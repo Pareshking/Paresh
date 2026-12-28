@@ -12,6 +12,8 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. **Not yet checked by the statistician** |
 | `company_analyst.md` | Round two: results days, founders' stakes, new shares, listings; 14 insights. **Not yet checked by the statistician** |
 | `list_marks_designer.md` | Designer A's marks on the 39 items and answers to the critic |
+| `list_marks_fund_manager.md` | The fund manager's marks on the same items, made alone. The two agree on 30 of 39. His own counts (†) are **not yet checked** |
+| `page_marks_designer.md` | What the designer says today's page does better, after seeing it |
 
 The strategist's December figures were built on November's shares; the statistician's section 3 corrects them. In `statistician.md` 4.1 the 50-day question
 is settled: a holding under its 50-day average alone is not sold (`exit_watch.qualified_ranks`). The December purchases followed the ranks of 30 November under the rule of that day.
