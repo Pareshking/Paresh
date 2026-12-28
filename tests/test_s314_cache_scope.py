@@ -154,6 +154,32 @@ def test_a_full_drop_notes_the_newest_published_files_not_the_ones_from_before(q
                           r"\s+_cache_scope\.note_full_drop\(\)", app)) == 2
 
 
+def test_a_slow_answer_never_holds_the_drop_and_what_it_brings_late_is_not_trusted(quiet, monkeypatch):
+    import threading
+    import time
+
+    box, answer = types.SimpleNamespace(), threading.Event()
+
+    def slow(*a, **k):
+        answer.wait(10)
+        quiet["long"] = "r2:late"
+
+    monkeypatch.setattr(cs, "ASK_WAIT_S", 0.05)
+    cs.note_full_drop(box)
+    monkeypatch.setattr(nse_long, "_fetch", slow)
+    t = time.perf_counter()
+    assert cs.refused(box) == "the published NSE files did not answer"      # a small pull: all goes
+    cs.renew_published()                                                          # the full drop goes on as well
+    cs.note_full_drop(box)
+    assert time.perf_counter() - t < 2
+    answer.set()
+    for thread in threading.enumerate():
+        if thread.name == "ask-published":
+            thread.join(5)
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: None)
+    assert "published NSE file is not known" in cs.refused(box)                   # it came after the note
+
+
 def test_a_part_drop_is_refused_when_the_new_pack_changes_another_file(quiet):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
@@ -181,7 +207,7 @@ def test_a_check_that_fails_drops_all(quiet, monkeypatch):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
     monkeypatch.setattr(nse_prices, "closes_path", lambda *a: 1 / 0)
-    assert cs.refused(box) == "check failed (ZeroDivisionError)"
+    assert cs.refused(box) == "the published NSE files did not answer"
 
 
 def test_the_files_of_a_stopped_runs_drop_are_kept_for_the_next():
