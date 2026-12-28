@@ -18,3 +18,23 @@ User: "Yes, run step 1, keep place 90 ... biggest problem is cleaning financial 
 
 **Pass:** after tax ahead in both 2010-2017 and 2018-2026, in 90% of resampled histories in each, on 4 of 5 review days in each, at double cost, worst fall no more than 2 points deeper, and past a correction for these six and the 26 exits of S344; on the 750 not behind by more than 2. "Promising": all but the correction.
 **Step 2 (profit growth) only if step 1 shows one rule "promising".** Its data must first be cleaned by rules taken from the Financials repository, whose own data starts in March 2025 and holds no older format.
+
+## Step 2: data and definition (written 28 Dec, before any step 1 result was seen)
+
+**Source.** The owner suggested Screener or Tijori instead of cleaning filings ourselves. One company on each was tried on 28 Dec: Screener's
+chart gives quarterly sales and net margin from March 2005, dead companies included (Satyam to 2013, Ranbaxy to 2014, HDFC to 2023, Jet Airways);
+Tijori's page shows about ten quarters. So Screener first; NSE's and BSE's own results only for what it lacks.
+
+- **Net profit** = quarter sales × net margin. The margin has two decimals, so profit is right to about 0.01% of sales.
+- **Checks before use:** Screener's 2025-26 quarters against the companies' own filings held in another project of the owner's; the
+  announcement date from NSE's results list, never from Screener, which gives none.
+- **Known weakness:** Screener shows one figure per quarter, perhaps a restated one. The test cannot tell what was first reported.
+- **Rules kept from the owner's two other projects:** the same quarter a year apart; consolidated and standalone never mixed in one pair;
+  only periods of three months; banks and insurers on their own definition of sales; a jump of 100 or 1,000 times is a unit error, held back;
+  growth across a demerger flagged, not adjusted.
+
+**Definition.** Surprise = (net profit − net profit of the same quarter a year before) ÷ the spread of the last eight such changes (at least
+four). Consolidated where both quarters have it, otherwise standalone. "Disliked" = the lowest quarter of members. The six rules, the
+periods and the pass mark are step 1's, with these six added to the count of tries.
+
+**When.** As agreed, only if step 1 shows a promising rule. The download costs little and is made now.
