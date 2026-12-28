@@ -297,3 +297,41 @@ Figures as in visit 4: points a year against the live rules, before 2010 / since
 **Splits:** the sceptic would drop "at most n buy-backs" (waiting changed nothing); it stays as he asked for it, marked not tested. The investor wants the worst single trade with and without a stop beside the result: yes, in the trades section (visit 7).
 
 **Weak points:** the big early falls come from two events, 2000 and 2008, so what a stop saved there is thin evidence. 9 more pairs and levels were run here: 165 tries in all. **Not checked:** buy-backs, halves, money put to work at once; market rules on another index.
+
+### Visit 6 (05:45): money and costs
+From here the visits run back to back (user, 28 Dec: "Continue if one task is finished so you can finish it early").
+
+| Rule, as written on the page | Default | What is known |
+|---|---|---|
+| **On now** (open) | | |
+| Buying and later selling costs [0.3]% | live, in sight | at 1% since 2010: 27.3% a year, not 28.6% |
+| Before 2010, charge the costs of the time (3% to 2000, 1.2% to Sep 2004, 1% to 2009) | on | off flatters the early years |
+| Every share gets the same money; back to equal every [6] months; a winner may grow to [15]%; at most [5]% in one share when bought | live | equal every month -1.6 / +0.5: about no difference |
+| **Costs and tax** | | |
+| Each charge by itself: brokerage, STT, stamp duty, GST, a fixed fee a sale (item 46) | today's | adds up to the cost line |
+| Tax: [20.8]% short, [13]% long above ₹[1.25] lakh a year | today's rates, every year | 24.2% after tax |
+| Charge more for thinly traded shares | off | not run on new prices |
+| **How orders fill** | | |
+| Trade at the next day's [close] or open (item 43) | close | open: not built |
+| No trade in a share stuck at its price limit; it trades the next day (item 34) | off | slightly lower on old prices; run again |
+| **How the money is split** (item 33) | | |
+| Equal · more to higher scores · less to shares that swing more | equal | by swings +0.4 / -0.9: about no difference; by score not tested |
+| Hold less in rough markets | off | -5.7 / -0.9: lower, within luck |
+| **Your money** | | |
+| Start with ₹[50,000], whole shares only (visit 3); idle cash earns [0]% a year | off; 0 | visit 3; interest not run |
+
+The sector limit stays in Buying only.
+
+**After tax sits beside every return, not behind a button.** It is worked out from the same run's own sales, so there is no second run to wait for (to be built and timed; today's version cannot run on the site). First figure on the page: "28.6% a year before tax, **24.2% after**", both easy to read. Under it: "Today's rates for every year. The yearly exemption is one for all your shares." Rules and index are always taxed alike: sold at the end, 24.0% against 12.7%.
+
+**Whose tax:** run at five sizes. From 1999: ₹50,000 24.9%, ₹2 lakh 24.5%, ₹1 crore 24.2%. From 2020: 26.7%, 26.7%, 26.1%. The page uses ₹1 crore, the lower figure, and his own amount when he sets one.
+
+| Split | Settled |
+|---|---|
+| Heading before tax (four seats), or after tax as the main figure (investor; designer in doubt; academic wants both in the heading) | **Both in the heading line, before tax first** because every test and index figure is before tax. The user may prefer after tax first: asked at the hand-over |
+| Price limit and dearer thin shares as defaults (manager, data scientist) | **Not yet:** run first, then the user decides once, with the change in the headline shown |
+| Drop single charges, thin-share cost and interest (sceptic) | **Kept, folded:** the user asked for the first, and approved nothing out |
+
+**Traps:** lowering the cost improves every rule without a better rule; under 0.3% the page says "cheaper than your live test", under 0.22% "less than the charges the law sets". A busier rule can win before tax and lose after it, so a changed run shows both differences and trades a year; if they disagree, that is said first.
+
+**Weak points:** 0.3% leaves about 0.08% for the gap between buying and selling prices, which nobody here has measured. The user's own contract notes would settle it.
