@@ -454,3 +454,37 @@ The design as in the preview, with the four items as they are there. The user th
 | July 2024 to Nov 2026 | -0.5% | 3.3% | 3.3% |
 
 Ahead in 15 of 26 whole years. This does not change the verdict of BACKTEST_RECORD: not proven by the plan's own line, and behind on the 750's list on the site's own review day (23.8 against 25.3%).
+
+### After the approval, 28 Dec: skip 5 days, which rule sells, ready-made sets
+Nifty 500 and the 750, prices after the January check, 0.3%, before tax. Engine figures by the site's own backtest; "five days" is the average of five review days.
+
+**Skip the last 5 days** (user: "current vs Proposed rule - Skip most recent 5 days"):
+| A year | To December | To December, skip 5 | From January | From January, skip 5 |
+|---|---|---|---|---|
+| Nifty 500 from Jul 1999, site's day (after tax) | 25.6 (20.7) | 26.6 (21.4) | 28.6 (24.2) | 28.4 (23.9) |
+| 1999-2009 / 2010-2026 | 33.8 / 20.8 | 35.1 / 21.6 | 35.6 / 24.4 | 36.2 / 23.8 |
+| Since July 2024 | -0.5 | -5.2 | 3.3 | 0.7 |
+| Worst fall | -62.4 | -60.0 | -64.5 | -58.2 |
+| 750, Nov 2021 on, site's day | 25.3 | 22.3 | 23.8 | 28.3 |
+| 750, five days | 23.7 | 23.5 | 25.3 | 25.8 (ahead on 2 of 5) |
+| Nifty 500 since 2010, five days | - | - | 24.5 | 25.1 (ahead on 3 of 5) |
+
+Cannot tell, as in studies 8, 9, 15, 21 and 28 of the register. The 750's +4.5 on the site's day is that day: the old rule loses 3.0 by the same change.
+
+**Which rule sells** (user: place 90 "will never trigger, distance from 52W high will trigger first"; then "we should have that record on Backtest page also"; then "how does it fared after 1M,2M and 3M"). Rules from January, finished sales, every rule broken counted:
+| | Place 90 | 20% below high only | That and 200-day | 200-day only | Left the list |
+|---|---|---|---|---|---|
+| Nifty 500, 1,446 | 676 (47%) | 454 (31%) | 214 (15%) | 79 (5%) | 23 |
+| of them 1999-2009 / since 2010 | 32 / 58% | 42 / 23% | 19 / 12% | 6 / 5% | 1 / 2% |
+| 750, 312 | 185 (59%) | 101 (32%) | 17 (5%) | 5 (2%) | 4 |
+| Sold share 1, 2, 3 months later, Nifty 500 | 3.1, 5.4, 8.1% | -0.9, 1.4, 2.1% | 2.2, 5.0, 3.8% | 1.1, 3.0, 5.7% | |
+| Bought instead | 2.9, 6.8, 9.8% | 1.4, 3.5, 4.9% | 0.1, 2.5, 1.9% | 2.8, 6.2, 6.2% | |
+| Nifty 500 | 1.3, 2.8, 4.1% | 0.3, 1.2, 2.1% | 0.5, 2.7, 2.3% | 1.0, 6.3, 7.4% | |
+
+The place rule cannot sell while fewer than 90 shares pass: 38% of months before 2010, 14% since. Points a year against the January rule, 1999-2009 / 2010-2026, five days: place off -3.5 / -1.4; 200-day off +0.1 / 0.0; 52-week high off -3.1 / +0.9 with a worst fall of 71%; place 60 -0.4 / -0.2 (with skip 5 +0.3 / +0.3); place 40 -0.7 / -2.1. So the user is right about the 200-day average, and wrong about place 90. The preview's first table named only the first broken rule, 300 sales for the 200-day average; corrected.
+
+**Ready-made sets** (user: "different pre-build rules ? Including running inverse of volatility ranking, low volatility momentum, plain return"), lead 1999-2009 / 2010-2026 over the January rule, five days:
+plain return on our months -6.1 / +0.1; plain 12 months less the last, no filters -6.7 / -2.5 (worst fall 79%); calmest 20, no filters -11.5 / -10.5 (14.1% a year, worst fall 45%), with our filters -14.4 / -8.2; momentum in the calmer half +2.8 / -1.6 (53%); wildest fifth left out +3.8 / 0.0; half momentum half calm -5.0 / -5.0, with our filters -9.4 / -5.0; nearest the 52-week high -17.0 / -6.5; like NSE's Momentum 30, not its exact method -2.8 / -0.3. None passes in both periods.
+Seats: five say yes to more sets, the sceptic to one only; all six: no returns in the list, fixed order, both periods and worst fall after a run. Four would list "wildest fifth left out"; not taken, as it has the best past figure of the table and is a switch already: the calmer half (academic, sceptic) is listed instead. In the preview, eight: Live, Until December 2026 / Best mix, Middle exit, Low-volatility momentum / Plain return 12 months, Calmest 20, Like a momentum index. Plain return on our months and sizing by inverse volatility are switches.
+
+About 30 more tries on this history today: add them to the 165 in the count when the page is built.

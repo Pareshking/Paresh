@@ -105,7 +105,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): every member that traded, from Aug 1998, but 8 company-months (F96); 0.2% with a large change undated. Left: a reader on the Backtest |
 | S338 | Adjusted open, high, low and volume, 1997 to date (user, 27 Dec) | Both files on the release | [~] Built; after 5 Jan |
 | S342 | One price file and one list of actions; every payout of 10%+ taken out (user, 27 Dec: "We must have single file") | [Plan](archive/S342_PLAN_2026-12-27.md), its proofs | [~] [Saved](archive/S342_work/README.md), stopped 27 Dec; figures to the user, merge after the freeze |
-| S343 | Backtest: 42 requests, after tax for any settings (user, 27 Dec) | [The list](archive/S343_BACKTEST_OPTIONS_2026-12-27.md), its "done when" | [~] Designed; **approved by the user 28 Dec, all four items kept. Build after 5 Jan** |
+| S343 | Backtest: 42 requests, after tax for any settings (user, 27 Dec) | [The list](archive/S343_BACKTEST_OPTIONS_2026-12-27.md), its "done when" | [~] Designed; **approved by the user 28 Dec, all four items kept. Build after 5 Jan**, with the rule behind each sale, 1-3 months after it, eight rule sets |
 
 ## Ongoing
 
