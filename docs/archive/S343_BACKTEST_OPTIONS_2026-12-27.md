@@ -415,3 +415,16 @@ Whole shares, that day's price, ₹16 a sale (our assumption for the depository 
 Skipping dear shares did better than 20 as now at every one of 43 starts since December 2014; over the whole run from 1999, at any amount, it costs 0.8 points a year (27.8% against 28.6%). **Our view:** keep 20, skip what one place cannot buy, and move towards ₹2 lakh; not fewer shares. 15 with a limit scored higher here only because 15 did better in these years at any amount too (22.6% against 20.6% with limits); from 1999 the two are equal (27.9%, 27.8%).
 
 **Weak points:** the starts overlap and end on the same day, so they are far fewer than 23 separate tests; one review day; the limit stays at ₹2,500 while the account grows; skipping changes which shares are held, so the account no longer matches the live portfolio.
+
+### The user's idea: amount = dearest share at the start x 1.1 x 20 (28 Dec)
+"just check highest cost of 1 share at the time of start of back test, we should invest that amount*1.1*20 ... so we have approx 10% additional cash after first portfolio formation". Read as: the dearest of the first 20 shares. Whole shares, ₹16 a sale, before tax, starts every quarter, each held to November 2026.
+
+| | 61 starts from 2010 | 21 starts from Dec 2019 | Idle, from Dec 2019 |
+|---|---|---|---|
+| Any amount, no fee | 23.8% | 20.2% | |
+| His amount | 21.6% | 17.7% | 13% |
+| ₹3 lakh fixed | 22.9% | 18.9% | 8% |
+| ₹2 lakh fixed | 22.6% | 18.7% | 11% |
+| ₹50,000 | 18.1% | 12.6% | 35% |
+
+Cash after the first purchase: 9.5% on average, as he expected. **But one share sets the amount:** month by month since 2020 it runs from ₹60,000 to ₹8.9 lakh (middle ₹2.1 lakh; October 2026 ₹2.15 lakh). It is too small when the first 20 happen to be cheap (March 2023: ₹95,000, 22% idle later), and the 10% is not kept: the next review spends it. **Our view:** use his formula to show the least amount for the chosen start, and never go under ₹2 lakh; a fixed ₹2 lakh as the default keeps two runs comparable. Waits for the user.

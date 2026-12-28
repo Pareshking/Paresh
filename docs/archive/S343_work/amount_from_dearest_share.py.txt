@@ -1,0 +1,17 @@
+import re
+src=open('few.py').read().split('res={}')[0];import sys;exec(src)
+k='n20';r=pickle.load(open(f'few/{k}.pkl','rb'));A=pd.DataFrame(pickle.load(open(f'few/{k}.pkl.px','rb')));A=A[~A.index.duplicated()]
+F=[(d,w,A.loc[d],RAW.loc[d].reindex(A.columns) if d in RAW.index else pd.Series(np.nan,index=A.columns)) for d,p,w in r['fills']]
+part=int(sys.argv[1]);rows=[]
+for i,f in enumerate(F):
+    y=(END-f[0]).days/365.25;m=str(f[0])[:7]
+    act=f[3].reindex(f[1].index).fillna(f[2].reindex(f[1].index));mx=act.max();amt=mx*1.1*20
+    row=[m,y,act.idxmax(),mx,amt,sorted(act)[-2]*22,len(act)]
+    if m>='2009-12' and y>=1.9 and i%3==0 and (i//3)%4==part:
+        g=lambda v,a:100*((v/a)**(1/y)-1)
+        x=go(F[i:],A,r['lastpx'],1e6,False);row.append(g(x[0],1e6))
+        w1=go(F[i:i+1],A,r['lastpx'],amt,True);row.append(100*w1[1])
+        for a in (amt,5e4,2e5,3e5):
+            z=go(F[i:],A,r['lastpx'],a,True,16.);row+=[g(z[0],a),100*z[1]]
+    rows.append(row)
+pickle.dump(rows,open(f'idea.{part}','wb'))
