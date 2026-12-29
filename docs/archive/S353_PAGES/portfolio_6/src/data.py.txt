@@ -1,0 +1,21 @@
+# takes the series the page draws from the statistician's file, unchanged, and writes data.js
+import json,os
+H=os.path.dirname(os.path.abspath(__file__));d=json.load(open(os.path.join(H,'../../pf_statistician/approved.json')))
+out={c['id']:{s['name']:s['rows'] for s in c['series']} for c in d['claims'] if c.get('series')}
+out['P12']['limits']=[[k,v] for k,v in next(c for c in d['claims'] if c['id']=='P12')['figures']['limit_at_each_list'].items()]
+b=next(c for c in d['claims'] if c['id']=='P19')['figures']
+import csv
+NAMES={'AEROPLANE':'Amir Chand Jagdish Kumar (Exports)','ALIVUS':'Alivus Life Sciences','BLISSGVS':'Bliss GVS Pharma','GCSL':'Gretex Corporate Services','HMAAGRO':'HMA Agro Industries','KABRAEXTRU':'Kabra Extrusiontechnik','RATNAVEER':'Ratnaveer Precision Engineering','RPEL':'Raghav Productivity Enhancers','SBC':'SBC Exports','SETL':'Standard Engineering Technology','SHUKRAMED':'Shukra Medtech','SPECTRUM':'Spectrum Electrical Industries','SIGMAADV':'Sigma Advanced Systems'}
+now={}
+for r in csv.DictReader(open(os.path.join(H,'../../../data/portfolios/holdings_december_2026.csv'))):
+    k={'nifty_1000':'n1000','smaller_companies':'small'}.get(r['portfolio'])
+    if not k: continue
+    a,z,c=float(r['close_1_dec']),float(r['last_close']),float(r['change_pct_since_1_dec'])
+    assert abs((z/a-1)*100-c)<.006 and r['last_close_date']=='2026-12-24',r
+    n=NAMES.get(r['symbol'],r['company'].replace(' Ltd.','').replace('Tourism Finance Corporation of India','Tourism Finance Corporation'))
+    assert n!=n.upper() or r['symbol']=='KDDL',n
+    now.setdefault(k,[]).append([r['symbol'],n,float(r['weight_pct_at_1_dec']),a,z,c])
+for k in now: assert len(now[k])==20; now[k].sort(key=lambda r:-r[5])
+json.dump(now,open(os.path.join(H,'young.json'),'w'),ensure_ascii=False)
+s='const FACTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\nconst BOOK='+json.dumps({k:b[k] for k in ('value_of_the_shares','cash','gain_since_1_december')})+';\n'
+open(os.path.join(H,'data.js'),'w').write(s);print(len(s)//1024,'KB',' '.join(out))

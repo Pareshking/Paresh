@@ -1,0 +1,201 @@
+// node build.js: writes portfolio.body.html from the words below, each sentence once, and puts the one page together (../portfolio.html). data.py first when the statistician's file changes
+const fs=require('fs'),path=require('path'),{theme,script,named}=require('./one_page.js'),at=f=>path.join(__dirname,f),txt=f=>fs.readFileSync(at(f),'utf8');
+const old=fs.readFileSync(at('../../theme/src/sample.body.html'),'utf8'),icons=/<svg width="0"[\s\S]*?<\/svg>\n(?=<noscript)/.exec(old)[0],legal=/<p class="fine legal">[\s\S]*?<\/p>/.exec(old)[0];
+const FA={};JSON.parse(fs.readFileSync(at('../../pf_statistician/approved.json'))).claims.forEach(c=>FA[c.id]=c);const pc=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%',P32=FA.P32.figures,P33=FA.P33.figures,P29=FA.P29.figures.since_2_november;
+const p=(c,t,x='')=>`<p class="${c}"${x}>${t}</p>`,say=t=>p('say',t),one=t=>p('say one',t),fine=t=>p('fine',t),sure=(b,t)=>p('sure',`<b>${b}</b> ${t}`),fig=(id,o='')=>`<figure id="${id}" class="viz${o}"></figure>`;
+const LI='<i class="key yours"></i>',MK='<i class="key mkt"></i>',SW=k=>`<i class="sw ${k}"></i>`,side=(...a)=>`<div class="side">${a.join('')}</div>`,down=(h,t)=>`<a class="on-link" href="#${h}">${t} <svg class="ic"><use href="#i-down"/></svg></a>`;
+/* a question folded on every screen: its line carries the answer. c: full = one column */
+const ask=(id,f,q,a,w,v,c='')=>`<details class="ask" id="${id}" data-f="${f}"><summary><b>${q}</b> <span>${a}</span></summary><div class="inside ${c}"><div class="words">${w}</div><div class="shown">${v}</div></div></details>`;
+const asks=(name,...a)=>`<div class="asks" role="group" aria-label="${name}">${a.join('\n')}</div>`;
+const table=(head,rows,c='')=>`<table class="tbl num mini ${c}"><thead><tr>${head.map((h,i)=>i?`<th scope="col">${h}</th>`:'<td></td>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((q,i)=>i?`<td>${q}</td>`:`<th scope="row">${q}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+const two=(a,an,b,bn)=>`<dl class="two num"><div><dt>${LI}${an}</dt><dd>${a}</dd></div><div><dt>${MK}${bn}</dt><dd>${b}</dd></div></dl>`;
+const RULES='below 90th place, more than 20% below its one-year high, or below its 200-day average';
+
+/* ================= the first screen ================= */
+const nowLine=(a,b,c)=>`<dl class="now num"><div><dt id="n-day-t">24 December</dt><dd id="n-day"><b>${a[0]}</b><span>${a[1]}</span></dd></div><div><dt id="n-mon-t">December so far</dt><dd id="n-mon"><b>${b[0]}</b><span>${b[1]}</span></dd></div><div><dt id="n-high-t"><span class="nb">Below its high</span> <span class="nb">${c[1]}</span></dt><dd id="n-high"><b>${c[0]}</b></dd></div></dl>`;
+const first=`
+  <div class="lead-band only-tm"><div class="wrap">
+    <div class="opening"><p class="kick" data-f="P15"><b>Portfolio: Total Market</b> <span class="about"><span class="wide">20 shares, picked once a month by rule, on paper. After trading costs, before tax, no dividends on either side.</span><span class="slim">20 shares on paper, picked by rule. After trading costs, before tax, without dividends.</span></span> <span class="ex day" hidden>Example</span></p>
+    <h1 id="h1">Level with the market since it went <em class="live">live</em>. <br class="wide">The big gain was <em class="after">worked out afterwards</em>.</h1>
+    <div class="cards">
+      <article class="card live" data-f="P1 P2 P18"><p class="how"><b>${SW('live')}Live</b> <span>since 30 September</span></p>${two('+7.0%','The list','+7.2%','Nifty 500')}
+        <p class="mo" id="t-live"><b>Behind in both finished months.</b> In December so far it is ahead. Too short to judge.</p>
+        ${nowLine(['−0.2%','−0.9%'],['+3.0%','−3.0%'],['1.1%','of 18 Dec'])}
+        <p class="line-now" id="t-line">No share is past a selling line. <a href="#hold">See the 20</a></p></article>
+      <article class="card work" data-f="P1 P2"><p class="how"><b>${SW('after')}Worked out</b> <span>January to September<span class="wide"> 2026</span></span></p>${two('+44.4%','The list','−7.7%','Nifty 500')}
+        <p class="mo"><b>Ahead in eight of nine months.</b> Never recorded: counted from old prices, after they were known.</p></article>
+      <article class="card before night" data-f="P3 P2"><p class="how"><b>${SW('before')}Before the record</b> <span>2022 to 2025, worked out too</span></p>${two('+28%','The rule','+61%','Nifty Total Market')}
+        <p class="mo"><b>2025 alone: −27.9%, the index +6.0%.</b> A bad year, just before the record.<span class="wide"> Ahead of the Nifty 500 in 26 of 48 months.</span></p></article>
+    </div></div>
+    <div data-f="P2 P3 P28"><p class="oldrule" id="t-old">All three: <b>earned under the old selling rule.</b></p>${fig('c-strip')}</div>
+  </div></div>`;
+const NOW=JSON.parse(fs.readFileSync(at('young.json')));
+const NAME=eval('('+/const NAME=(\{[^}]*\});/.exec(txt('portfolio.js'))[1]+')');/* one name for one share on every list */
+const twenty=id=>{const R=NOW[id],up=R.filter(r=>r[5]>0).length,c=v=>(+Math.abs(v).toFixed(1)===0?'':v>0?'+':'−')+Math.abs(v).toFixed(1)+'%',u=v=>'₹'+v.toLocaleString('en-IN',v<1000?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0});return `<section class="twenty" data-f="NOW" aria-labelledby="h20-${id}"><h2 class="h4" id="h20-${id}">The 20 it holds, since the list of 1 December</h2><p class="fine">${up} have risen, ${20-up} have fallen. Some were held before: this is the change since that day only.</p><table class="tbl num mini"><thead><tr><td></td><th scope="col"><span class="wide">Part of the money,</span><span class="slim">Part,</span> 1 Dec</th><th scope="col">Close of 1 Dec</th><th scope="col">Close of 24 Dec</th><th scope="col">Change</th></tr></thead><tbody>${R.map(r=>`<tr><th scope="row">${NAME[r[0]]||r[1]}</th><td class="l">${r[2].toFixed(1)}%</td><td class="l">${u(r[3])}</td><td class="l">${u(r[4])}</td><td>${c(r[5])}</td></tr>`).join('')}</tbody></table></section>`};
+const young=(id,name,f,h1,mo,since,can,waits)=>`
+  <div class="lead-band only-${id}"><div class="wrap" data-f="${f}">
+    <p class="kick"><b>Portfolio: ${name}</b> <span class="about">20 shares, picked once a month by the same rule, on paper. After trading costs, before tax, no dividends on either side.</span></p>
+    <h1>${h1}</h1>
+    <div class="start"><div class="left">
+      <article class="card live"><p class="how"><b>${SW('live')}Live</b> <span>since it was first bought, on ${since[0]}</span></p>${two(since[1],'The list',since[2],'Nifty 500')}
+        <p class="mo">${mo}</p></article>
+      <p class="oldrule"><b>Earned under the old selling rule.</b></p>
+      ${fig('c-'+id)}
+      <p class="none"><b>Nothing before that:</b> only the Total Market list has worked-out months and earlier years.</p></div>
+      ${twenty(id)}
+    </div>
+    <div class="can"><div><h2 class="h4">What can be said already</h2>${can}</div>
+    <div><h2 class="h4">What has to wait</h2><ul class="waits">${waits.map(w=>`<li><b>${w[0]}</b> <span>${w[1]}</span></li>`).join('')}</ul></div></div>
+  </div></div>`;
+const WAIT=[['How often it is ahead','more finished months'],['How deep it can fall','its first year, at the end of October 2027'],['Skill or luck','years; a few months can be chance either way']];
+const youngs=young('small','Smaller companies','P32 P12 P15 P2 P1','<em class="live">Live</em> since October, and behind the market in both finished months.','<b>Behind in both finished months.</b> In December so far it is ahead. Too short to judge.',['1 October',pc(P32.list),pc(P32.nifty_500)],
+    `<dl class="facts"><div><dt>NSE’s 250 micro companies<small>over the same days: a fairer yardstick</small></dt><dd>${pc(P32.micro_250)}</dd></div><div><dt>Could be sold in one day<small>with a tenth of a usual day’s trading</small></dt><dd>₹5.4 crore</dd></div><div><dt>Days to sell the thinnest share<small>with ₹100 crore in all</small></dt><dd>19</dd></div></dl>`+fine('It shares none of its 20 shares with the Total Market list, whose longer past is not its own. It counts from 1 October, the day of the first purchase; the Total Market list from 30 September.'),WAIT)
+  +young('n1000','Nifty 1000','P33 P12 P15 P2 P1','<em class="live">Live</em> since November. One finished month, and behind in it.','<b>Behind in its one finished month.</b> In December so far it is ahead. Too short to judge.',['2 November',pc(P33.list),pc(P33.nifty_500)],
+    `<dl class="facts"><div><dt>Shares it has in common<small>with the Total Market list: hardly a second opinion</small></dt><dd>14 of 20</dd></div><div><dt>Could be sold in one day<small>with a tenth of a usual day’s trading</small></dt><dd>₹20 crore</dd></div></dl>`+fine('It counts from 2 November, the day of the first purchase; the Total Market list from 30 September.'),WAIT.map((w,i)=>i===1?[w[0],'its first year, at the start of November 2027']:w));
+
+const result=`
+<section id="result" class="zone z1 tab-a" tabindex="-1" aria-label="The result">${first}${youngs}
+  <div class="wrap only-tm">
+    <div class="new" id="new" hidden><div class="words"><p><span class="ex">Example</span></p><h2 class="h3">What is new in the first days of January, and what still waits</h2></div><ul class="waits">
+      <li><b>December is finished.</b> <span>It was recorded on 1 January and does not change any more. Three live months stand beside each other, October to December.</span></li>
+      <li><b>The first list under the new selling rule.</b> <span>Ranked at the close of 30 December, bought at the close of 31 December. Its shares, their sectors and how fast they could be sold stand below as soon as the closes of the first trading day are checked.</span></li>
+      <li><b>Who did the work.</b> <span>Waits for the prices of all shares of December.</span></li>
+      <li><b>A whole live year.</b> <span>Waits until October 2027.</span></li></ul></div>
+    <p class="real" id="newreal" hidden><b>From here on the figures are the real ones,</b> of 24 December 2026.</p>
+    ${asks('The months in figures',
+      ask('months','P25 P24','Every month and quarter in figures','Quarters worked out: −9.5%, +41.7% and +12.5%. Live since 30 September: +7.0%.',say('The two kinds stand apart, and nothing is added up across 30 September: no total for 2026.')+fine('January counts from the close of 1 January, the day of the first purchase. Momentum 50 is NSE’s own list of 50 strong shares.'),'<div class="wide-t" tabindex="0" role="region" aria-label="Months and quarters"><table class="num" id="t-months"></table></div>'),
+      ask('made','P34','How was each month made?','January to September on 1 October, from old prices. October and November were recorded.',say('October was recorded on 3 November, November on 1 December. Once frozen, a month is not changed. December is running.')+fine('All of them use the selling rule in force until the list of 1 December: kept to 40th place, above the 50-day average.'),'<div class="wide-t" tabindex="0" role="region" aria-label="How each month was made"><table class="num" id="t-made"></table></div>'))}
+    <div class="part" id="who" data-f="P4 P1">
+      <p class="q asked">Who did the work since 30 September?</p>
+      <h2 class="big2">The 20 it holds brought 12.7 points. The 19 it has sold took 5.1.</h2>
+      ${one('That is built in: it keeps what rises and sells what falls. Worked out back to 2021, it was so in 57 of 59 overlapping three-month stretches.')}
+      ${say('By sector, healthcare gave 6.1 points and capital goods took 3.1.')}
+      ${fig('c-who',' pic')}
+    </div>
+    ${asks('More about the live months',
+      ask('few','P6 P4','Did a few shares make it?','January to September five of 75 made 71% of the gain; live, five of 39 more than all of it.',say('Live, the other 34 together lost. 37 of the 75 helped at all, and 22 of the 39.')+sure('Nobody knows beforehand which five.','The two pictures are two kinds of months and are never added up.'),fig('c-few')),
+      ask('turn','P5 P4','What put it behind, and back?','Capital goods took 3.0 points to 25 November. Since then healthcare gave 3.3, automobiles 2.1.',say('<b>To 25 November</b> it made −0.3%, the Nifty 500 +8.8%.')+say('<b>Since then</b> +7.4% against −1.5%.')+sure('25 November was chosen afterwards,','as the day of the widest gap. Healthcare gave 2.8 points before it too.'),fig('c-turn')),
+      ask('others','P23 P21','And against other indices?','A mix of indices in the list’s own sizes lost 1.5% since 30 September; the list made 7.0%.',say('The Nifty 500’s +7.2% was made by its largest companies: the Nifty 50 rose 11.8%. Most of the list is in the smaller ones, so no single index is its only fair yardstick.')+sure('Twelve weeks are too short','to call the difference skill. The mix is set again on each list day, before costs.'),fig('c-others')),
+      ask('days','P22 P27','How did it do this week, this month?','In the last five trading days −0.8%, the Nifty 500 −1.5%.',say('It was ahead on 28 of 58 live days: a coin’s toss. On 24 December it was 0.7 points ahead, over five trading days 0.7, over twenty 8.4.')+sure('One day says little.','The last twenty days start just after the widest gap of 25 November.')+fine('Live only. Three months follow at the end of December, a year in October 2027.'),'<div id="t-periods"></div>'+fig('c-days')),
+      ask('four','P29 P30','And the other portfolios?',`Since the close of 2 November, when all held shares: this list ${pc(P29.total_market)}, Nifty 1000 ${pc(P29.nifty_1000)}, smaller companies ${pc(P29.smaller)}, the Nifty 500 ${pc(P29.nifty_500)}.`,say('Under eight weeks. This list and the Nifty 1000 list share 14 of their 20 shares, so they are not separate trials. The combined portfolio ends with December and is left out.')+fine('Practice: one portfolio with a finished month, 30 shares kept to 90th place, made +4.9% in November; this list +8.7% over the same days, the Nifty 500 +9.7%. One month cannot tell a better rule from luck. “Best mix” starts in January.'),'<div id="t-four"></div>'))}
+  </div>
+</section>
+<aside class="stop only-tm" aria-label="End of the first part"><div class="wrap"><p><b>That is the result.</b></p>${down('shares','What it holds')}</div></aside>`;
+
+const shares=`
+<section id="shares" class="zone z2 tab-b only-tm" tabindex="-1" aria-label="The shares and their sectors"><div class="wrap">
+    <div class="part full" id="hold" data-f="P8 P19 P21 P18 P23">
+      <p class="q asked">What does it hold, and since when? <span class="ex day" hidden>Example</span></p>
+      <h2 class="big2" id="t-hold">20 shares. The five it has held longest were bought before the record began.</h2>
+      ${one('Bought between 2 March and 1 December; 0.1% is cash. Since then 16 have risen and 4 have fallen.')}
+      ${side(say('<b>84% of the money is now in the smaller companies,</b> 35% in January; in the market 16%. So the Nifty 500 is not its only fair yardstick: a mix of that size lost 1.5% since 30 September.'))}
+      ${fig('c-hold',' pic')}
+      <div class="beneath pair"><div class="both">${sure('A share’s rise is not what the list earned with it.','To November each share was set back to 5% every month, so the list earned less with Sansera or Cupid.')}</div><p class="say" id="t-rule"><b>The selling rule is new,</b> without a live record: from the list of 30 December a share leaves if it is ${RULES}. Next check: the close of Wed 30 December.</p><p class="say"><span id="t-near">No share is past a line. Sigma is nearest: a fall of 4.5% would take it to the 20% line.</span> <a class="inl" href="actions.html">What the rule would change: Actions</a></p></div>
+    </div>
+    ${asks('More about the shares',
+      ask('all','P19 P8','All columns','Value, distance to the selling lines and place now first. Swipe for 19 columns, tap to sort.',fine('The shares and rupees are those of the paper book. Its size has grown through worked-out months; the gain in rupees counts from 1 December, or from the purchase if later: live only.')+fine('Place: among the shares that pass the rule’s filters that day, as on the Dashboard.'),'<div class="wide-t" tabindex="0" role="region" aria-label="All columns of the 20 shares"><table class="num" id="t-all"></table></div>','full'),
+      ask('trades','P28','What did it buy and sell?','Worked out, 24 of 64 sold shares rose; live, 2 of 7.',say('Of 64 shares bought and sold January to September, worked out, 24 rose. Of the 7 bought and sold live, 2 did.')+say('The rule sells what falls and keeps what rises: of the 20 it holds, 16 are up. So the count says nothing about picking.')+fine('15 more were bought in worked-out months and sold live. All 86 were sold under the old rule, last used on 1 December: 52 below the 50-day average, 31 out of the best 40, 3 more than 20% below the one-year high.'),'<div class="wide-t" tabindex="0" role="region" aria-label="Bought, sold and kept at each list"><table class="num" id="t-lists"></table></div><div class="wide-t tall" tabindex="0" role="region" aria-label="Every trade"><table class="num" id="t-trades"></table></div>'+fine('Prices restated for later splits and bonuses; changes before costs.')+'','full'))}
+    <div class="part full" id="sectors" data-f="P9 P20">
+      <p class="q asked">Has each holding’s sector gained or lost?</p>
+      <h2 class="big2">Healthcare is far ahead over six months, and gained more in the last. Capital goods are behind.</h2>
+      ${one('Over six months healthcare’s middle company rose 22 points more than the middle one of all 750, over the last month 8 more.')}
+      ${side(sure('No guide to next month.','Not used by the rule. A sector that was ahead did a little better the month after in the first half of 60 months, not in the second.'))}
+      <div class="pic"><div class="str num" role="table" aria-label="The list’s sectors: weight, strength over six months and one month">
+        <div class="sr hd" role="row"><div class="wide" role="columnheader">Sector, and the shares it holds there</div><div class="sw1" role="columnheader"><span class="wide">In the list</span><span class="slim">List / market</span></div><div class="sw2" role="columnheader">In the market</div><div role="columnheader">Six months<span class="wide">, points</span></div><div role="columnheader">Last month</div><div class="wide" role="columnheader">In a word</div></div>
+        <div id="t-str" role="rowgroup"></div></div></div>
+      <div class="beneath"><p class="say" id="t-not"><b>Large sectors it does not hold:</b> oil and gas 6.9% of the market, software and IT 6.5%, metals and mining 4.6%, power 4.1%.</p>
+      <p class="read"><b>How to read it:</b> points between the sector’s middle company and the middle one of all 750. First word: six months; second: the last. Market: by full value.</p></div>
+    </div>
+    ${asks('More about its make-up',
+      ask('notheld','P9 P20','And the sectors it does not hold?','Realty is the furthest ahead over six months, construction the furthest behind.',say('Sectors with eight companies or more, by today’s labels.'),'<div class="str num" id="t-str2"></div>','full'),
+      ask('mix','P10 P21','Was it always these sectors, and this size?','No. Financials were 40% of it in January and none in April.',say('The smaller companies were 35% in January and 90% from August to November.')+say('Capital goods were 40% from May to July and are 13% now; healthcare was 5% in January and is 23% now.')+fine('On list day no sector may pass 40%. Smaller companies: NSE’s 250 small and 250 micro companies, by the lists of each date.'),fig('c-size')+fig('c-char')),
+      ask('together','P31','Do its shares fall together?','On an ordinary day about as much as any 20 shares. In October 19 of the 20 fell together.',say('0 means no link, 1 that two shares always move together. Its 20 shares: 0.14 on average over 90 days; all shares of the 750: 0.16. From 8 to 23 October it rose, for the list held then: too few days to say by how much.')+sure('A calm average is no shelter:','the link rose just when most shares fell.'),'<div id="t-pairs"></div>'))}
+</div></section>`;
+
+const record=`
+<section id="record" class="zone z3 tab-c only-tm" tabindex="-1" aria-label="The record of 2026"><div class="wrap">
+    <div class="part full" id="lines" data-f="P1 P24 P7 P25">
+      <p class="q asked">What has it made since 1 January?</p>
+      <h2 class="big">All of the <span class="nb">worked-out</span> gain came from April to August.</h2>
+      ${one('The other four months together lost 9%. Live, it starts again at zero.')}
+      ${side(sure('Nobody could have followed it','in the first nine months: they were worked out on 1 October, from the prices of the time.'))}
+      ${fig('c-year',' pic')}
+    </div>
+    <div class="part" id="falls" data-f="P7 P3 P26 CLASH">
+      <p class="q asked">When it fell, was it the market or the list?</p>
+      <h2 class="big2">Once with the market. Once with most other shares.</h2>
+      ${one('In October 19 of its 20 shares fell. The index was held up by its largest companies; the average of the 750 shares lost 7.5%.')}
+      ${fine('The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s “more than a third”.')}
+      ${fig('c-falls',' pic')}
+    </div>
+    ${asks('More about the falls',
+      ask('october','P7','Who fell how far in October?','The list 12.6%, the 50 strongest shares 14.0%, the average share 7.5%, the Nifty 500 2.9%.',say('From 7 to 23 October. It was back at its old high on 2 December, 38 trading days after that high.')+fine('Of all 750 shares 88 in 100 fell.'),fig('c-oct')),
+      ask('below','P26','How far below its high, day by day?','Now 1.1%. Live it was at most 12.6%, from January to September 13.4%.',say('Each of the two pieces counts from its own first day.')+fine('Momentum 50 is NSE’s own list of 50 strong shares; touch the picture.'),fig('c-below')),
+      ask('bumpy','P26','How bumpy is it?','%%BUMPY%%',say('%%BUMPY2%%')+fine('How much it moves with the index, and how it shares good and bad days: when the live record is a year old, in October 2027.'),table(['','Live','January to September, worked out'],[['Worst day','−3.1%<small>15 October; Nifty 500 +0.6%</small>','−4.3%<small>1 February; Nifty 500 −2.0%</small>'],['Worst month','−4.3%<small>October; Nifty 500 −0.8%</small>','−9.9%<small>March; Nifty 500 −11.4%</small>']])),
+      ask('later','P14','What if I had started a month later?','From 30 October +11.8% (Nifty 500 +8.1%), from 30 November +3.0% (−3.0%).',say('Three starts inside three months: no pattern.')+fine('Earlier starts reach into the worked-out months and are not printed beside these.'),'<div id="t-later"></div>'))}
+</div></section>`;
+
+const doubts=`
+<section id="doubts" class="zone deep tab-d only-tm" tabindex="-1" aria-label="Reasons to doubt"><div class="wrap">
+    <div class="part full" id="years" data-f="P3" style="margin-block-start:var(--s7)">
+      <p class="q asked">What happened in the years before?</p>
+      <h2 class="big">In 2025 the same rule lost 27.9%. The index gained 6.0%.</h2>
+      ${one('From 2022 to 2025 together it made 28%, the Nifty Total Market 61%.')}
+      ${side(sure('Worked out, not recorded.','The rules were chosen by people who had seen part of these years.'),fine('<b>Why another index here?</b> The years before stand against the Nifty Total Market, the 750 the list chooses from; the record stands against the Nifty 500. Over these years the two differ little: +61% and +59%.'))}
+      ${fig('c-years',' pic')}
+    </div>
+    <div class="part" id="luck" data-f="P13">
+      <p class="q asked">Skill or luck?</p>
+      <h2 class="big2">Too early to say. Live it beat about 9 in 10 random lists, in 2025 almost none.</h2>
+      ${one('Over all the worked-out months since November 2021 it did better than 62 of every 100 random lists, which chance alone can do.')}
+      ${say('January to September it beat all 2,000. But the rules were settled when those months were known, so that proves nothing.')}
+      ${sure('Three months are no proof either.','The random lists come from the shares that passed the same filters, change as many shares and pay the same cost.')}
+      ${fig('c-luck',' pic')}
+    </div>
+    <div class="part" id="sell" data-f="P12">
+      <p class="q asked">How much money could the list carry?</p>
+      <h2 class="big2">About ₹21 to 30 crore could be sold in one day. One thin share decides.</h2>
+      ${one('That is with no more than a tenth of a usual day’s trading. ₹100 crore would take 5 days.')}
+      ${say('The thin one is Madhya Bharat: ₹10 crore a day.')}
+      ${sure('How sure?','The tenth is a rule of thumb, and trading dries up in a bad week. At this year’s twelve lists the same sum gave between ₹19 and 104 crore.')}
+      ${fig('c-sell',' pic')}
+    </div>
+    <div class="asks" role="group" aria-label="More reasons to doubt">
+      <div class="withlink">${ask('check','P16 P34','Can I check this?','Every price at which it bought or sold is the exchange’s close.',say('Ten of the eleven months rebuild to 0.003 of a point; October is 0.2 points off, for a known reason. Of the 312 prices 13 are restated for a later split, bonus or demerger.')+say('January to August was worked out five times on the way: between +38.7% and +45.2%, now +44.2%.')+sure('Good to no point.','Bought one trading day earlier each month, the old rule made 24.6% a year instead of 18.5%.'),fig('c-exact'))}<p class="out"><a id="get-months" href="#check" download>Months (CSV) <svg class="ic"><use href="#i-down"/></svg></a><a id="get-trades" href="#check" download>Trades (CSV) <svg class="ic"><use href="#i-down"/></svg></a></p></div>
+      ${ask('most','P2','Is it ahead in most months?','From November 2021 to December 2025 it was ahead in 18 of the first 25 months, then in 10 of the next 25.',say('Of these 50 months it was ahead in 28; in 2025 in 4 of 12. The longest run behind was 4 months.'),say('At 28 of 50, eight or nine of nine, as from January to September, comes one time in 23; none of two, as live, one time in five.'))}
+      ${ask('alone','P6b','What if January’s list had been left alone?','To 30 September +6.6%, the rules +44.4%. Since then +7.7%, the rules +7.0%.',say('In 2023, 2024 and 2025 the list left alone did better than the rules, in 2022 worse. Of 49 one-year stretches the rules were ahead in 17.')+fine('The list left alone pays no cost and no yearly tax. Each year runs over a year from the first trading day, so its figures lie a little off the calendar years above.'),fig('c-alone'))}
+      ${ask('tax','P11 P28','What does tax take?','₹20.80 of every ₹100 gained, not taken off here.',say('Every share it has sold was sold within a year. Gains taken that soon are taxed at 20%, with cess 20.8%, after losses are set off.'),fine('Section 196, Income-tax Act, 2025; 4% cess: Finance Act, 2026. Without surcharge. Not advice.'))}
+    </div>
+</div></section>`;
+
+const foot=`
+<footer class="foot"><div class="wrap"><div class="ftop">
+  <details class="look" id="ages"><summary><b>How old each figure is</b> <span>One date for the whole page: 24 December.</span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th scope="row">Prices, holdings, live result</th><td>Close of Thu 24 Dec 2026</td></tr><tr><th scope="row">October and November</th><td>Recorded on 3 November and 1 December 2026</td></tr><tr><th scope="row">January to September 2026</th><td>Worked out on 1 October 2026</td></tr><tr><th scope="row">The years before, random lists</th><td>Worked out in December 2026</td></tr></tbody></table></div></details>
+  <details class="look" id="kinds"><summary><b>How each kind of result is drawn</b> <span>Full: live. Hatched or dashed: worked out.</span></summary><div class="more"><h2 class="h3 deskhead">How each kind of result is drawn</h2><ul class="kinds">
+    <li>${SW('live')}<span><b>Full or solid:</b> live, since 30 September 2026</span></li>
+    <li>${SW('after')}<span><b>Hatched or dashed:</b> January to September 2026, worked out in October. The index is the exchange’s own figure and always full</span></li>
+    <li>${SW('before')}<span><b>Open, with a broken rim:</b> the years before, worked out too</span></li>
+    <li class="hue">${LI}<span><b>Orange:</b> the list</span>${MK}<span><b>Blue:</b> the market</span></li>
+    <li class="hue"><i class="key avg"></i><span><b>Grey:</b> the average share, or what else one compares with</span></li></ul></div></details>
+</div>${legal}</div></footer>`;
+
+const tabs=[['result','Result'],['shares','Shares'],['record','Record'],['doubts','Doubts']];
+const menu=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Configuration','Data','Guide'];
+const head=`<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portfolio: Total Market</title>
+<meta name="description" content="How the list of 20 shares has done: live, worked out afterwards, and in the years before.">
+<meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)"><meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
+<style>/*CSS*/</style></head>
+<body><a class="skip" href="#who">Skip to the first part</a><p id="say" class="vh" role="status"></p>
+<header class="bar" id="bar"><div class="bar-in">
+  <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Portfolio</button><ul id="menu" class="menu" popover="auto">${menu.map(m=>`<li><a ${m==='Portfolio'?'href="#result" aria-current="page"':`href="#${m.toLowerCase()}-page" data-page="${m}"`}>${m}</a></li>`).join('')}</ul></nav>
+  <fieldset class="pick"><legend class="vh">Which portfolio to show</legend><div class="seg"><label><input type="radio" name="list" value="tm" checked><span>Total Market</span></label><label><input type="radio" name="list" value="n1000"><span>Nifty 1000</span></label><label><input type="radio" name="list" value="small"><span>Smaller <span class="wide">companies</span></span></label></div></fieldset>
+  <nav class="stops only-tm" id="stops" aria-label="Parts of this page">${tabs.map((t,i)=>`<a href="#${t[0]}"${i?'':' aria-current="true"'}><b>${t[1]}</b></a>`).join('')}</nav>
+  <p class="asof"><a id="asof" href="#ages"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Thu 24 Dec<span class="wide"> 2026</span></b></a></p>
+</div></header>
+<main class="pf">`;
+let body=head+result+shares+record+doubts+'</main>'+foot+icons+'<noscript><p>This page draws its figures with JavaScript. Please turn it on.</p></noscript>\n<script>/*JS*/</script>\n</body></html>\n';
+body=body.replace('%%BUMPY%%','Its days swing about one and a half times as much as the Nifty 500’s.').replace('%%BUMPY2%%','1.5 times live, 1.4 times from January to September, 1.6 times in the years before.');
+fs.writeFileSync(at('portfolio.body.html'),body);
+const css=theme()+'\n'+txt('portfolio.css'),html=named(body).replace('/*CSS*/',()=>css).replace('/*JS*/',()=>script([txt('data.js'),txt('portfolio.js')]));
+fs.writeFileSync(at('../portfolio.html'),html);console.log('portfolio.html',(Buffer.byteLength(html)/1024).toFixed(0)+' KB');
