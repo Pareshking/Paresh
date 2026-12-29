@@ -57,6 +57,10 @@ Run in the site's engine with members of each date, the live selling rule, costs
 
 **Alongside, at little cost (suggestion, not decided):** save each result with its place on the evening it comes, from the January season on. That gives a history as first printed, with no share missing. It says nothing for two to three years.
 
+**Found the same evening: the exchange serves the old results.** NSE's list of results answers per company (`/api/integrated-filing-results` for 2025 on, `/api/corporates-financial-results` before) and each entry links the filing. For ITC 107 filings from June 2005; opened: December 2005, 2010, 2014, September 2025, 2026. Each has the hour it reached the exchange, sales, profit and (2014 on) profit per share **as first filed**; corrected filings stand beside the first.
+That could lift the two limits above: nine quarters become twenty years, and first print is told from later correction. **Not known yet:** how many companies have it, those that left the exchange above all. About 45,000 files for the 750 since 2010, half a day at one a second, so it waits for the user's yes with the test.
+**Faults seen in three companies' files:** Ratnaveer's profit per share for June was first filed as 10.36, corrected to 2.61 on 29 July; face values such as "6567.97"; ITC's sales of September 2026 stand with excise duty, 44% above a year ago, where the net figure rose 4%.
+
 ## D. Order
 
 A goes into the stock page's extra round (S359) and its design. B and C start after the freeze read of 5 January, not before S343. **The live ranking changes only with the user's yes, on figures seen first.**
