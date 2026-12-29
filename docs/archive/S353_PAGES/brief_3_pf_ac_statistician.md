@@ -35,3 +35,5 @@ Doubles are one claim. No price website or data vendor by name. The repository `
 - 2025: the specialists' rebuilds gave -26 to -28%; the site's own engine gave -23% (old rule) and -21% (new). Only the engine's is printed.
 - "January's list left alone made +8% in 2026 where the rules made about +55%" (data scientist): check it, with the same start day, closes and corporate actions; it may be the most useful sentence on the page, or wrong.
 - Chance to leave by place and by distance to the line: three tables with different cells (data expert, strategist, data scientist). One table.
+- "The list never goes to cash" (fund manager, item D): read `facts.md`, last part, on sizing: a little can stay in cash between the March and September resets. How much would it have been in the engine's run?
+- The ranking windows: lists up to 1 December opened on or after the calendar date, from 30 December on or before (`portfolio_3_engine_years.md`). A sentence on December's purchases must not be explained with today's ranks.
