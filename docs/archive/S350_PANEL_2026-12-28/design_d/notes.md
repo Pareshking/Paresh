@@ -64,4 +64,4 @@ Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must 
 ## 29 December, later: the rule on past prices comes from the site's own engine (user: "Yes")
 
 Fourteen figures and sentences changed; each before and after is in [the list](../../S353_PAGES/dashboard_engine_check.md), the figures in `facts/facts_h.json`, which `build.js` reads last. The fall: 37% (July 2024 to March 2026), ₹63,000, back only at the end of November 2026.
-The longest wait: 26 months. The 62 boxes became 76, and the sentence says "years: about six if the lead stays as large, far longer if it is smaller" (30 words at most in a paragraph). On the phone the word "live" moved down, because the corrected line hangs deeper beside it.
+The longest wait: 26 months. The 62 boxes became 76. Under the heading: "It takes years to tell skill from luck" (that line has 25 words at most); under the boxes: "About six years if the lead stays as large as on past prices, far longer if it is smaller." On the phone the word "live" moved down, because the corrected line hangs deeper beside it.
