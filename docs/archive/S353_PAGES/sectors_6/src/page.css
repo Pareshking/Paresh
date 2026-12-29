@@ -7,8 +7,6 @@
 .h4,.in h3,.xin h3{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
 .part>.asked{margin-block-end:-.35rem}
 .key.hollow{background:none;border:1.5px solid var(--ink)}
-/* the page keeps its own place (change() in theme.js): theme.css says so on html, which the browser does not heed: it must stand on body */
-.no-pick{overflow-anchor:none}
 .onph{display:none}
 /* ---- a list whose rows open ---- */
 .it{border-block-end:1px solid var(--hair)}
@@ -38,7 +36,7 @@
 .fh,.st>summary{display:grid;grid-template-columns:9rem minmax(0,1fr) minmax(0,1.35fr) 1.1rem;gap:0 var(--s5);align-items:center}
 .fh{color:var(--ink2);font-size:var(--f-small);line-height:1.2;border-block-end:1.5px solid var(--ink);padding-block:.2rem .3rem;align-items:end}
 .fh em,.fam em{font-style:normal}
-.fam{display:grid;grid-template-columns:.8rem minmax(0,1fr) 5rem 6.5rem;gap:.35rem .6rem;align-items:center;line-height:1.2}
+.fam{display:grid;grid-template-columns:.8rem minmax(0,1fr) 9rem;gap:.35rem .6rem;align-items:center;line-height:1.2}
 .fh .fam{align-items:end}.fh .fam em:nth-of-type(n+2){text-align:end}
 .fam small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}
 .fam b{text-align:end;font-size:var(--f-h4);font-weight:var(--w-h2)}.fam .q2{font-weight:var(--w-text)}
@@ -59,7 +57,7 @@
 .ask{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end}
 .chips.many{flex-wrap:wrap}.many small{margin-inline-start:.35rem;font-size:var(--f-min);font-weight:var(--w-text);opacity:.8}
 .choose{display:flex;min-inline-size:0;max-inline-size:100%;align-items:center;gap:.7rem}.choose label{color:var(--ink2)}
-.choose select{font:inherit;font-weight:var(--w-strong);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.75rem;padding:.2rem .6rem 0;max-inline-size:min(100%,22rem);min-inline-size:0;cursor:pointer}
+.choose select,.choose input{font:inherit;font-weight:var(--w-strong);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.75rem;padding:.2rem .6rem 0;max-inline-size:min(100%,22rem);min-inline-size:0;cursor:pointer}.choose input{cursor:text;flex:0 1 20rem;font-weight:var(--w-text)}.find .fine{white-space:nowrap}
 .bigf{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem;line-height:1.1;margin-block-start:var(--s3);min-block-size:3.6rem}
 .bigf b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}.bigf span{font-size:var(--f-lead);color:var(--ink2)}
 #bw{min-block-size:calc(3*1.45em)}
@@ -86,6 +84,10 @@
 .no-pick .pic>.fine{margin-block-start:var(--s3)}.pic>.qa{margin-block-start:var(--s4)}
 .last{margin-block-start:var(--s7)}
 .no-pick .rd i.sq{border-radius:var(--r-mark)}.no-pick .rd{align-content:flex-start}.season{margin-block-end:var(--s4)}
+/* the signs of a reading as the picture draws them: an upright mark, a diamond for the market, open ones for the second, a thin line for the third */
+.no-pick .rd i.nb{inline-size:.4rem;block-size:.95rem;border-radius:2px}.no-pick .rd i.dm{inline-size:.6rem;block-size:.6rem;border-radius:0;rotate:45deg;margin-inline:.1rem}.no-pick .rd i.up{inline-size:2px;block-size:.8rem;border-radius:0}
+.no-pick .rd i.ho{background:none!important;border:1.75px solid var(--ink)}.no-pick .rd i.dm.ho,.no-pick .rd i.mk.ho{border-color:var(--mkt)}
+.why{display:grid;gap:var(--s2)}
 @media (min-width:75em){.first{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}.first .deskhead{padding-block-end:.1rem}}
 @media (min-width:64em){
   .in,.xin{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.six .in{grid-template-columns:minmax(0,1fr)}
@@ -93,15 +95,15 @@
   .part.full>.asked{grid-row:1}.no-pick .part.full>h2{grid-row:2/4}.no-pick .part.full>.one{grid-row:2}.no-pick .part.full>.pic{grid-row:4}.part.full>.inpart{grid-column:1/-1;grid-row:5}
   .no-pick .part.full{grid-template-rows:auto auto auto auto auto}.no-pick .part.full>*+h2{margin-block-start:var(--s4)}.no-pick .part.full>.one{margin-block-start:var(--s4)}
 }
-@media (min-width:48em) and (max-width:63.99em){.fh,.st>summary{grid-template-columns:7rem minmax(0,1fr) minmax(0,1.5fr) 1.1rem;gap:0 var(--s4)}.fam{grid-template-columns:.8rem minmax(0,1fr) 3.5rem 5rem}}
+@media (min-width:48em) and (max-width:63.99em){.fh,.st>summary{grid-template-columns:7rem minmax(0,1fr) minmax(0,1.5fr) 1.1rem;gap:0 var(--s4)}.fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem}}
 @media (max-width:47.99em){
   .onph{display:block}.onph.inl{display:inline;padding:0}.u,.offph{display:none}.first{margin-block-start:var(--s4)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
   .sh,.six .it>summary{grid-template-columns:minmax(5rem,2.6fr) repeat(5,minmax(0,1fr)) .7rem;gap:0 .25rem}
   .sh{font-size:var(--f-min)}.nm small{font-size:var(--f-min)}.six .nm b{font-size:var(--f-plain);white-space:nowrap}
   .six .it>summary::after{inline-size:.45rem;block-size:.45rem}
-  .fh{display:block;margin-block-end:-.2rem}.fh>:not(.fam){display:none}.fh .fam{font-size:var(--f-min)}.st>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.2rem .7rem}
+  .fh{display:none}.st>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.2rem .7rem}
   .st>summary>.nm{grid-area:1/1}.st>summary::after{grid-area:1/2}.st>summary>.pc,.st>summary>.fam{grid-column:1/-1}
-  .fam{grid-template-columns:.8rem minmax(0,1fr) 3.2rem 5.6rem;gap:.3rem .5rem;font-size:var(--f-note)}.fam small{font-size:var(--f-min)}.fam b{font-size:var(--f-body)}
+  .fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem;gap:.3rem .5rem;font-size:var(--f-note)}.fam small{font-size:var(--f-min)}.fam b{font-size:var(--f-body)}
   .qa>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.1rem .75rem}.qa>summary b,.qa>summary span{grid-column:1}.qa>summary::after{grid-column:2;grid-row:1/3}
   .qa>div{padding-block-end:var(--s5)}.qa{margin-block-start:var(--s5)}
   .fx>div{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}

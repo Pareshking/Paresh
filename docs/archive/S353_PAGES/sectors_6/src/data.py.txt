@@ -8,8 +8,10 @@ CL=pd.read_csv(D+'lists/classification.csv').drop_duplicates('Symbol').set_index
 MH=json.load(open(D+'lists/index_membership_history.json'));IX=MH['indices'];ALI={k:v['new_symbol'] for k,v in MH['aliases'].items()}|{'MAHSCOOTER':'BAJAJNIV'}
 LE=pd.read_csv(D+'lists/listed_equities.csv').set_index('SYMBOL')['NAME OF COMPANY']
 bad=0
+NEW=('Healthcare','Chemicals','Services','Construction ');moved=0  # Sudeep Pharma and CMPDI stand where the exchange's own list puts them: approved.json counted these four sectors by the older file; check_count.py holds them
 def near(x,y,e,w):
-    global bad
+    global bad,moved
+    if (w+' ').startswith(NEW) and 'since the record' not in w and w.endswith((' 6',' 1',' 12',' p6',' n','above now','month_ago','months_ago',' share',' yr','Healthcare','Chemicals','Services')) and (x is None or abs(x-y)>e): moved+=1;return
     if x is None or abs(x-y)>e: bad+=1;print('DIFFERS',w,x,y)
 iso=lambda d:str(d)[:10]
 r=lambda v,n=1:None if v is None or pd.isna(v) else round(float(v),n)
@@ -27,7 +29,13 @@ def members(key,d):
         _m[key,d]=sorted(b)
     return _m[key,d]
 nm=lambda s:s.replace(',','').strip() if isinstance(s,str) else None
+# the sector is the exchange's own list (saved 23 December: the ranking file carries it) wherever a company is on it; the finer industry comes from the older four-level file. The two companies it puts into another sector get the industry of their new sector that fits their business
+OWN={'SUDEEPPHRM':'Chemicals & Petrochemicals','CMPDI':'Commercial Services & Supplies'}
+assert {x for x in RK.index if x in CL.index and isinstance(CL.at[x,'Sector'],str) and nm(CL.at[x,'Sector'])!=nm(RK.Industry[x])}==set(OWN)
 def lab(sym,col):
+    for x in (sym,ALI.get(sym,sym)):
+        if col=='Sector' and x in RK.index: return nm(RK.Industry[x])
+        if col=='Industry' and x in OWN: return OWN[x]
     for x in (sym,ALI.get(sym,sym)):
         if x in CL.index and isinstance(CL.at[x,col],str): return nm(CL.at[x,col])
     return nm(RK.Industry.get(sym)) if col=='Sector' else None
@@ -81,6 +89,7 @@ for lv,f in LV.items():
     for g,o in G[lv].items():
         c=tod[lbl==g].sort_values(ascending=False);b=c.index[0];q=W[W[lv]==g].dropna();a=lambda z:r(np.average(z.r,weights=z.w),3) if len(z) else None
         o['big']=[b,r(c.iloc[0]/c.sum()*100,0),a(q),a(q.drop(b,errors='ignore')),r(q.r.median(),3) if len(q) else None,len(q)]
+        if lv=='sector' and o['n']>=10 and abs(o['big'][2]-o['big'][4])>=4: print('by value',g[:22].ljust(23),'ahead of the middle one by',round(o['big'][2]-o['big'][4],1),'without the largest',round(o['big'][3]-o['big'][4],1))
         # the month by value: how much, and the two that added most
         z=V[V[lv]==g];p=(z.r*z.w/z.w.sum()).sort_values(ascending=False);o['mo']=[r(p.sum(),3),[[x,r(p[x],2),r(z.r[x],3)] for x in p.index[:2]]] if len(z)>1 else None
 for g,v in C['S3']['series'].items():
@@ -146,7 +155,7 @@ for q in SI.itertuples():
     lab_=FI[(FI.index_key==k)&(FI.level=='NSE_Industry')].labels
     out['ix'][k]=[IL[k][1],iso(f),*ret,r((s[NOW]/y.max()-1)*100,3) if f<=Y1 else None,r((s[NOW]/s.iloc[0]-1)*100,3),q.role=='headline',nm(q.sector),nm(lab_.iloc[0]) if len(lab_) else None,code(((s.reindex(days)/(s[Y1] if f<=Y1 else s.iloc[0])-1)*100).values)]
 # ---- profit: without other income after tax, banks and lenders as reported (one rule for the site), last four quarters
-X=pd.read_parquet(S+'work/profit_rule/profit_v2.parquet');X.index=pd.to_datetime(X.index);X4=X.rolling(4,min_periods=4).sum()
+X=pd.read_parquet(S+'work/profit_rule/profit_v2b.parquet');X.index=pd.to_datetime(X.index);X4=X.rolling(4,min_periods=4).sum()
 get=lambda x,d:X4.at[T(d),x] if x in X4 else X4.at[T(d),col(x)] if col(x) in X4 else np.nan
 def grown(d0,then,key='nifty_500'):
     z=[]
@@ -159,15 +168,18 @@ z=since.dropna(subset=['g']);print('since the record: companies',len(z),'middle 
 for g,v in C['S12']['figures'].items():
     if g=='Telecommunication': continue
     a=since[since.sector==g];q=a.dropna(subset=['g']);b=a[a.more.notna()];al=pd.Series([get(x,'2026-09-30') for x in b.s],b.index);be=pd.Series([get(x,'2024-06-30') for x in b.s],b.index)
-    al2=np.where(be>0,(al/be-1)*100,np.where(al>be,1e9,-1e9));out['pf'][g]=[r(q.g.median(),3),r(a.r.median(),3),len(q),len(a),int(b.more.astype(bool).sum()),len(b)]
+    al2=np.where(be>0,(al/be-1)*100,np.where(al>be,1e9,-1e9));out['pf'][g]=[r(q.g.median(),3),r(a.r.median(),3),len(q),len(a),int(b.more.astype(bool).sum()),len(b),r(min(999,max(-999,np.median(al2))),1)]
     print(g[:24].ljust(25),out['pf'][g],'counting losses too',round(float(np.median(al2)),1) if len(al2) else None);near(out['pf'][g][1],v['middle_change'],.06,g+' price since the record');near(len(a),v['companies'],0,g+' companies')
 for lv in LV:
     for g,q in year.groupby(lv):
         k=q.dropna(subset=['g'])
-        if g in G[lv]: G[lv][g]['py']=[r(k.g.median(),0),len(k),int(q.more.dropna().astype(bool).sum()),int(q.more.notna().sum()),r(k.g.median())] if len(k)>=8 else None
+        if g not in G[lv]: continue
+        b=q[q.more.notna()];al=np.array([get(x,'2026-09-30') for x in b.s]);be=np.array([get(x,'2025-09-30') for x in b.s]);m2=float(np.median([(i/j-1)*100 if j>0 else 1e9 if i>j else -1e9 for i,j in zip(al,be)])) if len(b) else 0
+        G[lv][g]['py']=[r(k.g.median(),0),len(k),int(q.more.dropna().astype(bool).sum()),int(q.more.notna().sum()),r(k.g.median())] if len(k)>=8 else None
+        if lv=='sector' and len(k)>=10 and abs(m2-k.g.median())>10: print('over the year a loss then moves the middle by more than ten:',g,round(k.g.median(),1),round(m2,1))
 md=year[(year.industry=='Pharmaceuticals & Biotechnology')];print('medicines over a year',len(md),round(md.g.median(),2),'(Market: 17.6)');near(md.g.median(),17.6,.06,'medicines')
 # ---- the 750 alike against their index, with the companies of the first day
 tm=c.nifty_total_market;dr=F[[col(x) for x in members(TM,Y1) if col(x)]].loc[:NOW].pct_change(fill_method=None);dr=dr[dr.index>Y1].mean(axis=1);out['equal']=[r(((1+dr).prod()-1)*100,2),r((tm[NOW]/tm[Y1]-1)*100,2)];near(out['equal'][0]-out['equal'][1],.9,.05,'the 750 against their index');print('in equal parts, set back daily',out['equal']);out['alike']={k:[r(ch[k].r.mean()),r((tm[NOW]/tm[B[int(k)]]-1)*100)] for k in ch};print('all 750 alike and their index',out['alike'])
 out['back']={g:v['of_100'] for g,v in C['S12']['figures'].items()}
 out['g']=G;json.dump(out,open(S+'work/sectors_page/src/data_sectors.json','w'),separators=(',',':'),ensure_ascii=False)
-print('faults',bad);import os;print(os.path.getsize(S+'work/sectors_page/src/data_sectors.json')//1024,'KB')
+print('moved by the two companies',moved,'faults',bad);import os;print(os.path.getsize(S+'work/sectors_page/src/data_sectors.json')//1024,'KB')

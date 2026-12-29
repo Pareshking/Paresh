@@ -69,16 +69,19 @@ Each in full: [stock_5_votes](stock_5_votes/). "You asked" is the row of [STOCK_
 
 ## New, for the user
 
-1. **The dividend** (three of five): "It paid ₹14.50 a share in twelve months, 4.9% of the price", in part 4, where it is above 2% a year: 111 of the 750. Held since October 2024. Recommended: yes. (You said dividends are small now. For ITC, down 27%, it is a fifth of the loss.)
+1. **The dividend** (three of five): "It paid ₹14.50 a share in twelve months, 4.9% of the price", in part 4, where it is above 2% a year: 107 of the 750. Held since October 2024. Recommended: yes. (You said dividends are small now. For ITC, down 27%, it is a fifth of the loss.)
 2. **How long a place lasts** (statistician): counted for the Screener already: of the best 100, 60 are still there after a month, 14 after a year. Recommended: one line beside the place.
 3. **The test's own past trades in this share** (fund manager): recommended later, when the live record has a year.
 
-## To be settled by the statistician before the page is drawn
+## Settled by the statistician the same night ([reasons](stock_5_settled.md), [figures](stock_5_settled.json))
 
-- **Two figures of "29%"** stand near each other: one quarter without other income (part 3), and twelve months with it (part 4). Every figure names its period; "earns more" in part 4 is counted without other income too.
-- **"Keeps ₹16 of each ₹100"** holds other income (15 without). One of the two, with the word.
-- **"What is paid"** goes astray where one year holds a one-off gain (up to 342 of 987 companies by the analyst's count): when is it not shown?
-- One market on the whole page, the Nifty 500; today's page uses the Total Market.
+- **Earns more, and what is paid:** four quarters without other income: Sai Life +39%, paid 74 to 133 times that profit (1.39 x 1.80 = +150%); ITC over two years -7%, 30 to 22 times. The Screener's 127 stays as filed; a small line says so.
+- **When part 4 is not shown:** one rule; 509 of the 750 over one year, 25 over two, 216 not, each with its reason and the times of today.
+- **"Its business keeps ₹15 of each ₹100 it sells"** (ITC 22, Ratnaveer 5): only so do the parts of ₹100 make 100. It replaces the 16 of the samples.
+- **The rule line:** three rules sell, confirmed in the record and the code; the line is the lower of the 200-day and the 50-day average. ITC lies *at* its 200-day average: never "above" or "below". **Ratnaveer is held** by the test of the smaller companies since 2 November, from ₹379.20: -22% on paper, far under its line of ₹412.
+- **The year's line of its place** is counted among those that pass, with the members of each day: within 2 places of what the test held in 96 of 100 cases, worst 7. ITC never passed in 54 weeks: a sentence, no picture. Today's page counts today's 750 back (74th on 29 June, 25th on 29 September); with the members of those days it is 64th and 16th.
+- **Dividends:** 107 of the 750 above 2%, not 111.
+- **Per cents** only whole, and from ₹20 crore a year ago: 46 of the 750 get words instead. Ratnaveer's "+11% a share" is about the same as a year ago without other income.
 
 ## Faults on today's page, checked by the coordinator in the code
 

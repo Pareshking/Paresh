@@ -2,7 +2,7 @@
 cd "$(dirname "$0")";python3 - "$2" <<'P'
 import sys
 h=open('../sectors.html').read();x=sys.argv[1] if len(sys.argv)>1 else ''
-s="<script>addEventListener('load',()=>{"+("document.querySelector('#lv input[value=industry]').click();document.querySelector('.gap').click();" if x=='industry' else "")+"setTimeout(()=>document.querySelectorAll('details').forEach(d=>d.open=true),250)})</script></body>"
+s="<script>addEventListener('load',()=>{"+("document.querySelector('#lv input[value=industry]').click();document.querySelector('.gap').click();" if x=='industry' else "")+"setTimeout(()=>{for(let i=0;i<2;i++)document.querySelectorAll('details').forEach(d=>{d.open=true;d.dispatchEvent(new Event('toggle'))})},250)})</script></body>"
 open('../tmp/open.html','w').write(h.replace('</body>',s))
 P
 cd /tmp/claude-0/s/737984279691/scratchpad/jump && node jump_page.js /tmp/claude-0/s/737984279691/scratchpad/studio/work/sectors_page/tmp/open.html $1

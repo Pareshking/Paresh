@@ -5,7 +5,11 @@ M=pd.read_parquet(W+'mem_nifty_total_market.parquet');M.index=pd.to_datetime(M.i
 P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);P.index=pd.to_datetime(P.index);P=P.loc['2019-01-01':]
 cl=pd.read_csv(D+'lists/classification.csv').drop_duplicates('Symbol').set_index('Symbol');R=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')
 AL={'HEG':'HEGAM','ICICIPRULI':'ICICILIFE','MAHSCOOTER':'BAJAJNIV'};back={v:k for k,v in AL.items()}
+fine={'SUDEEPPHRM':'Chemicals & Petrochemicals','CMPDI':'Commercial Services & Supplies'}
 def lab(c,col):
+    for x in (c,AL.get(c),back.get(c)):  # the exchange's own list first (the ranking file's column), then the older file
+        if col=='Sector' and x in R.index: return R.at[x,'Industry'].replace(',','')
+        if col=='Industry' and x in fine: return fine[x]
     for x in (c,AL.get(c),back.get(c)):
         if x in cl.index and isinstance(cl.at[x,col],str): return cl.at[x,col].replace(',','')
 cols=[c for c in M.columns if M[c].loc['2023-06-01':].any()];LB={k:pd.Series({c:lab(c,k.capitalize()) for c in cols}) for k in ('sector','industry')}
@@ -56,11 +60,15 @@ for d in wk:
     for g in o['sector']: o['sector'][g].setdefault('wk',[]).append(float(g0[g]-r.median()) if g in g0 else None)
 # profit under the one rule
 q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);bank=q.sales_label.astype(str).str.lower().str.startswith('revenue');oi=q.other_income;tx=q.tax_pct
-q['y']=np.select([bank|oi.isna(),tx.between(0,60),tx.isna()|q.pbt.isna()],[q.net_profit,q.net_profit-oi*(1-tx/100),q.net_profit-oi*.75],(q.pbt-oi)*.75);Y=q.pivot(index='quarter_end',columns='symbol',values='y').rolling(4,min_periods=4).sum()
+q['y']=np.select([bank|oi.isna(),tx.between(0,60),tx.isna()|q.pbt.isna()],[q.net_profit,q.net_profit-oi*(1-tx/100),q.net_profit-oi*.75],(q.pbt-oi)*.75);q=q.sort_values(['symbol','quarter_end']);odd=~(bank|oi.isna())&~tx.between(0,60)&tx.notna()&q.pbt.notna()
+for i in q.index[odd.reindex(q.index)&(q.y<0)&(q.net_profit>0)]:  # the exception: a mend that makes a loss of a filed profit, unlike the company's other quarters of two years
+    e=q.loc[i];pl=e.net_profit-e.other_income*.75;o9=q[(q.symbol==e.symbol)&~odd.reindex(q.index)&((q.quarter_end-e.quarter_end).abs().dt.days<=740)].y.dropna()
+    if pl>0 and len(o9)>=3 and o9.median()>0 and abs(pl-o9.median())<abs(e.y-o9.median()): q.at[i,'y']=pl
+Y=q.pivot(index='quarter_end',columns='symbol',values='y').rolling(4,min_periods=4).sum()
 def grow(a,then,k):
     u=[c for c in M5.columns if M5.loc[:a].iloc[-1][c]];f=lambda d:pd.Series({c:Y.at[pd.Timestamp(d),c] if c in Y else Y.at[pd.Timestamp(d),AL[c]] if AL.get(c) in Y else np.nan for c in u});x,b=f('2026-09-30'),f(then);l=pd.Series({c:lab(c,k) for c in u})
     p=pd.Series({c:P[c if c in P else AL[c]].ffill().iloc[-1]/P[c if c in P else AL[c]].loc[:a].ffill().iloc[-1]-1 for c in u})*100;g=((x/b-1)*100).where(b>0);both=x.notna()&b.notna()
-    return {n:[float(g[i].median()),float(p[i].median()),int(g[i].notna().sum()),len(i),int((x>b)[i][both[i]].sum()),int(both[i].sum())] for n,i in l.groupby(l).groups.items()}
+    return {n:[float(g[i].median()),float(p[i].median()),int(g[i].notna().sum()),len(i),int((x>b)[i][both[i]].sum()),int(both[i].sum()),float(np.clip(((x/b-1)*100).where(b>0,np.where(x>b,1e9,-1e9))[i][both[i]].median(),-999,999)) if both[i].any() else None] for n,i in l.groupby(l).groups.items()}
 json.dump(dict(all=al,g=o,rec=grow('2024-09-26','2024-06-30','Sector'),yrs=grow('2025-12-24','2025-09-30','Sector'),yri=grow('2025-12-24','2025-09-30','Industry')),open('../tmp/second.json','w'),default=float)
 print({k:round(v,2) if isinstance(v,float) else v for k,v in al.items()})
 # the exchange's indices
