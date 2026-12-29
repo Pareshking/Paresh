@@ -49,3 +49,5 @@ Ratnaveer's -33.3% was looked up: closes of 514.55, 411.65, 329.35, 296.45 on th
 - Not tried: a real phone, Safari, a screen reader, printing.
 
 **30 December:** "In October 19 of the 20 fell" (twice) is now "From 7 to 23 October 19 of the 20 fell": over the whole month 13 of 20 fell (found by the statistician of the Guide). 33 and 31 presses, none moves.
+
+**30 December:** the sector table has the figures and company counts of the Sectors page (exchange's own list: healthcare 67, construction 23; services one month +0.6, chemicals six months -5.8), and one set of names on every page: Finance, Property, Technology, Automobiles. No figure of the 20 shares moved. Checks: 6,893 figures and 1,823 dates, none different; theme 0 faults; 1,738 readings, 0 move.

@@ -76,3 +76,4 @@ One sentence, no figure: under "Do fallen shares come back?" "back" had two mean
 **30 December:** opening "Figures" moved the page by 261 px at one spot on the computer; mended in the theme file. 25 and 22 presses, none moves.
 
 **30 December:** profit by quarter with the exception for a tax credit, and industries by the exchange's own list ([what changed](../profit_rule/README.md)).
+The industries carry the same names as on Sectors and Portfolio (Automobiles, Finance, Property, Technology, Household goods, Building materials).
