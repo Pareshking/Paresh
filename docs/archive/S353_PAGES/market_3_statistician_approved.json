@@ -17,14 +17,14 @@
  },
  {
   "id": "S2",
-  "sentence": "Of the Nifty 500's companies, 74 in 100 earned more last quarter than a year ago; the middle one earned 18% more.",
+  "sentence": "Of the Nifty 500's companies, 76 in 100 earned more last quarter than a year ago; the middle one earned 21% more.",
   "figures": {
-   "up_share": 74.0,
-   "middle_500": 18.0,
-   "middle_750": 20.0,
-   "middle_50": 21.2,
-   "total": 7.5,
-   "total_without_one": 28.0
+   "up_share": 75.8,
+   "middle_500": 21.1,
+   "middle_750": 22.4,
+   "middle_50": 22.8,
+   "total": 25.3,
+   "total_without_one": 30.7
   },
   "date": "2026-09-30",
   "files": [
@@ -32,7 +32,7 @@
    "lists/index_membership_history.json"
   ],
   "history_start": "2024-09",
-  "caution": "Name the list. Never lead with the total: one carmaker turns +28% into +7.5%."
+  "caution": "Name the list. Never lead with the total. Profit without other income, after tax (banks and lenders as reported): the one rule of the site, user 29 December."
  },
  {
   "id": "R1",
@@ -128,14 +128,14 @@
  },
  {
   "id": "R2d",
-  "sentence": "The more a company's profit grew since September 2024, the better its price held: the weakest fifth lost 38%, the strongest gained 5%.",
+  "sentence": "The more a company's profit grew since September 2024, the better its price held: the weakest fifth lost 38%, the strongest gained 10%.",
   "figures": {
    "fifths": [
-    -37.9,
-    -30.2,
-    -16.2,
-    1.6,
-    4.7
+    -38.2,
+    -27.6,
+    -14.2,
+    -1.9,
+    10.0
    ],
    "earned_more_cost_less": 44
   },
@@ -146,7 +146,7 @@
    "lists/index_membership_history.json"
   ],
   "history_start": "2024-09-26",
-  "caution": "One period. It explains, it does not predict."
+  "caution": "One period. It explains, it does not predict. Profit without other income, after tax (banks and lenders as reported): the one rule of the site, user 29 December."
  },
  {
   "id": "R3",
@@ -823,18 +823,18 @@
  },
  {
   "id": "R14",
-  "sentence": "74 of 100 companies in the Nifty 500 earned more than a year ago, the most in the nine quarters we can compare. The next results come on 12 January.",
+  "sentence": "76 of 100 companies in the Nifty 500 earned more than a year ago, the most in the nine quarters we can compare. The next results come on 12 January.",
   "figures": {
    "by_quarter": [
-    64.2,
-    60.8,
-    67.6,
-    66.1,
-    68.3,
-    65.7,
-    69.8,
-    73.4,
-    74.0
+    60.5,
+    59.0,
+    66.6,
+    61.0,
+    69.7,
+    71.7,
+    69.4,
+    72.2,
+    75.8
    ],
    "dates_named": 33
   },
@@ -845,7 +845,7 @@
    "events/board_meetings.csv"
   ],
   "history_start": "2024-09",
-  "caution": "Same claim as S2: print once."
+  "caution": "Same claim as S2: print once. Profit without other income, after tax (banks and lenders as reported): the one rule of the site, user 29 December."
  },
  {
   "id": "R14b",
@@ -870,7 +870,7 @@
   "figures": {
    "price": 38.3,
    "index_profit": -8.1,
-   "middle_profit": 14.6,
+   "middle_profit": 15.3,
    "earned_more": 59,
    "pe": 50.63
   },
@@ -882,7 +882,7 @@
    "lists/index_membership_history.json"
   ],
   "history_start": "2021-04",
-  "caution": "Never \"their profit fell 8%\" alone."
+  "caution": "Never \"their profit fell 8%\" alone. Middle company: Profit without other income, after tax (banks and lenders as reported): the one rule of the site, user 29 December."
  },
  {
   "id": "R15b",
@@ -1112,7 +1112,6 @@
  },
  {
   "id": "L3",
-  "withdrawn": "29 December 2026: counted moves from another exchange and took splits for losses; see S361_FIGURES, L1",
   "sentence": "Of the companies listed in 2025, bought at the first evening's close, 62 in 100 are below that price today; of those listed in 2026, 63.",
   "figures": {
    "y2025": {

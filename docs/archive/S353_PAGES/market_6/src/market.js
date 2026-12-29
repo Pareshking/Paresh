@@ -201,6 +201,53 @@ function sizes(){
   hbar('c-ind',{rows:I,name:r=>shortn(r[0]),s:[{k:1,c:'m'}],side:158,nw:176,pad:4,bh:14,la:58,lb:60,label:'Middle company of 17 industries over 12 months',cap:'the middle share of each industry over 12 months; industries with 8 companies or more in the Nifty 500.',tip:i=>({h:shortn(I[i][0]),r:[[MK,sg(I[i][1]),'its middle share','sq'],[null,String(I[i][2]),'companies']]})});
   const M=S('R15','medicines_past_year'),v=q=>q-100;lines('c-med',{rows:M,label:'The medicines index and the profit behind it over 12 months',dom:[85,142],ticks:[90,100,110,120,130,140],zero:100,tf:q=>pc0(q-100),h:260,hs:220,rs:80,s:[{k:1,n:'Price',c:'m',w:3,v,e:'+38.3%'},{k:2,n:'Profit',rn:'profit behind the index',c:'i',w:1.5,v,e:'\u22128.1%'}],how:'the medicines index since 24 December 2025. Thick: its price. Thin: the profit behind it.'});
 }
+/* ================= THE MIDDLE SHARE BY SIZE AND BY YEAR ================= */
+let yr=2026,figsOpen=false;const BY=S('Y','rows'),PAIR=S('Y','pairs'),yname=y=>y+(y===2026?' to 24\u00a0Dec':'');
+/* six rows for every year, always in the same places; a size without a list in that year says so */
+const six=y=>{const g=s=>BY.find(r=>r[0]===y&&r[1]===s),own=y>2016;return[['50 largest',g('Nifty 50')],['Next 50',g('Next 50')],own?['150 middle-sized',g('Midcap 150')]:['The other 400',g('Nifty 500 without the 100 largest'),0,'no index of their own'],own?['250 small',g('Smallcap 250')]:['Middle-sized, small',null,'no lists yet; first full year 2017','in the other 400'],y>2021?['250 micro',g('Microcap 250')]:['250 micro',null,'no list yet; first full year 2022','no list yet'],y>2021?['All 750',g('All five (750)')]:['All 500',g('Nifty 500')]]};
+const sixTip=(y,i)=>{const [n,r,,no]=six(y)[i];return{h:n+', '+yname(y),r:r?[[IN,sg(r[4]),'middle share','sq'],r[7]==null?[null,'',no||'index not held']:[MK,sg(r[7]),'its index','up'],[ML,sg(r[3])+' to '+sg(r[5]),'worst to best tenth'],[null,r[6]+' of 100','rose'],[null,String(r[2]),'companies']]:[[null,'','no list yet'],...(no==='no list yet'?[]:[[null,'',no]])]}};
+const YTIPS=PAIR.flatMap(p=>[0,1,2,3,4,5].map(i=>sixTip(p[0],i)));
+function sixRows(){
+  const y=yr,R=six(y),LO=-70,HI=130;put('bysizeYear',y===2026?'2026 so far':String(y));
+  frame($('#c-bysize'),{n:6,near:true,rest:sixTip(y,0),tip:i=>sixTip(y,i),also:YTIPS,read:'Read the sizes one by one',label:`The middle share by size, ${yname(y)}: `+R.map(([n,r,w])=>r?`${n} ${sg(r[4])}, ${r[6]} of 100 rose`:`${n}: ${w}`).join('; ')+'.',
+    how:'the line runs from the worst to the best tenth of the shares; an arrow: further than drawn. Dot: the middle share. Upright line: the index of that size. One scale for all years.',
+    draw(w,g){const sm=w<560,rh=sm?60:58,mid=sm?43:30,t=24,gap=12,L=sm?g:g+150,E=sm?w-g:w-134,x=v=>L+(Math.min(HI,v)-LO)/(HI-LO)*(E-L),top=i=>t+i*rh+(i===5?gap:0),h=top(5)+rh,hl=`style="${HL}"`;let s='';
+      [-50,50,100].forEach(v=>s+=VL(x(v),t,h,'stroke:var(--hair);stroke-width:1')+ax(x(v),16,pc0(v),'middle'));s+=ax(x(0),16,'0%','middle');
+      R.forEach((q,i)=>s+=H(g,w-g,top(i),i===5?'base':'grid'));s+=H(g,w-g,h)+VL(x(0),t,h,'stroke:var(--ink);stroke-width:1.5');
+      R.forEach(([n,r,why],i)=>{const y0=top(i),Y=y0+mid,ny=sm?y0+18:Y+5;
+        if(!r){s+=T(g,ny,n,'','start',hl)+T(x(0)+8+why.length*6.6>w-g?g:x(0)+8,Y+5,why,'','start',hl);return}
+        const a=x(r[3]),b=x(r[5]),m=x(r[4]),cut=r[5]>HI;
+        s+=bold(g,ny,n,'start',IN,'font-size:15px;'+HL)+`<text x="${w-g}" y="${ny}" class="num n" text-anchor="end" ${hl}><tspan style="font-weight:600">${r[6]} of 100</tspan> rose</text>`;
+        s+=`<path d="M${a.toFixed(1)} ${Y}H${b.toFixed(1)}${cut?`M${(b-7).toFixed(1)} ${Y-6}L${b.toFixed(1)} ${Y}L${(b-7).toFixed(1)} ${Y+6}`:''}" style="fill:none;stroke:${ML};stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/>`;
+        if(cut)s+=T(b,Y-9,sg(r[5],0),'num','end',hl);
+        if(r[7]!=null)s+=VL(x(r[7]),Y-10,Y+10,`stroke:${MK};stroke-width:3.5`);s+=dot(m,Y,IN,sm?6:6.5);
+        if(sm)s+=T(w-g-112,ny,(i?'':'middle ')+sg(r[4]),'num','end',`style="font-weight:600;fill:var(--ink);${HL}"`);
+        else{/* a figure stands on its own side of the zero line, never across it */const half=i?24:62,put=(v,yy,k,c)=>T(v<0?Math.min(x(0)-7,x(v)+half):Math.max(x(0)+7,Math.min(E-half,x(v))-half),yy,(i?'':k+' ')+sg(v),'num',v<0?'end':'start',`style="font-weight:600;fill:${c};${HL}"`);s+=put(r[4],Y-12,'middle share',IN);if(r[7]!=null)s+=put(r[7],Y+24,'its index','var(--mkt-t)')}});
+      return{h:h+2,svg:s+CUR,top:0,bot:h,pts:R.map((q,i)=>[w/2,top(i)+rh/2]),cur:i=>rim(Math.max(1,g-6),top(i)+2,w-2*Math.max(1,g-6),rh-4)}}});
+}
+/* the seventeen years: the second finding, and the choice of the year above. A press or an arrow key chooses, a pointer passing by only reads */
+function yearBars(){
+  const host=$('#c-byyear'),n=PAIR.length,ix=()=>PAIR.findIndex(p=>p[0]===yr),tip=i=>{const p=PAIR[i];return{h:yname(p[0]),r:[[MK,sn(p[3]),'points','sq'],[null,sg(p[2]),'the other 400'],[null,sg(p[1]),'the 100 largest'],[null,sg(p[4]),'Nifty 500']]}};let geo=null;
+  const o={n,near:true,rest:tip(ix()),tip,read:'Choose the year',label:'The middle share of the other 400 companies of the Nifty 500 less that of its 100 largest, in points, by year: '+PAIR.map(p=>p[0]+' '+sn(p[3])).join(', ')+'.',how:'above the line the smaller shares did better, below it worse. Hatched: the year is not over.',
+    draw(w,g){const sm=w<560,h=sm?164:176,t=8,b=34,L=sm?g+8:g+150,E=sm?w-g-8:w-8,cw=(E-L)/n,bw=Math.min(24,cw*.66),y=v=>t+(h-t-b)*(22-v)/45,x=i=>L+cw*(i+.5),on=ix(),full=cw*2>38;geo={L,cw};let s=`<defs><pattern id="hatY" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.6" height="6" style="fill:${MK}"/></pattern></defs>`;
+      s+=`<rect x="${(x(on)-cw/2).toFixed(1)}" y="${t-6}" width="${cw.toFixed(1)}" height="${h-b-t+8}" rx="3" style="fill:color-mix(in srgb,var(--ink) 11%,transparent)"/>`+H(sm?0:L,sm?w:E,y(0),'base');
+      s+=sm?ax(g,y(0)-9,'better')+ax(g,y(-14)+4,'worse'):T(g,y(0)-11,'smaller did better')+T(g,y(0)+21,'smaller did worse');
+      PAIR.forEach((p,i)=>{const v=p[3],Y=Math.min(y(0),y(v)),hh=Math.max(2,Math.abs(y(v)-y(0))),X=x(i)-bw/2;s+=p[0]===2026?`<rect x="${(X+.75).toFixed(1)}" y="${Y.toFixed(1)}" width="${(bw-1.5).toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" style="fill:url(#hatY);stroke:${MK};stroke-width:1.5"/>`:`<rect class="mark" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2"/>`;
+        if(i===on)s+=T(Math.max(L+12,Math.min(E-12,x(i))),v<0?Y+hh+17:Y-7,sn(v),'v num','middle',`style="font-size:15px;${HL}"`)});
+      const pw=44,px=Math.max(L-8+pw/2,Math.min(E+8-pw/2,x(on)));PAIR.forEach((p,i)=>{if(i%2)return;const l=full?String(p[0]):'\u2019'+String(p[0]).slice(2),lx=Math.max(L+(full?8:2),x(i));if(Math.abs(lx-px)<pw/2+(full?17:10))return;s+=ax(lx,h-9,l,'middle')});
+      s+=`<rect x="${(px-pw/2).toFixed(1)}" y="${h-26}" width="${pw}" height="24" rx="12" style="fill:var(--ink)"/>`+T(px,h-9,yr,'num ax','middle','style="font-weight:600;fill:var(--bg)"');
+      return{h,svg:s+CUR,top:0,bot:h,pts:PAIR.map((p,i)=>[x(i),h/2]),cur:i=>rim(x(i)-cw/2+.5,t-6,cw-1,h-b-t+8)}}};
+  frame(host,o);const r=$('input',host);r.value=ix();
+  const pick=i=>{if(PAIR[i][0]!==yr){yr=PAIR[i][0];o.rest=tip(i);sixRows();host._paint();if(!all.hidden)fill()}r.value=i};
+  r.addEventListener('pointerup',e=>{if(e.button)return;const q=host.querySelector('.plot').getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-q.left-geo.L)/geo.cw)));requestAnimationFrame(()=>{pick(i);tell('Now showing '+yname(yr))})});
+  r.addEventListener('input',()=>{if(!r.matches(':active'))pick(+r.value)});r.addEventListener('pointerleave',()=>{if(!r.matches(':active'))r.value=ix()});
+  /* one button for both tables: the chosen year, then every year */
+  const u=$('.under',host),b=el('button','figs','Figures'),all=el('div','both');all.id='figBySize';all.hidden=!figsOpen;b.type='button';b.setAttribute('aria-expanded',figsOpen);b.setAttribute('aria-controls',all.id);b.setAttribute('aria-label','Figures behind these two pictures');
+  const fill=()=>{const M=(y,s)=>{const c=BY.find(q=>q[0]===y&&q[1]===s);return c?sg(c[4]):NA},one=folded({head:['Size','Companies','Worst tenth','Middle share','Best tenth','Rose, of 100','Its index'],rows:six(yr).map(([n,q])=>q?[n,String(q[2]),sg(q[3]),sg(q[4]),sg(q[5]),String(q[6]),sg(q[7])]:[n,NA,NA,NA,NA,NA,NA])},'the chosen year by size'),
+      two=folded({head:['Year','50 largest','Next 50','150 middle-sized','250 small','250 micro','The other 400','All 500','All 750'],rows:PAIR.map(p=>[yname(p[0]),...['Nifty 50','Next 50','Midcap 150','Smallcap 250','Microcap 250'].map(k=>M(p[0],k)),sg(p[2]),M(p[0],'Nifty 500'),M(p[0],'All five (750)')]).reverse()},'the middle share of every year by size');
+    one.fill();two.fill();all.replaceChildren(el('p','q',yname(yr)+', by size'),one,el('p','q','The middle share of every year, by size'),two,el('p','fine','A dash: no list, or no index held, for that year.'))};
+  b.addEventListener('click',()=>{figsOpen=!figsOpen;all.hidden=!figsOpen;b.setAttribute('aria-expanded',figsOpen);if(figsOpen)fill()});if(figsOpen)fill();u.append(b,all);
+}
 /* one hundred shares over the last 12 months, lowest first; each bar stands for about five of the 498 */
 function mineFig(){
   const Q=S('C1','hundred_shares_12_months'),read=i=>({h:`Share ${i+1} of 100, lowest first`,r:[[Q[i][1]<-25?MK:ML,sg(Q[i][1]),'over the last 12 months','sq'],[null,i+' of 100','did worse']]});
@@ -256,7 +303,7 @@ function saving(){
 }
 /* a chart that rests elsewhere than at its first point starts its arrow keys where it rests */
 const from=(id,i)=>{const r=$('#'+id+' input[type=range]');if(r)r.value=i};
-function render(){today();wait();profits();money();breadth();gaps();sizes();mineFig();small();strong();yearsKept();falls();saving();from('c-flow',S('R3','oct_2024_to_nov_2026').length-1);from('c-mine',20);from('c-size2',1);from('c-kept',2);from('c-come',1);from('c-back',1);from('c-small',2)}
+function render(){today();wait();profits();money();breadth();gaps();sizes();sixRows();yearBars();mineFig();small();strong();yearsKept();falls();saving();from('c-flow',S('R3','oct_2024_to_nov_2026').length-1);from('c-mine',20);from('c-size2',1);from('c-kept',2);from('c-come',1);from('c-back',1);from('c-small',2)}
 
 /* ================= THE DAY: by address, for looking at days that are not today. Made-up lines carry "Example" ================= */
 const DAY=new URLSearchParams(location.search).get('day')||'today';

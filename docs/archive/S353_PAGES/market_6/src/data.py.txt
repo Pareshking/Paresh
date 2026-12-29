@@ -15,5 +15,10 @@ for k,v in WANT.items():
     for s in ser:
         if s['name'] in v: out[k][s['name']]=s['rows'] if k!='R11d' else s['rows'][-1:]
     for n in v or []: assert n in out[k],(k,n)
+# the middle share by size and by year (approved.json, 29 December): year, size, companies, worst tenth, middle, best tenth, rose of 100, index; and the 100 largest against the other 400
+Y=json.load(open(os.path.join(H,'../../s361_stat/approved.json')))
+out['Y']={'rows':[[r[k] for k in ('year','size','companies','worst_tenth','middle','best_tenth','rose_of_100','index')] for r in Y['table_by_size_and_year']],
+ 'pairs':[[r[k] for k in ('year','middle_100_largest','middle_400_others','others_less_largest','nifty_500')] for r in Y['large_and_other_companies_2010_to_2026']]}
+assert len(out['Y']['pairs'])==17
 s='const FACTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(os.path.join(H,'data.js'),'w').write(s);print(len(s)//1024,'KB',len(out))

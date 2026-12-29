@@ -51,4 +51,4 @@ Real: only the 100 largest held up. Below them size made no clear difference. No
 
 **Withdrawn:** L3 in the approved figures of Market ("62 and 63 of 100 new listings below their first close"): it counted moves from another exchange and took splits for losses. It is printed nowhere.
 
-**Drawn the same evening:** [the page with the new part](S353_PAGES/market_6_bysize/notes_part.md); 12,159 figures and 3,691 dates found, 204 choices of a year without a fault, nothing else on the page changed but the heading of the old fold. Waits for the user.
+**Drawn the same evening:** [the page with the new part](S353_PAGES/market_6/notes_bysize.md); 12,159 figures and 3,691 dates found, 204 choices of a year without a fault, nothing else on the page changed but the heading of the old fold. **Approved by the user the same evening** ("With your recommendation"); it is now the final Market page.

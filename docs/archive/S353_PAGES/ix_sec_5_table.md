@@ -1,6 +1,6 @@
 # Indices and Sectors, step 5: today's 93 items, the five votes, and what is recommended (29 December 2026)
 
-**Not approved yet.** The votes are advice; every removal is the user's. **Nothing leaves today's pages before the new ones are live.**
+**Approved by the user on 29 December 2026** ("With your recommendation"): the removals, one profit rule for the whole site (without other income), both momentum and both quality indices by name with their first day, and five corrections of the live pages on 7 January (S351). **Nothing leaves today's pages before the new ones are live.**
 
 Votes in the order investor, teacher, strategist, fund manager, statistician: **O** open, **F** fold, **M** goes into another part, **→** another page
 (Ma Market, Da Dashboard, Sc Screener, Gu Guide, Dt Data), **x** drop. Each in full: [ix_sec_5_votes](ix_sec_5_votes/). "You asked" is the row of

@@ -18,4 +18,4 @@
 - On the phone the table of all years scrolls inside its frame.
 - `check_touch.js` names `c-small` (390) and `c-stuck` (1440): the page before does too.
 
-**Only the files that differ from `market_6/src` are here.** After the user's yes this page replaces `market_6/market.html`.
+**Approved by the user on 29 December 2026** ("With your recommendation"): this part is on the final page, [market.html](market.html).
