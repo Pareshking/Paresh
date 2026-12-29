@@ -1,16 +1,16 @@
 # The Portfolio page: 15 questions, from the strategist
 
-Main case: the portfolio picked from the Total Market. Closes to 24 December 2026. All returns are prices only (no dividends on any side); the portfolio is after 0.3% cost per trade unless a line says "before cost".
+Main case: the portfolio picked from the Total Market. Closes to 24 December 2026. All returns are prices only (no dividends on any side); the portfolio is after cost (0.3% for a purchase and its later sale together) unless a line says "before cost". **Corrected 29 December:** my replays first charged that cost twice; every replay figure below is redone at 0.15% each way.
 Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`, `replay.py`.
 
 **Two kinds of figure are used, never mixed in one number:**
 - **Record**: the site's own files. January to September 2026 worked out afterwards, October and November as they happened, December running.
-- **Replay**: my own rebuild of the ranking and the rules from the price file and the dated index lists (score: 1, 3, 6, 9, 12 months at 10, 30, 30, 20, 10%). It matches the ranking file of 24 December (correlation 0.999), 18 of the 20 names bought on 1 December, and the 2026 record (+52% against +50%). It lets us look before 2026. It is not the site's record and must be labelled so.
+- **Replay**: my own rebuild of the ranking and the rules from the price file and the dated index lists (score: 1, 3, 6, 9, 12 months at 10, 30, 30, 20, 10%). It matches the ranking file of 24 December (correlation 0.999), 18 of the 20 names bought on 1 December, and the 2026 record (+54% against +51%, 1 January to 1 December). It lets us look before 2026. It is not the site's record and must be labelled so.
 
 ---
 
 ## 1. "The record starts in January 2026. What happened just before?"
-- **Answer.** The year before was one of the worst for this method. Replay, calendar 2025: old rule **-28%**, new rule -23%, Nifty 500 +6%; behind in 9 of 12 months. Over 2025 and 2026 together (to 1 December): +10 to +14% whichever rule and weighting (Nifty 500 +8%). So the +50% of 2026 comes straight after a deep hole.
+- **Answer.** The year before was one of the worst for this method. Replay, calendar 2025: old rule **-26%**, new rule -22 to -25% (by weighting), Nifty 500 +6%; behind in 9 of 12 months. Over 2025 and 2026 together (to 1 December): +6 to +16% by rule and weighting (Nifty 500 +8%). So the +50% of 2026 comes straight after a deep hole.
 - **Normal.** NSE's own momentum indices also fell in 2025 (Nifty500 Momentum 50 -7.9%, Smallcap 250 Momentum Quality 100 -12.2%), but much less. Of random lists of 20 from the stocks passing the filters in 2025, practically all did better (middle -5%).
 - **Does not tell.** Whether 2027 looks like 2025 or 2026.
 - **Show.** One sentence beside the record's headline, then yearly bars 2022 to 2026 against the index, worked-out years in a lighter tone. Changes once a year.
@@ -45,16 +45,16 @@ Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`,
 - **Sure: 90.** Index weights are my estimate (market value less promoters' share; 4 of 750 without a promoter figure). `s1`, `s12`.
 
 ## 4. "When does it do well, and when does it fall behind? Which is it now?"
-- **Answer.** Replay on the Nifty 500, new rule, 191 separate months since December 2010: ahead by 0.85 points in an average month, in 57% of months.
+- **Answer.** Replay on the Nifty 500, new rule, 191 separate months since December 2010: ahead by 0.9 points in an average month, in 57% of months.
 
 | State when the list is made | Months | Average lead | Months ahead |
 |---|---|---|---|
-| Under 40% of stocks above their 200-day average | 53 | -0.4 | 40% |
-| 40 to 60% | 65 | +0.9 | 60% |
-| Over 60% | 73 | +1.7 | 66% |
-| **The month itself:** index up over 3% | 65 | about 0 | 51% |
-| index down over 3% | 35 | -0.2 | 49% |
-| in between | 91 | +1.5 to +2.3 | 58 to 71% |
+| Under 40% of stocks above their 200-day average | 53 | -0.3 | 42% |
+| 40 to 60% | 65 | +1.0 | 60% |
+| Over 60% | 73 | +1.8 | 66% |
+| **The month itself:** index up over 3% | 65 | about 0 | 52% |
+| index down over 3% | 35 | -0.1 | 49% |
+| in between | 91 | +1.6 to +2.4 | 58 to 71% |
 
   It earns its lead in ordinary months of a broad market, lags sharp rebounds, and gives no shelter in sharp falls. **Now: 39% of the Nifty 500 above the 200-day average, just inside the weak group.**
 - **Normal.** The 2026 record fits only partly: behind in July (-4.2), October (-3.5), November (-2.9, a month the index rose 11%).
@@ -92,16 +92,16 @@ Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`,
 - **Sure: 90.** `trades.csv` with prices (`s14`). Random lists also lean on few shares; I did not measure how much.
 
 ## 8. "How long could I be behind, and by how much?"
-- **Answer.** Years. Replay, new rule, below its own best lead over the Nifty 500: on the Total Market list **32 months** (February 2024 to October 2026) and 19 months before that; on the Nifty 500 list 25 months (2018 to 2020), and 29 months from July 2024, still running on 1 December. Worst 12 months: 28 to 29 points behind. Ahead in 12 of 16 calendar years; in 73% of 12-month spans on the Nifty 500 list, 54% on the Total Market list.
-- **Normal.** This is the price of the method; the index itself fell 32% in the same 16 years, the portfolio also 32% (month-end figures; daily ones are deeper).
+- **Answer.** Years. Replay, new rule, below its own best lead over the Nifty 500: on the Total Market list **31 months** (February 2024 to September 2026) and 18 months before that; on the Nifty 500 list 25 months (2018 to 2020), and 29 months from July 2024, still running on 1 December. Worst 12 months: 27 to 29 points behind. Ahead in 13 of 16 calendar years; in 77% of 12-month spans on the Nifty 500 list, 54% on the Total Market list.
+- **Normal.** This is the price of the method; the index itself fell 32% in the same 16 years, the portfolio 31% (month-end figures; daily ones are deeper).
 - **Does not tell.** Spans overlap: 16 years hold only three or four truly separate stretches behind.
 - **Show.** One line: portfolio divided by index since 2011, the stretches behind shaded, the live part marked. Monthly.
 - **Sure: 75.** `s6`, `s16`.
 
 ## 9. "The selling rule changes on 30 December. What did the old one do, what will the new one change?"
 - **Answer.** Old rule, 2026: 86 sales in 11 checks, 52 of them for closing below the 50-day average, middle holding time 58 days. **54 of the 86 would have been kept that day by the new rule.** In the next month the sold shares made +0.5% on average, their replacements +2.5%, the average share +0.9%; but replacements won in only 5 of 11 months. Sold too early: Laurus Labs and Ather on 1 February (up 213% and 245% since; both bought again later). Sold in time: RR Kabel (-38% since 1 October).
-- **The change (replay).** Fewer sales (about 64 a year for 106), middle holding time 91 days for 59. Yearly growth on the Total Market list 2022 to November 2026: 17 to 19% for 13 to 14%, index 10%. On the Nifty 500 list since December 2010: 21 to 23% for 18%, index 10.5%. **But in 2026 the old rule did better: +52% against +40%** (weights reset to 5%; both higher with drifting weights), and the new rule won in only 10 of 16 years.
-- **Does not tell.** The gain over 16 years is not beyond chance (about 1.6 standard errors). A change of rule also starts a new record: results from January belong to a different portfolio.
+- **The change (replay).** Fewer sales (about 64 a year for 106), middle holding time 91 days for 59. Yearly growth on the Total Market list 2022 to November 2026: 19 to 20% for 15 to 16%, index 10%. On the Nifty 500 list since December 2010: 22 to 24% for 19.5%, index 10.5%. **But in 2026 the old rule did better: +54% against +41%** (weights reset to 5%; both higher with drifting weights), and the new rule won in only 10 of 16 years.
+- **Does not tell.** The gain over 16 years is not beyond chance (about 1.3 standard errors). A change of rule also starts a new record: results from January belong to a different portfolio.
 - **Show.** Two short columns "sells when" old and new, and a mark on every chart at 31 December. Once.
 - **Sure: 85** on 2026, 70 on the long comparison. `s5`, `s6`, `s14`.
 
@@ -128,8 +128,8 @@ Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`,
 - **Sure: 95.** `industry_and_size_weights.csv`, `s12`.
 
 ## 13. "What happens to it when the market falls?"
-- **Answer.** It falls about as much. Deepest fall in the 2026 record: **-13.4%** (29 January to 23 March, regained 22 April); Total Market -14.9%, Momentum 50 -14.1%. On the 15 days the market lost over 1.5% it lost more: -2.6% against -2.1% on average. In 20 months since 2010 when the Nifty 500 lost over 5%: -8.5% against -8.1% (replay).
-- **Normal.** It swings more than the market (22% a year against 15%), and in the replay it once fell 33% while the Nifty 500's own deepest fall was 18% (Total Market list, 2022 to 2026). March 2026 is a mild case, not the worst one.
+- **Answer.** It falls about as much. Deepest fall in the 2026 record: **-13.4%** (29 January to 23 March, regained 22 April); Total Market -14.9%, Momentum 50 -14.1%. On the 15 days the market lost over 1.5% it lost more: -2.6% against -2.1% on average. In 20 months since 2010 when the Nifty 500 lost over 5%: -8.4% against -8.1% (replay).
+- **Normal.** It swings more than the market (22% a year against 15%), and in the replay it once fell 32% while the Nifty 500's own deepest fall was 18% (Total Market list, 2022 to 2026). March 2026 is a mild case, not the worst one.
 - **Does not tell.** The rule holds no cash and acts only once a month, so a fast fall is taken in full.
 - **Show.** "Below its best value" line, portfolio and market; the longer-run worst beside it in words. Daily.
 - **Sure: 90** for 2026, 70 for before. `s13`, `s15`, `s16`.
@@ -146,7 +146,7 @@ Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`,
 - **Answer.** 31 December: first purchases under the new rule (none, as things stand) and the record's first full year, of which nine months worked out afterwards. A full year as it happened exists on **30 September 2027**; a full year under the new selling rule at the **end of December 2027**. Next lists: 28 January, 25 February, 30 March.
   Weights change too: every list up to 2 November was set back to 5% each; since 1 December holdings keep their drifted weight (now 4.1 to 6.5%, limit 15%), so winners will count for more.
 - **Second practice portfolio.** It can answer what the record cannot: the same months, two rules side by side. Most useful would be the **old selling rule kept running on paper** beside the new one: the only clean test of the change. I do not know what is planned for it.
-- **Normal.** To tell a lead of the replay's size (0.85 points a month, swinging about 4) from chance takes about seven years of months.
+- **Normal.** To tell a lead of the replay's size (0.9 points a month, swinging about 4) from chance takes five to seven years of months.
 - **Show.** A short "what is next" list with dates; a bar showing months as they happened out of twelve. Monthly.
 - **Sure: 85.** `facts.md`, `rebalance_lines.csv`.
 
@@ -169,7 +169,7 @@ Notes and all outputs: `working_notes.md` here. Scripts `s1` to `s16`, `eng.py`,
 
 ## Not checked
 - The replay before 2026 against the site's own engine; dead companies' last prices; 2010 to 2016 membership details.
-- Old and new rule with the 15% weight limit (my replay lets weights drift without a limit; the "drift" and "equal" versions bracket it).
+- (Since checked on the Actions round: the 15% weight limit was reached 4 times in 191 checks; it changes nothing here.)
 - The kind of 200-day average the rule uses (both give the same answer on 24 December).
 - Which shares lead the queue if a seat opens after the 40% industry limit (no industry is near it).
 - Price to profit of the portfolio's earlier lists.

@@ -44,7 +44,7 @@ Moving these, and SIGMAADV's second purchase (1 December, closed at its upper li
 
 ## 4. "Can I check a month myself?"
 2. **Answer.** Yes, and it holds. All 312 prices used (each share bought, sold or kept, on each trading day) match the exchange's printed closes: 299 as they stand, 13 after a later split, bonus or split-up (item 14). From the lists and those closes, ten of the eleven months come back to within 0.003 of a point.
-**October does not:** recorded -4.25%, rebuilt -4.02%. The recorded figure is the lower one.
+**October does not:** recorded -4.25%, rebuilt -4.02%. The recorded figure is the lower one. The cause is known (facts.md): the month was frozen on a price file with some closes of the other exchange in it, and a near-tie fell the other way.
 Worked example, November: old list 30 October to 2 November -0.2%, new list 2 to 30 November +8.9%, cost 0.14%, together +8.47%. Recorded: +8.47%.
 3. **Normal.** Most published model portfolios give a result, not the parts to redo it.
 4. **Does not tell.** Whether the rules are good, only that the sums are right.
@@ -68,7 +68,7 @@ Closest now: Sigma Advanced, 16.2% below its one-year high; it reaches the 20% l
 3. **Normal.** Until now 4 to 14 shares left each month, 8 on average.
 4. **Does not tell.** The decision. It is made on the 30 December close only; crossing a line and coming back before then sells nothing.
 5. **Show.** Three columns in the holdings table: distance to each line. Daily, marked "as of today, decided on 30 December".
-6. **Sure: 85.** `rankings/total_market_750.parquet`, long price file. The rank in `detail/holdings_now.csv` disagrees (see traps); both keep all 20 inside 90.
+6. **Sure: 85.** `rankings/total_market_750.parquet`, long price file. The rank in `detail/holdings_now.csv` is of 28 December; both keep all 20 inside 90.
 
 ## 7. "What do costs take, and what is left out?"
 2. **Answer.** The record takes 0.15% of every rupee bought and 0.15% of every rupee sold, so 0.3% for a full round trip. In one year of near-monthly change that was Rs 1.7 lakh on a crore.
@@ -171,7 +171,6 @@ Of the 86 closed trades 36 made money; the middle one lost 3.1%, the average mad
 - Buying five sessions later: +59.6%, better than on time. Chance, not advice.
 - Naming one cost at which the lead disappears: for the whole record it is absurdly high, for the recorded part near zero. A table is more honest.
 - Counting how many sales the new rule would have avoided as one number: 41 ranks are missing, so only a range.
-- Explaining October's 0.23 point: every price matches; the gap is spread evenly over the days of the month. Not found.
 
 **Not checked**
 - The index closes against a second source.
