@@ -132,6 +132,6 @@ thumb's reach. **A long scroll is fine** (user). **Three tabs at the bottom, Tod
 right 137 of 390 px, 46 px high, measured on the live site 29 Dec, so the tabs have the left 250 px. Every later page follows this phone layout.
 
 The Dashboard went first and took one more round (A, then A again, then D against A). **Backtest is the one exception:** the user approved its design on 28 December
-(S343); it is built after 5 January in the chosen look. No step runs on 30 or 31 December. Nothing is built before the freeze read of 5 January.
+(S343); it is built after 5 January in the chosen look. On 30 and 31 December the designs go on by day and stop at 17:30 (user, 29 Dec: "since new design is going to be launched after December freeze so shouldn't we continue it ?"): they touch no live code, but they share the usage limit with the two launch nights, and what starts by 17:30 has left the five-hour limit by 22:35. On 31 December they start only after the January list is seen live and saved (S358). Nothing is built before the freeze read of 5 January.
 
 The inventory tables are of 28 November; Market, Indices, Sectors, Portfolio, Backtest and Configuration have changed since, so step 1 is never skipped.
