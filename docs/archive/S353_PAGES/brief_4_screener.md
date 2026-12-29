@@ -18,7 +18,7 @@ Rules, look, sources of the look, deliverables, sizes and command limits: as in 
 - **Filters answer before they are pressed:** the count beside each choice. In the sample the filters really work on the 750 rows, in the browser, at once. Sorting too. This page is the exception to "samples without behaviour".
 - **Phone first:** four columns (share with sector and mark · place · 6-month change · below its one-year high); filters in one place that never covers the table's last row; the tabs at the bottom left end 140 px before the right edge; a touch on a row opens a short card with the other figures, and the link to the share's page. Nothing moves when touched.
 - Computer: nine columns; the head stays in sight; a small line where a picture says more than a number.
-- No ready filter of "cheap" shares; no filter says what it would have earned. A mark says what bends a figure ("one quarter made over half the profit"; "38% of this profit is other income").
+- No ready filter of "cheap" shares; no filter says what it would have earned. A mark says what bends a figure ("one quarter made over half the profit"; "38% of this profit is other income", from a quarter up: decided by the user, S363; counted in `work/profit_rule/steady.py`).
 - Sector names of the finished pages (Healthcare, Automobiles, Everyday goods, Household goods, Property, Technology, Finance). No colour for gain or loss.
 - The chosen filters stand in the page's address, so that a wish can be kept or sent; the file has the rows as filtered.
 
