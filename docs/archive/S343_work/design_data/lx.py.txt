@@ -1,0 +1,40 @@
+"""Every rule of the study on the simulator that waits on locked shares. v['mode']: 'strict' (default here) or None."""
+import sys,types,re;S='/tmp/claude-0/s/193589310734/scratchpad/'
+sys.path[:0]=[S+'lim','/home/user/Paresh/scripts/research']
+import sim as L,numpy as np,pandas as pd
+s=L.s
+def rp(a,b):
+    global s
+    assert s.count(a)==1,(a[:70],s.count(a));s=s.replace(a,b)
+# a daily stop: a share locked at its lower limit is not sold; the rule finds it again the next day
+rp('                for j in who:\n                    x = leave(j, b)','                for j in who:\n                    if LK is not None and LK[b, j] < 0:\n                        continue\n                    x = leave(j, b)')
+# few shares, all the others locked too: the fee is owed until the locked share is sold (at most 0.5% of the account)
+rp('            assert cash > -1e-6 * acct2, (t, cash, acct2)','            assert cash > -5e-3 * acct2, (t, cash, acct2)\n            OWED.append(min(cash, 0) / acct2)')
+rp('                assert cash > -1e-9\n','                assert cash > -5e-3 * line[d], (d, cash, line[d])\n')
+s='OWED = []\n'+s if '__future__' not in s else s.replace('\nimport','\nOWED = []\nimport',1)
+x=open(S+'mc6/extra.py').read()
+x=x.replace("P=Path('/home/user/Paresh/scripts/research/monte_carlo_rules.py');src=P.read_text()","P=Path('/home/user/Paresh/scripts/research/monte_carlo_rules.py');src=_SRC")
+a="rep('            moved = sum(abs(w.get(j, 0)'";i=x.index(a);j=x.index('\n',i)
+x=x[:i]+"rep('            sells, buys = {}, []\\n','            if goal_x < 1 and sum(w.values()) > goal_x:\\n                f_ = goal_x / sum(w.values())\\n                w = {j: x * f_ for j, x in w.items()}\\n            sells, buys = {}, []\\n')"+x[j:]
+# why a holding was sold
+why='''            if facts is not None:
+                for j in gone:
+                    hi = bool(p[j] < high[j] * (1 - v["sell_in"])) if p[j] > 0 else False
+                    av = bool(v["sell_ema"] and p[j] < e(v["sell_ema"])[j]) if p[j] > 0 else False
+                    y = "left the list" if not q["mem"][m][j] else "both" if hi and av else "20% below high" if hi else "below 200-day" if av and not able[j] else "below 90th place" if able[j] and place[j] >= v["keep"] else "sector limit" if able[j] else "no price"
+                    facts.setdefault("why", []).append((m, t, j, y, place.get(j, -1) + 1))
+'''
+x=x.replace("mr=types.ModuleType('mrx')","rep('            last_first = top\\n','            last_first = top\\n            if facts is not None:\\n'+_IN)\nrep('            sold_n.append(len(gone))\\n','            sold_n.append(len(gone))\\n'+_WHY)\nmr=types.ModuleType('mrx')",1)
+E=types.ModuleType('extra');E.__file__=S+'mc6/extra.py';E._SRC=s;E._WHY=why;E._IN='                facts.setdefault("in", []).append((m, t, [(j, place[j] + 1, float(p[j] / high[j] - 1), int(D.sec[j]), bool(q["large"][m][j])) for j in new]))\n';sys.modules['extra']=E
+_a=sys.argv;sys.argv=['x',S+'mc6']
+x=x.replace("exec(compile(src,'mrx','exec'),mr.__dict__)","mr.types_ns=types.SimpleNamespace;mr.D_un=_UN;exec(compile(src,'mrx','exec'),mr.__dict__)",1);E._UN=L.un
+exec(compile(x,'extra','exec'),E.__dict__)
+import importlib.util as u
+def imp(p,n):
+    sp=u.spec_from_file_location(n,p);m=u.module_from_spec(sp);sp.loader.exec_module(m);return m
+mr=E.mr;V={**{k:v for k,v in mr.variants().items()},**E.V};V.pop('live',None)
+imp(S+'mc6/extra2.py','e2');V|={k:v for k,v in E.V.items() if k!='live'}
+Z=imp(S+'mc6/sets.py','sets_');SETV=dict(E.V);sys.argv=_a
+D=mr.D;z=np.load(S+'lim/lk.mc6.npz');D.LK={'strict':z['L'],'mild':z['A']};D.TR=np.isfinite(D.raw);L.un.__globals__['A'].mr.D=D;L.A.D=D
+def go(v,k=0,mode='strict',**kw):return mr.simulate({**v,'mode':mode,'buy':'wait'} if mode else v,k=k,**kw)
+SETS={'Live rules':{},'Until December 2026':{'keep':40,'sell_ema':50},'Best mix (practice)':{'nolarge':True,'z':'z5'},'Middle exit':{'sell_ema':100,'keep':60},'Low-volatility momentum':SETV['momentum in calmer half'],'Plain return, 12 months':SETV['plain 12 less last, no filters'],'Calmest 20 shares':SETV['low volatility, no filters'],'Like a momentum index':SETV['NSE Momentum 30 style']}

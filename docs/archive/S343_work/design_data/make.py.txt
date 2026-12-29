@@ -1,0 +1,116 @@
+import sys,os,json,pickle,glob;sys.path[:0]=['/tmp/claude-0/s/193589310734/scratchpad/dd','/home/user/Paresh'];os.chdir('/home/user/Paresh')
+import lx,numpy as np,pandas as pd
+S=lx.S;mr,D=lx.mr,lx.D;A=lx.L.A;OUT='docs/archive/S343_work/design_data/';os.makedirs(OUT,exist_ok=True);dt=D.dates;c=D.cols;ff=D.ff;K=(0,3,6,9,12)
+n=pd.read_csv('data/benchmarks.csv',parse_dates=['date']).set_index('date').nifty500.dropna();tri=pickle.load(open(S+'render/series.pkl','rb'))['tri']
+def dump(name,o):
+    s=json.dumps(o,separators=(',',':'),default=lambda x:x.item() if hasattr(x,'item') else str(x),allow_nan=False);open(OUT+name,'w').write(s);print(name,len(s)//1024,'KB')
+yr=lambda s:100*((s.iloc[-1]/s.iloc[0])**(365.25/(s.index[-1]-s.index[0]).days)-1);R=lambda x,k=1:None if x is None or not np.isfinite(x) else round(float(x),k)
+dd=lambda s:100*(s/s.cummax()-1)
+def fall(s):
+    x=dd(s);lo=x.idxmin();pk=s[:lo].idxmax();z=s[lo:];b=z[z>=s[pk]];return dict(pct=R(x.min()),peak=str(pk.date()),low=str(lo.date()),back=str(b.index[0].date()) if len(b) else None)
+def tax(f,q):return A.taxed(f,q,1.)
+# ---- 1. the default run
+out={}
+at=D.day(0)['at'];F10=int(np.argmax(dt[at]>=pd.Timestamp('2009-12-25')))
+RUN={}
+for lab,first in(('from_1999',0),('from_2010',F10)):
+    f={};q=lx.go({},facts=f,first=first);t=tax(f,q);RUN[lab]=(f,q,t);nb=n.reindex(q.index).ffill();tr=tri.reindex(q.index).ffill();w=q.resample('W-FRI').last().dropna()
+    a=lambda s:[R(v,2) for v in (100*s/s.iloc[0]).resample('W-FRI').last().dropna()]
+    d=lambda s:[R(v) for v in dd(s).resample('W-FRI').min().dropna()]
+    out[lab]=dict(weeks=[str(x.date()) for x in w.index],rule=a(q),rule_after_tax=a(t),nifty500=a(nb),nifty500_with_dividends=a(tr),fall_rule=d(q),fall_after_tax=d(t),fall_nifty500=d(nb),fall_with_dividends=d(tr),
+      a_year=dict(rule=R(yr(q)),rule_after_tax=R(yr(t)),nifty500=R(yr(nb)),nifty500_with_dividends=R(yr(tr))),worst_fall=dict(rule=fall(q),rule_after_tax=fall(t),nifty500=fall(nb),nifty500_with_dividends=fall(tr)),
+      rs100=dict(rule=R(100*q.iloc[-1]/q.iloc[0],0),rule_after_tax=R(100*t.iloc[-1]/t.iloc[0],0),nifty500=R(100*nb.iloc[-1]/nb.iloc[0],0)),sales=int(f['n_s']),purchases=int(f['n_b']),first=str(q.index[0].date()),last=str(q.index[-1].date()))
+    print(lab,out[lab]['a_year'],out[lab]['worst_fall']['rule'])
+dump('1_growth.json',out)
+# ---- 2. periods
+f,q,t=RUN['from_1999'];nb=n.reindex(q.index).ffill();tr=tri.reindex(q.index).ffill()
+m=pd.DataFrame({'rule':mr.monthly(q),'tax':mr.monthly(t),'n500':mr.monthly(nb),'tri':mr.monthly(tr)});m=np.exp(m)-1;P=pd.PeriodIndex(m.index.astype(str).str[:7],freq='M') if not isinstance(m.index,pd.PeriodIndex) else m.index;m.index=P
+def per(a,b):
+    x=m.loc[a:b];h=len(x)/12;g=(1+x).prod();return dict(start=str(x.index[0]),end=str(x.index[-1]),months=len(x),**{k:R(100*(g[k]**(1/h)-1) if h>=1 else 100*(g[k]-1)) for k in m},months_ahead=int((x.rule>x.n500).sum()))
+g=lambda s,a,b:R(100*(s.asof(pd.Timestamp(b))/s.asof(pd.Timestamp(a))-1))
+NF=[('Tech crash','2000-02-21','2001-09-21'),('May and June 2006','2006-05-10','2006-06-14'),('World crisis','2008-01-04','2009-03-09'),('2011','2010-11-05','2011-12-20'),('2015 to 2016','2015-03-03','2016-02-25'),('2018 to 2019','2018-01-23','2019-08-23'),('Covid','2020-01-17','2020-03-23'),('2022','2021-10-18','2022-06-17'),('2024 to 2025','2024-09-26','2025-02-28')]
+lab=pd.cut(m.n500,[-1,-.02,.02,9],labels=['falling: index down over 2%','flat: within 2%','rising: index up over 2%'])
+rows=lambda G:[dict(group=str(k),months=len(v),**{x:R(100*v[x].mean()) for x in m},ahead=int((v.rule>v.n500).sum())) for k,v in G]
+dump('2_periods.json',dict(note='percent; a year when a period is a year or longer; calendar and market rows are average months',years=[dict(year=y,**per(f'{y}-01',f'{y}-12')) for y in range(1999,2027)],
+ blocks={k:per(*v) for k,v in {'first half':('1999-07','2013-02'),'second half':('2013-03','2026-11'),'before 2010':('1999-07','2009-12'),'since 2010':('2010-01','2026-11'),'before 2020':('1999-07','2019-12'),'since 2020':('2020-01','2026-11'),'since July 2024':('2024-07','2026-11')}.items()},
+ calendar=rows(m.groupby(m.index.month)),markets=rows(m.groupby(lab,observed=True)),falls=[dict(name=k,start=a,end=b,rule=g(q,a,b),rule_after_tax=g(t,a,b),nifty500=g(nb,a,b),with_dividends=g(tr,a,b)) for k,a,b in NF],months=[[str(i),*(R(100*v,2) for v in r)] for i,r in zip(m.index,m.to_numpy())],months_columns=['month','rule','rule_after_tax','nifty500','with_dividends']))
+# ---- 3. trades
+from src.engine import backtest_page as bp,early_history as eh
+sec,_=bp.industry_map(sorted(c),bp.index_file_industries());sec=eh.sectors(eh.lists(),pd.Index(c),sec);ONE={'Oil Gas & Consumable Fuels':'Oil, Gas & Consumable Fuels','Media Entertainment & Publication':'Media, Entertainment & Publication'};sec={k:ONE.get(v,v) for k,v in sec.items()};TRD=np.isfinite(D.raw)
+size=np.load(S+'dd/size.npy');SZ=['not known','largest 100','next 150','rest'];ent={(t_,j):(m_,pl,hi) for m_,t_,L_ in f['in'] for j,pl,hi,_,_ in L_};ask={}
+for m_,t_,L_ in f['in']:
+    for x in L_:ask.setdefault(x[0],[]).append((t_,m_,x[1],x[2]))
+why={};
+for m_,t_,j,y,pl in f['why']:why.setdefault(j,[]).append((t_,m_,y,pl))
+new={m_:[x[0] for x in L_] for m_,t_,L_ in f['in']};live=lambda j,x:TRD[max(x-5,0):x+1,j].any();fut=lambda j,a,h:R(100*(ff[a+h,j]/ff[a,j]-1)) if a+h<=D.end and live(j,a+h) else None;T=[];MON={(int(x[2]),int(x[3])) for x in f['ev'] if x[0]=='money'};LOCKB={(int(x[2]),int(x[3])) for x in f['ev'] if x[0]=='buy'}
+fw=lambda js,a,h:R(100*np.mean([ff[a+h,j]/ff[a,j]-1 for j in js])) if js and a+h<=D.end else None
+bn=n.reindex(dt).ffill().to_numpy()
+for j,b,e,g_ in f['trades']+f['open']:
+    held=(j,b,e,g_) in f['open'];A_=[x for x in ask.get(j,[]) if x[0]<=b][-1];W=None
+    if not held:
+        W=[x for x in why.get(j,[]) if x[0]<=e and x[0]>=b]
+        # the wait counts from the first of the reviews in a row that asked for the sale
+        w0=W[-1]
+        for x in W[-2::-1]:
+            if x[1]==w0[1]-1:w0=x
+            else:break
+    rn=new.get(W[-1][1],[]) if W else []
+    T.append([str(c[j]),sec.get(str(c[j]),'Other'),SZ[size[A_[1],j]],bool(D.day(0)['large'][A_[1],j]),str(dt[b].date()),A_[2],R(100*A_[3]),int(b-A_[0]),'locked' if (int(A_[0]),int(j)) in LOCKB else 'money' if (int(A_[0]),int(j)) in MON else None,None if held else str(dt[e].date()),None if held else W[-1][2],None if held or W[-1][3]<=0 else W[-1][3],0 if held else int(e-w0[0]),R(100*g_),int((dt[e]-dt[b]).days),*([None]*9 if held else [fut(j,e,h) for h in(21,42,63)]+[fw(rn,e,h) for h in(21,42,63)]+[R(100*(bn[e+h]/bn[e]-1)) if e+h<=D.end else None for h in(21,42,63)]),[] if held else [str(c[x]) for x in rn]])
+T.sort(key=lambda x:x[4]);C=['share','sector','size','in_nifty100','bought','place_bought','from_52w_high_pct','purchase_waited_sessions','purchase_waited_for','sold','rule','place_sold','sale_waited_sessions','result_pct','days','sold_1m','sold_2m','sold_3m','instead_1m','instead_2m','instead_3m','index_1m','index_2m','index_3m','bought_instead']
+dump('3_trades.json',dict(columns=C,trades=T));X=pd.DataFrame(T,columns=C);print(X.purchase_waited_for.value_counts().to_dict(),pd.Series([x[0] for x in f['ev']]).value_counts().to_dict(),len(X),X.sold.isna().sum(),'waits',(X.purchase_waited_sessions>0).sum(),(X.sale_waited_sessions>0).sum(),X.rule.value_counts().to_dict(),X['size'].value_counts().to_dict())
+def grp(k,x=X):
+    o=[]
+    for a,v in x.groupby(k,observed=True):
+        o.append(dict(group=str(a),trades=len(v),won=R(100*(v.result_pct>0).mean(),0),average=R(v.result_pct.mean()),middle=R(v.result_pct.median()),worst=R(v.result_pct.min()),best=R(v.result_pct.max()),days=R(v.days.median(),0)))
+    return o
+Y=X.assign(place=pd.cut(X.place_bought,[0,5,10,20,40,999],labels=['1 to 5','6 to 10','11 to 20','21 to 40','over 40']),high=pd.cut(X.from_52w_high_pct,[-100,-15,-10,-5,-.001,1],labels=['15 to 20% below','10 to 15%','5 to 10%','0 to 5%','at its high']))
+s=X[X.sold.notna()];sale=[dict(group=a,sales=len(v),**{k:R(v[k].mean()) for k in C[15:24]},beat_index_3m=R(100*(v.sold_3m>v.index_3m)[v.sold_3m.notna()].mean(),0)) for a,v in [('all',s),*s.groupby('rule')]]
+# ---- 4. rolling and days
+rol={}
+for y in(1,3,5):
+    z=np.log1p(m).rolling(12*y).sum().dropna();z=100*(np.exp(z/y)-1);rol[f'{y}y']=dict(ends=[str(i) for i in z.index],**{k:[R(v) for v in z[k]] for k in('rule','n500','tri')},below_zero=R(100*(z.rule<0).mean(),0),ahead=R(100*(z.rule>z.n500).mean(),0),worst=R(z.rule.min()),middle=R(z.rule.median()),best=R(z.rule.max()))
+days=[]
+for k in range(16):
+    f_={};q_=lx.go({},k,facts=f_);t_=tax(f_,q_);days.append(dict(sessions_earlier=k,a_year=R(yr(q_)),after_tax=R(yr(t_)),worst_fall=R(dd(q_).min()),since_2010=R(100*(np.exp(12*mr.monthly(q_).loc['2010-01':].mean())-1))))
+dump('4_rolling_and_days.json',dict(rolling=rol,review_days=days));print([x['a_year'] for x in days])
+dump('3b_trade_groups.json',dict(by_place=grp('place',Y),by_distance_from_high=grp('high',Y),by_size=grp('size'),by_sector=grp('sector'),by_rule=grp('rule',s),after_a_sale=sale))
+# ---- 5 and 6
+G={}
+for p in glob.glob(S+'dd/all.*.pkl'):G|=pickle.load(open(p,'rb'))
+H=(('1999-07','2009-12'),('2010-01','2026-11'));rng=np.random.default_rng(1)
+def bl(n_,B=2000,L=12):
+    s_=rng.integers(0,n_,(B,n_//L+1));return ((s_[:,:,None]+np.arange(L))%n_).reshape(B,-1)[:,:n_]
+IX=[bl(len(G['live',0,1.]['m'].loc[slice(*h)])) for h in H]
+def judge(g_):
+    o={};good=True;ah=[]
+    for h,ix,z in zip(H,IX,('before_2010','since_2010')):
+        y=sum(g_[k,1.]['m']-G['live',k,1.]['m'] for k in K).loc[slice(*h)]/5;y2=sum(g_[k,2.]['m']-G['live',k,2.]['m'] for k in K).loc[slice(*h)]/5;a=100*(y.to_numpy()[ix].mean(1)>0).mean();dy=sum((g_[k,1.]['m']-G['live',k,1.]['m']).loc[slice(*h)].mean()>0 for k in K);o['lead_'+z]=R(1200*y.mean());o['ahead_in_100_histories_'+z]=R(a,0);ah.append(a);good&=a>=90 and y2.mean()>0 and dy>=4
+    o['verdict']='passes' if good else 'worse' if max(ah)<=10 else 'cannot tell';return o
+tries=[]
+for nm in lx.V:
+    g_={(k,t_):G[nm,k,t_] for k in K for t_ in(1.,2.)};tries.append(dict(change=nm,a_year=R(np.mean([g_[k,1.]['a'] for k in K])),site_day=R(g_[0,1.]['a']),worst_fall=R(np.mean([g_[k,1.]['falls'][2] for k in K])),cash=R(100*np.mean([g_[k,1.]['cash'] for k in K]),0),trades_a_year=R(g_[0,1.]['sales']/27.4,0),**judge(g_)))
+base=dict(change='live rules',a_year=R(np.mean([G['live',k,1.]['a'] for k in K])),site_day=R(G['live',0,1.]['a']))
+sets=[]
+for nm,v in lx.SETS.items():
+    g_={};f_={};q_=lx.go(v,facts=f_);t_=tax(f_,q_)
+    for k in K:
+        for x in(1.,2.):
+            z=lx.go(v,k,times=x);g_[k,x]=dict(m=mr.monthly(z))
+    M=mr.monthly(q_);Mt=mr.monthly(t_);py=lambda x,h:R(100*(np.exp(12*x.loc[slice(*h)].mean())-1));w=(100*q_/q_.iloc[0]).resample('ME').last()
+    sets.append(dict(name=nm,a_year=R(yr(q_)),after_tax=R(yr(t_)),worst_fall=fall(q_),before_2010=py(M,H[0]),since_2010=py(M,H[1]),after_tax_before_2010=py(Mt,H[0]),after_tax_since_2010=py(Mt,H[1]),trades_a_year=R(len(f_['trades'])/27.4,0),month_ends=[R(x,1) for x in w],**(judge(g_) if v else {'verdict':'live'})))
+    print(nm,sets[-1]['a_year'],sets[-1]['after_tax'],sets[-1]['worst_fall']['pct'],sets[-1]['verdict'])
+L={}
+for p in glob.glob(S+'dd/luck.*.pkl'):L|=pickle.load(open(p,'rb'))
+luck={}
+for z,name in(('filters','random shares through the same filters'),('none','random shares of the list'),('sales','the same number of sales, chosen at random')):
+    a=np.array([v[0] for k,v in L.items() if k[0]==z]);luck[z]=dict(name=name,tries=len(a),worst=R(a.min()),middle=R(np.median(a)),best=R(a.max()),beat_the_rules=int((a>base['site_day']).sum()),histogram=dict(start=4,step=.5,counts=np.histogram(a,np.arange(4,36,.5))[0].tolist()));print(z,luck[z]['tries'],luck[z]['middle'],luck[z]['best'],luck[z]['beat_the_rules'])
+dump('5_sets_tries_luck.json',dict(base=base,sets=sets,set_month_ends_from=str(q.resample('ME').last().index[0].date()),tries=tries,luck=luck,count=dict(changes_run_here_with_waiting=len(tries),both_periods_ahead=sum(x['lead_before_2010']>0 and x['lead_since_2010']>0 for x in tries),passes=[x['change'] for x in tries if x['verdict']=='passes'])))
+cost=[];OW=lx.E.mr.OWED;print('fee owed at most',min(OW))
+for x in(1/3,1.,5/3,10/3):
+    f_={};
+    sv=D.cost.copy();D.cost=np.where(dt>=pd.Timestamp('2010-01-01'),.003*x,sv);q_=lx.go({},facts=f_);t_=tax(f_,q_);D.cost=sv;cost.append(dict(cost_from_2010_pct=R(.3*x,2),a_year=R(yr(q_)),after_tax=R(yr(t_)),since_2010=R(100*(np.exp(12*mr.monthly(q_).loc['2010-01':].mean())-1))))
+pick=lambda pre:[x for x in tries if x['change'].startswith(pre)]
+wt=[]
+for md,nm in((None,'trade anyway'),('strict','wait, locked at the close'),('mild','wait, locked all day')):
+    f_={};q_=lx.go({},mode=md,facts=f_);t_=tax(f_,q_);wt.append(dict(setting=nm,a_year=R(yr(q_)),after_tax=R(yr(t_)),worst_fall=R(dd(q_).min())))
+dump('6_settings.json',dict(base=base,shares=pick('stocks:'),place=pick('keep to place'),costs=cost,locked=wt));print(cost,wt)

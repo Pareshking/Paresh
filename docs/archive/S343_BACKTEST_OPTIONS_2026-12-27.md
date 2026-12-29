@@ -504,3 +504,7 @@ January rule 28.6% on the site's day (was 27.9), worst fall 64.5%, 16 review day
 Nothing left out. **Decided by the user, 28 Dec: "yes, wait on locked shares by default".** The page opens with "wait if locked at the close"; a
 reader can switch it off. So every figure on the page (heading, falls, luck, other settings, trades, sales, tax) is run again with it on: the
 preview's still trade anyway, and its rows of changes must be compared with the new base. The live record is not part of this decision.
+
+**For the build, found 29 Dec while making the design figures** ([design_data](S343_work/design_data/README.md), run with waiting on): our industry
+files spell two sectors two ways ("Oil Gas" / "Oil, Gas & Consumable Fuels"; "Media Entertainment" / "Media, Entertainment & Publication"), so the 40%
+sector limit counts each as two. Join them; the default run stays the same (27.1%). Done when no sector name differs from another only by a comma.
