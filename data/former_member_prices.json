@@ -2,7 +2,7 @@
   "fetched_on": "2026-12-29",
   "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
   "by_source": {
-    "screener": 345,
+    "screener": 346,
     "screener+nse": 4,
     "nse": 32
   },
@@ -10,7 +10,7 @@
     "HINDWAREAP"
   ],
   "nse_tail_kept": [],
-  "symbols": 382,
+  "symbols": 383,
   "first_session": "2024-09-30",
   "last_session": "2026-12-29",
   "unavailable": [
