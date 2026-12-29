@@ -1,0 +1,188 @@
+[
+ {
+  "id": "S1",
+  "sentence": "From 1 to 24 December foreign investors put in ₹20,500 Cr, net: ₹14,600 Cr of it in new share sales, ₹5,900 Cr on the exchange.",
+  "figures": {
+   "together": 20470,
+   "new_issues": 14571,
+   "exchange": 5899
+  },
+  "date": "2026-12-24",
+  "files": [
+   "flows/foreign_daily_2016_on.csv"
+  ],
+  "history_start": "2016-01",
+  "caution": "Depository file moved back one session. Never add up the same-evening figure. On the exchange itself December is close to nothing."
+ },
+ {
+  "id": "S2",
+  "sentence": "Of the Nifty 500's companies, 74 in 100 earned more last quarter than a year ago; the middle one earned 18% more.",
+  "figures": {
+   "up_share": 74.0,
+   "middle_500": 18.0,
+   "middle_750": 20.0,
+   "middle_50": 21.2,
+   "total": 7.5,
+   "total_without_one": 28.0
+  },
+  "date": "2026-09-30",
+  "files": [
+   "companies/quarterly_results.csv",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2024-09",
+  "caution": "Name the list. Never lead with the total: one carmaker turns +28% into +7.5%."
+ },
+ {
+  "id": "R1",
+  "sentence": "The Nifty 500's record is 27 months old (26 September 2024). Since June 1999 only two waits were longer: 76 months from 2008 and 58 months from 2000.",
+  "figures": {
+   "months": 26.9,
+   "longer": [
+    76.2,
+    57.8
+   ],
+   "lowest": -18.8,
+   "now": -3.4
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Name the index: the Nifty 50 set a record on 2 January 2026. Six waits of a year or more in all: no percentage, never \"normal\". Levels before 2012 are not from the exchange."
+ },
+ {
+  "id": "R2",
+  "sentence": "Since that record the Nifty 500 is down 3.4%, and the yearly profit behind it is up about 23%.",
+  "figures": {
+   "price": -3.4,
+   "profit": 22.6,
+   "pe_then": 28.04,
+   "pe_now": 22.1,
+   "companies_added_up": 32,
+   "middle_company_profit": 24,
+   "middle_share_price": -16.7
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "companies/quarterly_results.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2012-02",
+  "caution": "Method named once. Prices started dear. No \"must catch up\"."
+ },
+ {
+  "id": "R2b",
+  "sentence": "In three earlier waits of over a year since 2012, profits grew in two and fell in one.",
+  "figures": {
+   "profit": [
+    -7.1,
+    11.3,
+    26.1,
+    22.6
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2015-03",
+  "caution": "Four cases. Profit counted differently before April 2021: compare inside a wait only."
+ },
+ {
+  "id": "R4",
+  "sentence": "Since 1 October the 50 largest rose 12.7%, and the yearly profit behind them 5.1%: most of the rise is a higher price for the same rupee of profit.",
+  "figures": {
+   "price": {
+    "large50": 12.7,
+    "next50": 3.8,
+    "middle150": 3.0,
+    "small250": 1.6,
+    "micro250": -5.0
+   },
+   "profit": {
+    "large50": 5.1,
+    "next50": 8.2,
+    "middle150": 4.6,
+    "small250": 7.2,
+    "micro250": 6.1
+   },
+   "pe_change": {
+    "large50": 7.3,
+    "next50": -4.0,
+    "middle150": -1.5,
+    "small250": -5.2,
+    "micro250": -10.4
+   }
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2021-04",
+  "caution": "58 sessions, one results season. Do not say foreign money did it."
+ },
+ {
+  "id": "R5",
+  "sentence": "Since 2010 a gap this wide between the index and its middle share has closed five times. In two the usual share caught up. In three it closed although the usual share did worse than the index.",
+  "figures": {
+   "gap": 18.0,
+   "usual": 11.7,
+   "cases": 5,
+   "caught_up": 2
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": "Five cases: no percentage, no forecast. In one of the two \"caught up\" cases both fell."
+ },
+ {
+  "id": "R5b",
+  "sentence": "Of the shares in the index on its record day, 34 in 100 are back at their price of that day; the middle one is 17% lower.",
+  "figures": {
+   "back": 33.8,
+   "middle": -16.7,
+   "down20": 46.6,
+   "halved": 13.6
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2024-09-26",
+  "caution": "Members of 26 September 2024, not of today."
+ },
+ {
+  "id": "D1",
+  "sentence": "Middle share below its one-year high: 21%. This can improve without shares rising, because a high drops out after a year.",
+  "figures": {
+   "times": 26,
+   "with_lower_price": 6,
+   "points_in_3m": 1.0,
+   "points_in_6m": 2.2,
+   "points_in_year": 4.6,
+   "most": 21.3,
+   "example": {
+    "start": "2018-05-18",
+    "end": "2019-10-30",
+    "price": -23.2
+   }
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2010-01",
+  "caution": "For the Dashboard as well. Print the middle share's price change beside it."
+ }
+]
