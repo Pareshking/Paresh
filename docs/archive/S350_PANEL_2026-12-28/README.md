@@ -25,6 +25,7 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `statistician_other_days.md` | Design D on its other five days (buying day, list evening, bad week, late, missing), all three lists: 12 faults, sums and dates right. Fault 1 was counted again: 57% to 64% by how close falls are grouped, so the page says "about 6 in 10" |
 | `COMPARE_a_against_d.md`, `votes_a_against_d/` | **A against D** (29 December): the marking sheet and all twelve judges' papers (M is A, N is D) |
 | `BRIEF_repairs_phone_theme.md` | What the repairs, the phone layout and the theme file must do |
+| `design_d/` | **The chosen Dashboard** (29 December, repaired, with its own phone layout): `dashboard.html` opens by itself, no network; `?day=` and `?list=` choose a view. `src/` builds it, `facts/` holds every figure it uses, `src/jump.js` tests that no chart moves. The build script's paths are a scratch folder's |
 | `code/` | The coordinator's checks, as text (their paths are a scratch folder): the signals retested, places and nearest rule, the middle share, momentum indices |
 | `comparison_39_items.md` | **The user's decision on each item**, with what the user asked for earlier beside the experts' marks |
 

@@ -1,0 +1,50 @@
+# The chosen page: repairs, its own phone layout (29 December)
+
+`dashboard.html`, one file, no network. `?day=badweek&list=nifty_1000` opens a view, `?strip=0` hides the preview strip. New days: `nomonth` (a month without a figure), `nolist` (no portfolio yet). Phone below 768 px, computer from 1024 px, between them the computer page in one column. Same words, same figures.
+
+## Repairs, by the brief's numbers
+1. "Many shares are weak. The fear index is calm.": two groups, each with its weak and its strong end written at the ends. New lows 47 of 750, about one day in ten.
+2. Price against profit stands once, in "What a year's profit costs". 3. Index, average, middle and share beating the index start on each list's first day, printed in the column head; sizes stay on 1 October (2 November), printed above the sentence, with no Nifty 500 gain there.
+4. Twin bars: the list beside the market, for the money and for the move; small and micro in one sentence. 5. "last quarter"; Ather, the 17th; Greaves' group loss; "The rule looks at none of this."
+6. "since 1 Dec" in the six rows, explained at the table. 7. The question asked most opens the market part. 8. The three wordings. 9. Labels; "How to read it" on 9 pictures, a plain line on the others.
+10. The table directly under its heading, the dots after it. 11. One caution on the first screen, linked to the deep fall; December smaller. 12. The day's own change. 13. The four empty places filled; key as drawn; ₹26 lakh put in. 14. Two states. 15. All twelve faults, with your two changes.
+
+## The phone
+Tabs end 140 px before the right edge, 57 px high, at every width. Every part: heading, one sentence of at most 25 words, the picture from edge to edge, the rest under one line that says what it holds. Five shares (seven after ticking two), then all 20. Slim choice of list on the way up. Looked-up things in one line with their answer. The deep fall has a screen of its own with its heading above; the dots run into it. 14 px and 44 px kept. 19 to 20 screens.
+After your look: "trading limited" in the row, the reason in full when it is opened; the two marks on one spot stand one above the other; the leaders' numbers now say what they are (on top the highest month, below a year ago and now). Found by looking at every screen: a word over two dots at the 20% line, a scale crossed by its own line, the sentence that repeated an opened line's answer; all repaired.
+
+## Warnings moved out of "How sure?" (none dropped)
+- Results by month: a gap of 5 points or more comes one month in four or five; dividends and tax left out; Smaller's October → end of the text there.
+- Steps: steps exact, years plain history → end of "A few shares carry a year".
+- Leaving: only list day counts; 8 in 10, or 1 in 13 → under the table.
+- Leaders: no guide to what leads next → last sentence there.
+- Weak or calm: describes today; the fear index gave no warning; price covers under six years → the last sentences of the two parts.
+- Sizes: exact, before costs, under three months is no skill → last sentence.
+- Dots: does not tell you where the index goes next → last sentence.
+- Waits: the longest so far, the next can be longer → last sentence.
+- Jumpiest: since 2010, what counts as jumpy, they doubled more often → same text.
+- Good time: the index not the list, one long rise, no dividends, costs or tax, nobody hits either end → same text.
+- Still "How sure?": the live record (it is the caution of the first screen), price against profit, the deep fall.
+
+## Done differently, because it reads better
+- "The other 17 … added just under half a point", not 0.5: 2.6 and 0.5 do not make 3.0; the file says 0.47.
+- Fast growth: the 87 is in the sentence before, so it is not said again.
+- Nothing repeats the 47 or the 257 in the folded text; the fold adds, it does not retell.
+- One share is named in the size bars, not drawn as a group.
+- Falling steps are pale on the computer too. Republic Day added to "Dates ahead".
+- "Is buying strong shares working?" on the computer: the words now fill the column beside the picture.
+- The bar of the list choice hid only when nothing in it had been touched; repaired.
+
+## Refused
+Moving "Expect deep falls" up; taking anything out. Nothing of the page was removed. "How to read it" lines whose picture explains itself became shorter plain lines.
+
+## Checked
+`check.js` 17,424 figures against the facts files, three lists, two widths: none different. `spoil.js`: 20 altered figures, all caught. `days.js` 320 points: the twelve faults, a fall of 5 to 7%, the two states. `full.js`: 7 widths, three lists, nine days, light and dark. `jump.js`: 0. `cover.js`: no dot under a word. `narrow.js`: no sideways scroll from 320 to 480 px. `interact.js`: the bar, five rows, ticks, touch and keys. `gap.js`: the missing close. I looked at every phone screen of the three lists (one of them dark) and the computer page at 1440.
+
+## Not checked
+Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must be delivered, so it cannot be bought and sold on the same day" (Sigma) is my wording of the file's "restricted, delivery-only group since 11 December": please have it confirmed.
+
+### Modern Web Guidance
+- **`form-factor-adaptation`**: the page leaves room under a focused control for the tabs ("Set `scroll-padding-bottom` (or `scroll-padding-top` for a top bar) on the scroll container to at least the bar's height, including its safe-area padding").
+- **`content-first-noise-reduction`**: the choice of list hides on the way down ("bring it back as soon as they scroll up"); by a small script, since the CSS query is not everywhere yet, and by its offset, not a transform, because the fixed tabs live in it.
+- **`search-hidden-content`**: folds are `<details>`, so find-in-page opens them ("The `<details>` element has searchable and accessible text by default").

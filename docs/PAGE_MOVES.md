@@ -37,8 +37,7 @@ every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing le
 
 **Goes for good** (user, 29 Dec): 23, "4 point to a stronger month".
 
-**On the new Dashboard, still to be drawn before it is built:** the page when no portfolio exists (inventory D51), and the headline when the
-portfolio or the market has no figure for the month (D4a; the design covers one missing figure).
+**Drawn on 29 December:** the page when no portfolio exists (inventory D51) and a month without a figure (D4a): `?day=nolist` and `?day=nomonth`.
 
 ## The process, the same for every page
 
@@ -72,7 +71,7 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | | | |
+| Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | | |
 | Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | | | | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
@@ -87,7 +86,7 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 
 **After the last page's design:** weigh S355, a page of live statistics from all the data held. Until then, every approved fact no page took is kept for it in the S350 archive.
 
-The user chose Design D on 29 December ("D is my choice"), while its repairs were being made: steps 6 and 7 of the Dashboard get their dates when no fault is open and the user has seen it repaired, with its phone layout. The phone's "Today" and "The list" parts were tried by the user on their own phone the same day: "Mobile page checked and found OK".
+The user chose Design D on 29 December ("D is my choice"), while its repairs were being made; they were finished the same day (step 6). Step 7 gets its date when the user has seen the whole page, phone and computer, and says yes. The phone's "Today" and "The list" parts were tried by the user on their own phone the same day: "Mobile page checked and found OK".
 
 **Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").
 Right after the user chooses A or D, that page gets a layout drawn for a phone, before any layout of Market is drawn. One page, two layouts: figures and sentences shared, only
