@@ -87,7 +87,7 @@ functionality in remaining pages"; S357). On every new page:
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
-| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | | | | | |
+| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | 29 Dec: samples [1](archive/S353_PAGES/samples/market_sample_1_notes.md), [2](archive/S353_PAGES/samples/market_sample_2_notes.md), [3](archive/S353_PAGES/samples/market_sample_3_notes.md) | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
 | Indices | | | | | | | | |
