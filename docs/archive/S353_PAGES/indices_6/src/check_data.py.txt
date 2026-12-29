@@ -1,0 +1,48 @@
+# python check_data.py: counts again, by other means than data.py (long rows, no pivot; plain loops), what the page counted alone. Writes ../tmp/chk.json for check_figures.js
+import csv, json, os, statistics as st, datetime as dt
+import pyarrow.parquet as pq
+S = '/tmp/claude-0/s/737984279691/scratchpad/studio/'
+D = S + 'data/'
+rows = {}
+t = pq.read_table(D + 'indices/all_nse_indices_history.parquet').to_pylist()
+with open(D + 'indices/all_nse_indices_recent.csv') as f:
+    t += list(csv.DictReader(f))
+num = lambda v: None if v in (None, '', 'nan') or v != v else float(v)
+for r in t:
+    rows.setdefault(r['key'], {}).setdefault(str(r['date'])[:10], [num(r[c]) for c in ('close', 'pe', 'pb', 'div_yield')])
+NOW, D0 = '2026-12-24', {1: '2026-11-24', 3: '2026-09-24', 6: '2026-06-24', 12: '2025-12-24'}
+SES = sorted({d for v in rows.values() for d in v})
+base = {m: max(d for d in SES if d <= x) for m, x in D0.items()}
+out = {'base': base, 'list': {}, 'use': {}, 'cal': {}, 'yrs': {}, 'lag': {}}
+for k, v in rows.items():
+    ds = sorted(d for d in v if v[d][0] is not None)
+    now, first = v[NOW], ds[0]
+    ret = {m: None if base[m] < first else (now[0] / v[base[m]][0] - 1) * 100 for m in base}
+    yr = [v[d][0] for d in ds if d > '2025-12-24']
+    out['list'][k] = dict(first=first, pe=now[1], pb=now[2], dy=now[3], hi=(now[0] / max(yr) - 1) * 100 if first <= '2025-12-24' else None, **{'m%d' % m: ret[m] for m in ret})
+    p = sorted(v[d][1] for d in ds if d >= '2021-04-01' and v[d][1] is not None)
+    if len(p) >= 740:
+        q = lambda a: p[int((len(p) - 1) * a)] + (p[min(len(p) - 1, int((len(p) - 1) * a) + 1)] - p[int((len(p) - 1) * a)]) * ((len(p) - 1) * a % 1)
+        out['use'][k] = [q(.25), q(.75), q(.5)]
+C = lambda k, d: rows[k][max(x for x in rows[k] if x <= d and rows[k][x][0] is not None)][0]
+for s, k, p in (('Momentum', 'nifty200_momentum_30', 'nifty_200'), ('Quality', 'nifty200_quality_30', 'nifty_200'), ('Value', 'nifty500_value_50', 'nifty_500'), ('Low volatility', 'nifty100_low_volatility_30', 'nifty_100'), ('Alpha', 'nifty100_alpha_30', 'nifty_100'), ('Equal weight', 'nifty50_equal_weight', 'nifty_50')):
+    f = min(rows[k])
+    out['cal'][s] = {y: (C(k, min('%d-12-31' % y, NOW)) / C(k, '%d-12-31' % (y - 1)) - C(p, min('%d-12-31' % y, NOW)) / C(p, '%d-12-31' % (y - 1))) * 100 for y in range(int(f[:4]) + 1, 2027)}
+    best, worst, r = 0, 0, 0
+    for d in sorted(set(rows[k]) & set(rows[p])):
+        r = rows[k][d][0] / rows[p][d][0]
+        best = max(best, r)
+        worst = min(worst, r / best - 1)
+    out['lag'][s] = [(r / best - 1) * 100, worst * 100]
+for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 100', 'nifty_100'), ('Nifty 500', 'nifty_500'), ('Midcap 150', 'nifty_midcap_150'), ('Smallcap 250', 'nifty_smallcap_250'), ('Microcap 250', 'nifty_microcap_250')):
+    o = {}
+    for y in range(max(2017, int(min(rows[k])[:4]) + 1), 2027):
+        top, low = 0, 0
+        for d in sorted(x for x in rows[k] if x[:4] == str(y) and x <= NOW):
+            top = max(top, rows[k][d][0])
+            low = min(low, rows[k][d][0] / top - 1)
+        o[y] = [(C(k, min('%d-12-31' % y, NOW)) / C(k, '%d-12-31' % (y - 1)) - 1) * 100, low * 100]
+    out['yrs'][n] = o
+out['fall'] = {n: st.median(o[y][1] for y in range(2022, 2026)) for n, o in out['yrs'].items()}
+json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tmp/chk.json'), 'w'))
+print(len(out['list']), 'indices', base, 'usual fall 2022 to 2025', {n: round(v, 1) for n, v in out['fall'].items()})

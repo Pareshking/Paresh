@@ -1,0 +1,126 @@
+# python data.py: what the page shows and approved.json does not hold, counted from data/indices and data/companies. Writes data.json; proves itself against approved.json and prints what differs.
+import pandas as pd,numpy as np,json,os,re
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+C={c['id']:c for c in json.load(open(S+'work/ix_statistician/approved.json'))['claims']}
+A=pd.concat([pd.read_parquet(D+'indices/all_nse_indices_history.parquet'),pd.read_csv(D+'indices/all_nse_indices_recent.csv')]);A['date']=pd.to_datetime(A.date);A=A.drop_duplicates(['date','key'],keep='first')
+c,pe,pb,dy=[A.pivot(index='date',columns='key',values=v).sort_index() for v in ('close','pe','pb','div_yield')]
+G=pd.read_csv(D+'indices/index_groups.csv').set_index('key');T=pd.Timestamp;NOW=T('2026-12-24');APR=T('2021-04-01')
+BASE={m:c.index[c.index<=NOW-pd.DateOffset(months=m)][-1] for m in (1,3,6,12)};Y1=BASE[12];bad=0
+def near(x,y,e,w):
+    global bad
+    if abs(x-y)>e: bad+=1;print('DIFFERS',w,round(x,3),y)
+iso=lambda d:str(d)[:10]
+r=lambda v,n=4:None if v is None or pd.isna(v) else round(float(v),n)
+# a line as text: two letters a value, of 90 letters; '  ' is a gap
+AB=''.join(chr(i) for i in range(33,127) if chr(i) not in '"\\<&')[:90]
+def code(v):
+    v=np.asarray(v,float);lo,hi=np.nanmin(v),np.nanmax(v);k=(hi-lo) or 1
+    return [round(lo,4),round(hi,4),''.join('  ' if np.isnan(x) else AB[int(round((x-lo)/k*8099))//90]+AB[int(round((x-lo)/k*8099))%90] for x in v)]
+SIX={'Nifty 50':'nifty_50','Nifty 500':'nifty_500','Total Market':'nifty_total_market','Midcap 150':'nifty_midcap_150','Smallcap 250':'nifty_smallcap_250','Microcap 250':'nifty_microcap_250'}
+def nice(n):
+    n=n.replace('NIFTY','Nifty').replace('Nifty India Corporate Group Index - ','').replace('Low-Volatility','Low Volatility').replace(' & ',' and ');n=re.sub(r'\bEMERGE\b','Emerge',n)
+    n=re.sub(r'Equal-Cap Weighted','Equal Parts',n)
+    for a in ('50','100','200','500','1000'): n=re.sub(rf'^Nifty{a}(?=\s)',f'Nifty {a}',n)
+    n=n.replace('Midcap150','Midcap 150').replace('Smallcap250','Smallcap 250').replace('MidSmallcap400','MidSmallcap 400').replace('Nifty Healthcare Index','Nifty Healthcare')
+    return n if re.match(r'^Nifty (\d+|Total Market)( |$)',n) else re.sub(r'^Nifty ','',n)
+KIND={'Broad market':'Size','Strategy':'Style','Theme':'Theme','Sector':'Sector'}
+days=c.index[(c.index>=Y1)&(c.index<=NOW)];out=dict(days=[iso(d) for d in days],list=[],year={})
+for k in c.columns:
+    s=c[k].dropna();f=s.index[0];ret=[r((s[NOW]/s[BASE[m]]-1)*100) if BASE[m]>=f else None for m in (1,3,6,12)]
+    y=s[s.index>NOW-pd.DateOffset(years=1)];hi=r((s[NOW]/y.max()-1)*100) if f<=Y1 else None
+    out['list'].append([k,nice(G.name.get(k) if False else G.loc[k,'name']),KIND[G.loc[k,'group']],iso(f),r(pe[k].get(NOW),2),r(pb[k].get(NOW),2),r(dy[k].get(NOW),2),hi]+ret+[iso(y.idxmax()) if hi is not None else None])
+    out['year'][k]=code(c[k].reindex(days).values)
+# the six: a year of closes with the 200-day average, proven
+out['size'],out['six']={},{}
+for n,k in SIX.items():
+    s=c[k].dropna();e=s.ewm(span=200,adjust=False).mean();q=C['I1']['series'][n];z=C['I2']['series'][n]
+    near(s[NOW],q['close'],.006,n);near((s[NOW]/s[Y1]-1)*100,q['year'],.006,n+' year');near((s[NOW]/s[BASE[1]]-1)*100,q['month'],.006,n+' month');near((s[NOW]/s[BASE[3]]-1)*100,q['three_months'],.006,n+' 3m')
+    near(e[NOW],z['now']['levels']['average_200_days'],1.5,n+' 200');near(s[s.index>NOW-pd.DateOffset(years=1)].max(),z['now']['levels']['one_year_high'],.06,n+' high')
+    # the approved figures have two places; the page rounds once, from four (-0.354 is -0.4, not -0.35 and then -0.3)
+    g=lambda d:r((s[NOW]/s[d]-1)*100);md=lambda d:s[:d].resample('ME').last().iloc[-10:].mean();hy=lambda d:s[(s.index>d-pd.DateOffset(years=1))&(s.index<=d)].max();pf=lambda d:[r((s[d]/v-1)*100) for v in (md(d),s[:d].ewm(span=200,adjust=False).mean().iloc[-1],hy(d))]
+    out['six'][n]=dict(d=[g(s.index[-2]),g(s.index[-6]),g(BASE[1]),g(BASE[3]),g(Y1)],now=pf(NOW),ago=pf(BASE[1]))
+    for a,b in zip(out['six'][n]['now']+out['six'][n]['ago'],list(z['now']['pct_from'].values())+list(z['month_ago']['pct_from'].values())): near(a,b,.0051,n+' past')
+    for a,b in zip(out['six'][n]['d'],('day','week','month','three_months','year')): near(a,q[b],.0051,n+' '+b)
+    out['size'][n]=[[r(v,2) for v in s.reindex(days)],[r(v,1) for v in e.reindex(days)]]
+# price to profit, to book, yield: the six by week, every other by month (last session of each); usual range of days since 1 April 2021
+wk=pd.Series(c.index,c.index).resample('W-FRI').last().dropna();mo=pd.Series(c.index,c.index).resample('ME').last().dropna();wk,mo=list(wk),list(mo)
+d21=c.index[c.index>=APR];out['wk'],out['mo'],out['d21']=[[iso(d) for d in x] for x in (wk,mo,d21)];out['rec'],out['pe21'],out['use']={},{},{}
+for k in c.columns:
+    ix=wk if k in SIX.values() else mo;o={}
+    for nm,F in (('pe',pe),('pb',pb),('dy',dy)):
+        v=F[k].reindex(ix)
+        if nm=='pe': # a profit near nil gives a price of 44,692 times: over 100 is kept as 'over 100' (300 where today's is itself above 80)
+            cap=300 if (pe[k].dropna().iloc[-1] if pe[k].notna().any() else 0)>80 else 100;v=v.clip(upper=cap);o['cap']=cap
+        if v.notna().sum()<2: continue
+        i0=int(np.argmax(v.notna().values));o[nm]=[i0]+code(v.values[i0:])
+    if set(o)-{'cap'}: out['rec'][k]=o
+    p=pe[k][APR:].dropna()
+    if len(p)>=740: # three years of days
+        now=p.get(NOW);out['use'][k]=[r(p.quantile(.25),1),r(p.quantile(.75),1),r(p.median(),1),iso(p.index[0]),r(p.max(),1),iso(p.idxmax()),r(p.min(),1),iso(p.idxmin()),r(pe[k][BASE[12]],1)]
+    b=pb[k][T('2024-09-23'):].dropna()
+    if len(b)>=490: out.setdefault('pbuse',{})[k]=[r(b.quantile(.25)),r(b.quantile(.75))]
+    if k in SIX.values(): out['pe21'][k]=code(pe[k].reindex(d21).values)
+for n,v in C['I7']['series'].items():
+    if v['key'] in out['use']: near(out['use'][v['key']][2],v['price_to_profit']['usual'],.051,n+' usual')
+    else: print('no range',n)
+# styles: both indices of each, against the Nifty 500 and against the index each picks from
+STY={'Momentum':[('nifty500_momentum_50','nifty_500'),('nifty200_momentum_30','nifty_200')],'Quality':[('nifty500_quality_50','nifty_500'),('nifty200_quality_30','nifty_200')],'Value':[('nifty500_value_50','nifty_500'),('nifty200_value_30','nifty_200')],'Low volatility':[('nifty500_low_volatility_50','nifty_500'),('nifty100_low_volatility_30','nifty_100')],'Alpha':[('nifty200_alpha_30','nifty_200'),('nifty100_alpha_30','nifty_100')],'Equal weight':[('nifty500_equal_weight','nifty_500'),('nifty50_equal_weight','nifty_50')]}
+out['sty']={}
+for st,L in STY.items():
+    o=[]
+    for k,p in L:
+        s,q,m=c[k].dropna(),c[p].dropna(),c.nifty_500
+        g=lambda a,d:(a[NOW]/a[d]-1)*100
+        z=(s/s[Y1]-m/m[Y1])[Y1:NOW]*100 if s.index[0]<=Y1 else None
+        o.append(dict(key=k,name=nice(G.loc[k,'name']),of=nice(G.loc[p,'name']),first=iso(s.index[0]),own=[r(g(s,BASE[x])) for x in (1,3,12)],vs=[r(g(s,BASE[x])-g(m,BASE[x])) for x in (1,3,12)],par=[r(g(s,BASE[x])-g(q,BASE[x])) for x in (1,3,12)],line=code(z.reindex(days).values)))
+    out['sty'][st]=o
+for n,v in C['I3']['series']['use'].items():
+    o=out['sty'][n][0];near(o['vs'][2],v['points_ahead']['12m'],.051,n);near(o['vs'][1],v['points_ahead']['3m'],.051,n);near(o['vs'][0],v['points_ahead']['1m'],.051,n)
+    w=C['I3']['series']['other_family_for_the_note'][n]
+    if n in('Momentum','Quality','Low volatility'): near(out['sty'][n][1]['vs'][2],w['points_ahead']['12m'],.051,n+' old')
+# how far behind its own best lead: the older index of each style against the index it picks from, by week since its first day
+LAG=(('Momentum','nifty200_momentum_30','nifty_200'),('Quality','nifty200_quality_30','nifty_200'),('Value','nifty500_value_50','nifty_500'),('Low volatility','nifty100_low_volatility_30','nifty_100'),('Alpha','nifty100_alpha_30','nifty_100'),('Equal weight','nifty50_equal_weight','nifty_50'))
+out['lag'],out['cal']={},{}
+for st,k,p in LAG:
+    x=(c[k]/c[p]).dropna();dd=(x/x.cummax()-1)*100;lo=dd.idxmin();pk=x[:lo].idxmax();af=x[lo:];bk=af[af>=x[pk]];w=dd.reindex([d for d in wk if d>=x.index[0]]);i0=wk.index(w.index[0])
+    out['lag'][st]=dict(name=nice(G.loc[k,'name']),of=nice(G.loc[p,'name']),first=iso(x.index[0]),now=r(dd[NOW]),best=iso(x.idxmax()),worst=r(dd[lo]),peak=iso(pk),low=iso(lo),back=iso(bk.index[0]) if len(bk) else None,line=[i0]+code(w.values))
+    e=pd.DataFrame({'a':c[k],'b':c[p]}).dropna();yy={}
+    for y in range(e.index[0].year+1,2027):
+        b,t=e[:f'{y-1}-12-31'].iloc[-1],e[:min(T(f'{y}-12-31'),NOW)].iloc[-1];yy[y]=r(((t.a/b.a)-(t.b/b.b))*100)
+    out['cal'][st]=yy
+# sizes year by year: the change and the deepest fall from a high inside the same calendar year
+SZ=(('Nifty 50','nifty_50'),('Nifty 100','nifty_100'),('Nifty 500','nifty_500'),('Midcap 150','nifty_midcap_150'),('Smallcap 250','nifty_smallcap_250'),('Microcap 250','nifty_microcap_250'))
+out['yrs']={};out['fall']={}
+for n,k in SZ:
+    s=c[k].dropna();o={}
+    for y in range(max(2017,s.index[0].year+1),2027):
+        z=s[f'{y}-01-01':min(T(f'{y}-12-31'),NOW)];o[y]=[r((z.iloc[-1]/s[:f'{y-1}-12-31'].iloc[-1]-1)*100),r((z/z.cummax()-1).min()*100)]
+    out['yrs'][n]=o;f=lambda a:r(np.median([o[y][1] for y in a]))
+    out['fall'][n]=dict(same=f(range(2022,2026)),long=f(range(2017,2026)) if 2017 in o else None)
+print('usual fall in a year',out['fall'])
+# profit growth, without other income (work/profit_rule/profit_v2.parquet, the site's one rule); whole index and the middle one of the companies with a profit a year ago; members at the quarter's end.
+# Tata Motors and the part split off from it are left out of the three quarters its split of 1 October 2025 would distort, as on today's page
+Q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);SA=Q.pivot(index='quarter_end',columns='symbol',values='sales');PV=pd.read_parquet(S+'work/profit_rule/profit_v2.parquet')
+CL=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector;TATA=['TMPV','TATAMOTORS','TMCV'];SPLIT={'2025-09-30','2025-12-31','2026-09-30'}
+EI={'Nifty 50':'nifty_50','Nifty 500':'nifty_500','Total Market':'nifty_total_market','Midcap 150':'nifty_midcap_150','Smallcap 250':'nifty_smallcap_250','Microcap 250':'nifty_microcap_250','Nifty Next 50':'nifty_next_50','Nifty 1000':'nifty_1000'}
+qe=list(PV.index[4:]);out['qend']=[iso(d) for d in qe];out['ern']={}
+def grow(F,d,m):
+    a,b=F.loc[d].reindex(m),F.loc[F.index[F.index.get_loc(d)-4]].reindex(m);ok=a.notna()&b.notna();a,b=a[ok],b[ok];p=b>0
+    return r((a.sum()/b.sum()-1)*100,1),r(((a/b-1)*100)[p].median(),1),len(a),r((a>b).mean()*100,1)
+for n,k in EI.items():
+    M=pd.read_parquet(S+f'work/market_statistician/mem_{k}.parquet')
+    for sc in ('all','ex'):
+        o=[]
+        for d in qe:
+            row=M[:d]
+            if k=='nifty_1000': row=M if d==qe[-1] else row[:0] # its members are today's: right for the latest quarter only
+            if not len(row): o.append(None);continue
+            row=row.iloc[-1];m=[x for x in row.index[row] if not(iso(d) in SPLIT and x in TATA)];m=[x for x in m if sc=='all' or CL.get(x)!='Financial Services']
+            g,h=grow(PV,d,m),grow(SA,d,m);o.append([g[0],g[1],h[0],h[1],g[2],int(row.sum()),g[3]])
+        out['ern'].setdefault(n,{})[sc]=o
+for n,v in (('Nifty 500',21),('Total Market',22),('Nifty 50',25)): near(round(out['ern'][n]['all'][-1][1]),v,.1,n+' middle company')
+near(round(out['ern']['Nifty 500']['all'][-1][6]),76,.1,'earned more')
+print('last quarter',{n:v['all'][-1] for n,v in out['ern'].items()});print('without financials',{n:v['ex'][-1] for n,v in out['ern'].items()});print('500 by quarter',[x[:2] for x in out['ern']['Nifty 500']['all']])
+print(len(out['list']),'indices,',sum(x[11] is not None for x in out['list']),'with 12 months;',bad,'differ')
+json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data.json'),'w'),separators=(',',':'));print({k:len(json.dumps(v)) for k,v in out.items()})
+L=sorted([x for x in out['list'] if x[11] is not None],key=lambda x:-x[11]);print([(x[1],x[11],x[2]) for x in L[:5]],[(x[1],x[11],x[2]) for x in L[-5:]])
