@@ -54,6 +54,30 @@ Numbers: [the 38 items](archive/S353_PAGES/market_5_table.md). **Nothing leaves 
 
 **Drawn on 29 December:** the page when no portfolio exists (inventory D51) and a month without a figure (D4a): `?day=nolist` and `?day=nomonth`.
 
+## From Portfolio (3 rows; user, 29 Dec: "approve the Portfolio table", "Portfolio is final, leave Combined out")
+
+Numbers: [the 46 items](archive/S353_PAGES/portfolio_5_table.md). **Nothing leaves Portfolio before its row reads "live".**
+
+| To | # | What arrives | There today | To do | State |
+|---|---|---|---|---|---|
+| **Backtest** | 34 | Which rule closed each trade | Not checked | With S343; until live it stays in the fold "What did it buy and sell?" | |
+| | new | "What if January's list had been left alone?" | No | With S343; until live it stays folded on Portfolio | |
+| **Guide** | new | "Does it move to cash?" | No | Build | |
+
+**Goes for good** (user, 29 Dec): 1, 2, 16, and "Combined" beside the other portfolios (its record ends on 31 December). **Waits:** 22, 23 until October 2027; 28 until 2027-28 is whole.
+
+## From Actions (3 rows; user, 29 Dec: "approve the Actions table")
+
+Numbers: [the 38 items](archive/S353_PAGES/actions_5_table.md). **Nothing leaves Actions before its row reads "live".**
+
+| To | # | What arrives | There today | To do | State |
+|---|---|---|---|---|---|
+| **Portfolio** | 25 | Return since entry of what is sold and kept | Yes; drawn on the new page too | | |
+| **Guide** | 29 | What each size is | Not checked | Build if missing | |
+| **Screener** | 32-34 | The qualified list, its file, where its members come from | Partly: the filters, no single "passes both" | "Passes both filters" in one touch, with the file | |
+
+**Goes for good** (user, 29 Dec): 1, 15, 24, and 23 in its present form (S351 corrects it on 7 January).
+
 ## The process, the same for every page
 
 User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pages and strictly follow as you mentioned in correct sequence."
@@ -101,7 +125,7 @@ functionality in remaining pages"; S357). On every new page:
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
 | Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | 29 Dec: samples [1](archive/S353_PAGES/samples/market_sample_1_notes.md), [2](archive/S353_PAGES/samples/market_sample_2_notes.md), [3](archive/S353_PAGES/samples/market_sample_3_notes.md) | [29 Dec](archive/S353_PAGES/market_5_table.md) ("Approved") | [29 Dec](archive/S353_PAGES/market_6/notes.md) | 29 Dec ("Yes", to "Is the Market page final?") | |
-| Portfolio | [29 Dec](archive/S353_PAGES/portfolio_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/portfolio_2_data_expert.md), [scientist](archive/S353_PAGES/portfolio_2_data_scientist.md), [strategist](archive/S353_PAGES/portfolio_2_strategist.md), [fund manager](archive/S353_PAGES/portfolio_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/pf_ac_3_one_table.md), [verdicts](archive/S353_PAGES/portfolio_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/portfolio_3_statistician_approved.json), [the years before](archive/S353_PAGES/portfolio_3_engine_years.md) | 29 Dec: samples [1](archive/S353_PAGES/samples/portfolio_sample_1_notes.md), [2](archive/S353_PAGES/samples/portfolio_sample_2_notes.md), [3](archive/S353_PAGES/samples/portfolio_sample_3_notes.md) | [29 Dec](archive/S353_PAGES/portfolio_5_table.md) ("approve the Portfolio table") | [29 Dec](archive/S353_PAGES/portfolio_6/notes.md) ([statistician](archive/S353_PAGES/portfolio_6_statistician.md), [critic](archive/S353_PAGES/portfolio_6_critic.md)) | | |
+| Portfolio | [29 Dec](archive/S353_PAGES/portfolio_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/portfolio_2_data_expert.md), [scientist](archive/S353_PAGES/portfolio_2_data_scientist.md), [strategist](archive/S353_PAGES/portfolio_2_strategist.md), [fund manager](archive/S353_PAGES/portfolio_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/pf_ac_3_one_table.md), [verdicts](archive/S353_PAGES/portfolio_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/portfolio_3_statistician_approved.json), [the years before](archive/S353_PAGES/portfolio_3_engine_years.md) | 29 Dec: samples [1](archive/S353_PAGES/samples/portfolio_sample_1_notes.md), [2](archive/S353_PAGES/samples/portfolio_sample_2_notes.md), [3](archive/S353_PAGES/samples/portfolio_sample_3_notes.md) | [29 Dec](archive/S353_PAGES/portfolio_5_table.md) ("approve the Portfolio table") | [29 Dec](archive/S353_PAGES/portfolio_6/notes.md) ([statistician](archive/S353_PAGES/portfolio_6_statistician.md), [critic](archive/S353_PAGES/portfolio_6_critic.md)) | 29 Dec ("Portfolio is final, leave Combined out") | |
 | Actions | [29 Dec](archive/S353_PAGES/actions_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/actions_2_data_expert.md), [scientist](archive/S353_PAGES/actions_2_data_scientist.md), [strategist](archive/S353_PAGES/actions_2_strategist.md), [fund manager](archive/S353_PAGES/actions_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/pf_ac_3_one_table.md), [verdicts](archive/S353_PAGES/actions_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/actions_3_statistician_approved.json) | 29 Dec: samples [1](archive/S353_PAGES/samples/actions_sample_1_notes.md), [2](archive/S353_PAGES/samples/actions_sample_2_notes.md), [3](archive/S353_PAGES/samples/actions_sample_3_notes.md) | [29 Dec](archive/S353_PAGES/actions_5_table.md) ("approve the Actions table") | | | |
 | Indices | [29 Dec](archive/S353_PAGES/indices_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/indices_2_data_expert.md), [scientist](archive/S353_PAGES/indices_2_data_scientist.md), [strategist](archive/S353_PAGES/indices_2_strategist.md), [fund manager](archive/S353_PAGES/indices_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/ix_sec_3_one_table.md), [verdicts](archive/S353_PAGES/ix_sec_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/ix_sec_3_statistician_approved.json) | | | | | |
 | Sectors | [29 Dec](archive/S353_PAGES/sectors_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/sectors_2_data_expert.md), [scientist](archive/S353_PAGES/sectors_2_data_scientist.md), [strategist](archive/S353_PAGES/sectors_2_strategist.md), [fund manager](archive/S353_PAGES/sectors_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/ix_sec_3_one_table.md), [verdicts](archive/S353_PAGES/ix_sec_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/ix_sec_3_statistician_approved.json) | | | | | |
