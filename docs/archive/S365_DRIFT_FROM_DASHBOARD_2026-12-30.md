@@ -20,7 +20,7 @@ User, 30 December: "One more check for all pages, how much we drifted vs dashboa
 3. **Actions' headline** is one step smaller, to fit its picture on the first screen.
 4. **More words** on the phone: 13 to 31% a screen.
 
-**Recommended (waits for the user):**
+**Recommended, approved by the user on 30 December ("Yes for all"):**
 - **One rule for blue on all pages:** the market and its parts. Strong blue the Nifty 500 or the whole, a lighter blue its parts (a sector, a size, an index), at 3:1 or more. Indices and Sectors redrawn by it; figures and content stay.
 - **One large scene each** on Market (the wait since the record, since 1999), Indices (104 indices and their records) and Sectors (the map), over the whole width, from what already stands there.
 - **Actions' headline** at full size; explanations on the phone's Market, Portfolio and Indices shortened or folded to about 115 words a screen.

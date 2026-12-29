@@ -1,6 +1,6 @@
 # Screener, step 5: today's 51 items, the four votes, and what is recommended (30 December 2026)
 
-**Waits for the user.** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
+**Approved by the user, 30 December ("Yes").** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
 
 Votes in the order fund manager, strategist, data expert, data scientist: **O** open, **F** fold, **M** goes into another part, **D** only in the downloaded file, **→** another page (Ac Actions, St Stock page), **x** drop. Each in full: [screener_5_votes](screener_5_votes/). "You asked" is the row of [SCREENER_REQUIREMENTS](../../SCREENER_REQUIREMENTS.md); the four did not know it. Items 1, 2, 45, 46 stand on every page and are decided.
 

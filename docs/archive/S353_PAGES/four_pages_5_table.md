@@ -1,6 +1,6 @@
 # Watchlist, Configuration, Data, Guide, step 5: today's 180 items, the four votes, and what is recommended (30 December 2026)
 
-**Waits for the user.** The votes are advice; the user decides every removal. **Nothing leaves today's pages before the new ones are live.**
+**Approved by the user, 30 December ("Yes").** The votes are advice; the user decides every removal. **Nothing leaves today's pages before the new ones are live.**
 
 Votes in the order teacher, investor, quant, data expert: **O** open, **F** fold, **M** goes into another part, **W** the owner only, **→** another page (Ac Actions, Sc Screener, St Stock page, Pf Portfolio, Ba Backtest, Dt Data, Cf Configuration, Gu Guide), **x** drop. Each in full: [four_pages_5_votes](four_pages_5_votes/). Item numbers: the four inventories of step 1. "You asked": the row of [WATCHLIST_REQUIREMENTS](../../WATCHLIST_REQUIREMENTS.md), or the date of your word; the four did not know it. What stands on every page is decided (W1, W34, C1, C2, D1, D2, D38, D39, G1, G49).
 

@@ -20,9 +20,9 @@
   /* words and thin lines */
   --day-ink:#0C2529;--day-ink2:#3F5A5B;--day-hair:rgb(12 37 41/.16);--day-soft:rgb(12 37 41/.07);
   --night-ink:#EAF5F3;--night-ink2:#A9C6C6;--night-hair:rgb(234 245 243/.2);--night-soft:rgb(234 245 243/.09);--night-soft2:rgb(234 245 243/.12);--night-edge:rgb(169 198 198/.6);
-  /* orange: the list. Blue: the market. -t: the same colour for words. mktl: the market's dots that are not counted */
-  --day-yours:#C86A00;--day-yours-t:#8F4900;--day-mkt:#00698F;--day-mkt-t:#00587A;--day-mktl:#6FAAC2;
-  --night-yours:#E08C0A;--night-yours-t:#F0A02C;--night-mkt:#3FA3C8;--night-mkt-t:#6CC0E0;--night-mktl:#2C6C86;
+  /* orange: the list. Blue: the market. -t: the same colour for words. mktl: the market's dots that are not counted; mktp: a part of the market (a sector, a size, an index) beside the whole */
+  --day-yours:#C86A00;--day-yours-t:#8F4900;--day-mkt:#00698F;--day-mkt-t:#00587A;--day-mktl:#6FAAC2;--day-mktp:#3F88A6;
+  --night-yours:#E08C0A;--night-yours-t:#F0A02C;--night-mkt:#3FA3C8;--night-mkt-t:#6CC0E0;--night-mktl:#2C6C86;--night-mktp:#2F86A5;
   /* the phone's tabs: one step from the part they lie on */
   --day-t1:#E6F0EE;--day-t2:#DAE8E5;--day-t3:#C9DCD8;--day-t4:#0D3E47;
   --night-t1:#132B2F;--night-t2:#17343A;--night-t3:#1C3F45;--night-t4:#0B2C32;
@@ -33,7 +33,7 @@
 :root{
   --z1:var(--day-z1);--z2:var(--day-z2);--z3:var(--day-z3);--z4:var(--day-z4);
   --ink:var(--day-ink);--ink2:var(--day-ink2);--hair:var(--day-hair);--soft:var(--day-soft);
-  --yours:var(--day-yours);--mkt:var(--day-mkt);--yours-t:var(--day-yours-t);--mkt-t:var(--day-mkt-t);--mktl:var(--day-mktl);
+  --yours:var(--day-yours);--mkt:var(--day-mkt);--yours-t:var(--day-yours-t);--mkt-t:var(--day-mkt-t);--mktl:var(--day-mktl);--mktp:var(--day-mktp);
   --tint1:.34;--tint2:.24;--pale:.42; /* how strong a filled gap is: the list leads, the market leads; a bar that takes away */
   --bg:var(--z1);--focus:var(--day-ink);
   --t1:var(--day-t1);--t2:var(--day-t2);--t3:var(--day-t3);--t4:var(--day-t4);
@@ -44,7 +44,7 @@
 /* the dark part of a page wears the night set by day too. .night: the colours alone, for a picture that stands outside a .deep zone */
 .deep,.night{
   --ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft);
-  --yours:var(--night-yours);--mkt:var(--night-mkt);--yours-t:var(--night-yours-t);--mkt-t:var(--night-mkt-t);--mktl:var(--night-mktl);
+  --yours:var(--night-yours);--mkt:var(--night-mkt);--yours-t:var(--night-yours-t);--mkt-t:var(--night-mkt-t);--mktl:var(--night-mktl);--mktp:var(--night-mktp);
   --tint1:.38;--tint2:.32;--pale:.45;--bg:var(--z4);--focus:var(--night-ink);
   --edge:var(--night-edge); /* the rim of an empty box */
   --rim:var(--day-z4); /* the rim of the mark being read in a dark picture. It stays the day's by night: as approved, to become --z4 */
@@ -53,7 +53,7 @@
 @media (prefers-color-scheme:dark){:root{
   --z1:var(--night-z1);--z2:var(--night-z2);--z3:var(--night-z3);--z4:var(--night-z4);
   --ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft);
-  --yours:var(--night-yours);--mkt:var(--night-mkt);--yours-t:var(--night-yours-t);--mkt-t:var(--night-mkt-t);--mktl:var(--night-mktl);
+  --yours:var(--night-yours);--mkt:var(--night-mkt);--yours-t:var(--night-yours-t);--mkt-t:var(--night-mkt-t);--mktl:var(--night-mktl);--mktp:var(--night-mktp);
   --tint1:.38;--tint2:.32;--pale:.45;--focus:var(--night-ink);
   --t1:var(--night-t1);--t2:var(--night-t2);--t3:var(--night-t3);--t4:var(--night-t4);
   --page-ink:var(--night-ink);--page-ink2:var(--night-ink2);--page-hair:var(--night-hair);--page-yours:var(--night-yours);--page-mkt:var(--night-mkt);

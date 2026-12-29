@@ -24,8 +24,9 @@ Contrast is given for words and marks on the zones z1 / z2 / z3 by day, then on 
 | `--soft` | a quiet ground: under a choice, under the pointer | never the only sign of a state | ink at 7% | ink at 9% | 1.1 | 1.3 | 1.3 |
 | `--yours` | **the list** | lines, bars, dots, keys; **not words by day**, not "good", not a warning | #C86A00 | #E08C0A | 3.7/3.4/3.1 | 5.5 | 6.6/6.0/5.3/6.8 |
 | `--yours-t` | the list, said in words | a name beside its line | #8F4900 | #F0A02C | 6.6/6.1/5.4 | 6.7 | 8.1/7.4/6.5/8.4 |
-| `--mkt` | **the market** (Nifty 500 and its shares) | lines, bars, dots, keys; not "up", not a link | #00698F | #3FA3C8 | 6.0/5.5/5.0 | 5.0 | 6.1/5.5/4.8/6.3 |
+| `--mkt` | **the market** (the Nifty 500, its shares, its groups of shares) | lines, bars, dots, keys; not "up", not a link | #00698F | #3FA3C8 | 6.0/5.5/5.0 | 5.0 | 6.1/5.5/4.8/6.3 |
 | `--mkt-t` | the market, said in words | a name beside its line | #00587A | #6CC0E0 | 7.7/7.1/6.3 | 7.1 | 8.5/7.8/6.8/8.8 |
+| `--mktp` | **a part of the market** (a sector, a size, an index) beside the whole | bars, dots, lines; where the Nifty 500 does not stand in the same picture, the parts take `--mkt`, as on the Dashboard (S365, 30 Dec) | #3F88A6 | #2F86A5 | 3.9/3.6/3.2 | 3.5 | 4.2/3.9/3.4/4.4 |
 | `--mktl` | market shares outside what is counted | only beside `--mkt` dots, never alone | #6FAAC2 | #2C6C86 | 2.5/2.3/2.1 | 2.5 | 3.0/2.7/2.4/3.1 |
 | `--fill` | **something is due** | the yellow head, the day of the list, a quarter strong in a warning; never small on a pale ground | #FFB320 | same | 1.8/1.6/1.4 | 8.1 | 9.8/8.9/7.8/10.1 |
 | `--onfill` | words on yellow (`--onfill-hair` a line on it, `--fill-pale` #FFF4DC a box on it) | on yellow only | #0C2529 | same | 8.9 on yellow, 14.7 on pale | | |
