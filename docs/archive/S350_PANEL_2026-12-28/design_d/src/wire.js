@@ -42,3 +42,6 @@ let lastY=scrollY,ran=0;addEventListener('scroll',()=>{const y=scrollY,d=y-lastY
 const links=$$('.stops a'),spots=[['today','#today'],['list','#list'],['market','#market'],['market','.deep']];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{const on=a.hash==='#'+e.target.dataset.stop;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -54% 0px'});
 spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
+/* the tabs and the slim bar take the colour of the part they lie on */
+const parts=[...$$('.zone'),$('.foot')].filter(Boolean),tone=e=>e.matches('.deep')?'deep':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1';
+[[$('.stops'),'-96% 0px -3% 0px'],[hdr,'-3% 0px -96% 0px']].forEach(([bar,m])=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.dataset.on=tone(e.target)}),{rootMargin:m});parts.forEach(p=>o.observe(p))});

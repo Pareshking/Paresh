@@ -408,6 +408,8 @@ store (S185); the kit for the 31 Dec run is in `S278_REHEARSAL_2/`. Found:
 
 ## S307
 
+**The row as it stood on 29 Dec 2026:** | S307 | The outside clock (F4; owner, 17 Dec 2026: "No, build the Cloudflare clock", reversing 11 Dec's "park it"): a Cloudflare Worker starts the price catch-up at 22:37, 00:07 and 02:07 IST on weekdays, as GitHub starts its own slots a median 14 h late | A run named "Price sync catch-up (outside clock)" starts within minutes of 22:37 IST, and that night's prices are live by ~23:45 IST, on 5 of the first 7 weekdays | [~] Merged 17 Dec (#855); 24 Dec: the file would not start on Cloudflare, fixed in #873; deployed by the owner about 13:00 IST. **First night, 24 Dec: called 22:37:43 IST (51631228894), Screener 51631377146, prices live 23:45: 1 of 1.** 28 Dec: called 22:37:43, prices live 23:48 (52355424096): **2 of 2.** Before it: 02:57 and 02:25 IST ([notes](archive/TODO_NOTES_2026-12.md#s307)) |
+
 **Moved from TODO, 23 Dec 2026:** the files are `cloudflare/clock/` and `tests/test_outside_clock.py`; QA 49958474968 was green after the merge. The clock starts no earlier than 22:37 IST because a session settles at 22:30 IST ([review](DATA_SYNC_REVIEW_2026-12-17.md) §5).
 
 **21 and 22 Dec 2026, before the owner's deploy** (owner, 23 Dec: "From last two days price sync working correctly"). The prices were right and came without a hand run, but late:

@@ -9,6 +9,8 @@
   --yours:#C86A00;--mkt:#00698F;--yours-t:#8F4900;--mkt-t:#00587A;--mktl:#6FAAC2;--tint1:.34;--tint2:.24;--pale:.42;--fill:#FFB320;--onfill:#0C2529;
   --bg:var(--z1);--focus:#0C2529;
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.25rem;--s7:3.5rem;--s8:5.5rem;
+  /* the phone's tabs: one step from the part they lie on */
+  --t1:#E6F0EE;--t2:#DAE8E5;--t3:#C9DCD8;--t4:#0D3E47;--lk:#0C2529;--lk2:#3F5A5B;--lh:rgb(12 37 41/.16);
   --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem;
   --split:minmax(0,1fr) minmax(0,1.75fr);--cgap:clamp(2.5rem,5vw,5rem);
   color-scheme:light;
@@ -20,6 +22,7 @@
 @media (prefers-color-scheme:dark){
   :root{
     --z1:#0C1C1F;--z2:#0F2529;--z3:#143035;--z4:#03191D;color-scheme:dark;
+    --t1:#132B2F;--t2:#17343A;--t3:#1C3F45;--t4:#0B2C32;--lk:#EAF5F3;--lk2:#A9C6C6;--lh:rgb(234 245 243/.2);
     --ink:#EAF5F3;--ink2:#A9C6C6;--hair:rgb(234 245 243/.2);--soft:rgb(234 245 243/.09);
     --yours:#E08C0A;--mkt:#3FA3C8;--yours-t:#F0A02C;--mkt-t:#6CC0E0;--mktl:#2C6C86;--tint1:.38;--tint2:.32;--pale:.45;--focus:#EAF5F3;
   }
@@ -156,7 +159,7 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
 .stops a::before{content:"";position:absolute;inset-inline:0;block-size:4px;background:transparent}
 .stops a:hover,.stops a[aria-current=true]{color:var(--ink)}
 .stops a[aria-current=true] b{font-weight:750}
-.stops a[aria-current=true]::before{background:var(--ink)}
+.stops a[aria-current=true]::before{background:var(--gauge,var(--ink))}
 @media (min-width:75em){
   .bar{position:sticky;inset-block-start:calc(-1*var(--navh,0px))}
   html{scroll-padding-top:var(--bar)}
@@ -169,11 +172,13 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
 }
 /* below that the tabs stand under the left thumb; the last 140 px on the right stay free for the frame the page is shown in */
 @media (max-width:74.99em){
-  body{padding-block-end:calc(4rem + env(safe-area-inset-bottom))}
   html{scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
-  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - 140px,26rem);z-index:10;background:var(--z1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:.7rem;padding-block-end:env(safe-area-inset-bottom)}
+  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - 140px,26rem);z-index:10;--ink:var(--lk);--ink2:var(--lk2);--hair:var(--lh);background:var(--t1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:.7rem;padding-block-end:env(safe-area-inset-bottom);transition:background-color .25s}
+  /* the tabs take the colour of the part they lie on: never a white bar on the dark page */
+  .stops[data-on=z2]{background:var(--t2)}.stops[data-on=z3]{background:var(--t3)}
+  .stops[data-on=deep]{--ink:#EAF5F3;--ink2:#A9C6C6;--hair:rgb(234 245 243/.2);--focus:#EAF5F3;background:var(--t4)}
   .stops a{flex:auto;min-block-size:3.5rem;min-inline-size:2.75rem;outline-offset:-4px;padding-inline:.2rem}
-  .stops a::before{inset-block-start:-1px}
+  .stops a::before{inset-block-start:-1px;block-size:3px;--gauge:var(--ink2)}
   .stops a:last-child::before{border-start-end-radius:.7rem}
   .bar-in{grid-template:"site asof" auto "pick pick" auto/minmax(0,1fr) auto;column-gap:var(--s5);padding-block-end:.5rem}
   .is-wide .bar-in{grid-template:"site site" auto "pick asof" auto/auto 1fr}
@@ -187,6 +192,9 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
   .bar-in{padding-block-end:.25rem}
   /* moved by its own offset, not by a transform: the fixed tabs live inside it */.bar.away:not(:has(:focus-visible)){inset-block-start:-9rem}
   .stops{font-size:1.0313rem}
+  /* and so does the slim choice of list */
+  .bar[data-on=z2]{background:var(--z2)}.bar[data-on=z3]{background:var(--z3)}
+  .bar[data-on=deep]{--ink:#EAF5F3;--ink2:#A9C6C6;--hair:rgb(234 245 243/.2);--soft:rgb(234 245 243/.12);--focus:#EAF5F3;--bg:var(--t4);background:var(--t4)}
 }
 @media (max-width:22.4em){.stops{font-size:.9375rem;font-stretch:84%}.stops a{padding-inline:.1rem}}
 @media (max-width:47.99em) and (prefers-reduced-motion:no-preference){.bar{transition:inset-block-start .2s ease-out}}
@@ -627,13 +635,15 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
 .kd.ring{background:var(--yours);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .legal{margin-block-start:var(--s5);max-inline-size:60rem}
 @media (max-width:63.99em){.ftop{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:47.99em){.foot{padding-block:.5rem 1.25rem}.ftop{gap:0}}
+/* the space kept free for the tabs is the footer's own */
+@media (max-width:74.99em){.foot{padding-block-end:calc(var(--s7) + 4rem + env(safe-area-inset-bottom))}}
+@media (max-width:47.99em){.foot{padding-block:.5rem calc(5.25rem + env(safe-area-inset-bottom))}.ftop{gap:0}}
 
 /* ---------- the reading gauge: each tab fills as its part is read (scroll-driven; plain marker where unsupported) ---------- */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (timeline-scope:--a){
   :root{timeline-scope:--a,--b,--c}
   #today{view-timeline:--a}#list{view-timeline:--b}#five{view-timeline:--c}
-  .stops a::before{background:var(--ink)!important;transform-origin:0 50%;animation:gauge linear both;animation-range:entry 9rem exit 0%}
+  .stops a::before{background:var(--gauge,var(--ink))!important;transform-origin:0 50%;animation:gauge linear both;animation-range:entry 9rem exit 0%}
   .stops a:nth-child(1)::before{animation-timeline:--a}.stops a:nth-child(2)::before{animation-timeline:--b}.stops a:nth-child(3)::before{animation-timeline:--c}
   @keyframes gauge{from{transform:scaleX(0)}to{transform:none}}
 }}

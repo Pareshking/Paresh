@@ -67,6 +67,10 @@ User, 29 Dec 2026: "We are going to update entire site together all pages so the
 **What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
 chart is touched, a question changed or a list switched. Every chart, every point, 320 to 430 px: 0 px.
 
+**The tabs at the bottom of the phone** (user, 29 Dec: "Bottom mobile menu looks much bright"; S356): they and the slim top bar take the colour of the
+part behind them, one step deeper, and turn dark on a dark part. The rule goes into the theme file, so a new page gets it by naming its parts.
+Checked on every page at step 8 and on all pages together before release day, by [tone.js](archive/S350_PANEL_2026-12-28/design_d/src/tone.js) and by the user's own phone.
+
 ## Where each page stands (dates of finishing)
 
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
