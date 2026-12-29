@@ -60,3 +60,8 @@ Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must 
 - **`form-factor-adaptation`**: the page leaves room under a focused control for the tabs ("Set `scroll-padding-bottom` (or `scroll-padding-top` for a top bar) on the scroll container to at least the bar's height, including its safe-area padding").
 - **`content-first-noise-reduction`**: the choice of list hides on the way down ("bring it back as soon as they scroll up"); by a small script, since the CSS query is not everywhere yet, and by its offset, not a transform, because the fixed tabs live in it.
 - **`search-hidden-content`**: folds are `<details>`, so find-in-page opens them ("The `<details>` element has searchable and accessible text by default").
+
+## 29 December, later: the rule on past prices comes from the site's own engine (user: "Yes")
+
+Fourteen figures and sentences changed; each before and after is in [the list](../../S353_PAGES/dashboard_engine_check.md), the figures in `facts/facts_h.json`, which `build.js` reads last. The fall: 37% (July 2024 to March 2026), ₹63,000, back only at the end of November 2026.
+The longest wait: 26 months. The 62 boxes became 76, and the sentence says "many years". On the phone the word "live" moved down, because the corrected line hangs deeper beside it.

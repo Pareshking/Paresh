@@ -3,8 +3,8 @@
 const fs=require('fs'),path=require('path');
 const here=__dirname,out=path.join(here,'..','dashboard.html'),W=path.join(here,'../../..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(W,p),'utf8'));
-const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),G=read('stage6/facts_f.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
-const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts,...G.facts].map(f=>[f.id,f]));
+const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),G=read('stage6/facts_f.json'),H=read('stage6/facts_h.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
+const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts,...G.facts,...H.facts].map(f=>[f.id,f]));
 const S=(id,k)=>k?F[id].series[k]:F[id].series, V=id=>F[id].values;
 const col=(s,names)=>{const ix=names.map(n=>{const i=s.columns.indexOf(n);if(i<0)throw Error('no column '+n);return i});return s.rows.map(r=>ix.map(i=>r[i]))};
 const by=(s,names)=>Object.fromEntries(col(s,names).map(r=>[r[0],r.slice(1)]));

@@ -49,7 +49,7 @@ function steps(v,k,L){
     put('stepHead','Three shares made most of December\u2019s gain.');
     put('stepOne',`${full(best)} added <b>${pt(V0.best_three)} of the ${pt(tot)} points</b>.`);
     put('stepRest',`The other 17, sales and costs together added ${rest>.4&&rest<.5?'just under half a point':pt(rest)+' points'}.`);
-    put('stepUsual',`That is one month, not a pattern, and it is usual: in ${u.months_with_a_gain_of_2_to_4_pct} past months with a gain of 2% to 4%, the best three of 20 made about nine tenths of it (a replay).`);
+    put('stepUsual',`That is one month, not a pattern, and it is usual: in ${u.months_with_a_gain_of_2_to_4_pct} past months with a gain of 2% to 4%, the best three of 20 made about all of it (a replay of the rule on the Nifty 500).`);
   }else if(k==='nifty_1000'){
     put('stepHead','Three shares took more than the list lost.');
     put('stepOne',`${full(worst)} took <b>${pt(V0.worst_three)} points</b>; the list lost about ${Math.round(-tot)}.`);put('stepRest',`Everything else, with sales and costs, added ${V0.rest_say}.`);
