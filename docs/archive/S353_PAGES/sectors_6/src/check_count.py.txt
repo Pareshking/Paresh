@@ -1,0 +1,72 @@
+# python check_count.py: the figures of the page counted a second time, by another road: the day-by-day member table of Market's statistician, whole matrices instead of loops. Writes ../tmp/second.json for check_figures.js
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/';W=S+'work/market_statistician/'
+M=pd.read_parquet(W+'mem_nifty_total_market.parquet');M.index=pd.to_datetime(M.index);M5=pd.read_parquet(W+'mem_nifty_500.parquet');M5.index=pd.to_datetime(M5.index)
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);P.index=pd.to_datetime(P.index);P=P.loc['2019-01-01':]
+cl=pd.read_csv(D+'lists/classification.csv').drop_duplicates('Symbol').set_index('Symbol');R=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')
+AL={'HEG':'HEGAM','ICICIPRULI':'ICICILIFE','MAHSCOOTER':'BAJAJNIV'};back={v:k for k,v in AL.items()}
+def lab(c,col):
+    for x in (c,AL.get(c),back.get(c)):
+        if x in cl.index and isinstance(cl.at[x,col],str): return cl.at[x,col].replace(',','')
+cols=[c for c in M.columns if M[c].loc['2023-06-01':].any()];LB={k:pd.Series({c:lab(c,k.capitalize()) for c in cols}) for k in ('sector','industry')}
+px=pd.DataFrame({c:P[c] if c in P else P[AL[c]] for c in cols});ff=px.ffill();N,m1,m3,m6,y1,y26=[pd.Timestamp(d) for d in ('2026-12-24','2026-11-23','2026-09-24','2026-06-24','2025-12-24','2025-12-31')]
+on=lambda d:[c for c in cols if M.loc[:d].iloc[-1][c]]
+def mv(a,b): u=on(a);return (ff.loc[:b].iloc[-1][u]/ff.loc[:a].iloc[-1][u]-1).dropna()*100
+o={k:{} for k in LB};al={}
+def put(k,g,n,v): o[k].setdefault(g,{})[n]=v
+for n,a,b in (('1',m1,N),('3',m3,N),('6',m6,N),('12',y1,N),('p6',pd.Timestamp('2026-05-22'),m1)):
+    r=mv(a,b);al[n]=float(r.median())
+    for k,L in LB.items():
+        for g,q in r.groupby(L.reindex(r.index)): put(k,g,'lead'+n,float(q.median()-r.median()));put(k,g,'own'+n,float(q.median()));put(k,g,'n'+n,len(q))
+        if n=='12':
+            for g,q in r.groupby(L.reindex(r.index)): put(k,g,'yr',sorted(round(float(x),1) for x in q))
+ew=px.ewm(span=200,adjust=False,ignore_na=True).mean().ffill();en=px.notna().cumsum();full=P.copy()
+for n,d in (('now',N),('m1',m1),('m3',m3)):
+    u=on(d);x=ff.loc[d,u]>ew.loc[d,u];old=pd.Series({c:int(px[c].loc[:d].notna().sum()) for c in u});x=x[old>=200]
+    # shares older than 2019 have all their days before too: two years are enough for the average to settle
+    al['up'+n]=[int(x.sum()),len(x)]
+    for k,L in LB.items():
+        for g,q in x.groupby(L.reindex(x.index)): put(k,g,'up'+n,[int(q.sum()),len(q)])
+cap=R['Market Cap (Cr)']
+for k,L in LB.items():
+    u=on(N);c=cap.reindex(u)
+    for g,q in c.groupby(L.reindex(u)): put(k,g,'n',len(q));put(k,g,'big',[q.idxmax(),float(q.max()/q.sum()*100)])
+    rk=R.reindex(u)
+    for g,q in rk.groupby(L.reindex(u)):
+        q=q.sort_values('Rank');put(k,g,'ten',[[s,int(q.Rank[s]),int(q['Rank (-1M)'][s]),float(q['3M Return'][s]*100)] for s in q.index[:10]]);put(k,g,'b50',[int((q['Rank (-1M)']<=50).sum()),int((q.Rank<=50).sum())]);put(k,g,'mp',[float(q['Rank (-1M)'].median()),float(q.Rank.median())])
+def val(a):
+    u=on(a);r=ff.loc[N,u]/ff.loc[:a].iloc[-1][u];c=pd.Series({x:cap.get(x,cap.get(AL.get(x,''),np.nan)) for x in u});sc=pd.read_csv(D+'companies/share_counts_since_1998.csv').sort_values('from').groupby('ticker').shares.last()
+    for x in c.index[c.isna()]: c[x]=sc.get(AL.get(x,x),sc.get(x,np.nan))*ff.loc[N,x]/1e7
+    return pd.DataFrame(dict(w=c/r,c=c,r=(r-1)*100)).dropna()
+t=val(y26);z=val(m1)
+for k,L in LB.items():
+    for g,q in t.groupby(L.reindex(t.index)):
+        b=o[k].get(g,{}).get('big');a=q.drop(b[0],errors='ignore') if b else q;put(k,g,'y26',[float((q.c.sum()/q.w.sum()-1)*100),float((a.c.sum()/a.w.sum()-1)*100) if len(a) else None,float(q.r.median())])
+    for g,q in z.groupby(L.reindex(z.index)):
+        s=((q.c-q.w)/q.w.sum()*100).sort_values(ascending=False);put(k,g,'mo',[float((q.c.sum()/q.w.sum()-1)*100),[[x,float(q.r[x])] for x in s.index[:2]]])
+me=[d for d in px.index.to_series().groupby([px.index.year,px.index.month]).max() if d>=pd.Timestamp('2025-11-01')][:14];me[-1]=N
+for a,b in zip(me,me[1:]):
+    r=mv(a,b)
+    for k,L in LB.items():
+        g0=r.groupby(L.reindex(r.index)).median()
+        for g in o[k]: o[k][g].setdefault('mm',[]).append(float(g0[g]-r.median()) if g in g0 else None)
+wk=['2024-03-28','2025-01-03','2025-10-31'];al['wk']=wk
+for d in wk:
+    d=pd.Timestamp(d);r=mv(d-pd.DateOffset(months=6),d);g0=r.groupby(LB['sector'].reindex(r.index)).median()
+    for g in o['sector']: o['sector'][g].setdefault('wk',[]).append(float(g0[g]-r.median()) if g in g0 else None)
+# profit under the one rule
+q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);bank=q.sales_label.astype(str).str.lower().str.startswith('revenue');oi=q.other_income;tx=q.tax_pct
+q['y']=np.select([bank|oi.isna(),tx.between(0,60),tx.isna()|q.pbt.isna()],[q.net_profit,q.net_profit-oi*(1-tx/100),q.net_profit-oi*.75],(q.pbt-oi)*.75);Y=q.pivot(index='quarter_end',columns='symbol',values='y').rolling(4,min_periods=4).sum()
+def grow(a,then,k):
+    u=[c for c in M5.columns if M5.loc[:a].iloc[-1][c]];f=lambda d:pd.Series({c:Y.at[pd.Timestamp(d),c] if c in Y else Y.at[pd.Timestamp(d),AL[c]] if AL.get(c) in Y else np.nan for c in u});x,b=f('2026-09-30'),f(then);l=pd.Series({c:lab(c,k) for c in u})
+    p=pd.Series({c:P[c if c in P else AL[c]].ffill().iloc[-1]/P[c if c in P else AL[c]].loc[:a].ffill().iloc[-1]-1 for c in u})*100;g=((x/b-1)*100).where(b>0);both=x.notna()&b.notna()
+    return {n:[float(g[i].median()),float(p[i].median()),int(g[i].notna().sum()),len(i),int((x>b)[i][both[i]].sum()),int(both[i].sum())] for n,i in l.groupby(l).groups.items()}
+json.dump(dict(all=al,g=o,rec=grow('2024-09-26','2024-06-30','Sector'),yrs=grow('2025-12-24','2025-09-30','Sector'),yri=grow('2025-12-24','2025-09-30','Industry')),open('../tmp/second.json','w'),default=float)
+print({k:round(v,2) if isinstance(v,float) else v for k,v in al.items()})
+# the exchange's indices
+A=pd.concat([pd.read_parquet(D+'indices/all_nse_indices_history.parquet'),pd.read_csv(D+'indices/all_nse_indices_recent.csv')]);A['date']=pd.to_datetime(A.date);A=A.sort_values('date').drop_duplicates(['key','date'])
+nmx=pd.read_csv(D+'indices/index_groups.csv').set_index('key').name;ix={}
+for k in pd.read_csv(D+'indices/sector_to_index.csv').index_key:
+    s=A[A.key==k].set_index('date').close.dropna();f=s.index[0];g=lambda d:float((s.iloc[-1]/s.loc[:d].iloc[-1]-1)*100) if pd.Timestamp(d)>=f else None
+    ix[nmx[k]]=dict(first=str(f.date()),r=[g('2026-11-24'),g('2026-09-24'),g('2026-06-24'),g('2025-12-24')],high=float((s.iloc[-1]/s.loc['2025-12-25':].max()-1)*100) if f<=pd.Timestamp('2025-12-24') else None,since=float((s.iloc[-1]/s.iloc[0]-1)*100))
+J=json.load(open('../tmp/second.json'));J['ix']=ix;n5=A[A.key=='nifty_500'].set_index('date').close;J['n500']=float((n5.iloc[-1]/n5['2025-12-24']-1)*100);t=json.dumps(J).replace('NaN','null');open('../tmp/second.json','w').write(t)
