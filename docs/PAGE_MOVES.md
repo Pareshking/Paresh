@@ -80,7 +80,7 @@ functionality in remaining pages"; S357). On every new page:
 - What today's charts can do is kept: the period buttons (6 months, 12 months, 3 years), one reading for all stacked panels on the stock page.
 - The reading stands in its own fixed place, so nothing moves (rule above), and every chart has its figures as a table for those who cannot touch it.
 - A small line inside a table row needs no touch when the row prints its figures and opens the full chart.
-- Step 1's list names each chart that answers to touch today, tried on the running page; the designers get this rule in step 4; step 8 tries each chart, on the phone too.
+- What answers to touch today, page by page, tried on the running site: [the list](archive/S353_PAGES/touch_today.md); the designers get this rule in step 4; step 8 tries each chart, on the phone too.
 
 ## Where each page stands (dates of finishing)
 
