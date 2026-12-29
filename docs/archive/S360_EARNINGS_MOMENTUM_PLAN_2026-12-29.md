@@ -5,33 +5,57 @@ User, 29 December: "even earnings momentum can helps in filtering good stocks al
 **Never tested here.** S317 (24 December) left it out because the profits were not held; since then the last 13 quarters are. Indicators from prices are a closed question: 27 of them in 60 settings, none helped
 ([BACKTEST_RECORD](../BACKTEST_RECORD.md)). None of 124 rules tried so far beat the live one beyond luck (S336, S337), so expect little until shown otherwise.
 
+**Second version, the same evening, after reading** (user: "there are books, blog, research papers, and so on to understand it fully first"): [research papers](S360_READING_2026-12-29/papers.md), 14 opened;
+[books, blogs, index makers, funds](S360_READING_2026-12-29/practice.md), 13 opened, no book itself. The figures below were read again at their source by the coordinator, except those marked (r).
+
+## What the reading says
+
+| Question | Answer | Source |
+|---|---|---|
+| Is it real? | Yes, in the US until about 2000, mostly in small, hard-to-trade shares | papers §4 (r) |
+| Is it still there? | "For large stocks, PEAD have been non-existent since 2006"; two papers of 2025 dispute it (r) | Martineau 2022 |
+| Which measure? | The share's move around the result: 6.3% a year, against 5.6% for the change in profit; both together 11.5% (US, bought against sold, before costs) | Brandt and others 2007 |
+| Is price momentum the same thing? | Disputed: "price momentum is merely a weak expression of earnings momentum", others find that each adds something | Novy-Marx 2015; papers §3 (r) |
+| **India, bought shares only, 2002 to 2010, a month, before costs** | **Price momentum alone 4.58%, earnings alone 3.80%, both together 3.28%.** "Any combination ... also failed to provide a better trading strategy" | Sehgal and Jain 2015, table 1 |
+| India after 2017, after costs, or as a filter on a momentum list | Nothing found | both |
+| What do funds mean by it? | Mostly analysts' forecasts being raised. We hold none, so our test does not judge theirs | practice §1 (r) |
+
+**What to expect:** a small gain or none. The one Indian study of bought shares speaks against the filter. It used one fixed list of shares and half-yearly changes, so it does not settle our case.
+
 ## A. Shown, without any ranking (stock page, Screener)
 
-Needs no test, because it claims nothing about the next month: profit per share of the newest quarter against the same quarter a year before, the three before it, the day it was reported, its place among the shares that have reported, how the price moved on that day. Company totals are never used alone: Ratnaveer's profit rose 60% and its profit per share fell 1%.
+Needs no test, because it claims nothing about the next month: profit per share of the newest quarter against the same quarter a year before, the three before it, sales beside it, the day it was reported, its place among the shares that have reported, how the price moved against the market around it, and the result's age.
+"From loss to profit" in words, never as a percentage; whole group or company alone named on the row. Company totals are never used alone: Ratnaveer's profit rose 60% and its profit per share fell 1%.
 
 ## B. The rule for results that come on different days
 
 For the September quarter the 750 reported between day 8 and day 56 after its end: 11% by day 20, half by day 30, 87% by day 40.
 
-1. **Known that evening:** a result counts from the evening it reached the exchange; after 15:30, from the next session. Never from the quarter's end.
-2. **Figures as first printed,** not as corrected later.
-3. **Compared with its own quarter only:** a share's place is among all shares' results for the same quarter. A share that has not reported keeps its place from the quarter before.
-4. **A thin start:** until 100 of the 750 have reported, a new result is placed against the whole quarter before.
-5. **It grows old:** after 135 days without a new result there is no place, and the page says "no fresh result".
-6. **A loss a year ago** (50 of 743 in September) has no growth rate: the change in profit per share is measured against the share's price instead, for everyone.
-7. **New shares, splits, bonuses:** per share, restated. **One-off gains:** profit without other income beside it; far apart, it is marked.
+**The move around the result avoids most of the trouble:** each move is already measured against the market of its own days, so on any evening all shares' latest results can be ranked together, whoever has reported. That is how Hou, Xue and Zhang do it.
+
+1. **Known that evening:** a result counts from the evening it reached the exchange; after 15:30, from the next session. Never from the quarter's end. A result dated before its quarter ended is a bad record and is dropped.
+2. **Figures as first printed,** not as corrected later. *To prove first:* whether the 13 quarters held are the first print or the latest version.
+3. **Profit measures:** a new result is placed against **the whole quarter before**, all season long, so its place never depends on who reports later (Martineau does this). *Was: among its own quarter's results, with a switch at 100 reports; no source does that and the switch would move ranks in mid-season.*
+4. **It grows old:** out when its quarter ended more than six months ago (Hou, Xue and Zhang). *Was: 135 days, which was wrong: a share that reports on 9 January and then on 30 May is on time both times (the law gives 45 days, 60 for March), and 141 days lie between.* "Late" is said from the day after the legal last day.
+5. **A loss a year ago** (50 of 743 in September) has no growth rate: the change in profit per share is measured against the share's price before the result, for everyone; one in a hundred at each end is capped.
+6. **New shares, splits, bonuses:** per share, restated. **Whole group against whole group,** or company alone against company alone, never mixed across the year. **One-off gains:** profit before them where the filing gives it, else marked.
 
 ## C. The test (plan fixed before any result)
 
-Three measures: (1) change in profit per share from a year ago, over the price; (2) whether that change is growing; (3) the share's move against the market in the three sessions around the result.
+**One main test, named now:** the live rule, with the half of the shares dropped whose move against the market around their latest result was the weaker (from the close two sessions before to the close after; a result after 15:30 counts from the next session). A share without a result keeps its place. Everything else is only looked at, because three measures in four uses would give luck twelve chances.
 
-| | What is held | Can it judge? |
+| Measure | What is held | Can it judge? |
 |---|---|---|
-| Measure 3 | Result days: before 2013, and 2019 on (32 quarters, 18,925 results of today's 750). Days of 2013 to 2018 are wrong in the exchange's list | **Yes,** two separate stretches |
-| Measures 1, 2 | 13 quarters, so nine with a year before them | **No,** too short: looked at only. Older quarters: the exchanges' own filings are tried first, before anyone says they cannot be had |
+| Move around the result (main) | Result days: before 2013, and 2019 on (32 quarters, 18,925 results of today's 750). Days of 2013 to 2018 are wrong in the exchange's list | **Yes,** 2019 on decides, the older stretch supports |
+| Change in profit per share over price; that change against the quarter before | 13 quarters, so nine with a year before them | **No,** looked at only. Older quarters: the exchanges' own filings are tried first, before anyone says they cannot be had |
+| Looked at beside it | the move as its own list; as a fifth of the score; the move and the change in profit together | No pass mark |
 
-Run in the site's engine with members of each date, the live selling rule, costs, closes: the live rule alone; the live rule among the better half by earnings; earnings alone; a fifth of the score. Beside each: 1,000 random filters of the same size.
-**Passes only if** it is better in both stretches, beats 95 of 100 random filters, and its worst year is no worse than the live rule's by more than two points. Everything is reported, failures too. Today's 750 are the members of today: the test takes each date's own.
+**Before the run:** result days for the members of each date, not only of today's 750, or the filter treats the shares that left differently.
+
+Run in the site's engine with members of each date, the live selling rule, costs, closes. Beside it: 1,000 random filters of the same size; how often shares change hands; the 250 largest and the other 500 apart; how far the move and the live rank say the same thing.
+**Passes only if** it is better after costs in both stretches, beats 95 of 100 random filters, and its worst year is no worse than the live rule's by more than two points. Everything is reported, failures too. "No improvement" is the likely answer and is written down as one.
+
+**Alongside, at little cost (suggestion, not decided):** save each result with its place on the evening it comes, from the January season on. That gives a history as first printed, with no share missing. It says nothing for two to three years.
 
 ## D. Order
 

@@ -1,0 +1,46 @@
+# data.py: what the page holds besides approved.json. Writes data.json. Run with the scratchpad's venv.
+#  U    the 750 of tonight: symbol, name, place, % below the one-year high (scr_statistician/table_750.csv), and on which side of its 200-day average (the statistician's scored file f_today.pkl, which gives his 426 / 64 / 170 / 90)
+#  SYM  symbols of every company named in approved.json
+#  W1   the exact weights of 1 December (portfolios/detail/rebalance_lines.csv), so that any sum gives the approved whole shares
+import pandas as pd,json,os
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+A={e['id']:e for e in json.load(open(S+'work/ac_statistician/approved.json'))['entries']}
+t=pd.read_csv(S+'work/scr_statistician/table_750.csv')
+f=pd.read_pickle(S+'work/ac_statistician/code/f_today.pkl');assert f.why.value_counts().to_dict()=={'20% line':426,'place':170,'inside':90,'200-day':64}
+U=[]
+for r in t.itertuples():
+    q=f.loc[r.symbol];U.append([r.symbol,r.company,int(r.place),round(float(r.below_one_year_high_pct),1),int(bool(q.up200))+2*int(q['% High']>=-20)])
+bad=[(u[0],u[2],u[3],f.loc[u[0]].why) for u in U if ('20% line' if not u[4]&2 else '200-day' if not u[4]&1 else 'place' if u[2]>90 else 'inside')!=f.loc[u[0]].why]
+print('differ from the four groups',bad)
+sec={r.symbol:r.sector for r in t.itertuples()}
+name={r.company:r.symbol for r in t.itertuples()}
+det=pd.read_csv(D+'portfolios/detail/rebalance_lines.csv');det=det[(det.portfolio=='total_market')&(det['Period Start']=='2026-12-01')]
+print(det.head(3).T);print(det.groupby('Action')['Weight %'].agg(['size','sum']))
+json.dump(dict(U=U,SYM=name),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))
+a=pd.read_csv(D+'portfolios/detail/rebalance_lines.csv');a=a[a.portfolio=='total_market']
+o=a[(a['Period Start']=='2026-11-02')&(a.Action.str.contains('HOLD|BUY'))].set_index('Symbol')['Weight %']
+s=det[det.Action.str.contains('SELL')].set_index('Symbol');l=a[(a['Period Start']=='2026-11-02')].set_index('Symbol')
+p1=s.Price;nov=pd.read_parquet(D+'prices/recent_nse_close_unadjusted.parquet')
+print('nov prices',nov.index.min(),nov.index.max())
+g={k:o[k]*float(nov.loc['2026-12-01',k])/float(nov.loc['2026-11-02',k]) for k in s.index}
+T=sum(g.values());W={k:g[k]/T*28.036675 for k in g}
+six={r['company']:r for r in A['AC16_sums']['series']['the_six_that_left']};
+for c,r in six.items():
+    k=name.get(c);print(c,k,round(W[k],4),r['weight_pct_on_1_dec'],int(1e6*W[k]/100/r['close_1_dec']),r['whole_shares_held_for_10_lakh'])
+# WASX  the place on 23 November of a share of the 20 that AC13 does not name (Gland Pharma), from the same table the Portfolio page prints
+# WHOLE what the whole was worth on 1 October, when all shares last went back to 5%, as a part of what it was worth on 1 December
+S13=A['AC13_climbed_and_fell']['series'];have={r['company'] for k in('climbed_in','fell_out','stayed') for r in S13[k]}
+WASX={r['company']:int(t.set_index('company').place_a_month_ago[r['company']]) for r in A['AC4b_sigma']['series']['rows'] if r['company'] not in have}
+# WAS3  the place on 24 September of each of the 20 (null: it did not pass the filters then), from the Portfolio page's approved table (P19, column 'place three months ago')
+def find(x,i):
+    if isinstance(x,dict):
+        if x.get('id')==i:return x
+        x=list(x.values())
+    for y in x if isinstance(x,list) else []:
+        r=find(y,i)
+        if r:return r
+P19=find(json.load(open('/home/user/Paresh/docs/archive/S353_PAGES/portfolio_3_statistician_approved.json')),'P19')['series'][0];k=P19['columns'].index
+WAS3={r[0]:r[k('place three months ago')] for r in P19['rows']};assert len(WAS3)==20,len(WAS3)
+assert {r[0]:r[k('place a month ago')] for r in P19['rows'] if r[0] in WASX}==WASX
+v=pd.read_csv(D+'portfolios/detail/daily_value.csv');v=v[v.portfolio=='total_market'].set_index('date').value_after_costs;WHOLE=round(v['2026-10-01']/v['2026-12-01'],6);print('WASX',WASX,'WHOLE',WHOLE)
+json.dump(dict(WASX=WASX,WAS3=WAS3,WHOLE=WHOLE,U=U,SYM=name,OUTW={c:round(W[name[c]],5) for c in six}),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))

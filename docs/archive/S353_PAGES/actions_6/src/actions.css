@@ -1,0 +1,122 @@
+/* actions.css: what the Actions page alone needs. Colours, sizes, lines and corners are names of theme.css */
+.lead-band.early{padding-block:var(--s5) .2rem}
+.lead-band.early h1,.duo h1{font-size:var(--f-big);line-height:1.04}
+.kick .about{color:var(--ink2)}
+.soft{color:var(--ink2)}
+.nl{text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--ink2)}
+.nl:hover{text-decoration-color:currentColor}
+/* the calendar and how often such a plan held */
+.when{display:grid;gap:var(--s3) var(--cgap);margin-block:var(--s3) var(--s4)}
+.when .sure{align-self:center}
+.duo{display:grid;gap:var(--s4) var(--cgap);align-items:end}
+/* the room */
+.plot .wall{stroke:var(--ink);stroke-width:2.5;fill:none}.plot .wall.thin{stroke-width:2}
+.plot .gate{stroke:var(--ink);stroke-width:9}
+.plot .way{fill:none;stroke:var(--mkt);stroke-width:1.75}
+.plot .way.in{stroke:var(--yours);stroke-width:2.5;stroke-dasharray:6 4}.plot .way.out{stroke:var(--mkt);stroke-width:2.5;stroke-dasharray:6 4}
+.plot .veil{stroke:var(--bg);stroke-width:4}
+.plot text.nm{font-size:var(--pic-name);fill:var(--ink)}
+.plot text.hd{font-size:var(--pic-fig);font-weight:var(--w-strong);fill:var(--ink)}
+.plot text.none0{font-size:var(--pic-big);font-weight:var(--w-strong);fill:var(--ink)}
+.roomline{max-inline-size:none;margin-block-start:var(--s2)}
+/* questions folded on every screen; the line carries the answer */
+.asks{border-block-start:1px solid var(--hair)}
+.asks.first{margin-block-start:var(--s5);border:0;display:grid;gap:var(--s4)}.asks.first .ask{border-block:1px solid var(--hair) 0}
+.ask{border-block-end:1px solid var(--hair)}
+.ask>summary{display:grid;grid-template-columns:minmax(0,1fr) 1.1rem;gap:0 .75rem;align-items:center;list-style:none;cursor:pointer;line-height:1.3;min-block-size:3.75rem;padding-block:.5rem .4rem}
+.ask>summary::-webkit-details-marker{display:none}
+.ask>summary>b{grid-column:1}.ask>summary>span{grid-column:1;color:var(--ink2)}
+.ask>summary::after{content:"";grid-column:2;grid-row:1/3;justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
+.ask[open]>summary::after{rotate:225deg;translate:0 .15rem}
+.ask.late0{border:2px solid var(--ink);border-radius:var(--r-box);padding-inline:1rem}
+.inside{display:grid;gap:var(--s4) var(--cgap);padding-block:var(--s2) var(--s5)}
+.words{display:grid;gap:var(--s3);align-content:start;min-inline-size:0;justify-items:start}.words:empty{display:none}
+.wideform{max-block-size:none}
+#lookup>.wrap>.asks{margin-block-start:var(--s5)}
+#lookup{padding-block-start:var(--s7)}
+/* the orders */
+.desk{display:grid;gap:var(--s5) var(--cgap);margin-block-start:var(--s5);align-items:start}.desk>*{min-inline-size:0}
+.sumbox{display:grid;gap:var(--s3)}
+.sums{gap:.4rem;flex-wrap:wrap}.sums span{padding-inline:.6rem}.sums label{flex:1 1 5.4rem}
+.field{display:grid;gap:.25rem;min-inline-size:0}.field>span{font-size:var(--f-note);color:var(--ink2)}
+.field input,.field textarea{font:inherit;color:var(--ink);background:var(--z1);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.9rem;padding:.35rem .75rem .2rem;inline-size:100%;min-inline-size:0}
+.field textarea{resize:vertical;line-height:1.45;display:block;padding-block:.55rem}
+.field textarea::placeholder{color:var(--ink2);opacity:1}
+.field input.sum{font-size:var(--f-h3);font-weight:var(--w-h2)}
+.flow{display:grid;border-block-start:1px solid var(--hair)}
+.flow div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 1rem;padding-block:.5rem .35rem;border-block-end:1px solid var(--hair);line-height:1.25}
+.flow dd{font-weight:var(--w-strong);font-size:var(--f-h4);white-space:nowrap}.flow .last dd{font-size:var(--f-fig)}
+.flow small,.ord small,.plan small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}
+.orders{display:grid;gap:var(--s5) var(--s6);align-items:start}.orders>*{min-inline-size:0}
+.ord{table-layout:fixed}.ord th[scope=row],.ord thead td{inline-size:40%}
+.ord :is(td,thead th){font-weight:var(--w-text);vertical-align:baseline}.ord tbody td{white-space:nowrap;font-stretch:90%}.ord thead tr th{white-space:normal}.ord.longsum td{font-stretch:78%}.ord thead th{vertical-align:bottom}.ord td.k{font-weight:var(--w-strong)}
+.orders .fine{margin-block-start:var(--s2)}
+.late{display:grid;gap:var(--s5) var(--cgap);margin-block:var(--s6) var(--s4)}
+.late>div{border-block-start:2px solid var(--ink);padding-block-start:.7rem;display:grid;gap:.4rem;align-content:start}
+.late .big{font-size:var(--f-hero)}
+.evenings .wrap>p{flex:1 1 26rem}
+.evs{display:flex;flex-wrap:wrap;gap:0 1.5rem}.evs a{display:inline-flex;align-items:center;min-block-size:2.75rem;font-weight:var(--w-name);text-underline-offset:.25em;text-decoration-color:var(--ink2)}.evs a[aria-current]{text-decoration:none;color:var(--ink2)}
+/* the reader's shares beside the plan */
+.bench{display:grid;gap:var(--s6) var(--cgap);align-items:start}
+.side-m,.side-y{display:grid;gap:var(--s3);align-content:start;min-inline-size:0}.side-m .ask{border-block-start:0}
+.plan{border-block-start:1px solid var(--hair)}
+.plan div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 1rem;padding-block:.7rem .5rem;border-block-end:1px solid var(--hair);line-height:1.3}
+.plan dt{color:var(--ink2)}.plan dd{font-weight:var(--w-strong)}
+.side-y .go{justify-self:start}.side-y .ask{border-block-start:0}.side-y .ask+.ask{margin-block-start:calc(-1*var(--s3))}.side-y #prices{border-block-start:1px solid var(--hair)}
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;line-height:1.25}.count b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;line-height:1}
+.btn.go{background:var(--ink);color:var(--bg)}.words>.btn:disabled{opacity:.5;cursor:default}
+.acts{display:flex;gap:.6rem}.acts .btn{flex:1}
+.pickfile{position:relative}.pickfile input{position:absolute;inset:0;opacity:0;cursor:pointer;inline-size:100%;block-size:100%}.pickfile:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--s3);inline-size:100%}
+/* climbers, the line, sixty checks */
+.climb{display:grid;gap:var(--s6) var(--cgap)}.climb h3{margin-block-end:.4rem}
+.queue td.q0{font-weight:var(--w-text)}
+.sixty{display:grid;gap:.5rem}
+#sixty{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;max-inline-size:30rem}
+#sixty i{aspect-ratio:1;border:1.5px dashed var(--ink2);border-radius:var(--r-mark)}
+#sixty i.ahead{border-color:var(--yours);background:color-mix(in srgb,var(--yours) 45%,transparent)}
+@media (min-width:75em){.orders{grid-template-columns:1fr 1fr}}
+@media (min-width:48em){.climb{grid-template-columns:1fr 1fr}.late{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:64em){
+  .when{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
+  .duo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .desk{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr)}.desk>.orders{grid-row:1/3;grid-column:2}.desk>.fine,.desk>.asks{grid-column:2}
+  .bench{grid-template-columns:1fr 1fr}
+  .asks.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cgap);align-items:center}
+  .asks:not(.first)>.ask>summary{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem;column-gap:var(--cgap)}.asks:not(.first)>.ask>summary>span{grid-column:2}.asks:not(.first)>.ask>summary::after{grid-column:3;grid-row:1}
+  .asks:not(.first)>.ask>.inside:not(.one1){grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem}.asks:not(.first)>.ask>.inside:not(.one1)>.words:only-child{grid-column:2}
+}
+@media (max-width:47.99em){
+  .lead-band.early h1,.duo h1{font-size:var(--f-h1)}
+  .lead-band.early{padding-block:.6rem .1rem}
+  .when{margin-block:var(--s2) var(--s4);gap:var(--s3)}
+  .duo{gap:var(--s3)}
+  .side-y{order:-1}.side-y .go{justify-self:stretch}
+  .sums{flex-wrap:nowrap;gap:.3rem}.sums label{flex:1 1 0}.sums span{padding-inline:.1rem;font-size:var(--f-note);font-stretch:86%}
+  .sumbox{display:contents}.desk>.orders{order:1}.sumbox>.flow{order:2}.desk>.asks{order:3}.desk>.fine{order:4}
+  .desk{gap:var(--s4)}
+  .orders .h3{font-size:var(--f-h4)}
+  .desk{margin-block-start:var(--s4)}
+  .queue .extra{display:none}
+  .plan div{grid-template-columns:7rem minmax(0,1fr)}
+  .flow div{grid-template-columns:minmax(0,1fr) 7.6rem}.flow dd{text-align:end}
+  .ord th[scope=row],.ord thead td{inline-size:35%}.ord :is(td,thead th){padding-inline-start:.3rem}.ord thead th:nth-child(2){inline-size:17%}.ord thead th:nth-child(4){inline-size:27%}.ord small{font-stretch:88%}
+}
+#c-room .read{max-inline-size:none}
+.wraps thead th{white-space:normal;vertical-align:bottom}.wraps td{font-weight:var(--w-text)}
+.ac .rd{align-content:flex-start} /* where the longest reading needs two lines, the first words stood higher than the figures beside them */
+@media (min-width:64em){.asks.first:not(:has(>:nth-child(2))){grid-template-columns:minmax(0,1fr)}}
+@media (max-width:23.99em){.ord tbody td{font-size:var(--f-note);font-stretch:84%}}
+.wideform :is(th[scope=row],td){padding-inline:.7rem}.wideform td{font-weight:var(--w-text)}.wideform td.now{font-weight:var(--w-strong)}
+.wideform thead th:last-child,.wideform td:last-child{text-align:start}
+.wraps thead th:first-child{text-align:start}
+.asks.first .ask.late0{border:2px solid var(--ink)}
+@media (max-width:47.99em){#t-all thead th:nth-child(2){min-inline-size:6.4rem}#t-all thead th:nth-child(n+4):not(:last-child){min-inline-size:7.5rem}}
+.orders .over{grid-column:1/-1}.orders>.over{margin-block:0;max-inline-size:52rem}
+.ord tfoot td{white-space:nowrap;font-stretch:90%}.ord.longsum tfoot td{font-stretch:78%}
+.ord tfoot :is(th,td),.filed .group0 :is(th,td){font-weight:var(--w-strong)}
+.filed{table-layout:fixed;max-inline-size:34rem}.filed :is(th[scope=row],thead td){inline-size:50%}.filed thead th:last-child{inline-size:32%}.filed .group0 th{text-align:start;padding-inline-start:0}.filed tbody+tbody .group0>*{padding-block-start:1rem}.filed small{display:block;white-space:nowrap;font-stretch:86%;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}.filed td{white-space:nowrap}.filed.longsum td{font-stretch:78%}.filed .none2{color:var(--ink2)}.filed thead th{white-space:nowrap}
+.none1{margin-block:var(--s5)}
+/* two lists have three tabs: the last one follows the last part */
+.few0 .stops a[href="#lookup"]::before{animation-timeline:--d}
+.flow dd{min-inline-size:7.4rem;text-align:end}
