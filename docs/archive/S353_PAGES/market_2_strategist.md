@@ -170,9 +170,50 @@ Then, in this order:
 - **Show:** one line at a time, beside the gauge it belongs to: "Does this say what comes next? Our history: no." Half-yearly.
 - **Sure:** 85. Monthly figures overlap for the three-month and one-year columns, so true samples are smaller.
 
+## 13. (Round two) Large companies did the lifting. Did they earn it?
+
+| Since 1 Oct 2026 | Price | Profit behind the index | Price for a rupee of profit | Middle company's profit, Sept quarter on a year ago |
+|---|---|---|---|---|
+| 50 largest | **+12.7%** | +5.1% | **+7.3%** | +21% |
+| Next 50 | +3.8% | +8.2% | -4.0% | +17% |
+| 150 middle-sized | +3.0% | +4.6% | -1.5% | +22% |
+| 250 small | **+1.6%** | +7.2% | **-5.2%** | +15% |
+| 250 micro | -5.0% | +6.1% | -10.4% | +24% |
+
+- **Answer:** less than half of it. Profits grew at much the same pace in every size; what differed is what buyers paid for them. The same weeks held the largest foreign buying month since 2016, which goes mostly to large companies: likely, not shown by our files.
+- **Normal:** a rise this large in the price of the 50's profit over 58 sessions was beaten on 11% of days since mid 2021. Even so the 50 cost 20.6 for one, below their usual 22.1.
+- **Not told:** 58 sessions. One results season. Not what comes next.
+- **Show:** five pairs of bars, price and profit. Touch on one size opens its two lines, daily. After each results season.
+- **Sure:** 85. Index files (largest profit step in one day 3.6%), `companies/quarterly_results.csv`, members of 1 Oct.
+
+## 14. (Round two) Is now a good time to put money in? Compared with what?
+
+- **Today:** Rs 1 lakh on the first trading day of each year since 2008, Rs 19 lakh in all: Nifty 500 **Rs 67 lakh**, gold **Rs 75 lakh**. Since 2012, Rs 15 lakh: Nifty 500 43, gold 46, US technology 114.
+- **By month, last three years (36 payments):** Nifty 500 +6.3%, 5-year government bonds +9%, gold +29%, US technology +43%. Cash fund +8% (35 payments; shares +5.8% over the same).
+- **The price of it:** deepest fall since 2008: shares -64% (March 2009), gold -32% (29 Jan to 25 Nov **2026**; before that -27%, Aug 2015). Longest wait for a new high: shares 76 months, gold 80 (Nov 2012 to July 2019).
+- **Not told:** one starting year; gold's lead comes from 2024 and 2025. Shares are without dividends: with about 1.2% a year they come to about Rs 79 lakh, a little **ahead** of gold (our estimate; the yield before 2012 is assumed). So say "about level", never "gold won". Fund prices after the fund's fee, before tax.
+- **Show:** two lines, paid in and worth now, with a switch for shares or gold; touch gives any day since 2008. Yearly in meaning.
+- **Sure:** 88 for gold and shares, 75 for the US fund. Same files as item 4.
+
+## 15. (Round two) Do profits usually grow while prices stand still?
+
+| Wait for a new high | Months | Profit behind the Nifty 500 | Price for a rupee of profit |
+|---|---|---|---|
+| Mar 2015 to Aug 2016 | 17 | **-7%** | 25 to 27 |
+| Aug 2018 to Jan 2020 | 16 | +10% | 35 to 31 |
+| Oct 2021 to Nov 2022 | 13 | +26% | 29 to 23 |
+| Sept 2024 to now | 27 | **+23%** | 28 to 22 |
+
+- **Answer:** usually yes, so today's pause is the common kind, only longer. The year after the first three ended gave +21%, +18%, +13%: no difference by kind.
+- **Not told:** four cases. Before April 2021 profits were counted by another rule, so compare inside a row, not between rows. The figure jumped 21% on 5 Aug 2019 and back the next day: a fault in the printed figure, no effect on the row.
+- **Show:** four small rows, folded under item 2. Never changes, except the last.
+- **Sure:** 80. Index files since Feb 2012.
+
+**Round-two corrections to the items above:** item 3 and 8's "three months" count from 24 Sept; on the page count from 1 Oct (large, small) as the Dashboard does. Item 5 is struck, item 11 is struck. See `round2.md`.
+
 ---
 
-## In which order I would tell it
+## In which order I would tell it (round one; the later order is in `round2.md`)
 
 1. **The sentence** (item 1), with the two prices and the long line.
 2. **Do the gauges agree?** (5): seven dots. The honest answer today is no.
