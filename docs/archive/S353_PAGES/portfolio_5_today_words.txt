@@ -1,0 +1,456 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 28 Dec
+●
+Nifty Total Market 2.3% above its 200D EMA
+Nifty Total Market
+13,333
+Universe
+750
+Above 50D EMA
+263 (35%)
+Near 52W high
+325 (43%)
+
+PORTFOLIO
+
+The book is up 54.5% since 1 Jan 2026, 55.1 points ahead of Nifty Total Market.
+
+₹1 Cr was put in on 1 Jan 2026. The book follows the Nifty 750 rules and holds 20 stocks. Returns are after costs. The months January to September 2026 were worked out from the rules on 1 Oct 2026. Later months were recorded as they happened.
+
+Portfolio value
+₹1,54,52,828
+Started with ₹1,00,00,000
+₹15,390 not invested
+Since 1 Jan 2026, after costs
++54.5%
++₹54,52,828
+Nifty Total Market −0.6%
+Day P&L
+−0.2%
+−₹36,770
+Nifty Total Market −0.9%
+Month so far · Dec
++3.0%
+6.0 pts ahead of Nifty Total Market
+Nifty Total Market −2.9%
+Below its peak today
+−1.1%
+Peak 18 Dec
+Max DD −13.4%
+Current book
+Sector & size
+Returns
+Equity, drawdown & risk
+Calendar returns
+Day by day
+Trades
+Systems side by side
+Current book
+20 holdings · tap a column to sort · red: past a sell rule’s line today (the rules are next checked at the 30 Dec close)
+
+Entry price and since entry are from the day the stock was first bought. P&L in rupees starts at the 1 Dec fill, where today’s share counts were set. The record keeps returns and weights, not costs, so rupee figures are a mark. Holdings ₹1,54,37,438 + ₹15,390 not invested = portfolio value ₹1,54,52,828. Sell rules, next checked at the 30 Dec close: below its 200D EMA (trend breakdown), more than 20% below its 52-week high, or out of the top 90 by rank. Rank: where today’s rule puts the stock on 24 Sep, 23 Nov, 24 Dec among the stocks that pass its filters (today also the holdings the sell rules keep); “Out” means it does not pass them. The plan for the next rebalance is on Actions.
+
+Sector & size
+now, against the 750, and at every rebalance since 1 Jan 2026
+Sector exposure now
+bar: the book’s weight · mark: the sector’s weight in the 750 by market cap
+Sector
+Book
+The 750
+Over / under
+Status
+Healthcare4 holdings
+22.7%
+8.2%
++14.5
+Strong
+Auto3 holdings
+16.0%
+7.5%
++8.5
+Strong
+Capital Goods3 holdings
+13.1%
+8.8%
++4.3
+Turning
+Textiles2 holdings
+10.1%
+0.4%
++9.6
+Strong
+FMCG2 holdings
+9.7%
+5.4%
++4.4
+Turning
+Financials2 holdings
+9.3%
+25.9%
+−16.6
+Weak
+Cons. Services1 holding
+4.9%
+4.2%
++0.8
+Turning
+Services1 holding
+4.8%
+2.4%
++2.4
+Turning
+Media1 holding
+4.8%
+0.2%
++4.5
+Turning
+Chemicals1 holding
+4.6%
+2.5%
++2.1
+Turning
+Oil & Gasnone held
+–
+6.9%
+−6.9
+Not held
+ITnone held
+–
+6.5%
+−6.5
+Not held
+Metalsnone held
+–
+4.6%
+−4.6
+Not held
+Powernone held
+–
+4.1%
+−4.1
+Not held
+The book by size, each rebalance
+Large Cap · Mid Cap · Small Cap · Micro Cap
+Jan
+30
+35
+25
+Feb
+30
+35
+15
+20
+Mar
+30
+40
+15
+15
+Apr
+25
+30
+35
+May
+15
+30
+50
+Jun
+25
+25
+40
+Jul
+15
+40
+45
+Aug
+45
+45
+Sep
+40
+50
+Oct
+50
+40
+Nov
+55
+35
+Dec
+56
+29
+Large Cap
+Mid Cap
+Small Cap
+Micro Cap
+
+At its first rebalance, Jan 2026, the book held 65% in Large Cap and Mid Cap. Now 85% is in Small Cap and Micro Cap. Each rebalance’s sector and size weights are worked out from that month’s book and kept once the month is frozen, so later list changes do not move them. Size is by NSE’s index lists on each date; sectors are the record’s own. The months before 21 Nov 2026 were worked out that day, with that day’s labels.
+
+Sectors, each rebalance
+% of the book, the largest at any rebalance first
+Sector	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+Capital Goods	5	15	25	25	40	40	40	35	30	30	10	14
+Financials	40	40	30		15	5	5	10	5		5	10
+Healthcare	5	5	5	30	5	15	15	15	20	15	30	21
+Metals	25	20	10	5		5					5	
+Auto	20	10	20	10	10	10	10	15	15	10	15	15
+FMCG				5	10	5	5	10	10	5	5	10
+Textiles							5			5	5	10
+Telecom				5	10	10	10	10	10	10		
+Cons. Services										5	5	5
+Durables	5						5			5	5	
+Chemicals		5		5					5	5	5	5
+IT		5				5	5			5		
+Oil & Gas			5	5								
+Media				5							5	5
+Services			5	5	5			5	5	5	5	5
+Power					5	5						
+How they move together · average 0.14
+Returns
+the book after costs · price returns on both sides
+By period
+to 24 Dec
+Period	The book	Nifty Total Market	Lead, pts	Momentum 50
+Today	−0.2%	−0.9%	+0.6	−0.4%
+1 week	−0.8%	−1.5%	+0.7	−0.3%
+Month so far · Dec	+3.0%	−2.9%	+6.0	−0.2%
+1 month	+6.4%	−0.4%	+6.7	+3.4%
+3 months	+7.3%	+4.4%	+2.9	+2.5%
+6 months	+23.6%	+2.2%	+21.4	+2.1%
+This year, since 1 Jan 2026	+54.5%	−0.6%	+55.1	+4.6%
+FY 2026-27	+70.7%	+15.9%	+54.8	+20.4%
+
+Once the record is a year old, the table adds 12 months, 3 years, 5 years and a yearly rate since 1 Jan 2026. Nothing is annualised before then.
+
+This year against other indices
+since 1 Jan 2026
+Index	This year	The book’s lead, pts
+The book, after costs	+54.5%	
+Nifty Microcap 250	+9.0%	+45.5
+Mix in the book’s size split	+6.9%	+47.6
+Nifty Smallcap 250	+7.2%	+47.3
+Nifty500 Momentum 50	+4.6%	+49.9
+Nifty Midcap 150	−0.3%	+54.9
+Nifty Total Market	−0.6%	+55.1
+Nifty 50	−3.3%	+57.8
+
+Most of the book is in Small Cap and Micro Cap, so Nifty Total Market is not its only fair yardstick. The mix holds the four NSE size indices in the book’s own size split, reset at each rebalance (see Sector & size). pts = percentage points: 12% − 8% = 4 pts.
+
+Equity, drawdown & risk
+₹100 on 1 Jan, daily
+
+What it is
+Top: what ₹100 put in on 1 Jan 2026 has grown to, the book after costs against NSE’s Nifty500 Momentum 50 and Nifty Total Market. Bottom: drawdown, how far each sat below its own highest close so far, every day.
+
+How to read it
+A drawdown is today’s value against the highest value before it: (value ÷ peak) − 1. The max drawdown is the deepest point; the worst day is a different measure, the biggest drop from one close to the next; the worst month-end counts month-end values only.
+
+Show the table
+Below its peak today
+−1.1%
+Peak 18 Dec
+Nifty Total Market −2.9%, below its 30 Nov peak
+Max DD
+−13.4%
+29 Jan → 23 Mar, recovered 22 Apr
+Nifty Total Market −14.9% (2 Jan → 30 Mar)
+Worst day
+−4.3%
+1 Feb
+Nifty Total Market −2.0% that day
+Worst month-end
+−9.9%
+March
+Counting month-end values only
+Risk
+Since 1 Jan 2026, 243 sessions · from January 2027 also the last 12 months and each year
+Volatility, a year
+22.1%
+Nifty Total Market 15.3%
+Swings about 1.4 times as much as the index
+Beta
+0.98
+How much it moves with Nifty Total Market
+On average, a 1% day for the index is a 1.0% book day
+Tracking error
+16.3%
+How far it strays from Nifty Total Market
+About 1.0 points on a typical day
+Up / down capture, 60 sessions
+82% / 58%
+Falls less on bad days
+Rises less on good days
+How they move together, 90 sessions
+0.14
+Average correlation of the holdings
+Low: the list is well spread
+
+What it is
+Volatility: how much the book’s daily returns swing, scaled to a year. Beta: how much the book moves, on average, for a 1% move in Nifty Total Market. Tracking error: how much the book’s return differs from Nifty Total Market’s, scaled to a year (the spread of the daily gaps). Capture: on Nifty Total Market’s up days and down days, the book’s average move as a share of the index’s.
+
+How to read it
+Worked out from 243 sessions, so a rough guide until the book has a year. A tracking error of 16.3% means the book’s return over 12 months usually lands within about 16.3 points of Nifty Total Market’s, two years in three. On a typical day the two differ by about 1.0 points (tracking error ÷ √252).
+
+Show the table
+Calendar returns
+every month, quarter and year; each new year adds a row
+Month by month
+the book’s lead over Nifty Total Market, points
+
+All
+
+The book
+
+Nifty Total Market
+
+Lead
+
+Momentum 50
+
+Months and quarters
+%	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec	Jan–Mar	Apr–Jun	Jul–Sep	Oct–Dec	Year
+2026 · Dec so far
+The book	−0.2*	+0.7	−9.9	+18.8	+11.8	+6.8	−2.1	+14.8	+0.2	−4.3	+8.5	+3.0	−9.5	+41.7	+12.5	+7.0	+54.5
+Nifty Total Market	−3.6*	+0.4	−11.4	+10.9	0.0	+1.7	+1.9	+0.2	−5.7	−1.2	+11.1	−2.9	−14.2	+12.8	−3.6	+6.6	−0.6
+Lead, pts	+3.3*	+0.3	+1.5	+7.9	+11.8	+5.1	−4.1	+14.6	+5.8	−3.1	−2.7	+6.0	+4.8	+28.9	+16.2	+0.4	+55.1
+Momentum 50	−4.1*	+3.1	−12.2	+12.6	+2.5	+1.6	−1.1	+5.0	−5.5	−2.4	+7.5	−0.2	−13.1	+17.3	−1.9	+4.7	+4.6
+Nifty 500, as recorded	−3.5*	+0.4	−11.4	+10.5	−0.1	+1.5	+2.0	0.0	−5.9	−0.8	+11.4	−3.0					−1.0
+2027 · from January, a row group like the one above; each year adds its own
+
+* Jan 2026, the first month: from the fill, 1 Jan. A system’s first month has no book before it, so the book and every index start at its first fill.
+
+Calendar years
+January to December
+Year	Book	Nifty Total Market	Lead, pts	Momentum 50	Months ahead	Max DD
+2026, so far	+54.5%	−0.6%	+55.1	+4.6%	9 of 12	−13.4%
+Nifty Total Market −14.9%
+Financial years
+April to March
+Year	Book	Nifty Total Market	Lead, pts	Momentum 50
+FY 2025-26
+Jan–Mar only, from the start
+	−9.5%	−14.2%	+4.8	−13.1%
+FY 2026-27, so far
+	+70.7%	+15.9%	+54.8	+20.4%
+
+Frozen months stay as recorded against the Nifty 500, the benchmark when they were frozen; Nifty Total Market is worked out beside them (the Nifty 500 row shows what each was frozen against). Momentum 50 is NSE’s Nifty500 Momentum 50, a momentum index to judge the strategy by.
+
+How each month was made · 2 of 11 months recorded as they closed; 9 worked out from the rules
+Day by day against Nifty Total Market
+Day P&L in context
+Today
++0.6 pts
+Book −0.2%, Nifty Total Market −0.9%
+Last 5 sessions
++0.7 pts
+Book −0.8%, Nifty Total Market −1.5%
+Last 20 sessions
+14 of 20
+Sessions the book beat Nifty Total Market
+Since 2 Jan
+138 of 242
+Sessions the book beat Nifty Total Market, 57%
+The book against Nifty Total Market, last 20 sessions
+points
+
+What it is
+Each session, the book’s day less Nifty Total Market’s day, in points.
+
+How to read it
+One day says little; a run of bars on one side says more.
+
+Show the table
+Trades
+86 closed · 20 open · 12 rebalances
+Trades won
+42%
+36 of 86 closed
+Average win
++33.7%
+Median +11.4%
+A few large winners carry it
+Average loss
+−10.7%
+Median −8.8%
+Held, median
+59 days
+Winners 90 · losers 31
+Changed at a rebalance
+8 of 20
+On average since February
+Latest December 6 · fewest September 4
+Which rule closed each trade
+86 closed
+Sell rule	Trades	Average	Median
+Trend breakdown
+closed below its 50D EMA
+	52	+11.1%	−6.1%
+Rank dropped
+fell out of the top 40
+	31	+4.4%	+1.4%
+Off its high
+more than 20% below the 52-week high
+	3	−11.0%	−16.3%
+Best trades and worst trades
+closed
+Stock	Held	Return
+STLTECH	1 Apr → 2 Nov	+331.6%
+CPPLUS	1 Apr → 2 Nov	+115.0%
+MTARTECH	1 Feb → 3 Aug	+94.8%
+BBOX	1 Jun → 3 Aug	−28.0%
+VOLTAMP	4 May → 1 Jun	−26.8%
+IOC	2 Mar → 1 Apr	−24.2%
+keyboard_arrow_right
+
+Trade history: every trade and every rebalance line, with CSV to check them
+
+Four systems, side by side
+compared over the same window
+System	Month so far · Dec	Since 1 Nov, all four	Since it started	Started
+Nifty 750
+this book
+	+3.0%	+11.8%	+54.5%	Jan 2026
+Nifty 1000	−1.1%	+7.0%	+7.0%	Nov 2026
+> ₹2,000 Cr	+0.4%	−1.5%	−7.1%	Oct 2026
+Combined	−1.0%	+4.0%	+1.6%	Oct 2026
+Nifty Total Market	−2.9%	+7.9%		
+
+“Since 1 Nov” is the window that the Nifty 750, the Nifty 1000, the > ₹2,000 Cr and the Combined have all traded, so it is the fair comparison. It grows as the systems age. A new system joins it once its first full month is frozen.
+
+Shadow systems, recorded but not traded
+Shadow system	Since it started	Nifty 750 book, same months	Lead
+Recommendation
+1 month, from Nov 2026: 30 holdings · keep while in the top 90 · 200D EMA
+	+4.9%	+8.5%	−3.6 pts
+
+Each follows the Nifty 750 book’s list with other rules, on paper only. Finished months only. A few months cannot tell a better rule from luck.
+
+No finished month yet: Near-high 90% (from Dec 2026), Breadth + long lookback (from Dec 2026), Skip 5 days (from Dec 2026), Loose exits (from Dec 2026), Loose exits + skip 5 days (from Dec 2026), Mid lookback, 25 names (from Jan 2027), Long lookback, 20 names (from Jan 2027), Best mix (from Jan 2027).
+
+Data to 24 Dec 2026 · NSE.
+
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.
