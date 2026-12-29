@@ -148,7 +148,7 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
   issues · F31 Screener "ours moved" level shifts · F32 Yahoo values demergers differently
 - F13, F14 closes and averages outside the day's range (T0 rows, lakh rounding) · F15 "fake" and "disputed" big moves ·
   F45 the nine moves with a human verdict · F46 a face-value cut flagged as a split
-- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F49 High Beta 50 at half its level, nine
+- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F49 High Beta 50 at half its level, nine
   indices starting late · F50 Total Market closes on wrong dates (month-first dates)
 - F54 a large dividend left in Screener, taken out of the long file (FMGOETZE) · F8 dividends filed as INTDIV / SPLDIV
 
