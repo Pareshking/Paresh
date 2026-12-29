@@ -40,28 +40,40 @@ every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing le
 **On the new Dashboard, still to be drawn before it is built:** the page when no portfolio exists (inventory D51), and the headline when the
 portfolio or the market has no figure for the month (D4a; the design covers one missing figure).
 
-## The drill for each page (user, 29 Dec 2026: "Shorter drill OK")
+## The process, the same for every page
 
-1. **Experts, from the data only.** They have not seen the page's present form. Each writes what a reader asks and what the data answers, and hands it in.
-2. **Then they get the chosen Dashboard** (user, 29 Dec: "showing them D because it is going to be our dashboard and so they must get clues"): what it already says
-   and where its links lead. They strike what would only repeat it, and add the next question it raises. The statistician checks what is left.
-3. **Three designers get the chosen Dashboard and its style sheet before they draw:** colours, type, chart forms, words, and what each mark means (a round dot is one
-   share, orange is the list, blue is the market). They compete on content and order, not on a new look.
-4. The panel sees today's page and what arrives from other pages, and votes for the best parts of the three. The user decides every removal.
-5. **One combined design.** The statistician and a critic check it, and it is read beside the Dashboard: the same figure on both for the same day, every link landing on
-   its answer, nothing told twice.
-6. The user sees the working page and sharp images, and decides. Then the build.
+User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pages and strictly follow as you mentioned in correct sequence."
+**A step starts only when the one before it has its date in the table below.** `tests/test_page_moves.py` fails on a skipped step. Only the user can make an exception.
 
-## The pages, in order
+| Step | Who | What is done | Finished when |
+|---|---|---|---|
+| **1. Inventory** | Coordinating session | Today's page read again, every section and figure, with what arrives from other pages (above). The experts do not see it yet | The page's plain list is in `docs/archive/` |
+| **2. Experts, from the data only** | Data expert, data scientist, strategist, fund manager | What a reader asks of this page and what the data answers. They have not seen the present page | Each has handed in a list |
+| **3. The Dashboard seen, claims checked** | The same, then the statistician | They get the chosen Dashboard (user, 29 Dec: "showing them D because it is going to be our dashboard and so they must get clues"), strike what repeats it, add the next question it raises. The statistician tests every claim | One file of approved facts |
+| **4. Three layouts** | Three designers | They get the chosen Dashboard and its style sheet first: colours, type, chart forms, words, what each mark means. They compete on content and order, not on a new look | Three working pages on real data |
+| **5. Vote and removals** | The panel, then **the user** | The panel sees today's page and the arrivals, and votes for the best parts of the three. The user decides every removal | The user's yes, dated |
+| **6. One combined design** | One designer, statistician, critic | Drawn, checked, repaired; read beside the Dashboard: same figure on both for the same day, every link landing on its answer, nothing told twice | No open fault that misleads a reader |
+| **7. The user's choice** | **The user** | Working page and sharp images, weak points first | The user's yes, dated |
+| **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader | Live, and its arrivals above read "live" |
 
-| Page | Today's sections as a plain list | Experts, blind | Three layouts | Removals decided | Final design | Built |
-|---|---|---|---|---|---|---|
-| Dashboard | Yes, 39 | Yes | Yes | 29 Dec | A or D, user to choose | After 5 Jan (S352) |
-| Market (S353) | Inventory of 28 Nov, to renew | Next | | | | |
-| Portfolio | Same | | | | | |
-| Actions | Same | | | | | |
-| Indices, Sectors, Screener, stock page, Watchlist | Same | | | | | |
-| Configuration, Data, Guide | Same | | | | | |
-| Backtest | Its own approved design (S343), in the chosen look | | | | 28 Dec | After 5 Jan |
+## Where each page stands (dates of finishing)
 
-**Renew each page's inventory before its turn.** The tables are of 28 November; Market, Indices, Sectors, Portfolio, Backtest and Configuration have changed since.
+| Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | | | |
+| Market | | | | | | | | |
+| Portfolio | | | | | | | | |
+| Actions | | | | | | | | |
+| Indices | | | | | | | | |
+| Sectors | | | | | | | | |
+| Screener | | | | | | | | |
+| Stock page | | | | | | | | |
+| Watchlist | | | | | | | | |
+| Configuration | | | | | | | | |
+| Data | | | | | | | | |
+| Guide | | | | | | | | |
+
+The Dashboard went first and took one more round (A, then A again, then D against A). **Backtest is the one exception:** the user approved its design on 28 December
+(S343); it is built after 5 January in the chosen look. No step runs on 30 or 31 December. Nothing is built before the freeze read of 5 January.
+
+The inventory tables are of 28 November; Market, Indices, Sectors, Portfolio, Backtest and Configuration have changed since, so step 1 is never skipped.

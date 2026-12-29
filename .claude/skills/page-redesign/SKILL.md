@@ -11,6 +11,9 @@ was taken out.
 
 Do every step, in order. Write down each step's result; the owner reads the list.
 
+**For the new look (S350, S353), the process is [docs/PAGE_MOVES.md](../../../docs/PAGE_MOVES.md): eight steps, the same for every page, each finished before the next
+starts (user, 29 Dec 2026). This skill is its step 1 (section 1 below) and its step 8 (sections 2 to 7).** A small change to a page uses this skill alone.
+
 ## 1. Inventory first
 
 - Read the page's rows in `docs/PAGE_INVENTORY.md` and its part file in `docs/archive/S238/`. Read them all, first screen to footer:
