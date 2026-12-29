@@ -50,6 +50,9 @@ The tabs were white on every part, the dark one included. Now they and the slim 
 3. "₹20,500 Cr, net, **counted by trading day; ₹14,600 Cr of it was new share sales**". Newspapers count by reporting day: about ₹32,000 Cr. The figure comes from `facts/facts_f.json`.
 Every check again on this build (sha256 be56ee34): 17,442 figures, none different; no picture moves; no fault at seven widths.
 
+## The header after a jump to the top, 29 December
+Found by the first Market designer: after a jump from a lower part to the very top the header kept that part's colour. Mended here and in the theme; `header.js`: 80 jumps between all parts, none wrong. The checks a script change can touch were run again: figures, pictures that move, all pages at 390 and 1440 px, all controls: no fault.
+
 ## Not checked
 Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must be delivered, so it cannot be bought and sold on the same day" (Sigma) is my wording of the file's "restricted, delivery-only group since 11 December": please have it confirmed.
 

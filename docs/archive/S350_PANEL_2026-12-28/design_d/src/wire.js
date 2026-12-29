@@ -45,3 +45,5 @@ spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
 /* the tabs and the slim bar take the colour of the part they lie on */
 const parts=[...$$('.zone'),$('.foot')].filter(Boolean),tone=e=>e.matches('.deep')?'deep':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1';
 [[$('.stops'),'-96% 0px -3% 0px'],[hdr,'-3% 0px -96% 0px']].forEach(([bar,m])=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.dataset.on=tone(e.target)}),{rootMargin:m});parts.forEach(p=>o.observe(p))});
+/* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
+addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0])},{passive:true});
