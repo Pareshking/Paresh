@@ -205,3 +205,10 @@ How well a figure today foretells itself later (1 = fully, 0 = not at all), sinc
 - Costs and taxes, everywhere.
 - Prices from 1997 to 2007 by company: no dated member list, so they were not used.
 - December 2026 is not finished: its calmness may change in the last sessions.
+
+## Compared with the data expert's list, after mine was finished
+
+- **Agree, computed separately:** 27 months without a new high (third longest); index 3.0% and middle company 21% below the year's high; one-year result -0.8% against -9.1%; 25% of years down; link between shares 0.19 over three months; India VIX too high about 78-80% of the time.
+- **Differ by definition, not by fault:** "index near its high, companies far below": 7 periods and 5 of 6 higher a year on there, 6 and 4 of 6 here (near = within 5% there, within 3.5% here). Pick one before printing. Companies that stopped trading are left out there and kept at their last price here (five years: +46.7% and +46%).
+- **New here:** what happens to companies when the index has recovered (3), the size index against its own companies (4), the odds of coming back from a fall (5), what lasts and what is noise (12, 13), the list of failed signals (11), the one-month link at 0.08 (10).
+- **Suggestion:** use his 1, 4 and 15 or mine 2, 1 and 10, not both; the facts are the same.
