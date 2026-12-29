@@ -33,3 +33,5 @@ Real: only the 100 largest held up. Below them size made no clear difference. No
 ## A page of its own?
 **Not now.** Each figure answers a question one page already asks; a page of tables answers none. S355 keeps the list: if ten such parts find no page when all designs are ready, it is worth one.
 **Form:** no bare table. One row a size: a line from the worst to the best tenth, a mark at the middle share, "35 of 100 up" beside it, buttons for the year; figures under a fold, as on the other pages.
+
+**Decided by the user, 29 December ("With your recommendations"):** the middle share by size and year goes on Market, open, in place of that fold; the growth tables on the stock page and the Screener; no page of its own. The four suggestions are tested by the statistician first; each goes to the user with its figures before it takes a place on the final Market page.
