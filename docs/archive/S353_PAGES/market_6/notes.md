@@ -68,3 +68,7 @@ The three small strips on the first screen do not answer; each links to the open
 - The figures check finds a wrong figure only if it stands nowhere in the claims named beside it: 9 of 10 spoiled figures were found (15 for 14 highs was not).
 - `?day=missing` keeps the third size picture at 24 December and says so.
 - Not tried: a real phone, Safari, a screen reader. Links to other pages have no target yet.
+
+## Changed after "final" (29 December, 16:20)
+
+One sentence, no figure: under "Do fallen shares come back?" "back" had two meanings. Now "34 in 100 now stand at or above their price of that day", and the note says which picture counts what. Found by the statistician of Indices and Sectors.
