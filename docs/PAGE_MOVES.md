@@ -40,6 +40,18 @@ every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing le
 **On the new Dashboard, still to be drawn before it is built:** the page when no portfolio exists (inventory D51), and the headline when the
 portfolio or the market has no figure for the month (D4a; the design covers one missing figure).
 
+## The drill for each page (user, 29 Dec 2026: "Shorter drill OK")
+
+1. **Experts, from the data only.** They have not seen the page's present form. Each writes what a reader asks and what the data answers, and hands it in.
+2. **Then they get the chosen Dashboard** (user, 29 Dec: "showing them D because it is going to be our dashboard and so they must get clues"): what it already says
+   and where its links lead. They strike what would only repeat it, and add the next question it raises. The statistician checks what is left.
+3. **Three designers get the chosen Dashboard and its style sheet before they draw:** colours, type, chart forms, words, and what each mark means (a round dot is one
+   share, orange is the list, blue is the market). They compete on content and order, not on a new look.
+4. The panel sees today's page and what arrives from other pages, and votes for the best parts of the three. The user decides every removal.
+5. **One combined design.** The statistician and a critic check it, and it is read beside the Dashboard: the same figure on both for the same day, every link landing on
+   its answer, nothing told twice.
+6. The user sees the working page and sharp images, and decides. Then the build.
+
 ## The pages, in order
 
 | Page | Today's sections as a plain list | Experts, blind | Three layouts | Removals decided | Final design | Built |
