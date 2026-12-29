@@ -35,3 +35,18 @@ Real: only the 100 largest held up. Below them size made no clear difference. No
 **Form:** no bare table. One row a size: a line from the worst to the best tenth, a mark at the middle share, "35 of 100 up" beside it, buttons for the year; figures under a fold, as on the other pages.
 
 **Decided by the user, 29 December ("With your recommendations"):** the middle share by size and year goes on Market, open, in place of that fold; the growth tables on the stock page and the Screener; no page of its own. The four suggestions are tested by the statistician first; each goes to the user with its figures before it takes a place on the final Market page.
+
+## Checked by the statistician, the same evening ([verdicts](S361_FIGURES/verdicts.md), [figures](S361_FIGURES/approved.json))
+
+- The twelve figures above for 2026 came out the same with new code. Dated lists begin in 2010 (Nifty 50, Next 50, Nifty 500), 2017 (Midcap 150, Smallcap 250), 2022 (Microcap 250).
+- **Does size matter? Not proven.** Outside the 100 largest the middle share did better in 7 of 17 years, worse in 10: chance gives that. It did better in 6 of the 7 years with the Nifty 500 up 15% or more, worse in 9 of the other 10; known only when the year is over.
+- **An index is not its usual share.** The Midcap, Smallcap and Microcap indices were ahead of their own middle share in 25 of 25 years counted; 2026: Smallcap 250 index +7.1%, its middle share -11.2%.
+
+| Suggestion | Verdict | Next |
+|---|---|---|
+| Ten shares made the gain | True but useless: 40 of every 100 points gained came from ten shares in 2026, as in a usual year | Left out, unless the user wants it |
+| The results season so far | True and useful, not from today's files: needs each evening's profits with their date; mid-season the count stood too high in 9 of 9 seasons | With S360, from the first evening it is stored |
+| This year's new listings | True and useful: 131 in 2026, 67 below their first evening's close, the middle one -0.5%; after one year, 2010 to 2025, 53 of 100 lower, the middle one -3.7% | To the user: a fold on Market? Needs an official list of share sales first |
+| Shares that fell by half | True, but the Dashboard answers it ("My share has halved") | Left out |
+
+**Withdrawn:** L3 in the approved figures of Market ("62 and 63 of 100 new listings below their first close"): it counted moves from another exchange and took splits for losses. It is printed nowhere.
