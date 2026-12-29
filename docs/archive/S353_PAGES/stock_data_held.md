@@ -13,7 +13,7 @@ Price and averages, volume, place now and before, the lines, returns against the
 | # | What | How much | A question it could answer | To mind |
 |---|---|---|---|---|
 | 1 | **Day of every results filing since 2007**, with the hour | 745 of 750 shares, 64 filings for the middle one (ITC 79) | How does it move when results come? The experts used the last 8 to 14 only | Filings after the close belong to the next day |
-| 2 | **Dividends**, each with its date and rupees | 582 shares paid 3,403 since October 2024; older years are in the store on R2 | What has it paid, and what is the return with dividends? Every return on the page leaves them out | The older years must be joined and checked first |
+| 2 | **Dividends**, each with its date and rupees | 582 shares paid 1,782 since October 2024 (each once; the file lists many twice); older years are in the store on R2 | What has it paid? **Only where it matters** (user: companies pay less than ten years ago): the Nifty 500 yielded 1.5% in 2012 and 1.1% in 2026; the middle payer gives 0.7%, 111 of the 750 more than 2% (ITC 4.9%) | The older years must be joined and checked first |
 | 3 | **Prices of its whole life**, NSE since 1997, BSE since 1991 | 348 shares from 2008 or before, 254 of them also before 2010 | Each calendar year against the market; how it did in 2008, 2020, 2024-26 | Adjusted closes; name changes joined |
 | 4 | **Index history since 2010** | Seven indices, each change with its date | How it grew: micro, small, middle, large; when it joined and left | Membership lists of each date |
 | 5 | **Shares in issue since the 1990s** | 747 of 750 | Company value then and now; how much of the growth came from new shares | One row a change, with its source |
@@ -23,17 +23,19 @@ Price and averages, volume, place now and before, the lines, returns against the
 | 9 | **Futures and options: yes or no** | The exchange's list | Can it be stuck? Such shares have no fixed daily limit | - |
 | 10 | **Part of the trading that was delivered** (BSE) | 942 companies since the 1990s | Is it traded or held? | Collected once by hand to 26 December 2026; not renewed at night |
 
-## C. Not held, but on pages we already download
+## C. On pages we already download, not read yet: confirmed
 
-`scripts/screener_earnings.py` downloads a company's whole page each week it has something new, and reads one table of it, the quarters. By its public layout the same page also carries (**to be confirmed on three pages before anyone counts on it**):
+`scripts/screener_earnings.py` downloads a company's whole page each week it has something new, and reads one table of it, the quarters. **Opened on 29 December with the user's yes: Sai Life, ITC, Ratnaveer, once each. All three carry:**
 
-- sales and profit by year for ten years or more;
-- the balance sheet: debt, reserves, fixed assets;
-- cash flow by year;
-- return on capital, days of stock and of unpaid bills;
-- who owns it: promoters, foreign and domestic institutions, the public, by quarter.
+| Table | Sai Life | ITC | Ratnaveer | A question |
+|---|---|---|---|---|
+| Sales and profit by year | from March 2019 | from March 2015 | from March 2020 | Is it growing over years, not one quarter? |
+| Balance sheet, to September 2026 | 9 dates | 13 | 8 | How much does it owe, against what it owns? |
+| Cash flow, free cash flow | 8 years | 12 | 7 | Does the profit arrive as money? Ratnaveer: -39% of its operating profit, and free cash flow of Rs -155 crore |
+| Return on capital, days of stock and unpaid bills | 8 years | 12 | 7 | How well does it use its money? ITC 39%, Sai Life 20%, Ratnaveer 12% |
+| Who owns it, by quarter, and how many holders | 8 quarters | 12 | 12 | Who comes, who goes? |
 
-No further downloads would be needed. Work: a reader for five tables, a store on R2, a check against annual reports of a few companies, tests. **The user decides**; built only after the freeze.
+No further downloads. Work: a reader for five tables, a store on R2, tests, and a check of a few companies against their annual reports: **none of these figures is checked yet.** Its own yearly growth, P/E and "peers" texts are not taken. Built after the freeze.
 
 ## D. Not held
 
@@ -41,4 +43,4 @@ News and the reason for a move, forecasts, orders in hand, pledged shares, live 
 
 ## How it enters the process
 
-Step 3 of the stock page is dated 29 December. Before step 4 one short extra round: the four experts get this list, each names at most five questions B (and C, if the user says yes) can answer for Sai Life, ITC and Ratnaveer; the statistician checks them; [the one table](scr_stock_3_one_table.md) takes the best. Then the three layouts.
+Step 3 of the stock page is dated 29 December. Before step 4 one short extra round: the four experts get this list, each names at most five questions that B, C and the results by quarter ([S360](../S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md), part A) can answer for Sai Life, ITC and Ratnaveer; the statistician checks them; [the one table](scr_stock_3_one_table.md) takes the best. Then the three layouts.
