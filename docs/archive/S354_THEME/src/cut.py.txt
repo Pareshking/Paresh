@@ -1,0 +1,11 @@
+# cut a tall picture into sheets: cut.py file parts out [scale width]
+import sys
+from PIL import Image
+f,n,out=sys.argv[1],int(sys.argv[2]),sys.argv[3];m=Image.open(f).convert('RGB');w,h=m.size;k=-(-h//n)
+if len(sys.argv)>4:
+    cols=int(sys.argv[4]);k=-(-h//cols);o=Image.new('RGB',(cols*(w+24),k),'#888')
+    for i in range(cols):o.paste(m.crop((0,i*k,w,min(h,i*k+k))),(i*(w+24),0))
+    s=float(sys.argv[5]);o=o.resize((int(o.width*s),int(o.height*s)),Image.LANCZOS);o.save(out);print(o.size)
+else:
+    for i in range(n):m.crop((0,i*k,w,min(h,i*k+k))).save(out.replace('.png',f'_{i+1}.png'))
+    print(n,k)
