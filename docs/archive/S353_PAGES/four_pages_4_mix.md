@@ -1,6 +1,6 @@
 # Watchlist, Configuration, Data, Guide, step 4: three samples each and the coordinator's recommended mix (30 December 2026)
 
-Samples: [1, one answer first](samples/four_pages_sample_1_notes.md), [2, a tool first](samples/four_pages_sample_2_notes.md), [3, a picture first](samples/four_pages_sample_3_notes.md); the pages stand beside the notes. **Waits for the user.**
+Samples: [1, one answer first](samples/four_pages_sample_1_notes.md), [2, a tool first](samples/four_pages_sample_2_notes.md), [3, a picture first](samples/four_pages_sample_3_notes.md); the pages stand beside the notes. **Approved by the user, 30 December: "yes to all five, go with your recommendations".**
 
 | Page | Base | Taken over from another | Why |
 |---|---|---|---|

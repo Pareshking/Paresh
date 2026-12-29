@@ -29,6 +29,14 @@ At each part's end: back to the five answers, next question. Last line of the pa
 - The page prints one line about company figures before March 2026 not yet checked against annual reports.
 - Every row of the table you leave out or change goes into `notes.md` with its reason.
 
+## Stay close to the Dashboard (measured on 30 December, the user asked for it)
+The style file is the same on every finished page, yet they drifted: the coloured part of a page fell from 2.5% on the Dashboard to 1.2 (Market), 1.1 (Portfolio), 0.5 (Actions), 0.2 (Indices) and 0.0 (Sectors); two pages have no picture over the whole width where the Dashboard has four; on the phone they carry 13 to 31% more words a screen. The last pages look like good tables, not like the Dashboard. So here:
+- Open `work/theme/dashboard.html` first, whole, at 1440 and 390 px. Its big scenes are the model: a picture over the whole width that carries the reader from the light into the dark part.
+- **At least three scenes over the whole width:** the price (a landscape, filled, light into dark), what the company earns, who owns it. Small multiples and rows only below them.
+- **Colour by the Dashboard's own language.** A share on the list is orange there: so Sai Life's and Ratnaveer's price and place are drawn in orange, their fill a pale orange; ITC, on no list, in ink with a grey fill. The Nifty 500 always blue, also filled where it is a range. In the business parts (sales, profit, money, owners) the company stays in ink, whoever holds it.
+- Headline at the theme's `--f-h1`, not a step smaller. Phone: at most 110 words a screen on average outside folds; the first real picture within the first screen and a half.
+- `node /tmp/claude-0/s/737984279691/scratchpad/drift/one.js /absolute/page.html` prints these figures for your page beside the Dashboard's. Put them into `notes.md`.
+
 ## Order of work
 1. The open parts at 1440 and 390 px for Sai Life, with touch, saved as `stock.html`. 2. ITC and Ratnaveer. 3. Folds, the two states, night, 320, 768, 1024, the checks. Save early and often: a limit can stop you.
 

@@ -551,3 +551,7 @@ How it stands that day: the Backtest already takes out payouts of 10% or more (`
 **29 December, cut from TODO rows S354 and S356 for room (the user's words):** "We are going to update entire site together all pages so theme file for everything will help more" (S354); "Bottom mobile menu looks much bright", "For this we need to check it again when other pages are build and ready, add it in to do also" (S356).
 
 **S307, 29 December:** outside clock 22:37:42 IST (52571173866), Screener 52571308889 (22:38 to 23:38, 1,230 of 1,230 wanted shares, none refused), daily sync 52582242242, app pack 52583095831 finished 23:43:50.
+
+## 30 December 2026, cut from TODO rows to keep the size
+- S360, user, 29 Dec: "rank stocks based on latest Quarter". S361: Market part approved 29 Dec, on the final page.
+- S353, user, 30 Dec: "yes to all five, go with your recommendations and continue": Indices final, Sectors final, the stock page table with its corrections on 7 January, the Screener mix, the mix of the four small pages.

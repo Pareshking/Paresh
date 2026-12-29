@@ -1,6 +1,6 @@
 # Stock page, step 5: today's 59 items, the five votes, and what is recommended (30 December 2026)
 
-**Waits for the user.** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
+**Approved by the user, 30 December: "yes to all five, go with your recommendations".** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
 
 Votes in the order investor, teacher, company analyst, fund manager, statistician: **O** open, **F** fold, **M** goes into another part, **→** another page (Ma Market, Pf Portfolio, Sc Screener, Se Sectors, Gu Guide, Da Data), **x** drop.
 Each in full: [stock_5_votes](stock_5_votes/). "You asked" is the row of [STOCK_REQUIREMENTS](../../STOCK_REQUIREMENTS.md); the five did not know it. Parts of [the approved mix](stock_4_mix.md): 1 first screen, 2 how is it doing, 3 what it earns, 4 what is paid, 5 the money, 6 who holds it.

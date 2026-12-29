@@ -1,6 +1,6 @@
 # Screener, step 4: three samples and the coordinator's recommended mix (30 December 2026)
 
-Samples: [1, the table with a filter bar](samples/screener_sample_1.html), [2, the wish as a sentence](samples/screener_sample_2.html), [3, a map first](samples/screener_sample_3.html), notes beside them. One file of rows for all three ([how it is made](screener_4_rows.py.txt)). **Waits for the user.**
+Samples: [1, the table with a filter bar](samples/screener_sample_1.html), [2, the wish as a sentence](samples/screener_sample_2.html), [3, a map first](samples/screener_sample_3.html), notes beside them. One file of rows for all three ([how it is made](screener_4_rows.py.txt)). **Approved by the user, 30 December: "yes to all five, go with your recommendations".**
 
 | Part | From | Why |
 |---|---|---|
