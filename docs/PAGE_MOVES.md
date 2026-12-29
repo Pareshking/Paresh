@@ -85,6 +85,8 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 | Data | | | | | | | | |
 | Guide | | | | | | | | |
 
+**After the last page's design:** weigh S355, a page of live statistics from all the data held. Until then, every approved fact no page took is kept for it in the S350 archive.
+
 The user chose Design D on 29 December ("D is my choice"), while its repairs were being made: steps 6 and 7 of the Dashboard get their dates when no fault is open and the user has seen it repaired, with its phone layout.
 
 **Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").

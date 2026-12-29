@@ -16,6 +16,10 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 ## S220
 
+The row as it stood on 29 December 2026, before a trim:
+
+S220 | The live Backtest took 18-20.5 s for every new reader (24 Nov 2026, Production QA 45263044274, 45271454528); locally 6.5 s warm | Find why the live app does not keep Backtest warm, fix it, lower the budget in `scripts/production_qa.py` by the S193 L rule. Done when three new live sessions load Backtest within 1.5x the local warm time | [~] Parked until 2 Feb 2027 (owner, 24 Nov: "not being used much, you can approve it in current condition"). Live 11.4-12 s (#662), budget 31 s; server stages ~0.6 s (#663). 2 Feb: look at app start, transport or browser render, then lower the budget. Time with a read-only check, not `read_state` (HANDOVER, found not fixed). [notes](archive/TODO_NOTES_2026-12.md#s220)
+
 | # | What | How we know it is done | Status |
 |---|---|---|---|
 | S220 | The live Backtest takes 18-20.5 s for every new reader (24 Nov 2026: Production QA runs 45263044274 and 45271454528, three new sessions 18.0-18.6 s); locally it is 23 s cold, then 6.5 s warm, the same before and after #659 | Find why the live app does not keep the Backtest warm (cache size, TTL, per-session work or the machine), fix it, then lower the Backtest budget in `scripts/production_qa.py` by the S193 L rule. Done when three new live sessions load Backtest within 1.5x the local warm time, with the numbers here | [~] Parked until 2 Feb 2027 (owner, 24 Nov: "not being used much, you can approve it in current condition"). State: live usual 11.4-12 s (was 18-20 s; #662), budget 31 s; live server stages ~0.6 s (`backtest_stages_s`, after #663), so the ~11 s is outside the page body (app start, transport or browser render). 2 Feb: look there, then lower the budget by the S193 L rule |
