@@ -1810,7 +1810,7 @@ function longRun(v,k,L){
   /* live and worked out, never added; the worked-out result is said, not drawn */
   const R=D.rebuilt,N=D.done,c=tm?N:N[k];
   $('#months').innerHTML=`<div class="months" role="img" aria-label="${c.finished} live months finished and one running, of about ${N.needed} needed">${Array.from({length:N.needed},(_,i)=>`<i class="${i<c.finished?'y':i<c.finished+c.running?'h':''}"></i>`).join('')}</div>`;
-  put('recLive',`${cap(num(c.finished))} live month${c.finished>1?'s are':' is'} finished and ${tm||k==='smaller_companies'?'a third':'a second'} is running. To tell skill from luck takes many years: about six if the lead stays as large as on past prices, far longer if it is smaller.`);
+  put('recLive',`${cap(num(c.finished))} live month${c.finished>1?'s are':' is'} finished and ${tm||k==='smaller_companies'?'a third':'a second'} is running. Telling skill from luck takes years: about six if the lead stays as large, far longer if it is smaller.`);
   put('recAfter',`${tm?'You may see this list':'You may see the Total Market list'} shown with a large gain for 2026. Most of it was worked out later, from past prices: ${sg(R.rebuilt_jan_sep_list)} from January to September, against ${sg(R.rebuilt_jan_sep_index)} for the Nifty 500. It has been worked out again since: January to August went from ${sg(R.as_first_published_jan_aug,0)} to ${sg(R.as_restated_jan_aug,0)}. We never add it to the live record.`);
   /* jumpy: losses to the left, gains to the right */
   const J=D.jumpy,inList=tm?`<b>${cap(num(J.jumpy_in_total_market_list))} of this list\u2019s 20</b>`:k==='nifty_1000'?`<b>${cap(num(J.jumpy_in_nifty_1000_list))} of this list\u2019s 20</b>`:'<b>Ten of the 13 shares</b> of this list that can be measured';
