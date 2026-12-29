@@ -31,7 +31,7 @@ Written item by item; order of telling is at the end. Prices to 24 December 2026
 
 - **Today, since the high of Sept 2024:** 100 largest -4.2%, middle-sized 150 -0.3%, small 250 -3.0%, smallest 250 -4.2%. A tie.
 - **Past year:** -2.1, +0.2, **+7.4, +9.3**. **Past three months:** **+7.9**, -0.8, -1.5, -6.7. The lead changed hands: middle-sized against the largest peaked on 18 Sept 2026, small on 12 Oct; both have since lost 9 to 10% against them, most of it by 25 Nov.
-- **Normal:** small beat large in 8 of 14 calendar years since 2013 (Smallcap 100 against Nifty 100), by up to 30 points, and trailed by up to 30 (2018). Leads ran one to four years. A change after three months is not yet a trend.
+- **Normal:** small beat large in 8 of 14 calendar years since 2013 (Smallcap 100 against Nifty 100), by up to 30 points, and trailed by up to 30 (2018). A lead lasted one or two calendar years, never three. A change after three months is not yet a trend.
 - **The trap:** the small-company *index* did well; the usual small *share* did not. Of the members of Sept 2024 the middle share is: 100 largest **-8%**, middle-sized -15%, small **-23%**, smallest -27%; 45% of the small ones are down over 30%. The index swaps its members and leans on winners.
 - **Not told:** 14 years, two full turns. No dividends.
 - **Show:** four bars for one chosen period (3 months, 1 year, since the high), with the middle share as a mark on each. Weekly.
@@ -72,7 +72,7 @@ Written item by item; order of telling is at the end. Prices to 24 December 2026
 | Fear index | 12.7 | 16.2 | calm |
 
 - **How rare:** since 2010, with the index within 4% of its high, the share above average was lower than today on only 1.6% of days.
-- **What came after** under 45% with the index that close: four earlier periods (Jul 2018, Apr 2019, Oct 2019, Nov 2025). A year later -5%, -21%, +2%, about 0 (still running). The -21% holds the 2020 crash. Four cases: a caution, not a signal.
+- **What came after** under 45% with the index that close: four earlier periods (Jul 2018, Apr 2019, Oct 2019, Nov 2025). A year later -5%, -21%, +2%, +2%. The -21% holds the 2020 crash. Four cases: a caution, not a signal.
 - **Not told:** the usual index gauge leans on giants; "weak" describes owners of many shares, not the index.
 - **Show:** seven rows, each a dot on its own usual range, one word at the end. Never add them into one score. Daily.
 - **Sure:** 90. `market/breadth_daily.csv`, index files, flows, fear index.
@@ -84,7 +84,7 @@ Written item by item; order of telling is at the end. Prices to 24 December 2026
 - **Today:** Oct 2024 to Nov 2026: foreign investors took out **3.89 lakh crore**; Indian institutions put in **13.3 lakh crore**. And the index went nowhere. In Nov 2026 foreigners bought 1.62 lakh crore, more than twice their next largest month since 2016 (Nov 2020, 0.71), and Indian institutions sold for the first time since July 2023 (-0.57). The index rose **11.4%** that month. December to date: foreign +0.20, index -3.0%.
 - **Hidden:** on the exchange foreigners sold 5.94 lakh crore; they bought 2.06 back in new issues.
 - **Normal:** the two take opposite sides in 62% of 71 months. Foreign buying and the index move together in the **same** month (0.58 on a scale to 1; the index rose in 25 of the 26 strongest buying months) and say nothing about the **next three** (-0.04).
-- **Not told:** who started it. The Indian row covers one exchange and the foreign one both, so do not subtract them. The November figure is not checked outside our files. New shares sold by companies and founders took much of the Indian money; not measured here.
+- **Not told:** who started it. The Indian row covers one exchange and the foreign one both, so do not subtract them. The November figure is not checked outside our files. New shares sold by companies and founders may have taken much of the Indian money; not measured here.
 - **Show:** two bars a month, 27 months, index line above. Monthly; the last days as a sentence.
 - **Sure:** 85. `flows/foreign_daily_2016_on.csv` (moved one session back), `flows/domestic_2021_on.csv`.
 
@@ -110,12 +110,12 @@ Written item by item; order of telling is at the end. Prices to 24 December 2026
 
 ## 8. Which industries lead and lag, and for how long?
 
-- **Leading:** medicines. Past year **+38%** (39 points ahead of the 500; more than on 96% of days since 2013), past month +11% while the 500 fell 0.4%, and 0.7% from its high. It led in 2024 (+24 points), trailed in 2025 (-10), leads again in 2026. Its profits per unit fell 8% in the year, so all of the rise is a higher price for each rupee: **51**, the most since the rules changed in April 2021.
+- **Leading:** medicines. Past year **+38%** (39 points ahead of the 500; more than on 96% of days since 2013), past month +11% while the 500 fell 0.4%, and 0.7% from its high. It led in 2024 (+24 points), trailed in 2025 (-10), leads again in 2026. Its profits per unit fell 8% in the year, so all of the rise is a higher price for each rupee: **51**, higher than on 99% of days since the rules changed in April 2021.
 - **Quietly strong:** government banks, ahead in 2025 (+24 points) and 2026 (+9); +36% since the high of Sept 2024, at 8 rupees for one of profit.
 - **Lagging:** IT, behind the 500 in 2025 (-19 points) and 2026 (-16), 31% below its high of Dec 2024; everyday goods, behind for **three** years (-15, -9, -13). Both cost far less for their profit than usual (cheaper on only 5% of days since 2021). IT has gained 20% on the 500 from its low of 1 July 2026.
 - **Normal:** the best of 11 industries beats the 500 by 11 to 74 points a year, the worst trails by 13 to 47. A gap like today's is ordinary.
 - **Does the lead last? No.** Last year's best three beat the 500 the next year in 6 of 13 years (average -2 points); last year's worst three in 7 of 13 (-4). Neither chasing nor bargain hunting worked.
-- **Not told:** 11 industries, 13 years. Eight of the newer industry indices start in 2026 (capital goods, power, construction, telecom...), so they have no place in a table of a year.
+- **Not told:** 11 industries, 13 years. Seven of the newer industry indices start in 2026 (capital goods, power, construction, telecom...), so they have no place in a table of a year.
 - **Show:** bars of the past year against the 500, with one mark for the last three months and one word: "earned" or "priced up" from item 2. Weekly.
 - **Sure:** 90. Index history and price to profit.
 
@@ -185,7 +185,7 @@ Then, in this order:
 
 After a week of -3% or worse, item 9 moves up to second place. Nothing on this page should tell the reader to buy or sell.
 
-**The whole story in four sentences:** "Shares have stood still for 27 months while companies' profits grew by about a fifth, so they cost less for what they earn than at the high. Indian savers' institutions bought what foreigners sold, until November, when foreigners came back and the index jumped 11%. It is near its high again, but only four in ten large and middle-sized companies are in a rising trend, and the lead has passed from small to large. None of this has told us, in 27 years of figures, what the next months bring."
+**The whole story in four sentences:** "Shares have stood still for 27 months while companies' profits grew by about a fifth, so they cost less for what they earn than at the high. Indian savers' institutions bought what foreigners sold, until November, when foreigners came back and the index jumped 11%. It is near its high again, but only four in ten of the 500 companies are above their own 200-day average, and the lead has passed from small to large. None of this has told us, in 27 years of figures, what the next months bring."
 
 ## A reader would ask; our data cannot answer
 
@@ -211,3 +211,24 @@ After a week of -3% or worse, item 9 moves up to second place. Nothing on this p
 - The dividend estimate (yield printed by the exchange, spread over the year; its way of counting changed on 9 Oct 2026).
 - Company results are as filed by 25 Nov; one-off gains are not taken out. Members that vanished before Sept 2026 (12 of 500) are missing.
 - Fund prices for splits other than those of Dec 2019 and June 2021.
+
+---
+
+## Compared with the two other lists, after mine was finished
+
+What I had seen, plainly: the titles of the data expert's 15 questions (they came up when I looked for his closing tables) and those tables, before I began; the data scientist's titles and first item after my 12 items were saved but before I wrote the order and the closing lists. Every other text of theirs was read last. So the choice of subjects is not fully independent; the figures are.
+
+**Repeats theirs (use one, not both):**
+- 27 months without a high (my 1; data scientist 1 and 6; data expert 4): same figures. The data scientist's has the holding periods, mine the narrow range and what the profits did.
+- Index near high, most shares not (my 5; data scientist 2; data expert 1): same picture. Theirs is the better single fact (index -3%, middle company -21% from the year's high); mine is the table of all seven gauges.
+- Failed signals (my 12; data scientist 11): same verdicts, tested differently. Print one list.
+- Foreign and Indian institutions (my 6; data expert 6), price for profit (my 5 and 7; data expert 3).
+
+**Differs, and why:**
+- **Foreign money:** mine counts the exchange and new issues together (Nov 2026 +1.62 lakh crore, next largest 0.71); the data expert's main figure is the exchange alone (+1.52, next 0.66). Name which.
+- **"Near its high":** within 5% (data expert), 3.5% (data scientist), 4% (mine): 7, 6 and 4 earlier periods. My count also asks for under 45% of members above average. Pick one rule before printing; none gives a warning.
+- **IT and medicines:** by index -19% and +29% (all healthcare; medicines alone +38%), by middle company -26% and +22% (data scientist 14). Same direction; say "index" or "usual company".
+- **Profit growth:** +18% for the middle company in one quarter (data expert 7), +24% over two years of four quarters each (mine). Both right, different spans.
+- **"Gold, the rupee, other countries: none held"** (data expert): they can be had from exchange-traded funds in the raw price file and from the depository's two currency columns (my 4).
+
+**Only here:** price against profit since the high, company by company (2); shares beside gold, US, bonds and cash (4); what changed (7); the industry lead split into profit and price (8); the monthly saver (10); style (11); the order of telling.
