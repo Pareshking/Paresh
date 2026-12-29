@@ -73,6 +73,15 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 part behind them, one step deeper on a light part, one step lighter on a dark one, never white there. The rule goes into the theme file, so a new page gets it by naming its parts.
 Checked on every page at step 8 and on all pages together before release day, by [tone.js](archive/S350_PANEL_2026-12-28/design_d/src/tone.js) and by the user's own phone.
 
+**Live charts stay live** (user, 29 Dec: "our current website have live charts, where you can touch or click and get live values also, ensure that
+functionality in remaining pages"; S357). On every new page:
+
+- Touch, click, or the arrow keys on any chart over time gives the date and every line's value there; away from it, the latest. Bars and dots give their name and figures.
+- What today's charts can do is kept: the period buttons (6 months, 12 months, 3 years), one reading for all stacked panels on the stock page.
+- The reading stands in its own fixed place, so nothing moves (rule above), and every chart has its figures as a table for those who cannot touch it.
+- A small line inside a table row needs no touch when the row prints its figures and opens the full chart.
+- Step 1's list names each chart that answers to touch today, tried on the running page; the designers get this rule in step 4; step 8 tries each chart, on the phone too.
+
 ## Where each page stands (dates of finishing)
 
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
