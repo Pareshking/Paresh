@@ -71,8 +71,8 @@ The rows headed Portfolio in [PAGE_MOVES](../../PAGE_MOVES.md): 4 (return since 
 ## D. Seen while reading (for step 5, no decision taken)
 
 - **The return since the start stands in eight places:** items 2, 4, 15, 17, 19, 26, 27, 39. The deepest fall in three: 4, 21, 27. The day's lead in three: 4, 15, 31.
-- **Nine of twelve months were worked out afterwards.** Items 3 and 30 say so; the headline, the tiles, the chart and the year tables do not. The Dashboard's items 4 and 5 come here to be split for this reason.
-- **"Close to a sell line" has two definitions:** here 12% below the one-year high, on Actions another figure (`exit_watch.WATCH_HIGH_CUSHION`). One is enough; the user's choice (open since S264).
+- **Nine of the eleven finished months were worked out afterwards.** Items 3 and 30 say so; the headline, the tiles, the chart and the year tables do not. The Dashboard's items 4 and 5 come here to be split for this reason.
+- **"Close to a sell line" has two definitions:** here 12% below the one-year high, on Actions within 5% of the line at 20% (`exit_watch.WATCH_HIGH_CUSHION`). One is enough; the user's choice (open since S264).
 - Item 22 calls a low average "well spread" by a fixed cut of 0.3.
 - Colours: item 6 uses red and amber, which the new look does not have. The model book's and gain or loss colours are open and belong to this page's samples (S354).
 - Touch today: three charts answer (19 with 20, 25, 32); the trade history has buttons ([list](touch_today.md)).
