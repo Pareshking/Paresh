@@ -39,6 +39,19 @@ every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing le
 
 **Goes for good** (user, 29 Dec): 23, "4 point to a stronger month".
 
+## From Market (4 rows, all need work; user, 29 Dec: "Approved")
+
+Numbers: [the 38 items](archive/S353_PAGES/market_5_table.md). **Nothing leaves Market before its row reads "live".**
+
+| To | # | What arrives | There today | To do | State |
+|---|---|---|---|---|---|
+| **Screener** | 36 | Shares that made a new high or low in 20 sessions: the sentence, the list with sector and date, the filter; linked from Market | Partly: new highs counted over 1 and 3 months; no lows, no dates | Build | |
+| **Indices** | 26 | Five indices against the 10-month average, the 200-day average and the one-year high, now and a month ago | Partly: distance from the one-year high, today | Build | |
+| | 28 | Month ends against the 10-month average, beside 26 | No | Build | |
+| **Guide** | 27 | Note: before October 2021 the index is the Nifty 500, scaled | No | Build | |
+
+**Goes for good** (user, 29 Dec): 6, 8, 11, 17, 22, 25, and of 32 all but the switch.
+
 **Drawn on 29 December:** the page when no portfolio exists (inventory D51) and a month without a figure (D4a): `?day=nolist` and `?day=nomonth`.
 
 ## The process, the same for every page
@@ -87,7 +100,7 @@ functionality in remaining pages"; S357). On every new page:
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
-| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | 29 Dec: samples [1](archive/S353_PAGES/samples/market_sample_1_notes.md), [2](archive/S353_PAGES/samples/market_sample_2_notes.md), [3](archive/S353_PAGES/samples/market_sample_3_notes.md) | | | | |
+| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | 29 Dec: samples [1](archive/S353_PAGES/samples/market_sample_1_notes.md), [2](archive/S353_PAGES/samples/market_sample_2_notes.md), [3](archive/S353_PAGES/samples/market_sample_3_notes.md) | [29 Dec](archive/S353_PAGES/market_5_table.md) ("Approved") | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
 | Indices | | | | | | | | |
@@ -101,7 +114,7 @@ functionality in remaining pages"; S357). On every new page:
 
 **Three wordings of the final Dashboard changed on 29 December** (found by Market's statistician; user: "yes, make these three wording changes"): "below its one-year high", with the middle share's price beside it; the 200-day average "with recent days counting more"; foreign money "counted by trading day", with its part in new share sales. [Reasons and checks](archive/S350_PANEL_2026-12-28/design_d/notes.md).
 
-**Market, the mix** (user, 29 Dec: "go with your recommended mix, continue step 5"): sample 3's first screen, sample 1's order and length, sample 2's 100 dots and its table of who bought and who sold; a share down 25% is counted over the same period everywhere. Removals of today's items wait for the user (step 5). [The 38 items, the five votes, the advice](archive/S353_PAGES/market_5_table.md).
+**Market, the mix** (user, 29 Dec: "go with your recommended mix, continue step 5"): sample 3's first screen, sample 1's order and length, sample 2's 100 dots and its table of who bought and who sold; a share down 25% is counted over the same period everywhere. [The 38 items with the five votes](archive/S353_PAGES/market_5_table.md): **approved by the user on 29 December** ("Approved"), with three points of its own: the two verdicts go, the settings shrink to one switch (200-day or 50-day), the strip's "Near 52W high" is corrected on 7 January (S351).
 
 **Market, step 2, a slip to mend on the next page:** the later three saw the data expert's question titles, and the fund manager all of its answers, before writing; the figures are each one's own. So agreement between the lists is not a second vote. On the next page the traps table is a file of its own.
 

@@ -1,6 +1,6 @@
 # Market, step 5: today's 38 items, the five votes, and what is recommended (29 December 2026)
 
-For the user to decide. The votes are advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
+**Approved by the user as recommended, 29 December 2026 ("Approved"), the three points at the end included.** The votes were advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
 
 Votes in the order investor, teacher, strategist, fund manager, statistician: **O** open, **F** fold, **M** goes into another part, **→** another page
 (Sc Screener, In Indices, Gu Guide), **x** drop. Each vote in full: [market_5_votes](market_5_votes/). "You asked" is the user's own earlier word
