@@ -54,7 +54,9 @@ phone shows five shares, or every share that meets or is close to a selling rule
 
 **To correct on today's page after 5 January**, whatever the design: "+54.5%" and "9 of 12" do not say January to September were worked out
 afterwards; "4 point to a stronger month" counts one thing about four times; "Better months for momentum next" (item 28); the middle share over
-12 months counts today's members only (Nifty Total Market, members of a year ago: middle -9.0%, average +2.4%; the page shows -4.8% and +6.4%).
+12 months counts today's members only (Nifty Total Market, members of a year ago: middle -9.0%, average +2.4%; the page shows -4.8% and +6.4%). Also "bought ₹32,000 Cr so far in December": the depository names months by
+reporting day, one trading day late, so it holds 30 November's trading; say "reported in December", or use trading days (+₹20,500 Cr; January to
+November -₹1.24 lakh Cr; `rulings_design_d.md`).
 
 **Checked by the statistician, 28 December** (`statistician_round2.md` §2): item 22's one line stands, dated and low on the page (since 2010: about 1 point a
 month, 0.5 to 1.6; it does not show in the list's own pool since 2021); item 28 is struck as worded; item 20 for the list's own rule: 19 months and
