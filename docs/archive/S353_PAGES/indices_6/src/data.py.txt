@@ -98,10 +98,10 @@ for n,k in SZ:
     out['yrs'][n]=o;f=lambda a:r(np.median([o[y][1] for y in a]))
     out['fall'][n]=dict(same=f(range(2022,2026)),long=f(range(2017,2026)) if 2017 in o else None)
 print('usual fall in a year',out['fall'])
-# profit growth, without other income (work/profit_rule/profit_v2.parquet, the site's one rule); whole index and the middle one of the companies with a profit a year ago; members at the quarter's end.
+# profit growth, without other income (work/profit_rule/profit_v2b.parquet, the site's one rule); whole index and the middle one of the companies with a profit a year ago; members at the quarter's end.
 # Tata Motors and the part split off from it are left out of the three quarters its split of 1 October 2025 would distort, as on today's page
-Q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);SA=Q.pivot(index='quarter_end',columns='symbol',values='sales');PV=pd.read_parquet(S+'work/profit_rule/profit_v2.parquet')
-CL=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector;TATA=['TMPV','TATAMOTORS','TMCV'];SPLIT={'2025-09-30','2025-12-31','2026-09-30'}
+Q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);SA=Q.pivot(index='quarter_end',columns='symbol',values='sales');PV=pd.read_parquet(S+'work/profit_rule/profit_v2b.parquet')
+CL=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector;NEW={a:v['new_symbol'] for a,v in json.load(open(D+'lists/index_membership_history.json'))['aliases'].items()};TATA=['TMPV','TATAMOTORS','TMCV'];SPLIT={'2025-09-30','2025-12-31','2026-09-30'}
 EI={'Nifty 50':'nifty_50','Nifty 500':'nifty_500','Total Market':'nifty_total_market','Midcap 150':'nifty_midcap_150','Smallcap 250':'nifty_smallcap_250','Microcap 250':'nifty_microcap_250','Nifty Next 50':'nifty_next_50','Nifty 1000':'nifty_1000'}
 qe=list(PV.index[4:]);out['qend']=[iso(d) for d in qe];out['ern']={}
 def grow(F,d,m):
@@ -115,11 +115,16 @@ for n,k in EI.items():
             row=M[:d]
             if k=='nifty_1000': row=M if d==qe[-1] else row[:0] # its members are today's: right for the latest quarter only
             if not len(row): o.append(None);continue
-            row=row.iloc[-1];m=[x for x in row.index[row] if not(iso(d) in SPLIT and x in TATA)];m=[x for x in m if sc=='all' or CL.get(x)!='Financial Services']
+            row=row.iloc[-1];m=[NEW.get(x,x) for x in row.index[row] if not(iso(d) in SPLIT and x in TATA)];m=[x for x in m if sc=='all' or CL.get(x)!='Financial Services']
             g,h=grow(PV,d,m),grow(SA,d,m);o.append([g[0],g[1],h[0],h[1],g[2],int(row.sum()),g[3]])
         out['ern'].setdefault(n,{})[sc]=o
 for n,v in (('Nifty 500',21),('Total Market',22),('Nifty 50',25)): near(round(out['ern'][n]['all'][-1][1]),v,.1,n+' middle company')
 near(round(out['ern']['Nifty 500']['all'][-1][6]),76,.1,'earned more')
+# why the sum runs ahead of the middle one: oil and gas with metals, in the last quarter
+d=qe[-1];M=pd.read_parquet(S+'work/market_statistician/mem_nifty_500.parquet')[:d].iloc[-1];m=[NEW.get(x,x) for x in M.index[M] if x not in TATA];a,b=PV.loc[d].reindex(m),PV.loc[qe[-5]].reindex(m);k=a.notna()&b.notna();a,b=a[k],b[k];h=pd.Series([str(CL.get(x)).startswith('Oil') or str(CL.get(x)).startswith('Metals') for x in a.index],a.index)
+WHY=[int(h.sum()),(a[h].sum()/b[h].sum()-1)*100,(a[h].sum()-b[h].sum())/(a.sum()-b.sum())*100,(a[~h].sum()/b[~h].sum()-1)*100];print('oil and metals: companies, more by, share of the rise, the rest',WHY)
+for x,y in zip(WHY,(39,73,47,20)): near(round(x),y,2.1,'oil and metals')
+s5=c.nifty_500.dropna();near((s5[T('2025-02-28')]/s5[T('2024-09-26')]-1)*100,-19,.5,'over New Year')
 print('last quarter',{n:v['all'][-1] for n,v in out['ern'].items()});print('without financials',{n:v['ex'][-1] for n,v in out['ern'].items()});print('500 by quarter',[x[:2] for x in out['ern']['Nifty 500']['all']])
 print(len(out['list']),'indices,',sum(x[11] is not None for x in out['list']),'with 12 months;',bad,'differ')
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data.json'),'w'),separators=(',',':'));print({k:len(json.dumps(v)) for k,v in out.items()})

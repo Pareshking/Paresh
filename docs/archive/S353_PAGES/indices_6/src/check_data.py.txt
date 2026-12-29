@@ -44,5 +44,38 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 100', 'nifty_100'), ('Nifty 500',
         o[y] = [(C(k, min('%d-12-31' % y, NOW)) / C(k, '%d-12-31' % (y - 1)) - 1) * 100, low * 100]
     out['yrs'][n] = o
 out['fall'] = {n: st.median(o[y][1] for y in range(2022, 2026)) for n, o in out['yrs'].items()}
+# the three falls named in sentences: over New Year, the crash of 2020 by days, the middle deepest fall of the years since 2000
+five = {d: v[0] for d, v in rows['nifty_500'].items() if v[0]}
+out['newyear'] = (five['2025-02-28'] / five['2024-09-26'] - 1) * 100
+out['crash'] = (five['2020-03-23'] / five['2020-01-17'] - 1) * 100
+deep = {}
+with open(D + 'indices/nifty500_nifty50_1999_on.csv') as f:
+    for r in sorted(csv.DictReader(f), key=lambda r: r['date']):
+        y, x = r['date'][:4], num(r['nifty500'])
+        if x and '2000' <= y <= '2025':
+            hi, lo = deep.get(y, (0, 0)); hi = max(hi, x); deep[y] = (hi, min(lo, x / hi - 1))
+out['usual'] = -100 * st.median(v[1] for v in deep.values())
+# profit growth, by plain loops over the companies; two renamed companies followed
+P = {r['quarter_end'].isoformat()[:10] if hasattr(r['quarter_end'], 'isoformat') else str(r['quarter_end'])[:10]: r for r in pq.read_table(S + 'work/profit_rule/profit_v2b.parquet').to_pylist()}
+QS = sorted(P); AL = {a: b['new_symbol'] for a, b in json.load(open(D + 'lists/index_membership_history.json'))['aliases'].items()}
+with open(D + 'lists/classification.csv') as f:
+    SEC = {r['Symbol']: r['Sector'] for r in csv.DictReader(f)}
+out['ern'] = {}
+for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Market', 'nifty_total_market'), ('Midcap 150', 'nifty_midcap_150'), ('Smallcap 250', 'nifty_smallcap_250'), ('Microcap 250', 'nifty_microcap_250')):
+    mt = pq.read_table(S + 'work/market_statistician/mem_%s.parquet' % k); ix = [c for c in mt.column_names if 'index' in c or c == 'date'][0]
+    M = {str(r[ix])[:10]: r for r in mt.to_pylist()}; o = []
+    for i in range(4, len(QS)):
+        d = QS[i]; m = M[max(x for x in M if x <= d)]; now = old = 0; g = []
+        for c, on in m.items():
+            if c == ix or not on or (d in ('2025-09-30', '2025-12-31', '2026-09-30') and c in ('TMPV', 'TMCV', 'TATAMOTORS')): continue
+            c = AL.get(c, c); x, y = P[d].get(c), P[QS[i - 4]].get(c)
+            if x is None or y is None or x != x or y != y: continue
+            now += x; old += y
+            if y > 0: g.append((x / y - 1) * 100)
+            if n == 'Nifty 500' and i == len(QS) - 1: h = out.setdefault('_w', {}).setdefault(SEC.get(c, '')[:4] in ('Oil,', 'Oil ', 'Meta'), [0, 0, 0]); h[0] += 1; h[1] += x; h[2] += y
+        o.append([(now / old - 1) * 100, st.median(g)])
+    out['ern'][n] = o
+w = out.pop('_w'); out['why'] = [w[True][0], (w[True][1] / w[True][2] - 1) * 100, (w[False][1] / w[False][2] - 1) * 100, (w[True][1] - w[True][2]) / (w[True][1] + w[False][1] - w[True][2] - w[False][2]) * 100]
+print('oil and metals', out['why'], 'usual', out['usual'], 'crash', out['crash'], 'new year', out['newyear'], 'January to March 2026', out['ern']['Nifty 500'][6])
 json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tmp/chk.json'), 'w'))
 print(len(out['list']), 'indices', base, 'usual fall 2022 to 2025', {n: round(v, 1) for n, v in out['fall'].items()})

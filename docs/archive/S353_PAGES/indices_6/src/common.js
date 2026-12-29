@@ -36,7 +36,7 @@ const facts=rows=>`<dl class="fx">${rows.filter(Boolean).map(([a,b,c])=>`<div><d
 /* a picture inside a fold is drawn when the fold is first opened */
 const late=(id,fn)=>{const f=$('#'+id),d=f.closest('details');const go=()=>{if(!d.dataset['d'+id.replace(/-/g,'')]){d.dataset['d'+id.replace(/-/g,'')]=1;fn(f)}};d.addEventListener('toggle',()=>d.open&&go());if(d.open)go()};
 /* one picture for a line of closes over twelve months: price in words, the change since the first day */
-function yearChart(f,o){const V=o.v,n=V.length,i0=V.findIndex(v=>v!=null),A=o.avg||[],has=[...V,...A].filter(v=>v!=null),mn=Math.min(...has),mx=Math.max(...has),c=o.c||INK;
+function yearChart(f,o0){/* a day without a close is left out, never drawn as nothing */const on=o0.v.map((v,i)=>v==null?-1:i).filter(i=>i>=0),at1=a=>a&&on.map(i=>a[i]),o={...o0,v:at1(o0.v),days:at1(o0.days),avg:at1(o0.avg),month:o0.month==null?null:on.indexOf(o0.month)},V=o.v,n=V.length,i0=V.findIndex(v=>v!=null),A=o.avg||[],has=[...V,...A].filter(v=>v!=null),mn=Math.min(...has),mx=Math.max(...has),c=o.c||INK;
   frame(f,{n:n-i0,read:'Read the year day by day',label:o.label,tip:k=>{const i=k+i0;return{h:day(o.days[i],{y:1}),r:[[c,inr(V[i],V[i]<1000?1:0),'close'],[null,p1((V[i]/V[i0]-1)*100,'%'),'since '+day(o.days[i0])],...(o.avg?[[I2,inr(A[i],0),'average','thin']]:[])]}},how:o.how,
    table:{head:['At the end of','Close','Since '+day(o.days[i0],{y:1})],rows:o.days.map((d,i)=>i).filter(i=>i>=i0&&(i===n-1||o.days[i+1].slice(0,7)!==o.days[i].slice(0,7))).reverse().map(i=>[day(o.days[i],{y:1}),inr(V[i],V[i]<1000?1:0),p1((V[i]/V[i0]-1)*100,'%')])},
    draw(w,g){const h=phone.matches?200:250,top=o.top?24:12,bot=h-26,x=X(i0,Math.max(n-1,i0+1),g+2,w-g-4),y=X(mn,mx,bot-4,top+4);let s=H(g,w-g,y(V[i0]),'grid');
@@ -52,18 +52,18 @@ function bars(f,R,o){frame(f,{n:R.length,near:true,read:o.read,label:o.label,res
       v.forEach((q,k)=>{const h=two?13:15,y=two?m-15+k*16:m-h/2,z=o.open?.(r,k);s+=box(Math.min(x(0),x(q)),y,Math.abs(x(q)-x(0)),h,c,z)+T(q<0?x(q)-6:x(q)+7,y+h/2+5,o.fig(r,k),k?'':'n',q<0?'end':'start',k?'':'style="font-weight:600"')});pts.push([(x(0)+x(v[0]))/2,m])});
     s+=VL(x(0),t0-2,t0+R.length*Rw,`stroke:${o.zero||INK};stroke-width:${o.zero?2:1.25}`);
     return{h:t0+R.length*Rw+4,svg:s+'<g class="cur"></g>',pts,cur:i=>around(phone.matches?6:-6,t0+i*Rw+1,phone.matches?w-12:w+12,Rw-2)}}})}
-/* a long list: sorts by a touch on its head, keeps to one kind, and each row opens into its line. Its box keeps its height, so nothing below it moves.
+/* a long list: sorts by a touch on its head, keeps to what is typed (find), keeps to one kind, and each row opens into its line. Its box keeps its height, so nothing below it moves.
    cols: [head, value, how it is written, first direction]; o.kind(r), o.open(host,r), o.by the column it starts with */
 function longList(host,cols,rows,o){
-  let s=o.by,dr=-1,kind='';const fit=()=>host.style.setProperty('--lw',host.clientWidth+'px');new ResizeObserver(fit).observe(host);fit();const t=el('table','ll'),bd=el('tbody'),hd=el('thead');t.append(hd,bd);host.append(t);
+  let s=o.by,dr=-1,kind='',word='';const plain=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');const fit=()=>host.style.setProperty('--lw',host.clientWidth+'px');new ResizeObserver(fit).observe(host);fit();const t=el('table','ll'),bd=el('tbody'),hd=el('thead');t.append(hd,bd);host.append(t);
   hd.innerHTML=`<tr>${cols.map((c,i)=>`<th scope="col"><button type="button" data-i="${i}">${c[0]}<i></i></button></th>`).join('')}</tr>`;
   const TR=rows.map(r=>{const a=el('tr','r');a.innerHTML=cols.map((c,i)=>{const v=c[1](r);return i?`<td>${v==null?(c[4]?.(r)??NA):c[2](v,r)}</td>`:`<th scope="row"><button type="button" aria-expanded="false">${c[2](v,r)}</button></th>`}).join('');a._r=r;a._b=null;return a});
   const flip=a=>{const b=$('button',a),on=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!on);a.classList.toggle('on',!on);if(on){a._b.remove();return}if(!a._b){a._b=el('tr','x');a._b.innerHTML=`<td colspan="${cols.length}"><div class="xin"></div></td>`}a.after(a._b);if(!a._b.dataset.done){a._b.dataset.done=1;o.open($('.xin',a._b),a._r)}};
-  const go=()=>{const v=a=>cols[s][1](a._r);[...TR].sort((a,b)=>{const x=v(a),y=v(b);if(x==null||y==null)return(x==null)-(y==null);return(typeof x==='string'?x.localeCompare(y):x-y)*dr}).forEach(a=>{const see=!kind||o.kind(a._r)===kind;if(see){bd.append(a);if(a.classList.contains('on'))bd.append(a._b)}else{a.remove();a._b?.remove()}});
+  const go=()=>{const v=a=>cols[s][1](a._r);[...TR].sort((a,b)=>{const x=v(a),y=v(b);if(x==null||y==null)return(x==null)-(y==null);return(typeof x==='string'?x.localeCompare(y):x-y)*dr}).forEach(a=>{const see=(!kind||o.kind(a._r)===kind)&&(!word||plain(o.words?o.words(a._r):cols[0][1](a._r)).includes(word));if(see){bd.append(a);if(a.classList.contains('on'))bd.append(a._b)}else{a.remove();a._b?.remove()}});
     $$('th',hd).forEach((h,i)=>{h.setAttribute('aria-sort',i===s?(dr<0?'descending':'ascending'):'none');$('i',h).textContent=i===s?(dr<0?'\u2193':'\u2191'):''})};
   hd.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;dr=i===s?-dr:cols[i][3]||-1;s=i;go();host.scrollTop=0});
   bd.addEventListener('click',e=>{const a=e.target.closest('tr.r');if(a&&!getSelection().toString())flip(a)});
-  go();return{keep(k){kind=k;go();host.scrollTop=0},open(r){const a=TR.find(a=>a._r===r);if(!a.classList.contains('on'))flip(a);return a}}
+  go();return{keep(k){kind=k;go();host.scrollTop=0;return bd.querySelectorAll('tr.r').length},find(t){word=plain(t);go();host.scrollTop=0;return bd.querySelectorAll('tr.r').length},sort(i,d){s=i;dr=d;go();host.scrollTop=0},open(r){const a=TR.find(a=>a._r===r);if(!a.classList.contains('on'))flip(a);return a}}
 }
 /* a link to a part, a fold or a row opens it on the way */
 const lands=()=>{const go=()=>{const e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant'}))};addEventListener('hashchange',go);go()};

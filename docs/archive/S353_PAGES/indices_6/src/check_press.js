@@ -11,6 +11,8 @@ const {chromium}=require('playwright'),path=require('path');const f='file://'+pa
  for(const id of ['#lagq','#kind','#meas','#what','#who','#half'])for(let i=1;i<=await p.evaluate(s=>document.querySelectorAll(s+' label').length,id);i++)await press(`${id} label:nth-of-type(${i})`,()=>p.click(`${id} label:nth-of-type(${i})`));
  for(const [s,v] of [['#which','nifty_it'],['#which','nifty_retail'],['#which','nifty_nbfc'],['#which2','nifty_smallcap_250'],['#which2','nifty_50'],['#which3','Nifty 1000'],['#which3','Midcap 150']])await press(s,()=>p.selectOption(s,v));
  
+ await p.click('#kind label:nth-of-type(1)');
+ for(const [t,k] of [['medicine',2],['nifty 500',0],['zzz',0],['',147]]){await press('#find',()=>p.fill('#find',t));const r=await p.evaluate(()=>document.querySelectorAll('.ll tr.r').length);if(k&&r!==k||t==='zzz'&&r){bad++;console.log(w,'find',t,r)}}
  for(const i of [2,5,8,10])await press(`.ll thead th:nth-child(${i})`,()=>p.evaluate(i=>document.querySelector(`.ll thead th:nth-child(${i}) button`).click(),i));
  for(const s of ['#sizes>.it:nth-child(2)>summary','#stylerows>.it:nth-child(2)>summary','#yardpic>summary'])await press(s,()=>p.click(s));await p.evaluate(()=>document.querySelector('#yardpic').open=true);await p.waitForTimeout(100);
  for(let i=0;i<await p.evaluate(()=>document.querySelectorAll('.figs').length);i++){await p.evaluate(i=>document.querySelectorAll('.figs')[i].setAttribute('data-n',i),i);if(await p.evaluate(i=>document.querySelectorAll('.figs')[i].getBoundingClientRect().height>0,i))await press(`.figs[data-n="${i}"]`,()=>p.click(`.figs[data-n="${i}"]`))}
