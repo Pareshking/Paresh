@@ -9,7 +9,7 @@ Three designers each make a rival sample. The user picks parts from the three; t
 1. `work/theme/THEME.md` first, then `work/theme/src/` (copy what you need into your folder, write nothing there). The look is settled: you compete on content, order, and which picture answers which question. No colour or font size of your own. Blue is the market, orange the list, **no colour for gain or loss** (a minus sign and the side of the line say it), **dashed = worked out afterwards, never recorded**.
 2. The final Dashboard: `stage6/computer/01.png`, `stage6/computer/09.png`, `stage6/phone/14.png`, words in `market_step3/dashboard_text.txt`. Do not tell the same thing again; a figure on both must be the same.
 3. The finished Market page, the nearest relative of yours: `work/market_page/shots/`. A reader must feel at home between the three.
-4. `pf_ac_step3/approved.json`, entries of the Portfolio page: **the only place your figures and sentences may come from.** Read first what no one may write.
+4. `work/pf_statistician/approved.json`: **the only place your figures and sentences may come from.** Read first what no one may write.
 5. `work/pf_fund_manager/one_table.md`: the specialists' questions in their order. Where the statistician differs, he is right.
 
 ## What must have a place
@@ -30,6 +30,6 @@ Three designers each make a rival sample. The user picks parts from the three; t
 
 ## Deliver, in your own folder
 
-`sample.html` (opens from disk) · `shots/` as for Market: `computer.png`, `phone.png`, both `_open`, and the closed ones cut into screens (1440 x 900, 390 x 844), device scale factor 2 · `notes.md`, at most 4 KB: the idea in three sentences; one table with a row for each question and each of the user's parts, where it stands and what kind of picture; what touching each chart gives; what you are least sure of · a script that compares every printed figure with `approved.json`: none may differ.
+`sample.html` (opens from disk) · `shots/` as for Market: `computer.png`, `phone.png`, both `_open`, and the closed ones cut into screens (1440 x 900, 390 x 844), device scale factor 2 · `notes.md`, at most 4 KB: the idea in three sentences; one table with a row for each question and each of the user's parts, where it stands and what kind of picture; what touching each chart gives; what you are least sure of · a script that compares every printed figure with that file: none may differ.
 
 Look at your own pictures twice, critically, and mend what you see. About 40 commands, each under a minute, at most two browsers at a time; save early. No git, no other agents. Reply in at most ten lines: the idea, the strongest section, the weakest, what you left out.

@@ -20,9 +20,34 @@
 | 9b | "It has told nothing about the next month" | none | 750 since 2021: sectors ahead over six months did 0.55 points better the next month; first half 1.13, second −0.03 | **true if reworded** | "It did not hold: better in the first half of the 60 months, nothing in the second. The rule does not use it." |
 | 10 | Financials 40% in January, none in April; capital goods 40% May to July, 13% now | same | the same (financials 40% in February too; healthcare 5% in January, 23% now) | **true** | Worked-out months to September. No sector may pass 40% on list day, and two did reach it |
 | 11 | "Trading: ₹1.7 lakh on ₹1 crore since January, counted. Tax is not: of every ₹100 gained about ₹11 would be due so far and about ₹22 if all were sold." | +49%, +43% | 1.69 lakh; +48.7% and +42.8%; 10.7 and 21.6 of 100 | **true if reworded** | 20% on short-term gains, section 196 of the Income-tax Act, 2025, and 4% cess, Finance Act, 2026 (text and commentary read, not the Gazette). Every sale came within a year. For someone with no other gains, no surcharge, who carries January to March's loss of ₹7.1 lakh forward. In rupees per ₹100, never as "+49%": that joins both kinds of months |
-| 12 | "At a tenth of a usual day's trading everyone who follows the list can sell in one day up to about ₹21 crore together; one share decides, Madhya Bharat, ₹9.7 crore a day." At ₹100 crore 5 days; smaller companies about ₹5 crore | 21; 5; 5 | 21.1 (20 days), **30.1 (60 days)**; 5 days; 5.4 (Kabra Extrusion, ₹3.1 crore a day), 19 days at ₹100 crore | **true if reworded** | Say "₹21 to 30 crore, by the weeks one counts". The tenth is a rule of thumb. The middle share alone could take ₹155 to 180 crore. In a bad week trading dries up |
+| 12 | "At a tenth of a usual day's trading everyone who follows the list can sell in one day up to about ₹21 crore together; one share decides, Madhya Bharat, ₹9.7 crore a day." At ₹100 crore 5 days; smaller companies about ₹5 crore | 21; 5; 5 | 21.1 (20 days), **30.1 (60 days)**; 5 days; 5.4 (Kabra Extrusion, ₹3.1 crore a day), 19 days at ₹100 crore | **true if reworded** | Say "₹21 to 30 crore, by the weeks one counts". The tenth is a rule of thumb. The middle share alone could take ₹155 to 180 crore. In a bad week trading dries up. At the year's twelve lists the same sum gave ₹19 to 104 crore: it moves with one share |
 | 14 | 30 September +7.0% (+7.2%), 30 October +11.8% (+8.1%), 30 November +3.0% (−3.0%) | same | 7.02/7.21, 11.77/8.08, 3.04/−2.98 | **true** | Three starts inside three months: no pattern |
 | 15 | The Nifty 1000 list shares 14 of 20; the smaller-companies list none, −5.7% and −1.9% in its two live months | same | 14, 0; −5.72, −1.86 against +0.2 and +11.4 | **true** | The Nifty 1000 list has one live month: +8.2% against +9.7% |
-| 16 | 312 prices match the exchange; ten of eleven months rebuild to 0.003 points; January to August worked out again four times (+38.7% to +44.2%) | same | 299 as printed, 13 after a split or demerger; ten within 0.003, October 0.23 | **true if reworded** | The steps were 38.7, 45.2, 45.1, 45.1 and 44.2: say "between +38.7% and +45.2%, now +44.2%". All on 1 October |
+| 16 | 312 prices match the exchange; ten of eleven months rebuild to 0.003 points; January to August worked out again four times (+38.7% to +44.2%) | same | 299 as printed, 13 after a split, bonus or demerger (Vedanta's four lines by a factor 3% off today's price file, the same on each, so no gain changes); ten within 0.003, October 0.23 | **true if reworded** | The steps were 38.7, 45.2, 45.1, 45.1 and 44.2: say "between +38.7% and +45.2%, now +44.2%". All on 1 October |
 | 16b | Bought one day earlier the old rule made 24.6% a year instead of 18.5% | same | the engine's | **true** | Never as "old rule against new" |
 | D | "The list never goes to cash" | never | new rule, engine, 60 lists: usually 0, in 8 of 10 under 4%, most 12.4% (February 2024) | **true if reworded** | "It never moves to cash because of the market; between the resets of March and September a little can lie idle, at most 12% so far." |
+
+## What no one may write on this page
+
+1. One figure for 2026, or one unbroken line: nine months were worked out afterwards, two are recorded, December runs.
+2. "January's list left alone made +8%." It made 14.9% to 24 December (6.6% to 30 September). And never 2026 alone: in 2023, 2024 and 2025 the list left alone did better, and the rules were ahead in only 17 of 49 one-year stretches.
+3. "About 6 in 10 months ahead is usual": 18 of 25, then 10 of 25.
+4. That 2026 beat all 2,000 random lists, without "in 2025 nearly all of them beat it" and "over all five years better than 71 of 100".
+5. "In October it fell on its own": the average of the 750 shares lost 7.5%.
+6. That held against sold explains the result, or that sold shares show mistakes: the split is made by the rule.
+7. The old rule's past beside the new rule's without names. Record: old rule to the list of 1 December. Dashboard's years and fall: the rule in force from 30 December.
+8. The gain with tax off as a percentage, or any tax figure without the rate, the year of the law and "no other gains".
+9. A sector's place as a hint about next month, or media as the strongest sector (eight companies).
+10. "Never goes to cash" without the 12% of February 2024.
+11. A share's gain since purchase beside "stays" or "leaves"; or as what the list earned with it.
+12. "Recovered faster than the index" from two falls: two cases.
+
+## What I did not check
+
+- Dividends: in neither side of any figure here.
+- Broker, exchange and stamp charges beyond the 0.15% a side; whether 0.15% is right for the thinnest shares.
+- The tax law in the Gazette: the official page refused; I read the section's text and commentary elsewhere. Surcharge is left out.
+- Sector strength on the Nifty 500 before 2021 (run not finished). Today's sector labels are used for past months.
+- The table for Actions: a colleague's.
+- The engine's code beyond my earlier check: "my engine" is the site's engine on the record's settings; the 2,000 random lists, the falls, sectors, tax and selling days are my own code.
+- Figures after the close of 24 December.
