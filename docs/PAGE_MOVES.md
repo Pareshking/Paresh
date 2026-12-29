@@ -5,7 +5,7 @@ One row per item that leaves the Dashboard, or whose detail does. Item numbers: 
 every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing leaves the Dashboard before its row reads "live".**
 "There today" was read in the code on 29 December, not on the live site.
 
-## From the Dashboard (25 rows: 5 there already, 20 need work)
+## From the Dashboard (27 rows: 5 there already, 22 need work)
 
 | To | # | What arrives | There today | To do | State |
 |---|---|---|---|---|---|
@@ -34,6 +34,8 @@ every page's present sections: [PAGE_INVENTORY](PAGE_INVENTORY.md). **Nothing le
 | **Indices** | 34 | Yesterday's move of five indices | No | Build | |
 | | 35 | Price against profit, place a month and 3 months ago | Yes | | |
 | | 36 | Leading and trailing style | Yes | | |
+| **Guide** | new | "It was ₹38 once. Can it go back?" (Vodafone Idea: a low price is not a cheap share), added to Design D | No | Build; until live it stays on the Dashboard | |
+| **Backtest** | new | "When have strong shares led?", added to Design D | No | Build with S343; until live it stays on the Dashboard | |
 
 **Goes for good** (user, 29 Dec): 23, "4 point to a stronger month".
 
@@ -75,7 +77,7 @@ Checked on every page at step 8 and on all pages together before release day, by
 
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | | |
+| Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
 | Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | | | | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
@@ -90,7 +92,7 @@ Checked on every page at step 8 and on all pages together before release day, by
 
 **After the last page's design:** weigh S355, a page of live statistics from all the data held. Until then, every approved fact no page took is kept for it in the S350 archive.
 
-The user chose Design D on 29 December ("D is my choice"), while its repairs were being made; they were finished the same day (step 6). Step 7 gets its date when the user has seen the whole page, phone and computer, and says yes. The phone's "Today" and "The list" parts were tried by the user on their own phone the same day: "Mobile page checked and found OK".
+The user chose Design D on 29 December ("D is my choice"), while its repairs were being made; they were finished the same day (step 6). Step 7: the user said "Dashboard final" the same day, asked whether it is final with "It was ₹38 once" going to the Guide and "When have strong shares led?" to Backtest. Both stay on the page until their new places are live. The phone's "Today" and "The list" parts were tried by the user on their own phone the same day: "Mobile page checked and found OK".
 
 **Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").
 Right after the user chooses A or D, that page gets a layout drawn for a phone, before any layout of Market is drawn. One page, two layouts: figures and sentences shared, only
