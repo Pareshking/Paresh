@@ -44,6 +44,12 @@ Moving "Expect deep falls" up; taking anything out. Nothing of the page was remo
 ## The phone's tabs, 29 December, after the user's "Bottom mobile menu looks much bright" (S356)
 The tabs were white on every part, the dark one included. Now they and the slim choice of list take the colour of the part behind them (`data-on`, set by the last lines of `wire.js`), one step deeper on a light part and one step lighter on a dark one; the progress line is thinner and in the quieter text colour; the space kept free for the tabs belongs to the footer. `tone.js`: five parts, day and night mode, text at least 5.2:1. Every other check again on this build (sha256 5725b67c): no fault. Without its script the bar keeps the first part's colour.
 
+## Three wordings, 29 December (user: "yes, make these three wording changes on the Dashboard")
+1. "Middle share below its **one-year** high", and under the picture: "The first line can improve without shares rising, because a high drops out after a year. The middle share's price is 9.1% lower over 12 months." On still prices the 21% would read 17% in three months, better than the usual 18%.
+2. "its average price over **about** 200 trading days, **with recent days counting more**": the 39% shown and the sell rule use that average; the plain one gives 42%.
+3. "₹20,500 Cr, net, **counted by trading day; ₹14,600 Cr of it was new share sales**". Newspapers count by reporting day: about ₹32,000 Cr. The figure comes from `facts/facts_f.json`.
+Every check again on this build (sha256 be56ee34): 17,442 figures, none different; no picture moves; no fault at seven widths.
+
 ## Not checked
 Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must be delivered, so it cannot be bought and sold on the same day" (Sigma) is my wording of the file's "restricted, delivery-only group since 11 December": please have it confirmed.
 

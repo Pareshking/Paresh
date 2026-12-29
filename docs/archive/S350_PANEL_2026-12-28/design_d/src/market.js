@@ -2,8 +2,8 @@
 function market(v,k,L){
   const gap=v.gap,near=-D.index.below_record_pct<=5,on=v.late?longDay(v.asOf):null;
   good(v);usual(v,on);lift(k,L);ways(v,L);pe(v);
-  const q=D.foreign,bought=`\u20B9${(Math.round(q.december_crore/100)*100).toLocaleString('en-IN')}\u00a0Cr`;
-  put('flow',`From 1 to 24\u00a0December foreign investors bought Indian shares worth <b>${bought}</b>, net. From January to November they sold <b>\u20B9${(-q.january_to_november_crore/1e5).toFixed(2)} lakh\u00a0Cr</b>, net, although November was their largest buying month since 2016. ${D.noguide}`);
+  const q=D.foreign,crore=n=>`\u20B9${(Math.round(n/100)*100).toLocaleString('en-IN')}\u00a0Cr`,bought=`\u20B9${(Math.round(q.december_crore/100)*100).toLocaleString('en-IN')}\u00a0Cr`;
+  put('flow',`From 1 to 24\u00a0December foreign investors bought Indian shares worth <b>${bought}</b>, net, counted by trading day; ${crore(D.foreignNew.december_new_share_sales_crore)} of it was new share sales. From January to November they sold <b>\u20B9${(-q.january_to_november_crore/1e5).toFixed(2)} lakh\u00a0Cr</b>, net, although November was their largest buying month since 2016. ${D.noguide}`);
   put('flowShort',`${bought} bought in December, net.`);
   hang(v,k,L,near);
 }
@@ -29,12 +29,12 @@ function usual(v,on){
   put('usualOne',`${on?`On ${on}`:'Today'} <b>${f1('lows',lo.today)} of the ${lo.of}</b> shares ${on?'were':'are'} at a one-year low, against ${lo.usual} on a usual day: ${on?'':'that comes '}about one day in ten.`);
   put('fear',`The fear index is what traders pay to insure against swings. At ${f.now} it expects the Nifty 50 to end the next month within about <b>${f.range_pct}%</b> of ${on||'today'}, up or down. When it was about this low, that held about 7 times in 10.`);
   put('usualNo',`This describes ${on||'today'} and says nothing about what follows. The fear index gave no warning before past falls.`);
-  const NM=['Middle share below its high','Shares above 200-day average',`New one-year lows, of ${lo.of} shares`,'','The fear index'],fm=(i,x)=>i<2?x+'%':i>2?x.toFixed(1):String(x),
+  const NM=['Middle share below its <span style="white-space:nowrap">one-year</span> high','Shares above 200-day average',`New one-year lows, of ${lo.of} shares`,'','The fear index'],fm=(i,x)=>i<2?x+'%':i>2?x.toFixed(1):String(x),
     /* marks stand at the unrounded value where we hold it; the print is rounded */exact=[[D.middle],[D.fix.above200.now,D.fix.above200.usual]],A=(i,j,q)=>exact[i]?.[j]??q,worseHigh=i=>i!==1;
   const line=(i,first)=>{const[,a,u,,lw,hi,from]=Q[i],at=q=>{const s=(q-lw)/(hi-lw);return Math.max(1,Math.min(99,8+84*(worseHigh(i)?1-s:s)))},[L,R]=worseHigh(i)?[hi,lw]:[lw,hi],X=at(A(i,0,a)).toFixed(1),U=at(A(i,1,u)).toFixed(1);
     return `<li><p class="un">${NM[i]}<small>since ${from.replace(/([A-Z][a-z]{2})[a-z]*/,'$1')}</small></p><div class="ut num"><b style="--x:${X}%"><span>${first?(on?day(v.asOf):'today')+' ':''}${f1(['mid_below','above200','lows','','fear'][i],fm(i,a))}</span></b><i class="dia" style="left:${X}%"></i><i class="tk" style="left:${U}%"></i><em style="--x:${U}%"><span>${first?'usual ':''}${fm(i,u)}</span></em><small class="lo">${fm(i,L)}</small><small class="hi">${fm(i,R)}</small></div></li>`};
   const group=(t,l,r,a)=>`<div class="ug"><h3>${t}</h3><p class="sides" aria-hidden="true"><span>${ico('left')}${l}</span><span>${r}${ico('right')}</span></p><ul class="us" aria-label="${t}: ${on||'today'} beside a usual day">${a.map((i,j)=>line(i,!j)).join('')}</ul></div>`;
-  $('#c-usual').innerHTML=group('Weaker than usual','weaker','stronger',[0,1,2])+group('Calmer than usual','more fear','calmer',[4])+howto(`8 days in 10 lie in the grey bar. Blue mark: ${on||'today'}. Upright line: a usual day.`);
+  $('#c-usual').innerHTML=group('Weaker than usual','weaker','stronger',[0,1,2])+group('Calmer than usual','more fear','calmer',[4])+howto(`8 days in 10 lie in the grey bar. Blue mark: ${on||'today'}. Upright line: a usual day. The first line can improve without shares rising, because a high drops out after a year. The middle share\u2019s price is ${un(D.ways12.middle)} ${D.ways12.middle<0?'lower':'higher'} over 12 months.`);
 }
 /* ---------- sizes: twin bars, the list beside the market, for the money and for the move ---------- */
 function lift(k,L){

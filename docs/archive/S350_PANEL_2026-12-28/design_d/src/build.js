@@ -3,8 +3,8 @@
 const fs=require('fs'),path=require('path');
 const here=__dirname,out=path.join(here,'..','dashboard.html'),W=path.join(here,'../../..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(W,p),'utf8'));
-const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
-const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts].map(f=>[f.id,f]));
+const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),G=read('stage6/facts_f.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
+const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts,...G.facts].map(f=>[f.id,f]));
 const S=(id,k)=>k?F[id].series[k]:F[id].series, V=id=>F[id].values;
 const col=(s,names)=>{const ix=names.map(n=>{const i=s.columns.indexOf(n);if(i<0)throw Error('no column '+n);return i});return s.rows.map(r=>ix.map(i=>r[i]))};
 const by=(s,names)=>Object.fromEntries(col(s,names).map(r=>[r[0],r.slice(1)]));
@@ -56,7 +56,7 @@ const D={
   dots:{v:V('index_hides_the_middle_share'),rows:S('index_hides_the_middle_share','shares_by_distance_from_own_high').rows},hiu:V('usual_distance_from_high'),again:V('recovered_index_picture'),bargain:V('beaten_down_shares'),
   ways12:V('market_three_ways').nifty_500['12m'],liveFall:V('live_fall'),micro_year:V('giants_carried_the_rise')['250 micro'].one_year,smallPct:[small.small_and_micro_pct_of_list,small.small_and_micro_pct_of_market],
   pe:col(S('data_valuations'),['date','Nifty 500']),pev:V('data_valuations')['Nifty 500'],
-  foreign:V('foreign_money_by_trading_day'),noguide:F.foreign_buying_no_guide.sentence,
+  foreign:V('foreign_money_by_trading_day'),foreignNew:V('foreign_december_split'),noguide:F.foreign_buying_no_guide.sentence,
   deep:S('expect_a_deep_fall','below_high_weekly').rows,deepv:V('deep_fall_points'),deepLive:S('deep_fall_points','live_below_high_weekly').rows,rupees:V('deep_fall_in_rupees'),
   bet:V('one_bet_in_a_bad_month'),
   waits:col(S('long_waits','behind_best_lead_month_ends'),['month','total_market_new_rule_pct','strongest_50_pct']).filter(r=>(r[2]!=null||r[1]!=null)&&r[0]<='2026-09'),wv:V('long_waits'),wn:V('long_waits_note'),
