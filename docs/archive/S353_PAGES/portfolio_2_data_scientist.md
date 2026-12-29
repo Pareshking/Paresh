@@ -2,6 +2,8 @@
 
 Finished 29 December 2026. Fifteen items, best first; three short lists at the end. Code in `code/` (eng.py holds the rules).
 
+**To print, use `data/portfolios/facts.md`:** since 29 December it holds the years 2022 to 2026 from the site's own engine (2025: -23% old rule, -21% new, after tax, average of five review days). My yearly figures below (2025: -27%) are a private rebuild at one review day, before tax.
+
 **How I tested.** I rebuilt the ranking from the closes (score weights 10/30/30/20/10 % for 1/3/6/9/12 months, each capped at 3 standard deviations; it matches the ranking file to 0.005 points) and ran the written rules. My months match the published record closely (Jan to Nov 2026: correlation 0.998; +55% to 1 December against the record's +51%). So I can run the *same rules* on other lists, other days and other years. All figures marked "my run" come from that, after the 0.3% cost, with the index members of each date. They are not the site's record.
 
 Costs: the site's daily file takes 0.15% of every rupee bought and 0.15% of every rupee sold, i.e. 0.3% for a purchase and its sale (seen on the day after each switch). My runs use the same.
