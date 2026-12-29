@@ -73,7 +73,7 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | | | |
-| Market | | | | | | | | |
+| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | | | | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
 | Indices | | | | | | | | |
