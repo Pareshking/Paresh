@@ -1,6 +1,6 @@
 # Stock page, step 4: three samples and the coordinator's recommended mix (29 December 2026)
 
-Samples: [1, the price line as spine](samples/stock_sample_1.html), [2, five questions first](samples/stock_sample_2.html), [3, the company first](samples/stock_sample_3.html) (`?co=ITC`, `?co=RATNAVEER`; notes beside them). **Waits for the user.**
+Samples: [1, the price line as spine](samples/stock_sample_1.html), [2, five questions first](samples/stock_sample_2.html), [3, the company first](samples/stock_sample_3.html) (`?co=ITC`, `?co=RATNAVEER`; notes beside them). **Approved** (user, 29 December: "yes, approve the stock page mix and drop those two sentences").
 
 | Part | From | Why |
 |---|---|---|
@@ -27,6 +27,4 @@ Samples: [1, the price line as spine](samples/stock_sample_1.html), [2, five que
 2. Ratnaveer, 12 months: 93.5 (approved list) or 92.7 (its price file): the statistician settles which.
 3. The weekly line of the place ends at 1st for Sai Life where the held place is 4th: rebuilt places are marked, or the held days only.
 
-**For the user**
-1. The mix, or one sample as it is.
-2. Two sentences go: "19 shares as calm as Sai Life later fell 53%" and "the market explains 10 of 100 of its moves" (both hard to read and easy to take for a forecast).
+**Decided by the user:** the mix as above; the two sentences ("19 shares as calm as Sai Life later fell 53%", "the market explains 10 of 100 of its moves") go. Next: step 5, today's page seen, before the combined page is drawn; after the usage reset of 02:40 (user: "no new task for now").
