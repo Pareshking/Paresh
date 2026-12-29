@@ -73,6 +73,12 @@ User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pag
 | Data | | | | | | | | |
 | Guide | | | | | | | | |
 
+**Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").
+Right after the user chooses A or D, that page gets a layout drawn for a phone, before any layout of Market is drawn. One page, two layouts: figures and sentences shared, only
+the layout and the chart drawings differ. Charts edge to edge and tall, a chart opens full screen, five shares first (or every share marked sell or watch), buttons in
+thumb's reach. **A long scroll is fine** (user). **Three tabs at the bottom, Today, The list, The market, kept to the left:** the host's badge and profile picture cover the
+right 137 of 390 px, 46 px high, measured on the live site 29 Dec, so the tabs have the left 250 px. Every later page follows this phone layout.
+
 The Dashboard went first and took one more round (A, then A again, then D against A). **Backtest is the one exception:** the user approved its design on 28 December
 (S343); it is built after 5 January in the chosen look. No step runs on 30 or 31 December. Nothing is built before the freeze read of 5 January.
 
