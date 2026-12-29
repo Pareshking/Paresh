@@ -16,6 +16,10 @@
    "\"Always fully invested\"",
    "\"Earlier\" places without their day: 23 November 2026",
    "Today's places as the reason for the arrivals of 1 December",
+   "\"Room\" as how far a price stands above a line: always \"can fall x% before\" (Sigma 4.5%, Cupid 7.2%)",
+   "What the live page prints as \"what swaps have added so far\" (+2.7 / -0.6, +10.1 / +2.4): it joins worked-out and live months and counts the first list as swaps (AC26)",
+   "Any \"how often\" for the Nifty 1000 or smaller companies list",
+   "A headline that states tomorrow's plan as done (\"1 sell and 1 buy at the 30 Dec check\")",
    "Any website or data vendor by name"
   ],
   "words": "exits = shares that leave the model's list; arrivals = shares that come in",
@@ -396,7 +400,7 @@
    "evenings": [
     "ordinary"
    ],
-   "sentence": "What does a place mean? Three evenings before a check, of 100 shares in the first 40 places 3 left; from 41st to 60th 13; from 61st to 75th 24; from 76th to 90th 41. Of 100 with less than 5% of room above a price line 31 left, with more than 10% 5.",
+   "sentence": "What does a place mean? Three evenings before a check, of 100 shares in the first 40 places 3 left; from 41st to 60th 13; from 61st to 75th 24; from 76th to 90th 41. Of 100 that could fall less than 5% before a price line 29 left, of those with more than 10% to fall 4.",
    "figures": {
     "by_place": [
      {
@@ -426,22 +430,22 @@
     ],
     "by_room": [
      {
-      "room_to_nearer_price_line": "under 5%",
+      "can_fall_before_the_nearer_price_line": "under 5%",
       "left": 24,
-      "cases": 77,
-      "of_100": 31
+      "cases": 84,
+      "of_100": 29
      },
      {
-      "room_to_nearer_price_line": "5 to 10%",
-      "left": 15,
-      "cases": 120,
-      "of_100": 12
+      "can_fall_before_the_nearer_price_line": "5 to 10%",
+      "left": 19,
+      "cases": 135,
+      "of_100": 14
      },
      {
-      "room_to_nearer_price_line": "over 10%",
-      "left": 33,
-      "cases": 733,
-      "of_100": 5
+      "can_fall_before_the_nearer_price_line": "over 10%",
+      "left": 29,
+      "cases": 711,
+      "of_100": 4
      }
     ],
     "already_past_a_line": {
@@ -457,7 +461,7 @@
     "data/lists/index_membership_history.json"
    ],
    "history_start": "29 Nov 2021",
-   "caution": "Place and room are two cuts of the same cases: not to be added up. A rate for many shares says little about one. Places 76 to 90: 31 in the first half, 55 in the second. Worked out afterwards; no real check has run under the new rule yet.",
+   "caution": "Place and room are two cuts of the same cases: not to be added up. The rates belong to an evening: the page must take the set of tonight's distance to the check (1, 2, 3, 5 or 10 evenings are given). A rate for many shares says little about one. Places 76 to 90: 31 in the first half, 55 in the second. Worked out afterwards; no real check has run under the new rule yet.",
    "series": {
     "kind": "small bars",
     "total_market_3_evenings_before": {
@@ -489,22 +493,22 @@
      ],
      "by_room": [
       {
-       "room_to_nearer_price_line": "under 5%",
+       "can_fall_before_the_nearer_price_line": "under 5%",
        "left": 24,
-       "cases": 77,
-       "of_100": 31
+       "cases": 84,
+       "of_100": 29
       },
       {
-       "room_to_nearer_price_line": "5 to 10%",
-       "left": 15,
-       "cases": 120,
-       "of_100": 12
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 19,
+       "cases": 135,
+       "of_100": 14
       },
       {
-       "room_to_nearer_price_line": "over 10%",
-       "left": 33,
-       "cases": 733,
-       "of_100": 5
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 29,
+       "cases": 711,
+       "of_100": 4
       }
      ],
      "already_past_a_line": {
@@ -542,21 +546,21 @@
      ],
      "by_room": [
       {
-       "room_to_nearer_price_line": "under 5%",
-       "left": 62,
-       "cases": 233,
-       "of_100": 27
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 63,
+       "cases": 248,
+       "of_100": 25
       },
       {
-       "room_to_nearer_price_line": "5 to 10%",
-       "left": 44,
-       "cases": 419,
-       "of_100": 11
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 52,
+       "cases": 505,
+       "of_100": 10
       },
       {
-       "room_to_nearer_price_line": "over 10%",
-       "left": 92,
-       "cases": 2643,
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 83,
+       "cases": 2542,
        "of_100": 3
       }
      ],
@@ -595,21 +599,21 @@
      ],
      "by_room": [
       {
-       "room_to_nearer_price_line": "under 5%",
+       "can_fall_before_the_nearer_price_line": "under 5%",
        "left": 10,
-       "cases": 53,
-       "of_100": 19
+       "cases": 61,
+       "of_100": 16
       },
       {
-       "room_to_nearer_price_line": "5 to 10%",
-       "left": 8,
-       "cases": 116,
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 10,
+       "cases": 140,
        "of_100": 7
       },
       {
-       "room_to_nearer_price_line": "over 10%",
-       "left": 16,
-       "cases": 733,
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 14,
+       "cases": 701,
        "of_100": 2
       }
      ],
@@ -617,6 +621,112 @@
       "left": 274,
       "cases": 317,
       "of_100": 86
+     }
+    },
+    "total_market_2_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 11,
+       "cases": 658,
+       "of_100": 2
+      },
+      {
+       "place": "41 to 60",
+       "left": 13,
+       "cases": 137,
+       "of_100": 9
+      },
+      {
+       "place": "61 to 75",
+       "left": 10,
+       "cases": 68,
+       "of_100": 15
+      },
+      {
+       "place": "76 to 90",
+       "left": 20,
+       "cases": 55,
+       "of_100": 36
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 22,
+       "cases": 69,
+       "of_100": 32
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 9,
+       "cases": 138,
+       "of_100": 7
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 23,
+       "cases": 711,
+       "of_100": 3
+      }
+     ],
+     "already_past_a_line": {
+      "left": 254,
+      "cases": 301,
+      "of_100": 84
+     }
+    },
+    "total_market_5_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 34,
+       "cases": 706,
+       "of_100": 5
+      },
+      {
+       "place": "41 to 60",
+       "left": 23,
+       "cases": 133,
+       "of_100": 17
+      },
+      {
+       "place": "61 to 75",
+       "left": 25,
+       "cases": 76,
+       "of_100": 33
+      },
+      {
+       "place": "76 to 90",
+       "left": 22,
+       "cases": 49,
+       "of_100": 45
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 29,
+       "cases": 73,
+       "of_100": 40
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 25,
+       "cases": 134,
+       "of_100": 19
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 50,
+       "cases": 757,
+       "of_100": 7
+      }
+     ],
+     "already_past_a_line": {
+      "left": 204,
+      "cases": 255,
+      "of_100": 80
      }
     },
     "total_market_10_evenings_before": {
@@ -648,21 +758,21 @@
      ],
      "by_room": [
       {
-       "room_to_nearer_price_line": "under 5%",
-       "left": 15,
-       "cases": 39,
-       "of_100": 38
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 19,
+       "cases": 44,
+       "of_100": 43
       },
       {
-       "room_to_nearer_price_line": "5 to 10%",
-       "left": 38,
-       "cases": 105,
-       "of_100": 36
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 37,
+       "cases": 124,
+       "of_100": 30
       },
       {
-       "room_to_nearer_price_line": "over 10%",
-       "left": 106,
-       "cases": 881,
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 103,
+       "cases": 857,
        "of_100": 12
       }
      ],
@@ -680,11 +790,11 @@
    "evenings": [
     "ordinary"
    ],
-   "sentence": "One of the 20 stands close to a line tonight: Sigma Advanced Systems, 50th, 4.7% above the point where it would be more than 20% below its one-year high. Next is Cupid with 7.8% of room.",
+   "sentence": "One of the 20 stands close to a line tonight: Sigma Advanced Systems, 50th, which can fall 4.5% before it is more than 20% below its one-year high. Next is Cupid, which can fall 7.2%.",
    "figures": {
     "sigma_place": 50,
-    "sigma_room_pct": 4.7,
-    "cupid_room_pct": 7.8
+    "sigma_can_fall_pct": 4.5,
+    "cupid_can_fall_pct": 7.2
    },
    "date": "2026-12-24",
    "files": [
@@ -693,148 +803,148 @@
     "data/prices/adjusted_close_2008_on.parquet"
    ],
    "history_start": "24 Dec 2026",
-   "caution": "Of 24 past cases like Sigma (41st to 60th, under 5% of room) 6 left; name the count if used.",
+   "caution": "Of 26 past cases like Sigma (41st to 60th, less than 5% to fall) 6 left; name the count if used. ONE WORDING FOR THE WHOLE SITE: \"can fall x% before\" = 1 - line / close, as on the Dashboard. The earlier 4.7% and 7.8% (how far the price stands above the line) are withdrawn.",
    "series": {
     "kind": "table, the 20",
     "rows": [
      {
       "company": "SIGMA ADVANCED SYSTEMS LTD.",
       "place": 50,
-      "room_above_20pct_line": 4.7,
-      "room_above_200_day": 37.3,
+      "can_fall_to_20pct_line": 4.5,
+      "can_fall_to_200_day": 27.2,
       "above_50_day": false
      },
      {
       "company": "Cupid Ltd.",
       "place": 5,
-      "room_above_20pct_line": 7.8,
-      "room_above_200_day": 53,
+      "can_fall_to_20pct_line": 7.2,
+      "can_fall_to_200_day": 34.6,
       "above_50_day": true
      },
      {
       "company": "Shyam Metalics and Energy Ltd.",
       "place": 58,
-      "room_above_20pct_line": 13.1,
-      "room_above_200_day": 15.7,
+      "can_fall_to_20pct_line": 11.6,
+      "can_fall_to_200_day": 13.6,
       "above_50_day": false
      },
      {
       "company": "Welspun Living Ltd.",
       "place": 45,
-      "room_above_20pct_line": 14.1,
-      "room_above_200_day": 31.5,
+      "can_fall_to_20pct_line": 12.4,
+      "can_fall_to_200_day": 23.9,
       "above_50_day": true
      },
      {
       "company": "PVR INOX Ltd.",
       "place": 33,
-      "room_above_20pct_line": 16.2,
-      "room_above_200_day": 23.7,
+      "can_fall_to_20pct_line": 13.9,
+      "can_fall_to_200_day": 19.2,
       "above_50_day": true
      },
      {
       "company": "Kotak Mahindra Bank Ltd.",
       "place": 31,
-      "room_above_20pct_line": 20.3,
-      "room_above_200_day": 16.4,
+      "can_fall_to_20pct_line": 16.9,
+      "can_fall_to_200_day": 14.1,
       "above_50_day": true
      },
      {
       "company": "Leela Palaces Hotels & Resorts Ltd.",
       "place": 12,
-      "room_above_20pct_line": 17.5,
-      "room_above_200_day": 32.1,
+      "can_fall_to_20pct_line": 14.9,
+      "can_fall_to_200_day": 24.3,
       "above_50_day": true
      },
      {
       "company": "Allied Blenders and Distillers Ltd.",
       "place": 52,
-      "room_above_20pct_line": 18,
-      "room_above_200_day": 27.4,
-      "above_50_day": true
-     },
-     {
-      "company": "Gland Pharma Ltd.",
-      "place": 32,
-      "room_above_20pct_line": 19.8,
-      "room_above_200_day": 23.6,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 21.5,
       "above_50_day": true
      },
      {
       "company": "Anand Rathi Wealth Ltd.",
       "place": 6,
-      "room_above_20pct_line": 22,
-      "room_above_200_day": 19.9,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "Gland Pharma Ltd.",
+      "place": 32,
+      "can_fall_to_20pct_line": 16.6,
+      "can_fall_to_200_day": 19.1,
       "above_50_day": true
      },
      {
       "company": "Madhya Bharat Agro Products Ltd.",
       "place": 26,
-      "room_above_20pct_line": 20.8,
-      "room_above_200_day": 27.1,
+      "can_fall_to_20pct_line": 17.2,
+      "can_fall_to_200_day": 21.3,
       "above_50_day": true
      },
      {
       "company": "Sona BLW Precision Forgings Ltd.",
       "place": 13,
-      "room_above_20pct_line": 21.1,
-      "room_above_200_day": 27.8,
+      "can_fall_to_20pct_line": 17.4,
+      "can_fall_to_200_day": 21.7,
       "above_50_day": true
      },
      {
       "company": "Greaves Cotton Ltd.",
       "place": 15,
-      "room_above_20pct_line": 22.1,
-      "room_above_200_day": 60.8,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 37.8,
       "above_50_day": true
      },
      {
       "company": "Shreeji Shipping Global Ltd.",
       "place": 3,
-      "room_above_20pct_line": 22.3,
-      "room_above_200_day": 39.8,
+      "can_fall_to_20pct_line": 18.3,
+      "can_fall_to_200_day": 28.4,
       "above_50_day": true
      },
      {
       "company": "Ather Energy Ltd.",
       "place": 7,
-      "room_above_20pct_line": 22.5,
-      "room_above_200_day": 52.3,
+      "can_fall_to_20pct_line": 18.4,
+      "can_fall_to_200_day": 34.3,
       "above_50_day": true
      },
      {
       "company": "Pearl Global Industries Ltd.",
       "place": 11,
-      "room_above_20pct_line": 22.8,
-      "room_above_200_day": 49.3,
+      "can_fall_to_20pct_line": 18.6,
+      "can_fall_to_200_day": 33,
       "above_50_day": true
      },
      {
       "company": "Sansera Engineering Ltd.",
       "place": 10,
-      "room_above_20pct_line": 24.5,
-      "room_above_200_day": 44.8,
+      "can_fall_to_20pct_line": 19.7,
+      "can_fall_to_200_day": 30.9,
       "above_50_day": true
      },
      {
       "company": "Divi's Laboratories Ltd.",
       "place": 1,
-      "room_above_20pct_line": 25,
-      "room_above_200_day": 42.5,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 29.8,
       "above_50_day": true
      },
      {
       "company": "Laurus Labs Ltd.",
       "place": 2,
-      "room_above_20pct_line": 25,
-      "room_above_200_day": 55.8,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35.8,
       "above_50_day": true
      },
      {
       "company": "Sai Life Sciences Ltd.",
       "place": 4,
-      "room_above_20pct_line": 25,
-      "room_above_200_day": 53.9,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35,
       "above_50_day": true
      }
     ]
@@ -1707,6 +1817,80 @@
    "caution": "Closes of 1 December, before 0.15% a trade. Describes the model; the box for the reader's own sum stays on the device. Rule for later checks: 5% of the whole at the last reset, or an equal part of what the exits bring if that is less.",
    "series": {
     "kind": "tables",
+    "closes_of_1_december": {
+     "came": {
+      "Pearl Global Industries Ltd.": 1522.2,
+      "Greaves Cotton Ltd.": 355.7,
+      "Kotak Mahindra Bank Ltd.": 519.7,
+      "Allied Blenders and Distillers Ltd.": 872.2,
+      "SIGMA ADVANCED SYSTEMS LTD.": 1023.6,
+      "Shyam Metalics and Energy Ltd.": 1390.2
+     },
+     "left": {
+      "Acutaas Chemicals Ltd.": 4115,
+      "SG Mart Ltd.": 868.25,
+      "Syrma SGS Technology Ltd.": 1616,
+      "Diamond Power Infrastructure Ltd.": 345.1,
+      "SKY GOLD AND DIAMONDS Ltd.": 926.6,
+      "Shilpa Medicare Ltd.": 898
+     }
+    },
+    "the_six_that_left": [
+     {
+      "company": "Acutaas Chemicals Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "59th",
+      "close_1_dec": 4115,
+      "weight_pct_on_1_dec": 4.83,
+      "whole_shares_held_for_10_lakh": 11,
+      "change_since_1_dec_pct": 10.3
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "98th",
+      "close_1_dec": 868.25,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 51,
+      "change_since_1_dec_pct": -7.6
+     },
+     {
+      "company": "Syrma SGS Technology Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "84th",
+      "close_1_dec": 1616,
+      "weight_pct_on_1_dec": 4.88,
+      "whole_shares_held_for_10_lakh": 30,
+      "change_since_1_dec_pct": 4.2
+     },
+     {
+      "company": "Diamond Power Infrastructure Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "52nd",
+      "close_1_dec": 345.1,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 130,
+      "change_since_1_dec_pct": 15.3
+     },
+     {
+      "company": "SKY GOLD AND DIAMONDS Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "1.5% below",
+      "close_1_dec": 926.6,
+      "weight_pct_on_1_dec": 4.86,
+      "whole_shares_held_for_10_lakh": 52,
+      "change_since_1_dec_pct": -3.1
+     },
+     {
+      "company": "Shilpa Medicare Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "2.0% below",
+      "close_1_dec": 898,
+      "weight_pct_on_1_dec": 4.44,
+      "whole_shares_held_for_10_lakh": 49,
+      "change_since_1_dec_pct": 6.4
+     }
+    ],
     "change_of_1_december": [
      {
       "sum": 100000,
@@ -1786,36 +1970,63 @@
     ],
     "the_20_at_their_weights_of_24_december": [
      {
-      "sum": 300000,
-      "left_over": 20817,
-      "left_over_pct": 6.9,
+      "sum": 100000,
+      "left_over": 22437,
+      "left_over_pct": 22.4,
       "whole_shares": {
-       "Allied Blenders and Distillers Ltd.": 15,
-       "Anand Rathi Wealth Ltd.": 5,
-       "Ather Energy Ltd.": 7,
-       "Cupid Ltd.": 39,
-       "Divi's Laboratories Ltd.": 1,
-       "Gland Pharma Ltd.": 4,
-       "Greaves Cotton Ltd.": 38,
-       "Kotak Mahindra Bank Ltd.": 26,
-       "Laurus Labs Ltd.": 5,
-       "Madhya Bharat Agro Products Ltd.": 71,
-       "Pearl Global Industries Ltd.": 8,
-       "PVR INOX Ltd.": 8,
-       "Sai Life Sciences Ltd.": 8,
-       "Sansera Engineering Ltd.": 3,
-       "Shreeji Shipping Global Ltd.": 15,
-       "Shyam Metalics and Energy Ltd.": 9,
-       "SIGMA ADVANCED SYSTEMS LTD.": 13,
-       "Sona BLW Precision Forgings Ltd.": 14,
-       "Leela Palaces Hotels & Resorts Ltd.": 19,
-       "Welspun Living Ltd.": 55
+       "Allied Blenders and Distillers Ltd.": 5,
+       "Anand Rathi Wealth Ltd.": 1,
+       "Ather Energy Ltd.": 2,
+       "Cupid Ltd.": 13,
+       "Divi's Laboratories Ltd.": 0,
+       "Gland Pharma Ltd.": 1,
+       "Greaves Cotton Ltd.": 12,
+       "Kotak Mahindra Bank Ltd.": 8,
+       "Laurus Labs Ltd.": 1,
+       "Madhya Bharat Agro Products Ltd.": 23,
+       "Pearl Global Industries Ltd.": 2,
+       "PVR INOX Ltd.": 2,
+       "Sai Life Sciences Ltd.": 2,
+       "Sansera Engineering Ltd.": 1,
+       "Shreeji Shipping Global Ltd.": 5,
+       "Shyam Metalics and Energy Ltd.": 3,
+       "SIGMA ADVANCED SYSTEMS LTD.": 4,
+       "Sona BLW Precision Forgings Ltd.": 4,
+       "Leela Palaces Hotels & Resorts Ltd.": 6,
+       "Welspun Living Ltd.": 18
+      }
+     },
+     {
+      "sum": 200000,
+      "left_over": 28926,
+      "left_over_pct": 14.5,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 10,
+       "Anand Rathi Wealth Ltd.": 3,
+       "Ather Energy Ltd.": 5,
+       "Cupid Ltd.": 26,
+       "Divi's Laboratories Ltd.": 0,
+       "Gland Pharma Ltd.": 2,
+       "Greaves Cotton Ltd.": 25,
+       "Kotak Mahindra Bank Ltd.": 17,
+       "Laurus Labs Ltd.": 3,
+       "Madhya Bharat Agro Products Ltd.": 47,
+       "Pearl Global Industries Ltd.": 5,
+       "PVR INOX Ltd.": 5,
+       "Sai Life Sciences Ltd.": 5,
+       "Sansera Engineering Ltd.": 2,
+       "Shreeji Shipping Global Ltd.": 10,
+       "Shyam Metalics and Energy Ltd.": 6,
+       "SIGMA ADVANCED SYSTEMS LTD.": 8,
+       "Sona BLW Precision Forgings Ltd.": 9,
+       "Leela Palaces Hotels & Resorts Ltd.": 13,
+       "Welspun Living Ltd.": 36
       }
      },
      {
       "sum": 500000,
-      "left_over": 17493,
-      "left_over_pct": 3.5,
+      "left_over": 17122,
+      "left_over_pct": 3.4,
       "whole_shares": {
        "Allied Blenders and Distillers Ltd.": 26,
        "Anand Rathi Wealth Ltd.": 9,
@@ -1823,7 +2034,7 @@
        "Cupid Ltd.": 65,
        "Divi's Laboratories Ltd.": 2,
        "Gland Pharma Ltd.": 7,
-       "Greaves Cotton Ltd.": 63,
+       "Greaves Cotton Ltd.": 64,
        "Kotak Mahindra Bank Ltd.": 43,
        "Laurus Labs Ltd.": 9,
        "Madhya Bharat Agro Products Ltd.": 119,
@@ -1841,7 +2052,7 @@
      },
      {
       "sum": 1000000,
-      "left_over": 23745,
+      "left_over": 24312,
       "left_over_pct": 2.4,
       "whole_shares": {
        "Allied Blenders and Distillers Ltd.": 52,
@@ -1850,7 +2061,7 @@
        "Cupid Ltd.": 130,
        "Divi's Laboratories Ltd.": 4,
        "Gland Pharma Ltd.": 14,
-       "Greaves Cotton Ltd.": 127,
+       "Greaves Cotton Ltd.": 128,
        "Kotak Mahindra Bank Ltd.": 87,
        "Laurus Labs Ltd.": 18,
        "Madhya Bharat Agro Products Ltd.": 239,
@@ -1858,7 +2069,7 @@
        "PVR INOX Ltd.": 29,
        "Sai Life Sciences Ltd.": 28,
        "Sansera Engineering Ltd.": 10,
-       "Shreeji Shipping Global Ltd.": 51,
+       "Shreeji Shipping Global Ltd.": 50,
        "Shyam Metalics and Energy Ltd.": 32,
        "SIGMA ADVANCED SYSTEMS LTD.": 44,
        "Sona BLW Precision Forgings Ltd.": 49,
@@ -1868,7 +2079,7 @@
      },
      {
       "sum": 2500000,
-      "left_over": 20627,
+      "left_over": 19746,
       "left_over_pct": 0.8,
       "whole_shares": {
        "Allied Blenders and Distillers Ltd.": 130,
@@ -1877,8 +2088,8 @@
        "Cupid Ltd.": 326,
        "Divi's Laboratories Ltd.": 11,
        "Gland Pharma Ltd.": 36,
-       "Greaves Cotton Ltd.": 319,
-       "Kotak Mahindra Bank Ltd.": 218,
+       "Greaves Cotton Ltd.": 320,
+       "Kotak Mahindra Bank Ltd.": 219,
        "Laurus Labs Ltd.": 47,
        "Madhya Bharat Agro Products Ltd.": 599,
        "Pearl Global Industries Ltd.": 74,
@@ -1922,7 +2133,7 @@
      },
      {
       "company": "Gland Pharma Ltd.",
-      "weight_pct": 4.89,
+      "weight_pct": 4.88,
       "close": 3362.1
      },
      {
@@ -1967,7 +2178,7 @@
      },
      {
       "company": "Shreeji Shipping Global Ltd.",
-      "weight_pct": 4.79,
+      "weight_pct": 4.78,
       "close": 938.3
      },
      {
@@ -1982,17 +2193,17 @@
      },
      {
       "company": "Sona BLW Precision Forgings Ltd.",
-      "weight_pct": 4.78,
+      "weight_pct": 4.79,
       "close": 973.95
      },
      {
       "company": "Leela Palaces Hotels & Resorts Ltd.",
-      "weight_pct": 4.94,
+      "weight_pct": 4.95,
       "close": 745.7
      },
      {
       "company": "Welspun Living Ltd.",
-      "weight_pct": 4.91,
+      "weight_pct": 4.9,
       "close": 266.9
      }
     ]
@@ -2472,6 +2683,552 @@
    ],
    "history_start": "checked 28 Dec 2026",
    "caution": "The list of splits and dividends ends 11 December; later ones come from the log."
+  },
+  {
+   "id": "AC26_swaps_in_the_record",
+   "page": "actions",
+   "evenings": [
+    "after"
+   ],
+   "sentence": "In the record itself the shares that came in did better than the ones that left when it was worked out afterwards, and no better since it is live. February to September, worked out: the 64 that came in were 5.0 points ahead of the Nifty Total Market a month later, the 64 that left 0.3. The two live changes that have a month behind them, October and November: the 16 that came in were 4.5 points behind, the 16 that left 3.9.",
+   "figures": {
+    "worked_out": {
+     "came": 64,
+     "came_points": 5,
+     "left": 64,
+     "left_points": 0.3,
+     "ahead": "4 of 8 changes",
+     "t": 1.6
+    },
+    "live": {
+     "came": 16,
+     "came_points": -4.5,
+     "left": 16,
+     "left_points": -3.9,
+     "ahead": "1 of 2 changes"
+    },
+    "three_months_worked_out_only": {
+     "came": 11.5,
+     "middle_share_came": 4.5,
+     "left": 2.6,
+     "t": 1.6
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/indices/total_market_daily.csv"
+   ],
+   "history_start": "1 Feb 2026",
+   "caution": "The live page joins the two and counts the 20 of the first list (1 January) as swaps: that line may not be printed (+2.7 against -0.6, +10.1 against +2.4). Even split, neither part is more than chance; old selling rule, before costs, 21 sessions. Prefer AC6 with AC7; this one folded, or on Portfolio."
+  },
+  {
+   "id": "AC27_lines_crossed_30_november",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after"
+   ],
+   "sentence": "Why the six left on 30 November: Acutaas (59th), Diamond Power (52nd), Syrma (84th) and SG Mart (98th) stood behind place 40; Sky Gold and Shilpa Medicare had closed below their 50-day average.",
+   "figures": {
+    "place_line": 4,
+    "average_line": 2
+   },
+   "date": "2026-11-30",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2026",
+   "caution": "The old lines. By the new ones only SG Mart (98th) would have been past a line that evening. Places as the record has them; mine agree but for Syrma (85th).",
+   "series": {
+    "kind": "table",
+    "rows": [
+     {
+      "company": "Acutaas Chemicals Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "59th",
+      "close_1_dec": 4115,
+      "weight_pct_on_1_dec": 4.83,
+      "whole_shares_held_for_10_lakh": 11,
+      "change_since_1_dec_pct": 10.3
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "98th",
+      "close_1_dec": 868.25,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 51,
+      "change_since_1_dec_pct": -7.6
+     },
+     {
+      "company": "Syrma SGS Technology Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "84th",
+      "close_1_dec": 1616,
+      "weight_pct_on_1_dec": 4.88,
+      "whole_shares_held_for_10_lakh": 30,
+      "change_since_1_dec_pct": 4.2
+     },
+     {
+      "company": "Diamond Power Infrastructure Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "52nd",
+      "close_1_dec": 345.1,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 130,
+      "change_since_1_dec_pct": 15.3
+     },
+     {
+      "company": "SKY GOLD AND DIAMONDS Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "1.5% below",
+      "close_1_dec": 926.6,
+      "weight_pct_on_1_dec": 4.86,
+      "whole_shares_held_for_10_lakh": 52,
+      "change_since_1_dec_pct": -3.1
+     },
+     {
+      "company": "Shilpa Medicare Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "2.0% below",
+      "close_1_dec": 898,
+      "weight_pct_on_1_dec": 4.44,
+      "whole_shares_held_for_10_lakh": 49,
+      "change_since_1_dec_pct": 6.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC28_nifty_1000_tonight",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Nifty 1000 list, if it were decided tonight: two would leave, Raymond (22.7% below its one-year high) and Filatex (113th); Sai Life Sciences (4th) and Standard Engineering (5th) would come in. Not decided yet. Nearest to leaving after them: Steel Strips Wheels, which can fall 3.7%, Sigma, 4.5%, and Kwality Pharmaceuticals, 84th.",
+   "figures": {
+    "leave": 2,
+    "come": 2,
+    "live_changes": 1
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/nifty_1000.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "live since 2 Nov 2026",
+   "caution": "No rate of this kind may be printed for this list: its members are known only since October 2026. The rates of the Total Market do not stand for it. 14 of its 20 shares are also on the Total Market list. One change so far (1 December).",
+   "series": {
+    "kind": "tonight, closes of 24 December",
+    "would_leave": [
+     {
+      "company": "FILATEX INDIA LTD",
+      "line": "place",
+      "place": 113,
+      "below_high_pct": 13.5
+     },
+     {
+      "company": "RAYMOND LTD",
+      "line": "over 20% below high",
+      "place": 127,
+      "below_high_pct": 22.7
+     }
+    ],
+    "would_come_in": [
+     {
+      "company": "Sai Life Sciences Ltd.",
+      "place": 4
+     },
+     {
+      "company": "STANDARD ENGNG TCNLGY LTD",
+      "place": 5
+     }
+    ],
+    "then_in_line": [
+     {
+      "company": "Navin Fluorine International Ltd.",
+      "place": 9
+     },
+     {
+      "company": "BAAZAR STYLE RETAIL LTD",
+      "place": 10
+     },
+     {
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "place": 11
+     },
+     {
+      "company": "Sansera Engineering Ltd.",
+      "place": 12
+     },
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "place": 13
+     }
+    ],
+    "stay_least_to_fall_first": [
+     {
+      "company": "STEEL STRIPS WHEELS LTD.",
+      "place": 52,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 24.9,
+      "above_50_day": true
+     },
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "place": 61,
+      "can_fall_to_20pct_line": 4.5,
+      "can_fall_to_200_day": 27.2,
+      "above_50_day": false
+     },
+     {
+      "company": "Cupid Ltd.",
+      "place": 6,
+      "can_fall_to_20pct_line": 7.2,
+      "can_fall_to_200_day": 34.6,
+      "above_50_day": true
+     },
+     {
+      "company": "TOURISM FINANCE CORP. OF",
+      "place": 23,
+      "can_fall_to_20pct_line": 12.3,
+      "can_fall_to_200_day": 23,
+      "above_50_day": false
+     },
+     {
+      "company": "Welspun Living Ltd.",
+      "place": 57,
+      "can_fall_to_20pct_line": 12.4,
+      "can_fall_to_200_day": 23.9,
+      "above_50_day": true
+     },
+     {
+      "company": "KPL",
+      "place": 84,
+      "can_fall_to_20pct_line": 12.5,
+      "can_fall_to_200_day": 22,
+      "above_50_day": true
+     },
+     {
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "place": 15,
+      "can_fall_to_20pct_line": 14.9,
+      "can_fall_to_200_day": 24.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "place": 65,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 21.5,
+      "above_50_day": true
+     },
+     {
+      "company": "Gland Pharma Ltd.",
+      "place": 38,
+      "can_fall_to_20pct_line": 16.6,
+      "can_fall_to_200_day": 19.1,
+      "above_50_day": true
+     },
+     {
+      "company": "Anand Rathi Wealth Ltd.",
+      "place": 7,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "place": 32,
+      "can_fall_to_20pct_line": 17.2,
+      "can_fall_to_200_day": 21.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "place": 16,
+      "can_fall_to_20pct_line": 17.4,
+      "can_fall_to_200_day": 21.7,
+      "above_50_day": true
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "place": 18,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 37.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Shreeji Shipping Global Ltd.",
+      "place": 3,
+      "can_fall_to_20pct_line": 18.3,
+      "can_fall_to_200_day": 28.4,
+      "above_50_day": true
+     },
+     {
+      "company": "Ather Energy Ltd.",
+      "place": 8,
+      "can_fall_to_20pct_line": 18.4,
+      "can_fall_to_200_day": 34.3,
+      "above_50_day": true
+     },
+     {
+      "company": "KRISHANA PHOSCHEM LIMITED",
+      "place": 14,
+      "can_fall_to_20pct_line": 19,
+      "can_fall_to_200_day": 26.2,
+      "above_50_day": true
+     },
+     {
+      "company": "Laurus Labs Ltd.",
+      "place": 2,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "place": 1,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 29.8,
+      "above_50_day": true
+     }
+    ],
+    "shares_passing_both_filters": 264,
+    "shares_ranked": 1000
+   }
+  },
+  {
+   "id": "AC29_smaller_companies_tonight",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Smaller companies, if it were decided tonight: three would leave, all more than 20% below their one-year high: Ratnaveer (42% below), Spectrum Electric (26%) and Raymond (23%); Baazar Style (5th), Fine Organic (6th) and Alembic Pharma (11th) would come in. Not decided yet. Next nearest: Steel Strips Wheels and HMA Agro, each can fall 3.7%.",
+   "figures": {
+    "leave": 3,
+    "come": 3,
+    "live_changes": 2
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/smaller_companies.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/prices/recent_adjusted_close.parquet"
+   ],
+   "history_start": "live since 1 Oct 2026",
+   "caution": "No rate of this kind may be printed for this list: its members are known only since October 2026. The rates of the Total Market do not stand for it. Two changes so far. Sectors carry other names in this ranking; the 40% limit does not bind either way.",
+   "series": {
+    "kind": "tonight, closes of 24 December",
+    "would_leave": [
+     {
+      "company": "RATNAVEER PRECISION ENG L",
+      "line": "over 20% below high",
+      "place": 68,
+      "below_high_pct": 42.4
+     },
+     {
+      "company": "RAYMOND LTD",
+      "line": "over 20% below high",
+      "place": 46,
+      "below_high_pct": 22.7
+     },
+     {
+      "company": "SPECTRUM ELECTRIC IND LTD",
+      "line": "over 20% below high",
+      "place": 38,
+      "below_high_pct": 26
+     }
+    ],
+    "would_come_in": [
+     {
+      "company": "BAAZAR STYLE RETAIL LTD",
+      "place": 5
+     },
+     {
+      "company": "FINE ORGANIC IND. LTD.",
+      "place": 6
+     },
+     {
+      "company": "ALEMBIC PHARMA LTD",
+      "place": 11
+     }
+    ],
+    "then_in_line": [
+     {
+      "company": "BLS E-SERVICES LIMITED",
+      "place": 13
+     },
+     {
+      "company": "SYNCOM FORMU (I) LTD",
+      "place": 15
+     },
+     {
+      "company": "CHEMPLAST SANMAR LIMITED",
+      "place": 19
+     },
+     {
+      "company": "MACPOWER CNC MACHINES LTD",
+      "place": 20
+     },
+     {
+      "company": "SANGAM (INDIA) LTD",
+      "place": 21
+     }
+    ],
+    "stay_least_to_fall_first": [
+     {
+      "company": "STEEL STRIPS WHEELS LTD.",
+      "place": 20,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 24.9,
+      "above_50_day": true
+     },
+     {
+      "company": "HMA AGRO INDUSTRIES LTD",
+      "place": 34,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 26.8,
+      "above_50_day": true
+     },
+     {
+      "company": "FILATEX INDIA LTD",
+      "place": 41,
+      "can_fall_to_20pct_line": 7.5,
+      "can_fall_to_200_day": 20,
+      "above_50_day": false
+     },
+     {
+      "company": "KDDL LIMITED",
+      "place": 53,
+      "can_fall_to_20pct_line": 9.7,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "KABRAEXTRUSION",
+      "place": 14,
+      "can_fall_to_20pct_line": 10.7,
+      "can_fall_to_200_day": 29,
+      "above_50_day": true
+     },
+     {
+      "company": "AMIR CHAND JAG KUM (E) L",
+      "place": 8,
+      "can_fall_to_20pct_line": 11.9,
+      "can_fall_to_200_day": 22.7,
+      "above_50_day": true
+     },
+     {
+      "company": "TOURISM FINANCE CORP. OF",
+      "place": 9,
+      "can_fall_to_20pct_line": 12.3,
+      "can_fall_to_200_day": 23,
+      "above_50_day": false
+     },
+     {
+      "company": "RAGHAV PRODUCTIVITY ENH L",
+      "place": 23,
+      "can_fall_to_20pct_line": 13.8,
+      "can_fall_to_200_day": 25.7,
+      "above_50_day": true
+     },
+     {
+      "company": "SHUKRA MEDTECH LIMITED",
+      "place": 6,
+      "can_fall_to_20pct_line": 14.2,
+      "can_fall_to_200_day": 42.1,
+      "above_50_day": true
+     },
+     {
+      "company": "ORIENT HOTELS LTD",
+      "place": 32,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 17.3,
+      "above_50_day": true
+     },
+     {
+      "company": "NITIN SPINNERS LIMITED",
+      "place": 15,
+      "can_fall_to_20pct_line": 15.5,
+      "can_fall_to_200_day": 21.1,
+      "above_50_day": true
+     },
+     {
+      "company": "SBC EXPORTS LIMITED",
+      "place": 1,
+      "can_fall_to_20pct_line": 15.8,
+      "can_fall_to_200_day": 34.9,
+      "above_50_day": true
+     },
+     {
+      "company": "ALIVUS LIFE SCIENCES LTD",
+      "place": 31,
+      "can_fall_to_20pct_line": 16.9,
+      "can_fall_to_200_day": 15.8,
+      "above_50_day": true
+     },
+     {
+      "company": "GRETEX CORPORATE SERVICES",
+      "place": 2,
+      "can_fall_to_20pct_line": 16.7,
+      "can_fall_to_200_day": 30.8,
+      "above_50_day": true
+     },
+     {
+      "company": "BLISS GVS PHARMA LTD",
+      "place": 11,
+      "can_fall_to_20pct_line": 17.9,
+      "can_fall_to_200_day": 29.8,
+      "above_50_day": true
+     },
+     {
+      "company": "KRISHANA PHOSCHEM LIMITED",
+      "place": 7,
+      "can_fall_to_20pct_line": 19,
+      "can_fall_to_200_day": 26.2,
+      "above_50_day": true
+     },
+     {
+      "company": "STANDARD ENGNG TCNLGY LTD",
+      "place": 3,
+      "can_fall_to_20pct_line": 19.3,
+      "can_fall_to_200_day": 44,
+      "above_50_day": true
+     }
+    ],
+    "shares_passing_both_filters": 100,
+    "shares_ranked": 405
+   }
+  },
+  {
+   "id": "AC30_ratnaveer_stuck",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check",
+    "after"
+   ],
+   "sentence": "A share can leave the list on paper before anyone can sell it. Ratnaveer fell from 514.55 to 296.45 in three sessions, 42%, and closed at its lowest allowed price each time; on 23 and 24 December it traded at that one price all day.",
+   "figures": {
+    "fall_pct": -42.4,
+    "sessions": 3,
+    "all_day_at_one_price": 2,
+    "change_since_1_dec_pct": -33.3
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/raw_daily_2010_on.parquet",
+    "data/portfolios/holdings_december_2026.csv"
+   ],
+   "history_start": "22 to 24 Dec 2026",
+   "caution": "Smaller companies list. The model books the close of 31 December whether or not a sale is possible: say so beside it. No reason for the fall is in our files: do not guess one."
   }
  ]
 }
