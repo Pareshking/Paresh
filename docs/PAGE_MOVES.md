@@ -87,7 +87,7 @@ functionality in remaining pages"; S357). On every new page:
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
-| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | | | | | | |
+| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | 29 Dec: [the one table](archive/S353_PAGES/market_3_fund_manager.md), [verdicts](archive/S353_PAGES/market_3_statistician_verdicts.md), [approved facts](archive/S353_PAGES/market_3_statistician_approved.json), [rules](archive/S353_PAGES/market_3_statistician_rules.json) | | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
 | Indices | | | | | | | | |
@@ -98,6 +98,12 @@ functionality in remaining pages"; S357). On every new page:
 | Configuration | | | | | | | | |
 | Data | | | | | | | | |
 | Guide | | | | | | | | |
+
+**Three wordings of the final Dashboard, found by Market's statistician on 29 December; each waits for the user's yes before the page is touched:**
+
+1. "Middle share below its high" becomes "Middle share below its one-year high", and its fold adds: "This can improve without shares rising, because a high drops out after a year. Look at the middle share's price beside it: 9% lower in 12 months." On still prices the 21% would read 17% in three months, better than the usual 18%.
+2. "its average price over 200 trading days" becomes "its average price over about 200 trading days, with recent days counting more". The figure shown (39%) and the sell rule use that one; the plain average gives 42% (own count on the 750: 37.5 and 39.9).
+3. "foreign investors bought Indian shares worth ₹20,500 Cr, net" adds: "counted by trading day; ₹14,600 Cr of it was new share sales". Newspapers count by reporting day, about ₹32,000 Cr.
 
 **Market, step 2, a slip to mend on the next page:** the later three saw the data expert's question titles, and the fund manager all of its answers, before writing; the figures are each one's own. So agreement between the lists is not a second vote. On the next page the traps table is a file of its own.
 
