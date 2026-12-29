@@ -3,7 +3,10 @@
 **The rule.** Wherever the site says how many companies earn more, how fast, or what the middle company earned, profit is **net profit without other income, after tax**; banks and lenders as reported.
 It is `pat_xoi` in `scripts/screener_earnings.py`, the rule of the live Indices page since November, **with one fault mended**: where a company's tax lies outside 0 to 60% (a tax credit, a one-off), the plain
 rule gives nonsense for that company. There the figure is profit before tax without other income, less 25%. Raymond, September 2025: a one-off loss of 131 crore and tax of "-109%"; the plain rule said
-+112 crore, the business made a small loss (-13). For groups the mend changes little, for single shares it decides. **With the build in January the same mend goes into `pat_xoi`** (the live Indices figures move:
++112 crore, the business made a small loss (-13). For groups the mend changes little, for single shares it decides. **One exception, 30 December** (found by the statistician of Indices): where the mend turns a filed profit into a loss that is unlike the company (its usual quarter is a profit and the plain figure is nearer to it), the plain
+figure stands (net profit less other income x 0.75). NTPC, Power Grid and NHPC, January to March 2026: a tax credit and a fall in profit before tax of the same size met in one quarter, and the mend dropped only the credit. 39 quarters of 32 companies
+in all; Nifty 500, that quarter: sum +12% (the mend alone +8), middle +16%; the quarter to September does not move. `v2b.py.txt`. Known limits: a tax rate just over 60% (Grasim, 62%) and NLC India are described badly either way.
+**With the build in January the same mend and exception go into `pat_xoi`** (the live Indices figures move:
 Nifty 50's middle company from +22.8 to +25.4, Nifty 500's from +21.1 to +21.3).
 
 Prices in times of profit stay on the exchange's own profit (an index) or profit as filed (a share); from a quarter up the page says how much of it is other income (S363).
@@ -37,4 +40,4 @@ The middle company is counted among those with a profit a year ago; 41 of 496 ha
 **Checks:** Dashboard 17,434 values, Market 12,159 figures and 3,691 dates, none different.
 **Still open:** the profit of one share when new shares were issued (F101: Ratnaveer +40% for the company, about +11% for a share), to be decided with the stock page.
 
-Scripts beside this file (`*.py.txt`): `count`, `v2` (the mend), `apply` (Market's facts), `fifths_v2`, `growers`, `dash`, `tax`, `steady` (how often other income is one-time).
+Scripts beside this file (`*.py.txt`): `count`, `v2` (the mend), `v3` (a wider version, tried, not used), `v2b` (the rule with its exception), `apply` (Market's facts), `fifths_v2`, `growers`, `dash`, `tax`, `steady` (how often other income is one-time).
