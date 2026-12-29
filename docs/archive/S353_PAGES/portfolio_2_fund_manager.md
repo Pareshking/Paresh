@@ -3,19 +3,20 @@
 Fund manager, 29 Dec 2026. Prices to 24 Dec 2026. "The portfolio" = the one picked from the Total Market. "Market" = Nifty Total Market; "Momentum 50" = Nifty500 Momentum 50. No dividends anywhere.
 **Worked out afterwards** = January to September 2026. **Recorded** = October and November. December is running.
 **My rebuild** = the same rules run by me on the held closes, members of each date, December 2021 to December 2026 (60 months, about five separate stretches of 11 months). It is a rough copy: 18 of 20 December names match, monthly results move with the record (0.91), but January to November gives +36% where the record gives +50%. Use it for the size of things, not for a figure on the page until the site's own engine has run the same years.
+**Correction, later on 29 Dec:** a closer rebuild (eng.py, a5: the site's ranks reproduced, 229 of 240 names of the record matched, 0.15% a side) replaces the first one in items 1, 2, 7 and 14. Items 8, 10, 12 still use the first.
 Scripts: now, gates, sim, s1-s5, r1-r7 (.py) in this folder. Order: best first. In each item the heading is point 1, the question; points 2 to 6 follow the brief.
 
 ## 1. How bad does this get, and how long must I sit through it?
 2. **Today:** 1.1% below its high. Two real falls this year: **-13.4%** (29 Jan to 23 Mar, back on 22 Apr, 55 sessions; worked out) and **-12.7%** (7 to 23 Oct, only 11 sessions down, back on 2 Dec, 38 sessions; recorded). Below an earlier high on 79% of days. What stood at Rs 10 lakh on 7 October stood at Rs 8.73 lakh on the 23rd.
-   **But the record starts late in the method's worst fall.** My rebuild fell about **40 to 45%** from July 2024 to 23 March 2026 (market -11% on the same dates) and is still 6 to 13% below that high. NSE's own Momentum 50 fell -31.8% (27 Sep 2024 to 7 Apr 2025), was still -18% on 31 Dec 2025, and is -14% today. A momentum portfolio from the Nifty 500 in our monthly file since 2010: -35% (Jul 2024 to Mar 2026), -29% (2018 to 2020, 27 months to recover).
+   **But the record starts late in the method's worst fall.** The closer rebuild fell **36% (old rule) to 38% (new rule)** from the second half of 2024 to 23 March 2026 (market about -11% from July 2024), stood 29 to 30% below its high on 31 December 2025, and is back within 2% of it today. NSE's own Momentum 50 fell -31.8% (27 Sep 2024 to 7 Apr 2025), was still -18% on 31 Dec 2025, and is -14% today. A momentum portfolio from the Nifty 500 in our monthly file since 2010: -35% (Jul 2024 to Mar 2026), -29% (2018 to 2020, 27 months to recover).
 3. **Normal:** the market's deepest fall this year was -14.9%, since 2021 -19.0%. In the 2010 file the portfolio is under an earlier high in two months of three.
 4. **Not told:** eleven months contain no fall of the size this method has had. -13% is not its worst, only the worst since January.
 5. **Show:** a line of "how far below its high" with the market beside it, and one sentence under it: "The record begins after a long fall it does not show." Daily; the sentence stays.
-6. **Sure:** 95 on the two falls (`detail/daily_value.csv`); 85 that a fall of 30% or more belongs in the reader's head (`momentum_and_broad_indices.csv`, `momentum_factor_monthly.csv`); 60 on the exact 40 to 45%.
+6. **Sure:** 95 on the two falls (`detail/daily_value.csv`); 85 that a fall of 30% or more belongs in the reader's head (`momentum_and_broad_indices.csv`, `momentum_factor_monthly.csv`); 75 on the exact 36 to 38%.
 
 ## 2. When it fell, was it the market or the portfolio itself?
 2. **January to March was the market:** portfolio -13.4%, market -10.6%, Momentum 50 -10.1% on the same dates. **October was its own:** portfolio -12.7%, market -3.1%, Momentum 50 -8.5%. Day by day it moves about one for one with the market (0.98) but swings more: 22% a year against 15%; eight days worse than -3%, the market had two. On the market's ten worst days it lost 2.8% on average, the market 2.3%.
-3. **Normal:** in my rebuild the 2024-26 fall was mostly its own: about -42% while the market lost 11%.
+3. **Normal:** in my rebuild the 2024-26 fall was mostly its own: about -36 to -38% while the market lost about 11%.
 4. **Not told:** why this kind of share fell; only that it did, together.
 5. **Show:** a small table, one row per fall over 10%: dates, portfolio, market, Momentum 50, sessions to get back. Changes a few times a year.
 6. **Sure:** 95. `detail/daily_value.csv`.
@@ -45,7 +46,7 @@ Scripts: now, gates, sim, s1-s5, r1-r7 (.py) in this folder. Order: best first. 
 6. **Sure:** 90 (day's high = low = close, with the fall at the limit; raw daily file). Cause of RATNAVEER's fall: not checked.
 
 ## 6. What will trading and tax take from me?
-2. **The record charges less than it seems.** From its own lines, January to September fit exactly only if 0.3% covers a purchase *and* a sale together, 0.15% a side. At the same trades: 0.15% a side **+54.9%**; 0.3% +52.6%; 0.5% +49.7%; 1.0% +42.5%. About 40% of the money is sold at each check (22% to 70%).
+2. The record charges 0.3% for a purchase and its later sale together, 0.15% a side (its own lines confirm it; the first note given to me said otherwise and is corrected). At the same trades: 0.15% a side **+54.9%**; 0.3% +52.6%; 0.5% +49.7%; 1.0% +42.5%. About 40% of the money is sold at each check (22% to 70%).
    **Tax:** every gain so far is short-term (nothing has been held a year). On Rs 10 lakh put in on 1 January: about Rs 0.7 lakh of losses realised to March, about Rs 3.5 lakh of gains since, Rs 2.8 lakh of gains not yet taken. At 20% plus 4% cess that is about Rs 0.58 lakh so far, and as much again if all is sold: **+54.5% becomes about +49%, and about +43% after selling all.**
 3. **Normal:** someone who holds an index fund pays nothing until selling. In my rebuild each extra 0.1% a side cost about 0.8 to 1.2 points a year; under the new selling rule less (26% of the money a month instead of 44%), but still only 1% of holdings last a year, so the tax stays short-term.
 4. **Not told:** the reader's own broker, other gains and losses. Tax rates are from my own knowledge, not a file: have them checked.
@@ -55,7 +56,7 @@ Scripts: now, gates, sim, s1-s5, r1-r7 (.py) in this folder. Order: best first. 
 ## 7. What must I do, and how often?
 2. Once a month: list at one close, trade at the next. So far **86 sales and 86 replacements in 11 checks, about 8 of each**, least 4 (September), most 14 (April). Until November every share was also set back to 5%, so all 20 were touched; since December only the changed ones. **Next: list after the close of 30 December, trades at the close of 31 December**, then 28/29 January.
    If the check had been on 24 December: **new rule 0 sales; old rule 4** (ABDL and WELSPUNLIV by rank, SHYAMMETL and SIGMAADV under the 50-day average).
-3. **Normal:** my rebuild over 60 months: 8.6 changes a month under the old rule, 5.3 under the new; a holding stays 2 months on the old rule, 3 on the new (middle one); 42% were sold after one month, now 17%. Results of the two rules are too close to call (16% and 18% a year). *Others on 24 Dec:* Nifty 1000: 2 new (FILATEX, RAYMOND), 8 old. Smaller companies: 3 new (RATNAVEER, RAYMOND, SPECTRUM), 6 old. There only 100 of 405 shares pass the filters, so "out of the best 90" hardly sells anything: the price rules do the work.
+3. **Normal:** the closer rebuild, 59 checks: 8.8 changes a month under the old rule, 5.2 under the new; in the first one a holding stays 2 months on the old rule, 3 on the new (middle one); 42% were sold after one month, now 17%. Results of the two rules are too close to call (21% and 22% a year). *Others on 24 Dec:* Nifty 1000: 2 new (FILATEX, RAYMOND), 8 old. Smaller companies: 3 new (RATNAVEER, RAYMOND, SPECTRUM), 6 old. There only 100 of 405 shares pass the filters, so "out of the best 90" hardly sells anything: the price rules do the work.
 4. **Not told:** what tomorrow's list will be; two more closes count.
 5. **Show:** a box with the next two dates and "last time: n sold, n bought"; the old and new rule in one sentence until March. Monthly.
 6. **Sure:** 95 on counts, 85 on the 24 December test (rank on that evening's list, my own averages). `trades.csv`, `rankings/*`.
@@ -103,11 +104,11 @@ Scripts: now, gates, sim, s1-s5, r1-r7 (.py) in this folder. Order: best first. 
 6. **Sure:** 90 on the figures. `trades.csv`.
 
 ## 14. Skill of the rules, or a lucky year for this kind of share?
-2. 400 random portfolios of 20 from the 50 best-ranked shares that pass the filters, same months, same number of changes, same costs: middle +22%, nine in ten between +9% and +35%, none reached +50%. From all that pass: middle +8%. Market +2% (Nifty 500, to 1 Dec).
-3. **Normal:** so about half came from being in strong shares at all; the rest from the very top of the list, with three big winners.
-4. **Not told:** one year. The same rules lost 25 to 30% in 2025 in my rebuild (market +6%, Momentum 50 -8%). And the rules were chosen by people who knew January to September.
+2. 1,000 random portfolios of 20 from the 50 best-ranked shares that pass the filters, same months, same number of changes, same costs: middle +33%, nine in ten between +19% and +49%, 4 in 100 reached the record's +50% (closer rebuild). From all that pass: middle +11%, none reached it. Market +2% (Nifty 500, to 1 Dec).
+3. **Normal:** so about two thirds came from being in the strongest fifty at all; the rest from the very top of the list, with three big winners.
+4. **Not told:** one year. The same rules lost 23 to 25% in 2025 in my rebuild (market +6%, Momentum 50 -8%). And the rules were chosen by people who knew January to September.
 5. **Show:** a strip of the random results with the portfolio's mark. Once a year.
-6. **Sure:** 55: my own ranking, not the site's; my copy of the rule gives +36%, inside the top 5% of draws. To repeat with the site's ranks.
+6. **Sure:** 70: the site's ranks reproduced; my copy of the rule gives +56% to 1 December, the record +50%.
 
 ## 15. How little money is enough?
 2. About **Rs 5 lakh**: then all 20 can be bought and each is within about 2% of its size. At Rs 2 lakh one share cannot be bought at its size (DIVISLAB, Rs 12,929 a share), at Rs 50,000 five cannot, and the others miss their size by a quarter.
@@ -127,7 +128,7 @@ Scripts: now, gates, sim, s1-s5, r1-r7 (.py) in this folder. Order: best first. 
 
 ## Tried and failed
 - Showing that the monthly replacements pay: bought minus sold is +2 points a month, but better in only 5 of 11 checks.
-- Showing that the new selling rule is better: 18% against 16% a year in my rebuild, one path, no proof. It surely trades less.
+- Showing that the new selling rule is better: 22% against 21% a year in my rebuild, one path, no proof. It surely trades less.
 - Finding a cost of acting late: none.
 - Reading the record's October and November costs exactly: 0.25 points stay unexplained.
 
