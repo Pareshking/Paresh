@@ -170,6 +170,27 @@ Working files (`s*.py`, `*.csv`) are in this folder. Fifteen questions, best fir
 
 ---
 
+## Added in round two: questions the Dashboard raises
+
+### 16. "Many shares are weak, the fear index is calm. Is that how a fall begins?"
+- **Today:** 26 of the Nifty 500 (5.3%) closed at a one-year low, fear index 12.7.
+- **Before:** at least 5% at a low with the index at 14 or less: 9 separate earlier periods since 2010. Within six months the Nifty 500 fell 9% or more from that day in 6 of them; from any day, in 34%.
+- **But:** move the limits a little and it is 5 of 11, or 2 of 5. Not proven: say "this mix has come before both". Never colour it red.
+- **Show:** one sentence under item 5. **Sure:** 75 (90 for the counts). Price file, dated members, `india_vix_daily`.
+
+### 17. "Large companies did the lifting. Which ones?"
+- **Today (30 Sept to 24 Dec):** ten companies made 63% of the group's net gain: HDFC Bank 12%, ICICI Bank 11%, TCS 8%, State Bank 6%, Bharti Airtel 6%, then Divi's, Kotak, Eternal, Sun Pharma, Bajaj Finance. 224 of 496 rose.
+- **Normal:** in 21 quarters since 2010 with a like gain, the top ten made 46% (middle half 37% to 52%; only three were higher) and 64% of companies rose. So this rise is narrow.
+- **Not told:** by full company value the group rose 4.9%, not the index's 7.2%, which counts only shares free to trade: banks weigh even more there. Give shares of the gain, not points.
+- **Show:** ten bars, touch for the company's own move. **Sure:** 78. Share counts x printed closes.
+
+### 18. "When will I know more about profits?"
+- **Next:** 33 of the 500 have named a date, 18% of the value: TCS and HCL Tech 12 Jan, Infosys 13 Jan, HDFC, ICICI and Axis Banks 16 Jan.
+- **Last year's pace, same quarter:** 14% of companies (24% of value) by 20 Jan, 51% (58%) by 31 Jan, 76% by 7 Feb, 99% by 14 Feb. Busiest day 29 Jan: 39 companies.
+- **Show:** a filling bar by week. **Sure:** 88. `results_filings`, `board_meetings`.
+
+---
+
 ## How old is each figure on a usual evening?
 
 Read from the files' own dates and times; not watched over several evenings.
@@ -209,9 +230,9 @@ Read from the files' own dates and times; not watched over several evenings.
 ## A reader would ask; our data cannot answer
 
 - What ordinary people are doing: direct buying, monthly fund savings, new accounts.
-- Interest rates, inflation, the rupee, oil, gold: none held. So no "shares against a deposit".
+- Inflation, oil, deposit rates: none held. (Corrected in round two: gold, cash, bonds and the rupee **can** be shown, from funds in the raw price file and the depository's two currency columns; the strategist found this.)
 - Returns with dividends: price indices only.
-- India beside other countries.
+- India beside other countries, except through a few funds that hold foreign shares.
 - Is today's price to profit high against 2008 or 2000? The figure starts in 2012 and compares only from April 2021.
 - How much people have borrowed to buy; positions in futures and options.
 - How new issues did against their issue price.
