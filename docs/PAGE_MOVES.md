@@ -87,7 +87,7 @@ functionality in remaining pages"; S357). On every new page:
 | Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Dashboard | 28 Dec | 28 Dec | 28 Dec | 28 Dec | 29 Dec | [29 Dec](archive/S350_PANEL_2026-12-28/design_d/notes.md) | 29 Dec ("Dashboard final") | |
-| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | | | | | | | |
+| Market | [29 Dec](archive/S353_PAGES/market_1_inventory.md) | 29 Dec: [data expert](archive/S353_PAGES/market_2_data_expert.md), [scientist](archive/S353_PAGES/market_2_data_scientist.md), [strategist](archive/S353_PAGES/market_2_strategist.md), [fund manager](archive/S353_PAGES/market_2_fund_manager.md) | | | | | | |
 | Portfolio | | | | | | | | |
 | Actions | | | | | | | | |
 | Indices | | | | | | | | |
@@ -98,6 +98,8 @@ functionality in remaining pages"; S357). On every new page:
 | Configuration | | | | | | | | |
 | Data | | | | | | | | |
 | Guide | | | | | | | | |
+
+**Market, step 2, a slip to mend on the next page:** the later three saw the data expert's question titles, and the fund manager all of its answers, before writing; the figures are each one's own. So agreement between the lists is not a second vote. On the next page the traps table is a file of its own.
 
 **After the last page's design:** weigh S355, a page of live statistics from all the data held. Until then, every approved fact no page took is kept for it in the S350 archive.
 

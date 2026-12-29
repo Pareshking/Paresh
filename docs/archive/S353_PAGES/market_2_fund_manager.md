@@ -52,9 +52,9 @@ new money, what to check) and every figure is computed by me; still, do not coun
 
    In plain terms: own ten small companies for a year and, on the ten-year average, one of them locks you in for three sessions or more. It has become rarer: 54, 58 and 88 such spells among small companies in 2018, 2019 and 2020; 6, 7, 5 and 4 in 2023 to 2026. The longest: 51 sessions (Cox & Kings, 2019, -93%), 30 (Future Retail, 2022, -77%), 28 (Vakrangee, 2018, -76%), and among the largest hundred 23 sessions (Adani Total Gas, 2023, -81%).
    **What people get wrong:** the market as a whole did not shut, even in March 2020; single companies do. The danger is one name, not the index.
-4. **Does not tell.** Shares with futures have no fixed limit, so large companies look easier partly by rule. A limit close can still have some trading. Companies outside the 750 are worse and are not in the table.
+4. **Does not tell.** Shares with futures have no fixed limit, so large companies look easier partly by rule. A limit close can still have some trading. Companies outside the 750 are not in the table and are probably worse; not measured.
 5. **Show.** One sentence plus this table folded; the daily count only when it passes 2% of the 500. Changes daily, matters a few times a decade.
-6. **Sure: 85.** `raw_daily_2010_on` (invented holiday sessions removed), dated Nifty lists. The count depends on price rounding; the ten longest spells were read one by one and are known cases.
+6. **Sure: 85.** `raw_daily_2010_on` (invented holiday sessions removed), dated Nifty lists. The count depends on price rounding; the eight longest spells were read one by one and look real (each lost 65% to 93%).
 
 ## 3. It is down 15%. Should I get out before it gets worse?
 
@@ -89,7 +89,7 @@ new money, what to check) and every figure is computed by me; still, do not coun
 ## 5. How risky is it today, beside other times?
 
 1. **Question.** "Is this a calm market or a dangerous one?"
-2. **Today.** Ordinary. Over the past three months the index swung at a yearly rate of 13.9%; the middle since 1999 is 16.2%, since 2010 today is exactly the middle. 2026 had 8 days of a 2% fall or more (usual year: 7 or 8) and a worst day of -3.2%. The year's deepest fall was 14.8%; the usual year's is 14.6%.
+2. **Today.** Ordinary. Over the past three months the index swung at a yearly rate of 13.9%; the middle since 1999 is 16.2%, since 2010 today is exactly the middle. 2026 had 8 days of a 2% fall or more (usual year since 2000: 7 or 8; since 2010: 5) and a worst day of -3.2%. The year's deepest fall was 14.8%; the usual year's is 14.6%.
 3. **Normal.** In 22 of the 26 years from 2000 to 2025 the index fell 10% or more at some point **inside the year**; 16 of those 22 years still ended higher. 7 years had a fall of 20% or more. One company: in an ordinary year 9% to 25% of the 500 have at least one day of -10% or worse; 43% in 2015, 75% in 2020, 14% this year.
 4. **Does not tell.** Calm is not safety: 2017 had no 2% fall at all, and 2018 followed. A calm index can hide rough single shares.
 5. **Show.** One bar per year, the deepest fall inside it, this year marked. That is the best cure for alarm I know. Changes monthly at most.
@@ -99,9 +99,9 @@ new money, what to check) and every figure is computed by me; still, do not coun
 
 1. **Question.** "I put in money every month and have almost nothing to show for it."
 2. **Today.** Three years of equal monthly payments into the Nifty 500 are 6.3% above the money paid in (24 Dec 2026). At the end of October it was 0.0%, at the end of November 10.5%.
-3. **Normal.** The usual three-year result is +24%. It was as poor as now in five earlier spells: 2002-03, 2008-09, 2011-13, Feb 2016, 2019-20. The person who kept paying was ahead after the next three years in the middle of every one of them (+8% to +91%). But it was no better than any other time (middle +26% after poor stretches, +24% overall): **a poor stretch is no reason to stop, and no reason to double either.**
+3. **Normal.** The usual three-year result is +24%. It was as poor as now in five earlier spells: 2002-03, 2008-09, 2011-13, Feb 2016, 2019-20. Someone who paid in over the *next* three years ended ahead, in the middle case, after every one of them (+8% to +91%). But it was no better than any other time (middle +26% after poor stretches, +24% overall): **a poor stretch is no reason to stop, and no reason to double either.**
    After the best fifth of stretches the next three years ended in loss 14% of the time, after poor ones 2%. People do the opposite: they stop after poor years and start after good ones.
-4. **Does not tell.** Five spells. No dividends; a bank deposit over the same time is not in our data.
+4. **Does not tell.** Five spells. No dividends. Cash and gold over the same months: see the strategist's item 10.
 5. **Show.** One sentence with today's 1, 3, 5 and 10-year result of a monthly payer beside the usual (table in item 1). Monthly.
 6. **Sure: 88.** `nifty500_nifty50_1999_on`, month-end closes.
 
@@ -170,17 +170,17 @@ new money, what to check) and every figure is computed by me; still, do not coun
 
 | | 2024 | 2025 | 2026 so far |
 |---|---|---|---|
-| Founders and controlling owners of the 500, net shares sold (our estimate) | Rs 1.87 lakh crore | Rs 1.92 lakh crore | Rs 1.40 lakh crore (to Sept) |
+| Founders and controlling owners of the 500, value of the cuts in their stakes (our estimate; increases not taken off) | Rs 1.87 lakh crore | Rs 1.92 lakh crore | Rs 1.40 lakh crore (to Sept) |
 | Foreigners on the exchange | sold 1.28 | sold 2.39 | sold 1.97 |
 | Foreigners in new issues and placements | bought 1.21 | bought 0.74 | bought 0.94 |
 | Domestic institutions | bought 4.41 | bought 6.51 | bought 5.16 (to Nov) |
 
-   **The point:** foreigners sell old shares and buy new ones, and domestic institutions, largely people's monthly savings, take the other side of both founders and foreigners. In November 2026 the sides swapped for a month: domestic institutions sold Rs 0.57 lakh crore.
+   **The point:** foreigners sell old shares and buy new ones, and domestic institutions take the other side of both founders and foreigners. In November 2026 the sides swapped for a month: domestic institutions sold Rs 0.57 lakh crore.
    Young companies: those listed under a year are 6% of all trading and 5% of value; under three years 16.5% and 12%.
 3. **Normal.** Founders' sales are large in rupees but not against the size of the market: 0.48% of the 500's value in 2024 and 2025, 0.35% in nine months of 2026; 0.91% in 2019 and 0.79% in 2017. So "founders are fleeing" is not in the figures. Biggest sellers in the last four quarters: LIC of India (Rs 32,495 crore, the government), Bharti Airtel (16,809), Adani Ports (8,300).
-4. **Does not tell.** Founders' stakes are filed by quarter, so the sum uses the quarter-end price; family reshuffles count as sales and buying is left out. "Domestic institutions" hides who inside them acts. Nothing on ordinary people's direct buying.
+4. **Does not tell.** Founders' stakes are filed by quarter, so the sum uses the quarter-end price; family reshuffles count as sales. Increases in stakes are left out of the table: we estimate them at Rs 1.12, 0.47 and 1.11 lakh crore, less safely, as mergers are mixed in. The domestic row covers one exchange, the foreign rows both: do not subtract one from the other. "Domestic institutions" hides who inside them acts. Nothing on ordinary people's direct buying.
 5. **Show.** One stacked bar a year: who sold, who bought. Quarterly for founders, monthly for the rest.
-6. **Sure: 72** for founders (an estimate, two known sales checked by size only), 88 for the flows. `promoter_holding`, `share_counts_since_1998`, `raw_daily_2010_on`, `foreign_daily_2016_on` (moved back one session), `domestic_2021_on`.
+6. **Sure: 65** for founders (an estimate, not checked against disclosed sales), 88 for the flows. `promoter_holding`, `share_counts_since_1998`, `raw_daily_2010_on`, `foreign_daily_2016_on` (moved back one session), `domestic_2021_on`.
 
 ## 12. Is it getting harder to sell, slowly?
 
@@ -205,7 +205,7 @@ new money, what to check) and every figure is computed by me; still, do not coun
 ## The first screen: three things, in this order
 
 1. **How far below its high, and how long** (items 1 and 3): "The Nifty 500 is 3.4% below its best close, set 27 months ago." With the line since 1999.
-2. **What the usual company did, beside the index** (item 4): "61% of companies are below their price of January 2025; the index is not." Most readers own the usual company.
+2. **What the usual company did, beside the index** (item 4): "61% of companies are below their price of 1 January 2025; the index is 5% above." Most readers own the usual company.
 3. **How a monthly saver stands after 1, 3, 5 and 10 years, beside the usual result** (items 1 and 6). It is the one figure about the reader rather than the market.
 
 When the index is 10% or more below its high, item 3 (ten falls of 15%) and item 2 (can I sell?) move up. Not before: a warning shown every day is read on none.
@@ -226,7 +226,7 @@ The share of companies above their 200-day average moves 1.4 points on a usual d
 
 ## Popular figures I would leave out
 
-- **Daily foreign and domestic buying as a headline.** Looks like news, says nothing about the next day; the two files even disagree on the sign for December.
+- **Daily foreign and domestic buying as a headline.** Looks like news, says nothing about the next day; our two files even disagree on the sign for December (found by the data expert).
 - **A "market mood" score** (fear and greed). It hides what it adds up, and moves people at the wrong moment.
 - **Biggest gainers and losers of the day.** An invitation to trade the least sellable shares.
 - **Market value against national output, price to profit against 2008.** We hold no output figures, and our price to profit compares only from April 2021.
@@ -234,7 +234,7 @@ The share of companies above their 200-day average moves 1.4 points on a usual d
 
 ## A reader would ask; our data cannot answer
 
-- What a deposit or gold gave over the same years; what is left after inflation, dividends and tax.
+- What is left after inflation and tax; what a bank deposit gave. (Gold, cash and bonds *can* be shown through funds traded on the exchange: the strategist found this, I had missed it.)
 - How much people have borrowed to buy, and how much is bet in futures and options: the first thing I would look at before a fall.
 - What ordinary people put in and take out each month; how many stopped their monthly payments.
 - How wide the gap between buying and selling price is on a bad day: we hold closing data, not orders.
@@ -246,7 +246,7 @@ The share of companies above their 200-day average moves 1.4 points on a usual d
 - **"Sell at -15%, buy back above the 200-day average."** My test was faulty (it could buy back the next day), so no figure from it is used.
 - **"Sell at -15%, buy back at a new high."** Always loses, by plain arithmetic: that proves nothing and is not used.
 - **"Trading dries up in the crash week."** False for large and middle-sized companies. The drying up comes in the dull year after.
-- **Small companies' share of trading as an alarm.** Its peaks (Jan 2018, July 2021, Oct 2023, July 2024, Sept 2026) come before falls twice and before nothing twice; it also climbs over ten years. Shown as a fact only.
+- **Small companies' share of trading as an alarm.** After its six yearly peaks (Jan 2018, July 2021, Dec 2022, Oct 2023, July 2024, June 2025) the small-company index stood -30%, -4%, +49%, +51%, +5% and +1% a year later. No rule. It also climbs over ten years. Shown as a fact only.
 - **"The market is crowded into giants."** Not here, by any of three measures.
 - **Industry crowding.** Banks and lenders are 26% of the 500's value (30 Sept 2026), as in 2019; capital goods 8.9% and metals 5.6% are at ten-year records, software 6.1% near its low (15.7% in Dec 2021). Up to 5% of the value of early years has no industry in our list, so I did not make it an item.
 
@@ -258,3 +258,18 @@ The share of companies above their 200-day average moves 1.4 points on a usual d
 - Companies outside the 750, where selling is hardest.
 - The November 2026 domestic selling and foreign buying against an outside source.
 - Transfers between small and middle lists inside a stuck spell: a spell is cut in two if the company changes list.
+
+## Compared with the others, once, after mine was finished
+
+**Repeats theirs (same facts, computed separately):** the long wait since Sept 2024 (all three others); the usual company behind the index, 61% down over about a year or two (data expert 2, data scientist 2 and 7); the monthly saver (strategist 10); founders and foreigners (data expert 14 and 6, strategist 6); few giants (data expert 8). Where the subject is the same, use theirs for "today" and mine for "loss and wait by starting date".
+
+**Agrees closely:** companies of Jan 2010 now below their price: 27% in both; shares fallen by half that came back in three years: 35% here, 37% there; middle calendar year's deepest fall 15% (strategist: 15%); small against large in 2026.
+
+**Looks different, both right:**
+- *Halved shares today:* 17% here (against the three-year high), 3% with the data scientist (against the year's high). Print one, and name the high.
+- *Risk now:* "ordinary" here (three months), "very calm" there (December alone). Say both: ordinary quarter, calm month.
+- *Best days beside worst days:* 11 of 20 here (within ten sessions, since 2000), 14 of 20 there (within 30 days, since 1999).
+- *After a fall:* mine starts at -15% (10 cases, 2 ruinous), the data scientist's at -10% (16 cases, 4 fell over 20% further). Same message; one is enough.
+- *Three-year or 27-month monthly saver:* +6.3% and +4.3%: other starting months, no clash.
+
+**New here:** shares stuck at their limit by size (2), trading fading in the dull years (12), start-by-start loss and wait (1), what followed poor stretches for monthly savers (6), how many shares are enough (7), what small size costs in waiting (9), small companies' share of trading (10), founders' cuts in rupees (11).
