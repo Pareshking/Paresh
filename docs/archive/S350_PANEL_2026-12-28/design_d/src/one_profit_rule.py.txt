@@ -5,22 +5,20 @@ import json,os
 import pandas as pd,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
 exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+# a tax rate outside 0 to 60% (a tax credit, a one-off) breaks the plain rule: profit before tax without other income, less 25%
+o=~rev&q.other_income.notna()&q.tax_pct.notna()&~q.tax_pct.between(0,60)&q.pbt.notna(); q.loc[o,'x']=(q.pbt-q.other_income)[o]*.75; X=q.pivot(index='quarter_end',columns='symbol',values='x')
 p=os.path.join(H,'../facts/facts_d.json'); d=json.load(open(p)); F=next(f for f in d['facts'] if f['id']=='behind_the_20_prices')
-a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30'); T=q.set_index(['symbol','quarter_end']).tax_pct
-# a tax rate outside 0 to 60% (a tax credit, a one-off) breaks the rule for one company: those are taken as filed
-odd=lambda x:any((x,z) in T.index and pd.notna(T[(x,z)]) and not 0<=T[(x,z)]<=60 for z in(a,b))
+a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30')
 U={'total_market':'total_market_750','nifty_1000':'nifty_1000','smaller_companies':'smaller_companies'}
 for k,s in F['series'].items():
     un=[x for x in pd.read_parquet(D+f'rankings/{U[k]}.parquet').Symbol if x in X.columns]; sy=[r[0] for r in s['rows']]
     A,B=X.loc[a].reindex(sy),X.loc[b].reindex(sy)
-    for x in sy:
-        if odd(x): A[x],B[x]=P.at[a,x],P.at[b,x]; print('as filed:',k,x)
     g=((A/B-1)*100).where(B>0); ua,ub=X.loc[a].reindex(un),X.loc[b].reindex(un)
     s['columns']=s['columns'][:8]+['without_other_income_year_ago_rs_crore','without_other_income_latest_rs_crore']
     for r in s['rows']:
         x,y=float(B[r[0]]),float(A[r[0]]); del r[8:]; r+=[round(x,1),round(y,1)]
         if r[0]=='RATNAVEER': r[5]='Many new shares were issued: profit per share rose far less (F101 in docs/DATA_FINDINGS.md).'
-        if r[0]=='RAYMOND': r[5]='Drawn as filed: a one-off loss and a tax credit stood in the quarter a year ago, so the figure without other income is not real.'
+        if r[0]=='RAYMOND': r[5]='As filed the profit rose from 14 to 32 crore; the quarter a year ago held a one-off loss of 131 crore and a tax credit. Without both: a small loss then, a profit now.'
         if r[3]=='no figure': continue
         if r[0]=='GREAVESCOT': continue          # drawn by profit per share, as filed: the group's own profit turned to a loss
         if x<=0 or g[r[0]]>250: r[2],r[3]=None,'edge'
@@ -29,5 +27,5 @@ for k,s in F['series'].items():
 v=F['values']; F['sentence']=f"{v['total_market']['earned_more_of_20']} of the 20 earned more than a year ago, other income left out; the middle one {v['total_market']['middle_growth_of_list_pct']}% more, against {v['total_market']['middle_growth_of_range_pct']}% in the market."
 F['rule']='Growth: net profit without other income, after tax; banks and lenders as reported (user, 29 December 2026). The last two columns; profit as filed stands before them.'
 json.dump(d,open(p,'w'),ensure_ascii=False,indent=1)
-f=os.path.join(H,'fixes.json'); x=json.load(open(f)); x['growers'].update(fastest_fifth=31,rest=30,note='without other income; as filed it was 39'); json.dump(x,open(f,'w'),ensure_ascii=False,indent=1)
+f=os.path.join(H,'fixes.json'); x=json.load(open(f)); x['growers'].update(fastest_fifth='31 to 39',rest=30,note='by how growth is counted: 31 without other income and without those that had a loss a year ago, 39 with them; as filed 38 to 39'); json.dump(x,open(f,'w'),ensure_ascii=False,indent=1)
 for k in F['series']: print(k,{q:v[k][q] for q in('earned_more_of_20','middle_growth_of_list_pct','middle_growth_of_range_pct')})

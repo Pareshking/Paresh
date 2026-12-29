@@ -1,0 +1,10 @@
+import pandas as pd,numpy as np
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+R=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); print([c for c in R.columns][:60])
+E=q.pivot(index='quarter_end',columns='symbol',values='eps').rolling(4,min_periods=4).sum().iloc[-1]
+px=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').iloc[-1]; un=[s for s in R.index if s in P.columns]
+pe=(px.reindex(un)/E.reindex(un)).where(E.reindex(un)>0)
+a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30')
+for n,T in(('as filed',P),('rule',X)):
+    A,B=T.loc[a].reindex(un),T.loc[b].reindex(un); g=(A/B-1).where(B>0); ok=g.notna()&pe.notna(); f=pd.qcut(g[ok],5,labels=False); m=pe[ok].groupby(f).median().round(1); print(n,ok.sum(),m.tolist(),'rest',round(pe[ok][f<4].median(),1),'cut of the top fifth',round(g[ok].quantile(.8)*100))

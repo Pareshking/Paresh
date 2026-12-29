@@ -1638,7 +1638,7 @@
      "cost_over_100_times": 6,
      "cost_less_than_middle_of_range": 2,
      "middle_of_range_times": 29,
-     "middle_growth_of_list_pct": 86,
+     "middle_growth_of_list_pct": 83,
      "middle_growth_of_range_pct": 23,
      "list_middle_times": 81
     },
@@ -1647,7 +1647,7 @@
      "cost_over_100_times": 4,
      "cost_less_than_middle_of_range": 5,
      "middle_of_range_times": 26,
-     "middle_growth_of_list_pct": 67,
+     "middle_growth_of_list_pct": 61,
      "middle_growth_of_range_pct": 31,
      "list_middle_times": 47
     },
@@ -1785,8 +1785,8 @@
        "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
        6.0,
        -30.0,
-       6.0,
-       -30.0
+       15.0,
+       4.5
       ],
       [
        "SHREEJISPG",
@@ -2005,8 +2005,8 @@
        "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
        6.0,
        -30.0,
-       6.0,
-       -30.0
+       15.0,
+       4.5
       ],
       [
        "KRISHANA",
@@ -2167,14 +2167,14 @@
       [
        "RAYMOND",
        "Raymond Ltd.",
-       129,
-       "dot",
+       null,
+       "edge",
        150.2,
-       "Drawn as filed: a one-off loss and a tax credit stood in the quarter a year ago, so the figure without other income is not real.",
+       "As filed the profit rose from 14 to 32 crore; the quarter a year ago held a one-off loss of 131 crore and a tax credit. Without both: a small loss then, a profit now.",
        14.0,
        32.0,
-       14.0,
-       32.0
+       -12.8,
+       10.2
       ]
      ]
     },
@@ -2249,8 +2249,8 @@
        "Year-ago profit was tiny (₹0.33 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        0.3,
        4.0,
-       0.3,
-       4.0
+       -1.3,
+       2.0
       ],
       [
        "ALIVUS",
@@ -2321,8 +2321,8 @@
        "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        2.0,
        16.0,
-       2.0,
-       16.0
+       -1.5,
+       15.2
       ],
       [
        "ORIENTHOT",
@@ -2411,14 +2411,14 @@
       [
        "RAYMOND",
        "Raymond Ltd.",
-       129,
-       "dot",
+       null,
+       "edge",
        150.2,
-       "Drawn as filed: a one-off loss and a tax credit stood in the quarter a year ago, so the figure without other income is not real.",
+       "As filed the profit rose from 14 to 32 crore; the quarter a year ago held a one-off loss of 131 crore and a tax credit. Without both: a small loss then, a profit now.",
        14.0,
        32.0,
-       14.0,
-       32.0
+       -12.8,
+       10.2
       ],
       [
        "RATNAVEER",

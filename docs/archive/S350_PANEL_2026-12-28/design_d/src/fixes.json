@@ -14,9 +14,9 @@
  },
  "growers": {
   "no": 9,
-  "fastest_fifth": 31,
+  "fastest_fifth": "31 to 39",
   "rest": 30,
-  "note": "without other income; as filed it was 39"
+  "note": "by how growth is counted: 31 without other income and without those that had a loss a year ago, 39 with them; as filed 38 to 39"
  },
  "october": {
   "no": 10,
