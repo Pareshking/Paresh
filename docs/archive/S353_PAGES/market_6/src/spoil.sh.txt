@@ -1,0 +1,9 @@
+# does the check see a wrong figure? ten are spoiled together in a copy; each must be reported
+mkdir -p ../tmp; cp ../market.html ../tmp/keep.html
+python3 - <<'P'
+p='../market.html';s=open(p).read()
+for a,b in [('exchange \u22122.35, <span>','exchange \u22122.36, <span>'),('+\u20b95.76 lakh','\u2212\u20b95.76 lakh'),('124 of its shares rose','125 of its shares rose'),('14 closed at a one-year high','15 closed at a one-year high'),('fell by 54 to 81%','fell by 54 to 82%'),('on 28 February 2025','on 27 February 2025'),('53 of 69 falls','54 of 69 falls'),('+77.8%','+77.9%'),('20,500 Cr more by','33,400 Cr more by'),('21 of 100 shares fell','22 of 100 shares fell')]:
+    assert a in s,a; s=s.replace(a,b,1)
+open(p,'w').write(s)
+P
+node check_figures.js; cp ../tmp/keep.html ../market.html
