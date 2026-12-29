@@ -1,18 +1,19 @@
 [
  {
   "id": "S1",
-  "sentence": "From 1 to 24 December foreign investors put in ₹20,500 Cr, net: ₹14,600 Cr of it in new share sales, ₹5,900 Cr on the exchange.",
+  "sentence": "By trading day, from 1 to 24 December foreign investors put in ₹20,500 Cr, net: ₹14,600 Cr of it in new share sales, ₹5,900 Cr on the exchange.",
   "figures": {
    "together": 20470,
    "new_issues": 14571,
-   "exchange": 5899
+   "exchange": 5899,
+   "by_reporting_day": 31958
   },
   "date": "2026-12-24",
   "files": [
    "flows/foreign_daily_2016_on.csv"
   ],
   "history_start": "2016-01",
-  "caution": "Depository file moved back one session. Never add up the same-evening figure. On the exchange itself December is close to nothing."
+  "caution": "Depository file moved back one session. Never add up the same-evening figure. On the exchange itself December is close to nothing. Newspapers count by reporting day and show about ₹32,000 Cr for the same weeks."
  },
  {
   "id": "S2",
@@ -94,6 +95,133 @@
   "caution": "Four cases. Profit counted differently before April 2021: compare inside a wait only."
  },
  {
+  "id": "R2c",
+  "sentence": "Against their own usual since April 2021, only the 250 small companies cost more for a rupee of profit; large, middle-sized and micro companies cost less.",
+  "figures": {
+   "large50": [
+    20.59,
+    22.1
+   ],
+   "next50": [
+    17.35,
+    22.9
+   ],
+   "middle150": [
+    27.68,
+    29.9
+   ],
+   "small250": [
+    32.27,
+    29.0
+   ],
+   "micro250": [
+    24.13,
+    29.0
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2021-04",
+  "caution": "Under six years. Below usual is not cheap."
+ },
+ {
+  "id": "R2d",
+  "sentence": "The more a company's profit grew since September 2024, the better its price held: the weakest fifth lost 38%, the strongest gained 5%.",
+  "figures": {
+   "fifths": [
+    -37.9,
+    -30.2,
+    -16.2,
+    1.6,
+    4.7
+   ],
+   "earned_more_cost_less": 44
+  },
+  "date": "2026-12-24",
+  "files": [
+   "companies/quarterly_results.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2024-09-26",
+  "caution": "One period. It explains, it does not predict."
+ },
+ {
+  "id": "R3",
+  "sentence": "From October 2024 to November 2026 foreign investors took ₹3.89 lakh Cr out, net: ₹5.94 lakh Cr on the exchange, less ₹2.06 lakh Cr put into new shares. Indian institutions put in ₹13.3 lakh Cr.",
+  "figures": {
+   "foreign": -388550,
+   "exchange": -594323,
+   "new_shares": 205773,
+   "indian": 1334920
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "flows/domestic_2021_on.csv"
+  ],
+  "history_start": "2016-01 (Indian: 2021-01)",
+  "caution": "Different coverage: never subtract one from the other."
+ },
+ {
+  "id": "R3b",
+  "sentence": "In November 2026 the sides swapped: foreign investors bought ₹1.62 lakh Cr, more than twice any other month since 2016; Indian institutions sold ₹0.57 lakh Cr, for the first time since July 2023.",
+  "figures": {
+   "foreign": 162177,
+   "next_largest": 70896,
+   "indian": -57114
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "flows/domestic_2021_on.csv"
+  ],
+  "history_start": "2016-01",
+  "caution": "By trading day. Press reports by reporting day say ₹1.56 lakh Cr; ours by reporting day is 1,56,489."
+ },
+ {
+  "id": "R3c",
+  "sentence": "In months of heavy foreign buying the index usually rose too; it told nothing about the next month.",
+  "figures": {
+   "up_in_strongest": [
+    25,
+    26
+   ],
+   "up_any": 61,
+   "link_same": 0.57,
+   "link_next": -0.08
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2016-01",
+  "caution": "Together, not because."
+ },
+ {
+  "id": "R3d",
+  "sentence": "Over the past year 15 in 100 companies saw their founders' stake fall by a point or more, 5 saw it rise.",
+  "figures": {
+   "cut": 14.7,
+   "rise": 4.8,
+   "middle_stake": 53.7,
+   "y2024": [
+    21.0,
+    3.1
+   ]
+  },
+  "date": "2026-09-30",
+  "files": [
+   "companies/promoter_holding.csv",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-12",
+  "caution": "Fell, not sold. No rupee amounts."
+ },
+ {
   "id": "R4",
   "sentence": "Since 1 October the 50 largest rose 12.7%, and the yearly profit behind them 5.1%: most of the rise is a higher price for the same rupee of profit.",
   "figures": {
@@ -125,6 +253,43 @@
   ],
   "history_start": "2021-04",
   "caution": "58 sessions, one results season. Do not say foreign money did it."
+ },
+ {
+  "id": "R4b",
+  "sentence": "Since 30 September ten companies made 63% of the 500's net gain in value.",
+  "figures": {
+   "from_30_sep": 63,
+   "from_1_oct": 52,
+   "share_of_all_rises": 37,
+   "rose": 225,
+   "of": 499
+  },
+  "date": "2026-12-24",
+  "files": [
+   "lists/market_caps.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2026-09-30",
+  "caution": "Full company value, net of falls. From 1 October it is 52%. No \"usual\" figure."
+ },
+ {
+  "id": "R4d",
+  "sentence": "Between small and large companies the lead changes: small ones beat the 100 largest in 8 of 14 years since 2013; neither led more than two years running.",
+  "figures": {
+   "small_ahead": 8,
+   "years": 14,
+   "range": [
+    -30,
+    36
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2013-01",
+  "caution": "14 years. 2026 is not finished."
  },
  {
   "id": "R5",
@@ -162,6 +327,26 @@
   "caution": "Members of 26 September 2024, not of today."
  },
  {
+  "id": "R5c",
+  "sentence": "Fewer than 40 in 100 shares above their 200-day average: since 2010 it took 14 to 215 trading days to get back to the usual 55, in the middle case 64. This time: 61 so far.",
+  "figures": {
+   "cases": 19,
+   "middle": 64,
+   "range": [
+    14,
+    215
+   ],
+   "now_sessions": 61,
+   "today": 39.2
+  },
+  "date": "2026-12-24",
+  "files": [
+   "market/breadth_daily.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": "Average that weighs recent days more."
+ },
+ {
   "id": "D1",
   "sentence": "Middle share below its one-year high: 21%. This can improve without shares rising, because a high drops out after a year.",
   "figures": {
@@ -186,6 +371,24 @@
   "caution": "For the Dashboard as well. Print the middle share's price change beside it."
  },
  {
+  "id": "D1b",
+  "sentence": "If every price stood still, the middle share would read 17% below its one-year high in three months and 15% in six.",
+  "figures": {
+   "now": -21.0,
+   "m1": -20.0,
+   "m3": -17.0,
+   "m6": -14.8,
+   "usual": -18.1
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "today only",
+  "caution": "Arithmetic. For the rule behind the words, not a sentence every reader needs."
+ },
+ {
   "id": "R6",
   "sentence": "The index is flat over a year and my share is down 25%? 21 in 100 of its shares did worse.",
   "figures": {
@@ -203,6 +406,43 @@
   ],
   "history_start": "2011-01",
   "caution": "Members of the day a year ago. Flat-year figure rests on overlapping months."
+ },
+ {
+  "id": "R6b",
+  "sentence": "Of shares 20 to 30% below their year high, 40 in 100 were back at it within a year and 71 within three; of those 30 to 50% below, 23 and 56.",
+  "figures": {
+   "10-20": [
+    61,
+    83
+   ],
+   "20-30": [
+    40,
+    71
+   ],
+   "30-50": [
+    23,
+    56
+   ],
+   "50-70": [
+    13,
+    37
+   ],
+   "70+": [
+    2,
+    10
+   ],
+   "by_start_year_3y": [
+    32,
+    90
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2010-01",
+  "caution": "Back = touched once. It depends on the times. For halved shares print the Dashboard's 36."
  },
  {
   "id": "R7",
@@ -329,6 +569,22 @@
   "caution": ""
  },
  {
+  "id": "R8e",
+  "sentence": "Of the 20 best days since 2000, 18 came while the index was more than 10% below its record. Without the 10 best days ₹1 became 9, not 20; without the 10 worst, 51.",
+  "figures": {
+   "best_in_falls": 18,
+   "times": 19.6,
+   "without_best": 9.3,
+   "without_worst": 51.1
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2000-01",
+  "caution": "Both halves or neither."
+ },
+ {
   "id": "R9",
   "sentence": "The same sum every month for three years is up 6.3%; the usual three years gave 24%.",
   "figures": {
@@ -346,62 +602,21 @@
   "caution": "Gain over the money paid in, not a yearly return. No dividends."
  },
  {
-  "id": "R12",
-  "sentence": "Small companies fell 61% to March 2020, the 100 largest 38%. The small ones have twice waited over two years for a new high; the longest took 40 months.",
+  "id": "R9b",
+  "sentence": "The same 36 payments in five-year government bonds: +9%; in gold: +29%.",
   "figures": {
-   "small": -60.8,
-   "middle": -44.2,
-   "large": -38.1,
-   "wait_small": 39.8,
-   "wait_middle": 34.8,
-   "wait_large_open": 26.9
+   "bonds": 9.3,
+   "gold": 29.2,
+   "n500": 6.3,
+   "cash_35": 8.1
   },
   "date": "2026-12-24",
   "files": [
-   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+   "prices/raw_daily_2010_on.parquet",
+   "indices/nifty500_nifty50_1999_on.csv"
   ],
-  "history_start": "2016-04",
-  "caution": "Ten years, one deep fall. The large companies' longest wait is today's 27 months, still open: never \"13\"."
- },
- {
-  "id": "R12b",
-  "sentence": "In a year the index of 250 small companies rose 7.4%. Its middle company fell 11%, and 62 in 100 fell.",
-  "figures": {
-   "index": 7.4,
-   "middle": -11.3,
-   "fell": 62,
-   "gap_range": [
-    2.6,
-    18.3
-   ]
-  },
-  "date": "2026-12-24",
-  "files": [
-   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
-   "prices/adjusted_close_2008_on.parquet",
-   "lists/index_membership_history.json"
-  ],
-  "history_start": "2016-04",
-  "caution": "Members of 24 December 2025. Micro companies are another list."
- },
- {
-  "id": "R4b",
-  "sentence": "Since 30 September ten companies made 63% of the 500's net gain in value.",
-  "figures": {
-   "from_30_sep": 63,
-   "from_1_oct": 52,
-   "share_of_all_rises": 37,
-   "rose": 225,
-   "of": 499
-  },
-  "date": "2026-12-24",
-  "files": [
-   "lists/market_caps.csv",
-   "prices/adjusted_close_2008_on.parquet",
-   "lists/index_membership_history.json"
-  ],
-  "history_start": "2026-09-30",
-  "caution": "Full company value, net of falls. From 1 October it is 52%. No \"usual\" figure."
+  "history_start": "2023-12",
+  "caution": "Gain over money paid in."
  },
  {
   "id": "R10",
@@ -449,21 +664,131 @@
   "caution": "Only for starts 2008 to 2012; from 2014 on gold is ahead. Dividend part is an estimate."
  },
  {
-  "id": "R9b",
-  "sentence": "The same 36 payments in five-year government bonds: +9%; in gold: +29%.",
+  "id": "R11",
+  "sentence": "A share stuck at its lowest allowed price is usually free the next day: 66 in 100. 17 in 100 stay stuck for three sessions or more.",
   "figures": {
-   "bonds": 9.3,
-   "gold": 29.2,
-   "n500": 6.3,
-   "cash_35": 8.1
+   "one_day": 66,
+   "three": 17,
+   "five": 7,
+   "spells": 2102,
+   "companies": 339,
+   "since_2021": [
+    72,
+    11,
+    3
+   ]
   },
   "date": "2026-12-24",
   "files": [
    "prices/raw_daily_2010_on.parquet",
-   "indices/nifty500_nifty50_1999_on.csv"
+   "lists/index_membership_history.json"
   ],
-  "history_start": "2023-12",
-  "caution": "Gain over money paid in."
+  "history_start": "2016-04",
+  "caution": "Middle, small and micro companies. Worked out from closes, not the exchange's own list."
+ },
+ {
+  "id": "R11b",
+  "sentence": "A year after three or more stuck days the share was 8% lower in the middle case, while the usual share of its size was level.",
+  "figures": {
+   "per_company": -7.7,
+   "usual": -0.2,
+   "companies": 110,
+   "worse_than_usual": 66,
+   "halved": 20,
+   "to_2020": -23.7,
+   "since_2021": -5.2
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "Each company counted once. Much milder since 2021."
+ },
+ {
+  "id": "R11c",
+  "sentence": "On 23 March 2020 about one small company in four closed stuck, one middle-sized in seven, and a few of the 100 largest.",
+  "figures": {
+   "small": 23.2,
+   "middle": 14.0,
+   "large": 3.0
+  },
+  "date": "2020-03-23",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "Large companies with futures have no fixed limit."
+ },
+ {
+  "id": "R11d",
+  "sentence": "The money traded in the usual small company fell by 54 to 81% in the two years after each of its three peaks (2018, 2021, 2024).",
+  "figures": {
+   "small": [
+    -81,
+    -66,
+    -54
+   ],
+   "large": [
+    -34,
+    -50,
+    -55
+   ],
+   "now_cr": {
+    "middle": 100.8,
+    "small": 48.0,
+    "micro": 18.2
+   }
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/traded_value_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "Three cycles. In rupees, one exchange. Draw 21-session averages."
+ },
+ {
+  "id": "R12",
+  "sentence": "Small companies fell 61% to March 2020, the 100 largest 38%. The small ones have twice waited over two years for a new high; the longest took 40 months.",
+  "figures": {
+   "small": -60.8,
+   "middle": -44.2,
+   "large": -38.1,
+   "wait_small": 39.8,
+   "wait_middle": 34.8,
+   "wait_large_open": 26.9
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2016-04",
+  "caution": "Ten years, one deep fall. The large companies' longest wait is today's 27 months, still open: never \"13\"."
+ },
+ {
+  "id": "R12b",
+  "sentence": "In a year the index of 250 small companies rose 7.4%. Its middle company fell 11%, and 62 in 100 fell.",
+  "figures": {
+   "index": 7.4,
+   "middle": -11.3,
+   "fell": 62,
+   "gap_range": [
+    2.6,
+    18.3
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "Members of 24 December 2025. Micro companies are another list."
  },
  {
   "id": "R13",
@@ -497,80 +822,6 @@
   "caution": "Overlapping starts, fewer than three separate five-year stretches."
  },
  {
-  "id": "R20",
-  "sentence": "Of the 500 companies of January 2010, 39 in 100 have beaten the index since, 27 are below their price of then and 20 have lost more than half.",
-  "figures": {
-   "beat": 39.0,
-   "below": 26.8,
-   "halved": 20.4,
-   "middle": 245,
-   "index": 442,
-   "best_tenth": 63,
-   "gone": 108
-  },
-  "date": "2026-12-24",
-  "files": [
-   "prices/adjusted_close_2008_on.parquet",
-   "lists/index_membership_history.json",
-   "indices/nifty500_nifty50_1999_on.csv"
-  ],
-  "history_start": "2010-01",
-  "caution": "One start. Companies gone are kept at their last price."
- },
- {
-  "id": "R3",
-  "sentence": "From October 2024 to November 2026 foreign investors took ₹3.89 lakh Cr out, net: ₹5.94 lakh Cr on the exchange, less ₹2.06 lakh Cr put into new shares. Indian institutions put in ₹13.3 lakh Cr.",
-  "figures": {
-   "foreign": -388550,
-   "exchange": -594323,
-   "new_shares": 205773,
-   "indian": 1334920
-  },
-  "date": "2026-11-30",
-  "files": [
-   "flows/foreign_daily_2016_on.csv",
-   "flows/domestic_2021_on.csv"
-  ],
-  "history_start": "2016-01 (Indian: 2021-01)",
-  "caution": "Different coverage: never subtract one from the other."
- },
- {
-  "id": "R3b",
-  "sentence": "In November 2026 the sides swapped: foreign investors bought ₹1.62 lakh Cr, more than twice any other month since 2016; Indian institutions sold ₹0.57 lakh Cr, for the first time since July 2023.",
-  "figures": {
-   "foreign": 162177,
-   "next_largest": 70896,
-   "indian": -57114
-  },
-  "date": "2026-11-30",
-  "files": [
-   "flows/foreign_daily_2016_on.csv",
-   "flows/domestic_2021_on.csv"
-  ],
-  "history_start": "2016-01",
-  "caution": "Not checked outside our two files."
- },
- {
-  "id": "R3c",
-  "sentence": "In months of heavy foreign buying the index usually rose too; it told nothing about the next month.",
-  "figures": {
-   "up_in_strongest": [
-    25,
-    26
-   ],
-   "up_any": 61,
-   "link_same": 0.57,
-   "link_next": -0.08
-  },
-  "date": "2026-11-30",
-  "files": [
-   "flows/foreign_daily_2016_on.csv",
-   "indices/nifty500_nifty50_1999_on.csv"
-  ],
-  "history_start": "2016-01",
-  "caution": "Together, not because."
- },
- {
   "id": "R14",
   "sentence": "74 of 100 companies in the Nifty 500 earned more than a year ago, the most in the nine quarters we can compare. The next results come on 12 January.",
   "figures": {
@@ -595,6 +846,23 @@
   ],
   "history_start": "2024-09",
   "caution": "Same claim as S2: print once."
+ },
+ {
+  "id": "R14b",
+  "sentence": "Results for October to December: last year half the companies had reported by 31 January, three in four by 7 February.",
+  "figures": {
+   "jan20": 13,
+   "jan31": 49,
+   "feb7": 76,
+   "feb14": 98
+  },
+  "date": "2026-02-14",
+  "files": [
+   "extra/results_filings.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2026-01",
+  "caution": "One year's pace."
  },
  {
   "id": "R15",
@@ -670,50 +938,147 @@
   "caution": "A trend, not an alarm."
  },
  {
-  "id": "R17b",
-  "sentence": "The ten largest companies are 22% of the 500's value.",
+  "id": "R17c",
+  "sentence": "The ten largest companies are 22% of the 500's value; in 2010 they were about a third.",
   "figures": {
-   "ten": 22.3
+   "now": 22.4,
+   "jan_2010": [
+    33.7,
+    35.8
+   ],
+   "lowest": 20.7,
+   "lower_than_now": 3
   },
   "date": "2026-12-24",
   "files": [
-   "lists/market_caps.csv",
+   "companies/share_counts_since_1998.csv",
+   "prices/raw_daily_2010_on.parquet",
    "lists/index_membership_history.json"
   ],
-  "history_start": "today only",
-  "caution": "Full company value. The 2010 comparison is not checked."
+  "history_start": "2010-01",
+  "caution": "Full company value, by quarter end. Not the Dashboard's 45% (50 largest, money free to trade)."
  },
  {
-  "id": "R2c",
-  "sentence": "Against their own usual since April 2021, only the 250 small companies cost more for a rupee of profit; large, middle-sized and micro companies cost less.",
+  "id": "R18",
+  "sentence": "What changed since a month ago and a year ago.",
   "figures": {
-   "large50": [
-    20.59,
-    22.1
+   "columns": [
+    "2026-12-24",
+    "2026-11-23",
+    "2025-12-24"
    ],
-   "next50": [
-    17.35,
-    22.9
+   "price_for_profit": [
+    22.1,
+    22.18,
+    24.34
    ],
-   "middle150": [
-    27.68,
-    29.9
+   "profit_growth": [
+    9.3,
+    9.4,
+    11.3
    ],
-   "small250": [
-    32.27,
-    29.0
+   "small_minus_large_1y": [
+    9.5,
+    7.0,
+    -14.4
    ],
-   "micro250": [
-    24.13,
-    29.0
+   "foreign_21_sessions_thousand_cr": [
+    42,
+    153,
+    -10
+   ],
+   "gold_1y": [
+    -9.2,
+    1.0,
+    77.8
    ]
   },
   "date": "2026-12-24",
   "files": [
-   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "flows/foreign_daily_2016_on.csv",
+   "prices/raw_daily_2010_on.parquet"
   ],
   "history_start": "2021-04",
-  "caution": "Under six years. Below usual is not cheap."
+  "caution": "Name the date in each column head."
+ },
+ {
+  "id": "R18b",
+  "sentence": "November's +11.4% was the best month since November 2020.",
+  "figures": {
+   "nov": 11.4,
+   "rank": 16,
+   "months": 330
+  },
+  "date": "2026-11-30",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Do not add what came after."
+ },
+ {
+  "id": "R19",
+  "sentence": "What does not work here: index above its 200-day average; 50-day over 200-day; \"sell in May\"; December; heavy foreign buying; a very low fear index; the index far ahead of the middle share; the day after a fall of 2%.",
+  "figures": {
+   "turned_round": 8,
+   "may_oct_up": [
+    19,
+    27
+   ],
+   "nov_apr_up": [
+    17,
+    27
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv",
+   "flows/foreign_daily_2016_on.csv",
+   "extra/india_vix_daily.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "1999-06 (foreign 2016, fear index and shares 2010)",
+  "caution": "\"Not shown\", never \"proven useless\". No returns beside the sayings."
+ },
+ {
+  "id": "R20",
+  "sentence": "Of the 500 companies of January 2010, 39 in 100 have beaten the index since, 27 are below their price of then and 20 have lost more than half.",
+  "figures": {
+   "beat": 39.0,
+   "below": 26.8,
+   "halved": 20.4,
+   "middle": 245,
+   "index": 442,
+   "best_tenth": 63,
+   "gone": 108
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": "One start. Companies gone are kept at their last price."
+ },
+ {
+  "id": "R20b",
+  "sentence": "Of the 500 companies of January 2010 about 100 no longer trade under that name; half of those had lost 80% or more. 112 are up ten times or more.",
+  "figures": {
+   "gone": 108,
+   "lost80": 53,
+   "ten_times": 112,
+   "below": 68
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2010-01",
+  "caution": "Mergers, buyouts and failures mixed; not traced one by one."
  },
  {
   "id": "L1",
@@ -744,5 +1109,28 @@
   ],
   "history_start": "1999-06",
   "caution": "No dividends."
+ },
+ {
+  "id": "L3",
+  "sentence": "Of the companies listed in 2025, bought at the first evening's close, 62 in 100 are below that price today; of those listed in 2026, 63.",
+  "figures": {
+   "y2025": {
+    "n": 173,
+    "below": 62,
+    "middle": -19
+   },
+   "y2026": {
+    "n": 382,
+    "below": 63,
+    "middle": -7
+   }
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "lists/listed_equities.csv"
+  ],
+  "history_start": "2025-01",
+  "caution": "Not the issue price. Arrivals include moves from other boards. Names removed since are missing."
  }
 ]
