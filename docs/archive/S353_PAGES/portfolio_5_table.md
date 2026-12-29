@@ -1,6 +1,6 @@
 # Portfolio, step 5: today's 46 items, the five votes, and what is recommended (29 December 2026)
 
-**For the user to decide.** The votes are advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
+**Approved by the user as recommended, 29 December 2026 ("yes, approve the Portfolio table and go ahead with Actions mix"), the three points at the end included.** The votes were advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
 
 Votes in the order investor, teacher, strategist, fund manager, statistician: **O** open, **F** fold, **M** goes into another part, **→** another page
 (Ma Market, Ac Actions, Bt Backtest, Gu Guide, Da Data), **x** drop. Each in full: [portfolio_5_votes](portfolio_5_votes/). "You asked" is the row of
@@ -46,11 +46,11 @@ Votes in the order investor, teacher, strategist, fund manager, statistician: **
 | 36, 37 | Every trade; bought, sold, kept by month | 18, 33, 34, 47 | F F F F F · x F F F F | **Fold** | |
 | 38 | Two files to download | 33, 47 | →Da →Da F O O | **Open:** one link beside "can I check this?" | |
 | 39, 40 | The four portfolios side by side | 35 | F F O F F | **Fold:** this month and since 1 November, when all four were live | "Since it started" for this list |
-| 41 | Practice portfolios | 17 (S243) | →Bt ×5 | **The user decides** (below) | |
+| 41 | Practice portfolios | 17 (S243) | →Bt ×5 | **Fold,** under 39 (the user's yes) | |
 | 42 | Date of the data | 22 | O O O O O | **Open:** one date for the whole page | |
 | 43-46 | No book, no price, too young, why a figure is missing | | O O O O O | **Open** where they apply | |
 
-**In numbers (46 items):** 4 go from this page: 1 (Market has it), 2 (new headline), 16 (one line in 15), 28 (until 2027-28); 1 moves to Backtest (34); 1 is the user's choice (41); 23 waits with 22; the other 39 stay, open or folded.
+**In numbers (46 items):** 4 go from this page: 1 (Market has it), 2 (new headline), 16 (one line in 15), 28 (until 2027-28); 1 moves to Backtest (34); 23 waits with 22; the other 40 stay, open or folded.
 What stays but loses figures: 4, 15, 22, 26, 33, 39.
 
 **The five parts that came here from the Dashboard** all have an open place: return since 1 January in its two kinds, months ahead in the same two, sector strength over 6 months and 1 month, each holding's sector gaining or fading, days to sell.
