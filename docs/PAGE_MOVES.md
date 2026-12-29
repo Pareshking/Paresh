@@ -54,7 +54,19 @@ User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pag
 | **5. Vote and removals** | The panel, then **the user** | The panel sees today's page and the arrivals, and votes for the best parts of the three. The user decides every removal | The user's yes, dated |
 | **6. One combined design** | One designer, statistician, critic | Drawn, checked, repaired; read beside the Dashboard: same figure on both for the same day, every link landing on its answer, nothing told twice | No open fault that misleads a reader |
 | **7. The user's choice** | **The user** | Working page and sharp images, weak points first | The user's yes, dated |
-| **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader | Live, and its arrivals above read "live" |
+| **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader | Merged behind the switch (below), and its arrivals above read "live" on release day |
+
+## Release day: the whole site at once
+
+User, 29 Dec 2026: "We are going to update entire site together all pages so theme file for everything will help more" (S354).
+
+- **One theme file** holds every colour, type size, space, line style and shared part (heading, reading line, table, button, fold, chart frame), one meaning each. No page keeps its own.
+- **Each page is built and merged on its own, behind one switch that is off.** Readers see today's site until every page is ready; the coordinating session can look at the new one at any time. One merge of twelve pages would have too many places to look when something fails.
+- **On the day** the switch goes on for all pages, the Backtest page (S343) included. The switch off is the way back.
+- **What it costs:** the Dashboard waits for the last page. So a fault on today's pages is still mended on today's pages (S351, 7 January).
+
+**What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
+chart is touched, a question changed or a list switched. Every chart, every point, 320 to 430 px: 0 px.
 
 ## Where each page stands (dates of finishing)
 
@@ -72,6 +84,8 @@ User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pag
 | Configuration | | | | | | | | |
 | Data | | | | | | | | |
 | Guide | | | | | | | | |
+
+The user chose Design D on 29 December ("D is my choice"), while its repairs were being made: steps 6 and 7 of the Dashboard get their dates when no fault is open and the user has seen it repaired, with its phone layout.
 
 **Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").
 Right after the user chooses A or D, that page gets a layout drawn for a phone, before any layout of Market is drawn. One page, two layouts: figures and sentences shared, only
