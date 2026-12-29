@@ -205,11 +205,11 @@ new money, what to check) and every figure is computed by me; still, do not coun
 The Dashboard names one share of its list as stuck this month (Sigma) and stops there.
 
 1. **Question.** "Nobody is buying my share today. How long does that last, and what comes after?"
-2. **Answer.** Usually one day: 66 of 100 stuck shares opened the next day; 17 of 100 stayed stuck for three sessions or more, 7 for five or more. Since 2021 it is milder: 72, 11 and 3.
+2. **Answer.** Usually one day: 66 of 100 stuck shares were no longer stuck at the next close; 17 of 100 stayed stuck for three sessions or more, 7 for five or more. Since 2021 it is milder: 72, 11 and 3.
    When a spell of three sessions or more ended, the next day was a rise of 3% in the middle case. **That relief was not a recovery:** a year later the middle share was 9% lower while the index was 10% higher; 56% were lower, 25% had halved, 36% had beaten the index. Since 2021: -8%, 60%, 17%, 32%.
 3. **Normal.** 2,222 spells in 355 companies of the middle, small and micro lists since April 2016; 372 of them (128 companies) lasted three sessions or more. After one or two stuck days the year was only a little poor (+5% against +12%).
 4. **Does not tell.** Many spells belong to the same few companies (one count per company: middle result -7%, one in five halved). Nobody could have sold *inside* the spell. We hold no news, so not why.
-5. **Show.** One sentence with five squares of 20 (opened next day, stuck three days and more). Reference fact, yearly; which shares are stuck today: daily.
+5. **Show.** One sentence with five squares of 20 (free the next day, stuck three days and more). Reference fact, yearly; which shares are stuck today: daily.
 6. **Sure: 82.** `raw_daily_2010_on`, `adjusted_close_2008_on`, dated Nifty lists.
 
 **Recount for the strategist's item 9, on four trading days, as the Dashboard counts:** a fall of 3% or more came 71 separate times since June 1999 (three months or more apart). The index was another 5% lower within three months in 41 of 70 (59%; from any day 45%) and higher a year later in 53 of 69 (77%; any day 75%). A fall of 5% or more: 23 of 40, and 29 of 40. Use these, not the 15 of 21 counted by calendar week. Sure: 90.
