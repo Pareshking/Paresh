@@ -44,3 +44,6 @@ News and the reason for a move, forecasts, orders in hand, pledged shares, live 
 ## How it enters the process
 
 Step 3 of the stock page is dated 29 December. Before step 4 one short extra round: the four experts get this list, each names at most five questions that B, C and the results by quarter ([S360](../S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md), part A) can answer for Sai Life, ITC and Ratnaveer; the statistician checks them; [the one table](scr_stock_3_one_table.md) takes the best. Then the three layouts.
+
+**Done on 29 December, evening:** four lists ([fund manager](stock_3b_fund_manager.md), [company analyst](stock_3b_company_analyst.md), [investor](stock_3b_investor.md), [data scientist](stock_3b_data_scientist.md)), checked against the companies' own filings: [verdicts](stock_3b_statistician_verdicts.md), **[the page as one table](stock_3b_one_table.md)** (it replaces the stock part of the older table), [figures](stock_3b_statistician_approved.json).
+**New source, proven for the three:** the exchange's filings hold each quarter's results as filed, balance sheet and cash flow twice a year, and sales and profit by business ("of Rs 100 ITC earned, 82 came from cigarettes"). Older years and owners' per cents are still unchecked.
