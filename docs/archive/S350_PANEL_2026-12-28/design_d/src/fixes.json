@@ -14,8 +14,9 @@
  },
  "growers": {
   "no": 9,
-  "fastest_fifth": 39,
-  "rest": 30
+  "fastest_fifth": 31,
+  "rest": 30,
+  "note": "without other income; as filed it was 39"
  },
  "october": {
   "no": 10,

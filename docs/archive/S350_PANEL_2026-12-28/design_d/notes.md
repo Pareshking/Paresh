@@ -69,3 +69,5 @@ The longest wait: 26 months. The 62 boxes became 76. Under the heading: "It take
 ## Corrected on 29 December, after "final": the smaller companies
 
 A share they held was renamed on 1 December (SHUKRAPHAR is SHUKRAMED). The experts' count left its price still that day and booked a sale and a purchase. With its own price: since 1 October -7.1% (was -7.4), December +0.4% (was +0.1), below its high -10.4% (was -10.7), 15.4 points behind (was 15.7), everything else in December took 1.9 points (was 2.2); the share itself +2.9% (was -2.0). The live site printed the right figures all along. Total Market and Nifty 1000: not a word differs. All checks of `src/all.sh` pass; the script is `src/fix_renamed_share.py.txt`.
+
+**29 December, night: the site's one profit rule** (user: "With your recommendation"). "What stands behind the 20 prices" counts growth without other income; profit as filed stands beside it when a dot is touched. [Figures, exceptions, checks](../../S353_PAGES/profit_rule/README.md).

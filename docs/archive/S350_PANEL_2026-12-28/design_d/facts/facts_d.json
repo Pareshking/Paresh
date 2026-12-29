@@ -1621,7 +1621,7 @@
   {
    "id": "behind_the_20_prices",
    "title": "What stands behind the 20 prices",
-   "sentence": "17 of the 20 earned more than a year ago; the middle one 58% more, against 20% in the market. But six cost over 100 times their yearly profit and only three cost less than the market's middle share, 31.",
+   "sentence": "17 of the 20 earned more than a year ago, other income left out; the middle one 72% more, against 22% in the market.",
    "as_of": "2026-12-24",
    "values": {
     "total_market": {
@@ -1629,8 +1629,8 @@
      "cost_over_100_times": 6,
      "cost_less_than_middle_of_range": 3,
      "middle_of_range_times": 31,
-     "middle_growth_of_list_pct": 58,
-     "middle_growth_of_range_pct": 20,
+     "middle_growth_of_list_pct": 72,
+     "middle_growth_of_range_pct": 22,
      "list_middle_times": 87
     },
     "nifty_1000": {
@@ -1638,8 +1638,8 @@
      "cost_over_100_times": 6,
      "cost_less_than_middle_of_range": 2,
      "middle_of_range_times": 29,
-     "middle_growth_of_list_pct": 64,
-     "middle_growth_of_range_pct": 21,
+     "middle_growth_of_list_pct": 86,
+     "middle_growth_of_range_pct": 23,
      "list_middle_times": 81
     },
     "smaller_companies": {
@@ -1647,8 +1647,8 @@
      "cost_over_100_times": 4,
      "cost_less_than_middle_of_range": 5,
      "middle_of_range_times": 26,
-     "middle_growth_of_list_pct": 54,
-     "middle_growth_of_range_pct": 28,
+     "middle_growth_of_list_pct": 67,
+     "middle_growth_of_range_pct": 31,
      "list_middle_times": 47
     },
     "other_sentences": {
@@ -1675,48 +1675,58 @@
       "up_price_to_yearly_profit",
       "note",
       "profit_year_ago_rs_crore",
-      "profit_latest_quarter_rs_crore"
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
      ],
      "rows": [
       [
        "SAILIFE",
        "Sai Life Sciences Ltd.",
-       17,
+       31,
        "dot",
        126.8,
        null,
        84.0,
-       98.0
+       98.0,
+       72.8,
+       95.0
       ],
       [
        "LAURUSLABS",
        "Laurus Labs Ltd.",
-       125,
+       144,
        "dot",
        117.6,
        null,
        194.0,
-       436.0
+       436.0,
+       174.6,
+       426.4
       ],
       [
        "PGIL",
        "Pearl Global Industries Ltd.",
-       75,
+       83,
        "dot",
        44.0,
        null,
        72.0,
-       126.0
+       126.0,
+       64.7,
+       118.6
       ],
       [
        "SANSERA",
        "Sansera Engineering Ltd.",
-       54,
+       61,
        "dot",
        87.4,
        null,
        71.0,
-       109.0
+       109.0,
+       62.0,
+       100.1
       ],
       [
        "ATHERENERG",
@@ -1726,37 +1736,45 @@
        null,
        "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago.",
        -154.1,
-       1.5
+       1.5,
+       -195.9,
+       -61.2
       ],
       [
        "DIVISLAB",
        "Divi's Laboratories Ltd.",
-       64,
+       83,
        "dot",
        102.1,
        null,
        689.0,
-       1127.0
+       1127.0,
+       578.8,
+       1056.5
       ],
       [
        "SONACOMS",
        "Sona BLW Precision Forgings Ltd.",
-       31,
+       24,
        "dot",
        81.2,
        null,
        170.0,
-       223.0
+       223.0,
+       154.2,
+       191.5
       ],
       [
        "THELEELA",
        "Leela Palaces Hotels & Resorts Ltd.",
-       27,
+       59,
        "dot",
        53.8,
        null,
        75.0,
-       95.0
+       95.0,
+       56.6,
+       89.8
       ],
       [
        "GREAVESCOT",
@@ -1766,47 +1784,57 @@
        109.5,
        "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
        6.0,
+       -30.0,
+       6.0,
        -30.0
       ],
       [
        "SHREEJISPG",
        "Shreeji Shipping Global Ltd.",
-       -14,
+       -21,
        "dot",
        99.4,
        null,
        43.0,
-       37.0
+       37.0,
+       39.4,
+       31.0
       ],
       [
        "ANANDRATHI",
        "Anand Rathi Wealth Ltd.",
-       -11,
+       -15,
        "dot",
        90.5,
        null,
        100.0,
-       89.0
+       89.0,
+       92.6,
+       79.1
       ],
       [
        "MBAPL",
        "Madhya Bharat Agro Products Ltd.",
-       160,
+       166,
        "dot",
        42.4,
        null,
        30.0,
-       78.0
+       78.0,
+       28.7,
+       76.5
       ],
       [
        "PVRINOX",
        "PVR INOX Ltd.",
-       148,
+       189,
        "dot",
        26.4,
        null,
        106.0,
-       263.0
+       263.0,
+       82.3,
+       237.5
       ],
       [
        "KOTAKBANK",
@@ -1816,37 +1844,45 @@
        23.6,
        null,
        4468.0,
+       5645.0,
+       4468.0,
        5645.0
       ],
       [
        "ABDL",
        "Allied Blenders and Distillers Ltd.",
-       10,
+       12,
        "dot",
        103.9,
        null,
        63.0,
-       69.0
+       69.0,
+       59.2,
+       66.2
       ],
       [
        "GLAND",
        "Gland Pharma Ltd.",
-       58,
+       89,
        "dot",
        44.9,
        null,
        184.0,
-       291.0
+       291.0,
+       129.4,
+       244.8
       ],
       [
        "CUPID",
        "Cupid Ltd.",
-       133,
+       104,
        "dot",
        321.7,
        null,
        24.0,
-       56.0
+       56.0,
+       19.5,
+       39.8
       ],
       [
        "SIGMAADV",
@@ -1856,7 +1892,9 @@
        88.1,
        "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data.",
        4.0,
-       49.0
+       49.0,
+       0.0,
+       44.6
       ],
       [
        "WELSPUNLIV",
@@ -1866,17 +1904,21 @@
        58.4,
        "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        15.0,
-       170.0
+       170.0,
+       5.7,
+       151.2
       ],
       [
        "SHYAMMETL",
        "Shyam Metalics and Energy Ltd.",
-       97,
+       133,
        "dot",
        25.9,
        null,
        260.0,
-       511.0
+       511.0,
+       208.2,
+       484.5
       ]
      ]
     },
@@ -1889,18 +1931,22 @@
       "up_price_to_yearly_profit",
       "note",
       "profit_year_ago_rs_crore",
-      "profit_latest_quarter_rs_crore"
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
      ],
      "rows": [
       [
        "LAURUSLABS",
        "Laurus Labs Ltd.",
-       125,
+       144,
        "dot",
        117.6,
        null,
        194.0,
-       436.0
+       436.0,
+       174.6,
+       426.4
       ],
       [
        "ATHERENERG",
@@ -1910,37 +1956,45 @@
        null,
        "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago.",
        -154.1,
-       1.5
+       1.5,
+       -195.9,
+       -61.2
       ],
       [
        "DIVISLAB",
        "Divi's Laboratories Ltd.",
-       64,
+       83,
        "dot",
        102.1,
        null,
        689.0,
-       1127.0
+       1127.0,
+       578.8,
+       1056.5
       ],
       [
        "SONACOMS",
        "Sona BLW Precision Forgings Ltd.",
-       31,
+       24,
        "dot",
        81.2,
        null,
        170.0,
-       223.0
+       223.0,
+       154.2,
+       191.5
       ],
       [
        "THELEELA",
        "Leela Palaces Hotels & Resorts Ltd.",
-       27,
+       59,
        "dot",
        53.8,
        null,
        75.0,
-       95.0
+       95.0,
+       56.6,
+       89.8
       ],
       [
        "GREAVESCOT",
@@ -1950,97 +2004,117 @@
        109.5,
        "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
        6.0,
+       -30.0,
+       6.0,
        -30.0
       ],
       [
        "KRISHANA",
        "Krishana Phoschem Ltd.",
-       136,
+       134,
        "dot",
        31.7,
        null,
        33.0,
-       78.0
+       78.0,
+       31.4,
+       73.5
       ],
       [
        "SHREEJISPG",
        "Shreeji Shipping Global Ltd.",
-       -14,
+       -21,
        "dot",
        99.4,
        null,
        43.0,
-       37.0
+       37.0,
+       39.4,
+       31.0
       ],
       [
        "ANANDRATHI",
        "Anand Rathi Wealth Ltd.",
-       -11,
+       -15,
        "dot",
        90.5,
        null,
        100.0,
-       89.0
+       89.0,
+       92.6,
+       79.1
       ],
       [
        "MBAPL",
        "Madhya Bharat Agro Products Ltd.",
-       160,
+       166,
        "dot",
        42.4,
        null,
        30.0,
-       78.0
+       78.0,
+       28.7,
+       76.5
       ],
       [
        "ABDL",
        "Allied Blenders and Distillers Ltd.",
-       10,
+       12,
        "dot",
        103.9,
        null,
        63.0,
-       69.0
+       69.0,
+       59.2,
+       66.2
       ],
       [
        "GLAND",
        "Gland Pharma Ltd.",
-       58,
+       89,
        "dot",
        44.9,
        null,
        184.0,
-       291.0
+       291.0,
+       129.4,
+       244.8
       ],
       [
        "CUPID",
        "Cupid Ltd.",
-       133,
+       104,
        "dot",
        321.7,
        null,
        24.0,
-       56.0
+       56.0,
+       19.5,
+       39.8
       ],
       [
        "KPL",
        "Kwality Pharmaceuticals Ltd.",
-       107,
+       114,
        "dot",
        43.1,
        null,
        14.0,
-       29.0
+       29.0,
+       13.2,
+       28.3
       ],
       [
        "SSWL",
        "Steel Strips Wheels Ltd.",
-       225,
+       230,
        "dot",
        25.4,
        null,
        36.0,
-       117.0
+       117.0,
+       35.3,
+       116.2
       ],
       [
        "SIGMAADV",
@@ -2050,7 +2124,9 @@
        88.1,
        "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data.",
        4.0,
-       49.0
+       49.0,
+       0.0,
+       44.6
       ],
       [
        "WELSPUNLIV",
@@ -2060,7 +2136,9 @@
        58.4,
        "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        15.0,
-       170.0
+       170.0,
+       5.7,
+       151.2
       ],
       [
        "TFCILTD",
@@ -2070,17 +2148,21 @@
        45.6,
        null,
        29.0,
+       39.0,
+       29.0,
        39.0
       ],
       [
        "FILATEX",
        "Filatex India Ltd.",
-       10,
+       6,
        "dot",
        23.0,
        null,
        48.0,
-       53.0
+       53.0,
+       44.2,
+       47.0
       ],
       [
        "RAYMOND",
@@ -2088,7 +2170,9 @@
        129,
        "dot",
        150.2,
-       null,
+       "Drawn as filed: a one-off loss and a tax credit stood in the quarter a year ago, so the figure without other income is not real.",
+       14.0,
+       32.0,
        14.0,
        32.0
       ]
@@ -2103,48 +2187,58 @@
       "up_price_to_yearly_profit",
       "note",
       "profit_year_ago_rs_crore",
-      "profit_latest_quarter_rs_crore"
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
      ],
      "rows": [
       [
        "SETL",
        "Standard Engineering Technology Ltd.",
-       40,
+       72,
        "dot",
        121.9,
        null,
        20.0,
+       28.0,
+       16.3,
        28.0
       ],
       [
        "SBC",
        "SBC EXPORTS LIMITED",
-       38,
+       44,
        "dot",
        98.0,
        null,
        8.0,
-       11.0
+       11.0,
+       5.1,
+       7.3
       ],
       [
        "BLISSGVS",
        "Bliss GVS Pharma Ltd.",
-       83,
+       102,
        "dot",
        49.2,
        null,
        29.0,
-       53.0
+       53.0,
+       23.4,
+       47.3
       ],
       [
        "AEROPLANE",
        "AMIR CHAND JAG KUM (E) L",
-       24,
+       31,
        "dot",
        19.3,
        null,
        33.0,
-       41.0
+       41.0,
+       30.7,
+       40.2
       ],
       [
        "KABRAEXTRU",
@@ -2154,57 +2248,69 @@
        650.1,
        "Year-ago profit was tiny (₹0.33 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        0.3,
+       4.0,
+       0.3,
        4.0
       ],
       [
        "ALIVUS",
        "ALIVUS LIFE SCIENCES LTD",
-       52,
+       53,
        "dot",
        27.5,
        null,
        130.0,
-       197.0
+       197.0,
+       118.8,
+       182.0
       ],
       [
        "KRISHANA",
        "Krishana Phoschem Ltd.",
-       136,
+       134,
        "dot",
        31.7,
        null,
        33.0,
-       78.0
+       78.0,
+       31.4,
+       73.5
       ],
       [
        "NITINSPIN",
        "Nitin Spinners Ltd.",
-       154,
+       155,
        "dot",
        15.6,
        null,
        35.0,
-       89.0
+       89.0,
+       34.3,
+       87.5
       ],
       [
        "GCSL",
        "GRETEX CORPORATE SERVICES",
-       -45,
+       -69,
        "dot",
        99.2,
        "Profit per share fell more, 56%.",
        12.9,
-       7.2
+       7.2,
+       20.9,
+       6.4
       ],
       [
        "RPEL",
        "Raghav Productivity Enhancers Ltd.",
-       57,
+       61,
        "dot",
        130.0,
        null,
        14.0,
-       22.0
+       22.0,
+       13.2,
+       21.2
       ],
       [
        "SHUKRAMED",
@@ -2214,47 +2320,57 @@
        91.8,
        "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage.",
        2.0,
+       16.0,
+       2.0,
        16.0
       ],
       [
        "ORIENTHOT",
        "Oriental Hotels Ltd.",
-       8,
+       84,
        "dot",
        46.3,
        null,
        8.0,
-       8.6
+       8.6,
+       4.7,
+       8.7
       ],
       [
        "HMAAGRO",
        "HMA AGRO INDUSTRIES LTD",
-       17,
+       24,
        "dot",
        8.4,
        null,
        90.0,
-       105.0
+       105.0,
+       62.3,
+       77.3
       ],
       [
        "SSWL",
        "Steel Strips Wheels Ltd.",
-       225,
+       230,
        "dot",
        25.4,
        null,
        36.0,
-       117.0
+       117.0,
+       35.3,
+       116.2
       ],
       [
        "KDDL",
        "KDDL Ltd.",
-       45,
+       62,
        "dot",
        47.6,
        null,
        33.0,
-       48.0
+       48.0,
+       23.2,
+       37.6
       ],
       [
        "TFCILTD",
@@ -2264,27 +2380,33 @@
        45.6,
        null,
        29.0,
+       39.0,
+       29.0,
        39.0
       ],
       [
        "SPECTRUM",
        "SPECTRUM ELECTRIC IND LTD",
-       125,
+       155,
        "dot",
        92.1,
        null,
        8.0,
-       18.0
+       18.0,
+       6.6,
+       16.8
       ],
       [
        "FILATEX",
        "Filatex India Ltd.",
-       10,
+       6,
        "dot",
        23.0,
        null,
        48.0,
-       53.0
+       53.0,
+       44.2,
+       47.0
       ],
       [
        "RAYMOND",
@@ -2292,24 +2414,29 @@
        129,
        "dot",
        150.2,
-       null,
+       "Drawn as filed: a one-off loss and a tax credit stood in the quarter a year ago, so the figure without other income is not real.",
+       14.0,
+       32.0,
        14.0,
        32.0
       ],
       [
        "RATNAVEER",
        "RATNAVEER PRECISION ENG L",
-       60,
+       40,
        "dot",
        28.6,
-       "Profit up 60%, profit per share flat: more shares were issued.",
+       "Many new shares were issued: profit per share rose far less (F101 in docs/DATA_FINDINGS.md).",
        15.0,
-       24.0
+       24.0,
+       13.5,
+       18.8
       ]
      ]
     }
    },
-   "note_for_designers": "Ballot 2 said 16 and five: it is 17 (Ather went from a loss to a small profit) and six (Greaves is 110). draw: dot = plot; edge = right edge, \"from almost nothing\", no percentage; no figure = Ather, list it beside the chart. Up axis on a ratio scale (10, 20, 50, 100, 200, 500). Prices and profits per share are on one split basis. Never: \"growth justifies the price\", \"too expensive\", or that costly shares will fall."
+   "note_for_designers": "Ballot 2 said 16 and five: it is 17 (Ather went from a loss to a small profit) and six (Greaves is 110). draw: dot = plot; edge = right edge, \"from almost nothing\", no percentage; no figure = Ather, list it beside the chart. Up axis on a ratio scale (10, 20, 50, 100, 200, 500). Prices and profits per share are on one split basis. Never: \"growth justifies the price\", \"too expensive\", or that costly shares will fall.",
+   "rule": "Growth: net profit without other income, after tax; banks and lenders as reported (user, 29 December 2026). The last two columns; profit as filed stands before them."
   },
   {
    "id": "deep_fall_in_rupees",

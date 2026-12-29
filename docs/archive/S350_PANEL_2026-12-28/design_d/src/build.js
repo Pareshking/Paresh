@@ -18,11 +18,11 @@ const shape=V('other_lists_shape'),omon=V('other_lists_months'),use=N.rulings.fi
 const holdings=k=>{
   const chk=by(S('selling_check',k),['symbol','name','industry','below_52w_high_pct','weight_now_pct']);
   const bead=by(S('twenty_beads_three_questions',k),['symbol','move_pct','bought_1_december','traded_a_day_rs_crore','days_stuck_since_1_december']);
-  const co=by(S('behind_the_20_prices',k),['symbol','across_profit_vs_year_ago_pct','draw','up_price_to_yearly_profit','profit_year_ago_rs_crore','profit_latest_quarter_rs_crore']);
+  const co=by(S('behind_the_20_prices',k),['symbol','across_profit_vs_year_ago_pct','draw','up_price_to_yearly_profit','profit_year_ago_rs_crore','profit_latest_quarter_rs_crore','without_other_income_year_ago_rs_crore','without_other_income_latest_rs_crore']);
   return col(S('places_and_nearest_rule',k),['symbol','place_24_sep','place_23_nov','place_24_dec','nearest_rule','status']).map(([s,a,b,c,near,st])=>{
     const m=/^(.+?) \u00b7 ([\u2212-]?)([\d.]+)(%| places)$/.exec(near);if(!m||!RULE[m[1]])throw Error('rule '+near);
     const q=chk[s],own=k==='smaller_companies'?SEC.of_each_share[s]:q[1];if(!own||!SHORT[s])throw Error('name or sector '+s);
-    return{s,n:tidy(s,q[0]),z:SHORT[s],i:SECT[own]||own,hi:q[2],w:q[3],c:bead[s][0],nw:bead[s][1],t:bead[s][2],k:bead[s][3],g:co[s][0],dr:co[s][1],pe:co[s][2],pa:co[s][3],pq:co[s][4],p:[a,b,c],rule:RULE[m[1]],room:(m[2]?-1:1)*Number(m[3]),st}});
+    return{s,n:tidy(s,q[0]),z:SHORT[s],i:SECT[own]||own,hi:q[2],w:q[3],c:bead[s][0],nw:bead[s][1],t:bead[s][2],k:bead[s][3],g:co[s][0],dr:co[s][1],pe:co[s][2],pa:co[s][3],pq:co[s][4],xa:co[s][5],xq:co[s][6],p:[a,b,c],rule:RULE[m[1]],room:(m[2]?-1:1)*Number(m[3]),st}});
 };
 const five=V('five_momentum_indices'),rec=V('record_by_month'),yard=V('fair_yardstick_other_lists');
 const M50='Nifty500 Momentum 50';
