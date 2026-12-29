@@ -15,3 +15,14 @@ Rules, look, sources of the look, deliverables, sizes and command limits: exactl
 **Never:** a verdict such as "strong uptrend"; a past of an index from before its first public day; "cheap" or "dear" against years before April 2021; a hint that a leader stays a leader; an index whose companies changed on 30 September without saying so.
 
 **Dense page, calm page.** Both hold many rows of the same kind. Show first the few that answer the question; the whole list one touch away, sortable. A row of figures without a picture is allowed only in that list.
+
+## Added on 29 December, evening: what the three finished pages taught
+
+Nearest relatives, look at two pictures of each before you draw: `work/market_page/shots/`, `work/portfolio_page/shots/`, `work/actions_page/shots/`. The theme to copy is `work/actions_page/src/theme.css` and `theme.js` (the same as `work/theme/src/`).
+
+- **Phone:** the page's tabs sit at the bottom left and end 140 px before the right edge; a table with more columns than fit says so ("Swipe for eight columns"); no heading breaks into more than three lines; every name whole or in a short form that is still a name.
+- A chart's reading line stands above it, has a fixed height and is filled from the start; nothing moves when a chart is touched.
+- A figure of another date than the page's own carries its date beside it. Places and levels "a month ago" name the day.
+- Any part of today's knowledge you leave out goes into your notes with its reason. The user decides removals, not you.
+- One picture for one question. If a table answers it faster, use the table.
+- Two pages, one budget: make the first screen and the two strongest sections of each page fine, the rest clear and complete. Both pages must be complete.
