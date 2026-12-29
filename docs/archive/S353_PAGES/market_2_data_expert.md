@@ -59,3 +59,94 @@ Saved item by item as checked; the final order is by strength. Working files: `s
 4. **Does not tell.** This is full company value; the index itself weighs only shares that are free to trade, so its own top-ten weight differs. We do not hold free-float weights.
 5. **Show.** One sentence and a line since 2010 (month ends). Changes slowly.
 6. **Sure: 90.** Share counts x printed closes, Nifty 500 members of the date, 474 of 500 found in 2010 (the rest 1.4% of trading), 497 today. Matches `market_caps` within 1% for all 497. Can go back to 2010 for the 500 only.
+
+## F. Is the market expensive?
+
+1. **Question.** "Am I paying more than usual for a rupee of profit?"
+2. **Today.** Nifty 500: 22.1 times last year's profit, 3.32 times net worth, 1.20% dividends. Total Market 22.2, Nifty 50 20.6, Midcap 150 27.7, Smallcap 250 32.3, Microcap 250 24.1.
+3. **Normal (April 2021 to now, the only stretch that compares).** Nifty 500's middle reading is 23.8; it was lower than today on 16% of days (lowest 19.4, June 2022). Nifty 50: middle 22.1, lower on 15%. Smallcap 250 is the exception: middle 29.0, lower on 77% of days. So: large companies cheaper than usual, small ones dearer.
+4. **Does not tell.** Five years and nine months, one market cycle. A low ratio can mean profits are about to fall. Loss-making companies distort the small and mid ratios.
+5. **Show.** One line per size group: today's mark on its own range since April 2021. Changes slowly; large steps come only with results.
+6. **Sure: 88.** `all_nse_indices_history` + `recent`; the exchange's own figures. **Three breaks make longer comparisons false:**
+   - Price to profit: rule changed on 31 March 2021 (Nifty 500 43.3 to 35.9 overnight).
+   - **Price to net worth: fell overnight on 29 Sept 2023** in every index of large companies (Nifty 50 4.31 to 3.45, Nifty 500 4.16 to 3.48) with prices flat. A chart from 2012 or 2021 makes today look far cheaper than it is ("lower on 5% of days" from 2021; 9% from Oct 2023). Compare only from Oct 2023. *New: not in the traps table.*
+   - **Dividend yield: jumped on 9 Oct 2026** in all indices together (Nifty 500 1.04% to 1.31%), and in smaller steps in June 2026 and May 2023. It moves with how the exchange counts, not with companies paying more. Do not chart it as a signal. *New.*
+
+## G. How rough a ride do traders expect?
+
+1. **Question.** "Is the market nervous?"
+2. **Today.** The fear index (India VIX) closed at 12.66. It was 27.89 on 30 March 2026.
+3. **Normal.** Since July 2010 the middle day is 16.2, middle half 13.7 to 19.7; today is lower than on 85% of days (70% in the last five years). Worst: 83.6 on 24 March 2020. In plain terms: when it stood between 11.5 and 14, the Nifty 50 moved 2.5% over the next month in the middle case, and under 6.0% nine times in ten; when above 25, 5.9% and 11.2%.
+4. **Does not tell.** Size of moves, not direction; and it has been higher than what followed 80% of the time (by 2.8 points on average), so it overstates. It covers the Nifty 50 only: it is calm today while half the 500 are down 20%.
+5. **Show.** One sentence with the "usual month" in per cent; small line. Changes daily.
+6. **Sure: 85.** `india_vix_daily`, 4,077 days; not checked against a second source; closes only. The next-month figures use overlapping days (874 days, roughly 40 separate months).
+
+## H. Who is buying and who is selling?
+
+1. **Question.** "Are foreigners leaving? Who is on the other side?"
+2. **Today.** On the exchange, foreign investors have sold Rs 1.97 lakh crore net in 2026 (to 24 Dec), after Rs 2.39 lakh crore in 2025. But November 2026 alone was a purchase of Rs 1.52 lakh crore, the month the Nifty 50 rose 13.4%. Domestic institutions bought Rs 5.16 lakh crore to November; in that same November they sold Rs 57,114 crore, their first selling month since July 2023.
+   **What few notice:** foreigners kept buying new issues all along: Rs 94,014 crore in 2026, 73,928 in 2025 and 1,20,851 in 2024. In 2024 that almost cancelled their selling (net -7,032).
+3. **Normal.** Foreigners were net sellers on the exchange in half of all months since 2016 (66 of 132). The market rose in only a third of those months; but the month after shows no pattern (correlation -0.09). Domestic institutions sold in 9 of 71 months. The worst 12 months of foreign selling ended June 2026 (Rs 4.38 lakh crore).
+4. **Does not tell.** Not what comes next. Nothing on ordinary people buying shares directly. Domestic daily figures are held since Nov 2026 only; months since 2021.
+5. **Show.** Bars by month: foreign on the exchange, foreign in new issues, domestic. Changes daily, but a day means little.
+6. **Sure: 88.** `foreign_daily_2016_on` moved back one session (its date is the reporting day), `domestic_2021_on`. **Clash:** on the same 30 sessions since 6 Nov the exchange's same-evening figure adds up to +Rs 85,752 crore, the depository's to +1,08,050. For December they can even differ in sign. Use the same-evening figure for "today" and the depository for months; never add the two.
+
+(H, added check) The exchange's same-evening file has no row for 8 Nov, 1 Dec and 3 Dec 2026, so any "this month" sum from it is short. On the 16 December sessions both files hold, one says foreigners sold Rs 4,173 crore and the other that they bought 5,361. November 2026 was the largest month of foreign buying since 2016 by far (next: 66,308 in Nov 2020); March 2026 the largest selling month (-1,15,351).
+
+## I. Are all shares moving together, or does choice matter?
+
+1. **Question.** "Does it matter which shares I hold, or does everything move with the market?"
+2. **Today.** Two typical companies of the Nifty 500 have moved with a correlation of 0.19 over the past three months. The share of the 500 that rose in a month shows the swings: 9% in March 2026, 95% in April, 20% in September, 81% in November, 29% so far in December.
+3. **Normal.** Exactly the middle since 2010 (0.19; middle half 0.16 to 0.24). It jumps in panics: 0.45 on 24 March 2020. In a normal month the best tenth of the 500 beats the worst tenth by about 22 points; December so far 19.
+4. **Does not tell.** Nothing about direction. Low togetherness means choice matters more, for better or worse.
+5. **Show.** One sentence and a small line. Changes slowly; weekly is enough.
+6. **Sure: 87.** Members of the date, 2010 on, our price file.
+
+## J. What became of the companies people owned years ago?
+
+1. **Question.** "If I buy and never look again, what happens to a list of companies?"
+2. **Answer (to 24 Dec 2026).** Of the 500 companies in the Nifty 500 on 4 Jan 2010: 204 are still in it, 108 no longer trade at all (merged, taken over, closed or removed), and 53 of those 108 had lost 80% or more by their last trade. Of the 392 still trading, 68 are below their 2010 price and 112 are up ten times or more. The middle company made 3.5 times its price (last trade used for those gone); the index made 5.4 times. The average is 9.4 times: a few huge winners carry it.
+   The same from Dec 2016: 501 companies, 66 gone, 263 still members, 30 up ten times; middle 2.2 times, index 3.5.
+3. **Normal.** Three to eleven of the 2010 class stopped trading in every single year since.
+4. **Does not tell.** We do not hold why each stopped (a good takeover and a failure look alike apart from the price), nor dividends. Two starting dates, one long rise.
+5. **Show.** One bar of 500 squares: gone, lost money, up to 5 times, 5 to 10, over 10. Changes hardly at all; refresh yearly.
+6. **Sure: 90.** Members of the date; prices adjusted for splits and demergers. None of the 108 lives on under another name in the price file (checked price by price). Today's lists alone cannot answer this: they hold only the survivors.
+
+## K. Are the founders selling?
+
+1. **Question.** "Do the people who run these companies keep their shares?"
+2. **Today (30 Sept 2026 filings).** In the middle Nifty 500 company the controlling owners hold 53.9%. Over a year, 14.7% of the companies saw that stake fall by a point or more; 4.8% saw it rise by as much. Three cuts for each increase.
+3. **Normal.** The middle stake was 57.4% in Dec 2016, 55.7% in Dec 2021 and has slipped since. Cuts outnumber increases at every year end since 2016. The heaviest was 2024: 21% cut, 3% raised. Now it is a little calmer.
+   Weighted by company value the owners' share is flat at 49% to 51% for ten years: the slide is in the middle and small companies.
+4. **Does not tell.** A stake also falls when the company issues new shares, not only when owners sell. Companies with no controlling owner count as zero.
+5. **Show.** One sentence and a line of cuts and increases by year. Changes four times a year, about three weeks after the quarter ends.
+6. **Sure: 82.** `promoter_holding` (a row appears only when the figure changes, so the last one is carried forward), members of the date, 485 to 500 of 500, from Dec 2015.
+
+## L. Are companies' profits growing, and is it most of them?
+
+1. **Question.** "Are businesses doing well, or only share prices?"
+2. **Today (quarter to Sept 2026).** 74% of the Nifty 500 earned more than a year earlier. The middle company's profit rose 18.0% and its sales 19.5%. 3.4% made a loss. The middle company still trades at 31 times its last four quarters' profit; 27% of companies are above 50 times, 17% below 15 times, 4% have no profit.
+3. **Normal.** The best of the nine quarters we can compare: 61% to 74% of companies grew, the middle growth ran from 8.3% to 18.8%, sales from 9.4% to 19.5%. All three have improved since late 2025.
+   Beside item A: profits are broadly up while half the companies are 20% or more below their year high.
+4. **Does not tell.** Nine quarters is too short to call anything "usual". Price changes and inflation are inside the sales figure. Do **not** lead with the total: it swings with one company (+7.5% this quarter, +36.9% a year ago, because of one carmaker's one-off gain).
+5. **Show.** "74 of 100 companies earned more" as a sentence, bars by quarter. Changes four times a year; complete about 45 days after a quarter ends.
+6. **Sure: 88.** `quarterly_results` (Sept 2023 to Sept 2026, 496 of 500), members at quarter end. The held results stop at 25 Nov 2026. **Clash:** `index_earnings_growth` gives several totals for the same quarter (with or without banks, with or without other income: +7% to +38%). Only the middle company agrees across them (16% to 21%).
+
+## M. Is it wise to buy newly listed companies?
+
+1. **Question.** "New issues are everywhere. How did they do for someone who bought on the first evening?"
+2. **Today.** Companies first listed on the exchange since Oct 2024, bought at the first day's close and held to 24 Dec 2026 (at least two months):
+
+| Listed in | First-day trading | Companies | Middle result | Below the first close | Lost half or more |
+|---|---|---|---|---|---|
+| Oct-Dec 2024 | over Rs 100 crore | 28 | -23% | 64% | 25% |
+| 2025 | over Rs 100 crore | 92 | -5% | 52% | 13% |
+| 2025 | less | 81 | -28% | 72% | 23% |
+| 2026 | over Rs 100 crore | 82 | -2% | 51% | 2% |
+| 2026 | less | 297 | -7% | 66% | 5% |
+
+   It is also a record flood: 446 arrivals in 2026, against 176 in 2025 and 40 to 150 in every year from 2015 to 2024.
+3. **Normal.** Not known before Oct 2024: we hold no split list before then for these small companies. Two years only.
+4. **Does not tell.** Nothing about people who got shares at the issue price; we hold no issue prices. "Arrivals" include companies moving from the small-company board, from the other exchange, and demerged parts, not only new issues; many of 2026's small ones are such moves. Companies removed since are missing.
+5. **Show.** One sentence and this table by year. Changes monthly.
+6. **Sure: 78.** `raw_daily_2010_on` with `corporate_actions` for splits, `listed_equities` for dates. **Trap:** our adjusted price file covers only 359 of the 1,164 arrivals since 2021, those that grew big enough to be tracked, and shows gains (+62% for 2021). That is the winners' list; do not use it here.
