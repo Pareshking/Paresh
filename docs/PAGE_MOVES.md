@@ -87,7 +87,7 @@ chart is touched, a question changed or a list switched. Every chart, every poin
 
 **After the last page's design:** weigh S355, a page of live statistics from all the data held. Until then, every approved fact no page took is kept for it in the S350 archive.
 
-The user chose Design D on 29 December ("D is my choice"), while its repairs were being made: steps 6 and 7 of the Dashboard get their dates when no fault is open and the user has seen it repaired, with its phone layout.
+The user chose Design D on 29 December ("D is my choice"), while its repairs were being made: steps 6 and 7 of the Dashboard get their dates when no fault is open and the user has seen it repaired, with its phone layout. The phone's "Today" and "The list" parts were tried by the user on their own phone the same day: "Mobile page checked and found OK".
 
 **Before the next page: the Dashboard's phone view** (user, 29 Dec 2026: "Yes add it before we move to next page so we have idea on the look so other pages also get ideas from it").
 Right after the user chooses A or D, that page gets a layout drawn for a phone, before any layout of Market is drawn. One page, two layouts: figures and sentences shared, only
