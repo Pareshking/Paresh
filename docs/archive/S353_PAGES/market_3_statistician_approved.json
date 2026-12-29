@@ -184,5 +184,337 @@
   ],
   "history_start": "2010-01",
   "caution": "For the Dashboard as well. Print the middle share's price change beside it."
+ },
+ {
+  "id": "R6",
+  "sentence": "The index is flat over a year and my share is down 25%? 21 in 100 of its shares did worse.",
+  "figures": {
+   "worse_than_25": 20.7,
+   "lost20": 29.9,
+   "lost30": 15.9,
+   "gained20": 21.3,
+   "flat_years_lost25": 25.6
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2011-01",
+  "caution": "Members of the day a year ago. Flat-year figure rests on overlapping months."
+ },
+ {
+  "id": "R7",
+  "sentence": "Of all month-end starts since June 1999, 25 in 100 showed a loss after 1 year, 11 after 3 years, 1 after 5, none so far after 7: on past prices, inside one long rise.",
+  "figures": {
+   "y1": 25.4,
+   "y3": 10.8,
+   "y5": 1.1,
+   "y7": 0.0,
+   "y3_to_2012": 17.8,
+   "y3_since": 2.3
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Overlapping starts; four or five great falls make all the losses. No dividends."
+ },
+ {
+  "id": "R7b",
+  "sentence": "The usual starter was once 15% under water; four in ten were once 20% or more under. The last day under cost came about 22 months after the start.",
+  "figures": {
+   "worst": -14.7,
+   "under20": 41.3,
+   "under30": 28.0,
+   "months": 22.1,
+   "over36": 31.4,
+   "over60": 5.5
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "271 starts to December 2021."
+ },
+ {
+  "id": "R8",
+  "sentence": "The Nifty 500 has been 15% below its record in ten separate falls since 1999. In eight, the rest of the fall was 21% or less. In two (2000 and 2008) it lost more than half again.",
+  "figures": {
+   "cases": 10,
+   "further": [
+    0,
+    -62,
+    -17,
+    0,
+    -56,
+    -5,
+    -1,
+    -21,
+    -4,
+    -4
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Ten cases, both ruinous ones before 2010."
+ },
+ {
+  "id": "R8b",
+  "sentence": "In a usual year the index falls 15% from a high at some point. Of the 22 complete years since 2000 with a fall of 10% or more, 16 still ended higher.",
+  "figures": {
+   "usual": -14.8,
+   "years": 22,
+   "higher": 16
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2000-01",
+  "caution": "2026 so far: 14.8% at its deepest, -0.9% for the year."
+ },
+ {
+  "id": "R8c",
+  "sentence": "After a fall of 3% or more in four trading days it fell another 5% within three months in 41 of 70 cases, and was higher a year later in 53 of 69.",
+  "figures": {
+   "more5": [
+    41,
+    70
+   ],
+   "higher": [
+    53,
+    69
+   ],
+   "five_more5": [
+    23,
+    40
+   ],
+   "five_higher": [
+    29,
+    40
+   ],
+   "any_day_more5": 45.5,
+   "any_day_higher": 74.7
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Four trading days, falls at least 63 sessions apart. Print the any-day figures beside it."
+ },
+ {
+  "id": "R8d",
+  "sentence": "On days when the index falls 2% or more, about nine in ten companies fall.",
+  "figures": {
+   "at2": 89.9,
+   "days2": 112,
+   "at3": 94.6,
+   "days3": 29
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": ""
+ },
+ {
+  "id": "R9",
+  "sentence": "The same sum every month for three years is up 6.3%; the usual three years gave 24%.",
+  "figures": {
+   "now": 6.3,
+   "usual": 24.2,
+   "worse": 18.2,
+   "loss": 11.1,
+   "worst": -35.7
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "Gain over the money paid in, not a yearly return. No dividends."
+ },
+ {
+  "id": "R12",
+  "sentence": "Small companies fell 61% to March 2020, the 100 largest 38%. The small ones have twice waited over two years for a new high; the longest took 40 months.",
+  "figures": {
+   "small": -60.8,
+   "middle": -44.2,
+   "large": -38.1,
+   "wait_small": 39.8,
+   "wait_middle": 34.8,
+   "wait_large_open": 26.9
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2016-04",
+  "caution": "Ten years, one deep fall. The large companies' longest wait is today's 27 months, still open: never \"13\"."
+ },
+ {
+  "id": "R12b",
+  "sentence": "In a year the index of 250 small companies rose 7.4%. Its middle company fell 11%, and 62 in 100 fell.",
+  "figures": {
+   "index": 7.4,
+   "middle": -11.3,
+   "fell": 62,
+   "gap_range": [
+    2.6,
+    18.3
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "Members of 24 December 2025. Micro companies are another list."
+ },
+ {
+  "id": "R4b",
+  "sentence": "Since 30 September ten companies made 63% of the 500's net gain in value.",
+  "figures": {
+   "from_30_sep": 63,
+   "from_1_oct": 52,
+   "share_of_all_rises": 37,
+   "rose": 225,
+   "of": 499
+  },
+  "date": "2026-12-24",
+  "files": [
+   "lists/market_caps.csv",
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2026-09-30",
+  "caution": "Full company value, net of falls. From 1 October it is 52%. No \"usual\" figure."
+ },
+ {
+  "id": "R10",
+  "sentence": "Since the record of September 2024 gold gained 61%, five-year government bonds 14%, cash 13%; the Nifty 500 lost 3%.",
+  "figures": {
+   "gold": 61.2,
+   "bonds": 14.3,
+   "cash": 12.6,
+   "n500": -3.4,
+   "gold_from_high": -29.8
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2024-09-26",
+  "caution": "Starts on the shares' best day. Shares without dividends. Fund splits undone (gold fund, December 2019)."
+ },
+ {
+  "id": "R10b",
+  "sentence": "₹1 lakh at the start of each year since 2008, ₹19 lakh in all: about ₹67 lakh in the Nifty 500, ₹75 lakh in gold: about level once dividends are counted.",
+  "figures": {
+   "n500": 67.1,
+   "gold": 74.6,
+   "from_2012": [
+    42.5,
+    45.9
+   ],
+   "from_2014": [
+    31.0,
+    38.4
+   ],
+   "from_2020": [
+    10.8,
+    14.4
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2008-01",
+  "caution": "Only for starts 2008 to 2012; from 2014 on gold is ahead. Dividend part is an estimate."
+ },
+ {
+  "id": "R9b",
+  "sentence": "The same 36 payments in five-year government bonds: +9%; in gold: +29%.",
+  "figures": {
+   "bonds": 9.3,
+   "gold": 29.2,
+   "n500": 6.3,
+   "cash_35": 8.1
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/raw_daily_2010_on.parquet",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2023-12",
+  "caution": "Gain over money paid in."
+ },
+ {
+  "id": "R13",
+  "sentence": "Held for five years, in the middle case of 48 starting quarters since 2010, a third of the companies were below their buying price; the middle one gained 47%, the index 87%.",
+  "figures": {
+   "y1": {
+    "below": 50.8,
+    "middle": -0.5
+   },
+   "y3": {
+    "below": 32.2,
+    "middle": 33.9
+   },
+   "y5": {
+    "below": 32.8,
+    "middle": 47.3,
+    "range_below": [
+     5,
+     67
+    ],
+    "halved": 15.8
+   }
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": "Overlapping starts, fewer than three separate five-year stretches."
+ },
+ {
+  "id": "R20",
+  "sentence": "Of the 500 companies of January 2010, 39 in 100 have beaten the index since, 27 are below their price of then and 20 have lost more than half.",
+  "figures": {
+   "beat": 39.0,
+   "below": 26.8,
+   "halved": 20.4,
+   "middle": 245,
+   "index": 442,
+   "best_tenth": 63,
+   "gone": 108
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2010-01",
+  "caution": "One start. Companies gone are kept at their last price."
  }
 ]
