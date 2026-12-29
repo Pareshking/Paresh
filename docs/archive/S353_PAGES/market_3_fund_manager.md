@@ -18,7 +18,7 @@
 | 12. Harder to sell, slowly? | **merge** into 2 | The door narrows in the dull years, not in the crash week. |
 | 13. How often to look? | **change** | One closing line; the Dashboard says "once a week is plenty". |
 
-**New (in full in `list.md`, 14): "My share is stuck at its lowest price. What next?"** 66 of 100 open the next day; 17 stay stuck three sessions or more. A year after such a long spell the middle share was 9% lower, the index 10% higher. 2,222 spells since 2016.
+**New (in full in `list.md`, 14): "My share is stuck at its lowest price. What next?"** 66 of 100 are free the next day; 17 stay stuck three sessions or more. A year after such a long spell the middle share was 9% lower, the index 10% higher. 2,222 spells since 2016.
 
 **Recount the strategist asked for** (four trading days, 71 separate falls of 3% or more since 1999): another 5% lower within three months in 41 of 70 (any day 45%); higher a year later in 53 of 69 (any day 75%). After 5% or more: 23 of 40 and 29 of 40. This replaces his 15 of 21.
 
@@ -51,7 +51,7 @@ DE = data expert, DS = data scientist, ST = strategist, FM = fund manager. The f
 | 9 | Three years of monthly saving, almost nothing. Stop? | FM 6 (ST 10) | +6.3%, usual +24%; bonds and gold beside it | any end day |
 | 10 | Would it have done better elsewhere? | ST 4, 14 | Gold, bonds, cash, abroad; about level with gold since 2008 | day, 2008 or later |
 | 11 | Can I sell in a bad week, and if my share is stuck? | FM 2, 12, 14 (DE 10) | By size; the door narrows in dull years | day, 2016 |
-| 12 | What do small companies really cost? | FM 9 (DS 4) | -61% and 40 months, large -31% and 13. Index +7.4%, its middle company -11.1% | day, 2016 |
+| 12 | What do small companies really cost? | FM 9 (DS 4) | Fell 61% by March 2020 (large 31%); longest wait for a new high 40 months (large 13). Index +7.4%, its middle company -11.1% | day, 2016 |
 | 13 | And the usual company, over 1, 3, 5 years? | FM 4 (DE 2, DS 7) | A third still below cost after five years | start by month |
 | 14 | Are most companies earning more? | DE 7, C | 74 of 100; next results 12 January | by quarter |
 | 15 | Which industries lead: profit or price? | ST 8 (DS 14) | Medicines +38%, their profit -8% | day, 2012 or later |
