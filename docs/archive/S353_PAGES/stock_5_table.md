@@ -91,4 +91,6 @@ Each in full: [stock_5_votes](stock_5_votes/). "You asked" is the row of [STOCK_
 | "Against Nifty Total Market it has almost tripled" | 2.5 times (251.9 from 100). `stock_lines.rs_words` rounds 2.5 up to 3 |
 | Part 1: kept "while it is in the top 90 and above its 200D EMA" | Part 2 has three rules: also not more than 20% under its high. Three it is |
 
+**The third stands on two more pages** (live site, 30 December): the Screener's opening line names one selling rule of three (`ranking_view.py:923`; its key names all three), the Watchlist's note two (`watchlist_view.py:252`). Same sentence, one mend for the three pages.
+
 **Recommended:** the three go live on 7 January with the thirteen of S351. Looked into, no fault: Sai Life's place six months ago, 77th today and 129th in the sample (29 June and 24 June, both held places); profit a share a year before, 4.00 and 4.01 (rounded, and as filed).
