@@ -32,3 +32,30 @@ Saved item by item as checked; the final order is by strength. Working files: `s
 4. **Does not tell.** 27 years hold only about five separate 5-year stretches, in one long rise. No dividends, so true returns were better; no inflation, so they were also worse.
 5. **Show.** Line of "how far below its high" since 1999, with the three longest waits marked; one table row per holding period. Changes daily by little.
 6. **Sure: 92.** `nifty500_nifty50_1999_on` (closes before 2012 came from a second-hand source; not checked against the exchange).
+
+## D. How did the usual share do, beside the index?
+
+1. **Question.** "The index gained. Did most shares?"
+2. **Today.** Take the companies that were in the Nifty 500 on the starting day, not today's list:
+
+| To 24 Dec 2026 | Index | Middle company | Lost money | Beat the index |
+|---|---|---|---|---|
+| 1 year | -0.8% | -9.1% | 61% | 40% |
+| 2 years | +5.6% | -6.8% | 61% | 36% |
+| 3 years | +24.2% | +4.9% | 46% | 39% |
+| 5 years | +61.4% | +46.7% | 30% | 44% |
+
+3. **Normal.** The middle company trailing the index is the usual result: a few large winners carry the average (5 years: average +98%, middle +47%).
+   **The list decides the answer.** Using today's 500 instead, the middle company shows +99.6% over 5 years, not +46.7%, and +26.4% over 3 years, not +4.9%: today's list holds the winners that were let in.
+4. **Does not tell.** Price only. A few companies that merged or stopped trading have no last price and are left out (2 of 500 at 1 year, 20 of 501 at 5 years).
+5. **Show.** This table, one period at a time. Changes slowly; monthly is enough.
+6. **Sure: 93.** Nifty 500 members of the starting day, from Jan 2010. `adjusted_close_2008_on`, `index_membership_history`.
+
+## E. How much of the market is a few giants?
+
+1. **Question.** "If I buy the index, am I really buying ten companies?"
+2. **Today.** The ten largest are 22.4% of the value of the Nifty 500 (Rs 95.6 lakh crore of 427 lakh crore); the 50 largest 50.6%; everything below the 100 largest 33.1%.
+3. **Normal.** Less top-heavy than almost ever since 2010: only 3% of month ends were lower (lowest 20.8%, Sept 2026; highest 36.6%, July 2013). The ten largest were 33.7% in Jan 2010 and 32.7% in Jan 2020. Companies below the 100 largest have doubled their share, from 17% to 33%. The opposite of the American story many readers have heard.
+4. **Does not tell.** This is full company value; the index itself weighs only shares that are free to trade, so its own top-ten weight differs. We do not hold free-float weights.
+5. **Show.** One sentence and a line since 2010 (month ends). Changes slowly.
+6. **Sure: 90.** Share counts x printed closes, Nifty 500 members of the date, 474 of 500 found in 2010 (the rest 1.4% of trading), 497 today. Matches `market_caps` within 1% for all 497. Can go back to 2010 for the 500 only.
