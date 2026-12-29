@@ -1,0 +1,30 @@
+"""30 December: Market's facts with the exception (v2b), and industries by the exchange's own list (healthcare 67, chemicals 44, construction 23, services 24)."""
+import pandas as pd,json,shutil,os
+exec(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/profit_rule/count.py').read().split("out={}")[0])
+X=pd.read_parquet(S+'work/profit_rule/profit_v2b.parquet'); X.index=pd.to_datetime(X.index); rows=[]
+for qe in P.index[4:]:
+    r=[]
+    for key in('nifty_500','nifty_total_market'):
+        M=pd.read_parquet(W+f'mem_{key}.parquet'); row=M.loc[:qe].iloc[-1]; o=look(X,key,qe,[c for c in row.index[row]]); r+=[float(o['up']),float(o['med_pos'])]
+    rows.append((str(qe.date()),r))
+F=[-38.7,-26.5,-17.2,-0.7,10.5]; IND={'Healthcare':(30,0,67),'Chemicals':(8,8,44),'Services':(6,4,24),'Construction':(1,8,23)}; n=[]
+def fix(c):
+    for s in c.get('series',[]):
+        if s['name']=='by_quarter' and c['id'] in('S2','R14'):
+            for a,(d,b) in zip(s['rows'],rows): assert a[0]==d; new=[b[0],b[1],a[3],b[2],b[3]]; n.append((c['id'],d,a[1:6],new)) if a[1:6]!=new else 0; a[1:6]=new
+        if s['name']=='fifths' and c['id']=='R2d':
+            for a,v in zip(s['rows'],F): n.append(('R2d',a[1],v)) if a[1]!=v else 0; a[1]=v
+        if s['name']=='by_industry' and c['id']=='M36':
+            for a in s['rows']:
+                if a[0] in IND and tuple(a[1:4])!=IND[a[0]]: n.append(('M36',list(a),IND[a[0]])); a[1:4]=IND[a[0]]
+            s['rows'].sort(key=lambda a:(-a[1],a[2])) if False else None
+    f=c.get('figures',{})
+    if c['id']=='R14' and 'by_quarter' in f: f['by_quarter']=[b[0] for d,b in rows]
+    if c['id']=='S2': f.update(middle_750=rows[-1][1][3])
+    if c['id']=='R2d' and 'fifths' in f: f['fifths']=F
+    if '31 of 68' in json.dumps(c): t=json.loads(json.dumps(c,ensure_ascii=False).replace('31 of 68','30 of 67').replace('31 of the 68','30 of the 67')); c.clear(); c.update(t); n.append((c['id'],'31 of 68'))
+def on(p,get,ind):
+    if not os.path.exists(p+'.before_b'): shutil.copy(p,p+'.before_b')
+    d=json.load(open(p+'.before_b')); [fix(c) for c in get(d)]; json.dump(d,open(p,'w'),ensure_ascii=False,indent=ind)
+on(S+'market_step4/facts_market.json',lambda d:d['claims']+d['parts'],None if open(S+'market_step4/facts_market.json').read().count('\n')<5 else 1)
+print(*n,sep='\n'); n.clear(); on(W+'approved.json',lambda d:d,1); print('approved',len(n))

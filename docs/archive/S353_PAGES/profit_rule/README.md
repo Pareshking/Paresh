@@ -41,3 +41,6 @@ The middle company is counted among those with a profit a year ago; 41 of 496 ha
 **Still open:** the profit of one share when new shares were issued (F101: Ratnaveer +40% for the company, about +11% for a share), to be decided with the stock page.
 
 Scripts beside this file (`*.py.txt`): `count`, `v2` (the mend), `v3` (a wider version, tried, not used), `v2b` (the rule with its exception), `apply` (Market's facts), `fifths_v2`, `growers`, `dash`, `tax`, `steady` (how often other income is one-time).
+
+**Market with the exception, 30 December** (`apply_b.py.txt`): quarters to March 2026 68.3 to 69.2 in 100 (middle +15.3 to +16.0), December 2025 71.5 to 71.7, September 2024 61.5 to 61.3; the last quarter does not move (76.4, +21.3). Fifths by growth of profit: -39, -27, -17, -1, +11. Industries by the exchange's own list: healthcare 30 new highs of 67, chemicals 8 of 44, services 24, construction 23 companies.
+The Dashboard prints the same as before (+22, +23, +31); none of its 20 shares is touched. Checks of Market: 12,159 figures, 3,691 dates, none different; theme 0 faults.
