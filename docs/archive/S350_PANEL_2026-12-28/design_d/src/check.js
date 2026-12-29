@@ -1,7 +1,7 @@
 // Compares what the page prints with the facts files, for the three lists. Nothing here reads build.js or the page's own code.
 //   node check.js            the page as built         FILE=other.html node check.js   another copy
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const W=path.join(__dirname,'../../..'),J=p=>JSON.parse(fs.readFileSync(path.join(W,p),'utf8'));
+const W=path.join(__dirname,'../../..'),J=p=>{const own=path.join(__dirname,'../facts',path.basename(p));return JSON.parse(fs.readFileSync(fs.existsSync(own)?own:path.join(W,p),'utf8'))};
 const files=[J('work/statistician/approved_facts.json'),J('work/statistician2/approved_facts_round2.json'),J('work/coordinator/facts_v2.json'),J('stage4/facts_d.json'),J('stage6/facts_e.json'),J('stage6/facts_f.json'),J('stage6/facts_h.json')];
 /* the statistician's list of 29 December, read as written; each figure below must stand in it */
 const MD=fs.readFileSync(path.join(W,'work/statistician2/check_design_d.md'),'utf8');for(const x of ['22.1, 23.8, 21.6 to 27.4','at least 16 of the 20 strongest shares fell with it; in a quarter, 13 or fewer','39 times profit against about 30 for the rest','October (\u22125.7%) is about 1 point better','between 26 and 60','39.2, 54.8'])if(!MD.includes(x))throw Error('not in the list: '+x);

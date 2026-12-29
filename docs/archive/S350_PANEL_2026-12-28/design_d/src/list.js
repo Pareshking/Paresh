@@ -77,7 +77,9 @@ function steps(v,k,L){
       /* the best three and the worst three, named */
       const fs=`style="${HALO()}"`,fin=q=>L.by[q[0]].z+` <tspan style="font-weight:650;fill:var(--ink)">${pp(q[1])}</tspan>`;
       R.slice(0,3).forEach((q,i)=>s+=T(x(i)+cw+(sm?4:6),y(q[3])+14,fin(q),'n','start',fs));
-      [17,18,19].forEach(i=>s+=T(x(i)-(sm?4:6),y(R[i][3])+(sm?0:-2),fin(R[i]),'n','end',fs));
+      /* a lower name that would run into an upper one (narrow phones) steps under it */
+      const wide=q=>(L.by[q[0]].z.length+6)*7.4,under=i=>{let Y=y(R[i][3])+(sm?0:-2);R.slice(0,3).forEach((q,j)=>{const B=y(q[3])+14;if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
+      [17,18,19].forEach(i=>s+=T(x(i)-(sm?4:6),under(i),fin(R[i]),'n','end',fs));
       const e=y(tot),ex=w-(sm?g:0);s+=`<line x1="${x(n-1)}" x2="${w-r+(sm?2:3)}" y1="${e.toFixed(1)}" y2="${e.toFixed(1)}" style="stroke:var(--yours);stroke-width:3.5"/>`+T(ex,e+6,sg(tot),'v num','end',`style="font-size:${sm?16:19}px;${HALO(5)}"`)+T(ex,e-(sm?14:17),'the month','','end',fs);
       if(h-b-e<34)s+=`<line x1="${x(21).toFixed(1)}" x2="${x(21).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
       s+=T(sm?ex:x(20)+cw,h-b-e<34?h-5:e+(sm?26:27),'shares sold, then costs','',sm?'end':'middle',fs)+'<g class="cur"></g>';

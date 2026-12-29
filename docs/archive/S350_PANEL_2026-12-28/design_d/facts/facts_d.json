@@ -40,11 +40,11 @@
      "widest_gap_on": "2026-11-25"
     },
     "smaller_companies": {
-     "list_since_start_pct": -7.4,
+     "list_since_start_pct": -7.1,
      "nifty_500_since_start_pct": 8.3,
-     "list_december_pct": 0.1,
+     "list_december_pct": 0.4,
      "nifty_500_december_pct": -3.0,
-     "list_below_its_high_pct": -10.7,
+     "list_below_its_high_pct": -10.4,
      "high_on": "2026-10-07",
      "worst_fall_pct": -13.1,
      "worst_on": "2026-11-25",
@@ -97,7 +97,7 @@
    "today": {
     "total_market": "level (7.0 against 7.2)",
     "nifty_1000": "level (7.0 against 6.4)",
-    "smaller_companies": "far behind (−7.4 against +8.3)"
+    "smaller_companies": "far behind (−7.1 against +8.3)"
    },
    "limit": "The words describe; they never judge the rule."
   },
@@ -119,7 +119,7 @@
    "use": {
     "total_market": -1.1,
     "nifty_1000": -2.7,
-    "smaller_companies": -10.7
+    "smaller_companies": -10.4
    },
    "not_used": [
     "−1.6%"
@@ -158,11 +158,11 @@
      "widest_gap_on": "2026-11-25"
     },
     "smaller_companies": {
-     "list_since_start_pct": -7.4,
+     "list_since_start_pct": -7.1,
      "nifty_500_since_start_pct": 8.3,
-     "list_december_pct": 0.1,
+     "list_december_pct": 0.4,
      "nifty_500_december_pct": -3.0,
-     "list_below_its_high_pct": -10.7,
+     "list_below_its_high_pct": -10.4,
      "high_on": "2026-10-07",
      "worst_fall_pct": -13.1,
      "worst_on": "2026-11-25",
@@ -894,92 +894,92 @@
       ],
       [
        "2026-12-01",
-       93.06,
+       93.38,
        110.94
       ],
       [
        "2026-12-02",
-       92.28,
+       92.59,
        110.05
       ],
       [
        "2026-12-03",
-       93.08,
+       93.4,
        110.03
       ],
       [
        "2026-12-04",
-       93.39,
+       93.71,
        110.1
       ],
       [
        "2026-12-07",
-       94.69,
+       95.01,
        110.88
       ],
       [
        "2026-12-08",
-       94.63,
+       94.95,
        111.12
       ],
       [
        "2026-12-09",
-       95.33,
+       95.65,
        111.21
       ],
       [
        "2026-12-10",
-       94.79,
+       95.11,
        110.31
       ],
       [
        "2026-12-11",
-       94.73,
+       95.05,
        110.84
       ],
       [
        "2026-12-14",
-       94.9,
+       95.22,
        110.82
       ],
       [
        "2026-12-15",
-       95.5,
+       95.82,
        110.72
       ],
       [
        "2026-12-16",
-       94.75,
+       95.07,
        109.81
       ],
       [
        "2026-12-17",
-       95.93,
+       96.26,
        109.94
       ],
       [
        "2026-12-18",
-       97.12,
+       97.45,
        110.36
       ],
       [
        "2026-12-21",
-       97.02,
+       97.35,
        109.42
       ],
       [
        "2026-12-22",
-       92.82,
+       93.14,
        108.84
       ],
       [
        "2026-12-23",
-       93.03,
+       93.35,
        109.24
       ],
       [
        "2026-12-24",
-       92.6,
+       92.91,
        108.26
       ]
      ]
@@ -1097,10 +1097,10 @@
      "sentence": "Raymond, Filatex and Tourism Finance took 1.8 points; the list lost about 1. Everything else added 0.8."
     },
     "smaller_companies": {
-     "total": 0.1,
+     "total": 0.4,
      "best_one": 2.3,
-     "the_rest": -2.23,
-     "sentence": "One share, Standard Engineering, added 2.3 points. Without it the list would have lost about 2.2; it gained 0.1."
+     "the_rest": -1.89,
+     "sentence": "One share, Standard Engineering, added 2.3 points. Without it the list would have lost about 1.9; it gained 0.4."
     },
     "usual": {
      "months_with_a_gain_of_2_to_4_pct": 42,
@@ -1502,116 +1502,116 @@
        4.84
       ],
       [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       0.18,
+       4.84,
+       5.02
+      ],
+      [
        "KRISHANA",
        "Krishana Phoschem Ltd.",
        0.15,
-       4.84,
-       4.99
+       5.02,
+       5.17
       ],
       [
        "NITINSPIN",
        "Nitin Spinners Ltd.",
        0.12,
-       4.99,
-       5.11
+       5.17,
+       5.29
       ],
       [
        "GCSL",
        "GRETEX CORPORATE SERVICES",
        0.12,
-       5.11,
-       5.23
+       5.29,
+       5.41
       ],
       [
        "RPEL",
        "Raghav Productivity Enhancers Ltd.",
        -0.01,
-       5.23,
-       5.21
-      ],
-      [
-       "SHUKRAMED",
-       "SHUKRA MEDTECH LIMITED",
-       -0.14,
-       5.21,
-       5.08
+       5.41,
+       5.4
       ],
       [
        "ORIENTHOT",
        "Oriental Hotels Ltd.",
        -0.24,
-       5.08,
-       4.84
+       5.4,
+       5.16
       ],
       [
        "HMAAGRO",
        "HMA AGRO INDUSTRIES LTD",
        -0.28,
-       4.84,
-       4.57
+       5.16,
+       4.88
       ],
       [
        "SSWL",
        "Steel Strips Wheels Ltd.",
        -0.31,
-       4.57,
-       4.26
+       4.88,
+       4.57
       ],
       [
        "KDDL",
        "KDDL Ltd.",
        -0.4,
-       4.26,
-       3.85
+       4.57,
+       4.17
       ],
       [
        "TFCILTD",
        "Tourism Finance Corporation of India Ltd.",
        -0.43,
-       3.85,
-       3.42
+       4.17,
+       3.74
       ],
       [
        "SPECTRUM",
        "SPECTRUM ELECTRIC IND LTD",
        -0.51,
-       3.42,
-       2.91
+       3.74,
+       3.23
       ],
       [
        "FILATEX",
        "Filatex India Ltd.",
        -0.58,
-       2.91,
-       2.33
+       3.23,
+       2.65
       ],
       [
        "RAYMOND",
        "Raymond Ltd.",
        -0.87,
-       2.33,
-       1.46
+       2.65,
+       1.78
       ],
       [
        "RATNAVEER",
        "RATNAVEER PRECISION ENG L",
        -1.22,
-       1.46,
-       0.24
+       1.78,
+       0.56
       ],
       [
        "SOLD",
-       "8 shares sold on 1 December, their last day",
+       "7 shares sold on 1 December, their last day",
        -0.06,
-       0.24,
-       0.18
+       0.56,
+       0.5
       ],
       [
        "COSTS",
        "Trading costs of 1 December",
-       -0.11,
-       0.18,
-       0.07
+       -0.09,
+       0.5,
+       0.41
       ]
      ]
     }
@@ -2373,10 +2373,10 @@
      "sentence": "No. In the replay more than half of all two-month gaps were within 5 points, as today's is."
     },
     "smaller_companies": {
-     "gap_today": -15.7,
+     "gap_today": -15.4,
      "months": 3,
      "of": 201,
-     "sentence": "Being 16 points behind after three months never happened in 201 gaps of the replay; the worst was 12. But that replay is of larger companies, so it is no fair test of this list."
+     "sentence": "Being 15 points behind after three months never happened in 201 gaps of the replay; the worst was 12. But that replay is of larger companies, so it is no fair test of this list."
     }
    },
    "uncertainty": "Months overlap: about 67 separate three-month spans since 2010. A replay knows how things ended, so it leans to the good side.",
@@ -2528,7 +2528,7 @@
      "worst": -3.3
     },
     "smaller_companies": {
-     "now": -10.7,
+     "now": -10.4,
      "worst": -13.1
     }
    },
@@ -2630,7 +2630,7 @@
      "rows": [
       [
        "The list now",
-       -10.7,
+       -10.4,
        "its own high, live"
       ],
       [
@@ -2862,10 +2862,10 @@
     },
     "smaller_companies": {
      "how_did_they_do": {
-      "up": 9,
-      "down": 11,
+      "up": 10,
+      "down": 10,
       "beat_the_index": 11,
-      "list_pct": 0.1,
+      "list_pct": 0.4,
       "nifty_500_pct": -3.0
      },
      "easy_to_sell": {
@@ -2886,7 +2886,7 @@
     },
     "other_sentences": {
      "nifty_1000": "9 of the 20 are up this month and 10 did better than the Nifty 500.",
-     "smaller_companies": "9 of the 20 are up this month and 11 did better than the Nifty 500."
+     "smaller_companies": "10 of the 20 are up this month and 11 did better than the Nifty 500."
     }
    },
    "uncertainty": "Closing prices. Each share counts from the close of 30 November, or from its purchase on 1 December if it is new, and is compared with the index over the same days. Money traded: the middle of the last 20 days.",
@@ -3498,6 +3498,18 @@
        null
       ],
       [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       2.9,
+       false,
+       0.18,
+       153.9,
+       1,
+       91.8,
+       null,
+       "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage."
+      ],
+      [
        "KRISHANA",
        "Krishana Phoschem Ltd.",
        2.8,
@@ -3544,18 +3556,6 @@
        130.0,
        57,
        null
-      ],
-      [
-       "SHUKRAMED",
-       "SHUKRA MEDTECH LIMITED",
-       -2.0,
-       true,
-       -0.14,
-       153.9,
-       1,
-       91.8,
-       null,
-       "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage."
       ],
       [
        "ORIENTHOT",

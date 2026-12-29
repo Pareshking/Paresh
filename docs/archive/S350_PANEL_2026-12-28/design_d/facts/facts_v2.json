@@ -787,7 +787,7 @@
     },
     "smaller_companies": {
      "since_1_oct": [
-      -7.3,
+      -7.0,
       8.3
      ],
      "october_from_1_oct": [
@@ -799,7 +799,7 @@
       11.4
      ],
      "december_from_30_nov": [
-      0.2,
+      0.5,
       -3.0
      ]
     }
@@ -859,7 +859,7 @@
       "2026-11-25"
      ],
      "below_own_high": [
-      -10.6,
+      -10.3,
       "2026-10-07"
      ],
      "sector_of_each_share": {

@@ -65,3 +65,7 @@ Safari, Firefox, a real phone, a screen reader, real readers. "Every trade must 
 
 Fourteen figures and sentences changed; each before and after is in [the list](../../S353_PAGES/dashboard_engine_check.md), the figures in `facts/facts_h.json`, which `build.js` reads last. The fall: 37% (July 2024 to March 2026), ₹63,000, back only at the end of November 2026.
 The longest wait: 26 months. The 62 boxes became 76. Under the heading: "It takes years to tell skill from luck" (that line has 25 words at most); under the boxes: "About six years if the lead stays as large as on past prices, far longer if it is smaller." On the phone the word "live" moved down, because the corrected line hangs deeper beside it.
+
+## Corrected on 29 December, after "final": the smaller companies
+
+A share they held was renamed on 1 December (SHUKRAPHAR is SHUKRAMED). The experts' count left its price still that day and booked a sale and a purchase. With its own price: since 1 October -7.1% (was -7.4), December +0.4% (was +0.1), below its high -10.4% (was -10.7), 15.4 points behind (was 15.7), everything else in December took 1.9 points (was 2.2); the share itself +2.9% (was -2.0). The live site printed the right figures all along. Total Market and Nifty 1000: not a word differs. All checks of `src/all.sh` pass; the script is `src/fix_renamed_share.py.txt`.

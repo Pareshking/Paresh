@@ -2728,10 +2728,10 @@ null,
 "sentence": "Raymond, Filatex and Tourism Finance took 1.8 points; the list lost about 1. Everything else added 0.8."
 },
 "smaller_companies": {
-"total": 0.1,
+"total": 0.4,
 "best_one": 2.3,
-"the_rest": -2.23,
-"sentence": "One share, Standard Engineering, added 2.3 points. Without it the list would have lost about 2.2; it gained 0.1."
+"the_rest": -1.89,
+"sentence": "One share, Standard Engineering, added 2.3 points. Without it the list would have lost about 1.9; it gained 0.4."
 },
 "usual": {
 "months_with_a_gain_of_2_to_4_pct": 33,
@@ -3133,116 +3133,116 @@ null,
 4.84
 ],
 [
+"SHUKRAMED",
+"SHUKRA MEDTECH LIMITED",
+0.18,
+4.84,
+5.02
+],
+[
 "KRISHANA",
 "Krishana Phoschem Ltd.",
 0.15,
-4.84,
-4.99
+5.02,
+5.17
 ],
 [
 "NITINSPIN",
 "Nitin Spinners Ltd.",
 0.12,
-4.99,
-5.11
+5.17,
+5.29
 ],
 [
 "GCSL",
 "GRETEX CORPORATE SERVICES",
 0.12,
-5.11,
-5.23
+5.29,
+5.41
 ],
 [
 "RPEL",
 "Raghav Productivity Enhancers Ltd.",
 -0.01,
-5.23,
-5.21
-],
-[
-"SHUKRAMED",
-"SHUKRA MEDTECH LIMITED",
--0.14,
-5.21,
-5.08
+5.41,
+5.4
 ],
 [
 "ORIENTHOT",
 "Oriental Hotels Ltd.",
 -0.24,
-5.08,
-4.84
+5.4,
+5.16
 ],
 [
 "HMAAGRO",
 "HMA AGRO INDUSTRIES LTD",
 -0.28,
-4.84,
-4.57
+5.16,
+4.88
 ],
 [
 "SSWL",
 "Steel Strips Wheels Ltd.",
 -0.31,
-4.57,
-4.26
+4.88,
+4.57
 ],
 [
 "KDDL",
 "KDDL Ltd.",
 -0.4,
-4.26,
-3.85
+4.57,
+4.17
 ],
 [
 "TFCILTD",
 "Tourism Finance Corporation of India Ltd.",
 -0.43,
-3.85,
-3.42
+4.17,
+3.74
 ],
 [
 "SPECTRUM",
 "SPECTRUM ELECTRIC IND LTD",
 -0.51,
-3.42,
-2.91
+3.74,
+3.23
 ],
 [
 "FILATEX",
 "Filatex India Ltd.",
 -0.58,
-2.91,
-2.33
+3.23,
+2.65
 ],
 [
 "RAYMOND",
 "Raymond Ltd.",
 -0.87,
-2.33,
-1.46
+2.65,
+1.78
 ],
 [
 "RATNAVEER",
 "RATNAVEER PRECISION ENG L",
 -1.22,
-1.46,
-0.24
+1.78,
+0.56
 ],
 [
 "SOLD",
-"8 shares sold on 1 December, their last day",
+"7 shares sold on 1 December, their last day",
 -0.06,
-0.24,
-0.18
+0.56,
+0.5
 ],
 [
 "COSTS",
 "Trading costs of 1 December",
--0.11,
-0.18,
-0.07
+-0.09,
+0.5,
+0.41
 ]
 ]
 }
