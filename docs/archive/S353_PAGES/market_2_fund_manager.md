@@ -39,7 +39,7 @@ new money, what to check) and every figure is computed by me; still, do not coun
 ## 2. If I had to sell in a bad week, could I?
 
 1. **Question.** "When everything falls, can I get out, or will there be no buyer?"
-2. **Today (24 Dec 2026).** Easy. Over the last 21 sessions no large or middle-sized company closed stuck at its lower daily limit; among the small ones about 1 in 1,250 did on a usual day. Worst day of 2026: 1.2% of small and 3.2% of the tiny group; none of the large.
+2. **Today (24 Dec 2026).** Easy. Over the last 21 sessions no large or middle-sized company closed stuck at its lower daily limit; among the small ones about 1 in 1,250 did on a usual day. Worst day of 2026: 1.2% of small and 3.2% of the micro group; none of the large.
    (Stuck = closed at the lowest price the exchange allows that day, on the day's low: sellers waiting, no buyer. Limits of 5%, 10% and 20%.)
 3. **Normal, by size, since April 2016:**
 
@@ -48,7 +48,7 @@ new money, what to check) and every figure is computed by me; still, do not coun
 | Large (100) | 0.05% | 5% | 3% | 11 times, 3 companies | -23% |
 | Middle (150) | 0.13% | 15% | 3% | 40 times, 19 companies | -23% |
 | Small (250) | 0.41% | 26% | 5% | 264 times, 87 companies | -18% |
-| Tiny (250, from Oct 2021) | 0.32% | not held | 8% | 68 times, 37 companies | -14% |
+| Micro (250, from Oct 2021) | 0.32% | not held | 8% | 68 times, 37 companies | -14% |
 
    In plain terms: own ten small companies for a year and, on the ten-year average, one of them locks you in for three sessions or more. It has become rarer: 54, 58 and 88 such spells among small companies in 2018, 2019 and 2020; 6, 7, 5 and 4 in 2023 to 2026. The longest: 51 sessions (Cox & Kings, 2019, -93%), 30 (Future Retail, 2022, -77%), 28 (Vakrangee, 2018, -76%), and among the largest hundred 23 sessions (Adani Total Gas, 2023, -81%).
    **What people get wrong:** the market as a whole did not shut, even in March 2020; single companies do. The danger is one name, not the index.
@@ -185,11 +185,11 @@ new money, what to check) and every figure is computed by me; still, do not coun
 ## 12. Is it getting harder to sell, slowly?
 
 1. **Question.** "How much money changes hands in the companies I own, against what it was?"
-2. **Today (21 sessions to 24 Dec 2026).** The middle large company trades Rs 298 crore a day, middle-sized Rs 101 crore, small Rs 48 crore, tiny Rs 18 crore. Against the 2024 peak: 33% less for large, 38% less for middle-sized, 21% less for small, 24% less for tiny.
+2. **Today (21 sessions to 24 Dec 2026).** The middle large company trades Rs 298 crore a day, middle-sized Rs 101 crore, small Rs 48 crore, micro Rs 18 crore. Against the 2024 peak: 33% less for large, 38% less for middle-sized, 21% less for small, 24% less for micro.
 3. **Normal.** In a crash week trading does not vanish. In the week to 18 March 2020 (index -18.7%) the middle large company traded 1.5 times its earlier average and the middle small one 0.74 times, which is what a small one does in any usual week. **The door narrows later, in the dull months.** From its busiest month to its quietest in the next two years, the middle small company's trading fell 81% (Jan 2018 to July 2019: Rs 11.9 crore to 2.3 crore a day), 66% (June 2021 to July 2022) and 54% (Aug 2024 to Dec 2025). Large companies: -34%, -58%, -55%.
 4. **Does not tell.** Three cycles only. In rupees, so inflation and higher prices lift later figures. The other exchange is left out.
 5. **Show.** Four lines by size (21-session average), today against its own peak of two years. Changes slowly: monthly.
-6. **Sure: 90.** `traded_value_2008_on`, dated Nifty lists (middle and small from April 2016, tiny from Oct 2021).
+6. **Sure: 90.** `traded_value_2008_on`, dated Nifty lists (middle and small from April 2016, micro from Oct 2021).
 
 ## 13. How often should I look?
 
@@ -199,6 +199,22 @@ new money, what to check) and every figure is computed by me; still, do not coun
 4. **Does not tell.** Three- and five-year figures come from few separate stretches and one long rise.
 5. **Show.** One sentence with seven numbers, near the top of the monthly part. Fixed fact; refresh yearly.
 6. **Sure: 93.** `nifty500_nifty50_1999_on`, `foreign_daily_2016_on`.
+
+## 14. (Round two) My share is stuck at its lowest allowed price. What happens next?
+
+The Dashboard names one share of its list as stuck this month (Sigma) and stops there.
+
+1. **Question.** "Nobody is buying my share today. How long does that last, and what comes after?"
+2. **Answer.** Usually one day: 66 of 100 stuck shares opened the next day; 17 of 100 stayed stuck for three sessions or more, 7 for five or more. Since 2021 it is milder: 72, 11 and 3.
+   When a spell of three sessions or more ended, the next day was a rise of 3% in the middle case. **That relief was not a recovery:** a year later the middle share was 9% lower while the index was 10% higher; 56% were lower, 25% had halved, 36% had beaten the index. Since 2021: -8%, 60%, 17%, 32%.
+3. **Normal.** 2,222 spells in 355 companies of the middle, small and micro lists since April 2016; 372 of them (128 companies) lasted three sessions or more. After one or two stuck days the year was only a little poor (+5% against +12%).
+4. **Does not tell.** Many spells belong to the same few companies (one count per company: middle result -7%, one in five halved). Nobody could have sold *inside* the spell. We hold no news, so not why.
+5. **Show.** One sentence with five squares of 20 (opened next day, stuck three days and more). Reference fact, yearly; which shares are stuck today: daily.
+6. **Sure: 82.** `raw_daily_2010_on`, `adjusted_close_2008_on`, dated Nifty lists.
+
+**Recount for the strategist's item 9, on four trading days, as the Dashboard counts:** a fall of 3% or more came 71 separate times since June 1999 (three months or more apart). The index was another 5% lower within three months in 41 of 70 (59%; from any day 45%) and higher a year later in 53 of 69 (77%; any day 75%). A fall of 5% or more: 23 of 40, and 29 of 40. Use these, not the 15 of 21 counted by calendar week. Sure: 90.
+
+**One figure for halved shares.** The Dashboard prints 36 of 100 back within three years; item 8 has 35. Print 36 everywhere.
 
 ---
 
