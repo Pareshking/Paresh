@@ -102,7 +102,7 @@
 /* ==== 4. GROUND ==== */
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]:not([hidden=until-found]){display:none!important}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}body{overflow-anchor:none}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{font:var(--w-text) var(--f-body)/1.5 var(--font);color:var(--ink);background:var(--z1);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 ol,ul{list-style:none}fieldset{border:0;min-inline-size:0}button,input{font:inherit;color:inherit}

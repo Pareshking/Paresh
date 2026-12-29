@@ -47,3 +47,5 @@ Ratnaveer's -33.3% was looked up: closes of 514.55, 411.65, 329.35, 296.45 on th
 - Computer: "Before" and "Worked out" stay half empty, as does the left under "Who did the work".
 - `actions.html` and the menu have no page behind them here. "Does it move to cash" belongs on the Guide.
 - Not tried: a real phone, Safari, a screen reader, printing.
+
+**30 December:** "In October 19 of the 20 fell" (twice) is now "From 7 to 23 October 19 of the 20 fell": over the whole month 13 of 20 fell (found by the statistician of the Guide). 33 and 31 presses, none moves.

@@ -46,3 +46,5 @@ theme_check 0 · 9,451 figures and 1,068 dates, none different; nine false figur
 1. Totals add the whole rupees printed above them, so they can be ₹2 off the paise (₹50,000: 1,843, exact 1,845).
 2. On the first phone screen the tabs lie on names in the room.
 3. The lower half of the check evening shows 24 December, so a real one is not yet seen.
+
+**30 December:** the table of the 20 says that a place counts only the shares that pass the filters (Leela on 24 September: 146th of those, 168th of all 750). "Company dates" no longer moves by 4 px. 19 and 16 presses, none moves.

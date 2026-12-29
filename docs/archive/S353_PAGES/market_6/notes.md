@@ -72,3 +72,5 @@ The three small strips on the first screen do not answer; each links to the open
 ## Changed after "final" (29 December, 16:20)
 
 One sentence, no figure: under "Do fallen shares come back?" "back" had two meanings. Now "34 in 100 now stand at or above their price of that day", and the note says which picture counts what. Found by the statistician of Indices and Sectors.
+
+**30 December:** opening "Figures" moved the page by 261 px at one spot on the computer; mended in the theme file. 25 and 22 presses, none moves.

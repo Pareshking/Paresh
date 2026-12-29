@@ -109,7 +109,7 @@ const shares=`
     ${asks('More about its make-up',
       ask('notheld','P9 P20','And the sectors it does not hold?','Realty is the furthest ahead over six months, construction the furthest behind.',say('Sectors with eight companies or more, by today’s labels.'),'<div class="str num" id="t-str2"></div>','full'),
       ask('mix','P10 P21','Was it always these sectors, and this size?','No. Financials were 40% of it in January and none in April.',say('The smaller companies were 35% in January and 90% from August to November.')+say('Capital goods were 40% from May to July and are 13% now; healthcare was 5% in January and is 23% now.')+fine('On list day no sector may pass 40%. Smaller companies: NSE’s 250 small and 250 micro companies, by the lists of each date.'),fig('c-size')+fig('c-char')),
-      ask('together','P31','Do its shares fall together?','On an ordinary day about as much as any 20 shares. In October 19 of the 20 fell together.',say('0 means no link, 1 that two shares always move together. Its 20 shares: 0.14 on average over 90 days; all shares of the 750: 0.16. From 8 to 23 October it rose, for the list held then: too few days to say by how much.')+sure('A calm average is no shelter:','the link rose just when most shares fell.'),'<div id="t-pairs"></div>'))}
+      ask('together','P31','Do its shares fall together?','On an ordinary day about as much as any 20 shares. From 7 to 23 October 19 of the 20 fell together.',say('0 means no link, 1 that two shares always move together. Its 20 shares: 0.14 on average over 90 days; all shares of the 750: 0.16. From 8 to 23 October it rose, for the list held then: too few days to say by how much.')+sure('A calm average is no shelter:','the link rose just when most shares fell.'),'<div id="t-pairs"></div>'))}
 </div></section>`;
 
 const record=`
@@ -124,7 +124,7 @@ const record=`
     <div class="part" id="falls" data-f="P7 P3 P26 CLASH">
       <p class="q asked">When it fell, was it the market or the list?</p>
       <h2 class="big2">Once with the market. Once with most other shares.</h2>
-      ${one('In October 19 of its 20 shares fell. The index was held up by its largest companies; the average of the 750 shares lost 7.5%.')}
+      ${one('From 7 to 23 October 19 of its 20 shares fell. The index was held up by its largest companies; the average of the 750 shares lost 7.5%.')}
       ${fine('The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s “more than a third”.')}
       ${fig('c-falls',' pic')}
     </div>

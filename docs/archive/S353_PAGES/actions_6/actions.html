@@ -111,7 +111,7 @@
 /* ==== 4. GROUND ==== */
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]:not([hidden=until-found]){display:none!important}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}body{overflow-anchor:none}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{font:var(--w-text) var(--f-body)/1.5 var(--font);color:var(--ink);background:var(--z1);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 ol,ul{list-style:none}fieldset{border:0;min-inline-size:0}button,input{font:inherit;color:inherit}
@@ -557,7 +557,7 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
   .duo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
   .desk{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr)}.desk>.orders{grid-row:1/3;grid-column:2}.desk>.fine,.desk>.asks{grid-column:2}
   .bench{grid-template-columns:1fr 1fr}
-  .asks.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cgap);align-items:center}
+  .asks.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cgap);align-items:start}
   .asks:not(.first)>.ask>summary{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem;column-gap:var(--cgap)}.asks:not(.first)>.ask>summary>span{grid-column:2}.asks:not(.first)>.ask>summary::after{grid-column:3;grid-row:1}
   .asks:not(.first)>.ask>.inside:not(.one1){grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem}.asks:not(.first)>.ask>.inside:not(.one1)>.words:only-child{grid-column:2}
 }
@@ -1198,7 +1198,7 @@ function last(){const Y=A('AC7_since_1_december').series,V=Y.daily,n=V.date.leng
 function tables(){
   if(!$('#t-all'))return;
   const R=near2,sec=TM;$('#t-all').innerHTML=`<thead><tr><th scope="col">Share</th><th scope="col">Can fall before the 20% line</th><th scope="col">Place</th>${TM?`<th scope="col">Place ${MONTH}</th><th scope="col">Place ${MONTH3}</th>`:''}<th scope="col">Places to the 90th</th><th scope="col">Before the 200-day average</th>${sec?'<th scope="col">Sector</th>':''}</tr></thead><tbody>${R.map(q=>`<tr><th scope="row">${link(q.c)}</th><td>${un(q.h)}</td><td class="now">${ord(q.p)}</td>${TM?`<td>${q.was||NA}</td><td>${q.was3||NA}</td>`:''}<td class="left90">${90-q.p}</td><td>${un(q.a)}</td>${sec?`<td>${LIVE.sector[q.c]||NA}</td>`:''}</tr>`).join('')}</tbody>`;
-  put('all1',`${R.length===20?'The 20':'The '+R.length+' that stay'}: ${TM?'place now, one month ago and three months ago':'place now'}, room to each line, least room first.${phone.matches?` Swipe for all ${TM?'eight':'five'} columns.`:''}`);
+  put('all1',`${R.length===20?'The 20':'The '+R.length+' that stay'}: ${TM?'place now, one month ago and three months ago':'place now'}, room to each line, least room first. A place counts only the shares that pass the filters.${phone.matches?` Swipe for all ${TM?'eight':'five'} columns.`:''}`);
   put('all2',ONE?`<p class="say"><b>Cupid,</b> which would leave, is on the list since ${LIVE.leaves.since}, until September worked out afterwards.</p><p class="say"><b>Navin Fluorine,</b> which would come in: ${ord(LIVE.comes.place)}, ${LIVE.comes.m3} in three months, ${LIVE.comes.m6} in six, ${un(LIVE.comes.below)} below its one-year high.</p>`:'');
   const e=$('#t-early');if(e){e.innerHTML=`<thead><tr><th scope="col">Seen so many evenings before</th><th scope="col">Shown leaving, did leave</th><th scope="col">Shown coming in, did come in</th></tr></thead><tbody>${A('AC2_how_settled').series.total_market.filter(r=>r.evenings_before<20).map(r=>`<tr><th scope="row">${r.evenings_before}</th><td>${r.exits_happened_of_100} of 100</td><td>${r.arrivals_happened_of_100} of 100</td></tr>`).join('')}</tbody>`;
     put('month','<b>This month:</b> on 21 December the plan would have shown Allied Blenders leaving and Navin Fluorine coming in; on every other evening from 1 to 24 December, nobody.'+(ONE?' On 28 December it shows Cupid and Navin Fluorine.':''))}
