@@ -212,3 +212,33 @@ How well a figure today foretells itself later (1 = fully, 0 = not at all), sinc
 - **Differ by definition, not by fault:** "index near its high, companies far below": 7 periods and 5 of 6 higher a year on there, 6 and 4 of 6 here (near = within 5% there, within 3.5% here). Pick one before printing. Companies that stopped trading are left out there and kept at their last price here (five years: +46.7% and +46%).
 - **New here:** what happens to companies when the index has recovered (3), the size index against its own companies (4), the odds of coming back from a fall (5), what lasts and what is noise (12, 13), the list of failed signals (11), the one-month link at 0.08 (10).
 - **Suggestion:** use his 1, 4 and 15 or mine 2, 1 and 10, not both; the facts are the same.
+
+# Round two: questions the Dashboard raises (added 29 December 2026)
+
+## 15. The index is near its record and most shares are not. How does that end: do the shares catch up?
+
+- **Answer:** hardly ever. Take the days when the index was within 5% of its year's high and the middle company was 17.5 points or more further down than the index. Six such spells since 2010 have ended (Mar 2013, July 2018, Mar 2019, Nov 2020, Aug 2022, Dec 2025); one is open now, since 20 November 2026 (18.0 points on 24 December).
+- **How the six ended (gap back to its usual 12 points):** the middle company had done better than the index in one (Nov 2020: +11.1% against +9.8% in 23 days). In the other five it had done worse, and in four it stood below its price at the start. On the way the index fell 8 to 14% in four of the six. It took from 23 days to 18 months.
+- **The trap:** the gap can close with nobody recovering, because a high older than a year drops out of the sum. From July 2018 to January 2020 it closed while the middle company lost 14% and the index gained 6%. So "the middle share is now only 15% below its high" must never be written as a recovery without its price change beside it.
+- **Tested:** with 16 points instead of 17.5, seven ended and the companies caught up in two (Sept 2012, Nov 2020): one in each half. Too few cases to call either half proven.
+- **Does not tell:** six cases, and two of them (July 2018, Mar 2019) ended on the same day, so five. No dividends. Not a warning about the index: see "Tried".
+- **Show:** one sentence and six short pairs of bars (index, middle company, from start to end). The gap itself exists for every day since 2010, so its line can be touched.
+- **Sure:** 85. Long price file, dated members, `nifty500_nifty50_1999_on`.
+
+## 16. The index is flat over a year and my share is down 25%. Is it me?
+
+- **Answer:** no, that is ordinary. Over the past year (index -0.8%) 30 of 100 companies lost 20% or more, 16 lost 30% or more and 21 gained 20% or more. The middle half ran from -22% to +15%; the worst tenth lost 35% or more, the best tenth gained 43% or more.
+- **Normal in a flat year (index between -5% and +5%):** 31, 20 and 20 of 100; the middle half from -25% to +14%. This year is a usual flat year.
+- **Both halves:** 34, 23 and 19 to mid 2018; 30, 17 and 20 since.
+- **Does not tell:** 53 monthly readings that overlap, from 13 calendar years. No dividends. Not whether a share is worth keeping.
+- **Show:** the reader types or slides his share's change over the year; the page answers, for -25%, "21 in 100 did worse". Can be computed for every day since 2011. Needs no list of his shares.
+- **Sure:** 90. Long price file, dated members.
+
+## 17. Large companies did the lifting. Is a lead like that usual, and does it last?
+
+- **Today:** since 1 October (57 sessions) the 50 largest are 11.1 points ahead of the 250 small companies (+12.7% against +1.6%) and 17.7 ahead of the 250 micro companies.
+- **Normal:** a lead over the small ones was as wide on only 4% of such stretches since April 2016 (both halves the same). Over the micro ones it is about the widest since May 2021, when our file starts; usually those are 2 points ahead.
+- **What came after (lead first above 12 points: June 2018, Apr 2020, Oct 2021, Feb 2025):** three months later the small ones had won back 6 to 9 points in three of the four; in 2018 they lost another 11, and 23 over the year. A year later: two each way. Four cases: no signal.
+- **Does not tell:** ten years, one deep fall. Index levels, so they lean on the winners (item 4). No dividends.
+- **Show:** one line, large divided by small, daily since April 2016, the four earlier peaks marked. Touch gives the date and the lead.
+- **Sure:** 88. Both index files.
