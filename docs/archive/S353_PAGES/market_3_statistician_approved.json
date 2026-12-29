@@ -516,5 +516,233 @@
   ],
   "history_start": "2010-01",
   "caution": "One start. Companies gone are kept at their last price."
+ },
+ {
+  "id": "R3",
+  "sentence": "From October 2024 to November 2026 foreign investors took ₹3.89 lakh Cr out, net: ₹5.94 lakh Cr on the exchange, less ₹2.06 lakh Cr put into new shares. Indian institutions put in ₹13.3 lakh Cr.",
+  "figures": {
+   "foreign": -388550,
+   "exchange": -594323,
+   "new_shares": 205773,
+   "indian": 1334920
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "flows/domestic_2021_on.csv"
+  ],
+  "history_start": "2016-01 (Indian: 2021-01)",
+  "caution": "Different coverage: never subtract one from the other."
+ },
+ {
+  "id": "R3b",
+  "sentence": "In November 2026 the sides swapped: foreign investors bought ₹1.62 lakh Cr, more than twice any other month since 2016; Indian institutions sold ₹0.57 lakh Cr, for the first time since July 2023.",
+  "figures": {
+   "foreign": 162177,
+   "next_largest": 70896,
+   "indian": -57114
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "flows/domestic_2021_on.csv"
+  ],
+  "history_start": "2016-01",
+  "caution": "Not checked outside our two files."
+ },
+ {
+  "id": "R3c",
+  "sentence": "In months of heavy foreign buying the index usually rose too; it told nothing about the next month.",
+  "figures": {
+   "up_in_strongest": [
+    25,
+    26
+   ],
+   "up_any": 61,
+   "link_same": 0.57,
+   "link_next": -0.08
+  },
+  "date": "2026-11-30",
+  "files": [
+   "flows/foreign_daily_2016_on.csv",
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2016-01",
+  "caution": "Together, not because."
+ },
+ {
+  "id": "R14",
+  "sentence": "74 of 100 companies in the Nifty 500 earned more than a year ago, the most in the nine quarters we can compare. The next results come on 12 January.",
+  "figures": {
+   "by_quarter": [
+    64.2,
+    60.8,
+    67.6,
+    66.1,
+    68.3,
+    65.7,
+    69.8,
+    73.4,
+    74.0
+   ],
+   "dates_named": 33
+  },
+  "date": "2026-09-30",
+  "files": [
+   "companies/quarterly_results.csv",
+   "lists/index_membership_history.json",
+   "events/board_meetings.csv"
+  ],
+  "history_start": "2024-09",
+  "caution": "Same claim as S2: print once."
+ },
+ {
+  "id": "R15",
+  "sentence": "Medicine shares are up 38% in a year. The profit behind their index fell 8%, because of two large companies; the middle medicine company earned 15% more.",
+  "figures": {
+   "price": 38.3,
+   "index_profit": -8.1,
+   "middle_profit": 14.6,
+   "earned_more": 59,
+   "pe": 50.63
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv",
+   "companies/quarterly_results.csv",
+   "lists/classification.csv",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2021-04",
+  "caution": "Never \"their profit fell 8%\" alone."
+ },
+ {
+  "id": "R15b",
+  "sentence": "Over the year the middle company rose in 2 of 17 industries: healthcare (+21%) and services (+2%).",
+  "figures": {
+   "healthcare": 21.1,
+   "services": 2.1,
+   "it": -25.6,
+   "construction": -28.3
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json",
+   "lists/classification.csv"
+  ],
+  "history_start": "2025-12-24",
+  "caution": "Today's industry labels; industries with 8 companies or more."
+ },
+ {
+  "id": "R16",
+  "sentence": "Calm months are usually followed by calm ones: after the calmest quarter of months since 2013, 12 in 100 next months had a day of -2% or worse; after the roughest, 45.",
+  "figures": {
+   "quarters": [
+    12,
+    36,
+    29,
+    45
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "2013-01",
+  "caution": "Not direction. Never add \"all falls began in calm\"."
+ },
+ {
+  "id": "R17",
+  "sentence": "The 250 small companies take 23% of the Nifty 500's trading. It has climbed for years: 9% in 2019, 22% in 2024, 24% in 2026; the most was 30%, on 17 September.",
+  "figures": {
+   "now": 23.2,
+   "usual": 15.9,
+   "most": 29.7,
+   "least": 4.1
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/traded_value_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2016-04",
+  "caution": "A trend, not an alarm."
+ },
+ {
+  "id": "R17b",
+  "sentence": "The ten largest companies are 22% of the 500's value.",
+  "figures": {
+   "ten": 22.3
+  },
+  "date": "2026-12-24",
+  "files": [
+   "lists/market_caps.csv",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "today only",
+  "caution": "Full company value. The 2010 comparison is not checked."
+ },
+ {
+  "id": "R2c",
+  "sentence": "Against their own usual since April 2021, only the 250 small companies cost more for a rupee of profit; large, middle-sized and micro companies cost less.",
+  "figures": {
+   "large50": [
+    20.59,
+    22.1
+   ],
+   "next50": [
+    17.35,
+    22.9
+   ],
+   "middle150": [
+    27.68,
+    29.9
+   ],
+   "small250": [
+    32.27,
+    29.0
+   ],
+   "micro250": [
+    24.13,
+    29.0
+   ]
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/all_nse_indices_history.parquet + all_nse_indices_recent.csv"
+  ],
+  "history_start": "2021-04",
+  "caution": "Under six years. Below usual is not cheap."
+ },
+ {
+  "id": "L1",
+  "sentence": "On 24 December 124 of the 500 rose and 376 fell.",
+  "figures": {
+   "up": 124,
+   "down": 376
+  },
+  "date": "2026-12-24",
+  "files": [
+   "prices/adjusted_close_2008_on.parquet",
+   "lists/index_membership_history.json"
+  ],
+  "history_start": "2010-01",
+  "caution": ""
+ },
+ {
+  "id": "L2",
+  "sentence": "A look at the index shows a loss on 44 in 100 days, over a year on 25, over five years on 1.",
+  "figures": {
+   "day": 44.3,
+   "year": 25.3,
+   "five": 1.3
+  },
+  "date": "2026-12-24",
+  "files": [
+   "indices/nifty500_nifty50_1999_on.csv"
+  ],
+  "history_start": "1999-06",
+  "caution": "No dividends."
  }
 ]
