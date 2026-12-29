@@ -1,6 +1,6 @@
 # Actions, step 5: today's 38 items, the five votes, and what is recommended (29 December 2026)
 
-**For the user to decide.** The votes are advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
+**Approved by the user on 29 December 2026** ("yes, approve the Actions table and correct the sentence on 7 January"): all of it, the three points under "For the user alone" included. The votes were advice. **Nothing leaves today's page before the new one is live, and nothing leaves without the user's yes.**
 
 Votes in the order investor, teacher, strategist, fund manager, statistician: **O** open, **F** fold, **M** goes into another part, **→** another page
 (Ma Market, Po Portfolio, Sc Screener, Gu Guide), **x** drop. Each in full: [actions_5_votes](actions_5_votes/). "You asked" is the row of
