@@ -35,7 +35,7 @@ Page: `work/fin_indices/indices.html`. The yardstick is the Nifty Total Market (
 
 **The 200-day average** of the six: all have 1,289 days or more, so the start no longer counts (checked: no change).
 
-**Checks, final build** (09:14 UTC, after the long count came back): @@A@@ against a second count, 0 differ; 15 planted faults, 15 caught; lines that leave their picture 0; touch 54, 0; presses and links 0; jump 21 pictures at 320, 390, 1280, 0 move; press 28, 0 move; theme 0; drift as before. Two texts are a line longer: the reason, and the mark of strong blue; on the phone also "How it is counted" (the two Tata names). Pictures: `work/fin_indices/shots/`.
+**Checks, final build** (09:14 UTC, after the long count came back): 3,793 figures at 1440 and at 390 against a second count, 0 differ; 15 planted faults, 15 caught; lines that leave their picture 0; touch 54, 0; presses and links 0; jump 21 pictures at 320, 390, 1280, 0 move; press 28, 0 move; theme 0; drift as before. Two texts are a line longer: the reason, and the mark of strong blue; on the phone also "How it is counted" (the two Tata names). Pictures: `work/fin_indices/shots/`.
 
 **Seen and left alone**
 - The lead of a style over one year is measured at one day; two of the eight stand within 0.3 points of level.

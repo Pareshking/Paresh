@@ -35,9 +35,11 @@ Page: `work/fin_sectors/sectors.html`. The market is the Nifty Total Market; a s
 **Stays with the Nifty 500, and why.** The reason stands once, under "Does a lead last?": the Nifty Total Market began in October 2021.
 - Does a lead last (since 2010); falls and waits, 38% and 27 months (since February 2012); down 40% (16 cases since 2012, "7 of 14 ahead"); which held up in 14 falls and 13 rises (since 2012).
 
-**Checks, final build** @@B@@
+**Checks, final build** (09:12 UTC): 14,892 figures against the second script, 0 differ; 16 planted faults, all noticed; touch 92, folds 348, widths 0; jump 15 pictures, and 92 with every row open, 0 move; press 30, 0; theme 0. The profit picture has two rows more. Pictures: `work/fin_sectors/shots/`.
 
 **Seen and left alone**
 - **Market** still says the middle medicine company earned 18% more, a count of the Nifty 500; on the 750 it is 20%, as here.
 - Eleven of the 750 companies of September 2024 have no price today (the three, IDFC, PEL and others): out of the prices since the record. 29 have no profit figure for both years (bought, merged or gone from the results file), 11 of 500 before: out of the profit counts.
 - The finer industry of two companies (Sudeep Pharma, CMPDI) is still our own label.
+
+**Settled by the coordinating session, 30 December:** a company that has left the exchange (no close for weeks) is out of today's figures; one that only lacks this evening's close counts with its last one and the page says so. So the sentence of the made-up `?missing` day stays.
