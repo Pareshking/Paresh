@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screener: which shares fit your wish</title>
-<meta name="description" content="Every share of three lists in one table. Say a wish in a few touches and see which shares fit it, with the test's own rules for each.">
+<title>Screener: which shares fit your choice</title>
+<meta name="description" content="Every share of three lists in one table. Choose in a few touches and see which shares fit, with the test's own rules for each.">
 <meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
 <style>/*CSS*/</style>
@@ -35,24 +35,23 @@
 </header>
 
 <main>
-<!-- ============ the wish: headline, search, one bar of filters, the ready wishes ============ -->
+<!-- ============ the choice: headline, search, one bar of filters, the ready choices ============ -->
 <section id="list" class="zone z1 wishes" tabindex="-1" aria-labelledby="h1"><div class="wrap">
   <div id="notices"></div>
   <div class="head">
     <div class="hl">
       <h1 id="h1"></h1>
       <p class="under1" id="under1"></p>
-      <a class="mini" id="mini" href="#map" hidden></a>
     </div>
     <div class="side">
       <div class="find"><label for="find" class="vh">Find a share, a sector or an industry</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a name"><div id="found" class="found" role="listbox" aria-label="Found" hidden></div></div>
       <button class="btn fbtn" type="button" id="openf"><svg class="ic"><use href="#i-bars"/></svg>Filters<span id="fcount"></span></button>
-      <div class="acts wide"><fieldset class="seg" id="views"><legend class="vh">Show the wish as</legend><label><input type="radio" name="view" value="table" checked><span>Table</span></label><label><input type="radio" name="view" value="map"><span>Map</span></label></fieldset><button class="tx" type="button" data-do="keep">Keep</button><button class="tx" type="button" data-do="file">File</button><button class="tx" type="button" data-do="link" title="Copies a link: it opens this wish, at the newest prices" aria-label="Link: copies a link that opens this wish, at the newest prices">Link</button></div>
+      <div class="acts wide"><button class="tx" type="button" data-do="keep">Keep</button><button class="tx" type="button" data-do="file">File</button><button class="tx" type="button" data-do="link" title="Copies a link: it opens this choice, at the newest prices" aria-label="Link: copies a link that opens this choice, at the newest prices">Link</button></div>
     </div>
   </div>
   <div class="fa" id="fa" role="tablist" aria-label="Filters"></div>
   <div class="fb" id="fb" role="tabpanel" tabindex="-1"></div>
-  <div class="wishrow"><div class="chosen" id="chosen" role="group" aria-label="Your wish"></div>
+  <div class="wishrow"><div class="chosen" id="chosen" role="group" aria-label="Your choice"></div>
     <fieldset class="seg sets" id="sets"><legend class="vh">What the columns show</legend>
       <label><input type="radio" name="cols" value="over" checked><span>Overview</span></label>
       <label><input type="radio" name="cols" value="ret"><span>Returns</span></label>
@@ -67,22 +66,23 @@
   <div class="after" id="after"></div>
 </div></section>
 
-<!-- ============ the same wish as a map: the page's large picture ============ -->
+<!-- ============ the same choice as a map: the page's large picture ============ -->
 <section id="map" class="zone deep tab-b" tabindex="-1" aria-labelledby="h-map">
   <div class="wrap"><div class="maphead">
     <h2 id="h-map" class="big"></h2>
     <div><p class="say one" id="mapsay"></p>
-    <fieldset class="chips" id="maps"><legend class="vh">Which map</legend><label><input type="radio" name="map" value="size" checked><span>Size</span></label><label><input type="radio" name="map" value="price"><span>Price and profit</span></label><label><input type="radio" name="map" value="grow"><span>Sales and profit</span></label></fieldset></div>
+    <fieldset class="chips" id="maps"><legend class="vh">Which map</legend><label><input type="radio" name="map" value="size" checked><span>Size</span></label><label><input type="radio" name="map" value="price"><span>Price and profit</span></label><label><input type="radio" name="map" value="grow"><span>Sales and profit</span></label></fieldset><button type="button" class="tx" id="mapfirst" data-do="mapfirst" hidden></button></div>
   </div></div>
   <figure id="c-map" class="viz scene"></figure>
 </section>
 
-<!-- ============ many shares, or one bet? only when a wish is set ============ -->
+<!-- ============ many shares, or one bet? only when a choice is set ============ -->
 <section id="bet" class="zone z2 tab-b2" tabindex="-1" aria-labelledby="h-bet" hidden><div class="wrap"><div id="betin"></div></div></section>
 
 <!-- ============ folds ============ -->
 <section id="more" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h-more"><div class="wrap">
   <h2 id="h-more" class="big2">Before you lean on a row</h2>
+  <details class="qa" id="f-moved"><summary><b>Who came into the strongest 50, and who left?</b><span data-t="moved0"></span></summary><div data-t="moved1"></div></details>
   <details class="qa" id="f-highs"><summary><b>Who made a new high or a new low?</b><span data-t="hl0"></span></summary><div data-t="hl1"></div></details>
   <details class="qa" id="f-worth"><summary><b>What is a place worth, and how long does it last?</b><span data-t="worth0"></span></summary><div data-t="worth1"></div></details>
   <details class="qa" id="f-made"><summary><b>How is a place made?</b><span data-t="made0"></span></summary><div data-t="made1"></div></details>
@@ -90,7 +90,7 @@
   <details class="qa" id="f-marks"><summary><b>What does the flag beside a name say?</b><span data-t="marks0"></span></summary><div data-t="marks1"></div></details>
   <details class="qa" id="f-lists"><summary><b>What are the three lists, and what is set for them?</b><span data-t="lists0"></span></summary><div data-t="lists1"></div></details>
   <details class="qa" id="f-absent"><summary><b>My share is not here. Why?</b><span data-t="absent0"></span></summary><div data-t="absent1"></div></details>
-  <p class="sure last"><b>What this page cannot tell you:</b> which of these will rise, or whether a wish works. Try enough, and one looks good by chance.</p>
+  <p class="sure last"><b>What this page cannot tell you:</b> which of these will rise, or whether a choice works. Try enough, and one looks good by chance.</p>
   <p class="out"><a href="../actions_page/actions.html">What the test would do: Actions <svg class="ic"><use href="#i-right"/></svg></a><a href="../sectors_page/sectors.html">Which sectors lead: Sectors <svg class="ic"><use href="#i-right"/></svg></a></p>
 </div></section>
 </main>
@@ -101,7 +101,7 @@
     <li><i class="dk m"></i><span><b>Blue:</b> the market, and each of its shares</span></li>
     <li><i class="dk y"></i><span><b>Orange:</b> on our list. The test holds it, on paper</span></li>
     <li><i class="dk i"></i><span><b>Ink:</b> words, lines of the rules, and the shares you ticked</span></li>
-    <li><svg class="ic"><use href="#i-flag"/></svg><span><b>A flag beside a name:</b> something bends one of its figures. Touch it to read what</span></li></ul></div></details>
+    <li><svg class="ic"><use href="#i-flag"/></svg><span><b>A flag beside a name:</b> read one of its figures with care. Touch it, or open the row, to see why</span></li></ul></div></details>
 </div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sh-h"><div class="shtop"><h2 id="sh-h" class="h3"></h2><button type="button" class="xb" data-do="close" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="shin" id="shin"></div><div class="shfoot"><button type="button" class="btn solid" data-do="close" id="shgo"></button><button type="button" class="tx" data-do="clear">Clear all</button></div></dialog>

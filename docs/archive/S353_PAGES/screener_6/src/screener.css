@@ -13,9 +13,9 @@
 .head{display:grid;grid-template-columns:minmax(0,1fr) 19.5rem;gap:var(--s4) var(--s6);align-items:start;padding-block-start:.55rem}
 /* the quiet line under the headline: how sure a choice by gains is, or the way back from one's own order */
 .under1{min-block-size:1.3em;margin-block-start:.05rem;font-size:var(--f-note);line-height:1.3;color:var(--ink2);text-wrap:pretty}.under1.has{color:var(--ink)}.under1 a{text-decoration-color:var(--ink2);text-underline-offset:.2em;text-decoration-thickness:1.5px}
-.scr h1{block-size:calc(2*var(--f-h1) - var(--ul,0)*1.3*var(--f-note));line-height:.99;overflow:visible;text-wrap:wrap;align-content:start}
+.scr h1{block-size:calc(1.14*var(--f-h1) - var(--ul,0)*1.3*var(--f-note));line-height:.99;overflow:visible;text-wrap:wrap;align-content:start}
 .scr h1[data-fit=b]{font-size:var(--f-big);line-height:1.04}.scr h1[data-fit=c]{font-size:var(--f-h2);line-height:1.08;font-stretch:88%;letter-spacing:-.014em}.scr h1[data-fit=d]{font-size:var(--f-h3);line-height:1.12;font-stretch:90%;letter-spacing:-.008em}
-.hl{--ul:0;position:relative}.scr h1.nar{max-inline-size:calc(100% - 25rem);text-wrap:balance}.mini{position:absolute;inset-block-start:0;inset-inline-end:0;inline-size:23rem;display:grid;justify-items:end;text-decoration:none;color:var(--ink2);font-size:var(--f-note);line-height:1.3}.mini[hidden]{display:none}.mini path{fill:none;stroke-width:3.5;stroke-linecap:round;stroke:var(--mkt)}.mini .no{stroke:color-mix(in srgb,var(--ink2) 34%,var(--bg))}.mini.wish .f{stroke-width:5}.mini .h{stroke:var(--yours);stroke-width:5}.mini em{font-style:normal}.mini [hidden]{display:none}.mini .ic{inline-size:.8rem;block-size:.8rem;margin-inline-start:.4rem}.mini span{display:flex;align-items:center}.mini:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:.2em}
+.hl{--ul:0;position:relative}
 .w{cursor:pointer;text-decoration:underline;text-decoration-thickness:.045em;text-underline-offset:.13em;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent);text-decoration-skip-ink:none}
 .w.on{text-decoration-color:var(--ink)}.w:hover{text-decoration-thickness:.09em}
 .side{display:grid;gap:.6rem;align-content:end;align-self:end;padding-block-end:.35rem}
@@ -43,7 +43,7 @@
 .ch[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.ch[aria-pressed=true] small{color:inherit}
 .ch[data-zero]{border-style:dashed;color:var(--ink2)}
 .fb.sector .ch{padding-inline:.6rem;font-size:var(--f-plain);min-block-size:1.875rem}.fb.sector .chs{gap:.3rem .3rem}.fb.sector .ch small{margin-inline-start:.3rem}
-.fb .fine{max-inline-size:none}@media (min-width:64em){.fb.ready{display:flex;flex-wrap:wrap;align-content:flex-start;gap:.3rem .8rem;align-items:center}}.fb.ready .grp,.fb.ready .chs{display:contents}.fb.ready .ch:not(:last-child){margin-inline-end:-.45rem}
+.fb .fine{max-inline-size:none}@media (min-width:64em){.fb.ready{display:flex;flex-wrap:wrap;align-content:flex-start;gap:.3rem .35rem;align-items:center}}.fb.ready .grp,.fb.ready .chs{display:contents}
 .paste{display:flex;gap:.8rem;align-items:center}.paste input{min-block-size:2.25rem;border:1.5px solid var(--ink);border-radius:var(--r-box);background:var(--bg);padding:.2rem .7rem 0;inline-size:min(22rem,100%)}
 .fb .paste .tx{min-block-size:2.25rem}
 /* ---- the wishes that are set, and the four sets of columns ---- */
@@ -86,10 +86,11 @@
 .f12 dd small b{display:inline;font-size:inherit;color:var(--ink)}
 /* the small bars: place now (bar) and a month ago (upright mark); how far from the high; the room before the rule sells; a change either side of nothing */
 .k-place,.k-below,.k-room{white-space:nowrap}
-.k-place b,.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
-.pb,.hb,.rb{display:inline-block;position:relative;block-size:.5rem;vertical-align:.08em;margin-inline-end:.5rem;inline-size:calc(100% - 3.1em);max-inline-size:7rem}.hb{inline-size:calc(100% - 4em)}
-.pb::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--a);background:var(--mkt);border-radius:var(--r-mark)}
-.pb::after{content:"";position:absolute;inset-block:-.2rem;inset-inline-start:calc(var(--b,-9%) - 1px);inline-size:2px;background:var(--ink)}.pb:not([style*="--b"])::after{display:none}
+.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
+.hb,.rb{display:inline-block;position:relative;block-size:.5rem;vertical-align:.08em;margin-inline-end:.5rem;inline-size:calc(100% - 3.1em);max-inline-size:7rem}.hb{inline-size:calc(100% - 4em)}
+.k-close,.k-value{white-space:nowrap}.k-close{color:var(--ink2)}.then{display:block;font-size:var(--f-min);line-height:1.15;color:var(--ink2);font-weight:var(--w-text);white-space:nowrap}
+/* sector and price on one line: the sector gives way, never the price */
+.sl{display:flex;min-inline-size:0;white-space:nowrap}.sl .se{overflow:hidden;text-overflow:ellipsis}.sl .pr,.sl .onl,.sl .newtag,.sl>i{flex:none}.sl .pr{margin-inline-start:.3em}.sl>.dk{align-self:center}.sl>.sp{margin-inline:.28em;font-style:normal}
 .hb{background:linear-gradient(var(--hair) 0 0) 0 50%/100% 1px no-repeat;border-inline-end:2px solid var(--ink)}
 .hb::before{content:"";position:absolute;inset-block:0;inset-inline-end:0;inline-size:var(--a);background:var(--mkt);border-start-start-radius:var(--r-mark);border-end-start-radius:var(--r-mark)}
 .hb::after{content:"";position:absolute;inset-block:-.2rem;inset-inline-end:40%;inline-size:1px;background:var(--ink2)}
@@ -97,7 +98,7 @@
 .dv+.fg{display:inline-block;min-inline-size:3em}.dv{display:inline-block;position:relative;inline-size:calc(100% - 4em);max-inline-size:9rem;block-size:.5rem;margin-inline-end:.5rem;vertical-align:.08em}
 .dv::before{content:"";position:absolute;inset-block:0;inset-inline-start:50%;inline-size:var(--v,0%);background:var(--mkt);border-radius:var(--r-mark)}.dv.l::before{inset-inline:auto 50%}
 /* the bar under its figure, where the columns are narrow */
-.st .k-place b,.st .k-below .fg,.st .fg,.st .k-room b{display:block;min-inline-size:0}.st .k-place,.st .k-below,.st .k-room{white-space:normal}.st .pb,.st .hb,.st .rb,.st .dv{display:block;margin:.15rem 0 0 auto;inline-size:min(100%,3.6rem);block-size:.35rem}.st .pb::after,.st .hb::after,.st .dv::after{inset-block:-.13rem}
+.st .k-below .fg,.st .fg,.st .k-room b{display:block;min-inline-size:0}.st .k-place,.st .k-below,.st .k-room{white-space:normal}.st .hb,.st .rb,.st .dv{display:block;margin:.15rem 0 0 auto;inline-size:min(100%,3.6rem);block-size:.35rem}.st .hb::after,.st .dv::after{inset-block:-.13rem}
 /* one that runs on past the scale is broken near its end */
 .dv.cut::before{background:linear-gradient(90deg,var(--mkt) calc(100% - .5rem),transparent 0 calc(100% - .3rem),var(--mkt) 0)}.dv.cut.l::before{background:linear-gradient(270deg,var(--mkt) calc(100% - .5rem),transparent 0 calc(100% - .3rem),var(--mkt) 0)}
 .dv::after{content:"";position:absolute;inset-block:-.22rem;inset-inline-start:50%;inline-size:1px;background:var(--ink2)}
@@ -165,8 +166,9 @@
 .own2{margin-block:var(--s3);min-block-size:4.5em}.acts2{display:flex;flex-wrap:wrap;gap:var(--s3);margin-block:var(--s4) var(--s3)}
 .scr .solid{background:var(--ink);color:var(--bg)}.scr .btn:disabled{opacity:.4;cursor:default}
 .kindsof .bl{grid-template-columns:19rem minmax(0,1fr) 2.4rem}
+.mvl{display:grid;gap:var(--s5) var(--cgap);margin-block-end:var(--s4)}.mvt{table-layout:fixed;inline-size:100%}.mvt th:first-child{text-align:start;padding-inline-start:0;inline-size:46%}.mvt thead th{vertical-align:bottom;white-space:normal;overflow-wrap:normal;word-break:normal}.mvt tbody th{font-weight:var(--w-name)}.mvt td{white-space:nowrap}
 .lt th small{display:block;color:var(--ink2);font-size:var(--f-small)}.lt th b{font-weight:var(--w-name)}.lt thead th{white-space:normal;vertical-align:bottom}.lt thead th:first-child,.mv thead th:first-child{text-align:start;padding-inline-start:0}
-.qa>div>.lt,.qa>div>.lt~*{grid-column:1/-1}
+.qa>div>:is(.lt,.mvl),.qa>div>:is(.lt,.mvl)~*{grid-column:1/-1}
 .set{display:grid;gap:0 var(--cgap)}.set>div{border-block-start:1px solid var(--hair);padding-block:.55rem .5rem;line-height:1.4}.set dt{font-weight:var(--w-name)}.set dd{color:var(--ink2)}
 .nqf{max-inline-size:26rem}.nqa{min-block-size:8.5rem;padding-block-start:var(--s3);display:grid;gap:.5rem;align-content:start;line-height:1.4}
 .scr .last{margin-block-start:var(--s6)}
@@ -178,11 +180,12 @@
 .shfoot{display:flex;gap:var(--s5);align-items:center;padding:.6rem var(--s4) calc(.6rem + env(safe-area-inset-bottom));border-block-start:1px solid var(--hair)}.shfoot .btn{inline-size:auto;min-inline-size:12rem}
 @media (min-width:64em){
   .maphead{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-  .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr))}.three.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.three.n1{grid-template-columns:minmax(0,40rem)}.mvl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .qa>div{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
   .set{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (min-width:64em) and (max-width:74.99em){.fa{flex-wrap:wrap;justify-content:flex-start;gap:0 1.5rem}.fb{block-size:10.5rem}.head{grid-template-columns:minmax(0,1fr) 18.2rem}.cd{grid-template-columns:minmax(0,1fr)}.cl{grid-row:auto}}
+@media (min-width:64em) and (max-width:74.99em){.scr h1{block-size:calc(1.14*var(--f-h1) + .8rem - var(--ul,0)*1.3*var(--f-note))}.fa{flex-wrap:wrap;justify-content:flex-start;gap:0 1.5rem}.fb{block-size:10.5rem}.head{grid-template-columns:minmax(0,1fr) 18.2rem}.cd{grid-template-columns:minmax(0,1fr)}.cl{grid-row:auto}}
+@media (min-width:48em) and (max-width:63.99em){.k-place .then{font-stretch:82%;white-space:normal;text-wrap:balance}}
 @media (max-width:63.99em){
   .under1{min-block-size:0}.fa,.fb{display:none}.fbtn{display:inline-flex;gap:.5rem}.fbtn span{min-inline-size:1.4rem;block-size:1.4rem;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:var(--f-min);padding-block-start:.1rem}.fbtn span:empty{display:none}
   .head{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
@@ -193,15 +196,15 @@
 @media (hover:none){.ch,.wc{min-block-size:2.75rem}.fb.sector .ch{min-block-size:2.5rem}}
 @media (max-width:47.99em){
 .ways.one span{display:none}
-  .scr h1{block-size:max(calc(2*var(--f-h1)),5.1rem);line-height:1}
+  .scr h1{block-size:max(calc(2*var(--f-h1)),5rem);line-height:1}
   .ar{display:none}.tb thead .by button span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.tb thead button{font-stretch:82%}
-  .head{gap:.45rem;padding-block-start:.55rem}.side{grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:0}
+  .head{gap:.35rem;padding-block-start:.25rem}.side{grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:0}
   .side .btn{inline-size:auto;min-block-size:2.875rem;padding-inline:1rem}.scr .fbtn{background:var(--ink);color:var(--bg)}.fbtn span{background:var(--bg);color:var(--ink)}
-  .wishrow{grid-template-columns:minmax(0,1fr);gap:.35rem;margin-block-start:.45rem}.chosen{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);min-block-size:2.75rem}
-  .chosen .ch{flex:auto;padding-inline:.4rem;font-stretch:84%}.wishrow .under1.has{margin-block-end:.3rem}
+  .wishrow{grid-template-columns:minmax(0,1fr);gap:.2rem;margin-block:.25rem 0}.chosen{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);min-block-size:2.75rem}
+  .chosen .ch{flex:auto;padding-inline:.4rem;font-stretch:84%}.wishrow .under1.has{margin-block-end:.15rem}
   .scr .sets label>span{min-block-size:2.5rem}
   .tb th,.tb td{padding-inline-start:.3rem}.tb thead button{font-size:var(--f-small);font-stretch:82%}.tb thead small{font-size:var(--f-min);font-stretch:80%}.tb th small .dk{inline-size:.55rem;block-size:.55rem;margin:0 .3rem 0 0;vertical-align:.02em}
-  .tb tbody td,.tb tbody th{block-size:2.95rem}.tb thead th{padding-block-end:.15rem}
+  .tb tbody td,.tb tbody th{block-size:2.95rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.tb thead th{padding-block-end:.15rem}
   .nm a{font-stretch:90%;line-height:1.12}.fl{inline-size:1.7rem}.tb tbody th small{font-stretch:90%}
   .lf+.lf,.tb .lf{padding-inline-start:.3rem}
   .ln-row p{padding:.4rem .6rem .3rem;font-size:var(--f-note)}
@@ -220,7 +223,7 @@
   .lt th,.lt td{font-size:var(--f-small);padding-inline-start:.35rem}.lt th small{font-size:var(--f-min)}.lt{table-layout:fixed}.lt th:first-child{inline-size:31%}
   .kept{padding:.4rem .7rem .1rem;margin-block-start:.5rem}.told{inset-block-end:4.6rem}
 }
-@media (max-width:22.4em){.find input{padding-inline:2.1rem .3rem}.find>.ic{inset-inline-start:.6rem}.fa,.tb{font-stretch:90%}.tb thead button{font-size:var(--f-min);font-stretch:80%}.ways span{display:none}.f12{gap:0 .6rem}.scr .sets label>span,.scr #lists label>span{padding-inline:.15rem;font-stretch:88%}.bl{grid-template-columns:7rem minmax(0,1fr) 2rem;gap:.4rem}.scr #maps span{font-stretch:84%;padding-inline:.1rem}}
+@media (max-width:22.4em){.tb thead small,.st .then{font-stretch:75%}.nm a{font-stretch:80%}.st .lw a{font-stretch:75%;letter-spacing:-.01em}.tb thead tr>*{padding-inline-start:.15rem}.find input{padding-inline:2.1rem .3rem}.find>.ic{inset-inline-start:.6rem}.fa,.tb{font-stretch:90%}.tb thead button{font-size:var(--f-min);font-stretch:80%}.ways span{display:none}.f12{gap:0 .6rem}.scr .sets label>span,.scr #lists label>span{padding-inline:.15rem;font-stretch:88%}.bl{grid-template-columns:7rem minmax(0,1fr) 2rem;gap:.4rem}.scr #maps span{font-stretch:84%;padding-inline:.1rem}}
 @media (prefers-reduced-motion:no-preference){.told{transition:opacity .2s}.bar~main .tb thead th{transition:inset-block-start var(--m-bar) ease-out}}
 @media (max-width:47.99em){.scr .bar.away:not(:has(:focus-visible))~main{--top:0px!important}}
 @media print{.head .side,.fa,.fb,.after,.scr .stops{display:none}.tb thead th{position:static}}
