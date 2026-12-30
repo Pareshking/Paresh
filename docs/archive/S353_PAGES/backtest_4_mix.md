@@ -1,6 +1,6 @@
 # Backtest, step 4: three samples and the coordinator's recommended mix (30 December 2026)
 
-Samples: [1, the long line, then its questions](samples/backtest_sample_1_notes.md), [2, the rule as a sentence](samples/backtest_sample_2_notes.md), [3, one picture, many questions](samples/backtest_sample_3_notes.md); the pages stand beside the notes. Every figure comes from [the statistician's approved file](backtest_3/approved.json) and is run again in January. **Waits for the user.**
+Samples: [1, the long line, then its questions](samples/backtest_sample_1_notes.md), [2, the rule as a sentence](samples/backtest_sample_2_notes.md), [3, one picture, many questions](samples/backtest_sample_3_notes.md); the pages stand beside the notes. Every figure comes from [the statistician's approved file](backtest_3/approved.json) and is run again in January. **Approved by the user on 30 December 2026** ("Approved").
 
 | Part | From | Why |
 |---|---|---|

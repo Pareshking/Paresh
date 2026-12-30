@@ -2,7 +2,9 @@
 
 Until now the page was made from the data. This is the page readers use today (closes of 29 December 2026): pictures `bt_step5/today/backtest_computer_01.png` to `_09`, `backtest_phone_01.png` to `_10`; words `backtest_words.txt`. Its 70 items: `bt_step5/today_items.md`. Paths are relative to `/tmp/claude-0/s/737984279691/scratchpad/studio`.
 
-Beside it, the new page. Three samples were drawn; **the user has chosen the mix** (`bt_step5/mix.md`): sample 1 as the base, five parts from samples 2 and 3. Pictures `bt_step5/mix/sample_{1,2,3}_{computer,phone}.png` (long: cut them into pieces of about 1,400 points before you look). What comes whatever we think: `bt_step5/approved_content.md`; you decide there only where a thing stands and whether it is open, folded or behind the settings.
+Beside it, the new page. Three samples were drawn; **the user has chosen the mix** (`bt_step5/mix.md`): sample 1 as the base, five parts from samples 2 and 3. Pictures in reading order, as a reader sees them: folders `bt_step5/mix/sample_1/`, `sample_2/`, `sample_3/` (computer and phone, first screens apart). What comes whatever we think: `bt_step5/approved_content.md`; you decide there only where a thing stands and whether it is open, folded or behind the settings.
+
+Known and being mended, do not report again: the cost sentence "25.9% instead of 27.1% since 1999" (the higher cost was charged since 2010 only; right: about 2 points a year less since 2010); names of companies that are gone; length.
 
 **Vote honestly.** Yours is advice; the user decides every removal. A thing is not good because it is new, nor because it is there today. Say what a reader loses.
 
