@@ -78,6 +78,30 @@ Numbers: [the 38 items](archive/S353_PAGES/actions_5_table.md). **Nothing leaves
 
 **Goes for good** (user, 29 Dec): 1, 15, 24, and 23 in its present form (S351 corrects it on 7 January).
 
+## From Indices, Sectors, the stock page, the Screener and the four small pages (approved 29 and 30 Dec; listed here 30 Dec)
+
+Numbers: [Indices and Sectors](archive/S353_PAGES/ix_sec_5_table.md), [stock page](archive/S353_PAGES/stock_5_table.md), [Screener](archive/S353_PAGES/screener_5_table.md), [Watchlist, Configuration, Data, Guide](archive/S353_PAGES/four_pages_5_table.md). **Nothing leaves before its row reads "live".**
+
+| To | From, # | What arrives | On the drawn page? | State |
+|---|---|---|---|---|
+| **Actions** | Screener 5 | Fewer shares pass than the list has places: said when it happens | **No: to add** | |
+| | Guide 38-41 | Acting on it: sell first, buy, the order file | The order file and the sums yes; the fold **to add** | |
+| | Watchlist 2, 3 | Who is next in line | Yes | |
+| **Screener** | Sectors 36, 39, 40 | A sector's shares with returns, falls, volume, filters, opened from the sector. Folded on Sectors until then | With its drawing | |
+| | Watchlist 7 | The file of "my shares" | With its drawing | |
+| | Configuration 19, 24, 25 | "Size"; "count the months otherwise", the five weights and the way back | With its drawing | |
+| **Stock page** | Watchlist 18 to 20 | Index, sector, value; 3 and 6 months; deepest fall | To check when it comes back | |
+| **Sectors** | Stock page 45, 46 | The sector's eight best | Yes: ten best, in the opened row | |
+| **Portfolio** | Stock page 14, 22 | A holding's weight and number of shares | Yes | |
+| | Guide 12, 21 | How recorded months were made | Yes | |
+| | Guide 43 | What a return "a year" is | **To check** | |
+| | Configuration 18 | Since when each list has a record | Yes | |
+| **Backtest** | Configuration 7, 8, 29 to 48 | Rules, limits, sets of rules, and what each backtest found, the five that failed too | With its samples (S366) | |
+| | Guide 18 to 20, 36, 37 | Whose weights, skipping five days, monthly against six-monthly | With its samples | |
+| **Data** | Indices 18 | 520 weeks of price to profit, as a file | With its drawing | |
+| | Configuration 11 to 13, 15, 20 to 23 | Lists last synced; 750 of 751; the owner's files and buttons | With its drawing | |
+| **Guide** | Indices 48, stock page 51 | The rules in words, and how they are applied | With its drawing | |
+
 ## The process, the same for every page
 
 User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pages and strictly follow as you mentioned in correct sequence."
@@ -92,7 +116,7 @@ User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pag
 | **5. Vote and removals** | The panel, then **the user** | The panel sees today's page, and votes for the best parts of the three. The user decides every removal | The user's yes, dated |
 | **6. One combined design** | One designer, statistician, critic | Drawn, checked, repaired; read beside the Dashboard: same figure on both for the same day, every link landing on its answer, nothing told twice | No open fault that misleads a reader |
 | **7. The user's choice** | **The user** | Working page and sharp images, weak points first | The user's yes, dated |
-| **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader | Merged behind the switch (below), and its arrivals above read "live" on release day |
+| **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader. **Every point under "Not checked", "Weak" and "For step 8" in the page's notes is closed or named to the user** | Merged behind the switch (below), and its arrivals above read "live" on release day |
 
 ## Release day: the whole site at once
 

@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 25 Dec 2026._
+_Last updated: 30 Dec 2026 (dated checks; the state below is of 25 Dec)._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -154,7 +154,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | **5th of every month, 18:47** | Last month frozen in every live and practice record; the monthly jobs; the next signal's morning check set. January: the whole 1-5 Jan freeze read (D1). February: the first month on the new selling rule, and the Budget's tax rates against `after_tax.py`. October: the 29 Oct 2027 fill is a Muhurat-only session, the user decides. December: NSE's 2028 holidays (audit) | `trig_01Az1WEjrQajDAYheJ7hPred` |
 | 6 Jan 11:23 | S198: delete the old `screener_ultra_nano.parquet` asset once the freeze read has passed (owner, 6 Dec: option B); then "skip a fetch already done" | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
 | 7 Jan 09:40 | Work that waited for the freeze: S332 (built; the job goes in with this batch, first run the Sunday after), S209, S319, E6, S188 (h), J6; the seven small choices were answered on 28 Dec (PENDING_ALL, A) (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
-| 7 Jan 10:05 | S351: the five wordings on today's Dashboard, in the first small fixes after the freeze read (audit) | `trig_01XiCuKq7E6G8Ez3Bo5S5Yop` |
+| 7 Jan 10:05 | S351: the twenty corrections on today's site, in the first small fixes after the freeze read. Then S369 (twelve faults, item 3 and 8 ask the user), S367, S368, S362, S364 with the new pages (audit) | `trig_01XiCuKq7E6G8Ez3Bo5S5Yop` |
 | 8 Jan 10:13 | S252, S307: how often prices were on time on the outside clock (lead) | `trig_014x5LSTpF3jndKvsR5QccGm` |
 | 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
@@ -168,6 +168,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 8 Feb 10:10 | S171: a one-off in TMPV's or TMCV's Dec 2025 quarter? (audit) | `trig_01ByFrgYJqAmcRP3XivXSq9J` |
 | 19 Feb 10:10 | S212: the bundle of deleted branches ends on 25 Feb; the 26 Feb morning check is set (audit) | `trig_018hVyxRayJ1DgbxHrwfJ9jp` |
 | 22 Mar 10:10 | The 30 Mar signal: NSE's half-yearly change, S330, the first reset to 5% (S111), S196 (audit) | `trig_01FyiDLznhD9XSjiXjJ23rAr` |
+| October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |
 | 7 Dec 2027 10:10 | S144, S160: the practice books after twelve months (audit) | `trig_01WfPgpWTgZwa94giS5uq76E` |
 
 ## Queue

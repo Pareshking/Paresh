@@ -557,3 +557,17 @@ How it stands that day: the Backtest already takes out payouts of 10% or more (`
 - S353, user, 30 Dec: "yes to all five, go with your recommendations and continue": Indices final, Sectors final, the stock page table with its corrections on 7 January, the Screener mix, the mix of the four small pages.
 
 S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "find out best 3 candidate for running strategy live"; no rank, record or book changed; `SHADOWS`, `tests/test_shadow_books.py`; a dry run passed the freeze path.
+
+## S309
+
+**The row as it stood on 30 Dec 2026:**
+
+| S309 | Code audit of 23 Dec 2026 (read at 0667d53): 17 launch items, 32 other faults, 7 cost items, 4 owner decisions, grouped into 6 PRs ([report](archive/AUDIT_2026-12-23.md)) | Each launch item (L0-L16) fixed with a test or covered by the 30/31 Dec checks the report lists; D1-D4 answered | [ ] 24 Dec: all merged (#860-#863, #865, #866; the items they left out, S311, #868 and #869; what stays, HANDOVER "Found, not fixed"). D1 (Backtest scores members only), D3, D4, `GAP_RETURNS_FROM` and the ⏸ rule on 30 Dec answered and built. All 55 findings and 30 notes checked against main on 24 Dec; the leads: S322. Left: the by-rule choices to confirm (HANDOVER 10-12). |
+
+## S303, the row as it stood on 30 Dec 2026
+
+| S303 | Fix round, 11 Dec 2026: every known fault before new work (owner, 11 Dec: "Build whatever required but fix everything first. Have a live to do list so we don't miss anything") | Each item [x] with its test or run ID, or closed with a reason; QA green | [ ] F1-F3, F5-F11 [x] (#836, #838, #839); F4 is S307. F14 [x] (#851): the live app recorded its drop on 24 Dec (QA 51535385196). F12 [~] (#837): [x] when the 2 Jan momentum_health run commits `data/momentum_health*.csv` and the next Saturday build `signal_tests.json`. [notes](archive/TODO_NOTES_2026-12.md#s303) |
+
+## S258, the row as it stood on 30 Dec 2026
+
+| S258 | One source for who a stock is and what happened to it (owner, 1 Dec 2026: "Shouldn't it be one copies? Our automated corporate actions or price actions files ... including name changes etc. if not we must have it") (low, after launch) | Symbol, series and corporate-action readers take `nse_identity` or `nse_adjusted`, each exception named with a reason; a test fails on a new private copy | [~] 1 Dec: of 20 places, 5 fixed, 3 kept on purpose. Left, low: report-only regexes in `reconcile.py`, `audit_raw_bars.py`; `RENAMES_NOT_JOINED` has SUJANATOW->NTL where auto_renames has NEUEON (S247). [notes](archive/TODO_NOTES_2026-12.md#s258) |
