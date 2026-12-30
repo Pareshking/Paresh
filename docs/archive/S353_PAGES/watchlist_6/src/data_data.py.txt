@@ -1,7 +1,7 @@
 """data_data.json: everything the Data page prints. Sources: studio/data; the approved file of 29 December (its list of 167 changed days, the faults, the ages); the repository's own list
 of the 26 files the pages read (src/core/datasets.py) with the dates those files hold. Counted here: every close against the exchange's daily file, the printed price before and after each
 of the 167 days, the 36 highs that are too low (the high of our long file against the ranking's), the lists' members against the shares ranked."""
-import json,sys,os,numpy as np,pandas as pd
+import json,sys,os,numpy as np,pandas as pd; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; REPO='/home/user/Paresh/'
 ap=json.load(open(S+'four_step4/four_pages_3_statistician_approved.json')); SER=ap['series']; A={a['id']:a for a in ap['approved']}
 LAST=pd.Timestamp('2026-12-24'); f=lambda v,k=2:None if v is None or v!=v else round(float(v),k); iso=lambda d:str(pd.Timestamp(d).date())
@@ -14,14 +14,8 @@ raw=raw[raw.date.isin(SES)&~raw.series.isin(['BL','IL','GS','GB','T0'])]; REN={k
 raw['s']=raw.symbol.replace({**REN,**({'MAHSCOOTER':'BAJAJNIV'} if 'BAJAJNIV' in ALL else {'BAJAJNIV':'MAHSCOOTER'})})
 P=raw.sort_values('value').drop_duplicates(['date','s'],keep='last').pivot(index='date',columns='s',values='close').reindex(SES)
 CMP=pd.concat([T.CMP,N.CMP[~N.index.isin(T.index)]]); q=P.loc[LAST].reindex(CMP.index); same=int(((q-CMP).abs()<.006).sum()); miss=[s for s in CMP.index if q[s]!=q[s]]; print('closes equal to the daily file',same,'of',len(CMP),'missing',miss)
-NICE={'SBCL':'Shivalik Bimetal','SPAL':'S. P. Apparels','INTERARCH':'Interarch','JSWDULUX':'JSW Dulux','CCAVENUE':'Avenues AI','KMEW':'Knowledge Marine','KAPSTON':'Kapston Services','PASHUPATI':'Pashupati Cotspin','CAMLINFINE':'Camlin Fine Sciences','SMLMAH':'SML Mahindra','STYLAMIND':'Stylam','HINDWAREAP':'Hindware','AGIIL':'Agi Infra','EMUDHRA':'eMudhra','RELINFRA':'Reliance Infrastructure','RATNAVEER':'Ratnaveer','PTC':'PTC India','BOSCHLTD':'Bosch','HDFCBANK':'HDFC Bank','TMPV':'Tata cars','TMCV':'Tata trucks','ITC':'ITC','TECHM':'Tech Mahindra','CHOICEIN':'Choice','FMGOETZE':'Federal-Mogul Goetze'}
-def nm(s,full=None):
-    if s in NICE: return NICE[s]
-    n=full or (T.loc[s,'Company Name'] if s in T.index else N.loc[s,'Company Name'] if s in N.index else s)
-    for z in (' Ltd.',' Limited',' LIMITED',' LTD.',' LTD',' Ltd',' L'):
-        if n.endswith(z): n=n[:-len(z)]
-    if n==n.upper() and len(n)>4: n=' '.join(w if len(w)<=3 and w not in('AND','OF') else w.capitalize() for w in n.split()).replace(' And ',' and ').replace(' AND ',' and ').replace(' Of ',' of ')
-    return n.strip()
+import names
+nm=lambda s,full=None:names.nm(s)
 # the 167 days on which our change is not the printed one; the price before and after, as printed
 CH=[]; last={}
 # five more under a code that has since changed, which the approved list, made by today's codes, does not hold: found by the same rule (printed and ours differ by over half a point), named by the exchange's own list of actions
@@ -38,7 +32,9 @@ for c in SER['changes']:
     if col is not None and d in P.index and col[d]==col[d]:
         w=col[:d].dropna(); b=w.iloc[-1]; a=w.iloc[-2]; pr=(b/a-1)*100
         if abs(pr-c['printed'])>.11: print('printed differs',c['code'],c['date'],round(pr,1),c['printed']); a=b=None
-    fac=None if a is None else (b/a)/(1+c['true']/100)
+    o=OC[s].dropna() if s in OC else None; own=o[d]/o[:d].iloc[-2]-1 if o is not None and d in o.index and len(o[:d])>1 else None
+    if own is not None and abs(own*100-c['true'])>.06: print('ours differs from the approved',c['code'],c['date'],round(own*100,2),c['true']); own=None
+    fac=None if a is None else (b/a)/(1+(own if own is not None else c['true']/100))
     # a whole division where the terms name one
     t=c['terms']; k=t.replace('1 became ','') if t.startswith('1 became ') else None
     if k and k.replace('.','').isdigit() and fac and abs(fac*float(k)-1)<.02: fac=1/float(k)
@@ -62,18 +58,34 @@ for s in ALL:
     else: st=e-W
     v=P[s].to_numpy()[st:e] if s in P else np.full(e-st,np.nan)
     CO.append([s,nm(s),int(T.loc[s,'Rank']) if s in T.index else int(N.loc[s,'Rank']),1 if s in T.index else 0,k if k is not None else -1,st,*(pack(v) if np.isfinite(v).any() else [0,0,'']),f(CMP[s]),f(P[s].dropna().iloc[-2]) if s in P and P[s].notna().sum()>1 else None])
-# what is known to be wrong, by share
-B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); r=T.ATH/B.max().reindex(T.index); low=list(r[r<.99].index); assert len(low)==36,len(low)
-# the other side: on the very day of the file's high our own close is over 1% lower. The coordinator named ITC (S371); the same rule finds three more, two after a split-off as ITC, one after the large dividend
-over=[]
-for s in T.index:
-    if s in B and r[s]>1.01:
-        w=B[s].dropna()[:pd.Timestamp(T.loc[s,'ATH Date'])]
-        if len(w) and iso(w.index[-1])==iso(T.loc[s,'ATH Date']): over.append(s); print('high too high',s,round(T.loc[s,'ATH'],2),'ours',round(w.iloc[-1],2),iso(w.index[-1]))
-assert 'ITC' in over
+# what is known to be wrong, by share. Highs: too low when a close of our own file stands more than 1% above the file's high, for every share that can be compared, the 405 too; before 2008 from the older file, brought
+# to today's level where the two overlap (2008-2009; so IFCI and GMR Airports); too high when on the very day of the file's high our own close is over 1% lower (decided 13 October)
+B=OC; PRE=pd.read_parquet(D+'prices/adjusted_close_1996_2009.parquet').astype(float); PRE.index=pd.to_datetime(PRE.index); low={}; over={}; can={}; before=[]; year=lambda t:t.year
+for nm1,F in (('750',T),('405',N)):
+    can[nm1]=int(sum(s in B for s in F.index)); low[nm1]={}; over[nm1]={}
+    for s in F.index:
+        if s not in B: continue
+        w=B[s].dropna(); h=F.loc[s,'ATH']; top,day0=w.max(),w.idxmax()
+        if s in PRE:
+            p=PRE[s].dropna(); j=p.index.intersection(w.index)
+            if len(j)>=20 and len(p[:'2007-12-31']):
+                k=(w[j]/p[j]).median(); q=p[:'2007-12-31']*k
+                if q.max()>max(h,top)*1.01:
+                    if nm1=='750': top,day0=q.max(),q.idxmax(); before.append((s,round(top,2),iso(day0),round(h,2)))
+                    else: print('  smaller, higher before 2008, not counted:',s,round(q.max(),2),iso(q.idxmax()),'file',round(h,2))
+        if h/top<.99: low[nm1][s]=[f(h),f(top),iso(day0)]
+        elif h/w.max()>1.01:
+            z=w[:pd.Timestamp(F.loc[s,'ATH Date'])]
+            if len(z) and iso(z.index[-1])==iso(F.loc[s,'ATH Date']) and h/z.iloc[-1]>1.01: over[nm1][s]=[f(h),f(w.max()),iso(w.idxmax())]
+print('highs too low',{k:len(v) for k,v in low.items()},'too high',{k:list(v) for k,v in over.items()},'can be compared',can,'higher before 2008',before); assert len(low['750'])==38 and len(over['750'])==4 and len(low['405'])==95 and not over['405'] and can['405']==322
+HV={**low['750'],**low['405'],**over['750']}
 prof=[s for s in ('BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL') if s in ALL]; two=[s for s in ('TRIVENI','VEDL','HEGAM','GENUSPOWER','GUJENERGY') if s in ALL]; assert len(two)==5
 N1=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
-best=set(T[T.Rank<=20].index)|set(N[N.Rank<=20].index)|set(N1[N1.Rank<=20].index); touched=set(low)|set(over)|set(prof)|set(two)|{'PTC','FMGOETZE'}; intop=sorted(touched&best); print('faults among the best 20 of a list',intop,'shares touched',len(touched))
+best=set(T[T.Rank<=20].index)|set(N[N.Rank<=20].index)|set(N1[N1.Rank<=20].index); touched=set(HV)|set(prof)|set(two)|{'PTC','FMGOETZE'}; intop=sorted(touched&best); print('faults among the best 20 of a list',intop,'shares touched',len(touched))
+QR=pd.read_csv(D+'companies/quarterly_results.csv'); PV={}
+for s in prof:
+    e=QR[QR.symbol==s].sort_values('quarter_end').tail(4).eps.sum(); k=[1/c[8] for c in CH if c[1]==s and c[0]>'2026-11-25']; assert len(k)==1,(s,k); PV[s]=[f(CMP[s]/e,1),f(CMP[s]/e*k[0],1),round(k[0],2)]
+RC=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).astype(float); RC.index=pd.to_datetime(RC.index); y0=LAST-pd.DateOffset(years=1); TV={s:[f(B[s][y0]),f(RC[s][y0])] for s in two}; print('times its profit',PV,'a year ago',TV)
 LOG=json.load(open(D+'events/corporate_actions_log.json')); an=LOG['announced']; C={c[1]+c[0]:c for c in CH}
 def terms(z):
     if z['factor']: k=round(1/z['factor'],2); return f"1 became {k:g}"
@@ -85,6 +97,12 @@ for z in an['rows']:
     if c: assert abs(c[4]-pr)<.11 and abs(c[5]-ours)<.11,(c,pr,ours)
     RW.append([z['ex_date'],s,nm(s),terms(z),f(c[4] if c else pr,1),f(c[5] if c else ours,1),z['status'],z['factor']])
 EV=sorted(LOG['events'].values(),key=lambda e:e['date'],reverse=True)
+def real(e):
+    s=REN.get(e['symbol'],e['symbol']); d=pd.Timestamp(e['date']); w=B[s].dropna() if s in B else None
+    if w is None or d not in w.index or len(w[:d])<2: return 0
+    return 1 if abs(w[d]/w[:d].iloc[-2]-1-e['move'])<.005 else 0
+RL=[real(e) for e in EV]; print('of',len(EV),'steps',sum(RL),'are real days, still in our prices'); assert sum(RL)==17 and len(EV)==54
+old1=B['WIPRO'].dropna(); wp=(old1['2013-04-09']/old1[:'2013-04-08'].iloc[-1]-1)*100; print('Wipro 9 April 2013 in our file',round(wp,1))
 # the 26 files
 sys.dont_write_bytecode=True; sys.path.insert(0,REPO); os.chdir(REPO); from src.core import datasets as dd
 FI=[]
@@ -101,9 +119,8 @@ def pack2(v):
     lo,hi=np.nanmin(v),np.nanmax(v); r=(hi-lo) or 1; return [f(lo),f(hi),''.join('  ' if x!=x else AB[(k:=round((x-lo)/r*8099))//90]+AB[k%90] for x in v)]
 PE=dict(weeks=[iso(min(d,LAST)) for d in wk.index],ix=[[g.get(k,k)]+pack2(wk[k].to_numpy()) for k in keep])
 HOL=pd.read_csv(D+'events/holidays.csv')
-fig=lambda k:A[k]['figures']
-out=dict(to=iso(LAST),ses=[iso(d) for d in SES],same=same+(1 if 0 else 0),of=len(CMP),ranked750=len(T),inlist=len(tm),notranked=[extra,'not listed yet'],synced=meta['timestamp'][:19],co=CO,ch=CH,rows=RW,checked=an['checked'],events=[[e['date'],e['symbol'],f(e['move']*100,1),'split/bonus'==e['kind'],e['prev_close'],e['close']] for e in EV],rule_now=an['rule_now'],
-  intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=low+over,low=len(low),over=over,two=two,prof=prof),suz=dict(ours=f(T.loc['SUZLON','ATH']),true=417.43,when='January 2008'),itc=dict(ours=f(T.loc['ITC','ATH'],2),true=f(B.ITC.max(),2)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=[[z['code'],nm(z['code']),z['days'],z['one_price_all_day']] for z in SER['stuck_24_dec']],
+out=dict(to=iso(LAST),ses=[iso(d) for d in SES],same=same+(1 if 0 else 0),of=len(CMP),ranked750=len(T),inlist=len(tm),notranked=[extra,'not listed yet'],synced=meta['timestamp'][:19],co=CO,ch=CH,rows=RW,checked=an['checked'],events=[[e['date'],e['symbol'],f(e['move']*100,1),'split/bonus'==e['kind'],e['prev_close'],e['close'],RL[i],names.nm(REN.get(e['symbol'],e['symbol'])) if REN.get(e['symbol'],e['symbol']) in names.A.index else e['symbol']] for i,e in enumerate(EV)],rule_now=an['rule_now'],
+  intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV,prof=prof,pv=PV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=[[z['code'],nm(z['code']),z['days'],z['one_price_all_day']] for z in SER['stuck_24_dec']],
   ages=dict(looked='2026-12-28',quarter='2026-09-30',results=746,profit='2026-11-25'),hol=sorted(d for d in HOL.date if '2026-12-20'<d<'2027-03-01'),lines=dict(m=SER['members_then_and_now']['members_of_the_time'],t=SER['members_then_and_now']['todays_members'],d=[x[:7] for x in SER['members_then_and_now']['dates']]),time=SER['time_line'],tata=SER['tata'],itcdiv=SER['itc_dividend'])
 json.dump(out,open(S+'work/small_pages/src/data_data.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(json.dumps(v))//1024 for k,v in out.items() if len(json.dumps(v))>3000}); [print(r) for r in RW]; print(FI[:4],PE['ix'][0][:3])

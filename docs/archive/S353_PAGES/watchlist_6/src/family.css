@@ -55,3 +55,4 @@
   .fx>div{grid-template-columns:6.4rem minmax(0,1fr);gap:0 .7rem}.head{margin-block:.7rem var(--s2)}.head h2{font-size:var(--f-h4)}.head .chips{inline-size:100%}
   .acts .mini{padding-inline:.8rem;flex:1 1 auto}.fam .lead-band{padding-block-start:.7rem}.fam .kick{gap:0 .6rem;flex-wrap:wrap}
 }
+.hush{position:fixed;inset:0 auto auto 0;visibility:hidden;white-space:nowrap;pointer-events:none}

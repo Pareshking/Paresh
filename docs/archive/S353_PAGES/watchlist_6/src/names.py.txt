@@ -1,0 +1,54 @@
+"""data_names.json: one list of names for Watchlist, Data and Guide, so that a search gives the same answer on all three. The 1,155 ranked shares, the larger company first; old codes and old
+names from the exchange's own two lists of changes (data/reference/nse) and the site's own renames; shares that were ranked and have no price now; and, for the Watchlist alone, every other listed share."""
+import json,re,pandas as pd
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; REPO='/home/user/Paresh/'
+T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); N=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol'); A=pd.concat([T,N[~N.index.isin(T.index)]])
+L=pd.read_csv(D+'lists/listed_equities.csv'); L.columns=[c.strip() for c in L.columns]; L=L.set_index('SYMBOL'); LN=L['NAME OF COMPANY'].str.strip().to_dict()
+# names people use; the two Tata companies by what they make (owner, 30 December: "TMPV is Car")
+NICE={'TMPV':'Tata Motors (cars)','TMCV':'Tata Motors (trucks)','RATNAVEER':'Ratnaveer','SUZLON':'Suzlon','RAYMOND':'Raymond','RAYMONDLSL':'Raymond Lifestyle','RAYMONDREL':'Raymond Realty','ITC':'ITC','HDFCBANK':'HDFC Bank','SAILIFE':'Sai Life','BOSCHLTD':'Bosch','PTC':'PTC India','TECHM':'Tech Mahindra','CHOICEIN':'Choice',
+ 'SBCL':'Shivalik Bimetal','SPAL':'S. P. Apparels','INTERARCH':'Interarch','JSWDULUX':'JSW Dulux','CCAVENUE':'Avenues AI','KMEW':'Knowledge Marine','KAPSTON':'Kapston Services','PASHUPATI':'Pashupati Cotspin','CAMLINFINE':'Camlin Fine Sciences','SMLMAH':'SML Mahindra','STYLAMIND':'Stylam','HINDWAREAP':'Hindware','AGIIL':'Agi Infra','EMUDHRA':'eMudhra','RELINFRA':'Reliance Infrastructure','FMGOETZE':'Federal-Mogul Goetze','ETERNAL':'Eternal','LTM':'LTM','GVT&D':'GE Vernova T&D','M&M':'Mahindra & Mahindra','ZENSARTECH':'Zensar Technologies','INFY':'Infosys','3MINDIA':'3M India','63MOONS':'63 Moons','360ONE':'360 One',
+ 'QPOWER':'Quality Power','AUROPHARMA':'Aurobindo Pharma','DIVISLAB':'Divi’s Laboratories','AKUMS':'Akums Drugs','SONACOMS':'Sona BLW','THELEELA':'Leela Palaces','ABDL':'Allied Blenders','SIGMAADV':'Sigma Advanced'}
+UP={'AI','BLW','CNC','CMS','DCB','DCM','DCW','DLF','EID','ESAB','ESDS','FDC','GE','GHCL','GMR','GTPL','HBL','HCL','HDFC','HEG','HFCL','HMT','HPL','IDBI','IDFC','IFB','IFCI','IIFL','INOX','IOL','IRB','IRCTC','ISGEC','ITC','ITD','JBM','JK','JM','JSW','JTL','KEC','KEI','KNR','KPIT','KPI','KRBL','KSB','LG','LIC','LTM','MMTC','MOIL','MPS','MRF','MSTC','MTAR','NBCC','NCC','NDTV','NESCO','NHPC','NIIT','NLC','NMDC','NOCIL','NRB','NTPC','ONGC','PB','PC','PCBL','PDS','PG','PI','PNB','PNC','PSP','PTC','PVR','RBL','REC','RHI','RITES','RPG','SBI','SCI','SIS','SJVN','SKF','SML','SRF','STL','SMS','TBO','TCI','TCPL','TD','TTK','TVS','UCO','UGRO','UPL','UTI','VA','VIP','VST','VRL','WPIL','XPRO','ZF','REIT','EIH','GNA','GRM','GPT','ACC','ABB','BLS','BSE','CCL','CESC','CSB','CARE','ICRA','ADF','ALT','AXISCADES','II','III'}
+def tidy(n):
+    n=re.sub(r'\s+',' ',n).strip()
+    while True:
+        m=re.sub(r"[ ,]+(ltd|limited|l|lim|limi|limit|limite)\.?$",'',n,flags=re.I).strip()
+        if m==n: break
+        n=m
+    n=re.sub(r'^the ','',n,flags=re.I)
+    up=sum(c.isupper() for c in n)>.75*max(1,sum(c.isalpha() for c in n))
+    if up and len(n)>4: n=' '.join(w if w.strip('().,') in UP or re.search(r'\d',w) or (len(w)<=2 and w not in('OF','IN')) or '&' in w or re.fullmatch(r'(\w\.)+',w) else w.lower() if w in('AND','OF','IN','THE') else re.sub(r'(^|[-(])([a-z])',lambda m:m[1]+m[2].upper(),w.lower()) for w in n.split())
+    return n.replace("'",'’')
+def nm(s):
+    if s in NICE: return NICE[s]
+    a=A.loc[s,'Company Name'] if s in A.index else None
+    # the exchange's price file cuts long names off ("SMARTWORKS COWORKING SP L"): its list of companies has them whole
+    if a is None or a==a.upper(): a=LN.get(s,a or s)
+    return tidy(a)
+def ren():
+    # old code to the code of today, along the whole chain; from the exchange's list, then the site's own
+    q=pd.read_csv(REPO+'data/reference/nse/symbolchange.csv'); q.columns=list('nowd'); q=q.apply(lambda c:c.str.strip()); M=dict(zip(q.o,q.w)); M.update({k:v['new_symbol'] for k,v in json.load(open(REPO+'data/nse_prices/notes.json'))['renames'].items()})
+    M['GUJGASLTD']='GUJENERGY'
+    def last(k,seen=()): return k if k in A.index else last(M[k],seen+(k,)) if k in M and k not in seen else None
+    return {o:last(o) for o in M if o not in A.index and last(o)},last
+GONE=[]
+def gone():
+    r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close'],filters=[('symbol','in',['HINDWAREAP']),('date','>=',pd.Timestamp('2026-10-01'))]); r.date=pd.to_datetime(r.date); r=r.sort_values('date')
+    x=r.iloc[-1]; return [['HINDWAREAP','Hindware',str(x.date.date()),round(float(x.close),2),'a part of it was split off']]
+if __name__=='__main__':
+    OC,last=ren(); order=list(A.sort_values('Market Cap (Cr)',ascending=False,kind='stable').index)
+    n=pd.read_csv(REPO+'data/reference/nse/namechange.csv'); n.columns=['s','o','w','d']; n=n.apply(lambda c:c.str.strip()); n['w']=n.s.map(lambda k:last(k)); n=n[n.w.notna()]
+    plain=lambda t:re.sub(r'[^a-z0-9]','',t.lower().replace('&','and')); ON=[]; seen=set()
+    for r in n.itertuples():
+        o=tidy(r.o); new=nm(r.w)
+        # a name that begins as today's does is found anyway
+        if plain(new).startswith(plain(o)) or plain(o).startswith(plain(new)) or (plain(o),r.w) in seen or re.search(r'\bMF\b|ETF',o): continue
+        seen.add((plain(o),r.w)); ON.append([o,r.w])
+    # one full name too, where the short one hides it: "Tata Consultancy" is found, "Suzlon Energy" as well
+    FULL=[[tidy(LN[s]),s] for s in order if s in LN and s in NICE and not plain(NICE[s]).startswith(plain(tidy(LN[s])))]
+    others=[[s,tidy(v)] for s,v in sorted(LN.items()) if s not in A.index and s not in('HINDWAREAP',) and L.loc[s,'SERIES'].strip() in('EQ','BE','BZ')]
+    NICK=[['L&T','LT'],['HUL','HINDUNILVR'],['SBI','SBIN'],['TCS','TCS'],['Airtel','BHARTIARTL'],['Maruti Suzuki','MARUTI']]
+    out=dict(nick=[x for x in NICK if x[1] in A.index],n=[[s,nm(s)] for s in order],oc={o:w for o,w in OC.items() if o!='TATAMOTORS'},on=ON,full=FULL,gone=gone(),two=dict(typed='TATAMOTORS',name='Tata Motors',into=['TMPV','TMCV']))
+    json.dump(out,open('data_names.json','w'),ensure_ascii=False,separators=(',',':')); json.dump(others,open('data_others.json','w'),ensure_ascii=False,separators=(',',':'))
+    print(len(out['n']),'names',len(out['oc']),'old codes',len(ON),'old names',len(FULL),'full',len(others),'others',len(open('data_names.json').read())//1024,'KB',len(open('data_others.json').read())//1024,'KB',out['gone'])
+    d=pd.Series([x[1] for x in out['n']]); assert not d.duplicated().any(),d[d.duplicated()].tolist()

@@ -1,33 +1,53 @@
-# Watchlist, Data, Guide: notes (30 December 2026, prices of 24 December)
+# Watchlist, Data, Guide: notes after the repairs (30 December 2026, prices of 24 December)
 
-`watchlist/watchlist.html`, `data/data.html`, `guide/guide.html`: one file each, no network. States: Watchlist `?state=empty|typed|missing|old`; Data `?state=late|unchecked`, `?owner`; Guide `#word`, `?from=page.html` ("Back to where you were").
+`watchlist/`, `data/`, `guide/`: one HTML each. States: Watchlist `?state=empty|typed|missing|old`, `?add=ITC,SUZLON`; Data `?state=late|unchecked`, `?owner`; Guide `#word`, `?from=`.
 
-## Changed against the table, and why
-**Watchlist.** "3 of your 7" is "2 of 6 did better; Ratnaveer is stuck and not counted. Of all shares, 45 in 100 did" (S371; 45.2% of the 733 of the 750 with a whole year). The mark follows the span: 10, 15, 25, 40%. "Inside our mark" replaces "nothing unusual". Grey band: nine of ten of the share's own weeks or months in two years; for a year ten years, none for a young share. `old` looks like `empty` but names the iPhone: a page cannot tell the two apart. `typed` is also the normal example, because TATAMOTORS waits for an answer in it.
-**Data.** 1. Changed days: **172, not 167**. The approved list was made by today's codes; five days stand under old ones (Tata Motors, HEG twice, Acutaas, Avenues AI). So 35, not 34, of the 750 in the last year, and 17 split-offs, all written 0%. 2. All-time highs: S371 says 37 (36 too low, ITC too high). By the same rule, our own close of the very same day over 1% lower, three more are too high: Edelweiss 200.98 / 187.45, PTC 244.00 / 216.08, ABFRL 126.89 / 119.65. **Printed: 40 (36 and 4)**; back to 37 is one line in `data_data.py` (`over`). 51 shares touched, none among the best 20. 3. The one of 751 is no young share but the exchange's place for a company still to be listed (DUMMYINXGN).
-**Guide.** "Will it go on doing better than the others?" (S371). "How does a share get on" is answered under "Why is the 14th not on the list?"; "Why is your price not the one in my app?" is a fold, as Data answers it whole. "15 between the two averages" is not printed. New: the scene of all 750, and "Five looks back", the sum of any share.
-**Not on the three pages:** the model's own monthly record (Portfolio), acting on it (Actions), monthly against six-monthly (Backtest).
+## Statistician
+S1 42 of the 750 (38 low, 4 high), at least 95 of the 405; 147 shares touched, 1,008 "no fault known".
+S2 37 corrected, 17 real and standing; marked in the list.
+S3, K9 Ordinary dividends in no price; very large ones taken out of it, two places not yet.
+S4, K4 "Check one share" names the share's own fault with both figures; stuck too.
+S5, K3, S23 Only shares with a price are counted; the others named with their last day, a row each.
+S6 "for the size of their swings, over 1, 3, 6, 9 and 12 months".
+S7 66 after one day, about 55 after three (my count 70 and 53).
+S8, S12 Eight in ten, week and month; none under Year.
+S9 "in today's figures"; a line on about 50 older ones, Wipro 9 April 2013.
+S10 38 and 4. By the same rule two of the 405 were higher before 2008 (Morepen, GE Power): 97, not printed.
+S11 Four of twelve marked "not ranked".
+S13 128th of 750, 121st as the rule counts; same in the first 96.
+S14 Trucks −5.7, Ratnaveer +1.8; "(cars)", "(trucks)".
+S15 See "The index".
+S16 15 more, 10 of them rose. S17 "Raymond" and "Bosch", pasted, ask which.
+S18 "new ones were issued". S19, K17 After three months a place, after six a chance.
+S20, K5 One search (`hunt`, family.js): exact code, exact name, begins with it (larger first), old names, the rest.
+S21 "not checked yet" in the list of 172 too. S22, K20 "nearly a year old".
+S24 The price file's own factor: 180.04, 315.38.
 
-## 200-day averages
-Long price file, pandas `ewm(span=200).mean()`: ITC −0.4, Sai Life +53.4, Raymond +25.1, HDFC Bank +7.3, Suzlon −29.6, Tata cars −20.1%. Approved figure kept where they part: Tata trucks −4.4 (pandas −5.7), Ratnaveer +2.6 (your 1.8; mine 2.5, with its days before the split adjusted).
+## Critic
+K1 The box stays under the picture, cursor in it. K2 "Not kept yet. Keep this list" beside the ticks; a list not kept lives through a reload; leaving asks once.
+K6 "Two more carry a note". K7 The unknown names stay in the box and named.
+K8 "old codes, not every old name"; 263 old names come from the exchange's own lists.
+K10 "It stands below ₹1,123, where the test sells at its check on 30 December". K11 The orange dot is explained above the bar.
+K12 "In force from the check of 30 December". K13 Hindware: its last day and why.
+K14 Your sentence, as "How sure?". K15 The edge runs only in the lower half of a phone row.
+K16 Rows further apart. K18 "tonight" twice. K19 "One at random".
+K21 Lists named. K22 Weeks in ink. K23 A real minus.
+Table rows: the price stands under the change, phone too; `?add=` asks; money a day in the Guide's three lists. Bosch whole on Data only. Not taken: the strip of coming days, as "Due" has its own time line.
 
-## Checks on the final pages (`sh src/all_checks.sh`, venv python)
-- theme_check 0 faults · 2,490 printed figures compared with a second count, 0 wrong; 61,505 values behind the pictures, 0 wrong; nine spoilt figures, nine found.
-- Width 320 to 1440, eight widths, every state, fold, row and choice open (902 looks): nothing wider, cut or overlapping. Every one of the 1,155 and 750 shares drawn once in Data's and the Guide's picture (390 and 1440 px): 0.
-- jump_page 23 pictures, 6,020 readings, 0 move · press, phone and computer: 162 pressed, 0 moved · 54 pictures read by finger, mouse and arrow keys, 0 faults.
-- 93 links, 75 into these pages, all on an open answer, at 390 and 1280 px; `#out #rules #before2021 #price`, used by finished pages, too.
-- Changed data (`check_changed.js`): headline, counts, folds and dates followed; it showed three set phrases, now filled by code.
+## The index: every sentence changed
+**Watchlist:** "The Nifty Total Market fell 1.5%" · edge "Nifty Total Market −1.5%", phone "the market −1.5%" · reading line · how to read · year: "2 of 6 did better than the market … Of all shares, 44 in 100 did" (326 of 733) · year picture and Figures · empty page · "Blue".
+**Guide:** "Is the record real?": live +7.0 / +6.6, 2025 +6.0, bars, table, "The months of 2026 were written down against the Nifty 500, and stand so in Portfolio's table" · "before October 2021": 2022 to 2025 +61 and +59%, "because the other did not exist".
+**Data:** "Where does the history begin?" · "And the companies that failed?": Nifty 500, with the reason.
 
-## Beside the Dashboard (`drift/one.js`)
-| | screens | words a screen | coloured | first picture |
-|---|---|---|---|---|
-| Dashboard, computer / phone | 15.8 / 18.8 | 238 / 106 | 2.46 / 2.56% | 805 / 993 px |
-| Watchlist | 3.7 / 3.7 | 170 / 109 | 10.8 / 6.9% | 400 / 220 |
-| Data | 4.9 / 6.5 | 152 / 110 | 2.6 / 3.7% | 631 / 666 |
-| Guide | 5.5 / 5.9 | 176 / 78 | 3.0 / 3.4% | 540 / 1070 |
+## Checks on the final pages (`sh src/all_checks.sh`)
+- **New, `check_list.js`:** from nothing to five shares, two ticks, reload, leaving, kept, ten names pasted, one off, back: 64 steps at 320, 390 and 1280 px, 0 faults. Seen in the pictures and added to it: the box jumped 240 px sideways on the computer; mended.
+- **New, `check_every.js`:** all 1,157 shares on a list, each opened, 390 and 1280: 0. Data's 1,155 and the Guide's 750 looked up: 0.
+- Theme 0 · 2,813 printed figures counted a second time, 0 wrong; 156,555 values behind the pictures, 0 wrong; 12 spoilt, 12 found · changed data followed.
+- 320 to 1440 px, eight widths, every state (1,033 looks): 0 · 93 links, 75 into these pages: 0 · 54 pictures by finger, mouse, keys: 0 · 23 pictures read 6,020 times, 162 things pressed, 0 moved.
+- Words a phone screen: Watchlist 110, Data 117 (was 110: the sentences you asked for), Guide 78; Dashboard 106.
 
-## Where things are
-`src/build.js` (`--data= --out=` for other figures), `data_*.py` make `data_*.json`, `family.css|js` hold what the three share, `<page>.body.html|css|js`. `shoot_all.js` made `shots/`. One place each: "close to a line" 5% (`NEAR`, watchlist.js), "late" (`lateBy`, data.js), the rules (`rule`, data_guide.py).
+## Own additions
+All 1,155 shares have real figures on the Watchlist (806 KB, was 300): any share added has its week, band and year.
 
 ## Least sure of
-The band "nine of ten" is my own count. Approved words taken as they stand, not counted again: 54 of 100, 17 and 13, 66 of 100, about 180 failed companies, the 41% and 37% falls, tax 20.8%. The Backtest page the menu leads to does not exist yet. No real iPhone tried: Chromium only.
+Approved words not counted again: 180 failed companies, falls of 41 and 37%, tax 20.8%, "14 of 100". No real iPhone: Chromium only. The Backtest page the menu names is not here yet.

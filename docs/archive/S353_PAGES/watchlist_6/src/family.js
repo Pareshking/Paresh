@@ -1,6 +1,6 @@
 /* ---------- what Watchlist, Data and Guide share: words, rows, small pieces of picture. Nothing here knows which page it is on ---------- */
 const QS=new URLSearchParams(location.search),STATE=QS.get('state')||'',R='\u20B9',NB='\u00a0',INK='var(--ink)',I2='var(--ink2)',MK='var(--mkt)',OR='var(--yours)';
-const inr=(v,d=0)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}),rs=v=>R+inr(v,v>=10000||v%1===0?0:2),rs2=v=>R+inr(v,2);
+const inr=(v,d=0)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','\u2212'),rs=v=>R+inr(v,v>=10000||v%1===0?0:2),rs2=v=>R+inr(v,2);
 const p0=(v,u='%')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=v=>sg(v,1),full=s=>longDay(s)+NB+s.slice(0,4),plural=(n,a,b=a+'s')=>num(n)+' '+(n===1?a:b);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round;${x}"/>`;
@@ -17,8 +17,15 @@ const bit=(c,v,n,k='')=>`<span>${c?`<i class="${k}" style="background:${c}"></i>
 const late=(id,fn)=>{const f=$('#'+id),d=f.closest('details'),go=()=>{if(!f.dataset.done){f.dataset.done=1;fn(f)}};d.addEventListener('toggle',()=>d.open&&go());if(d.open)go()};
 /* a link to a part, a fold or a row opens it on the way */
 const lands=(find=()=>null)=>{const go=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const e=find(h)||document.getElementById(h);if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant',block:'start'}))};addEventListener('hashchange',go);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)go()});go();if(location.hash){const again=()=>requestAnimationFrame(()=>requestAnimationFrame(go));again();document.fonts.ready.then(again);addEventListener('load',again,{once:true})}};
-/* a list of names that answers while one types: from the 1,155 the site ranks. pick(code) */
-const plain=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+/* ---- one list of names and one search for the three pages (names.py): the exact code or name first, then a name or code that begins with the word, the larger company first, then old codes and old names, then the rest ---- */
+const plain=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''),safe=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const NM=Object.fromEntries(NAMES.n),TWO=NAMES.two,GONE=Object.fromEntries(NAMES.gone.map(g=>[g[0],{k:g[0],n:g[1],last:g[2],close:g[3],why:g[4]}])),OLDC=NAMES.oc;
+const IDX=NAMES.n.flatMap(([k,n])=>(k===TWO.into[0]?[[TWO.typed,plain(TWO.typed),plain(TWO.name),'']]:[]).concat([[k,plain(k),plain(n),n.toLowerCase()]])),ALSO=[...NAMES.full,...NAMES.nick].map(([n,k])=>[k,plain(n)]),PAST=[...NAMES.on.map(([n,k])=>[k,plain(n),n]),...Object.entries(OLDC).map(([o,k])=>[k,plain(o),o])];
+const hunt=raw=>{const q=plain(raw),O=[],S=new Set(),add=(k,why)=>{if(!S.has(k)){S.add(k);O.push({k,why})}},now=(o,k)=>`${safe(o)} is now ${safe(NM[k])}`;if(!q)return O;
+  IDX.forEach(([k,c])=>c===q&&add(k));IDX.forEach(([k,,n])=>n===q&&add(k));PAST.forEach(([k,o,t])=>o===q&&add(k,now(t,k)));ALSO.forEach(([k,n])=>n===q&&add(k));Object.values(GONE).forEach(g=>(plain(g.k)===q||plain(g.n)===q)&&add(g.k));
+  const A=new Set(ALSO.filter(a=>a[1].startsWith(q)).map(a=>a[0]));IDX.forEach(([k,c,n])=>(c.startsWith(q)||n.startsWith(q)||A.has(k))&&add(k));Object.values(GONE).forEach(g=>(plain(g.k).startsWith(q)||plain(g.n).startsWith(q))&&add(g.k));
+  PAST.forEach(([k,o,t])=>o.startsWith(q)&&add(k,now(t,k)));const w=raw.toLowerCase().trim();IDX.forEach(([k,,,n])=>n.includes(' '+w)&&add(k));if(q.length>3)IDX.forEach(([k,,n])=>n.includes(q)&&add(k));return O};
+/* a list of names that answers while one types. pick(code) */
 function seek(host,o){
   const inp=$('input',host),hits=$('.hits',host);let on=-1,rows=[];
   const show=()=>{const q=plain(inp.value);const all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q;inp.setAttribute('aria-expanded',!!q);hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}">${r.html}</button>`).join(''):q?`<p>${o.none(inp.value.trim())}</p>`:''};
@@ -30,3 +37,5 @@ function seek(host,o){
   inp.addEventListener('blur',()=>setTimeout(()=>{if(!host.contains(document.activeElement))hits.hidden=true},120));
 }
 const start=find=>{put('asof',`${day(D.to,{wd:1})}<span class="wide"> ${D.to.slice(0,4)}</span>`);put('agesline',`Prices of ${full(D.to)}.`);const f=folds();f();header();slimBar();tabs();phone.addEventListener('change',f);if(find!==false)lands(find)};
+/* how wide a word stands in a picture, in the page's own letters: measured on a word nobody sees */
+const wordW=w=>{const e=el('span','hush');e.setAttribute('aria-hidden','true');e.style.fontWeight=w;document.body.append(e);setTimeout(()=>e.remove());const seen=new Map();return t=>{if(!seen.has(t)){if(!e.isConnected)document.body.append(e);e.textContent=t;seen.set(t,e.getBoundingClientRect().width);setTimeout(()=>e.remove())}return seen.get(t)}};
