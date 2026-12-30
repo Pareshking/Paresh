@@ -95,3 +95,20 @@
 .both{grid-column:1/-1;display:grid;gap:.15rem;min-inline-size:0}.both[hidden]{display:none}
 .both>.q{margin-block-start:var(--s3)}
 .both th,.both td{font-size:var(--f-small);padding-inline:.45rem}.both thead th{white-space:normal;vertical-align:bottom}.both thead th:first-child{white-space:nowrap}
+
+/* the wait (S365): the page's one picture over the whole width. The light page ends at its 0% line; below it everything hangs in the dark. --sky: the light strip over the line, for the months of each wait */
+#c-wait{--sky:76px;display:grid;grid-template-columns:minmax(0,1fr)}
+#c-wait>.rd{grid-row:1}#c-wait>.plot{grid-row:2;--focus:var(--mktp)}#c-wait>.under{grid-row:3;margin-block-start:0;padding-block:.6rem 1.5rem}
+.sea{grid-row:2/4;grid-column:1;margin-block-start:var(--sky);border-image:linear-gradient(var(--z4) 0 0) fill 0//0 100vmax}/* painted to both edges of the window without making the page wider */
+#c-wait>.plot,#c-wait>.under{position:relative;grid-column:1}.on-sea{color:var(--ink)}
+@media (min-width:64em){
+  .part.scene{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--cgap)}
+  .part.scene>.asked{grid-row:1}.part.scene>.asked+h2{grid-row:2/4}
+  .part.scene>.one{grid-column:2;grid-row:1/3;margin-block-start:0}.part.scene>.side{grid-column:2;grid-row:3;margin-block-start:var(--s3)}
+  .part.scene>.pic{grid-column:1/-1;grid-row:4;margin-block-start:var(--s6)}
+}
+.phone-more{display:none}
+@media (max-width:47.99em){#c-wait{--sky:62px}#c-wait>.under{padding-block:.5rem 1rem}
+  /* what the phone folds away stands at the end of a fold that is there, after its pictures */
+  #wait>.pic+.one{margin-block-start:.5rem}
+  .phone-more{display:grid;gap:var(--s3)}.slim.aged{display:block}}
