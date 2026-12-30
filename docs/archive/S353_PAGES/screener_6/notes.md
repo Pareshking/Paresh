@@ -1,53 +1,59 @@
-# Screener: notes (30 December 2026)
+# Screener: notes after the repairs (30 December 2026)
 
-`screener.html` is built by `src/build.js` from `screener.body.html`, `.css`, `.js` and `data.json` (`src/data.py`, from `scr_step6/rows*.json` rebuilt at 08:25). The test's numbers stand in one line, `RULE` in `screener.js`; `near: 5` ("close") is not yet confirmed (S369, item 3).
+`screener.html` is built by `src/build.js` from `screener.body.html`, `.css`, `.js` and `data.json` (`src/data.py`, from `scr_step6/rows*.json` of 08:54 IST). The version before: `tmp/r1/`.
 
-## Changed against the table, and why
-- **The test's rules (rows 19, 20):** place now, a month and three months ago, all of 750; the place among those that pass stands alone, "of 212". The deepest fall moved to Returns: it is no rule of the test.
-- **Room (New 2):** no "falls 4.5% more and it is sold". Card: "The test's price line stands 4.5% below its price, at ₹904 … Checked on 30 December. Its place can also sell it: 50th, line 90." I wrote "below its price", not "above the line": 4.5% is counted from the price; from the line it is 4.7%.
-- **"Held" reads "On our list".** On the phone an orange dot, named in the head of the table.
-- **The card says where any share stands,** in six wordings. One is mine: a share that passes but is not among the 20 strongest "The test would keep it, but would not buy it now". "May buy it" would contradict the row under the 20th.
-- **His own order:** both marked rows, "On our list", room, the places before, the two "best 50" wishes and "What is a place worth" go; the head says "your order"; the way back is in sight.
-- **What a place is worth:** 53 and 50 in 100, the 750 since November 2021, not the approved sentence's 54 and 51 (Nifty 500 since 2010). The 60, 37, 22, 14 were already of the 750: counted again.
-- **"New in the best 50: 22, usually 24"**, counted again (61 months; 20 to 29).
-- **Ten filters:** sales and profit growth are one group; flags and "fails a filter" are one.
-- **"Could hardly be sold on 24 December",** not "could not": ₹6.7 crore did change hands in Ratnaveer.
-- **Kept wish:** 6 new, 6 gone: what the rows give since 23 November, not the brief's 6 and 4.
-- **Healthcare 67 companies, 30 new highs,** the approved text 68 and 31: Sudeep Pharma stands under Chemicals in the rows.
-- **Added:** "What if the months counted otherwise?" (from Configuration), a page part "Many shares, or one bet?" beside the map.
+## The market is the Nifty Total Market (asked during the repairs)
+Filter "Ahead of the market", the row over Returns, the card's lines and the file: −0.4, +4.4, +2.2, −0.4% (1, 3, 6, 12 months), all three lists. Counted again, 750 / 1000 / 405: 302, 401, 178 ahead in a month; 265, 340, 145 in six; 326, 444, 188 in twelve. Seven answers of the 750 changed. The map does not rest on it.
 
-## Left out, or not in the rows
-- Nifty 1000 and the 405: whose shares our lists hold is not in the rows, so no orange and no room there. Times of profit, profit a share and "keeps" exist for the 750 only; in the 405 "Worth" and 12 months take their columns. Traded a day is missing for 83 of the 405: "–".
-- Compare two to five shares (New 6): later, as decided.
-- The arrow of the order stands from 1200 px on; below, the head is underlined.
-- Watchlist, Backtest, Data and Guide are not drawn yet: their menu links end at the foot of this page.
-- Entry dates before 1 October 2026 are marked "worked out afterwards".
+## The statistician
+- S1 Room orders by room, both ways, three lists. S2 money traded for all 405: 183.
+- S3 38 young shares: "No one-year high yet", with their closes; in neither filter: 222.
+- S4 a kept wish is counted, and opens, in the order it was kept in; "Since you kept it".
+- S5 "two to four"; "36 on two". S6 "Counted on the 750; for this list not counted" in the closed line, under "Is that a lot?"; no 47 there.
+- S7 "Counted for the 750 only"; "109 not drawn" and why. S8, S9 as written.
+- S10 the line under the headline (phone: under the chips, so the chip just touched stays put).
+- S11 every count by `fails`: 426, 324; Hindalco prints 20.02. S12, S14, S15, S17, S19 as written.
+- S13 solved by the new rows. S16 17, 32 and 45, by the exchange's date.
+- S18 "Next check: 30 December." **What decides it:** `data.py` takes the last trading day but one of the month; the page names it only while it is later than the last close and the reader's date in India is not past it. Otherwise "at its next check".
 
-## Checks
+## The critic
+- K1 with S13. K2 the step is read off the lines drawn. K3, K6, K9, K15 to K18 as written.
+- K4 both ways told in the head; an arrow at each row's end. K5 with S11.
+- K7 on tablets too: there the bars now stand under their figures; beside them they were too short to read.
+- K8 with S4. K10 "Kept in place of: …", with Undo.
+- K11 the name read leads to the card (mouse: a click on the dot; keys: Enter). A share outside the wish says so, and gives the wish back.
+- K12 Back: sheet, card, page; from a dot, back to the map. K13 the note stands over the head or at the screen's foot, six seconds after a touch.
+- K14 a bar that is cut is broken near its end. K19 Close, and Escape. K20 a long name stands over its dot.
+- Orange bar of the stock page: done. Table row 5 (fewer pass than places) went to Actions by the approved table.
+- Rows 49 to 51: `?state=nobook`, `norank`, `part`. Without places our lists stay marked, their price lines too.
+
+## The first 3,000 px
+**The map in small beside the headline, from 1200 px on.** It draws the wish: what fits in colour, the rest grey, ours orange; no figure; a touch leads to the large map. Eight rows stay on the first screen (898 of 900 px). A headline too long for both takes the whole width and the picture goes. Not on the phone: there it would push the table down.
+
+## Not done, or as before
+- 250 of the 1000 and all 405: no times of profit, profit a share or "keeps"; the page says so.
+- Compare two to five shares: later, as decided. Watchlist, Backtest, Data, Guide: links end at the foot.
+- `near: 5` ("close") is not yet confirmed (S369, item 3).
+
+## Checks, on the page as delivered
 | Check | Result |
 |---|---|
-| `theme_check.js` | 0 faults |
-| `check_figures.js`: every cell, choice, card, fold, 30 pairs, by a second way | 89,393 compared, 0 differ |
-| `spoil.js`: ten values changed | 10 found |
-| `otherday.js`: 30 shares changed, shuffled, other dates | 89,419 compared, 0 differ; no old date left |
-| `check_use.js`: keys, sheet, back, links, search, own order, 1440 and 390 | 180 tried, 0 not so |
-| `check_layout.js`: 320, 360, 390, 430, 768, 1024, 1200, 1280, 1440 | 606 looks, 0 faults |
-| `bar.js`: choices cut by the bar's fixed height | 528 groups, 0 |
-| jump 320, 390, 1280 | 752 readings each, 0 move |
-| press 390 | 29 pressed, 0 moved |
-| Wider than the screen, nine widths | none |
-| Words outside table and folds on a phone screen | 60 at most |
-| Redraw after a wish, computer, middle of nine | 17 ms |
+| theme | 0 faults |
+| `check_figures.js`: every cell, choice, card and fold, three lists | 112,015 compared, 0 differ |
+| `spoil.js` | 10 changed, 10 found |
+| `otherday.js`, with the check day past | 112,045 compared, 0 differ; no old date left |
+| `check_use.js`, 1440 and 390 | 320 tried, 0 not so |
+| `check_layout.js`, nine widths, cards on each list, every state | 795 looks, 0 faults |
+| `bar.js` | 776 groups, 0 cut |
+| jump 320, 390, 1280; press 390, 1280 | 752 readings each, 0; 56 pressed, 0 moved |
 
-`drift/one.js`:
+`drift/one.js`: redraw after a wish 33 ms; this page beside (the Dashboard):
 
 | | Screens | Words a screen | Pictures | Whole width | Colour | First picture |
 |---|---|---|---|---|---|---|
-| Dashboard, computer | 15.8 | 238 | 17 | 4 | 2.46% | 805 px |
-| This page, computer | 5.2 | 237 | 1 | 1 | 1.58% | 3,138 px |
-| Dashboard, phone | 18.8 | 106 | 13 | 0 | 2.56% | 993 px |
-| This page, phone | 6.2 | 117 | 1 | 0 | 1.71% | 3,458 px |
+| Computer | 5.2 (15.8) | 241 (238) | 1 (17) | 1 (4) | 1.68% (2.46%) | 3,136 px (805) |
+| Phone | 6.2 (18.8) | 121 (106) | 1 (13) | 0 (0) | 1.70% (2.56%) | 3,479 px (993) |
 
-The table with its small bars is not counted as a picture; the map stands under its first 50 rows, as asked.
+It does not count the small map (125 px high) nor the bars in the rows as pictures.
 
-Least sure of: `near: 5`; the bars of "place" (a scale of steps, not of equal places); whether readers open a row rather than only touch the name.
+Not checked: real phones, screen readers. Least sure of: whether a reader opens a row or only touches the name.
