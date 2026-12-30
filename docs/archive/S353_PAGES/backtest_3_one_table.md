@@ -35,6 +35,8 @@ The second span is **always the last three years**, good or bad, so nobody can c
 **After a change, always in this order** (I; the other three agree): 1. what was changed, and one touch back · 2. **the verdict before any figure:** worse, cannot tell, passes, not tested · 3. before 2010 and since, each with its odds · 4. the return on a ruler: our own review day moved by 0 to 15 sessions gives 25.7 to 28.3%, "inside this it says nothing" · 5. deepest fall, orders a year · 6. "Your 4th try. We made 165: 44 looked better on one day, 25 on five days, 10 in both periods, none passed." No green, no "best".
 
 ## To settle by the statistician
+
+**Settled by the user, 30 December: "use the Nifty 500 everywhere".** It stands beside every result of the test; the approved columns for other indices (S343) stay beside it as extras (S369, 16).
 1. One base for every comparison: 27.1 (the site's day) or 26.7 (five days); never one against the other.
 2. Share of purchases that won: 48 of 100 of the 1,445 sold, or 49 of 1,465 with the 20 still held; the middle one -0.8 or -0.6.
 3. The present wait: 32 months from January 2024 (I), 26 months under the high (all), 16 months of losing ground (F): three true things; which one is said?

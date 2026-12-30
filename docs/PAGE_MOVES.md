@@ -132,6 +132,22 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 | 6 | A statistician and an ordinary reader stood among those who voted | On Screener (step 5: neither), Watchlist, Data, Guide (step 5: no statistician) their word on the approved table is asked now; a change of the table goes to the user |
 
 **The six pages already final** (Market, Portfolio, Actions, Indices, Sectors, Stock page) had 1 in part (Portfolio's other days were not read by the statistician); their repairs were read again by programs and the coordinating session, not by a second statistician and critic; 3, 4 and 5 they never had. They get what is missing of 1 to 5 as one round, once every page is drawn, then all pages together with the Dashboard; by 8 January, before the build. A page stays final: only a fault is mended, anything else is put to the user.
+**The lock** (user, 30 Dec: "let's always stick to process"). A cell gets its date when the paper is in `docs/archive/`. `tests/test_page_moves.py` fails when one of the five pages left gets a step 7, or any page a step 8, with a cell here empty.
+
+| Page | Every state read | Repaired page read again | Experts saw it finished | Three new readers | New ideas voted | Statistician and reader voted |
+|---|---|---|---|---|---|---|
+| Screener | [30 Dec](archive/S353_PAGES/screener_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/screener_5_votes/statistician_30_dec.md) |
+| Watchlist | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Data | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Guide | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Backtest | | | | | | |
+| Market | | | | | | |
+| Portfolio | | | | | | |
+| Actions | | | | | | |
+| Indices | | | | | | |
+| Sectors | | | | | | |
+| Stock page | | | | | | |
+
 What was better than on the Dashboard from the start and stays: the inventory before the first drawing, every item of today's page in a table with the user's yes, every printed figure counted by a program, tests that nothing moves, one theme, the drift measured.
 The judges are models, not readers. The one real reader is the user.
 
