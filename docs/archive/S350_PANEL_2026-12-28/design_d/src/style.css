@@ -381,7 +381,7 @@ h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(-
   .z1{padding-block-end:var(--s5)}
   .stop .wrap{gap:0 1rem;flex-wrap:wrap}.stop .wrap>*{padding-block:.3rem}.stop p{flex:1}
 }
-@media (max-width:22.4em){.score tbody tr:first-child td{font-size:1.9rem}.score th,.score td{padding-inline-start:.5rem}.score .lite th{white-space:normal;line-height:1.15}.score thead .key{display:block;margin:0 0 .25rem auto}.rule4 span{font-stretch:82%;padding-inline-start:.3rem}}
+@media (max-width:22.4em){.score thead th{font-stretch:86%;line-height:1.1}.ways th{font-stretch:84%}.b3::before{content:'\A';white-space:pre}.score tbody tr:first-child td{font-size:1.9rem}.score th,.score td{padding-inline-start:.35rem}.score .lite th{white-space:normal;line-height:1.15}.score thead .key{display:block;margin:0 0 .25rem auto}.rule4 span{font-stretch:82%;padding-inline-start:.3rem}}
 
 /* ---------- the list: how it did ---------- */
 .real{border-block:1.5px dashed var(--ink);padding-block:.7rem .55rem;margin-block-end:var(--s6)}
@@ -648,3 +648,5 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
   @keyframes gauge{from{transform:scaleX(0)}to{transform:none}}
 }}
 @media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.months i,.kd,.ut::before{forced-color-adjust:none}}
+/* the months as they were recorded, against the Nifty 500: the last line of the table */
+.res tfoot td{text-align:start;font-size:.9063rem;color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}

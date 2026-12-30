@@ -13,7 +13,7 @@ function theDay(){
     set('t-near','Sigma has no price of 24 December: its last one, of 23 December, counts until it comes. Of the other 19 shares none is past a line.');COLS.forEach(r=>{if(r[1]===dayHold)[7,8,11,14,15,16,17].forEach(k=>r[k]=null)})}
   if(DAY==='january'){ /* the first days of January 2027: December finished, three finished months, the first list under the new rule */
     $('#asof').innerHTML='<span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Mon 4 Jan<span class="wide"> 2027</span></b>';
-    const dd=$$('.card.live .two dd');dd[0].textContent='+7.8%';dd[1].textContent='+7.8%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');
+    const dd=$$('.card.live .two dd');dd[0].textContent='+7.8%';dd[1].textContent='+7.2%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');
     set('n-day-t','4 January');set('n-day','<b>+0.4%</b><span>+0.1%</span>');set('n-mon-t','January so far');set('n-mon','<b>+0.4%</b><span>+0.1%</span>');set('n-high-t','Below its high');set('n-high','<b>0%</b><span>a new high</span>');
     set('t-line','The first list under the new selling rule was bought on 31 December. <a href="#new">What is new</a>');
     MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.4,b:.1,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false}

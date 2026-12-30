@@ -6,7 +6,8 @@ rd_=pd.read_csv; f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)
 OLD=json.load(open(S+'work/stock_layout_2/src/data.json'))   # quarters, years, money, owners, results days, moves: made by that folder's data.py from approved.json, profit_xoi.parquet, quarterly_results.csv
 B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); A=pd.read_parquet(D+'prices/adjusted_close_1996_2009.parquet')
 V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet'); VA=pd.read_parquet(D+'prices/traded_value_1996_2009.parquet')
-N5=rd_(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
+N5=rd_(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()   # only for the whole life of a share older than October 2021 (n5): the Nifty Total Market began on 14 October 2021
+TM=rd_(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close   # the market, everywhere else
 RK={k:pd.read_parquet(D+f'rankings/{k}.parquet').set_index('Symbol') for k in ['total_market_750','smaller_companies','nifty_1000','all_combined']}
 SEC=rd_(D+'lists/classification.csv').set_index('Symbol').Sector
 LAST=pd.Timestamp('2026-12-24'); Q=rd_(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end'])
@@ -16,6 +17,10 @@ FL=pd.read_parquet(D+'extra/results_filings.parquet')
 _r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','volume']); _r['date']=pd.to_datetime(_r.date); _g=_r[_r.date>='2023-06-01'].pivot_table(index='date',columns='symbol',values='volume',aggfunc='sum')
 COPIES=_g.index[(_g.diff().abs().sum(axis=1)==0)&(_g.notna().sum(axis=1)>100)]
 HELD=('SAILIFE','RATNAVEER','KOTAKBANK')
+def stuck(s):
+    """the days at one price all day, at the lowest price allowed that day (2, 5, 10 or 20% below the close before, to the tick): who wants to sell finds no buyer. A day that moved and only closed there (22 December) is not one"""
+    r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('symbol','==',s)]).sort_values('date'); r['date']=pd.to_datetime(r.date); r=r[~r.date.isin(COPIES)]; fall=(1-r.close/r.prev_close)*100
+    return [str(x.date()) for x in r[(r.high==r.low)&(pd.concat([(fall-k).abs() for k in (2,5,10,20)],axis=1).min(axis=1)<.06)&(fall>1)].date]
 passes=lambda t:(t['Above 50 EMA']==True)&(t['Near 52W High']==True)
 def prices(s):
     if s=='RATNAVEER':
@@ -33,14 +38,14 @@ def base(s,book,sector_name):
     wk=set(p.groupby(p.index.to_period('W')).tail(1).index); keep=[d for d in p.index if d>=LAST-pd.Timedelta(days=5*366) or d in wk]
     first=next(d for d in p.index if p[d]>=p.iloc[-1]-1e-6); hi=p.idxmax()
     keep=sorted(set(keep)|{first,hi,p.index[0]}); dg=2
-    g=lambda v:f(v,5 if v<100 else 2); px=[[(d-d0).days,g(p[d]),g(e2[d]),g(e5[d]),f(N5.get(d),1),f(v.get(d),2)]+([g(sl[d])] if sl is not None else []) for d in keep]
+    g=lambda v:f(v,5 if v<100 else 2); px=[[(d-d0).days,g(p[d]),g(e2[d]),g(e5[d]),f(TM.get(d),1),f(v.get(d),2)]+([g(sl[d])] if sl is not None else []) for d in keep]
     t=RK[book]; r=t.loc[s]; sec=SEC.reindex(t.index) if book!='total_market_750' else t.Industry; g=t[sec==sec[s]].sort_values('Rank'); per=[]
     for m in [1,3,6,9,12]:
-        a=p[:LAST-pd.DateOffset(months=m)].index[-1]; ch=(p.iloc[-1]/p[a]-1)*100; n=(N5.iloc[-1]/N5[:a].iloc[-1]-1)*100; c=t[f'{m}M Return']
+        a=p[:LAST-pd.DateOffset(months=m)].index[-1]; ch=(p.iloc[-1]/p[a]-1)*100; n=(TM.iloc[-1]/TM[:a].iloc[-1]-1)*100; c=t[f'{m}M Return']
         assert abs(ch-r[f'{m}M Return']*100)<1,(s,m,ch,r[f'{m}M Return']); ch=r[f'{m}M Return']*100
         per.append([m,str(a.date()),f(ch,3),f(n,3),f(ch-n,2),int((c>r[f'{m}M Return']).sum())+1,f(r[f'{m}M Sharpe']),f(r[f'Max DD {m}M'],2),f(c.median()*100,2),f(t[f'Max DD {m}M'].median(),2)])
     y=p[LAST-pd.DateOffset(days=365):]; y=y if len(y) else p
-    return dict(d0=str(d0.date()),px=px,first=str(first.date()),ath=[f(p.max()),str(hi.date())],hi=[f(y.max()),str(y.idxmax().date())],line20=f(y.max()*.8),e200=f(e2.iloc[-1]),e50=f(e5.iloc[-1]),cap=round(r['Market Cap (Cr)']),per=per,of=len(t),place=int(r.Rank),score=f(r.Score),
+    return dict(d0=str(d0.date()),px=px,**({'n5':[f(N5.get(d),1) for d in keep]} if d0<TM.index[0] else {}),first=str(first.date()),ath=[f(p.max()),str(hi.date())],hi=[f(y.max()),str(y.idxmax().date())],line20=f(y.max()*.8),e200=f(e2.iloc[-1]),e50=f(e5.iloc[-1]),cap=round(r['Market Cap (Cr)']),per=per,of=len(t),place=int(r.Rank),score=f(r.Score),
       sec=[sector_name,len(g),list(g.index).index(s)+1,int(passes(g).sum())],five=[None if r[k]!=r[k] else int(r[k]) for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)','Rank']],
       other=[[n,int(RK[k].loc[s].Rank),len(RK[k])] for n,k in [('Nifty 1000','nifty_1000'),('all we rank','all_combined')] if s in RK[k].index])
 out={'SAILIFE':base('SAILIFE','total_market_750','healthcare'),'ITC':base('ITC','total_market_750','everyday goods'),'RATNAVEER':base('RATNAVEER','smaller_companies','capital goods'),'KOTAKBANK':base('KOTAKBANK','total_market_750','finance')}
@@ -54,8 +59,9 @@ for s in ['SAILIFE','ITC','RATNAVEER']:
         if s in TX: k[e]['x']=TX[s][i]
     for q in o['q']: q['op']=f(h.get(q['e']))
     for q in o['q']+o['y']: q['m'],q['mx']=f(q['net']/q['sales']*100,4),f(q['x']/q['sales']*100,4); q['ex']=q['ex'] if q['eps'] is None or q['e'] in ('2025-09-30','2026-09-30') or not q['net'] else round(q['eps']*q['x']/q['net'],5)
-    out[s].update({x:o[x] for x in ['stuck','q','y','cash','own','rd','mv','tr','bars']}); out[s]['parts']=o.get('parts')
-    for b,m in zip(out[s]['bars'],[1,3,6,12]): b[2]=round(float(RK['smaller_companies' if s=='RATNAVEER' else 'total_market_750'].loc[s,f'{m}M Return'])*100,3); b[4]=round(float(N5.iloc[-1]/N5[:b[1]].iloc[-1]-1)*100,3)  # as ranked, to the hundredth: a rounded 26.5 would print as 27
+    out[s].update({x:o[x] for x in ['q','y','cash','own','rd','mv','tr','bars']}); out[s]['parts']=o.get('parts')
+    for b,m in zip(out[s]['bars'],[1,3,6,12]): b[2]=round(float(RK['smaller_companies' if s=='RATNAVEER' else 'total_market_750'].loc[s,f'{m}M Return'])*100,3); b[4]=round(float(TM.iloc[-1]/TM[:b[1]].iloc[-1]-1)*100,3)  # as ranked, to the hundredth: a rounded 26.5 would print as 27
+    out[s]['stuck']=stuck(s)
     if s!='RATNAVEER': out[s]['times']=[[a,b] for a,b in zip(TP.date,TP[s]) if b==b]
 rv=prices('RATNAVEER')[1]['2025-12-01':]; out['RATNAVEER']['tr']=[[str(m),f(x.median(),3)] for m,x in rv.groupby(rv.index.to_period('M'))]; assert abs(rv[:'2026-12-21'].tail(20).median()-141)<1.5   # counted again: the monthly file missed sessions ; without the holiday copies May 37, June 12, September 184
 # one usual day everywhere: the middle of the last 20 sessions (approved.json S12); the last bar shows it too
@@ -90,7 +96,7 @@ for b,v_ in zip(o['bars'],(-4.4,-5.7,-9.6,-9.4)): b[3]=v_   # members of the fir
 ph=rd_(D+'companies/promoter_holding.csv'); ph=ph[ph.ticker==s].set_index('date').promoter_pct; o['own']=[]
 for e in ['2024-12-31','2025-03-31','2025-06-30','2025-09-30','2025-12-31','2026-03-31','2026-06-30','2026-09-30']:
     c=float(ph[:e].iloc[-1]); n=994.549; o['own'].append([pd.Timestamp(e).strftime('%b %Y'),n,round(n*c/100,3),None,None,round(n*(1-c/100),3),None,c,None,None,round(100-c,2)])
-ep=lambda k:sum(x['eps'] for x in o['q'][k-4:k or None]); o['cash']=[]; o['stuck']=[]
+ep=lambda k:sum(x['eps'] for x in o['q'][k-4:k or None]); o['cash']=[]; o['stuck']=stuck(s)
 tp=[]
 for d in p['2025-01-01':].index:
     k=[x for x in o['q'] if (x['a'] or '2025-05-06')[:10]<str(d.date())][-4:]   # Jan-Mar 2025 counts from the 6 May of our file, though its row is not shown
@@ -99,10 +105,10 @@ o['times']=tp; o['paid']=[f(p[:LAST-pd.DateOffset(months=12)].iloc[-1]),f(p.iloc
 try: o['week']=[[r['date'],int(r['place']) if r['place'] else None,int(r['passing']),r['why']] for r in csv.DictReader(open('kotak_place.csv'))]
 except FileNotFoundError: o['week']=[]
 # ---- two months old: made up, from a fixed seed
-random.seed(7); d=[x for x in N5['2026-10-22':].index]; c=[352.0]
+random.seed(7); d=[x for x in TM['2026-10-22':].index]; c=[352.0]
 for i in d[1:]: c.append(round(c[-1]*(1+random.gauss(.0022,.021)),2))
 c[-1]=round(c[-2]*1.012,2); P=pd.Series(c,index=d); e5=P.ewm(span=50,min_periods=30).mean()
-out['YOUNG']=dict(d0=str(d[0].date()),px=[[(x-d[0]).days,f(P[x]),None,f(e5[x]),f(N5[x],0),round(90/(1+i*.12)+random.uniform(4,22),1)] for i,x in enumerate(d)],first=str(next(x for x in d if P[x]>=P.iloc[-1]).date()),ath=[f(P.max()),str(P.idxmax().date())],hi=[f(P.max()),str(P.idxmax().date())],line20=None,e200=None,e50=f(e5.iloc[-1]),cap=6120,per=[],of=750,place=None,score=None,sec=['healthcare',67,None,44],five=[],other=[],stuck=[],
+out['YOUNG']=dict(d0=str(d[0].date()),px=[[(x-d[0]).days,f(P[x]),None,f(e5[x]),f(TM[x],1),round(90/(1+i*.12)+random.uniform(4,22),1)] for i,x in enumerate(d)],first=str(next(x for x in d if P[x]>=P.iloc[-1]).date()),ath=[f(P.max()),str(P.idxmax().date())],hi=[f(P.max()),str(P.idxmax().date())],line20=None,e200=None,e50=f(e5.iloc[-1]),cap=6120,per=[],of=750,place=None,score=None,sec=['healthcare',67,None,44],five=[],other=[],stuck=[],
  q=[dict(e=e,a=a,sales=x,net=n,x=n-oi,oi=oi,asfiled=False,eps=ep,ex=round(ep*(n-oi)/n,2),m=round(n/x*100,1),mx=round((n-oi)/x*100,1),op=op,pbt=round(n*1.34)) for e,a,x,n,oi,ep,op in [('2025-09-30',None,212,24,1,1.71,44),('2026-06-30',None,238,28,2,2.0,51),('2026-09-30','2026-11-12 18:02',251,31,2,2.21,55)]],
  y=[],cash=[],own=[['Oct 2026',14.02,8.13,1.96,2.31,1.62,64210,57.99,13.98,16.48,11.55]],rd=[['2026-09','2026-11-12 18:02','2026-11-13',f((P['2026-11-13']/P[:'2026-11-13'].iloc[-2]-1)*100)]],mv=[[str(a.date()),f(b)] for a,b in (P.pct_change()*100).dropna().items()],
  bars=[['1 month','2026-11-24',f((P.iloc[-1]/P[:'2026-11-24'].iloc[-1]-1)*100,1),5.8,-.4]],times=[],week=[],parts=None)

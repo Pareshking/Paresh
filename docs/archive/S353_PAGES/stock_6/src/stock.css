@@ -150,3 +150,5 @@
 
 /* by night the ground is nearly as dark as the page: its edge gets a line, for that is where the test sells */
 .rim{fill:none;stroke:none}@media (prefers-color-scheme:dark){.rim{stroke:var(--ink2);stroke-width:1.2}}
+/* at 320 px the longest reading (a one-off, not compared) was 11 px too wide and moved the picture by a line */
+@media(max-width:22em){#c-quarters .rd span{white-space:normal}}

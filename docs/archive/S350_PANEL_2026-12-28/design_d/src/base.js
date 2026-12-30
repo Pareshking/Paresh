@@ -63,16 +63,17 @@ const MONTH_BASE='2026-11-30';
 function look(id,k){
   const v={id,...VIEWS[id]},L=LISTS[k],U=L.use;
   if(!v.now){const q=new URLSearchParams(location.search).get('now');v.now=q||new Date(Date.now()+198e5).toISOString().slice(0,16)}
+  /* a line: the day, the list, its own index, the market */
   const line=L.line.map(r=>[...r]);v.real=line.length;
-  if(v.add)for(const[d,a,b]of v.add){const p=line.at(-1);line.push([d,p[1]*(1+a/100),p[2]*(1+b/100)])}
-  if(v.four){const f=v.four,o=line.find(r=>r[0]===f.from),e=[o[1]*(1+f.list[0]/100),o[2]*(1+f.index[0]/100)];line.push([f.days[0],e[0]/(1+f.list[1]/100),e[1]/(1+f.index[1]/100)],[f.days[1],...e])}
+  if(v.add)for(const[d,a,b]of v.add){const p=line.at(-1);line.push([d,p[1]*(1+a/100),p[2]*(1+b/100),p[3]*(1+b/100)])}
+  if(v.four){const f=v.four,o=line.find(r=>r[0]===f.from),I=1+f.index[0]/100,e=[o[1]*(1+f.list[0]/100),o[2]*I,o[3]*I],J=1+f.index[1]/100;line.push([f.days[0],e[0]/(1+f.list[1]/100),e[1]/J,e[2]/J],[f.days[1],...e])}
   v.asOf=line.at(-1)[0];
   const n=line.length,ch=(i,c)=>(line[n-1][c]/line[n-1-i][c]-1)*100,m0=line.find(r=>r[0]===MONTH_BASE);
   v.listFour=ch(4,1);
-  if(v.ex){v.now_=line[n-1][1]-100;v.idx=line[n-1][2]-100;v.mon=(line[n-1][1]/m0[1]-1)*100;v.monIdx=(line[n-1][2]/m0[2]-1)*100;v.four_=ch(4,2);v.one=ch(1,2)}
-  else{v.now_=U.list_since_start_pct;v.idx=U.nifty_500_since_start_pct;v.mon=U.list_december_pct;v.monIdx=U.nifty_500_december_pct;v.four_=D.often.today_pct;v.one=D.bad.today.one_day_pct}
+  if(v.ex){v.now_=line[n-1][1]-100;v.idx=line[n-1][2]-100;v.mon=(line[n-1][1]/m0[1]-1)*100;v.monIdx=(line[n-1][2]/m0[2]-1)*100;v.four_=ch(4,3);v.one=ch(1,3)}
+  else{v.now_=U.list_since_start_pct;v.idx=U.index_since_start_pct;v.mon=U.list_december_pct;v.monIdx=U.index_december_pct;v.four_=D.index.four_sessions_pct;v.one=D.index.one_day_pct}
   v.dayList=ch(1,1);v.dayIdx=ch(1,2);
-  if(v.gap){line[n-1][2]=null;v.idx=v.monIdx=v.four_=v.one=v.dayIdx=null}
+  if(v.gap){line[n-1][2]=line[n-1][3]=null;v.idx=v.monIdx=v.four_=v.one=v.dayIdx=null}
   if(v.noMonth)v.mon=null;
   v.line=line;v.late=daysLate(v.asOf,v.now);
   const today=v.now.slice(0,10);
@@ -167,10 +168,13 @@ const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;strok
 const PAT=`<defs><pattern id="hatm" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="7" style="fill:var(--mkt)"/></pattern><pattern id="haty" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="7" style="fill:var(--yours)"/></pattern></defs>`;
 
 /* ---------- which list ---------- */
+const MKT='Nifty Total Market';
 const LISTS={
   total_market:{name:'Total Market',from:'750'},
   nifty_1000:{name:'Nifty 1000',from:'1,000'},
   smaller_companies:{name:'Smaller companies',mid:'smaller-companies',from:'405'}
 };
-for(const k in LISTS){Object.assign(LISTS[k],D.lists[k]);LISTS[k].by=Object.fromEntries(LISTS[k].h.map(h=>[h.s,h]))}
+for(const k in LISTS){Object.assign(LISTS[k],D.lists[k]);LISTS[k].by=Object.fromEntries(LISTS[k].h.map(h=>[h.s,h]));
+  /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
+  const n=LISTS[k].index;LISTS[k].ix=n===MKT?{n,s:'The market',p:'Market',w:'the market'}:{n,s:n.replace('Nifty ',''),p:n.replace(/^Nifty | \d+$/g,''),w:'its index',own:1}}
 let mine=new Set(JSON.parse(store.get('mine')||'[]'));

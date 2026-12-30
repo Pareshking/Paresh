@@ -1,6 +1,6 @@
 # Portfolio page: notes (29 December 2026, after the statistician's 14 and the critic's 20)
 
-`portfolio.html` is one file and asks the network for nothing. Rebuild: `python data.py && node build.js` in `src/`. Figures: `pf_statistician/approved.json`; the 20 of the two young lists: `data/portfolios/holdings_december_2026.csv`.
+`portfolio.html` is one file and asks the network for nothing. Rebuild: `python recount.py && python data.py.txt && node build.js` in `src/`. Figures: `src/approved.json` (written by `recount.py` from `pf_statistician/approved.json`, index and 200-day average counted again); the 20 of the two young lists: `data/portfolios/holdings_december_2026.csv`.
 
 ## Where the 46 items stand
 | Items | Place |
@@ -52,4 +52,4 @@ Ratnaveer's -33.3% was looked up: closes of 514.55, 411.65, 329.35, 296.45 on th
 
 **30 December:** the sector table has the figures and company counts of the Sectors page (exchange's own list: healthcare 67, construction 23; services one month +0.6, chemicals six months -5.8), and one set of names on every page: Finance, Property, Technology, Automobiles. No figure of the 20 shares moved. Checks: 6,893 figures and 1,823 dates, none different; theme 0 faults; 1,738 readings, 0 move.
 
-**S365, 30 December.** Words a screen on the phone 135 to 123, page 12,008 to 11,293 px. On the phone only, these stand in a fold instead of beside the picture (nothing left out): 57 of 59 stretches → "Did a few shares make it?"; sectors' points → "What put it behind"; "set back to 5% every month" → "All columns"; sectors not held and "a little better the month after" → "And the sectors it does not hold?"; 41.0% and 36.8% → "How far below its high"; why another index → "Is it ahead in most months?"; how the random lists are made, and "beat all 2,000" → "Can I check this?". Shorter on the phone: the next check (stands on Actions), the 50 strongest shares, two half sentences. Selling line: both averages.
+**30 December, mended (S372, S373, S377):** the index is the Nifty Total Market, for the smaller companies the Nifty Microcap 250; the recorded figures against the Nifty 500 stay in the tables of months. The 200-day average is the record's own. Names of indices instead of "50 largest". What turned round, what is left and what I saw in the day views: `s371/final/portfolio_mended.md`. New: `recount.py`, `spoil.js` (15 planted errors). `check_figures.js` now also refuses "Nifty 500" anywhere but in the places allowed (`LEFT=1` lists them). Checks: 6,982 figures and 1,835 dates, 0 wrong; 0 moved; `check_pages.js` per width (`320,360`), all at once takes over two minutes.

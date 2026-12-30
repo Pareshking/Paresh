@@ -22,7 +22,7 @@ const between=(A,B)=>{const up=[],dn=[];let run=[],s=0;const end=()=>{if(run.len
 let span='365',over='none',nearRes=null;
 function openRes(k){nearRes=k;$('#openres').innerHTML=`Open the result: ${qs(k)} <svg class="ic"><use href="#i-down"/></svg>`}
 function life(){
-  const d=D(),w0=Wd(),C=CO(),all=d.px.map(r=>({t:addD(d.d0,r[0]),c:r[1],e:r[2],f:r[3],n:r[4],v:r[5],s:r[6]??null})),end=all.at(-1),stk=new Set(d.stuck),res=new Map(d.rd.map(r=>[r[2],r]));
+  const d=D(),w0=Wd(),C=CO(),old=over==='market'&&span==='all'&&d.n5,IX=old?'Nifty 500':'Nifty Total Market',all=d.px.map((r,i)=>({t:addD(d.d0,r[0]),c:r[1],e:r[2],f:r[3],n:old?d.n5[i]:r[4],v:r[5],s:r[6]??null})),end=all.at(-1),stk=new Set(d.stuck),res=new Map(d.rd.map(r=>[r[2],r]));
   const spanN=span==='all'?1e9:+span;let P=span==='all'?all:all.filter(p=>p.t>=addD(end.t,-span));if(over==='market')P=P.filter(p=>p.n!=null);
   const notes=w0.notes.map((n,i)=>({t:n[0],k:i+1,s:n[1]})).filter(n=>n.t>=P[0].t),hiT=P.reduce((a,p)=>p.c>=a.c?p:a).t;
   const long=spanN>1e8&&(dt(end.t)-dt(P[0].t))/864e5>2200,wk_=t=>Math.floor((dt(t)/864e5+3)/7);if(long)res.clear();
@@ -31,7 +31,7 @@ function life(){
   const N=P.length,n1=P[0].n,M=over==='market',A=over==='none'||over==='traded',S=w0.on&&!M,mk=P.map(p=>p.n==null?null:p.n/n1*P[0].c),fi=new Map(notes.map(n=>[P.findIndex(p=>p.t>=n.t),n]));
   const ev=v=>w0.stuck?'about '+inr(Math.round(v/10)*10):inr(v),ab=(a,b,t)=>Math.abs(a/b-1)<.01?['','at','its '+t]:['',un((a/b-1)*100,0),(a>b?'above':'below')+' its '+t];
   const tip_=i=>{const p=P[i],r=res.get(p.t),x=[[C,inr(p.c,p.c<1000?2:0),'a share']];
-    if(M){const tm=k=>k>=11?n0(k,k<100?1:0)+' times':wp((k-1)*100);x.push([C,tm(p.c/P[0].c),'since '+day(P[0].t,{y:1})],['var(--mkt)',tm(p.n/n1),'Nifty 500'])}
+    if(M){const tm=k=>k>=11?n0(k,k<100?1:0)+' times':sm((k-1)*100);x.push([C,tm(p.c/P[0].c),'since '+day(P[0].t,{y:1})],['var(--mkt)',tm(p.n/n1),IX])}
     else{if(S)x.push(p.s==null?['','no selling price','yet: it needs 126 sessions']:['var(--ink2)',inr(p.s,p.s<20?2:0),'the test sells below','bx']);
       if(over==='fifty')x.push(p.f==null?['','no 50-day line','yet: it needs 30 sessions']:['var(--ink)',inr(p.f,p.c<20?2:0),'50-day line','thin']);
       else if(over==='traded')x.push(['var(--ink2)',p.v==null?NA:inr(p.v,p.v<10?1:0)+CRO,'traded that day','bx']);
@@ -39,7 +39,7 @@ function life(){
     if(r)x.push(['var(--fill)',tp1(r[3]),'the session after '+qs(r[0]+'-30'),'bx']);else if(fi.has(i))x.push(['',String(fi.get(i).k),'see the note below']);else if(stk.has(p.t))x.push(['var(--fill)','stuck','one price all day','bx']);return{h:day(p.t,{y:1,wd:1}),r:x}};
   const led=M&&P.filter((p,i)=>mk[i]>p.c*1.04).length>N*.06,dark='in the dark, today\u2019s rule sells; before 30 December 2026 another rule was in force.';
   frame($('#c-life'),{n:N,read:'Read the price day by day',label:`The price of ${w0.full}, ${longDay(P[0].t)} ${P[0].t.slice(0,4)} to 24 December 2026`,tip:tip_,
-    how:{none:S?dark+' Thin line: the average price of 200 days.':end.e==null?'the 200-day line begins after 160 sessions.':'the thin line is the average price of 200 days.',fifty:(S?dark+' ':'')+'The thin line is the average price of 50 days; the test buys only above it.',market:'blue is the Nifty 500, set to the same start.'+(led?' Where the space between is blue, the market leads.':''),traded:(S?dark+' ':'')+'The pale bars at the foot are the rupees traded that day, cut off on the few busiest.'}[over].replace(/^./,q=>q.toLowerCase())+([...res.keys()].some(t=>t>=P[0].t)?' Yellow: results days; touch one, then open it.':''),
+    how:{none:S?dark+' Thin line: the average price of 200 days.':end.e==null?'the 200-day line begins after 160 sessions.':'the thin line is the average price of 200 days.',fifty:(S?dark+' ':'')+'The thin line is the average price of 50 days; the test buys only above it.',market:'blue is the '+IX+', set to the same start'+(old?': the Nifty Total Market began in October 2021.':'.')+(led?' Where the space between is blue, the market leads.':''),traded:(S?dark+' ':'')+'The pale bars at the foot are the rupees traded that day, cut off on the few busiest.'}[over].replace(/^./,q=>q.toLowerCase())+([...res.keys()].some(t=>t>=P[0].t)?' Yellow: results days; touch one, then open it.':''),
     table:{head:['Day','Price',...(w0.on?['The test sells below']:[]),'200-day line','50-day line','Traded, \u20B9 crore'],rows:P.filter((p,i)=>i%Math.max(1,Math.round(N/60))===0||i===N-1).reverse().map(p=>[day(p.t,{y:1}),inr(p.c,2),...(w0.on?[p.s==null?NA:inr(p.s,p.s<20?2:0)]:[]),p.e==null?NA:p===end?ev(p.e):inr(p.e,p.c<20?2:0),p.f==null?NA:inr(p.f,p.c<20?2:0),p.v==null?NA:n0(p.v,1)])},
     draw(w){
       const out=d.ath[1]<P[0].t,ph=w<700,pad=zone(),h=ph?424:w<1100?520:600,G=over==='traded'?(ph?130:170):ph?84:112,top=(ph?44:64)+(out&&ph?18:0),Rr=w-(ph?84:pad+(w<1100?100:140)),bot=h-34;
@@ -82,7 +82,7 @@ function life(){
       if(sl){const up=end.s>end.c;let sy=gy[N-1]+(up?5:5);if(up){sy=Math.min(sy,py-(ph?16:24)-ht(sl)-8);py=Math.min(py,fy-ht(pl)-8);sy=Math.min(sy,py-(ph?16:24)-ht(sl)-6)}else{sy=Math.max(sy,py+ht(pl)+(ph?22:26));if(sy+ht(sl)>fy-6){const k=sy+ht(sl)-fy+6;sy-=k;py=Math.min(py,sy-ht(pl)-(ph?22:26))}}
         s+=`<path d="M${Rr} ${gy[N-1].toFixed(1)}H${Rr+(ph?9:14)}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`;lab(sy,sl);R_.push([sy-16,sy+ht(sl)+6])}
       s+=shareDot(Rr,yl,ph?7:9,w0.stuck);lab(py,pl);R_.push([py-22,py+ht(pl)+6]);
-      if(M){const my=MK[N-1][1];let ly=my+5;if(ly>py-(ph?18:26)&&ly-14<py+ht(pl)+4)ly=my<yl?py-(ph?22:30):py+ht(pl)+20;s+=T(RX,ly,ph?'Nifty':'Nifty 500','v','start','style="fill:var(--mkt-t)"');R_.push([ly-16,ly+6])}
+      if(M){const my=MK[N-1][1];let ly=my+5;if(ly>py-(ph?18:26)&&ly-14<py+ht(pl)+4)ly=my<yl?py-(ph?22:30):py+ht(pl)+20;s+=T(RX,ly,ph?'Market':w<1100?IX.replace('Nifty Total','Total'):IX,'v','start','style="fill:var(--mkt-t)"');R_.push([ly-16,ly+6])}
       av.forEach(v=>{const yy=y(v)+5;if(!R_.some(q=>yy>q[0]-4&&yy-12<q[1]+2))s+=T(ph?w-8:w-pad,yy,inr(v),'','end')});
       /* the highest close of the picture, and the highest ever where that lies outside */
       s+=hiL;
@@ -96,9 +96,9 @@ const sm=v=>v==null?NA:Math.abs(v)<1||Math.abs(v)%1===.5?tp1(v):wp(v);
 function three(){
   const b=D().bars,stk=Wd().stuck,n=b.length,C=CO();
   frame($('#c-three'),{n,near:true,read:'Read the periods',label:'Share, sector and market over one, three, six and twelve months',
-    tip:i=>({h:'In '+b[i][0]+', from '+day(b[i][1],{y:1}),r:[[C,sm(b[i][2]),stk?'this share, stuck':'this share',stk?'bx oo':'bx'],['var(--ink2)',sm(b[i][3]),Wd().sector,'bx'],['var(--mkt)',sm(b[i][4]),'Nifty 500','bx']]}),
+    tip:i=>({h:'In '+b[i][0]+', from '+day(b[i][1],{y:1}),r:[[C,sm(b[i][2]),stk?'this share, stuck':'this share',stk?'bx oo':'bx'],['var(--ink2)',sm(b[i][3]),Wd().sector,'bx'],['var(--mkt)',sm(b[i][4]),'Nifty Total Market','bx']]}),
     how:'this share first'+(stk?', in outline because its price is stuck':'')+', then its sector in grey, then the market in blue.',
-    table:{head:['From','This share',cap(Wd().sector),'Nifty 500'],rows:b.map(r=>[day(r[1],{y:1}),pc(r[2]),pc(r[3]),pc(r[4])])},
+    table:{head:['From','This share',cap(Wd().sector),'Nifty Total Market'],rows:b.map(r=>[day(r[1],{y:1}),pc(r[2]),pc(r[3]),pc(r[4])])},
     draw(w,g){const h=w<600?236:340,top=28,bot=h-26,L=g,Rr=w-g,v=b.flatMap(r=>r.slice(2)),mx=Math.max(0,...v),mi=Math.min(0,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top-22),gw=Math.min(200,(Rr-L)/n),bw=Math.min(52,gw/3.7);let s='';const pts=[];
       b.forEach((r,i)=>{const c=L+gw*(i+.5),x0=c-bw*1.5-3;[Wd().on?'own'+(stk?' open':''):'now','sect','mark'].forEach((k,j)=>{const a=y(Math.max(0,r[2+j])),z=y(Math.min(0,r[2+j]));s+=rc(x0+j*(bw+3),a,bw,Math.max(2,z-a),k)});
         const nb=r[2]*r[3]>0&&Math.abs(r[3])>Math.abs(r[2])*.6;s+=T(nb?x0+bw+1:x0+bw/2,r[2]<0?y(r[2])+18:y(r[2])-8,sm(r[2]),'v',nb?'end':'middle',halo);s+=T(c,h-5,['1 month','3 months','6 months','1 year'][i],'n','middle');pts.push([c,(top+bot)/2])});
@@ -326,8 +326,8 @@ function test(){
   if(!d.per.length){put('made','<p class="say">A place needs 63 sessions of prices; this share has 45.</p>');put('madehead','Not made yet.');return}
   put('madehead',`${ord(d.place)} of all ${d.of} by a score of five periods.`);
   const tb2=(h,cols,f)=>`<div><h3>${h}</h3><table class="tbl num"><thead><tr>${['Months',...cols].map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${d.per.map(p=>`<tr><th scope="row">${p[0]}</th>${f(p).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  put('made','<div class="twotab">'+tb2('Its change',['Share','Nifty 500','Lead','Middle'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
-    `<p class="say"><b>Its score is ${mn(d.score,Math.abs(d.score).toFixed(2))}.</b> For each period the Sharpe, how steadily it rose, is set against all ${d.of} shares; the five count 10, 30, 30, 20 and 10 of 100. By this score it is ${ord(d.place)} of all ${d.of}; before, counted over today\u2019s ${d.of}, it was ${d.five.slice(0,4).map((v,i)=>v==null?null:`${ord(v)} ${['six months','three months','two months','a month'][i]} ago`).filter(Boolean).join(', ')}.${d.other.length?' In the other lists: '+d.other.map(o=>`${ord(o[1])} of the ${o[2].toLocaleString('en-IN')} of ${o[0]}`).join(', ')+'.':''}</p><p class="fine">Middle: the middle one of all ${d.of}. Changes are of closing prices, without dividends, from the last session on or before the same date. Lead is in points, over the Nifty 500. Sharpe is the change over its swings, not for a year.</p>`);
+  put('made','<div class="twotab">'+tb2('Its change',['Share','Market','Lead','Middle'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
+    `<p class="say"><b>Its score is ${mn(d.score,Math.abs(d.score).toFixed(2))}.</b> For each period the Sharpe, how steadily it rose, is set against all ${d.of} shares; the five count 10, 30, 30, 20 and 10 of 100. By this score it is ${ord(d.place)} of all ${d.of}; before, counted over today\u2019s ${d.of}, it was ${d.five.slice(0,4).map((v,i)=>v==null?null:`${ord(v)} ${['six months','three months','two months','a month'][i]} ago`).filter(Boolean).join(', ')}.${d.other.length?' In the other lists: '+d.other.map(o=>`${ord(o[1])} of the ${o[2].toLocaleString('en-IN')} of ${o[0]}`).join(', ')+'.':''}</p><p class="fine">Middle: the middle one of all ${d.of}. Changes are of closing prices, without dividends, from the last session on or before the same date. Lead: points over the Nifty Total Market. Sharpe is the change over its swings, not for a year.</p>`);
 }
 /* ---------- the whole page for one company ---------- */
 const NAMES=['band','h1','intro','rule','k1','k2','k3','k4','k5','l1','l2','l3','l4','l5','h1a','s1','spanall','h3','s3','h5','s5','lasts','back','backhead','h2','s2','h6','s6','rdhead','roc','rochead','h8','s8','h8b','s8b','small','divi','h9','s9','lend','lendhead','cashhead','h11','s11','h12','s12','t1'];

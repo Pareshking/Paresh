@@ -14,6 +14,7 @@
 | Reading of that picture | 0% would stand beside "fell 0.4%" | one decimal under 1% | |
 | Choice above the picture | Against the Nifty 500 | Against the market | true for both |
 | The made-up share | Nifty 500 +9.1% since its listing | The market: +8.7% | 22 Oct to 24 Dec |
+| Note 2, Ratnaveer (coordinator, 30 December: it was false) | Six others of the 405 fell by the same three steps on the same days | Six others **on the exchange** fell ... | exchange file, -20%, -20%, -10% on 22, 23, 24 Dec: AGI Infra, Hubtown, Marsons (these three are of the 405), Motisons, Commercial Syn Bags, Sunshine; `check_figures.py` now counts it |
 
 **What turned round:** nothing. "The market fell 1%" is now "0.4%": near to no change over the year. ITC over 6 months: lead -0.2, now -0.1.
 
@@ -35,7 +36,6 @@ Figures 17,020 in pictures, 397 in words: 0 wrong; spoilt on purpose: words 397 
 **Found and mended to reach 0:** Kotak at 320 px, the reading of April to June 2024 was 11 px too wide and moved the picture by a line (it did so before too).
 
 ## Seen and left alone
-1. **False: "Six others of the 405 fell by the same three steps on the same days"** (note 2, Ratnaveer). Six others *of the exchange*, but only **three of the 405** (AGI Infra, Hubtown, Marsons); Motisons, Commercial Syn Bags and Sunshine are on no list of ours. One word mends it: "Six others on the exchange".
-2. The words "highest close" lie over the blue line for ITC ("All") and Kotak (5 years, phone). As before.
-3. The 200-day line starts after 160 sessions, as on today's site; by the wording of S373 it would be 200. No figure of 24 December changes.
+1. The words "highest close" lie over the blue line for ITC ("All") and Kotak (5 years, phone). As before.
+2. The 200-day line starts after 160 sessions: right by `src/engine/breadth.py`, `ma_warmup` (S259); it stays.
 Pictures: `shots/mended_*.png`.

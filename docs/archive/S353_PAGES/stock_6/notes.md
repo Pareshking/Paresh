@@ -33,12 +33,13 @@
 
 ## Figures that differ from other pages
 - Prices are of 24 December: 44 of 67 pass (43 on the 29th), Rs 47,801 crore (47,576).
-- ITC's highest close: 480 in its own prices, 490 in the ranking file. **480 is right** by our rule of 13 October 2026 (F102); the ranking file follows after 5 January (S368).
+- ITC's highest close: 480 in its own prices, 490 in the ranking file. Open which is right.
 - Ratnaveer: months 37, 12, 184, 18 without the days the daily file repeats; usual day 141 as approved, 142 counted here; its place is not said to be within 2 (that check was of the 750).
 
 ## Least sure
 1. The ground is today's rule drawn back over a year in which another rule was in force; the how-to says so, a hasty reader may miss it.
 2. "Where Rs 100 goes" and the area of part 3 need their "How to read it".
-3. Kotak's announcement of January to March 2025: 6 May in our file, not confirmed (S369, item 10). Its row is left out; its times still count from that day.
+3. Kotak's announcement of January to March 2025: 6 May in our file, not confirmed. Its row is left out; its times still count from that day.
 
-**Seen by the coordinator, 30 December, 07:05 IST:** figures, jump, press at 390 and 1280, theme run again: 0 faults. ITC and Ratnaveer looked at with and without motion: the price line is whole once drawn. For step 8: a changed code, no price that day, off the list, a missing file (rows 2, 54 to 59) are not drawn yet.
+## 30 December, mended (index, "stuck")
+The market is the Nifty Total Market; only "All" for ITC and Kotak keeps the Nifty 500 (`n5` in data.json). "Stuck" is counted in `data.py` from high, low and close, and checked in `check_figures.py`. List of changes: `../../s371/final/stock_mended.md`.

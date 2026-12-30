@@ -1,0 +1,124 @@
+# python recount.py: the statistician's facts with every figure that depends on an index counted again (30 December 2026), and one 200-day average.
+# Reads ../../pf_statistician/approved.json (unchanged) and writes approved.json here; data.py.txt, build.js and check_figures.js read this one.
+# Index: the list of the 750 and the list of a thousand stand against the Nifty Total Market, the smaller companies against the Nifty Microcap 250. The months as recorded against the Nifty 500 stay, in months.
+import json,os,copy,pandas as pd,numpy as np
+H=os.path.dirname(os.path.abspath(__file__));W=os.path.join(H,'../..');S=os.path.join(W,'..');D=os.path.join(S,'data')
+d=json.load(open(os.path.join(W,'pf_statistician/approved.json')));old=json.load(open(os.path.join(W,'pf_statistician/approved.json.before_30')))
+C={c['id']:c for c in d['claims']};O={c['id']:c for c in old['claims']}
+def ser(i,n):return next(s for s in C[i]['series'] if s['name']==n)
+def close(f,k=None):
+    x=pd.read_csv(os.path.join(D,'indices',f),parse_dates=['date']);x=x[x['index']==k] if k else x;return x.set_index('date')
+TM=close('total_market_daily.csv').close;N5=close('nifty500_nifty50_1999_on.csv').nifty500.dropna();MC=close('momentum_and_broad_indices.csv','microcap250').close
+v=pd.read_csv(os.path.join(D,'portfolios/detail/daily_value.csv'),parse_dates=['date']);v=v[v.portfolio=='total_market'].set_index('date').value_after_costs
+END,S30,J1='2026-12-24','2026-09-30','2026-01-01'
+r=lambda s,a,b=END:(s[b]/s[a]-1)*100
+def q(x,p=1):
+    y=np.floor(abs(x)*10**p+.5+1e-9)/10**p;return float(y if x>0 else -y) if y else 0.0
+REC=json.load(open(os.path.join(D,'portfolios/record_total_market.json')))['months']
+L={k:x['strategy']*100 for k,x in REC.items()};L['2026-12']=r(v,'2026-11-30')
+ends=v.groupby(v.index.to_period('M')).apply(lambda x:x.index[-1]);ME={str(k):t for k,t in ends.items()}
+def month(s,k):a=pd.Timestamp(J1) if k=='2026-01' else ME[str(pd.Period(k)-1)];return (s[ME[k]]/s[a]-1)*100
+chg=[]
+def put(o,k,new,why=''):
+    if o[k]!=new:chg.append((why or str(k),o[k],new));o[k]=new
+# the method first: it must give the approved Nifty 500 figures back
+def test():
+    for x in O['P2']['series'][0]['rows']:assert abs(q(month(N5,x[0]))-x[2])<=.1001,(x,month(N5,x[0]))
+    for x in O['P25']['series'][0]['rows']:
+        k='2026-%02d'%(1+['January','February','March','April','May','June','July','August','September','October','November','December'].index(x[0]));assert abs(q(month(TM,k))-x[5])<.051,(x,month(TM,k))
+    for n,a in(('january_to_september_by_day',J1),('live_by_day',S30)):
+        for x in next(s for s in O['P24']['series'] if s['name']==n)['rows']:assert abs(N5[x[0]]/N5[a]*100-x[2])<.006,x
+    for n,a in(('below_high_january_to_september',J1),('below_high_live',S30)):
+        b=N5[a:END];b=(b/b.cummax()-1)*100
+        for x in next(s for s in O['P26']['series'] if s['name']==n)['rows']:assert abs(b[x[0]]-x[2])<.006 or abs(q(b[x[0]])-x[2])<.051,(x,b[x[0]])
+    for x in O['P27']['series'][0]['rows']:t=pd.Timestamp(x[0]);assert abs(N5.pct_change()[t]*100-x[2])<.006,x
+    for x in O['P14']['series'][0]['rows']:assert q(r(N5,x[0]))==x[2]
+    assert [q(r(N5,'2026-01-29','2026-03-23')),q(r(N5,'2026-10-07','2026-10-23'))]==[-10.7,-2.9] and q(r(N5,'2024-10-15','2026-03-23'))==-12.9
+    assert [q(r(N5,'2026-10-01')),q(r(N5,'2026-11-02')),q(r(MC,'2026-10-01')),q(r(N5,'2026-11-02','2026-11-30'))]==[8.3,6.4,-5.0,9.7]
+    print('method: the approved Nifty 500 figures come out the same')
+test()
+if (TM.reindex(v.index).isna()).any():raise SystemExit('a day without the index')
+T='Nifty Total Market';M='Nifty Microcap 250'
+# P1, P2, P25: results and months. Months ahead before 2026 by the engine's own days
+P=C['P1']['figures'];put(P,'live_index',q(r(TM,S30)),'since 30 September');put(P,'worked_out_index',q(r(TM,J1,S30)),'January to September')
+for n,a in(('worked_out_by_day',J1),('live_by_day',S30)):
+    s=ser('P1',n);s['columns'][2]=T
+    for x in s['rows']:x[2]=round(TM[x[0]]/TM[a]*100,2)
+s=ser('P2','months_2026');C['P2']['series'].append(dict(copy.deepcopy(s),name='months_as_recorded_against_the_nifty_500'));s['columns'][2]=T
+for x in s['rows']:
+    i=month(TM,x[0]);x[2]=q(i);x[3]=q(L[x[0]]-i)
+A={x[0]:x[3] for x in s['rows']}
+C['P2']['figures']['worked_out']=[sum(A['2026-%02d'%m]>0 for m in range(1,10)),9];C['P2']['figures']['live']=[sum(A[k]>0 for k in('2026-10','2026-11')),2]
+e=json.load(open(os.path.join(S,'pf_ac_step3/engine_years.json')))['series'];e=pd.DataFrame(e['rows'],columns=e['columns']);e.date=pd.to_datetime(e.date);e=e.set_index('date')
+assert ((e.total_market/e.total_market.iloc[0])/(TM.reindex(e.index)/TM[e.index[0]])-1).abs().max()<1e-4
+m=e.groupby(e.index.to_period('M')).last();m=((m/m.shift(1)-1)*100)['2021-11':'2025-12'];g=m.record_rule-m.total_market
+s=ser('P2','months_before');s['columns'][2]=T
+for x in s['rows']:k=pd.Period(x[0]);assert abs(q(m.record_rule[k])-x[1])<.051;x[2]=q(m.total_market[k]);x[3]=q(g[k])
+up=g>0;run=mx=0
+for z in up:run=0 if z else run+1;mx=max(mx,run)
+F=C['P2']['figures'];new=dict(before_2026=[int(up.sum()),50],first_half=[int(up[:25].sum()),25],second_half=[int(up[25:].sum()),25],y2025=[int(up['2025-01':].sum()),12],longest_run_behind=mx,y2022_2025=[int(up['2022-01':].sum()),48])
+for k,z in new.items():put(F,k,z,'months ahead, '+k)
+print('months ahead',F)
+for n in('months','quarters'):
+    s=ser('P25',n);s['columns']=[s['columns'][0],'kind','list %',T+' %','difference, points','Nifty 500 %','difference to the Nifty 500, points','Nifty500 Momentum 50 %']
+    for j,x in enumerate(s['rows']):
+        if n=='months':a='2026-%02d'%(j+1);i,l=month(TM,a),L[a]
+        else:
+            ks=['2026-%02d'%(3*j+k) for k in(1,2,3)];i,l=[(np.prod([1+z/100 for z in y])-1)*100 for y in([month(TM,k) for k in ks],[L[k] for k in ks])]
+            if j==3:l=r(v,S30)
+        n5,dn,nt,mo=x[3:7];assert abs(q(i)-nt)<.11,(x,i);x[3:]=[nt if n=='quarters' else q(i),q(l-i),n5,dn,mo]
+C['P25']['figures']['quarters']={x[0].replace(' to date',''):x[2:] for x in ser('P25','quarters')['rows']}
+# P3: the years stay against the Nifty Total Market, as first approved; the Nifty 500's 59 beside it (clash 16)
+put(C['P3'],'figures',copy.deepcopy(O['P3']['figures']),'P3 back to the first ruling');C['P3']['sentence']=O['P3']['sentence'];C['P3'].pop('index',None);C['P3']['series']=copy.deepcopy(O['P3']['series'])
+s=ser('P3','fall_table');s['columns'][4]=T+' over the same days %';put(s['rows'][0],4,q(r(TM,'2024-10-15','2026-03-23')),'2024 to 2026, the index');C['P3']['figures']['four_years_nifty_500']=59.2
+# P5, P7, P14, P18, P22 to P27, P30
+P=C['P5']['figures'];gap=(v[S30:]/v[S30]-TM[v[S30:].index]/TM[S30])*100;assert str(gap.idxmin())[:10]=='2026-11-25';P['first'][1]=q(r(TM,S30,'2026-11-25'));P['then'][1]=q(r(TM,'2026-11-25'));put(P,'widest_gap',q(gap.min()),'widest gap, 25 November')
+s=ser('P7','falls');s['columns'][3]=T+' %'
+for x in s['rows']:x[3]=q(r(TM,x[0],x[1]))
+F=C['P7']['figures'];F['first'][1],F['october'][1]=[x[3] for x in s['rows']];x=ser('P7','october_beside')['rows'][3];x[:]=[T,q(r(TM,'2026-10-07','2026-10-23'))]
+s=ser('P14','starts');s['columns'][2]=T+' %'
+for x in s['rows']:x[2]=q(r(TM,x[0]))
+C['P18']['figures']['day'][1]=q(r(TM,'2026-12-23'));C['P18']['figures']['december'][1]=q(r(TM,'2026-11-30'))
+s=ser('P22','live_periods');s['columns'][3:6]=[T+' %','difference, points','Nifty 500 %']
+for x in s['rows']:
+    i=r(TM,x[1]);n5=x[3];assert abs(i-x[5])<.006;x[3:6]=[round(i,2),round(r(v,x[1])-i,2),n5]
+C['P22']['figures']={x[0]:x[2:] for x in s['rows']}
+x=C['P23']['figures'];x['nifty_total_market']=6.6
+for n,a in(('january_to_september_by_day',J1),('live_by_day',S30)):
+    s=ser('P24',n);s['columns'][2]=T
+    for x in s['rows']:x[2]=round(TM[x[0]]/TM[a]*100,2)
+C['P24']['figures']['worked_out'][1]=q(r(TM,J1,S30));C['P24']['figures']['live'][1]=q(r(TM,S30))
+for n,a in(('below_high_january_to_september',J1),('below_high_live',S30)):
+    s=ser('P26',n);s['columns'][2]=T+' %';b=TM[a:END];b=(b/b.cummax()-1)*100
+    for x in s['rows']:x[2]=round(b[x[0]],2)
+x=C['P26']['figures'];dT=TM.pct_change()*100;sd=lambda y:y.pct_change().dropna().std()
+x['live']['worst_day'][1]=q(dT['2026-10-15']);x['live']['worst_month'][1]=q(month(TM,'2026-10'));x['worked_out']['worst_day'][1]=q(dT['2026-02-01']);x['worked_out']['worst_month'][1]=q(month(TM,'2026-03'))
+w=e[:'2025-12-31'];x['swings_as_much_as_the_index']=[q(sd(v[a:b])/sd(TM.reindex(v[a:b].index))) for a,b in((S30,END),(J1,S30))]+[q(sd(w.record_rule)/sd(w.total_market))];print('swings',x['swings_as_much_as_the_index'])
+s=ser('P27','last_20_days');s['columns'][2]=T+' %';dv=v.pct_change()*100;dd=(dv-dT.reindex(v.index))
+for x in s['rows']:t=pd.Timestamp(x[0]);x[2]=round(dT[t],2);x[3]=round(dd[t],2)
+lv=dd[S30:].iloc[1:];x=C['P27']['figures'];k=lambda n:(v.iloc[-1]/v.iloc[-1-n]-TM[v.index[-1]]/TM[v.index[-1-n]])*100
+new=dict(day=q(k(1)),five_days=q(k(5)),twenty_days=q(k(20)),ahead_live=[int((lv>0).sum()),len(lv)],ahead_last_20=[int((lv[-20:]>0).sum()),20])
+for a,z in new.items():put(x,a,z,'last days, '+a)
+x['twenty'][1]=round((TM[v.index[-1]]/TM[v.index[-21]]-1)*100,2);print('last days',x)
+s=ser('P29','four_side_by_side');x=C['P29']['figures'];nov=q(r(TM,'2026-10-30','2026-11-30'))
+i=next(j for j,y in enumerate(s['rows']) if y[0]=='Nifty 500')
+s['rows'][i:i]=[[T,None,nov,q(r(TM,'2026-11-30')),q(r(TM,'2026-11-02')),None],[M,None,q(r(MC,'2026-10-30','2026-11-30')),q(r(MC,'2026-11-30')),q(r(MC,'2026-11-02')),None]]
+x['since_2_november'].update(nifty_total_market=q(r(TM,'2026-11-02')),micro_250=q(r(MC,'2026-11-02')));x['december'].update(nifty_total_market=q(r(TM,'2026-11-30')),micro_250=q(r(MC,'2026-11-30')))
+C['P30']['figures']['nifty_total_market']=q(r(TM,'2026-11-02','2026-11-30'));ser('P30','practice')['rows'].append([T+', same days',C['P30']['figures']['nifty_total_market']])
+# P32, P33: each young list against its own index; the Nifty 500 of the record as a fifth column
+for c,ix,n,st in(('P32',MC,M,'2026-10-01'),('P33',TM,T,'2026-11-02')):
+    s=ser(c,'months');s['columns']=['month','list %',n+' %','from','Nifty 500 %'];f=[st,'2026-10-30','2026-11-30'][-len(s['rows']):] if c=='P32' else [st,'2026-11-30']
+    for x,a in zip(s['rows'],f):x.append(x[2]);x[2]=q(r(ix,a,END if a=='2026-11-30' else ('2026-11-30' if a!='2026-10-01' else '2026-10-30')))
+    F=C[c]['figures'];F['its_index']=n;F['index']=q(r(ix,st));F['nifty_total_market']=q(r(TM,st));print(c,F['list'],n,F['index'],'Total Market',F['nifty_total_market'],s['rows'])
+# P19: one 200-day average, the record's own (src/engine/exit_watch.py, with_exit_average): weights of every session, at least 30 closes, nothing started from a first price
+PX=pd.read_parquet(os.path.join(D,'prices/adjusted_close_2008_on.parquet')).astype('float64');PX.index=pd.to_datetime(PX.index);PX=PX.loc[:END];s=ser('P19','all_columns')
+def above(k):y=PX[k];return (y.iloc[-1]/y.ewm(span=200,min_periods=30).mean().iloc[-1]-1)*100
+for x in s['rows']:put(x,16,q(above(x[1])),'above its 200-day average, '+x[1])
+SIZE={'50 largest':'Nifty 50','next 50':'Nifty Next 50'} # an index, not a count by value: 12 of the 50 are not among the 50 largest
+for x in s['rows']:x[3]=SIZE.get(x[3],x[3])
+C['P19']['figures']['lowest_above_200']=min(x[16] for x in s['rows']);z=ser('P18','distance_to_each_line')
+for x in z['rows']:x[3]=round((1-1/(1+above(x[1])/100))*100,1)
+print({k:q(above(k)) for k in('ITC','ATHERENERG','SAILIFE')})
+d['read_me']['index']='counted again 30 December 2026: see recount.py'
+json.dump(d,open(os.path.join(H,'approved.json'),'w'),ensure_ascii=False)
+for c in chg:print('  ',c)

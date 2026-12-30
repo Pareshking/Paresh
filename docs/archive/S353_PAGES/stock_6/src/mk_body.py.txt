@@ -71,7 +71,7 @@ main=f'''<main>
         <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
           <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
           <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;line</i></span></label>
-          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the Nifty 500</i><i class="slim wd">Market</i></span></label>
+          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
           <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
         </fieldset>
       <p class="openres"><a class="on-link" href="#c-quarters" id="openres"></a></p>
@@ -219,7 +219,7 @@ i,j=foot.index('<ul class="kinds">'),foot.index('</ul>')
 foot=foot[:i]+'''<ul class="kinds">
         <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
         <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
-        <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty 500.</span></li>
+        <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
         <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income,</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
       '''+foot[j:]
 foot=foot.replace('<p class="fine legal">','<p class="fine legal"><b>Company figures before March 2026 are not yet checked against annual reports.</b></p>\n    <p class="fine legal">')

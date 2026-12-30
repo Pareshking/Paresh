@@ -20,6 +20,21 @@ const at=/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(
  ['the average share, from the wrong day',d=>{d.lists.total_market.ways.average_share_pct=1}],
  ['the small companies\u2019 index',d=>{d.lists.total_market.sizes.rows[3].i=.4}],
  ['the day before, for one day\u2019s change',d=>{d.lists.smaller_companies.line.at(-2)[1]+=.2}],
- ['the weight of one share',d=>{d.lists.nifty_1000.h[3].w+=.1}]];
+ ['the weight of one share',d=>{d.lists.nifty_1000.h[3].w+=.1}],
+ /* 30 December: the index beside each figure */
+ ['the old index since the start',d=>{d.lists.total_market.use.index_since_start_pct=7.2}],
+ ['the market beside the smaller companies',d=>{d.lists.smaller_companies.index='Nifty Total Market'}],
+ ['one day of the index',d=>{d.lists.smaller_companies.line[30][2]+=.1}],
+ ['a month of the index, as the Nifty 500 had it',d=>{d.lists.total_market.res[2].b=11.4}],
+ ['a recorded month of the Nifty 500',d=>{d.lists.nifty_1000.was[0][1]=9.4}],
+ ['four days of the market',d=>{d.index.four_sessions_pct=-2}],
+ ['one week of the index in the fall',d=>{d.deep[90][2]+=.1}],
+ ['one week of the price in profits',d=>{d.pe[40][1]+=.1}],
+ ['a share that only closed at its limit called stuck',d=>{const h=d.lists.total_market.h.find(h=>h.s==='SIGMAADV');h.k=1;h.kc=0}],
+ ['22 December called stuck',d=>{d.stuck.find(r=>r[4]==='at its limit')[4]='stuck'}],
+ ['the 12 months of the old index',d=>{d.ways12.index_pct=-.8}],
+ ['the market from January to September',d=>{d.rebuilt.index_jan_sep=-7.7}],
+ ['the room of Anand Rathi, with the other average',d=>{d.lists.total_market.h.find(h=>h.s==='ANANDRATHI').room=15.5}],
+ ['the usual share above its average',d=>{d.above200[1]=52}]];
 let missed=0;for(const [n,f] of T){const d=JSON.parse(at[1]);f(d);fs.writeFileSync(out,src.replace(at[1],()=>JSON.stringify(d).replace(/</g,'\\u003c')));const r=/different (\d+)/.exec(execSync(`FILE=${out} QUIET=1 node ${path.join(__dirname,'check.js')}`,{encoding:'utf8'}))[1];if(+r<1)missed++;console.log(r==='0'?'MISSED':'caught',n,r)}
 fs.unlinkSync(out);console.log('missed',missed)

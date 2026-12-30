@@ -15,21 +15,21 @@ function hero(v,k,L){
   $('#h1').innerHTML=v.phase==='late'?`These prices are <em class="date">${num(v.late)} trading day${v.late>1?'s':''} late.</em>`
     :v.phase==='evening'?`Tonight\u2019s list: ${num(OUT.length)} leave, ${num(IN.length)} join.`
     :v.phase==='buying'?'The new list is bought at today\u2019s close.'
-    :`<span>The <em class="li">list</em> is ${v.idx==null?`${v.now_<0?'down':'up'} ${un(v.now_)} since ${longDay(L.start)}`:`${versus(v.now_,v.idx)} the <em class="mk">market</em>`}.</span> <span>No trades before ${soonDay(B,v)}.</span>`;
+    :`<span>The <em class="li">list</em> is ${v.idx==null?`${v.now_<0?'down':'up'} ${un(v.now_)} since ${longDay(L.start)}`:`${versus(v.now_,v.idx)} ${L.ix.own?'its <em class="mk">index</em>':'the <em class="mk">market</em>'}`}.</span> <span>No trades before ${soonDay(B,v)}.</span>`;
   put('intro',v.phase==='evening'?`The list changes at the close of <b>${day(B,{wd:1})}</b>. It is the first one made under the new selling rule.`
     :v.phase==='buying'?`${cap(num(OUT.length))} shares leave and ${num(IN.length)} join. ${EX} The names are on <a href="#actions" data-page="Actions">Actions</a>.`
     :'<span class="wide">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20. This page follows them on paper: no real money is in them.</span><span class="slim">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20: on paper, with no real money.</span>');
   /* one box, most urgent line first */
   const box=[];
   if(v.phase==='late')box.push(`<b>Everything below is from ${day(v.asOf,{wd:1})}.</b> ${gone(B,v.now)?`A new list was due to be bought on ${day(B,{wd:1})}; this is still the old one.`:v.now.slice(0,10)===B?'A new list is due to be bought at today\u2019s close. We cannot show it until the prices arrive.':newest(v.now)>=W?`The next list was due to be ranked at the close of ${day(W,{wd:1})}. We cannot show it until the prices arrive.`:'We cannot say what has happened since.'}`);
-  if(v.gap)box.push(`<b>One figure has not arrived:</b> the Nifty 500\u2019s close of ${date}. Wherever it is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`);
+  if(v.gap)box.push(L.ix.own?`<b>One file has not arrived:</b> the index closes of ${date}. Wherever one is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`:`<b>One figure has not arrived:</b> the ${L.ix.n}\u2019s close of ${date}. Wherever it is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`);
   if(v.noMonth)box.push(`<b>One figure has not arrived:</b> what the list made in December. Wherever it is needed you will see \u201c${NA}\u201d. The other figures stand.`);
   if(fw&&fw.rank>=2)box.push(`<b>${fw.say.split('. ')[0]}.</b> ${fw.say.split('. ').slice(1).join('. ')} ${ex}`);
   const bad=L.h.filter(h=>h.st==='sell');
   if(bad.length){
     /* beside made-up days a real share carries its real date */
     const made=v.phase==='evening'||v.phase==='buying',jam=bad.find(h=>h.s==='RATNAVEER'),real=`On ${day(D.as_of)}\u2019s real prices`,rest=and(bad.filter(h=>h!==jam).map(h=>h.z)),dec=v.phase==='between'?`${soonDay(W,v)===day(W)?'The close of '+day(W):soonDay(W,v)+'\u2019s close'} decides.`:'';
-    if(jam)box.push(`<b>Ratnaveer may be impossible to sell.</b> It closed at its lowest allowed price on 22, 23 and 24\u00a0Dec and has lost ${-D.stuckv.fall_from_21_dec_pct}% in three days. ${made?`${real} it met a selling rule. The four names in the example are made up.`:v.ex?`${real} it met a selling rule, as did ${rest}.`:`With ${rest} it meets a selling rule.`}`);
+    if(jam)box.push(`<b>Ratnaveer may be impossible to sell.</b> It was stuck at its lowest allowed price on 23 and 24\u00a0Dec and has lost ${-D.stuckv.fall_from_21_dec_pct}% in three days. ${made?`${real} it met a selling rule. The four names in the example are made up.`:v.ex?`${real} it met a selling rule, as did ${rest}.`:`With ${rest} it meets a selling rule.`}`);
     else if(!made)box.push(v.ex?`<b>${real} ${num(bad.length)} shares met a selling rule:</b> ${and(bad.map(h=>h.z))}. ${dec}`:`<b>${cap(num(bad.length))} shares meet a selling rule:</b> ${and(bad.map(h=>h.z))}. ${dec}`);
   }
   $('#warn').innerHTML=box.length?`<div class="box">${ico('care')}<div>${box.map(t=>`<p>${t}</p>`).join('')}</div></div>`:'';
@@ -39,10 +39,14 @@ function hero(v,k,L){
   /* two by two: the list and the index always over the same days */
   const r=v.ex?'x':'',cell=(key,x)=>`<td>${f1(r+key,sg(x))}</td>`;
   const small=(l,a,b)=>`<tr class="lite"><th scope="row">${l}</th>${a}${b}</tr>`;
-  $('#score').innerHTML=`<table class="num"><caption class="vh">The list beside the Nifty 500, over the same days</caption><thead><tr><td>${exq}</td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>Nifty 500</th></tr></thead><tbody>
+  /* the index beside the list is explained once, here */
+  const what=L.ix.own?[`The ${L.ix.n} is the nearest index there is: these companies are smaller still.`,`${L.ix.n}, the nearest there is: these companies are smaller still.`]
+    :k==='nifty_1000'?[`The market is the ${L.ix.n}, 750 companies: the Nifty 1000\u2019s own index has a history only from January 2027.`,`The market: ${L.ix.n}, until the Nifty 1000 has a history of its own (January 2027).`]
+    :[`The market is the ${L.ix.n}, 750 Indian companies: the larger one is, the more it counts.`,`The market: ${L.ix.n}, 750 companies.`];
+  $('#score').innerHTML=`<table class="num"><caption class="vh">The list beside the ${L.ix.n}, over the same days</caption><thead><tr><td>${exq}</td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.s.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
     <tr><th scope="row">Since ${day(L.start)}<small>live record</small></th>${cell('list_since',v.now_)}${cell('idx_since',v.idx)}</tr>
     ${small('December so far',cell('list_month',v.mon),cell('idx_month',v.monIdx))}${small(`On ${day(v.asOf,{wd:1})} alone`,cell('list_day',v.dayList),cell('idx_day',v.dayIdx))}</tbody></table>
-    <p class="fine"><span class="wide">After trading costs, before tax. The Nifty 500 is an index of 500 Indian companies: the larger one is, the more it counts.</span><span class="slim">Nifty 500: an index of 500 Indian companies.</span></p>`;
+    <p class="fine"><span class="wide">After trading costs, before tax. ${what[0]}</span><span class="slim">${what[1]}</span></p>`;
   ruler(v,k,fw,exq);
   sure('sure1',`${k==='nifty_1000'?'Under two months is':'Three months is'} too short to judge. On past prices ${tm?'this rule':'the Total Market list\u2019s rule'} once <a href="#long-run">lost more than a third</a>.`);
   put('next',v.phase==='late'?`<span class="wideonly">We do not know until the prices arrive. The list ${newest(v.now)>=W?'was':'is'} due to be ranked on <b>${day(W,{wd:1})}</b> and ${gone(B,v.now)||newest(v.now)<W?'':'is due to be '}bought on <b>${day(B,{wd:1})}</b>.</span>`
@@ -59,15 +63,15 @@ function ruler(v,k,fw,exq){
   const lf=r1(v.listFour),i4=v.four_==null?null:r1(v.four_),worse=i4!=null&&lf<i4-.05,tm=k==='total_market';
   const list=lf>=0?`The list rose ${f1('list_four',un(lf))}`:`The list fell ${f1('list_four',un(lf))}`,W4=D.fix.list_fall,T4=D.bad.for_the_list_itself.four_days;
   /* for the Total Market list a replay of five years was counted; for the other two nothing was */
-  const count=-lf>=10?`. In a replay of ${W4.years} years, falls of 10% or more over four days came ${W4.ten}.`:-lf>=8?`. In a replay, falls of 8% or more over four days came ${W4.eight}.`:-lf>=5?`. In a replay, falls of 5% or more over four days came ${often(T4[1].times_a_year)}.`:', more than the index.';
-  const tail=lf>=0||!worse?'.':tm?count:`, ${-lf>=2*-i4?'more than twice as much':'more than the index'}; we have not counted how often it does.`;
-  const word=i4==null?'':fw.rank<0?`The Nifty 500 ${i4>0?'rose':'did not fall'}.`:fw.rank>=2?`${fw.say.split('.')[0]}. ${v.one<=-1.5?`On the last day alone: ${sg(v.one)}.`:''}`:worse&&fw.rank===0?fw.say.replace(/^[^.]*\./,'Ordinary for the index.'):fw.say;
+  const count=-lf>=10?`. In a replay of ${W4.years} years, falls of 10% or more over four days came ${W4.ten}.`:-lf>=8?`. In a replay, falls of 8% or more over four days came ${W4.eight}.`:-lf>=5?`. In a replay, falls of 5% or more over four days came ${often(T4[1].times_a_year)}.`:', more than the market.';
+  const tail=lf>=0||!worse?'.':tm?count:`, ${-lf>=2*-i4?'more than twice as much':'more than the market'}; we have not counted how often it does.`;
+  const word=i4==null?'':fw.rank<0?`The market ${i4>0?'rose':'did not fall'}.`:fw.rank>=2?`${fw.say.split('.')[0]}. ${v.one<=-1.5?`On the last day alone: ${sg(v.one)}.`:''}`:worse&&fw.rank===0?fw.say.replace(/^[^.]*\./,'Ordinary for the market.'):fw.say;
   const zones=[['ordinary',0,3,'under 3%'],['bad',3,5,'3 to 5%'],['rare',5,7,'5 to 7%'],['extreme',7,9,'7% or more']],on=i4==null||i4>=0?-1:Math.min(-i4,8.9);
   $('#four').innerHTML=`<h2 class="q">${v.late?`Four trading days to ${day(v.asOf)}`:'The last four trading days'}${exq}</h2>
-    <p class="fourfig num"><span><i class="key mkt"></i>Nifty 500 <b>${f1('idx_four',sg(i4))}</b></span></p>
-    <div class="rule4" role="img" aria-label="${i4==null?'The Nifty 500\u2019s fall cannot be placed: its close is missing.':`Falls over four trading days: under 3% ordinary, 3 to 5% bad, 5 to 7% rare, 7% or more extreme. ${i4<0?`This one, ${un(i4)}, is ${zones.find(z=>-i4>=z[1]&&-i4<z[2]||z[1]===7)[0]}.`:'The index did not fall.'}`}">
+    <p class="fourfig num"><span><i class="key mkt"></i>${MKT} <b>${f1('idx_four',sg(i4))}</b></span></p>
+    <div class="rule4" role="img" aria-label="${i4==null?`The ${MKT}\u2019s fall cannot be placed: its close is missing.`:`Falls over four trading days: under 3% ordinary, 3 to 5% bad, 5 to 7% rare, 7% or more extreme. ${i4<0?`This one, ${un(i4)}, is ${zones.find(z=>-i4>=z[1]&&-i4<z[2]||z[1]===7)[0]}.`:'The market did not fall.'}`}">
       ${on<0?'':`<i class="at" style="left:${(on/9*100).toFixed(1)}%"></i>`}${zones.map(z=>`<span class="${on>=z[1]&&on<z[2]?'in':''}" style="flex:${z[2]-z[1]}"><b>${z[0]}</b><small>${z[3]}</small></span>`).join('')}</div>
-    <p class="say">${i4==null?'The Nifty 500\u2019s close is missing.':word} ${list}${tail}</p>`;
+    <p class="say">${i4==null?'The index\u2019s close is missing.':word} ${list}${tail}</p>`;
 }
 function liveChart(v,L){
   const rows=v.line.map(r=>[r[0],r[1]-100,r[2]==null?null:r[2]-100]),n=rows.length,q0=v.real;
@@ -76,15 +80,15 @@ function liveChart(v,L){
   /* the widest gap is found by the data; check.js compares it with the facts */
   let wi=0;rows.forEach((r,i)=>{if(r[2]!=null&&Math.abs(r[1]-r[2])>Math.abs(rows[wi][1]-rows[wi][2]))wi=i});
   const wg=r1(rows[wi][1]-rows[wi][2]),side=wg<0?'behind':'ahead',now=v.idx==null?null:gapOf(v.now_,v.idx);
-  const head=now==null?`${pt(wg)} points ${side} at the widest`:`${pt(wg)} points ${side} on ${longDay(rows[wi][0])}, ${Math.abs(now)<=1?'level '+v.now1:wi===n-1?'the widest so far':`${pt(now)} ${now<0?'behind':'ahead'} ${v.now1}`}`;
+  const head=now==null?`${pt(wg)} points ${side} at the widest`:`${pt(wg)} points ${side} on ${longDay(rows[wi][0])}, ${Math.abs(now)<=1?'level '+v.now1:wi===n-1?'the widest so far':`${pt(now)}\u00a0${now<0?'behind':'ahead'} ${v.now1}`}`;
   const host=$('#c-live');
   frame(host,{n,read:'Read the chart day by day',
-    label:`The list and the Nifty 500 each day since ${day(L.start)}. On ${day(v.asOf)}: the list ${sg(v.now_)}, Nifty 500 ${v.idx==null?'missing':sg(v.idx)}. The widest gap was ${pt(wg)} points, the list ${side}, on ${day(rows[wi][0])}.${v.ex?' The last days are an example.':''}`,
-    tip:i=>({h:day(rows[i][0],{wd:1})+(isEx(i)?' (example)':''),r:[['var(--yours)',sg(rows[i][1]),'The list'],['var(--mkt)',rows[i][2]==null?NA:sg(rows[i][2]),'Nifty 500','thin']]}),
-    cap:'orange between the lines: the list leads. Blue: the market does.',
-    table:{head:['Close of','The list','Nifty 500'],rows:rows.map((r,i)=>[day(r[0],{y:1})+(isEx(i)?' (example)':''),sg(r[1]),r[2]==null?NA:sg(r[2])]).reverse()},
+    label:`The list and the ${L.ix.n} each day since ${day(L.start)}. On ${day(v.asOf)}: the list ${sg(v.now_)}, ${L.ix.n} ${v.idx==null?'missing':sg(v.idx)}. The widest gap was ${pt(wg)} points, the list ${side}, on ${day(rows[wi][0])}.${v.ex?' The last days are an example.':''}`,
+    tip:i=>({h:day(rows[i][0],{wd:1})+(isEx(i)?' (example)':''),r:[['var(--yours)',sg(rows[i][1]),'The list'],['var(--mkt)',rows[i][2]==null?NA:sg(rows[i][2]),L.ix.s,'thin']]}),
+    cap:`orange between the lines: the list leads. Blue: ${L.ix.w} does.`,
+    table:{head:['Close of','The list',L.ix.n],rows:rows.map((r,i)=>[day(r[0],{y:1})+(isEx(i)?' (example)':''),sg(r[1]),r[2]==null?NA:sg(r[2])]).reverse()},
     draw(w,g){
-      const sm=w<560,h=sm?272:Math.min(360,Math.max(280,innerHeight*.36)),l=sm?g+40:44,r=sm?g+66:92,t=10,b=sm?44:46;
+      const sm=w<560,h=sm?272:Math.min(360,Math.max(280,innerHeight*.36)),l=sm?g+40:44,r=sm?g+66:L.ix.own?98:92,t=10,b=sm?44:46;
       const x=i=>l+(w-l-r)*i/(n-1),y=q=>t+(h-t-b)*(hi-q)/(hi-lo);
       let s='';for(let q=Math.ceil(lo/5)*5;q<=hi;q+=5)s+=sm?H(0,w,y(q),q===0?'base':'grid')+T(g,y(q)-4,q===0?'0%':sg(q,0),'num'):H(l,w-r,y(q),q===0?'base':'grid')+T(l-8,y(q)+5,q===0?'0%':sg(q,0),'num','end');
       rows.forEach(([d],i)=>{if(i>5&&i<n-(sm?11:7)&&d.slice(0,7)!==rows[i-1][0].slice(0,7))s+=T(x(i),h-b+20,day(d),'','middle')});
@@ -112,7 +116,7 @@ function liveChart(v,L){
       s+=`<g class="note">${VL(gx,up,low,'stroke:var(--ink);stroke-width:1.75')}${[ya,ym].map(q=>H(gx-5,gx+5,q).replace('class="grid"',cap2())).join('')}${spots.c>=1?'':spots.L.map((q,i)=>T(spots.X,spots.Y+F-1+i*17,q,i?'n':'v',spots.an,i?'':`style="font-size:${F}px"`)).join('')}</g>`;
       const a=A.at(-1),m=M.filter(Boolean).at(-1);s+=tip(...m,'var(--mkt)')+tip(...a,'var(--yours)');
       const gap=18;let la=a[1],lb=m[1];if(Math.abs(la-lb)<gap){const c=(la+lb)/2,u=la<=lb?-1:1;la=c+u*gap/2;lb=c-u*gap/2}
-      s+=T(x(n-1)+10,la+5,'The list','v','start','style="fill:var(--yours-t)"')+T(x(n-1)+10,lb+5,'Nifty 500','n','start','style="font-size:15px;fill:var(--mkt-t);font-weight:600"')+'<g class="cur"></g>';
+      s+=T(x(n-1)+10,la+5,'The list','v','start','style="fill:var(--yours-t)"')+T(x(n-1)+10,lb+5,sm?L.ix.p:L.ix.s,'n','start','style="font-size:15px;fill:var(--mkt-t);font-weight:600"')+'<g class="cur"></g>';
       return{h,svg:s,x,top:t-6,bot:h-b,cur:i=>VL(x(i),t-6,h-b)+(rows[i][2]==null?'':tip(x(i),y(rows[i][2]),'var(--mkt)'))+tip(x(i),y(rows[i][1]),'var(--yours)')};
     }});
   const hd=el('h2','live-head',head+'.');host.prepend(hd);
