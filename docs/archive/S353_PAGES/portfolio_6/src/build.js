@@ -26,8 +26,8 @@ const first=`
         <p class="line-now" id="t-line">No share is past a selling line. <a href="#hold">See the 20</a></p></article>
       <article class="card work" data-f="P1 P2"><p class="how"><b>${SW('after')}Worked out</b> <span>January to September<span class="wide"> 2026</span></span></p>${two('+44.4%','The list','−7.7%','Nifty 500')}
         <p class="mo"><b>Ahead in eight of nine months.</b> Never recorded: counted from old prices, after they were known.</p></article>
-      <article class="card before night" data-f="P3 P2"><p class="how"><b>${SW('before')}Before the record</b> <span>2022 to 2025, worked out too</span></p>${two('+28%','The rule','+59%','Nifty 500')}
-        <p class="mo"><b>2025 alone: −27.9%, the index +6.7%.</b> A bad year, just before the record.<span class="wide"> Ahead of the Nifty 500 in 26 of 48 months.</span></p></article>
+      <article class="card before night" data-f="P3 P2"><p class="how"><b>${SW('before')}Before the record</b> <span>2022 to 2025, worked out too</span></p>${two('+28%','The rule','+61%','Nifty Total Market')}
+        <p class="mo"><b>2025 alone: −27.9%, the index +6.0%.</b> A bad year, just before the record.<span class="wide"> Ahead of the Nifty 500 in 26 of 48 months.</span></p></article>
     </div></div>
     <div data-f="P2 P3 P28"><p class="oldrule" id="t-old">All three: <b>earned under the old selling rule.</b></p>${fig('c-strip')}</div>
   </div></div>`;
@@ -141,9 +141,9 @@ const doubts=`
 <section id="doubts" class="zone deep tab-d only-tm" tabindex="-1" aria-label="Reasons to doubt"><div class="wrap">
     <div class="part full" id="years" data-f="P3" style="margin-block-start:var(--s7)">
       <p class="q asked">What happened in the years before?</p>
-      <h2 class="big">In 2025 the same rule lost 27.9%. The index gained 6.7%.</h2>
-      ${one('From 2022 to 2025 together it made 28%, the Nifty 500 59%.')}
-      ${side(sure('Worked out, not recorded.','The rules were chosen by people who had seen part of these years.'),'')}
+      <h2 class="big">In 2025 the same rule lost 27.9%. The index gained 6.0%.</h2>
+      ${one('From 2022 to 2025 together it made 28%, the Nifty Total Market 61%.')}
+      ${side(sure('Worked out, not recorded.','The rules were chosen by people who had seen part of these years.'),'<p class="fine wideonly"><b>Why another index here?</b> The years before stand against the Nifty Total Market, the 750 the list chooses from; the record stands against the Nifty 500. Over these years the two differ little: +61% and +59%.</p>')}
       ${fig('c-years',' pic')}
     </div>
     <div class="part" id="luck" data-f="P13">
@@ -164,7 +164,7 @@ const doubts=`
     </div>
     <div class="asks" role="group" aria-label="More reasons to doubt">
       <div class="withlink">${ask('check','P16 P34 P13','Can I check this?','Every price at which it bought or sold is the exchange’s close.',slimp('The random lists beside “Skill or luck?” come from the shares that passed the same filters, change as many shares and pay the same cost. January to September the list beat all 2,000; but the rules were settled when those months were known, so that proves nothing.')+say('Ten of the eleven months rebuild to 0.003 of a point; October is 0.2 points off, for a known reason. Of the 312 prices 13 are restated for a later split, bonus or demerger.')+say('January to August was worked out five times on the way: between +38.7% and +45.2%, now +44.2%.')+sure('Good to no point.','Bought one trading day earlier each month, the old rule made 24.6% a year instead of 18.5%.'),fig('c-exact'))}<p class="out"><a id="get-months" href="#check" download>Months (CSV) <svg class="ic"><use href="#i-down"/></svg></a><a id="get-trades" href="#check" download>Trades (CSV) <svg class="ic"><use href="#i-down"/></svg></a></p></div>
-      ${ask('most','P2 P3','Is it ahead in most months?','From November 2021 to December 2025 it was ahead in 18 of the first 25 months, then in 10 of the next 25.',say('Of these 50 months it was ahead in 28; in 2025 in 4 of 12. The longest run behind was 4 months.'),say('At 28 of 50, eight or nine of nine, as from January to September, comes one time in 23; none of two, as live, one time in five.'))}
+      ${ask('most','P2 P3','Is it ahead in most months?','From November 2021 to December 2025 it was ahead in 18 of the first 25 months, then in 10 of the next 25.',slimp('<b>Why another index for the years before?</b> They stand against the Nifty Total Market, the 750 the list chooses from; the record stands against the Nifty 500. Over these years the two differ little: +61% and +59%.')+say('Of these 50 months it was ahead in 28; in 2025 in 4 of 12. The longest run behind was 4 months.'),say('At 28 of 50, eight or nine of nine, as from January to September, comes one time in 23; none of two, as live, one time in five.'))}
       ${ask('alone','P6b','What if January’s list had been left alone?','To 30 September +6.6%, the rules +44.4%. Since then +7.7%, the rules +7.0%.',say('In 2023, 2024 and 2025 the list left alone did better than the rules, in 2022 worse. Of 49 one-year stretches the rules were ahead in 17.')+fine('The list left alone pays no cost and no yearly tax. Each year runs over a year from the first trading day, so its figures lie a little off the calendar years above.'),fig('c-alone'))}
       ${ask('tax','P11 P28','What does tax take?','₹20.80 of every ₹100 gained, not taken off here.',say('Every share it has sold was sold within a year. Gains taken that soon are taxed at 20%, with cess 20.8%, after losses are set off.'),fine('Section 196, Income-tax Act, 2025; 4% cess: Finance Act, 2026. Without surcharge. Not advice.'))}
     </div>

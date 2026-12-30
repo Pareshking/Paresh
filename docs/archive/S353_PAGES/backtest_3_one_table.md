@@ -36,7 +36,7 @@ The second span is **always the last three years**, good or bad, so nobody can c
 
 ## To settle by the statistician
 
-**Settled by the user, 30 December: "use the Nifty 500 everywhere".** It stands beside every result of the test; the approved columns for other indices (S343) stay beside it as extras (S369, 16).
+**The index beside a result: the one of the list that is tested** ([the rule](../../PAGE_MOVES.md), "Which index stands beside a figure"; user, 28 Nov and 30 Dec). The long history keeps the Nifty 500, named with its reason (S165).
 1. One base for every comparison: 27.1 (the site's day) or 26.7 (five days); never one against the other.
 2. Share of purchases that won: 48 of 100 of the 1,445 sold, or 49 of 1,465 with the 20 still held; the middle one -0.8 or -0.6.
 3. The present wait: 32 months from January 2024 (I), 26 months under the high (all), 16 months of losing ground (F): three true things; which one is said?

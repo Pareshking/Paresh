@@ -176,6 +176,21 @@ functionality in remaining pages"; S357). On every new page:
 - A small line inside a table row needs no touch when the row prints its figures and opens the full chart.
 - What answers to touch today, page by page, tried on the running site: [the list](archive/S353_PAGES/touch_today.md); the designers get this rule in step 4; step 8 tries each chart, on the phone too.
 
+## Which index stands beside a figure (S369, 16)
+
+User: "Market = Nifty Total Market, named" (20 Nov); "one market benchmark", with the Nifty 500 only where long history needs it (21 Nov); "it compares the results with nifty 500 instead of respective index" (28 Nov); "Because total market showing nifty 500 is wrong" (30 Dec).
+
+| Figure | Index |
+|---|---|
+| "The market" on every page, and a single share against it | Nifty Total Market |
+| A result of the Total Market list | Nifty Total Market |
+| A result of the Nifty 1000 list | NSE's own Nifty 1000 from 1 January 2027 (in our files since 16 November 2026 only); until then the Nifty Total Market, and it says so |
+| A result of the smaller companies | Nifty Microcap 250, the nearest there is: those companies are smaller still, and it says so |
+| Anything before 14 October 2021 | Nifty 500, named with the reason: the Nifty Total Market did not exist |
+| The recorded months of 2026 | Stay as recorded against the Nifty 500; the list's own index stands first, the recorded figure in the table |
+
+It follows the list that is chosen; there is no setting: a reader cannot pick the kinder index. The drawings made before 30 December show the Nifty 500; each is changed in its S371 round, every sentence with a figure of the index counted again.
+
 ## Where each page stands (dates of finishing)
 
 **Every mock-up with its pictures: [MOCKUPS](archive/MOCKUPS.md)** (user, 30 Dec: "save all the mockups on GitHub"). A page is added there when it is drawn; the picture of a page changes with the page.

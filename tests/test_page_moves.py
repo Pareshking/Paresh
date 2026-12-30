@@ -69,3 +69,11 @@ def test_a_short_cut_is_seen():
     assert _short_cuts({"Market": [d] * 8}, {"Market": [""] * 6}) == ["Market"]
     assert _short_cuts({"Market": [d] * 7 + [""]}, {"Market": [""] * 6}) == []
     assert _short_cuts({"Screener": [d] * 8}, {"Screener": [d] * 6}) == []
+
+
+def test_the_index_beside_a_figure_is_named():
+    """The rule the owner gave on 20, 21, 28 November and 30 December, which the new pages' designers were first not told."""
+    text = PAGE_MOVES.read_text(encoding="utf-8")
+    part = text.split("## Which index stands beside a figure")[1].split("\n## ")[0]
+    assert '| "The market" on every page, and a single share against it | Nifty Total Market |' in part
+    assert "| A result of the Total Market list | Nifty Total Market |" in part

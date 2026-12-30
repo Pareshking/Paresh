@@ -25,7 +25,7 @@ function strip(id,D,label,few){
   const n=D.length,first=few?59+Math.max(3,n)-n:0;
   fr(id,{n,near:true,read:'Read the strip month by month',label,
     tip:i=>{const o=D[i];return{h:M3(+o.m.slice(5)-1)+' '+o.m.slice(0,4)+(o.run?', '+(o.to||'to the 24th'):'')+', '+KIND[o.k]+': '+(+pt(o.x)===0?'level':(few?'':pt(o.x)+' points ')+(o.x>0?'ahead':'behind')),r:[[YO,sg(o.a),o.k==='B'?'the rule':'the list',KEY[o.k]],[MK,sg(o.b),'Nifty 500','ful']]}},
-    how:few?'one column is one month: orange, the list was ahead of the Nifty 500; blue, behind.':'one column is one month: orange, the list was ahead of the Nifty 500 by so many points; blue, behind. Under each year: the rule, then the Nifty 500.',
+    how:few?'one column is one month: orange, the list was ahead of the Nifty 500; blue, behind.':'one column is one month: orange, the list was ahead of the Nifty 500 by so many points; blue, behind. Under each year: the rule, then the Nifty Total Market.',
     table:{head:['Month','The list'+(few?'':' or rule'),'Nifty 500',...(few?[]:['Points ahead']),'Kind'],rows:D.map(o=>[mon(o.m,1),sg(o.a),sg(o.b),...(few?[]:[sp(o.x)]),KIND[o.k]]).reverse()},
     draw(w,g){const q=inks(),sm=w<760,L=sm?8:0,pad=sm?4:12,G=sm?6:14,nl=Math.max(3,few?n:D.filter(o=>o.k==='L').length),pl=sm?9:pad,P=(w-2*L-4*pad-2*pl-2*G)/(59+nl),a0=L,b0=a0+2*pad+50*P,c0=b0+G,d0=c0+2*pad+9*P,e0=d0+G,f0=w-L,pn=[[a0,b0],[c0,d0],[e0,f0]],X=i=>i<50?a0+pad+(i+.5)*P:i<59?c0+pad+(i-49.5)*P:e0+pl+(i-58.5)*P;
       const fun=w>=880?24:0,h0=sm?20:20,ph=sm?142:140,yr=few?(sm?22:28):(sm?58:28),top=fun,bot=top+h0+ph+yr,y=v=>top+h0+ph*(15.5-v)/30;let s=q.defs;
@@ -236,9 +236,9 @@ function below(){
 /* ================= 5. the years before ================= */
 function years(){
   const R=YR,n=4;
-  fr('c-years',{n,near:true,read:'Read the four years',label:R.map(r=>`${r[0]}: the rule ${sg(r[1])}, the Nifty 500 ${sg(r[2])}`).join('; ')+'.',
-    tip:i=>({h:R[i][0]+', worked out',r:[[YO,sg(R[i][1]),'the rule','hol'],[MK,sg(R[i][2]),'Nifty 500','ful']]}),how:'open, with a broken rim: the rule, worked out. Blue: the Nifty 500. <span class="wide">The picture ends before 2026, whose two parts are of another kind.</span>',
-    table:{head:['Year','The rule','Nifty 500'],rows:R.map(r=>[r[0],sg(r[1]),sg(r[2])])},
+  fr('c-years',{n,near:true,read:'Read the four years',label:R.map(r=>`${r[0]}: the rule ${sg(r[1])}, the Nifty Total Market ${sg(r[2])}`).join('; ')+'.',
+    tip:i=>({h:R[i][0]+', worked out',r:[[YO,sg(R[i][1]),'the rule','hol'],[MK,sg(R[i][2]),'Nifty Total Market','ful']]}),how:'open, with a broken rim: the rule, worked out. Blue: the Nifty Total Market. <span class="wide">The picture ends before 2026, whose two parts are of another kind.</span>',
+    table:{head:['Year','The rule','Nifty Total Market'],rows:R.map(r=>[r[0],sg(r[1]),sg(r[2])])},
     draw(w,g){const q=inks(),sm=w<620,h=sm?285:350,l=sm?g:48,rb=sm?g+50:170,cw=(w-l-rb)/4,t=26,b=26,y=v=>t+(h-t-b)*(58-v)/(sm?103:99),x=i=>l+cw*(i+.5),bw=Math.min(84,cw*(sm?.38:.36));let s=q.defs+`<rect class="softbox" x="${(x(3)-cw/2+2).toFixed(1)}" y="0" width="${(cw-4).toFixed(1)}" height="${h}" rx="4"/>`;
       [40,20,0,-20].forEach(v=>s+=H(l,l+4*cw,y(v),v?'grid':'base')+(sm?(v>0?T(l,y(v)-4,sg(v,0),'ax num'):''):T(l-8,y(v)+5,v?sg(v,0):'0%','ax num','end')));
       R.forEach((r,i)=>{const bad=i===3;[[r[1],'y','B',x(i)-bw-2],[r[2],'m','L',x(i)+2]].forEach(([v,wh,k,X],j)=>{s+=q.b(X,Math.min(y(0),y(v)),bw,Math.max(2,Math.abs(y(v)-y(0))),wh,k)+T(X+bw/2+(j?2:bad&&sm?8:-2),sm&&j&&!bad?y(0)+17:sm&&!j&&!i?y(0)-7:v<0?y(v)+(bad?26:18):y(v)-7-(!sm&&cw<150&&!j&&v<r[2]&&v>0?18:0),sg(v),(wh==='y'?'y':'b')+' num'+(bad&&!j?' xl':sm?'':' fb'),'middle',`style="${HALO(4)}"`)});s+=T(x(i),h-8,r[0],bad?'v':'n','middle',bad?'':'style="font-size:15px"')});
