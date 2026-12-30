@@ -1,0 +1,29 @@
+# other.py : the page on other data. Six copies of the page with other facts; prints the sentences that must turn with them (read them), and stops if one copy breaks
+import subprocess,json,sys
+src=open('../backtest.html').read();i=src.index('const DATA=')+11;j=src.index('};\n',i)+1;load=lambda:json.loads(src[i:j].replace('<\\/','</'))
+def behind(D):
+    r=D['R']['jan'];r['pairs']=[[11.0,13.2],[9.0,11.8],[6.0,10.7]];r['times']=[.6,.1,8];r['gave']['stayed'],r['gave']['gave_up']=10.1,11.9;r['near'][0],r['near'][1]=-.8,-.7;r['near'][4],r['near'][5]=-.9,.4;r['near'][6]=1;r['bl']['first half']=[12,13.4];r['bl']['second half']=[10,13.1];r['m12']=[-3,1.9];r['ahead']=[150,329,12];r['tax']=9.0
+def deep(D):
+    for r in D['R'].values():r['deep'].update(pct=81.4,whole=None,months=None);r['worst']=['2001-03',-12.0];r['spells']=0;r['lastfall'].update(whole=None);r['st'].update(late=[0,146],long=[3,76],spells=[0,0],behind=0);r['waits']=[];r['own']=r['own'][:1]
+def nocash(D):
+    J=D['J'];J['cash']['runs']=[];J['ch'].update(ten=0,market=0)
+    for r in D['lists']:r[1]=min(r[1],9.0)
+def nores(D):
+    for s in D['sets']:
+        if s['name'] in('Middle exit','Until December 2026'):[s.pop(k,None) for k in('y','me','years','ob','os','lb','ls')]
+    D['chg']=[c for c in D['chg'] if c[0] not in('stocks: 10','months: 6')]
+def passes(D):
+    for c in D['chg']:
+        if c[0] in('stocks: 10','buy: above 100-day'):c[1],c[2],c[3],c[7],c[8]=2.4,1.9,'passes',96,93
+    D['J']['ch']['pass']=2
+def later(D):D['F']['last']='2027-01-29';D['w'][-1]='2027-01-29';D['months'].append(['2027-01',1.0,2.0,3.0]);D['years'].append([2027,1,1.0,2.0,3.0,0,-2.0,3.1,-1.0]);D['lists'].append(['2027-01-29',*D['lists'][-1][1:]])
+K=['last-wide','last-long','two-years','h1','deep','fall-h','fall-1','often','own-t','nine-s','cash-s','cash-1','years-h','still-h','still-1','still-2','still-3','few','gave','near-s','near-1','halves-s','start-h','start-1','spells','roll-1','tax-h','chg-h','chg-1','chg-2','tries-s','found-t','luck-h','m30-h']
+base=open('../tmp/dump.json').read()
+for n in sys.argv[1:] or ['behind','deep','nocash','nores','passes','later']:
+    D=load();globals()[n](D);open('../tmp/other.html','w').write(src[:i]+json.dumps(D,ensure_ascii=False).replace('</','<\\/')+src[j:])
+    r=subprocess.run(['node','dump.js','../tmp/other.html'],capture_output=True,text=True);d=json.load(open('../tmp/dump.json'));ok=json.loads(base);open('../tmp/dump.json','w').write(base);print('\n#####',n,r.stdout.strip()[-120:],r.stderr[-400:])
+    for k in K:
+        if d['jan']['slots'][k]!=ok['jan']['slots'][k]:print('  ',k,'::',d['jan']['slots'][k])
+        if n=='deep' and d['old']['slots'][k]!=ok['old']['slots'][k]:print('   old',k,'::',d['old']['slots'][k])
+    for k in ('stocks: 10','months: 6','set: Middle exit','set: Until December 2026'):
+        if d['tool'].get(k)!=ok['tool'].get(k):print('   TOOL',k,'::',(d['tool'].get(k) or '-')[:420])

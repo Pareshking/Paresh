@@ -1,7 +1,9 @@
 """Every share's name on the page against the exchange's own files. Writes names.json (code -> name, where it stands) and prints the count.
-A name written by hand or from memory is used only when the same name stands in one of the files; otherwise the code stands."""
+A name written by hand or from memory is used only when the same name stands in one of the files; otherwise the code stands.
+For a code that stands in none of the exchange's present files the repository's own two lists are read: the companies of the index before 2010, matched to their codes (nse_index_rebuild/pre2010/names.csv), and the companies that left later (data/reference/historical_industries.csv)."""
 import csv, json, re, datetime as dt
 S='/tmp/claude-0/s/737984279691/scratchpad/'; W=S+'studio/work/'; R=S+'btpage/data/reference/nse/'
+REPO='/home/user/Paresh/'
 rows=lambda f:list(csv.reader(open(R+f,encoding='utf-8-sig',errors='replace').read().splitlines()))[1:]
 now={r[0].strip():r[1].strip() for r in rows('equity_l.csv')}
 day=lambda t:dt.datetime.strptime(t.strip().title(),'%d-%b-%Y').date().isoformat()
@@ -9,7 +11,7 @@ nc=[(r[0].strip(),r[1].strip(),r[2].strip(),day(r[3])) for r in rows('namechange
 sc=[(r[0].strip(),r[1].strip(),r[2].strip()) for r in rows('symbolchange.csv') if len(r)>2]
 renamed={}; [renamed.setdefault(s,[]).append((d,o,n)) for s,o,n,d in sorted(nc,key=lambda r:r[3])]
 moved={o:(n,w) for n,o,w in sc}; came={w:(n,o) for n,o,w in sc}
-SMALL={'and','of','the','&','for'}; KEEP={'ABB','BEML','BHEL','ITC','SRF','MRF','CRISIL','JSW','DLF','GMR','NCC','IRB','ICICI','HDFC','IDBI','IDFC','TVS','KEC','BPCL','HMT','NIIT','ACC','CESC','MMTC','NMDC','NTPC','SKF','UTV','IFCI','PTC','RPG','KSB','CMC','GTL','PSL','SREI','BASF','ESAB','FAG','NHPC','LIC','VST','UPL','JK','JB','BGR','3M','TNPL','GHCL','DCM','DCW','EID','EIH','PVR','RCF','GVK','HCL','BLB','IG','KCP','KPIT','KPR','LT','MM','NRB','OCL','PI','SKS','SJVN','TTK','VIP','WNS','ZF','HEG','IPCA','IDI','BSL','IVRCL','HLV'}
+SMALL={'and','of','the','&','for'}; KEEP={'ABB','IBP','BEML','BHEL','ITC','SRF','MRF','CRISIL','JSW','DLF','GMR','NCC','IRB','ICICI','HDFC','IDBI','IDFC','TVS','KEC','BPCL','HMT','NIIT','ACC','CESC','MMTC','NMDC','NTPC','SKF','UTV','IFCI','PTC','RPG','KSB','CMC','GTL','PSL','SREI','BASF','ESAB','FAG','NHPC','LIC','VST','UPL','JK','JB','BGR','3M','TNPL','GHCL','DCM','DCW','EID','EIH','PVR','RCF','GVK','HCL','BLB','IG','KCP','KPIT','KPR','LT','MM','NRB','OCL','PI','SKS','SJVN','TTK','VIP','WNS','ZF','HEG','IPCA','IDI','BSL','IVRCL','HLV'}
 def tidy(n):
     n=re.sub(r'\s+',' ',n.replace('.',' ')).strip()
     n=re.sub(r'\s*\(?\b(limited|ltd)\b\)?\s*$','',n,flags=re.I); n=re.sub(r'\s*\((india|i)\)\s*$','',n,flags=re.I); n=re.sub(r'\s+(company|co)$','',n,flags=re.I).strip(' ,-&')
@@ -32,6 +34,16 @@ def exchange(c,when,seen=()):
     if c in moved: return (exchange(moved[c][1],when,(*seen,c))[0] if moved[c][1] not in seen else None) or moved[c][0],'symbolchange'
     if c in came: return came[c][0],'symbolchange'
     return None,None
+def gone_names():
+    """code -> (name, file) from the repository's lists of companies that are gone; what is written behind a name there ("Erstwhile", "Delisted", "Merged", "Sus") is a remark, not the name"""
+    o={}
+    for r in csv.DictReader(open(REPO+'data/reference/historical_industries.csv',encoding='utf-8-sig')):
+        if r['NSE_SYMBOL'].strip(): o[r['NSE_SYMBOL'].strip()]=(r['COMPANY_NAME'],'historical_industries.csv')
+    for r in csv.DictReader(open(REPO+'nse_index_rebuild/pre2010/names.csv',encoding='utf-8-sig')):
+        for c in r['nse_tickers'].split(): o.setdefault(c,(r['name'],'pre2010/names.csv'))
+    clean=lambda n:re.sub(r'\s*\(?erstwhile\)?\s*$','',re.sub(r'\s*-\s*(sus|suspended|delisted|merged|erstwhile)\.?\s*$','',n.replace('*','').strip(),flags=re.I),flags=re.I).strip()
+    return {c:(clean(n),f) for c,(n,f) in o.items()}
+GONE=gone_names()
 bs=W+'bt_statistician/'; J=lambda f:json.load(open(f))
 bu=J(bs+'b12_purchases.json')['rows']; ls=J(bs+'b16_lists.json')['rows']; wt=J(bs+'b11_waits.json')['all_60']; tr=J(S+'studio/bt_step2/data2/3_trades.json')['trades']
 codes=sorted({r[0] for r in bu}|{x[0] for r in ls for x in r[2]}|{r[1] for r in wt}|{x for t in tr for x in (t[-1] or [])})
@@ -43,7 +55,7 @@ for f in ('bt_layout_1/src/names.py',):
     hand|=dict(x.split(' ',1) for x in re.search('H="""(.*?)"""',open(W+f).read(),re.S)[1].split('|'))
 src3=open(W+'bt_layout_3/src/data.py').read(); hand={**dict(a.split('=',1) for a in re.search("'''(.*?)'''",src3,re.S)[1].split('|')),**hand}
 FIX={'TMPV':'Tata Motors (cars)','TATAMOTORS':'Tata Motors (cars)','TMCV':'Tata Motors (trucks)'}
-out={}; left=[]; ok=[]; other=[]
+out={}; repo=[]; left=[]; ok=[]; other=[]
 for c in codes:
     e,where=exchange(c,last.get(c,'2026-11-30')); h=hand.get(c)
     if c in FIX: out[c]=[FIX[c],'as told: TMPV and the old TATAMOTORS are the cars, TMCV the trucks']; continue
@@ -56,10 +68,11 @@ for c in codes:
     if h and h.upper()!=c:
         s=stands(h)
         if s: out[c]=[tidy(s) if len(tidy(s))<34 else h,'by name: '+s]; ok.append((c,h,s)); continue
+    if c in GONE: out[c]=[tidy(GONE[c][0]).replace('I T C ','ITC ').replace('Ceat','CEAT').replace('Ltd DVR','DVR'),GONE[c][1]]; repo.append((c,out[c][0])); continue
     out[c]=[c,'in none of the files: the code stands']; left.append(c)
 json.dump(out,open('names.json','w'),ensure_ascii=False,indent=0)
 gone=[c for c in codes if c not in SITE]
 print(len(codes),'codes;',len(hand),'names had been written by hand or from memory')
 print('hand names on this page',len(ok)+len(other)+sum(1 for c in left if c in hand),': stand in the files',len(ok),', the files say otherwise',len(other),', in none, the code stands',len(left))
-print('OTHER',other); print('CODE',left)
+print('from the lists of companies that are gone',len(repo),repo); print('OTHER',other); print('CODE',left)
 if __name__=='__main__': print([ (c,out[c][0]) for c in gone if out[c][0]!=c][:400])

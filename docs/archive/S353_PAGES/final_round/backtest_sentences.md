@@ -1,37 +1,30 @@
-# Backtest: sentences typed by hand, and the opposite case (30 December 2026)
-Seen on six copies with changed data (`bt_x/sp_*.html`, `spoil.py`, `spoil2.py`) and in `say.js`, `pics.js`, `tool.js`, `backtest.body.html`. "Copy" = I saw it print the wrong words.
+# Backtest: what still hangs on the hand (30 December 2026, after the repair)
+Nearly all of the first list is a rule in the page's script now (`say.js`, `pics.js`, `tool.js`); seen on six copies with other data (`src/other.py`: behind the index, a fall that is not whole, no month in cash, sets and changes without a result, changes that pass, prices to January 2027). `data.py` stops when a figure differs from the approved one: in January its expected figures must be set anew.
 
-## Wrong as soon as the data change
-| Where · words | Hangs on | The opposite |
-|---|---|---|
-| Falls · "from March 2000 to September 2001, and was whole again in January 2005" | deepest fall's dates | Copy, new deepest fall of 72%: the old dates stay under it |
-| Falls · "The last fall took .., from September 2024 to March 2026; after .. months it was whole again" | last fall, its low, its end | Copy: "72% ... after 30 months it was whole again", while the table says "not yet". "Whole on {date}" / "not whole yet" |
-| Cash · "By the end of September 2008 two fifths were already lost; in March 2020 the whole fall came first"; "Cash came twice, and late"; "+40.0% and +41.5%"; the Spared / Missed picture | months with a fifth in cash | Copy, no month in cash: "No. It was never a fifth in cash", then "At 0 of 330 month ends ... at most 0% in June 1999", and all the old sentences. Hide the fold's body |
-| Years · 1999 and 2026 are the only part years | years in the data | Copy, January 2027 added: "In 8 of 27 whole years ... last in 2027": one month counts as a year. Part = fewer than 12 months |
-| Months · squares to 2026 (`y<2027`), "329 months" | months | Copy: 2027 has no row; "331 months, 203, 126" do not add up |
-| Long line, falls, lead · last day fixed (`T1`), "to November 2026", "30 November 2026" (10 places), "27 years", "three years" from 1 December 2023 | last day | Copy: the line's reading says 26.7% a year, every sentence 27.1% |
-| Momentum 30 · "A ready-made list ... was level with the market" | 16.9 against 16.5 | Copy, 12.0 against 16.5: still "level". Needs "behind the market" |
-| Tool · "“Best mix” is practice, on paper. It was picked from many mixes" | any set without a result | Copy, Middle exit without a result: it gets Best mix's words |
-| Tool · a change without a row | a test that is missing | Copy: the script stops, the answer before it stays on the screen. "Not tested." |
-| Tool · "Inside the striped band it says nothing" | return only | Copy, a change that passes: under "Better, on paper." |
-| Lead by start year · "points a year ahead, on average" | sign | Copy: "−15.1 points a year ahead" |
-| Sum · "₹.. crore" | under one crore | Copy: "₹0.17 crore": lakh |
+## Now by rule
+All dates of the falls and "not whole again yet"; months in cash, Spared and Missed (gone when there are none); part years; last day and all "to November 2026"; months and squares; Momentum 30 behind, level or ahead; "No result here", "Not tested."; the striped band; the sign of the lead by start year; lakh or crore; the first six months; near and far from the record and whether it is clear; "about 15 points" (the spread of the last 36 months); two years; bad spells and single months; no start at a loss; the calendar's chance; all seven measures; five blocks; orders by number; did selling help (two tests, five answers); the best tenth; the twenty worst; four of one idea; none passed; dividends; the counts of gaps, checks and ideas.
 
-## True today, no branch
-| Where · words | Hangs on |
-|---|---|
-| Line · "opened only in December 2026", "the rules were put together on these years", "The first six months alone made" | rule shown; before or after tax |
-| Strong shares · "+1.7", "0.0", 193, 136, "1.1 against 0.6", "too small to tell", "they were level", "helped before 2010 and hurt afterwards" | difference and its error |
-| Still · "About 15 points a year either way" (my count: 14 from these 36 months, 18 from all 329) | spread of the gap |
-| Two years · "+32.4%", "+24.4%", "+1.9%", "Two years, two answers" | last twelve months |
-| Start · "five bad spells and one single month"; "55 months"; "After five years no start stood at a loss"; "27, nine and five spans" | starts |
-| Calendar · "No pattern that chance could not make" · Risk · all seven rows, "25.4%, 23.7%" · Five blocks · all ten figures | the run |
-| Luck · "Among ten thousand"; "strong shares were known to have led" | count of tries |
-| Orders · bars by number of orders, "Only four of the 16", "After the bad months: the loss was there before", "January 2025: 30 orders, −16.0%" | the run |
-| Selling · "It cannot be told ... in either half"; "the mark lies inside it both times" | both differences inside their band: test it |
-| Purchases · "The best tenth gave nearly all the gain" | 96 of 100 points net; 61 of all gains |
-| Before you change · "The twenty that looked worst stayed among the worst"; "Four of the ten are one idea"; "The 165"; "none passed" in the last fold | the changes |
-| Dividends · 31.9, 17.1 · Months of rise and fall · 148, 97, 84 with their averages · Starts at a loss · six counts | checked by `data.py` at the build or typed there |
-| Trust · "Three gaps are open", "Five checked, three soft spots, two not checked", "Twelve ideas: ..." | the lists under them: count them |
+## Typed by hand: look at these when the run changes
+| Where | Today's words | Hangs on | The opposite, or none |
+|---|---|---|---|
+| Long line, Luck | "opened only in December 2026", "the rules were put together on these years" | history of the work | stays true; a new rule needs its own words |
+| Head | "The selling rule was picked on this same history" · until December: "These rules were settled while this history was on the screen" | how the rule was found | "The rule was fixed before these years were looked at" |
+| Beside the line | "The page before this one said 24.6%. Here ... 23.5%" | two runs of December 2026 | take it out when nobody knows the old page |
+| How often | "2011 is not counted apart" (by rule); the nine falls' names "2000-01" to "2024-25" | `data.py`, list of nine | a tenth fall needs a name |
+| Halves | "Before March 2013", "Before 2010", "Before 2020" | chosen cuts | stay; the last year may get a cut of its own |
+| Cash, folded picture | its two windows: 2008 to 2009, and 2020 | the two times it held cash | a third time needs a window; none: the fold says "It was never a fifth in cash" |
+| 200-day average | "helped before 2010 and hurt afterwards" / "did not help, before 2010 or since" (both by rule) | the change "sell all while the index is below" | helped in both: "helped before 2010 and since; it is not tested as a rule of its own" |
+| Luck | "About ten thousand is how many we have tried"; "strong shares were known to have led" | the count of tries | the count of the register; the second stays |
+| Costs | "Of the 0.3% ... about 0.22 are fees and taxes" | rates of 2026 | new rates, new figure |
+| Taxes | "Today's tax rates in every year" | the law | stays; the rates stand in the run |
+| Purchases | "in January 2027", "It is run again in January 2027" (5 places) | the date of the next run | after the run: take out, or the next date |
+| Earlier tests | twelve ideas with their figures (18.8% to 27.5%) | tests of 28 November 2026 | stay as dated notes |
+| Weights | "15.4% ... 15.3%", "NSE's and MSCI's indices use 6 and 12 months", "Over these 27 years" | a test of 8 November 2026; their methods | as dated notes; new methods, new words |
+| Ten checks | "Checked", "Soft spot", "Not checked", with their reasons | the work itself | change the word; the counts follow |
+| Blind | "NSE's Nifty Total Market began only in October 2021" | history | stays |
+| Page title | "27 years of past prices" | first and last day | 28 from July 2027 |
+| Trust | the three gaps and their sentences | the work itself | take one out: heading counts "Two gaps are open"; none: "As far as we can check it." |
+| Guide's 37% | "belongs to another list and a shorter time" | the Guide | goes when the Guide's figure goes |
 
-**Right in the opposite case:** headline, "In {n} of {n} years", "Leaving paid" / "Staying paid", "did better than most afterwards", "More / Less is left", "Better, on paper."
+## Words chosen here, for the owner's eye
+"Behind in both." (one side just at the line: 8, 9 or 10 of 100; ten changes and the rules until December) · "Nothing speaks for it: behind in both, clearly since 2010." · "Not clear" for "No clear difference" · "Just at the line" · "One rule more:" and "One rule changed:" · "Rules from January 2027. Not counted yet for the rules until December 2026."

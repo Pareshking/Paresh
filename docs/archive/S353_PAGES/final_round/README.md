@@ -29,3 +29,5 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | Stock page | A heading for years; ITC's 2017 label over one year; the words "8.4 crore shares"; the second sentence of the fold; the sums of part 4 told four times |
 
 **Stock page, finished 31 Dec 01:00:** the seven special cases of the approved table are drawn (addresses in `stock_repaired.md`), and its figure check now has one right value for every figure: 68,246 of 68,456 changed last digits are caught; the rest are roundings and days with equal figures.
+
+**Backtest, for the owner** (asked with its last checks, not before): "Gain and pain by number of shares" stands in a fold of the answer; a new verdict "Behind in both."; "Did selling help?" says "One test says yes, one cannot tell"; the head begins "On paper, no real money."; two lines under the pairs (the deepest fall; other buying days) and a third file are new; the cost of each month's orders is approved but not held.
