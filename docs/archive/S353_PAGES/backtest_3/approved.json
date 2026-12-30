@@ -950,7 +950,7 @@
    "After tax the rules would have kept 23.2% a year, the Nifty 500 12.7%.",
    "₹1 lakh would have become ₹3.1 crore after tax, in the index ₹26 lakh.",
    "Since 2010: 19.9% and 10.0%. The old rules: 16.3%.",
-   "If each sale and its purchase cost 1.0% instead of 0.3%, 25.9% a year would remain before tax, 22.2% after."
+   "If each sale and its purchase had cost 1.0% instead of 0.3% since 2010, about 2 points a year less would have remained since then, before tax."
   ],
   "figures": [
    [
@@ -1009,7 +1009,8 @@
   "never": [
    "After tax beside before tax in one picture.",
    "The last three years after tax: the tax paid in April 2024 belongs to gains before the span; not run for a new start.",
-   "'Tax takes 57 of every ₹100': most of it is growth lost on the way."
+   "'Tax takes 57 of every ₹100': most of it is growth lost on the way.",
+   "'25.9% instead of 27.1% since 1999' without 'since 2010' at the cost: before 2010 both runs pay 1 to 3% (found by the ideas' statistician, 30 December)."
   ],
   "series": "b9_after_tax.json (week, january_rules_after_tax, nifty500_after_tax_if_sold_that_week, rules_until_december_2026_after_tax)",
   "open_or_folded": "open, one line and a switch"
