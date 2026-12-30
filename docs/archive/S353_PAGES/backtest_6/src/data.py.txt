@@ -88,6 +88,8 @@ F['last']=LAST; F['tries']=ap('B0','sets of rules tried, about'); F['ixfall']={'
 F['ixlakh']=[round(L[-1][3]/100,2),round(T[-1][2]/100,2)]; assert [round(x) for x in F['ixlakh']]==[ap('B1','₹ lakh from ₹1 lakh, Nifty 500'),ap('B9','₹ lakh from ₹1 lakh, Nifty 500')]
 F['ixtax']=[ap('B9','Nifty 500 after tax'),ap('B9','January rules / Nifty 500 / old rules','',1)]; F['all10']=ap('B7','whole list held equally','',2); F['eq']=[15.5,10.9]; F['fund']=[15.5,15.9,14.7]; F['m30']=[N['momentum30']['since August 2020'],N['momentum30']['last three years']]; F['diff']=679
 J_={}
+sl=O['luck']['sales']; q0=(RR['old']['pairs'][0][0]-sl['start'])/sl['step']; assert q0==int(q0) and sum(sl['counts'])==sl['tries'],q0 # the old rule's return lies on the edge of a bar, so the tries that did better can be counted
+sl['ahead_of_the_old']=int(sum(sl['counts'][int(q0):])); assert sl['ahead_of_the_old']==141,sl['ahead_of_the_old']
 J_['mean5']=26.7 # approved.json B13: 20 shares, average of five buying days
 J_['ruler']=N['buying_day_ruler']; J_['days']=[57.5,70.4]; dy=[q[1] for q in O['days']]; assert [min(dy),max(dy)]==J_['ruler'] and [-max(q[2] for q in O['days']),-min(q[2] for q in O['days'])]==J_['days']
 J_['costs']=N['costs']['since 2010']; J_['fresh']=[N['same_rules_same_start_end_2009']['page before'],N['same_rules_same_start_end_2009']['here']]; J_['own10']=[SET['Live rules']['before_2010'],SET['Live rules']['since_2010']]

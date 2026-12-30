@@ -1,16 +1,18 @@
-# Backtest: what still hangs on the hand (30 December 2026, after the repair)
+# Backtest: what still hangs on the hand (31 December 2026, after the second reading)
 Nearly all of the first list is a rule in the page's script now (`say.js`, `pics.js`, `tool.js`); seen on six copies with other data (`src/other.py`: behind the index, a fall that is not whole, no month in cash, sets and changes without a result, changes that pass, prices to January 2027). `data.py` stops when a figure differs from the approved one: in January its expected figures must be set anew.
 
 ## Now by rule
-All dates of the falls and "not whole again yet"; months in cash, Spared and Missed (gone when there are none); part years; last day and all "to November 2026"; months and squares; Momentum 30 behind, level or ahead; "No result here", "Not tested."; the striped band; the sign of the lead by start year; lakh or crore; the first six months; near and far from the record and whether it is clear; "about 15 points" (the spread of the last 36 months); two years; bad spells and single months; no start at a loss; the calendar's chance; all seven measures; five blocks; orders by number; did selling help (two tests, five answers); the best tenth; the twenty worst; four of one idea; none passed; dividends; the counts of gaps, checks and ideas.
+All dates of the falls and "not whole again yet"; months in cash, Spared and Missed (gone when there are none); part years; last day and all "to November 2026"; months and squares; Momentum 30 behind, level or ahead; "No result here", "Not tested."; the striped band; the sign of the lead by start year; lakh or crore; the first six months; near and far from the record and whether it is clear; "about 15 points" (the spread of the last 36 months); two years; bad spells and single months; no start at a loss; the calendar's chance; all seven measures; five blocks; orders by number; did selling help (two tests and the rule until December); the verdict of a change, one rule for all; the best tenth; the twenty worst; four of one idea; none better; dividends; the counts of gaps, checks and ideas.
 
 ## Typed by hand: look at these when the run changes
 | Where | Today's words | Hangs on | The opposite, or none |
 |---|---|---|---|
 | Long line, Luck | "opened only in December 2026", "the rules were put together on these years" | history of the work | stays true; a new rule needs its own words |
-| Head | "The selling rule was picked on this same history" · until December: "These rules were settled while this history was on the screen" | how the rule was found | "The rule was fixed before these years were looked at" |
+| Head | "The selling rule was picked on this same history" · until December: "These rules were settled with the years since 2010 on the screen ... the years before were opened only in December 2026" | how the rule was found | "The rule was fixed before these years were looked at" |
 | Beside the line | "The page before this one said 24.6%. Here ... 23.5%" | two runs of December 2026 | take it out when nobody knows the old page |
 | How often | "2011 is not counted apart" (by rule); the nine falls' names "2000-01" to "2024-25" | `data.py`, list of nine | a tenth fall needs a name |
+| Did selling help | "The selling rule was picked on these same years", "the rule until December ... sold more often" (141 and 24.0% are counted) | how the rule was found | another selling rule needs its own words; fewer than 25 of 500: the clause goes by itself |
+| "Better" | "also at double costs and on four of five buying days" | the test's own demand | another demand, other words |
 | Halves | "Before March 2013", "Before 2010", "Before 2020" | chosen cuts | stay; the last year may get a cut of its own |
 | Cash, folded picture | its two windows: 2008 to 2009, and 2020 | the two times it held cash | a third time needs a window; none: the fold says "It was never a fifth in cash" |
 | 200-day average | "helped before 2010 and hurt afterwards" / "did not help, before 2010 or since" (both by rule) | the change "sell all while the index is below" | helped in both: "helped before 2010 and since; it is not tested as a rule of its own" |
@@ -27,4 +29,4 @@ All dates of the falls and "not whole again yet"; months in cash, Spared and Mis
 | Guide's 37% | "belongs to another list and a shorter time" | the Guide | goes when the Guide's figure goes |
 
 ## Words chosen here, for the owner's eye
-"Behind in both." (one side just at the line: 8, 9 or 10 of 100; ten changes and the rules until December) · "Nothing speaks for it: behind in both, clearly since 2010." · "Not clear" for "No clear difference" · "Just at the line" · "One rule more:" and "One rule changed:" · "Rules from January 2027. Not counted yet for the rules until December 2026."
+"90 or more in both parts (the upright line): 'Better, on paper'. 10 or fewer in both: 'Worse'. Everything else: 'Cannot tell'." · "Behind in both parts, not clearly." · "Behind in both parts: ahead in 10 or fewer of 100 each, before 2010 only just." · "'Cannot tell' does not mean 'equal': falls and orders can differ a lot." · at the bars: "Not clear", "Just at the line" · "The rule as it stands" · "no longer sold for its distance", "for its place", "below an average" · "the rule, day by day" · "Luck leaves far more room." · "One rule more:", "One rule changed:" · "Rules from January 2027. Not counted yet for the rules until December 2026."

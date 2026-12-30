@@ -20,7 +20,7 @@ def count(old):
     lk=lambda v:rd(v/100,1) if v>=99.5 else r0(v)
     # money: 100 at the start is one lakh, so the last value over 100 is lakhs
     E['lakh']=['1',lk(L[-1]/100),lk(I[-1]/100),'27']
-    E['fall-1']=[deep,T['peak'][:4],T['low'][:4],T['back'][:4],'500','68'];E['fall-h']=[whole];left=str(int(round(100+T['pct']+(.05 if False else 0)))*1000);E['sum']=['2000',left]
+    E['fall-1']=[deep,T['peak'][:4],T['low'][:4],T['back'][:4],'500','68'];E['fall-h']=[whole];left=str(int((100+T['pct'])*2+.5)*500);E['sum']=['2000',left]
     # falls of a fifth or more by week ends: from the last week at the high to the week that is back at it
     def falls(v):
         out=[];top=v[0];ti=0;lo=v[0];li=0
