@@ -32,22 +32,22 @@
 | 7 | **Mended.** The answer comes to the upper edge when its line has left the screen; nothing moves (52 touches, `check_far.js`). The sentence stays under the picture: the line above already shows both parts of the first share |
 | 8 | **Mended.** Gains above, losses below |
 | 9 | as 3 and 10 |
-| 10 | **Mended**, all seven. October: "a later check of its prices gives that much more, and a recorded month is not changed" |
+| 10 | **Mended.** "Combined" and "Best mix" now say what they are: an older portfolio; a try-out from January. October: "a later check of its prices gives that much more, and a recorded month is not changed" |
 | 11 | Small figures: **mended**, the market's blue key before the second. "6.0" beside +3.0 and −2.9: **not a fault**, rounded from the exact figures |
 | 12 | Heads at 768, words over the rim and "+44.4%" on its line at 320: **mended**. Told twice: below |
 
 ## Also mended
-A part without figures says so in its place and all others are drawn (before: the page stopped). A new company name in capitals no longer stops the build. Changed codes: none of the 16 is in this page's trades or holdings. The `p.slim` theme fault is gone.
+A part without figures says so in its place and all others are drawn. A new company name in capitals no longer stops the build. Changed codes: none of the 16 is in this page's trades or holdings. The `p.slim` theme fault is gone.
 
 ## For the owner
 1. October's fall stands in the line, the bars and the next fold: join them?
 2. Computer: "Large sectors it does not hold" beside a fold of nearly that name.
-3. The phone page grew from 11,290 to about 11,700 px, by the sentences decided here.
+3. The phone page is 11,695 px long (was 11,290).
 
 ## Checks on the last build
-%%CHECKS%%
+(22:46 IST) Figures 7,042, dates 1,830, 51 sentences: 0 wrong; 25 of 25 planted errors found. Example days 2,590: 0 wrong; 16 of 16. Turned-round and missing data: 9 pages, 0 faults. Touch 0 faulty; tall pictures 52, 0. Seven widths, 62 pages: 0. Jump 0 in 9,561 readings; press 33, 0 moved; theme 0.
 
-**Changed in the checks:** `check_days.js` expects the new words and January's two days, and holds "To December" in all views. New and stricter: the foot of each list, lapsed words, next check, shares past the line; ten and two more planted errors.
+**Changed in the checks:** `check_days.js` expects the new words and January's two days. New: foot of each list, lapsed words, next check, shares past the line, the label at Sigma (my first one lay on the next bar; seen only in the picture).
 
 ## Not checked
 The random lists, 18.5 and 24.6% a year and their period (statistician's words), the cause of October's 0.2 (from our own records), a real phone, Safari, a screen reader, print. The sentences of B are still typed: with January's data they would be wrong until the builder fills them.

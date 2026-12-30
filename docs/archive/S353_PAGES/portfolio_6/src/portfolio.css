@@ -26,7 +26,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 /* today, December so far, below its high: the live result of this evening */
 .now{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 .75rem;border-block-start:1px solid var(--hair);margin-block-start:.4rem;padding-block-start:.35rem;line-height:1.25}
 .now>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-items:end}.now dt{color:var(--ink2);font-size:var(--f-note)}
-.now dd{white-space:nowrap;font-size:var(--f-body)}.now dd b{margin-inline-end:.45rem}.now dd span{color:var(--ink2)}
+.now dd{white-space:nowrap;font-size:var(--f-body)}.now dd b{margin-inline-end:.45rem}.now dd span{color:var(--ink2)}.now dd .key{inline-size:.65em;margin-inline-end:.22em}
 .line-now{font-size:var(--f-plain);line-height:1.3;margin-block-start:.2rem}
 .line-now a,.inl{position:relative;font-weight:var(--w-name);text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2);white-space:nowrap}
 .line-now a::after,.inl::after{content:"";position:absolute;inset:-.75rem -.5rem}
@@ -171,5 +171,7 @@ th:first-child>.sort{justify-content:flex-start}
 .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
 @media (max-width:22.4em){.twenty .mini{font-size:var(--f-min)}.twenty .mini thead th{font-size:var(--f-min);max-inline-size:3.6rem}.twenty .mini th,.twenty .mini td{padding-inline-start:.2rem}}
-@media (max-width:47.99em){p.slim{display:block}}
+@media (max-width:47.99em){.words>.slim{display:block}}
 #c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td){padding-inline:.35rem}
+/* phone: the figures of a touched share far down a tall picture stand at the upper edge while it is on the screen */
+@media (max-width:47.99em){.rd-far{position:sticky;inset-block-start:0;z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--ink)}}

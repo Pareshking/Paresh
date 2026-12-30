@@ -15,3 +15,11 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | 8 | "On paper, no real money" stands on the first screen of every page that shows the list | Actions, Stock page, Portfolio, Screener |
 | 9 | A touch on a name in a picture with one row for each index, sector or share answers for its neighbour (the shared `theme.js`, line 61): 31 of 67 names wrong on Indices' phone. Mended once in the theme file, then every page built and tried again with `theme_touch.js` | all |
 | 10 | Back loses the place after a tab (the shared `common.js`, line 70) | all |
+
+## Points the repairs leave for the owner (asked together at the side-by-side reading)
+
+| Page | Point |
+|---|---|
+| Actions | On quiet evenings "none" and Sigma are said more than once; on the phone the leavers go out at the top while the arrow points down |
+| Sectors | Wording "ahead: 6 months and 1"; healthcare and medicine both show 20%; one thing told twice; no link from a company to its page |
+| Portfolio | October's fall is told three times: join them? On the computer "Large sectors it does not hold" stands beside a fold of nearly the same name |

@@ -142,7 +142,7 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 | Guide | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | [30 Dec](archive/S353_PAGES/watchlist_6/critic_2.md) | [30 Dec](archive/S353_PAGES/watchlist_6/expert_teacher.md), four; repaired | [30 Dec](archive/S353_PAGES/readers/README.md), new page ahead | [30 Dec](archive/S353_PAGES/ideas_1/README.md), 3 of 12 in | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
 | Backtest | | | | | | |
 | Market | | | | | | |
-| Portfolio | | | | | | |
+| Portfolio | [30 Dec](archive/S353_PAGES/final_round/portfolio_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/portfolio_critic.md), [repaired](archive/S353_PAGES/final_round/portfolio_repaired.md) | | | | |
 | Actions | [30 Dec](archive/S353_PAGES/final_round/actions_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/actions_critic.md), [repaired](archive/S353_PAGES/final_round/actions_repaired.md) | | | | |
 | Indices | | | | | | |
 | Sectors | [30 Dec](archive/S353_PAGES/final_round/sectors_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/sectors_critic.md), [repaired](archive/S353_PAGES/final_round/sectors_repaired.md) | | | | |
