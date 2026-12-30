@@ -13,8 +13,8 @@ Eight ideas from the experts' and new readers' notes went through [the statistic
 | V7 | Guide: the five steps as open text | 4 no | "From 750 to 20" says it |
 | V8 | Data: the 26 files for every reader | 4 no | For the owner only, as the user decided |
 | V9 | Data: "prices in, market values in" at the top | 4 no; most fought | The headline says it |
-| V10 | Watchlist: take away the hundred squares, keep the sentence | 4 yes | **The user decides** |
-| V11 | Data: take away the weekly price to profit of 49 indices | 4 yes, only if it stands on Indices in the same change | **The user decides** (it came to Data with the user's yes of 30 December) |
+| V10 | Watchlist: take away the hundred squares, keep the sentence | 4 yes | **Goes** (user, 30 December: "Both approved") |
+| V11 | Data: take away the weekly price to profit of 49 indices | 4 yes, only if it stands on Indices in the same change | **Goes back to Indices** (user, 30 December: "Both approved") |
 | V12 | Data: take away "One at random" | 1 yes, 3 no | Stays: the fairest proof on the page |
 
 The Screener's four ideas (I5 to I8) are voted on after its new readers; the Backtest's with its finished page.

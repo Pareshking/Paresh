@@ -1,6 +1,6 @@
 # Backtest, step 5: today's 70 items, the five votes, and what is recommended (30 December 2026)
 
-**Waits for the user.** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
+**Approved by the user, 30 December ("Both approved"): the table, what goes for good, and the three pairs at the top.** The votes are advice; the user decides every removal. **Nothing leaves today's page before the new one is live.**
 
 Votes in the order quant, fund manager, data scientist, statistician, ordinary reader: **O** open, **F** fold, **M** goes into another part, **T** in the tool "Change a rule", **→** another page (Gu Guide, Po Portfolio), **x** drop. Each in full: [backtest_5_votes](backtest_5_votes/). "You asked" is the row of [BACKTEST_REQUIREMENTS](../../BACKTEST_REQUIREMENTS.md); the five did not know it. Items 1, 2 and 67 stand on every page and are decided. The new page: [the approved mix](backtest_4_mix.md) and [the approved content](backtest_approved_content.md).
 
