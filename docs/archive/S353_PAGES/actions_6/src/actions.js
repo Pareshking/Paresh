@@ -1,9 +1,9 @@
 /* ================= actions.js: the Actions page. Everything it calls and does not define is in theme.js; the figures come from approved.json (A), live28.js (LIVE), data.json (U750, OUTW): see build.js ================= */
 const A=id=>F[id],QS=new URLSearchParams(location.search);
-const NEWS=['nobook','ended'].includes(QS.get('day'))?QS.get('day'):'';/* the two portfolios without a plan: before the first list, and at the end of a record */
-const LIST=NEWS==='nobook'?'n1000':NEWS?'comb':['n1000','small'].includes(QS.get('list'))?QS.get('list'):'tm',TM=LIST==='tm';
+const NEWS=['nobook','ended','few'].includes(QS.get('day'))?QS.get('day'):'';/* the two portfolios without a plan: before the first list, and at the end of a record */
+const LIST=NEWS==='nobook'?'n1000':NEWS==='ended'?'comb':['n1000','small'].includes(QS.get('list'))?QS.get('list'):'tm',TM=LIST==='tm'&&!NEWS;
 const VIEW=NEWS||(TM&&['one','check','after','missing','own'].includes(QS.get('day'))?QS.get('day'):'ordinary');
-const DAY=['one','check','after','nobook','ended'].includes(VIEW)?VIEW:'ordinary',ONE=DAY==='one',CHECK=DAY==='check',AFTER=DAY==='after',EARLY=!CHECK&&!AFTER;
+const DAY=['one','check','after','nobook','ended','few'].includes(VIEW)?VIEW:'ordinary',ONE=DAY==='one',CHECK=DAY==='check',AFTER=DAY==='after',EARLY=!CHECK&&!AFTER;
 /* the evening and the list decide what stands on the page; the rest is taken out */
 $$('[data-on],[data-list]').forEach(e=>{const a=e.dataset.on,b=e.dataset.list;if(a&&!a.split(' ').includes(DAY)||b&&!b.split(' ').includes(LIST))e.remove()});
 document.documentElement.dataset.day=DAY;document.body.classList.toggle('few0',!TM);$('h1').id='h1';
@@ -252,7 +252,7 @@ function tables(){
   const q=$('#t-qual');if(q){const L=[...MV.stayed,...MV.climbed_in].filter(r=>r.passes_both_filters).sort((a,b)=>a.place_24_dec-b.place_24_dec).slice(0,10);q.innerHTML=`<thead><tr><td></td><th scope="col">24 Dec</th><th scope="col">On the model’s list</th></tr></thead><tbody>${L.map(r=>`<tr><th scope="row">${link(r.company)}</th><td>${ord(r.place_24_dec)}</td><td>${r.held?'yes':'no'}</td></tr>`).join('')}</tbody>`}
 }
 /* the words that change with the evening */
-const dated=d=>({ordinary:'Thu 24 Dec',ended:'Thu 24 Dec',one:'Mon 28 Dec',check:'Mon 30 Nov',after:'Tue 1 Dec',nobook:'October'}[d])+'<span class="wide"> 2026</span>';
+const dated=d=>({ordinary:'Thu 24 Dec',ended:'Thu 24 Dec',few:'a made-up evening',one:'Mon 28 Dec',check:'Mon 30 Nov',after:'Tue 1 Dec',nobook:'October'}[d])+(d==='few'?'':'<span class="wide"> 2026</span>');
 function words(){
   put('tab1',CHECK?'Orders':AFTER?'Done':'Plan');put('asof',dated(DAY));
   const miss=VIEW==='missing';
@@ -263,7 +263,7 @@ function words(){
   put('evnote',{ordinary:'See how it looks when one share is past a line, and on the two evenings of a check, by the example of 30 November.',one:'The figures of 28 December are those of the site that evening.',check:'You see the check of 30 November, the last one that really happened.',after:'You see the evening of 1 December, when shares were last changed.'}[DAY]);
   const n=$('#evs');if(n)n.innerHTML=E.map(([k,t])=>`<a href="?day=${k}"${k===DAY?' aria-current="page"':''}>${t}</a>`).join('');
   put('ages1',NEWS?'No price stands in this part of the page.':ONE?'The plan: 28 December. The rest: 24 December.':EARLY?'One date for the whole page: 24 December.':'The example: 30 November and 1 December. The rest: 24 December.');
-  put('ages2',NEWS?`<tr><th scope="row">The dates</th><td>${NEWS==='ended'?'Those of the check of 30 December 2026':'Those of October 2026, as an example'}</td></tr>`:(ONE?[['The plan, the room, the line','Close of Mon 28 Dec 2026'],['Who climbed, your own shares','Close of Thu 24 Dec 2026']]:EARLY?[['Prices, places, the lines','Close of Thu 24 Dec 2026']]:[['The orders','Decided at the close of Mon 30 Nov, prices of Tue 1 Dec 2026'],['Everything below them','Close of Thu 24 Dec 2026']]).concat(TM?[['Earlier places','Close of Mon 23 Nov 2026'],['Past checks','29 Nov 2021 to 27 Nov 2026, worked out in December 2026'],['Company dates',VIEW==='missing'?'The file is missing tonight':'Looked up on 28 Dec 2026']]:[]).map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join(''));
+  put('ages2',NEWS?`<tr><th scope="row">The dates</th><td>${NEWS==='ended'?'Those of the check of 30 December 2026':NEWS==='few'?'None: the evening is made up':'Those of October 2026, as an example'}</td></tr>`:(ONE?[['The plan, the room, the line','Close of Mon 28 Dec 2026'],['Who climbed, your own shares','Close of Thu 24 Dec 2026']]:EARLY?[['Prices, places, the lines','Close of Thu 24 Dec 2026']]:[['The orders','Decided at the close of Mon 30 Nov, prices of Tue 1 Dec 2026'],['Everything below them','Close of Thu 24 Dec 2026']]).concat(TM?[['Earlier places','Close of Mon 23 Nov 2026'],['Past checks','29 Nov 2021 to 27 Nov 2026, worked out in December 2026'],['Company dates',VIEW==='missing'?'The file is missing tonight':'Looked up on 28 Dec 2026']]:[]).map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join(''));
 }
 
 /* ---------- start ---------- */

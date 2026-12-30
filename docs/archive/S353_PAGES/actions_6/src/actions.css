@@ -120,3 +120,5 @@
 /* two lists have three tabs: the last one follows the last part */
 .few0 .stops a[href="#lookup"]::before{animation-timeline:--d}
 .flow dd{min-inline-size:7.4rem;text-align:end}
+/* S369: how the list is traded, five numbered steps */
+.steps{list-style:decimal;padding-inline-start:1.35em}.steps li::marker{font-weight:650;font-variant-numeric:tabular-nums}.steps li+li{margin-block-start:.6em}

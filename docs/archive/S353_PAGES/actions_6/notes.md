@@ -52,3 +52,5 @@ theme_check 0 · 9,451 figures and 1,068 dates, none different; nine false figur
 **30 December:** "Financials" reads "Finance", as on every page.
 
 **S365, 30 December.** Headline at the Dashboard's size. The selling line by averages reads "below both its averages, of 200 and 50 days" everywhere (the rule in `sell_rules.py`: a share above its 50-day average stays); 45 of the 750 stand between the two on 24 December, 15 of them within 20% of their high, all past the 90th place, so no answer changes except the reason. `data.json` carries the side by both. Checks: 9,451 figures found, 490 presses, nothing moves.
+
+**S369, 30 December: two parts that later pages send here** (user, 30 December: "Yes for all"). (1) "How the list is traded, step by step": a fold, before the check and on the check evening; today's four steps from the Guide, reworded for the new dates. (2) Fewer shares pass than there are free places: a sentence in the fold of those that pass, and the page of such an evening, `?day=few` (made up; every past list since November 2021 found its 20). Checks: 9,451 figures, 80 pages in all widths, 37 presses, 167 readings: 0 faults.

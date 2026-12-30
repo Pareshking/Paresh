@@ -84,8 +84,8 @@ Numbers: [Indices and Sectors](archive/S353_PAGES/ix_sec_5_table.md), [stock pag
 
 | To | From, # | What arrives | On the drawn page? | State |
 |---|---|---|---|---|
-| **Actions** | Screener 5 | Fewer shares pass than the list has places: said when it happens | **No: to add** | |
-| | Guide 38-41 | Acting on it: sell first, buy, the order file | The order file and the sums yes; the fold **to add** | |
+| **Actions** | Screener 5 | Fewer shares pass than the list has places: said when it happens | Yes, 30 Dec: `?day=few` | |
+| | Guide 38-41 | Acting on it: sell first, buy, the order file | Yes, 30 Dec: a fold, five steps | |
 | | Watchlist 2, 3 | Who is next in line | Yes | |
 | **Screener** | Sectors 36, 39, 40 | A sector's shares with returns, falls, volume, filters, opened from the sector. Folded on Sectors until then | With its drawing | |
 | | Watchlist 7 | The file of "my shares" | With its drawing | |
@@ -94,7 +94,7 @@ Numbers: [Indices and Sectors](archive/S353_PAGES/ix_sec_5_table.md), [stock pag
 | **Sectors** | Stock page 45, 46 | The sector's eight best | Yes: ten best, in the opened row | |
 | **Portfolio** | Stock page 14, 22 | A holding's weight and number of shares | Yes | |
 | | Guide 12, 21 | How recorded months were made | Yes | |
-| | Guide 43 | What a return "a year" is | **To check** | |
+| | Guide 43 | What a return "a year" is | Not needed yet: the page prints no yearly rate of the record before October 2027 (S370, 5). Until then it stays in the Guide | |
 | | Configuration 18 | Since when each list has a record | Yes | |
 | **Backtest** | Configuration 7, 8, 29 to 48 | Rules, limits, sets of rules, and what each backtest found, the five that failed too | With its samples (S366) | |
 | | Guide 18 to 20, 36, 37 | Whose weights, skipping five days, monthly against six-monthly | With its samples | |
