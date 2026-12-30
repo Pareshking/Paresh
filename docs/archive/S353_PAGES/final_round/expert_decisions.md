@@ -1,4 +1,4 @@
-# Four experts on the six pages: what is corrected, what the owner decides (31 December 2026, 01:35 IST)
+# Four experts on the six pages: what is corrected, what the owner decides (31 December 2026, 01:27 IST)
 
 Papers: `expert_fund_manager.md`, `expert_strategist.md`, `expert_data_scientist.md`, `expert_data_expert.md`. Each read alone; none saw the others.
 **Rule for this list:** a figure or a sentence that is wrong, or says two things on two pages, is corrected now (C). Anything that removes, moves into a fold, or adds a new part is the owner's (O).
