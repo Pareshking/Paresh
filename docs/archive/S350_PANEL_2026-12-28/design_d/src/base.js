@@ -57,7 +57,7 @@ const VIEWS={
   /* for the checks only: a fall of between 5% and 7% chooses other words */
   fall6:{now:'2026-12-29T20:00',tag:true,ex:true,four:{from:'2026-12-22',days:['2026-12-28','2026-12-29'],list:[-8.6,-3.1],index:[-5.8,-2.4]}}
 };
-const OUT=[['Example Textiles','104th place; the limit is 90th'],['Example Chemicals','23% below its one-year high; the limit is 20%'],['Example Auto Parts','Below its 200-day average'],['Example Finance','97th place; the limit is 90th']];
+const OUT=[['Example Textiles','104th place; the limit is 90th'],['Example Chemicals','23% below its one-year high; the limit is 20%'],['Example Auto Parts','Below both its averages'],['Example Finance','97th place; the limit is 90th']];
 const IN=[['Example Hospitals','6th place'],['Example Cables','9th place'],['Example Foods','12th place'],['Example Software','15th place']];
 const MONTH_BASE='2026-11-30';
 function look(id,k){

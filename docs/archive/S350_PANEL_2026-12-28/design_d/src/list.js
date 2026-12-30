@@ -142,7 +142,7 @@ function beads(v,k,L,travel){
 
 /* ---------- the 20 rows ---------- */
 let order='room',all20=false;
-const LIMIT={price:20,average:20,place:90},TO={price:'to the 20% line',average:'to its 200-day average',place:'places to 90th'};
+const LIMIT={price:20,average:20,place:90},TO={price:'to the 20% line',average:'to its lower average',place:'places to 90th'};
 function trail(p){
   const w=84,h=34,X=[5,52,78],y=q=>6+Math.min(q,170)/170*(h-12),pts=p.map((q,i)=>q==null?null:[X[i],y(q)]);
   let s=`<line x1="0" x2="${w}" y1="${y(90)}" y2="${y(90)}" style="stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3"/>`;
@@ -170,7 +170,7 @@ function rows(k,L,travel){
     const nm=cell('c-name nm',`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,'rowheader');
     const op=el('button','opn');op.type='button';op.setAttribute('aria-expanded','false');op.setAttribute('aria-label',`More on ${h.n}`);op.innerHTML=ico('chev');nm.prepend(op);op.addEventListener('click',()=>op.setAttribute('aria-expanded',r.classList.toggle('open')));
     const out=h.st==='sell';
-    cell('c-room',out?`<div class="lol past">${ico('care')}<span>${h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit 90th`:h.rule==='price'?`<b>${un(h.hi,0)}</b> below its high; limit 20%`:'Below its 200-day average'}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
+    cell('c-room',out?`<div class="lol past">${ico('care')}<span>${h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit 90th`:h.rule==='price'?`<b>${un(h.hi,0)}</b> below its high; limit 20%`:'Below both its averages'}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
       :`<div class="lol" style="--w:${Math.min(1,h.room/LIMIT[h.rule]).toFixed(3)}"><i></i><u></u><span><b>${h.rule==='place'?h.room:un(h.room)}</b> ${TO[h.rule]}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`);
     cell('c-places num',h.p.map((q,j)=>{const t=q==null?`<abbr title="Did not pass the filters that day">${NA}</abbr>`:q;const d=`<small>${j?'':'place on '}${['24 Sep','23 Nov','24 Dec'][j]}</small>`;return j<2?`<span>${d}${t}</span>`:`<b>${d}${t}</b>`}).join(''));
     const tr=cell('c-trail',trail(h.p));tr.setAttribute('aria-hidden','true');
@@ -191,7 +191,7 @@ function next(v,k,L){
   const f=L.fails,tm=k==='total_market',R=D.act.next_ranked;
   const plain=!v.ex&&!v.late,past=newest(v.now)>=R;
   $('#h-next').textContent=`${plain?'If it were decided today':`On ${longDay(D.as_of)}\u2019s prices`}, ${f?num(f)+' shares':'no share'} would leave.`;
-  put('nextOne',`On ${v.phase==='between'?day(R,{wd:1}):'list day'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below its <b>200-day average</b>.`);
+  put('nextOne',`On ${v.phase==='between'?day(R,{wd:1}):'list day'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below <b>both its averages</b>, of 200 and 50 days.`);
   put('nextSub',`${f?`${cap(num(f))} others would take their places.`:'No share would come in.'} The close of ${day(R,{wd:1})} ${!past?'decides':v.late?'decides, and we do not have it yet':'then decided'}: these are the prices of ${day(D.as_of)}, and only list day counts.`);
   put('nextSure',`In a replay, ${f?'about 8 in 10 shares that failed at this point left in the end.':'about 1 in 13 shares that passed at this point left all the same.'}`);
   put('newRule',`It ${!past?'decides':v.late?'was due to decide':'decided'} for the first time on ${day(R)}, so it has no live record yet.`);

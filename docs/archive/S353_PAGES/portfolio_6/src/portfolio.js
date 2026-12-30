@@ -237,7 +237,7 @@ function below(){
 function years(){
   const R=YR,n=4;
   fr('c-years',{n,near:true,read:'Read the four years',label:R.map(r=>`${r[0]}: the rule ${sg(r[1])}, the Nifty Total Market ${sg(r[2])}`).join('; ')+'.',
-    tip:i=>({h:R[i][0]+', worked out',r:[[YO,sg(R[i][1]),'the rule','hol'],[MK,sg(R[i][2]),'Nifty Total Market','ful']]}),how:'open, with a broken rim: the rule, worked out. Blue: the Nifty Total Market. The picture ends before 2026, whose two parts are of another kind.',
+    tip:i=>({h:R[i][0]+', worked out',r:[[YO,sg(R[i][1]),'the rule','hol'],[MK,sg(R[i][2]),'Nifty Total Market','ful']]}),how:'open, with a broken rim: the rule, worked out. Blue: the Nifty Total Market. <span class="wide">The picture ends before 2026, whose two parts are of another kind.</span>',
     table:{head:['Year','The rule','Nifty Total Market'],rows:R.map(r=>[r[0],sg(r[1]),sg(r[2])])},
     draw(w,g){const q=inks(),sm=w<620,h=sm?285:350,l=sm?g:48,rb=sm?g+50:170,cw=(w-l-rb)/4,t=26,b=26,y=v=>t+(h-t-b)*(58-v)/(sm?103:99),x=i=>l+cw*(i+.5),bw=Math.min(84,cw*(sm?.38:.36));let s=q.defs+`<rect class="softbox" x="${(x(3)-cw/2+2).toFixed(1)}" y="0" width="${(cw-4).toFixed(1)}" height="${h}" rx="4"/>`;
       [40,20,0,-20].forEach(v=>s+=H(l,l+4*cw,y(v),v?'grid':'base')+(sm?(v>0?T(l,y(v)-4,sg(v,0),'ax num'):''):T(l-8,y(v)+5,v?sg(v,0):'0%','ax num','end')));

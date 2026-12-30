@@ -50,3 +50,5 @@ theme_check 0 · 9,451 figures and 1,068 dates, none different; nine false figur
 **30 December:** the table of the 20 says that a place counts only the shares that pass the filters (Leela on 24 September: 146th of those, 168th of all 750). "Company dates" no longer moves by 4 px. 19 and 16 presses, none moves.
 
 **30 December:** "Financials" reads "Finance", as on every page.
+
+**S365, 30 December.** Headline at the Dashboard's size. The selling line by averages reads "below both its averages, of 200 and 50 days" everywhere (the rule in `sell_rules.py`: a share above its 50-day average stays); 45 of the 750 stand between the two on 24 December, 15 of them within 20% of their high, all past the 90th place, so no answer changes except the reason. `data.json` carries the side by both. Checks: 9,451 figures found, 490 presses, nothing moves.

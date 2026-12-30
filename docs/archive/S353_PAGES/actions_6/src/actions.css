@@ -1,6 +1,6 @@
 /* actions.css: what the Actions page alone needs. Colours, sizes, lines and corners are names of theme.css */
 .lead-band.early{padding-block:var(--s5) .2rem}
-.lead-band.early h1,.duo h1{font-size:var(--f-big);line-height:1.04}
+.lead-band.early h1,.duo h1{font-size:var(--f-h1);line-height:1.04}
 .kick .about{color:var(--ink2)}
 .soft{color:var(--ink2)}
 .nl{text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--ink2)}
