@@ -595,3 +595,15 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## S212, the row as it stood on 30 Dec 2026
 
 | S212 | Repo sanitation, speed and resources (owner, 23 Nov 2026: "sanitation of repo, old branches, unused codes, lines etc, finding improvements to run the same things faster, finding ways to reduce unnecessary resources") | (1) lists, nothing deleted without the owner's yes (PENDING_DELETIONS.md); (2) speed, (3) resources: each kept change shows its measured gain, figures unchanged | [ ] 23 Nov: ~13,700 lines out (owner's yes), no figure changed; more 25-26 Nov. 27 Nov: run 45956749746 tagged 15 `archive/*`, deleted 28 branches; bundle 15179635262 to 25 Feb 2027. No state here for (2) or (3). [notes](archive/TODO_NOTES_2026-12.md#s212) |
+
+## S247, the row as it stood on 30 Dec 2026, 13:10
+
+| S247 | Long-file audit follow-ups, 1 Dec: (a) TejHQ breaks NSE explains as dividends listed by name, not counted; (c) find what moves the SS check (0.04-point margin); (d) ONGC 21 Nov 2022's 5%-line break counted once, by name. MANGLMCEM 18 Jul 2013 and MPSLTD 22 Nov 2012 still unchecked | The audit names the dividend breaks and renames; `scripts/audit_limits.py` limits are names, not counts; SS margin explained in DATA_CORRECTNESS | Open; (b) built 1 Dec (`RENAMES_NOT_JOINED` names the 17); (e) built 1 Dec (`nightly: yes` on `nse_long_prices.yml`). Limit 215 -> 216 on 1 Dec (run 46571447841). [notes](archive/TODO_NOTES_2026-12.md#s247) |
+
+## S233, the row as it stood on 30 Dec 2026, 13:10
+
+| S233 | Pages load faster (owner, 26 Nov 2026: "Ensure web pages should now load faster, if required let's save calculated values ... need to check for everything") | Each heavy cold-start compute precomputed nightly, fingerprint-keyed and parity-checked; Production QA's page times fall and stay down | [ ] 26 Nov: (1) Backtest kept page, (2) daily history on disk, #706 (d80e02c); QA 45803161505: Backtest 22.3 -> 17.0 s. Left: re-measure QA after S172 step 2, then decide the shared price load, NSE basis frame, Market's 5 s, Portfolio's 17 fingerprints, Screener's 2.0 MB, CI-built Backtest copy. [notes](archive/TODO_NOTES_2026-12.md#s233) |
+
+## S276, the row as it stood on 30 Dec 2026, 13:10
+
+| S276 | Fill the holes in NSE's closes (found 5 Dec 2026; owner, 7 Dec: "We should and we must fill all those holes, Now"): read the full bhavcopy each night for what Pd leaves out (Fix A), and fill the older holes in the long file and the two-year closes. | (1) the collector prints `full_added=`; (2) the long build holds 0.9813/71; (3) the backfill publishes 263 cells, 0 changed; (4) 2 Jan 2027's `--verify-r2` and `--rehearse-append` read 0. | Merged #817 (bea3093). (1) 8 Dec, `nse_collect` 47838260406; (2) 7 Dec, run 47745079145; (3) 7 Dec, run 47744782647. Left: (4) 2 Jan 2027. [notes](archive/TODO_NOTES_2026-12.md#s276) |

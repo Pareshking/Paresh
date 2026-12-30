@@ -1,0 +1,1755 @@
+{
+ "read_me": [
+  "Only what stands here may be printed. All figures are of a study run (prices to 30 November 2026), run again in January; each sample says so once. figures = [value, what it is, span, base or count]. Series without a folder lie in work/bt_statistician/.",
+  "The list is always the Nifty 500 as it stood on each date, 20 shares. The index beside a result is always the Nifty 500. Name both once in every section.",
+  "No percentage without its span. 'A year' only for spans longer than a year; a part year or a month is written as its whole change.",
+  "One base: 27.1% (the site's review day). 26.7% (average of five buying days) stands only in B13 and B15, with those words. Never one against the other, never 26.7 in a headline.",
+  "Never mix pairs. Without dividends 27.1 and 13.2; with dividends 24.8 and 12.0 (since 2010) or 31.9 and 17.1 (since January 2003); after tax 23.2 and 12.7. Never 27.1 with 14.9, never 23.2 with 13.2. No figure with dividends from 1999.",
+  "'January rules' = the rules used from January 2027; 'old rules' = those used until December 2026. Wherever the last three years of the January rules stand, the old rules' stand beside them.",
+  "Write 'would have made', never 'earned' or 'you would have'. Nobody held this list.",
+  "Never print the difference of two rounded figures (12.0 and 10.7): print both.",
+  "About ten thousand sets of rules were tried, not 165 and not 1,001. No result of the 1,001 mixes may be printed.",
+  "No 'best rules', 'winner', 'proven', 'beats', 'works', no green for a higher figure. The name 'Best mix' of the practice book stays (the user's decision, 25 December); where it stands, 'practice, on paper' stands with it.",
+  "Overlapping spans are never counted as if apart: beside every 'x of 294 starts' stands the number of separate spells or spans.",
+  "No group under 10 cases gets a figure of its own; no share's own gain (Unitech) without what it gave the book.",
+  "The base for purchases is the 1,445 bought and sold again. The 20 still held are drawn apart and not counted in.",
+  "Growth lines and the lead line stand on a scale where equal steps are equal percentages. Falls: the lowest daily close of each week, said once.",
+  "No forecast, no advice, no price source by name. A sentence that compares (more, less, behind) is chosen by the figures in January, not kept as text."
+ ],
+ "B0": {
+  "question": "First screen",
+  "verdict": "true, with the old rules added",
+  "say": [
+   "Since July 1999 the rules used from January 2027 would have made 27% a year and the rules used until December 2026 24%. The Nifty 500 made 13%.",
+   "In the last three years they would have made 12% and 9% a year. The Nifty 500 made 11%.",
+   "Three years are too short to tell whether a rule has stopped working.",
+   "On the way the January rules lost two thirds, from March 2000 to September 2001, and were whole again in January 2005. The Nifty 500 fell as far.",
+   "In 7 of 28 calendar years the Nifty 500 did better, last in 2025.",
+   "Worked out afterwards: nobody held this list. Before tax and without dividends.",
+   "We have tried about ten thousand sets of rules on past prices. Among so many, some look good by luck alone."
+  ],
+  "figures": [
+   [
+    27.1,
+    "January rules, a year",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    24.0,
+    "old rules, a year",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    13.2,
+    "Nifty 500, a year",
+    "30 June 1999 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    12.0,
+    "January rules, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    8.8,
+    "old rules, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    10.7,
+    "Nifty 500, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "without dividends"
+   ],
+   [
+    67.1,
+    "deepest fall of the January rules, %",
+    "7 March 2000 to 17 September 2001, whole 3 January 2005",
+    "daily closes"
+   ],
+   [
+    68.0,
+    "deepest fall of the Nifty 500, %",
+    "21 February 2000 to 21 September 2001, whole 14 December 2004",
+    "daily closes"
+   ],
+   [
+    7,
+    "years in which the Nifty 500 did better",
+    "1999 to 2026",
+    "28 calendar years, 1999 and 2026 part years"
+   ],
+   [
+    10000,
+    "sets of rules tried, about",
+    "October to December 2026",
+    "docs/BACKTEST_RECORD.md line 321 (about 5,000 and 4,400) and docs/archive/S329_STUDY_REGISTER_2026-12-25.md (8,200 row by row), plus about 1,700 since: 9,900 to 11,100; runs overlap"
+   ]
+  ],
+  "beside": [
+   "The first two sentences are one pair: never parted, none of the three names left out.",
+   "'Nobody held this' and 'before tax and without dividends' in sight without a touch.",
+   "Whole per cent here: 27, 24, 13; 12, 9, 11."
+  ],
+  "never": [
+   "That the January rules lead in the last three years: 12 against 11 is no lead that can be told from chance (three years leave about 15 points a year either way).",
+   "That followers of the site earned 9%: it too is worked out afterwards.",
+   "Rupees since 1999 in the headline.",
+   "A second span chosen by hand (since July 2024, since February 2024): always the last three full years."
+  ],
+  "series": "b0_first_screen.json (three rows, two columns, one scale of bars); the lines b1_lines.json: week, january_rules, rules_until_december_2026, nifty500",
+  "open_or_folded": "open"
+ },
+ "B1": {
+  "question": "What would ₹1 lakh have become?",
+  "verdict": "true with a condition",
+  "say": [
+   "27.1% a year since July 1999; the Nifty 500 13.2%.",
+   "₹1 lakh would have become ₹7.2 crore, in the index ₹30 lakh, for someone who added nothing, took nothing out and never stopped for 27 years.",
+   "The first six months alone made 116.5%. From January 2000 it is 24.1% a year, the index 11.8%.",
+   "Started at the end of 2009: 23.5% a year, the index 10.8%; ₹1 lakh would have become ₹35 lakh and ₹5.6 lakh.",
+   "With dividends, since 2010: 24.8% a year, the index 12.0%.",
+   "Every share of the list held equally would have made 15.5% a year since 1999 and 10.9% since 2010."
+  ],
+  "figures": [
+   [
+    27.1,
+    "January rules, a year",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    24.0,
+    "old rules, a year",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    13.2,
+    "Nifty 500, a year",
+    "30 June 1999 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    7.2,
+    "₹ crore from ₹1 lakh, January rules",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    3.6,
+    "₹ crore from ₹1 lakh, old rules",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    30,
+    "₹ lakh from ₹1 lakh, Nifty 500 (30.3)",
+    "30 June 1999 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    116.5,
+    "January rules, whole change, %",
+    "July to December 1999",
+    "six months"
+   ],
+   [
+    49.5,
+    "Nifty 500, whole change, %",
+    "July to December 1999",
+    "six months"
+   ],
+   [
+    24.1,
+    "January rules, a year",
+    "January 2000 to November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    11.8,
+    "Nifty 500, a year",
+    "January 2000 to November 2026",
+    "without dividends"
+   ],
+   [
+    25.8,
+    "January rules, a year",
+    "30 November 2016 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    20.5,
+    "old rules, a year",
+    "30 November 2016 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    13.2,
+    "Nifty 500, a year",
+    "30 November 2016 to 30 November 2026, month ends",
+    "without dividends"
+   ],
+   [
+    9.95,
+    "₹ lakh from ₹1 lakh, January rules",
+    "30 November 2016 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    3.45,
+    "₹ lakh from ₹1 lakh, Nifty 500",
+    "30 November 2016 to 30 November 2026, month ends",
+    "without dividends"
+   ],
+   [
+    21.8,
+    "January rules, a year",
+    "30 November 2021 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    16.5,
+    "old rules, a year",
+    "30 November 2021 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    10.7,
+    "Nifty 500, a year",
+    "30 November 2021 to 30 November 2026, month ends",
+    "without dividends"
+   ],
+   [
+    23.5,
+    "January rules, a year",
+    "31 December 2009 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day; a fresh start"
+   ],
+   [
+    19.8,
+    "old rules, a year",
+    "31 December 2009 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day; a fresh start"
+   ],
+   [
+    10.8,
+    "Nifty 500, a year",
+    "31 December 2009 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    35,
+    "₹ lakh from ₹1 lakh, January rules (35.5)",
+    "31 December 2009 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    5.6,
+    "₹ lakh from ₹1 lakh, Nifty 500",
+    "31 December 2009 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    24.8,
+    "January rules with dividends, a year",
+    "31 December 2009 to 30 November 2026",
+    "before tax"
+   ],
+   [
+    12.0,
+    "Nifty 500 with dividends, a year",
+    "31 December 2009 to 30 November 2026",
+    "before tax"
+   ],
+   [
+    31.9,
+    "January rules with dividends, a year",
+    "31 December 2002 to 30 November 2026",
+    "before tax"
+   ],
+   [
+    17.1,
+    "Nifty 500 with dividends, a year",
+    "31 December 2002 to 30 November 2026",
+    "before tax"
+   ],
+   [
+    15.5,
+    "whole list held equally, a year",
+    "30 June 1999 to 30 November 2026",
+    "after costs, before tax, without dividends, reset monthly"
+   ],
+   [
+    10.9,
+    "whole list held equally, a year",
+    "31 December 2009 to 30 November 2026",
+    "the same"
+   ],
+   [
+    15.5,
+    "first index fund on the Nifty 500, direct plan, a year",
+    "11 September 2019 to 30 November 2026",
+    "dividends inside, after the fund's fee"
+   ],
+   [
+    15.9,
+    "Nifty 500 with dividends, a year",
+    "11 September 2019 to 30 November 2026",
+    ""
+   ]
+  ],
+  "beside": [
+   "The first six months, wherever 27.1 has a picture.",
+   "₹7.2 crore only below the picture, never larger than the percentages.",
+   "The fund's 15.5 beside 15.9 only: the rules with dividends were not run for that span."
+  ],
+  "never": [
+   "27.1 with 14.9.",
+   "An ordinary scale: everything before 2020 looks flat.",
+   "A dragged start as if the test had begun that day: dragging cuts one long run; a fresh start differs a little (23.5 against 23.4)."
+  ],
+  "series": "b1_lines.json (week, january_rules, rules_until_december_2026, nifty500, whole_list_equal; 30 June 1999 = 100). With dividends: bt_step2/data2/7_dividends_and_index_tax.json, from_2010 or from_2003 (weeks, rule_with_dividends_weekly, nifty500_with_dividends_weekly). Fund: bt_step2/data2/9_equal_list_and_fund.json, fund, direct plan, weekly",
+  "open_or_folded": "open; dividends, equal list and fund folded under it"
+ },
+ "B2": {
+  "question": "How far did it fall, and how long until whole?",
+  "verdict": "true with a condition",
+  "say": [
+   "It once lost two thirds: 67%, from March 2000 to September 2001, and was whole again in January 2005, 58 months after its high. The Nifty 500 lost 68%.",
+   "It fell by 20% or more eleven times; the Nifty 500 five times.",
+   "The last fall was 29%, from September 2024 to March 2026. On the last day of the test, 30 November 2026, after 26 months, it was at a new high.",
+   "Since 2010 the deepest fall was 33%, in February and March 2020; the Nifty 500 lost 38%.",
+   "Bought on other days of the month, the same rules fell between 58% and 70%.",
+   "The old rules fell 33% to March 2026 and stood 7% below their high on 30 November 2026.",
+   "In nine falls of the index the rules lost less in five, about as much in two, clearly more in two: 2018-19 and 2024-25."
+  ],
+  "figures": [
+   [
+    67.1,
+    "January rules, %",
+    "7 March 2000 to 17 September 2001; whole 3 January 2005",
+    "daily closes"
+   ],
+   [
+    68.0,
+    "Nifty 500, %",
+    "21 February 2000 to 21 September 2001; whole 14 December 2004",
+    "daily closes"
+   ],
+   [
+    58,
+    "months from the high until whole",
+    "March 2000 to January 2005",
+    ""
+   ],
+   [
+    11,
+    "falls of 20% or more, January rules",
+    "30 June 1999 to 30 November 2026",
+    "from high to lowest daily close"
+   ],
+   [
+    5,
+    "falls of 20% or more, Nifty 500",
+    "30 June 1999 to 30 November 2026",
+    "the same"
+   ],
+   [
+    "8 / 3",
+    "the same, January rules / Nifty 500",
+    "since 2010",
+    ""
+   ],
+   [
+    29.2,
+    "last fall, January rules, %",
+    "week of 27 September 2024 to week of 27 March 2026; new high 30 November 2026",
+    "daily closes"
+   ],
+   [
+    26,
+    "months below the high",
+    "September 2024 to November 2026",
+    ""
+   ],
+   [
+    33.0,
+    "January rules, %",
+    "20 February to 24 March 2020; whole 14 September 2020",
+    "daily closes"
+   ],
+   [
+    38.3,
+    "Nifty 500, %",
+    "17 January to 23 March 2020; whole 9 November 2020",
+    "daily closes"
+   ],
+   [
+    "57.5 to 70.4",
+    "deepest fall over the review days, %",
+    "30 June 1999 to 30 November 2026",
+    "16 review days"
+   ],
+   [
+    65.5,
+    "old rules, deepest fall, %",
+    "8 March 2000 to 17 September 2001; whole 28 December 2004",
+    "daily closes"
+   ],
+   [
+    32.9,
+    "old rules, last fall, %",
+    "to the week of 27 March 2026",
+    "daily closes"
+   ],
+   [
+    6.6,
+    "old rules, below their high, %",
+    "30 November 2026",
+    ""
+   ],
+   [
+    "33 / 32",
+    "weeks of 100 at 20% or more below the high, January rules / Nifty 500",
+    "30 June 1999 to 30 November 2026",
+    "1,432 weeks, lowest close"
+   ],
+   [
+    "-61.5 / -68.0",
+    "2000-01, rules / index, %",
+    "21 Feb 2000 to 21 Sep 2001",
+    "from the high of the index to its low"
+   ],
+   [
+    "-33.6 / -32.6",
+    "2006",
+    "10 May to 14 Jun 2006",
+    "the same"
+   ],
+   [
+    "-56.0 / -64.3",
+    "2008",
+    "4 Jan 2008 to 9 Mar 2009",
+    "the same"
+   ],
+   [
+    "-18.0 / -31.8",
+    "2011",
+    "5 Nov 2010 to 20 Dec 2011",
+    "the same"
+   ],
+   [
+    "-21.5 / -20.8",
+    "2015-16",
+    "3 Mar 2015 to 25 Feb 2016",
+    "the same"
+   ],
+   [
+    "-18.9 / -11.0",
+    "2018-19",
+    "23 Jan 2018 to 23 Aug 2019",
+    "the same"
+   ],
+   [
+    "-28.9 / -38.3",
+    "2020",
+    "17 Jan to 23 Mar 2020",
+    "the same"
+   ],
+   [
+    "-4.9 / -18.2",
+    "2022",
+    "18 Oct 2021 to 17 Jun 2022",
+    "the same"
+   ],
+   [
+    "-27.9 / -18.8",
+    "2024-25",
+    "26 Sep 2024 to 28 Feb 2025",
+    "the same"
+   ]
+  ],
+  "beside": [
+   "The index's fall beside every fall.",
+   "A sum typed by the reader: '₹1 lakh at the high of March 2000 would have been about ₹33,000 at the low'; 'at the high', not 'put in at the start'.",
+   "The nine falls run from the index's own high to its own low, which favours the rules: say it."
+  ],
+  "never": [
+   "'It fell less than the index' from 67.1 and 68.0: the buying day alone moves it by 13 points.",
+   "'It has recovered' as a lasting fact: the new high is the last day of the data.",
+   "'Four of nine deeper' without saying that two of the four differ by a point or less."
+  ],
+  "series": "b2_depth.json (week, january_rules, rules_until_december_2026, nifty500: % below the last high, lowest daily close of the week)",
+  "open_or_folded": "open; the nine falls folded"
+ },
+ "B3": {
+  "question": "In which years was the index better?",
+  "verdict": "true",
+  "say": [
+   "In 7 of 28 calendar years: 2001, 2002, 2009, 2013, 2016, 2018 and 2025.",
+   "The widest gap was in 2009: 67.0% against 88.6%. The last was 2025: -14.5% against +6.7%.",
+   "The rules lost money in 7 years, the Nifty 500 in 6.",
+   "For the old rules it was 6 years: 2000, 2004, 2009, 2016, 2018 and 2025."
+  ],
+  "figures": [
+   [
+    7,
+    "years the Nifty 500 did better than the January rules",
+    "1999 to 2026",
+    "28; 1999 is July to December, 2026 January to November"
+   ],
+   [
+    "67.0 / 88.6",
+    "2009, January rules / Nifty 500, %",
+    "calendar year",
+    ""
+   ],
+   [
+    "-14.5 / 6.7",
+    "2025, the same",
+    "calendar year",
+    "old rules -14.0"
+   ],
+   [
+    "28.7 / 2.2",
+    "2026, the same",
+    "January to November",
+    "old rules 21.4"
+   ],
+   [
+    "-24.2 / -24.2",
+    "2000: level",
+    "calendar year",
+    ""
+   ],
+   [
+    7,
+    "years with a loss, January rules",
+    "1999 to 2026",
+    "2000, 2001, 2008, 2011, 2016, 2018, 2025"
+   ],
+   [
+    6,
+    "years with a loss, Nifty 500",
+    "1999 to 2026",
+    "2000, 2001, 2008, 2011, 2015, 2018"
+   ],
+   [
+    6,
+    "years the Nifty 500 did better than the old rules",
+    "1999 to 2026",
+    "28"
+   ],
+   [
+    "203 of 329",
+    "months in which the January rules did better",
+    "30 June 1999 to 30 November 2026",
+    "329 months"
+   ],
+   [
+    "all pairs",
+    "every value of b3_years.json",
+    "1999 to 2026",
+    "28 years"
+   ]
+  ],
+  "beside": [
+   "1999 and 2026 marked as part years."
+  ],
+  "never": [
+   "'Ahead in three of four years, so probably next year too.'",
+   "2000 counted as a gain on the index: both lost 24.2%."
+  ],
+  "series": "b3_years.json (year, months, january_rules, rules_until_december_2026, nifty500, index_better); months: bt_step2/data2/2_periods.json, months, columns rule and nifty500",
+  "open_or_folded": "open; months folded"
+ },
+ "B4": {
+  "question": "Does it still work, or has it stopped?",
+  "verdict": "true, with other words, counted by week ends",
+  "say": [
+   "In the last three years the January rules would have made 12.0% a year, the old rules 8.8%. The Nifty 500 made 10.7%.",
+   "From July 2024 to October 2026, 27 months, the rules gained nothing more on the index; at the worst, in November 2025, a quarter of the lead was gone.",
+   "It has happened before: five waits of more than a year, this one included; the longest ran from May 2000 to April 2005.",
+   "2025: -14.5% against +6.7%. The last twelve months: +32.4% against +1.9%.",
+   "Nobody can tell from three years whether it has stopped."
+  ],
+  "figures": [
+   [
+    12.0,
+    "January rules, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    8.8,
+    "old rules, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    10.7,
+    "Nifty 500, a year",
+    "30 November 2023 to 30 November 2026, month ends",
+    "without dividends"
+   ],
+   [
+    27,
+    "months without a new best lead",
+    "5 July 2024 to 9 October 2026",
+    "week ends"
+   ],
+   [
+    26.3,
+    "% of the lead lost at the worst",
+    "week of 21 November 2025",
+    "week ends"
+   ],
+   [
+    59,
+    "months, the longest wait",
+    "26 May 2000 to 22 April 2005",
+    "week ends"
+   ],
+   [
+    5,
+    "waits of more than 12 months",
+    "30 June 1999 to 30 November 2026",
+    "week ends: 59, 24, 21, 25, 27 months"
+   ],
+   [
+    "32.4 / 24.4 / 1.9",
+    "January rules / old rules / Nifty 500, whole change, %",
+    "December 2025 to November 2026",
+    "12 months"
+   ],
+   [
+    "-14.5 / 6.7",
+    "2025, January rules / Nifty 500, %",
+    "calendar year",
+    "old rules -14.0"
+   ],
+   [
+    11.4,
+    "middle lead of all three-year spans, points a year",
+    "starts June 1999 to November 2023",
+    "294 spans, about nine apart"
+   ],
+   [
+    "1 of 9",
+    "separate three-year spans with a thinner lead: November 1999 to 2002, -10.2 against -10.6 a year",
+    "counted back from November 2026",
+    "9 spans"
+   ],
+   [
+    4.8,
+    "% below the best lead",
+    "30 November 2026",
+    "best on 9 October 2026"
+   ]
+  ],
+  "beside": [
+   "The old rules' 8.8 wherever the 12.0 stands.",
+   "'Counted by week ends.' The Dashboard's 31 months for the Nifty 500 are counted by month ends: both pages take one way in January."
+  ],
+  "never": [
+   "'Thinner than usual, 29 of 293': the spans overlap; of the eight earlier ones that stand apart, one was thinner.",
+   "'The dry spell is over': a new best lead in October, 5% under it on 30 November.",
+   "A third length, '16 months of losing ground': the money's wait (26 months) stands in B2, the lead's (27) here.",
+   "The lead line on an ordinary scale."
+  ],
+  "series": "b4_lead.json (week, lead_line, pct_below_best_lead; waits: from, to, months, % at worst)",
+  "open_or_folded": "open"
+ },
+ "B5": {
+  "question": "What if I had started at a bad moment?",
+  "verdict": "true with a condition",
+  "say": [
+   "Of 294 possible start months, 84 still stood below their start more than a year later; for the Nifty 500 146.",
+   "The longest wait: 56 months, for a start at the end of February 2000. In the index 76 months, from December 2007.",
+   "These 84 are not 84 cases: they lie in five bad spells and one single month.",
+   "After five years no start stood below its beginning, but there are only about five separate stretches of five years. The weakest made 4.7% a year."
+  ],
+  "figures": [
+   [
+    84,
+    "starts below their sum more than 12 months later, January rules",
+    "starts June 1999 to November 2023, month ends",
+    "294 starts (29 of 100)"
+   ],
+   [
+    146,
+    "the same, Nifty 500",
+    "the same",
+    "294 (50 of 100)"
+   ],
+   [
+    56,
+    "months, longest wait, January rules",
+    "start end of February 2000",
+    "month ends"
+   ],
+   [
+    76,
+    "months, longest wait, Nifty 500",
+    "start end of December 2007",
+    "month ends"
+   ],
+   [
+    "40 / 77",
+    "the same count since 2010, January rules / Nifty 500",
+    "starts December 2009 to November 2023",
+    "168 starts; longest 34 and 62 months"
+   ],
+   [
+    "5 + 1",
+    "bad spells: Aug 1999 to Mar 2002, Jan 2007 to Jul 2008, Sep 2010 to Aug 2012, Sep 2014 to Nov 2015, Oct 2017 to Sep 2018; and Nov 2023",
+    "starts",
+    ""
+   ],
+   [
+    126,
+    "starts behind the Nifty 500 more than a year later",
+    "starts June 1999 to November 2023",
+    "294; longest 59 months, start March 2000"
+   ],
+   [
+    "76 / 80 of 318",
+    "starts with a loss after 1 year, January rules / Nifty 500",
+    "starts June 1999 to November 2025",
+    "overlapping"
+   ],
+   [
+    "12 / 32 of 294",
+    "after 3 years",
+    "starts to November 2023",
+    "overlapping"
+   ],
+   [
+    "0 / 3 of 270",
+    "after 5 years",
+    "starts to November 2021",
+    "about 5 apart"
+   ],
+   [
+    4.7,
+    "weakest five years, a year, %",
+    "February 2000 to February 2005",
+    "Nifty 500 4.2"
+   ],
+   [
+    "17.6 / 9.1, 44.6 / 22.7, 30.7 / 12.2, 13.9 / 9.4, 45.1 / 18.5",
+    "five-year blocks, January rules / Nifty 500, a year",
+    "June to June, from 1999, 2004, 2009, 2014, 2019",
+    "5 blocks"
+   ],
+   [
+    "any month",
+    "every value of b5_starts.json",
+    "",
+    ""
+   ]
+  ],
+  "beside": [
+   "The index's wait beside the rules' wait.",
+   "For starts after November 2023: 'not known yet'."
+  ],
+  "never": [
+   "'After five years you cannot lose.'",
+   "294 or 270 as if they stood apart."
+  ],
+  "series": "b5_starts.json (start, wait_rules, wait_index, months_until_last_behind_index, still_below_today, returns after 1, 3, 5 years, rs100 today)",
+  "open_or_folded": "open, short"
+ },
+ "B6": {
+  "question": "When have strong shares led?",
+  "verdict": "true since 1999; since 2010 it cannot be told",
+  "say": [
+   "In months that began with the Nifty 500 within 10% of its record, the rules did better by 1.7 points on average. When it began further below, they were level.",
+   "Since 2010 the difference is too small to tell: 1.1 against 0.6 points.",
+   "It describes the past; it is not a signal. Of all changes tried, staying out below the 200-day average helped before 2010 and hurt afterwards."
+  ],
+  "figures": [
+   [
+    1.7,
+    "points a month, rules minus index, index within 10% of its record at the start",
+    "July 1999 to November 2026",
+    "193 months; record = highest month end so far"
+   ],
+   [
+    0.0,
+    "the same, further below",
+    "the same",
+    "136 months"
+   ],
+   [
+    "1.1 / 0.6",
+    "near the record / further below",
+    "since January 2010",
+    "142 / 61 months"
+   ],
+   [
+    "3.3 / -0.4",
+    "the same",
+    "before 2010",
+    "51 / 75 months"
+   ],
+   [
+    "6.9 / 6.8",
+    "average month, rules / index, when the index rose over 2%",
+    "30 June 1999 to 30 November 2026",
+    "148 months"
+   ],
+   [
+    "1.9 / 0.1",
+    "index within 2%",
+    "30 June 1999 to 30 November 2026",
+    "97 months"
+   ],
+   [
+    "-5.4 / -7.0",
+    "index fell over 2%",
+    "30 June 1999 to 30 November 2026",
+    "84 months"
+   ]
+  ],
+  "beside": [
+   "The two bars since 2010 beside the two of the whole span, same size.",
+   "The dots of the months: they overlap almost wholly."
+  ],
+  "never": [
+   "'Buy when the market is near its high.'",
+   "Two bars without the later half."
+  ],
+  "series": "b6_months.json (month, index depth at the start, lead_pct, rules_pct, index_pct, near)",
+  "open_or_folded": "folded"
+ },
+ "B7": {
+  "question": "Is it the rule, or luck?",
+  "verdict": "true with a condition",
+  "say": [
+   "We have tried about ten thousand sets of rules on past prices. Among so many, some look good by luck alone.",
+   "So compare the rules with the luckiest of 1,000 random picks, not with the usual one.",
+   "Random shares of the list: usually 12.9% a year, the luckiest 20.0%. Random shares that pass the same filters: usually 16.1%, the luckiest 21.9%. The rules: 27.1%.",
+   "Our own purchases, sold at random: usually 23.1%; 3 of 500 did better than the rules.",
+   "The rules were put together on the years since 2010. The ten years before were opened only in December 2026: there they would have made 25.3% a year, the Nifty 500 13.6%, the whole list held equally 18.7%.",
+   "No test can show that it goes on."
+  ],
+  "figures": [
+   [
+    10000,
+    "sets of rules tried, about",
+    "October to December 2026",
+    "most on the Nifty 500 since 2010; sources in B0"
+   ],
+   [
+    13.2,
+    "Nifty 500, a year",
+    "30 June 1999 to 30 November 2026",
+    "without dividends"
+   ],
+   [
+    12.9,
+    "random shares of the list, middle",
+    "30 June 1999 to 30 November 2026",
+    "1,000 tries; worst 6.9, best 20.0; none reached the rules"
+   ],
+   [
+    16.1,
+    "random shares through the same filters, middle",
+    "30 June 1999 to 30 November 2026",
+    "1,000 tries; worst 11.2, best 21.9; none reached the rules"
+   ],
+   [
+    23.1,
+    "our purchases, sold at random, middle",
+    "30 June 1999 to 30 November 2026",
+    "500 tries; worst 17.1, best 28.4; 3 ahead"
+   ],
+   [
+    27.1,
+    "the January rules",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "25.3 / 13.6 / 18.7",
+    "January rules / Nifty 500 / whole list held equally, a year",
+    "31 December 1999 to 31 December 2009",
+    "before tax, after costs, without dividends; docs/archive/S331_TEST_RESULTS_2026-12-26.md: plan fixed before the years were opened"
+   ]
+  ],
+  "beside": [
+   "The first two sentences before the picture.",
+   "'Random picks do not make up for the many tries, nor for the fact that strong shares were known to have led.'",
+   "'After those ten years were seen, the rules were confirmed: they are no clean test any more.'"
+  ],
+  "never": [
+   "'Not luck', 'proven', '0 of 1,000, so the chance is under 0.1%'.",
+   "165 or 1,001 as the count of our work."
+  ],
+  "series": "b7_luck.json (tries: none, filters, sales: start, step 0.5, counts; index, rules, whole_list_equal)",
+  "open_or_folded": "open"
+ },
+ "B8": {
+  "question": "Would the change that looked best have stayed the best?",
+  "verdict": "kept, with another comparison and other words",
+  "say": [
+   "No. The ten changes that looked best before 2010 did no better afterwards than the other 155.",
+   "Since 2010, 3 of the ten were ahead of the January rules; of the others 39 of 155, one in four.",
+   "The twenty that looked worst stayed among the worst: mostly very few shares, or a score of only the last one to three months.",
+   "So such tests warn of what to leave alone; they do not find what is better."
+  ],
+  "figures": [
+   [
+    10,
+    "changes that led most before 2010",
+    "July 1999 to December 2009 against January 2010 to November 2026",
+    "of 165 single changes, average of five buying days"
+   ],
+   [
+    "3 of 10",
+    "ahead since 2010",
+    "January 2010 to November 2026",
+    ""
+   ],
+   [
+    "39 of 155",
+    "the others, ahead since 2010",
+    "the same",
+    "25 of 100"
+   ],
+   [
+    "20 of 20",
+    "of the worst before 2010 were behind again, all in the lowest quarter (places 128 to 165)",
+    "the same",
+    "17 of the 20 are five shares or scores of one to three months"
+   ]
+  ],
+  "beside": [
+   "At the zero line: 'the January rules; they were chosen knowing both periods, so most changes must fall below it'.",
+   "'Four of the ten are one idea: step aside when the market falls.'",
+   "'The 165 resemble one another; they are far fewer separate ideas.'"
+  ],
+  "never": [
+   "'The ten led by 3.3 points, then trailed by 2.5' as the price of choosing: the zero line knew the later years, and all 165 trail it by 1.6 on average.",
+   "'So the January rules are the best.'",
+   "'In 2009 one would have ...': the tests were made in 2026."
+  ],
+  "series": "b8_changes.json (change, lead_before_2010 across, lead_since_2010 up, among_ten_best_before_2010, among_twenty_worst_before_2010; the dots may show these values on touch)",
+  "open_or_folded": "open, short, just above Change a rule"
+ },
+ "B9": {
+  "question": "What would tax and costs have left?",
+  "verdict": "true; the index after tax now exists",
+  "say": [
+   "After tax the rules would have kept 23.2% a year, the Nifty 500 12.7%.",
+   "₹1 lakh would have become ₹3.1 crore after tax, in the index ₹26 lakh.",
+   "Since 2010: 19.9% and 10.0%. The old rules: 16.3%.",
+   "If each sale and its purchase cost 1.0% instead of 0.3%, 25.9% a year would remain before tax, 22.2% after."
+  ],
+  "figures": [
+   [
+    23.2,
+    "January rules after tax, a year",
+    "30 June 1999 to 30 November 2026",
+    "today's rates in every year, paid when due; without dividends"
+   ],
+   [
+    12.7,
+    "Nifty 500 after tax, a year",
+    "30 June 1999 to 30 November 2026",
+    "bought once, sold on the last day, taxed then; without dividends"
+   ],
+   [
+    19.8,
+    "old rules after tax, a year",
+    "30 June 1999 to 30 November 2026",
+    "as the January rules"
+   ],
+   [
+    3.1,
+    "₹ crore from ₹1 lakh, January rules (3.06)",
+    "30 June 1999 to 30 November 2026",
+    "after tax"
+   ],
+   [
+    26,
+    "₹ lakh from ₹1 lakh, Nifty 500 (26.4)",
+    "30 June 1999 to 30 November 2026",
+    "after tax"
+   ],
+   [
+    "19.9 / 10.0 / 16.3",
+    "January rules / Nifty 500 / old rules, a year",
+    "31 December 2009 to 30 November 2026",
+    "after tax"
+   ],
+   [
+    "25.9 / 22.2",
+    "costs of 1.0% since 2010, before / after tax, a year",
+    "30 June 1999 to 30 November 2026",
+    "site day; 0.3% gives 27.1 / 23.2"
+   ],
+   [
+    "27.5 / 26.8",
+    "costs of 0.1% / 0.5%, before tax, a year",
+    "30 June 1999 to 30 November 2026",
+    "site day"
+   ]
+  ],
+  "beside": [
+   "'The index buyer pays once, at the end; the rules pay every year.'",
+   "'The last step down is the tax of the current year.'"
+  ],
+  "never": [
+   "After tax beside before tax in one picture.",
+   "The last three years after tax: the tax paid in April 2024 belongs to gains before the span; not run for a new start.",
+   "'Tax takes 57 of every ₹100': most of it is growth lost on the way."
+  ],
+  "series": "b9_after_tax.json (week, january_rules_after_tax, nifty500_after_tax_if_sold_that_week, rules_until_december_2026_after_tax)",
+  "open_or_folded": "open, one line and a switch"
+ },
+ "B10": {
+  "question": "How much work is it, and when does it hurt?",
+  "verdict": "true with a condition",
+  "say": [
+   "About 106 orders a year, usually 8 a month.",
+   "In 16 months it was 20 or more. 14 of those months lost money: the 16 lost 10% on average, the index 7%.",
+   "The fall comes first, the orders follow: the more a month lost, the more there was to do at its end.",
+   "Twice a year every share is also brought back to an equal part; those orders are not counted."
+  ],
+  "figures": [
+   [
+    106,
+    "purchases and sales a year",
+    "30 June 1999 to 30 November 2026",
+    "2,910 in all"
+   ],
+   [
+    8,
+    "orders in the middle month",
+    "July 1999 to November 2026",
+    "329 months; most 30, in March 2001 and January 2025"
+   ],
+   [
+    16,
+    "months with 20 orders or more",
+    "the same",
+    "14 with a loss"
+   ],
+   [
+    "-10.2 / -6.8",
+    "average month, January rules / Nifty 500, %",
+    "those 16",
+    ""
+   ],
+   [
+    2.9,
+    "average month, January rules, %",
+    "the other 313",
+    "97 with a loss"
+   ],
+   [
+    "5.5, 3.3, 1.9, -1.1, -10.2",
+    "average month by orders: 0 to 4, 5 to 8, 9 to 12, 13 to 19, 20 and more, %",
+    "329 months",
+    "83, 106, 84, 40, 16 months"
+   ],
+   [
+    "12 and 4",
+    "of the 16 before and since March 2013",
+    "",
+    "the direction is the same; four are too few for a figure"
+   ],
+   [
+    "-16.0 / -3.6",
+    "January 2025, 30 orders, January rules / Nifty 500, %",
+    "one month",
+    ""
+   ]
+  ],
+  "beside": [
+   "The index in the same months.",
+   "'Only 4 of the 16 since March 2013.'"
+  ],
+  "never": [
+   "'Many orders bring a loss' or 'stop trading in such months': the loss was there before the orders.",
+   "A figure for the month after (16 cases, not clear)."
+  ],
+  "series": "b10_orders.json (month, orders, purchases, sales, rules_pct, index_pct)",
+  "open_or_folded": "open, short"
+ },
+ "B11": {
+  "question": "Could these shares really be bought and sold?",
+  "verdict": "true; a picture day by day is not possible yet",
+  "say": [
+   "Mostly. Of 2,910 orders, 35 purchases and 25 sales had to wait because the share was locked at its daily limit.",
+   "The longest wait: Castex in 2015, 46 sessions; the whole purchase lost 89.5%.",
+   "As if nothing were ever locked, the result would be 28.6% a year instead of 27.1%."
+  ],
+  "figures": [
+   [
+    2910,
+    "purchases and sales",
+    "30 June 1999 to 30 November 2026",
+    ""
+   ],
+   [
+    27.1,
+    "a year when locked shares wait",
+    "30 June 1999 to 30 November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    35,
+    "purchases that waited for a locked share",
+    "30 June 1999 to 30 November 2026",
+    "1,465 purchases; 1 to 13 sessions"
+   ],
+   [
+    25,
+    "sales that waited",
+    "30 June 1999 to 30 November 2026",
+    "1,445 sales; 1 to 46 sessions; 14 since 2010"
+   ],
+   [
+    46,
+    "sessions, Castex",
+    "sold 8 October 2015",
+    "bought 29 May 2015, whole purchase -89.5%"
+   ],
+   [
+    28.6,
+    "a year if every order is filled",
+    "30 June 1999 to 30 November 2026",
+    "site day"
+   ],
+   [
+    27.9,
+    "a year if only shares locked all day wait",
+    "30 June 1999 to 30 November 2026",
+    "site day"
+   ],
+   [
+    "eight cases",
+    "every value of eight_cases in b11_waits.json",
+    "",
+    ""
+   ]
+  ],
+  "beside": [
+   "'Judged by the closing price.'",
+   "'The loss is that of the whole purchase, not of the wait.'"
+  ],
+  "never": [
+   "'Waiting cost 89.5%.'",
+   "A price line day by day: no file holds these prices; draw the length of the wait only."
+  ],
+  "series": "b11_waits.json (eight_cases, all_60: kind, share, bought, sold, sessions_waited, result of the whole purchase)",
+  "open_or_folded": "folded"
+ },
+ "B12": {
+  "question": "Do most purchases win?",
+  "verdict": "true with one base",
+  "say": [
+   "No, about half: 48 of 100. The middle purchase lost 0.8%.",
+   "73 of 1,445 at least doubled; 158 lost 20% or more.",
+   "The best tenth gave the book nearly all it gained; the others together almost nothing.",
+   "Unitech, 2004 to 2006, rose to 50 times its price. It was 4.6% of the book when bought and gave it 36 points of growth.",
+   "Without the best purchase 25.5% a year would remain, without the best five 23.3%, without the best ten 21.5%. Without the worst ten it would be 28.6%."
+  ],
+  "figures": [
+   [
+    1445,
+    "purchases sold again",
+    "30 June 1999 to 30 November 2026",
+    "20 more still held on 30 November 2026"
+   ],
+   [
+    48,
+    "of 100 with a gain",
+    "30 June 1999 to 30 November 2026",
+    "694 of 1,445, before costs and tax"
+   ],
+   [
+    -0.8,
+    "middle result, %",
+    "30 June 1999 to 30 November 2026",
+    "1,445"
+   ],
+   [
+    73,
+    "at least doubled",
+    "30 June 1999 to 30 November 2026",
+    "1,445"
+   ],
+   [
+    158,
+    "lost 20% or more",
+    "30 June 1999 to 30 November 2026",
+    "1,445; 9 lost over half"
+   ],
+   [
+    "46 / 50",
+    "of 100 with a gain, bought before / since March 2013",
+    "",
+    "786 / 659"
+   ],
+   [
+    96,
+    "% of all points from the best tenth",
+    "30 June 1999 to 30 November 2026",
+    "146 of 1,465, held shares included"
+   ],
+   [
+    4966,
+    "Unitech, own gain, %",
+    "30 November 2004 to 31 July 2006",
+    ""
+   ],
+   [
+    4.6,
+    "Unitech, % of the book when bought",
+    "30 November 2004",
+    ""
+   ],
+   [
+    36,
+    "points Unitech gave the book (35.7)",
+    "20 months",
+    "of 774 points net; cut back to an equal part twice a year"
+   ],
+   [
+    "25.5 / 23.3 / 21.5",
+    "a year without the best 1 / 5 / 10 purchases",
+    "30 June 1999 to 30 November 2026",
+    "those purchases made nothing; site day"
+   ],
+   [
+    "25.5 / 24.2 / 22.0",
+    "a year if those shares had never been bought",
+    "30 June 1999 to 30 November 2026",
+    "others take their place"
+   ],
+   [
+    "27.3 / 28.0 / 28.6",
+    "a year without the worst 1 / 5 / 10",
+    "30 June 1999 to 30 November 2026",
+    "those purchases made nothing"
+   ],
+   [
+    13.2,
+    "Nifty 500, a year",
+    "30 June 1999 to 30 November 2026",
+    "beside all of these"
+   ],
+   [
+    "groups",
+    "every value of b12_groups.json: size, sector, distance from the high, place, rule that sold",
+    "",
+    "groups of 30 or more; the average leaves out the largest purchase"
+   ],
+   [
+    "1,465 strokes",
+    "every value of b12_purchases.json, on touch",
+    "",
+    ""
+   ]
+  ],
+  "beside": [
+   "The best left out always with the worst left out, counted the same way.",
+   "'Nobody could know beforehand which ones.'"
+  ],
+  "never": [
+   "The average purchase (+17.5%) alone.",
+   "+4,966% without the 36 points.",
+   "'24.5%': withdrawn.",
+   "A group's average with Unitech in it."
+  ],
+  "series": "b12_purchases.json (worst to best: share, bought, sold, result, place, rule, weight, points, days; sold empty = still held); b12_groups.json; the 15 best and worst by points: bt_step2/data2/8_purchases_and_the_book.json, top and bottom",
+  "open_or_folded": "open; table and groups folded"
+ },
+ "B13": {
+  "question": "Can I buy only the ones I like, or the first five?",
+  "verdict": "true with a condition",
+  "say": [
+   "On the day they were bought, the ones that doubled looked like the rest: 5 of 100 in places 1 to 5, 5 in places 6 to 10, 6 further down.",
+   "With five shares the rules would have made 16.4% a year, with ten 24.2%, with twenty 26.7%, with forty 25.3% (average of five buying days).",
+   "One purchase in ten was held longer than 250 days. These gave 70% of all the points, before 2013 as well as since; but one knew it only afterwards."
+  ],
+  "figures": [
+   [
+    "32 of 636",
+    "doubled, places 1 to 5 (5.0)",
+    "30 June 1999 to 30 November 2026",
+    "purchases sold again"
+   ],
+   [
+    "26 of 565",
+    "places 6 to 10 (4.6)",
+    "30 June 1999 to 30 November 2026",
+    ""
+   ],
+   [
+    "15 of 244",
+    "places 11 and below (6.1)",
+    "30 June 1999 to 30 November 2026",
+    "the three do not differ beyond chance"
+   ],
+   [
+    "16.4 / 24.2 / 26.4 / 26.7 / 26.1 / 26.2 / 25.3",
+    "a year with 5 / 10 / 15 / 20 / 25 / 30 / 40 shares",
+    "30 June 1999 to 30 November 2026",
+    "average of five buying days"
+   ],
+   [
+    "81 / 73 / 67",
+    "deepest fall with 5 / 10 / 20 shares, %",
+    "30 June 1999 to 30 November 2026",
+    "daily closes"
+   ],
+   [
+    151,
+    "purchases held over 250 calendar days",
+    "30 June 1999 to 30 November 2026",
+    "1,445; 93 of 100 with a gain"
+   ],
+   [
+    70,
+    "% of all points from them",
+    "30 June 1999 to 30 November 2026",
+    "69 before March 2013, 72 since"
+   ]
+  ],
+  "beside": [
+   "'Average of five buying days; on the site's own day twenty shares show 27.1.'",
+   "'15 to 40 shares cannot be told apart.'"
+  ],
+  "never": [
+   "'Hold longer and you earn more': they were held because they rose. The line of 250 days was drawn afterwards (200 to 300 tell the same).",
+   "'The first five are the best.'"
+  ],
+  "series": "b13_places.json (place, purchases, doubled); b15_steps.json, shares",
+  "open_or_folded": "open, one line"
+ },
+ "B14": {
+  "question": "Did selling help?",
+  "verdict": "true: nobody can tell",
+  "say": [
+   "It cannot be told. Until February 2013 the shares bought instead rose 6.7% in three months, the ones sold 4.2%. Since then 6.9% and 7.4%.",
+   "Neither difference is clear of chance.",
+   "Sold by the rules, the same purchases would have made 27.1% a year; sold at random usually 23.1%."
+  ],
+  "figures": [
+   [
+    "4.2 / 6.7 / 3.0",
+    "share sold / bought instead / Nifty 500, three months later, %",
+    "sales July 1999 to February 2013",
+    "739 sales"
+   ],
+   [
+    "7.4 / 6.9 / 4.1",
+    "the same",
+    "sales March 2013 to November 2026",
+    "672 sales"
+   ],
+   [
+    "3.1 / 2.9",
+    "points either way that chance alone can make in the difference",
+    "the two halves",
+    "95 of 100; sales of one month counted together"
+   ],
+   [
+    "27.1 / 23.1",
+    "a year, sold by the rules / sold at random (middle)",
+    "30 June 1999 to 30 November 2026",
+    "500 random tries, 3 ahead"
+   ],
+   [
+    "46 / 52",
+    "of 100 sales in which the sold share did better",
+    "the two halves",
+    ""
+   ]
+  ],
+  "beside": [
+   "Both halves; 'before costs and tax of the change'.",
+   "The Nifty 500 as third bar."
+  ],
+  "never": [
+   "The 27-year average (5.7 and 6.9): it hides the turn.",
+   "'Since 2013 selling does harm.'",
+   "Bars without the band of chance.",
+   "'Left the list' as a group of its own (6 and 11 sales)."
+  ],
+  "series": "b14_after_a_sale.json (half, sales, share_sold, shares_bought_instead, nifty500, gap, error)",
+  "open_or_folded": "folded"
+ },
+ "B15": {
+  "question": "What happens if I change a rule?",
+  "verdict": "true, with the count corrected",
+  "say": [
+   "Hold 20 shares, the strongest over these months, until one drops below place 90.",
+   "Verdict first: worse, cannot tell, passes, not tested.",
+   "Moving only our own buying day gives 25.7% to 28.3% a year. A result inside this says nothing; one outside is not yet proof.",
+   "Your 4th try. We have tried about ten thousand. Of the 165 single changes shown here none passed: 33 were worse, 132 cannot be told apart.",
+   "That none passed does not make today's rules the best: small improvements cannot be seen in 27 years, and today's rules were chosen on the same years."
+  ],
+  "figures": [
+   [
+    "25.7 to 28.3",
+    "a year over 16 buying days, January rules",
+    "30 June 1999 to 30 November 2026",
+    "16; the site's day 27.1"
+   ],
+   [
+    165,
+    "single changes tested here",
+    "30 June 1999 to 30 November 2026",
+    "33 worse, 132 cannot tell, 0 passed"
+   ],
+   [
+    44,
+    "looked better than 27.1 on the site's day",
+    "30 June 1999 to 30 November 2026",
+    "165"
+   ],
+   [
+    25,
+    "looked better than 26.7 on the average of five days",
+    "30 June 1999 to 30 November 2026",
+    "165"
+   ],
+   [
+    10,
+    "ahead both before 2010 and since",
+    "30 June 1999 to 30 November 2026",
+    "165"
+   ],
+   [
+    "6 / 13 / 0",
+    "reached 90 of 100 before 2010 / since / in both",
+    "",
+    "165"
+   ],
+   [
+    "77 / 10",
+    "inside / above 25.7 to 28.3 on the site's day",
+    "30 June 1999 to 30 November 2026",
+    "165"
+   ],
+   [
+    "steps",
+    "every value of b15_steps.json and b8_changes.json",
+    "",
+    ""
+   ],
+   [
+    "24.6 / 26.6",
+    "sold 10% / 20% below cost, a year",
+    "30 June 1999 to 30 November 2026",
+    "average of five days, against 26.7: worse / cannot tell"
+   ],
+   [
+    53.1,
+    "deepest fall if all is sold while the index is below its 200-day average, %",
+    "30 June 1999 to 30 November 2026",
+    "3.8 points a year ahead before 2010, 6.1 behind since: cannot tell"
+   ],
+   [
+    "eight sets",
+    "before_2010, since_2010, worst_fall, verdict of bt_step2/data2/5_sets_tries_luck.json, sets",
+    "",
+    "only after one is chosen; since_2010 of the January rules is 23.4 there, the later part of the long run"
+   ]
+  ],
+  "beside": [
+   "The verdict above every figure; before 2010 and since side by side, each with its count of 100.",
+   "Two changes at once: 'not tested', except number of shares with months of the score (60 pairs were).",
+   "'Passes' = ahead in 90 of 100 reshuffled histories in both periods, at double costs, and on four of five days."
+  ],
+  "never": [
+   "'We made 165 tries.'",
+   "A changed rule's one-day figure against 26.7.",
+   "'None passed, so ours are right.'",
+   "The name 'Best mix'."
+  ],
+  "series": "b15_steps.json (shares, place, months: step, a_year_five_days, a_year_site_day, deepest_fall, purchases_a_year, leads, counts of 100, verdict); b8_changes.json for the search field",
+  "open_or_folded": "always in sight, short; results only after a change"
+ },
+ "B16": {
+  "question": "What was on the list on my date?",
+  "verdict": "true for month ends",
+  "say": [
+   "Pick a month end: these shares the test held, with their part of the money.",
+   "Usually 20. At the end of October 2008 only 2 were held, and 89% lay in cash.",
+   "679 different shares were bought in all."
+  ],
+  "figures": [
+   [
+    330,
+    "month ends",
+    "30 June 1999 to 30 November 2026",
+    ""
+   ],
+   [
+    273,
+    "month ends with exactly 20 shares",
+    "the same",
+    "330; from 2 to 21"
+   ],
+   [
+    "2 / 89.2",
+    "shares held / % in cash",
+    "31 October 2008",
+    ""
+   ],
+   [
+    679,
+    "different shares bought",
+    "30 June 1999 to 30 November 2026",
+    "312 of them once"
+   ],
+   [
+    "lists",
+    "every value of b16_lists.json",
+    "",
+    ""
+   ]
+  ],
+  "beside": [
+   "'Worked out afterwards; not a list the site showed that day.'"
+  ],
+  "never": [
+   "Any day: only month ends exist.",
+   "'The ranking of that day': only what was held is in the file."
+  ],
+  "series": "b16_lists.json (day, money_pct, shares: name, % of the book)",
+  "open_or_folded": "folded"
+ },
+ "B17": {
+  "question": "What can this test not see?",
+  "verdict": "true, one line changed",
+  "say": [
+   "What comes next. What anyone really earned. Small sums in whole shares. Dividends before 2003, and the tax on dividends at your own rate. Whether you would have held on."
+  ],
+  "figures": [
+   [
+    24.8,
+    "January rules with dividends, a year",
+    "31 December 2009 to 30 November 2026",
+    "against 12.0 for the Nifty 500 with dividends"
+   ]
+  ],
+  "beside": [
+   "'All results are of one list, the Nifty 500; the site's own three lists differ.'"
+  ],
+  "never": [
+   "'Dividends are not counted' without the pair since 2010."
+  ],
+  "series": "words only",
+  "open_or_folded": "at the foot"
+ },
+ "B18": {
+  "question": "Does the rule ever leave the market?",
+  "verdict": "true with a condition; \"it never moves to cash\" is wrong",
+  "say": [
+   "There is no signal for leaving the market, but when too few shares pass the filters the money waits in cash: at 5 of 330 month ends that was 20% or more, at most 89% in October 2008."
+  ],
+  "figures": [
+   [
+    "5 of 330",
+    "month ends with 20% or more in cash",
+    "30 June 1999 to 30 November 2026",
+    "25.0% Sep 2008, 89.2% Oct 2008, 70.2% Nov 2008, 50.8% Dec 2008, 47.2% Mar 2020: two occasions"
+   ],
+   [
+    43,
+    "% below the high when the cash began",
+    "week end of 26 September 2008",
+    "the Nifty 500 had lost as much: -42.9 since January against -42.3"
+   ],
+   [
+    "-14.3 / -27.2",
+    "October 2008, January rules / Nifty 500, %",
+    "one month",
+    "spared"
+   ],
+   [
+    "0.0 / 9.7",
+    "December 2008, the same",
+    "one month",
+    "missed"
+   ],
+   [
+    "40.0 / 41.5",
+    "end of September 2008 to end of 2009, whole change, %",
+    "15 months",
+    "no better in the end"
+   ],
+   [
+    "-21.8 / -24.3",
+    "March 2020, the same",
+    "one month",
+    "5% in cash when the month began"
+   ],
+   [
+    "4.1 / 14.5",
+    "April 2020, the same",
+    "one month",
+    "missed; 47% in cash when it began"
+   ],
+   [
+    "67.0 / 88.6",
+    "2009",
+    "calendar year",
+    ""
+   ]
+  ],
+  "beside": [
+   "It came late: 'By the end of September 2008 two fifths were already lost; in March 2020 the whole fall came first.'",
+   "What it spared and what it missed, together: October 2008 -14% against -27%; April 2020 +4% against +15%.",
+   "'From the end of September 2008 to the end of 2009 it was level with the index: 40% and 41%.'"
+  ],
+  "never": [
+   "'It never moves to cash.' (page draft and Guide)",
+   "'It protects you in a crash': only two occasions, both after most of the fall; the deepest fall is still two thirds.",
+   "That cash alone explains the slow spring of 2009: by January the money was invested again."
+  ],
+  "series": "b16_lists.json (day, money_pct): 330 bars",
+  "open_or_folded": "folded, linked from B2"
+ },
+ "EXTRAS": {
+  "question": "Approved content without a row of its own (folded)",
+  "verdict": "true",
+  "say": [
+   "Before and since March 2013, before and since 2020: the rules did better in each part.",
+   "By calendar month there is no pattern that chance could not make."
+  ],
+  "figures": [
+   [
+    "29.2 / 13.4",
+    "January rules / Nifty 500, a year",
+    "July 1999 to February 2013",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "25.1 / 13.1",
+    "the same",
+    "March 2013 to November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "33.4 / 17.4",
+    "the same",
+    "July 1999 to December 2009",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "23.4 / 10.8",
+    "the same, later part of the long run",
+    "January 2010 to November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "26.2 / 13.0",
+    "the same",
+    "July 1999 to December 2019",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "29.8 / 14.0",
+    "the same",
+    "January 2020 to November 2026",
+    "before tax, without dividends, after costs, the site's own review day"
+   ],
+   [
+    "25.4 / 23.7",
+    "yearly swing, January rules / Nifty 500, %",
+    "30 June 1999 to 30 November 2026",
+    "329 months"
+   ],
+   [
+    "1.08 / 0.65",
+    "average return divided by swing",
+    "30 June 1999 to 30 November 2026",
+    "no interest taken off: not to be called Sharpe without saying so"
+   ],
+   [
+    "1.87 / 1.00",
+    "average return divided by downward swing (Sortino, target 0)",
+    "30 June 1999 to 30 November 2026",
+    "329 months"
+   ],
+   [
+    0.84,
+    "beta against the Nifty 500",
+    "30 June 1999 to 30 November 2026",
+    "329 months"
+   ],
+   [
+    "11.7 / 10.5",
+    "middle depth below the high, %",
+    "30 June 1999 to 30 November 2026",
+    "1,432 weeks, lowest close"
+   ],
+   [
+    "18.2 / 17.3",
+    "average depth, %",
+    "30 June 1999 to 30 November 2026",
+    "the same"
+   ],
+   [
+    "twelve months",
+    "every value of calendar in 2_periods.json",
+    "30 June 1999 to 30 November 2026",
+    "27 or 28 of each"
+   ]
+  ],
+  "beside": [
+   "The span in every line."
+  ],
+  "never": [
+   "'Best month to buy.'",
+   "33.4 beside 23.5: two runs; use 33.4 with 23.4."
+  ],
+  "series": "bt_step2/data2/2_periods.json (blocks, calendar, markets, falls)",
+  "open_or_folded": "folded"
+ },
+ "GUIDE": {
+  "question": "How far can it fall?",
+  "verdict": "both falls or neither",
+  "say": [
+   "Tried on past prices, this rule fell 37% at worst since October 2021 (shares of the Nifty Total Market) and 67% at worst since July 1999 (shares of the Nifty 500)."
+  ],
+  "figures": [
+   [
+    36.8,
+    "fall, %",
+    "9 July 2024 to 23 March 2026; tested 29 October 2021 to 30 November 2026",
+    "list: Nifty Total Market; the site's engine, docs/archive/S353_PAGES/dashboard_engine_check.md; 28 to 38 by buying day"
+   ],
+   [
+    67.1,
+    "fall, %",
+    "7 March 2000 to 17 September 2001; tested 30 June 1999 to 30 November 2026",
+    "list: Nifty 500; study run, locked shares wait; 57.5 to 70.4 by buying day"
+   ]
+  ],
+  "beside": [
+   "'Worked out afterwards. The next one can be deeper.'"
+  ],
+  "never": [
+   "37% alone: that test never met a year like 2000 or 2008.",
+   "The two as one record: two lists, two spans.",
+   "'It never moves to cash': see B18."
+  ],
+  "series": "none",
+  "open_or_folded": "open"
+ }
+}

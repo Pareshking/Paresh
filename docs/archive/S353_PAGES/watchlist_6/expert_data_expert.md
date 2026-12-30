@@ -1,49 +1,70 @@
-# Data expert on the finished Watchlist, Data, Guide (30 December 2026)
+# Data expert on the finished Watchlist, Data, Guide (30 December 2026, completed)
 
-Written early, on request. What I did not reach is marked "not looked at". Scripts: `x_data_expert/`.
+**Corrected since my first version:** the "missing fault" about split-offs is withdrawn, and fault 4 itself is wrong (Data, 2). Scripts: `x_data_expert/`.
 
 ## Data
 **1. What misleads**
-1. **must** · Search, "not ranked here: no price", "we hold no price". False for 54 shares of our own Nifty 1000 list. Kwality Pharmaceuticals is 85th of 1,000 at ₹3,982.00; Studds is 368th at ₹455.30. The page itself lists Camlin Fine's 18 December, then says it holds no price (₹73.92). Of the 1,525 "others", 1,492 have an exchange close on 24 December in our raw file. Print: **"Kwality Pharmaceuticals: ₹3,982.00 on 24 December, the exchange's own close. 85th of the Nifty 1000."** For the rest: the close, then "Not ranked here."
-2. **must** · "Bajaj Nivesh: we hold no price." That is Maharashtra Scooters' name and code (BAJAJNIV) since 8 December; we hold ₹12,777.00 under the old name, and the page says so further down. Print: **"Bajaj Nivesh, until 7 December Maharashtra Scooters: ₹12,777.00."**
-3. **must** · "HEG" + Enter: "HEG: we hold no price." HEG was split on 7 September, as Tata Motors was: HEG Advanced Materials ₹323.25, HEG (HEGRAPHITE) ₹573.65. Answer as for Tata Motors: **"HEG: two shares now."**
-4. **must** · A fault is missing. Fault 4 names splits only, but profit per share also still counts parts that were split off. India Glycols: 7.4 times on four quarters, 16.4 on the last quarter times four; two of the four are from before its 2 September. Vedanta: 4.0 against 5.9. Eight ranked shares had a split-off within those four quarters; how wrong each is, I did not work out. So "1,006 no fault known" is too many. Print in fault 4: **"Profit per share is older than the last split or split-off"**, and count again.
-5. **better** · "On 23 December your app showed −94%", "will show about −80%". Nobody looked at the reader's app. The exchange's file gives −94%; Bosch's high that day (3,275) fits a 20% limit on 2,736.75, so the exchange itself traded on the corrected price. Print: **"your app may have shown −94%"**, "may show". (I voted for the old words; I was wrong.)
-6. **better** · "Ten of the last eleven splits": of the companies we hold. Varvee Global (27 November, −60%) and BN Agrochem (16 November, −89%) are not there. "Eight of these twelve are ranked": nine, with Camlin Fine (850th of the 1,000).
+1. **must** · Search: "not ranked here: no price", "we hold no price". Of the 1,525 shares it says this of, two have none.
 
-**2. Missing:** the close of the other 1,492 shares (about 15 KB, my estimate).
-**3. Take away:** the fold "Can I have the figures?" (weekly price to profit of 49 indices): not about whether a price is right.
+| Group | Shares | The close is in | Print |
+|---|---|---|---|
+| Ranked in the Nifty 1000 only | 54 | `data/rankings/nifty_1000.parquet` | "Kwality Pharmaceuticals: ₹3,982.00 on 24 December, the exchange's own close. 85th of the Nifty 1000." |
+| Not ranked, traded on the 24th | 1,437 | `data/prices/raw_daily_2010_on.parquet` | "Encube Ethicals: ₹1,103.35 on 24 December, the exchange's own close. Not ranked here." |
+| Not ranked, no trade on the 24th | 31 | same, last row | "Kalyani Commercials: no trade on 24 December. Last close ₹144.99, 28 August." |
+| Renamed, ranked under its old name | 1 | `smaller_companies.parquet`, MAHSCOOTER | "Bajaj Nivesh, until 7 December Maharashtra Scooters: ₹12,777.00. 168th of 405." |
+| Really unknown | 2 | none | "Anjali LabTech is listed; we hold no close for it." The other, CAMLIN-RE1, is a right, not a share: take it out of the search |
+
+ - "HEG" + Enter gives "no price". It is two shares since 7 September, as Tata Motors: **"HEG is two shares now: HEG Advanced Materials ₹323.25, HEG ₹573.65."**
+ - "We do not know 'TAJGVK'": 194 old codes of unranked shares are missing, 22 of them changed in 2026 (`data/reference/nse/symbolchange.csv`). **"TAJGVK is now Krishna GVK: ₹287.70. Not ranked here."**
+ - All closes together: at most 24 KB.
+2. **must** · Fault 4: "times its profit is wrong for Bosch … 3.1 here, 62.1 with them." The finished Screener prints **62.1** (Tech Mahindra 31.6, Choice 68.1), and no figure for the three smaller ones. I found a single share's figure on no other finished page. Three faults are left in today's figures: 143 shares touched, 1,012 not. Print: headline **"Three faults"**; under Older days: **"Our file of profits knows no split since 25 November. The Screener corrects it."** The live site was not checked.
+3. **better** · "On 23 December your app showed −94%". Nobody looked. The exchange's file gives −94%, but Bosch's high that day (3,275) fits a 20% limit on 2,736.75: it traded on the corrected price. **"your app may have shown −94%"**, "may show". (I voted for the old words; I was wrong.)
+4. **better** · "Ten of the last eleven splits": of companies we hold; Varvee Global (27 November, −60%) and BN Agrochem (16 November, −89%) are not there. "Eight of these twelve are ranked": nine, with Camlin Fine (850th of 1,000).
+
+**Profit per share after a split-off.** Profits: `data/companies/quarterly_results.csv`; days: `data/events/corporate_actions.parquet`. "Raw" is the close over four quarters.
+
+| Share (list) | Split off | Raw | Better | Screener |
+|---|---|---|---|---|
+| India Glycols (750) | 2 Sep | 7.4 | 14 to 16 | left out |
+| Vedanta (750) | 30 Apr | 4.0 | 5.9 | left out |
+| Hindustan Unilever (750) | 5 Dec 2025 | 33.2 | 44.3 | left out |
+| HEG Advanced (750) | 7 Sep | 14.5 | about 9, mostly other income | left out |
+| Genus Power (750) | 6 Feb | 10.0 | 9.4 | left out |
+| Veranda (1,000) | 6 Oct | 0.1 | none: one-off gain | none |
+| Gujarat Energy (405) | 2 Jul | 9.1 | 10.6 | none |
+| Triveni, Inox Green (405) | 22, 31 Jul | 15.8, 35.9 | not known | none |
+
+"Better" = the whole quarters since, times four: my estimate, on one to three quarters. Leaving it out, as the Screener does, is right. Nothing to add on Data.
+
+**2. Missing:** the closes above.
+**3. Take away:** "Can I have the figures?" (weekly price to profit of 49 indices): not about whether a price is right.
 **4. New idea:** none.
-**5. Vote:** not yet: 1 to 4 are false answers to the page's own question.
-
-**Recounted, right:** 1,155 closes equal the exchange's (BAJAJNIV for the old code); changed days 171 by my count, 172 on the page, the rest at the edge of the half point; all 17 split-offs at 0%; the same six shares at their lowest price; five shares whose two files differ by 1.7 to 3.2%, and the two dividends; the six shares with a split since 25 November, earlier splits are in the profits.
+**States.** `late`: clear; one missing day, eight of 26 files. `unchecked`: honest, "ours" stays empty; but fault 4 still names Bosch there.
+**5. Vote: not yet**, for 1 and 2.
+**Recounted, right:** 1,155 closes; changed days (mine 171, page 172, edge of the half point); 17 split-offs at 0%; six shares at their lowest price; five shares whose files differ (1.7 to 3.2%).
 
 ## Watchlist
 **1. What misleads**
-1. **must** · Bosch alone on the list, "Did a split fool me?": "In twelve months **none of yours changed its number of shares** … with Bosch as the picture." It became 20 on 23 December. The same for Choice (18 December) and Shivalik (24 December). Cause: `shares_changed` is read from the older list of actions, which ends on 11 December; the log to 28 December has them. Avenues AI (10 became 1, 19 October) is missing too. A check: every changed day on Data must stand here.
-2. **must** · Bosch: "Your share needs no look this week", ₹2,900, +0.1%, and no note, in the week one share became 20. The page promises that "a split or a new code is a note". Print beside the name: **"1 became 20"**. Maharashtra Scooters has no note of its new code either.
-3. **must** · "not ranked here", "For your share we hold no price today": the same false answer as on Data (Kwality, MTNL ₹23.60, Encube ₹1,103.35, HEG). A reader can also put Bajaj Nivesh and Maharashtra Scooters on the list as two shares.
-4. **better** · Vedanta, year +5.7% beside ₹222.00: nothing on the row says that four more shares belong to it. The figure itself is fair (₹598.15 a year ago; the five together ₹647.31, if one of each was given: +8.2%). Say in the opened row: "Four new companies are not counted."
+1. **must** · Bosch on the list, "Did a split fool me?": "none of yours changed its number of shares … with Bosch as the picture." It became 20 on 23 December. The same for Choice (18th) and Shivalik (24th). `shares_changed` reads `corporate_actions.parquet`, which ends on 11 December; `corporate_actions_log.json` reaches the 28th. Avenues AI (10 became 1, 19 October) is missing too. The same sentence stands when there is no list (`empty`, `old`), where the rule is never to say "nothing happened": leave it out there. Check: every split on Data must stand here.
+2. **must** · Bosch: "needs no look", ₹2,900, no note, in the week one share became 20. The page promises "a split or a new code is a note". Print beside the name **"1 became 20"**; for Maharashtra Scooters **"now Bajaj Nivesh"**.
+3. **must** · "For your share we hold no price today" (MTNL: ₹23.60): the groups above. Bajaj Nivesh and Maharashtra Scooters can both stand on one list.
+4. **better** · Vedanta, year +5.7% beside ₹222.00. The figure is fair (₹598.15 a year ago; the five shares together ₹647.31, if one of each was given). In the opened row: "Its four new companies are not counted."
 
-**2. Missing:** price and day's change for shares not ranked here.
-**3. Take away:** "In about half of all weeks this page has nothing to say", with its 100 squares: it is about the page, not about his shares.
-**4. New idea:** none.
-**5. Vote:** not yet, for 1 to 3.
-
-**Recounted:** Bosch, Choice, Shivalik against the log; Vedanta's year; closes of 24 December of 15 shares, right. Ratnaveer's −42.4%, its money traded and "44 in 100": not looked at again.
+**2. Missing:** a state for the evening when a split is not checked yet. Data has one; here Bosch would head the page with −94%.
+**3. Take away:** "In about half of all weeks this page has nothing to say", with its 100 squares: about the page, not his shares.
+**4. New idea:** none. **State `old`:** good; first screen says what happened and what to do.
+**5. Vote: not yet**, for 1 to 3.
+**Recounted, right:** Ratnaveer −42.4% and ₹6.7 crore; Raymond −22.7%, delivery only since the 11th; market −1.5% and −0.4%; 44 in 100 (44.5 of 733).
 
 ## Guide
-**1. What misleads**
-1. **better** · "'87 times its profit' … a split since 25 November is not in it": add **"nor a part split off in the last year"** (Data, 4).
-2. **better** · "After a split your app may show a fall that no owner had": right; use the same "may" on Data.
-3. **better** · "What are the three lists?": say that 54 of the Nifty 1000 are in neither other list, so 1,209 shares are ranked, not 1,155.
-
+**1. What misleads.** Nothing "must". **better** · "What are the three lists?": 54 of the Nifty 1000 are in neither other list, so 1,209 shares are ranked, not 1,155. **better** · "'87 times its profit' … a split since 25 November is not in it": the Screener has it in; say which holds for the 87 (I did not count it).
 **2. Missing:** nothing found.
-**3. Take away:** "Between 51 and 57, before costs", or put it behind Figures: few readers can use a margin.
+**3. Take away:** "Between 51 and 57, before costs": put it behind Figures.
 **4. New idea:** none.
-**5. Vote:** ready, after line 1. Read as text and first phone screen only. **No figure recounted: not looked at.**
+**5. Vote: ready.**
+**Recounted, right:** 210 of 750 pass; Vodafone Idea ₹37.75 to ₹10.83, shares ×12.4, worth ×3.6; HDFC Bank 128th and 121st, the same up to the 96th; ₹92, 66, 27 crore; 14 of 20 shared; 17 young shares; Quality Power +133%, Aurobindo +59%; ITC's 200-day ₹297.76; +6.6%, +6.0%.
 
 ## Weakest page
-Data. It shows its faults well, but its search says "we hold no price" for about 1,500 shares whose price we hold.
+Data: it answers its own question, "is my price right?", with "we hold no price" for 1,523 shares whose price we hold.
 
-**Not looked at:** `late`, `unchecked`, `old` states; night colours; the ages beyond reading them; the second exchange; whether apps show −94%.
+**Not looked at:** night colours, the live site, the second exchange, whether apps show −94%.
