@@ -1,0 +1,62 @@
+"""The rows of the combined Screener page (step 6), close of 24 December 2026: the 750 of step 5 with what "The test's rules", the returns over
+three months and the card need, one list of marks, and shorter rows for the Nifty 1000 and the 405 smaller companies."""
+import pandas as pd,numpy as np,json
+from collections import Counter
+B='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+num=lambda v,d=1:None if v is None or pd.isna(v) or not np.isfinite(float(v)) else round(float(v),d)
+P=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).loc[:'2026-12-24'];V=pd.read_parquet(B+'data/prices/traded_value_2008_on.parquet').loc[:'2026-12-24'].tail(20).median()
+F=P.ffill(limit=5);E50=P.ewm(span=50).mean().iloc[-1];E200=P.ewm(span=200).mean().iloc[-1];DAY=P.ffill(limit=2).pct_change(fill_method=None).tail(250);DAY=(DAY.abs().median()*100).where(DAY.notna().sum()>=100)
+# the one-year high twenty sessions on, if the price stood still: the high of the last year less its first 20 sessions
+Y=P.loc['2025-12-24':];LATER=Y.iloc[20:].max()
+get=lambda f:pd.read_parquet(B+'data/rankings/'+f+'.parquet').drop_duplicates('Symbol').set_index('Symbol')
+T,N,S=get('total_market_750'),get('nifty_1000'),get('smaller_companies')
+d50=(T['CMP']/E50.reindex(T.index)-1)*100;print('50-day against the ranking',(d50-T['% 50 EMA']).abs().max())
+buy=lambda d:(d['Above 50 EMA'].astype(bool)&d['Near 52W High'].astype(bool))
+def places(d):
+    q=d[buy(d)].sort_values('Rank');return {s:i+1 for i,s in enumerate(q.index)}
+H=pd.read_csv(B+'data/portfolios/detail/holdings_now.csv');print(H.columns.tolist(),len(H));
+def rule(d,s,p):
+    """The three selling lines for one share: its room before each (per cent the price can fall; places), and the nearest price line."""
+    c=float(d.at[s,'CMP']);hi=float(d.at[s,'52W High']);r20=(1-.8*hi/c)*100;low=min(E50[s],E200[s]);ra=(1-low/c)*100
+    return dict(d50=num((c/E50[s]-1)*100),d200=num((c/E200[s]-1)*100),room=num(min(r20,ra)),line='high' if r20<=ra else 'averages')
+def common(d,s,p,cols):
+    x=d.loc[s];o=dict(p3=None if pd.isna(x['Rank (-3M)']) else int(x['Rank (-3M)']),c3=num(x['3M Return']*100),dd=num(x['Max DD 12M']),pp=p.get(s),hdate=str(x['52W High Date'])[:10],fails=[k for k,b in (('high',not x['Near 52W High']),('average',not x['Above 50 EMA'])) if b])
+    o.update(rule(d,s,p));c=float(x['CMP']);later=(c/max(LATER.get(s,np.nan),c)-1)*100;o['below20']=num(later) if o and later-float(x['% High'])>=5 else None
+    return o
+R=json.load(open(B+'scr_step5/rows.json'));W=pd.read_pickle(B+'work/ac_statistician/code/f_today.pkl')  # the site's own place: a held share keeps its place after it stops passing
+pt=places(T);held={}
+for tab,key in (('total_market','tm'),('nifty_1000','n1000'),('smaller_companies','small'),('ultra_nano','small')):
+    c=next(k for k in H.columns if k.lower() in('system','list','portfolio','book'));q=H[H[c].astype(str).str.lower()==tab]
+    if len(q):held[key]=set(q[next(k for k in H.columns if k.lower()=='symbol')])
+print({k:len(v) for k,v in held.items()})
+for q in R:
+    s=q['s'];q.update(common(T,s,pt,None));q['held']=s in held.get('tm',set())
+    q['pp']=int(W.at[s,'p2']) if q['passes'] or q['held'] else None
+    m=list(q['marks'])
+    if q['other'] is not None and q['other']>50:m.append(f"{q['other']}% of the year's profit is other income")
+    if q['times_why'] in('loss','fewer than four quarters'):m.append('a loss over the last four quarters' if q['times_why']=='loss' else 'fewer than four quarters filed')
+    if q['loss_without_other']:m.append('without other income it made a loss')
+    q['marks']=m
+print('marked',sum(bool(q['marks']) for q in R),'in the best 100',sum(bool(q['marks']) and q['place']<=100 for q in R),'pass',sum(q['pp'] is not None for q in R),'held',sum(q['held'] for q in R),'changes by itself',sum(q['below20'] is not None for q in R))
+print(Counter(m.split('%')[-1].strip() if '%' in m else m for q in R for m in q['marks']).most_common())
+CL=pd.read_csv(B+'data/lists/classification.csv').set_index('Symbol').Sector;SH={}
+for q in R: SH.setdefault(CL.get(q['s']),Counter())[q['sec']]+=1
+SH={k:v.most_common(1)[0][0] for k,v in SH.items()};print(SH)
+QR=pd.read_csv(B+'data/companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']).set_index(['symbol','quarter_end']);X=pd.read_parquet(B+'work/profit_rule/profit_v2b.parquet');E1,E0=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30')
+have={q['s']:q for q in R}
+def short(name):
+    for a in(' Limited',' Ltd.',' Ltd'):name=name.removesuffix(a)
+    return name
+def other(d,key):
+    p=places(d);out=[]
+    for s,x in d.sort_values('Rank').iterrows():
+        a=have.get(s);sl=[QR['sales'].get((s,e)) for e in(E1,E0)];pr=[X[s].get(e) if s in X.columns else None for e in(E1,E0)];gr=lambda v:num((v[0]/v[1]-1)*100) if all(k is not None and pd.notna(k) for k in v) and v[1]>0 and v[0]>0 else None
+        o=dict(s=s,n=a['n'] if a else short(x['Company Name']),sec=a['sec'] if a else SH.get(CL.get(s),CL.get(s)),size=a['size'] if a else 'Outside the 750',place=int(x['Rank']),before=None if pd.isna(x['Rank (-1M)']) else int(x['Rank (-1M)']),c1=num(x['1M Return']*100),c6=num(x['6M Return']*100),c12=num(x['12M Return']*100),below=num(x['% High']),day=num(DAY.get(s)),traded=num(V.get(s)),close=num(x['CMP'],2),value=None if pd.isna(x['Market Cap (Cr)']) else int(x['Market Cap (Cr)']),passes=bool(p.get(s)),sales=gr(sl),profit=gr(pr),held=s in held.get(key,set()))
+        o.update(common(d,s,p,None));out.append(o)
+    print(key,len(out),'pass',len(p),'held',sum(o['held'] for o in out),{k:sum(o[k] is not None for o in out) for k in('sec','day','traded','sales','profit','c12')});return out
+J=lambda o,f:json.dump(o,open(B+'scr_step6/'+f,'w'),allow_nan=False,ensure_ascii=False,separators=(',',':'))
+J(R,'rows.json');J(other(N,'n1000'),'rows_1000.json');J(other(S,'small'),'rows_405.json')
+Z=have
+for s in('SIGMAADV','CUPID','SAILIFE','ITC','ETERNAL'):print({k:Z[s][k] for k in('n','place','pp','p3','c3','d50','d200','room','line','below','below20','dd','held','marks')})
+b=lambda k:Counter(q['sec'] for q in R if q[k] is not None and q[k]<=100).most_common(6);print('best 100 now',b('place'),'a month ago',b('before'))
+new=[q['n'] for q in R if q['place']<=50 and (q['before'] is None or q['before']>50)];left=[q['n'] for q in R if q['place']>50 and q['before'] is not None and q['before']<=50];print('new in the best 50',len(new),'left it',len(left))
