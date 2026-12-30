@@ -27,3 +27,15 @@ User, 30 December: "One more check for all pages, how much we drifted vs dashboa
 - **The small grey questions stay:** they help where a heading is an answer. Not added to the Dashboard.
 
 The stock page is drawn with these rules from the start (its brief, "Stay close to the Dashboard"); Screener and the four small pages get them at step 6.
+
+## After the mends (30 December, morning)
+
+| | Dashboard | Portfolio | Actions | Indices | Sectors |
+|---|---|---|---|---|---|
+| Coloured part, computer, % | 2.5 | 1.1 | 0.6 | 1.6 (was 0.2) | 1.7 (was 0.0) |
+| Pictures over the whole width | 4 | 4 | 1 | 1 (was 0) | 2 (was 1, a list) |
+| Headline, px | 75 | 75 | 75 (was 58) | 75 | 75 |
+| Words a screen, phone | 106 | 123 (was 135) | 120 | 114 (was 136) | 113 (was 125) |
+| First real picture, phone, px | 993 | 717 | 263 | 948 (was 2,736) | 2,039 (was 2,383) |
+
+Sectors' map comes late on the phone because the list of all 18 sectors, with its bars, stands before it; folding 13 of them was tried and taken back. The selling line by averages names both averages on the Dashboard, Actions and Portfolio. Configuration is gone from the menu of these five pages (S366). Market follows.

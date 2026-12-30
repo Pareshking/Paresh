@@ -11,7 +11,7 @@ if(LISTS[saved]){cur=saved;$(`input[name=list][value=${saved}]`).checked=true}
 if(VIEWS[P0.get('day')])dayId=P0.get('day');
 if(P0.get('strip')==='0'){$('#pv').remove();if(!P0.get('day'))dayId='clock'}else $('#pv-day').value=dayId;
 /* the site's own pages: links that lead nowhere in this preview, and say so */
-$('#menu').innerHTML=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Configuration','Data','Guide'].map((p,i)=>`<li><a href="#${p.toLowerCase()}-page" ${i?`data-page="${p}"`:'aria-current="page"'}>${p}</a></li>`).join('');
+$('#menu').innerHTML=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Data','Guide'].map((p,i)=>`<li><a href="#${p.toLowerCase()}-page" ${i?`data-page="${p}"`:'aria-current="page"'}>${p}</a></li>`).join('');
 let soonT;document.addEventListener('click',e=>{const a=e.target.closest('a[data-page],.menu a');if(!a)return;e.preventDefault();const m=$('#menu');if(m.hasAttribute('popover')&&m.matches(':popover-open'))m.hidePopover();
   if(!a.dataset.page){$('#today').scrollIntoView();return}const s=$('#soon');s.textContent=`${a.dataset.page} opens on the finished site.`;s.classList.add('on');clearTimeout(soonT);soonT=setTimeout(()=>s.classList.remove('on'),3200)});
 /* one navigation list: in a row where it fits, behind a button where it does not */

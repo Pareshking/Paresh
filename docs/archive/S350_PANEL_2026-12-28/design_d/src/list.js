@@ -191,7 +191,7 @@ function next(v,k,L){
   const f=L.fails,tm=k==='total_market',R=D.act.next_ranked;
   const plain=!v.ex&&!v.late,past=newest(v.now)>=R;
   $('#h-next').textContent=`${plain?'If it were decided today':`On ${longDay(D.as_of)}\u2019s prices`}, ${f?num(f)+' shares':'no share'} would leave.`;
-  put('nextOne',`On ${v.phase==='between'?day(R,{wd:1}):'list day'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below <b>both its averages</b>, of 200 and 50 days.`);
+  put('nextOne',`On ${v.phase==='between'?day(R,{wd:1}):'list day'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below its <b>200- and 50-day averages</b>.`);
   put('nextSub',`${f?`${cap(num(f))} others would take their places.`:'No share would come in.'} The close of ${day(R,{wd:1})} ${!past?'decides':v.late?'decides, and we do not have it yet':'then decided'}: these are the prices of ${day(D.as_of)}, and only list day counts.`);
   put('nextSure',`In a replay, ${f?'about 8 in 10 shares that failed at this point left in the end.':'about 1 in 13 shares that passed at this point left all the same.'}`);
   put('newRule',`It ${!past?'decides':v.late?'was due to decide':'decided'} for the first time on ${day(R)}, so it has no live record yet.`);

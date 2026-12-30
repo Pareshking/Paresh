@@ -181,5 +181,5 @@ md=year[(year.industry=='Pharmaceuticals & Biotechnology')];print('medicines ove
 # ---- the 750 alike against their index, with the companies of the first day
 tm=c.nifty_total_market;dr=F[[col(x) for x in members(TM,Y1) if col(x)]].loc[:NOW].pct_change(fill_method=None);dr=dr[dr.index>Y1].mean(axis=1);out['equal']=[r(((1+dr).prod()-1)*100,2),r((tm[NOW]/tm[Y1]-1)*100,2)];near(out['equal'][0]-out['equal'][1],.9,.05,'the 750 against their index');print('in equal parts, set back daily',out['equal']);out['alike']={k:[r(ch[k].r.mean()),r((tm[NOW]/tm[B[int(k)]]-1)*100)] for k in ch};print('all 750 alike and their index',out['alike'])
 out['back']={g:v['of_100'] for g,v in C['S12']['figures'].items()}
-out['g']=G;json.dump(out,open(S+'work/sectors_page/src/data_sectors.json','w'),separators=(',',':'),ensure_ascii=False)
-print('moved by the two companies',moved,'faults',bad);import os;print(os.path.getsize(S+'work/sectors_page/src/data_sectors.json')//1024,'KB')
+out['g']=G;json.dump(out,open(S+'work/s365_sectors/src/data_sectors.json','w'),separators=(',',':'),ensure_ascii=False)
+print('moved by the two companies',moved,'faults',bad);import os;print(os.path.getsize(S+'work/s365_sectors/src/data_sectors.json')//1024,'KB')

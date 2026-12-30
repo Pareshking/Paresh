@@ -182,7 +182,7 @@ const foot=`
 </div>${legal}</div></footer>`;
 
 const tabs=[['result','Result'],['shares','Shares'],['record','Record'],['doubts','Doubts']];
-const menu=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Configuration','Data','Guide'];
+const menu=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Data','Guide'];
 const head=`<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portfolio: Total Market</title>
 <meta name="description" content="How the list of 20 shares has done: live, worked out afterwards, and in the years before.">

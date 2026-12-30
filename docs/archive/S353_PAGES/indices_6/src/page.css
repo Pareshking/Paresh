@@ -6,7 +6,7 @@
 .no-pick .intro{max-inline-size:60rem}
 .h4,.in h3,.xin h3{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
 .part>.asked{margin-block-end:-.35rem}
-.key.hollow{background:none;border:1.5px solid var(--ink)}
+.key.hollow{background:none;border:1.5px solid var(--mktp)}
 .onph{display:none}
 /* ---- a list whose rows open ---- */
 .it{border-block-end:1px solid var(--hair)}
@@ -25,18 +25,17 @@
 .fx>div:first-child{border-block-start:1px solid var(--hair)}
 .fx dt,.fx dd span{color:var(--ink2)}
 .fx+.fine,.fx+.out{margin-block-start:var(--s3)}
-/* ---- the first screen of Indices: six rows beside one picture ---- */
-.first{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) var(--cgap);align-items:start}
-.first>*{min-inline-size:0}
+/* ---- the first screen of Indices: six rows, and under them one picture over the whole width on its own ground ---- */
+.scene{background:color-mix(in srgb,var(--mkt) 9%,var(--z1));padding-block:var(--s7) var(--s6);margin-block:var(--s7) 0}.scene .two{margin-block-end:var(--s4);align-items:end}.scene+.wrap{padding-block-start:var(--s7)}
 .six .fine{margin-block-start:var(--s3)}
 .sh,.six .it>summary{display:grid;grid-template-columns:minmax(6.6rem,1.35fr) repeat(5,minmax(0,1fr)) 1.1rem;gap:0 .5rem}
 .sh{color:var(--ink2);font-size:var(--f-small);line-height:1.2;text-align:end;align-items:end;padding-block:.4rem .3rem;border-block-end:1.5px solid var(--ink)}
 .six .it.mk .nm b{color:var(--mkt-t)}
 .ce{display:grid;gap:.25rem;justify-items:end;min-inline-size:0;line-height:1.2}
 .ce b{font-weight:var(--w-name)}
-.ce i{position:relative;inline-size:100%;max-inline-size:4.25rem;block-size:.4rem}
+.ce i{position:relative;inline-size:100%;max-inline-size:4.25rem;block-size:.5rem}
 .ce i::before{content:"";position:absolute;inset-block:-.1rem;inset-inline-start:50%;inline-size:1px;background:var(--ink2)}
-.ce i::after{content:"";position:absolute;inset-block:0;inset-inline-start:50%;inline-size:calc(var(--v)*50%);min-inline-size:1.5px;background:var(--ink2);border-radius:1px}
+.ce i::after{content:"";position:absolute;inset-block:0;inset-inline-start:50%;inline-size:calc(var(--v)*50%);min-inline-size:1.5px;background:var(--mktp);border-radius:1px}
 .ce i.l::after{inset-inline:auto 50%}
 .ce.m i::after{background:var(--mkt)}
 /* ---- styles: two indices of one style in a row ---- */
@@ -47,7 +46,7 @@
 .fh .fam{align-items:end}.fh .fam em:nth-of-type(n+2){text-align:end}
 .fam small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}
 .fam b{text-align:end;font-size:var(--f-h4);font-weight:var(--w-h2)}.fam .q2{font-weight:var(--w-text)}
-.fam .k{inline-size:.7rem;block-size:.7rem;border-radius:var(--r-mark);background:var(--ink)}.fam .k.o{background:none;border:1.75px solid var(--ink)}
+.fam .k{inline-size:.7rem;block-size:.7rem;border-radius:var(--r-mark);background:var(--mktp)}.fam .k.o{background:none;border:1.75px solid var(--mktp)}
 .styl .read{margin-block-start:var(--s3);line-height:1.45;max-inline-size:46rem}
 /* ---- a question looked up: one line with its answer, folded at every width ---- */
 .qa{border-block:1px solid var(--hair);margin-block-start:var(--s6);scroll-margin-block-start:var(--s8)}
@@ -93,10 +92,10 @@
 .no-pick .rd i.sq{border-radius:var(--r-mark)}.no-pick .rd{align-content:flex-start}.season{margin-block-end:var(--s4)}
 /* the signs of a reading as the picture draws them: an upright mark, a diamond for the market, open ones for the second, a thin line for the third */
 .no-pick .rd i.nb{inline-size:.4rem;block-size:.95rem;border-radius:2px}.no-pick .rd i.dm{inline-size:.6rem;block-size:.6rem;border-radius:0;rotate:45deg;margin-inline:.1rem}.no-pick .rd i.up{inline-size:2px;block-size:.8rem;border-radius:0}
-.no-pick .rd i.ho{background:none!important;border:1.75px solid var(--ink)}.no-pick .rd i.dm.ho,.no-pick .rd i.mk.ho{border-color:var(--mkt)}
-.why{display:grid;gap:var(--s2)}
-@media (min-width:75em){.first{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}.first .deskhead{padding-block-end:.1rem}}
+.no-pick .rd i.ho{background:none!important;border:1.75px solid var(--mktp)}.no-pick .rd i.dm.ho,.no-pick .rd i.mk.ho{border-color:var(--mkt)}
+.why:not(.onph){display:grid;gap:var(--s2)}
 @media (min-width:64em){
+  .ce i{max-inline-size:9rem;block-size:.65rem}
   .in,.xin{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.six .in{grid-template-columns:minmax(0,1fr)}
   .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .part.full>.asked{grid-row:1}.no-pick .part.full>h2{grid-row:2/4}.no-pick .part.full>.one{grid-row:2}.no-pick .part.full>.pic{grid-row:4}.part.full>.inpart{grid-column:1/-1;grid-row:5}
@@ -104,7 +103,7 @@
 }
 @media (min-width:48em) and (max-width:63.99em){.fh,.st>summary{grid-template-columns:7rem minmax(0,1fr) minmax(0,1.5fr) 1.1rem;gap:0 var(--s4)}.fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem}}
 @media (max-width:47.99em){
-  .onph{display:block}.onph.inl{display:inline;padding:0}.u,.offph{display:none}.first{margin-block-start:var(--s4)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
+  .onph{display:block}.onph.inl{display:inline;padding:0}.u,.offph{display:none}.six{margin-block-start:var(--s4)}.scene{padding-block:var(--s5) var(--s4);margin-block-start:var(--s5)}.scene .two{gap:var(--s2)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
   .sh,.six .it>summary{grid-template-columns:minmax(5rem,2.6fr) repeat(5,minmax(0,1fr)) .7rem;gap:0 .25rem}
   .sh{font-size:var(--f-min)}.nm small{font-size:var(--f-min)}.six .nm b{font-size:var(--f-plain);white-space:nowrap}
   .six .it>summary::after{inline-size:.45rem;block-size:.45rem}

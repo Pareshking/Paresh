@@ -3,7 +3,7 @@ const CO={HDFCBANK:'HDFC Bank',ICICIBANK:'ICICI Bank',RELIANCE:'Reliance Industr
 /* one set of sector names for the whole site */
 const SEC={'Healthcare':'Healthcare','Automobile and Auto Components':'Automobiles','Consumer Services':'Consumer services','Realty':'Property','Textiles':'Textiles','Oil Gas & Consumable Fuels':'Oil and gas','Services':'Services','Information Technology':'Technology','Fast Moving Consumer Goods':'Everyday goods','Consumer Durables':'Household goods','Financial Services':'Finance','Capital Goods':'Capital goods','Chemicals':'Chemicals','Telecommunication':'Telecom','Power':'Power','Metals & Mining':'Metals and mining','Construction Materials':'Building materials','Construction':'Construction','Media Entertainment & Publication':'Media','Forest Materials':'Forest products','Diversified':'Diversified','Utilities':'Utilities'};
 const S=id=>C[id].series,amp=t=>String(t).replace(/&/g,'&amp;');
-const MK='var(--mkt)',INK='var(--ink)',I2='var(--ink2)';
+const MK='var(--mkt)',MP='var(--mktp)',ML='var(--mktl)',INK='var(--ink)',I2='var(--ink2)';
 /* +1.2 and +1.2%; p0 whole numbers; lev: within a tenth of an average is level, not above or below */
 const p0=(v,u='')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=(v,u='')=>v==null?NA:(Math.abs(v)<.05?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(1)+u;
 /* a figure of a table that fits a phone without its sign: the head says percent there */
@@ -16,12 +16,13 @@ const line=([lo,hi,s])=>{const k=(hi-lo)||1,o=[];for(let i=0;i<s.length;i+=2)o.p
 /* a line with gaps, as one path */
 const gapPath=(pts)=>{let d='',on=0;pts.forEach(p=>{if(p[1]==null||Number.isNaN(p[1])){on=0;return}d+=(on?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);on=1});return d};
 const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round;${x}"/>`;
-/* marks: an upright bar is an index or a sector (full now, hollow a month ago), a diamond the market, a square one index among many */
-const nib=(x,y,h,c=INK,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:1.5;paint-order:stroke"/>`;
-const hol=(x,y,h,c=INK,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:var(--bg);stroke:${c};stroke-width:1.5"/>`;
+/* blue is the market and its parts: MK the Nifty 500, or an index alone in its picture; MP an index beside it; ML one of many that is not counted. Ink: axes, words, what was worked out afterwards.
+   Marks: an upright bar is an index or a sector (full now, hollow a month ago), a diamond the market, a square one index among many */
+const nib=(x,y,h,c=MP,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:1.5;paint-order:stroke"/>`;
+const hol=(x,y,h,c=MP,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:var(--bg);stroke:${c};stroke-width:1.5"/>`;
 const dia=(x,y,r=7,c=MK,open)=>`<path d="M${x.toFixed(1)} ${(y-r).toFixed(1)}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z" style="${open?`fill:var(--bg);stroke:${c};stroke-width:1.75`:`fill:${c};stroke:var(--bg);stroke-width:1.5;paint-order:stroke`}"/>`;
-const sq=(x,y,s,c=I2,o=1)=>`<rect x="${(x-s/2).toFixed(1)}" y="${(y-s/2).toFixed(1)}" width="${s}" height="${s}" rx="2" style="fill:${c};fill-opacity:${o};stroke:var(--bg);stroke-width:1.25"/>`;
-const box=(x,y,w,h,c=I2,open)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5,w).toFixed(1)}" height="${h.toFixed?h.toFixed(1):h}" rx="2" style="${open?`fill:var(--bg);stroke:${c};stroke-width:1.75`:'fill:'+c}"/>`;
+const sq=(x,y,s,c=MP,o=1)=>`<rect x="${(x-s/2).toFixed(1)}" y="${(y-s/2).toFixed(1)}" width="${s}" height="${s}" rx="2" style="fill:${c};fill-opacity:${o};stroke:var(--bg);stroke-width:1.25"/>`;
+const box=(x,y,w,h,c=MP,open)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5,w).toFixed(1)}" height="${h.toFixed?h.toFixed(1):h}" rx="2" style="${open?`fill:var(--bg);stroke:${c};stroke-width:1.75`:'fill:'+c}"/>`;
 const around=(x,y,w,h)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" style="fill:none;stroke:var(--ink);stroke-width:1.75"/>`;
 /* a name that keeps its number, and a shorter form of it for a phone's picture */
 const whole1=n=>n.replace(/ (\d+)$/,'\u00a0$1'),brief=n=>phone.matches?n.replace('Low Volatility','Low Vol.').replace('Midcap 150 Quality','Midcap Quality').replace('Nifty 100 ESG Sector','ESG Sector'):n;
@@ -36,7 +37,7 @@ const facts=rows=>`<dl class="fx">${rows.filter(Boolean).map(([a,b,c])=>`<div><d
 /* a picture inside a fold is drawn when the fold is first opened */
 const late=(id,fn)=>{const f=$('#'+id),d=f.closest('details');const go=()=>{if(!d.dataset['d'+id.replace(/-/g,'')]){d.dataset['d'+id.replace(/-/g,'')]=1;fn(f)}};d.addEventListener('toggle',()=>d.open&&go());if(d.open)go()};
 /* one picture for a line of closes over twelve months: price in words, the change since the first day */
-function yearChart(f,o0){/* a day without a close is left out, never drawn as nothing */const on=o0.v.map((v,i)=>v==null?-1:i).filter(i=>i>=0),at1=a=>a&&on.map(i=>a[i]),o={...o0,v:at1(o0.v),days:at1(o0.days),avg:at1(o0.avg),month:o0.month==null?null:on.indexOf(o0.month)},V=o.v,n=V.length,i0=V.findIndex(v=>v!=null),A=o.avg||[],has=[...V,...A].filter(v=>v!=null),mn=Math.min(...has),mx=Math.max(...has),c=o.c||INK;
+function yearChart(f,o0){/* a day without a close is left out, never drawn as nothing */const on=o0.v.map((v,i)=>v==null?-1:i).filter(i=>i>=0),at1=a=>a&&on.map(i=>a[i]),o={...o0,v:at1(o0.v),days:at1(o0.days),avg:at1(o0.avg),month:o0.month==null?null:on.indexOf(o0.month)},V=o.v,n=V.length,i0=V.findIndex(v=>v!=null),A=o.avg||[],has=[...V,...A].filter(v=>v!=null),mn=Math.min(...has),mx=Math.max(...has),c=o.c||MK;
   frame(f,{n:n-i0,read:'Read the year day by day',label:o.label,tip:k=>{const i=k+i0;return{h:day(o.days[i],{y:1}),r:[[c,inr(V[i],V[i]<1000?1:0),'close'],[null,p1((V[i]/V[i0]-1)*100,'%'),'since '+day(o.days[i0])],...(o.avg?[[I2,inr(A[i],0),'average','thin']]:[])]}},how:o.how,
    table:{head:['At the end of','Close','Since '+day(o.days[i0],{y:1})],rows:o.days.map((d,i)=>i).filter(i=>i>=i0&&(i===n-1||o.days[i+1].slice(0,7)!==o.days[i].slice(0,7))).reverse().map(i=>[day(o.days[i],{y:1}),inr(V[i],V[i]<1000?1:0),p1((V[i]/V[i0]-1)*100,'%')])},
    draw(w,g){const h=phone.matches?200:250,top=o.top?24:12,bot=h-26,x=X(i0,Math.max(n-1,i0+1),g+2,w-g-4),y=X(mn,mx,bot-4,top+4);let s=H(g,w-g,y(V[i0]),'grid');
@@ -48,8 +49,8 @@ function yearChart(f,o0){/* a day without a close is left out, never drawn as no
 /* rows of bars from one zero line. R rows; o.v one or two values of a row, o.name, o.fig, o.color(r), o.nw room for the names */
 function bars(f,R,o){frame(f,{n:R.length,near:true,read:o.read,label:o.label,rest:o.rest?o.rest:o.tip(o.first||0),tip:o.tip,how:o.how,table:o.table,
   draw(w,g){const nw=g+(phone.matches?o.pw||o.nw:o.nw),two=o.v(R[0]).length>1,Rw=o.rh||(two?46:32),mx=o.max??Math.max(0,...R.flatMap(o.v)),mn=o.min??Math.min(0,...R.flatMap(o.v)),x=X(mn,mx,nw+(mn<0?46:0),w-g-(o.tail||48)),pts=[],t0=o.top||4;let s=(o.back?.(x,t0,t0+R.length*Rw,w,g)||'');
-    R.forEach((r,i)=>{const m=t0+i*Rw+Rw/2,v=o.v(r),c=o.color?.(r)||I2;s+=T(g,m+(o.small?.(r)?-3:5),amp(o.name(r)),o.strong?.(r)?'v':'n')+(o.small?.(r)?T(g,m+13,o.small(r)):'');
-      v.forEach((q,k)=>{const h=two?13:15,y=two?m-15+k*16:m-h/2,z=o.open?.(r,k);s+=box(Math.min(x(0),x(q)),y,Math.abs(x(q)-x(0)),h,c,z)+T(q<0?x(q)-6:x(q)+7,y+h/2+5,o.fig(r,k),k?'':'n',q<0?'end':'start',k?'':'style="font-weight:600"')});pts.push([(x(0)+x(v[0]))/2,m])});
+    R.forEach((r,i)=>{const m=t0+i*Rw+Rw/2,v=o.v(r),c=o.color?.(r)||MP;s+=T(g,m+(o.small?.(r)?-3:5),amp(o.name(r)),o.strong?.(r)?'v':'n')+(o.small?.(r)?T(g,m+13,o.small(r)):'');
+      v.forEach((q,k)=>{const h=two?Math.min(20,Rw*.37):Math.min(26,Rw*.6),y=two?m-h-1+k*(h+2):m-h/2,z=o.open?.(r,k);s+=box(Math.min(x(0),x(q)),y,Math.abs(x(q)-x(0)),h,c,z)+T(q<0?x(q)-6:x(q)+7,y+h/2+5,o.fig(r,k),k?'':'n',q<0?'end':'start',k?'':'style="font-weight:600"')});pts.push([(x(0)+x(v[0]))/2,m])});
     s+=VL(x(0),t0-2,t0+R.length*Rw,`stroke:${o.zero||INK};stroke-width:${o.zero?2:1.25}`);
     return{h:t0+R.length*Rw+4,svg:s+'<g class="cur"></g>',pts,cur:i=>around(phone.matches?6:-6,t0+i*Rw+1,phone.matches?w-12:w+12,Rw-2)}}})}
 /* a long list: sorts by a touch on its head, keeps to what is typed (find), keeps to one kind, and each row opens into its line. Its box keeps its height, so nothing below it moves.
