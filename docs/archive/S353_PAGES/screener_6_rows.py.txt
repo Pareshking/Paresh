@@ -5,7 +5,14 @@ from collections import Counter
 B='/tmp/claude-0/s/737984279691/scratchpad/studio/'
 num=lambda v,d=1:None if v is None or pd.isna(v) or not np.isfinite(float(v)) else round(float(v),d)
 P=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).loc[:'2026-12-24'];V=pd.read_parquet(B+'data/prices/traded_value_2008_on.parquet').loc[:'2026-12-24'].tail(20).median()
-F=P.ffill(limit=5);E50=P.ewm(span=50).mean().iloc[-1];E200=P.ewm(span=200).mean().iloc[-1];DAY=P.ffill(limit=2).pct_change(fill_method=None).tail(250);DAY=(DAY.abs().median()*100).where(DAY.notna().sum()>=100)
+F=P.ffill(limit=5);E50=P.ewm(span=50).mean().iloc[-1];DAY=P.ffill(limit=2).pct_change(fill_method=None).tail(250);DAY=(DAY.abs().median()*100).where(DAY.notna().sum()>=100)
+# the 200-day average as the record takes it: on the long file, from a share's first price there (S2, 29 Dec; S371). The short file is weekly before autumn 2025 and
+# weighs the older prices too little: ITC 294.2 on it, 297.8 on the long one. A share the long file does not hold, or holds at another price, keeps the short one.
+L=pd.read_parquet(B+'data/prices/adjusted_close_2008_on.parquet').loc[:'2026-12-24'];L=L.loc[:,~L.columns.duplicated()];EL=L.ewm(span=200).mean().iloc[-1]
+short=pd.Series({s:P[s].dropna().pipe(lambda x:x.ewm(span=200).mean().iloc[-1] if len(x) else np.nan) for s in P.columns})
+same=(L.iloc[-1].reindex(P.columns)/P.iloc[-1]-1).abs()<.002;E200=EL.reindex(P.columns).where(same,short)
+print('200-day average from the long file',int(same.sum()),'of',len(P.columns),'| from the short one, of the ranked:',sorted(s for s in short.index if not same.get(s,False) and s in set(pd.read_parquet(B+'data/rankings/total_market_750.parquet')['Symbol']))[:60])
+print({s:(round(float(E200[s]),2),round((float(P[s].dropna().iloc[-1])/float(E200[s])-1)*100,1)) for s in('ITC','DIVISLAB','ATHERENERG','SAILIFE','RATNAVEER')})
 # the one-year high twenty sessions on, if the price stood still: the high of the last year less its first 20 sessions
 Y=P.loc['2025-12-24':];LATER=Y.iloc[20:].max()
 get=lambda f:pd.read_parquet(B+'data/rankings/'+f+'.parquet').drop_duplicates('Symbol').set_index('Symbol')
