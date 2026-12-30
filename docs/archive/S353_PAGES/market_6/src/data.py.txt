@@ -21,13 +21,15 @@ out['Y']={'rows':[[r[k] for k in ('year','size','companies','worst_tenth','middl
  'pairs':[[r[k] for k in ('year','middle_100_largest','middle_400_others','others_less_largest','nifty_500')] for r in Y['large_and_other_companies_2010_to_2026']]}
 assert len(out['Y']['pairs'])==17
 # 30 December (S372): what was counted again against the Nifty Total Market takes the place of the Nifty 500's series
-N=json.load(open(os.path.join(H,'facts_ntm.json')));out['N']={q['name']:q['rows'] for c in N['claims'] for q in c['series']};out['N']['band']=N['band']
+N=json.load(open(os.path.join(H,'facts_ntm.json')));out['N']={q['name']:q['rows'] for c in N['claims'] for q in c['series']};out['N']['band']=N['band'];out['N']['prev']=N['prev'];out['N']['size_days']=N['size_days'];out['N']['band500']=N['band500'];out['N']['mine']=N['mine']
+# usual figures that stand inside pictures drawn from data: from the claims, not typed in the script
+f=lambda k:A[k]['figures'];out['U']={'gap':f('R5')['usual'],'save':f('R9')['usual']}
 for k,v in (('R2',None),('R14',None),('R2d',None),('C1',None),('R5b',None),('R15b',None),('P30',None)): out.pop(k)
 out['M18'].pop('three_years_by_day');out['M33'].pop('three_years_by_day')
 # an index is called by its name: 12 of the Nifty 50 are not among the 50 largest by value
 IX={'50 largest':'Nifty 50','100 largest':'Nifty 100'}
 for k in out:
     for n,rows in out[k].items():
-        if isinstance(rows,list): out[k][n]=[[IX.get(c,c) if isinstance(c,str) else c for c in r] for r in rows]
+        if isinstance(rows,list) and rows and isinstance(rows[0],list): out[k][n]=[[IX.get(c,c) if isinstance(c,str) else c for c in r] for r in rows]
 s='const FACTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(os.path.join(H,'data.js'),'w').write(s);print(len(s)//1024,'KB',len(out))

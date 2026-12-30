@@ -22,8 +22,8 @@ For S367: code fills each of these. "→" gives the other words. Done already an
 | Line above the headline [kick] | "stood 3.4% below its record at the close of" | Total Market against its record | c: "closed at a record on" |
 | Headline [headline] | "The Nifty 500's last record is 27 months old. Only two waits since 1999 were longer." | months since the last record; number of longer waits | done for "set a record on"; "No wait since 1999 was longer."; "Only one"; under 12 months: "The Nifty 500's last record is of {date}." |
 | First sentence [dayline] | "fell 0.9%: 224 of its shares rose, 526 fell" | day's change, shares up and down | b; when index and shares disagree: "rose 0.2%, though more of its shares fell: ..." |
-| [above] | "Of the 750, 38 in 100 are above their 200-day average; 55 is usual" | count | figures only |
-| [highsLine] | "14 closed at a one-year high and 47 at a one-year low; ... 24 and 6" | highs, lows | "none closed at a one-year high" |
+| [above] | "Of the 750, 38 in 100 are above their 200-day average; 55 is usual since October 2021" | count | figures only |
+| [highsLine] | "14 closed at a one-year high and 47 at a one-year low; on a usual day since then it is 24 and 6" | highs, lows | "none closed at a one-year high" |
 | Case 1 | "24 of 100 shares fell further"; "About one share in four did worse, three in four did better" | share below −25% | f: one in five, one in three, "half" |
 | Case 2 | "+6.3%"; "Less than usual"; "gave 24%; 18 in 100 gave less than now" | three years of saving, its place | d; below 0: "A loss." |
 | Case 3 | "How deep was the fall of 2026?" "−14.8% at its worst, on 30 March", "A usual depth" | year's deepest fall | from February the new year: "How deep is the fall of 2027?"; "A mild year so far" / "A deep fall"; under 5% "Hardly a fall so far" |

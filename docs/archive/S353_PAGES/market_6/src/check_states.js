@@ -3,12 +3,12 @@
 // series: every series of the page's data taken out, one at a time: the other pictures, the bar and the tabs must stand, and the empty place must say so.
 // january: a made-up 4 January 2027 in a copy of the data: every label inside a picture must follow it.
 const {chromium}=require('/opt/node-tools/node_modules/playwright'),fs=require('fs'),path=require('path');
-const PAGE=path.join(__dirname,'../market.html'),HTML=fs.readFileSync(PAGE,'utf8'),TMP=path.join(__dirname,'../tmp'),M='\u2212';
+const PAGE=process.env.PAGE||path.join(__dirname,'../market.html'),HTML=fs.readFileSync(PAGE,'utf8'),TMP=path.join(__dirname,'../tmp'),M='\u2212';
 const R=JSON.parse(fs.readFileSync(path.join(__dirname,'../count/recount.json'))),P=R.prev,O=R.nifty_total_market;
 const what=process.argv[2]||'all',part=process.argv[3]||'',WIDTHS=/^\d+$/.test(part)?[+part]:[390,1280],bad=[],say=(w,t)=>bad.push(w+': '+t);
 fs.mkdirSync(TMP,{recursive:true});
 const F0=(()=>{const m=/const FACTS=(\{[\s\S]*?\});\n/.exec(HTML);return{all:m[0],data:JSON.parse(m[1])}})();
-const withData=(name,f)=>{const d=JSON.parse(JSON.stringify(F0.data));f(d);const p=path.join(TMP,name+'.html');fs.writeFileSync(p,HTML.replace(F0.all,()=>'const FACTS='+JSON.stringify(d)+';\n'));return'file://'+p};
+const withData=(name,f)=>{const d=JSON.parse(JSON.stringify(F0.data));f(d);const p=path.join(TMP,name+'_'+process.pid+'.html');fs.writeFileSync(p,HTML.replace(F0.all,()=>'const FACTS='+JSON.stringify(d)+';\n'));return'file://'+p};
 const EMPTY=/NaN|undefined|Infinity|\bnull\b|[\u2212-]100(\.0)?%/;
 async function open(b,url,w,name){const p=await b.newPage({viewport:{width:w,height:844},reducedMotion:'reduce'});p.warn=[];p.on('pageerror',e=>say(name,'ERROR '+e.message));p.on('console',m=>{if(m.type()==='warning')p.warn.push(m.text());if(m.type()==='error')say(name,'CONSOLE '+m.text())});
   await p.goto(url);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await p.waitForTimeout(250);

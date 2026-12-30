@@ -48,10 +48,10 @@ No price fell out. Three companies had no profit under their old code: **Gujarat
 - **Phone, choice of a year** (critic 8): the strip of years above the picture it changes? That changes the order.
 
 ## Checks, final build
-CHECKS
+Build 73319835. Figures 12,223, dates 3,723, 0 not found; by size and year 2,170, 0; 31 sentences against the count, 0; 21 planted faults, all caught (18 by one check, 3 by the other). New `check_states.js`: 24 pages of other days (12 days, 390 and 1280 px), 0 wrong; 47 series taken out one by one, 0 (the place says so); a made-up 4 January and 31 December, 0; on the page as it was it finds 243. Widths and days 17, all clean; choice of a year 204, 0; touch 64, 0. jump 96 pictures, 0 (`missing` and `record`: 128, 0); press 25, 0; theme 0. Looked at: today at 320, 390, 768, 1280; missing and record at 390, 1280. `shots/` shows the new page; `shoot.js` cleared the morning's pictures.
 
-## Not checked
-- Sentences in list B still say the words of 24 December on any other day: on `?day=record` they stand under a line that says the figures below are real.
+## Not checked, not done
+- Sentences of list B keep the words of 24 December on any other day; on `?day=record` they stand under "From here on the figures are real ones".
 - `missing` empties the index, not the closes of the shares: figures from closes (12 months, by size) stay at 24 December.
-- The figures of "since 1 October" by size, medicines, 100 strongest have no "last one held": when empty, the picture says so, the sentence does not.
+- Since 1 October by size, medicines, 100 strongest: when empty, the picture says so, the sentence does not.
 - 32, 68 and 1,155 are taken over, not counted again. A real phone, Safari, a screen reader.
