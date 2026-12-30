@@ -1,4 +1,4 @@
-# Backtest: four experts on the finished page, what is corrected, what the owner decides (31 December 2026, 04:10 IST)
+# Backtest: four experts on the finished page, what is corrected, what the owner decides (31 December 2026, 04:03 IST)
 
 Papers: `expert_bt_quant.md`, `expert_bt_fund_manager.md`, `expert_bt_investor.md`, `expert_bt_data_scientist.md`, each read alone. All four: "not yet", for a few sentences; no picture is wrong, one figure is (B6). Two of them: "the most honest" of its kind they have seen.
 

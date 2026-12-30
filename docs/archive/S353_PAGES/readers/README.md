@@ -24,3 +24,32 @@ Models, not people: read them for what they stumbled over. P and Q were drawn by
 Mended in the fourth repair ([brief](../watchlist_6/repair_brief_4.md)).
 
 **Screener, 30 December, after its third repair** (a fresh lot; the pack of the morning was thrown away unread). Said by two or three: no price of a share in the list · "ready wishes", "wish" · the blue bar under the place · who entered and who left the best 50, as two short lists. All of it goes to the vote ([ballot](../ideas_1/ballot_screener.md)).
+
+## The six pages finished first (31 December 2026, 04:10; a fresh lot per page)
+
+All three readers chose the new page on all six: 18 of 18. Today's pages were photographed the same night.
+
+| Page | Reader | New | Today |
+|---|---|---|---|
+| Stock page (new: Q) | [teacher](stock_teacher.md) | 7.8 / 7.3 | 5.2 / 4.2 |
+| Stock page (new: Q) | [young investor](stock_young_investor.md) | 8.0 / 7.7 | 5.2 / 4.0 |
+| Stock page (new: Q) | [designer](stock_designer.md) | 8.0 / 7.7 | 5.7 / 4.2 |
+| Market (new: Q) | [teacher](market_teacher.md) | 8.0 / 7.5 | 5.2 / 4.3 |
+| Market (new: Q) | [young investor](market_young_investor.md) | 8.2 / 7.3 | 5.2 / 3.8 |
+| Market (new: Q) | [designer](market_designer.md) | 8.2 / 7.7 | 5.2 / 4.3 |
+| Portfolio (new: P) | [teacher](portfolio_teacher.md) | 7.8 / 7.8 | 5.0 / 3.8 |
+| Portfolio (new: P) | [young investor](portfolio_young_investor.md) | 8.2 / 7.8 | 5.3 / 4.0 |
+| Portfolio (new: P) | [designer](portfolio_designer.md) | 8.2 / 7.8 | 5.5 / 3.5 |
+| Actions (new: P) | [teacher](actions_teacher.md) | 7.7 / 7.3 | 6.0 / 4.8 |
+| Actions (new: P) | [young investor](actions_young_investor.md) | 7.7 / 7.2 | 5.7 / 4.5 |
+| Actions (new: P) | [designer](actions_designer.md) | 7.3 / 6.8 | 6.2 / 4.5 |
+| Indices (new: P) | [teacher](indices_teacher.md) | 8.3 / 7.8 | 6.2 / 4.7 |
+| Indices (new: P) | [young investor](indices_young_investor.md) | 8.0 / 7.7 | 6.3 / 4.7 |
+| Indices (new: P) | [designer](indices_designer.md) | 8.0 / 7.2 | 5.8 / 4.5 |
+| Sectors (new: P) | [teacher](sectors_teacher.md) | 8.5 / 8.2 | 6.0 / 4.3 |
+| Sectors (new: P) | [young investor](sectors_young_investor.md) | 7.7 / 7.8 | 5.3 / 4.0 |
+| Sectors (new: P) | [designer](sectors_designer.md) | 7.8 / 7.7 | 5.2 / 4.0 |
+
+**Said by all three:** Sectors: "a lead was no better than a coin toss" is the best sentence and stands nearly at the end; one picture carries six marks · Stock page: "30% more profit" in big letters, 15% as filed in small ones; "not yet checked against annual reports" comes last · Market: the headline names the Nifty 500, the lines around it the Nifty Total Market; "about 4% a year" looks like a wrong sum · Portfolio: the record belongs to the old selling rule, said too quietly · Actions: "none" again and again · Indices: the 104 small squares · on the phone the tabs cover the left of the text (their place is the user's choice, 29 December).
+
+**What they would carry over from today's pages:** rupees and the reason beside each leaver (drawn for the check evening), returns by period (drawn, folded), a sector's ten best (drawn, in its opened row): not seen in still pictures. New ones went to the vote ([ballot](../ideas_2/ballot_six.md)).
