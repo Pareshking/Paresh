@@ -623,3 +623,4 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 - (owner, 21 Nov 2026: "which pages or internally anywhere are we using yahoo finance data?")
 - (owner, 23 Nov 2026: "sanitation of repo, old branches, unused codes, lines etc")
 - S163: (owner, 21 Nov 2026: "a full audit page by page, elements by elements")
+- S188, status cut on 31 Dec 2026: [ ] Done: (a) 45308458944, (b) 24 Nov (60d60b6), (d) 45737679102, (e) 45161085893. (g) 2 Dec run 46785452489 green; the shadows' first month freezes in the 1-5 Jan run. (c) weekly runs green from 29 Nov (46271966430) to 20 Dec (50615616045); (f) 3-6 Dec runs green, the file ends Nov 2026. Left: (g), (h).
