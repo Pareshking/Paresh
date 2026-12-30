@@ -1,0 +1,103 @@
+"""data.json for the Screener page. The rows are scr_step6/rows*.json as they stand; this adds only what those files leave out: five Sharpe figures and the
+other columns of the file, the year's price as a small line, new highs and lows and stuck shares of the two other lists, the names not ranked, old symbols."""
+import json, re, sys
+import numpy as np, pandas as pd
+B='/tmp/claude-0/s/737984279691/scratchpad/studio/'; HERE=B+'work/screener_page/src/'
+DAY=pd.Timestamp('2026-12-24'); num=lambda v,d=1:None if v is None or pd.isna(v) or not np.isfinite(float(v)) else (lambda x:int(x) if x==int(x) else x)(round(float(v),d))
+P=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).loc[:DAY]
+KEY=dict(tm=('rows','total_market_750'),n1000=('rows_1000','nifty_1000'),small=('rows_405','smaller_companies'))
+R={k:json.load(open(B+f'scr_step6/{a}.json')) for k,(a,_) in KEY.items()}
+D={k:pd.read_parquet(B+f'data/rankings/{b}.parquet').drop_duplicates('Symbol').set_index('Symbol') for k,(_,b) in KEY.items()}
+EQ=pd.read_csv(B+'data/lists/listed_equities.csv'); EQ.columns=[c.strip() for c in EQ.columns]; EQ=EQ.drop_duplicates('SYMBOL').set_index('SYMBOL')
+CL=pd.read_csv(B+'data/lists/classification.csv').drop_duplicates('Symbol').set_index('Symbol')
+def short(n):
+    n=re.sub(r'\s+',' ',str(n)).strip(); n=re.sub(r'\s*\(?(Private )?(Limited|Ltd\.?)\)?$','',n,flags=re.I).strip()
+    if n.isupper(): n=' '.join(w if len(w)<4 and not w in('AND','THE','OF') else w.capitalize() for w in n.split())
+    return n.replace("'",'’').replace(' And ',' and ').replace(' Of ',' of ').replace(' (India)',' India')
+# the 200-day average as the record takes it, word for word as in scr_step6/rows.py (S371): the long file; the short one only where the long does not hold the share or holds another price
+LO=pd.read_parquet(B+'data/prices/adjusted_close_2008_on.parquet').loc[:DAY]; LO=LO.loc[:,~LO.columns.duplicated()]; EL=LO.ewm(span=200).mean().iloc[-1]
+short200=pd.Series({s:P[s].dropna().pipe(lambda x:x.ewm(span=200).mean().iloc[-1] if len(x) else np.nan) for s in P.columns})
+E200=EL.reindex(P.columns).where((LO.iloc[-1].reindex(P.columns)/P.iloc[-1]-1).abs()<.002,short200)
+# ---- new highs and lows, for the shares outside the 750: the rule of rows.json (close within 0.1% of the highest or lowest close of 252 sessions, in the last 20)
+def extreme(s):
+    c=P[s].dropna(); hi=c.rolling(252,min_periods=60).max(); lo=c.rolling(252,min_periods=60).min(); t=c.index[-20:]
+    h=[d for d in t if c[d]>=hi[d]*.999]; l=[d for d in t if c[d]<=lo[d]*1.001]
+    return (str(h[-1])[:10] if h else None, str(l[-1])[:10] if l else None)
+chk=[(q['s'],q['high'],q['low'],extreme(q['s'])) for q in R['tm']]; print('new highs and lows by my rule against rows.json, differing:',[c for c in chk if (c[1],c[2])!=c[3]][:8],sum((c[1],c[2])!=c[3] for c in chk))
+# ---- stuck: one price all day on the last two sessions, each an allowed step below the close before
+raw=pd.read_parquet(B+'data/prices/raw_daily_2010_on.parquet',filters=[('date','>=',pd.Timestamp('2026-12-18')),('date','<=',DAY)]); raw=raw[raw.series.isin(['EQ','BE','BZ'])]
+stuck={}
+for s,g in raw.sort_values('date').groupby('symbol'):
+    x=g.drop_duplicates('date',keep='last').tail(2)
+    if len(x)<2 or x.date.iloc[-1]!=DAY: continue
+    step=(x.close/x.prev_close-1)*100; one=(x.high==x.low)&(x.low==x.close)
+    if one.all() and all(any(abs(v+k)<.35 for k in(2,5,10,20)) for v in step): stuck[s]=[str(x.date.iloc[0])[:10],num(x['value'].iloc[-1]/1e7 if x['value'].iloc[-1]>1e5 else x['value'].iloc[-1],1)]
+stuck={s:v for s,v in stuck.items() if any(s in d.index for d in D.values())}; print('stuck',stuck)
+# ---- one row for each share of the three lists
+YEAR=P.loc[DAY-pd.DateOffset(years=1):]; n=len(YEAR); at=sorted(set(range(n-1,-1,-4))); print('sessions of the year',n,'points',len(at))
+AL=''.join(chr(i) for i in range(35,127) if chr(i)!='\\')  # 91 signs for the height of a point; a space: no price yet
+def line(s):
+    c=YEAR[s].ffill(limit=5); hi,lo=c.max(),c.min(); v=c.iloc[at].to_numpy(copy=True); i=int(np.nanargmax(c.to_numpy())); v[min(range(len(at)),key=lambda j:abs(at[j]-i))]=hi
+    return ''.join(' ' if np.isnan(x) else AL[int(round((x-lo)/(hi-lo)*(len(AL)-1)))] for x in v), num(lo/hi*100,1)
+base={}; order={}
+SINCE=pd.read_csv(B+'data/portfolios/detail/holdings_now.csv').set_index('Symbol')['Entry Date'].to_dict()
+FINE=sorted({t for c in('Industry','Basic_Industry') for t in CL[c].dropna().unique()}); fine=lambda s:[FINE.index(CL.at[s,c]) for c in('Industry','Basic_Industry') if s in CL.index and pd.notna(CL.at[s,c])]
+SHARED=('s','n','sec','size','c1','c3','c6','c12','below','day','traded','close','value','sales','profit','dd','hdate','fails','d50','d200','below20','room','line','passes')
+for k in('tm','n1000','small'):
+    d=D[k]; order[k]=[]
+    for q in R[k]:
+        s=q['s']; x=d.loc[s]
+        if s not in base:
+            b=dict(q); b['full']=k=='tm'; b['close']=num(x['CMP'],2)
+            if k!='tm':
+                b['n']=short(EQ.at[s,'NAME OF COMPANY']) if s in EQ.index else short(q['n']); b['high'],b['low']=extreme(s); h=int(x['Horizons Scored'])
+                b['marks']=([f'place from {h} of 5 periods'] if h<5 else [])+(['every trade must be delivered'] if s in EQ.index and str(EQ.at[s,'SERIES']).strip()=='BE' else []); b['restricted']=b['marks'][-1:]==['every trade must be delivered']
+            b['stuck']=s in stuck; b['since'],b['last']=stuck.get(s,[None,None])
+            for m in(1,3,6,9,12): b[f'sh{m}']=num(x[f'{m}M Sharpe'],3)
+            b['c9']=num(x['9M Return']*100)
+            for m in(1,3,6,9): b[f'dd{m}']=num(x[f'Max DD {m}M'])
+            b['hi']=num(x['52W High'],2) if b['below'] is not None else None; b['e50']=num(float(x['CMP'])/(1+float(x['% 50 EMA'])/100),2); b['e200']=num(E200[s],2); b['ath']=num(x['% ATH']); b['busy']=x['Volume']=='High'; b['filled']=num(x['FFill %']); b['sp'],b['lo']=line(s); b['ind']=fine(s); b['hsince']=SINCE.get(s)
+            base[s]=b
+            if b['d200'] is not None and abs((b['close']/b['e200']-1)*100-b['d200'])>.11: print('200-day average not that of the rows',s,b['d200'],round((b['close']/b['e200']-1)*100,2))
+        else:
+            for f in SHARED:
+                if f in q and f not in('close','value','day','n') and q[f]!=base[s][f]: print('two lists, two values',k,s,f,q[f],base[s][f])
+        order[k].append([s,q['place'],q['before'],q['p3'],q['pp'],bool(q['held']),num(x['Score'],2)])
+be={s for s in D['tm'].index if s in EQ.index and str(EQ.at[s,'SERIES']).strip()=='BE'}; print('series BE of the 750',be,'restricted in the rows',{q['s'] for q in R['tm'] if q['restricted']})
+SEC=set(q['sec'] for q in R['tm']); print('sectors outside the 22',{b['sec'] for b in base.values()}-SEC)
+# ---- the Nifty 500 over the same periods: what the rows took off, and three months from the index itself
+import glob
+n5={m:round(float(np.median([q[f'c{m}']-q[f'vs{m}'] for q in R['tm'] if q[f'vs{m}'] is not None])),1) for m in(1,6,12)}
+I=pd.read_csv(B+'data/indices/nifty500_nifty50_1999_on.csv'); print(I.columns.tolist(),I.tail(1).to_string()); I.columns=[c.strip() for c in I.columns]; dc=I.columns[0]; I[dc]=pd.to_datetime(I[dc]); I=I.sort_values(dc).set_index(dc)
+col=next(c for c in I.columns if '500' in c); v=I[col].dropna().loc[:DAY]
+for m in(1,3,6,12):
+    w=(v.iloc[-1]/v.loc[:DAY-pd.DateOffset(months=m)].iloc[-1]-1)*100; print(m,round(w,2),n5.get(m)); 
+    if m==3: n5[3]=round(float(w),1)
+# ---- names that are not ranked anywhere, and old symbols
+ranked=set(base); listed=EQ[EQ.index.notna()]; nowhere=[[s,short(listed.at[s,'NAME OF COMPANY'])] for s in listed.index if s not in ranked]
+M=json.load(open(B+'data/lists/index_membership_history.json')); old={}
+for key in('aliases','symbol_changes'):
+    a=M.get(key); a=a.get('changes',a) if isinstance(a,dict) else a
+    it=a.items() if isinstance(a,dict) else [(z.get('old') or z.get('old_symbol') or z.get('from'),z.get('new') or z.get('new_symbol') or z.get('to')) for z in a]
+    for o,w in it:
+        w=w if isinstance(w,str) else (w.get('new') or w.get('new_symbol') or w.get('to')) if isinstance(w,dict) else None
+        if w in ranked and o not in ranked: old[o]=w
+print('listed',len(listed),'nowhere',len(nowhere),'old names',len(old),'of the 750',sum(w in D['tm'].index for w in old.values()))
+one=lambda c:[c['f'],c['s']]
+A={c['id']:c for c in json.load(open(B+'work/scr_statistician/approved.json'))['claims']}
+study=dict(usual=[A['C2']['figures']['usual_highs'],A['C2']['figures']['usual_lows']],rose=[53,50],fresh50=[24,20,29],still=[60,37,22,14],moves=[[m['place'],m['usual_move_1_session'],m['usual_move_5_sessions'],m['usual_move_a_month']] for m in A['C4']['series']['usual_moves']],week=[6,3],month=[12,11])
+assert study['rose']==[A['C4']['figures']['rose_next_month']['the750_since_nov_2021'][k] for k in('best_100','all')] and study['still']==list(A['C4']['figures']['still_in_best_100'].values())
+HOL=set(pd.read_csv(B+'data/events/holidays.csv').date); nx=DAY+pd.Timedelta(days=1)
+while nx.weekday()>4 or str(nx)[:10] in HOL: nx+=pd.Timedelta(days=1)
+meta=dict(asof='2026-12-24',live='2026-10-01',next=str(nx)[:10],check='2026-12-30',sessions=[str(d)[:10] for d in P.index[-21:]],month='2026-11-23',three='2026-09-24',year='2025-12-24',q='Jul–Sep',q0='2025',qlong='July to September',to='30 September 2026',hl=[str(P.index[-20])[:10],str(P.index[-1])[:10]],n5={str(k):v for k,v in n5.items()},listed=len(listed),weights=[10,30,30,20,10],signs=AL,spark=[str(YEAR.index[i])[:10] for i in (at[0],at[-1])],study=study)
+F=['s','n','sec','size','c1','c3','c6','c12','c9','vs1','vs6','vs12','ahead1','ahead6','ahead12','below','day','traded','busy','close','value','high','low','passes','fails','sales','profit','profit_why','rough','share','keeps','keeps_before','times','times_why','other','marks','listed','restricted','stuck','since','last','mix','mix_buy','dd','hdate','d50','d200','room','line','below20','sh1','sh3','sh6','sh9','sh12','dd1','dd3','dd6','dd9','ath','filled','lo','sp','full','lender','ind','hsince','hi','e50','e200']
+clean=lambda v:1 if v is True else 0 if v is False else int(v) if isinstance(v,float) and v==int(v) and v!=0 else v
+out=dict(meta=meta,f=F,r=[[clean(b.get(f)) for f in F] for b in base.values()],lists={k:[[clean(z) for z in o] for o in v] for k,v in order.items()},nowhere=nowhere,old=old,fine=FINE)
+json.dump(out,open(HERE+'data.json','w'),ensure_ascii=False,separators=(',',':'),allow_nan=False)
+import os; print(len(base),'shares',os.path.getsize(HERE+'data.json')//1024,'KB'); print(meta)
+# ---- the site's own order made again from the five figures, as the fold on the weights does it
+def order_of(k,w):
+    S=D[k][[f'{m}M Sharpe' for m in(1,3,6,9,12)]].round(3); mu,sd=S.mean(),S.std(ddof=0)
+    for dd in(0,1):
+        sd=S.std(ddof=dd); C=S.clip(mu-3*sd,mu+3*sd,axis=1); z=(C-C.mean())/C.std(ddof=dd); a=(z.fillna(0)*w).sum(axis=1)/(z.notna()*np.array(w)).sum(axis=1).replace(0,np.nan); r=a.rank(ascending=False,method='first'); print(k,w,'ddof',dd,'differs',int((r!=D[k]['Rank']).sum()),'by at most',(r-D[k]['Rank']).abs().max(),'best 20 others',20-len(set(r.nsmallest(20).index)&set(D[k]['Rank'].nsmallest(20).index)),[(s,r.get(s)) for s in('SAILIFE','HDFCBANK','ITC') if s in r.index])
+for w in([10,30,30,20,10],[20]*5,[0,0,0,0,100]): order_of('tm',np.array(w))

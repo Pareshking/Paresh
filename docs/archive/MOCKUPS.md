@@ -14,7 +14,7 @@ Every page is one file that needs nothing else. Its figures are those of the clo
 | [Indices](#indices) | [1](S353_PAGES/samples/indices_sample_1.html), [2](S353_PAGES/samples/indices_sample_2.html), [3](S353_PAGES/samples/indices_sample_3.html) | [HTML](S353_PAGES/indices_6/indices.html), [notes](S353_PAGES/indices_6/notes.md) | **Final** 30 December |
 | [Sectors](#sectors) | [1](S353_PAGES/samples/sectors_sample_1.html), [2](S353_PAGES/samples/sectors_sample_2.html), [3](S353_PAGES/samples/sectors_sample_3.html) | [HTML](S353_PAGES/sectors_6/sectors.html), [notes](S353_PAGES/sectors_6/notes.md) | **Final** 30 December |
 | [Stock page](#stock-page) | [1](S353_PAGES/samples/stock_sample_1.html), [2](S353_PAGES/samples/stock_sample_2.html), [3](S353_PAGES/samples/stock_sample_3.html) | [HTML](S353_PAGES/stock_6/stock.html), [notes](S353_PAGES/stock_6/notes.md) | **Final** 30 December |
-| [Screener](#screener) | [1](S353_PAGES/samples/screener_sample_1.html), [2](S353_PAGES/samples/screener_sample_2.html), [3](S353_PAGES/samples/screener_sample_3.html) |  | Being drawn |
+| [Screener](#screener) | [1](S353_PAGES/samples/screener_sample_1.html), [2](S353_PAGES/samples/screener_sample_2.html), [3](S353_PAGES/samples/screener_sample_3.html) | [HTML](S353_PAGES/screener_6/screener.html), [notes](S353_PAGES/screener_6/notes.md) | Drawn 30 December, being checked |
 | [Watchlist](#watchlist) | [1](S353_PAGES/samples/watchlist_sample_1.html), [2](S353_PAGES/samples/watchlist_sample_2.html), [3](S353_PAGES/samples/watchlist_sample_3.html) |  | Being drawn |
 | [Data](#data) | [1](S353_PAGES/samples/data_sample_1.html), [2](S353_PAGES/samples/data_sample_2.html), [3](S353_PAGES/samples/data_sample_3.html) |  | Being drawn |
 | [Guide](#guide) | [1](S353_PAGES/samples/guide_sample_1.html), [2](S353_PAGES/samples/guide_sample_2.html), [3](S353_PAGES/samples/guide_sample_3.html) |  | Being drawn |
@@ -178,6 +178,10 @@ What was taken from which sample: [the mix](S353_PAGES/stock_4_mix.md).
 
 
 ## Screener
+
+**The page.** Whole page: [computer](mockups/screener_final_pc_full.webp), [phone](mockups/screener_final_ph_full.webp).
+
+<img src="mockups/screener_final_pc.webp" width="620" alt="screener final, computer"> <img src="mockups/screener_final_ph.webp" width="190" alt="screener final, phone">
 
 What was taken from which sample: [the mix](S353_PAGES/screener_4_mix.md).
 
