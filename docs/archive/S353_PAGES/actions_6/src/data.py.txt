@@ -1,17 +1,17 @@
 # data.py: what the page holds besides approved.json. Writes data.json. Run with the scratchpad's venv.
-#  U    the 750 of tonight: symbol, name, place, % below the one-year high (scr_statistician/table_750.csv), and on which side of its 200-day average (the statistician's scored file f_today.pkl, which gives his 426 / 64 / 170 / 90)
+#  U    the 750 of tonight: symbol, name, place, % below the one-year high (scr_statistician/table_750.csv), and whether it is not below both its averages, of 200 and 50 days, by the record's own averages (recount.py); f_today.pkl: the statistician's scored file
 #  SYM  symbols of every company named in approved.json
 #  W1   the exact weights of 1 December (portfolios/detail/rebalance_lines.csv), so that any sum gives the approved whole shares
 import pandas as pd,json,os
+from recount import fall
 S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
-A={e['id']:e for e in json.load(open(S+'work/ac_statistician/approved.json'))['entries']}
+A={e['id']:e for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'approved.json')))['entries']}
 t=pd.read_csv(S+'work/scr_statistician/table_750.csv')
 f=pd.read_pickle(S+'work/ac_statistician/code/f_today.pkl');assert f.why.value_counts().to_dict()=={'20% line':426,'place':170,'inside':90,'200-day':64}
 U=[]
 for r in t.itertuples():
-    q=f.loc[r.symbol];U.append([r.symbol,r.company,int(r.place),round(float(r.below_one_year_high_pct),1),int(bool(q.up200))+2*int(q['% High']>=-20)])
-bad=[(u[0],u[2],u[3],f.loc[u[0]].why) for u in U if ('20% line' if not u[4]&2 else '200-day' if not u[4]&1 else 'place' if u[2]>90 else 'inside')!=f.loc[u[0]].why]
-print('differ from the four groups',bad)
+    q=f.loc[r.symbol];U.append([r.symbol,r.company,int(r.place),round(float(r.below_one_year_high_pct),1),int(fall(r.symbol)>=0 or fall(r.symbol,50)>=0)+2*int(q['% High']>=-20)])
+n=sum(u[4]==3 and f.loc[u[0]].p2<=90 for u in U);print('inside all three lines',n);assert n==90
 sec={r.symbol:r.sector for r in t.itertuples()}
 name={r.company:r.symbol for r in t.itertuples()}
 det=pd.read_csv(D+'portfolios/detail/rebalance_lines.csv');det=det[(det.portfolio=='total_market')&(det['Period Start']=='2026-12-01')]
