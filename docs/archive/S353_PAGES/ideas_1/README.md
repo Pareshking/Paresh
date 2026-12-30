@@ -24,15 +24,15 @@ Voters, each alone: [data expert](screener_data_expert.md), [data scientist](scr
 | # | What | Votes | Result |
 |---|---|---|---|
 | W1 | The price in every row | 4 yes | **In.** Computer: a column where the blue bar stood. Phone: under the name, on the sector's line |
-| W2, W3 | Away: the blue bar under "Place"; the phone says "2nd in November" | 4 yes, 4 yes | Drawn so; **the user decides** |
-| W4 | Away: the small cloud of dots in the head; the map further down stays | 4 yes | Drawn so; **the user decides** |
-| W5 | Away: the switch "Table, Map" beside the search; the tab stays | 4 yes | Drawn so; **the user decides** |
-| W6 | Who came into the strongest 50 and who left: two lists, folded, for the two buttons | 2 yes, 2 folded | **In, folded;** the two buttons: **the user decides** |
+| W2, W3 | Away: the blue bar under "Place"; the phone says "2nd in November" | 4 yes, 4 yes | Drawn so; **"Approved", user, 30 Dec 23:58** |
+| W4 | Away: the small cloud of dots in the head; the map further down stays | 4 yes | Drawn so; **"Approved", user, 30 Dec 23:58** |
+| W5 | Away: the switch "Table, Map" beside the search; the tab stays | 4 yes | Drawn so; **"Approved", user, 30 Dec 23:58** |
+| W6 | Who came into the strongest 50 and who left: two lists, folded, for the two buttons | 2 yes, 2 folded | **In, folded;** the two buttons: **"Approved", user, 30 Dec 23:58** |
 | W7 | "Ready choices", "choice" for "wishes", "wish" | 4 yes | **In** |
 | W8 | "Earned more than a year before in 4 of the last 8 quarters" | 4 yes | **In,** in the card; "too few" where so |
 | W9 | "₹86 Cr a day; in its quietest month ₹12 Cr" | 4 yes | **In,** in the card, beside the middle day of 20 sessions |
 | W10 | "A month ago 177 shares fitted this; 131 still do" | 2 yes, 1 folded, 1 no | **In with the condition all four name:** "usually" only where that very choice was counted (within 10% of the high 73, both filters 67, best 100 60 of 100) |
-| W11 | Away: the third panel of "Many shares, or one bet?" when the choice is a place | 4 yes | Drawn so; **the user decides** |
+| W11 | Away: the third panel of "Many shares, or one bet?" when the choice is a place | 4 yes | Drawn so; **"Approved", user, 30 Dec 23:58** |
 | W12 | Plain words in three places | 4 yes | **In** |
 
 The Backtest's ideas are voted on with its finished page.

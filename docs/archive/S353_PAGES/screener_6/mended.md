@@ -48,6 +48,8 @@ For the user's decision. The first 17 were in the table he approved on 30 Decemb
 19. **Not in the table:** the tick "price gap" and "scored on n of 5 periods" as columns; a flag says it where it applies.
 20. **Not in the table:** "Show first 50" once all are shown.
 
+**Decided by the user, 30 Dec 23:58 ("Approved"):** the five removals below stand. Of 18 to 20: how many new highs in 1 and 3 months and the date of the all-time high **stay, in the card** that opens under a share (the date from the corrected highs, S368); the columns "price gap" and "scored on n of 5 periods", and "Show first 50", go.
+
 ## What this repair takes away from the page the readers chose
 Pictures: `shots/computer_40` (before), `41` (after), 1280 px; `phone_40`, `41`, 390 px.
 
