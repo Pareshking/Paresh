@@ -60,7 +60,7 @@ const result=`
   <div class="wrap only-tm">
     <div class="new" id="new" hidden><div class="words"><p><span class="ex">Example</span></p><h2 class="h3">What is new in the first days of January, and what still waits</h2></div><ul class="waits">
       <li><b>December is finished.</b> <span>It was recorded on 1 January and does not change any more. Three live months stand beside each other, October to December.</span></li>
-      <li><b>The first list under the new selling rule.</b> <span>Ranked at the close of 30 December, bought at the close of 31 December. Its shares, their sectors and how fast they could be sold stand below as soon as the closes of the first trading day are checked.</span></li>
+      <li><b>The first list under the new selling rule.</b> <span>Ranked at the close of 30 December, bought at the close of 31 December. Its shares, their sectors and how fast they could be sold stand below as soon as the closes of the first two trading days are checked.</span></li>
       <li><b>Who did the work.</b> <span>Waits for the prices of all shares of December.</span></li>
       <li><b>A whole live year.</b> <span>Waits until October 2027.</span></li></ul></div>
     <p class="real" id="newreal" hidden><b>From here on the figures are the real ones,</b> of 24 December 2026.</p>

@@ -1,6 +1,6 @@
 # Portfolio: mended (30 December 2026)
 
-`work/fin_portfolio/portfolio.html`, closes of 24 December. Build: `python recount.py && python data.py.txt && node build.js` in `src/`. `recount.py` first gives back the approved figures against the Nifty 500, then counts the same with the page's index and writes `src/approved.json`. NTM: Nifty Total Market.
+`work/fin_portfolio/portfolio.html`, closes of 24 December. Build: `python recount.py && python data.py.txt && node build.js` in `src/`. `recount.py` first gives back the approved figures against the Nifty 500, then counts with the page's index. NTM: Nifty Total Market.
 
 | Where | Before | After |
 |---|---|---|
@@ -19,25 +19,38 @@
 | Above the 200-day average (record's rule) | Sai Life 53.9, Ather 52.3, Leela 32.1, Shreeji 39.8, Allied Blenders 27.4% | 53.4, **50.3**, 31.5, 36.5, 27.2%; the other 15 unchanged |
 | Sizes | 50 largest, next 50, 100 largest | Nifty 50, Nifty Next 50, Nifty 100 |
 
-`with_exit_average` itself, run on the 20 shares and ITC: difference 0.0. All 20 agree with Actions. No Tata Motors and no "stuck" on this page.
+`with_exit_average` itself on the 20 and ITC: difference 0.0. All 20 agree with Actions. No Tata Motors, no "stuck" here.
 
 ## What turned round
-- **Smaller companies.** Headline "behind the market in both finished months" is now "**behind its index in one of two finished months**". October -5.7 against -7.8% (ahead), November -1.9 against +5.0% (behind), December so far +0.4 against -1.8% (ahead). Since October still behind, by 2.1 points instead of 15.4.
-- **Sign only:** the Total Market list was 0.2 points behind since 30 September and is now 0.4 ahead. The headline "Level with the market since it went live" and "Behind in both finished months" stay true.
-- Nifty 1000: still behind in November, ahead in December. Every other sentence holds.
+- **Smaller companies.** Headline "behind the market in both finished months" is now "**behind its index in one of two finished months**". October -5.7 against -7.8% (ahead), November -1.9 against +5.0% (behind), December so far +0.4 against -1.8% (ahead). Since October 2.1 points behind, not 15.4.
+- **Sign only:** the Total Market list was 0.2 points behind since 30 September and is now 0.4 ahead. "Level with the market" and "Behind in both finished months" stay true.
 
 ## "Nifty 500" left, and why
-Table of months, its sentence and its CSV; Figures of the two young lists: the record as kept. "Other indices", live periods: lists of indices. "Why this index?": names the change and the small difference (+61% and +59%).
+Table of months, its sentence and CSV, Figures of the young lists: the record as kept. "Other indices", live periods: lists of indices. "Why this index?": the change and the small difference (+61, +59%).
 
-## Checks on the last build
-6,982 figures and 1,835 dates, 46 sentences word for word: 0 wrong; 15 planted errors, 15 found · touch 0 faulty · eight widths, all lists and days, folds open and closed: 0 faults · jump 0 in 2,607 readings (days and lists too) · press 33 and 31, 0 moved · drift as before · length unchanged at 1280 and 390; the young lists are 41 px longer on the phone (the index line). Pictures: `shots/`.
+## Checks on the last build (30 December, 18:40 IST)
+Today, both lists: 6,982 figures, 1,835 dates, 46 sentences: 0 wrong; 15 of 15 planted errors found. Example days (`check_days.js`, new): 2,561 figures and sentences, 0 wrong, no "nan", "undefined" or empty sentence; 13 of 13 found. All views: touch 0 faulty, eight widths 0 faults, jump 0 in 13,038 readings (320, 390, 1280), press 0 moved. Pictures: `shots/`.
 
-## Day views and lists: wrong or against the first view, left alone (all in made-up examples)
-1. `day=past`: the holdings show Sigma at 895.00 rupees, -12.6%; the trades table still says 947.20, -7.5%. The total (1,54,52,828), the gain (+3,93,742) and Sigma's 4.2% were not changed with it.
-2. `day=missing`: Sigma has "no price", yet the trades table and the picture's spoken label give its price and -7.5%, and the total counts it.
-3. `day=january`: "Below its high 0%, a new high" cannot be: +7.8% is about 0.4% below the high of 18 December (+8.2%). "All three: earned under the old selling rule", though January runs under the new one. The strip's spoken label still says December. I set its made-up index to +7.2% to follow the change of index.
-4. `day=late`: nothing. Lists: nothing beyond the headline above.
+## Example days, read from top to bottom
+Market: the NTM. Made up is only what is named here; "Example" stands at the top and at the shares.
+
+| View | Stood there | Stands there now | How counted |
+|---|---|---|---|
+| `past` | Sigma at 895.00 among the shares, 947.20 in the trades; sums not adapted | 947.20, -7.5%, -3.0% on the day, everywhere | the real closes. Made up is only its one-year high: 1,200 (real 1,130.60, 5 October) |
+| | past the line "since 23 Dec" | "since 24 Dec", -21.1% below its high | 947.20 / 1,200; the day before 976.05 = -18.7%, inside |
+| | place 50 | "did not pass"; Allied Blenders 51, Shyam Metalics 57 | past 20% it fails the filter, those behind move up by one |
+| `missing` | Sigma: "no price", but 947.20 in the trades and the spoken label | **Ather** has no price: none in picture, label, tables, trades file, list of a thousand | its close of 23 December (2,159.90) is 0.70 from the next: results, leads, weights, sectors counted again, none moves |
+| | total 1,54,52,828, gain +3,93,742 | 1,54,52,557 and +3,93,471, "Ather at its price of 23 Dec" | 387 shares at 2,159.90 |
+| | "One date for the whole page" | "24 December; Ather's price is of 23 December." | |
+| `january` | below its high "0%, a new high" | "of 18 Dec", **0.4%** | +7.8% against +8.2% on 18 December |
+| | +7.8% against the Nifty 500 | +7.8% against +7.2% | real to 30 November (+3.9, +9.8); made up: December +3.4, -2.5, January +0.4, +0.1 |
+| | "All three: earned under the old selling rule" | "To December: ..." | January: the new one |
+| | spoken label: 0 of 2 months, December ahead | 1 of 3, January ahead so far | from the months drawn |
+| | 4 January over figures of 24 December, young lists too | 4 January over the first view only; below "From here on the figures are the real ones" and on the young lists 24 December | the date follows the part being read |
+| `late`, young lists | | nothing wrong | |
+
+**Weak point:** no close of January 2027 exists. The first view of `january` is made up, agrees with itself and is marked.
 
 ## Also seen, left alone
 - `portfolio.css` redefines the theme's `p.slim` (one theme fault, already in the original).
-- `work/pf_statistician/approved.json`: P3 was set to the Nifty 500 on 30 December, 03:44, against the user's rule. The page no longer reads that file; whoever does will get the old index back.
+- `work/pf_statistician/approved.json`: P3 was set to the Nifty 500 on 30 December, 03:44, against the user's rule. This page no longer reads that file.
