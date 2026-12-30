@@ -10,6 +10,6 @@ const go=async(w,q,deep)=>{const c=await b.newContext({viewport:{width:w,height:
   for(const y of ['q','y'])for(const v of ['share','net','sales','m']){const ok=await p.evaluate(([y,v])=>{const a=document.querySelector(`[name=by][value=${y}]`),b=document.querySelector(`[name=what][value=${v}]`);if(b.parentElement.hidden||a.closest('fieldset').hidden&&y==='y')return 0;a.click();b.click();return 1},[y,v]);if(ok){await p.waitForTimeout(30);say(y+' '+v,(await look(p)).filter(x=>x.startsWith('c-quarters')))}}}
  await c.close()};
 const FI=['index','rank','book','results','cash','owners','actions','calendar','traded'].map(f=>'state=missing&file='+f);
-for(const q of ['co=SAILIFE','co=ITC','co=RATNAVEER','state=bank','state=young','state=renamed','state=new','state=left','state=unranked','state=noprice','state=missing','state=missing&file=price'])if(!only||only.split(',').some(o=>q.endsWith(o)))for(const w of [320,360,390,768,1024,1200,1440])await go(w,q,[320,390,1024,1440].includes(w));
+for(const q of ['co=SAILIFE','co=ITC','co=RATNAVEER','state=bank','state=young','state=renamed','state=new','state=left','state=limited','state=unranked','state=noprice','state=missing','state=missing&file=price'])if(!only||only.split(',').some(o=>q.endsWith(o)))for(const w of [320,360,390,768,1024,1200,1440])await go(w,q,[320,390,1024,1440].includes(w));
 if(!only||only==='files')for(const q of FI)for(const w of [320,390,1024,1440])await go(w,q,false);
 console.log('looked',n,'faults',bad);await b.close()})();

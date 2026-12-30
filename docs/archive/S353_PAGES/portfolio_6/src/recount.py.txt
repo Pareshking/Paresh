@@ -119,6 +119,9 @@ for x in s['rows']:x[3]=SIZE.get(x[3],x[3])
 C['P19']['figures']['lowest_above_200']=min(x[16] for x in s['rows']);z=ser('P18','distance_to_each_line')
 for x in z['rows']:x[3]=round((1-1/(1+above(x[1])/100))*100,1)
 print({k:q(above(k)) for k in('ITC','ATHERENERG','SAILIFE')})
+# P9: a word from one full point, as the Sectors page has it; the figures themselves stay
+for x in ser('P9','sectors')['rows']:x[4]='ahead' if x[2]>=1 else 'behind' if x[2]<=-1 else 'level';x[5]='gained' if x[3]>=1 else 'lost' if x[3]<=-1 else 'steady'
+# P20 is written by weights.py, P35 by trading.py: run them after this one
 d['read_me']['index']='counted again 30 December 2026: see recount.py'
 json.dump(d,open(os.path.join(H,'approved.json'),'w'),ensure_ascii=False)
 for c in chg:print('  ',c)

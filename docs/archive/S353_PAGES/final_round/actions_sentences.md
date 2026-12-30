@@ -12,7 +12,7 @@ Files: `work/fin_actions/src/actions.body.html` (B) and `actions.js` (J). **L** 
 | **3 Evening to compare** | B, J: `NOW`, `MONTH`, `MONTH3`, every "24 December", "23 November", "24 September", the names of the evenings, `dated()` | 24 December, 23 November | date of the file; one and three months before it, the last day with prices |
 | **4 "Tonight" sentences** | B `#line`, `#why58` | "None is shown leaving tonight, so none would come in." | L = 1: "One is shown leaving, so the first in line would come in." · L > 1: "Three are shown leaving, so the first three in line would come in." · E > 0: "… but only two pass the filters." On a made-up or past evening: "On 24 December …" |
 | **5 How often a plan held** | B, `.sure` beside the calendar (2) | L = 0: "Tonight names nobody. Of 100 shares that did leave, 23 had not been shown three evenings before." | L > 0: "Seen two evenings before, of 100 shown leaving 84 did leave; of 100 shown coming in 69 did." 23, 84, 69, "three evenings": row of AC2 for tonight's distance. "never, at 61": "at 5 of 61" one evening before; the count grows by one a check |
-| **6 What little room meant** | B, `.roomline` (2) | 29, 14 and 4 of 100, "three evenings before" | row of AC4 for the distance; no row: leave the line out |
+| **6 What little room meant** | filled by code now (J `little()`) | "of shares with under 5% to fall, about 3 in 10 did leave at the check (84 cases); with 5 to 10%, 14 of 100; with more, 4. Three evenings before" | row of AC4 for the distance; no row: the line goes; under 5 of 100: "fewer than 1 in 10" |
 
 ## One place each
 
@@ -46,3 +46,13 @@ Files: `work/fin_actions/src/actions.body.html` (B) and `actions.js` (J). **L** 
 | B "(the Nifty Total Market began in October 2021)", "since November 2021" | first check | fixed | stays |
 
 **"Six" typed inside code** (J `desk`, `filebox`): "All six", "Freed by the six that leave", "The six purchases cost …", "None of the six": needs L and C, and the singular: "Freed by the one that leaves", "It is held".
+
+## After the four experts (31 December 2026; A1 to A5, and the line on luck)
+
+| Where | Words | Hangs on | Else |
+|---|---|---|---|
+| J `lim()`: beside the room of the two nearest shares in the picture, in the plan, under the name in "All columns" | trading limited since 11 Dec | `LIMITED` (data.py): series BE or BZ in the exchange's file on the last day, and the first day of that run; all three lists | not limited: nothing · longer than eleven months: with the year. On 28 December it stands on the file of the 24th |
+| J `room()`, computer and phone | It leaves at a check: past 90th place, more than 20% below its one-year high, or below both averages. | the three lines | - |
+| J `climb()`, under both pictures | Places here count all 750. | count of ranked shares (`U750`) | - |
+| J `since()` | Since the trades of 1 December they rose ... | first day of the series | - |
+| B `#late` (stays), `#new` (goes after 31 December) | From 30 December it checks a day earlier; that this did better may be luck. | fixed: a decision of the test | goes when a year of checks has run |

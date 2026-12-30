@@ -3,6 +3,8 @@
 Papers: `expert_fund_manager.md`, `expert_strategist.md`, `expert_data_scientist.md`, `expert_data_expert.md`. Each read alone; none saw the others.
 **Rule for this list:** a figure or a sentence that is wrong, or says two things on two pages, is corrected now (C). Anything that removes, moves into a fold, or adds a new part is the owner's (O).
 
+**All rows of part C are done and checked, 31 December 02:50** (`<page>_experts_done.md`).
+
 ## C. Corrected now
 
 | Page | # | What stands there | What it becomes |
@@ -28,7 +30,7 @@ Papers: `expert_fund_manager.md`, `expert_strategist.md`, `expert_data_scientist
 | | P10 | "Bought one trading day earlier ... 24.6% a year instead of 18.5%" | adds: "From 30 December it checks a day earlier; that this did better may be luck." The same line on Actions |
 | Actions | A1 | Sigma named five times, its limited trading never | "trading limited since 11 Dec" beside its 4.5% |
 | | A2 | "or past a price line: over 20% below its one-year high" | "It leaves at a check: past 90th place, more than 20% below its one-year high, or below both averages." |
-| | A3 | "of 100 shares with under 5% to fall, 29 did leave" | "about 3 in 10, of some 77 cases" |
+| | A3 | "of 100 shares with under 5% to fall, 29 did leave" | "about 3 in 10 did leave at the check (84 cases)": 77 belongs to an older measure; counted twice |
 | | A4 | "Fell out", "Climbed": places among all 750 | One line: "Places here count all 750." |
 | | A5 | "Since 1 December ... 2.4%" | "Since the trades of 1 December" |
 | Indices | I1 | "The Microcap 250 gained 9.3%", then "Own shares? Yours is the index with companies of their size." | Under the headline: "But its middle share fell 8%: 39 of 100 rose." The line on own shares: "Own a few shares? The middle small one lost 11%, the middle micro one 8%." |
@@ -38,7 +40,7 @@ Papers: `expert_fund_manager.md`, `expert_strategist.md`, `expert_data_scientist
 | | S2 | "Finance: 3.5 of the Total Market's 6.3 points, with 29% of its weight" | "Finance: more than half of the rise (3.5 of 6.3 points, by our own weights)"; 29% is the weight on 30 September: say so |
 | | S3 | "Its longest wait, 27 months ... All since February 2012." | begins "Since 2012" |
 | | S4 | "most companies earn more in every sector counted; prices rose in two" | "Counted from the record of 26 September 2024, when prices were dear." |
-| | S5 | "It describes; it does not say who leads next" | "Since 2021 the leaders stayed ahead in 5 of 11 half-years." (from the foot of the page) |
+| | S5 | "It describes; it does not say who leads next" | "Since 2021 the leaders stayed ahead over the next six months in 55 of 100 cases." (5 of 11 half-years is the lowest of six ways to cut the years) |
 | | S6 | "Medicines and technology fell less in 12 of 14 falls" | adds: "Technology also fell alone: 44% to 1 July 2026, the Nifty 500 1%." |
 | Stock | T1 | "20% before the test sells" | "can fall 20% to the line; looked at monthly", the site's one wording |
 | | T2 | Column "Middle" counts today's 750 backwards: −4.8% over 12 months | The members of the first day: −2.5, −6.0, −8.5, +7.0, −9.0 |

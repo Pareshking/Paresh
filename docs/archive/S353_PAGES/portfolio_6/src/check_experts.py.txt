@@ -1,0 +1,91 @@
+"""python check_experts.py [spoil]: the experts' rows P1 to P10 (s371/round/expert_decisions.md) on the built page, each against a count made here from the files, not through weights.py or trading.py.
+spoil: every figure and every deciding word of those sentences made wrong, one at a time; says how many the check then finds."""
+import json,os,re,sys,subprocess,pandas as pd,numpy as np
+H=os.path.dirname(os.path.abspath(__file__));S=os.path.join(H,'../../..');D=S+'/data/';T=pd.Timestamp;L=T('2026-12-24');S30=T('2026-09-30');MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+def r1(x):return f'{np.floor(abs(x)*10+.5+1e-9)/10:.1f}'
+sg=lambda x:('' if r1(x)=='0.0' else '+' if x>0 else '−')+(r1(x) if r1(x)!='0.0' else '0')
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('date','>=',T('2026-04-01'))]);raw['date']=pd.to_datetime(raw.date);raw=raw[raw.series.isin(['EQ','BE','BZ'])];BY={s:g.set_index('date').sort_index() for s,g in raw.groupby('symbol')}
+t=pd.read_csv(D+'portfolios/detail/trades.csv');t=t[t.portfolio=='total_market'];v=pd.read_csv(D+'portfolios/detail/daily_value.csv',parse_dates=['date']);v=v[v.portfolio=='total_market'].set_index('date');V=v.value_after_costs
+def at_limit(s,d):
+    x=BY[s].loc[d];b=[abs(x.close-x.prev_close*(1+k/100)) for k in(2,5,10,20,-2,-5,-10,-20)];return x.high==x.low and min(b)<=.0006*x.prev_close+.05
+def three():
+    """the live trades at a limit all day, and their cost one session later: the shares bought or sold counted out for ₹100 on 30 September"""
+    n=0;at=[];c=0;h=V/V[S30]*100
+    for r in t.itertuples():
+        for side,d in(('buy',getattr(r,'_5')),('sell',getattr(r,'_10'))) if False else (('buy',t.at[r.Index,'Entry date']),('sell',t.at[r.Index,'Exit date'])):
+            if not isinstance(d,str) or T(d)<S30:continue
+            n+=1;d=T(d)
+            if not at_limit(r.Symbol,d):continue
+            g=BY[r.Symbol];d2=g.index[g.index>d][0];p,p2=g.close[d],g.close[d2]
+            if side=='buy':units=h[d]*.05/p;out=T(t.at[r.Index,'Exit date']);units2=h[d]*.05/p2;loss=(units-units2)*g.close[out]*h[L]/h[out]
+            else:reset=T('2026-10-01');units=h[reset]*.05/g.close[reset];loss=units*(p-p2)*h[L]/h[d]
+            c+=loss;at.append((r.Symbol,side,str(d.date())))
+    return n,at,c
+n,at,cost=three();lead=(V[L]/V[S30]-v.nifty_total_market[L]/v.nifty_total_market[S30])*100
+def since(s):
+    g=BY[s];k=g.index[g.series=='EQ'];a=g.index[g.index>k.max()] if len(k) else g.index;return a[0] if len(a) else None
+# the market by the shares that trade: value from the list of values, founders from the last count, sector from the exchange's list
+mc=pd.read_csv(D+'lists/market_caps.csv').set_index('Symbol').MarketCap;RK=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol');PH=pd.read_csv(D+'companies/promoter_holding.csv').sort_values(['ticker','date']);PH=PH[PH.date<='2026-12-24'].drop_duplicates('ticker',keep='last').set_index('ticker').promoter_pct
+w={};
+for s in RK.index:w[RK.Industry[s]]=w.get(RK.Industry[s],0)+mc[s]*(1-(PH.get(s,0) if PH.get(s,0)<95 else 95)/100)
+tot=sum(w.values());w={k:x/tot*100 for k,x in w.items()};A={c['id']:c for c in json.load(open(H+'/approved.json'))['claims']};P9=A['P9']['series'][0]['rows'];HAVE={r[0].replace(',','') for r in P9 if r[1]}
+NM={'Automobile and Auto Components':'Automobiles','Fast Moving Consumer Goods':'Everyday goods','Media Entertainment & Publication':'Media','Telecommunication':'Telecom','Information Technology':'Technology','Realty':'Property','Oil Gas & Consumable Fuels':'Oil and gas','Capital Goods':'Capital goods','Financial Services':'Finance','Consumer Durables':'Household goods','Consumer Services':'Consumer services','Metals & Mining':'Metals and mining','Construction Materials':'Building materials'}
+big=[(k,x) for k,x in sorted(w.items(),key=lambda a:-a[1]) if k not in HAVE and x>=4];notheld='Large %s: '.replace('%s','§')+', '.join(f"{({**NM,'Information Technology':'software and IT'})[k].replace('Oil','oil').replace('Metals','metals')} {r1(x)}%"+('' if i else ' of the market') for i,(k,x) in enumerate(big))+'.'
+hold=t[t.Status=='Open'].Symbol.tolist();px=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet',columns=hold)[:L];room={s:(1-.8*px[s].dropna()[L-pd.DateOffset(days=364):].max()/px[s].dropna().iloc[-1])*100 for s in hold};near=min(room,key=room.get);lim=since(near)
+thin=min(((BY[s].value.tail(20).median()/1e7,s) for s in hold));t60=BY[thin[1]].value.tail(60).median()/1e7
+stuckS=[s for s in pd.read_csv(D+'portfolios/holdings_december_2026.csv').query("portfolio=='smaller_companies'").symbol if at_limit(s,L) and BY[s].close[L]<BY[s].prev_close[L]]
+rd=open(D+'portfolios/detail/README.md').read();fee=re.search(r'assumed cost of ([\d.]+)% for a purchase and its later sale together',rd)[1]
+inw={2:'two',3:'three',4:'four'}
+WANT=[('P1','',f'After {fee}% to buy and sell, before tax, no dividends'),('P1','list=small',f'After {fee}% to buy and sell, before tax, no dividends on either side.'),('P1','list=n1000',f'After {fee}% to buy and sell, before tax, no dividends on either side.'),
+ ('P2','',f'Every price at which it bought or sold is the exchange’s close; at {len(at)} of {n} live trades the share stood at its limit all day, so nobody could be sure to deal.'),('P2','',f'Done one session later, those {inw[len(at)]} trades would have cost about {r1(cost)} points: the whole live lead.'),
+ ('P3','',f"{A['P21']['figures']['now']:.0f}% of the money is now in small and micro companies,"),('P3','','Small and micro companies were 35% in January'),
+ ('P5','','Market: by the shares that trade, as the index weighs it.'),('P5','',notheld.replace('§','sectors it does not hold')),('P5','',notheld.replace('§','ones among them')),
+ ('P7','',f"The thin one is Madhya Bharat: just under ₹{thin[0]:.0f} to {t60:.0f} crore a day."),
+ ('P8','',f'No share is past a line. Sigma is nearest, trading limited since {lim.day} {MO[lim.month-1]}: a fall of {r1(room[near])}% would take it to the 20% line.'),('P8','day=past',f'Its trading is limited since {lim.day} December.'),
+ ('P9','','held'),('P10','','From 30 December it checks a day earlier; that this did better may be luck.')]
+GONE=['After trading costs','in the smaller companies','by full value','₹10 to 14 crore a day']
+def check(X,W,only=None):
+    bad=[]
+    for row,q,s in WANT:
+        ls=X[W][q]['lines']
+        if s==('held') and W==1280:
+            if 'held' in ls:bad.append((row,W,'held on the computer too'))
+            continue
+        if s.startswith('Large ones') and W==1280 or s.startswith('Large sectors') and W==390:continue
+        if not (s in ls if s=='held' else any(s in l for l in ls)):bad.append((row,W,q,'not there: '+s))
+    for q in X[W]:
+        for g in GONE:
+            if any(g in l.replace('just under ₹10 to 14 crore a day','') for l in X[W][q]['lines']):bad.append(('gone',W,q,g))
+    if not(thin[1]=='MBAPL' and thin[0]<10<14.04 and round(thin[0],1)<10 and round(t60,1)<14 and near=='SIGMAADV' and cost>=lead-.05 and lead>0):bad.append(('the words do not follow from the count',thin,t60,near,cost,lead))
+    x=X[W]['']['sectors'];seen=0
+    for r in P9:
+        k=r[0].replace(',','');nm=NM.get(k,k);z=next((q for q in x if q[0].startswith(nm) or q[0].startswith({'Realty':'Property','Information Technology':'Technology'}.get(k,'§'))),None)
+        if z is None:bad.append(('P5',W,'no row '+nm));continue
+        m=re.findall(r'[\d.]+(?=%)',z[2]) if W==1280 else re.findall(r'[\d.]+(?=%)',z[1])[-1:];seen+=1
+        if m!=[r1(w[k])]:bad.append(('P5',W,nm,m,r1(w[k])))
+        s6,s1=[float(q.replace('−','-').replace('+','')) for q in(z[3],z[4])];say=('Ahead' if s6>=1 else 'Behind' if s6<=-1 else 'Level')+', '+('gained' if s1>=1 else 'lost' if s1<=-1 else 'steady')
+        if z[5]!=say or abs(s6-r[2])>.05:bad.append(('P6',W,nm,z[5],say))
+    if seen!=len(P9):bad.append(('P5',W,'rows',seen))
+    tw=X[W]['list=small']['twenty'];st=[r[0] for r in tw if 'price stuck' in r[0]]
+    if len(tw)!=20 or [s.split()[0].upper() for s in st]!=stuckS or not all(r[4]=='−33.3%' for r in tw if r[0] in st):bad.append(('P4',W,st,stuckS))
+    if any('price stuck' in r[0] for r in X[W]['list=n1000']['twenty']):bad.append(('P4',W,'the list of a thousand'))
+    return bad
+if __name__=='__main__':
+    print('live trades',n,'at their limit',at,'one session later',round(cost,3),'lead',round(lead,3));print('sectors',{k:round(x,2) for k,x in sorted(w.items(),key=lambda a:-a[1])[:8]});print('nearest',near,round(room[near],2),'limited since',lim.date(),'thin',thin,round(t60,1),'stuck',stuckS)
+    f=os.path.abspath(H+'/../portfolio.html');X={W:json.loads(subprocess.run(['node',H+'/read_text.js',f,',list=small,list=n1000,day=past',str(W)],capture_output=True,text=True,check=True).stdout) for W in(390,1280)};bad=[b for W in X for b in check(X,W)]
+    print('ROWS P1 TO P10:',2*len(WANT)+4*len(P9),'looked at,',len(bad),'wrong');[print('  ',b) for b in bad]
+    if 'spoil' in sys.argv:
+        import copy;hit=k=0;miss=[]
+        def up(s,m):x=m[0];return s[:m.start()]+x[:-1]+str((int(x[-1])+1)%10)+s[m.end():]
+        for row,q,s in WANT:
+            for m in list(re.finditer(r'\d+(?:\.\d+)?',s))+[None]:
+                Y={390:copy.deepcopy(X[390]),1280:copy.deepcopy(X[1280])}
+                for W in Y:Y[W][q]['lines']=[l.replace(s,up(s,m)) if m else '' if s==l or s!='held' and s in l else l for l in Y[W][q]['lines']]
+                k+=1;ok=any(check(Y,W) for W in Y);hit+=ok;miss+=[] if ok else [(row,s,m and m[0])]
+        for W in(390,1280):
+            for i in range(len(P9)):
+                for j,new in((1 if W==390 else 2,None),(5,'Level, steady')):
+                    Y={W:copy.deepcopy(X[W])};z=Y[W]['']['sectors'][i];z[j]=new or re.sub(r'(\d)%$',lambda m:str((int(m[1])+1)%10)+'%',z[j]);k+=1;ok=bool(check(Y,W));hit+=ok;miss+=[] if ok else [(W,i,j)]
+            Y={W:copy.deepcopy(X[W])};Y[W]['list=small']['twenty'][-1][0]='Ratnaveer Precision Engineering';k+=1;hit+=bool(check(Y,W))
+        print('SPOIL: caught',hit,'of',k,miss[:5])
+    sys.exit(bool(bad))

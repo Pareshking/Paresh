@@ -22,7 +22,7 @@ Words: `src/build.js`, each sentence once (day texts: end of `src/market.js`). B
 | 30, 37 | foot |
 | 32 | gone but the switch: the user decides |
 | 36 | Screener, linked from the highs fold |
-| 38 | `?day=missing` |
+| 38 | `?day=missing` (all readings), `&only=index`, `count`, `highs`, `profit`, `dear`, `flow`, `gap` (one or more) |
 
 ## P18 to P33
 | Item | Where |
@@ -66,7 +66,6 @@ The three small strips on the first screen do not answer; each links to the open
 - Length: 11 screens on the computer, 19 on the phone, folds closed.
 - The gap part is still the hardest picture for the smallest answer.
 - The figures check finds a wrong figure only if it stands nowhere in the claims named beside it: 9 of 10 spoiled figures were found (15 for 14 highs was not).
-- `?day=missing` keeps the third size picture at 24 December and says so.
 - Not tried: a real phone, Safari, a screen reader. Links to other pages have no target yet.
 
 ## Mended on 30 December (S371 to S377; table in `s371/final/market_mended.md`)
@@ -74,3 +73,14 @@ The three small strips on the first screen do not answer; each links to the open
 - `breadth()`: 6 months to 3 years the Nifty Total Market, "Since 2009" the Nifty 500 with its own band. On the phone "record day" has a line of its own (14 px).
 - "Above the 200-day average" is the site's count, from 160 closes (coordinator, 30 December: 38, not 37); the five sizes follow it now too.
 - `spoil.sh`: 21 planted; `check_figures.js` sees 18, `check_ntm.py` the other three.
+
+## Repaired on 30 December (statistician and critic; `s371/round/market_repaired.md`)
+- **The day.** `market.js` changes the page's data before it draws (`?day=record`, `missing`), so an example goes the way of a real day. What has not arrived is read from the data (`MISS`); its sentences are written by `missing()`, with the figures of the day before (`FACTS.N.prev`, from `count/recount.py`). Words for a wait that is over: `theDay()`.
+- **Pictures.** `held()` ends a line at the last figure held, `note()` says so under it, `safe()` draws each picture on its own. Labels in pictures come from the data. A year is open until no weekday is left in it (`OPENYEAR`).
+- **Codes.** `count/recount.py` asks the lists of classes, values and profits under the old and the new code (`both()`): Gujarat Gas, HEG and ICICI Life had fallen out of the profits, Gujarat Gas also out of the industries.
+- **New check:** `check_states.js days 390`, `days 1280`, `series`, `january`: other days, each series taken out, a made-up 4 January. Words that still hang on the day: `s371/round/market_sentences.md`.
+
+## Corrected after the four experts (31 December 2026; `s371/round/market_experts_done.md`)
+- New in `count/recount.py`: `since_september` (price and profit by size from the close of 30 September; the same function from 1 October is held against R4), `saving` (36 payments, the rate a year from their dates), `ten_on` (average of ten months on a day: the last ten month ends with the day as the tenth, as on Indices). Claims N4, N9, N18, NR in `count/facts.py`; `data.py` puts N4's rows in the place of R4's.
+- `build.js` fills sentences from the claims (`NF`). `check_ntm.py` counts the new figures once more from the indices' own files. `spoil.sh`: 27 planted.
+- 24.45 in the file is printed 24.4, as on Indices.

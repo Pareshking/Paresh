@@ -1,6 +1,6 @@
 # Actions page: notes (29 December 2026, after the statistician's 19 and the critic's 20)
 
-`actions.html` is one file and asks the network for nothing. Rebuild: `python recount.py && python data.py.txt && node build.js` in `src/`. Views: `?day=one|check|after|missing|own|nobook|ended`, `?list=n1000|small`.
+`actions.html` is one file and asks the network for nothing. Rebuild: `python recount.py && python data.py.txt && node build.js` in `src/`. Views: `?day=one|check|after|missing|own|nobook|ended|few`, `?list=n1000|small`.
 
 ## Where the 38 items stand
 | Items | Place |
@@ -43,7 +43,7 @@ theme_check 0 · 9,451 figures and 1,068 dates, none different; nine false figur
 **Not checked:** a screen reader, a real broker's file, a real phone.
 
 ## Least sure of
-1. Totals add the whole rupees printed above them, so they can be ₹2 off the paise (₹50,000: 1,843, exact 1,845).
+1. Totals are counted first and rounded last (30 December): the rupees printed above them can add to ₹1 or 2 more or less.
 2. On the first phone screen the tabs lie on names in the room.
 3. The lower half of the check evening shows 24 December, so a real one is not yet seen.
 
@@ -52,3 +52,7 @@ theme_check 0 · 9,451 figures and 1,068 dates, none different; nine false figur
 **30 December:** "Financials" reads "Finance", as on every page.
 
 **30 December, mended (S372, S373, S374, S377):** the market is the Nifty Total Market; the room before the 200-day average is the record's own; "stuck" only where a seller finds no buyer (HFCL, STL Tech), Sigma stood at its upper limit; the two Tata Motors are kept apart in the search. Table, what is left and what I saw: `s371/final/actions_mended.md`. New: `recount.py` (writes `src/approved.json`, which build and check now read) and `spoil.js`. Checks: 9,457 figures, 1,060 dates, 0 wrong; 0 moved; `check_touch.js` one width at a time.
+
+**30 December, evening, after a statistician and a critic (S371 round):** all findings in `s371/round/actions_repaired.md`; what is still typed by hand in `s371/round/actions_sentences.md`. New in the data step: one count of places for all lists (`places()` in `recount.py`), the foot's counts, earlier codes of a share, how far the company dates reach (`data.py.txt`). New check: `what_if.js` (18 other evenings: one leaves and none can come in, out by the averages or the index, December turned round, figures missing); `check_width.js [page] [widths] [views]`. On a slow machine `check_touch.js` takes over a minute a width.
+
+**31 December, after the four experts (A1 to A5, the line on luck):** what changed and what was counted: `s371/round/actions_experts_done.md`; sentences: end of `actions_sentences.md`; before: `tmp/before_experts/`. New in `src/`: `LIMITED` in `data.py.txt` (shares of the three lists whose every trade must be delivered, and since when), `little()` in `actions.js` (rule 6 of the sentences, now filled), `check_experts.py [spoil]` (the rows counted a second time from the files), `read_text.js`, `check_all.sh` (every check, logs in `tmp/k_*.log`).

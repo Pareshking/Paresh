@@ -2,6 +2,7 @@
 GUJENERGY   a changed code (until 30 June 2026 GUJGASLTD)            ?state=renamed
 MANIPALHOS  too new to be bought (listed on 5 August 2026)           ?state=new
 BAYERCROP   off the list (left the Nifty Total Market, 30 Sep 2026)  ?state=left
+STLTECH     every trade must be delivered (since 14 May 2026)        ?state=limited
 NOPRICE     ITC as if it had no price on 24 December (made up)       ?state=noprice
 The other two are made from the page's own data in states.js: ?state=unranked (Sai Life off the list), ?state=missing[&file=...] (ITC, a file held back)."""
 import json,re,os,sys,shutil,subprocess,pandas as pd,numpy as np,rules as RU
@@ -9,7 +10,8 @@ D,S,L=RU.D,RU.S,RU.LAST; H=os.path.dirname(os.path.abspath(__file__)); rd=pd.rea
 f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)
 B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet')
 TM=rd(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close; N5=rd(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
-T4=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol'); TA=pd.read_parquet(D+'rankings/all_combined.parquet').set_index('Symbol')
+T4=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol'); TA=pd.read_parquet(D+'rankings/all_combined.parquet').set_index('Symbol'); T7=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); TN=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
+book_of=lambda s:(T4,405) if s in T4.index else (T7,750) if s in T7.index else (None,None)   # the list a share is ranked in
 Q=rd(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end']); FL=pd.read_parquet(D+'extra/results_filings.parquet'); PH=rd(D+'companies/promoter_holding.csv'); SH=rd(D+'companies/share_counts_since_1998.csv'); BM=rd(D+'events/board_meetings.csv'); HOL=set(rd(D+'events/holidays.csv').date)
 AC=pd.read_parquet(D+'events/corporate_actions.parquet'); AC['ex_date']=pd.to_datetime(AC.ex_date); KS=rd(D+'lists/classification.csv').set_index('Symbol'); OLD=json.load(open(H+'/data.json'))
 passes=lambda t:(t['Above 50 EMA']==True)&(t['Near 52W High']==True)
@@ -56,7 +58,7 @@ WHY4={'part over 10% split off':('Not shown','A part of it left the company with
 WHY4['no price then']=WHY4['quarters missing']
 C4=H+'/tmp/p4/states.pkl'   # the long steps run once; `fresh` runs them again
 if 'fresh' in sys.argv or not os.path.exists(C4): pd.to_pickle(part4(('GUJENERGY','BAYERCROP')),C4)
-P4=pd.read_pickle(C4); assert not {'2024-12-31','2025-12-31'}&set(Q[Q.symbol=='MANIPALHOS'].quarter_end); P4['MANIPALHOS']=('not shown','quarters missing',{}); print(P4)
+P4=pd.read_pickle(C4); assert not {'2024-12-31','2025-12-31'}&set(Q[Q.symbol=='MANIPALHOS'].quarter_end); P4['MANIPALHOS']=('not shown','quarters missing',{}); _s=rd(H+'/../part4_shown_750_fixed.csv',index_col=0).loc['STLTECH']; assert _s.shown=='not shown'; P4['STLTECH']=(_s.shown,_s.reason,{}); print(P4)   # a share of the 750 stands in the settled list itself
 # ---- days
 def sessions(d0,n):
     """the day of the n-th session after d0, by the exchange's list of holidays"""
@@ -71,13 +73,18 @@ def monthly_check(d):
         if w[-2]>=d: return w[-2]
         d=e+pd.Timedelta(days=1)
 assert monthly_check('2026-12-25')==pd.Timestamp('2026-12-30')
+def stuck(s):
+    """the days at one price all day, the lowest allowed: the rule of data.py; on the sessions of the index"""
+    if s!='STLTECH': return []
+    r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('symbol','==',s)]).sort_values('date'); r['date']=pd.to_datetime(r.date); r=r[r.date.isin(N5.index)]; fall=(1-r.close/r.prev_close)*100
+    return [str(x.date()) for x in r[(r.high==r.low)&(pd.concat([(fall-k).abs() for k in (2,5,10,20)],axis=1).min(axis=1)<.06)&(fall>1)].date]
 # ---- the data of one share, as data.py makes it
 def series(s):
     if s in B.columns: return B[s].dropna(),V[s].dropna()
     r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('symbol','==',s)]); r['date']=pd.to_datetime(r.date); r=r[r.date.isin(TM.index)&r.series.isin(['EQ','BE'])].sort_values('date').set_index('date')   # the raw file repeats the day before on holidays: only sessions of the index
     assert not RU.steps(s,r.index[0]); return r.close.astype(float),r.value/1e7
 def data(s,sector):
-    p,v=series(s); r=T4.loc[s] if s in T4.index else None; note={}
+    p,v=series(s); TB,N=book_of(s); r=None if TB is None else TB.loc[s]; note={}
     if s=='GUJENERGY':   # the split-off of 2 July 2026 counted as the ranking counts it (that day +1.7%; the long price file takes the day as 0%): the changes are then the ranking's own
         rg=[(round(p.iloc[-1]/(1+r[f'{m}M Return']),2),p[:L-pd.DateOffset(months=m)].iloc[-1]) for m in (6,9,12)]; lo,hi=max((x-.005)/y for x,y in rg),min((x+.005)/y for x,y in rg); assert lo<hi and hi/lo<1.00003; k=(lo+hi)/2; p=p.copy()   # the ranking keeps its prices in two decimals: the one factor that gives all three of them
         p[:'2026-07-01']*=k; assert abs((p.iloc[-1]/p[:'2026-06-24'].iloc[-1]-1)-r['6M Return'])<1e-4; note['factor']=round(float(p['2026-07-01'])/340.0,3)   # 340.00: NSE's close of 1 July as it was
@@ -89,7 +96,7 @@ def data(s,sector):
         if not len(a): continue
         a=a.index[-1]; ch=(p.iloc[-1]/p[a]-1)*100; n=(TM.iloc[-1]/TM[:a].iloc[-1]-1)*100
         if r is not None: assert abs(ch-r[f'{m}M Return']*100)<.01 and abs(dd(p[a:])-r[f'Max DD {m}M'])<.01,(s,m,ch,r[f'{m}M Return'])
-        per.append([m,str(a.date()),f(ch,3),f(n,3),f(ch-n)]+([int((T4[f'{m}M Return']>r[f'{m}M Return']).sum())+1,f(r[f'{m}M Sharpe']),f(r[f'Max DD {m}M']),f(T4[f'{m}M Return'].median()*100),f(T4[f'Max DD {m}M'].median())] if r is not None else [None,None,f(dd(p[a:])),None,None]))
+        per.append([m,str(a.date()),f(ch,3),f(n,3),f(ch-n)]+([int((TB[f'{m}M Return']>r[f'{m}M Return']).sum())+1,f(r[f'{m}M Sharpe']),f(r[f'Max DD {m}M']),*RU.list_middle(str(a.date()),*(() if N==750 else (TB,m)))] if r is not None else [None,None,f(dd(p[a:])),None,None]))
     bars=[[n,x[1],x[2],RU.sector_middle(KS.Sector[s],x[1])[0],x[3]] for m,n in [(1,'1 month'),(3,'3 months'),(6,'6 months'),(12,'12 months')] for x in per if x[0]==m]
     q=Q[Q.symbol==s].sort_values('quarter_end').tail(13); an=FL[FL.symbol==s].drop_duplicates('quarter_end',keep='last').set_index('quarter_end').announced; an.index=an.index.astype(str).str[:10]; assert RU.share_factor(s,q)==1,s; ql=[]
     for w in q.itertuples():
@@ -105,13 +112,13 @@ def data(s,sector):
     for e in ['2024-12-31','2025-03-31','2025-06-30','2025-09-30','2025-12-31','2026-03-31','2026-06-30','2026-09-30']:
         a=ph[ph.date<=e]; z=sc[sc['from']<=e]
         if not len(a) or not len(z): continue
-        n=float(z.shares.iloc[-1])/1e7; c=float(a.promoter_pct.iloc[-1]); own.append([pd.Timestamp(e).strftime('%b %Y'),round(n,3),round(n*c/100,3),None,None,round(n*(1-c/100),3),None,c,None,None,round(100-c,2)])
+        n=float(z.shares.iloc[-1])/1e7; c=float(a.promoter_pct.iloc[-1]); own.append([pd.Timestamp(e).strftime('%b %Y'),round(n,5),round(n*c/100,5),None,None,round(n*(1-c/100),5),None,c,None,None,round(100-c,2)])
     if len(p)<126 and own: own=[[f'{d0:%b %Y}']+own[-1][1:]]   # the count of the listing, under its own month
     vv=v['2025-12-01':]; tr=[[str(m),f(x.median(),3)] for m,x in vv.groupby(vv.index.to_period('M'))]; tr[-1][1]=f(v.tail(20).median(),3)
     if d0<=pd.Timestamp('2025-12-01'): tr[0][1]=f(v[:'2025-12-24'].tail(20).median(),3)
-    yy=p[L-pd.DateOffset(days=365):]; mv=(p.pct_change()*100).dropna().tail(250); l=abs(mv.iloc[-1]); cnt=float(sc.shares.iloc[-1])/1e7; G=T4[KS.Sector.reindex(T4.index)==KS.Sector[s]].sort_values('Rank')
-    ranked=dict(cap=round(r['Market Cap (Cr)']),of=405,place=int(r.Rank),score=f(r.Score),sec=[sector,len(G),list(G.index).index(s)+1,int(passes(G).sum())],five=[None if r[k]!=r[k] else int(r[k]) for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)','Rank']],other=[['all we rank',int(TA.loc[s].Rank),len(TA)]]) if r is not None else dict(cap=round(cnt*p.iloc[-1]),of=None,place=None,score=None,sec=[sector,None,None,None],five=[],other=[])
-    o=dict(d0=str(d0.date()),px=px,**({'n5':[f(N5.get(d),1) for d in keep]} if d0<TM.index[0] else {}),first=str(first.date()),ath=[f(p.max()),str(hi.date())],hi=[f(yy.max()),str(yy.idxmax().date())],line20=f(.8*yy.max()) if len(p)>=126 else None,e200=f(e2.iloc[-1]),e50=f(e5.iloc[-1]),per=per,**ranked,q=ql,y=y,cash=[],own=own,rd=res,mv=[[str(a.date()),f(b)] for a,b in mv.items()],tr=tr,bars=bars,parts=None,stuck=[],times=[],week=[],ordinary=[f(mv.abs().median(),1),f(mv.iloc[-1],1),int(round((mv.abs()<l).mean()*100))])
+    yy=p[L-pd.DateOffset(days=365):]; mv=(p.pct_change()*100).dropna().tail(250); l=abs(mv.iloc[-1]); cnt=float(sc.shares.iloc[-1])/1e7; G=None if TB is None else TB[(TB.Industry==r.Industry) if N==750 else KS.Sector.reindex(TB.index)==KS.Sector[s]].sort_values('Rank')
+    ranked=dict(cap=round(r['Market Cap (Cr)']),of=N,place=int(r.Rank),score=f(r.Score),sec=[sector,len(G),list(G.index).index(s)+1,int(passes(G).sum())],five=[None if r[k]!=r[k] else int(r[k]) for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)','Rank']],other=[[n,int(t.loc[s].Rank),len(t)] for n,t in (('Nifty 1000',TN),('all we rank',TA)) if N==750 or t is TA]) if r is not None else dict(cap=round(cnt*p.iloc[-1]),of=None,place=None,score=None,sec=[sector,None,None,None],five=[],other=[])
+    o=dict(d0=str(d0.date()),px=px,**({'n5':[f(N5.get(d),1) for d in keep]} if d0<TM.index[0] else {}),first=str(first.date()),ath=[f(p.max()),str(hi.date())],hi=[f(yy.max()),str(yy.idxmax().date())],line20=f(.8*yy.max()) if len(p)>=126 else None,e200=f(e2.iloc[-1]),e50=f(e5.iloc[-1]),per=per,**ranked,q=ql,y=y,cash=[],own=own,rd=res,mv=[[str(a.date()),f(b)] for a,b in mv.items()],tr=tr,bars=bars,parts=None,stuck=stuck(s),limited=RU.limited(s),times=[],week=[],ordinary=[f(mv.abs().median(),1),f(mv.iloc[-1],1),int(round((mv.abs()<l).mean()*100))])
     k,why,z=P4[s]; paid=None
     if k!='not shown':
         n=4 if k=='one year' else 8; own_=[su(ql[-4-n:-n],'ex'),su(ql[-4:],'ex')]; assert ql[-4-n]['e'][5:]==ql[-4]['e'][5:] and abs(own_[0]/z['e0']-1)<.002 and abs(own_[1]/z['e1']-1)<.002,(s,own_,z); z={**z,'e0':own_[0],'e1':own_[1]}   # the same year's profit as in the twelve months of the pairs
@@ -135,23 +142,24 @@ def words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,book):
         y=per[12]; w.update(k1=updn(y[2])+('' if abs(y[2])<.5 else ' in a year'),l1=f'The Nifty Total Market {moved(y[3])}. '+('It never cost more.' if top else f'It stands {pc(dn)} below its highest close.'),h1a='At its highest close.' if top else f'{pc(dn)} below its highest close.',s1=('' if top else high+f'in {my(hi[1])}. ')+('' if o['first']>str((L-pd.Timedelta(days=31)).date()) else f'The price was first this high in {my(o["first"])}.'),spanall='All')
     m=o['per'][-1]; w['h3']=f'In {NU[m[0]]} months it {moved(m[2])}, {beside(m[2],m[3])}.' if new else f'{updn(m[2])} in a year. The market {moved(m[3])}.'; w['s3']='The longer periods begin once it has traded so long.' if new else ''
     # the rule line and its place
-    T='<b>The test'+(' of 405 smaller companies' if book else '')+'</b> (rules on paper, no real money) '; row=T4.loc[s] if book else None; secs=f'{o_(o["sec"][2])} of {o["sec"][1]} in {sec1}, where {o["sec"][3]} {"passes" if o["sec"][3]==1 else "pass"}' if book else ''
+    T='<b>The test'+(' of 405 smaller companies' if book==405 else '')+'</b> (rules on paper, no real money) '; row=book_of(s)[0].loc[s] if book else None; secs=f'{o_(o["sec"][2])} of {o["sec"][1]} in {sec1}, where {"none passes" if not o["sec"][3] else "1 passes" if o["sec"][3]==1 else str(o["sec"][3])+" pass"}' if book else ''
     if book and new:
         d=monthly_check(sessions(L,126-n)); w['rule']=T+f'<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has {n}: the first check it can pass is at the end of {my(d)}.'
         w['h5']='It has a place, but cannot pass yet.'; w['s5']=f'{o_(o["place"])} of all 405 by the score of the {NU[len(o["per"])]} periods it has; {secs}. To pass, a share needs a one-year high of at least 126 sessions; it has {n}. A new share starts among these 405, however large.'
     elif book:
         no50,no20=not row['Above 50 EMA'],not row['Near 52W High']; l5,l20=f'<b>{rup(o["e50"])}</b>',f'<b>{rup(o["line20"])}</b>'
         w['rule']=T+'<b>does not hold it.</b> It buys the 20 best of those above their 50-day average and within 20% of their one-year high. '+(f'{name} fails both: the lines are {l5} and {l20}; it closed at {rup(c,2)}.' if no50 and no20 else f'For {name} that high sets a line of {l20}; it closed at {rup(c,2)}.' if no20 else f'For {name} the average is {l5}; it closed at {rup(c,2)}.' if no50 else f'It passes, and stands {o_(o["place"])}.')
-        w['h5']='It has no place: it does not pass the test’s buying rules.'; w['s5']=f'{o_(o["place"])} of all 405 by the same score; {secs}.'
+        w['h5']='It has no place: it does not pass the test’s buying rules.'; w['s5']=f'{o_(o["place"])} of all {book} by the same score; {secs}.'
     else:
         out=ld(note['left'],1); w['rule']=T+f'<b>does not hold it, and cannot buy it:</b> it buys only from its lists. {name} left the Nifty Total Market on {out} and is on none of our lists now.'
         w['h5']='It has no place: it is on none of our lists.'; w['s5']=f'It left the Nifty Total Market on {out}. We rank only shares on a list, so it has no score and no rank. Its price and its results below are its own, to 24 December.'
     # 2 what it earns
     if H4: w['h2']=f'In a year its business keeps {rup(H4[0][3])} of each ₹100 it sells.'; w['s2']='After all costs and tax, twelve months to September 2026. A typical company (not a lender) keeps ₹8.'; assert H4[0][3]>=1 and min(H4[0])>=0
-    ex0,ex1=a['ex'],b['ex']; assert ex0>0 and ex1>0; g=(ex1/ex0-1)*100; gt=(b['x']/a['x']-1)*100; same=abs(g)<2; af=(b['eps']/a['eps']-1)*100; ml=f'{pc(g)} {"more" if g>0 else "less"}'
-    if same and abs(gt)>=5: w['h6']=f'July to September: {"more" if gt>0 else "less"} profit, but for each share about the same.'; w['s6']=f'Without other income {rup(ex1,2)} a share, a year before {ex0:.2f}. Total {rup(b["x"])} crore after {ind(a["x"])}, spread over {"more" if gt>0 else "fewer"} shares.'
+    ex0,ex1=a['ex'],b['ex']; assert ex1>0; loss=ex0<0; g=(ex1/ex0-1)*100; gt=(b['x']/a['x']-1)*100; same=abs(g)<2; af=(b['eps']/a['eps']-1)*100; ml=f'{pc(g)} {"more" if g>0 else "less"}'
+    if loss: w['h6']='July to September: a profit, after a loss a year before.'; w['s6']=f'Without other income {rup(ex1,2)} a share, a year before a loss of {rup(-ex0,2)}. As filed {rup(b["eps"],2)}, after {a["eps"]:.2f}.'   # no per cent of a loss
+    elif same and abs(gt)>=5: w['h6']=f'July to September: {"more" if gt>0 else "less"} profit, but for each share about the same.'; w['s6']=f'Without other income {rup(ex1,2)} a share, a year before {ex0:.2f}. Total {rup(b["x"])} crore after {ind(a["x"])}, spread over {"more" if gt>0 else "fewer"} shares.'
     else: w['h6']='July to September: '+('about the same profit' if same else ml+' profit')+' for each share.'; w['s6']=f'Against a year before, without other income. As filed {rup(b["eps"],2)}, '+(f'{"up" if af>0 else "down"} {pc(af)} from {a["eps"]:.2f}.' if abs(af)>=.5 else 'as a year before.')
-    w['k2']=f'Keeps {rup(H4[0][3])} of each ₹100 it sells' if H4 else cap('about the same' if same else ml)+' for each share'; w['l2']=f'For each share {"about the same as" if same else ml+" than"} a year before, July to September.' if H4 else 'July to September against a year before, without other income.'
+    w['k2']=f'Keeps {rup(H4[0][3])} of each ₹100 it sells' if H4 else cap('about the same' if same else ml)+' for each share'; w['l2']=f'For each share {rup(ex1,2)} from July to September, after a loss of {rup(-ex0,2)}.' if loss else f'For each share {"about the same as" if same else ml+" than"} a year before, July to September.' if H4 else 'July to September against a year before, without other income.'
     r1=next((x for x in o['rd'] if x[0]==b['e'][:7]),None); nxt=BM[(BM.symbol==s)&(BM.date>'2026-12-24')&(BM.results==1)].date.min(); py=next((z['a'] for z in q if z['e']=='2025-12-31' and z['a']),None); w['when']=[['Reported',f'{ld(b["a"][:10])}, {(L-pd.Timestamp(b["a"][:10])).days} days ago' if b['a'] else 'we do not have the day']]
     if r1: w['when'].append(['The next session',f'{sg(r1[3],1)}, the market {sg((TM[r1[2]]/TM[:r1[2]].iloc[-2]-1)*100,1)}'])
     w['when'].append(['Next result',f'{ld(nxt)}, announced' if isinstance(nxt,str) else f'around {ld(str(int(py[:4])+1)+py[4:10])}; not announced' if py else 'by 14 February; not announced'])
@@ -180,7 +188,7 @@ def words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,book):
     return w,dict(sell=None,buy=[['Above its 50-day average',rup(o['e50']),('passes, ' if d50>0 else 'fails, ')+pc(d50,1 if abs(d50)<1 else 0)+(' above' if d50>0 else ' below')],['Within 20% of its one-year high','–',f'needs 126 sessions, it has {n}'] if new else ['Within 20% of its one-year high',rup(o['line20']),'fails: it must rise '+pc((o['line20']/c-1)*100,1) if dh>20 else 'passes, at its high' if dh<.5 else f'passes, {pc(dh)} under it']])
 DATA,W,HU,PA,RL={},{},{},{},{}
 def add(s,name,what,sector,sec1,code2,code3,notes,**k):
-    p,v,o,H4,paid,why,note=data(s,sec1); note.update(notes=[[d,ld(d,1),t.format(factor=note.get('factor'),first=rup(p.iloc[0],2))] for d,t in notes],**k); w,r=words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,s in T4.index); DATA[s],W[s],RL[s]=o,w,r
+    p,v,o,H4,paid,why,note=data(s,sec1); note.update(k); note['notes']=[[d,ld(d,1),t.format(factor=note.get('factor'),first=rup(p.iloc[0],2))] for d,t in notes]; w,r=words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,book_of(s)[1]); DATA[s],W[s],RL[s]=o,w,r
     if H4: HU[s]=H4
     if paid: PA[s]=paid
     print('\n'+s,json.dumps(w,ensure_ascii=False),'\n  ',r,H4,paid,why,len(o['times']),o['own'][-2:],o['tr'][-2:],o['bars'],o['ordinary'])
@@ -190,6 +198,8 @@ W['GUJENERGY']['codes'].append('until 30 June GUJGASLTD')
 add('MANIPALHOS','Manipal Hospitals','It runs hospitals.','the middle healthcare share','healthcare','Healthcare','in no index yet',[('2026-08-05','Listed, first close {first}.')]); W['MANIPALHOS'].update(fresh=True)
 assert [c['date'] for c in RU._H['changes'] if 'BAYERCROP' in c['removed']]==['2026-09-30'] and 'BAYERCROP' not in TA.index
 add('BAYERCROP','Bayer CropScience','It makes crop protection and seeds.','the middle share of chemicals','chemicals','Chemicals','on none of our lists',[('2026-09-30','It left the Nifty Total Market.')],left='2026-09-30')
+add('STLTECH','STL Tech','It makes optical fibre and cable.','the middle telecom share','telecom','Telecom','Nifty Smallcap 250',[('2025-04-24','A part became a company of its own. Older prices count × {factor}.')],factor=round(float(B.STLTECH['2025-04-23'])/86.97,3))   # 86.97: NSE's close of 23 April 2025 as it was
+W['STLTECH']['full']='Sterlite Technologies'
 # ---- ITC as if 23 December were its last close: every figure that rests on the price is counted to that day, the market and the sector to the same day
 def noprice(s='ITC'):
     o=OLD[s]; E=pd.Timestamp('2026-12-23'); p=B[s].dropna()[:E]; v=V[s].dropna()[:E]; c=p.iloc[-1]; tm=TM[:E]; mv=(p.pct_change()*100).tail(250); l=abs(mv.iloc[-1]); e2=p.ewm(span=200,min_periods=160).mean().iloc[-1]; e5=p.ewm(span=50,min_periods=30).mean().iloc[-1]; per=[]; bars=[]

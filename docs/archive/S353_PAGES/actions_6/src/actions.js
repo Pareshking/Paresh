@@ -29,8 +29,10 @@ const PLAN=(()=>{
   if(ONE)return{ins:LIVE.stays.map(([c,p,m1,m3,a,h])=>({c,p,h,a,was:ago(m1),was3:ago(m3)})),out:LEFT.map(r=>({c:r.company,why:r.why})),come:CAME1.map(r=>({c:r.company,p:r.place})),wait:LIVE.wait.map(([c,p])=>({c,p}))};
   return{ins:TWENTY,out:[],come:[],wait:LINE.slice(0,5).map(r=>({c:r.company,p:r.place,was:ord(r.place_23_nov),b:un(r.below_high_pct)}))}})();
 PLAN.ins.forEach(q=>q.room=Math.min(q.h,q.a));
+/* a share whose trading the exchange has limited (every trade must be delivered), with the day it began: LIMITED, data.py */
+const lim=c=>LIMITED[c]?'trading limited since '+day(LIMITED[c],{y:dt('2026-12-24')-dt(LIMITED[c])>330*864e5}):'';
 /* LOW: of those that stay, the one furthest down, when it is in the last fifteen places before the 90th */
-const NEAR=[...PLAN.ins].sort((a,b)=>a.room-b.room),LOW=[...PLAN.ins].filter(q=>q.p>75).sort((a,b)=>b.p-a.p)[0],NOW=ONE?'2026-12-28':'2026-12-24',MONTH=ONE?'on 27 Nov':'on 23 Nov',MONTH3=ONE?'on 28 Sep':'on 24 Sep';
+const NEAR=[...PLAN.ins].sort((a,b)=>a.room-b.room),LOW=[...PLAN.ins].filter(q=>q.p>75).sort((a,b)=>b.p-a.p)[0],NOW=ONE?'2026-12-28':'2026-12-24',BEFORE={'2026-12-24':3,'2026-12-28':2,'2026-12-29':1}/* trading evenings before the check of 30 December */,MONTH=ONE?'on 27 Nov':'on 23 Nov',MONTH3=ONE?'on 28 Sep':'on 24 Sep';
 
 /* ---------- drawing ---------- */
 /* a picture whose answer stays in sight on the phone while it is touched (.held in actions.css) */
@@ -48,7 +50,7 @@ const B6='style="font-weight:600"';
 /* ---------- 1. the calendar: what the plan showed on the last evenings, tonight, the check, the trades ---------- */
 function cal(){
   const host=$('#c-cal');if(!host)return;
-  const RATE=k=>A('AC2_how_settled').series.total_market.find(r=>r.evenings_before===k),SHOWN=A('AC1_plan_tonight').series.rows,ev=k=>k===1?'one evening before':num(k)+' evenings before',BEFORE={'2026-12-24':3,'2026-12-28':2,'2026-12-29':1};
+  const RATE=k=>A('AC2_how_settled').series.total_market.find(r=>r.evenings_before===k),SHOWN=A('AC1_plan_tonight').series.rows,ev=k=>k===1?'one evening before':num(k)+' evenings before';
   const /* one by name, more by their number, none as none */who=(L,verb)=>['',L.length>1?cap(num(L.length)):L.length?fn(L[0]):'None',verb],B=[];
   if(EARLY){
     const days=TM&&!phone.matches?['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-28','2026-12-29']:['2026-12-24','2026-12-28','2026-12-29'];
@@ -98,24 +100,24 @@ function room(){
         s+=lines(0,Math.max(y+6,yb-24),EMPTY?EMPTY:come.length?['None comes in unless','one leaves.']:['The door is shut: none comes','in unless one leaves.'],'',18);
         const x0=R+26;if(out.length){out.forEach((q,i)=>{const yy=top+20+i*66,cut=q.why.indexOf(' its ')<0?q.why.length:q.why.indexOf(' its ')+4;s+=`<path class="way out" d="M${R+7} ${yy}H${R+28}"/>`+D(R,yy,'var(--yours)',6.5)+O(R+34,yy,'var(--mkt)',5.5)+T(R+48,yy+5,nm(q.c),'nm','start','style="font-weight:650"')+lines(R+48,yy+23,[q.why.slice(0,cut),q.why.slice(cut).trim()].filter(Boolean),'',17);P[K+i]=[R+34,yy]})}
         else s+=T(x0,46,'None','none0');
-        const yn=out.length?top+20+out.length*66+12:80;s+=T(x0,yn,'Nearest to a price line','n','start',B6)+lines(x0,yn+20,[...(NEAR[0]?[`${nm(NEAR[0].c)} can fall ${un(NEAR[0].room)}`,'before it reaches the '+(NEAR[0].h<=NEAR[0].a?'20%':'aver-'),(NEAR[0].h<=NEAR[0].a?'line':'ages')+(NEAR[1]?`; then ${nm(NEAR[1].c)}, ${un(NEAR[1].room)}.`:'.')]:['None is inside.']),...(LOW?[`${nm(LOW.c)} is ${ord(LOW.p)}; past`,'90th place it leaves.']:[])],'',18);
-        const yl=Math.max(yn+92+(LOW?36:0),yb-66);s+=arrow(R+6,yl-5)+T(x0,yl,'Past a price line it leaves:','n','start',B6)+lines(x0,yl+18,['over 20% below its one-year','high, or below both its','averages, of 200 and 50 days.'],'',18);
+        const yn=out.length?top+20+out.length*66+12:80;s+=T(x0,yn,'Nearest to a price line','n','start',B6)+lines(x0,yn+20,[...(NEAR[0]?[`${nm(NEAR[0].c)} can fall ${un(NEAR[0].room)}`,...(lim(NEAR[0].c)?[`(${lim(NEAR[0].c)})`]:[]),'before it reaches the '+(NEAR[0].h<=NEAR[0].a?'20%':'aver-'),(NEAR[0].h<=NEAR[0].a?'line':'ages')+(NEAR[1]?`; then ${nm(NEAR[1].c)}, ${un(NEAR[1].room)}${lim(NEAR[1].c)?'':'.'}`:'.'),...(NEAR[1]&&lim(NEAR[1].c)?[`(${lim(NEAR[1].c)}).`]:[])]:['None is inside.']),...(LOW?[`${nm(LOW.c)} is ${ord(LOW.p)}; past`,'90th place it leaves.']:[])],'',18);
+        const yl=Math.max(yn+92+(LOW?36:0)+18*NEAR.slice(0,2).filter(q=>lim(q.c)).length,yb-66);s+=arrow(R+6,yl-5)+T(x0,yl,'It leaves at a check:','n','start',B6)+lines(x0,yl+18,['past 90th place, more than','20% below its one-year high,','or below both averages.'],'',18);
         s+=arrow(cx[0]-8,yb+8,1)+T(cx[0]+4,yb+23,'Past 90th place it leaves too','n','start',B6);h=Math.max(h,yl+60);
       }else{const l=g,r=w-g,nar=w<350,big=w>600,cols=[nar?1:big?3:2,1,1],long=ins.some(q=>colOf(q.room)&&nm(q.c).length>10),cx=big?[l+8,r-260,r-130,r]:long?[l+8,r-152,r-86,r]:[l+8,r-134,r-67,r],step=23;let y=14;
         s+=T(l,y,'Would leave tonight','hd');
-        if(!out.length){s+=T(l,y+30,'None','none0')+T(l+74,y+20,'Nearest to a price line: ','n','start',B6)+T(l+74,y+38,NEAR[0]?`${nm(NEAR[0].c)} can fall ${un(NEAR[0].room)}${NEAR[1]?`, ${nm(NEAR[1].c)} ${un(NEAR[1].room)}`:''}`:'none is inside');y+=54;if(LOW){s+=T(l,y+4,`${nm(LOW.c)} is ${ord(LOW.p)}; past 90th place it leaves.`);y+=18}}
-        else{out.forEach((q,i)=>{const yy=y+26+i*42;s+=T(l,yy+5,nm(q.c),'nm','start','style="font-weight:650;font-size:var(--pic-fig)"')+T(l,yy+22,q.why);P[K+i]=[r-14-i*20,yy]});y+=out.length*42+28;if(NEAR[0]){s+=T(l,y,`Then nearest to a price line: ${nm(NEAR[0].c)}, ${un(NEAR[0].room)}`,'','start',w<350?'style="font-stretch:86%"':'');y+=16}if(LOW){s+=T(l,y+3,`${nm(LOW.c)} is ${ord(LOW.p)}; past 90th place it leaves.`);y+=19}}
+        if(!out.length){s+=T(l,y+30,'None','none0')+T(l+74,y+20,'Nearest to a price line: ','n','start',B6)+T(l+74,y+38,NEAR[0]?`${nm(NEAR[0].c)} can fall ${un(NEAR[0].room)}${NEAR[1]?`, ${nm(NEAR[1].c)} ${un(NEAR[1].room)}`:''}`:'none is inside');y+=54;NEAR.slice(0,2).filter(q=>lim(q.c)).forEach(q=>{s+=T(l+74,y+2,`${nm(q.c)}: ${lim(q.c)}`);y+=18});if(LOW){s+=T(l,y+4,`${nm(LOW.c)} is ${ord(LOW.p)}; past 90th place it leaves.`);y+=18}}
+        else{out.forEach((q,i)=>{const yy=y+26+i*42;s+=T(l,yy+5,nm(q.c),'nm','start','style="font-weight:650;font-size:var(--pic-fig)"')+T(l,yy+22,q.why);P[K+i]=[r-14-i*20,yy]});y+=out.length*42+28;if(NEAR[0]){s+=T(l,y,`Then nearest to a price line: ${nm(NEAR[0].c)}, ${un(NEAR[0].room)}`,'','start',w<350?'style="font-stretch:86%"':'');y+=16;if(lim(NEAR[0].c)){s+=T(l,y+2,`${nm(NEAR[0].c)}: ${lim(NEAR[0].c)}`);y+=18}}if(LOW){s+=T(l,y+3,`${nm(LOW.c)} is ${ord(LOW.p)}; past 90th place it leaves.`);y+=19}}
         const top=y+4,rh=BANDS.map((b,k)=>need(k,cols,step,30,30)),t2=top+46,yb=t2+rh.reduce((a,b)=>a+b)+(come.length?34:0);
         s+=rect(l,top,r-l,yb-top,'fill:var(--soft)',0)+T(l+8,top+18,nar?'can fall before a price line':'can fall before it reaches a price line')+T(r-28,top+18,'less room','','end')+arrow(r-23,top+13)+['over 10%','5 to 10%','under 5%'].map((t,i)=>T(cx[i],top+37,t,'n','start','style="font-weight:600;font-stretch:88%"')).join('');
         BANDS.forEach((b,k)=>{const yy=t2+rh.slice(0,k).reduce((a,q)=>a+q,0);s+=T(l+8,yy+19,place(b)+' place','n','start',B6)+LN(l,yy,r,yy,'grid')+([0,1,2].some(c=>cell(k,c).length)?'':cx[1]-l>208?T(cx[1]-14,yy+19,'none tonight','','end'):T(cx[1],yy+19,'none'))});
         [1,2].forEach(i=>s+=LN(cx[i]-6,top+24,cx[i]-6,yb,'grid'));plan(cx,cols,t2,rh,step,38);
         const gx=l+30;s+=`<path class="wall" d="M${gx-24} ${yb}H${l}V${top}H${r}V${yb}H${gx+24}"/>`+LN(gx-24,yb,gx+24,yb,'gate');
         out.forEach((q,i)=>{const [X,Y]=P[K+i];s+=`<path class="way out" d="M${X} ${Y+7}V${top-7}"/>`+D(X,top,'var(--yours)',5.5)+O(X,Y,'var(--mkt)',5.5)});
-        if(come.length)s+=LN(l,yb-34,r,yb-34,'grid');const wide=w>=380,ex=['or past a price line: over','20% below its one-year','high, or below both its','200- and 50-day averages'];s+=arrow(wide?r-162:l+68,yb+7,1)+(wide?T(r,yb+21,'It leaves past 90th place','n','end',B6)+lines(r,yb+40,ex,'',18,'end'):'');
+        if(come.length)s+=LN(l,yb-34,r,yb-34,'grid');const wide=w>=380,ex=['past 90th place,','more than 20% below','its one-year high, or','below both averages'];s+=arrow(wide?r-162:l+68,yb+7,1)+(wide?T(r,yb+21,'It leaves at a check:','n','end',B6)+lines(r,yb+40,ex,'',18,'end'):'');
         let y2=yb+(wide?26:48);if(!wide)s+=T(l+84,yb+21,'past 90th place it leaves','n','start',B6);s+=T(l+52,y2,come.length?'Would come in':'First in line','hd');y2+=27;const Y=[];queue.forEach((q,i)=>{if(i===come.length&&come.length){y2+=24;s+=T(l+52,y2-3,'Then in line','hd');y2+=24}Y.push(y2);y2+=25});
         if(Y.length)s+=`<path class="way" d="M${gx} ${Y.at(-1)}V${yb+8}"/>`;if(come.length){s+=LN(gx,yb+8,gx,Y[0],'veil')+`<path class="way in" d="M${gx} ${yb-12}V${Y[0]}"/>`;come.forEach((q,i)=>s+=O(gx+i*17,yb-18,'var(--yours)',5.5))}
         queue.forEach((q,i)=>{s+=D(gx,Y[i],'var(--mkt)',6)+T(l+84,Y[i]+5,ord(q.p),'num','end')+T(l+94,Y[i]+5,nm(q.c),'nm','start',q.in?'style="font-weight:650"':'');P[K+out.length+i]=[gx,Y[i]]});
-        if(!queue.length){s+=T(l+52,y2+5,'none');y2=Math.max(y2+25,wide?yb+116:0)}if(EMPTY){s+=lines(l+52,y2+2,nar?EMPTY:[EMPTY.join(' ')],'',18);y2+=nar?18:0}else s+=T(l+52,y2+2,'None comes in unless one leaves.');y2+=10;if(!wide){s+=lines(l,y2+22,['Past a price line it leaves too: over 20%','below its high, or below both its averages.'],'',18);y2+=44}h=Math.max(y2,yb+100)}
+        if(!queue.length){s+=T(l+52,y2+5,'none');y2=Math.max(y2+25,wide?yb+116:0)}if(EMPTY){s+=lines(l+52,y2+2,nar?EMPTY:[EMPTY.join(' ')],'',18);y2+=nar?18:0}else s+=T(l+52,y2+2,'None comes in unless one leaves.');y2+=10;if(!wide){const why=nar?['It leaves at a check: past 90th place,','more than 20% below its one-year high,','or below both averages.']:['It leaves at a check: past 90th place, more than','20% below its one-year high, or below both averages.'];s+=lines(l,y2+22,why,'',18);y2+=8+18*why.length}h=Math.max(y2,yb+100)}
       return{h,svg:s+'<g class="cur"></g>',pts:P,top:0,bot:h,cur:i=>CUR(...P[i])}}});
 }
 
@@ -161,7 +163,7 @@ const P2=EARLY?PLAN:{...PLAN,ins:TWENTY,out:[],come:[],wait:PLAN.wait},near2=[..
 function planBox(){
   if(!$('#plan'))return;
   const li=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`,o=P2.out,c=P2.come,k=P2.ins.length;
-  $('#plan').innerHTML=li('Would leave',o.length?o.map(q=>`${link(q.c)}<small>${q.why}</small>`).join(''):'None')+li('Would come in',c.length?c.map(q=>`${link(q.c)}<small>${ord(q.p)}${ONE&&CAME1[0]?.weight?', with '+CAME1[0].weight+'% of the whole':''}</small>`).join(''):`None<small>${P2.wait[0]?`first in line: ${link(P2.wait[0].c)}, ${ord(P2.wait[0].p)}`:'none is in line'}</small>`)+li('Would stay',`${o.length?cap(num(k)===String(k)?String(k):num(k)):'All '+k}<small>${near2[0]?`nearest to a price line: ${link(near2[0].c)}, can fall ${un(near2[0].room)} before it reaches it`:'none is inside'}</small>`);
+  $('#plan').innerHTML=li('Would leave',o.length?o.map(q=>`${link(q.c)}<small>${q.why}</small>`).join(''):'None')+li('Would come in',c.length?c.map(q=>`${link(q.c)}<small>${ord(q.p)}${ONE&&CAME1[0]?.weight?', with '+CAME1[0].weight+'% of the whole':''}</small>`).join(''):`None<small>${P2.wait[0]?`first in line: ${link(P2.wait[0].c)}, ${ord(P2.wait[0].p)}`:'none is in line'}</small>`)+li('Would stay',`${o.length?cap(num(k)===String(k)?String(k):num(k)):'All '+k}<small>${near2[0]?`nearest to a price line: ${link(near2[0].c)}, can fall ${un(near2[0].room)} before it reaches it${lim(near2[0].c)?'; '+lim(near2[0].c):''}`:'none is inside'}</small>`);
   put('twenty0',`The ${k===20?20:k+' that stay'} in their three lines`);put('twenty1',`${near2.slice(0,3).map(q=>nm(q.c)+' '+un(q.room)).join(', ')} to fall, then the rest.`);
 }
 /* three upright lines; left of a line is inside. The same picture for the model's shares and for the reader's */
@@ -228,6 +230,8 @@ function csv(text){const L=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>(l.m
 
 /* ---------- 6. climbed in, fell out: an open ring on 23 November, a dot on 24 December ---------- */
 const from=r=>r.place_23_nov?ord(r.place_23_nov):NA;/* a share without a place then: no ring, a dash */
+/* these places are those of the ranking, all shares counted; the 20 are placed among the shares that pass (all1) */
+put('counted',`Places here count all ${U750.length}.`);
 function climb(id,R,up){if(!R.length){$(id).innerHTML='<p class="say">None.</p>';return}const wait=new Map(LINE.slice(0,5).map((q,i)=>[q.company,i+1]));
   pic($(id),{n:R.length,near:true,read:'Read the shares one by one',label:R.map(r=>`${fn(r.company)} from ${from(r)} to ${ord(r.place_24_dec)}`).join('; ')+'.',rest:{h:'23 November to 24 December',r:[['var(--yours)',String(R.filter(r=>r.held).length),'on the list','sq'],['var(--mkt)',String(R.filter(r=>!r.held).length),'not on it','sq']]},
     tip:i=>({h:fn(R[i].company),r:[[R[i].held?'var(--yours)':'var(--mkt)',`${from(R[i])} to ${ord(R[i].place_24_dec)}`,R[i].held?'on the list':wait.has(R[i].company)?`${ord(wait.get(R[i].company))} in line`:'not on it','sq']]}),
@@ -244,7 +248,7 @@ function queue(){const R=ONE?[...CAME1.map(r=>[r.company,r.place,'would come in'
     :`<thead><tr><td></td><th scope="col">24 Dec</th><th scope="col">23 Nov</th><th scope="col">Below its high</th></tr></thead><tbody>${R.map(r=>`<tr><th scope="row">${link(r[0])}</th><td>${ord(r[1])}</td><td class="q0">${ord(r[2])}</td><td class="q0">${un(r[3])}</td></tr>`).join('')}</tbody>`}
 /* ---------- 8. since the last change, day by day ---------- */
 function last(){const Y=A('AC7_since_1_december').series,V=Y.daily,n=V.date.length,f=A('AC7_since_1_december').figures,K=[['left','var(--ink)','var(--ink)','left'],['came','var(--yours)','var(--yours-t)','came in'],['nifty_total_market','var(--mkt)','var(--mkt-t)','the market']];
-  pic($('#c-last'),{n,read:'Read day by day',label:'Average change since 1 December: the six that left, the six that came in, and the Nifty Total Market.',tip:i=>({h:day(V.date[i]),r:[['var(--ink)',sg(V.left[i]),'left'],['var(--yours)',sg(V.came[i]),'came in'],['var(--mkt)',sg(V.nifty_total_market[i]),'market','thin']]}),
+  pic($('#c-last'),{n,read:'Read day by day',label:'Average change since the trades of 1 December: the six that left, the six that came in, and the Nifty Total Market.',tip:i=>({h:day(V.date[i]),r:[['var(--ink)',sg(V.left[i]),'left'],['var(--yours)',sg(V.came[i]),'came in'],['var(--mkt)',sg(V.nifty_total_market[i]),'market','thin']]}),
     how:`average change since the close of ${longDay(V.date[0])}, live. Each line carries its name. Under the old lines, before costs.`,
     table:{head:['Share','','1 to 24 December'],rows:[...Y.left.map(r=>[fn(r.company),'left',sg(r.change_pct)]),...Y.came.map(r=>[fn(r.company),'came in',sg(r.change_pct)])]},
     /* the scale and the places of the names follow the figures: a name stands at the end of its line, or where no line runs through it */
@@ -263,12 +267,12 @@ function last(){const Y=A('AC7_since_1_december').series,V=Y.daily,n=V.date.leng
 /* the heading and the sentence of that picture, both ways round and level */
 function since(){const e=A('AC7_since_1_december'),f=e.figures,Y=e.series,nl=num(Y.left.length),nc=num(Y.came.length),d=f.left-f.came,way=v=>Math.abs(v)<.05?0:Math.sign(v),mv=v=>way(v)?(v>0?'rose ':'fell ')+un(v):'stayed level',m=f.nifty_total_market;
   put('since1',Math.abs(d)<.05?`Since the last change the ${nl} that left and the ${nc} that came in stand level.`:`Since the last change the ${d>0?nl+' that left':nc+' that came in'} did better.`);
-  put('since2',`Since ${longDay(Y.daily.date[0])} ${d>=.05?'they':`the ${nl} that left`} ${mv(f.left)} on average; the ${nc} that came in ${mv(f.came)}, the Nifty Total Market ${way(m)&&way(m)===way(f.came)?un(m):mv(m)}. One month says nothing about the next.`)}
+  put('since2',`Since the trades of ${longDay(Y.daily.date[0])} ${d>=.05?'they':`the ${nl} that left`} ${mv(f.left)} on average; the ${nc} that came in ${mv(f.came)}, the Nifty Total Market ${way(m)&&way(m)===way(f.came)?un(m):mv(m)}. One month says nothing about the next.`)}
 
 /* ---------- 9. what is looked up ---------- */
 function tables(){
   if(!$('#t-all'))return;
-  const R=near2,sec=TM;$('#t-all').innerHTML=`<thead><tr><th scope="col">Share</th><th scope="col">Can fall before the 20% line</th><th scope="col">Place</th>${TM?`<th scope="col">Place ${MONTH}</th><th scope="col">Place ${MONTH3}</th>`:''}<th scope="col">Places to the 90th</th><th scope="col">Before it is below both averages</th>${sec?'<th scope="col">Sector</th>':''}</tr></thead><tbody>${R.map(q=>`<tr><th scope="row">${link(q.c)}</th><td>${un(q.h)}</td><td class="now">${ord(q.p)}</td>${TM?`<td>${q.was||NA}</td><td>${q.was3||NA}</td>`:''}<td class="left90">${90-q.p}</td><td>${un(q.a)}</td>${sec?`<td>${LIVE.sector[q.c]||NA}</td>`:''}</tr>`).join('')}</tbody>`;
+  const R=near2,sec=TM;$('#t-all').innerHTML=`<thead><tr><th scope="col">Share</th><th scope="col">Can fall before the 20% line</th><th scope="col">Place</th>${TM?`<th scope="col">Place ${MONTH}</th><th scope="col">Place ${MONTH3}</th>`:''}<th scope="col">Places to the 90th</th><th scope="col">Before it is below both averages</th>${sec?'<th scope="col">Sector</th>':''}</tr></thead><tbody>${R.map(q=>`<tr><th scope="row">${link(q.c)}${lim(q.c)?`<small>${lim(q.c)}</small>`:''}</th><td>${un(q.h)}</td><td class="now">${ord(q.p)}</td>${TM?`<td>${q.was||NA}</td><td>${q.was3||NA}</td>`:''}<td class="left90">${90-q.p}</td><td>${un(q.a)}</td>${sec?`<td>${LIVE.sector[q.c]||NA}</td>`:''}</tr>`).join('')}</tbody>`;
   put('all1',`${R.length===20?'The 20':'The '+R.length+' that stay'}: ${TM?'place now, one month ago and three months ago':'place now'}, room to each line, least room to the nearer one first. A place counts only the shares that pass the filters, and these ${R.length}.${phone.matches?` Swipe for all ${TM?'eight':'five'} columns.`:''}`);
   put('all2',ONE&&LEFT.length===1&&CAME1.length===1?`<p class="say"><b>Cupid,</b> which would leave, is on the list since ${LEFT[0].since}, until September worked out afterwards.</p><p class="say"><b>Navin Fluorine,</b> which would come in: ${ord(CAME1[0].place)}, ${CAME1[0].m3} in three months, ${CAME1[0].m6} in six, ${un(CAME1[0].below)} below its one-year high.</p>`:'');
   const e=$('#t-early');if(e){e.innerHTML=`<thead><tr><th scope="col">Seen so many evenings before</th><th scope="col">Shown leaving, did leave</th><th scope="col">Shown coming in, did come in</th></tr></thead><tbody>${A('AC2_how_settled').series.total_market.filter(r=>r.evenings_before<20).map(r=>`<tr><th scope="row">${r.evenings_before}</th><td>${r.exits_happened_of_100} of 100</td><td>${r.arrivals_happened_of_100} of 100</td></tr>`).join('')}</tbody>`;
@@ -276,6 +280,10 @@ function tables(){
   const b=$('#t-book');if(b)b.innerHTML=`<thead><tr><td></td><th scope="col">Now</th><th scope="col">After</th><th scope="col">Change, points</th></tr></thead><tbody>${LIVE.book.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody>`;
   const q=$('#t-qual');if(q){const L=[...MV.stayed,...MV.climbed_in].filter(r=>r.passes_both_filters).sort((a,b)=>a.place_24_dec-b.place_24_dec).slice(0,10);q.innerHTML=`<thead><tr><td></td><th scope="col">24 Dec</th><th scope="col">On the model’s list</th></tr></thead><tbody>${L.map(r=>`<tr><th scope="row">${link(r.company)}</th><td>${ord(r.place_24_dec)}</td><td>${r.held?'yes':'no'}</td></tr>`).join('')}</tbody>`}
 }
+/* what little room has meant: the row of tonight's distance to the check; no row, no line */
+function little(){const e=$('.roomline');if(!e)return;const k=BEFORE[NOW],r=A('AC4_near_a_line').series[`total_market_${k}_evening${k>1?'s':''}_before`]?.by_room;if(!r){e.remove();return}
+  const ten=v=>v<5?'fewer than 1 in 10':`about ${Math.round(v/10)} in 10`;
+  put('little1',`of shares with under 5% to fall, ${ten(r[0].of_100)} did leave at the check (${r[0].cases}\u00a0cases); with 5 to 10%, ${r[1].of_100} of 100; with more, ${r[2].of_100}.`);put('little2',cap(num(k))+` evening${k>1?'s':''} before, worked out afterwards.`)}
 /* the words that change with the evening */
 const dated=d=>({ordinary:'Thu 24 Dec',ended:'Thu 24 Dec',few:'a made-up evening',one:'Mon 28 Dec',check:'Mon 30 Nov',after:'Tue 1 Dec',nobook:'October'}[d])+(d==='few'?'':'<span class="wide"> 2026</span>');
 function words(){
@@ -297,7 +305,7 @@ function words(){
 /* a part whose figures are missing says so in its own place; every other part is drawn */
 const part=(host,f)=>{try{f()}catch(e){console.warn(host,e);const h=$(host);if(h)h.innerHTML='<p class="say"><b>This part cannot be shown tonight:</b> its figures are missing.</p>'}};
 function render(){part('#c-cal',cal);part('#c-room',room);part('#orders',desk);part('#c-model',model);if(MINE.length&&!EDIT&&TM)part('#c-yours',()=>yours(rowsOf()));if($('#moves')){part('#c-in',()=>climb('#c-in',MV.climbed_in,true));part('#c-out',()=>climb('#c-out',MV.fell_out,false));part('#c-last',last)}}
-part('#none',words);part('#plan',planBox);part('#t-all',tables);if($('#moves')){part('#queue',queue);part('#none',since)}part('#none',load);
+part('#none',words);part('#none',little);part('#plan',planBox);part('#t-all',tables);if($('#moves')){part('#queue',queue);part('#none',since)}part('#none',load);
 if($('#sums'))$('#sums').insertAdjacentHTML('beforeend',SUMS.map(v=>`<label><input type="radio" name="sums" value="${v}"><span>${lakh(v)}</span></label>`).join(''));
 part('#mine',own);const fold=folds();fold();render();header();holds('.bench,.ask,.orders');slimBar();tabs();
 /* how much of the bar stays on the phone's screen: the answer to a touch stands under it */

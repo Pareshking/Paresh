@@ -77,3 +77,13 @@ Figures 3,629 at 1440 and 390: 0 differ; spoilt 12, caught 12. Lines 10,605 and 
 - The market is `nifty_total_market` (`MKT` in `indices.js`, `m` of the six). `data.py` counts `sty.vs`, `sty.line`, `like`, `less` and the oil and metals against it, after proving the same count with the Nifty 500 on approved.json. `check_data.py` counts all of them again by loops.
 - approved.json's I3 and I14 are no longer printed; I12 stands as the longer count under the five falls since October 2021; I4, I5, I6, I10, I11 still are, against the Nifty 500 (years before October 2021).
 - Checks now 3,793 figures at 1440 and 390, with every opened row of the list ("Moves like the Total Market"); 15 planted faults.
+
+## Repaired on 30 December, evening (statistician and critic; table in `s371/round/indices_repaired.md`, typed sentences in `indices_sentences.md`)
+- `data.py` also gives `base` (the days a month, three, six and twelve months ago), `place`, `mark` (companies changed on, jumps of the profit), `gap`, `pf` (first day with a price to profit). Marks and places are no longer read from approved.json's I7; both agree with it except Oil and Gas (a result came in, no change of companies). Six places are kept, the page rounds once. Codes changed since October 2021 are followed; a member that is nowhere stops the count.
+- `part(id, fn)` in `common.js`: a part without its figures says so, the rest is drawn. `marksOf(days)`: months, every third month or years for an axis. `gone`: no close for the last day.
+- Open now, as the approved table says: "Which index should I measure my shares against?" with the usual fall by size.
+- New checks: marks, places and the first figure of all 147 opened rows (`check_figures.js`, own count in `check_data.py`); `s371/round/theme_touch.js`, `theme_back.js`. `check_touch.js` now touches at five heights (in rows the height decides).
+
+## Corrected after the four experts (31 December 2026; `s371/round/indices_experts_done.md`)
+- `data.py` gives `mid` (each size over twelve months: middle share, how many of 100 rose, counted, members of the first day; codes followed, last price at most ten sessions old, as on Market) and `yp` (a whole year's profit of the Total Market by the exchange's count: twelve months, since September 2024). `check_data.py` counts both again from the exchange's member lists by loops. The sentences are written in `indices.js` (under the first screen).
+- `check_figures.js`: five new sentences and two notes, four new spoils (`--spoil --part=7`, `--part=8`).

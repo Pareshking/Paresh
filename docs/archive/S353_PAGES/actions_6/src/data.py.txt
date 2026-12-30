@@ -60,4 +60,16 @@ def last(c,d):
 OLD={o:last(n,d) for d,o,n in ch if o not in now and last(n,d) in now};print('earlier codes',len(OLD),{k:OLD.get(k) for k in('LTIM','SEQUENT','MEGASOFT','VPL','HEG','ICICIPRULI','TATAMOTORS')})
 # DATES how far the two lists of company dates reach, from the files the site itself reads; looked up on 28 December
 B=pd.read_csv('/home/user/Paresh/data/results_calendar.csv').date.max();X=max(datetime.strptime(r['exDate'],'%d-%b-%Y') for r in json.load(open('/home/user/Paresh/data/reference/nse/corporate_actions_recent.json')) if r.get('exDate'));dm=lambda d:f"{d.day} {d:%B}";DATES=dict(boards=dm(pd.Timestamp(B)),ex=dm(X));print('DATES',DATES)
-json.dump(dict(RANKED=RANKED,OLD=OLD,DATES=DATES,WASX=WASX,WAS3=WAS3,WHOLE=WHOLE,U=U,SYM=name,OUTW={c:round(W[name[c]],5) for c in six}),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))
+# LIMITED  the shares of the three lists of which the exchange wants every trade delivered (series BE or BZ in its daily file) on the last day, by the name each list gives them, with the day it began
+H=pd.read_csv(D+'portfolios/holdings_december_2026.csv');Q=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['symbol','date','series'],filters=[('symbol','in',sorted(set(H.symbol))),('date','>=',pd.Timestamp('2025-06-01'))]);Q['date']=pd.to_datetime(Q.date);Q=Q[(Q.date<='2026-12-24')&Q.series.isin(['EQ','BE','BZ'])].sort_values(['symbol','date']);LIM={}
+for s,g in Q.groupby('symbol'):
+    k=(g.series!='EQ').tolist()
+    if k[-1] and g.date.iloc[-1]==pd.Timestamp('2026-12-24'):LIM[s]=str(g.date.iloc[len(k)-next((i for i,x in enumerate(reversed(k)) if not x),len(k))].date())
+LIMITED={}
+for q in('total_market_750','nifty_1000','smaller_companies'):
+    z=pd.read_parquet(D+'rankings/'+q+'.parquet');LIMITED.update({c:LIM[s] for c,s in zip(z['Company Name'],z['Symbol']) if s in LIM})
+for k,q in(('AC4b_sigma','rows'),('AC28_nifty_1000_tonight','stay_least_to_fall_first'),('AC29_smaller_companies_tonight','stay_least_to_fall_first')):
+    for r in A[k]['series'][q]:
+        if r['company'] in LIM:LIMITED[r['company']]=LIM[r['company']]
+print('LIMITED',LIM,LIMITED)
+json.dump(dict(RANKED=RANKED,LIMITED=LIMITED,OLD=OLD,DATES=DATES,WASX=WASX,WAS3=WAS3,WHOLE=WHOLE,U=U,SYM=name,OUTW={c:round(W[name[c]],5) for c in six}),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))

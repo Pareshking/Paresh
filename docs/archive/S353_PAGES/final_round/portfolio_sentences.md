@@ -36,14 +36,14 @@ The limits (1 point, 2, 10, 45 to 55 of 100) are my proposal, no approved rule: 
 | `four` | figures since 2 November; "one portfolio with a finished month … One month cannot tell" | P29, P30 | "[n] months cannot tell" to 11 |
 | `hold` h2 | "20 shares. The five it has held longest were bought before it went live." | purchases before 30 Sep | one: "The one …"; none: "All were bought live." |
 | `hold` line | "Bought between 2 March and 1 December; 0.1% is cash. 16 have risen and 4 have fallen." | first, last purchase, cash, R4 | R4 |
-| `hold` side | "84% of the money is now in the smaller companies, 35% in January; in the market 16%. So the market is not its only fair yardstick" | P21 | within 10 points of the market: drop "So …" |
+| `hold` side | "84% of the money is now in small and micro companies, 35% in January; in the market 16%. So the market is not its only fair yardstick" | P21 | within 10 points of the market: drop "So …" |
 | `t-near` | "Sigma is nearest: a fall of 4.5% would take it to the 20% line." | smallest distance to any line | name the line; past it: as `t-line` |
 | `all`, Place | "today Sigma and Shyam Metalics, just below their 50-day averages" | held, below the 50-day, above the 200-day average | none: end after "200-day average." |
 | `trades` | "24 of 64 …; 2 of 7; 10 of the 15 others"; "All 86 … 52, 31, 3" | P28 | the 64 and 15 fixed; from 31 December a second sentence for sales under the new rule |
 | `trades` | "of the 20 it holds, 16 are up" | R4 | fewer than half up: drop "So the count …" |
 | `sectors` h2 | "Healthcare is far ahead over six months, and gained more in the last month. Capital goods are behind." | the list's largest sectors, P9 | ≥ 10 points "far ahead"; 2–10 "ahead"; ±2 "level"; "gained / lost ground in the last month" |
 | `sectors` line | "rose 22 points more …, over the last month 8 more" | P9 | "less" |
-| `t-not`, `notheld` | oil and gas 6.9%, software 6.5%, metals 4.6%, power 4.1%; "Property … ahead, construction … behind" | sectors without a share, by size | none: "It holds a share in every large sector." |
+| `t-not`, `notheld` | oil and gas 6.2%, software 6.0%, metals 4.1% (now by code); "Property … ahead, construction … behind" | sectors without a share, by size | none: "It holds a share in every large sector." |
 | `mix` | "No. Finance was 40% in January and none in April"; "capital goods … 13% now; healthcare … 23% now" | P10 | "now" from the last day; pictures hold twelve lists of 2026: January needs a year in the label |
 | `together` | "about as much as any 20 shares"; 0.14, 0.16 | P31 | difference > .05: "more / less than" |
 | `lines` h2, line | "from April to August"; "The other four months together lost 9%" | fixed | – |
@@ -61,3 +61,18 @@ The limits (1 point, 2, 10, 45 to 55 of 100) are my proposal, no approved rule: 
 | Foot | "One date for the whole page: 24 December." | all prices of one day | as in `?day=missing` |
 
 **Filled by code since today:** next check, recorded months and days, running month in `made`, young lists' shares past the 20% line, the foot of each list.
+
+## After the four experts (31 December 2026; P1 to P10)
+Filled by code (`build.js`, `portfolio.js` from `trading.py`, `weights.py`, `recount.py`); only the words around the figures are typed.
+
+| Where | Words | Hangs on | Else |
+|---|---|---|---|
+| Line over the headline, four lists (`FEE`) | After 0.3% to buy and sell, before tax, no dividends on either side. | the cost named in the record's own README | - |
+| `check` line, `later` (`ATLIM`) | at 3 of 44 live trades the share stood at its limit all day, so nobody could be sure to deal. Done one session later, those three trades would have cost about 0.4 points: the whole live lead. | high = low = the most it may move, on the day of the deal; the next close | none: the sentence ends after "close" · one: "that trade" · they would have gained: "brought" · less than the lead: ", of a live lead of x." · 0.0: left out |
+| `t-near` (`NEAR`, `LIM`) | Sigma ... of 4.5% ..., trading limited since 11 Dec | smallest distance; series BE or BZ on the last day | not limited: nothing |
+| List of the 20, smaller companies | price stuck | high = low = lowest allowed price on the last day | nothing |
+| `sell` (`THIN`) | just under ₹10 to 14 crore a day | the thinnest share, 20 and 60 days | "about", or the plain figure |
+| `t-not`, `notheld` | Large sectors it does not hold | the market by the shares that trade, floor 5%, members of the day; 4% or more without a share | none: "It holds a share in every large sector." |
+| Sector table, words (`recount.py`) | ahead, level, behind; gained, steady, lost | from one full point either way, as on Sectors | - |
+| Bars of the holdings, phone | held | fixed | - |
+| `one day` fold | From 30 December it checks a day earlier; that this did better may be luck. | fixed: a decision of the test | goes when a year of checks has run |

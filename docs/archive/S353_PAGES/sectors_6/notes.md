@@ -64,3 +64,15 @@ Held against approved.json: one difference (Finance, above), and the four sector
 - A share without a price on the last day (`LAST`, `here`) is not in that day's figures; `change(..., month=True)` keeps it in a month in which it traded; `gone=True` is only for the proof on approved.json.
 - `above()` uses the record's 200-day average, from 160 closes (the site's `ma_warmup`); `check_count.py` calls the record's own function (`with_exit_average`), read only.
 - Paths point to `fin_sectors` and `fin_indices`. Do not run `take.sh`: the shared files have differed since S365.
+
+## Repairs after the statistician and the critic (30 December, evening; `s371/round/sectors_repaired.md`)
+- Python with parquet: `/tmp/claude-0/s/737984279691/scratchpad/venv/bin/python src/data.py`. Order: `data.py`, `node src/build.js sectors`, `check_count.py`, `check_figures.js`.
+- Changed company codes come from the exchange's list (`renamed()`), not from a table by hand; `sec0`, `ALI0` serve only the proof on approved.json. `LOST` stops the build when a traded member has no sector.
+- `falls`, `held`, `forty`, `spells`, `lifted`, `tells` are counted in `data.py`; of approved.json only S5 is still drawn.
+- `part(id, fn)`: a part without figures says so, the others stand. `named()`: a long name is set narrower or on two lines. `follow`: the map's choice goes to My share.
+- Tests on changed data: `tmp/mut.js` (sentences), `tmp/miss.js` (missing parts), `tmp/back.js` (Back, My share).
+- Typed sentences for January: `s371/round/sectors_sentences.md`.
+
+## Corrected after the four experts (31 December 2026; `s371/round/sectors_experts_done.md`)
+- `data.py`: `deal` (5,000 blind deals of the companies into groups of the same sizes, for sectors and for industries; an end holds when fewer than one deal in twenty reaches as far) and `alone` (the deepest fall of each index and the Nifty 500 over the same days). `check_count.py` counts both by other means, and how dear the market was on the record day. Three more planted faults in `check_figures.js`.
+- The line `#order` stands only under Strength; the words of the lifting, of the falls and of the foot of the list are filled in `sectors.js`.

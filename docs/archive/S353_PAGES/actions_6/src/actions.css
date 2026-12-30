@@ -46,7 +46,7 @@
 .flow{display:grid;border-block-start:1px solid var(--hair)}
 .flow div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 1rem;padding-block:.5rem .35rem;border-block-end:1px solid var(--hair);line-height:1.25}
 .flow dd{font-weight:var(--w-strong);font-size:var(--f-h4);white-space:nowrap}.flow .last dd{font-size:var(--f-fig)}
-.flow small,.ord small,.plan small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}
+.flow small,.ord small,.plan small,#t-all small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text)}
 .orders{display:grid;gap:var(--s5) var(--s6);align-items:start}.orders>*{min-inline-size:0}
 .ord{table-layout:fixed}.ord th[scope=row],.ord thead td{inline-size:40%}
 .ord :is(td,thead th){font-weight:var(--w-text);vertical-align:baseline}.ord tbody td{white-space:nowrap;font-stretch:90%}.ord thead tr th{white-space:normal}.ord.longsum td{font-stretch:78%}.ord thead th{vertical-align:bottom}.ord td.k{font-weight:var(--w-strong)}

@@ -1,0 +1,21 @@
+# python weights.py: weights.json, what part of the market each sector is, as the index weighs it: by the shares that trade (the value of a company without the founders' part), members of the page's own day. The same weights as the Sectors page (fin_sectors/src/data.py, lift), there on 30 September
+import json,os,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__));D=os.path.join(H,'../../../data/')
+END=next(s for c in json.load(open(os.path.join(H,'approved.json')))['claims'] if c['id']=='P24' for s in c['series'] if s['name']=='live_by_day')['rows'][-1][0]
+RK=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol') # the ranking of the page's day: value and the exchange's own sector of each company
+M=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market'];m=set(M['baseline']['symbols'])
+for c in sorted(M['changes'],key=lambda c:c['date']):
+    if c['date']<=END:m=(m-set(c.get('removed',[])))|set(c.get('added',[]))
+assert m==set(RK.index),sorted(m^set(RK.index))[:9]
+PR=pd.read_csv(D+'companies/promoter_holding.csv');PR=PR[PR.date<=END].sort_values('date').groupby('ticker').promoter_pct.last()
+t=pd.DataFrame({'s':RK.Industry,'v':RK['Market Cap (Cr)'],'f':1-PR.reindex(RK.index).fillna(0)/100});assert t.v.notna().all();t['w']=t.v*t.f.clip(lower=.05)
+w=t.groupby('s').w.sum();w=(w/w.sum()*100).sort_values(ascending=False);full=t.groupby('s').v.sum();full=full/full.sum()*100
+# into P20 of approved.json: the column of the market, its difference, and the large sectors the list does not hold (4% of the market or more)
+f=os.path.join(H,'approved.json');d=json.load(open(f));c=next(c for c in d['claims'] if c['id']=='P20');nm=lambda s:s.replace(',','');W={nm(k):float(v) for k,v in w.items()};q=lambda x:round(x+1e-9,1)
+s=next(s for s in c['series'] if s['name']=='weights');s['columns'][2]='the 750 %, by the shares that trade';left=dict(W)
+for r in s['rows']:v=left.pop(nm(r[0]));r[2]=q(v);r[3]=q(r[1]-v)
+assert not left or max(left.values())<.1,left
+own={nm(r[0]):r[1] for r in s['rows']};c['figures']={'healthcare':[own['Healthcare'],q(W['Healthcare'])],'financials':[own['Financial Services'],q(W['Financial Services'])],'not_held':{k:q(v) for k,v in sorted(W.items(),key=lambda a:-a[1]) if not own.get(k) and v>=4}}
+c['sentence']='The market is weighed as the index weighs it: by the shares that trade, without the founders. '+END+', weights.py.';json.dump(d,open(f,'w'),ensure_ascii=False)
+if __name__=='__main__':
+    print(END,'no founders known',int(PR.reindex(RK.index).isna().sum()));print(pd.DataFrame({'traded':w.round(2),'full':full.round(2)}).loc[w.index].to_string())

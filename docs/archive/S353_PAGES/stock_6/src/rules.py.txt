@@ -58,3 +58,18 @@ def sector_middle(sector,day):
     global _B
     if _B is None: _B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').loc['2025-12-01':LAST]
     m=[s for s in members(day) if _K.get(s)==sector and s in _B.columns]; r=(_B[m].iloc[-1]/_B.loc[day,m]-1).dropna()*100; print('middle of',sector,'since',day,round(float(r.median()),2),'of',len(r)); return round(float(r.median()),2),len(r)
+_F=None
+def list_middle(day,table=None,m=None):
+    """the middle one of a list since a day: its change, its deepest fall, and of how many. The Nifty Total Market: its members on that day that still trade (as Market and Sectors count them). A list we have only as it is today (table: the ranking of the 405, m months): those of today that have so long a history"""
+    global _F
+    if table is not None: c=table[f'{m}M Return'].dropna(); return round(float(c.median())*100,2),round(float(table[f'Max DD {m}M'].median()),2),len(c)
+    if _F is None: _F=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').loc['2025-06-01':LAST]
+    g=[s for s in members(day) if s in _F.columns and _F[s].last_valid_index()==LAST]; w=_F[g].ffill().loc[day:]; w=w.loc[:,w.iloc[0].notna()]; o=round(float((w.iloc[-1]/w.iloc[0]-1).median()*100),2),round(float(((w/w.cummax()-1).min()*100).median()),2),w.shape[1]
+    print('middle of the 750 of',day,o); return o
+def limited(s):
+    """the day since which every trade in a share must be delivered (the exchange's series BE or BZ), up to the last session; None: it trades freely"""
+    r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series'],filters=[('symbol','==',s)]); r=r.assign(date=pd.to_datetime(r.date)).sort_values('date'); k=r.series.isin(['BE','BZ']).tolist()
+    if not k or not k[-1] or r.date.iloc[-1]!=LAST: return None
+    i=len(k)
+    while i and k[i-1]: i-=1
+    return str(r.date.iloc[i].date())

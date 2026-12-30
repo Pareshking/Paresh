@@ -1,6 +1,6 @@
 # Portfolio page: notes (29 December 2026, after the statistician's 14 and the critic's 20)
 
-`portfolio.html` is one file and asks the network for nothing. Rebuild: `python recount.py && python data.py.txt && node build.js` in `src/`. Figures: `src/approved.json` (written by `recount.py` from `pf_statistician/approved.json`, index and 200-day average counted again); the 20 of the two young lists: `data/portfolios/holdings_december_2026.csv`.
+`portfolio.html` is one file and asks the network for nothing. Rebuild: `bash build_all.sh` in `src/` (seven steps in their order); every check: `bash check_all.sh` (logs in `tmp/k_*.log`). Figures: `src/approved.json` (written by `recount.py` from `pf_statistician/approved.json`, index and 200-day average counted again); the 20 of the two young lists: `data/portfolios/holdings_december_2026.csv`.
 
 ## Where the 46 items stand
 | Items | Place |
@@ -28,7 +28,7 @@ Strip: month, list, index, points · 39 shares and "a few": points · sectors in
 - 84% in the smaller companies, not 85%; four portfolios since the close of 2 November (statistician).
 - 15 and 31/32 share one fold. "Combined" is not drawn: its December could not be rebuilt; the fold says so.
 - The index is always drawn full: the exchange's own figure. Only the years before stand on dark.
-- `?day=past` says "since 23 Dec": the page's date is 24 December.
+- `?day=past`: past the line since 24 December; made up is only Sigma's one-year high.
 - Falls: "38 (55) trading days **after** its old high", not "below": by closes it was below on 37 and 54 of them.
 - Young lists: no empty strip; their months as bars, the 20 shares, one narrow line for "nothing before".
 - One name everywhere: the short ones (Everyday goods, Financials). "All columns" has one order at every width.
@@ -36,14 +36,14 @@ Strip: month, list, index, points · 39 shares and "a few": points · sectors in
 
 ## Checks (last build)
 Theme 0 faults · 6,893 figures and 1,819 dates at two widths and on both young lists, none different; eleven planted errors, all found · jump 0 px in 3,476 readings · nothing wider than the screen, no label on another, folds closed and open: today at seven widths, the six views at 320, 390, 1024, 1440 · every chart answers · links land open · the page is the same after the list is changed there and back · 8,862 px and 11,988 px long.
-The figures check reads a number, not its meaning. 23 sentences are held word for word; a wrong figure outside them can slip through if it also stands elsewhere in the same claim. Six numbers and two dates are passed by hand, with reasons in `check_figures.js`. Figures of `past` and `january` are made up.
+The figures check reads a number, not its meaning. 23 sentences are held word for word; a wrong figure outside them can slip through if it also stands elsewhere in the same claim. Six numbers and two dates are passed by hand, with reasons in `check_figures.js`. Made up: in `past` one one-year high, in `missing` that Ather's price is missing, in `january` December and January.
 Ratnaveer's -33.3% was looked up: closes of 514.55, 411.65, 329.35, 296.45 on the last four days, no split.
 
 ## Least sure of
 - The phone has 12 px left to its limit; any new line goes over it. Three views are over it: past 12,061, missing 12,054, january 12,613 px.
 - By night the ground of the years before is only a shade darker than the page.
 - The holdings bars show time, not gain.
-- The young lists do not say which of their shares are past a selling line: no approved fact.
+- The young lists say which shares are past the 20% line (`past.json`), not who is past 90th place or below both averages: not counted.
 - Computer: "Before" and "Worked out" stay half empty, as does the left under "Who did the work".
 - `actions.html` and the menu have no page behind them here. "Does it move to cash" belongs on the Guide.
 - Not tried: a real phone, Safari, a screen reader, printing.
@@ -53,3 +53,9 @@ Ratnaveer's -33.3% was looked up: closes of 514.55, 411.65, 329.35, 296.45 on th
 **30 December:** the sector table has the figures and company counts of the Sectors page (exchange's own list: healthcare 67, construction 23; services one month +0.6, chemicals six months -5.8), and one set of names on every page: Finance, Property, Technology, Automobiles. No figure of the 20 shares moved. Checks: 6,893 figures and 1,823 dates, none different; theme 0 faults; 1,738 readings, 0 move.
 
 **30 December, mended (S372, S373, S377):** the index is the Nifty Total Market, for the smaller companies the Nifty Microcap 250; the recorded figures against the Nifty 500 stay in the tables of months. The 200-day average is the record's own. Names of indices instead of "50 largest". What turned round, what is left and what I saw in the day views: `s371/final/portfolio_mended.md`. New: `recount.py`, `spoil.js` (15 planted errors). `check_figures.js` now also refuses "Nifty 500" anywhere but in the places allowed (`LEFT=1` lists them). Checks: 6,982 figures and 1,835 dates, 0 wrong; 0 moved; `check_pages.js` per width (`320,360`), all at once takes over two minutes.
+
+**30 December, example days mended:** one price a share in every view, sums and places follow, the date at the top of `january` follows the part being read. Source: `days.part.js`; `join_days.py` puts it into `portfolio.js`. New: `check_days.js` (what may differ from today's page is held line by line) and `spoil_days.js`.
+
+**30 December, repaired after the statistician and the critic (S371):** every finding by number: `s371/round/portfolio_repaired.md`; the sentences still typed by hand, with their opposites: `s371/round/portfolio_sentences.md`. New in `src/`: `past_lines.py` (shares of the young lists past the 20% line), `calendar.json` (days of the check, days of recording; written by `data.py.txt`), `other_data.js` (pictures on turned-round and on missing data, copies in `tmp/`), `check_far.js` (phone: the answer to a touch far down the two tall pictures). Pictures take totals, days and scales from the data; `draw()` keeps one broken part from stopping the page. "The record" means only what is live since 30 September 2026. `days.part.js` is the source of the example days: after a change run `join_days.py`, then `build.js`.
+
+**31 December, after the four experts (P1 to P10):** what changed and what was counted: `s371/round/portfolio_experts_done.md`; sentences: end of `portfolio_sentences.md`; before: `tmp/before_experts/`. New in `src/`: `trading.py` (limited trading, stuck prices, the live trades at a limit and their cost a session later: claim P35), `weights.py` (the market's sectors by the shares that trade: P20), `check_experts.py [spoil]` (the ten rows counted a second time from the files), `read_text.js`. `theme_touch.js` calls 38 touches of "Who did the work" at 1280 wrong, as on the approved page: it takes the two columns for one.

@@ -7,6 +7,7 @@ out['P12']['limits']=[[k,v] for k,v in next(c for c in d['claims'] if c['id']=='
 F={c['id']:c.get('figures',{}) for c in d['claims']}
 out['P4']['figures']={k:F['P4'][k] for k in('together','costs')};out['P4']['figures']['october']=-F['P16']['october_gap'];out['P16']={'versions':F['P16']['versions']}
 b=next(c for c in d['claims'] if c['id']=='P19')['figures']
+lim=json.load(open(os.path.join(H,'trading.json')))['limited'] # which shares the exchange has limited, since when
 import csv
 NAMES={'AEROPLANE':'Amir Chand Jagdish Kumar (Exports)','ALIVUS':'Alivus Life Sciences','BLISSGVS':'Bliss GVS Pharma','GCSL':'Gretex Corporate Services','HMAAGRO':'HMA Agro Industries','KABRAEXTRU':'Kabra Extrusiontechnik','RATNAVEER':'Ratnaveer Precision Engineering','RPEL':'Raghav Productivity Enhancers','SBC':'SBC Exports','SETL':'Standard Engineering Technology','SHUKRAMED':'Shukra Medtech','SPECTRUM':'Spectrum Electrical Industries','SIGMAADV':'Sigma Advanced Systems'}
 now={}
@@ -31,5 +32,5 @@ def check(y,m):
     return o[1]
 rec={k:[[m,v['finalized_on']] for m,v in sorted(json.load(open(os.path.join(D0,f)))['months'].items()) if v['origin']=='recorded'] for k,f in(('tm','record_total_market.json'),('small','record_smaller_companies.json'),('n1000','record_nifty_1000.json'))}
 json.dump({'checks':[check(2026,12)]+[check(2027,m) for m in range(1,13)],'recorded':rec},open(os.path.join(H,'calendar.json'),'w'))
-s='const FACTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\nconst BOOK='+json.dumps({k:b[k] for k in ('value_of_the_shares','cash','gain_since_1_december')})+';\n'
+s='const FACTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\nconst BOOK='+json.dumps({k:b[k] for k in ('value_of_the_shares','cash','gain_since_1_december')})+';\nconst LIMITED='+json.dumps(lim)+';\n'
 open(os.path.join(H,'data.js'),'w').write(s);print(len(s)//1024,'KB',' '.join(out))

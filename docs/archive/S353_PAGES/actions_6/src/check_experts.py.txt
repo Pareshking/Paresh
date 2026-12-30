@@ -1,0 +1,95 @@
+"""python check_experts.py [page] [spoil]: the experts' rows A1 to A5 and the line on luck (s371/round/expert_decisions.md) on the built page, each against a count made here from the files, not through data.py or approved.json.
+spoil: every figure of those sentences made wrong and every sentence taken away, one at a time; says how many the check then finds."""
+import json,os,re,sys,subprocess,pickle,pandas as pd,numpy as np
+H=os.path.dirname(os.path.abspath(__file__));S=os.path.join(H,'../../..');D=S+'/data/';T=pd.Timestamp;L=T('2026-12-24');MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+r1=lambda x:f'{np.floor(abs(x)*10+.5+1e-9)/10:.1f}'
+HO=pd.read_csv(D+'portfolios/holdings_december_2026.csv');PF={'':('total_market','total_market_750'),'list=n1000':('nifty_1000','nifty_1000'),'list=small':('smaller_companies','smaller_companies')}
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['symbol','date','series'],filters=[('date','>=',T('2025-06-01')),('symbol','in',sorted(set(HO.symbol)))]);raw['date']=pd.to_datetime(raw.date);raw=raw[raw.series.isin(['EQ','BE','BZ'])&(raw.date<=L)]
+def since(s):
+    g=raw[raw.symbol==s].sort_values('date');free=g.date[g.series=='EQ'];a=g.date[g.date>free.max()] if len(free) else g.date;return a.iloc[0] if len(a) else None
+lim={s:d for s in sorted(set(HO.symbol)) for d in [since(s)] if d is not None};dm=lambda d:f'{d.day} {MO[d.month-1]}'
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype('float64');P.index=pd.to_datetime(P.index);P=P.loc['2019-06-01':L];F=P.ffill(limit=5);E=lambda n:P.ewm(span=n,min_periods=30,adjust=True).mean().ffill();E2,E5=E(200),E(50)
+def nearest(q):
+    """the two shares of a list with the least room to a price line, of those that are past none: from the ranking's own price and high, the averages from the closes"""
+    r=pd.read_parquet(D+'rankings/'+PF[q][1]+'.parquet').set_index('Symbol');o=[]
+    for s in HO[HO.portfolio==PF[q][0]].symbol:
+        x=r.loc[s];a=100*(1-.8*x['52W High']/x.CMP) if '52W High' in r else 100*(1-.8/(1+x['% High']/100));ok=s in P and P[s].notna().sum()>200;b=100*(1-min(E2.at[L,s],E5.at[L,s])/P.at[L,s]) if ok else 99
+        if a>=0 and b>=0:o.append((min(a,b),s,r1(min(a,b))))
+    return sorted(o)
+def little():
+    """how often a share of the 20 with so much room left at the check: the site's own lists of 61 checks, room and places counted here"""
+    B=pickle.load(open(S+'/../pf_engine/books.pkl','rb'))['cap'];hi=F.rolling(252,min_periods=20).max();LR=np.log(F).diff();J=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market'];out={}
+    def mem(d):
+        s=set(J['baseline']['symbols'])
+        for c in J['changes']:
+            if c['date']<=str(d.date()):s=(s-set(c['removed']))|set(c['added'])
+        return s
+    for back in(2,3):
+        R=[]
+        for c in B[1:]:
+            d=F.index[F.index.searchsorted(T(c['on']),side='right')-1-back];held=set(c['prev']);m=[s for s in mem(d) if s in F and F.at[d,s]==F.at[d,s]];z=w=0;b=LR.index.get_loc(d)
+            for k,wt in zip((1,3,6,9,12),(.1,.3,.3,.2,.1)):
+                a=LR.index.searchsorted(d-pd.DateOffset(months=k),side='right')-1;x=LR.iloc[a+1:b+1][m];n=x.notna().sum();sh=x.mean()/x.std(ddof=0)*np.sqrt(n);sh[n<.9*(b-a)]=np.nan;q=((sh-sh.mean())/sh.std()).clip(-3,3);z=z+q.fillna(0)*wt;w=w+q.notna()*wt
+            sc=(z/w)[w>=.1].sort_values(ascending=False);ok=[s for s in sc.index if F.at[d,s]>=.8*hi.at[d,s] and (F.at[d,s]>E5.at[d,s] or s in held and F.at[d,s]>=min(E2.at[d,s],E5.at[d,s]))];pl={s:i+1 for i,s in enumerate(ok)}
+            for s in held:
+                if s in pl and pl[s]<=90:x=F.at[d,s];R.append((min(100*(1-.8*hi.at[d,s]/x),100*(1-min(E2.at[d,s],E5.at[d,s])/x)),s not in set(c['new'])))
+        r=pd.DataFrame(R,columns=['room','left']);out[back]=[(int(q.left.sum()),len(q)) for a,b in((0,5),(5,10),(10,1e9)) for q in [r[(r.room>=a)&(r.room<b)]]]
+    return out
+LI=little();STAY={q:{x[1] for x in nearest(q)} for q in PF}   # a share past a line leaves and stands in no row of 'All columns'
+t=pd.read_csv(D+'portfolios/detail/trades.csv');t=t[t.portfolio=='total_market'];D1=T('2026-12-01');chg=lambda a:float(np.mean([P[s][L]/P[s][D1]-1 for s in a])*100);out=t[t['Exit date']=='2026-12-01'].Symbol.tolist();came=t[t['Entry date']=='2026-12-01'].Symbol.tolist()
+ix=pd.read_csv(D+'indices/total_market_daily.csv').set_index('date').close;a,b,c=chg(out),chg(came),(ix['2026-12-24']/ix['2026-12-01']-1)*100
+RK=pd.read_parquet(D+'rankings/total_market_750.parquet')
+SHOW={'SIGMAADV':'Sigma','CUPID':'Cupid','BLISSGVS':'Bliss GVS','KABRAEXTRU':'Kabra','RAYMOND':'Raymond'}
+def wants(W):
+    w=[];near={q:nearest(q)[:2] for q in PF}
+    for q in PF:
+        for r,s,x in near[q]:
+            if s in lim and W==1280:w.append(('A1',q,f"{'can fall ' if s==near[q][0][1] else ', '}{x}% (trading limited since {dm(lim[s])})"))
+            elif s in lim and (s==near[q][0][1] or q==''):w.append(('A1',q,f"{SHOW[s]}: trading limited since {dm(lim[s])}"))
+    s=near[''][0][1]
+    for q in('','day=one','day=check','day=after'):w.append(('A1',q,f"can fall {near[''][0][2] if q!='day=one' else '4.5'}% before it reaches it; trading limited since {dm(lim[s])}"))
+    for q in('','day=one','list=n1000','list=small'):w.append(('A2',q,'It leaves at a check: past 90th place, more than 20% below its one-year high, or below both averages'))
+    for q,k,word in(('',3,'Three'),('day=one',2,'Two')):
+        g=LI[k];w.append(('A3',q,f"of shares with under 5% to fall, about {round(10*g[0][0]/g[0][1])} in 10 did leave at the check ({g[0][1]} cases); with 5 to 10%, § of 100; with more, §. {word} evenings before, worked out afterwards."))
+    for q in('','day=one','day=check','day=after','day=few'):
+        w.append(('A4',q,f'Places here count all {len(RK)}.'));w.append(('A5',q,f"Since the trades of 1 December they rose {r1(a)}% on average; the {'six' if len(came)==6 else len(came)} that came in fell {r1(b)}%, the Nifty Total Market {r1(c)}%."))
+    for q in('','day=one','day=check','day=after'):w.append(('P10',q,'The check also comes one session earlier; that this did better may be luck.'))
+    for q in('','day=one'):w.append(('P10',q,'From 30 December it checks a day earlier; that this did better may be luck.'))
+    return w
+GONE=['Past a price line it leaves','past a price line: over','29 did leave','32 did leave','one session earlier. Usually','Since 1 December','It leaves past 90th']
+def check(X,W):
+    bad=[]
+    for row,q,s in wants(W):
+        x=X[W][q]['text'].replace('averages, of 200 and 50 days','averages')
+        if '§' in s:
+            k=LI[3 if q=='' else 2];m=re.search(re.escape(s).replace('§','(\\d+)'),x)
+            if not m or any(abs(int(g)-100*n/d)>1 for g,(n,d) in zip(m.groups(),k[1:])):bad.append((row,W,q,s,m and m.groups(),k))
+        elif s not in x:bad.append((row,W,q,'not there: '+s))
+    for q in X[W]:
+        for g in GONE:
+            if g in X[W][q]['text']:bad.append(('gone',W,q,g))
+        al=X[W][q]['all'];pf=PF.get(q,PF[''])[0]
+        if al:
+            have={r[0].split()[0].upper()[:5]:re.search(r'trading limited since (\d+ \w+)$',r[0]) for r in al};exp={s[:5]:dm(d) for s,d in lim.items() if s in STAY[q if q in PF else '']}
+            if {k:m[1] for k,m in have.items() if m}!=exp:bad.append(('A1',W,q,'All columns',{k:m[1] for k,m in have.items() if m},exp))
+    if not(a>0>b and c<0 and a-b>=.05):bad.append(('A5','rose and fell do not follow from the count',a,b,c))
+    return bad
+if __name__=='__main__':
+    print('limited',{s:str(d.date()) for s,d in lim.items()});print('nearest',{q:nearest(q)[:3] for q in PF});print('left of cases, under 5, 5 to 10, over 10:',LI);print('since the trades of 1 December',round(a,2),len(out),round(b,2),len(came),round(c,2))
+    f=os.path.abspath(next((x for x in sys.argv[1:] if x.endswith('.html')),H+'/../actions.html'));WS=(360,390,1280);X={W:json.loads(subprocess.run(['node',H+'/read_text.js',f,',day=one,day=check,day=after,day=few,list=n1000,list=small',str(W)],capture_output=True,text=True,check=True).stdout) for W in WS};bad=[b for W in X for b in check(X,W)]
+    print('ROWS A1 TO A5:',sum(len(wants(W)) for W in X),'looked at,',len(bad),'wrong');[print('  ',b) for b in bad]
+    if 'spoil' in sys.argv:
+        import copy;hit=k=0;miss=[]
+        for W in WS:
+            for row,q,s in wants(W):
+                rx=re.escape(s).replace('§','\\d+');m0=re.search(rx,X[W][q]['text'])
+                if not m0:continue
+                s0=m0[0]
+                for m in list(re.finditer(r'\d+(?:\.\d+)?',s0))+[None]:
+                    # a figure: its last digit two up (one step more would lie inside the room left to the two rates of A3)
+                    new=s0[:m.start()]+m[0][:-1]+str((int(m[0][-1])+2)%10)+s0[m.end():] if m else '';Y={W:copy.deepcopy(X[W])};Y[W][q]['text']=X[W][q]['text'].replace(s0,new);k+=1;ok=bool(check(Y,W));hit+=ok;miss+=[] if ok else [(W,q,s0,m and m[0])]
+            for q in X[W]:
+                for i,r in enumerate(X[W][q]['all']):
+                    if 'limited' in r[0]:Y={W:copy.deepcopy(X[W])};Y[W][q]['all'][i][0]=r[0].split(' trading')[0].split('trading')[0];k+=1;hit+=bool(check(Y,W))
+        print('SPOIL: caught',hit,'of',k,miss[:6])
+    sys.exit(bool(bad))

@@ -135,7 +135,8 @@ YOUNG:{name:'Example',full:'A made-up company',on:false,young:true,sector:'the m
   res:'Quarter to 30 September, reported 12 November 2026',checks:'45 sessions, none missing'}};
 /* what each ₹100 of sales pays for (settled.json P3): running costs, wear and interest, tax, what its business keeps; beside them other income */
 const HUNDRED={SAILIFE:[[70.5,9.3,5.1,15.1],.8,2371],ITC:[[68.1,2.5,7.2,22.2],2.7,77255],RATNAVEER:[[89.7,4.5,.8,5.1],1.2,1220]};
-const whole=a=>{const f=a.map(Math.floor);let left=100-f.reduce((x,y)=>x+y,0);a.map((v,i)=>[v-f[i],i]).sort((p,q)=>q[0]-p[0]).slice(0,left).forEach(([,i])=>f[i]++);return f};
+/* whole rupees that add up to 100: wear and interest, tax and what is kept are each rounded for themselves, so the picture says what the words say; the running costs, the largest part, take what the rounding leaves */
+const whole=a=>{const r=a.slice(1).map(Math.round);return[100-r.reduce((x,y)=>x+y,0),...r]};
 /* what is paid (settled.json P1): price then and now, a year's profit for each share then and now, over what time; the bank from data.py */
 const PAID={SAILIFE:{when:'a year',ago:'a year ago',p:[900.7,2250.6],e:[12.15,16.9],t:[74,133],g:[150,39,80]},ITC:{when:'two years',ago:'two years ago',p:[439.75,296.5],e:[14.54,13.45],t:[30,22],g:[-33,-7,-27]},KOTAKBANK:{when:'a year',ago:'a year ago',p:[432.74,510],e:[18.68,21.58],t:[23,24],g:[18,16,2]}};
 const MONEY={SAILIFE:[['Came in from the business',1086],['Went into plant',1142]],ITC:[['Came in from the business',53270],['Went into plant',7690]],RATNAVEER:[['Came in from the business',59],['Went into plant',311],['Lenders and new shares brought',481]]};
