@@ -717,7 +717,7 @@ function frame(host,o){
     rng=el('input','scrub');Object.assign(rng,{type:'range',min:0,max:o.n-1,step:1,value:o.rest?0:o.n-1});rng.setAttribute('aria-label',o.read||'Read the chart point by point');box.append(rng);
     const show=i=>{i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
     const at=e=>{const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
-      const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=0,d=1e9;g.pts.forEach((p,i)=>{const q=(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;m=i}});return m%o.n};
+      const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,R=[...new Set(g.pts.map(p=>Math.round(p[1])))].sort((a,b)=>a-b),k=R.every((v,i)=>!i||v-R[i-1]>19)?1e-6:1;/* rows under one another: the height says which, sideways only parts the marks of one row */let m=0,d=1e9;g.pts.forEach((p,i)=>{const q=k*(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;m=i}});return m%o.n};
     rng.addEventListener('pointermove',e=>show(at(e)));rng.addEventListener('pointerdown',e=>{const i=at(e);show(i);if(o.near)requestAnimationFrame(()=>show(i))});
     rng.addEventListener('input',e=>{if(!(o.near&&rng.matches(':active')))show(+rng.value)});rng.addEventListener('focus',()=>{if(rng.matches(':focus-visible'))show(+rng.value)});
     const off=()=>{box.classList.remove('live');line(home)};
@@ -796,6 +796,10 @@ function slimBar(){
   const hdr=$('#bar');let lastY=scrollY,ran=0;
   addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
 }
+/* ---------- Back ----------
+   a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
+addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
+addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
 /* ---------- tabs ----------
    the tab of the part being read is marked. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
 function tabs(more=[]){
@@ -828,7 +832,7 @@ const bit=(c,v,n,k='')=>`<span>${c?`<i class="${k}" style="background:${c}"></i>
 /* a picture inside a fold is drawn when the fold is first opened */
 const late=(id,fn)=>{const f=$('#'+id),d=f.closest('details'),go=()=>{if(!f.dataset.done){f.dataset.done=1;fn(f)}};d.addEventListener('toggle',()=>d.open&&go());if(d.open)go()};
 /* a link to a part, a fold or a row opens it on the way */
-const lands=(find=()=>null)=>{const go=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const e=find(h)||document.getElementById(h);if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant',block:'start'}))};addEventListener('hashchange',go);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)go()});go();if(location.hash){const again=()=>requestAnimationFrame(()=>requestAnimationFrame(go));again();document.fonts.ready.then(again);addEventListener('load',again,{once:true})}};
+const lands=(find=()=>null)=>{const go=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const e=find(h)||document.getElementById(h);if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant',block:'start'}))};addEventListener('hashchange',()=>{if(history.state?.y==null)go()});document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)go()});go();if(location.hash){const again=()=>requestAnimationFrame(()=>requestAnimationFrame(go));again();document.fonts.ready.then(again);addEventListener('load',again,{once:true})}};
 /* ---- one list of names and one search for the three pages (names.py): the exact code first, ranked or not; then the exact name; then a name or code that begins with the word, the larger company first; then old codes and names, then a later word of a name. A word is never found across two words ("rcom" is not in "Motor Company") ---- */
 const plain=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''),wordsOf=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[.'\u2019]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),safe=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const NM=Object.fromEntries(NAMES.n),T2=Object.fromEntries(NAMES.two.map(t=>[t.typed,t])),GONE=Object.fromEntries(NAMES.gone.map(g=>[g[0],{k:g[0],n:g[1],last:g[2],close:g[3],why:g[4]}])),OLDC=NAMES.oc,O1=D.others||{l:[],oc:{},on:[]};

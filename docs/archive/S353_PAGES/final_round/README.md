@@ -13,8 +13,8 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | 6 | Underlined words are colours on the Dashboard, things to touch on the Screener: one meaning | all |
 | 7 | Text and marks measured for contrast in every opened table, by day and by night (the Stock page had one dark on dark) | all |
 | 8 | "On paper, no real money" stands on the first screen of every page that shows the list | Actions, Stock page, Portfolio, Screener |
-| 9 | A touch on a name in a picture with one row for each index, sector or share answers for its neighbour (the shared `theme.js`, line 61): 31 of 67 names wrong on Indices' phone. Mended once in the theme file, then every page built and tried again with `theme_touch.js` | all |
-| 10 | Back loses the place after a tab (the shared `common.js`, line 70) | all |
+| 9 | **Done 30 Dec, 23:40** (all but the Stock page and Backtest, which take it with their own repair): a touch on a name answers for that name, on the map of Sectors too. Lines: `theme_fix.md`, test `theme_touch.js` | all |
+| 10 | **Done 30 Dec, 23:40** (the same two pages follow): Back keeps the place. Watchlist, Data and Guide needed the change in `family.js` and `guide.js` too; test `theme_back.js` | all |
 
 ## Points the repairs leave for the owner (asked together at the side-by-side reading)
 

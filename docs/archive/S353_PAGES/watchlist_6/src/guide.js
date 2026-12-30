@@ -153,7 +153,7 @@ function land(){let h=decodeURIComponent(location.hash.slice(1));if(!h)return;h=
   if(TQ[h]){came=h;cur=h;if(wide.matches){side();to=$('.tenbox')}else{openIn(h);to=e}}
   else{for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;const wd=e.matches('.wd');if(wd)e.classList.add('here');$$('details>.backp,.wd>.backp').forEach(q=>q.replaceWith());if(wd||e.matches('details')){came=h;$(wd?'h3':'summary',e).insertAdjacentHTML('afterend',goBack())}}
   const go=()=>{const y=to.getBoundingClientRect().top+scrollY-($('#bar').getBoundingClientRect().height+12);scrollTo({top:Math.max(0,y),behavior:'instant'})};requestAnimationFrame(()=>requestAnimationFrame(go));document.fonts.ready.then(()=>setTimeout(go,80));const b=TQ[h]?$('#'+h):$('summary',e)||e;b?.focus({preventScroll:true})}
-addEventListener('hashchange',land);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)land()});
+addEventListener('hashchange',()=>{if(history.state?.y==null)land()});document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)land()});
 /* ---- the last lines ---- */
 put('a1',full(D.to));put('a2',`Since ${longDay(RU.old.last)}, on paper`);put('a3',`In force from the check of ${full(RU.since)}`);put('a4',`${wday(CK[0])}, ${longDay(CK[0])}`);
 side();cloud();sum(who);phone.addEventListener('change',()=>{cloud();sum(who)});start(false);land();

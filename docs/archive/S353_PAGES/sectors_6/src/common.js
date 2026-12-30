@@ -66,5 +66,5 @@ function longList(host,cols,rows,o){
   go();return{keep(k){kind=k;go();host.scrollTop=0;return bd.querySelectorAll('tr.r').length},find(t){word=plain(t);go();host.scrollTop=0;return bd.querySelectorAll('tr.r').length},sort(i,d){s=i;dr=d;go();host.scrollTop=0},open(r){const a=TR.find(a=>a._r===r);if(!a.classList.contains('on'))flip(a);return a}}
 }
 /* a link to a part, a fold or a row opens it on the way */
-const lands=()=>{const go=()=>{const e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant'}))};addEventListener('hashchange',go);go()};
+const lands=()=>{const go=()=>{const e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return;for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant'}))};addEventListener('hashchange',()=>{if(history.state?.y==null)go()});go()};
 const wake=more=>{const fold=folds();fold();header();slimBar();tabs(more);phone.addEventListener('change',fold);lands()};
