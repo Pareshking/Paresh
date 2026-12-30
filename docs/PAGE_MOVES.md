@@ -136,10 +136,10 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 
 | Page | Every state read | Repaired page read again | Experts saw it finished | Three new readers | New ideas voted | Statistician and reader voted |
 |---|---|---|---|---|---|---|
-| Screener | [30 Dec](archive/S353_PAGES/screener_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/screener_5_votes/statistician_30_dec.md) |
-| Watchlist | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
-| Data | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
-| Guide | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Screener | [30 Dec](archive/S353_PAGES/screener_6/statistician.md) | [30 Dec](archive/S353_PAGES/screener_6/statistician_2.md), 26 findings | | | | [30 Dec](archive/S353_PAGES/screener_5_votes/statistician_30_dec.md) |
+| Watchlist | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | [30 Dec](archive/S353_PAGES/watchlist_6/critic_2.md), 31 on three pages | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Data | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | [30 Dec](archive/S353_PAGES/watchlist_6/critic_2.md) | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
+| Guide | [30 Dec](archive/S353_PAGES/watchlist_6/statistician.md) | [30 Dec](archive/S353_PAGES/watchlist_6/critic_2.md) | | | | [30 Dec](archive/S353_PAGES/four_pages_5_votes/statistician_30_dec.md) |
 | Backtest | | | | | | |
 | Market | | | | | | |
 | Portfolio | | | | | | |
