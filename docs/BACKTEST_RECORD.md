@@ -183,6 +183,10 @@ Lead over today's rules, points a year after tax:
 - **By blocks on the Nifty 500** "sell later" led today's rules by 3.7, 0.6, 1.1, 7.7, 3.1 and 3.6 points (2010-12 to 2025-26): never behind, but two blocks of three years with almost nothing.
 - **Momentum itself:** the score's power to rank next month's returns fell on the Nifty 500 from 0.09 (2010-15) to 0.03 (2022-26). The Smallcap 250 fell too, from 0.06 to 0.04. On the 750 (0.04, t 3.0) and the Microcap 250 (0.06, t 4.1) it is above zero since 2022; their lists are too young to show a fall.
 - **Alarm** (lead of the last 36 months over the list held equally, below the worst 5% of resampled histories): **ringing on the Nifty 500 for today's rules and for sell later, a hair from ringing for sell later without the Nifty 100, quiet on the 750 for all.**
+  **Counted again on 31 Dec 2026 (S371): on the Nifty 500 it no longer rings for sell later:** lead +0.2 a year over five buying days (−1.2 to +1.7
+  by day, so never quote one day), limit −0.9. It would have rung at 17 month ends running, April 2025 to August 2026, at worst −6.8. The −2.5 behind the
+  "ringing" left out shares with under a year of prices (1.7 points); other days, locked shares and the engine made the rest (1.0). The lead itself is about
+  nil. The rules until December: −2.3 against −2.8, quiet by a hair. The 750 was not counted again. Source: `docs/archive/S353_PAGES/final_round/backtest_statistician_3.md`.
 - No break, trend or season is strong enough to act on.
 
 ### 4.6 The rank limit, 20 stocks, sold below the 200-day average
