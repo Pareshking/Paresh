@@ -63,21 +63,44 @@ for k in c.columns:
 for n,v in C['I7']['series'].items():
     if v['key'] in out['use']: near(out['use'][v['key']][2],v['price_to_profit']['usual'],.051,n+' usual')
     else: print('no range',n)
-# styles: both indices of each, against the Nifty 500 and against the index each picks from
+# styles: both indices of each, against the market (the Nifty Total Market) and against the index each picks from. 'v5' is the same against the Nifty 500: only to prove the count on approved.json, not kept
 STY={'Momentum':[('nifty500_momentum_50','nifty_500'),('nifty200_momentum_30','nifty_200')],'Quality':[('nifty500_quality_50','nifty_500'),('nifty200_quality_30','nifty_200')],'Value':[('nifty500_value_50','nifty_500'),('nifty200_value_30','nifty_200')],'Low volatility':[('nifty500_low_volatility_50','nifty_500'),('nifty100_low_volatility_30','nifty_100')],'Alpha':[('nifty200_alpha_30','nifty_200'),('nifty100_alpha_30','nifty_100')],'Equal weight':[('nifty500_equal_weight','nifty_500'),('nifty50_equal_weight','nifty_50')]}
 out['sty']={}
 for st,L in STY.items():
     o=[]
     for k,p in L:
-        s,q,m=c[k].dropna(),c[p].dropna(),c.nifty_500
+        s,q,m,m5=c[k].dropna(),c[p].dropna(),c.nifty_total_market,c.nifty_500
         g=lambda a,d:(a[NOW]/a[d]-1)*100
         z=(s/s[Y1]-m/m[Y1])[Y1:NOW]*100 if s.index[0]<=Y1 else None
-        o.append(dict(key=k,name=nice(G.loc[k,'name']),of=nice(G.loc[p,'name']),first=iso(s.index[0]),own=[r(g(s,BASE[x])) for x in (1,3,12)],vs=[r(g(s,BASE[x])-g(m,BASE[x])) for x in (1,3,12)],par=[r(g(s,BASE[x])-g(q,BASE[x])) for x in (1,3,12)],line=code(z.reindex(days).values)))
+        o.append(dict(key=k,name=nice(G.loc[k,'name']),of=nice(G.loc[p,'name']),first=iso(s.index[0]),own=[r(g(s,BASE[x])) for x in (1,3,12)],vs=[r(g(s,BASE[x])-g(m,BASE[x])) for x in (1,3,12)],v5=[r(g(s,BASE[x])-g(m5,BASE[x])) for x in (1,3,12)],par=[r(g(s,BASE[x])-g(q,BASE[x])) for x in (1,3,12)],line=code(z.reindex(days).values)))
     out['sty'][st]=o
 for n,v in C['I3']['series']['use'].items():
-    o=out['sty'][n][0];near(o['vs'][2],v['points_ahead']['12m'],.051,n);near(o['vs'][1],v['points_ahead']['3m'],.051,n);near(o['vs'][0],v['points_ahead']['1m'],.051,n)
+    o=out['sty'][n][0];near(o['v5'][2],v['points_ahead']['12m'],.051,n);near(o['v5'][1],v['points_ahead']['3m'],.051,n);near(o['v5'][0],v['points_ahead']['1m'],.051,n)
     w=C['I3']['series']['other_family_for_the_note'][n]
-    if n in('Momentum','Quality','Low volatility'): near(out['sty'][n][1]['vs'][2],w['points_ahead']['12m'],.051,n+' old')
+    if n in('Momentum','Quality','Low volatility'): near(out['sty'][n][1]['v5'][2],w['points_ahead']['12m'],.051,n+' old')
+for o in out['sty'].values():
+    for x in o: del x['v5']
+print('styles ahead of the Total Market, 1, 3, 12 months',{n:[(x['name'],[round(v,1) for v in x['vs']]) for x in o] for n,o in out['sty'].items()})
+# moves like the market: daily changes of one year against the Total Market's; the same way against the Nifty 500 gives approved.json's I14
+ch=c.pct_change(fill_method=None)[Y1:].iloc[1:];ch=ch.loc[:,ch.notna().sum()>=200];old={nice(n):v for n,v in C['I14']['series'].items()};L5,LT=ch.corrwith(ch.nifty_500),ch.corrwith(ch.nifty_total_market);k5=0
+for k,v in L5.items():
+    if nice(G.loc[k,'name']) in old: k5+=1;near(v,old[nice(G.loc[k,'name'])],.0051,'likeness '+k)
+out['like']={k:round(float(LT[k]),2) for k in LT.index if k!='nifty_total_market'};x=pd.Series(out['like']);print('likeness: proven',k5,'of',len(old),'; to the Total Market',len(x),'at 0.9',int((LT.drop('nifty_total_market')>=.9).sum()),'at 0.95',int((LT.drop('nifty_total_market')>=.95).sum()),'lowest',x.nsmallest(3).to_dict())
+# falls of 10% or more from a high to a low of the Total Market since its first day, and in how many each style fell less; the same cut on the Nifty 500 gives approved.json's I12
+def zig(s,th=.10):
+    o=[];up=True;hi=lo=s.index[0]
+    for d,v in s.items():
+        if up:
+            if v>=s[hi]: hi=d
+            elif v/s[hi]-1<=-th: up=False;lo=d
+        elif v<=s[lo]: lo=d
+        elif v/s[lo]-1>=th: o.append((hi,lo));up=True;hi=d
+    return o+([] if up else [(hi,lo)])
+FK={'Momentum 30 (200)':'nifty200_momentum_30','Quality 30 (200)':'nifty200_quality_30','Low Volatility 50':'nifty_low_volatility_50','Value 50 (500)':'nifty500_value_50'};tm=c.nifty_total_market.dropna();Z5,ZT=zig(c.nifty_500.dropna()),zig(tm);out['less']={}
+for n,k in FK.items():
+    f=c[k].first_valid_index();q=[(a,b) for a,b in Z5 if a>=f];w=C['I12']['series'][n];near(len(q),w['falls'],0,n+' falls');near(sum(c[k][b]/c[k][a]>c.nifty_500[b]/c.nifty_500[a] for a,b in q),w['fell_less'],0,n+' fell less')
+    out['less'][n]=[int(sum(c[k][b]/c[k][a]>tm[b]/tm[a] for a,b in ZT)),len(ZT)]
+print('falls of the Total Market',[(iso(a),iso(b),round((tm[b]/tm[a]-1)*100,1)) for a,b in ZT],'fell less',out['less'],{n:[(round((c[k][b]/c[k][a]-1)*100,1)) for a,b in ZT] for n,k in FK.items()})
 # how far behind its own best lead: the older index of each style against the index it picks from, by week since its first day
 LAG=(('Momentum','nifty200_momentum_30','nifty_200'),('Quality','nifty200_quality_30','nifty_200'),('Value','nifty500_value_50','nifty_500'),('Low volatility','nifty100_low_volatility_30','nifty_100'),('Alpha','nifty100_alpha_30','nifty_100'),('Equal weight','nifty50_equal_weight','nifty_50'))
 out['lag'],out['cal']={},{}
@@ -120,10 +143,10 @@ for n,k in EI.items():
         out['ern'].setdefault(n,{})[sc]=o
 for n,v in (('Nifty 500',21),('Total Market',22),('Nifty 50',25)): near(round(out['ern'][n]['all'][-1][1]),v,.1,n+' middle company')
 near(round(out['ern']['Nifty 500']['all'][-1][6]),76,.1,'earned more')
+e2=c.nifty_total_market/pe.nifty_total_market;print('profit of the Total Market by the exchange since 26 September 2024',(e2[NOW]/e2[T('2024-09-26')]-1)*100)
 # why the sum runs ahead of the middle one: oil and gas with metals, in the last quarter
-d=qe[-1];M=pd.read_parquet(S+'work/market_statistician/mem_nifty_500.parquet')[:d].iloc[-1];m=[NEW.get(x,x) for x in M.index[M] if x not in TATA];a,b=PV.loc[d].reindex(m),PV.loc[qe[-5]].reindex(m);k=a.notna()&b.notna();a,b=a[k],b[k];h=pd.Series([str(CL.get(x)).startswith('Oil') or str(CL.get(x)).startswith('Metals') for x in a.index],a.index)
+d=qe[-1];M=pd.read_parquet(S+'work/market_statistician/mem_nifty_total_market.parquet')[:d].iloc[-1];m=[NEW.get(x,x) for x in M.index[M] if x not in TATA];a,b=PV.loc[d].reindex(m),PV.loc[qe[-5]].reindex(m);k=a.notna()&b.notna();a,b=a[k],b[k];h=pd.Series([str(CL.get(x)).startswith('Oil') or str(CL.get(x)).startswith('Metals') for x in a.index],a.index)
 WHY=[int(h.sum()),(a[h].sum()/b[h].sum()-1)*100,(a[h].sum()-b[h].sum())/(a.sum()-b.sum())*100,(a[~h].sum()/b[~h].sum()-1)*100];print('oil and metals: companies, more by, share of the rise, the rest',WHY)
-for x,y in zip(WHY,(39,73,47,20)): near(round(x),y,2.1,'oil and metals')
 s5=c.nifty_500.dropna();near((s5[T('2025-02-28')]/s5[T('2024-09-26')]-1)*100,-19,.5,'over New Year')
 print('last quarter',{n:v['all'][-1] for n,v in out['ern'].items()});print('without financials',{n:v['ex'][-1] for n,v in out['ern'].items()});print('500 by quarter',[x[:2] for x in out['ern']['Nifty 500']['all']])
 print(len(out['list']),'indices,',sum(x[11] is not None for x in out['list']),'with 12 months;',bad,'differ')

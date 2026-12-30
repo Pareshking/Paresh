@@ -23,7 +23,7 @@ Data: `data/indices/total_market_daily.csv` (from 14 October 2021), `all_nse_ind
 "Tata Motors (cars)" is TMPV and carries the old code's history; "Tata Motors (trucks)" is TMCV. In every table, list, search and reading line.
 
 ## 4. One 200-day average (S373)
-The record's own (`src/engine/exit_watch.py`, `with_exit_average`, in `/home/user/Paresh`, read only): an average that starts with a share's first price is not a 200-day average before the 200th day. Test: ITC, Ather, Sai Life read the same on every page (Ather 50.3% above it by the record, not 52.3).
+The record's own (`src/engine/exit_watch.py`, `with_exit_average`, in `/home/user/Paresh`, read only): an average that starts with a share's first price before the file's first day is not the same average. **Counting shares above it: from 160 closes on, four fifths of the span (`src/engine/breadth.py`, `ma_warmup`, S259); corrected 14:40 IST, this brief first said 200.** Test: ITC, Ather, Sai Life read the same on every page (Ather 50.3% above it by the record, not 52.3).
 
 ## 5. The date
 All pages stand on the closes of 24 December 2026, as before. Do not bring in newer days.

@@ -1,6 +1,6 @@
 """data.json for the Screener page. The rows are scr_step6/rows*.json as they stand; this adds only what those files leave out: five Sharpe figures and the
 other columns of the file, the year's price as a small line, new highs and lows and stuck shares of the two other lists, the names not ranked, old symbols."""
-import json, re, sys
+import json, re, sys; sys.path.insert(0,"/tmp/claude-0/s/737984279691/scratchpad/studio/work/screener_page/src"); from names import names_of, tidy
 import numpy as np, pandas as pd
 B='/tmp/claude-0/s/737984279691/scratchpad/studio/'; HERE=B+'work/screener_page/src/'
 DAY=pd.Timestamp('2026-12-24'); num=lambda v,d=1:None if v is None or pd.isna(v) or not np.isfinite(float(v)) else (lambda x:int(x) if x==int(x) else x)(round(float(v),d))
@@ -65,7 +65,11 @@ def listed(s):
 # the exchange writes "Ghcl", "Jtekt India": where the rows have the same letters in their own case, theirs is taken, unless all of it is in capitals
 letters=lambda n:re.sub('[^a-z0-9]','',n.lower())
 def named(a,b): return b.replace(' And ',' and ') if letters(a)==letters(b) and '’' not in a and not '(' in b and not (b.isupper() and (' ' in b or len(b)>5)) else a
-NAME={'TMCV':'Tata Motors (trucks)','TMPV':'Tata Motors (cars)'}
+NAME={'TMCV':'Tata Motors (trucks)','TMPV':'Tata Motors (cars)','ZENSARTECH':'Zensar Technologies','MAZDOCK':'Mazagon Dock Shipbuilders','MAHSCOOTER':'Bajaj Nivesh'}   # two misspelt in the exchange's list; Maharashtra Scooters is Bajaj Nivesh since 8 December
+# the exchange's own names of its size indices (fund manager 3)
+IDXN={'50 largest':'Nifty 50','Next 50':'Next 50','Middle 150':'Midcap 150','Small 250':'Smallcap 250','Micro 250':'Microcap 250','Outside the 750':'Outside the 750'}
+for k in R:
+    for q in R[k]: q['size']=IDXN[q['size']]
 SHARED=('s','n','sec','size','c1','c3','c6','c12','below','day','traded','close','value','sales','profit','dd','hdate','fails','d50','d200','below20','room','line','passes')
 for k in('tm','n1000','small'):
     d=D[k]; order[k]=[]
@@ -90,6 +94,7 @@ for k in('tm','n1000','small'):
                 if f in q and f not in('close','value','day','n') and q[f]!=base[s][f]: print('two lists, two values',k,s,f,q[f],base[s][f])
         order[k].append([s,q['place'],q['before'],q['p3'],q['pp'],bool(q['held']),num(x['Score'],2),SINCE[k].get(s) if q['held'] else None])
         assert not q['held'] or SINCE[k].get(s),(k,s)
+exec(open(HERE+'data_r3.py').read())   # third repair: figures as filed, a share's profit after a split, days without a trade, counts on unrounded figures
 be={s for s in D['tm'].index if s in EQ.index and str(EQ.at[s,'SERIES']).strip()=='BE'}; print('series BE of the 750',be,'restricted in the rows',{q['s'] for q in R['tm'] if q['restricted']})
 SEC=set(q['sec'] for q in R['tm']); print('sectors outside the 22',{b['sec'] for b in base.values()}-SEC)
 # ---- the market over the same periods: the Nifty Total Market (user, 30 Dec: "total market showing nifty 500 is wrong"), from the start days the rows use; which share is ahead is decided on both sides unrounded
@@ -108,20 +113,13 @@ ranked=set(base); listed=EQ[EQ.index.notna()]
 # in the smaller companies' list, but too young for a place: a place needs 63 closes
 NANO=json.load(open('/home/user/Paresh/data/nanocap_membership.json'))['months']; NANO=NANO[max(NANO)]['symbols']; wait=[[s,short(listed.at[s,'NAME OF COMPANY']) if s in listed.index else s,int(P[s].count())] for s in NANO if s not in ranked]
 print('too young for a place',len(NANO),len(wait),wait); assert all(c<63 for _,_,c in wait); WAIT={s for s,_,_ in wait}
-nowhere=[[s,short(listed.at[s,'NAME OF COMPANY'])] for s in listed.index if s not in ranked and s not in WAIT]
-M=json.load(open(B+'data/lists/index_membership_history.json')); old={}
-for key in('aliases','symbol_changes'):
-    a=M.get(key); a=a.get('changes',a) if isinstance(a,dict) else a
-    it=a.items() if isinstance(a,dict) else [(z.get('old') or z.get('old_symbol') or z.get('from'),z.get('new') or z.get('new_symbol') or z.get('to')) for z in a]
-    for o,w in it:
-        w=w if isinstance(w,str) else (w.get('new') or w.get('new_symbol') or w.get('to')) if isinstance(w,dict) else None
-        if w in ranked and o not in ranked: old[o]=w
-print('listed',len(listed),'nowhere',len(nowhere),'old names',len(old),'of the 750',sum(w in D['tm'].index for w in old.values()))
+HOL=set(pd.read_csv(B+'data/events/holidays.csv').date)
+exec(open(HERE+'data_names.py').read())
 one=lambda c:[c['f'],c['s']]
 A={c['id']:c for c in json.load(open(B+'work/scr_statistician/approved.json'))['claims']}
-study=dict(usual=[A['C2']['figures']['usual_highs'],A['C2']['figures']['usual_lows']],rose=[53,50],fresh50=[24,20,29],still=[60,37,22,14],moves=[[m['place'],m['usual_move_1_session'],m['usual_move_5_sessions'],m['usual_move_a_month']] for m in A['C4']['series']['usual_moves']],week=[6,3],month=[12,11])
+study=dict(usual=[A['C2']['figures']['usual_highs'],A['C2']['figures']['usual_lows']],rose=[53,50],fresh50=[24,20,29],still=[60,37,22,14],moves=[[m['place'],m['usual_move_1_session'],m['usual_move_5_sessions'],m['usual_move_a_month']] for m in A['C4']['series']['usual_moves']],week=[6,3],month=[12,11],usual80=[[52,340],[10,213]],passes=[283,126,507],grew=dict(then=[139,631]))   # the last three: data scientist, 30 December, weekly over 61 months, his scripts in s371/screener/x_data_scientist (a1.py, a5.py)
 assert study['rose']==[A['C4']['figures']['rose_next_month']['the750_since_nov_2021'][k] for k in('best_100','all')] and study['still']==list(A['C4']['figures']['still_in_best_100'].values())
-HOL=set(pd.read_csv(B+'data/events/holidays.csv').date); nx=DAY+pd.Timedelta(days=1)
+nx=DAY+pd.Timedelta(days=1)
 while nx.weekday()>4 or str(nx)[:10] in HOL: nx+=pd.Timedelta(days=1)
 # the day of the next list: the last trading day but one of a month (docs of the portfolios: 30 December, then 28 January, 25 February, 30 March)
 def checks(d):
@@ -130,10 +128,10 @@ CHECK=checks(DAY); CHECK=CHECK if CHECK>DAY else checks(DAY+pd.offsets.MonthBegi
 # the days of the last year on which the middle share of the 750 fell more than 1%, and how many fell with it (S9)
 X=P[[q['s'] for q in R['tm']]].tail(251).ffill(limit=2).pct_change(fill_method=None).iloc[1:]; X=X.loc[:,X.notna().sum()>=200]; dn=X.median(axis=1)<-.01; fell=[int(dn.sum()),int(round((X.loc[dn]<0).mean(axis=1).mean()*100))]; print('days the middle share fell over 1%, and how many fell',fell)
 away=[s for s in ranked if s not in listed.index]; trusts=[s for s in away if re.search('REIT|Trust|InvIT',base[s]['n'],re.I)]; print('ours, not in the list of companies',away,'trusts',trusts)
-meta=dict(need=126,fell=fell,away=[len(away),len(trusts)],asof='2026-12-24',live='2026-10-01',next=str(nx)[:10],check=str(CHECK)[:10],sessions=[str(d)[:10] for d in P.index[-21:]],month='2026-11-23',three='2026-09-24',year='2025-12-24',q='Jul–Sep',q0='2025',qlong='July to September',to='30 September 2026',hl=[str(P.index[-20])[:10],str(P.index[-1])[:10]],ix={str(k):v for k,v in ix.items()},listed=len(listed),weights=[10,30,30,20,10],signs=AL,spark=[str(YEAR.index[i])[:10] for i in (at[0],at[-1])],study=study)
-F=['s','n','sec','size','c1','c3','c6','c12','c9','vs1','vs3','vs6','vs12','ahead1','ahead6','ahead12','below','day','traded','busy','close','value','high','low','passes','fails','sales','profit','profit_why','rough','share','keeps','keeps_before','times','timesx','loss_without_other','times_why','other','marks','listed','restricted','stuck','since','last','mix','mix_buy','dd','hdate','d50','d200','room','line','below20','sh1','sh3','sh6','sh9','sh12','dd1','dd3','dd6','dd9','ath','filled','lo','sp','full','lender','ind','hi','e50','e200','sess','top','tdate','yn']
+meta=dict(need=126,fell=fell,away=[len(away),len(trusts)],asof='2026-12-24',live='2026-10-01',next=str(nx)[:10],check=str(CHECK)[:10],sessions=[str(d)[:10] for d in P.index[-21:]],month='2026-11-23',three='2026-09-24',year='2025-12-24',q='Jul–Sep',q0='2025',qlong='July to September',to='30 September 2026',hl=[str(P.index[-20])[:10],str(P.index[-1])[:10]],ix={str(k):v for k,v in ix.items()},listed=int(sum('-RE' not in s for s in listed.index)),renamed=OLDN,weights=[10,30,30,20,10],signs=AL,spark=[str(YEAR.index[i])[:10] for i in (at[0],at[-1])],study=study)
+F=['s','n','sec','size','c1','c3','c6','c12','c9','vs1','vs3','vs6','vs12','ahead1','ahead6','ahead12','below','day','traded','busy','close','value','high','low','passes','fails','sales','profit','profit_why','rough','share','keeps','keeps_before','times','timesx','loss_without_other','times_why','other','marks','listed','restricted','stuck','since','last','mix','mix_buy','dd','hdate','d50','d200','room','line','below20','sh1','sh3','sh6','sh9','sh12','dd1','dd3','dd6','dd9','ath','filled','lo','sp','full','lender','ind','hi','e50','e200','sess','top','tdate','yn','np1','np0','kbx','share_why','gap','tiny']
 clean=lambda v:1 if v is True else 0 if v is False else int(v) if isinstance(v,float) and v==int(v) and v!=0 else v
-out=dict(meta=meta,f=F,r=[[clean(b.get(f)) for f in F] for b in base.values()],lists={k:[[clean(z) for z in o] for o in v] for k,v in order.items()},nowhere=nowhere,wait=wait,old=old,fine=FINE)
+out=dict(meta=meta,f=F,r=[[clean(b.get(f)) for f in F] for b in base.values()],lists={k:[[clean(z) for z in o] for o in v] for k,v in order.items()},nowhere=nowhere,wait=wait,names=NAMES,edge=EDGE,fine=FINE)
 json.dump(out,open(HERE+'data.json','w'),ensure_ascii=False,separators=(',',':'),allow_nan=False)
 import os; print(len(base),'shares',os.path.getsize(HERE+'data.json')//1024,'KB'); print(meta)
 # ---- the site's own order made again from the five figures, as the fold on the weights does it

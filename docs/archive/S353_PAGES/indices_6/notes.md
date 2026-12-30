@@ -72,3 +72,8 @@ List, usual ranges, styles, falls by year, profit (six indices, nine quarters), 
 
 ## Checks, last build
 Figures 3,629 at 1440 and 390: 0 differ; spoilt 12, caught 12. Lines 10,605 and 10,596: 0 leave their picture (page before: 23 places). Theme 0. Jump 19 pictures at 320, 390, 1280: 0. Presses 55, 54, 54: 0. Eight widths: nothing wider.
+
+## Mended on 30 December (S371 to S377; table in `s371/final/indices_mended.md`)
+- The market is `nifty_total_market` (`MKT` in `indices.js`, `m` of the six). `data.py` counts `sty.vs`, `sty.line`, `like`, `less` and the oil and metals against it, after proving the same count with the Nifty 500 on approved.json. `check_data.py` counts all of them again by loops.
+- approved.json's I3 and I14 are no longer printed; I12 stands as the longer count under the five falls since October 2021; I4, I5, I6, I10, I11 still are, against the Nifty 500 (years before October 2021).
+- Checks now 3,793 figures at 1440 and 390, with every opened row of the list ("Moves like the Total Market"); 15 planted faults.

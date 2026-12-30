@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),path=require('path');const page='file://'
     await go('three choices in the sheet, then Show',async()=>{await click('#openf');await wait(150);await click('#sheet [data-k="high"][data-v="10"]');await click('#sheet [data-k="traded"][data-v="5"]');await click('#sheet [data-sort="c6"]');await wait(80);await click('#shgo');await wait(120)});
     await go('a head',()=>click('#th [data-sort="below"]'));
    }else{
-    await click('#fa-size');await go('a filter',()=>click(chip('[data-k="size"][data-v="Small 250"]')));await go('a second of the same',()=>click(chip('[data-k="size"][data-v="Micro 250"]')));
+    await click('#fa-size');await go('a filter',()=>click(chip('[data-k="size"][data-v="Smallcap 250"]')));await go('a second of the same',()=>click(chip('[data-k="size"][data-v="Microcap 250"]')));
     await go('a head',()=>click('#th [data-sort="c6"]'));await go('the head again',()=>click('#th [data-sort="c6"]'));
     await go('the map first',()=>click('#views input[value=map]'));await go('the table first',()=>click('#views input[value=table]'));
    }

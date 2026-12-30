@@ -16,7 +16,7 @@ const line=([lo,hi,s])=>{const k=(hi-lo)||1,o=[];for(let i=0;i<s.length;i+=2)o.p
 /* a line with gaps, as one path */
 const gapPath=(pts)=>{let d='',on=0;pts.forEach(p=>{if(p[1]==null||Number.isNaN(p[1])){on=0;return}d+=(on?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);on=1});return d};
 const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round;${x}"/>`;
-/* blue is the market and its parts: MK the Nifty 500, or an index alone in its picture; MP an index beside it; ML one of many that is not counted. Ink: axes, words, what was worked out afterwards.
+/* blue is the market and its parts: MK the market (the Nifty Total Market; the Nifty 500 where a picture begins before October 2021), or an index alone in its picture; MP an index beside it; ML one of many that is not counted. Ink: axes, words, what was worked out afterwards.
    Marks: an upright bar is an index or a sector (full now, hollow a month ago), a diamond the market, a square one index among many */
 const nib=(x,y,h,c=MP,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:1.5;paint-order:stroke"/>`;
 const hol=(x,y,h,c=MP,w=6)=>`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="2" style="fill:var(--bg);stroke:${c};stroke-width:1.5"/>`;

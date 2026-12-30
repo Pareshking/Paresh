@@ -58,3 +58,9 @@ Held against approved.json: one difference (Finance, above), and the four sector
 - Industry names in plain words are mine ("Lenders", "Brokers, exchanges, funds").
 - Six young indices join the companies' line at its height on their first day.
 - Not tried: a real phone, Safari, a screen reader. Links to pages not yet built lead to nothing.
+
+## Mended on 30 December (S371 to S377; table in `s371/final/sectors_mended.md`)
+- The market is the Nifty Total Market: `mkt` (line of twelve months), `lift` (who lifted it), `pf`, `back` and `py` (profits of its companies). `data.py` proves each count first with the Nifty 500 on approved.json's S6 and S12.
+- A share without a price on the last day (`LAST`, `here`) is not in that day's figures; `change(..., month=True)` keeps it in a month in which it traded; `gone=True` is only for the proof on approved.json.
+- `above()` uses the record's 200-day average, from 160 closes (the site's `ma_warmup`); `check_count.py` calls the record's own function (`with_exit_average`), read only.
+- Paths point to `fin_sectors` and `fin_indices`. Do not run `take.sh`: the shared files have differed since S365.

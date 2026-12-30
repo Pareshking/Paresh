@@ -55,6 +55,32 @@ with open(D + 'indices/nifty500_nifty50_1999_on.csv') as f:
         if x and '2000' <= y <= '2025':
             hi, lo = deep.get(y, (0, 0)); hi = max(hi, x); deep[y] = (hi, min(lo, x / hi - 1))
 out['usual'] = -100 * st.median(v[1] for v in deep.values())
+# against the market, the Nifty Total Market: styles over 1, 3 and 12 months, falls of 10% or more since its first day, likeness of the daily changes of a year (sums, no library)
+tm = {d: v[0] for d, v in rows['nifty_total_market'].items() if v[0]}; chg = lambda k, m: (rows[k][NOW][0] / rows[k][base[m]][0] - 1) * 100
+STY = {'Momentum': ('nifty500_momentum_50', 'nifty200_momentum_30'), 'Quality': ('nifty500_quality_50', 'nifty200_quality_30'), 'Value': ('nifty500_value_50', 'nifty200_value_30'), 'Low volatility': ('nifty500_low_volatility_50', 'nifty100_low_volatility_30')}
+base[1] = max(d for d in SES if d <= '2026-11-24')
+out['sty'] = {n: [[chg(k, m) - chg('nifty_total_market', m) for m in (1, 3, 12)] for k in v] for n, v in STY.items()}
+ds, falls, i = sorted(tm), [], 0
+while i < len(ds):      # from a high, the first close 10% below it; then the lowest close until one stands 10% above that low
+    h = i; j = i
+    while j < len(ds) and tm[ds[j]] > .9 * tm[ds[h]]:
+        if tm[ds[j]] >= tm[ds[h]]: h = j
+        j += 1
+    if j == len(ds): break
+    l = j
+    while j < len(ds) and tm[ds[j]] < 1.1 * tm[ds[l]]:
+        if tm[ds[j]] <= tm[ds[l]]: l = j
+        j += 1
+    falls.append((ds[h], ds[l])); i = j
+out['falls'] = falls
+out['less'] = {n: sum(rows[k][b][0] / rows[k][a][0] > tm[b] / tm[a] for a, b in falls) for n, k in (('Momentum', 'nifty200_momentum_30'), ('Quality', 'nifty200_quality_30'), ('Low volatility', 'nifty_low_volatility_50'), ('Value', 'nifty500_value_50'))}
+out['like'] = {}; yd = [d for d in SES if d >= '2025-12-24']
+for k, v in rows.items():
+    xy = [(v[b][0] / v[a][0] - 1, tm[b] / tm[a] - 1) for a, b in zip(yd, yd[1:]) if a in v and b in v and v[a][0] and v[b][0] and a in tm and b in tm]
+    if len(xy) < 200 or k == 'nifty_total_market': continue
+    mx, my = sum(x for x, _ in xy) / len(xy), sum(y for _, y in xy) / len(xy)
+    out['like'][k] = sum((x - mx) * (y - my) for x, y in xy) / (sum((x - mx) ** 2 for x, _ in xy) * sum((y - my) ** 2 for _, y in xy)) ** .5
+print('falls of the Total Market', falls, 'fell less', out['less'], 'alike', len(out['like']))
 # profit growth, by plain loops over the companies; two renamed companies followed
 P = {r['quarter_end'].isoformat()[:10] if hasattr(r['quarter_end'], 'isoformat') else str(r['quarter_end'])[:10]: r for r in pq.read_table(S + 'work/profit_rule/profit_v2b.parquet').to_pylist()}
 QS = sorted(P); AL = {a: b['new_symbol'] for a, b in json.load(open(D + 'lists/index_membership_history.json'))['aliases'].items()}
@@ -72,7 +98,7 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Marke
             if x is None or y is None or x != x or y != y: continue
             now += x; old += y
             if y > 0: g.append((x / y - 1) * 100)
-            if n == 'Nifty 500' and i == len(QS) - 1: h = out.setdefault('_w', {}).setdefault(SEC.get(c, '')[:4] in ('Oil,', 'Oil ', 'Meta'), [0, 0, 0]); h[0] += 1; h[1] += x; h[2] += y
+            if n == 'Total Market' and i == len(QS) - 1: h = out.setdefault('_w', {}).setdefault(SEC.get(c, '')[:4] in ('Oil,', 'Oil ', 'Meta'), [0, 0, 0]); h[0] += 1; h[1] += x; h[2] += y
         o.append([(now / old - 1) * 100, st.median(g)])
     out['ern'][n] = o
 w = out.pop('_w'); out['why'] = [w[True][0], (w[True][1] / w[True][2] - 1) * 100, (w[False][1] / w[False][2] - 1) * 100, (w[True][1] - w[True][2]) / (w[True][1] + w[False][1] - w[True][2] - w[False][2]) * 100]
