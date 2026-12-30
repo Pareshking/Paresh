@@ -1,0 +1,145 @@
+# compares what ../backtest.html prints with the approved figures. node dump.js first (it writes ../tmp/dump.json).
+# words and pictures: every number must stand in approved.json or new_figures.json, or be worked out HERE again from the series (OWN), or be an axis mark or a dated word (AXIS, WORDS).
+# reading lines, the tool's answers, lists, starts, groups and tables: each one against its own row in work/bt_statistician. The exit code counts what differs.
+import json,re,sys,math
+from decimal import Decimal,ROUND_HALF_UP
+B='../../bt_statistician/';L=lambda f:json.load(open(B+f+'.json'));A=L('approved');N=json.load(open('../../../bt_step6/new_figures.json'));d=json.load(open('../tmp/dump.json'))
+bad=[];n=0
+num=lambda s:[x.replace(',','') for x in re.findall(r'(?<![A-Za-z\d])\d[\d,]*(?:\.\d+)?',s)]
+rd=lambda v,k=1:str(Decimal(str(abs(v))).quantize(Decimal(1).scaleb(-k),ROUND_HALF_UP))
+def need(got,want,where,half_ok=None):
+    global n;n+=1
+    if got!=want and half_ok and all(abs(abs(v)*10%1-.5)<1e-6 or g==w for v,g,w in half_ok):return
+    if got!=want:bad.append((where,got,want))
+strs=lambda o:json.dumps(o,ensure_ascii=False)
+ok=set(num(strs(A)))|set(num(strs(N)))
+for x in list(ok):
+    if '.' in x: ok|={rd(float(x),0),rd(float(x),1)}
+# ---- worked out here again, from the rows, because no approved sentence holds them
+M=L('b6_months')['rows'];iJ,iN=3,4
+RAW=json.load(open('../../../bt_step2/data2/5_sets_tries_luck.json'))['sets'];ME={s['name']:s['month_ends'] for s in RAW}['Until December 2026'] # 330 month ends, June 1999 = 100
+def rate(a,b=None):
+    v=ME[a:b if b is None else b+1];return rd(((v[-1]/v[0])**(12/(len(v)-1))-1)*100)
+P=[r for r in L('b12_purchases')['rows'] if r[2]];win=[r[3] for r in P if r[3]>0];los=[r[3] for r in P if r[3]<=0]
+OWN={'old rule, 2000 on':rate(6),'old rule, 2000 to 2009':rate(6,126),'old rule, all':rate(0),'old rule, three years':rate(-37),'average winner':rd(sum(win)/len(win),0),'average loser':rd(sum(los)/len(los),0)}
+Y=L('b3_years')['rows'];wy=[r for r in Y if r[0] not in(1999,2026)]
+for k,nm in((2,'jan'),(3,'old')):
+    OWN['years the index did better '+nm]=str(sum(r[k]<r[4]-.05 for r in wy));OWN['years with a loss '+nm]=str(sum(r[k]<0 for r in Y))
+    w=min(wy,key=lambda r:r[k]-r[4]);OWN.update({f'widest gap {nm} {i}':rd(v) for i,v in enumerate((w[k],w[4]))})
+OWN['whole years']=str(len(wy));OWN['index years with a loss']=str(sum(r[4]<0 for r in Y))
+# the rule's own falls of 20% or more, from the weekly depths: a spell ends when a week closes at its former high
+def falls(col):
+    out=[];deep=0;top=0
+    for r,q in zip(L('b1_lines')['rows'],L('b2_depth')['rows']):
+        if r[col]>=top or r is L:
+            if deep<=-20:out.append(deep)
+            top=r[col];deep=0
+        deep=min(deep,q[col])
+    return out+([deep] if deep<=-20 else [])
+S2='../../../bt_step2/data2/';COST={r['cost_from_2010_pct']:r['since_2010'] for r in json.load(open(S2+'6_settings.json'))['costs']}
+OWN.update({f'cost {k}':rd(v) for k,v in COST.items()})
+OWN.update({'worst month of a lakh':str(int(round(-N['worst_month'][1]*1000))),'losing run of a lakh':str(int(round(-N['longest_losing_run']['sum']*1000)))})
+DEEP={k:min(r[k] for r in L('b2_depth')['rows']) for k in(1,2)};OWN['left of a lakh, old']=str(int(round(100+DEEP[2]+.001)*1000))
+u=[s for s in RAW if s['name']=='Until December 2026'][0];OWN['old orders a year']=str(int(u['trades_a_year']*2))
+ok|=set(OWN.values())|{rd(v) for v in falls(1)}|{x for q in L('b12_groups')['groups'].values() for r_ in q for x in(str(r_[1]),str(r_[2]),rd(r_[3]))}
+ok|={x for r_ in L('b11_waits')['eight_cases'] for x in(rd(r_[5]),str(r_[4]))}
+# words taken over from today's pages: the research notes of Configuration, the Guide, today's Backtest
+OLDWORDS=''.join(open(f).read() for f in('../../../bt_step5/today/backtest_words.txt','../../../four_step5/today/guide_words.txt'))+''.join(open('/home/user/Paresh/src/ui/views/config_view.py').read().split('_RESEARCH_NOTES')[1:2])
+ok|=set(num(OLDWORDS))
+if 'about 22 statutory' in OLDWORDS:ok.add('0.22') # 22 of the 30 hundredths of a per cent
+Rng=lambda a,b,s=1:' '.join(map(str,range(a,b,s)))
+YR='2000 2005 2010 2015 2020 2025 1999'
+AXIS={'c-line':'1 10 100 30 '+YR,'c-fall':'20 40 60 '+YR,'c-years':'0 50 100 '+Rng(1999,2027),'c-lead':'2 5 10 20 '+YR,'c-start':'24 48 72 '+YR,'c-luck':'10 15 20 25 30 1000 500','c-ord':'10 20 30 '+YR,'c-buys':'50 10 75 20 30 40','c-chg':'5 10','c-mgrid':Rng(1999,2027),'c-cal':'','c-roll':'50 100 150 2010 2020 2000','c-bystart':YR,'c-blocks':'0 10 20 30 40 50 1999 2004 2009 2014 2019 2024','c-halves':'0 10 20 30','c-cash':'20 40 60 08 09 2008 2009 2020 89 70 51 47','c-near':'10 1999 2010','c-stair':'','c-cost':'','c-tax':'','c-m30':'','c-yard':'','c-nine':'','c-spared':'','c-lock':'','c-sell':'','c-jan':'20','c-w':'1 3 6 9 12 10 30 20'}
+WORDS={'100000':'the sum typed'}
+known=lambda x:x in ok or('.' in x and x.rstrip('0').rstrip('.') in ok)
+seen={}
+for w in('jan','old'):
+    D=d[w]
+    for i,t in D['pics'].items():
+        ax=set(AXIS.get(i,'').split())
+        for x in num(t):
+            n+=1
+            if not known(x) and x not in ax:bad.append((w,i,x,t[:0]))
+    for x in num(D['words']):
+        n+=1
+        if not known(x) and x not in WORDS:seen.setdefault(x,re.findall(r'.{34}(?<![\d.])'+re.escape(x)+r'(?!\d).{14}',D['words'].replace(',',''))[:1])
+bad+=[('words',x,q) for x,q in seen.items()]
+# ---- the sentences: the numbers of each, typed here from the sentences and figures of approved.json and new_figures.json (B0 to B18, EXTRAS), read side by side on 30 December
+EXPECT={'h1':'1999','lakh':'1 7.2 30 27','fresh':'24.6 2009 23.5','fall-h':'58','fall-1':'67 2000 2001 2005 500 68','often':'20 500 29 2024 2026 26','worst':'2001 27800 1 2000 42700','otherdays':'58 70 67 68','nine-s':'2018 19 2024 25','cash-1':'5 330 20 89 2008 2008 2020','cash-2':'2008 2009 40.0 41.5','years-h':'7 26 500 2025','years-1':'2009 67.0 88.6 2025 14.5 6.7 7 500 6','months-s':'203 329 19 36','still-h':'27','still-1':'2024 2026 2025','still-2':'2000 2005','still-3':'15 12.0 2026 8.8 500 10.7','few':'24 30 329 1.5 30 264','gave':'20.0 2000 25.1 12.5','near-1':'500 10 1.7 2010 1.1 0.6','halves-s':'2013 29.2 13.4 25.1 13.1','two-years':'2025 14.5 6.7 2026 32.4 24.4 1.9','start-h':'56 76','start-1':'294 84 500 146','roll-s':'12 294 22','roll-1':'27 4.7 126 294 500','luck-1':'27.1 1000 21.9','luck-2':'2010 2026 25.3 500 13.6 18.7','self-h':'106','self-1':'8 16 20 14 10 7','tax-h':'23.2 12.7','tax-1':'2010 19.9 10.0 1.0 0.3','m30-h':'30 16.9 2020 500 16.5','m30-1':'7.2 10.7 30','lock-s':'2910 35 25','lock-1':'2015 46 89.5','lock-2':'28.6 27.1 27.9','yard-s':'2010 24.8 12.0','yard-1':'15.5 1999 10.9 2010 500 15.5 2019 15.9','buys-1':'48 100 0.8 51 14','buys-2':'21.5 28.6','all-s':'1445 20','groups-s':'675 1445 20 448 213 200 79 30','sell-1':'2013 6.7 4.2 6.9 7.4','sell-2':'27.1 23.1','list-s':'330 679','chg-1':'2010 155 39','tries-s':'165 33 132'}
+for k,v in EXPECT.items():need(' '.join(num(d['jan']['slots'][k])),v,('sentence',k))
+P3=[N['pairs'][k] for k in('since July 1999','since January 2000','last three years')]
+need(d['jan']['pairs'],[[rd(q['rule'])+'%',rd(q['nifty500'])+'%'] for q in P3],'three pairs')
+need(d['old']['pairs'],[[OWN['old rule, all']+'%','13.2%'],[OWN['old rule, 2000 on']+'%','11.8%'],[OWN['old rule, three years']+'%','10.7%']],'three pairs, old rule')
+need(d['jan']['gain'],[['27.1%','13.2%'],['+6.9%','+6.8%'],['+1.9%','+0.1%'],['−67.1%','−68.0%'],['−5.4%','−7.0%'],['33 of 100','32 of 100'],['56 months','76 months'],['7 years','6 years'],['106 orders','once']],'gave and took')
+need([r[3] for r in d['jan']['tables']['t-own']],['−'+rd(v)+'%' for v in falls(1)],'own falls')
+need([r[1:] for r in d['jan']['tables']['t-meas']],[['25.4%','23.7%'],['1.08','0.65'],['1.87','1.00'],['0.84','1'],['11.7%','10.5%'],['18.2%','17.3%'],['33','32']],'measures')
+need([r[1:] for r in d['jan']['tables']['t-roll']],[['76','80'],['12','32'],['0','3']],'starts with a loss')
+# ---- the reading lines
+sg=lambda v,k=1:('' if abs(float(rd(v,k)))==0 else '+' if v>0 else '−')+rd(v,k)+'%';ng=lambda v:('−' if v<=-.05 else '')+rd(v)+'%'
+big=lambda v:'+'+f'{int(abs(v)+.5):,}%' if v>=100 else sg(v)
+fig=lambda t:re.findall(r'[+−]?[\d,]*\.?\d+(?=%)',t)
+l1,l2,l3,l4=(L(f)['rows'] for f in('b1_lines','b2_depth','b3_years','b4_lead'))
+import datetime as dt
+t0=dt.date(1999,6,30)
+for w,o in(('jan',(1,2,3)),('old',(2,1,3))):
+    R=d[w]['read']
+    need(len(R['c-line']),len(l1),('c-line rows',w))
+    for i,t in enumerate(R['c-line']):
+        yrs=(dt.date.fromisoformat(l1[i][0][:10])-t0).days/365.25 if len(l1[i][0])>7 else 0
+        g=re.findall(r'([+−]?[\d,.]+)%( a year)?',t);per=bool(g and g[0][1]);want=[]
+        for k in o:
+            v=l1[i][k]/100;want.append(((v**(1/yrs)-1)*100) if per else (v-1)*100)
+        got=[float(q[0].replace(',','').replace('−','-')) for q in g];n+=1
+        if len(got)!=3 or any(abs(a-b)>.0501+abs(b)*4e-4 for a,b in zip(got,want)):bad.append((w,'c-line',l1[i][0],t,[round(v,2) for v in want]))
+    for i,t in enumerate(R['c-fall']):need(fig(t)[:2],[ng(l2[i][{'jan':1,'old':2}[w]])[:-1],ng(l2[i][3])[:-1]],(w,'c-fall',i))
+    for i,t in enumerate(R['c-years']):need([x+'%' for x in fig(t)],[sg(l3[i][k]) for k in((2,4,3) if w=='jan' else(3,4,2))],(w,'c-years',i))
+    for i,t in enumerate(R['c-lead']):
+        v=l4[i][1]/100 if w=='jan' else l1[i][2]/l1[i][3];q=float(re.search(r'([\d.]+) times',t)[1]);n+=1
+        if abs(q-v)>(.051 if v<10 else .51):bad.append((w,'c-lead',i,t,v))
+R=d['jan']['read']
+r5=L('b5_starts')['rows']
+for i,t in enumerate(R['c-start']):need([int(q) for q in re.findall(r'(\d+) months?',t)] if r5[i][0]<='2023-11' else 'not known yet' in t,[x for x in r5[i][1:3] if x] if r5[i][0]<='2023-11' else True,('c-start',i))
+ro=L('b10_orders')['rows'];ro=ro[1:]
+for i,t in enumerate(R['c-ord']):need(int(re.search(r'(\d+) order',t)[1]),ro[i][1],('c-ord orders',i))
+for i,t in enumerate(R['c-ord']):need([int(re.search(r'(\d+) order',t)[1]),[x+'%' for x in fig(t)]],[ro[i][1],[sg(ro[i][4]),sg(ro[i][5])]],('c-ord',i),[(ro[i][4+q],(fig(t)[q]+'%'),sg(ro[i][4+q])) for q in(0,1)])
+rb=L('b12_purchases')['rows'];rb=[r for r in rb if r[2]]+[r for r in rb if not r[2]]
+nn={c:v[0] for c,v in json.load(open('names.json')).items()}
+for i,t in enumerate(R['c-buys']):need([re.search(r'[+−]?[\d.,]+%',t)[0],re.search(r'([+−]?[\d.]+) points',t)[1],int(re.search(r'place (\d+)',t)[1])],[big(rb[i][3]),sg(rb[i][7])[:-1],rb[i][4]],('c-buys',i))
+rc=L('b8_changes')['rows']
+for i,t in enumerate(R['c-chg']):need(re.findall(r'([+−]?[\d.]+) points',t),[sg(rc[i][1])[:-1],sg(rc[i][2])[:-1]],('c-chg',i))
+for i,t in enumerate(R['c-mgrid']):need([x+'%' for x in fig(t)[:2]],[sg(M[i][iJ]),sg(M[i][iN])],('c-mgrid',i),[(M[i][k],fig(t)[q]+'%',sg(M[i][k])) for q,k in((0,iJ),(1,iN))])
+for i,t in enumerate(R['c-roll']):
+    a=M[i:i+12];f=lambda k:(math.prod(1+r[k]/100 for r in a)-1)*100;g=[float(x.replace('−','-').replace(',','')) for x in fig(t)];n+=1
+    if any(abs(x-y)>.35 for x,y in zip(g,(f(iJ),f(iN)))):bad.append(('c-roll',i,t,f(iJ),f(iN)))
+# ---- lists, starts, groups, the changes, the answers
+for i,r in enumerate(d['tries']):need(r[1:],[rc[i][4].capitalize(),f'{rc[i][8]:.0f}',f'{rc[i][9]:.0f}'],('tries',i))
+rl={r[0][:7]:r for r in L('b16_lists')['rows']}
+for k,(h,v) in d['lists'].items():
+    if k in rl:need([v,h.split()[0]],[[rd(x[1])+'%' for x in rl[k][2]],str(len(rl[k][2]))],('list',k));need('in cash' in h,rl[k][1]>=.5,('cash',k))
+rs={r[0]:r for r in r5}
+for k,t in d['starts'].items():
+    if k in rs and k<='2023-11':
+        r=rs[k];need([int(q) for q in re.findall(r'(\d+) months?',t)],[x for x in r[1:3] if x],('start',k))
+        if r[9] is not None:need([x+'%' for x in fig(t)],[sg(r[9]),sg(r[10])],('start5',k))
+G=L('b12_groups')['groups']
+for q,k in zip(d['groups'],('rule_that_sold','place','size','sector','distance_from_52_week_high')):need([[x[0].split()[-1],x[2],x[3]] for x in q],[[str(r[1]),str(r[2]),sg(r[3])] for r in G[k]],('groups',k))
+V={'worse':'Worse.','cannot tell':'Cannot tell.','passes':'Better, on paper.'};C={r[0]:r for r in rc};raw=json.load(open('data.json'))
+for k,t in d['tool'].items():
+    if k.startswith('cost'):
+        c={r['cost_from_2010_pct']:r for r in raw['costs']}[float(k[6:])];need(rd(c['since_2010'])+'% a year instead of 23.4%' in t,True,('cost',k));need('Your ' in t,False,('try',k));continue
+    if k.startswith('set'):
+        s={'set: '+s['name']:s for s in raw['sets']}[k]
+        if s['name']=='Live rules':continue
+        if s.get('y') is None:need(bool(re.search(r'\d\.\d',t)),False,('no result',k));continue
+        v,lb,ob,ls,os_,y,fall,buys=s['v'],s['lb'],s['ob'],s['ls'],s['os'],s['y'],s['fall'],s['buys']
+    else:
+        r=C[k];lb,ls,y,v,ob,os_,fall,buys=r[1],r[2],r[3],r[4],r[8],r[9],r[10],r[11]
+    need(V[v] in t,True,('verdict',k));need([int(q) for q in re.findall(r'(\d+) of 100 (?:Clearly|No clear)',t)],[round(ob),round(os_)],('odds',k))
+    need(re.findall(r'(level|[\d.]+ points a year (?:ahead|behind))',t)[:2],['level' if abs(x)<.05 else rd(x)+' points a year '+('ahead' if x>=0 else 'behind') for x in(lb,ls)],('lead',k))
+    need(f'{rd(y)}% a year' in t,True,('a year',k,y));need(f'Deepest fall {rd(fall,0)}%' in t,True,('fall',k,fall));need(f'about {int(buys*2+.5)} ' in t,True,('orders',k,buys))
+    need('Outside the striped' in t,not 25.7<=y<=28.3,('band',k))
+for x in num(d['after']):
+    n+=1
+    if not known(x) and x not in AXIS['c-line'].split():bad.append(('after tax',x))
+if d['errs']:bad.append(d['errs'])
+print(n,'figures compared,',len(bad),'not as approved');[print(b) for b in bad[:int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdigit() else 30]];sys.exit(min(len(bad),99))

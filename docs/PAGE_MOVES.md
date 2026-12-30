@@ -143,7 +143,7 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 | Backtest | | | | | | |
 | Market | | | | | | |
 | Portfolio | | | | | | |
-| Actions | | | | | | |
+| Actions | [30 Dec](archive/S353_PAGES/final_round/actions_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/actions_critic.md), [repaired](archive/S353_PAGES/final_round/actions_repaired.md) | | | | |
 | Indices | | | | | | |
 | Sectors | | | | | | |
 | Stock page | | | | | | |

@@ -43,4 +43,21 @@ P19=find(json.load(open('/home/user/Paresh/docs/archive/S353_PAGES/portfolio_3_s
 WAS3={r[0]:r[k('place three months ago')] for r in P19['rows']};assert len(WAS3)==20,len(WAS3)
 assert {r[0]:r[k('place a month ago')] for r in P19['rows'] if r[0] in WASX}==WASX
 v=pd.read_csv(D+'portfolios/detail/daily_value.csv');v=v[v.portfolio=='total_market'].set_index('date').value_after_costs;WHOLE=round(v['2026-10-01']/v['2026-12-01'],6);print('WASX',WASX,'WHOLE',WHOLE)
-json.dump(dict(WASX=WASX,WAS3=WAS3,WHOLE=WHOLE,U=U,SYM=name,OUTW={c:round(W[name[c]],5) for c in six}),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))
+# RANKED what the foot of today's site says of each list: how many are ranked, how many with a gap in their prices, how many on an older close (the sign for it in 'Data Gap'), how many with a short history; 28 December: the live page's own line
+RANKED={}
+for k,q in(('tm','total_market_750'),('n1000','nifty_1000'),('small','smaller_companies')):
+    r=pd.read_parquet(D+'rankings/'+q+'.parquet');g=r['Data Gap'].astype(str).str.strip();o=g.str.contains('\u23f8');RANKED[k]=[len(r),int(((g!='')&~o).sum()),int(o.sum()),int((r['Short History']=='Yes').sum())]
+import re
+RANKED['one']=[*map(int,re.search(r'(\d+) stocks ranked; (\d+) with a price gap, (\d+) with a short history',open(S+'ac_step6/live_28_december.txt').read()).groups())];RANKED['one'].insert(2,0);print('RANKED',RANKED)
+# OLD   a share's earlier codes: what a reader or an older saved list may still say (symbolchange.csv, followed to the code of today)
+import csv
+from datetime import datetime
+ch=sorted((datetime.strptime(r[3].strip().title(),'%d-%b-%Y'),r[1].strip(),r[2].strip()) for r in list(csv.reader(open('/home/user/Paresh/data/reference/nse/symbolchange.csv',encoding='latin-1')))[1:]);now={u[0] for u in U}
+def last(c,d):
+    for x,o,n in ch:
+        if o==c and x>d:c,d=n,x
+    return c
+OLD={o:last(n,d) for d,o,n in ch if o not in now and last(n,d) in now};print('earlier codes',len(OLD),{k:OLD.get(k) for k in('LTIM','SEQUENT','MEGASOFT','VPL','HEG','ICICIPRULI','TATAMOTORS')})
+# DATES how far the two lists of company dates reach, from the files the site itself reads; looked up on 28 December
+B=pd.read_csv('/home/user/Paresh/data/results_calendar.csv').date.max();X=max(datetime.strptime(r['exDate'],'%d-%b-%Y') for r in json.load(open('/home/user/Paresh/data/reference/nse/corporate_actions_recent.json')) if r.get('exDate'));dm=lambda d:f"{d.day} {d:%B}";DATES=dict(boards=dm(pd.Timestamp(B)),ex=dm(X));print('DATES',DATES)
+json.dump(dict(RANKED=RANKED,OLD=OLD,DATES=DATES,WASX=WASX,WAS3=WAS3,WHOLE=WHOLE,U=U,SYM=name,OUTW={c:round(W[name[c]],5) for c in six}),open(os.path.join(os.path.dirname(__file__),'data.json'),'w'),ensure_ascii=False,separators=(',',':'))

@@ -1,0 +1,116 @@
+"""data.json for the Backtest page. Reads only the statistician's folder, bt_step2/data2, bt_step6/new_figures.json and the exchange's closes of the Nifty Total Market.
+Every figure a sentence prints is put into F here, from the series where one exists, and held against approved.json: a difference stops the build."""
+import json, csv, os, datetime as dt, numpy as np
+S=os.path.abspath('../../..')+'/'; B=S+'work/bt_statistician/'; D=S+'bt_step2/data2/'
+J=lambda p:json.load(open(p)); b=lambda f:J(B+f+'.json'); d=lambda f:J(D+f+'.json'); sig=lambda v:float(f'{v:.4g}'); r1=lambda v:float(__import__('decimal').Decimal(str(float(v))).quantize(__import__('decimal').Decimal('0.1'),'ROUND_HALF_UP')); sig5=lambda v:float(f'{v:.6g}')
+A=J(B+'approved.json'); N=J(S+'bt_step6/new_figures.json'); O={}; F={}
+def ap(row,what,span='',k=0):
+    for v in A[row]['figures']:
+        if what in v[1] and span in v[2]: return v[0] if not isinstance(v[0],str) else [float(x.strip().replace(',','')) if x.strip().replace('.','').replace('-','').isdigit() else x.strip() for x in v[0].split('/')][k]
+    raise KeyError((row,what,span))
+def same(n,a,q,tol=.051):
+    assert abs(float(a)-float(q))<=tol,(n,a,q); return a
+# ---- series
+L=b('b1_lines')['rows']; T=b('b9_after_tax')['rows']; P=b('b2_depth')['rows']; Q=b('b4_lead')
+assert [r[0] for r in L]==[r[0] for r in T]==[r[0] for r in P]==[r[0] for r in Q['rows']]
+O['w']=[r[0] for r in L]; O['line']=[[sig5(r[k]) for r in L] for k in (1,2,3)]; O['tax']=[[sig5(r[k]) for r in T] for k in (1,3,2)]
+O['depth']=[[r[k] for r in P] for k in (1,2,3)]; O['lead']=[sig(r[1]) for r in Q['rows']]; O['leadb']=[r[2] for r in Q['rows']]; O['waits']=Q['waits']
+mo=d('2_periods'); M=mo['months']; O['months']=[[m[0],m[1],m[3]] for m in M]
+nt={r['date']:float(r['close']) for r in csv.DictReader(open('/home/user/Paresh/data/nse_total_market.csv'))}
+def ntm(y):
+    ds=sorted(k for k in nt if k<=f'{y}-12-31' and k<='2026-11-30'); p=[k for k in nt if k<=f'{y-1}-12-31']
+    return r1((nt[ds[-1]]/nt[max(p)]-1)*100) if p else None
+def year(y,k): return (np.prod([1+m[k]/100 for m in M if m[0][:4]==str(y)])-1)*100
+O['years']=[r[:5]+[int(r[5]),r1(year(r[0],1)-year(r[0],3)),ntm(r[0])] for r in b('b3_years')['rows']]
+O['cal']=[[int(c['group']),c['months'],c['rule'],c['n500'],c['ahead']] for c in mo['calendar']]
+O['starts']=[r[:4]+[int(r[4])]+r[5:] for r in b('b5_starts')['rows']]
+O['near']=[[r[0],r[1],r[2],int(r[5])] for r in b('b6_months')['rows']]
+O['luck']=b('b7_luck')['tries']
+O['chg']=[[r[0],r[1],r[2],r[4],int(r[5]),int(r[6]),r[7],r[8],r[9],r[10],r[11],r[3]] for r in b('b8_changes')['rows']]
+O['ord']=b('b10_orders')['rows']; W=b('b11_waits'); O['groups']=b('b12_groups')['groups']; O['places']=b('b13_places')['rows']; O['sell']=b('b14_after_a_sale')['rows']
+O['steps']={k:b('b15_steps')[k] for k in('shares','place','months')}
+sets=d('5_sets_tries_luck')['sets']; O['sets']=[]
+for s in sets:
+    if 'Best mix' in s['name']: O['sets'].append({'name':s['name']}); continue
+    me=s['month_ends']; ys={}
+    for i in range(1,330): ys.setdefault(M[i-1][0][:4],[me[i-1],0])[1]=me[i]
+    O['sets'].append({'name':s['name'],'y':s['a_year'],'fall':s['worst_fall']['pct'],'buys':s['trades_a_year'],'lb':s.get('lead_before_2010'),'ob':s.get('ahead_in_100_histories_before_2010'),'ls':s.get('lead_since_2010'),'os':s.get('ahead_in_100_histories_since_2010'),'yb':s['before_2010'],'ys':s['since_2010'],'v':s['verdict'],'me':[sig(x) for x in me],'years':[r1((e/a-1)*100) for a,e in ys.values()]})
+O['me']=['1999-06-30']+[m[0] for m in M]; ix=[100.0]
+for m in M: ix.append(ix[-1]*(1+m[3]/100))
+O['ixme']=[sig(x) for x in ix]
+O['days']=[[r['sessions_earlier'],r['a_year'],r['worst_fall']] for r in d('4_rolling_and_days')['review_days']]
+O['costs']=d('6_settings')['costs']; O['locked']=d('6_settings')['locked']; ro=d('4_rolling_and_days')['rolling']; O['roll']={'ends':ro['1y']['ends'],'rule':ro['1y']['rule'],'n500':ro['1y']['n500']}
+# ---- waits of more than a year without a new best lead, by week ends; the January ones must be the statistician's five
+def waits(v):
+    out=[];i=0;n=len(v)
+    while i<n:
+        j=i+1
+        while j<n and v[j]<=v[i]: j+=1
+        e=min(j,n-1);a,z=(dt.date.fromisoformat(O['w'][k]) for k in(i,e));m=(z-a).days/30.44
+        if m>12: out.append([O['w'][i],O['w'][e],round(m),r1(min(v[i:e+1])/v[i]*100-100)])
+        i=j
+    return out
+ra=[[r[k]/r[3] for r in L] for k in (1,2)]; wt=[waits(x) for x in ra]
+assert [x[:3] for x in wt[0]]==[x[:3] for x in O['waits']],(wt[0],O['waits'])
+O['waits']=[O['waits'],wt[1]]; pk=np.maximum.accumulate(ra[1]); O['lead']=[O['lead'],[sig(x*100) for x in ra[1]]]; O['leadb']=[O['leadb'],[r1((x/p-1)*100) for x,p in zip(ra[1],pk)]]; print('old waits',wt[1])
+# ---- the deepest falls: from a week's end at the high to the week it was passed again (the statistician's own way, s2.py)
+def falls(f,v,th=20):
+    out=[];i=0;n=len(f);w=O['w']
+    while i<n:
+        if f[i]<0:
+            pk=max([100]+v[:i]) if i else 100;k=i
+            while k<n and v[k]<pk:k+=1
+            seg=f[i:max(k,i+1)];m=min(seg)
+            if m<=-th: out.append([w[i-1] if i else w[0],w[i+seg.index(m)],w[k] if k<n else None,m])
+            i=max(k,i+1)
+        else:i+=1
+    return out
+g=d('1_growth')['from_1999']; O['own']=falls(g['fall_rule'],g['rule']); own5=falls(g['fall_nifty500'],g['nifty500'])
+DAILY={'2000-03':['2000-03-07','2001-09-17','2005-01-03'],'2020-02':['2020-02-20','2020-03-24','2020-09-14']}
+for r in O['own']:
+    for k,v in DAILY.items():
+        if r[0][:7]==k: r[:3]=v
+    if r[2] and r[2]>'2026-11-30': r[2]='2026-11-30'
+assert len(O['own'])==ap('B2','falls of 20% or more, January rules') and len(own5)==ap('B2','falls of 20% or more, Nifty 500')
+O['nine']=[[f['name'],f['start'],f['end'],f['rule'],f['nifty500']] for f in mo['falls']]
+# ---- names, purchases, lists
+nm=J('names.json'); bu=b('b12_purchases')['rows']; ls=b('b16_lists')['rows']; tr={(t[0],t[4]):t for t in d('3_trades')['trades']}
+codes=sorted({r[0] for r in bu}|{x[0] for r in ls for x in r[2]}|{x for t in tr.values() for x in (t[-1] or [])}); at={c:i for i,c in enumerate(codes)}
+O['names']=[nm[c][0] for c in codes]; O['case']=[[r[0],nm[r[1]][0],*r[2:]] for r in W['eight_cases']]
+rules=['','below 90th place','20% below high','both','below 200-day','left the list']; O['buys']=[]; miss=0
+for r in bu:
+    t=tr.get((r[0],r[1])); miss+=t is None; t=t or [None]*25
+    O['buys'].append([at[r[0]],r[1],r[2] or '',r[3],r[4],rules.index(r[5] or ''),r[6],r[7],r[8],t[15],t[18],[at[x] for x in (t[-1] or [])],t[1] or '',t[2] or ''])
+print('purchases without a trade row',miss)
+O['lists']=[[r[0],r1(r[1]),[[at[x[0]],r1(x[1])] for x in r[2]]] for r in ls]
+# ---- F: what the sentences say
+rate=lambda v,i,j:r1(((v[j]/v[i])**(12/(j-i))-1)*100)
+old=next(s for s in O['sets'] if s['name']=='Until December 2026')['me']
+pr=N['pairs']; ks=['since July 1999','since January 2000','last three years']
+F['jan']=[[pr[k]['rule'],pr[k]['nifty500']] for k in ks]; F['old']=[[rate(old,i,329),pr[k]['nifty500']] for i,k in ((0,ks[0]),(6,ks[1]),(293,ks[2]))]
+same('old',F['old'][0][0],ap('B0','old rules, a year','1999')); same('old3',F['old'][2][0],ap('B0','old rules, a year','2023')); same('jan',F['jan'][0][0],ap('B0','January rules, a year','1999'))
+F['open10']=[N['2000 to 2009']['rule'],N['2000 to 2009']['nifty500'],ap('B7','whole list held equally','',2)]; F['since10']=[N['since 2010']['rule'],N['since 2010']['nifty500']]
+F['mean5']=26.7 # approved.json B13: 20 shares, average of five buying days
+F['open10o']=rate(old,6,126); F['costs']=N['costs']['since 2010']; F['fresh']=[N['same_rules_same_start_end_2009']['page before'],N['same_rules_same_start_end_2009']['here']]
+F['sum']=[[ap('B1','₹ crore from ₹1 lakh, January'),ap('B1','₹ lakh from ₹1 lakh, Nifty 500')],[ap('B9','₹ crore from ₹1 lakh, January'),ap('B9','₹ lakh from ₹1 lakh, Nifty 500')],[ap('B1','₹ crore from ₹1 lakh, old')]]
+F['six']=[ap('B1','January rules, whole change'),ap('B1','Nifty 500, whole change')]
+F['tax']=[ap('B9','January rules after tax'),ap('B9','old rules after tax'),ap('B9','Nifty 500 after tax')]; F['tax10']=[ap('B9','January rules / Nifty 500 / old rules','',i) for i in (0,1,2)]
+F['fall']={'jan':ap('B2','January rules, %','7 March 2000'),'n':ap('B2','Nifty 500, %','21 February 2000'),'old':ap('B2','old rules, deepest'),'months':ap('B2','months from the high until whole'),'since10':[ap('B2','January rules, %','2020'),ap('B2','Nifty 500, %','17 January')],'last':ap('B2','last fall, January'),'lastm':ap('B2','months below the high'),'oldlast':ap('B2','old rules, last fall'),'oldnow':ap('B2','old rules, below'),'oldd':['2000-03-08','2001-09-17','2004-12-28'],'days':[57.5,70.4],'weeks':[ap('B2','weeks of 100','',0),ap('B2','weeks of 100','',1)],'count':[len(O['own']),len(own5)]}
+F['worst']=N['worst_month']; F['run']=N['longest_losing_run']; F['times']=N['times_the_index']; F['gave']=N['gave_up_after_months_behind']['12']; F['ahead']=N['months_ahead']; F['m30']=[N['momentum30']['since August 2020'],N['momentum30']['last three years']]
+F['by_start']=[[int(k),v] for k,v in N['lead_a_year_by_year_of_start_average'].items()]
+F['mk']=[[ap('B6','index rose over 2%' if i==0 else 'index within 2%' if i==1 else 'index fell over 2%','',k) for k in(0,1)] for i in(0,1,2)] if False else [[6.9,6.8,148],[1.9,.1,97],[-5.4,-7.0,84]]
+for r,m in zip(F['mk'],sorted(mo['markets'],key=lambda x:-x['n500'])): same('mk',r[0],m['rule']);same('mk',r[1],m['n500']);assert r[2]==m['months']
+K=[r for r in O['starts'] if r[0]<='2023-11']; F['st']={'n':len(K),'late':[sum(r[1]>12 for r in K),sum(r[2]>12 for r in K)],'long':[max(r[1] for r in K),max(r[2] for r in K)],'lw':[max(K,key=lambda r:r[1])[0],max(K,key=lambda r:r[2])[0]],'behind':ap('B5','starts behind'),'loss':[[76,80,318],[12,32,294],[0,3,270]],'worst':[ro['1y']['worst'],ro['3y']['worst'],ro['5y']['worst']]}
+assert F['st']['late']==[ap('B5','starts below their sum'),ap('B5','the same, Nifty 500')] and F['st']['long']==[ap('B5','longest wait, January'),ap('B5','longest wait, Nifty')]
+for i,k in enumerate(('1y','3y','5y')): assert [sum(x<0 for x in ro[k]['rule']),sum(x<0 for x in ro[k]['n500']),len(ro[k]['rule'])]==F['st']['loss'][i],k
+F['bl']={k:[v['rule'],v['n500']] for k,v in mo['blocks'].items()}
+sold=[r for r in O['buys'] if r[2]]; x=np.array([r[3] for r in sold]); F['buys']={'n':len(sold),'held':len(O['buys'])-len(sold),'won':int((x>0).sum()),'mid':float(np.median(x)),'dbl':int((x>=100).sum()),'lost20':int((x<=-20).sum()),'win':r1(x[x>0].mean()),'loss':r1(x[x<=0].mean()),'days':int(np.median([r[8] for r in sold])),'tenth':ap('B12','from the best tenth'),'wo':[ap('B12','without the best 1 / 5 / 10','',2),ap('B12','without the worst 1 / 5 / 10','',2)]}
+assert F['buys']['n']==ap('B12','purchases sold again') and round(F['buys']['won']/F['buys']['n']*100)==ap('B12','of 100 with a gain') and F['buys']['dbl']==73 and F['buys']['lost20']==158
+F['by']=N['sales_by_line']; od=O['ord'][1:]; busy=[r for r in od if r[1]>=20]; F['ord']={'year':ap('B10','purchases and sales a year'),'mid':ap('B10','orders in the middle month'),'busy':len(busy),'lost':sum(r[4]<0 for r in busy),'avg':[round(-float(np.mean([r[k] for r in busy]))) for k in (4,5)],'late':sum(r[0]>='2013-03' for r in busy),'all':ap('B11','purchases and sales'),'wait':[35,25]}
+assert F['ord']['busy']==16 and F['ord']['lost']==14
+F['div']=N['dividends_since_2010']; F['eq']=[15.5,10.9]; F['fund']=[15.5,15.9]; F['ruler']=N['buying_day_ruler']; F['diff']=679
+F['ch']={'n':len(O['chg']),'worse':sum(c[3]=='worse' for c in O['chg']),'cannot':sum(c[3]=='cannot tell' for c in O['chg']),'pass':sum(c[3]=='passes' for c in O['chg']),'ten':sum(c[4] and c[2]>0 for c in O['chg']),'rest':[sum((not c[4]) and c[2]>0 for c in O['chg']),sum(not c[4] for c in O['chg'])]}
+assert [F['ch'][k] for k in('worse','cannot','pass','ten')]==[33,132,0,3] and F['ch']['rest']==[39,155]
+gaps=[r for r in O['years'] if r[0] not in (1999,2026)]; F['yr']={'whole':len(gaps),'jan':sum(r[2]<r[4] for r in gaps),'old':sum(r[3]<r[4] for r in gaps)}
+F['rows']=json.loads(json.dumps(O['costs'])) and [[c['cost_from_2010_pct'],c['a_year'],c['after_tax'],c['since_2010']] for c in O['costs']]
+O['F']=F; json.dump(O,open('data.json','w'),ensure_ascii=False,separators=(',',':')); print(os.path.getsize('data.json')//1024,'KB'); print(json.dumps(F,ensure_ascii=False)[:3500])

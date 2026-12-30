@@ -1,0 +1,11 @@
+# spoil.py : the check checked. Ten figures are changed in a copy of the page, in ten different places; the check must name every one of them
+import subprocess,json
+src=open('../backtest.html').read();i=src.index('const DATA=')+11;j=src.index('};\n',i)+1;D=json.loads(src[i:j].replace('<\\/','</'));base=open('../tmp/dump.json').read()
+T=[(('F','tax',0),23.9,"'tax-h'"),(('F','jan',1,0),24.6,'three pairs'),(('line',0,700),D['line'][0][700]*1.05,'c-line'),(('depth',0,100),D['depth'][0][100]-3,"'c-fall'"),(('years',10,2),D['years'][10][2]+2,"'c-years'"),(('starts',100,1),D['starts'][100][1]+7,"'c-start'"),(('chg',30,7),D['chg'][30][7]+11,"'odds'"),(('ord',50,1),D['ord'][50][1]+3,"'c-ord orders'"),(('buys',700,3),D['buys'][700][3]+4,"'c-buys'"),(('F','m30',1,0),8.4,"'m30-1'")]
+for p,v,_ in T:
+    o=D
+    for k in p[:-1]:o=o[k]
+    print(p,o[p[-1]],'->',v);o[p[-1]]=v
+open('../tmp/spoilt.html','w').write(src[:i]+json.dumps(D,ensure_ascii=False).replace('</','<\\/')+src[j:])
+subprocess.run(['node','dump.js','../tmp/spoilt.html'],capture_output=True);r=subprocess.run(['python3','check_figures.py','400'],capture_output=True,text=True).stdout;open('../tmp/dump.json','w').write(base)
+f=[w in r for _,_,w in T];print(sum(f),'of',len(T),'found',[t[0] for t,q in zip(T,f) if not q])

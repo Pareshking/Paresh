@@ -1,7 +1,7 @@
 # python recount.py: the statistician's facts for this page with the index and the 200-day average counted again (30 December 2026). Reads ../../ac_statistician/approved.json (unchanged), writes approved.json here; build.js, data.py.txt and check_figures.js read this one.
 # Index: the shares that left and came in stand beside the Nifty Total Market. AC3's count on the shares of the Nifty 500 since 2010 stays: it is about those shares.
 # Average: the record's own (src/engine/exit_watch.py, with_exit_average): every session weighs, at least 30 closes, nothing starts from a first price.
-import json,os,pandas as pd,numpy as np
+import json,os,re,pandas as pd,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));S=os.path.join(H,'../../..');D=os.path.join(S,'data');END='2026-12-24'
 d=json.load(open(os.path.join(H,'../../ac_statistician/approved.json')));A={e['id']:e for e in d['entries']}
 q=lambda x,p=1:float(np.sign(x)*np.floor(abs(x)*10**p+.5+1e-9)/10**p) or 0.0
@@ -29,4 +29,20 @@ for i,k in(('AC4b_sigma','rows'),('AC28_nifty_1000_tonight','stay_least_to_fall_
         if abs(fall(y,first=True)-old)>.11:print('  not the approved figure',i,y,old,round(fall(y,first=True),2))
         new=q(fall(y));assert fall(y)>fall(y,50),y # below both its averages: the 200-day one is always the later
         if new!=q(old):print('  ',i[:4],y,old,'->',new);r['can_fall_to_200_day']=new
+# Places, one count for every list and for every share on it (S371 round, 30 December 2026): a place counts the shares that pass both filters (at most 20% below the one-year high, above the 50-day average) and the list's own shares that are inside the lines, best first. Before, "would come in" and "then in line" carried the rank among all.
+HOLD=pd.read_csv(os.path.join(D,'portfolios/holdings_december_2026.csv'))
+def places(name,pf):
+    t=pd.read_parquet(os.path.join(D,'rankings',name+'.parquet')).sort_values('Rank');near=t['% High']>=-20;own=t.Symbol.isin(HOLD[HOLD.portfolio==pf].symbol)
+    ok=near&(t['Above 50 EMA'].astype(bool)|pd.Series([bool(o) and (fall(s)>=0 or fall(s,50)>=0) for s,o in zip(t.Symbol,own)],index=t.index));return dict(zip(t.Symbol,ok.cumsum()))
+th=lambda n:f"{n}{'th' if 10<n%100<14 else {1:'st',2:'nd',3:'rd'}.get(n%10,'th')}"
+for i,name,pf in(('AC14_first_in_line','total_market_750','total_market'),('AC4b_sigma','total_market_750','total_market'),('AC28_nifty_1000_tonight','nifty_1000','nifty_1000'),('AC29_smaller_companies_tonight','smaller_companies','smaller_companies')):
+    P0=places(name,pf);e=A[i];k0=('rows',) if 'rows' in e['series'] else('stay_least_to_fall_first','would_leave','would_come_in','then_in_line')
+    for k in k0:
+        for r in e['series'][k]:
+            n=int(P0[nm.get(r['company'],r['company'])])
+            if n!=r['place']:
+                print('  ',i[:4],k,r['company'],r['place'],'->',n);assert k in('would_come_in','then_in_line'),(i,k,r)
+                if k=='would_come_in':
+                    w=r['company'].split()[0].title();b=e['sentence'];e['sentence']=re.sub('('+w+r"[^(;,]*\()"+th(r['place'])+r"\)",lambda m:m[1]+th(n)+')',b,count=1);assert b!=e['sentence'],w
+                r['place']=n
 if __name__=='__main__':json.dump(d,open(os.path.join(H,'approved.json'),'w'),ensure_ascii=False)
