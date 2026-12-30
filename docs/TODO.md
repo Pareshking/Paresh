@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-30_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S376.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S377.
 
 ## Now
 
@@ -130,6 +130,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S373 | One 200-day average on every page (told 30 Dec: Ather 52.3% above it on Portfolio, 50.3% by the record) | ITC, Ather, Sai Life read as `with_exit_average` does, on each page | [~] Screener done; Portfolio by 8 Jan |
 | S374 | "Tata Motors (cars)" and "(trucks)" on every page (user, 30 Dec: "TMPV is Car") | A search for Tata Motors shows both | [~] Drawings by 8 Jan |
 | S375 | A very large dividend counts as a fall in the live ranking (told 30 Dec): PTC India 671st, 630th without it; Federal-Mogul Goetze 279th, 217th | Old and new places shown to the user; changed only with a yes (S331) | [ ] Figures from 5 Jan |
+| S376 | Full validation red since 30 Dec, 09:03 (#912): one test did not know NSE's notice on India Glycols; the lists are right | Green on `main` | [~] Test corrected on my branch; merges after 5 Jan, or inside any urgent repair before |
 | S366 | **Configuration leaves the menu; one list of own shares for the site** (user, 30 Dec) | Rules and limits on the Backtest, "count the months otherwise" a fold on the Screener, the old address leads there; shares typed once, tick "I hold it"; [the four decisions](archive/S353_PAGES/four_pages_5_table.md) | [ ] New pages |
 | S359 | A richer stock page (user, 29 Dec) | [All held on a share](archive/S353_PAGES/stock_data_held.md) with its experts before step 4; then a reader for the five other tables on company pages (user: "Yes") | [~] [Page](archive/S353_PAGES/stock_6/notes.md) final 30 Dec. The five tables: from 6 Jan |
 | S360 | Earnings momentum (user, 29 Dec) | [Plan](archive/S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md): shown on stock page and Screener; tested; ranks change only with the user's yes | [~] Plan ready 29 Dec. Shown: S359. Test: after 5 Jan |
