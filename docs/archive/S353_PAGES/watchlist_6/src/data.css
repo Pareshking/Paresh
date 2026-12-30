@@ -11,7 +11,7 @@
 .fall .ground{fill:var(--z4)}.fall .owner{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.fall .owner.dash{stroke-dasharray:9 6}
 .fall .big1{fill:var(--ink);font-size:var(--pic-big);font-weight:var(--w-big);font-stretch:88%}.fall .on4{fill:var(--ink)}
 .sum{padding-block:var(--s5) var(--s7)}.steps{display:grid;margin-block:var(--s3) var(--s4)}
-.steps li{display:grid;align-content:start;gap:.2rem;line-height:1.25;padding-block:.6rem .5rem;border-block-start:1px solid var(--hair)}.steps span{color:var(--ink2)}.steps b{font-size:var(--f-h3);font-weight:var(--w-h2)}.steps li:last-child b{font-size:var(--f-fig)}
+.divi{margin-block-start:var(--s4)}.paid1{min-block-size:4.5em}.steps li{display:grid;align-content:start;gap:.2rem;line-height:1.25;padding-block:.6rem .5rem;border-block-start:1px solid var(--hair)}.steps span{color:var(--ink2)}.steps b{font-size:var(--f-h3);font-weight:var(--w-h2)}.steps li:last-child b{font-size:var(--f-fig)}
 /* the known faults: a line above each, no box */
 .four{display:grid;gap:0 1.5rem}.four button{display:grid;align-content:start;gap:.3rem;text-align:start;border:0;border-block-start:1px solid var(--ink2);background:none;color:var(--ink);padding:.7rem 0 .8rem;cursor:pointer;line-height:1.35;min-inline-size:0}
 .four button:hover{border-block-start-color:var(--ink);box-shadow:inset 0 2px 0 var(--ink)}.four button[aria-pressed=true]{border-block-start-color:var(--ink);box-shadow:inset 0 4px 0 var(--ink)}
@@ -31,6 +31,8 @@
 /* what is known to be wrong with the share one has asked about */
 .known1{margin-block-start:var(--s3);max-inline-size:62rem;line-height:1.45;padding:.7rem 1rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-box);background:color-mix(in srgb,var(--fill) 24%,var(--bg))}
 #hsure{margin-block-start:.9rem}
+/* on a wide screen what is right and how sure that is stand in one line, so that the picture keeps its place on the first screen */
+@media (min-width:75em){.said1{display:grid;grid-template-columns:fit-content(62%) minmax(0,1fr);gap:0 2rem;align-items:baseline}}
 /* the answer: today's price, then the day of the change */
 .now1{font-size:var(--f-lead);font-weight:var(--w-strong);line-height:1.3;margin-block-end:.35rem}.known2>.one{margin-block-start:var(--s2);max-inline-size:60rem}
 .fall.nil{display:grid;align-content:end}.fall.nil>p{background:var(--z4);padding:1.4rem var(--in);block-size:45%;min-block-size:7rem}

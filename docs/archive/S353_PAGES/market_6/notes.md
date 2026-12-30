@@ -69,11 +69,8 @@ The three small strips on the first screen do not answer; each links to the open
 - `?day=missing` keeps the third size picture at 24 December and says so.
 - Not tried: a real phone, Safari, a screen reader. Links to other pages have no target yet.
 
-## Changed after "final" (29 December, 16:20)
-
-One sentence, no figure: under "Do fallen shares come back?" "back" had two meanings. Now "34 in 100 now stand at or above their price of that day", and the note says which picture counts what. Found by the statistician of Indices and Sectors.
-
-**30 December:** opening "Figures" moved the page by 261 px at one spot on the computer; mended in the theme file. 25 and 22 presses, none moves.
-
-**30 December:** profit by quarter with the exception for a tax credit, and industries by the exchange's own list ([what changed](../profit_rule/README.md)).
-The industries carry the same names as on Sectors and Portfolio (Automobiles, Finance, Property, Technology, Household goods, Building materials).
+## Mended on 30 December (S371 to S377; table in `s371/final/market_mended.md`)
+- The market is the Nifty Total Market. Counted again in `count/recount.py` (first on the Nifty 500: it gives the printed figures), written as claims in `src/facts_ntm.json` (`count/facts.py`), taken by `src/data.py` as `FACTS.N`. Build and figures: `bash count/all.sh`; sentences against the count: `count/check_ntm.py`; figures shared with Sectors: `count/pairs_sectors.py`; line lengths against the page before: `count/lines.js`; every view of the breadth picture: `count/views.js`.
+- `breadth()`: 6 months to 3 years the Nifty Total Market, "Since 2009" the Nifty 500 with its own band. On the phone "record day" has a line of its own (14 px).
+- "Above the 200-day average" is the site's count, from 160 closes (coordinator, 30 December: 38, not 37); the five sizes follow it now too.
+- `spoil.sh`: 21 planted; `check_figures.js` sees 18, `check_ntm.py` the other three.

@@ -1,7 +1,10 @@
 """data_guide.json: everything the Guide prints. Sources: studio/data (rankings of 24 December, prices, lists, holidays), the approved file of 29 December (ap), the site's own rules
 (src/engine and src/core/config.py, read, not copied). Counted here and held against the approved figure: the 750 scores from the five windows, 210 that pass, who of the 20 stays, averages, the pair."""
 import json,os,re,sys,numpy as np,pandas as pd; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import names
+import names,count_goon
+DEEP=json.load(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/bt_statistician/approved.json'))['GUIDE']['figures']; assert [round(x[0]) for x in DEEP]==[37,67] and '7 March 2000 to 17 September 2001' in DEEP[1][2] and '9 July 2024 to 23 March 2026' in DEEP[0][2]   # both falls or neither (user, 30 December)
+BM=count_goon.by_month(20,-1); print('by months',BM); assert round(BM['mean'])==54
+B3=[BM]+[count_goon.by_month(20,-k) for k in (2,3)]; UN=[b['under'] for b in B3]; YR=[v[1] for b in B3 for v in b['years']]; print('months under half, ranked on the last evening, one and two earlier',UN,'by year',min(YR),max(YR)); assert all(.28<u/BM['months']<.4 for u in UN) and round(sum(UN)/3/BM['months']*3)==1   # "about one month of three" must hold for all three evenings
 S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; REPO='/home/user/Paresh/'
 ap=json.load(open(S+'four_step4/four_pages_3_statistician_approved.json')); SER=ap['series']; A={a['id']:a for a in ap['approved']}
 LAST=pd.Timestamp('2026-12-24'); f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)+0.0; iso=lambda d:str(pd.Timestamp(d).date())
@@ -62,7 +65,7 @@ cfg=open(REPO+'src/core/config.py').read(); rx=lambda n:float(re.search(r'^'+n+r
 rule=dict(n=20,line=90,high=20,sector=round(rx('DEFAULT_SECTOR_CAP')*100),cost=rx('DEFAULT_TRANSACTION_COST_BPS')/100,fixed=rx('STATUTORY_COST_BPS')/100,parts=list(W.values()),top=15,each=5,since='2026-12-30',old=dict(line=40,last='2026-12-01'),minrank=63,minhigh=126)
 lw=re.search(r'^LW_VERSION = "([^"]+)"',open(REPO+'src/ui/lw_chart.py').read(),re.M).group(1)
 out=dict(to=iso(LAST),co=co,hold=hold,x14=x14,next=nx,itc=itc,pair=pair,sizes=sz,low=low,rule=rule,lw=lw,two=two,smaller=len(SM),
-  dots={**SER['dots_54'],'range':[51,59],'low10':3},empty=[['October 2008',89,'nine tenths'],['March 2020',47,'about half']],three=dict(ranked=1209,only=54),falls=dict(new=A['S8b']['figures']['new'],old=A['S8b']['figures']['old'],start='2024-07',low='2026-03',ostart='2024-10',oback='2026-10'),
+  dots={**SER['dots_54'],'months':BM['months'],'under':UN,'years':[min(YR),max(YR),BM['years'][0][0],BM['years'][-1][0]]},empty=[['October 2008',89,'nine tenths'],['March 2020',47,'about half']],three=dict(ranked=1209,only=54),falls=dict(new=A['S8b']['figures']['new'],old=A['S8b']['figures']['old'],start='2024-07',low='2026-03',ostart='2024-10',oback='2026-10',pair=[[-DEEP[1][0],'July 1999','Nifty 500','2000-03','2001-09'],[-DEEP[0][0],'October 2021','Nifty Total Market','2024-07','2026-03']]),
   record=dict(live=[7.0,live],since='2026-09-30',year=[-27.9,y25],y=2025),usual=dict(week=6,this=3,check=5,top=A['G2']['figures']['by_start']['1-20'] if 'G2' in A else 4,mid=50),
   itcdiv=SER['itc_dividend'],bosch=dict(a=54735,b=3270,k=20,own=19.5),before={'ntm':four,'n500':A['G18']['figures']['n500']},sold=dict(w=[24,64],live=[2,7],mixed=mixed,up=16),usual3=usual3,fell=dict(a='2026-10-07',b='2026-10-23',n=19,cash=.1,least=47),profit=[72,87],twice=dict(upto=upto,name='HDFC Bank',a=allp['HDFCBANK'],b=hp),tax=20.8)
 s=json.dumps(out,ensure_ascii=False,separators=(',',':'),allow_nan=False); open('data_guide.json','w').write(s); print(len(s)//1024,'KB')
