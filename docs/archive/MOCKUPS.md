@@ -18,8 +18,8 @@ Every page is one file that needs nothing else. Its figures are those of the clo
 | [Watchlist](#watchlist) | [1](S353_PAGES/samples/watchlist_sample_1.html), [2](S353_PAGES/samples/watchlist_sample_2.html), [3](S353_PAGES/samples/watchlist_sample_3.html) | [HTML](S353_PAGES/watchlist_6/watchlist.html), [notes](S353_PAGES/watchlist_6/notes.md) | Drawn 30 December, repaired twice; its experts and three new readers see it next |
 | [Data](#data) | [1](S353_PAGES/samples/data_sample_1.html), [2](S353_PAGES/samples/data_sample_2.html), [3](S353_PAGES/samples/data_sample_3.html) | [HTML](S353_PAGES/data_6/data.html), [notes](S353_PAGES/data_6/notes.md) | Drawn 30 December, repaired twice; its experts and three new readers see it next |
 | [Guide](#guide) | [1](S353_PAGES/samples/guide_sample_1.html), [2](S353_PAGES/samples/guide_sample_2.html), [3](S353_PAGES/samples/guide_sample_3.html) | [HTML](S353_PAGES/guide_6/guide.html), [notes](S353_PAGES/guide_6/notes.md) | Drawn 30 December, repaired twice; its experts and three new readers see it next |
+| [Backtest](#backtest) | [1](S353_PAGES/samples/backtest_sample_1.html), [2](S353_PAGES/samples/backtest_sample_2.html), [3](S353_PAGES/samples/backtest_sample_3.html) |  | Three samples drawn 30 December; the user picks |
 | [Configuration](#configuration) | [1](S353_PAGES/samples/configuration_sample_1.html), [2](S353_PAGES/samples/configuration_sample_2.html), [3](S353_PAGES/samples/configuration_sample_3.html) |  | No page of its own in the new look: its rules go to the Backtest, one fold to the Screener (S366) |
-| Backtest | | | Its samples come after the statistician; added here when drawn |
 
 The colours, letters and spacing all pages share: [the theme](S354_THEME/sample.html) (S354).
 
@@ -259,6 +259,23 @@ What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 **Sample 3**: a picture first ([HTML](S353_PAGES/samples/guide_sample_3.html), [notes](S353_PAGES/samples/four_pages_sample_3_notes.md))
 
 <img src="mockups/guide_sample_3_pc.webp" width="460" alt="guide sample 3, computer"> <img src="mockups/guide_sample_3_ph.webp" width="140" alt="guide sample 3, phone">
+
+
+## Backtest
+
+What was taken from which sample: [the mix](S353_PAGES/backtest_4_mix.md).
+
+**Sample 1**: the long line, then its questions ([HTML](S353_PAGES/samples/backtest_sample_1.html), [notes](S353_PAGES/samples/backtest_sample_1_notes.md))
+
+<img src="mockups/backtest_sample_1_pc.webp" width="460" alt="backtest sample 1, computer"> <img src="mockups/backtest_sample_1_ph.webp" width="140" alt="backtest sample 1, phone">
+
+**Sample 2**: the rule as a sentence ([HTML](S353_PAGES/samples/backtest_sample_2.html), [notes](S353_PAGES/samples/backtest_sample_2_notes.md))
+
+<img src="mockups/backtest_sample_2_pc.webp" width="460" alt="backtest sample 2, computer"> <img src="mockups/backtest_sample_2_ph.webp" width="140" alt="backtest sample 2, phone">
+
+**Sample 3**: one picture, many questions ([HTML](S353_PAGES/samples/backtest_sample_3.html), [notes](S353_PAGES/samples/backtest_sample_3_notes.md))
+
+<img src="mockups/backtest_sample_3_pc.webp" width="460" alt="backtest sample 3, computer"> <img src="mockups/backtest_sample_3_ph.webp" width="140" alt="backtest sample 3, phone">
 
 
 ## Configuration
