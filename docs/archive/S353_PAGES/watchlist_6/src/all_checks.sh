@@ -7,7 +7,8 @@ echo "== figures"; python check_figures.py | tail -4; python check_figures.py --
 echo "== width and words"; for p in watchlist data guide; do for w in 320,360 390,430 768,1024 1200,1440; do timeout 110 node check_layout.js $p $w | tail -3 | sed "s/^/$w /"; done; done
 fi
 if [ "$1" != a ]; then
-echo "== putting in a list, and every share opened"; for w in 320 390 1280; do timeout 90 node check_list.js $w | tail -4; done; for w in 390 1280; do timeout 110 node check_every.js $w | tail -4; done
+echo "== putting in a list, and every share opened"; for w in 320 390 1280; do timeout 90 node check_list.js $w | tail -4; done; for w in 390 1280; do timeout 110 node check_every.js $w | tail -4; timeout 118 node check_every.js $w others | tail -4; done
+echo "== lists as brokers give them; a share without a place, the same words on two pages"; timeout 110 node check_paste.js | tail -16; for w in 390 1280; do timeout 110 node check_groups.js $w | tail -4; done; echo "four faults left: $(grep -il "four faults" ../watchlist/watchlist.html ../data/data.html ../guide/guide.html | wc -l)"
 echo "== the eleven searches, and more"; timeout 90 node check_search.js | tail -4
 echo "== every share looked up on Data and Guide"; for w in 390 1280; do timeout 110 node check_any_share.js data '#c-cliff' $w | cut -c1-300; timeout 110 node check_any_share.js guide '#c-sum' $w | cut -c1-300; done
 echo "== changed data"; node check_changed.js | tail -12

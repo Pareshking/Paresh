@@ -24,11 +24,7 @@ assert PL['total_market_750']['ITC']==236 and PL['smaller_companies']['RAYMOND']
 raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','prev_close','high','low','value'],filters=[('date','>=',pd.Timestamp('2026-01-01'))]); raw.date=pd.to_datetime(raw.date)
 OLD={v:k for k,v in names.ren()[0].items()}; raw['s']=raw.symbol.replace({k:v for k,v in names.ren()[0].items()}); raw=raw[raw.s.isin(ALL)&raw.series.isin(['EQ','BE','BZ','RR','IV'])].sort_values(['s','date','value']).drop_duplicates(['s','date'],keep='last'); G={s:g for s,g in raw.groupby('s')}
 def marks(s):
-    r=G[s]; n=0
-    for q in r.iloc[::-1].itertuples():
-        ch=(q.close/q.prev_close-1)*100
-        if q.close<=q.low+1e-9 and min(abs(ch+l) for l in ((2,5,10,20) if q.series in('BE','BZ') else (5,10,20)))<.12: n+=1
-        else: break
+    r=G[s]; n=names.at_limit(r)
     dl=None
     if r.series.iloc[-1] in('BE','BZ'): k=r[r.series=='EQ']; dl=iso(r[r.date>k.date.max()].date.min()) if len(k) else '2026-01-01'
     return n,dl
@@ -67,7 +63,7 @@ for s in ALL:
     nx=[BM.date[s],'results' if BM.results[s]==1 else 'board meeting'] if s in BM.index else 0
     bd,_=bands(p)
     if p.index[0]>pd.Timestamp('2024-12-31'): new2.append(s)   # its usual week is counted since its first day, not over two years
-    sh[s]=[0 if p.index[0]<=y0 else [iso(p.index[0]),f(p.iloc[0]),f(TMI.asof(p.index[0]))],f(p.iloc[-1]),f(e2),f(r.CMP/(1+r['% 50 EMA']/100)),f(hi.max()),iso(hi.idxmax()),0 if b is T else 1,int(r.Rank),int(PL['total_market_750' if b is T else 'smaller_companies'].get(s,0)),0 if r['Rank (-1M)']!=r['Rank (-1M)'] else int(r['Rank (-1M)']),0 if b is T or s not in RK['nifty_1000'].index else int(RK['nifty_1000'].loc[s,'Rank']),sum(1<<i for i,k in enumerate(LISTN) if s in H[k]),n,dl or 0,nx,DUE.get(s,0),LY.get(s,FL.get(s)) or 0,pack(p.reindex(SES,method='ffill').reindex(DAYS)),bd]+([f(p[LAST+pd.Timedelta(days=15)-pd.DateOffset(years=1):].max())] if (LAST-hi.idxmax()).days>=350 else [])
+    sh[s]=[0 if p.index[0]<=y0 else [iso(p.index[0]),f(p.iloc[0]),f(TMI.asof(p.index[0]))],f(p.iloc[-1]),f(e2),f(r.CMP/(1+r['% 50 EMA']/100)),f(hi.max()),iso(hi.idxmax()),0 if b is T else 1,int(r.Rank),int(PL['total_market_750' if b is T else 'smaller_companies'].get(s,0)),0 if r['Rank (-1M)']!=r['Rank (-1M)'] else int(r['Rank (-1M)']),0 if b is T or s not in RK['nifty_1000'].index else int(RK['nifty_1000'].loc[s,'Rank']),sum(1<<i for i,k in enumerate(LISTN) if s in H[k]),list(n) if n[0] else 0,dl or 0,nx,DUE.get(s,0),LY.get(s,FL.get(s)) or 0,pack(p.reindex(SES,method='ffill').reindex(DAYS)),bd]+([f(p[LAST+pd.Timedelta(days=15)-pd.DateOffset(years=1):].max())] if (LAST-hi.idxmax()).days>=350 else [])
 print('from the long file',sum(src.values()),'from the ranking’s own closes',len(src)-sum(src.values()),'; one-year high not the ranking’s by over 0.2%',len(dh),dh[:12])
 # checked against the approved series
 def val(z,d): lo,hi,o=z[17]; i=DAYS.index(d)*3; c=o[i:i+3]; return None if c=='   ' else lo+(AB.index(c[0])*8100+AB.index(c[1])*90+AB.index(c[2]))/728999*((hi-lo) or 1)
@@ -77,20 +73,22 @@ for s,w in W.items():
     assert abs(g('2026-12-17')-w['week'])<.06 and abs(g('2026-11-23')-w['month_from_23_nov'])<.06,(s,)
     assert val(z,pd.Timestamp('2025-12-24')) is None or abs(g('2025-12-24')-w['year'])<.9,(s,g('2025-12-24'),w['year'])
 for s,v in (('TMCV',-5.7),('RATNAVEER',1.8)): assert abs((sh[s][1]/sh[s][2]-1)*100-v)<.06,(s,(sh[s][1]/sh[s][2]-1)*100)
-assert sh['RATNAVEER'][12]==3 and sh['RAYMOND'][13]=='2026-12-11' and sh['ITC'][13]==0,(sh['RATNAVEER'][12],sh['RAYMOND'][13])
+assert sh['RATNAVEER'][12]==[3,2,2] and sh['RAYMOND'][13]=='2026-12-11' and sh['ITC'][13]==0,(sh['RATNAVEER'][12],sh['RAYMOND'][13])
 # the stuck ones day by day, and what changes hands on a usual day: the middle of the last 20 trading days
-ten={}; usual={}
+ten={}; usual={}; crore=lambda v:f(v/1e7,1 if v>=1e7 else 2 if v>=1e5 else 3)   # money traded: rupees in the file, crore on the page, always
 for s in ALL:
     if sh[s][12]:
-        r=G[s].iloc[-10:]; k=sh[s][12]; ten[s]=[dict(d=iso(q.date),c=f(q.close),h=f(q.high),l=f(q.low),v=f(q.value/1e7 if q.value>1e6 else q.value,1),s=i>=len(r)-k) for i,q in enumerate(r.itertuples())]; usual[s]=f((G[s].value.iloc[-20:].median())/1e7,1)
-AP={z['code']:z['days'] for z in SER['stuck_24_dec']}; assert {s:sh[s][12] for s in ten}==AP,(AP,{s:sh[s][12] for s in ten}); app=[dict(d=z['date'],c=z['close'],h=z['high'],l=z['low'],v=z['traded_cr'],s=z['stuck']) for z in SER['ratnaveer_ten_days']]; print('stuck',{s:(sh[s][12],usual[s]) for s in ten},'Ratnaveer approved',A['S2']['figures']['RATNAVEER_usual_day_cr']); assert [q['c'] for q in app]==[q['c'] for q in ten['RATNAVEER']],(app[0],ten['RATNAVEER'][0])
+        r=G[s].iloc[-10:]; k=sh[s][12][0]; ten[s]=[dict(d=iso(q.date),c=f(q.close),h=f(q.high),l=f(q.low),v=crore(q.value),s=i>=len(r)-k) for i,q in enumerate(r.itertuples())]; usual[s]=f((G[s].value.iloc[-20:].median())/1e7,1)
+AP={z['code']:z['days'] for z in SER['stuck_24_dec']}; assert {s:sh[s][12][0] for s in ten}==AP,(AP,{s:sh[s][12] for s in ten}); app=[dict(d=z['date'],c=z['close'],h=z['high'],l=z['low'],v=z['traded_cr'],s=z['stuck']) for z in SER['ratnaveer_ten_days']]; print('stuck',{s:(sh[s][12],usual[s]) for s in ten},'Ratnaveer approved',A['S2']['figures']['RATNAVEER_usual_day_cr']); assert [q['c'] for q in app]==[q['c'] for q in ten['RATNAVEER']],(app[0],ten['RATNAVEER'][0])
 ten['RATNAVEER']=app; usual['RATNAVEER']=A['S2']['figures']['RATNAVEER_usual_day_cr']
 print('delivery only',sum(1 for z in sh.values() if z[13]),'with a date set',sum(1 for z in sh.values() if z[14] or z[15]),'young',sum(1 for z in sh.values() if z[0]),'no usual week',sum(1 for z in sh.values() if z[18][:4]=='    '))
-KD=['split','bonus','rights','demerger','consolidation']; ch=CA[(CA.ex_date>LAST-pd.DateOffset(years=1))&(CA.ex_date<=LAST)&CA.kind.isin(KD)].copy(); ch['s']=ch.symbol.replace(names.ren()[0]); ch=ch[ch.s.isin(ALL)].drop_duplicates(['s','ex_date'])
+# every change of the last year: the days on Data (they reach 24 December), and what the notices hold beside them (under half a point, so not a changed day)
+DD=json.load(open('data_data.json')); KD=['split','bonus','rights','demerger','consolidation']; ch=CA[(CA.ex_date>LAST-pd.DateOffset(years=1))&(CA.ex_date<=LAST)&CA.kind.isin(KD)].copy(); ch['s']=ch.symbol.replace(names.ren()[0]); ch=ch[ch.s.isin(ALL)].drop_duplicates(['s','ex_date'])
+CHD=[[c[1],c[0],c[9],c[3] if ' became ' in c[3] else ''] for c in DD['ch'] if c[0]>iso(LAST-pd.DateOffset(years=1))]; seenc={(c[0],c[1]) for c in CHD}; CHD+=[[r.s,iso(r.ex_date),r.kind,''] for r in ch.itertuples() if (r.s,iso(r.ex_date)) not in seenc]; CHD.sort(key=lambda c:c[1],reverse=True); print('changes in a year',len(CHD),'on Data',len(seenc),CHD[:8]); assert {c[0] for c in CHD}>={'BOSCHLTD','CHOICEIN','SBCL','CCAVENUE'}
 yr=(pd.Series({q:v for q,v in T['12M Return'].dropna().items()})*100>(TMI[LAST]/TMI[y0]-1)*100); ig=lambda d:round((TMI[LAST]/TMI[d]-1)*100,1); print('Nifty Total Market: week',ig('2026-12-17'),'month',ig('2026-11-23'),ig('2026-11-24') if pd.Timestamp('2026-11-24') in TMI.index else 'no trading on 24 November','year',ig(y0)); assert (ig('2026-12-17'),ig('2026-11-23'),ig(y0))==(-1.5,-.4,-.4); print('did better in a year',int(yr.sum()),'of',len(yr))
 assert abs(A['S3']['figures']['quiet_weeks_of_100']['Total Market']-50)<=6
-oth=json.load(open('data_others.json')); small1={s:v[0] for s,v in json.load(open('data_data.json'))['aside'].items() if v[2]<=.5}; print('small ones',small1,'younger than two years',len(new2)); out=dict(new2=new2,small1=small1,to=iso(LAST),visit='2026-12-17',days=[iso(d) for d in DAYS],wk=[DAYS.index(d) for d in WK],ix=[f(TMI[d]) for d in DAYS],s=sh,n0=NS[0],start=['RATNAVEER','TATAMOTORS','SUZLON','RAYMOND','ITC','HDFCBANK','SAILIFE'],hold=['ITC','SAILIFE'],ten=ten,usual=usual,
-  year100=round(float(yr.mean()*100)),tata=dict(typed='TATAMOTORS',name='Tata Motors',date='2025-10-14',before=SER['tata']['before'],day=SER['tata']['date'],into=['TMPV','TMCV']),quiet=A['S3']['figures']['quiet_weeks_of_100'],
-  shares_changed=[[r.s,iso(r.ex_date),r.kind] for r in ch.itertuples()],cal=dict(read='2026-12-28',meet=str(pd.read_csv(D+'events/board_meetings.csv').date.max()),split=max(z['ex_date'] for z in LOG['announced']['rows'] if z.get('status')=='due'),list='2026-12-11'),check='2026-12-30',others=oth)
+oth=json.load(open('data_others.json')); small1={s:v[0] for s,v in DD['aside'].items() if v[2]<=.5}; print('small ones',small1,'younger than two years',len(new2)); out=dict(new2=new2,small1=small1,to=iso(LAST),visit='2026-12-17',days=[iso(d) for d in DAYS],wk=[DAYS.index(d) for d in WK],ix=[f(TMI[d]) for d in DAYS],s=sh,n0=NS[0],start=['RATNAVEER','TATAMOTORS','SUZLON','RAYMOND','ITC','HDFCBANK','SAILIFE'],hold=['ITC','SAILIFE'],ten=ten,usual=usual,
+  year100=round(float(yr.mean()*100)),two={'TATAMOTORS':dict(before=SER['tata']['before'],day=SER['tata']['date']),'HEG':{}},quiet=A['S3']['figures']['quiet_weeks_of_100'],
+  shares_changed=CHD,nth=[sum(q>d for q in SES) for d in DAYS],checked=DD['checked'],quiet20=30,cal=dict(read='2026-12-28',meet=str(pd.read_csv(D+'events/board_meetings.csv').date.max()),split=max(z['ex_date'] for z in LOG['announced']['rows'] if z.get('status')=='due'),list='2026-12-11'),check='2026-12-30',others=oth)
 t=json.dumps(out,ensure_ascii=False,separators=(',',':'),allow_nan=False); open('data_watchlist.json','w').write(t); gap=[s for s,z in sh.items() if not z[0] and '   ' in z[17][2]]; assert not gap,gap; print(len(DAYS),'days',len(WK),'weeks',len(t)//1024,'KB',out['cal'])
 for s in ('RATNAVEER','SUZLON','RAYMOND','ITC','HDFCBANK','TMPV','TMCV','SAILIFE'): z=sh[s]; print(s,z[:17],[ (AB.index(z[18][k])*90+AB.index(z[18][k+1])-1000)/10 for k in (0,2,4*17,4*17+2)] if z[18][:4]!='    ' else None)

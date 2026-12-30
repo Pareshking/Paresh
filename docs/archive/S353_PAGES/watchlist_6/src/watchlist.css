@@ -77,3 +77,5 @@
 .field>#foot{padding-inline:var(--in)}
 .rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
 @media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
+/* on the phone what stands beside a name goes under it at the same edge when the line is full */
+@media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}

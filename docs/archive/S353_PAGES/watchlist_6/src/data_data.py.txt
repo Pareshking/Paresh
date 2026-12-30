@@ -80,13 +80,11 @@ for nm1,F in (('750',T),('405',N)):
             if len(z) and iso(z.index[-1])==iso(F.loc[s,'ATH Date']) and h/z.iloc[-1]>1.01: over[nm1][s]=[f(h),f(w.max()),iso(w.idxmax())]
 print('highs too low',{k:len(v) for k,v in low.items()},'too high',{k:list(v) for k,v in over.items()},'can be compared',can,'higher before 2008',before); assert len(low['750'])==38 and len(over['750'])==4 and len(low['405'])==97 and not over['405'] and can['405']==322
 HV={**low['750'],**low['405'],**over['750']}
-prof=[s for s in ('BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL') if s in ALL]; two=[s for s in ('TRIVENI','VEDL','HEGAM','GENUSPOWER','GUJENERGY') if s in ALL]; assert len(two)==5
+two=[s for s in ('TRIVENI','VEDL','HEGAM','GENUSPOWER','GUJENERGY') if s in ALL]; assert len(two)==5
 N1=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
-best=set(T[T.Rank<=20].index)|set(N[N.Rank<=20].index)|set(N1[N1.Rank<=20].index); touched=set(HV)|set(prof)|set(two)|{'PTC','FMGOETZE'}; intop=sorted(touched&best); print('faults among the best 20 of a list',intop,'shares touched',len(touched))
-QR=pd.read_csv(D+'companies/quarterly_results.csv'); PV={}
-for s in prof:
-    e=QR[QR.symbol==s].sort_values('quarter_end').tail(4).eps.sum(); k=[1/c[8] for c in CH if c[1]==s and c[0]>'2026-11-25']; assert len(k)==1,(s,k); PV[s]=[f(CMP[s]/e,1),f(CMP[s]/e*k[0],1),round(k[0],2)]
-RC=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).astype(float); RC.index=pd.to_datetime(RC.index); y0=LAST-pd.DateOffset(years=1); TV={s:[f(B[s][y0]),f(RC[s][y0])] for s in two}; print('times its profit',PV,'a year ago',TV)
+best=set(T[T.Rank<=20].index)|set(N[N.Rank<=20].index)|set(N1[N1.Rank<=20].index); touched=set(HV)|set(two)|{'PTC','FMGOETZE'}; intop=sorted(touched&best); print('faults among the best 20 of a list',intop,'shares touched',len(touched))
+# the file of profits knows no split since 25 November; the Screener corrects it (62.1 for Bosch there), so it is no fault of today's figures
+RC=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).astype(float); RC.index=pd.to_datetime(RC.index); y0=LAST-pd.DateOffset(years=1); TV={s:[f(B[s][y0]),f(RC[s][y0])] for s in two}; print('a year ago',TV)
 # an offer or a split-off that is not among the changed days, of a share with no other: how much it moved the file the places are counted from, in points of that day
 CA=pd.read_parquet(D+'events/corporate_actions.parquet'); CA=CA[CA.kind.isin(['split','bonus','rights','demerger','consolidation'])&(CA.ex_date>=pd.Timestamp('2024-10-01'))&(CA.ex_date<=LAST)]; HC={c[1] for c in CH}; AS={}
 for r in CA.itertuples():
@@ -127,8 +125,13 @@ def pack2(v):
     lo,hi=np.nanmin(v),np.nanmax(v); r=(hi-lo) or 1; return [f(lo),f(hi),''.join('  ' if x!=x else AB[(k:=round((x-lo)/r*8099))//90]+AB[k%90] for x in v)]
 PE=dict(weeks=[iso(min(d,LAST)) for d in wk.index],ix=[[g.get(k,k)]+pack2(wk[k].to_numpy()) for k in keep])
 HOL=pd.read_csv(D+'events/holidays.csv')
+hl=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','prev_close','high','low','value'],filters=[('date','>=',pd.Timestamp('2026-10-01')),('symbol','in',[z['code'] for z in SER['stuck_24_dec']])]); hl.date=pd.to_datetime(hl.date)
+STK=[]
+for z in SER['stuck_24_dec']:
+    n,k,u=names.at_limit(hl[(hl.symbol==z['code'])&hl.series.isin(['EQ','BE','BZ'])].sort_values('date')); assert n==z['days'],(z,n); STK.append([z['code'],nm(z['code']),n,u,k])
+print('days at the limit, at one price, the last at one price',STK)
 out=dict(to=iso(LAST),ses=[iso(d) for d in SES],same=same+(1 if 0 else 0),of=len(CMP),ranked750=len(T),inlist=len(tm),notranked=[extra,'not listed yet'],synced=meta['timestamp'][:19],co=CO,ch=CH,rows=RW,checked=an['checked'],events=[[e['date'],e['symbol'],f(e['move']*100,1),'split/bonus'==e['kind'],e['prev_close'],e['close'],RL[i],names.nm(REN.get(e['symbol'],e['symbol'])) if REN.get(e['symbol'],e['symbol']) in names.A.index else e['symbol']] for i,e in enumerate(EV)],rule_now=an['rule_now'],
-  aside=AS,others=json.load(open(S+'work/small_pages/src/data_others.json')),intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV,prof=prof,pv=PV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=[[z['code'],nm(z['code']),z['days'],z['one_price_all_day']] for z in SER['stuck_24_dec']],
+  aside=AS,others=json.load(open(S+'work/small_pages/src/data_others.json')),intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=STK,pay=dict(n=570,over3=53),
   ages=dict(looked='2026-12-28',quarter='2026-09-30',results=746,profit='2026-11-25'),hol=sorted(d for d in HOL.date if '2026-12-20'<d<'2027-03-01'),lines=dict(m=SER['members_then_and_now']['members_of_the_time'],t=SER['members_then_and_now']['todays_members'],d=[x[:7] for x in SER['members_then_and_now']['dates']]),time=SER['time_line'],tata=SER['tata'],itcdiv=SER['itc_dividend'])
 json.dump(out,open(S+'work/small_pages/src/data_data.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(json.dumps(v))//1024 for k,v in out.items() if len(json.dumps(v))>3000}); [print(r) for r in RW]; print(FI[:4],PE['ix'][0][:3])
