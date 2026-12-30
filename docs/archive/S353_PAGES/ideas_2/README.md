@@ -35,3 +35,19 @@ Eleven ideas went through [the statistician](statistician.md); with what three n
 **One count for price to profit of a middle company:** losses count as the dearest (37 for the 750, 53 for healthcare). The Stock page's 51 leaves loss-makers out and follows; the Dashboard's "87 against 31" is as filed and follows with its next build.
 
 **Faults the readers found, mended with the drawing (no vote needed):** Market: two equal black dots in the key of the money picture; "about 4% a year" says why (the money goes in month by month); the line that the older years are the Nifty 500's stands beside the headline. Indices: "Twelve of 24" and a button "Four of the 24" that shows four others; "each column has its own scale" before the table, not after. Sectors: "ahead: 6 months and 1"; three nameless thin lines on the map. Actions: "to the right: less room" is not true inside the widest cell. Stock page: "Another rule was in force before 30 December" on a page of the 24th; "went into plant".
+
+# The vote on the Backtest page (31 December 2026, 04:30 IST)
+
+Nine lines ([ballot](ballot_backtest.md)) after [the statistician's third count](../final_round/backtest_statistician_3.md). Voters: [quant](bt_quant.md), [fund manager](bt_fund_manager.md), [investor](bt_investor.md), [data scientist](bt_data_scientist.md). The last two were told two facts the first two had found missing (T4's yardstick, T5's years), no votes. In: three of four; three of four for "open or folded" means folded. **Drawn as a proposal; nothing counts before the user's yes.**
+
+| # | Words, as the four corrected them | Votes | Result |
+|---|---|---|---|
+| T1 | "At ₹1 crore at every date, an order was over a tenth of a normal day's trade in 35 of 100 cases before 2010, in none since 2020. Money grown with the rule: 11 since 2020." | 4 folded | **In, folded:** first line of "Could these shares really be bought and sold?" |
+| T2 | "Losses come in runs. At worst, May to November 2008: 46 of 50 shares sold had lost money; chance alone gives about 35." The second run (37 of 51) stays out: shuffled sales give the same | 2 open, 2 folded | **In, folded,** beside "about half win" |
+| T3 | "Against all 500 shares held equally the rule was ahead in 82 of 100 reshuffled pasts before 2010 (not clear), in all 100 since. But it was chosen on the years since 2010." | 2 open, 2 folded | **In, folded,** with the other yardsticks |
+| T4 | "Our own alarm, the three-year lead over all 500 shares held equally, would have rung from April 2025 to August 2026. Now it is quiet, but that lead is about nil. With nothing wrong it rings in 3 of 10 five-year spans." | 2 open, 1 folded, 1 no | **In, folded,** in "Does it still work?" |
+| T5 | "Luck alone would usually lift the best of 2,000 worthless rules like ours to about 16% a year since 2010, seldom over 23%; this rule made 23.4%. Other kinds of rules were tried too." Never "so it was not luck" | 1 open, 2 folded, 1 no | **In, folded,** beside the ten thousand tries |
+| T6 | The empty fold "What if January's list had been left alone?" goes; one link to Portfolio, which has it with figures (V15) | 4 yes | **To the user:** it stands in the approved content |
+| T7 | Take away "Is there a month that is always good?" | 2 yes, 2 no | **Stays, folded** |
+| T8 | The striped band in the tool | 3 for taking band and sentences away, 1 for the sentences only | **To the user:** he approved the band. The range by buying day (25.7 to 28.3%) stays at the falls either way |
+| T9 | "A fall by half came twice in 27 years; nobody can say how soon again." | 2 yes, 2 no | **Out:** the first screen prints both falls already |
