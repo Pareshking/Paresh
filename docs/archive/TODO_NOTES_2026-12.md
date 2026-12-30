@@ -555,3 +555,5 @@ How it stands that day: the Backtest already takes out payouts of 10% or more (`
 ## 30 December 2026, cut from TODO rows to keep the size
 - S360, user, 29 Dec: "rank stocks based on latest Quarter". S361: Market part approved 29 Dec, on the final page.
 - S353, user, 30 Dec: "yes to all five, go with your recommendations and continue": Indices final, Sectors final, the stock page table with its corrections on 7 January, the Screener mix, the mix of the four small pages.
+
+S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "find out best 3 candidate for running strategy live"; no rank, record or book changed; `SHADOWS`, `tests/test_shadow_books.py`; a dry run passed the freeze path.
