@@ -84,3 +84,19 @@ All filled by code (`stock.js` with `rules.py`); typed are only the words around
 | Where ₹100 goes (`HUNDRED`) | Bayer: keeps ₹12, picture ₹12 | wear, tax, what is kept: each rounded for itself; running costs take the rest | loss: the first three in minus; rest as before |
 | Can I sell? (`limitedLine`, behind `s12`) | The exchange has limited its trading since 14 May: every trade must be delivered, so it cannot be bought and sold on the same day. | the exchange's daily file: series BE or BZ on the last day, and the first day of that run | not limited: no line · longer than eleven months: with the year · stuck: the band says more, the line stays |
 | State `?state=limited` | STL Tech, real: every sentence from `states.py` (`words()`) | as the other states | also new there: "from a loss" at a bar whose year before was a loss; "none passes" when no share of a sector passes |
+
+## After the vote (31 December 2026; V4, V7, V18, V19, V20, one count)
+Figures come from `studies.json` (`studies.py`, once a year), `rules.middle_times` and `twoProfits()` in `stock.js`. Typed are only the words around them.
+
+| Where | Words | Hangs on | Opposite · none · all |
+|---|---|---|---|
+| Deepest fall, last line (`twice`) | Of 100 shares that had doubled in a year, 51 stood higher a year later, of all shares 50. But 65 once fell 30% from a later high, of all 56. Nifty 500 since 2010. | up 100% or more in twelve months, and a share of the 750 | under 100%, or in the list of 405 only: no line · "But" is typed: should the 65 ever lie under the 56, it becomes "And only x once fell" |
+| Back at the high (`backfold`) | 40 in 100 were back within a year; of all shares, 43 rose as much. · That is no gain of the fall | 20 to 30% below the high | other depths: no fold · typed: should the 40 ever lie above the 43, "That is no gain of the fall" goes |
+| First picture of results (`CHECKED` in `stock.js`) | Figures before March 2026 are not yet checked against annual reports. | the check of the annual reports; stands with the first company figure shown | all checked: goes · every file missing: no line |
+| Last quarter, twice (`h6`, `s6`, `l2`) | Profit a share: 30% more without other income, 15% as filed. | the last quarter and its twin, both ways; within 2% "about the same" | "less" · from or to a loss · under ₹20 crore in rupees · bank: as filed only · not compared: "In all ₹x crore after y, spread over more shares" |
+| Same place, still typed | Ratnaveer: the tax sentence (`s6x`). Manipal: "Its only result since the listing." (`l2x`) | tax of both quarters; number of results | taxes within 5 points: goes · second result: goes |
+| Question 1 (`s1`) | We have no data on news or orders and do not know why it moved. | fixed, until such data comes | - |
+| Owners (`s11`) | We have no data on pledged shares. | fixed, until such data comes | - |
+| Middle company (`l3`, `h8b`) | code: the middle one of the sector, a loss as the dearest | fewer than 8 in the sector: leave out | - |
+| Money (`k4`, `s9`) | It spent more than came in · It needs a seventh for itself · a company that is building can | into buildings and machines against what came in, three years | as before |
+| How the price picture is read, stepped edge | This rule begins on 30 December 2026; until then the test sells by another. | the page's day before the 30th | after it: "Another rule was in force before 30 December 2026"; goes in January 2027 |

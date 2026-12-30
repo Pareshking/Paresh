@@ -1,13 +1,13 @@
 # The vote on the six pages finished first (31 December 2026, 04:25 IST; S371, check 5)
 
-Eleven ideas went through [the statistician](statistician.md); with what three new readers stumbled over they made 27 lines ([ballot](ballot_six.md)). Voters, each alone: [fund manager](six_fund_manager.md), [strategist](six_strategist.md), [data scientist](six_data_scientist.md), [data expert](six_data_expert.md) (saw two lines on V12 by accident, after her own vote). In: three of four. **Drawn on a copy of the pages; nothing counts before the user's yes.**
+Eleven ideas went through [the statistician](statistician.md); with what three new readers stumbled over they made 27 lines ([ballot](ballot_six.md)). Voters, each alone: [fund manager](six_fund_manager.md), [strategist](six_strategist.md), [data scientist](six_data_scientist.md), [data expert](six_data_expert.md) (saw two lines on V12 by accident, after her own vote). In: three of four. **Drawn on a copy of the pages; nothing counts before the user's yes.** The copies: `../<page>_7/`; the approved pages stay in `../<page>_6/`. What was drawn, with lengths and weak points: `<page>_vote_drawn.md` here.
 
 | # | Page | Words or change, as the four corrected them | Votes | Result |
 |---|---|---|---|---|
 | V1 | Actions | "When the 20% line sends a share out, the middle one is already 24% below its high, one in six 30% or more. Below its high, not below what you paid." | 4 yes | **In** |
 | V2 | Indices | "The middle one of the 750 companies costs 37 times a year's profit without other income; all together, by the same count, 24." | 2 yes, 2 folded | **In, folded** ("How it is counted"): open it would be a third price beside the exchange's 22.2 |
 | V3 | Sectors | The middle company's price for profit | 1 yes, 2 folded, 1 no | **In, folded:** in a sector's opened row only, never a column one can sort; with "sectors differ always; low is not cheap" |
-| V4 | Stock page | Where a share doubled in a year: "Of 100 such shares 51 stood higher a year later, of others 50. But 65 once fell 30% from a later high, of others 56." | 4 yes | **In** |
+| V4 | Stock page | Where a share doubled in a year: "Of 100 such shares 51 stood higher a year later, of all shares 50. But 65 once fell 30% from a later high, of all 56." (drawn as "of all shares 50": both counts hold every share of those days; the others alone: 48 and 54) | 4 yes | **In** |
 | V5 | Market | "Of ₹100 in the 750, counted by the shares that trade, ₹53 is the Nifty 50, ₹4 the 250 micro companies (24 December)." Portfolio's 16% becomes 15, the Dashboard's 45 becomes 53 | 3 yes, 1 folded | **In** |
 | V6 | Portfolio | What the 20 cost: about 90 times | 3 folded, 1 no | **Left out, my proposal:** too rough (57 to 121), and the Dashboard says it already |
 | V7 | Market, Stock page | Beside "40 of 100 were back within a year": "of all shares, 43 rose as much". After falls of 20 to 30% | 4 yes | **In** |

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sai Life Sciences: one share, five questions</title>
+<meta name="description" content="One company in five questions: how is it doing, what does it earn, what is paid for it, is the money there, who else holds it.">
+<meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#share">Skip to the first part</a>
+<p id="say" class="vh" role="status"></p>
+
+<div class="pv"><div class="pv-in"><fieldset><legend class="vh">Which company to show in this preview</legend><div class="seg">
+        <label><input type="radio" name="co" value="SAILIFE" checked><span>Sai Life</span></label>
+        <label><input type="radio" name="co" value="ITC"><span>ITC</span></label>
+        <label><input type="radio" name="co" value="RATNAVEER"><span>Ratnaveer</span></label>
+      </div></fieldset><p><b class="ex">Preview</b> <span class="wide">One page, three companies. This switch is not part of it.</span></p></div></div>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <nav class="site" id="site" aria-label="Site">
+      <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Stock</button>
+      <ul id="menu" class="menu" popover="auto">
+        <li><a href="#share">Dashboard</a></li><li><a href="#share">Actions</a></li><li><a href="#share" aria-current=page>Screener</a></li><li><a href="#share">Portfolio</a></li><li><a href="#share">Market</a></li><li><a href="#share">Indices</a></li><li><a href="#share">Sectors</a></li><li><a href="#share">Watchlist</a></li><li><a href="#share">Backtest</a></li><li><a href="#share">Data</a></li><li><a href="#share">Guide</a></li>
+      </ul>
+    </nav>
+    <div class="pick acts">
+      <a class="on-link" href="#share"><svg class="ic"><use href="#i-left"/></svg>Screener</a>
+      <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to watchlist</span><span class="on">On your watchlist</span></button>
+      <button class="act" type="button" popovertarget="moreof" aria-controls="moreof">More</button>
+      <div id="moreof" class="moreof" popover="auto"><a href="#share">Copy a short link</a><a href="#share">Its chart on another site</a></div>
+    </div>
+    <!-- at most four tabs; the first link is .tab-a's, the second .tab-b's, and so on -->
+    <nav class="stops" id="stops" aria-label="Parts of this page">
+      <a href="#share" aria-current="true"><b>Price</b></a>
+      <a href="#profit"><b>Profit</b></a>
+      <a href="#money"><b>Money</b></a>
+      <a href="#owners"><b>Owners</b></a>
+    </nav>
+    <p class="asof"><a href="#ages"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Thu 24 Dec<span class="wide"> 2026</span></b></a></p>
+  </div>
+</header>
+
+<main>
+<!-- ============ the first screen: name, price, the rule line, five answers ============ -->
+<div class="tab-a">
+<section id="share" class="zone z1" tabindex="-1" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="box stuck" id="stuck" hidden><svg class="ic"><use href="#i-care"/></svg><div><p data-t="band"></p></div></div>
+    <div class="lead-band">
+      <p class="kick codes" data-t="kick"></p>
+      <h1 id="h1" data-t="h1"></h1>
+      <div class="tworows"><p class="intro" data-t="intro"></p>
+      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="#share">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
+    </div>
+  </div>
+  <nav class="fiveband" id="answers" aria-label="Five questions and their answers"><div class="wrap"><ol class="five">
+    <li><a href="#life"><span class="fq"><i>1</i>How is it doing?</span><b class="fk" data-t="k1"></b><span class="fl" data-t="l1"></span><span class="fm plot" id="m1" aria-hidden="true"></span></a></li>
+    <li><a href="#hundred" data-q2><span class="fq"><i>2</i>What does it earn?</span><b class="fk" data-t="k2"></b><span class="fl" data-t="l2"></span><span class="fm plot" id="m2" aria-hidden="true"></span></a></li>
+    <li><a href="#paid"><span class="fq"><i>3</i>What is paid for it?</span><b class="fk" data-t="k3"></b><span class="fl" data-t="l3"></span><span class="fm plot" id="m3" aria-hidden="true"></span></a></li>
+    <li><a href="#money"><span class="fq"><i>4</i>Is the money there?</span><b class="fk" data-t="k4"></b><span class="fl" data-t="l4"></span><span class="fm plot" id="m4" aria-hidden="true"></span></a></li>
+    <li><a href="#owners"><span class="fq"><i>5</i>Who holds it, can I sell?</span><b class="fk" data-t="k5"></b><span class="fl" data-t="l5"></span><span class="fm plot" id="m5" aria-hidden="true"></span></a></li>
+  </ol></div></nav>
+  <div class="wrap">
+    <div class="part across" id="life">
+      <h2 class="big"><span class="ask-no"><i>1</i>How is it doing? </span><span data-t="h1a"></span></h2>
+      <p class="say one" data-t="s1"></p>
+      <div class="picks">
+        <fieldset class="chips span"><legend class="vh">How far back the line goes</legend>
+          <label><input type="radio" name="span" value="365" checked><span>1 year</span></label>
+          <label><input type="radio" name="span" value="1096"><span>3 years</span></label>
+          <label><input type="radio" name="span" value="1826"><span>5 years</span></label>
+          <label><input type="radio" name="span" value="all"><span data-t="spanall"></span></label>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</section>
+
+<figure id="c-life" class="viz land"></figure>
+
+<section id="own" class="zone deep" aria-label="The rest of the first question">
+  <div class="wrap">
+    <div class="after">
+        <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
+          <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
+          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;line</i></span></label>
+          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
+          <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
+        </fieldset>
+      <p class="openres"><a class="on-link" href="#c-quarters" id="openres"></a></p>
+    </div>
+    <ol class="notes" id="notes"></ol>
+    <div class="part">
+      <h2 class="big2" data-t="h3"></h2>
+      <p class="say one" data-t="s3"></p>
+      <figure id="c-three" class="viz pic"></figure>
+      <dl class="facts two" data-t="falls"></dl>
+      <p class="say" data-t="twice"></p>
+    </div>
+    <div class="part" id="placepart">
+      <h2 class="big2" data-t="h5"></h2>
+      <p class="say one" data-t="s5"></p>
+      <figure id="c-place" class="viz pic"></figure>
+      <p class="say" data-t="lasts"></p>
+      <p class="out" data-t="seclinks"></p>
+    </div>
+    <div class="folds">
+      <details class="ask " id="rulefold"><summary><b>The test’s rules for it</b><span data-t="rulehead"></span></summary><div class="more"><div data-t="rules"></div></div></details>
+      <details class="ask " id="madefold"><summary><b>How its place is made</b><span data-t="madehead"></span></summary><div class="more"><div data-t="made"></div></div></details>
+      <details class="ask " id="backfold"><summary><b>What became of shares that far below their high?</b><span data-t="backhead"></span></summary><div class="more"><p class="say" data-t="back"></p></div></details>
+    </div>
+    <nav class="onward" aria-label="On from here"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#hundred" data-q2><span class="wide">Next:</span> What does it earn? <svg class="ic"><use href="#i-down"/></svg></a></nav>
+  </div>
+</section>
+</div>
+
+<!-- ============ what it earns: ₹100 of its sales run from the dark into the light ============ -->
+<div class="tab-b" id="profit">
+<section class="zone deep join" id="hundred" tabindex="-1" aria-labelledby="h-hundred">
+  <div class="wrap">
+    <div class="part across">
+      <h2 id="h-hundred" class="big"><span class="ask-no"><i>2</i>What does it earn? </span><span data-t="h2"></span></h2>
+      <p class="say one" data-t="s2"></p>
+    </div>
+  </div>
+</section>
+<figure id="c-hundred" class="viz pour night"></figure>
+<section class="zone z1 earns" aria-label="Its results">
+  <div class="wrap">
+    <div class="part" id="result">
+      <h2 class="big2"><span data-t="q2b"></span><span data-t="h6"></span></h2>
+      <p class="say one" data-t="s6"></p>
+      <figure id="c-steps" class="viz pic"></figure>
+      <dl class="when" data-t="when"></dl>
+    </div>
+    <div class="part across" id="pairs">
+      <h2 class="big" data-t="h7"></h2>
+      <p class="say one" data-t="s7"></p>
+      <div class="pic stack">
+        <div class="picks">
+          <fieldset class="chips" id="byset"><legend class="vh">Quarters or years</legend>
+            <label><input type="radio" name="by" value="q" checked><span>By quarter</span></label>
+            <label><input type="radio" name="by" value="y"><span>By year</span></label>
+          </fieldset>
+          <fieldset class="chips"><legend class="vh">What to count</legend>
+            <label><input type="radio" name="what" value="share" checked><span>A share</span></label>
+            <label><input type="radio" name="what" value="net"><span>Profit</span></label>
+            <label><input type="radio" name="what" value="sales"><span data-t="salesword"></span></label>
+            <label id="mchip"><input type="radio" name="what" value="m"><span>Of ₹100</span></label>
+          </fieldset>
+        </div>
+        <h3 class="q" data-t="what"></h3>
+        <figure id="c-quarters" class="viz"></figure>
+      </div>
+    </div>
+    <div class="part" id="partsof" hidden>
+      <h2 class="big2">82 of each ₹100 it earned came from cigarettes.</h2>
+      <p class="say one">Year to March 2026. In July to September 2026 it was 72.</p>
+      <figure id="c-parts" class="viz pic"></figure>
+    </div>
+    <div class="folds">
+      <details class="ask " id="rdfold"><summary><b>What did the price do after each result?</b><span data-t="rdhead"></span></summary><div class="more"><figure id="c-rd" class="viz"></figure></div></details>
+      <details class="ask " id="rocfold"><summary><b>What does it earn on each ₹100 in the business?</b><span data-t="rochead"></span></summary><div class="more"><p class="say" data-t="roc"></p></div></details>
+    </div>
+    <nav class="onward" aria-label="On from here"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#paid"><span class="wide">Next:</span> What is paid for it? <svg class="ic"><use href="#i-down"/></svg></a></nav>
+  </div>
+</section>
+
+<!-- ============ what is paid for it ============ -->
+<section id="paid" class="zone z2" tabindex="-1" aria-labelledby="h-paid">
+  <div class="wrap">
+    <div class="part" id="paidpart">
+      <h2 id="h-paid" class="big2"><span class="ask-no"><i>3</i>What is paid for it? </span><span data-t="h8"></span></h2>
+      <p class="say one" data-t="s8"></p>
+      <figure id="c-area" class="viz pic"></figure>
+      <p class="say" data-t="divi"></p>
+      <p class="fine" data-t="small"></p>
+    </div>
+    <div class="part" id="timespart">
+      <h2 class="big2" data-t="h8b"></h2>
+      <p class="say one" data-t="s8b"></p>
+      <figure id="c-times" class="viz pic"></figure>
+    </div>
+    <nav class="onward" aria-label="On from here"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#money"><span class="wide">Next:</span> Is the money there? <svg class="ic"><use href="#i-down"/></svg></a></nav>
+  </div>
+</section>
+</div>
+
+<!-- ============ the money ============ -->
+<section id="money" class="zone z2 tab-c" tabindex="-1" aria-labelledby="h-money">
+  <div class="wrap">
+    <div class="part" id="moneypart">
+      <h2 id="h-money" class="big2"><span class="ask-no"><i>4</i>Is the money there? </span><span data-t="h9"></span></h2>
+      <p class="say one" data-t="s9"></p>
+      <figure id="c-money" class="viz pic"></figure>
+      <p class="say" data-t="lend"></p>
+      <dl class="when" data-t="bank"></dl>
+    </div>
+    <div class="folds" id="moneyfolds">
+      <details class="ask " id="cashfold"><summary><b>Year by year</b><span data-t="cashhead"></span></summary><div class="more"><figure id="c-cash" class="viz"></figure></div></details>
+      <details class="ask " id="lendfold"><summary><b>What its lenders took of each ₹100</b><span data-t="lendhead"></span></summary><div class="more"><figure id="c-lend" class="viz"></figure></div></details>
+    </div>
+    <nav class="onward" aria-label="On from here"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#owners"><span class="wide">Next:</span> Who holds it? <svg class="ic"><use href="#i-down"/></svg></a></nav>
+  </div>
+</section>
+
+<!-- ============ who holds it, and how much is traded ============ -->
+<section id="owners" class="zone z3 tab-d" tabindex="-1" aria-labelledby="h-owners">
+  <div id="sellslot"></div>
+  <div id="holds">
+    <div class="wrap"><div class="part across">
+      <h2 id="h-owners" class="big"><span data-t="q5"></span><span data-t="h11"></span></h2>
+      <p class="say one" data-t="s11"></p>
+    </div></div>
+    <figure id="c-own" class="viz crowd"></figure>
+  </div>
+  <div class="wrap" id="traded"><div class="part">
+      <h2 class="big2"><span data-t="q5b"></span><span data-t="h12"></span></h2>
+      <p class="say one" data-t="s12"></p>
+      <figure id="c-tr" class="viz pic"></figure>
+      <p class="say" data-t="t1"></p>
+  </div></div>
+  <div class="wrap">
+    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#share">The Screener <svg class="ic"><use href="#i-right"/></svg></a></nav>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="ftop">
+      <details class="look" id="ages"><summary><b>How old each figure is</b> <span><span data-t="agesum">Prices of 24 December, profit to September.</span></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td data-t="agpx"></td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody></table></div></details>
+      <details class="look" id="kinds"><summary><b>How each kind of result is drawn</b> <span>Orange: on our list. Blue: the market.</span></summary><div class="more"><h2 class="h3 deskhead">How each kind of result is drawn</h2>
+      <ul class="kinds">
+        <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
+        <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
+        <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
+        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
+      </ul></div></details>
+    </div>
+    <p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink);stroke-width:1.5"/></pattern><pattern id="hato" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink);stroke-width:1.5;stroke-opacity:.5"/></pattern></defs>
+  <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<noscript><p>This page draws its figures with JavaScript. Please turn it on.</p></noscript>
+<script>/*JS*/</script>
+</body>
+</html>

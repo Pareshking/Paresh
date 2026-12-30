@@ -1,0 +1,9 @@
+"""Weekly place of Kotak Mahindra Bank among those that pass: the statistician's own code (stock_step5/work/place.py), one more share. Only for ?state=bank."""
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'/tmp/claude-0/s/737984279691/scratchpad/studio/stock_step5/work')
+from place import *
+import csv
+ds=[r['date'] for r in csv.DictReader(open(O+'series/place_among_passing_weekly.csv'))]; out=[]
+for d in ds:
+    t=score(pd.Timestamp(d),list(on(TM,pd.Timestamp(d)))); x=t.loc['KOTAKBANK']; s=t.loc['SAILIFE']
+    out.append([d,None if x.q!=x.q else int(x.q),int(t.buyable.sum()),None if s.q!=s.q else int(s.q),'' if x.buyable else 'below its 50-day average' if x.near else 'over 20% under its one-year high' if x.a50 else 'both'])
+csv.writer(open('kotak_place.csv','w')).writerows([['date','place','passing','sai_check','why']]+out); print(out[-4:],len(out))
