@@ -15,9 +15,9 @@ Every page is one file that needs nothing else. Its figures are those of the clo
 | [Sectors](#sectors) | [1](S353_PAGES/samples/sectors_sample_1.html), [2](S353_PAGES/samples/sectors_sample_2.html), [3](S353_PAGES/samples/sectors_sample_3.html) | [HTML](S353_PAGES/sectors_6/sectors.html), [notes](S353_PAGES/sectors_6/notes.md) | **Final** 30 December |
 | [Stock page](#stock-page) | [1](S353_PAGES/samples/stock_sample_1.html), [2](S353_PAGES/samples/stock_sample_2.html), [3](S353_PAGES/samples/stock_sample_3.html) | [HTML](S353_PAGES/stock_6/stock.html), [notes](S353_PAGES/stock_6/notes.md) | **Final** 30 December |
 | [Screener](#screener) | [1](S353_PAGES/samples/screener_sample_1.html), [2](S353_PAGES/samples/screener_sample_2.html), [3](S353_PAGES/samples/screener_sample_3.html) | [HTML](S353_PAGES/screener_6/screener.html), [notes](S353_PAGES/screener_6/notes.md) | Drawn 30 December, being checked |
-| [Watchlist](#watchlist) | [1](S353_PAGES/samples/watchlist_sample_1.html), [2](S353_PAGES/samples/watchlist_sample_2.html), [3](S353_PAGES/samples/watchlist_sample_3.html) |  | Being drawn |
-| [Data](#data) | [1](S353_PAGES/samples/data_sample_1.html), [2](S353_PAGES/samples/data_sample_2.html), [3](S353_PAGES/samples/data_sample_3.html) |  | Being drawn |
-| [Guide](#guide) | [1](S353_PAGES/samples/guide_sample_1.html), [2](S353_PAGES/samples/guide_sample_2.html), [3](S353_PAGES/samples/guide_sample_3.html) |  | Being drawn |
+| [Watchlist](#watchlist) | [1](S353_PAGES/samples/watchlist_sample_1.html), [2](S353_PAGES/samples/watchlist_sample_2.html), [3](S353_PAGES/samples/watchlist_sample_3.html) | [HTML](S353_PAGES/watchlist_6/watchlist.html), [notes](S353_PAGES/watchlist_6/notes.md) | Drawn 30 December, being checked |
+| [Data](#data) | [1](S353_PAGES/samples/data_sample_1.html), [2](S353_PAGES/samples/data_sample_2.html), [3](S353_PAGES/samples/data_sample_3.html) | [HTML](S353_PAGES/data_6/data.html), [notes](S353_PAGES/data_6/notes.md) | Drawn 30 December, being checked |
+| [Guide](#guide) | [1](S353_PAGES/samples/guide_sample_1.html), [2](S353_PAGES/samples/guide_sample_2.html), [3](S353_PAGES/samples/guide_sample_3.html) | [HTML](S353_PAGES/guide_6/guide.html), [notes](S353_PAGES/guide_6/notes.md) | Drawn 30 December, being checked |
 | [Configuration](#configuration) | [1](S353_PAGES/samples/configuration_sample_1.html), [2](S353_PAGES/samples/configuration_sample_2.html), [3](S353_PAGES/samples/configuration_sample_3.html) |  | No page of its own in the new look: its rules go to the Backtest, one fold to the Screener (S366) |
 | Backtest | | | Its samples come after the statistician; added here when drawn |
 
@@ -200,6 +200,10 @@ What was taken from which sample: [the mix](S353_PAGES/screener_4_mix.md).
 
 ## Watchlist
 
+**The page.** Whole page: [computer](mockups/watchlist_final_pc_full.webp), [phone](mockups/watchlist_final_ph_full.webp).
+
+<img src="mockups/watchlist_final_pc.webp" width="620" alt="watchlist final, computer"> <img src="mockups/watchlist_final_ph.webp" width="190" alt="watchlist final, phone">
+
 What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 
 **Sample 1**: one answer first ([HTML](S353_PAGES/samples/watchlist_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
@@ -217,6 +221,10 @@ What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 
 ## Data
 
+**The page.** Whole page: [computer](mockups/data_final_pc_full.webp), [phone](mockups/data_final_ph_full.webp).
+
+<img src="mockups/data_final_pc.webp" width="620" alt="data final, computer"> <img src="mockups/data_final_ph.webp" width="190" alt="data final, phone">
+
 What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 
 **Sample 1**: one answer first ([HTML](S353_PAGES/samples/data_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
@@ -233,6 +241,10 @@ What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 
 
 ## Guide
+
+**The page.** Whole page: [computer](mockups/guide_final_pc_full.webp), [phone](mockups/guide_final_ph_full.webp).
+
+<img src="mockups/guide_final_pc.webp" width="620" alt="guide final, computer"> <img src="mockups/guide_final_ph.webp" width="190" alt="guide final, phone">
 
 What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
 

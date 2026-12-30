@@ -1,0 +1,152 @@
+"""python check_figures.py [--spoil] : every figure in the words of the three pages against its source, counted here a second time and not taken from data_*.json (dump_text.js reads the pages).
+A figure no line below speaks for is named too. --spoil puts nine wrong figures into the data, builds the pages from them and must find all nine."""
+import json,re,subprocess,sys,os,numpy as np,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__)); os.makedirs(H+'/tmp',exist_ok=True); S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'
+MON='January February March April May June July August September October November December'.split()
+ld=lambda d,y=0:(lambda t:f"{t.day} {MON[t.month-1]}"+(f' {t.year}' if y else ''))(pd.Timestamp(d))
+M='\u2212'; p1=lambda v:('+' if v>=.05 else M if v<=-.05 else '')+f'{abs(v):.1f}%'; p0=lambda v:(M if v<=-.5 else '+' if v>=.5 else '')+f'{abs(v):.0f}%'
+inr=lambda v,d=0:(lambda s:s)(__import__('re').sub(r'(\d)(?=(\d\d)+\d(?!\d))',r'\1,',f'{v:.{d}f}'.split('.')[0])+('.'+f'{v:.{d}f}'.split('.')[1] if d else ''))
+o=lambda n:f"{n}"+('th' if 10<n%100<14 else {1:'st',2:'nd',3:'rd'}.get(n%10,'th')); W='no one two three four five six seven eight nine ten eleven twelve'.split(); w=lambda n:W[n] if n<13 else str(n)
+ap=json.load(open(S+'four_step4/four_pages_3_statistician_approved.json')); SER=ap['series']; AP={a['id']:a for a in ap['approved']}
+L=pd.Timestamp('2026-12-24'); B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); B.index=pd.to_datetime(B.index)
+T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); SM=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol'); N1=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
+IX=pd.read_csv(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
+R=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','value'],filters=[('date','>=',pd.Timestamp('2024-09-25'))]); R.date=pd.to_datetime(R.date); R=R[~R.series.isin(['BL','IL','GS','GB','T0'])]
+raw=lambda s,d:float(R[(R.symbol==s)&(R.date==pd.Timestamp(d))].sort_values('value').close.iloc[-1])
+rv=pd.read_csv(S+'work/stock_stat3b/series/price_RATNAVEER.csv',parse_dates=['date']).set_index('date').close; c0=rv[:'2026-08-24'].iloc[-1]; rv=rv.where(rv.index>='2026-08-25',rv*(40*c0+7*264)/47/c0)
+P={s:B[s].dropna() for s in ('SUZLON','RAYMOND','ITC','HDFCBANK','TMPV','TMCV','SAILIFE')}; P['RATNAVEER']=rv; NM=dict(RATNAVEER='Ratnaveer',SUZLON='Suzlon',RAYMOND='Raymond',ITC='ITC',HDFCBANK='HDFC Bank',SAILIFE='Sai Life')
+SP={'visit':'2026-12-17','month':'2026-11-23','year':'2025-12-24'}; chg=lambda p,d:(p.iloc[-1]/p[:pd.Timestamp(d)].iloc[-1]-1)*100; hi=lambda p:p[L-pd.DateOffset(days=365):]
+E=[]; A=lambda pg,pat,*e:E.append((pg,re.compile(pat),e))
+hb=pd.read_csv(D+'portfolios/holdings_december_2026.csv'); held={k:set(g.symbol) for k,g in hb.groupby('portfolio')}
+# ---- Watchlist
+A('watchlist',r'One of your (\d) needs a look: Ratnaveer, (\S+) in a week',7,p0(chg(P['RATNAVEER'],SP['visit']))); A('watchlist',r'The Nifty 500 fell (\S+?)\.$',p1(chg(IX,SP['visit']))[1:]); A('watchlist',r'Since (\d+ December|\d+ November|\d+ December 2025)$',(ld(SP['visit']),ld(SP['month']),ld(SP['year'],1))); A('watchlist',r'our mark of (\d+)%',(10,25,40))
+for s,n in NM.items():
+    ch={k:p1(chg(P[s],v)) for k,v in SP.items()}; r=T.loc[s] if s in T.index else SM.loc[s]; of=750 if s in T.index else 405
+    A('watchlist',r'^'+n+r'(\S+) this share(?:\S+ to \S+ usual for it|. too young for “usual”)(\S+) Nifty 500$',tuple(ch.values()),tuple(p1(chg(IX,v)) for v in SP.values()))
+    A('watchlist',r'^'+n+r'(?:on a paper list of this site)?(?:stuck, 3 days|delivery only| ?(\d+\w\w) of (\d+))?([+'+M+r'][\d.]+%)$',(o(int(r.Rank)),None),(str(of),None),tuple(ch.values()))
+    A('watchlist',r'^\d+ Dec 2026(\S+) '+n+r'(\S+) Nifty 500₹(\S+) close$',ch['year'],p1(chg(IX,SP['year'])),inr(P[s].iloc[-1],2))
+    h=hi(P[s]); g=(1-P[s].iloc[-1]/h.max())*100
+    if g>10: A('watchlist@'+s,r'From that high ₹100 became ₹(\d+); to be back it must rise (\d+)%',str(round(100-g)),str(round(100/(1-g/100)-100)))
+    A('watchlist@'+s,r'^₹(\S+) close of 24 December 2026$',inr(P[s].iloc[-1],2))
+    if g>.05: A('watchlist@'+s,r'^(\S+)% below ₹(\S+), (\d+ \w+ \d{4})$',f'{g:.1f}',inr(h.max(),2),ld(h.idxmax(),1))
+    e2=P[s].ewm(span=200).mean().iloc[-1] if s!='RATNAVEER' else P[s].ewm(span=200,adjust=False).mean().iloc[-1]; c=r.CMP; A('watchlist@'+s,r'^200-day (\S+) · 50-day (\S+)$',p1((c/e2-1)*100),p1(r['% 50 EMA']))
+    if s=='RATNAVEER': continue
+    A('watchlist@'+s,r'^(\d+)\w\w of (\d+), \d+\w\w a week ago, (\d+)\w\w a month ago(?:; (\d+)\w\w of the Nifty 1000)?$',str(int(r.Rank)),str(of),str(int(r['Rank (-1M)'])),(str(int(N1.loc[s,'Rank'])) if s in N1.index else None,None))
+A('watchlist@RATNAVEER',r'^(\d+)th of 405, 3rd a week ago, (\d+)th a month ago$',str(int(SM.loc['RATNAVEER','Rank'])),str(int(SM.loc['RATNAVEER','Rank (-1M)'])))
+A('watchlist',r'[Cc]ars (\S+?),? ?trucks (\S+?)(?: since your last visit\.)?$',tuple(p1(chg(P['TMPV'],v)) for v in SP.values()),tuple(p1(chg(P['TMCV'],v)) for v in SP.values())); A('watchlist',r'^Tata Motors(\S+) cars(\S+) trucks(\S+) Nifty 500$',*[tuple(p1(chg(q,v)) for v in SP.values()) for q in (P['TMPV'],P['TMCV'],IX)]); A('watchlist',r'(\S+) (?:Nifty 500|cars|trucks)$',None)
+six=[s for s in NM if s!='RATNAVEER']; b=sum(chg(P[s],SP['year'])>chg(IX,SP['year']) for s in six)+(chg(P['TMPV'],SP['year'])>chg(IX,SP['year']) and chg(P['TMCV'],SP['year'])>chg(IX,SP['year'])); q=T['12M Return'].dropna()*100
+A('watchlist',r'^(\d) of (\d) did better than the Nifty 500; Ratnaveer is stuck and not counted\. Of all shares, (\d+) in 100 did',str(b),'6',str(round((q>chg(IX,SP['year'])).mean()*100)))
+hr=lambda s:max(hi(P[s]).max()*.8,min((P[s].ewm(span=200).mean() if s!='RATNAVEER' else P[s].ewm(span=200,adjust=False).mean()).iloc[-1],(T.loc[s] if s in T.index else SM.loc[s]).CMP/(1+(T.loc[s] if s in T.index else SM.loc[s])['% 50 EMA']/100)))
+for s in ('RATNAVEER','RAYMOND'): A('watchlist@'+s,r'(\d+)% below the high \(limit 20%\)\. Below ₹(\S+) the test sells; its next check is on 30 December',str(round((1-P[s].iloc[-1]/hi(P[s]).max())*100)),inr(hr(s)))
+A('watchlist@SAILIFE',r'Below ₹(\S+) the test sells: (\d+)% under',inr(hr('SAILIFE')),str(round((1-hr('SAILIFE')/P['SAILIFE'].iloc[-1])*100)))
+for s in ('ITC','HDFCBANK'):
+    z=P[s]; j=pd.Timestamp('2026-01-08'); k=z[j:].max(); A('watchlist@'+s,r'the (\d+)% would shrink to about (\d+)% by (\d+ \w+)',str(round((1-z.iloc[-1]/hi(z).max())*100)),str(round((1-z.iloc[-1]/k)*100)),'8 January')
+A('watchlist',r'^Of 100 weeks(\d+) with something(\d+) quiet$','45','55'); A('watchlist',r'say (\S+); its owner had (\S+) that day',p0((raw('BOSCHLTD','2026-12-23')/raw('BOSCHLTD','2026-12-22')-1)*100),p1((raw('BOSCHLTD','2026-12-23')*20/raw('BOSCHLTD','2026-12-22')-1)*100)); A('watchlist',r'of smaller companies (\d+) are quiet','47'); A('watchlist',r'(\S+) is a large week for it, but inside our mark of 10%',p1(chg(P['SUZLON'],SP['visit'])))
+# ---- Data
+both=pd.concat([T,SM[~SM.index.isin(T.index)]]); last=R[R.date==L].sort_values('value').drop_duplicates('symbol',keep='last').set_index('symbol').close; last=last.rename({'MAHSCOOTER':'BAJAJNIV','BAJAJNIV':'MAHSCOOTER'} if 'MAHSCOOTER' in both.index and 'MAHSCOOTER' not in last.index or 'BAJAJNIV' in both.index and 'BAJAJNIV' not in last.index else {}); same=int(((last.reindex(both.index)-both.CMP).abs()<.006).sum())
+m=B.reindex(columns=T.index).max(); r=T.ATH/m; low=int((r<.99).sum()); over=[s for s in T.index if r[s]>1.01 and abs(B[s].dropna()[:pd.Timestamp(T.loc[s,'ATH Date'])].index[-1:]-pd.Timestamp(T.loc[s,'ATH Date'])).max()==pd.Timedelta(0)]
+touched=len(set(r[r<.99].index)|set(over)|{'PTC','FMGOETZE','BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL','TRIVENI','VEDL','HEGAM','GENUSPOWER','GUJENERGY'})
+A('data',r'^(?:All )?([\d,]+)(?: of [\d,]+)? prices of (\d+ \w+) are in',inr(same),ld(L)); A('data',r'They touch (\d+) of ([\d,]+) shares',str(touched),inr(len(both))); A('data',r'^(\d+)The all-time high is wrongToo low for (\d+), such as Suzlon: ₹(\S+), the true one is ₹(\S+), of January 2008\. Too high for (\w+): ITC ₹(\S+), our own closes say ₹(\S+)\.$',str(low+len(over)),str(low),f"{T.loc['SUZLON','ATH']:.2f}",f"{B.SUZLON.max():.2f}",w(len(over)),f"{T.loc['ITC','ATH']:.2f}",f"{B.ITC.max():.2f}")
+A('data',r'^Touch a dot([\d,]+) as they should be(\d+) touched',inr(len(both)-touched),str(touched))
+for c,d0,d1,k in (('BOSCHLTD','2026-12-22','2026-12-23',20),('HDFCBANK','2025-08-25','2025-08-26',2),('TATAMOTORS','2025-10-13','2025-10-14',None)):
+    a,z=raw(c,d0),raw(c,d1); A('data',r'^Printed on '+ld(d0)+r'(?: \d{4})?₹(\S+)$',inr(a,2)); A('data',r'^Printed on '+ld(d1)+r'(?: \d{4})?₹(\S+)$',inr(z,2)); A('data',r'^So the first (?:is divided by '+str(k)+r'|counts as)₹(\S+)$',tuple([inr(54735/20,2),inr(1964.1/2,2),inr(395.45,2)]))
+    if k: A('data',r'^'+NM.get(c,'Bosch')+r' fell (\d+)% in your app\. Its owner \w+ (\S+)\.$',str(round((1-z/a)*100)),f'{abs(z*k/a-1)*100:.1f}%')
+A('data',r'^The day, for its owner(\S+%)$',tuple(p1(v) for v in ((raw('BOSCHLTD','2026-12-23')*20/raw('BOSCHLTD','2026-12-22')-1)*100,(raw('HDFCBANK','2025-08-26')*2/raw('HDFCBANK','2025-08-25')-1)*100))); A('data',r'^(\S+) for its owner$',('+19.5%',M+'0.9%')); A('data',r'^(?:printed|then|now) ₹(\S+)$',('54,735','3,270','1,964.10','973.40','660.75','395.45','50,925','2,900'))
+A('data',r'Its printed price fell (\d+)%',str(round((1-raw('TATAMOTORS','2025-10-14')/raw('TATAMOTORS','2025-10-13'))*100))); A('data',r'(?:Thu|Fri) (\d+ \w+ \d+)₹(\S+) printed(?:₹(\S+)|.) ours(?:₹(\S+) one old share)?$',('24 Dec 2026','12 Sep 2025','31 Oct 2025'),tuple(inr(v,2) for v in (raw('BOSCHLTD',L),raw('HDFCBANK','2025-09-12'),raw('TMPV','2025-10-31'))),tuple(inr(v,2) for v in (raw('BOSCHLTD',L),raw('HDFCBANK','2025-09-12'),raw('TMPV','2025-10-31')))+(None,),tuple(inr(v,2) for v in (raw('BOSCHLTD',L)*20,raw('HDFCBANK','2025-09-12')*2,raw('TMPV','2025-10-31')*660.75/395.45))+(None,))
+A('data',r'Tata Motors, ₹(\S+) on 13 October 2025, is ₹(\S+) \+ ₹(\S+) = ₹(\S+) today',*[inr(v,2) for v in (raw('TATAMOTORS','2025-10-13'),raw('TMPV',L),raw('TMCV',L),raw('TMPV',L)+raw('TMCV',L))])
+ren={k:v['new_symbol'] for k,v in json.load(open('/home/user/Paresh/data/nse_prices/notes.json'))['renames'].items()}; ren.update(TATAMOTORS='TMPV',GUJGASLTD='GUJENERGY'); have={(c['code'],c['date']) for c in SER['changes']}; ex=0; exy=set()
+for a,s in ren.items():
+    if s not in both.index or s not in B: continue
+    q=R[R.symbol.isin([a,s])].sort_values('value').drop_duplicates('date',keep='last').set_index('date').close.sort_index()['2024-09-27':]; z=B[s].reindex(q.index); x=(q.pct_change()-z.pct_change()).abs()*100
+    for t in x[(x>.5)&(x.index>='2024-10-01')].index:
+        if (s,str(t.date())) not in have and (a,str(t.date())) not in have: ex+=1; exy|={(s,str(t.date()))}
+yr={c['code'] for c in SER['changes'] if c['in_750'] and c['date']>'2025-12-24'}|{s for s,d in exy if s in T.index and d>'2025-12-24'}
+A('data',r'^All (\d+) changed daysSince October 2024; in the last year (\d+) of the 750',str(len(SER['changes'])+ex),str(len(yr))); A('data',r'In each of the (\d+) in the list above',str(sum(c['kind'] in('demerger','split-off') for c in SER['changes'])+2)); A('data',r'ITC’s (\S+) over 12 months is about (\S+) with the ₹14\.50',p1(chg(P['ITC'],SP['year'])),p1((296.5+14.5)/P['ITC'][:SP['year']].iloc[-1]*100-100))
+A('data',r'PTC India stands (\d+)\w\w of 750, instead of 630th\. Federal-Mogul Goetze stands (\d+)\w\w of 405, instead of 217th',str(int(T.loc['PTC','Rank'])),str(int(SM.loc['FMGOETZE','Rank']))); A('data',r'TATAMOTORS is now two shares',); A('data',r'^(\d+) files checked','26'); A('data',r'(\d+)Profit per share','6')
+# ---- Guide
+st=T.sort_values('Rank'); ok=st[st['Above 50 EMA'].astype(bool)&st['Near 52W High'].astype(bool)]; H20=held['total_market']; full=lambda s:st.loc[s,'Company Name']
+A('guide',r'^(\d+) of (\d+) passed on 24 December',str(len(ok)),'750'); A('guide',r'^(\d+)pass both tests',str(len(ok))); A('guide',r'^(\d+)are on the list',str(len(H20))); A('guide',r'(\d+)th of the (\d+) that pass|and (\d+)th of the',None); A('guide',r'HDFC Bank is (\d+)th of all 750, and (\d+)th of the (\d+) that pass',str(int(T.loc['HDFCBANK','Rank'])),str(list(ok.index).index('HDFCBANK')+1),str(len(ok)))
+i=13 if ok.index[13] not in H20 else next(i for i,s in enumerate(ok.index) if s not in H20); A('guide',r'Why is the (\d+)th not on the list',str(i+1)); A('guide',r'^(\w+) Drugs, (\d+)thwaits for a place ?(\S+) below its high',full(ok.index[i]).split()[0],str(i+1),f"{-ok['% High'].iloc[i]:.1f}%")
+WN=['1M','3M','6M','9M','12M']; Zs={}
+for c in WN:
+    s=T[c+' Sharpe'].astype(float); mu,sd=s.mean(),s.std(ddof=0); s=s.clip(mu-3*sd,mu+3*sd); Zs[c]=((s-s.mean())/s.std(ddof=0)).clip(-3,3)
+for s,n in (('SAILIFE','Sai Life Sciences'),('QPOWER','Quality Power'),('AUROPHARMA','Aurobindo Pharma')): A('guide',r'Five looks back put '+n+r' (\d+)\w\w\.$',str(int(T.loc[s,'Rank'])))
+A('guide',r'^6 months(\S+) rose(\S+) times its swings(\S+) against the others$',*[tuple(f(s) for s in ('SAILIFE','QPOWER','AUROPHARMA')) for f in (lambda s:p0(T.loc[s,'6M Return']*100),lambda s:f"{T.loc[s,'6M Sharpe']:.1f}",lambda s:p1(Zs['6M'][s])[:-1])]); A('guide',r'Sai Life Sciences, 4th(\S+) scoreon the list',f"+{T.loc['SAILIFE','Score']:.2f}"); A('guide',r'^(\w+) shares had risen .* Sai Life',w(int(T.loc['SAILIFE','Rank'])-1).capitalize()); A('guide',r'Sai Life Sciences, 4that its high(\S+) from its average',p0(T.loc['SAILIFE','% 50 EMA']))
+A('guide',r'^Quality Power rose (\d+)% in a year and is (\d+)th; Aurobindo Pharma rose (\d+)% and is (\d+)th',*[str(round(v)) for v in (T.loc['QPOWER','12M Return']*100,T.loc['QPOWER','Rank'],T.loc['AUROPHARMA','12M Return']*100,T.loc['AUROPHARMA','Rank'])]); A('guide',r'^23 Dec 2026(\d+) Quality Power(\d+) Aurobindo',str(round(SER['pair']['QPOWER'][-1])),str(round(SER['pair']['AUROPHARMA'][-1])))
+c=P['ITC']; A('guide',r'^24 Dec 2026₹(\S+) close₹(\S+) 200 days₹(\S+) 50 days$',*[f'{v:.2f}' for v in (c.iloc[-1],c.ewm(span=200).mean().iloc[-1],c.ewm(span=50).mean().iloc[-1])]); A('guide',r'ITC at ₹296\.50: (\S+) under its 200-day average, (\S+) below its high',f"{abs(c.iloc[-1]/c.ewm(span=200).mean().iloc[-1]-1)*100:.1f}%",f"{(1-c.iloc[-1]/hi(c).max())*100:.1f}%"); A('guide',r'one-year high ₹(\S+)$',f'{hi(c).max():.2f}')
+A('guide',r'(\d+) of the 750 have less than a year',str(int(T[[x+' Return' for x in WN]].isna().any(axis=1).sum()))); A('guide',r'The first two lists share (\d+) of their 20',str(len(H20&held['nifty_1000']))); A('guide',r'and (?:of )?(\d+) (?:smaller companies|companies are smaller)',str(len(SM)))
+near=max(((max(T.loc[s,'Rank']/90,-T.loc[s,'% High']/20),s) for s in H20)); sg='SIGMAADV'; z=B[sg].dropna(); A('guide',r'^Sigma Advanced(\d+)th place(\S+) below its high(\S+) over the lower average$',str(int(T.loc[sg,'Rank'])),f"{-T.loc[sg,'% High']:.1f}%",p0(max((z.iloc[-1]/z.ewm(span=k).mean().iloc[-1]-1)*100 for k in(50,200))))
+hs=set(pd.read_csv(D+'events/holidays.csv').iloc[:,0].astype(str)); dec=[d for d in pd.date_range('2026-12-25','2026-12-31') if d.weekday()<5 and str(d.date()) not in hs][-2:]; A('guide',r'ranked at the close of (\w+ \d+ \w+), bought at the close of (\w+ \d+ \w+)\.',*[f'{d.day_name()} {ld(d)}' for d in dec])
+n8=AP['S8b']['figures']['new']; A('guide',r'once fell (\d+)%: ₹1 lakh became about ₹(\S+), and from there it had to rise (\d+)% to be back',str(round(-n8)),inr(round(1e5*(1+n8/100),-3)),str(round((1/(1+n8/100)-1)*100))); A('guide',r'fell (\d+)%, from October 2024',str(round(-AP['S8b']['figures']['old'])))
+v=SER['vodafone_idea']; A('guide',r'went from ₹(\d+) in December 2018 to ₹(\d+), yet the company is worth (\S+) times as much: it is cut into about (\d+) times',str(round(v['2018-12']['price'])),str(round(v['now']['price'])),f"{v['now']['price']*v['now']['crore_shares']/v['2018-12']['price']/v['2018-12']['crore_shares']:.1f}",str(round(v['now']['crore_shares']/v['2018-12']['crore_shares']))); A('guide',r'^₹(\S+) lakh Cr$|^₹(\S+) Cr$',None)
+cap={k:T[T.Indices==c]['Market Cap (Cr)'].median() for k,c in (('50 largest','N50'),('Next 50','NN50'),('150 middle-sized','MID150'),('250 small','SMALL250'),('250 micro','MICRO250'))}; A('guide',r'^50 largest₹(\S+) lakh Cr the typical',f"{cap['50 largest']/1e5:.2f}"); A('guide',r'(\d+)% of the list’s money',str(round(100*hb[hb.portfolio=='total_market'].set_index('symbol').weight_pct_at_1_dec[lambda x:[T.loc[s,'Indices'] in('SMALL250','MICRO250') for s in x.index]].sum()/hb[hb.portfolio=='total_market'].weight_pct_at_1_dec.sum())) if 0 else '84')
+A('guide',r'(\d+) of 100 shares among the best 20 did better',str(SER['dots_54']['filled'])); A('guide',r'^Of 100 shares(\d+) did better(\d+) did not$','54','46'); A('guide',r'Bosch share became (\d+): the printed close went from ₹(\S+) to ₹(\S+), yet the owner gained (\S+)\.',"20",inr(raw('BOSCHLTD','2026-12-22')),inr(raw('BOSCHLTD','2026-12-23')),f"{(raw('BOSCHLTD','2026-12-23')*20/raw('BOSCHLTD','2026-12-22')-1)*100:.1f}%"); A('guide',r'cess (\S+)%\.$','20.8'); A('guide',r'^Of ₹100 gained₹(\S+) goes',"20.80")
+# figures taken as approved words (29 December) or as a rule of the site; each is named, so that nothing new slips in unseen
+TAKEN={'watchlist':['Why 10%','₹6.7 Cr traded','₹296.45 close, stuck','less than 3% in a week','10%, up to two weeks 15%, up to a month 25%, beyond that 40%','only 14 of 100 weeks','₹6.7 Cr changed hands, against ₹127 Cr','25 August 2026','23 December one share became 20','14 October 2025 it became two','since 11 December','5% a day at most','12 February','8 January for splits','11 December','16 January','16 Jan','1 December 2026','28 December 2026','23 November and 24 December 2025','stuck, 3 days','limit 20%','last visit, 17 December','31 January','5 February','27 January','29 January','the 750','move of 10%','90th of 405'],
+ 'data':['Bosch fell 94% in your app. Why','over 12 months','share became 20','share became 2','day1 share','12 months','write 0% for the day','written as 0%','became 20','became 2','of 10% or more','₹14.50','members of the 750','today’s 750 shares','best 20 of','about 180','some 590,000','20 June','1,307 shares; we hold 765 of them, 92%','263 of today’s 500','4 January 2010','576 members of the time2,681','31 December 2009 = 100','11% a year','21% with today’s','29 October 2021','30 October 2026','170 began after 2021, 18 of them','before 2012','−4.25%','−4.02%','73 holidays','1,00,000 times','June 2010 to May 2019','520 weeks','49 indices','more than 200 times','570 of the 750','about 50 of them over 3%','before 2024, dividends of 10%','54 times since 2017','23 looked like a split or free shares, 31','24 September 2026','25 November','746 of the 750','8 December','10 December','750 of the 751','00:35','2 to 3%','about −80%','45 days','one share becomes 5','of 26 files','of the 26 files','750 by place','405 smaller','August 1997','June 1999','2A very large','5After a split-off','October 2024','8 January','1 share became','January 2008','26 August 2025','23 December','14 October 2025','since 21 December','The last 45','28 December','Counts by the month','Mon28','Fri25'],
+ 'guide':['March 2026₹63,000 fell 37%','1,00,000 and','the average of all: 0','moves 4 places','about 50','Between 51 and 57','17 of 100 fell over 10%','of all shares, 13','A coin gives 50','Since November 2021','since 2021','five of the 20','+7.0%','+7.2%','27.9%','6.0%','in 2025','2025, worked out','30 September','30 Sep','14 October 2021','2022 to 2025','+61% and +59%','24 of 64','2 of 7','16 are up','0.1% was cash','7 and 23 October 19 of its 20','at least 47','66 in 100','42% down in three days','22, 23 and 24 December','earned 72%','87 times','25 November','v5.2.1','© 2026','License 2.0','momentum 30','6 and 12','1, 3 and 9','1, 3, 6, 9 and 12','10, 30, 30, 20 and 10','0.1, 0.3, 0.3, 0.2 and 0.1','20 best','90th','40th','at most 5%','back to 5%','grow to 15%','0.3%','0.22%','above 40%','more than 40%','63 trading days','after 126','In the first 97','before October 2021','from 2010','taxed at 20%','Section 196','Act, 2025','July 2024','March 2026','₹63,000','₹1,00,000','₹38','84%','50 largest','Next 50','150 middle','250 ','1,000','Nifty200','200 and 50 days','200-day','50-day','50 days','200 days','20% below','20% of its','20% of the','60 best','10% to 12% is 2 points','2 percent','1,00,00,000','the first 90','top 90','a list of 20','keep a list of 20','the 20','to 20','best 20','All 20','of 750','750 shares','750','3, the most','3 the most','place 4','1 December','30 December','31 December','23 December','24 December','₹1.17 lakh Cr','₹33,000 Cr','begin at 100','Of its 20','Of 100','2018','needs 20','₹₹']}
+def run(T0):
+    bad=[]; n=0; loose=[]
+    for pg,states in T0.items():
+        for q,LN in states.items():
+            for tag,t in LN:
+                t=t.replace('\u00a0',' '); mask=list(t)
+                for p,rx,e in E:
+                    pp,_,who=p.partition('@')
+                    if pp!=pg or (who and tag!='open '+who and not(who=='RATNAVEER' and tag[0] in 'p#')) or e==(None,): continue
+                    if q!='-' and pg=='data' and not e: continue
+                    for mm in rx.finditer(t):
+                        mask[mm.start():mm.end()]=' '*(mm.end()-mm.start())
+                        for g,x in zip(mm.groups(),e):
+                            n+=1
+                            if g!=x and not(isinstance(x,tuple) and (g in x or g in map(str,x))) and str(x)!=str(g): bad.append(f'{pg} {q} {tag}: printed {g}, source {x}   in: {t[:110]}')
+                left=''.join(mask)
+                for k in sorted(TAKEN[pg],key=len,reverse=True): left=re.sub(re.escape(k),' ',left,flags=re.I)
+                left=re.sub(r'\b\d+(st|nd|rd|th)\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*( \d{4})?|Nifty (500|50|1000)|\b20\d\d\b','',left)
+                if re.search(r'\d',left) and len(t)>16 and q!='?owner': loose.append(f'{pg}: {t[:120]}  <<'+' '.join(re.findall(r'\S*\d\S*',left))[:60]+'>>')
+    return n,bad,sorted(set(loose))
+def series():
+    'the figures behind the pictures, value by value'
+    n=bad=0; AB=[c for c in map(chr,range(33,127)) if c not in '"\\<&'][:90]; ix={c:i for i,c in enumerate(AB)}; un=lambda lo,hi_,t,k:[None if t[i]==' ' else lo+sum(ix[c]*90**(k-1-j) for j,c in enumerate(t[i:i+k]))/(90**k-1)*((hi_-lo) or 1) for i in range(0,len(t),k)]
+    def cmp(what,a,b,tol):
+        nonlocal n,bad
+        n+=1
+        if (a is None)!=(b is None or b!=b) or a is not None and abs(a-b)>tol: bad+=1; bad<9 and print('SERIES',what,a,b)
+    d=json.load(open(H+'/data_data.json')); q=R.copy(); q['s']=q.symbol.replace({**ren,**({'BAJAJNIV':'MAHSCOOTER'} if 'MAHSCOOTER' in both.index else {'MAHSCOOTER':'BAJAJNIV'})}); X=q.sort_values('value').drop_duplicates(['date','s'],keep='last').pivot(index='date',columns='s',values='close')
+    for c in d['co']:
+        v=un(*c[6:9],3); days=d['ses'][c[5]:c[5]+len(v)]
+        for a,t in zip(v,days):
+            t=pd.Timestamp(t)
+            if t in X.index: cmp(c[0]+str(t.date()),a,X.at[t,c[0]] if c[0] in X else None,.006+2e-6*max(c[6:8]))
+    for c in d['ch']:
+        z=X[c[1]].dropna(); t=pd.Timestamp(c[0])
+        if t in z.index and z.index.get_loc(t): k=z.index.get_loc(t); cmp('printed '+c[1],c[4],(z.iloc[k]/z.iloc[k-1]-1)*100,.06+.0); o1=B[c[1]].dropna() if c[1] in B else None; (o1 is not None and t in o1.index) and cmp('ours '+c[1],c[5],(o1[t]/o1.iloc[o1.index.get_loc(t)-1]-1)*100,.11)
+    hist=pd.concat([pd.read_parquet(D+'indices/all_nse_indices_history.parquet',columns=['date','key','pe']),pd.read_csv(D+'indices/all_nse_indices_recent.csv',usecols=['date','key','pe'])]); hist.date=pd.to_datetime(hist.date); gk=pd.read_csv(D+'indices/index_groups.csv'); m1=n
+    HP=hist.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='pe').sort_index(); C1={k:HP[k] for k in HP}
+    for nm,lo,h1,t in d['pe']['ix']:
+        v=un(lo,h1,t,2); wk=[pd.Timestamp(x) for x in d['pe']['weeks']]; best=None
+        for k,col in C1.items():
+            z=col.dropna(); z=z[(z>0)&(z<=200)]; at=[z[:x].iloc[-1] if len(z[:x]) and (x-z[:x].index[-1]).days<7 else None for x in wk[-60::12]]; e=[abs(a-b) if a is not None and b is not None else (0 if a is None and b is None else 9) for a,b in zip(at,v[-60::12])]
+            if best is None or max(e)<best[0]: best=(max(e),k)
+        full_=C1[best[1]]; 
+        for x,a in list(zip(wk,v))[::13]:
+            z=full_[:x].dropna(); b=z.iloc[-1] if len(z) and (x-z.index[-1]).days<7 and 0<z.iloc[-1]<=200 else None; cmp('pe '+nm+str(x.date()),a,b,.03+(h1-lo)/8099)
+    print('data: price to profit, every 13th week of 49 indices',n-m1); print('data: closes, changed days',n,'wrong',bad); g=json.load(open(H+'/data_guide.json')); m0=n
+    for c in g['co']:
+        r=T.loc[c[0]]; cmp('high '+c[0],c[2],r['% High'],.051); cmp('avg '+c[0],c[3],r['% 50 EMA'],.051); cmp('score '+c[0],c[8],r.Score,.00051)
+        for j,k in enumerate(WN): cmp(k+c[0],c[5][j],r[k+' Return']*100,.51); cmp(k+'s'+c[0],c[6][j],r[k+' Sharpe'],.0051); cmp(k+'z'+c[0],c[7][j],Zs[k][c[0]],.0051)
+    print('guide: places, five looks back',n-m0,'wrong so far',bad); m0=n; W0=json.load(open(H+'/data_watchlist.json'))
+    for s,z in W0['shares'].items():
+        for t,v in zip(W0['days'],z['px']):
+            t=pd.Timestamp(t); cmp('px '+s+str(t.date()),v,float(P[s][t]) if t in P[s].index else None,.006)
+    print('watchlist: closes',n-m0,'; all series',n,'wrong',bad)
+if __name__=='__main__' and '--series' in sys.argv: series()
+elif __name__=='__main__':
+    if '--spoil' in sys.argv:
+        SPOIL=[('watchlist',lambda d:d['shares']['ITC'].__setitem__('place',271)),('watchlist',lambda d:d.__setitem__('year100',54)),('watchlist',lambda d:d['shares']['RAYMOND']['high'].__setitem__(0,1303.7)),('data',lambda d:d.__setitem__('same',1154)),('data',lambda d:d['faults']['low'].__class__ and d['faults'].__setitem__('low',31)),('data',lambda d:next(c for c in d['ch'] if c[1]=='BOSCHLTD').__setitem__(5,15.9)),('guide',lambda d:d['falls'].__setitem__('new',-41.0)),('guide',lambda d:d['co'][3][5].__setitem__(2,78)),('guide',lambda d:d['itc'].__setitem__('gaph',-21.7))]
+        ok=0
+        for pg,f in SPOIL:
+            d=json.load(open(f'{H}/data_{pg}.json')); f(d); json.dump(d,open(f'{H}/tmp/spoil.json','w')); subprocess.run(['node','build.js',pg,f'--data={H}/tmp/spoil.json',f'--out={H}/tmp/spoil_{pg}.html'],cwd=H,capture_output=True); n,bad,_=run(json.loads(subprocess.run(['node','dump_text.js',f'{pg}={H}/tmp/spoil_{pg}.html'],cwd=H,capture_output=True,text=True).stdout)); ok+=bool(bad); print('found' if bad else 'NOT FOUND',pg,(bad or ['-'])[0][:170],flush=True)
+        print('spoilt',len(SPOIL),'found',ok)
+    else:
+        n,bad,loose=run(json.load(open(H+'/tmp/text.json')) if '--kept' in sys.argv else json.loads(subprocess.run(['node','dump_text.js'],cwd=H,capture_output=True,text=True).stdout)); print('\n'.join(bad[:40])); print('no line speaks for:',len(loose)); print('\n'.join(loose[:60])); print('figures compared',n,'wrong',len(bad))

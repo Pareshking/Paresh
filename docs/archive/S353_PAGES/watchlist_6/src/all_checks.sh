@@ -1,0 +1,11 @@
+#!/bin/sh
+# sh all_checks.sh : every check on the three finished pages, one after another (about eight minutes); needs the venv python for the figures
+cd "$(dirname "$0")"; P=$(cd ..; pwd); X=/tmp/claude-0/s/737984279691/scratchpad
+echo "== theme"; sh tc.sh
+echo "== figures"; python check_figures.py | tail -4; python check_figures.py --series | tail -4; python check_figures.py --spoil | tail -10 | cut -c1-120
+echo "== width and words"; for p in watchlist data guide; do for w in 320,360 390,430 768,1024 1200,1440; do timeout 110 node check_layout.js $p $w | tail -3 | sed "s/^/$w /"; done; done
+echo "== links"; for w in 390 1280; do timeout 110 node check_links.js $w; done
+echo "== touch and keys"; for p in watchlist data guide; do for w in 390 1280; do timeout 90 node check_touch.js $p $w | tail -4; done; done
+echo "== jump and press"; for p in watchlist data guide; do (cd $X/jump; timeout 110 node jump_page.js $P/$p/$p.html 320,390,1280 | tail -1; for w in 390 1280; do timeout 60 node ../anchor/press.js $w $P/$p/$p.html | tail -1; done); done
+echo "== beside the Dashboard"; for p in watchlist data guide; do (cd $X/drift; timeout 90 node one.js $P/$p/$p.html | sed "s/^this page/$p/" ); done | sort -u
+echo done
