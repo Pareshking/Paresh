@@ -43,6 +43,8 @@ function hero(v,k,L){
   const what=L.ix.own?[`The ${L.ix.n} is the nearest index there is: these companies are smaller still.`,`${L.ix.n}, the nearest there is: these companies are smaller still.`]
     :k==='nifty_1000'?[`The market is the ${L.ix.n}, 750 companies: the Nifty 1000\u2019s own index has a history only from January 2027.`,`The market: ${L.ix.n}, until the Nifty 1000 has a history of its own (January 2027).`]
     :[`The market is the ${L.ix.n}, 750 Indian companies: the larger one is, the more it counts.`,`The market: ${L.ix.n}, 750 companies.`];
+  /* two figures of ten or more need more room: they stand a little smaller where there is little */
+  $('#score').classList.toggle('two-digit',[v.now_,v.idx].some(x=>Math.abs(x)>=9.95));
   $('#score').innerHTML=`<table class="num"><caption class="vh">The list beside the ${L.ix.n}, over the same days</caption><thead><tr><td>${exq}</td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.s.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
     <tr><th scope="row">Since ${day(L.start)}<small>live record</small></th>${cell('list_since',v.now_)}${cell('idx_since',v.idx)}</tr>
     ${small('December so far',cell('list_month',v.mon),cell('idx_month',v.monIdx))}${small(`On ${day(v.asOf,{wd:1})} alone`,cell('list_day',v.dayList),cell('idx_day',v.dayIdx))}</tbody></table>

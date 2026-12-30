@@ -33,7 +33,7 @@ $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;s
 $('#pv-day')?.addEventListener('change',e=>{dayId=e.target.value;change(render,'Preview changed')});
 $$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true)}));
 $$('input[name=order]').forEach(i=>i.addEventListener('change',()=>{order=i.value;rows(cur,LISTS[cur],true);$('#say').textContent=order==='room'?'Rows in order of least room':'Rows in order of the change this month'}));
-$('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top;if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);if(!all20)scrollBy({top:b.getBoundingClientRect().top-t,behavior:'instant'})});
+$('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top,row1=()=>$('#rows .row[data-s]').getBoundingClientRect().top,r0=row1();if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);/* opened, the choice of order appears above the rows: the rows stay where they were. Shut, the button does */quiet=performance.now()+300;scrollBy({top:all20?row1()-r0:b.getBoundingClientRect().top-t,behavior:'instant'})});
 phone.addEventListener('change',()=>{wideNow();render()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#ages"]');if(a)$('#ages').open=true});
 addEventListener('beforeprint',()=>folds.forEach(d=>d.open=true));

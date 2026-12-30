@@ -34,11 +34,20 @@ One price all day at the limit: Ratnaveer 23 and 24 Dec, Raymond 15 Dec. Only cl
 ## What stays with the Nifty 500, always named
 A year after a fall, and Rs 1 lakh a year (since 2000; reason said here, once); rare and extreme falls (since 2010); two shares carry a year; the best three of a month (replay on its shares); shares back at an old high; "a bargain?"; bad months (since 1999); the 50 strongest, and the picture of waits (2010 on); **31 and 24 months** under water; moving to cash; the jumpiest; one share at random; results days (since 2019; it said "the market"); the recorded months.
 
-## Checks on the final build
-The final run of every check was cut off by the usage limit at 14:58 IST; it is repeated on 31 December. Jump 0 and press as before the change were seen by the coordinating session at 17:45.
+## Checks on the final build (sha256 1b61421c, 30 December, 19:25 IST)
+- Figures 17,175, days 326, missing close: 0 different.
+- `full.js` (light, dark, opened; 3 lists): all 9 states at 1280; 3 states at 390, 768, 1200: no word cut or over another; one sentence of 29 words, as before.
+- Sideways scroll, 315 looks: 0. Jump 0 (320, 390, 1280). Press: 1280 0; 390 1 of 42, "Show all 20 shares", below.
+
+On the build before (875d90c9); since then only the first table's letters changed ("Microcap 250" ran into the next column, 768 and 1200 to 1408 px):
+- `full.js`, all 9 states at 320, 360, 390, 1440. `spoil.js`: 34 spoilt figures, all caught.
+- First screen and live line, 8 states, 3 lists, 390 and 1280, counted again from closes: 288 of 288. One mended: example evening -2.3%, exactly -2.4%.
+- Words over dots, header 0. Controls: 1, as before (the test wants 12 menu pages, there are 11).
+- Market's sentence on the Dashboard's line (50 strongest, Nifty 500, September 2026, best lead) holds.
+
+**"Show all 20 shares"** (phone): 15 rows open above it, so the button goes down with them; holding it would pull away the rows being read. Mended beside it: the choice of order appears above the rows and pushed them down by 56 px; now 0.
 
 ## Seen and left alone
 1. On the computer the box "Is a share this far down a bargain?" covers the counts of the 40% and 50% lines (now 73 and 22). As before.
 2. Phone: "Middle share below its one-year high" is pulled apart across the line. As before.
-3. Sectors counts the 200-day average from 200 closes (276 of 739, 37); Market and Dashboard from 160 (38).
 Pictures: `shots/mended_*.png`.

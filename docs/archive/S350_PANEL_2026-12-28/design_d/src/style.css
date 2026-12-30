@@ -652,3 +652,7 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
 @media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.months i,.kd,.ut::before{forced-color-adjust:none}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:.9063rem;color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
+/* where the first table has little room beside the four days, its two names stand narrower; the longest one, Microcap 250, in two lines at the narrowest */
+@media (min-width:48em) and (max-width:54em),(min-width:75em) and (max-width:88em){.score thead th{font-stretch:84%}.score thead th:has(.b3){font-stretch:75%}}
+@media (min-width:48em) and (max-width:54em),(min-width:75em) and (max-width:78em){.score .b3::before{content:'\A';white-space:pre}}
+@media (min-width:75em) and (max-width:92em){#score.two-digit tbody tr:first-child td{font-size:2.35rem}}

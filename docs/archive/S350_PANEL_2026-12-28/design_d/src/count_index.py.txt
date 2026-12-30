@@ -34,7 +34,7 @@ for k,(nm,s) in NAME.items():
     for d,l,o in rows: same(ch(N5,s0,d)+100,o,f'{k} line {d}',.0051)
     same(ch(N5,s0),u['nifty_500_since_start_pct'],k+' since'); same(ch(N5,'2026-11-30'),u['nifty_500_december_pct'],k+' December')
     for m,(a,b) in MON[k].items(): same(ch(N5,a,b),OLDM[k][m][1],k+' '+m)
-    line=[[d,l,r(ch(s,s0,d)+100,2),r(ch(TM,s0,d)+100,2)] for d,l,_ in rows]; w=max(line,key=lambda q:abs(q[1]-q[2]))
+    line=[[d,l,r(ch(s,s0,d)+100,6),r(ch(TM,s0,d)+100,6)] for d,l,_ in rows]; w=max(line,key=lambda q:abs(q[1]-q[2]))
     ser_[k]={'columns':['date','list','index','market'],'rows':line}
     val[k]={'index':nm,'from':s0,'since_start_pct':r(ch(s,s0)),'december_pct':r(ch(s,'2026-11-30')),'market_since_start_pct':r(ch(TM,s0)),'day_pct':r(line[-1][2]/line[-2][2]*100-100),
       'months':{m:{'list_pct':OLDM[k][m][0],'index_pct':r(ch(s,a,b)),'recorded_against_nifty_500_pct':OLDM[k][m][1],'from':a,'to':b} for m,(a,b) in MON[k].items()},'widest_gap_points':r(w[1]-w[2]),'widest_gap_on':w[0]}
