@@ -42,7 +42,7 @@ Votes in the order quant, fund manager, data scientist, statistician, ordinary r
 | 48 | The rebalance log | 26 | F M M M F | **"What was on the list on my date?"** and the file | The log on the screen |
 | 49 | Rebalance periods | 33 | M M M M F | **Month by month, with purchases and sales;** cost of each period in the file | Cost of a period on the screen |
 | 50 to 52 | Was each sale right: "51%" | 34 | F F F F F | **Fold "Did selling help?", in points, with what luck gives.** "Right 51%" goes: without skill it would be about 53, not 50 | The per cent |
-| 53 | Five sales each way | 34 | M x M M F | **In the table of purchases, to sort by what happened after** | The ten ready stories |
+| 53 | Five sales each way | 34 | M x M M F | **Stay: two buttons, "most wrong" and "most right", over the table of purchases** (the user's request of 24 December) | |
 | 54 to 56 | Rolling 1, 3 and 5 years | 35 | F F F F F | **Fold, from 1999.** "Every 3-year period made money" goes: since 1999, 12 of 294 lost, the worst 22% a year | The sentence |
 | 57, 58 | The last 12 months at each month's end, drawn | 35 | F x F x M | **Fold, same place** | |
 | 59, 60 | Another day of the month | 36 | M M M M F | **The ruler: 25.7 to 28.3 by buying day,** in the tool and at the headline | |
