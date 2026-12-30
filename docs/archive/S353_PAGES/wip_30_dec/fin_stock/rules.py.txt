@@ -1,0 +1,60 @@
+"""The page's rules for any share, each once: used by data.py, try_other.py and part4_fixed.py. No figure of a single company stands here.
+new_code     a company under its code of today (S371: no company falls out of a count because its code changed)
+share_factor one share of the results file is how many of today's shares (a split or bonus after the results were read)
+quarter      the profit without other income, and whether the quarter can be compared: tax from 0 to 60 of 100
+paid, times  price over a year's profit for each share, in today's shares"""
+import json,numpy as np,pandas as pd
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; LAST=pd.Timestamp('2026-12-24')
+_c=pd.read_csv('/home/user/Paresh/data/reference/nse/symbolchange.csv'); _c.columns=['name','old','new','day']; _c['day']=pd.to_datetime(_c.day.str.strip(),format='%d-%b-%Y',errors='coerce')
+_CH={}
+for o,n,d in sorted(zip(_c.old.str.strip(),_c.new.str.strip(),_c.day),key=lambda x:x[2] if x[2]==x[2] else pd.Timestamp(0)): _CH.setdefault(o,[]).append((d,n))
+def new_code(s,since='1996-01-01'):
+    """the code of today of what was called s on the day since. A code given again to another company is followed only from its own change on"""
+    d=pd.Timestamp(since)
+    for _ in range(8):
+        n=next(((a,b) for a,b in _CH.get(s,[]) if a>d),None)
+        if not n: return s
+        d,s=n
+    return s
+SC=pd.read_csv(D+'companies/share_counts_since_1998.csv',parse_dates=['from']).sort_values(['ticker','from']); _G={s:g for s,g in SC.groupby('ticker')}
+_a=pd.read_parquet(D+'events/corporate_actions.parquet'); _a['ex_date']=pd.to_datetime(_a.ex_date); _a=_a[_a.kind.isin(['split','bonus','consolidation'])&_a.price_factor.notna()].drop_duplicates(['symbol','ex_date','kind'])
+_l=[r for r in json.load(open(D+'events/corporate_actions_log.json'))['announced']['rows'] if set(r['kinds'])<={'split','bonus','consolidation'} and r.get('status')=='ok' and r.get('factor')]
+def steps(s,since):
+    """splits and bonuses of s after a day: (day, how many shares one became). The exchange's terms first; where its list ends (11 December) the log of announced actions, then the count of shares itself"""
+    o={}
+    for d,g in _a[(_a.symbol==s)&(_a.ex_date>since)&(_a.ex_date<=LAST)].groupby('ex_date'): o[d]=float(1/g.price_factor.prod())
+    for r in _l:
+        d=pd.Timestamp(r['ex_date'])
+        if r['symbol']==s and since<d<=LAST and not any(abs((d-k).days)<6 for k in o): o[d]=1/r['factor']
+    g=_G.get(s)
+    if g is not None:
+        k=(g.shares/g.shares.shift()).round(2)
+        for d,x,w in zip(g['from'],k,g.source):
+            if w=='split_or_bonus' and since<d<=LAST and x==x and not any(abs((d-q).days)<6 for q in o): o[d]=min((a/b for b in range(1,11) for a in range(b,201) if a%b or b==1),key=lambda z:(abs(z-x)>.012*x,round(z)!=z,abs(z-x)))
+    return sorted(o.items())
+def count_now(s): g=_G.get(s); return None if g is None else float(g.shares.iloc[-1])/1e7
+def share_factor(s,q,since='2026-09-30'):
+    """q: rows of quarterly_results.csv of s, in order. The file gives the profit a share as the source had it on the day it was read; splits since then are not in it. Profit / profit a share is the count it used: the step that brings it to today's count is taken, or none"""
+    e=steps(s,pd.Timestamp(since))
+    if not e: return 1.
+    z=q.tail(4); z=z[(z.net_profit.abs()>=5)&z.eps.notna()&(z.eps!=0)&(np.sign(z.eps)==np.sign(z.net_profit))]; n=count_now(s)
+    if not len(z) or not n: return float(np.prod([k for d,k in e if d>pd.Timestamp(q.fetched.iloc[-1])] or [1.]))
+    m=n/float((z.net_profit/z.eps).median()); c=[1.]
+    for d,k in reversed(e): c.append(c[-1]*k)
+    return min(c,key=lambda k:abs(np.log(m/k)))
+comparable=lambda tax:tax is not None and tax==tax and 0<=tax<=60
+def quarter(w):
+    """profit without other income after the quarter's own tax; where that tax says nothing the profit stands as filed and is not compared"""
+    ok=comparable(w.tax_pct) and w.pbt!=0; return ((w.pbt-w.other_income)*w.net_profit/w.pbt if ok else float(w.net_profit)),ok
+_H=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market']; _K=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector; _B=None
+def members(day):
+    """the Nifty Total Market on a day, each company under its code of today"""
+    m=set(_H['baseline']['symbols'])
+    for c in sorted(_H['changes'],key=lambda c:c['date']):
+        if c['date']<=day: m-=set(c['removed']); m|=set(c['added'])
+    return {new_code(s,pd.Timestamp(day)-pd.Timedelta(days=1)) for s in m}
+def sector_middle(sector,day):
+    """the change of the middle share of a sector since a day, of those that were members then; and of how many"""
+    global _B
+    if _B is None: _B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').loc['2025-12-01':LAST]
+    m=[s for s in members(day) if _K.get(s)==sector and s in _B.columns]; r=(_B[m].iloc[-1]/_B.loc[day,m]-1).dropna()*100; print('middle of',sector,'since',day,round(float(r.median()),2),'of',len(r)); return round(float(r.median()),2),len(r)
