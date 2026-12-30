@@ -5,6 +5,9 @@ from collections import Counter
 B='/tmp/claude-0/s/737984279691/scratchpad/studio/'
 num=lambda v,d=1:None if v is None or pd.isna(v) or not np.isfinite(float(v)) else round(float(v),d)
 P=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).loc[:'2026-12-24'];V=pd.read_parquet(B+'data/prices/traded_value_2008_on.parquet').loc[:'2026-12-24'].tail(20).median()
+# the 83 smaller companies the money file leaves out, from the exchange's daily file: the same middle of the last 20 sessions (S371)
+RAW=pd.read_parquet(B+'data/prices/raw_daily_2010_on.parquet',filters=[('date','>=',pd.Timestamp('2026-11-15')),('date','<=',pd.Timestamp('2026-12-24'))]);RAW=RAW[RAW.mkt=='N'].groupby(['date','symbol'])['value'].sum().unstack().tail(20).median()/1e7
+V=V.reindex(V.index.union(RAW.index));V=V.where(V.notna(),RAW)
 F=P.ffill(limit=5);E50=P.ewm(span=50).mean().iloc[-1];DAY=P.ffill(limit=2).pct_change(fill_method=None).tail(250);DAY=(DAY.abs().median()*100).where(DAY.notna().sum()>=100)
 # the 200-day average as the record takes it: on the long file, from a share's first price there (S2, 29 Dec; S371). The short file is weekly before autumn 2025 and
 # weighs the older prices too little: ITC 294.2 on it, 297.8 on the long one. A share the long file does not hold, or holds at another price, keeps the short one.
@@ -21,7 +24,8 @@ d50=(T['CMP']/E50.reindex(T.index)-1)*100;print('50-day against the ranking',(d5
 buy=lambda d:(d['Above 50 EMA'].astype(bool)&d['Near 52W High'].astype(bool))
 def places(d):
     q=d[buy(d)].sort_values('Rank');return {s:i+1 for i,s in enumerate(q.index)}
-H=pd.read_csv(B+'data/portfolios/detail/holdings_now.csv');print(H.columns.tolist(),len(H));
+H=pd.read_csv(B+'data/portfolios/holdings_december_2026.csv')   # all three lists, 20 each (S371)
+
 def rule(d,s,p):
     """The three selling lines for one share: its room before each (per cent the price can fall; places), and the nearest price line."""
     c=float(d.at[s,'CMP']);hi=float(d.at[s,'52W High']);r20=(1-.8*hi/c)*100;low=min(E50[s],E200[s]);ra=(1-low/c)*100
@@ -39,6 +43,7 @@ print({k:len(v) for k,v in held.items()})
 for q in R:
     s=q['s'];q.update(common(T,s,pt,None));q['held']=s in held.get('tm',set())
     q['pp']=int(W.at[s,'p2']) if q['passes'] or q['held'] else None
+    q['sess']=int(P[s].notna().sum()) if s in P else None
     m=list(q['marks'])
     if q['other'] is not None and q['other']>50:m.append(f"{q['other']}% of the year's profit is other income")
     if q['times_why'] in('loss','fewer than four quarters'):m.append('a loss over the last four quarters' if q['times_why']=='loss' else 'fewer than four quarters filed')
@@ -56,10 +61,12 @@ def short(name):
     return name
 def other(d,key):
     p=places(d);out=[]
+    # a share the list holds keeps a place among those that pass, though it no longer passes: the site's rule, equal to its own count for all 212 of the 750
+    k=d[buy(d)|d.index.isin(held.get(key,set()))].sort_values('Rank');keep={s:i+1 for i,s in enumerate(k.index)}
     for s,x in d.sort_values('Rank').iterrows():
         a=have.get(s);sl=[QR['sales'].get((s,e)) for e in(E1,E0)];pr=[X[s].get(e) if s in X.columns else None for e in(E1,E0)];gr=lambda v:num((v[0]/v[1]-1)*100) if all(k is not None and pd.notna(k) for k in v) and v[1]>0 and v[0]>0 else None
         o=dict(s=s,n=a['n'] if a else short(x['Company Name']),sec=a['sec'] if a else SH.get(CL.get(s),CL.get(s)),size=a['size'] if a else 'Outside the 750',place=int(x['Rank']),before=None if pd.isna(x['Rank (-1M)']) else int(x['Rank (-1M)']),c1=num(x['1M Return']*100),c6=num(x['6M Return']*100),c12=num(x['12M Return']*100),below=num(x['% High']),day=num(DAY.get(s)),traded=num(V.get(s)),close=num(x['CMP'],2),value=None if pd.isna(x['Market Cap (Cr)']) else int(x['Market Cap (Cr)']),passes=bool(p.get(s)),sales=gr(sl),profit=gr(pr),held=s in held.get(key,set()))
-        o.update(common(d,s,p,None));out.append(o)
+        o.update(common(d,s,p,None));o['pp']=keep.get(s);o['sess']=int(P[s].notna().sum()) if s in P else None;out.append(o)
     print(key,len(out),'pass',len(p),'held',sum(o['held'] for o in out),{k:sum(o[k] is not None for o in out) for k in('sec','day','traded','sales','profit','c12')});return out
 J=lambda o,f:json.dump(o,open(B+'scr_step6/'+f,'w'),allow_nan=False,ensure_ascii=False,separators=(',',':'))
 J(R,'rows.json');J(other(N,'n1000'),'rows_1000.json');J(other(S,'small'),'rows_405.json')
