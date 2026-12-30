@@ -1,4 +1,5 @@
 /* watchlist.css: the scene of the reader's own shares, one scale for all, the market as the edge between a blue ground and a pale one */
+.rdot{display:inline-block;flex:none;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg),0 0 0 3.25px var(--ink);margin-inline:.25rem .35rem}
 .rows{--tl:calc(var(--in) + 11.5rem);--tr:9rem;position:relative;border-block-end:2px solid var(--ink);display:grid;grid-template-rows:auto;min-inline-size:0}
 .lines{position:absolute;inset-block:0;inset-inline:var(--tl) var(--tr);pointer-events:none}
 .lines>i{position:absolute;inset-block:0}
@@ -46,10 +47,11 @@
 .lst small{color:var(--ink2);font-size:var(--f-small);margin-inline-start:.5rem}.lst .hd span:nth-child(2){text-align:center}.lst .tick{justify-self:center;justify-content:center;inline-size:100%}.lst .tick em{display:none}.lst .lk{justify-self:end}
 .lst.nil .hd{display:none}
 /* the edge of the market: one line down the picture where there is room; on the phone a piece beside each dot, so that it never runs through a name */
-.edge,.zero{display:none}.nm b,.lst b{overflow-wrap:break-word}.none .trk{display:block}.none .nm small{font-weight:var(--w-name)}.pap{white-space:nowrap}.rd .pap .sdot{inline-size:.7rem;block-size:.7rem;border-radius:50%;margin-inline:0 .2rem;background:var(--yours);display:inline-block}.rd .pap{display:none}
+.edge,.zero{display:none}.edge.own{display:block;inset-inline-start:calc(var(--x)*1%);block-size:1.5rem;inline-size:4px;translate:-50% -50%;background:var(--mkt)}.nm b,.lst b{overflow-wrap:break-word}.none .trk{display:block}.none .nm small{font-weight:var(--w-name)}.pap{white-space:nowrap}.rd .pap .sdot{inline-size:.7rem;block-size:.7rem;border-radius:50%;margin-inline:0 .2rem;background:var(--yours);display:inline-block}.rd .pap{display:none}
 @media (min-width:64em){
-  .field{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--in) + 31rem)}
-  .rows{grid-template-rows:auto;grid-auto-rows:1fr}.panel{padding:var(--s4) var(--in) var(--s4) 2.25rem;border-block-end:2px solid var(--ink);border-block-start:0}
+  .field{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--in) + 31rem);grid-template-rows:auto 1fr;align-items:start}
+  /* the picture ends under its last row; what is said about it stands there, and the opened share beside both may be longer */
+  .rows{grid-template-rows:auto;grid-auto-rows:minmax(4.5rem,auto)}.panel{grid-column:2;grid-row:1/3;padding:var(--s4) var(--in) var(--s4) 2.25rem;border:0}.field>#foot{grid-column:1;grid-row:2;min-inline-size:0}
   .rw[aria-expanded=true]{box-shadow:inset 0 2.5px 0 var(--ink),inset 0 -2.5px 0 var(--ink)}
   .rw .chev::after{rotate:-45deg;translate:0 0;display:block}
   .tools{grid-template-columns:auto minmax(0,1fr)}
@@ -58,7 +60,7 @@
 @media (max-width:63.99em){.panel{display:none}.rw .chev::after{display:block}.rw[aria-expanded=true] .chev::after{rotate:225deg;translate:0 .15rem}.rows{--tr:calc(var(--gut) + 8.1rem)}.rw{grid-template-columns:calc(var(--tl) - var(--in) - 1rem) minmax(0,1fr) 5rem 1.1rem;padding-inline-end:var(--gut)}}
 @media (max-width:47.99em){
   .rows{--tl:var(--gut);--tr:calc(var(--gut) + 6.2rem)}
-  .axis{block-size:2.7rem;font-size:var(--f-min)}.axis>span{inset-block-end:.1rem}.axis>.nx{padding:.16rem .4rem .02rem}.axis>.lo,.axis>.hi{display:none}.lines>.tk{inset-block-start:2.6rem}
+  .axis{block-size:2.7rem;font-size:var(--f-min)}.axis>span{inset-block-end:.1rem}.axis>.nx{padding:.16rem .4rem .02rem;inset-inline-start:max(calc(var(--x)*1%),3.1rem)}.axis>.lo,.axis>.hi{display:none}.lines>.tk{inset-block-start:2.6rem}
   .rw{grid-template-columns:minmax(0,1fr) 5rem .7rem;column-gap:.25rem;min-block-size:3.15rem;padding:.28rem var(--gut) .2rem;row-gap:0}
   .rows:not(.empty) .ixl{inset-block-end:auto;block-size:2.7rem}.lines>.tk.z{inset-block-end:auto;block-size:0}.trk>.zero{display:block;inset-inline-start:calc(var(--x)*1%);inset-block:-.05rem;inline-size:1.5px;background:var(--ink)}.trk>.edge{display:block;inset-inline-start:calc(var(--x)*1%);inset-block:-.05rem;inline-size:4px;margin-inline-start:-2px;background:var(--mkt)}.rd .pap{display:inline}.keepbar:not([hidden]){inset-block-end:4.4rem}
   .nm{grid-area:1/1}.nm small,.nm .tg{white-space:nowrap}.nm b{font-size:var(--f-body)}.nm small,.nm .tg{display:inline-block;margin:0 0 0 .45rem}.trk{grid-area:2/1;block-size:1.35rem}.fg{grid-area:1/2/3/3;font-size:var(--f-h4)}.fg small{font-size:var(--f-min);line-height:1.15}.chev{grid-area:1/3/3/4}.rw .chev::after{inline-size:.5rem;block-size:.5rem}
@@ -71,3 +73,7 @@
 @media (forced-colors:active){.sea,.ubd,.stem,.dt,.ixl{forced-color-adjust:none}}
 #linkask .box{grid-template-columns:minmax(0,1fr)}
 @media (max-width:47.99em){:is(#c-due,.pc1,.rds) .rd>b:first-child{white-space:normal;flex:0 1 auto;min-inline-size:0;max-inline-size:100%}}
+@media (max-width:47.99em){.trk>.edge.own{translate:0 0;inset-block:-.05rem;block-size:auto}.nm small+small,.nm .tg+small{white-space:nowrap}}
+.field>#foot{padding-inline:var(--in)}
+.rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
+@media (min-width:64em){.field>#foot{padding-inline-end:1rem}}

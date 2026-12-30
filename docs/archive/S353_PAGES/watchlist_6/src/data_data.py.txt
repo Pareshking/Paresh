@@ -37,7 +37,9 @@ for c in SER['changes']:
     fac=None if a is None else (b/a)/(1+(own if own is not None else c['true']/100))
     # a whole division where the terms name one
     t=c['terms']; k=t.replace('1 became ','') if t.startswith('1 became ') else None
-    if k and k.replace('.','').isdigit() and fac and abs(fac*float(k)-1)<.02: fac=1/float(k)
+    k=None if not k or not k.replace('.','').isdigit() else 4/3 if k=='1.333' else float(k)   # 1.333 is a rounded word for three shares that became four
+    if k==4/3: c['terms']='3 became 4'
+    if k and fac and abs(fac*k-1)<.02: fac=1/k
     if c.get('kind') in('demerger','split-off') and c['true']==0 and a: fac=b/a
     CH.append([c['date'],s,nm(s,c['name']),c['terms'],c['printed'],c['true'],f(a),f(b),None if fac is None else round(fac,6),c['kind'],1 if c['in_750'] else 0])
     if s not in last and a is not None: last[s]=len(CH)-1
@@ -71,13 +73,12 @@ for nm1,F in (('750',T),('405',N)):
             if len(j)>=20 and len(p[:'2007-12-31']):
                 k=(w[j]/p[j]).median(); q=p[:'2007-12-31']*k
                 if q.max()>max(h,top)*1.01:
-                    if nm1=='750': top,day0=q.max(),q.idxmax(); before.append((s,round(top,2),iso(day0),round(h,2)))
-                    else: print('  smaller, higher before 2008, not counted:',s,round(q.max(),2),iso(q.idxmax()),'file',round(h,2))
+                    top,day0=q.max(),q.idxmax(); before.append((s,round(top,2),iso(day0),round(h,2)))
         if h/top<.99: low[nm1][s]=[f(h),f(top),iso(day0)]
         elif h/w.max()>1.01:
             z=w[:pd.Timestamp(F.loc[s,'ATH Date'])]
             if len(z) and iso(z.index[-1])==iso(F.loc[s,'ATH Date']) and h/z.iloc[-1]>1.01: over[nm1][s]=[f(h),f(w.max()),iso(w.idxmax())]
-print('highs too low',{k:len(v) for k,v in low.items()},'too high',{k:list(v) for k,v in over.items()},'can be compared',can,'higher before 2008',before); assert len(low['750'])==38 and len(over['750'])==4 and len(low['405'])==95 and not over['405'] and can['405']==322
+print('highs too low',{k:len(v) for k,v in low.items()},'too high',{k:list(v) for k,v in over.items()},'can be compared',can,'higher before 2008',before); assert len(low['750'])==38 and len(over['750'])==4 and len(low['405'])==97 and not over['405'] and can['405']==322
 HV={**low['750'],**low['405'],**over['750']}
 prof=[s for s in ('BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL') if s in ALL]; two=[s for s in ('TRIVENI','VEDL','HEGAM','GENUSPOWER','GUJENERGY') if s in ALL]; assert len(two)==5
 N1=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
@@ -86,6 +87,12 @@ QR=pd.read_csv(D+'companies/quarterly_results.csv'); PV={}
 for s in prof:
     e=QR[QR.symbol==s].sort_values('quarter_end').tail(4).eps.sum(); k=[1/c[8] for c in CH if c[1]==s and c[0]>'2026-11-25']; assert len(k)==1,(s,k); PV[s]=[f(CMP[s]/e,1),f(CMP[s]/e*k[0],1),round(k[0],2)]
 RC=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).astype(float); RC.index=pd.to_datetime(RC.index); y0=LAST-pd.DateOffset(years=1); TV={s:[f(B[s][y0]),f(RC[s][y0])] for s in two}; print('times its profit',PV,'a year ago',TV)
+# an offer or a split-off that is not among the changed days, of a share with no other: how much it moved the file the places are counted from, in points of that day
+CA=pd.read_parquet(D+'events/corporate_actions.parquet'); CA=CA[CA.kind.isin(['split','bonus','rights','demerger','consolidation'])&(CA.ex_date>=pd.Timestamp('2024-10-01'))&(CA.ex_date<=LAST)]; HC={c[1] for c in CH}; AS={}
+for r in CA.itertuples():
+    s=REN.get(r.symbol,r.symbol)
+    if s in ALL and s not in HC and s not in AS: j=P.index.get_loc(r.ex_date); AS[s]=[iso(r.ex_date),r.kind,round(abs((RC[s].iloc[RC.index.get_loc(r.ex_date)]/RC[s].iloc[RC.index.get_loc(r.ex_date)-1])-(P[s].iloc[j]/P[s].iloc[j-1]))*100,1)]
+print('beside the changed days',AS); assert set(AS)=={'RATNAVEER','GENUSPOWER','DALMIASUG'}
 LOG=json.load(open(D+'events/corporate_actions_log.json')); an=LOG['announced']; C={c[1]+c[0]:c for c in CH}
 def terms(z):
     if z['factor']: k=round(1/z['factor'],2); return f"1 became {k:g}"
@@ -96,12 +103,12 @@ for z in an['rows']:
     if z['status']=='ok': w=col[:d]; pr=(w.iloc[-1]/w.iloc[-2]-1)*100; ours=z['ours']*100; assert abs(pr-z['printed']*100)<.06
     if c: assert abs(c[4]-pr)<.11 and abs(c[5]-ours)<.11,(c,pr,ours)
     RW.append([z['ex_date'],s,nm(s),terms(z),f(c[4] if c else pr,1),f(c[5] if c else ours,1),z['status'],z['factor']])
-EV=sorted(LOG['events'].values(),key=lambda e:e['date'],reverse=True)
+EV=sorted(LOG['events'].values(),key=lambda e:e['date'],reverse=True); q1=set(); EV=[e for e in EV if not ((REN.get(e['symbol'],e['symbol']),e['date']) in q1 or q1.add((REN.get(e['symbol'],e['symbol']),e['date'])))]   # one step under two codes (HEG, 7 September 2026) is one step
 def real(e):
     s=REN.get(e['symbol'],e['symbol']); d=pd.Timestamp(e['date']); w=B[s].dropna() if s in B else None
     if w is None or d not in w.index or len(w[:d])<2: return 0
     return 1 if abs(w[d]/w[:d].iloc[-2]-1-e['move'])<.005 else 0
-RL=[real(e) for e in EV]; print('of',len(EV),'steps',sum(RL),'are real days, still in our prices'); assert sum(RL)==17 and len(EV)==54
+RL=[real(e) for e in EV]; print('of',len(EV),'steps',sum(RL),'are real days, still in our prices'); assert sum(RL)==17 and len(EV)==53
 old1=B['WIPRO'].dropna(); wp=(old1['2013-04-09']/old1[:'2013-04-08'].iloc[-1]-1)*100; print('Wipro 9 April 2013 in our file',round(wp,1))
 # the 26 files
 sys.dont_write_bytecode=True; sys.path.insert(0,REPO); os.chdir(REPO); from src.core import datasets as dd
@@ -109,6 +116,7 @@ FI=[]
 for x in sorted([x for x in dd.DATASETS if x.page],key=dd.arrival):
     v=dd.read_date(x.file,x.how,x.frozen_into or None); 
     if x.file.endswith('nse_prices/closes.parquet'): v=pd.read_parquet(D+'prices/recent_nse_close_unadjusted.parquet',columns=[]).index.max()   # the published copy; the file itself is not in the repository
+    if x.name.startswith('Corporate actions'): v=an['checked']   # the day the page itself prints: read on the morning of the 28th, Indian time
     FI.append([x.name,x.kind,dd.updates(x),x.lag,None if v is None else iso(v),x.readers])
 meta=json.load(open(REPO+'data/indices_sync_meta.json')); tm=pd.read_csv(REPO+'data/indices/ind_niftytotalmarket_list.csv'); extra=sorted(set(tm.Symbol)-set(T.index)); print('in the list, not ranked',extra)
 SV=[['Market values','rebuilt when needed',None],['Sectors','present',os.path.getsize(REPO+'data/nse_tv_classification.csv')],['The exchange’s four levels of sectors','present',os.path.getsize(REPO+'data/reference/nse_classification.csv')]]
@@ -120,7 +128,7 @@ def pack2(v):
 PE=dict(weeks=[iso(min(d,LAST)) for d in wk.index],ix=[[g.get(k,k)]+pack2(wk[k].to_numpy()) for k in keep])
 HOL=pd.read_csv(D+'events/holidays.csv')
 out=dict(to=iso(LAST),ses=[iso(d) for d in SES],same=same+(1 if 0 else 0),of=len(CMP),ranked750=len(T),inlist=len(tm),notranked=[extra,'not listed yet'],synced=meta['timestamp'][:19],co=CO,ch=CH,rows=RW,checked=an['checked'],events=[[e['date'],e['symbol'],f(e['move']*100,1),'split/bonus'==e['kind'],e['prev_close'],e['close'],RL[i],names.nm(REN.get(e['symbol'],e['symbol'])) if REN.get(e['symbol'],e['symbol']) in names.A.index else e['symbol']] for i,e in enumerate(EV)],rule_now=an['rule_now'],
-  intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV,prof=prof,pv=PV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=[[z['code'],nm(z['code']),z['days'],z['one_price_all_day']] for z in SER['stuck_24_dec']],
+  aside=AS,others=json.load(open(S+'work/small_pages/src/data_others.json')),intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV,prof=prof,pv=PV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=[[z['code'],nm(z['code']),z['days'],z['one_price_all_day']] for z in SER['stuck_24_dec']],
   ages=dict(looked='2026-12-28',quarter='2026-09-30',results=746,profit='2026-11-25'),hol=sorted(d for d in HOL.date if '2026-12-20'<d<'2027-03-01'),lines=dict(m=SER['members_then_and_now']['members_of_the_time'],t=SER['members_then_and_now']['todays_members'],d=[x[:7] for x in SER['members_then_and_now']['dates']]),time=SER['time_line'],tata=SER['tata'],itcdiv=SER['itc_dividend'])
 json.dump(out,open(S+'work/small_pages/src/data_data.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(json.dumps(v))//1024 for k,v in out.items() if len(json.dumps(v))>3000}); [print(r) for r in RW]; print(FI[:4],PE['ix'][0][:3])

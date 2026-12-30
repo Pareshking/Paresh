@@ -3,11 +3,12 @@
 cd "$(dirname "$0")"; P=$(cd ..; pwd); X=/tmp/claude-0/s/737984279691/scratchpad
 if [ "$1" != b ]; then
 echo "== theme"; sh tc.sh
-echo "== figures"; python check_figures.py | tail -4; python check_figures.py --series | tail -4; python check_figures.py --spoil | tail -10 | cut -c1-120
+echo "== figures"; python check_figures.py | tail -4; python check_figures.py --series | tail -4; python check_figures.py --young | tail -4; python check_figures.py --spoil | tail -10 | cut -c1-120
 echo "== width and words"; for p in watchlist data guide; do for w in 320,360 390,430 768,1024 1200,1440; do timeout 110 node check_layout.js $p $w | tail -3 | sed "s/^/$w /"; done; done
 fi
 if [ "$1" != a ]; then
 echo "== putting in a list, and every share opened"; for w in 320 390 1280; do timeout 90 node check_list.js $w | tail -4; done; for w in 390 1280; do timeout 110 node check_every.js $w | tail -4; done
+echo "== the eleven searches, and more"; timeout 90 node check_search.js | tail -4
 echo "== every share looked up on Data and Guide"; for w in 390 1280; do timeout 110 node check_any_share.js data '#c-cliff' $w | cut -c1-300; timeout 110 node check_any_share.js guide '#c-sum' $w | cut -c1-300; done
 echo "== changed data"; node check_changed.js | tail -12
 echo "== links"; for w in 390 1280; do timeout 110 node check_links.js $w; done

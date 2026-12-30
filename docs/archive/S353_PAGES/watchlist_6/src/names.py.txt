@@ -34,7 +34,7 @@ def ren():
 GONE=[]
 def gone():
     r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close'],filters=[('symbol','in',['HINDWAREAP']),('date','>=',pd.Timestamp('2026-10-01'))]); r.date=pd.to_datetime(r.date); r=r.sort_values('date')
-    x=r.iloc[-1]; return [['HINDWAREAP','Hindware',str(x.date.date()),round(float(x.close),2),'a part of it was split off']]
+    x=r.iloc[-1]; return [['HINDWAREAP','Hindware',str(x.date.date()),round(float(x.close),2),'a part was split off on the 11th']]
 if __name__=='__main__':
     OC,last=ren(); order=list(A.sort_values('Market Cap (Cr)',ascending=False,kind='stable').index)
     n=pd.read_csv(REPO+'data/reference/nse/namechange.csv'); n.columns=['s','o','w','d']; n=n.apply(lambda c:c.str.strip()); n['w']=n.s.map(lambda k:last(k)); n=n[n.w.notna()]
@@ -47,7 +47,7 @@ if __name__=='__main__':
     # one full name too, where the short one hides it: "Tata Consultancy" is found, "Suzlon Energy" as well
     FULL=[[tidy(LN[s]),s] for s in order if s in LN and s in NICE and not plain(NICE[s]).startswith(plain(tidy(LN[s])))]
     others=[[s,tidy(v)] for s,v in sorted(LN.items()) if s not in A.index and s not in('HINDWAREAP',) and L.loc[s,'SERIES'].strip() in('EQ','BE','BZ')]
-    NICK=[['L&T','LT'],['HUL','HINDUNILVR'],['SBI','SBIN'],['TCS','TCS'],['Airtel','BHARTIARTL'],['Maruti Suzuki','MARUTI']]
+    NICK=[['L&T','LT'],['HUL','HINDUNILVR'],['SBI','SBIN'],['TCS','TCS'],['Airtel','BHARTIARTL'],['Maruti Suzuki','MARUTI'],['BOB','BANKBARODA'],['LIC','LICI'],['LIC of India','LICI']]
     out=dict(nick=[x for x in NICK if x[1] in A.index],n=[[s,nm(s)] for s in order],oc={o:w for o,w in OC.items() if o!='TATAMOTORS'},on=ON,full=FULL,gone=gone(),two=dict(typed='TATAMOTORS',name='Tata Motors',into=['TMPV','TMCV']))
     json.dump(out,open('data_names.json','w'),ensure_ascii=False,separators=(',',':')); json.dump(others,open('data_others.json','w'),ensure_ascii=False,separators=(',',':'))
     print(len(out['n']),'names',len(out['oc']),'old codes',len(ON),'old names',len(FULL),'full',len(others),'others',len(open('data_names.json').read())//1024,'KB',len(open('data_others.json').read())//1024,'KB',out['gone'])

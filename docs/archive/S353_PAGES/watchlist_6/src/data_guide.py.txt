@@ -36,7 +36,10 @@ def ln(s,days=370,step=3):
     p=B[s].dropna(); i=p.index[p.index>=LAST-pd.Timedelta(days=days)]; k=list(i[::-1][::step][::-1]); return [iso(d) for d in k],[f(p[d]) for d in k],k
 d0,v0,k0=ln('ITC'); itc=dict(d=d0,p=v0,a50=[f(E('ITC',50)[d]) for d in k0],a200=[f(E('ITC',200)[d]) for d in k0],close=f(B.ITC.dropna().iloc[-1]),high=SER['itc_marks']['high'],highd=SER['itc_marks']['high_date'],gap200=f((B.ITC.dropna().iloc[-1]/E('ITC',200).iloc[-1]-1)*100,1),gaph=f(T.loc['ITC','% High'],1)); print('ITC',itc['close'],itc['a50'][-1],itc['a200'][-1],itc['gap200'],itc['gaph'],SER['itc_marks'])
 assert abs(itc['a50'][-1]-SER['itc_marks']['avg_50'])<.06 and abs(itc['a200'][-1]-SER['itc_marks']['avg_200'])<.06
-pr=SER['pair']; pair=dict(d=pr['dates'],a=pr['QPOWER'],b=pr['AUROPHARMA'],info=[['QPOWER','Quality Power',133,int(T.Rank['QPOWER']),3.51],['AUROPHARMA','Aurobindo Pharma',59,int(T.Rank['AUROPHARMA']),1.69]])
+pr=SER['pair']; LF=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet',columns=['QPOWER','AUROPHARMA']).astype(float); LF.index=pd.to_datetime(LF.index); LF=LF[:LAST]   # both lines end on the day of the two figures beside them, 24 December
+y1=LF.index[LF.index<=LAST-pd.DateOffset(years=1)][-1]; wk1=pd.Series(LF.index,index=pd.PeriodIndex(LF.index,freq='W-FRI')).groupby(level=0).last(); pd1=sorted({y1}|{d for d in wk1 if d>y1}|{LAST}); pr1={s:[round(float(v),1) for v in LF[s].reindex(pd1)/LF[s][y1]*100] for s in LF}
+assert abs(pr1['QPOWER'][-1]-233)<=1 and abs(pr1['AUROPHARMA'][-1]-159)<=1,(pr1['QPOWER'][-1],pr1['AUROPHARMA'][-1]); print('the pair',pd1[0].date(),pd1[-1].date(),pr1['QPOWER'][-1],pr1['AUROPHARMA'][-1])
+pair=dict(d=[str(d.date()) for d in pd1],a=pr1['QPOWER'],b=pr1['AUROPHARMA'],info=[['QPOWER','Quality Power',133,int(T.Rank['QPOWER']),3.51],['AUROPHARMA','Aurobindo Pharma',59,int(T.Rank['AUROPHARMA']),1.69]])
 for c,_,g,pl,_2 in pair['info']: assert round(T.loc[c,'12M Return']*100)==g
 two=len(H&HELD['nifty_1000']); assert two==14 and not H&HELD['smaller_companies']
 big={'50 largest':'N50','next 50':'NN50','150 middle-sized':'MID150','250 small':'SMALL250','250 micro':'MICRO250'}; sz=[[k,v] for k,v in SER['sizes'].items()]
