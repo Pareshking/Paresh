@@ -1,6 +1,7 @@
 Symbol,TV_Sector,TV_Industry
 20MICRONS,Process Industries,Chemicals: Specialty
 360ONE,Finance,Investment Managers
+3BBLACKBIO,Process Industries,Chemicals: Agricultural
 3IINFOLTD,Technology Services,Information Technology Services
 3MINDIA,Producer Manufacturing,Industrial Conglomerates
 5PAISA,Finance,Investment Banks/Brokers
@@ -76,6 +77,7 @@ AGARWALEYE,Health Services,Medical/Nursing Services
 AGARWALTUF,Process Industries,Industrial Specialties
 AGI,Process Industries,Containers/Packaging
 AGIIL,Finance,Real Estate Development
+AGL,Transportation,Air Freight/Couriers
 AHCL,Health Technology,Pharmaceuticals: Major
 AHLEAST,Consumer Services,Hotels/Resorts/Cruise lines
 AHLUCONT,Industrial Services,Engineering & Construction
@@ -88,6 +90,7 @@ AJANTPHARM,Health Technology,Pharmaceuticals: Major
 AJAXENGG,Producer Manufacturing,Trucks/Construction/Farm Machinery
 AJMERA,Finance,Real Estate Development
 AKANKSHA,Producer Manufacturing,Electrical Products
+AKCAPIT,Finance,Investment Banks/Brokers
 AKIKO,Finance,Finance/Rental/Leasing
 AKSHARCHEM,Process Industries,Chemicals: Specialty
 AKUMS,Health Technology,Biotechnology
@@ -123,8 +126,10 @@ ANANDRATHI,Finance,Investment Managers
 ANANTRAJ,Consumer Durables,Homebuilding
 ANDHRAPAP,Process Industries,Pulp & Paper
 ANDHRSUGAR,Process Industries,Chemicals: Specialty
+ANDREWYU,Producer Manufacturing,Industrial Machinery
 ANGELONE,Finance,Investment Banks/Brokers
 ANIKINDS,Distribution Services,Wholesale Distributors
+ANJALILAB,Consumer Durables,Other Consumer Specialties
 ANLON,Distribution Services,Wholesale Distributors
 ANNAPURNA,Consumer Non-Durables,Food: Specialty/Candy
 ANONDITA,Producer Manufacturing,Miscellaneous Manufacturing
@@ -147,6 +152,7 @@ APOLLOHOSP,Health Services,Hospital/Nursing Management
 APOLLOPIPE,Producer Manufacturing,Miscellaneous Manufacturing
 APOLLOTYRE,Consumer Durables,Automotive Aftermarket
 APOLSINHOT,Consumer Services,Hotels/Resorts/Cruise lines
+APPLCONTNR,Process Industries,Containers/Packaging
 APRAMEYA,Distribution Services,Wholesale Distributors
 APS,Electronic Technology,Semiconductors
 APTECHT,Commercial Services,Miscellaneous Commercial Services
@@ -154,6 +160,7 @@ APTUS,Finance,Finance/Rental/Leasing
 AQYLON,Consumer Services,Movies/Entertainment
 ARCHIDPLY,Producer Manufacturing,Building Products
 ARCIL,Commercial Services,Miscellaneous Commercial Services
+ARDEE,Non-Energy Minerals,Other Metals/Minerals
 ARE&M,Producer Manufacturing,Electrical Products
 ARFIN,Non-Energy Minerals,Aluminum
 ARIES,Process Industries,Chemicals: Agricultural
@@ -163,6 +170,7 @@ ARIHANTSUP,Finance,Real Estate Development
 ARIS,Technology Services,Packaged Software
 ARKADE,Consumer Durables,Homebuilding
 ARMANFIN,Finance,Finance/Rental/Leasing
+ARMEE,Technology Services,Information Technology Services
 ARROWGREEN,Process Industries,Containers/Packaging
 ARSSBL,Finance,Investment Banks/Brokers
 ARTEMISMED,Health Services,Hospital/Nursing Management
@@ -171,6 +179,7 @@ ARVEE,Process Industries,Chemicals: Specialty
 ARVIND,Process Industries,Textiles
 ARVINDFASN,Retail Trade,Apparel/Footwear Retail
 ARVSMART,Finance,Real Estate Development
+ARYAMAN,Finance,Investment Banks/Brokers
 ASAHIINDIA,Consumer Durables,Home Furnishings
 ASAHISONG,Process Industries,Chemicals: Specialty
 ASAL,Producer Manufacturing,Auto Parts: OEM
@@ -178,6 +187,7 @@ ASALCBR,Consumer Non-Durables,Beverages: Alcoholic
 ASCOM,Finance,Finance/Rental/Leasing
 ASHAPURMIN,Non-Energy Minerals,Other Metals/Minerals
 ASHIANA,Finance,Real Estate Development
+ASHIKAG,Miscellaneous,Miscellaneous
 ASHIMASYN,Process Industries,Textiles
 ASHOKA,Industrial Services,Engineering & Construction
 ASHOKLEY,Producer Manufacturing,Trucks/Construction/Farm Machinery
@@ -202,6 +212,7 @@ ATLANTAA,Industrial Services,Engineering & Construction
 ATLANTAELE,Producer Manufacturing,Electrical Products
 ATLPP.E1,Transportation,Marine Shipping
 ATMASTCO,Producer Manufacturing,Metal Fabrication
+ATOMBERG,Consumer Durables,Electronics/Appliances
 ATUL,Process Industries,Chemicals: Agricultural
 ATULAUTO,Consumer Durables,Motor Vehicles
 AUBANK,Finance,Regional Banks
@@ -248,6 +259,7 @@ BAJAJHFL,Finance,Finance/Rental/Leasing
 BAJAJHIND,Process Industries,Agricultural Commodities/Milling
 BAJAJHLDNG,Finance,Financial Conglomerates
 BAJAJINDEF,Producer Manufacturing,Trucks/Construction/Farm Machinery
+BAJAJNIV,Finance,Financial Conglomerates
 BAJAJ_AUTO,Consumer Durables,Motor Vehicles
 BAJEL,Industrial Services,Engineering & Construction
 BAJFINANCE,Finance,Finance/Rental/Leasing
@@ -287,9 +299,12 @@ BEARDSELL,Process Industries,Industrial Specialties
 BECTORFOOD,Consumer Non-Durables,Food: Specialty/Candy
 BEDMUTHA,Non-Energy Minerals,Steel
 BEL,Electronic Technology,Aerospace & Defense
+BELDING,Producer Manufacturing,Metal Fabrication
 BELLACASA,Consumer Durables,Home Furnishings
 BELRISE,Producer Manufacturing,Auto Parts: OEM
 BEML,Producer Manufacturing,Trucks/Construction/Farm Machinery
+BENARAS,Consumer Services,Hotels/Resorts/Cruise lines
+BENGALASM,Consumer Durables,Automotive Aftermarket
 BEPL,Process Industries,Industrial Specialties
 BERGEPAINT,Process Industries,Industrial Specialties
 BESTAGRO,Process Industries,Chemicals: Agricultural
@@ -325,10 +340,13 @@ BLACKBUCK,Technology Services,Packaged Software
 BLAL,Finance,Investment Managers
 BLBLIMITED,Finance,Investment Banks/Brokers
 BLEL,Non-Energy Minerals,Steel
+BLIL,Commercial Services,Miscellaneous Commercial Services
 BLISSGVS,Health Technology,Pharmaceuticals: Major
 BLKASHYAP,Industrial Services,Engineering & Construction
 BLS,Technology Services,Data Processing Services
 BLSE,Technology Services,Internet Software/Services
+BLSPOLY,Producer Manufacturing,Electrical Products
+BLUECLOUDS,Process Industries,Agricultural Commodities/Milling
 BLUEDART,Transportation,Air Freight/Couriers
 BLUEJET,Health Technology,Pharmaceuticals: Major
 BLUESTARCO,Producer Manufacturing,Industrial Machinery
@@ -336,6 +354,7 @@ BLUESTONE,Retail Trade,Specialty Stores
 BLUEWATER,Transportation,Air Freight/Couriers
 BLUSPRING,Commercial Services,Miscellaneous Commercial Services
 BMWVENTLTD,Distribution Services,Wholesale Distributors
+BNAGROCHEM,Process Industries,Agricultural Commodities/Milling
 BODALCHEM,Process Industries,Industrial Specialties
 BOMDYEING,Process Industries,Textiles
 BONDADA,Industrial Services,Engineering & Construction
@@ -349,6 +368,7 @@ BOSCHLTD,Producer Manufacturing,Auto Parts: OEM
 BOSCH_HCIL,Consumer Durables,Electronics/Appliances
 BPCL,Energy Minerals,Oil Refining/Marketing
 BPL,Electronic Technology,Telecommunications Equipment
+BPLPHARMA,Health Technology,Pharmaceuticals: Major
 BRANDMAN,Retail Trade,Apparel/Footwear Retail
 BRIGADE,Finance,Real Estate Development
 BRIGHOTEL,Consumer Services,Hotels/Resorts/Cruise lines
@@ -378,6 +398,7 @@ CAPITALSFB,Finance,Regional Banks
 CAPLIPOINT,Health Technology,Pharmaceuticals: Major
 CARBORUNIV,Process Industries,Industrial Specialties
 CARERATING,Commercial Services,Financial Publishing/Services
+CARLINDIA,Consumer Non-Durables,Beverages: Alcoholic
 CARRARO,Producer Manufacturing,Auto Parts: OEM
 CARTRADE,Technology Services,Internet Software/Services
 CARYSIL,Consumer Durables,Home Furnishings
@@ -509,6 +530,7 @@ DCXINDIA,Producer Manufacturing,Electrical Products
 DDEVPLSTIK,Process Industries,Chemicals: Major Diversified
 DECCANCE,Non-Energy Minerals,Construction Materials
 DEEDEV,Producer Manufacturing,Industrial Machinery
+DEEPA,Consumer Durables,Other Consumer Specialties
 DEEPAKFERT,Process Industries,Chemicals: Agricultural
 DEEPAKNTR,Process Industries,Chemicals: Specialty
 DEEPINDS,Industrial Services,Oilfield Services/Equipment
@@ -541,6 +563,7 @@ DIFFNKG,Producer Manufacturing,Industrial Machinery
 DIGIKORE,Consumer Services,Movies/Entertainment
 DIGISPICE,Technology Services,Packaged Software
 DIGITIDE,Commercial Services,Miscellaneous Commercial Services
+DISAQ,Producer Manufacturing,Industrial Machinery
 DISHTV,Communications,Specialty Telecommunications
 DIVGIITTS,Producer Manufacturing,Auto Parts: OEM
 DIVINEHIRA,Consumer Durables,Other Consumer Specialties
@@ -599,6 +622,8 @@ EIHAHOTELS,Consumer Services,Hotels/Resorts/Cruise lines
 EIHOTEL,Consumer Services,Hotels/Resorts/Cruise lines
 EIMCOELECO,Producer Manufacturing,Trucks/Construction/Farm Machinery
 EKC,Producer Manufacturing,Industrial Machinery
+ELANTAS,Process Industries,Industrial Specialties
+ELCIDIN,Finance,Financial Conglomerates
 ELDEHSG,Finance,Real Estate Development
 ELECON,Producer Manufacturing,Electrical Products
 ELECTCAST,Non-Energy Minerals,Steel
@@ -626,6 +651,7 @@ EMMVEE,Electronic Technology,Semiconductors
 EMSLIMITED,Industrial Services,Engineering & Construction
 EMUDHRA,Technology Services,Packaged Software
 ENCOMPAS,Consumer Durables,Home Furnishings
+ENCUBE,Health Technology,Pharmaceuticals: Major
 ENDURANCE,Producer Manufacturing,Metal Fabrication
 ENFUSE,Technology Services,Information Technology Services
 ENGINERSIN,Industrial Services,Engineering & Construction
@@ -660,6 +686,7 @@ EUROBOND,Non-Energy Minerals,Aluminum
 EUROPRATIK,Producer Manufacturing,Office Equipment/Supplies
 EVEREADY,Producer Manufacturing,Electrical Products
 EVERESTIND,Distribution Services,Wholesale Distributors
+EVONILE,Health Technology,Pharmaceuticals: Major
 EXCEL,Commercial Services,Miscellaneous Commercial Services
 EXCELINDUS,Process Industries,Chemicals: Agricultural
 EXCELSOFT,Technology Services,Packaged Software
@@ -678,6 +705,8 @@ FDC,Health Technology,Pharmaceuticals: Major
 FEDERALBNK,Finance,Major Banks
 FEDFINA,Finance,Finance/Rental/Leasing
 FELIX,Industrial Services,Environmental Services
+FERMENTA,Health Technology,Biotechnology
+FIBE,Technology Services,Packaged Software
 FIBERWEB,Producer Manufacturing,Industrial Conglomerates
 FIDEL,Technology Services,Information Technology Services
 FIEMIND,Producer Manufacturing,Auto Parts: OEM
@@ -704,8 +733,10 @@ FORCEMOT,Consumer Durables,Motor Vehicles
 FORTIS,Health Services,Hospital/Nursing Management
 FOSECOIND,Process Industries,Chemicals: Major Diversified
 FRACTAL,Technology Services,Packaged Software
+FREDUN,Health Technology,Pharmaceuticals: Major
 FRESHARA,Consumer Non-Durables,Food: Specialty/Candy
 FROG,Electronic Technology,Telecommunications Equipment
+FRONTSP,Producer Manufacturing,Metal Fabrication
 FSL,Commercial Services,Miscellaneous Commercial Services
 FUSION,Finance,Finance/Rental/Leasing
 FUSIONCX,Commercial Services,Miscellaneous Commercial Services
@@ -774,6 +805,7 @@ GMRAIRPORT,Transportation,Other Transportation
 GMRP&UI,Industrial Services,Engineering & Construction
 GNA,Producer Manufacturing,Auto Parts: OEM
 GNFC,Process Industries,Chemicals: Specialty
+GNRL,Energy Minerals,Integrated Oil
 GOACARBON,Process Industries,Industrial Specialties
 GOCLCORP,Process Industries,Industrial Specialties
 GOCOLORS,Consumer Non-Durables,Apparel/Footwear
@@ -791,6 +823,7 @@ GOLDIAM,Consumer Durables,Other Consumer Specialties
 GOLDSTAR,Producer Manufacturing,Electrical Products
 GOLDTECH,Technology Services,Information Technology Services
 GOODLUCK,Non-Energy Minerals,Steel
+GOODYEAR,Consumer Durables,Automotive Aftermarket
 GOPAL,Consumer Non-Durables,Food: Specialty/Candy
 GOYALSALT,Consumer Non-Durables,Food: Specialty/Candy
 GPECO,Distribution Services,Wholesale Distributors
@@ -798,9 +831,11 @@ GPIL,Non-Energy Minerals,Steel
 GPPL,Transportation,Marine Shipping
 GPTHEALTH,Health Services,Hospital/Nursing Management
 GPTINFRA,Industrial Services,Engineering & Construction
+GRANDOAK,Finance,Finance/Rental/Leasing
 GRANULES,Health Technology,Pharmaceuticals: Other
 GRAPHITE,Process Industries,Industrial Specialties
 GRASIM,Non-Energy Minerals,Construction Materials
+GRAUWEIL,Process Industries,Chemicals: Specialty
 GRAVITA,Non-Energy Minerals,Other Metals/Minerals
 GRCL,Producer Manufacturing,Miscellaneous Manufacturing
 GREAVESCOT,Producer Manufacturing,Trucks/Construction/Farm Machinery
@@ -833,6 +868,7 @@ GUJAPOLLO,Producer Manufacturing,Trucks/Construction/Farm Machinery
 GUJENERGY,Utilities,Gas Distributors
 GUJGASLTD,Utilities,Gas Distributors
 GUJTHEM,Health Technology,Pharmaceuticals: Major
+GUJVICTORY,Non-Energy Minerals,Other Metals/Minerals
 GULFOILLUB,Process Industries,Industrial Specialties
 GULFPETRO,Energy Minerals,Oil Refining/Marketing
 GULPOLY,Consumer Non-Durables,Food: Specialty/Candy
@@ -841,6 +877,7 @@ GVPIL,Industrial Services,Engineering & Construction
 GVPTECH,Commercial Services,Miscellaneous Commercial Services
 GVPTECHPP.E1,Commercial Services,Miscellaneous Commercial Services
 GVT&D,Producer Manufacturing,Electrical Products
+GYFTR,Finance,Investment Banks/Brokers
 HAL,Electronic Technology,Aerospace & Defense
 HALDER,Distribution Services,Food Distributors
 HALEOSLABS,Health Technology,Biotechnology
@@ -853,6 +890,7 @@ HARSHA,Producer Manufacturing,Metal Fabrication
 HATHWAY,Consumer Services,Cable/Satellite TV
 HATSUN,Consumer Non-Durables,Food: Meat/Fish/Dairy
 HAVELLS,Producer Manufacturing,Electrical Products
+HAWKINCOOK,Producer Manufacturing,Miscellaneous Manufacturing
 HBLENGINE,Producer Manufacturing,Electrical Products
 HCC,Industrial Services,Engineering & Construction
 HCG,Health Services,Hospital/Nursing Management
@@ -910,6 +948,7 @@ HONASA,Retail Trade,Specialty Stores
 HONAUT,Electronic Technology,Electronic Equipment/Instruments
 HONDAPOWER,Producer Manufacturing,Electrical Products
 HORIZONIND,Finance,Real Estate Development
+HOTELPOLO,Consumer Services,Hotels/Resorts/Cruise lines
 HPAL,Non-Energy Minerals,Construction Materials
 HPIL,Process Industries,Chemicals: Specialty
 HPL,Electronic Technology,Electronic Equipment/Instruments
@@ -958,6 +997,7 @@ IMAGICAA,Consumer Services,Movies/Entertainment
 IMFA,Non-Energy Minerals,Other Metals/Minerals
 IMPAL,Distribution Services,Wholesale Distributors
 INA,Electronic Technology,Semiconductors
+INCRDFIN,Finance,Investment Managers
 INCREDIBLE,Non-Energy Minerals,Steel
 INDBANK,Finance,Investment Banks/Brokers
 INDGN,Commercial Services,Miscellaneous Commercial Services
@@ -977,6 +1017,7 @@ INDOAMIN,Process Industries,Chemicals: Major Diversified
 INDOBORAX,Process Industries,Chemicals: Specialty
 INDOCO,Health Technology,Pharmaceuticals: Major
 INDOFARM,Producer Manufacturing,Trucks/Construction/Farm Machinery
+INDOKEM,Process Industries,Industrial Specialties
 INDOMIM,Producer Manufacturing,Industrial Machinery
 INDORAMA,Process Industries,Textiles
 INDOSTAR,Finance,Finance/Rental/Leasing
@@ -984,6 +1025,7 @@ INDOTECH,Producer Manufacturing,Electrical Products
 INDOTHAI,Finance,Investment Banks/Brokers
 INDOUS,Process Industries,Agricultural Commodities/Milling
 INDOWIND,Utilities,Electric Utilities
+INDPRUD,Finance,Investment Banks/Brokers
 INDRAMEDCO,Health Services,Hospital/Nursing Management
 INDSWFTLAB,Health Technology,Pharmaceuticals: Major
 INDTERRAIN,Consumer Non-Durables,Apparel/Footwear
@@ -1004,11 +1046,13 @@ INOXINDIA,Producer Manufacturing,Industrial Machinery
 INOXWIND,Producer Manufacturing,Electrical Products
 INSECTICID,Process Industries,Chemicals: Agricultural
 INSPIRISYS,Technology Services,Information Technology Services
+INTEGRIS,Health Technology,Medical Specialties
 INTELLECT,Technology Services,Packaged Software
 INTENTECH,Technology Services,Information Technology Services
 INTERARCH,Producer Manufacturing,Building Products
 INTLCONV,Producer Manufacturing,Miscellaneous Manufacturing
 INVENTURE,Finance,Investment Banks/Brokers
+INVPRECQ,Producer Manufacturing,Metal Fabrication
 IOB,Finance,Major Banks
 IOC,Energy Minerals,Integrated Oil
 IOLCP,Process Industries,Chemicals: Specialty
@@ -1076,6 +1120,7 @@ JKIL,Industrial Services,Engineering & Construction
 JKIPL,Distribution Services,Wholesale Distributors
 JKLAKSHMI,Non-Energy Minerals,Construction Materials
 JKPAPER,Process Industries,Pulp & Paper
+JKSHAH,Commercial Services,Miscellaneous Commercial Services
 JKTYRE,Consumer Durables,Automotive Aftermarket
 JLHL,Health Services,Hospital/Nursing Management
 JMA,Producer Manufacturing,Auto Parts: OEM
@@ -1107,6 +1152,7 @@ JUSTDIAL,Technology Services,Internet Software/Services
 JWL,Producer Manufacturing,Trucks/Construction/Farm Machinery
 JYOTHYLAB,Consumer Non-Durables,Household/Personal Care
 JYOTICNC,Producer Manufacturing,Metal Fabrication
+JYOTIRES,Process Industries,Industrial Specialties
 JYOTISTRUC,Utilities,Electric Utilities
 KABRAEXTRU,Producer Manufacturing,Industrial Machinery
 KAJARIACER,Producer Manufacturing,Building Products
@@ -1114,6 +1160,7 @@ KALAMANDIR,Retail Trade,Apparel/Footwear Retail
 KALPATARU,Finance,Real Estate Development
 KALYANIFRG,Producer Manufacturing,Auto Parts: OEM
 KALYANKJIL,Retail Trade,Specialty Stores
+KAMAHOLD,Process Industries,Industrial Specialties
 KAMATHOTEL,Consumer Services,Hotels/Resorts/Cruise lines
 KAMDHENU,Non-Energy Minerals,Steel
 KAMOPAINTS,Process Industries,Industrial Specialties
@@ -1140,12 +1187,14 @@ KEC,Industrial Services,Engineering & Construction
 KECL,Producer Manufacturing,Electrical Products
 KEI,Producer Manufacturing,Electrical Products
 KELLTONTEC,Technology Services,Packaged Software
+KENNAMET,Producer Manufacturing,Metal Fabrication
 KERNEX,Electronic Technology,Computer Communications
 KESORAMIND,Non-Energy Minerals,Construction Materials
 KEYFINSERV,Finance,Investment Banks/Brokers
 KFINTECH,Technology Services,Packaged Software
 KHADIM,Consumer Non-Durables,Apparel/Footwear
 KHAICHEM,Process Industries,Chemicals: Agricultural
+KHAZANCHI,Distribution Services,Wholesale Distributors
 KHFM,Commercial Services,Miscellaneous Commercial Services
 KICL,Finance,Financial Conglomerates
 KILITCH,Health Technology,Pharmaceuticals: Major
@@ -1153,6 +1202,7 @@ KIMS,Health Services,Hospital/Nursing Management
 KINGFA,Process Industries,Chemicals: Specialty
 KIOCL,Non-Energy Minerals,Steel
 KIRIINDUS,Process Industries,Chemicals: Specialty
+KIRLFER,Non-Energy Minerals,Steel
 KIRLOSBROS,Producer Manufacturing,Industrial Machinery
 KIRLOSENG,Producer Manufacturing,Electrical Products
 KIRLOSIND,Non-Energy Minerals,Steel
@@ -1160,6 +1210,8 @@ KIRLPNU,Producer Manufacturing,Industrial Machinery
 KISSHT,Finance,Finance/Rental/Leasing
 KITEX,Process Industries,Textiles
 KKCL,Consumer Non-Durables,Apparel/Footwear
+KLBRENG-B,Producer Manufacturing,Industrial Machinery
+KMCSHIL,Health Services,Hospital/Nursing Management
 KMEW,Producer Manufacturing,Trucks/Construction/Farm Machinery
 KMSUGAR,Process Industries,Agricultural Commodities/Milling
 KNACK,Process Industries,Containers/Packaging
@@ -1175,6 +1227,7 @@ KOTARISUG,Process Industries,Agricultural Commodities/Milling
 KOTHARIPET,Process Industries,Chemicals: Specialty
 KOTHARIPRO,Distribution Services,Wholesale Distributors
 KOTYARK,Process Industries,Industrial Specialties
+KOVAI,Health Services,Hospital/Nursing Management
 KPEL,Utilities,Alternative Power Generation
 KPIGREEN,Utilities,Alternative Power Generation
 KPIL,Industrial Services,Engineering & Construction
@@ -1186,6 +1239,7 @@ KRISHANA,Process Industries,Chemicals: Agricultural
 KRISHCA,Producer Manufacturing,Metal Fabrication
 KRISHIVAL,Process Industries,Agricultural Commodities/Milling
 KRISHNADEF,Electronic Technology,Aerospace & Defense
+KRISHNAGVK,Consumer Services,Hotels/Resorts/Cruise lines
 KRITI,Producer Manufacturing,Miscellaneous Manufacturing
 KRITIKA,Producer Manufacturing,Metal Fabrication
 KRITINUT,Process Industries,Agricultural Commodities/Milling
@@ -1208,6 +1262,7 @@ KWIL,Consumer Non-Durables,Food: Meat/Fish/Dairy
 LAGNAM,Process Industries,Textiles
 LAKSHYA,Industrial Services,Engineering & Construction
 LAL,Consumer Non-Durables,Apparel/Footwear
+LALBABA,Non-Energy Minerals,Steel
 LALITHAA,Retail Trade,Specialty Stores
 LALPATHLAB,Health Services,Medical/Nursing Services
 LAMBODHARA,Process Industries,Textiles
@@ -1330,6 +1385,7 @@ MAYURUNIQ,Process Industries,Textiles
 MAZDA,Producer Manufacturing,Industrial Machinery
 MAZDOCK,Producer Manufacturing,Trucks/Construction/Farm Machinery
 MBAPL,Process Industries,Chemicals: Agricultural
+MBECL,Industrial Services,Engineering & Construction
 MBEL,Producer Manufacturing,Building Products
 MBLINFRA,Industrial Services,Engineering & Construction
 MCL,Non-Energy Minerals,Other Metals/Minerals
@@ -1358,16 +1414,20 @@ MHRIL,Consumer Services,Other Consumer Services
 MICEL,Health Technology,Medical Specialties
 MIDHANI,Non-Energy Minerals,Other Metals/Minerals
 MIDWESTLTD,Non-Energy Minerals,Construction Materials
+MIIL,Finance,Investment Managers
+MILEGEARS,Producer Manufacturing,Industrial Machinery
 MILKYMIST,Consumer Non-Durables,Food: Meat/Fish/Dairy
 MINDACORP,Producer Manufacturing,Auto Parts: OEM
 MINDSPACE.RR,Finance,Real Estate Investment Trusts
 MINDTECK,Technology Services,Information Technology Services
 MIRCELECTR,Electronic Technology,Telecommunications Equipment
 MIRZAINT,Consumer Non-Durables,Apparel/Footwear
+MKJEWELS,Consumer Durables,Other Consumer Specialties
 MKPL,Process Industries,Agricultural Commodities/Milling
 MMFL,Producer Manufacturing,Metal Fabrication
 MMP,Non-Energy Minerals,Other Metals/Minerals
 MMTC,Distribution Services,Wholesale Distributors
+MMWL,Technology Services,Information Technology Services
 MOBIKWIK,Commercial Services,Miscellaneous Commercial Services
 MODINATUR,Process Industries,Agricultural Commodities/Milling
 MODIRUBBER,Consumer Durables,Automotive Aftermarket
@@ -1477,9 +1537,11 @@ NILKAMAL,Consumer Durables,Home Furnishings
 NINSYS,Technology Services,Packaged Software
 NIPPOBATRY,Producer Manufacturing,Electrical Products
 NIRAJ,Industrial Services,Engineering & Construction
+NIRLON,Finance,Real Estate Development
 NITCO,Producer Manufacturing,Building Products
 NITINSPIN,Process Industries,Textiles
 NITIRAJ,Electronic Technology,Electronic Equipment/Instruments
+NITTAGELA,Consumer Non-Durables,Food: Specialty/Candy
 NIVABUPA,Finance,Life/Health Insurance
 NLCINDIA,Utilities,Electric Utilities
 NMDC,Non-Energy Minerals,Other Metals/Minerals
@@ -1521,6 +1583,7 @@ OMNI,Producer Manufacturing,Metal Fabrication
 ONEPOINT,Commercial Services,Miscellaneous Commercial Services
 ONESOURCE,Health Technology,Pharmaceuticals: Major
 ONGC,Energy Minerals,Integrated Oil
+ONIXSOLAR,Producer Manufacturing,Industrial Machinery
 ONMOBILE,Communications,Specialty Telecommunications
 ONWARDTEC,Technology Services,Information Technology Services
 OPTIEMUS,Distribution Services,Electronics Distributors
@@ -1553,6 +1616,7 @@ PAKKA,Process Industries,Pulp & Paper
 PANACEABIO,Health Technology,Pharmaceuticals: Major
 PANACHE,Electronic Technology,Computer Peripherals
 PANAMAPET,Process Industries,Industrial Specialties
+PANORAMA,Retail Trade,Specialty Stores
 PANSARI,Technology Services,Packaged Software
 PAR,Process Industries,Chemicals: Specialty
 PARACABLES,Producer Manufacturing,Electrical Products
@@ -1615,6 +1679,7 @@ PNBGILTS,Finance,Investment Banks/Brokers
 PNBHOUSING,Finance,Finance/Rental/Leasing
 PNCINFRA,Industrial Services,Engineering & Construction
 PNGJL,Retail Trade,Specialty Stores
+PNGSREVA,Consumer Durables,Other Consumer Specialties
 POCL,Non-Energy Minerals,Other Metals/Minerals
 PODDARMENT,Process Industries,Industrial Specialties
 POKARNA,Producer Manufacturing,Building Products
@@ -1653,6 +1718,7 @@ PRIMECAB,Producer Manufacturing,Electrical Products
 PRIMESECU,Finance,Investment Banks/Brokers
 PRIMO,Process Industries,Chemicals: Specialty
 PRINCEPIPE,Producer Manufacturing,Industrial Machinery
+PRISMOYO,Technology Services,Packaged Software
 PRITIKA,Producer Manufacturing,Auto Parts: OEM
 PRITIKAUTO,Producer Manufacturing,Auto Parts: OEM
 PRIVISCL,Process Industries,Chemicals: Major Diversified
@@ -1709,6 +1775,7 @@ RALLIS,Process Industries,Chemicals: Agricultural
 RAMANEWS,Process Industries,Pulp & Paper
 RAMAPHO,Process Industries,Chemicals: Agricultural
 RAMASTEEL,Non-Energy Minerals,Steel
+RAMBHAJO,Consumer Durables,Other Consumer Specialties
 RAMCOCEM,Non-Energy Minerals,Construction Materials
 RAMCOIND,Non-Energy Minerals,Construction Materials
 RAMCOSYS,Technology Services,Information Technology Services
@@ -1760,6 +1827,7 @@ RHIM,Producer Manufacturing,Miscellaneous Manufacturing
 RHL,Consumer Services,Hotels/Resorts/Cruise lines
 RICOAUTO,Producer Manufacturing,Auto Parts: OEM
 RIIL,Industrial Services,Oil & Gas Pipelines
+RIR,Electronic Technology,Semiconductors
 RISHABH,Producer Manufacturing,Electrical Products
 RITCO,Transportation,Trucking
 RITES,Commercial Services,Miscellaneous Commercial Services
@@ -1789,6 +1857,7 @@ RPPL,Process Industries,Containers/Packaging
 RPSGVENT,Finance,Financial Conglomerates
 RPTECH,Distribution Services,Electronics Distributors
 RRKABEL,Producer Manufacturing,Electrical Products
+RSL,Non-Energy Minerals,Steel
 RSWM,Process Industries,Textiles
 RSYSTEMS,Technology Services,Information Technology Services
 RTNINDIA,Commercial Services,Miscellaneous Commercial Services
@@ -1879,6 +1948,7 @@ SCML,Producer Manufacturing,Industrial Machinery
 SCODATUBES,Non-Energy Minerals,Steel
 SCPL,Consumer Non-Durables,Food: Meat/Fish/Dairy
 SDBL,Consumer Non-Durables,Beverages: Alcoholic
+SDE,Producer Manufacturing,Aerospace &amp; Defense
 SDREAMS,Consumer Non-Durables,Apparel/Footwear
 SEAMECLTD,Industrial Services,Oilfield Services/Equipment
 SECMARK,Technology Services,Information Technology Services
@@ -1961,6 +2031,7 @@ SIL,Process Industries,Chemicals: Specialty
 SILGO,Consumer Durables,Other Consumer Specialties
 SILINV,Finance,Financial Conglomerates
 SILKFLEX,Distribution Services,Wholesale Distributors
+SILLVERTON,Process Industries,Pulp & Paper
 SILVERTUC,Technology Services,Packaged Software
 SIMPLEXINF,Industrial Services,Engineering & Construction
 SINCLAIR,Consumer Services,Hotels/Resorts/Cruise lines
@@ -1978,6 +2049,7 @@ SKIPPER,Producer Manufacturing,Metal Fabrication
 SKMEGGPROD,Process Industries,Agricultural Commodities/Milling
 SKP,Producer Manufacturing,Metal Fabrication
 SKYGOLD,Consumer Durables,Other Consumer Specialties
+SKYWAYS,Transportation,Airlines
 SMARTEN,Producer Manufacturing,Electrical Products
 SMARTLINK,Electronic Technology,Telecommunications Equipment
 SMARTWORKS,Finance,Real Estate Development
@@ -2072,10 +2144,12 @@ SUNDROP,Process Industries,Agricultural Commodities/Milling
 SUNFLAG,Non-Energy Minerals,Steel
 SUNLITE,Non-Energy Minerals,Other Metals/Minerals
 SUNPHARMA,Health Technology,Pharmaceuticals: Major
+SUNRAKSHAK,Process Industries,Textiles
 SUNTECK,Finance,Real Estate Development
 SUNTV,Consumer Services,Broadcasting
 SUPERHOUSE,Consumer Non-Durables,Apparel/Footwear
 SUPRAJIT,Producer Manufacturing,Auto Parts: OEM
+SUPREET,Process Industries,Chemicals: Major Diversified
 SUPREME,Finance,Real Estate Development
 SUPREMEIND,Producer Manufacturing,Miscellaneous Manufacturing
 SUPREMEINF,Industrial Services,Engineering & Construction
@@ -2093,9 +2167,12 @@ SUTLEJTEX,Process Industries,Textiles
 SUVEN,Health Technology,Pharmaceuticals: Major
 SUYOG,Industrial Services,Engineering & Construction
 SUZLON,Producer Manufacturing,Electrical Products
+SVATANTRA,Finance,Finance/Rental/Leasing
 SVLL,Transportation,Air Freight/Couriers
 SWANCORP,Utilities,Electric Utilities
 SWANDEF,Producer Manufacturing,Trucks/Construction/Farm Machinery
+SWARA,Consumer Non-Durables,Household/Personal Care
+SWARAJ,Process Industries,Textiles
 SWARAJENG,Producer Manufacturing,Auto Parts: OEM
 SWELECTES,Producer Manufacturing,Electrical Products
 SWIGGY,Transportation,Air Freight/Couriers
@@ -2107,11 +2184,13 @@ SYNGENE,Commercial Services,Miscellaneous Commercial Services
 SYRMA,Electronic Technology,Electronic Production Equipment
 SYSTANGO,Technology Services,Packaged Software
 SYSTMTXC,Finance,Investment Banks/Brokers
+TAALTECH,Transportation,Airlines
 TAC,Technology Services,Packaged Software
 TAINWALCHM,Process Industries,Containers/Packaging
 TAJGVK,Consumer Services,Hotels/Resorts/Cruise lines
 TAKE,Technology Services,Information Technology Services
 TALBROAUTO,Producer Manufacturing,Industrial Machinery
+TANFACIND,Process Industries,Chemicals: Specialty
 TANKUP,Producer Manufacturing,Industrial Machinery
 TANLA,Technology Services,Information Technology Services
 TARACHAND,Finance,Finance/Rental/Leasing
@@ -2135,6 +2214,7 @@ TBI,Process Industries,Agricultural Commodities/Milling
 TBOTEK,Technology Services,Internet Software/Services
 TBZ,Consumer Durables,Other Consumer Specialties
 TCI,Transportation,Trucking
+TCIEXG,Transportation,Air Freight/Couriers
 TCIEXP,Transportation,Air Freight/Couriers
 TCL,Producer Manufacturing,Auto Parts: OEM
 TCPLPACK,Commercial Services,Commercial Printing/Forms
@@ -2148,6 +2228,7 @@ TECHLABS,Distribution Services,Electronics Distributors
 TECHM,Technology Services,Information Technology Services
 TECHNOCRAF,Industrial Services,Engineering & Construction
 TECHNOE,Industrial Services,Engineering & Construction
+TECHNVISN,Technology Services,Data Processing Services
 TEGA,Producer Manufacturing,Trucks/Construction/Farm Machinery
 TEJASCARGO,Transportation,Air Freight/Couriers
 TEJASNET,Electronic Technology,Telecommunications Equipment
@@ -2159,6 +2240,7 @@ TEXINFRA,Utilities,Electric Utilities
 TEXMOPIPES,Producer Manufacturing,Miscellaneous Manufacturing
 TEXRAIL,Producer Manufacturing,Trucks/Construction/Farm Machinery
 TFCILTD,Finance,Finance/Rental/Leasing
+TGVSL,Process Industries,Chemicals: Specialty
 THANGAMAYL,Consumer Durables,Other Consumer Specialties
 THEINVEST,Finance,Investment Banks/Brokers
 THEJO,Distribution Services,Wholesale Distributors
@@ -2186,6 +2268,7 @@ TIRUPATIFL,Producer Manufacturing,Industrial Conglomerates
 TITAGARH,Producer Manufacturing,Trucks/Construction/Farm Machinery
 TITAN,Consumer Durables,Other Consumer Specialties
 TMB,Finance,Regional Banks
+TMCINDIA,Producer Manufacturing,Electrical Products
 TMCV,Consumer Durables,Motor Vehicles
 TMPV,Consumer Durables,Motor Vehicles
 TNPETRO,Process Industries,Chemicals: Specialty
@@ -2201,6 +2284,7 @@ TRANSRAILL,Industrial Services,Engineering & Construction
 TRANSTEEL,Producer Manufacturing,Office Equipment/Supplies
 TRANSWORLD,Transportation,Marine Shipping
 TRAVELFOOD,Consumer Services,Restaurants
+TRAVELPLUS,Technology Services,Packaged Software
 TREJHARA,Technology Services,Information Technology Services
 TREL,Finance,Real Estate Development
 TRENT,Retail Trade,Apparel/Footwear Retail
@@ -2234,8 +2318,10 @@ UFLEX,Process Industries,Containers/Packaging
 UFO,Consumer Services,Movies/Entertainment
 UGARSUGAR,Process Industries,Agricultural Commodities/Milling
 UGROCAP,Finance,Finance/Rental/Leasing
+UJINPHARMA,Distribution Services,Wholesale Distributors
 UJJIVANSFB,Finance,Regional Banks
 ULTRACEMCO,Non-Energy Minerals,Construction Materials
+ULTRAMAR,Process Industries,Chemicals: Specialty
 UMIYA_MRO,Electronic Technology,Electronic Production Equipment
 UNICHEMLAB,Health Technology,Pharmaceuticals: Major
 UNIDT,Industrial Services,Oilfield Services/Equipment
@@ -2290,6 +2376,7 @@ VENTIVE,Consumer Services,Hotels/Resorts/Cruise lines
 VENUSPIPES,Non-Energy Minerals,Steel
 VENUSREM,Health Technology,Pharmaceuticals: Major
 VERANDA,Commercial Services,Miscellaneous Commercial Services
+VERITASFIN,Finance,Finance/Rental/Leasing
 VERTOZ,Commercial Services,Advertising/Marketing Services
 VESUVIUS,Non-Energy Minerals,Construction Materials
 VETO,Producer Manufacturing,Electrical Products
@@ -2335,6 +2422,7 @@ VMARCIND,Producer Manufacturing,Electrical Products
 VMART,Retail Trade,Specialty Stores
 VMM,Retail Trade,Apparel/Footwear Retail
 VMSTMT,Non-Energy Minerals,Steel
+VOEPL,Health Technology,Medical Specialties
 VOGL,Energy Minerals,Oil & Gas Production
 VOLERCAR,Transportation,Other Transportation
 VOLTAMP,Producer Manufacturing,Electrical Products
@@ -2378,6 +2466,7 @@ WOCKPHARMA,Health Technology,Pharmaceuticals: Major
 WOMANCART,Retail Trade,Specialty Stores
 WONDERLA,Consumer Services,Movies/Entertainment
 WORTHPERI,Process Industries,Containers/Packaging
+WPIL,Producer Manufacturing,Industrial Machinery
 WSI,Producer Manufacturing,Electrical Products
 WSTCSTPAPR,Producer Manufacturing,Office Equipment/Supplies
 WTICAB,Finance,Finance/Rental/Leasing
@@ -2385,6 +2474,7 @@ XCHANGING,Technology Services,Information Technology Services
 XELPMOC,Technology Services,Information Technology Services
 XPROINDIA,Process Industries,Industrial Specialties
 XTGLOBAL,Technology Services,Information Technology Services
+XTRANET,Technology Services,Information Technology Services
 YASHO,Consumer Non-Durables,Food: Specialty/Candy
 YASHOPTICS,Health Technology,Medical Specialties
 YATHARTH,Health Services,Hospital/Nursing Management
