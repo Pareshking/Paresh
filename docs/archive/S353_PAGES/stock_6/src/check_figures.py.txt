@@ -75,6 +75,12 @@ def _kt():
     for x in KT:
         n=max(str(k)[:10] for k,a in zip(an.quarter_end,an.announced) if str(a)[:10]<str(x.date())); KT[x]=sum(e[str((pd.Timestamp(n)-pd.offsets.QuarterEnd(i)).date())] for i in range(4))
 _kt()
+_q=Q[Q.symbol=='RATNAVEER'].set_index('quarter_end'); TAX=_q.tax_pct; _p=P1['one_quarter_part_3_per_share']['RATNAVEER']
+# "for each share about the same" after tax and "before tax about an eighth less" on one base: both without other income, both over the shares the page's 2.61 and 2.58 stand on (13.9 / 2.61 and 19.2 / 2.58 crore: the average of the quarter; the results file's own 2.87 divides by the count at its end and would mix two bases)
+_n=dict(zip(('2025-09-30','2026-09-30'),(_p['total_cr'][0]/_p['a_year_before'],_p['total_cr'][1]/_p['now']))); _o={r['date']:r['shares_in_issue_cr'] for r in OW['RATNAVEER']}; assert abs(_n['2025-09-30']/_o['Sep 2025']-1)<.01 and _o['Jun 2026']<_n['2026-09-30']<_o['Sep 2026'],(_n,_o)
+_b={e:(_q.pbt[e]-_q.other_income[e])/_n[e] for e in _n}; _a={e:_b[e]*(1-TAX[e]/100) for e in _n}; print('Ratnaveer, July to September, without other income, for each share: before tax',{e:round(v,2) for e,v in _b.items()},f"{(_b['2026-09-30']/_b['2025-09-30']-1)*100:.1f}%; after tax",{e:round(v,2) for e,v in _a.items()},'crore shares',{e:round(v,2) for e,v in _n.items()})
+assert .10<1-_b['2026-09-30']/_b['2025-09-30']<.15 and abs(_a['2026-09-30']/_a['2025-09-30']-1)<.02,(_b,_a)
+_c=[r for r in approved['series']['cash']['ITC'] if r['period'] in ('year to Mar 2024','year to Mar 2025','year to Mar 2026')]; _m=-sum(r['from_or_to_lenders_and_owners_cr'] for r in _c)-(S9['ITC']['in']-S9['ITC']['plant']); assert 5500<_m<6500,_m; fact['ITC'][1].add('6000')   # ITC: what went to owners and lenders beyond the rest
 def want():
     o={}
     for s in P:
@@ -82,12 +88,18 @@ def want():
     a,i,r,b=o['SAILIFE'],o['ITC'],o['RATNAVEER'],o['KOTAKBANK']; fa,fi,fr,fb=f['SAILIFE'],f['ITC'],f['RATNAVEER'],f['KOTAKBANK']
     for s,z in (('SAILIFE',a),('ITC',i),('RATNAVEER',r)): z.update(intro=[f[s]['cap'],f[s]['ordinary']],k2=[P3['keeps'][s],100],h2=[P3['keeps'][s],100],l4=[S9[s]['in'],S9[s]['plant']])
     w42=int((KP.place.isna()|(KP.place>90)).sum()); w20=int((W5.SAILIFE_place_among_passing.isna()|(W5.SAILIFE_place_among_passing>90)).sum()); kt=[P['KOTAKBANK'][x]/v for x,v in KT.items()]; now3=(fr['close']/P['RATNAVEER'].iloc[-4]-1)*100
-    b.update(intro=[fb['cap'],fb['ordinary']],k2=[fb['eps'][2]],h6=[fb['eps'][2]],l2=fb['eps'][:2],k3=[fb['times'][0]],l3=[fb['times'][1]],h8b=[2025,min(kt),max(kt)],h8=[fb['earn'],fb['year']],h5=[fb['place_pass'],fb['passing']],h3=[fb['year'],fb['nifty']],s8=[],l1=[fb['nifty'],fb['under_high']],s3=[],s5=[fb['sec'][1],fb['sec'][0],fb['sec'][2],w42,54,90],h11=[fb['founders'][0],100],s11=[fb['founders'][2],fb['founders'][1]],l5=[fb['founders'][0],100],h1a=[fb['under_high']],s1=[fb['top'],4,2026],rule=[1,fb['bought'][0],fb['bought'][1],30,fb['e200'],200,50,fb['line'],20,90,fb['place_pass'],212])
-    h=P4['SAILIFE']; a.update(l1=[fa['nifty']],l2=[q1['SAILIFE']['change_pct']],k3=[P1['SAILIFE']['times'][1]],l3=[P1['SAILIFE']['times'][0],mid['healthcare']],h8b=[mid['healthcare']],s8b=[],h1a=[],s1=[],h3=[fa['year'],fa['nifty']],s2=[2026,8],h8=[P1['SAILIFE']['four_quarters_per_share'][2]],s8=[],h5=[fa['place_pass'],fa['passing']],s5=[fa['sec'][1],fa['sec'][0],fa['sec'][2],w20,54,90],h6=[q1['SAILIFE']['change_pct']],h9=[S9['SAILIFE']['in'],S9['SAILIFE']['plant']],h12=[fa['traded'],fa['traded_ago']],s6=[*S6['per_share']['SAILIFE'][1:],S6['per_share']['SAILIFE'][0]],small=[127],rule=[2,h['bought_at'],h['gain_pct'],30,fa['line'],20,fa['e200'],200,50,90,fa['place_pass'],212],s11=[OW['SAILIFE'][-1]['founders_cr'],OW['SAILIFE'][1]['foreign_holders_cr']+OW['SAILIFE'][1]['indian_funds_and_insurers_cr'],OW['SAILIFE'][3]['foreign_holders_cr']+OW['SAILIFE'][3]['indian_funds_and_insurers_cr'],2025],s3=[])
+    b.update(intro=[fb['cap'],fb['ordinary']],k2=[fb['eps'][2]],h6=[fb['eps'][2]],l2=fb['eps'][:2],k3=[fb['times'][0]],l3=[fb['times'][1]],h8b=[2025,min(kt),max(kt)],h8=[fb['earn'],fb['year']],h5=[fb['place_pass'],fb['passing']],h3=[fb['year'],fb['nifty']],s8=[],l1=[fb['nifty'],fb['under_high']],s3=[],s5=[fb['sec'][1],fb['sec'][0],fb['sec'][2],w42,54,90],h11=[fb['founders'][0],100],s11=[fb['founders'][2],fb['founders'][1]],l5=[fb['founders'][0],100],h1a=[fb['under_high']],s1=[fb['top'],4,2026],rule=[1,fb['bought'][0],fb['bought'][1],30,fb['e200'],200,50,fb['line'],20,90,fb['place_pass']])
+    h=P4['SAILIFE']; a.update(l1=[fa['nifty']],l2=[q1['SAILIFE']['change_pct']],k3=[P1['SAILIFE']['times'][1]],l3=[P1['SAILIFE']['times'][0],mid['healthcare']],h8b=[mid['healthcare']],s8b=[],h1a=[],s1=[],h3=[fa['year'],fa['nifty']],s2=[2026,8],h8=[P1['SAILIFE']['four_quarters_per_share'][2]],s8=[],h5=[fa['place_pass'],fa['passing']],s5=[fa['sec'][1],fa['sec'][0],fa['sec'][2],w20,54,90],h6=[q1['SAILIFE']['change_pct']],h9=[S9['SAILIFE']['in'],S9['SAILIFE']['plant']],h12=[fa['traded'],fa['traded_ago']],s6=[*S6['per_share']['SAILIFE'][1:],S6['per_share']['SAILIFE'][0]],small=[127],rule=[2,h['bought_at'],h['gain_pct'],30,fa['line'],20,fa['e200'],200,50,90,fa['place_pass']],s11=[OW['SAILIFE'][-1]['founders_cr'],OW['SAILIFE'][1]['foreign_holders_cr']+OW['SAILIFE'][1]['indian_funds_and_insurers_cr'],OW['SAILIFE'][3]['foreign_holders_cr']+OW['SAILIFE'][3]['indian_funds_and_insurers_cr'],2025],s3=[])
     i.update(h1a=[2017],h5=[],h3=[fi['year'],-11.3,fi['nifty']],s2=[2026,8],s5=[54],l1=[fi['nifty'],2017],l2=[q1['ITC']['change_pct']],k3=[P1['ITC']['times'][1]],l3=[P1['ITC']['times'][0],mid['everyday_goods']],h8b=[mid['everyday_goods']],s8b=[],h8=[P1['ITC']['four_quarters_per_share'][2]],s8=[],h6=[q1['ITC']['change_pct']],h9=[S9['ITC']['in'],S9['ITC']['plant']],lasts=[fi['place'],750,fi['sec'][1],fi['sec'][0],fi['sec'][2]],s1=[fi['under_top'],2024,14.5,23.5],divi=[14.5,4.9],s6=[*S6['per_share']['ITC'][1:],S6['per_share']['ITC'][0]],small=[P1['with_other_income_as_on_the_Screener']['ITC']],rule=[20,50,20,fi['line'],fi['close']],s3=[])
-    r.update(l1=[fr['under_high']],h9=[S9['RATNAVEER']['in'],S9['RATNAVEER']['plant']],l2=[19.2,13.9],h12=[fr['traded_last'],24,141],l5=[24,141],lasts=[fr['place'],405,fr['sec'][1],fr['sec'][0]],h1a=[now3],s1=[31,2026],s2=[2026,8],h11=[],s11=[OW['RATNAVEER'][-1]['founders_cr'],OW['RATNAVEER'][-5]['founders_cr'],OW['RATNAVEER'][-2]['founders_pct'],OW['RATNAVEER'][-1]['founders_pct']],s6=[2.58,2.61,19.2,13.9],h3=[fr['year']],s3=[25,fr['nifty']],h5=[3],rule=[405,2,379.2,P4['RATNAVEER']['gain_pct'],fr['close'],fr['line'],30],h1=[fr['close'],fr['day']],s9=[2026,481,48])
+    r.update(l1=[fr['under_high']],h9=[S9['RATNAVEER']['in'],S9['RATNAVEER']['plant']],l2=[19.2,13.9],h12=[fr['traded_last'],24,141],l5=[24,141],lasts=[fr['place'],405,fr['sec'][1],fr['sec'][0]],h1a=[now3],s1=[31,2026],s2=[2026,8],h11=[],s11=[OW['RATNAVEER'][-1]['founders_cr'],OW['RATNAVEER'][-5]['founders_cr'],OW['RATNAVEER'][-2]['founders_pct'],OW['RATNAVEER'][-1]['founders_pct']],s6=[2.58,2.61,19.2,13.9,TAX['2026-09-30'],100,TAX['2025-09-30']],h3=[fr['year']],s3=[25,fr['nifty']],h5=[3],rule=[405,2,379.2,P4['RATNAVEER']['gain_pct'],fr['close'],fr['line'],30],h1=[fr['close'],fr['day']],s9=[2026,481,48])
     return o
 S10=next(r for r in approved['rows'] if r['id']=='S10')['figures']; S7=next(r for r in approved['rows'] if r['id']=='S7')['figures']; S9f=next(r for r in approved['rows'] if r['id']=='S9')['figures']; S4=next(r for r in approved['rows'] if r['id']=='S4')['figures']; S2=next(r for r in approved['rows'] if r['id']=='S2')['figures']
+def walk(o):
+    if isinstance(o,dict):
+        yield o
+        for v in o.values(): yield from walk(v)
+    elif isinstance(o,list):
+        for v in o: yield from walk(v)
 def want2():
     """the folds, the rule table, the notes: [where, the words, the figures they must hold in their order]"""
     o=[]; W=words['W']; roc=S7['fold_earned_on_100_in_the_business_year_to_mar_2026']; rdm=S6['results_day_against_ordinary_day']; bk=S9f['in_the_bank_30_sep_2026_cr']; sh=S9f['also_in_short_investments_cr']; a=lambda s,k,v:o.append([s+'.'+k,W[s][k],v])
@@ -97,7 +109,7 @@ def want2():
         o.append([s+'.hundred',' '.join(map(str,words['HUNDRED'][s][0]+[words['HUNDRED'][s][1]])),list(P3['parts_of_100'][s].values())])
     b=[W[s]['bank'] for s in CO]; o+=[['SAILIFE.bank',b[0][0][1]+b[0][1][1],[bk['SAILIFE'],sh['SAILIFE']]],['ITC.bank',b[1][0][1]+b[1][1][1],[bk['ITC'],sh['ITC']]],['RATNAVEER.bank',b[2][0][1]+' '+b[2][1][0]+' '+b[2][1][1],[bk['RATNAVEER'],*S9f['unpaid_bills_sep_2025_sep_2026_cr']['RATNAVEER']]]]
     hy=S9f['latest_half_year_cr']; a('SAILIFE','cashhead',[hy['SAILIFE']['in'],hy['SAILIFE']['plant']]); a('RATNAVEER','cashhead',[hy['RATNAVEER']['new_shares']]); z=S4['folded_was_that_far_below']['20_to_30']; q=S2['ITC_if_price_stands_still']; a('ITC','back',[500,20,30,z[0],100,z[1],2010,27,27,q['8_january'],8,q['25_january'],25,2026]); a('ITC','backhead',[z[0],100])
-    a('RATNAVEER','t1',[40,2010,33,38,6,40]); a('RATNAVEER','band',[23,6.668761,24,141]); w=W['KOTAKBANK']['when']; o.append(['KOTAKBANK.when',w[0][1]+' '+w[1][1],[*f['KOTAKBANK']['filed'],f['KOTAKBANK']['rday'],(TM['2026-10-26']/TM[:'2026-10-26'].iloc[-2]-1)*100]])
+    T1=next(x for x in walk(old) if x.get('id')=='T1')['figures']['lost_25_or_more_in_three_sessions']; NEW=json.load(open('stuck_before.json')); assert (T1['cases'],T1['higher_cases'],round(T1['month_later_middle']),round(T1['cases']*T1['stuck_again_next_day']/100))==(NEW['cases'],NEW['higher'],round(NEW['middle']),NEW['again']); a('RATNAVEER','t1',[5,2010,T1['cases'],NEW['again'],38,T1['higher_cases']]); a('RATNAVEER','band',[23,6.668761,24,141]); w=W['KOTAKBANK']['when']; o.append(['KOTAKBANK.when',w[0][1]+' '+w[1][1],[*f['KOTAKBANK']['filed'],f['KOTAKBANK']['rday'],(TM['2026-10-26']/TM[:'2026-10-26'].iloc[-2]-1)*100]])
     for s in P:
         x=f[s]; R_=words['RULES'][s]; hi=[x['line']]+([x['line_gap'][0]] if x['under_high']<20 else [x['under_high']]); av=[200,x['e200'],x['e200_gap']]; bu=[50,x['e50'],abs(x['e50_gap'])]
         for r in (R_['sell'] or [])+R_['buy']:
@@ -176,7 +188,19 @@ def rowy(s,k):
     return o
 def big(v):  # largest remainder
     f=[int(z) for z in v]; [f.__setitem__(i,f[i]+1) for i in sorted(range(len(v)),key=lambda i:f[i]-v[i])[:100-sum(f)]]; return f
-MN={'healthcare':21.0,'everyday goods':-11.3}
+def middles():
+    """the middle share of a sector since the first day of each period, of its members on that day, counted here: a member whose code changed since is looked for under its new one"""
+    H=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market']; ch=rd('/home/user/Paresh/data/reference/nse/symbolchange.csv'); ch.columns=['n','o','w','d']; ch=ch.assign(d=pd.to_datetime(ch.d,format='%d-%b-%Y')); ch=ch[ch.d>='2025-12-24'].sort_values('d'); X_=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').loc['2025-12-01':]; o={}
+    for s,nm in IND.items():
+        for m in (1,3,6,12):
+            x=X_[:L-pd.DateOffset(months=m)].index[-1]; g=set(H['baseline']['symbols'])
+            for c in sorted(H['changes'],key=lambda c:c['date']):
+                if c['date']<=str(x.date()): g=(g-set(c['removed']))|set(c['added'])
+            for r in ch.itertuples():
+                if r.o in g and r.d>=x and r.w in X_.columns: g=(g-{r.o})|{r.w}
+            g=[k for k in g if SEC.get(k)==nm]; assert all(k in X_.columns for k in g); o[s,m]=float((X_.loc[L,g]/X_.loc[x,g]-1).median()*100)
+    return o
+MID=middles(); print('middle of the sector, 1 3 6 12 months:',{k:round(v,2) for k,v in MID.items()}); MN={'healthcare':MID['SAILIFE',12],'everyday goods':MID['ITC',12]}
 def allowed(s,fig,t):
     """the figures a line may hold, and the line without its dates"""
     d=dt(t); o=set(); p=P.get(s); body=re.sub(r'(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})|\d{4}|Nifty 500|200-day|50-day|₹100 |12 months|20 Cr','',t if 'c-life' not in fig else re.sub(r'(?<!, )(?<=[a-z] )\d{4}','',t))
@@ -188,7 +212,7 @@ def allowed(s,fig,t):
         t=t.replace('no selling price yet','').replace('126 sessions','')
         return o|{'1','2','3','4'} if 'see the note' in t else o,re.sub(r'\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}|Nifty 500|200-day|50-day|the session after \w{3}–\w{3} \d{4}','',t)
     if fig=='c-three':
-        x=d[0]; m=round((L-x).days/30.4); m=min((1,3,6,12),key=lambda k:abs(k-m)); b=next(z for z in PJ[s]['bars'] if z[1]==str(x.date())); o|=F(RK[s].loc[s,f'{m}M Return']*100,(TM.iloc[-1]/TM[:x].iloc[-1]-1)*100,b[3] if s!='KOTAKBANK' else {1:-4.4,3:-5.7,6:-9.6,12:-9.4}[m]); return o|{str(m)},body
+        x=d[0]; m=round((L-x).days/30.4); m=min((1,3,6,12),key=lambda k:abs(k-m)); b=next(z for z in PJ[s]['bars'] if z[1]==str(x.date())); o|=F(RK[s].loc[s,f'{m}M Return']*100,(TM.iloc[-1]/TM[:x].iloc[-1]-1)*100,b[3] if s=='RATNAVEER' else MID[s,m]); return o|{str(m)},body
     if fig=='c-place':
         w={'SAILIFE':W5,'KOTAKBANK':KP,'RATNAVEER':WR}[s].loc[str(d[0].date())]; pl=w.get('SAILIFE_place_among_passing',w.get('place_among_passing',w.get('place'))); return F(pl,w['passing']),body
     if fig=='madefold':
@@ -289,10 +313,16 @@ if __name__=='__main__':
     for s in P:
         t=' '.join(R[KEY[s]]['words']); r=RK[s].loc[s]; q=[QQ[s][PREV('2026-09-30',i)] for i in range(4)]; o=[('score is',r.Score,2)]+[(w,r[k],0) for w,k in (('six months ago','Rank (-6M)'),('three months ago','Rank (-3M)'),('two months ago','Rank (-2M)'),('a month ago','Rank (-1M)')) if r[k]==r[k]]
         if s in CO: o.append(('of the last four quarters it was',(1-sum(k['x'] for k in q)/sum(k['net'] for k in q))*100,0))
-        o.append(('of the last four quarters beat',None,0))
+        # the count of quarters that beat the year before: only those with a twin, neither of them a one-off or with a tax under 0 or over 60; "clearly" when one is higher by less than rounding makes
+        tx=Q[Q.symbol==s].set_index('quarter_end').tax_pct; can=up=near=0; whole=0
+        for i in range(4):
+            e,f0=PREV('2026-09-30',i),PREV('2026-09-30',i+4); z,y=QQ[s].get(e),QQ[s].get(f0)
+            if not y or (s,e) in ODD or (s,f0) in ODD or s!='KOTAKBANK' and not(0<=tx[e]<=60 and 0<=tx[f0]<=60): continue
+            can+=1; u,v=(z['ex'],y['ex']) if z['ex'] and y['ex'] else (z['x'],y['x']); tol=max(.02,1/y['x']); up+=u/v-1>tol; near+=0<u/v-1<=tol; whole+=z['x']/y['x']-1>tol
+        W_=['None','One','Two','Three','All']; n_='zero one two three four'.split(); say=('All' if up==can==4 else W_[up] if up<4 else '')+' of the last four quarters' if can==4 else (W_[up] if up<can else 'All')+(f' of the {n_[can]}' if up<can else ' '+n_[can])+' quarters that can be compared'
+        say=('For each share, '+say[0].lower()+say[1:] if whole!=up else say)+(' clearly' if near else '')+' beat the year before.'; print('  beat',s,(can,up,near,whole),say)
+        if say not in re.sub(r'\s+',' ',t): lost.append((s,'beat',say))
         for w,v,d in o:
-            if v is None:
-                n=sum((q[i]['ex'] or q[i]['x'])>(3.615 if (s,i)==('ITC',2) else QQ[s][PREV('2026-09-30',i+4)]['ex'] or 0) for i in range(4)); a=re.search(r'(All|Three|Two|One|None) of the last four quarters beat',t); g={'All':4,'Three':3,'Two':2,'One':1,'None':0}[a[1]]; lost+=[] if g==n else [(s,w,g,n)]; continue
             a=re.search(re.escape(w)+r' ([\d.]+)',t) if d or 'it was' in w else re.search(r'(\d+)(?:st|nd|rd|th)(?: \w+)? '+w if w!='a month ago' else r'(\d+)(?:st|nd|rd|th) a month ago',t); lost+=[] if a and abs(float(a[1].rstrip('.'))-v)<=.5*10**-d+1e-6 else [(s,w,a and a[1],float(v))]
     print('SENTENCES BUILT BY THE PAGE: wrong',lost)
     if 'spoil' in sys.argv:

@@ -220,11 +220,11 @@ foot=foot[:i]+'''<ul class="kinds">
         <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
         <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
         <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
-        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income,</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
+        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
       '''+foot[j:]
 foot=foot.replace('<p class="fine legal">','<p class="fine legal"><b>Company figures before March 2026 are not yet checked against annual reports.</b></p>\n    <p class="fine legal">')
 hat=lambda id,v,o='':f'<pattern id="{id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var({v});stroke-width:1.5{o}"/></pattern>'
-foot=foot.replace('<symbol id="i-care"','<defs>'+hat('hat','--ink')+hat('hato','--ink',';stroke-opacity:.45')+'</defs>\n  <symbol id="i-care"',1)
+foot=foot.replace('<symbol id="i-care"','<defs>'+hat('hat','--ink')+hat('hato','--ink',';stroke-opacity:.5')+'</defs>\n  <symbol id="i-care"',1)
 html=head+main+foot
 import re
 for u in set(re.findall(r'href="#([ik]-[a-z]+)"',html)):

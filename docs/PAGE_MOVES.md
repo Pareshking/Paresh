@@ -146,7 +146,7 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 | Actions | [30 Dec](archive/S353_PAGES/final_round/actions_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/actions_critic.md), [repaired](archive/S353_PAGES/final_round/actions_repaired.md) | | | | |
 | Indices | | | | | | |
 | Sectors | [30 Dec](archive/S353_PAGES/final_round/sectors_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/sectors_critic.md), [repaired](archive/S353_PAGES/final_round/sectors_repaired.md) | | | | |
-| Stock page | | | | | | |
+| Stock page | [30 Dec](archive/S353_PAGES/final_round/stock_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/stock_critic.md), [repaired](archive/S353_PAGES/final_round/stock_repaired.md) | | | | |
 
 What was better than on the Dashboard from the start and stays: the inventory before the first drawing, every item of today's page in a table with the user's yes, every printed figure counted by a program, tests that nothing moves, one theme, the drift measured.
 The judges are models, not readers. The one real reader is the user.

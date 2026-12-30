@@ -1,6 +1,6 @@
 """data.json of the page: the statistician's series (stock_step5, stock_stat3b), the held files in data/, and what is counted here: averages of 200 and 50 days, the five periods, the middle fall.
 Every source stands beside its line. ?state=young is made up (seeded), and says so on the page."""
-import json,re,csv,random,pandas as pd,numpy as np
+import json,re,csv,random,pandas as pd,numpy as np,rules as RU
 S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; T=S+'stock_step5/series/'
 rd_=pd.read_csv; f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)
 OLD=json.load(open(S+'work/stock_layout_2/src/data.json'))   # quarters, years, money, owners, results days, moves: made by that folder's data.py from approved.json, profit_xoi.parquet, quarterly_results.csv
@@ -57,10 +57,16 @@ for s in ['SAILIFE','ITC','RATNAVEER']:
     for e,i in (('2025-09-30',0),('2026-09-30',1)):
         k[e]['ex']=EX[s][i]
         if s in TX: k[e]['x']=TX[s][i]
+    qf=Q[Q.symbol==s].sort_values('quarter_end'); fx=RU.share_factor(s,qf); print(s,'one share of the results file is',fx,'of today')
+    for q in o['q']:
+        q['asfiled']=not RU.comparable(qf.set_index('quarter_end').tax_pct.get(q['e']))   # tax under 0 or over 60 of 100: shown as filed, never compared
+        if fx!=1: q['eps'],q['ex']=(None if v is None else v/fx for v in (q['eps'],q['ex']))   # a split or bonus since: the profit a share in today's shares
     for q in o['q']: q['op']=f(h.get(q['e']))
     for q in o['q']+o['y']: q['m'],q['mx']=f(q['net']/q['sales']*100,4),f(q['x']/q['sales']*100,4); q['ex']=q['ex'] if q['eps'] is None or q['e'] in ('2025-09-30','2026-09-30') or not q['net'] else round(q['eps']*q['x']/q['net'],5)
     out[s].update({x:o[x] for x in ['q','y','cash','own','rd','mv','tr','bars']}); out[s]['parts']=o.get('parts')
     for b,m in zip(out[s]['bars'],[1,3,6,12]): b[2]=round(float(RK['smaller_companies' if s=='RATNAVEER' else 'total_market_750'].loc[s,f'{m}M Return'])*100,3); b[4]=round(float(TM.iloc[-1]/TM[:b[1]].iloc[-1]-1)*100,3)  # as ranked, to the hundredth: a rounded 26.5 would print as 27
+    if s in ('SAILIFE','ITC'):
+        for b,m in zip(out[s]['bars'],[1,3,6,12]): b[3]=RU.sector_middle({'SAILIFE':'Healthcare','ITC':'Fast Moving Consumer Goods'}[s],b[1])[0]
     out[s]['stuck']=stuck(s)
     if s!='RATNAVEER': out[s]['times']=[[a,b] for a,b in zip(TP.date,TP[s]) if b==b]
 rv=prices('RATNAVEER')[1]['2025-12-01':]; out['RATNAVEER']['tr']=[[str(m),f(x.median(),3)] for m,x in rv.groupby(rv.index.to_period('M'))]; assert abs(rv[:'2026-12-21'].tail(20).median()-141)<1.5   # counted again: the monthly file missed sessions ; without the holiday copies May 37, June 12, September 184
@@ -79,7 +85,7 @@ s='KOTAKBANK'; o=out[s]; p,v=prices(s); q=Q[Q.symbol==s].set_index('quarter_end'
 o['q']=[dict(e=e,a=None if e not in an.index else str(an[e])[:16],sales=f(r.sales+r.other_income),net=f(r.net_profit),x=f(r.net_profit),oi=0,asfiled=True,eps=f(r.eps),ex=f(r.eps),m=None,mx=None,op=None,pbt=f(r.pbt)) for e,r in q.iterrows()]
 o['y']=[dict(e=n,sales=sum(k['sales'] for k in w),net=sum(k['net'] for k in w),x=sum(k['net'] for k in w),eps=round(sum(k['eps'] for k in w),2),ex=round(sum(k['eps'] for k in w),2),m=None,mx=None,lend=None,roc=None,ok=True,asfiled=True) for n,w in [('Mar 2025',o['q'][-10:-6]),('Mar 2026',o['q'][-6:-2]),('TTM',o['q'][-4:])]]
 for x in o['q']+o['y']:
-    if x['e'] in ('2024-06-30','Mar 2025'): x['odd']=True   # 40% over the quarter before and gone the next: looks like a one-off, filing not read
+    if x['e'] in ('2024-06-30','Mar 2025'): x['odd'],x['like']=True,True   # 40% over the quarter before and gone the next: looks like a one-off, filing not read
     if x['e']=='2025-03-31': x['a']=None   # our file has 6 May, a Tuesday 36 days after the quarter; not confirmed
 assert o['q'][-6]['e']=='2025-06-30' and o['q'][-10]['e']=='2024-06-30'
 mv=(p.pct_change()*100).tail(250); o['mv']=[[str(a.date()),f(b)] for a,b in mv.items()]
@@ -92,7 +98,7 @@ o['rd']=[x for x in o['rd'] if x[0]!='2025-03'][-13:]
 mem=t[t.Industry=='Financial Services'].index; o['bars']=[]
 for m,n in [(1,'1 month'),(3,'3 months'),(6,'6 months'),(12,'12 months')]:
     a=p[:LAST-pd.DateOffset(months=m)].index[-1]; o['bars'].append([n,str(a.date()),o['per'][[1,3,6,9,12].index(m)][2],f(t.loc[mem,f'{m}M Return'].median()*100,1),o['per'][[1,3,6,9,12].index(m)][3]])
-for b,v_ in zip(o['bars'],(-4.4,-5.7,-9.6,-9.4)): b[3]=v_   # members of the first day of each period, statistician 30 December (stat/e_periods.py)
+for b in o['bars']: b[3]=RU.sector_middle('Financial Services',b[1])[0]   # members of the first day of each period, changed codes followed
 ph=rd_(D+'companies/promoter_holding.csv'); ph=ph[ph.ticker==s].set_index('date').promoter_pct; o['own']=[]
 for e in ['2024-12-31','2025-03-31','2025-06-30','2025-09-30','2025-12-31','2026-03-31','2026-06-30','2026-09-30']:
     c=float(ph[:e].iloc[-1]); n=994.549; o['own'].append([pd.Timestamp(e).strftime('%b %Y'),n,round(n*c/100,3),None,None,round(n*(1-c/100),3),None,c,None,None,round(100-c,2)])
