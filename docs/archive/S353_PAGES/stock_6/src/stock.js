@@ -1,5 +1,5 @@
 /* ---------- the page: draws one company at a time ---------- */
-const U=new URLSearchParams(location.search),ST={bank:'KOTAKBANK',young:'YOUNG'}[U.get('state')];
+const U=new URLSearchParams(location.search),ST=STATE[U.get('state')]?.[0],is=k=>(KIN[co]||co)===k,END=()=>{const p=D().px.at(-1);return p?addD(D().d0,p[0]):'2026-12-24'}; // the last day the share has a price of
 let co=ST||(W[U.get('co')]?U.get('co'):'SAILIFE');
 const D=()=>DATA[co],Wd=()=>W[co],CO=()=>Wd().on?'var(--yours)':'var(--ink)';
 const mn=(v,t)=>(v<0?'\u2212':'')+t,inr=(v,p=0)=>mn(v,R+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})),inrs=inr,amt=(v,p=0,u='')=>v<0?'a loss of '+inr(-v,p)+u:inr(v,p)+u; // an amount never drops its minus; a loss is called one
@@ -27,6 +27,8 @@ let span='365',over='none',nearRes=null;
 function openRes(k){nearRes=k;$('#openres').innerHTML=`Open the result: ${qs(k)} <svg class="ic"><use href="#i-down"/></svg>`}
 let room4=()=>{};
 function life(){
+  const none=!D().px.length;for(const e of [$('#c-life'),$('#life .picks'),$('#own .after'),$('#notes')])e.hidden=none;if(none)return; // no prices: the words above say it
+  for(const [v,k] of [['market',4],['traded',5]]){const no=!D().px.some(p=>p[k]!=null);$(`[name=over][value=${v}]`).parentElement.hidden=no;if(no&&over===v){over='none';$('[name=over][value=none]').checked=true}}
   const d=D(),w0=Wd(),C=CO(),old=span==='all'&&!!d.n5,IX=old?'Nifty 500':'Nifty Total Market',all=d.px.map((r,i)=>({t:addD(d.d0,r[0]),c:r[1],e:r[2],f:r[3],n:old?d.n5[i]:r[4],v:r[5],s:r[6]??null})),end=all.at(-1),stk=new Set(d.stuck),res=new Map(d.rd.map(r=>[r[2],r]));
   const spanN=span==='all'?1e9:+span;let P=span==='all'?all:all.filter(p=>p.t>=addD(end.t,-span));const P0=P;if(over==='market')P=P.filter(p=>p.n!=null);
   const notes=w0.notes.map((n,i)=>({t:n[0],k:i+1,s:n[1]})).filter(n=>n.t>=P[0].t),hiT=P.reduce((a,p)=>p.c>=a.c?p:a).t;
@@ -45,7 +47,7 @@ function life(){
   const led=P.filter((p,i)=>mk[i]>p.c*1.04).length>mk.filter(v=>v!=null).length*.06,byAvg=P.some(p=>p.s!=null&&p.e!=null&&p.f!=null&&Math.abs(p.s/Math.min(p.e,p.f)-1)<.002),any=[...res.keys()].some(t=>t>=P[0].t),
     dark='under the stepped edge the test would sell: 20% below the one-year high'+(byAvg?' or, if higher, the lower of the 50- and 200-day averages':'')+'. Another rule was in force before 30 December 2026.';
   const HOW={none:w0.on?dark+' Thin line: the average of 200 days.':end.e==null?'the 200-day line begins after 160 sessions.':'the thin line is the average price of 200 days.',fifty:(w0.on?dark+' ':'')+'The thin line is the average price of 50 days; the test buys only above it.',market:'blue is the '+IX+', set to the same start'+(old?': the Nifty Total Market began in October 2021.':'.')+(led?' Where the space between is blue, the market leads.':''),traded:(w0.on?dark+' ':'')+'The pale bars at the foot are the rupees traded that day, cut off on the few busiest.'},OV=Object.keys(HOW);
-  frame($('#c-life'),{n:N,read:'Read the price day by day',label:`The price of ${w0.full}, ${longDay(P[0].t)} ${P[0].t.slice(0,4)} to 24 December 2026`,tip:tip_,
+  frame($('#c-life'),{n:N,read:'Read the price day by day',label:`The price of ${w0.full}, ${longDay(P[0].t)} ${P[0].t.slice(0,4)} to ${longDay(end.t)} ${end.t.slice(0,4)}`,tip:tip_,
     turns:OV.map(k=>howto(HOW[k].replace(/^./,q=>q.toLowerCase())+(any?' Yellow: results days; touch one, then open it.':''))),on:OV.indexOf(over),
     table:{head:['Day','Price',...(w0.on?['The test sells below']:[]),'200-day line','50-day line','Traded, \u20B9 crore'],rows:P.filter((p,i)=>i%Math.max(1,Math.round(N/60))===0||i===N-1).reverse().map(p=>[day(p.t,{y:1}),inr(p.c,2),...(w0.on?[p.s==null?NA:inr(p.s,p.s<20?2:0)]:[]),p.e==null?NA:p===end?ev(p.e):inr(p.e,p.c<20?2:0),p.f==null?NA:inr(p.f,p.c<20?2:0),p.v==null?NA:n0(p.v,1)])},
     draw(w){
@@ -80,11 +82,13 @@ function life(){
       /* years or months along the foot */
       let foot='',lx=-99;const yr=(dt(end.t)-dt(P[0].t))/864e5>800;P.forEach((p,i)=>{const k=yr?p.t.slice(0,4):p.t.slice(0,7),q=i?(yr?P[i-1].t.slice(0,4):P[i-1].t.slice(0,7)):k;if(k!==q){foot+=VL(x(i),bot,bot+5,'stroke:var(--ink2);stroke-width:1');const t=yr?k:S3(k+'-01')+(k.endsWith('-01')&&!ph?' '+k.slice(0,4):'');if(x(i)-lx>(yr?ph?49:56:ph?42:64)&&x(i)<w-40){foot+=T(Math.max(x(i),x(i)<34?8:0),h-10,t,k.endsWith('-01')&&!yr?'n':'',x(i)<34?'start':'middle');lx=x(i)}}});
       foot+=H(0,Rr,bot,'base');P.forEach((p,i)=>{if(res.has(p.t))foot+=rc(x(i)-2,bot-12,4,12,'due')});
-      [...fi].forEach(([i,n])=>{const X=Math.max(12,Math.min(x(i),Rr)),b=Math.max(Y[i][1],gy[i]);s+=VL(X,Y[i][1],b,'stroke:var(--ink);stroke-width:1.25');foot+=VL(X,b,bot-36,'stroke:var(--ink2);stroke-width:1.25')+rc(X-10,bot-36,20,20,'now','rx="4"')+T(X,bot-21,n.k,'inv','middle')});
+      /* two notes on neighbouring days: their numbers stand side by side, each line ends at its own day */
+      const NX=[...fi.keys()].map(i=>Math.max(12,Math.min(x(i),Rr)));for(let q=0;q<9;q++)for(let k=1;k<NX.length;k++){const d=(23-NX[k]+NX[k-1])/2;if(d>.05){NX[k-1]-=d;NX[k]+=d}}if(NX[0]<12){NX.forEach((v,k)=>NX[k]=Math.max(v,12+k*23))}
+      [...fi].forEach(([i,n],k)=>{const X=Math.max(12,Math.min(x(i),Rr)),b=Math.max(Y[i][1],gy[i]);s+=VL(X,Y[i][1],b,'stroke:var(--ink);stroke-width:1.25');foot+=VL(X,b,bot-36,'stroke:var(--ink2);stroke-width:1.25')+rc(NX[k]-10,bot-36,20,20,'now','rx="4"')+T(NX[k],bot-21,n.k,'inv','middle')});
       s+=`<g class="night">${foot}</g>`+txt;
       /* right of the last day: the price, and the price at which the test sells; then the rupees of the scale where they have room */
       const RX=Rr+(ph?13:18),R_=[],lab=(y0,a)=>{a.forEach(([t,c,dy])=>{y0+=dy;s+=T(RX,y0,t,c,'start')})};
-      const pl=[[ph?inr(end.c,0):inr(end.c,2),ph?'hd':'bg',0],[w0.stuck?'stuck':ih===N-1?ph?'highest':'its highest close':'24 Dec','',ph?17:20]],sl=S&&end.s!=null?[[inr(end.s),'hd',0],...(ph?[['below it','',16],['the test','',15],['sells','',15]]:[['below it the','',18],['test sells','',17]])]:null,ht=a=>a.reduce((q,k)=>q+k[2],0);
+      const pl=[[ph?inr(end.c,0):inr(end.c,2),ph?'hd':'bg',0],[w0.stuck?'stuck':ih===N-1?ph?'highest':'its highest close':day(end.t).replace('\u00a0',' '),'',ph?17:20]],sl=S&&end.s!=null?[[inr(end.s),'hd',0],...(ph?[['below it','',16],['the test','',15],['sells','',15]]:[['below it the','',18],['test sells','',17]])]:null,ht=a=>a.reduce((q,k)=>q+k[2],0);
       let py=yl+(ph?5:7);if(!sl||end.s<=end.c)py=Math.min(py,fy-ht(pl)-8);
       if(sl){const up=end.s>end.c;let sy=gy[N-1]+(up?5:5);if(up){sy=Math.min(sy,py-(ph?16:24)-ht(sl)-8);py=Math.min(py,fy-ht(pl)-8);sy=Math.min(sy,py-(ph?16:24)-ht(sl)-6)}else{sy=Math.max(sy,py+ht(pl)+(ph?22:26));if(sy+ht(sl)>fy-6){const k=sy+ht(sl)-fy+6;sy-=k;py=Math.min(py,sy-ht(pl)-(ph?22:26))}}
         s+=`<path d="M${Rr} ${gy[N-1].toFixed(1)}H${Rr+(ph?9:14)}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`;lab(sy,sl);R_.push([sy-16,sy+ht(sl)+6])}
@@ -103,25 +107,26 @@ function life(){
       [0,1,2].forEach(c=>{const m=Math.max(0,...[...all.children].map(e=>e.querySelectorAll('span')[c]?.getBoundingClientRect().width||0));all.style.setProperty('--w'+c,Math.min(Math.ceil(m),wd)+'px')});
       all.childNodes.forEach(e=>H_=Math.max(H_,e.getBoundingClientRect().height));all.remove()});
     rd.style.setProperty('block-size',Math.ceil(H_+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px')};room4();
-  const lr=d.q.filter(r=>r.a).at(-1);openRes(nearRes&&d.q.some(r=>r.e.slice(0,7)===nearRes.slice(0,7))?nearRes:lr.e);
+  const lr=d.q.filter(r=>r.a).at(-1)??d.q.at(-1);$('.openres').hidden=!lr;if(lr)openRes(nearRes&&d.q.some(r=>r.e.slice(0,7)===nearRes.slice(0,7))?nearRes:lr.e);
 }
 const sm=v=>v==null?NA:Math.abs(v)<1||Math.abs(v)%1===.5?tp1(v):wp(v);
 /* a held share: the rules that sell it at this close, or how far away the nearest price is. Three rules, each looked at: 20% under the high, both averages, past 90th */
 function selling(){
-  const d=D(),e=d.px.at(-1),c=e[1],wk=d.week.at(-1),both=e[2]!=null&&e[3]!=null&&c<Math.min(e[2],e[3]),out=[];if(e[6]==null)return null;
+  const d=D(),e=d.px.at(-1),c=e?.[1],wk=d.week.at(-1),both=e&&e[2]!=null&&e[3]!=null&&c<Math.min(e[2],e[3]),out=[];if(e?.[6]==null)return null;
+  if(Wd().offlist)out.push('<b>It left the index:</b> the test sells it at its next check');
   if(c<.8*d.hi[0])out.push(`<b>${un((1-c/d.hi[0])*100,0)}</b> below its high; the test sells at 20%`);
   if(both)out.push('<b>Below both its averages:</b> the test sells it at its next check');
   if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass:</b> past 90th the test sells it at its next check`);
   return{out,gap:(1-e[6]/c)*100}}
 /* share, sector, market over the periods it has */
 function three(){
-  const b=D().bars,stk=Wd().stuck,n=b.length,C=CO();
+  const b=D().bars,stk=Wd().stuck,n=b.length,C=CO(),mk=b.some(r=>r[4]!=null),part=$('#c-three').closest('.part');part.hidden=!n;if(!n)return;
   frame($('#c-three'),{n,near:true,read:'Read the periods',label:'Share, sector and market over one, three, six and twelve months',
-    tip:i=>({h:'In '+b[i][0]+', from '+day(b[i][1],{y:1}),r:[[C,sm(b[i][2]),stk?'this share, stuck':'this share',stk?'bx oo':'bx'],['var(--ink2)',sm(b[i][3]),Wd().sector,'bx'],['var(--mkt)',sm(b[i][4]),'Nifty Total Market','bx']]}),
-    how:'this share first'+(stk?', in outline because its price is stuck':'')+', then its sector in grey, then the market in blue.',
+    tip:i=>({h:'In '+b[i][0]+', from '+day(b[i][1],{y:1}),r:[[C,sm(b[i][2]),stk?'this share, stuck':'this share',stk?'bx oo':'bx'],['var(--ink2)',sm(b[i][3]),Wd().sector,'bx'],...(mk?[['var(--mkt)',sm(b[i][4]),'Nifty Total Market','bx']]:[])]}),
+    how:'this share first'+(stk?', in outline because its price is stuck':'')+', then its sector in grey'+(mk?', then the market in blue.':'.'),
     table:{head:['From','This share',cap(Wd().sector),'Nifty Total Market'],rows:b.map(r=>[day(r[1],{y:1}),pc(r[2]),pc(r[3]),pc(r[4])])},
-    draw(w,g){const h=w<600?236:340,top=28,bot=h-26,L=g,Rr=w-g,v=b.flatMap(r=>r.slice(2)),mx=Math.max(0,...v),mi=Math.min(0,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top-22),gw=Math.min(200,(Rr-L)/n),bw=Math.min(52,gw/3.7);let s='';const pts=[];
-      b.forEach((r,i)=>{const c=L+gw*(i+.5),x0=c-bw*1.5-3;[Wd().on?'own'+(stk?' open':''):'now','sect','mark'].forEach((k,j)=>{const a=y(Math.max(0,r[2+j])),z=y(Math.min(0,r[2+j]));s+=rc(x0+j*(bw+3),a,bw,Math.max(2,z-a),k)});
+    draw(w,g){const h=w<600?236:340,top=28,bot=h-26,L=g,Rr=w-g,v=b.flatMap(r=>r.slice(2,mk?5:4)),mx=Math.max(0,...v),mi=Math.min(0,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top-22),gw=Math.min(200,(Rr-L)/n),bw=Math.min(52,gw/3.7);let s='';const pts=[];
+      b.forEach((r,i)=>{const c=L+gw*(i+.5),x0=c-bw*1.5-3;[Wd().on?'own'+(stk?' open':''):'now','sect',...(mk?['mark']:[])].forEach((k,j)=>{const a=y(Math.max(0,r[2+j])),z=y(Math.min(0,r[2+j]));s+=rc(x0+j*(bw+3),a,bw,Math.max(2,z-a),k)});
         const nb=r[2]*r[3]>0&&Math.abs(r[3])>Math.abs(r[2])*.6;s+=T(nb?x0+bw+1:x0+bw/2,r[2]<0?y(r[2])+18:y(r[2])-8,sm(r[2]),'v',nb?'end':'middle',halo);s+=T(c,h-5,r[0]==='12 months'?'1 year':r[0],'n','middle');pts.push([c,(top+bot)/2])});
       s+=H(L,L+gw*n,y(0),'base');return{h,svg:s+'<g class="cur"></g>',pts,top,bot,cur:i=>pick(L+gw*i+2,top-22,gw-4,bot-top+30)}}});
 }
@@ -131,7 +136,7 @@ function place(){
   const few=N<30,mxp=few?Math.max(40,...p.map(r=>r[1]||0)):Math.max(...p.map(r=>r[1]||0),100),C=CO(),st=Wd().stuck;
   frame($('#c-place'),{n:N,read:'Read its place week by week',label:'Its place among the shares that pass, week by week, first at the top',
     tip:i=>({h:day(p[i][0],{y:1}),r:p[i][1]==null?[['','no place:',p[i][3]]]:[[C,ord(p[i][1]),`of ${p[i][2]} that pass`]]}),
-    how:`higher is better${p.some(q=>q[1]==null)?'; grey, the weeks it did not pass':''}. Counted afterwards with today’s rule${few?'; we have its lists only since '+MON[+p[0][0].slice(5,7)-1]:''}.`,
+    how:`higher is better${p.some(q=>q[1]==null)?'; grey, the weeks it '+(Wd().offlist?'did not pass, and the last, out of the index':'did not pass'):''}. Counted afterwards with today’s rule${few?'; we have its lists only since '+MON[+p[0][0].slice(5,7)-1]:''}.`,
     table:{head:['Week to','Place','Of those that pass'],rows:p.slice().reverse().map((r,i)=>[day(r[0],{y:1}),r[1]==null?'none: '+r[3]:ord(r[1]),r[2]])},
     draw(w,g){const h=w<600?256:360,top=22,bot=h-28,L=g+38,Rr=w-g-46,y=v=>top+(Math.sqrt(v)-1)/(Math.sqrt(mxp*1.05)-1)*(bot-top),x=i=>L+i/(N-1)*(Rr-L);let s='';
       (few?[1,10,20,40]:[1,20,50,90,150,200].filter(v=>v<=mxp)).forEach(v=>{const t=v===20||v===90;s+=t?H(L,Rr,y(v),'lvl'):H(L,Rr,y(v));s+=T(L-7,y(v)+5,ord(v),t?'n':'','end')});
@@ -139,8 +144,8 @@ function place(){
       const all_=p.flatMap((q,i)=>{const A=[x(i),q[1]==null?null:y(q[1])],n=p[i+1];if(!n||q[1]==null||n[1]==null)return[A];return[0,.25,.5,.75].map(k=>[x(i+k),A[1]+(y(n[1])-A[1])*k])}),spot=(t,yy)=>{const tw=t.length*6.4;for(const over of [0,1])for(const dy of [-7,18])for(let a=L+6;a+tw<Rr-6;a+=6)if(all_.every(q=>q[1]==null?(over||q[0]<a-10||q[0]>a+tw+10):q[0]<a-9||q[0]>a+tw+9||q[1]<yy+dy-17||q[1]>yy+dy+6))return[a,yy+dy];return[L+6,yy-7]};let g0=null;p.forEach((q,i)=>{if(q[1]==null){g0??=i;if(i===N-1||p[i+1][1]!=null){const a=g0?x(g0-.5):x(0),b=i===N-1?Rr:x(i+.5);s+=rc(a,top,Math.max(5,b-a),bot-top,'pale edged');if(b-a>64)s+=T((a+b)/2,bot-24,'did not','','middle')+T((a+b)/2,bot-8,'pass','','middle');g0=null}}});
       runs.forEach(r=>{const Y=r.map(i=>[x(i),y(p[i][1])]);s+=`<path class="bnd" style="fill:${C}" d="${pathOf(Y)}L${Y.at(-1)[0].toFixed(1)} ${bot}L${Y[0][0].toFixed(1)} ${bot}Z"/><path class="line life ${Wd().on?'yours':''}" d="${pathOf(Y.length>1?Y:[Y[0],[Y[0][0]+2,Y[0][1]]])}"/>`});
       [[w<600?'buys to here':'buys down to here',20],...(few?[]:[[w<600?'keeps to here':'keeps down to here',90]])].forEach(([t,v])=>{const q=spot(t,y(v));s+=T(q[0],q[1],t,'n','start',halo)});
-      const e=p[N-1];s+=T(L,h-5,day(p[0][0],{y:1}))+T(Rr,h-5,'24 Dec','','end');
-      if(e[1]!=null)s+=shareDot(Rr,y(e[1]),8)+T(Rr+13,y(e[1])+6,ord(e[1]),'bg');else{const q=p[last],w1=ord(q[1])+', '+day(q[0]);s+=(last===N-2?T(x(last)-6,y(q[1])-12,w1,'v','end',halo):T(Rr,top-7,'last '+w1,'v','end'))+T(Rr+6,top+(bot-top)*.52,'now:','n')+T(Rr+6,top+(bot-top)*.52+16,'no','')+T(Rr+6,top+(bot-top)*.52+31,'place','')}
+      const e=p[N-1];s+=T(L,h-5,day(p[0][0],{y:1}))+T(Rr,h-5,day(p[N-1][0]).replace('\u00a0',' '),'','end');
+      if(e[1]!=null)s+=shareDot(Rr,y(e[1]),8)+T(Rr+13,y(e[1])+6,ord(e[1]),'bg');else{const q=p[last],w1=ord(q[1])+', '+day(q[0]);s+=(last===N-2?T(x(last)-6,Math.min(y(q[1]),...all_.filter(A=>A[1]!=null&&A[0]>x(last)-w1.length*8.4-10).map(A=>A[1]))-9,w1,'v','end',halo):T(Rr,top-7,'last '+w1,'v','end'))+T(Rr+6,top+(bot-top)*.52,'now:','n')+T(Rr+6,top+(bot-top)*.52+16,'no','')+T(Rr+6,top+(bot-top)*.52+31,'place','')}
       return{h,svg:s+'<g class="cur"></g>',x,top,bot,cur:i=>VL(x(i),top,bot)+(p[i][1]==null?'':tip(x(i),y(p[i][1]),C))}}});
 }
 /* ================= 2. what it earns ================= */
@@ -198,7 +203,7 @@ function rdays(host){
   frame(host,{n,near:true,read:'Read the last results days',label:'The move of the session after each of the last results',rest:{h:'After '+qs(wd(a[n-1])),r:[['var(--ink)',tp1(a[n-1][3]),'in its price, '+day(a[n-1][2],{y:1}),'bx']]},
     tip:i=>({h:'After '+qs(wd(a[i])),r:[['var(--ink)',tp1(a[i][3]),'in its price, '+day(a[i][2],{y:1}),'bx']]}),
     cap:`the change of the price in the session after each result. The band is its ordinary day, ${o}% up or down.`,table:{head:['Result','Session','Its price'],rows:a.slice().reverse().map(r=>[qs(wd(r)),day(r[2],{y:1}),tp1(r[3])])},
-    draw(w,g){const h=w<600?230:270,top=26,bot=h-44,v=a.map(r=>r[3]),mx=Math.max(o,...v),mi=Math.min(-o,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top),L=g,Rr=w-g,gw=(Rr-L)/n,bw=Math.min(54,gw*.6);let s=rc(L,y(o),Rr-L,y(-o)-y(o),'pale edged'),pts=[];
+    draw(w,g){const h=w<600?230:270,top=26,v=a.map(r=>r[3]),mx=Math.max(o,...v),mi=Math.min(-o,...v),z_=v[n-1],bot=h-44-(z_<0&&top+(mx-z_)/(mx-mi)*(h-44-top)>h-54?16:0),y=k=>top+(mx-k)/(mx-mi)*(bot-top),L=g,Rr=w-g,gw=(Rr-L)/n,bw=Math.min(54,gw*.6);let s=rc(L,y(o),Rr-L,y(-o)-y(o),'pale edged'),pts=[];
       a.forEach((r,i)=>{const c=L+gw*(i+.5),A=y(Math.max(0,r[3])),B=y(Math.min(0,r[3]));s+=rc(c-bw/2,A,bw,Math.max(1.5,B-A),i===n-1?'now':'was');pts.push([c,(top+bot)/2]);s+=T(c,h-22,S3(r[2]),'','middle');if(!i||r[2].slice(0,4)!==a[i-1][2].slice(0,4))s+=T(c,h-5,r[2].slice(0,4),'n','middle')});
       const zz=a[n-1];s+=H(L,Rr,y(0),'base')+`<g class="note">${T(Math.min(pts[n-1][0],Rr-24),zz[3]<0?y(zz[3])+17:y(zz[3])-8,tp1(zz[3]),'v','middle')}</g>`;
       return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(L+gw*i+1,top-16,gw-2,bot-top+26)}}});
@@ -212,8 +217,9 @@ const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.s
 const growth=(a,b,base,min)=>b==null||a==null?null:b<=0?(a>0?'from a loss':'still a loss'):a<0?'to a loss':base<min?null:(a/b-1)*100>200?'over 3 times':wp((a/b-1)*100);
 let pairIdx=new Map();
 function pairs(){
-  const d=D(),wh=WHAT(),k=what,isQ=by==='q',src=isQ?d.q.slice(-12):d.y,p=wh[k][1],fm=v=>v==null?NA:k==='sales'||k==='net'?inrs(v):inrs(v,p),all=isQ?d.q:d.y,prev=(r,n)=>all[all.indexOf(r)-n],bank=Wd().lender;
-  put('what',wh[k][0]+(isQ?'':', years to March')+(k==='m'&&co==='ITC'?', without the excise duty it passes on':''));
+  $('#pairs').hidden=!D().q.length;if(!D().q.length)return;
+  const d=D(),wh=WHAT(),k=what,isQ=by==='q',src=isQ?d.q.slice(-12):d.y,p=wh[k][1],fm=v=>v==null?NA:k==='sales'||k==='net'?inrs(v):inrs(v,p),all=isQ?d.q:d.y,prev=(r,n)=>{const o=all[all.indexOf(r)-n];return isQ&&o&&(dt(r.e)-dt(o.e))/864e5>95?null:o},bank=Wd().lender;
+  put('what',wh[k][0]+(isQ?'':', years to March')+(k==='m'&&is('ITC')?', without the excise duty it passes on':''));
   const rows=src.filter(r=>val(r,k)[0]!=null),N=rows.length;pairIdx=new Map(rows.map((r,i)=>[r.e,i]));
   const cmp=(r,n)=>{const o=n===4?all.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1):prev(r,n);if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd)||k!=='sales'&&(nc(r)||nc(o)))return null;const a=val(r,k)[0],b=val(o,k)[0];if(a==null||b==null)return null;if(k==='m')return Math.abs(a-b)<.05?'the same':(a>=b?'+':'\u2212')+R+Math.abs(a-b).toFixed(1);return growth(a,b,k==='sales'?1e9:o.x,isQ?20:40)};
   const nm=r=>isQ?qn(r.e):r.e==='TTM'?'Twelve months to September 2026':'Year to March '+r.e.slice(4);
@@ -243,7 +249,7 @@ function pairs(){
 function pairsHow(rows,src,cmp){
   const d=D(),k=what,isQ=by==='q',bank=Wd().lender,strip=k!=='sales'&&!bank,name=r=>isQ?qn(r.e):'the year to March '+r.e.slice(4),out=[],of_=rows.filter(r=>r.odd||k!=='sales'&&nc(r)),told=isQ?rows.map(r=>cmp(r,4)):[],small=strip&&k!=='m'&&isQ&&rows.some((r,i)=>{const o=qOf(twin(r.e));return !told[i]&&o&&!nc(r)&&!nc(o)&&o.x>0&&o.x<20});
   if(strip)out.push(`full is the business, striped is ${OI}, together the profit as filed.`+(rows.some(r=>!r.asfiled&&val(r,k)[1]-val(r,k)[0]<-.004)?' Where the costs were larger there is no stripe, and the profit as filed is lower.':''));
-  if(isQ){if(Wd().young)out.push('The profits before the listing are from its first filing.');
+  if(isQ){if(Wd().young||Wd().fresh)out.push('The profits before the listing are from its first filing'+(Wd().fresh?'s.':'.'));
     else{if(bank&&k==='sales')out.push('interest and all else it earns.');
       out.push(small&&!told.some(q=>q&&/%|times/.test(q))?'No per cents under them: the profits are too small.':(k==='m'?'The change is in rupees, on the same quarter a year before.':strip?'The change is of the full part, on the same quarter a year before.':'The change is on the same quarter a year before.')+(small?' None where that profit was under \u20B920 crore.':''))}}
   else{if(k==='share'&&src.some(r=>r.e!=='TTM'&&val(r,k)[0]==null))out.push('We have it for each share only since the listing.');else if(d.y.length<4)out.push(`We have ${num(Math.floor(d.q.length/4))} years of its results.`);
@@ -261,10 +267,11 @@ function beatWords(){
   if(L<4)return`Its ${num(L)} quarters so far.`;if(!s.can)return'None of the last four quarters can be compared with the year before.';
   if(s.can===4)return lc((s.up===4?'All':s.up?cap(num(s.up)):'None')+' of the last four quarters'+did());
   if(s.can===1)return lc('The one quarter that can be compared '+(s.up?cl.trim()+(cl?' ':'')+'beat':'did not'+cl+' beat')+' the year before.');
-  return lc((s.up===s.can?s.can===2?'Both':'All '+num(s.can):(s.up?cap(num(s.up)):'None')+' of the '+num(s.can))+' quarters that can be compared'+did())}
+  return lc((s.up===s.can?s.can===2?'Both':'All '+num(s.can):(s.up?cap(num(s.up)):s.can===2?'Neither':'None')+' of the '+num(s.can))+' quarters that can be compared'+did())}
 /* what other income less one-off costs was of the profit: no per cent under 0, over 100 or in a loss */
 function oiWords(){
-  const L=D().q.slice(-4),net=L.reduce((a,k)=>a+k.net,0),x=L.reduce((a,k)=>a+k.x,0),p=Math.round((1-x/net)*100),four=L.length<4?'these quarters':'the last four quarters';
+  let L=D().q.slice(-4);if(D().q.length>=4)L=L.slice(L.findLastIndex((r,i)=>i&&(dt(r.e)-dt(L[i-1].e))/864e5>95)<0?0:L.findLastIndex((r,i)=>i&&(dt(r.e)-dt(L[i-1].e))/864e5>95)); // only quarters in a row are one stretch
+  const net=L.reduce((a,k)=>a+k.net,0),x=L.reduce((a,k)=>a+k.x,0),p=Math.round((1-x/net)*100),four=D().q.length<4?'these quarters':`the last ${num(L.length)} quarters`;
   return`${cap(OI)} is striped and is no growth. `+(net<=0?`Together ${four} made a loss.`:x<=0?`Without it ${four} made a loss.`:p<0?`In ${four} those costs were the larger.`:`Of the profit of ${four} it was ${p}%.`)}
 /* what the parts of ITC sell and earn */
 function partsC(){
@@ -279,7 +286,7 @@ function partsC(){
 }
 /* ================= 3. what is paid: the price as an area, a year's profit for each share wide, the times paid for it high ================= */
 function area(){
-  const f=$('#c-area'),a=PAID[co];$('#timespart').hidden=!a;f.hidden=false;
+  const f=$('#c-area'),a=PAID[co];$('#timespart').hidden=!a||!D().times.length;f.hidden=false;
   if(!a)return Wd().stuck?sharesC(f):f.hidden=true;
   const [p0,p1]=a.p,[e0,e1]=a.e,[t0,t1]=a.t,W_=[['The price',inr(p0,p0<1000&&p0%1?2:0),inr(p1,2),a.g[0]],['Its business earns, for each share in a year',inr(e0,2),inr(e1,2),a.g[1]],['Paid for each rupee of that',R+t0,R+t1,a.g[2]]];
   frame(f,{n:3,near:true,read:'Read the price, the profit and what is paid for it',label:`In ${a.when} the price went from ${W_[0][1]} to ${W_[0][2]}, a year\u2019s profit for each share from ${W_[1][1]} to ${W_[1][2]}, the times paid from ${t0} to ${t1}`,
@@ -297,14 +304,14 @@ function area(){
       return{h,svg:s+'<g class="cur"></g>',pts:[[(L+Rr)/2,Y(t1)+(bot-Y(t1))*.35],[(L+Rr)/2,bot+10],[L-14,(top+bot)/2]],top:0,bot:h,cur:i=>i===0?mark(L,Y(t1),X(e1)-L,bot-Y(t1)):i===1?`<path d="M${X(Math.min(e0,e1)).toFixed(1)} ${bot+1}H${X(Math.max(e0,e1)).toFixed(1)}" style="stroke:var(--ink);stroke-width:7"/>`:`<path d="M${L-1} ${Y(t0).toFixed(1)}V${Y(t1).toFixed(1)}" style="stroke:var(--ink);stroke-width:7"/>`}}});
 }
 function times(){
-  const a=PAID[co];if(!a)return;const t=D().times,N=t.length,md=MIDDLE[co];
+  const a=PAID[co];if(!a||!D().times.length)return;const t=D().times,N=t.length,md=MIDDLE[co];
   frame($('#c-times'),{n:N,read:'Read the times day by day',label:'How many times a year\u2019s profit was paid, day by day',tip:i=>({h:day(t[i][0],{y:1,wd:1}),r:[['var(--ink)',t[i][1].toFixed(0),'times a year\u2019s profit']]}),
-    how:(Wd().lender?'the price over the profit of the last four quarters, as filed.':'the price over the last four quarters\u2019 profit without other income.')+(co==='ITC'?' From May 2025 to May 2026 up to 6% too low, through the tax on a one-off gain.':co==='KOTAKBANK'?' Until July 2025 too low, through what looks like a one-off in April to June 2024.':co==='SAILIFE'?' It begins with its fourth quarter as a listed company.':''),
+    how:(Wd().lender?'the price over the profit of the last four quarters, as filed.':'the price over the last four quarters\u2019 profit without other income.')+(is('ITC')?' From May 2025 to May 2026 up to 6% too low, through the tax on a one-off gain.':is('KOTAKBANK')?' Until July 2025 too low, through what looks like a one-off in April to June 2024.':is('SAILIFE')?' It begins with its fourth quarter as a listed company.':''),
     table:{head:['Day','Times'],rows:t.filter((r,i)=>i%10===0||i===N-1).reverse().map(r=>[day(r[0],{y:1}),r[1].toFixed(1)])},
     draw(w,g){const ph=w<600,h=ph?196:300,top=22,bot=h-26,L=g+34,Rr=w-g-50,mx=Math.max(...t.map(r=>r[1]),md?md[1]:0)*1.06,y=v=>bot-v/mx*(bot-top),x=i=>L+i/(N-1)*(Rr-L);let s='';
       steps(0,mx,4).forEach(v=>{s+=H(L,Rr,y(v))+T(L-6,y(v)+5,n0(v),'','end')});const Y=t.map((r,i)=>[x(i),y(r[1])]);s+=`<path class="areaf" d="${pathOf(Y)}L${Rr} ${bot}L${L} ${bot}Z"/>`;
       if(md){const over_=md[1]>Math.max(...t.map(r=>r[1]));s+=`<line x1="${L}" x2="${Rr}" y1="${y(md[1]).toFixed(1)}" y2="${y(md[1]).toFixed(1)}" style="stroke:var(--ink2);stroke-width:2"/>`+T(L+6,y(md[1])+(over_?-7:18),`${md[0]}, ${md[1]}`,'n','start',over_?halo:'')}
-      s+=`<path class="line life" d="${pathOf(Y)}"/>`+tip(Rr,Y[N-1][1],'var(--ink)')+T(Rr+10,Y[N-1][1]+7,n0(Math.round(t[N-1][1])),'bg')+T(L,h-5,day(t[0][0],{y:1}))+T(Rr,h-5,'24 Dec 2026','','end')+H(L,Rr,bot,'base');return{h,svg:s+'<g class="cur"></g>',x,top,bot,cur:i=>VL(x(i),top,bot)+tip(x(i),Y[i][1],'var(--ink)')}}});
+      s+=`<path class="line life" d="${pathOf(Y)}"/>`+tip(Rr,Y[N-1][1],'var(--ink)')+T(Rr+10,Y[N-1][1]+7,n0(Math.round(t[N-1][1])),'bg')+T(L,h-5,day(t[0][0],{y:1}))+T(Rr,h-5,day(t[N-1][0],{y:1}).replaceAll('\u00a0',' '),'','end')+H(L,Rr,bot,'base');return{h,svg:s+'<g class="cur"></g>',x,top,bot,cur:i=>VL(x(i),top,bot)+tip(x(i),Y[i][1],'var(--ink)')}}});
 }
 /* while the share is stuck: what stands in its place */
 function sharesC(host){
@@ -342,9 +349,10 @@ function lend(){
 }
 /* ================= 5. who holds it: columns over the whole width ================= */
 function owners(){
+  $('#c-own').hidden=!D().own.length;if(!D().own.length)return;
   const o=D().own,N=o.length,K=[[2,'Founders',7],[3,'Foreign holders',8],[4,'Indian funds, insurers',9],[5,'All others',10]].filter(k=>o[0][k[0]]!=null||o[N-1][k[0]]!=null),big=o[N-1][1]>100,P2=v=>v==null?'0':n0(v,big?0:2),op={2:1,3:.66,4:.5,5:.16},CL={2:'a1',3:'a2',4:'a3',5:'a4'};
   const tp=r=>({h:'End of '+r[0]+', crore shares',r:[...K.map(k=>[`color-mix(in srgb,var(--ink) ${op[k[0]]*100}%,transparent)`,P2(r[k[0]]),({2:'founders',3:'foreign holders',4:'Indian funds, insurers',5:'all others'})[k[0]]+' ('+(r[k[2]]==null?0:r[k[2]].toFixed(0))+'%)','bx']),...(r[6]?[['',r[6].toLocaleString('en-IN'),'holders']]:[])]});
-  frame($('#c-own'),{n:N,near:true,rest:tp(o[N-1]),tip:i=>tp(o[i]),read:'Read quarter by quarter',label:'Shares held by '+K.map(k=>k[1].toLowerCase()).join(', '),how:'each column is all shares of the company, so new shares make it taller. A count on two days shows no trades: not who sold, not who bought.'+(co==='ITC'?' It begins in December 2023: before, a new label had moved holders from one group to another.':''),
+  frame($('#c-own'),{n:N,near:true,rest:tp(o[N-1]),tip:i=>tp(o[i]),read:'Read quarter by quarter',label:'Shares held by '+K.map(k=>k[1].toLowerCase()).join(', '),how:(N===1?'the column is all shares of the company. One count shows no change yet.':'each column is all shares of the company, so new shares make it taller. A count on two days shows no trades: not who sold, not who bought.')+(is('ITC')?' It begins in December 2023: before, a new label had moved holders from one group to another.':''),
     table:{head:['End of',...K.map(k=>k[1]),'All shares','Holders'],rows:o.slice().reverse().map(r=>[r[0],...K.map(k=>P2(r[k[0]])),P2(r[1]),r[6]?r[6].toLocaleString('en-IN'):NA])},
     draw(w){const ph=w<700,pad=zone(),h=ph?380:w<1100?460:540,top=34,bot=h-44,L=0,Rr=w-(ph?106:pad+196),mx=Math.max(...o.map(r=>r[1])),y=v=>bot-v/mx*(bot-top),gw=Math.min(ph?90:260,Rr/N),X0=N*gw<Rr?(ph?16:pad):0,bw=gw*(ph?.86:.9);let s='';const pts=[],lab=[],cx=i=>X0+gw*(i+.5);
       o.forEach((r,i)=>{let a=0;const X=cx(i);K.forEach(k=>{const v=r[k[0]]||0;s+=rc(X-bw/2,y(a+v)+1,bw,Math.max(0,y(a)-y(a+v)-2),CL[k[0]]);if(i===N-1)lab.push([y(a+v/2),k[1],v]);a+=v});pts.push([X,(top+bot)/2]);if(!ph||i%2===(N-1)%2)s+=T(X,h-23,r[0].slice(0,3),i===N-1?'n':'','middle');if(r[0].startsWith('Mar')||(!i&&!(o[1]&&o[1][0].startsWith('Mar'))))s+=T(X,h-5,r[0].slice(4),'n','middle')});
@@ -354,8 +362,9 @@ function owners(){
       s+=H(0,w,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(cx(i)-bw/2,y(o[i][1]),bw,bot-y(o[i][1]))}}});
 }
 function traded(){
+  $('#c-tr').hidden=!D().tr.length;if(!D().tr.length)return;
   const t=D().tr.map(r=>[...r]),stk=Wd().stuck;if(stk)t.push(['2026-12-24',6.7]);const N=t.length,one=r=>r[0].length>7,nm=r=>one(r)?'24 December 2026':MON[+r[0].slice(5,7)-1]+' '+r[0].slice(0,4),tp=r=>({h:nm(r),r:[['var(--ink)',inr(r[1],r[1]<10?1:0)+CRO,one(r)?'on that day':'on its usual day','bx']]});
-  frame($('#c-tr'),{n:N,near:true,rest:tp(t[N-1]),tip:i=>tp(t[i]),read:'Read month by month',label:'Traded on a usual day of each month',how:'the middle day of each month; '+(stk?'the last bar is 24 December alone.':Wd().young?'October has its first seven sessions.':'for the first and the last bar, of the 20 sessions to 24 December.'),table:{head:['Month','A usual day, \u20B9 crore'],rows:t.slice().reverse().map(r=>[nm(r),n0(r[1],one(r)?1:0)])},
+  frame($('#c-tr'),{n:N,near:true,rest:tp(t[N-1]),tip:i=>tp(t[i]),read:'Read month by month',label:'Traded on a usual day of each month',how:'the middle day of each month; '+(stk?'the last bar is 24 December alone.':Wd().young||Wd().fresh?(k=>`${MON[+t[0][0].slice(5,7)-1]} has its first ${num(k)} sessions${Wd().fresh?'; the last bar is the 20 sessions to 24 December':''}.`)(D().px.filter(r=>addD(D().d0,r[0]).slice(0,7)===t[0][0]).length):`for the first and the last bar, of the 20 sessions to ${longDay(END())}.`),table:{head:['Month','A usual day, \u20B9 crore'],rows:t.slice().reverse().map(r=>[nm(r),n0(r[1],one(r)?1:0)])},
     draw(w,g){const h=w<600?212:320,top=28,bot=h-42,L=g,Rr=w-g,mx=Math.max(...t.map(r=>r[1])),gw=Math.min(130,(Rr-L)/N),bw=gw*.72,y=v=>bot-v/mx*(bot-top);let s='';const pts=[];
       t.forEach((r,i)=>{const X=L+gw*(i+.5);s+=rc(X-bw/2,y(r[1]),bw,Math.max(2,bot-y(r[1])),i===N-1?(one(r)?'due':'now'):'was');pts.push([X,(y(r[1])+bot)/2]);if(i===N-1||i===0||(one(t[N-1])&&i===N-2)||r[1]===mx)s+=T(X,y(r[1])-7,n0(r[1],r[1]<10?1:0),'v','middle');if(one(r))s+=T(X,h-22,'24th','n','middle');else if(w>600||N<8||i%2===(N-1-(stk?1:0))%2&&!(stk&&i===N-2))s+=T(X,h-22,S3(r[0]+'-01'),'','middle');if((!i&&w>600)||r[0].endsWith('-01'))s+=T(X,h-5,r[0].slice(0,4),'n','middle')});
       s+=H(L,L+gw*N,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(L+gw*(i+.5)-bw/2,y(t[i][1]),bw,bot-y(t[i][1]))}}});
@@ -363,26 +372,28 @@ function traded(){
 /* ---------- the five small pictures over the answers ---------- */
 function minis(){
   const d=D(),w0=Wd(),wd=[1,2,3,4,5].map(k=>Math.max(80,Math.floor($('#m'+k).clientWidth))),big=matchMedia('(min-width:64em)').matches,h=big?116:62,out=(k,s)=>{$('#m'+k).innerHTML=s?`<svg viewBox="0 0 ${wd[k-1]} ${h}" height="${h}">${s}</svg>`:''};
-  {const w=wd[0],p=d.px.filter(r=>addD(d.d0,r[0])>='2025-12-24'),b0=p[0][1],n_=p[0][4],a=p.map(r=>r[1]/b0),m=p.map(r=>r[4]/n_),mx=Math.max(...a,...m),mi=Math.min(...a,...m),x=i=>2+i/(p.length-1)*(w-14),y=v=>h-6-(v-mi)/(mx-mi)*(h-16),A=a.map((v,i)=>[x(i),y(v)]),M=m.map((v,i)=>[x(i),y(v)]),[u,dn]=between(A,M);
-    out(1,`<path class="bnd" style="fill:${CO()}" d="${u}"/><path class="bndm" d="${dn}"/><path class="line" style="stroke-width:2" d="${pathOf(M)}"/><path class="line life ${w0.on?'yours':''}" style="stroke-width:3" d="${pathOf(A)}"/>`+shareDot(x(p.length-1),A.at(-1)[1],6,w0.stuck))}
+  if(!d.px.length)out(1,'');else{const w=wd[0],from=(+END().slice(0,4)-1)+END().slice(4),p=d.px.filter(r=>addD(d.d0,r[0])>=from),b0=p[0][1],n_=p[0][4],a=p.map(r=>r[1]/b0),m=n_==null?a.map(()=>1):p.map(r=>r[4]/n_),mx=Math.max(...a,...m),mi=Math.min(...a,...m),x=i=>2+i/(p.length-1)*(w-14),y=v=>h-6-(v-mi)/(mx-mi)*(h-16),A=a.map((v,i)=>[x(i),y(v)]),M=m.map((v,i)=>[x(i),y(v)]),[u,dn]=between(A,M);
+    out(1,(n_==null?'':`<path class="bnd" style="fill:${CO()}" d="${u}"/><path class="bndm" d="${dn}"/>`)+`${n_==null?'':`<path class="line" style="stroke-width:2" d="${pathOf(M)}"/>`}<path class="line life ${w0.on?'yours':''}" style="stroke-width:3" d="${pathOf(A)}"/>`+shareDot(x(p.length-1),A.at(-1)[1],6,w0.stuck))}
   if(all100(HUNDRED[co])){const k=whole(HUNDRED[co][0])[3],c=(h-2)/10,s=c-(big?2.5:1.6);let o='';for(let i=0;i<100;i++){const row=9-Math.floor(i/10);o+=rc((i%10)*c,row*c+1,s,s,i<k?'now':'pale','rx="1"')}out(2,o)}
-  else if(HUNDRED[co]||!qOf(twin(d.q.at(-1).e))||!(d.q.at(-1).ex>0&&qOf(twin(d.q.at(-1).e)).ex>0))out(2,'');
+  else if(HUNDRED[co]||!d.q.length||!qOf(twin(d.q.at(-1).e))||!(d.q.at(-1).ex>0&&qOf(twin(d.q.at(-1).e)).ex>0))out(2,'');
   else{const q=d.q,l=q.at(-1),b=qOf(twin(l.e)),mx=Math.max(l.ex,b.ex),bw=Math.min(64,wd[1]*.34),y=v=>h-3-v/mx*(h-24);out(2,rc(0,y(b.ex),bw,h-3-y(b.ex),'was')+rc(bw+8,y(l.ex),bw,h-3-y(l.ex),'now')+T(bw/2,y(b.ex)-5,b.ex.toFixed(2),'','middle')+T(bw*1.5+8,y(l.ex)-5,l.ex.toFixed(2),'v','middle')+H(0,bw*2+8,h-3,'base'))}
   {const w=wd[2],a=PAID[co];if(a){const mw=Math.max(...a.e),mh=Math.max(...a.t),W1=Math.min(w-2,h*1.5),X=v=>v/mw*W1,Y=v=>h-2-v/mh*(h-4),gr=a.p[1]>a.p[0];out(3,(gr?'':rc(1,Y(a.t[0]),X(a.e[0]),h-2-Y(a.t[0]),'pale'))+rc(1,Y(a.t[1]),X(a.e[1]),h-2-Y(a.t[1]),'now')+`<rect class="edge3" x="2" y="${(Y(a.t[0])+1).toFixed(1)}" width="${(X(a.e[0])-2).toFixed(1)}" height="${(h-4-Y(a.t[0])).toFixed(1)}" style="fill:${gr?'var(--bg)':'none'};fill-opacity:.16;stroke:${gr?'var(--bg)':'var(--ink2)'};stroke-width:1.75"/>`+T(9,gr?Y(a.t[1])+20:h-10,a.t[1],'inv'))}
     else if(w0.stuck){const o=d.own.map(r=>r[1]),mx=Math.max(...o),g=w/o.length;out(3,o.map((v,i)=>rc(i*g+1,h-3-v/mx*(h-22),g*.74,v/mx*(h-22),i===o.length-1?'now':'was')).join('')+T(w-g*.6,14,o.at(-1).toFixed(1),'v','middle')+H(0,w,h-3,'base'))}else out(3,'')}
   {const w=wd[3],a=MONEY[co];if(a){const mx=Math.max(...a.map(r=>r[1])),n=a.length,rh=(h-4)/n,bh=Math.min(big?34:20,rh-6);out(4,a.map((r,i)=>{const y0=h-3-(n-i)*rh+(rh-bh),W1=r[1]/mx*(w-2),ins=W1>80;return rc(1,y0,W1,bh,i===0?'now':i===1?'was':'sect')+(big?T(ins?10:W1+8,y0+bh/2+5,['in','plant','lent, new shares'][i],ins&&i===0?'inv':'nm'):'')}).join(''))}else out(4,'')}
-  {const w=wd[4],t=d.tr.map(r=>r[1]);if(w0.stuck)t.push(6.7);const mx=Math.max(...t),g=Math.min(40,w/t.length);out(5,t.map((v,i)=>rc(i*g+1,h-3-v/mx*(h-12),g*.72,Math.max(1.5,v/mx*(h-12)),i===t.length-1?(w0.stuck?'due':'now'):'was')).join('')+H(0,g*t.length,h-3,'base'))}
+  if(!d.tr.length)out(5,'');else{const w=wd[4],t=d.tr.map(r=>r[1]);if(w0.stuck)t.push(6.7);const mx=Math.max(...t),g=Math.min(40,w/t.length);out(5,t.map((v,i)=>rc(i*g+1,h-3-v/mx*(h-12),g*.72,Math.max(1.5,v/mx*(h-12)),i===t.length-1?(w0.stuck?'due':'now'):'was')).join('')+H(0,g*t.length,h-3,'base'))}
 }
 /* ---------- the two folds of the test ---------- */
 function test(){
   const d=D(),r=RULES[co],row=a=>`<tr><th scope="row">${a[0]}</th><td><b>${a[1]}</b></td><td>${a[2]}</td></tr>`,tb=(h,a)=>`<h3>${h}</h3><table class="tbl num"><thead><tr><th scope="col">Rule</th><th scope="col">Line</th><th scope="col">Now</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table>`;
-  put('rules',(r.sell?tb('Any one of these sells',r.sell):'<p class="say">It is not held, so none of the three selling rules looks at it.</p>')+tb('Both must hold before it is bought',r.buy)+`<p class="fine">Of those that pass, the test buys the 20 best.${d.of===750?` ${DATA.all.pass750} of the 750 pass.`:d.of===405?` ${DATA.all.pass405} of the 405 pass.`:''} Closing prices of 24 December; the averages move each day. It looks once a month, next on 30 December${r.sell?', so a sale can come far below a line':''}.</p>`);
-  put('rulehead',r.sell?'Three that sell, two that buy, each with its price.':'Two that buy, each with its price.');
+  if(!r){put('rules',`<p class="say">${Wd().norules}</p>`);put('rulehead','Not known today.')}
+  else{put('rules',(r.sell?tb('Any one of these sells',r.sell):`<p class="say">${Wd().nobook||'It is not held, so none of the three selling rules looks at it.'}</p>`)+tb('Both must hold before it is bought',r.buy)+`<p class="fine">Of those that pass, the test buys the 20 best.${Wd().notranked||d.of==null?'':d.of===750?` ${DATA.all.pass750} of the 750 pass.`:d.of===405?` ${DATA.all.pass405} of the 405 pass.`:''} Closing prices of ${longDay(END())}; the averages move each day. It looks once a month, next on 30 December${r.sell?', so a sale can come far below a line':''}.</p>`);
+  put('rulehead',r.sell?`${cap(num(r.sell.length))} that sell, two that buy, each with its price.`:'Two that buy, each with its price.')}
+  if(Wd().notranked||d.of==null){put('made',`<p class="say">${Wd().notranked||'It is on none of our lists, so it has no score and no rank.'}</p>`);put('madehead',Wd().madehead||'Not ranked.');return}
   if(!d.per.length){put('made','<p class="say">A place needs 63 sessions of prices; this share has 45.</p>');put('madehead','Not made yet.');return}
   const n5=d.per.length,was=d.five.slice(0,4).map((v,i)=>v==null?null:`${ord(v)} ${['six months','three months','two months','a month'][i]} ago`).filter(Boolean);
   put('madehead',`${ord(d.place)} of all ${d.of} by a score of ${n5===5?'five':'the '+num(n5)} periods${n5===5?'':' it has'}.`);
   const tb2=(h,cols,f)=>`<div><h3>${h}</h3><table class="tbl num"><thead><tr>${['Months',...cols].map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${d.per.map(p=>`<tr><th scope="row">${p[0]}</th>${f(p).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  put('made','<div class="twotab">'+tb2('Its change',['Share','Market','Lead','Middle'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
+  put('made','<div class="twotab">'+tb2('Its change',['Share','Market','Lead','Middle'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),p[4]==null?NA:mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
     `<p class="say"><b>Its score is ${mn(d.score,Math.abs(d.score).toFixed(2))}.</b> For each period the Sharpe, how steadily it rose, is set against all ${d.of} shares; ${n5===5?'the five count 10, 30, 30, 20 and 10 of 100.':`the five would count 10, 30, 30, 20 and 10 of 100; it has the first ${num(n5)}, and they alone count.`} By this score it is ${ord(d.place)} of all ${d.of}; ${was.length?`before, counted over today\u2019s ${d.of}, it was ${was.join(', ')}.`:'we have no earlier place of it.'}${d.other.length?' In the other lists: '+d.other.map(o=>`${ord(o[1])} of the ${o[2].toLocaleString('en-IN')} of ${o[0]}`).join(', ')+'.':''}</p><p class="fine">Middle: the middle one of all ${d.of}. Changes are of closing prices, without dividends, from the last session on or before the same date. Lead: points over the Nifty Total Market. Sharpe is the change over its swings, not for a year.${d.week.length>30?' Places of past weeks are counted afterwards with today\u2019s rule: among the first 40, in 96 of 100 cases within 2 places of what the test held.':''}</p>`);
 }
 /* ---------- the whole page for one company ---------- */
@@ -393,16 +404,16 @@ function render(){
   const w=Wd(),d=D();NAMES.forEach(k=>{put(k,w[k]||'');document.querySelectorAll('p[data-t='+k+']').forEach(e=>e.hidden=!w[k])});document.title=w.full+': one share, five questions';
   if(w.young){const p=d.px;put('l1',w.l1.replace('%N%',tp1((p.at(-1)[4]/p[0][4]-1)*100)))}
   {const g=selling();put('room',!g?'':!g.out.length?`<i style="--w:${Math.max(0,Math.min(1,g.gap/20)).toFixed(3)}"></i><u></u><span><b>${un(g.gap,0)}</b> before the test sells</span>`:`<svg class="ic"><use href="#i-care"/></svg><span>${g.out.join('. ')}</span>`);$('#ruled .near1').classList.toggle('past',!!g&&g.out.length>0)}
-  put('kick',`<b>${w.codes[0]}</b><span>${w.codes[1]}</span><span>${w.codes[2]}</span>`+(w.on?`<span class="onl"><i class="sdot"></i>On our list</span>`:''));
-  $('#stuck').hidden=!w.stuck;$('#moneypart').classList.toggle('bare',!MONEY[co]);$('#paidpart').classList.toggle('bare',!PAID[co]&&!w.stuck);$('#ruled').classList.toggle('none',!w.on);
+  put('kick',`<b>${w.codes[0]}</b><span>${w.codes[1]}</span><span>${w.codes[2]}</span>`+(w.codes[3]?`<span>${w.codes[3]}</span>`:'')+(w.on?`<span class="onl"><i class="sdot"></i>On our list</span>`:''));
+  $('.codes').classList.toggle('four',!!w.codes[3]);put('agesum',w.agesum||'Prices of 24 December, profit to September.');$('#stuck').hidden=!w.band;{const e=$('.asof a');e.dataset.own??=e.innerHTML;e.innerHTML=w.asof===null?'Prices: <b>not read today</b>':e.dataset.own;if(w.asof)$('.asof b').innerHTML=w.asof}put('agpx',w.agpx||'Close of 24 December 2026');$('#moneypart').classList.toggle('bare',!MONEY[co]);$('#paidpart').classList.toggle('bare',!PAID[co]&&!w.stuck);$('#ruled').classList.toggle('none',!w.on);
   $('#notes').innerHTML=w.notes.map((n,i)=>`<li><i>${i+1}</i><span><b>${n[1]}.</b> ${n[2]}</span></li>`).join('');
-  put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${num(d.per.at(-1)[0])} months</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>of all ${d.of}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`:'');
+  put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${num(d.per.at(-1)[0])} months</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>of all ${d.of}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`.replace(/<div><dt>The middle.*/,q=>d.per.at(-1)[9]==null?'':q):'');
   put('seclinks',`<a href="#share">All of ${w.sec1}, on the Screener <svg class="ic"><use href="#i-right"/></svg></a>`);
   put('when',w.when.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));put('bank',w.bank?w.bank.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):'');
   put('salesword',w.lender?'Income':'Sales');$('#mchip').hidden=!!w.lender;if(w.lender&&what==='m'){what='share';$('[name=what][value=share]').checked=true}
   $('#byset').hidden=!d.y.length;if(!d.y.length)by='q';
-  $('#backfold').hidden=!w.back;$('#rdfold').hidden=!!w.lender||!!w.young;$('#rocfold').hidden=!w.roc;
-  put('agres',w.res);put('agwhat',w.stuck?'The company alone; its group\u2019s profit differs by under \u20B90.1 crore. \u201C\u2013\u201D: we do not have it.':w.young?'Made up.':'The whole group. \u201C\u2013\u201D: we do not have it; \u201Cone-off\u201D: not compared.');put('agcash',w.lender?'Not for a bank':w.young?'A half-year; the first whole year in May':'Years to March 2026; half-year to September 2026');put('agown',w.young?'At the listing, October 2026':'30 September 2026');put('checks',w.checks);
+  $('#backfold').hidden=!w.back;$('#rdfold').hidden=!!w.lender||!!w.young||!d.rd.length;$('#rocfold').hidden=!w.roc;
+  put('agres',w.res);put('agwhat',w.agwhat?w.agwhat:w.stuck?'The company alone; its group\u2019s profit differs by under \u20B90.1 crore. \u201C\u2013\u201D: we do not have it.':w.young?'Made up.':'The whole group. \u201C\u2013\u201D: we do not have it; \u201Cone-off\u201D: not compared.');put('agcash',w.agcash?w.agcash:w.lender?'Not for a bank':w.young?'A half-year; the first whole year in May':'Years to March 2026; half-year to September 2026');put('agown',w.agown?w.agown:w.young?'At the listing, October 2026':'30 September 2026');put('checks',w.checks);
   /* how far back: only what the share has */
   const age=(dt('2026-12-24')-dt(d.d0))/864e5;$$('[name=span]').forEach(r=>{const v=r.value;r.parentElement.hidden=v!=='all'&&+v>age-20});if(span!=='all'&&+span>age-20)span='all';$$('[name=span]').forEach(r=>r.checked=r.value===span);
   /* without the picture of ₹100 the second question begins in the light */
@@ -411,18 +422,18 @@ function render(){
   {const z=HUNDRED[co];if(z&&!all100(z))put('s6',(z[0][3]<0?Math.round(-z[0][3])<1?'Over twelve months it loses less than \u20B91 on each \u20B9100 it sells. ':`Over twelve months it loses ${R}${Math.round(-z[0][3])} on each \u20B9100 it sells. `:`Over twelve months its business keeps ${z[0][3]<.5?'less than '+R+'1':R+Math.round(z[0][3])} of each \u20B9100 it sells; tax came back, so there is no picture of the parts. `)+(w.s6||''))}
   /* a stuck share: can I sell comes first in its part */
   const t=$('#traded');w.stuck?$('#sellslot').append(t):$('#holds').after(t);put('q5b',w.stuck?askNo(5,'Can I sell?'):'');put('q5',w.stuck?askNo(5,w.on?'Who else holds it?':'Who holds it?'):askNo(5,w.on?'Who else holds it, and can I sell?':'Who holds it, and can I sell?'));
-  put('h7',beatWords());put('s7',w.lender?`For each share, as filed. ${cap(num(Math.floor(d.q.length/4)))} years are shown.`:oiWords());
+  if(d.q.length)put('h7',beatWords());if(d.q.length)put('s7',w.lender?`For each share, as filed. ${cap(num(Math.floor(d.q.length/4)))} years are shown.`:oiWords());
   $('#lendfold').open=(d.y.at(-1)?.lend||0)>=30;
   test();minis();life();three();place();hundred();stepsC();pairs();partsC();if(!$('#rdfold').hidden)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
 }
 HOLD='figure.viz,.fiveband'; // when the company changes, the picture one looks at stays where it is
-if(ST)$('.pv fieldset').hidden=true;if(ST)$('.pv p').innerHTML=`<b class="ex">Preview</b> ${co==='YOUNG'?'A share listed two months ago: every figure is made up.':'A bank: how the page stands without sales and margins.'}`;
+if(ST)$('.pv fieldset').hidden=true;if(ST)$('.pv p').innerHTML=`<b class="ex">Preview</b> ${STATE[U.get('state')][1]}`;
 const fold=folds();fold();$$('[name=co]').forEach(r=>{r.checked=r.value===co});render();header();
 $$('[name=co]').forEach(r=>r.addEventListener('change',()=>{co=r.value;nearRes=null;change(render,'Now showing '+W[co].full)}));
 $$('[name=span]').forEach(r=>r.addEventListener('change',()=>{span=r.value;change(life,'The line now shows '+r.nextElementSibling.textContent)}));
 $$('[name=over]').forEach(r=>r.addEventListener('change',()=>{over=r.value;change(life,'The picture now shows '+r.nextElementSibling.textContent)}));
 $$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[name=by]:checked').value;what=$('[name=what]:checked').value;change(pairs,WHAT()[what][0]+(by==='q'?', by quarter':', by year'))}));
-{const b=$('#watch');const say=()=>b.setAttribute('aria-pressed',mine.has(co));say();b.addEventListener('click',()=>{mine.has(co)?mine.delete(co):mine.add(co);store.set('mine',JSON.stringify([...mine]));say()});$$('[name=co]').forEach(r=>r.addEventListener('change',say))}
+{const b=$('#watch');const key=()=>Wd().codes[0],say=()=>b.setAttribute('aria-pressed',mine.has(key()));say();b.addEventListener('click',()=>{mine.has(key())?mine.delete(key()):mine.add(key());store.set('mine',JSON.stringify([...mine]));say()});$$('[name=co]').forEach(r=>r.addEventListener('change',say))}
 /* a results day opens its result: the pairs show that quarter */
 $('#openres').addEventListener('click',e=>{e.preventDefault();by='q';$('[name=by][value=q]').checked=true;pairs();const end=nearRes.slice(0,8)+({'03':'31','06':'30','09':'30','12':'31'})[nearRes.slice(5,7)],i=pairIdx.get(end);$('#pairs').scrollIntoView({block:'start'});if(i!=null){const r=$('#c-quarters .scrub');r.focus({preventScroll:true});r.value=i;r.dispatchEvent(new Event('input',{bubbles:true}))}});
 /* a link that leads into a fold opens it */

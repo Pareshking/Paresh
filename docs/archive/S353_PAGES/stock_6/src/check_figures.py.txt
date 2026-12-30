@@ -1,6 +1,6 @@
-"""python3 check_figures.py [spoil] : every figure printed on the page against its source, sources read again here (not through data.py).
-WORDS each number of words.js: counted here from data/ (facts), or standing in approved.json / settled.json for that company or for all. TOUCH each reading, table row and label, row by row, against the source row of that date.
-spoil: the same with one figure at a time made wrong on purpose; says how many are caught."""
+"""python3 check_figures.py [fresh] [spoil] : every figure printed on the page against its source, sources read again here (not through data.py or states.py). fresh: reads every picture of the page anew first (read_two.py).
+WORDS each number of words.js: counted here from data/ (facts), or standing in approved.json / settled.json for that company or for all; headings, folds and rules figure by figure in their order. PICTURES (readings.py): each reading, table row, label and scale, built again from the files and compared part by part; and the sentences of the new states.
+spoil: the same with one figure at a time made wrong on purpose; says how many are caught, and of the others why not."""
 import json,re,subprocess,sys,random,os,pandas as pd,numpy as np; os.makedirs("tmp",exist_ok=True)
 S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; T=S+'stock_step5/series/'; rd=pd.read_csv
 N=lambda t:[x.replace(',','') for x in re.findall(r'\d[\d,]*\.?\d*(?<![.,])',t)]
@@ -155,17 +155,6 @@ def quarters(s):
     return o
 QQ={s:quarters(s) for s in P}; PREV=lambda e,n:str((pd.Timestamp(e)-pd.offsets.QuarterEnd(n)).date())
 def pct(a,b): return (a/b-1)*100 if a is not None and b and a==a and b==b else None
-def rowq(s,e):
-    r=QQ[s].get(e); o=set()
-    if not r: return o
-    o|=F(*r.values())|F(r['net']-r['x'],None if r['eps'] is None else r['eps']-r['ex'],r['x']/r['sales']*100,r['net']/r['sales']*100,(r['net']-r['x'])/r['sales']*100,None if r['oi'] is None else r['pbt']-r['oi'])
-    for n in (1,4):
-        b=QQ[s].get(PREV(e,n))
-        if b:
-            o|=F(*[pct(r[k],b[k]) for k in ('sales','op','x','ex','net','eps','pbt')])|F(r['x']/r['sales']*100-b['x']/b['sales']*100,pct(r['pbt']-r['oi'],b['pbt']-b['oi']))|F(b['x'],b['sales'],b['op'],b['net'],b['ex'],b['eps'],b['pbt']-b['oi'])
-            for z in (r['x'],r['net']):
-                for w in (b['x'],): o|=F(round(r['x']/r['sales']*100,2)-round(b['x']/b['sales']*100,2))
-    return o
 PJ=json.load(open('data.json'))
 def years(s):
     """sales, whole profit, interest: approved.json; profit without other income by the profit rule (net less other income after that year's tax), as data.py of the sample took it from the yearly tables"""
@@ -180,12 +169,6 @@ def years(s):
     return o
 YY={s:years(s) for s in P}
 ODD={('ITC','2025-03-31'),('ITC','Mar 2025'),('KOTAKBANK','2024-06-30'),('KOTAKBANK','Mar 2025')}   # never compared
-def rowy(s,k):
-    o=set(); y=YY[s]; r=y.get(k)
-    if not r: return o
-    ks=list(y); b=y.get(ks[ks.index(k)-1]) if ks.index(k) else None; o|=F(*r.values(),r['net']-r['x'],None if r['eps'] is None else r['eps']-r['ex'],r['x']/r['sales']*100,r['net']/r['sales']*100,(r['net']-r['x'])/r['sales']*100)
-    if b: o|=F(pct(r['sales'],b['sales']),pct(r['x'],b['x']),pct(r['ex'],b['ex']),r['x']/r['sales']*100-b['x']/b['sales']*100,round(r['x']/r['sales']*100,2)-round(b['x']/b['sales']*100,2))
-    return o
 def big(v):  # largest remainder
     f=[int(z) for z in v]; [f.__setitem__(i,f[i]+1) for i in sorted(range(len(v)),key=lambda i:f[i]-v[i])[:100-sum(f)]]; return f
 def middles():
@@ -201,87 +184,6 @@ def middles():
             g=[k for k in g if SEC.get(k)==nm]; assert all(k in X_.columns for k in g); o[s,m]=float((X_.loc[L,g]/X_.loc[x,g]-1).median()*100)
     return o
 MID=middles(); print('middle of the sector, 1 3 6 12 months:',{k:round(v,2) for k,v in MID.items()}); MN={'healthcare':MID['SAILIFE',12],'everyday goods':MID['ITC',12]}
-def allowed(s,fig,t):
-    """the figures a line may hold, and the line without its dates"""
-    d=dt(t); o=set(); p=P.get(s); body=re.sub(r'(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})|\d{4}|Nifty 500|200-day|50-day|₹100 |12 months|20 Cr','',t if 'c-life' not in fig else re.sub(r'(?<!, )(?<=[a-z] )\d{4}','',t))
-    if fig=='c-life':
-        if not d: return None,t
-        x=d[0]; c=p[x]; o|=F(c,SELL(s,x),E2[s][x],E5[s][x],TV[s].get(x),(c/E2[s][x]-1)*100,(c/E5[s][x]-1)*100,MV[s][x])
-        if len(d)>1: a=p[:d[1]].index[-1]; z=c/p[a]; o|=F((z-1)*100,(z-1)*100*1.0001,(z-1)*100*.9999,z,z*1.0001,z*.9999,*(lambda n,q:((q[:x].iloc[-1]/q[q.index>=d[1]].iloc[0]-1)*100,q[:x].iloc[-1]/q[q.index>=d[1]].iloc[0]) if n in t else ())(*IXN(d[1])))
-        if s=='RATNAVEER' and x==L: o|={'290'}
-        t=t.replace('no selling price yet','').replace('126 sessions','')
-        return o|{'1','2','3','4'} if 'see the note' in t else o,re.sub(r'\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}|Nifty 500|200-day|50-day|the session after \w{3}–\w{3} \d{4}','',t)
-    if fig=='c-three':
-        x=d[0]; m=round((L-x).days/30.4); m=min((1,3,6,12),key=lambda k:abs(k-m)); b=next(z for z in PJ[s]['bars'] if z[1]==str(x.date())); o|=F(RK[s].loc[s,f'{m}M Return']*100,(TM.iloc[-1]/TM[:x].iloc[-1]-1)*100,b[3] if s=='RATNAVEER' else MID[s,m]); return o|{str(m)},body
-    if fig=='c-place':
-        w={'SAILIFE':W5,'KOTAKBANK':KP,'RATNAVEER':WR}[s].loc[str(d[0].date())]; pl=w.get('SAILIFE_place_among_passing',w.get('place_among_passing',w.get('place'))); return F(pl,w['passing']),body
-    if fig=='madefold':
-        m=int(N(t)[0]); r=RK[s].loc[s]; T0=RK[s]; k=f'{m}M Return'; a=P[s][:L-pd.DateOffset(months=m)].index[-1]; n=(TM.iloc[-1]/TM[:a].iloc[-1]-1)*100; return F(m,r[k]*100,n,r[k]*100-n,T0[k].median()*100,r[f'{m}M Sharpe'],r[f'Max DD {m}M'],T0[f'Max DD {m}M'].median(),(T0[k]>r[k]).sum()+1),t
-    if fig=='c-hundred': q=settled['points'][2]['figures']['parts_of_100'][s]; v=list(q.values()); return {str(z) for z in big(v[:4])}|F(round(v[4]))|{'100'},t
-    if fig=='c-steps':
-        if s=='KOTAKBANK': return F(MV[s][d[0]]),body
-        e='2026-09-30'; return rowq(s,e),re.sub('July to September 2026|₹100','',t)
-    if fig=='c-rd': return F(MV[s][d[0]]) if s!='RATNAVEER' else F(MV[s][d[0]]),body
-    if fig=='c-quarters':
-        m=re.search(r'(\w+) to (\w+) (\d{4})',t); z=re.match(r'(\w{3})–(\w{3}) (\d{4})',t); e=None
-        if t.startswith(('Twelve','12 months')): k='TTM'
-        elif m and m[1] in MOFULL: e=str((pd.Timestamp(int(m[3]),MOFULL.index(m[2])+1,1)+pd.offsets.MonthEnd(0)).date())
-        elif z: e=str((pd.Timestamp(int(z[3]),MON[z[2]],1)+pd.offsets.MonthEnd(0)).date())
-        else: k='Mar '+re.search(r'(?:March|Mar) (\d{4})',t)[1]
-        o=rowq(s,e) if e else rowy(s,k); return o|({'3'} if 'over 3 times' in t else set()),re.sub(r'^\w+ to \w+ \d{4}|^12 months to Sep 2026|^Year to March \d{4}|^\w{3}–\w{3} \d{4}|^Mar \d{4}|^Twelve months to September 2026|\d{1,2} [A-Z][a-z]{2} \d{4}$','',t)
-    if fig=='c-area':
-        if s=='RATNAVEER':
-            m=re.search(r'(\w{3}) (\d{4})',t); r=next((r for r in SR['owners'][s] if r['date']==m[0]),None); return F(r['shares_in_issue_cr']),t.replace(m[0],'')
-        if s=='KOTAKBANK': z=fact[s][0]; a=z['paid']; return F(a[0],510,a[1],a[2],*z['times'],z['year'],z['earn'],(1+z['year']/100)/(1+z['earn']/100)*100-100),t
-        z=P1[s]; return F(*z['price'],*z['four_quarters_per_share'],*z['times'],z['times_change_pct']),t
-    if fig=='c-times':
-        x=d[0]
-        if s=='KOTAKBANK':
-            an=FL[FL.symbol==s]; n=[str(e)[:10] for e,a in zip(an.quarter_end,an.announced) if str(a)[:10]<str(x.date())]; e=max(n); return F(P[s][x]/sum(QQ[s][PREV(e,i)]['eps'] for i in range(4))),body
-        return F(TP.loc[str(x.date()),s]),body
-    if fig=='c-money':
-        c3=[r for r in SR['cash'][s] if r['period'][-4:] in ('2024','2025','2026') and r['period'].startswith('year')]; k='spent_on_plant_cr' if 'plant' in t else 'from_or_to_lenders_and_owners_cr' if 'enders' in t else 'came_in_from_the_business_cr'; v=[r[k] for r in c3]; return F(*v,sum(v)),re.sub(r'in 20\d\d','',t)
-    if fig=='c-cash': k='half' if 'alf-year' in t else 'year to Mar '+re.search(r'\d{4}',t)[0]; r=next(r for r in SR['cash'][s] if r['period'].startswith(k)); return F(*[v for v in r.values() if isinstance(v,float)]),re.sub(r'Year to March \d{4}|September 2026','',t)
-    if fig=='c-parts':
-        S1=next(r for r in approved['rows'] if r['id']=='S1')['figures']['ITC_segment_profit_cr']; a,b=[{k:list(v) for k,v in z.items()} for z in PJ[s]['parts']]; assert abs(a['FMCG - Cigarettes'][0]-(40601.0-11044.93))<1; key=lambda k:re.sub('[^a-z]','',k.lower())[:5]; nm=key(t); k={'cigar':'FMCG - Cigarettes','packa':'FMCG - Others','farmt':'Agri Business','paper':'Paperboards, Paper & Packaging','other':'Others'}.get(nm); ta=[sum(v[j] for v in a.values()) for j in (0,1)]; tb=[sum(v[j] for v in b.values()) for j in (0,1)]
-        assert abs(ta[1]-S1['year_to_mar_2026']['all'])<1 and abs(tb[1]-S1['jul_sep_2026']['all'])<1
-        if k is None: return None,t
-        return F(*a[k],*b.get(k,[0,0]),*[a[k][j]/ta[j]*100 for j in (0,1)],*[b[k][j]/tb[j]*100 for j in (0,1)]),re.sub(r'(March|September) 2026','',t)
-    if fig=='c-lend': k='TTM' if t.startswith(('Twelve','12')) else 'Mar '+re.search(r'\d{4}',t)[0]; return F(YY[s][k]['lend'])|{'100'},re.sub(r'Year to March \d{4}|Twelve months to September 2026|12 months to Sep 2026|^Mar \d{4}','',t)
-    if fig=='c-own':
-        k=re.search(r'(\w{3}) (\d{4})',t)[0]
-        if s=='KOTAKBANK': a=994.549; ph=rd(D+'companies/promoter_holding.csv'); ph=ph[ph.ticker==s].set_index('date').promoter_pct; z=ph[:str((pd.Timestamp(int(k[4:]),MON[k[:3]],1)+pd.offsets.MonthEnd(0)).date())].iloc[-1]; return F(a,a*z/100,a*(1-z/100),z,100-z),t.replace(k,'')
-        r=next(r for r in SR['owners'][s] if r['date']==k); return F(*[v for v in r.values() if not isinstance(v,str)]),t.replace(k,'')
-    if fig=='c-tr':
-        if s=='RATNAVEER' and t.startswith('24 '): return F(TV[s].iloc[-1]),t[16:]
-        m=re.search(r'(\w+) (\d{4})',t); x=pd.Period(year=int(m[2]),month=MOFULL.index(m[1])+1,freq='M'); v=TV[s][lambda z:z.index.to_period('M')==x]; o=F(v.median())
-        if x==pd.Period('2026-12') : o|=F(TV[s].tail(20).median()) if s!='RATNAVEER' else F(v.iloc[:-1].median(),v.iloc[-1])
-        if x==pd.Period('2025-12') and s!='RATNAVEER': o=F(TV[s][:'2025-12-24'].tail(20).median())
-        return o,t.replace(m[0],'')
-    return None,t
-def pics_bad(R):
-    out=[]; n=0; un={}; seen=0
-    for s in P:
-        u={}
-        for k,L_ in R[KEY[s]].items():
-            if k in ('words','head'): continue
-            kind,fig=(k[6:],'label') if k.startswith('label') else (k[6:],'row') if k.startswith('table') else (k[:-6],'row')
-            if fig=='label': continue
-            for t in L_:
-                if kind=='rulefold': continue   # checked with the words
-                if 'yet: it needs' in t: t=t.split(', yet')[0]
-                o,b=allowed(s,kind,t)
-                if o is None: un[(s,k)]=t[:60]; continue
-                u.setdefault(kind,set()).update(o); x=N(b); n+=len(x); seen+=1; w=[z for z in x if z not in o and z.lstrip('0') not in o]
-                if w: out.append((s,kind,w,t[:110]))
-        for k,L_ in R[KEY[s]].items():
-            if not k.startswith('label'): continue
-            fig=k[6:]; ok=u.get(fig,set())|({'8.4','5.3'} if s=='RATNAVEER' and fig=='m3' and abs(SR['owners'][s][-1]['shares_in_issue_cr']-8.4)<.05 else set())|fact[s][1]|PLAIN|F(*mid.values())|(F(*P1[s].get('times',[])) if s in P1 else set())|{str(z) for z in range(1,32)}
-            for t in L_:
-                if re.fullmatch(r"[^\d]*(₹?[\d,]+(\.\d)?)( Cr| crore)?|\d+(st|nd|rd|th)|.*[’\d]\d",t) and fig in ('c-life','c-times','c-place','c-tr') and int(re.sub(r'\D','',t.split('.')[0]) or 1)%5==0: continue   # marks of a scale
-                x=N(re.sub(r'’\d\d|\d{4}|Nifty 500|200-day|50-day','',t)); n+=len(x); seen+=1; w=[z for z in x if z not in ok]
-                if w: out.append((s,fig+' label',w,t))
-    return n,seen,out,un
 def note_bad():
     """Ratnaveer's note 2, "Six others on the exchange fell by the same three steps on the same days": counted in the exchange file, -20%, -20% and -10% on 22, 23 and 24 December."""
     q=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('date','>=',pd.Timestamp('2026-12-22')),('date','<=',pd.Timestamp('2026-12-24'))]); q['f']=(q.close/q.prev_close-1)*100
@@ -306,8 +208,10 @@ if __name__=='__main__':
     n,b=order_bad(words['W']); print('FIRST SCREEN AND HEADINGS, in order:',n,'figures; wrong:',b); n,b=bad2(); print('FOLDS, RULE TABLE, NOTES, in order:',n,'figures; wrong:',len(b)); [print('  ',z) for z in b]
     json.dump({s:{k:(v if not isinstance(v,(np.floating,np.integer)) else float(v)) for k,v in fact[s][0].items()} for s in P},open('tmp/facts.json','w'),default=float,indent=0)
 
-    if 'fresh' in sys.argv or 'spoil' in sys.argv: open('tmp/read.json','w').write(subprocess.run(['node','read_all.js'],capture_output=True,text=True).stdout)
-    R=json.load(open('tmp/read.json')); n,m,b,un=pics_bad(R); print('STUCK wrong:',stuck_bad(R)); print('NOTE wrong:',note_bad()); assert m>5000,'the pictures were not read'; print('PICTURES',m,'readings, rows and labels,',n,'figures; wrong:',len(b)); [print('  ',z) for z in b[:40]]; print('  not looked at:',un)
+    import readings as RD,collections
+    if 'fresh' in sys.argv: subprocess.run([sys.executable,'read_two.py'],check=True,stdout=subprocess.DEVNULL)
+    R=json.load(open('tmp/read.json')); m,n,b,none,by=RD.look(R); print('STUCK wrong:',stuck_bad(R)); print('NOTE wrong:',note_bad()); assert m>5000,'the pictures were not read'; print('PICTURES',m,'readings, rows and labels,',n,'figures; wrong:',len(b),by); [print('  ',z) for z in b[:40]]; print('  looked at elsewhere or not to be told:',none)
+    n,b=RD.states_said(); print('SENTENCES OF THE NEW STATES',n,'; wrong:',len(b)); [print('  ',z) for z in b]
 
     lost=[]
     for s in P:
@@ -338,16 +242,11 @@ if __name__=='__main__':
                     t=re.sub(r'<[^>]+>','',words['W'][s][k]) if z[k] else ''
                     for j in range(len(N(t))): n+=1; hit+=bool(order_bad({q:({**words['W'][q],k:hurt(t,j,lead)} if q==s else words['W'][q]) for q in P})[1])
             print('SPOIL first screen and headings,',('last','first')[lead],'digit: caught',hit,'of',n)
-            L_=[(s,k,i) for s in P for k,v in R[KEY[s]].items() if k not in('words','head') and not k.startswith('label') and 'rulefold' not in k for i in range(len(v))]; hit=n=0
-            for s,k,i in random.sample(L_,400):
-                t=R[KEY[s]][k][i]; base=allowed(s,k[6:] if k.startswith('table') else k[:-6],t); 
-                if not N(base[1]): continue
-                j=random.randrange(len(N(base[1]))); h=hurt(base[1],j,lead); n+=1; hit+=any(z not in base[0] and z.lstrip('0') not in base[0] for z in N(h))
-            print('SPOIL readings and rows,',('last','first')[lead],'digit: caught',hit,'of',n)
             hit=n=0
             for i,(k,t,v) in enumerate(want2()):
                 t=re.sub(r'<[^>]+>','',t)
                 for j in range(len(N(t))): n+=1; hit+=bool(bad2((i,hurt(t,j,lead)))[1])
             print('SPOIL folds, rule table, notes,',('last','first')[lead],'digit: caught',hit,'of',n)
+        RD.spoil(R)
         h=open('../stock.html').read(); q='"e":"2026-06-30"'; i=h.index(q); m=re.search(r'"sales":(\d+)',h[i:]); g=h[:i+m.start(1)]+str(int(m[1])+7)+h[i+m.end(1):]; open('tmp/spoil.html','w').write(g)
-        r2=json.loads(subprocess.run(['node','read_all.js',os.path.abspath('tmp/spoil.html')],capture_output=True,text=True).stdout); b2=pics_bad(r2)[2]; print('SPOIL one quarter of sales inside the page,',m[1],'+ 7: wrong lines found',len(b2),b2[:2])
+        subprocess.run([sys.executable,'read_two.py','tmp/spoil.html','tmp/read_spoil.json'],check=True,stdout=subprocess.DEVNULL); b2=RD.look(json.load(open('tmp/read_spoil.json')))[2]; print('SPOIL one quarter of sales inside the page,',m[1],'+ 7: wrong lines found',len(b2),b2[:2])

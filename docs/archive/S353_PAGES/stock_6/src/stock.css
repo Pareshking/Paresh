@@ -138,6 +138,7 @@
 @media (min-width:64em){.bare>*{grid-column:2}.bare>h2{grid-column:1;grid-row:1/5}.bare>.one{margin-block-start:0}}
 .wide-t{min-inline-size:0;position:relative}
 .pv fieldset{flex:none}.pv fieldset[hidden]{display:none}.pv-in{min-block-size:3.3rem}
+@media (max-width:47.99em){.codes.four{flex-wrap:wrap;white-space:normal}}
 @media (max-width:22.4em){.codes{flex-wrap:wrap;white-space:normal}}
 #c-three .rd>span{white-space:normal}
 .crowd>.rd{padding-block-start:var(--s4)}

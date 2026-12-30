@@ -1,50 +1,60 @@
-# Stock, repaired (30 December 2026)
+# Stock, repaired, with its states (30 December 2026)
 
-Page `work/fin_stock/stock.html`; before: `tmp/before_round/`. B = `stock_sentences.md`. Rules: `src/rules.py`; tried: `src/try_other.py`.
+Page `work/fin_stock/stock.html`; before: `tmp/before_round/`. B = `stock_sentences.md`. Longer: `work/fin_stock/notes.md`.
+
+## Rows 2 and 54 to 59: drawn (not in the switch; add to the page's address)
+| Address | State | Share |
+|---|---|---|
+| `?state=renamed` | code changed on 1 July | **Real:** Gujarat Energy, was Gujarat Gas |
+| `?state=new` | too new to be bought: 98 of 126 sessions | **Real:** Manipal Hospitals |
+| `?state=left` | on none of our lists | **Real:** Bayer CropScience |
+| `?state=unranked` | held, not ranked: sold at the next check | **Made up** out of Sai Life: all 60 holdings are ranked |
+| `?state=noprice` | no price on 24 December: all is counted to the 23rd, sector and market too | **Made up** out of ITC: every ranked share has one |
+| `?state=missing` | nine files not read | **Made up** out of ITC: all files are there |
+| `?state=missing&file=results` | one file, or several with commas: `price index rank book results cash owners actions calendar traded` | the same |
+
+Also there: `bank`, `young`. We hold no money in and out for the three real ones, and no results days of Bayer: the page says so. Their sentences are filled by rule.
+
+**Mended on the way:** two notes on neighbouring days hid each other (ITC's over all years touched too); a falling last bar lay on its month; a picture with one count of owners spoke of several (also `young`); `young`: April to June was set against a quarter that is not the one before.
+
+## The 34 slipped readings
+**Why:** a line's figures were looked up in a bag of all figures allowed in it, so a wrong one passed when it equalled a neighbour, or lay within a loose rounding. **Now** (`src/readings.py`) each line is built again from the files, words, signs and days too, and each figure has one right value. Labels and scales, never tried before, are in. Every figure of every line made wrong once: **68,246 of 68,456** caught (last digit), 68,429 of 68,456 (first).
+**Cannot be closed:** 157 lie on the half, so both roundings are true; 63 are days changed to another day with the same figures; 17 are a price scale with one mark, still a round figure (₹400 to ₹500).
+**It found** in the new states: ₹3 where 2.495 is right (rounded twice), and 136.51 beside 136.54 for one figure. In the approved ones: nothing.
 
 ## Statistician
 | # | Result |
 |---|---|
-| 1 | **Mended:** "The change is on the same quarter a year before." |
-| 2 | **Mended:** "For each share, as filed. Three years are shown." |
-| 3 | **B**, grouped by rule, with opposites. Until filled, Kotak at 434 still says 510 |
-| 4 | **Mended by rule:** "a loss of ₹1,134 crore, a year before 1,151"; from or to a loss: amounts, no per cent |
-| 5 | **Mended by rule:** all three selling rules, the nearest is named: "Below both its averages: the test sells it at its next check" (tried at 434 and 95th) |
-| 6 | **Mended by rule:** tax under 0 or over 60 of 100, in the quarter or its twin: "as filed; not compared". On the page: Sai Life April to June 2025, Ratnaveer January to March 2025 |
-| 7 | **Mended by rule:** profit in today's shares. **5 of 750 lines changed**, in `part4_shown_750_fixed.csv` beside the page, the old list untouched: Tech Mahindra 39 to 29; Bosch 62 to 80 and Choice 98 to 74, not shown before, now over one year; Sapphire and Inox Wind only in their oldest year. Shown over one year 511, two 25, not 214 (509, 25, 216) |
-| 8 | **Mended by rule:** the last week with a place or no picture |
-| 9 | **Mended by rule:** a place but under 12 months (17 of the 750; tried on SEDEMAC): only the periods it has |
-| 10 | **Mended** as printed, by rule: a quarter without a twin is not counted; "clearly" where rounding could decide |
-| 11 | **Mended:** "Before tax, on the same count, about an eighth less for each share: tax took 13 of ₹100, a year before 23." See below |
-| 12 | **Mended:** "other income less one-off costs"; no per cent under 0, over 100 or in a loss |
-| 13 | **Mended by rule:** no picture, "It loses ₹16 on each ₹100 it sells." |
-| 14 | **Mended** as printed |
-| 15 | **Mended** as printed; "to owners and lenders" in the bar only when at least 90 of 100 of the rest was paid out |
-| Could | **Mended:** the phone says "Nifty 500" when it is that |
-| Healthcare | **Mended:** 21 → **19.8** (72 shares, my count too). Same count: everyday goods −11.3 (44), finance −9.4 (110) |
-| Stuck | My count: **40 cases, 33 stuck again, middle −38%, 6 higher**, as the page said. It now says among which: every share of the exchange that traded ₹5 crore or more on a usual day, since January 2010. His 47: another group |
-| Promised | Rows 2, 54 to 59 and the reasons of the 214: words in **B**; drawing them: **for the owner** |
-
-**11, "about a quarter, 24%":** printed is an eighth. 24% comes from dividing by the results file's own share count (8.36 crore, the quarter's end). The page's 2.58 and 2.61 stand on the quarter's average (7.44, a year before 5.33). On that base, without other income: before tax 22 crore = ₹2.96, before 18 = ₹3.38: **12.5% less**; after tax 1% less. On the file's count: 24% and 13% less, and "about the same" would be false. The check keeps its limits and gained one for after tax.
+| 1, 2, 14, 15 | **Mended** as printed |
+| 3 | **B**. Until filled, Kotak at 434 still says 510 |
+| 4, 12, 13 | **Mended by rule:** losses as amounts, no false per cent, no picture of a loss |
+| 5 | **Mended by rule:** all three selling rules, the nearest named |
+| 6 | **Mended by rule:** tax under 0 or over 60 of 100: "as filed; not compared" |
+| 7 | **Mended by rule:** 5 of 750 lines changed, `part4_shown_750_fixed.csv`: over one year 511, two 25, not 214 |
+| 8, 9 | **Mended by rule:** last week with a place; only the periods a share has |
+| 10 | **Mended:** no twin, not counted; "clearly" where rounding could decide |
+| 11 | **Mended:** "about an eighth less" (12.5%) on the page's own count; agreed |
+| Could | **Mended:** "Nifty 500" on the phone |
+| Healthcare | **Mended:** 21 to 19.8 |
+| Stuck | Own count: 40 cases, 33 again, middle −38%, 6 higher; it says among which |
 
 ## Critic
 | # | Result |
 |---|---|
-| 1, 2 | **Mended:** light ink in that table and in the bar at the top |
-| 3 | **Mended:** a thin edge by night |
-| 1 to 3 | Then measured, every word and mark: 15,660 words, 3,940 marks, none under 4.5 and 3 to 1. Paler or edged for it: old bars by night, ITC's last parts, "2024" on the money bars, Ratnaveer's yellow bar. Left out: pale squares, tints between lines |
-| 4 | **Mended:** "What the price did the day after each result"; readings say "in its price" |
+| 1 to 3 | **Mended**, then every word and mark measured |
+| 4, 6 to 10 | **Mended** in words |
 | 5 | see 10 above |
-| 6 | **Mended:** "The test (rules on paper, no real money)"; Ratnaveer "at a stuck price" |
-| 7 | **Mended:** only the test and owners hold; else "we do not have it"; a quarter "includes" a one-off |
-| 8 | **Mended:** "210 of the 750 pass" everywhere; the rule line says "now 4th" |
-| 9 | **Mended:** "It can be sold: ...", "Hardly: ..."; "else" only where the test holds it |
-| 10 | **Mended:** the first is in the fold; "under the stepped edge the test would sell: 20% below the one-year high or, if higher, the lower of the 50- and 200-day averages" |
-| 11 | **Mended:** 168 presses at 320, 390, 1280, none moves |
+| 11 | **Mended:** no press moves anything |
 | 12 | **For the owner:** a heading for years, ITC's 2017 label over one year, "8.4 crore shares", the fold's second sentence; part 4's sums told four times |
 
-## Checks, final build
-`check_figures.py`, sources read again: 490 figures in the words, 17,016 in pictures and tables, 0 wrong. Made wrong on purpose: words 398 of 398 caught, readings 366 of 400. `theme_check` 0. `jump_page` 8,889 readings, 0 move. `press.js` 168 presses, 0. Layout 320 to 1440: 395 looks, 0. Links 317, touch: 0. Nine other shares: no script error. All five states looked at, 390 and 1280.
+## Checks, final build, all twelve states
+Build md5 cb8a07a9. Nothing wrong in any of these:
+- **Figures:** words 490, headings 213, folds and rules 185; pictures 13,557 lines with 66,607 figures, 89 scales; 116 sentences of the new states. `young` is made up and held against no file.
+- **Layout** 320 to 1440: 1,040 looks. **Links:** 817. All addresses open: no script error, no empty part, no "NaN".
+- **Jump** 320, 390, 1280: 17,196 readings, none moves. **Press:** 362, and 372 under the price picture.
+- **Touch** 390, 1280: 176 of 176 pictures answer. **Contrast** day and night: 31,590 words, 7,172 marks.
+- **Theme:** `theme.js` of Indices taken over; `theme_touch` 30 touches, `theme_back` right at both widths.
+- **Against the approved build:** Sai Life, ITC, Ratnaveer and the bank the same in every reading, row, label and word; `young` differs in the two places above.
 
 ## Not checked
-Cash, loans, bank and ITC's parts against the filings; Kotak's one-off is a likeness only; night by eye only where something changed; keyboard, screen reader, Safari, print. About 34 in 400 wrong readings would slip through. Typed headlines and dates are right for 24 December only.
+Cash, loans, bank and ITC's parts against the filings; Kotak's one-off is a likeness; `young` is made up; keyboard, screen reader, Safari, print. Typed headlines are right for 24 December only.

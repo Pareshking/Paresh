@@ -1,4 +1,4 @@
-// node check_layout.js : nothing wider than the screen, no word of a picture cut off or lying on another, at 320 to 1440, for the three companies and the two states, folds open, and every choice of the price and the pairs
+// node check_layout.js : nothing wider than the screen, no word of a picture cut off or lying on another, at 320 to 1440, for the three companies and every state, folds open, and every choice of the price and the pairs
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();let bad=0,n=0;const only=process.argv[2];
 const look=p=>p.evaluate(()=>{const W=document.documentElement.clientWidth,out=[];if(document.documentElement.scrollWidth>W)out.push('page '+document.documentElement.scrollWidth);
  document.querySelectorAll('svg[role=img],.fm svg').forEach(s=>{if(!s.getClientRects().length)return;const id=(s.closest('figure')||s.parentElement).id,t=[...s.querySelectorAll('text')].filter(e=>!e.closest('.cur')&&e.textContent.trim()).map(e=>[e.textContent,e.getBoundingClientRect()]).filter(q=>q[1].width);
@@ -9,5 +9,7 @@ const go=async(w,q,deep)=>{const c=await b.newContext({viewport:{width:w,height:
  if(deep){for(const s of ['365','1096','1826','all'])for(const v of ['none','fifty','market','traded']){const ok=await p.evaluate(([s,v])=>{const a=document.querySelector(`[name=span][value="${s}"]`),b=document.querySelector(`[name=over][value=${v}]`);if(a.parentElement.hidden)return 0;a.click();b.click();return 1},[s,v]);if(ok){await p.waitForTimeout(30);say(s+' '+v,(await look(p)).filter(x=>x.startsWith('c-life')))}}
   for(const y of ['q','y'])for(const v of ['share','net','sales','m']){const ok=await p.evaluate(([y,v])=>{const a=document.querySelector(`[name=by][value=${y}]`),b=document.querySelector(`[name=what][value=${v}]`);if(b.parentElement.hidden||a.closest('fieldset').hidden&&y==='y')return 0;a.click();b.click();return 1},[y,v]);if(ok){await p.waitForTimeout(30);say(y+' '+v,(await look(p)).filter(x=>x.startsWith('c-quarters')))}}}
  await c.close()};
-for(const q of ['co=SAILIFE','co=ITC','co=RATNAVEER','state=bank','state=young'])if(!only||q.includes(only))for(const w of [320,360,390,768,1024,1200,1440])await go(w,q,[320,390,1024,1440].includes(w));
+const FI=['index','rank','book','results','cash','owners','actions','calendar','traded'].map(f=>'state=missing&file='+f);
+for(const q of ['co=SAILIFE','co=ITC','co=RATNAVEER','state=bank','state=young','state=renamed','state=new','state=left','state=unranked','state=noprice','state=missing','state=missing&file=price'])if(!only||only.split(',').some(o=>q.endsWith(o)))for(const w of [320,360,390,768,1024,1200,1440])await go(w,q,[320,390,1024,1440].includes(w));
+if(!only||only==='files')for(const q of FI)for(const w of [320,390,1024,1440])await go(w,q,false);
 console.log('looked',n,'faults',bad);await b.close()})();

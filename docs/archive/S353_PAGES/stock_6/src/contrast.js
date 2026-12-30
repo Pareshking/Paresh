@@ -5,8 +5,8 @@ const PAGE=process.env.PAGE||__dirname+'/../stock.html';
 (async()=>{const b=await chromium.launch();let words=0,marks=0,bad=0;const seen=new Map();
 const lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},lum=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),CR=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
 const dec=await b.newPage();   // reads a PNG into pixels
-for(const co of ['SAILIFE','ITC','RATNAVEER','KOTAKBANK','YOUNG'])if(!only||only===co)for(const night of [0,1])for(const w of [390,1280]){
- const c=await b.newContext({viewport:{width:w,height:900},isMobile:w<600,hasTouch:w<600,reducedMotion:'reduce',colorScheme:night?'dark':'light'}),p=await c.newPage();await p.goto('file://'+PAGE+'?co='+co);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);
+for(const co of ['SAILIFE','ITC','RATNAVEER','KOTAKBANK','YOUNG','renamed','new','left','unranked','noprice','missing','missing&file=price'])if(!only||only===co)for(const night of [0,1])for(const w of [390,1280]){
+ const c=await b.newContext({viewport:{width:w,height:900},isMobile:w<600,hasTouch:w<600,reducedMotion:'reduce',colorScheme:night?'dark':'light'}),p=await c.newPage();await p.goto('file://'+PAGE+(/^[a-z]/.test(co)?'?state=':'?co=')+co);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);
  const run=async(tag,only_)=>{const t0=Date.now();
   await p.evaluate(()=>{document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('.figs[aria-expanded=false]').forEach(e=>e.click())});await p.waitForTimeout(100);await p.setViewportSize({width:w,height:await p.evaluate(()=>document.documentElement.scrollHeight)});await p.waitForTimeout(200);
   const L=await p.evaluate(()=>{const out={t:[],m:[]},cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),px=s=>{cv.clearRect(0,0,1,1);cv.fillStyle='#000';cv.fillStyle=s;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]};

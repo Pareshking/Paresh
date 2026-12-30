@@ -213,8 +213,8 @@ main=f'''<main>
 </section>
 </main>'''
 i,j=foot.index('<table class="ages">'),foot.index('</table>')
-foot=foot[:i]+'<table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td>Close of 24 December 2026</td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody>'+foot[j:]
-foot=foot.replace('Sample figures have no date.','Prices of 24 December, profit to September.').replace('Solid: live. Dashed: replay.','Orange: on our list. Blue: the market.')
+foot=foot[:i]+'<table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td data-t="agpx"></td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody>'+foot[j:]
+foot=foot.replace('Sample figures have no date.','<span data-t="agesum">Prices of 24 December, profit to September.</span>').replace('Solid: live. Dashed: replay.','Orange: on our list. Blue: the market.')
 i,j=foot.index('<ul class="kinds">'),foot.index('</ul>')
 foot=foot[:i]+'''<ul class="kinds">
         <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
