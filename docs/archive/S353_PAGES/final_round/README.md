@@ -15,6 +15,8 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | 8 | "On paper, no real money" stands on the first screen of every page that shows the list | Actions, Stock page, Portfolio, Screener |
 | 9 | **Done 30 Dec, 23:40** (all but the Stock page and Backtest, which take it with their own repair): a touch on a name answers for that name, on the map of Sectors too. Lines: `theme_fix.md`, test `theme_touch.js` | all |
 | 10 | **Done 30 Dec, 23:40** (the same two pages follow): Back keeps the place. Watchlist, Data and Guide needed the change in `family.js` and `guide.js` too; test `theme_back.js` | all |
+| 12 | "Usual": 8 days in 10 on Market and the Dashboard, the middle half on Indices and Sectors; the same Nifty 50 price is inside one and below the other. One rule, the owner's choice (`expert_decisions.md`) | Market, Dashboard, Indices, Sectors |
+| 13 | The live record starts at the close of 30 September on every page; the Dashboard still counts from 1 October (Nifty 50 +12.7 instead of +11.8%) | Dashboard |
 | 11 | One highest ever for each share: Embassy Developments 688.50 on the Screener, 816.30 on the Data page (two split-offs of 2011, F79); Data takes the Screener's count. The 187 "not certain" need the BSE closes since 1991 (S368) | Data, Stock page, Screener |
 
 ## Points the repairs leave for the owner (asked together at the side-by-side reading)

@@ -131,6 +131,13 @@ used=set(now)|{s for lv in G for o in G[lv].values() for _,s in o['yr']};NAME={x
 out=dict(now=iso(NOW),y26=iso(Y26),all=ALL,names=NAME,twenty=sorted(TW),sh={})
 for x,q in RK.iterrows():
     out['sh'][x]=[int(q.Rank),int(q['Rank (-1M)']),int(q['Rank (-3M)']) if pd.notna(q['Rank (-3M)']) else None,r(q.CMP,2),pc(q['1M Return']),pc(q['3M Return']),pc(q['6M Return']),pc(q['12M Return']),r(q['Max DD 3M'],3),r(q['% High'],3),r(q['% 50 EMA'],3),VO[q.Volume],int(bool(q['Above 50 EMA']))+2*int(bool(q['Near 52W High'])),r(q['Market Cap (Cr)'],0)]
+# ---- how sure is the order by strength (S371, 31 December): the same companies dealt out blind into as many groups of the same sizes, 5,000 times; how far the best group then stands ahead of the middle one of all, and the last behind it. The first or the last place holds when only one blind deal in twenty reaches as far
+out['deal']={}
+for lv in LV:
+    t=ch['6'];big=[g for g in G[lv] if G[lv][g]['n']>=10 and G[lv][g]['sp']['6']];sz=[G[lv][g]['sp']['6'][2] for g in big];L=[G[lv][g]['sp']['6'][0] for g in big];rng=np.random.default_rng(371);v=t.r.values;cut=np.cumsum(sz);best,last_=[],[]
+    for _ in range(5000): p=rng.permutation(v);z=[np.median(q)-mid['6'] for q in np.split(p[:cut[-1]],cut[:-1])];best.append(max(z));last_.append(min(z))
+    b95,l5=np.quantile(best,.95),np.quantile(last_,.05);out['deal'][lv]=dict(groups=len(big),best=r(np.median(best),2),last=r(np.median(last_),2),one_in_twenty=[r(b95,2),r(l5,2)],first_holds=bool(max(L)>b95),last_holds=bool(min(L)<l5))
+print('dealt out blind',out['deal'])
 # ---- the lead of six months, week by week since December 2023, each week with the members of its own first day
 wk=pd.Series(F.index,F.index).resample('W-FRI').last().dropna();wk=[d for d in wk if T('2023-12-24')<=d<=NOW];wk=wk+[NOW] if wk[-1]!=NOW else wk
 L={lv:{g:[] for g in G[lv]} for lv in LV}
@@ -222,7 +229,7 @@ def tells(t):
 out['tells']=[int(tells(ch['12'])[0]),float(tells(ch['12'])[1])];print('the sector explains, companies and of 100: now',out['tells'],'as approved',tells(och['12']))
 # ---- falls, waits, 40% down, and who held up: counted every evening from the exchange's closes by the approved rules (work/ix_statistician/b8.py, b9.py, s10.py), and held against approved.json while its day is today
 FK={'Media':'nifty_media','State-owned banks':'nifty_psu_bank','Medicines':'nifty_pharma','Property':'nifty_realty','IT':'nifty_it','Metals':'nifty_metal','Autos':'nifty_auto','FMCG':'nifty_fmcg','Banks':'nifty_bank','Finance':'nifty_financial_services','Energy':'nifty_energy','Private banks':'nifty_private_bank','Consumer durables':'nifty_consumer_durables','Oil and gas':'nifty_oil_gas','Healthcare':'nifty_healthcare_index','Nifty 500':'nifty_500'}
-r1=lambda v:round(float(v),1);out['falls']={}
+r1=lambda v:round(float(v),1);out['falls']={};out['alone']={}
 for n_,k in FK.items():
     z=c[k].dropna();pk=z.cummax();dd=z/pk-1;lo=dd.idxmin();hi=z[:lo].idxmax();af=z[lo:];bk=af[af>=z[hi]];hs=list(z[z==pk].index);w=max(((b or z.index[-1])-a,-i,a,b) for i,(a,b) in enumerate(zip(hs,hs[1:]+[None])))
     out['falls'][n_]=dict(key=k,start=iso(z.index[0]),worst_fall=r1(dd.min()*100),high=iso(hi),low=iso(lo),back=iso(bk.index[0]) if len(bk) else None,longest_wait_months=round(w[0].days/30.4375,1),wait_from=iso(w[2]),wait_to=iso(w[3]) if w[3] is not None else None,below_high_now=r1(dd.iloc[-1]*100))
@@ -235,6 +242,8 @@ for d,v in m5.items():
     elif v/m5[lo]-1>=.1: FS.append((hi,lo));mode='up';hi=d
 if mode=='dn': FS.append((hi,lo))
 HN=('Medicines','FMCG','IT','Property','Finance','Metals','Autos','State-owned banks');leg=lambda a,b,p,q:{p:iso(a),q:iso(b),'market':r1((m5[b]/m5[a]-1)*100)}|{x:r1((c[FK[x]][b]/c[FK[x]][a]-1)*100) for x in HN}
+# the deepest fall of each sector index, and what the Nifty 500 did from its first day to its last
+for x in HN: v_=out['falls'][x];out['alone'][x]=[v_['worst_fall'],v_['high'],v_['low'],r1((m5[T(v_['low'])]/m5[T(v_['high'])]-1)*100)]
 out['held']=dict(falls=[leg(a,b,'high','low') for a,b in FS],rises=[leg(a[1],b[0],'low','high') for a,b in zip(FS,FS[1:])]);out['forty']=[]
 for k in [FK[x] for x in ('Autos','Banks','Finance','FMCG','IT','Media','Metals','Medicines','Property','Energy','State-owned banks','Private banks','Consumer durables','Oil and gas','Healthcare')]:
     z=c[k].dropna();hi=z.iloc[0];armed=True

@@ -16,6 +16,8 @@ For the builder: each line is filled from data in January. Not here: what `indic
 | h1 | "In a year the Nifty Total Market lost 0.4%. The Microcap 250 gained 9.3%." | six, year; the second is the size furthest from the market | R1 each; both the same way: "gained 5.0%, the Microcap 250 9.3%"; all six within 1 point: "All six sizes moved alike" |
 | intro, 1 | "On 24 December all six sizes fell, the Nifty 50 most." | six, day | R2 with fell / rose; mixed: "n of the six rose, {name} most"; R4 |
 | intro, 2 | "Over three months the order turned round: the Nifty 50 rose 9.6%, the Microcap 250 fell 6.7%." | six, three months against the year: first and last change places | no turn: "Over three months the order was the same: ..." |
+| intro, before it (31 December) | "But its middle share fell 8%: 39 of 100 rose." | **filled by `indices.js`** from `HELD.mid` (`data.py`): the size the headline names; the word "its" needs the headline to name that same size | "Its" when index and middle share go the same way; "stood still"; "almost none / all rose"; no figure: the sentence goes |
+| under the six (31 December) | "Own a few shares? In a year the middle small one lost 11%, the middle micro one 8%." | **filled** from `HELD.mid`, Smallcap and Microcap 250 | gained / stood still; both alike: "... both lost 8%"; one missing: the other alone |
 | h4 of the six | "change in price to 24 December" | D | |
 | under the six | "month: from 23 November" | M | |
 | records, h2 | "55 of 104 indices have set a record since September 2024" | I8, counted each evening | R2. When the Total Market sets a new record itself, the base day and this whole part start anew: "n of 104 set a record with the market or after it" |
@@ -44,12 +46,13 @@ For the builder: each line is filled from data in January. Not here: what `indic
 | Where | Today's words | Hangs on | Opposite, none, all, tie |
 |---|---|---|---|
 | h2 | "Of the six sizes, only the Smallcap 250 costs more than usual" | today's figure over the upper end of the usual range (`use[1]`): 32.3 over 32.1 | R2: "none of the six costs more than usual"; and cheaper: "n cost less than usual" |
+| line under it (31 December) | "Below usual is not the same as cheap." | nothing: stays | |
 | "What it cannot say" | "The Microcap's place is weak: its profit jumped by a quarter in a day, five times." | `mark.nifty_microcap_250` | under five: the sentence goes |
 | fold, yield | "On 9 October the Total Market's yield went from 1.02% to 1.28% in a day." and the days of `BRK` | history; a new change of the count is typed by hand | |
 | profit, h2 | "The middle company of the Total Market earned 22% more than a year ago" | `ern`, last quarter | R1: more / less / as much |
 | profit, line | "In a year, July to September 2026 against the same quarter of 2025 ... All its companies added together earned 31% more." | `qend`, `ern` | more / less; sum and middle on different sides of nil: "yet all together less" |
 | why | "The sum runs ahead because of oil and metals: those 45 companies earned 73% more and made nearly half of the rise. Without them the sum is 21%, close to the middle company." | `WHY` in data.py | only when the sum is 5 points or more over the middle company and these two make a third of the rise; otherwise the two sectors that made most, or no sentence |
-| why, fine | "grew about 23% in the 27 months since September 2024" | exchange's count, D | R1, months counted |
+| why, fine | "By the exchange’s count a whole year’s profit grew 10% in twelve months, and about 23% in the 27 months since September 2024" | **filled** from `HELD.yp`, D (31 December) | grew / shrank / stood still; months counted |
 | how it is counted | "as at NTPC, Power Grid and NHPC in March 2026", "left out of three quarters", "the next results come from 12 January" | the profit rule; first result day | date from the calendar of results; past it: the sentence goes |
 | `?season` | "94 of the Total Market's 750 companies have reported. The middle one ... 18% more" | made up, marked Example | real count; under 30 companies: only the number |
 

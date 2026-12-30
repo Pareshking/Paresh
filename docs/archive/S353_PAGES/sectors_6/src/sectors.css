@@ -75,3 +75,4 @@
 @media (max-width:47.99em){.listb[data-q=one] .nm .wh{display:none}.ll tbody th button{font-stretch:88%}}
 /* a word that picks its sector in the picture above it */
 .wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+#order{margin-block-start:var(--s4)}

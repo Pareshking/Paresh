@@ -25,6 +25,7 @@ N=json.load(open(os.path.join(H,'facts_ntm.json')));out['N']={q['name']:q['rows'
 # usual figures that stand inside pictures drawn from data: from the claims, not typed in the script
 f=lambda k:A[k]['figures'];out['U']={'gap':f('R5')['usual'],'save':f('R9')['usual']}
 for k,v in (('R2',None),('R14',None),('R2d',None),('C1',None),('R5b',None),('R15b',None),('P30',None)): out.pop(k)
+out['R4']['five_sizes']=out['N'].pop('five_sizes')  # from the close of 30 September (S371): the claim N4, not R4
 out['M18'].pop('three_years_by_day');out['M33'].pop('three_years_by_day')
 # an index is called by its name: 12 of the Nifty 50 are not among the 50 largest by value
 IX={'50 largest':'Nifty 50','100 largest':'Nifty 100'}

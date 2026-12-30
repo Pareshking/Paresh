@@ -123,6 +123,27 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Marke
     out['ern'][n] = o
 w = out.pop('_w'); out['why'] = [w[True][0], (w[True][1] / w[True][2] - 1) * 100, (w[False][1] / w[False][2] - 1) * 100, (w[True][1] - w[True][2]) / (w[True][1] + w[False][1] - w[True][2] - w[False][2]) * 100]
 print('oil and metals', out['why'], 'usual', out['usual'], 'crash', out['crash'], 'new year', out['newyear'], 'January to March 2026', out['ern']['Nifty 500'][6])
+# the middle share of each size over twelve months, from the exchange's member lists themselves (baseline and changes), codes followed by its own list, closes read share by share; the last close at most ten sessions old
+HM = json.load(open('/home/user/Paresh/data/membership_history.json'))['indices']
+pt = pq.read_table(D + 'prices/adjusted_close_2008_on.parquet'); dcol = [c for c in pt.column_names if 'date' in c.lower() or 'index' in c.lower()][0]
+pd_ = [str(x)[:10] for x in pt[dcol].to_pylist()]; have = set(pt.column_names)
+def close(code, day):
+    v = pt[code].to_pylist(); i = max(j for j, x in enumerate(pd_) if x <= day)
+    return next((v[j] for j in range(i, i - 11, -1) if v[j] is not None and v[j] == v[j]), None)
+out['mid'] = {}
+for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Market', 'nifty_total_market'), ('Midcap 150', 'nifty_midcap_150'), ('Smallcap 250', 'nifty_smallcap_250'), ('Microcap 250', 'nifty_microcap_250')):
+    m = set(HM[k]['baseline']['symbols'])
+    for c in sorted(HM[k]['changes'], key=lambda c: c['date']):
+        if c['date'] <= base[12]: m = (m - set(c.get('removed', []))) | set(c.get('added', []))
+    g = []
+    for s in m:
+        s = last(s) if last(s) in have else s
+        a, b = close(s, base[12]), close(s, NOW)
+        if a and b: g.append((b / a - 1) * 100)
+    out['mid'][n] = [st.median(g), sum(x > 0 for x in g) / len(g) * 100, len(g), len(m)]
+ep = {d: v[0] / v[1] for d, v in rows['nifty_total_market'].items() if v[0] and v[1]}
+out['yp'] = [(ep[NOW] / ep[base[12]] - 1) * 100, (ep[NOW] / ep['2024-09-26'] - 1) * 100]
+print('middle share of twelve months', out['mid'], 'profit by the exchange', out['yp'])
 # the file a reader can save, by loops: the last day with a figure in each week to Friday, 520 weeks
 G = {r['key']: r['name'] for r in csv.DictReader(open(D + 'indices/index_groups.csv'))}
 fri = [dt.date(2026, 12, 25) - dt.timedelta(weeks=i) for i in range(519, -1, -1)]

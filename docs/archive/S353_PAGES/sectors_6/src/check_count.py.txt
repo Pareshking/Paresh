@@ -94,4 +94,15 @@ J=json.load(open('../tmp/second.json'));J['ix']=ix;n5=A[A.key=='nifty_total_mark
 S30='2026-09-30';u=on(S30);pr=pd.read_csv(D+'companies/promoter_holding.csv').query("date<='2026-10-01'").sort_values('date').drop_duplicates('ticker',keep='last').set_index('ticker').promoter_pct;a0,a1=ff.loc[:S30].iloc[-1][u],ff.loc[N][u]
 L3=pd.DataFrame(dict(v1=[cap.get(x,cap.get(AL.get(x,''),np.nan))*max(1-pr.get(x,pr.get(AL.get(x,''),0))/100,.05) for x in u],r=(a1/a0-1).values*100),index=u).dropna();L3['v0']=L3.v1/(1+L3.r/100);T0=L3.v0.sum()
 J['lift']={g:dict(w=float(q.v0.sum()/T0*100),p=float((q.v1.sum()-q.v0.sum())/T0*100),m=float(q.r.median()),top=float(((q.v1-q.v0)/T0*100).max())) for g,q in L3.groupby(LB['sector'].reindex(L3.index))};J['lifted']=[float((L3.v1.sum()/T0-1)*100),float((n5.iloc[-1]/n5[S30]-1)*100),float(((L3.v1-L3.v0)/T0*100)[['HDFCBANK','ICICIBANK']].sum())]
+# 31 December (S371): the order by strength against blind deals, by another way than data.py: every company gets a random number, whole matrices are sorted at once, other draws. The leads are this file's own
+r6=mv(m6,N);J['deal']={}
+for k,L in LB.items():
+    g_=L.reindex(r6.index);big=[g for g in o[k] if o[k][g].get('n',0)>=10 and 'lead6' in o[k][g]];size=[int((g_==g).sum()) for g in big];gen=np.random.default_rng(20261231);x=r6.values;W0=[]
+    for _ in range(8):
+        d_=x[np.argsort(gen.random((1000,len(x))),axis=1)]-np.median(x);e=np.cumsum([0]+size);W0.append(np.column_stack([np.median(d_[:,a:b],axis=1) for a,b in zip(e,e[1:])]))
+    W0=np.vstack(W0);hi,lo_=W0.max(axis=1),W0.min(axis=1);led=[o[k][g]['lead6'] for g in big];J['deal'][k]=dict(groups=len(big),best=float(np.median(hi)),first=float((hi>=max(led)).mean()*100),last=float((lo_<=min(led)).mean()*100))
+print('dealt out blind: the best usually leads by; of 100 deals as far as the real first, the real last',J['deal'])
+# technology's own fall, the Nifty 500 over the same days; how many days had a dearer market than the record day
+it=A[A.key=='nifty_it'].set_index('date').close;nf=A[A.key=='nifty_500'].set_index('date').close;w_=min(((it[d]/it.loc[:d].max()-1)*100,d) for d in it.index);top_=it.loc[:w_[1]].idxmax();J['alone']=[float(w_[0]),str(top_.date()),str(w_[1].date()),float((nf[w_[1]]/nf[top_]-1)*100)]
+pe_=pd.to_numeric(A[A.key=='nifty_total_market'].set_index('date').pe).dropna();J['dear']=[float(pe_['2024-09-26']),float((pe_>pe_['2024-09-26']).mean()*100),float(pe_.median())];print('technology alone',J['alone'],'record day: price to profit, dearer days of 100, usual',J['dear'])
 print('lifted: our parts, the index, two banks',J['lifted']);t=json.dumps(J).replace('NaN','null');open('../tmp/second.json','w').write(t)

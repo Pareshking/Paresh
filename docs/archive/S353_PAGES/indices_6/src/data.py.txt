@@ -174,7 +174,19 @@ for n,k in EI.items():
         out['ern'].setdefault(n,{})[sc]=o
 for n,v in (('Nifty 500',21),('Total Market',22),('Nifty 50',25)): near(round(out['ern'][n]['all'][-1][1]),v,.1,n+' middle company')
 near(round(out['ern']['Nifty 500']['all'][-1][6]),76,.1,'earned more')
-e2=c.nifty_total_market/pe.nifty_total_market;print('profit of the Total Market by the exchange since 26 September 2024',(e2[NOW]/e2[T('2024-09-26')]-1)*100)
+# a whole year's profit of the Total Market by the exchange's count (level over price to profit): now against twelve months ago, and against the market's last record
+e2=(c.nifty_total_market/pe.nifty_total_market).dropna();out['yp']=[r((e2[NOW]/e2[Y1]-1)*100),r((e2[NOW]/e2[T('2024-09-26')]-1)*100)];print('profit of the Total Market by the exchange, twelve months and since 26 September 2024',out['yp'])
+# the middle share of each size over the same twelve months: the members of the first day, changed codes followed, the last price at most ten sessions old (as on Market); a company without one is left out, not guessed
+PX=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);PX.index=pd.to_datetime(PX.index);PX=PX.sort_index().ffill(limit=10);out['mid']={}
+for n,k in SIX.items():
+    M=pd.read_parquet(S+f'work/market_statistician/mem_{k}.parquet').loc[Y1];o=[]
+    for x in M.index[M]:
+        y=code_now(x);y=y if y in PX.columns else x
+        if y not in PX.columns: raise SystemExit('no prices for a member: '+x)
+        o.append((PX.at[NOW,y]/PX.at[Y1,y]-1)*100)
+    o=pd.Series(o).dropna();out['mid'][n]=[r(o.median()),r((o>0).mean()*100),len(o),int(M.sum())]
+    if len(o)<.95*M.sum(): raise SystemExit('too few prices for the middle share of '+n)
+print('the middle share in twelve months, rose of 100, counted, members',out['mid'])
 # why the sum runs ahead of the middle one: oil and gas with metals, in the last quarter
 d=qe[-1];M=pd.read_parquet(S+'work/market_statistician/mem_nifty_total_market.parquet')[:d].iloc[-1];m=known([code_now(x) for x in M.index[M] if x not in TATA]);a,b=PV.loc[d].reindex(m),PV.loc[qe[-5]].reindex(m);k=a.notna()&b.notna();a,b=a[k],b[k];h=pd.Series([str(CL.get(x)).startswith('Oil') or str(CL.get(x)).startswith('Metals') for x in a.index],a.index)
 WHY=[int(h.sum()),(a[h].sum()/b[h].sum()-1)*100,(a[h].sum()-b[h].sum())/(a.sum()-b.sum())*100,(a[~h].sum()/b[~h].sum()-1)*100];print('oil and metals: companies, more by, share of the rise, the rest',WHY)

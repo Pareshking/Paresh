@@ -8813,13 +8813,13 @@
 "figures": {
 "ten_months": [
 3.8,
-7.2,
+4.8,
 3.8
 ],
 "times_profit": [
 22.2,
 22.3,
-24.5
+24.4
 ],
 "times_profit_exact": [
 22.18,
@@ -8831,9 +8831,10 @@
 10.0,
 10.8
 ],
-"month_ends": [
-"2026-11-30",
-"2025-12-31"
+"days": [
+"2026-12-24",
+"2026-11-23",
+"2025-12-24"
 ]
 },
 "series": [],
@@ -9047,15 +9048,87 @@
 "date": "2026-12-24"
 },
 {
-"id": "NR",
-"sentence": "Since the close of 1 October there were 57 trading days to 24 December.",
+"id": "N4",
+"sentence": "Since the close of 30 September the Nifty 50 rose 11.8%, and the yearly profit behind it 5.1%.",
 "figures": {
-"days": 57,
-"first_close": "2026-10-01"
+"from_close": "2026-09-30",
+"days": 58,
+"sizes": 5,
+"others_where_profit_rose_more": 4
+},
+"series": [
+{
+"name": "five_sizes",
+"columns": [
+"size",
+"price %",
+"profit behind it %",
+"price for ₹1 of profit %"
+],
+"rows": [
+[
+"Nifty 50",
+11.8,
+5.1,
+6.4
+],
+[
+"Next 50",
+2.7,
+8.2,
+-5.1
+],
+[
+"150 middle-sized",
+2.0,
+4.6,
+-2.5
+],
+[
+"250 small",
+0.4,
+7.2,
+-6.3
+],
+[
+"250 micro",
+-6.2,
+6.1,
+-11.5
+]
+]
+}
+],
+"caution": "One results season. The lists of 30 September already hold the companies of the new half-year.",
+"before": "R4: from the close of 1 October, 12.7, 3.8, 3.0, 1.6, -5.0; profit the same",
+"date": "2026-12-24"
+},
+{
+"id": "N9",
+"sentence": "Three years of monthly saving in the Nifty 500 gained 6.3%, about 4% a year from the date of each payment.",
+"figures": {
+"gain": 6.3,
+"a_year": 4.02,
+"a_year_round": 4,
+"payments": 36,
+"first": "2023-12-29",
+"last": "2026-11-30"
+},
+"series": [],
+"caution": "No dividends. Payments at the last close of each month.",
+"before": "",
+"date": "2026-12-24"
+},
+{
+"id": "NR",
+"sentence": "Since the close of 30 September there were 58 trading days to 24 December.",
+"figures": {
+"days": 58,
+"first_close": "2026-09-30"
 },
 "series": [],
 "caution": "",
-"before": "R4: 58 sessions",
+"before": "R4: from 1 October, 57",
 "date": "2026-12-24"
 }
 ],
