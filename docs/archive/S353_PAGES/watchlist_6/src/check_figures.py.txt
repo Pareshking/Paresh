@@ -45,11 +45,11 @@ for s in ('RATNAVEER','RAYMOND'): A('watchlist@'+s,r'(\d+)% below the high \(lim
 A('watchlist@SAILIFE',r'It leaves our paper list if it closes below ₹(\S+) on a check day; that is (\d+)% lower',inr(hr('SAILIFE')),str(round((1-hr('SAILIFE')/P['SAILIFE'].iloc[-1])*100)))
 for s in ('ITC','HDFCBANK'):
     z=P[s]; j=pd.Timestamp('2026-01-08'); k=z[j:].max(); A('watchlist@'+s,r'the (\d+)% would shrink to about (\d+)% by (\d+ \w+)',str(round((1-z.iloc[-1]/hi(z).max())*100)),str(round((1-z.iloc[-1]/k)*100)),'8 January')
-A('watchlist',r'^Of 100 weeks(\d+) with something(\d+) quiet$','45','55'); A('watchlist',r'of smaller companies (\d+) are quiet','47'); A('watchlist',r'(\S+) is a large week for it, but less than our mark of 10%',p1(chg(P['SUZLON'],SP['visit'])))
+A('watchlist',r'(\S+) is a large week for it, but less than our mark of 10%',p1(chg(P['SUZLON'],SP['visit'])))
 A('watchlist',r'The last close was ₹(\S+)\.$',inr(raw('HINDWAREAP','2026-12-10'),2)); 
 # the shares that are not ranked: MTNL in the state "missing", from the exchange's own file
 mt=R[R.symbol=='MTNL'].sort_values('value').drop_duplicates('date',keep='last').set_index('date').close; mw=p1((mt[L]/mt[pd.Timestamp(SP['visit'])]-1)*100); A('watchlist',r'^Mahanagar Telephone Nigam(?: not ranked here)?([+'+M+r'][\d.]+%)(?:₹(\S+)| this share– “usual” is not counted for it(?:\S+) Nifty Total Market(?: ?you hold it)?)$',mw,(inr(mt[L],2),None)); A('watchlist',r'Mahanagar Telephone Nigam(?: not ranked here–|: )₹([\d.]+)',inr(mt[L],2)); A('watchlist',r'^In a week (\S+), the Nifty Total Market (\S+)\. Longer changes, averages and highs are held only for the ([\d,]+) shares',mw,p1(chg(IX,SP['visit'])),'1,155')
-tw=B[[s for s in T.index if s in B]].resample('W-FRI').last().pct_change(fill_method=None).abs().loc['2020']; n0=tw.notna().sum(axis=1); k0=(tw>=.1).sum(axis=1); A('watchlist',r'In 2020 only (\d+) of 100 were',str(round(np.mean([(1-k0[d]/n0[d])**10 for d in tw.index])*100)))
+tw=B[[s for s in T.index if s in B]].resample('W-FRI').last().pct_change(fill_method=None).abs().loc['2020']; n0=tw.notna().sum(axis=1); k0=(tw>=.1).sum(axis=1); A('watchlist',r'[Ii]n 2020 only (\d+) of 100 were',str(round(np.mean([(1-k0[d]/n0[d])**10 for d in tw.index])*100)))
 for c_,n_,k_ in (('BOSCHLTD','Bosch',20),('SBCL','Shivalik Bimetal',3)): v_=inr(raw(c_,L),2); A('watchlist',r'^'+n_+r'not checked yet 1 became (\d+)[–-]₹(\S+)$',str(k_),v_); A('watchlist',r'^'+n_+r'– its change waits for the check(\S+) Nifty Total Market.*$',tuple(p1(chg(IX,x)) for x in SP.values())); A('watchlist@'+c_,r'^₹(\S+) close of 24 December 2026$',v_)
 A('watchlist',r'^Thu 24 Dec₹(\S+) one price all day: stuck₹6\.7 Cr traded$',inr(raw('RATNAVEER',L),2))
 # at its limit, and one price all day: counted from the exchange's rows
@@ -159,17 +159,7 @@ def series():
     for c in d['ch']:
         z=X[c[1]].dropna(); t=pd.Timestamp(c[0])
         if t in z.index and z.index.get_loc(t): k=z.index.get_loc(t); cmp('printed '+c[1],c[4],(z.iloc[k]/z.iloc[k-1]-1)*100,.06+.0); o1=B[c[1]].dropna() if c[1] in B else None; (o1 is not None and t in o1.index) and cmp('ours '+c[1],c[5],(o1[t]/o1.iloc[o1.index.get_loc(t)-1]-1)*100,.11)
-    hist=pd.concat([pd.read_parquet(D+'indices/all_nse_indices_history.parquet',columns=['date','key','pe']),pd.read_csv(D+'indices/all_nse_indices_recent.csv',usecols=['date','key','pe'])]); hist.date=pd.to_datetime(hist.date); gk=pd.read_csv(D+'indices/index_groups.csv'); m1=n
-    HP=hist.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='pe').sort_index(); C1={k:HP[k] for k in HP}
-    for nm,lo,h1,t in d['pe']['ix']:
-        v=un(lo,h1,t,2); wk=[pd.Timestamp(x) for x in d['pe']['weeks']]; best=None
-        for k,col in C1.items():
-            z=col.dropna(); z=z[(z>0)&(z<=200)]; at=[z[:x].iloc[-1] if len(z[:x]) and (x-z[:x].index[-1]).days<7 else None for x in wk[-60::12]]; e=[abs(a-b) if a is not None and b is not None else (0 if a is None and b is None else 9) for a,b in zip(at,v[-60::12])]
-            if best is None or max(e)<best[0]: best=(max(e),k)
-        full_=C1[best[1]]; 
-        for x,a in list(zip(wk,v))[::13]:
-            z=full_[:x].dropna(); b=z.iloc[-1] if len(z) and (x-z.index[-1]).days<7 and 0<z.iloc[-1]<=200 else None; cmp('pe '+nm+str(x.date()),a,b,.03+(h1-lo)/8099)
-    print('data: price to profit, every 13th week of 49 indices',n-m1); print('data: closes, changed days',n,'wrong',bad); g=json.load(open(H+'/data_guide.json')); m0=n
+    print('data: closes, changed days',n,'wrong',bad); g=json.load(open(H+'/data_guide.json')); m0=n
     for c in g['co']:
         r=T.loc[c[0]]; cmp('high '+c[0],c[2],r['% High'],.051); cmp('avg '+c[0],c[3],r['% 50 EMA'],.051); cmp('score '+c[0],c[8],r.Score,.00051)
         for j,k in enumerate(WN): cmp(k+c[0],c[5][j],r[k+' Return']*100,.51); cmp(k+'s'+c[0],c[6][j],r[k+' Sharpe'],.0051); cmp(k+'z'+c[0],c[7][j],Zs[k][c[0]],.0051)

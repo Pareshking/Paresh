@@ -118,12 +118,7 @@ for x in sorted([x for x in dd.DATASETS if x.page],key=dd.arrival):
     FI.append([x.name,x.kind,dd.updates(x),x.lag,None if v is None else iso(v),x.readers])
 meta=json.load(open(REPO+'data/indices_sync_meta.json')); tm=pd.read_csv(REPO+'data/indices/ind_niftytotalmarket_list.csv'); extra=sorted(set(tm.Symbol)-set(T.index)); print('in the list, not ranked',extra)
 SV=[['Market values','rebuilt when needed',None],['Sectors','present',os.path.getsize(REPO+'data/nse_tv_classification.csv')],['The exchange’s four levels of sectors','present',os.path.getsize(REPO+'data/reference/nse_classification.csv')]]
-# 520 weeks of price to profit, for the indices that have ten years of weeks
-os.chdir(S); h=pd.read_parquet(D+'indices/all_nse_indices_history.parquet',columns=['date','key','pe']); h=pd.concat([h,pd.read_csv(D+'indices/all_nse_indices_recent.csv',usecols=['date','key','pe'])]); h.date=pd.to_datetime(h.date); g=pd.read_csv(D+'indices/index_groups.csv').set_index('key').name
-pv=h.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='pe').sort_index(); wk=pv.resample('W-FRI').last().iloc[-520:]; fd=h.groupby('key').date.agg(['min','max']); keep=[k for k in wk if fd.loc[k,'min']<pd.Timestamp('2017-01-01') and fd.loc[k,'max']>=pd.Timestamp('2026-12-01')]; wk=wk.where((wk>0)&(wk<=200)); assert len(keep)==49; print('indices',pv.shape[1],'with 520 weeks of price to profit',len(keep),iso(wk.index[0]),iso(wk.index[-1]))
-def pack2(v):
-    lo,hi=np.nanmin(v),np.nanmax(v); r=(hi-lo) or 1; return [f(lo),f(hi),''.join('  ' if x!=x else AB[(k:=round((x-lo)/r*8099))//90]+AB[k%90] for x in v)]
-PE=dict(weeks=[iso(min(d,LAST)) for d in wk.index],ix=[[g.get(k,k)]+pack2(wk[k].to_numpy()) for k in keep])
+os.chdir(S)
 HOL=pd.read_csv(D+'events/holidays.csv')
 hl=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','prev_close','high','low','value'],filters=[('date','>=',pd.Timestamp('2026-10-01')),('symbol','in',[z['code'] for z in SER['stuck_24_dec']])]); hl.date=pd.to_datetime(hl.date)
 STK=[]
@@ -131,8 +126,8 @@ for z in SER['stuck_24_dec']:
     n,k,u=names.at_limit(hl[(hl.symbol==z['code'])&hl.series.isin(['EQ','BE','BZ'])].sort_values('date')); assert n==z['days'],(z,n); STK.append([z['code'],nm(z['code']),n,u,k])
 print('days at the limit, at one price, the last at one price',STK)
 out=dict(to=iso(LAST),ses=[iso(d) for d in SES],same=same+(1 if 0 else 0),of=len(CMP),ranked750=len(T),inlist=len(tm),notranked=[extra,'not listed yet'],synced=meta['timestamp'][:19],co=CO,ch=CH,rows=RW,checked=an['checked'],events=[[e['date'],e['symbol'],f(e['move']*100,1),'split/bonus'==e['kind'],e['prev_close'],e['close'],RL[i],names.nm(REN.get(e['symbol'],e['symbol'])) if REN.get(e['symbol'],e['symbol']) in names.A.index else e['symbol']] for i,e in enumerate(EV)],rule_now=an['rule_now'],
-  aside=AS,others=json.load(open(S+'work/small_pages/src/data_others.json')),intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,pe=PE,days=SER['ten_days'],stuck=STK,pay=dict(n=570,over3=53),
+  aside=AS,others=json.load(open(S+'work/small_pages/src/data_others.json')),intop=intop,faults=dict(div=[['PTC',671,630,750],['FMGOETZE',279,217,405]],high=list(HV),hv=HV,big=[len(low['750']),len(over['750']),len(T)],small=[len(low['405']),can['405'],len(N)],two=two,tv=TV),older=dict(n=50,name='Wipro',date='2013-04-09',move=f(wp,1)),files=FI,server=SV,days=SER['ten_days'],stuck=STK,pay=dict(n=570,over3=53),
   ages=dict(looked='2026-12-28',quarter='2026-09-30',results=746,profit='2026-11-25'),hol=sorted(d for d in HOL.date if '2026-12-20'<d<'2027-03-01'),lines=dict(m=SER['members_then_and_now']['members_of_the_time'],t=SER['members_then_and_now']['todays_members'],d=[x[:7] for x in SER['members_then_and_now']['dates']]),time=SER['time_line'],tata=SER['tata'],itcdiv=SER['itc_dividend'])
 import data_paid; out['paid']=data_paid.paid(out)
 json.dump(out,open(S+'work/small_pages/src/data_data.json','w'),ensure_ascii=False,separators=(',',':'))
-print({k:len(json.dumps(v))//1024 for k,v in out.items() if len(json.dumps(v))>3000}); [print(r) for r in RW]; print(FI[:4],PE['ix'][0][:3])
+print({k:len(json.dumps(v))//1024 for k,v in out.items() if len(json.dumps(v))>3000}); [print(r) for r in RW]; print(FI[:4])

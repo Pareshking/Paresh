@@ -98,7 +98,7 @@ Numbers: [Indices and Sectors](archive/S353_PAGES/ix_sec_5_table.md), [stock pag
 | | Configuration 18 | Since when each list has a record | Yes | |
 | **Backtest** | Configuration 7, 8, 29 to 48 | Rules, limits, sets of rules, and what each backtest found, the five that failed too | With its samples (S366) | |
 | | Guide 18 to 20, 36, 37 | Whose weights, skipping five days, monthly against six-monthly | With its samples | |
-| **Indices** (stays) | Indices 18 | 520 weeks of price to profit, as a file: not to Data after all (user, 30 Dec, "Both approved") | To be drawn back in | |
+| **Indices** (stays) | Indices 18 | 520 weeks of price to profit, as a file: not to Data after all (user, 30 Dec, "Both approved") | Yes, 30 Dec: a fold under "The whole record since 2012"; the same file to the byte | |
 | | Configuration 11 to 13, 15, 20 to 23 | Lists last synced; 750 of 751; the owner's files and buttons | With its drawing | |
 | **Guide** | Indices 48, stock page 51 | The rules in words, and how they are applied | With its drawing | |
 

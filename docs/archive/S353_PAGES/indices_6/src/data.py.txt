@@ -150,5 +150,11 @@ WHY=[int(h.sum()),(a[h].sum()/b[h].sum()-1)*100,(a[h].sum()-b[h].sum())/(a.sum()
 s5=c.nifty_500.dropna();near((s5[T('2025-02-28')]/s5[T('2024-09-26')]-1)*100,-19,.5,'over New Year')
 print('last quarter',{n:v['all'][-1] for n,v in out['ern'].items()});print('without financials',{n:v['ex'][-1] for n,v in out['ern'].items()});print('500 by quarter',[x[:2] for x in out['ern']['Nifty 500']['all']])
 print(len(out['list']),'indices,',sum(x[11] is not None for x in out['list']),'with 12 months;',bad,'differ')
+# the file a reader can save: 520 weeks of price to profit, for the indices that have ten years of weeks; blank: none, a loss or over 200 times
+wkf=pe.resample('W-FRI').last().iloc[-520:];fd=A.groupby('key').date.agg(['min','max']);keep=[k for k in wkf if fd.loc[k,'min']<T('2017-01-01') and fd.loc[k,'max']>=T('2026-12-01')];wkf=wkf.where((wkf>0)&(wkf<=200));assert len(keep)==49
+def pack2(v):
+    lo,hi=np.nanmin(v),np.nanmax(v);k=(hi-lo) or 1
+    return [r(lo,2),r(hi,2),''.join('  ' if x!=x else AB[(q:=round((x-lo)/k*8099))//90]+AB[q%90] for x in v)]
+out['file']=dict(weeks=[iso(min(d,NOW)) for d in wkf.index],ix=[[G['name'].get(k,k)]+pack2(wkf[k].to_numpy()) for k in keep])
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data.json'),'w'),separators=(',',':'));print({k:len(json.dumps(v)) for k,v in out.items()})
 L=sorted([x for x in out['list'] if x[11] is not None],key=lambda x:-x[11]);print([(x[1],x[11],x[2]) for x in L[:5]],[(x[1],x[11],x[2]) for x in L[-5:]])

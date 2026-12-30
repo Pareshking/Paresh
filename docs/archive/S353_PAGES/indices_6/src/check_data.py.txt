@@ -103,5 +103,23 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Marke
     out['ern'][n] = o
 w = out.pop('_w'); out['why'] = [w[True][0], (w[True][1] / w[True][2] - 1) * 100, (w[False][1] / w[False][2] - 1) * 100, (w[True][1] - w[True][2]) / (w[True][1] + w[False][1] - w[True][2] - w[False][2]) * 100]
 print('oil and metals', out['why'], 'usual', out['usual'], 'crash', out['crash'], 'new year', out['newyear'], 'January to March 2026', out['ern']['Nifty 500'][6])
+# the file a reader can save, by loops: the last day with a figure in each week to Friday, 520 weeks
+G = {r['key']: r['name'] for r in csv.DictReader(open(D + 'indices/index_groups.csv'))}
+fri = [dt.date(2026, 12, 25) - dt.timedelta(weeks=i) for i in range(519, -1, -1)]
+cols = {}
+for k, v in rows.items():
+    if min(v) >= '2017-01-01' or max(v) < '2026-12-01':
+        continue
+    line = []
+    for f in fri:
+        x = None
+        for i in range(7):
+            d = str(f - dt.timedelta(days=i))
+            if d in v and v[d][1] is not None and v[d][1] == v[d][1]:
+                x = v[d][1]
+                break
+        line.append(x if x is not None and 0 < x <= 200 else None)
+    cols[G.get(k, k)] = line
+out['file'] = {'weeks': [min(str(f), NOW) for f in fri], 'cols': cols}
 json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tmp/chk.json'), 'w'))
 print(len(out['list']), 'indices', base, 'usual fall 2022 to 2025', {n: round(v, 1) for n, v in out['fall'].items()})

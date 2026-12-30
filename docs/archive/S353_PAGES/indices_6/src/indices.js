@@ -151,6 +151,11 @@ whole.addEventListener('toggle',()=>whole.open&&drawWhole());$('#meas').addEvent
    SIX.forEach((r,i)=>{const m=t0+i*R+R/2+4,q=r.p.place;pts.push([x(q.now),m]);s+=T(g,m-2,r.n,'n')+T(g,m+15,r.p.price_to_profit.now.toFixed(1)+' times')+`<rect x="${x(0)}" y="${m-3}" width="${x(100)-x(0)}" height="6" rx="3" style="fill:var(--soft)"/>`+VL(x(q.three_months_ago),m-6,m+6,`stroke:${dim(r)};stroke-width:2`)+(r.m?dia(x(q.month_ago),m,7,MK,1)+dia(x(q.now),m,8):hol(x(q.month_ago),m,15)+nib(x(q.now),m,22,MP,8))+T(x(q.now)+(q.now>50?10:q.now<q.month_ago?-8:10),m-11,q.now,'v',q.now>50||q.now>=q.month_ago?'start':'end',`style="${HALO(3)}"`)});
    return{h:t0+6*R+4,svg:s+'<g class="cur"></g>',pts,cur:i=>around(pts[i][0]-11,pts[i][1]-15,22,30)}}})}
 
+/* ---------- the figures as a file ---------- */
+{const F=HELD.file,to=F.weeks.at(-1);$('#filek').textContent=`One file: ${F.weeks.length} weeks of price to profit, for ${F.ix.length} indices.`;
+ $('#get').addEventListener('click',()=>{const L=F.ix.map(([nm,lo,hi,s])=>{const o=[];for(let i=0;i<s.length;i+=2)o.push(s[i]===' '?'':(lo+(AB.indexOf(s[i])*90+AB.indexOf(s[i+1]))/8099*((hi-lo)||1)).toFixed(1));return o}),q=t=>'"'+t.replace(/"/g,'""')+'"',csv=[['Week to',...F.ix.map(x=>q(x[0]))].join(','),...F.weeks.map((d,i)=>[d,...L.map(c=>c[i])].join(','))].join('\r\n');
+  const a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`price_to_profit_${F.weeks.length}_weeks_to_${to}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);$('#got').textContent=`Saved: ${F.weeks.length} weeks, ${F.ix.length} indices, to ${longDay(to)}.`})}
+
 /* ---------- profit growth ---------- */
 const E=HELD.ern,QE=HELD.qend,LQ=QE.length-1,qn=d=>MON[+d.slice(5,7)-3].slice(0,3)+' to '+MON[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4);
 {const R=SIX.map(s=>({...s,e:E[s.n].all[LQ]})),tp=r=>({h:r.n,r:[[dim(r),p0(r.e[1],'%'),'the middle company','sq'],[dim(r),p0(r.e[0],'%'),'all together',r.m?'sq ho mk':'sq ho'],[null,`${r.e[4]} of ${r.e[5]}`,'counted']]});
