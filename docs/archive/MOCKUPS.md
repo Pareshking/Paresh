@@ -1,0 +1,262 @@
+# Every mock-up of the new look, page by page
+
+User, 30 Dec 2026: "save all the mockups on GitHub for future references also for all the pages", and "Not the old one, currently what we are designing". So this holds the panel's designs since 28 December, not the November ones.
+
+**To see a page here:** the pictures below; "whole page" opens it from top to bottom. **To use it** (touch the charts, open the folds): download its HTML file and open it in a browser; GitHub itself shows such a file as code.
+Every page is one file that needs nothing else. Its figures are those of the closes named on it (24 to 29 December 2026), never live ones. A drawing is not the site: nothing here is built before the freeze ends ([steps and dates](../PAGE_MOVES.md)).
+
+| Page | Samples | The page itself | State, 30 December |
+|---|---|---|---|
+| [Dashboard](#dashboard) | [A 1](S350_PANEL_2026-12-28/designs/a_first.html), [A 2](S350_PANEL_2026-12-28/designs/a_second.html), [B](S350_PANEL_2026-12-28/designs/b.html), [C](S350_PANEL_2026-12-28/designs/c.html), [D 1](S350_PANEL_2026-12-28/designs/d_first.html) | [HTML](S350_PANEL_2026-12-28/design_d/dashboard.html), [notes](S350_PANEL_2026-12-28/design_d/notes.md) | **Final** 29 December |
+| [Market](#market) | [1](S353_PAGES/samples/market_sample_1.html), [2](S353_PAGES/samples/market_sample_2.html), [3](S353_PAGES/samples/market_sample_3.html) | [HTML](S353_PAGES/market_6/market.html), [notes](S353_PAGES/market_6/notes.md) | **Final** 29 December |
+| [Portfolio](#portfolio) | [1](S353_PAGES/samples/portfolio_sample_1.html), [2](S353_PAGES/samples/portfolio_sample_2.html), [3](S353_PAGES/samples/portfolio_sample_3.html) | [HTML](S353_PAGES/portfolio_6/portfolio.html), [notes](S353_PAGES/portfolio_6/notes.md) | **Final** 29 December |
+| [Actions](#actions) | [1](S353_PAGES/samples/actions_sample_1.html), [2](S353_PAGES/samples/actions_sample_2.html), [3](S353_PAGES/samples/actions_sample_3.html) | [HTML](S353_PAGES/actions_6/actions.html), [notes](S353_PAGES/actions_6/notes.md) | **Final**; two parts added 30 December |
+| [Indices](#indices) | [1](S353_PAGES/samples/indices_sample_1.html), [2](S353_PAGES/samples/indices_sample_2.html), [3](S353_PAGES/samples/indices_sample_3.html) | [HTML](S353_PAGES/indices_6/indices.html), [notes](S353_PAGES/indices_6/notes.md) | **Final** 30 December |
+| [Sectors](#sectors) | [1](S353_PAGES/samples/sectors_sample_1.html), [2](S353_PAGES/samples/sectors_sample_2.html), [3](S353_PAGES/samples/sectors_sample_3.html) | [HTML](S353_PAGES/sectors_6/sectors.html), [notes](S353_PAGES/sectors_6/notes.md) | **Final** 30 December |
+| [Stock page](#stock-page) | [1](S353_PAGES/samples/stock_sample_1.html), [2](S353_PAGES/samples/stock_sample_2.html), [3](S353_PAGES/samples/stock_sample_3.html) | [HTML](S353_PAGES/stock_6/stock.html), [notes](S353_PAGES/stock_6/notes.md) | **Final** 30 December |
+| [Screener](#screener) | [1](S353_PAGES/samples/screener_sample_1.html), [2](S353_PAGES/samples/screener_sample_2.html), [3](S353_PAGES/samples/screener_sample_3.html) |  | Being drawn |
+| [Watchlist](#watchlist) | [1](S353_PAGES/samples/watchlist_sample_1.html), [2](S353_PAGES/samples/watchlist_sample_2.html), [3](S353_PAGES/samples/watchlist_sample_3.html) |  | Being drawn |
+| [Data](#data) | [1](S353_PAGES/samples/data_sample_1.html), [2](S353_PAGES/samples/data_sample_2.html), [3](S353_PAGES/samples/data_sample_3.html) |  | Being drawn |
+| [Guide](#guide) | [1](S353_PAGES/samples/guide_sample_1.html), [2](S353_PAGES/samples/guide_sample_2.html), [3](S353_PAGES/samples/guide_sample_3.html) |  | Being drawn |
+| [Configuration](#configuration) | [1](S353_PAGES/samples/configuration_sample_1.html), [2](S353_PAGES/samples/configuration_sample_2.html), [3](S353_PAGES/samples/configuration_sample_3.html) |  | No page of its own in the new look: its rules go to the Backtest, one fold to the Screener (S366) |
+| Backtest | | | Its samples come after the statistician; added here when drawn |
+
+The colours, letters and spacing all pages share: [the theme](S354_THEME/sample.html) (S354).
+
+
+## Dashboard
+
+**The page.** Whole page: [computer](mockups/dashboard_final_pc_full.webp), [phone](mockups/dashboard_final_ph_full.webp).
+
+<img src="mockups/dashboard_final_pc.webp" width="620" alt="dashboard final, computer"> <img src="mockups/dashboard_final_ph.webp" width="190" alt="dashboard final, phone">
+
+**A, first version** (28 December, chosen first ("Liked A")): [HTML](S350_PANEL_2026-12-28/designs/a_first.html)
+
+<img src="mockups/dashboard_a_first_pc.webp" width="460" alt="dashboard a first, computer"> <img src="mockups/dashboard_a_first_ph.webp" width="140" alt="dashboard a first, phone">
+
+**A, second version** (29 December): [HTML](S350_PANEL_2026-12-28/designs/a_second.html)
+
+<img src="mockups/dashboard_a_second_pc.webp" width="460" alt="dashboard a second, computer"> <img src="mockups/dashboard_a_second_ph.webp" width="140" alt="dashboard a second, phone">
+
+**B** (28 December): [HTML](S350_PANEL_2026-12-28/designs/b.html)
+
+<img src="mockups/dashboard_b_pc.webp" width="460" alt="dashboard b, computer"> <img src="mockups/dashboard_b_ph.webp" width="140" alt="dashboard b, phone">
+
+**C** (28 December): [HTML](S350_PANEL_2026-12-28/designs/c.html)
+
+<img src="mockups/dashboard_c_pc.webp" width="460" alt="dashboard c, computer"> <img src="mockups/dashboard_c_ph.webp" width="140" alt="dashboard c, phone">
+
+**D, first version** (29 December, the best of A, B and C; mended until it was final): [HTML](S350_PANEL_2026-12-28/designs/d_first.html)
+
+<img src="mockups/dashboard_d_first_pc.webp" width="460" alt="dashboard d first, computer"> <img src="mockups/dashboard_d_first_ph.webp" width="140" alt="dashboard d first, phone">
+
+
+## Market
+
+**The page.** Whole page: [computer](mockups/market_final_pc_full.webp), [phone](mockups/market_final_ph_full.webp).
+
+<img src="mockups/market_final_pc.webp" width="620" alt="market final, computer"> <img src="mockups/market_final_ph.webp" width="190" alt="market final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/market_5_table.md).
+
+**Sample 1**: the reader's questions ([HTML](S353_PAGES/samples/market_sample_1.html), [notes](S353_PAGES/samples/market_sample_1_notes.md))
+
+<img src="mockups/market_sample_1_pc.webp" width="460" alt="market sample 1, computer"> <img src="mockups/market_sample_1_ph.webp" width="140" alt="market sample 1, phone">
+
+**Sample 2**: from today outward in time ([HTML](S353_PAGES/samples/market_sample_2.html), [notes](S353_PAGES/samples/market_sample_2_notes.md))
+
+<img src="mockups/market_sample_2_pc.webp" width="460" alt="market sample 2, computer"> <img src="mockups/market_sample_2_ph.webp" width="140" alt="market sample 2, phone">
+
+**Sample 3**: start from the reader ([HTML](S353_PAGES/samples/market_sample_3.html), [notes](S353_PAGES/samples/market_sample_3_notes.md))
+
+<img src="mockups/market_sample_3_pc.webp" width="460" alt="market sample 3, computer"> <img src="mockups/market_sample_3_ph.webp" width="140" alt="market sample 3, phone">
+
+
+## Portfolio
+
+**The page.** Whole page: [computer](mockups/portfolio_final_pc_full.webp), [phone](mockups/portfolio_final_ph_full.webp).
+
+<img src="mockups/portfolio_final_pc.webp" width="620" alt="portfolio final, computer"> <img src="mockups/portfolio_final_ph.webp" width="190" alt="portfolio final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/portfolio_5_table.md).
+
+**Sample 1**: the reader's doubt comes first ([HTML](S353_PAGES/samples/portfolio_sample_1.html), [notes](S353_PAGES/samples/portfolio_sample_1_notes.md))
+
+<img src="mockups/portfolio_sample_1_pc.webp" width="460" alt="portfolio sample 1, computer"> <img src="mockups/portfolio_sample_1_ph.webp" width="140" alt="portfolio sample 1, phone">
+
+**Sample 2**: one strip of time ([HTML](S353_PAGES/samples/portfolio_sample_2.html), [notes](S353_PAGES/samples/portfolio_sample_2_notes.md))
+
+<img src="mockups/portfolio_sample_2_pc.webp" width="460" alt="portfolio sample 2, computer"> <img src="mockups/portfolio_sample_2_ph.webp" width="140" alt="portfolio sample 2, phone">
+
+**Sample 3**: the shares do the talking ([HTML](S353_PAGES/samples/portfolio_sample_3.html), [notes](S353_PAGES/samples/portfolio_sample_3_notes.md))
+
+<img src="mockups/portfolio_sample_3_pc.webp" width="460" alt="portfolio sample 3, computer"> <img src="mockups/portfolio_sample_3_ph.webp" width="140" alt="portfolio sample 3, phone">
+
+
+## Actions
+
+**The page.** Whole page: [computer](mockups/actions_final_pc_full.webp), [phone](mockups/actions_final_ph_full.webp).
+
+<img src="mockups/actions_final_pc.webp" width="620" alt="actions final, computer"> <img src="mockups/actions_final_ph.webp" width="190" alt="actions final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/actions_5_table.md).
+
+**Sample 1**: the evening decides the page ([HTML](S353_PAGES/samples/actions_sample_1.html), [notes](S353_PAGES/samples/actions_sample_1_notes.md))
+
+<img src="mockups/actions_sample_1_pc.webp" width="460" alt="actions sample 1, computer"> <img src="mockups/actions_sample_1_ph.webp" width="140" alt="actions sample 1, phone">
+
+**Sample 2**: one picture of coming and going ([HTML](S353_PAGES/samples/actions_sample_2.html), [notes](S353_PAGES/samples/actions_sample_2_notes.md))
+
+<img src="mockups/actions_sample_2_pc.webp" width="460" alt="actions sample 2, computer"> <img src="mockups/actions_sample_2_ph.webp" width="140" alt="actions sample 2, phone">
+
+**Sample 3**: the reader's own list beside the model's ([HTML](S353_PAGES/samples/actions_sample_3.html), [notes](S353_PAGES/samples/actions_sample_3_notes.md))
+
+<img src="mockups/actions_sample_3_pc.webp" width="460" alt="actions sample 3, computer"> <img src="mockups/actions_sample_3_ph.webp" width="140" alt="actions sample 3, phone">
+
+
+## Indices
+
+**The page.** Whole page: [computer](mockups/indices_final_pc_full.webp), [phone](mockups/indices_final_ph_full.webp).
+
+<img src="mockups/indices_final_pc.webp" width="620" alt="indices final, computer"> <img src="mockups/indices_final_ph.webp" width="190" alt="indices final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/ix_sec_4_mix.md).
+
+**Sample 1**: you pick one, the page is about it ([HTML](S353_PAGES/samples/indices_sample_1.html), [notes](S353_PAGES/samples/indices_sectors_sample_1_notes.md))
+
+<img src="mockups/indices_sample_1_pc.webp" width="460" alt="indices sample 1, computer"> <img src="mockups/indices_sample_1_ph.webp" width="140" alt="indices sample 1, phone">
+
+**Sample 2**: one map carries each page ([HTML](S353_PAGES/samples/indices_sample_2.html), [notes](S353_PAGES/samples/indices_sectors_sample_2_notes.md))
+
+<img src="mockups/indices_sample_2_pc.webp" width="460" alt="indices sample 2, computer"> <img src="mockups/indices_sample_2_ph.webp" width="140" alt="indices sample 2, phone">
+
+**Sample 3**: one good list, and every row opens ([HTML](S353_PAGES/samples/indices_sample_3.html), [notes](S353_PAGES/samples/indices_sectors_sample_3_notes.md))
+
+<img src="mockups/indices_sample_3_pc.webp" width="460" alt="indices sample 3, computer"> <img src="mockups/indices_sample_3_ph.webp" width="140" alt="indices sample 3, phone">
+
+
+## Sectors
+
+**The page.** Whole page: [computer](mockups/sectors_final_pc_full.webp), [phone](mockups/sectors_final_ph_full.webp).
+
+<img src="mockups/sectors_final_pc.webp" width="620" alt="sectors final, computer"> <img src="mockups/sectors_final_ph.webp" width="190" alt="sectors final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/ix_sec_4_mix.md).
+
+**Sample 1**: you pick one, the page is about it ([HTML](S353_PAGES/samples/sectors_sample_1.html), [notes](S353_PAGES/samples/indices_sectors_sample_1_notes.md))
+
+<img src="mockups/sectors_sample_1_pc.webp" width="460" alt="sectors sample 1, computer"> <img src="mockups/sectors_sample_1_ph.webp" width="140" alt="sectors sample 1, phone">
+
+**Sample 2**: one map carries each page ([HTML](S353_PAGES/samples/sectors_sample_2.html), [notes](S353_PAGES/samples/indices_sectors_sample_2_notes.md))
+
+<img src="mockups/sectors_sample_2_pc.webp" width="460" alt="sectors sample 2, computer"> <img src="mockups/sectors_sample_2_ph.webp" width="140" alt="sectors sample 2, phone">
+
+**Sample 3**: one good list, and every row opens ([HTML](S353_PAGES/samples/sectors_sample_3.html), [notes](S353_PAGES/samples/indices_sectors_sample_3_notes.md))
+
+<img src="mockups/sectors_sample_3_pc.webp" width="460" alt="sectors sample 3, computer"> <img src="mockups/sectors_sample_3_ph.webp" width="140" alt="sectors sample 3, phone">
+
+
+## Stock page
+
+**The page.** Whole page: [computer](mockups/stock_final_pc_full.webp), [phone](mockups/stock_final_ph_full.webp).
+
+<img src="mockups/stock_final_pc.webp" width="620" alt="stock final, computer"> <img src="mockups/stock_final_ph.webp" width="190" alt="stock final, phone">
+
+What was taken from which sample: [the mix](S353_PAGES/stock_4_mix.md).
+
+**Sample 1**: the price line as the spine ([HTML](S353_PAGES/samples/stock_sample_1.html), [notes](S353_PAGES/samples/stock_sample_1_notes.md))
+
+<img src="mockups/stock_sample_1_pc.webp" width="460" alt="stock sample 1, computer"> <img src="mockups/stock_sample_1_ph.webp" width="140" alt="stock sample 1, phone">
+
+**Sample 2**: five questions, each opens into its part ([HTML](S353_PAGES/samples/stock_sample_2.html), [notes](S353_PAGES/samples/stock_sample_2_notes.md))
+
+<img src="mockups/stock_sample_2_pc.webp" width="460" alt="stock sample 2, computer"> <img src="mockups/stock_sample_2_ph.webp" width="140" alt="stock sample 2, phone">
+
+**Sample 3**: the company first, the share second ([HTML](S353_PAGES/samples/stock_sample_3.html), [notes](S353_PAGES/samples/stock_sample_3_notes.md))
+
+<img src="mockups/stock_sample_3_pc.webp" width="460" alt="stock sample 3, computer"> <img src="mockups/stock_sample_3_ph.webp" width="140" alt="stock sample 3, phone">
+
+
+## Screener
+
+What was taken from which sample: [the mix](S353_PAGES/screener_4_mix.md).
+
+**Sample 1**: the table with a filter bar ([HTML](S353_PAGES/samples/screener_sample_1.html), [notes](S353_PAGES/samples/screener_sample_1_notes.md))
+
+<img src="mockups/screener_sample_1_pc.webp" width="460" alt="screener sample 1, computer"> <img src="mockups/screener_sample_1_ph.webp" width="140" alt="screener sample 1, phone">
+
+**Sample 2**: the wish as a sentence ([HTML](S353_PAGES/samples/screener_sample_2.html), [notes](S353_PAGES/samples/screener_sample_2_notes.md))
+
+<img src="mockups/screener_sample_2_pc.webp" width="460" alt="screener sample 2, computer"> <img src="mockups/screener_sample_2_ph.webp" width="140" alt="screener sample 2, phone">
+
+**Sample 3**: the map first ([HTML](S353_PAGES/samples/screener_sample_3.html), [notes](S353_PAGES/samples/screener_sample_3_notes.md))
+
+<img src="mockups/screener_sample_3_pc.webp" width="460" alt="screener sample 3, computer"> <img src="mockups/screener_sample_3_ph.webp" width="140" alt="screener sample 3, phone">
+
+
+## Watchlist
+
+What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
+
+**Sample 1**: one answer first ([HTML](S353_PAGES/samples/watchlist_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
+
+<img src="mockups/watchlist_sample_1_pc.webp" width="460" alt="watchlist sample 1, computer"> <img src="mockups/watchlist_sample_1_ph.webp" width="140" alt="watchlist sample 1, phone">
+
+**Sample 2**: a tool first ([HTML](S353_PAGES/samples/watchlist_sample_2.html), [notes](S353_PAGES/samples/four_pages_sample_2_notes.md))
+
+<img src="mockups/watchlist_sample_2_pc.webp" width="460" alt="watchlist sample 2, computer"> <img src="mockups/watchlist_sample_2_ph.webp" width="140" alt="watchlist sample 2, phone">
+
+**Sample 3**: a picture first ([HTML](S353_PAGES/samples/watchlist_sample_3.html), [notes](S353_PAGES/samples/four_pages_sample_3_notes.md))
+
+<img src="mockups/watchlist_sample_3_pc.webp" width="460" alt="watchlist sample 3, computer"> <img src="mockups/watchlist_sample_3_ph.webp" width="140" alt="watchlist sample 3, phone">
+
+
+## Data
+
+What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
+
+**Sample 1**: one answer first ([HTML](S353_PAGES/samples/data_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
+
+<img src="mockups/data_sample_1_pc.webp" width="460" alt="data sample 1, computer"> <img src="mockups/data_sample_1_ph.webp" width="140" alt="data sample 1, phone">
+
+**Sample 2**: a tool first ([HTML](S353_PAGES/samples/data_sample_2.html), [notes](S353_PAGES/samples/four_pages_sample_2_notes.md))
+
+<img src="mockups/data_sample_2_pc.webp" width="460" alt="data sample 2, computer"> <img src="mockups/data_sample_2_ph.webp" width="140" alt="data sample 2, phone">
+
+**Sample 3**: a picture first ([HTML](S353_PAGES/samples/data_sample_3.html), [notes](S353_PAGES/samples/four_pages_sample_3_notes.md))
+
+<img src="mockups/data_sample_3_pc.webp" width="460" alt="data sample 3, computer"> <img src="mockups/data_sample_3_ph.webp" width="140" alt="data sample 3, phone">
+
+
+## Guide
+
+What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
+
+**Sample 1**: one answer first ([HTML](S353_PAGES/samples/guide_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
+
+<img src="mockups/guide_sample_1_pc.webp" width="460" alt="guide sample 1, computer"> <img src="mockups/guide_sample_1_ph.webp" width="140" alt="guide sample 1, phone">
+
+**Sample 2**: a tool first ([HTML](S353_PAGES/samples/guide_sample_2.html), [notes](S353_PAGES/samples/four_pages_sample_2_notes.md))
+
+<img src="mockups/guide_sample_2_pc.webp" width="460" alt="guide sample 2, computer"> <img src="mockups/guide_sample_2_ph.webp" width="140" alt="guide sample 2, phone">
+
+**Sample 3**: a picture first ([HTML](S353_PAGES/samples/guide_sample_3.html), [notes](S353_PAGES/samples/four_pages_sample_3_notes.md))
+
+<img src="mockups/guide_sample_3_pc.webp" width="460" alt="guide sample 3, computer"> <img src="mockups/guide_sample_3_ph.webp" width="140" alt="guide sample 3, phone">
+
+
+## Configuration
+
+What was taken from which sample: [the mix](S353_PAGES/four_pages_4_mix.md).
+
+**Sample 1**: one answer first ([HTML](S353_PAGES/samples/configuration_sample_1.html), [notes](S353_PAGES/samples/four_pages_sample_1_notes.md))
+
+<img src="mockups/configuration_sample_1_pc.webp" width="460" alt="configuration sample 1, computer"> <img src="mockups/configuration_sample_1_ph.webp" width="140" alt="configuration sample 1, phone">
+
+**Sample 2**: a tool first ([HTML](S353_PAGES/samples/configuration_sample_2.html), [notes](S353_PAGES/samples/four_pages_sample_2_notes.md))
+
+<img src="mockups/configuration_sample_2_pc.webp" width="460" alt="configuration sample 2, computer"> <img src="mockups/configuration_sample_2_ph.webp" width="140" alt="configuration sample 2, phone">
+
+**Sample 3**: a picture first ([HTML](S353_PAGES/samples/configuration_sample_3.html), [notes](S353_PAGES/samples/four_pages_sample_3_notes.md))
+
+<img src="mockups/configuration_sample_3_pc.webp" width="460" alt="configuration sample 3, computer"> <img src="mockups/configuration_sample_3_ph.webp" width="140" alt="configuration sample 3, phone">
