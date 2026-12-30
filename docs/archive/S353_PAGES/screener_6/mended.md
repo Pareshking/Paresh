@@ -44,9 +44,9 @@ For the user's decision. The first 17 were in the table he approved on 30 Decemb
 15. A touch on a row opens the card, not the share's page; the name does that.
 16. Every unranked name in the foot: search and the fold "My share is not here. Why?".
 17. The list Combined: ends with December by the user's earlier decision (S198).
-18. **Not in the table, not even in the file:** how many new highs in 1 and 3 months; the date of the all-time high.
-19. **Not in the table:** the tick "price gap" and "scored on n of 5 periods" as columns; a flag says it where it applies.
-20. **Not in the table:** "Show first 50" once all are shown.
+18. How many new highs in 1 and 3 months; the date of the all-time high. **Decided 30 December: into the card and the file** (last part).
+19. **Not in the table:** the tick "price gap" and "scored on n of 5 periods" as columns; a flag says it where it applies. **Decided 30 December: gone.**
+20. **Not in the table:** "Show first 50" once all are shown. **Decided 30 December: gone.**
 
 **Decided by the user, 30 Dec 23:58 ("Approved"):** the five removals below stand. Of 18 to 20: how many new highs in 1 and 3 months and the date of the all-time high **stay, in the card** that opens under a share (the date from the corrected highs, S368); the columns "price gap" and "scored on n of 5 periods", and "Show first 50", go.
 
@@ -95,3 +95,44 @@ All pictures: `work/screener_page/shots/`.
 - The phone reads fuller: 171 words a screen, 125 before (Dashboard 106); it is the price and the place of a month ago in each row. A choice by place has four lines of text under it.
 - Colour is 1.4% of the computer page, 1.5 before (Dashboard 2.2): the bars and the cloud were part of it.
 - No real phone; no reader has seen this build.
+
+# Added 31 December: new highs and the highest ever, in the card
+Build md5 3a6c28a2 (with the shared `theme.js` of 23:35). One line under the year's picture; no new column.
+
+> New one-year highs: 7 in the last month, 29 in three. Highest ever: **₹959** on 21 December 2026. *(Shreeji Shipping)*
+> Highest ever: not certain. Our closes of it begin in September 2016, and it may have stood higher before. *(Cupid)*
+
+**What a "new high" is on the live page** (`src/engine/breadth.py`, `new_extreme_counts`): a day on which the close stood at or within 0.1% of the highest close of the year up to that day, the day counted in. The year opens on the last session on or before the same date a year back and must hold 126 closes. Each such day counts, so one climb can give ten. The month is 25 November to 24 December (22 sessions), three months from 25 September (62). The live page gives a share with fewer than 126 closes a 0; the card says "counted once it has 126 closes; it has 79".
+
+**Highest ever:** the highest close on NSE since August 1997, by our own rules for splits, demergers and large dividends (S368), not the ranking's stored high. A day is named only if (1) our closes, or a second record, reach back to the share's first day, (2) no record shows more before our first close, (3) that close was printed so on that day, or most other records name the same day.
+
+| | All 1,209 | Total Market 750 | Nifty 1000 | Smaller 405 |
+|---|---|---|---|---|
+| With a day | 1,022 | 687 | 850 | 298 |
+| In words | 187 | 63 | 150 | 107 |
+
+Of the 187, 179 say that our closes begin late: mostly shares that traded only on BSE before NSE took them; for 27 another record does show more before. Eight say "as our records do not agree on it" (HEG, Triveni, PTC, NMDC, Bajaj Hindusthan, Federal-Mogul Goetze, Bondada, DDev Plastiks).
+
+**The file** has 65 columns: "New one-year highs in 1 month", "in 3 months", "Highest ever Rs", "Date of the highest ever" (or "not certain"). "From all-time high %" is now counted from this high and called "From the highest ever %": 165 shares had another figure; where the high is not certain it is empty.
+
+| Check | Result |
+|---|---|
+| New highs of all 1,209 counted again, day by day; and by the live page's own function on the same prices | 0 differ, 0 differ |
+| Highest ever, value and day, by a second script | 1,022, 0 differ; 873 were printed exactly so on that day |
+| Against the Data page's 139 corrected highs | 118 the same, 20 in words here, 1 differs |
+| Against the statistician's count | 922 of 924 the same |
+| The line in all 1,209 cards and every row of the three files | 27,809 compared, 0 differ |
+| All other figures of the page | 188,600, 0 differ |
+| Planted faults, six new: a count, a sum, a day it must not name | 32 of 32 found |
+| Layout with cards open, 320 to 1440 | 1,060 looks, 0 faults |
+| Another day; use; Back; jump; press; theme | 0 faults |
+
+Pictures: `shots/card_highs_computer.png`, `card_highs_phone.png`, `card_highs_phone_night.png`.
+
+**For others to settle**
+- Embassy Developments (EMBDL): 688.50 here, 816.30 on the Data page, same day (7 January 2008). Two split-offs of 2011 that our long file misses (finding F79) are taken out here. SIYSIL likewise: 1,011.86 here, 1,134.50 stored.
+- The words are careful, not always needed: Nestlé, Abbott or Oil India very likely never stood higher before, but nothing in the studio proves it. The BSE closes since 1991 that the project holds, but the studio does not, would settle most of the 187.
+- NSE-listed before 2008: a higher BSE close before that is not looked for. Of about 50 such shares with an older record, none had one.
+- The shared Back puts the page back to its place about 40 ms after a row is shut. A key pressed sooner is undone; only a machine is that quick, so our own check now waits 100 ms.
+- Run `src/highs.py` before `data.py` on new closes.
+- Once, for about two minutes, four browsers ran at the same time, not two.
