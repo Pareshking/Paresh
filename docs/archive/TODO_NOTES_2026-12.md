@@ -611,3 +611,8 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## S141, the row as it stood on 30 Dec 2026, 13:20
 
 | S141 | Engineering loop (owner, 16 Nov 2026: "make website faster, reduce GitHub resources usage, smaller database on R2 and less Streamlit resources usage") | Each area: baseline, causes ranked with evidence, a fix merged and re-measured, or a reason not done. Deleting data or moving a rank, backtest or the record waits for the owner's yes | [~] Owner, 20 Nov: keep the short address, the slow first load is accepted. Light checks on main after a validated PR (45951762983: 43 s, was ~11 min). Left: 1-7 Dec's minutes against 1,381 (20-26 Nov); engine caches' hourly TTL; schedules in S142. [notes](archive/TODO_NOTES_2026-12.md#s141) |
+
+## S245 and S332: the owner's words, moved here on 30 December
+
+- (owner, 1 Dec 2026: "Is it possible to have it moved to last trading day of month?"; "Let's move our rebalancing")
+- (user, 26 Dec 2026; 28 Dec: "have a weekly upload and keep only two copy", "Yes, add monthly copy and make first backup this week")

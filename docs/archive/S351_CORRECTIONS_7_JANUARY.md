@@ -1,6 +1,6 @@
 # S351: twenty corrections on today's live pages, 7 January 2027
 
-Every one approved by the user (dates below). Words and labels only: no rank, record or book moves. One pull request, after the freeze has been read on 5 January.
+1 to 20 approved by the user (dates below); 21 is asked first. Words and labels only: no rank, record or book moves. One pull request, after the freeze has been read on 5 January.
 
 | # | Page | Today | Right | Approved |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ Every one approved by the user (dates below). Words and labels only: no rank, re
 | 18 | Configuration | A button "Recommendation" | "30 holdings", as on the Backtest (decision F, 21 November) | 30 Dec |
 | 19 | Data | S. P. Apparels "−78.3%" | −78.2% (984.00 to 214.05): rounded once, not twice | 30 Dec |
 | 20 | Watchlist | "Fails a filter: not bought; a holding is sold" | "Not bought; a holding is sold only past one of the three lines" | 30 Dec |
+| 21 (S380) | Backtest | "What was tested" and the note under a run by the old rule name two ways of selling: the average and the place (`backtest_view.tested_items`, `live_rule_note`) | All three: also more than 20% below the one-year high, which every run applies (`backtest_export.py:195`) | **not yet: asked on 7 January** |
 
 Where each was found: 1 to 8 [comparison of the 39 items](S350_PANEL_2026-12-28/comparison_39_items.md); 9 to 13 [Indices and Sectors](S353_PAGES/ix_sec_5_table.md); 14 to 16 [stock page](S353_PAGES/stock_5_table.md); 17 [Screener](S353_PAGES/screener_5_table.md); 18 to 20 [four small pages](S353_PAGES/four_pages_5_table.md).
 To look at the same day: why Data dates the lists 29 December and Configuration 30 December, 03:15.
