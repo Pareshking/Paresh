@@ -17,6 +17,9 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | 10 | **Done 30 Dec, 23:40** (the same two pages follow): Back keeps the place. Watchlist, Data and Guide needed the change in `family.js` and `guide.js` too; test `theme_back.js` | all |
 | 12 | "Usual": 8 days in 10 on Market and the Dashboard, the middle half on Indices and Sectors; the same Nifty 50 price is inside one and below the other. One rule, the owner's choice (`expert_decisions.md`) | Market, Dashboard, Indices, Sectors |
 | 13 | The live record starts at the close of 30 September on every page; the Dashboard still counts from 1 October (Nifty 50 +12.7 instead of +11.8%) | Dashboard |
+| 14 | Limits at the close: Sigma, bought again on 1 December, closed exactly at its upper limit (₹1,023.60; the day's low 1,004.10). "4 of 44 live trades closed at the limit, 3 of them stood there all day"; the cost of one session's delay counted again with it | Portfolio, Actions |
+| 15 | One count for price to profit of the middle company (without other income: 37 against 24; as filed 31 against 21; the exchange's 22.2 is another count): the Dashboard's "87 against 31" is as filed | Dashboard, Stock page, Portfolio |
+| 16 | Sizes by full value (Dashboard 44.8, Portfolio "in the market 16%") or by the shares that trade (52.8, 15): one way | Dashboard, Portfolio, Market |
 | 11 | One highest ever for each share: Embassy Developments 688.50 on the Screener, 816.30 on the Data page (two split-offs of 2011, F79); Data takes the Screener's count. The 187 "not certain" need the BSE closes since 1991 (S368) | Data, Stock page, Screener |
 
 ## Points the repairs leave for the owner (asked together at the side-by-side reading)

@@ -3,7 +3,7 @@
 Papers: `expert_fund_manager.md`, `expert_strategist.md`, `expert_data_scientist.md`, `expert_data_expert.md`. Each read alone; none saw the others.
 **Rule for this list:** a figure or a sentence that is wrong, or says two things on two pages, is corrected now (C). Anything that removes, moves into a fold, or adds a new part is the owner's (O).
 
-**All rows of part C are done and checked, 31 December 02:50** (`<page>_experts_done.md`).
+**All rows of part C are done and checked, 31 December 02:44** (`<page>_experts_done.md`).
 
 ## C. Corrected now
 
