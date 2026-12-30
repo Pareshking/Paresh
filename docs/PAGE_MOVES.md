@@ -114,9 +114,26 @@ User, 29 Dec 2026: "Shorter drill OK"; "Let's have process finalise for each pag
 | **3. The Dashboard seen, claims checked** | The same, then the statistician | They get the chosen Dashboard (user, 29 Dec: "showing them D because it is going to be our dashboard and so they must get clues"), strike what repeats it, add the next question it raises. The statistician tests every claim | One file of approved facts |
 | **4. Three layouts** | Three designers | They get the chosen Dashboard and its style sheet first: colours, type, chart forms, words, what each mark means. They compete on content and order, not on a new look. They get the parts that arrive from other pages (above), not today's page. **Samples** (user, 29 Dec): real figures and charts, computer and phone, without touch, menus, night mode or other days; those come once, in step 6 | Three samples on real data, as pictures |
 | **5. Vote and removals** | The panel, then **the user** | The panel sees today's page, and votes for the best parts of the three. The user decides every removal | The user's yes, dated |
-| **6. One combined design** | One designer, statistician, critic | Drawn, checked, repaired; read beside the Dashboard: same figure on both for the same day, every link landing on its answer, nothing told twice | No open fault that misleads a reader |
+| **6. One combined design** | One designer, statistician, critic; from 30 Dec also the page's experts and three new readers (S371, below) | Drawn, checked, repaired; read beside the Dashboard: same figure on both for the same day, every link landing on its answer, nothing told twice | No open fault that misleads a reader |
 | **7. The user's choice** | **The user** | Working page and sharp images, weak points first | The user's yes, dated |
 | **8. Build** | Coordinating session | `page-redesign` skill, steps 3 to 7: real app, `section_diff.mjs`, tests, one pull request; Safari, Firefox, a phone, a screen reader. **Every point under "Not checked", "Weak" and "For step 8" in the page's notes is closed or named to the user** | Merged behind the switch (below), and its arrivals above read "live" on release day |
+
+### No short cut (S371; user, 30 Dec 2026: "Hope we are not using any short cut , follow the same or improved process we did for" the Dashboard)
+
+The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard had. They are back, inside step 6, for the Screener, Watchlist, Data, Guide and Backtest, in this order:
+
+| # | What the Dashboard had | From now on, on each page left |
+|---|---|---|
+| 1 | The statistician read every state of the page in full, not only today's view (12 faults were found that way) | Every state, list and opened fold, read by the statistician; the program's count of figures comes on top, not instead |
+| 2 | The repaired page was read again by the statistician and a new critic | Both, by eyes that did not make the repairs |
+| 3 | The whole panel saw the finished page and voted on it | The page's experts see it finished, each alone: what misleads, what is missing, what goes |
+| 4 | Three readers who had seen nothing before judged it | A retired teacher, a young investor, a designer: they mark **today's live page and the new one** without being told which is which (beautiful, clear in ten seconds, useful, insightful, honest, on a phone). Where the new page is not ahead, that is mended or told to the user |
+| 5 | Ideas none of the three designs had got a ballot of their own | One round of new ideas at the finished page, each through the statistician |
+| 6 | A statistician and an ordinary reader stood among those who voted | On Screener (step 5: neither), Watchlist, Data, Guide (step 5: no statistician) their word on the approved table is asked now; a change of the table goes to the user |
+
+**The six pages already final** (Market, Portfolio, Actions, Indices, Sectors, Stock page) had 1 in part (Portfolio's other days were not read by the statistician); their repairs were read again by programs and the coordinating session, not by a second statistician and critic; 3, 4 and 5 they never had. They get what is missing of 1 to 5 as one round, once every page is drawn, then all pages together with the Dashboard; by 8 January, before the build. A page stays final: only a fault is mended, anything else is put to the user.
+What was better than on the Dashboard from the start and stays: the inventory before the first drawing, every item of today's page in a table with the user's yes, every printed figure counted by a program, tests that nothing moves, one theme, the drift measured.
+The judges are models, not readers. The one real reader is the user.
 
 ## Release day: the whole site at once
 
