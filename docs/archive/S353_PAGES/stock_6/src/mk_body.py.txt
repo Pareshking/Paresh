@@ -1,0 +1,232 @@
+"""stock.body.html from the theme's sample: header, footer and signs are the theme's; the parts are this page's."""
+s=open('../../theme/src/sample.body.html').read()
+head,rest=s.split('<main>'); _,foot=rest.split('</main>')
+head=head.replace('Sample page: one of every shared part','Sai Life Sciences: one share, five questions').replace('One of every shared part of the site. Every figure on it is made up.','One company in five questions: how is it doing, what does it earn, what is paid for it, is the money there, who else holds it.').replace('href="#lines">Skip','href="#share">Skip')
+i,j=head.index('<ul id="menu"'),head.index('</ul>',head.index('<ul id="menu"'))
+pages=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Data','Guide']
+head=head[:i]+'<ul id="menu" class="menu" popover="auto">\n        '+''.join(f'<li><a href="#share"{" aria-current=page" if p=="Screener" else ""}>{p}</a></li>' for p in pages)+'\n      '+head[j:]
+head=head.replace('</svg>Sample</button>','</svg>Stock</button>')
+# the switch above the page: not a part of it
+strip='''<div class="pv"><div class="pv-in"><fieldset><legend class="vh">Which company to show in this preview</legend><div class="seg">
+        <label><input type="radio" name="co" value="SAILIFE" checked><span>Sai Life</span></label>
+        <label><input type="radio" name="co" value="ITC"><span>ITC</span></label>
+        <label><input type="radio" name="co" value="RATNAVEER"><span>Ratnaveer</span></label>
+      </div></fieldset><p><b class="ex">Preview</b> <span class="wide">One page, three companies. This switch is not part of it.</span></p></div></div>
+
+'''
+head=head.replace('<header class="bar"',strip+'<header class="bar"',1)
+i,j=head.index('<fieldset class="pick">'),head.index('</fieldset>',head.index('<fieldset class="pick">'))+len('</fieldset>')
+head=head[:i]+'''<div class="pick acts">
+      <a class="on-link" href="#share"><svg class="ic"><use href="#i-left"/></svg>Screener</a>
+      <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to watchlist</span><span class="on">On your watchlist</span></button>
+      <button class="act" type="button" popovertarget="moreof" aria-controls="moreof">More</button>
+      <div id="moreof" class="moreof" popover="auto"><a href="#share">Copy a short link</a><a href="#share">Its chart on another site</a></div>
+    </div>'''+head[j:]
+i,j=head.index('<a href="#lines" aria-current="true">'),head.index('</nav>',head.index('id="stops"'))
+head=head[:i]+'<a href="#share" aria-current="true"><b>Price</b></a>\n      <a href="#profit"><b>Profit</b></a>\n      <a href="#money"><b>Money</b></a>\n      <a href="#owners"><b>Owners</b></a>\n    '+head[j:]
+head=head.replace('<b>a sample day</b>','<b>Thu 24 Dec<span class="wide"> 2026</span></b>')
+nxt=lambda t,h:f'''<nav class="onward" aria-label="On from here"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="{h}"{' data-q2' if h=='#hundred' else ''}><span class="wide">Next:</span> {t} <svg class="ic"><use href="#i-down"/></svg></a></nav>'''
+kick=lambda n,q:f'<span class="ask-no"><i>{n}</i>{q} </span>'
+ask=['How is it doing?','What does it earn?','What is paid for it?','Is the money there?','Who holds it, can I sell?']
+to=['#life','#hundred','#paid','#money','#owners']
+five=''.join(f'''
+    <li><a href="{to[k]}"{' data-q2' if k==1 else ''}><span class="fq"><i>{k+1}</i>{ask[k]}</span><b class="fk" data-t="k{k+1}"></b><span class="fl" data-t="l{k+1}"></span><span class="fm plot" id="m{k+1}" aria-hidden="true"></span></a></li>''' for k in range(5))
+fold=lambda id,b,t,body,cls='':f'<details class="ask {cls}" id="{id}"><summary><b>{b}</b><span data-t="{t}"></span></summary><div class="more">{body}</div></details>'
+main=f'''<main>
+<!-- ============ the first screen: name, price, the rule line, five answers ============ -->
+<div class="tab-a">
+<section id="share" class="zone z1" tabindex="-1" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="box stuck" id="stuck" hidden><svg class="ic"><use href="#i-care"/></svg><div><p data-t="band"></p></div></div>
+    <div class="lead-band">
+      <p class="kick codes" data-t="kick"></p>
+      <h1 id="h1" data-t="h1"></h1>
+      <div class="tworows"><p class="intro" data-t="intro"></p>
+      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="#share">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
+    </div>
+  </div>
+  <nav class="fiveband" id="answers" aria-label="Five questions and their answers"><div class="wrap"><ol class="five">{five}
+  </ol></div></nav>
+  <div class="wrap">
+    <div class="part across" id="life">
+      <h2 class="big">{kick(1,ask[0])}<span data-t="h1a"></span></h2>
+      <p class="say one" data-t="s1"></p>
+      <div class="picks">
+        <fieldset class="chips span"><legend class="vh">How far back the line goes</legend>
+          <label><input type="radio" name="span" value="365" checked><span>1 year</span></label>
+          <label><input type="radio" name="span" value="1096"><span>3 years</span></label>
+          <label><input type="radio" name="span" value="1826"><span>5 years</span></label>
+          <label><input type="radio" name="span" value="all"><span data-t="spanall"></span></label>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</section>
+
+<figure id="c-life" class="viz land"></figure>
+
+<section id="own" class="zone deep" aria-label="The rest of the first question">
+  <div class="wrap">
+    <div class="after">
+        <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
+          <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
+          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;line</i></span></label>
+          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the Nifty 500</i><i class="slim wd">Market</i></span></label>
+          <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
+        </fieldset>
+      <p class="openres"><a class="on-link" href="#c-quarters" id="openres"></a></p>
+    </div>
+    <ol class="notes" id="notes"></ol>
+    <div class="part">
+      <h2 class="big2" data-t="h3"></h2>
+      <p class="say one" data-t="s3"></p>
+      <figure id="c-three" class="viz pic"></figure>
+      <dl class="facts two" data-t="falls"></dl>
+    </div>
+    <div class="part" id="placepart">
+      <h2 class="big2" data-t="h5"></h2>
+      <p class="say one" data-t="s5"></p>
+      <figure id="c-place" class="viz pic"></figure>
+      <p class="say" data-t="lasts"></p>
+      <p class="out" data-t="seclinks"></p>
+    </div>
+    <div class="folds">
+      {fold('rulefold','The test’s rules for it','rulehead','<div data-t="rules"></div>')}
+      {fold('madefold','How its place is made','madehead','<div data-t="made"></div>')}
+      {fold('backfold','What became of shares that far below their high?','backhead','<p class="say" data-t="back"></p>')}
+    </div>
+    {nxt(ask[1],'#hundred')}
+  </div>
+</section>
+</div>
+
+<!-- ============ what it earns: ₹100 of its sales run from the dark into the light ============ -->
+<div class="tab-b" id="profit">
+<section class="zone deep join" id="hundred" tabindex="-1" aria-labelledby="h-hundred">
+  <div class="wrap">
+    <div class="part across">
+      <h2 id="h-hundred" class="big">{kick(2,ask[1])}<span data-t="h2"></span></h2>
+      <p class="say one" data-t="s2"></p>
+    </div>
+  </div>
+</section>
+<figure id="c-hundred" class="viz pour night"></figure>
+<section class="zone z1 earns" aria-label="Its results">
+  <div class="wrap">
+    <div class="part" id="result">
+      <h2 class="big2"><span data-t="q2b"></span><span data-t="h6"></span></h2>
+      <p class="say one" data-t="s6"></p>
+      <figure id="c-steps" class="viz pic"></figure>
+      <dl class="when" data-t="when"></dl>
+    </div>
+    <div class="part across" id="pairs">
+      <h2 class="big" data-t="h7"></h2>
+      <p class="say one" data-t="s7"></p>
+      <div class="pic stack">
+        <div class="picks">
+          <fieldset class="chips" id="byset"><legend class="vh">Quarters or years</legend>
+            <label><input type="radio" name="by" value="q" checked><span>By quarter</span></label>
+            <label><input type="radio" name="by" value="y"><span>By year</span></label>
+          </fieldset>
+          <fieldset class="chips"><legend class="vh">What to count</legend>
+            <label><input type="radio" name="what" value="share" checked><span>A share</span></label>
+            <label><input type="radio" name="what" value="net"><span>Profit</span></label>
+            <label><input type="radio" name="what" value="sales"><span data-t="salesword"></span></label>
+            <label id="mchip"><input type="radio" name="what" value="m"><span>Of ₹100</span></label>
+          </fieldset>
+        </div>
+        <h3 class="q" data-t="what"></h3>
+        <figure id="c-quarters" class="viz"></figure>
+      </div>
+    </div>
+    <div class="part" id="partsof" hidden>
+      <h2 class="big2">82 of each ₹100 it earned came from cigarettes.</h2>
+      <p class="say one">Year to March 2026. In July to September 2026 it was 72.</p>
+      <figure id="c-parts" class="viz pic"></figure>
+    </div>
+    <div class="folds">
+      {fold('rdfold','What did the price do after each result?','rdhead','<figure id="c-rd" class="viz"></figure>')}
+      {fold('rocfold','What does it earn on each ₹100 in the business?','rochead','<p class="say" data-t="roc"></p>')}
+    </div>
+    {nxt(ask[2],'#paid')}
+  </div>
+</section>
+
+<!-- ============ what is paid for it ============ -->
+<section id="paid" class="zone z2" tabindex="-1" aria-labelledby="h-paid">
+  <div class="wrap">
+    <div class="part" id="paidpart">
+      <h2 id="h-paid" class="big2">{kick(3,ask[2])}<span data-t="h8"></span></h2>
+      <p class="say one" data-t="s8"></p>
+      <figure id="c-area" class="viz pic"></figure>
+      <p class="say" data-t="divi"></p>
+      <p class="fine" data-t="small"></p>
+    </div>
+    <div class="part" id="timespart">
+      <h2 class="big2" data-t="h8b"></h2>
+      <p class="say one" data-t="s8b"></p>
+      <figure id="c-times" class="viz pic"></figure>
+    </div>
+    {nxt(ask[3],'#money')}
+  </div>
+</section>
+</div>
+
+<!-- ============ the money ============ -->
+<section id="money" class="zone z2 tab-c" tabindex="-1" aria-labelledby="h-money">
+  <div class="wrap">
+    <div class="part" id="moneypart">
+      <h2 id="h-money" class="big2">{kick(4,ask[3])}<span data-t="h9"></span></h2>
+      <p class="say one" data-t="s9"></p>
+      <figure id="c-money" class="viz pic"></figure>
+      <p class="say" data-t="lend"></p>
+      <dl class="when" data-t="bank"></dl>
+    </div>
+    <div class="folds" id="moneyfolds">
+      {fold('cashfold','Year by year','cashhead','<figure id="c-cash" class="viz"></figure>')}
+      {fold('lendfold','What its lenders took of each ₹100','lendhead','<figure id="c-lend" class="viz"></figure>')}
+    </div>
+    {nxt('Who holds it?','#owners')}
+  </div>
+</section>
+
+<!-- ============ who holds it, and how much is traded ============ -->
+<section id="owners" class="zone z3 tab-d" tabindex="-1" aria-labelledby="h-owners">
+  <div id="sellslot"></div>
+  <div id="holds">
+    <div class="wrap"><div class="part across">
+      <h2 id="h-owners" class="big"><span data-t="q5"></span><span data-t="h11"></span></h2>
+      <p class="say one" data-t="s11"></p>
+    </div></div>
+    <figure id="c-own" class="viz crowd"></figure>
+  </div>
+  <div class="wrap" id="traded"><div class="part">
+      <h2 class="big2"><span data-t="q5b"></span><span data-t="h12"></span></h2>
+      <p class="say one" data-t="s12"></p>
+      <figure id="c-tr" class="viz pic"></figure>
+      <p class="say" data-t="t1"></p>
+  </div></div>
+  <div class="wrap">
+    <p class="big2 last">We hold no news, no orders, no pledged shares, and do not know why it moved.</p>
+    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#share">The Screener <svg class="ic"><use href="#i-right"/></svg></a></nav>
+  </div>
+</section>
+</main>'''
+i,j=foot.index('<table class="ages">'),foot.index('</table>')
+foot=foot[:i]+'<table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td>Close of 24 December 2026</td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody>'+foot[j:]
+foot=foot.replace('Sample figures have no date.','Prices of 24 December, profit to September.').replace('Solid: live. Dashed: replay.','Orange: on our list. Blue: the market.')
+i,j=foot.index('<ul class="kinds">'),foot.index('</ul>')
+foot=foot[:i]+'''<ul class="kinds">
+        <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
+        <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
+        <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty 500.</span></li>
+        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income,</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
+      '''+foot[j:]
+foot=foot.replace('<p class="fine legal">','<p class="fine legal"><b>Company figures before March 2026 are not yet checked against annual reports.</b></p>\n    <p class="fine legal">')
+hat=lambda id,v,o='':f'<pattern id="{id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var({v});stroke-width:1.5{o}"/></pattern>'
+foot=foot.replace('<symbol id="i-care"','<defs>'+hat('hat','--ink')+hat('hato','--ink',';stroke-opacity:.45')+'</defs>\n  <symbol id="i-care"',1)
+html=head+main+foot
+import re
+for u in set(re.findall(r'href="#([ik]-[a-z]+)"',html)):
+    if f'<symbol id="{u}"' not in html: print('no sign',u)
+open('stock.body.html','w').write(html)
