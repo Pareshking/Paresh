@@ -607,3 +607,7 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## S276, the row as it stood on 30 Dec 2026, 13:10
 
 | S276 | Fill the holes in NSE's closes (found 5 Dec 2026; owner, 7 Dec: "We should and we must fill all those holes, Now"): read the full bhavcopy each night for what Pd leaves out (Fix A), and fill the older holes in the long file and the two-year closes. | (1) the collector prints `full_added=`; (2) the long build holds 0.9813/71; (3) the backfill publishes 263 cells, 0 changed; (4) 2 Jan 2027's `--verify-r2` and `--rehearse-append` read 0. | Merged #817 (bea3093). (1) 8 Dec, `nse_collect` 47838260406; (2) 7 Dec, run 47745079145; (3) 7 Dec, run 47744782647. Left: (4) 2 Jan 2027. [notes](archive/TODO_NOTES_2026-12.md#s276) |
+
+## S141, the row as it stood on 30 Dec 2026, 13:20
+
+| S141 | Engineering loop (owner, 16 Nov 2026: "make website faster, reduce GitHub resources usage, smaller database on R2 and less Streamlit resources usage") | Each area: baseline, causes ranked with evidence, a fix merged and re-measured, or a reason not done. Deleting data or moving a rank, backtest or the record waits for the owner's yes | [~] Owner, 20 Nov: keep the short address, the slow first load is accepted. Light checks on main after a validated PR (45951762983: 43 s, was ~11 min). Left: 1-7 Dec's minutes against 1,381 (20-26 Nov); engine caches' hourly TTL; schedules in S142. [notes](archive/TODO_NOTES_2026-12.md#s141) |
