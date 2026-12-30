@@ -571,3 +571,27 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## S258, the row as it stood on 30 Dec 2026
 
 | S258 | One source for who a stock is and what happened to it (owner, 1 Dec 2026: "Shouldn't it be one copies? Our automated corporate actions or price actions files ... including name changes etc. if not we must have it") (low, after launch) | Symbol, series and corporate-action readers take `nse_identity` or `nse_adjusted`, each exception named with a reason; a test fails on a new private copy | [~] 1 Dec: of 20 places, 5 fixed, 3 kept on purpose. Left, low: report-only regexes in `reconcile.py`, `audit_raw_bars.py`; `RENAMES_NOT_JOINED` has SUJANATOW->NTL where auto_renames has NEUEON (S247). [notes](archive/TODO_NOTES_2026-12.md#s258) |
+
+## S278, the row as it stood on 30 Dec 2026
+
+| S278 | Launch on 1 Jan 2027 (owner, 5 Dec 2026: "Let's finish everything so we will be having production ready site starting 31 Dec mid night"). Scope: the launch list ([notes](archive/TODO_NOTES_2026-12.md#s278)). | Rehearsal 1 (~18 Dec) and 2 (24 Dec, again on the last commit merged before 30 Dec) run January end to end, sandboxed; the January list live from the 30 Dec close to 15:30 IST 31 Dec; the 1-5 Jan freeze green on all three. | [ ] Nights 22:35 IST on 30 and 31 Dec (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`). Done: rehearsals 0, 1 (#849) and 2 ([write-up](archive/S278_REHEARSAL_2_2026-12-24.md)). Full set passed on 1a2dfd7 (r12, 27 Dec) and with the new NSE closes (r13, #907). Left: the 29 Dec confirmation (`trig_01Q3wxtPmH4cV89wyo5ajd5D`); the 30 Dec 00:43 IST check. [notes](archive/TODO_NOTES_2026-12.md#s278) |
+
+## S198, the row as it stood on 30 Dec 2026
+
+| S198 | Three systems from the January 2027 book: Nifty 750 · Nifty 1000 · Ultra Nano Cap (≥ ₹1,000 Cr outside the Nifty 1000, no upper cap, owner 6 Dec; key `nano`); Combined retired (owner, 22 Nov 2026: "Jan 2027, outside 1000"; "No, we will now have N750, N1000, and Ultra Nano"). (c) owner: "Tracked only" (buy from ₹1,000 Cr, track to ₹500 Cr, prices from ₹800 Cr), below ₹1,000 Cr "sell at rebalance" | Merged before the 31 Dec signal; January 2027 frozen for three systems, S185 bundles; pages show the new name and markers | [ ] (a), (c) done; (e) merged (#824, #844); rehearsals 1 and 2 done (S278). S340: BSE-listed shares NSE permits, in (27 Dec: "must be there from Jan"; F97). 6 Jan: `trig_01JSEfErwJXmYFeiDHUUo2Rg` deletes the old asset. [notes](archive/TODO_NOTES_2026-12.md#s198) |
+
+## S264, the row as it stood on 30 Dec 2026
+
+| S264 | Line-by-line code audit (2 Dec 2026; 614 findings; [report](archive/CODE_AUDIT_2026-12-02.md)) and its fixes. Owner: fetchers send a browser User-Agent and Referer (2 Dec); 52W is the last 365 days, rolling (4 Dec) | `tests/test_s264_live_faults.py` passes; the next scheduled nse_reference_sync, fii_dii, nse_indices, r2_retention and r2_inventory runs are green; the Nano ranking shows SHUKRAPHAR's cap; each P1 package of the report's §6 has a row or is closed | [~] 14 Dec, `docs/archive/S264/ALL_FINDINGS.tsv` (622): 537 fixed, 70 closed, 12 already fixed, 2 not a fault, 1 duplicate. Left: six in part (in the TSV); the 1 Jan R2 recovery audit (A3). The nightly runs named are green (24 Dec). [notes](archive/TODO_NOTES_2026-12.md#s264) |
+
+## S163, the row as it stood on 30 Dec 2026
+
+| S163 | Full data audit, page by page and element by element, started the day the last page redesign (S151) is merged (owner, 21 Nov 2026: "a full audit page by page, elements by elements") | `docs/DATA_AUDIT_<date>.md`, one row per element, per `docs/archive/DATA_AUDIT_PLAN.md`. Done when every page element is in it, each gap has a TODO row or a merged fix, and the owner has read it | [~] Part 1 written 24 Nov (`archive/DATA_AUDIT_2026-11-24.md`, 184 elements; gaps routed in S224); (c)-(e), outside addresses, data dictionary done. Left: 2 (f) R2 operations and Streamlit memory, section 3, the owner reads it. [notes](archive/TODO_NOTES_2026-12.md#s163) |
+
+## S172, the row as it stood on 30 Dec 2026
+
+| S172 | Every dataset a page reads comes from R2 (owner, 21 Nov 2026: "Ensure everything we are using is coming from R2 - add it in to do list"): step 1, 37 job outputs in one R2 `app/pack`; step 2, each job stops committing them. | Step 1: a week of green `app_pack` runs and the live log line `App pack ... from R2`. Done when no page reads a committed `data/` file, with a test. | [ ] Inventory 26 Nov; step 1 merged #705 (run 45797631273 green); 28 Nov cache keys fixed. Step 1's week met (107 of 107 `app_pack` runs green, 26 Nov - 3 Dec); its live log line not recorded. Next: step 2, after launch (S278). [notes](archive/TODO_NOTES_2026-12.md#s172) |
+
+## S212, the row as it stood on 30 Dec 2026
+
+| S212 | Repo sanitation, speed and resources (owner, 23 Nov 2026: "sanitation of repo, old branches, unused codes, lines etc, finding improvements to run the same things faster, finding ways to reduce unnecessary resources") | (1) lists, nothing deleted without the owner's yes (PENDING_DELETIONS.md); (2) speed, (3) resources: each kept change shows its measured gain, figures unchanged | [ ] 23 Nov: ~13,700 lines out (owner's yes), no figure changed; more 25-26 Nov. 27 Nov: run 45956749746 tagged 15 `archive/*`, deleted 28 branches; bundle 15179635262 to 25 Feb 2027. No state here for (2) or (3). [notes](archive/TODO_NOTES_2026-12.md#s212) |

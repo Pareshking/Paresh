@@ -176,7 +176,7 @@ functionality in remaining pages"; S357). On every new page:
 - A small line inside a table row needs no touch when the row prints its figures and opens the full chart.
 - What answers to touch today, page by page, tried on the running site: [the list](archive/S353_PAGES/touch_today.md); the designers get this rule in step 4; step 8 tries each chart, on the phone too.
 
-## Which index stands beside a figure (S369, 16)
+## Which index stands beside a figure (S372)
 
 User: "Market = Nifty Total Market, named" (20 Nov); "one market benchmark", with the Nifty 500 only where long history needs it (21 Nov); "it compares the results with nifty 500 instead of respective index" (28 Nov); "Because total market showing nifty 500 is wrong" (30 Dec).
 
