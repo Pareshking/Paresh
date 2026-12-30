@@ -81,7 +81,9 @@
 .tb tr.stuck{color:var(--ink2)}.tb tr.stuck i{opacity:.5}.tb tr.stuck .nm a,.tb tr.stuck td b{font-weight:var(--w-text)}.tb tr.stuck th small{color:var(--ink)}
 /* a small arrow at the row's end: the row opens here. It stands in the margin, beside the last column */
 .tb tr.r>td:last-child{position:relative}.tb tr.r>td:last-child::after{content:"";position:absolute;inset-inline-end:-.8rem;inset-block-start:calc(50% - .3rem);inline-size:.4rem;block-size:.4rem;border:solid var(--ink2);border-width:0 1.75px 1.75px 0;rotate:45deg}.tb tr.r:hover>td:last-child::after{border-color:var(--ink)}.tb tr.op>td:last-child::after{rotate:225deg;translate:0 .2rem}
-.ways,.mkw{color:var(--ink2);font-weight:var(--w-text)}
+.ways,.mkw{color:var(--ink2);font-weight:var(--w-text)}.tb thead .ways{font-size:var(--f-small);color:var(--ink)}
+.scr h1 .mk.w{text-decoration-color:var(--mkt);text-decoration-thickness:.085em}.scr h1 .mk.w:hover{color:var(--mkt-t)}
+.f12 dd small b{display:inline;font-size:inherit;color:var(--ink)}
 /* the small bars: place now (bar) and a month ago (upright mark); how far from the high; the room before the rule sells; a change either side of nothing */
 .k-place,.k-below,.k-room{white-space:nowrap}
 .k-place b,.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
