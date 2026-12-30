@@ -137,3 +137,16 @@
 .crowd>.rd{padding-block-start:var(--s4)}
 .ask .tbl+p,.ask .wide-t+p,.ask .wide-t+div{margin-block-start:var(--s3)}
 @media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}.ask>summary{grid-template-columns:var(--split);column-gap:var(--cgap);min-block-size:3.2rem;align-items:baseline;padding-block:.95rem .75rem}.ask>summary>span{grid-column:2;grid-row:1}.ask>summary::after{grid-column:2;grid-row:1;align-self:center;justify-self:end;margin-inline-end:.2rem}}
+/* the room before the nearest rule: the Dashboard's bar, under the rule line */
+.near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty{display:none}
+.near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
+.near1 u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
+.near1 span{padding-block-start:.12em}
+.twotab{display:grid;gap:0 4rem}@media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:24em){.twotab thead th{white-space:normal;vertical-align:bottom}}
+/* a phone gets the same parts closer together */
+@media (max-width:47.99em){#own .part,#profit .part,#paid .part,#owners .part{margin-block-start:var(--s7)}#own .part:first-child,#profit .part:first-child,#paid .part:first-child,#owners .part:first-child{margin-block-start:0}}
+@media (max-width:47.99em){#own{padding-block-end:var(--s6)}#paid,#money,#owners{padding-block:var(--s7) var(--s6)}}
+
+/* by night the ground is nearly as dark as the page: its edge gets a line, for that is where the test sells */
+.rim{fill:none;stroke:none}@media (prefers-color-scheme:dark){.rim{stroke:var(--ink2);stroke-width:1.2}}
