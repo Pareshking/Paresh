@@ -4,7 +4,12 @@ S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/';W=S+'work/market
 M=pd.read_parquet(W+'mem_nifty_total_market.parquet');M.index=pd.to_datetime(M.index);M5=pd.read_parquet(W+'mem_nifty_500.parquet');M5.index=pd.to_datetime(M5.index)
 P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);P.index=pd.to_datetime(P.index);P=P.loc['2019-01-01':]
 cl=pd.read_csv(D+'lists/classification.csv').drop_duplicates('Symbol').set_index('Symbol');R=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')
-AL={'HEG':'HEGAM','ICICIPRULI':'ICICILIFE','MAHSCOOTER':'BAJAJNIV'};back={v:k for k,v in AL.items()}
+sy=pd.read_csv('/home/user/Paresh/data/reference/nse/symbolchange.csv',encoding='latin1',skipinitialspace=True);sy.columns=['name','old','new','day'];sy['day']=pd.to_datetime(sy.day.str.strip(),format='%d-%b-%Y');sy=sy[sy.day>='2021-10-29'];AL={}
+for x in sorted(set(sy.old)&(set(M.columns)|set(M5.columns))):  # every company whose code changed, followed link by link to today's code
+    y=x
+    while (sy.old==y).any(): y=sy.new[sy.old==y].iloc[-1]
+    AL[x]=y
+print('changed codes',AL);back={v:k for k,v in AL.items()}
 fine={'SUDEEPPHRM':'Chemicals & Petrochemicals','CMPDI':'Commercial Services & Supplies'}
 def lab(c,col):
     for x in (c,AL.get(c),back.get(c)):  # the exchange's own list first (the ranking file's column), then the older file
@@ -25,7 +30,7 @@ for n,a,b in (('1',m1,N),('3',m3,N),('6',m6,N),('12',y1,N),('p6',pd.Timestamp('2
     for k,L in LB.items():
         for g,q in r.groupby(L.reindex(r.index)): put(k,g,'lead'+n,float(q.median()-r.median()));put(k,g,'own'+n,float(q.median()));put(k,g,'n'+n,len(q))
         if n=='12':
-            for g,q in r.groupby(L.reindex(r.index)): put(k,g,'yr',sorted(round(float(x),1) for x in q))
+            for g,q in r.groupby(L.reindex(r.index)): put(k,g,'yr',sorted(round(float(x),4) for x in q))
 # the 200-day average by the record's own code, not by a copy of it (src/engine/exit_watch.py, with_exit_average): prices to the day, against the last close
 import sys;sys.path.insert(0,'/home/user/Paresh')
 from src.engine.exit_watch import with_exit_average

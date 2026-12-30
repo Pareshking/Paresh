@@ -6,7 +6,7 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | # | What | Pages |
 |---|---|---|
 | 1 | "Once lost more than a third" stands on the Dashboard; the Guide's approved sentence says 37% since October 2021 and 67% since July 1999 (S378). Same words on both: ask the user | Dashboard, Guide, Backtest |
-| 2 | Sector names: "Financial Services", "Everyday consumer goods" on the Dashboard; "Finance", "Everyday goods" on Sectors. The Dashboard's are taken | Sectors, Market, Portfolio, Screener, Stock page |
+| 2 | Sector names: one short set on every page, as six pages already have it: "Finance", "Everyday goods", "Household goods", "Oil and gas", "Property", "Technology". The Dashboard ("Financial Services", "Everyday consumer goods", "Consumer Durables") follows, with its next build | Dashboard; Actions, Portfolio, Backtest to be looked at |
 | 3 | A member that changed its code (Gujarat Gas, now Gujarat Energy) fell out of Sectors' counts. Sixteen members since 24 December 2025 | every page that counts "a year ago" |
 | 4 | "Stuck" free the next day: 32 of 100 (one price all day), 68 (closed at the limit but moved), 66 (all together, not to be used) | Market, Stock page, Portfolio, Actions, Watchlist, Guide |
 | 5 | The random lists: "better than 62 of every 100" never without "from 2022 to 2025 together fewer than 1 in 100" (old selling rule). January's rules by period: S381 | Portfolio, Backtest, Dashboard |

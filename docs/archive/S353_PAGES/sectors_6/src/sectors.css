@@ -72,3 +72,6 @@
   .se .fx>div{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 }
 @media (max-width:22.4em){.se .nm small em{font-stretch:80%}.lh,.se>summary{grid-template-columns:7.4rem minmax(0,1fr) 3.7rem .7rem;gap:0 .35rem}.lhead .chips span,.four span{font-stretch:86%;padding-inline:.45rem}.sp th,.sp td,#youngt th,#youngt td,.kns th,.kns td,.ixl th,.ixl td,.ten th,.ten td{font-stretch:84%}.sp td,.sp thead th,#youngt td,#youngt thead th{padding-inline-start:.25rem}#youngt td{font-size:var(--f-small)}}
+@media (max-width:47.99em){.listb[data-q=one] .nm .wh{display:none}.ll tbody th button{font-stretch:88%}}
+/* a word that picks its sector in the picture above it */
+.wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

@@ -3,14 +3,14 @@
  <div class="lead-band"><div class="wrap">
   <p class="kick"><b>Sectors</b> <span>750 companies; the 18 sectors with ten or more are ranked, by the middle company of each. Prices without dividends.</span></p>
   <h1 id="h1" data-src="S1">Over six months healthcare led, then automobiles. Construction came last.</h1>
-  <p class="intro" data-src="S1"><b>The middle healthcare company rose 13.5% in six months; the middle one of all 750 fell 8.5%.</b> <span data-t="both"></span></p>
+  <p class="intro" data-src="S1"><b data-t="first"></b> <span data-t="both"></span></p>
  </div></div>
  <div class="wrap" id="first">
   <div class="mapb" id="map" data-src="S1 S2">
    <div class="mapw"><h2 class="big2">Ahead or behind, and how many of its companies are above their average: now and on 23 November</h2>
     <div class="choose"><label for="pick">Pick a sector</label><select id="pick"></select></div>
     <div class="turns" id="told"></div>
-    <p class="say one2"><b>Ahead can still mean down.</b> <span data-t="rose"></span> <span class="wide" data-t="more"></span></p></div>
+    <p class="say one2"><span data-t="down"></span> <span data-t="rose"></span> <span class="wide" data-t="more"></span></p></div>
    <figure id="c-map" class="viz"></figure>
    <p class="say under2" data-t="good"></p>
   </div>
@@ -21,16 +21,16 @@
     <div class="fine turns" id="qsay"></div></div>
    <div class="lh num" id="lh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="lt"></span><span class="fh2"></span><span></span></div>
    <div id="rows" data-src="S1 S2 S3 S4"></div>
-   <p class="fine foot1"><b>Ahead: 6 months and 1:</b> ahead of the middle one of all 750 over six months and over the last month, by one full point or more in each. It describes; it does not say who leads next. <span class="wide">The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out. </span><a href="../portfolio_page/portfolio.html">The sectors of the model’s 20: Portfolio</a></p>
+   <p class="fine foot1"><b>Ahead: 6 months and 1:</b> ahead of the middle one of all 750 over six months and over the last month, by one full point or more in each, before rounding. It describes; it does not say who leads next. <span class="wide">The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out. </span><a href="../portfolio_page/portfolio.html">The sectors of the model’s 20: Portfolio</a></p>
   </div>
- <div class="part" id="giant" data-src="S3"><p class="q asked">A whole sector, or one company?</p><h2 class="big2">Construction lost 7% this year; without Larsen &amp; Toubro, 25%</h2>
+ <div class="part" id="giant" data-src="S3"><p class="q asked">A whole sector, or one company?</p><h2 class="big2" data-t="giant"></h2>
   <p class="say one" data-t="bigs"></p>
   <figure id="c-one" class="viz pic"></figure>
   <p class="say wide" data-t="alike"></p>
   <p class="fine">2026 to 24 December, prices without dividends.<span class="wide"> A sector here is the full market value of its companies, each a member on 31 December 2025; it is not the exchange’s index.</span></p></div>
- <details class="qa" id="lift" data-src="S6"><summary><b>Who did the lifting since 30 September?</b><span>Finance: 3.5 of the Total Market’s 6.3 points, with 29% of its weight. HDFC Bank and ICICI Bank alone 2.1.</span></summary><div>
-  <p class="say">The middle finance company fell 2.9% in the same weeks: two large banks carried the sector.</p><figure id="c-lift" class="viz"></figure>
-  <p class="fine">Points of the Total Market from 30 September to 24 December, by our own weights, not the exchange’s: our parts add up to 6.3, the index itself rose 6.6%.</p></div></details>
+ <details class="qa" id="lift" data-src="S6"><summary><b>Who did the lifting since 30 September?</b><span data-t="liftsum"></span></summary><div>
+  <p class="say" data-t="liftmid"></p><figure id="c-lift" class="viz"></figure>
+  <p class="fine">Points of the Total Market from 30 September to 24 December, by our own weights, not the exchange’s: <span data-t="liftsay"></span>.</p></div></details>
  </div>
 </section>
 <aside class="stop" aria-label="End of the first part"><div class="wrap"><p><b>That is where the sectors stand.</b></p><a class="on-link" href="#share">Is it my share? <svg class="ic"><use href="#i-down"/></svg></a></div></aside>
@@ -39,11 +39,11 @@
   <p class="say one">The same loss means different things: down 15% over the year is among the worst in healthcare, and better than most in construction.</p>
   <div class="pic stack"><div class="dial"><output id="mv" for="mr">−15%</output><input id="mr" type="range" min="-60" max="60" step="1" value="-15" aria-label="My share’s change over the year, in percent"><span></span><span class="fine">Move it to your share’s change over the last twelve months.</span></div>
    <figure id="c-share" class="viz"></figure>
-   <p class="sure"><b>How sure?</b> The sector explains about one eighth of the differences between the shares: 746 companies over one year, luck taken out.<span class="wide"> In the years since 2011 it was between 3 and 24 of 100, usually 14.</span></p></div></div>
+   <p class="sure"><b>How sure?</b> The sector explains about one eighth of the differences between the shares: <span data-t="n12"></span> companies over one year, luck taken out.<span class="wide"> In the years since 2011 it was between 3 and 24 of 100, usually 14.</span></p></div></div>
 </div></section>
 <section id="profit" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h3"><div class="wrap">
- <div class="part" id="earn" data-src="S9 S12"><p class="q asked">Do profits explain it?</p><h2 id="h3" class="big2">Since September 2024 most companies earn more in every sector counted; prices rose in two</h2>
-  <p class="say one">Counted from the market’s record of 26 September 2024. The middle company’s price rose only in healthcare and in metals and mining.</p>
+ <div class="part" id="earn" data-src="S9 S12"><p class="q asked">Do profits explain it?</p><h2 id="h3" class="big2">Since September 2024 most companies earn more in every sector counted; <span data-t="rosein"></span></h2>
+  <p class="say one">Counted from the market’s record of 26 September 2024. <span data-t="rosewho"></span></p>
   <figure id="c-prof" class="viz pic"></figure>
   <p class="say" data-t="year"></p>
   <p class="fine">The Nifty Total Market on the record day.<span class="wide"> Price: the middle one of all its companies in the sector.</span> Profit: the middle one of those with a profit then<span class="wide">, last four quarters to September 2026 against the four to June 2024</span>, without other income and after tax<span class="wide">; banks and lenders as reported. Media had too few</span>.</p></div>
@@ -55,16 +55,16 @@
   <p class="sure"><b>How sure?</b> Eleven half-years in each part are few. Bought as a sector index, a lead was no better than a coin toss.</p></div>
  <details class="qa" id="months"><summary><b>Month by month</b><span>Each sector against the middle one of all 750, twelve whole months and December so far.</span></summary><div><figure id="c-mon" class="viz"></figure>
   <p class="fine">The middle company of each sector less the middle one of all 750, with the members of each month’s first day. The months are not added up: adding months is not a year.</p></div></details>
- <details class="qa" id="falls" data-src="S7"><summary><b>Falls: how deep, how long?</b><span>State-owned banks fell 75% and needed 94 months for a new high; the Nifty 500 38% and 27 months, all since February 2012.</span></summary><div>
+ <details class="qa" id="falls" data-src="S7"><summary><b>Falls: how deep, how long?</b><span data-t="fallsum"></span></summary><div>
   <div class="two"><div class="group"><h3 class="h4">The deepest fall and the longest wait for a new high</h3><p class="fine">The exchange’s sector indices since 21 February 2012; the crash of 2008 is not in it. Four began later and stand apart, each with its first month: they have not seen the earlier falls.</p><figure id="c-deep" class="viz"></figure></div>
-  <div class="stack2"><div class="group" data-src="S11"><h3 class="h4">Down 40%: what came next</h3><p class="fine">16 cases in only five bad spells. The usual one then fell another 21%. A year later 11 of 14 stood higher; after three years only 7 of 14 were ahead of the Nifty 500.</p><figure id="c-forty" class="viz"></figure></div>
-  <div class="group" data-src="S8"><h3 class="h4">Which held up when the market fell?</h3><p class="fine">Medicines and technology fell less in 12 of 14 falls of the Nifty 500 of 10% or more, property in none. In the rises between they mostly trailed.</p><figure id="c-held" class="viz"></figure></div></div></div>
+  <div class="stack2"><div class="group" data-src="S11"><h3 class="h4">Down 40%: what came next</h3><p class="fine" data-t="forty"></p><figure id="c-forty" class="viz"></figure></div>
+  <div class="group" data-src="S8"><h3 class="h4">Which held up when the market fell?</h3><p class="fine" data-t="held"></p><figure id="c-held" class="viz"></figure></div></div></div>
   <p class="fine">Past falls only, no advice. Banks, private and state-owned banks overlap. A wait still open can grow longer.</p></div></details>
  <details class="qa" id="how"><summary><b>How to read this page, and what is too young</b><span data-t="young"></span></summary><div>
   <div class="two"><div class="group"><h3 class="h4">Sector indices younger than twelve months</h3><div id="youngt"></div><p class="fine">Their past from before the first day was worked out afterwards and is not shown.</p></div>
-  <div class="group"><h3 class="h4">How it is counted</h3><dl class="fx"><div><dt>Strength</dt><dd>The change of a sector’s middle company less the change of the middle one of all 750, in points.</dd></div><div><dt>Middle company</dt><dd>Half of the companies did better, half worse. One giant cannot pull it.</dd></div><div><dt>Breadth</dt><dd>Companies above their own 200-day average; recent days count more. Seven with fewer than 160 closes are left out.</dd></div><div><dt>Fewer than ten companies</dt><dd>Shown, but not ranked: one company moves the middle.</dd></div><div><dt>Place</dt><dd>Among all 750 by the model’s score, which adds up steady rises over 1 to 12 months.</dd></div><div><dt>Sector, industry</dt><dd>The exchange’s own list, by today’s label.</dd></div></dl></div>
-  <div class="group onph"><h3 class="h4">More on each picture</h3><dl class="fx"><div><dt>The list</dt><dd>The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out.</dd></div><div><dt>The map</dt><dd>The way from 23 November is drawn for the sector you pick and the three that moved most. <span data-t="more"></span></dd></div><div><dt>A whole sector</dt><dd>The full market value of its companies, each a member on 31 December 2025; it is not the exchange’s index. <span data-t="alike"></span></dd></div><div><dt>My share</dt><dd>In the years since 2011 the sector explained between 3 and 24 of 100, usually 14.</dd></div><div><dt>Profits</dt><dd>Price: the middle one of all companies of the sector. Profit: last four quarters to September 2026 against the four to June 2024; banks and lenders as reported. Where companies with a loss then would move the middle by more than ten points, or fewer than ten had a profit, the count stands. Media had too few.</dd></div></dl></div></div></div></details>
+  <div class="group"><h3 class="h4">How it is counted</h3><dl class="fx"><div><dt>Strength, or lead</dt><dd>The change of a sector’s middle company less the change of the middle one of all 750, in points.</dd></div><div><dt>Middle company</dt><dd>Half of the companies did better, half worse. One giant cannot pull it.</dd></div><div><dt>Breadth</dt><dd>Companies above their own 200-day average; recent days count more. <span data-t="left160"></span> with fewer than 160 closes are left out.</dd></div><div><dt>Fewer than ten companies</dt><dd>Shown, but not ranked: one company moves the middle.</dd></div><div><dt>Place</dt><dd>Among all 750 by the model’s score, which adds up steady rises over 1 to 12 months.</dd></div><div><dt>Sector, industry</dt><dd>The exchange’s own list, by today’s label.</dd></div></dl></div>
+  <div class="group onph"><h3 class="h4">More on each picture</h3><dl class="fx"><div><dt>The list</dt><dd>The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out.</dd></div><div><dt>The map</dt><dd data-t="more"></dd></div><div><dt>A whole sector</dt><dd>The full market value of its companies, each a member on 31 December 2025; it is not the exchange’s index. <span data-t="alike"></span></dd></div><div><dt>My share</dt><dd>In the years since 2011 the sector explained between 3 and 24 of 100, usually 14.</dd></div><div><dt>Profits</dt><dd>Price: the middle one of all companies of the sector. Profit: last four quarters to September 2026 against the four to June 2024; banks and lenders as reported. Where companies with a loss then would move the middle by more than ten points, or fewer than ten had a profit, the count stands. Media had too few.</dd></div></dl></div></div></div></details>
  <p class="sure last"><b>What this page cannot answer:</b> why a sector moved. Orders, selling prices and government rules are not in our files.</p>
  <p class="out"><a href="../indices_page/indices.html">Every index, with its price to profit: Indices <svg class="ic"><use href="#i-right"/></svg></a><a href="../market_page_2/market.html">How the whole market does: Market <svg class="ic"><use href="#i-right"/></svg></a></p>
 </div></section>
-<!--AGES--><tr><th scope="row">Prices, averages, places</th><td>24 December 2026</td></tr><tr><th scope="row">“A month ago”</th><td>23 November 2026</td></tr><tr><th scope="row">Three, six, twelve months</th><td>From 24 September and 24 June 2026, 24 December 2025</td></tr><tr><th scope="row">“This year”</th><td>From 31 December 2025</td></tr><tr><th scope="row">Company profits</th><td>Quarters to 30 September 2026</td></tr><tr><th scope="row">Dividends</th><td>Left out everywhere</td></tr><tr><th scope="row">Past of an index</th><td>From its first public day only</td></tr>
+<!--AGES--><tr><th scope="row">Prices, averages, places</th><td>24 December 2026</td></tr><tr><th scope="row">“A month ago”</th><td>23 November 2026</td></tr><tr><th scope="row">Three, six, twelve months</th><td>From 24 September and 24 June 2026, 24 December 2025</td></tr><tr><th scope="row">The year 2026</th><td>From 31 December 2025</td></tr><tr><th scope="row">Company profits</th><td>Quarters to 30 September 2026</td></tr><tr><th scope="row">Dividends</th><td>Left out everywhere</td></tr><tr><th scope="row">Past of an index</th><td>From its first public day only</td></tr>
