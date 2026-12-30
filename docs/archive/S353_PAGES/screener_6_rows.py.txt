@@ -49,6 +49,16 @@ for q in R:
     if q['times_why'] in('loss','fewer than four quarters'):m.append('a loss over the last four quarters' if q['times_why']=='loss' else 'fewer than four quarters filed')
     if q['loss_without_other']:m.append('without other income it made a loss')
     q['marks']=m
+# the same price over the profit without other income, as the stock page counts it (133 beside 127 for Sai Life): the filed profit a share of each quarter, less its other income
+QX=pd.read_csv(B+'data/companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end'],keep='last').set_index(['symbol','quarter_end']);XV=pd.read_parquet(B+'work/profit_rule/profit_v2b.parquet');Q4=pd.to_datetime(['2025-12-31','2026-03-31','2026-06-30','2026-09-30'])
+for q in R:
+    q['timesx']=None
+    if q['times'] is None or q['s'] not in XV:continue
+    e=[QX['eps'].get((q['s'],k)) for k in Q4];n=[QX['net_profit'].get((q['s'],k)) for k in Q4];v=[XV[q['s']].get(k) for k in Q4]
+    if any(z is None or pd.isna(z) for z in e+n+v) or 0 in n:continue
+    x=sum(a*c/b for a,b,c in zip(e,n,v))
+    if x>0 and sum(e)>0 and not q['loss_without_other']:k=q['close']/(q['times']*sum(e));q['timesx']=num(q['close']/x if abs(k-1)<.03 else q['times']*sum(e)/x)   # after a split the filed profit a share is of the old number
+z=[q['timesx']/q['times'] for q in R if q['timesx']];print('times without other income',len(z),'of',sum(q['times'] is not None for q in R),'middle ratio',round(float(np.median(z)),3),{q['s']:(q['times'],q['timesx']) for q in R if q['s'] in('SAILIFE','ITC','BOSCHLTD','DIVISLAB','RELIANCE')},'over a fifth more',sum(k>1.2 for k in z),'less',sum(k<.98 for k in z))
 print('marked',sum(bool(q['marks']) for q in R),'in the best 100',sum(bool(q['marks']) and q['place']<=100 for q in R),'pass',sum(q['pp'] is not None for q in R),'held',sum(q['held'] for q in R),'changes by itself',sum(q['below20'] is not None for q in R))
 print(Counter(m.split('%')[-1].strip() if '%' in m else m for q in R for m in q['marks']).most_common())
 CL=pd.read_csv(B+'data/lists/classification.csv').set_index('Symbol').Sector;SH={}
@@ -61,8 +71,10 @@ def short(name):
     return name
 def other(d,key):
     p=places(d);out=[]
-    # a share the list holds keeps a place among those that pass, though it no longer passes: the site's rule, equal to its own count for all 212 of the 750
-    k=d[buy(d)|d.index.isin(held.get(key,set()))].sort_values('Rank');keep={s:i+1 for i,s in enumerate(k.index)}
+    # a share the list holds keeps a place among those that pass while it stands within 20% of its high and above its 50- or its 200-day average, though it could not be
+    # bought (exit_watch.qualified_ranks). The morning's version kept every held share a place, also one past 20%: 105 and 268 in place of 102 and 267 (S371, second reading)
+    hold=d.index.isin(held.get(key,set()))&d['Near 52W High'].astype(bool)&(d['CMP'].astype(float)>E200.reindex(d.index))
+    k=d[buy(d)|hold].sort_values('Rank');keep={s:i+1 for i,s in enumerate(k.index)}
     for s,x in d.sort_values('Rank').iterrows():
         a=have.get(s);sl=[QR['sales'].get((s,e)) for e in(E1,E0)];pr=[X[s].get(e) if s in X.columns else None for e in(E1,E0)];gr=lambda v:num((v[0]/v[1]-1)*100) if all(k is not None and pd.notna(k) for k in v) and v[1]>0 and v[0]>0 else None
         o=dict(s=s,n=a['n'] if a else short(x['Company Name']),sec=a['sec'] if a else SH.get(CL.get(s),CL.get(s)),size=a['size'] if a else 'Outside the 750',place=int(x['Rank']),before=None if pd.isna(x['Rank (-1M)']) else int(x['Rank (-1M)']),c1=num(x['1M Return']*100),c6=num(x['6M Return']*100),c12=num(x['12M Return']*100),below=num(x['% High']),day=num(DAY.get(s)),traded=num(V.get(s)),close=num(x['CMP'],2),value=None if pd.isna(x['Market Cap (Cr)']) else int(x['Market Cap (Cr)']),passes=bool(p.get(s)),sales=gr(sl),profit=gr(pr),held=s in held.get(key,set()))
