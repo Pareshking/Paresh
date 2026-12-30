@@ -144,7 +144,7 @@ The shorter drill ("Shorter drill OK", 29 Dec) left out six things the Dashboard
 | Market | [30 Dec](archive/S353_PAGES/final_round/market_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/market_critic.md), [repaired](archive/S353_PAGES/final_round/market_repaired.md) | | | | |
 | Portfolio | [30 Dec](archive/S353_PAGES/final_round/portfolio_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/portfolio_critic.md), [repaired](archive/S353_PAGES/final_round/portfolio_repaired.md) | | | | |
 | Actions | [30 Dec](archive/S353_PAGES/final_round/actions_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/actions_critic.md), [repaired](archive/S353_PAGES/final_round/actions_repaired.md) | | | | |
-| Indices | | | | | | |
+| Indices | [30 Dec](archive/S353_PAGES/final_round/indices_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/indices_critic.md), [repaired](archive/S353_PAGES/final_round/indices_repaired.md) | | | | |
 | Sectors | [30 Dec](archive/S353_PAGES/final_round/sectors_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/sectors_critic.md), [repaired](archive/S353_PAGES/final_round/sectors_repaired.md) | | | | |
 | Stock page | [30 Dec](archive/S353_PAGES/final_round/stock_statistician.md) | [30 Dec](archive/S353_PAGES/final_round/stock_critic.md), [repaired](archive/S353_PAGES/final_round/stock_repaired.md) | | | | |
 

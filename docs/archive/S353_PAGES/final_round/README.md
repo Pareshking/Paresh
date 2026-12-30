@@ -23,6 +23,7 @@ Per page: a new statistician reads every state (`<page>_statistician.md`), a new
 | Actions | On quiet evenings "none" and Sigma are said more than once; on the phone the leavers go out at the top while the arrow points down |
 | Sectors | Wording "ahead: 6 months and 1"; healthcare and medicine both show 20%; one thing told twice; no link from a company to its page |
 | Portfolio | October's fall is told three times: join them? On the computer "Large sectors it does not hold" stands beside a fold of nearly the same name |
+| Indices | One line on what each index holds: our data has none, it would have to be written. The approved heading "Half of them did" now reads "Twelve of 24 did, four of them by a tenth of a point a year": keep it? Ten or more jumps in profit now mean "no comparison" |
 | Market | On the phone: "The index hides it: the 250 small +7.1%, their middle share −11.2%" back under "In 2026 only the Nifty 100's shares held up"? One more line on the first screen, "The Nifty 50 has set one since, on 2 January 2026"? The strip of years above the picture it changes? |
 | Stock page | A heading for years; ITC's 2017 label over one year; the words "8.4 crore shares"; the second sentence of the fold; the sums of part 4 told four times |
 

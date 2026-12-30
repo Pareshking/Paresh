@@ -73,7 +73,7 @@ while i < len(ds):      # from a high, the first close 10% below it; then the lo
         j += 1
     falls.append((ds[h], ds[l])); i = j
 out['falls'] = falls
-out['less'] = {n: sum(rows[k][b][0] / rows[k][a][0] > tm[b] / tm[a] for a, b in falls) for n, k in (('Momentum', 'nifty200_momentum_30'), ('Quality', 'nifty200_quality_30'), ('Low volatility', 'nifty_low_volatility_50'), ('Value', 'nifty500_value_50'))}
+out['less'] = {n: sum(rows[k][b][0] / rows[k][a][0] > tm[b] / tm[a] for a, b in falls) for n, k in (('Momentum', 'nifty200_momentum_30'), ('Quality', 'nifty200_quality_30'), ('Low volatility', 'nifty100_low_volatility_30'), ('Value', 'nifty500_value_50'))}
 out['like'] = {}; yd = [d for d in SES if d >= '2025-12-24']
 for k, v in rows.items():
     xy = [(v[b][0] / v[a][0] - 1, tm[b] / tm[a] - 1) for a, b in zip(yd, yd[1:]) if a in v and b in v and v[a][0] and v[b][0] and a in tm and b in tm]
@@ -81,9 +81,29 @@ for k, v in rows.items():
     mx, my = sum(x for x, _ in xy) / len(xy), sum(y for _, y in xy) / len(xy)
     out['like'][k] = sum((x - mx) * (y - my) for x, y in xy) / (sum((x - mx) ** 2 for x, _ in xy) * sum((y - my) ** 2 for _, y in xy)) ** .5
 print('falls of the Total Market', falls, 'fell less', out['less'], 'alike', len(out['like']))
-# profit growth, by plain loops over the companies; two renamed companies followed
+# price to profit of every index with 740 days or more since April 2021: how many of its own days were cheaper and dearer; days with a jump of its profit by a quarter; the last day its companies changed (a tenth of profit, and 3% of book value or dividends)
+out['place'], out['mark'] = {}, {}
+for k, v in rows.items():
+    ds = sorted(d for d in v if '2021-04-01' <= d <= NOW and v[d][1] and v[d][0])
+    if not ds: continue
+    n, sw = 0, None
+    for a, b in zip(ds, ds[1:]):
+        if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days > 31: continue
+        g = (v[b][0] / v[b][1]) / (v[a][0] / v[a][1])
+        n += g >= 1.25 or g <= .75
+        if b > base[3] and (g > 2.718281828 ** .1 or g < 2.718281828 ** -.1):
+            side = [abs(v[b][0] * f(v[b]) / (v[a][0] * f(v[a])) - 1) for f in (lambda r: 1 / r[2] if r[2] else 0, lambda r: r[3] or 0) if f(v[a]) and f(v[b])]
+            if side and max(side) >= .03: sw = b
+    if n or sw: out['mark'][k] = [sw, n]
+    if k in out['use'] and v[NOW][1]:
+        p = [v[d][1] for d in ds]; out['place'][k] = [sum(x < v[NOW][1] for x in p), sum(x > v[NOW][1] for x in p), len(p), ds[0]]
+# profit growth, by plain loops over the companies; every code changed since October 2021 followed to today's
 P = {r['quarter_end'].isoformat()[:10] if hasattr(r['quarter_end'], 'isoformat') else str(r['quarter_end'])[:10]: r for r in pq.read_table(S + 'work/profit_rule/profit_v2b.parquet').to_pylist()}
 QS = sorted(P); AL = {a: b['new_symbol'] for a, b in json.load(open(D + 'lists/index_membership_history.json'))['aliases'].items()}
+with open('/home/user/Paresh/data/reference/nse/symbolchange.csv') as f:
+    for r in sorted(csv.DictReader(f), key=lambda r: dt.datetime.strptime(r['EFFECTIVE DATE'].strip(), '%d-%b-%Y')):
+        if dt.datetime.strptime(r['EFFECTIVE DATE'].strip(), '%d-%b-%Y').year >= 2021: AL[r['OLD SYMBOL'].strip()] = r['NEW SYMBOL'].strip()
+def last(c, n=0): return last(AL[c], n + 1) if c in AL and n < 5 and AL[c] != c else c
 with open(D + 'lists/classification.csv') as f:
     SEC = {r['Symbol']: r['Sector'] for r in csv.DictReader(f)}
 out['ern'] = {}
@@ -94,7 +114,7 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Marke
         d = QS[i]; m = M[max(x for x in M if x <= d)]; now = old = 0; g = []
         for c, on in m.items():
             if c == ix or not on or (d in ('2025-09-30', '2025-12-31', '2026-09-30') and c in ('TMPV', 'TMCV', 'TATAMOTORS')): continue
-            c = AL.get(c, c); x, y = P[d].get(c), P[QS[i - 4]].get(c)
+            c = last(c); x, y = P[d].get(c), P[QS[i - 4]].get(c)
             if x is None or y is None or x != x or y != y: continue
             now += x; old += y
             if y > 0: g.append((x / y - 1) * 100)
