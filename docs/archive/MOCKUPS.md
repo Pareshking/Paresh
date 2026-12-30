@@ -2,7 +2,7 @@
 
 User, 30 Dec 2026: "save all the mockups on GitHub for future references also for all the pages", and "Not the old one, currently what we are designing". So this holds the panel's designs since 28 December, not the November ones.
 
-**To see a page here:** the pictures below; "whole page" opens it from top to bottom. **To use it** (touch the charts, open the folds): download its HTML file and open it in a browser; GitHub itself shows such a file as code.
+**To see a page here:** the pictures below; "whole page" opens it from top to bottom. **To use it** (touch the charts, open the folds): open its HTML file here and put `https://htmlpreview.github.io/?` before the address (tried 30 December), or download the file and open it in a browser. GitHub itself shows such a file as code.
 Every page is one file that needs nothing else. Its figures are those of the closes named on it (24 to 29 December 2026), never live ones. A drawing is not the site: nothing here is built before the freeze ends ([steps and dates](../PAGE_MOVES.md)).
 
 | Page | Samples | The page itself | State, 30 December |
