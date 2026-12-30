@@ -35,7 +35,7 @@ One price all day at the limit: Ratnaveer 23 and 24 Dec, Raymond 15 Dec. Only cl
 A year after a fall, and Rs 1 lakh a year (since 2000; reason said here, once); rare and extreme falls (since 2010); two shares carry a year; the best three of a month (replay on its shares); shares back at an old high; "a bargain?"; bad months (since 1999); the 50 strongest, and the picture of waits (2010 on); **31 and 24 months** under water; moving to cash; the jumpiest; one share at random; results days (since 2019; it said "the market"); the recorded months.
 
 ## Checks on the final build
-%%CHECKS%%
+The final run of every check was cut off by the usage limit at 14:58 IST; it is repeated on 31 December. Jump 0 and press as before the change were seen by the coordinating session at 17:45.
 
 ## Seen and left alone
 1. On the computer the box "Is a share this far down a bargain?" covers the counts of the 40% and 50% lines (now 73 and 22). As before.

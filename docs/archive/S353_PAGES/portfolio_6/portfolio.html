@@ -699,7 +699,7 @@ th:first-child>.sort{justify-content:flex-start}
   <div class="wrap only-tm">
     <div class="new" id="new" hidden><div class="words"><p><span class="ex">Example</span></p><h2 class="h3">What is new in the first days of January, and what still waits</h2></div><ul class="waits">
       <li><b>December is finished.</b> <span>It was recorded on 1 January and does not change any more. Three live months stand beside each other, October to December.</span></li>
-      <li><b>The first list under the new selling rule.</b> <span>Ranked at the close of 30 December, bought at the close of 31 December. Its shares, their sectors and how fast they could be sold stand below as soon as the closes of the first trading day are checked.</span></li>
+      <li><b>The first list under the new selling rule.</b> <span>Ranked at the close of 30 December, bought at the close of 31 December. Its shares, their sectors and how fast they could be sold stand below as soon as the closes of the first two trading days are checked.</span></li>
       <li><b>Who did the work.</b> <span>Waits for the prices of all shares of December.</span></li>
       <li><b>A whole live year.</b> <span>Waits until October 2027.</span></li></ul></div>
     <p class="real" id="newreal" hidden><b>From here on the figures are the real ones,</b> of 24 December 2026.</p>
@@ -1113,7 +1113,7 @@ function hold(){
   const t0=dt('2026-03-01'),t1=dt('2026-12-24'),lv=dt('2026-09-30'),pr=v=>inr(v,v<1000?2:0);
   const no=r=>r.k===dayHold;
   const read=i=>{const r=A[i];if(no(r))return{h:r.n+', '+r.s,r:[[null,pr(r.p),'paid '+day(r.d)],[null,'no price','of 24\u00a0Dec yet']]};return{h:r.n+', '+r.s+(past&&!i?', '+past.t:''),r:[[null,pr(r.p),'paid '+day(r.d)],[null,pr(r.c),'on 24\u00a0Dec'],[null,sg(r.g),'since bought'],...(r.a!=null?[[YO,sg(r.a),'to 30\u00a0Sep','hat'],[YO,sg(r.b),'since then','ful']]:[])]}};
-  fr('c-hold',{n:20,near:true,read:'Read the 20 shares one by one',label:'The 20 shares, each from the day it was bought to 24 December. '+A.map(r=>`${r.n}: bought ${day(r.d)}, ${sg(r.g)}, ${r.w}% of the money, ${sg(r.t)} on 24 December`).join('; ')+'.',
+  fr('c-hold',{n:20,near:true,read:'Read the 20 shares one by one',label:'The 20 shares, each from the day it was bought to 24 December. '+A.map(r=>`${r.n}: bought ${day(r.d)}, ${no(r)?`no price of 24 December yet, ${r.w}% of the money`:`${sg(r.g)}, ${r.w}% of the money, ${sg(r.t)} on 24 December`}`).join('; ')+'.',
     rest:read(0),tip:read,how:'a bar runs from the purchase to 24 December. Hatched: worked out. Solid: live. Touch a share for both parts of its change. The two parts multiply, they do not add.',
     table:{head:['Share','Sector','Bought on','Price paid','Close of 24 Dec','Change since','To 30 Sep','Since then','Part of the money','On 24 Dec'],rows:A.map(r=>[r.n,r.s,day(r.d),inr(r.p,2),no(r)?'no price yet':inr(r.c,2),no(r)?NA:sg(r.g),r.a==null?NA:sg(r.a),r.a==null?NA:sg(r.b),r.w.toFixed(1)+'%',no(r)?NA:sg(r.t)])},
     draw(w,g){const q=inks(),md=w<1000,sm=w<620,rh=sm?46:30,ex=past&&w<1000?26:0,t=sm?40:42,l=sm?g:270,cw=sm?[60,45,50]:md?[74,64,70]:[88,84,84,92,72,72],R=cw.reduce((a,b)=>a+b,0)+g,x=d=>l+(w-l-R-(sm?6:10))*(d-t0)/(t1-t0),h=t+20*rh+ex+6,Yi=i=>t+i*rh+(i?ex:0),cx=k=>w-g-cw.slice(k+1).reduce((a,b)=>a+b,0);let s=q.defs;
@@ -1132,11 +1132,11 @@ function hold(){
       return{h,svg:s+CUR,pts:A.map((r,i)=>[w/2,Yi(i)+rh/2+(i?0:ex/2)]),top:t,bot:h,cur:i=>rim(sm?g-6:-4,Yi(i)+1,w-(sm?2*g-12:-6),rh-1+(i?0:ex))}}});
 }
 /* every column of the 20, sortable; a tap on a head sorts, a second tap turns it round */
-const C19=[['Share',0,r=>nm(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]===0?'0%':sg(r[17])],['Above its 200-day average',16,r=>sg(r[16])],['Place now',20,r=>r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On 24 Dec',11,r=>sg(r[11])],['Bought',4,r=>day(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of 24 Dec',7,r=>r[7]==null?'no price yet':inr(r[7],2)],['of it to 30 Sep',9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since 1 Dec or purchase',15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>sec(r[2]),'t'],['Size group',3,r=>r[3],'t'],['Place a month ago',19,r=>r[19]??'did not pass'],['Place three months ago',18,r=>r[18]??'did not pass']];
+const C19=[['Share',0,r=>nm(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:r[17]===0?'0%':sg(r[17])],['Above its 200-day average',16,r=>sg(r[16])],['Place now',20,r=>r[1]===dayHold?NA:r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On 24 Dec',11,r=>sg(r[11])],['Bought',4,r=>day(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of 24 Dec',7,r=>r[7]==null?'no price yet':inr(r[7],2)],['of it to 30 Sep',9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since 1 Dec or purchase',15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>sec(r[2]),'t'],['Size group',3,r=>r[3],'t'],['Place a month ago',19,r=>r[19]??'did not pass'],['Place three months ago',18,r=>r[18]??'did not pass']];
 let sortBy=12,sortDir=-1;
 function all(){
   const t=$('#t-all');if(!t.tHead){t.innerHTML='<thead><tr>'+C19.map((c,i)=>`<th scope="col"${c[3]?' class="t"':''}><button class="sort" type="button" data-c="${i}">${c[0]}</button></th>`).join('')+'</tr></thead><tbody></tbody><tfoot></tfoot>';
-    t.tFoot.innerHTML=`<tr><th scope="row">All 20, and ${inr(BOOK.cash)} cash</th>${C19.slice(1).map(c=>`<td>${{12:'100%',14:inr(BOOK.value_of_the_shares+BOOK.cash),15:'+'+inr(BOOK.gain_since_1_december)}[c[1]]||''}</td>`).join('')}</tr>`;
+    t.tFoot.innerHTML=`<tr><th scope="row">All 20, and ${inr(BOOK.cash)} cash${dayHold?'<small style="display:block">Ather at its price of 23 Dec</small>':''}</th>${C19.slice(1).map(c=>`<td>${{12:'100%',14:inr(BOOK.value_of_the_shares+BOOK.cash),15:'+'+inr(BOOK.gain_since_1_december)}[c[1]]||''}</td>`).join('')}</tr>`;
     t.addEventListener('click',e=>{const b=e.target.closest('.sort');if(!b)return;const c=C19[+b.dataset.c][1];if(sortBy===c)sortDir*=-1;else{sortBy=c;sortDir=[0,2,3,4,18,19,20].includes(c)?1:-1}all();$('#say').textContent='Sorted by '+b.textContent})}
   const v=(r,c)=>c===0?nm(r[1],r[0]):c===2?sec(r[2]):r[c];
   t.tBodies[0].innerHTML=[...COLS].sort((a,b)=>{const p=v(a,sortBy),q=v(b,sortBy);if(p==null||q==null)return(p==null)-(q==null);return(p<q?-1:p>q?1:0)*sortDir}).map(r=>'<tr>'+C19.map((c,i)=>i?`<td${c[3]?' class="t"':''}>${c[2](r)}</td>`:`<th scope="row">${c[2](r)}</th>`).join('')+'</tr>').join('');
@@ -1258,7 +1258,7 @@ function tables(){
   $('#t-pairs').innerHTML='<p class="q">The three closest pairs, 90 trading days to 24 December</p>'+T4(['Link, 0 to 1'],S('P31','pairs').slice(0,3).map(r=>{const s=c=>nm(COLS.find(q=>q[0]===c)?.[1]||c,c);return[s(r[0])+' and '+s(r[1]),r[2].toFixed(2)]}));
   const L=S('P28','by_list'),TR=S('P28','every_trade');
   tb('t-lists',['List of','Bought','Sold','Kept'],L.map(r=>tr(SG(r[1]==='worked out'?'worked out':'live')+day(r[0]),[r[5],r[6],r[7]])).join(''));
-  tb('t-trades',['Share','Bought','Sold','Price paid','Price sold','Change','Days held','Sold because (old rule)','Kind'],TR.map(r=>tr(nm(r[1],r[0]),[day(r[2]),r[3]?day(r[3]):'held',inr(r[4],2),r[3]?inr(r[5],2):inr(r[5],2)+' now',sg(r[6]),r[7],r[3]?r[8]:NA,r[9]==='held'?'still held':r[9]],[6,7])).join(''),[6,7]);
+  tb('t-trades',['Share','Bought','Sold','Price paid','Price sold','Change','Days held','Sold because (old rule)','Kind'],TR.map(r=>tr(nm(r[1],r[0]),[day(r[2]),r[3]?day(r[3]):'held',inr(r[4],2),r[3]?inr(r[5],2):r[5]==null?'no price yet':inr(r[5],2)+' now',r[6]==null?NA:sg(r[6]),r[7],r[3]?r[8]:NA,r[9]==='held'?'still held':r[9]],[6,7])).join(''),[6,7]);
 }
 /* the two files to check us with, made from the same figures */
 function files(){
@@ -1272,7 +1272,7 @@ const list=()=>document.documentElement.dataset.list||'tm';
 const OLDRULE=$('#t-old');/* kept: a new drawing empties the picture's box */
 function render(){
   if(list()!=='tm'){const L=list();rows('c-'+L,{rows:S({small:'P32',n1000:'P33'}[L],'months').map((r,i)=>({n:i?r[0]:'From '+r[3],k:'L',v:[[r[1],'y','the list'],[r[2],'m',L==='small'?'the index':'the market']]})),nw:178,home:0,label:'The live months: '+S({small:'P32',n1000:'P33'}[L],'months').map(r=>`${r[0]}: the list ${sg(r[1])}, the ${OWN[L]} ${sg(r[2])}`).join('; ')+'.',how:'one row is one live month. Orange: the list. Blue: the index. Left of the line: a loss.',table:{head:['Month','The list',L==='small'?'The index':'The market','Nifty 500'],rows:S({small:'P32',n1000:'P33'}[L],'months').map((r,i)=>[!i?'From '+r[3].replace(/^(\d+ \w{3})\w*$/,'$1'):/24th/.test(r[0])?'To 24 Dec':r[0],sg(r[1]),sg(r[2]),sg(r[4])])},read:'Read the live months'});from('c-'+L,0);return}
-  strip('c-strip',[...MB,...MY],'Each month since November 2021: the list ahead of or behind the Nifty Total Market. Before the record ahead in 28 of 50 months, worked out; January to September 2026 in 8 of 9, worked out afterwards; live in 0 of 2 finished months, December ahead so far.');
+  const LV=MY.filter(r=>r.k==='L');strip('c-strip',[...MB,...MY],'Each month since November 2021: the list ahead of or behind the Nifty Total Market. Before the record ahead in 28 of 50 months, worked out; January to September 2026 in 8 of 9, worked out afterwards; live in '+LV.filter(r=>!r.run&&r.a>r.b).length+' of '+LV.filter(r=>!r.run).length+' finished months, '+new Date(LV.at(-1).m+'-15').toLocaleString('en-GB',{month:'long'})+' '+(LV.at(-1).a>LV.at(-1).b?'ahead':'behind')+' so far.');
   $('#c-strip').append(OLDRULE);who();few();turn();others();days();hold();all();sectors();mix();year();falls();october();below();years();luck();sell();exact();alone();
   from('c-others',3);from('c-year',S('P24','january_to_september_by_day').length+S('P24','live_by_day').length-1);from('c-luck',5);from('c-sell',12);from('c-size',11);from('c-exact',4);from('c-alone',5);
 }
@@ -1284,18 +1284,23 @@ function theDay(){
   if(DAY==='today')return;const set=(id,h)=>{const e=$('#'+id);if(e)e.innerHTML=h};
   if(DAY!=='late')$$('.ex.day').forEach(e=>e.hidden=false);
   if(DAY==='late'){const a=$('#asof');a.classList.add('old');a.innerHTML=ico('care')+'<span class="wide">Prices are one trading day late: </span><span class="slim">One day late: </span><b>Thu 24 Dec<span class="wide"> 2026</span></b>'}
-  if(DAY==='past'){ /* one share past a selling line: first row, words in a label, a link from the first screen */
-    past={s:'SIGMAADV',t:'past the 20% line since 23 Dec'};const f=895/947.2,H=S('P8','holdings').find(r=>r[1]===past.s),A=COLS.find(r=>r[1]===past.s);H[5]=A[7]=895;H[6]=A[8]=(895/A[6]-1)*100;A[11]=-0.6;A[14]=Math.round(A[13]*895);A[15]=Math.round(A[15]-(A[13]*(947.2-895)));A[16]=((1+A[16]/100)*f-1)*100;A[17]=((1+A[17]/100)*f-1)*100;
-    set('t-line','<b>One share is past a selling line:</b> Sigma. <a href="#hold">See it</a>');set('t-near','<b>Sigma is past the 20% line since 23 December.</b> Only the close of Wed 30 December decides: a share that is back by then stays.')}
-  if(DAY==='missing'){ /* one share has no price of this day: every sentence that uses it says so */
-    dayHold='SIGMAADV';set('t-line','For Sigma no price of 24 December has come. Of the other 19 none is past a selling line. <a href="#hold">See the 20</a>');
-    set('t-near','Sigma has no price of 24 December: its last one, of 23 December, counts until it comes. Of the other 19 shares none is past a line.');COLS.forEach(r=>{if(r[1]===dayHold)[7,8,11,14,15,16,17].forEach(k=>r[k]=null)})}
-  if(DAY==='january'){ /* the first days of January 2027: December finished, three finished months, the first list under the new rule */
-    $('#asof').innerHTML='<span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Mon 4 Jan<span class="wide"> 2027</span></b>';
+  if(DAY==='past'){ /* one share past a selling line: first row, words in a label, a link from the first screen. Made up: only its one-year high (1,200 instead of 1,130.60), so every price and every sum stays the real one. Past the line it no longer passes the filters: no place, and those behind it move up by one */
+    past={s:'SIGMAADV',t:'past the 20% line since 24 Dec'};const A=COLS.find(r=>r[1]===past.s),n=A[20];A[17]=(A[7]/1200-1)*100;A[20]=null;COLS.forEach(r=>{if(r[20]>n)r[20]--});
+    set('t-line','<b>One share is past a selling line:</b> Sigma. <a href="#hold">See it</a>');set('t-near','<b>Sigma is past the 20% line since 24 December.</b> Only the close of Wed 30 December decides: a share that is back by then stays.')}
+  if(DAY==='missing'){ /* one share has no price of this day: it shows none anywhere, and every sum counts its last one. Made up: that Ather's is missing. Its last one is 0.70 rupees lower (2,159.90), so of all sums only the two in rupees move */
+    dayHold='ATHERENERG';set('t-line','For Ather no price of 24 December has come. Of the other 19 none is past a selling line. <a href="#hold">See the 20</a>');
+    set('t-near','Ather has no price of 24 December: its last one, of 23 December, counts until it comes. Of the other 19 shares none is past a line.');
+    const A=COLS.find(r=>r[1]===dayHold),less=A[13]*(A[7]-2159.9);BOOK.value_of_the_shares=Math.round(BOOK.value_of_the_shares-less);BOOK.gain_since_1_december=Math.round(BOOK.gain_since_1_december-less);
+    [7,8,11,14,15,16,17,20].forEach(k=>A[k]=null);S('P28','every_trade').forEach(r=>{if(r[1]===dayHold&&!r[3])r[5]=r[6]=null});
+    /* the list of a thousand holds it too */
+    const o=$$('.only-n1000 .twenty tbody tr').find(r=>r.cells[0].textContent==='Ather Energy');o.cells[3].textContent='no price';o.cells[4].textContent=NA;$('#h20-n1000').insertAdjacentHTML('beforeend',' <span class="ex">Example</span>');$('#h20-n1000+p').append(' Ather counts at its price of 23 December.')}
+  if(DAY==='january'){ /* the first days of January 2027: December finished, three finished months, the first list under the new rule. Made up: December and January; since 30 September and the distance from the high of 18 December follow from them */
+    /* only this list is shown on that day: the two young ones keep their own date */
+    const a=$('#asof'),was=a.innerHTML;a.innerHTML='<span class="only-tm"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Mon 4 Jan<span class="wide"> 2027</span></b></span><span class="only-small">'+was+'</span><span class="only-n1000">'+was+'</span>';
     const dd=$$('.card.live .two dd');dd[0].textContent='+7.8%';dd[1].textContent='+7.2%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');
-    set('n-day-t','4 January');set('n-day','<b>+0.4%</b><span>+0.1%</span>');set('n-mon-t','January so far');set('n-mon','<b>+0.4%</b><span>+0.1%</span>');set('n-high-t','Below its high');set('n-high','<b>0%</b><span>a new high</span>');
-    set('t-line','The first list under the new selling rule was bought on 31 December. <a href="#new">What is new</a>');
-    MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.4,b:.1,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false}
+    set('n-day-t','4 January');set('n-day','<b>+0.4%</b><span>+0.1%</span>');set('n-mon-t','January so far');set('n-mon','<b>+0.4%</b><span>+0.1%</span>');set('n-high','<b>0.4%</b>');
+    set('t-line','The first list under the new selling rule was bought on 31 December. <a href="#new">What is new</a>');set('t-old','To December: <b>earned under the old selling rule.</b>');
+    MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.4,b:.1,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false;$$('.q .ex.day').forEach(e=>e.textContent='24 Dec')}
 }
 /*END*/
 const pick=v=>{if(v==='tm')delete document.documentElement.dataset.list;else document.documentElement.dataset.list=v;$$('input[name=list]').forEach(i=>i.checked=i.value===v);document.title='Portfolio: '+{tm:'Total Market',n1000:'Nifty 1000',small:'Smaller companies'}[v]};
