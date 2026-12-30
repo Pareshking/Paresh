@@ -1,0 +1,15 @@
+# The last round of the finished pages (S371, from 30 December 2026, 18:20 IST)
+
+Per page: a new statistician reads every state (`<page>_statistician.md`), a new critic reads it as a visitor (`<page>_critic.md`), one builder repairs (`<page>_repaired.md`), and lists every sentence typed by hand for the build (`<page>_sentences.md`, S367). Then the page's experts, three new readers, new ideas; then all pages side by side. Briefs: `brief_*.md`.
+
+## Open for the reading side by side (all pages, by 8 January)
+| # | What | Pages |
+|---|---|---|
+| 1 | "Once lost more than a third" stands on the Dashboard; the Guide's approved sentence says 37% since October 2021 and 67% since July 1999 (S378). Same words on both: ask the user | Dashboard, Guide, Backtest |
+| 2 | Sector names: "Financial Services", "Everyday consumer goods" on the Dashboard; "Finance", "Everyday goods" on Sectors. The Dashboard's are taken | Sectors, Market, Portfolio, Screener, Stock page |
+| 3 | A member that changed its code (Gujarat Gas, now Gujarat Energy) fell out of Sectors' counts. Sixteen members since 24 December 2025 | every page that counts "a year ago" |
+| 4 | "Stuck" free the next day: 32 of 100 (one price all day), 68 (closed at the limit but moved), 66 (all together, not to be used) | Market, Stock page, Portfolio, Actions, Watchlist, Guide |
+| 5 | The random lists: "better than 62 of every 100" never without "from 2022 to 2025 together fewer than 1 in 100" (old selling rule). January's rules by period: S381 | Portfolio, Backtest, Dashboard |
+| 6 | Underlined words are colours on the Dashboard, things to touch on the Screener: one meaning | all |
+| 7 | Text and marks measured for contrast in every opened table, by day and by night (the Stock page had one dark on dark) | all |
+| 8 | "On paper, no real money" stands on the first screen of every page that shows the list | Actions, Stock page, Portfolio, Screener |
