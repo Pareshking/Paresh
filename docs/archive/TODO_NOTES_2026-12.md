@@ -616,3 +616,10 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 
 - (owner, 1 Dec 2026: "Is it possible to have it moved to last trading day of month?"; "Let's move our rebalancing")
 - (user, 26 Dec 2026; 28 Dec: "have a weekly upload and keep only two copy", "Yes, add monthly copy and make first backup this week")
+
+## S141, S167 and S212: the owner's words, moved here on 30 December
+
+- (owner, 16 Nov 2026: "make website faster, reduce GitHub resources usage, smaller database on R2 and less Streamlit resources usage")
+- (owner, 21 Nov 2026: "which pages or internally anywhere are we using yahoo finance data?")
+- (owner, 23 Nov 2026: "sanitation of repo, old branches, unused codes, lines etc")
+- S163: (owner, 21 Nov 2026: "a full audit page by page, elements by elements")
