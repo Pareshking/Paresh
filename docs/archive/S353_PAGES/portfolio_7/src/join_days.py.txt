@@ -1,0 +1,10 @@
+S = '/tmp/claude-0/s/737984279691/scratchpad/studio/work/fin_portfolio/src/'
+d = open(S + 'days.part.js').read().strip('\n')
+t = open(S + 'portfolio.js').read()
+i = t.index("let dayHold=null;")
+j = t.index("/*END*/") if "/*END*/" in t else t.index("const pick=v=>")
+k = d.index("let dayHold=null;")
+e = d.index("/*END*/")
+t = t[:i] + d[k:e] + t[j:]
+open(S + 'portfolio.js', 'w').write(t)
+print('joined', j - i, '->', e - k)

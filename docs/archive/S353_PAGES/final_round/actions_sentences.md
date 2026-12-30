@@ -35,7 +35,7 @@ Files: `work/fin_actions/src/actions.body.html` (B) and `actions.js` (J). **L** 
 | B `#book` (2) | "Chemicals from 4.7 to 9.4%, everyday goods from 9.4 to 4.4%" | the two largest moves | L = 0: "Nothing changes." |
 | B `#qualified` | "210 of the 750", 280, 47 in February 2025, "All 210", "Every past list found its 20" | AC21 | under 20: the headline of the made-up evening |
 | B `.box` (smaller companies) | Ratnaveer, ₹514.55 to ₹296.45, 42%, three sessions, "23 and 24 December" | a leaver that stood at its limit all day | none: no box · one that could sell again: gone |
-| J `dates1`, `dates2` | "none before 31 December"; "The first is Kotak Mahindra Bank's results on 23 January"; "looked up on 28 December" | results_calendar.csv, corporate_actions_recent.json (reach is filled) | some: "Two before 31 December: X, results on 29 December; …" · file missing: is there |
+| J `dates1`, `dates2` | "nothing before 31 December"; "The first is Kotak Mahindra Bank's results on 23 January"; "looked up on 28 December" | results_calendar.csv, corporate_actions_recent.json (reach is filled) | some: "Two before 31 December: X, results on 29 December; …" · file missing: is there |
 | J `own` | "about 90 of the 750 are inside on 24 December", "two of 20", "none to five", "half … rose", "54 of 100" | AC8, AC9 | by count |
 | J `own`, 28 December | "except the model's 20 and Navin Fluorine" | only the example | goes with it |
 | B check evening | "tomorrow's close", "The other 14", "Example, under the old lines"; `CAME`, `FREED`, "4.67%", "all six", "a sixth" | L and C of the check | the words "six" in the orders come from two lists of six; other numbers need both counts, and L ≠ C two lengths |
@@ -56,3 +56,16 @@ Files: `work/fin_actions/src/actions.body.html` (B) and `actions.js` (J). **L** 
 | J `climb()`, under both pictures | Places here count all 750. | count of ranked shares (`U750`) | - |
 | J `since()` | Since the trades of 1 December they rose ... | first day of the series | - |
 | B `#late` (stays), `#new` (goes after 31 December) | From 30 December it checks a day earlier; that this did better may be luck. | fixed: a decision of the test | goes when a year of checks has run |
+
+## After the vote (31 December 2026; V1, V9, V26, the fourth trade, the fault)
+Filled by code (`limits()`, `queue()`, `planBox()`, `room()`, `cal()` in `actions.js`, from `exits.json`); typed are only the words around the figures.
+
+| Where | Words | Hangs on | Else |
+|---|---|---|---|
+| Under the room (`below`), Total Market | When the 20% line sends a share out, the middle one is already 24% below its high, one in six 30% or more. Below its high, not below what you paid. | the 90 best at each check since November 2021, those past the line at the next (`exits.py`) | the part is the nearest of one in three to one in ten · other lists: no line, nothing was counted for them |
+| `done`, `late` box (`atlim0` to `atlim3`) | Not always: at 4 of 44 live trades the share closed at its limit, at 3 of them it stood there all day. · One price all day: Sigma, bought on 1 October; HFCL and STL Tech, sold on 2 November. Only at the close: Sigma, bought on 1 December. | the live trades and the day's prices | all of them all day: "stood at its limit all day" · none: "So far, yes: …" |
+| `done` (`limited`) | In limited trading a share closed at its price limit on 15 of 100 days since November 2021; otherwise on fewer than 1. Of 27 such trades one was stuck all day. | series BE or BZ, members of the month; the rule replayed since November 2021 | "none was", "two were" |
+| An evening when none leaves and none comes in (`QUIET`) | "none" stands in the headline only. Calendar: "all stay", "All 20 would stay". Picture: "Nearest to a price line" in place of "Would leave tonight: None"; "The door opens only when one leaves." Plan: "Would stay", "First in line" | the plan of the evening | one leaves or comes in: the words of before |
+| "Next in line" | fold: Navin Fluorine, 8th, would be the first to come in if a share left. | the same; folded in the two examples as well, whose lower half shows 24 December | one leaves: open, as before · nobody outside passes: "No other share passes both filters." |
+| How the room is read | A row is a range of places, a column a range of room to fall, the least on the right. Inside a box the shares are only sorted by place. | fixed | - |
+| `dates1` | Our lists show nothing before 31 December. | as above | - |

@@ -44,8 +44,8 @@ function theLine(){
       /* two brackets: which years the rules saw, which they did not */
       const a0=X(ms('2000-01-01')),a1=X(ms('2009-12-31')),brk=(a,b,l,end)=>{l.forEach((t,i)=>s+=T(end?b:a+(p?2:6),(p?14:16)+i*18,t,'st',end?'end':'start'));s+=`<path d="M${a+1} ${br+7}V${br}H${b-1}V${br+7}" style="fill:none;stroke:var(--ink2);stroke-width:1.25"/>`};
       const o10=f1(G.b10[0]),n10=f1(G.b10[1]);/* these two are before tax: after tax the bracket stands without them */
-      if(three){brk(a0,a1,AFTER?['opened only in','Dec 2026']:['opened only in','Dec 2026: '+o10+'%,','index '+n10+'%']);brk(a1+2,x1,['the rules were put','together on','these years'],w<384)}
-      else{brk(a0,a1,AFTER?['opened only in December 2026']:two?['opened only in December 2026:',o10+'%, the index '+n10+'%']:['opened only in December 2026: '+o10+'%, the index '+n10+'%']);brk(a1+2,x1,['the rules were put together on these years'])}
+      if(three){brk(a0,a1,AFTER?['first tested in','Dec 2026']:['first tested in','Dec 2026: '+o10+'%,','index '+n10+'%']);brk(a1+2,x1,['the rules were put','together on','these years'],w<384)}
+      else{brk(a0,a1,AFTER?['first tested in December 2026']:two?['first tested in December 2026:',o10+'%, the index '+n10+'%']:['first tested in December 2026: '+o10+'%, the index '+n10+'%']);brk(a1+2,x1,['the rules were put together on these years'])}
       [[100,'1'],[1000,'10'],[10000,'100']].forEach(([v,t])=>{s+=H(0,w,Y(v))+T(p?16:g,Y(v)-6,p?t+(v===100?'':'×'):v===100?'the start':t+' times')});
       const dp=G.deep,wh=dp.whole?'whole in '+(+dp.whole.slice(5,7)>9?'late ':'')+dp.whole.slice(0,4):'not whole yet',u0=X(ms(dp.from)),u1=X(ms(dp.whole||F.last)),z0=X(ms(M3));
       s+=R(u0,br+8,u1-u0,bot-br-8,'var(--soft)');
@@ -59,7 +59,9 @@ function theLine(){
       const zt=Math.min(...A[0].slice(i3).map(q=>q[1]))-8,zb=Math.max(...A[2].slice(i3).map(q=>q[1]))+8;
       s+=box?`<path class="open1" d="M${z0} ${bot}L${bx[0]} ${by}M${x1} ${bot}L${bx[1]} ${by}"/><rect class="open1" x="${z0}" y="${zt}" width="${x1-z0}" height="${bot-zt}"/>`:`<path class="open1" d="M${z0} ${zb}L${bx[1]} ${by}M${z0} ${bot-6}L${bx[1]} ${bb}"/><rect class="open1" x="${z0}" y="${zt}" width="${x1-z0}" height="${bot-6-zt}"/>`;
       s+=`<rect x="${bx[0]}" y="${by}" width="${bx[1]-bx[0]}" height="${bh}" rx="6" style="fill:var(--bg);stroke:var(--ink2);stroke-width:1.25"/>`+T(lx0,by+20,p||lx1-lx0<205?'The last three years':'The last three years, enlarged','st');
-      if(AFTER)s+=T(lx0,by+44,p||bx[1]-bx[0]<400?'Not counted after tax: tax paid in April':`Not counted after tax: the tax paid in April ${+M3.slice(0,4)+1}`)+T(lx0,by+63,p||bx[1]-bx[0]<400?`${+M3.slice(0,4)+1} belongs to earlier gains.`:'belongs to gains made before these three years.');
+      /* begun afresh at that date and all of it sold and taxed at the end: a figure for each set of rules, and for the index */
+      if(AFTER&&G.fresh3){const f3=G.fresh3,x3=F.ixfresh,small=p||bx[1]-bx[0]<470;(small?[`Begun in ${monL(M3)} and sold now,`,`after all tax: ${f3[0]} to ${f3[1]}% a year;`,`the index ${x3[0]} to ${x3[1]}%.`]:[`Begun in ${monL(M3)} and sold now, after all tax:`,`${f3[0]} to ${f3[1]}% a year; the index ${x3[0]} to ${x3[1]}%.`]).forEach((t,i)=>s+=T(lx0,by+44+i*19,t))}
+      else if(AFTER)s+=T(lx0,by+44,p||bx[1]-bx[0]<400?'Not counted after tax: tax paid in April':`Not counted after tax: the tax paid in April ${+M3.slice(0,4)+1}`)+T(lx0,by+63,p||bx[1]-bx[0]<400?`${+M3.slice(0,4)+1} belongs to earlier gains.`:'belongs to gains made before these three years.');
       else{const LX=lin(ms(M3),T1,lx0,lx1),Z=L.map(q=>q.slice(i3).map((v,i)=>[LX(WD0[i+i3]),v/q[i3]])),mm=Z.flat().map(q=>Math.log(q[1])),a=Math.min(...mm),b=Math.max(...mm),LY=v=>bb-10-(Math.log(v)-a)/(b-a)*(bh-42);
         s+=H(lx0,lx1,LY(1));[2,1,0].forEach(k=>{const q=Z[k].map(([x,v])=>[x,LY(v)]);s+=k===2?solid(q):dashed(q,k)});
         const gap3=p?21:24,low=by+(lx1-lx0<(p?120:150)?42:18),e=spread(Z.map(q=>LY(q.at(-1)[1])),gap3),up=Math.max(0,low-6-Math.min(...e)),dn=Math.max(0,Math.max(...e)+up+6-(bb-8));o3.forEach((v,k)=>{const y=e[k]+6+up-dn;s+=T(lx1+8,y,f1(v)+'%'+(p?'':' a year'),k<2?'oy':'bm')+T(lx1+(p?52:92),y,k===2?'Nifty 500':p?['from Jan 2027','until Dec 2026'][o[k]]:['rules from 2027','rules until 2026'][o[k]])})}
@@ -216,7 +218,7 @@ frame($('#c-luck'),{n:3,near:true,read:'Read the three clouds',label:'Three clou
 {const O=D.ord.filter(r=>r[4]!=null&&r[0]!==F.last.slice(0,7));
 tf('#c-ord',{n:O.length,day:i=>mEnd(O[i][0]),at:d=>{const i=O.findIndex(r=>r[0]===d.slice(0,7));return i<0?(d>String(LASTY)?O.length-1:0):i},read:'Read the months one by one',label:'Orders in each month since July 1999, and below it how much the rule lost in that month; the months with 20 orders or more are strong',
   tip:i=>({h:monL(O[i][0]),r:[[INK,O[i][1]+(O[i][1]===1?' order':' orders'),P()?'at its end':'at the month’s end','bx'],[OR,pc(O[i][4]),'the rule','dash'],[BL,pc(O[i][5]),'Nifty 500','thin']]}),
-  how:'above, orders at the month’s end; below, what the rule had lost in that month. Strong: 20 orders or more. Not counted: bringing back to equal parts, twice a year.',
+  how:'above, orders at the month’s end; below, what the rule had lost in that month. Strong: 20 orders or more. Not counted: bringing back to equal parts, twice a year, up to '+J.even+' orders more a year.',
   draw(w,g){const p=w<NAR,x0=g+(p?0:66),x1=w-g,cw=(x1-x0)/O.length,xc=i=>x0+cw*(i+.5),u=(p?96:124)/30,m=32*u+14,q=(p?96:112)/30;let a='',b='',c='',d='',s='',z='';
     O.forEach((r,i)=>{const X=xc(i).toFixed(1),busy=r[1]>=20,t=`M${X} ${m-1}V${(m-1-r[1]*u).toFixed(1)}`;busy?a+=t:b+=t;if(r[4]<0){const l=`M${X} ${m+20}V${(m+20-r[4]*q).toFixed(1)}`;busy?c+=l:d+=l}});
     [10,20,30].forEach(v=>{s+=H(x0,x1,m-v*u);z+=p?T(x0,m-v*u-3,v+(v===30?' orders':''),'','start',hal()):T(x0-10,m-v*u+5,v+' orders','','end')});[-10,-20].forEach(v=>{s+=H(x0,x1,m+20-v*q);z+=p?T(x0,m+20-v*q-3,neg(v,0),'','start',hal()):T(x0-10,m+20-v*q+5,neg(v,0),'','end')});
@@ -241,7 +243,7 @@ frame($('#c-lock'),{label:'Eight real cases of a locked share: trading days wait
     for(let k=0;k<r[4];k++)s+=R(g+lw+k*q,y+(p?19:9),q-1.6,15,OR);s+=T(g+lw+r[4]*q+6,y+(p?32:22),r[4],'n')});return{h:8*rh+4,svg:s}}});
 
 /* ============ the purchases: one stroke each, by own result or by what each gave the book ============ */
-const RU=['still held','sold past place 90','sold 20% under its high','sold by place and high','sold below its averages','it left the Nifty 500'],RUL=['still held','past place 90','20% below its high','past place 90 and 20% below its high','below its 200-day and its 50-day average','left the Nifty 500'];
+const RU=['still held','sold past place 90','sold 20% under its high','sold by place and high','sold below both averages','it left the Nifty 500'],RUL=['still held','past place 90','20% below its high','past place 90 and 20% below its high','below both averages, of 200 and 50 days','left the Nifty 500'];
 const SOLD=D.buys.filter(b=>b[2]),HELDB=D.buys.filter(b=>!b[2]);let byBook=0;
 function theBuys(){const key=byBook?7:3,A=[...SOLD.slice().sort((a,b)=>a[key]-b[key]),...HELDB.slice().sort((a,b)=>a[key]-b[key])],n=SOLD.length,g1=v=>Math.log10(1+v/100);
 frame($('#c-buys'),{n:A.length,read:'Read the purchases from the least to the most',label:n+' purchases, one stroke each, '+(byBook?'by the points each gave the whole book':'from the worst to the best result')+'; the 20 still held set apart',
@@ -267,7 +269,7 @@ const go=()=>{const q=$('#pf').value.trim().toLowerCase(),src=mode==='all'?all:m
   $('#t-all').className='num'+(m?' why':'');$('#t-all').innerHTML='<thead><tr><th scope="col">Share</th>'+K.map(c=>`<th scope="col">${c[0]}</th>`).join('')+'</tr></thead><tbody>'+cut.map(b=>'<tr>'+nm(b)+K.map(c=>`<td>${c[1](b)}</td>`).join('')+'</tr>').join('')+'</tbody>'};phone.addEventListener('change',()=>go());narrow.addEventListener('change',()=>go());
 $('#pf').addEventListener('input',go);$('#pch').addEventListener('change',e=>{mode=e.target.value;go()});go()}
 /* groups of purchases */
-{const GN=[['rule_that_sold','Rule that sold',{'below 90th place':'Past place 90','20% below high':'20% under its high','both':'Both of these at once','below 200-day':'Below its 200-day and its 50-day','left the list':'Left the Nifty 500'}],['place','Place',{}],['size','Size',{'largest 100':'Largest 100','next 150':'Next 150','rest':'The other 250'}],['sector','Sector',{'Fast Moving Consumer Goods':'Everyday goods'}],['distance_from_52_week_high','From its high',{}]];
+{const GN=[['rule_that_sold','Rule that sold',{'below 90th place':'Past place 90','20% below high':'20% under its high','both':'Both of these at once','below 200-day':'Below both averages, of 200 and 50 days','left the list':'Left the Nifty 500'}],['place','Place',{}],['size','Size',{'largest 100':'Largest 100','next 150':'Next 150','rest':'The other 250'}],['sector','Sector',{'Fast Moving Consumer Goods':'Everyday goods'}],['distance_from_52_week_high','From its high',{}]];
 $('#gch').insertAdjacentHTML('beforeend',GN.map((g,i)=>`<label><input type="radio" name="grp" value="${i}"${i?'':' checked'}><span>${g[1]}</span></label>`).join(''));
 const show=i=>{const[k,,m]=GN[i];$('#t-groups').innerHTML=`<div class="gbar h"><span>of the purchases sold again</span><span class="t" style="background:none"></span><span>won, of 100</span><span>the middle one</span></div>`+D.groups[k].map(r=>`<div class="gbar"><span>${m[r[0]]||cap(r[0])} <small>${r[1]}</small></span><span class="t"><i style="inline-size:${r[2]}%"></i></span><span>${r[2]}</span><span>${pc(r[3])}</span></div>`).join('')};show(0);
 $('#gch').addEventListener('change',e=>show(+e.target.value))}

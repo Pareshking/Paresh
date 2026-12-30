@@ -12,10 +12,10 @@ Eleven ideas went through [the statistician](statistician.md); with what three n
 | V6 | Portfolio | What the 20 cost: about 90 times | 3 folded, 1 no | **Left out, my proposal:** too rough (57 to 121), and the Dashboard says it already |
 | V7 | Market, Stock page | Beside "40 of 100 were back within a year": "of all shares, 43 rose as much". After falls of 20 to 30% | 4 yes | **In** |
 | V8 | Portfolio | "A rule truly 5 points a year better is still behind after one year in 4 of 10 cases, after five in 1 of 4." In place of "A few live months are no proof either" | 4 yes | **In** |
-| V9 | Actions | "In limited trading a share closed at its price limit on 14 of 100 days since November 2021; otherwise on fewer than 1. Of 27 such trades one was stuck all day." | 4 folded | **In, folded** ("Can it be done at the close?") |
+| V9 | Actions | "In limited trading a share closed at its price limit on 15 of 100 days since November 2021; otherwise on fewer than 1. Of 27 such trades one was stuck all day." (14 in the vote; shares under ₹20 have larger price steps, counted twice: 15) | 4 folded | **In, folded** ("Can it be done at the close?") |
 | V10 | Indices | "In each of the last ten years, 2026 so far included, the middle share of the 250 small did worse than their index, usually by 10 points. Not so for the large." | 4 yes | **In,** where the squares stood |
 | V11 | Indices | "Since 24 December 2025, 99 companies left the 750, because they had fallen: their middle share −19%, that of the 651 that stayed −7%." | 4 folded | **In, folded** |
-| V12 | Sectors | Under the headline: "As a sector index, a lead lasted no better than a coin toss: 51 of 100." | 4 yes | **In** |
+| V12 | Sectors | Under the headline: "A sector index ahead for a year was ahead again the next in 51 of 100 cases: no better than a coin toss." | 4 yes | **In** |
 | V13 | Sectors | "A whole sector, or one company?": three marks instead of six | 4 yes | **In** |
 | V14 | Sectors | "Is it my share, or its sector?": a field for the share's name; the slider stays | 4 yes | **In** |
 | V15 | Portfolio | Beside "Skill or luck?": "January's list left alone did better in 2023, 2024 and 2025, worse in 2022 and from January to September 2026 (+6.6 against +44.4%); live about level. It pays no costs in this count." | 4 yes | **In,** with every period |

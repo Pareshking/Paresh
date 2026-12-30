@@ -60,6 +60,17 @@ assert RO['deep']['pct']==ap('B2','old rules, deepest') and RO['lastfall']['pct'
 assert RO['pairs'][0][0]==ap('B0','old rules, a year','1999') and RO['pairs'][2][0]==ap('B0','old rules, a year','2023') and [round(RJ['lakh'][0]/100,1),round(RJ['lakh'][1]/100,1),round(RO['lakh'][0]/100,1)]==[ap('B1','₹ crore from ₹1 lakh, January'),ap('B9','₹ crore from ₹1 lakh, January'),ap('B1','₹ crore from ₹1 lakh, old')]
 ro=d('4_rolling_and_days')['rolling']
 for i,k in enumerate(('1y','3y','5y')): assert [sum(x<0 for x in ro[k]['rule']),sum(x<0 for x in ro[k]['n500']),len(ro[k]['rule'])]==RJ['loss'][i] and RJ['worsty'][i]==ro[k]['worst'],k
+# the older rule on the wider list of 750 shares (Portfolio): bought one trading day later there; the lists drawn by chance are of the same months
+wd=J(S+'pf_ac_step3/engine_years.json')['series']; wi=wd['columns'].index('record_rule'); wv={r[0]:r[wi] for r in wd['rows']}; ly=max(int(r[0]) for r in O['years'] if r[1]==12); lp=[k for k in J(S+'work/fin_portfolio/src/approved.json')['claims'] if k['id']=='P13'][0]['figures']['worked_out_all']
+RO['wider']={'n':750,'year':[ly,r1((wv[f'{ly}-12-31']/wv[f'{ly-1}-12-31']-1)*100)],'luck':[lp[2],'2021-11']}; assert RO['wider']['year']==[2025,-27.9] and lp[2]==62
+# the statistician's third paper: five buying days over the last 36 months, a fresh start with all tax paid, the fall after tax, what luck alone does with the years (pieces of a year from any month, wrapped round, rule and index on the same months), the index without its own 30 best months
+d5=J('days5.json'); assert d5['months'][-1]==LAST[:7] and len(d5['months'])==36
+for k,src_ in(('jan',gr),('old',od_)):
+    RR[k]['three5']=r1(np.expm1(12*np.mean([v for v in d5[k].values()])/100)*100); z=[q[3] for q in d5['fresh'][k]]; RR[k]['fresh3']=[round(min(z)),round(max(z))]; RR[k]['deeptax']=-src_['from_1999']['worst_fall']['rule_after_tax']['pct']
+    assert abs(np.expm1(12*np.mean(d5[k]['0'])/100)*100-RR[k]['pairs'][2][0])<.35,(k,'own day of the other engine')
+assert (RJ['three5'],RO['three5'],RJ['fresh3'],RO['fresh3'],RJ['deeptax'],RO['deeptax'])==(10.5,7.7,[8,10],[5,8],70.6,68.7),(RJ['three5'],RO['three5'],RJ['fresh3'],RO['fresh3'])
+z=[q[4] for q in d5['fresh']['jan']]; IXFRESH=[round(min(z)),round(max(z))]; ixr=np.array([m[3] for m in M])/100; IX30=round(float(np.prod(np.sort(1+ixr)[:-30])),3)
+lr=np.log1p(np.array([[m[1],m[3]] for m in M])/100); at0=np.random.default_rng(371).integers(0,len(M),(20000,len(M)//12+1)); pk=((at0[:,:,None]+np.arange(12))%len(M)).reshape(20000,-1)[:,:len(M)]; ay=np.expm1(lr[pk].mean(1)*12)*100; pc_=lambda v:[round(float(q)) for q in np.percentile(v,(5,95))]; ROOM=[*pc_(ay[:,0]),*pc_(ay[:,0]-ay[:,1])]; assert ROOM==[15,41,7,21],ROOM; print('room of luck',ROOM,'index without its 30 best',IX30,'months in both thirties',RJ['same30'],RO['same30'])
 print('old rule:',{k:RO[k] for k in('pairs','six','run','times','gave','ahead','near','st')})
 own5=RJ['ixown']; ixown=own5
 for k in RR: RR[k].pop('ixown')
@@ -84,13 +95,18 @@ print('purchases without a trade row',miss)
 O['lists']=[[r[0],r1(r[1]),[[at[x[0]],r1(x[1])] for x in r[2]]] for r in ls]
 # ---- F: what is the same under both sets of rules (the index, the count of tries). J: what was counted only for the rules from January 2027; the page may print a figure of J only in a part marked data-only="jan"
 pr=N['pairs']
-F['last']=LAST; F['tries']=ap('B0','sets of rules tried, about'); F['ixfall']={'pct':ap('B2','Nifty 500, %','21 February 2000'),'own':[q[:4] for q in ixown]}; F['ix10']=[ap('B2','Nifty 500, %','17 January'),'2020-03-23']
+F['last']=LAST; F['ixfresh']=IXFRESH; F['ix30']=IX30; F['tries']=ap('B0','sets of rules tried, about'); F['ixfall']={'pct':ap('B2','Nifty 500, %','21 February 2000'),'own':[q[:4] for q in ixown]}; F['ix10']=[ap('B2','Nifty 500, %','17 January'),'2020-03-23']
 F['ixlakh']=[round(L[-1][3]/100,2),round(T[-1][2]/100,2)]; assert [round(x) for x in F['ixlakh']]==[ap('B1','₹ lakh from ₹1 lakh, Nifty 500'),ap('B9','₹ lakh from ₹1 lakh, Nifty 500')]
 F['ixtax']=[ap('B9','Nifty 500 after tax'),ap('B9','January rules / Nifty 500 / old rules','',1)]; F['all10']=ap('B7','whole list held equally','',2); F['eq']=[15.5,10.9]; F['fund']=[15.5,15.9,14.7]; F['m30']=[N['momentum30']['since August 2020'],N['momentum30']['last three years']]; F['diff']=679
 J_={}
 sl=O['luck']['sales']; q0=(RR['old']['pairs'][0][0]-sl['start'])/sl['step']; assert q0==int(q0) and sum(sl['counts'])==sl['tries'],q0 # the old rule's return lies on the edge of a bar, so the tries that did better can be counted
 sl['ahead_of_the_old']=int(sum(sl['counts'][int(q0):])); assert sl['ahead_of_the_old']==141,sl['ahead_of_the_old']
 J_['mean5']=26.7 # approved.json B13: 20 shares, average of five buying days
+# the deepest fall of the rule on the same five buying days as every changed rule: approved.json B13 has the one of our own day (67) beside averages of five
+J_['fall5']=round(float(np.mean([-q[2] for q in O['days'] if q[0] in (0,3,6,9,12)])),2); assert J_['fall5']==65.92,J_['fall5']
+# the orders of bringing the kept shares back to equal parts, at the end of March and September: at most one for each share kept
+kp=[len({x[0] for x in a[2]}&{x[0] for x in b_[2]}) for a,b_ in zip(O['lists'],O['lists'][1:]) if b_[0][5:7] in ('03','09')]; J_['even']=round(sum(kp)/((len(O['lists'])-1)/12)); assert (len(kp),J_['even'])==(55,31),(len(kp),J_['even'])
+bw=J('below.json')['rows']; J_['usual']=round(float(np.median([-r[2] for r in bw])),1); assert len(bw)==N['sales_by_line']['20% below the high']+N['sales_by_line']['both']
 J_['ruler']=N['buying_day_ruler']; J_['days']=[57.5,70.4]; dy=[q[1] for q in O['days']]; assert [min(dy),max(dy)]==J_['ruler'] and [-max(q[2] for q in O['days']),-min(q[2] for q in O['days'])]==J_['days']
 J_['costs']=N['costs']['since 2010']; J_['fresh']=[N['same_rules_same_start_end_2009']['page before'],N['same_rules_same_start_end_2009']['here']]; J_['own10']=[SET['Live rules']['before_2010'],SET['Live rules']['since_2010']]
 dv=d('7_dividends_and_index_tax'); J_['div']=[[dv[k]['rule_with_dividends'],dv[k]['nifty500_with_dividends']] for k in('from_2010','from_2003')]; assert J_['div'][0]==N['dividends_since_2010']
@@ -113,4 +129,10 @@ nx=[[M[k][0],round(O['lists'][k][1]),r1(M[k][1]),r1(M[k][3])] for k in hi if k<l
 if rn:
     k=max(rn,key=len)[0]; e=next((j for j,l in enumerate(O['lists']) if l[0][:7]==str(int(O['lists'][k][0][:4])+1)+'-12'),len(O['lists'])-1); J_['cash']['level']=[O['lists'][k][0],O['lists'][e][0],r1((mej[e]/mej[k]-1)*100),r1((mei[e]/mei[k]-1)*100)]
 print('cash',J_['cash'])
+J_['room']=ROOM
+# a ready set on the average of five buying days: from its two leads, which are of five days (the same sum meets the printed return of every single change within 0.35)
+y5=lambda lb,ls:(1+J_['mean5']/100)*np.exp((126*lb+203*ls)/32900)*100-100; miss=max(abs(y5(c[1],c[2])-(c[11] if c[11] is not None else c[6])) for c in O['chg']); assert miss<.35,miss
+for s in O['sets']:
+    if s.get('lb') is not None: s['y5']=r1(y5(s['lb'],s['ls']))
+g0=O['me'].index('2020-08'); mi=next(s for s in O['sets'] if s['name']=='Like a momentum index'); mi['since']=[F['m30'][0][0],r1(((mi['me'][-1]/mi['me'][g0])**(12/(len(O['me'])-1-g0))-1)*100)]; print('five days of the sets',{s['name']:(s.get('y'),s.get('y5')) for s in O['sets']},'largest miss',round(miss,2),'beside the real index',mi['since'])
 O['F']=F; O['J']=J_; O['R']=RR; json.dump(O,open('data.json','w'),ensure_ascii=False,separators=(',',':')); print(os.path.getsize('data.json')//1024,'KB')

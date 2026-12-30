@@ -20,7 +20,9 @@ For the builder: each line is filled from data in January. Not here: what `indic
 | under the six (31 December) | "Own a few shares? In a year the middle small one lost 11%, the middle micro one 8%." | **filled** from `HELD.mid`, Smallcap and Microcap 250 | gained / stood still; both alike: "... both lost 8%"; one missing: the other alone |
 | h4 of the six | "change in price to 24 December" | D | |
 | under the six | "month: from 23 November" | M | |
-| records, h2 | "55 of 104 indices have set a record since September 2024" | I8, counted each evening | R2. When the Total Market sets a new record itself, the base day and this whole part start anew: "n of 104 set a record with the market or after it" |
+| ten years (vote, V10) | "In each of the last ten years, 2026 so far included, ... usually by 10 points. Not so for the large." | **filled** by `indices.js` from `HELD.hab`: how many of ten, the middle gap; the last sentence only while the large were ahead in two years or more | on 1 January: "2027 so far included" |
+| who left (vote, V11; fold) | all three sentences | **filled** from `HELD.left`; "because they had fallen" only while their middle share fell and stood below the others | |
+| records, now a fold's name | "55 of 104 indices have set a record since September 2024" | I8, counted each evening | R2. When the Total Market sets a new record itself, the base day and this whole part start anew: "n of 104 set a record with the market or after it" |
 | records, line | "the market's last record. 31 stand higher today." | I8 | R2; from the market's new record on: "its record before the last" |
 | bands (`indices.js`) | "October 2024 to December {year}", "None since 27 September 2024" | the base day, 26 September 2024 (typed) | moves with the base day |
 | a size opened (`openSize`) | "₹38 in finance, the ten largest companies: ₹53" (Nifty 50); "₹31 ... ₹29" (Nifty 500) | I13, our weights of 24 December | figures; without weights the line goes |
@@ -39,8 +41,9 @@ For the builder: each line is filled from data in January. Not here: what `indic
 | tab, fold, box | "All 147", "Every index: all 147", "147 indices" (found) | length of the list | counted |
 | funds | "About 65 indices have a fund; 9 have one that trades more than ₹10 crore" | I9, by hand, December 2026 | its own date beside it, or counted each month |
 | note under the list | "28 indices are older than that", "The file begins on 21 February 2012" | first day = 2012-02-21 | counted |
-| own past, h2 | "Five of the six stand lower than a month ago" | `six.now`, `six.ago`, distance from the high | R2 lower / higher |
+| own past, now a fold's line | "Five of the six stand lower than a month ago" | `six.now`, `six.ago`, distance from the high | R2 lower / higher |
 | own past, line | "Only the Smallcap 250 is nearer its high of one year, and further above its 200-day average, than on 23 November." | same, two measures, M | R2; the two measures disagree: say each |
+| how it is counted (vote, V2; fold) | "The middle one of the 750 companies costs 37 times ... 24", the note | **filled** from `HELD.cost` and the exchange's figure of the day | |
 
 ## Dear or cheap
 | Where | Today's words | Hangs on | Opposite, none, all, tie |

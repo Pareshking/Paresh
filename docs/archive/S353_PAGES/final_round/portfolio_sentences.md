@@ -36,7 +36,7 @@ The limits (1 point, 2, 10, 45 to 55 of 100) are my proposal, no approved rule: 
 | `four` | figures since 2 November; "one portfolio with a finished month … One month cannot tell" | P29, P30 | "[n] months cannot tell" to 11 |
 | `hold` h2 | "20 shares. The five it has held longest were bought before it went live." | purchases before 30 Sep | one: "The one …"; none: "All were bought live." |
 | `hold` line | "Bought between 2 March and 1 December; 0.1% is cash. 16 have risen and 4 have fallen." | first, last purchase, cash, R4 | R4 |
-| `hold` side | "84% of the money is now in small and micro companies, 35% in January; in the market 16%. So the market is not its only fair yardstick" | P21 | within 10 points of the market: drop "So …" |
+| `hold` side | "84% of the money is now in small and micro companies, 35% in January; in the market 15%. So the market is not its only fair yardstick" | P21 | within 10 points of the market: drop "So …" |
 | `t-near` | "Sigma is nearest: a fall of 4.5% would take it to the 20% line." | smallest distance to any line | name the line; past it: as `t-line` |
 | `all`, Place | "today Sigma and Shyam Metalics, just below their 50-day averages" | held, below the 50-day, above the 200-day average | none: end after "200-day average." |
 | `trades` | "24 of 64 …; 2 of 7; 10 of the 15 others"; "All 86 … 52, 31, 3" | P28 | the 64 and 15 fixed; from 31 December a second sentence for sales under the new rule |
@@ -68,7 +68,7 @@ Filled by code (`build.js`, `portfolio.js` from `trading.py`, `weights.py`, `rec
 | Where | Words | Hangs on | Else |
 |---|---|---|---|
 | Line over the headline, four lists (`FEE`) | After 0.3% to buy and sell, before tax, no dividends on either side. | the cost named in the record's own README | - |
-| `check` line, `later` (`ATLIM`) | at 3 of 44 live trades the share stood at its limit all day, so nobody could be sure to deal. Done one session later, those three trades would have cost about 0.4 points: the whole live lead. | high = low = the most it may move, on the day of the deal; the next close | none: the sentence ends after "close" · one: "that trade" · they would have gained: "brought" · less than the lead: ", of a live lead of x." · 0.0: left out |
+| `check` line, `later` (`ATLIM`) | at 4 of 44 live trades the share closed at its limit, at 3 of them it stood there all day, so nobody could be sure to deal. Done one session later, those four trades would have cost about 0.6 points: more than the whole live lead. | the close is the most (bought) or the least (sold) it may be that day; all day: high = low; the next close | all of them all day: "stood at its limit all day" · within .05 of the lead: ": the whole live lead" · none: the sentence ends after "close" · one: "that trade" · they would have gained: "brought" · less than the lead: ", of a live lead of x." · 0.0: left out |
 | `t-near` (`NEAR`, `LIM`) | Sigma ... of 4.5% ..., trading limited since 11 Dec | smallest distance; series BE or BZ on the last day | not limited: nothing |
 | List of the 20, smaller companies | price stuck | high = low = lowest allowed price on the last day | nothing |
 | `sell` (`THIN`) | just under ₹10 to 14 crore a day | the thinnest share, 20 and 60 days | "about", or the plain figure |
@@ -76,3 +76,15 @@ Filled by code (`build.js`, `portfolio.js` from `trading.py`, `weights.py`, `rec
 | Sector table, words (`recount.py`) | ahead, level, behind; gained, steady, lost | from one full point either way, as on Sectors | - |
 | Bars of the holdings, phone | held | fixed | - |
 | `one day` fold | From 30 December it checks a day earlier; that this did better may be luck. | fixed: a decision of the test | goes when a year of checks has run |
+
+## After the vote (31 December 2026; V5, V8, V15, V16, V17 and the fourth trade)
+Filled by code from `approved.json` (`weights.py`, `wait.py`, `trading.py`); typed are only the words around the figures.
+
+| Where | Words | Hangs on | Else |
+|---|---|---|---|
+| `luck`, line with the bar (`WAITS`) | A rule truly 5 points a year better is still behind after one year in 4 of 10 cases, after five in 1 of 4. | the swing of the monthly lead, all finished months since November 2021 (P36) | the nearest plain part: 1 of 10, 1 of 5, 1 of 4, 3 of 10, 1 of 3, 4 of 10, half |
+| `luck` (`ALONE.line`) | January’s list left alone did better in 2023, 2024 and 2025, worse in 2022 and from January to September 2026 (+6.6 against +44.4%); live about level. It pays no costs in this count. | every period of P6b, none left out | none better: "did worse in …" · live: within 1 point "about level", else "better", "worse" · "the rules" pay their costs: said by the last sentence. January 2027: a new list of January begins; the old periods stay |
+| `alone`, line and first sentence | Of 49 one-year stretches the rules were ahead in 17. · To 30 September 2026 +6.6%, the rules +44.4%; since then +7.7%, the rules +7.0%. | P6b | - |
+| Over the three boxes (`t-old`) | All of this was earned under the selling rule that ends in December. | the page's day before 31 December, when the first list under the new rule is bought | from then: "To December, all of this was earned under the old selling rule." (so in `?day=january`) · the lists of 1 October and 2 November keep their own line |
+| `hold`, side | in the market 15% | the small 250 and the micro 250 by the shares that trade (P21) | - |
+| `sectors`, now a fold | Healthcare is far ahead over six months, and gained more in the last month. Capital goods are behind. | as before (line `sectors` h2 above) | - |
