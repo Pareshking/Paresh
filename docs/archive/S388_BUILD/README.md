@@ -36,6 +36,7 @@ program again when the record too waits on locked shares (S390, after 10 January
 
 ## Next round, from the reports (after the launch)
 
+- **S354, the Dashboard onto the theme file:** it was built first and still carries its own copy (71 colours and 103 letter sizes written out in its `page.css`, its own script `own_theme`); the other pages have none. Until then a change of the theme does not reach it. By 8 January; the picture before and after must be the same.
 - **S393, first:** the live site's own speed and memory, [read on 31 December](live_speed_31_dec.md): figures made at night, a reader's own test waits while pages are being made, then each page opened once on the live site with the switch on "owner".
 - [x] **Screener,** 31 December, 23:20 IST: a wish for "On the list" says how many more shares the rule holds that left the list, where they are now and when they are sold (30 December: nine shown, eleven in the Nifty 1000).
 - [x] **Stock page,** the same evening: "6 months" is back (row 37); the fold of checks opens when a day has no price (row 48); four short names; the averages' labels keep off the level's line. Left: the sector's eight best looked for on Sectors (rows 45, 46).
