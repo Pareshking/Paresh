@@ -654,3 +654,6 @@ Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, 
 - S111: 2 Dec check, 14 kept names at their drifted weight (<0.001 pp). Owner, 22 Nov 2026: wait, decide after the 2 Dec rebalance checks.
 - S159: owner, 20 Nov: "Park it for now as I have other repo which have everything".
 - S330: 31 Dec, compared at 06:34 IST: the 750 of 30 December was already ranked on the list in force from the 31st (HEGAM and INDIAGLYCO out, DHOOTTRANS and MILKYMIST in), so no trade differs this month.
+- S316: weekend runs, the weekly deep check and the band's newcomers still run.
+- S338: owner, 27 Dec 2026: "If not we should have it". S339: owner, 27 Dec: "We should have cached Backtest in R2".
+- S386: the user was to see "What to expect" by 8 January; seen and approved on 31 December ("yes to both, faster build plan and What to expect drawing").

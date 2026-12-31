@@ -160,6 +160,17 @@ User, 29 Dec 2026: "We are going to update entire site together all pages so the
 - **On the day** the switch goes on for all pages, the Backtest page (S343) included. The switch off is the way back.
 - **What it costs:** the Dashboard waits for the last page. So a fault on today's pages is still mended on today's pages (S351, 7 January).
 
+### The build, from 31 December (S388)
+
+User, 31 Dec 2026, "yes to both, faster build plan ...", to: "Do you approve starting the build on a separate copy once the drawings are finished, and merging page changes from 3 January if my check of the frozen December record that morning is clean?"
+
+1. **The drawings first.** The side-by-side round (S371) ends with its repairs in; then the build starts, on the working branch. Nothing of it is on the site.
+2. **Order:** the switch and the theme file; the Dashboard; Watchlist, Guide, Data; Portfolio, Actions; Market, Indices, Sectors; Screener, Stock page; Backtest last (S385, S386, its own numbers on the server). After the Dashboard the user gets a date for the rest, from the time it took.
+3. **A page is built when** its figures come from the site's own functions, not from the drawing's files; every figure equals the drawing's for 24 December, or the difference is explained; `section_diff.mjs` and its "Not checked" list are closed; it opens as fast as today's page.
+4. **From 3 January** (check at 10:05 IST), if December is saved in every record: finished pages are merged one at a time with the switch off. Readers see no change.
+5. **Not before the full read of 5 January, 18:47:** anything that touches ranks, prices, the record, a book, the engine or a data job. Today's 21 corrections (S351) stay on 7 January.
+6. **The switch goes on for all pages on one day,** after the user has seen them on the real site.
+
 **What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
 chart is touched, a question changed or a list switched. Every chart, every point, 320 to 430 px: 0 px.
 

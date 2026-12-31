@@ -1,4 +1,6 @@
-# "What to expect" on the Backtest page (S386), drawn 31 December 2026
+# "What to expect" on the Backtest page (S386), drawn and approved 31 December 2026
+
+User, 31 December: "yes to both, faster build plan and What to expect drawing".
 
 A part for `backtest_6/backtest.html`, put in by `build.js`; text from `../../S386_ODDS/page_text.md`. Stands after the first answer and its picture.
 

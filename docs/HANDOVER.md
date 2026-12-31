@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 30 Dec 2026 (dated checks; the state below is of 25 Dec)._
+_Last updated: 31 Dec 2026 (dated checks; the state below is of 25 Dec)._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -36,6 +36,7 @@ CLAUDE.md first. In addition:
   merges when CI is green on its head, and stays small. The code that runs on 30 and 31 Dec has been rehearsed (S278): whatever merges
   after r11 (4055b95, #899) is named to the forensic audit session, which runs its checks again on it. The track record's own freeze, 1-5 of each month,
   is a different thing: it saves the finished month.
+  **From 3 January, if December is saved by then, new page files may merge with their switch off** (user, 31 Dec; S388, [the rules](PAGE_MOVES.md)); everything else waits for the read of 5 January.
 - **One session merges at a time** (user, 24 Dec: "take control of everyone ... no conflict in merge"): tell the coordinating session
   below before merging, and never merge an old branch whole. Take what it still holds onto today's main.
 - **Reporting (owner, 1 Dec):** what is planned, what is finished and how, and what is still pending today, in simple words.
@@ -130,21 +131,13 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 
 | IST | What | Task |
 |---|---|---|
-| 27 Dec 20:00 | S334: the live site after the Backtest's early years went live (#899, 26 Dec): no restart, Portfolio and Actions at their usual speed. No other code merges before the freeze read of 5 Jan, but for a live fault (coordinating session) | `trig_01Dy6yQgUFdhTVwhR9wjrJXc` |
-| 28 Dec 09:00 | S329: Sunday's weekly Backtest tests, the first on the live rule; sections 4 and 9 of the Backtest page filled in (audit) | `trig_01VrG24LuLy9USGJtLCMeTP4` |
-| 28 Dec 16:45 | S314: does a small data update keep the prices cached, live (none could be seen on 25 Dec) | `trig_01Ex8MsSnfxyjEznqLJwwu4q` |
-| 29 Dec 09:13 | S278: NSE's sessions of 30 and 31 Dec still stand (if one is lost the January signal is 29 Dec, and `LATER_SIGNAL` and `window_rule_from`, dated 30 Dec, need re-dating before the night). Then a short check on that day's data, both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. The full set last ran on 26 Dec on 4055b95 (r11); it runs again only for what changed after it (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
-| 29 Dec 18:30 | The lead's check of the 09:13 result | `trig_016EPupx377Km81i5jrYqUGG` |
-| 30 Dec 00:43 | S278: main's head compared with the last rehearsed commit: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
-| 30 Dec 10:20 | Ready for the two nights? The four night tasks stand, no code merged since the rehearsal (audit) | `trig_01QiGEw1HA9JnX33W84XoUQq` |
-| 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
-| 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close. RATNAVEER (Ultra Nano, 5.9%) was locked at its lower limit on 22, 23 and 24 Dec, 42% down, on real sessions: if it is on the sell list the record sells it at the close as always, though a reader might find no buyer. Not a price fault (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
 | 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
 | 3 Jan 09:43 | Practice books: December, the first month of the five that began with it. Not 2 Jan: December's first scheduled freeze run started at 20:50 IST on the 2nd (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
+| 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
 | 4 Jan 11:13 | January: the sector switch; S227's rename (done 6 Dec) held through the new list (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | **Every Monday, 10:41**, from 4 Jan | S348: the task tracker against every session, branch, issue and scheduled task, and every TODO number in it by program (30 Dec: 27 of them were not); late or unlisted items to the user (audit) | `trig_011jYyYtxyS2kCcoqv4MoK2C` |
