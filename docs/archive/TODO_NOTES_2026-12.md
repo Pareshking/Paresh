@@ -677,3 +677,5 @@ Closed at the lower limit, so a sale at the close may not have found a buyer: Sh
 file of that evening already gives the new band of 10), Standard Engineering, Amir Chand, Gretex (all day), Ratnaveer (all day) in Ultra Nano: 8 of the 24 sales of the three books. Bought at the upper limit, where
 nobody sells: Bafna Pharmaceuticals (Ultra Nano, all day, 1,243 shares traded): 1 of the 24 purchases. **Not a fault:** Cupid −32.2% (292.05 to 198.15) is real: it has no price band, opened at 292.00 and
 15.5 million shares changed hands. Between the check of 30 December and the sale a day later the two shares of the Total Market book lost Rs 2.17 lakh (11.58 to 9.40): one case, not evidence for selling sooner.
+
+**Shortened 31 Dec (room for S394).** S186: 14 Dec, still not needed: the seven scheduled runs on data-only heads, 7-13 Dec (47831205124 to 49142534278), each found Streamlit already serving the head. S178, step 1, met: the seed run's log "identical to the committed file" for R2 and the release.
