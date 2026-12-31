@@ -167,9 +167,11 @@ def one_list(y: System, market: pd.Series) -> dict:
     kinds = fetch_sector_map()
     sector = lambda s: names.sector(r["Industry"].get(s) if s in r.index else kinds.get(s.upper()))  # noqa: E731
 
+    size = lambda s: today._fmt.size(p.sizes[s]) if p.sizes.get(s) else None  # noqa: E731
+    on = dict(zip(y.book["Symbol"], pd.to_datetime(y.book["Entry Date"], errors="coerce")))
     stay = [{"s": s, "p": place(s), "h": _percent(a.loc[s, "High cushion"]), "a": _percent(a.loc[s, "EMA cushion"]), "m": then(month, s), "q": then(three, s),
-             "i": sector(s), "x": a.loc[s, "status"]} for s in p.holds if s in a.index]
-    gone = [{"s": s, "p": place(s), "why": why_leaves(a.loc[s] if s in a.index else pd.Series(dtype=object), p.off_list.get(s), p.rules), "i": sector(s)} for s in p.sells]
+             "i": sector(s), "z": size(s), "n": bf.nearest(a.loc[s], p.rules)[0]} for s in p.holds if s in a.index]
+    gone = [{"s": s, "p": place(s), "why": why_leaves(a.loc[s] if s in a.index else pd.Series(dtype=object), p.off_list.get(s), p.rules), "i": sector(s), "d": iso(on.get(s))} for s in p.sells]
     come = [{"s": s, "p": place(s), "m": then(month, s), "b": pct(s, "% High"), "m3": pct(s, "3M Return", 100), "m6": pct(s, "6M Return", 100), "i": sector(s)} for s in p.buys]
     wait = [{"s": s, "p": place(s), "m": then(month, s), "b": pct(s, "% High")} for s in p.next_in_line[:5]]
 
@@ -179,7 +181,6 @@ def one_list(y: System, market: pd.Series) -> dict:
     sells = [[x["s"], x["qty"], close(x), number(float(p.now_weights.get(x["s"], 0)) * 100, 4), number(x["amount"], 0)] for x in today.sell_rows(p)]
     buys = [[x["s"], x["qty"], number(x["price"], 2), number(x["w"] * 100, 4), number(x["amount"], 0)] for x in today.buy_rows(p)]
     group = lambda w, f: w.groupby(w.index.map(lambda s: f(s) or "Other")).sum() * 100  # noqa: E731
-    size = lambda s: today._fmt.size(p.sizes[s]) if p.sizes.get(s) else None  # noqa: E731
     book = {"sectors": [], "sizes": []} if not (p.sells or p.buys) else {"sectors": changed(group(p.now_weights, sector), group(p.weights, sector)), "sizes": changed(group(p.now_weights, size), group(p.weights, size))}
 
     # the shares that pass both filters, and who climbed into the best 20 places or fell out of them within a month
