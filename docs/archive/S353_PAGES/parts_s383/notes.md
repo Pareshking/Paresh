@@ -1,3 +1,7 @@
+**Approved by the user, 31 December, 07:03 IST:** "yes, approve both drawings, keep that table open to everyone". So "The lists on disk" stays a closed row that every reader can open.
+
+**For the build:** (1) the confirm step, the time of the next press and a result that stays are new code; (2) the stock page needs fixed heights for its top blocks, or a shape kept per share, so that nothing jumps; (3) "last good figures" is new: today a failed read is an error and no page; (4) "about 30 seconds" is measured on the live site before it is printed; (5) "longer than usual" keeps to the rule for "usual", or says "a while".
+
 # S383: parts done (folder work/parts_s383/)
 Open: data/data.html?owner ; load/{dashboard,stock,backtest}.html?load=1..4 (&last=none, ?load=play, live).
 
