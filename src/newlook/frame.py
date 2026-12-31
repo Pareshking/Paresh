@@ -16,6 +16,7 @@ import json
 from collections import OrderedDict
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlencode
 
 import streamlit as st
 
@@ -78,8 +79,9 @@ def begin(mark: str = "") -> Look | None:
     if page is None or st.query_params.get(TODAY_PARAM) == "today":
         st.session_state[_TODAY] = True
         return None
-    # From one of today's pages the browser starts afresh: their CSS and the new one never share a page.
-    afresh = bool(st.session_state.pop(_TODAY, False))
+    # From one of today's pages the browser opens this address afresh: their CSS and the new one never share a page.
+    query = urlencode(st.query_params.to_dict())
+    afresh = pages.address(page.name) + (f"?{query}" if query else "") if st.session_state.pop(_TODAY, False) else ""
     _send("frame", {
         "page": page.name, "afresh": afresh, "keep": {"name": COOKIE, "mark": mark} if mark else None,
         "theme": {"css": pages.file_url(pages.STATIC / "theme.css"), "js": pages.file_url(pages.STATIC / "theme.js"),

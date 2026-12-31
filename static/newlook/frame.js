@@ -124,6 +124,8 @@ function wait() {
   const p = S.set.pages[S.page], k = $('.kick b');
   state('ld'); if (k && !k.textContent.trim()) k.textContent = p.title;
   menu(); header(); ghosts();
+  /* a page may take a second to draw itself, and nothing shows meanwhile: the header is put on the screen first */
+  S.seen = new Promise(yes => {requestAnimationFrame(() => setTimeout(yes)); setTimeout(yes, 200)});
   S.timers = [setTimeout(say, 50, `Loading ${p.title}`), setTimeout(tell, 4000, p.what), setTimeout(tell, 15000, 'This is taking a while. The first visit after a quiet spell takes longer.', {again: true}),
     /* the run broke off before the figures were sent: the app's own error box is there, unseen (frame.css) */
     setInterval(() => {if (document.querySelector('.stException')) none('<b>This page could not be made just now.</b> Nothing saved is lost; load again in a minute.')}, 700)];
@@ -146,14 +148,18 @@ async function header() {
 
 /* ---------- show a page, draw it, draw it again ---------- */
 async function show(page, key) {
-  S.life?.end(); tidy(); Object.assign(S, {page, key, drawn: '', run: null, life: null, search: location.search, shape: S.kept.has(key) ? null : shapeFor(page)}); stop();
+  S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, search: location.search, shape: shapeFor(page)}); stop();
   try {
     const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
     S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html; step('header');
     const c = $('[data-body]')?.dataset.body; if (c) document.body.classList.add(...c.split(' '));
-    jump({top: 0}); if (!S.kept.has(key)) return wait();
-    await S.letters; if (S.key === key && !S.drawn) draw();
+    jump({top: 0}); wait(); ready();
   } catch (e) {console.error(e); if (S.key === key) {S.body.innerHTML = '<main></main>'; none('<b>This page could not be loaded just now.</b>')}}
+}
+/* the figures are here and the page's files too: draw, once the letters are there and the header has been seen */
+async function ready() {
+  const {key} = S, f = S.kept.get(key); if (!f || !S.run) return;
+  await S.letters; await S.seen; if (S.key === key && S.kept.get(key) === f && S.at !== f) {S.at = f; draw()}
 }
 function draw() {
   const f = S.kept.get(S.key), back = S.drawn === S.key ? place() : null;
@@ -164,6 +170,7 @@ function draw() {
   menu(); S.drawn = S.key; say('Ready'); step('drawn');
   if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + new Date(f.as_of + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : ''}.`, {again: true, bad: true}); else $('#ld-line').hidden = true;
   back ? back() : land(); keepShape();
+  bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
@@ -228,7 +235,7 @@ function frame(c) {
   const d = c.data, was = S.set; S.set = d; S.tellServer = c.setTriggerValue;
   if (d.keep) document.cookie = `${d.keep.name}=${d.keep.mark}; path=/; max-age=2592000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
   if (was) {if (JSON.stringify([was.pages, was.theme]) !== JSON.stringify([d.pages, d.theme])) {S.stale = true; S.set = {...d, pages: was.pages, theme: was.theme}}}
-  else if (d.afresh) {location.reload(); return}
+  else if (d.afresh) {location.assign(d.afresh); return}       // the address bar still names the page the reader came from
   else {
     step('frame'); S.root = document.createElement('div'); S.root.id = 'nl'; S.root.innerHTML = '<div></div><style></style><div id="ld-ghost" aria-hidden="true"></div><div id="ld-line" hidden></div><p id="ld-say" role="status"></p>';
     [S.body, S.style] = S.root.children; S.first = new Set(document.body.children); S.bare = [document.documentElement, document.body].map(e => [e, attrs(e)]);
@@ -254,7 +261,7 @@ async function figures(c) {
   step('figures');
   const data = cut + 1 < b.length ? await new Response(new Blob([b.subarray(cut + 1)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : had?.data;     // no figures now: what this browser still has
   S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, data});
-  await S.letters; if (S.key === key && S.run && S.kept.get(key).data === data) draw();
+  if (S.key === key) ready();
 }
 /* after an update of the site the copy already running goes on until the reader's next page */
 export default c => {const run = window.__newlook ||= {S, frame, figures}; return c.data instanceof Uint8Array ? run.figures(c) : run.frame(c)};

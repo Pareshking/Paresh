@@ -241,13 +241,13 @@ def test_a_page_not_built_and_one_asked_for_in_todays_form_stay_todays(frame, mo
 def test_the_frame_is_sent_first_and_starts_afresh_after_todays_page(frame):
     assert frame.begin("the mark").page.name == "market"
     kind, data = frame.sent[0]
-    assert kind == "frame" and data["page"] == "market" and data["afresh"] is False and data["keep"]["mark"] == "the mark"
+    assert kind == "frame" and data["page"] == "market" and data["afresh"] == "" and data["keep"]["mark"] == "the mark"
     assert list(data["pages"]) == ["market"] and [m[0] for m in data["menu"]] == list(frame.pages.MENU)
     frame.st.query_params["look"] = "today"
     frame.begin()
     frame.st.query_params.clear()
     frame.begin()
-    assert frame.sent[1][1]["afresh"] is True
+    assert frame.sent[1][1]["afresh"] == "market"
     frame.begin()       # the next run is the same as the first again: nothing for the browser to do
     assert frame.sent[2][1] == {**data, "keep": None}
 
