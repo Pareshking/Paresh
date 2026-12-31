@@ -92,7 +92,7 @@ def test_no_share_to_tell_apart_is_no_fault():
 
 
 def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
-    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"}
+    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes"}
     assert all("MB" in need or "file" in need or "by hand" in need for need, _ in stock.NOT_HELD.values()) and all("DATA." in shape or "W." in shape for _, shape in stock.NOT_HELD.values())
 
 
@@ -108,7 +108,7 @@ def share(**k):
     earn = {"lender": False, "times": 126.1, "timesx": 132.0, "times_kind": None, "times_wo": None, "times_why": None, "loss_without_other": False}
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
-           check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
+           check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stuck=None, stands=None,
            first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[], ahead=[])
     for name, v in k.items():
         at, _, key = name.partition("__")

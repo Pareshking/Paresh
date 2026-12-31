@@ -82,3 +82,16 @@ def more(held: list[tuple[pd.Timestamp, float]] | None, day, since, steps: Itera
         if pd.Timestamp(since) < ex <= pd.Timestamp(day):
             then *= k
     return (now / then - 1) * 100
+
+
+def by_quarter(held: list[tuple[pd.Timestamp, float]] | None, day, steps: Iterable[tuple[pd.Timestamp, float]] = (), quarters: int = 9) -> list[tuple[pd.Timestamp, float]]:
+    """[(a quarter's end, shares in crore)] of the last quarters before `day`, all in today's shares; the quarters before the first number held are left out."""
+    ends = pd.date_range(end=pd.Timestamp(day), periods=quarters, freq="QE")
+    out = []
+    for end in ends:
+        n = on(held, end)
+        if n is not None:
+            for ex, k in steps:
+                n *= k if end < ex <= pd.Timestamp(day) else 1
+            out.append((end, n))
+    return out

@@ -19,6 +19,7 @@ from src.core import code_reload, disk_memo
 from src.core.logger import logger
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
+from src.loaders import price_limits, share_counts
 from src.newlook.figures import screener, watchlist
 from src.newlook.lib import everybody, kept as keeping, names, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
@@ -49,8 +50,6 @@ NOT_HELD = {
               "DATA.parts: [{part: [sales, profit before tax and interest]} of the last year, the same of the last quarter], in \u20b9 crore"),
     "makes": ("one plain sentence on what the company does: about 1,200 of them, by hand or drafted once and read; no file",
               'one sentence of text for each code; it goes before the size in W.intro, in the place of "NSE files it under ..."'),
-    "limits": ("the lowest and highest price allowed each day (NSE's sec_list, one file a day): 0.1 MB a day; no job writes it (S383's question on locked shares needs it too)",
-               'DATA.stuck: every day it closed at its limit, ["2026-12-28", "2026-12-29"], oldest first; W, when the last close is one of them: stuck True, band, h12, s12'),
 }
 
 
@@ -87,6 +86,7 @@ class Ground:
     keeps: int | None                   # what the middle company of the main list keeps of \u20b9100 it sells, lenders left out
     short: dict[str, str]               # a share's short name
     broad: pd.Series                    # the Nifty 500, for the years before the market's own index began
+    limits: price_limits.AtLimit        # the days a share closed at a price limit, and the exchange's own limits of today
     ahead: dict[str, list]              # a share's code -> [[day, what is announced for it]], the nearest first: meetings, dividends, splits
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
@@ -122,7 +122,7 @@ def ground(site: Any) -> Ground:
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
-                  _keeps(q, main), names.shorts(every), broad, watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)))
+                  _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)))
 
 
 def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
@@ -628,6 +628,13 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         _at_check(ty[next(n for n, v in SHORT.items() if v == x["k"])], s, x, fill is not None)
     year = e and g.paid is not None and ranked
     limited = s in sh.nse.index and sh.nse["series"].get(s) in everybody.listed.FOR_DELIVERY
+    now_ = g.limits.shares.get(s) or {}
+    if limited and now_.get("series") in price_limits.DELIVERY and now_.get("delivery_since"):
+        d["limited"], limited = now_["delivery_since"], False           # the page writes the sentence, with its day
+    stuck = _stuck(g, s, p)
+    if stuck:                       # the page draws the number of its shares where the times paid would stand: a stuck price says little
+        d["shares"] = [[f"{e_:%b %Y}", round(n, 2)] for e_, n in share_counts.by_quarter(g.inputs.counts.get(s), day, g.inputs.steps.get(s, ()))]
+    d["stuck"] = [iso(x) for x in g.limits.days(s, "L", True) if len(p) and x >= p.index[0]]
     ago = p[:day - pd.DateOffset(years=1) + pd.Timedelta(days=30)] if len(p) else p
     stands = None
     if len(p) and p.index[0] < day - pd.DateOffset(years=1) - pd.Timedelta(days=7):
@@ -639,7 +646,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     f = stock_words.SimpleNamespace(
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
-        field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stands=stands,
+        field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
@@ -654,6 +661,19 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         "MIDDLE": {s: [stock_words.middle_of(sec, "company"), mid, ""]} if mid else {}, "RULES": {s: rules},
         "META": {"check": iso(check), "checks": stock_words.day(check), "ttm": stock_words.month(q[-1]["e"]) if q else None, "lists": lists, "main": at["lists"][0]["k"] if at["lists"] else None, "plan": held[0]["k"] if held else None, "twice": third, "since": g.studies.get("since"),
                  "new_rules": bool(day >= pd.Timestamp("2026-12-30")), "limited": bool(limited)}}
+
+
+def _stuck(g: Ground, s: str, p: pd.Series) -> dict | None:
+    """Of a share that stood at its lowest allowed price all of the last day: since when, what changed hands, and what a usual day before that was."""
+    n = g.limits.run(s, "L", True) if len(p) and p.index[-1] == g.all.day else 0
+    if not n:
+        return None
+    since = pd.DatetimeIndex(g.all.sessions)
+    since = since[since <= g.all.day][-n]
+    v = g.rupees[s].dropna() if s in g.rupees.columns else pd.Series(dtype=float)
+    before = v[:since - pd.Timedelta(days=1)].tail(shares.LATELY)
+    study = price_limits.study()
+    return {"since": iso(since), "days": n, "traded": num(v.get(g.all.day), 2), "usual": num(before.median(), 2) if len(before) >= 15 else None, "free": study.get("one_price")}
 
 
 def _called(g: Ground, s: str, code: str) -> str:
@@ -732,7 +752,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 
 # ── kept for the day ──────────────────────────────────────────────────────────
 
-FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json")))
+FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json", "at_limit_study.json")))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()

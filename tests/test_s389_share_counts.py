@@ -76,3 +76,10 @@ def test_more_shares_are_said_for_a_company_with_outside_owners_too():
     assert told(with_counts) == pytest.approx(20)
     assert told(dataclasses.replace(with_counts, listed={"AAA": T("2026-02-01")})) is None             # listed within the year: the number before was of another make
     assert told(dataclasses.replace(with_counts, steps={"AAA": [(T("2026-02-20"), 1.2)]})) == pytest.approx(0)
+
+
+def test_the_end_of_each_quarter_in_todays_shares():
+    held = [(T("2025-10-01"), 1.0), (T("2026-03-09"), 5.5)]
+    q = sc.by_quarter(held, "2026-12-30", [(T("2026-03-09"), 5.0)], 5)
+    assert [(f"{d:%b %Y}", n) for d, n in q] == [("Dec 2025", 5.0), ("Mar 2026", 5.5), ("Jun 2026", 5.5), ("Sep 2026", 5.5)]      # nothing is said of the quarter before the first number
+    assert sc.by_quarter(None, "2026-12-30") == []
