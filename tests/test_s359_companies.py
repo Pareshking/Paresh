@@ -180,7 +180,7 @@ def world(tmp_path, monkeypatch):
     def run(name, day=SATURDAY, **k):
         cache, store = str(tmp_path / name), str(tmp_path / "store.parquet")
         job.every(cache, k.pop("read", None), False, store, 100, 1.5, k.pop("go_on", False), k.pop("now", False), today=day, state_path=str(state), fetch=site.fetch, universe=universe)
-        done = job.build([cache], store, False, csv=str(tmp_path / "pages.csv"), today=day, universe=universe)
+        done = job.build([cache], store, False, csv=str(tmp_path / "pages.csv"), today=day, universe=universe, state_path=str(state))
         return done, json.loads(state.read_text()) if state.exists() else None
     return site, run, tmp_path
 
@@ -244,3 +244,21 @@ def test_a_company_without_such_tables_is_not_asked_for_every_week(world):
     assert run("a")[1]["nothing"] == ["CCC"]
     run("b", date(2027, 1, 16))
     assert site.asked.count("CCC") == 1
+
+
+def test_the_kept_pages_fill_an_empty_store_and_then_nothing_is_asked(world):
+    """The pages read on 1 January and kept: `build` alone makes the store and the pages' copy, and the first Saturday asks for none of them again."""
+    site, run, tmp = world
+    kept = tmp / "kept"
+    kept.mkdir()
+    entry = {"status": 200, "read": "2027-01-01", "consolidated_url": "https://example.test/"}
+    (kept / "manifest.json").write_text(json.dumps({**dict.fromkeys(["AAA", "BBB", "CCC", "DDD", "EEE"], entry), "FFF": {**entry, "status": 404}, "GONE": entry}))
+    for s in ("AAA", "BBB", "CCC", "DDD", "EEE", "GONE"):
+        (kept / f"{s}__consolidated.html").write_text(page())
+    universe = (lambda: ["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"]), (lambda: {})
+    assert job.build([str(kept)], str(tmp / "store.parquet"), False, csv=str(tmp / "pages.csv"), today=date(2027, 1, 5), universe=universe, state_path=str(tmp / "state.json")) == 0
+    show = pd.read_csv(tmp / "pages.csv")
+    assert set(show["symbol"]) == {"AAA", "BBB", "CCC", "DDD", "EEE"} and set(show["read"]) == {"2027-01-01"}       # the day the page was read, not today
+    assert json.loads((tmp / "state.json").read_text())["nothing"] == ["FFF"]
+    run("a")
+    assert site.asked == []

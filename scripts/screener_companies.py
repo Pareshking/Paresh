@@ -110,6 +110,18 @@ def another_form(pages: int, missing: Counter) -> list[str]:
     return [k for k, v in missing.items() if pages >= 5 and v > .5 * pages]
 
 
+def without_tables(manifest: dict, told: dict) -> set[str]:
+    """The companies whose page the site does not have, or has without these tables: `every` does not ask for them again. A page that did not
+    answer (a fault of the line, a 5xx) is none of them."""
+    return {s for s in told["none"] if manifest.get(s, {}).get("status") in (200, 404)}
+
+
+def write_state(path: str, state: dict) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, indent=1)
+        fh.write("\n")
+
+
 def every(cache: str, read: str | None, from_r2: bool, store: str | None, minutes: float, pause: float, go_on: bool, now: bool,
           today: date | None = None, state_path: str = STATE, fetch=weekly.fetch, universe=None) -> int:
     day = today or date.today()
@@ -137,19 +149,16 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
     _, told = rows_of(cache, ends[-1], day.isoformat())
     if not refused and (broken := another_form(told["pages"], told["missing"])):   # nothing of it will be kept: do not ask for them all again next week
         refused = f"the pages have another form: no {', '.join(broken)} on most of {told['pages']}"
-    # a page that did not answer (a fault of the line, a 5xx) is asked again next time; one the site does not have, or without a table, is not
-    nothing = sorted({*state.get("nothing", []), *(s for s in told["none"] if got.get(s, {}).get("status") in (200, 404))})
+    nothing = sorted({*state.get("nothing", []), *without_tables(got, told)})
     left = len(todo) - sum(1 for s in todo if s in got and got[s].get("status") in (200, 404))
-    with open(state_path, "w", encoding="utf-8") as fh:
-        json.dump({"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing}, fh, indent=1)
-        fh.write("\n")
+    write_state(state_path, {"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing})
     print(f"{len(got)} of {len(todo)} companies asked for, {left} left; {len(told['none'])} page(s) without these tables")
     if refused:
         print(f"::error::The read of every company was stopped: {refused}. {left} are left; no run goes on until a person says so (go_on)")
     return 0
 
 
-def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, today: date | None = None, universe=None) -> int:
+def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, today: date | None = None, universe=None, state_path: str = STATE) -> int:
     day = today or date.today()
     ends = weekly.quarter_ends(day)
     made = [rows_of(c, ends[-1], day.isoformat()) for c in caches]
@@ -165,6 +174,12 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
     if broken or len(none) == pages:
         print(f"::error::the page has another form: no {', '.join(broken) or 'table'} on most of {pages} page(s); nothing written")
         return 1
+    # also of pages kept from an earlier read (scripts/screener_pages_keep.py): the first filling asks the site for nothing, and `every` after it neither
+    state, nothing = read_state(state_path), set()
+    for c, (_, told) in zip(caches, made, strict=True):
+        nothing |= without_tables(read_manifest(c), told) if told["none"] else set()
+    if nothing - set(state.get("nothing", [])):
+        write_state(state_path, {"day": day.isoformat(), **state, "nothing": sorted(nothing | set(state.get("nothing", [])))})
     listed = set((universe or weekly.widen_to_every_listed_stock(ends))[0]())
     new = pd.concat([x for x, _ in made if len(x)], ignore_index=True)
     new = new[new["symbol"].isin(listed)]
@@ -188,6 +203,8 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", required=True, action="append", help="a directory outside the repository with the raw pages (build: one or more)")
     ap.add_argument("--read", help="every: the directory of the pages this run has read already")
     ap.add_argument("--store", help="the full-history parquet to read and write (published to R2)")
+    ap.add_argument("--csv", default=PAGES_CSV, help="build: the pages' copy")
+    ap.add_argument("--state", default=STATE, help="where the read of every company stands")
     ap.add_argument("--from-r2", action="store_true", help="start from R2's published store")
     ap.add_argument("--minutes", type=float, default=MINUTES, help="every: no page is begun after so many")
     ap.add_argument("--pause", type=float, default=1.5)
@@ -197,10 +214,10 @@ def main(argv=None) -> int:
     if any(os.path.abspath(c).startswith(ROOT + os.sep) for c in args.cache):
         ap.error("--cache must be outside the repository")
     if args.step == "every":
-        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now)
+        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now, state_path=args.state)
     if not args.store:
         ap.error("build needs --store")
-    return build(args.cache, args.store, args.from_r2)
+    return build(args.cache, args.store, args.from_r2, csv=args.csv, state_path=args.state)
 
 
 if __name__ == "__main__":
