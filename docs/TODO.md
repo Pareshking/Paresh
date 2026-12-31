@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-30_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S390.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S391.
 
 ## Now
 
@@ -117,7 +117,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | # | What | How we know it is done | Status |
 |---|---|---|---|
 | S348 | One task list by date and status (user, 28 Dec) | Four Mondays with no item found on no list | [~] Tracker filled 28 Dec; checked each Monday (HANDOVER) |
-| S349 | Backtest: a share locked at its price limit waits: no purchase at the upper, no sale at the lower (user, 28 and 31 Dec) | On by default, can be turned off; no run trades at a locked price | [~] Tested 28 Dec, built with S388. Live record: ask in January |
+| S349 | Backtest: a share locked at its price limit waits: no purchase at the upper, no sale at the lower (user, 28 and 31 Dec) | On by default, can be turned off; no run trades at a locked price | [~] Tested 28 Dec, built with S388. Live record: S390 |
 | S350 | More insights for investors, a second and wider round (user, 28 Dec) | Each dropped idea tested again on corrected prices, with a verdict; the user has the list | [ ] After the new pages (PENDING_ALL F1) |
 | S351 | **21 corrections on today's site** (user, 29 and 30 Dec) | All 21 of [the list](archive/S351_CORRECTIONS_7_JANUARY.md) live after the 5 Jan freeze read, words only | [ ] 7 Jan |
 | S352 | The new Dashboard: **Design D** (user, 29 Dec: "D is my choice") | 22 items on it; each moved item live before it leaves; no chart moves when touched; Safari, Firefox, a phone, a screen reader | [~] **Final** 29 Dec ([page](archive/S350_PANEL_2026-12-28/design_d/notes.md), [figures](archive/S353_PAGES/dashboard_engine_check.md)). Built: S388 |
@@ -144,6 +144,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
 | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together, aim 9 Jan; merged switch-off from 3 Jan if December is saved; [rules](PAGE_MOVES.md) | [~] Frame, [Dashboard](archive/S388_BUILD/step_2_dashboard.md) built 31 Dec. Check 3 Jan 10:05 |
 | S389 | Nightly jobs write what the new pages lack: fear index, share counts, days at the limit (31 Dec) | No "Not here yet" | [ ] 6-8 Jan |
+| S390 | **Live record: a share locked at its limit is not sold until it trades** (user, 31 Dec: "I approved it"); up to 2 kept beside the 20 (20+2), beyond 2 their places stay empty till they exit | Figures old and new first; frozen months unchanged; tests | [ ] After 10 Jan. Open: where the money for 21 and 22 comes from |
 | S366 | **Configuration leaves the menu; one list of own shares for the site** (user, 30 Dec) | Rules and limits on the Backtest, "count the months otherwise" a fold on the Screener, the old address leads there; shares typed once, tick "I hold it"; [the four decisions](archive/S353_PAGES/four_pages_5_table.md) | [ ] New pages |
 | S359 | A richer stock page (user, 29 Dec) | [All held on a share](archive/S353_PAGES/stock_data_held.md) with its experts before step 4; then a reader for the five other tables on company pages (user: "Yes") | [~] [Page](archive/S353_PAGES/stock_6/notes.md) final 30 Dec. The five tables: from 6 Jan |
 | S360 | Earnings momentum (user, 29 Dec) | [Plan](archive/S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md): shown on stock page and Screener; tested; ranks change only with the user's yes | [~] Plan ready 29 Dec. Shown: S359. Test: after 5 Jan |
