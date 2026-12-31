@@ -135,7 +135,9 @@ def announced_checks(actions: pd.DataFrame | None, closes: pd.DataFrame, nse_clo
             row["status"] = WAITING
         else:
             move = _move(ours[symbol], days)
-            row.update(session=f"{days[1]:%Y-%m-%d}", printed=round(printed - 1, 4), ours=round(move - 1, 4),
+            # Six places: the Data page rounds once, to one decimal of a per cent. Four places first read S. P. Apparels
+            # -78.2470% as -0.7825, then "-78.3%" (S351 row 19).
+            row.update(session=f"{days[1]:%Y-%m-%d}", printed=round(printed - 1, 6), ours=round(move - 1, 6),
                        by="rule" if (symbol, f"{days[1]:%Y-%m-%d}") in by_rule else "source",
                        status=OK if _agrees(move, printed, factor, no_ratio) else CHECK)
             if not no_ratio and factor != 1:

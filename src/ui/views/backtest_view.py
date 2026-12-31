@@ -647,8 +647,10 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"nothing bought from the {INDICES[s['no_buy_index']]}")
     if s["exit_ema_period"] is not None:
         items.append(f"sell below its {s['exit_ema_period']}D EMA")
-    if s["exit_high_pct"] is not None:
-        items.append(f"sell beyond {(1 - s['exit_high_pct']) * 100:g}% below its 52-week high")
+    # Every run sells past a distance from the high, the buying one when no other is set (backtest_export's keep
+    # rules): it was named only when set apart (S351 row 21).
+    sell_high = s["high_pct"] if s["exit_high_pct"] is None else s["exit_high_pct"]
+    items.append(f"sell beyond {(1 - sell_high) * 100:g}% below its 52-week high")
     if s["exit_ath_pct"] is not None:
         items.append(f"sell beyond {(1 - s['exit_ath_pct']) * 100:g}% below its all-time high")
     if s["rule"] == "live":
@@ -708,9 +710,11 @@ def live_rule_note(s: dict) -> str:
     now, old = bp.DEFAULT_CONFIG, TRACK_RECORD_CONFIG
     if (int(s["exit_ema_period"] or s["ema_period"]), int(s["buffer_n"])) != (exit_ema(old), int(old["buffer_n"])):
         return ""
-    return (f"This run sells by the {br.TO_DECEMBER_NAME}: below the {exit_ema(old)}D EMA or past rank {int(old['buffer_n'])}. The live "
-            f"rule, from the {LATER_FROM:%B %Y} book, sells below the {exit_ema(now)}D EMA or past rank {int(now['buffer_n'])}; “The live "
-            "rule” in section 10 sets it beside this run.")
+    high = lambda h: f"more than {(1 - h) * 100:g}% below its 52-week high"   # noqa: E731
+    mine = s["high_pct"] if s["exit_high_pct"] is None else s["exit_high_pct"]
+    return (f"This run sells by the {br.TO_DECEMBER_NAME}: below the {exit_ema(old)}D EMA, past rank {int(old['buffer_n'])} or "
+            f"{high(mine)}. The live rule, from the {LATER_FROM:%B %Y} book, sells below the {exit_ema(now)}D EMA, past rank "
+            f"{int(now['buffer_n'])} or {high(now['high_pct'])}; “The live rule” in section 10 sets it beside this run.")
 
 
 def _against(b, name: str = "Nifty 500") -> str:

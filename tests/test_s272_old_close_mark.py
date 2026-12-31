@@ -146,3 +146,10 @@ def test_actions_marks_the_stock_name_only_when_it_has_an_old_close():
     marked, plain = actions_page._name(p, "OLD"), actions_page._name(p, "FULL")
     assert f">OLD</a>{fmt.old_close_mark(DAYS[-1], pd.Timestamp('2026-11-30'))}<span" in marked
     assert "old-close" not in plain and ">FULL</a><span" in plain
+
+
+def test_a_share_scored_on_three_or_four_periods_is_counted_as_short_history():
+    """S351 row 17: the foot read "0 with a short history" while 17 of the 750 were scored on fewer than five."""
+    rank = _rank(["", "", ""]).assign(**{"Horizons Scored": [5, 4, 3], "Short History": ["No", "Yes", "No"]})
+    assert fmt.short_history_count(rank) == 2
+    assert fmt.ranked_counts(rank).endswith("2 with a short history.")

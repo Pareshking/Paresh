@@ -341,9 +341,8 @@ def rank_note(row, uni: Universe, ln: wl.Lines) -> str:
     score, hz = num(row.get("Score")), num(row.get("Horizons Scored"))
     text = ("A past rank is how today’s rule ranks the stock on that day, read on the last session on or before "
             f"the date. The qualified are the stocks that pass both filters; the book buys the top {ln.buy} of them "
-            f"and keeps a holding while it is in the top {ln.keep}"
-            + ("." if ln.exit_ema == 50 else f" and above its {ln.exit_ema}D EMA. A holding it keeps has a place even when "
-               "it is no longer one to buy."))
+            f"and keeps a holding {wl.keep_rule(ln.keep, ln.high_gap, ln.exit_ema)}."
+            + ("" if ln.exit_ema == 50 else " A holding it keeps has a place even when it is no longer one to buy."))
     if score is not None:
         scored = (f"with all {_n_horizons()} horizons scored" if hz is not None and hz >= len(PERIODS) else
                   f"with {int(hz)} of the {_n_horizons()} horizons scored" if hz is not None else "")
@@ -785,6 +784,12 @@ def rs_words(rs_end: float | None) -> str:
     r = rs_end / 100
     if r >= 1.9:
         n = int(round(r))
+        if abs(r - n) > 0.25:   # nearer a half than a whole: 2.5 times read "has almost tripled" (S351 row 15)
+            whole = int(r)
+            if abs(r - whole - 0.5) < 0.05:
+                word = {2: "two", 3: "three", 4: "four"}.get(whole, str(whole))
+                return f"has grown {word} and a half times"
+            return f"has grown {r:.1f} times"
         verb = {2: "doubled", 3: "tripled", 4: "quadrupled"}.get(n)
         if verb is None:
             return f"has grown {r:.1f} times"
