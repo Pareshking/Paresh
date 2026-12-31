@@ -17,7 +17,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import listed, names, past_prices, record, version
+from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.record import grown, iso, number
 from src.newlook.lib.systems import System
@@ -28,14 +28,10 @@ NOT_HELD = {
     "before": 'the record\'s rule on the prices of November 2021 to December 2025 (its months, years, deepest fall), 2,000 random lists a '
               'year beside it, January\'s list of each year left alone: the block "record_rule" in data/backtest_reference.json, about 25 KB, '
               'once: these years do not change; the Sunday job "Backtest reference", which runs the rules already',
-    "limits": "which shares closed at their price limit on the days it traded, and since when a share's trading is limited: each day's high, "
-              "low and series, about 20 KB for the shares the lists held; the nightly NSE closes",
-    "founders": "what founders hold of each company, for the sectors' weights as the index has them: about 30 KB a quarter; the quarterly "
-                "Screener job. Until then a sector's part of the market counts the whole value of its companies, as today's page does",
 }
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_calendar.csv",
                                                       "results_calendar_meta.json", "reference/screener_quarters.csv")) + (
-    "book_exposure.csv", "track_record_shadow.json", "reference/nse/symbolchange.csv")
+    "book_exposure.csv", "track_record_shadow.json", "reference/nse/symbolchange.csv", "price_limits.json", "at_limit.csv", "reference/nse/founders.csv")
 OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MARKET), ("Nifty 500", "nifty_500"), ("Momentum 50", "nifty500_momentum_50"),
           ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
           ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", MICRO))
@@ -261,7 +257,7 @@ def make(site: Any) -> dict:
     from src.engine.rebalance_calendar import next_rebalance
     from src.engine.systems import membership_for
     from src.engine.track_record import RECORD_CONFIG
-    from src.loaders import former_members
+    from src.loaders import former_members, founders, price_limits
     from src.loaders.nse_classification import fetch_sector_map
     from src.newlook.lib import systems
     from src.ui.indices_data import frames
@@ -331,8 +327,11 @@ def make(site: Any) -> dict:
     money = bf.market_money(index.close)
     out["small_market"] = None if money is None else number(money["250 small"] + money["250 micro"])
     cap = pd.to_numeric(tm.ranking["Market Cap (Cr)"], errors="coerce")
+    held_by = founders.on(day)                  # an index counts only what the founders do not hold; without that list the whole value of each company
+    if len(held_by):
+        cap *= 1 - tm.ranking["Symbol"].map(held_by).fillna(0).to_numpy() / 100
     whole = cap.groupby(tm.ranking["Industry"]).sum() / cap.sum() * 100
-    out["sectors"] = {"weight": {names.sector(k): number(v) for k, v in whole.items()}, "strength": [[names.sector(r[0]), *r[1:]] for r in strength(pd.Series(fetch_sector_map()), prices, pool, day)]}
+    out["sectors"] = {"weight": {names.sector(k): number(v) for k, v in whole.items()}, "outside": int(len(held_by) > 0), "strength": [[names.sector(r[0]), *r[1:]] for r in strength(pd.Series(fetch_sector_map()), prices, pool, day)]}
 
     # beside others
     ends = {k: index.close[k].dropna() for _, k in OTHERS if k in index.close}
@@ -359,6 +358,10 @@ def make(site: Any) -> dict:
 
     # its trades, and how much money it could carry
     out["trades"] = record.trades(tm, start, sessions)
+    limits = price_limits.AtLimit(day, sessions)
+    out["at_limit"] = limit_trades.count(tm, out["trades"], start, limits, tm.deep)
+    out["limited"] = limit_trades.limited(limits, [h["s"] for h in held])
+    out["stuck"] = [h["s"] for h in held if limits.run(h["s"], "L", True)]
     out["lists"] = record.lists(tm, start)
     out["lines"] = [[iso(r["Period Start"]), r["Symbol"], re.sub(r"[^A-Za-z]*\(.*|[^A-Za-z]", "", str(r["Action"])).capitalize(), number(r["Price"], 2),
                      number(r["Weight %"], 2), str(r["Reason / Signal"])] for r in tm.record["tradebook"].to_dict("records")]
