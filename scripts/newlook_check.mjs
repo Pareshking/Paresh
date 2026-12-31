@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+// A new page in the frame (S388), looked at as a reader's browser does, against a running site with NEW_LOOK=on:
+//   node scripts/newlook_check.mjs http://127.0.0.1:8501 market [--shapes static/newlook/pages/market]
+// Says what is wrong and ends with 1 when anything is. With --shapes it also writes shapes.json, the page's grey places
+// for a first visit, measured on the page itself; run that whenever the page's layout changed.
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [base, page, flag, folder] = process.argv.slice(2);
+if (!base || !page || (flag && flag !== '--shapes')) { console.error('usage: newlook_check.mjs <site> <page?query> [--shapes <folder>]'); process.exit(2); }
+const url = base.replace(/\/$/, '') + '/' + (page === 'dashboard' ? '' : page), name = page.split('?')[0];
+const b = await chromium.launch(), bad = [], fault = t => { bad.push(t); console.log('FAULT ' + t); };
+async function open(width, scheme = 'light') {
+  const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, colorScheme: scheme, isMobile: width < 600, hasTouch: width < 600 }), p = await c.newPage();
+  p.on('pageerror', e => fault(`${width} ${scheme}: ${e.message.slice(0, 200)}`));
+  p.on('websocket', w => w.on('framereceived', () => { p.heard = (p.heard || 0) + 1; }));
+  await p.goto(url);
+  await p.waitForFunction(() => performance.getEntriesByName('newlook-drawn').length > 0 || !!document.querySelector('#ld-line.bad'), undefined, { timeout: 120000 });
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
+  const said = await p.evaluate(() => document.querySelector('#ld-line.bad')?.innerText || ''); if (said) fault(`${width} ${scheme}: the page says "${said.replace(/\s+/g, ' ')}"`);
+  return p;
+}
+for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark']) {
+  const p = await open(width, scheme), r = await p.evaluate(() => {
+    const t = document.querySelector('.stops')?.getBoundingClientRect();
+    return { wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, tabs: t ? document.documentElement.clientWidth - t.right : null, twice: [...document.querySelectorAll('#nl [id]')].map(e => e.id).filter((x, i, a) => a.indexOf(x) !== i) };
+  });
+  if (r.wide > 0) fault(`${width} ${scheme}: scrolls sideways by ${r.wide} px`);
+  if (width < 768 && r.tabs !== null && r.tabs < 140) fault(`${width}: only ${Math.round(r.tabs)} px beside the tabs, the cloud's banner needs 140`);
+  if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
+  await p.context().close();
+}
+{ // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place
+  const p = await open(390), other = await p.evaluate(n => [...document.querySelectorAll('#menu a')].map(a => a.getAttribute('href')).find(h => { const w = h === './' ? 'dashboard' : h; return w !== n && window.__newlook.S.set.pages[w]; }), name);
+  for (const hash of await p.evaluate(() => [...document.querySelectorAll('.stops a')].map(a => a.hash))) {
+    await p.evaluate(h => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(`.stops a[href="${h}"]`).click(); }, hash); await p.waitForTimeout(500);
+    const off = await p.evaluate(h => { const e = document.querySelector(h); return e ? Math.round(e.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) : null; }, hash);
+    const end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2 || scrollY < 2);
+    if (off === null || (Math.abs(off) > 2 && !end)) fault(`the tab ${hash} lands ${off} px off its part`);
+  }
+  await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(500);
+  await p.evaluate(() => { window.__n = 0; new MutationObserver(m => { window.__n += m.length; }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
+    history.replaceState(history.state, '', location.pathname + location.search); S.telling = true;      // Streamlit runs nothing for an address with a part
+    dispatchEvent(new PopStateEvent('popstate', { state: history.state })); S.telling = false; history.replaceState(history.state, '', at); });
+  const heard = p.heard; await p.waitForTimeout(6000);
+  if (p.heard === heard) fault('the second run did not take place, so nothing is known of it');
+  if (await p.evaluate(() => window.__n)) fault('a second run with the same figures drew the page again: do its figures hold a time or a random order?');
+  if (other) {
+    const y = await p.evaluate(() => scrollY); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
+    await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 }); await p.waitForTimeout(1500);
+    const z = await p.evaluate(() => scrollY); if (Math.abs(z - y) > 2) fault(`away and Back: at ${z} px instead of ${y}`);
+  } else console.log('no other new page yet: away and Back not tried');
+  await p.context().close();
+}
+if (folder) {
+  const all = [];
+  for (const width of [360, 390, 768, 1024, 1280, 1440]) {
+    const p = await open(width), s = JSON.parse(await (await p.waitForFunction(k => localStorage.getItem(k), 'newlook_shape_' + name, { timeout: 60000 })).jsonValue());
+    delete s.v; all.push(s); await p.context().close();
+  }
+  writeFileSync(join(folder, 'shapes.json'), JSON.stringify(all)); console.log('shapes.json: ' + all.map(s => `${s.w} px ${s.r.length} places`).join(', '));
+}
+await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0);

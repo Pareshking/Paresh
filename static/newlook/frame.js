@@ -1,0 +1,277 @@
+/* The browser's half of the new look's frame (S388). src/newlook/frame.py mounts it twice in every run:
+     the frame    {page, pages, menu, theme, …}: the page's files, its header and grey places, the way from page to page
+     the figures  a line of JSON, then the figures packed: the same version again changes nothing on the screen
+   One copy runs for as long as the reader stays. A page's own script runs inside scope(), so that it leaves nothing behind. */
+
+/* set: what the server said last. page, key: what the reader asked for. drawn: the key that is on the screen. kept: figures by key */
+const S = {set: null, root: null, body: null, page: '', key: '', drawn: '', search: '', html: '', run: null, life: null, kept: new Map(), parts: new Map(), timers: [], stale: false, telling: false};
+const $ = (s, r = S.root) => r.querySelector(s), $$ = (s, r = S.root) => [...r.querySelectorAll(s)];
+const store = {get(k) {try {return localStorage.getItem(k)} catch {return null}}, set(k, v) {try {localStorage.setItem(k, v)} catch {}}};
+const list = (k, d) => {try {const v = JSON.parse(store.get(k) || 'null'); return Array.isArray(v) ? v : d} catch {return d}};
+const jump = o => scrollTo({behavior: 'instant', ...o});
+/* the steps of a visit, for the tools that measure it: newlook-frame, -header, -figures, -drawn */
+const step = name => performance.mark('newlook-' + name);
+const say = t => {$('#ld-say').textContent = t};
+const here = () => new URL(location.href);
+
+/* ---------- which page an address means: the same rule as pages.named ---------- */
+const word = u => u.pathname.split('/').pop();
+const pageOf = u => {const w = u.searchParams.get('stock') ? 'stock' : S.set.moved[word(u)] ?? word(u); return w};
+const keyOf = (u, page = pageOf(u)) => [page, ...(S.set.pages[page]?.asks || []).map(k => u.searchParams.get(k) || '')].join('|');
+const folder = p => p.replace(/[^/]*$/, '');
+const inside = u => u.origin === location.origin && folder(u.pathname) === folder(location.pathname);
+
+/* ---------- a page's files ---------- */
+const text = u => fetch(u).then(r => r.ok ? r.text() : Promise.reject(Error(`${r.status} ${u}`)));
+const compile = async (name, js) => {const u = URL.createObjectURL(new Blob([js, `\n//# sourceURL=newlook-${name}.js`], {type: 'text/javascript'})); try {return (await import(u)).default} finally {URL.revokeObjectURL(u)}};
+const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout,setInterval,requestAnimationFrame,ResizeObserver,IntersectionObserver,MutationObserver';
+/* the theme's functions and the page's script in one closed function, as in the drawings */
+function parts(name) {
+  let p = S.parts.get(name);
+  if (!p) {
+    const {files: f, own} = S.set.pages[name];
+    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([own ? '' : S.theme, text(f.js)]).then(([t, js]) => compile(name, `export default (FIGURES,{${OWN}})=>{\n${t}\n${js}\n}`))]).then(([html, css, run]) => ({html, css, run}));
+    p.catch(() => S.parts.delete(name));
+    S.parts.set(name, p);
+  }
+  return p;
+}
+/* what a page's script reaches by these names is its own copy: whatever it listens to or waits for ends with the page */
+function scope() {
+  const c = new AbortController(), {signal} = c, pops = [], alive = fn => (...a) => {if (!signal.aborted) fn(...a)};
+  const on = t => (type, fn, o) => t === window && type === 'popstate' ? pops.push(fn) : t.addEventListener(type, fn, {...(typeof o === 'object' ? o : {capture: !!o}), signal});
+  const off = t => (...a) => t.removeEventListener(...a), its = {addEventListener: on(document), removeEventListener: off(document),
+    /* the page's own parts first: 'main' is not the app's <main> round it */
+    querySelector: s => S.root.querySelector(s) ?? document.querySelector(s),
+    querySelectorAll: s => {const all = S.root.querySelectorAll(s); return all.length ? all : document.querySelectorAll(s)}};
+  /* an observer that still watches something keeps its whole page in memory */
+  const watch = Kind => class extends Kind {constructor(...a) {super(...a); signal.addEventListener('abort', () => this.disconnect())}};
+  return {pops, end() {c.abort()}, names: {
+    ResizeObserver: watch(ResizeObserver), IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
+    addEventListener: on(window), removeEventListener: off(window),
+    document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {d[k] = v; return true}}),
+    matchMedia: q => {const m = matchMedia(q); return {media: q, get matches() {return m.matches}, addEventListener: on(m), removeEventListener: off(m)}},
+    setTimeout: (fn, ...a) => setTimeout(alive(fn), ...a), requestAnimationFrame: fn => requestAnimationFrame(alive(fn)),
+    setInterval: (fn, ...a) => {const id = setInterval(fn, ...a); signal.addEventListener('abort', () => clearInterval(id)); return id}}};
+}
+/* what a page sets on <html> and <body>, and what it hangs under <body>, goes with it */
+const attrs = e => new Map([...e.attributes].map(a => [a.name, a.value]));
+function tidy() {
+  for (const [e, was] of S.bare) {for (const {name} of [...e.attributes]) if (!was.has(name)) e.removeAttribute(name); was.forEach((v, k) => {if (e.getAttribute(k) !== v) e.setAttribute(k, v)})}
+  for (const e of [...document.body.children]) if (!S.first.has(e) && !/^(SCRIPT|STYLE|LINK)$/.test(e.tagName) && ![e, ...e.querySelectorAll('*')].some(x => x.dataset.testid || /\bst[A-Z-]/.test(x.getAttribute('class') || '') || [...x.attributes].some(a => /^data-(floating|base|radix)/.test(a.name)))) e.remove();
+}
+
+/* ---------- the reader's own shares ----------
+   Today's site keeps a watchlist and holdings under names of its own; the new pages keep one list (mine and watch, theme.js). What stands under
+   the old names is taken over once, and after that only what was added there since. The old names are read, never changed or deleted.
+   ?wl= is a list that came with a link. */
+function adopt() {
+  const codes = t => [...new Set((t || '').split(/[,;\s]+/).map(p => p.split('@')[0].toUpperCase().replace(/[^A-Z0-9&._-]/g, '')).filter(Boolean))];
+  const u = here(), seen = new Set(list('newlook_taken', [])), holds = codes(store.get('mt_holdings_v1')), looks = codes(store.get('mt_watchlist_v1'));
+  const held = holds.filter(c => !seen.has(c + '*')), add = [...new Set([...held, ...looks.filter(c => !seen.has(c)), ...codes(u.searchParams.get('wl'))])];
+  if (add.length) {
+    const mine = list('mine', []), watch = list('watch', null) || mine.map(c => ({c, h: true, d: ''})), d = new Date().toLocaleDateString('en-CA');
+    add.forEach(c => {const x = watch.find(x => x.c === c), h = held.includes(c); if (x) x.h ||= h; else watch.push({c, h, d})});
+    store.set('mine', JSON.stringify([...new Set([...mine, ...held])])); store.set('watch', JSON.stringify(watch));
+    store.set('newlook_taken', JSON.stringify([...new Set([...seen, ...looks, ...holds.map(c => c + '*')])]));
+  }
+  if (u.searchParams.has('wl')) {u.searchParams.delete('wl'); history.replaceState(history.state, '', u)}
+}
+
+/* ---------- while it loads (S383): name, header and tabs at once, grey places of the page's own shape, a line after 4 and after 15 seconds ---------- */
+const width = () => document.documentElement.clientWidth;
+/* where the words, pictures and buttons of the first two and a half screens stand: x, y, width, height, 1 a box + 2 in the dark part */
+function shape() {
+  const r = [], W = width(), end = innerHeight * 2.5, y0 = scrollY, main = $('main');
+  const add = (b, box, deep) => {const x = Math.max(0, b.left), w = Math.min(W, b.right) - x, y = b.top + y0; if (w >= 3 && b.height >= 3 && y <= end) r.push([x, y, w, b.height].map(Math.round).concat((box ? 1 : 0) + (deep ? 2 : 0)))};
+  const walk = e => {
+    const b = e.getBoundingClientRect();
+    if (b.top + y0 > end || e.matches('.kick,.vh,[popover]') || !e.checkVisibility?.({opacityProperty: true, visibilityProperty: true})) return;
+    const s = getComputedStyle(e), deep = !!e.closest('.deep');
+    if (/^(svg|img|canvas)$/i.test(e.tagName)) return add(b, b.width > 24 && b.height > 24, deep);
+    if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) || b.height < innerHeight * .3 && (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) add(b, 1, deep);
+    for (const n of e.childNodes) if (n.nodeType === 1) walk(n); else if (n.nodeType === 3 && n.textContent.trim()) {
+      const g = document.createRange(); g.selectNodeContents(n);
+      for (const t of g.getClientRects()) {const h = t.height * .6; add({left: t.left, right: t.right, top: t.top + (t.height - h) / 2, height: h}, 0, deep)}}
+  };
+  [...main.children].forEach(walk);
+  const d = document.createRange(), a = $('.asof'); if (a) d.selectNodeContents(a);      // the date's room in the header, so that the choice beside it stays where it is
+  return {w: W, asof: a ? Math.ceil(d.getBoundingClientRect().width) : 0, r};
+}
+/* kept in this browser for the next visit, until the page's script changes */
+const shapeOf = p => {try {const s = JSON.parse(store.get('newlook_shape_' + p)); return s.v === S.set.pages[p].files.js && Math.abs(s.w - width()) < 40 ? s : null} catch {return null}};
+function keepShape() {
+  const {page, key} = S; if (shapeOf(page)?.w === width()) return;
+  document.fonts.ready.then(() => (window.requestIdleCallback || setTimeout)(() => {if (S.drawn === key) store.set('newlook_shape_' + page, JSON.stringify({v: S.set.pages[page].files.js, ...shape()}))}, {timeout: 3000}));
+}
+/* the first visit has none of its own: the one that came with the page for the nearest width */
+const shapeFor = async page => {
+  const W = width(), f = S.set.pages[page].files.shapes;
+  return shapeOf(page) || f && (await text(f).then(JSON.parse).catch(() => [])).sort((a, b) => Math.abs(a.w - W) - Math.abs(b.w - W))[0];
+};
+async function ghosts() {
+  const {key} = S, W = width(), s = await S.shape;
+  if (!s || S.key !== key || S.root.className !== 'ld') return;
+  S.root.style.setProperty('--ld-asof', s.asof + 'px');
+  $('#ld-ghost').innerHTML = s.r.map(([x, y, w, h, c]) => `<i class="${c & 1 ? 'b' : ''}${c & 2 ? ' d' : ''}" style="left:${x * W / s.w}px;top:${y}px;width:${w * W / s.w}px;height:${h}px"></i>`).join('');
+}
+function tell(html, {again, bad} = {}) {
+  const line = $('#ld-line'), u = here(); u.searchParams.set('look', 'today'); u.hash = '';
+  line.className = bad ? 'bad' : ''; line.setAttribute('role', bad ? 'alert' : 'status');
+  line.innerHTML = `<p>${html}</p>` + (again ? '<button type="button">Load again</button>' : '') + (bad ? `<a href="${u.pathname}${u.search}">See its earlier form</a>` : '');
+  line.hidden = false; if (again) $('button', line).onclick = () => location.reload();
+}
+const stop = () => {S.timers.forEach(clearTimeout); S.timers = []};
+function state(name) {stop(); S.root.className = name; $('main')?.toggleAttribute('aria-busy', name === 'ld'); $('#ld-ghost').innerHTML = ''; $('#ld-line').hidden = true}
+function wait() {
+  const p = S.set.pages[S.page], k = $('.kick b');
+  state('ld'); if (k && !k.textContent.trim()) k.textContent = p.title;
+  menu(); header(); ghosts();
+  /* a page may take a second to draw itself, and nothing shows meanwhile: the header is put on the screen first */
+  S.seen = new Promise(yes => {requestAnimationFrame(() => setTimeout(yes)); setTimeout(yes, 200)});
+  S.timers = [setTimeout(say, 50, `Loading ${p.title}`), setTimeout(tell, 4000, p.what), setTimeout(tell, 15000, 'This is taking a while. The first visit after a quiet spell takes longer.', {again: true}),
+    /* the run broke off before the figures were sent: the app's own error box is there, unseen (frame.css) */
+    setInterval(() => {if (document.querySelector('.stException')) none('<b>This page could not be made just now.</b> Nothing saved is lost; load again in a minute.')}, 700)];
+}
+/* nothing to show: the header and the tabs stay, and a sentence with two ways on */
+function none(html) {state('ld none'); tell(html, {again: true, bad: true}); say('')}
+/* a fault in the page's script: the reader gets the sentence, the server's log the fault */
+function fault(e) {console.error(e); S.life?.end(); none('<b>This page could not be drawn just now.</b> Nothing saved is lost.'); if (S.told !== S.page) {S.told = S.page; S.tellServer?.('fault', `${S.page}: ${e?.message || e}`)}}
+
+/* ---------- the header ---------- */
+function menu() {
+  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : ''}>${t}</a></li>`).join('');
+  if (m && m.innerHTML !== html) m.innerHTML = html;
+}
+/* its form (the menu in a row, or behind a button) is settled by the theme before the page's script runs, so that it does not change when the page comes */
+async function header() {
+  const {key} = S, wake = await (S.head ||= S.theme.then(t => compile('header', `export default ({${OWN}})=>{\n${t}\nreturn header}`)));
+  if (S.key === key && S.drawn !== key && $('#menu')) {S.life?.end(); S.life = scope(); wake(S.life.names)()}
+}
+
+/* ---------- show a page, draw it, draw it again ---------- */
+async function show(page, key) {
+  S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, search: location.search, shape: shapeFor(page)}); stop();
+  try {
+    const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
+    S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html; step('header');
+    const c = $('[data-body]')?.dataset.body; if (c) document.body.classList.add(...c.split(' '));
+    jump({top: 0}); wait(); ready();
+  } catch (e) {console.error(e); if (S.key === key) {S.body.innerHTML = '<main></main>'; none('<b>This page could not be loaded just now.</b>')}}
+}
+/* the figures are here and the page's files too: draw, once the letters are there and the header has been seen */
+async function ready() {
+  const {key} = S, f = S.kept.get(key); if (!f || !S.run) return;
+  await S.letters; await S.seen; if (S.key === key && S.kept.get(key) === f && S.at !== f) {S.at = f; draw()}
+}
+function draw() {
+  const f = S.kept.get(S.key), back = S.drawn === S.key ? place() : null;
+  if (back) S.body.innerHTML = S.html;
+  if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
+  S.life?.end(); S.life = scope(); if (S.root.className) state('');
+  S.hold = !!back || history.state?.y != null;
+  try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.run(f.data, S.life.names)} catch (e) {return fault(e)}
+  menu(); S.drawn = S.key; say('Ready'); step('drawn');
+  if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + new Date(f.as_of + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : ''}.`, {again: true, bad: true}); else $('#ld-line').hidden = true;
+  back ? back() : land(); keepShape();
+  bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
+}
+/* a page's own script goes to the part the address names each time it is drawn; when the frame knows where the reader stood (hold), that goes before,
+   until he touches the page */
+let into;
+function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this, a)}
+/* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
+function land() {
+  const y = history.state?.y, id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), {key} = S; if (y == null && !e) return;
+  S.hands = false; const go = () => {
+    if (S.drawn !== key || S.hands) return;       // the reader has moved on meanwhile
+    if (y != null) return jump({top: y});
+    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})};
+  go(); requestAnimationFrame(() => requestAnimationFrame(go)); document.fonts.ready.then(() => requestAnimationFrame(go));
+}
+/* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too */
+function place() {
+  const all = () => $$('main :is([id],h2,h3,figure,summary,p)'), mid = innerHeight * .45, folds = $$('details').map(d => d.open), figs = $$('.figs').map(b => b.getAttribute('aria-expanded'));
+  const inputs = () => $$('input:is([type=radio],[type=checkbox])'), picks = inputs().map(i => i.checked), keys = () => $$('a[href],button,input,summary,select,textarea'), at = keys().indexOf(document.activeElement);
+  let k = -1, top = 0, d0 = 1e9; all().forEach((e, i) => {const r = e.getBoundingClientRect(), d = Math.abs(r.top - mid); if (r.height > 1 && d < d0) {d0 = d; k = i; top = r.top}});
+  const n = all().length, y = scrollY;
+  return () => {
+    if (inputs().length === picks.length) inputs().forEach((i, j) => {if (i.checked !== picks[j] && (picks[j] || i.type !== 'radio')) {i.checked = picks[j]; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
+    const D = $$('details'), F = $$('.figs'); if (D.length === folds.length) D.forEach((d, j) => {d.open = folds[j]}); if (F.length === figs.length) F.forEach((b, j) => {if (figs[j] === 'true') b.click()});
+    if (at >= 0) keys()[at]?.focus({preventScroll: true});
+    const e = all()[all().length === n ? k : -1]; jump({top: y}); if (e) scrollBy({top: e.getBoundingClientRect().top - top, behavior: 'instant'});
+  };
+}
+
+/* ---------- from page to page ----------
+   A link to another new page changes the address and lets the app change its page in the same session, as its own Back does; the page's name,
+   header and grey places stand at once, or the whole page when it was seen before. Any other link is a plain one. */
+/* On paresh.streamlit.app the site stands in a frame (/~/+/market) inside the page whose address the reader sees and copies (/market). Page and
+   question reach that address by the app's own messages; the part does not, so it is written there, and read from there when the reader arrives. */
+const outer = () => {try {return top !== window && location.pathname.startsWith('/~/+/') && top.location.origin === location.origin ? top : null} catch {return null}};
+function bar() {
+  const o = outer(); if (!o) return; const u = here(); u.searchParams.delete('owner'); const to = u.pathname.slice(4) + u.search + u.hash;
+  try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
+}
+const mark = () => {try {history.replaceState({...history.state, y: scrollY}, '')} catch {}};
+const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
+function clicked(e) {
+  S.hold = false; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const u = new URL(a.href), page = inside(u) && pageOf(u);
+  /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
+  if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
+  if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
+  if (u.hash && u.pathname === location.pathname && u.search === location.search) return;     // a part of this page: the browser's own work
+  e.preventDefault(); mark(); if (u.href !== location.href) history.pushState({newlook: 1}, '', u); bar();
+  if (keyOf(u) === S.key) return again(u.hash);
+  show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
+}
+/* the same page and figures under another address (?list=): the page reads its choice from there */
+function again(hash) {if (location.search !== S.search && S.drawn) {S.search = location.search; S.drawn = ''; S.body.innerHTML = S.html; draw()} if (!hash) jump({top: 0}); else land()}
+/* Back and Forward, before the app's own listener hears of them */
+function popped(e) {
+  if (S.telling) return;
+  const u = here(), page = pageOf(u), key = keyOf(u);
+  if (!S.set.pages[page] || u.searchParams.has('look')) {e.stopImmediatePropagation(); location.reload(); return}
+  if (key !== S.key) {bar(); show(page, key); return}
+  bar(); e.stopImmediatePropagation(); if (location.search !== S.search) again(u.hash); S.life?.pops.forEach(f => f(e));
+}
+const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
+
+/* ---------- what the server sends ---------- */
+function frame(c) {
+  const d = c.data, was = S.set; S.set = d; S.tellServer = c.setTriggerValue;
+  if (d.keep) document.cookie = `${d.keep.name}=${d.keep.mark}; path=/; max-age=2592000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
+  if (was) {if (JSON.stringify([was.pages, was.theme]) !== JSON.stringify([d.pages, d.theme])) {S.stale = true; S.set = {...d, pages: was.pages, theme: was.theme}}}
+  else if (d.afresh) {location.assign(d.afresh); return}       // the address bar still names the page the reader came from
+  else {
+    step('frame'); S.root = document.createElement('div'); S.root.id = 'nl'; S.root.innerHTML = '<div></div><style></style><div id="ld-ghost" aria-hidden="true"></div><div id="ld-line" hidden></div><p id="ld-say" role="status"></p>';
+    [S.body, S.style] = S.root.children; S.first = new Set(document.body.children); S.bare = [document.documentElement, document.body].map(e => [e, attrs(e)]);
+    S.theme = text(d.theme.js); S.css = new Promise((yes, no) => {const l = document.createElement('link'); Object.assign(l, {rel: 'stylesheet', href: d.theme.css, onload: yes, onerror: no}); S.root.prepend(l)});
+    /* the letters are asked for at once, and no picture is measured before they are there; three seconds at most */
+    for (const href of d.theme.letters) S.root.prepend(Object.assign(document.createElement('link'), {rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href}));
+    S.letters = Promise.race([S.css.then(() => Promise.all(['A', '\u20B9'].map(x => document.fonts.load('400 16px Anek', x)))), new Promise(yes => setTimeout(yes, 3000))]).catch(() => {});
+    c.parentElement.append(S.root); adopt();
+    /* the app's own <main> stands round the page's: for keys and screen readers there is one, the page's */
+    S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
+    const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
+    into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
+    for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
+  }
+  const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
+  if (key !== S.key) show(page, key);
+  return () => {if (!S.root.isConnected) leave()};
+}
+function leave() {if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
+async function figures(c) {
+  const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
+  if (had && had.v === head.v && had.sorry === head.sorry) return;
+  step('figures');
+  const data = cut + 1 < b.length ? await new Response(new Blob([b.subarray(cut + 1)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : had?.data;     // no figures now: what this browser still has
+  S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, data});
+  if (S.key === key) ready();
+}
+/* after an update of the site the copy already running goes on until the reader's next page */
+export default c => {const run = window.__newlook ||= {S, frame, figures}; return c.data instanceof Uint8Array ? run.figures(c) : run.frame(c)};

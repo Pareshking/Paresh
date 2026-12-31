@@ -10,3 +10,14 @@ Two things of Streamlit's had to be answered, both in a few lines of CSS that go
 At 390 the last two stops of the scroll stood 270 px further down than in the drawing at the same share of the page (10,423 against 10,151): not looked into; to be settled with the first page.
 
 **Not tried:** moving from page to page without a new load, a rerun while a reader scrolls, the reader's saved shares, night, Safari, a phone, Streamlit's cloud with its banner, the speed with data made by the site's own functions, a page that asks the server for something (Backtest). The figures were the drawing's.
+
+## The frame (31 December): tried with the drawn Dashboard, Market and Watchlist
+
+Made after this trial and answering most of its "not tried": `src/newlook/`, `static/newlook/`, the switch in `src/core/new_look.py`. The checks a page's builder runs on his page are in `scripts/newlook_check.mjs`; these are for the frame itself, against a copy of the app with drawn pages in it:
+
+- `tryout.sh FOLDER THEME name=drawing.html ...` makes the copy and serves it; then `TRY=FOLDER node <tool>`.
+- `compare.js pages widths light|dark`: place, size, letters and colour of every element, served against drawn.
+- `behave.js [group] [width]`: menu, Back, reload, shares kept, new figures under a reader, each fault, memory.
+- `nav.js`, `size.js`: a page change in the same session against a plain link; time and bytes, first and second visit.
+
+The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.

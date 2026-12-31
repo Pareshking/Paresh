@@ -1,10 +1,110 @@
 {
- "fetched_at_utc": "2026-12-27T09:28:14+00:00",
+ "fetched_at_utc": "2026-12-30T09:54:57+00:00",
  "new": {
-  "symbolchange.csv": [],
+  "symbolchange.csv": [
+   {
+    "company": "TCI Express Limited",
+    "old_symbol": "TCIEXP",
+    "new_symbol": "TCIEXG",
+    "date": "30-DEC-2026"
+   }
+  ],
   "namechange.csv": [],
-  "equity_l.csv": [],
-  "corporate_actions": []
+  "equity_l.csv": [
+   {
+    "SYMBOL": "KBUILD",
+    "NAME OF COMPANY": "Krishna Buildspace Limited",
+    "SERIES": "BE",
+    "DATE OF LISTING": "30-DEC-2026",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE1L6W01015",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "SDE",
+    "NAME OF COMPANY": "Sagar Defence Engineering Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "30-DEC-2026",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE0H1W01021",
+    "FACE VALUE": "2"
+   },
+   {
+    "SYMBOL": "SUPREET",
+    "NAME OF COMPANY": "Supreet Chemicals Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "30-DEC-2026",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE0LDS01021",
+    "FACE VALUE": "2"
+   },
+   {
+    "SYMBOL": "TCIEXG",
+    "NAME OF COMPANY": "TCI Express Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "15-DEC-2016",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE586V01016",
+    "FACE VALUE": "2"
+   }
+  ],
+  "corporate_actions": [
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "Avio Smart Market Stack Limited",
+    "exDate": "30-Dec-2026",
+    "faceVal": "1",
+    "ind": "-",
+    "isin": "INE855F01042",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "30-Dec-2026",
+    "series": "EQ",
+    "subject": "Rights 22:63 @ Premium Rs 3.60/-",
+    "symbol": "ASMS"
+   },
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "Indian Railway Catering And Tourism Corporation Limited",
+    "exDate": "01-Jan-2027",
+    "faceVal": "2",
+    "ind": "-",
+    "isin": "INE335Y01012",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "01-Jan-2027",
+    "series": "EQ",
+    "subject": "Interim Dividend - Rs 6/- Per Share",
+    "symbol": "IRCTC"
+   }
+  ]
  },
- "touching_members": {}
+ "touching_members": {
+  "corporate_actions": [
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "Indian Railway Catering And Tourism Corporation Limited",
+    "exDate": "01-Jan-2027",
+    "faceVal": "2",
+    "ind": "-",
+    "isin": "INE335Y01012",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "01-Jan-2027",
+    "series": "EQ",
+    "subject": "Interim Dividend - Rs 6/- Per Share",
+    "symbol": "IRCTC"
+   }
+  ]
+ }
 }
