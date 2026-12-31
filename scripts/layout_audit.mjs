@@ -14,10 +14,16 @@
 // A probe that throws in a frame still on the page is a finding ("probe could not run"), not a clean frame (S264
 // C11-022: until 3 Dec 2026 it was counted as no findings). A frame that went away before it was measured is named
 // on stderr and counted on the page's last line.
+// A page of the new look (S388) stands in the page itself, with no frames: 1, 2 and the sideways scroll are read as
+// above, 3 on its own pictures (.plot svg) and "a picture read point by point has a reading line at rest" (.rd with
+// words: several say how to ask, so no figure is required of it). Not applied there: frames taller than their drawing (there are none), the period picker (no Streamlit
+// buttons) and the empty band (the space between parts is the design's own; scripts/newlook_check.mjs and the approved
+// drawings take its place).
 // Usage: node scripts/layout_audit.mjs <url> [widths=412,1400] [--open]   exit 1 when anything is found.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { settle, framesStill } from './_settle.mjs';
+import { isNewLook, unfold } from './_newlook.mjs';
 
 const url = process.argv[2] || 'http://localhost:8501/portfolio';
 const widths = (process.argv.find(a => /^\d+(,\d+)*$/.test(a)) || '412,1400').split(',').map(Number);
@@ -54,9 +60,10 @@ function probe() {
       if (lines >= 3) out.push(['row label wraps', `${txt(c)} takes ${lines} lines`]); }
   }
   // 3: charts in this document
-  for (const svg of document.querySelectorAll('.chart svg')) {
+  for (const svg of document.querySelectorAll('.chart svg, #nl .plot > svg')) {
     if (!visible(svg)) continue; const sb = svg.getBoundingClientRect();
-    const marks = [...svg.querySelectorAll('path,rect')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
+    // A new-look picture draws with dots, lines and words too: all of them are its drawing.
+    const marks = [...svg.querySelectorAll(svg.closest('#nl') ? 'path,rect,circle,line,text' : 'path,rect')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
     if (!marks.length) continue;
     const used = Math.max(...marks.map(q => q.right)) - Math.min(...marks.map(q => q.left));
     if (used / sb.width < 0.8) out.push(['chart leaves width empty', `drawing uses ${Math.round(used)} of ${Math.round(sb.width)} px`]);
@@ -68,6 +75,8 @@ function probe() {
       + ` (readout ${Math.round(ro.getBoundingClientRect().width)} px wide: `
       + [...ro.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim())
           .map(e => `"${e.textContent.trim()}" ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`).join(' | ') + ')']);
+  for (const rd of document.querySelectorAll('#nl .rd[aria-hidden]')) if (visible(rd) && !rd.closest('.rd-all') && !rd.innerText.trim())
+    out.push(['chart has no readout at rest', `"${txt(rd)}"`]);
   // 4: bar tracks
   for (const el of document.querySelectorAll('.pf-ibar, .dh-ibar, .tt')) if (visible(el) && el.getBoundingClientRect().width > 520)
     out.push(['bar track too wide', `${Math.round(el.getBoundingClientRect().width)} px`]);
@@ -128,7 +137,9 @@ const pickers = () => [...document.querySelectorAll('[data-testid="stButtonGroup
 const b = await chromium.launch(); let bad = 0;
 for (const w of widths) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } });
-  await p.goto(url); await p.waitForSelector('.dh, .qp-head, .scr-head', { timeout: 240000 }); await settle(p);
+  await p.goto(url); await p.waitForSelector('.dh, .qp-head, .scr-head, #nl', { timeout: 240000 }); await settle(p);
+  const newlook = await isNewLook(p.mainFrame());
+  if (newlook) await unfold(p.mainFrame());
   if (process.argv.includes('--open')) { for (const s of await p.locator('[data-testid="stExpander"] summary').all()) await s.click(); await settle(p); }
   const H = await p.evaluate(() => (document.querySelector('[data-testid="stMain"]') || document.scrollingElement).scrollHeight);
   await p.setViewportSize({ width: w, height: Math.min(H + 50, 16000) }); await framesStill(p);
@@ -156,7 +167,7 @@ for (const w of widths) {
       for (const same of [3, 12]) if (sp > 24) { await framesStill(p, { same }); sp = await spare(); }
       if (sp > 24) found.push([where, 'frame taller than its drawing', `${sp} px spare`]); }
   }
-  const gaps = await p.evaluate(() => {
+  const gaps = newlook ? [] : await p.evaluate(() => {
     const main = document.querySelector('[data-testid="stMainBlockContainer"]') || document.querySelector('[data-testid="stMain"]');
     const els = [...main.querySelectorAll('.dh *, iframe, [data-testid="stExpander"], [data-testid="stButtonGroup"], [data-testid="stDownloadButton"], [data-testid="stHtml"] > * > *, [data-testid="stElementContainer"], [data-testid="stPopover"]')]
       .filter(e => !e.checkVisibility || e.checkVisibility())   // a closed expander's contents are measured but not seen
