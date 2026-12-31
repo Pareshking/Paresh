@@ -47,6 +47,14 @@ async function newLook(page, w) {
       if (m.top !== base.top) moved.push(`plot top ${base.top} -> ${m.top} at ${s} ("${m.text}")`);
       if (m.lg !== base.lg) moved.push(`reading line height ${base.lg} -> ${m.lg} at ${s} ("${m.text}")`);
     }
+    // Rows under one another are read by the pointer's height, not its place along the line: then down the middle too.
+    if (words.size < 2) for (const s of STOPS) {
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * s);
+      await page.waitForTimeout(150);
+      const m = await plot.evaluate(reading); checked++; words.add(m.text);
+      if (m.top !== base.top) moved.push(`plot top ${base.top} -> ${m.top} at height ${s} ("${m.text}")`);
+      if (m.lg !== base.lg) moved.push(`reading line height ${base.lg} -> ${m.lg} at height ${s} ("${m.text}")`);
+    }
     const name = await scrub.evaluate(e => (e.getAttribute('aria-label') || '').slice(0, 60));
     n++;
     if (words.size < 2) moved.push('the reading did not change under the pointer (hover not reached)');
