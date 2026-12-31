@@ -92,6 +92,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/figures/actions.py": 2,     # a past evening's shares, five sessions back at most, as track_record's; the index on the shares' days
     "src/newlook/figures/data.py": 1,        # a share's close before today's, five sessions back at most
     "src/newlook/figures/guide.py": 2,       # a line of a picture on the days it is drawn; the shares of one day at their last close
+    "src/newlook/figures/screener.py": 3,    # a past evening's place in the filters, at each share's last close (two; one that has not traded for ten
+                                             # days is left out); a day's move across two sessions without a trade at most
     "src/newlook/figures/watchlist.py": 1,   # a line of a picture on the ends of its weeks
     "src/newlook/lib/data_checks.py": 3,     # two files on one day of a year ago, seven days back at most (two); past prices: a company that left
     "src/newlook/lib/guide_counts.py": 1,    # past prices: a company that left keeps its last price for that month
@@ -99,6 +101,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/lib/market_figures.py": 2,  # a member of the year's first day at its last close, also when it has left
     "src/newlook/lib/past_prices.py": 2,     # a scaling ratio between the days two price files both have
     "src/newlook/lib/record.py": 2,          # the index on the record's days, empty after its own last close; a share the record held at its last close
+    "src/newlook/lib/shares.py": 2,          # a day's move across two sessions without a trade at most; a line of a picture, five sessions at most
+    "src/newlook/lib/usual_counts.py": 1,    # past prices: a company that left keeps its last price for that month
     "src/newlook/lib/studies.py": 3,         # past prices: a company that left keeps its last price; the index on the shares' days;
                                              # a sector index's last close of a year
     "src/ui/stock_chart.py": 1,              # an overlay on the chart's dates

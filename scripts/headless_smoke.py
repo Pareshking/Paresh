@@ -238,10 +238,10 @@ def _check_nifty_1000(members_750: object) -> None:
 
 
 def _check_small_pages(nav: list) -> None:
-    """Watchlist, Guide, Data, Portfolio and Actions in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
+    """Watchlist, Guide, Data, Portfolio, Actions and the Screener in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
     import gzip
 
-    for label in ("Watchlist", "Guide", "Data", "Portfolio", "Actions"):
+    for label in ("Watchlist", "Guide", "Data", "Portfolio", "Actions", "Screener"):
         link = next((e for e in nav if e.proto.label == label), None)
         if link is None:
             _fail(f"no {label} link in the navigation")
@@ -257,8 +257,14 @@ def _check_small_pages(nav: list) -> None:
         packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
         if not packed:
             _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
-        if (json.loads(gzip.decompress(packed)).get("D") or {}).get("part"):
+        page = json.loads(gzip.decompress(packed)).get("data") or {}
+        if any((page.get(k) or {}).get("part") for k in ("D",)) or ((page.get("DATA") or {}).get("meta") or {}).get("part"):
             _fail(f"the new {label} was handed its first part only")
+        if label == "Screener":
+            read = {k: len(v) for k, v in page["DATA"]["lists"].items()}
+            print(f"New Screener: shares in each list: {read}")
+            if sorted(read) != ["n1000", "small", "tm"] or min(read.values()) < 300 or page["DATA"]["meta"]["nobook"]:
+                _fail(f"the new Screener lacks a list, or a list of 20: {read}, {page['DATA']['meta']['nobook']}")
         kept = sys.modules[f"src.newlook.figures.{name}"].kept()
         if kept is None or not kept[1]:
             _fail(f"the new {label}'s figures are not kept under the data they are of")
