@@ -2,8 +2,8 @@
   "fetched_on": "2026-12-31",
   "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
   "by_source": {
-    "screener": 408,
-    "screener+nse": 7,
+    "screener": 409,
+    "screener+nse": 6,
     "nse": 32
   },
   "nse_not_carried": [
