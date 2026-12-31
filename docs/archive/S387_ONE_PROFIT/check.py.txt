@@ -1,0 +1,21 @@
+"""Checks of one_profit.py that do not lean on its own steps. python3 check.py"""
+import io,contextlib,numpy as np,pandas as pd
+with contextlib.redirect_stdout(io.StringIO()):
+    from compare import *
+import one_profit as O
+f=lambda s,d='2026-12-24':O.one_profit(s,d); near=lambda a,b,t=.01:abs(a/b-1)<=t
+# splits and free shares: price / (four filed figures / the split), typed from the results file
+assert near(f('BOSCHLTD')['filed'],2900.0*20/(180.58+193.26+275.83+284.95)) and near(f('TECHM')['filed'],890.70*2/(11.45+13.82+14.95+16.18)) and near(f('CHOICEIN')['filed'],366.15*2/(2.56+2.71+2.48+3.01))
+# free shares do not move the figure: Bosch on the evening before and on the day, price move taken out
+a,b=f('BOSCHLTD','2026-12-22'),f('BOSCHLTD','2026-12-23'); assert near(a['filed']/a['price'],b['filed']/b['price'],1e-6)
+# results that came after the close do not count that day
+s='SAILIFE'; t=pd.Timestamp(O.ANN[(s,pd.Timestamp('2026-09-30'))]); q=lambda d:f(s,d)['quarters'][-1]['quarter']; print('Sai Life filed',t); assert q(str((t-pd.Timedelta(days=1)).date()))=='2026-06-30' and q('2026-12-24')=='2026-09-30'
+# a lender, an insurer, a loss, a part split off
+assert f('KOTAKBANK')['filed']==f('KOTAKBANK')['without'] and f('SBILIFE')['lender']=='an insurer' and f('ATHERENERG')['why_filed']=='loss' and 'split off' in f('VEDL')['why_filed'] and 'new shares' in f('RBLBANK')['why_filed']
+# the outside owners' part, from the results of the listed companies the group holds
+Q=O.Q[O.Q.quarter_end>='2025-12-31']; ph=pd.read_csv(O.D+'companies/promoter_holding.csv').sort_values('date').groupby('ticker').promoter_pct.last(); net=lambda s:Q[Q.symbol==s].net_profit.sum(); own=lambda s:(Q[Q.symbol==s].eps*Q[Q.symbol==s].quarter_end.map(lambda d:O.count_on(s,d,None))).sum()
+for p,k in dict(GRASIM=['ULTRACEMCO','ABCAPITAL'],BAJAJFINSV=['BAJFINANCE'],VEDL=['HINDZINC'],PFC=['RECLTD'],CHOLAHLDNG=['CHOLAFIN'],EIDPARRY=['COROMANDEL'],LT=['LTM','LTTS','LTF'],GODREJIND=['GODREJPROP','GODREJAGRO']).items(): print(f"{p:11} group profit {net(p):>8,.0f}  profit a share x shares {own(p):>8,.0f}  gap {net(p)-own(p):>7,.0f}  outside owners by the held companies' own results {sum(net(s)-own(s)*ph[s]/100 for s in k):>7,.0f}")
+# how often the plain test (market value over the group's profit, against price over profit a share) would call a sound figure unclear
+r=pd.concat([pd.read_parquet(S+'data/rankings/total_market_750.parquet')]).set_index('Symbol')['Market Cap (Cr)']; n=O.Q[O.Q.quarter_end>='2025-12-31'].groupby('symbol').net_profit.agg(['sum','count']); n=n['sum'][n['count']==4]
+x=pd.DataFrame(dict(w=[r[s]/n.get(nc(s),np.nan) for s in R750],p=[T.filed.get(nc(s)) for s in R750],own=[T.of_the_owners.get(nc(s)) for s in R750],why=[T.why_filed.get(nc(s)) for s in R750]),index=R750).dropna(subset=['w','p']); k=x.p/x.w; far=x[(x.w<0)|(k>=1.5)|(k<=1/1.5)]; print('plain test: apart by 1.5 or more',len(far),'of',len(x),far.round(2).drop(columns='why').to_string())
+print('all checks passed')

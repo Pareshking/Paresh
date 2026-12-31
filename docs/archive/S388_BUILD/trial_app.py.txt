@@ -1,0 +1,16 @@
+import streamlit as st, pathlib
+st.set_page_config(page_title="trial",layout="wide",initial_sidebar_state="collapsed")
+P=pathlib.Path(__file__).parent/'pages_new'
+HIDE="""<style>header[data-testid=stHeader],[data-testid=stToolbar],[data-testid=stSidebar],[data-testid=stDecoration]{display:none!important}
+.stApp,.stAppViewContainer,.stMain,[data-testid=stAppViewContainer]{position:static!important;overflow:visible!important;height:auto!important;display:block!important}
+html,body,#root{height:auto!important;overflow:visible!important}
+[data-testid=stVerticalBlock]{gap:0!important}p,ol,ul,dl{margin:0;padding:0;font-size:inherit}
+.stMainBlockContainer{padding:0!important;max-width:none!important}</style>"""
+def page(name):
+    def run():
+        c=st.components.v2.component('new_'+name,html=(P/f'{name}.html').read_text(),css=(P/f'{name}.css').read_text(),
+          js='export default function(component){\n'+(P/f'{name}.js').read_text()+'\n}',isolate_styles=False)
+        c(key='pg_'+name)
+        st.html(HIDE)
+    run.__name__=name; return run
+st.navigation([st.Page(page('dashboard'),url_path='dashboard',default=True),st.Page(page('market'),url_path='market')],position='hidden').run()

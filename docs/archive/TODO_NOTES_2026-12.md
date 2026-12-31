@@ -657,3 +657,7 @@ Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, 
 - S316: weekend runs, the weekly deep check and the band's newcomers still run.
 - S338: owner, 27 Dec 2026: "If not we should have it". S339: owner, 27 Dec: "We should have cached Backtest in R2".
 - S386: the user was to see "What to expect" by 8 January; seen and approved on 31 December ("yes to both, faster build plan and What to expect drawing").
+
+## S387
+
+31 Dec: the recipe is [here](S387_ONE_PROFIT/README.md): price over profit a share of four quarters, in today's shares; "not clear" where two fair ways differ 1.5 times. Left open on purpose: the growth rule has the same weakness with an odd tax quarter (DLF, Greaves; S369 item 2); ITC two years ago reads 30 on the stock page and 33 by the price printed then (the hotels are out of the price, not out of the profit); Amber, Greaves, Grasim, Choice and Adani Green need their filings read before the build (step 3 of the build rules).
