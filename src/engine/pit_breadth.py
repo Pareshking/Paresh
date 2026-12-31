@@ -23,6 +23,7 @@ import pandas as pd
 
 from src.core.logger import logger
 from src.engine import membership
+from src.engine.breadth import YEAR_WINDOW
 from src.loaders.app_pack import resolve as _pack
 
 
@@ -88,6 +89,10 @@ def splice_highs_lows(live: pd.DataFrame, history: pd.DataFrame | None, window: 
         return live
     past = history[list(keys.values())].apply(pd.to_numeric, errors="coerce").dropna()
     past = past[past.index >= live.index[0]]
+    if window == YEAR_WINDOW:
+        # The latest session is counted live, as the question above counts it: its members are today's, and a file
+        # built before the rule of S351 row 23 holds that day's count the old way.
+        past = past[past.index < live.index[-1]]
     if past.empty:
         return live
     hi, lo, n = past[keys["highs"]], past[keys["lows"]], past[keys["total"]]
