@@ -169,7 +169,7 @@ User, 31 Dec 2026, "yes to both, faster build plan ...", to: "Do you approve sta
 3. **A page is built when** its figures come from the site's own functions, not from the drawing's files; every figure equals the drawing's for 24 December, or the difference is explained; `section_diff.mjs` and its "Not checked" list are closed; it opens as fast as today's page.
 4. **From 3 January** (check at 10:05 IST), if December is saved in every record: finished pages are merged one at a time with the switch off. Readers see no change. Two conditions of the lead session (31 Dec): no merge while a freeze run or any job that writes to `main` waits or runs; and with the switch off no live page and no nightly job imports a new file, shown by a test before the merge.
 5. **Not before the full read of 5 January, 18:47:** anything that touches ranks, prices, the record, a book, the engine or a data job. Today's 21 corrections (S351) stay on 7 January.
-6. **At most two helpers at a time** (user, 31 Dec: "have only two agents or task working together"), once the three repair jobs of that morning are done; nothing new from 92% of a session's limit.
+6. **At most three helpers at a time** (user, 31 Dec, 11:06: "Use 3, no problem"); nothing new from 92% of a session's limit.
 7. **The switch goes on for all pages on one day,** after the user has seen them on the real site.
 
 **What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
