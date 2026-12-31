@@ -21,11 +21,7 @@ from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
 
 MARKET = "nifty_total_market"
-NOT_HELD = {
-    "past_checks": "how an early plan held, evening by evening; what little room has meant; a missed check; a day late; the change of shares at "
-                   "every past check, by the rules from January 2027 since November 2021: the block \"checks\" in data/backtest_reference.json, "
-                   "about 6 KB; the Sunday job \"Backtest reference\", which runs these rules already",
-}
+NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv",
                                                       "reference/screener_quarters.csv")) + (
     "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
@@ -43,6 +39,12 @@ def figures(site: Any) -> dict:
 
 def _percent(v) -> float | None:
     return None if v is None or pd.isna(v) else number(float(v) * 100)
+
+
+def past_checks(day: pd.Timestamp) -> dict | None:
+    """How early plans held at past checks, what little room meant, a missed check, a late one: the Total Market list's rule on past prices."""
+    held, way = past_prices.counted("checks", day), past_prices.counted("on_past_prices", day) or {}
+    return held and {**{k: v for k, v in held.items() if k != "change"}, "usual": held["change"]["usual"], "usual_old": way.get("change_old")}
 
 
 # ── a past evening ────────────────────────────────────────────────────────────
@@ -262,4 +264,4 @@ def make(site: Any) -> dict:
     named = {s: full(s) for s in seen}
     short = names.shorts(named)
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},
-                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}
+                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

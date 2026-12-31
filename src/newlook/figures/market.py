@@ -28,13 +28,10 @@ MARKET, BROAD = "nifty_total_market", "nifty_500"
 SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250"),
          ("250 micro", "nifty_microcap_250"))
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "inside_sizes": "whether the strongest shares inside each size led too: a ranking of each size at each month's end since 2016, five more columns in "
-                    "data/momentum_health.csv; the monthly job that writes it",
-}
+NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
-         "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json")
+         "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv")
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -168,6 +165,19 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
         middle = number(g.median(), 0) if len(g) >= 10 else None
     return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
+
+
+def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
+    """In how many of 100 months the strongest fifth of each size beat the average share of that size: {"rows": [[size, of 100, months, since]],
+    "to": month}. None without the monthly file, or when it ends more than two months ago."""
+    if table is None or "month" not in table:
+        return None
+    t = table.set_axis(pd.PeriodIndex(table["month"], freq="M"))
+    codes = [k for _, k in SIZES]
+    if t.empty or (day.to_period("M") - t.index[-1]).n > 2 or not set(codes) <= set(t):
+        return None
+    rows = [(n, t[k].dropna()) for n, k in SIZES]
+    return {"rows": [[n, number((s > 0).mean() * 100), len(s), str(s.index[0].year)] for n, s in rows], "to": str(t.index[-1])} if all(len(s) for _, s in rows) else None
 
 
 def strongest(health: pd.DataFrame, prices: pd.DataFrame, h500: dict, broad: pd.Series, day: pd.Timestamp) -> dict | None:
@@ -424,6 +434,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     health = _read("momentum_health.csv")
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None
+    if out["strong"]:
+        out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)
     out["weather"] = mf.strong_by_weather(health, broad) if health is not None else None
     out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
     out["shut"] = shut(day)
