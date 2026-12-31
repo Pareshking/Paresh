@@ -86,7 +86,7 @@ def test_the_table_and_its_file(tmp_path):
 
 
 def test_the_closes_of_the_last_days(tmp_path):
-    long = pd.DataFrame({"IN": 1., "LEFT": np.where(DAYS < DAYS[-20], 1., np.nan)}, index=DAYS)
+    long = pd.DataFrame({"IN": 1., "LEFT": np.where(DAYS[-20] > DAYS, 1., np.nan)}, index=DAYS)
     rows = pd.DataFrame([[d, s, c] for d in DAYS[-12:] for s, c in (("IN", 9.), ("OUT", 12.5), ("LEFT", 3.), ("FUND", 7.))], columns=["date", "symbol", "close"])
     rows = rows[~((rows["symbol"] == "OUT") & (rows["date"] == DAY))]
     t = job.lately(rows, long, pd.Index(["IN", "OUT", "LEFT"]))
@@ -122,7 +122,7 @@ def test_the_screener_carries_the_week_s_count_on(monkeypatch, tmp_path):
     from src.loaders import nse_long
     f, to = tmp_path / "h.json", DAYS[-4]
     old = path_of({"2016-10-03": 100, "2024-06-03": 400, "2026-12-31": 300})
-    close = pd.DataFrame({"KEPT": old, "ROSE": old.where(DAYS < DAYS[-2], 450.), "SPLIT": old, "YOUNG": old, "UNSURE": old, "NOTIN": old})
+    close = pd.DataFrame({"KEPT": old, "ROSE": old.where(DAYS[-2] > DAYS, 450.), "SPLIT": old, "YOUNG": old, "UNSURE": old, "NOTIN": old})
     rows = {s: {"high": 400., "day": T("2024-06-03"), "since": DAYS[0], "whole": s != "YOUNG", "sure": s != "UNSURE", "last": float(close[s][to]) * (2 if s == "SPLIT" else 1)} for s in close if s != "NOTIN"}
     rows["SPLIT"]["high"] = 800.
     job.write_highest(pd.DataFrame.from_dict(rows, orient="index"), to, f)

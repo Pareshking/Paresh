@@ -11,12 +11,14 @@ NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)"
        "nse_indices.yml": ["Fear index, bonds and overnight money (S389)"],
        "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"],
        "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],
+       "results_calendar.yml": ["The days results came a year ago (S389)", "Commit the days results came a year ago"],
        "momentum_health.yml": ["The strongest shares inside each size (S389)", "Commit the strongest shares inside each size"]}
 OUTPUTS = {"nse_long_prices.yml": ["price_limits.json", "at_limit.csv", "at_limit_history.parquet", "at_limit_study.json", "share_changes.csv", "gold.csv", "closes_beside.csv", "highest_close.json"],
            "nse_indices.yml": ["data/fear_bonds_cash.csv"], "backtest_reference.yml": ["data/rule_on_past_prices.json"],
-           "momentum_health.yml": ["data/strong_by_size.csv"]}
+           "momentum_health.yml": ["data/strong_by_size.csv"], "results_calendar.yml": ["data/results_days.csv"]}
 OWN_WORK = {"nse_long_prices.yml": "Commit breadth", "nse_indices.yml": "Commit the app's copy",
-            "nse_reference_sync.yml": "Read NSE's notices for the Nifty 1000", "backtest_reference.yml": "Commit", "momentum_health.yml": "Commit"}
+            "nse_reference_sync.yml": "Read NSE's notices for the Nifty 1000", "backtest_reference.yml": "Commit", "momentum_health.yml": "Commit",
+            "results_calendar.yml": "Commit and push"}
 
 
 def steps(name):

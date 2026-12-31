@@ -197,9 +197,9 @@ def test_a_share_no_list_ranks_has_its_close_and_a_week_or_says_neither():
     assert got["SPLIT"] == {"close": 45.0} and got["NONE"] == {"first": "2026-12-29"}          # a halved price nobody checked is no change of a week
 
 
-def test_what_the_site_does_not_hold_has_a_name_a_size_and_a_writer():
-    for page in (watchlist,):
-        assert page.NOT_HELD and all(re.search(r"\d+ KB", v) and "nightly" in v for v in page.NOT_HELD.values())
+def test_what_the_site_does_not_hold():
+    for page in (watchlist, data):
+        assert not page.NOT_HELD                    # S389: every file they asked for is written by a job now
 
 
 # ── what the three pages have in common ───────────────────────────────────────

@@ -139,8 +139,9 @@ def normalise(forward: list[dict], held: list[dict]) -> pd.DataFrame:
     d["purpose"] = d["purpose"].map(_clean)
     d["detail"] = d["detail"].map(_clean).str.slice(0, DETAIL_CHARS)
     d["results"] = d["purpose"].str.contains("financial result", case=False).astype(int)
-    # One row per company and day; a meeting both announced and held keeps "held".
-    d = d.sort_values(["symbol", "date", "source"], ascending=[True, True, False])
+    # One row per company and day; a meeting both announced and held keeps "held". NSE lists a day with two matters in two
+    # rows, so the one on results leads (S389: Hero, Bank of Baroda, Info Edge and 15 more of 750 in Jan-Feb 2026 stood as "Dividend").
+    d = d.sort_values(["symbol", "date", "source", "results"], ascending=[True, True, False, False], kind="stable")
     d = d.drop_duplicates(["symbol", "date"], keep="first")
     d["date"] = d["date"].dt.strftime("%Y-%m-%d")
     return d[COLUMNS].sort_values(["date", "symbol"]).reset_index(drop=True)
