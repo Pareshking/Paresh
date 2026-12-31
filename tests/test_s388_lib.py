@@ -437,8 +437,10 @@ def test_figures_are_made_once_and_the_old_ones_stand_until_then(shelf):
     assert k.ready() == ({"of": "night 1"}, False)
     k = one()                                                               # a restart: the disk has them
     assert k.ready() == ({"of": "night 1"}, False) and k.figures(make) == {"of": "night 2"} and k.ready() == ({"of": "night 2"}, True)
-    k.form = "a changed page"                                               # figures in another form are never shown
-    assert k.ready() is None
+    k.form = "changed code"                                                 # figures in another form are never shown, and made anew once
+    assert k.ready() is None and k.figures(lambda: {"of": "new form"}) == {"of": "new form"} and k.ready() == ({"of": "new form"}, True)
+    k.made = {}                                                             # after a restart too
+    assert k.ready() == ({"of": "new form"}, True) and k.figures(lambda: 1 / 0) == {"of": "new form"}
 
 
 def test_a_reader_who_has_nothing_gets_the_first_part(shelf):

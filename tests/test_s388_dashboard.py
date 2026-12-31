@@ -132,6 +132,23 @@ def test_prices_that_are_being_read_are_not_called_late():
     assert clock([("2026-12-30", "2027-01-04T10:00")])[0][1] == 2 and clock([("2026-12-30", "2027-01-04T10:00")], busy=True)[0][:2] == ["bought", 0]
 
 
+def test_the_list_in_an_address_has_one_spelling():
+    """total, nifty1000 and small are what every page writes; older words still open the same list."""
+    if NODE is None:
+        pytest.skip("node is not installed")
+    lists, keys = SCRIPT[SCRIPT.index("const LISTS={"):SCRIPT.index("for(const k in LISTS)")], "const KEYS=Object.keys(LISTS);"
+    names = SCRIPT[SCRIPT.index("named=q=>"):].split("\n")[0].rstrip(";")
+    link = next(line for line in SCRIPT.splitlines() if line.startswith("const toList="))
+    asked = ["total", "nifty1000", "small", "total_market", "nifty_1000", "smaller_companies", "tm", "n1000", "1000", "nano", "x", None]
+    js = f"{lists}{keys}const {names};{link}console.log(JSON.stringify([{json.dumps(asked)}.map(q=>named(q)??''),KEYS.map(k=>toList('actions',k,'moves'))]))"
+    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-800:]
+    found, links = json.loads(done.stdout)
+    three = ["total_market", "nifty_1000", "smaller_companies"]
+    assert found == [*three, *three, *three[:2], *three[1:], "", ""]
+    assert links == ["actions#moves", "actions?list=nifty1000&sys=1000#moves", "actions?list=small&sys=nano#moves"]
+
+
 def test_the_page_says_nothing_of_the_drawing():
     """The drawing's switch between states, its example marks and its figures stay in the drawing."""
     html = (PAGE / "page.html").read_text(encoding="utf-8")
