@@ -421,8 +421,8 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
             gp, ge, gt = x["g"]
             two = x["when"] != "a year"
             w["l3"] = f"{cap(x['ago'])} {x['t'][0]}. {about}".strip()
-            near = ge * gp > 0 and abs(ge - gp) <= 3
-            rest = f", and the price {moved(gp)}." if near else f", and yet the price {moved(gp)}." if ge * gp < 0 else f". The rest is a {'higher' if gt > 0 else 'lower'} price for that profit." if abs(gt) >= 2 else f", and the price {moved(gp)}."
+            # "the rest" of the price's move only where the price went the profit's way and further
+            rest = f", and yet the price {moved(gp)}." if ge * gp < 0 and abs(ge) >= 1 else f". The rest is a {'higher' if gt > 0 else 'lower'} price for that profit." if abs(ge) >= 1 and abs(gp) - abs(ge) > 3 else f", and the price {moved(gp)}."
             w["h8"] = f"Over {x['when']} it earns " + ("about the same" if abs(ge) < 1 else f"{pc(ge)} {'more' if ge > 0 else 'less'}") + rest
             w["s8"] = f"For each share{', as filed' if lender else ''}, four quarters to {MONTHS[pd.Timestamp(f.d['q'][-1]['e']).month - 1]} against the four " + (f"of two years before. One year cannot be compared: {CMP[x['why1']]}." if two else "before.")
         else:
