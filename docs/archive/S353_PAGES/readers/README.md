@@ -53,3 +53,13 @@ All three readers chose the new page on all six: 18 of 18. Today's pages were ph
 **Said by all three:** Sectors: "a lead was no better than a coin toss" is the best sentence and stands nearly at the end; one picture carries six marks · Stock page: "30% more profit" in big letters, 15% as filed in small ones; "not yet checked against annual reports" comes last · Market: the headline names the Nifty 500, the lines around it the Nifty Total Market; "about 4% a year" looks like a wrong sum · Portfolio: the record belongs to the old selling rule, said too quietly · Actions: "none" again and again · Indices: the 104 small squares · on the phone the tabs cover the left of the text (their place is the user's choice, 29 December).
 
 **What they would carry over from today's pages:** rupees and the reason beside each leaver (drawn for the check evening), returns by period (drawn, folded), a sector's ten best (drawn, in its opened row): not seen in still pictures. New ones went to the vote ([ballot](../ideas_2/ballot_six.md)).
+
+## Backtest (31 December 2026, 05:40; new: Q; with the vote's five lines)
+
+| Reader | New | Today | What they would expect after reading it, a year |
+|---|---|---|---|
+| [teacher](backtest_teacher.md) | 8.0 / 7.2 | 6.2 / 4.8 | new: 10 to 12%, losing half is possible; today's: about 15 |
+| [young investor](backtest_young_investor.md) | 8.5 / 7.7 | 6.2 / 4.7 | new: 11 to 13%, a fall of 60% is possible; today's: 18 to 20, falls of 30% |
+| [designer](backtest_designer.md) | 8.2 / 7.5 | 6.2 / 5.2 | new: 11 to 12%, falls of half or worse; today's: about 20 |
+
+All three chose the new page. **Said by all three:** the cloud of 165 changes was not understood · "Averaged over five: 10.5%, level" had to be read twice · today's list of checks, "checked, soft spot, not checked", should be in view. **By two:** the plain table of years with its figures in view · 27.1% in large type still tempts · "The page before this one said 24.6%", "reshuffled in pieces of a year", "as thirty others carry the index" read twice · very long on the phone. Wording is mended; what opens or folds goes to the user. The three were a smaller model than the readers of the six pages: compare their marks with each other, not across pages.
