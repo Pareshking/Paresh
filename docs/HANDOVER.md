@@ -7,13 +7,29 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 31 Dec 2026 (dated checks; the state below is of 25 Dec)._
+_Last updated: 31 Dec 2026, 23:10 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
 
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
+
+## Start here (31 Dec 2026, 23:10 IST)
+
+For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
+
+1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose). Twelve new pages are built on real figures behind `NEW_LOOK`, which is off (S388). Read
+   [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md): what stands, how it was checked, "Next round" = the work left. Backtest alone is a patch there
+   (`zcat` it into `git apply` on this branch; tried on 31 Dec, 301 tests of the new pages pass) and needs `claude/vibrant-shannon-i0iq0d`.
+2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
+   check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
+3. **Order of work now:** tonight's launch (January's books filled, Production QA green); the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
+   reader by 8 January.
+4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
+5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
+   reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
+6. **How the user works:** plain words, weak points first, at most four helpers, nothing new from 92% of a five-hour limit, all saved at 95%. Every removal from a page is theirs to decide.
 
 ## Who is working (check before starting anything)
 

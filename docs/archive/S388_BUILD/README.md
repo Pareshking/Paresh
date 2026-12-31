@@ -27,7 +27,7 @@ The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figu
 
 ## The Backtest engine, kept here until January (31 December 2026)
 
-`backtest_page_and_engine_31_dec.patch.gz` holds the engine of a reader's own test, the new Backtest page, their scripts and tests (34 files, against branch `s388-book` as merged here), made on top of
+`backtest_page_and_engine_31_dec.patch.gz` holds the engine of a reader's own test, the new Backtest page, their scripts and tests (34 files; `zcat ... | git apply` works on this branch as of 31 December, 23:15 IST, with eleven pages and the way in of S391 merged, and 301 tests of the new pages pass with it; a later change to a file it touches needs the patch made again), made on top of
 `claude/vibrant-shannon-i0iq0d` (349fdb7e). It goes to `main` with part 5 of that branch's merge plan, after the read of 5 January. Reports: `step_4a_backtest_engine.md`, `step_4b_backtest_page.md`.
 **Two programs for now:** the record and today's page keep `run_backtest`; the new page's own test has `src/engine/owntest/`. With waiting off both give the same result to 11 places, held by a test. One
 program again when the record too waits on locked shares (S390, after 10 January).
@@ -36,7 +36,8 @@ program again when the record too waits on locked shares (S390, after 10 January
 
 ## Next round, from the reports (after the launch)
 
+- **S393, first:** the live site's own speed and memory, [read on 31 December](live_speed_31_dec.md): figures made at night, a reader's own test waits while pages are being made, then each page opened once on the live site with the switch on "owner".
 - **Screener:** its smaller list says "20 shares by a rule" and "On the list" finds 9: the other eleven moved into the Nifty 1000 and are sold on 31 December. Say so, as the stock page does.
 - **Stock page:** the span "6 months" back (approved table, row 37; the drawing had dropped it); the fold on data checks opens when one fails (row 48); the sector's eight best looked for on Sectors (rows 45, 46); short names "Pine", "The Anup", "Asset", "Grauer".
-- **Backtest:** S392, and `"prices": false` in its `page.json` (S391). **Stock page:** its ground kept on disk, or its first reader after a restart waits about 3 s longer than before S391. **Memory:** two pages made for the first time beside an own test reached 2,059 MB (the bench's guard: 1,800). **All pages:** a second reader for the sentences of a falling year, a new year and missing files; Indices' heads off their numbers and long names on a phone.
+- **Backtest:** S392 (its `page.json` says `"prices": false` since 31 December, 23:15 IST). **Stock page:** its ground kept on disk, or its first reader after a restart waits about 3 s longer than before S391. **Memory:** two pages made for the first time beside an own test reached 2,059 MB (the bench's guard: 1,800). **All pages:** a second reader for the sentences of a falling year, a new year and missing files; Indices' heads off their numbers and long names on a phone.
 - **Money, loans, owners on the stock page (S359, S389):** the Saturday job downloads each company's whole page and reads one table; the five others are on it ([proven for three companies](../S353_PAGES/stock_data_held.md)). A reader for them, a store, and one full read of about 1,250 pages in the normal Saturday job of 9 January, 09:53 IST (user, 31 December, 22:47 IST: "yes, do the full read in the 9 January Saturday job"); about an hour at the usual pace, so the pages go live after it. A few companies checked against their annual reports first.
