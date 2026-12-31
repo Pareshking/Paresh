@@ -23,3 +23,11 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
 
 The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)).
+
+## The Backtest engine, kept here until January (31 December 2026)
+
+`backtest_engine_31_dec.patch.gz` holds the engine of a reader's own test and its scripts and tests (21 files, all new but two rows of docs and one list in a test), made on top of
+`claude/vibrant-shannon-i0iq0d` (349fdb7e) merged with this branch. It goes to `main` with part 5 of that branch's merge plan, after the read of 5 January. Report: `step_4a_backtest_engine.md`.
+**Two programs for now:** the record and today's page keep `run_backtest`; the new page's own test has `src/engine/owntest/`. With waiting off both give the same result to 11 places, held by a test. One
+program again when the record too waits on locked shares (S390, after 10 January).
+
