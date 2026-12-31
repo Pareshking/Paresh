@@ -57,7 +57,7 @@ def three(came=100.0, spent=40.0, brought=-30.0, **k) -> list[dict]:
     (three(spent=-10), "It needs nothing for itself", "it sold more buildings and machines than it bought."),
     (three(interest=50), "It needs nine tenths for itself and its interest", "its interest was 150."),
     (three(interest=80), "Too little came in for its interest", "its interest was 240."),
-    ([year(MARCH[-1])], "It needs two fifths for itself", "\u20b9100\xa0Cr came in in the year, 40 went into buildings and machines."),
+    ([year(MARCH[-1])], "It needs two fifths for itself", "\u20b9100\xa0Cr came in over the year, 40 went into buildings and machines."),
     (three(spent=None), "\u20b9300\xa0Cr came in", "What went into buildings and machines: we do not have it."),
 ])
 def test_the_answer_and_its_opposites(rows, answer, line):
@@ -82,7 +82,7 @@ def test_what_became_of_the_rest(rows, is_):
 
 def test_a_period_of_another_length_stands_alone_and_ends_the_three_years():
     alone = words(*three()[:2], year("2026-03-31", months=18))
-    assert "in 18 months" in alone["l4"] and alone["s9"].startswith("18 months to March 2026.") and alone["cashhead"] == "To March 2026; not every year has twelve months."
+    assert "over 18 months" in alone["l4"] and alone["s9"].startswith("18 months to March 2026.") and alone["cashhead"] == "To March 2026; not every year has twelve months."
     after = of(year("2024-03-31"), year("2025-03-31", months=9), year("2026-03-31"))
     assert after["money"]["n"] == 1 and after["money"]["came"] == 100
 

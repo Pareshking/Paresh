@@ -548,7 +548,7 @@ def _on_100(w: dict, c: dict) -> None:
 
 def _came(w: dict, f: SimpleNamespace, m: dict) -> None:       # noqa: C901, PLR0912 - every side of one comparison
     came, spent, brought, when = m["came"], m["spent"], m["brought"], period(m)
-    over = {1: "in the year" if m["months"] == 12 else f"in {m['months']} months"}.get(m["n"], f"over {number(m['n'])} years")
+    over = {1: "over the year" if m["months"] == 12 else f"over {m['months']} months"}.get(m["n"], f"over {number(m['n'])} years")
     used = came < .5
     first = f"{cr(came)} came in" if not used else f"Its business used up {cr(came)}" if came <= -.5 else "Nothing came in"
     if spent is None:

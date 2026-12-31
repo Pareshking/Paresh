@@ -21,7 +21,7 @@ opposite). Examples are of the 42 companies read by 31 December; "none yet" mean
 | # | Rule | What it says | Example |
 |---|---|---|---|
 | M1 | The last three years together; fewer where there are fewer. | "over three years" | ITC; ABB (two) |
-| M2 | A last period that is no year of twelve months stands alone; the years before such a period are not added. | "in 18 months" | Siemens |
+| M2 | A last period that is no year of twelve months stands alone; the years before such a period are not added. | "over 18 months" | Siemens |
 | M3 | Not asked of a lender, an insurer, a holding company, or a broker, exchange, depository or payment company: other people's money goes through their accounts. | "Not asked of a lender" | Kotak Bank, HDFC Life, Bajaj Holdings, Angel One |
 | M4 | The business used up money, or it spent at least twice what came in. | "More goes out than in" | Swiggy, Hma Agro, Ratnaveer |
 | M5 | It spent over 1.02 times what came in, under twice. | "It spent more than came in" | Sai Life, Cupid |
