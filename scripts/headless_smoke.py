@@ -238,10 +238,10 @@ def _check_nifty_1000(members_750: object) -> None:
 
 
 def _check_small_pages(nav: list) -> None:
-    """Watchlist, Guide and Data in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
+    """Watchlist, Guide, Data and Portfolio in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
     import gzip
 
-    for label in ("Watchlist", "Guide", "Data"):
+    for label in ("Watchlist", "Guide", "Data", "Portfolio"):
         link = next((e for e in nav if e.proto.label == label), None)
         if link is None:
             _fail(f"no {label} link in the navigation")
