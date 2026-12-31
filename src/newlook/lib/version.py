@@ -1,5 +1,6 @@
 """A name for everything a page's figures are made from: the store's revision, the files app.py watches, the page's own files and the code.
-Cheap enough for the first moment of a run (lib/kept.py)."""
+Stamps alone, nothing is loaded (on R2; the published file elsewhere has no revision but its content), so it is
+cheap enough for the first moment of a run (lib/kept.py, route.py)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -38,4 +39,4 @@ def of(page: str, files: tuple[str, ...], *more) -> str:
     from src.loaders import screener_cache, shared_prices
     watched = tuple((name, *stamp(path)) for name, path in shared_prices.watched_files().items())
     own = tuple((f, *stamp(held(f))) for f in files)
-    return disk_memo.digest(f"newlook_{page}", screener_cache.configured()[1], watched, own, long_file(), *more, disk_memo.code_fingerprint())
+    return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), *more, disk_memo.code_fingerprint())

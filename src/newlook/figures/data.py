@@ -47,19 +47,22 @@ KEPT = Kept("data", _version)
 
 
 def kept() -> tuple[dict, bool] | None:
-    return pieces.ready(KEPT)
+    held = pieces.ready(KEPT)
+    return held and (_seen_by_owner(held[0]), held[1])
+
+
+def _seen_by_owner(out: dict) -> dict:
+    from src.ui.views.config_view import owner_mode
+    return {**out, "_own": 1, "D": {**out["D"], "own": owners()}} if owner_mode() else out
 
 
 def figures(site: Any) -> dict:
     """The page for everybody, and with it the owner's part when the owner looks (config_view.owner_mode)."""
-    from src.ui.views.config_view import owner_mode
-
     def both() -> dict:
         if getattr(site, "show", None):
             site.show(make(site, first=True))
         return make(site)
-    out = pieces.figures(KEPT, both)
-    return {**out, "_own": 1, "D": {**out["D"], "own": owners()}} if owner_mode() else out
+    return _seen_by_owner(pieces.figures(KEPT, both))
 
 
 def owners() -> dict:

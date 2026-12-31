@@ -6,6 +6,7 @@ src/newlook/figures/<page>.py. page.json:
     title      the page's name in the menu and on its loading picture
     what       what it says when loading takes longer than four seconds ("Reading the closing prices.")
     sorry      what it says when its figures cannot be read, in the page's own words
+    prices     false for a page that never needs app.py's prices: its run ends before they are read (route.py)
     asks       names in the address that the figures depend on (the stock page: ["stock"]); [] for most pages
 """
 from __future__ import annotations
@@ -35,6 +36,7 @@ class Page:
     what: str = "Reading the figures."
     sorry: str = "The figures of this page could not be read just now, so none are shown."
     asks: tuple[str, ...] = ()
+    prices: bool = True
     own_theme: bool = False     # the page's script brings the theme's functions itself (the drawn Dashboard)
 
 

@@ -24,7 +24,7 @@ import streamlit as st
 from src.core import code_reload
 from src.core.logger import logger
 from src.core.new_look import COOKIE
-from src.newlook import pages
+from src.newlook import pages, route
 
 _TODAY = "_newlook_today"       # this session last drew one of today's pages
 TODAY_PARAM = "look"            # ?look=today opens a page in today's form
@@ -72,7 +72,8 @@ def _send(kind: str, data: dict | bytes) -> None:
 
 
 def begin(mark: str = "") -> Look | None:
-    """The page this address asks for, with its loading picture up; None when today's page is due.
+    """The page this address asks for, with its loading picture up; None when today's page is due. A page whose figures stand ready ends the
+    run here (route.py).
 
     `mark`: what the owner's browser is to keep, in the switch's "owner" position."""
     have = pages.built()
@@ -94,7 +95,7 @@ def begin(mark: str = "") -> Look | None:
     })
     look = Look(page)
     look.early()
-    return look
+    return route.go(look)      # ends the run when nothing more is needed
 
 
 def _plain(value: Any) -> Any:
