@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 1 Jan 2027, 02:40 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 1 Jan 2027, 05:10 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,7 +15,7 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (1 Jan 2027, 01:45 IST)
+## Start here (1 Jan 2027, 05:10 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
@@ -25,10 +25,9 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
 2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
    check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
 3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
-   **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
-   reader by 8 January.
+   **Order of work now:** the "Next round" list; S351's corrections ready for 7 January; memory of two pages beside an own test; the live site's own speed with the switch on "owner" before the 8 January table.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
-   **All helpers of the night are merged** (S393, S389, S359, S392, S354, rounding); nothing stands only on the old machine but pictures and test copies. S359's store is on R2 too (`fundamentals/screener_companies`, run 53054587401, 1 January, 04:54 IST), the 21 companies' own pages in it. If they are gone, start them again from their TODO rows.
+   **All helpers of the night are merged** (S393, S389, S359, S392, S354, rounding). **Three work since 04:51 IST:** a second reader of every sentence; Backtest on the newest branch with S395's step and one figure for the fall since 1999 (S392); S351's 21 corrections with S379. Each ends as commits or a patch here. S359's store is on R2 too (`fundamentals/screener_companies`, run 53054587401, 1 January, 04:54 IST), the 21 companies' own pages in it. If they are gone, start them again from their TODO rows.
    **S359's pages are read** (1 Jan, 01:36 IST, run 53021182699: 1,538 of 1,538 companies, none refused) and stay in R2 (`fundamentals/screener_company_pages`; `scripts/screener_pages_keep.py unpack` gives them back): nobody asks the site for them again before the next results.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
