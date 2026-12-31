@@ -45,21 +45,21 @@ def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None
         return None
 
 
-def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None) -> dict:
-    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, and with the weekly file `way`: how it fell
-    and came back. {} without the first file. The way is left out when it does not end in the same fall."""
+def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
+    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
+    how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall."""
     try:
         run = _held(path)["total_market_universe"]
         out = {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
         return {}
-    way = counted("on_past_prices", day, path.with_name(WEEKLY.name))
-    if way and abs(way["fall"]["pct"] + out["fell_pct"]) <= .2:
-        out["way"] = way
-        early = counted("since_1999", day, path.with_name(WEEKLY.name))
+    if way:
+        told, early = (counted(k, day, path.with_name(WEEKLY.name)) for k in ("on_past_prices", "since_1999"))
+        if told and abs(told["fall"]["pct"] + out["fell_pct"]) <= .2:
+            out["way"] = told
         if early:
-            out["since_1999"] = {k: early[k] for k in ("pct", "from", "low", "back", "since", "to")}
+            out["since_1999"] = early
     return out
 
 

@@ -258,7 +258,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
-    rule = past_prices.rule_on_past_prices(day=day)
+    rule = past_prices.rule_on_past_prices(day=day, way=True)
     if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
         rule["way"] = {**rule["way"], "low_index_pct": bf.number(_below(market, rule["way"]["fall"]["low"]))}
     asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and not first else {}

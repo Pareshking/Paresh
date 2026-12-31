@@ -134,15 +134,15 @@ def record_rule(g: SimpleNamespace) -> dict:
     told = lambda ms: (float(pd.Series([months[m]["strategy"] for m in ms]).add(1).prod()) - 1) * 100       # noqa: E731
     split = [k for k, d in enumerate(fills) if d.year == RECORD and d <= live0 + pd.Timedelta(days=5)]
     add("January to September 2026", "worked out", [k for k in split if fills[k] < live0], told([m for m in months if WORKED[0][:7] < m <= WORKED[1][:7]]))
-    live = [k for k, d in enumerate(fills) if d >= live0]
-    recorded = [m for m in months if WORKED[1][:7] < m <= str(pd.Period(stop, "M"))]
-    if live and recorded and pd.Period(recorded[-1], "M") == pd.Period(stop, "M"):
-        add("Since 30 September 2026", "live", live, told(recorded))
+    recorded = [m for m in months if WORKED[1][:7] < m <= str(pd.Period(stop, "M")) and months[m]["origin"] == "recorded"]
+    till = pd.Period(recorded[-1], "M").end_time            # a month is recorded some days after its end; the lists stop where the record does
+    ends = [*fills[1:], stop]
+    add("Since 30 September 2026", "live", [k for k, d in enumerate(fills) if d >= live0 and ends[k] <= till + pd.Timedelta(days=5)], told(recorded))
     before = [k for k, d in enumerate(fills) if d < live0]
     total = (pd.DataFrame(made[:, before]).add(1).prod(axis=1) - 1) * 100
     rule_all = ((1 + of(fills[0], pd.Timestamp(WORKED[0])) / 100) * (1 + strips[len(range(FIRST.year + 1, RECORD))][2] / 100) - 1) * 100
     return {**out, "strips": strips, "shape": [[p + 1, *(line[p] for line in shape)] for p in range(99)], "all_months": rp.r1((total < rule_all).mean() * 100, 1),
-            "all_to": WORKED[1], "live_to": rp.day(stop), "lists": rp.LISTS, "to": rp.day(stop)}
+            "all_to": WORKED[1], "live_to": rp.day(min(till, stop)), "lists": rp.LISTS, "to": rp.day(stop)}
 
 
 def of_the_check(history: dict, fills: list[pd.Timestamp]) -> dict:

@@ -17,15 +17,8 @@ from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "since_1999": "the rule run on the Nifty 500 since July 1999: its deepest fall, from and to; one line in data/backtest_reference.json; the Sunday job "
-                  "Backtest reference, once it reads prices before 2008",
-    "fell_when": "from which month to which the rule's deepest fall since October 2021 lasted, and how far the rules until December 2026 fell; one line in "
-                 "data/backtest_reference.json; the same job",
-    "y2025": "the list worked out for the year 2025; one line in data/backtest_reference.json; the same job",
-    "change": "how many shares a check changes by the rules from January 2027; one line in data/backtest_reference.json; the same job",
-}
-FILES = (*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "backtest_reference.json",
+NOT_HELD = ()              # S389: what the rule did on past prices is counted by the Sunday job (scripts/build_rule_past.py)
+FILES = (*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "backtest_reference.json", "rule_on_past_prices.json",
          "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "benchmark_indices.csv", "reference/screener_quarters.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "at_limit_study.json")
 WINDOWS = ("1M", "3M", "6M", "9M", "12M")
@@ -297,7 +290,9 @@ def make(site: Any, first: bool = False) -> dict:
     broad = benchmark_store.read()["nifty500"].dropna()[:day]
     history = membership_for(tm.system)
     past = {} if first else guide_counts.asked(former_members.with_former_members(tm.deep, history), history, index_history("nifty_500"))
-    tried = past_prices.rule_on_past_prices()
+    tried = past_prices.rule_on_past_prices(day=day, way=True)
+    way, older = tried.get("way") or {}, past_prices.counted("record_rule", day) or {}
+    year = older["years"][-1] if older.get("years") else None
     closes = bf.last_close(tm.deep, day)
     held = [s for s in tm.book["Symbol"] if s in tm.ranking["Symbol"].values]
 
@@ -327,9 +322,12 @@ def make(site: Any, first: bool = False) -> dict:
                                        "from": min(y for y in dots[0]["years"] if y > int(guide_counts.FIRST[:4])), "to": max(dots[0]["years"]), "since": guide_counts.SINCE,
                                        "fell": round(dots[0]["fell"]), "fell_all": round(dots[0]["fell_all"])},
         "usual": None if not moves else {"week": round(moves["others"]), "top": round(moves["top"]), "mid": round(moves["mid"], -1), "this": None},
-        "empty": past.get("hard") or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None},
+        "empty": past.get("hard") or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
+                                                      "year": year[1:] if year else None, "y": year[0] if year else None},
         "sold": sold(tm), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
-        "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"), "longer": None},
+        "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"),
+                  "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
+                  "old": older.get("fall"), "change": way.get("change", {}).get("usual")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
         "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "stuck": stuck_before(day), "part": int(first),
     }
