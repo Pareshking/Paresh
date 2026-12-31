@@ -23,7 +23,7 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
 
 The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)); [3, Watchlist, Guide and Data](step_3_small_pages.md); [4a, the engine of a reader's own test](step_4a_backtest_engine.md); [4b, Backtest](step_4b_backtest_page.md); [4c, its third round, with today's Configuration item by item](step_4c_backtest_third_round.md);
-[5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md); [7, the site's own checks learn the new pages](step_7_checks.md), with the faults they found; [8, those faults mended](step_8_mends.md). Left on 31 December: the Screener and the stock page.
+[5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md); [7, the site's own checks learn the new pages](step_7_checks.md), with the faults they found; [8, those faults mended](step_8_mends.md); [9a, the Screener](step_9a_screener.md); [9b, the stock page](step_9b_stock.md). **All twelve pages stand on real figures since 31 December, 22:35 IST.**
 
 ## The Backtest engine, kept here until January (31 December 2026)
 
@@ -33,3 +33,10 @@ The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figu
 program again when the record too waits on locked shares (S390, after 10 January).
 
 **Tax on gains, looked up on 31 December 2026:** the securities transaction tax may not be taken off a gain, brokerage may (Income-tax Act 2025, section 72, before: proviso to section 48; [a tax adviser's page](https://taxconcept.net/income-tax/can-you-deduct-brokerage-and-stt-from-capital-gains-a-tax-expert-explains/)). Its rate for a share delivered, a side: 0.075% from 1 October 2004, 0.1% from 1 June 2005, 0.125% from 1 June 2006 ([table](https://tradingqna.com/t/how-has-stt-changed-historically-what-has-been-its-impact-on-traders-exchanges-and-brokerages/125582/3.md)); back to 0.1% a side from 1 July 2012, buyer and seller, by the Finance Act 2012 ([an exchange's notice of 20 June 2012 with both rates](https://www.cse-india.com/upload/CSE%20Notices%20&%20Circulars/2012/Notice200612.htm)); what changed on 1 June 2013 was the rate of fund units and futures, not of shares ([law tables](https://www.taxmann.com/bookstore/bookshop/bookfiles/STTCTTELRsamplechapter.pdf)). The engine's four dates (`SECURITIES_TAX`) are these. **The lawful count goes on with the next making of the page's figures** (after tax 23.1% a year in place of 23.2%).
+
+## Next round, from the reports (after the launch)
+
+- **Screener:** its smaller list says "20 shares by a rule" and "On the list" finds 9: the other eleven moved into the Nifty 1000 and are sold on 31 December. Say so, as the stock page does.
+- **Stock page:** the span "6 months" back (approved table, row 37; the drawing had dropped it); the fold on data checks opens when one fails (row 48); the sector's eight best looked for on Sectors (rows 45, 46); short names "Pine", "The Anup", "Asset", "Grauer".
+- **Backtest:** S392. **All pages:** S391, and a second reader for the sentences of a falling year, a new year and missing files; Indices' heads off their numbers and long names on a phone.
+- **Money, loans, owners on the stock page (S359, S389):** the Saturday job downloads each company's whole page and reads one table; the five others are on it ([proven for three companies](../S353_PAGES/stock_data_held.md)). A reader for them, a store, and one full read.
