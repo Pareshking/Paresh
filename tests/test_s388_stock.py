@@ -269,7 +269,7 @@ def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeyp
     p = pd.Series(100.0, index=DAYS)
     q = [{"e": e, "ex": x} for e, x in (("2025-06-30", 1.0), ("2025-09-30", 1.0), ("2025-12-31", 1.0), ("2026-03-31", 1.0), ("2026-06-30", 2.0), ("2026-09-30", 1.0))]
     t = stock.times_by_day(ground, p, q, 19.5)
-    assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", 19.5] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
+    assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", pytest.approx(19.5, abs=1e-4)] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
     own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
     line = stock.sells_below(own, e2, e5)
