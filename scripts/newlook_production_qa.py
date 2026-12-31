@@ -63,8 +63,9 @@ def app_paths(app: str | None = None) -> list[str]:
 
 
 def built() -> set[str]:
+    """The new pages with an address of their own; the stock page opens at any page's ?stock= and is looked at by its link."""
     return {"" if p.parent.name == "dashboard" else p.parent.name
-            for p in (ROOT / "static" / "newlook" / "pages").glob("*/page.json")}
+            for p in (ROOT / "static" / "newlook" / "pages").glob("*/page.json") if p.parent.name != "stock"}
 
 
 def percent(value: float) -> str:
