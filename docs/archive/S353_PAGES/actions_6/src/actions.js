@@ -1,7 +1,7 @@
 /* ================= actions.js: the Actions page. Everything it calls and does not define is in theme.js; the figures come from approved.json (A), live28.js (LIVE), data.json (U750, OUTW): see build.js ================= */
 const A=id=>F[id],QS=new URLSearchParams(location.search);
 const NEWS=['nobook','ended','few'].includes(QS.get('day'))?QS.get('day'):'';/* the two portfolios without a plan: before the first list, and at the end of a record */
-const LIST=NEWS==='nobook'?'n1000':NEWS==='ended'?'comb':['n1000','small'].includes(QS.get('list'))?QS.get('list'):'tm',TM=LIST==='tm'&&!NEWS;
+const LIST=NEWS==='nobook'?'n1000':NEWS==='ended'?'comb':listAsked()||'tm',TM=LIST==='tm'&&!NEWS;
 const VIEW=NEWS||(TM&&['one','check','after','missing','own'].includes(QS.get('day'))?QS.get('day'):'ordinary');
 const DAY=['one','check','after','nobook','ended','few'].includes(VIEW)?VIEW:'ordinary',ONE=DAY==='one',CHECK=DAY==='check',AFTER=DAY==='after',EARLY=!CHECK&&!AFTER;
 /* the evening and the list decide what stands on the page; the rest is taken out */
@@ -15,7 +15,7 @@ const FULL={'Shreeji Shipping Global Ltd.':'Shreeji Shipping','Gland Pharma Ltd.
 const nm=c=>SHORT[c]||c.replace(/ (Ltd\.?|LTD\.?|LIMITED|Limited)$/,''),fn=c=>FULL[c]||nm(c);
 /* a name is a link to that share's own page (shareLink and toShare: theme.js); what stands under it is part of the link. inl: a name inside a sentence */
 const sym=c=>(U750.find(u=>u.c===c)||U750.find(u=>clean(u.c)===clean(c)))?.s||SYMX[c]||c/* one list writes a name in capitals */,link=(c,small='')=>shareLink(sym(c),fn(c),small),inl=c=>`<a class="inl" href="${toShare(sym(c))}">${fn(c)}</a>`;
-const rs=v=>'\u20B9'+Math.round(v).toLocaleString('en-IN'),px=v=>v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),lakh=v=>'\u20B9'+v/1e5+' lakh';
+const rs=v=>'\u20B9'+Math.round(v).toLocaleString('en-IN'),px=v=>inIN(v,2),lakh=v=>'\u20B9'+v/1e5+' lakh';
 
 /* ---------- the evening's plan, one shape for every view ----------
    ins: the shares that stay, c company, p place, h and a: can fall so many % before the 20% line and before the 200-day average; was: place a month ago (23 November; 27 November on the 28th), was3: three months ago (24 September; 28 September on the 28th), "did not pass" when it did not pass the filters then */
@@ -321,20 +321,20 @@ function words(){
 
 /* ---------- start ---------- */
 /* a part whose figures are missing says so in its own place; every other part is drawn */
-const part=(host,f)=>{try{f()}catch(e){console.warn(host,e);const h=$(host);if(h)h.innerHTML='<p class="say"><b>This part cannot be shown tonight:</b> its figures are missing.</p>'}};
+const part=(host,f)=>QUEUE.guard(f,e=>{console.warn(host,e);const h=$(host);if(h)h.innerHTML='<p class="say"><b>This part cannot be shown tonight:</b> its figures are missing.</p>'});
 function render(){part('#c-cal',cal);part('#c-room',room);part('#orders',desk);part('#c-model',model);if(MINE.length&&!EDIT&&TM)part('#c-yours',()=>yours(rowsOf()));if($('#moves')){part('#c-in',()=>climb('#c-in',MV.climbed_in,true));part('#c-out',()=>climb('#c-out',MV.fell_out,false));part('#c-last',last)}}
 part('#none',words);part('#none',little);part('#none',limits);part('#plan',planBox);part('#t-all',tables);if($('#moves')){part('#queue',queue);part('#none',since)}part('#none',load);
 if($('#sums'))$('#sums').insertAdjacentHTML('beforeend',SUMS.map(v=>`<label><input type="radio" name="sums" value="${v}"><span>${lakh(v)}</span></label>`).join(''));
 part('#mine',own);const fold=folds();fold();render();header();holds('.bench,.ask,.orders');slimBar();tabs();
 /* how much of the bar stays on the phone's screen: the answer to a touch stands under it */
-{const h=()=>$('main').style.setProperty('--slimh',Math.max(0,$('#bar').offsetHeight-$('#site').offsetHeight)+'px');h();new ResizeObserver(h).observe($('#bar'))}
+{const h=()=>$('main').style.setProperty('--slimh',Math.max(0,$('#bar').offsetHeight-$('#site').offsetHeight)+'px');QUEUE.do($('#bar'),()=>{h();new ResizeObserver(h).observe($('#bar'))})}
 /* the date at the top follows the part being read: under the example, and under 28 December, some parts show 24 December */
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)put('asof',dated(e.target.dataset.asof))}),{rootMargin:'-45% 0px -54% 0px'}),of=(s,d)=>$$(s).forEach(e=>{e.dataset.asof=d;io.observe(e)}),late=EARLY&&DAY!=='few'?DAY:'ordinary';
  of('#tonight',DAY);of('#yours,#line,#why58,#lookup',late);of('#climbers,#since',ONE?'ordinary':late);of('.foot',DAY==='few'?'ordinary':DAY)}
 phone.addEventListener('change',()=>{fold();render()});
-$$('input[name=list]').forEach(i=>i.checked=i.value===LIST);$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{location.href=location.pathname+(i.value==='tm'?'':'?list='+i.value)}));
+$$('input[name=list]').forEach(i=>i.checked=i.value===LIST);$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{location.href=location.pathname+(i.value==='tm'?'':'?list='+listWord(i.value))}));
 /* the way on opens the list being read there too */
-if($('#to-portfolio')&&!TM&&LIST!=='comb')$('#to-portfolio').href=$('#to-portfolio').getAttribute('href').replace('#','?list='+LIST+'#');
+if($('#to-portfolio')&&!TM&&LIST!=='comb')$('#to-portfolio').href=$('#to-portfolio').getAttribute('href').replace('#','?list='+listWord(LIST)+'#');
 $('#twenty')?.addEventListener('toggle',()=>model());
 /* a link to a fold opens it, on the page and from outside */
 const goTo=h=>{const t=h.length>1&&document.getElementById(h.slice(1));if(!t)return;for(let d=t.matches('details')?t:t.closest('details');d;d=d.parentElement.closest('details'))d.open=true};

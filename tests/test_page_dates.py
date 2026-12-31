@@ -51,6 +51,15 @@ def test_the_session_is_the_header_pill_with_the_footers_year():
 
 
 @needs_node
+def test_a_page_of_the_new_look_takes_its_session_from_its_header():
+    wide = {"url": "http://x/", "raw": "Prices to the close of\nWed 30\xa0Dec\xa02026\nThe list"}
+    phone = {"url": "http://x/", "raw": "Close of\nWed 30 Dec 2026\nLatest · 27 Nov 2026\nNifty 500"}
+    a, b = _judge([wide, phone])
+    assert a["session"] == b["session"] == "2026-12-30"
+    assert not a["findings"] and b["findings"]
+
+
+@needs_node
 def test_a_page_with_data_and_no_session_is_a_finding_but_the_guide_is_not():
     r = _judge([{"url": "http://x/", "raw": "No dates at all."}, {"url": "http://x/guide", "raw": "Method."}])
     assert r[0]["findings"][0]["shown"] == "no session"

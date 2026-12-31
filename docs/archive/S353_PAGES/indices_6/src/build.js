@@ -11,7 +11,7 @@ let body=txt(f+'.html');/* a tab: part:its name:a shorter one for the phone, par
 const html=named(`<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}">
 <meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)"><meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
-<style>/*CSS*/</style></head><body class="no-pick">
+<style>/*CSS*/</style><script>/* the letters are asked for at once, not when the first words are laid out: they stand in the first picture of the screen */document.fonts.forEach(f=>f.load())</script></head><body class="no-pick">
 <a class="skip" href="#${stops[0][0]}">Skip to the first part</a><p id="say" class="vh" role="status"></p>
 <header class="bar" id="bar"><div class="bar-in"><nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>${name}</button><ul id="menu" class="menu" popover="auto">${PAGES.map(p=>`<li><a href="${p===name?'#'+stops[0][0]:HREF[p]}"${p===name?' aria-current="page"':''}>${p}</a></li>`).join('')}</ul></nav>
 <nav class="stops" id="stops" aria-label="Parts of this page">${stops.map(s=>s[1]).join('')}</nav><p class="asof"><a href="#ages"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Thu 24 Dec<span class="wide"> 2026</span></b></a></p></div></header>

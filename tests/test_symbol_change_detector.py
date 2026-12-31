@@ -84,6 +84,18 @@ def test_sundarmhld_to_rubicon_is_explained_not_a_handover():
     assert "RUBICON,Rubicon Research Limited,EQ,16-OCT-2025" in eq
 
 
+def test_smt_is_a_new_listing_not_icici_life_renamed():
+    # 31 Dec 2026: both dates are 23 Oct 2026 and the prices lie within 20%, so the nightly check warned from 27 Dec.
+    root = Path(__file__).resolve().parents[1]
+    from scripts.check_symbol_changes import EXPLAINED
+
+    assert "Sahajanand" in EXPLAINED[("ICICIPRULI", "SMT")]
+    eq = (root / "data/reference/nse/equity_l.csv").read_text()
+    assert "SMT,Sahajanand Medical Technologies Limited,EQ,23-OCT-2026,1,1,INE356Y01018" in eq
+    assert "ICICILIFE,ICICI Life Insurance Limited,EQ,29-SEP-2016,10,1,INE726G01019" in eq
+    assert "ICICIPRULI,INE726G01019" in (root / "data/reference/nse/isin_history.csv").read_text()
+
+
 # ── S129 (c): Screener id twins and renames filed as an exit and an entry ────
 
 _REPO = Path(__file__).resolve().parents[1]

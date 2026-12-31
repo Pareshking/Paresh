@@ -20,10 +20,15 @@
 // and only read elsewhere; a link to a stock page is clicked once per system, not once per page (a page's
 // own table row is still clicked on each page: F1's Back loop was page by page). External links are listed
 // and checked with curl unless --no-external.
+// The new look (S388): a page that stands in static/newlook/pages/ and is drawn in its new form (#nl) is crawled once, on
+// the first system only, because which list it shows is kept in the browser and not in the address; for the same reason
+// check b is not asked of a link from or to such a page. The page is waited for until it is drawn whole, "the page
+// cannot be shown" (#ld-line) is a failure like an error box, the menu is the header, and every fold is opened first.
+// Today's pages beside them are crawled as before.
 // Writes DIR/links.json (every link seen) and DIR/results.json (every check); exit 1 on a failure: a dead link,
 // a lost ?sys=, a missing #section, or Back that does not return.
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +36,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const { settle } = await import(resolve(here, '_settle.mjs'));
+const { isNewLook, unfold } = await import(resolve(here, '_newlook.mjs'));
+// The pages that have a new form, found from their folders, by address: the Dashboard's is "".
+const NEW_PAGES = new Set(existsSync(resolve(here, '..', 'static/newlook/pages'))
+  ? readdirSync(resolve(here, '..', 'static/newlook/pages')).map(n => (n === 'dashboard' ? '' : n)) : []);
+const newAddresses = new Set();   // the addresses seen drawn in the new form
+const pathWord = u => { try { return new URL(u).pathname.replace(/^\//, ''); } catch { return ''; } };
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : dflt; };
@@ -97,6 +108,11 @@ async function load(p, url) {
   await p.waitForSelector('[data-testid="stMainBlockContainer"]', { timeout: 180000 }).catch(() => {});
   await p.waitForTimeout(600);
   await settle(p);
+  await noteNew(p);
+}
+// A page in the new form: its address is kept, and its folds are opened so that the links in them are read.
+async function noteNew(p) {
+  if (await unfold(p.mainFrame())) newAddresses.add(pathWord(p.url()));
 }
 
 // What a page shows: "Page not found", exceptions, error boxes, how much text, which ids.
@@ -104,11 +120,13 @@ async function state(p) {
   const main = await p.evaluate(() => {
     const m = document.querySelector('[data-testid="stMainBlockContainer"]');
     const sc = document.querySelector('[data-testid="stMain"]');
+    const nl = document.querySelector('#nl'), bad = document.querySelector('#ld-line.bad');
     return {
       url: location.href,
       notFound: /Page not found/i.test(document.body.innerText),
       exceptions: [...document.querySelectorAll('[data-testid="stException"]')].map(e => e.innerText.slice(0, 200)),
-      errors: [...document.querySelectorAll('[data-testid="stAlertContentError"]')].map(e => e.innerText.slice(0, 200)),
+      errors: [...document.querySelectorAll('[data-testid="stAlertContentError"]')].map(e => e.innerText.slice(0, 200)).concat(bad ? [bad.innerText.slice(0, 200)] : []),
+      newlook: !!nl,
       textLen: m ? m.innerText.trim().length : 0,
       frames: document.querySelectorAll('iframe').length,
       ids: [...document.querySelectorAll('[id]')].map(e => e.id),
@@ -140,7 +158,7 @@ async function collect(p, unread = []) {
         r.push({ kind: 'a', href: a.getAttribute('href'), abs: a.href, target: a.getAttribute('target') || '',
           text: (a.innerText || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60),
           testid: a.getAttribute('data-testid') || '', visible: box.width > 0 && box.height > 0,
-          menu: !!a.closest('[data-testid="stPopoverBody"]') });
+          menu: !!a.closest('[data-testid="stPopoverBody"], #nl #menu') });
       }
       const rows = [...document.querySelectorAll('tr[data-stock]')];
       if (rows.length) r.push({ kind: 'row', href: '(row click) ' + rows[0].getAttribute('data-stock'), abs: '',
@@ -198,6 +216,7 @@ async function checkClick(p, src, l) {
   await p.waitForURL(u => !sameDoc(u.toString(), src.url) || (l.href.includes('#') && u.toString().includes('#')), { timeout: 15000 }).catch(() => {});   // CI runs 3-4x slower than a laptop (24 Nov, run 45251578501: Dashboard 74 s); a click that works returns at once
   await p.waitForTimeout(500);
   await settle(p);
+  await noteNew(p);
   const after = await state(p);
   r.landed = rel(after.url); r.ms = Date.now() - t0;
   const framed = p.frames().filter(f => f !== p.mainFrame()).map(f => f.url()).filter(u => u.startsWith('http') && !framesBefore.includes(u));
@@ -213,7 +232,7 @@ async function checkClick(p, src, l) {
   const want = cross !== undefined ? cross : (src.system === '750' ? null : src.system);
   const got = sysOf(after.url);
   if (cross !== undefined) r.crossSystem = true;
-  r.checks.b = { ok: got === want, why: got === want ? '' : (want ? `?sys=${want} lost (landed ${r.landed})` : `?sys=${got} added on the 750`) };
+  if (!before.newlook && !after.newlook) r.checks.b = { ok: got === want, why: got === want ? '' : (want ? `?sys=${want} lost (landed ${r.landed})` : `?sys=${got} added on the 750`) };
   const hash = (l.href.split('#')[1] || '');
   if (hash) {
     const there = after.ids.includes(hash) || after.frameIds.includes(hash);
@@ -226,6 +245,7 @@ async function checkClick(p, src, l) {
     await p.goBack({ timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(500);
     await settle(p);
+    await noteNew(p);
     const back = await state(p);
     r.back = rel(back.url);
     const ok = sameDoc(back.url, src.url);
@@ -310,6 +330,7 @@ async function worker() {
       await load(p, src.url);
       src.url = p.url();    // what the page settled on (the app may write ?sys= or a filter)
       const st0 = await state(p);
+      if (st0.newlook && job.system !== SYSTEMS[0]) continue;   // the same page whichever system (above)
       const { links, unread } = await readAll(p);
       const srcRes = { source: src.name, system: src.system, text: '(the page itself)', href: rel(src.url), checks: { a: opens(st0) ? { ok: true } : { ok: false, why: whyNot(st0) } } };
       results.push(srcRes);
@@ -321,6 +342,7 @@ async function worker() {
       for (const l of links) {
         const pat = l.kind === 'row' ? `row:${l.frame}` : pattern(l.href);
         allLinks.push({ source: src.name, system: src.system, frame: l.frame, kind: l.kind, text: l.text, href: l.href, target: l.target, testid: l.testid, pattern: pat });
+        if (/^(blob|data):/.test(l.href)) continue;   // a file the new look makes in the browser (S388): no page to open
         if (pat.startsWith('ext:')) { external.set(l.abs || l.href, { text: l.text, source: src.name }); continue; }
         // b) on the link itself: a hand-built href must carry the source's ?sys= (page links rely on the session).
         if (!seen.has(pat)) seen.set(pat, l);
@@ -334,13 +356,13 @@ async function worker() {
             checks: { c: { ok, why: ok ? '' : `#${id} is not on this page` } } });
           continue;
         }
-        const nav = NAV_IDS.has(l.testid);
+        const nav = NAV_IDS.has(l.testid) || (st0.newlook && l.menu);
         if (nav && !(src.name === 'Dashboard' && src.system === SYSTEMS[0])) continue;   // the header: once in all
         if (l.kind === 'a') {
           const hs = sysOf(new URL(l.href || '', src.url).toString());
           const cross = crossSystem(l.text);
           const want = cross !== undefined ? cross : (src.system === '750' ? null : src.system);
-          if (!nav && hs !== want) results.push({ source: src.name, system: src.system, text: l.text, href: l.href, frame: l.frame, kind: 'href',
+          if (!nav && !st0.newlook && !NEW_PAGES.has(pathWord(new URL(l.href || '', src.url).toString())) && hs !== want) results.push({ source: src.name, system: src.system, text: l.text, href: l.href, frame: l.frame, kind: 'href',
             checks: { b: { ok: false, why: want ? `href has no ?sys=${want}` : `href adds ?sys=${hs}` } } });
         }
         if (l.kind === 'a' && /[?&]stock=\{stock\}/.test(pat)) {   // a stock page: once per system

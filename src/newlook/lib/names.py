@@ -27,6 +27,7 @@ SHORT = {
     "ASHOKLEY": "Ashok Leyland", "BHARATFORG": "Bharat Forge", "M&MFIN": "Mahindra Finance",
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
+    "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
 SECTORS = {

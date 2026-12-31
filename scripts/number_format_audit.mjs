@@ -14,7 +14,8 @@
 //          is not one), and a sign on a figure that reads zero ("−0.0%", "+0.0 pts")
 //   5      a missing value written "nan", "None", "NaN", "N/A" or "-" alone, or "—" alone in a table cell (the rule is "–")
 //   6      a second word for one thing (see SYNONYMS)
-//   7      no footer "Data to <date> · <source>"
+//   7      no footer "Data to <date> · <source>". A page of the new look (S388) has no such line: its header says
+//          "Prices to the close of <date>" ("Close of" on a phone) instead, and no source is named anywhere
 //   9      a figure that ends before the page's session without a stated rule (S164; _page_dates.mjs, read at 1400 px
 //          only: the dates do not change with the width)
 // Not checkable from the text and so not checked: the explicit + on a change (rule 4), that a missing value's
@@ -78,7 +79,9 @@ for (const { url, width, read } of reads) {
   }
   if (emCells) found['5 "—" in a table cell'] = [`${emCells} cell(s)`];
   // The Guide holds no data, so it has no data date (rule 7 is for pages that show data).
-  if (!/\/guide\b/.test(url) && !new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`).test(t)) found['7 footer'] = ['no "Data to <date> · <source>"'];
+  const dated = read.newlook ? new RegExp(`(?:Prices to the close of|Close of)\\s(?:[A-Z][a-z]{2}\\s)?\\d{1,2}\\s${MON}(?:\\s20\\d\\d)?`)
+    : new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`);
+  if (!/\/guide\b/.test(url) && !dated.test(t)) found['7 footer'] = [read.newlook ? 'no "Prices to the close of <date>"' : 'no "Data to <date> · <source>"'];
   if (/Screener and NSE|Data from: |Ranked from: /.test(t)) found['7 source named'] = ['a vendor or internal source named (owner, 20-21 Nov: no source names)'];
   let dates = null;
   if (width === 1400) {

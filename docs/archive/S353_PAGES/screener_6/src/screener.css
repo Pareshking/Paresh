@@ -65,11 +65,11 @@
 .tb thead .by button{font-weight:var(--w-strong)}.tb thead button:hover span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}
 .tb thead button{position:relative}.ar{position:absolute;inset-block-start:-.05rem;inset-inline-end:.12rem;inline-size:.4rem;block-size:.4rem;border:solid var(--ink);border-width:2px 0 0 2px;rotate:45deg}.ar.d{rotate:225deg;inset-block-start:-.25rem}.lf .ar{inset-inline:.12rem auto}
 .tb tbody th{text-align:start;padding-inline-start:0}
-.nm{display:inline-block;position:relative;max-inline-size:100%}.nm:has(.fl){padding-inline-end:1.75rem}.nm a{line-height:1.18;padding-block-start:.1rem}.nm a>span{font-weight:var(--w-strong)}
+.nm{display:inline-block;position:relative;max-inline-size:100%}.nm a{line-height:1.18;padding-block-start:.1rem}.nm a>span{font-weight:var(--w-strong)}
 .tb tbody th small{display:block;font-size:var(--f-min);line-height:1.2;color:var(--ink2)}.tb tbody th small:empty{display:none}
 .onl{color:var(--yours-t);font-weight:var(--w-name);white-space:nowrap}.onl .dk{inline-size:.6rem;block-size:.6rem;margin:0 .3rem 0 0;vertical-align:.02em}
 .newtag{display:inline-block;line-height:1.05;margin-block-start:.2rem;border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.05rem .3rem 0;color:var(--ink);font-weight:var(--w-name)}
-.nm:has(.fl) .fl{inset-block:-.05rem auto}.nm .nl{margin-block:-.1rem}.nm .nl>small{max-inline-size:100%}
+.nm:has(.fl) .nl>span{padding-inline-end:1.75rem}.nm:has(.fl) .fl{inset-block:-.05rem auto}.nm .nl{margin-block:-.1rem}.nm .nl>small{max-inline-size:100%}
 .fl{border:0;background:none;cursor:pointer;inline-size:1.9rem;block-size:1.9rem;display:inline-grid;place-items:center;color:var(--ink2);position:absolute;inset-inline-end:-.15rem;inset-block-end:-.35rem}.fl::after{content:"";position:absolute;inset:-.4rem -.35rem}.fl:hover{color:var(--ink)}.fl .ic{inline-size:.9rem;block-size:.9rem}
 .tb tr.r{cursor:pointer}.tb tr.r:hover>*{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}.tb tr.r:focus-visible{outline-offset:2px;position:relative;z-index:2}
 /* the open row and its card reach a little past the table on both sides, so their words stay in its columns */
@@ -230,3 +230,5 @@
 
 /* the ready choices stay in one row down to 1200 px: the line under them says that the list is on paper and needs its place */
 @media (min-width:75em) and (max-width:79.99em){#fb .ch{padding-inline:.5rem}}
+/* the narrowest phones: the head of the price in years of profit takes one line more, or it touches the head before it */
+@media (max-width:22.6em){.tb thead .ln3{display:block}}

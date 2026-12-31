@@ -22,4 +22,14 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
 
-The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)).
+The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)); [3, Watchlist, Guide and Data](step_3_small_pages.md); [4a, the engine of a reader's own test](step_4a_backtest_engine.md); [4b, Backtest](step_4b_backtest_page.md);
+[5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md); [7, the site's own checks learn the new pages](step_7_checks.md), with the faults they found. Left on 31 December: the Screener and the stock page.
+
+## The Backtest engine, kept here until January (31 December 2026)
+
+`backtest_page_and_engine_31_dec.patch.gz` holds the engine of a reader's own test, the new Backtest page, their scripts and tests (26 files, against branch `s388-book` as merged here), made on top of
+`claude/vibrant-shannon-i0iq0d` (349fdb7e). It goes to `main` with part 5 of that branch's merge plan, after the read of 5 January. Reports: `step_4a_backtest_engine.md`, `step_4b_backtest_page.md`.
+**Two programs for now:** the record and today's page keep `run_backtest`; the new page's own test has `src/engine/owntest/`. With waiting off both give the same result to 11 places, held by a test. One
+program again when the record too waits on locked shares (S390, after 10 January).
+
+**Tax on gains, looked up on 31 December 2026:** the securities transaction tax may not be taken off a gain, brokerage may (Income-tax Act 2025, section 72, before: proviso to section 48; [a tax adviser's page](https://taxconcept.net/income-tax/can-you-deduct-brokerage-and-stt-from-capital-gains-a-tax-expert-explains/)). Its rate for a share delivered, a side: 0.075% from 1 October 2004, 0.1% from 1 June 2005, 0.125% from 1 June 2006 ([table](https://tradingqna.com/t/how-has-stt-changed-historically-what-has-been-its-impact-on-traders-exchanges-and-brokerages/125582/3.md)); back to 0.1% from July 2012 or June 2013: sources differ, to be read in the Finance Acts of 2012 and 2013 before the switch goes on.

@@ -8,7 +8,7 @@ const MK='var(--mkt)',INK='var(--ink)',I2='var(--ink2)';
 const p0=(v,u='')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=(v,u='')=>v==null?NA:(Math.abs(v)<.05?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(1)+u;
 /* a figure of a table that fits a phone without its sign: the head says percent there */
 const pu=v=>v==null?NA:p1(v)+'<span class="u">%</span>',lu=v=>Math.abs(v)<.1?'level':pu(v);
-const lev=v=>Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lev=v=>Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>inIN(v,d);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 /* a line kept as text by data.py: two letters a value, two spaces a gap */
 const AB=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!'"\\<&'.includes(c)).slice(0,90).join('');
@@ -28,8 +28,10 @@ const whole1=n=>n.replace(/ (\d+)$/,'\u00a0$1'),brief=n=>phone.matches?n.replace
 /* the first of a month or a year on an axis of dates; days: ISO strings */
 const ticks=(days,marks,x,bot,y,fit=1e9)=>marks.map(([d,t])=>{const i=days.findIndex(q=>q>=d);if(i<0)return'';return VL(x(i),bot,bot+5,'stroke:var(--ink2);stroke-width:1')+T(Math.min(fit,x(i)),y,t,'','middle')}).join('');
 /* a small picture in a row, drawn to its own width and again when that changes */
-const pic=(host,h,draw)=>{const go=()=>{const w=Math.floor(host.clientWidth);if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go=go;go()};
-let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;$$('.pc').forEach(e=>e._go?.())}});document.fonts.ready.then(()=>$$('.pc').forEach(e=>e._go?.()));
+/* several at once: all widths are read first, then all are drawn, so the page is laid out once and not once a row; a picture whose width has not changed is not drawn again */
+const picAll=a=>{const W=a.map(([host])=>Math.floor(host.clientWidth));a.forEach(([host,h,draw],i)=>{host._w=null;host._go=w=>{if(w===host._w)return;host._w=w;if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go(W[i])})},pic=(host,h,draw)=>picAll([[host,h,draw]]);
+const picsAgain=()=>{const a=$$('.pc').filter(e=>e._go),W=a.map(e=>Math.floor(e.clientWidth));a.forEach((e,i)=>e._go(W[i]))};
+let lw=0;QUEUE.do($('#bar'),()=>{lw=innerWidth});addEventListener('resize',()=>{if(lw&&innerWidth!==lw){lw=innerWidth;picsAgain()}});document.fonts.ready.then(picsAgain);
 /* a row that opens into its own answer, drawn the first time it is opened. head: the line's own HTML */
 function row(k,head,inside,cls=''){const d=el('details','it '+cls);d.dataset.k=k;d.innerHTML=`<summary>${head}</summary><div class="in"></div>`;d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;inside($('.in',d),k)}});return d}
 const facts=rows=>`<dl class="fx">${rows.filter(Boolean).map(([a,b,c])=>`<div><dt>${a}</dt><dd><b>${b}</b>${c?` <span>${c}</span>`:''}</dd></div>`).join('')}</dl>`;

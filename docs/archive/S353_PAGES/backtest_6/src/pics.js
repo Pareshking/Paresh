@@ -31,7 +31,7 @@ $('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* ============ the long line ============ */
 let first=true;
 const yearly=(v,i)=>{const y=(WD0[i]-T0)/864e5/365.25;return y>1?pc((Math.pow(v/100,1/y)-1)*100)+' a year':pc(v-100)};
-function theLine(){
+function theLine(){let intro=first;
   const S=AFTER?D.tax:D.line,o=[me(),1-me(),2],L=o.map(k=>S[k]),A3=AFTER?[RJ.tax,RO.tax,F.ixtax[0]]:[RJ.pairs[0][0],RO.pairs[0][0],RJ.pairs[0][1]],END=o.map(k=>f1(A3[k])+'%'),host=$('#c-line'),M3=mEnd(D.months[NMON-37][0]),i3=weekAt(M3),X3=OLD?RJ:RO,o3=[G.pairs[2][0],X3.pairs[2][0],G.pairs[2][1]];
   tf('#c-line',{n:W,day:i=>D.w[i],at:weekAt,read:'Read the long line week by week',label:(AFTER?'After tax. ':'')+'Growth of the same sum since July 1999: '+o.map(k=>NM[k]).join(', ')+'. The last three years enlarged',
     tip:i=>({h:(P()?'July 1999 to ':'From July 1999 to ')+day(D.w[i],{y:1}),r:[[OR,yearly(L[0][i],i),who(o[0]),'dash'],[OR,yearly(L[1][i],i),who(o[1]),'dash thin'],[BL,yearly(L[2][i],i),'Nifty 500','thin']]}),
@@ -50,7 +50,7 @@ function theLine(){
       const dp=G.deep,wh=dp.whole?'whole in '+(+dp.whole.slice(5,7)>9?'late ':'')+dp.whole.slice(0,4):'not whole yet',u0=X(ms(dp.from)),u1=X(ms(dp.whole||F.last)),z0=X(ms(M3));
       s+=R(u0,br+8,u1-u0,bot-br-8,'var(--soft)');
       s+=`<path d="${pathOf(A[0])}L${A[2].slice().reverse().map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}Z" style="fill:url(#gold)"/>`+H(0,w,bot,'base')+yearsAt(X,bot+20,p?10:5,p?2010:2005)+T(x0-(p?16:24),bot+20,'July 1999');
-      s+=`<g class="${first?'draw':''}">`+solid(A[2])+dashed(A[1],1)+dashed(A[0])+'</g>';
+      s+=`<g class="${intro?(intro=false,'draw'):''}">`+solid(A[2])+dashed(A[1],1)+dashed(A[0])+'</g>';
       const ly=spread(A.map(q=>q.at(-1)[1]),p?20:44);
       A.forEach((q,k)=>{const x=x1+(p?5:12),y=ly[k];s+=p?T(x,y+5,END[k],k<2?'oy':'bm'):T(x,y+2,END[k],'big1')+T(x+72,y+2,'a year',k<2?'oy':'bm')+T(x,y+20,NM[o[k]])});
       if(!AFTER){const lost=share(dp.pct);if(p)s+=T(u0+5,bot-26,'lost '+lost+',','st','start',hal())+T(u0+5,bot-9,wh,'st','start',hal());else s+=T(u0+10,br+30,'Lost '+lost+',','st')+T(u0+10,br+49,wh,'st')+T(x0,bot-27,'The first six months','st')+T(x0,bot-9,'alone made '+f1(G.six)+'%')}

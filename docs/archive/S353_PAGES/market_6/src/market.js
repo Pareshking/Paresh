@@ -17,7 +17,7 @@ const held=(k,n,c,what='figure')=>{const a=S(k,n);let m=a.length;while(m&&c.some
 /* one line under a picture, before how to read it */
 const note=(id,t)=>{if(!t)return;const h=$('#'+id);let u=$('.under',h);if(!u){u=el('div','under');h.append(u)}u.prepend(el('p','read miss',t))};
 /* every picture is drawn on its own: when one cannot be drawn the others stand, and its place says why */
-const safe=(id,f)=>{try{f()}catch(e){const h=$('#'+id);console.warn(id,e.message);if(h)h.replaceChildren(el('p','read miss','This picture is not drawn: its figures have not arrived.'))}};
+const safe=(id,f)=>QUEUE.guard(f,e=>{const h=$('#'+id);console.warn(id,e.message);if(h)h.replaceChildren(el('p','read miss','This picture is not drawn: its figures have not arrived.'))});
 /* a year is over when no weekday is left in it */
 const yearOf=s=>+s.slice(0,4),OPENYEAR=(()=>{const d=dt(END);do d.setUTCDate(d.getUTCDate()+1);while(d.getUTCDay()%6===0);return d.getUTCFullYear()===yearOf(END)?yearOf(END):0})();
 /* the same day some months before */
@@ -27,7 +27,7 @@ const wide=([lo,hi],V)=>{V=V.filter(v=>v!=null&&isFinite(v));return[Math.min(lo,
 /* m the market; p a part of it, or its second figure, beside it; i read beside it; a a usual figure */
 const C={m:'var(--mkt)',p:'var(--mktp)',i:'var(--ink)',a:'var(--ink2)'},TC={m:'var(--mkt-t)',p:'var(--mkt-t)',i:'var(--ink)',a:'var(--ink2)'};
 const tm=s=>+dt(s.length===7?s+'-28':s),mon=s=>MON[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4);
-const mi=v=>v<0?'\u2212':'',nf=(v,p=0)=>v==null?NA:mi(v)+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p});
+const mi=v=>v<0?'\u2212':'',nf=(v,p=0)=>v==null?NA:mi(v)+inIN(Math.abs(v),p);
 const sn=(v,p=1)=>v==null?NA:(v>0?'+':'')+nf(v,p);
 /* rupees: lakh crore from one lakh crore up */
 const rs=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)>=99999?(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr':Math.round(Math.abs(v)).toLocaleString('en-IN')+'\u00a0Cr');

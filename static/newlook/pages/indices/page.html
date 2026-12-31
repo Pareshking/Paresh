@@ -1,0 +1,111 @@
+<div data-body="no-pick" hidden></div>
+<a class="skip" href="#today">Skip to the first part</a><p id="say" class="vh" role="status"></p>
+<header class="bar" id="bar"><div class="bar-in"><nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Indices</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="#today" aria-current="page">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
+<nav class="stops" id="stops" aria-label="Parts of this page"><a href="#today" aria-current="true"><b>Today</b></a><a href="#list"><b><span class="wide">All</span><span class="slim">All</span></b></a><a href="#price"><b><span class="wide">Dear or cheap</span><span class="slim">Price</span></b></a><a href="#better"><b><span class="wide">Which one</span><span class="slim">Which<i class="w360"> one</i></span></b></a></nav><p class="asof"><a href="#ages" id="asof"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b data-t="asof"></b></a></p></div></header>
+<main><section id="today" class="zone z1 tab-a" tabindex="-1" aria-labelledby="h1">
+ <div class="lead-band"><div class="wrap">
+  <p class="kick"><b>Indices</b> <span class="wide">An index is a list of shares kept by a rule. Prices only: <span data-t="paid"></span>.</span></p>
+  <h1 id="h1" data-src="I1"><span data-t="h1"></span></h1>
+  <p class="intro slim oneline">An index is a list of shares kept by a rule. Prices only: <span data-t="paid"></span>.</p>
+  <p class="intro" data-src="I1"><span id="itsmid"></span><span data-t="intro"></span></p>
+ </div></div>
+ <div class="wrap">
+  <div class="six" data-src="I1"><h2 class="h4">Six sizes, change in price to <span data-t="day"></span><span class="onph inl">, percent</span></h2>
+    <p class="fine scales">Each column has its own scale; month: from <span data-t="d1"></span>.</p>
+    <div class="sh num" aria-hidden="true"><span></span><span>Day</span><span>Week</span><span>Month</span><span>3 mo<span class="offph">nths</span></span><span>Year</span><span></span></div>
+    <div id="sizes"></div>
+    <p class="fine">Touch a row for its year. <span id="ownmid"></span>Own a fund? Look for the index in its name.</p></div>
+ </div>
+ <div class="wrap">
+  <p class="say one habit" id="habit"></p>
+  <details class="qa" id="left"><summary><b>Who left the 750 in twelve months?</b><span id="leftsum"></span></summary><div><p class="say" id="leftsay"></p><p class="fine" id="leftafter"></p></div></details>
+  <details class="qa" id="records" data-src="I8"><summary data-t="records"></summary><div><figure id="c-map" class="viz"></figure></div></details>
+  <div class="part full styl" id="styles" data-src="I3"><p class="q asked">Which style leads, and which trails?</p><h2 class="big2"><span data-t="styh2"></span></h2>
+   <p class="say one"><span data-t="styline"></span></p>
+   <div class="pic"><div class="fh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="fam"><i></i><em>Its two indices</em><em>12 months, ahead of the index it picks from</em></span><span></span></div>
+    <div id="stylerows"></div>
+    <p class="read"><b>How to read it:</b> points ahead of the Nifty Total Market, the blue line. Filled: the index chosen from the Nifty 500. Open: the one chosen from the Nifty 100 or 200; at its right, twelve months against that list. No dividends.</p>
+    <details class="qa" id="behind" data-src="I11"><summary><b>How long can a good one stay behind?</b><span><span data-t="behind"></span></span></summary><div><p class="fine onph"><span data-t="behind2"></span></p>
+     <div class="two"><div class="group"><h3 class="h4">How far under its own best lead</h3><p class="fine">One index of each style against the index it picks from, not the Nifty 500, by week since its first public day. Its name stands under the picture.</p><fieldset class="chips many" id="lagq"><legend class="vh">Style</legend></fieldset><figure id="c-lag" class="viz"></figure></div>
+     <div class="group"><h3 class="h4">The longest wait of <span data-t="nwait"></span> style indices</h3><p class="fine">Months below the best lead over the Nifty 500, each since its first public day. Open: still waiting. <span data-t="waitof"></span></p><figure id="c-wait" class="viz"></figure></div></div>
+     <p class="fine"><span data-t="waitfoot"></span></p></div></details></div></div>
+ </div>
+</section>
+<aside class="stop" aria-label="End of the first part"><div class="wrap"><p><b>That is where the sizes and styles stand.</b></p><a class="on-link" href="#all" data-find>Look up any index <svg class="ic"><use href="#i-down"/></svg></a></div></aside>
+<section id="list" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h2"><div class="wrap">
+ <div class="part" id="ends"><p class="q asked">Which index did best, and which worst?</p><h2 id="h2" class="big2"><span data-t="h2"></span></h2>
+  <p class="say one">The best three and the worst three of <span id="nyear">the 121 indices with twelve months of public life</span>, change in price since <span data-t="d12y"></span>.</p>
+  <figure id="c-ends" class="viz pic"></figure>
+  <p class="sure"><b>A description, no signal.</b> <span data-t="nosign"></span></p></div>
+ <details class="qa wideq" id="all"><summary><b>Every index: all <span data-t="n"></span></b><span>Find one by name, or sort them by any column. <span class="wide">Each row opens into its line and its first public day.</span></span></summary><div>
+  <div class="box" id="gone" hidden><svg class="ic"><use href="#i-care"/></svg><div><p></p></div></div>
+  <p class="fine" data-src="I9">In December 2026 about 65 indices had an exchange-traded fund; 9 had one that traded more than ₹10 Cr on a usual day. We matched funds and indices by their prices, not from a list. Ordinary index funds, bought from a fund house, are not counted here.</p>
+  <div class="choose find"><label for="find">Find</label><input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Bank, Midcap, Quality"><span class="fine" id="found" role="status"></span></div>
+  <div class="puts"><fieldset class="chips many" id="kind"><legend class="vh">Which kind</legend></fieldset><p class="fine onph">Swipe the table for nine columns.</p></div>
+  <div class="long num" id="long" tabindex="0" role="region" aria-label="Every index"></div>
+  <p class="fine"><span id="swapline"><b>*</b> The companies in it changed on <span id="swapped"></span>, and its profit with them: do not read its price to profit as cheaper or dearer than before.</span> <b>†</b> Its profit jumped by a quarter in a day, five times or more since April 2021. A dash: too young, or the exchange gives no figure. The file begins on <span data-t="filefirst"></span>; <span data-t="older"></span> indices are older than that. Left out: bonds, rates, leveraged and inverse indices, India VIX and the Nifty in dollars.</p></div></details>
+ <details class="qa" id="past" data-src="I2"><summary><b>Where does each stand against its own past?</b><span><span data-t="past"></span></span></summary><div>
+  <div id="yard"></div>
+  <p class="fine">Percent above or below. Ten months: the plain average of ten month-ends, today as the tenth. 200-day average: recent days count more. One-year high: the highest close of one year, not the record. Level: within a tenth of a point.</p>
+  <figure id="c-yard" class="viz"></figure></div></details>
+</div></section>
+<section id="price" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h3"><div class="wrap">
+ <div class="part full" id="dear" data-src="I7"><p class="q asked">Is it dear or cheap for its profit?</p><h2 id="h3" class="big2">Of the six sizes, only the Smallcap 250 costs more than on its middle day.</h2>
+  <p class="say one">Price in times of a year’s profit, by the exchange’s own count, against the same index’s days since April 2021. Below usual is not the same as cheap.</p>
+  <div class="pic two">
+   <div class="group"><h3 class="h4">The six among their own days since April 2021</h3><p class="fine wide">0: the cheapest day. 100: the dearest.</p><figure id="c-dear" class="viz"></figure>
+    <p class="sure"><b>What it cannot say.</b> A low place promises no rise, a high one no fall. <span data-t="weak"></span></p></div>
+   <div class="group" id="one"><div class="choose"><label for="which">Index</label><select id="which"></select></div>
+    <p class="bigf"><b id="bf"></b><span id="bs"></span></p><p class="say" id="bw"></p><figure id="c-one" class="viz"></figure></div></div>
+  <details class="qa inpart" id="counted"><summary><b>How it is counted</b><span id="costsum"></span></summary><div><p class="say" id="costsay"></p><p class="fine" id="costnote"></p></div></details>
+  <details class="qa inpart" id="whole"><summary><b>The whole record since 2012</b><span>Price to profit, price to book and dividend yield. <span class="wide">The exchange changed how it counts each of them.</span></span></summary><div>
+   <div class="puts"><div class="choose"><label for="which2">Index</label><select id="which2"></select></div><fieldset class="chips" id="meas"><legend class="vh">Measure</legend></fieldset></div>
+   <figure id="c-whole" class="viz"></figure><p class="say" id="ww"></p><p class="fine onph">The exchange changed how it counts each of them. Before April 2021 it counted profit another way.</p></div></details>
+  <details class="qa inpart" id="file"><summary><b>Can I have the figures?</b><span id="filek"></span></summary><div><p class="say">A row is a week, a column an index, a figure the price in times of a year’s profit. A blank means no figure, a loss, or more than 200 times. An index younger than ten years is not in it. The exchange changed how it counts profit on 31 March 2021: compare only on one side of that date.</p><div class="acts"><button class="mini strong" type="button" id="get">Save the file (CSV)</button><span id="got" role="status"></span></div></div></details></div>
+ <div class="part" id="profit"><p class="q asked">Did the companies earn more?</p><h2 class="big2"><span data-t="earnh2"></span></h2>
+  <p class="say one"><span data-t="earnline"></span></p>
+  <div class="pic"><p class="say season" id="season" hidden></p><figure id="c-profit" class="viz"></figure></div>
+  <div class="why wide"><p class="say" data-t="why"></p><p class="fine">One quarter, our count. <span class="yp"></span> (<a href="market#profit">Market</a>).</p></div></div>
+ <details class="qa" id="quarters"><summary><b>Quarter by quarter since <span data-t="q0"></span></b><span>Profit and sales, the whole index and the middle company<span class="wide">, with and without financial companies</span>.</span></summary><div>
+  <div class="puts"><div class="choose"><label for="which3">Index</label><select id="which3"></select></div><fieldset class="chips" id="what"><legend class="vh">What grew</legend></fieldset><fieldset class="chips" id="who"><legend class="vh">Whose</legend></fieldset></div>
+  <figure id="c-quart" class="viz"></figure>
+  <div class="why onph"><p class="say" data-t="why"></p><p class="fine">One quarter, our count. <span class="yp"></span> (<a href="market#profit">Market</a>).</p></div>
+  <p class="fine"><b>How it is counted.</b> Growth on the same quarter a year before. The middle one: of the companies with a profit a year ago. The sum swings with a few companies; the middle one is steadier. Without other income: interest, investments and one-off gains are taken out after tax; banks and lenders as reported, insurers without other income. Where a filing shows a tax credit or a tax above 60%, a tax of a quarter is taken instead, but not where that turns a filed profit into a loss unlike the company, as at NTPC, Power Grid and NHPC in March 2026. Our own count from the companies’ results, with the members of each quarter’s end. Tata Motors (cars and trucks) is left out of three quarters that its split of October 2025 would distort. A quarter shows once most have had to report<span data-t="next"></span>.</p></div></details>
+</div></section>
+<section id="better" class="zone deep tab-d" tabindex="-1" aria-labelledby="h4"><div class="wrap">
+ <div class="part" id="clever" data-src="I4"><p class="q asked">Do the clever indices beat the plain one?</p><h2 id="h4" class="big2">Half of them did: 12 of 24.</h2>
+  <p class="say one">Each counted from its first public day, with dividends, against the Nifty 500: the Nifty Total Market began in October 2021. <span data-t="luck"></span></p>
+  <div class="pic stack"><fieldset class="chips" id="half"><legend class="vh">How many</legend></fieldset><figure id="c-half" class="viz"></figure></div>
+  <p class="fine"><span class="wide"><span data-t="young1"></span></span>Indices that were closed are missing, which flatters the count. <span data-t="byprice"></span></p></div>
+ <div class="part" id="best" data-src="I6"><p class="q asked">Last year’s best index: shall I follow it?</p><h2 class="big2"><span data-t="besth2"></span></h2>
+  <p class="say one"><span data-t="bestline"></span></p>
+  <figure id="c-best" class="viz pic"></figure>
+  <p class="sure"><b>How sure?</b> <span data-t="bestsure"></span></p></div>
+ <details class="qa" id="years"><summary><b>And the styles, year by year?</b><span><span data-t="calline"></span></span></summary><div><figure id="c-cal" class="viz"></figure><p class="fine">Points ahead of the index each picks from, by price, from the first whole year after its first public day. <span data-t="runyear"></span> The indices: Momentum 30 and Quality 30 of the Nifty 200, Value 50 of the Nifty 500, Low Volatility 30 and Alpha 30 of the Nifty 100, Equal Weight of the Nifty 50.</p><p class="fine onph" data-t="young2"></p></div></details>
+ <div class="part" id="measure" data-src="I5"><p class="q asked">Which index should I measure my shares against?</p><h2 class="big2">The one of your companies’ size, and over several years.</h2>
+  <p class="say one"><span data-t="measline"></span></p>
+  <figure id="c-blind" class="viz pic"></figure>
+  <p class="say" id="usual"><span data-t="usual"></span></p>
+  <p class="fine">A list drawn by chance: 20 of the 500 companies, picked blind, equal money in each, held for the year.</p></div>
+ <details class="qa" id="falls"><summary><b>Each size, year by year</b><span>The change of every year since 2017, and the deepest fall inside it<span class="wide">: smaller companies fall further</span>.</span></summary><div><figure id="c-falls" class="viz"></figure><p class="fine onph">Swipe the table for the other sizes.</p><div id="fallt"></div><p class="fine">A fall: from a high to a later low inside the same calendar year, by closes. The Microcap 250 is public since May 2021, so all sizes share only the years since 2022. The middle fall: that of the middle one of those years. A fall that runs over New Year is cut in two: from 26 September 2024 to 28 February 2025 the Nifty 500 fell 19%; the table shows 11% and 13%.</p></div></details>
+ <details class="qa" id="ten" data-src="I10"><summary><b>Does it help to leave when it falls below its average?</b><span>A seat belt, not a forecast: <span data-t="tenline"></span></span></summary><div>
+  <p class="say" data-t="ten1"></p>
+  <figure id="c-ten" class="viz"></figure>
+  <p class="say" data-t="ten2"></p>
+  <p class="sure"><span data-t="ten3"></span></p></div></details>
+ <p class="sure last"><b>What this page cannot answer:</b> how good an index was before it was public. The past in its leaflet was worked out afterwards, and the indices that were dropped are missing.</p>
+ <p class="out end"><a href="market">How the whole market does: Market <svg class="ic"><use href="#i-right"/></svg></a><a href="sectors">Which sectors are strong: Sectors <svg class="ic"><use href="#i-right"/></svg></a></p>
+</div></section>
+</main><footer class="foot"><div class="wrap"><div class="ftop"><details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="agesline"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><div data-t="ages"></div></div></details>
+<details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Blue is the market and its parts. Strong blue: the Nifty Total Market.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds"><li><span><i class="key mkt"></i><b>Strong blue:</b> the market (the Nifty Total Market; before October 2021 the Nifty 500), or an index alone in its picture</span></li><li><span><i class="key" style="background:var(--ink)"></i><b>Filled, in the letters’ colour:</b> a company, such as the middle one of an index</span></li><li><span><i class="key" style="background:var(--ink2)"></i><b>Grey:</b> the usual range, and what one compares with</span></li><li><span><i class="key" style="background:var(--mktp)"></i><b>Lighter blue:</b> every other index, named where it stands</span></li><li><span><i class="key hollow"></i><b>Open, not filled:</b> the second of two, named under each picture</span></li><li><svg class="ln"><use href="#k-replay"/></svg><span><b>Dashed:</b> a rule worked out afterwards on past prices; nobody held it</span></li></ul></div></details></div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>

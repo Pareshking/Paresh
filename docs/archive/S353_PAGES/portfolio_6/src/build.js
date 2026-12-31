@@ -78,7 +78,7 @@ const young=(id,name,f,h1,mo,since,ix,can,waits)=>`
     </div>
     <div class="can"><div><h2 class="h4">What can be said already</h2>${can}</div>
     <div><h2 class="h4">What has to wait</h2><ul class="waits">${waits.map(w=>`<li><b>${w[0]}:</b> <span>${w[1]}</span></li>`).join('')}</ul></div></div>
-    <p class="out end"><a href="../fin_actions/actions.html?list=${id}#tonight">What the rule would change: Actions <svg class="ic"><use href="#i-right"/></svg></a><a href="../backtest_page/backtest_whole.html#expect">How the rule did in other years, and what to expect: Backtest <svg class="ic"><use href="#i-right"/></svg></a></p>
+    <p class="out end"><a href="../fin_actions/actions.html?list=${({n1000:'nifty1000'})[id]||id}#tonight">What the rule would change: Actions <svg class="ic"><use href="#i-right"/></svg></a><a href="../backtest_page/backtest_whole.html#expect">How the rule did in other years, and what to expect: Backtest <svg class="ic"><use href="#i-right"/></svg></a></p>
   </div></div>`;
 const WAIT=[['How often it is ahead','more finished months'],['How deep it can fall','its first year, at the start of October 2027'],['Skill or luck','years; a few months can be chance either way']];
 const youngs=young('small','Smaller companies','P32 P12 P15 P2 P1 P35','<em class="live">Live</em> since October, and behind its index in one of two finished months.','<b>Ahead in October, behind in November.</b> In December so far it is ahead. Too short to judge.',['1 October',pc(P32.list),pc(P32.index)],['Nifty Microcap 250','That index is the nearest there is: these companies are smaller still.'],
@@ -217,7 +217,7 @@ const head=`<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portfolio: Total Market</title>
 <meta name="description" content="How the list of 20 shares has done: live, worked out afterwards, and in the years before.">
 <meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)"><meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
-<style>/*CSS*/</style></head>
+<style>/*CSS*/</style><script>/* the letters are asked for at once, not when the first words are laid out: they stand in the first picture of the screen */document.fonts.forEach(f=>f.load())</script></head>
 <body><a class="skip" href="#who">Skip to the first part</a><p id="say" class="vh" role="status"></p>
 <header class="bar" id="bar"><div class="bar-in">
   <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Portfolio</button><ul id="menu" class="menu" popover="auto">${menu.map(m=>`<li><a ${m==='Portfolio'?'href="#result" aria-current="page"':`href="#${m.toLowerCase()}-page" data-page="${m}"`}>${m}</a></li>`).join('')}</ul></nav>

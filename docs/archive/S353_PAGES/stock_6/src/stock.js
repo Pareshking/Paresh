@@ -3,9 +3,9 @@ const U=new URLSearchParams(location.search),ST=STATE[U.get('state')]?.[0],is=k=
 const NAMED=U.get('s')||U.get('co');   // a link from another page names the share: stock.html?s=ITC
 let co=ST||(W[NAMED]?NAMED:'SAILIFE');
 const D=()=>DATA[co],Wd=()=>W[co],CO=()=>Wd().on?'var(--yours)':'var(--ink)';
-const mn=(v,t)=>(v<0?'\u2212':'')+t,inr=(v,p=0)=>mn(v,R+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})),inrs=inr,amt=(v,p=0,u='')=>v<0?'a loss of '+inr(-v,p)+u:inr(v,p)+u; // an amount never drops its minus; a loss is called one
+const mn=(v,t)=>(v<0?'\u2212':'')+t,inr=(v,p=0)=>mn(v,R+inIN(Math.abs(v),p)),inrs=inr,amt=(v,p=0,u='')=>v<0?'a loss of '+inr(-v,p)+u:inr(v,p)+u; // an amount never drops its minus; a loss is called one
 const OI='other income less one-off costs',PAPER='rules on paper, no real money';
-const n0=(v,p=0)=>mn(v,Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p}));
+const n0=(v,p=0)=>mn(v,inIN(Math.abs(v),p));
 const S3=s=>MON[+s.slice(5,7)-1].slice(0,3),pc=v=>v==null?NA:sg(v,Math.abs(v)<10&&Math.abs(v)%1?1:0),wp=v=>v==null?NA:Math.abs(v)>=1000?(v<0?'\u2212':'+')+Math.round(Math.abs(v)).toLocaleString('en-IN')+'%':sg(v+Math.sign(v)*1e-6,0),tp1=v=>v==null?NA:sg(v+Math.sign(v)*1e-6);
 const Q3=e=>({'03':['January to March','Jan\u2013Mar'],'06':['April to June','Apr\u2013Jun'],'09':['July to September','Jul\u2013Sep'],'12':['October to December','Oct\u2013Dec']})[e.slice(5,7)];
 const qn=e=>Q3(e)[0]+' '+e.slice(0,4),qs=e=>Q3(e)[1]+' '+e.slice(0,4),addD=(d0,k)=>iso(new Date(dt(d0).getTime()+k*864e5));
@@ -104,12 +104,14 @@ function life(){
         return VL(x(i),0,gy[i])+`<g class="night">${VL(x(i),gy[i],bot)}${b!=null?rc(x(b)-3.5,bot-17,7,17,'due'):''}</g>`+(M?tip(x(i),MK[i][1],'var(--mkt)'):over==='fifty'&&P[i].f!=null?tip(x(i),y(P[i].f),'var(--ink)'):'')+tip(x(i),Y[i][1],C)}}}});
   $('#c-life .under').classList.add('night','darkink');
   /* the reading keeps the room of the longest one of all four choices: a press on the choices under the picture moves nothing */
-  room4=()=>{const f=$('#c-life'),rd=$('.rd',f);if(!rd)return;rd.style.removeProperty('block-size');const cs=getComputedStyle(rd),wd=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);let H_=0;
-    OV.forEach(k=>{if(k==='market'&&!n1)return;const all=el('div','rd-all'),A=P0.filter(p=>k!=='market'||p.n!=null).map(p=>tipP(p,k)).map(q=>[q,q.h.length+q.r.reduce((a,r)=>a+r[1].length+r[2].length,0)]).sort((a,b)=>b[1]-a[1]),most=Math.max(0,...A.map(([q])=>q.r.length));   // the longest, and every reading with the most parts (the results days): under set columns those can need a line more
-      A.filter(([q],i)=>i<14||q.r.length===most).slice(0,60).forEach(([q])=>{const e=el('p','rd num');e.append(el('b','',q.h),...q.r.map(r=>{const s=el('span');if(r[0])s.append(el('i',r[3]||''));s.append(el('strong','',r[1]),document.createTextNode(' '+r[2]));return s}));all.append(e)});all.style.inlineSize=wd+'px';f.append(all);
-      [0,1,2].forEach(c=>{const m=Math.max(0,...[...all.children].map(e=>e.querySelectorAll('span')[c]?.getBoundingClientRect().width||0));all.style.setProperty('--w'+c,Math.min(Math.ceil(m),wd)+'px')});
-      all.childNodes.forEach(e=>H_=Math.max(H_,e.getBoundingClientRect().height));all.remove()});
-    rd.style.setProperty('block-size',Math.ceil(H_+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px')};room4();
+  room4=()=>{const f=$('#c-life'),rd=$('.rd',f);if(!rd)return;rd.style.removeProperty('block-size');const cs=getComputedStyle(rd),pb=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),wd=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),box=el('div');let H_=0;
+    const four=OV.filter(k=>k!=='market'||n1).map(k=>{const all=el('div','rd-all'),A=P0.filter(p=>k!=='market'||p.n!=null).map(p=>tipP(p,k)).map(q=>[q,q.h.length+q.r.reduce((a,r)=>a+r[1].length+r[2].length,0)]).sort((a,b)=>b[1]-a[1]),most=Math.max(0,...A.map(([q])=>q.r.length));   // the longest, and every reading with the most parts (the results days): under set columns those can need a line more
+      A.filter(([q],i)=>i<14||q.r.length===most).slice(0,60).forEach(([q])=>{const e=el('p','rd num');e.append(el('b','',q.h),...q.r.map(r=>{const s=el('span');if(r[0])s.append(el('i',r[3]||''));s.append(el('strong','',r[1]),document.createTextNode(' '+r[2]));return s}));all.append(e)});all.style.cssText=`inline-size:${wd}px;contain:strict`;return all});
+    box.style.display='contents';box.append(...four);f.append(box);
+    const V=four.map(all=>{const m=[0,0,0];[...all.children].forEach(e=>e.querySelectorAll('span').forEach((s,c)=>{if(c<3)m[c]=Math.max(m[c],s.getBoundingClientRect().width)}));return m});
+    four.forEach((all,i)=>V[i].forEach((m,c)=>all.style.setProperty('--w'+c,Math.min(Math.ceil(m),wd)+'px')));
+    four.forEach(all=>all.childNodes.forEach(e=>H_=Math.max(H_,e.getBoundingClientRect().height)));box.remove();
+    rd.style.setProperty('block-size',Math.ceil(H_+pb)+'px')};QUEUE.do($('#c-life'),()=>room4());
   const lr=d.q.filter(r=>r.a).at(-1)??d.q.at(-1);$('.openres').hidden=!lr;if(lr)openRes(nearRes&&d.q.some(r=>r.e.slice(0,7)===nearRes.slice(0,7))?nearRes:lr.e);
 }
 const sm=v=>v==null?NA:Math.abs(v)<1||Math.abs(v)%1===.5?tp1(v):wp(v);
@@ -313,13 +315,13 @@ function times(){
     table:{head:['Day','Times'],rows:t.filter((r,i)=>i%10===0||i===N-1).reverse().map(r=>[day(r[0],{y:1}),r[1].toFixed(1)])},
     draw(w,g){const ph=w<600,h=ph?196:300,top=22,bot=h-26,L=g+34,Rr=w-g-50,mx=Math.max(...t.map(r=>r[1]),md?md[1]:0)*1.06,y=v=>bot-v/mx*(bot-top),x=i=>L+i/(N-1)*(Rr-L);let s='';
       steps(0,mx,4).forEach(v=>{s+=H(L,Rr,y(v))+T(L-6,y(v)+5,n0(v),'','end')});const Y=t.map((r,i)=>[x(i),y(r[1])]);s+=`<path class="areaf" d="${pathOf(Y)}L${Rr} ${bot}L${L} ${bot}Z"/>`;
-      if(md){const over_=md[1]>Math.max(...t.map(r=>r[1]));s+=`<line x1="${L}" x2="${Rr}" y1="${y(md[1]).toFixed(1)}" y2="${y(md[1]).toFixed(1)}" style="stroke:var(--ink2);stroke-width:2"/>`+T(L+6,y(md[1])+(over_?-7:18),`${md[0]}, ${md[2]||''}${md[1]}`,'n','start',over_?halo:'')}
+      if(md){const over_=md[1]>Math.max(...t.map(r=>r[1]));s+=`<line x1="${L}" x2="${Rr}" y1="${y(md[1]).toFixed(1)}" y2="${y(md[1]).toFixed(1)}" style="stroke:var(--ink2);stroke-width:2"/>`+T(L+6,y(md[1])+(over_?-7:18),`${w<345&&md[0].length>32?md[0].replace(' company',''):md[0]}, ${md[2]||''}${md[1]}`,'n','start',over_?halo:'')}
       s+=`<path class="line life" d="${pathOf(Y)}"/>`+tip(Rr,Y[N-1][1],'var(--ink)')+T(Rr+10,Y[N-1][1]+7,n0(Math.round(t[N-1][1])),'bg')+T(L,h-5,day(t[0][0],{y:1}))+T(Rr,h-5,day(t[N-1][0],{y:1}).replaceAll('\u00a0',' '),'','end')+H(L,Rr,bot,'base');return{h,svg:s+'<g class="cur"></g>',x,top,bot,cur:i=>VL(x(i),top,bot)+tip(x(i),Y[i][1],'var(--ink)')}}});
 }
 /* while the share is stuck: what stands in its place */
 function sharesC(host){
   const o=D().own,N=o.length;
-  frame(host,{n:N,near:true,rest:{h:'End of '+o[N-1][0],r:[['var(--ink)',o[N-1][1].toFixed(2),'Cr shares','bx'],['','58%','more than in September 2025']]},read:'Read the number of shares',label:'The number of its shares, quarter by quarter',tip:i=>({h:'End of '+o[i][0],r:[['var(--ink)',o[i][1].toFixed(2),'Cr shares','bx']]}),how:'all shares of the company at the end of each quarter, in Cr. A year\u2019s profit belongs to all of them.',table:{head:['Quarter to','Shares, Cr'],rows:o.slice().reverse().map(r=>[r[0],r[1].toFixed(2)])},
+  frame(host,{n:N,near:true,rest:{h:'End of '+o[N-1][0],r:[['var(--ink)',o[N-1][1].toFixed(2),'crore shares','bx'],['','58%','more than in September 2025']]},read:'Read the number of shares',label:'The number of its shares, quarter by quarter',tip:i=>({h:'End of '+o[i][0],r:[['var(--ink)',o[i][1].toFixed(2),'crore shares','bx']]}),how:'all shares of the company at the end of each quarter, in crore. A year\u2019s profit belongs to all of them.',table:{head:['Quarter to','Shares, crore'],rows:o.slice().reverse().map(r=>[r[0],r[1].toFixed(2)])},
     draw(w,g){const h=w<600?260:330,top=30,bot=h-42,L=g,Rr=w-g,mx=o[N-1][1],gw=(Rr-L)/N,bw=gw*.7;let s='';const pts=[];o.forEach((r,i)=>{const c=L+gw*(i+.5),y0=bot-r[1]/mx*(bot-top);s+=rc(c-bw/2,y0,bw,bot-y0,i===N-1?'now':'was');pts.push([c,(y0+bot)/2]);if(i===N-1||i===N-5)s+=T(c,y0-8,r[1].toFixed(1),'v','middle');if(i%2===1||w>600)s+=T(c,h-22,r[0].slice(0,3),'','middle');if(r[0].startsWith('Mar'))s+=T(c,h-5,r[0].slice(4),'n','middle')});
       s+=H(L,Rr,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(L+gw*(i+.5)-bw/2,bot-o[i][1]/mx*(bot-top),bw,o[i][1]/mx*(bot-top))}}});
 }
@@ -354,14 +356,14 @@ function lend(){
 function owners(){
   $('#c-own').hidden=!D().own.length;if(!D().own.length)return;
   const o=D().own,N=o.length,K=[[2,'Founders',7],[3,'Foreign holders',8],[4,'Indian funds, insurers',9],[5,'All others',10]].filter(k=>o[0][k[0]]!=null||o[N-1][k[0]]!=null),big=o[N-1][1]>100,P2=v=>v==null?'0':n0(v,big?0:2),op={2:1,3:.66,4:.5,5:.16},CL={2:'a1',3:'a2',4:'a3',5:'a4'};
-  const tp=r=>({h:'End of '+r[0]+', Cr shares',r:[...K.map(k=>[`color-mix(in srgb,var(--ink) ${op[k[0]]*100}%,transparent)`,P2(r[k[0]]),({2:'founders',3:'foreign holders',4:'Indian funds, insurers',5:'all others'})[k[0]]+' ('+(r[k[2]]==null?0:r[k[2]].toFixed(0))+'%)','bx']),...(r[6]?[['',r[6].toLocaleString('en-IN'),'holders']]:[])]});
+  const tp=r=>({h:'End of '+r[0]+', crore shares',r:[...K.map(k=>[`color-mix(in srgb,var(--ink) ${op[k[0]]*100}%,transparent)`,P2(r[k[0]]),({2:'founders',3:'foreign holders',4:'Indian funds, insurers',5:'all others'})[k[0]]+' ('+(r[k[2]]==null?0:r[k[2]].toFixed(0))+'%)','bx']),...(r[6]?[['',r[6].toLocaleString('en-IN'),'holders']]:[])]});
   frame($('#c-own'),{n:N,near:true,rest:tp(o[N-1]),tip:i=>tp(o[i]),read:'Read quarter by quarter',label:'Shares held by '+K.map(k=>k[1].toLowerCase()).join(', '),how:(N===1?'the column is all shares of the company. One count shows no change yet.':'each column is all shares of the company, so new shares make it taller. A count on two days shows no trades: not who sold, not who bought.')+(is('ITC')?' It begins in December 2023: before, a new label had moved holders from one group to another.':''),
     table:{head:['End of',...K.map(k=>k[1]),'All shares','Holders'],rows:o.slice().reverse().map(r=>[r[0],...K.map(k=>P2(r[k[0]])),P2(r[1]),r[6]?r[6].toLocaleString('en-IN'):NA])},
     draw(w){const ph=w<700,pad=zone(),h=ph?380:w<1100?460:540,top=34,bot=h-44,L=0,Rr=w-(ph?106:pad+196),mx=Math.max(...o.map(r=>r[1])),y=v=>bot-v/mx*(bot-top),gw=Math.min(ph?90:260,Rr/N),X0=N*gw<Rr?(ph?16:pad):0,bw=gw*(ph?.86:.9);let s='';const pts=[],lab=[],cx=i=>X0+gw*(i+.5);
       o.forEach((r,i)=>{let a=0;const X=cx(i);K.forEach(k=>{const v=r[k[0]]||0;s+=rc(X-bw/2,y(a+v)+1,bw,Math.max(0,y(a)-y(a+v)-2),CL[k[0]]);if(i===N-1)lab.push([y(a+v/2),k[1],v]);a+=v});pts.push([X,(top+bot)/2]);if(!ph||i%2===(N-1)%2)s+=T(X,h-23,r[0].slice(0,3),i===N-1?'n':'','middle');if(r[0].startsWith('Mar')||(!i&&!(o[1]&&o[1][0].startsWith('Mar'))))s+=T(X,h-5,r[0].slice(4),'n','middle')});
       s+=T(cx(N-1),y(o[N-1][1])-9,n0(o[N-1][1],big?0:2),'v','middle')+(N>1?T(Math.max(cx(0),ph?22:26),y(o[0][1])-9,n0(o[0][1],big?0:2),'','middle'):'');
       for(let q=0;q<30;q++)for(let i=1;i<lab.length;i++){const d=lab[i-1][0]-lab[i][0];if(d<44){lab[i-1][0]+=(44-d)/2;lab[i][0]-=(44-d)/2}}
-      const ov=Math.max(0,...lab.map(l=>l[0]+14-bot)),xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach(l=>{s+=T(xl,l[0]-ov-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]-ov+(ph?16:20),P2(l[2])+(ph?' Cr':' Cr'),ph?'v':'bg')});
+      const ov=Math.max(0,...lab.map(l=>l[0]+14-bot)),xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach(l=>{s+=T(xl,l[0]-ov-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]-ov+(ph?16:20),P2(l[2])+' crore',ph?'v':'bg')});
       s+=H(0,w,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(cx(i)-bw/2,y(o[i][1]),bw,bot-y(o[i][1]))}}});
 }
 function traded(){
@@ -417,6 +419,17 @@ function twoProfits(){
   const F_=/₹/.test(f[0])&&a.eps>0?'':`as filed ${r(b.eps)} after ${r(a.eps,0)}`,M_=/₹/.test(m[0])&&a.ex>0?'':`without other income ${r(b.ex,F_?0:1)} after ${r(a.ex,0)}`,told=F_||M_?cap([F_,M_].filter(Boolean).join(', '))+'.':'';
   return{h6:`Profit a share: ${two}.`,s6:s6(`${Q} against a year before. ${told}`+(m[0]===same&&Math.abs(b.x/a.x-1)>=.05?` In all ${inr(b.x)} Cr after ${n0(a.x)}, spread over ${b.x>a.x?'more':'fewer'} shares.`:'')),l2:[/for each share$/.test(w.k2)?`${Q}, without other income; as filed ${f[0]}.`:`Profit a share, ${Q}: ${two}.`,w.l2x].filter(Boolean).join(' ')}}
 /* ---------- the whole page for one company ---------- */
+/* the list a share outside the 750 stands in: every way out takes it along, to the plan, the Screener, the menu. ?list= says from which list one came, when it stands there too */
+const LISTIN=()=>{const d=D(),o=(d.other||[]).map(x=>x[0]),a=[];if(d.of===750)return'';if(d.of===405)a.push('small');if(d.of===1000||o.includes('Nifty 1000'))a.push('n1000');const l=listAsked();return a.includes(l)?l:a[0]||''};
+const LISTQ={'':'',n1000:'?list=nifty1000',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',small:'?list=smaller_companies'};
+/* the row of its sector on Sectors: that page opens it by its name there */
+const SECID={healthcare:'healthcare',automobiles:'automobile-and-auto-components','consumer services':'consumer-services',property:'realty',textiles:'textiles','oil and gas':'oil-gas-consumable-fuels',services:'services',technology:'information-technology','everyday goods':'fast-moving-consumer-goods','household goods':'consumer-durables',finance:'financial-services','capital goods':'capital-goods',chemicals:'chemicals',telecom:'telecommunication',power:'power','metals and mining':'metals-mining','building materials':'construction-materials',construction:'construction',media:'media-entertainment-publication','forest products':'forest-materials',diversified:'diversified',utilities:'utilities'};
+function wayOut(){
+  const l=LISTIN(),q=LISTQ[l],sec=Wd().sec1,file=a=>(a.dataset.file??=a.getAttribute('href').split(/[?#]/)[0]);
+  $$('#menu a').forEach(a=>{const f=file(a);a.href=f+(/dashboard/.test(f)?DASHQ[l]:/actions|screener|portfolio/.test(f)?q:'')});
+  $('#toplan').href=file($('#toplan'))+q+'#tonight';$('#toall').href=file($('#toall'))+q;$('#tosec').href=file($('#tosec'))+'#'+(SECID[sec]?'s-'+SECID[sec]:'list');
+  put('seclinks',`<a href="../screener_page/screener.html${q?q+'&':'?'}sector=${encodeURIComponent(SECT[sec]||cap(sec))}">All of ${sec}, on the Screener <svg class="ic"><use href="#i-right"/></svg></a>`);
+  const b=$('#backto'),m=$$('#menu a').find(x=>x.textContent===$('span',b).textContent);if(m)b.href=m.getAttribute('href')}
 /* the sector's name in the Screener's address */
 const SECT={'everyday goods':'Everyday goods','oil and gas':'Oil and gas','capital goods':'Capital goods'};
 const NAMES=['band','h1','intro','rule','k1','k2','k3','k4','k5','l1','l2','l3','l4','l5','h1a','s1','spanall','h3','s3','h5','s5','lasts','back','backhead','h2','s2','h6','s6','rdhead','roc','rochead','h8','s8','h8b','s8b','small','divi','h9','s9','lend','lendhead','cashhead','h11','s11','h12','s12','t1','twice'];
@@ -438,7 +451,7 @@ function render(){
   $('.codes').classList.toggle('four',!!w.codes[3]);put('agesum',w.agesum||'Prices of 24 December, profit to September.');$('#stuck').hidden=!w.band;{const e=$('.asof a');e.dataset.own??=e.innerHTML;e.innerHTML=w.asof===null?'Prices: <b>not read today</b>':e.dataset.own;if(w.asof)$('.asof b').innerHTML=w.asof}put('agpx',w.agpx||'Close of 24 December 2026');$('#moneypart').classList.toggle('bare',!MONEY[co]);$('#paidpart').classList.toggle('bare',!PAID[co]&&!w.stuck);$('#ruled').classList.toggle('none',!w.on);
   $('#notes').innerHTML=w.notes.map((n,i)=>`<li><i>${i+1}</i><span><b>${n[1]}.</b> ${n[2]}</span></li>`).join('');
   put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${num(d.per.at(-1)[0])} months</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>${d.of===750?'of those in the index then':'of today’s '+d.of}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`.replace(/<div><dt>The middle.*/,q=>d.per.at(-1)[9]==null?'':q):'');
-  put('tosector',`How ${w.sec1} does: Sectors ${ico('right')}`);put('seclinks',`<a href="../screener_page/screener.html?sector=${encodeURIComponent(SECT[w.sec1]||cap(w.sec1))}">All of ${w.sec1}, on the Screener <svg class="ic"><use href="#i-right"/></svg></a>`);
+  put('tosector',`The sector, ${w.sec1}: Sectors ${ico('right')}`);wayOut();
   put('when',w.when.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));put('bank',w.bank?w.bank.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):'');
   put('salesword',w.lender?'Income':'Sales');$('#mchip').hidden=!!w.lender;if(w.lender&&what==='m'){what='share';$('[name=what][value=share]').checked=true}
   $('#byset').hidden=!d.y.length;if(!d.y.length)by='q';
@@ -454,7 +467,7 @@ function render(){
   const t=$('#traded');w.stuck?$('#sellslot').append(t):$('#holds').after(t);put('q5b',w.stuck?askNo(5,'Can I sell?'):'');put('q5',w.stuck?askNo(5,w.on?'Who else holds it?':'Who holds it?'):askNo(5,w.on?'Who else holds it, and can I sell?':'Who holds it, and can I sell?'));
   if(d.q.length)put('h7',beatWords());if(d.q.length)put('s7',w.lender?`For each share, as filed. ${cap(num(Math.floor(d.q.length/4)))} years are shown.`:oiWords());
   $('#lendfold').open=(d.y.at(-1)?.lend||0)>=30;
-  test();minis();life();three();place();hundred();stepsC();pairs();partsC();if(!$('#rdfold').hidden)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
+  test();QUEUE.do($('#m1'),()=>minis());life();three();place();hundred();stepsC();pairs();partsC();if(!$('#rdfold').hidden)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
 }
 HOLD='figure.viz,.fiveband'; // when the company changes, the picture one looks at stays where it is
 if(ST)$('.pv fieldset').hidden=true;if(ST)$('.pv p').innerHTML=`<b class="ex">Preview</b> ${STATE[U.get('state')][1]}`;
@@ -468,7 +481,7 @@ $$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[n
 $('#openres').addEventListener('click',e=>{e.preventDefault();by='q';$('[name=by][value=q]').checked=true;pairs();const end=nearRes.slice(0,8)+({'03':'31','06':'30','09':'30','12':'31'})[nearRes.slice(5,7)],i=pairIdx.get(end);$('#pairs').scrollIntoView({block:'start'});if(i!=null){const r=$('#c-quarters .scrub');r.focus({preventScroll:true});r.value=i;r.dispatchEvent(new Event('input',{bubbles:true}))}});
 /* a link that leads into a fold opens it */
 addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');const t=a&&a.hash.length>1&&document.getElementById(a.hash.slice(1));if(t?.matches('details'))t.open=true});
-let mw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==mw){mw=innerWidth;minis();room4()}});document.fonts.ready.then(()=>{minis();room4()});
+let mw=0;QUEUE.do($('#bar'),()=>{mw=innerWidth});addEventListener('resize',()=>{if(mw&&innerWidth!==mw){mw=innerWidth;minis();room4()}});document.fonts.ready.then(()=>{QUEUE.later($('#m1'),()=>minis());QUEUE.later($('#c-life'),()=>room4())});
 phone.addEventListener('change',()=>{fold();render()});
 /* back to the page one came from, when it was one of this site's: ?from=watchlist, or the browser says so */
 {const P={actions:'Actions',watchlist:'Watchlist',portfolio:'Portfolio',sectors:'Sectors',market:'Market',dashboard:'Dashboard',indices:'Indices',data:'Data',guide:'Guide'},f=(U.get('from')||(/([a-z]+)\.html/.exec(document.referrer)||[])[1]||'').toLowerCase(),a=$('#backto');if(P[f]){$('span',a).textContent=P[f];const m=$$('#menu a').find(x=>x.textContent===P[f]);if(m)a.href=m.getAttribute('href');if(document.referrer&&history.length>1)a.addEventListener('click',e=>{e.preventDefault();history.back()})}}
