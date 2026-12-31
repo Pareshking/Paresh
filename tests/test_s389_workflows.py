@@ -13,7 +13,7 @@ NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)"
        "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],
        "results_calendar.yml": ["The days results came a year ago (S389)", "Commit the days results came a year ago"],
        "momentum_health.yml": ["The strongest shares inside each size (S389)", "Commit the strongest shares inside each size"]}
-OUTPUTS = {"nse_long_prices.yml": ["price_limits.json", "at_limit.csv", "at_limit_history.parquet", "at_limit_study.json", "share_changes.csv", "gold.csv", "closes_beside.csv", "highest_close.json"],
+OUTPUTS = {"nse_long_prices.yml": ["price_limits.json", "at_limit.csv", "at_limit_history.parquet", "at_limit_study.json", "share_changes.csv", "gold.csv", "closes_beside.csv", "highest_close.json", "index_funds.json"],
            "nse_indices.yml": ["data/fear_bonds_cash.csv"], "backtest_reference.yml": ["data/rule_on_past_prices.json"],
            "momentum_health.yml": ["data/strong_by_size.csv"], "results_calendar.yml": ["data/results_days.csv"]}
 OWN_WORK = {"nse_long_prices.yml": "Commit breadth", "nse_indices.yml": "Commit the app's copy",
