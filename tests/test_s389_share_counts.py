@@ -52,6 +52,9 @@ def test_a_change_gets_a_row_and_a_file_gone_wrong_none(files, monkeypatch, caps
     held = path.read_text()
     assert job.note_changes(path, T("2027-01-01"), {k: [v[0], v[1], v[2] * 10, v[3]] for k, v in now.items()}, was, all_) == 0
     assert path.read_text() == held and "changed at once" in capsys.readouterr().out
+    # a month's end: the exchange enters a fifth of its numbers in one evening
+    many = {k: [v[0], v[1], v[2] + 100 * (k in ("Q1", "Q2", "Q3", "Q4", "Q5")), v[3]] for k, v in now.items()}
+    assert job.note_changes(path, T("2027-01-29"), many, was, all_ | {f"Q{i}" for i in range(20)}) == 5
 
 
 def test_the_first_evening_writes_every_number_not_held(files, tmp_path, monkeypatch):

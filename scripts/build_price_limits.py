@@ -144,7 +144,10 @@ def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, compani
     held = share_counts.rows(changes=path).groupby("symbol")["shares"].last()
     now = {s: v[2] for s, v in shares.items() if v[0] in ("EQ", "BE", "BZ") and v[2] and s in companies}
     new = {s: n for s, n in now.items() if s not in held.index or abs(n - held[s]) >= 1}
-    if len(have) and len(new) > len(now) / 10:                 # a hundred on a usual evening would already be many
+    # The exchange enters its new numbers in one go at a month's end (29 to 30 December 2026: a fifth of all companies). More than half, or most of
+    # them doubled or halved at once, is another unit or a shifted column.
+    ratio = pd.Series({s: n / held[s] for s, n in new.items() if held.get(s)}, dtype=float).median()
+    if len(have) and (len(new) > len(now) / 2 or len(new) > 20 and not .5 < ratio < 2):
         print(f"::warning::numbers of shares: {len(new)} of {len(now)} changed at once; none is written")
         return 0
     seen = f"{was['as_of']:%Y-%m-%d}" if was else ""

@@ -38,11 +38,23 @@ def _read(path: Path, names: dict[str, str]) -> pd.DataFrame:
     return pd.DataFrame({"date": pd.Series(dtype="datetime64[ns]"), "symbol": pd.Series(dtype=str), "shares": pd.Series(dtype="float64")})
 
 
+def later_codes(since: str = "2026-12-20") -> dict[str, str]:
+    """{code: today's code} of the codes the exchange changed after the hand-made files were closed (they carry that day's codes)."""
+    from src.loaders import nse_identity
+    c = nse_identity.symbol_changes()
+    out: dict[str, str] = {}
+    for old, new in c.loc[c["date"] > pd.Timestamp(since), ["old", "new"]].itertuples(index=False) if len(c) else ():
+        out = {k: new if v == old else v for k, v in out.items()} | {old: new}
+    return {k: v for k, v in out.items() if k != v}
+
+
 def rows(by_hand: Path = BY_HAND, changes: Path = CHANGES) -> pd.DataFrame:
     """date, symbol (today's code), shares: one row for each change, oldest first."""
     a = _read(by_hand, {"ticker": "symbol", "from": "date", "shares": "shares"})
     b = _read(changes, {"symbol": "symbol", "date": "date", "shares": "shares"})
-    return pd.concat([a, b], ignore_index=True).drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+    d = pd.concat([a, b], ignore_index=True)
+    d["symbol"] = d["symbol"].replace(later_codes())
+    return d.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
 
 
 def by_company(symbols: Iterable[str] | None = None, until=None, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
