@@ -128,3 +128,12 @@ def test_a_code_changed_since_carries_its_past(monkeypatch, lists):
     monkeypatch.setattr(nse_identity, "symbol_changes", lambda: pd.DataFrame({"old": ["AA", "TCS", "TC2"], "new": ["BB", "TC2", "TC3"], "date": [T("2020-01-01"), T("2027-01-04"), T("2027-02-04")]}))
     assert share_counts.later_codes() == {"TCS": "TC3", "TC2": "TC3"}
     assert "TC3" in set(founders.rows(*lists)["ticker"]) and "TCS" not in set(founders.rows(*lists)["ticker"])
+
+
+def test_the_page_of_indices_names_the_day_or_says_not_here():
+    from pathlib import Path
+
+    from src.newlook.figures import indices
+    js = (Path(__file__).resolve().parents[1] / "static/newlook/pages/indices/page.js").read_text(encoding="utf-8")
+    assert "weights" not in indices.NOT_HELD and "reference/nse/index_weights.csv" in indices.FILES and 31 < indices.WEIGHTS_OLD < 70
+    assert "in finance`" in js and "'not here yet','how much lies in finance and in its ten largest companies'" in js

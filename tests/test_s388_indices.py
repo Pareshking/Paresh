@@ -104,7 +104,7 @@ def test_the_middle_company_of_indices_is_markets():
 
 def test_what_is_not_held_is_named_and_no_day_is_written_into_the_page():
     from src.newlook.figures import indices
-    assert set(indices.NOT_HELD) == {"weights", "funds"} and all(len(v) > 60 for v in indices.NOT_HELD.values())
+    assert set(indices.NOT_HELD) == {"funds"} and all(len(v) > 60 for v in indices.NOT_HELD.values())
     text = "".join((PAGE / f).read_text(encoding="utf-8") for f in ("page.js", "page.html"))
     assert "24 December" not in text and "30 December" not in text and "not here yet" in text
     assert "approved" not in text and "?season" not in text and json.loads((PAGE / "page.json").read_text(encoding="utf-8"))["title"] == "Indices"

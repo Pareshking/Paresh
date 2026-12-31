@@ -28,12 +28,11 @@ BY_YEAR = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), ("Nifty 500", B
 OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousands of times: drawn at this edge
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "weights": "how much of ₹100 in the Nifty 50 and the Nifty 500 lies in finance and in the ten largest companies: the exchange's weights at each month's end, or the part of "
-               "each company its founders hold (quarterly, about 60 KB); the quarterly Screener job would write it",
     "funds": "how many indices have an exchange-traded fund, and how much of each is traded in a day: matched by hand in December 2026; NSE's list of funds, about 20 KB, once a month",
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv")
+         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv")
+WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
 def _version() -> str:
@@ -162,7 +161,7 @@ def _shares(px: pd.DataFrame, broad: pd.Series, close: pd.DataFrame, histories: 
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
-    from src.loaders import benchmark_store, former_members
+    from src.loaders import benchmark_store, former_members, index_weights
     from src.loaders.nse_classification import fetch_sector_map
     from src.newlook.figures.market import results_ahead, shut
     from src.ui.indices_data import frames
@@ -235,6 +234,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     after = days_all[days_all > record] if record is not None else []
     out["records"] = {"base": iso(record), "after": iso(after[0]) if len(after) else iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
+    held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
+    out["weights"] = {n: [number(w["finance"], 0), number(w["ten"], 0), iso(w["on"])] for n, w in held_in.items() if w and day - w["on"] <= pd.Timedelta(days=WEIGHTS_OLD)}
     out["yp"] = [number(ic.change(level, base[12], day), 4), number(ic.change(level, record, day), 4)] if len(level) and record is not None else [None, None]
 
     # what the companies earned
