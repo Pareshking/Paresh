@@ -20,7 +20,7 @@ from src.core.logger import logger
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.newlook.figures import screener, watchlist
-from src.newlook.lib import everybody, kept as keeping, names, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
+from src.newlook.lib import company, everybody, kept as keeping, names, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num
 
@@ -33,16 +33,12 @@ FRESH = 60                              # fewer sessions have no ordinary day
 # says "Not here yet" in its place and draws the picture as soon as the figures stand in DATA (`page`), MONEY or W: static/newlook/pages/stock/page.js
 # holds every picture, tried on the drawing's figures. A job for them is S389.
 NOT_HELD = {
-    "money": ("cash flow of each company, year by year (operating, plant, lenders and owners): about 1,500 companies x 3 years, 0.3 MB; no job writes it",
-              'DATA.cash: [["year to Mar 2026", came in from the business, into buildings and machines, from (+) or to (-) lenders and owners, False], ..., '
-              '["half-year April to September 2026", ..., True]] in \u20b9 crore, oldest first, the half year last. MONEY: [["Came in from the business", three years together], '
-              '["Into buildings and machines", ...], ["Lenders and new shares brought", ... where they did]]. W: h9, s9, k4, l4, cashhead, agcash'),
-    "loans": ("loans, bank balance and interest at the end of each half year, and what it owns and owes at the end of each year: 0.2 MB; no job writes it",
-              'W.bank: [["Loans", "\u20b9 312 Cr, 30 September"], ...]. DATA.y[i].lend: what lenders took of each \u20b9100 earned before interest and tax; '
-              'DATA.y[i].roc: earned on each \u20b9100 in the business. W: lend, lendhead, roc, rochead'),
-    "owners": ("shares held by founders, foreign holders, Indian funds and the public, quarter by quarter: 0.5 MB; no job writes it",
-               'DATA.own: [["Sep 2026", all shares, founders, foreign holders, Indian funds and insurers, all others (in crore shares), number of holders, '
-               'the same four in % of all]], oldest first; None where there is no such owner. W: h11, s11, l5, agown'),
+    "half": ("money in and out of the half year to September: filed with the results, not on the page the weekly job reads; no job writes it",
+             'DATA.cash: one more row, the last, ["half-year April to September 2026", came in, into buildings and machines, from (+) or to (-) lenders and owners, True]'),
+    "bank": ("money in the bank and in short investments at the end of each half year: filed with the results, not on that page; no job writes it",
+             'W.bank: ["In the bank, 30 September", "\u20b9 312 Cr"] in the place of "we do not have it" (stock_words._money)'),
+    "counts": ("the number of all shares at the end of each quarter (S389)",
+               "price_to_profit.Inputs.counts: with it the owners stand in crore shares and new shares are told from sales (`_owners_of`); without it of each 100"),
     "reported": ("the hour each result was filed, thirteen quarters: 0.4 MB; no job writes it (data/results_calendar.csv has the days of the meetings since November 2026 only)",
                  'DATA.rd: [["2026-09", "2026-11-05 23:21", the session that answered it "2026-11-06", its change in %]], oldest first; DATA.q[i].a: the day it was filed. W: rdhead, rdnot'),
     "parts": ("sales and profit of the parts of a business (ITC's cigarettes): by hand for each company; not planned",
@@ -89,6 +85,7 @@ class Ground:
     broad: pd.Series                    # the Nifty 500, for the years before the market's own index began
     ahead: dict[str, list]              # a share's code -> [[day, what is announced for it]], the nearest first: meetings, dividends, splits
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
+    companies: pd.DataFrame | None = None                       # yearly accounts and owners (lib/company.py); None while the job has not written them
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
 
@@ -122,7 +119,8 @@ def ground(site: Any) -> Ground:
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
-                  _keeps(q, main), names.shorts(every), broad, watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)))
+                  _keeps(q, main), names.shorts(every), broad, watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
+                  company.read(version.held(company.FILE)))
 
 
 def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
@@ -355,7 +353,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     (`asfiled`: its tax says nothing; `odd`: it looks as if a one-off is in it), profit a share in today's shares."""
     q = g.quarters[g.quarters["symbol"] == s].drop_duplicates("quarter_end", keep="last").sort_values("quarter_end").tail(13).copy()
     if q.empty:
-        return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0}
+        return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0, "own": None, "end": None}
     last = price_to_profit.table([s], g.inputs).loc[s]
     factor = (last["last"] or {}).get("factor", 1.0) if isinstance(last["last"], dict) else 1.0
     lender = str(q["sales_label"].iloc[-1]).lower().startswith("revenue") or bool(last["lender"])
@@ -378,7 +376,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     row = 1 if out else 0
     while row < len(out) and (pd.Timestamp(out[-row]["e"]) - pd.Timestamp(out[-row - 1]["e"])).days < 95:
         row += 1
-    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row}
+    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row, "own": last["lender"] if isinstance(last["lender"], str) else None, "end": pd.Timestamp(out[-1]["e"]) if out else None}
 
 
 def years_of(q: list[dict], lender: bool) -> list[dict]:
@@ -400,6 +398,55 @@ def years_of(q: list[dict], lender: bool) -> list[dict]:
     marches = [pd.Timestamp(r["e"]) for r in q if r["e"][5:7] == "03"]
     out = [year(f"Mar {d.year}", d) for d in marches]
     return [y for y in [*out, year("TTM", end) if end.month != 3 else None] if y]
+
+
+def _parted(g: Ground, s: str) -> list[tuple[pd.Timestamp, float]]:
+    """[(the day a part of the company left it, what of the price was left)], oldest first."""
+    return [(pd.Timestamp(d), k or 1.0) for d, kind, k, status in changed(g, s) if kind in ("demerger", "scheme") and status == "ok" and (k is None or k < 1)]
+
+
+def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None) -> list[dict]:
+    """The years of the picture: those counted from the quarters, before them the company's own yearly accounts, and in each what its lenders took. A
+    company whose year does not end in March stands with its own years. The years over twelve months before a large part left the company are
+    left out: they are of another company, while the year before it is filed again without that part. So is every one where the accounts are of the whole group and the quarters of the company alone, or the other way round."""
+    if c is None or c["years"].empty:
+        return y
+    rows = c["years"]
+    group = str(rows["basis"].iloc[-1]).startswith("consol")
+    if y and group != about["group"]:
+        return y
+    end, odd = rows["period_end"].iloc[-1], rows["months"].ne(12)
+    tail = rows[(rows["period_end"].dt.month == end.month) & ~odd & (rows["period_end"] > (rows.loc[odd, "period_end"].max() if odd.any() else pd.Timestamp(0)))]
+    left = [d for d, k in _parted(g, s) if k < price_to_profit.SPLIT]
+    if left:
+        tail = tail[tail["period_end"] > left[-1] - pd.DateOffset(months=12)]
+    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income)
+    if end.month != 3 and own:
+        q_end = about.get("end")
+        y = own + [r for r in y if r["e"] == "TTM" and q_end is not None and q_end > end]
+    else:
+        first = next((r["e"] for r in y), None)
+        have = {r["e"] for r in y}
+        older = [r for r in own if r["e"] not in have and (first is None or first == "TTM" or int(r["e"][-4:]) < int(first[-4:]))]
+        y = older + y
+    if about["lender"]:
+        return y
+    took = {company.name(r["period_end"]): company.lend(r) for _, r in rows[~odd].iterrows()} | ({"TTM": c["lend_now"]} if c["lend_now"] is not None else {})
+    return [r | {"lend": took.get(r["e"])} for r in y] if any(took.values()) else y
+
+
+def _owners_of(g: Ground, s: str, x: dict) -> list | None:
+    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all."""
+    held, steps = g.inputs.counts.get(s), g.inputs.steps.get(s, ())
+    if not held:
+        return None
+    out = []
+    for r in x["each"]:
+        n = [(d, v) for d, v in held if d <= r["on"]]
+        if not n:
+            return None
+        out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    return out
 
 
 def hundred(q: list[dict], lender: bool) -> list | None:
@@ -600,6 +647,10 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     out = outgrown(g, s, fill is not None)
     held = [x for x in at["lists"] if x["held"]] + out
     q, y, about = quarters_of(g, s)
+    c = company.of(g.companies, [s, w["code"]], day)
+    y = _own_years(g, s, y, about, c)
+    trade = company.trade(about["own"] or ("a lender" if about["lender"] else None), g.fine.get("NSE_Basic_Industry", {}).get(s))
+    many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:
         e.pop("exact")
@@ -612,6 +663,14 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     d: dict[str, Any] = {"d0": iso(p.index[0]) if len(p) else None, "px": [], "per": [], "bars": [], "week": [], "stuck": [], "cash": [], "own": [], "rd": [], "mv": [], "parts": None,
                          "q": as_filed(q), "y": as_filed(y), "tr": [], "times": [], "five": [], "other": [], "of": None, "place": None, "score": None, "sec": at["sec"], "cap": at["value"], **{k: about[k] for k in ("group", "row")},
                          "mid": g.middle.get(sec), "limited": None, "hi": None, "ath": None, "first": None, "use": [None, None]}
+    MONEY = []
+    if c and c["money"] and trade is None:
+        m = c["money"]
+        d["cash"], d["window"] = m["each"], [m["n"], stock_words.period(m)]
+        MONEY = [["Came in from the business", num(m["came"], 0)], *([["Into buildings and machines", num(m["spent"], 0)]] if m["spent"] is not None else []),
+                 *([["Lenders and new shares brought", num(m["brought"], 0)]] if m["show_brought"] and m["spent"] is not None else [])]
+    if c and c["owners"]:
+        d["own"], d["counted"] = company.counts(c["owners"], many), many is not None
     if len(p):
         d |= _drawn(g, s, p, pr, bool(held), at, sec, whole)
         if len(p) < FEW:                # two or three closes are no line yet
@@ -640,6 +699,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stands=stands,
+        company=c, trade=trade, stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
@@ -650,7 +710,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     lists = {x["k"]: [x["pass"], x["of"]] for x in at["lists"]}
     mid = round(d["mid"]) if about["lender"] is False and d["mid"] else None
     return base | {
-        "DATA": {s: d}, "W": {s: words}, "HUNDRED": {s: f.hundred} if f.hundred else {}, "PAID": {s: paid_} if paid_.get("t") else {}, "MONEY": {},
+        "DATA": {s: d}, "W": {s: words}, "HUNDRED": {s: f.hundred} if f.hundred else {}, "PAID": {s: paid_} if paid_.get("t") else {}, "MONEY": {s: MONEY} if MONEY else {},
         "MIDDLE": {s: [stock_words.middle_of(sec, "company"), mid, ""]} if mid else {}, "RULES": {s: rules},
         "META": {"check": iso(check), "checks": stock_words.day(check), "ttm": stock_words.month(q[-1]["e"]) if q else None, "lists": lists, "main": at["lists"][0]["k"] if at["lists"] else None, "plan": held[0]["k"] if held else None, "twice": third, "since": g.studies.get("since"),
                  "new_rules": bool(day >= pd.Timestamp("2026-12-30")), "limited": bool(limited)}}
@@ -732,7 +792,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 
 # ── kept for the day ──────────────────────────────────────────────────────────
 
-FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json")))
+FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json", company.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()

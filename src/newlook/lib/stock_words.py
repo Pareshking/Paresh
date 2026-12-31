@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from src.newlook.lib.company import COSTLY
 from src.ui.formats import ordinal as nth
 
 RS, CR = "\u20b9", "\u00a0Cr"
@@ -134,7 +135,9 @@ def words(f: SimpleNamespace) -> tuple[dict, dict | None]:
     _place(w, f)
     _earns(w, f)
     _paid(w, f, n)
-    _not_held(w, f)
+    _money(w, f)
+    _owners(w, f)
+    _sold(w, f)
     _ages(w, f)
     return w, rules
 
@@ -456,22 +459,270 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
         w.update(k3="Not shown", l3=f"{cap(why or 'we do not have it')}.", h8="What is paid for it cannot be said.", s8=f"{cap(why or 'we do not have it')}.")
 
 
-# ── what this site does not hold ──────────────────────────────────────────────
+# ── money in and out, loans ───────────────────────────────────────────────────
 
-def _not_held(w: dict, f: SimpleNamespace) -> None:
-    if w["lender"]:
-        w.update(k4="Not asked of a lender", l4="Money lent out is its trade. Loans that go bad: we do not have that figure yet.", h9="Of a lender this is another question.",
-                 s9="Money lent out is its trade, so money in and out says nothing. How many of its loans go bad: we do not have that figure yet.", agcash="Not for a lender")
+# whose money is not asked about: (the short answer, the line under it, the heading, the words under that)
+TRADE = {
+    "a lender": ("Not asked of a lender", "Money lent out is its trade.", "Of a lender this is another question.", "Money lent out is its trade, so money in and out says nothing."),
+    "an insurer": ("Not asked of an insurer", "Its customers\u2019 premiums pass through its accounts.", "Of an insurer this is another question.",
+                   "Its customers\u2019 premiums come in and wait there for their claims, so money in and out says nothing of its own."),
+    "a holding company": ("Not asked of a holding company", "It lives on what it owns of other companies.", "Of a holding company this is another question.",
+                          "It lives on what it owns of other companies; buying and selling that is its trade, so money in and out says little."),
+    "passes": ("Not asked of it", "Its customers\u2019 money passes through its accounts.", "Of this company it is another question.",
+               "Its customers\u2019 money passes through its accounts, so money in and out says nothing of its own."),
+}
+BAD = " Loans that go bad: we do not have that figure yet."
+PARTS = [(1 / 10, "a tenth"), (1 / 8, "an eighth"), (1 / 7, "a seventh"), (1 / 6, "a sixth"), (1 / 5, "a fifth"), (1 / 4, "a quarter"), (1 / 3, "a third"), (2 / 5, "two fifths"),
+         (1 / 2, "half"), (3 / 5, "three fifths"), (2 / 3, "two thirds"), (3 / 4, "three quarters"), (4 / 5, "four fifths"), (9 / 10, "nine tenths")]
+LEVEL = .05         # a change of loans under this part is "about as much"
+
+
+def cr(v: float) -> str:
+    """Crores of a yearly table, which has them whole; without a sign."""
+    return f"{RS}{inr(v)}{CR}"
+
+
+def period(m: dict) -> str:
+    if m["months"] != 12:
+        return f"{m['months']} months to {month(m['to'])}"
+    return f"{'The year' if m['n'] == 1 else cap(number(m['n'])) + ' years'} to {month(m['to'])}"
+
+
+def part_of(v: float) -> str:
+    return min(PARTS, key=lambda p: abs(p[0] - v))[1]
+
+
+def _no_money(w: dict, f: SimpleNamespace) -> None:
+    """The company is on no page we read, or its page has no such table."""
+    if f.stored:
+        w.update(k4="We do not have it", l4="Its money in and out does not stand among the accounts we read.", h9="We do not have its money in and out.",
+                 s9="What came in and what went into buildings and machines: it does not stand among the accounts we read of it.", agcash="We do not have it")
     else:
         w.update(k4=NOT_YET, l4="What came in and what went into buildings and machines: this site does not read it yet.", h9="Its money in and out is not here yet.",
                  s9="What came in, what went into buildings and machines, its loans and its money in the bank: the company files them twice a year, and this site does not read them yet.", agcash=NOT_YET)
+
+
+def _money(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - one company's money, from the answer to the folds
+    c, m = f.company, f.company["money"] if f.company else None
+    if f.trade:
+        k, l_, h, s = TRADE[f.trade]
+        bad = BAD if f.trade == "a lender" else ""
+        w.update(k4=k, l4=l_ + bad, h9=h, s9=s + (" How many of its loans go bad: we do not have that figure yet." if bad else ""), agcash="Not asked of it")
+        if c is not None:
+            _on_100(w, c)
+        return
+    if m is None:
+        _no_money(w, f)
+    else:
+        _came(w, f, m)
+    if c is not None:
+        _lenders(w, f, c)
+        _bank(w, f, c)
+        _on_100(w, c)
+    elif f.stored and w["roc"]:
+        w["rochead"], w["roc"] = "We do not have it.", "What it owns and owes does not stand among the accounts we read."
+
+
+def _bank(w: dict, f: SimpleNamespace, c: dict) -> None:
+    on = c["loans"]
+    if on:
+        w["bank"] = [[f"Loans and leases, {day(on['on'])}" + (f" {on['on'].year}" if on["on"].year != pd.Timestamp(f.day).year else ""), cr(on["now"]) if on["now"] >= .5 else "none"],
+                     ["In the bank", "we do not have it"]] + ([["In investments", cr(on["investments"])]] if on["investments"] else [])
+
+
+def _on_100(w: dict, c: dict) -> None:
+    """What each \u20b9100 in the business earned: not said of a lender, an insurer or a holding company (their `roc` is empty)."""
+    e = c["earned"] if w["roc"] else None
+    if e:
+        at = f"in {'the year' if e['months'] == 12 else str(e['months']) + ' months'} to {month(e['to'])}"
+        v = f"{RS}{round(abs(e['of']))}"
+        if e["of"] <= -.5:
+            w["roc"], w["rochead"] = f"<b>It lost {v} on each {RS}100 {at},</b> before interest and tax.", f"It lost {v} {at}."
+        else:
+            v = v if e["of"] >= .5 else "Nothing"
+            w["roc"] = f"<b>{v} {at},</b> before interest and tax." + (" New money lowers it until it works." if e["raised"] else "")
+            w["rochead"] = f"{v} {at}."
+    elif w["roc"]:
+        w["rochead"], w["roc"] = "We do not have it.", "What it owns and owes does not stand among the accounts we read of it for a whole year."
+
+
+def _came(w: dict, f: SimpleNamespace, m: dict) -> None:       # noqa: C901, PLR0912 - every side of one comparison
+    came, spent, brought, when = m["came"], m["spent"], m["brought"], period(m)
+    over = {1: "in the year" if m["months"] == 12 else f"in {m['months']} months"}.get(m["n"], f"over {number(m['n'])} years")
+    used = came < .5
+    first = f"{cr(came)} came in" if not used else f"Its business used up {cr(came)}" if came <= -.5 else "Nothing came in"
+    if spent is None:
+        w["k4"], w["l4"] = f"{cr(came)} came in" if not used else "More goes out than in", f"{first} {over}. What went into buildings and machines: we do not have it."
+        w["h9"], w["s9"] = f"{first}.", f"{when}. What went into buildings and machines: we do not have it."
+    else:
+        bought = f"{RS + inr(spent) + CR + ' more' if used else inr(spent)} went into buildings and machines" if spent >= .5 else "it sold more buildings and machines than it bought" if spent <= -.5 else "nothing went into buildings and machines"
+        costly = not used and spent < came and m["interest"] is not None and m["interest"] >= COSTLY * came
+        w["l4"] = f"{first} {over}{';' if used else ','} {bought}{f'; its interest was {inr(m['interest'])}' if costly else ''}."
+        w["h9"] = f"{first}. {cap(bought)}."
+        rest, need = came - spent, (spent + (m["interest"] if costly else 0)) / came if not used else None
+        also = " and its interest" if costly else ""
+        w["k4"] = "More goes out than in" if used or spent >= 2 * came else "It spent more than came in" if spent > 1.02 * came else "Too little came in for its interest" if costly and need > 1.02 else \
+            f"It needs all of it for itself{also}" if need > .95 else "It needs nothing for itself" if spent < .5 and not costly else "It needs very little for itself" if need < .075 else f"It needs {part_of(need)} for itself{also}"
+        say = []
+        if not used and 1.02 * came < spent < 2 * came:
+            say.append("It spent more than came in; a company that is building can.")
+        if used and spent <= -.5:
+            say.append(f"Selling them brought {cr(spent)}.")
+        if brought is not None:
+            if used or rest <= .02 * came:
+                say.append(f"Lenders and new shares brought {cr(brought)}." if brought >= .5 else f"{cr(brought)} went to owners and lenders." if used and rest > -brought else
+                           "The difference came out of what it had." if used or rest < -.02 * came else "")
+            elif brought >= .5:
+                say.append(f"The rest, and {cr(brought)} from lenders and new shares, it kept, or put into investments and other companies." if m["show_brought"]
+                           else "The rest it kept, or put into investments and other companies.")
+            elif -brought > 1.05 * rest:
+                say.append(f"All the rest, and {cr(-brought - rest)} more, went to owners and lenders.")
+            elif -brought >= .95 * rest:
+                say.append("The rest went to owners and lenders.")
+            elif -brought < .02 * rest:
+                say.append("The rest it kept, or put into investments and other companies.")
+            else:
+                say.append(f"Of the rest, {cr(brought)} went to owners and lenders; {cr(rest + brought)} it kept, or put into investments and other companies.")
+        if not used and m["last"] <= -.5 and m["n"] > 1:
+            say.append(f"In the last of these years the business itself used up {cr(m['last'])}.")
+        w["s9"] = " ".join(x for x in [f"{when}.", *say] if x)
+    left = [d for d in f.parted if d > m["from"]]
+    if left:
+        w["s9"] += f" The part that left in {month(left[-1])} is counted in until then."
+    n = len(m["each"])
+    w["cashhead"] = f"{cap(number(n))} {'years' if n > 1 else 'year'}, to {month(m['to'])}." if all(r[0].startswith("year") for r in m["each"]) else f"To {month(m['to'])}; not every year has twelve months."
+    w["agcash"] = f"{'Years' if m['months'] == 12 else 'Accounts'} to {month(m['to'])}; we do not have the half year after"
+
+
+def _lenders(w: dict, f: SimpleNamespace, c: dict) -> None:
+    """What its lenders took, and how its loans went."""
+    t, on = c["took"], c["loans"]
+    say = []
+    if t:
+        at = f"in the {'twelve months' if t['twelve'] else 'year'} to {month(t['to'])}"
+        cost = cr(t["interest"])
+        if t["interest"] < .5 and on and on["now"] < .5:
+            say.append("<b>It has no loans,</b> and nothing is owed on leases.")
+            w["lendhead"] = "It has no loans."
+        elif t["interest"] < .5:
+            say.append(f"<b>Its lenders took less than {RS}1{CR}</b> {at}.")
+            w["lendhead"] = f"Less than {RS}1{CR} {at}."
+        elif t["alone"] and (t["of"] is None or t["of"] >= 100):
+            say.append(f"<b>Without its other income it did not earn its interest</b> of {cost}, {at}.")
+            w["lendhead"] = "Its business did not earn its interest."
+        elif t["of"] is None:
+            say.append(f"<b>It did not earn its interest:</b> {at} it lost {cr(t['base'])} before interest and tax, and its interest was {cost}." if t["base"] <= -.5 else
+                       f"<b>It did not earn its interest:</b> {at} it earned nothing before interest and tax, and its interest was {cost}.")
+            w["lendhead"] = "It did not earn its interest."
+        elif t["of"] >= 100:
+            say.append(f"<b>Its interest was more than it earned</b> {at}: {cost}, against {cr(t['base'])} before interest and tax.")
+            w["lendhead"] = "Its interest was more than it earned."
+        else:
+            v, small = round(t["of"]), t["of"] < 1
+            say.append(f"<b>Of each {RS}100 {'its business' if t['alone'] else 'it'} earned</b> before interest and tax{', without other income' if t['alone'] else ''}, {'less than 1' if small else v} went to its lenders.")
+            w["lendhead"] = f"{'Less than ' + RS + '1' if small else RS + str(v)} {at}."
+    if on and w["lendhead"] != "It has no loans.":
+        now, was = on["now"], on["was"]
+        ago = None if was is None else "six months" if on["months"] <= 7 else "a year" if on["months"] >= 11 else f"{number(on['months'])} months"
+        if now < .5:
+            say.append("It has no loans." if not was or was < .5 else f"It has no loans; {ago} before {cr(was)}.")
+        elif was is None:
+            say.append(f"Loans, with leases: {cr(now)}.")
+        elif was < .5:
+            say.append(f"Loans, with leases: {cr(now)}; {ago} before it had none.")
+        elif abs(now / was - 1) < LEVEL or abs(now - was) < 1.5:
+            say.append(f"Loans, with leases: {cr(now)}, about as much as {ago} before.")
+        else:
+            say.append(f"Loans, with leases, {'rose' if now > was else 'fell'} from {RS}{inr(was)} to {inr(now)}{CR} in {ago}.")
+        if was is not None and any(on["was_on"] < d <= on["on"] for d in f.parted):
+            say.append("A part of it left the company in between.")
+    w["lend"] = " ".join(say)
+
+
+# ── who holds it ──────────────────────────────────────────────────────────────
+
+def _of100(v: float, other: float | None = None) -> str:
+    """Of 100 shares, whole; with a decimal where two unlike parts would read the same. A half goes up, as in the picture."""
+    same = other is not None and int(v + .5) == int(other + .5) and abs(v - other) >= .5
+    return f"{v:.1f}" if same else f"{int(v + .5)}" if v >= .5 or v == 0 else "less than 1"
+
+
+def _went(who: str, now: float, was: float) -> str:
+    return f"{who} from {_of100(was, now)} to {_of100(now, was)}"
+
+
+def _size(v: float, was: float) -> tuple[str, str]:
+    """A part against the one of before: said of the first owner, and of the second behind him."""
+    return ("as large a part as", "as large a one") if abs(v - was) < 1 else ("a larger part than", "a larger one") if v > was else ("a smaller part than", "a smaller one")
+
+
+def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - with founders and without, with the number of shares and without
+    x = f.company["owners"] if f.company else None
+    if x is None:
+        w["h11"], w["agown"] = ("We do not have who holds it.", "We do not have it") if f.stored else ("Who holds it is not here yet.", NOT_YET)
+        w["s11"] = "Its owners do not stand among the tables we read of it." if f.stored else "Founders, foreign holders and Indian funds: the company files their shares every quarter, and this site does not read them yet."
+        w["_who"] = "Who holds it: we do not have it." if f.stored else "Who holds it is not here yet."
+        return
+    (p1, fo1, in1, _), on = x["now"]["of"], x["now"]["on"]
+    p0, fo0, in0 = x["was"]["of"][:3] if x["was"] else (None, None, None)
+    ago = "a year ago" if x["year"] else f"in {month(x['was']['on'])}" if x["was"] else None
+    say, many = [], f.many
+    if p1:
+        head = f"The founders hold {_of100(p1, p0)} of 100 shares"
+        if p0 is None:
+            head += "."
+            say.append(f"This is the first count we have, of {day(on)}.")
+        elif abs(p1 - p0) < .5:
+            head += f", as {ago}."
+        else:
+            head += f", {ago} {_of100(p0, p1)}." if p0 else f", {ago} none."
+        w["_who"] = head
+        if many and p0:
+            n1, n0 = many[-1] * p1 / 100, many[x["each"].index(x["was"])] * p0 / 100
+            less = p1 - p0 <= -.5
+            if abs(n1 / n0 - 1) < .01:
+                head = f"The founders hold as many shares as {ago}" + (", but a smaller part." if less else ".")
+            elif n1 > n0:
+                head = f"The founders hold more shares than {ago}" + (", but a smaller part." if less else ".")
+            else:
+                head = f"The founders hold fewer shares than {ago}."
+            w["_who"] = head
+            two = lambda v: inr(v, 2 if many[-1] <= 100 else 0)  # noqa: E731
+            say.append(f"{two(n1)} crore shares" + (f", {ago} {two(n0)}" if abs(n1 / n0 - 1) >= .01 else "") + (f"; their part went from {_of100(p0, p1)} to {_of100(p1, p0)} of 100." if abs(p1 - p0) >= .5 else "."))
+        elif p0 and p1 - p0 <= -.5:
+            say.append("That alone is no sign of a sale: new shares make their part smaller too.")
+    elif None not in (fo0, in0, fo1, in1):
+        a, b = _size(fo1, fo0), _size(in1, in0)
+        head = f"Foreign holders and Indian funds each own {a[0]} {ago}." if a == b else f"Foreign holders own {a[0]} {ago}, Indian funds {b[1]}."
+        w["_who"] = "No founder controls it."
+    else:
+        head, w["_who"] = "No founder controls it.", "No founder controls it."
+    if None not in (fo1, in1):
+        if None in (fo0, in0):
+            say.append(f"Foreign holders have {_of100(fo1)} of 100 shares, Indian funds and insurers {_of100(in1)}.")
+        elif abs(fo1 - fo0) < 1 and abs(in1 - in0) < 1:
+            say.append(f"Foreign holders have {_of100(fo1)} of 100 shares, Indian funds and insurers {_of100(in1)}, much as {ago}.")
+        elif abs(in1 - in0) < 1:
+            say.append(f"Foreign holders went from {_of100(fo0, fo1)} to {_of100(fo1, fo0)} of 100 shares; Indian funds and insurers have {_of100(in1)}, much as {ago}.")
+        elif abs(fo1 - fo0) < 1:
+            say.append(f"Indian funds and insurers went from {_of100(in0, in1)} to {_of100(in1, in0)} of 100 shares; foreign holders have {_of100(fo1)}, much as {ago}.")
+        else:
+            say.append(f"Of 100 shares, {_went('foreign holders went', fo1, fo0)}, {_went('Indian funds and insurers', in1, in0)}.")
+    state = x["now"]["government"]
+    if state is not None and state >= 5:
+        say.append(f"The Government holds {_of100(state)} of 100, counted here with all others.")
+    if not p1 and head != "No founder controls it.":
+        say.append("No founder controls it.")
+    w["h11"], w["s11"] = head, " ".join(say)
+    on_loans = f.company["loans"]["on"] if f.company["loans"] and not f.trade else None
+    w["agown"] = day(on, True) if on_loans == on else f"Owners: {day(on, True)}" + (f"; loans: {day(on_loans, True)}" if on_loans is not None else "")
+
+
+def _sold(w: dict, f: SimpleNamespace) -> None:
     use, before = f.d["use"]
     use_ = f"{crore(use)} is traded on a usual day" if use is not None else ""
     w["k5"] = f"{crore(use)} a day" if use is not None else NOT_YET
-    w["l5"] = ("is traded. " if use is not None else "What is traded on a day: we have it for the shares of our lists. ") + "Who holds it is not here yet."
-    w["h11"] = "Who holds it is not here yet."
-    w["s11"] = "Founders, foreign holders and Indian funds: the company files their shares every quarter, and this site does not read them yet."
-    w["agown"] = NOT_YET
+    w["l5"] = ("is traded. " if use is not None else "What is traded on a day: we have it for the shares of our lists. ") + w.pop("_who")
     if use is None:
         w["h12"], w["s12"] = "Whether it can be sold cannot be said.", "What is traded on a day: we have it for the shares of our three lists."
     else:
