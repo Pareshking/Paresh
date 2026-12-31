@@ -32,6 +32,8 @@ Choose (search, fold, own numbers) · changed, not run (a chip for each, Apply, 
 - One change shows our own day and the average of five days in separate rows, as the page counts them.
 - Another number of shares moves the place of sale, 4.5 times, as tested. Costs do not count as a try.
 
+**Answered, 31 December 2026:** Best mix's past result is shown, with the warning "Chosen after seeing these same years, so its past result flatters it" (user: "yes, show Best mix's past result with the warning"). On the approved page itself it stays kept back; only the reader's own test shows it. `?mix=hide` goes at the build.
+
 ## For the owner
 1. **Best mix:** its past result with the warning (now), or kept back as on the approved page (`?mix=hide`)?
 2. Nifty Next 50: keep it as an eighth list?

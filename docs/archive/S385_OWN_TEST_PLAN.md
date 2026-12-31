@@ -56,3 +56,5 @@ differ from those at saving.
   counts the reader's own tries and says so beside every result.
 - **The times in step 5 are targets.** Our own trial went from 27.3 to 10.5 seconds on a test machine; the live site is slower.
 - **"Any setting" is the approved list,** not every idea: a rule that is not on it needs its own request.
+
+**31 December 2026, about 09:40 IST:** drawn and shown to the user; "yes, show Best mix's past result with the warning". Drawing and checks: [notes](S353_PAGES/parts_s385/notes.md).
