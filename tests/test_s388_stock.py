@@ -145,7 +145,7 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
 def test_the_rule_line_in_each_state(k, has):
     w, r = said(**k)
     assert has in w["rule"] and w["rule"].count("<b>") == w["rule"].count("</b>") and (r is None) == (k.get("lists") == [])
-    assert ("nobook" in w) == (r is not None and r["sell"] is None)
+    assert ("nobook" in w) == (r is not None and r["sell"] is None) and (w.get("rulehead") == "None looks at it.") == (r is None)
 
 
 @pytest.mark.parametrize(("k", "key", "is_"), [

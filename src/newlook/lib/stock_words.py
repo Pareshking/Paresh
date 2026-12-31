@@ -248,14 +248,16 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}."
         w["norules"] = f"The rules look only at the shares of our three lists. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        w["rulehead"] = "One: it left its list, so it is sold."
         return None
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["rule"] = f"<b>Whether the rule holds it is not known just now:</b> {number(len(f.unread))} of our three lists could not be read, and {n} may be on {'it' if len(f.unread) == 1 else 'one of them'}."
         w["norules"] = "The list it may be on could not be read just now, so its rules are not shown."
+        w["rulehead"] = "Not known just now."
         return None
     if not f.lists:
         w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b> it buys only from its three lists, and {n} is on none of them."
-        w["norules"] = "The rules look only at the shares of our three lists; it is on none."
+        w["norules"], w["rulehead"] = "The rules look only at the shares of our three lists; it is on none.", "None looks at it."
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
     r, c = one["at"], p["close"]
@@ -322,7 +324,7 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         w["notranked"], w["madehead"] = "The list it may be on could not be read just now.", "Not known just now."
         return
     if not f.lists:
-        out = " We rank only shares on a list, so it has no score and no rank." + (" Its price and its results here are its own." if f.price else "")
+        out = " We rank only shares on a list, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
         w["h5"], w["s5"] = "It has no place: it is on none of our lists.", out.strip()
         w["notranked"], w["madehead"] = "It is on none of our lists, so it has no score and no rank.", "Not ranked."
         return
