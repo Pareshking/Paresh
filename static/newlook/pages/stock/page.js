@@ -126,10 +126,10 @@ const sm=v=>v==null?NA:Math.abs(v)<1||Math.abs(v)%1===.5?tp1(v):wp(v);
 /* a held share: the rules that sell it at this close, or how far away the nearest price is. Three rules, each looked at: 20% under the high, both averages, past 90th */
 function selling(){
   const d=D(),e=d.px.at(-1),c=e?.[1],wk=d.week.at(-1),both=e&&e[2]!=null&&e[3]!=null&&c<Math.min(e[2],e[3]),out=[];if(e?.[6]==null)return null;
-  if(Wd().offlist)out.push('<b>It left the index:</b> the rule sells it at its next check');
+  if(Wd().offlist)return{out:['<b>It left the list:</b> '+Wd().goes],gap:0};
   if(c<.8*d.hi[0])out.push(`<b>${un((1-c/d.hi[0])*100,0)}</b> below its high; the rule sells at 20%`);
-  if(both)out.push('<b>Below both its averages:</b> the rule sells it at its next check');
-  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass:</b> past 90th the rule sells it at its next check`);
+  if(both)out.push('<b>Below both its averages:</b> '+Wd().goes);
+  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass:</b> past 90th ${Wd().goes}`);
   return{out,gap:(1-e[6]/c)*100}}
 /* share, sector, market over the periods it has */
 function three(){
@@ -149,7 +149,7 @@ function place(){
   const few=N<30,mxp=few?Math.max(40,...p.map(r=>r[1]||0)):Math.max(...p.map(r=>r[1]||0),100),C=CO(),st=Wd().stuck;
   frame($('#c-place'),{n:N,read:'Read its place week by week',label:'Its place among the shares that pass, week by week, first at the top',
     tip:i=>({h:day(p[i][0],{y:1}),r:p[i][1]==null?[['','no place:',p[i][3]]]:[[C,ord(p[i][1]),`of ${p[i][2]} that pass`]]}),
-    how:`higher is better${p.some(q=>q[1]==null)?'; grey, the weeks it '+(Wd().offlist?'did not pass, and the last, out of the index':'did not pass'):''}. Counted afterwards with today’s rule${few?'; we have its lists only since '+MON[+p[0][0].slice(5,7)-1]:''}.`,
+    how:`higher is better${p.some(q=>q[1]==null)?'; grey, the weeks it did not pass':''}. Counted afterwards with today’s rule${few?'; we have its lists only since '+MON[+p[0][0].slice(5,7)-1]:''}.`,
     table:{head:['Week to','Place','Of those that pass'],rows:p.slice().reverse().map((r,i)=>[day(r[0],{y:1}),r[1]==null?'none: '+r[3]:ord(r[1]),r[2]])},
     draw(w,g){const h=w<600?256:360,top=22,bot=h-28,L=g+38,Rr=w-g-46,y=v=>top+(Math.sqrt(v)-1)/(Math.sqrt(mxp*1.05)-1)*(bot-top),x=i=>L+i/(N-1)*(Rr-L);let s='';
       (few?[1,10,20,40]:[1,20,50,90,150,200].filter(v=>v<=mxp)).forEach(v=>{const t=v===20||v===90;s+=t?H(L,Rr,y(v),'lvl'):H(L,Rr,y(v));s+=T(L-7,y(v)+5,ord(v),t?'n':'','end')});
@@ -425,12 +425,12 @@ const SECID={healthcare:'healthcare',automobiles:'automobile-and-auto-components
 function wayOut(){
   const l=LISTIN(),q=LISTQ[l],sec=Wd().sec1,file=a=>(a.dataset.file??=a.getAttribute('href').split(/[?#]/)[0]);
   $$('#menu a').forEach(a=>{const f=file(a);a.href=f+(/dashboard/.test(f)?DASHQ[l]:/actions|screener|portfolio/.test(f)?q:'')});
-  $('#toplan').href=file($('#toplan'))+q+'#tonight';$('#toall').href=file($('#toall'))+q;$('#tosec').href=file($('#tosec'))+'#'+(SECID[sec]?'s-'+SECID[sec]:'list');
+  $('#toplan').href=file($('#toplan'))+(LISTQ[META.plan==='tm'?'':META.plan]??q)+'#tonight';$('#toall').href=file($('#toall'))+q;$('#tosec').href=file($('#tosec'))+'#'+(SECID[sec]?'s-'+SECID[sec]:'list');
   put('seclinks',`<a href="screener${q?q+'&':'?'}sector=${encodeURIComponent(SECT[sec]||cap(sec))}">All of ${sec}, on the Screener <svg class="ic"><use href="#i-right"/></svg></a>`);
   const b=$('#backto'),m=$$('#menu a').find(x=>x.textContent===$('span',b).textContent);if(m)b.href=m.getAttribute('href')}
 /* the sector's name in the Screener's address */
 const SECT={'everyday goods':'Everyday goods','oil and gas':'Oil and gas','capital goods':'Capital goods'};
-const NAMES=['band','h1','intro','rule','k1','k2','k3','k4','k5','l1','l2','l3','l4','l5','h1a','s1','spanall','h3','s3','h5','s5','lasts','back','backhead','h2','s2','h6','s6','rdhead','roc','rochead','h8','s8','h8b','s8b','small','divi','h9','s9','lend','lendhead','cashhead','h11','s11','h12','s12','t1','twice'];
+const NAMES=['band','h1','intro','rule','k1','k2','k3','k4','k5','l1','l2','l3','l4','l5','h1a','s1','spanall','h3','s3','h5','s5','lasts','back','backhead','h2','s2','h6','s6','rdhead','rdnot','roc','rochead','h8','s8','h8b','s8b','small','divi','h9','s9','lend','lendhead','cashhead','h11','s11','h12','s12','t1','twice'];
 const CHECKED='Figures before March 2026 are not yet checked against annual reports.',WHY='We have no data on news or orders',PLEDGED='We have no data on pledged shares.';
 const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>({mid:MIDDLE[co]?.[1],})[k]??m);
 const askNo=(n,q)=>`<span class="ask-no"><i>${n}</i>${q} </span>`;

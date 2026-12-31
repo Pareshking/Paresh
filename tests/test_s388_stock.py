@@ -1,6 +1,7 @@
 """S388: the stock page's figures, begun: which share an address means, its closes joined from two files, its price against its own ordinary days. Made-up shares."""
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -73,7 +74,7 @@ def share(**k):
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
-           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[])
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[])
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -135,6 +136,35 @@ def test_the_rule_line_in_each_state(k, has):
 ])
 def test_a_sentence_and_its_opposites(k, key, is_):
     assert said(**k)[0][key] == is_
+
+
+def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
+    """On 30 December 2026 eleven of the twenty smaller companies the test held had come into the Nifty 1000: ranked there, held by the other rule."""
+    x = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": "sell"}
+    w, r = said(list__held=False, left=[x])
+    assert w["rule"] == "<b>The rule for the 464 smaller companies</b> (on paper, no real money) <b>has held it since 2 November</b>, from \u20b9100: +12%. It is no longer one of the smaller companies: the rule sells it at the close of 31 December. The rule for the Nifty Total Market does not hold it."
+    assert w["offlist"] and w["goes"].endswith("31 December") and r["sell"] == [["No longer one of the smaller companies", "\u2013", "the rule sells it at the close of 31 December"]] and "nobook" not in w
+    w, r = said(lists=[], left=[x | {"k": "tm", "plan": None}], decided=False)
+    assert r is None and "It is no longer in the Nifty Total Market: at its check on 28 January the rule sells it." in w["rule"] and w["goes"] == "the rule sells it at its next check"
+    w, _ = said(left=[x])
+    assert w["rule"].startswith("<b>The rule</b>") and not w["offlist"] and w["rule"].endswith("The rule for the 464 smaller companies holds it too; it is no longer one of the smaller companies, so the rule sells it at the close of 31 December.")
+
+
+def test_a_share_two_rules_hold():
+    n1000 = share().lists[0] | {"k": "n1000", "of": 1000, "since": "2026-12-01"}
+    f = lambda a, b: share(lists=[share().lists[0] | {"plan": a}, n1000 | {"plan": b}])  # noqa: E731
+    end = lambda a, b: stock_words.words(f(a, b))[0]["rule"].split("The rule for the Nifty 1000 ")[1]  # noqa: E731
+    assert end(None, None) == "holds it too, since 1 December." and end("sell", "sell") == "holds it too, since 1 December, and sells it too." and end(None, "sell") == "holds it too, since 1 December, and sells it at the close of 31 December."
+
+
+def test_every_place_for_a_sentence_is_filled():
+    """`rdnot`, why the days of the results are not here, had a place and no sentence in it."""
+    from src.newlook.pages import STATIC
+    html, js = ((STATIC / "pages" / "stock" / n).read_text(encoding="utf-8") for n in ("page.html", "page.js"))
+    names = set(re.search(r"const NAMES=\[(.*?)\]", js).group(1).replace("'", "").split(","))
+    asked = set(re.findall(r'data-t="(\w+)"', html))
+    assert not {n for n in asked - names if f"put('{n}'" not in js and f"['{n}'," not in js}
+    assert not names - asked - {"twice"}
 
 
 def test_a_name_from_outside_is_made_safe_and_what_is_not_held_says_so():

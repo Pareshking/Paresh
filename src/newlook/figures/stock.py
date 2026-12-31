@@ -219,6 +219,19 @@ def place(g: Ground, s: str) -> dict:
     return out
 
 
+def outgrown(g: Ground, s: str, decided: bool) -> list[dict]:
+    """The lists whose record holds the share though it is not ranked in them any more: a smaller company that has come into the Nifty 1000, or one that left
+    its index. The rule looks only at its own list, so it sells such a share at the next check."""
+    out = []
+    for k, y in g.have.items():
+        t = y.series.table
+        if s in g.order[SHORT[k]] or s not in set(t["Symbol"]):
+            continue
+        b = t.set_index("Symbol").loc[s]
+        out.append({"k": SHORT[k], "of": len(y.ranking), "held": True, "since": iso(b["Entry Date"]), "bought": [num(b["Entry Price"], 2), num(b["Return since Entry %"])], "plan": _planned(y, s) if decided else None})
+    return out
+
+
 # ── results ───────────────────────────────────────────────────────────────────
 
 def results(g: Ground, s: str) -> dict:
@@ -531,7 +544,9 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     whole = bool(len(p)) and first is not None and pd.notna(first) and abs((p.index[0] - first).days) <= 12
     new = whole and len(p) < 250
     at = place(g, s) if ranked else {"lists": [], "sec": [sec, None, None, None], "fails": [], "value": None}
-    held = [x for x in at["lists"] if x["held"]]
+    check, fill = next_check(day)
+    out = outgrown(g, s, fill is not None)
+    held = [x for x in at["lists"] if x["held"]] + out
     q, y, about = quarters_of(g, s)
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:
@@ -556,7 +571,6 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         _placed(g, s, at, d)
     day_end = pd.Timestamp(q[-1]["e"]) if q else None
     rep, nxt = meetings(g, w["code"], day_end)
-    check, fill = next_check(day)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:
         _at_check(ty[next(n for n, v in SHORT.items() if v == x["k"])], s, x, fill is not None)
@@ -571,7 +585,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     size = at.get("size")
     levels = [v for c in ("NSE_Basic_Industry", "NSE_Industry") if (v := g.fine.get(c, {}).get(s))]
     f = stock_words.SimpleNamespace(
-        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
+        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stands=stands,
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
@@ -586,7 +600,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     return base | {
         "DATA": {s: d}, "W": {s: words}, "HUNDRED": {s: f.hundred} if f.hundred else {}, "PAID": {s: paid_} if paid_.get("t") else {}, "MONEY": {},
         "MIDDLE": {s: [stock_words.middle_of(sec, "company"), mid, ""]} if mid else {}, "RULES": {s: rules},
-        "META": {"check": iso(check), "checks": stock_words.day(check), "ttm": stock_words.month(q[-1]["e"]) if q else None, "lists": lists, "main": at["lists"][0]["k"] if at["lists"] else None, "twice": third, "since": g.studies.get("since"),
+        "META": {"check": iso(check), "checks": stock_words.day(check), "ttm": stock_words.month(q[-1]["e"]) if q else None, "lists": lists, "main": at["lists"][0]["k"] if at["lists"] else None, "plan": held[0]["k"] if held else None, "twice": third, "since": g.studies.get("since"),
                  "new_rules": bool(day >= pd.Timestamp("2026-12-30")), "limited": bool(limited)}}
 
 
@@ -653,12 +667,16 @@ def _at_check(y: systems.System, s: str, x: dict, decided: bool) -> None:
     c, high = float(t["CMP"]), pd.to_numeric(t.get("52W High"), errors="coerce")
     e5, e2 = ((c / (1 + float(t[k]) / 100)) if pd.notna(t.get(k)) else None for k in ("% 50 EMA", "% 200 EMA"))
     x["at"] = {"high": num(y.rules.high_pct * high, 2) if high == high else None, "averages": num(min(v for v in (e5, e2) if v), 2) if e5 or e2 else None, "e50": num(e5, 2), "e200": num(e2, 2)}
-    x["buffer"], x["plan"] = int(y.rules.buffer_n), None
-    if decided:
-        try:
-            x["plan"] = "sell" if s in set(y.plan.sells) else "buy" if s in set(y.plan.buys) else None
-        except Exception:  # noqa: BLE001 - the sentence then speaks of the next check only
-            logger.exception("New look: the plan of the %s list could not be read for the stock page.", y.system)
+    x["buffer"], x["plan"] = int(y.rules.buffer_n), _planned(y, s) if decided else None
+
+
+def _planned(y: systems.System, s: str) -> str | None:
+    """What the plan of the check made at these closes does with the share."""
+    try:
+        return "sell" if s in set(y.plan.sells) else "buy" if s in set(y.plan.buys) else None
+    except Exception:  # noqa: BLE001 - the sentence then speaks of the next check only
+        logger.exception("New look: the plan of the %s list could not be read for the stock page.", y.system)
+        return None
 
 
 # ── kept for the day ──────────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 PAPER = "(on paper, no real money)"
 LIST = {"tm": "", "n1000": " for the Nifty 1000", "small": " for the {n} smaller companies"}
+LEFT = {"tm": "in the Nifty Total Market", "n1000": "in the Nifty 1000", "small": "one of the smaller companies"}
 OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies"}
 # a sector's name before "company"; the others stand behind it: "the middle company of everyday goods"
 BEFORE = {"Healthcare": "healthcare", "Finance": "financial", "Technology": "technology", "Telecom": "telecom", "Chemicals": "chemicals", "Power": "power",
@@ -229,8 +230,27 @@ def _t(one: dict) -> str:
     return f"<b>The rule{LIST[one['k']].format(n=one['of'])}</b> {PAPER} "
 
 
+def _held(x: dict, day_: str) -> str:
+    """Which rule holds it, since when and what it has made of it."""
+    gain = x["bought"][1] if x.get("bought") else None
+    return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
+        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}. " if gain is not None else ". ")
+
+
+def _goes(x: dict, f: SimpleNamespace) -> str:
+    """When the rule sells a share that is not on its list any more."""
+    return f"the rule sells it at the close of {day(f.fill)}" if x["plan"] == "sell" else f"at its check on {day(f.check)} the rule sells it"
+
+
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
     p, check = f.price, day(f.check)
+    at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check"
+    w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
+    if not f.lists and f.left:
+        x = f.left[0]
+        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}."
+        w["norules"] = f"The rules look only at the shares of our three lists. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        return None
     if not f.lists:
         w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b> it buys only from its three lists, and {n} is on none of them."
         w["norules"] = "The rules look only at the shares of our three lists; it is on none."
@@ -243,9 +263,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     too_new = p["sessions"] < 126
     at_check = f.decided and one["plan"]
     if one["held"]:
-        gain = one["bought"][1] if one.get("bought") else None
-        head = _t(one) + f"<b>has held it since {day(one['since'], pd.Timestamp(one['since']).year != pd.Timestamp(f.day).year)}</b>" + \
-            (f", from {entry(one['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}. " if gain is not None else ". ")
+        head = _held(one, f.day)
         crossed = [v for k, v in lines if c < v]
         if at_check == "sell":
             tail = f"At its check on {day(f.day)} it did not pass: the rule sells it at the close of {day(f.fill)}."
@@ -256,7 +274,12 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
             tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
                 f", or past <b>{nth(one['buffer'])}</b> of those that pass; {place}."
         more = [x for x in f.lists if x["held"] and x is not one]
-        w["rule"] = head + tail + "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too, since {day(x['since'])}." for x in more)
+        w["rule"] = head + tail + "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too, since {day(x['since'])}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
+            "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left)
+    elif f.left:
+        x = f.left[0]
+        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}. The rule{' for the Nifty Total Market' if one['k'] == 'tm' else LIST[one['k']].format(n=one['of'])} does not hold it" + \
+            (f" and buys it at the close of {day(f.fill)}." if at_check == "buy" else ".")
     elif too_new:
         w["rule"] = _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
     else:
@@ -280,11 +303,13 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
                 "averages": ["Below both averages, of 200 and 50 days", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else "crossed: the close is below both"]}
         sell = [[rows[k][0], line(v), rows[k][1](v)] for k, v in lines]
         sell.append([f"Past {nth(one['buffer'])} of those that pass", nth(one["buffer"]), "not among them now" if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
+    elif f.left:
+        sell = [[f"No longer {LEFT[f.left[0]['k']]}", "\u2013", _goes(f.left[0], f)]]
     dh = (1 - c / (r["high"] / .8)) * 100 if r["high"] else None
     buy = [["Above its 50-day average", line(r["e50"]) if r["e50"] else "\u2013", "it has too few sessions" if not r["e50"] else ("passes, " if "average" not in f.fails else "fails, ") + away(r["e50"])],
            ["Within 20% of its one-year high", "\u2013", f"needs 126 sessions, it has {p['sessions']}"] if dh is None or too_new else
            ["Within 20% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
-    if not one["held"]:
+    if not one["held"] and not f.left:
         w["nobook"] = "It is not held, so none of the three selling rules looks at it."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
