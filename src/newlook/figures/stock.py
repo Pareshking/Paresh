@@ -28,16 +28,41 @@ MONTHS = screener.MONTHS
 CLOSELY = pd.DateOffset(years=5)        # a point for every session of the last five years, before them one a week
 NEWS = pd.DateOffset(months=12)         # how long the page names a share's code of before
 FRESH = 60                              # fewer sessions have no ordinary day
-# what the drawing shows and the site does not hold: for each the file it needs. The page says "Not here yet" in its place.
+# What the drawing shows and the site does not hold: (the file it needs, its size and who writes it; the shape in which the page takes it). The page
+# says "Not here yet" in its place and draws the picture as soon as the figures stand in DATA (`page`), MONEY or W: static/newlook/pages/stock/page.js
+# holds every picture, tried on the drawing's figures. A job for them is S389.
 NOT_HELD = {
-    "money": "cash flow of each company, year by year (operating, plant, lenders, owners): about 1,500 companies x 3 years, 0.3 MB; no job writes it",
-    "loans": "loans, bank balance and interest at the end of each half year: 0.2 MB; no job writes it",
-    "owners": "shares held by founders, foreign holders, Indian funds and the public, quarter by quarter: 0.5 MB; no job writes it",
-    "reported": "the hour each result was filed, thirteen quarters: 0.4 MB; no job writes it (data/results_calendar.csv has the coming meetings only)",
-    "parts": "sales and profit of the parts of a business (ITC's cigarettes): by hand for each company; not planned",
-    "makes": "one plain sentence on what the company does: about 1,200 of them, by hand or drafted once and read; no file",
-    "limits": "the lowest and highest price allowed each day (NSE's sec_list, one file a day): 0.1 MB a day; no job writes it (S383's question on locked shares needs it too)",
+    "money": ("cash flow of each company, year by year (operating, plant, lenders and owners): about 1,500 companies x 3 years, 0.3 MB; no job writes it",
+              'DATA.cash: [["year to Mar 2026", came in from the business, into buildings and machines, from (+) or to (-) lenders and owners, False], ..., '
+              '["half-year April to September 2026", ..., True]] in \u20b9 crore, oldest first, the half year last. MONEY: [["Came in from the business", three years together], '
+              '["Into buildings and machines", ...], ["Lenders and new shares brought", ... where they did]]. W: h9, s9, k4, l4, cashhead, agcash'),
+    "loans": ("loans, bank balance and interest at the end of each half year, and what it owns and owes at the end of each year: 0.2 MB; no job writes it",
+              'W.bank: [["Loans", "\u20b9 312 Cr, 30 September"], ...]. DATA.y[i].lend: what lenders took of each \u20b9100 earned before interest and tax; '
+              'DATA.y[i].roc: earned on each \u20b9100 in the business. W: lend, lendhead, roc, rochead'),
+    "owners": ("shares held by founders, foreign holders, Indian funds and the public, quarter by quarter: 0.5 MB; no job writes it",
+               'DATA.own: [["Sep 2026", all shares, founders, foreign holders, Indian funds and insurers, all others (in crore shares), number of holders, '
+               'the same four in % of all]], oldest first; None where there is no such owner. W: h11, s11, l5, agown'),
+    "reported": ("the hour each result was filed, thirteen quarters: 0.4 MB; no job writes it (data/results_calendar.csv has the days of the meetings since November 2026 only)",
+                 'DATA.rd: [["2026-09", "2026-11-05 23:21", the session that answered it "2026-11-06", its change in %]], oldest first; DATA.q[i].a: the day it was filed. W: rdhead, rdnot'),
+    "parts": ("sales and profit of the parts of a business (ITC's cigarettes): by hand for each company; not planned",
+              "DATA.parts: [{part: [sales, profit before tax and interest]} of the last year, the same of the last quarter], in \u20b9 crore"),
+    "makes": ("one plain sentence on what the company does: about 1,200 of them, by hand or drafted once and read; no file",
+              'one sentence of text for each code; it goes before the size in W.intro, in the place of "NSE files it under ..."'),
+    "limits": ("the lowest and highest price allowed each day (NSE's sec_list, one file a day): 0.1 MB a day; no job writes it (S383's question on locked shares needs it too)",
+               'DATA.stuck: every day it closed at its limit, ["2026-12-28", "2026-12-29"], oldest first; W, when the last close is one of them: stuck True, band, h12, s12'),
 }
+
+
+class Later(dict):
+    """What is worked out for a list when the first share of it is asked for: the wait of a first visit is that of one list, not of three."""
+
+    def __init__(self, make):
+        super().__init__()
+        self.make = make
+
+    def __missing__(self, k):
+        self[k] = self.make(k)
+        return self[k]
 
 
 @dataclass
@@ -46,7 +71,7 @@ class Ground:
     all: everybody.Everybody
     have: dict[str, systems.System]
     px: pd.DataFrame                    # closes of the ranked shares, as the ranking reads them
-    lines: pd.DataFrame                 # the closes the record's own averages of 200 days are counted on
+    lines: dict[str, pd.DataFrame]      # list -> the closes the record's own averages of 200 days are counted on
     rupees: pd.DataFrame                # \u20b9 crore of each that changed hands, day by day
     of: dict[str, dict]                 # a ranked share's row, of the largest list it stands in
     quarters: pd.DataFrame
@@ -89,14 +114,20 @@ def ground(site: Any) -> Ground:
     by = pd.Series({s: sector[s] for s in table.index if s in main})
     middle = {k: num(price_to_profit.middle(table.loc[g.index])) if len(g) >= 8 else None for k, g in by.groupby(by)}
     pay, to = paid.payments(day, lambda s: e.shares.new_code.get(s, s))
-    lines = pd.concat([to_session(average_closes(y.deep, y.system), day) for y in have.values()], axis=1)
     from src.ui.indices_data import frames
     held = frames()
     broad = held.until(day).close["nifty_500"].dropna() if held is not None else pd.Series(dtype=float)
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
-    return Ground(e, have, px, lines.loc[:, ~lines.columns.duplicated()], shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
+    return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
-                  _keeps(q, main), names.shorts(every), broad, {k: middles(y, sector, e) for k, y in have.items()})
+                  _keeps(q, main), names.shorts(every), broad, Later(lambda k: middles(have[k], sector, e)))
+
+
+def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
+    """The closes the rule's own average of 200 days is counted on, in the largest list the share stands in: one figure on every page."""
+    k = next((k for k in everybody.LISTS if s in g.order.get(SHORT[k], ())), None)
+    x = g.lines[k] if k else None
+    return x[s][x[s].first_valid_index():] if x is not None and s in x.columns else p
 
 
 def _keeps(q: pd.DataFrame, main: set[str]) -> int | None:
@@ -173,7 +204,7 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     """The close, its change against its own ordinary days, its highs, and the line of the picture: [days since the first, close, average of 200 days, of
     50, the market's index, \u20b9 crore traded]."""
     day, market = g.all.day, g.all.index
-    own = g.lines[s][g.lines[s].first_valid_index():] if s in g.lines.columns else p     # the rule's own average where it has one: one figure on every page
+    own = averaged(g, s, p)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), p.ewm(span=50, min_periods=30).mean()
     move = (p.pct_change() * 100).dropna().tail(250)
     year = p[day - pd.DateOffset(years=1):]
@@ -617,14 +648,14 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
     m0 = index.asof(p.index[0])
     out["mk"] = num((index.asof(last) / m0 - 1) * 100, 2) if m0 == m0 else None
     if on:
-        own = g.lines[s][g.lines[s].first_valid_index():] if s in g.lines.columns else p
+        own = averaged(g, s, p)
         line, days = sells_below(p, own), [p.index[0] + pd.Timedelta(days=r[0]) for r in pr["px"]]
         out["px"] = [[*r, num(line.get(d), 2)] for r, d in zip(pr["px"], days)]
     if p.index[0] < index.index[0] - pd.Timedelta(days=30) and len(g.broad):
         out["n5"] = [num(g.broad.get(p.index[0] + pd.Timedelta(days=r[0])), 1) for r in pr["px"]]
     k = at["lists"][0]["k"] if at["lists"] else None
     long = next((n for n, v in SHORT.items() if v == k), "total_market")
-    t = g.of.get(s) if k else None
+    t, moved = g.of.get(s) if k else None, g.moved[long] if long in g.have else {}
     per = []
     for i, m in enumerate(MONTHS):
         a = p[:last - pd.DateOffset(months=m)]
@@ -636,13 +667,13 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
         mk = index.asof(a)
         ch = float(t[f"{m}M Return"]) * 100 if t else (float(p.iloc[-1]) / float(p[a]) - 1) * 100
         n = float(index.asof(last) / mk - 1) * 100 if mk == mk else None
-        mids = g.moved.get(long, {}).get(m)
+        mids = moved.get(m)
         deep = num(t[f"Max DD {m}M"], 2) if t else num(drawdown(p[a:]).min() * 100, 2)
         per.append([m, iso(a), num(ch, 3), num(n, 3), None if n is None else num(ch - n, 2), mine[4] if t else None, mine[5] if t else None, deep, *(mids["all"] if t and mids else [None, None, None])])
     out["per"] = per
-    out["first_day"] = bool(g.moved.get(long, {}).get(12, {}).get("first"))
+    out["first_day"] = bool(moved.get(12, {}).get("first"))
     by = {r[0]: r for r in per}
-    out["bars"] = [[name, by[m][1], by[m][2], (g.moved.get(long, {}).get(m) or {"sec": {}})["sec"].get(sec), by[m][3]] for m, name in SPANS if m in by]
+    out["bars"] = [[name, by[m][1], by[m][2], (moved.get(m) or {"sec": {}})["sec"].get(sec), by[m][3]] for m, name in SPANS if m in by]
     return out
 
 

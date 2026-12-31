@@ -22,7 +22,7 @@ def ground():
     shares = NS(new_code={"OLDB": "NEWB"}, old_codes={"AAAOLD": "AAA"}, others={"SIDE": "Side Ltd"}, gone=lambda last: [["LEFT", "Left Ltd"]])
     beside = pd.DataFrame({"SIDE": [5.0, 6.0]}, index=DAYS[-2:])
     all_ = NS(day=DAYS[-1], index=pd.Series(1000.0, index=DAYS), shares=shares, beside=beside, printed=pd.DataFrame(), names={"two": [{"typed": "TWIN", "into": ["AAA", "SIDE"]}]})
-    return NS(all=all_, px=px, lines=px, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}})
+    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}})
 
 
 def test_which_share_an_address_means(ground):
@@ -42,6 +42,14 @@ def test_the_older_closes_stand_in_the_newer_ones_measure(ground, monkeypatch):
     assert stock.closes_of(ground, "AAA").equals(ground.px["AAA"]) and len(stock.closes_of(ground, "SIDE")) == 2 and stock.closes_of(ground, "NOPE").empty
 
 
+def test_an_average_is_counted_for_the_list_a_share_is_asked_in(ground):
+    made = []
+    ground.lines, ground.order = stock.Later(lambda k: made.append(k) or ground.px * 2), {"tm": {"OLDB": []}, "small": {"AAA": []}}
+    p = ground.px["AAA"]
+    assert stock.averaged(ground, "AAA", p).equals(p * 2) and stock.averaged(ground, "AAA", p).equals(p * 2) and made == ["smaller_companies"]
+    assert stock.averaged(ground, "SIDE", p) is p and made == ["smaller_companies"]
+
+
 def test_the_price_against_its_own_ordinary_days(ground):
     p = ground.px["AAA"].copy()
     p.iloc[-1] = p.iloc[-2] * 1.2
@@ -58,7 +66,8 @@ def test_no_share_to_tell_apart_is_no_fault():
 
 
 def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
-    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"} and all("MB" in v or "file" in v or "by hand" in v for v in stock.NOT_HELD.values())
+    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"}
+    assert all("MB" in need or "file" in need or "by hand" in need for need, _ in stock.NOT_HELD.values()) and all("DATA." in shape or "W." in shape for _, shape in stock.NOT_HELD.values())
 
 
 # ── the sentences: one share, moved into each state the page knows ────────────
