@@ -467,8 +467,9 @@ jobs:
         continue-on-error: true
         run: |
           files=()
-          for f in price_limits.json at_limit.csv at_limit_history.parquet at_limit_study.json share_changes.csv gold.csv; do
-            if [ -f "data/$f" ]; then files+=("data/$f"); fi
+          for f in data/price_limits.json data/at_limit.csv data/at_limit_history.parquet data/at_limit_study.json \
+                   data/share_changes.csv data/gold.csv; do
+            if [ -f "$f" ]; then files+=("$f"); fi
           done
           if [ ${#files[@]} -eq 0 ]; then echo "nothing was written"; exit 0; fi
           git add "${files[@]}"
