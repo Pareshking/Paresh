@@ -1,0 +1,99 @@
+"""Every figure of ONE set of rules, worked out the same way for both: data.py calls it once for the rules from January 2027 and once for the rules until December 2026, so that a figure of one can never be a leftover of the other.
+Input: month ends (329 months of the rule and the index, %), the weekly line before and after tax, the weekly depth. No figure is typed here."""
+import numpy as np, datetime as dt
+from decimal import Decimal, ROUND_HALF_UP
+r1=lambda v:float(Decimal(repr(round(float(v),6))).quantize(Decimal('0.1'),ROUND_HALF_UP))
+D8=lambda s:dt.date.fromisoformat(s if len(s)>7 else s+'-28')
+pa=lambda x:(np.prod(1+x)**(12/len(x))-1)*100
+whole=lambda x:(np.prod(1+x)-1)*100
+months_between=lambda a,b:round((D8(b)-D8(a)).days/30.44)
+
+def falls(f,v,w,last,exact=(),th=20):
+    """from a week's end at the high to the week it was passed again; exact: falls whose three days are known from daily closes"""
+    out=[];i=0;n=len(f)
+    while i<n:
+        if f[i]<0:
+            pk=max([100]+v[:i]) if i else 100;k=i
+            while k<n and v[k]<pk:k+=1
+            seg=f[i:max(k,i+1)];m=min(seg)
+            if m<=-th: out.append([w[i-1] if i else w[0],w[i+seg.index(m)],w[k] if k<n else None,m,0])
+            i=max(k,i+1)
+        else:i+=1
+    for e in exact:
+        for r in out:
+            if r[1][:7]==e['low'][:7]: r[0],r[1],r[2],r[4]=e['peak'],e['low'],e['back'],1
+    for r in out:
+        if r[2] and r[2]>last: r[2]=last
+    return out
+
+def waits(v,w):
+    """more than twelve months without a new best lead, by week ends: from, to, months, the most of the lead that was gone, when, and whether it is still open"""
+    out=[];i=0;n=len(v)
+    while i<n:
+        j=i+1
+        while j<n and v[j]<=v[i]: j+=1
+        e=min(j,n-1);m=(dt.date.fromisoformat(w[e])-dt.date.fromisoformat(w[i])).days/30.44
+        if m>12: seg=v[i:e+1];k=int(np.argmin(seg));out.append([w[i],w[e],round(m),r1(seg[k]/v[i]*100-100),w[i+k],int(j>=n)])
+        i=j
+    return out
+
+def give(r,x,k=12,cost=.003):
+    hold=True;v=[]
+    for j in range(k,len(r)):
+        now=np.prod(1+r[j-k:j])>=np.prod(1+x[j-k:j]);c=0
+        if now!=hold: c=cost;hold=now
+        v.append((1+(r[j] if hold else x[j]))*(1-c)-1)
+    return dict(gave_up=r1(pa(np.array(v))),stayed=r1(pa(r[k:])),n=r1(pa(x[k:])))
+
+def facts(m,r,x,w,line,tax,depth,ixline,ixdepth,near,exact,last,lastk=36):
+    r=np.array(r,float)/100;x=np.array(x,float)/100;sp=lambda a,b='9999':[i for i,q in enumerate(m) if a<=q<=b];G={}
+    pair=lambda a,b='9999':[r1(pa(r[sp(a,b)])),r1(pa(x[sp(a,b)]))]
+    n=len(m);A3=m[-lastk]
+    G['pairs']=[pair(m[0]),pair('2000-01'),pair(A3)]; G['b10']=pair('2000-01','2009-12'); G['s10']=pair('2010-01')
+    G['six']=r1(whole(r[sp(m[0],'1999-12')])); G['lakh']=[round(line[-1]/100,4),round(tax[-1]/100,4)]
+    k=int(np.argmin(r)); G['worst']=[m[k],r1(r[k]*100)]
+    best=(0,0);s=None
+    for j,q in enumerate(np.append(r,1)):
+        if q<0: s=j if s is None else s
+        else:
+            if s is not None and j-s>best[1]-best[0]: best=(s,j)
+            s=None
+    G['run']=[m[best[0]],m[best[1]-1],best[1]-best[0],r1(whole(r[best[0]:best[1]]))]
+    L=(1+r)/(1+x);q=np.argsort(L);G['times']=[r1(np.prod(L)),r1(np.prod(np.delete(L,q[-30:]))),round(float(np.prod(np.delete(L,q[:30]))))]
+    G['same30']=len(set(q[-30:].tolist())&set(np.argsort(x)[-30:].tolist()))
+    G['gave']={'from':m[12],**give(r,x)}; G['ahead']=[int((r>x).sum()),n,int((r[-36:]>x[-36:]).sum())]
+    G['m12']=[r1(whole(r[-12:])),r1(whole(x[-12:]))]
+    G['bl']={a:pair(*b) for a,b in {'first half':(m[0],'2013-02'),'second half':('2013-03',),'before 2010':(m[0],'2009-12'),'since 2010':('2010-01',),'before 2020':(m[0],'2019-12'),'since 2020':('2020-01',)}.items()}
+    G['mk']=[[r1(r[c].mean()*100),r1(x[c].mean()*100),int(c.sum())] for c in (x>.02,np.abs(x)<=.02,x<-.02)]
+    mo=np.array([int(q[5:]) for q in m]); G['cal']=[[c,int((mo==c).sum()),r1(r[mo==c].mean()*100),r1(x[mo==c].mean()*100),int((r[mo==c]>x[mo==c]).sum())] for c in range(1,13)]
+    f=lambda y,g:sum(len(y[g==c])*(y[g==c].mean()-y.mean())**2 for c in range(1,13)); rng=np.random.default_rng(1); G['calp']=round(float(np.mean([f(r,rng.permutation(mo))>=f(r,mo) for _ in range(2000)]))*100)
+    down=lambda y:np.sqrt((np.minimum(y,0)**2).mean())*12**.5; sw=lambda y:y.std(ddof=1)*12**.5; dd=np.array(depth);dx=np.array(ixdepth); r2=lambda v:float(Decimal(repr(round(float(v),6))).quantize(Decimal('0.01'),ROUND_HALF_UP))
+    G['meas']=[[r1(sw(r)*100),r1(sw(x)*100)],[r2(r.mean()*12/sw(r)),r2(x.mean()*12/sw(x))],[r2(r.mean()*12/down(r)),r2(x.mean()*12/down(x))],[r2(np.cov(r,x)[0,1]/x.var(ddof=1)),1],[r1(-np.median(dd)),r1(-np.median(dx))],[r1(-dd.mean()),r1(-dx.mean())],[round((dd<=-20).mean()*100),round((dx<=-20).mean()*100)]]
+    # starts: how many months until the sum stood above its beginning for good
+    me=np.r_[1,np.cumprod(1+r)];ix=np.r_[1,np.cumprod(1+x)];lab=['1999-06']+list(m);rel=me/ix;known=lab[-37]
+    wt=lambda v,i:max([j-i for j in range(i+1,len(v)) if v[j]<v[i]*(1-1e-7)] or [0])
+    W=[[wt(me,i),wt(ix,i)] for i in range(len(lab)-1)];K=[i for i,q in enumerate(lab) if q<=known and i<len(W)]
+    G['wait']=[a for a,_ in W]; late=[i for i in K if W[i][0]>12]; runs=[];
+    for i in late:
+        if runs and i-runs[-1][-1]<=12: runs[-1].append(i) # a new spell only after twelve months without a bad start
+        else: runs.append([i])
+    a=max(K,key=lambda i:W[i][0]);b=max(K,key=lambda i:W[i][1]); G['st']={'n':len(K),'late':[len(late),sum(W[i][1]>12 for i in K)],'long':[W[a][0],W[b][1]],'lw':[lab[a],lab[b]],'spells':[sum(len(q)>1 for q in runs),sum(len(q)==1 for q in runs)],'behind':sum(wt(rel,i)>12 for i in K),'known':lab[K[-1]]}
+    G['five']=[[r1((me[i+60]/me[i])**.2*100-100),r1((ix[i+60]/ix[i])**.2*100-100)] if i+60<len(me) else [None,None] for i in range(len(lab)-1)]
+    G['roll1']=[r1(me[i]/me[i-12]*100-100) for i in range(12,len(me))]
+    G['loss']=[];G['worsty']=[]
+    for y in (1,3,5):
+        s1=[me[i+12*y]/me[i] for i in range(len(me)-12*y)];s2=[ix[i+12*y]/ix[i] for i in range(len(me)-12*y)];G['loss'].append([sum(q<1 for q in s1),sum(q<1 for q in s2),len(s1)]);G['worsty'].append(r1(min(s1)**(1/y)*100-100))
+    bs={}
+    for j in range(n-11): bs.setdefault(m[j][:4],[]).append(r1(pa(r[j:]))-r1(pa(x[j:])))
+    G['by_start']=[[int(y),round(float(np.mean(v)),1)] for y,v in bs.items()]
+    G['blocks']=[[int(lab[i][:4]),int(lab[i+60][:4]),*G['five'][i]] for i in range(0,len(me)-60,60)]
+    # strong shares near and far from the index's record; the difference with its error since 2010
+    d=(r-x)*100; nr=np.array([bool(q) for q in near]);s=np.array([q>='2010-01' for q in m]);se=lambda v:v.std(ddof=1)/len(v)**.5
+    G['gap']=[round(float(v),2) for v in d]; G['near']=[r1(d[nr].mean()),r1(d[~nr].mean()),int(nr.sum()),int((~nr).sum()),r1(d[nr&s].mean()),r1(d[~nr&s].mean()),int(abs(d[nr&s].mean()-d[~nr&s].mean())>1.96*(se(d[nr&s])**2+se(d[~nr&s])**2)**.5),int(abs(d[nr].mean()-d[~nr].mean())>1.96*(se(d[nr])**2+se(d[~nr])**2)**.5)]
+    G['either']=int(round(1.96*d[-36:].std(ddof=1)*12**.5/3**.5/5)*5)
+    G['own']=falls(depth,line,w,last,exact); G['ixown']=falls(ixdepth,ixline,w,last)
+    G['waits']=waits([a/b for a,b in zip(line,ixline)],w); G['now']=depth[-1]
+    dp=min(G['own'],key=lambda q:q[3]); G['deep']={'pct':-dp[3],'from':dp[0],'low':dp[1],'whole':dp[2],'months':months_between(dp[0],dp[2]) if dp[2] else None}
+    la=G['own'][-1]; G['lastfall']={'pct':-la[3],'from':la[0],'low':la[1],'whole':la[2],'months':months_between(la[0],la[2] or last)}
+    s10=min((q for q in G['own'] if q[0]>='2010-01-01'),key=lambda q:q[3]); G['deep10']=[-s10[3],s10[1]]
+    return __import__('json').loads(__import__('json').dumps(G,default=lambda q:q.item()))

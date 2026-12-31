@@ -1,0 +1,102 @@
+"""The second count: what every sentence and picture of ONE set of rules must say, worked out again without facts.py, without data.json and without numpy, from the raw runs (bt_step2/data2) alone.
+check_figures.py uses it twice. For the rules from January 2027 it must give the approved figures: that proves the count. For the rules until December 2026, for which no paper holds all figures, it is then the judge."""
+import json,math,os,datetime as dt
+from decimal import Decimal as De,ROUND_HALF_UP
+D=os.path.abspath(os.path.dirname(__file__)+'/../../../bt_step2/data2')+'/';J=lambda f:json.load(open(D+f+'.json'))
+rd=lambda v,k=1:str(De(repr(round(abs(v),7))).quantize(De(1).scaleb(-k),ROUND_HALF_UP))
+r0=lambda v:rd(v,0)
+MN='January February March April May June July August September October November December'.split()
+G=J('1_growth');Q=J('11_rules_until_december');P=J('2_periods')['months'];S={s['name']:s for s in J('5_sets_tries_luck')['sets']}
+X=[1.0]
+for m in P:X.append(X[-1]*(1+m[3]/100))
+LAB=['1999-06']+[m[0] for m in P]
+def count(old):
+    A=Q if old else G;me=[v/100 for v in S['Until December 2026' if old else 'Live rules']['month_ends']];N=len(me)-1;r=[me[i+1]/me[i]-1 for i in range(N)];x=[X[i+1]/X[i]-1 for i in range(N)];w=G['from_1999']['weeks'];L=A['from_1999']['rule'];I=G['from_1999']['nifty500'];F=A['from_1999']['fall_rule']
+    at=lambda s:LAB.index(s);yr=lambda v,a,b:((v[b]/v[a])**(12/(b-a))-1)*100
+    two=lambda a,b='2026-11':[rd(yr(me,at(a),at(b))),rd(yr(X,at(a),at(b)))]
+    c={};T=A['from_1999']['worst_fall']['rule'];d=dt.date.fromisoformat;ms=lambda a,b:str(round((d(b)-d(a)).days/30.44));deep=r0(T['pct']);E={}
+    p3=[two('1999-06'),two('1999-12'),two('2023-11')];E['pairs']=p3
+    whole=ms(T['peak'],T['back']);E['deepest']=[deep,whole]
+    lk=lambda v:rd(v/100,1) if v>=99.5 else r0(v)
+    # money: 100 at the start is one lakh, so the last value over 100 is lakhs
+    E['lakh']=['1',lk(L[-1]/100),lk(A['from_1999']['rule_after_tax'][-1]/100),lk(I[-1]/100)]
+    E['fall-1']=[deep,T['peak'][:4],T['low'][:4],T['back'][:4],'500','68'];E['fall-h']=[whole];left=str(int((100+T['pct'])*2+.5)*500);E['sum']=['2000',left]
+    # falls of a fifth or more by week ends: from the last week at the high to the week that is back at it
+    def falls(v):
+        out=[];top=v[0];ti=0;lo=v[0];li=0
+        for i,q in enumerate(v[1:],1):
+            if q>=top:
+                if lo/top-1<=-.2:out.append([ti,li,i,(lo/top-1)*100])
+                top=q;ti=i;lo=q;li=i
+            elif q<lo:lo=q;li=i
+        if lo/top-1<=-.2:out.append([ti,li,None,(lo/top-1)*100])
+        return out
+    # the depth is measured by the daily high inside the weeks, so the series of depths, not the week ends, says how deep
+    dep=lambda f:[(a,b) for a,b in f]
+    def spells(v,f):
+        out=[];i=0
+        while i<len(f):
+            if f[i]>=0:i+=1;continue
+            top=max([100]+v[:i]);j=i
+            while j<len(f) and v[j]<top:j+=1
+            lo=min(f[i:max(j,i+1)])
+            if lo<=-20:out.append((i,f.index(lo,i),j if j<len(f) else None,lo))
+            i=max(j,i+1)
+        return out
+    own=spells(L,F);ix=spells(I,G['from_1999']['fall_nifty500']);la=own[-1];n_=len(own)
+    # the falls of more than half, the rule's and the index's, and how long the first of the rule's took, from the high until it was back there
+    hr=[q for q in own if q[3]<-50];hi=[q for q in ix if q[3]<-50];E['deep']=[*(r0(q[3]) for q in hr),*(r0(q[3]) for q in hi),whole if hr[0][3]==min(q[3] for q in own) else ms(w[hr[0][0]-1],w[hr[0][2]])];E['halves!']=[len(hr),len(hi)]
+    E['falls']=['−'+rd(q[3])+'%' for q in own]
+    E['often']=['20',str(n_),'500',str(len(ix)),'2008','2014','2011',r0(la[3]),w[la[0]-1][:4],w[la[1]][:4]]+(['30','2026',r0(F[-1]),] if la[2] is None else [ms(w[la[0]-1],min(w[la[2]],'2026-11-30'))])
+    k=min(range(N),key=lambda i:r[i]);runs=[];i=0
+    while i<N:
+        j=i
+        while j<N and r[j]<0:j+=1
+        if j>i:runs.append((i,j))
+        i=max(j,i+1)
+    a,b=max(runs,key=lambda q:q[1]-q[0]);E['worst']=[LAB[k+1][:4],r0(round(-r[k]*100,1)*1000),'1',str(b-a)]+[LAB[a+1][:4]]+[r0(round((1-me[b]/me[a])*100,1)*1000)];E['worst!']=[LAB[k+1],LAB[a+1],LAB[b]]
+    ys=[str(y) for y in range(2000,2026)];Y=lambda v,y:(v[at(y+'-12')]/v[at(str(int(y)-1)+'-12')]-1)*100;R={y:(Y(me,y),Y(X,y)) for y in ys};R['1999']=((me[6]-1)*100,(X[6]-1)*100);R['2026']=((me[-1]/me[at('2025-12')]-1)*100,(X[-1]/X[at('2025-12')]-1)*100)
+    behind=[y for y in ys if float(rd(R[y][0]))*(1 if R[y][0]>0 else -1)<float(rd(R[y][1]))*(1 if R[y][1]>0 else -1)];wg=min(ys,key=lambda y:R[y][0]-R[y][1]);neg=lambda q:str(sum(v[q]<0 for v in R.values()))
+    E['years-h']=[str(len(behind)),'26','500',behind[-1]];E['years-1']=[wg,rd(R[wg][0]),rd(R[wg][1]),behind[-1],rd(R[behind[-1]][0]),rd(R[behind[-1]][1]),neg(0),'500',neg(1)];E['years']=R
+    E['months-s']=[str(sum(a_>b_ for a_,b_ in zip(r,x))),'329',str(sum(a_>b_ for a_,b_ in zip(r[-36:],x[-36:]))),'36']
+    # the lead by week ends: how long without a new best
+    V=[a_/b_ for a_,b_ in zip(L,I)];W=[];i=0
+    while i<len(V):
+        j=next((j for j in range(i+1,len(V)) if V[j]>V[i]),None);e=len(V)-1 if j is None else j;m=(d(w[e])-d(w[i])).days/30.44
+        if m>12:lo=min(range(i,e+1),key=lambda q:V[q]);W.append((w[i],w[e],round(m),(1-V[lo]/V[i])*100,w[lo],j is None))
+        i=e if j is not None else len(V)
+    lw=W[-1];lo=max(W,key=lambda q:q[2]);E['still-h']=[str(lw[2])];gone=r0(lw[3]);E['still-1']=[lw[0][:4]]+([] if lw[5] else [lw[1][:4]])+[lw[4][:4]]+([gone] if abs(lw[3]-25)>1.5 else []);E['still-2']=[str(len(W)),lo[0][:4],lo[1][:4]];E['waits']=[str(q[2]) for q in W];E['times now']=V[-1]
+    lead=sorted((1+a_)/(1+b_) for a_,b_ in zip(r,x));pr=math.prod;bi=sorted(range(N),key=lambda i:-x[i])[:30];bl_=sorted(range(N),key=lambda i:-(1+r[i])/(1+x[i]))[:30];E['ix30']=pr(1+x[i] for i in range(N) if i not in bi);E['same30']=len(set(bi)&set(bl_));E['few']=[r0(V[-1]) if V[-1]>=9.95 else rd(V[-1]),'30','329',rd(pr(lead[:-30])),'500','30'];E['deeptax']=rd(A['from_1999']['worst_fall']['rule_after_tax']['pct'])
+    hold=True;s=1
+    for i in range(12,N):
+        now=me[i]/me[i-12]>=X[i]/X[i-12];s*=(.997 if now!=hold else 1)*(1+(r[i] if now else x[i]));hold=now
+    E['gave']=[rd((s**(12/(N-12))-1)*100),'2000',rd(yr(me,12,N)),rd(yr(X,12,N))]
+    # near and far from the index's record, at the start of the month
+    hi=0;nr=[]
+    for q in X[:-1]:hi=max(hi,q);nr.append(q>=.9*hi)
+    df=[(a_-b_)*100 for a_,b_ in zip(r,x)];mean=lambda v:sum(v)/len(v);pick=lambda f,s0:mean([q for i,q in enumerate(df) if nr[i]==f and i>=s0]);sd=lambda v:(sum((q-mean(v))**2 for q in v)/(len(v)-1))**.5
+    E['near']=[pick(1,0),pick(0,0),pick(1,126),pick(0,126)];E['near-1']=['500','10',rd(E['near'][0]),'2010',rd(E['near'][2]),rd(E['near'][3])]
+    v=two('1999-06','2013-02');u=two('2013-02');E['halves-s']=['2013',*v,*u];E['halves']=[*v,*u,*two('1999-06','2009-12'),*two('2009-12'),*two('1999-06','2019-12'),*two('2019-12')]
+    E['b10']=two('1999-12','2009-12');E['l12']=[rd((me[-1]/me[-13]-1)*100),rd((X[-1]/X[-13]-1)*100)];E['y25']=[rd(R['2025'][0]),rd(R['2025'][1])]
+    sw=lambda v:sd(v)*12**.5;dn=lambda v:(sum(min(q,0)**2 for q in v)/len(v))**.5*12**.5;med=lambda v:sorted(v)[len(v)//2-1]/2+sorted(v)[len(v)//2]/2;cov=sum((a_-mean(r))*(b_-mean(x)) for a_,b_ in zip(r,x))/(N-1);H=G['from_1999']['fall_nifty500']
+    E['meas']=[[rd(sw(r)*100)+'%',rd(sw(x)*100)+'%'],[rd(mean(r)*12/sw(r),2),rd(mean(x)*12/sw(x),2)],[rd(mean(r)*12/dn(r),2),rd(mean(x)*12/dn(x),2)],[rd(cov/sd(x)**2,2),'1'],[rd(med(F))+'%',rd(med(H))+'%'],[rd(mean(F))+'%',rd(mean(H))+'%'],[r0(100*sum(q<=-20 for q in F)/len(F)),r0(100*sum(q<=-20 for q in H)/len(H))]];E['meas-s']=[E['meas'][0][0][:-1],'500',E['meas'][0][1][:-1]]
+    # starts
+    late=lambda v,i:next((j-i for j in range(len(v)-1,i,-1) if v[j]<v[i]-1e-7*v[i]),0);K=range(294);wr=[late(me,i) for i in range(N)];wx=[late(X,i) for i in range(N)];E['wait']=wr;E['waitx']=wx
+    bad=[i for i in K if wr[i]>12];sp=[]
+    for i in bad:
+        if sp and i-sp[-1][-1]<=12:sp[-1].append(i)
+        else:sp.append([i])
+    E['start-h']=[str(max(wr[:294])),str(max(wx[:294]))];E['start!']=[LAB[max(K,key=lambda i:wr[i])],LAB[max(K,key=lambda i:wx[i])]];E['start-1']=['294',str(len(bad)),'500',str(sum(q>12 for q in wx[:294]))];E['spells']=[str(q) for q in(sum(len(q)>1 for q in sp),sum(len(q)==1 for q in sp)) if q>1]
+    roll=lambda v,y:[(v[i+12*y]/v[i])**(1/y)*100-100 for i in range(N+1-12*y)];E['roll']=[[str(sum(q<0 for q in roll(v,y))) for v in(me,X)] for y in(1,3,5)];q3=min(roll(me,3));q5=min(roll(me,5));rel=[a_/b_ for a_,b_ in zip(me,X)]
+    E['roll-s']=['3',E['roll'][1][0],'294',r0(q3)];E['roll-1']=['27','9','5','5',rd(q5),str(sum(late(rel,i)>12 for i in K)),'294','500'];E['roll12']=(roll(me,1),roll(X,1))
+    E['five']=(roll(me,5),roll(X,5))
+    E['blocks']=[z for i in range(0,300,60) for z in(rd(roll(me,5)[i]),rd(roll(X,5)[i]))]
+    E['mk']=[[sum(q)/len(q)*100 for q in zip(*[(a_,b_) for a_,b_ in zip(r,x) if f(b_)])] for f in(lambda q:q>.02,lambda q:abs(q)<=.02,lambda q:q<-.02)]
+    E['cal']=[(mean([r[i] for i in range(N) if LAB[i+1][5:]==f'{m:02}'])*100,mean([x[i] for i in range(N) if LAB[i+1][5:]==f'{m:02}'])*100,sum(r[i]>x[i] for i in range(N) if LAB[i+1][5:]==f'{m:02}'),sum(LAB[i+1][5:]==f'{m:02}' for i in range(N))) for m in range(1,13)]
+    E['df']=df;E['r']=r;E['x']=x;E['six']=rd((me[6]-1)*100);t=A['from_1999']['a_year'];z=A['from_2010']['a_year'];E['tax-h']=[rd(t['rule_after_tax']),'12.7'];E['tax-1']=['2010',rd(z['rule_after_tax']),'10.0'];E['tax']=[rd(t['rule_after_tax']),rd(t['rule'])];E['three']=p3[2]
+    lt=A['from_1999']['rule_after_tax'][-1]/100;E['lakh after tax']=lk(lt)
+    e10=min((q for q in own if w[q[0]]>='2010'),key=lambda q:q[3]);E['deep10']=r0(e10[3]);E['last fall']=r0(la[3]);E['orders']=str(int(S['Until December 2026' if old else 'Live rules']['trades_a_year']*2+.5))
+    return E
+if __name__=='__main__':
+    for o in(0,1):
+        e=count(o);print({k:v for k,v in e.items() if k not in('df','r','x','wait','waitx','roll12','years','cal')},'\n')

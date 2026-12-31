@@ -1,0 +1,42 @@
+# vote.json: the figures of the five voted lines (T1 to T5, 31 December), counted from the run's own files, the price files (values traded), the engine run on five buying days and the 2,003 rule sets of 24 December. Run before data.py, with the Python of scratchpad/venv
+import json,numpy as np,pandas as pd
+R0='/tmp/claude-0/s/737984279691/scratchpad/';S=R0+'studio/';D=S+'bt_step2/data2/';J=lambda f:json.load(open(D+f+'.json'));o={}
+d=J('3_trades');c={k:i for i,k in enumerate(d['columns'])};T=d['trades'];M=J('2_periods')['months'];x=np.log1p(np.array([m[3] for m in M])/100);r=np.log1p(np.array([m[1] for m in M])/100)
+def draw(n,B=20000,k=12,seed=1):
+    s=np.random.default_rng(seed).integers(0,n,(B,n//k+1));return((s[:,:,None]+np.arange(k))%n).reshape(B,-1)[:,:n]
+# T1: one order, a twentieth of the account, against the middle of the 20 sessions' trade to its day (both exchanges in the file of the early years, then NSE)
+L=pd.read_parquet(R0+'studio_dl/nse_long_value.parquet');E=pd.read_parquet(R0+'studio_dl/nse_early_value.parquet');L.index=pd.to_datetime(L.index);E.index=pd.to_datetime(E.index);G=J('1_growth')['from_1999'];W=pd.Series(G['rule'],index=pd.to_datetime(G['weeks']))/100
+rows=[]
+for t in T:
+    for k in('bought','sold'):
+        if not t[c[k]]:continue
+        q,day=t[c['share']],pd.Timestamp(t[c[k]]);f=E if day<L.index[20] else L;v=float(f[q].loc[:day].iloc[-20:].fillna(0).median()) if q in f else float('nan')
+        rows.append([q,t[c[k]],k[0],round(v,4),round(float(W.asof(day)) if day>=W.index[0] else 1,3)])
+miss=[v for v in rows if v[3]!=v[3] or v[3]==0];print(len(rows),'orders; without a value',len(miss),miss[:6]);assert len(rows)==2910
+# a share that did not trade on most of the 20 days: any order is more than a tenth; without a value in the files (a few): not counted
+part=lambda a,b,w:round(100*np.mean([w(v)/20>.1*v[3] for v in rows if a<=v[1]<b and v[3]==v[3]]));o['t1']={'orders':[[v[1],v[3] if v[3]==v[3] else None,v[4]] for v in rows],'crore':[part('1999','2010',lambda v:1),part('2020','2027',lambda v:1)],'grown':part('2020','2027',lambda v:.1*v[4])}
+# T2: whole months from any month until 50 sales are reached: where the most of them had lost; and the worst 50 in a row when the sales are shuffled
+s=sorted(((t[c['sold']],t[c['result_pct']]<=0) for t in T if t[c['sold']]));mm=pd.period_range(s[0][0][:7],s[-1][0][:7],freq='M').astype(str);n=[sum(q[0][:7]==m for q in s) for m in mm];l=[sum(q[0][:7]==m and q[1] for q in s) for m in mm];best=(0,)
+for i in range(len(mm)):
+    N=K=0
+    for j in range(i,len(mm)):
+        N+=n[j];K+=l[j]
+        if N>=50:best=max(best,(K/N,K,N,mm[i],mm[j]));break
+y=np.array([q[1] for q in s],int);rng=np.random.default_rng(1);z=[]
+for _ in range(2000):u=np.r_[0,rng.permutation(y).cumsum()];z.append((u[50:]-u[:-50]).max())
+o['t2']=[best[1],best[2],best[3],best[4],int(np.median(z))]
+# T3: the rule against every share of its list held equally, in reshuffled pasts (pieces of a year, month ends), before 2010 and since
+g=J('9_equal_list_and_fund')['equal']['from_1999'];ix=[min(pd.Timestamp(w),pd.Timestamp('2026-11-30')) for w in G['weeks']];me=lambda v:np.diff(np.log(pd.concat([pd.Series([100.],index=[pd.Timestamp('1999-06-30')]),pd.Series(v,index=ix)]).groupby(lambda t:t.to_period('M')).last().to_numpy()));wk=g['weekly'];OD=J('11_rules_until_december')['from_1999'];o['t3']={}
+for w,v in(('jan',G['rule']),('old',OD['rule'])):
+    dd=me(v)-me(wk);assert len(dd)==329;o['t3'][w]=[round(100*(dd[a:b][draw(b-a,seed=5)].mean(1)>0).mean()) for a,b in((0,126),(126,329))]
+# T4: the alarm of 24 December: the lead of 36 months over all shares held equally, five buying days; its limit is the lowest twentieth of what 36 months of the years since 2010 give when reshuffled
+K=(0,3,6,9,12);m=pd.read_pickle(S+'s371/round/x_bt_stat3/mc_months.pkl');o['t4']={}
+for w in('jan','old'):
+    v=(sum(m[w,k] for k in K)/5-m['E1']).dropna()['2010':];a=v.to_numpy();q=draw(len(a),seed=7);lim=np.quantile(1200*a[q[:,:36]].mean(1),.05);R=1200*v.rolling(36).mean().dropna();low=[str(t)[:7] for t in R.index[R<lim]];runs=[]
+    for t in low:
+        if runs and (pd.Period(t,'M')-pd.Period(runs[-1][1],'M')).n==1:runs[-1][1]=t
+        else:runs.append([t,t])
+    p=np.concatenate([draw(len(a),seed=11),draw(len(a),seed=12)],1)[:,:96];cs=np.c_[np.zeros(len(p)),a[p].cumsum(1)];rr=(cs[:,36:]-cs[:,:-36])*1200/36;o['t4'][w]={'limit':round(float(lim),2),'now':round(float(R.iloc[-1]),2),'runs':runs,'false':round(float(100*(rr[:,1:61]<lim).any(1).mean())),'lead':[[str(t)[:7],round(float(u),2)] for t,u in R.items()]}
+# T5: the 2,003 rule sets since 2010, their lead over the index set to nothing, all reshuffled on the same months: the best of them
+C=pd.read_pickle(R0+'full/curves_nifty_500.pkl');C=C.T.groupby(level=0).mean().T.diff().dropna();C.index=pd.PeriodIndex(C.index,freq='M');X=pd.Series(x,index=pd.PeriodIndex([q[0] for q in M],freq='M')).reindex(C.index).to_numpy();H=C.to_numpy()-X[:,None];H=H-H.mean(0);q=draw(len(H),B=4000,seed=4);w=np.stack([np.bincount(i,minlength=len(H)) for i in q])/len(H);b=np.exp(12*((w@H).max(1)+X.mean()))*100-100;o['t5']={'sets':H.shape[1],'from':str(C.index[0]),'usual':round(float(np.median(b)),1),'seldom':round(float(np.quantile(b,.95)),1)}
+json.dump(o,open('vote.json','w'),separators=(',',':'));print({k:({a:b for a,b in v.items() if a!='orders'} if isinstance(v,dict) and k!='t4' else {w:{a:b for a,b in q.items() if a!='lead'} for w,q in v.items()} if k=='t4' else v) for k,v in o.items()})
