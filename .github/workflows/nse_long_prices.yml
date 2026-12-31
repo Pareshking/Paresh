@@ -448,6 +448,33 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # S389: each share's price limits of the next session, the shares that closed at one today, the changed numbers of
+      # shares and the gold price, from the raw rows this build read and three evening files of the exchange. About 30
+      # seconds; once a week a minute more (what became of shares stuck at a limit). It writes new files only and touches no
+      # price; a refusal or a fault leaves yesterday's files in place and the pages say how old they are.
+      - name: Price limits, numbers of shares and gold (S389)
+        if: ${{ !cancelled() && steps.size.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          rc=0
+          python scripts/build_price_limits.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet || rc=1
+          python scripts/build_other_prices.py --pack data_cache/nse_long/nse_raw_pack.parquet || rc=1
+          exit $rc
+
+      - name: Commit the price limits, numbers of shares and gold
+        if: ${{ !cancelled() && steps.size.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          files=()
+          for f in price_limits.json at_limit.csv at_limit_history.parquet at_limit_study.json share_changes.csv gold.csv; do
+            if [ -f "data/$f" ]; then files+=("data/$f"); fi
+          done
+          if [ ${#files[@]} -eq 0 ]; then echo "nothing was written"; exit 0; fi
+          git add "${files[@]}"
+          bash scripts/commit_and_push.sh -m "chore(data): price limits, numbers of shares and gold [skip ci]" \
+            --what "the price limits" "${files[@]}"
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.

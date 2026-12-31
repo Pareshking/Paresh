@@ -110,6 +110,19 @@ jobs:
             --what "the NSE indices" \
             data/nse_indices_recent.csv data/nse_indices_history.parquet
 
+      # S389: the fear index, government bonds and overnight money by day, from the store this run just filled; its first run
+      # also asks the exchange about twenty times, once, for the fear index before the store's own start. A fault leaves
+      # yesterday's file in place and changes nothing above.
+      - name: Fear index, bonds and overnight money (S389)
+        if: ${{ !inputs.until }}
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          python scripts/build_other_prices.py --store nse_indices.parquet
+          git add data/fear_bonds_cash.csv
+          bash scripts/commit_and_push.sh -m "chore(data): fear index, bonds and overnight money [skip ci]" \
+            --what "the fear index, bonds and overnight money" data/fear_bonds_cash.csv
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.
