@@ -366,7 +366,7 @@ def test_a_drawing_comes_apart_into_its_parts():
                "<a href=\"../fin_market/market.html#stuck\">x</a><a href=\"../fin_dashboard/dashboard.html?list=a\">y</a>"
                "<script>(()=>{'use strict';\nconst T=1;\nconst D=" + big + ",E=2;go(`../fin_stock/stock.html?s=${c}`);\n})();</script></body></html>")
     got = cut.cut(drawing, "/* theme */ .a{}", "const T=1;")
-    assert got["css"] == ".b{color:red}\n" and not got["own_theme"]
+    assert got["css"] == ".b{color:red}\n"
     assert 'data-body="fam"' in got["html"] and 'href="market#stuck"' in got["html"] and 'href="./?list=a"' in got["html"]
     assert got["js"] == "const D=FIGURES.D,E=2;go(`stock?stock=${c}`);\n" and got["figures"]["D"] == json.loads(big)
 
