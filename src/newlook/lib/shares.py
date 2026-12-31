@@ -12,6 +12,7 @@ import pandas as pd
 
 from src.core.config import CRORE
 from src.engine import metrics
+from src.loaders import share_counts
 from src.newlook.lib import price_to_profit, profits
 from src.newlook.lib.book_figures import iso
 
@@ -146,7 +147,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
             b["np1"], b["np0"] = num(n1), num(n0)
-        b |= _a_share(growth, n1, n0, e1, e0, x1, x0, apart.get(s), t, inputs, s, was)
+        b |= _a_share(growth, n1, n0, e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end)
         b |= _kept_of_sales(g, ends, s in finance)
         v = [at("core", d) for d in ends]
         b["q8"] = None if any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
@@ -157,27 +158,29 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     return out
 
 
-def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was) -> dict:
+def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end) -> dict:
     """The same growth for each share, without other income: lower than the profit's where new shares were issued."""
     out = {"share": None, "share_why": None, "bore": None, "more": None}
     if growth is None and apart is None or e1 is None or e0 is None:
         return out
     if e1 <= 0 or e0 <= 0:
         return out | {"share_why": "loss now" if e1 <= 0 else "loss a year ago"}
+    listed = inputs.listed.get(s)
+    # how many more shares, by the numbers held (S389); of a company listed since, the number before was of another make
+    held = None if listed is not None and listed > was else share_counts.more(getattr(inputs, "counts", {}).get(s), end, was, inputs.steps.get(s, ()))
     if apart is not None:
-        out["share"], last = num(apart), t["last"]
+        out["share"], out["more"], last = num(apart), held, t["last"]
         if n1 is not None and n1 <= 0 and isinstance(last, dict):       # the group lost, a share earned: outside owners bore the loss
             out["bore"] = [num(n1), round(last["filed"], 4), round(last["without"], 4), round(last["without"] / (1 + apart / 100), 4)]
         return out
     if not n1 or not n0 or n1 <= 0 or n0 <= 0:
         return out
     count = (n1 / e1) / (n0 / e0)               # how many shares the profit is divided by, on a year ago
-    listed = inputs.listed.get(s)
     if count < .7 or (listed is not None and listed > was and abs(count - 1) > .3):
         return out | {"share_why": "not comparable"}
-    # how many more shares: only where no outside owner holds a part, or his part would be counted as shares
+    # no numbers held: only where no outside owner holds a part, or his part would be counted as shares
     alone = abs((n1 / e1) / inputs.shares_now.get(s, np.nan) - 1) < .03
-    return out | {"share": num(((x1 / x0) / count - 1) * 100), "more": (count - 1) * 100 if alone else None}
+    return out | {"share": num(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
 
 
 def _kept_of_sales(g, ends, finance: bool) -> dict:

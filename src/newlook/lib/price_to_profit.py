@@ -9,10 +9,10 @@ more: "not clear", and why.
     middle(rows)                the middle one of a list: a loss is the dearest, an unclear one keeps its first count
     site_inputs(day, prices)    what the site's own files give
 
-The site holds no file of the number of shares on past days and none of the hour a result was filed. Until it does, `shares`
-is read from NSE's market value of today and each quarter's own profit a share, and a quarter counts from the last lawful day
-of filing, or the day we read it if that is earlier. On 24 December 2026 that put the middle of the Total Market list at 92 times
-against 93 by the full count, and the middle of the 750 at the same 38.
+The numbers of shares on past days are src/loaders/share_counts.py's (S389); a company it does not know is counted from NSE's market
+value of today and each quarter's own profit a share. The site holds no file of the hour a result was filed: a quarter counts from the
+last lawful day of filing, or the day we read it if that is earlier. Without the numbers of shares the middle of the Total Market list
+stood at 92 times on 24 December 2026 against 93 by the full count, and the middle of the 750 at the same 38.
 """
 from __future__ import annotations
 
@@ -150,11 +150,12 @@ class _One:
         if min([k for d, k in x.parted.get(s, ()) if since < d <= day], default=1.0) < SPLIT:
             return "a part of the company was split off"
         # each quarter: profit a share in today's shares, and the shares it was earned on
-        now = self._count_on(day) if x.counts else float(x.shares_now.get(s, np.nan))
+        counted = bool(x.counts.get(s))     # its numbers of shares on past days are held
+        now = self._count_on(day) if counted else float(x.shares_now.get(s, np.nan))
         factor, profit = self._file_factor(z, now), [float(r.net_profit) for r in z]
         e = [r.eps / factor for r in z]
         used = [p / k for p, k in zip(profit, e) if _good(k) and k != 0 and p * k > 0]      # the count each profit a share came from
-        if x.counts:
+        if counted:
             n = []
             for r in z:
                 at, before_ = self._count_on(r.quarter_end), self._count_on(r.quarter_end - pd.offsets.QuarterEnd(1))
@@ -343,7 +344,7 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off."""
     from src.core.config import CRORE, REPO_MCAP_FILE
-    from src.loaders import app_pack
+    from src.loaders import app_pack, share_counts
 
     caps = pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"]
     kinds = pd.read_csv(root / "data" / "reference" / "nse_classification.csv").drop_duplicates("Symbol").set_index("Symbol")
@@ -352,4 +353,5 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     prices = pd.to_numeric(prices, errors="coerce")
     return Inputs(day=pd.Timestamp(day), quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
-                  listed={s: d for s, d in listed.items() if d == d}, steps=split_steps(pd.Timestamp(day), root), parted=parted_off(pd.Timestamp(day), closes, root))
+                  listed={s: d for s, d in listed.items() if d == d}, steps=split_steps(pd.Timestamp(day), root), parted=parted_off(pd.Timestamp(day), closes, root),
+                  counts=share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv"))

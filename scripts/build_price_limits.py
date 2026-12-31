@@ -6,8 +6,8 @@
 
 Runs in nse_long_prices.yml after the long file: that job holds NSE's raw daily rows since 2008 (the pack), so the history costs no download. The
 first run writes data/at_limit_history.parquet from them (April 2016 to that day, once); every run then adds the newer sessions to data/at_limit.csv
-and writes data/price_limits.json anew. For a session it asks the exchange for two files of the evening before (its list of securities, 1.3 MB, and
-its list of limits, 0.2 MB). Where one is refused, the session is worked out from prices and asked for again on the next nights (RETRY). Once a week
+and writes data/price_limits.json anew; a company whose number of shares changed gets a row in data/share_changes.csv. For a session it asks the
+exchange for two files of the evening before (its list of securities, 1.3 MB, and its list of limits, 0.2 MB). Where one is refused, the session is worked out from prices and asked for again on the next nights (RETRY). Once a week
 it counts anew what became of stuck shares (src/engine/limit_study.py). 17 s without the downloads (31 December 2026).
 
 Read by: src/loaders/price_limits.py (Dashboard, Market, Screener, Stock, Portfolio, Actions, Watchlist, Data, Guide).
@@ -136,6 +136,26 @@ def write_state(path: Path, day: pd.Timestamp, shares: dict) -> None:
     path.write_text(f'{{"as_of": "{day:%Y-%m-%d}",\n"shares": {{\n{lines}\n}}}}\n', encoding="utf-8")
 
 
+def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, companies: set[str]) -> int:
+    """data/share_changes.csv: a row for each company whose number of shares is not the last one held. `was`: the state of the evening before, for
+    the day the old number was last seen."""
+    from src.loaders import share_counts
+    have = pd.read_csv(path, keep_default_na=False) if path.exists() else pd.DataFrame(columns=share_counts.COLUMNS)
+    held = share_counts.rows(changes=path).groupby("symbol")["shares"].last()
+    now = {s: v[2] for s, v in shares.items() if v[0] in ("EQ", "BE", "BZ") and v[2] and s in companies}
+    new = {s: n for s, n in now.items() if s not in held.index or abs(n - held[s]) >= 1}
+    if len(have) and len(new) > len(now) / 10:                 # a hundred on a usual evening would already be many
+        print(f"::warning::numbers of shares: {len(new)} of {len(now)} changed at once; none is written")
+        return 0
+    seen = f"{was['as_of']:%Y-%m-%d}" if was else ""
+    last = {s: v.get("shares") for s, v in was.get("shares", {}).items()}
+    rows = pd.DataFrame([(f"{day:%Y-%m-%d}", s, n, seen if last.get(s) and s in held.index and abs(last[s] - held[s]) < 1 else "") for s, n in sorted(new.items())],
+                        columns=share_counts.COLUMNS)
+    out = pd.concat([x for x in (have, rows) if len(x)] or [rows], ignore_index=True)
+    out.to_csv(path, index=False, lineterminator="\n")
+    return len(rows)
+
+
 def study(path: Path, raw: pd.DataFrame, events: pd.DataFrame, long: Path | None, day: pd.Timestamp) -> None:
     """data/at_limit_study.json, once a week: ten years of cases hardly move in a day."""
     from src.engine import limit_study
@@ -179,7 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     if old and old["as_of"] > days[-1]:
         print(f"::warning::price limits: the raw daily file ends {days[-1]:%d %b}, before what is held ({old['as_of']:%d %b}); the state is left as it is")
         return 0
-    write_state(now, days[-1], build_state(raw, days[-1], evening, old.get("shares", {})))
+    shares = build_state(raw, days[-1], evening, old.get("shares", {}))
+    if evening and evening.ranges(days[-1]) is not None:
+        eq = pd.read_csv(ROOT / "data" / "reference" / "nse" / "equity_l.csv", usecols=["SYMBOL"])
+        print(f"numbers of shares: {note_changes(a.out / 'share_changes.csv', days[-1], shares, old, set(eq['SYMBOL'].str.strip()))} changed")
+    write_state(now, days[-1], shares)
     study(a.out / pl.STUDY.name, raw, pl.events(recent=recent, history=history), a.long, days[-1])
     print(f"PRICE_LIMITS last={days[-1]:%Y-%m-%d} recent={len(e)}")
     return 0

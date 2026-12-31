@@ -1,0 +1,72 @@
+"""How many shares each company has, now and on past days (S389).
+
+Two files, one row for each change of a company's number of shares:
+  nse_index_rebuild/shares/counts.csv   since the 1990s, collected by hand to 24 December 2026, each with its source (S335, its README)
+  data/share_changes.csv                every change seen since, written each night by scripts/build_price_limits.py from the exchange's own list of
+                                        securities: date (the evening it was seen), symbol, shares, before (the evening the old number was last
+                                        seen; empty where the hand-made file was already behind)
+
+A number is that of its own day, before later splits. `steps` ({symbol: [(ex-date, how many shares one became)]}, price_to_profit.split_steps) turns
+it into today's shares. The two numbers around a split carry its date; other changes are dated by the evening or the month end they were first seen.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from pathlib import Path
+
+import pandas as pd
+
+from src.core.logger import logger
+
+ROOT = Path(__file__).resolve().parents[2]
+BY_HAND = ROOT / "nse_index_rebuild" / "shares" / "counts.csv"
+CHANGES = ROOT / "data" / "share_changes.csv"
+CRORE = 1e7
+COLUMNS = ["date", "symbol", "shares", "before"]
+
+
+def _read(path: Path, names: dict[str, str]) -> pd.DataFrame:
+    from src.loaders import app_pack
+    try:
+        d = pd.read_csv(app_pack.resolve(path), usecols=lambda c: c in names, keep_default_na=False).rename(columns=names)
+        d["date"], d["shares"] = pd.to_datetime(d["date"], format="%Y-%m-%d", errors="coerce"), pd.to_numeric(d["shares"], errors="coerce")
+        return d.loc[d["date"].notna() & (d["shares"] > 0), ["date", "symbol", "shares"]]
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("%s: the numbers of shares could not be read (%s); the pages say so.", path.name, type(exc).__name__)
+    return pd.DataFrame({"date": pd.Series(dtype="datetime64[ns]"), "symbol": pd.Series(dtype=str), "shares": pd.Series(dtype="float64")})
+
+
+def rows(by_hand: Path = BY_HAND, changes: Path = CHANGES) -> pd.DataFrame:
+    """date, symbol (today's code), shares: one row for each change, oldest first."""
+    a = _read(by_hand, {"ticker": "symbol", "from": "date", "shares": "shares"})
+    b = _read(changes, {"symbol": "symbol", "date": "date", "shares": "shares"})
+    return pd.concat([a, b], ignore_index=True).drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+
+
+def by_company(symbols: Iterable[str] | None = None, until=None, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
+    """{symbol: [(from, shares in crore)]}, the form price_to_profit.Inputs.counts reads."""
+    r = rows(**paths)
+    if symbols is not None:
+        r = r[r["symbol"].isin(set(symbols))]
+    if until is not None:
+        r = r[r["date"] <= pd.Timestamp(until)]
+    return {s: list(zip(g["date"], g["shares"] / CRORE, strict=True)) for s, g in r.groupby("symbol", sort=False)}
+
+
+def on(held: list[tuple[pd.Timestamp, float]] | None, day) -> float | None:
+    """The number of shares on `day`, in crore; None before the first one held."""
+    n = [x for d, x in held or () if d <= pd.Timestamp(day)]
+    return n[-1] if n else None
+
+
+def more(held: list[tuple[pd.Timestamp, float]] | None, day, since, steps: Iterable[tuple[pd.Timestamp, float]] = ()) -> float | None:
+    """How many more shares on `day` than on `since`, in %, splits and free shares apart; None where one of the two numbers is not held."""
+    now, then = on(held, day), on(held, since)
+    if now is None or then is None:
+        return None
+    for ex, k in steps:
+        if pd.Timestamp(since) < ex <= pd.Timestamp(day):
+            then *= k
+    return (now / then - 1) * 100

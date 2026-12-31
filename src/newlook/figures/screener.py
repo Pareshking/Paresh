@@ -22,12 +22,10 @@ from src.newlook.lib.shares import num
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
     "limit": "which shares stood at their price limit all day: each share's highest and lowest price of the day, about 20 KB; the nightly NSE closes",
-    "more": "how many more shares than a year ago, for a company of which outside owners hold a part: its count of shares on past days, 60 KB a quarter; "
-            "the quarterly results job",
     "ever": "the highest close ever, for every share: closes before 2008 and the count with our rules for split-offs (S368): one line a share, 40 KB; "
             "the nightly NSE long file",
-    "shares": "how many shares each company had on past days, for growth a share across a change of shares before its listing: 60 KB a quarter; the "
-              "quarterly results job",
+    "shares": "splits and free shares of a company before its listing, for its growth a share over that year: in its offer document only, by hand; the "
+              "number of its shares itself is held (src/loaders/share_counts.py)",
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
