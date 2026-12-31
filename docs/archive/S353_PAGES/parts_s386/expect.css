@@ -1,0 +1,29 @@
+/* ---- What to expect (S386) ---- */
+.bt #expect{padding-block:1.75rem 1.5rem}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3) var(--cgap)}
+.exgrid .say{margin-block-start:var(--s2)}.exgrid .say b{color:var(--ink)}
+.exh{font-size:var(--f-note);line-height:1.3;font-weight:var(--w-name)}
+.exkeys{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:var(--f-small);color:var(--ink2);margin-block:.15rem .3rem}.exkeys span{white-space:nowrap}
+.exk{display:inline-block;margin-inline-end:.4em;vertical-align:-.1em}.exk.span{inline-size:1.3rem;block-size:.75rem;background:var(--stripe)}.exk.mark{inline-size:4px;block-size:.95rem;background:var(--ink2);border-radius:1px}
+/* the picture stays inside the margin of its words */
+.expic .viz{margin-block:0}
+#c-expect .rd{min-block-size:2.7em}
+.exlines{display:grid;gap:var(--s3)}.exlines>.ofjan{grid-column:1/-1}
+.exl{border-block-start:1px solid var(--hair);padding-block-start:.6rem;line-height:1.4}.exl p b{display:inline}
+.exm{display:grid;gap:.25rem;margin-block-start:.4rem}
+.exten{display:grid;grid-template-columns:5.2rem repeat(10,.8rem);gap:3px;align-items:center}.exten em{font-style:normal;font-size:var(--f-min);color:var(--ink2);line-height:1}
+.exten>i{block-size:.8rem;border:1.5px solid var(--ink2);border-radius:2px}
+.exten>i.on{border:0;background:var(--stripe)}.exten.m>i.on{background:var(--mkt)}
+.exten>i.may{border:1.5px solid var(--yours);background:linear-gradient(90deg,var(--yours) 50%,transparent 50%)}.exten.m>i.may{border-color:var(--mkt);background:linear-gradient(90deg,var(--mkt) 50%,transparent 50%)}
+/* a year in the middle: full as far as the low figure, outlined on to the high one; 15% is the full width */
+.exb{position:relative;display:block;block-size:.65rem;inline-size:14rem;max-inline-size:100%}
+.exten>.exb{grid-column:2/-1}
+.exb i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:calc(var(--a)/15*100%);background:var(--stripe);border-radius:var(--r-mark)}
+.exb i+i{inset-inline-start:calc(var(--a)/15*100%);inline-size:calc((var(--b) - var(--a))/15*100%);background:none;border:1.5px solid var(--yours)}
+.exb.m i{background:var(--mkt)}.exb.m i+i{background:none;border-color:var(--mkt)}
+.exfold{margin-block-start:0}
+@media (min-width:64em){
+  .exgrid{grid-template-columns:var(--split);grid-template-rows:auto auto}
+  .exhead{grid-column:1;grid-row:1}.expic{grid-column:2;grid-row:1}
+  .exlines,.exfold{grid-column:1/-1}.exlines{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3) var(--cgap);margin-block-start:var(--s4)}
+}
