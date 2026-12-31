@@ -129,7 +129,7 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     have = [s for s in symbols if s in volume.columns and s in close.columns]
     rupees = (volume[have].tail(sessions) * close[have].reindex(volume.index[-sessions:])).dropna(how="all")
     middle = rupees.median()[rupees.notna().sum() >= sessions // 2]
-    return {s: number(middle.get(s) / 1e7) if s in middle.index else None for s in symbols}
+    return {s: number(middle.get(s) / 1e7, 2) if s in middle.index else None for s in symbols}
 
 
 def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
@@ -137,7 +137,7 @@ def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, ses
     px = close[symbol].dropna()
     traded = (volume[symbol].reindex(px.index) * px / 1e7) if volume is not None and symbol in volume.columns else pd.Series(dtype=float)
     moved = px.pct_change() * 100
-    return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d))] for d in px.index[-sessions:]]
+    return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d), 2)] for d in px.index[-sessions:]]
 
 
 RULES = {"rank buffer": "place", "\u221220% line": "price"}     # exit_watch.nearest_rule's names; the averages are "average"
@@ -203,32 +203,39 @@ def _moves(prices: pd.DataFrame, symbols, a, b) -> pd.Series:
 
 
 def steps(y: System) -> dict | None:
-    """What each share added to the running month, in points of the list's value when the month began: the shares held now one by
-    one, the ones sold at the month's purchase together, then what the trades cost. They add up to the month's result."""
+    """What each share added to the running month, in points of the list's value when the month began: the shares of the month's list
+    one by one, the ones sold at its purchase together, then what the trades cost. They add up to the month's result.
+
+    The month's list is the newest one bought before today's close: a list bought at today's close has not moved yet (the last
+    session of a month, when the next month's list is bought)."""
     meta, marks = y.record["live_meta"], y.series.marks
-    base, fill = pd.Timestamp(meta["mtd_from"]), pd.Timestamp(meta["fill_date"])
-    held = periods(y)
-    new = next((w for d, w in held if d == fill), None)
-    if new is None:
+    base = pd.Timestamp(meta["mtd_from"])
+    held = [(d, w) for d, w in periods(y) if d < y.as_of]
+    if not held:
         return None
+    fill, new = held[-1]
     from src.loaders import former_members
     px = marks if marks is not None else y.deep
+    old = next((h for h in reversed(held[:-1]) if h[0] <= base), None) if fill > base else None
+    lacking = [s for s in {*new.index, *(old[1].index if old else ())} if s not in px.columns]
+    if lacking:
+        kept = former_members.load()
+        px = pd.concat([px, *(f[[s for s in lacking if s in f.columns]].reindex(px.index) for f in (kept, y.deep))], axis=1)
+        px = px.loc[:, ~px.columns.duplicated()]
     points, sold, level = pd.Series(0.0, index=new.index), pd.Series(dtype=float), 1.0
-    old = [(d, w) for d, w in held if d <= base and d != fill]
-    if base < fill and old:
-        day, w = old[-1]
-        lacking = [s for s in w.index if s not in px.columns]
-        if lacking:
-            kept = former_members.load()
-            px = pd.concat([px, kept[[s for s in lacking if s in kept.columns]].reindex(px.index)], axis=1)
+    if old:
+        day, w = old
         w = w * (1 + _moves(px, w.index, day, base))
         gain = w / w.sum() * _moves(px, w.index, base, fill)
         level += gain.sum()
         points = points.add(gain.reindex(new.index), fill_value=0.0)
         sold = gain[~gain.index.isin(new.index)]
+    elif fill < base:                               # a list kept over a month's end: its weights as they stood when the month began
+        new = new * (1 + _moves(px, new.index, fill, base))
+        new = new / new.sum()
     cost = float(meta.get("mtd_cost") or 0.0)
     level -= cost
-    points += level * new * _moves(px, new.index, fill, y.as_of)
+    points += level * new * _moves(px, new.index, max(fill, base), y.as_of)
     points = points.sort_values(ascending=False) * 100
     rows = [*points.items(), *([("SOLD", float(sold.sum() * 100))] if len(sold) else []), *([("COSTS", -cost * 100)] if cost else [])]
     out, at = [], 0.0
@@ -236,7 +243,7 @@ def steps(y: System) -> dict | None:
         out.append([s, number(p, 2), number(at, 2), number(at + p, 2)])
         at += p
     best, total = points.iloc[:3].sum(), at
-    return {"rows": out, "sold": int(len(sold)), "values": {"total": number(total), "best_three": number(best, 2), "the_rest": number(total - best, 2),
+    return {"rows": out, "sold": int(len(sold)), "bought": iso(fill), "values": {"total": number(total), "best_three": number(best, 2), "the_rest": number(total - best, 2),
             "best_one": number(points.iloc[0], 2), "without_best_one": number(total - points.iloc[0], 2),
             "worst_three": number(points.iloc[-3:].sum(), 2), "without_worst_three": number(total - points.iloc[-3:].sum())}}
 
@@ -386,6 +393,8 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
                 "index_same_days_pct": stood["index_same_days_pct"]},
         "avg": number(share.mean()) if len(share) else None, "fails": sum(h["st"] == "sell" for h in held), "h": held,
         "steps": step["rows"] if step else [], "stepv": step["values"] if step else None, "soldn": step["sold"] if step else 0,
+        "stepon": step["bought"] if step else None,
+        "stepnames": {r[0]: [full.get(r[0], r[0]), short.get(r[0], r[0])] for r in (step["rows"] if step else []) if r[0] not in {*mine, "SOLD", "COSTS"}},
         "month": {"name": f"{y.as_of:%B}", "base": iso(base), "bought": iso(fill), "whole": whole_month(y.as_of)},
         "bead": {"how_did_they_do": {"up": sum((h["c"] or 0) > 0 for h in held), "down": sum((h["c"] or 0) < 0 for h in held),
                                      "beat_the_index": ahead, "list_pct": month["a"], "index_pct": month["b"]},

@@ -15,7 +15,8 @@ const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-const cr=v=>'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
+/* under ten lakh rupees a day the sum is said in lakh: a few shares trade no more */
+const cr=v=>v<.1?`\u20B9${Math.round(v*100)}\u00a0lakh`:'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
@@ -254,7 +255,7 @@ function ruler(v,k,fw){
   $('#four').innerHTML=`<h2 class="q">${v.late?`Four trading days to ${day(v.asOf)}`:'The last four trading days'}</h2>
     <p class="fourfig num"><span><i class="key mkt"></i>${MKT} <b>${f1('idx_four',sg(i4))}</b></span></p>
     <div class="rule4" role="img" aria-label="${i4==null?`The ${MKT}\u2019s fall cannot be placed: its close is missing.`:`Falls over four trading days: under 3% ordinary, 3 to 5% bad, 5 to 7% rare, 7% or more extreme. ${i4<0?`This one, ${un(i4)}, is ${zones.find(z=>-i4>=z[1]&&-i4<z[2]||z[1]===7)[0]}.`:'The market did not fall.'}`}">
-      ${on<0?'':`<i class="at" style="left:${(on/9*100).toFixed(1)}%"></i>`}${zones.map(z=>`<span class="${on>=z[1]&&on<z[2]?'in':''}" style="flex:${z[2]-z[1]}"><b>${z[0]}</b><small>${z[3]}</small></span>`).join('')}</div>
+      ${on<0?'':`<i class="at" style="left:${Math.min(97,on/9*100).toFixed(1)}%"></i>`}${zones.map(z=>`<span class="${on>=z[1]&&on<z[2]?'in':''}" style="flex:${z[2]-z[1]}"><b>${z[0]}</b><small>${z[3]}</small></span>`).join('')}</div>
     <p class="say">${i4==null?'The index\u2019s close is missing.':word} ${list}${tail}</p>`;
 }
 function liveChart(v,L){
@@ -351,12 +352,15 @@ function know(k,L){
 function steps(v,k,L){
   const V0=L.stepv,none=v.noMonth||!V0;$('#c-steps').hidden=none;
   if(none){put('stepHead',`${v.M} has no steps yet.`);put('stepOne',v.noMonth?'They are drawn from what the list made in the month, and that figure has not arrived.':'They begin with the month\u2019s first new list.');['stepRest','stepUsual'].forEach(n=>put(n,''))}
-  const R=L.steps,n=R.length,N=R.filter(r=>L.by[r[0]]).length,tot=V0?.total,on=day(L.month.bought),nm=i=>R[i][0]==='SOLD'?`${cap(shares(L.soldn))} sold on ${on}`:R[i][0]==='COSTS'?'Trading costs':L.by[R[i][0]].n;
+  /* the month's list; on the day the next one is bought some of its shares are held no more */
+  const co=s=>L.by[s]||(L.stepnames[s]&&{n:L.stepnames[s][0],z:L.stepnames[s][1]});
+  const R=L.steps,n=R.length,N=R.filter(r=>co(r[0])).length,tot=V0?.total,on=L.stepon&&day(L.stepon),nm=i=>R[i][0]==='SOLD'?`${cap(shares(L.soldn))} sold on ${on}`:R[i][0]==='COSTS'?'Trading costs':co(R[i][0]).n;
   const Y2=D.asked.best_two;put('stepTwo',Y2?`<b>A few shares carry a year.</b> The 20 strongest shares beat the Nifty 500 in ${Y2.beat} of ${Y2.years} years since 2010; without their best two, in ${Y2.without_best_two}. Nobody knows beforehand which two. That is plain history, not this list\u2019s rule.`:'');
   if(none)return;
-  const best=R.slice(0,3),worst=R.slice(N-3,N).reverse(),full=a=>and(a.map(r=>L.by[r[0]].n)),M=v.M,p1=q=>`${pt(q)} point${pt(q)==='1.0'?'':'s'}`,rest=q=>`${q>=0?'added':'took away'} ${Math.abs(q)>.4&&Math.abs(q)<.5?'just under half a point':p1(q)}`,others='Everything else, with sales and costs, ';
+  const best=R.slice(0,3),worst=R.slice(N-3,N).reverse(),full=a=>and(a.map(r=>co(r[0]).n)),M=v.M,p1=q=>`${pt(q)} point${pt(q)==='1.0'?'':'s'}`,rest=q=>`${q>=0?'added':'took away'} ${Math.abs(q)>.4&&Math.abs(q)<.5?'just under half a point':p1(q)}`,others='Everything else, with sales and costs, ';
   const[head,one,more]=Math.abs(tot)<.05?[`In ${M} the gains and the losses cancelled out.`,`The best three added <b>${p1(V0.best_three)}</b>: ${full(best)}. The worst three took <b>${p1(V0.worst_three)}</b>: ${full(worst)}.`,'']
     :tot>0?V0.best_one>tot?['One share added more than the month\u2019s whole gain.',`${full(best.slice(0,1))} added <b>${p1(V0.best_one)}</b>; the list gained ${pt(tot)}.`,others+rest(V0.without_best_one)+'.']
+      :V0.best_three>tot?['Three shares added more than the month\u2019s whole gain.',`${full(best)} added <b>${p1(V0.best_three)}</b>; the list gained ${pt(tot)}.`,others+rest(V0.the_rest)+'.']
       :V0.best_three>=tot/2?[`Three shares made most of ${M}\u2019s gain.`,`${full(best)} added <b>${pt(V0.best_three)} of the ${pt(tot)} points</b>.`,`The other ${N-3}, sales and costs together ${rest(V0.the_rest)}.`]
       :[`Many shares made ${M}\u2019s gain.`,`The best three, ${full(best)}, added <b>${pt(V0.best_three)} of the ${pt(tot)} points</b>.`,`The other ${N-3}, sales and costs together ${rest(V0.the_rest)}.`]
     :V0.worst_three<tot?['Three shares took more than the list lost.',`${full(worst)} took <b>${p1(V0.worst_three)}</b>; the list lost ${pt(tot)}.`,others+rest(V0.without_worst_three)+'.']
@@ -365,7 +369,7 @@ function steps(v,k,L){
   put('stepHead',head);put('stepOne',one);put('stepRest',more);put('stepUsual',`That is one month, not a pattern. The steps are exact, from closing prices. ${LATER}how much of a month\u2019s gain the best three usually make, on past prices.`);
   const pp=q=>(Math.abs(q)<.005?'0.00':(q<0?'\u2212':'+')+Math.abs(q).toFixed(2));
   frame($('#c-steps'),{n,near:true,read:'Read the steps one by one',rest:{h:`${v.Mo}, in ${num(N)} shares`,r:[['',sg(tot),'in all']]},
-    label:`How each of the ${N} shares moved the list in ${v.M}, in points. ${R.map((r,i)=>`${i<N?L.by[r[0]].z:nm(i)} ${pp(r[1])}`).join('; ')}. In all ${sg(tot)}.`,
+    label:`How each of the ${N} shares moved the list in ${v.M}, in points. ${R.map((r,i)=>`${i<N?co(r[0]).z:nm(i)} ${pp(r[1])}`).join('; ')}. In all ${sg(tot)}.`,
     tip:i=>({h:nm(i),r:[['',pp(R[i][1]),'points'],['',sg(+R[i][3].toFixed(1)),'so far']]}),
     how:'each step is one share, best first. Pale steps take away. The last line is the month\u2019s result.',
     table:{head:['Step','Points added','Running total'],rows:R.map((r,i)=>[nm(i),pp(r[1]),pp(r[3])])},
@@ -379,10 +383,10 @@ function steps(v,k,L){
         pts.push([x(i)+cw/2,(a+e)/2]);
         if(i<N)s+=ring(q[0],x(i)+cw/2,h-b+(sm?11:11),sm?4:5)});
       /* the best three and the worst three, named */
-      const fs=`style="${HALO()}"`,fin=q=>L.by[q[0]].z+` <tspan style="font-weight:650;fill:var(--ink)">${pp(q[1])}</tspan>`;
+      const fs=`style="${HALO()}"`,fin=q=>co(q[0]).z+` <tspan style="font-weight:650;fill:var(--ink)">${pp(q[1])}</tspan>`;
       const topY=[0,1,2].map(i=>y(R[i][3])+14);for(const i of [1,0])topY[i]=Math.max(topY[i],topY[i+1]+17);R.slice(0,3).forEach((q,i)=>s+=T(x(i)+cw+(sm?4:6),topY[i],fin(q),'n','start',fs));
       /* a lower name that would run into an upper one (narrow phones) steps under it */
-      const wide=q=>(L.by[q[0]].z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);R.slice(0,3).forEach((q,j)=>{const B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
+      const wide=q=>(co(q[0]).z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);R.slice(0,3).forEach((q,j)=>{const B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
       let last=-99;[N-3,N-2,N-1].forEach(i=>{last=Math.max(low(i),last+17);s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
       const e=y(tot),ex=w-(sm?g:0);s+=`<line x1="${x(n-1)}" x2="${w-r+(sm?2:3)}" y1="${e.toFixed(1)}" y2="${e.toFixed(1)}" style="stroke:var(--yours);stroke-width:3.5"/>`+T(ex,e+6,sg(tot),'v num','end',`style="font-size:${sm?16:19}px;${HALO(5)}"`)+T(ex,e-(sm?14:17),'the month','','end',fs);
       const tail=n-N,said=[R.some(q=>q[0]==='SOLD')?'shares sold':'',R.some(q=>q[0]==='COSTS')?'costs':''].filter(Boolean).join(', then ');if(tail&&h-b-e<34)s+=`<line x1="${x(N+tail/2).toFixed(1)}" x2="${x(N+tail/2).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
@@ -392,7 +396,7 @@ function steps(v,k,L){
 
 /* ---------- the 20 as beads: the same bead travels from one question to the next ---------- */
 let ask='sell',beadAt=null;
-const ends=(R,did)=>did?[Math.min(-10,...R.map(h=>h.c))-2,Math.max(12,...R.map(h=>h.c))+2]:[Math.min(...R.map(h=>h.t))*.8,Math.max(...R.map(h=>h.t))*1.3];
+const ends=(R,did)=>did?[Math.min(-10,...R.map(h=>h.c))-2,Math.max(12,...R.map(h=>h.c))+2]:[Math.max(.01,Math.min(...R.map(h=>h.t)))*.8,Math.max(...R.map(h=>h.t))*1.3];
 /* piles: the shares that carry a name are laid last, so each stands on top of its pile, under its own name */
 const settle=(R,x,r,top=[])=>{const out=[],put1=o=>{const X=x(o);let y=0;const near=out.filter(q=>Math.abs(q.x-X)<2*r+1.5).sort((a,b)=>a.y-b.y);for(const q of near){const need=Math.sqrt(Math.max(0,(2*r+1.5)**2-(q.x-X)**2));if(Math.abs(q.y-y)<need)y=q.y+need}out.push({h:o,x:X,y})};
   const s=[...R].sort((a,b)=>x(a)-x(b));s.filter(h=>!top.includes(h)).forEach(put1);
@@ -418,9 +422,11 @@ function beads(v,k,L,travel){
   $('#c-beads').hidden=R.length<2;if(R.length<2){turns($('#beadOne'),[`${LATER}how much each share trades.`],0);put('beadMore','');return}
   /* both answers stand in the page, one unseen: the picture keeps its place when the question changes */
   turns($('#beadOne'),[`<b>${cap(num(E.under_30_crore_a_day))} of the ${N}</b> trade less than \u20B930\u00a0Cr on a usual day, ${num(E.under_10_crore_a_day)} less than \u20B910\u00a0Cr.`,`<b>${H0.up} of the ${N}</b> are up this month${v.gap||H0.beat_the_index==null?'':` and ${H0.beat_the_index} did better than the ${L.ix.own?L.ix.s:'market'}`}.`],did?1:0);
-  const HOW=[howto(`filled: \u20B930\u00a0Cr a day or more. Open: less.${R.some(jammed)?' Crossed: stuck this month, one price all day.':''} Each mark on the scale is about three times the one before.`),howto('filled: up this month. Open: down.')];
+  /* a list with a share that hardly trades spans too much for marks three times apart */
+  const sums=R.map(h=>Math.max(.01,h.t)),far=Math.max(...sums)/Math.min(...sums)>2000;
+  const HOW=[howto(`filled: \u20B930\u00a0Cr a day or more. Open: less.${R.some(jammed)?' Crossed: stuck this month, one price all day.':''} Each mark on the scale is ${far?'ten':'about three'} times the one before.`),howto('filled: up this month. Open: down.')];
   put('beadMore',`Thin trading hurts on bad days, when everyone sells. ${LATER}which of them stood a whole day at the lowest allowed price, where nobody can sell. In the second picture a share bought on ${longDay(L.month.bought)} counts from that day.`);
-  const jam=h=>!did&&jammed(h),val=(h,d=did)=>d?h.c:h.t,big=did?h=>h.c>0:h=>h.t>=30,order=[...R].sort((a,b)=>val(a)-val(b)),lx=Math.log,REST=d=>({h:d?'Change this month':'Rupees traded on a usual day',r:[]});
+  const jam=h=>!did&&jammed(h),val=(h,d=did)=>d?h.c:Math.max(.01,h.t),big=did?h=>h.c>0:h=>h.t>=30,order=[...R].sort((a,b)=>val(a)-val(b)),lx=Math.log,REST=d=>({h:d?'Change this month':'Rupees traded on a usual day',r:[]});
   const tipOf=(h,d)=>({h:h.n,r:[['',d?sg(h.c):cr(h.t),d?(h.nw?since:'this month'):'on a usual day'],...(!d&&jammed(h)?[['',`${h.k} day${h.k>1?'s':''}`,'stuck']]:!d&&h.kc?[['',`${h.kc} day${h.kc>1?'s':''}`,'at its limit']]:[]),['',sg(-h.w).slice(1),'of the list']]});
   const named=d=>{const s=[...R].sort((a,b)=>val(a,d)-val(b,d));return [...new Set([s[0],s.at(-1),...(d?[]:R.filter(jammed))])]};
   frame($('#c-beads'),{n:R.length,near:true,read:'Read the shares one by one',rest:REST(did),also:[REST(!did),...R.map(h=>tipOf(h,!did))],
@@ -430,13 +436,13 @@ function beads(v,k,L,travel){
     draw(w,g){const sm=w<560,r=sm?9.5:12,pad=g+r+3,scale=d=>{const e=ends(R,d),f=d?q=>q:lx;return q=>pad+(f(q)-f(e[0]))/(f(e[1])-f(e[0]))*(w-2*pad)},x=scale(did),X2=scale(!did),ds=ends(R,did),P=settle(R,h=>x(val(h)),r,named(did)),
         /* one height for both questions */
         top=Math.max(...P.map(p=>p.y),...settle(R,h=>X2(val(h,!did)),r,named(!did)).map(p=>p.y)),lab=sm?74:64,h=lab+top+2*r+34,base=h-34;
-      let s='';const by=ds[1]-ds[0]>95?20:ds[1]>30||ds[0]<-32?10:5,ticks=did?Array.from({length:61},(_,i)=>(i-30)*by).filter(q=>q>ds[0]&&q<ds[1]):[3,10,30,100,300,1000].filter(q=>q>ds[0]&&q<ds[1]);
-      ticks.filter(q=>x(q)>g+14&&x(q)<w-g-14).forEach(q=>s+=`<line x1="${x(q).toFixed(1)}" x2="${x(q).toFixed(1)}" y1="${base+3}" y2="${base+9}" class="base"/>`+T(x(q),h-5,did?(q?sg(q,0):'0'):'\u20B9'+q.toLocaleString('en-IN')+' Cr','num','middle'));
+      let s='';const by=ds[1]-ds[0]>95?20:ds[1]>30||ds[0]<-32?10:5,ticks=did?Array.from({length:61},(_,i)=>(i-30)*by).filter(q=>q>ds[0]&&q<ds[1]):(far?[.1,1,10,100,1000]:[.1,.3,1,3,10,30,100,300,1000]).filter(q=>q>ds[0]&&q<ds[1]);
+      ticks.filter(q=>x(q)>g+14&&x(q)<w-g-14).forEach(q=>s+=`<line x1="${x(q).toFixed(1)}" x2="${x(q).toFixed(1)}" y1="${base+3}" y2="${base+9}" class="base"/>`+T(x(q),h-5,did?(q?sg(q,0):'0'):q<1?`\u20B9${q*100} lakh`:'\u20B9'+q.toLocaleString('en-IN')+' Cr','num','middle'));
       s+=H(0,w,base+3,'base');
       /* the lines to compare with are named at the top; the names of the shares stay below those words */
       const say=(X,t,c,side)=>(sm&&c?[t.slice(0,t.lastIndexOf(' ')),t.slice(t.lastIndexOf(' ')+1)]:[t]).map((q,i)=>T(X+(side<0?-6:6),14+i*16,q,'n',side<0?'end':'start',`style="font-weight:600;${c?'fill:'+c:''}"`)).join('');
       if(did){const a=v.gap?null:x(H0.index_pct),b=H0.list_pct==null?null:x(H0.list_pct),ord=a==null||b==null||a<=b;s+=(a==null?'':VL(a,3,base+3,'stroke:var(--mkt);stroke-width:2')+say(a,`${L.ix.s} ${sg(H0.index_pct)}`,'var(--mkt-t)',ord?-1:1))+(b==null?'':VL(b,3,base+3,'stroke:var(--yours);stroke-width:2')+say(b,`The list ${sg(H0.list_pct)}`,'var(--yours-t)',ord?1:-1))}
-      else s+=VL(x(30),3,base+3,'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4')+say(x(30),sm?'thin':'thinly traded','',-1)+say(x(30),'\u20B930 Cr a day or more','',1);
+      else s+=VL(x(30),3,base+3,'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4')+say(x(30),sm?'thin':'thinly traded','',-1)+(x(30)+150<w-g?say(x(30),'\u20B930 Cr a day or more','',1):['\u20B930 Cr','or more'].map((q,i)=>T(x(30)+6,14+i*16,q,'n','start','style="font-weight:600"')).join(''));
       const pts=new Map(),box=[];
       P.forEach(p=>{const cy=base-p.y-r,f=big(p.h)&&!jam(p.h);pts.set(p.h.s,[p.x,cy]);box.push([p.x-r-1,cy-r-1,p.x+r+1,cy+r+1]);s+=`<g class="bead" data-s="${p.h.s}">${ring(p.h.s,p.x,cy,r+(sm?2:3))}<circle cx="${p.x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${f?r:r-1.25}" style="${f?'fill:var(--yours)':'fill:var(--bg);stroke:var(--yours);stroke-width:2.5'}"/>${jam(p.h)?`<path class="x" d="M${(p.x-r*.4).toFixed(1)} ${(cy-r*.4).toFixed(1)}l${(r*.8).toFixed(1)} ${(r*.8).toFixed(1)}m0 ${(-r*.8).toFixed(1)}l${(-r*.8).toFixed(1)} ${(r*.8).toFixed(1)}"/>`:''}</g>`});
       const N=named(did);s+=place(N.map(o=>({x:pts.get(o.s)[0],y:pts.get(o.s)[1],r,t:o.z,must:true,own:P.findIndex(p=>p.h===o)})),box,{fs:14,up:true,x0:g,x1:w-g,y0:sm?34:20,y1:base+2});
@@ -497,7 +503,7 @@ function next(v,k,L){
   put('nextOne',`${v.phase==='between'&&!v.wait?'On '+day(W,{wd:1}):'At the check'} a share goes if below <b>${Q.place}th</b> place, more than <b>${Q.price}%</b> below its one-year high, or below its <b>${Q.average}- and 50-day averages</b>.${off?` ${cap(num(off))} go${off===1?'es':''} because ${off===1?'it is':'they are'} no longer on the list ${off===1?'it was':'they were'} picked from.`:''}`);
   put('nextSub',`${come.length?`${cap(num(come.length))} other${come.length===1?'':'s'} ${known&&!v.late?(v.phase==='bought'?'took':'take'):'would take'} ${n===1?'its place':'their places'}: ${and(come.map(g=>g.z+(g.p==null?'':` (${ord(g.p)})`)))}.`:'No share would come in.'} ${known?`The close of ${day(W,{wd:1})} decided.`:`The close of ${day(W,{wd:1})} decides${v.wait||v.late&&gone(W,v.now)?', and we do not have it yet':''}: these are the prices of ${day(v.asOf)}, and only the check counts.`}`);
   put('nextSure',known||!E||E.failed_then_left_pct==null?'':`On past prices, of the shares that broke a rule ${num(E.days)} trading days before a check about ${E.failed_then_left_pct} in 100 left in the end; of those that broke none, about ${E.passed_then_left_pct} in 100.`);
-  put('newRule',v.asOf>N[1]?`They decided for the first time on ${day(N[0],{y:1})}. The live record is theirs from the close of ${day(N[1],{y:1})}.`:`They ${known&&W===N[0]?'decided':v.late&&gone(N[0],v.now)?'were due to decide':'decide'} for the first time on ${day(N[0])}, so they have no live record yet.`);
+  put('newRule',v.asOf>N[1]?`They decided for the first time on ${day(N[0],{y:1})}. The live record is theirs from the close of ${day(N[1],{y:1})}.`:`They ${v.asOf>=N[0]?'decided':v.late&&gone(N[0],v.now)?'were due to decide':'decide'} for the first time on ${day(N[0])}, so they have no live record yet.`);
   put('change',`${C.sold?`${cap(num(C.sold))} of the ${L.h.length} changed`:'No share changed'} on ${day(C.on)}. ${LATER}how many usually change under these rules, on past prices.`);
   put('placeNote',`${L.h.some(h=>h.nw)?`This month: a share bought on ${day(L.month.bought)} counts from that day.`:''}${L.h.some(h=>h.p.includes(null))?` ${NA}: did not pass the filters that day.`:''}`);
 }
@@ -638,10 +644,10 @@ function lift(k,L){
   const five=R.filter(r=>r.i!=null&&SIZE[r.n]),top=five.length?five.reduce((a,b)=>b.i>a.i?b:a):null,mkt=L.ways.index_pct;
   put('liftHead',!top?'Which companies did the lifting?':top===big?(mkt>0?'Large companies did the lifting.':'Large companies held up best.'):/small|micro/.test(top.n)?'Small companies did best.':'Middle-sized companies did best.');
   put('liftFrom',fromClose?`Since the close of ${longDay(Z.since)}, where the live record starts`:`Since the list\u2019s first trades, ${longDay(Z.since)}`);
-  put('liftOne',`The Nifty 50 ${mv(big.i)} and is ${big.p==null?NA:big.p+'%'} of the market\u2019s money, as the index weighs it; the 250 micro companies ${mv(mic.i)}.`);
-  const own=(r,t)=>r.own==null?'':` Its own ${t}, ${un(r.now,0)} of its money, ${mv(r.own)}${r.i==null?'; no index covers them':`, against ${sg(r.i)} for their index`}${Math.abs(r.pts)>=.05?`, and ${r.pts<0?'took away':'added'} ${pt(r.pts)} points`:''}.`;
+  put('liftOne',`The Nifty 50 ${mv(big.i)}${big.p==null?'':` and is ${big.p}% of the market\u2019s money, as the index weighs it`}; the 250 micro companies ${mv(mic.i)}.`);
+  const own=(r,t)=>r.own==null?'':` Its own ${t}, ${un(r.now,0)} of its money, ${mv(r.own)}${r.i==null?SIZE[r.n]?' (the close of their index is missing)':'; no index covers them':`, against ${sg(r.i)} for their index`}${Math.abs(r.pts)>=.05?`, and ${r.pts<0?'took away':'added'} ${pt(r.pts)} points`:''}.`;
   put('liftOwn',sc?'All 20 shares of this list are smaller than these 750 companies, so no size index covers them and only the market\u2019s side is drawn.':
-    `<b>${un(sum,0)}</b> of the list\u2019s money is in small ${n1?'and micro companies and those smaller still':'and micro companies'}, which are ${un(of,0)} of the market.${own(small,'small companies')}${own(mic,'micro companies')}${n1?own(at('smaller still'),'companies smaller still'):''}`);
+    `<b>${un(sum,0)}</b> of the list\u2019s money is in small ${n1?'and micro companies and those smaller still':'and micro companies'}${few.some(r=>r.m)?`, which are ${un(of,0)} of the market`:''}.${own(small,'small companies')}${own(mic,'micro companies')}${n1?own(at('smaller still'),'companies smaller still'):''}`);
   put('liftSum',sc?'Why the list is not drawn here':'The list\u2019s small and micro companies');
   const Y=Object.entries(D.size_year).filter(q=>q[1]!=null).sort((a,b)=>b[1]-a[1])[0];
   put('liftYear',`${Y?`Over a whole year ${top===big&&/small|micro/.test(Y[0])?'it was the other way round: ':''}${SIZE[Y[0]]} did best, ${sg(Y[1])}. `:''}The moves are exact, on closing prices${sc?'':' and before costs'}${fromClose?' (only the list\u2019s first day, 1\u00a0October, is estimated)':''}${sc?'':`; ${age(L.start,V.asOf)} is too short to call it skill`}.`);
@@ -654,7 +660,7 @@ function lift(k,L){
       s+=T(a0,14,'of the money')+T(b0,14,'move since '+day(Z.since));
       R.forEach((r,i)=>{const y0=t+i*rh,y=y0+(sm?22:0);
         s+=H(sm?0:g,sm?w:w-g,y0-(sm?6:9))+T(g,sm?y0+13:y+(twin*bh+(twin-1)*bg)/2+(r.c==null?5:-3),name(r),'n','start','style="font-size:16px;font-weight:600"');
-        if(r.c!=null)s+=sm?T(w-g,y0+13,r.c?`${r.c} of the 20`:'none of the 20','num','end'):T(g,y+(twin*bh+(twin-1)*bg)/2+15,r.c?`${r.c} of the 20`:'none of the 20','num');
+        if(r.c!=null)s+=sm?T(w-g,y0+13,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num','end'):T(g,y+(twin*bh+(twin-1)*bg)/2+15,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num');
         const pair=(j,m,mvv,c,ct,single,whole)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:${sm?14:15}px;font-weight:650;fill:${ct}"`;
           if(m)s+=`<rect x="${a0.toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,xm(m)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`;
           s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':whole!=null?whole+'%':m?un(m,0):'0%','num','start',tx);
@@ -685,7 +691,7 @@ function pe(v){
       s+=`<line x1="${l}" x2="${w-r}" y1="${y(use).toFixed(1)}" y2="${y(use).toFixed(1)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
       const A=P.map((q,i)=>[x(i),y(q[1])]);s+=`<path d="${pathOf(A)}" style="fill:none;stroke:var(--mkt);stroke-width:2.5;stroke-linejoin:round"/>`+(gap?'':tip(...A.at(-1),'var(--mkt)'));
       const yn=Math.max(y(now)+8,y(use)+20);s+=T(w-r+9,y(use)+3,'usual','n')+(gap?'':T(w-r+9,yn,v.late?day(v.asOf):'now','v'));
-      P.forEach((q,i)=>{if(i&&q[0].slice(0,4)!==P[i-1][0].slice(0,4))s+=T(x(i),h-4,sm?'\u2019'+q[0].slice(2,4):q[0].slice(0,4),'num','middle')});
+      /* a year that has just begun has no room for its name yet */P.forEach((q,i)=>{if(i&&q[0].slice(0,4)!==P[i-1][0].slice(0,4)&&x(i)<w-(sm?14:20))s+=T(x(i),h-4,sm?'\u2019'+q[0].slice(2,4):q[0].slice(0,4),'num','middle')});
       s+='<g class="cur"></g>';return{h,svg:s,x,top:t,bot:h-b,cur:i=>VL(x(i),t,h-b)+tip(x(i),y(P[i][1]),'var(--mkt)')}}});
 }
 
@@ -762,7 +768,7 @@ function fall(v,k,L){
       if(P!=null)s+=`<line x1="0" x2="${w}" y1="${y(-P).toFixed(1)}" y2="${y(-P).toFixed(1)}" style="stroke:#E08C0A;stroke-width:${sm?2.25:3.5};stroke-dasharray:${sm?'4 3':'8 5'}"/>`;
       if(Lv.length>1)s+=`<path d="${pathOf(Lv)}" style="fill:none;stroke:#E08C0A;stroke-width:${sm?3:4.5};stroke-linejoin:round;stroke-linecap:round"/>`;
       if(!sm)tens.forEach(q=>{s+=T(-14,y(-q)+5,`\u2212${q}%`,'num','end')});else tens.filter(q=>q<end-5).forEach(q=>{s+=T(xs(w<310?'2024-06-20':'2024-03-10'),y(-q)-4,`\u2212${q}%`,'num','middle')});
-      for(let yr=2022;yr<=+D.as_of.slice(0,4);yr++)s+=T(xs(yr+'-01-01'),h-8,sm?'\u2019'+String(yr).slice(2):yr,'num',yr===2022?'start':'middle',yr===2022&&g?`dx="${g}"`:'');
+      for(let yr=2022;yr<=+D.as_of.slice(0,4)&&xs(yr+'-01-01')<w-(sm?14:20);yr++)s+=T(xs(yr+'-01-01'),h-8,sm?'\u2019'+String(yr).slice(2):yr,'num',yr===2022?'start':'middle',yr===2022&&g?`dx="${g}"`:'');
       const lx=Math.max(sm?70:150,Math.min(w-(sm?70:150),xs(I.date)));
       s+='<g class="note">'+T(lx,y(I.pct)+(sm?19:26),sm?`market ${un(I.pct,0)} down`:`The market: ${un(I.pct,0)} down, on ${day(I.date,{y:1})}`,'v','middle',`style="font-size:${sm?15:17}px"`);
       if(P!=null){
@@ -841,7 +847,7 @@ function longRun(v,k,L){
 /* four beliefs, all open */
 function beliefs(){
   const h=D.asked.halved,m=D.asked.how_many,t=D.asked.top_places,B=(id,o)=>frame($(id),o);
-  if(!h||!m||!t){['b1','b2','b3'].forEach(q=>put(q,`${LATER}the long file of past prices could not be read.`));['#c-b1','#c-b2','#c-b3'].forEach(q=>$(q).hidden=true);slices();return}
+  if(!h||!m||!t){['b1','b2','b3'].forEach(q=>put(q,D._busy?'Being counted; it comes in a few seconds.':`${LATER}the long file of past prices could not be read.`));['#c-b1','#c-b2','#c-b3'].forEach(q=>$(q).hidden=true);slices();return}
   put('b1',`<span class="wide">Rarely soon. </span>${h.back_1y===10?'One in ten':h.back_1y+' in 100'} was back at its old price within a year. In three years <b>${h.back_3y} in 100</b> were back, and <b>${h.again_3y}</b> had halved again. It depends on the times: ${h.early}% of the falls that began in 2010 to 2015 were made good in three years, ${h.late}% of the later ones.`);
   const hb=(R,mx,u,lw=132)=>(w,g)=>{const rh=34,l=g+(w<340?Math.min(lw,118):lw),x=q=>(w-g-l-46)*q/mx;let s='';R.forEach((r,i)=>{const y=i*rh+2;s+=T(g,y+17,r[0],'n')+`<rect x="${l}" y="${y}" width="${Math.max(2,x(r[1])).toFixed(1)}" height="24" rx="2" style="fill:${r[2]?'none;stroke:var(--mkt);stroke-width:2':'var(--mkt)'}"/>`+T(l+x(r[1])+8,y+18,r[1]+(u||''),'v num')});return{h:R.length*rh+2,svg:s+VL(l,0,R.length*rh-4,'stroke:var(--ink2);stroke-width:1.25')}};
   B('#c-b1',{label:`Of 100 shares that had halved: back within one year ${h.back_1y}, within three ${h.back_3y}, within five ${h.back_5y}; halved again within three years ${h.again_3y}`,cap:'out of every 100 shares that had halved. Open bar: fell by half again.',draw:hb([['Back in 1 year',h.back_1y],['Back in 3 years',h.back_3y],['Back in 5 years',h.back_5y],['Halved again in 3',h.again_3y,1]],Math.max(50,h.back_5y,h.again_3y))});

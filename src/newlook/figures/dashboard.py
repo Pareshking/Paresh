@@ -301,7 +301,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
         "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)}, "fear": None,
         "ways12": mf.three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
-        "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close},
+        "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
         "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
         "noguide": no_guide(nsdl, health), "invest": mf.day_you_invest(broad), "after": {str(p): mf.after_a_fall(broad, p) for p in (3, 5, 7)},
