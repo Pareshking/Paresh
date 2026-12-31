@@ -40,14 +40,12 @@ thin=min(((BY[s].value.tail(20).median()/1e7,s) for s in hold));t60=BY[thin[1]].
 stuckS=[s for s in pd.read_csv(D+'portfolios/holdings_december_2026.csv').query("portfolio=='smaller_companies'").symbol if at_limit(s,L) and BY[s].close[L]<BY[s].prev_close[L]]
 rd=open(D+'portfolios/detail/README.md').read();fee=re.search(r'assumed cost of ([\d.]+)% for a purchase and its later sale together',rd)[1]
 inw={2:'two',3:'three',4:'four'}
-# V5: small and micro companies in the market, by the shares that trade: the ranking file names each share's size
-IXH=json.load(open(D+'lists/index_membership_history.json'))['indices'];mem={}
-for k in('nifty_smallcap_250','nifty_microcap_250'):
-    m=set(IXH[k]['baseline']['symbols'])
-    for c in sorted(IXH[k]['changes'],key=lambda c:c['date']):
-        if T(c['date'])<=L:m-=set(c.get('removed',[]));m|=set(c.get('added',[]))
-    mem[k]=m
-sizes={k:sum(mc[s]*(1-min(PH.get(s,0),95)/100) for s in m)/tot*100 for k,m in mem.items()};small_mk=sum(sizes.values())
+# V5: small and micro companies in the market, as the index weighs them: two parts at a time down a chain of other indices of the repository, from the levels since the last review
+_i=pd.concat([pd.read_parquet('/home/user/Paresh/data/nse_indices_history.parquet')[['date','key','close']],pd.read_csv('/home/user/Paresh/data/nse_indices_recent.csv')[['date','key','close']]]);_i['date']=pd.to_datetime(_i.date);_i=_i.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='close').sort_index()
+def two(whole,a,b):
+    z=_i.loc['2026-10-01':L,[a,b,whole]].dropna().values;u=np.linalg.solve(z[:,:2].T@z[:,:2],z[:,:2].T@z[:,2]);s=u*z[-1,:2]/z[-1,2];assert len(z)>50 and abs(s.sum()-1)<1e-4,(whole,s);return s
+a5,am=two('nifty_total_market','nifty_500','nifty_microcap_250');_,a4=two('nifty_500','nifty_100','nifty_midsmallcap_400');_,as_=two('nifty_midsmallcap_400','nifty_midcap_150','nifty_smallcap_250')
+sizes={'nifty_smallcap_250':float(a5*a4*as_*100),'nifty_microcap_250':float(am*100)};small_mk=sum(sizes.values())
 # V8: how long a better rule stays behind: the swing of the monthly lead from the site's own engine, day by day (engine_years.json), not from the record's months
 EY=json.load(open(S+'/pf_ac_step3/engine_years.json'))['series'];E_=pd.DataFrame(EY['rows'],columns=EY['columns']);E_.index=pd.to_datetime(E_.date);me=E_[['record_rule','total_market']].groupby(E_.index.to_period('M')).last().pct_change().dropna()*100;ld=me.record_rule-me.total_market;sw=ld.std(ddof=1);BELL=__import__('statistics').NormalDist();behind={y:BELL.cdf(-5*y/(sw*(12*y)**.5))*100 for y in(1,5)}
 plain=lambda v:min([(20,'1 of 5'),(25,'1 of 4'),(30,'3 of 10'),(100/3,'1 of 3'),(40,'4 of 10'),(50,'half')],key=lambda a:abs(a[0]-v))[1]
@@ -66,7 +64,7 @@ WANT=[('P1','',f'After {fee}% to buy and sell, before tax, no dividends'),('P1',
  ('V5','',f'35% in January; in the market {small_mk:.0f}%.'),('V8','',f'A rule truly 5 points a year better is still behind after one year in {plain(behind[1])} cases, after five in {plain(behind[5])}.'),('V15','',f'January’s list left alone did better in 2023, 2024 and 2025, worse in 2022 and from January to September 2026 ({sg(j9)} against {sg(r9)}%); live {level}. It pays no costs in this count.'),('V15','',f'To 30 September 2026 {sg(j9)}%, the rules {sg(r9)}%; since then {sg(jl)}%, the rules {sg(rl)}%.'),
  ('V16','','All of this was earned under the selling rule that ends in December.'),('V16','day=january','To December, all of this was earned under the old selling rule.'),('V17','','Has each holding’s sector gained or lost?'),
  ('P9','','held'),('P10','','From 30 December it checks a day earlier; that this did better may be luck.')]
-GONE=['A few live months are no proof either','stood at its limit all day, so nobody','in the market 16%','After trading costs','in the smaller companies','by full value','₹10 to 14 crore a day']
+GONE=['A few live months are no proof either','stood at its limit all day, so nobody','in the market 16%','in the market 15%','After trading costs','in the smaller companies','by full value','₹10 to 14 crore a day']
 def check(X,W,only=None):
     bad=[]
     for row,q,s in WANT:

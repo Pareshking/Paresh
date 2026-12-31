@@ -66,7 +66,7 @@ def count(old):
         if m>12:lo=min(range(i,e+1),key=lambda q:V[q]);W.append((w[i],w[e],round(m),(1-V[lo]/V[i])*100,w[lo],j is None))
         i=e if j is not None else len(V)
     lw=W[-1];lo=max(W,key=lambda q:q[2]);E['still-h']=[str(lw[2])];gone=r0(lw[3]);E['still-1']=[lw[0][:4]]+([] if lw[5] else [lw[1][:4]])+[lw[4][:4]]+([gone] if abs(lw[3]-25)>1.5 else []);E['still-2']=[str(len(W)),lo[0][:4],lo[1][:4]];E['waits']=[str(q[2]) for q in W];E['times now']=V[-1]
-    lead=sorted((1+a_)/(1+b_) for a_,b_ in zip(r,x));pr=math.prod;bi=sorted(range(N),key=lambda i:-x[i])[:30];bl_=sorted(range(N),key=lambda i:-(1+r[i])/(1+x[i]))[:30];E['ix30']=pr(1+x[i] for i in range(N) if i not in bi);E['same30']=len(set(bi)&set(bl_));E['few']=[r0(V[-1]) if V[-1]>=9.95 else rd(V[-1]),'30','329',rd(pr(lead[:-30])),'500','30'];E['deeptax']=rd(A['from_1999']['worst_fall']['rule_after_tax']['pct'])
+    lead=sorted((1+a_)/(1+b_) for a_,b_ in zip(r,x));pr=math.prod;bi=sorted(range(N),key=lambda i:-x[i])[:30];bl_=sorted(range(N),key=lambda i:-(1+r[i])/(1+x[i]))[:30];E['ix30']=pr(1+x[i] for i in range(N) if i not in bi);E['same30']=len(set(bi)&set(bl_));E['few']=[r0(V[-1]) if V[-1]>=9.95 else rd(V[-1]),'30','329',rd(pr(lead[:-30])),'30'];E['deeptax']=rd(A['from_1999']['worst_fall']['rule_after_tax']['pct'])
     hold=True;s=1
     for i in range(12,N):
         now=me[i]/me[i-12]>=X[i]/X[i-12];s*=(.997 if now!=hold else 1)*(1+(r[i] if now else x[i]));hold=now

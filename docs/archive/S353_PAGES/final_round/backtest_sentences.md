@@ -9,7 +9,7 @@ All dates of the falls and "not whole again yet"; months in cash, Spared and Mis
 |---|---|---|---|
 | Long line, Luck | "first tested in December 2026", "the rules were put together on these years" | history of the work | stays true; a new rule needs its own words |
 | Head | "The selling rule was picked on this same history" · until December: "These rules were settled with the years since 2010 on the screen ... the years before were first tested in December 2026" | how the rule was found | "The rule was fixed before these years were looked at" |
-| Beside the line | "The page before this one said 24.6%. Here ... 23.5%" | two runs of December 2026 | take it out when nobody knows the old page |
+| Beside the line | "Our page until December said 24.6%. Here ... 23.5%" · until December: "Until December it did not." | two runs of December 2026 | take it out when nobody knows the old page |
 | How often | "2011 is not counted apart" (by rule); the nine falls' names "2000-01" to "2024-25" | `data.py`, list of nine | a tenth fall needs a name |
 | Did selling help | "The selling rule was picked on these same years", "the rule until December ... sold more often" (141 and 24.0% are counted) | how the rule was found | another selling rule needs its own words; fewer than 25 of 500: the clause goes by itself |
 | "Better" | "also at double costs and on four of five buying days" | the test's own demand | another demand, other words |

@@ -60,7 +60,6 @@ def facts(m,r,x,w,line,tax,depth,ixline,ixdepth,near,exact,last,lastk=36):
             s=None
     G['run']=[m[best[0]],m[best[1]-1],best[1]-best[0],r1(whole(r[best[0]:best[1]]))]
     L=(1+r)/(1+x);q=np.argsort(L);G['times']=[r1(np.prod(L)),r1(np.prod(np.delete(L,q[-30:]))),round(float(np.prod(np.delete(L,q[:30]))))]
-    G['same30']=len(set(q[-30:].tolist())&set(np.argsort(x)[-30:].tolist()))
     G['gave']={'from':m[12],**give(r,x)}; G['ahead']=[int((r>x).sum()),n,int((r[-36:]>x[-36:]).sum())]
     G['m12']=[r1(whole(r[-12:])),r1(whole(x[-12:]))]
     G['bl']={a:pair(*b) for a,b in {'first half':(m[0],'2013-02'),'second half':('2013-03',),'before 2010':(m[0],'2009-12'),'since 2010':('2010-01',),'before 2020':(m[0],'2019-12'),'since 2020':('2020-01',)}.items()}

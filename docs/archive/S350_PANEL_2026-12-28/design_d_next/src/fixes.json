@@ -1,0 +1,65 @@
+{
+ "what": "Figures and limits given in work/statistician2/check_design_d.md (part 1); the number says which line.",
+ "pe": {
+  "no": 18,
+  "now": 22.1,
+  "usual": 23.8,
+  "lo": 21.6,
+  "hi": 27.4
+ },
+ "bad_month": {
+  "no": 4,
+  "half_at_least": 16,
+  "quarter_at_most": 13
+ },
+ "growers": {
+  "no": 9,
+  "fastest_fifth": "31 to 39",
+  "rest": 30,
+  "note": "by how growth is counted: 31 without other income and without those that had a loss a year ago, 39 with them; as filed 38 to 39"
+ },
+ "october": {
+  "no": 10,
+  "printed_pct": -5.7,
+  "own_shares_pct": -6.6
+ },
+ "recovered": {
+  "no": "good to have",
+  "between": [
+   26,
+   60
+  ]
+ },
+ "above200": {
+  "no": "section 2",
+  "now": 39.2,
+  "usual": 54.8
+ },
+ "trend": {
+  "no": 2,
+  "say": "Moving to cash in those months did not pay: in a replay on Nifty 500 shares, the rule earned less that way. In %%WHOSE%% own range, since December 2021, the difference does not show."
+ },
+ "lately": {
+  "no": 12,
+  "from": "Over the last two years they were only about 1 point ahead: far behind in 2025, ahead in 2026.",
+  "to": "Over the two years to November they were only about 1 point ahead: far behind in 2025, far ahead in 2026."
+ },
+ "after": {
+  "no": "other_days 1, as the coordinator counted again on 29 December",
+  "seven": "about 6 times in 10",
+  "five": "about 7 times in 10",
+  "any": "about 3 in 4"
+ },
+ "list_fall": {
+  "no": "other_days 3",
+  "years": "five",
+  "ten": "3 times",
+  "eight": "about once a year"
+ },
+ "invest_23_dec": {
+  "no": "other_days 8",
+  "worst_day": 172,
+  "monthly": 223,
+  "best_day": 281
+ }
+}

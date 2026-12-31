@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),path=require('path');
+(async()=>{const b=await chromium.launch();for(const l of ['total_market','smaller_companies'])for(const w of [390,1440]){const p=await b.newPage({viewport:{width:w,height:844}});await p.goto('file://'+path.join(__dirname,'..','dashboard.html')+`?strip=0&day=today&list=${l}`);await p.waitForTimeout(300);
+console.log(l,w,JSON.stringify(await p.evaluate(()=>{const c=(s,x)=>{let n=0;document.querySelectorAll(s).forEach(e=>{const k=e.cloneNode(true);k.querySelectorAll('svg,.vh,.rows,table,#warn').forEach(q=>q.remove());n+=(k.innerText||k.textContent).split(/\s+/).filter(Boolean).length});return n};
+ const vis=s=>{let n=0;const W=document.createTreeWalker(document.querySelector(s),NodeFilter.SHOW_TEXT);while(W.nextNode()){const e=W.currentNode.parentElement;if(e.closest('svg,.vh,.rows,table,option,select'))continue;const r=e.getClientRects();if(!r.length||getComputedStyle(e).visibility==='hidden')continue;n+=W.currentNode.data.split(/\s+/).filter(Boolean).length}return n};
+ return{today:vis('#today'),list:vis('#list'),market:vis('#market'),deep:vis('.deep'),foot:vis('.foot'),h:document.documentElement.scrollHeight}})))}
+await b.close()})()

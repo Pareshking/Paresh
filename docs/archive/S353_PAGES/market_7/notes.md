@@ -90,3 +90,6 @@ The three small strips on the first screen do not answer; each links to the open
 - `count/vote.py` (in `count/all.sh`): what the 750 are made of (claim NW), what all shares did beside the fallen ones (N6). `build.js` fills the sentences; the number of signs comes from R19. `count/check_vote.py` counts all three once more from the repository's lists and prices and looks for the sentences.
 - The gap between index and middle share is a fold (`#gap`); "What changed in a month, in a year?" is open (`#changed`), its words in a `.rest` fold on the phone.
 - The money picture's reading has no marks: both rows are ink and named at the row.
+
+## What the 750 are made of, 31 December, later (D6; `s371/round/dashboard_next_done.md`)
+₹55 and ₹4, "as the index weighs them": `count/vote.py` takes the units of the five sizes from NSE's closing levels since the review of 30 September (first day `REVIEW`; it stops when a review lies in between). The counts by founders' holdings (53) and by full value (45) stand beside it in claim NW. `count/check_vote.py` counts it again down a chain of other indices. Before: `studio/tmp/before_next/fin_market/`.

@@ -9133,11 +9133,11 @@
 },
 {
 "id": "NW",
-"sentence": "Of ₹100 in the 750, counted by the shares that trade, ₹53 is the Nifty 50, ₹4 the 250 micro companies.",
+"sentence": "Of ₹100 in the 750, as the index weighs them, ₹55 is the Nifty 50, ₹4 the 250 micro companies.",
 "figures": {
 "day": "2026-12-24",
 "companies": 750,
-"largest": 53,
+"largest": 55,
 "smallest": 4
 },
 "series": [
@@ -9146,44 +9146,50 @@
 "columns": [
 "size",
 "companies",
-"of 100 rupees, by the shares that trade",
+"of 100 rupees, as the index weighs them",
+"of 100 rupees, by the shares the founders do not hold",
 "of 100 rupees, by full value"
 ],
 "rows": [
 [
 "Nifty 50",
 50,
+54.6,
 52.8,
 44.8
 ],
 [
 "Next 50",
 50,
+11.7,
 12.0,
 17.2
 ],
 [
 "150 middle-sized",
 150,
+19.3,
 20.1,
 22.3
 ],
 [
 "250 small",
 250,
+10.5,
 10.9,
 11.4
 ],
 [
 "250 micro",
 250,
+3.9,
 4.2,
 4.4
 ]
 ]
 }
 ],
-"caution": "A company’s value less its founders’ part. By full value the Nifty 50 is 45. The mix that moves like the index since 30 September: 53.5 and 4.1.",
+"caution": "From the closing levels of the six indices since 1 October. By the shares the founders do not hold the Nifty 50 is 53, by full value 45.",
 "before": "new: V5",
 "date": "2026-12-24"
 },
