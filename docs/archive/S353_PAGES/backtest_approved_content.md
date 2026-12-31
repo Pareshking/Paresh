@@ -15,3 +15,5 @@ It comes, whatever the design. You decide neither whether it comes nor its figur
 8. The list and holdings on any past date. A download of rules and trades. What this test cannot see (survivorship, costs, tax, dates of lists). Median and average fall, Sharpe, Sortino, beta and such: folded.
 
 **From other pages:** "When have strong shares led?" (Dashboard); which rule closed each trade, and "what if January's list had been left alone?" (Portfolio).
+
+**Added by the user, 31 December:** a short part "What to expect", the odds against the Nifty 500, once a second statistician has checked them (S386); and one's own test: choose, Apply, wait, result, save (S385).

@@ -644,3 +644,7 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 - S316: December: 12 of 13 catch-up or hand fetches were fetched again in full (~10 h); with S307 it would be nightly.
 - S263: [~] 2 Dec: A done in #754 (b5795c9); B-D findings fixed with tests. "by industry practice, never the ranking framework or buy/sell rules".
 - S383, the user's words: "did we design sub pages or tabs also ? Like Backtest needs configuration page /tab etc ?"
+
+## S144
+
+Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, and the criteria flipped"; tested: about 100 single rules, 2,781 combinations, 46 flips.

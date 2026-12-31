@@ -59,3 +59,15 @@ since October 2021. Our rules on that list can be tested only since November 202
 clear of luck. One good or bad year says almost nothing.
 
 Script: `odds.py.txt` (needs the session's month files of the S343 run, `S353_PAGES` second round).
+
+## On the Backtest page: "What to expect" (user, 31 December, 06:48 IST: "Yes")
+
+| Step | When | Done when |
+|---|---|---|
+| 1. A second statistician, given the question and the data but not this answer, works out the odds; then reads this file and names every fault | After the limit resets on 31 December | Both sets side by side; a gap over 5 in 100 is explained or the range is printed |
+| 2. Drawn as a short part under the headline: the chance over 1, 3 and 5 years, the middle result, the bad year, the deep fall | With the own test (S385), by 8 January | Seen by the user |
+| 3. Built with the new Backtest page | After the freeze read of 5 January | Live, dated |
+
+What it must say: that the lead is a judgement (half of the backtest's), with the result for no lead and for the whole lead beside it;
+that these are the live rules on the Nifty 500, and a reader's own test (S385) gets no odds. **It carries its date and stays as
+written**: a new forecast stands beside the old one, so anyone can see how it turned out. Counted once a year, never each night.
