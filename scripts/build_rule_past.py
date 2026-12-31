@@ -158,7 +158,6 @@ def of_the_check(history: dict, fills: list[pd.Timestamp]) -> dict:
 def checks(g: SimpleNamespace) -> dict:
     from src.engine.actions import plan_rebalance
     from src.engine.rank_history import snapshots
-    from src.newlook.figures.actions import ranked_on
     cfg = live_config(LATER_FROM)
     px, days = g.px, g.px.index
     fills = sorted(g.held)
@@ -178,7 +177,7 @@ def checks(g: SimpleNamespace) -> dict:
     for prev, d in zip(fills, fills[1:]):
         have = g.held[prev].index.tolist()
         for n, e in look[d].items():
-            plan = plan_rebalance(ranked_on(px, snap, industry, e, float(cfg["high_pct"])), have, top_n=int(cfg["top_n"]), buffer_n=int(cfg["buffer_n"]),
+            plan = plan_rebalance(rp.ranked_on(px, snap, industry, e, float(cfg["high_pct"])), have, top_n=int(cfg["top_n"]), buffer_n=int(cfg["buffer_n"]),
                                   exit_ema=int(cfg["exit_ema_period"]), stock_cap=float(cfg["stock_cap"]), sector_cap=float(cfg["sector_cap"]), spare=rp.LINE)
             stay = set(plan.holds)
             out = [s for s in have if s not in stay]            # a share that left the list goes too; the plan names only ranked ones

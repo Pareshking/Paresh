@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
@@ -48,19 +49,6 @@ def past_checks(day: pd.Timestamp) -> dict | None:
 
 
 # ── a past evening ────────────────────────────────────────────────────────────
-
-def ranked_on(px: pd.DataFrame, snap: pd.DataFrame, industry: pd.Series, day: pd.Timestamp, high_pct: float) -> pd.DataFrame:
-    """The ranking of a past close, with the columns the plan reads."""
-    from src.engine.exit_watch import with_exit_average
-    at = snap[snap["date"] == day].dropna(subset=["score"])
-    close = px.loc[:day]
-    out = pd.DataFrame({"Symbol": at["symbol"].astype(str), "Rank": at["score"].rank(ascending=False, method="first").astype(int)})
-    out["CMP"] = close.ffill(limit=5).iloc[-1].reindex(out["Symbol"]).to_numpy()
-    out["Above 50 EMA"], out["Near 52W High"] = at["above_ema"].to_numpy(), (at["pct_of_high"] >= high_pct).to_numpy()
-    out["Industry"] = industry.reindex(out["Symbol"]).to_numpy()
-    out["TV_Sector"] = out["Industry"]
-    return with_exit_average(out.reset_index(drop=True), close)
-
 
 def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Timestamp], check: pd.Timestamp) -> list[dict]:
     """What the plan showed at each of these closes, by the rules of the coming check: worked out afterwards, no evening's plan is kept."""

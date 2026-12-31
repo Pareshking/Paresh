@@ -225,6 +225,19 @@ def strip(name: str, kind: str, made: np.ndarray, rule_pct: float) -> tuple[list
 
 # ── the plan of an early evening, a missed check, a late one ──────────────────
 
+def ranked_on(px: pd.DataFrame, snap: pd.DataFrame, industry: pd.Series, day: pd.Timestamp, high_pct: float) -> pd.DataFrame:
+    """The ranking of a past close, with the columns the plan reads."""
+    from src.engine.exit_watch import with_exit_average
+    at = snap[snap["date"] == day].dropna(subset=["score"])
+    close = px.loc[:day]
+    out = pd.DataFrame({"Symbol": at["symbol"].astype(str), "Rank": at["score"].rank(ascending=False, method="first").astype(int)})
+    out["CMP"] = close.ffill(limit=5).iloc[-1].reindex(out["Symbol"]).to_numpy()
+    out["Above 50 EMA"], out["Near 52W High"] = at["above_ema"].to_numpy(), (at["pct_of_high"] >= high_pct).to_numpy()
+    out["Industry"] = industry.reindex(out["Symbol"]).to_numpy()
+    out["TV_Sector"] = out["Industry"]
+    return with_exit_average(out.reset_index(drop=True), close)
+
+
 def of_100(n: int, of: int) -> int | None:
     return None if not of else int(round(100 * n / of))
 

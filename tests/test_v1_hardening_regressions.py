@@ -87,13 +87,13 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
                                              # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
-    "src/engine/rule_past.py": 6,            # past prices, counted once a week (S389): a series on another's days; a share a past list held at its
-                                             # last close, as the engine values it (five)
+    "src/engine/rule_past.py": 7,            # past prices, counted once a week (S389): a series on another's days; a share a past list held at its
+                                             # last close, as the engine values it (five); a past evening's shares, five sessions back at most, as track_record's
     "src/engine/system_momentum.py": 1,      # the month-to-date tile's rule, as momentum_health's
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
-    "src/newlook/figures/actions.py": 2,     # a past evening's shares, five sessions back at most, as track_record's; the index on the shares' days
+    "src/newlook/figures/actions.py": 1,     # the index on the shares' days
     "src/newlook/figures/data.py": 1,        # a share's close before today's, five sessions back at most
     "src/newlook/figures/guide.py": 2,       # a line of a picture on the days it is drawn; the shares of one day at their last close
     "src/newlook/figures/screener.py": 3,    # a past evening's place in the filters, at each share's last close (two; one that has not traded for ten

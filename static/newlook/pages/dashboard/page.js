@@ -4,7 +4,7 @@ const cr=v=>v<.1?`\u20B9${Math.round(v*100)}\u00a0lakh`:'\u20B9'+(v<10?v.toFixed
 /* what the site cannot count yet stands in its own place under these words, never left out in silence */
 const LATER='<span class="later">Not here yet:</span> ';
 /* the rule on past prices, counted once a week (data/rule_on_past_prices.json): null while the site does not hold it */
-const WAY=D.rule.way||null,bestThree=p=>p>=94&&p<=106?'about all of it':p>106?'more than all of it':`about ${Math.round(p)}% of it`,between=([a,b])=>Math.round(a)===Math.round(b)?`${num(Math.round(a))}`:`between ${num(Math.round(a))} and ${num(Math.round(b))}`;
+const WAY=D.rule?.way||null,bestThree=p=>p>=94&&p<=106?'about all of it':p>106?'more than all of it':`about ${Math.round(p)}% of it`,between=([a,b])=>Math.round(a)===Math.round(b)?`${num(Math.round(a))}`:`between ${num(Math.round(a))} and ${num(Math.round(b))}`;
 /* one definition for each figure: every place that prints one names it, and check.js fails when two places differ */
 const f1=(key,text)=>`<span data-f="${key}">${text}</span>`;
 
