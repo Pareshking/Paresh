@@ -17,8 +17,9 @@ import pandas as pd
 
 from src.core import code_reload, disk_memo
 from src.core.logger import logger
+from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
-from src.newlook.figures import screener
+from src.newlook.figures import screener, watchlist
 from src.newlook.lib import everybody, kept as keeping, names, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num
@@ -86,6 +87,7 @@ class Ground:
     keeps: int | None                   # what the middle company of the main list keeps of \u20b9100 it sells, lenders left out
     short: dict[str, str]               # a share's short name
     broad: pd.Series                    # the Nifty 500, for the years before the market's own index began
+    ahead: dict[str, list]              # a share's code -> [[day, what is announced for it]], the nearest first: meetings, dividends, splits
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
@@ -120,7 +122,7 @@ def ground(site: Any) -> Ground:
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
-                  _keeps(q, main), names.shorts(every), broad, Later(lambda k: middles(have[k], sector, e)))
+                  _keeps(q, main), names.shorts(every), broad, watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)))
 
 
 def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
@@ -185,7 +187,9 @@ def which(g: Ground, typed: str) -> dict:
 
 
 def closes_of(g: Ground, s: str) -> pd.Series:
-    """Every close the site has of it, splits and the like taken out: NSE's long file, the days since from the ranking's own closes."""
+    """Every close the site has of it, splits and the like taken out: the ranking's own for the thirteen months its periods are counted in, before them
+    NSE's long file, which has every session since 2008 (the ranking's own are one a week before October 2024, and another factor may stand in them: ITC's
+    hotels). A share the long file lacks keeps its own."""
     from src.loaders import nse_long
     long = nse_long.load_columns([s])
     old = long[s].dropna() if long is not None and s in long.columns else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
@@ -193,9 +197,28 @@ def closes_of(g: Ground, s: str) -> pd.Series:
     old, own = old[:g.all.day], own[:g.all.day]
     if old.empty or own.empty:
         return old if own.empty else own
+    own = own[max(daily_from(own), g.all.day - pd.DateOffset(months=13)):]
     both = (own / old).dropna()
     step = float(both.iloc[:20].median()) if len(both) else 1.0
     return pd.concat([old[:own.index[0] - pd.Timedelta(days=1)] * step, own])
+
+
+def daily_from(p: pd.Series) -> pd.Timestamp:
+    """The day from which these closes are of every session: where half of the last ten steps are five days and more, they are one a week."""
+    gap = p.index.to_series().diff().dt.days
+    wide = gap.rolling(10, min_periods=5).median() >= 5
+    return p.index[min(int(np.flatnonzero(wide.to_numpy())[-1]) + 1, len(p) - 1)] if wide.any() else p.index[0]
+
+
+def lines_of(g: Ground, s: str, p: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """(average of 200 days, of 50), counted over daily closes only. The one of 200 days is the record's own, as on every page; its closes begin at the end
+    of September 2024, so until it has forgotten its first day (400 sessions) the picture shows the average over all closes."""
+    d, own = p[daily_from(p):], averaged(g, s, p)
+    e2, e5 = (x.ewm(span=n, min_periods=m).mean() for x, n, m in ((own if own is not p else d, 200, 160), (d, 50, 30)))
+    if own is not p and len(own) and own.index[0] > d.index[0] + pd.Timedelta(days=10):
+        at = own.index[400 if len(own) > 400 else min(160, len(own) - 1)]
+        e2 = pd.concat([d.ewm(span=200, min_periods=160).mean()[:at - pd.Timedelta(days=1)], e2[at:]])
+    return e2, e5
 
 
 # ── price and place ───────────────────────────────────────────────────────────
@@ -204,8 +227,7 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     """The close, its change against its own ordinary days, its highs, and the line of the picture: [days since the first, close, average of 200 days, of
     50, the market's index, \u20b9 crore traded]."""
     day, market = g.all.day, g.all.index
-    own = averaged(g, s, p)
-    e2, e5 = own.ewm(span=200, min_periods=160).mean(), p.ewm(span=50, min_periods=30).mean()
+    e2, e5 = lines_of(g, s, p)
     move = (p.pct_change() * 100).dropna().tail(250)
     year = p[day - pd.DateOffset(years=1):]
     traded = g.rupees[s] if s in g.rupees.columns else pd.Series(dtype=float)
@@ -506,10 +528,10 @@ def renamed(g: Ground, code: str, s: str) -> list | None:
     return [old, name if name and name != g.all.shares.name(s) else "", iso(at - pd.Timedelta(days=1)), iso(at)]
 
 
-def sells_below(p: pd.Series, own: pd.Series) -> pd.Series:
+def sells_below(p: pd.Series, e2: pd.Series, e5: pd.Series) -> pd.Series:
     """Where the rules from January 2027 sell, day by day: 20% under the one-year high, or the lower of the two averages when that is higher."""
-    e2, e5 = own.ewm(span=200, min_periods=160).mean().reindex(p.index), p.ewm(span=50, min_periods=30).mean()
-    high = p.rolling("365D").max().where(np.arange(len(p)) >= FRESH_DAYS - 1) * .8
+    e2, e5 = e2.reindex(p.index), e5.reindex(p.index)
+    high = rolling_year(p, FRESH_DAYS).max() * .8
     low = np.minimum(e2, e5)
     return high.where(~(low > high), low)
 
@@ -618,7 +640,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stands=stands,
-        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
+        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else
@@ -648,8 +670,7 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
     m0 = index.asof(p.index[0])
     out["mk"] = num((index.asof(last) / m0 - 1) * 100, 2) if m0 == m0 else None
     if on:
-        own = averaged(g, s, p)
-        line, days = sells_below(p, own), [p.index[0] + pd.Timedelta(days=r[0]) for r in pr["px"]]
+        line, days = sells_below(p, *lines_of(g, s, p)), [p.index[0] + pd.Timedelta(days=r[0]) for r in pr["px"]]
         out["px"] = [[*r, num(line.get(d), 2)] for r, d in zip(pr["px"], days)]
     if p.index[0] < index.index[0] - pd.Timedelta(days=30) and len(g.broad):
         out["n5"] = [num(g.broad.get(p.index[0] + pd.Timedelta(days=r[0])), 1) for r in pr["px"]]
@@ -711,7 +732,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 
 # ── kept for the day ──────────────────────────────────────────────────────────
 
-FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet")))
+FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json")))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()

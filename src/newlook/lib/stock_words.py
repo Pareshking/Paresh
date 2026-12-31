@@ -11,6 +11,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from src.ui.formats import ordinal as nth
+
 RS, CR = "\u20b9", "\u00a0Cr"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
@@ -83,10 +85,6 @@ def day(d, year: bool = False) -> str:
 def month(d) -> str:
     d = pd.Timestamp(d)
     return f"{MONTHS[d.month - 1]} {d.year}"
-
-
-def nth(n: int) -> str:
-    return f"{n:,}" + ("th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
 
 
 def cap(s: str) -> str:
@@ -387,6 +385,9 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     else:
         w["when"].append(["Reported", "we do not have the day"])
     w["when"].append(["Next result", f"{day(nxt)}, announced" if nxt else f"by {day(f.due)}; not announced"])
+    for at, what in f.ahead:
+        if what != "results":           # the results stand in the line above
+            w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
     w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared."
     w["rdhead"] = f"{NOT_YET}."

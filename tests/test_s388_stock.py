@@ -42,6 +42,29 @@ def test_the_older_closes_stand_in_the_newer_ones_measure(ground, monkeypatch):
     assert stock.closes_of(ground, "AAA").equals(ground.px["AAA"]) and len(stock.closes_of(ground, "SIDE")) == 2 and stock.closes_of(ground, "NOPE").empty
 
 
+def test_closes_of_one_a_week_give_way_to_the_exchanges_own(ground, monkeypatch):
+    """Before October 2024 the ranking's closes are one a week. The picture took them for days: an average of 200 of them was one of four years, and
+    ITC's highest close was that of a Friday, 489.98, and not 480.47 of the day before."""
+    own = ground.px["AAA"].copy()
+    weeks = pd.bdate_range(end=DAYS[0] - pd.Timedelta(days=1), periods=300)
+    old = pd.concat([pd.Series(np.linspace(20, 50, 300), index=weeks), own / 2])
+    ground.px = pd.DataFrame({"AAA": pd.concat([old[:DAYS[0] - pd.Timedelta(days=1)][4::5] * 2.1, own])})
+    mixed = ground.px["AAA"]
+    since = stock.daily_from(mixed)
+    assert DAYS[0] <= since <= DAYS[9] and stock.daily_from(own) == DAYS[0]
+    monkeypatch.setattr(nse_long, "load_columns", lambda c, **k: pd.DataFrame({"AAA": old}))
+    p = stock.closes_of(ground, "AAA")
+    assert len(p) == 700 and p.iloc[299] == pytest.approx(100.0) and stock.daily_from(p) == p.index[0]
+    ground.lines = stock.Later(lambda k: p.tail(500).to_frame("AAA"))
+    e2, e5 = stock.lines_of(ground, "AAA", p)
+    every, record = (x.ewm(span=200, min_periods=160).mean() for x in (p, p.tail(500)))
+    assert e2.index.is_unique and e2.first_valid_index() == p.index[159] and e2.iloc[-1] == record.iloc[-1] and e2.iloc[550] == every.iloc[550]
+    monkeypatch.setattr(nse_long, "load_columns", lambda c, **k: None)              # no long file of it: the weeks are drawn, no average is counted on them
+    ground.lines = stock.Later(lambda k: pd.DataFrame())
+    e2, e5 = stock.lines_of(ground, "AAA", stock.closes_of(ground, "AAA"))
+    assert e5.first_valid_index() >= since + pd.Timedelta(days=30) and e2.first_valid_index() > since + pd.Timedelta(days=200)
+
+
 def test_an_average_is_counted_for_the_list_a_share_is_asked_in(ground):
     made = []
     ground.lines, ground.order = stock.Later(lambda k: made.append(k) or ground.px * 2), {"tm": {"OLDB": []}, "small": {"AAA": []}}
@@ -83,7 +106,7 @@ def share(**k):
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
-           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[])
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[], ahead=[])
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -103,6 +126,8 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
     assert w["rule"].index("1,800") < w["rule"].index("1,490") < w["rule"].index("90th") < w["rule"].index("now 2nd") and "has held it since 2 November" in w["rule"] and "It stayed at the check of 30 December" in w["rule"]
     w, r = said(list__at={"high": 1800.48, "averages": 1900.0, "e50": 1950.0, "e200": 1900.0})
     assert [x[1] for x in r["sell"]] == ["\u20b91,900", "\u20b91,800", "90th"]            # the nearer line comes first, whichever it is
+    ahead = [["2026-12-31", "dividend of \u20b92"], ["2027-01-08", "split"], ["2027-01-20", "results"]]
+    assert said(ahead=ahead)[0]["when"][2:] == [["Dividend of \u20b92 a share", "31 December, for those who own it before"], ["Split", "8 January"]]
     assert [x[0] for x in w["when"]] == ["Reported", "Next result"] and w["when"][1][1] == "by 14 February; not announced"
 
 
@@ -205,8 +230,8 @@ def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeyp
     t = stock.times_by_day(ground, p, q, 19.5)
     assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", 19.5] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
     own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
-    line = stock.sells_below(own, own)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
+    line = stock.sells_below(own, e2, e5)
     assert line.iloc[-1] == pytest.approx(max(min(e2.iloc[-1], e5.iloc[-1]), 160.0))               # the higher of the two lines is met first
 
 

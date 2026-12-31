@@ -7,7 +7,7 @@ from scripts import newlook_production_qa as qa
 def test_every_page_of_the_app_is_asked_for_and_the_built_ones_are_found():
     paths = qa.app_paths()
     assert "" in paths and "portfolio" in paths and "screener" in paths
-    assert qa.built() <= set(paths)
+    assert qa.built() <= {p.split("?")[0] for p in qa.asked()} and qa.asked()[:len(paths)] == paths
 
 
 def test_the_records_months_are_compared_as_the_page_writes_them():
