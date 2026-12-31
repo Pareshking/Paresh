@@ -97,7 +97,7 @@ def results(y: System, index: pd.Series, momentum: dict[str, pd.Series]) -> list
                 "r": [number(min(have)), number(max(have))] if len(have) == len(momentum) else None, "m": number(five.get(MOMENTUM[0])), **more}
     start, value = live_start(y)
     out = [row("since", "", (float(y.series.equity.iloc[-1]) / value - 1) * 100, start, y.as_of, **{"from": iso(start)})]
-    for m in months(y):
+    for m in months(y)[:4]:         # the running month and the last three finished; every month is on Portfolio
         whole = m["finished"] or whole_month(m["to"])
         more = {} if m["from"] == month_end_before(y.series.equity.index, m["month"].start_time) else {"from": iso(m["from"])}
         out.append(row("month", f"{m['month']:%B}" + ("" if whole else " so far"), m["list"], m["from"], m["to"], **more,
@@ -392,6 +392,7 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
                  "middle_growth_of_list_pct": number(grown["growth"].median(), 0), "middle_growth_of_range_pct": number(all_grown["growth"].median(), 0)},
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),
+        "rules": {"place": y.rules.buffer_n, "price": round((1 - y.rules.high_pct) * 100), "average": y.rules.exit_ema},
         "fell": None if fell is None or fell["s"] not in y.deep.columns else {"s": fell["s"], "days": last_days(fell["s"], y.deep, y.volume)},
         "done": {"finished": sum(m["finished"] for m in months_), "running": sum(not m["finished"] for m in months_)},
     }

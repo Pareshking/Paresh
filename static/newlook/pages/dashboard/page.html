@@ -1,21 +1,6 @@
 <div data-body="" hidden></div>
-<aside hidden id="pv" class="pv" aria-label="Preview only, not part of the page">
-  <div class="pv-in"><label for="pv-day"><b>Preview only</b> <span class="wide">Show the page on</span></label>
-  <select id="pv-day">
-    <option value="today">Today, 28 Dec</option>
-    <option value="evening">List evening, 30 Dec</option>
-    <option value="buying">Buying day, 31 Dec</option>
-    <option value="badweek">A bad week</option>
-    <option value="late">Prices three days late</option>
-    <option value="missing">The index’s close missing</option>
-    <option value="nomonth">A month without a figure</option>
-    <option value="nolist">No portfolio yet</option>
-    <option value="clock">Your own clock</option>
-  </select></div>
-</aside>
 <a class="skip" href="#today">Skip to today's answer</a>
 <p id="say" class="vh" role="status"></p>
-<p id="soon" class="soon" role="status"></p>
 
 <header class="bar" id="bar">
   <div class="bar-in">
@@ -43,7 +28,7 @@
 <!-- ============ TODAY ============ -->
 <section id="today" class="zone z1" tabindex="-1" aria-labelledby="h1">
   <div class="lead-band" id="band"><div class="wrap">
-    <p class="kick"><b data-t="kick"></b><span class="ex" data-if="ex">Example</span></p>
+    <p class="kick"><b data-t="kick"></b></p>
     <h1 id="h1"></h1>
     <div id="warn"></div>
     <p class="intro" data-t="intro"></p>
@@ -71,8 +56,6 @@
 <!-- ============ THE LIST ============ -->
 <section id="list" class="zone z2" tabindex="-1" aria-labelledby="h-list" data-if="list">
   <div class="wrap">
-    <p class="real" data-if="ex" data-t="real"></p>
-
     <div class="part" id="p-res">
       <h2 id="h-list" class="big2"></h2>
       <p class="say one" data-t="listOne"></p>
@@ -123,7 +106,7 @@
     <div class="part full" id="p-beads">
       <h2 class="big2">The 20 shares, one dot each</h2>
       <div class="pic">
-        <fieldset class="chips"><legend class="vh">What to ask of the 20 shares</legend>
+        <fieldset class="chips"><legend class="vh">What to ask of the shares</legend>
           <label><input type="radio" name="ask" value="sell" checked><span>Easy to sell?</span></label>
           <label><input type="radio" name="ask" value="did"><span>How did they do?</span></label>
         </fieldset>
@@ -159,7 +142,7 @@
     </div>
 
     <div class="part" id="p-lead">
-      <h2 class="big2">The leaders keep changing.</h2>
+      <h2 class="big2" data-t="leadHead"></h2>
       <p class="say one" data-t="leadOne"></p>
       <figure id="c-lead" class="viz pic"></figure>
       <details class="rest"><summary>This list’s largest sector, and its limit</summary><div class="more">
@@ -178,8 +161,6 @@
 <div id="five" data-if="list">
 <section id="market" class="zone z3" tabindex="-1" aria-labelledby="h-mkt">
   <div class="wrap">
-    <p class="real" data-if="ex" data-t="real2"></p>
-
     <div class="part low" id="p-good">
       <h2 id="h-mkt" class="big2">Is now a good time to put money in? <span class="ans">This page cannot tell you.</span></h2>
       <p class="say one" data-t="investOne"></p>
@@ -191,17 +172,17 @@
     </div>
 
     <div class="part" id="p-usual">
-      <h2 class="big2">Many shares are weak. The fear index is calm.</h2>
+      <h2 class="big2" data-t="usualHead"></h2>
       <p class="say one" data-t="usualOne"></p>
       <div id="c-usual" class="pic"></div>
-      <details class="rest"><summary>How far the market might move in a month</summary><div class="more">
+      <details class="rest"><summary>The fear index, and what this does not say</summary><div class="more">
         <p class="say" data-t="fear"></p>
         <p class="say" data-t="usualNo"></p>
       </div></details>
     </div>
 
     <div class="part" id="p-lift">
-      <h2 class="big2">Large companies did the lifting.</h2>
+      <h2 class="big2" data-t="liftHead"></h2>
       <p class="from" data-t="liftFrom"></p>
       <p class="say one" data-t="liftOne"></p>
       <figure id="c-lift" class="viz pic"></figure>
@@ -282,7 +263,7 @@
       <h2 class="big2">Is buying strong shares working?</h2>
       <p class="say one" data-t="strongOne"></p>
       <div class="pic">
-        <p class="replay-tag"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Worked out, not a real record</span> The rules from January 2027 for the Total Market list, behind their best lead over the Nifty 500</p>
+        <p class="replay-tag"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Worked out, not a real record</span> <span data-t="waitsTag"></span></p>
         <figure id="c-waits" class="viz"></figure>
       </div>
       <details class="rest"><summary>The last two years, and the longest waits</summary><div class="more">
@@ -297,10 +278,10 @@
     </div>
 
     <div class="part low" id="p-rec">
-      <h2 class="big2">January to September does not count.</h2>
+      <h2 class="big2" data-t="recHead"></h2>
       <p class="say one" data-t="recLive"></p>
-      <div class="pic"><div id="months"></div><p class="read">One box is one month. About six years if the lead stays as large as on past prices, far longer if it is smaller.</p></div>
-      <details class="rest"><summary>The large gain you may see for 2026</summary><div class="more"><h3 class="tag"><svg class="ln"><use href="#k-after"/></svg>Worked out afterwards</h3><p class="say" data-t="recAfter"></p></div></details>
+      <div class="pic"><div id="months"></div><p class="read" data-t="recRead"></p></div>
+      <details class="rest"><summary data-t="recSum"></summary><div class="more"><h3 class="tag"><svg class="ln"><use href="#k-after"/></svg>Worked out afterwards</h3><p class="say" data-t="recAfter"></p></div></details>
     </div>
 
     <div class="part" id="p-jumpy">

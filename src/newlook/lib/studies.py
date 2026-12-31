@@ -127,6 +127,66 @@ def early_look(prices: pd.DataFrame, ends: pd.DataFrame, early: pd.DataFrame, ru
             "failed": int(x["early"].sum()), "passed": int((~x["early"]).sum())}
 
 
+def _best(ranked: pd.DataFrame, top: int = 20) -> dict[pd.Timestamp, list[str]]:
+    return {d: g.nlargest(top, "score")["symbol"].tolist() for d, g in ranked[ranked["in_index"]].dropna(subset=["score"]).groupby("date")}
+
+
+def month_ends(index: pd.DatetimeIndex) -> pd.Series:
+    """The last session of each month, by month."""
+    days = pd.Series(index, index=index.to_period("M"))
+    return days.groupby(level=0).last()
+
+
+def bad_months(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, best: dict, limit: float = -.05) -> dict | None:
+    """In the months in which the index fell 5% or more: how many of the 20 strongest shares of the month before fell with it (half of the
+    months: at least so many; a quarter of them: at most so many), and how many of any 20 members would have."""
+    ends, kept = month_ends(prices.index), prices.ffill()
+    own, seen = index.reindex(prices.index).ffill(), []
+    for a, b in zip(ends, ends[1:]):
+        if a not in best or own[b] / own[a] - 1 > limit:
+            continue
+        moved = kept.loc[b] / prices.loc[a] - 1
+        seen.append((int((moved[best[a]] < 0).sum()), float((moved[members.loc[a]].dropna() < 0).mean() * 20)))
+    if len(seen) < 8:
+        return None
+    x = pd.DataFrame(seen, columns=["best", "any"])
+    return {"months": len(x), "half_at_least": int(x["best"].quantile(.5, interpolation="lower")), "quarter_at_most": int(x["best"].quantile(.25, interpolation="lower")),
+            "any_20": number(x["any"].median(), 0)}
+
+
+def best_two(prices: pd.DataFrame, index: pd.Series, best: dict) -> dict | None:
+    """The 20 strongest shares at a year's end, held through the next year: in how many years they beat the index, and in how many without
+    the two that did best."""
+    from src.engine.rebalance_calendar import closes_month
+    ends, kept, rows = month_ends(prices.index), prices.ffill(), []
+    own = index.reindex(prices.index).ffill()
+    for y in range(2010, prices.index[-1].year + 1):
+        a, b = ends.get(pd.Period(f"{y - 1}-12", "M")), ends.get(pd.Period(f"{y}-12", "M"))
+        if a not in best or b is None or (b == prices.index[-1] and not closes_month(b)):
+            continue
+        r, level = (kept.loc[b, best[a]] / prices.loc[a, best[a]] - 1).sort_values(), own[b] / own[a] - 1
+        rows.append((r.mean() > level, r.iloc[:-2].mean() > level))
+    if len(rows) < 8:
+        return None
+    return {"years": len(rows), "beat": int(sum(r[0] for r in rows)), "without_best_two": int(sum(r[1] for r in rows))}
+
+
+SECTORS = ("nifty_auto", "nifty_bank", "nifty_energy", "nifty_fmcg", "nifty_it", "nifty_media", "nifty_metal", "nifty_pharma", "nifty_realty")
+
+
+def led_again(closes: pd.DataFrame, sectors=SECTORS) -> dict | None:
+    """In how many years the sector index that did best the year before did best again. NSE's nine sector indices the site has since 2012."""
+    from src.engine.rebalance_calendar import closes_month
+    have = [s for s in sectors if s in closes]
+    year = closes[have].dropna(how="all").ffill()
+    last = year.groupby(year.index.year).last()
+    if year.index[-1].month < 12 or not closes_month(year.index[-1]):
+        last = last.iloc[:-1]
+    first = last.pct_change().dropna().idxmax(axis=1)
+    again = int((first == first.shift()).sum())
+    return {"years": len(first) - 1, "times": again, "by_chance": number((len(first) - 1) / len(have)), "from_year": int(first.index[0])} if len(first) > 5 else None
+
+
 def top_places(ranked: pd.DataFrame, top: int = 20) -> dict | None:
     """How many of the `top` strongest shares were still among them one, three and twelve months later, on average. `ranked`: rows of
     (date, symbol, score) at month ends (rank_history.snapshots)."""

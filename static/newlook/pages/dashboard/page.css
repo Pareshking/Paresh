@@ -76,11 +76,12 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
   .sure{font-size:.9688rem;padding-inline-start:.65rem}
 }
 
-/* ---------- marks: the line of the list, the line of the market, a tag for the kind of result, a made-up day ---------- */
+/* ---------- marks: the line of the list, the line of the market, a tag for the kind of result, what is not here yet ---------- */
 .key{display:inline-block;inline-size:1.1em;block-size:.28em;vertical-align:.24em;border-radius:2px;margin-inline-end:.45em}
 .key.yours{background:var(--yours)}.key.mkt{background:var(--mkt)}
 .tag{display:inline-flex;align-items:center;gap:.45rem;font-weight:650;color:var(--ink);margin-inline-end:.35rem;white-space:nowrap}
-.ex{display:inline-block;font-size:.875rem;line-height:1.2;font-weight:650;font-stretch:100%;letter-spacing:0;border:1.5px dashed currentColor;border-radius:.25rem;padding:.1rem .35rem 0;vertical-align:middle;white-space:nowrap;color:var(--ink);background:var(--bg)}
+/* a count the site cannot make yet stands in its own place: these words before it, a dashed empty form for a picture */
+.later{font-weight:650;color:var(--ink);text-decoration:underline dashed 1.5px;text-underline-offset:.22em;text-decoration-skip-ink:none}
 .box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem;margin-block-start:var(--s4);padding:.8rem 1rem .65rem;border:2px solid var(--ink);border-radius:.4rem;background:color-mix(in srgb,var(--fill) 24%,var(--bg));max-inline-size:62rem;font-size:1.125rem;line-height:1.4}
 .box .ic{inline-size:1.5rem;block-size:1.5rem;margin-block-start:.05em}
 .box p+p{margin-block-start:.45rem;padding-block-start:.45rem;border-block-start:1px solid var(--hair)}
@@ -146,8 +147,6 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
 @supports not selector(:popover-open){.menu[popover]{position:static;display:flex;overflow-x:auto;inline-size:auto;border:0;padding:0}.menu-btn{display:none}}
 .is-wide .menu-btn{display:none}
 .is-wide .menu{display:flex;justify-content:space-between;margin-inline:-.7rem}
-.soon{position:fixed;inset-inline-start:var(--gut);inset-block-end:5.25rem;z-index:30;background:var(--ink);color:var(--z1);padding:.6rem .9rem .5rem;border-radius:.4rem;font-size:.9375rem;visibility:hidden;max-inline-size:min(16rem,100dvw - 10rem)}
-.soon.on{visibility:visible}
 .asof{font-size:.9375rem;color:var(--ink2);line-height:1.25}
 .asof a{text-underline-offset:.25em;text-decoration-thickness:1px;text-decoration-color:var(--hair)}
 .asof a:hover{text-decoration-color:currentColor}
@@ -207,7 +206,7 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
 
 /* ---------- a part: heading, one sentence, the picture, the rest. On the phone in that order; on the computer the words stand left of the picture ---------- */
 .part{display:grid;grid-template-columns:minmax(0,1fr);margin-block-start:var(--s8);row-gap:var(--s4)}
-.part:first-child,.real+.part{margin-block-start:0}
+.part:first-child{margin-block-start:0}
 .pic{min-inline-size:0}
 @media (min-width:64em){
   .part{grid-template-columns:var(--split);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--cgap);row-gap:0}
@@ -276,15 +275,9 @@ h3,.h3{font-size:1.5rem;line-height:1.15;font-weight:650;text-wrap:balance}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 ::view-transition-group(*){animation-duration:.28s}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-@media print{.stops,.stop,.pv,.soon,.figs{display:none}.bar{position:static}}
+@media print{.stops,.stop,.figs{display:none}.bar{position:static}}
 
 /* ==== PAGE ==== */
-/* ---------- preview strip: outside the page ---------- */
-.pv{background:repeating-linear-gradient(-55deg,#3a3f40 0 10px,#33383a 10px 20px);color:#fff;font-size:.9375rem}
-.pv-in{max-inline-size:90rem;margin-inline:auto;padding-inline:var(--gut);display:flex;align-items:center;gap:.75rem;min-block-size:2.75rem}
-.pv label{white-space:nowrap}
-.pv select{min-block-size:2.75rem;flex:0 1 17rem;min-inline-size:0;background:#23282a;color:#fff;border:0;border-inline:1px solid #6b7375;padding:.2rem .75rem 0;border-radius:0;color-scheme:dark;cursor:pointer}
-.pv :focus-visible{outline-color:#fff;outline-offset:-4px}
 
 /* ---------- today: the first screen ---------- */
 .z1{padding-block:0 var(--s6)}
@@ -331,7 +324,6 @@ h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(-
 .days .on,.days .on .d,.days .on .w,.days .on b{color:var(--onfill)}
 .days .on .w{font-weight:600}
 .four{display:grid;align-content:start;gap:.55rem}
-.q .ex{margin-inline-start:.3rem}
 .fourfig{font-size:1.0625rem;color:var(--ink2)}.fourfig b{font-size:2.25rem;line-height:1.05;font-weight:660;font-stretch:90%;color:var(--ink);margin-inline-start:.35rem}
 .rule4{display:flex;gap:2px;position:relative;padding-block-start:.9rem}
 .rule4 span{background:color-mix(in srgb,var(--mkt) var(--m,14%),var(--bg));padding:.4rem .1rem .25rem .4rem;line-height:1.15;font-size:.9375rem;min-inline-size:0;color:var(--ink);border-block-start:3px solid var(--mkt)}
@@ -389,7 +381,6 @@ h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(-
 @media (max-width:22.4em){.score thead th{line-height:1.1}.ways th{font-stretch:84%}.b3::before{content:'\A';white-space:pre}.score tbody tr:first-child td{font-size:1.9rem}.score th,.score td{padding-inline-start:.35rem}.score .lite th{white-space:normal;line-height:1.15}.score thead .key{display:block;margin:0 0 .25rem auto}.rule4 span{font-stretch:82%;padding-inline-start:.3rem}}
 
 /* ---------- the list: how it did ---------- */
-.real{border-block:1.5px dashed var(--ink);padding-block:.7rem .55rem;margin-block-end:var(--s6)}
 .res{inline-size:100%;border-collapse:collapse}
 .res th,.res td{text-align:end;vertical-align:top;font-weight:400;padding:.6rem 0 .45rem .6rem;line-height:1.25}
 .res thead th{font-size:.9375rem;color:var(--ink2);vertical-align:bottom;padding-block:0 .35rem;white-space:nowrap}
@@ -558,6 +549,7 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
 .ut .dia{position:absolute;inset-block-start:2.475rem;inline-size:1.15rem;block-size:1.15rem;background:var(--mkt);rotate:45deg;translate:-50% -50%;border-radius:2px;box-shadow:0 0 0 2.5px var(--bg);z-index:1}
 .ut .tk{position:absolute;inset-block-start:1.8rem;block-size:1.35rem;inline-size:2.5px;translate:-50% 0;background:var(--ink);z-index:1}
 .ut small{position:absolute;inset-block-start:3.25rem;font-size:.9063rem;line-height:1.3;color:var(--ink2)}.ut .lo{inset-inline-start:8%;translate:-50% 0}.ut .hi{inset-inline-end:8%;translate:50% 0}
+.ut.yet::before{background:none;border:1.5px dashed var(--ink2);opacity:1}.ut.yet::after{display:none}.ut.yet span{position:absolute;inset-inline:8%;inset-block-start:0;text-align:center;font-weight:650;line-height:1.3}
 .us+.read,.ug+.read{margin-block-start:.4rem}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(2.5rem,7vw,7rem);margin-block-start:var(--s8)}
 .pair>*{border-block-start:2px solid var(--ink);padding-block-start:var(--s4)}

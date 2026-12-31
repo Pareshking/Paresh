@@ -1,7 +1,7 @@
 {
   "title": "Dashboard",
   "what": "Reading the closing prices.",
-  "sorry": "The figures of Dashboard could not be read just now, so none are shown.",
+  "sorry": "The paper lists and the market could not be read just now, so no figure is shown.",
   "asks": [],
   "own_theme": true
 }

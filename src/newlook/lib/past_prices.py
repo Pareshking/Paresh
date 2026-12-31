@@ -9,7 +9,7 @@ October 2021 and keeps two numbers of each run; the pictures of the run need the
     (back_on), the waits behind the index (waits), how many shares each list changed (change), how many months tell skill from luck
     (needed), what the best three made of a month (step_usual). Read by the Dashboard, the Portfolio and the Backtest.
 
-Five more figures need files the site's server does not hold; `STUDIES` names them. The page says "not here yet" in their places.
+Three more figures need what the site's server does not hold; `STUDIES` names them. The page says "not here yet" in their places.
 """
 from __future__ import annotations
 
@@ -21,10 +21,10 @@ import pandas as pd
 from src.core.logger import logger
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
-# Counts that need prices before 2008, or the hour a result was filed: results days (jolt), the 20 strongest in a bad month since 1999 (bet),
-# two shares that made the year since 1999 (two), shares back at an old high when the index is, since 1998 (again), whether a year's best
-# sector led again, since 1998 (led_again), the rule since July 1999 (since_1999).
-STUDIES = ("deep", "back_on", "waits", "change", "needed", "step_usual", "jolt", "bet", "two", "again", "led_again", "since_1999")
+# Counts that need the hour a result was filed (jolt: how much more a share moves on its results day), or prices before 2008 (again: shares
+# back at an old high when the index is; since_1999: the rule since July 1999). Three more are counted here since 2010 or 2012 instead of
+# 1998 (studies.py: bad_months, best_two, led_again).
+STUDIES = ("deep", "back_on", "waits", "change", "needed", "step_usual", "jolt", "again", "since_1999")
 
 
 def rule_on_past_prices(path: Path = FILE) -> dict:
@@ -34,7 +34,7 @@ def rule_on_past_prices(path: Path = FILE) -> dict:
     try:
         held = json.loads(Path(app_pack.resolve(path)).read_text(encoding="utf-8"))
         run = held["total_market_universe"]
-        return {"fell_pct": round(-run["rule"][1] * 100), "index_fell_pct": round(-run["total_market"][1] * 100), "since": run["from"], "to": run["to"],
+        return {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"],
                 **{k: v for k, v in (held.get("on_past_prices") or {}).items() if k in STUDIES}}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
@@ -64,10 +64,10 @@ def join(long: pd.DataFrame | None, own: pd.DataFrame) -> pd.DataFrame:
     return one_block(pd.concat([pd.concat([old, extra], axis=1), after.reindex(columns=[*old.columns, *extra.columns])]))
 
 
-def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, bool]:
-    """(daily closes of `wanted` since `since`, whether the long file was read). Without it, the site's own closes alone, which are
-    daily for about the last year."""
+def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+    """(daily closes of `wanted` since `since`, the long file's last day). Without the long file, None and the site's own closes alone,
+    which are daily for about the last year."""
     from src.loaders import nse_long
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
-    return join(long, own), long is not None and not long.empty
+    return join(long, own), None if long is None or long.empty else min(long.index[-1], own.index[-1])

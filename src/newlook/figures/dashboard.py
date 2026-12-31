@@ -217,7 +217,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     growth = profits.growth(q, quarter)
     inputs = price_to_profit.site_inputs(day, wide.iloc[-1], wide)
     times = price_to_profit.table([s for s in wide.columns if s in full], inputs)
-    for s, v in price_to_profit.growth_a_share(list(full), inputs).items():
+    by_share = price_to_profit.growth_a_share(list(full), inputs)
+    for s, v in by_share.items():
         if s in growth.index:
             growth.loc[s, "growth"] = v
 
@@ -227,7 +228,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     swing = studies.swings(wide.tail(studies.YEAR + 1)).iloc[-1]
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
-    out: dict[str, dict | None] = {k: None for k in systems.LISTS}
+    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None for k in systems.LISTS}
+    lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history
         code, title = INDEX[k]
@@ -246,6 +248,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         made["h"].sort(key=lambda h: {"sell": 0, "off": 1}.get(h["st"], 2))
         for h in made["h"]:
             s = h["s"]
+            h["ps"] = s in by_share
             why = str(times.at[s, "why_without"]) if s in times.index else ""
             h["why"] = next((v for w, v in WHY_NOT_CLEAR.items() if w in why), None) if h["pe"] is None else None
         symbols = [h["s"] for h in made["h"]]
@@ -272,7 +275,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices()
-    asked = _asked_of_the_past(long, m500, m_mask, broad, history, tm.rules) if reach else {}
+    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
@@ -285,10 +288,11 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)}, "fear": None,
         "ways12": mf.three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close},
-        "lead": lead(lead_days, count), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
+        "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
         "noguide": no_guide(nsdl, health), "invest": mf.day_you_invest(broad), "after": {str(p): mf.after_a_fall(broad, p) for p in (3, 5, 7)},
-        "rebuilt": rebuilt(tm, market), "rule": rule, "asked": asked, "deep": since_2021(tm, market),
+        "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
+        "deep": since_2021(tm, market, "total_market" in lists),
         "ages": {"quarter": bf.iso(quarter), "results_known": _announced_by(), "strong_to": None if health is None else str(health["month"].iloc[-1])}}}
 
 
@@ -352,15 +356,15 @@ def rebuilt(y: systems.System, market: pd.Series) -> dict | None:
                                                   "now": bf.number(grow([kept[m]["strategy"] for m in first if m in kept]), 0)}}
 
 
-def since_2021(y: systems.System, market: pd.Series) -> dict:
+def since_2021(y: systems.System, market: pd.Series, live: bool) -> dict:
     """How far below its record the index stood at each week's end since the rule on past prices begins, and how far the live list below
     its own high since it is live."""
-    start, _ = bf.live_start(y)
-    own = y.series.equity[start:]
     deep = lambda s: (s / s.cummax() - 1) * 100  # noqa: E731
+    worst = lambda s: {"pct": bf.number(s.min()), "date": bf.iso(s.idxmin())}  # noqa: E731
     idx = deep(market)["2021-12-01":]
-    return {"index": mf.by_weeks(idx)[1:] if len(idx) else [], "live": mf.by_weeks(deep(own)), "from": bf.iso(start),
-            "index_worst": {"pct": bf.number(idx.min()), "date": bf.iso(idx.idxmin())}, "live_worst": {"pct": bf.number(deep(own).min()), "date": bf.iso(deep(own).idxmin())}}
+    own = deep(y.series.equity[bf.live_start(y)[0]:]) if live else pd.Series(dtype=float)
+    return {"index": mf.by_weeks(idx)[1:] if len(idx) else [], "index_worst": worst(idx) if len(idx) else None,
+            "live": mf.by_weeks(own) if live else [], "live_worst": worst(own) if live else None, "from": bf.iso(own.index[0]) if live else None}
 
 
 def no_guide(nsdl: pd.DataFrame | None, health: pd.DataFrame | None) -> bool | None:
@@ -374,8 +378,9 @@ def no_guide(nsdl: pd.DataFrame | None, health: pd.DataFrame | None) -> bool | N
 DAYS_EARLY = 3      # sessions before a check, for what an early look is worth
 
 
-def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFrame, index: pd.Series, history: dict, rules: Any) -> dict:
-    """The questions of past prices (lib/studies.py), kept until NSE's long file, the member lists or the code change."""
+def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFrame, index: pd.Series, history: dict, h500: dict, rules: Any) -> dict:
+    """The questions of past prices (lib/studies.py), kept until NSE's long file, the member lists or the code change. `long` ends with
+    that file, so that the answers are the same whichever day of the week they are counted."""
     from src.engine.rank_history import snapshots
 
     def count() -> dict:
@@ -385,6 +390,10 @@ def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFram
         for name, ask in (("halved", lambda: studies.halved(px, members)), ("beaten_down", lambda: studies.beaten_down(px, members)),
                           ("jumpy", lambda: studies.jumpy(px, members)), ("how_many", lambda: studies.how_many(px, members, index))):
             out[name] = ask()
+        ends = studies.month_ends(px.index)["2009-12":]
+        ends = ends[(ends.index.month == 12) | (index.reindex(px.index).ffill().reindex(ends).pct_change().shift(-1).to_numpy() <= -.05)]
+        best = studies._best(snapshots(px, list(ends), membership=h500))
+        out.update(bad_months=studies.bad_months(px, members, index, best), best_two=studies.best_two(px, index, best))
         x = past_prices.one_block(long.loc["2020-09-01":, list(m750.columns)])
         ends = pd.Series(x.index, index=x.index).groupby(x.index.to_period("M")).last()
         months = [d for d in ends if d >= pd.Timestamp("2021-12-01")]
