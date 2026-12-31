@@ -3,7 +3,9 @@ let cur='total_market',V=null,dayId='today';
 function render(){
   const L=LISTS[cur];V=look(dayId,cur);
   put('real',`<b>Example day.</b> From here down, every figure is the real one of ${day(D.as_of,{y:1})}.`);put('real2',`<b>Example day.</b> The market below is the real one of ${day(D.as_of,{y:1})}, not the example.`);
-  hero(V,cur,L);if(V.none)return;results(V,cur,L);know(cur);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V);
+  hero(V,cur,L);if(V.none)return;
+  /* the two ways on open the list being read; the young lists have no picture of moves and no table of months there: they open at the top part */
+  $('#to-actions').href='../fin_actions/actions.html'+(LQ[cur]?`?list=${LQ[cur]}#tonight`:'#moves');$('#to-portfolio').href='../fin_portfolio/portfolio.html'+(LQ[cur]?`?list=${LQ[cur]}#result`:'#months');results(V,cur,L);know(cur);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V);
 }
 const P0=new URLSearchParams(location.search);
 let saved=store.get('list');if(LISTS[P0.get('list')])saved=P0.get('list');

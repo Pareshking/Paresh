@@ -391,7 +391,7 @@ function missing(D,cnt){
     put('tenSay',`At the last close we have, of ${H}, the Nifty Total Market was ${un(t)} ${t<0?'below':'above'} its average of ten months; a year ago it was 3.8% above.`);
     put('smallSay',`Over the 12 months to ${H} the index of the 250 small companies rose ${Math.abs(q).toFixed(1)} points ${q<0?'less':'more'} than the Nifty 100; a year ago it was 14.4 behind.`)}
   if(MISS.count){const R=S('N','by_day'),a=cnt(R,2),b=cnt(R,3),B=S('N','band'),q=longDay(a[1]);
-    put('above',`How many of the 750 are above their 200-day average${EXPL} is not known for this day: the count has not arrived. On ${q} it was ${nf(a[0])} in 100.`);
+    put('foldline','How many are above their average has not arrived.');put('above',`How many of the 750 are above their 200-day average${EXPL} is not known for this day: the count has not arrived. On ${q} it was ${nf(a[0])} in 100.`);
     put('breadthHead','Today\u2019s count of shares above their average is missing.');put('fiftyHead','Today\u2019s count of shares above their average is missing.');
     put('breadthSay',`The last one we have is of ${q}: ${nf(a[0])} of 100 were above their 200-day average. ${nf(B[200].usual)} is usual ${since}.`);
     put('fiftySay',`The last one we have is of ${q}: ${nf(b[0])} of 100 were above their 50-day average. ${nf(B[50].usual)} is usual ${since}.`);

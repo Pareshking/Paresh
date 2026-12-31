@@ -313,7 +313,7 @@ function times(){
     table:{head:['Day','Times'],rows:t.filter((r,i)=>i%10===0||i===N-1).reverse().map(r=>[day(r[0],{y:1}),r[1].toFixed(1)])},
     draw(w,g){const ph=w<600,h=ph?196:300,top=22,bot=h-26,L=g+34,Rr=w-g-50,mx=Math.max(...t.map(r=>r[1]),md?md[1]:0)*1.06,y=v=>bot-v/mx*(bot-top),x=i=>L+i/(N-1)*(Rr-L);let s='';
       steps(0,mx,4).forEach(v=>{s+=H(L,Rr,y(v))+T(L-6,y(v)+5,n0(v),'','end')});const Y=t.map((r,i)=>[x(i),y(r[1])]);s+=`<path class="areaf" d="${pathOf(Y)}L${Rr} ${bot}L${L} ${bot}Z"/>`;
-      if(md){const over_=md[1]>Math.max(...t.map(r=>r[1]));s+=`<line x1="${L}" x2="${Rr}" y1="${y(md[1]).toFixed(1)}" y2="${y(md[1]).toFixed(1)}" style="stroke:var(--ink2);stroke-width:2"/>`+T(L+6,y(md[1])+(over_?-7:18),`${md[0]}, ${md[1]}`,'n','start',over_?halo:'')}
+      if(md){const over_=md[1]>Math.max(...t.map(r=>r[1]));s+=`<line x1="${L}" x2="${Rr}" y1="${y(md[1]).toFixed(1)}" y2="${y(md[1]).toFixed(1)}" style="stroke:var(--ink2);stroke-width:2"/>`+T(L+6,y(md[1])+(over_?-7:18),`${md[0]}, ${md[2]||''}${md[1]}`,'n','start',over_?halo:'')}
       s+=`<path class="line life" d="${pathOf(Y)}"/>`+tip(Rr,Y[N-1][1],'var(--ink)')+T(Rr+10,Y[N-1][1]+7,n0(Math.round(t[N-1][1])),'bg')+T(L,h-5,day(t[0][0],{y:1}))+T(Rr,h-5,day(t[N-1][0],{y:1}).replaceAll('\u00a0',' '),'','end')+H(L,Rr,bot,'base');return{h,svg:s+'<g class="cur"></g>',x,top,bot,cur:i=>VL(x(i),top,bot)+tip(x(i),Y[i][1],'var(--ink)')}}});
 }
 /* while the share is stuck: what stands in its place */

@@ -63,6 +63,8 @@ const at=/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(
  ['Raymond at 394, though not clear',d=>{d.lists.nifty_1000.h.find(h=>h.s==='RAYMOND').pe=394}],
  ['Raymond called a loss',d=>{d.dim.why={}}],
  ['the other four fifths at 33, as before',d=>{d.growers.rest=33}],
+ ['Greaves’ growth as filed, as before',d=>{d.lists.total_market.h.find(h=>h.s==='GREAVESCOT').g=-81}],
+ ['Greaves’ paise a year ago, as filed',d=>{d.dim.grew.paise_year_ago=112}],
  ['Greaves’ share of last quarter',d=>{d.dim.greaves_share_last_quarter_paise=-30}],
  ['how often such a gap in the Nifty 500',d=>{d.gap500=100}],
  ['six over 100, as before',d=>{d.lists.total_market.back.cost_over_100_times=6}],

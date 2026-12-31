@@ -60,7 +60,7 @@
 .side-y .go{justify-self:start}.side-y .ask{border-block-start:0}.side-y .ask+.ask{margin-block-start:calc(-1*var(--s3))}.side-y #prices{border-block-start:1px solid var(--hair)}
 .count{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;line-height:1.25}.count b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;line-height:1}
 .btn.go{background:var(--ink);color:var(--bg)}.words>.btn:disabled{opacity:.5;cursor:default}
-.acts{display:flex;gap:.6rem}.acts .btn{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem}.acts .btn{flex:1 1 auto;inline-size:auto;padding-inline:1rem;white-space:nowrap}
 .pickfile{position:relative}.pickfile input{position:absolute;inset:0;opacity:0;cursor:pointer;inline-size:100%;block-size:100%}.pickfile:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
 .prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--s3);inline-size:100%}
 /* climbers, the line, sixty checks */
@@ -128,3 +128,5 @@ body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}
 .ac .kick{flex-wrap:wrap;gap:0 .4rem}}
 /* the sum of the orders in four lines */
 .adds{display:grid;grid-template-columns:auto auto;justify-content:start;margin-block-end:.4rem}.adds b{text-align:end;white-space:nowrap;padding-inline-start:2rem}.adds :nth-last-child(-n+2){border-block-start:1px solid var(--hair)}
+/* everything held was forgotten: what is so now, and the way back */
+.gone{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-block:.5rem 1rem;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:var(--r-box)}.gone .say{margin:0;flex:1 1 14rem}

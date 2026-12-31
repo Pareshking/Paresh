@@ -112,3 +112,5 @@
   .bigf{margin-block-start:.4rem}
 }
 @media (max-width:22.4em){.yt thead tr+tr th{padding-inline-start:0}#kind span{font-stretch:88%}.yt thead tr:first-child td{inline-size:4.7rem}.six .ce b,.sh,.six .nm b,.yt th,.yt td{font-stretch:84%;font-size:var(--f-small)}.yt th,.yt td{padding-inline-start:.2rem}}
+/* what is counted: under the title, in one small line where there is room */
+@media (min-width:48em){.no-pick .intro.oneline{font-size:var(--f-body);max-inline-size:none;margin-block-end:0}.no-pick .oneline+.intro{margin-block-start:.35rem}}

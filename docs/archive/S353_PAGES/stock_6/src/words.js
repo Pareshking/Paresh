@@ -39,7 +39,7 @@ ITC:{name:'ITC',full:'ITC Limited',on:false,sector:'the middle share of everyday
   rule:'<b>The rule</b> (on paper, no real money) <b>does not hold it.</b> It buys the 20 best of those above their 50-day average and within 20% of their one-year high. For ITC that high sets a line of <b>'+R+'325</b>; it closed at '+R+'296.50.',
   k1:'Down 27% in a year',l1:'The Nifty Total Market fell 0.4%. Its price was first this high in June 2017.',
   k2:'Keeps '+R+'22 of each '+R+'100 it sells',
-  k3:'22 times a year’s profit',l3:'Two years ago 30. The middle company of everyday goods: {mid}.',
+  k3:'22 times a year’s profit',l3:'Two years ago 30. The middle company of everyday goods: about {mid}.',
   k4:'It needs a seventh for itself',l4:R+'53,270 Cr came in over three years, 7,690 went into buildings and machines.',
   k5:R+'378 Cr a day',l5:'is traded. Foreign holders own fewer shares than in 2023, Indian funds more.',
   h1a:'Its price was first this high in June 2017.',s1:'It stands 38% below its highest close, of September 2024. With '+R+'14.50 of dividends the year is about −23.5%.',spanall:'All',
@@ -52,7 +52,7 @@ ITC:{name:'ITC',full:'ITC Limited',on:false,sector:'the middle share of everyday
   when:[['Reported','2 November, 52 days ago'],['The next session','+2.8%, the market +1.2%'],['Next result','around 29 January; not announced']],
   roc:'<b>'+R+'39 in the year to March 2026,</b> before interest and tax.',rochead:R+'39 in the year to March 2026.',rdhead:'The middle move is 2.1%; on all its days, 0.8%.',
   h8:'Over two years it earns 7% less. The rest is a lower price for that profit.',s8:'One year cannot be compared: the year before includes a <span class="nb">one-off</span> gain.',
-  h8b:'The middle company of everyday goods costs {mid} times.',s8b:'',
+  h8b:'The middle company of everyday goods costs about {mid} times.',s8b:'',
   divi:'<b>It paid '+R+'14.50 a share in twelve months,</b> 4.9% of today’s price.',
   small:'Profit without other income (interest on deposits, one-off gains, less one-off costs). With it, ITC costs 20 times, as on the Screener.',
   h9:R+'53,270 Cr came in. 7,690 went into buildings and machines.',s9:'Three years to March 2026. All the rest, and about '+R+'6,000 Cr more, went to owners and lenders.',
@@ -139,7 +139,7 @@ const whole=a=>{const r=a.slice(1).map(Math.round);return[100-r.reduce((x,y)=>x+
 const PAID={SAILIFE:{when:'a year',ago:'a year ago',p:[900.7,2250.6],e:[12.15,16.9],t:[74,133],g:[150,39,80]},ITC:{when:'two years',ago:'two years ago',p:[439.75,296.5],e:[14.54,13.45],t:[30,22],g:[-33,-7,-27]},KOTAKBANK:{when:'a year',ago:'a year ago',p:[432.74,510],e:[18.68,21.58],t:[23,24],g:[18,16,2]}};
 const MONEY={SAILIFE:[['Came in from the business',1086],['Into buildings and machines',1142]],ITC:[['Came in from the business',53270],['Into buildings and machines',7690]],RATNAVEER:[['Came in from the business',59],['Into buildings and machines',311],['Lenders and new shares brought',481]]};
 /* the middle company of its sector: its times are counted in data.py (one count for the site: a company that makes a loss is among the dearest) */
-const MIDDLE={SAILIFE:['the middle healthcare company','Healthcare'],ITC:['the middle company of everyday goods','Fast Moving Consumer Goods']};
+const MIDDLE={SAILIFE:['the middle healthcare company','Healthcare'],ITC:['the middle company of everyday goods','Fast Moving Consumer Goods','about ']};
 /* the three rules that sell and the two that buy (settled.json P4): name, line, distance or state */
 const RULES={
   SAILIFE:{sell:[['Over 20% under its one-year high',R+'1,800','20% below the close'],['Below both averages, of 200 and 50 days',R+'1,467','35% below the close'],['Past 90th of those that pass','90th','4th, 86 places away']],buy:[['Above its 50-day average',R+'1,857','passes, 21% above'],['Within 20% of its one-year high',R+'1,800','passes, at its high']]},

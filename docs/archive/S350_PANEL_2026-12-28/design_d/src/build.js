@@ -20,6 +20,8 @@ const tidy=(s,n)=>(NAMES[s]||n.replace(/\s+(Ltd\.?|Limited)$/i,'')).replace(/'/g
 const SECT={'Healthcare':'Healthcare','Automobile and Auto Components':'Automobiles','Consumer Services':'Consumer services','Realty':'Property','Textiles':'Textiles','Oil Gas & Consumable Fuels':'Oil and gas','Services':'Services','Information Technology':'Technology','Fast Moving Consumer Goods':'Everyday goods','Consumer Durables':'Household goods','Financial Services':'Finance','Capital Goods':'Capital goods','Chemicals':'Chemicals','Telecommunication':'Telecom','Power':'Power','Metals & Mining':'Metals and mining','Construction Materials':'Building materials','Construction':'Construction','Media Entertainment & Publication':'Media','Forest Materials':'Forest products','Diversified':'Diversified','Utilities':'Utilities'};
 const RULE={'\u221220% line':'price','rank buffer':'place','200D EMA':'average'};
 const shape=V('other_lists_shape'),use=N.rulings.find(r=>r.id==='a_this_month').use;
+/* growth of one share counted anew, other income left out as in the others (facts_k.json) */
+const GREW=V('k_growth');
 const holdings=k=>{
   const chk=by(S('selling_check',k),['symbol','name','industry','below_52w_high_pct','weight_now_pct']);
   const bead=by(S('twenty_beads_three_questions',k),['symbol','move_pct','bought_1_december','traded_a_day_rs_crore']),lim=by(LIM.series[k],['symbol','days_at_one_price','days_only_closed_at_its_limit']);
@@ -32,7 +34,7 @@ const holdings=k=>{
     const m=/^(.+?) \u00b7 ([\u2212-]?)([\d.]+)(%| places)$/.exec(near);if(!m||!RULE[m[1]])throw Error('rule '+near);
     const q=chk[s],own=k==='smaller_companies'?SEC.of_each_share[s]:q[1];if(!own||!SHORT[s])throw Error('name or sector '+s);
     if(!SECT[own])throw Error('no short name for '+own);
-    return{s,n:tidy(s,q[0]),z:SHORT[s],i:SECT[own],hi:q[2],w:q[3],c:bead[s][0],nw:bead[s][1],t:bead[s][2],k:lim[s][0],kc:lim[s][1],g:co[s][0],dr:co[s][1],pe:times[s][0],pa:co[s][2],pq:co[s][3],xa:co[s][4],xq:co[s][5],p:[a,b,c],rule:RULE[m[1]],room:(m[2]?-1:1)*Number(m[3]),st}});
+    return{s,n:tidy(s,q[0]),z:SHORT[s],i:SECT[own],hi:q[2],w:q[3],c:bead[s][0],nw:bead[s][1],t:bead[s][2],k:lim[s][0],kc:lim[s][1],g:GREW[s]?GREW[s].growth_pct:co[s][0],dr:co[s][1],pe:times[s][0],pa:co[s][2],pq:co[s][3],xa:co[s][4],xq:co[s][5],p:[a,b,c],rule:RULE[m[1]],room:(m[2]?-1:1)*Number(m[3]),st}});
 };
 const five=V('five_momentum_indices'),yard=V('fair_yardstick_other_lists');
 const M50='Nifty500 Momentum 50';
@@ -79,7 +81,7 @@ const D={
   ways12:V('i_ways')['12_months'],liveFall:{...V('live_fall'),index_same_days_pct:IL.values.live_fall_index_same_days_pct,index_worst_fall_since_30_september_pct:undefined},micro_year:V('giants_carried_the_rise')['250 micro'].one_year,smallPct:[small.small_and_micro_pct_of_list,V('j_market_money').small_and_micro_pct],
   pe:F.i_price_to_profit.series.weekly.rows,pev:P2P,
   foreign:V('foreign_money_by_trading_day'),foreignNew:V('foreign_december_split'),noguide:F.foreign_buying_no_guide.sentence,
-  dim:V('k_why'),gap500:V('k_gap').nifty_500_since_2010.one_day_in,
+  dim:{...V('k_why'),grew:V('k_growth').GREAVESCOT},gap500:V('k_gap').nifty_500_since_2010.one_day_in,
   deep:withIndex(S('expect_a_deep_fall','below_high_weekly').rows,'replay_weeks'),deepv:{...V('deep_fall_points'),index_change_between_those_two_dates_pct:V('i_deep_fall').index_fall_pct,index_below_its_own_record_that_day_pct:V('i_deep_fall').that_day_pct,index_worst_below_its_record:V('i_deep_fall').worst},deepLive:withIndex(S('deep_fall_points','live_below_high_weekly').rows,'live_weeks'),rupees:{...V('deep_fall_in_rupees'),nifty_500_rs:undefined,index_rs:V('i_deep_fall').index_rs,index_fall_pct:V('i_deep_fall').index_fall_pct},
   bet:V('one_bet_in_a_bad_month'),
   waits:col(S('long_waits','behind_best_lead_month_ends'),['month','total_market_new_rule_pct','strongest_50_pct']).filter(r=>(r[2]!=null||r[1]!=null)&&r[0]<='2026-09'),wv:{...V('long_waits'),months_behind:V('j_waits').total_market.months,caught_up:V('j_waits').total_market.to,same_rule_in_nifty_500:V('j_waits').nifty_500_since_2010.map(q=>q.months)},falls:V('j_falls'),

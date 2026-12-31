@@ -104,10 +104,10 @@ function beliefs(){
   B('#c-b3',{label:'Of 20 top-ranked shares, still in the top 20: '+TR.slice(1).map(r=>`${r[0]} ${r[1]}`).join('; '),how:'filled: still in the top 20. The average since December 2021.',draw(w,g){const l=g+(w<340?82:96),p=Math.min((w-g-l-34)/20,19),r=p/2-1.3,rh=34;let s='';TR.forEach((q,i)=>{const y=i*rh+15;s+=T(g,y+5,q[0],'n');for(let j=0;j<20;j++)s+=`<circle cx="${(l+(j+.5)*p).toFixed(1)}" cy="${y}" r="${(j<q[1]?r:r-.7).toFixed(1)}" style="${j<q[1]?'fill:var(--mkt)':'fill:none;stroke:var(--mkt);stroke-width:1.4;opacity:.6'}"/>`;s+=T(l+20*p+9,y+6,q[1],'v num')});return{h:TR.length*rh,svg:s}}});
   const ix=z.shares_crore_now/z.shares_crore_then;
   put('b4',`<span class="wide">Look at the number of shares first. </span>Vodafone Idea is worth ${z.value_times} times what it was in December 2018, yet one share went from \u20B9${Math.round(z.price_then)} to <b>\u20B9${Math.round(z.price_now)}</b>. The company is now cut into about ${Math.round(ix)} times as many slices.`);
-  B('#c-b4',{label:`Vodafone Idea had ${z.shares_crore_then} crore shares in December 2018 and has ${z.shares_crore_now.toLocaleString('en-IN')} crore now`,cap:'one square is 874 crore shares.',draw(w,e){const l=e+60,g=4,a=Math.min(34,(w-e-l-6*g)/7),yy=[4,4+a+22];let s='';const sq=(x,y,f)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(a*f).toFixed(1)}" height="${a.toFixed(1)}" rx="2" style="fill:var(--mkt)"/>`;
-      s+=T(e,yy[0]+a/2+5,'2018','n')+sq(l,yy[0],1)+T(l+a+10,yy[0]+a/2+6,`${z.shares_crore_then} crore`,'v num');
+  B('#c-b4',{label:`Vodafone Idea had ${z.shares_crore_then} crore shares in December 2018 and has ${z.shares_crore_now.toLocaleString('en-IN')} crore now`,cap:'one square is 874 Cr shares.',draw(w,e){const l=e+60,g=4,a=Math.min(34,(w-e-l-6*g)/7),yy=[4,4+a+22];let s='';const sq=(x,y,f)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(a*f).toFixed(1)}" height="${a.toFixed(1)}" rx="2" style="fill:var(--mkt)"/>`;
+      s+=T(e,yy[0]+a/2+5,'2018','n')+sq(l,yy[0],1)+T(l+a+10,yy[0]+a/2+6,`${z.shares_crore_then} Cr`,'v num');
       s+=T(e,yy[1]+a/2+5,'Now','n');for(let i=0;i<Math.ceil(ix);i++)s+=sq(l+(i%7)*(a+g),yy[1]+Math.floor(i/7)*(a+g),Math.min(1,ix-i));
-      const lx=l+(Math.ceil(ix)%7)*(a+g),y2=yy[1]+(a+g);s+=T(l,y2+a+22,`${z.shares_crore_now.toLocaleString('en-IN')} crore`,'v num');
+      const lx=l+(Math.ceil(ix)%7)*(a+g),y2=yy[1]+(a+g);s+=T(l,y2+a+22,`${z.shares_crore_now.toLocaleString('en-IN')} Cr`,'v num');
       return{h:y2+a+28,svg:s}}});
 }
 function ages(v){

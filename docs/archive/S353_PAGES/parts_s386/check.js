@@ -22,7 +22,7 @@ const txt=md.match(/\*\*Heading:\*\* (.*)/)[1],under=md.match(/\*\*Line under it
 const lines=md.split('\n').filter(l=>/^- \*\*/.test(l)).map(l=>norm(l.slice(2))),fold=norm(md.match(/\*\*Fold, "How we worked it out":\*\* (.*)/)[1]),own=md.match(/no odds, one line: "(.*?)"/)[1];
 for(const set of ['jan','old']){if(set==='old'){await p.evaluate(()=>document.querySelector('#whose input[value=old]').click());await p.waitForTimeout(600)}
   const g=await read(),w=set==='jan'?J:DEC;
-  eq(set+' heading',norm(g.h),norm(txt));eq(set+' line under',norm(g.under),norm(under));
+  eq(set+' heading',norm(g.h),norm(txt)+'.');eq(set+' line under',norm(g.under),norm(under));
   eq(set+' bar ends',g.bars,w);eq(set+' bar words',g.lab,w);
   eq(set+' marks',g.marks,set==='jan'?NONE.flatMap((v,i)=>[v,ALL[i]]):[]);eq(set+' mark numbers',g.nums,set==='jan'?NONE.flatMap((v,i)=>[v,ALL[i]]):[]);
   eq(set+' reading line',JSON.stringify(g.reads),JSON.stringify(w.map((v,i)=>set==='jan'?[v,NONE[i],ALL[i]]:[v,BEAT[i]])));

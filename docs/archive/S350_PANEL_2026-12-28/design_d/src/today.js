@@ -1,5 +1,7 @@
 /* ================= today: where the list stands, must anything be done, when ================= */
 let first=true;
+/* the same list by the name the other pages give it in their address; '' for the Total Market, which they open by themselves */
+const LQ={total_market:'',nifty_1000:'n1000',smaller_companies:'small'};
 const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):day(s)};
 function hero(v,k,L){
   const tm=k==='total_market',ex=v.ex?EX:'',exq=ex?' '+ex:'',fw=fallWords(v),date=day(v.asOf),W=v.next[0],B=v.next[1];
@@ -17,7 +19,7 @@ function hero(v,k,L){
     :v.phase==='buying'?'The new list is bought at today\u2019s close.'
     :`<span>The <em class="li">list</em> is ${v.idx==null?`${v.now_<0?'down':'up'} ${un(v.now_)} since ${longDay(L.start)}`:`${versus(v.now_,v.idx)} ${L.ix.own?'its <em class="mk">index</em>':'the <em class="mk">market</em>'}`}.</span> <span>No trades before ${soonDay(B,v)}.</span>`;
   put('intro',v.phase==='evening'?`The list changes at the close of <b>${day(B,{wd:1})}</b>. It is the first one made by the rules from January 2027.`
-    :v.phase==='buying'?`${cap(num(OUT.length))} shares leave and ${num(IN.length)} join. ${EX} The names are on <a href="../fin_actions/actions.html?day=after">Actions</a>.`
+    :v.phase==='buying'?`${cap(num(OUT.length))} shares leave and ${num(IN.length)} join. ${EX} The names are on <a href="../fin_actions/actions.html${LQ[k]?'?list='+LQ[k]+'#tonight':'?day=after'}">Actions</a>.`
     :`<span class="wide">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20. <a class="how" href="../small_pages/guide/guide.html#made">How the rule works, in the <span class="nb">Guide${ico('right')}</span></a> This page follows them on paper: no real money is in them.</span><span class="slim">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20: on paper, with no real money. <a class="how" href="../small_pages/guide/guide.html#made">How the rule works, in the <span class="nb">Guide${ico('right')}</span></a></span>`);
   /* one box, most urgent line first */
   const box=[];
@@ -35,7 +37,7 @@ function hero(v,k,L){
   $('#warn').innerHTML=box.length?`<div class="box">${ico('care')}<div>${box.map(t=>`<p>${t}</p>`).join('')}</div></div>`:'';
   /* two warnings on the first screen: on the phone the explanations give way, so that the four days stay in sight */
   const tight=box.length>1,short=$('[data-t=intro] .slim');$('.score').classList.toggle('tight',tight);if(tight&&short)short.firstChild.textContent='A fixed rule picks 20 shares a month, on paper, with no real money. ';
-  $('#swap').innerHTML=v.phase!=='evening'?'':`<div class="swap"><div><h2>Leaving ${EX}</h2><ul>${OUT.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div><div><h2>Joining ${EX}</h2><ul>${IN.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div></div><p class="out"><a href="../fin_actions/actions.html?day=check">The plan, share by share, on Actions ${ico('right')}</a></p><p class="fine">Place: a share\u2019s rank for how strongly and steadily it has risen. 200-day average: its average price over 200 trading days.</p>`;
+  $('#swap').innerHTML=v.phase!=='evening'?'':`<div class="swap"><div><h2>Leaving ${EX}</h2><ul>${OUT.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div><div><h2>Joining ${EX}</h2><ul>${IN.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div></div><p class="out"><a href="../fin_actions/actions.html${LQ[k]?'?list='+LQ[k]+'#tonight':'?day=check'}">The plan, share by share, on Actions ${ico('right')}</a></p><p class="fine">Place: a share\u2019s rank for how strongly and steadily it has risen. 200-day average: its average price over 200 trading days.</p>`;
   /* two by two: the list and the index always over the same days */
   const r=v.ex?'x':'',cell=(key,x)=>`<td>${f1(r+key,sg(x))}</td>`;
   const small=(l,a,b)=>`<tr class="lite"><th scope="row">${l}</th>${a}${b}</tr>`;
@@ -51,10 +53,10 @@ function hero(v,k,L){
     <p class="fine"><span class="wide">After trading costs, before tax. ${what[0]}</span><span class="slim">${what[1]}</span></p>`;
   ruler(v,k,fw,exq);
   sure('sure1',`${k==='nifty_1000'?'Under two months is':'Three months is'} too short to judge. On past prices ${tm?'this rule':'the Total Market list\u2019s rule'} <a href="#long-run"><span class="wide">fell ${D.falls.since_october_2021_pct}% at worst since October 2021, ${D.falls.since_july_1999_pct}% since July 1999</span><span class="slim">once fell ${D.falls.since_october_2021_pct}%, on older ones ${D.falls.since_july_1999_pct}%</span></a>.`);
-  put('next',v.phase==='late'?`<span class="wideonly">We do not know until the prices arrive. The check ${newest(v.now)>=W?'was':'is'} due on <b>${day(W,{wd:1})}</b>, its trades ${gone(B,v.now)||newest(v.now)<W?'':'are due '}on <b>${day(B,{wd:1})}</b>.</span>`
-    :v.phase==='between'?`<span class="wideonly">The next check is at the close of <b>${day(W,{wd:1})}</b>, its trades at the close of <b>${day(B,{wd:1})}</b>.</span> ${v.ex||bad.length?'':`<span class="wide">On ${date}\u2019s prices <b>no share would leave</b>.</span><span class="slim">On ${date}\u2019s prices no share would leave.</span>`}`
+  put('next',v.phase==='late'?`<span class="wideonly">We do not know until the prices arrive. The check, when the rule ranks again, ${newest(v.now)>=W?'was':'is'} due at the close of <b class="nb">${day(W,{wd:1})}</b>; it ${gone(B,v.now)?'was to buy and sell':'buys and sells'} at the close of <b class="nb">${day(B,{wd:1})}</b>.</span>`
+    :v.phase==='between'?`<span class="wideonly">The next check, when the rule ranks again, is at the close of <b class="nb">${day(W,{wd:1})}</b>; it buys and sells at the close of <b class="nb">${day(B,{wd:1})}</b>.</span> ${v.ex||bad.length?'':`<span class="wide">On ${date}\u2019s prices <b>no share would leave</b>.</span><span class="slim">On ${date}\u2019s prices no share would leave.</span>`}`
     :`<span class="wideonly">The new list is bought at the close of <b>${day(B,{wd:1})}</b>. The next check is on <b>${day(SCHED[SCHED.indexOf(v.next)+1][0],{wd:1})}</b>.</span>`);
-  $('#days').innerHTML=v.days.map(d=>{const s=SCHED.find(x=>x.includes(d)),t=!s?'Nothing':v.phase==='late'?(s[0]===d?(gone(d,v.now)?'The check was due':'The check is due'):gone(d,v.now)?'The trades were due':'Trades due at the close'):s[0]===d?'Next check at the close':v.phase==='between'?'Trades at the close':'New list bought at the close';
+  $('#days').innerHTML=v.days.map(d=>{const s=SCHED.find(x=>x.includes(d)),t=!s?'Nothing':v.phase==='late'?(s[0]===d?(gone(d,v.now)?'The check was due':'The check is due'):gone(d,v.now)?'The trades were due':'Trades due at the close'):s[0]===d?'<span class="wide">Next check at the close</span><span class="slim">Next check: the rule ranks again</span>':v.phase==='between'?'<span class="wide">Trades at the close</span><span class="slim">It buys and sells at the close</span>':'New list bought at the close';
     return `<div${s?' class="on"':''}><span class="d">${WD[dt(d).getUTCDay()].slice(0,3)} <b>${dt(d).getUTCDate()}</b></span><span class="w">${t}</span></div>`}).join('');
   put('stop1',v.late?'<b>That is all we know</b> until new prices arrive.':'<b>That is today.</b> You can stop here.');
   put('done',`<b>That is everything.</b> The next reason to open this page is ${v.phase==='between'?(soonDay(W,v)===day(W)?'the close of '+day(W):wday(W)+'\u2019s close'):v.phase==='late'?'the arrival of new prices':'the close of '+day(B,{wd:1})}.`);
@@ -122,5 +124,5 @@ function liveChart(v,L){
       return{h,svg:s,x,top:t-6,bot:h-b,cur:i=>VL(x(i),t-6,h-b)+(rows[i][2]==null?'':tip(x(i),y(rows[i][2]),'var(--mkt)'))+tip(x(i),y(rows[i][1]),'var(--yours)')};
     }});
   const hd=el('h2','live-head',head+'.');host.prepend(hd);
-  const tg=el('p','fine live-tag');tg.innerHTML=`<span class="tag"><svg class="ln"><use href="#k-live"/></svg>Live</span> Earned by the rules until December 2026.${v.ex?` Live to ${day(D.as_of)}; the dotted end is an example.`:''}`;host.append(tg);
+  const tg=el('p','fine live-tag');tg.innerHTML=`<span class="tag"><svg class="ln"><use href="#k-live"/></svg>Live</span> Earned by the old rules for selling, in force until December 2026.${v.ex?` Live to ${day(D.as_of)}; the dotted end is an example.`:''}`;host.append(tg);
 }

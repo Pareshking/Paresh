@@ -655,6 +655,8 @@ function here(){$('#list').dataset.stop=S.view==='map'?'map':'list';const y=inne
 /* ---------- one drawing of everything that follows the wish ---------- */
 let TIME=0;
 function draw(){
+  /* the way on opens the same list there */
+  $('#to-actions').href='../fin_actions/actions.html'+(S.list==='tm'?'':'?list='+S.list)+'#tonight';
   const t=performance.now();recount();lineUnder();headline();fbar();chosen();table();bet();drawMap();if($('#sheet').open)sheet();
   document.body.dataset.cols=S.cols;document.body.classList.toggle('wished',wished());document.body.classList.toggle('asmap',S.view==='map');$$('#maps input').forEach(i=>i.checked=i.value===S.map);$$('#sets input').forEach(i=>i.checked=i.value===S.cols);$$('#lists input').forEach(i=>i.checked=i.value===S.list);
   $('#mapfirst').textContent=S.view==='map'?'Table on top again':'Put the map under the filters';$('#mapfirst').hidden=phone.matches;const m=$('#map'),r=$('#rows');if(S.view==='map'?m.nextElementSibling!==r:r.nextElementSibling!==m)S.view==='map'?r.before(m):r.after(m);

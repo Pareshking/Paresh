@@ -339,7 +339,7 @@ function theDay(){
     ages('t','First view 4 January, made up; the rest 24 December.','Close of Thu 24 Dec 2026; the first view of 4 Jan 2027, made up');
     /* below the line "From here on the figures are the real ones" the date is theirs */
     const at=$('#asof-tm'),own=at.innerHTML,real=$('#newreal');let low=false;const which=()=>{const l=real.getBoundingClientRect().top<innerHeight*.45;if(l!==low){low=l;at.innerHTML=l?was:own}};addEventListener('scroll',which,{passive:true});addEventListener('resize',which);
-    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned by the rules until December 2026.</b>');
+    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned by the old rules for selling, in force until December 2026.</b>');
     set('n-day-t','4 January');const pair=(a,b)=>`<b>${a}</b><span><i class="key mkt" role="img" aria-label="market"></i>${b}</span>`;set('n-day',pair('+0.4%','+0.1%'));set('n-mon-t','January so far');set('n-mon',pair('+0.6%','+0.3%'));set('n-high','<b>0.2%</b>');
     set('t-line','The first list by the rules from January 2027 was bought on 31 December. <a href="#new">What is new</a>');
     MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.6,b:.3,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false;$$('.q .ex.day').forEach(e=>e.textContent='24 Dec')}
@@ -355,8 +355,8 @@ addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figur
 const openIt=()=>{const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
 addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(openIt)});
 addEventListener('hashchange',openIt);
-/* come from another page to a part far down: once the pictures stand, to its place again; not on the way back, where the browser knows the place */
-if(location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}),80));
+/* come from another page to a part far down, with motion switched off: the browser jumps before the pictures stand, so once they do, to its place again; not on the way back, where the browser knows the place. With motion on the browser glides there and follows what grows on the way; a second jump into that glide ends 370 to 2,300 px past the part (31 December) */
+if(calm.matches&&location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}),80));
 if(['small','n1000'].includes(Q.get('list')))pick(Q.get('list'));
 draw('',theDay);const fold=folds();fold();draw('t-months',tables);draw('',files);render();header();
 $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{pick(i.value);scrollTo({top:0,behavior:'instant'});render()},'Now showing another portfolio')));
