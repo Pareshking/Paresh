@@ -358,7 +358,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     d |= {
         "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], last_day.to_frame(day).T if len(last_day) else exchange, day),
         "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group), "checked": str(log.get("checked") or "")[:10] or None,
-        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "examples": examples(days, ranking, all_.names["two"], day),
+        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "since97": int(since_1997 is not None), "examples": examples(days, ranking, all_.names["two"], day),
         "faults": {"div": sorted(counted, key=lambda c: group[c[0]]), "high": list(high), "tally": tally, "two": list(two),
                    "apart": [round(min(apart_by)), round(max(apart_by))] if two else None}, "held": [s for s in ranking["Symbol"] if s in held],
         "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "older": [*OLD_DAY, data_checks.still_a_fall(exchange, *OLD_DAY)],

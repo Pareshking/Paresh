@@ -34,3 +34,15 @@ shares are partly not counted by the index), finance 30.8 against 31.4.
 ## Fear index, bonds, gold
 
 The fear index by the exchange's own history and by its daily index file agree on 156 common days. Gold is a fund's price; a second fund gives the same change since September 2024 within half a point.
+
+# The second part (1 January 2027): past prices, highs, last closes, results days, funds
+
+- **The rule on past prices** is the site's engine run as the Sunday job runs it. Its fall (−36.8%) must equal `backtest_reference.json`'s within 0.1 point, or the file is not written. Fall since July 1999: −63.9%, as in
+  `BACKTEST_RECORD.md`. The drawings say −67.1%: that is the new Backtest page's own engine, where an order waits at a price limit. The two must be joined when that page comes.
+- Spreads are the population's (S119), so skill from luck takes 75 months, not the 76 of the drawing. Random lists are drawn anew: the rule beat 15, 63, 7, 0 and 100 of 100, where the drawing had 16, 65, 7, 0.2 and 100.
+- One day late costs 1.75 points a year (drawing 1.6), measured day by day on the same days.
+- **Highest close ever:** 934 values and days that could be compared with the count checked by a second script on 31 December (`S353_PAGES/screener_6/mended.md`) are the same, 0 differ. It is called certain for fewer shares than there, 864 of 1,464 against 1,022 of 1,209:
+  that count could lean on six other records, a night's job on two. Shares outside the long file have one close a week before the last year; an older high of theirs is not named.
+- **Results days:** for October to December 2025, 697 of 716 companies of the Nifty Total Market have the same day in the filings' own times (17 more a day apart). Half had reported by 3 February 2026, three in four by 9 February; the drawing's
+  "31 January" was 46 of 100. The exchange lists a day with two matters twice; the calendar kept the first, so 18 of 750 companies had a dividend and no results that day. Mended in `collect_results_calendar.py`, which today's Dashboard reads too.
+- **Funds:** the exchange's list names the index of each fund, so nothing is matched by price any more: 225 funds on 77 of 147 indices (drawing: about 65), 9 with one over ₹10 crore on a usual day (drawing: 9).
