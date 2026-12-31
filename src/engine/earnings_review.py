@@ -213,9 +213,10 @@ class Quarter:
     shares_changed: bool = False        # the two quarters' EPS are on different share counts: no EPS per cent (S379)
 
 
-# Net profit over EPS is the share count a quarter's EPS was worked on. Both are published rounded, and a part of a
-# group's profit can belong to others, so the two counts are called different only past a fifth.
-SHARE_COUNT_GAP = 1.2
+# Net profit over EPS is the share count a quarter's EPS was worked on. Between a fifth and a half more is mostly true:
+# new shares were issued (Shriram Finance 1.25 times, Sammaan Capital 1.40, by our dated counts), and a smaller growth per
+# share is then the right figure. Past a half the two quarters are seldom alike (28 of 1,129 shares, quarter to Sep 2026).
+SHARE_COUNT_GAP = 1.5
 
 
 def _shares_changed(now: dict, base: dict) -> bool:
