@@ -27,4 +27,20 @@ def test_pages_come_back_as_they_were(tmp_path):
 
 def test_nothing_read_is_nothing_kept(tmp_path):
     (tmp_path / "manifest.json").write_text("{}")
-    assert keep.pack(str(tmp_path), str(tmp_path / "x.parquet")) == 1 and not (tmp_path / "x.parquet").exists()
+    assert keep.pack([str(tmp_path)], str(tmp_path / "x.parquet")) == 1 and not (tmp_path / "x.parquet").exists()
+
+
+def test_a_second_read_of_a_few_adds_to_the_first(tmp_path):
+    """The 21 companies whose own page was asked for later: the newer pages stand for them, the others stay, and one that did not answer the second
+    time keeps its first page."""
+    for name, pages in (("first", {"AAA": "old", "BBB": "b", "CCC": "c"}), ("second", {"AAA": "new"})):
+        folder = tmp_path / name
+        folder.mkdir()
+        for s, text in pages.items():
+            (folder / f"{s}__consolidated.html").write_text(text)
+        said = {s: {"status": 200, "read": f"2027-01-0{1 if name == 'first' else 2}"} for s in pages}
+        (folder / "manifest.json").write_text(json.dumps(said if name == "first" else {**said, "CCC": {"status": 503, "read": "2027-01-02"}}))
+    assert keep.main(["pack", "--cache", str(tmp_path / "first"), "--cache", str(tmp_path / "second"), "--out", str(tmp_path / "x.parquet")]) == 0
+    assert keep.main(["unpack", "--file", str(tmp_path / "x.parquet"), "--cache", str(tmp_path / "back")]) == 0
+    assert {p.name[:3]: p.read_text() for p in (tmp_path / "back").glob("*.html")} == {"AAA": "new", "BBB": "b", "CCC": "c"}
+    assert json.loads((tmp_path / "back" / "manifest.json").read_text())["CCC"]["status"] == 200

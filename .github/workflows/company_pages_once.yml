@@ -1,15 +1,15 @@
-name: Company pages, one read ahead of January (S359)
+name: Company tables, first filling on R2 (S359)
 
-# Money in and out, loans and owners of every listed company, read once on the building branch before the new pages go live (user, 1 Jan 2027:
-# "we can use whatever is pending and can be done like price or other downloading"; "Hope we will save history so again we don't require to download it,
-# save in R2"). No commit, no live site: the pages go to R2 as a dataset of their own (fundamentals/screener_company_pages) which no page and no job
-# reads yet, and for a week into an artifact that only the session holding the key can open (they are the site's pages, and artifacts of a public
-# repository are open to all): it makes the stock page's table from them. One page in about 2.6 seconds; it ends at the first refusal. To be taken
-# out when the figures are in (S359's row in docs/TODO.md).
+# The company pages were read once on 1 January 2027 (run 53021182699: 1,538 of 1,538) and stand on R2, fundamentals/screener_company_pages. This run
+# makes the store of the five tables from them (fundamentals/screener_companies), which the Saturday job of 9 January starts from: without it that job
+# ends with an error. It asks the site for 21 companies only, whose group accounts stopped years ago (their own page, about 42 requests, a pause of 1.5
+# seconds, the end at the first refusal), and keeps those pages beside the others. No commit, no live site: the pages' small copy comes out as an
+# artifact (the same public figures as data/reference/screener_companies.csv) and is committed on the building branch by the session. User, 1 Jan 2027:
+# "Hope we will save history so again we don't require to download it, save in R2". To be taken out with the first merge.
 on:
   push:
     branches: ['claude/amazing-hopper-kwcpmz']
-    paths: ['.github/company_pages_once.start']      # read on 1 January 2027 (run 53021182699); a change of this file alone starts nothing
+    paths: ['.github/company_pages_once.start']
 
 permissions:
   contents: read
@@ -18,43 +18,17 @@ concurrency:
   group: screener-company-pages
   cancel-in-progress: false
 
-env:
-  # the public half of the key; it can only lock
-  CERT: |
-    -----BEGIN CERTIFICATE-----
-    MIIFCzCCAvOgAwIBAgIUFrF6ny2pJRrYOWzPatlJ2Ef3Np4wDQYJKoZIhvcNAQEL
-    BQAwFTETMBEGA1UEAwwKUzM1OSBwYWdlczAeFw0yNjEyMzExODU0MzFaFw0yNzAz
-    MDExODU0MzFaMBUxEzARBgNVBAMMClMzNTkgcGFnZXMwggIiMA0GCSqGSIb3DQEB
-    AQUAA4ICDwAwggIKAoICAQDIsk+4vgXYEXVcc0Uixy3jpVF+GmIi70Wp0rKjXitB
-    X+giBK39Iaxf+9rAaoRVDQ9SVye2/MyUX0l5B4LxT/5NBJFD9joM0Xusj2GIepwX
-    R5RmCi6+/GoXi9wTh3cngHPWnjbVE0k+HLwzmCfzLoY8hSlKAQH8oVEQdsgMyx8L
-    t8YNCCfUcZd2NCsbIIekniUGcK702qbCpkb6n8qoXk/c+Uj+dpKL8MLWq3fUQNTb
-    th4+dHPWfMnow5+PX2+euXZ50wxnt50Bw7ttz4RGuiPiL35gNXoAdjBTrG8GAn5n
-    oWunFzrNSkzXJJT60XcbVO6Rb/9Ud8/g1uV08+769Hnp5ZuF19eiKTdYbOW27qp9
-    MFHwnClSDsiRzMWBqXzJmPUNSkisc13vdF0iiNp0p2Ipql828EYFMnXmYBUAfS+/
-    K+XTZyjopiYy2ArSiIVcV0LVdELw4TFkoEmRWRHwDPMjG//tZekrTuYauesi3FXa
-    CY2M1ChZD/YL2G/7i3XW9xwYd9uKLFaD61F3F+NrES9XyELpQYPAro3dA8GDAlT0
-    bUreRmpjWyq0T2QqQvPrrVr1nyGJ2gg2f9IPpzXZ25YHoW9jXpuLolOed+SzSnOu
-    JCeeqne/jNaoOEKR946WSq0cEMKZ2G0p6RmWZJc4Hxsp/s+bv/uIVl3/s2+9S8lY
-    AwIDAQABo1MwUTAdBgNVHQ4EFgQUoYz1/Y9+YstVsAJaPxE5ZU0NQCIwHwYDVR0j
-    BBgwFoAUoYz1/Y9+YstVsAJaPxE5ZU0NQCIwDwYDVR0TAQH/BAUwAwEB/zANBgkq
-    hkiG9w0BAQsFAAOCAgEAkTZdS4lVXTWVniPQabpX869BbPerWzjmRs2U/mucqMEQ
-    UCfbGBfzNytpqWmmDU9HJaIsKlo+CgQaLSMVUCa9OokvsRW8RleAQolqDcy52IqD
-    7OTiB0OmWJXtELDjNjmxLOk/T+qQ2G/CygQjmbe2OqD6jwrAFOSAmgcSFzMMQWTV
-    OSu8IUbBpNPoZa+Cw8gD3IhfIIJaorzL9j2Cf6YSMo8F7EvUvU/p9o2gF05uRmCm
-    mmZ6+ZN0xWonN3fSi3dS396QDCHAvfs2hs9ZMtHcLPRdJR4qNTNWo7knemR3o5Qd
-    s6uq9HK50+Q7x+IPWDPJrESQI4hF4cQrSiNbQl6CWt3x+wOFAFj9FhAwXQUbXWNL
-    d8P7z4YJ3bSsLhv3tmrl5VJIa+ncF/5N0peryX6cxkzaq6f/1J5O1Vk875/a7iVg
-    zTKxsCQd0dnMdp9YJaAeLXmtMQ3C9Iroz4vrXYIeVZqTMuRMARF6w1K5+d5H6yBy
-    5Ms8MITPWQcec2icDs09IaAg32KUVPkeXcYBhS+wK5wJaY/C8w4ToE0QU38j/W7d
-    +ee/hB5SstPsu7Cve/T02dplPhwwt55uVIza+AOuh68xSBtA7uJqc490vrFH9CxS
-    NJ4ono4KZS195Ua72TTv2KAsk3+ciioFkWkBC04NwPUji1wUQ7qj5kgOwr4lDI8=
-    -----END CERTIFICATE-----
-
 jobs:
-  read:
+  fill:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: .
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -62,31 +36,26 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Every company, once
+      - name: The pages of 1 January, from R2
+        run: python -I scripts/screener_pages_keep.py unpack --from-r2 --cache "$RUNNER_TEMP/pages"
+      - name: The own page of the companies whose group accounts stopped
         run: |
-          python -I scripts/screener_companies.py every --cache "$RUNNER_TEMP/pages" --minutes 140 --now
-          cp data/reference/screener_companies_read.json "$RUNNER_TEMP/pages/read.json"
-      - name: Lock the pages
-        if: always()
+          python -I scripts/screener_companies.py every --cache "$RUNNER_TEMP/own" --minutes 15 --now
+          cat data/reference/screener_companies_read.json
+      - name: The five tables
+        run: python -I scripts/screener_companies.py build --cache "$RUNNER_TEMP/pages" --cache "$RUNNER_TEMP/own" --store screener_companies.parquet --from-r2
+      - name: The store to R2
         run: |
-          cd "$RUNNER_TEMP"
-          test -d pages || exit 0
-          echo "$(ls pages | wc -l) files, $(du -sm pages | cut -f1) MB"
-          printf '%s\n' "$CERT" > cert.pem
-          tar -czf - pages | openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -out pages.tar.gz.cms cert.pem
-          ls -l pages.tar.gz.cms
-      - name: Keep the pages in R2
-        if: always()
-        env:
-          PYTHONPATH: .
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          python scripts/r2_publish.py \
+            --path screener_companies.parquet \
+            --dataset fundamentals/screener_companies \
+            --source screener_company_tables \
+            --key-root archive/fundamentals/screener_companies \
+            --pipeline-version "screener_companies_v1"
+      - name: The pages with the new ones to R2
         run: |
-          test -f "$RUNNER_TEMP/pages/manifest.json" || exit 0
-          python -I scripts/screener_pages_keep.py pack --cache "$RUNNER_TEMP/pages" --out screener_company_pages.parquet
+          test -f "$RUNNER_TEMP/own/manifest.json" || { echo "none was asked for"; exit 0; }
+          python -I scripts/screener_pages_keep.py pack --cache "$RUNNER_TEMP/pages" --cache "$RUNNER_TEMP/own" --out screener_company_pages.parquet
           python scripts/r2_publish.py \
             --path screener_company_pages.parquet \
             --dataset fundamentals/screener_company_pages \
@@ -94,9 +63,9 @@ jobs:
             --key-root archive/fundamentals/screener_company_pages \
             --pipeline-version "screener_company_pages_v1"
       - uses: actions/upload-artifact@v7
-        if: always()
         with:
-          name: company-pages-locked
-          path: ${{ runner.temp }}/pages.tar.gz.cms
+          name: company-tables
+          path: |
+            data/reference/screener_companies.csv
+            data/reference/screener_companies_read.json
           retention-days: 7
-          if-no-files-found: ignore

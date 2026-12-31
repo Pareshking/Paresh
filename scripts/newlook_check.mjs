@@ -80,9 +80,10 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   await p.evaluate(() => { const { S, figures } = window.__newlook, [page, ...asked] = S.key.split('|'); return figures({ data: new TextEncoder().encode(JSON.stringify({ page, asked, v: 'the same under another name' }) + '\n') }); });
   await p.waitForTimeout(1500); const [is, at1] = await stands(); if (is !== was || Math.abs(at1 - at0) > 2) fault(`newer figures moved the reader: "${was}" at ${at0} px, now "${is}" at ${at1} px`);
   if (other) {
-    const y = await p.evaluate(() => scrollY); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
+    const y = await p.evaluate(() => scrollY), [part, top] = await stands(); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
     await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 }); await p.waitForTimeout(1500);
-    const z = await p.evaluate(() => scrollY); if (Math.abs(z - y) > 2) fault(`away and Back: at ${z} px instead of ${y}`);
+    const z = await p.evaluate(() => scrollY), [now, at] = await stands();      // the same words at the same height, or at least the same height of the page
+    if (Math.abs(z - y) > 2 && (now !== part || Math.abs(at - top) > 2)) fault(`away and Back: at ${z} px instead of ${y}, "${now}" instead of "${part}"`);
   } else console.log('no other new page yet: away and Back not tried');
   await p.context().close();
 }

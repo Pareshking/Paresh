@@ -224,7 +224,7 @@ const toPart = id => () => {const e = document.getElementById(id); if (!e) retur
    scroll bar tells nobody: then the page stands where nobody put it); newer figures that come meanwhile put him there too.
    `later`: he is on his way there already (a tap on a tab), so nothing is done until the page grows */
 function stay(go, later) {
-  const {key} = S, main = $('main'), now = () => {go(); S.put = set ? [scrollY, document.documentElement.scrollHeight] : null}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, end = () => {o.disconnect(); if (S.stay === go) S.stay = null};
+  const {key} = S, main = $('main'), now = () => {go(); S.put = set ? [scrollY, document.documentElement.scrollHeight] : null}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, end = () => {o.disconnect(); if (S.stay === go) {S.stay = null; if (S.drawn === key) mark()}};
   let tall = main.offsetHeight, set = !!later; const o = new ResizeObserver(() => {if (!later || main.offsetHeight !== tall) {tall = main.offsetHeight; again()}});
   S.hands = false; S.stay = go; S.put = null; o.observe(main); if (later) return void setTimeout(end, 3000);
   now(); requestAnimationFrame(() => {again(); requestAnimationFrame(() => {set = true; again()})});      // the browser itself may move a page just drawn, for a frame or two
@@ -247,6 +247,7 @@ const stand = (y, was) => () => {
   const es = $$(PARTS), now = new Map(signs(es).map((s, i) => [s, es[i]])), k = was.find(([s]) => now.get(s)?.getBoundingClientRect().height > 1);
   jump({top: y}); if (k) scrollBy({top: now.get(k[0]).getBoundingClientRect().top - k[1], behavior: 'instant'})};
 function place() {
+  if (!S.stay || S.hands) mark();      // for the page's own script: with a height kept it does not go to the part the address names
   const to = S.stay && !S.hands ? S.stay : stand(scrollY, seen(30));
   const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea', e => e === document.activeElement);
   return () => {
