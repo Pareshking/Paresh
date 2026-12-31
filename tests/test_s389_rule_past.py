@@ -51,6 +51,18 @@ def test_a_wait_is_counted_from_the_best_lead_to_the_week_it_is_passed():
     assert rp.longest_by_weeks(eq[:"2023-03-31"], index)[0]["to"] is None                 # it still waits
 
 
+def test_a_recovered_index_and_its_shares(monkeypatch):
+    monkeypatch.setattr(rp, "HELD_THEN", 2)
+    days = pd.bdate_range("2000-01-03", periods=60)
+    index = pd.Series(np.tile([100., 85., 100.5], 20) * np.repeat(1.01 ** np.arange(20), 3), index=days)                    # down 15% and back, twenty times
+    px = pd.DataFrame({"UP": np.linspace(10, 20, 60), "DOWN": np.linspace(20, 10, 60), "GONE": [50.] * 5 + [np.nan] * 55, "LATER": 7.}, index=days)
+    got = rp.recovered(index, px, lambda d: ["UP", "DOWN", "GONE", "NOFILE"])
+    assert len(got["rows"]) == 20 and got["rows"][0][:3] == [f"{days[0]:%Y-%m-%d}", -15, f"{days[2]:%Y-%m-%d}"]
+    assert got["usual"] == round(200 / 3, 4) and got["most"][0] == got["most"][1] and got["rows"][5][4] == 0        # up, down, and one that keeps its last price
+    assert rp.recovered(index[:20], px, lambda d: ["UP", "DOWN"]) is None                       # seven recoveries say little
+    assert rp.recovered(pd.Series(np.linspace(1, 2, 60), index=days), px, lambda d: ["UP", "DOWN"]) is None
+
+
 def test_months_to_tell_skill_from_luck():
     lead = pd.Series([3., -1.] * 20)
     got = rp.months_to_tell(lead)
@@ -166,6 +178,7 @@ def test_the_strongest_inside_each_size():
     t.loc[t["month"] < "2021-04", market.SIZES[-1][1]] = np.nan
     got = market.inside_sizes(t, T("2026-12-31"))
     assert [r[1] for r in got["rows"]][:4] == [75] * 4 and got["rows"][-1][3] == "2021" and got["to"] == "2026-12"
+    assert got["new"] is None and market.inside_sizes(t.assign(new_of_100=[np.nan, *[35.] * (len(t) - 1)]), T("2026-12-31"))["new"] == 35
     assert market.inside_sizes(t, T("2027-03-31")) is None and market.inside_sizes(None, T("2026-12-31")) is None and market.inside_sizes(t.drop(columns=market.SIZES[0][1]), T("2026-12-31")) is None
 
 

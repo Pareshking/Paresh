@@ -19,9 +19,9 @@ from src.core.logger import logger
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
 OLD = 45                # days the weekly file may end before the site's last evening
-# How much more a share moves on its results day needs the hour a result was filed; shares back at an old high when the index is needs prices
-# before 2008. Three more are counted here since 2010 or 2012 instead of 1998 (studies.py: bad_months, best_two, led_again).
-STUDIES = ("jolt", "again")
+# How much more a share moves on its results day needs the hour a result was filed. Three more are counted here since 2010 or 2012
+# instead of 1998 (studies.py: bad_months, best_two, led_again).
+STUDIES = ("jolt",)
 
 
 def _held(path: Path) -> dict:

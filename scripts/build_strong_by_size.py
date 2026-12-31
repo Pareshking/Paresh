@@ -3,7 +3,8 @@
 
 A row a month since January 2016 and a column a size: what the strongest fifth of that index's shares made in the month, less what all its shares
 made on average, in points and before costs. The ranking, the months and a share's month are data/momentum_health.csv's (rank_history.snapshots,
-momentum_health.month_ends and held_return), with each month's members of that index. The micro companies begin with their list, in 2021. Once a month, in
+momentum_health.month_ends and held_return), with each month's members of that index. The micro companies begin with their list, in 2021. Last column:
+of the 100 strongest shares of the Nifty 500, how many were not among them a month before. Once a month, in
 "Momentum health", after that job's own files. Read by the new Market page (figures/market.py, "Do the 100 strongest shares still lead?").
 
     python scripts/build_strong_by_size.py [--long nse_long_close.parquet] [--out data/strong_by_size.csv]
@@ -23,6 +24,7 @@ from src.engine.membership import members_on  # noqa: E402
 
 OUT = ROOT / "data" / "strong_by_size.csv"
 SIZES = ("nifty_50", "nifty_next_50", "nifty_midcap_150", "nifty_smallcap_250", "nifty_microcap_250")
+BROAD, NEW = "nifty_500", "new_of_100"
 FIRST = pd.Period("2016-01", "M")
 ENOUGH = .9         # of an index's shares that must be ranked in a month; a month with fewer is left blank
 
@@ -33,22 +35,32 @@ def build(close: pd.DataFrame) -> pd.DataFrame:
     from src.engine import momentum_health as mh
     from src.engine.rank_history import snapshots
     out = {}
-    for key in SIZES:
+    for key in (*SIZES, BROAD):
         members = iu.index_history(key)
         px = close[sorted(iu.ever_members(members) & set(close.columns))].astype("float64")
         first = max(FIRST - 1, iu.first_month(members))             # ranked at a month's end, held through the next month
         ends = [d for d in mh.month_ends(px) if pd.Period(d, freq="M") >= first]
         ends = ends if mh._complete(ends[-1]) else ends[:-1]
         snap, filled, rows = snapshots(px, ends[:-1], membership=members), px.ffill(), {}
+        new, before = {}, set()
         for a, b in zip(ends[:-1], ends[1:], strict=True):
             day = snap[(snap["date"] == a) & snap["in_index"]].dropna(subset=["score"])
             score = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())
             score = score[px.loc[a].reindex(score.index).notna()].sort_values(ascending=False)
             if len(score) < ENOUGH * len(members_on(members, a)):
                 continue
+            best = set(score.index[:int(len(score) * mh.TOP_FRACTION)])
+            if key == BROAD:
+                if before and best:
+                    new[pd.Period(b, freq="M")] = 100 * len(best - before) / len(best)
+                before = best
             made = mh.held_return(px.loc[a], filled.loc[b], score.index) * 100
             rows[pd.Period(b, freq="M")] = float(made.iloc[:int(len(score) * mh.TOP_FRACTION)].mean() - made.mean())
         out[key] = pd.Series(rows)
+        if key == BROAD:            # not what they made: how many of the strongest were new in the month
+            out[NEW] = pd.Series(new)
+            del out[key]
+            continue
         print(f"{key}: {len(rows)} of {len(ends) - 1} months, led in {(out[key] > 0).sum()}", flush=True)
     return pd.DataFrame(out).sort_index()
 

@@ -169,7 +169,7 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
 
 def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
     """In how many of 100 months the strongest fifth of each size beat the average share of that size: {"rows": [[size, of 100, months, since]],
-    "to": month}. None without the monthly file, or when it ends more than two months ago."""
+    "to": month, "new": how many of the 100 strongest shares of the Nifty 500 change in a usual month}. None without the monthly file, or when it ends more than two months ago."""
     if table is None or "month" not in table:
         return None
     t = table.set_axis(pd.PeriodIndex(table["month"], freq="M"))
@@ -177,7 +177,8 @@ def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
     if t.empty or (day.to_period("M") - t.index[-1]).n > 2 or not set(codes) <= set(t):
         return None
     rows = [(n, t[k].dropna()) for n, k in SIZES]
-    return {"rows": [[n, number((s > 0).mean() * 100), len(s), str(s.index[0].year)] for n, s in rows], "to": str(t.index[-1])} if all(len(s) for _, s in rows) else None
+    return {"rows": [[n, number((s > 0).mean() * 100), len(s), str(s.index[0].year)] for n, s in rows], "to": str(t.index[-1]),
+            "new": number(t["new_of_100"].median(), 0) if "new_of_100" in t else None} if all(len(s) for _, s in rows) else None
 
 
 def strongest(health: pd.DataFrame, prices: pd.DataFrame, h500: dict, broad: pd.Series, day: pd.Timestamp) -> dict | None:

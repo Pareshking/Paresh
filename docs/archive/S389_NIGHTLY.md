@@ -41,6 +41,8 @@ The fear index by the exchange's own history and by its daily index file agree o
   `BACKTEST_RECORD.md`. The drawings say −67.1%: that is the new Backtest page's own engine, where an order waits at a price limit. The two must be joined when that page comes.
 - Spreads are the population's (S119), so skill from luck takes 75 months, not the 76 of the drawing. Random lists are drawn anew: the rule beat 15, 63, 7, 0 and 100 of 100, where the drawing had 16, 65, 7, 0.2 and 100.
 - One day late costs 1.75 points a year (drawing 1.6), measured day by day on the same days.
+- **A recovered index:** 15 recoveries since 1999, the usual share of shares back 39 of 100 (drawing 40), 29 to 57 eight times in 10 (31 to 55). May 2014: 39, not the drawing's 33. All 500 members of January 2008 have
+  prices here; the drawing took the 500 most traded shares in their place. The same 500 minus the 67 gone by then: 41.
 - **Highest close ever:** 934 values and days that could be compared with the count checked by a second script on 31 December (`S353_PAGES/screener_6/mended.md`) are the same, 0 differ. It is called certain for fewer shares than there, 864 of 1,464 against 1,022 of 1,209:
   that count could lean on six other records, a night's job on two. Shares outside the long file have one close a week before the last year; an older high of theirs is not named.
 - **Results days:** for October to December 2025, 697 of 716 companies of the Nifty Total Market have the same day in the filings' own times (17 more a day apart). Half had reported by 3 February 2026, three in four by 9 February; the drawing's

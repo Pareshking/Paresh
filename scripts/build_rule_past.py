@@ -10,7 +10,8 @@ the counts are src/engine/rule_past.py's. The evening plans are the Actions page
   record_rule     the rule until December 2026, the record's own, on the years before the record: months, years, deepest fall, January's lists
                   left alone, 2,000 lists drawn by chance beside it. Read by the Portfolio and the Guide.
   checks          how an early plan held, what little room meant, a missed check, a late one. Read by Actions.
-  since_1999      the rule on the Nifty 500 since July 1999, by the period's costs: its deepest fall. Read by the Guide and the Dashboard.
+  since_1999      the rule on the Nifty 500 since July 1999, by the period's costs: its deepest fall. Read by the Guide and the Dashboard. `again`:
+                  how many shares were back at an old high when the Nifty 500 was, each time since 1999. Read by the Dashboard.
 
 Each part may fail alone: the file then carries the part of the week before, and the run says so. A part older than OLD days is dropped.
 
@@ -199,6 +200,7 @@ def checks(g: SimpleNamespace) -> dict:
 
 def since_1999(g: SimpleNamespace) -> dict:
     """The rule on the Nifty 500 since July 1999, as the Backtest page runs it before 2010: the period's costs, a failed share sold at half."""
+    from src.engine.membership import members_on
     from src.loaders import nse_early
     old, told = nse_early.close(), eh.lists()
     if old is None or not told:
@@ -208,6 +210,7 @@ def since_1999(g: SimpleNamespace) -> dict:
     ever = iu.ever_members(history)
     cols = sorted(set(ever) & (set(old.columns) | set(g.close.columns)))
     joined, _ = eh.join_close(old[[c for c in cols if c in old.columns]], g.close[[c for c in cols if c in g.close.columns]])
+    again = rp.recovered(g.broad, joined, lambda d: members_on(history, d))
     joined, gate, _ = eh.period_rules(joined, None, stop_value=EARLY_STOP, floor=0.0, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
     end, start = pd.Period(g.close.index[-1], "M") - 1, eh.first_month(history)
     frame = bp.frame_for(joined, ever, end, to_latest=True)
@@ -223,7 +226,7 @@ def since_1999(g: SimpleNamespace) -> dict:
                        buffer_n=c["buffer_n"], exit_ema_period=c.get("exit_ema_period"), **weekly.LIVE_RULE)
     eq = weekly._curve(run)
     return {**rp.deepest(eq, g.broad), "a_year_pct": rp.r1(bp.a_year(eq) * 100), "index_a_year_pct": rp.r1(bp.a_year(bp.on_calendar(g.broad, eq.index)) * 100),
-            "since": rp.day(eq.index[0]), "to": rp.day(eq.index[-1])}
+            "since": rp.day(eq.index[0]), "to": rp.day(eq.index[-1]), "again": again}
 
 
 def build(close: pd.DataFrame, held: dict, only: str | None = None) -> tuple[dict, list[str]]:

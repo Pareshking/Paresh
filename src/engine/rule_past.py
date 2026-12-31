@@ -7,7 +7,7 @@ Pure functions: no files, no Streamlit.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
@@ -18,6 +18,7 @@ SIDES = 2                       # a round trip is a purchase and a sale
 GAIN = (2.0, 4.0)               # % a month: the months of which the best three shares are read
 WIDE = 5.0                      # points a month between the rule and the index that count as a wide gap
 LISTS = 2000                    # random lists beside the rule
+DEEP, HELD_THEN = 10.0, 300     # % the index fell before it came back; of its 500 shares that must have a close
 SEED = 11
 BEFORE = (1, 2, 3, 5, 10)       # evenings before a check an early plan is read
 LINE = 5                        # shares in line that are followed
@@ -150,6 +151,31 @@ def changes(held: dict[pd.Timestamp, pd.DataFrame]) -> dict:
     n = pd.Series([int(held[d]["new"].sum()) for d in days], index=days)
     return {"usual": r1(n.median(), 1), "half": [r1(n.quantile(q), 1) for q in (.25, .75)], "mean": r1(n.mean(), 1), "checks": len(n), "from": day(days[0]),
             "to": day(days[-1]), "each": [[day(d), int(v)] for d, v in n.items()]}
+
+
+# ── a recovered index and its shares ─────────────────────────────────────────
+
+def recovered(index: pd.Series, close: pd.DataFrame, members: Callable[[pd.Timestamp], Iterable[str]]) -> dict | None:
+    """Each time the index had fallen DEEP % or more and was back at its old high: how many of 100 of the shares it held at that high were back at
+    their own close of that day, and what the middle one had made. A share that is gone stands at its last price. `rows`: [day of the high, % it fell,
+    the day it was back, of 100, % of the middle share]; `usual`: the middle of them; `most`: 8 times in 10."""
+    index, px, rows = index.dropna(), close.ffill(), []
+    top = index.cummax()
+    for high, g in index.groupby(top):
+        low = float(g.min() / high - 1) * 100
+        later = index.index[index.index > g.index[-1]]
+        if low > -DEEP or not len(later):
+            continue                        # a small fall, or one the index has not come back from
+        a, b = g.index[0], later[0]
+        days = [px.index[px.index.searchsorted(d, side="right") - 1] for d in (a, b)]
+        who = [s for s in members(a) if s in px.columns]
+        moved = (px.loc[days[1], who] / px.loc[days[0], who] - 1).dropna() * 100
+        if len(moved) >= HELD_THEN:
+            rows.append([day(a), r1(low), day(b), r1((moved >= 0).mean() * 100), r1(moved.median())])
+    if len(rows) < 10:
+        return None
+    back = [r[3] for r in rows]
+    return {"rows": rows, "usual": r1(np.median(back)), "most": [r1(np.percentile(back, q)) for q in (10, 90)]}
 
 
 # ── the years before the record ───────────────────────────────────────────────
