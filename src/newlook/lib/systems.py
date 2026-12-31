@@ -11,6 +11,7 @@ from functools import cached_property
 from typing import Any
 
 import pandas as pd
+import streamlit as st
 
 from src.core.logger import logger
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
@@ -154,10 +155,10 @@ def all_of(site: Any) -> dict[str, System | None]:
     benchmark = site.benchmark()
     total = sum(DEFAULT_LOOKBACK_WEIGHTS)
     ours = tuple(round(w, 6) for w in site.weights) == tuple(round(w / total, 6) for w in DEFAULT_LOOKBACK_WEIGHTS) and \
-        list(getattr(site, "indices", DEFAULT_INDICES)) == list(DEFAULT_INDICES)
+        list(st.session_state.get("cfg_indices") or DEFAULT_INDICES) == list(DEFAULT_INDICES)
     out: dict[str, System | None] = {}
     for name, system in LISTS.items():
-        if system == site.system and ours:      # a reader's own weights never reach another reader's page
+        if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark)
             continue
         try:

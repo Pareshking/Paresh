@@ -1,11 +1,11 @@
-"""Figures that more than one new page prints, or that no function of the site gave before (S388). Each has one place here
-and a test; a page asks for it and never counts it again.
+"""What the new pages count that no page of today had: one small function each, on the site's own data, with a test.
 
-names.py             a company's name as the pages write it, its short name in a picture, a sector's short name
-profits.py           a quarter's profit without other income (the site's one profit rule), and growth on a year before
-price_to_profit.py   the one count of price in times of a year's profit (S387)
-systems.py           the three lists: each one's prices, ranking, book and plan, as app.py makes them for the chosen one
-book_figures.py      a list's own figures: its line beside its index, its months, what each share added, sizes
-market_figures.py    the market's own figures: its middle share, distances from highs, falls, price to profit, money
-past_prices.py       what was worked out on long past prices: read from one file, never counted while a reader waits
+systems           the three lists, each with its own prices, ranking, book and plan
+book_figures      one list: its line, months, holdings, steps, falls, where its money is
+market_figures    the market beside the lists: falls, distances from the high, usual readings, sectors, foreign money
+past_prices       closes since 2008 joined to the site's own, and what the site holds of the rule on past prices
+studies           five questions of past prices: halved shares, beaten-down shares, jumpy shares, how many shares, top places
+profits           a quarter's profit without other income, beside the same quarter a year before
+price_to_profit   what a share costs for a year's profit, and when that count is not clear
+names             a company's name in full, short, and its sector in plain words
 """
