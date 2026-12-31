@@ -40,7 +40,7 @@
 .case h2{font-size:var(--f-body);font-weight:var(--w-name);line-height:1.25}
 .case .fig{display:flex;align-items:baseline;gap:.5rem;line-height:1.1}
 .case .fig b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}
-.case .fig span{color:var(--ink2);line-height:1.2}
+.case .fig>span{color:var(--ink2);line-height:1.2}
 .case .say{line-height:1.42}.case .out{margin-block-start:0}
 .three+.part,.three+#falls{margin-block-start:var(--s8)}
 /* the three cases share their rows: question under question, figure under figure, link beside link */
@@ -72,7 +72,7 @@
   .three{grid-template-columns:minmax(0,1fr);gap:.75rem;margin-block-start:.6rem}
   .case{grid-template-columns:minmax(0,1fr) auto;gap:.1rem .75rem;border-block-start-width:1px;border-color:var(--hair);padding-block-start:.55rem;align-items:baseline}
   .case .fig{flex-direction:column;align-items:flex-end;gap:0;grid-column:2;grid-row:1}
-  .case .fig b{font-size:var(--f-fig)}.case .fig span{font-size:var(--f-small);text-align:end;max-inline-size:8rem}
+  .case .fig b{font-size:var(--f-fig)}.case .fig>span{font-size:var(--f-small);text-align:end;max-inline-size:8rem}
   .case .viz,.case .say,.case .out{grid-column:1/-1}
   .case .say{font-size:var(--f-note);line-height:1.32}
   .chips.per{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem}.chips.per span{padding-inline:.3rem}

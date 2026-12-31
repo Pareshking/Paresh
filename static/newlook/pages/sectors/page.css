@@ -22,7 +22,7 @@
 .in h3,.xin h3{margin-block-end:.3rem}
 .fx>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 1rem;padding-block:.45rem .35rem;border-block-end:1px solid var(--hair);line-height:1.32}
 .fx>div:first-child{border-block-start:1px solid var(--hair)}
-.fx dt,.fx dd span{color:var(--ink2)}
+.fx dt,.fx dd span:not([data-t]){color:var(--ink2)}
 .fx+.fine,.fx+.out{margin-block-start:var(--s3)}
 /* ---- the first screen of Indices: six rows beside one picture ---- */
 .first{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) var(--cgap);align-items:start}
