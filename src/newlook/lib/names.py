@@ -20,6 +20,7 @@ SHORT = {
     "ICICIBANK": "ICICI Bank", "ICICIGI": "ICICI Lombard", "ICICIPRULI": "ICICI Pru Life", "SBIN": "SBI", "SBILIFE": "SBI Life",
     "SBICARD": "SBI Cards", "WELSPUNLIV": "Welspun", "PGIL": "Pearl Global", "KPL": "Kwality Pharma", "AEROPLANE": "Amir Chand",
     "ORIENTHOT": "Oriental Hotels", "ANANDRATHI": "Anand Rathi", "NITINSPIN": "Nitin Spinners", "M&M": "Mahindra", "LT": "L&T", "BAJAJ-AUTO": "Bajaj Auto", "LICI": "LIC", "INFY": "Infosys", "ITC": "ITC",
+    "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
 SECTORS = {
