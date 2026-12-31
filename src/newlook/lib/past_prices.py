@@ -19,6 +19,7 @@ from src.newlook.lib.book_figures import to_show
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
+TESTED = FILE.with_name("backtest_page.json")       # the new Backtest page's own figures; there once that page is
 OLD = 45                # days the weekly file may end before the site's last evening
 RESULTS_DAY = FILE.with_name("results_day_study.json")
 # Three studies are counted on the server since 2010 or 2012 instead of 1998 (studies.py: bad_months, best_two, led_again).
@@ -45,9 +46,26 @@ def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None
         return None
 
 
+def tested_since_1999(path: Path = TESTED) -> dict | None:
+    """The fall since July 1999 as the Backtest page has it: {pct, from, low, back, since, to, at_once}, None without its file. It stands before the
+    Sunday job's own count, so that no two pages tell two falls: that page lets a share that closed at its daily limit wait until it can be sold (S349),
+    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same."""
+    try:
+        whole = _held(path)
+        deep, dealt = whole["R"]["jan"]["deep"], {q["setting"]: q["worst_fall"] for q in whole["locked"]}
+        return {"pct": whole["own"]["sets"][0]["fall"], "from": deep["from"], "low": deep["low"], "back": deep["whole"], "since": min(q[1] for q in whole["buys"]),
+                "to": whole["F"]["last"], "at_once": dealt["trade anyway"]}
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: the fall since 1999 could not be read (%s); the Sunday job's stands.", path.name, type(exc).__name__)
+        return None
+
+
 def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
     """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
-    how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall."""
+    how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall. `since_1999`: the fall since
+    July 1999, the Backtest page's before the weekly file's."""
     try:
         run = _held(path)["total_market_universe"]
         out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
@@ -58,6 +76,8 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
         told, early = (counted(k, day, path.with_name(WEEKLY.name)) for k in ("on_past_prices", "since_1999"))
         if told and abs(told["fall"]["pct"] + out["fell_pct"]) <= .2:
             out["way"] = told
+        if tested := tested_since_1999(path.with_name(TESTED.name)):
+            early = {**(early or {}), **tested}
         if early:
             out["since_1999"] = early
     return out

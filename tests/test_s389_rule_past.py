@@ -165,6 +165,28 @@ def test_the_way_is_shown_only_when_both_files_tell_of_one_fall(held):
     assert "way" not in past_prices.rule_on_past_prices(ref, T("2026-12-31"), way=True)
 
 
+def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog):
+    """Two engines, two falls (63.9 and 67.1%, S388): the pages tell one, the Backtest page's, with what it would be if every share could always be sold."""
+    ref = held / "backtest_reference.json"
+    ref.write_text(json.dumps({"total_market_universe": {"rule": [.238, -.3683], "total_market": [.1, -.19], "from": "2021-11-01", "to": "2026-12-24"}}))
+    told = lambda: past_prices.rule_on_past_prices(ref, T("2026-12-31"), way=True).get("since_1999")
+    early = {"pct": -63.8955, "from": "2000-03-07", "since": "1999-06-30", "again": {"rows": []}}
+    assert told() is None
+    put(held / "rule_on_past_prices.json", since_1999=early)
+    assert told() == early
+    page = {"R": {"jan": {"deep": {"pct": 67.1399, "from": "2000-03-07", "low": "2001-09-17", "whole": "2005-01-03"}}}, "own": {"sets": [{"fall": -67.1399}]}, "F": {"last": "2026-12-31"},
+            "locked": [{"setting": "trade anyway", "worst_fall": -64.4341}], "buys": [[0, "1999-07-30"], [1, "1999-06-30"]]}
+    (held / "backtest_page.json").write_text(json.dumps(page))
+    assert told() == {**early, "pct": -67.1399, "low": "2001-09-17", "back": "2005-01-03", "to": "2026-12-31", "at_once": -64.4341}
+    (held / "rule_on_past_prices.json").unlink()
+    assert told()["pct"] == -67.1399 and "again" not in told()
+    (held / "backtest_page.json").write_text("{}")
+    assert told() is None and "backtest_page.json" in caplog.text
+    for page in ("guide", "dashboard"):
+        assert "at_once" in (PAGES / page / "page.js").read_text(encoding="utf-8")
+        assert "backtest_page.json" in {"guide": guide, "dashboard": dashboard}[page].FILES
+
+
 def test_actions_and_portfolio_take_their_parts(held):
     day = T("2026-12-31")
     assert actions.past_checks(day) is None and portfolio.before(day) is None

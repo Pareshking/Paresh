@@ -49,7 +49,7 @@ def test_new_prices_a_new_file_or_new_code_make_the_figures_anew(monkeypatch, tm
 
 
 def test_every_file_the_figures_are_kept_by_is_there():
-    first_night = {"fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv", "rule_on_past_prices.json"}        # S389: written by the first night or
+    first_night = {"fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv", "rule_on_past_prices.json", "backtest_page.json"}        # S389: written by the first night or
     # the first Sunday after the merge; the page says so until then
     assert [f for f in dashboard.FILES if not (ROOT / "data" / f).exists() and f not in first_night] == []
 
