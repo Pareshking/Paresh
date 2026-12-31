@@ -1,15 +1,11 @@
 """Prices that reach back, and the studies of past prices the pages quote.
 
 `daily` joins NSE's long daily file (src/loaders/nse_long.py, weekly, since 2008) to the site's own closes, so a reading "since
-October 2021" counts sessions. `rule_on_past_prices` is what the site holds of the January 2027 rules run on past prices:
-data/backtest_reference.json, written every Sunday by the job "Backtest reference". That job runs the rules on the Nifty Total Market since
-October 2021 and keeps two numbers of each run; the pictures of the run need the run itself. Until the job keeps it, they are not here:
+October 2021" counts sessions. `rule_on_past_prices` is what the site holds of the January 2027 rules run on past prices: the two numbers
+of data/backtest_reference.json, and the way there from data/rule_on_past_prices.json, both written every Sunday by the job "Backtest
+reference" (scripts/build_rule_past.py says what each part of the second file holds). `counted` gives one part of it.
 
-    "on_past_prices" in data/backtest_reference.json, about 10 KB more: the weekly distance from the high (deep), when it was back
-    (back_on), the waits behind the index (waits), how many shares each list changed (change), how many months tell skill from luck
-    (needed), what the best three made of a month (step_usual). Read by the Dashboard, the Portfolio and the Backtest.
-
-Three more figures need what the site's server does not hold; `STUDIES` names them. The page says "not here yet" in their places.
+A part that is missing or old brings "not here yet" back in its place. STUDIES names what no job counts yet.
 """
 from __future__ import annotations
 
@@ -21,24 +17,50 @@ import pandas as pd
 from src.core.logger import logger
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
-# Counts that need the hour a result was filed (jolt: how much more a share moves on its results day), or prices before 2008 (again: shares
-# back at an old high when the index is; since_1999: the rule since July 1999). Three more are counted here since 2010 or 2012 instead of
-# 1998 (studies.py: bad_months, best_two, led_again).
-STUDIES = ("deep", "back_on", "waits", "change", "needed", "step_usual", "jolt", "again", "since_1999")
+WEEKLY = FILE.with_name("rule_on_past_prices.json")
+OLD = 45                # days the weekly file may end before the site's last evening
+# How much more a share moves on its results day needs the hour a result was filed. Three more are counted here since 2010 or 2012
+# instead of 1998 (studies.py: bad_months, best_two, led_again).
+STUDIES = ("jolt",)
 
 
-def rule_on_past_prices(path: Path = FILE) -> dict:
-    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, and the block "on_past_prices" when it
-    is there. {} without the file."""
+def _held(path: Path) -> dict:
     from src.loaders import app_pack
+    return json.loads(Path(app_pack.resolve(path)).read_text(encoding="utf-8"))
+
+
+def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None) -> dict | None:
+    """One part of what the rule did on past prices ("on_past_prices", "record_rule", "checks", "since_1999"); None when the file is missing,
+    cannot be read or ends more than OLD days before `day`."""
+    path = path or WEEKLY
     try:
-        held = json.loads(Path(app_pack.resolve(path)).read_text(encoding="utf-8"))
-        run = held["total_market_universe"]
-        return {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"],
-                **{k: v for k, v in (held.get("on_past_prices") or {}).items() if k in STUDIES}}
+        held = _held(path)
+        if day is not None and (pd.Timestamp(day) - pd.Timestamp(held["prices_to"])).days > OLD:
+            return None
+        return dict(held[part]) if held.get(part) else None
+    except FileNotFoundError:
+        return None                     # the job has not written it yet
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        logger.warning("%s: %s could not be read (%s); the page says so.", path.name, part, type(exc).__name__)
+        return None
+
+
+def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
+    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
+    how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall."""
+    try:
+        run = _held(path)["total_market_universe"]
+        out = {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
         return {}
+    if way:
+        told, early = (counted(k, day, path.with_name(WEEKLY.name)) for k in ("on_past_prices", "since_1999"))
+        if told and abs(told["fall"]["pct"] + out["fell_pct"]) <= .2:
+            out["way"] = told
+        if early:
+            out["since_1999"] = early
+    return out
 
 
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:

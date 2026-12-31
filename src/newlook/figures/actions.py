@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
@@ -21,11 +22,7 @@ from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
 
 MARKET = "nifty_total_market"
-NOT_HELD = {
-    "past_checks": "how an early plan held, evening by evening; what little room has meant; a missed check; a day late; the change of shares at "
-                   "every past check, by the rules from January 2027 since November 2021: the block \"checks\" in data/backtest_reference.json, "
-                   "about 6 KB; the Sunday job \"Backtest reference\", which runs these rules already",
-}
+NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv",
                                                       "reference/screener_quarters.csv")) + (
     "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
@@ -45,20 +42,13 @@ def _percent(v) -> float | None:
     return None if v is None or pd.isna(v) else number(float(v) * 100)
 
 
+def past_checks(day: pd.Timestamp) -> dict | None:
+    """How early plans held at past checks, what little room meant, a missed check, a late one: the Total Market list's rule on past prices."""
+    held, way = past_prices.counted("checks", day), past_prices.counted("on_past_prices", day) or {}
+    return held and {**{k: v for k, v in held.items() if k != "change"}, "usual": held["change"]["usual"], "usual_old": way.get("change_old")}
+
+
 # ── a past evening ────────────────────────────────────────────────────────────
-
-def ranked_on(px: pd.DataFrame, snap: pd.DataFrame, industry: pd.Series, day: pd.Timestamp, high_pct: float) -> pd.DataFrame:
-    """The ranking of a past close, with the columns the plan reads."""
-    from src.engine.exit_watch import with_exit_average
-    at = snap[snap["date"] == day].dropna(subset=["score"])
-    close = px.loc[:day]
-    out = pd.DataFrame({"Symbol": at["symbol"].astype(str), "Rank": at["score"].rank(ascending=False, method="first").astype(int)})
-    out["CMP"] = close.ffill(limit=5).iloc[-1].reindex(out["Symbol"]).to_numpy()
-    out["Above 50 EMA"], out["Near 52W High"] = at["above_ema"].to_numpy(), (at["pct_of_high"] >= high_pct).to_numpy()
-    out["Industry"] = industry.reindex(out["Symbol"]).to_numpy()
-    out["TV_Sector"] = out["Industry"]
-    return with_exit_average(out.reset_index(drop=True), close)
-
 
 def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Timestamp], check: pd.Timestamp) -> list[dict]:
     """What the plan showed at each of these closes, by the rules of the coming check: worked out afterwards, no evening's plan is kept."""
@@ -262,4 +252,4 @@ def make(site: Any) -> dict:
     named = {s: full(s) for s in seen}
     short = names.shorts(named)
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},
-                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}
+                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

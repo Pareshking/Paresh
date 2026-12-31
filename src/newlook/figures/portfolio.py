@@ -8,7 +8,6 @@ Not here yet, and why: NOT_HELD. The page says so in the place of each.
 """
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
@@ -24,11 +23,7 @@ from src.newlook.lib.systems import System
 
 MARKET, MARKET_NAME, MICRO, MICRO_NAME = "nifty_total_market", "Nifty Total Market", bf.MICRO, "Nifty Microcap 250"
 OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
-NOT_HELD = {
-    "before": 'the record\'s rule on the prices of November 2021 to December 2025 (its months, years, deepest fall), 2,000 random lists a '
-              'year beside it, January\'s list of each year left alone: the block "record_rule" in data/backtest_reference.json, about 25 KB, '
-              'once: these years do not change; the Sunday job "Backtest reference", which runs the rules already',
-}
+NOT_HELD = ()              # S389: the years before are counted by the Sunday job (scripts/build_rule_past.py, "record_rule")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_calendar.csv",
                                                       "results_calendar_meta.json", "reference/screener_quarters.csv")) + (
     "book_exposure.csv", "track_record_shadow.json", "reference/nse/symbolchange.csv", "price_limits.json", "at_limit.csv", "reference/nse/founders.csv")
@@ -49,14 +44,10 @@ def figures(site: Any) -> dict:
 
 # ── what is read from a file ──────────────────────────────────────────────────
 
-def before() -> dict | None:
-    """The record's rule on the years before it, when the Sunday job has written it (NOT_HELD)."""
-    from src.loaders import app_pack
-    try:
-        return json.loads(past_prices.FILE.with_name(app_pack.resolve(past_prices.FILE).name).read_text(encoding="utf-8")).get("record_rule")
-    except (OSError, ValueError, AttributeError) as exc:
-        logger.warning("Portfolio: the years before could not be read (%s).", type(exc).__name__)
-        return None
+def before(day: pd.Timestamp | None = None) -> dict | None:
+    """The record's rule on the years before it: its months and years, its deepest fall, January's lists left alone, lists drawn by chance beside
+    it. None while the Sunday job's file is missing or old."""
+    return past_prices.counted("record_rule", day)
 
 
 def practice() -> dict:
@@ -283,7 +274,7 @@ def make(site: Any) -> dict:
     check, fill = next_rebalance(day)
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
-        "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(), "practice": practice()}
+        "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):
         return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True}}
 
@@ -390,7 +381,7 @@ def make(site: Any) -> dict:
     every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
     short = names.shorts(every_name)
     out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
-    out["rule"] = past_prices.rule_on_past_prices()
+    out["rule"] = past_prices.rule_on_past_prices(day=day)
     return {"as_of": iso(day), "F": out}
 
 

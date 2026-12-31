@@ -1,6 +1,7 @@
 name: The nightly files of S389, made once on GitHub
 
-# The three new steps of nse_long_prices.yml, nse_indices.yml and nse_reference_sync.yml, run once on the building branch before they ever run on
+# The new steps of nse_long_prices.yml, nse_indices.yml, nse_reference_sync.yml and, since the second part, backtest_reference.yml,
+# momentum_health.yml and results_calendar.yml, run once on the building branch before they ever run on
 # main: does the exchange answer GitHub's machine, does the real index store hold what is asked of it, how long do they take. They read the published
 # release files and R2 (with the key that can only read) and write nothing outside this machine: the files are kept a week as an artifact, and the
 # session that builds the pages puts them into the branch as the first filling. To be taken out when the steps run on main.
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       # the key that can only read
@@ -76,6 +77,23 @@ jobs:
       - name: The founders' part
         if: ${{ !cancelled() }}
         run: time python scripts/collect_founders_part.py
+      # the second part
+      - name: Closes beside the long file, the highest close ever, the funds of each index
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p bse
+          curl -fsSL --retry 3 -o bse/bse_daily.parquet "https://github.com/$GITHUB_REPOSITORY/releases/download/data-latest/bse_daily.parquet"
+          time python scripts/build_closes_beside.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet --bse bse/bse_daily.parquet
+          time python scripts/build_index_funds.py --pack data_cache/nse_long/nse_raw_pack.parquet
+      - name: The days results came a year ago
+        if: ${{ !cancelled() }}
+        run: time python scripts/collect_results_days.py
+      - name: The rule on past prices
+        if: ${{ !cancelled() }}
+        run: time python scripts/build_rule_past.py
+      - name: The strongest shares inside each size
+        if: ${{ !cancelled() }}
+        run: time python scripts/build_strong_by_size.py
       - name: What was made
         if: ${{ !cancelled() }}
         run: |

@@ -239,7 +239,8 @@ def test_each_call_stages_first_and_names_what_it_pushes():
         steps = _steps_calling(text)
         # S389: its files have a step of their own, which may fail. S359: the earnings files are in before the read of every company
         # begins, so that it cannot hold them back.
-        assert len(steps) == (2 if name in ("nse_indices", "nse_long_prices", "screener_earnings") else 1), name
+        two = ("backtest_reference", "momentum_health", "nse_indices", "nse_long_prices", "results_calendar", "screener_earnings")
+        assert len(steps) == (2 if name in two else 1), name
         for step in steps:
             call = step[step.index("scripts/commit_and_push.sh"):]
             assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name

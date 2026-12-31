@@ -7,11 +7,14 @@ not chosen here: the page has no switch (S372). Every date is that of the figure
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
 from src.core import disk_memo
+from src.core.logger import logger
 from src.engine.metrics import drawdown
 from src.newlook.lib import earned, past_prices, price_to_profit, profits, systems, version
 from src.newlook.lib import index_counts as ic
@@ -27,11 +30,10 @@ EARN = SIX | {"Nifty Next 50": "nifty_next_50", "Nifty 1000": "nifty_1000"}
 BY_YEAR = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), ("Nifty 500", BROAD), ("Midcap 150", "nifty_midcap_150"), ("Smallcap 250", "nifty_smallcap_250"), ("Microcap 250", "nifty_microcap_250"))
 OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousands of times: drawn at this edge
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "funds": "how many indices have an exchange-traded fund, and how much of each is traded in a day: matched by hand in December 2026; NSE's list of funds, about 20 KB, once a month",
-}
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv")
+NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
+FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
+FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_days.csv",
+         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -103,6 +105,21 @@ def six_now(close: pd.DataFrame, base: dict, day: pd.Timestamp) -> tuple[dict, d
     return rows, years
 
 
+def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None:
+    """How many of the indices `keys` have an exchange-traded fund, how many have a busy one, and on which day; None without the monthly file."""
+    try:
+        held = json.loads((path or version.held("index_funds.json")).read_text(encoding="utf-8"))
+        to, funds = pd.Timestamp(held["to"]), {k: v for k, v in held["funds"].items() if k in set(keys)}
+        if not 0 <= (day - to).days <= FUNDS_OLD:
+            return None
+        return {"n": len(funds), "busy": sum(any(crore > BUSY for _, crore in v) for v in funds.values()), "to": iso(to)}
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("New look: the funds of the indices could not be read (%s); the page keeps its count of December 2026.", type(exc).__name__)
+        return None
+
+
 def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
     """The quarter still coming in: how many of the list have reported, and what the middle one of them earned."""
     end = quarter + pd.offsets.QuarterEnd(1)
@@ -160,7 +177,7 @@ def _shares(px: pd.DataFrame, broad: pd.Series, close: pd.DataFrame, histories: 
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
-    from src.loaders import benchmark_store, former_members, index_weights
+    from src.loaders import benchmark_store, former_members, index_weights, results_days
     from src.loaders.nse_classification import fetch_sector_map
     from src.newlook.figures.market import results_ahead, shut
     from src.ui.indices_data import frames
@@ -185,6 +202,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     out: dict[str, Any] = {"as_of": iso(day), "days": [iso(d) for d in year], "base": {str(m): iso(d) for m, d in base.items()}, "file_first": iso(days_all[0]), "shut": shut(day)}
     out["list"] = ic.every(close, pe, ix.pb, ix.dy, names, groups, base, day)
+    out["funds"] = with_funds([r[0] for r in out["list"]], day)
     out["year"] = {k: ic.line(close[k].reindex(year).to_numpy()) for k in keys}
     out["six"], out["size"] = six_now(close, base, day)
     spent = {n: ix.dy[k].dropna()[base[12]:].mean() for n, k in SIX.items() if k in ix.dy}
@@ -260,6 +278,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["why"] = earned.why(core, kind, members_on(histories[MARKET], ends[-1], canonical=True) or set(), ends[-1]) if ends else None
     out["season"] = spoken_quarter(core, sales, today, quarter) if quarter is not None else None
     out["results"] = results_ahead(day, quarter)
+    came = results_days.pace(results_days.read(day), today, quarter + pd.offsets.QuarterEnd(1)) if quarter is not None else None
+    out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 
     # the shares inside the lists
     out.update(mid={}, hab=None, left=None, cost=None, blind={})
