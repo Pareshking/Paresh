@@ -5,7 +5,7 @@ that no page of today had are in src/newlook/lib. What it made is kept under the
 (the store's revision and the files shared_prices watches), each file's date and size, and the code. So a night's new prices, a file or a pull makes it anew, and nothing
 else does. The five questions of past prices move with NSE's long file, once a week, and are kept apart.
 
-Not here yet, and why (each is None; the page says so in its place): lib/past_prices.py for the rule on past prices, NOT_HELD for the rest.
+Not here yet, and why (each is None; the page says so in its place): NOT_HELD, and lib/past_prices.STUDIES.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from 
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
-         "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json",
+         "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json", "rule_on_past_prices.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
@@ -258,7 +258,9 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
-    rule = past_prices.rule_on_past_prices()
+    rule = past_prices.rule_on_past_prices(day=day)
+    if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
+        rule["way"] = {**rule["way"], "low_index_pct": bf.number(_below(market, rule["way"]["fall"]["low"]))}
     asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and not first else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
@@ -351,6 +353,12 @@ def since_2021(y: systems.System, market: pd.Series, live: bool) -> dict:
     own = deep(y.series.equity[bf.live_start(y)[0]:]) if live else pd.Series(dtype=float)
     return {"index": mf.by_weeks(idx)[1:] if len(idx) else [], "index_worst": worst(idx) if len(idx) else None,
             "live": mf.by_weeks(own) if live else [], "live_worst": worst(own) if live else None, "from": bf.iso(own.index[0]) if live else None}
+
+
+def _below(market: pd.Series, day: str) -> float | None:
+    from src.engine.metrics import drawdown
+    at = (drawdown(market) * 100)[:day]
+    return float(at.iloc[-1]) if len(at) else None
 
 
 def no_guide(nsdl: pd.DataFrame | None, health: pd.DataFrame | None) -> bool | None:
