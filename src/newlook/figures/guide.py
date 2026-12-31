@@ -166,7 +166,7 @@ def pair(y: systems.System, co: list[list], wanted: tuple[str, str] = PAIR) -> d
         return None
     last = pd.Series(p.index, index=p.index).groupby(p.index.to_period("W-FRI")).last()
     days = sorted({p.index[0], *last})
-    part = lambda s: [number(v) for v in (p[s].ffill().reindex(days) / p[s].iloc[0] * 100)]  # noqa: E731
+    part = lambda s: [to_show(v, 1) for v in (p[s].ffill().reindex(days) / p[s].iloc[0] * 100)]  # noqa: E731
     return {"d": [iso(d) for d in days], "a": part(two[0]), "b": part(two[1]), "info": [[s, year[s], place[s], number(swing(s), 2)] for s in two]}
 
 
