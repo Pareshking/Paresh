@@ -70,7 +70,7 @@ def ten_falls(close: pd.Series, limit: float = 15) -> list[dict]:
 
 
 def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
-    """rows: [year, deepest fall from a high of the same year, the year's change] since `first`, the running year to its last close; the
+    """rows: [year, deepest fall from a high of the same year or its opening level, the year's change] since `first`, the running year to its last close; the
     usual deepest fall; how many whole years held a fall of `limit` or more, and how many of them still ended higher."""
     s = close.dropna()
     before = s[:f"{first - 1}-12-31"]
@@ -79,7 +79,7 @@ def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
     from src.engine.rebalance_calendar import closes_month
     last, seen = float(before.iloc[-1]), []
     for y, g in s[f"{first}":].groupby(s[f"{first}":].index.year):
-        low = drawdown(g) * 100
+        low = drawdown(pd.concat([s[:g.index[0]].iloc[-2:-1], g])).iloc[1:] * 100      # a year that falls from its first day falls from the last close before it
         seen.append((int(y), float(low.min()), (float(g.iloc[-1]) / last - 1) * 100, low.idxmin()))
         last = float(g.iloc[-1])
     over = s.index[-1].month == 12 and closes_month(s.index[-1])

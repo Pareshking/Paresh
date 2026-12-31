@@ -38,7 +38,7 @@ def test_a_fall_is_counted_from_the_day_it_reached_the_limit():
 def test_the_running_year_is_not_a_whole_one():
     s = pd.Series([100.0, 120, 96, 110, 99], index=pd.to_datetime(["2024-12-31", "2025-03-03", "2025-06-02", "2025-12-31", "2026-02-02"]))
     y = ip.by_year(s, first=2025)
-    assert y["rows"] == [[2025, -20.0, 10.0], [2026, 0.0, -10.0]] and y["running"] and (y["with_a_fall"], y["higher"]) == (1, 1)
+    assert y["rows"] == [[2025, -20.0, 10.0], [2026, -10.0, -10.0]] and y["running"] and (y["with_a_fall"], y["higher"]) == (1, 1)
 
 
 def test_the_same_sum_each_month_is_worth_what_its_shares_are_worth():

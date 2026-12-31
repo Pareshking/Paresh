@@ -107,8 +107,8 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
                for s, d, k, f in late.drop_duplicates(["symbol", "ex_date", "kind"])[["symbol", "ex_date", "kind", "price_factor"]].itertuples(index=False)
                if not any(c == s and abs(pd.Timestamp(d) - x) <= OLD_NOTICE for c, x in known)]
         more = pd.concat([more, pd.DataFrame(new, columns=COLS)]) if new else more
-    # a day after the figures' own is still to come, whatever tonight's check says of it
+    # a day after the figures' own is still to come, whatever tonight's check says of it; one that has come and is not checked waits
     if len(more):
-        more["status"] = more["status"].where(more["date"] <= day, "due")
+        more["status"] = more["status"].replace("due", "waiting").where(more["date"] <= day, "due")
     both = pd.concat([x for x in (rows, more) if len(x)]) if len(rows) or len(more) else rows
     return both.sort_values(["date", "code"], ascending=[False, True]).reset_index(drop=True), raw

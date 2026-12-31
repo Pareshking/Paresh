@@ -253,13 +253,13 @@ def shut(day: pd.Timestamp) -> list[str]:
 
 
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day on which a company has announced its results of the quarter after `quarter`."""
+    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
-    ahead = cal[(cal["results"] == 1) & (cal["date"] > max(day, end)) & (cal["date"] > end + pd.Timedelta(days=9))]["date"]
+    ahead = cal[(cal["results"] == 1) & (cal["date"] > end + pd.Timedelta(days=9))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 

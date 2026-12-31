@@ -331,7 +331,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         elif fails:
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
-            tail = f"{n} passes, {nth(one['among'])} of {one['pass']}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
+            tail = f"{n} passes, {nth(one['among'])} of {one['pass']}{' and the held ones it keeps' if one['among'] > one['pass'] else ''}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
         if not sold:
             sold = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ")
         elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
@@ -371,7 +371,8 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     week = f.d["week"]
     if one["among"]:
         out = sum(1 for r in week if r[1] is None or r[1] > one["buffer"])
-        w["h5"] = f"{nth(one['among'])} of the {one['pass']} that pass both filters." if one["pass"] > 1 else "The only one that passes both filters."
+        w["h5"] = f"{nth(one['among'])} of those that pass both filters and the held ones the rule keeps." if f.fails or one["among"] > one["pass"] else \
+            f"{nth(one['among'])} of the {one['pass']} that pass both filters." if one["pass"] > 1 else "The only one that passes both filters."
         w["s5"] = cap(in_sec) + "." + (f" In {out} of {len(week)} weeks it stood outside {one['buffer']} or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand outside {one['buffer']}." if len(week) > 1 else "")
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."

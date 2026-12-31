@@ -31,7 +31,8 @@ const safe=(id,f)=>QUEUE.guard(f,e=>{const h=$('#'+id);console.warn(id,e.message
 const yearOf=s=>+s.slice(0,4),OPENYEAR=(()=>{const d=dt(END);do d.setUTCDate(d.getUTCDate()+1);while(d.getUTCDay()%6===0);return d.getUTCFullYear()===yearOf(END)?yearOf(END):0})();
 /* a year that is not over is drawn, and never counted with the others */
 const overYears=ys=>ys.filter(y=>(y[0]??y)!==OPENYEAR);
-const pickYear=ys=>ys.length>1&&OPENYEAR&&+END.slice(5,7)<4?ys.length-2:ys.length-1;
+const pickYear=ys=>ys.length>1&&OPENYEAR&&+END.slice(5,7)<4?ys.length-2:ys.length-1,
+  deepYear=ys=>ys.length>1&&ys.at(-1)[1]<ys.at(-2)[1]?ys.length-1:pickYear(ys);   // early in a year the last whole one, unless this one has already fallen deeper
 /* the same day some months before */
 const back=m=>{const d=dt(END),n=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-m);d.setUTCDate(Math.min(n,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));return iso(d)};
 /* a frame made for today's figures grows when others need more room */
@@ -153,7 +154,7 @@ function standing(id,n,k,left,right,label){
 function today(){
   safe('c-you1',()=>{const k=D.mine.worse;standing('c-you1',100,k,'worst share','best',`Of 100 shares ${k} did worse than a fall of 25% over the last 12 months.`)});
   safe('c-you2',()=>{const R=held('R9','three_years_ending',[1]),v=R.at(-1)[1],k=Math.round(R.filter(r=>r[1]<v).length/R.length*100);standing('c-you2',100,k,'worst three years','best',`Of 100 stretches of three years ${k} gave less than this one.`)});
-  safe('c-you3',()=>{const Y=held('R8b','by_year',[1]),Z=Y[pickYear(Y)],deep=Z[1],k=Y.filter(r=>r[1]<deep).length;standing('c-you3',Y.length,k,'deepest year','mildest',`The years since ${Y[0][0]} in the order of their deepest fall: ${k} of ${Y.length} fell deeper than ${Z[0]}.`)});
+  safe('c-you3',()=>{const Y=held('R8b','by_year',[1]),Z=Y[deepYear(Y)],deep=Z[1],k=Y.filter(r=>r[1]<deep).length;standing('c-you3',Y.length,k,'deepest year','mildest',`The years since ${Y[0][0]} in the order of their deepest fall: ${k} of ${Y.length} fell deeper than ${Z[0]}.`)});
 }
 /* the wait: the page's one large scene (S365). The page ends at the 0% line; from there every fall hangs into the dark ground, this wait strongest.
    --sky, in market.css, is the light strip above the line, where the months of each wait stand; the dark below it is drawn there too */
@@ -410,8 +411,8 @@ function words(){
   /* three cases */
   const M=D.mine,iw=M&&inWords(M.worse);put('mineFig',M?`${M.worse} of 100`:NA);put('mineSay',!M?LATER+'the shares’ changes over twelve months.':`<b>${iw?`${cap(iw[0])} did worse, ${iw[1]} did better.`:`${M.worse} of 100 did worse, ${M.better} did better.`}</b> That does not say whether it comes back.`);
   const S3=D.saving[3];if(S3){put('saveFig',sg(S3.now));put('saveSay',`<b>${S3.now<S3.usual-3?'Less than usual.':S3.now>S3.usual+3?'More than usual.':'About as much as usual.'}</b> About ${sg(S3.a_year,0).replace('+','')} a year, because the money went in month by month. Three years of monthly saving in the Nifty 500 usually gave ${un(S3.usual,0)}; ${S3.less_pct} in 100 gave less than now.`)}
-  const YR=D.year.rows,yk=pickYear(YR),Y0=YR[yk],run=YR.at(-1),runs=OPENYEAR===run[0],us=D.year.usual,q0=Math.abs(Y0[1])/Math.abs(us),deepRun=yk===YR.length-1;
-  put('deepAsk',`How deep was the fall of ${Y0[0]}?`);put('deepFig',sg(Y0[1]));put('deepOn',deepRun?`at its deepest, ${longDay(D.year.deepest_on)}`:'at its deepest');
+  const YR=D.year.rows,yk=deepYear(YR),Y0=YR[yk],run=YR.at(-1),runs=OPENYEAR===run[0],us=D.year.usual,q0=Math.abs(Y0[1])/Math.abs(us),deepRun=yk===YR.length-1;
+  put('deepAsk',deepRun&&runs?`How deep is the fall of ${Y0[0]} so far?`:`How deep was the fall of ${Y0[0]}?`);put('deepFig',sg(Y0[1]));put('deepOn',deepRun?`at its deepest, ${longDay(D.year.deepest_on)}`:'at its deepest');
   put('deepSay',`<b>${q0<.7?'Less deep than usual.':q0>1.4?'Deeper than usual.':'A usual depth.'}</b> In a usual year the Nifty 500 falls about ${un(us,0)} from a high at some point. <span>${runs?`The year${deepRun?'':' '+run[0]} so far: ${sg(run[2])}.`:`The year: ${sg(run[2])}.`}</span>`);
   /* the wait */
   const far=longer.filter(w=>w[3]<LW[3]*1.5),oth=Object.entries(D.wait.others).filter(([k])=>k!=='Next 50'),past=oth.filter(([,d])=>d>LW?.[0]&&d>step(LW[0],20)),stay=oth.filter(([,d])=>!(d>LW?.[0]&&d>step(LW[0],20))),names=k=>SIZEN[k].replace(' companies','');
@@ -447,8 +448,9 @@ function words(){
     put('earnSay',`Of the 750 companies, ${z[1]} in 100 earned more in the quarter to ${longDay(z[0])} than in the same quarter a year before; the middle one earned ${un(z[2],0)} ${z[2]<0?'less':'more'}.`);
     const f=EA.fifths?.rows,up=f&&f.every((v,i)=>!i||v>=f[i-1]),mv=v=>Math.abs(v)<.5?'stood still':(v<0?'lost ':'gained ')+un(v,0);put('fifthSay',!f?'':up?`The more a company’s profit grew since ${sinceM}, the better its price held: the weakest fifth ${mv(f[0])}, the strongest ${mv(f[4])}.`:`Since ${sinceM} the fifth of the companies whose profit fell most ${mv(f[0])}, the fifth whose profit grew most ${mv(f[4])}.`)}
   else{put('earnAnswer',LATER+'the results of the quarter.');put('earnSay',LATER+'the companies’ results could not be read.')}
-  put('nextResults',D.results_next?` The first results of the next quarter are announced for ${full(D.results_next)}.`:'');
+  put('nextResults',!D.results_next?'':D.results_next>END?` The first results of the next quarter are announced for ${full(D.results_next)}.`:` The first results of the next quarter were due on ${full(D.results_next)}; it is counted here once most companies have reported.`);
   const DR=D.dear.rows,dLate=D.dear.to<END,dearer=DR.filter(r=>r[1]>r[2]).map(r=>r[0]),nm=a=>and(a.map(k=>names(k))),dw=!dearer.length?'no size costs more than on its middle day for a rupee of profit':dearer.length===DR.length?'every size costs more than on its middle day for a rupee of profit':`${dearer.length===1?'only '+SIZEN[dearer[0]]:nm(dearer)} ${dearer.length===1&&dearer[0]==='Nifty 50'?'costs':'cost'} more than on ${dearer.length===1&&dearer[0]==='Nifty 50'?'its':'their'} middle day for a rupee of profit`;
+  put('dearYears',`Under ${num(Math.floor((new Date(D.dear.to)-new Date('2021-04-01'))/31556952e3)+1)} years`);
   put('dearAnswer',`${dLate?`On ${longDay(D.dear.to)} `:''}${dLate?dw.replace(/costs?/,'cost'):cap(dw)}.`);const cheap=DR.filter(r=>r[1]<r[2]).map(r=>r[0]);
   put('dearSay',`${dLate?many('figures',D.dear.to)+' ':''}Against their own usual since April 2021, ${cheap.length?`${nm(cheap)} cost less for a rupee of profit`:'no size costs less for a rupee of profit'}${cheap.includes('250 micro')?'; for the micro ones that count is unsure':''}.`);
   money_();
@@ -557,9 +559,9 @@ function sizes_(day0){
   put('windowTable',tbl('',[`To ${full(END)}`,'Nifty <br class="slim">Total <br class="slim">Market','Middle share','Beat the index'],[1,3,6,12].map(m=>{const q=W[m];return row(`${m} month${m>1?'s':''}<small>from ${m===12?full(q.since):longDay(q.since)}</small>`,sg(q.index_pct),sg(q.middle_share_pct),q.beat_the_index_pct==null?NA:`${q.beat_the_index_pct} of 100`)})));
   /* large companies since the quarter's end */
   const Z=D.sizes,s0=Z.since,n5=s0.find(r=>r[0]==='Nifty 50'),fr=Z.from&&longDay(Z.from),known=s0.filter(r=>r[1]!=null&&r[2]!=null);
-  if(n5&&n5[1]!=null&&n5[2]!=null){const top=s0.every(r=>r[1]<=n5[1])&&n5[1]>0,q=n5[2]/n5[1],others=known.filter(r=>r!==n5&&r[2]>r[1]).length,no=known.length-1;
-    put('largeAsk',top?`From ${fr} to ${day0} large companies did the lifting. Did they earn it?`:`From ${fr} to ${day0}: which sizes rose, and did they earn it?`);
-    put('largeHead',top?q>=1?'Yes. Their profit rose more than their price.':q>=.5?'For the larger part. The rest is a higher price for the same profit.':q>0?'Only in part. Most of their rise is a higher price for the same profit.':'No. The profit behind them did not grow.':n5[2]>n5[1]?'Among the largest profit did better than the price.':'Among the largest the price did better than profit.');
+  if(n5&&n5[1]!=null&&n5[2]!=null){const top=s0.every(r=>r[1]<=n5[1])&&n5[1]>0,q=n5[2]/n5[1],others=known.filter(r=>r!==n5&&r[2]>r[1]).length,no=known.length-1,down=s0.every(r=>r[1]!=null&&r[1]<0),grew=known.filter(r=>r[2]>0).length;
+    put('largeAsk',top?`From ${fr} to ${day0} large companies did the lifting. Did they earn it?`:down?`From ${fr} to ${day0} all ${num(s0.length)} sizes fell. Did their profit fall too?`:`From ${fr} to ${day0}: which sizes rose, and did they earn it?`);
+    put('largeHead',top?q>=1?'Yes. Their profit rose more than their price.':q>=.5?'For the larger part. The rest is a higher price for the same profit.':q>0?'Only in part. Most of their rise is a higher price for the same profit.':'No. The profit behind them did not grow.':down?grew===known.length?`No. In all ${num(grew)} the yearly profit grew.`:grew?`In ${num(known.length-grew)} of the ${num(known.length)} it did not grow.`:'It did not grow in any of them.':n5[2]>n5[1]?'Among the largest profit did better than the price.':'Among the largest the price did better than profit.');
     put('largeSay',`Since ${fr} the Nifty 50 ${went(n5[1])}, the yearly profit behind it ${Math.sign(n5[1])===Math.sign(n5[2])?un(n5[2]):went(n5[2])}. In ${others===no?`the ${num(no)} other sizes profit did`:others?`${num(others)} of the ${num(no)} other sizes profit did`:`none of the ${num(no)} other sizes did profit do`} better than the price.`);
     const out=known.filter(r=>r[1]>r[2]).map(r=>r[0]);put('size1Head',!out.length?'In no size did price outrun profit.':out.length===1&&out[0]==='Nifty 50'?'Only among the largest did price outrun profit.':`Price outran profit in ${and(out.map(o=>SIZEN[o]))}.`)}
   else{put('largeAsk','Did the large companies earn their rise?');put('largeHead',gone('index’s close',D.to.market));put('size1Head','Price and profit')}
