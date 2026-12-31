@@ -223,7 +223,7 @@ def render_header_kpi_bar(
             <span class="mkt-label">Above 50D EMA</span>
             <strong>{above_ema} <em>({above_share}%)</em></strong>
         </div>
-        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within {NEAR_HIGH_GAP_PCT:g}% of the 52-week high">Near 52W high</span><strong>{near_high} <em>({near_share}%)</em></strong></div>'}
+        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within {NEAR_HIGH_GAP_PCT:g}% of the 52-week high">Within {NEAR_HIGH_GAP_PCT:g}% of 52W high</span><strong>{near_high} <em>({near_share}%)</em></strong></div>'}
     </div>
     """
     # The prices pill is in the menu row on every width (S219 1), so the

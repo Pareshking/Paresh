@@ -269,6 +269,21 @@ def cut_at(frame: pd.DataFrame | None, end: pd.Timestamp | None, col: str = "dat
     return frame[pd.to_datetime(frame[col], errors="coerce") <= pd.Timestamp(end)]
 
 
+def by_trading_day(nsdl: pd.DataFrame | None, sessions) -> pd.DataFrame | None:
+    """NSDL's rows dated by the day of the trades. Its `date` is the reporting day: custodians report the previous
+    session's trades (scripts/nsdl_fpi.py), so "bought in December" by that date held 30 November's trading.
+
+    Each row takes the last session before its date, among `sessions` and the file's own reporting days (business
+    days themselves, so a row past the prices' end is not counted as the last priced session's). A row with no
+    session before it keeps its date."""
+    if nsdl is None or nsdl.empty or "date" not in nsdl:
+        return nsdl
+    days = pd.DatetimeIndex(pd.to_datetime(nsdl["date"]))
+    known = pd.DatetimeIndex(sessions).normalize().union(days).unique().sort_values()
+    at = known.searchsorted(days) - 1
+    return nsdl.assign(date=[known[i] if i >= 0 else d for i, d in zip(at, days)])
+
+
 def flows_summary(nsdl: pd.DataFrame, end: pd.Timestamp | None = None) -> Flows | None:
     """NSDL FPI equity, ₹ crore (data/nsdl_fpi_daily.csv: date, equity_net), to `end` (the page's session)
     when given."""

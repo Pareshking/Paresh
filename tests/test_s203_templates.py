@@ -51,21 +51,19 @@ def _sig(key, like, passed=True, like_me=None):
 @pytest.mark.parametrize("system", SYSTEMS)
 def test_dash_brief_2_3_4(system):
     uni = dv.UNIVERSE_SHORT[system]
-    sigs = [_sig("fpi", 1.0), _sig("trend_fast", 0.9), _sig("breadth_thin", -1.0), _sig("rebound", None, passed=False)]
-    flows = type("F", (), {"month_rank": 1})()
-    html = dv._brief(_bm(8.0, 7.0), 1, CHECK, sigs, 0.5, {"beat_share": [31.0]}, flows, "November", uni)
+    html = dv._brief(_bm(8.0, 7.0), 1, CHECK, {"beat_share": [31.0]}, "November", uni)
     t = _clean(html.split('<nav')[0])
-    # S237 G1 (owner approved 28 Nov): a headline and two sentences; colour on the counts only.
+    # S237 G1 (owner approved 28 Nov): a headline and the lede. No count of signals (S351 row 2).
     assert "The book is up 8.0% so far in November, 1.0 points ahead of Nifty Total Market." in t
-    assert "Of our 3 tested signals, 2 point to a stronger month for momentum and 1 to a weaker one." in t   # brief.3
+    assert "stronger month" not in t and "tested signal" not in t
     assert (f"1 holding would be sold at the 30 Nov check; the rally is narrow, with only 31% of the {uni} "
             "ahead of Nifty Total Market over the past month.") in t                              # brief.2, brief.4
     assert '<span class="dh-watch">' not in html and "dh-verdict" not in html              # no coloured clause
-    two = _text(dv._brief(_bm(8.0, 7.0), 2, CHECK, [_sig("fpi", 1.0)], 0.5, None, type("F", (), {"month_rank": 4})()))
-    assert "2 holdings would be sold" in two
-    assert "Our 1 tested signal points to a stronger month for momentum and none to a weaker one." in two
-    assert "would be sold" not in _text(dv._brief(_bm(8.0, 7.0), 0, CHECK, [], None, {"beat_share": [55.0]}))
-    assert "narrow" not in _text(dv._brief(_bm(8.0, 7.0), 0, CHECK, [], None, {"beat_share": [55.0]}))
+    ago = _text(dv._brief(_bm(8.0, 7.0), 0, CHECK, {"beat_share": [31.0], "ago": True}, "November", uni))
+    assert f"31% of the {uni} of a year ago ahead of Nifty Total Market" in ago
+    assert "2 holdings would be sold" in _text(dv._brief(_bm(8.0, 7.0), 2, CHECK, None))
+    quiet = dv._brief(_bm(8.0, 7.0), 0, CHECK, {"beat_share": [55.0]})
+    assert "would be sold" not in _text(quiet) and "narrow" not in _text(quiet) and "dh-lede2" not in quiet
 
 
 # ── 1b. Section 1, the book this month ──────────────────────────────────────
@@ -192,14 +190,11 @@ def test_dash_mom_2_3():
     sigs = [{**row, "key": "a", "like": 1.0, "like_me": -1.0, "test": t_(True)},
             {**row, "key": "b", "like": 1.0, "like_me": 1.0, "test": t_(True)},
             {**row, "key": "c", "like": None, "like_me": None, "test": t_(False)}]
-    t = _clean(dv.momentum_lede(sigs, 0.0, pd.Timestamp("2026-10-30")))
-    assert t == ("We tested each signal on the Nifty 500’s record since 2010: 2 pass and 1 is not confirmed. "
-                 "On today’s readings, 2 point to a stronger month and none to a weaker one. "
-                 "At the 30 Oct month-end, which the tests read, it was 1 and 1.")
-    same = [dict(x, like_me=x["like"]) for x in sigs[:2]]
-    assert _clean(dv.momentum_lede(same, 0.0)).startswith("We tested each signal on the Nifty 500’s record since 2010: all 2 pass.")
-    assert "month-end" not in dv.momentum_lede(same, 0.0)
-    assert dv.momentum_lede([{"key": "x", "like": None, "test": None}], 0.0) == ""
+    t = _clean(dv.momentum_lede(sigs))
+    # The tests only: no count of readings "to a stronger month" (S351 row 2).
+    assert t == "We tested each signal on the Nifty 500’s record since 2010: 2 pass and 1 is not confirmed."
+    assert dv.momentum_lede(sigs[:2]) == "We tested each signal on the Nifty 500’s record since 2010: all 2 pass."
+    assert dv.momentum_lede([{"key": "x", "like": None, "test": None}]) == ""
     html = dv.html_of(dv.section_momentum([("12M", 3.0, "")], 0, sigs, 0.0, uni="1000", since="November 2026"))
     h2 = re.search(r'<h2[^>]*>(.*?)</h2>', html).group(1)
     assert "pass" not in h2 and "readings" not in h2                     # the h2 drops the count (owner's answer 2)
@@ -276,16 +271,15 @@ def test_dash_flow_4_5_8_to_13():
     t = _clean(html)
     assert "Highest 20-session total since 2016" in t                                                # flow.4
     assert "November so far has bought back 14% of that selling" in t                               # flow.5
-    assert ("After the quarter of months with the most foreign buying (₹14,000 Cr or more), momentum’s lead over the "
-            "Nifty 500 the next month averaged +1.3 points, against −0.3 after the rest. Momentum was ahead after 63% of "
-            "those months, against 48% of the rest.") in t                                           # flow.8, answer 6
-    assert "Tested here · 129 months with a next month, 32 heavy, in-sample" in t                    # flow.10 (#662)
+    assert "months for momentum next" not in t and "Tested here" not in t                            # S351 row 3
+    assert "momentum has led" not in t
+    assert "counted by trading day" in t                                                             # S351 row 5
     assert "and say nothing about the next (+0.05)." in t                                           # flow.11
-    assert "Not a large-cap story. In those heavy-buying months the Nifty 50 trailed the Nifty 500 by 1.2 points" in t
+    assert "Not a large-cap story. In months of heavy foreign buying (₹14,000 Cr or more) the Nifty 50 trailed the Nifty 500 by 1.2 points" in t
     assert "a heavy-buying month, ₹14,000 Cr or more" in t and "₹14,372" not in t                    # flow.13
     t2 = _text(dv.html_of(dv.section_flows(_flows(21000.0, 0.0), _ev(1.0, 0.5, -0.25, 0.02), None)))
     assert "and only loosely with the next (−0.25)." in t2
-    assert "Not a large-cap story. In those months the Nifty 50 and the Nifty 500 did about the same." in t2
+    assert "Not a large-cap story. In months of heavy foreign buying (₹14,000 Cr or more) the Nifty 50 and the Nifty 500 did about the same." in t2
 
 
 # ── 1f. Section 5, size ─────────────────────────────────────────────────────
