@@ -38,7 +38,7 @@ NOT_HELD = {
     "bank": ("money in the bank and in short investments at the end of each half year: filed with the results, not on that page; no job writes it",
              'W.bank: ["In the bank, 30 September", "\u20b9 312 Cr"] in the place of "we do not have it" (stock_words._money)'),
     "counts": ("the number of all shares at the end of each quarter (S389)",
-               "price_to_profit.Inputs.counts: with it the owners stand in crore shares and new shares are told from sales (`_owners_of`); without it of each 100"),
+               "DATA.own in crore shares and DATA.counted True, from price_to_profit.Inputs.counts: with it the owners stand in crore shares and new shares are told from sales (`_owners_of`); without it of each 100"),
     "reported": ("the hour each result was filed, thirteen quarters: 0.4 MB; no job writes it (data/results_calendar.csv has the days of the meetings since November 2026 only)",
                  'DATA.rd: [["2026-09", "2026-11-05 23:21", the session that answered it "2026-11-06", its change in %]], oldest first; DATA.q[i].a: the day it was filed. W: rdhead, rdnot'),
     "parts": ("sales and profit of the parts of a business (ITC's cigarettes): by hand for each company; not planned",

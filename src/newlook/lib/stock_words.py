@@ -535,7 +535,7 @@ def _on_100(w: dict, c: dict) -> None:
     e = c["earned"] if w["roc"] else None
     if e:
         at = f"in {'the year' if e['months'] == 12 else str(e['months']) + ' months'} to {month(e['to'])}"
-        v = f"{RS}{round(abs(e['of']))}"
+        v = f"{RS}{int(abs(e["of"]) + .5)}"
         if e["of"] <= -.5:
             w["roc"], w["rochead"] = f"<b>It lost {v} on each {RS}100 {at},</b> before interest and tax.", f"It lost {v} {at}."
         else:
@@ -618,7 +618,7 @@ def _lenders(w: dict, f: SimpleNamespace, c: dict) -> None:
             say.append(f"<b>Its interest was more than it earned</b> {at}: {cost}, against {cr(t['base'])} before interest and tax.")
             w["lendhead"] = "Its interest was more than it earned."
         else:
-            v, small = round(t["of"]), t["of"] < 1
+            v, small = int(t["of"] + .5), t["of"] < 1
             say.append(f"<b>Of each {RS}100 {'its business' if t['alone'] else 'it'} earned</b> before interest and tax{', without other income' if t['alone'] else ''}, {'less than 1' if small else v} went to its lenders.")
             w["lendhead"] = f"{'Less than ' + RS + '1' if small else RS + str(v)} {at}."
     if on and w["lendhead"] != "It has no loans.":
