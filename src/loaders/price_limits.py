@@ -194,7 +194,7 @@ class AtLimit:
     """The closes at a limit as the pages ask for them. `known` is False when the site does not hold the session `day`: then nothing is known of it,
     which is not the same as no share at its limit."""
 
-    def __init__(self, day, calendar=None, rename: dict[str, str] | None = None, recent: Path = RECENT, history: Path = HISTORY, now: Path = STATE):
+    def __init__(self, day, calendar=None, changes: pd.DataFrame | None = None, recent: Path = RECENT, history: Path = HISTORY, now: Path = STATE):
         self.day = pd.Timestamp(day)
         self.state = state(now)
         self.shares = self.state.get("shares", {})
@@ -202,14 +202,26 @@ class AtLimit:
         self.known = self.as_of is not None and self.as_of >= self.day
         e = events(recent=recent, history=history)
         e = e[e["date"] <= self.day]
-        if rename:
-            e["symbol"] = e["symbol"].map(lambda s: rename.get(s, s))
         self.events = e
+        self._was: dict[str, list[tuple[str, pd.Timestamp]]] = {}               # today's code: [(the code before, the day it changed)]
+        if changes is None:
+            from src.loaders import nse_identity
+            changes = nse_identity.symbol_changes()
+        for old, new, d in changes[changes["date"] >= SINCE][["old", "new", "date"]].itertuples(index=False) if len(changes) else ():
+            self._was.setdefault(new, []).append((old, d))
         self._calendar = None if calendar is None else pd.DatetimeIndex(calendar)
         self._by = {s: g for s, g in e.groupby("symbol", sort=False)}
 
-    def of(self, symbol: str) -> pd.DataFrame:
-        return self._by.get(symbol, self.events.iloc[:0])
+    def of(self, symbol: str, before: pd.Timestamp | None = None) -> pd.DataFrame:
+        """The share's closes at a limit, those under its earlier codes too."""
+        e = self._by.get(symbol, self.events.iloc[:0])
+        e = e if before is None else e[e["date"] < before]
+        for old, d in self._was.get(symbol, ()):
+            if before is None or d < before:
+                past = self.of(old, d)
+                if len(past):
+                    e = pd.concat([past, e[e["date"] >= d]])
+        return e
 
     def days(self, symbol: str, side: str = "L", all_day: bool | None = None) -> list[pd.Timestamp]:
         e = self.of(symbol)

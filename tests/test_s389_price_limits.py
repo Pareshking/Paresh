@@ -159,7 +159,7 @@ def write(tmp_path, as_of="2026-12-30"):
 
 def test_the_reader(tmp_path):
     cal = pd.to_datetime(["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"])
-    a = pl.AtLimit("2026-12-30", cal, {"OLDNAME": "NEWNAME"}, **write(tmp_path))
+    a = pl.AtLimit("2026-12-30", cal, pd.DataFrame({"old": ["OLDNAME"], "new": ["NEWNAME"], "date": [pd.Timestamp("2026-12-30")]}), **write(tmp_path))
     assert a.known and a.on("RATNAVEER", "2026-12-30") == ("L", True) and a.on("RATNAVEER", "2026-12-28") is None and a.on("UPPER", "2026-12-30") == ("H", True)
     assert a.run("RATNAVEER") == 2 and a.run("RATNAVEER", all_day=True) == 1 and a.run("UPPER") == 0 and a.run("NOBODY") == 0
     assert [f"{d:%d}" for d in a.days("RATNAVEER")] == ["24", "29", "30"] and a.days("NEWNAME") == [pd.Timestamp("2026-12-29")]

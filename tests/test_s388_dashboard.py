@@ -160,5 +160,5 @@ def test_the_page_says_nothing_of_the_drawing():
 
 
 def test_what_is_not_held_is_named_with_its_file():
-    assert set(dashboard.NOT_HELD) == {"fear", "stuck", "slice"} and all("KB" in v for v in dashboard.NOT_HELD.values())
+    assert not dashboard.NOT_HELD and {"fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv"} <= set(dashboard.FILES)
     assert SCRIPT.count("${LATER}") > 10

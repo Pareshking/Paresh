@@ -18,7 +18,7 @@ from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib import fear, names, past_prices, price_to_profit, profits, slices, studies, systems
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -27,16 +27,13 @@ INDEX = {"total_market": (MARKET, MARKET_NAME), "nifty_1000": (MARKET, MARKET_NA
 OWN_FROM = pd.Timestamp("2027-01-01")       # the Nifty 1000 list stands beside NSE's own Nifty 1000 from here (S372)
 NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "fear": "India VIX by day since July 2010: about 160 KB; the nightly index sync (NSE's own index file has its close)",
-    "stuck": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
-    "slice": "the number of a company's shares by quarter: about 60 KB for the last six quarter ends; the quarterly Screener job",
-}
+NOT_HELD: dict[str, str] = {}              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv")
+         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
+         "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv")
 
 
 
@@ -193,7 +190,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     from src.engine.pit_breadth import load as breadth
     from src.engine.pit_breadth import member_mask
     from src.engine.systems import membership_for
-    from src.loaders import benchmark_indices, benchmark_store, former_members
+    from src.loaders import benchmark_indices, benchmark_store, former_members, other_prices, price_limits
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.indices_data import frames
 
@@ -238,6 +235,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     swing = studies.swings(wide.tail(studies.YEAR + 1)).iloc[-1]
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
+    limits = price_limits.AtLimit(day)
     out: dict[str, dict | None] = {k: {"none": True} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
@@ -250,6 +248,9 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
             y, index_name=title, index=index.close[code].dropna(), market=market, momentum=momentum, closes=index.close, history=history,
             pool=lambda d, h=mine: members_on(h, d, canonical=True) or set(), prices=wide, places=trail, growth=growth, times=times,
             middle=price_to_profit.middle, money=money, full=full, short=short, volume=_volume(y, lists))
+        since = pd.Timestamp(made["month"]["bought"])
+        for h in made["h"] if limits.known else ():          # this month's days at the lowest price allowed; nothing is said while the evening's file is not here
+            h.update(k=sum(d > since for d in limits.days(h["s"], "L", True)), kc=sum(d > since for d in limits.days(h["s"], "L", False)))
         gone, come = leaving(y, made["h"], full, short)
         off = {g["s"]: g["off"] for g in gone if g["off"]}
         for h in made["h"]:
@@ -296,7 +297,8 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
         "above200": mf.usual(b_tm.get("above_200", pd.Series(dtype=float))), "lows": mf.usual(b_tm.get("hl252_lows", pd.Series(dtype=float)), 0),
         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
-        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)}, "fear": None,
+        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)},
+        "fear": fear.figures(other_prices.series("vix", day), benchmark_store.read()["nifty50"], day), "slice": slices.figures(bf.last_close(wide, day).get(slices.COMPANY), day),
         "ways12": mf.three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
         "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
