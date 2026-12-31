@@ -129,7 +129,7 @@ function selling(){
   if(Wd().offlist)return{out:['<b>It left the list:</b> '+Wd().goes],gap:0};
   if(c<.8*d.hi[0])out.push(`<b>${un((1-c/d.hi[0])*100,0)}</b> below its high; the rule sells at 20%`);
   if(both)out.push('<b>Below both its averages:</b> '+Wd().goes);
-  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass:</b> past 90th ${Wd().goes}`);
+  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass, past 90th:</b> ${Wd().goes}`);
   return{out,gap:(1-e[6]/c)*100}}
 /* share, sector, market over the periods it has */
 function three(){
@@ -481,7 +481,9 @@ const fold=folds();fold();render();header();
 $$('[name=span]').forEach(r=>r.addEventListener('change',()=>{span=r.value;change(life,'The line now shows '+r.nextElementSibling.textContent)}));
 $$('[name=over]').forEach(r=>r.addEventListener('change',()=>{over=r.value;change(life,'The picture now shows '+r.nextElementSibling.textContent)}));
 $$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[name=by]:checked').value;what=$('[name=what]:checked').value;change(pairs,WHAT()[what][0]+(by==='q'?', by quarter':', by year'))}));
-{const b=$('#watch');const key=()=>Wd().codes[0],say=()=>b.setAttribute('aria-pressed',mine.has(key()));say();b.addEventListener('click',()=>{mine.has(key())?mine.delete(key()):mine.add(key());keepMine(AS_OF);say()});}
+/* on the watchlist is not "I hold it": the share goes among the Watchlist's own rows, unheld; taken off, it is held no more either, and a second press brings back what it was */
+{const b=$('#watch'),k=Wd().codes[0],rows=()=>{let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}return Array.isArray(w)?w:[...mine].map(c=>({c,h:true,d:''}))},on=()=>rows().some(x=>x.c===k&&!x.o),say=()=>b.setAttribute('aria-pressed',on());let was=null;say();
+  b.addEventListener('click',()=>{const w=rows(),r=on()?w.find(x=>x.c===k):null;store.set('watch',JSON.stringify([...w.filter(x=>x.c!==k),...(r?[]:[was??{c:k,h:false,d:AS_OF}])]));if(r)was=r;const h=r?false:!!was?.h;if(mine.has(k)!==h){h?mine.add(k):mine.delete(k);store.set('mine',JSON.stringify([...mine]))}say()})}
 /* a results day opens its result: the pairs show that quarter */
 $('#openres').addEventListener('click',e=>{e.preventDefault();by='q';$('[name=by][value=q]').checked=true;pairs();const end=nearRes.slice(0,8)+({'03':'31','06':'30','09':'30','12':'31'})[nearRes.slice(5,7)],i=pairIdx.get(end);$('#pairs').scrollIntoView({block:'start'});if(i!=null){const r=$('#c-quarters .scrub');r.focus({preventScroll:true});r.value=i;r.dispatchEvent(new Event('input',{bubbles:true}))}});
 /* a link that leads into a fold opens it */

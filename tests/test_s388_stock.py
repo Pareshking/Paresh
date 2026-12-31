@@ -65,7 +65,7 @@ def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
 
 def share(**k):
     """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
-    lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
+    lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "known": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
     q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
     d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
          "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
@@ -74,7 +74,7 @@ def share(**k):
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
-           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[])
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[])
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -99,7 +99,7 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
 
 @pytest.mark.parametrize(("k", "has"), [
     ({"list__plan": "sell"}, "did not pass: the rule sells it at the close of 31 December"),
-    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300:</b> at its check on 28 January the rule sells it"),
+    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300.</b> If it still is at the check on 28 January, the rule sells it"),
     ({"on": False, "list__held": False}, "<b>does not hold it.</b>"),
     ({"on": False, "list__held": False, "list__plan": "buy"}, "the rule buys it at the close of 31 December"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
@@ -148,6 +148,14 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
     assert r is None and "It is no longer in the Nifty Total Market: at its check on 28 January the rule sells it." in w["rule"] and w["goes"] == "the rule sells it at its next check"
     w, _ = said(left=[x])
     assert w["rule"].startswith("<b>The rule</b>") and not w["offlist"] and w["rule"].endswith("The rule for the 464 smaller companies holds it too; it is no longer one of the smaller companies, so the rule sells it at the close of 31 December.")
+
+
+def test_what_could_not_be_read_is_never_said_to_be_so():
+    """With no record to read the page said "does not hold it"; with a list missing, "it is on none of our lists"."""
+    w, r = said(list__held=False, list__known=False, on=False)
+    assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
+    w, r = said(lists=[], unread=["small"], on=False)
+    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three lists could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
 
 
 def test_a_share_two_rules_hold():
