@@ -139,16 +139,21 @@ def compute_hl_timeseries(
     if _prices is None or _prices.empty:
         return pd.DataFrame()
 
-    min_p = extremes_warmup(window)
-    high_w, low_w = _rolling_extremes(_prices, window, min_p, tail=lookback)
-
-    tol = _prices * 0.001
-    is_high = (_prices >= high_w - tol)
-    is_low = (_prices <= low_w + tol)
-    can = _prices.notna() & high_w.notna() & low_w.notna()
-    if _members is not None:
-        members = _members.reindex_like(_prices).fillna(False).astype(bool)
-        is_high, is_low, can = is_high & members, is_low & members, can & members
+    if window == YEAR_WINDOW:
+        # One count for the year on the whole page: the question's (S351 row 23: 21 highs and 107 lows stood under
+        # 20 and 103, this one counting shares listed less than a year).
+        from src.engine.market_questions import _hl_flags
+        is_high, is_low, can = _hl_flags(_prices, _members)
+    else:
+        min_p = extremes_warmup(window)
+        high_w, low_w = _rolling_extremes(_prices, window, min_p, tail=lookback)
+        tol = _prices * 0.001
+        is_high = (_prices >= high_w - tol)
+        is_low = (_prices <= low_w + tol)
+        can = _prices.notna() & high_w.notna() & low_w.notna()
+        if _members is not None:
+            members = _members.reindex_like(_prices).fillna(False).astype(bool)
+            is_high, is_low, can = is_high & members, is_low & members, can & members
     is_high, is_low = is_high.astype(float), is_low.astype(float)
 
     # The denominator is the stocks that COULD register a high or low today:
@@ -231,6 +236,11 @@ def get_recent_hl_events(
     tol = prices_df * 0.001
     is_high = prices_df >= high_w - tol
     is_low = prices_df <= low_w + tol
+
+    if window == YEAR_WINDOW:   # the same shares as the counts above the list (S351 row 23)
+        from src.engine.market_questions import _hl_flags
+        can = _hl_flags(prices_df)[2]
+        is_high, is_low = is_high & can, is_low & can
 
     sub_high = is_high.iloc[-lookback:]
     sub_low = is_low.iloc[-lookback:]
