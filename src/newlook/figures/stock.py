@@ -432,7 +432,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None) ->
     if about["lender"]:
         return y
     took = {company.name(r["period_end"]): company.lend(r) for _, r in rows[~odd].iterrows()} | ({"TTM": c["lend_now"]} if c["lend_now"] is not None else {})
-    return [r | {"lend": took.get(r["e"])} for r in y] if any(took.values()) else y
+    return [r | (took.get(r["e"]) or {"lend": None}) for r in y] if any(t and t["lend"] for t in took.values()) else y
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:

@@ -143,10 +143,10 @@ def took(ttm, years: pd.DataFrame, day: pd.Timestamp) -> dict | None:
     return None
 
 
-def lend(r) -> float | bool | None:
-    """The picture's figure for one year; False where it earned nothing, or mostly by other income: there is no part of nothing. None: we do not have it."""
+def lend(r) -> dict | None:
+    """The picture's figures for one year, by the sentence's own rule: `lend` False where the business earned nothing (there is no part of nothing), `alone` where other income made most of it and is left out. None: we do not have it."""
     one = _took(r)
-    return None if one is None else False if one["alone"] or one["of"] is None else num(one["of"], 2)
+    return None if one is None else {"lend": False if one["of"] is None else num(one["of"], 2)} | ({"alone": True} if one["alone"] else {})
 
 
 def earned(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
