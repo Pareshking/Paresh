@@ -274,6 +274,8 @@ def growth_a_share(symbols, x: Inputs) -> dict[str, float]:
     companies whose owners and whose whole group did not both earn or both lose (Greaves Cotton, September 2026: the group lost
     \u20b930 crore, a share earned 21 paise). None where a year ago there was no profit to compare with is left out."""
     q = x.quarters[x.quarters["symbol"].isin(list(symbols)) & (x.quarters["net_profit"] * x.quarters["eps"] < 0)]
+    if q.empty:
+        return {}
     now = table(q["symbol"].unique(), x)
     ends = {s: pd.Timestamp(e) for s, e in now["quarter"].dropna().items()}
     apart = {s for s, e in ends.items() if ((q["symbol"] == s) & q["quarter_end"].isin([e, profits.year_before(e)])).any()}
