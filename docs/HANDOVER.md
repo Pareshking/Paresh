@@ -24,9 +24,11 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    (`zcat` it into `git apply` on this branch; tried on 31 Dec, 301 tests of the new pages pass) and needs `claude/vibrant-shannon-i0iq0d`.
 2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
    check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
-3. **Order of work now:** tonight's launch (January's books filled, Production QA green); the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
+3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
+   **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
+   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S393 (`s388-night`), S389 (`s389-nightly`), S359's reader (`s359-companies`; user, 23:40 IST: "Let's do it also"), S392 (`s388-backtest`, begun 23:55). If they are gone, start them again from their TODO rows.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
 6. **How the user works:** plain words, weak points first, at most four helpers, nothing new from 92% of a five-hour limit, all saved at 95%. Every removal from a page is theirs to decide.
@@ -166,8 +168,8 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 8 Jan 10:13 | S252, S307: how often prices were on time on the outside clock (lead) | `trig_014x5LSTpF3jndKvsR5QccGm` |
 | 6 Jan 09:10 | S388, S389, after the read of 5 January: the Backtest branch's parts 1 to 5 (its `S342_MERGE_PLAN_2026-12-28.md`; the single price file for Backtest has the user's yes of 31 Dec; part 6, live ranking and record, needs its own after the figures) and the data the new pages lack. The user's hand: the BSE table's key and one setting (audit) | `trig_01RiwPKFLfoUHdFCP6Av1Eyq` |
 | 8 Jan 17:40 | S388: twelve pages, one table, ready or not; the user's go is asked only if every row is yes (audit) | `trig_01HgawPXLJW8R9PfuXqL3zRg` |
-| 6 Jan 10:40 | S359: the reader for the five company tables, on main by 8 January evening (audit) | one-time |
-| 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53, which reads all ~1,250 company pages once (S359; user, 31 Dec: "yes, do the full read in the 9 January Saturday job"). Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
+| 6 Jan 10:40 | S359: the reader merged, then the one read of ~1,250 company pages started by hand, 11:00 to 17:00 (user, 31 Dec, 23:51 IST: "yes to the 6 January read"), only if the 5 January read was clean; else in the Saturday job of the 9th (audit) | `trig_014Ezr1pAJf8B6xzaZMQFFDr` |
+| 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53; it reads all ~1,250 company pages only if 6 January could not (S359). Then a date for S394. Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
 | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
 | 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
 | 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |

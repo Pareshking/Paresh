@@ -6,13 +6,14 @@
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-const { chromium } = createRequire(import.meta.url)('playwright');
+// NEWLOOK_BROWSER: chromium (default), webkit (Safari's engine) or firefox; .github/workflows/newlook_browsers.yml runs all three.
+const engine = process.env.NEWLOOK_BROWSER || 'chromium', kit = createRequire(import.meta.url)('playwright')[engine];
 const [base, page, flag, folder] = process.argv.slice(2);
 if (!base || !page || (flag && flag !== '--shapes')) { console.error('usage: newlook_check.mjs <site> <page?query> [--shapes <folder>]'); process.exit(2); }
 const url = base.replace(/\/$/, '') + '/' + (page === 'dashboard' ? '' : page), name = page.split('?')[0];
-const b = await chromium.launch(), bad = [], fault = t => { bad.push(t); console.log('FAULT ' + t); };
+const b = await kit.launch(), bad = [], fault = t => { bad.push(t); console.log('FAULT ' + t); };
 async function open(width, scheme = 'light') {
-  const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, colorScheme: scheme, isMobile: width < 600, hasTouch: width < 600 }), p = await c.newPage();
+  const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, colorScheme: scheme, ...(engine === 'firefox' ? {} : { isMobile: width < 600 }), hasTouch: width < 600 }), p = await c.newPage();
   p.on('pageerror', e => fault(`${width} ${scheme}: ${e.message.slice(0, 200)}`));
   // Streamlit itself asks for /_stcore under a page's own address first and is told 404: not the page's fault.
   p.on('console', m => { if (m.type() === 'error' && !(m.location()?.url || '').includes('/_stcore/')) fault(`${width} ${scheme}: the console says ${m.text().slice(0, 200)}`); });

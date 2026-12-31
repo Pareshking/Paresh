@@ -1,0 +1,68 @@
+name: New pages in three browsers
+
+# The new pages (S388) as a reader's browser shows them: Chrome's engine, Firefox, and Safari's engine on a Mac, which no machine of ours has
+# (user, 1 Jan 2027: "If anything required GitHub resources, we should run those task also"). Read by the session that builds the pages, in this
+# run's log: each fault is one line. It runs on the building branch only, writes nothing and reads no secret: the prices are the published release
+# files. To be taken out, or tied to the pull requests, when the pages are live.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths:
+      - 'src/newlook/**'
+      - 'static/newlook/**'
+      - 'scripts/newlook_check.mjs'
+      - '.github/workflows/newlook_browsers.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newlook-browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox, chromium]
+        pages: ['dashboard actions portfolio guide', 'market indices sectors data', 'screener watchlist ?stock=SAILIFE ?stock=KOTAKBANK']
+    env:
+      PYTHONPATH: .
+      NEW_LOOK: 'on'
+      NEWLOOK_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Every page, 320 to 1280 px, day and night
+        env:
+          PAGES: ${{ matrix.pages }}
+        run: |
+          mkdir -p artifacts
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps "$NEWLOOK_BROWSER"
+          streamlit run app.py --server.port 8501 --server.headless true > artifacts/app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8501/_stcore/health >/dev/null && break; sleep 2; done
+          bad=0
+          for p in $PAGES; do
+            echo "== $NEWLOOK_BROWSER $p"
+            node scripts/newlook_check.mjs http://localhost:8501 "$p" || bad=1
+          done
+          exit $bad
+      - name: The app's log, read when a page failed
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-log-${{ matrix.browser }}-${{ strategy.job-index }}
+          retention-days: 5
+          path: artifacts/
+          if-no-files-found: warn

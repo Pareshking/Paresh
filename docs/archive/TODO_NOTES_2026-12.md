@@ -671,3 +671,11 @@ Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, 
 **Shortened 31 Dec (room for S391, S392).** S330: NSE can change its Total Market file after our signal night's run, and that night's Actions and the record then differ by a trade or two. S319: each file type compared on both hosts, the syncs of three nights green with it. S316: the five weeknights are those where the catch-up or the clock fetched first; one fetch and one daily sync with the day's prices.
 
 **Shortened 31 Dec (room for S393).** S185, how we know it is done, the parts that are past: Phase 2 merged before 24 Dec, its R2 replay green; rehearsal 1 (~18 Dec) refuses an injected book move, lists an injected drift.
+
+**S390, the first trades of the January books (closes of 31 December 2026), read from NSE's `sec_bhavdata_full_31122026.csv` and `sec_list_31122026.csv` that night.** The record sold at the close, as its rule says.
+Closed at the lower limit, so a sale at the close may not have found a buyer: Shreeji Shipping (Total Market and Nifty 1000, all day, 7,204 shares traded), Tourism Finance (Nifty 1000 and Ultra Nano, −20.0%; NSE's
+file of that evening already gives the new band of 10), Standard Engineering, Amir Chand, Gretex (all day), Ratnaveer (all day) in Ultra Nano: 8 of the 24 sales of the three books. Bought at the upper limit, where
+nobody sells: Bafna Pharmaceuticals (Ultra Nano, all day, 1,243 shares traded): 1 of the 24 purchases. **Not a fault:** Cupid −32.2% (292.05 to 198.15) is real: it has no price band, opened at 292.00 and
+15.5 million shares changed hands. Between the check of 30 December and the sale a day later the two shares of the Total Market book lost Rs 2.17 lakh (11.58 to 9.40): one case, not evidence for selling sooner.
+
+**Shortened 31 Dec (room for S394).** S186: 14 Dec, still not needed: the seven scheduled runs on data-only heads, 7-13 Dec (47831205124 to 49142534278), each found Streamlit already serving the head. S178, step 1, met: the seed run's log "identical to the committed file" for R2 and the release.
