@@ -243,7 +243,7 @@ def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Se
     return {"index": title, "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
-            "sell": number(min(could), 4) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
+            "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100)}
 
 
