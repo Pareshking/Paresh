@@ -237,6 +237,12 @@ def by_size_and_year(prices: pd.DataFrame, masks: dict[str, pd.DataFrame], close
     return {"rows": [[r["y"], r["size"], r["n"], r["lo"], r["mid"], r["hi"], r["rose"], r["ix"]] for r in rows if r["size"] != "Nifty 100"], "pairs": pairs}
 
 
+def shut(day: pd.Timestamp) -> list[str]:
+    """The weekdays of the next weeks on which the exchange does not trade: from them the page knows whether its prices are late."""
+    from src.loaders.nse_calendar import not_a_session
+    return [iso(d) for d in pd.date_range(day, day + pd.Timedelta(days=60)) if d.weekday() < 5 and not_a_session(d.date())]
+
+
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
     """The first day on which a company has announced its results of the quarter after `quarter`."""
     from src.engine import results_calendar as rc
@@ -255,7 +261,7 @@ def _past(px: pd.DataFrame, masks: dict[str, pd.DataFrame], broad: pd.Series, re
     def count() -> dict:
         x, m = px[:reach], masks[BROAD][:reach]
         n = broad[:reach]
-        return {"come": sp.come_back(x, m), "kept": sp.kept_for(x, m, n), "y2010": sp.since_2010(x, m, n)}
+        return {"come": sp.come_back(x, m), "kept": sp.kept_for(x, m, n), "y2010": sp.since_2010(x, m, n), "flat": sp.flat_years(x, m, n)}
     return disk_memo.get("newlook_market_past", disk_memo.digest("market_past", version.long_file(), version.stamp(version.held("membership_history.json")),
                                                                   iso(reach), disk_memo.code_fingerprint()), count, slot="market_past")
 
@@ -337,7 +343,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     money = bf.market_money(closes)
     out["weights"] = None if money is None else {n: bf.whole_numbers(money)[k] for n, k in (("Nifty 50", "Nifty 50"), ("250 micro", "250 micro"))}
     past = _past(px, masks, broad, reach) if reach is not None else {}
-    out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"))
+    out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     gap = sp.gap_by_day(px, masks[BROAD], broad)
     out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), number(g["middle"]), number(g["index"]), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
@@ -412,10 +418,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     health = _read("momentum_health.csv")
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None
-    change = broad.pct_change()
-    fell = _fell_with(px, masks[BROAD], change)
-    out["quick"]["most_fall"] = fell
-    out["not_held"] = sorted(NOT_HELD)
+    out["weather"] = mf.strong_by_weather(health, broad) if health is not None else None
+    out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
+    out["shut"] = shut(day)
     return {"as_of": iso(day), "data": out}
 
 

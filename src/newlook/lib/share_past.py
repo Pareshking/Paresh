@@ -191,6 +191,18 @@ def usual_beat(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) ->
     return {"pct": number(np.median(seen), 0), "months": len(seen)} if len(seen) >= 12 else None
 
 
+def flat_years(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, flat: float = 5, mine: float = -25) -> dict | None:
+    """In the twelve months to each month's end since 2011 in which the index moved by `flat` percent at most: of 100 members how many did
+    worse than `mine` percent, on average."""
+    own, seen = index.dropna(), []
+    for b in pd.Series(members.index, index=members.index).groupby(members.index.to_period("M")).last():
+        a = on_or_before(own.index, b - pd.DateOffset(years=1))
+        i = None if a is None or a < members.index[0] else window_return(own, a, b, as_percent=True)
+        if i is not None and abs(i) <= flat and len(r := moved(prices, members.columns[members.loc[on_or_before(members.index, a)]], a, b)):
+            seen.append((r <= mine).mean() * 100)
+    return {"pct": number(np.mean(seen), 0), "spans": len(seen)} if len(seen) >= 6 else None
+
+
 def since_2010(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -> dict | None:
     """What became of the members of the first day of January 2010, beside the index: of 100, how many are ahead of it, up but behind it,
     down by less than half, down by half or more."""
