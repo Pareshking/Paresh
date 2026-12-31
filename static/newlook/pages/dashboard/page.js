@@ -429,7 +429,7 @@ function back(k,L){
   put('backNot',notes.join(' '));
   sure('sure5',`Growth is one quarter, ${quarter()}, against the same quarter a year ago: one good quarter is not a trend. The middle one is counted among those with a profit a year ago.${lack>.02?` Results of ${L.no_results} of the ${L.from} companies are missing.`:''}`);
   if(P.length<2)return;
-  const cr0=v=>sg(v,Math.abs(v)<10&&+v.toFixed(1)%1?1:0).replace('+','').replace('%',''),XR=[-100,Math.max(250,...P.map(h=>h.dr==='edge'?0:h.g||0))],gx=h=>h.dr==='edge'?null:h.g,ord2=[...P].sort((a,b)=>(gx(a)??999)-(gx(b)??999));
+  const cr0=v=>sg(v,Math.abs(v)<10&&(+v).toFixed(1)%1?1:0).replace('+','').replace('%',''),XR=[-100,Math.max(250,...P.map(h=>h.dr==='edge'?0:h.g||0))],gx=h=>h.dr==='edge'?null:h.g,ord2=[...P].sort((a,b)=>(gx(a)??999)-(gx(b)??999));
   frame($('#c-back'),{n:P.length,near:true,read:'Read the companies one by one',rest:{h:POINT+' a dot for its name',r:[]},
     label:`Profit against a year ago, and price in times of yearly profit, both without other income. ${ord2.map(h=>`${h.z}: ${h.dr==='edge'?'from almost nothing':sg(h.g,0)}, ${h.pe.toFixed(0)} times`).join('; ')}. The middle share of the ${L.from} costs ${Q.range_middle} times.`,
     tip:i=>{const h=ord2[i];return{h:h.n,r:[['',h.dr==='edge'?'from almost nothing':sg(h.g,0),h.dr==='edge'?'':'profit'],['',h.pe.toFixed(0),'times profit without other income'],['',`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`,'\u20B9 Cr as filed']]}},

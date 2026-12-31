@@ -102,10 +102,10 @@ def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, s
     rows += [["under 5%", int(((today > -5) & (today < 0)).sum())], ["at its high", int((today == 0).sum())]]
     return {
         "each": sorted(to_show(-float(v)) for v in today), "rows": rows,
-        "values": {"middle": to_show(-middle.iloc[-1]), "usual_middle": to_show(-middle.median()), "lo": number(-middle.quantile(.9)),
-                   "hi": number(-middle.quantile(.1)), "as_far_on_pct_of_days": number((middle <= middle.iloc[-1]).mean() * 100),
+        "values": {"middle": to_show(-middle.iloc[-1]), "usual_middle": to_show(-middle.median()), "lo": to_show(-middle.quantile(.9), 1),
+                   "hi": to_show(-middle.quantile(.1), 1), "as_far_on_pct_of_days": number((middle <= middle.iloc[-1]).mean() * 100),
                    "measured": len(today), "of": int(members.iloc[-1].sum()), "down_20_or_more": int((today <= -20).sum()),
-                   "down_20_pct": number(deep.iloc[-1]), "usual_down_20_pct": number(deep.median()), "down_40_or_more": int((today <= -40).sum()),
+                   "down_20_pct": to_show(deep.iloc[-1], 1), "usual_down_20_pct": to_show(deep.median(), 1), "down_40_or_more": int((today <= -40).sum()),
                    "within_10": int((today >= -10).sum()), "gap_points": number(gap.iloc[-1]), "gap_as_wide_days": wide or None, "gap_days": len(known),
                    "gap_one_day_in": _round_nice(len(known) / wide) if wide else None,
                    "gap_as_wide_pct_of_days": number(wide / len(known) * 100) if wide else None, "since": iso(middle.index[0])}}
@@ -121,9 +121,9 @@ def usual(series: pd.Series, digits: int = 2) -> dict | None:
     s = series.dropna()
     if s.empty:
         return None
-    return {"now": number(s.iloc[-1], digits), "usual": number(s.median(), digits), "lo": number(s.quantile(.1)), "hi": number(s.quantile(.9)),
+    return {"now": to_show(s.iloc[-1], digits), "usual": to_show(s.median(), digits), "lo": to_show(s.quantile(.1), 1), "hi": to_show(s.quantile(.9), 1),
             "as_low_on_pct_of_days": number((s <= s.iloc[-1]).mean() * 100), "lower_on_pct_of_days": number((s < s.iloc[-1]).mean() * 100, 0),
-            "lowest": number(s.min()), "lowest_on": iso(s.idxmin()), "highest": number(s.max()), "highest_on": iso(s.idxmax()),
+            "lowest": to_show(s.min(), 1), "lowest_on": iso(s.idxmin()), "highest": to_show(s.max(), 1), "highest_on": iso(s.idxmax()),
             "days": len(s), "as_many_or_more": int((s >= s.iloc[-1]).sum()), "since": iso(s.index[0])}
 
 

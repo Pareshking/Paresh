@@ -146,7 +146,7 @@ def took(ttm, years: pd.DataFrame, day: pd.Timestamp) -> dict | None:
 def lend(r) -> dict | None:
     """The picture's figures for one year, by the sentence's own rule: `lend` False where the business earned nothing (there is no part of nothing), `alone` where other income made most of it and is left out. None: we do not have it."""
     one = _took(r)
-    return None if one is None else {"lend": False if one["of"] is None else num(one["of"], 2)} | ({"alone": True} if one["alone"] else {})
+    return None if one is None else {"lend": False if one["of"] is None else shown(one["of"], 2)} | ({"alone": True} if one["alone"] else {})
 
 
 def earned(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
@@ -206,5 +206,5 @@ def counts(x: dict, many: list | None) -> list[list]:
     out = []
     for i, r in enumerate(x["each"]):
         n = 100 if many is None else many[i]
-        out.append([name(r["on"]), num(n, 3), *(None if v is None else num(n * v / 100, 3) for v in r["of"]), r["holders"], *r["of"]])
+        out.append([name(r["on"]), shown(n, 3), *(None if v is None else shown(n * v / 100, 3) for v in r["of"]), r["holders"], *r["of"]])
     return out

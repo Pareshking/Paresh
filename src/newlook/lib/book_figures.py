@@ -377,7 +377,7 @@ def largest_sector(y: System) -> list | None:
     if part.empty or not cap.sum():
         return None
     top = part.idxmax()
-    return [names.sector(top), number(part[top]), number(cap[ranking["Industry"] == top].sum() / cap.sum() * 100)]
+    return [names.sector(top), to_show(part[top], 1), to_show(cap[ranking["Industry"] == top].sum() / cap.sum() * 100, 1)]
 
 
 # ── the whole list ────────────────────────────────────────────────────────────

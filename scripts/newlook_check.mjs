@@ -12,11 +12,12 @@ const [base, page, flag, folder] = process.argv.slice(2);
 if (!base || !page || (flag && flag !== '--shapes')) { console.error('usage: newlook_check.mjs <site> <page?query> [--shapes <folder>]'); process.exit(2); }
 const url = base.replace(/\/$/, '') + '/' + (page === 'dashboard' ? '' : page), name = page.split('?')[0];
 const b = await kit.launch(), bad = [], fault = t => { bad.push(t); console.log('FAULT ' + t); };
-async function open(width, scheme = 'light') {
+async function open(width, scheme = 'light', first = null) {
   const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, colorScheme: scheme, ...(engine === 'firefox' ? {} : { isMobile: width < 600 }), hasTouch: width < 600 }), p = await c.newPage();
   p.on('pageerror', e => fault(`${width} ${scheme}: ${e.message.slice(0, 200)}`));
   // Streamlit itself asks for /_stcore under a page's own address first and is told 404: not the page's fault.
   p.on('console', m => { if (m.type() === 'error' && !(m.location()?.url || '').includes('/_stcore/')) fault(`${width} ${scheme}: the console says ${m.text().slice(0, 200)}`); });
+  if (first) await p.addInitScript(...first);
   p.on('websocket', w => w.on('framereceived', () => { p.heard = (p.heard || 0) + 1; }));
   await p.goto(url);
   await p.waitForFunction(() => performance.getEntriesByName('newlook-whole').length > 0 || !!document.querySelector('#ld-line.bad'), undefined, { timeout: 120000 });
@@ -78,6 +79,25 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     const z = await p.evaluate(() => scrollY); if (Math.abs(z - y) > 2) fault(`away and Back: at ${z} px instead of ${y}`);
   } else console.log('no other new page yet: away and Back not tried');
   await p.context().close();
+}
+{ // rounded once (S388, tests/test_s388_rounded_once.py): a figure that was cut so that it ends in a five (−32.152 to −32.15) stands on the border of a page that prints
+  // one decimal less, and reads −32.1. The page is drawn twice, every such figure a hair up and a hair down: what is printed must stay the same. Prices are left
+  // out: ₹361.50 was not cut. A sample: tonight's figures, every fold open, no hover and no other choice.
+  const hair = by => {
+    const one = v => {
+      if (typeof v === 'number') { const five = String(v).match(/\.(\d{0,2}5)$/); return five ? +(v + by * 10 ** -(five[1].length + 2)).toFixed(five[1].length + 2) : v; }
+      if (v && typeof v === 'object') for (const k of Object.keys(v)) v[k] = k === 'r' && Array.isArray(v.f) ? v.r.map(r => r.map((x, i) => v.f[i] === 'close' ? x : one(x))) : one(v[k]);      // r, f: the Screener's rows and what their columns are
+      return v;
+    }, read = Response.prototype.json;
+    Response.prototype.json = function () { return read.call(this).then(one); };
+  };
+  const [up, down] = await Promise.all([1, -1].map(async by => {
+    const p = await open(1280, 'light', [hair, by]); await p.evaluate(() => document.querySelectorAll('#nl details').forEach(d => { d.open = true; })); await p.waitForTimeout(1500);
+    const t = await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector('#nl'), NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) out.push(w.currentNode.data.trim()); return out; });
+    await p.context().close(); return t; })), figures = t => t.match(/\u20B9?[\d,]*\.?\d+(?: (?:Cr|lakh|crore))?/g) || [];
+  if (up.length !== down.length) fault(`rounded once: ${up.length} texts with the figures a hair up, ${down.length} a hair down`);
+  else up.forEach((t, i) => { const z = figures(down[i]); figures(t).forEach((f, j) => {
+    if (f !== z[j] && !/^\u20B9[\d,.]+$/.test(f) && !(f.split('.')[1]?.length > 3)) fault(`rounded once: ${f} or ${z[j]}? The figure sent ends in a five: send it with to_show() or number(\u2026, 4). "${t.slice(0, 60)}" after "${up.slice(Math.max(0, i - 2), i).join(' / ').slice(-60)}"`); }); });
 }
 if (folder) {
   const all = [];

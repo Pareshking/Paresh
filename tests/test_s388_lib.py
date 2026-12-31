@@ -238,7 +238,7 @@ def test_below_highs_counts_shares_by_how_far_they_hang():
 
 def test_a_reading_beside_its_own_past():
     got = mf.usual(pd.Series(range(1, 11), index=days("2026-12-01", 10), dtype=float))
-    assert (got["now"], got["usual"], got["as_low_on_pct_of_days"], got["as_many_or_more"], got["days"]) == (10, 5.5, 100, 1, 10)
+    assert (got["now"], got["usual"], got["as_low_on_pct_of_days"], got["as_many_or_more"], got["days"]) == (10, pytest.approx(5.5, abs=.001), 100, 1, 10)
     assert mf.usual(pd.Series(dtype=float)) is None
     assert mf.by_weeks(pd.Series(range(8), index=days("2026-12-02", 8), dtype=float)) == [["2026-12-02", 0], ["2026-12-04", 2], ["2026-12-11", 7]]
 

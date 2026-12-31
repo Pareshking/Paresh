@@ -1,14 +1,18 @@
 """A figure on the new pages is rounded once (S388). Python cuts a figure to so many decimals and the page's script prints it with fewer: Cupid's
 \u221232.152% was cut to \u221232.15 and then shown as \u221232.1%, or \u22122.496 cut to \u22122.5 and shown as \u22123%. What is sent must therefore never stand on the border of the
 screen's rounding: `number(v, 4)`, `to_show(v, d)` and `shares.shown(v, d)` keep it a hair to its own side."""
+import ast
 import math
 import random
 from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
 
 import pytest
 
 from src.newlook.lib.book_figures import number, to_show
 from src.newlook.lib.shares import shown
+
+ROOT = Path(__file__).resolve().parents[1] / "src" / "newlook"
 
 
 def fixed(v: float, d: int) -> Decimal:
@@ -62,3 +66,38 @@ def test_no_figure_and_nought():
 def test_a_figure_off_the_border_is_no_longer_than_before():
     """The pages' data stays small: only one figure in ten ends in a five and takes two signs more."""
     assert [to_show(v) for v in (12.344, 12.338, 7.0, 0.1)] == [12.34, 12.34, 7.0, 0.1] and to_show(12.346) == 12.3499 and to_show(12.354) == 12.3501 and to_show(-3.246, 1) == -3.2
+
+
+# Figures sent with two or three plain decimals: prices, profit for each share in rupees, and what the page prints as it was sent. Everything else a page shows with
+# fewer decimals than it is sent with goes through number(v, 4), to_show() or shown(). A new line here needs a look at the page's script: does it print all the decimals?
+AS_SENT = {
+    "actions": ["float(p.weights.get(p.buys[0], 0)) * 100", "p", "price.get(x['s']) if pd.notna(price.get(x['s'])) else x['amount'] / x['qty'] if x['amount'] and x['qty'] else None", "x['price']"],
+    "dashboard": ["x.corr(z)"],
+    "data": ["a.iloc[-1]", "a.iloc[-2]", "again", "before[s]", "cmp_[s]", "r.CMP", "r[1]", "was"],
+    "guide": ["swing(s)", "t.at[LOW, 'CMP']", "t['52W High']", "t['CMP']", "v[d]"],
+    "indices": ["broad.iloc[-1]", "px.iloc[-1].sum()", "v"],
+    "market": ["broad.iloc[-1]"],
+    "portfolio": ["a", "b", "correlation(prices, [s for s in members if s in prices])[1]", "float(RECORD_CONFIG['cost_bps']) / 100", "m.loc[a, b]", "mean", "pd.Series(up).mean()", "r['Current Price']", "r['Entry Price']", "r['Price']", "r['Weight %']"],
+    "screener": ["p.max()", "rupees[s].get(day)", "t['52W High']", "t['CMP']", "top"],
+    "sectors": ["last.sum()", "q['CMP']"],
+    "stock": ["b['Entry Price']", "eps", "float(p.iloc[0])", "line.get(d)", "n", "p.iloc[-1]", "p.iloc[0]", "p.max()", "p0", "p1", "r.eps", "r.rupees", "t[c]", "t[f'{m}M Sharpe']", "total('eps')", "year.max()"],
+    "book_figures": ["px[d]"],
+    "company": ["eps"],
+    "data_checks": ["a[s]", "b[s]", "h", "top"],
+    "everybody": ["p.iloc[-1]"],
+    "index_counts": ["v"],
+    "limit_trades": ["px.get(d)", "px[after[0]]"],
+    "listed": ["close"],
+    "market_figures": ["s.iloc[-1]"],
+    "packed": ["hi", "lo"],
+    "record": ["r['Entry Price']", "r['Exit Price']"],
+    "slices": ["price_now"],
+}
+
+
+def test_a_figure_with_two_plain_decimals_is_a_price_or_is_printed_as_sent():
+    for f in sorted([*(ROOT / "figures").glob("*.py"), *(ROOT / "lib").glob("*.py")]):
+        found = {ast.unparse(c.args[0]) for c in ast.walk(ast.parse(f.read_text(encoding="utf-8"))) if isinstance(c, ast.Call) and len(c.args) > 1
+                 and (getattr(c.func, "id", None) or getattr(c.func, "attr", None)) in ("number", "num", "round") and isinstance(c.args[1], ast.Constant) and c.args[1].value in (2, 3)}
+        new = found - set(AS_SENT.get(f.stem, []))
+        assert not new, f"{f.name}: {sorted(new)} is sent with two or three decimals: when the page prints fewer it is rounded twice. Send it with number(v, 4) or to_show(v), or add it to AS_SENT"

@@ -99,7 +99,7 @@ def six_now(close: pd.DataFrame, base: dict, day: pd.Timestamp) -> tuple[dict, d
         year = s[s.index > day - pd.DateOffset(years=1)]
         rows[n] = {"d": [number(ic.change(s, d, day), 6) if d is not None else None for d in on], "now": against_own_past(s, day) or [None] * 3,
                    "ago": (against_own_past(s, base[1]) if base[1] is not None else None) or [None] * 3, "high": iso(year.idxmax()) if len(year) else None}
-        years[n] = [[number(v, 2) for v in s.reindex(days)], [number(v) for v in s.ewm(span=200, adjust=False).mean().reindex(days)]]
+        years[n] = [[number(v, 2) for v in s.reindex(days)], [to_show(v, 1) for v in s.ewm(span=200, adjust=False).mean().reindex(days)]]
     return rows, years
 
 
