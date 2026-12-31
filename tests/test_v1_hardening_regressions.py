@@ -89,6 +89,11 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
+    "src/newlook/lib/book_figures.py": 2,    # a holding, and a member of the range, at its last close (the second: ten sessions)
+    "src/newlook/lib/market_figures.py": 2,  # a member of the year's first day at its last close, also when it has left
+    "src/newlook/lib/past_prices.py": 2,     # a scaling ratio between the days two price files both have
+    "src/newlook/lib/studies.py": 3,         # past prices: a company that left keeps its last price; the index on the shares' days;
+                                             # a sector index's last close of a year
     "src/ui/stock_chart.py": 1,              # an overlay on the chart's dates
     "src/ui/views/dashboard_home_view.py": 1,    # a breadth line on the chart's dates
     "src/ui/views/market_questions_view.py": 2,  # chart series on one index

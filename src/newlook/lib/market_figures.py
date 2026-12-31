@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number
 
@@ -95,7 +96,8 @@ def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, s
     own = index.dropna()
     gap = ((own / own.rolling(sessions, min_periods=1).max() - 1) * 100).reindex(middle.index) - middle
     today = d.iloc[-1].dropna()
-    wide = int((gap >= gap.iloc[-1]).sum())
+    known = gap.dropna()
+    wide = int((known >= gap.iloc[-1]).sum())         # 0 on a day without the index's close: then no gap is known
     rows = [[name, int(((today <= -lo) & (today > -hi)).sum() if hi else (today <= -lo).sum())] for name, lo, hi in BANDS]
     rows += [["under 5%", int(((today > -5) & (today < 0)).sum())], ["at its high", int((today == 0).sum())]]
     return {
@@ -104,8 +106,9 @@ def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, s
                    "hi": number(-middle.quantile(.1)), "as_far_on_pct_of_days": number((middle <= middle.iloc[-1]).mean() * 100),
                    "measured": len(today), "of": int(members.iloc[-1].sum()), "down_20_or_more": int((today <= -20).sum()),
                    "down_20_pct": number(deep.iloc[-1]), "usual_down_20_pct": number(deep.median()), "down_40_or_more": int((today <= -40).sum()),
-                   "within_10": int((today >= -10).sum()), "gap_points": number(gap.iloc[-1]), "gap_as_wide_days": wide, "gap_days": len(gap),
-                   "gap_one_day_in": _round_nice(len(gap) / wide), "gap_as_wide_pct_of_days": number(wide / len(gap) * 100), "since": iso(middle.index[0])}}
+                   "within_10": int((today >= -10).sum()), "gap_points": number(gap.iloc[-1]), "gap_as_wide_days": wide or None, "gap_days": len(known),
+                   "gap_one_day_in": _round_nice(len(known) / wide) if wide else None,
+                   "gap_as_wide_pct_of_days": number(wide / len(known) * 100) if wide else None, "since": iso(middle.index[0])}}
 
 
 def _round_nice(v: float) -> int:
@@ -134,15 +137,19 @@ def by_weeks(series: pd.Series) -> list[list]:
 
 
 def three_ways(prices: pd.DataFrame, members: set[str], index: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> dict | None:
-    """The index, its average share and its middle share from `start` to `end`: the members of the starting day."""
+    """The index, its average share and its middle share from `start` to `end`: the members of the starting day. The index's own figures
+    are None when its close of `end` has not come."""
     px = prices.reindex(columns=[s for s in members if s in prices.columns])
     a, b = px[:start].tail(10).ffill(), px[start:end].ffill()      # a company that left the exchange keeps its last price
-    if a.empty or index.dropna()[:end].index[-1] != end:
+    if a.empty or b.empty:
         return None
     moved = ((b.iloc[-1] / a.iloc[-1] - 1) * 100).dropna()
-    own = window_return(index.dropna(), start, end, as_percent=True)
+    index = index.dropna()[:end]
+    own = window_return(index, start, end, as_percent=True) if len(index) and index.index[-1] == end else None
+    beat = None if own is None else moved > own
     return {"since": iso(start), "index_pct": number(own), "average_share_pct": number(moved.mean()), "middle_share_pct": number(moved.median()),
-            "beat_the_index": int((moved > own).sum()), "of": len(moved), "beat_the_index_pct": number((moved > own).mean() * 100, 0)}
+            "beat_the_index": None if beat is None else int(beat.sum()), "of": len(moved),
+            "beat_the_index_pct": None if beat is None else number(beat.mean() * 100, 0)}
 
 
 # ── who leads ─────────────────────────────────────────────────────────────────
@@ -207,7 +214,7 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
     lead = years["top50"] - years["nifty500"]
     two = m.iloc[-24:]
     ratio = ((1 + m["top50"] / 100) / (1 + m["nifty500"] / 100)).cumprod()
-    behind = (ratio / ratio.cummax() - 1) * 100
+    behind = drawdown(ratio) * 100
     spells, since = [], None
     for p, v in behind.items():
         if v < -1e-9 and since is None:

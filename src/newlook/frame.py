@@ -1,9 +1,10 @@
 """Shows a new page in this app: its loading picture at once, then its figures, or a plain sentence.
 
-Two small st.components.v2 components, both drawn by static/newlook/frame.js, in the page itself (no frame of their own):
+Small st.components.v2 components, drawn by static/newlook/frame.js, in the page itself (no frame of their own):
 
     the frame     mounted first thing in the run. Theme, menu, header, tabs, grey places. It stays from page to page.
-    the figures   mounted last. Packed JSON under a version: the same figures again change nothing on the screen.
+    the figures   mounted right after it when they stand ready ("early"), else last. Packed JSON under a version: the same figures
+                  again change nothing on the screen.
 
 The browser loads the theme, the letters and each page's files from static/, so they come over the wire once.
 """
@@ -91,7 +92,9 @@ def begin(mark: str = "") -> Look | None:
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
         "moved": pages.MOVED,
     })
-    return Look(page)
+    look = Look(page)
+    look.early()
+    return look
 
 
 def _plain(value: Any) -> Any:
@@ -112,33 +115,51 @@ def _pack(data: dict) -> tuple[str, bytes]:
     return version, _PACKED[version]
 
 
-def _figures(page: pages.Page, head: dict, packed: bytes = b"") -> None:
+def _figures(page: pages.Page, head: dict, packed: bytes = b"", kind: str = "figures") -> None:
     head = {"page": page.name, "asked": {k: str(st.query_params.get(k, "")) for k in page.asks}, **head}
-    _send("figures", json.dumps(head).encode() + b"\n" + packed)
+    _send(kind, json.dumps(head).encode() + b"\n" + packed)
 
 
-def mount(page: str | pages.Page, data: dict) -> None:
+def mount(page: str | pages.Page, data: dict, *, kind: str = "figures", busy: str = "", shown: str = "") -> str:
     """Hand a page its figures. `data["_main"]`, if given, is the HTML of <main> with its sentences already written;
-    `data["as_of"]` (2026-12-24) is the day the figures are of."""
+    `data["as_of"]` (2026-12-24) is the day the figures are of. `shown`: the version this run has sent already; the same one is not sent
+    twice. `busy`: "old" or "part", for a line that newer figures, or the rest of them, are on their way. Returns the version."""
     page = pages.built()[page] if isinstance(page, str) else page
     version, packed = _pack(data)
     head = {"v": version, "as_of": str(data.get("as_of") or "")}
     if not page.asks:           # a page whose figures hang on the address would show another share's
         _GOOD[page.name] = (packed, head)
-    _figures(page, head, packed)
+    if version != shown:
+        _figures(page, {**head, "busy": busy} if busy else head, packed, kind)
+    return version
 
 
 class Look:
     """The new form of the page now asked for."""
 
     def __init__(self, page: pages.Page):
-        self.page = page
+        self.page, self.shown, self.stands = page, "", False     # the version already sent; whether the reader has figures
+
+    def _module(self) -> Any:
+        return importlib.import_module(f"src.newlook.figures.{self.page.name}")
+
+    def early(self) -> None:
+        """What stands ready goes to the reader before app.py reads its prices: the figures of what the site holds now, or the last ones
+        under their date, with a line that newer ones are on their way. A page whose figures module has no `kept` waits, as before."""
+        try:
+            held = getattr(self._module(), "kept", lambda: None)()
+            if held:
+                version = mount(self.page, held[0], kind="early", busy="" if held[1] else "old")
+                self.shown, self.stands = version if held[1] else "", True
+        except Exception:  # noqa: BLE001 - only the head start is lost
+            logger.exception("New look: the last figures of %s could not be shown early.", self.page.name)
 
     def draw(self, **site: Any) -> None:
         """Work the page's figures out from what app.py loaded, and show them."""
         try:
-            made = importlib.import_module(f"src.newlook.figures.{self.page.name}").figures(SimpleNamespace(**site))
-            mount(self.page, made)
+            # a page that takes long can show its first part under a line that the rest is on its way; not over a whole earlier page
+            part = None if self.stands else lambda data: mount(self.page, data, kind="early", busy="part")
+            mount(self.page, self._module().figures(SimpleNamespace(**site, show=part)), shown=self.shown)
         except Exception:  # noqa: BLE001 - the log has the traceback, the reader a sentence
             logger.exception("New look: the figures of %s could not be made.", self.page.name)
             self.failed()

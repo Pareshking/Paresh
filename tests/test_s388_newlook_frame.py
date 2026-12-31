@@ -88,7 +88,8 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
             continue
         assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
         if "src.newlook" in path.read_text(encoding="utf-8"):
-            assert path == ROOT / "src" / "core" / "new_look.py", f"{path} names src.newlook"
+            # the switch, and the smoke test, which looks whether the switch has loaded it
+            assert path in (ROOT / "src" / "core" / "new_look.py", ROOT / "scripts" / "headless_smoke.py"), f"{path} names src.newlook"
     for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
         assert "newlook" not in flow.read_text(encoding="utf-8"), flow
 

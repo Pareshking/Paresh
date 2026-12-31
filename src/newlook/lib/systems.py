@@ -18,6 +18,7 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, 
 
 # The name of a list in the new pages' address and figures, in the order they are shown.
 LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
+FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
 
 
 @dataclass
@@ -35,9 +36,19 @@ class System:
         return session_of(self.deep)
 
     @cached_property
+    def _bench(self) -> pd.Series | None:
+        """The record's run ends where its index ends (model_record._align_benchmark_to_price_as_of). When the index's close of the day
+        has not come yet, its last one stands in, so that the list's own value of the day is there; no page here prints this index."""
+        b = self.benchmark
+        if b is None or not len(b) or b.index[-1] >= self.as_of:
+            return b
+        logger.info("New look: the Nifty 500 ends on %s, the %s prices on %s.", b.index[-1].date(), self.system, self.as_of.date())
+        return pd.concat([b, pd.Series([b.dropna().iloc[-1]], index=[self.as_of], name=b.name)])
+
+    @cached_property
     def _book(self) -> tuple[pd.DataFrame, dict]:
         from src.ui.canonical_book import current_book
-        return current_book(self.deep, self.benchmark, self.system)
+        return current_book(self.deep, self._bench, self.system)
 
     @property
     def book(self) -> pd.DataFrame:
@@ -58,7 +69,7 @@ class System:
         """src/ui/book_series.BookSeries: the book's value each day, and the table of its holdings."""
         from src.core.config import MODEL_BOOK_CAPITAL
         from src.ui.book_series import book_series
-        return book_series(self.book, self.record, self.ledger, self.ranking, self.deep, self.benchmark, MODEL_BOOK_CAPITAL)
+        return book_series(self.book, self.record, self.ledger, self.ranking, self.deep, self._bench, MODEL_BOOK_CAPITAL)
 
     @cached_property
     def rules(self):
@@ -77,7 +88,7 @@ class System:
         """The plan Actions shows: sells, buys, holds, next in line."""
         from src.engine.rebalance_calendar import next_rebalance
         from src.ui.model_plan import model_plan
-        return model_plan(self.book, self.record, self.ranking, self.deep, self.benchmark, self.system,
+        return model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
                           next_rebalance(self.as_of)[0])
 
 
@@ -147,8 +158,8 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark)
 
 
-def all_of(site: Any) -> dict[str, System | None]:
-    """{name in the new pages: its inputs} for the three lists; the one app.py loaded is taken as it is."""
+def all_of(site: Any, *names: str) -> dict[str, System | None]:
+    """{name in the new pages: its inputs} for the three lists, or those named; the one app.py loaded is taken as it is."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.ui.views.config_view import DEFAULT_INDICES
 
@@ -157,7 +168,7 @@ def all_of(site: Any) -> dict[str, System | None]:
     ours = tuple(round(w, 6) for w in site.weights) == tuple(round(w / total, 6) for w in DEFAULT_LOOKBACK_WEIGHTS) and \
         list(st.session_state.get("cfg_indices") or DEFAULT_INDICES) == list(DEFAULT_INDICES)
     out: dict[str, System | None] = {}
-    for name, system in LISTS.items():
+    for name, system in ((n, LISTS[n]) for n in names or LISTS):
         if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark)
             continue

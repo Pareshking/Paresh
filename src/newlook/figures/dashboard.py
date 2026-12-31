@@ -9,17 +9,17 @@ Not here yet, and why (each is None; the page says so in its place): lib/past_pr
 """
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from src.core import code_reload, disk_memo
+from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKET, MARKET_NAME = "nifty_total_market", "Nifty Total Market"
@@ -32,14 +32,12 @@ NOT_HELD = {
     "stuck": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
     "slice": "the number of a company's shares by quarter: about 60 KB for the last six quarter ends; the quarterly Screener job",
 }
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "benchmarks.csv", "breadth_history.csv",
+FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv")
 
-_MADE: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_dashboard", {})
-_LOCK = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault("dashboard", threading.Lock())
 
 
 # ── the version of what is read ───────────────────────────────────────────────
@@ -53,8 +51,8 @@ def _stamp(path: Path | None) -> tuple:
 
 
 def _stamps() -> tuple:
-    from src.loaders import app_pack
-    return tuple((name, *_stamp(Path(app_pack.resolve(ROOT / "data" / name)))) for name in FILES)
+    from src.loaders import app_pack, benchmark_store
+    return tuple((p.name, *_stamp(Path(app_pack.resolve(p)))) for p in (benchmark_store.FILE, *(ROOT / "data" / name for name in FILES)))
 
 
 def _long_version() -> str:
@@ -73,14 +71,14 @@ def version() -> str:
     return disk_memo.digest("newlook_dashboard", screener_cache.configured()[1], watched, _stamps(), _long_version(), disk_memo.code_fingerprint())
 
 
+KEPT = Kept("dashboard", version)
+kept = KEPT.ready           # what stands ready before app.py has read its prices (frame.py)
+
+
 def figures(site: Any) -> dict:
-    key = version()
-    with _LOCK:         # two readers at once wait for one count, they do not make two
-        held = _MADE.get("page")
-        if held is None or held[0] != key:
-            held = (key, disk_memo.get("newlook_dashboard", key, lambda: make(site), slot="page"))
-            _MADE["page"] = held
-    return held[1]
+    """`site.show`, when there is one, puts figures before a reader who has none yet: the first list and the market, while the other
+    two lists are read and the past is counted (on a new machine, or after a change of this page's code)."""
+    return KEPT.figures(lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 
 # ── the calendar ──────────────────────────────────────────────────────────────
@@ -187,7 +185,8 @@ def _volume(y: systems.System, lists: dict[str, systems.System]) -> pd.DataFrame
     return out
 
 
-def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
+def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the page from top to bottom
+    """`first`: only the first list, and nothing of the past that takes long to count."""
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
@@ -198,7 +197,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.indices_data import frames
 
-    read = systems.all_of(site)
+    read = systems.all_of(site, *(systems.FIRST if first else ()))
     lists = {k: y for k, y in read.items() if y is not None}
     tm = lists["total_market"]          # without the market's own companies there is no page
     day = tm.as_of
@@ -226,7 +225,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     q = profits.read()
     quarter = profits.quarter_of(q, day)
     growth = profits.growth(q, quarter)
-    inputs = price_to_profit.site_inputs(day, wide.iloc[-1], wide)
+    inputs = price_to_profit.site_inputs(day, bf.last_close(wide, day), wide)
     times = price_to_profit.table([s for s in wide.columns if s in full], inputs)
     by_share = price_to_profit.growth_a_share(list(full), inputs)
     for s, v in by_share.items():
@@ -239,7 +238,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     swing = studies.swings(wide.tail(studies.YEAR + 1)).iloc[-1]
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
-    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None for k in systems.LISTS}
+    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history
@@ -262,6 +261,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             h["ps"] = s in by_share
             why = str(times.at[s, "why_without"]) if s in times.index else ""
             h["why"] = next((v for w, v in WHY_NOT_CLEAR.items() if w in why), None) if h["pe"] is None else None
+            h["loss"] = h["pe"] is None and why.startswith("loss")
         symbols = [h["s"] for h in made["h"]]
         wild = swing.reindex(symbols).dropna()
         range_ = y.ranking["Symbol"].tolist()
@@ -286,7 +286,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices()
-    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach else {}
+    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and not first else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
@@ -298,7 +298,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
         "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)}, "fear": None,
         "ways12": mf.three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
-        "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close},
+        "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
         "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
         "noguide": no_guide(nsdl, health), "invest": mf.day_you_invest(broad), "after": {str(p): mf.after_a_fall(broad, p) for p in (3, 5, 7)},
@@ -370,7 +370,8 @@ def rebuilt(y: systems.System, market: pd.Series) -> dict | None:
 def since_2021(y: systems.System, market: pd.Series, live: bool) -> dict:
     """How far below its record the index stood at each week's end since the rule on past prices begins, and how far the live list below
     its own high since it is live."""
-    deep = lambda s: (s / s.cummax() - 1) * 100  # noqa: E731
+    from src.engine.metrics import drawdown
+    deep = lambda s: drawdown(s) * 100  # noqa: E731
     worst = lambda s: {"pct": bf.number(s.min()), "date": bf.iso(s.idxmin())}  # noqa: E731
     idx = deep(market)["2021-12-01":]
     own = deep(y.series.equity[bf.live_start(y)[0]:]) if live else pd.Series(dtype=float)
@@ -402,7 +403,7 @@ def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFram
                           ("jumpy", lambda: studies.jumpy(px, members)), ("how_many", lambda: studies.how_many(px, members, index))):
             out[name] = ask()
         ends = studies.month_ends(px.index)["2009-12":]
-        ends = ends[(ends.index.month == 12) | (index.reindex(px.index).ffill().reindex(ends).pct_change().shift(-1).to_numpy() <= -.05)]
+        ends = ends[(ends.index.month == 12) | (studies.on_days(index, px.index).reindex(ends).pct_change().shift(-1).to_numpy() <= -.05)]
         best = studies._best(snapshots(px, list(ends), membership=h500))
         out.update(bad_months=studies.bad_months(px, members, index, best), best_two=studies.best_two(px, index, best))
         x = past_prices.one_block(long.loc["2020-09-01":, list(m750.columns)])
