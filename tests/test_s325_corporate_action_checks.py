@@ -266,3 +266,13 @@ def test_the_page_draws_and_configuration_no_longer_reports(offline_market_data)
     shown = " ".join(str(getattr(h, "value", "") or getattr(h.proto, "body", "")) for h in at.main if h is not None)
     assert "Data files" not in shown and "Files the pages read" not in shown
     go(at, "data")
+
+
+def test_a_move_is_stored_fine_enough_to_be_rounded_once():
+    """S351 row 19: S. P. Apparels, 984.00 to 214.05, is -78.2%; stored at four places it read -78.3%."""
+    from src.ui import formats as fmt
+    p = _printed("2026-12-10", 214.05 / 984.0, level=984.0, day_move=1.0)
+    ours = p.copy()
+    ours[ours.index < "2026-12-10"] *= 0.2
+    (row,) = _run({"A": ours}, {"A": p}, [_act("A", "split", "2026-12-10", FACE, 0.2)])
+    assert fmt.pct(row["printed"]) == "−78.2%"

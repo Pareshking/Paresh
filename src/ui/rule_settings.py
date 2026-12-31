@@ -107,7 +107,9 @@ OLD_EXIT_SETS = [n for n, v in PRESETS.items() if n != OLD_SET and PRESETS[OLD_S
 
 def set_label(name: str) -> str:
     """A set's name as shown: short, so the row of sets fits at 1,400 px."""
-    return {"Loose exits + skip 5 days": "Loose exits + skip 5"}.get(name, name)
+    # "Recommendation" is the record's own name for that book; no page presents a rule as one (owner decision F,
+    # 21 Nov 2026), and the Backtest calls it "30 holdings" (S351 row 18).
+    return {"Loose exits + skip 5 days": "Loose exits + skip 5", "Recommendation": "30 holdings"}.get(name, name)
 
 
 def sets_help() -> str:

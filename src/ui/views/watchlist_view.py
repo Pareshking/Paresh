@@ -249,8 +249,7 @@ def _lines_section(matched: pd.DataFrame, prices, plan, ln, n_ranked: int) -> No
     emit(['<section class="dh-sec">', kit.kick("Against the book's lines"),
            f'<h2 class="dh-h2">{e(wl.lines_heading(table, plan, ln))}</h2>',
            f'<p class="dh-note">Your stocks in rank order, grouped by where they sit against the book\'s lines: '
-           f'it buys the top {ln.buy} qualified and keeps a holding while it is in the top {ln.keep}'
-           + (".</p>" if ln.exit_ema == 50 else f" and above its {ln.exit_ema}D EMA.</p>"),
+           f'it buys the top {ln.buy} qualified and keeps a holding {wl.keep_rule(ln.keep, ln.high_gap, ln.exit_ema)}.</p>',
            "</section>"])
     render_screener_table(table, prices, "Watchlist", groups=heads, plan_label=plan_label)
     d3, d1 = month_ago(prices, 3), month_ago(prices, 1)
