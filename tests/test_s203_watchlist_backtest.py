@@ -220,7 +220,8 @@ def _lines_doc(monkeypatch, plan):
 def test_wl_lines_3(monkeypatch):
     doc = _lines_doc(monkeypatch, None)
     assert ("Your stocks in rank order, grouped by where they sit against the book's lines: it buys the top 20 "
-            "qualified and keeps a holding while it is in the top 40.") in _notes(doc)
+            "qualified and keeps a holding while it is in the top 40, not more than 20% below its 52-week high, and not "
+            "below its 50D EMA.") in _notes(doc)                                                           # S351 row 16
 
 
 @pytest.mark.parametrize("has_plan", [True, False])
@@ -264,7 +265,7 @@ def test_wl_place_1(q, held, ema, high, want):
 def test_wl_grp_1():
     assert [wl.group_heading(k, LN) for k in wl.ORDER] == [
         ("Top 20 qualified", "the book buys from these"), ("21st to 40th qualified", "kept if held, not bought"),
-        ("Qualified, past the 40th", "a holding here is sold"), ("Fails a filter", "not bought; a holding is sold")]
+        ("Qualified, past the 40th", "a holding here is sold"), ("Fails a filter", "not bought; a holding is sold only past one of the three lines")]
 
 
 def _nr_ranking():
@@ -423,7 +424,8 @@ def test_bt_tested_1():
     assert _clean(bv.tested_line(S, h)) == (
         "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 90 · rebalanced monthly, ranked "
         "on the month’s second-last close, bought at its last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · "
-        "sell below its 200D EMA · six-monthly reset, winners run to 15% · 30 bps a round trip")
+        "sell below its 200D EMA · sell beyond 20% below its 52-week high · six-monthly reset, winners run to 15% · "   # S351 row 21
+        "30 bps a round trip")
 
 
 @pytest.mark.parametrize("sm, want", [

@@ -81,7 +81,8 @@ def test_sc_head_2(system):
     # The list's name only where it is not the count itself (owner, 28 Nov 2026: "Drop the repeat").
     who = "The 750 stocks, ranked by momentum" if uni == "750" else f"The 750 stocks of the {uni}, ranked by momentum"
     want = (f"{who} at the 20 Nov close. "
-            f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP}.")
+            f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP}, not more than 20% "
+            "below its 52-week high, and not below its 50D EMA.")                                          # S351 row 16
     assert _clean(rv.screener_lede(df, PX, uni)) == want
     assert rv.screener_lede(df, None, uni).startswith(f"{who}. ")   # no date
 
@@ -90,7 +91,9 @@ def test_sc_head_2_follows_the_config(monkeypatch):
     monkeypatch.setitem(CFG, "top_n", 25)
     from src.ui import sell_rules
     monkeypatch.setattr(sell_rules, "live_config_at", lambda check: {**CFG, "buffer_n": 45})
-    assert rv.screener_lede(_ranks(3, 3), None).endswith("buys the top 25 qualified and keeps a holding while it is in the top 45.")
+    assert rv.screener_lede(_ranks(3, 3), None).endswith(
+        "buys the top 25 qualified and keeps a holding while it is in the top 45, not more than 20% below its 52-week "
+        "high, and not below its 50D EMA.")
 
 
 def _chip(n_pass: int) -> list[str]:
@@ -110,7 +113,8 @@ def test_sc_key_1():
     key = _clean(rv._KEY_HTML.split("</style>")[1].format(when="on 20 Aug and 20 Oct", **rv._key_numbers(PX)))
     assert f"Qualified: above the 50D EMA and within {GAP}% of the 52-week high." in key
     assert "Rank before: the rank among the ranked stocks on 20 Aug and 20 Oct, the dates the Dashboard's rank trail uses." in key
-    assert f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP}, above its 50D EMA" in key   # PX ends before the change
+    assert (f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP}, not more than "
+            f"{GAP}% below its 52-week high, and not below its 50D EMA; a holding") in key   # PX ends before the change
     assert (f"Big movers: rank moved {rv.BIG_MOVE_PLACES} places or more since 20 Oct. Volume spike: today's volume "
             f"{VOLUME_SPIKE:g} times its {VOLUME_WINDOW}-day average or more.") in key
     assert "places or more in a month." in rv._KEY_HTML.format(when="x", **rv._key_numbers())   # no prices

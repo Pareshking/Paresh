@@ -25,6 +25,7 @@ from src.ui.components import (
     to_bool_mask,
 )
 from src.ui import page_kit as kit
+from src.ui import watchlist_lines as wl
 from src.ui.industry_names import short_industry
 from src.ui.views.stock_view import render_stock_view
 from src.engine.breadth import new_extreme_counts
@@ -919,8 +920,8 @@ def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, univers
     # ranked stocks of the 750"); a list named in words, or a count short of the list's number, keeps it.
     who = (f"The {n:,} stocks, ranked by momentum" if universe.isdigit() and int(universe) == n
            else f"The {n:,} stocks of the {universe}, ranked by momentum")
-    return (f"{who}{when}. The book buys the top {buy} "
-            f"qualified and keeps a holding while it is in the top {keep}.")
+    ln = wl.lines(as_of=None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
+    return f"{who}{when}. The book buys the top {buy} qualified and keeps a holding {wl.keep_rule(keep, ln.high_gap, ln.exit_ema)}."
 
 
 def screener_universe(system: str | None = None) -> str:
@@ -948,8 +949,8 @@ _KEY_BODY = (
     "and the filter columns show ✗ and by how much, or it has no close that day (⏸ under Price gap).</p>"
     "<p><b>Rank before:</b> the rank among the ranked stocks {when}, the dates the Dashboard's rank trail "
     "uses. Past figures are grey; a click on a column heading sorts every stock.</p>"
-    "<p><b>Held:</b> in the model book.{held_note} The book buys the top {buy} qualified and keeps a holding while "
-    "it is in the top {keep}, above its {exit}D EMA and within {gap} of the high; a holding the book keeps has a qualified "
+    "<p><b>Held:</b> in the model book.{held_note} The book buys the top {buy} qualified and keeps a holding {rule}; "
+    "a holding the book keeps has a qualified "
     "place even when it is no longer one to buy. In rank order the two rows where those places fall are named.</p>"
     "<p><b>Big movers:</b> rank moved {big} places or more {since}. <b>Volume spike:</b> today's volume "
     "{spike} times its {vwin}-day average or more.</p>"
@@ -969,6 +970,7 @@ def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     from src.ui.sell_rules import config_at_next_check, exit_ema
     cfg = config_at_next_check(None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
     return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"], "exit": exit_ema(cfg),
+            "rule": wl.keep_rule(cfg["buffer_n"], round((1 - cfg["high_pct"]) * 100), exit_ema(cfg)),
             "big": BIG_MOVE_PLACES, "spike": f"{VOLUME_SPIKE:g}", "vwin": VOLUME_WINDOW,
             "since": "in a month" if d1 is None else f"since {_day(d1)}", "held_note": ""}
 

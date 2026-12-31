@@ -371,14 +371,28 @@ def ranked_counts(rank_df) -> str:
 
     n = 0 if rank_df is None else len(rank_df)
     gaps = gap_count(rank_df) if rank_df is not None else 0
-    col = rank_df.get("Short History") if rank_df is not None else None
-    short = 0 if col is None else int((col == "Yes").sum())
+    short = short_history_count(rank_df)
     old = carried_count(rank_df)
     # Ranked on an earlier close (⏸): said only when there is one, so the approved sentence reads as it did on
     # every other day (S272, owner 4 Dec 2026: "Mark + count").
     old_part = f"{old:,} on an old close, " if old else ""
     return (f"{n:,} stock{'' if n == 1 else 's'} ranked; {gaps:,} with a price gap, {old_part}"
             f"{short:,} with a short history.")
+
+
+def short_history_count(rank_df) -> int:
+    """Stocks scored on fewer than all the score's periods, or with too few closes for a 52-week high. The count asked
+    only the second and read 0 where 17 of the 750 were scored on three or four of five (S351 row 17)."""
+    from src.core.config import MOMENTUM_MONTHS
+
+    if rank_df is None or not len(rank_df):
+        return 0
+    short = rank_df.index == None   # noqa: E711  all False, the frame's length
+    if rank_df.get("Short History") is not None:
+        short = short | (rank_df["Short History"] == "Yes").to_numpy()
+    if rank_df.get("Horizons Scored") is not None:
+        short = short | (rank_df["Horizons Scored"] < len(MOMENTUM_MONTHS)).to_numpy()
+    return int(short.sum())
 
 
 def carried_count(rank_df) -> int:

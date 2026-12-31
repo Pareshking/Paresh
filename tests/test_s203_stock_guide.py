@@ -154,7 +154,7 @@ def test_st_rank_1_fails(kw, fails, system):
 def test_st_rank_2():
     note = ("A past rank is how today’s rule ranks the stock on that day, read on the last session on or before the "
             "date. The qualified are the stocks that pass both filters; the book buys the top 20 of them and keeps a "
-            "holding while it is in the top 40.")
+            "holding while it is in the top 40, not more than 20% below its 52-week high, and not below its 50D EMA.")
     assert _clean(sl.rank_note(_row(), UNIS["750"], LN)) == note + " Its score is 1.973, with all five horizons scored."
     assert _clean(sl.rank_note(_row(**{"Horizons Scored": 3}), UNIS["750"], LN)) == \
         note + " Its score is 1.973, with 3 of the five horizons scored."
