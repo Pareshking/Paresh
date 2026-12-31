@@ -1,35 +1,8 @@
-/* ---------- words, dates, numbers ---------- */
 const D=FIGURES.data;
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const dt=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
-const iso=d=>d.toISOString().slice(0,10);
-const day=(s,o={})=>{const d=dt(s);return (o.wd?WD[d.getUTCDay()].slice(0,3)+' ':'')+d.getUTCDate()+'\u00a0'+MON[d.getUTCMonth()].slice(0,3)+(o.y?'\u00a0'+d.getUTCFullYear():'')};
-const longDay=s=>dt(s).getUTCDate()+'\u00a0'+MON[dt(s).getUTCMonth()];
-const wday=s=>WD[dt(s).getUTCDay()];
-const NA='\u2013';
-const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(p)+'%';
-const un=(v,p=1)=>v==null?NA:Math.abs(v).toFixed(p)+'%';
-const pt=v=>Math.abs(v).toFixed(1);
-const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
-const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 /* under ten lakh rupees a day the sum is said in lakh: a few shares trade no more */
 const cr=v=>v<.1?`\u20B9${Math.round(v*100)}\u00a0lakh`:'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
-const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
-const phone=matchMedia('(max-width:47.99em)');
-/* two forms of a line that changes with a question stand in one place, one of them unseen: nothing below them moves */
-const turns=(host,a,on)=>{host.innerHTML=a.map((t,i)=>`<div${i===on?'':' class="off" aria-hidden="true"'}>${t}</div>`).join('')};
-const sure=(k,t)=>put(k,t?`<b>How sure?</b> ${t}`:'');
-const touch=matchMedia('(hover:none)').matches,POINT=touch?'Touch':'Point at';
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 /* what the site cannot count yet stands in its own place under these words, never left out in silence */
 const LATER='<span class="later">Not here yet:</span> ';
-const put=(n,h)=>$$(`[data-t="${n}"]`).forEach(e=>{e.innerHTML=h;e.toggleAttribute('hidden',!h)});
 /* one definition for each figure: every place that prints one names it, and check.js fails when two places differ */
 const f1=(key,text)=>`<span data-f="${key}">${text}</span>`;
 
@@ -76,73 +49,7 @@ const r1=v=>+v.toFixed(1);
 const gapOf=(a,b)=>r1(r1(a)-r1(b));
 const versus=(a,b)=>{const g=gapOf(a,b),w=Math.abs(g)>10?'far ':'';return Math.abs(g)<=1?'level with':g>0?w+'ahead of':w+'behind'};
 
-/* ---------- chart frame: SVG sized to its box, a fixed line of figures above it, a native slider to read it, its figures as a table ----------
-   o.n points read along x; with o.near the pointer picks the nearest of g.pts instead */
-const NS='http://www.w3.org/2000/svg';
-function frame(host,o){
-  host.replaceChildren();
-  let rd=null;if(o.n){rd=el('p','rd num');rd.setAttribute('aria-hidden','true');host.append(rd)}
-  const box=el('div','plot');host.append(box);
-  const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label',o.label);box.append(svg);
-  let g=null,rng=null,keep=null;
-  const paint=()=>{const w=Math.floor(box.clientWidth);if(w<180)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
-    if(rng){if(o.near)Object.assign(rng.style,{left:0,width:'100%',top:(g.top||0)+'px',height:((g.bot||g.h)-(g.top||0))+'px'});
-      else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:a+'px',width:Math.max(1,b-a)+'px',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
-  if(o.n){
-    const words=t=>t.h+': '+t.r.map(r=>r[2]+' '+r[1]).join(', ');
-    const bits=t=>[el('b','',t.h),...t.r.map(([c,v,n,k])=>{const s=el('span');if(c){const m=el('i',k||'');m.style.background=c;s.append(m)}s.append(el('strong','',v),document.createTextNode(' '+n));return s})];
-    const line=i=>{const t=i<0?o.rest:o.tip(i);rd.replaceChildren(...bits(t));return words(t)};
-    /* room for the longest reading is kept from the start, so the picture never moves under a finger: every reading is laid out once, unseen, and the tallest counts */
-    keep=()=>{[0,1,2].forEach(k=>rd.style.removeProperty('--w'+k));const all=el('div','rd-all');all.setAttribute('aria-hidden','true');const lay=t=>{const q=el('p','rd num');q.append(...bits(t));all.append(q)};for(let i=o.rest?-1:0;i<o.n;i++)lay(i<0?o.rest:o.tip(i));(o.also||[]).forEach(lay);host.append(all);
-      const cs=getComputedStyle(rd);all.style.inlineSize=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+'px';
-      const col=[0,0,0];all.childNodes.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
-      col.forEach((v,k)=>[all,rd].forEach(e=>e.style.setProperty('--w'+k,Math.min(v,all.clientWidth)+'px')));
-      let h=0;all.childNodes.forEach(q=>h=Math.max(h,q.getBoundingClientRect().height));all.remove();rd.style.minBlockSize=Math.ceil(h+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px'};
-    const home=o.rest?-1:o.n-1;
-    rng=el('input','scrub');Object.assign(rng,{type:'range',min:0,max:o.n-1,step:1,value:o.rest?0:o.n-1});rng.setAttribute('aria-label',o.read||'Read the chart point by point');box.append(rng);
-    const show=i=>{i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
-    const at=e=>{const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
-      const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,R=[...new Set(g.pts.map(p=>Math.round(p[1])))].sort((a,b)=>a-b),k=R.every((v,i)=>!i||v-R[i-1]>19)?1e-6:1;/* rows under one another: the height says which, sideways only parts the marks of one row */let m=0,d=1e9;g.pts.forEach((p,i)=>{const q=k*(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;m=i}});return m%o.n};
-    rng.addEventListener('pointermove',e=>show(at(e)));rng.addEventListener('pointerdown',e=>{const i=at(e);show(i);if(o.near)requestAnimationFrame(()=>show(i))});
-    rng.addEventListener('input',e=>{if(!(o.near&&rng.matches(':active')))show(+rng.value)});rng.addEventListener('focus',()=>{if(rng.matches(':focus-visible'))show(+rng.value)});
-    const off=()=>{box.classList.remove('live');line(home)};
-    rng.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!rng.matches(':focus-visible'))off()});rng.addEventListener('blur',off);
-    rng.addEventListener('keydown',e=>{if(e.key==='Escape')off()});
-    rng.setAttribute('aria-valuetext',line(home));
-  }
-  paint();keep?.();if(keep&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>host.contains(rd)&&keep());let last=box.clientWidth;
-  if(host._ro)host._ro.disconnect();
-  host._ro=new ResizeObserver(()=>{if(box.clientWidth!==last){last=box.clientWidth;box.classList.remove('live');paint();keep?.()}});host._ro.observe(box);
-  host._paint=paint;
-  under(host,o);
-}
-let uid=0;
-function under(host,o){
-  if(!o.how&&!o.cap&&!o.table&&!o.turns)return;
-  const u=el('div','under');if(o.turns){const t=el('div','turns');turns(t,o.turns,o.on);u.append(t)}
-  if(o.how)u.innerHTML=howto(o.how);else if(o.cap)u.innerHTML=capt(o.cap);
-  if(o.table){const b=el('button','figs','Figures'),t=folded(o.table,o.label);t.id='fig'+(++uid);t.hidden=true;b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',t.id);b.setAttribute('aria-label','Figures behind this picture');
-    b.addEventListener('click',()=>{t.hidden=!t.hidden;b.setAttribute('aria-expanded',!t.hidden);if(!t.firstChild)t.fill()});u.append(b,t)}
-  host.append(u);
-}
-function folded(t0,label){
-  const wr=el('div','scroll');wr.tabIndex=0;wr.setAttribute('role','region');wr.setAttribute('aria-label','Figures: '+label.split(/[.:]/)[0]);
-  wr.fill=()=>{const t=el('table'),hd=el('tr');t0.head.forEach(h=>{const c=el('th','',h);c.scope='col';hd.append(c)});const th=el('thead');th.append(hd);t.append(th);
-    const tb=el('tbody');t0.rows.forEach(r=>{const tr=el('tr');r.forEach((v,i)=>{const c=el(i?'td':'th','',v);if(!i)c.scope='row';tr.append(c)});tb.append(tr)});t.append(tb);wr.append(t)};
-  return wr;
-}
-const pathOf=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
-const T=(x,y,t,c='',a='start',s='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${c}" text-anchor="${a}" ${s}>${t}</text>`;
-const H=(x1,x2,y,c='grid')=>`<line x1="${x1}" x2="${x2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="${c}"/>`;
-const VL=(x,y1,y2,s='stroke:var(--ink);stroke-width:1')=>`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y1.toFixed(1)}" y2="${y2.toFixed(1)}" style="${s}"/>`;
-const dot=(x,y,c,r=5)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" style="fill:${c};stroke:var(--bg);stroke-width:2"/>`;
-/* a line's end or reading point: a small upright bar, because a round dot is always one share */
-const tip=(x,y,c)=>`<rect x="${(x-2.5).toFixed(1)}" y="${(y-7).toFixed(1)}" width="5" height="14" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:2;paint-order:stroke"/>`;
 const bar=(x,y,w,h,c,cls='')=>{const r=Math.min(3.5,Math.abs(w)/2),s=w<0?-1:1;return `<path ${cls} d="M${x.toFixed(1)} ${y.toFixed(1)}h${(w-s*r).toFixed(1)}q${s*r} 0 ${s*r} ${r}v${(h-2*r).toFixed(1)}q0 ${r} ${-s*r} ${r}h${(-(w-s*r)).toFixed(1)}z" style="fill:${c}"/>`};
-/* a share the reader ticked is ringed wherever the 20 are drawn */
-const ring=(s,x,y,r)=>`<circle class="mine${mine.has(s)?' on':''}" data-mine="${s}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
-/* a name that must be readable over lines and dots */
-const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;stroke-linejoin:round`;
 const PAT=`<defs><pattern id="hatm" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="7" style="fill:var(--mkt)"/></pattern><pattern id="haty" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="7" style="fill:var(--yours)"/></pattern></defs>`;
 
 /* ---------- which list ---------- */
@@ -156,16 +63,6 @@ for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{readin
   /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
   const n=L.index;L.ix=n===MKT?{n,s:'The market',p:'Market',w:'the market'}:{n,s:n.replace('Nifty ',''),p:n.replace(/^Nifty | \d+$/g,''),w:'its index',own:1}}
 const KEYS=Object.keys(LISTS);
-let mine=new Set(JSON.parse(store.get('mine')||'[]'));
-/* as in theme.js: the one list of the reader's shares, and the Watchlist's rows beside it; a share's own page */
-const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}if(!Array.isArray(w)){if(!mine.size)return;w=[]}
-  w.forEach(x=>{x.h=mine.has(x.c)});mine.forEach(c=>{if(!w.some(x=>x.c===c))w.push({c,h:true,d:on})});store.set('watch',JSON.stringify(w))};
-const toShare=c=>'stock?stock='+encodeURIComponent(c);
-/* ---------- Back ----------
-   a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
-addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
-addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
-
 /* ================= today: where the list stands, must anything be done, when ================= */
 let first=true;
 /* the same list on another page: list= for the new pages, sys= for the ones still in today's form; the Total Market opens by itself */
@@ -882,35 +779,14 @@ function render(){
 /* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one read last */
 const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000'}[k]));
 {const k=named(P0.get('list'))||named(P0.get('sys'))||named(store.get('list'));if(k){cur=k;$(`input[name=list][value=${k}]`).checked=true}}
-/* one navigation list: in a row where it fits, behind a button where it does not */
-const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;
-function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
-  /* the part of the header that scrolls away; what is left is the choice of list */
-  document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}
-/* what is folded on the phone stands open on a larger screen; there its heading replaces the line to tap */
-const folds=$$('details.rest,details.look'),wideNow=()=>{const w=!phone.matches;folds.forEach(d=>{d.open=w;const s=$('summary',d);w?s.setAttribute('tabindex','-1'):s.removeAttribute('tabindex')});
-  /* one heading, two places: above the fall on the phone, under it on the computer */
-  $(w?'#slot-wide':'#slot-phone').append($('#fall-words'))};
-wideNow();render();fit();new ResizeObserver(fit).observe(hdr);document.fonts.ready.then(()=>{hw=0;fit()});
-/* nothing moves under a finger: what stands in the middle of the screen stays there when a list, a question or an order changes */
-let quiet=0;
-const still=fn=>{const mid=innerHeight*.45;let a=null,d0=1e9;if(scrollY>40)$$('figure.viz,.fall,#res,#know,#rows,#c-usual,#c-ways,.part>h2,.part>.one,.hero>div').forEach(e=>{const r=e.getBoundingClientRect();if(r.height<2)return;const d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<d0){d0=d;a=e}});
-  const t=a?.getBoundingClientRect().top;fn();if(!a)return;const n=a.getBoundingClientRect();if(n.height>1&&Math.abs(n.top-t)>.5){quiet=performance.now()+300;scrollBy({top:n.top-t,behavior:'instant'})}};
-const change=(fn,say)=>{const run=()=>{still(fn);$('#say').textContent=say};if(document.startViewTransition&&!calm.matches){const t=document.startViewTransition(run);[t.ready,t.finished].forEach(q=>q.catch(()=>{}))}else run()};
+/* what is folded on the phone stands open on a larger screen. One heading, two places: above the fall on the phone, under it on the computer */
+const wideNow=folds(w=>$(w?'#slot-wide':'#slot-phone').append($('#fall-words')));
+holds('.fall,#res,#know,#rows,#c-usual,#c-ways,.hero>div');
+wideNow();render();header();
 $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;store.set('list',cur);beadAt=null;change(render,`Now showing the ${LISTS[cur].mid||LISTS[cur].name} list`)}));
 $$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true)}));
 $$('input[name=order]').forEach(i=>i.addEventListener('change',()=>{order=i.value;rows(cur,LISTS[cur],true);$('#say').textContent=order==='room'?'Rows in order of least room':'Rows in order of the change this month'}));
 $('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top,row1=()=>$('#rows .row[data-s]').getBoundingClientRect().top,r0=row1();if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);/* opened, the choice of order appears above the rows: the rows stay where they were. Shut, the button does */quiet=performance.now()+300;scrollBy({top:all20?row1()-r0:b.getBoundingClientRect().top-t,behavior:'instant'})});
 phone.addEventListener('change',()=>{wideNow();render()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#ages"]');if(a)$('#ages').open=true});
-addEventListener('beforeprint',()=>folds.forEach(d=>d.open=true));
-/* phone: the choice of list leaves with the page and comes back, as a slim bar, as soon as the reader scrolls up */
-let lastY=scrollY,ran=0;addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
-const links=$$('.stops a'),spots=[['today','#today'],['list','#list'],['market','#market'],['market','.deep']];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{const on=a.hash==='#'+e.target.dataset.stop;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -54% 0px'});
-spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
-/* the tabs and the slim bar take the colour of the part they lie on */
-const parts=[...$$('.zone'),$('.foot')].filter(Boolean),tone=e=>e.matches('.deep')?'deep':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1';
-[[$('.stops'),'-96% 0px -3% 0px'],[hdr,'-3% 0px -96% 0px']].forEach(([bar,m])=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.dataset.on=tone(e.target)}),{rootMargin:m});parts.forEach(p=>o.observe(p))});
-/* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
-addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0])},{passive:true});
+slimBar();tabs([['market','.deep']]);
