@@ -88,11 +88,11 @@ def file_rows() -> list[list]:
 
 def lists_read() -> dict:
     """When the exchange's lists were last read, Indian time, and whether the last try failed; the codes in its list of the Total Market."""
-    from src.ui.views.config_view import _sync_time_ist
+    from src.ui.views.config_view import sync_time_ist
     out: dict[str, Any] = {"at": None, "failed": None, "codes": []}
     try:
         meta = json.loads(version.held("indices_sync_meta.json").read_text(encoding="utf-8"))
-        at, tried = (_sync_time_ist(meta.get(a), meta.get(b)) for a, b in (("timestamp", "last_synced"), ("last_attempt_timestamp", "last_attempt")))
+        at, tried = (sync_time_ist(meta.get(a), meta.get(b)) for a, b in (("timestamp", "last_synced"), ("last_attempt_timestamp", "last_attempt")))
         out["at"] = None if at is None else f"{at:%Y-%m-%dT%H:%M}"
         out["failed"] = f"{tried:%Y-%m-%dT%H:%M}" if meta.get("last_attempt_ok") is False and tried is not None else None
         out["codes"] = pd.read_csv(version.held("indices/ind_niftytotalmarket_list.csv"))["Symbol"].astype(str).str.strip().tolist()
