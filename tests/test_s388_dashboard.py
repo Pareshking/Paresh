@@ -40,11 +40,11 @@ def test_new_prices_a_new_file_or_new_code_make_the_figures_anew(monkeypatch, tm
     monkeypatch.setattr(screener_cache, "configured", lambda: (None, now["store"]))
     monkeypatch.setattr(shared_prices, "watched_files", lambda: {"prices": f})
     monkeypatch.setattr(disk_memo, "code_fingerprint", lambda *a: now["code"])
-    seen = [dashboard.version(), dashboard.version()]
+    seen = [dashboard.KEPT.version(), dashboard.KEPT.version()]
     assert seen[0] == seen[1]
     for change in (lambda: now.update(store="r2"), lambda: f.write_text("ab"), lambda: now.update(code="c2")):
         change()
-        seen.append(dashboard.version())
+        seen.append(dashboard.KEPT.version())
     assert len(set(seen)) == 4
 
 

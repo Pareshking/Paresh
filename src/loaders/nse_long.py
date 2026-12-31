@@ -209,6 +209,61 @@ def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
         return _stale(path, name)
 
 
+# published(): (time of the last question, the answer). The closes alone; load() and load_columns() ask each time, as before.
+PUBLISHED_RECHECK_S = 600
+_PUBLISHED: dict[str, tuple[float, str | None]] = {}
+
+
+def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> str | None:
+    """The revision of the closes that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
+    copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S,.
+    For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
+    path = Path(cache) / CLOSE_FILE
+    key, now = str(path), time.monotonic()
+    asked = _PUBLISHED.get(key)
+    if asked is not None and now - asked[0] < PUBLISHED_RECHECK_S:
+        return asked[1]
+    found = _named_on_r2() or _named_by_release(base) or _held_revision(path)
+    _PUBLISHED[key] = (now, found)
+    return found
+
+
+def _as_published(base: str, cache: Path) -> Path | None:
+    """The closes on disk while they are the revision published() named; None when they are not, or no copy is here."""
+    path = cache / CLOSE_FILE
+    named = published(base, cache)
+    return path if named and _held_revision(path) == named else None
+
+
+def _named_on_r2() -> str | None:
+    try:
+        from r2.consumers import r2_streamlit
+        from src.loaders.app_source import r2_config
+
+        config = r2_config() if r2_streamlit.enabled() else None
+        if config is None:
+            return None
+        from src.storage.r2 import R2Archive
+        from src.storage.reader import R2DatasetReader
+
+        return f"r2:{R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE]).revision_sha256}"
+    except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
+        logger.info("Long NSE file: its revision on R2 not read (%s).", type(exc).__name__)
+        return None
+
+
+def _named_by_release(base: str) -> str | None:
+    try:
+        probe = requests.get(f"{base}/{CLOSE_FILE}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
+        try:
+            etag = probe.headers.get("ETag", "").strip() if probe.status_code in (200, 206) else ""
+        finally:
+            probe.close()
+        return f"release:{etag}" if etag else None
+    except Exception:  # noqa: BLE001  the copy on disk is what a page would read then
+        return None
+
+
 def load(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, *,
          with_value: bool = True) -> tuple[pd.DataFrame, pd.DataFrame | None, dict] | None:
     """(adjusted closes, traded value in Rs Cr, build report), or None if unavailable.
@@ -244,19 +299,21 @@ def load(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, *,
 
 
 def load_columns(columns, base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR,
-                 start: str | pd.Timestamp | None = None) -> pd.DataFrame | None:
+                 start: str | pd.Timestamp | None = None, lately: bool = False) -> pd.DataFrame | None:
     """The adjusted closes of `columns` only (those the file has), from `start`, or None.
 
     For the pages that read history a year or more back (S193 B: Market, Sectors,
     a stock's chart): reading the columns asked for keeps the whole file (~29 MB
     in memory) out of a page that needs one stock or one universe. Same file and
-    revision rules as load(); never raises.
+    revision rules as load(); never raises. `lately`: what published() was told in
+    the last ten minutes will do, for a page that is made for one share after another
+    (the question took 0.3 of its 0.45 s; S393).
     """
     wanted = list(dict.fromkeys(str(c) for c in columns))
     if not wanted:
         return None
     cache = Path(cache)
-    path, _ = _from_r2(CLOSE_FILE, cache)
+    path = (_as_published(base, cache) if lately else None) or _from_r2(CLOSE_FILE, cache)[0]
     path = path or _fetch(CLOSE_FILE, base, cache, try_r2=False)
     if path is None:
         return None

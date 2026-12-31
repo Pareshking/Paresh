@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core.logger import logger
+from src.engine import compute_gate
 from src.newlook import pages
 
 PARTS = 64
@@ -89,17 +90,22 @@ def there(data: dict) -> bool:
     named = [t for t in (data.get("_with") or {}).values() if isinstance(t, str)]
     at = (data.get("_each") or {}).get("at")
     named += [f"{at}/{i}.bin" for i in range(PARTS)] if at else []
-    return all((pages.STATIC / n.removeprefix(pages.URL + "/")).is_file() for n in named)
+    return all((_made() / n.removeprefix(f"{pages.URL}/made/")).is_file() for n in named)
 
 
 def figures(kept: Any, make: Any, first: Any = None, show: Any = None) -> dict:
     """A page's kept figures (lib/kept.py) with their files; made again when a file is gone. `first`, `show`: as there, a part made sooner."""
     held = kept.figures(make, first, show)
     if not there(held):
-        make()              # the same figures write the same files
+        kept.files_again()
+    if not there(held):
+        with compute_gate.turn("New look: the files of a page"):
+            make()          # the same figures write the same files
     return held
 
 
 def ready(kept: Any) -> tuple[dict, bool] | None:
     held = kept.ready()
+    if held is not None and not there(held[0]):
+        kept.files_again()
     return held if held is not None and there(held[0]) else None

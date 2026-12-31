@@ -44,8 +44,7 @@ NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "m
 
 
 def _version() -> str:
-    from src.loaders import benchmark_store
-    return version.of("market", FILES, version.stamp(benchmark_store.FILE))
+    return version.of("market", FILES)
 
 
 KEPT = Kept("market", _version)
