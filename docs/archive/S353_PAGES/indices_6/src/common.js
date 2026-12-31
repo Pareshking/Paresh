@@ -8,7 +8,7 @@ const MK='var(--mkt)',MP='var(--mktp)',ML='var(--mktl)',INK='var(--ink)',I2='var
 const p0=(v,u='')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=(v,u='')=>v==null?NA:(Math.abs(v)<.05?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(1)+u;
 /* a figure of a table that fits a phone without its sign: the head says percent there */
 const pu=v=>v==null?NA:p1(v)+'<span class="u">%</span>',lu=v=>v!=null&&Math.abs(v)<.1?'level':pu(v);
-const lev=v=>v!=null&&Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>v==null?NA:v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lev=v=>v!=null&&Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>v==null?NA:inIN(v,d);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 /* a line kept as text by data.py: two letters a value, two spaces a gap */
 const AB=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!'"\\<&'.includes(c)).slice(0,90).join('');
@@ -33,13 +33,15 @@ const ticks=(days,marks,x,bot,y,fit=1e9)=>marks.map(([d,t])=>{const i=days.findI
 const marksOf=days=>{const a=days[0],z=days.at(-1),ys=+z.slice(0,4)-a.slice(0,4),n=(ys*12)+(+z.slice(5,7))-a.slice(5,7);if(n>=24){const st=ys>8?2:1,o=[];for(let y=+z.slice(0,4)-(st>1?z.slice(0,4)%2:0);y>=+a.slice(0,4);y-=st)o.unshift([String(y),String(y)]);return o}
   const st=n>6?3:1,o=[];for(let q=0;q<=n;q++){const m=(+a.slice(5,7)-1+q)%12,y=+a.slice(0,4)+Math.floor((+a.slice(5,7)-1+q)/12);if(m%st===0)o.push([`${y}-${String(m+1).padStart(2,'0')}`,m===0&&n>12?String(y):MON[m].slice(0,3)])}return o};
 /* a small picture in a row, drawn to its own width and again when that changes */
-const pic=(host,h,draw)=>{const go=()=>{const w=Math.floor(host.clientWidth);if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go=go;go()};
-let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;$$('.pc').forEach(e=>e._go?.())}});document.fonts.ready.then(()=>$$('.pc').forEach(e=>e._go?.()));
+/* several at once: all widths are read first, then all are drawn, so the page is laid out once and not once a row; a picture whose width has not changed is not drawn again */
+const picAll=a=>{const W=a.map(([host])=>Math.floor(host.clientWidth));a.forEach(([host,h,draw],i)=>{host._w=null;host._go=w=>{if(w===host._w)return;host._w=w;if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go(W[i])})},pic=(host,h,draw)=>picAll([[host,h,draw]]);
+const picsAgain=()=>{const a=$$('.pc').filter(e=>e._go),W=a.map(e=>Math.floor(e.clientWidth));a.forEach((e,i)=>e._go(W[i]))};
+let lw=0;QUEUE.do($('#bar'),()=>{lw=innerWidth});addEventListener('resize',()=>{if(lw&&innerWidth!==lw){lw=innerWidth;picsAgain()}});document.fonts.ready.then(picsAgain);
 /* a row that opens into its own answer, drawn the first time it is opened. head: the line's own HTML */
 function row(k,head,inside,cls=''){const d=el('details','it '+cls);d.dataset.k=k;d.innerHTML=`<summary>${head}</summary><div class="in"></div>`;d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;part($('.in',d),()=>inside($('.in',d),k))}});return d}
 const facts=rows=>`<dl class="fx">${rows.filter(Boolean).map(([a,b,c])=>`<div><dt>${a}</dt><dd><b>${b}</b>${c?`<span class="vh">; </span><span class="sub">${c}</span>`:''}</dd></div>`).join('')}</dl>`;
 /* each part stands alone: without its figures it says so, and everything else is drawn */
-const part=(id,fn)=>{try{fn()}catch(e){const f=typeof id==='string'?$('#'+id):id;if(f)f.innerHTML='<p class="fine"><b>This part is missing:</b> its figures did not come in with today’s prices.</p>'}};
+const part=(id,fn)=>QUEUE.guard(fn,()=>{const f=typeof id==='string'?$('#'+id):id;if(f)f.innerHTML='<p class="fine"><b>This part is missing:</b> its figures did not come in with today’s prices.</p>'});
 /* a picture inside a fold is drawn when the fold is first opened */
 const late=(id,fn)=>{const f=$('#'+id),d=f.closest('details');const go=()=>{if(!d.dataset['d'+id.replace(/-/g,'')]){d.dataset['d'+id.replace(/-/g,'')]=1;part(id,()=>fn(f))}};d.addEventListener('toggle',()=>d.open&&go());if(d.open)go()};
 /* one picture for a line of closes over twelve months: price in words, the change since the first day */

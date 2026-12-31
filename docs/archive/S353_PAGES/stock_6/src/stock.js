@@ -3,9 +3,9 @@ const U=new URLSearchParams(location.search),ST=STATE[U.get('state')]?.[0],is=k=
 const NAMED=U.get('s')||U.get('co');   // a link from another page names the share: stock.html?s=ITC
 let co=ST||(W[NAMED]?NAMED:'SAILIFE');
 const D=()=>DATA[co],Wd=()=>W[co],CO=()=>Wd().on?'var(--yours)':'var(--ink)';
-const mn=(v,t)=>(v<0?'\u2212':'')+t,inr=(v,p=0)=>mn(v,R+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})),inrs=inr,amt=(v,p=0,u='')=>v<0?'a loss of '+inr(-v,p)+u:inr(v,p)+u; // an amount never drops its minus; a loss is called one
+const mn=(v,t)=>(v<0?'\u2212':'')+t,inr=(v,p=0)=>mn(v,R+inIN(Math.abs(v),p)),inrs=inr,amt=(v,p=0,u='')=>v<0?'a loss of '+inr(-v,p)+u:inr(v,p)+u; // an amount never drops its minus; a loss is called one
 const OI='other income less one-off costs',PAPER='rules on paper, no real money';
-const n0=(v,p=0)=>mn(v,Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p}));
+const n0=(v,p=0)=>mn(v,inIN(Math.abs(v),p));
 const S3=s=>MON[+s.slice(5,7)-1].slice(0,3),pc=v=>v==null?NA:sg(v,Math.abs(v)<10&&Math.abs(v)%1?1:0),wp=v=>v==null?NA:Math.abs(v)>=1000?(v<0?'\u2212':'+')+Math.round(Math.abs(v)).toLocaleString('en-IN')+'%':sg(v+Math.sign(v)*1e-6,0),tp1=v=>v==null?NA:sg(v+Math.sign(v)*1e-6);
 const Q3=e=>({'03':['January to March','Jan\u2013Mar'],'06':['April to June','Apr\u2013Jun'],'09':['July to September','Jul\u2013Sep'],'12':['October to December','Oct\u2013Dec']})[e.slice(5,7)];
 const qn=e=>Q3(e)[0]+' '+e.slice(0,4),qs=e=>Q3(e)[1]+' '+e.slice(0,4),addD=(d0,k)=>iso(new Date(dt(d0).getTime()+k*864e5));
@@ -104,12 +104,14 @@ function life(){
         return VL(x(i),0,gy[i])+`<g class="night">${VL(x(i),gy[i],bot)}${b!=null?rc(x(b)-3.5,bot-17,7,17,'due'):''}</g>`+(M?tip(x(i),MK[i][1],'var(--mkt)'):over==='fifty'&&P[i].f!=null?tip(x(i),y(P[i].f),'var(--ink)'):'')+tip(x(i),Y[i][1],C)}}}});
   $('#c-life .under').classList.add('night','darkink');
   /* the reading keeps the room of the longest one of all four choices: a press on the choices under the picture moves nothing */
-  room4=()=>{const f=$('#c-life'),rd=$('.rd',f);if(!rd)return;rd.style.removeProperty('block-size');const cs=getComputedStyle(rd),wd=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);let H_=0;
-    OV.forEach(k=>{if(k==='market'&&!n1)return;const all=el('div','rd-all'),A=P0.filter(p=>k!=='market'||p.n!=null).map(p=>tipP(p,k)).map(q=>[q,q.h.length+q.r.reduce((a,r)=>a+r[1].length+r[2].length,0)]).sort((a,b)=>b[1]-a[1]),most=Math.max(0,...A.map(([q])=>q.r.length));   // the longest, and every reading with the most parts (the results days): under set columns those can need a line more
-      A.filter(([q],i)=>i<14||q.r.length===most).slice(0,60).forEach(([q])=>{const e=el('p','rd num');e.append(el('b','',q.h),...q.r.map(r=>{const s=el('span');if(r[0])s.append(el('i',r[3]||''));s.append(el('strong','',r[1]),document.createTextNode(' '+r[2]));return s}));all.append(e)});all.style.inlineSize=wd+'px';f.append(all);
-      [0,1,2].forEach(c=>{const m=Math.max(0,...[...all.children].map(e=>e.querySelectorAll('span')[c]?.getBoundingClientRect().width||0));all.style.setProperty('--w'+c,Math.min(Math.ceil(m),wd)+'px')});
-      all.childNodes.forEach(e=>H_=Math.max(H_,e.getBoundingClientRect().height));all.remove()});
-    rd.style.setProperty('block-size',Math.ceil(H_+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px')};room4();
+  room4=()=>{const f=$('#c-life'),rd=$('.rd',f);if(!rd)return;rd.style.removeProperty('block-size');const cs=getComputedStyle(rd),pb=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),wd=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),box=el('div');let H_=0;
+    const four=OV.filter(k=>k!=='market'||n1).map(k=>{const all=el('div','rd-all'),A=P0.filter(p=>k!=='market'||p.n!=null).map(p=>tipP(p,k)).map(q=>[q,q.h.length+q.r.reduce((a,r)=>a+r[1].length+r[2].length,0)]).sort((a,b)=>b[1]-a[1]),most=Math.max(0,...A.map(([q])=>q.r.length));   // the longest, and every reading with the most parts (the results days): under set columns those can need a line more
+      A.filter(([q],i)=>i<14||q.r.length===most).slice(0,60).forEach(([q])=>{const e=el('p','rd num');e.append(el('b','',q.h),...q.r.map(r=>{const s=el('span');if(r[0])s.append(el('i',r[3]||''));s.append(el('strong','',r[1]),document.createTextNode(' '+r[2]));return s}));all.append(e)});all.style.cssText=`inline-size:${wd}px;contain:strict`;return all});
+    box.style.display='contents';box.append(...four);f.append(box);
+    const V=four.map(all=>{const m=[0,0,0];[...all.children].forEach(e=>e.querySelectorAll('span').forEach((s,c)=>{if(c<3)m[c]=Math.max(m[c],s.getBoundingClientRect().width)}));return m});
+    four.forEach((all,i)=>V[i].forEach((m,c)=>all.style.setProperty('--w'+c,Math.min(Math.ceil(m),wd)+'px')));
+    four.forEach(all=>all.childNodes.forEach(e=>H_=Math.max(H_,e.getBoundingClientRect().height)));box.remove();
+    rd.style.setProperty('block-size',Math.ceil(H_+pb)+'px')};QUEUE.do($('#c-life'),()=>room4());
   const lr=d.q.filter(r=>r.a).at(-1)??d.q.at(-1);$('.openres').hidden=!lr;if(lr)openRes(nearRes&&d.q.some(r=>r.e.slice(0,7)===nearRes.slice(0,7))?nearRes:lr.e);
 }
 const sm=v=>v==null?NA:Math.abs(v)<1||Math.abs(v)%1===.5?tp1(v):wp(v);
@@ -418,8 +420,8 @@ function twoProfits(){
   return{h6:`Profit a share: ${two}.`,s6:s6(`${Q} against a year before. ${told}`+(m[0]===same&&Math.abs(b.x/a.x-1)>=.05?` In all ${inr(b.x)} Cr after ${n0(a.x)}, spread over ${b.x>a.x?'more':'fewer'} shares.`:'')),l2:[/for each share$/.test(w.k2)?`${Q}, without other income; as filed ${f[0]}.`:`Profit a share, ${Q}: ${two}.`,w.l2x].filter(Boolean).join(' ')}}
 /* ---------- the whole page for one company ---------- */
 /* the list a share outside the 750 stands in: every way out takes it along, to the plan, the Screener, the menu. ?list= says from which list one came, when it stands there too */
-const LISTIN=()=>{const d=D(),o=(d.other||[]).map(x=>x[0]),a=[];if(d.of===750)return'';if(d.of===405)a.push('small');if(d.of===1000||o.includes('Nifty 1000'))a.push('n1000');return a.includes(U.get('list'))?U.get('list'):a[0]||''};
-const LISTQ={'':'',n1000:'?list=n1000',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',small:'?list=smaller_companies'};
+const LISTIN=()=>{const d=D(),o=(d.other||[]).map(x=>x[0]),a=[];if(d.of===750)return'';if(d.of===405)a.push('small');if(d.of===1000||o.includes('Nifty 1000'))a.push('n1000');const l=listAsked();return a.includes(l)?l:a[0]||''};
+const LISTQ={'':'',n1000:'?list=nifty1000',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',small:'?list=smaller_companies'};
 /* the row of its sector on Sectors: that page opens it by its name there */
 const SECID={healthcare:'healthcare',automobiles:'automobile-and-auto-components','consumer services':'consumer-services',property:'realty',textiles:'textiles','oil and gas':'oil-gas-consumable-fuels',services:'services',technology:'information-technology','everyday goods':'fast-moving-consumer-goods','household goods':'consumer-durables',finance:'financial-services','capital goods':'capital-goods',chemicals:'chemicals',telecom:'telecommunication',power:'power','metals and mining':'metals-mining','building materials':'construction-materials',construction:'construction',media:'media-entertainment-publication','forest products':'forest-materials',diversified:'diversified',utilities:'utilities'};
 function wayOut(){
@@ -465,7 +467,7 @@ function render(){
   const t=$('#traded');w.stuck?$('#sellslot').append(t):$('#holds').after(t);put('q5b',w.stuck?askNo(5,'Can I sell?'):'');put('q5',w.stuck?askNo(5,w.on?'Who else holds it?':'Who holds it?'):askNo(5,w.on?'Who else holds it, and can I sell?':'Who holds it, and can I sell?'));
   if(d.q.length)put('h7',beatWords());if(d.q.length)put('s7',w.lender?`For each share, as filed. ${cap(num(Math.floor(d.q.length/4)))} years are shown.`:oiWords());
   $('#lendfold').open=(d.y.at(-1)?.lend||0)>=30;
-  test();minis();life();three();place();hundred();stepsC();pairs();partsC();if(!$('#rdfold').hidden)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
+  test();QUEUE.do($('#m1'),()=>minis());life();three();place();hundred();stepsC();pairs();partsC();if(!$('#rdfold').hidden)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
 }
 HOLD='figure.viz,.fiveband'; // when the company changes, the picture one looks at stays where it is
 if(ST)$('.pv fieldset').hidden=true;if(ST)$('.pv p').innerHTML=`<b class="ex">Preview</b> ${STATE[U.get('state')][1]}`;
@@ -479,7 +481,7 @@ $$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[n
 $('#openres').addEventListener('click',e=>{e.preventDefault();by='q';$('[name=by][value=q]').checked=true;pairs();const end=nearRes.slice(0,8)+({'03':'31','06':'30','09':'30','12':'31'})[nearRes.slice(5,7)],i=pairIdx.get(end);$('#pairs').scrollIntoView({block:'start'});if(i!=null){const r=$('#c-quarters .scrub');r.focus({preventScroll:true});r.value=i;r.dispatchEvent(new Event('input',{bubbles:true}))}});
 /* a link that leads into a fold opens it */
 addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');const t=a&&a.hash.length>1&&document.getElementById(a.hash.slice(1));if(t?.matches('details'))t.open=true});
-let mw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==mw){mw=innerWidth;minis();room4()}});document.fonts.ready.then(()=>{minis();room4()});
+let mw=0;QUEUE.do($('#bar'),()=>{mw=innerWidth});addEventListener('resize',()=>{if(mw&&innerWidth!==mw){mw=innerWidth;minis();room4()}});document.fonts.ready.then(()=>{QUEUE.later($('#m1'),()=>minis());QUEUE.later($('#c-life'),()=>room4())});
 phone.addEventListener('change',()=>{fold();render()});
 /* back to the page one came from, when it was one of this site's: ?from=watchlist, or the browser says so */
 {const P={actions:'Actions',watchlist:'Watchlist',portfolio:'Portfolio',sectors:'Sectors',market:'Market',dashboard:'Dashboard',indices:'Indices',data:'Data',guide:'Guide'},f=(U.get('from')||(/([a-z]+)\.html/.exec(document.referrer)||[])[1]||'').toLowerCase(),a=$('#backto');if(P[f]){$('span',a).textContent=P[f];const m=$$('#menu a').find(x=>x.textContent===P[f]);if(m)a.href=m.getAttribute('href');if(document.referrer&&history.length>1)a.addEventListener('click',e=>{e.preventDefault();history.back()})}}

@@ -678,7 +678,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 #ownbox{flex:1 1 14rem;max-inline-size:24rem;min-inline-size:0}.ownsay{min-block-size:2lh;margin-block-start:-.35rem;color:var(--ink)}
 .stack2{display:grid;gap:var(--s6);align-content:start;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 #giant{margin-block-start:var(--s6)}
-@media (min-width:64em){.mapw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.mapw .choose{align-self:end;margin:0}.under2{max-inline-size:none}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}
+@media (min-width:64em){.mapb{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--cgap)}.mapw{display:contents}.mapw h2{grid-area:1/1/2/3;max-inline-size:calc(100% - 20.5rem)}.mapw .choose{grid-area:1/2;align-self:end;justify-self:end;margin:0}.mapb figure{grid-area:2/1/3/3}.mapw #told{grid-area:3/1}.mapw>.say{grid-area:3/2}.mapb>.under2{grid-area:4/1/5/3}.under2{max-inline-size:none}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}
 @media (min-width:75em){.no-pick .lead-band h1{max-inline-size:none}}
 @media (min-width:64em){.kin{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kin>:only-child{grid-column:1/-1;max-inline-size:44rem}.se .in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media (min-width:48em) and (max-width:74.99em){.lh,.se>summary{grid-template-columns:11.5rem minmax(0,1fr) 10rem 4.75rem 1.1rem;gap:0 var(--s4)}.se .nm small em{display:block}.se .nm small em::before{content:none}.ask2{grid-template-columns:minmax(0,1fr)}}
@@ -704,7 +704,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* a word that picks its sector in the picture above it */
 .wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;position:relative}.wordpick::after{content:"";position:absolute;inset:-.7rem 0}/* 44 px for a finger, inside a sentence */
 #order{margin-block-start:var(--s4)}
-</style></head><body class="no-pick">
+</style><script>/* the letters are asked for at once, not when the first words are laid out: they stand in the first picture of the screen */document.fonts.forEach(f=>f.load())</script></head><body class="no-pick">
 <a class="skip" href="#list">Skip to the first part</a><p id="say" class="vh" role="status"></p>
 <header class="bar" id="bar"><div class="bar-in"><nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Sectors</button><ul id="menu" class="menu" popover="auto"><li><a href="../fin_dashboard/dashboard.html">Dashboard</a></li><li><a href="../fin_actions/actions.html">Actions</a></li><li><a href="../screener_page/screener.html">Screener</a></li><li><a href="../fin_portfolio/portfolio.html">Portfolio</a></li><li><a href="../fin_market/market.html">Market</a></li><li><a href="../fin_indices/indices.html">Indices</a></li><li><a href="#list" aria-current="page">Sectors</a></li><li><a href="../small_pages/watchlist/watchlist.html">Watchlist</a></li><li><a href="../backtest_page/backtest_whole.html">Backtest</a></li><li><a href="../small_pages/data/data.html">Data</a></li><li><a href="../small_pages/guide/guide.html">Guide</a></li></ul></nav>
 <nav class="stops" id="stops" aria-label="Parts of this page"><a href="#list" aria-current="true"><b>Today</b></a><a href="#share"><b>My share</b></a><a href="#profit"><b>Profit</b></a><a href="#past"><b>Past</b></a></nav><p class="asof"><a href="#ages"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>Thu 24 Dec<span class="wide"> 2026</span></b></a></p></div></header>
@@ -799,7 +799,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
    frame() draws one picture; header(), folds(), slimBar(), tabs() wake the shared parts when the page calls them. How to: THEME.md.
    Day and night need no script: every colour is a name of theme.css, inside the pictures too, and the name changes with the device. */
 /* ---------- words, dates, numbers ---------- */
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* $.in: where they look when nothing is named: the page, or for a moment a hidden copy of a part of it */
+const $=(s,r=$.in)=>r.querySelector(s), $$=(s,r=$.in)=>[...r.querySelectorAll(s)];$.in=document;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const dt=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
@@ -812,6 +813,12 @@ const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+Math.ab
 const un=(v,p=1)=>v==null?NA:Math.abs(v).toFixed(p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
+/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
+const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
+/* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
+const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
+  let[i,f='']=s.split('.');if(f.length>p){const up=f[p]>'4';f=f.slice(0,p);if(up){const n=(+(i+f)+1+'').padStart(p+1,'0');i=n.slice(0,n.length-p);f=p?n.slice(-p):''}}else f=f.padEnd(p,'0');
+  if(i.length>3)i=i.slice(0,-3).replace(/\B(?=(\d\d)+$)/g,',')+','+i.slice(-3);return(v<0||Object.is(v,-0)?'-':'')+i+(p?'.'+f:'')};
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const cr=v=>'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
@@ -832,29 +839,78 @@ const EASE='cubic-bezier(.3,.1,.2,1)'; // the same as --ease in theme.css, for m
 /* ---------- chart frame: SVG sized to its box, a fixed line of figures above it, a native slider to read it, its figures as a table ----------
    o.n points read along x; with o.near the pointer picks the nearest of g.pts instead */
 const NS='http://www.w3.org/2000/svg';
+/* ---------- whose turn it is ----------
+   While a page's script runs for the first time frame() only sets a picture's parts up; it is drawn when the script has ended: what stands on the first screen just before the browser paints; the rest from the top down, a few at a time, each task about 12 ms, folded ones last.
+   Nothing moves by it: whatever lies above the reader is drawn before he gets there (a scroll, a link inside the page, a fold being opened, printing), and a page that is entered at a part, gone back to or loaded again is drawn down to there first. Later calls of frame() (a choice, a turned phone) draw at once, as ever.
+   The width of several pictures is read together, then they are measured and drawn, then all is written: the page is laid out once for all of them, not three times for each.
+   QUEUE.now(host): this picture at once, for a script that reads what is in it. QUEUE.to(element): everything down to a screen below it, before a script goes there. QUEUE.do(host, f): any other work of the page that may wait like a picture. QUEUE.guard(f, bad): f(), and bad(error) also when a picture f set up fails at its turn. QUEUE.wait(promise): work that still changes the page.
+   When all of it is done the page says so, for the checks: performance.mark('drawn') */
+const QUEUE=(()=>{
+  let L=[],first=true,going=false,said=false,holds=0,bad=null;
+  const shut=h=>h.closest('details:not([open])'),before=(a,b)=>a===b?0:a.compareDocumentPosition(b)&4?-1:1;
+  /* open ones first, in the order of the page */
+  const sort=()=>{L.forEach(q=>q.s=shut(q.h)?1:0);L.sort((a,b)=>a.s-b.s||before(a.h,b.h))};
+  const fail=(q,e)=>{if(q.bad)q.bad(e);else setTimeout(()=>{throw e})};
+  /* a few together: read, then measure and draw, then write. until: when to stop taking more (those left keep their turn) */
+  const run=(a,until=1/0)=>{a.forEach(q=>q.m=q.read?.());const W=[];for(const q of a){const i=L.indexOf(q);if(i<0)continue;L.splice(i,1);try{W.push([q,q.f(q.m)])}catch(e){fail(q,e)}if(performance.now()>until)break}W.forEach(([q,w])=>{try{if(typeof w==='function')w()}catch(e){fail(q,e)}})};
+  /* everything that lies above a height of the screen, and what comes before it */
+  const near=(q,y)=>!q.s&&!(q.h.getClientRects().length&&q.h.getBoundingClientRect().top>y);
+  const down=y=>{sort();for(;;){const a=[];for(const q of L){if(a.length>3||!near(q,y))break;a.push(q)}if(!a.length)return;run(a)}};
+  const to=e=>{sort();run(L.filter(q=>e.contains(q.h)||!q.s&&before(q.h,e)<0));down(e.getBoundingClientRect().top+innerHeight*1.5)};
+  const all=()=>{while(L.length)run([...L])};
+  const next=()=>{if(!L.length&&!holds&&!said){said=true;performance.mark('drawn')}if(going||!L.length)return;going=true;setTimeout(()=>{going=false;const t=performance.now()+(document.hidden?60:12);sort();while(L.length&&performance.now()<t){const s=L[0].s;run(L.slice(0,5).filter(q=>q.s===s),t)}next()})};
+  const wait=p=>{holds++;const ok=()=>{holds--;next()};p.then(ok,ok)};
+  /* what was measured before the letters came is measured once more with them: on the screen and above it at once, the rest in its turn */
+  let late=null;const letters=(h,f,read)=>{if(document.fonts.status==='loaded')return;if(!late){late=[];wait(document.fonts.ready.then(()=>{L.push(...late);late=null;down(innerHeight)}))}late.push({h,f,read,own:1})};
+  const target=()=>{try{return location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}};
+  /* the script has ended. A plain visit: what is on the screen is drawn just before the browser paints, as a task of its own. A visit to a part, a way back or a reload: everything down to there at once, before the browser looks for the place */
+  queueMicrotask(()=>{first=false;wait(document.fonts.ready.then(()=>{}));const n=performance.getEntriesByType?.('navigation')[0]?.type,e=target(),back=n&&n!=='navigate';let begun=false;
+    const start=()=>{if(begun)return;begun=true;down(innerHeight);if(back){sort();run(L.filter(q=>!q.s))}else if(e)to(e);next()};
+    if(back||e||document.hidden)start();else{requestAnimationFrame(start);setTimeout(start,120)}});
+  addEventListener('scroll',()=>L.length&&down(innerHeight*1.5),{passive:true});
+  addEventListener('click',e=>{if(!L.length)return;const s=e.target.closest?.('summary'),a=e.target.closest?.('a[href^="#"]'),t=a&&a.hash.length>1&&document.getElementById(a.hash.slice(1));if(s)run(L.filter(q=>s.parentNode.contains(q.h)));if(t)to(t)},true);
+  addEventListener('toggle',e=>{if(L.length&&e.target.open)run(L.filter(q=>e.target.contains(q.h)&&!shut(q.h)))},true);
+  addEventListener('beforeprint',all);
+  return{add(h,f,read){L=L.filter(q=>q.h!==h||q.own);if(first)L.push({h,f,read,bad});else f(read())?.()},do(h,f){if(first)L.push({h,f:()=>{f()},bad,own:1});else f()},later(h,f){L.push({h,f:()=>{f()},own:1});next()},now(h){run(L.filter(q=>q.h===h))},to,all,wait,letters,guard(f,b){const was=bad;bad=b;try{return f()}catch(e){b(e)}finally{bad=was}}};
+})();
+/* the letters of a reading line, by its size: how wide a word is, asked once for each word */
+const LETTERS={};
 function frame(host,o){
   host.replaceChildren();
   let rd=null;if(o.n){rd=el('p','rd num');rd.setAttribute('aria-hidden','true');host.append(rd)}
   const box=el('div','plot');host.append(box);
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label',o.label);box.append(svg);
-  let g=null,rng=null,keep=null;
-  const paint=()=>{const w=Math.floor(box.clientWidth);if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
+  let g=null,rng=null,keep=null,drawn=false,last=0;
+  const paint=(w=Math.floor(box.clientWidth))=>{if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
     if(rng){if(o.near)Object.assign(rng.style,{left:0,width:'100%',top:(g.top||0)+'px',height:((g.bot||g.h)-(g.top||0))+'px'});
       else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:a+'px',width:Math.max(1,b-a)+'px',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
   if(o.n){
     const words=t=>t.h+': '+t.r.map(r=>r[2]+' '+r[1]).join(', ');
     const bits=t=>[el('b','',t.h),...t.r.map(([c,v,n,k])=>{const s=el('span');if(c){const m=el('i',k||'');m.style.background=c;s.append(m)}s.append(el('strong','',v),document.createTextNode(' '+n));return s})];
     const line=i=>{const t=i<0?o.rest:o.tip(i);rd.replaceChildren(...bits(t));return words(t)};
-    /* room for the longest reading is kept from the start, so the picture never moves under a finger: every reading is laid out once, unseen, and the tallest counts */
-    keep=()=>{[0,1,2].forEach(k=>rd.style.removeProperty('--w'+k));const all=el('div','rd-all');all.setAttribute('aria-hidden','true');const lay=t=>{const q=el('p','rd num');q.append(...bits(t));all.append(q)};for(let i=o.rest?-1:0;i<o.n;i++)lay(i<0?o.rest:o.tip(i));(o.also||[]).forEach(lay);host.append(all);
-      const cs=getComputedStyle(rd);all.style.inlineSize=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+'px';
-      const col=[0,0,0];all.childNodes.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
-      col.forEach((v,k)=>[all,rd].forEach(e=>e.style.setProperty('--w'+k,Math.min(v,all.clientWidth)+'px')));
-      let h=0;all.childNodes.forEach(q=>h=Math.max(h,q.getBoundingClientRect().height));all.remove();rd.style.minBlockSize=Math.ceil(h+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px'};
+    /* room for the longest reading is kept from the start, so the picture never moves under a finger: the readings are laid out once, unseen, and the tallest counts. Only those that can be it: all figures are equally wide (.num), so of the readings that differ only in their figures one stands for all; and of many words for one place only the widest count, or may need a second line. Their widths are asked of the letters, with 4 px to spare for what a drawn word and a measured one differ by (1.1 px at most, over 15,000 words of these pages). A few instead of thousands; the room is the same */
+    const same=x=>String(x).replace(/\d/g,'0'),few=(w,font)=>{const S=[new Map,new Map,new Map],H=new Map,out=new Set,P=q=>(q[0]?'i'+(q[3]||''):'')+'|'+same(q[1])+'|'+same(q[2]);
+      const take=t=>{t.r.slice(0,3).forEach((q,j)=>{const k=P(q);if(!S[j].has(k))S[j].set(k,t)});const n=t.r.length,k=[same(t.h),...t.r.slice(3).map(P)].join('|');if(!H.has(n))H.set(n,new Map);if(!H.get(n).has(k))H.get(n).set(k,t)};
+      if(o.rest)take(o.rest);for(let i=0;i<o.n;i++)take(o.tip(i));(o.also||[]).forEach(take);
+      const wide=(f,x)=>{x=same(x);const{F,W,cx}=font(),k=f+x;let v=W.get(k);if(v==null){if(cx.now!==F[f][0])cx.font=cx.now=F[f][0];W.set(k,v=cx.measureText(x).width+(x.split('0').length-1)*F[f][1])}return v},span=q=>wide(1,q[1])+wide(2,q[2]),mark=q=>q[0]?'i'+(q[3]||''):'';
+      /* a column is as wide as its widest word, at most the line */
+      S.forEach((m,j)=>{const G=new Map;m.forEach(t=>{const k=mark(t.r[j]);G.has(k)?G.get(k).push(t):G.set(k,[t])});G.forEach(a=>{if(a.length>3&&w>60){const W=a.map(t=>span(t.r[j])),x=Math.max(...W);a=x-4>w?[a[W.indexOf(x)]]:a.filter((_,i)=>W[i]>=Math.min(x,w)-4)}a.forEach(t=>out.add(t))})});
+      /* the height: the first three words of a reading have one width in all of them; so its head (its width, or its number of lines: at least, at most) and what comes after those three decide. A reading is left out when another one is as high for certain */
+      const rows=(x,r,lw)=>{let n=1,l='';for(const q of x.split(r)){if(l&&wide(0,(l+q).trimEnd())>lw){n++;l=q}else l+=q}return n};
+      for(const m of H.values()){let a=[...m.values()];if(a.length>60&&w>60&&!a[0].r[3]){/* hundreds of names: a rough width first, the sum of the letters */const R=a.map(t=>{let v=0;for(const c of same(t.h))v+=wide(0,c);return v}),x=Math.max(...R);a=a.filter((_,i)=>R[i]>Math.min(x,w)*.92-8)}if(a.length>3&&w>60){const front=[];a=a.map(t=>{const h=same(t.h),v=wide(0,h),far=v>w-4;return{t,v,lo:far?rows(h,/(?<=[^\p{L}\p{N}])/u,w+4):1,hi:far?rows(h,/(?<= )/,w-4):1,r:t.r.slice(3).map(q=>[P(q),span(q)+(q[0]?20:0),mark(q)])}}).sort((p,q)=>q.lo-p.lo||q.r.reduce((x,y)=>x+y[1],q.v)-p.r.reduce((x,y)=>x+y[1],p.v)).filter(e=>{if(front.some(q=>(q.lo>1?q.lo>=e.hi:e.hi<2&&q.v-4>e.v)&&q.r.every((v,i)=>v[0]===e.r[i][0]||v[1]-(v[2]===e.r[i][2]?4:24)>e.r[i][1])))return false;front.push(e);return true}).map(e=>e.t)}a.forEach(t=>out.add(t))}
+      return[...out]};
+    /* m: the width and the edges of the line, read before anything is changed (read). Gives back what is to be written: the room itself */
+    keep=m=>{const all=el('div','rd-all');all.setAttribute('aria-hidden','true');all.style.cssText=`inline-size:${m.rw}px;contain:strict`;host.append(all);
+      const set=few(m.rw,()=>{const k=m.fs+document.fonts.status;if(!LETTERS[k]){const q=el('p','rd num'),o='0'.repeat(20),e=el('span'),t=el('strong','',o),b=el('b','',o);e.append(t,document.createTextNode(o));q.append(b,e);all.append(q);const cx=document.createElement('canvas').getContext('2d'),r=document.createRange(),F=[[b,b.firstChild],[t,t.firstChild],[e,e.lastChild]].map(([x,n])=>{const c=getComputedStyle(x),v=cx.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;r.selectNodeContents(n);return[v,r.getBoundingClientRect().width/20-cx.measureText('0').width]});q.remove();LETTERS[k]={F,cx,W:new Map}}return LETTERS[k]});
+      all.append(...set.map(t=>{const q=el('p','rd num');q.append(...bits(t));return q}));
+      const col=[0,0,0],Q=[...all.children],cw=all.clientWidth;Q.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
+      const V=col.map(v=>Math.min(v,cw)+'px');V.forEach((v,k)=>all.style.setProperty('--w'+k,v));
+      let h=0;Q.forEach(q=>h=Math.max(h,q.getBoundingClientRect().height));all.remove();
+      return()=>{V.forEach((v,k)=>rd.style.setProperty('--w'+k,v));rd.style.minBlockSize=Math.ceil(h+m.pb)+'px'}};
     const home=o.rest?-1:o.n-1;
     rng=el('input','scrub');Object.assign(rng,{type:'range',min:0,max:o.n-1,step:1,value:o.rest?0:o.n-1});rng.setAttribute('aria-label',o.read||'Read the chart point by point');box.append(rng);
-    const show=i=>{i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
-    const at=e=>{const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
+    const show=i=>{if(!drawn)QUEUE.now(host);i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
+    const at=e=>{if(!drawn)QUEUE.now(host);const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
       const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,R=[...new Set(g.pts.map(p=>Math.round(p[1])))].sort((a,b)=>a-b),k=R.every((v,i)=>!i||v-R[i-1]>19)?1e-6:1;/* rows under one another: the height says which, sideways only parts the marks of one row */let m=0,d=1e9;g.pts.forEach((p,i)=>{const q=k*(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;m=i}});return m%o.n};
     rng.addEventListener('pointermove',e=>show(at(e)));rng.addEventListener('pointerdown',e=>{const i=at(e);show(i);if(o.near)requestAnimationFrame(()=>show(i))});
     rng.addEventListener('input',e=>{if(!(o.near&&rng.matches(':active')))show(+rng.value)});rng.addEventListener('focus',()=>{if(rng.matches(':focus-visible'))show(+rng.value)});
@@ -863,11 +919,17 @@ function frame(host,o){
     rng.addEventListener('keydown',e=>{if(e.key==='Escape')off()});
     rng.setAttribute('aria-valuetext',line(home));
   }
-  paint();keep?.();if(keep&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>host.contains(rd)&&keep());let last=box.clientWidth;
+  /* what is asked of the page before it is changed */
+  const read=()=>{const w=Math.floor(box.clientWidth);if(!rd)return{w};const c=getComputedStyle(rd),n=k=>parseFloat(c[k]);return{w,fs:c.fontSize,rw:rd.getBoundingClientRect().width-n('paddingLeft')-n('paddingRight'),pb:n('paddingTop')+n('paddingBottom')}};
   if(host._ro)host._ro.disconnect();
-  host._ro=new ResizeObserver(()=>{if(box.clientWidth!==last){last=box.clientWidth;box.classList.remove('live');paint();keep?.()}});host._ro.observe(box);
-  host._paint=paint;
-  under(host,o);
+  host._ro=new ResizeObserver(()=>{if(box.clientWidth!==last){last=box.clientWidth;box.classList.remove('live');const m=read(),k=keep?.(m);paint(m.w);k?.()}});
+  host._paint=()=>drawn?paint():QUEUE.now(host);
+  under(host,o);const said=()=>o.how?howto(o.how):o.cap?capt(o.cap):'',was=said();
+  QUEUE.add(host,m=>{drawn=true;last=m.w;const k=keep?.(m);return()=>{paint(m.w);k?.();host._ro.observe(box);
+    /* words that follow the drawing (a scale chosen while drawing) */
+    const now=said();if(now!==was){const p=host.querySelector(':scope>.under>.read');if(p)p.outerHTML=now}
+    /* the letters came later: the room is measured once more, with them */
+    if(keep)QUEUE.letters(host,m=>host.contains(rd)?keep(m):null,()=>host.contains(rd)&&read())}},read);
 }
 let uid=0;
 function under(host,o){
@@ -936,7 +998,7 @@ function header(){
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}
-  fit();new ResizeObserver(fit).observe(hdr);document.fonts.ready.then(()=>{hw=0;fit()});
+  QUEUE.do(hdr,()=>{fit();new ResizeObserver(fit).observe(hdr)});document.fonts.ready.then(()=>{hw=0;fit()});
 }
 /* ---------- folds ----------
    what is folded on the phone stands open on a larger screen; there its heading replaces the line to tap.
@@ -957,8 +1019,8 @@ const change=(fn,say)=>{const run=()=>{still(fn);$('#say').textContent=say};if(d
 /* ---------- slim bar ----------
    phone: the choice leaves with the page and comes back, as a slim bar, as soon as the reader scrolls up */
 function slimBar(){
-  const hdr=$('#bar');let lastY=scrollY,ran=0;
-  addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
+  const hdr=$('#bar');let lastY=null,ran=0;QUEUE.do(hdr,()=>{lastY??=scrollY});
+  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y);if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
 }
 /* ---------- Back ----------
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
@@ -988,7 +1050,7 @@ const MK='var(--mkt)',INK='var(--ink)',I2='var(--ink2)';
 const p0=(v,u='')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=(v,u='')=>v==null?NA:(Math.abs(v)<.05?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(1)+u;
 /* a figure of a table that fits a phone without its sign: the head says percent there */
 const pu=v=>v==null?NA:p1(v)+'<span class="u">%</span>',lu=v=>Math.abs(v)<.1?'level':pu(v);
-const lev=v=>Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lev=v=>Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>inIN(v,d);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 /* a line kept as text by data.py: two letters a value, two spaces a gap */
 const AB=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!'"\\<&'.includes(c)).slice(0,90).join('');
@@ -1008,8 +1070,10 @@ const whole1=n=>n.replace(/ (\d+)$/,'\u00a0$1'),brief=n=>phone.matches?n.replace
 /* the first of a month or a year on an axis of dates; days: ISO strings */
 const ticks=(days,marks,x,bot,y,fit=1e9)=>marks.map(([d,t])=>{const i=days.findIndex(q=>q>=d);if(i<0)return'';return VL(x(i),bot,bot+5,'stroke:var(--ink2);stroke-width:1')+T(Math.min(fit,x(i)),y,t,'','middle')}).join('');
 /* a small picture in a row, drawn to its own width and again when that changes */
-const pic=(host,h,draw)=>{const go=()=>{const w=Math.floor(host.clientWidth);if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go=go;go()};
-let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;$$('.pc').forEach(e=>e._go?.())}});document.fonts.ready.then(()=>$$('.pc').forEach(e=>e._go?.()));
+/* several at once: all widths are read first, then all are drawn, so the page is laid out once and not once a row; a picture whose width has not changed is not drawn again */
+const picAll=a=>{const W=a.map(([host])=>Math.floor(host.clientWidth));a.forEach(([host,h,draw],i)=>{host._w=null;host._go=w=>{if(w===host._w)return;host._w=w;if(w>40)host.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true">${draw(w,h)}</svg></div>`};host._go(W[i])})},pic=(host,h,draw)=>picAll([[host,h,draw]]);
+const picsAgain=()=>{const a=$$('.pc').filter(e=>e._go),W=a.map(e=>Math.floor(e.clientWidth));a.forEach((e,i)=>e._go(W[i]))};
+let lw=0;QUEUE.do($('#bar'),()=>{lw=innerWidth});addEventListener('resize',()=>{if(lw&&innerWidth!==lw){lw=innerWidth;picsAgain()}});document.fonts.ready.then(picsAgain);
 /* a row that opens into its own answer, drawn the first time it is opened. head: the line's own HTML */
 function row(k,head,inside,cls=''){const d=el('details','it '+cls);d.dataset.k=k;d.innerHTML=`<summary>${head}</summary><div class="in"></div>`;d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;inside($('.in',d),k)}});return d}
 const facts=rows=>`<dl class="fx">${rows.filter(Boolean).map(([a,b,c])=>`<div><dt>${a}</dt><dd><b>${b}</b>${c?` <span>${c}</span>`:''}</dd></div>`).join('')}</dl>`;
@@ -1064,7 +1128,7 @@ const pt0=v=>v==null?NA:Math.abs(v)<.5?'0':p0(v),ptw=v=>pt0(v)+(Math.abs(Math.ro
 const twice=o=>o.sp[6]?.[0]>=1&&o.sp[1]?.[0]>=1,low=s=>s[0].toLowerCase()+s.slice(1),pcs=v=>Math.abs(v)<.05?'0.0%':p1(v,'%');
 const K=ranked('sector').sort((a,b)=>G.sector[b].sp[6][0]-G.sector[a].sp[6][0]),SX=k=>G.sector[k];
 /* a part that cannot be drawn says so and lets the others stand; the fault itself still reaches the browser's log */
-const part=(id,fn)=>{try{fn()}catch(e){const f=$('#'+id);if(f&&f.matches('figure'))f.innerHTML='<p class="fine"><b>This picture is missing:</b> its figures did not come in with today’s prices.</p>';setTimeout(()=>{throw e})}};
+const part=(id,fn)=>QUEUE.guard(fn,e=>{const f=$('#'+id);if(f&&f.matches('figure'))f.innerHTML='<p class="fine"><b>This picture is missing:</b> its figures did not come in with today’s prices.</p>';setTimeout(()=>{throw e})});
 /* one sector was, two were; a name that ends in s is many */
 const was=a=>a.length>1||/s$/.test(SEC[a[0]])&&!/(news)$/.test(SEC[a[0]])?'were':'was',ADJ={'Automobiles':'automobile','Textiles':'textile','Chemicals':'chemical'},adj=k=>ADJ[SEC[k]]||low(SEC[k]),rf=v=>Math.abs(v)<.05?'stood still':v>0?'rose '+un(v):'fell '+un(v),of_=(a,n)=>a===n?'all':a?num(a):'none';
 part('h1',()=>{const a=SX(K[0]).sp[6][1],b=ALL.mid[6],t=K.filter(k=>twice(SX(k)));
@@ -1084,7 +1148,7 @@ part('map',()=>{const n=K.length,up=K.filter(k=>SX(k).sp[6][1]>=.05),sh=k=>SX(k)
  put('good',odd?`<b>A sector can move right without a good month:</b> a bad old month drops out of the six. <button type="button" class="wordpick" data-pick="${amp(odd)}">${SEC[odd]}</button> did, though ${m} point${m===1?'':'s'} behind in the last month.`:'')});
 
 /* ---------- the map: across the lead of six months, up the companies above their average; a small hollow square is 23 November, a full one now ---------- */
-let pick=K[0];
+let pick=K[0];const tight=matchMedia('(max-width:349.98px)');
 /* the three that moved most, by the picture's own measure whatever its width */
 const share=u=>u[0]/u[1],most3=[...K].map(k=>[k,Math.hypot((SX(k).sp[6][0]-SX(k).p6)/46.5,(share(SX(k).up[0])-share(SX(k).up[1]))/.8)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(r=>r[0]);
 const mapTip=k=>{const o=SX(k);return{h:SEC[k],r:[[SE,ptw(o.sp[6][0]),`over six months (${pt0(o.p6)} on 23 Nov)`,'sq'],[null,`${o.up[0][0]} of ${o.up[0][1]}`,`above average (${o.up[1][0]} of ${o.up[1][1]} on 23 Nov)`],[null,pcs(o.sp[6][1]),'its middle company']]}};
@@ -1105,8 +1169,8 @@ function drawMap(){const f=$('#c-map'),o={n:K.length,near:true,read:'Read the ma
    const key=w+pick;if(PLACES[key])names.forEach((q,i)=>q.at=PLACES[key][i]);else{
    names.forEach(q=>{const o=q.sz/2+5,c=[],home=q.X1<x(0)?-1:1,put=(X2,Y2,a,far)=>{const W=wide(q.n,q.bold),l=a==='start'?X2:a==='end'?X2-W:X2-W/2,b=[l,Y2-lh/2,l+W,Y2+lh/2];const off=(r)=>Math.hypot(Math.max(0,r[0]-b[2],b[0]-r[2]),Math.max(0,r[1]-b[3],b[1]-r[3])),own=off([q.X1-q.sz/2,q.Y1-q.sz/2,q.X1+q.sz/2,q.Y1+q.sz/2]),near=marks.filter(r=>Math.hypot((r[0]+r[2])/2-q.X1,(r[1]+r[3])/2-q.Y1)>2).filter(r=>off(r)<own+3).length;/* a name whose nearest mark is another's would be read as that one's */c.push({X2,Y2,a,b,e:far+near*7+(b[0]<L0-2||b[2]>R0+2?90:0)+bx.filter(z=>hit(b,z)).length*10+soft.filter(z=>hit(b,z)).length*1.5+(b[0]<x(0)&&b[2]>x(0)?4:0)+(b[3]>bot-1?9:0)})};
     for(let dy=-36;dy<=36;dy+=4)for(const d of[1,-1])put(q.X1+d*(Math.abs(dy)>q.sz/2+7?o*.5:o),q.Y1+dy,d>0?'start':'end',Math.abs(dy)*.11+(d===home?0:.6));for(const dx of[0,-12,12,-24,24,-34,34,-44,44])for(const d of[1,-1])for(const t of[9,14,20,27,34])put(q.X1+dx,q.Y1+d*(q.sz/2+t),'middle',1+Math.abs(dx)*.05+t*.1);q.c=c;q.at=null});
-   const over=(c,q,at)=>names.filter(z=>z!==q&&at.has(z)&&hit(c.b,at.get(z).b)).length;let win=null,low=1e9;/* three orders are tried, the best whole picture stands */
-   [names,[...names].reverse(),[...names].sort((a,b)=>a.Y1-b.Y1)].forEach(o=>{const at=new Map();for(let r=0;r<5;r++)(r%2?[...o].reverse():o).forEach(q=>{let bs=1e9,g=null;q.c.forEach(c=>{const e=c.e+over(c,q,at)*(12+r*16);if(e<bs-1e-9){bs=e;g=c}});at.set(q,g)});const all=names.reduce((t,q)=>t+at.get(q).e+over(at.get(q),q,at)*60,0);if(all<low){low=all;win=at}});names.forEach(q=>q.at=win.get(q));PLACES[key]=names.map(q=>q.at)}
+   const over=(c,q,at)=>{let n=0;for(const z of names){if(z===q)continue;const g=at.get(z);if(g&&hit(c.b,g.b))n++}return n};let win=null,low=1e9;/* three orders are tried, the best whole picture stands */
+   [names,[...names].reverse(),[...names].sort((a,b)=>a.Y1-b.Y1)].forEach(o=>{const at=new Map();for(let r=0;r<5;r++)(r%2?[...o].reverse():o).forEach(q=>{let bs=1e9,g=null;q.c.forEach(c=>{if(c.e>=bs-1e-9)return;const e=c.e+over(c,q,at)*(12+r*16);if(e<bs-1e-9){bs=e;g=c}});at.set(q,g)});const all=names.reduce((t,q)=>t+at.get(q).e+over(at.get(q),q,at)*60,0);if(all<low){low=all;win=at}});names.forEach(q=>q.at=win.get(q));PLACES[key]=names.map(q=>q.at)}
    names.forEach(q=>v+=T(q.at.X2,q.at.Y2+5,q.n,q.bold?'v':'n',q.at.a,`style="${HALO(3.5)}${slim?';font-stretch:84%':big}"`));
    return{h,svg:v+'<g class="cur"></g>',pts:(()=>{/* a touch on a name answers for that sector too: three places along each name stand beside the marks */const lb=P.map(p=>names.find(q=>q.X1===p.X&&q.Y1===p.Y&&q.n.startsWith(SEC[p.k]))?.at.b||[p.X,p.Y,p.X,p.Y]),at=f=>lb.map(b=>[b[0]+(b[2]-b[0])*f,(b[1]+b[3])/2]);return[...P.map(p=>[p.X,p.Y]),...at(.15),...at(.5),...at(.85)]})(),cur:i=>{const p=P[i];return way(p,SE,L?3.5:2.5)+hol(p.X0,p.Y0,L?12:9,SE,L?12:9)+around(p.X-p.s/2-3,p.Y-p.s/2-3,p.s+6,p.s+6)}}}};
  frame(f,o);
@@ -1150,7 +1214,7 @@ function list(){{const t=q==='strong'?orderSay(lv):'',e=$('#order');e.innerHTML=
  $('#listbox').dataset.q=q;$('#hl').innerHTML=(lv==='sector'?`All ${R.length} sectors`:`${R.length} industries`)+'<span class="offph"> of ten companies or more</span>';$('#lh .lt').textContent=o.lt;$('#lh .fh2').innerHTML=o.fh;says();
  btn.innerHTML=on?`Hide the ${num(S0.length)} with fewer than ten companies`:`<b>${cap(num(S0.length))} more, not ranked: fewer than ten companies</b>${lv==='sector'?`<span>${and(S0.map(k=>low(SEC[k])+(q==='strong'&&G.sector[k].sp[6]?.[0]>SX(K[0]).sp[6][0]?' '+pt0(G.sector[k].sp[6][0])+(G.sector[k].n>1?'':', one company'):'')))}</span>`:''}`;btn.setAttribute('aria-expanded',on);
  $('#rows').replaceChildren(...R.map(k=>rows[lv][k]),btn,...(on?S0.map(k=>rows[lv][k]):[]));
- pic($('#lh .ax'),16,o.ax);[...R,...(on?S0:[])].forEach(k=>{const r=rows[lv][k],z=G[lv][k];$('.fg',r).innerHTML=o.fig(z);$('.sy',r).innerHTML=o.sy(z);$('.cn',r).innerHTML=o.nm?.(z,k)??count(z);const h=phone.matches?38:40;pic($('.pc',r),h,o.draw(z))})}
+ const PC=[[$('#lh .ax'),16,o.ax]];[...R,...(on?S0:[])].forEach(k=>{const r=rows[lv][k],z=G[lv][k];$('.fg',r).innerHTML=o.fig(z);$('.sy',r).innerHTML=o.sy(z);$('.cn',r).innerHTML=o.nm?.(z,k)??count(z);const h=phone.matches?38:40;PC.push([$('.pc',r),h,o.draw(z)])});QUEUE.do($('#rows'),()=>picAll(PC))}
 btn.addEventListener('click',()=>{more[lv]=!more[lv];change(list,more[lv]?'The small groups stand at the end of the list':'The small groups are hidden')});
 $('#q').addEventListener('change',e=>{q=e.target.value;change(list,'Sorted: '+$('#q :checked+span').textContent)});
 $('#lv').addEventListener('change',e=>{lv=e.target.value;change(list,'Now showing '+(lv==='sector'?'sectors':'industries'))});
@@ -1166,8 +1230,8 @@ const mark20=x=>TW.has(x)?'<i class="on20" title="on the list"></i><span class="
 /* on a phone what is not first asked stands in folds; on a computer it is all open */
 const sect=(t,html,cls='')=>phone.matches?`<details class="qa ${cls}"><summary><b>${t}</b></summary><div>${html}</div></details>`:`<div class="${cls}"><h3>${t}</h3>${html}</div>`;
 /* what the middle company costs (the vote of 31 December): only here, never a column one can sort. Where the span of the redraws is wider than threefold the middle one is not sure, and only the span stands */
-const priced=o=>{const v=o.pe;if(!v)return null;const w=x=>Math.round(x),end='Sectors differ always; low is not cheap.',wide=v[2]==null||v[2]/v[1]>3;
- return['Price for a year’s profit',wide?'unsure':`about ${w(v[0])} times`,wide?`its middle company: ${v[2]==null?`${w(v[1])} times or more`:`somewhere from ${w(v[1])} to ${w(v[2])} times`}, without other income. ${end}`:`its middle company, without other income; weak: ${w(v[1])} to ${w(v[2])}. ${end}`]};
+const priced=o=>{const v=o.pe;if(!v)return null;const w=x=>Math.round(x),thin=o===G.sector['Fast Moving Consumer Goods'],/* everyday goods: one company whose profit is not clear decides between 41 and 38 (as on Stock) */end='Sectors differ always; low is not cheap.',wide=v[2]==null||v[2]/v[1]>3;
+ return['Price for a year’s profit',wide?'unsure':`about ${thin?Math.round(v[0]/10)*10:w(v[0])} times`,wide?`its middle company: ${v[2]==null?`${w(v[1])} times or more`:`somewhere from ${w(v[1])} to ${w(v[2])} times`}, without other income. ${end}`:`its middle company, without other income; ${thin?'not firm':'weak'}: ${w(v[1])} to ${w(v[2])}. ${end}`]};
 function openRow(b,k,l){const o=G[l][k],n=nameOf(k,l),ik=ixOf(k,l),ix=ik&&HELD.ix[ik],best=o.sy.slice(0,10),young=ix&&ix[5]==null,kinds=l==='sector'?Object.keys(G.industry).filter(i=>PAR[i]===k):[],its=l==='sector'?Object.entries(HELD.ix).filter(([,v])=>v[9]===k):[],ph=phone.matches,one=o.n===1;
  b.dataset.src='S1 S2 S3';const few=o.n<10?`<p class="fine full"><b>Only ${num(o.n)} ${one?'company':'companies'}:</b> ${one?'one company is no middle':'one of them moves the middle'}, so this group is shown and not ranked.</p>`:'';
  const month=facts([!o.sp[6]?['Six-month lead',NA,'none of its companies was in the list six months ago']:o.p6==null?['Six-month lead',pt0(o.sp[6][0]),'points; a month ago there was none']:['Six-month lead',`${pt0(o.p6)} to ${pt0(o.sp[6][0])}`,'points'],o.up[1][1]&&o.up[0][1]?['Above their 200-day average',`${o.up[1][0]} of ${o.up[1][1]} to ${o.up[0][0]} of ${o.up[0][1]}`,o.up[0][1]<o.n?`${num(o.n-o.up[0][1])} ${o.n-o.up[0][1]===1?'is':'are'} too new to have one`:'']:null,['In the best 50 of the 750',`${o.b50[1]} to ${o.b50[0]}`,'companies'],['Place of its middle share',`${ord(Math.round(o.mp[1]))} to ${ord(Math.round(o.mp[0]))}`,'of 750'],o.mo?['Its whole value in the month',pcs(o.mo[0]),any(o)?level(o.mo[0])?movers(o)+' added most':o.mo[0]>0?'lifted most by '+movers(o):movers(o)+' rose all the same':'none of its companies rose']:null,
@@ -1228,9 +1292,9 @@ part('c-one',()=>{const R=[...K].sort((a,b)=>SX(b).big[1]-SX(a).big[1]),gp=k=>SX
 /* ---------- my share, or its sector: a dot for every company. Its name sets its sector and its change over the year (the vote of 31 December); the slider lets go of the name.
     The reader's own sector: touched here (its name, its number or one of its dots) or chosen at the map; the slider keeps to it ---------- */
 part('c-share',()=>{let mv=-15,own=null,mine=null;/* every share of the list now or a year ago: its sector, its place in it, its change */const who=new Map();Object.keys(G.sector).forEach(k=>{G.sector[k].sy.forEach(x=>who.set(x,{k,v:SH[x]?.[7]}));G.sector[k].yr.forEach((v,i)=>who.set(v[1],{k,v:v[0],i}))});
- const f=$('#c-share'),R=[...K].sort((a,b)=>SX(a).yr.filter(v=>v[0]<-15).length/SX(a).yr.length-SX(b).yr.filter(v=>v[0]<-15).length/SX(b).yr.length),worse=k=>SX(k).yr.filter(v=>v[0]<mv).length,/* a sector's own reading, then its companies */P=R.flatMap((k,r)=>[[r,-1],...SX(k).yr.map((v,i)=>[r,i])]),mvw=()=>p0(mv,'%')||'0%',sum=k=>({h:`${SEC[k]}, a share at ${mvw()}`,r:[[SF,`${worse(k)} of ${SX(k).yr.length}`,innerWidth<350?'of a year ago’s did worse':'companies of a year ago did worse','sq'],[null,Math.round(worse(k)/SX(k).yr.length*100)+' of 100','']]});
+ const f=$('#c-share'),R=[...K].sort((a,b)=>SX(a).yr.filter(v=>v[0]<-15).length/SX(a).yr.length-SX(b).yr.filter(v=>v[0]<-15).length/SX(b).yr.length),worse=k=>SX(k).yr.filter(v=>v[0]<mv).length,/* a sector's own reading, then its companies */P=R.flatMap((k,r)=>[[r,-1],...SX(k).yr.map((v,i)=>[r,i])]),mvw=()=>p0(mv,'%')||'0%',sum=k=>({h:`${SEC[k]}, a share at ${mvw()}`,r:[[SF,`${worse(k)} of ${SX(k).yr.length}`,tight.matches?'of a year ago’s did worse':'companies of a year ago did worse','sq'],[null,Math.round(worse(k)/SX(k).yr.length*100)+' of 100','']]});
  put('n12',String(HELD.tells[0]));
- const tp=n=>{const[r,i]=P[n],k=R[r];if(i<0)return sum(k);const v=SX(k).yr[i];return{h:co(v[1]),r:[[SF,pcs(v[0]),'over the year','sq'],[null,`${i} of ${SX(k).yr.length}`,innerWidth<350?'in its sector did worse':`in ${low(SEC[k])} did worse`]]}},o={n:P.length,near:true,read:'Read sector by sector, company by company',label:'One dot is one company: its change over the year, by sector, and a line at your share',rest:sum(R[0]),tip:tp,
+ const tp=n=>{const[r,i]=P[n],k=R[r];if(i<0)return sum(k);const v=SX(k).yr[i];return{h:co(v[1]),r:[[SF,pcs(v[0]),'over the year','sq'],[null,`${i} of ${SX(k).yr.length}`,tight.matches?'in its sector did worse':`in ${low(SEC[k])} did worse`]]}},o={n:P.length,near:true,read:'Read sector by sector, company by company',label:'One dot is one company: its change over the year, by sector, and a line at your share',rest:sum(R[0]),tip:tp,
   how:`${touch?'touch':'press'} the name of your sector: the line of figures and the slider then keep to it; ${touch?'touch':'point at'} a dot for its company. One dot is one company of the list of 24 December 2025, its price without dividends. The upright line is your share; the full dots left of it did worse, the hollow ones did not. Right: how many of 100 did worse. Gains over 100% stand at the edge.`,
   get table(){return{head:['Sector','Companies a year ago','Worse than \u221230%','than \u221215%','than 0%','than +15%','than +30%'],rows:R.map(k=>{const y=SX(k).yr;return[SEC[k],y.length,...[-30,-15,0,15,30].map(t=>y.filter(v=>v[0]<t).length)]})}},
   draw(w,g){const s=w<560,nw=g+(s?116:152),Rw=s?28:27,t0=40,tl=s?34:70,x=X(-86,104,nw+4,w-g-tl),c=v=>x(Math.max(-85,Math.min(100,v))),pts=[],left=[],right=[],away=[1e6,1e6];let v=[-50,0,50,100].map(q=>VL(x(q),t0,t0+R.length*Rw,'stroke:var(--hair)')+(s&&q===50?'':T(x(q),t0+R.length*Rw+18,q===100?(w<350?'+100%':'over +100%'):q?p0(q,'%'):'0%','',q===100?'end':'middle'))).join('')+T(w-g,t0-20,'worse,','','end')+T(w-g,t0-5,'of 100','','end');
@@ -1245,8 +1309,8 @@ part('c-share',()=>{let mv=-15,own=null,mine=null;/* every share of the list now
   if(R.includes(k)){own=k;o.rest=w.i==null?sum(k):tp(P.findIndex(p=>R[p[0]]===k&&p[1]===w.i))}else o.rest=sum(own||R[0]);
   say(w.v==null?`Less than a year on the exchange: no change over twelve months. Its sector: ${low(SEC[k])}.`:!R.includes(k)?`${pcs(w.v)} over the year. Its sector, ${low(SEC[k])}, has fewer than ten companies and is not drawn.`:`${pcs(w.v)} over the year. The middle ${adj(k)} company ${pcs(o12[1])}, the middle one of all 750 ${pcs(ALL.mid[12])}.`);again()};
  /* a company whose code changed in the year stands in the list twice: one row for it, and the figure of its dot */
- const twin=new Map();[...who.keys()].sort((a,b)=>(who.get(a).i!=null)-(who.get(b).i!=null)).forEach(x=>twin.set(co(x),x));const look1=finder([...who.keys()].map(x=>[x,co(x)]).sort((a,b)=>a[1].localeCompare(b[1])),(c,n)=>`<b>${amp(n)}</b> <small>${amp(c)}</small>`);
- seek($('#own'),{find:(q,raw)=>{const got=new Set();return look1(q,raw).map(r=>({...r,k:twin.get(co(r.k))})).filter(r=>!got.has(r.k)&&got.add(r.k))},pick:r=>take1(r.k),none:()=>'No share of this name in the 750, now or a year ago.'});inp.addEventListener('input',()=>{if(!inp.value.trim())letGo()});
+ let twin=null,look1=null;/* made at the first letter typed */const names1=()=>{twin=new Map();[...who.keys()].sort((a,b)=>(who.get(a).i!=null)-(who.get(b).i!=null)).forEach(x=>twin.set(co(x),x));look1=finder([...who.keys()].map(x=>[x,co(x)]).sort((a,b)=>a[1].localeCompare(b[1])),(c,n)=>`<b>${amp(n)}</b> <small>${amp(c)}</small>`)};
+ seek($('#own'),{find:(q,raw)=>{look1||names1();const got=new Set();return look1(q,raw).map(r=>({...r,k:twin.get(co(r.k))})).filter(r=>!got.has(r.k)&&got.add(r.k))},pick:r=>take1(r.k),none:()=>'No share of this name in the 750, now or a year ago.'});inp.addEventListener('input',()=>{if(!inp.value.trim())letGo()});
  $('#mr').addEventListener('input',e=>{letGo();mv=+e.target.value;$('#mv').textContent=mvw();e.target.setAttribute('aria-valuetext',mvw());o.rest=sum(own||R[0]);f._paint();s.dispatchEvent(new Event('blur'))})});
 
 /* ---------- do profits explain it ---------- */
@@ -1284,7 +1348,7 @@ part('c-lift',()=>{const [k,v]=Object.entries(HELD.lift).sort((a,b)=>b[1].points
  put('liftsum',up?`${SEC[k]}: ${of1(v.points/L[0])} of the rise (${pl(v.points)} of ${pl(L[0])} points, by our own weights), with ${un(v.weight_30_sep,0)} of the weight on 30 September. ${amp(co(a[0]))} and ${amp(co(b[0]))} alone ${pl(a[1]+b[1])}.`:`Nobody: the Nifty Total Market ${L[0]<-.05?`lost ${pl(L[0])} points`:'stood still'}. ${SEC[k]} did best, ${p1(v.points)} points.`);
  put('liftmid',`The middle ${adj(k)} company ${rf(m)} in the same weeks${m<0&&v.points>0&&a[1]+b[1]>v.points/2?`: ${amp(co(a[0]))} and ${amp(co(b[0]))} carried the sector`:''}.`);
  put('liftsay',`our parts add up to ${p1(L[0]).replace('+','')||'0.0'}, the index itself ${rf(L[1])}`)});
-later('c-lift',f=>{const R=Object.entries(HELD.lift).sort((a,b)=>b[1].points-a[1].points),fg=v=>Math.abs(v)<.05?'0.0':p1(v),two=R[0][1].helpers.map(h=>co(h[0])),pk=[...R.map(r=>r[1].points)],tp=i=>{const[k,v]=R[i],h=v.helpers[0];return{h:SEC[k],r:[[SF,fg(v.points)+' points','of '+HELD.lifted[0].toFixed(1).replace('-','\u2212'),'sq'],[null,un(v.weight_30_sep,0),'of the index'],[null,pcs(v.middle_company),innerWidth<340?'its middle company':`middle one; most by ${co(h[0])}`]]}};
+later('c-lift',f=>{const R=Object.entries(HELD.lift).sort((a,b)=>b[1].points-a[1].points),fg=v=>Math.abs(v)<.05?'0.0':p1(v),two=R[0][1].helpers.map(h=>co(h[0])),pk=[...R.map(r=>r[1].points)],tp=i=>{const[k,v]=R[i],h=v.helpers[0];return{h:SEC[k],r:[[SF,fg(v.points)+' points','of '+HELD.lifted[0].toFixed(1).replace('-','\u2212'),'sq'],[null,un(v.weight_30_sep,0),'of the index'],[null,pcs(v.middle_company),matchMedia('(max-width:339.98px)').matches?'its middle company':`middle one; most by ${co(h[0])}`]]}};
  frame(f,{n:R.length,near:true,read:'Read sector by sector',label:'Points each sector added to the Nifty Total Market since 30 September',rest:tp(0),tip:tp,how:'points of the Nifty Total Market’s rise that came from each sector. In '+low(SEC[R[0][0]])+' the two pieces in the letters’ colour are '+two.map(amp).join(' and ')+'.',table:{head:['Sector','Weight on 30 Sep','Points','Middle company','Most from','its points'],rows:R.map(([k,v])=>[SEC[k],un(v.weight_30_sep),fg(v.points),pcs(v.middle_company),co(v.helpers[0][0]),(v.helpers[0][1]<0?'\u2212':'+')+Math.abs(v.helpers[0][1]).toFixed(2)])},
   draw(w,g){const s=w<520,nw=g+(s?126:170),Rw=s?26:27,x=X(Math.min(-.5,...pk.map(v=>v-.1)),Math.max(3.8,...pk.map(v=>v+.2)),nw+34,w-g-42),pts=[];let v='';R.forEach(([k,r],i)=>{const m=i*Rw+Rw/2+4,p=r.points;v+=named(g,m+5,SEC[k],i?'n':'v',nw-g+(p<-.05?-4:14));if(!i){const a=r.helpers[0][1],b=r.helpers[1][1];v+=box(x(0),m-8,x(p)-x(0),16,SF)+box(x(0),m-8,x(a)-x(0)-1.5,16,SE)+box(x(a),m-8,x(b)-x(0),16,SE)}else v+=box(Math.min(x(0),x(p)),m-7,Math.max(1.5,Math.abs(x(p)-x(0))),14,SF);v+=T(p<-.05?x(p)-6:x(Math.max(0,p))+6,m+5,fg(p),i?'n':'v',p<-.05?'end':'start');pts.push([x(0),m])});return{h:R.length*Rw+8,svg:v+VL(x(0),2,R.length*Rw+6,'stroke:var(--ink);stroke-width:1.25')+'<g class="cur"></g>',pts,cur:i=>around(phone.matches?6:-6,i*Rw+5,phone.matches?w-12:w+12,Rw-2)}}})});
 /* falls: how deep, how long */

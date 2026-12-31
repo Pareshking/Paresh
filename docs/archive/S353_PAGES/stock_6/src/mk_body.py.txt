@@ -231,4 +231,5 @@ html=head+main+foot
 import re
 for u in set(re.findall(r'href="#([ik]-[a-z]+)"',html)):
     if f'<symbol id="{u}"' not in html: print('no sign',u)
+html=html.replace("""<style>/*CSS*/</style>""","""<style>/*CSS*/</style><script>/* the letters are asked for at once, not when the first words are laid out: they stand in the first picture of the screen */document.fonts.forEach(f=>f.load())</script>""")
 open('stock.body.html','w').write(html)

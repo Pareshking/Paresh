@@ -200,7 +200,7 @@ $('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* ============ the long line ============ */
 let first=true;
 const yearly=(v,i)=>{const y=(WD0[i]-T0)/864e5/365.25;return y>1?pc((Math.pow(v/100,1/y)-1)*100)+' a year':pc(v-100)};
-function theLine(){
+function theLine(){let intro=first;
   const S=AFTER?D.tax:D.line,o=[me(),1-me(),2],L=o.map(k=>S[k]),A3=AFTER?[RJ.tax,RO.tax,F.ixtax[0]]:[RJ.pairs[0][0],RO.pairs[0][0],RJ.pairs[0][1]],END=o.map(k=>f1(A3[k])+'%'),host=$('#c-line'),M3=mEnd(D.months[NMON-37][0]),i3=weekAt(M3),X3=OLD?RJ:RO,o3=[G.pairs[2][0],X3.pairs[2][0],G.pairs[2][1]];
   tf('#c-line',{n:W,day:i=>D.w[i],at:weekAt,read:'Read the long line week by week',label:(AFTER?'After tax. ':'')+'Growth of the same sum since July 1999: '+o.map(k=>NM[k]).join(', ')+'. The last three years enlarged',
     tip:i=>({h:(P()?'July 1999 to ':'From July 1999 to ')+day(D.w[i],{y:1}),r:[[OR,yearly(L[0][i],i),who(o[0]),'dash'],[OR,yearly(L[1][i],i),who(o[1]),'dash thin'],[BL,yearly(L[2][i],i),'Nifty 500','thin']]}),
@@ -219,7 +219,7 @@ function theLine(){
       const dp=G.deep,wh=dp.whole?'whole in '+(+dp.whole.slice(5,7)>9?'late ':'')+dp.whole.slice(0,4):'not whole yet',u0=X(ms(dp.from)),u1=X(ms(dp.whole||F.last)),z0=X(ms(M3));
       s+=R(u0,br+8,u1-u0,bot-br-8,'var(--soft)');
       s+=`<path d="${pathOf(A[0])}L${A[2].slice().reverse().map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}Z" style="fill:url(#gold)"/>`+H(0,w,bot,'base')+yearsAt(X,bot+20,p?10:5,p?2010:2005)+T(x0-(p?16:24),bot+20,'July 1999');
-      s+=`<g class="${first?'draw':''}">`+solid(A[2])+dashed(A[1],1)+dashed(A[0])+'</g>';
+      s+=`<g class="${intro?(intro=false,'draw'):''}">`+solid(A[2])+dashed(A[1],1)+dashed(A[0])+'</g>';
       const ly=spread(A.map(q=>q.at(-1)[1]),p?20:44);
       A.forEach((q,k)=>{const x=x1+(p?5:12),y=ly[k];s+=p?T(x,y+5,END[k],k<2?'oy':'bm'):T(x,y+2,END[k],'big1')+T(x+72,y+2,'a year',k<2?'oy':'bm')+T(x,y+20,NM[o[k]])});
       if(!AFTER){const lost=share(dp.pct);if(p)s+=T(u0+5,bot-26,'lost '+lost+',','st','start',hal())+T(u0+5,bot-9,wh,'st','start',hal());else s+=T(u0+10,br+30,'Lost '+lost+',','st')+T(u0+10,br+49,wh,'st')+T(x0,bot-27,'The first six months','st')+T(x0,bot-9,'alone made '+f1(G.six)+'%')}
@@ -547,10 +547,10 @@ function sentence(){
   if(X.more||X.chg){om.hidden=false;om.innerHTML=`<b>${X.more?'One rule more':'One rule changed'}:</b> ${X.more||X.chg}.`}}
 /* the list as a strip of places: what is bought, what is kept, what is sold */
 function strip(){const h=$('#strip');if(SET&&!OLD){h.hidden=true;return}h.hidden=false;const n=+Z.shares,p=OLD?40:+Z.place,none=p===999;
-  const draw=()=>{const w=h.clientWidth;if(w<100)return;const k=200,X=i=>i/k*w,g=w/k;let s='';const seg=(a,z,c,o)=>{for(let i=a;i<z;i++)s+=R(X(i),4,Math.max(.8,g-1),24,c,`opacity="${o}"`)};
+  const draw=w=>{if(w<100)return;const k=200,X=i=>i/k*w,g=w/k;let s='';const seg=(a,z,c,o)=>{for(let i=a;i<z;i++)s+=R(X(i),4,Math.max(.8,g-1),24,c,`opacity="${o}"`)};
     seg(0,n,OR,1);seg(n,none?k:Math.min(k,p),OR,.36);if(!none)seg(p,k,I2,.28);if(!none&&p<k)s+=VL(X(p),0,34,'stroke:var(--ink);stroke-width:2');
     const a='bought: the first '+n,b=none?'kept, whatever its place':'kept to place '+p,x=none?w/2:clampf(w<420?134:150,X(p)-70,w-190);s+=T(0,48,a,'oy')+T(x,48,b,'st')+(none?'':T(w,48,x+(w<420?8.2:8.8)*b.length>w-74?'':'then sold','','end'));
-    h.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} 54" height="54" role="img" aria-label="Places among those that pass, the strongest left: ${n} are bought, ${none?'none is sold for its place':'those past place '+p+' are sold'}">${s}</svg></div>`};draw();h._ro?.disconnect();let lw=h.clientWidth;h._ro=new ResizeObserver(()=>{if(h.clientWidth!==lw){lw=h.clientWidth;draw()}});h._ro.observe(h)}
+    h.innerHTML=`<div class="plot"><svg viewBox="0 0 ${w} 54" height="54" role="img" aria-label="Places among those that pass, the strongest left: ${n} are bought, ${none?'none is sold for its place':'those past place '+p+' are sold'}">${s}</svg></div>`};h._ro?.disconnect();QUEUE.add(h,w=>{draw(w);let lw=w;h._ro=new ResizeObserver(()=>{if(h.clientWidth!==lw)draw(lw=h.clientWidth)});h._ro.observe(h)},()=>h.clientWidth)}
 const PLC=D.places,dbl=(a,z)=>{const q=PLC.filter(r=>r[0]>=a&&r[0]<=z);return Math.round(q.reduce((s,r)=>s+r[2],0)/q.reduce((s,r)=>s+r[1],0)*100)};
 const CH={shares:['How many shares?',['5','10','15','20','25','30','40'],v=>v,`The place of sale moves with the number, 4.5 times as many, as in every test. Only the first five? On the day they were bought, the ones that doubled looked like the rest: ${dbl(1,5)} of 100 in places 1 to 5, ${dbl(6,10)} in places 6 to 10, ${dbl(11,99)} further down.`],
   place:['Sell past which place?',()=>{const o=['20','30','40','60','90','120','180','999'],l=LINK[Z.shares];return o.includes(l)?o:[...o,l].sort((a,b)=>a-b)},v=>v==='999'?'no such rule':v,'Place 1 is the strongest of those that pass.'],
@@ -636,23 +636,36 @@ function five(){const st0=D.steps.shares,G=[5,10,15,20,25,30,40].map(k=>{const r
 /* nothing below may move when a rule is changed: the part keeps, from the start, the room of its tallest answer; at rest the bars of "what it gave, what it took" use that room. The tallest is found by laying out the longest cases once, unseen, whenever the width changes */
 let measuring=false,roomW=0,FIGH={},SMALL=false;const ROOMS={};
 /* while measuring no picture is drawn twice: a figure of one kind has one height */
-const figure=(id,kind,f)=>{const e=$(id);if(!e)return;if(!measuring)return f();if(!FIGH[kind]){f();FIGH[kind]=e.getBoundingClientRect().height+'px'}e.replaceChildren();e.style.blockSize=FIGH[kind]};
-function room(force){const w=innerWidth,g=$('.rulegrid'),box=$('#saycol');if(!force&&w===roomW)return;roomW=w;
-  const set=r=>{['#h-rule','#sells','#second','#sell-h'].forEach((k,i)=>$(k).style.minBlockSize=r[i]+'px');g.style.minBlockSize=r[4]+'px'};if(ROOMS[w]&&!force)return set(ROOMS[w]);
-  const was=[{...Z},SET,OTHER,OLD,CAME],lab=el('div','lab');g.after(lab);SMALL=phone.matches;measuring=true;FIGH={};g.style.minBlockSize='';set([0,0,0,0,0]);
-  /* all cases are laid out at once in a hidden copy, each only once: figures aside, the same words take the same room */
-  let cases=[];const seen=new Set(),lay=(what,z,name,o,old)=>{Z={...BASE,...z};SET=name||null;OTHER=o||null;OLD=!!old;CAME=!OLD;/* the longer line above the answer */sentence();if(what===g)answer();const k=what.textContent.replace(/\d/g,'0');if(seen.has(k))return;seen.add(k);
+const figure=(id,kind,f)=>{const e=$(id);if(!e)return;if(!measuring)return f();if(!FIGH[kind]){const c=measuring.style;c.display='';f();FIGH[kind]=e.getBoundingClientRect().height+'px';c.display='none'}e.replaceChildren();e.style.blockSize=FIGH[kind]};
+const setRoom=r=>{['#h-rule','#sells','#second','#sell-h'].forEach((k,i)=>$(k,document).style.minBlockSize=r[i]+'px');$('.rulegrid',document).style.minBlockSize=r[4]+'px'};
+/* the measuring itself, in a hidden copy of the part: the page a reader sees is not touched until the result is known. It may pause at each yield; inCopy() keeps the reader's own choice apart from the cases tried here */
+function* rooms(w){QUEUE.now($('#strip',document));const g=$('.rulegrid',document),box=$('#saycol',document),wide=[box,g].map(e=>e.getBoundingClientRect().width+'px'),lab=el('div','lab'),own=el('div'),G=g.cloneNode(true),B=$('#saycol',G),st=$('#strip',G),low=r=>['#h-rule','#sells','#second','#sell-h'].forEach((k,i)=>$(k,G).style.minBlockSize=r[i]+'px');
+  FIGH={};G.style.minBlockSize='';low([0,0,0,0]);st.style.blockSize=$('#strip',document).getBoundingClientRect().height+'px';st.replaceChildren();own.style.display='none';own.append(G);lab.style.inlineSize=wide[1];lab.append(own);g.after(lab);
+  try{yield own;
+  /* all cases are laid out, each only once: figures aside, the same words take the same room */
+  let cases=[];const seen=new Set(),lay=(what,z,name,o,old)=>{Z={...BASE,...z};SET=name||null;OTHER=o||null;OLD=!!old;CAME=!OLD;/* the longer line above the answer */sentence();if(what===G)answer();const k=what.textContent.replace(/\d/g,'0');if(seen.has(k))return;seen.add(k);
     /* a case whose every piece is shorter than the same piece of another one cannot be the tallest */
-    const A=$('#answer'),shape=what===g?[SET?1:0,$('#onemore').hidden,...[...A.children].map(e=>e.className||e.id)].join():'say',len=[...(what===g?[$('#onemore'),...A.querySelectorAll('.chg span:first-child,.why,.oh,.nt,.under,.facts2,.row,.fine,summary'),...(SET?[$('#h-rule'),$('#second')]:[])]:[$('#h-rule'),$('#sell-h'),...$$('#sells li'),$('#second')])].map(e=>e.textContent.length),same=cases.filter(c=>c.shape===shape&&c.len.length===len.length);
-    if(same.some(c=>c.len.every((v,i)=>v>=len[i])))return;cases=cases.filter(c=>!(same.includes(c)&&c.len.every((v,i)=>v<=len[i])));cases.push({shape,len,node:what.cloneNode(true)})},st=$('#strip'),kids=[...st.childNodes],gain$=[...$('#gain').childNodes];st.style.blockSize=st.getBoundingClientRect().height+'px';st.replaceChildren();
-  const keys=D.chg.map(c=>c[0]),rest=keys.filter(n=>!/^(grid|stocks|keep|months|review|no place)/.test(n)),grid=keys.filter(n=>n.startsWith('grid')).map(n=>{const m=/^grid: (\d+) stocks, months (.+)$/.exec(n);return{shares:m[1],months:m[2],place:LINK[m[1]]}}),L=Object.keys(MW),say=(...a)=>lay(box,...a),tall=(...a)=>lay(g,...a);
+    const A=$('#answer'),shape=what===G?[SET?1:0,$('#onemore').hidden,...[...A.children].map(e=>e.className||e.id)].join():'say',len=[...(what===G?[$('#onemore'),...A.querySelectorAll('.chg span:first-child,.why,.oh,.nt,.under,.facts2,.row,.fine,summary'),...(SET?[$('#h-rule'),$('#second')]:[])]:[$('#h-rule'),$('#sell-h'),...$$('#sells li'),$('#second')])].map(e=>e.textContent.length),same=cases.filter(c=>c.shape===shape&&c.len.length===len.length);
+    if(same.some(c=>c.len.every((v,i)=>v>=len[i])))return;cases=cases.filter(c=>!(same.includes(c)&&c.len.every((v,i)=>v<=len[i])));cases.push({shape,len,node:what.cloneNode(true)})};
+  const keys=D.chg.map(c=>c[0]),rest=keys.filter(n=>!/^(grid|stocks|keep|months|review|no place)/.test(n)),grid=keys.filter(n=>n.startsWith('grid')).map(n=>{const m=/^grid: (\d+) stocks, months (.+)$/.exec(n);return{shares:m[1],months:m[2],place:LINK[m[1]]}}),L=Object.keys(MW),todo=[],say=(...a)=>todo.push([B,...a]),tall=(...a)=>todo.push([G,...a]);
+  /* a few of the cases left, laid out together */
+  const measure=function*(f,r){for(let i=0;i<cases.length;i+=6){const n=cases.slice(i,i+6).map(c=>c.node);lab.append(...n);f(n).forEach((v,j)=>r[j]=Math.max(r[j],v));lab.replaceChildren(own);yield}cases=[];return r.map(Math.ceil)};
   /* first the sentence: each of its lines gets the room of its longest wording, so that the buttons under it stay */
   L.forEach(v=>['1','2','3'].forEach(q=>say({shares:'40',months:v,review:q,cost:'1.0',place:'999'})));say({shares:'40',place:'180'});rest.filter(n=>{const x=swap(n);return x.sa||x.sh||x.ba||x.bh}).forEach(n=>say({},null,n));
-  lab.style.inlineSize=box.getBoundingClientRect().width+'px';lab.append(...cases.map(c=>c.node));cases=[];const top=q=>Math.ceil(Math.max(0,...$$(q,lab).map(e=>e.getBoundingClientRect().height))),r=[top('#h-rule'),top('#sells'),top('#second'),top('#sell-h'),0];set(r);g.style.minBlockSize='';lab.replaceChildren();lab.style.inlineSize=g.getBoundingClientRect().width+'px';
+  for(const c of todo.splice(0)){lay(...c);yield}
+  lab.style.inlineSize=wide[0];const r=yield*measure(n=>['#h-rule','#sells','#second','#sell-h'].map(q=>Math.max(...n.map(e=>$(q,e).getBoundingClientRect().height))),[0,0,0,0]);low(r);lab.style.inlineSize=wide[1];
   /* then the whole: every kind of answer */
-  tall({});$('#gain').replaceChildren();L.forEach(v=>{tall({months:v});tall({months:v,place:'60',review:'3',cost:'1.0'})});tall({review:'3'});tall({shares:'5',months:'12, last month left out',place:'40',review:'3',cost:'0.5'});Object.keys(LINK).forEach(v=>tall({shares:v,place:LINK[v]}));tall({place:'120'});tall({shares:'10',place:'120'});tall({cost:'1.0'});rest.forEach(n=>tall({},null,n));grid.forEach(z=>tall(z));
+  lay(G,{});$('#gain',G).replaceChildren();yield;
+  L.forEach(v=>{tall({months:v});tall({months:v,place:'60',review:'3',cost:'1.0'})});tall({review:'3'});tall({shares:'5',months:'12, last month left out',place:'40',review:'3',cost:'0.5'});Object.keys(LINK).forEach(v=>tall({shares:v,place:LINK[v]}));tall({place:'120'});tall({shares:'10',place:'120'});tall({cost:'1.0'});rest.forEach(n=>tall({},null,n));grid.forEach(z=>tall(z));
   D.sets.forEach(x=>x.name!=='Live rules'&&x.name!=='Until December 2026'&&tall({},x.name));tall({},null,null,true);
-  lab.append(...cases.map(c=>c.node));r[4]=Math.ceil(Math.max(...[...lab.children].map(e=>e.getBoundingClientRect().height)));lab.remove();st.replaceChildren(...kids);st.style.blockSize='';$('#gain').replaceChildren(...gain$);[Z,SET,OTHER,OLD,CAME]=was;measuring=false;ROOMS[w]=r;set(r)}
+  for(const c of todo){lay(...c);yield}
+  r.push(...yield*measure(n=>[Math.max(...n.map(e=>e.getBoundingClientRect().height))],[0]));ROOMS[w]=r;setRoom(r)}finally{lab.remove()}}
+/* one stretch of it: the choice of the rule and the place where $ looks are its own for that long */
+let roomJob=null;
+const inCopy=(it,own,ms)=>{const was=[{...Z},SET,OTHER,OLD,CAME],to=performance.now()+ms;measuring=own;SMALL=phone.matches;$.in=own;try{for(;;){if(it.next().done)return true;if(performance.now()>to)return false}}finally{[Z,SET,OTHER,OLD,CAME]=was;measuring=false;$.in=document}};
+function room(force){const w=innerWidth;if(!force&&w===roomW)return;roomW=w;roomJob?.return();roomJob=null;if(ROOMS[w]&&!force)return setRoom(ROOMS[w]);const it=rooms(w);inCopy(it,it.next().value,1/0)}
+/* when the page opens: in short stretches, so that a reader can scroll and choose meanwhile */
+const roomSoon=()=>new Promise(ok=>{const w=roomW=innerWidth,it=roomJob=rooms(w),own=it.next().value,step=()=>{if(roomJob!==it)return ok();if(inCopy(it,own,45)){roomJob=null;ok()}else setTimeout(step)};step()});
 function draw(){shut();sentence();strip();answer();$$('#whose input').forEach(i=>i.checked=(i.value==='old')===OLD)}
 const say1=()=>$('#say').textContent=$('#answer').hidden?'The rule from January 2027.':(CAME?'On the rules from January 2027. ':'')+($('.verd')?.textContent||'')+' '+($('.why')?.textContent||'');
 function to(fn){const was=OLD;fn();if(was!==OLD)G=OLD?RO:RJ;draw();if(was!==OLD)whose();say1()}
@@ -727,7 +740,7 @@ const fold=folds();fold();gain();whose();
 /* an address leads to its part: a fold opens by itself; when the page has just been laid out, with the room it keeps for the longest answer, it goes there once more */
 function lead(again){const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details');if(!e||e.id==='top')return;const shut=d&&!d.open;if(shut)d.open=true;if(again||shut)requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant',block:'start'}))}
 addEventListener('hashchange',()=>lead());
-theBuys();draw();document.fonts.ready.then(()=>requestAnimationFrame(()=>setTimeout(()=>{room(1);draw();lead(true)})));new ResizeObserver(()=>{if(roomW&&innerWidth!==roomW){room();draw()}}).observe(document.documentElement);header();holds('.rulegrid','.gr');slimBar();
+theBuys();draw();QUEUE.wait(document.fonts.ready.then(()=>new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)))).then(roomSoon).then(()=>{if(!openW)draw();lead(true)}));new ResizeObserver(()=>{if(roomW&&innerWidth!==roomW){room();draw()}}).observe(document.documentElement);header();holds('.rulegrid','.gr');slimBar();
 /* "Change a rule" is a button that leads there, not a part of its own: it never lights. The sentence of the rule belongs to the result; from the purchases to the end one tab stays lit */
 tabs([['top','#rule'],['top','#falls'],['still','#luck'],['self','#buys'],['self','#before'],['self','#trust']]);
 phone.addEventListener('change',()=>{fold();room();draw();whose();$$('figure').forEach(f=>f._paint?.())});
