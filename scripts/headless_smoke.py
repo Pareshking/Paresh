@@ -237,6 +237,49 @@ def _check_nifty_1000(members_750: object) -> None:
     _check_ranked("Nifty 1000 ranking table", rows, _ranked_on_page(at), universe)
 
 
+def _check_new_look() -> None:
+    """The new look (S388) with its switch off, for the owner, and on. The pages above were read with it off. AppTest has no browser, so
+    the new page is judged by the figures it is handed; scripts/newlook_check.mjs looks at it in one."""
+    import gzip
+    import os
+
+    if "src.newlook.frame" in sys.modules:
+        _fail("the new look was loaded with its switch off")
+    was = os.environ.get("NEW_LOOK")
+    try:
+        os.environ["NEW_LOOK"] = "owner"
+        at = AppTest.from_file(APP, default_timeout=900)
+        at.run(timeout=900)
+        _check_clean(at, "NEW_LOOK=owner, a visitor")
+        if 'id="s-month"' not in _page_text(at) or "src.newlook.frame" in sys.modules:
+            _fail("NEW_LOOK=owner: a visitor without the owner's key did not get today's Dashboard")
+        os.environ["NEW_LOOK"] = "on"
+        at = AppTest.from_file(APP, default_timeout=900)
+        at.run(timeout=900)
+        _check_clean(at, "NEW_LOOK=on, the new Dashboard")
+        frame = sys.modules.get("src.newlook.frame")
+        packed, head = (frame._GOOD if frame else {}).get("dashboard", (b"", {}))
+        if not packed:
+            _fail("NEW_LOOK=on: the new Dashboard has no figures (the log says why)")
+        page = json.loads(gzip.decompress(packed))["data"]
+        read = {k: "not read" if v is None else "none yet" if v.get("none") else len(v["h"]) for k, v in page["lists"].items()}
+        print(f"New Dashboard: figures of {head['as_of']}, {len(packed) // 1024} KB; shares in each list: {read}")
+        if any(not isinstance(n, int) or n < 1 for n in read.values()):
+            _fail(f"the new Dashboard lacks a list: {read}")
+        kept = sys.modules["src.newlook.figures.dashboard"].kept()
+        if kept is None or not kept[1]:
+            _fail("the new Dashboard's figures are not kept under the data they are of")
+        for k, v in page["lists"].items():
+            if v["stepv"] and v["use"]["list_month_pct"] is not None and abs(v["stepv"]["total"] - v["use"]["list_month_pct"]) > .15:
+                _fail(f"{k}: the steps of the month add up to {v['stepv']['total']}, the list made {v['use']['list_month_pct']}")
+            if abs(sum(h["w"] for h in v["h"]) - 100) > 2:
+                _fail(f"{k}: the shares are {sum(h['w'] for h in v['h']):.1f}% of the list")
+    finally:
+        os.environ.pop("NEW_LOOK", None)
+        if was is not None:
+            os.environ["NEW_LOOK"] = was
+
+
 def main() -> int:
     at = AppTest.from_file(APP, default_timeout=900)
     at.run(timeout=900)
@@ -287,6 +330,7 @@ def main() -> int:
 
     _check_stock_links(at)
     _check_nifty_1000(facts.get("universe_symbols"))
+    _check_new_look()
 
     print("HEADLESS_STREAMLIT_SMOKE=PASS")
     return 0

@@ -148,9 +148,9 @@ const PAT=`<defs><pattern id="hatm" width="7" height="7" patternUnits="userSpace
 /* ---------- which list ---------- */
 const MKT='Nifty Total Market';
 const LISTS={
-  total_market:{name:'Total Market'},
-  nifty_1000:{name:'Nifty 1000',sys:'1000'},
-  smaller_companies:{name:'Smaller companies',mid:'smaller-companies',sys:'nano'}
+  total_market:{name:'Total Market',word:'total'},
+  nifty_1000:{name:'Nifty 1000',word:'nifty1000',sys:'1000'},
+  smaller_companies:{name:'Smaller companies',mid:'smaller-companies',word:'small',sys:'nano'}
 };
 for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{reading:1,lost:1,none:1}:D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
   /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
@@ -169,7 +169,7 @@ addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFr
 /* ================= today: where the list stands, must anything be done, when ================= */
 let first=true;
 /* the same list on another page: list= for the new pages, sys= for the ones still in today's form; the Total Market opens by itself */
-const toList=(page,k,part)=>page+(LISTS[k].sys?`?list=${k}&sys=${LISTS[k].sys}`:'')+'#'+part;
+const toList=(page,k,part)=>page+(LISTS[k].sys?`?list=${LISTS[k].word}&sys=${LISTS[k].sys}`:'')+'#'+part;
 const leaves=(a,b)=>`${num(a)} ${a===1?'leaves':'leave'}, ${num(b)} ${b===1?'joins':'join'}`,shares=n=>`${num(n)} share${n===1?'':'s'}`;
 const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):day(s)};
 const age=(a,b)=>{const m=(dt(b)-dt(a))/2629746e3;return m<2?'under two months':m<12?`${num(Math.round(m))} months`:`${num(Math.floor(m/12))} year${m<24?'':'s'}`},span=(a,b)=>cap(age(a,b))+' is';
@@ -525,7 +525,7 @@ function back(k,L){
   put('backHead',`${B.earned_more_of_20} of ${N} earned more last quarter than a year ago.${B.cost_over_100_times?` ${cap(num(B.cost_over_100_times))} cost${B.cost_over_100_times===1?'s':''} over 100 times profit.`:''}`);
   put('backOne',B.middle_growth_of_list_pct==null?'The rule looks at none of this.':`Without other income (interest, investments, one-off gains) the middle one earned <b>${un(B.middle_growth_of_list_pct,0)} ${B.middle_growth_of_list_pct<0?'less':'more'}</b>, against ${(B.middle_growth_of_range_pct<0?'\u2212':'')+un(B.middle_growth_of_range_pct,0)} among the ${L.from} it is chosen from. The rule looks at none of this.`);
   put('backDear',Q.list_middle==null||Q.range_middle==null?'':`${Q.list_middle>Q.range_middle?'You pay for it: the':'The'} middle share of the list costs <b>${Q.list_middle} times</b> its yearly profit without other income, against ${Q.range_middle} for the middle one of the ${L.from}; a loss counts as the dearest. ${few?`Only ${num(few)} of the ${N} cost${few===1?'s':''}`:'None of them costs'} less than that.${G?` Fast growth explains only part of it: of the 750${k==='smaller_companies'?' larger companies':''} with a profit a year ago, the fastest-growing fifth cost ${G.fastest_fifth} times, the others ${G.rest}.`:''} A high price leaves more room to fall if profits slip.`);
-  const notes=[],own=R.filter(h=>h.ps&&h.dr==='dot');none.forEach(h=>notes.push(h.xq==null?`Of ${h.z} we have no results, so it is not drawn.`:h.why?`${h.z}\u2019s price in times of profit is not clear without other income, so it is not drawn: ${h.why}.`:h.xq>0?`${h.z} lost money over the last four quarters, other income left out, so it has no price in times of profit and is not drawn.`:`${h.z} lost \u20B9${Math.round(-h.xq)}\u00a0Cr in the quarter${h.xa<h.xq?`, less than the \u20B9${Math.round(-h.xa)}\u00a0Cr of a year ago, so it counts among the ${B.earned_more_of_20}`:''}. Over the last four quarters it lost money too, so it has no price in times of profit and is not drawn.`));
+  const notes=[],own=R.filter(h=>h.ps&&h.dr==='dot');none.forEach(h=>notes.push(h.xq==null?`Of ${h.z} we have no results, so it is not drawn.`:h.why?`${h.z}\u2019s price in times of profit is not clear without other income, so it is not drawn: ${h.why}.`:!h.loss?`Of ${h.z} we have no price in times of profit just now, so it is not drawn.`:h.xq>0?`${h.z} lost money over the last four quarters, other income left out, so it has no price in times of profit and is not drawn.`:`${h.z} lost \u20B9${Math.round(-h.xq)}\u00a0Cr in the quarter${h.xa<h.xq?`, less than the \u20B9${Math.round(-h.xa)}\u00a0Cr of a year ago, so it counts among the ${B.earned_more_of_20}`:''}. Over the last four quarters it lost money too, so it has no price in times of profit and is not drawn.`));
   if(own.length)notes.push(`${and(own.map(h=>h.z))} ${own.length>1?'are':'is'} drawn by profit per share, other income left out: part of the group\u2019s result belongs to outside owners, and the two went different ways.`);if(edge.length)notes.push(`${and(edge.map(h=>h.z))} grew from almost nothing or from a loss, so no percentage is drawn.`);
   put('backNot',notes.join(' '));
   sure('sure5',`Growth is one quarter, ${quarter()}, against the same quarter a year ago: one good quarter is not a trend. The middle one is counted among those with a profit a year ago.${lack>.02?` Results of ${L.no_results} of the ${L.from} companies are missing.`:''}`);
@@ -629,7 +629,7 @@ function usual(v,on){
   put('fear',`${LATER}the fear index (India VIX), what traders pay to insure against swings, and how far it expects the Nifty 50 to move in a month. It needs its closes since July 2010.`);
   put('usualNo',`This describes ${day1} and says nothing about what follows.`);
   const fm=(q,x)=>Math.round(x)+q[7];
-  const line=(q,first)=>{const[t,key,a,u,lw,hi,bad,,,from]=q,at=z=>{const s=(z-lw)/(hi-lw);return Math.max(1,Math.min(99,8+84*(bad?1-s:s))).toFixed(1)},[L,R]=bad?[hi,lw]:[lw,hi],X=at(a),U=at(u);
+  const line=(q,first)=>{const[t,key,a,u,lw,hi,bad,,,from]=q,at=z=>{const s=(z-lw)/(hi-lw);return Math.max(5,Math.min(95,8+84*(bad?1-s:s))).toFixed(1)},[L,R]=bad?[hi,lw]:[lw,hi],X=at(a),U=at(u);
     return `<li><p class="un">${t}<small>since ${MON[+from.slice(5,7)-1].slice(0,3)} ${from.slice(0,4)}</small></p><div class="ut num"><b style="--x:${X}%"><span>${first?(on?day(v.asOf):'today')+' ':''}${f1(key,fm(q,a))}</span></b><i class="dia" style="left:${X}%"></i><i class="tk" style="left:${U}%"></i><em style="--x:${U}%"><span>${first?'usual ':''}${fm(q,u)}</span></em><small class="lo">${fm(q,L)}</small><small class="hi">${fm(q,R)}</small></div></li>`};
   const box=(t,l,r,rows,say)=>`<div class="ug"><h3>${t}</h3><p class="sides" aria-hidden="true"><span>${ico('left')}${l}</span><span>${r}${ico('right')}</span></p><ul class="us" aria-label="${say}">${rows}</ul></div>`,group=(t,a)=>a.length?box(t,'weaker','stronger',a.map((q,i)=>line(q,!i)).join(''),`${t}: ${day1} beside a usual day`):'';
   $('#c-usual').innerHTML=group('Weaker than usual',weak)+group('Stronger than usual',strong)+group('About as usual',rest)
@@ -879,8 +879,8 @@ function render(){
   $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
   results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
 }
-/* the list the address names, by its own name, by the short ones of the other pages or by today's site's (?sys=); else the one read last */
-const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(k===q||LISTS[k].sys===q||q==={nifty_1000:'n1000',smaller_companies:'small'}[k]));
+/* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one read last */
+const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000'}[k]));
 {const k=named(P0.get('list'))||named(P0.get('sys'))||named(store.get('list'));if(k){cur=k;$(`input[name=list][value=${k}]`).checked=true}}
 /* one navigation list: in a row where it fits, behind a button where it does not */
 const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;

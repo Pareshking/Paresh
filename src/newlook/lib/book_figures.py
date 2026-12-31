@@ -9,9 +9,11 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 
+from src.core.config import CRORE
 from src.engine.dashboard_insights import first_fill, month_end_before
 from src.engine.extra_universe import SYSTEM_NANO
 from src.engine.membership import members_on
+from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
 from src.newlook.lib import names
 from src.newlook.lib.systems import System
@@ -113,7 +115,7 @@ def whole_month(day: pd.Timestamp) -> bool:
 def standing(rows: list[list], index: pd.Series) -> dict:
     """How far the list is below its own high since the live start, its worst fall and when, and the index over those same days."""
     v = pd.Series([r[1] for r in rows], index=pd.to_datetime([r[0] for r in rows]))
-    depth = v / v.cummax() - 1
+    depth = drawdown(v)
     worst = depth.idxmin()
     top = v[:worst].idxmax()
     return {"below_high_pct": number(depth.iloc[-1] * 100), "high_on": iso(v.idxmax()), "worst_fall_pct": number(depth.min() * 100),
@@ -129,13 +131,13 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     have = [s for s in symbols if s in volume.columns and s in close.columns]
     rupees = (volume[have].tail(sessions) * close[have].reindex(volume.index[-sessions:])).dropna(how="all")
     middle = rupees.median()[rupees.notna().sum() >= sessions // 2]
-    return {s: number(middle.get(s) / 1e7, 2) if s in middle.index else None for s in symbols}
+    return {s: number(middle.get(s) / CRORE, 2) if s in middle.index else None for s in symbols}
 
 
 def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
     """[close of, price, change on the day in %, ₹ crore traded] of a share's last sessions, oldest first."""
     px = close[symbol].dropna()
-    traded = (volume[symbol].reindex(px.index) * px / 1e7) if volume is not None and symbol in volume.columns else pd.Series(dtype=float)
+    traded = (volume[symbol].reindex(px.index) * px / CRORE) if volume is not None and symbol in volume.columns else pd.Series(dtype=float)
     moved = px.pct_change() * 100
     return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d), 2)] for d in px.index[-sessions:]]
 
@@ -350,11 +352,15 @@ def largest_sector(y: System) -> list | None:
 
 # ── the whole list ────────────────────────────────────────────────────────────
 
+def last_close(prices: pd.DataFrame, day, sessions: int = 10) -> pd.Series:
+    """Each share's last close by `day`, no older than ten sessions: a share does not trade every day."""
+    return prices[:day].ffill(limit=sessions).iloc[-1]
+
+
 def average_share(prices: pd.DataFrame, members: set[str], a, b) -> pd.Series:
     """Each member's own change from a to b, in percent, on its last close by each day."""
     px = prices.reindex(columns=[s for s in members if s in prices.columns])
-    first, last = px[:a].ffill(limit=10).iloc[-1], px[:b].ffill(limit=10).iloc[-1]
-    return ((last / first - 1) * 100).dropna()
+    return ((last_close(px, b) / last_close(px, a) - 1) * 100).dropna()
 
 
 def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Series, momentum: dict[str, pd.Series], closes: pd.DataFrame,
