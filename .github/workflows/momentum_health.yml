@@ -41,6 +41,25 @@ jobs:
             --what "momentum health" \
             data/momentum_health.csv data/momentum_health_latest.json 'data/momentum_health_*.csv'
 
+      # S389: whether the strongest shares inside each size beat that size's average, by month since 2016, for the new Market
+      # page. The site's own rankings, under a minute. After this job's own files; a fault leaves last month's file in place.
+      - name: The strongest shares inside each size (S389)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          PYTHONPATH: .
+        run: python scripts/build_strong_by_size.py
+
+      - name: Commit the strongest shares inside each size
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          if [ ! -f data/strong_by_size.csv ]; then echo "nothing was written"; exit 0; fi
+          git add data/strong_by_size.csv
+          bash scripts/commit_and_push.sh -m "chore(data): the strongest shares inside each size [skip ci]" \
+            --what "the strongest shares inside each size" data/strong_by_size.csv
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.

@@ -87,6 +87,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
                                              # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
+    "src/engine/rule_past.py": 6,            # past prices, counted once a week (S389): a series on another's days; a share a past list held at its
+                                             # last close, as the engine values it (five)
     "src/engine/system_momentum.py": 1,      # the month-to-date tile's rule, as momentum_health's
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from

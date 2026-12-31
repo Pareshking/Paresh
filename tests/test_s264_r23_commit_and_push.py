@@ -237,7 +237,7 @@ def test_each_call_stages_first_and_names_what_it_pushes():
     for name in CALLERS:
         text = (WORKFLOWS / f"{name}.yml").read_text()
         steps = _steps_calling(text)
-        assert len(steps) == (2 if name in ("nse_indices", "nse_long_prices") else 1), name       # S389: its files have a step of their own, which may fail
+        assert len(steps) == (2 if name in ("backtest_reference", "momentum_health", "nse_indices", "nse_long_prices") else 1), name       # S389: its files have a step of their own, which may fail
         for step in steps:
             call = step[step.index("scripts/commit_and_push.sh"):]
             assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name

@@ -106,7 +106,7 @@ def monthly_lead(eq: pd.Series, index: pd.Series) -> pd.Series:
 
 def months_to_tell(lead: pd.Series) -> dict:
     """How many months tell skill from luck if the lead stays as large: (2 x swing / lead) squared; None when the rule did not lead."""
-    mean, swing = float(lead.mean()), float(lead.std())
+    mean, swing = float(lead.mean()), float(lead.std(ddof=0))
     return {"needed": int(round((2 * swing / mean) ** 2)) if mean > 0 else None, "lead": r1(mean), "swing": r1(swing), "months": len(lead),
             "wide_gaps": int((lead.abs() >= WIDE).sum())}
 
@@ -165,7 +165,7 @@ def years_before(eq: pd.Series, index: pd.Series, broad: pd.Series, last: str) -
     whole = [t for t in y.index if t > eq.index[0].year]
     start = eq[:f"{whole[0] - 1}-12-31"].index[-1]
     all_ = lambda s: r1((s[upto.index[-1]] / s[start] - 1) * 100)                    # noqa: E731
-    daily = upto.pct_change().std() / beside[upto.index].pct_change().std()
+    daily = upto.pct_change().std(ddof=0) / beside[upto.index].pct_change().std(ddof=0)
     fall = deepest(eq, index)
     return {"months": [[str(m), r1(own[m]), r1(i[m]), r1(own[m] - i[m])] for m in own.index],
             "years": [[str(t), r1(y[t]), r1(yi[t])] for t in whole], "four_years": [all_(eq), all_(beside), all_(wide)],
@@ -234,7 +234,7 @@ def how_plans_held(plans: Iterable[dict], final: dict) -> list[dict]:
     of the shares shown leaving and coming in how many did, how often the whole plan was the final one, and who of the first in line came in."""
     p, rows = pd.DataFrame(list(plans)), []
     for before, g in p.groupby("before"):
-        out, came = [(set(r.out), set(final[r.check][0])) for r in g.itertuples()], [(set(getattr(r, "come")), set(final[r.check][1])) for r in g.itertuples()]
+        out, came = [(set(r.out), set(final[r.check][0])) for r in g.itertuples()], [(set(r.come), set(final[r.check][1])) for r in g.itertuples()]
         shown, did = sum(len(a) for a, _ in out), sum(len(a & b) for a, b in out)
         in_, in_did, left = sum(len(a) for a, _ in came), sum(len(a & b) for a, b in came), sum(len(b) for _, b in out)
         line = [(s in final[r.check][1]) for r in g.itertuples() for s in r.line]
@@ -314,6 +314,6 @@ def always_late(held: dict[pd.Timestamp, pd.DataFrame], close: pd.DataFrame, las
     for n in late:
         gap = np.log(line[n][start:]).diff() - np.log(line[0][start:]).diff()
         g = gap.dropna().groupby(gap.dropna().index.to_period("M")).sum()
-        err = 1.645 * g.std() / len(g) ** .5
+        err = 1.645 * g.std(ddof=0) / len(g) ** .5
         out[str(n)] = {"points": r1(a_year(line[n]) - a_year(line[0])), "range": [r1(1200 * (g.mean() + s * err)) for s in (-1, 1)], "months_behind": int((g < 0).sum()), "months": len(g)}
     return {"on_the_day_a_year_pct": r1(a_year(line[0])), "from": day(start), "late": out}

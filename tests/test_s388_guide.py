@@ -130,7 +130,7 @@ def test_two_indices_over_whole_years_only():
 
 
 def test_what_the_guide_does_not_have_has_a_file_and_a_writer():
-    assert all("the " in v and re.search(r"job|nightly", v) for v in guide.NOT_HELD.values())
+    assert not guide.NOT_HELD and "rule_on_past_prices.json" in guide.FILES
 
 
 # ── the page ──────────────────────────────────────────────────────────────────

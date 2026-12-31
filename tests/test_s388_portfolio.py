@@ -91,15 +91,15 @@ def test_the_first_months_as_they_were_counted_each_time():
 
 
 def test_the_years_before_are_said_to_be_missing_until_the_file_has_them(monkeypatch, tmp_path):
-    f = tmp_path / "backtest_reference.json"
-    monkeypatch.setattr(portfolio.past_prices, "FILE", f)
+    f, day = tmp_path / "rule_on_past_prices.json", pd.Timestamp("2026-12-30")
+    monkeypatch.setattr(portfolio.past_prices, "WEEKLY", f)
     from src.loaders import app_pack
     monkeypatch.setattr(app_pack, "resolve", lambda p: p)
-    assert portfolio.before() is None
+    assert portfolio.before(day) is None
     f.write_text("{}")
-    assert portfolio.before() is None
-    f.write_text(json.dumps({"record_rule": {"all_months": 62}}))
-    assert portfolio.before() == {"all_months": 62}
+    assert portfolio.before(day) is None
+    f.write_text(json.dumps({"prices_to": "2026-12-24", "record_rule": {"all_months": 62}}))
+    assert portfolio.before(day) == {"all_months": 62} and portfolio.before(pd.Timestamp("2027-02-10")) is None         # older than 45 days: not shown
     js = (PAGE / "page.js").read_text(encoding="utf-8")
     assert "Not here yet" in js and not re.search(r"\b(?:24\.6%|18\.5%|57 of 59)", js)               # no figure of the drawing stands in for one
 
