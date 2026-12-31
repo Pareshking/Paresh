@@ -210,11 +210,11 @@ class AtLimit:
         for old, new, d in changes[changes["date"] >= SINCE][["old", "new", "date"]].itertuples(index=False) if len(changes) else ():
             self._was.setdefault(new, []).append((old, d))
         self._calendar = None if calendar is None else pd.DatetimeIndex(calendar)
-        self._by = {s: g for s, g in e.groupby("symbol", sort=False)}
+        self._by = e.groupby("symbol", sort=False).indices            # {code: its rows}: five thousand small tables would take 70 MB
 
     def of(self, symbol: str, before: pd.Timestamp | None = None) -> pd.DataFrame:
         """The share's closes at a limit, those under its earlier codes too."""
-        e = self._by.get(symbol, self.events.iloc[:0])
+        e = self.events.iloc[self._by.get(symbol, [])]
         e = e if before is None else e[e["date"] < before]
         for old, d in self._was.get(symbol, ()):
             if before is None or d < before:
