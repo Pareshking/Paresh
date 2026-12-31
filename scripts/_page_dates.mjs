@@ -121,7 +121,11 @@ export function pageSession(text, now = new Date()) {
     const near = foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : now;
     return endOf(chip[1], chip[2], null, null, null, near);
   }
-  return foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : null;
+  if (foot) return new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1])));
+  // A page of the new look (S388) has neither: its header says "Prices to the close of Wed 30 Dec 2026", on a phone
+  // "Close of Wed 30 Dec".
+  const head = new RegExp(`(?:Prices to the close of|Close of)\\s(?:[A-Z][a-z]{2}\\s)?(\\d{1,2})\\s(${MON})(?:\\s(20\\d\\d))?`).exec(text);
+  return head ? endOf(head[1], head[2], head[3], null, null, now) : null;
 }
 
 // The sentence of `text` around position i: its line, cut at sentence ends.
@@ -178,7 +182,7 @@ export function pageDateFindings(url, read) {
   const today = read.today ? new Date(`${read.today}T00:00:00Z`) : istToday();
   const res = { session: session && iso(session), today: iso(today), findings: [], ruled: [], allowed: [] };
   if (!session) {
-    if (!/\/guide\b/.test(url)) res.findings.push({ shown: 'no session', end: null, context: 'no "closes of D Mon" pill and no "Data to D Mon YYYY" footer' });
+    if (!/\/guide\b/.test(url)) res.findings.push({ shown: 'no session', end: null, context: 'no "closes of D Mon" pill, no "Data to D Mon YYYY" footer and no "Prices to the close of" header' });
     return res;
   }
   const yearAgo = new Date(session.getTime() - 366 * 864e5);
