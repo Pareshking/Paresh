@@ -69,6 +69,8 @@ Moved here 31 Dec: 2 Dec check: 6 buys at 4.67% each (cash short, per the rule).
 
 Moved here 31 Dec: 5 Dec: (a), (b) done, run 47486723185 (0995aa9).
 
+Moved here 31 Dec: 13 Dec, owner: "Confirm all four as built".
+
 ## S227
 
 | # | What | How we know it is done | Status |
@@ -333,6 +335,8 @@ Moved from the TODO row 29 Dec: owner, 6 Dec: "OK" to "systems, side by side" hi
 | # | What | How we know it is done | Status |
 |---|---|---|---|
 | S197 | Index membership from NSE's daily CSVs, notice PDFs read monthly as a cross-check (owner, 22 Nov 2026: "no pdf read is required"; "we can have it at 25 of every month") | (a) the Nifty 1000 recorded from the daily CSV like the six, a missed day reported; (b) a notices reader on the **25th** for **all seven** indices, its daily step removed. Done when merged, the first daily run leaves the Nifty 1000 history unchanged (1,000 names every date), and the first 25th run is green with its ledger committed | [ ] 22 Nov 2026: recorded; after the handover queue, not before the 1-5 Dec freeze. [notes](TODO_NOTES_2026-11.md#s197) **5 Dec, (a) on the launch path (S278):** the Nifty 1000 has been recorded nightly from niftyindices' file since 21 Nov (S175, `update_membership_history.py`; downloaded on all 6 runs 3-5 Dec). New: a list not downloaded, any of the seven, is a `::warning::` the green-run alert reads (`indices_loader.list_failure_warnings`, tests in `test_failed_sync_is_not_reported_as_a_sync.py`); it was a log line, so a signal night on the previous list said nothing. Lead, not checked: the 1000's file never carried a demerger placeholder or spin-off (the DUMMYHEG placeholder, HEGRAPHITE recorded 27 Nov-4 Dec, DUMMYINXGN now) where the Total Market's did; no rank can move (neither is rankable); whether NSE's own index carried them is not read (no notice since 12 Nov names the 1000). (a) done when merged and the first daily run after it leaves the Nifty 1000 at 1,000 names. (b) is after launch |
+
+Moved here 31 Dec: 5 Dec, (a) on the launch path (S278): recorded nightly since 21 Nov (S175); a list not downloaded is now a `::warning::`.
 
 ## S198
 
