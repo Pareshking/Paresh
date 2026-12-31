@@ -1,0 +1,385 @@
+"""Portfolio's figures: the whole record of the Total Market list, its live part and the part worked out afterwards never joined, and the
+two younger lists since their first purchase.
+
+figures(site) reads what app.py loaded, the site's own ledgers, series, trades and exposures (src/newlook/lib/record.py, book_figures.py). A
+recorded month is printed as the ledger holds it. Kept as the Dashboard's figures are (lib/kept.py).
+
+Not here yet, and why: NOT_HELD. The page says so in the place of each.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pandas as pd
+
+from src.core.logger import logger
+from src.newlook.figures import dashboard
+from src.newlook.lib import book_figures as bf
+from src.newlook.lib import listed, names, past_prices, record, version
+from src.newlook.lib.kept import Kept
+from src.newlook.lib.record import grown, iso, number
+from src.newlook.lib.systems import System
+
+MARKET, MARKET_NAME, MICRO, MICRO_NAME = "nifty_total_market", "Nifty Total Market", bf.MICRO, "Nifty Microcap 250"
+OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
+NOT_HELD = {
+    "before": 'the record\'s rule on the prices of November 2021 to December 2025 (its months, years, deepest fall), 2,000 random lists a '
+              'year beside it, January\'s list of each year left alone: the block "record_rule" in data/backtest_reference.json, about 25 KB, '
+              'once: these years do not change; the Sunday job "Backtest reference", which runs the rules already',
+    "limits": "which shares closed at their price limit on the days it traded, and since when a share's trading is limited: each day's high, "
+              "low and series, about 20 KB for the shares the lists held; the nightly NSE closes",
+    "founders": "what founders hold of each company, for the sectors' weights as the index has them: about 30 KB a quarter; the quarterly "
+                "Screener job. Until then a sector's part of the market counts the whole value of its companies, as today's page does",
+}
+FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_calendar.csv",
+                                                      "results_calendar_meta.json", "reference/screener_quarters.csv")) + (
+    "book_exposure.csv", "track_record_shadow.json", "reference/nse/symbolchange.csv")
+OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MARKET), ("Nifty 500", "nifty_500"), ("Momentum 50", "nifty500_momentum_50"),
+          ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
+          ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", MICRO))
+SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
+GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250"),
+          ("250 micro", "nifty_microcap_250"))
+YOUNG = {"smaller_companies": (MICRO, MICRO_NAME), "nifty_1000": (MARKET, MARKET_NAME)}
+KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
+kept = KEPT.ready
+
+
+def figures(site: Any) -> dict:
+    return KEPT.figures(lambda: make(site))
+
+
+# ── what is read from a file ──────────────────────────────────────────────────
+
+def before() -> dict | None:
+    """The record's rule on the years before it, when the Sunday job has written it (NOT_HELD)."""
+    from src.loaders import app_pack
+    try:
+        return json.loads(past_prices.FILE.with_name(app_pack.resolve(past_prices.FILE).name).read_text(encoding="utf-8")).get("record_rule")
+    except (OSError, ValueError, AttributeError) as exc:
+        logger.warning("Portfolio: the years before could not be read (%s).", type(exc).__name__)
+        return None
+
+
+def practice() -> dict:
+    """The practice books, as today's Portfolio has them (S243): those with a finished month beside this list over the same months, and
+    the ones that wait for their first."""
+    from src.ui.views.portfolio_page import _shadows
+    try:
+        rows, waiting = _shadows()
+    except Exception:  # noqa: BLE001 - the practice books cost their own table, not the page
+        logger.exception("Portfolio: the practice books could not be read.")
+        return {"rows": None, "waiting": []}
+    return {"rows": [[r[0], r[1], r[2], r[3], *(number(v) for v in r[4:7])] for r in rows], "waiting": waiting}
+
+
+def versions(ledger: dict) -> dict | None:
+    """What the first months made each time they were worked out: {to: the last of these months, all: [%, ..., now]}."""
+    plain = lambda v: v.get("strategy") if isinstance(v, dict) else v  # noqa: E731
+    back = [{k: plain(v) for k, v in r["previous_values"].items()} for r in ledger.get("rebuilds") or [] if r.get("previous_values")]
+    shared = sorted(k for k in back[0] if k in ledger["months"]) if back else []     # what the first count held; later counts of all of it
+    back = [p for p in back if set(shared) <= set(p)]
+    if not shared:
+        return None
+    chain = lambda m: number((float(pd.Series([m[k] for k in shared], dtype=float).add(1).prod()) - 1) * 100)  # noqa: E731
+    return {"from": shared[0], "to": shared[-1], "all": [*(chain(p) for p in back), chain({k: ledger["months"][k]["strategy"] for k in shared})]}
+
+
+def restated(y: System) -> dict:
+    """How many of the prices in its lists, bought, sold or kept, are printed otherwise today, because the company has since split, joined or
+    given shares, or parted with a business."""
+    from src.newlook.lib import changes
+    t = y.record["tradebook"]
+    try:
+        done = changes.table(y.as_of)[0]
+    except Exception:  # noqa: BLE001 - this one count is not worth the page
+        logger.exception("Portfolio: the changes of shares could not be read.")
+        return {"prices": len(t), "restated": None}
+    done = done[(done["status"] == "ok") & (done["date"] <= y.as_of) & done["factor"].notna() & ((done["factor"] - 1).abs() > 1e-6)]
+    last = done.groupby("code")["date"].max()
+    return {"prices": len(t), "restated": int(sum(s in last.index and last[s] > pd.Timestamp(d) for s, d in zip(t["Symbol"], t["Period Start"])))}
+
+
+def rebuilt(y: System, rows: list[dict]) -> list[list]:
+    """[month, how far today's own count of it lies from what the record holds, in points] of every recorded or worked-out month."""
+    curve = y.record["equity_curve"]
+    out = []
+    for r in rows:
+        if r["k"] in (record.OUT, record.LIVE) and r["from"] in curve.index and r["to"] in curve.index:
+            out.append([r["m"], number((float(curve[r["to"]]) / float(curve[r["from"]]) - 1) * 100 - r["a"], 3)])
+    return out
+
+
+# ── what it holds ─────────────────────────────────────────────────────────────
+
+def size_groups(symbols, day, history: dict) -> dict[str, str]:
+    from src.engine.membership import members_on
+    have = history.get("indices") or {}
+    inside = [(n, members_on(have[k], day, canonical=True) or set()) for n, k in GROUPS if k in have]
+    return {s: next((n for n, m in inside if s in m), bf.SMALLER) for s in symbols}
+
+
+def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.DatetimeIndex, history: dict, full: dict, short: dict) -> tuple[list[dict], list]:
+    """The shares held, the one held longest first."""
+    t, seen = y.series.table, y.assessed.set_index("Symbol")
+    days, trail = dashboard.places(y)
+    group = size_groups(t["Symbol"], y.as_of, history)
+    off = dict(y.plan.off_list or {})
+    out = []
+    for r in t.to_dict("records"):
+        s = r["Symbol"]
+        own, a = px[s], seen.loc[s] if s in seen.index else pd.Series(dtype=float)
+        raw = (y.series.marks if y.series.marks is not None and s in y.series.marks else y.deep)
+        last = raw[s].last_valid_index() if s in raw else None
+        bought, fresh = pd.Timestamp(r["Entry Date"]), last is not None and last == y.as_of
+        rule, room = bf.nearest(a, y.rules) if len(a) else (None, None)
+        high, avg = a.get("vs 52W high %"), a.get("EMA %")
+        early = bought <= start < y.as_of and start > record.begun(y)
+        out.append({
+            "s": s, "n": full(s), "z": short.get(s, full(s)), "i": names.sector(a.get("Industry") if isinstance(a.get("Industry"), str) else r.get("Sector / Industry")), "d": iso(bought),
+            "p": number(r["Entry Price"], 2), "c": number(r["Current Price"], 2), "g": number(r["Return since Entry %"]), "w": number(r["Weight %"]),
+            "a": number((own[:start].iloc[-1] / r["Entry Price"] - 1) * 100) if early else None,
+            "b": number((r["Current Price"] / own[:start].iloc[-1] - 1) * 100) if early else None,
+            "t": number(r.get("Day P&L %")) if fresh else None, "q": int(r["Shares"]), "v": number(r["Current Value (\u20b9)"], 0),
+            "k": number(r["P&L since Rebalance (\u20b9)"], 0), "x": group[s], "h": int(((sessions > bought) & (sessions <= y.as_of)).sum()),
+            "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "e": number(avg) if avg is not None and pd.notna(avg) else None,
+            "o": trail.get(s) or [None] * 3, "rule": rule, "room": room, "st": "off" if s in off and a.get("status") != "sell" else a.get("status"),
+            "off": off.get(s), "last": None if fresh or last is None else iso(last), "none": last is None})
+    return sorted(out, key=lambda h: (h["d"], -(h["g"] or 0))), days
+
+
+def high_of(px: pd.DataFrame, s: str, day) -> float | None:
+    """How far a share stands below its highest close of the last 252 trading days; for a share no list of this site ranks any more."""
+    v = px[s].dropna().iloc[-252:]
+    return number((v.iloc[-1] / v.max() - 1) * 100) if len(v) else None
+
+
+def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) -> list[list]:
+    """[NSE's sector, points over six months, points over the last month, companies]: its middle company less the middle one of all, among
+    the members of the day the count begins."""
+    out: dict[str, list] = {}
+    for months in (6, 1):
+        a = prices.index[prices.index <= day - pd.DateOffset(months=months)][-1]
+        moved = bf.average_share(prices, pool(a), a, day)
+        by = moved.groupby(label.reindex(moved.index))
+        for k, v in (by.median() - moved.median()).items():
+            if by.size()[k] >= 8:
+                out.setdefault(k, [None, None, int(by.size()[k])])[0 if months == 6 else 1] = number(v)
+    return sorted(([k, *v] for k, v in out.items() if v[0] is not None and v[1] is not None), key=lambda r: -r[1])
+
+
+def exposures(y: System, history: dict) -> pd.DataFrame:
+    """What each list was made of, by sector and size, as today's page reads it: the kept file for the Total Market list, then its own trades."""
+    from src.engine import book_exposure as bx
+    from src.engine.model_record import record_cap
+    tb = y.record["tradebook"]
+    labels, earlier = record_cap(sorted(set(tb["Symbol"].astype(str))), y.system)
+    return bx.merge(bx.load(), bx.exposure(tb, labels, history, before=earlier, sessions=y.series.prices.index))
+
+
+def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dict:
+    """{lists: their days, size: [100 largest, 150 middle, 250 small, 250 micro] of each and of today, sectors: [sector, part in each, today]}."""
+    by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
+    size, sector = by("size"), by("industry")
+    group = {g: {"Nifty 50": "Large", "Nifty Next 50": "Large", "150 middle-sized": "Mid", "250 small": "Small", "250 micro": "Micro"}.get(g, "Other") for g in {h["x"] for h in held}}
+    total = sum(h["w"] for h in held)
+    today = {k: sum(h["w"] for h in held if group[h["x"]] == k) / total * 100 for k in SIZE_INDEX}
+    now: dict[str, float] = {}
+    for h in held:
+        now[h["i"]] = now.get(h["i"], 0.0) + h["w"]
+    short = sector.T.groupby(names.sector).sum().T
+    return {"lists": [iso(d) for d in size.index], "size": [[number(r.get(k, 0.0)) for k in SIZE_INDEX] for _, r in size.iterrows()] + [[number(today[k]) for k in SIZE_INDEX]],
+            "sectors": sorted(([k, *(number(v, 1) for v in short[k])] + [number(now.get(k, 0.0))] for k in short), key=lambda r: -max(r[1:]))}
+
+
+def together(px: pd.DataFrame, prices: pd.DataFrame, members: set, syms: list[str], fell: dict | None, then: pd.Series | None) -> dict:
+    """How closely its shares move together over 90 trading days, beside all the shares it chooses from, and in its deepest live fall."""
+    from src.ui.views.qualified_view import correlation
+    m, mean = correlation(px, syms)
+    pairs = [] if m is None else sorted(([a, b, number(m.loc[a, b], 2)] for i, a in enumerate(m) for b in list(m)[i + 1:] if pd.notna(m.loc[a, b])), key=lambda r: -r[2])
+    out = {"mean": number(mean, 2), "all": number(correlation(prices, [s for s in members if s in prices])[1], 2), "pairs": pairs[:3], "fall": None}
+    if fell and then is not None and fell["low"]:
+        part = px[fell["from"]:fell["low"]][list(then.index)]
+        c = part.pct_change(fill_method=None).iloc[1:].corr().to_numpy() if len(part) > 5 else None
+        moved = part.iloc[-1] / part.iloc[0] - 1
+        up = None if c is None else c[pd.DataFrame(c).index.values[:, None] < pd.DataFrame(c).index.values]
+        out["fall"] = {"fell": int((moved < 0).sum()), "of": len(moved), "link": None if up is None else number(pd.Series(up).mean(), 2)}
+    return out
+
+
+# ── the two young lists ───────────────────────────────────────────────────────
+
+def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume, full) -> dict:
+    start = bf.live_start(y)[0]
+    rows = record.months(y, index, mom, n500)
+    px = record.frame(y)
+    fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
+    w = bf.periods(y)[-1][1]
+    seen = y.assessed.set_index("Symbol")
+    held = []
+    for s in w.index:
+        a, b = float(px[:fill][s].iloc[-1]), float(px[s].iloc[-1])
+        raw = y.series.marks if y.series.marks is not None and s in y.series.marks else y.deep
+        last = raw[s].last_valid_index() if s in raw else None
+        high = seen["vs 52W high %"].get(s) if s in seen.index else None
+        held.append({"s": s, "n": full(s), "w": number(w[s] / w.sum() * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
+                     "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
+    now = y.series.table.set_index("Symbol")["Weight %"]
+    carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
+    could = [min(c.values()) for c in carry if len(c) == len(now)]
+    return {"index": title, "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
+            "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
+            "fill": iso(fill), "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
+            "sell": number(min(could), 1) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
+            "line": round((1 - y.rules.high_pct) * 100)}
+
+
+# ── everything ────────────────────────────────────────────────────────────────
+
+def make(site: Any) -> dict:
+    from src.engine import after_tax
+    from src.engine import portfolio_report as pr
+    from src.engine.membership import members_on
+    from src.engine.model_record import record_sector_map
+    from src.engine.rank_history import snapshots
+    from src.engine.rebalance_calendar import next_rebalance
+    from src.engine.systems import membership_for
+    from src.engine.track_record import RECORD_CONFIG
+    from src.loaders import former_members
+    from src.loaders.nse_classification import fetch_sector_map
+    from src.newlook.lib import systems
+    from src.ui.indices_data import frames
+
+    read = systems.all_of(site)
+    tm = read["total_market"]
+    day = tm.as_of
+    held_ = frames()
+    if held_ is None:
+        raise ValueError("the index closes could not be read")
+    index = held_.until(day)
+    market = index.close[MARKET].dropna()
+    mom, n500 = (index.close[k].dropna() if k in index.close else pd.Series(dtype=float) for k in ("nifty500_momentum_50", "nifty_500"))
+    history = membership_for(tm.system)
+    ranked = pd.concat([y.ranking for y in read.values() if y is not None]).drop_duplicates("Symbol")
+    book = listed.Listed(ranked.set_index("Symbol")["Company Name"], day)
+    known: dict[str, str] = {}
+
+    def full(s: str) -> str:
+        if s not in known:
+            known[s] = book.name(s)
+        return known[s]
+    out: dict[str, Any] = {"as_of": iso(day), "check": [iso(d) for d in next_rebalance(day)], "rules": {
+        "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
+        "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(), "practice": practice()}
+    if not len(tm.book) or not tm.record.get("live_meta"):
+        return {"as_of": iso(day), "F": {**out, "none": True}}
+
+    # the record: worked out, then live
+    start, first = bf.live_start(tm)[0], record.begun(tm)
+    rows = record.months(tm, market, mom, n500)
+    live = record.days(tm, market, mom, start, day)
+    old = record.days(tm, market, mom, first, start) if first < start else []
+    px = record.frame(tm)
+    sessions = tm.series.equity.index
+    fell, fell_old = record.fall(live, market), record.fall(old, market) if old else None
+    gap = max(((r[2] or r[1]) - r[1], r[0]) for r in live)[1]
+    out.update(start=iso(start), first=iso(first), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
+               months=record.shown(rows), quarters=record.quarters(rows), starts=record.starts(tm, market, start),
+               made=[[r["m"], r["k"], iso(r["from"]) if r is rows[0] else None, iso(r["on"]), number(r["a"], 2)] for r in rows],
+               falls={"live": fell, "old": fell_old}, worst={"live": record.worst(tm, market, start, day), "old": record.worst(tm, market, first, start) if old else None},
+               last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))
+
+    # its shares: what each brought, what it holds
+    points, fee = record.brought(tm, px, start, day)
+    points_old, fee_old = record.brought(tm, px, first, start) if old else (pd.DataFrame(), 0.0)
+    industry = {**{s: names.sector(i) for s, i in zip(ranked["Symbol"], ranked["Industry"])}}
+    more = record_sector_map(list(points.columns.union(points_old.columns)), tm.system)
+    sector = lambda s: industry.get(s) or names.sector(more.get(s))  # noqa: E731
+    on = set(tm.book["Symbol"])
+    each = lambda p: [[s, full(s), sector(s), number(v, 3), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
+    own = float(live[-1][1]) - 100
+    out["who"] = {"shares": each(points), "costs": number(-fee, 2), "own": number(own, 2), "rest": number(own - float(points.iloc[-1].sum()) + fee, 2),
+                  "to": gap, "part": {s: number(v, 3) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
+    out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 2)} if old else None
+    held, out["placedays"] = holdings(tm, px, start, sessions, history, full, {})
+    short = names.shorts({h["s"]: h["n"] for h in held} | {s: full(s) for s in points})
+    for h in held:
+        h["z"] = short[h["s"]]
+    meta = tm.record["live_meta"]
+    out.update(held=held, fill=iso(meta["fill_date"]), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
+               "gain": number(sum(h["k"] or 0 for h in held), 0)}, short={s: short[s] for s in points if s not in on})
+    pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
+    lists = {k: y for k, y in read.items() if y is not None and y.as_of == day}
+    prices = former_members.with_former_members(dashboard._wide(lists), history)      # those that left the 750 since the day a count begins are in it
+    ex = exposures(tm, history)
+    out["made_of"] = made_of(tm, ex, held, history)
+    money = bf.market_money(index.close)
+    out["small_market"] = None if money is None else number(money["250 small"] + money["250 micro"])
+    cap = pd.to_numeric(tm.ranking["Market Cap (Cr)"], errors="coerce")
+    whole = cap.groupby(tm.ranking["Industry"]).sum() / cap.sum() * 100
+    out["sectors"] = {"weight": {names.sector(k): number(v) for k, v in whole.items()}, "strength": [[names.sector(r[0]), *r[1:]] for r in strength(pd.Series(fetch_sector_map()), prices, pool, day)]}
+
+    # beside others
+    ends = {k: index.close[k].dropna() for _, k in OTHERS if k in index.close}
+    mix = pr.size_mix(pr.books_since(ex, start), {k: index.close[v].dropna() for k, v in SIZE_INDEX.items() if v in index.close}, day, start=start) if market.index[-1] == day else None
+    moved = bf.average_share(prices, pool(start), start, day)
+    out["others"] = sorted((r for r in ([n, number(grown(ends[k], start, day)), "m" if k == MARKET else "i"] for n, k in OTHERS if k in ends) if r[1] is not None), key=lambda r: -r[1]) + [
+        ["A mix of indices in the list\u2019s own sizes", number(mix), "i"], ["The average share of the 750", number(moved.mean()), "i"], ["The list", number(own), "y"]]
+    out["others"] = sorted((r for r in out["others"] if r[1] is not None), key=lambda r: -r[1])
+    if fell:
+        a, b = pd.Timestamp(fell["from"]), pd.Timestamp(fell["low"])
+        everyone = bf.average_share(prices, pool(a), a, b)
+        try:
+            snap = snapshots(past_prices.one_block(prices[a - pd.DateOffset(months=30):a].dropna(axis=1, how="all")), [prices.index[prices.index <= a][-1]], membership=history)
+            best = snap.loc[snap["rank"] <= 50, "symbol"]
+            strong = number(everyone.reindex(best).mean())
+        except Exception:  # noqa: BLE001
+            logger.exception("Portfolio: the strongest shares of %s could not be ranked.", fell["from"])
+            strong = None
+        then = [w for d, w in bf.periods(tm) if d <= a][-1]
+        out["fall"] = {"all": number(everyone.mean()), "fell_pct": number((everyone < 0).mean() * 100, 0), "strong": strong}
+        out["together"] = together(px, prices, pool(day), [h["s"] for h in held], fell, then)
+    else:
+        out["fall"], out["together"] = None, together(px, prices, pool(day), [h["s"] for h in held], None, None)
+
+    # its trades, and how much money it could carry
+    out["trades"] = record.trades(tm, full, start, sessions)
+    out["lists"] = record.lists(tm, start)
+    volume = {k: dashboard._volume(y, {n: z for n, z in read.items() if z is not None}) for k, y in read.items() if y is not None}
+    now = tm.series.table.set_index("Symbol")["Weight %"]
+    traded = {k: bf.traded_a_day(list(now.index), px, volume["total_market"], k) for k in (20, 60)}
+    carry = {k: record.one_day(now, px, volume["total_market"], day, k) for k in (20, 60)}
+    every = []
+    for d, w in bf.periods(tm):
+        c = record.one_day(w, px, volume["total_market"], d, 20)
+        every.append([iso(d), number(min(c.values()), 0) if len(c) >= len(w) - 1 and c else None])
+    out["carry"] = {"now": [number(min(carry[k].values()), 1) if carry[k] else None for k in (20, 60)], "lists": every,
+                    "thin": min(([s, traded[20][s], traded[60].get(s)] for s in now.index if traded[20].get(s) is not None), key=lambda r: r[1] / now[r[0]], default=None)}
+    a, b = (record.left_alone(tm, px, *span) for span in ((first, start), (start, day))) if old else (None, None)
+    out["alone"] = None if a is None else [["old", number(a), number(old[-1][1] - 100)], ["live", number(b), number(own)]]
+
+    # the young lists, and the lists side by side since all of them are live
+    out["young"] = {}
+    for k, (code, title) in YOUNG.items():
+        y = read[k]
+        fits = y is not None and y.as_of == day and len(y.book) and y.record.get("live_meta")
+        if y is not None and not fits:
+            logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
+        out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k], full) if fits else None
+    out["side"] = beside(read, day, market, out)
+    return {"as_of": iso(day), "F": out}
+
+
+def beside(read: dict, day: pd.Timestamp, market: pd.Series, out: dict) -> dict:
+    """The three lists over the same days, from the close by which all of them held shares: [list, since then, the month so far, finished
+    live months]; the market last."""
+    here = {"total_market": read["total_market"], **{k: read[k] for k, v in out["young"].items() if v}}
+    start = max(bf.live_start(y)[0] for y in here.values())
+    rows = []
+    for k, y in here.items():
+        eq, months = y.series.equity, out["months"] if k == "total_market" else out["young"][k]["months"]
+        done = [m for m in months if m[1] in (record.LIVE, record.WAITING)]
+        rows.append([k, number((eq.iloc[-1] / eq[:start].iloc[-1] - 1) * 100), months[-1][2], len(done)])
+    last = out["months"][-1]
+    return {"from": iso(start), "rows": rows, "market": [number(grown(market, start, day)), last[3]], "same": out["young"]["nifty_1000"]["same"] if out["young"].get("nifty_1000") else None}
