@@ -63,9 +63,13 @@ def _fault() -> None:
     logger.error("New look: a page's script failed in a browser: %s", " ".join(told.split())[:300])
 
 
+def _asked() -> None:
+    """A page sent a message (frame.js, `told`): the lines that answer it, those that sent the component "test", run next."""
+
+
 def _send(kind: str, data: dict | bytes) -> None:
     try:
-        _component(kind)(key=f"newlook_{kind}", data=data, **({"on_fault_change": _fault} if kind == "frame" else {}))
+        _component(kind)(key=f"newlook_{kind}", data=data, **({"on_fault_change": _fault} if kind == "frame" else {"on_ask_change": _asked} if kind == "test" else {}))
     except Exception:  # noqa: BLE001
         if st.runtime.exists():
             raise
@@ -184,6 +188,8 @@ class Look:
         except Exception:  # noqa: BLE001 - the log has the traceback, the reader a sentence
             logger.exception("New look: the figures of %s could not be made.", self.page.name)
             self.failed()
+        if beside := getattr(self._module(), "beside", None):      # what a page mounts beside its figures: Backtest, a reader's own test
+            beside()
 
     def failed(self, _today: str = "") -> None:
         """No figures: the last good ones under their date, or the page's own sentence. `_today` is what today's page

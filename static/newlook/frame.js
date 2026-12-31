@@ -332,4 +332,7 @@ async function figures(c) {
   if (S.key === key) ready();
 }
 /* after an update of the site the copy already running goes on until the reader's next page */
-export default c => {const run = window.__newlook ||= {S, frame, figures}; return c.data instanceof Uint8Array ? run.figures(c) : run.frame(c)};
+/* a page that asks the server something (a reader's own test on Backtest): it says 'newlook-ask' with its message, the answer comes back as 'newlook-told' */
+let speak = null;
+function told(c) {if (!speak) addEventListener('newlook-ask', e => speak('ask', e.detail)); speak = c.setTriggerValue; dispatchEvent(new CustomEvent('newlook-told', {detail: c.data.test}))}
+export default c => {const run = window.__newlook ||= {S, frame, figures, told}; return c.data instanceof Uint8Array ? run.figures(c) : c.data?.test ? run.told(c) : run.frame(c)};

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -337,6 +338,22 @@ def test_a_page_that_hangs_on_the_address_never_shows_anothers_figures(frame, mo
 
 
 # ── 5. What app.py does with it, and the files ───────────────────────────────
+def test_what_a_page_mounts_beside_its_figures_comes_after_them(frame, monkeypatch):
+    """A page that asks the server something (Backtest) brings its own component; most pages have none, and one whose figures fail still has it."""
+    done = []
+    monkeypatch.setattr(frame, "mount", lambda page, data, **k: done.append(data["n"]))
+    monkeypatch.setattr(frame, "_figures", lambda page, head, packed=b"", kind="figures": done.append(kind))
+    look = frame.Look(frame.pages.Page("market", "Market"))
+    for module, want in ((SimpleNamespace(figures=lambda site: {"n": 1}), [1]), (SimpleNamespace(figures=lambda site: {"n": 2}, beside=lambda: done.append("beside")), [2, "beside"]),
+                         (SimpleNamespace(figures=lambda site: 1 / 0, beside=lambda: done.append("beside")), ["figures", "beside"])):
+        monkeypatch.setattr(look, "_module", lambda module=module: module)
+        done.clear()
+        look.draw()
+        assert done == want
+    script = (Path(__file__).resolve().parents[1] / "static" / "newlook" / "frame.js").read_text(encoding="utf-8")
+    assert all(w in script for w in ("newlook-ask", "newlook-told", "setTriggerValue", "run.told(c)"))
+
+
 def test_app_py_keeps_todays_css_off_a_new_page_and_its_errors_go_to_the_page():
     text = (ROOT / "app.py").read_text(encoding="utf-8")
     assert text.count("new_look.begin(owner_mode)") == 1
