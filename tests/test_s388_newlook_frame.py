@@ -91,7 +91,8 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
             # the switch, and the smoke test, which looks whether the switch has loaded it
             assert path in (ROOT / "src" / "core" / "new_look.py", ROOT / "scripts" / "headless_smoke.py"), f"{path} names src.newlook"
     for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
-        if flow.name != "app_pack.yml":         # its job `night` makes the figures, after the pack is out (tests/test_s393_night.py)
+        # its job `night` makes the figures, after the pack is out (tests/test_s393_night.py); and the look at the pages in other browsers
+        if flow.name not in ("app_pack.yml", "newlook_browsers.yml"):
             assert "newlook" not in flow.read_text(encoding="utf-8"), flow
 
 

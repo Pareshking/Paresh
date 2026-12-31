@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 import streamlit as st
 
 from src.core import code_reload
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.core.new_look import COOKIE
 from src.newlook import pages, route
@@ -157,8 +158,22 @@ class Look:
             if held:
                 version = mount(self.page, held[0], kind="early", busy="" if held[1] else "old")
                 self.shown, self.stands = version if held[1] else "", True
+                if not held[1]:
+                    self._newer(version)
         except Exception:  # noqa: BLE001 - only the head start is lost
             logger.exception("New look: the last figures of %s could not be shown early.", self.page.name)
+
+    def _newer(self, version: str) -> None:
+        """The last figures stand. The nightly job's for tonight's data take their place when they have come (lib/night.py); while they can still
+        be on their way nothing is made here, and `version`, the last ones, is all this run shows."""
+        m = self._module()
+        ask = getattr(m, "newer", None) or getattr(getattr(m, "KEPT", None), "newer", None)
+        said = ask() if ask else ""
+        if said == "here" and (held := m.kept()) and held[1]:
+            self.shown = mount(self.page, held[0])
+        elif said == "coming":
+            self.shown = version
+            metrics.note(f"newlook_{self.page.name}", "of last evening, the night's is awaited")
 
     def draw(self, **site: Any) -> None:
         """Work the page's figures out from what app.py loaded, and show them."""

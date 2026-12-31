@@ -771,17 +771,38 @@ def _make(m: dict, code: str) -> dict:
 
 def kept() -> tuple[dict, bool] | None:
     """The share's figures before app.py has loaded anything: at once for every share while the ground of what the site holds is in memory, or
-    when the nightly job made its pages of exactly what the site holds (lib/night.py)."""
+    when the nightly job made its pages of exactly what the site holds (lib/night.py). Else its page of the evening before, by the same code."""
     m, key = _memory(), _key()
     if m["ground"] is not None and m["key"] == key:
         with _LOCK:
             return _make(m, _asked() or largest(m["ground"])), True
-    data = _by_night(m, key)
-    return None if data is None else (data, True)
+    for ask in (False, True):           # R2 is asked at once only when there is nothing to show meanwhile
+        data = _by_night(m, key, ask)
+        old = _of_before(m) if data is None else None
+        if data is not None or old is not None:
+            return (data, True) if old is None else (old, False)
+    return None
 
 
-def _by_night(m: dict, key: str) -> dict | None:
-    data = night.share(key, _asked())
+def newer() -> str:
+    """As lib/kept.py's Kept.newer."""
+    m, key = _memory(), _key()
+    waits = night.coming("stock", key)
+    if _by_night(m, key, hold=not waits) is not None:
+        return keeping.HERE
+    return keeping.COMING if waits or night.coming("stock", key) else ""
+
+
+def _of_before(m: dict) -> dict | None:
+    data = night.last_share(keeping.code(), _asked())
+    if data is None and m["ground"] is not None and m.get("code") == keeping.code():
+        with _LOCK:
+            data = _make(m, _asked() or largest(m["ground"])) if m["ground"] is not None else None
+    return data
+
+
+def _by_night(m: dict, key: str, ask: bool = True, hold: bool = True) -> dict | None:
+    data = night.share(key, _asked(), ask, hold)
     if data is not None:
         metrics.note("newlook_stock", "of the night")
     if data is not None and m["ground"] is not None and _LOCK.acquire(blocking=False):      # an earlier evening's: some 250 MB nobody needs now
@@ -814,7 +835,7 @@ def figures(site: Any) -> dict:
             with compute_gate.turn("New look: the ground of the stock page"):
                 g = ground(site)
                 g.studies = _studies(g)
-            m.update(key=key, ground=g, made=OrderedDict())
+            m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict())
             metrics.note("newlook_stock", "made here")
             logger.info("New look: the ground of the stock page is read.")
         return _make(m, _asked() or largest(m["ground"]))

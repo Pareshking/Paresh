@@ -92,11 +92,11 @@ def one(page: str, out: Path, share: int, of: int) -> None:
     """Makes a page here and writes it, with what is to be known of it, into `out`."""
     _trace()
     from src.newlook import frame
-    from src.newlook.lib import night, pieces
+    from src.newlook.lib import kept, night, pieces
     night._archive = lambda: None                                   # nothing is taken from the file this run is to replace
     started, key, m = time.perf_counter(), _name(page), _module(page)
     pieces._made = lambda: out / "made"
-    about: dict[str, Any] = {"key": key}
+    about: dict[str, Any] = {"key": key, "code": kept.code()}      # `code`: the site shows them a while longer when only the data is new
     if page == STOCK:
         m._asked = lambda: ""
         about["first"] = m.figures(_site())["co"]
@@ -117,6 +117,7 @@ def one(page: str, out: Path, share: int, of: int) -> None:
         data = m.KEPT.made[m.KEPT.name][1]["data"]                  # without what only the owner sees (figures/data.py)
         (out / f"{page}.json").write_bytes(frame.text(data))
         names = [*(data.get("_with") or {}).values(), (data.get("_each") or {}).get("at")]
+        about["as_of"] = str(data.get("as_of") or "")
         about["made"] = sorted({n.split("/made/")[1].split("/")[0] for n in names if isinstance(n, str) and "/made/" in n})
     about |= {"same": _name(page) == key, "unnamed": unnamed(OPENED, _named(page)), "seconds": round(time.perf_counter() - started, 1),
               "mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024}
@@ -266,7 +267,7 @@ def _shares(out: Path, archive: Any, key: str, jobs: int, work: Path) -> int:
     if any(p is None or p["key"] != key for p in parts) or names([STOCK], work)[STOCK] != key:
         print("::warning::the pages of the shares are left out; the site makes them itself")
         return 1
-    about = {k: parts[0][k] for k in ("key", "first", "unknown", "codes")} | {"left_out": sorted(c for p in parts for c in p["left_out"])}
+    about = {k: parts[0][k] for k in ("key", "code", "first", "unknown", "codes")} | {"left_out": sorted(c for p in parts for c in p["left_out"])}
     stock_file(work / "stock.zip", about, work, jobs)
     at = _checked(night.put_in_place("stock", work / "stock.zip"), "stock")
     if archive is not None:

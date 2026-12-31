@@ -57,6 +57,8 @@ def bench(monkeypatch, tmp_path):
     """A machine of its own: nothing in memory, nothing on its disk, an R2 that is empty, a clock that can be put on."""
     monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path / "memo"))
     monkeypatch.setattr(night, "_STATE", {})
+    monkeypatch.setattr(night, "_FIRST", {})
+    monkeypatch.setattr(version, "newest", lambda: None)
     monkeypatch.setattr(night, "_LOCKS", {w: threading.Lock() for w in night.KEYS})
     r2 = R2()
     monkeypatch.setattr(night, "_archive", lambda: r2)
@@ -68,10 +70,10 @@ def bench(monkeypatch, tmp_path):
     return r2
 
 
-def night_file(tmp_path, key="tonight", figures=FIGURES, made=None, page="market", which="pages") -> bytes:
+def night_file(tmp_path, key="tonight", figures=FIGURES, made=None, page="market", code="ours") -> bytes:
     at = tmp_path / "file.zip"
     parts = [(f"{page}.json", frame.text(figures))]
-    told = {"key": key, "made": {}}
+    told = {"key": key, "code": code, "as_of": figures.get("as_of"), "made": {}}
     for folder, files in (made or {}).items():
         told["made"][folder] = sorted(files)
         parts += [(f"made/{folder}/{n}", b) for n, b in files.items()]
@@ -238,7 +240,7 @@ def test_the_night_comes_first_and_the_making_only_without_it(bench, tmp_path):
     assert k.ready() == ({"own": 1}, False)                                 # the evening before, under its date
     put(bench, tmp_path, key=k._key())
     bench.clock += 61
-    assert k.ready() == (FIGURES, True) and k.figures(lambda: 1 / 0) == FIGURES
+    assert k.newer() == "here" and k.ready() == (FIGURES, True) and k.figures(lambda: 1 / 0) == FIGURES
     code_reload.PERSISTENT["newlook_made"].clear()
     night._STATE.clear()
     bench.held.clear()
@@ -272,11 +274,152 @@ def test_one_making_at_a_time_and_an_own_test_waits(bench):
     assert monkey["most"] == 1 and not compute_gate.busy()
 
 
+# ── between new data and its night ────────────────────────────────────────────
+
+LAST = {"as_of": "2026-12-30", "D": "last evening"}
+NEXT = {"as_of": "2026-12-31", "D": "tonight"}
+
+
+@pytest.fixture
+def evening(bench, tmp_path, monkeypatch):
+    """A page of which the night's file has last evening's figures, and data that is newer. `k.now`: what the site holds."""
+    monkeypatch.setattr(kept, "code", lambda: "ours")
+    put(bench, tmp_path, key="last", figures=LAST)
+    k = kept.Kept("market", lambda: "")
+    k.now = "last"
+    k._key = lambda: k.now
+    assert k.ready() == (LAST, True)
+    k.now = "tonight"
+    bench.clock += 61
+    return k
+
+
+def test_last_evenings_figures_stand_until_the_night_has_come(evening, bench, tmp_path):
+    for _ in range(3):
+        assert evening.ready() == (LAST, False) and evening.newer() == "coming"
+    assert bench.asked == 2                                                 # once for last evening's, once for tonight's in this minute
+    put(bench, tmp_path, key="tonight", figures=NEXT)
+    bench.clock += 61
+    assert evening.ready() == (LAST, False)                                 # R2 is asked when they stand, not before
+    assert evening.newer() == "here" and evening.ready() == (NEXT, True)
+
+
+def test_after_45_minutes_the_site_makes_them_itself(evening, bench):
+    assert evening.newer() == "coming"
+    bench.clock += night.COMING_S - 1
+    assert evening.newer() == "coming"
+    bench.clock += 1
+    assert evening.newer() == "" and evening.ready() == (LAST, False)
+
+
+def test_a_restart_does_not_begin_the_45_minutes_again(evening, bench, monkeypatch):
+    now = time.time()
+    for ago, said in ((44 * 60, "coming"), (46 * 60, ""), (-5 * 60, "coming"), (-60 * 60, "")):     # the last two: a clock that was set back
+        night._FIRST.clear()
+        monkeypatch.setattr(version, "newest", lambda ago=ago: now - ago)
+        assert evening.newer() == said, ago
+
+
+def test_after_a_restart_with_an_empty_disk_the_last_evening_comes_from_r2(evening, bench, tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path / "new machine"))
+    code_reload.PERSISTENT["newlook_made"].clear()
+    night._STATE.clear()
+    assert evening.ready() == (LAST, False) and evening.newer() == "coming"
+
+
+@pytest.mark.parametrize("what", ["other code", "no file", "the page is not in it"])
+def test_nothing_is_waited_for_that_cannot_come(evening, bench, tmp_path, monkeypatch, what):
+    if what == "other code":
+        monkeypatch.setattr(kept, "code", lambda: "newer")
+    else:
+        night._STATE.clear()
+        shutil.rmtree(tmp_path / "memo" / "newlook_night")
+        bench.held.clear()
+        if what != "no file":
+            put(bench, tmp_path, key="tonight", page="sectors")
+    assert evening.ready() == (LAST, False) and evening.newer() == ""
+
+
+def test_figures_of_other_code_are_not_taken_from_last_night(bench, tmp_path, monkeypatch):
+    monkeypatch.setattr(kept, "code", lambda: "newer")
+    put(bench, tmp_path, key="last", figures=LAST)
+    k = kept.Kept("market", lambda: "")
+    k._key = lambda: "tonight"
+    assert k.ready() is None
+
+
+def test_nobody_waits_while_another_reader_asks_r2(evening, bench, monkeypatch):
+    evening.ready()
+    with night._LOCKS["pages"]:
+        monkeypatch.setattr(night, "WAIT_S", 60)
+        assert evening.newer() == "coming"                                  # at once: the test would stand still
+
+
+def test_all_parts_of_a_page_are_of_the_one_evening(bench, tmp_path, monkeypatch):
+    monkeypatch.setattr(kept, "code", lambda: "ours")
+    data, made = _with_rows(tmp_path)
+    put(bench, tmp_path, key="last", figures=data, made=made, page="watchlist")
+    k = kept.Kept("watchlist", lambda: "")
+    k._key = lambda: "last"
+    assert pieces.ready(k) == (data, True)
+    shutil.rmtree(tmp_path / "made")
+    k._key = lambda: "tonight"
+    assert pieces.ready(k) == (data, False) and pieces.there(data)          # its rows again, by the name they were made under
+
+
+@pytest.mark.parametrize(("said", "sent", "ends"), [("coming", ["frame", "early"], True), ("here", ["frame", "early", "figures"], True), ("", ["frame", "early"], False)])
+def test_the_run_ends_while_the_night_is_awaited(monkeypatch, said, sent, ends):
+    from types import SimpleNamespace as NS
+
+    from src.newlook import route
+    went, now = [], {"new": False}
+
+    def newer():
+        now["new"] = said == "here"
+        return said
+    monkeypatch.setattr(frame, "_send", lambda kind, data: went.append((kind, data)))
+    monkeypatch.setattr(frame, "_GOOD", {})
+    monkeypatch.setattr(frame.st, "session_state", {})
+    monkeypatch.setattr(frame.st, "query_params", NS(get=lambda k, d=None: d, to_dict=dict))
+    monkeypatch.setattr(pages, "asked", lambda: "market")
+    monkeypatch.setattr(frame.Look, "_module", lambda self: NS(kept=lambda: (NEXT, True) if now["new"] else (LAST, False), newer=newer))
+    monkeypatch.setattr(route, "_rest", lambda look: None)
+    monkeypatch.setattr(route.st, "stop", lambda: went.append(("end", b"")))
+    look = frame.begin()
+    assert [k for k, _ in went] == [*sent, *(["end"] if ends else [])] and (look is None) == ends
+    head = json.loads(went[1][1].split(b"\n")[0])
+    assert head["busy"] == "old" and head["as_of"] == "2026-12-30"           # under their own date, with the line that newer ones are on their way
+
+
+def test_the_datas_own_time_is_the_newest_of_its_parts(monkeypatch):
+    from r2.consumers import r2_streamlit
+    from src.loaders import app_pack
+    monkeypatch.undo()
+    monkeypatch.setenv(r2_streamlit.ENV_FLAG, "1")
+    monkeypatch.setattr(screener_cache, "revision", lambda: "s1")
+    monkeypatch.setattr(version, "long_file", lambda: "r2:l1")
+    monkeypatch.setitem(app_pack._STATE, "made", None)
+    monkeypatch.setattr(version, "_committed", lambda: 1000.0)
+    monkeypatch.setattr(r2_streamlit, "PUBLISHED", {})
+    assert version.newest() is None                                         # the store's time is not known: by the first look alone
+    monkeypatch.setattr(r2_streamlit, "PUBLISHED", {"s1": "2026-12-31T18:08:00Z"})
+    monkeypatch.setattr(nse_long, "PUBLISHED_AT", {"r2:l1": "2026-12-31T18:21:00+00:00"})
+    assert version.newest() == version._when("2026-12-31T18:21:00Z") > version._when("2026-12-31T18:08:00Z")
+    monkeypatch.setitem(app_pack._STATE, "made", version._when("2026-12-31T18:30:00Z"))
+    assert version.newest() == version._when("2026-12-31T18:30:00Z")
+
+
+def test_when_the_files_were_committed_is_read_from_git():
+    version._SEEN_COMMIT.clear()
+    at = version._committed()
+    assert at is None or 1.7e9 < at < time.time() + 86400                   # None where the checkout has no git
+
+
 # ── the stock page ────────────────────────────────────────────────────────────
 
 def _shares(bench, tmp_path):
     at = tmp_path / "s.zip"
-    night.write(at, {"stock": {"key": "tonight", "first": "ITC", "unknown": {"as_of": "2026-12-30", "kind": "unknown"}, "left_out": ["BAD"]}},
+    night.write(at, {"stock": {"key": "tonight", "code": "ours", "first": "ITC", "unknown": {"as_of": "2026-12-30", "kind": "unknown"}, "left_out": ["BAD"]}},
                 [("ITC.json", b'{"co": "ITC"}'), ("M&M.json", b'{"co": "M&M"}')])
     bench.held[night.KEYS["stock"]] = at.read_bytes()
 
@@ -298,6 +441,24 @@ def test_the_stock_page_needs_no_ground_then_and_lets_go_of_an_old_one(bench, tm
     monkeypatch.setattr(stock, "ground", lambda site: 1 / 0)
     assert stock.kept() == ({"co": "ITC"}, True) and m["ground"] is None
     assert stock.figures(None) == {"co": "ITC"}
+
+
+def test_a_share_stands_by_its_page_of_last_evening_and_no_ground_is_made(bench, tmp_path, monkeypatch):
+    from src.newlook.figures import stock
+    _shares(bench, tmp_path)
+    m = {"key": None, "ground": None, "made": {}}
+    now = {"code": "ours", "key": "the next evening"}
+    monkeypatch.setattr(stock, "_memory", lambda: m)
+    monkeypatch.setattr(stock, "_key", lambda: now["key"])
+    monkeypatch.setattr(stock, "_asked", lambda: "ITC")
+    monkeypatch.setattr(kept, "code", lambda: now["code"])
+    assert stock.kept() == ({"co": "ITC"}, False) and stock.newer() == "coming"
+    bench.clock += night.COMING_S
+    assert stock.newer() == ""
+    now["code"] = "newer"
+    assert stock.kept() is None
+    now.update(code="ours", key="tonight")
+    assert stock.kept() == ({"co": "ITC"}, True)
 
 
 # ── the name ──────────────────────────────────────────────────────────────────
