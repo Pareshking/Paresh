@@ -11,7 +11,8 @@ more: "not clear", and why.
 
 The site holds no file of the number of shares on past days and none of the hour a result was filed. Until it does, `shares`
 is read from NSE's market value of today and each quarter's own profit a share, and a quarter counts from the last lawful day
-of filing, or the day we read it if that is earlier. tests/test_s388_dashboard.py holds how far that is from the full count.
+of filing, or the day we read it if that is earlier. On 24 December 2026 that put the middle of the Total Market list at 92 times
+against 93 by the full count, and the middle of the 750 at the same 38.
 """
 from __future__ import annotations
 

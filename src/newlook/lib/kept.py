@@ -14,6 +14,7 @@ import hashlib
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from src.core import code_reload, disk_memo
 from src.core.logger import logger
@@ -34,6 +35,7 @@ class Kept:
     def __init__(self, page: str, version: Callable[[], str]):
         self.name, self.version, self.form = f"newlook_{page}", version, form(page)
         self.made: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_made", {})
+        self.parts: dict[str, tuple[tuple[str, str], dict]] = code_reload.PERSISTENT.setdefault("newlook_parts", {})
         self.lock = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault(page, threading.Lock())
 
     def _last(self) -> tuple[str, dict] | None:
@@ -48,13 +50,30 @@ class Kept:
         held = self._last()
         return None if held is None else (held[1]["data"], held[0] == self.version())
 
-    def figures(self, make: Callable[[], dict]) -> dict:
-        """The figures of what the site holds now. Two readers at once wait for one count, they do not make two."""
-        key = self.version()
-        with self.lock:
+    def figures(self, make: Callable[[], dict], first: Callable[[], dict] | None = None, show: Callable[[dict], Any] | None = None) -> dict:
+        """The figures of what the site holds now. Two readers at once wait for one count, they do not make two. `first`: a part that is
+        made sooner, for `show` to put before a reader who has nothing yet; the second reader gets it while he waits."""
+        key, seen = self.version(), show is None
+
+        def part() -> None:
+            nonlocal seen
+            held = self.parts.get(self.name)
+            if not seen and held is not None and held[0] == (key, self.form):
+                seen = True
+                show(held[1])
+        while not self.lock.acquire(timeout=.25):
+            part()
+        try:
             held = self._last()
             if held is None or held[0] != key:
+                part()
+                if not seen and first is not None:
+                    self.parts[self.name] = ((key, self.form), first())
+                    part()
                 held = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "data": make()}, slot=SLOT))
                 self.made[self.name] = held
+                self.parts.pop(self.name, None)
                 logger.info("New look: the figures of %s are made.", self.name)
+        finally:
+            self.lock.release()
         return held[1]["data"]

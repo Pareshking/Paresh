@@ -78,11 +78,7 @@ kept = KEPT.ready           # what stands ready before app.py has read its price
 def figures(site: Any) -> dict:
     """`site.show`, when there is one, puts figures before a reader who has none yet: the first list and the market, while the other
     two lists are read and the past is counted (on a new machine, or after a change of this page's code)."""
-    def both() -> dict:
-        if getattr(site, "show", None):
-            site.show(make(site, first=True))
-        return make(site)
-    return KEPT.figures(both)
+    return KEPT.figures(lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 
 # ── the calendar ──────────────────────────────────────────────────────────────
@@ -229,7 +225,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     q = profits.read()
     quarter = profits.quarter_of(q, day)
     growth = profits.growth(q, quarter)
-    inputs = price_to_profit.site_inputs(day, wide.iloc[-1], wide)
+    inputs = price_to_profit.site_inputs(day, wide.ffill(limit=10).iloc[-1], wide)     # a share that did not trade on the day: its last close
     times = price_to_profit.table([s for s in wide.columns if s in full], inputs)
     by_share = price_to_profit.growth_a_share(list(full), inputs)
     for s, v in by_share.items():
@@ -265,6 +261,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
             h["ps"] = s in by_share
             why = str(times.at[s, "why_without"]) if s in times.index else ""
             h["why"] = next((v for w, v in WHY_NOT_CLEAR.items() if w in why), None) if h["pe"] is None else None
+            h["loss"] = h["pe"] is None and why.startswith("loss")
         symbols = [h["s"] for h in made["h"]]
         wild = swing.reindex(symbols).dropna()
         range_ = y.ranking["Symbol"].tolist()
