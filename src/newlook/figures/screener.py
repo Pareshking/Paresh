@@ -209,7 +209,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
                  day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=len(p), sp=spark[s][0], lo=spark[s][1],
                  e50=num(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else num(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
                  **{f"sh{k}": num(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
-                 nh3=None if young else int(many.at[s, "3M"]), p2=num(t.get("Rank (-2M)")), p6=num(t.get("Rank (-6M)")), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
+                 nh3=None if young else int(many.at[s, "3M"]), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
                  quiet=None, quiet1=None, below20=None, score=num(t["Score"], 4))
         if s in quiet:
             v = min(quiet[s][0], float(usual.get(s)) if pd.notna(usual.get(s)) else quiet[s][0])
@@ -331,12 +331,24 @@ def list_made(day: pd.Timestamp) -> dict:
         return out
 
 
-def others_by_equal_months(y: systems.System, top: int = 20) -> int:
+def by_month(y: systems.System) -> pd.DataFrame:
+    """The five terms the score is the weighted mean of, share by share in the order of the places: what an order of a reader's own is counted from.
+    As the engine makes them: a share still too young for a place counts in the mean and the spread of a period it has."""
+    from src.engine.calendar_momentum import _compute_period_z_scores, winsorised_z
+    from src.engine.momentum import MomentumEngine
+    r = y.ranking.sort_values("Rank", kind="stable").set_index("Symbol")
+    raw = pd.DataFrame({m: pd.to_numeric(r[f"{m}M Sharpe"], errors="coerce").astype(float) for m in MONTHS})
+    young = [c for c in y.prices.columns if c not in raw.index]
+    if young:
+        e = MomentumEngine(y.prices.tail(300), weights=[.2] * 5)        # all of them: the engine leaves out a day on which few closed
+        _compute_period_z_scores(e)
+        raw = pd.concat([raw, pd.DataFrame({m: e.period_metrics[m]["sharpe"] for m in MONTHS}).reindex(young).astype(float)])
+    return pd.DataFrame({m: winsorised_z(raw[m]) for m in MONTHS}).loc[r.index]
+
+
+def others_by_equal_months(z: pd.DataFrame, top: int = 20) -> int:
     """How many of the strongest twenty would be others if the five periods counted the same."""
-    from src.engine.calendar_momentum import winsorised_z
-    r = y.ranking.set_index("Symbol")
-    z = pd.DataFrame({m: winsorised_z(pd.to_numeric(r[f"{m}M Sharpe"], errors="coerce")) for m in MONTHS})
-    return top - len(set(z.mean(axis=1).nlargest(top).index) & set(pd.to_numeric(r["Rank"]).nsmallest(top).index))
+    return top - len(set(z.mean(axis=1).nlargest(top).index) & set(z.index[:top]))
 
 
 def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
@@ -345,12 +357,6 @@ def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
     move = move.loc[:, move.notna().sum() >= 200]
     bad = move.median(axis=1) < by
     return [int(bad.sum()), round(float((move.loc[bad] < 0).mean(axis=1).mean() * 100)) if bad.any() else 0]
-
-
-def by_month(y: systems.System) -> list[list]:
-    """The Sharpe figure of each of the five periods, share by share in the order of the places: what an order of a reader's own is counted from."""
-    r = y.ranking.sort_values("Rank", kind="stable")
-    return [[None if v != v else round(v, 6) for v in pd.to_numeric(r[f"{m}M Sharpe"], errors="coerce").astype(float)] for m in MONTHS]
 
 
 def make(site: Any, first: bool = False) -> dict:
@@ -371,7 +377,12 @@ def make(site: Any, first: bool = False) -> dict:
         if s in row:
             row[s] |= e
     order = {SHORT[k]: [q for q in in_order(y) if q[0] in row] for k, y in have.items()}
+    for k, y in have.items():                   # the places two and six months ago, in each list its own: for the file
+        for s, *ago in zip(y.ranking["Symbol"], *(y.ranking.get(f"Rank (-{m}M)", pd.Series(float("nan"), index=y.ranking.index)) for m in (2, 6))):
+            if s in row:
+                row[s].setdefault("ago", {})[SHORT[k]] = [None if pd.isna(v) else int(v) for v in ago]
     main = [q[0] for q in order["tm"]]
+    terms = {SHORT[k]: by_month(y) for k, y in have.items()}
     eight = pd.Series([row[s]["q8"] for s in main], dtype=float).dropna()
     check, fill = (pd.Timestamp(d) for d in next_rebalance(day))
     decided = check == day                      # the check was made at these very closes: the next one is a month on
@@ -389,12 +400,12 @@ def make(site: Any, first: bool = False) -> dict:
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
-        "small": made, "madeon": made["on"], "equal": {SHORT[k]: others_by_equal_months(y) for k, y in have.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
+        "small": made, "madeon": made["on"], "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
         "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]
     each: dict[str, Any] = {s: [b[f] for f in card] for s, b in row.items()}
-    each["~months"] = {SHORT[k]: by_month(y) for k, y in have.items()}
+    each["~months"] = {k: [[None if v != v else round(v, 6) for v in z[m]] for m in MONTHS] for k, z in terms.items()}
     each["~names"] = names_
     return {"as_of": iso(day), "DATA": {"meta": meta, "f": list(OPEN), "card": card, "r": [[b[f] for f in OPEN] for b in row.values()], "lists": order, "edge": told["edge"], "fine": told["fine"]},
             "_each": pieces.each("screener", each, own=False)}
