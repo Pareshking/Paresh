@@ -40,6 +40,6 @@ def test_total_market_may_stand_alone_in_the_list_switch_and_after_its_full_name
     out = subprocess.run([shutil.which("node"), "--input-type=module", "-e", js, ok, bad], capture_output=True,
                          text=True, check=True, cwd=PAGES.parents[2]).stdout
     first, second = json.loads(out)
-    assert first.count("Total Market") == 2          # the switch's own word and the full name
+    assert first.count("Total Market") == first.count("Nifty Total Market") == 1     # the switch's own words are set aside
     assert "of the Total Market" in second
     assert "of the Nifty Total Market by place" in _js("data")
