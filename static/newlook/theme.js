@@ -48,8 +48,8 @@ function frame(host,o){
     const words=t=>t.h+': '+t.r.map(r=>r[2]+' '+r[1]).join(', ');
     const bits=t=>[el('b','',t.h),...t.r.map(([c,v,n,k])=>{const s=el('span');if(c){const m=el('i',k||'');m.style.background=c;s.append(m)}s.append(el('strong','',v),document.createTextNode(' '+n));return s})];
     const line=i=>{const t=i<0?o.rest:o.tip(i);rd.replaceChildren(...bits(t));return words(t)};
-    /* room for the longest reading is kept from the start, so the picture never moves under a finger: every reading is laid out once, unseen, and the tallest counts */
-    keep=()=>{[0,1,2].forEach(k=>rd.style.removeProperty('--w'+k));const all=el('div','rd-all');all.setAttribute('aria-hidden','true');const lay=t=>{const q=el('p','rd num');q.append(...bits(t));all.append(q)};for(let i=o.rest?-1:0;i<o.n;i++)lay(i<0?o.rest:o.tip(i));(o.also||[]).forEach(lay);host.append(all);
+    /* room for the longest reading is kept from the start, so the picture never moves under a finger: every reading is laid out once, unseen, and the tallest counts; where there are a thousand, only those a page names (longest: their numbers) */
+    keep=()=>{[0,1,2].forEach(k=>rd.style.removeProperty('--w'+k));const all=el('div','rd-all');all.setAttribute('aria-hidden','true');const lay=t=>{const q=el('p','rd num');q.append(...bits(t));all.append(q)};if(o.longest)[...(o.rest?[o.rest]:[]),...o.longest.map(o.tip)].forEach(lay);else for(let i=o.rest?-1:0;i<o.n;i++)lay(i<0?o.rest:o.tip(i));(o.also||[]).forEach(lay);host.append(all);
       const cs=getComputedStyle(rd);all.style.inlineSize=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+'px';
       const col=[0,0,0];all.childNodes.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
       col.forEach((v,k)=>[all,rd].forEach(e=>e.style.setProperty('--w'+k,Math.min(v,all.clientWidth)+'px')));
