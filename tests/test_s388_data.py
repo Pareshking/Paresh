@@ -167,7 +167,7 @@ def test_a_payment_before_a_split_counts_in_shares_of_today():
 
 def test_the_owners_part_goes_to_the_owner_alone(monkeypatch):
     from src.ui.views import config_view
-    monkeypatch.setattr(data.pieces, "figures", lambda kept, make: {"as_of": "2026-12-24", "D": {"to": "2026-12-24"}})
+    monkeypatch.setattr(data.pieces, "figures", lambda kept, make, *rest: {"as_of": "2026-12-24", "D": {"to": "2026-12-24"}})
     monkeypatch.setattr(config_view, "owner_mode", lambda: False)
     assert "own" not in data.figures(NS())["D"]
     monkeypatch.setattr(config_view, "owner_mode", lambda: True)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -459,6 +460,24 @@ def test_figures_are_made_once_and_the_old_ones_stand_until_then(shelf):
 
 def test_a_reader_who_has_nothing_gets_the_first_part(shelf):
     now, one = shelf
-    k, seen = one(), []
-    assert k.figures(lambda: {"all": 1}, lambda: {"part": 1}, seen.append) == {"all": 1} and seen == [{"part": 1}]
+    k, seen, shown = one(), [], threading.Event()
+    show = lambda part: (seen.append(part), shown.set())  # noqa: E731
+    assert k.figures(lambda: shown.wait(5) and {"all": 1}, lambda: {"part": 1}, show) == {"all": 1} and seen == [{"part": 1}]
     assert k.figures(lambda: 1 / 0, lambda: 1 / 0, seen.append) == {"all": 1} and len(seen) == 1 and not k.parts
+
+
+def test_a_reader_who_leaves_does_not_take_the_count_with_him(shelf):
+    """Streamlit ends his script at its next call. The count goes on and the next reader has it, made once (the Guide, 1 January 2027)."""
+    now, one = shelf
+    k, made, go = one(), [], threading.Event()
+
+    def leaves(part):
+        raise SystemExit("the reader has left")
+    with pytest.raises(SystemExit):
+        k.figures(lambda: made.append(1) or go.wait(5) and {"all": 1}, lambda: {"part": 1}, leaves)
+    threading.Timer(.3, go.set).start()
+    assert k.figures(lambda: 1 / 0) == {"all": 1} and made == [1] and not k.parts and not k.lock.locked()
+    now["v"] = "night 2"
+    with pytest.raises(ZeroDivisionError):              # a count that fails says so to the reader who waits, and the next one may try
+        k.figures(lambda: 1 / 0)
+    assert not k.lock.locked() and k.figures(lambda: {"all": 2}) == {"all": 2}

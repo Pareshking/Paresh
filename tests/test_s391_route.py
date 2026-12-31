@@ -167,7 +167,7 @@ def test_the_owner_alone_gets_his_part_of_data_and_gets_it_at_once(monkeypatch):
     from src.ui.views import config_view
     held = {"as_of": "2026-12-30", "D": {"files": []}}
     monkeypatch.setattr(data.pieces, "ready", lambda k: (held, True))
-    monkeypatch.setattr(data.pieces, "figures", lambda k, make: held)
+    monkeypatch.setattr(data.pieces, "figures", lambda k, make, *rest: held)
     monkeypatch.setattr(data, "owners", lambda: "his part")
     for owner in (False, True):
         monkeypatch.setattr(config_view, "owner_mode", lambda owner=owner: owner)

@@ -42,6 +42,32 @@ def code() -> str:
     return disk_memo.digest(disk_memo.code_fingerprint(), form(), version.tools())
 
 
+class Apart:
+    """A count in a thread of its own. A reader who leaves takes his script with him, and Streamlit ends it at its next call: the count would be
+    lost and the next reader's begin anew (the Guide on 1 January 2027: eight readers, eight beginnings). `after` is called when it has ended."""
+    def __init__(self, count: Callable[[], Any], after: Callable[[], None] = lambda: None):
+        self._over, self._got, self._fault = threading.Event(), None, None
+
+        def run() -> None:
+            try:
+                self._got = count()
+            except BaseException as exc:  # noqa: BLE001 - handed to the reader who waits
+                self._fault = exc
+            finally:
+                after()
+                self._over.set()
+        threading.Thread(target=run, name="newlook-count", daemon=True).start()
+
+    def done(self, wait: float) -> bool:
+        return self._over.wait(wait)
+
+    def result(self) -> Any:
+        self._over.wait()
+        if self._fault is not None:
+            raise self._fault
+        return self._got
+
+
 HERE, COMING = "here", "coming"         # what Kept.newer says
 
 
@@ -116,20 +142,28 @@ class Kept:
                 show(held[1])
         while not self.lock.acquire(timeout=.25):
             part()
+        work = None
         try:
             held = self._last()
             if held is None or held[0] != key:
                 held = self._by_night(key)
             if held is None:
-                part()
-                with compute_gate.turn(f"New look: the figures of {self.page}"):
-                    if not seen and first is not None:
-                        self.parts[self.name] = (key, first())
-                        part()
-                    held = self._keep(key, make)
-                self.parts.pop(self.name, None)
-                metrics.note(self.name, "made here")
-                logger.info("New look: the figures of %s are made.", self.name)
+                work = Apart(lambda: self._make(key, make, first if not seen else None), self.lock.release)
         finally:
-            self.lock.release()
+            if work is None:
+                self.lock.release()
+        if work is not None:
+            while not work.done(.25):
+                part()
+            held = work.result()
         return held[1]["data"]
+
+    def _make(self, key: str, make: Callable[[], dict], first: Callable[[], dict] | None) -> tuple[str, dict]:
+        with compute_gate.turn(f"New look: the figures of {self.page}"):
+            if first is not None:
+                self.parts[self.name] = (key, first())
+            held = self._keep(key, make)
+        self.parts.pop(self.name, None)
+        metrics.note(self.name, "made here")
+        logger.info("New look: the figures of %s are made.", self.name)
+        return held

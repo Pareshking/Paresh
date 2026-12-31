@@ -852,13 +852,18 @@ def figures(site: Any) -> dict:
             data = _by_night(m, key)
             if data is not None:
                 return data
-            with compute_gate.turn("New look: the ground of the stock page"):
-                g = ground(site)
-                g.studies = _studies(g)
+            g = keeping.Apart(lambda: _whole_ground(site)).result()
             m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict())
             metrics.note("newlook_stock", "made here")
             logger.info("New look: the ground of the stock page is read.")
         return _make(m, _asked() or largest(m["ground"]))
+
+
+def _whole_ground(site: Any) -> Ground:
+    with compute_gate.turn("New look: the ground of the stock page"):
+        g = ground(site)
+        g.studies = _studies(g)
+        return g
 
 
 def _studies(g: Ground) -> dict:

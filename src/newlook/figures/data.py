@@ -57,11 +57,7 @@ def _seen_by_owner(out: dict) -> dict:
 
 def figures(site: Any) -> dict:
     """The page for everybody, and with it the owner's part when the owner looks (config_view.owner_mode)."""
-    def both() -> dict:
-        if getattr(site, "show", None):
-            site.show(make(site, first=True))
-        return make(site)
-    return _seen_by_owner(pieces.figures(KEPT, both))
+    return _seen_by_owner(pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None)))
 
 
 def owners() -> dict:
