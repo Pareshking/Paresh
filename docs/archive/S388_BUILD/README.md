@@ -23,7 +23,7 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
 
 The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)); [3, Watchlist, Guide and Data](step_3_small_pages.md); [4a, the engine of a reader's own test](step_4a_backtest_engine.md); [4b, Backtest](step_4b_backtest_page.md);
-[5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md). Left on 31 December: the Screener and the stock page.
+[5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md); [7, the site's own checks learn the new pages](step_7_checks.md), with the faults they found. Left on 31 December: the Screener and the stock page.
 
 ## The Backtest engine, kept here until January (31 December 2026)
 
