@@ -349,7 +349,7 @@ def others_by_equal_months(z: pd.DataFrame, top: int = 20) -> int:
 
 def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
     """[on how many days of the last year the middle share fell more than 1%, how many of 100 fell with it]."""
-    move = px.tail(252).ffill(limit=2).pct_change(fill_method=None).iloc[1:]
+    move = px[px.index[-1] - pd.DateOffset(years=1):].ffill(limit=2).pct_change(fill_method=None).iloc[1:]
     move = move.loc[:, move.notna().sum() >= 200]
     bad = move.median(axis=1) < by
     return [int(bad.sum()), round(float((move.loc[bad] < 0).mean(axis=1).mean() * 100)) if bad.any() else 0]

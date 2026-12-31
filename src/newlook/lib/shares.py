@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.engine import metrics
 from src.newlook.lib import price_to_profit, profits
 from src.newlook.lib.book_figures import iso
 
@@ -60,7 +61,7 @@ def since_first(p: pd.Series) -> str:
     """Of a share too young for a one-year high: "h" and "l" when it stood at its highest or lowest since its first price in the last twenty sessions."""
     p = p.dropna()
     late = p.index[-LATELY:]
-    return ("h" if (p >= p.cummax() * (1 - NEAR))[late].any() else "") + ("l" if (p <= p.cummin() * (1 + NEAR))[late].any() else "")
+    return ("h" if (metrics.drawdown(p) >= -NEAR)[late].any() else "") + ("l" if (p <= p.cummin() * (1 + NEAR))[late].any() else "")
 
 
 def ordinary_day(px: pd.DataFrame) -> pd.Series:
