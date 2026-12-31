@@ -92,22 +92,24 @@ def test_the_months_before_the_live_record_stand_apart():
 # ── the page: which day it is, and what is said then ─────────────────────────
 
 SCRIPT = (PAGE / "page.js").read_text(encoding="utf-8")
+THEME = (PAGE.parents[1] / "theme.js").read_text(encoding="utf-8")
 
 
 def clock(cases: list[tuple[str, str]], busy: bool = False) -> list:
     """The page's own look() for (the day of the prices, the hour of the reader, Indian time)."""
     if NODE is None:
         pytest.skip("node is not installed")
-    head = SCRIPT[:SCRIPT.index("/* the words about a fall come from")]
+    words = THEME[:THEME.index("/* ---------- chart frame")]          # dates and numbers: the theme's, as in the frame
+    head = words + "{" + SCRIPT[:SCRIPT.index("/* the words about a fall come from")]
     cal = {d: dashboard.calendar(T(d)) for d in {c[0] for c in cases}}
     body = """
-const fs = {data: null}, matchMedia = () => ({matches: false}), out = [];
+const document = {}, matchMedia = () => ({matches: false}), out = [];
 for (const [asOf, now] of CASES) {
   const D = {as_of: asOf, calendar: CAL[asOf], _busy: BUSY, index: null, lists: {}};
   const at = Date.parse(now + ':00+05:30');
-  const run = new Function('FIGURES', 'matchMedia', 'Date', 'LISTS', HEAD + "\\nreturn look('a')");
+  const run = new Function('FIGURES', 'matchMedia', 'Date', 'LISTS', 'document', HEAD + "\\nreturn look('a')}");
   class Clock extends Date {constructor(...a) {super(...(a.length ? a : [at]))} static now() {return at}}
-  const v = run({data: D}, matchMedia, Clock, {a: {use: {}, line: [], month: {name: 'x'}, none: true}});
+  const v = run({data: D}, matchMedia, Clock, {a: {use: {}, line: [], month: {name: 'x'}, none: true}}, document);
   out.push([v.phase, v.late, v.wait, v.days[0]]);
 }
 console.log(JSON.stringify(out))"""
