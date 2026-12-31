@@ -11,8 +11,8 @@ hold them up. The parser and the store's form: src/loaders/screener_company.py.
 asks for nothing more.
 
 ``every`` is the one read of all companies. It asks for those the store lacks, the Nifty Total Market first, at the job's pace
-(a pause of 1.5 seconds; measured on 31 December 2026: a page takes 1.0 second and 1 company in 20 needs two, so about 55 minutes for
-1,290). It can stop and go on: after ``--minutes`` no page is begun, what was read is saved, and the next run asks for the rest. When
+(a pause of 1.5 seconds; measured on 31 December 2026: a page takes 1.0 second and 1 company in 20 needs two, so about 70 minutes for all
+1,538; that read was done on 1 January 2027 and its pages are kept on R2, so what is left are the few whose accounts stopped on the group's page). It can stop and go on: after ``--minutes`` no page is begun, what was read is saved, and the next run asks for the rest. When
 all are read it asks for nothing: a new listing comes through the quarters' own rule. At the first refusal (HTTP 403 or 429, or a page
 that asks for a person) it ends without a second try and writes that into the state file: no later run goes on until a person says so
 (``--go-on``, the workflow's input `go_on`).
@@ -48,22 +48,35 @@ MINUTES = 100                       # with the quarters' own pages (an hour at m
 
 
 def kind_of(basis: str) -> str:
-    """Which saved page company_data() read a company from: its five tables are taken from the same one, so all figures have one basis."""
+    """Which saved page company_data() read a company's quarters from: its five tables are taken from the same one, so all figures have one basis."""
     return "standalone" if basis.startswith("standalone (") else "consolidated"
 
 
+def _page(cache: str, sym: str, kind: str, data: dict) -> company.Company | None:
+    path = os.path.join(cache, f"{sym}__{kind}.html")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return company.parse_company(fh.read(), max(data[sym].rows) if sym in data and data[sym].rows else None)
+
+
 def rows_of(cache: str, newest: str, today: str) -> tuple[pd.DataFrame, dict]:
-    """(the rows of a cache's pages, {"pages", "none": companies whose page has no such table, "missing", "unknown"})."""
+    """(the rows of a cache's pages, {"pages", "none": companies whose page has no such table, "missing", "unknown", "alone": companies whose
+    page of the whole group has accounts that stopped, while the page of the company alone was never asked for}). Of two pages the one whose
+    accounts run later stands: a company that lost its last subsidiary files itself alone from then on."""
     manifest = read_manifest(cache) if os.path.exists(os.path.join(cache, "manifest.json")) else {}
     data, basis = company_data(cache, manifest, newest)
-    rows, told = [], {"pages": 0, "none": [], "missing": Counter(), "unknown": Counter()}
+    rows, told = [], {"pages": 0, "none": [], "missing": Counter(), "unknown": Counter(), "alone": []}
     for sym in manifest:
-        path = os.path.join(cache, f"{sym}__{kind_of(basis.get(sym, ''))}.html")
-        if not os.path.exists(path):
+        first = kind_of(basis.get(sym, ""))
+        got, other = _page(cache, sym, first, data), _page(cache, sym, "consolidated" if first == "standalone" else "standalone", data)
+        if other is not None and (got is None or (company.year_end(other.rows) or "") > (company.year_end(got.rows) or "")):
+            got = other
+        if got is None:
             told["none"].append(sym)
             continue
-        with open(path, encoding="utf-8") as fh:
-            got = company.parse_company(fh.read(), max(data[sym].rows) if sym in data and data[sym].rows else None)
+        if company.stopped(got.rows, newest) and "standalone_url" not in manifest[sym]:
+            told["alone"].append(sym)
         told["pages"] += 1
         told["missing"].update(got.missing)
         told["unknown"].update(got.unknown)
@@ -87,6 +100,10 @@ def read_store(path: str | None, from_r2: bool) -> pd.DataFrame | None:
         except FileNotFoundError:
             print(f"R2 {R2_DATASET}: nothing published yet")
     return pd.read_parquet(path).drop(columns=["as_of"], errors="ignore") if path and os.path.exists(path) else None
+
+
+def held_by_the_pages(csv: str) -> set[str]:
+    return set(pd.read_csv(csv, usecols=["symbol"])["symbol"].astype(str)) if os.path.exists(csv) else set()
 
 
 def read_state(path: str = STATE) -> dict:
@@ -123,7 +140,7 @@ def write_state(path: str, state: dict) -> None:
 
 
 def every(cache: str, read: str | None, from_r2: bool, store: str | None, minutes: float, pause: float, go_on: bool, now: bool,
-          today: date | None = None, state_path: str = STATE, fetch=weekly.fetch, universe=None) -> int:
+          today: date | None = None, state_path: str = STATE, fetch=weekly.fetch, universe=None, csv: str = PAGES_CSV) -> int:
     day = today or date.today()
     if day < EVERY_FROM and not now:
         print(f"The read of every company begins on {EVERY_FROM}; nothing asked")
@@ -139,8 +156,12 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
     ends = weekly.quarter_ends(day)
     listed, names = universe or weekly.widen_to_every_listed_stock(ends)
     have = read_store(store, from_r2)
+    if have is None and (shown := held_by_the_pages(csv)):          # the first filling is not on R2 yet: what the pages have was read
+        have = pd.DataFrame({"symbol": sorted(shown)})
     in_hand = set(read_manifest(read)) if read and os.path.exists(os.path.join(read, "manifest.json")) else set()
-    todo = left_to_read(listed(), have, state, weekly.today_list(os.path.join(ROOT, "data", "indices", "ind_niftytotalmarket_list.csv")), in_hand)
+    # also the few whose accounts stopped on the group's page, read before the page of the company alone was asked for in that case
+    alone = [s for s in state.get("alone", []) if s not in in_hand]
+    todo = alone + left_to_read(listed(), have, state, weekly.today_list(os.path.join(ROOT, "data", "indices", "ind_niftytotalmarket_list.csv")), in_hand)
     if not todo:
         print("Every company has been read")
         return 0
@@ -151,7 +172,8 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
         refused = f"the pages have another form: no {', '.join(broken)} on most of {told['pages']}"
     nothing = sorted({*state.get("nothing", []), *without_tables(got, told)})
     left = len(todo) - sum(1 for s in todo if s in got and got[s].get("status") in (200, 404))
-    write_state(state_path, {"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing})
+    alone = sorted({s for s in alone if s not in got} | set(told["alone"]))
+    write_state(state_path, {"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing, "alone": alone})
     print(f"{len(got)} of {len(todo)} companies asked for, {left} left; {len(told['none'])} page(s) without these tables")
     if refused:
         print(f"::error::The read of every company was stopped: {refused}. {left} are left; no run goes on until a person says so (go_on)")
@@ -175,11 +197,14 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
         print(f"::error::the page has another form: no {', '.join(broken) or 'table'} on most of {pages} page(s); nothing written")
         return 1
     # also of pages kept from an earlier read (scripts/screener_pages_keep.py): the first filling asks the site for nothing, and `every` after it neither
-    state, nothing = read_state(state_path), set()
+    state = read_state(state_path)
+    nothing, alone = set(state.get("nothing", [])), set(state.get("alone", []))
     for c, (_, told) in zip(caches, made, strict=True):
-        nothing |= without_tables(read_manifest(c), told) if told["none"] else set()
-    if nothing - set(state.get("nothing", [])):
-        write_state(state_path, {"day": day.isoformat(), **state, "nothing": sorted(nothing | set(state.get("nothing", [])))})
+        got = read_manifest(c) if told["pages"] or told["none"] else {}
+        nothing |= without_tables(got, told)
+        alone = (alone - set(got)) | set(told["alone"])
+    if nothing != set(state.get("nothing", [])) or alone != set(state.get("alone", [])):
+        write_state(state_path, {"day": day.isoformat(), **state, "nothing": sorted(nothing), "alone": sorted(alone)})
     listed = set((universe or weekly.widen_to_every_listed_stock(ends))[0]())
     new = pd.concat([x for x, _ in made if len(x)], ignore_index=True)
     new = new[new["symbol"].isin(listed)]
@@ -187,6 +212,11 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
         print("No page of a listed company; nothing written")
         return 0
     stored = read_store(store, from_r2)
+    shown = held_by_the_pages(csv)
+    if stored is None and len(shown - set(new["symbol"])) > 5:
+        print(f"::error::no store was found, while the pages' copy has {len(shown)} companies: a store of {new['symbol'].nunique()} would take the others off the page. "
+              "Publish the first filling to R2 (docs/DATA_CATALOGUE.md, fundamentals/screener_companies), then run again; nothing written")
+        return 1
     out = company.merge(stored, new, day.isoformat())
     replaced = out[out["superseded_on"].astype(str) == day.isoformat()]
     print(f"{new['symbol'].nunique()} companies read, {out['symbol'].nunique()} held; {len(replaced)} row(s) of {replaced['symbol'].nunique()} changed since they were read last")
@@ -214,7 +244,7 @@ def main(argv=None) -> int:
     if any(os.path.abspath(c).startswith(ROOT + os.sep) for c in args.cache):
         ap.error("--cache must be outside the repository")
     if args.step == "every":
-        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now, state_path=args.state)
+        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now, state_path=args.state, csv=args.csv)
     if not args.store:
         ap.error("build needs --store")
     return build(args.cache, args.store, args.from_r2, csv=args.csv, state_path=args.state)

@@ -141,6 +141,18 @@ def parse_company(page: str, last_quarter: str | None = None) -> Company:
     return out
 
 
+def year_end(rows: list[dict]) -> str | None:
+    """The end of the last year of the accounts a page has."""
+    return max((r["period_end"] for r in rows if r["part"] == "accounts" and r["months"]), default=None)
+
+
+def stopped(rows: list[dict], newest: str) -> bool:
+    """The accounts on a page of the whole group ended over fifteen months before `newest`, the newest quarter end: it has no subsidiaries any
+    more and files the company alone (GVT&D's group ends in 2010, AU Bank's in 2017). The page of the company alone is needed then."""
+    end = year_end(rows)
+    return end is not None and pd.Timestamp(end) < pd.Timestamp(newest) - pd.DateOffset(months=15)
+
+
 # ── the store ─────────────────────────────────────────────────────────────────
 
 def frame(rows: Iterable[dict]) -> pd.DataFrame:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -349,6 +350,10 @@ def _comparable(tax) -> bool:
     return tax is not None and tax == tax and 0 <= tax <= 60
 
 
+def own_business(g: Ground, s: str, label: str) -> str | None:
+    return price_to_profit.own_business(label, g.inputs.sector.loc[s] if s in g.inputs.sector.index else None)
+
+
 def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     """(the last thirteen quarters, the years, {factor, lender, grp, row}): each quarter as filed and without other income, whether it can be compared
     (`asfiled`: its tax says nothing; `odd`: it looks as if a one-off is in it), profit a share in today's shares."""
@@ -357,7 +362,8 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0, "own": None, "end": None}
     last = price_to_profit.table([s], g.inputs).loc[s]
     factor = (last["last"] or {}).get("factor", 1.0) if isinstance(last["last"], dict) else 1.0
-    lender = str(q["sales_label"].iloc[-1]).lower().startswith("revenue") or bool(last["lender"])
+    own = last["lender"] if isinstance(last["lender"], str) else own_business(g, s, q["sales_label"].iloc[-1])      # the table is empty for a company whose last quarter is old
+    lender = own is not None
     q["core"] = q["net_profit"] if lender else profits.without_other_income(q)
     usual, out = q["other_income"].median(), []
     year = q["net_profit"].rolling(4, min_periods=4).sum()
@@ -377,7 +383,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     row = 1 if out else 0
     while row < len(out) and (pd.Timestamp(out[-row]["e"]) - pd.Timestamp(out[-row - 1]["e"])).days < 95:
         row += 1
-    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row, "own": last["lender"] if isinstance(last["lender"], str) else None, "end": pd.Timestamp(out[-1]["e"]) if out else None}
+    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row, "own": own, "end": pd.Timestamp(out[-1]["e"]) if out else None}
 
 
 def years_of(q: list[dict], lender: bool) -> list[dict]:
@@ -436,8 +442,14 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
     return [r | (took.get(r["e"]) or {"lend": None}) for r in y] if any(t and t["lend"] for t in took.values()) else y
 
 
+LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
+FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+
+
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
-    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all."""
+    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all, and where
+    the number leaps while everybody's part stays (a split or free shares the site has no word of, Paushak's eight for one) or is another
+    company's (Piramal Finance): the owners are then said of each 100."""
     held, steps = g.inputs.counts.get(s), g.inputs.steps.get(s, ())
     if not held:
         return None
@@ -447,7 +459,25 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
+        leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
+        if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
+            return None
+    if (was := x["was"]) and was["of"][0] and x["now"]["of"][0]:
+        a, b = out[x["each"].index(was)], out[-1]
+        if abs(b / a - 1) >= .01 and abs(was["of"][0] - x["now"]["of"][0]) <= .02:     # of two days that are compared one file is of another day (SMS Pharma), or everybody got shares
+            return None
     return out
+
+
+def _of_todays_shares(y: list[dict], shares_now: float | None) -> list[dict]:
+    """The years without a profit a share where there were hardly any shares yet: a business that left a larger one stood in a company of a few
+    thousand rupees until its owners got theirs (SKF India Industrial: 121,310 rupees a share, with 5 crore shares since)."""
+    if not shares_now:
+        return y
+    # of a profit under 5 Cr, written in whole crores, the number of shares cannot be worked out
+    few = lambda r: r["eps"] and r["net"] and abs(r["net"]) >= 5 and abs(r["net"] / r["eps"]) < shares_now / FEWER  # noqa: E731
+    return [r | {"eps": None, "ex": None} if few(r) else r for r in y]
 
 
 def hundred(q: list[dict], lender: bool) -> list | None:
@@ -649,8 +679,13 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     held = [x for x in at["lists"] if x["held"]] + out
     q, y, about = quarters_of(g, s)
     c = company.of(g.companies, [s, w["code"]], day)
-    trade = company.trade(about["own"] or ("a lender" if about["lender"] else None), g.fine.get("NSE_Basic_Industry", {}).get(s))
-    y = _own_years(g, s, y, about, c, trade)
+    # what its business is: said by its quarters; without any (254 of 1,538 companies on 1 January 2027), by its yearly accounts and the exchange's list
+    own = about["own"] or own_business(g, s, c["years"]["sales_label"].iloc[-1] if c and len(c["years"]) else "")
+    if not q and c and len(c["years"]):
+        about |= {"own": own, "lender": own is not None, "group": str(c["years"]["basis"].iloc[-1]).startswith("consol")}
+    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s))
+    count = g.inputs.counts.get(s)
+    y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else count[-1][1] if count else None)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:
@@ -707,7 +742,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
-        company=c, trade=trade, stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+        company=c, trade=trade, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
