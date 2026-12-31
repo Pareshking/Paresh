@@ -66,6 +66,8 @@ function tidy() {
    the old names is taken over once, and after that only what was added there since. The old names are read, never changed or deleted.
    ?wl= is a list that came with a link. */
 function adopt() {
+  /* a list that cannot be read would stop every page: it is put aside, whole, and the Watchlist says so */
+  for (const k of ['mine', 'watch']) {const t = store.get(k); if (t && t !== 'null' && !list(k, null)) {store.set(k + '_unread', t); store.set(k, 'null')}}
   const codes = t => [...new Set((t || '').split(/[,;\s]+/).map(p => p.split('@')[0].toUpperCase().replace(/[^A-Z0-9&._-]/g, '')).filter(Boolean))];
   const u = here(), seen = new Set(list('newlook_taken', [])), holds = codes(store.get('mt_holdings_v1')), looks = codes(store.get('mt_watchlist_v1'));
   const held = holds.filter(c => !seen.has(c + '*')), add = [...new Set([...held, ...looks.filter(c => !seen.has(c)), ...codes(u.searchParams.get('wl'))])];
@@ -149,6 +151,24 @@ async function header() {
   if (S.key === key && S.drawn !== key && $('#menu')) {S.life?.end(); S.life = scope(); wake(S.life.names)()}
 }
 
+/* ---------- figures in files of their own (src/newlook/lib/pieces.py) ----------
+   _with: tables that several pages share (the names of the shares); without them there is no page. _each: rows share by share, cut into pieces
+   by the code. The pieces of the reader's own shares come before the page is drawn; for others it asks _take(codes): null when they are here,
+   else a promise. A piece that does not come leaves its shares out of _rows, and the page says so. The list itself stays in the browser. */
+const unpack = b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).json(), packed = u => fetch(u).then(r => r.ok ? r.blob() : Promise.reject(Error(`${r.status} ${u}`))).then(unpack);
+const piece = (code, of) => {let h = 0; for (const c of code) h = (h * 31 + c.codePointAt(0)) % 65521; return h % of};
+function more(d) {
+  if (!d || !d._each && !d._with) return Promise.resolve();
+  return d._more ||= (async () => {
+    const {at, of, first = [], own} = d._each || {}, rows = Object.assign(Object.create(null), d._each?.rows), asked = new Map(), on = c => rows[c]?.to || [];
+    const get = i => {if (!asked.has(i)) asked.set(i, packed(`${at}/${i}.bin`).then(t => {Object.assign(rows, t)}).catch(e => {console.error(e); asked.delete(i)})); return asked.get(i)};
+    const take = async codes => {await Promise.all([...new Set(codes.map(c => piece(c, of)))].map(get)); const next = codes.flatMap(on).filter(c => !(c in rows)); if (next.length) await take(next)};
+    d._rows = rows; d._take = codes => !at || codes.every(c => c in rows && on(c).every(k => k in rows)) ? null : take(codes);
+    let mine = []; if (own) {let draft; try {draft = JSON.parse(sessionStorage.getItem('watch-draft'))?.b} catch {}; mine = [...list('watch', []), ...draft || []].map(x => x?.c).filter(c => typeof c === 'string').concat(list('mine', []))}
+    await Promise.all([d._take([...new Set([...first, ...mine])]), ...Object.entries(d._with || {}).map(async ([k, v]) => {d[k] = typeof v === 'string' ? await packed(v) : v})]);
+  })().catch(e => {d._more = null; throw e});
+}
+
 /* ---------- show a page, draw it, draw it again ---------- */
 const dayOf = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 async function show(page, key) {
@@ -163,7 +183,8 @@ async function show(page, key) {
 /* the figures are here and the page's files too: draw, once the letters are there and the header has been seen */
 async function ready() {
   const {key} = S, f = S.kept.get(key); if (!f || !S.run) return;
-  await S.letters; await S.seen; if (S.key === key && S.kept.get(key) === f && S.at !== f) {S.at = f; draw()}
+  const rest = more(f.data).catch(e => e); await S.letters; await S.seen; const lost = await rest;
+  if (S.key === key && S.kept.get(key) === f && S.at !== f) {S.at = f; if (lost) return fault(lost); draw()}
 }
 function draw() {
   const f = S.kept.get(S.key), back = S.drawn === S.key ? place() : null;
@@ -277,7 +298,7 @@ async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
   if (had && had.v === head.v && had.sorry === head.sorry && had.busy === head.busy) return;
   step('figures');
-  const data = cut + 1 < b.length ? await new Response(new Blob([b.subarray(cut + 1)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : had?.data;     // no figures now: what this browser still has
+  const data = cut + 1 < b.length ? await unpack(new Blob([b.subarray(cut + 1)])) : had?.data;     // no figures now: what this browser still has
   S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, busy: head.busy, data});
   if (S.key === key) ready();
 }

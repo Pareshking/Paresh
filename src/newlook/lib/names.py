@@ -53,7 +53,7 @@ def full(symbol: str, name) -> str:
     if symbol in NAMES:
         return NAMES[symbol]
     text = "" if name is None or name != name else str(name).strip()
-    return _calm(re.sub(r",?\s+(Ltd\.?|Limited)$", "", text, flags=re.I)).replace("'", "\u2019") or symbol
+    return _calm(re.sub(r",?\s+(Ltd|Limited)\.?$", "", text, flags=re.I)).replace("'", "\u2019") or symbol
 
 
 def shorts(names: dict[str, str]) -> dict[str, str]:

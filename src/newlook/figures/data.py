@@ -1,0 +1,371 @@
+"""The Data page's figures: can one trust the prices today? What came in, what was changed, what is wrong and how old each thing is.
+
+The closes are the ones the places are counted from; NSE's long daily file is held against them (lib/data_checks.py). The changed days are
+lib/changes.py's, the 26 files and their rules src/core/datasets.py's: the same source as today's Data and Configuration pages. Whether the
+prices are late is said in the browser, by the hour of the reader, as the Dashboard does. A share's own days lie in pieces (lib/pieces.py).
+The owner's part goes to the owner alone (`_own`)."""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any
+
+import pandas as pd
+
+from src.core import datasets, disk_memo
+from src.core.logger import logger
+from src.newlook.lib import changes, data_checks, everybody, packed, paid, pieces, price_to_profit, profits, version
+from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.everybody import ORDER
+from src.newlook.lib.kept import Kept
+
+# What the page needs and the site's server does not hold: the file, its size, who would write it.
+NOT_HELD = {
+    "limit": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
+    "before_2008": "closes before 2008, for highs that are older (IFCI, GMR Airports): about 3 MB, or one line a share, 40 KB; the nightly NSE long file",
+    "beside": "NSE's own close of the ranked shares that its long file here leaves out (about 270) and of those no list ranks (about 1,000): about 50 KB; "
+              "the nightly NSE closes",
+}
+FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json",
+                             "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv",
+                             "indices/ind_niftytotalmarket_list.csv", *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
+SINCE = "2024-10-01"            # the changed days begin here
+STRIP = 36                      # trading days of a share's picture
+AFTER = 13                      # of them after its newest change
+LATELY = 45                     # days of "what was changed lately"
+FAILED = .1                     # a company that is gone had failed if it ended below this part of its high
+VISIBLE = .5                    # points by which the exchange's change and ours must part to be a changed day
+TERMS = {"rights": "new shares offered to holders", "demerger": "a part split off", "dividend": "a very large dividend"}
+OLD_DAY = ("WIPRO", "2013-04-09")   # a split-off of the years before our list of changes begins, not taken out yet; it leaves the page when it is
+
+
+def _version() -> str:
+    return version.of("data", FILES)
+
+
+KEPT = Kept("data", _version)
+
+
+def kept() -> tuple[dict, bool] | None:
+    return pieces.ready(KEPT)
+
+
+def figures(site: Any) -> dict:
+    """The page for everybody, and with it the owner's part when the owner looks (config_view.owner_mode)."""
+    from src.ui.views.config_view import owner_mode
+
+    def both() -> dict:
+        if getattr(site, "show", None):
+            site.show(make(site, first=True))
+        return make(site)
+    out = pieces.figures(KEPT, both)
+    return {**out, "_own": 1, "D": {**out["D"], "own": owners()}} if owner_mode() else out
+
+
+def owners() -> dict:
+    """What only the owner sees: the copies the server keeps. The files themselves are in D.files; the buttons stay on Configuration."""
+    from src.ui.views import data_view as dv
+    said = (("Market values", dv.MCAPS_FILE, "rebuilt when needed"), ("Sectors", dv.TV_CLASSIFICATION_FILE, "missing"),
+            ("The exchange\u2019s four levels of sectors", dv.NSE_CLASSIFICATION_FILE, "missing"))
+    return {"server": [[n, "present" if os.path.exists(p) else absent, os.path.getsize(p) if os.path.exists(p) else None] for n, p, absent in said],
+            "why": {d.name: d.why for d in datasets.DATASETS if d.page}}
+
+
+# ── the files ─────────────────────────────────────────────────────────────────
+
+def file_rows() -> list[list]:
+    """[name, daily, weekly or monthly, when it is brought up to date, how late it may be, its last date, who reads it], in the order the jobs run."""
+    from src.loaders.nse_prices import closes_path
+    out = []
+    for d in sorted((d for d in datasets.DATASETS if d.page), key=datasets.arrival):
+        path = version.held(d.file.removeprefix("data/"))
+        if not path.exists() and d.file.endswith("nse_prices/closes.parquet"):
+            path = closes_path() or path        # not in the repository: the published copy is what the pages read
+        last = datasets.read_date(str(path), d.how, str(version.held(d.frozen_into.removeprefix("data/"))) if d.frozen_into else None)
+        out.append([d.name, d.kind, datasets.updates(d), d.lag, iso(last), d.readers])
+    return out
+
+
+def lists_read() -> dict:
+    """When the exchange's lists were last read, Indian time, and whether the last try failed; the codes in its list of the Total Market."""
+    from src.ui.views.config_view import _sync_time_ist
+    out: dict[str, Any] = {"at": None, "failed": None, "codes": []}
+    try:
+        meta = json.loads(version.held("indices_sync_meta.json").read_text(encoding="utf-8"))
+        at, tried = (_sync_time_ist(meta.get(a), meta.get(b)) for a, b in (("timestamp", "last_synced"), ("last_attempt_timestamp", "last_attempt")))
+        out["at"] = None if at is None else f"{at:%Y-%m-%dT%H:%M}"
+        out["failed"] = f"{tried:%Y-%m-%dT%H:%M}" if meta.get("last_attempt_ok") is False and tried is not None else None
+        out["codes"] = pd.read_csv(version.held("indices/ind_niftytotalmarket_list.csv"))["Symbol"].astype(str).str.strip().tolist()
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("New look: when the lists were read is not known (%s).", type(exc).__name__)
+    return out
+
+
+# ── the changed days ──────────────────────────────────────────────────────────
+
+def as_printed(ours: pd.DataFrame, changed: pd.DataFrame, printed: pd.DataFrame, codes: dict[str, str], listed: pd.Series) -> pd.DataFrame:
+    """The exchange's own closes of the days in `ours`: as it printed them where the site holds that file, else ours with every later
+    change put back. `codes`: {our code: the exchange's, where it has changed}; `listed`: the first day of each on the exchange, before which
+    our closes are the other exchange's."""
+    out = ours.copy()
+    for code, g in changed[(changed["status"] == "ok") & changed["factor"].notna()].groupby("code"):
+        if code in out.columns:
+            for day, f in zip(g["date"], g["factor"]):
+                if f > 0:
+                    out.loc[out.index < day, code] /= f
+    theirs = printed.rename(columns={n: o for o, n in codes.items()})
+    theirs = theirs.loc[:, ~theirs.columns.duplicated()]
+    both = [c for c in theirs.columns if c in out.columns]
+    days = out.index[(out.index >= theirs.index[0]) & (out.index <= theirs.index[-1])] if len(theirs) else out.index[:0]
+    out.loc[days, both] = theirs[both].reindex(days)        # a day the exchange has no close of stays empty, though ours may be the other exchange's
+    for code in out.columns.difference(both):
+        if pd.notna(listed.get(code)):
+            out.loc[out.index < listed[code], code] = float("nan")
+    return out
+
+
+def changed_days(changed: pd.DataFrame, ours: pd.DataFrame, theirs: pd.DataFrame, group: dict[str, int]) -> tuple[list[list], dict[str, list]]:
+    """([day, code, what, the exchange's change in %, ours, its close before, its close that day, what an old price is multiplied by, kind, list]
+    of every ranked share's day on which the two part, newest first; {code: [day, kind, points]} of an offer or a split-off that moved less)."""
+    out, beside = [], {}
+    for r in changed[(changed["status"] == "ok") & (changed["date"] >= pd.Timestamp(SINCE))].itertuples():
+        if r.code not in group or r.date not in ours.index:
+            continue
+        a, b = theirs[r.code][:r.date].dropna(), ours[r.code][:r.date].dropna()
+        if len(a) < 2 or len(b) < 2 or a.index[-1] != r.date or b.index[-1] != r.date:
+            continue
+        pr, own = (a.iloc[-1] / a.iloc[-2] - 1) * 100, (b.iloc[-1] / b.iloc[-2] - 1) * 100
+        if abs(pr - own) <= VISIBLE:
+            beside.setdefault(r.code, [iso(r.date), r.kind, 0.0])
+            continue
+        step = (1 + pr / 100) / (1 + own / 100)         # what our file really took out; the announced division where it is that
+        factor = float(r.factor) if r.factor and abs(r.factor / step - 1) < .01 else step
+        out.append([iso(r.date), r.code, changes.words(r.kind, r.factor, r.code, r.date) or TERMS.get(r.kind, r.kind), number(pr), number(own),
+                    number(a.iloc[-2], 2), number(a.iloc[-1], 2), round(factor, 6), r.kind, group[r.code]])
+    known = {c[1] for c in out}
+    return out, {s: v for s, v in beside.items() if s not in known}
+
+
+def lately(changed: pd.DataFrame, days: list[list], ours: pd.DataFrame, theirs: pd.DataFrame, day: pd.Timestamp, group: dict[str, int]) -> list[list]:
+    """[day, code, what, the exchange's change, ours, ok, check, waiting or due, factor, list or -1] of the last 45 days and those still to come."""
+    out = []
+    for r in changed[changed["date"] > day - pd.Timedelta(days=LATELY)].itertuples():
+        f = None if r.factor is None or r.factor != r.factor else round(float(r.factor), 6)
+        pr, own = (None if v is None or v != v else number(v * 100) for v in (r.printed, r.ours))      # the nightly check's, rounded once already
+        if r.status == "ok" and r.code in ours.columns and r.date in ours.index:
+            a, b = theirs[r.code][:r.date].dropna(), ours[r.code][:r.date].dropna()
+            if len(a) > 1 and len(b) > 1 and a.index[-1] == b.index[-1] == r.date:
+                ours_, exact = (b.iloc[-1] / b.iloc[-2] - 1) * 100, (a.iloc[-1] / a.iloc[-2] - 1) * 100
+                if pr is None or own is None or abs(exact - pr) < .11 and abs(ours_ - own) < .11:
+                    pr, own = number(exact), number(ours_)
+        status = r.status if r.status != "ok" or pr is not None and own is not None else "waiting"
+        out.append([iso(r.date), r.code, changes.words(r.kind, r.factor, r.code, r.date) or TERMS.get(r.kind, r.kind), pr, own, status, f, group.get(r.code, -1)])
+    return out
+
+
+def strips(ours: pd.DataFrame, theirs: pd.DataFrame, days: list[list], sessions: pd.DatetimeIndex) -> dict[str, list]:
+    """{code: [the place of its first day among the page's days, the exchange's closes of 36 trading days, packed, its newest changed day or -1]}: for
+    a changed share round its newest change, from that day on as what one old share became; for every other the last ones."""
+    newest: dict[str, int] = {}
+    for k, c in enumerate(days):
+        newest.setdefault(c[1], k)
+    at, n = {iso(d): i for i, d in enumerate(sessions)}, len(sessions)
+    values = theirs.reindex(sessions)
+    out = {}
+    for s in ours.columns:
+        k, e, a = newest.get(s, -1), n, max(0, n - STRIP)
+        if k >= 0:
+            i = at[days[k][0]]
+            e = min(n, max(STRIP, i + AFTER))
+            a = max([0, e - STRIP, *(at[c[0]] for c in days if c[1] == s and at[c[0]] < i)])
+        v = values[s].to_numpy(float).copy()
+        if k >= 0:                      # in the scale of one old share, so that a price of hundreds and one of tens are told as finely
+            v[at[days[k][0]]:] /= days[k][7]
+        out[s] = [a, *packed.closes(v[a:e]), k]
+    return out
+
+
+# ── what moves with the long file, once a week ────────────────────────────────
+
+def of_the_history(still: set[str]) -> dict:
+    """What NSE's long file says of the companies that are gone and of where the prices begin, kept until that file changes."""
+    from src.engine.index_universe import ever_members, index_history
+    from src.engine.membership import members_on
+    from src.engine.pit_breadth import member_mask
+    from src.loaders import nse_long
+
+    def count() -> dict:
+        from pathlib import Path
+
+        import pyarrow.parquet as pq
+
+        from src.core.config import DATA_DIR
+        path = Path(DATA_DIR) / nse_long.CLOSE_FILE
+        if not path.is_file():
+            return {}
+        all_ = nse_long.load_columns([c for c in pq.read_schema(path).names if c != "date" and not c.startswith("__")])
+        if all_ is None or all_.empty:
+            return {}
+        h500 = index_history("nifty_500")
+        mine = all_[[c for c in all_.columns if c in ever_members(h500)]]["2009-12-01":]
+        now = members_on(h500, all_.index[-1], canonical=True) or set()
+        ended = data_checks.stopped(all_, still)
+        then = all_["2009-12-01":"2010-01-04"]
+        there = set(then.columns[then.tail(1).notna().iloc[0]]) if len(then) else set()
+        return {"first": iso(all_.index[0]), "gone": len(ended), "failed": int((ended < FAILED).sum()), "bought": [s for s in ("HDFC", "MINDTREE") if ended.get(s, 0) > .5], "in_2010": len(there), "in_2010_on": iso(then.index[-1]) if len(then) else None,
+                "of_today_in_2010": len(now & there), "members": len(now), "lines": data_checks.then_and_now(mine, member_mask(h500, mine.index, mine.columns), now)}
+    key = disk_memo.digest("data_history", version.long_file(), version.stamp(version.held("membership_history.json")),
+                           version.stamp(version.held("reference/nse/equity_l.csv")), disk_memo.code_fingerprint())
+    return disk_memo.get("newlook_data_history", key, count, slot="history")
+
+
+def recounted(y) -> dict | None:
+    """The finished live month whose recorded figure and today's own count of it lie furthest apart: [month, recorded, counted again]."""
+    curve = y.record["equity_curve"]
+    ends = curve.groupby(curve.index.to_period("M")).last()
+    now = ends.pct_change() * 100
+    rows = [(abs(now[p] - v["strategy"] * 100), m, v["strategy"] * 100, float(now[p])) for m, v in (y.ledger.get("months") or {}).items()
+            if v.get("origin") == "recorded" and v.get("strategy") is not None and (p := pd.Period(m, "M")) in now.index and p < y.as_of.to_period("M") and now[p] == now[p]]
+    if not rows or max(rows)[0] < .05:
+        return None
+    _, m, was, again = max(rows)
+    return {"month": m, "recorded": number(was, 2), "again": number(again, 2)}
+
+
+def earlier_elsewhere(closes: pd.DataFrame, first: pd.Series, order: pd.Index, day: pd.Timestamp) -> list[str]:
+    """The ranked shares that came to the NSE within a year and have closes of a month and more before that day: the other exchange's. In `order`."""
+    new = first.reindex(closes.columns).dropna()
+    new = new[new > day - pd.DateOffset(years=1)]
+    out = {s for s, d in new.items() if (v := closes[s].first_valid_index()) is not None and v < d - pd.Timedelta(days=31)}
+    return [s for s in order if s in out]
+
+
+def examples(days: list[list], ranking: pd.DataFrame, two: list[dict], day: pd.Timestamp) -> list[list[str]]:
+    """[[code, what was typed]] of the shares the page opens with: the newest split or gift of shares among the Total Market's, the largest company
+    with one in two years, the largest one that became two."""
+    cap = ranking.set_index("Symbol")["Market Cap (Cr)"]
+    big = [c for c in days if c[8] in ("split", "bonus") and c[9] == 0]
+    out = [[c[1], ""] for c in big[:1]]
+    other = [c[1] for c in big if pd.Timestamp(c[0]) > day - pd.DateOffset(years=2) and [c[1], ""] not in out]
+    out += [[max(other, key=lambda s: cap.get(s, 0)), ""]] if other else []
+    halves = [t for t in two if set(t["into"]) <= set(cap.index)]
+    out += [[t["into"][0], t["typed"]] for t in sorted(halves, key=lambda t: -sum(cap[s] for s in t["into"]))[:1]]
+    return out or [[ranking["Symbol"].iloc[0], ""]]
+
+
+# ── everything ────────────────────────────────────────────────────────────────
+
+def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the page from top to bottom
+    """`first`: the head alone, the closes of the Nifty Total Market's shares; the page says that the rest is still being read."""
+    from src.engine.corporate_actions import LOG_PATH
+    from src.engine.index_universe import index_history
+    from src.engine.action_checks import load_announced
+    from src.engine.rebalance_calendar import next_rebalance
+    from src.engine.systems import membership_for
+    from src.loaders import app_pack, benchmark_store, nse_long
+    from src.loaders.nse_calendar import not_a_session
+
+    all_ = everybody.read(site, "the Data page", first)
+    lists, day, sessions, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.shares, all_.changed, all_.printed
+    tm = lists["total_market"]
+    group: dict[str, int] = {}
+    co, place = [], {}
+    for g, k in enumerate(ORDER):
+        if lists[k] is None:
+            continue
+        for r in lists[k].ranking.sort_values("Rank", kind="stable")[["Symbol", "Rank", "CMP"]].itertuples(index=False):
+            if r.Symbol not in group:
+                group[r.Symbol], place[r.Symbol] = g, int(r.Rank)
+                co.append([r.Symbol, int(r.Rank), g, number(r.CMP, 2)])
+    ranking = pd.concat([lists[k].ranking for k in ORDER if lists[k] is not None]).drop_duplicates("Symbol")
+    ours = all_.ranked[[s for s in all_.ranked.columns if s in group]].reindex(sessions[sessions >= pd.Timestamp(SINCE) - pd.Timedelta(days=70)])
+    here = set(ours.columns[ours.loc[day].notna()]) if day in ours.index else set()
+    shut = [iso(d) for d in pd.date_range(day - pd.Timedelta(days=20), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
+    d: dict[str, Any] = {"to": iso(day), "sizes": [sum(v == g for v in group.values()) for g in range(3)], "in": sum(s in here for s in group), "missing": [s for s in group if s not in here],
+                         "hol": shut, "part": int(first), "of": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "last10": [iso(x) for x in sessions[-10:]]}
+    if first:
+        return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)}}
+
+    # the exchange's own file beside our closes, the highs and the year behind the places
+    cmp_ = pd.to_numeric(ranking.set_index("Symbol")["CMP"], errors="coerce")
+    events = list(json.loads(open(app_pack.resolve(LOG_PATH), encoding="utf-8").read()).get("events", {}).values())     # noqa: SIM115
+    exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events), *(shares.today(e["symbol"]) or "" for e in events), OLD_DAY[0]])
+    exchange = pd.DataFrame(index=sessions[:0]) if exchange is None else exchange[:day].astype(float)
+    high, tally, two, counted = {}, [], {}, []
+    for g, k in enumerate(ORDER):
+        if (y := lists[k]) is None:
+            tally.append([0, 0, 0, 0])
+            continue
+        own = y.ranking[[group[s] == g for s in y.ranking["Symbol"]]]
+        found, low, over, can = data_checks.high_faults(own, exchange)
+        high |= found
+        tally.append([low, over, can, len(own)])
+        prices = y.prices[[s for s in y.ranking["Symbol"] if s in y.prices.columns]][:day]
+        apart = {s: v for s, v in data_checks.two_files(prices, exchange, day).items() if group[s] == g}
+        large = [s for s in apart if ((changed["code"] == s) & (changed["kind"] == "dividend") & (changed["status"] == "ok") & (changed["date"] > day - pd.DateOffset(years=1))).any()]
+        if large:
+            right = data_checks.place_with(prices, large, exchange, day)
+            counted += [[s, place[s], right[s], len(y.ranking)] for s in large if right[s] != place[s]]
+        two |= {s: v for s, v in apart.items() if s not in large}
+    apart_by = [abs(a / b - 1) * 100 for a, b in two.values()]
+    seen = set(exchange.columns[exchange.iloc[-1].notna()]) if len(exchange) and exchange.index[-1] == day else set()
+
+    theirs = as_printed(ours, changed, printed, shares.new_code, shares.nse["first"])
+    days, beside = changed_days(changed, ours, theirs, group)
+    for s, v in beside.items():         # how far the file the places are counted from moved on that day, beside the exchange's price
+        y, t = lists[ORDER[group[s]]], pd.Timestamp(v[0])
+        a, b = (p[s][:t].dropna() for p in (y.prices, theirs))
+        v[2] = number(abs((a.iloc[-1] / a.iloc[-2] - b.iloc[-1] / b.iloc[-2]) * 100)) if len(a) > 1 and len(b) > 1 and a.index[-1] == b.index[-1] == t else 0.0
+    strip = strips(ours, theirs, days, sessions[sessions >= ours.index[0]])
+
+    pays, reach = paid.payments(day, lambda s: shares.today(s) or s)
+    by, none = dict(iter(changed.groupby("code"))), changed.iloc[:0]
+    exchanges_code = shares.new_code
+    paid_of = {s: paid.year(s, g, all_.ranked[s], by.get(s, none), printed.get(s, printed.get(exchanges_code.get(s, ""))), day, s in two)
+               for s, g in pays.groupby("code") if s in group and s in all_.ranked.columns}
+    part = [v[0] / cmp_[s] * 100 for s, v in paid_of.items() if group[s] == 0 and v[0] is not None and s in here]      # of today's price
+
+    before = theirs[:day].iloc[:-1].ffill(limit=5).iloc[-1]
+    rows: dict[str, Any] = {s: [strip[s], cmp_.get(s) if s in here else None, number(before[s], 2), beside.get(s, 0), high.get(s, 0), two.get(s, 0), paid_of.get(s, 0),
+                                0 if s in here else iso(all_.ranked[s].last_valid_index()), int(s in here and s in seen)] for s in ours.columns}
+    for r in rows.values():
+        r[1] = number(r[1], 2)
+    rows |= everybody.beside_rows(shares, all_.beside, sessions, all_.waiting)
+    everybody.send_on(rows, all_.names, printed)
+
+    log = load_announced()
+    new = earlier_elsewhere(all_.ranked[list(ours.columns)], shares.nse["first"], cmp_.index, day)
+    history = of_the_history(set(shares.nse.index) | set(group))
+    q = profits.read()
+    quarter = profits.quarter_of(q, day)
+    read = lists_read()
+    halves = [{"name": t["name"], "before": rows[t["typed"]]["before"], "day": rows[t["typed"]]["day"], "now": [number(cmp_[s], 2) for s in t["into"]]}
+              for t in all_.names["two"] if set(t["into"]) <= here and rows.get(t["typed"], {}).get("before")]
+    began = all_.ranked[[s for s in group if group[s] == 0 and s in all_.ranked.columns]].apply(pd.Series.first_valid_index)
+    held = {s for y in lists.values() if y is not None for s in y.book["Symbol"]}
+    try:
+        looked = json.loads(version.held("results_calendar_meta.json").read_text(encoding="utf-8")).get("fetched_on")
+    except (OSError, ValueError):
+        looked = None
+    since_1000 = (membership_for(lists["nifty_1000"].system) or {}).get("baseline", {}).get("date") if lists["nifty_1000"] is not None else None
+    today = {e["symbol"]: shares.today(e["symbol"]) or e["symbol"] for e in events} | {t["typed"]: t["into"][0] for t in all_.names["two"]}
+    d |= {
+        "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], exchange, day),
+        "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group), "checked": str(log.get("checked") or "")[:10] or None,
+        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "examples": examples(days, ranking, all_.names["two"], day),
+        "faults": {"div": sorted(counted, key=lambda c: group[c[0]]), "high": list(high), "tally": tally, "two": list(two),
+                   "apart": [round(min(apart_by)), round(max(apart_by))] if two else None}, "held": [s for s in ranking["Symbol"] if s in held],
+        "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "older": [*OLD_DAY, data_checks.still_a_fall(exchange, *OLD_DAY)],
+        "files": file_rows(), "lists": {"n": len(read["codes"]), "at": read["at"], "failed": read["failed"], "out": [c for c in read["codes"] if c not in group]},
+        "pay": {"n": sum(group[s] == 0 for s in paid_of), "over3": int(sum(v > 3 for v in part)), "to": iso(reach),
+                "one": next(([s, *paid_of[s][:3]] for s in ("ITC", *ranking["Symbol"]) if s in paid_of and paid_of[s][1] is not None), None)},
+        "ages": {"looked": None if looked is None else str(looked)[:10], "quarter": iso(quarter), "results": int(q[(q["quarter_end"] == quarter) & q["symbol"].isin(tm.ranking["Symbol"])]["symbol"].nunique()),
+                 "base": iso(price_to_profit.BASE)},
+        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm), "codes": shares.code_changes,
+        "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": int((began > day - pd.DateOffset(years=1)).sum()), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
+                  "market": iso(all_.index.index[0]), "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
+                  "m500": index_history("nifty_500").get("baseline", {}).get("date")},
+        "stuck": None, "check_day": [iso(x) for x in next_rebalance(day)],
+    }
+    return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)},
+            "_each": pieces.each("data", rows, first=tuple(e[1] or e[0] for e in d["examples"]) + tuple(e[0] for e in d["examples"]), own=False)}

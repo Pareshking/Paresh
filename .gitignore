@@ -107,3 +107,6 @@ data/nse_prices/closes.parquet
 # A file a script writes beside its target and then renames into place (S264 R20): a run cut off between
 # the two leaves it, and the sync commits data/ after its steps.
 *.tmp
+
+# Figures the new pages keep in files of their own, made by the app as it runs (src/newlook/lib/pieces.py).
+static/newlook/made/
