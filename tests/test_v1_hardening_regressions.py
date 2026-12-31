@@ -94,6 +94,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/figures/guide.py": 2,       # a line of a picture on the days it is drawn; the shares of one day at their last close
     "src/newlook/figures/screener.py": 3,    # a past evening's place in the filters, at each share's last close (two; one that has not traded for ten
                                              # days is left out); a day's move across two sessions without a trade at most
+    "src/newlook/figures/stock.py": 1,       # the middle share of a period: a member of its first day at its last close, also when it has left
     "src/newlook/figures/watchlist.py": 1,   # a line of a picture on the ends of its weeks
     "src/newlook/lib/data_checks.py": 3,     # two files on one day of a year ago, seven days back at most (two); past prices: a company that left
     "src/newlook/lib/guide_counts.py": 1,    # past prices: a company that left keeps its last price for that month
@@ -103,6 +104,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/lib/past_prices.py": 2,     # a scaling ratio between the days two price files both have
     "src/newlook/lib/record.py": 2,          # the index on the record's days, empty after its own last close; a share the record held at its last close
     "src/newlook/lib/shares.py": 2,          # a day's move across two sessions without a trade at most; a line of a picture, five sessions at most
+    "src/newlook/lib/stock_past.py": 2,      # past prices: a share's close a year before, ten sessions back at most; a company that left keeps its last price
     "src/newlook/lib/usual_counts.py": 1,    # past prices: a company that left keeps its last price for that month
     "src/newlook/figures/sectors.py": 4,     # past prices: a company that left (two); an index of the exchange a few days behind (two, five days at most)
     "src/newlook/lib/sector_counts.py": 3,   # past prices: a company that left keeps its last price; the last ten sessions; an index's last close of a year
