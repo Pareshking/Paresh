@@ -99,7 +99,7 @@ def test_c08_009_the_ex_dates_are_read_through_the_pack_resolver(tmp_path, monke
 
 def test_c08_008_the_swap_evidence_failure_is_logged():
     src = _src("src/ui/views/actions_page.py")
-    block = src[src.index("swaps = sw.from_record("):]
+    block = src[src.index("swaps = sw.by_part("):]
     block = block[:block.index("swaps = None")]
     assert 'logger.warning("Actions: swap evidence not built' in block
 
