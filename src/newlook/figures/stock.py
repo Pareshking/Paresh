@@ -475,7 +475,8 @@ def _of_todays_shares(y: list[dict], shares_now: float | None) -> list[dict]:
     thousand rupees until its owners got theirs (SKF India Industrial: 121,310 rupees a share, with 5 crore shares since)."""
     if not shares_now:
         return y
-    few = lambda r: r["eps"] and r["net"] and abs(r["net"] / r["eps"]) < shares_now / FEWER  # noqa: E731
+    # of a profit under 5 Cr, written in whole crores, the number of shares cannot be worked out
+    few = lambda r: r["eps"] and r["net"] and abs(r["net"]) >= 5 and abs(r["net"] / r["eps"]) < shares_now / FEWER  # noqa: E731
     return [r | {"eps": None, "ex": None} if few(r) else r for r in y]
 
 

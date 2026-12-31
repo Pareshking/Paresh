@@ -265,6 +265,7 @@ def test_a_leap_of_all_shares_with_everybodys_part_the_same_is_no_purchase(count
 def test_no_profit_a_share_of_a_company_that_had_no_owners_yet():
     from src.newlook.figures import stock
     y = [{"e": "Mar 2025", "net": 121.0, "eps": 121310.0, "ex": 1.0}, {"e": "Mar 2026", "net": 218.0, "eps": 44.0, "ex": 43.0}, {"e": "TTM", "net": 5.0, "eps": None, "ex": None}]
+    assert stock._of_todays_shares([{"e": "Mar 2015", "net": -1.0, "eps": 3.42, "ex": 3.0}], 28.0)[0]["eps"] == 3.42      # Ashoka: the crore is rounded
     got = stock._of_todays_shares(y, 4.95)
     assert got[0]["eps"] is None and got[0]["ex"] is None and got[1] == y[1] and got[2] == y[2] and stock._of_todays_shares(y, None) == y
 
