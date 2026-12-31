@@ -535,7 +535,7 @@ def _on_100(w: dict, c: dict) -> None:
     e = c["earned"] if w["roc"] else None
     if e:
         at = f"in {'the year' if e['months'] == 12 else str(e['months']) + ' months'} to {month(e['to'])}"
-        v = f"{RS}{int(abs(e["of"]) + .5)}"
+        v = f"{RS}{int(abs(e['of']) + .5)}"
         if e["of"] <= -.5:
             w["roc"], w["rochead"] = f"<b>It lost {v} on each {RS}100 {at},</b> before interest and tax.", f"It lost {v} {at}."
         else:
