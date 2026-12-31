@@ -327,7 +327,7 @@ def test_the_header_and_notices_read_their_rules():
     # The share is worked out once above the f-string, half up (S264 group 3, C06-004); 10 of 50 is 20%.
     assert _fstring(components, 'title="Within', near_high=10,
                     near_share=formats.fixed(10 / 50 * 100, 0)) == (
-        '<div class="mkt-item"><span class="mkt-label" title="Within 20% of the 52-week high">Near 52W high</span>'
+        '<div class="mkt-item"><span class="mkt-label" title="Within 20% of the 52-week high">Within 20% of 52W high</span>'
         "<strong>10 <em>(20%)</em></strong></div>")
     assert (momentum.VOLUME_LOW, momentum.ATH_NEAR_PCT, momentum.GAP_FLAG_PCT) == (0.7, 5.0, 10.0)
     assert momentum.SHORT_HISTORY_SESSIONS == config.HIGH_52W_MIN_OBSERVATIONS == 126

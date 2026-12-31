@@ -17,7 +17,7 @@ the owner's word, and note it in the Source column.
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
 | 1 | Everything visible; no "more questions" or clicks to reach content. The new look (S350): on a phone, secondary parts may be folded and 5 of the 20 shares shown first | Owner 19 Nov; phone, 29 Dec 2026 ("Designer is right") | Whole page | The book, month so far\|The book, whole month |
-| 2 | The answer first: a date line, one headline (the book's month against Nifty Total Market), two sentences (the signals' count, the sales at the check, a narrow rally), then the section links | Owner 19 Nov; tipsheet pattern; S237 G1, owner approved 28 Nov 2026 ("Approved, go ahead with the redesign"), replacing the one-paragraph verdict | Top | End of day |
+| 2 | The answer first: a date line, one headline (the book's month against Nifty Total Market), a lede (the sales at the check, a narrow rally; the signals' count went, S351 row 2, user 29 Dec 2026), then the section links | Owner 19 Nov; tipsheet pattern; S237 G1, owner approved 28 Nov 2026 ("Approved, go ahead with the redesign"), replacing the one-paragraph verdict | Top | End of day |
 | 3 | Sections in the agreed order, numbered | Owner 20 Nov ("correct order"); §7 removed with RRG, owner 21 Nov | Page | 6 · Where the book is strong and weak |
 | 4 | Headline of each section states the finding, coloured by impact (section 1's finding is the page's headline since S237 G1; its own heading is a label unless the book trails because momentum does, or the market has no figure yet) | Owner 19 Nov; marker in S203's approved wording (owner, 24 Nov 2026) | Each section | points ahead|points behind|The book trails Nifty Total Market|is level with Nifty Total Market |
 | 5 | Market = Nifty Total Market, named | Owner 20 Nov | §1 | Nifty Total Market |
@@ -42,7 +42,7 @@ the owner's word, and note it in the Source column.
 | 24 | FII data as its own section, with inference | Owner 20 Nov ("FII data is important") | §4 | Foreign investors have bought\|Foreign investors have sold\|Foreign investors bought\|Foreign investors sold |
 | 25 | Foreign buying as a share of the 750's market cap | v7 (tipsheet) | §4 | Against the 750’s market cap |
 | 26 | Domestic institutions beside foreign | v6 | §4 | Domestic institutions |
-| 27 | What heavy foreign buying has meant, tested | v6 | §4 | Better months for momentum next |
+| 27 | What heavy foreign buying has meant, tested. "Better months for momentum next" struck (S351 row 3, user 29 Dec 2026) | v6 | §4 | No forecast for the Nifty 500 |
 | 28 | What the foreign and domestic figures are (confirmed vs provisional), no sources named (owner, 20 Nov) | v6; owner 20 Nov | §4 note | exchange and primary market |
 | 29 | Size leadership against momentum indices, 1M 3M 6M. Large is the Nifty 100 (SEBI's top 100, as on Indices); its momentum index, Nifty200 Momentum 30, is read against the Nifty 200 it picks from, and the row says so (owner, 21 Nov 2026) | Owner 20, 21 Nov | §5 table | Momentum against its size index + Nifty 100 |
 | 30 | The book by size bar | Owner liked (#4), 20 Nov | §5 | The book by size |
