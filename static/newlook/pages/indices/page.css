@@ -118,6 +118,8 @@
   .chips.many{gap:.35rem}.chips.many label{flex:0 1 auto}.chips.many span{padding-inline:.75rem}
   #kind{inline-size:100%;flex-wrap:nowrap}#kind label{flex:1}#kind span{padding-inline:.1rem;font-size:var(--f-note);border-radius:var(--r-box);flex-direction:column;line-height:1.05}#kind small{margin:0}
   .oneline{display:block}.oneline+.intro{margin-block-start:.35rem}.puts{gap:.6rem}.puts .chips:not(.many){inline-size:100%}
+  /* a long name: small, narrow letters, so that it takes two lines and seldom three; the head of a column ends where its figures end */
+  .ll tbody th button{font-size:var(--f-small);font-stretch:86%;line-height:1.15;padding-block:.2rem}
   .ll th,.ll td{padding-inline:.45rem}.ll th:first-child{inline-size:8.6rem;min-inline-size:8.6rem;max-inline-size:8.6rem}.xin{padding-inline:.6rem}
   .yt{table-layout:fixed}.yt thead tr:first-child td{inline-size:5.6rem}.yt td:nth-child(even),.yt th,.yt td{padding-inline-start:.3rem}.yt th[scope=row]{white-space:nowrap;font-size:var(--f-small)}.yt thead th{font-size:var(--f-min);white-space:normal;vertical-align:bottom}.yt thead tr+tr th{white-space:nowrap;font-stretch:86%}
   .bigf{margin-block-start:.4rem}
@@ -127,7 +129,7 @@
 .part.full>.inpart+.inpart{grid-row:6}.part.full>.inpart+.inpart+.inpart{grid-row:7}
 /* the table behind a picture: long names wrap so that the figures are in sight; a line says when there is more at the side */
 .no-pick .figs.more+.scroll::before{content:"Swipe for more columns";display:block;position:sticky;inset-inline-start:0;inline-size:fit-content;padding:.35rem .45rem 0;font-size:var(--f-note)}
-@media (max-width:47.99em){.no-pick .scroll th:first-child{white-space:normal;min-inline-size:5.5rem;max-inline-size:9.5rem;line-height:1.2}.no-pick .scroll th,.no-pick .scroll td{padding-inline:.45rem}.no-pick .scroll thead th{white-space:normal;vertical-align:bottom;line-height:1.15}}
+@media (max-width:47.99em){.no-pick .scroll th:first-child{white-space:normal;min-inline-size:5.5rem;max-inline-size:9.5rem;line-height:1.15;font-size:var(--f-small);font-stretch:88%}.no-pick .scroll th,.no-pick .scroll td{padding-inline:.45rem}.no-pick .scroll thead th{white-space:normal;vertical-align:bottom;line-height:1.15}}
 .acts{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center}
 .mini{min-block-size:2.75rem;padding:.2rem 1.1rem 0;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--bg);color:var(--ink);font-weight:var(--w-name);cursor:pointer}.mini:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}.mini.strong{background:var(--ink);color:var(--bg)}
 
