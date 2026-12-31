@@ -24,7 +24,8 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    (`zcat` it into `git apply` on this branch; tried on 31 Dec, 301 tests of the new pages pass) and needs `claude/vibrant-shannon-i0iq0d`.
 2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
    check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
-3. **Order of work now:** tonight's launch (January's books filled, Production QA green); the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
+3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
+   **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
    **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S393 (`s388-night`), S389 (`s389-nightly`), S359's reader (`s359-companies`; user, 23:40 IST: "Let's do it also"), S392 (`s388-backtest`, begun 23:55). If they are gone, start them again from their TODO rows.
