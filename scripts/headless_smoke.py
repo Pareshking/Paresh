@@ -257,7 +257,7 @@ def _check_small_pages(nav: list) -> None:
         packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
         if not packed:
             _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
-        if json.loads(gzip.decompress(packed))["D"].get("part"):
+        if (json.loads(gzip.decompress(packed)).get("D") or {}).get("part"):
             _fail(f"the new {label} was handed its first part only")
         kept = sys.modules[f"src.newlook.figures.{name}"].kept()
         if kept is None or not kept[1]:
