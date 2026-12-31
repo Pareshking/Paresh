@@ -1,0 +1,33 @@
+import numpy as np,pandas as pd,sys
+rng=np.random.default_rng(31122026)
+def load(f):
+    m=pd.read_pickle(f); r=np.log(m[['rule','old','nifty500']]).diff().dropna(); return r
+def sim(r,edge,sd,gap=1.5,gsd=1.5,idx=11.0,N=40000,Y=10,L=12):
+    I=r.nifty500.values; E=(r.rule-r.nifty500).values; G=(r.rule-r.old).values
+    I=I-I.mean()+np.log(1+idx/100)/12; E=E-E.mean(); G=G-G.mean(); n=len(I); T=Y*12
+    pos=np.empty((N,T),int); pos[:,0]=rng.integers(0,n,N); new=rng.random((N,T))<1/L; st=rng.integers(0,n,(N,T))
+    for t in range(1,T): pos[:,t]=np.where(new[:,t],st[:,t],(pos[:,t-1]+1)%n)
+    e=rng.normal(edge,sd,N)[:,None] if sd else np.full((N,1),edge); g=rng.normal(gap,gsd,N)[:,None]
+    i=I[pos]; a=i+E[pos]+np.log1p((idx+e)/100)/12-np.log1p(idx/100)/12; o=a-G[pos]-(np.log1p((idx+e)/100)-np.log1p((idx+e-g)/100))/12
+    return i,a,o
+def tax(x,rate=.19,real=.9):
+    # each year's realised gain taxed, losses carried forward
+    N,T=x.shape; W=np.ones(N); C=np.zeros(N); V=[]
+    y=np.exp(x.reshape(N,T//12,12).sum(2))-1
+    for k in range(T//12):
+        gain=W*y[:,k]*real+C; t=np.maximum(gain,0)*rate; C=np.minimum(gain,0); W=W*(1+y[:,k])-t; V.append(W.copy())
+    return np.array(V).T
+def idxtax(i):
+    N,T=i.shape; v=np.exp(np.cumsum(i.reshape(N,T//12,12).sum(2),1)); return v-np.maximum(v-1,0)*.13
+def rep(name,r,**k):
+    i,a,o=sim(r,**k); ci,ca,co=[np.cumsum(x,1) for x in(i,a,o)]; ta,to,ti=tax(a),tax(o,.2),idxtax(i)
+    print('##',name,k)
+    for h in(1,3,5,10):
+        t=h*12-1; f=lambda c:100*(np.exp(c[:,t]/h)-1); la=f(ca)-f(ci); lo=f(co)-f(ci); q=lambda v:100*(v[:,h-1]**(1/h)-1)
+        lt=q(ta)-q(ti); lot=q(to)-q(ti)
+        print(f'{h:>2}y new beats {100*(la>0).mean():.0f} old {100*(lo>0).mean():.0f} | after tax new {100*(lt>0).mean():.0f} old {100*(lot>0).mean():.0f} | new>old {100*(ca[:,t]>co[:,t]).mean():.0f} | lead a yr p10/50/90 {np.percentile(la,[10,50,90]).round(0)} tax {np.percentile(lt,[10,50,90]).round(1)} old {np.percentile(lo,[10,50,90]).round(1)} oldtax {np.percentile(lot,[50]).round(1)}| new loses money {100*(ca[:,t]<0).mean():.0f} idx {100*(ci[:,t]<0).mean():.0f} | return p10/50/90 {np.percentile(f(ca),[10,50,90]).round(0)} idx {np.percentile(f(ci),[10,50,90]).round(0)} aftertax med {np.median(q(ta)):.1f}/{np.median(q(ti)):.1f} | behind>10pt {100*(la<-10).mean():.0f}')
+    def dd(c,n):
+        c=np.hstack([np.zeros((len(c),1)),c[:,:n]]); return (np.exp(c-np.maximum.accumulate(c,1))-1).min(1)
+    for n,l in((60,'5y'),(120,'10y')):
+        x,z=dd(ca,n),dd(ci,n); print('  fall in',l,{p:(int(100*(x<-p/100).mean()),int(100*(z<-p/100).mean())) for p in(20,30,40,50)},'median',round(np.median(x)*100),round(np.median(z)*100))
+r=load('/tmp/claude-0/s/737984279691/scratchpad/odds/m1999.pkl'); r2=load('/tmp/claude-0/s/737984279691/scratchpad/odds/m2010.pkl')

@@ -1,0 +1,17 @@
+import sys;sys.path.insert(0,'work/odds_stat')
+import numpy as np,pandas as pd
+import b_sim as b
+b.show(b.sim(past=(4.84,0),smean=1,ssd=0,fric=0,extra=2.6),'mine with their lead')
+b.show(b.sim(past=(4.84,0),smean=1,ssd=0,fric=0,extra=2.6,hist='all'),'mine with their lead, 1999 blocks')
+F=pd.read_pickle('work/odds_stat/F.pkl')
+def an(s,e,cols=('new','newt','n5')):
+    a=F[:s].iloc[-1];z=F[:e].iloc[-1];y=(F[:e].index[-1]-F[:s].index[-1]).days/365.25
+    print(s,e,{c:round(100*((z[c]/a[c])**(1/y)-1),1) for c in cols})
+for s,e in(('2015-12-31','2019-12-31'),('2021-12-31','2026-11-30'),('2024-06-30','2026-11-30'),('2024-07-31','2026-11-30')): an(s,e)
+c=pd.read_csv('data/indices/momentum_and_broad_indices.csv',parse_dates=['date']).pivot_table(index='date',columns='index',values='close')
+c['tm']=pd.read_csv('data/indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close
+c['n5']=pd.read_csv('data/indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500
+for x,y in(('nifty200_mom30','nifty200'),('midcap150_mom50','midcap150'),('nifty500_mom50','n5'),('tm','n5')):
+    z=c[[x,y]].dropna()
+    for e in('2026-11-30','2026-12-31'):
+        q=z[:e];t=(q.index[-1]-q.index[0]).days/365.25;print(x,q.index[0].date(),q.index[-1].date(),[round(100*((q.iloc[-1,k]/q.iloc[0,k])**(1/t)-1),1) for k in(0,1)])
