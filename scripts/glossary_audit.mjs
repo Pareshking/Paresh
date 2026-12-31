@@ -10,6 +10,8 @@
 // ALLOW silently: say why in the entry, and in the pull request.
 // Not checkable from text and so not checked here: rounding (glossary 12; tests/test_rounding_parity.py), whether a
 // "sector" really is one of NSE's 22 groups, and whether "points" sits in a sentence rather than a figure.
+// A page of the new look (S388) is read the same way (_page_text.mjs waits until it is drawn whole and opens its folds
+// and "Figures" tables); every rule applies to it as it stands.
 // A page not in the cache also gets S164's date check (_page_dates.mjs), as number_format_audit.mjs gives the pages
 // it reads, so every page CI opens is checked once.
 // Exit 1 on any finding, unless --report.
