@@ -102,6 +102,10 @@ def read_store(path: str | None, from_r2: bool) -> pd.DataFrame | None:
     return pd.read_parquet(path).drop(columns=["as_of"], errors="ignore") if path and os.path.exists(path) else None
 
 
+def held_by_the_pages(csv: str) -> set[str]:
+    return set(pd.read_csv(csv, usecols=["symbol"])["symbol"].astype(str)) if os.path.exists(csv) else set()
+
+
 def read_state(path: str = STATE) -> dict:
     try:
         with open(path, encoding="utf-8") as fh:
@@ -136,7 +140,7 @@ def write_state(path: str, state: dict) -> None:
 
 
 def every(cache: str, read: str | None, from_r2: bool, store: str | None, minutes: float, pause: float, go_on: bool, now: bool,
-          today: date | None = None, state_path: str = STATE, fetch=weekly.fetch, universe=None) -> int:
+          today: date | None = None, state_path: str = STATE, fetch=weekly.fetch, universe=None, csv: str = PAGES_CSV) -> int:
     day = today or date.today()
     if day < EVERY_FROM and not now:
         print(f"The read of every company begins on {EVERY_FROM}; nothing asked")
@@ -152,6 +156,8 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
     ends = weekly.quarter_ends(day)
     listed, names = universe or weekly.widen_to_every_listed_stock(ends)
     have = read_store(store, from_r2)
+    if have is None and (shown := held_by_the_pages(csv)):          # the first filling is not on R2 yet: what the pages have was read
+        have = pd.DataFrame({"symbol": sorted(shown)})
     in_hand = set(read_manifest(read)) if read and os.path.exists(os.path.join(read, "manifest.json")) else set()
     # also the few whose accounts stopped on the group's page, read before the page of the company alone was asked for in that case
     alone = [s for s in state.get("alone", []) if s not in in_hand]
@@ -206,6 +212,11 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
         print("No page of a listed company; nothing written")
         return 0
     stored = read_store(store, from_r2)
+    shown = held_by_the_pages(csv)
+    if stored is None and len(shown - set(new["symbol"])) > 5:
+        print(f"::error::no store was found, while the pages' copy has {len(shown)} companies: a store of {new['symbol'].nunique()} would take the others off the page. "
+              "Publish the first filling to R2 (docs/DATA_CATALOGUE.md, fundamentals/screener_companies), then run again; nothing written")
+        return 1
     out = company.merge(stored, new, day.isoformat())
     replaced = out[out["superseded_on"].astype(str) == day.isoformat()]
     print(f"{new['symbol'].nunique()} companies read, {out['symbol'].nunique()} held; {len(replaced)} row(s) of {replaced['symbol'].nunique()} changed since they were read last")
@@ -233,7 +244,7 @@ def main(argv=None) -> int:
     if any(os.path.abspath(c).startswith(ROOT + os.sep) for c in args.cache):
         ap.error("--cache must be outside the repository")
     if args.step == "every":
-        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now, state_path=args.state)
+        return every(args.cache[0], args.read, args.from_r2, args.store, args.minutes, args.pause, args.go_on, args.now, state_path=args.state, csv=args.csv)
     if not args.store:
         ap.error("build needs --store")
     return build(args.cache, args.store, args.from_r2, csv=args.csv, state_path=args.state)

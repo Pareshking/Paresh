@@ -84,6 +84,8 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_index_replaced.csv` | 14 | key, date, close, source, evidence | `date` 2014-07-14 to 2014-08-01 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_withheld.csv` | 1 | key, first, last, evidence |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
+| `data/reference/screener_companies.csv` | 35,265 | symbol, part, period_end, months, basis, sales_label, sales, other_income, interest, pbt, tax_pct, net_profit, eps, equity ... (+13) |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
+| `data/reference/screener_companies_read.json` | 3 keys | day, nothing, alone |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (4 commits); also 5 by pull request |
 | `data/reference/screener_quarters.csv` | 15,612 | symbol, quarter_end, basis, sales_label, sales, operating_profit, pbt, net_profit, other_income, tax_pct, eps, fetched | `quarter_end` 2023-09-30 to 2026-09-30 | screener_earnings (4 commits); also 2 by pull request |
 | `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
@@ -100,8 +102,6 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/track_record_combined.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_nano.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_shadow.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
-| `data/reference/screener_companies.csv` | not yet written |  |  | screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027 |
-| `data/reference/screener_companies_read.json` | not yet written |  |  | screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027 |
 | `data/track_record_shadow_best_mix.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
 | `data/track_record_shadow_breadth_long.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
 | `data/track_record_shadow_high90.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |

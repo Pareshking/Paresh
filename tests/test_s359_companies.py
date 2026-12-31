@@ -179,7 +179,7 @@ def world(tmp_path, monkeypatch):
 
     def run(name, day=SATURDAY, **k):
         cache, store = str(tmp_path / name), str(tmp_path / "store.parquet")
-        job.every(cache, k.pop("read", None), False, store, 100, 1.5, k.pop("go_on", False), k.pop("now", False), today=day, state_path=str(state), fetch=site.fetch, universe=universe)
+        job.every(cache, k.pop("read", None), False, store, 100, 1.5, k.pop("go_on", False), k.pop("now", False), today=day, state_path=str(state), fetch=site.fetch, universe=universe, csv=str(tmp_path / "pages.csv"))
         done = job.build([cache], store, False, csv=str(tmp_path / "pages.csv"), today=day, universe=universe, state_path=str(state))
         return done, json.loads(state.read_text()) if state.exists() else None
     return site, run, tmp_path
@@ -305,3 +305,15 @@ def test_a_page_kept_from_before_that_rule_is_asked_for_once_more(world):
     assert run("b", date(2027, 1, 16))[1]["alone"] == []              # asked for once: where the company alone has no newer accounts either, that is what there is
     run("c", date(2027, 1, 23))
     assert len(site.asked) == 12 and pd.read_csv(tmp / "pages.csv").query("symbol == 'AAA'")["borrowings"].max() == 260
+
+
+def test_a_week_that_finds_no_store_does_not_take_companies_off_the_page(world):
+    """The pages' copy was merged before the first filling was on R2: a store of this week's few companies would replace all the others."""
+    site, run, tmp = world
+    run("a")
+    text = (tmp / "pages.csv").read_text()
+    (tmp / "store.parquet").unlink()
+    site.each = 1
+    pd.DataFrame({"symbol": [f"OLD{i}" for i in range(9)]}).to_csv(tmp / "pages.csv", index=False)
+    text = (tmp / "pages.csv").read_text()
+    assert run("b", date(2027, 1, 16))[0] == 1 and (tmp / "pages.csv").read_text() == text and not (tmp / "store.parquet").exists()
