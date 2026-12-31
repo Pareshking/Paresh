@@ -1,6 +1,6 @@
 # S351: twenty-one corrections on today's live pages, 7 January 2027
 
-Every one approved by the user (dates below). Words and labels only: no rank, record or book moves. One pull request, after the freeze has been read on 5 January.
+Every one approved by the user (dates below). Words and labels only: no rank, record or book moves. One pull request, after the freeze has been read on 5 January. **Built on 1 January, rows 22 and 23 apart: [the patch and its report](S351_BUILD/README.md).**
 
 | # | Page | Today | Right | Approved |
 |---|---|---|---|---|
