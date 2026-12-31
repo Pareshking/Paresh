@@ -57,7 +57,7 @@ def line(y: System, index: pd.Series, market: pd.Series) -> list[list]:
     out = []
     for day, v in eq.items():
         row = [window_return(s, start, day, as_percent=True) if len(s[:day]) and s[:day].index[-1] == day else None for s in (index, market)]
-        out.append([iso(day), 100 if day == start else number(v, 2), *(100 if day == start else None if r is None else round(100 + r, 4)
+        out.append([iso(day), 100 if day == start else number(v, 4), *(100 if day == start else None if r is None else round(100 + r, 4)
                                                                      for r in row)])
     if out and out[0][0] != iso(start):
         out.insert(0, [iso(start), 100, 100, 100])
@@ -161,13 +161,15 @@ def drawn(g) -> str:
     return "edge" if g["was"] <= 0 or g["now"] / g["was"] > 11 else "dot"
 
 
-def holdings(y: System, volume_close: pd.DataFrame, places: dict[str, list], growth: pd.DataFrame, times: pd.DataFrame,
+def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None, places: dict[str, list], growth: pd.DataFrame, times: pd.DataFrame,
              full: dict[str, str], short: dict[str, str]) -> list[dict]:
     """The shares held, the one with the least room first."""
     table, base = y.series.table.set_index("Symbol"), y.record["live_meta"]
     bought = pd.Timestamp(base["fill_date"])
-    traded = traded_a_day(list(table.index), volume_close, y.volume)
-    last = {s: (last_days(s, volume_close, y.volume, 1) or [[None] * 4])[-1][3] if s in volume_close.columns else None for s in table.index}
+    traded = traded_a_day(list(table.index), volume_close, volume)
+    last = {s: (last_days(s, volume_close, volume, 1) or [[None] * 4])[-1][3] if s in volume_close.columns else None for s in table.index}
+    year = volume_close[y.as_of - pd.Timedelta(days=364):]
+    below_high = lambda s: (year[s].dropna().iloc[-1] / year[s].max() - 1) * 100 if s in year and year[s].notna().any() else None  # noqa: E731 - off the list: not ranked
     out = []
     for r in y.assessed.to_dict("records"):
         s = r["Symbol"]
@@ -176,7 +178,7 @@ def holdings(y: System, volume_close: pd.DataFrame, places: dict[str, list], gro
         how = drawn(g)
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
-            "hi": number(r.get("vs 52W high %")), "w": number(t["Weight %"], 2), "c": number(t["MTD %"] * 100),
+            "hi": number(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s)), "w": number(t["Weight %"], 2), "c": number(t["MTD %"] * 100),
             "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
             "pe": None if p is None else number(p["without"], 2),
@@ -351,13 +353,15 @@ def average_share(prices: pd.DataFrame, members: set[str], a, b) -> pd.Series:
 def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Series, momentum: dict[str, pd.Series], closes: pd.DataFrame,
                  history: dict, pool: Callable[[pd.Timestamp], set[str]], prices: pd.DataFrame, places: dict[str, list], growth: pd.DataFrame,
                  times: pd.DataFrame, middle: Callable[[pd.DataFrame], float | None], money: dict[str, float] | None,
-                 full: dict[str, str], short: dict[str, str]) -> dict:
+                 full: dict[str, str], short: dict[str, str], volume: pd.DataFrame | None) -> dict:
     """Everything the page says about one list."""
     start, _ = live_start(y)
     rows = line(y, index, market)
     res = results(y, index, momentum)
     since, month = res[0], res[1]
-    held = holdings(y, y.deep, places, growth, times, full, short)
+    gone = [s for s in y.book["Symbol"] if s not in y.deep.columns and s in prices.columns]      # held, and on another list now
+    own = pd.concat([y.deep, prices[gone].reindex(y.deep.index)], axis=1) if gone else y.deep
+    held = holdings(y, own, volume, places, growth, times, full, short)
     mine, range_ = [h["s"] for h in held], y.ranking["Symbol"].tolist()
     stood = standing(rows, index)
     share = average_share(prices, pool(start), start, y.as_of)
@@ -393,6 +397,6 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),
         "rules": {"place": y.rules.buffer_n, "price": round((1 - y.rules.high_pct) * 100), "average": y.rules.exit_ema},
-        "fell": None if fell is None or fell["s"] not in y.deep.columns else {"s": fell["s"], "days": last_days(fell["s"], y.deep, y.volume)},
+        "fell": None if fell is None or fell["s"] not in own.columns else {"s": fell["s"], "days": last_days(fell["s"], own, volume)},
         "done": {"finished": sum(m["finished"] for m in months_), "running": sum(not m["finished"] for m in months_)},
     }

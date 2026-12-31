@@ -176,6 +176,17 @@ def _wide(lists: dict[str, systems.System]) -> pd.DataFrame:
     return out
 
 
+def _volume(y: systems.System, lists: dict[str, systems.System]) -> pd.DataFrame | None:
+    """The shares traded of this list's companies, and of what it still holds that has left the list: from the list it is on now."""
+    out, gone = y.volume, [s for s in y.book["Symbol"] if y.volume is not None and s not in y.volume.columns]
+    for other in lists.values():
+        more = [s for s in gone if other.volume is not None and s in other.volume.columns]
+        if more:
+            out = pd.concat([out, other.volume[more].reindex(out.index)], axis=1)
+            gone = [s for s in gone if s not in more]
+    return out
+
+
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.engine.index_universe import ever_members, index_history
@@ -239,7 +250,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         made = bf.list_figures(
             y, index_name=title, index=index.close[code].dropna(), market=market, momentum=momentum, closes=index.close, history=history,
             pool=lambda d, h=mine: members_on(h, d, canonical=True) or set(), prices=wide, places=trail, growth=growth, times=times,
-            middle=price_to_profit.middle, money=money, full=full, short=short)
+            middle=price_to_profit.middle, money=money, full=full, short=short, volume=_volume(y, lists))
         gone, come = leaving(y, made["h"], full, short)
         off = {g["s"]: g["off"] for g in gone if g["off"]}
         for h in made["h"]:

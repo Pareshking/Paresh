@@ -379,6 +379,8 @@ h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(-
 /* "Microcap 250" and "The market" are longer than "Nifty 500" was: a little narrower on small phones */
 @media (max-width:24.5em){.score thead th{font-stretch:86%}}
 @media (max-width:22.4em){.score thead th{line-height:1.1}.ways th{font-stretch:84%}.b3::before{content:'\A';white-space:pre}.score tbody tr:first-child td{font-size:1.9rem}.score th,.score td{padding-inline-start:.35rem}.score .lite th{white-space:normal;line-height:1.15}.score thead .key{display:block;margin:0 0 .25rem auto}.rule4 span{font-stretch:82%;padding-inline-start:.3rem}}
+@media (max-width:23.9em){#score.two-digit tbody tr:first-child td{font-size:1.9rem}}
+@media (max-width:21em){#score.two-digit tbody tr:first-child td{font-size:1.65rem}}
 
 /* ---------- the list: how it did ---------- */
 .res{inline-size:100%;border-collapse:collapse}
@@ -422,7 +424,10 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
   .twins{max-inline-size:none;gap:.6rem}
 }
 @media (max-width:24.3em){.res{font-stretch:88%}.res th,.res td{padding-inline-start:.3rem}}
+@media (max-width:22.4em){.lol.past .brief{display:none}}
 @media (max-width:22.4em){.res{font-stretch:86%}.res th,.res td{padding-inline-start:.25rem;font-size:1rem}.res th[scope=row]{white-space:normal;max-inline-size:5rem}.res thead th{font-size:.875rem}}
+@media (max-width:26em){.res.two-digit{font-stretch:84%}.res.two-digit :is(td,thead th){padding-inline-start:.25rem}.res.two-digit td[colspan]{padding-inline-start:0}}
+@media (max-width:22.4em){.res.two-digit{font-stretch:78%}.res.two-digit thead th{font-size:.8438rem}.res.two-digit th[scope=row]{max-inline-size:4.4rem}}
 
 /* ---------- the list: the 20 rows ---------- */
 .hold{display:grid;gap:var(--s3)}
