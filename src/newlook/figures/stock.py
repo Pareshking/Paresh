@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.core import code_reload, disk_memo
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
@@ -233,16 +234,17 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     year = p[day - pd.DateOffset(years=1):]
     traded = g.rupees[s] if s in g.rupees.columns else pd.Series(dtype=float)
     weekly = set(p.groupby(p.index.to_period("W")).tail(1).index)
-    keep = [d for d in p.index if d > day - CLOSELY or d in weekly or d in (p.index[0], p.idxmax())]
+    since, ends = day - CLOSELY, {p.index[0], p.idxmax()}
+    keep = [d for d in p.index if d > since or d in weekly or d in ends]
     first = next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
-    at = lambda v, d, k=2: num(v.get(d), k)  # noqa: E731
+    of = lambda v, k=2: [num(x, k) for x in v.reindex(keep).tolist()]  # noqa: E731
     today = float(move.iloc[-1]) if len(move) and p.index[-1] == day else None
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": num(today, 2),
             "ordinary": num(move.abs().median(), 1) if len(move) >= FRESH else None,
             "larger": None if today is None or len(move) < FRESH else int(round((move.abs() < abs(today)).mean() * 100)),
             "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": [num(p.max(), 2), iso(p.idxmax())], "first": iso(first),
-            "e200": num(e2.iloc[-1], 2), "e50": at(e5, p.index[-1]),
-            "px": [[(d - p.index[0]).days, at(p, d), at(e2, d), at(e5, d), at(market, d, 1), at(traded, d, 2)] for d in keep]}
+            "e200": num(e2.iloc[-1], 2), "e50": num(e5.get(p.index[-1]), 2),
+            "px": [list(x) for x in zip([(d - p.index[0]).days for d in keep], of(p), of(e2), of(e5), of(market, 1), of(traded), strict=True)]}
 
 
 def place(g: Ground, s: str) -> dict:
@@ -780,6 +782,8 @@ def kept() -> tuple[dict, bool] | None:
 
 def _by_night(m: dict, key: str) -> dict | None:
     data = night.share(key, _asked())
+    if data is not None:
+        metrics.note("newlook_stock", "of the night")
     if data is not None and m["ground"] is not None and _LOCK.acquire(blocking=False):      # an earlier evening's: some 250 MB nobody needs now
         try:
             m.update(key=None, ground=None, made=OrderedDict())
@@ -811,6 +815,7 @@ def figures(site: Any) -> dict:
                 g = ground(site)
                 g.studies = _studies(g)
             m.update(key=key, ground=g, made=OrderedDict())
+            metrics.note("newlook_stock", "made here")
             logger.info("New look: the ground of the stock page is read.")
         return _make(m, _asked() or largest(m["ground"]))
 

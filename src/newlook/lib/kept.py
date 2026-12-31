@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core import code_reload, disk_memo
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine import compute_gate
 from src.newlook.lib import night
@@ -64,7 +65,10 @@ class Kept:
     def _by_night(self, key: str) -> tuple[str, dict] | None:
         """The figures the nightly job made under this very name, kept as our own are."""
         data = night.take(self.page, key)
-        return None if data is None else self._keep(key, lambda: data)
+        if data is None:
+            return None
+        metrics.note(self.name, "of the night")       # read from outside, on the live site: whether the nightly job serves
+        return self._keep(key, lambda: data)
 
     def _keep(self, key: str, make: Callable[[], dict]) -> tuple[str, dict]:
         held = self.made[self.name] = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "data": make()}, slot=SLOT))
@@ -99,6 +103,7 @@ class Kept:
                         part()
                     held = self._keep(key, make)
                 self.parts.pop(self.name, None)
+                metrics.note(self.name, "made here")
                 logger.info("New look: the figures of %s are made.", self.name)
         finally:
             self.lock.release()
