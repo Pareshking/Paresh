@@ -580,11 +580,11 @@ def not_ranked_heading(rows: list[Unranked], universe: str) -> str:
 
 # ── Before the fill ──────────────────────────────────────────────────────────
 
-def fill_heading(events: list, fill: pd.Timestamp) -> str:
+def fill_heading(events: list, fill: pd.Timestamp, board_missing: bool = False) -> str:
     when = f"the {fmt_day(fill)} fill"
     if not events:
         from src.ui.missing_words import no_events
-        return no_events("your stocks", fill)   # Actions' sentence (S193 E, R5)
+        return no_events("your stocks", fill, board_missing=board_missing)   # Actions' sentence (S193 E, R5)
     names = list(dict.fromkeys(str(e[1]) for e in events))
     k = len(events)
     what = "board meeting or ex-date is" if k == 1 else "board meetings or ex-dates are"
