@@ -204,7 +204,7 @@ function rdays(host){
   const a=D().rd.slice(-8),o=D().ordinary?.[0]??+(D().mv.map(r=>Math.abs(r[1])).sort((p,q)=>p-q)[D().mv.length>>1]).toFixed(1),n=a.length,wd=r=>r[0]+'-30';
   frame(host,{n,near:true,read:'Read the last results days',label:'The move of the session after each of the last results',rest:{h:'After '+qs(wd(a[n-1])),r:[['var(--ink)',tp1(a[n-1][3]),'in its price, '+day(a[n-1][2],{y:1}),'bx']]},
     tip:i=>({h:'After '+qs(wd(a[i])),r:[['var(--ink)',tp1(a[i][3]),'in its price, '+day(a[i][2],{y:1}),'bx']]}),
-    cap:`the change of the price in the session after each result. The band is its ordinary day, ${o}% up or down.`,table:{head:['Result','Session','Its price'],rows:a.slice().reverse().map(r=>[qs(wd(r)),day(r[2],{y:1}),tp1(r[3])])},
+    cap:`the change of the price in the session after each result. The band: ${o}% up or down; half of its days move less.`,table:{head:['Result','Session','Its price'],rows:a.slice().reverse().map(r=>[qs(wd(r)),day(r[2],{y:1}),tp1(r[3])])},
     draw(w,g){const h=w<600?230:270,top=26,v=a.map(r=>r[3]),mx=Math.max(o,...v),mi=Math.min(-o,...v),z_=v[n-1],bot=h-44-(z_<0&&top+(mx-z_)/(mx-mi)*(h-44-top)>h-54?16:0),y=k=>top+(mx-k)/(mx-mi)*(bot-top),L=g,Rr=w-g,gw=(Rr-L)/n,bw=Math.min(54,gw*.6);let s=rc(L,y(o),Rr-L,y(-o)-y(o),'pale edged'),pts=[];
       a.forEach((r,i)=>{const c=L+gw*(i+.5),A=y(Math.max(0,r[3])),B=y(Math.min(0,r[3]));s+=rc(c-bw/2,A,bw,Math.max(1.5,B-A),i===n-1?'now':'was');pts.push([c,(top+bot)/2]);s+=T(c,h-22,S3(r[2]),'','middle');if(!i||r[2].slice(0,4)!==a[i-1][2].slice(0,4))s+=T(c,h-5,r[2].slice(0,4),'n','middle')});
       const zz=a[n-1];s+=H(L,Rr,y(0),'base')+`<g class="note">${T(Math.min(pts[n-1][0],Rr-24),zz[3]<0?y(zz[3])+17:y(zz[3])-8,tp1(zz[3]),'v','middle')}</g>`;

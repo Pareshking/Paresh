@@ -195,7 +195,7 @@ function next(v,k,L){
   put('nextSub',`${f?`${cap(num(f))} others would take their places.`:'No share would come in.'} The close of ${day(R,{wd:1})} ${!past?'decides':v.late?'decides, and we do not have it yet':'then decided'}: these are the prices of ${day(D.as_of)}, and only list day counts.`);
   put('nextSure',`In a replay, ${f?'about 8 in 10 shares that failed at this point left in the end.':'about 1 in 13 shares that passed at this point left all the same.'}`);
   put('newRule',`It ${!past?'decides':v.late?'was due to decide':'decided'} for the first time on ${day(R)}, so it has no live record yet.`);
-  const c=D.change;put('change',`${tm?'Six':'On the Total Market list, six'} of the 20 changed on 1\u00a0Dec. Under the new rule usually about <b>${num(c.new_rule_usual)}</b> would have; between ${num(c.new_rule_middle_half[0])} and ${num(c.new_rule_middle_half[1])} in half of all months.`);
+  const c=D.change;put('change',`${tm?'Six':'On the Total Market list, six'} of the 20 changed on 1\u00a0Dec. Under the new rule usually about <b>${num(c.new_rule_usual)}</b> would have; between ${num(c.new_rule_eight_in_ten[0])} and ${num(c.new_rule_eight_in_ten[1])} in 8 of 10 months.`);
   put('placeNote',`This month: a share bought on 1\u00a0Dec counts from that day.${L.h.some(h=>h.p.includes(null))?` ${NA}: did not pass the filters that day.`:''}${L.by.SIGMAADV?`<span class="wide"> Sigma: ${LIMITED[0].toLowerCase()+LIMITED.slice(1)}</span>`:''}`);
 }
 function dates(v,k){

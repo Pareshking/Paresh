@@ -562,7 +562,7 @@ def state_words():
         pl=lambda z:'passes' if z==1 else 'pass'; pay=lambda cr:[R_(cr),' crore']
         if row is not None: G=RT[C.SEC.reindex(RT.index)==C.SEC[s.base]].sort_values('Rank'); place_=[f'{ord_(int(row.Rank))} of all ',V(len(RT)),None,f'{ord_(list(G.index).index(s.base)+1)} of ',V(len(G)),f' in {dict(renamed="oil and gas",limited="telecom").get(k,"healthcare")}, where ',V(int(C.pas(G).sum())),f' {pl(int(C.pas(G).sum()))}.']
         if k!='noprice': a('h1',[f'{co} closed at ',R_(c),'. ',P_(mv.iloc[-1]),f'%, {kd} for it.'])
-        whole=['The whole company costs ',R_(cap,eps=.01),' crore. Its ordinary day is ',V(od),'%, up or down.']
+        whole=['The whole company costs ',R_(cap,eps=.01),' crore. Half of its days move less than ',V(od),'%.']
         if k=='renamed':
             a('intro',['Until 30 June 2026 it was Gujarat Gas, code GUJGASLTD; its older prices and results are counted here. It sells gas to homes, vehicles and factories. ',*whole])
             a('rule',['The test of 405 smaller companies (rules on paper, no real money) does not hold it. It buys the 20 best of those above their 50-day average and within 20% of their one-year high. Gujarat Energy fails both: the lines are ',R_(s.E5.iloc[-1]),' and ',R_(.8*yh),'; it closed at ',R_(c),'.']); assert c<s.E5.iloc[-1] and c<.8*yh
@@ -597,7 +597,7 @@ def state_words():
             fd=s.ann.get('2026-09-30'); a('when.Reported',[f'{fd.day} {FULL[fd.month-1]}, ',V((L-fd.normalize()).days),' days ago'] if fd is not None and k!='left' else ['we do not have the day']); a('res',[f'Quarter to 30 September, reported {fd.day} {FULL[fd.month-1]} {fd.year}'] if k!='left' else ['Quarter to 30 September; we do not have the day of the report'])
             if k!='left': x=s.res['2026-09-30']; m1=(TM[x]/TM[:x].iloc[-2]-1)*100; a('when.The next session',[*pc_(s.MV[x],.0051),', the market ',*pc_(m1)])
             a('when.Next result',['by 14 February; not announced'] if k not in('renamed','limited') else [f'around {s.ann["2025-12-31"].day} January; not announced']); bm=pd.read_csv(D+'events/board_meetings.csv'); assert not len(bm[(bm.symbol==s.base)&(bm.date>'2026-12-24')&(bm.results==1)])
-            if k in('renamed','limited'): r8=[abs(s.MV[s.res[z]]) for z in sorted(s.res) if z>='2024-12'][-8:]; a('rdhead',['The middle move is ',V(np.median(r8)),'%, on an ordinary day ',V(od),'%.'])
+            if k in('renamed','limited'): r8=[abs(s.MV[s.res[z]]) for z in sorted(s.res) if z>='2024-12'][-8:]; a('rdhead',['The middle move is ',V(np.median(r8)),'%; on all its days, ',V(od),'%.'])
         if k!='noprice': assert not W_(s)['notes'] or all(z[1]==f'{pd.Timestamp(z[0]).day} {FULL[pd.Timestamp(z[0]).month-1]} {pd.Timestamp(z[0]).year}' for z in W_(s)['notes'])
         if k=='renamed':
             r=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('symbol','in',['GUJGASLTD','GUJENERGY'])]); r['date']=pd.to_datetime(r.date); r=r[r.date=='2026-07-01'].close.iloc[-1]; ch=pd.read_csv('/home/user/Paresh/data/reference/nse/symbolchange.csv'); ch.columns=['n','o','w','d']; ch=ch[(ch.o=='GUJGASLTD')&(ch.w=='GUJENERGY')]; assert ch.d.tolist()==['01-JUL-2026'],ch

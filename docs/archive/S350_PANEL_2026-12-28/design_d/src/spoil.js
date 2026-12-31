@@ -36,6 +36,8 @@ const at=/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(
  ['the market from January to September',d=>{d.rebuilt.index_jan_sep=-7.7}],
  ['the room of Anand Rathi, with the other average',d=>{d.lists.total_market.h.find(h=>h.s==='ANANDRATHI').room=15.5}],
  ['the usual share above its average',d=>{d.above200[1]=52}],
+ ['changes in a usual month, the figure typed before',d=>{d.change.new_rule_eight_in_ten=[2,8]}],
+ ['shares back, every recovery instead of 8 in 10',d=>{d.again.eight_in_ten=[26,60]}],
  /* 31 December: the ten facts brought in line with the other pages, each spoiled back to what stood before */
  ['the sizes from 1 October, as before',d=>{d.lists.total_market.sizes.since='2026-10-01'}],
  ['the Nifty 50 since 1 October, as before',d=>{d.lists.total_market.sizes.rows[0].i=12.7}],

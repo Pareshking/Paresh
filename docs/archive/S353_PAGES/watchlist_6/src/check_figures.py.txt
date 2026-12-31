@@ -26,7 +26,7 @@ A('watchlist',r'One of (?:your|the) (\d)(?: whose change is known)? needs a look
 TD=lambda n:str(round(10*np.sqrt(max(5,n)/5))); A('watchlist',r'our mark of (\d+)%',(TD(5),TD(int((SESS>pd.Timestamp(SP['month'])).sum())))); A('watchlist',r'A week 10%, two weeks (\d+)%, a month (\d+)%, two months (\d+)%, thirteen weeks (\d+)%: ten per cent',*[TD(k) for k in (10,22,42,65)]); A('watchlist',r'The other (?:six|seven) moved less than (\d+)%','10')
 for s,n in NM.items():
     ch={k:p1(chg(P[s],v)) for k,v in SP.items()}; r=T.loc[s] if s in T.index else SM.loc[s]; of=750 if s in T.index else 405
-    bd={k:band(P[s],SP[k]) for k in ('visit','month')}; A('watchlist',r'^'+n+r'(\S+) this share(?:(\S+) to (\S+) usual for it)?(\S+) Nifty Total Market(?: ?on a paper list of this site)?(?: ?you hold it)?$',tuple(ch.values()),(bd['visit'][0],bd['month'][0],None),(bd['visit'][1],bd['month'][1],None),tuple(p1(chg(IX,v)) for v in SP.values()))
+    bd={k:band(P[s],SP[k]) for k in ('visit','month')}; A('watchlist',r'^'+n+r'(\S+) this share(?:(\S+) to (\S+) usual range)?(\S+) Nifty Total Market(?: ?on a paper list of this site)?(?: ?you hold it)?$',tuple(ch.values()),(bd['visit'][0],bd['month'][0],None),(bd['visit'][1],bd['month'][1],None),tuple(p1(chg(IX,v)) for v in SP.values()))
     A('watchlist',r'^'+n+r'(?:on a paper list of this site)?(?:stuck, 2 days|delivery only| ?(\d+\w\w) of (\d+))?([+'+M+r'][\d.]+%)₹(\S+)$',(o(int(r.Rank)),None),(str(of),None),tuple(ch.values()),inr(P[s].iloc[-1],2))
     A('watchlist',r'^\d+ Dec 2026(\S+) '+n+r'(\S+) (?:Nifty Total Market|the market)₹(\S+) close$',ch['year'],p1(chg(IX,SP['year'])),inr(P[s].iloc[-1],2))
     h=hi(P[s]); g=(1-P[s].iloc[-1]/h.max())*100

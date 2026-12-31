@@ -132,7 +132,7 @@ def data(s,sector):
 # ---- its words, each by its rule
 def words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,book):
     c=p.iloc[-1]; q=o['q']; b=q[-1]; a=next((z for z in q if z['e']==str(int(b['e'][:4])-1)+b['e'][4:]),None); n=len(p); new=n<126; w=dict(name=name,full=name,on=False,sector=sector,sec1=sec1,codes=[s,code2,code3],lasts=''); per={x[0]:x for x in o['per']}
-    w['h1']=f'{name} closed at {rup(c,2)}. <span>{sg(o["ordinary"][1],1)}, {kind(o["ordinary"][2])} for it.</span>'; w['intro']=f'{what} The whole company costs <b>{rup(o["cap"])} crore.</b> '+(f'Its ordinary day is {o["ordinary"][0]}%, up or down.' if n>=60 else '')
+    w['h1']=f'{name} closed at {rup(c,2)}. <span>{sg(o["ordinary"][1],1)}, {kind(o["ordinary"][2])} for it.</span>'; w['intro']=f'{what} The whole company costs <b>{rup(o["cap"])} crore.</b> '+(f'Half of its days move less than {o["ordinary"][0]}%.' if n>=60 else '')
     # 1 price
     hi=o['ath']; dn=(1-c/hi[0])*100; top=dn<.05; high=f'Its highest close, {rup(hi[0],2)}, was '
     if new:
@@ -161,7 +161,7 @@ def words(s,name,what,sector,sec1,code2,code3,p,v,o,H4,paid,why,note,book):
     r1=next((x for x in o['rd'] if x[0]==b['e'][:7]),None); nxt=BM[(BM.symbol==s)&(BM.date>'2026-12-24')&(BM.results==1)].date.min(); py=next((z['a'] for z in q if z['e']=='2025-12-31' and z['a']),None); w['when']=[['Reported',f'{ld(b["a"][:10])}, {(L-pd.Timestamp(b["a"][:10])).days} days ago' if b['a'] else 'we do not have the day']]
     if r1: w['when'].append(['The next session',f'{sg(r1[3],1)}, the market {sg((TM[r1[2]]/TM[:r1[2]].iloc[-2]-1)*100,1)}'])
     w['when'].append(['Next result',f'{ld(nxt)}, announced' if isinstance(nxt,str) else f'around {ld(str(int(py[:4])+1)+py[4:10])}; not announced' if py else 'by 14 February; not announced'])
-    mv8=[abs(x[3]) for x in o['rd'][-8:]]; w['rdhead']='' if not mv8 else f'Only {NU[len(mv8)]} {"result" if len(mv8)==1 else "results"} since it was listed.' if len(mv8)<4 else f'The middle move is {np.median(mv8):.1f}%, on an ordinary day {o["ordinary"][0]}%.'
+    mv8=[abs(x[3]) for x in o['rd'][-8:]]; w['rdhead']='' if not mv8 else f'Only {NU[len(mv8)]} {"result" if len(mv8)==1 else "results"} since it was listed.' if len(mv8)<4 else f'The middle move is {np.median(mv8):.1f}%; on all its days, {o["ordinary"][0]}%.'
     # 3 what is paid
     dv=sum(float(x) for t in AC[(AC.symbol==s)&(AC.kind=='dividend')&(AC.series=='EQ')&(AC.ex_date>L-pd.DateOffset(years=1))&(AC.ex_date<=L)].purpose for x in re.findall(r'(?:Rs|Re)\s*([\d.]+)',t)); w['divi']=f'<b>It paid {rup(dv,2 if dv%1 else 0)} a share in twelve months,</b> {dv/c*100:.1f}% of today’s price.' if dv/c>.02 else ''
     if paid:

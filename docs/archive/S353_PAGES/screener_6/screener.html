@@ -1061,7 +1061,7 @@ const K={
   sales:grw('sales','sales'),profit:grw('profit','profit'),
   times:{g:'times',many:'or',test:(r,v)=>v==='none'?r.times==null:r.times!=null&&(b=>r.times>=b[2]&&r.times<b[3])(BANDS.find(b=>b[0]===v)),w:v=>v.join()==='none'?'without a price in times of profit':orList(v.map(x=>x==='none'?'no figure':BANDS.find(b=>b[0]===x)[1]))+' times a year’s profit',c:v=>orList(v.map(x=>x==='none'?'no figure':BANDS.find(b=>b[0]===x)[1]))+' times'},
   traded:{g:'traded',test:(r,v)=>r.traded!=null&&val(r,'traded')>=+v,w:v=>`${R$}${v[0]} crore or more traded a day`,c:v=>`${R$}${v[0]} Cr a day`},
-  busy:{g:'traded',test:r=>!!r.busy,w:()=>`traded 1.5 times the usual or more on ${longDay(M.asof)}`,c:()=>'1.5 times its usual'},
+  busy:{g:'traded',test:r=>!!r.busy,w:()=>`traded 1.5 times its 20-day average or more on ${longDay(M.asof)}`,c:()=>'1.5 times its 20-day average'},
   rule:{g:'rules',test:(r,v)=>v==='pass'?!!r.passes:v==='fail'?!r.passes:v==='high'?over20(r):r.fails.includes(v),w:v=>({pass:'passing the test’s filters',fail:'failing a filter of the test',high:`more than ${RULE.high}% below the high`,average:'under the 50-day average'})[v[0]],c:v=>({pass:'Passes the test’s filters',fail:'Fails one or both',high:`Over ${RULE.high}% below`,average:'Under its 50-day average'})[v[0]]},
   marks:{g:'rules',test:(r,v)=>v==='only'?r.marks.length>0:!r.marks.length,w:v=>v[0]==='only'?'with a flag':'without a flag',c:v=>v[0]==='only'?'Only with a flag':'Without a flag'},
   held:{g:'rules',test:r=>r.held,w:()=>'on our list',c:()=>'On our list'},
@@ -1084,7 +1084,7 @@ const G=[
   {id:'ahead',t:'Ahead of the market',o:()=>[['1','6','12'].map(m=>O('ahead',m,'over '+MONTHS[m]))],n:()=>`The market is the Nifty Total Market: ${[1,6,12].map(m=>`${pmp(M.ix[m])} in ${MONTHS[m]}`).join(', ')}. Touch two and both must hold.`},
   {id:'growth',t:'Growth',o:()=>[{h:'Sales',a:[...upto('sales',['10','20','50'],v=>`+${v}% or more`),O('sales','d','down')]},{h:'Profit',a:[...upto('profit',['10','20','50'],v=>`+${v}% or more`),O('profit','d','down')]}],n:()=>`${M.qlong} against the same months of ${M.q0}. Profit without other income; lenders as filed. No figure where there was a loss.`},
   {id:'times',t:'Times of profit',o:()=>[[...BANDS.map(b=>O('times',b[0],b[1])),O('times','none','no figure')]],n:()=>!L.some?'Worked out for the 750 only.':(a=>`The company’s price over its profit of four quarters, as filed. A low figure alone misleads: of the ${a.length} under 15, ${a.filter(r=>r.sec==='Finance').length} are in finance and ${a.filter(r=>r.marks.length).length} carry a flag.${L.out?` Counted for the 750 only: the other ${L.out} stand under “no figure”.`:''}`)(L.rows.filter(r=>r.times!=null&&r.times<15))},
-  {id:'traded',t:'Traded a day',o:()=>[upto('traded',['5','10','30','100'],v=>`${R$}${v} Cr or more`),[O('busy','1',`1.5 times its usual or more on ${day(M.asof)}`)]],n:()=>'Rupees that change hands on a usual day: the middle one of the last 20 sessions.'},
+  {id:'traded',t:'Traded a day',o:()=>[upto('traded',['5','10','30','100'],v=>`${R$}${v} Cr or more`),[O('busy','1',`1.5 times its 20-day average or more on ${day(M.asof)}`)]],n:()=>'Rupees that change hands on a usual day: the middle one of the last 20 sessions.'},
   {id:'rules',t:'Rules and flags',o:()=>[{h:'The test’s two filters',a:[O('rule','pass','Passes both'),O('rule','fail','Fails one or both'),O('rule','high',`More than ${RULE.high}% below its high`),O('rule','average','Under its 50-day average')]},{h:'',a:[O('marks','without','Without a flag'),O('marks','only','Only with a flag'),...(oursL()?[O('held','1','On our list')]:[])]}],n:()=>'A flag: read one of its figures with care; open the row to see why.'+(oursL()?' On our list: the test holds it, on paper.':'')+(L.young?` ${L.young} are too young for a one-year high and count as failing.`:'')}
 ].filter(g=>!(PART&&(g.id==='growth'||g.id==='times')));
 const READY=()=>[
@@ -1319,7 +1319,7 @@ function facts(r){
    D('1 and 3 months',two(r.c1,r.c3),`Nifty Total Market: <bdi>${two(M.ix[1],M.ix[3])}</bdi>`),
    D('6 and 12 months',r.c6==null&&r.c12==null?'none yet':two(r.c6,r.c12),r.c12==null?`less than a year of prices${r.c6==null?`: ${r.sess} closes`:''}`:`Nifty Total Market: <bdi>${two(M.ix[6],M.ix[12])}</bdi>`),
    D('Deepest fall in 12 months',r.dd==null?NA:MI+d1(r.dd)+'%',r.day==null?'too young for an ordinary day':`on an ordinary day it moves ${r.day.toFixed(1)}%`),
-   D('Traded a day',r.traded==null?NA:R$+amt(r.traded)+' Cr',r.stuck?`on ${day(M.asof)}: ${R$}${amt(r.last)} Cr${QM?'; '+QM:''}`:r.busy?`${QM}${QM?'; ':''}1.5 times its usual or more on ${day(M.asof)}`:`${QM}${QM?'; ':''}middle day of 20 sessions`),
+   D('Traded a day',r.traded==null?NA:R$+amt(r.traded)+' Cr',r.stuck?`on ${day(M.asof)}: ${R$}${amt(r.last)} Cr${QM?'; '+QM:''}`:r.busy?`${QM}${QM?'; ':''}1.5 times its 20-day average or more on ${day(M.asof)}`:`${QM}${QM?'; ':''}middle day of 20 sessions`),
    ...(PART?[['Sales'],['Profit'],['Profit a share'],['Times a year’s profit']].map(([t])=>D(t,UNREAD,upTo)):[
    D('Sales',pmp(r.sales),`${M.q} on ${M.q0}`),
    D('Profit',r.profit==null?(r.profit_why||NA):(r.rough?'about ':'')+pmp(r.profit),r.profit==null&&!r.profit_why?'a loss or no result in one of the two years'+Q8:`${M.q} on ${M.q0}, ${r.lender?'as filed':'without other income'}${filedSay(r)}${Q8}`),
