@@ -260,3 +260,13 @@ def test_no_profit_a_share_of_a_company_that_had_no_owners_yet():
     y = [{"e": "Mar 2025", "net": 121.0, "eps": 121310.0, "ex": 1.0}, {"e": "Mar 2026", "net": 218.0, "eps": 44.0, "ex": 43.0}, {"e": "TTM", "net": 5.0, "eps": None, "ex": None}]
     got = stock._of_todays_shares(y, 4.95)
     assert got[0]["eps"] is None and got[0]["ex"] is None and got[1] == y[1] and got[2] == y[2] and stock._of_todays_shares(y, None) == y
+
+
+def test_a_bank_without_quarters_is_still_a_bank():
+    """254 of 1,538 companies have yearly accounts and no quarters in the repository yet (Dhanlaxmi Bank): what they are is said by the exchange's list and the accounts."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import stock
+    kinds = pd.DataFrame({"Sector": ["Financial Services", "Healthcare"], "Industry": ["Insurance", "Pharma"], "Basic_Industry": ["Life Insurance", "Pharmaceuticals"]}, index=["LIFE", "PILL"])
+    g = NS(inputs=NS(sector=kinds))
+    assert [stock.own_business(g, *a) for a in (("LIFE", "Sales"), ("PILL", "Sales"), ("NEW", "Revenue"), ("NEW", "Sales"))] == ["an insurer", None, "a lender", None]

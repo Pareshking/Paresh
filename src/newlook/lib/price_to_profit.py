@@ -74,7 +74,7 @@ def _far(a: float, b: float) -> bool:
     return not (a > 0 and b > 0) or max(a / b, b / a) >= FAR
 
 
-def _own_business(label: str, kind) -> str | None:
+def own_business(label: str, kind) -> str | None:
     """Other income is the business of banks, lenders, insurers and holding companies; not of brokers, funds, exchanges."""
     if str(label).lower().startswith("revenue"):
         return "a lender"
@@ -187,7 +187,7 @@ class _One:
                 e[i], n[i] = profit[i] / now, now
         filed = sum(e)
         o["profit_a_share"] = filed
-        kind = _own_business(z[-1].sales_label, x.kinds.get(s))
+        kind = own_business(z[-1].sales_label, x.kinds.get(s))
         o["lender"] = kind
         core, low, high, level = self._business(z, everything)
         g = 1.0 if not some else max(f, 0.5) if net > 0 and 0 < f < 1 else 0.75

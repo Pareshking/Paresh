@@ -350,6 +350,10 @@ def _comparable(tax) -> bool:
     return tax is not None and tax == tax and 0 <= tax <= 60
 
 
+def own_business(g: Ground, s: str, label: str) -> str | None:
+    return price_to_profit.own_business(label, g.inputs.sector.loc[s] if s in g.inputs.sector.index else None)
+
+
 def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     """(the last thirteen quarters, the years, {factor, lender, grp, row}): each quarter as filed and without other income, whether it can be compared
     (`asfiled`: its tax says nothing; `odd`: it looks as if a one-off is in it), profit a share in today's shares."""
@@ -358,7 +362,8 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0, "own": None, "end": None}
     last = price_to_profit.table([s], g.inputs).loc[s]
     factor = (last["last"] or {}).get("factor", 1.0) if isinstance(last["last"], dict) else 1.0
-    lender = str(q["sales_label"].iloc[-1]).lower().startswith("revenue") or bool(last["lender"])
+    own = last["lender"] if isinstance(last["lender"], str) else own_business(g, s, q["sales_label"].iloc[-1])      # the table is empty for a company whose last quarter is old
+    lender = own is not None
     q["core"] = q["net_profit"] if lender else profits.without_other_income(q)
     usual, out = q["other_income"].median(), []
     year = q["net_profit"].rolling(4, min_periods=4).sum()
@@ -378,7 +383,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     row = 1 if out else 0
     while row < len(out) and (pd.Timestamp(out[-row]["e"]) - pd.Timestamp(out[-row - 1]["e"])).days < 95:
         row += 1
-    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row, "own": last["lender"] if isinstance(last["lender"], str) else None, "end": pd.Timestamp(out[-1]["e"]) if out else None}
+    return out, years_of(out, lender), {"factor": factor, "lender": lender, "group": str(q["basis"].iloc[-1]).lower().startswith("consol"), "row": row, "own": own, "end": pd.Timestamp(out[-1]["e"]) if out else None}
 
 
 def years_of(q: list[dict], lender: bool) -> list[dict]:
@@ -669,9 +674,13 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     held = [x for x in at["lists"] if x["held"]] + out
     q, y, about = quarters_of(g, s)
     c = company.of(g.companies, [s, w["code"]], day)
-    trade = company.trade(about["own"] or ("a lender" if about["lender"] else None), g.fine.get("NSE_Basic_Industry", {}).get(s))
-    held = g.inputs.counts.get(s)
-    y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else held[-1][1] if held else None)
+    # what its business is: said by its quarters; without any (254 of 1,538 companies on 1 January 2027), by its yearly accounts and the exchange's list
+    own = about["own"] or own_business(g, s, c["years"]["sales_label"].iloc[-1] if c and len(c["years"]) else "")
+    if not q and c and len(c["years"]):
+        about |= {"own": own, "lender": own is not None, "group": str(c["years"]["basis"].iloc[-1]).startswith("consol")}
+    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s))
+    count = g.inputs.counts.get(s)
+    y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else count[-1][1] if count else None)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:
