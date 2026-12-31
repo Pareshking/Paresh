@@ -194,6 +194,25 @@ def membership_for(system: str) -> dict[str, Any] | None:
     return combined_history(h750, nano_history(before_switch=True))
 
 
+def prices_of_a_year_ago(system: str, adj_close: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame | None:
+    """Closes of the members of a year before `as_of`, those that have since left included (S351 rows 4 and 11:
+    today's list holds the winners and has dropped the losers). None where the system's membership record does not
+    reach that far back, or under nine in ten of those members can be priced. The rows run from a little before
+    that date."""
+    from src.engine.membership import members_on
+    from src.loaders import former_members
+
+    history = membership_for(system)
+    ago = members_on(history, as_of - pd.DateOffset(years=1), canonical=True) if history else None
+    if not ago:
+        return None
+    # The 12-month window and the week before its first day: no need to widen the whole history.
+    recent = adj_close[(adj_close.index >= as_of - pd.Timedelta(days=430)) & (adj_close.index <= as_of)]
+    pool = former_members.with_former_members(recent, history)
+    cols = [c for c in pool.columns if c in ago]
+    return pool[cols] if len(cols) >= 0.9 * len(ago) else None
+
+
 def unpriced_members(adj_close: pd.DataFrame, membership: dict[str, Any] | None, start: pd.Period,
                      months: int, skip=()) -> dict[str, list[str]]:
     """{signal session: members with no close that session} for each month from `start`.
