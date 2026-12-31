@@ -259,7 +259,7 @@ function clicked(e) {
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
   if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
   if (u.hash && u.pathname === location.pathname && u.search === location.search) return;     // a part of this page: the browser's own work
-  e.preventDefault(); mark(); if (u.href !== location.href) history.pushState({newlook: 1}, '', u); bar();
+  e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
   show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
 }
@@ -271,7 +271,8 @@ function popped(e) {
   const u = here(), page = pageOf(u), key = keyOf(u);
   if (!S.set.pages[page] || u.searchParams.has('look')) {e.stopImmediatePropagation(); location.reload(); return}
   if (key !== S.key) {bar(); show(page, key); return}
-  bar(); e.stopImmediatePropagation(); if (location.search !== S.search) again(u.hash); S.life?.pops.forEach(f => f(e));
+  /* a page that keeps steps of its own (the Screener's filters: a key in each) reads the address itself */
+  bar(); e.stopImmediatePropagation(); if (location.search !== S.search && history.state?.key == null) again(u.hash); S.life?.pops.forEach(f => f(e));
 }
 const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
 
