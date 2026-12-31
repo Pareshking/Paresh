@@ -173,6 +173,6 @@ th:first-child>.sort{justify-content:flex-start}
 #t-made thead th:first-child,#t-lists thead th:first-child{padding-inline-start:1.55rem}
 @media (min-width:48em){#t-made thead th:first-child,#t-lists thead th:first-child,#t-months thead th:first-child{padding-inline-start:1.93rem}}
 /* On a phone the column of names is wide enough for a long name in two lines. */
-@media (max-width:47.99em){.wide-t th[scope=row]{min-inline-size:11.8rem;max-inline-size:12.5rem}
+@media (max-width:47.99em){.wide-t th[scope=row]{min-inline-size:9.8rem;max-inline-size:10.4rem}
   .wide-t th[scope=row]>.nl{font-size:var(--f-small)}
   #t-practice th[scope=row]{inline-size:55%;font-size:var(--f-small)}}
