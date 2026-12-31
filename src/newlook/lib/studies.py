@@ -1,0 +1,115 @@
+"""Five questions asked of past prices, for any page: does a halved share come back, is a beaten-down one a bargain, is a jumpy one a
+bigger chance, how many shares are enough, does a top place last.
+
+All from what the site holds: NSE's long daily file (weekly) and the dated member lists of the Nifty 500 since 2010. `prices` is a daily
+frame with the companies that left (past_prices.daily), `members` the same days' membership (pit_breadth.member_mask). A company that left
+the exchange keeps its last price. The answers move once a week at most, so a page keeps them by the long file's version.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from src.newlook.lib.book_figures import number
+
+YEAR = 252
+FIRST = "2010-01-01"
+
+
+def _starts(index: pd.DatetimeIndex, ahead: int = YEAR) -> list[int]:
+    """Row numbers of the month ends since 2010 that have `ahead` sessions after them."""
+    days = pd.Series(np.arange(len(index)), index=index)[FIRST:]
+    last = days.groupby(days.index.to_period("M")).last()
+    return [int(i) for i in last if i + ahead < len(index)]
+
+
+def _year_after(prices: pd.DataFrame, members: pd.DataFrame, read: pd.DataFrame) -> pd.DataFrame:
+    """One row per member and month end since 2010: `read` that day and the share's change over the next 252 sessions."""
+    px, kept, on, m = prices.to_numpy(float), prices.ffill().to_numpy(float), read.to_numpy(float), members.to_numpy(bool)
+    out = []
+    for i in _starts(prices.index):
+        ok = m[i] & ~np.isnan(px[i]) & ~np.isnan(on[i])
+        out.append(pd.DataFrame({"at": i, "read": on[i][ok], "moved": kept[i + YEAR][ok] / px[i][ok] - 1}))
+    return pd.concat(out, ignore_index=True)
+
+
+def halved(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
+    """Shares that fell to half their highest close of two years: how many were back at that price within one, three and five years,
+    how many halved again within three. Each fall counted once, until the old price is back."""
+    n, first = len(prices), prices.index.searchsorted(pd.Timestamp(FIRST))
+    px, high = prices.to_numpy(float), prices.rolling(2 * YEAR, min_periods=250).max().to_numpy(float)
+    kept, m, rows = prices.ffill().to_numpy(float), members.to_numpy(bool), []
+    for j in np.flatnonzero(m.any(axis=0)):
+        p, h, k = px[:, j], high[:, j], kept[:, j]
+        with np.errstate(invalid="ignore"):
+            falls = np.flatnonzero((p <= h / 2) & m[:, j])
+        i = first
+        while (at := np.searchsorted(falls, i)) < len(falls):
+            i = int(falls[at])
+            back = np.flatnonzero(k[i + 1:] >= h[i])
+            again = np.flatnonzero(k[i + 1:] <= p[i] / 2)
+            rows.append((i, back[0] + 1 if len(back) else np.inf, again[0] + 1 if len(again) else np.inf))
+            if not len(back):
+                break
+            i += int(back[0]) + 1
+    z = pd.DataFrame(rows, columns=["at", "back", "again"])
+    within = lambda f, s: number((f["back"] <= s).mean() * 100, 0) if len(f) else None  # noqa: E731
+    three = z[z["at"] + 3 * YEAR < n]
+    split = prices.index.searchsorted(pd.Timestamp("2016-01-01"))
+    today = (px[-1] <= high[-1] / 2) & m[-1]
+    return {"back_1y": within(z[z["at"] + YEAR < n], YEAR), "back_3y": within(three, 3 * YEAR), "back_5y": within(z[z["at"] + 5 * YEAR < n], 5 * YEAR),
+            "again_3y": number((three["again"] <= 3 * YEAR).mean() * 100, 0), "cases": len(z), "today": int(today.sum()),
+            "early": within(three[three["at"] < split], 3 * YEAR), "late": within(three[three["at"] >= split], 3 * YEAR)}
+
+
+def beaten_down(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
+    """Shares 40% or more below their one-year high beside those within 10% of it: how many lost, and gained, 30% within a year."""
+    x = _year_after(prices, members, prices / prices.rolling(YEAR, min_periods=200).max() - 1)
+    far, near = x[x["read"] <= -.4]["moved"], x[x["read"] >= -.1]["moved"]
+    return {"far_fell": number((far <= -.3).mean() * 100), "near_fell": number((near <= -.3).mean() * 100),
+            "far_rose": number((far >= .3).mean() * 100), "near_rose": number((near >= .3).mean() * 100)}
+
+
+def swings(prices: pd.DataFrame) -> pd.DataFrame:
+    """Each share's daily swings over the last year, as a yearly figure; 200 sessions needed."""
+    return prices.pct_change(fill_method=None).rolling(YEAR, min_periods=200).std() * np.sqrt(YEAR)
+
+
+def jumpy(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
+    """The fifth of the members with the largest daily swings beside the fifth with the smallest: how many lost, gained 30% and doubled
+    within a year; and the swing that makes a share jumpy today."""
+    s = swings(prices)
+    x = _year_after(prices, members, s)
+    fifth = np.ceil(x.groupby("at")["read"].rank(pct=True) * 5)
+    wild, calm = x[fifth == 5]["moved"], x[fifth == 1]["moved"]
+    now = s.iloc[-1][members.iloc[-1]].dropna()
+    out = {f"{n}_{k}": number(v, 0 if k != "doubled" else 1) for n, g in (("jumpy", wild), ("calm", calm)) for k, v in
+           (("lost", (g <= -.3).mean() * 100), ("gained", (g >= .3).mean() * 100), ("doubled", (g >= 1).mean() * 100))}
+    return {**out, "above_pct": number(now.quantile(.8) * 100)}
+
+
+def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, sizes=(1, 5, 10, 20, 50), draws: int = 2000) -> dict:
+    """Random members bought with equal money at the start of each year since 2010 and held for a year: how often they trailed the
+    index by 10 points or more. The draws are always the same ones."""
+    rng, kept, own = np.random.default_rng(7), prices.ffill().to_numpy(float), index.reindex(prices.index).ffill().to_numpy(float)
+    out: dict[int, list[float]] = {k: [] for k in sizes}
+    for y in range(2010, prices.index[-1].year + 1):
+        i = int(prices.index.searchsorted(pd.Timestamp(f"{y}-01-01")))
+        if i + YEAR >= len(prices):
+            break
+        r = (kept[i + YEAR] / prices.to_numpy(float)[i] - 1)[members.to_numpy(bool)[i]]
+        r, level = r[~np.isnan(r)], own[i + YEAR] / own[i] - 1
+        for k in sizes:
+            pick = r[np.argsort(rng.random((draws, len(r))), axis=1)[:, :k]].mean(axis=1)
+            out[k].append(float((pick <= level - .10).mean() * 100))
+    return {str(k): number(np.mean(v), 0) for k, v in out.items()} | {"years": len(out[sizes[0]])}
+
+
+def top_places(ranked: pd.DataFrame, top: int = 20) -> dict | None:
+    """How many of the `top` strongest shares were still among them one, three and twelve months later, on average. `ranked`: rows of
+    (date, symbol, score) at month ends (rank_history.snapshots)."""
+    best = {d: set(g.nlargest(top, "score")["symbol"]) for d, g in ranked.dropna(subset=["score"]).groupby("date")}
+    days = sorted(best)
+    if len(days) < 25:
+        return None
+    return {f"after_{h}": number(np.mean([len(best[a] & best[b]) for a, b in zip(days, days[h:])])) for h in (1, 3, 12)} | {"months": len(days)}
