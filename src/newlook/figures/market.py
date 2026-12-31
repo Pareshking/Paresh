@@ -15,6 +15,7 @@ import pandas as pd
 from src.core import disk_memo
 from src.core.logger import logger
 from src.engine.metrics import drawdown
+from src.newlook.lib import beside_shares
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
@@ -28,16 +29,13 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
          ("250 micro", "nifty_microcap_250"))
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "gold": "the price of gold, of five-year government bonds and of a cash fund by day since 2008 (three exchange-traded funds): about 200 KB; the nightly "
-            "index sync would write them",
-    "stuck": "each share's highest and lowest price of the day since April 2016, to know who closed at its lowest allowed price: about 90 MB to count it "
-             "once, then five lines and the last day; the nightly NSE closes",
     "inside_sizes": "whether the strongest shares inside each size led too: a ranking of each size at each month's end since 2016, five more columns in "
                     "data/momentum_health.csv; the monthly job that writes it",
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
-         "reference/nse_classification.csv", "reference/nse/holidays.csv")
+         "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json")
+STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
 NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine")}
@@ -272,7 +270,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     from src.engine.index_universe import ever_members, index_history
     from src.engine.pit_breadth import load as breadth
     from src.engine.pit_breadth import member_mask
-    from src.loaders import benchmark_store, former_members
+    from src.loaders import benchmark_store, former_members, other_prices, price_limits
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.indices_data import frames
 
@@ -417,6 +415,13 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["changed"] = {"month_ago": iso(ago[1]), "year_ago": iso(ago[12]), "ten": {k: ten(d) for k, d in then.items()},
                       "times": {k: at(t, d) for k, d in then.items()}, "profit": {k: year_on_year(e, d) for k, d in then.items()}, "small": out.pop("small_year"),
                       "flow": None if twenty is None else {"now": fl["twenty_one"]["now"], "month": twenty(ago[1]), "year": twenty(ago[12])}, "year_change": number(rel(market, ago[12])) if rel(market, ago[12]) is not None else None}
+
+    # gold, bonds and cash beside the shares; what became of shares stuck at their lowest price allowed (S389). None where the file is not there or old
+    prices = {k: other_prices.series(k, day) for k in ("gold", "bonds", "cash")}
+    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values()))
+    stuck = price_limits.study()
+    out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
+    out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]
 
     health = _read("momentum_health.csv")
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None

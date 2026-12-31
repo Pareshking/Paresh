@@ -14,7 +14,7 @@ const FACTS={
   N:{price_profit:D.profit.rows,by_quarter:D.earning?.rows||[],fifths:(D.earning?.fifths?.rows||[]).map((v,i)=>[['profit fell most','second','third','fourth','profit grew most'][i],v]),by_day:D.breadth.market,
     hundred:(D.mine?.bars||[]).map((v,i)=>[i+1,v]),since_record:(D.since_record?.rows||[]).map((n,i)=>[['halved or worse','\u221250 to \u221230','\u221230 to \u221220','\u221220 to \u221210','\u221210 to 0','0 to +10','+10 to +20','+20 to +50','+50 to +100','doubled or better'][i],n]),
     industries:D.sectors.rows,by_size:D.sizes.above.map(r=>[r[0],r[1],r[2],r[1]-r[2],r[3],r[4],r[5]]),band:D.breadth.band.market,band500:D.breadth.band.broad,size_days:[END,D.sizes.month_ago],mine:D.mine},
-  U:{gap:D.gap?.usual,save:D.saving[3]?.usual,stuck:null}};
+  U:{gap:D.gap?.usual,save:D.saving[3]?.usual,stuck:D.stuck}};
 const S=(k,n)=>{const v=FACTS[k][n];if(!v||Array.isArray(v)&&!v.length)throw Error('no figures: '+k+' '+n);return v},S0=(k,n)=>FACTS[k]?.[n]||[];
 /* late is judged by the reader's hour, as on the Dashboard: a day's prices are due by nine the next morning, Indian time */
 const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!D.shut.includes(d)},NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16);
@@ -327,17 +327,18 @@ function mineFigs(){
 }
 /* small companies: four facts for three sizes (sample 3) */
 function small(){
-  safe('c-small',()=>{const A=D.deep.map(r=>[r[0],r[1],r[2],r[3],null,r[4]]);
-  rows('c-small',{rows:A,name:r=>r[0],nw:138,bh:22,gap:16,home:2,label:'Three sizes of company: deepest fall, longest wait and money traded a day.',tip:i=>({h:A[i][0],r:[[MK,sg(A[i][1],0),'deepest fall','sq'],[null,n0(A[i][2])+' months'+(A[i][3]?' so far':''),'longest wait since 2016'],[null,'\u20B9'+n0(A[i][5])+' Cr','traded a day']]}),
-    panels:[{head:'Deepest fall',lo:Math.min(-61,...A.map(r=>r[1])),hi:0,room:46,v:r=>[r[1],sg(r[1],0)]},{head:'Longest wait since 2016',short:'Wait since 2016',lo:0,hi:Math.max(40,...A.map(r=>r[2])),room:62,v:r=>[r[2],n0(r[2])+(r[3]?' so far':'')]},{head:'Traded a day',lo:0,hi:Math.max(298,...A.map(r=>r[5])),room:64,v:r=>[r[5]||0,r[5]==null?'not here yet':'\u20B9'+n0(r[5])+' Cr']}],
-    cap:'the deepest fall was in March 2020; the wait is for a new high, in months, counted since April 2016. How many closed at their lowest allowed price: not here yet. Traded a day: in the middle share of each size, on average over the last 21 trading days. <span class="wide">The Nifty 100 is the Nifty 50 and the next 50 together; the micro companies are left out, their list begins in 2021.</span>'})});
+  safe('c-small',()=>{const A=D.deep.map(r=>[r[0],r[1],r[2],r[3],r[5],r[4]]),AT=A.every(r=>r[4]!=null)&&D.stuck?.worst_day,ATD=AT?day(AT.on)+' '+AT.on.slice(0,4):'';
+  rows('c-small',{rows:A,name:r=>r[0],nw:138,bh:22,gap:16,home:2,label:'Three sizes of company: deepest fall, longest wait and money traded a day.',tip:i=>({h:A[i][0],r:[[MK,sg(A[i][1],0),'deepest fall','sq'],[null,n0(A[i][2])+' months'+(A[i][3]?' so far':''),'longest wait since 2016'],...AT?[[null,n0(A[i][4])+' of 100','at limit, '+ATD]]:[],[null,'\u20B9'+n0(A[i][5])+' Cr','traded a day']]}),
+    panels:[{head:'Deepest fall',lo:Math.min(-61,...A.map(r=>r[1])),hi:0,room:46,v:r=>[r[1],sg(r[1],0)]},{head:'Longest wait since 2016',short:'Wait since 2016',lo:0,hi:Math.max(40,...A.map(r=>r[2])),room:62,v:r=>[r[2],n0(r[2])+(r[3]?' so far':'')]},...AT?[{head:'At its limit, of 100',short:'At limit, of 100',lo:0,hi:Math.max(24,...A.map(r=>r[4])),room:34,v:r=>[r[4],n0(r[4])]}]:[],{head:'Traded a day',lo:0,hi:Math.max(298,...A.map(r=>r[5])),room:64,v:r=>[r[5]||0,r[5]==null?'not here yet':'\u20B9'+n0(r[5])+' Cr']}],
+    cap:'the deepest fall was in March 2020; the wait is for a new high, in months, counted since April 2016. '+(AT?'<span class="wide">At its limit: closed at the lowest allowed price on '+ATD+'.</span>':'How many closed at their lowest allowed price: not here yet.')+' Traded a day: in the middle share of each size, on average over the last 21 trading days. <span class="wide">The Nifty 100 is the Nifty 50 and the next 50 together; the micro companies are left out, their list begins in 2021.</span>'})});
   /* F9 of the reading side by side: 32 and 68, a row of a hundred squares each; the 66 of both kinds together is not used */
-  /* the squares of the drawing, unfilled: the counts are not here yet */
-  safe('c-stuck',()=>{const K=['One price all day','The share still moved that day'];
-  frame($('#c-stuck'),{label:'Of 100 days at the lowest allowed price, how many shares were free the next day: not here yet',cap:'one square would be one of 100 times that a share closed at its lowest allowed price.',
-    draw(w,g){const sm=w<560,nx=sm?20:25,W=w-2*g,p=Math.min(26,W/nx),hh=100/nx*p,row=hh+(sm?46:52);let s='';
-      K.forEach((k,j)=>{const y=j*row+18;s+=bold(g,y,k)+T(g+nx*p-3,y,'not here yet','n','end');for(let i=0;i<100;i++){const X=g+(i%nx)*p+1,Y=y+12+Math.floor(i/nx)*p;s+=box(X,Y,p-5,p-5,'fill:none;stroke:var(--hair);stroke-width:1.25')}});
-      return{h:2*row-14,svg:s,top:0,bot:2*row-14}}})});
+  /* the squares of the drawing; unfilled while the counts are not here */
+  safe('c-stuck',()=>{const U=D.stuck,K=[['One price all day',U?.one_price],['The share still moved that day',U?.moved]],full=`fill:${MK}`,open=U?`fill:none;stroke:${MK};stroke-width:1.25`:'fill:none;stroke:var(--hair);stroke-width:1.25',read=i=>({h:K[i][0],r:[[MK,K[i][1]+' of 100','free the next day','sq'],[MK,String(100-K[i][1]),'still at the limit','sq hol']]});
+  frame($('#c-stuck'),{...U?{n:2,near:true,rest:read(0),tip:read,read:'Read the two kinds one by one'}:{},label:U?`Of 100 days at the lowest allowed price: after one price all day ${U.one_price} shares were free the next day, where the share still moved ${U.moved}.`:'Of 100 days at the lowest allowed price, how many shares were free the next day: not here yet',
+    cap:U?'one square is one of 100 times that a share closed at its lowest allowed price, since April 2016. Filled: free the next day. Open: still at the limit.':'one square would be one of 100 times that a share closed at its lowest allowed price.',
+    draw(w,g){const sm=w<560,nx=sm?20:25,W=w-2*g,p=Math.min(26,W/nx),q=p-3,hh=100/nx*p,row=hh+(sm?46:52);let s='';
+      K.forEach((k,j)=>{const y=j*row+18;s+=bold(g,y,k[0])+T(g+nx*p-3,y,U?`${k[1]} free the next day`:'not here yet',U?'v num':'n','end');for(let i=0;i<100;i++){const X=g+(i%nx)*p+1,Y=y+12+Math.floor(i/nx)*p;s+=box(X,Y,q-2,q-2,U&&i<k[1]?full:open)}});
+      return{h:2*row-14,svg:s+(U?CUR:''),top:0,bot:2*row-14,...U?{pts:K.map((k,j)=>[w/2,j*row+30+hh/2]),cur:i=>rim(g-3,i*row+26,nx*p+3,hh+1)}:{}}}})});
 }
 /* strong shares: one group, the 100 strongest of the Nifty 500, against two yardsticks */
 function strong(){
@@ -365,7 +366,9 @@ function falls(){
 }
 function saving(){
   safe('c-save',()=>{const R=held('R9','three_years_ending',[1]),US=FACTS.U?.save,Z=R.at(-1)[1];lines('c-save',{rows:R,mon:1,label:`Gain of three years of equal monthly payments, by the month they ended; now ${sg(Z)}${US==null?'':', usual '+sg(US)}`,dom:[-40,112],ticks:[0,50,100],tf:pc0,h:330,hs:250,l:52,r:76,rs:58,s:[{k:1,n:'now',rn:'over the money paid in',c:'m',w:2,e:sg(Z)}],front:(x,y,z)=>US==null?'':H(z.l,z.w-z.r,y(US),'base')+T(z.w-z.r+9,y(US)-(z.sm?23:16),sg(US),'n num','start',col('a'))+T(z.w-z.r+9,y(US)-(z.sm?7:0),'usual','n','start',col('a')),how:POINT.toLowerCase()+' the month your three years ended: above stands the gain over the money paid in.'})});
-  safe('c-gold',()=>frame($('#c-gold'),{label:'Gold and bonds beside the Nifty 500: not here yet',cap:'gold, five-year government bonds and a cash fund would each have a bar here.',
+  const G=D.beside?.years;
+  if(G?.length)safe('c-gold',()=>cols('c-gold',{rows:G,dom:[0,Math.max(80,...G.map(r=>Math.max(r[2],r[3])))],ticks:[0,25,50,75],tf:q=>q?'\u20B9'+q+' lakh':'0',ls:58,l:66,h:260,hs:230,t:10,home:0,s:[{k:2,c:'m'},{k:3,c:'i'}],x:(r,i,sm)=>sm?(i%3?'':r[0]):(i%2?'':r[0]),tip:i=>({h:'First payment in '+G[i][0],r:[[MK,'\u20B9'+nf(G[i][2],1)+' lakh','Nifty 500','sq'],[IN,'\u20B9'+nf(G[i][3],1)+' lakh','gold','sq'],[null,'\u20B9'+nf(G[i][1])+' lakh','paid in']]}),label:'What \u20B91 lakh a year became in the Nifty 500 and in gold, by the first year',cap:'choose the year of the first payment. Blue: the Nifty 500. The bar beside it: gold. \u20B91 lakh at the start of each year, to '+longDay(END)+' '+END.slice(0,4)+'.'}));
+  else safe('c-gold',()=>frame($('#c-gold'),{label:'Gold and bonds beside the Nifty 500: not here yet',cap:'gold, five-year government bonds and a cash fund would each have a bar here.',
     draw(w,g){const K=['Gold','Government bonds','Cash fund'],h=K.length*44+8;let s='';K.forEach((k,i)=>s+=H(g,w-g,i*44+2)+bold(g,i*44+28,k)+T(w-g,i*44+28,'not here yet','n','end'));return{h,svg:s+H(g,w-g,h-6),top:0,bot:h}}}));
 }
 /* a chart that rests elsewhere than at its first point starts its arrow keys where it rests */
@@ -432,7 +435,7 @@ function words(){
     row('Profit behind the 750<small>over 12 months</small>',dd(G.profit.now,p1,D.profit.to),dd(G.profit.month,p1),dd(G.profit.year,p1)),
     row('250 small less Nifty 100<small>over 12 months, points</small>',dd(G.small.now,lead,ixTo),dd(G.small.month,lead),dd(G.small.year,lead)),
     row(`Foreign money, net<small>21 trading days, ${R$} thousand Cr</small>`,dd(G.flow?.now,k0,F?.to),dd(G.flow?.month,k0),dd(G.flow?.year,k0)),
-    row('Gold<small>over 12 months</small>','<span class="later">Not here yet</span>','','')]));
+    row('Gold<small>over 12 months</small>',...D.beside?D.beside.twelve.map(v=>dd(v,p1)):['<span class="later">Not here yet</span>','',''])]));
   const x=G.ten.now,yc=G.year_change;
   put('tenSay',x==null?'':`${ixLate?`At the last close we have, of ${longDay(ixTo)}, the`:'The'} ${TMN} ${ixLate?'was':'is'} ${un(x)} ${x<0?'below':'above'} its average of ten months${yc==null?'':Math.abs(yc)<1?', but no higher than a year ago':`; over a year it ${went(yc)}`}.`);
   const sm=G.small;put('smallSay',sm.now==null?'':`Over the last 12 months the index of the 250 small companies did ${Math.abs(sm.now).toFixed(1)} points ${sm.now<0?'worse':'better'} than the Nifty 100. A year ago it was ${Math.abs(sm.year).toFixed(1)} ${sm.year<0?'behind':'ahead'}.`);
@@ -489,7 +492,24 @@ function words(){
   put('quickTable',tbl('',['','After such a fall','After any day'],[row('Another 5% lower<small>within three months</small>',`${Q.more_pct} of 100<small>${Q.more[0]} of ${Q.more[1]} falls</small>`,`${Q.any_more_pct} of 100`),row('Higher<small>a year later</small>',`${Q.higher_pct} of 100<small>${Q.higher[0]} of ${Q.higher[1]} falls</small>`,`${Q.any_higher_pct} of 100`)]));
   if(S3){put('saverAsk',S3.now<S3.usual*.4?'Three years of monthly saving, almost nothing?':'What do three years of monthly saving give?');put('saverHead',`Three years of monthly saving ${S3.now<0?`lost ${un(S3.now)}`:`gave ${un(S3.now)}`}. The usual three years gave ${un(S3.usual,0)}.`);put('saverSay',`That is the ${S3.now<0?'loss on':'gain over'} the money paid in, in the Nifty 500, not a yearly return. ${S3.loss_pct} in 100 such stretches ended in a loss.`);
     put('saverTable',tbl('',['Monthly for','Now','Usual','Worst','Loss<small>of 100</small>'],[1,3,5,10].filter(y=>D.saving[y]).map(y=>{const s=D.saving[y];return row(`${y} year${y>1?'s':''}`,sg(s.now),sg(s.usual),sg(s.worst),s.loss_pct)})))}
-  put('goldShares',since0?`The Nifty 500 ${went(I500(since0))} since the record of ${sinceM}; three years of monthly payments in it gave ${S3?sg(S3.now):NA}. Gold and bonds would stand beside these.`:'');
+  /* gold, bonds and cash beside the shares: one sum on the record day, monthly payments, one payment a year */
+  {  const GB=D.beside,Y0=GB?.years?.[0],GW=v=>un(v,0);
+  if(GB&&Y0){
+    const r=GB.record,ahead=since0?[['gold',r.gold],['bonds',r.bonds]].filter(x=>x[1]!=null&&r.index!=null&&x[1]>r.index).map(x=>x[0]):[],near=(a,b)=>Math.abs(a/b-1)<.05,dv=GB.with_dividends,lk=v=>R$+nf(v)+' lakh',price=near(Y0[3],Y0[2])?'about level':Y0[3]>Y0[2]?'ahead':'behind';
+    put('goldAnswer',`${since0?`Since the record, ${ahead.length?'yes':'no'}. `:''}From ${Y0[0]} gold is ${price} on price${dv&&near(Y0[3],dv)&&price!=='about level'?', about level once dividends are counted':''}.`);
+    put('goldYears',`${R$}1 lakh at the start of each year since ${Y0[0]}, ${lk(Y0[1])} in all: about ${lk(Y0[2])} in the Nifty 500, ${lk(Y0[3])} in gold.${dv?` Once dividends are counted (an estimate) the Nifty 500 comes to about ${lk(dv)}${near(Y0[3],dv)?': the two are about level':''}.`:''}`);
+    put('goldShares',since0&&r.gold!=null?`Since the record of ${sinceM} gold ${r.gold<0?'lost':'gained'} ${GW(r.gold)}${r.bonds==null?'':`, government bonds ${r.bonds<0?'lost ':''}${GW(r.bonds)}`}${r.cash==null?'':`, cash ${GW(r.cash)}`}; the Nifty 500 ${r.index<0?'lost':'gained'} ${GW(r.index)}.`:'');
+    put('goldHigh',`${since0?'The record day was the shares\u2019 best day. ':''}${GB.under[0]<-1?`Gold is now ${GW(GB.under[0])} below its own high of ${full(GB.under[1])}. `:''}Gold: the price of a fund that holds it. Bonds: government bonds of four to eight years, interest counted. Cash: money lent overnight.${r.bonds==null?` ${LATER}bonds and cash.`:''}`);
+    const N3=[['Gold','gold'],['Government bonds','bonds'],['Cash','cash'],['Nifty 500','index']];
+    put('goldTable',tbl('',['',...since0?['One sum on the record day']:[],'36 equal monthly payments'],N3.map(([n,k])=>row(n,...since0?[r[k]==null?NA:sg(r[k])]:[],GB.monthly[k]==null?NA:sg(GB.monthly[k])))));
+  }else{put('goldAnswer',LATER+'the prices of gold and of bonds.');put('goldYears',LATER+'what gold, government bonds and cash gave over the same years. We do not hold their prices.');put('goldShares',since0?`The Nifty 500 ${went(I500(since0))} since the record of ${sinceM}; three years of monthly payments in it gave ${S3?sg(S3.now):NA}. Gold and bonds would stand beside these.`:'');put('goldHigh','');put('goldTable','')}
+  /* what became of a share that closed at its lowest allowed price */
+  const SK=D.stuck,sp=SK?.spells;
+  if(SK){put('stuckAnswer',`The next day ${SK.one_price} of 100 were free; ${SK.moved} if the share still moved that day.`);
+    put('stuckSay',`After a day at one price, the lowest allowed, ${SK.one_price} of 100 shares were free the next day; ${SK.moved} if the share still moved that day (${nf(SK.shares)} shares, since April 2016).`);
+    put('stuckLasted',sp?`Both kinds together, middle, small and micro companies only: in ${sp.two} of 100 cases it lasted two trading days, ${sp.three_four} three or four, ${sp.five} five or more.${sp.year_after==null?'':` A year after three or more the share ${Math.abs(sp.year_after)<1?'was level':`was ${GW(sp.year_after)} ${sp.year_after<0?'lower':'higher'}`} in the middle case; the usual share ${Math.abs(sp.usual_after)<1?'was level':`was ${GW(sp.usual_after)} ${sp.usual_after<0?'lower':'higher'}`}.`}`:'');
+    put('stuckHow','Up to 2026 worked out from closing prices, not the exchange\u2019s own list.')}
+  else{put('stuckAnswer',LATER+'how often it is free the next day.');put('stuckSay',LATER+'how often a share that closed at its lowest allowed price could be sold the next day.');put('stuckLasted','');put('stuckHow','')}}
   const Z=D.weather;put('signWeather',Z?`About the 100 strongest shares: after months that ended with the index above that average they led the average share by ${lead(Z.after_above).replace('+','')} points the next month, after the others ${Math.abs(Z.after_below)<.25?'they did not':`by ${lead(Z.after_below)}`}. A little, not proven.`:'');
   put('lookLoss',`<b>How often you look changes what you see.</b> A look at the Nifty 500 shows a loss on ${D.loss.day} of 100 days, over a year on ${D.loss.year}, over five years on ${D.loss.five}.`);
   put('agesline',`Prices: ${full(END)}.`);const age=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
@@ -568,7 +588,7 @@ function sizes_(day0){
   const c=(n,q)=>row(n,sg(q.top),sg(q.ew),sg(q.index)),pr=(n,q)=>row(n,lead(q.now),lead(q.usual),`${lead(q.lo)} to ${lead(q.hi)}`);
   put('strongTables',tbl('',['','100 strongest','Average share','Nifty 500'],[c(`12 months to ${lm}`,G.table[12]),c(`3 months to ${lm}`,G.table[3]),c(lm,G.table[1]),...(G.part?[c(`${MON[+END.slice(5,7)-1]} to the ${ord(dt(END).getUTCDate())}`,G.part)]:[])])+tbl('',[`12 months to ${lm}, points`,'Now','Usual','8 in 10'],[pr('50 strongest less places 51 to 100',G.pairs.next),pr('50 strongest less the 100 strongest',G.pairs.hundred),pr('100 strongest less 100 weakest',G.pairs.weakest)]));
   const Q=D.deep,s=Q.find(r=>r[0]==='250 small'),L=Q.find(r=>r[0]==='Nifty 100'),on=D.deep_on['250 small'];
-  if(s&&L){put('smallHead',`In the fall of ${on.slice(0,4)} smaller companies fell deeper.`);put('smallDeep',`Small companies fell ${un(s[1],0)} to ${myr(on)}, the Nifty 100 ${un(L[1],0)}. ${LATER}how many could not be sold on the worst day.`)}
+  if(s&&L){const wd=D.stuck?.worst_day,ns=wd?.of_100?.[s[0]],nl=wd?.of_100?.[L[0]],hard=ns!=null&&nl!=null&&wd.on.slice(0,7)===on.slice(0,7);put('smallHead',`In the fall of ${on.slice(0,4)} smaller companies fell deeper${hard&&ns>nl?', and were harder to sell':''}.`);put('smallDeep',`Small companies fell ${un(s[1],0)} to ${myr(on)}, the Nifty 100 ${un(L[1],0)}. ${ns!=null?`On ${longDay(wd.on)} ${wd.on.slice(0,4)}, ${ns} of 100 small companies closed at their lowest allowed price.`:LATER+'how many could not be sold on the worst day.'}`)}
 }
 /* ================= the reader's choices: nothing under a finger moves ================= */
 const tell=t=>{$('#say').textContent=t};

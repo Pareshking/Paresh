@@ -39,6 +39,14 @@ def test_what_is_written_is_committed(name):
     assert all(f in text for f in OUTPUTS[name]) and "[skip ci]" in text and "commit_and_push.sh" in text
 
 
+def test_git_takes_every_new_file():
+    """A file .gitignore names cannot be added: the step would stop there and commit none of them."""
+    import subprocess
+    files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv"]
+    r = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode in (1, 128) and not r.stdout, r.stdout
+
+
 def test_every_new_file_names_its_readers():
     from src.loaders import founders, index_weights, other_prices, price_limits, share_counts
     catalogue = (ROOT / "docs" / "DATA_CATALOGUE.md").read_text(encoding="utf-8")
