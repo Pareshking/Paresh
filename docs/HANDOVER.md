@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 31 Dec 2026, 23:10 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 1 Jan 2027, 00:40 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,7 +15,7 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (31 Dec 2026, 23:10 IST)
+## Start here (1 Jan 2027, 00:40 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
@@ -28,7 +28,8 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
-   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S393 (`s388-night`), S389 (`s389-nightly`), S359's reader (`s359-companies`; user, 23:40 IST: "Let's do it also"), S392 (`s388-backtest`, begun 23:55). If they are gone, start them again from their TODO rows.
+   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S389 (`s389-nightly`), S359's reader (`s359-companies`), S392 (`s388-backtest`), the second part of S393 (`s388-night`; the first is merged). If they are gone, start them again from their TODO rows.
+   **S359's pages are read on GitHub, not on 6 January** (user, 1 Jan 00:21): run 53021182699 of `company_pages_once.yml`; they stay in R2 (`fundamentals/screener_company_pages`; `scripts/screener_pages_keep.py unpack` gives them back), so the site is not asked again.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
 6. **How the user works:** plain words, weak points first, at most four helpers, nothing new from 92% of a five-hour limit, all saved at 95%. Every removal from a page is theirs to decide.
