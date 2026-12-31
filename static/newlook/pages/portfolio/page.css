@@ -167,3 +167,8 @@ th:first-child>.sort{justify-content:flex-start}
 #c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td){padding-inline:.35rem}
 /* phone: the figures of a touched share far down a tall picture stand at the upper edge while it is on the screen */
 @media (max-width:47.99em){.rd-far{position:sticky;inset-block-start:0;z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--ink)}}
+/* A head stands over its numbers: the room for the sort arrow goes before the words of a number column, not after them. */
+.wide-t th:not(.t):not(:first-child)>.sort::after{order:-1;text-align:start}
+/* Where each row starts with a key's mark, the first head starts where the names do. */
+#t-made thead th:first-child,#t-lists thead th:first-child{padding-inline-start:1.55rem}
+@media (min-width:48em){#t-made thead th:first-child,#t-lists thead th:first-child,#t-months thead th:first-child{padding-inline-start:1.93rem}}
