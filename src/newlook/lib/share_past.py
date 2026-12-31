@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.core.config import CRORE
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number
 
@@ -267,6 +268,6 @@ def ten_made(value: pd.Series, change: pd.Series, top: int = 10) -> int | None:
 def traded(close: pd.DataFrame, volume: pd.DataFrame, symbols, sessions: int = 21) -> float | None:
     """₹ crore traded a day in the middle one of `symbols`, on average over the last `sessions` trading days."""
     cols = [s for s in symbols if s in close.columns and s in volume.columns]
-    money = (close[cols].tail(sessions) * volume[cols].reindex(close.index[-sessions:])) / 1e7
+    money = (close[cols].tail(sessions) * volume[cols].reindex(close.index[-sessions:])) / CRORE
     each = money.mean().dropna()
     return number(each.median(), 0) if len(each) >= .8 * len(list(symbols)) else None

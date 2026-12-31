@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.core import disk_memo
+from src.core.config import CRORE
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
@@ -203,7 +204,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     told = story_year(day)
     y0, y1 = mf.on_or_before(sessions, pd.Timestamp(told - 1, 12, 31)), mf.on_or_before(sessions, pd.Timestamp(told, 12, 31))
     out["y26"], out["yto"], out["told"] = iso(y0), iso(y1), told
-    caps = pd.read_csv(version.held("nse_market_caps.csv")).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"] / 1e7
+    caps = pd.read_csv(version.held("nse_market_caps.csv")).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"] / CRORE
     value = rank["Market Cap (Cr)"].reindex(caps.index.union(rank.index)).fillna(caps)
     filled = px.ffill()
     last = filled.loc[day]

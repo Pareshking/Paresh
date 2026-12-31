@@ -10,6 +10,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from src.engine.metrics import drawdown
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.packed import SIGNS
 
@@ -204,7 +205,7 @@ def behind(close: pd.DataFrame, names: dict, weeks: list[pd.Timestamp]) -> dict[
         x = (close[k] / close[of]).dropna() if k in close and of in close else pd.Series(dtype=float)
         if len(x) < 250:
             continue
-        under = (x / x.cummax() - 1) * 100
+        under = drawdown(x) * 100
         low = under.idxmin()
         peak = x[:low].idxmax()
         back = x[low:][x[low:] >= x[peak]]
@@ -234,7 +235,7 @@ def longest_waits(close: pd.DataFrame, names: dict, keys: list[str], against: st
         if x.empty or (day - x.index[0]).days / 365.25 < years:
             continue
         best = x.idxmax()
-        at = [*x[x == x.cummax()].index, None]
+        at = [*x[drawdown(x) == 0].index, None]
         long = max((((b or day) - a).days, b is None) for a, b in zip(at[:-1], at[1:]))
         out[k] = {"name": plain_name(names.get(k, k)), "best_lead_on": iso(best), "months_since": round((day - best).days / 30.4375), "behind_best_pct": number((x.iloc[-1] / x.max() - 1) * 100),
                   "longest_wait_months": round(long[0] / 30.4375), "longest_still_open": long[1]}
@@ -299,7 +300,7 @@ def size_years(close: pd.DataFrame, sizes, day: pd.Timestamp, first: int = 2017)
         for y in range(first, day.year + 1):
             z, was = s[f"{y}-01-01":f"{y}-12-31"], s[:f"{y - 1}-12-31"]
             if len(z) and len(was) and was.index[-1].year == y - 1:
-                years[str(y)] = [number((z.iloc[-1] / was.iloc[-1] - 1) * 100, 6), number((z / z.cummax() - 1).min() * 100, 6)]
+                years[str(y)] = [number((z.iloc[-1] / was.iloc[-1] - 1) * 100, 6), number(drawdown(z).min() * 100, 6)]
         out[name] = years
     return out
 
@@ -327,7 +328,7 @@ def ten_months(close: pd.Series, months: int = 10) -> dict | None:
     stay = m[above.index] / m[above.index[0]]
     after = pd.DataFrame({"r": r[above.index], "was": was}).dropna()
     middle_ = lambda x, on: number(x.loc[x["was"].eq(on), "r"].mean() * 100)  # noqa: E731
-    deep = lambda x: number((x / x.cummax() - 1).min() * 100, 0)  # noqa: E731
+    deep = lambda x: number(drawdown(x).min() * 100, 0)  # noqa: E731
     late = after.index[after.index.year >= 2013]
     cut = above.index[above.index.year >= 2013]
     return {"rows": [{"month_end": iso(d), "above": bool(above[d]), "money_rule": number(held[d], 3), "money_stay": number(stay[d], 3)} for d in above.index],

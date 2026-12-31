@@ -14,6 +14,7 @@ import pandas as pd
 
 from src.core import disk_memo
 from src.core.logger import logger
+from src.engine.metrics import drawdown
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
@@ -201,7 +202,7 @@ def strongest(health: pd.DataFrame, prices: pd.DataFrame, h500: dict, broad: pd.
     label = [str(p) for p in m.index] + ([str(now)] if part else [])
     grow = lambda x, n: number((np.prod(1 + x[-n:] / 100) - 1) * 100)  # noqa: E731
     lead = {k: pd.Series(np.cumprod((1 + top / 100) / (1 + x / 100)), index=label) for k, x in (("average", average), ("index", index))}
-    deep = {k: (v / np.maximum(1, v.cummax()) - 1) * 100 for k, v in lead.items()}
+    deep = {k: drawdown(pd.concat([pd.Series({"start": 1.0}), v]))[1:] * 100 for k, v in lead.items()}
 
     def worst(s: pd.Series) -> dict:
         low = int(s.to_numpy().argmin())

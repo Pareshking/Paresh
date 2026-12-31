@@ -31,7 +31,7 @@ def thinned(series: pd.Series, daily: int = 260) -> pd.Series:
 
 def _records(s: pd.Series) -> list[tuple[pd.Timestamp, pd.Timestamp | None]]:
     """Each record and the next one; the last record has none yet."""
-    at = list(s.index[s == s.cummax()])
+    at = list(s.index[drawdown(s) == 0])
     return list(zip(at, [*at[1:], None]))
 
 

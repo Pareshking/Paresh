@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.engine.metrics import drawdown
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.index_counts import falls as falls_of
 from src.newlook.lib.share_past import TEN
@@ -69,9 +70,9 @@ def dealt_blind(change: pd.Series, sizes: list[int], leads: list[float], deals: 
     place of the real groups reach further than all but one deal in twenty."""
     if len(change) < sum(sizes) or not sizes:
         return None
-    rng, v, middle = np.random.default_rng(371), change.to_numpy("float32"), change.median()
+    rng, v, middle = np.random.default_rng(371), np.sort(change.to_numpy("float32")), change.median()      # sorted: the order of the shares is not the day's
     dealt = rng.permuted(np.tile(v, (deals, 1)), axis=1)
-    cut = np.cumsum([0, *sizes])
+    cut = np.cumsum([0, *sorted(sizes)])
     z = np.stack([np.median(dealt[:, a:b], axis=1) - middle for a, b in zip(cut, cut[1:])], axis=1)
     best, last = z.max(axis=1), z.min(axis=1)
     return {"groups": len(sizes), "best": number(np.median(best), 2), "last": number(np.median(last), 2), "first_holds": bool(max(leads) > np.quantile(best, .95)),
@@ -159,12 +160,11 @@ HELD_UP = ("Medicines", "FMCG", "IT", "Property", "Finance", "Metals", "Autos", 
 def deepest(s: pd.Series) -> dict:
     """The deepest fall of an index, when it was made good, and the longest time it was without a new high."""
     s = s.dropna()
-    top = s.cummax()
-    under = s / top - 1
+    under = drawdown(s)
     low = under.idxmin()
     high = s[:low].idxmax()
     back = s[low:][s[low:] >= s[high]]
-    at = list(s[s == top].index)
+    at = list(s[under == 0].index)
     wait = max((((b or s.index[-1]) - a), -i, a, b) for i, (a, b) in enumerate(zip(at, [*at[1:], None])))
     return {"start": iso(s.index[0]), "worst_fall": number(under.min() * 100), "high": iso(high), "low": iso(low), "back": iso(back.index[0]) if len(back) else None,
             "longest_wait_months": number(wait[0].days / 30.4375), "wait_from": iso(wait[2]), "wait_to": iso(wait[3]), "below_high_now": number(under.iloc[-1] * 100)}

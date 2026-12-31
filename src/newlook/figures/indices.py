@@ -12,6 +12,7 @@ from typing import Any
 import pandas as pd
 
 from src.core import disk_memo
+from src.engine.metrics import drawdown
 from src.newlook.lib import earned, past_prices, price_to_profit, profits, systems, version
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
@@ -227,8 +228,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if (ten := out["ten"]) is not None:
         days_deep = broad[ten["rows"][0]["month_end"]:]
         late = days_deep["2013":]
-        low = (late / late.cummax() - 1).idxmin()
-        ten["days"] = {"fall": number((late / late.cummax() - 1).min() * 100, 0), "from": iso(late[:low].idxmax()), "to": iso(low)}
+        under = drawdown(late)
+        low = under.idxmin()
+        ten["days"] = {"fall": number(under.min() * 100, 0), "from": iso(late[:low].idxmax()), "to": iso(low)}
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)
     after = days_all[days_all > record] if record is not None else []
     out["records"] = {"base": iso(record), "after": iso(after[0]) if len(after) else iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}

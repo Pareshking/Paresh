@@ -62,7 +62,7 @@ def test_companies_dealt_out_blind_lead_too():
     change = pd.Series(np.random.default_rng(1).normal(0, 20, 100), index=range(100))
     out = sc.dealt_blind(change, [20, 20, 20, 20, 20], [40.0, -1.0], deals=500)
     assert out["groups"] == 5 and 2 < out["best"] < 12 and out["first_holds"] and not out["last_holds"]
-    assert out == sc.dealt_blind(change, [20, 20, 20, 20, 20], [40.0, -1.0], deals=500)               # the same day prints the same words
+    assert out == sc.dealt_blind(change[::-1], [20, 20, 20, 20, 20], [40.0, -1.0], deals=500)         # the same day prints the same words, in whatever order the shares come
     assert sc.dealt_blind(change[:10], [20], [1.0]) is None
 
 
