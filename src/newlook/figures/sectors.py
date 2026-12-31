@@ -17,7 +17,7 @@ from src.core.config import CRORE
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, price_to_profit, profits, systems, version
+from src.newlook.lib import lifting, names, past_prices, price_to_profit, profits, systems, version
 from src.newlook.lib import sector_counts as sc
 from src.newlook.lib import share_past as sp
 from src.newlook.lib.book_figures import iso, last_close, number
@@ -28,13 +28,10 @@ TEN_INDICES = ["nifty_auto", "nifty_fmcg", "nifty_it", "nifty_metal", "nifty_pha
 LATE = 5                    # trading days an index may be behind the shares
 VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "lift": "how many points of the Nifty Total Market's rise since the quarter's end came from each sector: the part of each company its founders hold, by quarter "
-            "(about 60 KB), because the index counts only the rest; the quarterly Screener job would write it",
-}
+NOT_HELD: dict[str, str] = {}              # S389: the founders' part of each company is written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
          "record_books.json", "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
-         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv")
+         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv")
 
 
 def _version() -> str:
@@ -157,7 +154,7 @@ def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
-    from src.loaders import benchmark_store, former_members
+    from src.loaders import benchmark_store, former_members, founders
     from src.newlook.figures.market import shut
     from src.ui.indices_data import frames
 
@@ -223,6 +220,11 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             o["mo"] = sc.lifted(month_worth[now], moved[1][now])
             q = rank.loc[[s for s in today if of.get(s) == name and s in rank.index]].sort_values("Rank")
             o["b50"], o["mp"], o["sy"] = [int((q["Rank"] <= 50).sum()), int((q["Rank (-1M)"] <= 50).sum())], [number(q["Rank"].median(), 0), number(q["Rank (-1M)"].median(), 0)], list(q.index)
+    # who moved the market since the quarter's end, by our own weights
+    first = lifting.start(sessions, day)
+    moved_it = None if first is None else lifting.parts(tm_on(first) & set(px.columns), groups["sector"], filled.loc[first], last, value, founders.on(first))
+    out["lift"] = None if first is None else lifting.figures(moved_it, close[MARKET], first, day)
+    named |= {s for v in ((out["lift"] or {}).get("sectors") or {}).values() for s, _ in v[3]}
     out["sh"] = share_rows(r)
     listed = pd.read_csv(version.held("reference/nse/equity_l.csv"), dtype=str, skipinitialspace=True)      # a company that left the list keeps its name
     company = dict(zip(listed["SYMBOL"], listed["NAME OF COMPANY"])) | dict(zip(r["Symbol"], r["Company Name"]))
@@ -303,5 +305,5 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["held"] = sc.held_up(close, BROAD)
     out["forty"], out["spells"] = sc.forty_down(close, BROAD)
     out["alone"] = {n: [v["worst_fall"], v["high"], v["low"], number(ic.change(broad_ix, pd.Timestamp(v["high"]), pd.Timestamp(v["low"])))] for n in sc.HELD_UP if (v := out["falls"].get(n))}
-    out["lift"], out["g"] = None, g
+    out["g"] = g
     return {"as_of": out["as_of"], "data": out}
