@@ -2045,6 +2045,11 @@ def write_page_times(now: dict, path: Path = PAGE_TIMES_FILE, why: dict | None =
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    # The new look (S388) has its own checks; which one the site shows is read off the site itself.
+    import newlook_production_qa as newlook
+
+    if newlook.shows_new_look(URL):
+        raise SystemExit(newlook.main())
     failures: list[dict] = []
     report: dict = {"url": URL, "ready_budget_s": READY_BUDGET_S}
 

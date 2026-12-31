@@ -1,0 +1,32 @@
+"""The parts of the new look's production QA (S388) that need no browser."""
+from datetime import date
+
+from scripts import newlook_production_qa as qa
+
+
+def test_every_page_of_the_app_is_asked_for_and_the_built_ones_are_found():
+    paths = qa.app_paths()
+    assert "" in paths and "portfolio" in paths and "screener" in paths
+    assert qa.built() <= set(paths)
+
+
+def test_the_records_months_are_compared_as_the_page_writes_them():
+    record = {"months": {"2026-01": {"strategy": -0.002123}, "2026-04": {"strategy": 0.18778},
+                         "2026-05": {"strategy": 0.0001}}}
+    text = "April 2026\t+18.8%\t+10.9%\nJanuary 2026\t\u22120.3%\t\u22123.6%\nMay 2026\t0.0%\t0.0%\n"
+    compared, wrong = qa.record_figures(text, record)
+    assert compared == 3
+    assert wrong == ["2026-01: the page shows \u22120.3%, the record holds \u22120.2%"]
+
+
+def test_one_date_of_the_prices_and_not_an_old_one():
+    today = date(2026, 12, 31)
+    assert qa.judge_dates({"a": "2026-12-30", "b": "2026-12-30"}, "2026-12-30", today) == []
+    assert qa.judge_dates({"a": "2026-12-30", "b": "2026-12-29"}, "", today)
+    assert qa.judge_dates({"a": "2026-12-29"}, "2026-12-30", today)
+    assert qa.judge_dates({"a": "2026-12-01"}, "", today)
+
+
+def test_the_date_of_the_prices_is_read_off_the_header():
+    assert qa.day_of("Prices to the close of Close of Wed 30\xa0Dec\xa02026") == "2026-12-30"
+    assert qa.day_of("") == ""
