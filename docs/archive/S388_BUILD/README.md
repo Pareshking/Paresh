@@ -21,3 +21,5 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 - `nav.js`, `size.js`: a page change in the same session against a plain link; time and bytes, first and second visit.
 
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
+
+The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)).

@@ -148,9 +148,9 @@ const PAT=`<defs><pattern id="hatm" width="7" height="7" patternUnits="userSpace
 /* ---------- which list ---------- */
 const MKT='Nifty Total Market';
 const LISTS={
-  total_market:{name:'Total Market'},
-  nifty_1000:{name:'Nifty 1000',sys:'1000'},
-  smaller_companies:{name:'Smaller companies',mid:'smaller-companies',sys:'nano'}
+  total_market:{name:'Total Market',word:'total'},
+  nifty_1000:{name:'Nifty 1000',word:'nifty1000',sys:'1000'},
+  smaller_companies:{name:'Smaller companies',mid:'smaller-companies',word:'small',sys:'nano'}
 };
 for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{reading:1,lost:1,none:1}:D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
   /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
@@ -169,7 +169,7 @@ addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFr
 /* ================= today: where the list stands, must anything be done, when ================= */
 let first=true;
 /* the same list on another page: list= for the new pages, sys= for the ones still in today's form; the Total Market opens by itself */
-const toList=(page,k,part)=>page+(LISTS[k].sys?`?list=${k}&sys=${LISTS[k].sys}`:'')+'#'+part;
+const toList=(page,k,part)=>page+(LISTS[k].sys?`?list=${LISTS[k].word}&sys=${LISTS[k].sys}`:'')+'#'+part;
 const leaves=(a,b)=>`${num(a)} ${a===1?'leaves':'leave'}, ${num(b)} ${b===1?'joins':'join'}`,shares=n=>`${num(n)} share${n===1?'':'s'}`;
 const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):day(s)};
 const age=(a,b)=>{const m=(dt(b)-dt(a))/2629746e3;return m<2?'under two months':m<12?`${num(Math.round(m))} months`:`${num(Math.floor(m/12))} year${m<24?'':'s'}`},span=(a,b)=>cap(age(a,b))+' is';
@@ -879,8 +879,8 @@ function render(){
   $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
   results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
 }
-/* the list the address names, by its own name, by the short ones of the other pages or by today's site's (?sys=); else the one read last */
-const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(k===q||LISTS[k].sys===q||q==={nifty_1000:'n1000',smaller_companies:'small'}[k]));
+/* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one read last */
+const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000'}[k]));
 {const k=named(P0.get('list'))||named(P0.get('sys'))||named(store.get('list'));if(k){cur=k;$(`input[name=list][value=${k}]`).checked=true}}
 /* one navigation list: in a row where it fits, behind a button where it does not */
 const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;

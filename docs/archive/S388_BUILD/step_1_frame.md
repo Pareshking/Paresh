@@ -53,6 +53,6 @@ Branch `s388-build`, last commit `e022c4bd`, not pushed. The switch is off and n
 
 ## Open
 
-- `list=` has two spellings in the drawings (`nifty_1000`, `n1000`): choose one. The Dashboard carries its own copy of the theme's script (`own_theme`).
+- `list=` had two spellings in the drawings; settled 31 December: `total`, `nifty1000`, `small`, older words understood. The Dashboard carries its own copy of the theme's script (`own_theme`).
 - The stock page's grey places differ by share. "About 30 seconds" is not said while loading until the live site is measured.
 - Letters (66 KB) are fetched again on some later visits: the app's files carry no cache rule.

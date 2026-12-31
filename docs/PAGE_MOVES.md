@@ -172,6 +172,8 @@ User, 31 Dec 2026, "yes to both, faster build plan ...", to: "Do you approve sta
 6. **At most three helpers at a time** (user, 31 Dec, 11:06: "Use 3, no problem"); nothing new from 92% of a session's limit.
 7. **The switch goes on for all pages on one day,** after the user has seen them on the real site.
 
+**The Dashboard is built** (31 December, on the branch, switch off): [where each part of today's page went, what it cannot show yet and which data that needs, what the next pages can reuse](archive/S388_BUILD/step_2_dashboard.md).
+
 **What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
 chart is touched, a question changed or a list switched. Every chart, every point, 320 to 430 px: 0 px.
 
