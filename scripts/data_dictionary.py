@@ -202,7 +202,8 @@ def listed_files(text: str | None = None) -> set[str]:
 
 
 def due_files() -> dict[str, str]:
-    """{path: writer note} for each shadow book's ledger, listed before the freeze first writes it (S309, U08-01).
+    """{path: writer note} for each file a job will write later than its code is merged: each shadow book's ledger, listed before the
+    freeze first writes it (S309, U08-01), and the company tables of the weekly Screener job (S359).
 
     The freeze commits a shadow's ledger (`git add data/track_record*.json`) the night it first closes the shadow's
     first month. Until the dictionary had a row for it, every CI run was red from that night: the five December shadows
@@ -214,6 +215,8 @@ def due_files() -> dict[str, str]:
         rel = Path(shadow.ledger_path).resolve().relative_to(ROOT).as_posix()
         out[rel] = (f"monthly_track_record, first in the freeze of {(shadow.inception + 1).strftime('%b %Y')} "
                     f"(its first month, {shadow.inception.strftime('%b %Y')})")
+    for name in ("screener_companies.csv", "screener_companies_read.json"):
+        out[f"data/reference/{name}"] = "screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027"
     return out
 
 
