@@ -1,0 +1,147 @@
+"""Shows a new page in this app: its loading picture at once, then its figures, or a plain sentence.
+
+Two small st.components.v2 components, both drawn by static/newlook/frame.js, in the page itself (no frame of their own):
+
+    the frame     mounted first thing in the run. Theme, menu, header, tabs, grey places. It stays from page to page.
+    the figures   mounted last. Packed JSON under a version: the same figures again change nothing on the screen.
+
+The browser loads the theme, the letters and each page's files from static/, so they come over the wire once.
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import importlib
+import json
+from collections import OrderedDict
+from types import SimpleNamespace
+from typing import Any
+
+import streamlit as st
+
+from src.core import code_reload
+from src.core.logger import logger
+from src.core.new_look import COOKIE
+from src.newlook import pages
+
+_TODAY = "_newlook_today"       # this session last drew one of today's pages
+TODAY_PARAM = "look"            # ?look=today opens a page in today's form
+
+_COMPONENTS: dict[str, Any] = {}
+_GOOD: dict[str, tuple[bytes, dict]] = code_reload.PERSISTENT.setdefault("newlook_good", {})   # the last good figures
+_PACKED: OrderedDict[str, bytes] = OrderedDict()
+
+# Only this much is sent with every session; the rest is a file the browser keeps. If that file does not come, the
+# reader gets a sentence and two ways on, not an empty page.
+_LOADER = """export default c => import(new URL(%s, document.baseURI)).then(m => m.default(c)).catch(e => {
+  console.error(e);
+  if (!document.getElementById('nl')) c.parentElement.innerHTML =
+    '<p style="padding:2rem;font:1.1rem/1.5 sans-serif">This page could not be loaded just now. ' +
+    '<a href="">Load it again</a>, or see <a href="?look=today">the page in its earlier form</a>.</p>';
+})"""
+
+
+def _component(kind: str) -> Any:
+    """The component, registered once for each state of its files."""
+    url = pages.file_url(pages.STATIC / "frame.js")
+    css = (pages.STATIC / "frame.css").read_text(encoding="utf-8") if kind == "frame" else None
+    mark = hashlib.sha256(f"{url}{css}".encode()).hexdigest()
+    held = _COMPONENTS.get(kind)
+    if held is None or held[0] != mark:
+        held = (mark, st.components.v2.component(f"newlook_{kind}", js=_LOADER % json.dumps(url), css=css,
+                                                 isolate_styles=False))
+        _COMPONENTS[kind] = held
+    return held[1]
+
+
+def _fault() -> None:
+    """A page's script failed in a reader's browser: one line in the log. The reader has his sentence already."""
+    told = str(getattr(st.session_state.get("newlook_frame"), "fault", "") or "")
+    logger.error("New look: a page's script failed in a browser: %s", " ".join(told.split())[:300])
+
+
+def _send(kind: str, data: dict | bytes) -> None:
+    try:
+        _component(kind)(key=f"newlook_{kind}", data=data, **({"on_fault_change": _fault} if kind == "frame" else {}))
+    except Exception:  # noqa: BLE001
+        if st.runtime.exists():
+            raise
+        # no browser to draw in: a test or a bare run
+
+
+def begin(mark: str = "") -> Look | None:
+    """The page this address asks for, with its loading picture up; None when today's page is due.
+
+    `mark`: what the owner's browser is to keep, in the switch's "owner" position."""
+    have = pages.built()
+    page = have.get(pages.asked())
+    if page is None or st.query_params.get(TODAY_PARAM) == "today":
+        st.session_state[_TODAY] = True
+        return None
+    # From one of today's pages the browser starts afresh: their CSS and the new one never share a page.
+    afresh = bool(st.session_state.pop(_TODAY, False))
+    _send("frame", {
+        "page": page.name, "afresh": afresh, "keep": {"name": COOKIE, "mark": mark} if mark else None,
+        "theme": {k: pages.file_url(pages.STATIC / f) for k, f in (("css", "theme.css"), ("js", "theme.js"))},
+        "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "own": p.own_theme, "files": pages.files(p)}
+                  for n, p in have.items()},
+        "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
+        "moved": pages.MOVED,
+    })
+    return Look(page)
+
+
+def _plain(value: Any) -> Any:
+    """numpy's numbers as numbers, days as text."""
+    return value.item() if hasattr(value, "item") else str(value)
+
+
+def _pack(data: dict) -> tuple[str, bytes]:
+    """The version of these figures, and the figures packed. The same figures are packed once. A figure that is not a
+    number (NaN) is refused here: a page says None for what is missing."""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=_plain, allow_nan=False).encode()
+    version = hashlib.sha256(text).hexdigest()[:16]
+    if version not in _PACKED:
+        _PACKED[version] = gzip.compress(text, compresslevel=6, mtime=0)
+        while len(_PACKED) > 24:
+            _PACKED.popitem(last=False)
+    _PACKED.move_to_end(version)
+    return version, _PACKED[version]
+
+
+def _figures(page: pages.Page, head: dict, packed: bytes = b"") -> None:
+    head = {"page": page.name, "asked": {k: str(st.query_params.get(k, "")) for k in page.asks}, **head}
+    _send("figures", json.dumps(head).encode() + b"\n" + packed)
+
+
+def mount(page: str | pages.Page, data: dict) -> None:
+    """Hand a page its figures. `data["_main"]`, if given, is the HTML of <main> with its sentences already written;
+    `data["as_of"]` (2026-12-24) is the day the figures are of."""
+    page = pages.built()[page] if isinstance(page, str) else page
+    version, packed = _pack(data)
+    head = {"v": version, "as_of": str(data.get("as_of") or "")}
+    if not page.asks:           # a page whose figures hang on the address would show another share's
+        _GOOD[page.name] = (packed, head)
+    _figures(page, head, packed)
+
+
+class Look:
+    """The new form of the page now asked for."""
+
+    def __init__(self, page: pages.Page):
+        self.page = page
+
+    def draw(self, **site: Any) -> None:
+        """Work the page's figures out from what app.py loaded, and show them."""
+        try:
+            made = importlib.import_module(f"src.newlook.figures.{self.page.name}").figures(SimpleNamespace(**site))
+            mount(self.page, made)
+        except Exception:  # noqa: BLE001 - the log has the traceback, the reader a sentence
+            logger.exception("New look: the figures of %s could not be made.", self.page.name)
+            self.failed()
+
+    def failed(self, _today: str = "") -> None:
+        """No figures: the last good ones under their date, or the page's own sentence. `_today` is what today's page
+        would have said; the new page has its own words."""
+        packed, head = _GOOD.get(self.page.name, (b"", {"v": "", "as_of": ""}))
+        _figures(self.page, {**head, "sorry": self.page.sorry}, packed)

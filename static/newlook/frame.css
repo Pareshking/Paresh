@@ -1,0 +1,40 @@
+/* The new look inside this app (S388). Sent with the frame and gone with it: today's pages never meet these rules.
+   It stands before the theme and the page's own file, so they win wherever they speak. */
+
+/* 1. The app scrolls a box of its own; here the window scrolls again, which the tabs, the links and Back read */
+html{font-size:100%!important}
+html,body,#root{height:auto!important;min-height:100%;overflow:visible!important}
+.stApp,.stAppViewContainer,.stAppViewContainer>div,.stMain,.stMainBlockContainer{position:static!important;display:block!important;overflow:visible!important;height:auto!important;min-width:0!important;max-width:none!important;padding:0!important;background:none!important;color-scheme:inherit!important}
+.stMainBlockContainer .stVerticalBlock{display:block!important}
+.stHeader,.stAppHeader,.stSidebar,.stDecoration,.stStatusWidget,.stSkeleton,.stAppSkeleton{display:none!important}
+/* 2. Of what else the run sends, nothing shows on a new page: it says these things itself, in its own words */
+.stMainBlockContainer .stElementContainer:not(:has(#nl)),.stMainBlockContainer .stException{display:none!important}
+.stElementContainer:has(#nl){width:auto!important;opacity:1!important;transition:none!important}
+/* 3. What the app gives to every word, paragraph and list, taken back */
+#nl{font:var(--w-text) var(--f-body)/1.5 var(--font);color:var(--ink);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+:where(#nl) p,:where(#nl) ol,:where(#nl) ul,:where(#nl) dl{margin:0;padding:0;font-size:inherit;font-weight:inherit}
+:where(#nl) ::before,:where(#nl) ::after{box-sizing:content-box}
+:where(#nl) button,:where(#nl) input,:where(#nl) select,:where(#nl) textarea{line-height:normal;font-weight:inherit}
+
+/* 4. While it loads (S383, approved 31 December): name, header and tabs stand at once; below them grey places of the page's own shape */
+#nl.ld main{min-block-size:200vh}
+#nl.ld main>*,#nl.ld main>* *{visibility:hidden!important;transition:none!important}
+#nl.ld .asof{visibility:hidden;min-inline-size:var(--ld-asof,0)}
+#nl.ld .stops a::before{animation:none!important}#nl.ld .stops a:not([aria-current=true])::before{display:none}
+#nl.ld .kick,#nl.ld .kick b{visibility:visible!important}
+#ld-ghost{position:absolute;inset:0 0 auto;block-size:0;z-index:2;pointer-events:none;color:var(--ink)}
+#ld-ghost i{position:absolute;display:block;border-radius:3px;background:currentColor;opacity:.13}
+#ld-ghost i.b{opacity:.07;border-radius:8px}
+#ld-ghost i.d{color:var(--night-ink)}
+@media (prefers-reduced-motion:no-preference){#ld-ghost i{animation:ld 1.4s ease-in-out infinite alternate}@keyframes ld{to{opacity:.05}}}
+/* the line that says what it is reading, that it takes long, or that it failed */
+#ld-line{position:fixed;z-index:60;inset-inline:.75rem;inset-block-end:5.25rem;margin-inline:auto;max-inline-size:34rem;padding:.75rem 1rem;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:var(--f-plain,1rem);line-height:1.4;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
+#ld-line[hidden]{display:none}
+#ld-line p{flex:1 1 14rem}
+#ld-line button{font:inherit;font-weight:700;min-block-size:2.75rem;padding:0 1.1rem;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#ld-line a{display:inline-flex;align-items:center;min-block-size:2.75rem}
+#ld-line.bad{background:color-mix(in srgb,var(--fill) 24%,var(--bg))}
+@media (min-width:48em){#ld-line{inset-block-end:1.5rem}}
+#nl.none main{min-block-size:80vh}
+#nl.none #ld-line{inset-block-end:35vh}
+#ld-say{position:absolute;inset-block-start:0;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
