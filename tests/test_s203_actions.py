@@ -176,24 +176,26 @@ def test_cm_late_1():
 def test_ac_head_1():
     p = _plan()
     sell_amt, buy_amt = 10_000 * 341.0, 2.44e7 * 0.5
-    assert _clean(ap.title(p, sell_amt, buy_amt)) == ("1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. "
+    assert _clean(ap.title(p, sell_amt, buy_amt)) == ("1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. "
                                                       "₹34.1 lakh out and ₹1.22 Cr in.")
     two = _plan(sells=["S5", "H2"], holds=["H1"])
     assert _clean(ap.title(two, sell_amt, buy_amt)).startswith("2 sells and 2 buys at the 30 Nov check")
     # Zero on one side: in ink, not a verdict colour.
     no_sell = ap.title(_plan(sells=[]), 0, buy_amt)
-    assert _clean(no_sell) == "No sells and 2 buys at the 30 Nov check, filled on 1 Dec. ₹1.22 Cr in."
+    assert _clean(no_sell) == "No sells and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹1.22 Cr in."
     assert no_sell.startswith("No sells and ") and '<span class="dh-up">2 buys</span>' in no_sell
     no_buy = ap.title(_plan(buys=[]), sell_amt, 0)
-    assert _clean(no_buy) == "1 sell and no buys at the 30 Nov check, filled on 1 Dec. ₹34.1 lakh out."
+    assert _clean(no_buy) == "1 sell and no buys at the 30 Nov check; they fill at the 1 Dec close. ₹34.1 lakh out."
     assert _clean(ap.title(_plan(sells=[], buys=[]))) == (
         "No trade at the 30 Nov check: every holding is clear of the sell rules.")
     # My holdings: no share counts, so no "out".
     mine = _plan(source="My holdings", shares={})
-    assert _clean(ap.title(mine, 0, buy_amt)) == "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. ₹1.22 Cr in."
-    assert _clean(ap.title(mine, 0, 0)) == "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec."
+    assert _clean(ap.title(mine, 0, buy_amt)) == "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹1.22 Cr in."
+    assert _clean(ap.title(mine, 0, 0)) == "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close."
+    # Once the fill's prices are in, and only then, "filled" (S351 row 22, S384).
+    assert _clean(ap.title(_plan(as_of=FILL), 0, 0)) == "1 sell and 2 buys at the 30 Nov check, filled at the 1 Dec close."
     # The header draws it from the plan's own amounts.
-    assert "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. ₹34.1 lakh out and ₹1.22 Cr in." in _clean(
+    assert "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹34.1 lakh out and ₹1.22 Cr in." in _clean(
         "".join(ap.header(p)))
 
 
