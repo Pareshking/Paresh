@@ -406,14 +406,16 @@ function next(v,k,L){
   put('change',`${C.sold?`${cap(num(C.sold))} of the ${L.h.length} changed`:'No share changed'} on ${day(C.on)}. ${WAY?`Under the rules from January 2027 usually about ${num(Math.round(WAY.change.usual))} would have, ${between(WAY.change.half)} in half of all checks, on past prices.`:`${LATER}how many usually change under these rules, on past prices.`}`);
   put('placeNote',`${L.h.some(h=>h.nw)?`This month: a share bought on ${day(L.month.bought)} counts from that day.`:''}${L.h.some(h=>h.p.includes(null))?` ${NA}: did not pass the filters that day.`:''}`);
 }
+/* 17 of 100 is told as 1 share in 6, where that is within half a share of 100 */
+const inHundred=v=>{const n=Math.round(100/v);return Math.abs(100/n-v)<.5?`1 share in ${n}`:`${Math.round(v)} shares in 100`};
 function dates(v,k,L){
-  const out=[],to=SCHED.find(s=>!gone(s[0],v.now)&&s!==v.next)?.[0]||'9';
+  const J=D.jolt,out=[],to=SCHED.find(s=>!gone(s[0],v.now)&&s!==v.next)?.[0]||'9';
   SCHED.forEach(([r,b])=>{if(out.length>1||gone(b,v.now))return;
     out.push(gone(r,v.now)?[b,v.late||r>v.asOf?'Trades of the new list due':'The new list is bought',1]:[r,`${out.length?'The check after, trades':'Next check, trades'} ${day(b)}`,1])});
   const res=L.results.filter(([d,s])=>L.by[s]&&!gone(d,v.now));res.slice(0,8).forEach(([d,s])=>out.push([d,`${L.by[s].n} results`]));
   D.calendar.shut.forEach(([d,name])=>{if(d<=to&&!gone(d,v.now))out.push([d,`Market holiday, ${name}`])});
   $('#dates').innerHTML=out.sort((a,b)=>a[0]<b[0]?-1:1).map(r=>`<li${r[2]?' class="l"':''}><b>${day(r[0],{wd:1})}</b><span>${r[1]}</span></li>`).join('');
-  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:res.length?'No other share on the list has named a results date.':'We know of no results date ahead for this list.'} ${LATER}how much more a share moves on its results day than on an ordinary one.`);
+  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:res.length?'No other share on the list has named a results date.':'We know of no results date ahead for this list.'} ${J?`On its results day ${inHundred(J.moved)} moved more than 5% against the Nifty 500; on any other day ${Math.round(J.other)} in 100 did (${J.since} to ${J.to.slice(0,4)}).`:`${LATER}how much more a share moves on its results day than on an ordinary one.`}`);
 }
 
 /* ---------- what stands behind the 20 prices ---------- */

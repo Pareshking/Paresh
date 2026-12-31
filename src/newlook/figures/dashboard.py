@@ -5,7 +5,7 @@ that no page of today had are in src/newlook/lib. What it made is kept under the
 (the store's revision and the files shared_prices watches), each file's date and size, and the code. So a night's new prices, a file or a pull makes it anew, and nothing
 else does. The five questions of past prices move with NSE's long file, once a week, and are kept apart.
 
-Not here yet, and why (each is None; the page says so in its place): NOT_HELD, and lib/past_prices.STUDIES.
+Not here yet, and why (each is None; the page says so in its place): NOT_HELD.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
-         "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv")
+         "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv")
 
 
 def _version() -> str:
@@ -279,6 +279,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
         "noguide": no_guide(nsdl, health), "invest": mf.day_you_invest(broad), "after": {str(p): mf.after_a_fall(broad, p) for p in (3, 5, 7)},
         "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
+        "jolt": past_prices.results_day(),
         "deep": since_2021(tm, market, "total_market" in lists),
         "ages": {"quarter": bf.iso(quarter), "results_known": _announced_by(), "strong_to": None if health is None else str(health["month"].iloc[-1])}}}
 

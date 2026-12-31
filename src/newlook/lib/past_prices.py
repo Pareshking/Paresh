@@ -5,7 +5,7 @@ October 2021" counts sessions. `rule_on_past_prices` is what the site holds of t
 of data/backtest_reference.json, and the way there from data/rule_on_past_prices.json, both written every Sunday by the job "Backtest
 reference" (scripts/build_rule_past.py says what each part of the second file holds). `counted` gives one part of it.
 
-A part that is missing or old brings "not here yet" back in its place. STUDIES names what no job counts yet.
+A part that is missing or old brings "not here yet" back in its place. `results_day` is a study counted once (scripts/build_results_day_study.py).
 """
 from __future__ import annotations
 
@@ -20,9 +20,8 @@ from src.newlook.lib.book_figures import to_show
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
 OLD = 45                # days the weekly file may end before the site's last evening
-# How much more a share moves on its results day needs the hour a result was filed. Three more are counted here since 2010 or 2012
-# instead of 1998 (studies.py: bad_months, best_two, led_again).
-STUDIES = ("jolt",)
+RESULTS_DAY = FILE.with_name("results_day_study.json")
+# Three studies are counted on the server since 2010 or 2012 instead of 1998 (studies.py: bad_months, best_two, led_again).
 
 
 def _held(path: Path) -> dict:
@@ -62,6 +61,16 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
         if early:
             out["since_1999"] = early
     return out
+
+
+def results_day(path: Path = RESULTS_DAY) -> dict | None:
+    """How many of 100 shares moved more than 5% against the Nifty 500 on the session that answered their results, and on any other; the years."""
+    try:
+        d = _held(path)
+        return {"moved": to_show(d["moved_results_day"]), "other": to_show(d["moved_other_day"]), "since": int(d["from"][:4]), "to": d["to"]}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("%s could not be read (%s); the page says so.", path.name, type(exc).__name__)
+        return None
 
 
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:

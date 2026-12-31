@@ -23,7 +23,7 @@ from src.newlook.lib.systems import System
 
 MARKET = "nifty_total_market"
 NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
-FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv",
+FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json",
                                                       "reference/screener_quarters.csv")) + (
     "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
     "price_limits.json", "at_limit.csv")
