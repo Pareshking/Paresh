@@ -41,7 +41,8 @@ function life(){
   const d=D(),w0=Wd(),C=CO(),old=span==='all'&&!!d.n5,IX=old?'Nifty 500':'Nifty Total Market',all=d.px.map((r,i)=>({t:addD(d.d0,r[0]),c:r[1],e:r[2],f:r[3],n:old?d.n5[i]:r[4],v:r[5],s:r[6]??null})),end=all.at(-1),stk=new Set(d.stuck),res=new Map(d.rd.map(r=>[r[2],r]));
   const spanN=span==='all'?1e9:+span;let P=span==='all'?all:all.filter(p=>p.t>=addD(end.t,-span));const P0=P;if(over==='market')P=P.filter(p=>p.n!=null);
   const notes=w0.notes.map((n,i)=>({t:n[0],k:i+1,s:n[1]})).filter(n=>n.t>=P[0].t),hiT=P.reduce((a,p)=>p.c>=a.c?p:a).t;
-  const long=spanN>1e8&&(dt(end.t)-dt(P[0].t))/864e5>2200,wk_=t=>Math.floor((dt(t)/864e5+3)/7);if(long)res.clear();
+  /* one close a week where the line is long, and where it begins with one a week (the smaller companies before October 2024): a year is as wide as the next */
+  const long=spanN>1e8&&(dt(end.t)-dt(P[0].t))/864e5>2200||P.length>30&&P.slice(1,11).filter((p,i)=>dt(p.t)-dt(P[i].t)>4.5*864e5).length>5,wk_=t=>Math.floor((dt(t)/864e5+3)/7);if(long)res.clear();
   if(long)P=P.filter((p,i)=>i===P.length-1||i===0||wk_(p.t)!==wk_(P[i+1].t)||p.t===hiT||p.t===d.first||notes.some(n=>n.t===p.t));
   else if(P.length>1100){const k=Math.ceil(P.length/900);P=P.filter((p,i)=>i%k===0||i===P.length-1||i===0||res.has(p.t)||p.t===hiT||p.t===d.first||notes.some(n=>n.t===p.t))}
   const N=P.length,p1=P.find(p=>p.n!=null)??P[0],n1=p1.n,M=over==='market',A=over==='none'||over==='traded',S=w0.on&&!M,mk=P.map(p=>p.n==null?null:p.n/n1*p1.c),fi=new Map(notes.map(n=>[P.findIndex(p=>p.t>=n.t),n]));
