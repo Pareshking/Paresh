@@ -655,9 +655,28 @@ def _went(who: str, now: float, was: float) -> str:
     return f"{who} from {_of100(was, now)} to {_of100(now, was)}"
 
 
+def _have(foreign: float, funds: float) -> str:
+    if foreign == funds == 0:
+        return "Foreign holders and Indian funds have none"
+    if foreign == 0:
+        return f"Foreign holders have none, Indian funds and insurers {_of100(funds)} of 100 shares"
+    return f"Foreign holders have {_of100(foreign)} of 100 shares, Indian funds and insurers {_of100(funds) if funds else 'none'}"
+
+
 def _size(v: float, was: float) -> tuple[str, str]:
     """A part against the one of before: said of the first owner, and of the second behind him."""
     return ("as large a part as", "as large a one") if abs(v - was) < 1 else ("a larger part than", "a larger one") if v > was else ("a smaller part than", "a smaller one")
+
+
+# Those the company files as "promoters". Founders in many a company; in others the parent (ABB), a fund (Sagility) or the State, and no file here
+# says which. Until one does, a word that is true of them all (the user decides: docs/archive/S359_COMPANIES/rules.md, O1).
+OWNERS = "main owners"
+SMALL = 10              # under so many of 100 they are no main owners: Axis Bank's, Zee's
+
+
+def _main(f: SimpleNamespace, part: float) -> tuple[str, bool]:
+    """(who, whether it is one): the owner of a public sector bank is known, it is the State."""
+    return ("The Government", True) if f.state else (f"The {OWNERS}" if part >= SMALL else "The owners it names in its filings", False)
 
 
 def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - with founders and without, with the number of shares and without
@@ -671,8 +690,11 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
     p0, fo0, in0 = x["was"]["of"][:3] if x["was"] else (None, None, None)
     ago = "a year ago" if x["year"] else f"in {month(x['was']['on'])}" if x["was"] else None
     say, many = [], f.many
+    w["owners"] = "The Government" if f.state else cap(OWNERS)
     if p1:
-        head = f"The founders hold {_of100(p1, p0)} of 100 shares"
+        who, one = _main(f, p1)
+        who += " holds" if one else " hold"
+        head = f"{who} {_of100(p1, p0)} of 100 shares"
         if p0 is None:
             head += "."
             say.append(f"This is the first count we have, of {day(on)}.")
@@ -684,15 +706,16 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
         if many and p0:
             n1, n0 = many[-1] * p1 / 100, many[x["each"].index(x["was"])] * p0 / 100
             less = p1 - p0 <= -.5
-            if abs(n1 / n0 - 1) < .01:
-                head = f"The founders hold as many shares as {ago}" + (", but a smaller part." if less else ".")
+            level = max(.01, .02 / p0)      # a part is filed to a hundredth of a per cent: of a small one that is more than a hundredth
+            if abs(n1 / n0 - 1) < level:
+                head = f"{who} as many shares as {ago}" + (", but a smaller part." if less else ".")
             elif n1 > n0:
-                head = f"The founders hold more shares than {ago}" + (", but a smaller part." if less else ".")
+                head = f"{who} more shares than {ago}" + (", but a smaller part." if less else ".")
             else:
-                head = f"The founders hold fewer shares than {ago}."
+                head = f"{who} fewer shares than {ago}."
             w["_who"] = head
             two = lambda v: inr(v, 2 if many[-1] <= 100 else 0)  # noqa: E731
-            say.append(f"{two(n1)} crore shares" + (f", {ago} {two(n0)}" if abs(n1 / n0 - 1) >= .01 else "") + (f"; their part went from {_of100(p0, p1)} to {_of100(p1, p0)} of 100." if abs(p1 - p0) >= .5 else "."))
+            say.append(f"{two(n1)} crore shares" + (f", {ago} {two(n0)}" if abs(n1 / n0 - 1) >= level else "") + (f"; their part went from {_of100(p0, p1)} to {_of100(p1, p0)} of 100." if abs(p1 - p0) >= .5 else "."))
         elif p0 and p1 - p0 <= -.5:
             say.append("That alone is no sign of a sale: new shares make their part smaller too.")
     elif None not in (fo0, in0, fo1, in1):
@@ -703,9 +726,9 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
         head, w["_who"] = "No founder controls it.", "No founder controls it."
     if None not in (fo1, in1):
         if None in (fo0, in0):
-            say.append(f"Foreign holders have {_of100(fo1)} of 100 shares, Indian funds and insurers {_of100(in1)}.")
+            say.append(f"{_have(fo1, in1)}.")
         elif abs(fo1 - fo0) < 1 and abs(in1 - in0) < 1:
-            say.append(f"Foreign holders have {_of100(fo1)} of 100 shares, Indian funds and insurers {_of100(in1)}, much as {ago}.")
+            say.append(f"{_have(fo1, in1)}, much as {ago}.")
         elif abs(in1 - in0) < 1:
             say.append(f"Foreign holders went from {_of100(fo0, fo1)} to {_of100(fo1, fo0)} of 100 shares; Indian funds and insurers have {_of100(in1)}, much as {ago}.")
         elif abs(fo1 - fo0) < 1:

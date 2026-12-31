@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -436,8 +437,14 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
     return [r | (took.get(r["e"]) or {"lend": None}) for r in y] if any(t and t["lend"] for t in took.values()) else y
 
 
+LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
+FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+
+
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
-    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all."""
+    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all, and where
+    the number leaps while everybody's part stays (a split or free shares the site has no word of, Paushak's eight for one) or is another
+    company's (Piramal Finance): the owners are then said of each 100."""
     held, steps = g.inputs.counts.get(s), g.inputs.steps.get(s, ())
     if not held:
         return None
@@ -447,7 +454,20 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
+        leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
+        if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
+            return None
     return out
+
+
+def _of_todays_shares(y: list[dict], shares_now: float | None) -> list[dict]:
+    """The years without a profit a share where there were hardly any shares yet: a business that left a larger one stood in a company of a few
+    thousand rupees until its owners got theirs (SKF India Industrial: 121,310 rupees a share, with 5 crore shares since)."""
+    if not shares_now:
+        return y
+    few = lambda r: r["eps"] and r["net"] and abs(r["net"] / r["eps"]) < shares_now / FEWER  # noqa: E731
+    return [r | {"eps": None, "ex": None} if few(r) else r for r in y]
 
 
 def hundred(q: list[dict], lender: bool) -> list | None:
@@ -650,7 +670,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     q, y, about = quarters_of(g, s)
     c = company.of(g.companies, [s, w["code"]], day)
     trade = company.trade(about["own"] or ("a lender" if about["lender"] else None), g.fine.get("NSE_Basic_Industry", {}).get(s))
-    y = _own_years(g, s, y, about, c, trade)
+    held = g.inputs.counts.get(s)
+    y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else held[-1][1] if held else None)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:
@@ -707,7 +728,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
-        company=c, trade=trade, stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+        company=c, trade=trade, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
