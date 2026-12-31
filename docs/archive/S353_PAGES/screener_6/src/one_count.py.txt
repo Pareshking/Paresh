@@ -6,5 +6,12 @@ S=[r['s'] for r in json.load(open(B+'scr_step6/rows.json'))]; O={s:{k:(lambda v:
 P=pd.read_csv(B+'work/one_profit/old_new.csv',index_col=0); d=[s for s in S if s in P.index and not all((a is None and b!=b) or (a is not None and abs(a-b)<.006) for a,b in ((O[s]['filed'],P.filed_new[s]),(O[s]['without'],P.without_new[s])))]; print('against the paper\'s table:',len(d),'differ',d[:5]); assert not d
 for s,a,b in (('GREAVESCOT',109,93),('ADANIGREEN',94,132),('GRASIM',44,44),('BOSCHLTD',62,80),('TECHM',32,29),('CHOICEIN',68,68),('SHREEJISPG',99,126),('PVRINOX',26,49),('ANANDRATHI',91,139)): assert round(O[s]['filed']) in(a,a+1) and round(O[s]['without'])==b,(s,O[s])
 f=[o['filed'] for o in O.values() if o['filed'] is not None and o['why_without']!='loss without other income']; print('middle of the 750 as the column shows them',round(float(np.median(f)),2),'of',len(f))
+# straight from the file of results, not through the page's own data: whose results they are, and Greaves by hand (three quarters of the other income after a quarter of tax, 23.278 crore shares), as recount_profit.py of the Dashboard
+import csv
+q={(x['symbol'],x['quarter_end']):x for x in csv.DictReader(open(B+'data/companies/quarterly_results.csv'))}
+for s,o in O.items(): x=q.get((s,'2026-09-30')); o['grp']=bool(x and x['basis'].lower().startswith('consol'))
+h=lambda d:float(q[('GREAVESCOT',d)]['eps'])-float(q[('GREAVESCOT',d)]['other_income'])*.75*.75/23.278
+O['GREAVESCOT']['hand']=[h('2026-09-30'),h('2025-09-30'),float(q[('GREAVESCOT','2026-09-30')]['eps']),float(q[('GREAVESCOT','2026-09-30')]['net_profit'])]; print('Greaves by hand',O['GREAVESCOT']['hand']); assert round((h('2026-09-30')/h('2025-09-30')-1)*100)==-22
+print('not clear by the one count, of the 750:',sum(str(o['why_without']).startswith('not clear') for o in O.values()))
 for o in O.values(): o['f1'],o['w1']=(None if o[k] is None else round(o[k],1) for k in('filed','without'))     # to a tenth, as the page's own file holds them
 json.dump(O,open(B+'work/screener_page/tmp/onep.json','w'))

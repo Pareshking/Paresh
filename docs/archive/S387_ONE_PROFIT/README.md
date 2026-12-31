@@ -99,3 +99,5 @@ Profit a share, Oct-Dec / Jan-Mar / Apr-Jun / Jul-Sep, ₹; other income after t
 - The results file is one source; no filing was read.
 - ITC two years ago: 30 on the page, 33 by the price printed then. The page's price leaves out the hotels, its profit does not.
 - The growth rule has the same tax weakness (DLF, Greaves: −81 a share, −70 the group, −22 by this recipe). Left alone.
+
+**Growth of profit, 31 December (last mends).** 41 shares stand on the Dashboard; 35 have a growth on both the Dashboard and the Screener and all 35 agree: 34 the company's profit, Greaves a share's (−22%, 74 paise after 95). For the rest the Screener and the stock page keep their own way, because the count above, quarter by quarter, goes wrong for growth where a tax credit fell (Adani Green +5% instead of +440%). Open, for the filings read before the build: where outside owners hold a part, a second fair way differs by more than a tenth for 17 of the 750 (Adani Enterprises +352% or +26%).
