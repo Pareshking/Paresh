@@ -11,7 +11,8 @@ NAMES = {
     "WELSPUNLIV": "Welspun Living", "SONACOMS": "Sona BLW Precision Forgings", "THELEELA": "Leela Palaces Hotels & Resorts",
     "MBAPL": "Madhya Bharat Agro Products", "ABDL": "Allied Blenders and Distillers", "TFCILTD": "Tourism Finance Corporation of India",
     "PVRINOX": "PVR Inox", "ORIENTHOT": "Oriental Hotels", "RPEL": "Raghav Productivity Enhancers",
-    "SETL": "Standard Engineering Technology",
+    "SETL": "Standard Engineering Technology", "SKYGOLD": "Sky Gold and Diamonds", "CORONA": "Corona Remedies",
+    "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
 }
 # Short names a reader knows better than the first word of the full one.
 SHORT = {
@@ -20,6 +21,12 @@ SHORT = {
     "ICICIBANK": "ICICI Bank", "ICICIGI": "ICICI Lombard", "ICICIPRULI": "ICICI Pru Life", "SBIN": "SBI", "SBILIFE": "SBI Life",
     "SBICARD": "SBI Cards", "WELSPUNLIV": "Welspun", "PGIL": "Pearl Global", "KPL": "Kwality Pharma", "AEROPLANE": "Amir Chand",
     "ORIENTHOT": "Oriental Hotels", "ANANDRATHI": "Anand Rathi", "NITINSPIN": "Nitin Spinners", "M&M": "Mahindra", "LT": "L&T", "BAJAJ-AUTO": "Bajaj Auto", "LICI": "LIC", "INFY": "Infosys", "ITC": "ITC",
+    "MCX": "MCX", "GESHIP": "Great Eastern", "DIACABS": "Diamond Power", "NATIONALUM": "Nalco", "HINDCOPPER": "Hindustan Copper",
+    "JBCHEPHARM": "JB Chemicals", "KMCSHIL": "KMC Speciality", "RRKABEL": "RR Kabel", "AUBANK": "AU Bank", "UNIONBANK": "Union Bank",
+    "FEDERALBNK": "Federal Bank", "CANBK": "Canara Bank", "KTKBANK": "Karnataka Bank", "TECHM": "Tech Mahindra",
+    "ASHOKLEY": "Ashok Leyland", "BHARATFORG": "Bharat Forge", "M&MFIN": "Mahindra Finance",
+    "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
+    "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
 }
 # NSE's 22 sectors in the short names every page uses.
 SECTORS = {
