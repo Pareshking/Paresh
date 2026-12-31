@@ -661,3 +661,5 @@ Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, 
 ## S387
 
 31 Dec: the recipe is [here](S387_ONE_PROFIT/README.md): price over profit a share of four quarters, in today's shares; "not clear" where two fair ways differ 1.5 times. Left open on purpose: the growth rule has the same weakness with an odd tax quarter (DLF, Greaves; S369 item 2); ITC two years ago reads 30 on the stock page and 33 by the price printed then (the hotels are out of the price, not out of the profit); Amber, Greaves, Grasim, Choice and Adani Green need their filings read before the build (step 3 of the build rules).
+
+**Shortened 31 Dec (room for S389).** S303, the owner's words: "Have a live to do list so we don't miss anything"; every known fault before new work. S286, its test: the 31 Dec sandbox as quoted, 1 January's before the freeze; both sandboxes passed and rehearsal 1 repeated both reads.
