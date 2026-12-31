@@ -648,3 +648,9 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## S144
 
 Moved here 31 Dec: the owner also asked for "the best 3 of each group combined, and the criteria flipped"; tested: about 100 single rules, 2,781 combinations, 46 flips.
+
+## S111, S159, S330 (moved 31 Dec)
+
+- S111: 2 Dec check, 14 kept names at their drifted weight (<0.001 pp). Owner, 22 Nov 2026: wait, decide after the 2 Dec rebalance checks.
+- S159: owner, 20 Nov: "Park it for now as I have other repo which have everything".
+- S330: 31 Dec, compared at 06:34 IST: the 750 of 30 December was already ranked on the list in force from the 31st (HEGAM and INDIAGLYCO out, DHOOTTRANS and MILKYMIST in), so no trade differs this month.
