@@ -62,11 +62,7 @@ def kept() -> tuple[dict, bool] | None:
 
 def figures(site: Any) -> dict:
     """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the other two are read."""
-    def both() -> dict:
-        if getattr(site, "show", None):
-            site.show(make(site, first=True))
-        return make(site)
-    return pieces.figures(KEPT, both)
+    return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 
 # ── one list ──────────────────────────────────────────────────────────────────

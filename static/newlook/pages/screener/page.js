@@ -642,6 +642,7 @@ function notices(){
   if(LATE)out.push(`<div class="box"><svg class="ic"><use href="#i-care"/></svg><div><p><b>${Date.now()>Date.parse(M.next+'T09:00:00+05:30')+4*864e5?'Several trading days late.':'One trading day late.'}</b> The closes of ${wday(M.next)}, ${longDay(M.next)}, have not come in. Every price, place and change here is of ${longDay(M.asof)} until they do.</p></div></div>`);
   const miss=(h,t)=>out.push(`<div class="box"><svg class="ic"><use href="#i-care"/></svg><div><p><b>${h}</b> ${t}</p></div></div>`);
   const gone=Object.keys(LISTS).filter(k=>!DATA.lists[k]);
+  if(LATER)miss(`${LISTS[LATER].n} ${LATER==='small'?'are':'is'} still being read.`,'Until then this is Total Market; the page changes by itself.');
   if(gone.length&&!M.part)miss(`${gone.length>1?'Two lists':LISTS[gone[0]].n} cannot be read.`,`${cap(orList(gone.map(k=>LISTS[k].n)))} ${gone.length>1?'are':'is'} left out until ${gone.length>1?'they':'it'} can; what stands here is of ${longDay(M.asof)}, as always.`);
   if(M.nobook.length)miss(M.nobook.length===3?'The lists of 20 cannot be read.':`The list of 20 of ${orList(M.nobook.map(k=>LISTS[k].n))} cannot be read.`,`Now the page does not know which shares it holds, so none is marked in orange; prices, places and the rule’s filters are those of ${longDay(M.asof)}, as always.`);
   if(PART)miss('Sales and profit are missing.',`They could not be read just now, so their columns, filters and maps are left out; prices, places and the rule’s rules are those of ${longDay(M.asof)}, as always.`);
@@ -665,7 +666,9 @@ function read(q){
    Of each entry: key, the choice without the open row; open; kind: 'step', 'card', 'sheet', 'jump'; y, where the reader stood */
 history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
-const write=(o,push)=>history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',query()||location.pathname);
+/* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
+let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
+const write=(o,push)=>{if(push)LATER=null;history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER?location.href:query()||location.pathname)};
 const stepOff=()=>{SIL=1;history.back()},stood=()=>history.replaceState({...now(),y:Y0},'');
 /* where the reader stood when he chose: before anything is drawn anew, and the page perhaps shorter */
 let Y0=0;QUEUE.do($('#bar'),()=>{Y0=scrollY});['click','change','submit','keydown'].forEach(t=>addEventListener(t,()=>{Y0=scrollY},true));
@@ -705,7 +708,7 @@ function draw(){
   /* the way on opens the same list there */
   $('#to-actions').href='actions'+(S.list==='tm'?'':'?list='+listWord(S.list))+'#tonight';
   const t=performance.now();recount();lineUnder();headline();fbar();chosen();table();bet();drawMap();if($('#sheet').open)sheet();
-  document.body.dataset.cols=S.cols;document.body.classList.toggle('wished',wished());document.body.classList.toggle('asmap',S.view==='map');$$('#maps input').forEach(i=>i.checked=i.value===S.map);$$('#sets input').forEach(i=>i.checked=i.value===S.cols);$$('#lists input').forEach(i=>i.checked=i.value===S.list);
+  document.body.dataset.cols=S.cols;document.body.classList.toggle('wished',wished());document.body.classList.toggle('asmap',S.view==='map');$$('#maps input').forEach(i=>i.checked=i.value===S.map);$$('#sets input').forEach(i=>i.checked=i.value===S.cols);$$('#lists input').forEach(i=>i.checked=i.value===S.list&&!LATER);
   $('#mapfirst').textContent=S.view==='map'?'Table on top again':'Put the map under the filters';$('#mapfirst').hidden=phone.matches;const m=$('#map'),r=$('#rows');if(S.view==='map'?m.nextElementSibling!==r:r.nextElementSibling!==m)S.view==='map'?r.before(m):r.after(m);
   save();TIME=performance.now()-t;
 }
@@ -718,7 +721,7 @@ const refocus=(root,q)=>{const e=$(q,root);if(e)e.focus({preventScroll:true})};
 const clear=()=>{S.f={};S.sort='place';S.dir=1;if(KEPT)KEPT.show=0};
 function toggle(s){if(S.open!==s&&!filled(s))return want([s],()=>filled(s)&&toggle(s));const sel=`#bd tr.r[data-s="${CSS.escape(s)}"]`,on=S.open===s;S.open=on?null:s;const b=steady(sel,()=>{table();save()});roving(s);if(b)$(sel).focus({preventScroll:true});$('#say').textContent=on?'Closed':BASE.get(s).n+': opened'}
 const leave=s=>save({y:scrollY,row:s});
-const setList=k=>{S.list=k;L=listOf(k);TRY=[...(S.w||M.weights)];useOrder(S.w);const f={};Object.entries(S.f).forEach(([q,v])=>{const l=q==='size'?v.filter(x=>L.sizes.includes(x)):q==='mix'&&!L.full?[]:q==='held'&&!oursL()||q==='times'&&!L.some?[]:v;if(l.length)f[q]=l});S.f=f;if(S.sort==='mix'&&!L.full){S.sort='place';S.dir=1}folds1();own();notices()};
+const setList=k=>{LATER=null;S.list=k;L=listOf(k);TRY=[...(S.w||M.weights)];useOrder(S.w);const f={};Object.entries(S.f).forEach(([q,v])=>{const l=q==='size'?v.filter(x=>L.sizes.includes(x)):q==='mix'&&!L.full?[]:q==='held'&&!oursL()||q==='times'&&!L.some?[]:v;if(l.length)f[q]=l});S.f=f;if(S.sort==='mix'&&!L.full){S.sort='place';S.dir=1}folds1();own();notices()};
 /* ---------- touch, mouse and keys ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-k],[data-r],[data-tab],[data-drop],[data-do],[data-g],[data-sort],[data-more],[data-flag],[data-go],[data-hit],[data-sheet],[data-wish],[data-pre],[data-step],[data-hold],a[href^="#"]');
