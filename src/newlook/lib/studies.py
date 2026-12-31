@@ -1,5 +1,5 @@
 """Five questions asked of past prices, for any page: does a halved share come back, is a beaten-down one a bargain, is a jumpy one a
-bigger chance, how many shares are enough, does a top place last.
+bigger chance, how many shares are enough, does a top place last. And one of the selling rules: what a look a few days early is worth.
 
 All from what the site holds: NSE's long daily file (weekly) and the dated member lists of the Nifty 500 since 2010. `prices` is a daily
 frame with the companies that left (past_prices.daily), `members` the same days' membership (pit_breadth.member_mask). A company that left
@@ -103,6 +103,28 @@ def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, size
             pick = r[np.argsort(rng.random((draws, len(r))), axis=1)[:, :k]].mean(axis=1)
             out[k].append(float((pick <= level - .10).mean() * 100))
     return {str(k): number(np.mean(v), 0) for k, v in out.items()} | {"years": len(out[sizes[0]])}
+
+
+def early_look(prices: pd.DataFrame, ends: pd.DataFrame, early: pd.DataFrame, rules, top: int = 20) -> dict | None:
+    """What a look at the selling rules a few days early is worth. The 20 strongest shares of a month's end are judged by `rules`
+    (exit_watch.Rules) at the next month's end and on `early`'s day before it: how many of those that broke a rule early broke one at
+    the end too, and how many of those that broke none did. `ends`, `early`: rank_history.snapshots of those days."""
+    high = prices.rolling(YEAR, min_periods=120).max()
+    below = (prices < prices.ewm(span=50).mean()) & (prices < prices.ewm(span=rules.exit_ema).mean())
+    broken = lambda d, held, place: (prices.loc[d, held] < rules.high_pct * high.loc[d, held]) | below.loc[d, held] | (place.reindex(held) > rules.buffer_n)  # noqa: E731
+    place = lambda f: {d: g.set_index("symbol")["rank"] for d, g in f.groupby("date")}  # noqa: E731
+    at, before, seen = place(ends), place(early), []
+    for a, b in zip(sorted(at), sorted(at)[1:]):
+        c = max((d for d in before if a < d < b), default=None)
+        if c is None:
+            continue
+        held = at[a].dropna().nsmallest(top).index
+        seen.append(pd.DataFrame({"early": broken(c, held, before[c]), "end": broken(b, held, at[b])}))
+    if not seen:
+        return None
+    x = pd.concat(seen)
+    return {"failed_then_left_pct": number(x[x["early"]]["end"].mean() * 100, 0), "passed_then_left_pct": number(x[~x["early"]]["end"].mean() * 100, 0),
+            "failed": int(x["early"].sum()), "passed": int((~x["early"]).sum())}
 
 
 def top_places(ranked: pd.DataFrame, top: int = 20) -> dict | None:

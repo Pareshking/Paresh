@@ -272,7 +272,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices()
-    asked = _asked_of_the_past(long, m500, m_mask, broad, history) if reach else {}
+    asked = _asked_of_the_past(long, m500, m_mask, broad, history, tm.rules) if reach else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
@@ -371,8 +371,11 @@ def no_guide(nsdl: pd.DataFrame | None, health: pd.DataFrame | None) -> bool | N
     return None if seen is None else bool(abs(seen.corr_next) < 1.96 / seen.tested ** .5)
 
 
-def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFrame, index: pd.Series, history: dict) -> dict:
-    """The five questions of past prices (lib/studies.py), kept until NSE's long file, the member lists or the code change."""
+DAYS_EARLY = 3      # sessions before a check, for what an early look is worth
+
+
+def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFrame, index: pd.Series, history: dict, rules: Any) -> dict:
+    """The questions of past prices (lib/studies.py), kept until NSE's long file, the member lists or the code change."""
     from src.engine.rank_history import snapshots
 
     def count() -> dict:
@@ -384,7 +387,11 @@ def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFram
             out[name] = ask()
         x = past_prices.one_block(long.loc["2020-09-01":, list(m750.columns)])
         ends = pd.Series(x.index, index=x.index).groupby(x.index.to_period("M")).last()
-        ranked = snapshots(x, [d for d in ends if d >= pd.Timestamp("2021-12-01")], membership=history)
-        return {**out, "top_places": studies.top_places(ranked[ranked["in_index"]])}
+        months = [d for d in ends if d >= pd.Timestamp("2021-12-01")]
+        early = [x.index[x.index.get_loc(d) - DAYS_EARLY] for d in months[1:]]
+        ranked = snapshots(x, [*months, *early], membership=history)
+        at = lambda days: ranked[ranked["in_index"] & ranked["date"].isin(days)]  # noqa: E731
+        return {**out, "top_places": studies.top_places(at(months)),
+                "early_look": {"days": DAYS_EARLY, **(studies.early_look(x, at(months), at(early), rules) or {})}}
     members = next(s for s in _stamps() if s[0] == "membership_history.json")
     return disk_memo.get("newlook_studies", disk_memo.digest("studies", _long_version(), members, disk_memo.code_fingerprint()), count, slot="studies")

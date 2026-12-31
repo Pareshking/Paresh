@@ -132,6 +132,14 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     return {s: number(middle.get(s) / 1e7) if s in middle.index else None for s in symbols}
 
 
+def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
+    """[close of, price, change on the day in %, ₹ crore traded] of a share's last sessions, oldest first."""
+    px = close[symbol].dropna()
+    traded = (volume[symbol].reindex(px.index) * px / 1e7) if volume is not None and symbol in volume.columns else pd.Series(dtype=float)
+    moved = px.pct_change() * 100
+    return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d))] for d in px.index[-sessions:]]
+
+
 RULES = {"rank buffer": "place", "\u221220% line": "price"}     # exit_watch.nearest_rule's names; the averages are "average"
 
 
@@ -159,6 +167,7 @@ def holdings(y: System, volume_close: pd.DataFrame, places: dict[str, list], gro
     table, base = y.series.table.set_index("Symbol"), y.record["live_meta"]
     bought = pd.Timestamp(base["fill_date"])
     traded = traded_a_day(list(table.index), volume_close, y.volume)
+    last = {s: (last_days(s, volume_close, y.volume, 1) or [[None] * 4])[-1][3] if s in volume_close.columns else None for s in table.index}
     out = []
     for r in y.assessed.to_dict("records"):
         s = r["Symbol"]
@@ -168,7 +177,7 @@ def holdings(y: System, volume_close: pd.DataFrame, places: dict[str, list], gro
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
             "hi": number(r.get("vs 52W high %")), "w": number(t["Weight %"], 2), "c": number(t["MTD %"] * 100),
-            "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "k": None, "kc": None,
+            "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
             "pe": None if p is None else number(p["without"], 2),
             **({"pa": None, "pq": None, "xa": None, "xq": None} if g is None else
@@ -354,6 +363,7 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
     share = average_share(prices, pool(start), start, y.as_of)
     months_ = months(y)
     step = steps(y)
+    fell = min((h for h in held if h["c"] is not None), key=lambda h: h["c"], default=None)
     grown, all_grown = growth.reindex(mine), growth.reindex(range_)
     pe = times.reindex([s for s in mine if s in times.index])
     middle_range = middle(times.reindex([s for s in range_ if s in times.index]))
@@ -382,5 +392,6 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
                  "middle_growth_of_list_pct": number(grown["growth"].median(), 0), "middle_growth_of_range_pct": number(all_grown["growth"].median(), 0)},
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),
+        "fell": None if fell is None or fell["s"] not in y.deep.columns else {"s": fell["s"], "days": last_days(fell["s"], y.deep, y.volume)},
         "done": {"finished": sum(m["finished"] for m in months_), "running": sum(not m["finished"] for m in months_)},
     }
