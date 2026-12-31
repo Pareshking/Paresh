@@ -25,6 +25,7 @@ SHORT = {
     "JBCHEPHARM": "JB Chemicals", "KMCSHIL": "KMC Speciality", "RRKABEL": "RR Kabel", "AUBANK": "AU Bank", "UNIONBANK": "Union Bank",
     "FEDERALBNK": "Federal Bank", "CANBK": "Canara Bank", "KTKBANK": "Karnataka Bank", "TECHM": "Tech Mahindra",
     "ASHOKLEY": "Ashok Leyland", "BHARATFORG": "Bharat Forge", "M&MFIN": "Mahindra Finance",
+    "PINELABS": "Pine Labs", "ANUP": "Anup Eng.", "ARCIL": "Arcil", "GRAUWEIL": "Grauer & Weil",
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
     "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",

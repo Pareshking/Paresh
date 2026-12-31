@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -11,6 +12,8 @@ import pytest
 from src.loaders import nse_long
 from src.newlook.figures import stock
 from src.newlook.lib import price_to_profit, stock_words
+
+ROOT = Path(__file__).resolve().parents[1]
 
 DAYS = pd.bdate_range(end="2026-12-30", periods=400)
 
@@ -251,3 +254,18 @@ def test_the_notes_stand_by_their_day_and_only_the_last_six(ground, monkeypatch)
     monkeypatch.setattr(stock, "changed", lambda g, s: rows)
     out = stock.notes_of(ground, "AAA", {"was": ["OLD", "Old Name", "2026-10-01", "2026-10-02"]}, p, True)
     assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-01"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]
+
+
+def test_a_check_that_failed_opens_its_fold_and_six_months_is_a_choice():
+    """Rows 37 and 48 of the approved table: the shortest view is back, and a day without a price is not left behind a closed fold."""
+    whole, holes = said(missing=0)[0], said(missing=2)[0]
+    assert not whole["amiss"] and holes["amiss"] and "2 sessions without a price" in holes["checks"]
+    page = (ROOT / "static/newlook/pages/stock/page.html").read_text(encoding="utf-8")
+    assert [v for v in ("183", "365", "1096", "1826", "all") if f'name="span" value="{v}"' in page] == ["183", "365", "1096", "1826", "all"]
+    assert "$('#ages').open=!!w.amiss" in (ROOT / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8")
+
+
+def test_four_shares_have_a_name_a_reader_knows():
+    from src.newlook.lib import names
+    full = {"PINELABS": "Pine Labs", "ANUP": "The Anup Engineering", "ARCIL": "Asset Reconstruction Company (India)", "GRAUWEIL": "Grauer & Weil (India)"}
+    assert list(names.shorts(full).values()) == ["Pine Labs", "Anup Eng.", "Arcil", "Grauer & Weil"]

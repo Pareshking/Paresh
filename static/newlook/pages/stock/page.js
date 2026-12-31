@@ -70,7 +70,7 @@ function life(){
       /* words stand only where no line runs: tries places along a level or a line, first free one wins */
       const av=steps(lo,mx,ph?3:4).filter(v=>y(v)>top-20&&y(v)<fy-4);
       const boxes=[...fi.keys()].map(i=>{const X=Math.max(12,Math.min(x(i),Rr));return[X-3,X+3,0,h]}),lines=[Y,E,F,MK,edge,...(S?[[[Rr,gy[N-1]],[Rr,fy]]]:[])].filter(q=>q.length),grid=av.map(v=>[[0,y(v)],[Rr,y(v)]]);
-      const ih=P.findIndex(p=>p.t===hiT);let hiL='';if(ih<N-1){const hx=x(ih),l=hx<w*.35,an=l?'start':hx>Rr-90?'end':'middle',X=l?Math.max(hx,ph?8:pad):hx,of={365:'12 months',1096:'3 years',1826:'5 years'}[span],y0=Y[ih][1],a1=`all-time high ${inr(d.ath[0])}, ${day(d.ath[1],{y:1})}`,t2=out?`of these ${of}, ${day(hiT,{y:1})}${ph?'':'; '+a1}`:day(hiT,{y:1})+(hiT===d.ath[1]?', the all-time high':'');hiL=VL(hx,y0-4,y0-12,'stroke:var(--ink);stroke-width:1.5')+T(X,y0-(ph?out?49:31:34),px2(P[ih].c)+', highest close','hd',an)+T(X,y0-(ph&&out?33:16),t2,'',an)+(ph&&out?T(X,y0-16,a1,'',an):'');const bw_=Math.max(16*8,t2.length*7,ph&&out?a1.length*7:0),x0_=an==='start'?X:an==='end'?X-bw_:X-bw_/2;boxes.push([x0_,x0_+bw_,y0-(ph&&out?64:50),y0-8])}
+      const ih=P.findIndex(p=>p.t===hiT);let hiL='';if(ih<N-1){const hx=x(ih),l=hx<w*.35,an=l?'start':hx>Rr-90?'end':'middle',X=l?Math.max(hx,ph?8:pad):hx,of={183:'6 months',365:'12 months',1096:'3 years',1826:'5 years'}[span],y0=Y[ih][1],a1=`all-time high ${inr(d.ath[0])}, ${day(d.ath[1],{y:1})}`,t2=out?`of these ${of}, ${day(hiT,{y:1})}${ph?'':'; '+a1}`:day(hiT,{y:1})+(hiT===d.ath[1]?', the all-time high':'');hiL=VL(hx,y0-4,y0-12,'stroke:var(--ink);stroke-width:1.5')+T(X,y0-(ph?out?49:31:34),px2(P[ih].c)+', highest close','hd',an,halo)+T(X,y0-(ph&&out?33:16),t2,'',an,halo)+(ph&&out?T(X,y0-16,a1,'',an,halo):'');const bw_=Math.max(16*8,t2.length*7,ph&&out?a1.length*7:0),x0_=an==='start'?X:an==='end'?X-bw_:X-bw_/2;boxes.push([x0_,x0_+bw_,y0-(ph&&out?64:50),y0-8])}
       const free=(a,b,t,u,over_)=>!boxes.some(q=>a<q[1]+4&&b>q[0]-4&&t<q[3]+2&&u>q[2]-2)&&u<fy+2&&(over_?lines:[...lines,...grid]).every(L=>L.every((q,i)=>{const n=L[i+1]||q;if(n[0]<a-7||q[0]>b+7)return true;return Math.max(q[1],n[1])<t-3||Math.min(q[1],n[1])>u+3}));
       const inDark=(a,b,t)=>S&&gy.some((v,i)=>x(i)>=a&&x(i)<=b&&v<t);
       const put_=(t,cls,tw,at,right)=>{for(const offs of[[-9,18],[-26,36],[-44,54]])for(let k=0;k<160;k++)for(const off of offs){const a=right?Rr-tw-10-k*8:pad+k*8;if(a<4||a+tw>Rr-6)continue;const yy=at(a,a+tw,off);if(yy==null)continue;if(free(a,a+tw,yy-14,yy+4)){boxes.push([a,a+tw,yy-14,yy+4]);return`<g class="${inDark(a,a+tw,yy-5)?'night':''}">${T(a,yy,t,cls.call?cls(a,a+tw,yy-5):cls,'start')}</g>`}}return''};
@@ -89,8 +89,9 @@ function life(){
       s+=`<g>${both}</g><g class="night" clip-path="url(#gnd)">${both}</g>${S?`<path class="rim" d="${g_}"/>`:''}<g class="draw"><path class="line life ${w0.on?'yours':''}" d="${pathOf(Y)}"/></g>`+(S?`<g class="night" clip-path="url(#gnd)"><path class="line life yours" d="${pathOf(Y)}"/></g>`:'');
       const cw=ph?7:7.4;
       if(lvl){let g='';const X0=d.first<P[0].t?-1:x(i0);for(const t of['Its price was first this high on ','first this high on ','first on '].slice(ph?1:0).map(q=>q+day(d.first,{y:1}))){const tw=t.length*cw,a=X0-tw-10;if(X0>0&&a>6&&free(a,a+tw,yl-9,yl+9,true)){boxes.push([a,a+tw,yl-9,yl+9]);g=`<g class="${inDark(a,a+tw,yl)?'night':''}">${T(a,yl+5,t,'nm','start',halo)}</g>`}else g=put_(t,'nm',tw,(a,b,off)=>off>-10&&off<20?yl+off+1:null);if(g)break}txt+=g}
-      if(E.length&&end.e!=null){const t='200-day average '+ev(end.e);txt+=put_(t,onFill,t.length*(cw-.4),along(E),true)}
-      if(F.length){const t='50-day average '+inr(end.f);txt+=put_(t,'nm',t.length*cw,along(F),true)}
+      if(E.length&&end.e!=null){const t='200-day average '+ev(end.e);const on=along(E),off_=(a,b,o)=>{const q=on(a,b,o);return q!=null&&lvl&&Math.abs(q-5-yl)<10?null:q};      /* never on the level's line */
+        txt+=put_(t,onFill,t.length*(cw-.4),off_,true)||put_(t,onFill,t.length*(cw-.4),on,true)}
+      if(F.length){const t='50-day average '+inr(end.f),on=along(F);txt+=put_(t,'nm',t.length*cw,(a,b,o)=>{const q=on(a,b,o);return q!=null&&lvl&&Math.abs(q-5-yl)<10?null:q},true)||put_(t,'nm',t.length*cw,on,true)}
       /* years or months along the foot */
       let foot='',lx=-99;const yr=(dt(end.t)-dt(P[0].t))/864e5>800,ys=yr?P.map((p,i)=>i).filter(i=>i&&P[i].t.slice(0,4)!==P[i-1].t.slice(0,4)):[],each=Math.max(1,Math.ceil((ph?49:56)/Math.min(...ys.slice(1).map((i,k)=>x(i)-x(ys[k])),999)));P.forEach((p,i)=>{const k=yr?p.t.slice(0,4):p.t.slice(0,7),q=i?(yr?P[i-1].t.slice(0,4):P[i-1].t.slice(0,7)):k;if(k!==q){foot+=VL(x(i),bot,bot+5,'stroke:var(--ink2);stroke-width:1');const t=yr?k:S3(k+'-01')+(k.endsWith('-01')&&!ph?' '+k.slice(0,4):'');if((yr?ys.indexOf(i)%each===0:x(i)-lx>(ph?42:64))&&x(i)<w-40){foot+=T(Math.max(x(i),x(i)<34?8:0),h-10,t,k.endsWith('-01')&&!yr?'n':'',x(i)<34?'start':'middle');lx=x(i)}}});
       foot+=H(0,Rr,bot,'base');P.forEach((p,i)=>{if(res.has(p.t))foot+=rc(x(i)-2,bot-12,4,12,'due')});
@@ -465,6 +466,8 @@ function render(){
   $('#byset').hidden=!d.y.length;if(!d.y.length)by='q';
   $('#backfold').hidden=!w.back;$('#rdfold').hidden=!d.q.length;$('#c-rd').hidden=!d.rd.length;$('#rocfold').hidden=!w.roc;
   for(const [k,v] of [['agres',w.res],['agwhat',w.agwhat],['agcash',w.agcash],['agown',w.agown],['checks',w.checks]])put(k,v||'We do not have it');
+  /* a check that failed is not left behind a closed fold */
+  $('#ages').open=!!w.amiss;
   /* how far back: only what the share has */
   const age=(dt(AS_OF)-dt(d.d0||AS_OF))/864e5;$$('[name=span]').forEach(r=>{const v=r.value;r.parentElement.hidden=v!=='all'&&+v>age-20});if(span!=='all'&&+span>age-20)span='all';$$('[name=span]').forEach(r=>r.checked=r.value===span);
   /* without the picture of ₹100 the second question begins in the light */
