@@ -144,3 +144,11 @@ def test_the_page_holds_no_figure_of_the_drawing_and_says_what_is_missing():
     page = json.loads((PAGE / "page.json").read_text(encoding="utf-8"))
     assert page["title"] == "Screener" and page["asks"] == []
     assert not re.search(r"buy now|should buy|recommend", JS, re.I)
+
+
+def test_a_share_that_left_the_list_is_counted_where_it_is_now():
+    """Without it "On the list" shows nine of twenty and nobody says where the others are."""
+    y = lambda codes, held: NS(system="x", ranking=pd.DataFrame({"Symbol": codes}), book=pd.DataFrame({"Symbol": held}))  # noqa: E731
+    have = {"total_market": y(["A", "B"], ["A"]), "nifty_1000": y(["A", "B", "C"], ["B", "C"]), "smaller_companies": y(["D", "E"], ["D", "C", "Z", "B"])}
+    assert screener.moved_away(have) == {"small": {"tm": 1, "n1000": 1, "": 1}}
+    assert "+AWAY()+LEFT()" in JS and "M.sold" in JS

@@ -76,6 +76,19 @@ def book_of(y: systems.System) -> pd.DataFrame | None:
         return None
 
 
+def moved_away(have: dict[str, systems.System]) -> dict[str, dict[str, int]]:
+    """{list: {the list it is on now, "" for none: how many}}: shares a list's rule still holds that have left the list. No row of the page shows
+    them there, so without this the count of its shares does not add up."""
+    on = {k: set(y.ranking["Symbol"]) for k, y in have.items()}
+    out: dict[str, dict[str, int]] = {}
+    for k, y in have.items():
+        book = book_of(y)
+        for s in [] if book is None else sorted(set(book["Symbol"]) - on[k]):
+            now = next((SHORT[o] for o in have if s in on[o]), "")
+            out.setdefault(SHORT[k], {})[now] = out.get(SHORT[k], {}).get(now, 0) + 1
+    return out
+
+
 def in_order(y: systems.System) -> list[list]:
     """[code, place, place a month ago, three months ago, place among those that pass, on the list, score, on the list since] in the order of the places."""
     from src.engine.exit_watch import qualified_ranks
@@ -381,6 +394,7 @@ def make(site: Any, first: bool = False) -> dict:
     terms = {SHORT[k]: by_month(y) for k, y in have.items()}
     eight = pd.Series([row[s]["q8"] for s in main], dtype=float).dropna()
     check, fill = (pd.Timestamp(d) for d in next_rebalance(day))
+    sold = fill
     decided = check == day                      # the check was made at these very closes: the next one is a month on
     if decided:
         check = pd.Timestamp(next_rebalance(fill + pd.Timedelta(days=1))[0])
@@ -397,7 +411,7 @@ def make(site: Any, first: bool = False) -> dict:
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
         "small": made, "madeon": made["on"], "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
-        "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "part": int(first),
+        "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "away": moved_away(have), "sold": iso(sold), "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]
     each: dict[str, Any] = {s: [b[f] for f in card] for s, b in row.items()}

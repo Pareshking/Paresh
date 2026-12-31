@@ -220,10 +220,13 @@ const AGO=()=>{const m=monthAgo();if(!m)return'';const {n,still}=m,of=L.k==='tm'
   return n===0?` A month ago no share${of} fitted this.`:n===1?` A month ago one share${of} fitted this; it ${still?'still does':'no longer does'}.`:` A month ago ${nk(n)} shares${of} fitted this; ${still===n?'all of them still do':still?`${nk(still)}${n380.matches||barQ.matches&&!roomQ.matches?'':' of them'} still ${pl(still,'does','do')}`:'none of them still does'}.${u?` Usually ${u} of 100.`:''}`};
 /* a wish that leaves out a part of the list says so, and offers it (strategist) */
 const LEFT=()=>L.k==='n1000'&&has('size')&&!S.f.size.includes(SIZES[5])?` The 250 smallest of the Nifty 1000 have no size here and are left out. <button type="button" class="tx in" data-k="size" data-v="${SIZES[5]}">Add them</button>`:L.k==='n1000'&&(has('times')&&!S.f.times.includes('none'))?' The 250 outside the 750 have no times of profit here and are left out.':'';
+/* a share the rule holds may have left the list since: no row shows it, so a wish for the shares it holds says so, or the count does not add up */
+const AWAY=()=>{if(!has('held'))return'';const a=Object.entries(M.away[L.k]||{}),n=a.reduce((s,q)=>s+q[1],0);if(!n)return'';const to=a.length===1&&{tm:'Total Market',n1000:'the Nifty 1000',small:'the smaller companies'}[a[0][0]];
+  return` The rule holds ${num(n)} more: ${pl(n,'it','they')} moved ${to?'to '+to:'off this list'} and ${pl(n,'is','are')} sold on ${longDay(M.sold)}.`};
 function lineUnder(){
   const on750=L.k==='tm'?'':' Counted on the 750.',next=ST?`<a href="#f-worth">Of the strongest 100, ${ST.rose[0]} in 100 rose the next month; of all, ${ST.rose[1]}.</a>${on750}`:'',nr=NEAR();
   const g=wished()&&GAINS()?`Chosen for gains already made. ${next}`:S.f.fresh?.[0]==='high'?`Chosen for gains already made. <a href="#f-highs">After a new high the difference is too small to tell</a>${L.k==='tm'?'.':' (counted on the 750).'}`:wished()&&nr?`Chosen for gains already made: ${nr[1]}, ${rose6(L.rows.filter(r=>ok(r,nr[0],S.f[nr[0]])))} in 100 rose in six months; of all, ${rose6(L.rows)}.`:RISE()?`In the order of gains already made. ${S.w?'':next}`:'';
-  let w=(S.w?`Your own order: 1, 3, 6, 9 and 12 months count ${orList(S.w)}. <button type="button" class="tx in" data-do="site">Back to the site’s own</button>`:g),W=(cost,ago)=>w+(wished()?(cost?COST():'')+(ago?AGO():'')+LEFT():'');
+  let w=(S.w?`Your own order: 1, 3, 6, 9 and 12 months count ${orList(S.w)}. <button type="button" class="tx in" data-do="site">Back to the site’s own</button>`:g),W=(cost,ago)=>w+(wished()?(cost?COST():'')+(ago?AGO():'')+AWAY()+LEFT():'');
   /* below the width of the bar it stands under the chips of the wish: so the chip just touched keeps its place */
   const u=$('#under1'),up=barQ.matches?$('#h1'):$('#chosen');if(up.nextElementSibling!==u)up.after(u);
   const lines=()=>Math.round(u.scrollHeight/parseFloat(getComputedStyle(u).lineHeight));
