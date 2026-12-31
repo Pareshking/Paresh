@@ -59,7 +59,7 @@ def test_the_table_makes_no_claim_about_who_is_ahead():
 
 def test_every_shadow_is_named_whatever_its_ledger_holds():
     """None drops off the page: before this table all of them were on one line."""
-    text = _text(pp.shadow_table(*pp._shadows()))
+    text = _text(pp.shadow_table(*pp.shadows()))
     for book in SHADOWS.values():
         assert book.name.replace(" (shadow)", "") in text, book.name
     none_yet = _text(pp.shadow_table([], ["Skip 5 days (from Dec 2026)"]))
@@ -67,7 +67,7 @@ def test_every_shadow_is_named_whatever_its_ledger_holds():
 
 
 def test_the_live_november_row_reads_the_two_ledgers():
-    rows, _ = pp._shadows()
+    rows, _ = pp.shadows()
     rec = next(r for r in rows if r[0] == "Recommendation")
     assert rec[3] == "Nov 2026"
     if rec[2] == 1:                                   # until December is frozen: +4.88% against +8.47%
