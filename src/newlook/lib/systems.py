@@ -29,6 +29,7 @@ class System:
     deep: pd.DataFrame                      # the closes the book and its record read (deep_adj_close)
     volume: pd.DataFrame | None
     benchmark: pd.Series | None             # the Nifty 500 the record is kept against
+    prices: pd.DataFrame | None = None      # the closes the ranking reads: `deep` with NSE's own closes in its gaps (adj_close)
 
     @cached_property
     def as_of(self) -> pd.Timestamp:
@@ -155,7 +156,7 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
         caps = pd.concat([caps, extra.system_market_caps(more)]) if more else caps
         engine = pipeline.build_engine(prices, close, close, close, frames.volume, members, caps, corporate_actions=applied)
         ranking = pipeline.rank_with_weights(engine, weights, members, caps, close)[1]
-    return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark)
+    return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark, prices)
 
 
 def all_of(site: Any, *names: str) -> dict[str, System | None]:
@@ -170,7 +171,7 @@ def all_of(site: Any, *names: str) -> dict[str, System | None]:
     out: dict[str, System | None] = {}
     for name, system in ((n, LISTS[n]) for n in names or LISTS):
         if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
-            out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark)
+            out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
             continue
         try:
             out[name] = load(system, benchmark)

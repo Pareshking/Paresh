@@ -127,7 +127,7 @@ def mount(page: str | pages.Page, data: dict, *, kind: str = "figures", busy: st
     page = pages.built()[page] if isinstance(page, str) else page
     version, packed = _pack(data)
     head = {"v": version, "as_of": str(data.get("as_of") or "")}
-    if not page.asks:           # a page whose figures hang on the address would show another share's
+    if not page.asks and "_own" not in data:        # figures that hang on the address, or were made for one visitor, are nobody else's
         _GOOD[page.name] = (packed, head)
     if version != shown:
         _figures(page, {**head, "busy": busy} if busy else head, packed, kind)
