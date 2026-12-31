@@ -71,6 +71,10 @@ RUNNING_PEAKS_ALLOWED = {
         "listing state: gaps are counted only after a stock's first print",
     ("src/engine/momentum.py", "too_new_to_rank", "adj_close.notna().cummax"):
         "listing state: rows since the first price (S215)",
+    ("src/engine/rule_past.py", "longest_by_weeks", "lead.cummax"):
+        "the best lead so far marks where a wait begins and ends; how deep it went is taken from that lead (S389)",
+    ("src/engine/rule_past.py", "recovered", "index.cummax"):
+        "the days that share one high of the index, to find the day it was passed (S389)",
     ("src/engine/reconcile.py", "reconcile", "ss_adj.reindex(index).notna().cummax"):
         "listing state: the sessions after SS's first close",
     ("src/newlook/lib/sector_counts.py", "Moves.__init__", "np.maximum.accumulate"):

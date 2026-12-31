@@ -8,6 +8,8 @@ from scripts import build_price_limits as job
 from src.loaders import share_counts as sc
 from src.newlook.lib import price_to_profit, shares
 
+pytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py
+
 T = pd.Timestamp
 
 

@@ -8,6 +8,8 @@ import pytest
 from scripts import build_other_prices as job
 from src.loaders import other_prices as op
 
+pytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py
+
 T = pd.Timestamp
 
 
