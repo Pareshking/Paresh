@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
@@ -120,11 +119,11 @@ def why_leaves(row: pd.Series, off: str | None, rules) -> str:
         return LEFT_LIST
     if "close" in str(row.get("why")):
         return "no close on the day of the check"
+    if not bool(row.get("EMA ok", True)):
+        return f"below both its averages, of {rules.exit_ema} and 50 days"
     line, high = round((1 - rules.high_pct) * 100), row.get("vs 52W high %")
     if not bool(row.get("High ok", True)) and pd.notna(high):
         return f"{abs(number(high, 1 if abs(high) >= line + .05 else 2))}% below its one-year high"
-    if not bool(row.get("EMA ok", True)):
-        return f"below both its averages, of {rules.exit_ema} and 50 days"
     place = row.get("Qualified rank")
     return f"place {int(place)}, past the {rules.buffer_n}th" if pd.notna(place) and int(place) > rules.buffer_n else str(row.get("why") or "past a line")
 
@@ -136,7 +135,7 @@ def changed(now: pd.Series, after: pd.Series) -> list[list]:
     return [[k, number(r["a"]), number(r["b"])] for k, r in both.assign(m=(both["b"] - both["a"]).abs()).sort_values("m", ascending=False).iterrows()]
 
 
-def one_list(y: System, market: pd.Series, sessions: pd.DatetimeIndex) -> dict:
+def one_list(y: System, market: pd.Series) -> dict:
     from src.engine.dashboard_insights import on_or_before, trail_dates
     from src.engine.exit_watch import qualified_ranks
     from src.engine.rank_history import snapshots
@@ -221,7 +220,11 @@ def make(site: Any) -> dict:
 
     read = systems.all_of(site)
     tm = read["total_market"]
-    day = tm.as_of
+    there = [y for y in read.values() if y is not None]
+    if not there:
+        raise ValueError("no list could be read")
+    lead = tm or there[0]
+    day = lead.as_of
     held = frames()
     if held is None:
         raise ValueError("the index closes could not be read")
@@ -233,20 +236,20 @@ def make(site: Any) -> dict:
             lists[k] = None
             continue
         try:
-            lists[k] = one_list(y, market, tm.series.equity.index)
+            lists[k] = one_list(y, market)
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
     if all(v is None for v in lists.values()):
         raise ValueError("no list could be planned")
-    ranked = pd.concat([y.ranking for y in read.values() if y is not None]).drop_duplicates("Symbol")
+    ranked = pd.concat([y.ranking for y in there]).drop_duplicates("Symbol")
     book, known = listed.Listed(ranked.set_index("Symbol")["Company Name"], day), {}
 
     def full(s: str) -> str:
         if s not in known:
             known[s] = book.name(s)
         return known[s]
-    every = everyone(tm, full)
+    every = everyone(tm, full) if tm is not None else []
     seen: set[str] = set()
     for v in (v for v in lists.values() if v and "state" in v):
         seen |= {x["s"] for g in ("stay", "out", "come", "wait") for x in v[g]} | {x[0] for g in ("climbed", "fell", "able") for x in v[g]}
@@ -254,5 +257,5 @@ def make(site: Any) -> dict:
         seen |= {x[0] for g in ("left", "came") for x in (v["since"] or {}).get(g, [])}
     named = {s: full(s) for s in seen}
     short = names.shorts(named)
-    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
+    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "all": every, "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

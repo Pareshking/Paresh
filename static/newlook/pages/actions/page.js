@@ -7,7 +7,7 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),ago=v
 const ALL=new Map(F.all.map(r=>[r[0],{s:r[0],c:r[1],r:r[2],f:r[3],b:r[4]==null?null:Math.max(0,-r[4])}]));
 const fn=c=>F.names[c]?.[0]||ALL.get(c)?.c||c,brief=c=>F.names[c]?.[1]||fn(c).split(' ')[0],nm=c=>{const w=fn(c).split(' ');let t=w[0];for(let i=1;i<w.length&&(t+' '+w[i]).length<=15;i++)t+=' '+w[i];t=t.replace(/ (&|and|of|the)$/i,'');return t.length>brief(c).length?t:brief(c)};/* fn: the whole name; nm: as many of its words as a picture has room for */
 const sp=(v,d=1)=>{const t=Math.abs(v).toFixed(d);return+t?(v>0?'+':'−')+t:'0'};
-const rs=v=>'₹'+Math.round(v).toLocaleString('en-IN'),px=v=>v==null?NA:inIN(v,2),lakh=v=>v>=1e7?'₹'+(v/1e7).toLocaleString('en-IN')+' Cr':'₹'+v/1e5+' lakh';
+const rs=v=>'₹'+Math.round(v).toLocaleString('en-IN'),px=v=>v==null?NA:inIN(v,2),lakh=v=>v>=1e7?'₹'+ +(v/1e7).toFixed(2)+' Cr':'₹'+ +(v/1e5).toFixed(v<1e6?1:0)+' lakh';
 /* limited trading is not held yet: F.limited, when it comes, is {symbol: since} */
 const lim=c=>F.limited?.[c]?'trading limited since '+day(F.limited[c]):'';
 /* the trading days after a up to and with b */
@@ -173,7 +173,7 @@ function room(){
 }
 
 /* ---------- 3. the orders, for the list's own size or any sum: whole shares, at the closes of the page ---------- */
-let SUM=null;const SUMS=()=>[[Math.round(L.value||0),'Its own '+lakh(Math.round((L.value||0)/1e4)*1e4)],...[1e5,2e5,5e5,1e6,25e5].map(v=>[v,lakh(v)])];
+let SUM=null;const SUMS=()=>[[Math.round(L.value||0),'Its own '+lakh(L.value||0)],...[1e5,2e5,5e5,1e6,25e5].map(v=>[v,lakh(v)])];
 /* the list's own size has the very counts of the site's plan; any other sum the same parts of it */
 const orders=s=>{const own=s===Math.round(L.value||0),n=r=>own&&r.n0!=null?r.n0:r.k>0&&r.w!=null?Math.floor(s*r.w/100/r.k):0,o=CHANGE.out.map(r=>({...r,n:n(r)})),q=CHANGE.come.map(r=>({...r,n:n(r)})),freed=CHANGE.out.reduce((a,r)=>a+(r.w||0),0)/100*s;return{freed,each:q.length?Math.max(...q.map(r=>r.w))/100*s:0,o,q}};
 /* "5 lakh", "2.5 crore", "₹ 5,00,000": what a reader types; null when it is no sum */
@@ -223,7 +223,7 @@ const KEY='mt_holdings_v1',KEYQ='mt_holdings_count_v1',KEYS='mt_holdings_shared'
 const U750=[...ALL.values()],known=s=>ALL.has(s),clean=s=>s.toUpperCase().replace(/\b(LTD|LIMITED)\b\.?/g,'').replace(/[^A-Z0-9&]+/g,' ').trim();
 const parts=t=>t.replace(/(\d),(?=\d{2,3}(?!\d))/g,'$1').split(/[\n,;]+/).map(p=>p.trim()).filter(Boolean)/* a comma between digits belongs to the number: 1,200 */;
 /* a share is taken only by its symbol, its whole name, or the short name this page prints when only one of the 750 begins so. Anything else is not saved, with what it may have meant: Raymond is not Raymond Lifestyle */
-const starts=c=>U750.filter(u=>(clean(u.c)+' ').startsWith(c+' ')||c.length>3&&clean(u.c).startsWith(c)),short=u=>u.c,find=t=>{const a=t.toUpperCase().trim(),c=clean(t),same=U750.filter(u=>clean(u.c)===c),u=ALL.get(a)||(same.length===1?same[0]:null);if(u)return{u};if(c.length<2)return{like:[]};const like=starts(c);return like.length===1&&clean(nm(like[0].s))===c?{u:like[0]}:{like}};
+const starts=c=>U750.filter(u=>(clean(u.c)+' ').startsWith(c+' ')||c.length>3&&clean(u.c).startsWith(c)),short=u=>u.c,find=t=>{const a=t.toUpperCase().trim(),c=clean(t),same=U750.filter(u=>clean(u.c)===c),u=ALL.get(a)||(same.length===1?same[0]:null);if(u)return{u};if(c.length<2)return{like:[]};const like=starts(c);const k=like.length===1&&F.names[like[0].s];return k&&[k[1],nm(like[0].s)].some(n=>clean(n)===c)&&!Object.values(F.names).some(n=>clean(n[0])===c)?{u:like[0]}:{like}};
 function read(text){const ok=[],bad=[];parts(text).forEach(p=>{const m=/^(.*?)(?:\s*@\s*₹?\s*([\d.]+))?$/.exec(p);let t=m[1].trim(),price=m[2]?+m[2]:null,q=null;const k=/^(.*?\D)[\s:x*]+(\d+)$/.exec(t);if(k&&!known(t.toUpperCase())){t=k[1].trim();q=+k[2]}
   const f=find(t);if(f.u){const o=ok.find(o=>o.s===f.u.s);if(!o)ok.push({s:f.u.s,q,price});else bad.push([p,`${f.u.s} stands in the list twice; the first line counts`])}else if(f.like.length===1)bad.push([p,`not among the 750; ${short(f.like[0])} is ${f.like[0].s}`]);else if(f.like.length)bad.push([p,`${num(f.like.length)} names begin so: ${f.like.slice(0,3).map(u=>u.s).join(', ')}`]);else if(/^[A-Z0-9&-]{2,}$/.test(t))ok.push({s:t,q,price});else bad.push([p,'no such name among the 750'])});return{ok:ok.slice(0,200),bad}}
 const keep=()=>{const was=new Set(mine);mine.clear();MINE.forEach(m=>{if(was.has(m.s)||known(m.s))mine.add(m.s)});keepMine(NOW);store.set(KEYS,'1');store.set(KEY,MINE.map(m=>m.price?m.s+'@'+m.price:m.s).join(','));store.set(KEYQ,MINE.filter(m=>m.q).map(m=>m.s+':'+m.q).join(','))};
@@ -305,7 +305,7 @@ function tables(){
   const b=$('#t-book');if(b)b.innerHTML=`<thead><tr><td></td><th scope="col">Now</th><th scope="col">After</th><th scope="col">Change, points</th></tr></thead><tbody>${[...L.book.sectors,...L.book.sizes.map(r=>[SIZE[r[0]]||r[0],r[1],r[2]])].map(r=>`<tr><th scope="row">${r[0]}</th><td>${un(r[1])}</td><td>${un(r[2])}</td><td>${sp(r[2]-r[1])}</td></tr>`).join('')}</tbody>`;
   $('#t-qual').innerHTML=`<thead><tr><td></td><th scope="col">${day(NOW)}</th><th scope="col">On the list</th></tr></thead><tbody>${L.able.map(r=>`<tr><th scope="row">${link(r[0])}</th><td>${nth(r[1])}</td><td>${r[2]?'yes':'no'}</td></tr>`).join('')}</tbody>`}
 $('#asof b').innerHTML=`${day(NOW,{wd:1})}<span class="wide"> ${NOW.slice(0,4)}</span>`;
-const foot=()=>{const k=Object.keys(L.old||{}).length,R=[['Prices, places, the lines',`Close of ${long(NOW)} ${NOW.slice(0,4)}`],...(L.state?[['Shares ranked',`${L.ranked.toLocaleString('en-IN')}; ${L.gaps?num(L.gaps)+' with a price gap':'no price gap'}, ${k?num(k)+' of those named here on an older close':'none of those named here on an older close'}${L.young?`, ${num(L.young)} with a short history`:''}`],['Earlier places',`Closes of ${and(L.days.map(d=>longDay(d)).reverse())}`],...(EARLY&&L.evenings.length?[['Earlier evenings','Worked out tonight from their closes; no evening’s plan is kept']]:[])]:[])];
+const foot=()=>{const k=Object.keys(L?.old||{}).length,R=[['Prices, places, the lines',`Close of ${long(NOW)} ${NOW.slice(0,4)}`],...(L?.state?[['Shares ranked',`${L.ranked.toLocaleString('en-IN')}; ${L.gaps?num(L.gaps)+' with a price gap':'no price gap'}, ${k?num(k)+' of those named here on an older close':'none of those named here on an older close'}${L.young?`, ${num(L.young)} with a short history`:''}`],['Earlier places',`Closes of ${and(L.days.map(d=>longDay(d)).reverse())}`],...(EARLY&&L.evenings.length?[['Earlier evenings','Worked out tonight from their closes; no evening’s plan is kept']]:[])]:[])];
   $('#ages summary span').textContent=`One date for the whole page: ${longDay(NOW)}.`;$('#ages .more').innerHTML=`<table class="tbl"><tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
   $('#kinds summary span').textContent='Orange: on the list. Blue: not on it.';$('#kinds .more').innerHTML='<ul class="marks"><li>Orange: a share of the list</li><li>Blue: a share that is not on it, or the market</li><li>Dashed: not decided, or a day still to come</li><li>⏸ A share without a price of this day; its last close counts</li></ul>'};
 
@@ -317,11 +317,13 @@ const nothing=()=>`<section id="tonight" class="zone z1 tab-a" aria-labelledby="
 let fold=()=>{};
 function show(v){take(v);SUM=L?.value?Math.round(L.value):1e6;const ok=!!L?.state;$('main').innerHTML=ok?front()+yoursPart()+movesPart()+lookPart():nothing();$('#stops').hidden=!ok;$$('input[name=list]').forEach(i=>i.checked=i.value===v);if(v==='tm')delete document.documentElement.dataset.list;else document.documentElement.dataset.list=v;document.title='Actions: '+LISTS[v][1];document.body.classList.toggle('few0',!TM);
   const t=$('#stops b');if(t)t.textContent=CHECK?'Orders':AFTER?'Done':'Plan';foot();if(!ok)return;part('#plan',planBox);part('#t-all',tables);part('#queue',queue);if(L.since)part('#since',since);part('#mine',own);fold=folds();fold();render();$('#twenty').addEventListener('toggle',()=>model())}
-const first=listAsked()||'tm';part('#none',load);show(first);header();holds('.bench,.ask,.orders');slimBar();tabs();
+const first=listAsked()||'tm';part('#none',load);show(first);header();holds('.bench,.ask,.orders');slimBar();
+/* the tabs follow the parts that stand on the page: anew for each list */
+const follow=()=>{if(L?.state)tabs()};follow();
 /* how much of the bar stays on the phone's screen: the answer to a touch stands under it */
 {const h=()=>$('main').style.setProperty('--slimh',Math.max(0,$('#bar').offsetHeight-$('#site').offsetHeight)+'px');QUEUE.do($('#bar'),()=>{h();new ResizeObserver(h).observe($('#bar'))})}
 phone.addEventListener('change',()=>{fold();render()});
-$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{show(i.value);scrollTo({top:0,behavior:'instant'})},'Now showing another list')));
+$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{show(i.value);follow();scrollTo({top:0,behavior:'instant'})},'Now showing another list')));
 /* a link to a fold opens it, on the page and from outside */
 const goTo=h=>{const t=h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));if(!t)return;for(let d=t.matches('details')?t:t.closest('details');d;d=d.parentElement.closest('details'))d.open=true};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)goTo(a.hash)});goTo(location.hash);
