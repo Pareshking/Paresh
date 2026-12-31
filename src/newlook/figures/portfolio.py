@@ -310,10 +310,10 @@ def make(site: Any) -> dict:
     more = record_sector_map(list(points.columns.union(points_old.columns)), tm.system)
     sector = lambda s: industry.get(s) or names.sector(more.get(s))  # noqa: E731
     on = set(tm.book["Symbol"])
-    each = lambda p: [[s, sector(s), number(v, 4), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
+    each = lambda p: [[s, sector(s), number(v, 6), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
     own = float(live[-1][1]) - 100
     out["who"] = {"shares": each(points), "costs": number(-fee, 4), "own": number(own, 4), "rest": number(own - float(points.iloc[-1].sum()) + fee, 4),
-                  "to": gap, "part": {s: number(v, 4) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
+                  "to": gap, "part": {s: number(v, 6) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
     out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if old else None
     held, out["placedays"] = holdings(tm, px, start, sessions, history)
     meta = tm.record["live_meta"]

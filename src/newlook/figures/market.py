@@ -315,7 +315,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # how many shares rise
     b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
-    line = lambda f, i, cut: [[iso(d), number(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
+    line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
         "to": iso(b_tm.index[-1]) if len(b_tm) else None, "market": line(b_tm, market, b_tm.index[b_tm.index >= day - pd.DateOffset(months=36, days=7)]), "broad": line(b_500, broad, wide),

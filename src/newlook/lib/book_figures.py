@@ -41,11 +41,11 @@ def to_show(v, digits: int = 2) -> float | None:
     only shown; a figure the page counts with needs more. 0: whole crores the page shows in hundreds or in lakh crores."""
     if v is None or pd.isna(v) or not np.isfinite(v):
         return None
-    v = float(v)
+    v = float(v) + 1e-9 * (1 if v >= 0 else -1)
     r = round(v, digits) + 0.0
     if not (repr(r) if digits else repr(r)[:-2].rstrip("0")).endswith("5"):
         return r
-    return round(r + (1 if v > r or (v == r and v > 0) else -1) * 10.0 ** -(digits + 2), digits + 2)
+    return round(r + (1 if v > r else -1) * 10.0 ** -(digits + 2), digits + 2)
 
 
 def iso(day) -> str | None:

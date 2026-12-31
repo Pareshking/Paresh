@@ -57,6 +57,13 @@ def test_the_figures_that_read_wrong_on_31_december():
     assert whole(round(9.4619, 1)) == 10 and whole(to_show(9.4619, 1)) == 9 and fixed(to_show(9.4619, 1), 1) == Decimal("9.5")                    # the fall of 150 middle-sized companies
 
 
+def test_a_figure_that_ends_in_a_five_by_itself_goes_away_from_nought():
+    """The exchange gives its price to profit with two decimals: 20.65 is 20.7, as on paper (a browser alone says 20.6)."""
+    for v in (20.65, 22.25, 13.35, -20.65, -22.25, .05, -.05):
+        up = Decimal(repr(v)).quantize(Decimal("0.1"), ROUND_HALF_UP)
+        assert fixed(number(v, 4), 1) == fixed(to_show(v), 1) == fixed(to_show(v, 1), 1) == fixed(number(v), 1) == up
+
+
 def test_no_figure_and_nought():
     for f in (lambda v: number(v, 4), to_show, lambda v: to_show(v, 1), lambda v: to_show(v, 0)):
         assert f(None) is None and f(float("nan")) is None and f(float("inf")) is None
