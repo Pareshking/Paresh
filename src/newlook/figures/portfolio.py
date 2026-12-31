@@ -9,6 +9,7 @@ Not here yet, and why: NOT_HELD. The page says so in the place of each.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import pandas as pd
@@ -101,6 +102,19 @@ def restated(y: System) -> dict:
     return {"prices": len(t), "restated": int(sum(s in last.index and last[s] > pd.Timestamp(d) for s, d in zip(t["Symbol"], t["Period Start"])))}
 
 
+def made(y: System, rows: list[dict]) -> list[list]:
+    """[month, kind, ranked at the close of, recorded on, the list in two decimals, bought at the close of] of every month."""
+    from src.engine.rebalance_calendar import fill_book
+    fills = {str(pd.Period(fill_book(d), "M")): pd.Timestamp(d) for d, _ in bf.periods(y)}
+    days = y.deep.index
+    out = []
+    for r in rows:
+        d = fills.get(r["m"])
+        ranked = days[days < d][-1] if d is not None and (days < d).any() else None
+        out.append([r["m"], r["k"], iso(ranked), iso(r["on"]), number(r["a"], 2), iso(d)])
+    return out
+
+
 def rebuilt(y: System, rows: list[dict]) -> list[list]:
     """[month, how far today's own count of it lies from what the record holds, in points] of every recorded or worked-out month."""
     curve = y.record["equity_curve"]
@@ -120,7 +134,7 @@ def size_groups(symbols, day, history: dict) -> dict[str, str]:
     return {s: next((n for n, m in inside if s in m), bf.SMALLER) for s in symbols}
 
 
-def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.DatetimeIndex, history: dict, full: dict, short: dict) -> tuple[list[dict], list]:
+def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.DatetimeIndex, history: dict) -> tuple[list[dict], list]:
     """The shares held, the one held longest first."""
     t, seen = y.series.table, y.assessed.set_index("Symbol")
     days, trail = dashboard.places(y)
@@ -137,7 +151,7 @@ def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.Date
         high, avg = a.get("vs 52W high %"), a.get("EMA %")
         early = bought <= start < y.as_of and start > record.begun(y)
         out.append({
-            "s": s, "n": full(s), "z": short.get(s, full(s)), "i": names.sector(a.get("Industry") if isinstance(a.get("Industry"), str) else r.get("Sector / Industry")), "d": iso(bought),
+            "s": s, "i": names.sector(a.get("Industry") if isinstance(a.get("Industry"), str) else r.get("Sector / Industry")), "d": iso(bought),
             "p": number(r["Entry Price"], 2), "c": number(r["Current Price"], 2), "g": number(r["Return since Entry %"]), "w": number(r["Weight %"]),
             "a": number((own[:start].iloc[-1] / r["Entry Price"] - 1) * 100) if early else None,
             "b": number((r["Current Price"] / own[:start].iloc[-1] - 1) * 100) if early else None,
@@ -210,7 +224,7 @@ def together(px: pd.DataFrame, prices: pd.DataFrame, members: set, syms: list[st
 
 # ── the two young lists ───────────────────────────────────────────────────────
 
-def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume, full) -> dict:
+def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
     start = bf.live_start(y)[0]
     rows = record.months(y, index, mom, n500)
     px = record.frame(y)
@@ -223,7 +237,7 @@ def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Se
         raw = y.series.marks if y.series.marks is not None and s in y.series.marks else y.deep
         last = raw[s].last_valid_index() if s in raw else None
         high = seen["vs 52W high %"].get(s) if s in seen.index else None
-        held.append({"s": s, "n": full(s), "w": number(w[s] / w.sum() * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
+        held.append({"s": s, "w": number(w[s] / w.sum() * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
                      "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
@@ -269,7 +283,8 @@ def make(site: Any) -> dict:
         if s not in known:
             known[s] = book.name(s)
         return known[s]
-    out: dict[str, Any] = {"as_of": iso(day), "check": [iso(d) for d in next_rebalance(day)], "rules": {
+    check, fill = next_rebalance(day)
+    out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):
@@ -286,7 +301,7 @@ def make(site: Any) -> dict:
     gap = max(((r[2] or r[1]) - r[1], r[0]) for r in live)[1]
     out.update(start=iso(start), first=iso(first), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
                months=record.shown(rows), quarters=record.quarters(rows), starts=record.starts(tm, market, start),
-               made=[[r["m"], r["k"], iso(r["from"]) if r is rows[0] else None, iso(r["on"]), number(r["a"], 2)] for r in rows],
+               made=made(tm, rows),
                falls={"live": fell, "old": fell_old}, worst={"live": record.worst(tm, market, start, day), "old": record.worst(tm, market, first, start) if old else None},
                last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))
 
@@ -297,18 +312,16 @@ def make(site: Any) -> dict:
     more = record_sector_map(list(points.columns.union(points_old.columns)), tm.system)
     sector = lambda s: industry.get(s) or names.sector(more.get(s))  # noqa: E731
     on = set(tm.book["Symbol"])
-    each = lambda p: [[s, full(s), sector(s), number(v, 3), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
+    each = lambda p: [[s, sector(s), number(v, 3), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
     own = float(live[-1][1]) - 100
     out["who"] = {"shares": each(points), "costs": number(-fee, 2), "own": number(own, 2), "rest": number(own - float(points.iloc[-1].sum()) + fee, 2),
                   "to": gap, "part": {s: number(v, 3) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
     out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 2)} if old else None
-    held, out["placedays"] = holdings(tm, px, start, sessions, history, full, {})
-    short = names.shorts({h["s"]: h["n"] for h in held} | {s: full(s) for s in points})
-    for h in held:
-        h["z"] = short[h["s"]]
+    held, out["placedays"] = holdings(tm, px, start, sessions, history)
     meta = tm.record["live_meta"]
     out.update(held=held, fill=iso(meta["fill_date"]), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
-               "gain": number(sum(h["k"] or 0 for h in held), 0)}, short={s: short[s] for s in points if s not in on})
+               "gain": number(sum(h["k"] or 0 for h in held), 0)},
+               plan={"out": list(tm.plan.sells), "in": list(tm.plan.buys)})
     pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
     lists = {k: y for k, y in read.items() if y is not None and y.as_of == day}
     prices = former_members.with_former_members(dashboard._wide(lists), history)      # those that left the 750 since the day a count begins are in it
@@ -344,8 +357,10 @@ def make(site: Any) -> dict:
         out["fall"], out["together"] = None, together(px, prices, pool(day), [h["s"] for h in held], None, None)
 
     # its trades, and how much money it could carry
-    out["trades"] = record.trades(tm, full, start, sessions)
+    out["trades"] = record.trades(tm, start, sessions)
     out["lists"] = record.lists(tm, start)
+    out["lines"] = [[iso(r["Period Start"]), r["Symbol"], re.sub(r"[^A-Za-z]*\(.*|[^A-Za-z]", "", str(r["Action"])).capitalize(), number(r["Price"], 2),
+                     number(r["Weight %"], 2), str(r["Reason / Signal"])] for r in tm.record["tradebook"].to_dict("records")]
     volume = {k: dashboard._volume(y, {n: z for n, z in read.items() if z is not None}) for k, y in read.items() if y is not None}
     now = tm.series.table.set_index("Symbol")["Weight %"]
     traded = {k: bf.traded_a_day(list(now.index), px, volume["total_market"], k) for k in (20, 60)}
@@ -366,8 +381,12 @@ def make(site: Any) -> dict:
         fits = y is not None and y.as_of == day and len(y.book) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k], full) if fits else None
+        out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k]) if fits else None
     out["side"] = beside(read, day, market, out)
+    every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
+    short = names.shorts(every_name)
+    out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
+    out["rule"] = past_prices.rule_on_past_prices()
     return {"as_of": iso(day), "F": out}
 
 

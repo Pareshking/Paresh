@@ -214,8 +214,8 @@ def because(reason: str) -> str:
     return "left the companies it chooses from" if re.search(r"universe|index|member|list", reason, re.I) else reason
 
 
-def trades(y: System, name, live: pd.Timestamp, sessions: pd.DatetimeIndex) -> list[list]:
-    """[company, symbol, bought, sold or None, price paid, price sold or of today, change, trading days held, sold because, kind], the sold
+def trades(y: System, live: pd.Timestamp, sessions: pd.DatetimeIndex) -> list[list]:
+    """[symbol, bought, sold or None, price paid, price sold or of today, change, trading days held, sold because, kind], the sold
     ones first, by the day they were sold."""
     t = y.series.history.get("trades")
     out = []
@@ -224,9 +224,9 @@ def trades(y: System, name, live: pd.Timestamp, sessions: pd.DatetimeIndex) -> l
         b = None if open_ else pd.to_datetime(r["Exit Date"], format="mixed", errors="coerce")
         kind = "held" if open_ else OUT if b <= live else LIVE if a > live or a == live == begun(y) else "bought in a worked-out month, sold live"
         held = int(((sessions > a) & (sessions <= (y.as_of if open_ else b))).sum())
-        out.append([name(r["Symbol"]), r["Symbol"], iso(a), iso(b), number(r["Entry Price"], 2), number(r["Exit Price"], 2), number(r["Return %"] * 100), held,
+        out.append([r["Symbol"], iso(a), iso(b), number(r["Entry Price"], 2), number(r["Exit Price"], 2), number(r["Return %"] * 100), held,
                     "held" if open_ else because(str(r["Reason for Exit"])), kind])
-    return sorted(out, key=lambda r: (r[3] or "9999", r[2], r[0]))
+    return sorted(out, key=lambda r: (r[2] or "9999", r[1], r[0]))
 
 
 def lists(y: System, live: pd.Timestamp) -> list[list]:
