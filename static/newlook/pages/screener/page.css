@@ -232,3 +232,5 @@
 @media (min-width:75em) and (max-width:79.99em){#fb .ch{padding-inline:.5rem}}
 /* the narrowest phones: the head of the price in years of profit takes one line more, or it touches the head before it */
 @media (max-width:22.6em){.tb thead .ln3{display:block}}
+/* a list that cannot be read: its button stands, but cannot be chosen */
+.scr label.off{opacity:.45;pointer-events:none}
