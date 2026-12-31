@@ -132,3 +132,5 @@
 @media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
 /* on the phone what stands beside a name goes under it at the same edge when the line is full */
 @media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}
+/* on the narrowest phones a long remark beside a name may break */
+@media (max-width:22.4em){.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}
