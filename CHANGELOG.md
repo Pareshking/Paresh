@@ -14,6 +14,7 @@
   - Indices: the dividend yield is drawn with NSE's changes of count as breaks; the sizes are compared over the same years. Sectors: the first row's 12 months count the members of a year ago; the month table's last column is the 12-month lead, not the months added up.
   - Stock page: the ladder's labels stand in the order of its marks; 2.5 times no longer reads "almost tripled"; EPS has no growth per cent where the two quarters' share counts differ.
   - Stock page, Screener, Watchlist: the keep rule names all three parts. Watchlist: a share that fails a filter is sold only past one of the three lines. The counts under the lists give the shares scored on fewer than all five periods. Configuration: the set "Recommendation" is named "30 holdings". Data: a move is rounded once, from the next nightly check. Backtest: "What was tested" and the note under a run by the old rule name all three ways of selling.
+  - Actions: the first line says "they fill at the close" until the fill's prices are in, then "filled at" (S384).
 
 ## 2026-12-27
 - Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
