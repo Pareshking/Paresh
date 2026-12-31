@@ -11,6 +11,12 @@ def close(f,k=None):
 TM=close('total_market_daily.csv').close;N5=close('nifty500_nifty50_1999_on.csv').nifty500.dropna();MC=close('momentum_and_broad_indices.csv','microcap250').close
 v=pd.read_csv(os.path.join(D,'portfolios/detail/daily_value.csv'),parse_dates=['date']);v=v[v.portfolio=='total_market'].set_index('date').value_after_costs
 END,S30,J1='2026-12-24','2026-09-30','2026-01-01'
+# the live line, one for every page (S371, F5): each month as recorded, the Dashboard's own (facts_i.json, i_live). daily_value.csv charged the buying of 1 October differently and stood up to 0.33 off until 21 October
+LV=next(f for f in json.load(open(os.path.join(W,'fin_dashboard/facts/facts_i.json')))['facts'] if f['id']=='i_live')['series']['total_market'];LV=pd.DataFrame(LV['rows'],columns=LV['columns']);LV.date=pd.to_datetime(LV.date);LV=LV.set_index('date')
+assert list(LV.index)==list(v[S30:].index) and ((LV['index']/100-TM[LV.index]/TM[S30]).abs()<1e-6).all() and (LV.list/100-v[S30:]/v[S30]).abs().max()<.0035,LV
+print('live line: days that move by .05 or more',int((LV.list-v[S30:]/v[S30]*100).abs().ge(.05).sum()),'of',len(LV));v0=v.copy();v[S30:]=(v[S30]*LV.list/100).values
+# where both lines are the same but for the second decimal, a single day's change is taken from the unrounded one
+SAME=(LV.list-v0[S30:]/v0[S30]*100).abs()<.02;listed=lambda d:round(float(LV.list[d]),2);exact=lambda t:v0 if t in SAME.index and SAME[t] and SAME.shift(1,fill_value=True)[t] else v
 r=lambda s,a,b=END:(s[b]/s[a]-1)*100
 def q(x,p=1):
     y=np.floor(abs(x)*10**p+.5+1e-9)/10**p;return float(y if x>0 else -y) if y else 0.0
@@ -43,7 +49,9 @@ T='Nifty Total Market';M='Nifty Microcap 250'
 P=C['P1']['figures'];put(P,'live_index',q(r(TM,S30)),'since 30 September');put(P,'worked_out_index',q(r(TM,J1,S30)),'January to September')
 for n,a in(('worked_out_by_day',J1),('live_by_day',S30)):
     s=ser('P1',n);s['columns'][2]=T
-    for x in s['rows']:x[2]=round(TM[x[0]]/TM[a]*100,2)
+    for x in s['rows']:
+        x[2]=round(TM[x[0]]/TM[a]*100,4)
+        if a==S30:x[1]=listed(x[0])
 s=ser('P2','months_2026');C['P2']['series'].append(dict(copy.deepcopy(s),name='months_as_recorded_against_the_nifty_500'));s['columns'][2]=T
 for x in s['rows']:
     i=month(TM,x[0]);x[2]=q(i);x[3]=q(L[x[0]]-i)
@@ -86,16 +94,20 @@ C['P22']['figures']={x[0]:x[2:] for x in s['rows']}
 x=C['P23']['figures'];x['nifty_total_market']=6.6
 for n,a in(('january_to_september_by_day',J1),('live_by_day',S30)):
     s=ser('P24',n);s['columns'][2]=T
-    for x in s['rows']:x[2]=round(TM[x[0]]/TM[a]*100,2)
+    for x in s['rows']:
+        x[2]=round(TM[x[0]]/TM[a]*100,4)
+        if a==S30:x[1]=listed(x[0])
 C['P24']['figures']['worked_out'][1]=q(r(TM,J1,S30));C['P24']['figures']['live'][1]=q(r(TM,S30))
 for n,a in(('below_high_january_to_september',J1),('below_high_live',S30)):
-    s=ser('P26',n);s['columns'][2]=T+' %';b=TM[a:END];b=(b/b.cummax()-1)*100
-    for x in s['rows']:x[2]=round(b[x[0]],2)
+    s=ser('P26',n);s['columns'][2]=T+' %';b=TM[a:END];b=(b/b.cummax()-1)*100;u=v[a:END];u=(u/u.cummax()-1)*100
+    for x in s['rows']:
+        x[2]=round(b[x[0]],4)
+        if a==S30:x[1]=round(float(u[x[0]]),2)
 x=C['P26']['figures'];dT=TM.pct_change()*100;sd=lambda y:y.pct_change().dropna().std()
 x['live']['worst_day'][1]=q(dT['2026-10-15']);x['live']['worst_month'][1]=q(month(TM,'2026-10'));x['worked_out']['worst_day'][1]=q(dT['2026-02-01']);x['worked_out']['worst_month'][1]=q(month(TM,'2026-03'))
 w=e[:'2025-12-31'];x['swings_as_much_as_the_index']=[q(sd(v[a:b])/sd(TM.reindex(v[a:b].index))) for a,b in((S30,END),(J1,S30))]+[q(sd(w.record_rule)/sd(w.total_market))];print('swings',x['swings_as_much_as_the_index'])
-s=ser('P27','last_20_days');s['columns'][2]=T+' %';dv=v.pct_change()*100;dd=(dv-dT.reindex(v.index))
-for x in s['rows']:t=pd.Timestamp(x[0]);x[2]=round(dT[t],2);x[3]=round(dd[t],2)
+s=ser('P27','last_20_days');s['columns']=[s['columns'][0],s['columns'][1],T+' %',s['columns'][3],'over 5 days, points','over 20 days, points'];dv=pd.Series({z:exact(z).pct_change()[z] for z in v.index})*100;dd=(dv-dT.reindex(v.index))
+for x in s['rows']:t=pd.Timestamp(x[0]);y=exact(t).pct_change()[t]*100;x[1]=round(y,2);x[2]=round(dT[t],2);x[3]=round(y-dT[t],2);j=v.index.get_loc(t);x[4:]=[round(float((w.iloc[j]/w.iloc[j-k]-TM[t]/TM[v.index[j-k]])*100),2) for k in(5,20) for w in[v0 if SAME.get(t) and SAME.get(v.index[j-k]) else v]]
 lv=dd[S30:].iloc[1:];x=C['P27']['figures'];k=lambda n:(v.iloc[-1]/v.iloc[-1-n]-TM[v.index[-1]]/TM[v.index[-1-n]])*100
 new=dict(day=q(k(1)),five_days=q(k(5)),twenty_days=q(k(20)),ahead_live=[int((lv>0).sum()),len(lv)],ahead_last_20=[int((lv[-20:]>0).sum()),20])
 for a,z in new.items():put(x,a,z,'last days, '+a)

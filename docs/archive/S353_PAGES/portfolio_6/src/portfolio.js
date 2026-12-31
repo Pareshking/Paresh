@@ -121,10 +121,10 @@ function turn(){
       const h=top+R.length*rh,m=Math.max(1,g-6);s+=VL(x(0),top,h,'stroke:var(--ink);stroke-width:1.25');return{h:h+2,svg:s+CUR,pts,top:0,bot:h,cur:i=>rim(m,pts[i][1]-rh/2+1,w-2*m,rh-1)}}});
 }
 function others(){const R=S('P23','against_other_indices'),n=r=>({'Nifty 500, every company the same':'The 500, each counted the same','A mix in the list\'s own sizes':'A mix in the list’s own sizes','Nifty500 Momentum 50':'Momentum 50'})[r]||r;
-  rows('c-others',{rows:R.map(r=>({n:n(r[0]),k:'L',v:[[r[1],/The list/.test(r[0])?'y':r[0]===IX?'m':'i','since 30 September']]})),nw:230,home:R.findIndex(r=>/The list/.test(r[0])),label:'Since 30 September: '+R.map(r=>n(r[0])+' '+sg(r[1])).join(', '),cap:'from the close of 30 September to '+longDay(END)+', live, without dividends; the Dashboard counts some of these from 1 October. Orange: the list. Blue: the Nifty Total Market. Grey: other indices.'})}
+  rows('c-others',{rows:R.map(r=>({n:n(r[0]),k:'L',v:[[r[1],/The list/.test(r[0])?'y':r[0]===IX?'m':'i','since 30 September']]})),nw:230,home:R.findIndex(r=>/The list/.test(r[0])),label:'Since 30 September: '+R.map(r=>n(r[0])+' '+sg(r[1])).join(', '),cap:'from the close of 30 September to '+longDay(END)+', live, without dividends. Orange: the list. Blue: the Nifty Total Market. Grey: other indices.'})}
 /* the last twenty days, and how far the list led over five and twenty trading days */
 function days(){
-  const V=S('P24','live_by_day'),B=S('P27','last_20_days'),n=B.length,lead=(i,k)=>{const j=V.findIndex(r=>r[0]===B[i][0]),a=V[j-k];return a?(V[j][1]/a[1]-V[j][2]/a[2])*100:null};
+  const B=S('P27','last_20_days'),n=B.length,lead=(i,k)=>B[i][k===5?4:5];
   fr('c-days',{n,near:true,read:'Read the last 20 trading days',label:`The last ${n} trading days: the list less the Nifty Total Market, in points. Ahead on ${B.filter(r=>r[3]>0).length}.`,
     tip:i=>({h:day(B[i][0],{wd:1}),r:[[YO,sg(B[i][1]),'the list','ful'],[MK,sg(B[i][2]),'the market','ful'],[null,sp(B[i][3]),'points'],[null,sp(lead(i,5)),'over 5 days'],[null,sp(lead(i,20)),'over 20']]}),
     how:'one bar is one trading day: how many points the list was ahead of the market (orange) or behind it (blue). All live.',
@@ -163,7 +163,7 @@ function hold(){
       return{h,svg:s+CUR,pts:A.map((r,i)=>[w/2,Yi(i)+rh/2+(i?0:ex/2)]),top:t,bot:h,cur:i=>rim(sm?g-6:-4,Yi(i)+1,w-(sm?2*g-12:-6),rh-1+(i?0:ex))}}});
 }
 /* every column of the 20, sortable; a tap on a head sorts, a second tap turns it round */
-const C19=[['Share',0,r=>nm(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:r[17]===0?'0%':sg(r[17])],['Above its 200-day average',16,r=>sg(r[16])],['Place now',20,r=>r[1]===dayHold?NA:r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On '+ED,11,r=>sg(r[11])],['Bought',4,r=>day(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of '+ED,7,r=>r[7]==null?'no price yet':inr(r[7],2)],['of it to '+day(LIVE0),9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since '+day(LISTDAY)+' or purchase',15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>sec(r[2]),'t'],['Size group',3,r=>r[3],'t'],['Place a month ago',19,r=>r[19]??'did not pass'],['Place three months ago',18,r=>r[18]??'did not pass']];
+const C19=[['Share',0,r=>shareLink(r[1],nm(r[1],r[0])),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:r[17]===0?'0%':sg(r[17])],['Above its 200-day average',16,r=>sg(r[16])],['Place now',20,r=>r[1]===dayHold?NA:r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On '+ED,11,r=>sg(r[11])],['Bought',4,r=>day(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of '+ED,7,r=>r[7]==null?'no price yet':inr(r[7],2)],['of it to '+day(LIVE0),9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since '+day(LISTDAY)+' or purchase',15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>sec(r[2]),'t'],['Size group',3,r=>r[3],'t'],['Place a month ago',19,r=>r[19]??'did not pass'],['Place three months ago',18,r=>r[18]??'did not pass']];
 let sortBy=12,sortDir=-1;
 function all(){
   const t=$('#t-all');if(!t.tHead){t.innerHTML='<thead><tr>'+C19.map((c,i)=>`<th scope="col"${c[3]?' class="t"':''}><button class="sort" type="button" data-c="${i}">${c[0]}</button></th>`).join('')+'</tr></thead><tbody></tbody><tfoot></tfoot>';
@@ -186,7 +186,7 @@ function sectors(){
 const LM=i=>'List of '+MON[i]+(i<9?', worked out':', live');
 function mix(){
   const Z=S('P21','size_by_list').slice(0,12);
-  cols('c-size',{rows:Z.map((r,i)=>[M3(i),r[5],i<9?'A':'L']),hi:100,h:190,hs:170,f:v=>String(Math.round(v)),xs:a=>a[0],gapAt:9,home:11,read:'Read the twelve lists',tip:i=>({h:LM(i),r:[[YO,Z[i][5]+'%','in small and micro companies',i<9?'hat':'ful']]}),label:'Part of the money in small and micro companies at each of the twelve lists of 2026',cap:'of every ₹100 in the list, how much was in small and micro companies on the day of each list.',
+  cols('c-size',{rows:Z.map((r,i)=>[M3(i),r[5],i<9?'A':'L']),hi:100,h:190,hs:170,f:v=>String(Math.round(v)),xs:a=>a[0],gapAt:9,home:11,read:'Read the twelve lists',tip:i=>({h:LM(i),r:[[YO,Z[i][5]+'%','in small and micro companies',i<9?'hat':'ful']]}),label:'Part of the money in small and micro companies at each of the twelve lists of 2026',cap:'of every ₹100 in the list, how much was in small and micro companies at each check.',
     table:{head:['List','Nifty 100','150 middle-sized','250 small','250 micro','The last two'],rows:S('P21','size_by_list').map((r,i)=>[i<12?MON[i]:r[0],...r.slice(1).map(v=>v+'%')])}});
   const A=S('P10','sector_by_list'),R=['Financial Services','Capital Goods','Healthcare','Metals & Mining','Automobile and Auto Components','Telecommunication'].map(k=>A.find(r=>r[0]===k)),n=12;
   fr('c-char',{n,near:true,read:'Read the twelve lists',label:'Six sectors over the twelve lists of 2026, in % of the money',tip:i=>({h:LM(i),r:[...A].map(r=>[r[0],r[i+1]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v],j)=>[j?null:YO,v+'%',sec(k),i<9?'hat':'ful'])}),
@@ -272,7 +272,7 @@ function luck(){
 }
 /* ================= 6. how fast everyone could sell ================= */
 function sell(){const F=S('P12','limits').map((r,i)=>[r[0],r[1],i<9?'A':'L']),n=F.length,DS=S('P12','each_share'),now=[3,4].map(k=>Math.min(...DS.map(r=>r[k]))),EV=[...F.map(r=>r[1]),...now];
-  cols('c-sell',{rows:[...F.map((r,i)=>[M3(i),r[1],r[2]]),[ED,now[1],'L','y',now[0]]],hi:hi_(108,EV.map(v=>v*1.04)),h:300,hs:225,f:v=>String(v),xs:a=>a===ED?ord(dt(END).getUTCDate()):a[0],gapAt:9,two:1,home:n,tip:i=>i===n?{h:longDay(END)+', live',r:[[YO,'\u20B9'+now[0]+' to '+now[1]+' crore','in one day','ful']]}:{h:'List of '+longDay(F[i][0]),r:[[YO,'\u20B9'+F[i][1]+' crore','in one day',i<9?'hat':'ful']]},label:'What could have been sold in one day at each of the twelve lists of 2026, in ₹ crore: between '+Math.min(...F.map(r=>r[1]))+' and '+Math.max(...F.map(r=>r[1]))+'; on '+longDay(END)+' between '+now[0]+' and '+now[1],how:'₹ crore that could have been sold in one day, at each list. '+longDay(END)+': by 60 days of trading; darker: by 20.',read:'Read the twelve lists and '+longDay(END)})}
+  cols('c-sell',{rows:[...F.map((r,i)=>[M3(i),r[1],r[2]]),[ED,now[1],'L','y',now[0]]],hi:hi_(108,EV.map(v=>v*1.04)),h:300,hs:225,f:v=>String(v),xs:a=>a===ED?ord(dt(END).getUTCDate()):a[0],gapAt:9,two:1,home:n,tip:i=>i===n?{h:longDay(END)+', live',r:[[YO,'\u20B9'+now[0]+' to '+now[1]+' Cr','in one day','ful']]}:{h:'List of '+longDay(F[i][0]),r:[[YO,'\u20B9'+F[i][1]+' Cr','in one day',i<9?'hat':'ful']]},label:'What could have been sold in one day at each of the twelve lists of 2026, in ₹ Cr: between '+Math.min(...F.map(r=>r[1]))+' and '+Math.max(...F.map(r=>r[1]))+'; on '+longDay(END)+' between '+now[0]+' and '+now[1],how:'₹ Cr that could have been sold in one day, at each check. '+longDay(END)+': by 60 days of trading; darker: by 20.',read:'Read the twelve lists and '+longDay(END)})}
 function exact(){const V=S('P16','versions'),e=V.length-1,w=V.map((v,i)=>i===e?'now':ord(i+1));
   cols('c-exact',{rows:V.map((v,i)=>[w[i],v,'A']),hi:hi_(46,V.map(v=>v+.8)),h:210,hs:190,f:v=>sg(v),home:e,tip:i=>({h:i===e?'The version in use':'The '+w[i]+' time',r:[[YO,sg(V[i]),'January to August','hat']]}),label:'January to August 2026 worked out '+num(V.length)+' times: '+V.slice(0,-1).map(v=>pt(v)).join(', ')+' and now '+pt(V[e])+'%',cap:'the gain from January to August each time it was worked out. None of it was recorded at the time.'})}
 function alone(){const R=S('P6b','januaries'),K=['B','B','B','B','A','L'],N=i=>i<4?String(R[i][0]):i===4?'January to September 2026':'Since 30 September 2026';
@@ -292,7 +292,7 @@ function tables(){
   $('#t-pairs').innerHTML='<p class="q">The three closest pairs, 90 trading days to '+longDay(END)+'</p>'+T4(['Link, 0 to 1'],S('P31','pairs').slice(0,3).map(r=>{const s=c=>nm(COLS.find(q=>q[0]===c)?.[1]||c,c);return[s(r[0])+' and '+s(r[1]),r[2].toFixed(2)]}));
   const L=S('P28','by_list'),TR=S('P28','every_trade');
   tb('t-lists',['List of','Bought','Sold','Kept'],L.map(r=>tr(SG(r[1]==='worked out'?'worked out':'live')+day(r[0]),[r[5],r[6],r[7]])).join(''));
-  tb('t-trades',['Share','Bought','Sold','Price paid','Price sold','Change','Days held','Sold because (old rule)','Kind'],TR.map(r=>tr(nm(r[1],r[0]),[day(r[2]),r[3]?day(r[3]):'held',inr(r[4],2),r[3]?inr(r[5],2):r[5]==null?'no price yet':inr(r[5],2)+' now',r[6]==null?NA:sg(r[6]),r[7],r[3]?r[8]:NA,r[9]==='held'?'still held':r[9]],[6,7])).join(''),[6,7]);
+  tb('t-trades',['Share','Bought','Sold','Price paid','Price sold','Change','Days held','Sold because<br>(rules until December 2026)','Kind'],TR.map(r=>tr(shareLink(r[1],nm(r[1],r[0])),[day(r[2]),r[3]?day(r[3]):'held',inr(r[4],2),r[3]?inr(r[5],2):r[5]==null?'no price yet':inr(r[5],2)+' now',r[6]==null?NA:sg(r[6]),r[7],r[3]?r[8]:NA,r[9]==='held'?'still held':r[9]],[6,7])).join(''),[6,7]);
 }
 /* the two files to check us with, made from the same figures */
 function files(){
@@ -339,9 +339,9 @@ function theDay(){
     ages('t','First view 4 January, made up; the rest 24 December.','Close of Thu 24 Dec 2026; the first view of 4 Jan 2027, made up');
     /* below the line "From here on the figures are the real ones" the date is theirs */
     const at=$('#asof-tm'),own=at.innerHTML,real=$('#newreal');let low=false;const which=()=>{const l=real.getBoundingClientRect().top<innerHeight*.45;if(l!==low){low=l;at.innerHTML=l?was:own}};addEventListener('scroll',which,{passive:true});addEventListener('resize',which);
-    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned under the old selling rule.</b>');
+    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned by the rules until December 2026.</b>');
     set('n-day-t','4 January');const pair=(a,b)=>`<b>${a}</b><span><i class="key mkt" role="img" aria-label="market"></i>${b}</span>`;set('n-day',pair('+0.4%','+0.1%'));set('n-mon-t','January so far');set('n-mon',pair('+0.6%','+0.3%'));set('n-high','<b>0.2%</b>');
-    set('t-line','The first list under the new selling rule was bought on 31 December. <a href="#new">What is new</a>');
+    set('t-line','The first list by the rules from January 2027 was bought on 31 December. <a href="#new">What is new</a>');
     MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.6,b:.3,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false;$$('.q .ex.day').forEach(e=>e.textContent='24 Dec')}
 }
 /*END*/
@@ -355,6 +355,8 @@ addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figur
 const openIt=()=>{const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
 addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(openIt)});
 addEventListener('hashchange',openIt);
+/* come from another page to a part far down: once the pictures stand, to its place again; not on the way back, where the browser knows the place */
+if(location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}),80));
 if(['small','n1000'].includes(Q.get('list')))pick(Q.get('list'));
 draw('',theDay);const fold=folds();fold();draw('t-months',tables);draw('',files);render();header();
 $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{pick(i.value);scrollTo({top:0,behavior:'instant'});render()},'Now showing another portfolio')));

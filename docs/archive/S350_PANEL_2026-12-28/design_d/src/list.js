@@ -22,11 +22,11 @@ function results(v,k,L){
     ${v.gap?`<p class="fine">${L.ix.s} ${NA}: its close of ${day(v.asOf)} is missing.</p>`:v.noMonth?`<p class="fine">The list ${NA}: its December figure has not arrived.</p>`:''}`;
   const U=L.use,F=D.liveFall,same=F.to===U.worst_on&&F.fall_pct===U.worst_fall_pct;
   $('#facts').innerHTML=[
-    ['Its worst fall so far',f1('list_worst',sg(U.worst_fall_pct)),same?`From ${day(F.from_)} to ${day(F.to)}. The market ${F.index_same_days_pct<0?'fell':'rose'} ${un(F.index_same_days_pct)} over the same days.`:`At its lowest on ${day(U.worst_on)}`],
+    ['Its deepest fall so far',f1('list_worst',sg(U.worst_fall_pct)),same?`From ${day(F.from_)} to ${day(F.to)}. The market ${F.index_same_days_pct<0?'fell':'rose'} ${un(F.index_same_days_pct)} over the same days.`:`At its lowest on ${day(U.worst_on)}`],
     ['Below its own high '+v.now1,f1('list_below',sg(U.list_below_its_high_pct)),`The high was on ${day(U.high_on)}`]
   ].map(f=>`<div><dt>${f[0]}<small>${f[2]}</small></dt><dd>${f[1]}</dd></div>`).join('');
   put('listFive',`Five of NSE\u2019s momentum indices also hold strong shares${k==='smaller_companies'?', but of larger companies':''}. The one marked on each strip is the Nifty500 Momentum 50<span class="slim">: ${sg(S0.m)} since ${day(L.start)}</span>.`);
-  const O=D.fix.october;put('listOut',`A gap of 5 points or more comes in about one month in four or five (a replay). All of these leave out dividends and tax; the list is after trading costs.${k==='smaller_companies'?` October (${sg(O.printed_pct)}) is about ${Math.round(O.printed_pct-O.own_shares_pct)} point better than its own shares give; we do not know why. Some shares could not be sold on some days.`:''}`);
+  const O=D.fix.october;put('listOut',`A gap of 5 points or more comes in about one month in four or five, on past prices. All of these leave out dividends and tax; the list is after trading costs.${k==='smaller_companies'?` October (${sg(O.printed_pct)}) is about ${Math.round(O.printed_pct-O.own_shares_pct)} point better than its own shares give; we do not know why. Some shares could not be sold on some days.`:''}`);
 }
 /* what is particular to this list: a part of its own, only for the two lists that have one */
 function know(k){
@@ -49,7 +49,7 @@ function steps(v,k,L){
     put('stepHead','Three shares made most of December\u2019s gain.');
     put('stepOne',`${full(best)} added <b>${pt(V0.best_three)} of the ${pt(tot)} points</b>.`);
     put('stepRest',`The other 17, sales and costs together added ${rest>.4&&rest<.5?'just under half a point':pt(rest)+' points'}.`);
-    put('stepUsual',`That is one month, not a pattern, and it is usual: in ${u.months_with_a_gain_of_2_to_4_pct} past months with a gain of 2% to 4%, the best three of 20 made about all of it (a replay of the rule on the Nifty 500).`);
+    put('stepUsual',`That is one month, not a pattern, and it is usual: in ${u.months_with_a_gain_of_2_to_4_pct} past months with a gain of 2% to 4%, the best three of 20 made about all of it (the rule worked out on the Nifty 500).`);
   }else if(k==='nifty_1000'){
     put('stepHead','Three shares took more than the list lost.');
     put('stepOne',`${full(worst)} took <b>${pt(V0.worst_three)} points</b>; the list lost about ${Math.round(-tot)}.`);put('stepRest',`Everything else, with sales and costs, added ${V0.rest_say}.`);
@@ -164,10 +164,10 @@ function rows(k,L,travel){
   R.forEach(h=>{
     const r=el('div','row'+(near.has(h)?'':' extra'));r.setAttribute('role','row');r.dataset.s=h.s;
     const cell=(c,html,role='cell')=>{const d=el('div',c);d.setAttribute('role',role);d.innerHTML=html;r.append(d);return d};
-    const tk=cell('c-tick',`<label class="tick"><input type="checkbox"${mine.has(h.s)?' checked':''}><span></span><em>I hold this share</em></label>`);$('input',tk).setAttribute('aria-label','I hold '+h.n);
-    $('input',tk).addEventListener('change',e=>{e.target.checked?mine.add(h.s):mine.delete(h.s);store.set('mine',JSON.stringify([...mine]));$$(`[data-mine="${h.s}"]`).forEach(c=>c.classList.toggle('on',mine.has(h.s)));held(L)});
+    const tk=cell('c-tick',`<label class="tick"><input type="checkbox"${mine.has(h.s)?' checked':''}><span></span><em>I hold this share</em></label>`);$('input',tk).setAttribute('aria-label','I hold '+h.n);if(phone.matches)$('.c-tick',r).insertAdjacentHTML('beforeend',`<a class="on-link" href="${toShare(h.s)}" aria-label="${h.n}: its own page">Its own page ${ico('right')}</a>`);
+    $('input',tk).addEventListener('change',e=>{e.target.checked?mine.add(h.s):mine.delete(h.s);keepMine(D.as_of);$$(`[data-mine="${h.s}"]`).forEach(c=>c.classList.toggle('on',mine.has(h.s)));held(L)});
     const flag=h.s==='RATNAVEER'?['stuck','stuck at its lowest allowed price']:h.s==='SIGMAADV'?['trading limited','trading limited since 11\u00a0Dec',LIMITED]:null;
-    const nm=cell('c-name nm',`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,'rowheader');
+    const two=`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,nm=cell('c-name nm',phone.matches?two:`<a class="nl" href="${toShare(h.s)}">${two}</a>`,'rowheader');
     const op=el('button','opn');op.type='button';op.setAttribute('aria-expanded','false');op.setAttribute('aria-label',`More on ${h.n}`);op.innerHTML=ico('chev');nm.prepend(op);op.addEventListener('click',()=>op.setAttribute('aria-expanded',r.classList.toggle('open')));
     const out=h.st==='sell';
     cell('c-room',out?`<div class="lol past">${ico('care')}<span>${h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit 90th`:h.rule==='price'?`<b>${un(h.hi,0)}</b> below its high; limit 20%`:'Below both its averages'}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
@@ -191,17 +191,17 @@ function next(v,k,L){
   const f=L.fails,tm=k==='total_market',R=D.act.next_ranked;
   const plain=!v.ex&&!v.late,past=newest(v.now)>=R;
   $('#h-next').textContent=`${plain?'If it were decided today':`On ${longDay(D.as_of)}\u2019s prices`}, ${f?num(f)+' shares':'no share'} would leave.`;
-  put('nextOne',`On ${v.phase==='between'?day(R,{wd:1}):'list day'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below its <b>200- and 50-day averages</b>.`);
-  put('nextSub',`${f?`${cap(num(f))} others would take their places.`:'No share would come in.'} The close of ${day(R,{wd:1})} ${!past?'decides':v.late?'decides, and we do not have it yet':'then decided'}: these are the prices of ${day(D.as_of)}, and only list day counts.`);
-  put('nextSure',`In a replay, ${f?'about 8 in 10 shares that failed at this point left in the end.':'about 1 in 13 shares that passed at this point left all the same.'}`);
-  put('newRule',`It ${!past?'decides':v.late?'was due to decide':'decided'} for the first time on ${day(R)}, so it has no live record yet.`);
-  const c=D.change;put('change',`${tm?'Six':'On the Total Market list, six'} of the 20 changed on 1\u00a0Dec. Under the new rule usually about <b>${num(c.new_rule_usual)}</b> would have; between ${num(c.new_rule_eight_in_ten[0])} and ${num(c.new_rule_eight_in_ten[1])} in 8 of 10 months.`);
+  put('nextOne',`${v.phase==='between'?'On '+day(R,{wd:1}):'At the check'} a share goes if below <b>90th</b> place, more than <b>20%</b> below its one-year high, or below its <b>200- and 50-day averages</b>.`);
+  put('nextSub',`${f?`${cap(num(f))} others would take their places.`:'No share would come in.'} The close of ${day(R,{wd:1})} ${!past?'decides':v.late?'decides, and we do not have it yet':'then decided'}: these are the prices of ${day(D.as_of)}, and only the check counts.`);
+  put('nextSure',`On past prices ${f?'about 8 in 10 shares that failed at this point left in the end.':'about 1 in 13 shares that passed at this point left all the same.'}`);
+  put('newRule',`They ${!past?'decide':v.late?'were due to decide':'decided'} for the first time on ${day(R)}, so they have no live record yet.`);
+  const c=D.change;put('change',`${tm?'Six':'On the Total Market list, six'} of the 20 changed on 1\u00a0Dec. Under these rules usually about <b>${num(c.new_rule_usual)}</b> would have; between ${num(c.new_rule_eight_in_ten[0])} and ${num(c.new_rule_eight_in_ten[1])} in 8 of 10 months.`);
   put('placeNote',`This month: a share bought on 1\u00a0Dec counts from that day.${L.h.some(h=>h.p.includes(null))?` ${NA}: did not pass the filters that day.`:''}${L.by.SIGMAADV?`<span class="wide"> Sigma: ${LIMITED[0].toLowerCase()+LIMITED.slice(1)}</span>`:''}`);
 }
 function dates(v,k){
   const names=new Map(LISTS[k].h.map(h=>[h.s,h.n])),out=[];
   SCHED.forEach(([r,b])=>{if(out.length>1||gone(b,v.now))return;
-    out.push(gone(r,v.now)?[b,v.late?'New list due to be bought':'The new list is bought',1]:[r,`${out.length?'The one after, bought':'Next list ranked, bought'} ${day(b)}`,1])});
+    out.push(gone(r,v.now)?[b,v.late?'Trades of the new list due':'The new list is bought',1]:[r,`${out.length?'The check after, trades':'Next check, trades'} ${day(b)}`,1])});
   D.cal.forEach(([d,what,s,by])=>{if(what==='Results'&&by.includes(k)&&!gone(d,v.now))out.push([d,`${names.get(s)} results`]);if(/^Market holiday/.test(what)&&!gone(d,v.now))out.push([d,what.replace(': ',', ')])});
   $('#dates').innerHTML=out.sort((a,b)=>a[0]<b[0]?-1:1).map(r=>`<li${r[2]?' class="l"':''}><b>${day(r[0],{wd:1})}</b><span>${r[1]}</span></li>`).join('');
   put('datesNote',`${out.some(r=>/results$/.test(r[1]))?'No other share on the list has named a results date.':'We know of no results date ahead for this list.'} On results day, 1 share in 6 moves more than 5% against the Nifty 500; on an ordinary day about ${D.jolt.moved_5_ordinary_day_pct} in 100 do.`);
@@ -213,15 +213,15 @@ function back(k,L){
   put('backHead',`${B.earned_more_of_20} of 20 earned more last quarter than a year ago. ${cap(num(B.cost_over_100_times))} cost over 100 times profit.`);
   put('backOne',`Without other income (interest, investments, one-off gains) the middle one earned <b>${B.middle_growth_of_list_pct}% more</b>, against ${B.middle_growth_of_range_pct}% among the ${L.from} it is chosen from. The rule looks at none of this.`);
   put('backDear',`You pay for it: the middle share of the list costs <b>${Q.list_middle} times</b> its yearly profit without other income, against ${Q.range_middle} for the middle one of the ${L.from}; a loss counts as the dearest. Only ${num(few)} of the 20 cost less than that. Fast growth explains only part of it: of the 750${k==='smaller_companies'?' larger companies':''} with a profit a year ago, the fastest-growing fifth cost ${D.growers.fastest_fifth} times, the others ${D.growers.rest}. A high price leaves more room to fall if profits slip.`);
-  const notes=[];none.forEach(h=>notes.push(h.xq>0?`${h.z} lost money over the last four quarters, other income left out, so it has no price in times of profit and is not drawn.`:`${h.z} is one of the ${B.earned_more_of_20} because it lost less: \u20B9${Math.round(-h.xq)}\u00a0Cr after \u20B9${Math.round(-h.xa)}\u00a0Cr a year ago. Over the last four quarters it lost money, so it has no price in times of profit and is not drawn.`));if(L.by.GREAVESCOT)notes.push(`Greaves is drawn by profit per share; the group as a whole lost \u20B9${-L.by.GREAVESCOT.pq}\u00a0Cr last quarter.`);if(L.by.RAYMOND)notes.push(`Raymond\u2019s quarter a year ago held a one-off loss of \u20B9131\u00a0Cr and a tax credit; without both it made a small loss then and a profit now.`);if(edge.length)notes.push(`${and(edge.map(h=>h.z))} grew from almost nothing or from a loss, so no percentage is drawn.`);
+  const notes=[],DIM=D.dim.why;none.forEach(h=>notes.push(DIM[h.s]?`${h.z}\u2019s price in times of profit is not clear without other income, so it is not drawn: ${DIM[h.s]}.`:h.xq>0?`${h.z} lost money over the last four quarters, other income left out, so it has no price in times of profit and is not drawn.`:`${h.z} is one of the ${B.earned_more_of_20} because it lost less: \u20B9${Math.round(-h.xq)}\u00a0Cr after \u20B9${Math.round(-h.xa)}\u00a0Cr a year ago. Over the last four quarters it lost money, so it has no price in times of profit and is not drawn.`));if(L.by.GREAVESCOT)notes.push(`Greaves is drawn by profit per share; the group as a whole lost \u20B9${-L.by.GREAVESCOT.pq}\u00a0Cr last quarter. Outside owners bore that loss: each share earned ${D.dim.greaves_share_last_quarter_paise} paise.`);if(L.by.RAYMOND)notes.push(`Raymond\u2019s quarter a year ago held a one-off loss of \u20B9131\u00a0Cr and a tax credit; without both it made a small loss then and a profit now.`);if(edge.length)notes.push(`${and(edge.map(h=>h.z))} grew from almost nothing or from a loss, so no percentage is drawn.`);
   put('backNot',notes.join(' '));
   sure('sure5',`Growth is one quarter, July to September, against the same quarter a year ago: one good quarter is not a trend. The middle one is counted among those with a profit a year ago.${k==='smaller_companies'?' Results of about one smaller company in nine are missing.':''}`);
   const cr0=v=>sg(v,Math.abs(v)<10&&v%1?1:0).replace('+','').replace('%',''),XR=[-100,250],gx=h=>h.dr==='edge'?null:h.g,ord2=[...P].sort((a,b)=>(gx(a)??999)-(gx(b)??999));
   frame($('#c-back'),{n:P.length,near:true,read:'Read the companies one by one',rest:{h:POINT+' a dot for its name',r:[]},
-    label:`Profit against a year ago, and price in times of yearly profit. ${ord2.map(h=>`${h.z}: ${h.dr==='edge'?'from almost nothing':sg(h.g,0)}, ${h.pe.toFixed(0)} times`).join('; ')}. The middle share of the ${L.from} costs ${Q.range_middle} times.`,
-    tip:i=>{const h=ord2[i];return{h:h.n,r:[['',h.dr==='edge'?'from almost nothing':sg(h.g,0),h.dr==='edge'?'':'profit'],['',h.pe.toFixed(0),'times profit'],['',`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`,'\u20B9 Cr as filed']]}},
-    how:'further right, profit grew faster. Higher up, the share costs more times its yearly profit; each step up is a doubling.',
-    table:{head:['Company','Profit v a year ago','Price in times of profit','As filed, \u20B9 Cr'],rows:[...ord2.map(h=>[h.n,h.dr==='edge'?'from almost nothing':sg(h.g,0),h.pe.toFixed(0),`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`]),...none.map(h=>[h.n,NA,NA,`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`])]},
+    label:`Profit against a year ago, and price in times of yearly profit, both without other income. ${ord2.map(h=>`${h.z}: ${h.dr==='edge'?'from almost nothing':sg(h.g,0)}, ${h.pe.toFixed(0)} times`).join('; ')}. The middle share of the ${L.from} costs ${Q.range_middle} times.`,
+    tip:i=>{const h=ord2[i];return{h:h.n,r:[['',h.dr==='edge'?'from almost nothing':sg(h.g,0),h.dr==='edge'?'':'profit'],['',h.pe.toFixed(0),'times profit without other income'],['',`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`,'\u20B9 Cr as filed']]}},
+    how:'further right, profit grew faster. Higher up, the share costs more times its yearly profit; each step up is a doubling. Both without other income.',
+    table:{head:['Company','Profit v a year ago','Price in times of profit, without other income','Profit as filed, \u20B9 Cr'],rows:[...ord2.map(h=>[h.n,h.dr==='edge'?'from almost nothing':sg(h.g,0),h.pe.toFixed(0),`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`]),...none.map(h=>[h.n,h.dr==='edge'?'from almost nothing':NA,DIM[h.s]?'not clear':'loss',`${cr0(h.pa)} \u2192 ${cr0(h.pq)}`])]},
     draw(w,g){const sm=w<560,h=sm?480:520,l=sm?g+30:38,r=sm?g:8,t=24,b=sm?46:48,ew=sm?66:92,lg=Math.log2,lo=Math.min(20,...P.map(p=>p.pe))*.8,hi=Math.max(...P.map(p=>p.pe))*1.18;
       const x=q=>l+(sm?8:0)+(q-XR[0])/(XR[1]-XR[0])*(w-l-r-ew-(sm?8:0)),y=q=>t+(h-t-b)*(lg(hi)-lg(q))/(lg(hi)-lg(lo)),R0=sm?7.5:11;let s='';const box=[],soft=(a,n=.3)=>{a.soft=n;box.push(a)};
       const pts=ord2.map(p=>[p.dr==='edge'?w-r-ew/2+2:x(p.g),y(p.pe)]);pts.forEach(p=>box.push([p[0]-R0-1,p[1]-R0-1,p[0]+R0+1,p[1]+R0+1]));
@@ -246,7 +246,7 @@ function back(k,L){
 /* ---------- the leaders keep changing: 50 places, 14 dates, three sectors ---------- */
 function leaders(k,L){
   const S=L.sector,W=D.leadv,Y=W.year_ago,A=W.april,N=W.now,sm=k==='smaller_companies',sn=S[0]==='Capital Goods'?'Capital goods (machines and equipment)':S[0];
-  put('sector',`${sn} is the list\u2019s largest sector: <b>${un(S[1],0)}</b> of its money, against ${un(S[2],0)} of ${k==='total_market'?'the market':`the ${L.from} it can choose from`}. On list day no sector may pass ${D.limit}%.`);
+  put('sector',`${sn} is the list\u2019s largest sector: <b>${un(S[1],0)}</b> of its money, against ${un(S[2],0)} of ${k==='total_market'?'the market':`the ${L.from} it can choose from`}. At the check no sector may pass ${D.limit}%.`);
   put('leadOne',`Of the 50 strongest shares, <b>${Y['Financial Services']}</b> were in finance a year ago, <b>${A['Capital Goods']}</b> made capital goods in April${V.late?';':', and'} <b>${N.Healthcare}</b> are in healthcare ${V.late?'on '+day(V.asOf):'today'}.`);
   const b=W.best_sector_led_again;put('leadNo',`This is no guide to what leads next: in ${b.of_years} years the year\u2019s best sector led again ${b.times===2?'twice':num(b.times)+' times'}, about what chance alone would give.${sm?' The 50 are counted among the 750 larger companies, so none of this list\u2019s 20 can be one of them.':''}`);
   const R=D.lead,n=R.length,P=[['Finance',1],['Capital goods',2],['Healthcare',3]],mm=s=>MON[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4);

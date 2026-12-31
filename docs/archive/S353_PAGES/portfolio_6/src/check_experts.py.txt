@@ -34,7 +34,7 @@ w={};
 for s in RK.index:w[RK.Industry[s]]=w.get(RK.Industry[s],0)+mc[s]*(1-(PH.get(s,0) if PH.get(s,0)<95 else 95)/100)
 tot=sum(w.values());w={k:x/tot*100 for k,x in w.items()};A={c['id']:c for c in json.load(open(H+'/approved.json'))['claims']};P9=A['P9']['series'][0]['rows'];HAVE={r[0].replace(',','') for r in P9 if r[1]}
 NM={'Automobile and Auto Components':'Automobiles','Fast Moving Consumer Goods':'Everyday goods','Media Entertainment & Publication':'Media','Telecommunication':'Telecom','Information Technology':'Technology','Realty':'Property','Oil Gas & Consumable Fuels':'Oil and gas','Capital Goods':'Capital goods','Financial Services':'Finance','Consumer Durables':'Household goods','Consumer Services':'Consumer services','Metals & Mining':'Metals and mining','Construction Materials':'Building materials'}
-big=[(k,x) for k,x in sorted(w.items(),key=lambda a:-a[1]) if k not in HAVE and x>=4];notheld='Large %s: '.replace('%s','§')+', '.join(f"{({**NM,'Information Technology':'software and IT'})[k].replace('Oil','oil').replace('Metals','metals')} {r1(x)}%"+('' if i else ' of the market') for i,(k,x) in enumerate(big))+'.'
+big=[(k,x) for k,x in sorted(w.items(),key=lambda a:-a[1]) if k not in HAVE and x>=4];notheld='Large %s: '.replace('%s','§')+', '.join(f"{({**NM,'Information Technology':'technology'})[k].replace('Oil','oil').replace('Metals','metals')} {r1(x)}%"+('' if i else ' of the market') for i,(k,x) in enumerate(big))+'.'
 hold=t[t.Status=='Open'].Symbol.tolist();px=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet',columns=hold)[:L];room={s:(1-.8*px[s].dropna()[L-pd.DateOffset(days=364):].max()/px[s].dropna().iloc[-1])*100 for s in hold};near=min(room,key=room.get);lim=since(near)
 thin=min(((BY[s].value.tail(20).median()/1e7,s) for s in hold));t60=BY[thin[1]].value.tail(60).median()/1e7
 stuckS=[s for s in pd.read_csv(D+'portfolios/holdings_december_2026.csv').query("portfolio=='smaller_companies'").symbol if at_limit(s,L) and BY[s].close[L]<BY[s].prev_close[L]]
@@ -58,13 +58,13 @@ r9-=100;rl=(V[L]/V[S30]-1)*100;level='about level' if abs(jl-rl)<1 else 'better'
 WANT=[('P1','',f'After {fee}% to buy and sell, before tax, no dividends'),('P1','list=small',f'After {fee}% to buy and sell, before tax, no dividends on either side.'),('P1','list=n1000',f'After {fee}% to buy and sell, before tax, no dividends on either side.'),
  ('P2','',f'Every price at which it bought or sold is the exchange’s close; at {len(at)} of {n} live trades the share closed at its limit, at {allday} of them it stood there all day, so nobody could be sure to deal.'),('P2','',f'Done one session later, those {inw[len(at)]} trades would have cost about {r1(cost)} points: more than the whole live lead.'),
  ('P3','',f"{A['P21']['figures']['now']:.0f}% of the money is now in small and micro companies,"),('P3','','Small and micro companies were 35% in January'),
- ('P5','','Market: by the shares that trade, as the index weighs it.'),('P5','',notheld.replace('§','sectors it does not hold')),('P5','',notheld.replace('§','ones among them')),
- ('P7','',f"The thin one is Madhya Bharat: just under ₹{thin[0]:.0f} to {t60:.0f} crore a day."),
+ ('P5','','Market: our estimate, without what founders hold.'),('P5','',notheld.replace('§','sectors it does not hold')),('P5','',notheld.replace('§','ones among them')),
+ ('P7','',f"The thin one is Madhya Bharat: just under ₹{thin[0]:.0f} to {t60:.0f} Cr a day."),
  ('P8','',f'No share is past a line. Sigma is nearest, trading limited since {lim.day} {MO[lim.month-1]}: a fall of {r1(room[near])}% would take it to the 20% line.'),('P8','day=past',f'Its trading is limited since {lim.day} December.'),
  ('V5','',f'35% in January; in the market {small_mk:.0f}%.'),('V8','',f'A rule truly 5 points a year better is still behind after one year in {plain(behind[1])} cases, after five in {plain(behind[5])}.'),('V15','',f'January’s list left alone did better in 2023, 2024 and 2025, worse in 2022 and from January to September 2026 ({sg(j9)} against {sg(r9)}%); live {level}. It pays no costs in this count.'),('V15','',f'To 30 September 2026 {sg(j9)}%, the rules {sg(r9)}%; since then {sg(jl)}%, the rules {sg(rl)}%.'),
- ('V16','','All of this was earned under the selling rule that ends in December.'),('V16','day=january','To December, all of this was earned under the old selling rule.'),('V17','','Has each holding’s sector gained or lost?'),
+ ('V16','','All of this was earned by the rules until December 2026.'),('V16','day=january','To December, all of this was earned by the rules until December 2026.'),('V17','','Has each holding’s sector gained or lost?'),
  ('P9','','held'),('P10','','From 30 December it checks a day earlier; that this did better may be luck.')]
-GONE=['A few live months are no proof either','stood at its limit all day, so nobody','in the market 16%','in the market 15%','After trading costs','in the smaller companies','by full value','₹10 to 14 crore a day']
+GONE=['A few live months are no proof either','stood at its limit all day, so nobody','in the market 16%','in the market 15%','After trading costs','in the smaller companies','by full value','₹10 to 14 Cr a day','crore','old selling rule','new selling rule']
 def check(X,W,only=None):
     bad=[]
     for row,q,s in WANT:
@@ -77,7 +77,7 @@ def check(X,W,only=None):
     if any(l.startswith('To December: earned') for l in X[W]['']['lines']) or sum(l.startswith('All of this was earned') for l in X[W]['']['lines'])!=1:bad.append(('V16',W,'said twice, or the old place still speaks'))
     for q in X[W]:
         for g in GONE:
-            if any(g in l.replace('just under ₹10 to 14 crore a day','') for l in X[W][q]['lines']):bad.append(('gone',W,q,g))
+            if any(g in l.replace('just under ₹10 to 14 Cr a day','') for l in X[W][q]['lines']):bad.append(('gone',W,q,g))
     if not(thin[1]=='MBAPL' and thin[0]<10<14.04 and round(thin[0],1)<10 and round(t60,1)<14 and near=='SIGMAADV' and cost>lead+.05 and lead>0):bad.append(('the words do not follow from the count',thin,t60,near,cost,lead))
     x=X[W]['']['sectors'];seen=0
     for r in P9:

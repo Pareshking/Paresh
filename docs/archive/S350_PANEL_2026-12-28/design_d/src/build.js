@@ -3,9 +3,10 @@
 const fs=require('fs'),path=require('path');
 const here=__dirname,out=path.join(here,'..','dashboard.html'),W=path.join(here,'../../..');
 const read=p=>{const own=path.join(here,'../facts',path.basename(p));return JSON.parse(fs.readFileSync(fs.existsSync(own)?own:path.join(W,p),'utf8'))};
-const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),G=read('stage6/facts_f.json'),H=read('stage6/facts_h.json'),X=read('stage6/facts_i.json'),J=read('stage6/facts_j.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
-const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts,...G.facts,...H.facts,...X.facts,...J.facts].map(f=>[f.id,f]));
+const A=read('work/statistician/approved_facts.json'),B=read('work/statistician2/approved_facts_round2.json'),C=read('work/coordinator/facts_v2.json'),N=read('stage4/facts_d.json'),E=read('stage6/facts_e.json'),G=read('stage6/facts_f.json'),H=read('stage6/facts_h.json'),X=read('stage6/facts_i.json'),J=read('stage6/facts_j.json'),K=read('facts/facts_k.json'),DEPTH=read('stage4/depth_rows.json'),FIX=JSON.parse(fs.readFileSync(path.join(here,'fixes.json'),'utf8')),SEC=JSON.parse(fs.readFileSync(path.join(here,'sectors.json'),'utf8'));
+const F=Object.fromEntries([...A.facts,...B.facts,...C.facts,...N.facts,...E.facts,...G.facts,...H.facts,...X.facts,...J.facts,...K.facts].map(f=>[f.id,f]));
 /* facts_j.json (31 December, count_next.py): the figures brought in line with the other pages; read last */
+/* facts_k.json (31 December, count_profit.py): what a share costs, by the one count of the whole site (S387); read after it */
 /* facts_i.json: every figure that depends on the index, counted again on the Nifty Total Market (the smaller companies: the Nifty Microcap 250) */
 const IL=X.facts.find(f=>f.id==='i_live'),LIM=X.facts.find(f=>f.id==='i_at_the_limit');
 const S=(id,k)=>k?F[id].series[k]:F[id].series, V=id=>F[id].values;
@@ -78,10 +79,11 @@ const D={
   ways12:V('i_ways')['12_months'],liveFall:{...V('live_fall'),index_same_days_pct:IL.values.live_fall_index_same_days_pct,index_worst_fall_since_30_september_pct:undefined},micro_year:V('giants_carried_the_rise')['250 micro'].one_year,smallPct:[small.small_and_micro_pct_of_list,V('j_market_money').small_and_micro_pct],
   pe:F.i_price_to_profit.series.weekly.rows,pev:P2P,
   foreign:V('foreign_money_by_trading_day'),foreignNew:V('foreign_december_split'),noguide:F.foreign_buying_no_guide.sentence,
+  dim:V('k_why'),gap500:V('k_gap').nifty_500_since_2010.one_day_in,
   deep:withIndex(S('expect_a_deep_fall','below_high_weekly').rows,'replay_weeks'),deepv:{...V('deep_fall_points'),index_change_between_those_two_dates_pct:V('i_deep_fall').index_fall_pct,index_below_its_own_record_that_day_pct:V('i_deep_fall').that_day_pct,index_worst_below_its_record:V('i_deep_fall').worst},deepLive:withIndex(S('deep_fall_points','live_below_high_weekly').rows,'live_weeks'),rupees:{...V('deep_fall_in_rupees'),nifty_500_rs:undefined,index_rs:V('i_deep_fall').index_rs,index_fall_pct:V('i_deep_fall').index_fall_pct},
   bet:V('one_bet_in_a_bad_month'),
   waits:col(S('long_waits','behind_best_lead_month_ends'),['month','total_market_new_rule_pct','strongest_50_pct']).filter(r=>(r[2]!=null||r[1]!=null)&&r[0]<='2026-09'),wv:{...V('long_waits'),months_behind:V('j_waits').total_market.months,caught_up:V('j_waits').total_market.to,same_rule_in_nifty_500:V('j_waits').nifty_500_since_2010.map(q=>q.months)},falls:V('j_falls'),
-  lately:swap(F.strong_shares_lately.sentence,FIX.lately.from,FIX.lately.to),trend:swap(F.trend_line.sentence,/Moving to cash.*?without\./.exec(F.trend_line.sentence)[0],`For the site\u2019s own rule the difference is ${V('j_weak').clear?'clear, though that is no promise':'too small to tell'}. ${FIX.trend.say}`),
+  lately:swap(F.strong_shares_lately.sentence,FIX.lately.from,FIX.lately.to),trend:swap(F.trend_line.sentence,/Moving to cash.*?without\./.exec(F.trend_line.sentence)[0],`For the site\u2019s own rule the difference is ${V('j_weak').clear?'clear, though that is no promise':'too small to tell'}. ${swap(FIX.trend.say,'in a replay on Nifty 500 shares','on past prices, with Nifty 500 shares')}`),
   rebuilt:{...V('list_2026_rebuilt_and_live'),index_jan_sep:V('i_rebuilt').jan_sep_index_pct},done:V('live_months_done'),
   jumpy:V('jumpy_shares'),invest:V('day_you_invest'),investSay:F.day_you_invest.sentence,after:F.after_a_four_day_fall.sentence,
   halved:{...V('halved_shares'),early:+/2010-15, (\d+)%/.exec(F.halved_shares.uncertainty)[1],late:+/later ones, (\d+)%/.exec(F.halved_shares.uncertainty)[1]},many:V('how_many_shares'),turn:V('ranking_turns_over'),slice:V('more_shares_smaller_slice')

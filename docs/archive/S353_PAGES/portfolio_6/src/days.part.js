@@ -24,9 +24,9 @@ function theDay(){
     ages('t','First view 4 January, made up; the rest 24 December.','Close of Thu 24 Dec 2026; the first view of 4 Jan 2027, made up');
     /* below the line "From here on the figures are the real ones" the date is theirs */
     const at=$('#asof-tm'),own=at.innerHTML,real=$('#newreal');let low=false;const which=()=>{const l=real.getBoundingClientRect().top<innerHeight*.45;if(l!==low){low=l;at.innerHTML=l?was:own}};addEventListener('scroll',which,{passive:true});addEventListener('resize',which);
-    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned under the old selling rule.</b>');
+    const dd=$$('.card.live .two dd');dd[0].textContent='+8.0%';dd[1].textContent='+7.4%';set('t-live','<b>Ahead in one of three finished months,</b> December. Too short to judge.');set('t-old','<b>To December, all of this was earned by the rules until December 2026.</b>');
     set('n-day-t','4 January');const pair=(a,b)=>`<b>${a}</b><span><i class="key mkt" role="img" aria-label="market"></i>${b}</span>`;set('n-day',pair('+0.4%','+0.1%'));set('n-mon-t','January so far');set('n-mon',pair('+0.6%','+0.3%'));set('n-high','<b>0.2%</b>');
-    set('t-line','The first list under the new selling rule was bought on 31 December. <a href="#new">What is new</a>');
+    set('t-line','The first list by the rules from January 2027 was bought on 31 December. <a href="#new">What is new</a>');
     MY[11]={m:'2026-12',a:3.4,b:-2.5,x:5.9,k:'L'};MY.push({m:'2027-01',a:.6,b:.3,x:.3,k:'L',run:1,to:'to the 4th'});$('#new').hidden=false;$('#newreal').hidden=false;$$('.q .ex.day').forEach(e=>e.textContent='24 Dec')}
 }
 /*END*/

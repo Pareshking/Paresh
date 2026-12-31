@@ -178,6 +178,10 @@ for(const k in LISTS){Object.assign(LISTS[k],D.lists[k]);LISTS[k].by=Object.from
   /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
   const n=LISTS[k].index;LISTS[k].ix=n===MKT?{n,s:'The market',p:'Market',w:'the market'}:{n,s:n.replace('Nifty ',''),p:n.replace(/^Nifty | \d+$/g,''),w:'its index',own:1}}
 let mine=new Set(JSON.parse(store.get('mine')||'[]'));
+/* as in theme.js: the one list of the reader's shares, and the Watchlist's rows beside it; a share's own page */
+const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}if(!Array.isArray(w)){if(!mine.size)return;w=[]}
+  w.forEach(x=>{x.h=mine.has(x.c)});mine.forEach(c=>{if(!w.some(x=>x.c===c))w.push({c,h:true,d:on})});store.set('watch',JSON.stringify(w))};
+const toShare=c=>'../fin_stock/stock.html?s='+encodeURIComponent(c);
 /* ---------- Back ----------
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
 addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);

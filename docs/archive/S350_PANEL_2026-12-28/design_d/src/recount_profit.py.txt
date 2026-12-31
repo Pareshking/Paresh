@@ -1,0 +1,15 @@
+"""A second look at facts_k.json (S387): each share against one_profit/old_new.csv and the ten counted by hand; the middle ones and the two fifths with plain lists, no pandas median. Exit 1 when one differs."""
+import csv,json,re,sys
+R='/tmp/claude-0/s/737984279691/scratchpad/studio/work/'; K={x['id']:x for x in json.load(open(R+'fin_dashboard/facts/facts_k.json'))['facts']}; bad=0; n=0
+def eq(w,a,b,tol):
+    global bad,n; n+=1
+    if (a is None)!=(b is None) or a is not None and abs(a-b)>tol: bad+=1; print('DIFFERENT',w,a,b)
+O={r['symbol']:r for r in csv.DictReader(open(R+'one_profit/old_new.csv'))}; f=lambda v: float(v) if v else None
+for k,t in K['j_behind']['series'].items():
+    for s,v in t['rows']: eq(f'{k} {s}',v,f(O[s]['without_new']),.011)
+first=lambda r: 9e9 if r['why_without'].startswith('loss') else f(r['without_new']) or (float(r['price'])/float(r['business_a_share']) if r['why_without'].startswith('not clear') and f(r['business_a_share']) and float(r['business_a_share'])>0 else None)
+half=lambda a:(lambda a,m:(a[m]+a[-1-m])/2)(sorted(a),len(a)//2) if len(a)%2 else (lambda a,m:(a[m-1]+a[m])/2)(sorted(a),len(a)//2)
+for k,v in K['j_behind']['values'].items(): eq(k+', the middle of the 20',half([first(O[s]) for s,_ in K['j_behind']['series'][k]['rows']]),v['exact'][0],.02)
+import warnings; warnings.filterwarnings('ignore'); import pandas as pd
+m=list(pd.read_parquet(R+'../data/rankings/total_market_750.parquet').Symbol); x=[first(O[s]) for s in m if s in O]; x=[q for q in x if q is not None]; eq('the middle of the 750',half(x),K['j_behind']['values']['total_market']['exact'][1],.05); eq('companies counted',len(x),K['j_behind']['values']['total_market']['range_companies'],0)
+print('compared',n,'different',bad); sys.exit(bool(bad))

@@ -1,10 +1,9 @@
 /* actions.css: what the Actions page alone needs. Colours, sizes, lines and corners are names of theme.css */
 .lead-band.early{padding-block:var(--s5) .2rem}
 .lead-band.early h1,.duo h1{font-size:var(--f-h1);line-height:1.04}
-.kick .about{color:var(--ink2)}
+.kick .about{color:var(--ink2)}.about b{color:var(--ink);font-weight:var(--w-name)}
+.inl{position:relative;color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px;text-decoration-color:var(--ink2)}.inl:hover{text-decoration-color:currentColor}.inl::after{content:"";position:absolute;inset:-.75rem -.3rem}
 .soft{color:var(--ink2)}
-.nl{text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--ink2)}
-.nl:hover{text-decoration-color:currentColor}
 /* the calendar and how often such a plan held */
 .when{display:grid;gap:var(--s3) var(--cgap);margin-block:var(--s3) var(--s4)}
 .when .sure{align-self:center}
@@ -22,12 +21,7 @@
 /* questions folded on every screen; the line carries the answer */
 .asks{border-block-start:1px solid var(--hair)}
 .asks.first{margin-block-start:var(--s5);border:0;display:grid;gap:var(--s4)}.asks.first .ask{border-block:1px solid var(--hair) 0}
-.ask{border-block-end:1px solid var(--hair)}
-.ask>summary{display:grid;grid-template-columns:minmax(0,1fr) 1.1rem;gap:0 .75rem;align-items:center;list-style:none;cursor:pointer;line-height:1.3;min-block-size:3.75rem;padding-block:.5rem .4rem}
-.ask>summary::-webkit-details-marker{display:none}
-.ask>summary>b{grid-column:1}.ask>summary>span{grid-column:1;color:var(--ink2)}
-.ask>summary::after{content:"";grid-column:2;grid-row:1/3;justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
-.ask[open]>summary::after{rotate:225deg;translate:0 .15rem}
+.ac .ask{border-block-end:1px solid var(--hair)}
 .ask.late0{border:2px solid var(--ink);border-radius:var(--r-box);padding-inline:1rem}
 .inside{display:grid;gap:var(--s4) var(--cgap);padding-block:var(--s2) var(--s5)}
 .words{display:grid;gap:var(--s3);align-content:start;min-inline-size:0;justify-items:start}.words:empty{display:none}
@@ -50,6 +44,7 @@
 .orders{display:grid;gap:var(--s5) var(--s6);align-items:start}.orders>*{min-inline-size:0}
 .ord{table-layout:fixed}.ord th[scope=row],.ord thead td{inline-size:40%}
 .ord :is(td,thead th){font-weight:var(--w-text);vertical-align:baseline}.ord tbody td{white-space:nowrap;font-stretch:90%}.ord thead tr th{white-space:normal}.ord.longsum td{font-stretch:78%}.ord thead th{vertical-align:bottom}.ord td.k{font-weight:var(--w-strong)}
+.ord th[scope=row],.ord .nl{vertical-align:baseline}
 .orders .fine{margin-block-start:var(--s2)}
 .late{display:grid;gap:var(--s5) var(--cgap);margin-block:var(--s6) var(--s4)}
 .late>div{border-block-start:2px solid var(--ink);padding-block-start:.7rem;display:grid;gap:.4rem;align-content:start}
@@ -83,8 +78,7 @@
   .desk{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr)}.desk>.orders{grid-row:1/3;grid-column:2}.desk>.fine,.desk>.asks{grid-column:2}
   .bench{grid-template-columns:1fr 1fr}
   .asks.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cgap);align-items:start}
-  .asks:not(.first)>.ask>summary{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem;column-gap:var(--cgap)}.asks:not(.first)>.ask>summary>span{grid-column:2}.asks:not(.first)>.ask>summary::after{grid-column:3;grid-row:1}
-  .asks:not(.first)>.ask>.inside:not(.one1){grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem}.asks:not(.first)>.ask>.inside:not(.one1)>.words:only-child{grid-column:2}
+  .asks:not(.first)>.ask>.inside:not(.one1){grid-template-columns:var(--split)}.asks:not(.first)>.ask>.inside:not(.one1)>.words:only-child{grid-column:2}
 }
 @media (max-width:47.99em){
   .lead-band.early h1,.duo h1{font-size:var(--f-h1)}

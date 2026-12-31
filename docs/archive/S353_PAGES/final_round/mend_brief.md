@@ -1,34 +1,30 @@
-# The finished pages: known faults mended before their round of checks (30 December 2026)
+# The last repairs before the build: all pages as one site (S371, step 7)
 
-The user approved these pages in content and look. **You change only what stands here.** No new part, nothing taken away, no other wording "while you are there": write what else you see into your notes. Paths from `/tmp/claude-0/s/737984279691/scratchpad/studio`. Your pages: `work/fin_<page>/` (copies of the last build with their sources; never touch the originals `work/s365_*`, `work/s369_actions`, `work/stock_page`). Read `work/fin_<page>/notes.md` first: how it is built and checked. If a script names its old folder by path, point it to yours.
+Two readers held all twelve pages against each other. Read their papers first: `together_figures.md` (rows F1-F22, the open list, words, colours) and `together_look.md` (faults L1-L24) in `/tmp/claude-0/s/737984279691/scratchpad/studio/s371/round/`, and `one_profit.md` there (the one count of price to profit, S387; code `studio/work/one_profit/one_profit.py`). Pages under `/tmp/claude-0/s/737984279691/scratchpad/studio/work/`. You own only the pages of your group; nobody else edits them; you edit no others.
 
-## 1. The index (S372; the user, 20 to 28 November and 30 December: "total market showing nifty 500 is wrong")
-| Figure | Index beside it |
-|---|---|
-| "The market" on every page, and a single share against it | **Nifty Total Market** |
-| A result of the list from the 750 (Total Market) | Nifty Total Market |
-| A result of the list of a thousand | the Nifty Total Market until NSE's own Nifty 1000 has a history (from January 2027), and it says so in few words |
-| A result of the smaller companies | Nifty Microcap 250, "the nearest there is: these companies are smaller still" |
-| Anything before 14 October 2021, and one picture that needs those years | Nifty 500, named, with the reason once: "the Nifty Total Market began in October 2021" |
-| The recorded months of 2026 | the list's own index first; the figure as recorded against the Nifty 500 stays, in the table |
-| A row or picture that is about the Nifty 500 itself (a list of indices, "large, mid, small") | stays |
+| Group | Pages | Its rows |
+|---|---|---|
+| **A** | the theme (`theme/src`), Dashboard (`fin_dashboard`), Portfolio (`fin_portfolio`), Actions (`fin_actions`) | F2 (head of the Dashboard's table), F5, F6, F8's sentence stays, F12, F13, F15, F18, F20, S387 on the Dashboard; L1, L3, L5, L6, L9, L11, L12, L18, L19, L22, L23 |
+| **B** | Screener (`screener_page`), Stock (`fin_stock`), Watchlist, Data, Guide (`small_pages`) | F1 to F4, F10, F14, F21, F22, S387 on all of them; L2, L6, L7, L8, L9, L16, L18, L19, L21, L24 |
+| **C** | Market (`fin_market`), Indices (`fin_indices`), Sectors (`fin_sectors`), Backtest (`backtest_page`, with `parts_s386` and `parts_s385` put in) | F7, F8, F9, F11, F16 to F20; L1 (Sectors), L4 to L6, L8, L10, L11, L13 to L15, L17 to L20 |
 
-Data: `data/indices/total_market_daily.csv` (from 14 October 2021), `all_nse_indices_history.parquet`. **Every sentence whose figure depends on the index is counted again**, not only renamed: months ahead, lead, falls, "since", usual ranges, "how many beat the market". Where the finding turns round or grows weak, the sentence says what is now true, and you name it in your notes with old and new. A range that needs at least five years and has only five: say "since October 2021". The breadth of the 750 already is the Nifty Total Market's. Approved facts: `work/{market,pf,ac,ix,stock}*statistician*/approved.json` and the theme; the limits printed there ("never" lines) stay.
+Everyone: the open list's point 8 and the words below, on their own pages.
 
-## 2. Words with two meanings (S377)
-- "The 50 largest", "the 100 largest" for an index: say "Nifty 50", "Nifty 100" (12 of the 50 are not among the 50 largest by value). Where it is really counted by value: "the 50 largest by value".
-- **"Stuck"** means: one price all day at the lower limit; who wants to sell finds no buyer. If the share only closed at its limit: "closed at its limit". Our count since April 2016 on the 1,155 shares: after a day at one price 32 of 100 were free the next day; if it still moved during the day, 68.
+**The theme comes from group A, first, within about 20 minutes,** and is announced by the file `theme_ready.md` in the round folder (what changed, which class to use). In it: a share's name as a link that fills its cell to 44 px (`.nl`), one rule for folds (17.5/17 phone, 19/17 computer, arrow in the middle), the closing line to the next page (`.out`), a file's own sign instead of ↓, the tabs at one place on the computer, the field for "my shares" with the drawn list. B and C begin with what does not need it, then take the new `theme.css`/`theme.js` unchanged into their pages. Nobody else changes the theme: what you need more, write into `theme_wish.md` for A, or solve it in your page. The three groups end with the identical theme file.
 
-## 3. Names (S374; the user: "TMPV is Car")
-"Tata Motors (cars)" is TMPV and carries the old code's history; "Tata Motors (trucks)" is TMCV. In every table, list, search and reading line.
+**Decided by the coordinator (do not ask again):**
+- Price to profit: the recipe of `one_profit.md` on every page. The Screener's column stays "as filed" (the owner's decision) and says so; without other income stands beside it in the opened row; "not clear" with its reason where the recipe says so. The Dashboard's table says "without other income".
+- **"The rule" chooses the list,** not "the test"; "test" stays for what was tried on the past. The two rules for selling: **"the rules from January 2027"** and **"the rules until December 2026"** (Backtest's approved words) on every page; the Guide says once that the check of 30 December 2026 was the first by the new ones. The other words: the column "Keep" of table 3, except where the owner approved the very sentence (`docs/archive/S353_PAGES/*_5_table.md`, quoted words): then leave it and name it.
+- The thick coloured underline is a colour's key only; on the Screener the buttons get a small arrow instead.
+- Blue is the market or an index; a sector, a company and a sector's middle company are ink (Sectors, Indices). The usual band is grey everywhere.
+- Other income on the Stock page is dotted, not striped: stripes mean "worked out afterwards".
+- Market's first phone screen (L10): what its approved table wants there stays; the rest folds. Nothing goes.
+- Dashboard: "How the rule works, in the Guide →" after the first sentence; date on the phone as on the others.
+- "On paper, no real money" once, in full, on the first screen at 390 and 1280 of Actions, Portfolio, Screener, Watchlist, Sectors, in few words where there is space already.
+- Links lead to the part they promise; the names of the parts are in L5; if a part has another name on another group's page, write it into `anchors.md` in the round folder and read that file before you finish.
 
-## 4. One 200-day average (S373)
-The record's own (`src/engine/exit_watch.py`, `with_exit_average`, in `/home/user/Paresh`, read only): an average that starts with a share's first price before the file's first day is not the same average. **Counting shares above it: from 160 closes on, four fifths of the span (`src/engine/breadth.py`, `ma_warmup`, S259); corrected 14:40 IST, this brief first said 200.** Test: ITC, Ather, Sai Life read the same on every page (Ather 50.3% above it by the record, not 52.3).
+**Nothing is removed.** A repair that would drop a figure, a sentence with a meaning or a part of an approved table is a question: write it down, leave the page as it is.
 
-## 5. The date
-All pages stand on the closes of 24 December 2026, as before. Do not bring in newer days.
+**Checks before you finish, on every page of yours:** its own figure check(s) in `src/` with new figures added to it, two spoiled ones caught; from the scratchpad `cd jump && node jump_page.js /ABS/page.html 390,1280` = 0; `node anchor/press.js 390 /ABS/page.html` = 0 (Dashboard 1, known); Sectors also `node studio/s371/round/map_touch.js /ABS/sectors.html`; the page's `theme_check.js`; contrast by day and night with all folds open; nothing wider than the screen at 320, 390, 1280; every changed sentence read again in place; before and after pictures of what you changed, looked at. The other two lists where the page has them. Keep the last version as `*_before_mend.html` in `tmp/`.
 
-## Checks before you hand back, for each page
-The page's own checks on the final build (figures, spoilt figures, touch, folds, days); jump 0: `cd ../jump && node jump_page.js /ABS/page.html 320,390,1280`; press 0: `node ../anchor/press.js 390 /ABS/page.html`; drift against the theme: `node ../drift/one.js FILE`. Look with your own eyes at every place you changed, computer 1280 and phone 390, in all lists and days: no line longer than before, nothing cut. Pictures of the changed places in `shots/`. `grep` that no "Nifty 500" is left except where the table above allows it: list each one left with its reason.
-
-Write `s371/final/<page>_mended.md`, at most 5 KB: a table (where, before, after, how counted), what turned round, what stays with the Nifty 500 and why, what you saw and left alone. One browser at a time, commands under a minute each. No git, no web, nothing under `/home/user/Paresh` is changed. No price website or data vendor by name. **Finish by 16:45 IST (11:15 UTC)**; if you cannot, hand back the pages that are whole and say which are not. Reply in at most ten lines.
+One browser at a time per group, commands under a minute, stop only what you started; no git, no web, no other agents. Save early; keep a running note `mend_A.md` / `mend_B.md` / `mend_C.md` in the round folder: a table with row, page, before, after, done or why not (8 KB at most), then "questions for the owner", then "not checked". Final answer in at most eight lines, weak points first.

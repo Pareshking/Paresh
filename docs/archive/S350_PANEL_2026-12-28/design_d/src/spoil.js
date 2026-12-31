@@ -57,6 +57,14 @@ const at=/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(
  ['the middle of the 20, as before',d=>{d.lists.total_market.dear.list_middle=87}],
  ['the middle of the 750, as before',d=>{d.lists.total_market.dear.range_middle=31}],
  ['the middle of the 1,000, as before',d=>{d.lists.nifty_1000.dear.range_middle=29}],
+ /* 31 December, the one count of price to profit (S387): each spoiled back to the old one */
+ ['Greaves at 51, as before',d=>{d.lists.total_market.h.find(h=>h.s==='GREAVESCOT').pe=51.3}],
+ ['the middle of the 750 at 37, as before',d=>{d.lists.total_market.dear.range_middle=37}],
+ ['Raymond at 394, though not clear',d=>{d.lists.nifty_1000.h.find(h=>h.s==='RAYMOND').pe=394}],
+ ['Raymond called a loss',d=>{d.dim.why={}}],
+ ['the other four fifths at 33, as before',d=>{d.growers.rest=33}],
+ ['Greaves’ share of last quarter',d=>{d.dim.greaves_share_last_quarter_paise=-30}],
+ ['how often such a gap in the Nifty 500',d=>{d.gap500=100}],
  ['six over 100, as before',d=>{d.lists.total_market.back.cost_over_100_times=6}],
  ['three under the middle, as before',d=>{d.lists.total_market.back.cost_less_than_middle_of_range=3}],
  ['the fastest fifth, as before',d=>{d.growers.fastest_fifth=31}],
@@ -69,5 +77,6 @@ const at=/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(
  ['the two waits by months, as before',d=>{d.wv.same_rule_in_nifty_500=[31,24]}],
  ['weak months called clear',d=>{d.trend=d.trend.replace('is too small to tell','is clear')}],
  ['weak months without how sure',d=>{d.trend=d.trend.replace(/For the site\u2019s own rule[^.]*\. /,'')}]];
-let missed=0;for(const [n,f] of T){const d=JSON.parse(at[1]);f(d);fs.writeFileSync(out,src.replace(at[1],()=>JSON.stringify(d).replace(/</g,'\\u003c')));const r=/different (\d+)/.exec(execSync(`FILE=${out} QUIET=1 node ${path.join(__dirname,'check.js')}`,{encoding:'utf8'}))[1];if(+r<1)missed++;console.log(r==='0'?'MISSED':'caught',n,r)}
+let missed=0;const only=process.env.ONLY&&new RegExp(process.env.ONLY); /* ONLY='Greaves|Raymond' node spoil.js: some of them */
+for(const [n,f] of T.filter(r=>!only||only.test(r[0]))){const d=JSON.parse(at[1]);f(d);fs.writeFileSync(out,src.replace(at[1],()=>JSON.stringify(d).replace(/</g,'\\u003c')));const r=/different (\d+)/.exec(execSync(`FILE=${out} QUIET=1 node ${path.join(__dirname,'check.js')}`,{encoding:'utf8'}))[1];if(+r<1)missed++;console.log(r==='0'?'MISSED':'caught',n,r)}
 fs.unlinkSync(out);console.log('missed',missed)
