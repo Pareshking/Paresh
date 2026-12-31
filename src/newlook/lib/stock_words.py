@@ -16,7 +16,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 PAPER = "(on paper, no real money)"
 LIST = {"tm": "", "n1000": " for the Nifty 1000", "small": " for the {n} smaller companies"}
-OF = {"tm": "of all {n}", "n1000": "of all {n} of the Nifty 1000", "small": "of all {n} smaller companies"}
+OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies"}
 # a sector's name before "company"; the others stand behind it: "the middle company of everyday goods"
 BEFORE = {"Healthcare": "healthcare", "Finance": "financial", "Technology": "technology", "Telecom": "telecom", "Chemicals": "chemicals", "Power": "power",
           "Textiles": "textile", "Media": "media", "Property": "property", "Automobiles": "automobile", "Construction": "construction"}
@@ -46,6 +46,11 @@ def rup(v: float, digits: int = 0) -> str:
 def price(v: float) -> str:
     """A price as an order needs it, whole rupees without their paise."""
     return rup(v, 0 if v == int(v) else 2)
+
+
+def entry(v: float) -> str:
+    """What a holding was bought at: a price under \u20b91,000 with its paise."""
+    return rup(v, 0 if v >= 1000 or v == int(v) else 2)
 
 
 def line(v: float) -> str:
@@ -165,15 +170,17 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     high = dn < .05
     whole = f"Its highest close, {price(top[0])}, was "
     per = {r[0]: r for r in f.d["per"] if r[2] is not None}
-    old = pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
+    old = p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
+    below = pc(dn, 1 if dn < 1 or dn > 99 else 0)
     begin = f"; our prices begin in {month(p['from'])}" if not f.whole_life else ""
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
-        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + (f"It never closed higher." if high else f"It stands {pc(dn)} below its highest close.")
-        w["h1a"] = f"At its highest close." if high else f"{pc(dn, 1 if dn < 1 else 0)} below its highest close."
+        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + (("It never closed higher" + (" since it was listed." if f.whole_life else ".")) if high else f"It stands {below} below its highest close.")
+        long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
+        w["h1a"] = ("At its highest since it was listed." if f.whole_life else "At its highest close.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its highest close."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
-            (f"The price was first this high in {month(p['first'])}." if old and not high else "")
+            (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
         up, without = f.pay["year"][1:3] if f.pay else (None, None)
         if up is not None and without is not None and up - without >= 2:
             w["s1"] = w["s1"].strip() + f" With {rup(f.pay['year'][0], 0 if float(f.pay['year'][0]).is_integer() else 2)} of dividends the year is about {sg(up, 1)}."
@@ -238,7 +245,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     if one["held"]:
         gain = one["bought"][1] if one.get("bought") else None
         head = _t(one) + f"<b>has held it since {day(one['since'], pd.Timestamp(one['since']).year != pd.Timestamp(f.day).year)}</b>" + \
-            (f", from {line(one['bought'][0])}: {'level' if abs(gain) < .5 else sg(gain)}. " if gain is not None else ". ")
+            (f", from {entry(one['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}. " if gain is not None else ". ")
         crossed = [v for k, v in lines if c < v]
         if at_check == "sell":
             tail = f"At its check on {day(f.day)} it did not pass: the rule sells it at the close of {day(f.fill)}."
@@ -367,6 +374,9 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
             w["divi"] = f"<b>It paid {rup(paid, 0 if paid.is_integer() else 2)} a share in twelve months,</b> {part:.1f}% of today\u2019s price."
     if not e or not f.price:
         w.update(k3="Cannot be said", l3="It needs a price and a year\u2019s profit." if not f.price else "We have no results of it.", h8="What is paid for it cannot be said.", s8="It needs a price and a year\u2019s profit; " + ("we have no price of it." if not f.price else "we have no results of it."))
+        return
+    if f.who["kind"] == "gone":
+        w.update(k3="Not counted", l3="It is no longer listed.", h8="What is paid for it is not counted any more.", s8="It is no longer listed, so there is no price of today to set against its profit.")
         return
     lender = w["lender"] or e["times_kind"] is not None
     t = e["times"] if lender else e["timesx"]

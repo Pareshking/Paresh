@@ -259,7 +259,7 @@ function clicked(e) {
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
   if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
   if (u.hash && u.pathname === location.pathname && u.search === location.search) return;     // a part of this page: the browser's own work
-  e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1}, '', u); bar();
+  e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1, from: S.page}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
   show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
 }

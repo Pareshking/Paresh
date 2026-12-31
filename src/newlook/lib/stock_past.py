@@ -36,14 +36,12 @@ def weekly(y: Any) -> dict:
     from src.engine.index_universe import first_month
     from src.engine.rank_history import snapshots
     from src.engine.systems import membership_for
-    from src.loaders import former_members
-    last = y.deep.iloc[-1].dropna()
-    key = disk_memo.digest("stock_weeks", y.system, str(y.as_of), len(last), float(last.sum()), _stamps(), disk_memo.code_fingerprint())
+    last = y.prices.iloc[-1].dropna()
+    key = disk_memo.digest("stock_weeks", y.system, str(y.as_of), len(last), float(last.sum()), version.long_file(), _stamps(), disk_memo.code_fingerprint())
 
     def made() -> dict:
         history = membership_for(y.system)
-        x = former_members.with_former_members(y.deep, history)
-        x = past_prices.one_block(x[y.as_of - pd.DateOffset(years=3):y.as_of].dropna(axis=1, how="all"))
+        x = daily(y, y.as_of - pd.DateOffset(years=3))
         days = week_ends(x.index, first_month(history))
         r = snapshots(x, days, membership=history)
         r["why"] = np.select([~r["in_index"].astype(bool), r["score"].isna(), ~r["above_ema"].astype(bool) & (r["pct_of_high"] < .8), ~r["above_ema"].astype(bool)], [-1, -2, -5, -3], -4)
@@ -52,6 +50,17 @@ def weekly(y: Any) -> dict:
         t = t.loc[:, (t != -1).any()].fillna(-1).astype(int)
         return {"days": [str(d.date()) for d in days], "of": [int(n) for n in (t > 0).sum(axis=1)], "place": {s: t[s].tolist() for s in t.columns}}
     return disk_memo.get("newlook_stock_weeks", key, made, slot=y.system)
+
+
+def daily(y: Any, since: pd.Timestamp) -> pd.DataFrame:
+    """The closes of every session since `since` of every company that was on the list `y`, those that left included: the site's own are daily for the last
+    months only, NSE's long file has the days before."""
+    from src.engine.index_universe import ever_members
+    from src.engine.systems import membership_for
+    from src.loaders import former_members
+    history = membership_for(y.system)
+    x = past_prices.daily(former_members.with_former_members(y.prices, history), ever_members(history), str(since.date()))[0]
+    return past_prices.one_block(x[since:y.as_of].dropna(axis=1, how="all"))
 
 
 def studies() -> dict:

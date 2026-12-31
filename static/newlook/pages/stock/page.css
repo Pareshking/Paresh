@@ -9,6 +9,7 @@
 @supports (top:anchor(bottom)){.moreof[popover]{position-anchor:--moreof;inset-block-start:anchor(bottom);inset-inline-start:min(anchor(left),100vw - 14.5rem - var(--gut))}}
 .moreof[popover]:popover-open{display:grid}
   .moreof button{border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;min-block-size:2.75rem;padding:.2rem .8rem 0;max-inline-size:18rem;overflow-wrap:anywhere}.moreof button:hover{text-decoration:underline}
+  .moreof button{border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;min-block-size:2.75rem;padding:.2rem .8rem 0;max-inline-size:18rem;overflow-wrap:anywhere}.moreof button:hover{text-decoration:underline}
 .moreof a{display:flex;align-items:center;min-block-size:2.75rem;padding:.2rem .8rem 0;text-decoration:none}.moreof a:hover{text-decoration:underline}
 /* the first screen */
 .codes{flex-wrap:wrap;gap:.1rem .9rem}.codes>span{color:var(--ink2)}.codes .onl{color:var(--ink);font-weight:var(--w-name)}
