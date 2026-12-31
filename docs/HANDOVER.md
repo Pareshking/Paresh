@@ -132,6 +132,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | IST | What | Task |
 |---|---|---|
 | 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
+| Every hour at :45, 31 Dec to 1 Jan 23:15 | The launch first, then the build of the new pages, S388 (user, 31 Dec: "continue working for next 36 hours") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close. RATNAVEER (Ultra Nano, 5.9%) was locked at its lower limit on 22, 23 and 24 Dec, 42% down, on real sessions: if it is on the sell list the record sells it at the close as always, though a reader might find no buyer. Not a price fault (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
