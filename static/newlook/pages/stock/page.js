@@ -352,7 +352,7 @@ function lend(){
   frame($('#c-lend'),{n:N,near:true,rest:tp(a[N-1]),tip:i=>tp(a[i]),read:'Read year by year',label:'Of each 100 rupees earned before interest and tax, what went to lenders',how:'each column is \u20B9100 earned before interest and tax; the full part at its foot went to lenders.'+(a.some(r=>r.alone)?' Other income is left out of a year in which it made most of that.':'')+(none?' A year without a column earned nothing.':''),table:{head:['Year','To lenders, of \u20B9100'],rows:a.slice().reverse().map(r=>[r.e==='TTM'?'12 months '+TO_(1):r.e,f(r.lend)])},
     draw(w,g){const h=Math.max(...a.map(r=>r.lend))<5?170:280,top=26,bot=h-28,L=g,Rr=w-g,gw=(Rr-L)/N,bw=Math.min(90,gw*.74),y=v=>bot-Math.min(100,v)/100*(bot-top);let s='';const pts=[],pk=a.reduce((m,r,i)=>r.lend>a[m].lend?i:m,0);
       a.forEach((r,i)=>{const X=L+gw*(i+.5),no=r.lend===false;s+=no?T(X,bot-7,'\u2013','n','middle'):rc(X-bw/2,top,bw,bot-top,'pale edged')+rc(X-bw/2,y(r.lend),bw,Math.max(1.5,bot-y(r.lend)),i===N-1?'now':'was');pts.push([X,(top+bot)/2]);if(!no&&(i===N-1||(i===pk&&N-1-pk>0&&r.lend>5)))s+=T(X,y(r.lend)-7,f(r.lend),'v','middle');if(N<10||w>600||i%2===(N-1)%2)s+=T(X,h-8,r.e==='TTM'?(w<600?'now':TO_(1)):'\u2019'+r.e.slice(6),i===N-1?'n':'','middle')});
-      s+=H(L,Rr,bot,'base')+T(L,top-8,R+'100');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(L+gw*(i+.5)-bw/2,top,bw,bot-top)}}});
+      s+=H(L,Rr,bot,'base')+(pk===0&&a[0].lend>88?'':T(L,top-8,R+'100'));return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(L+gw*(i+.5)-bw/2,top,bw,bot-top)}}});
 }
 /* ================= 5. who holds it: columns over the whole width ================= */
 function owners(){
