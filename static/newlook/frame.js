@@ -216,16 +216,19 @@ function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this,
 function land() {
   const h = history.state, y = h?.y, id = decodeURIComponent(location.hash.slice(1)), part = () => id && document.getElementById(id); if (y == null && !part()) return;
   if (y != null) {S.queue?.all(); return stay(stand(y, h.at?.y === y ? h.at.seen : []))}
-  S.queue?.to(part());
-  stay(() => {const e = part(); if (!e) return; for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})});
+  S.queue?.to(part()); stay(toPart(id));
 }
+const toPart = id => () => {const e = document.getElementById(id); if (!e) return; for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; into.call(e, {behavior: 'instant', block: 'start'})};
 /* the reader is put somewhere, and again when the header, the letters and the pictures have settled: a page grows for a moment yet (a picture that
    waits until the machine is free). For three seconds, or until he moves (a hand at the
-   scroll bar tells nobody: then the page stands where nobody put it); newer figures that come meanwhile put him there too */
-function stay(go) {
-  const {key} = S, now = () => {go(); S.put = [scrollY, document.documentElement.scrollHeight]}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, o = new ResizeObserver(again), end = () => {o.disconnect(); if (S.stay === go) S.stay = null};
-  S.hands = false; S.stay = go; now(); o.observe($('main'));
-  requestAnimationFrame(() => {again(); requestAnimationFrame(again)}); document.fonts.ready.then(() => requestAnimationFrame(again)); setTimeout(end, 3000);
+   scroll bar tells nobody: then the page stands where nobody put it); newer figures that come meanwhile put him there too.
+   `later`: he is on his way there already (a tap on a tab), so nothing is done until the page grows */
+function stay(go, later) {
+  const {key} = S, main = $('main'), now = () => {go(); S.put = set ? [scrollY, document.documentElement.scrollHeight] : null}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, end = () => {o.disconnect(); if (S.stay === go) S.stay = null};
+  let tall = main.offsetHeight, set = !!later; const o = new ResizeObserver(() => {if (!later || main.offsetHeight !== tall) {tall = main.offsetHeight; again()}});
+  S.hands = false; S.stay = go; S.put = null; o.observe(main); if (later) return void setTimeout(end, 3000);
+  now(); requestAnimationFrame(() => {again(); requestAnimationFrame(() => {set = true; again()})});      // the browser itself may move a page just drawn, for a frame or two
+  document.fonts.ready.then(() => requestAnimationFrame(again)); setTimeout(end, 3000);
 }
 /* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too. A part is found again
    by its name, never by its number: fuller figures bring rows and lines of their own. Who stands at the top stays at the top, and the foot of a short
@@ -274,7 +277,7 @@ function clicked(e) {
   /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
   if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
-  if (u.hash && u.pathname === location.pathname && u.search === location.search) return;     // a part of this page: the browser's own work
+  if (u.hash && u.pathname === location.pathname && u.search === location.search) return void (S.drawn && stay(toPart(decodeURIComponent(u.hash.slice(1))), true));     // a part of this page: the browser's own work, held while the page grows
   e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1, from: S.page}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
   show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
@@ -310,7 +313,7 @@ function frame(c) {
     S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
