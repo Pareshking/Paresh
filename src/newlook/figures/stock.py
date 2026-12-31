@@ -306,7 +306,7 @@ def results(g: Ground, s: str) -> dict:
     e.pop("exact")
     q = g.quarters[g.quarters["symbol"] == s].drop_duplicates("quarter_end", keep="last").sort_values("quarter_end").tail(13).copy()
     q["core"] = profits.without_other_income(q) if len(q) else []
-    e["q"] = [[iso(r.quarter_end), num(r.sales, 2), num(r.net_profit, 2), num(r.core, 2), num(r.other_income, 2), num(r.eps, 2), num(r.pbt, 2)] for r in q.itertuples()]
+    e["q"] = [[iso(r.quarter_end), shown(r.sales, 2), shown(r.net_profit, 2), shown(r.core, 2), shown(r.other_income, 2), num(r.eps, 2), shown(r.pbt, 2)] for r in q.itertuples()]
     t = price_to_profit.table([s], g.inputs).loc[s]
     e["year"] = [num(t[c], 3) for c in ("profit_a_share", "business_a_share")]
     e["middle"], e["full"] = g.middle.get(g.sector.get(s)), int(full)

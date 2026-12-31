@@ -196,7 +196,7 @@ def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None,
         how = drawn(g)
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
-            "hi": number(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s)), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
+            "hi": to_show(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s), 1), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
             "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
             "pe": None if p is None else number(p["without"], 4),
@@ -275,9 +275,9 @@ def steps(y: System) -> dict | None:
         out.append([s, number(p, 4), number(at, 4), number(at + p, 4)])
         at += p
     best, total = points.iloc[:3].sum(), at
-    return {"rows": out, "sold": int(len(sold)), "bought": iso(fill), "values": {"total": number(total), "best_three": number(best, 2), "the_rest": number(total - best, 2),
-            "best_one": number(points.iloc[0], 2), "without_best_one": number(total - points.iloc[0], 2),
-            "worst_three": number(points.iloc[-3:].sum(), 2), "without_worst_three": number(total - points.iloc[-3:].sum())}}
+    return {"rows": out, "sold": int(len(sold)), "bought": iso(fill), "values": {"total": number(total), "best_three": number(best, 4), "the_rest": number(total - best, 4),
+            "best_one": number(points.iloc[0], 4), "without_best_one": number(total - points.iloc[0], 4),
+            "worst_three": number(points.iloc[-3:].sum(), 4), "without_worst_three": number(total - points.iloc[-3:].sum())}}
 
 
 # ── sizes and sectors ─────────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ def sizes(y: System, closes: pd.DataFrame, history: dict, money: dict[str, float
     end, whole = y.as_of, whole_numbers(money) if money else {}
     index = {n: number(window_return(closes[k].dropna(), start, end, as_percent=True)) if k in closes and closes[k].dropna().index[-1] >= end else None
              for n, k in SIZES}
-    rows = [{"n": n, "m": number(money[n]) if money else None, "p": whole.get(n), "i": index[n]} for n, _ in SIZES]
+    rows = [{"n": n, "m": number(money[n], 4) if money else None, "p": whole.get(n), "i": index[n]} for n, _ in SIZES]
     if y.system == SYSTEM_NANO:
         return {"since": iso(start), "rows": rows}
     held = periods(y)
@@ -362,7 +362,7 @@ def sizes(y: System, closes: pd.DataFrame, history: dict, money: dict[str, float
         row = next(r for r in rows if r["n"] == n)
         one = next(iter(g["had"])) if len(g["had"]) == 1 else None
         row.update(c=len(mine), avg=number(g["avg"] / days * 100) if days else None, own=number((g["move"] - 1) * 100) if g["had"] else None,
-                   pts=number(g["pts"] * 100), now=number(sum(now[s] for s in mine)),
+                   pts=number(g["pts"] * 100), now=number(sum(now[s] for s in mine), 4),
                    one=None if one is None else full.get(one, one) + (f", held since {entry[one].day} {entry[one]:%B}" if one in entry.index and
                                                                     entry[one] > start else "" if one in entry.index else ", sold since"))
     return {"since": iso(start), "rows": rows}
@@ -442,6 +442,6 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),
         "rules": {"place": y.rules.buffer_n, "price": round((1 - y.rules.high_pct) * 100), "average": y.rules.exit_ema},
-        "fell": None if fell is None or fell["s"] not in own.columns else {"s": fell["s"], "days": last_days(fell["s"], own, volume)},
+        "fell": None if fell is None or fell["s"] not in own.columns else {"s": fell["s"], "c": number(y.series.table.set_index("Symbol").loc[fell["s"], "MTD %"] * 100, 4), "days": last_days(fell["s"], own, volume)},
         "done": {"finished": sum(m["finished"] for m in months_), "running": sum(not m["finished"] for m in months_)},
     }

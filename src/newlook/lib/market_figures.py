@@ -25,7 +25,7 @@ def index_today(close: pd.Series, day: pd.Timestamp) -> dict | None:
     if s.empty or s.index[-1] != day or len(s) < 6:
         return None
     ago = s.index[s.index <= day - pd.DateOffset(years=1)]
-    return {"close": number(s.iloc[-1], 2), "below_record_pct": number((s.iloc[-1] / s.max() - 1) * 100), "record_date": iso(s.idxmax()),
+    return {"close": number(s.iloc[-1], 2), "below_record_pct": to_show((s.iloc[-1] / s.max() - 1) * 100, 1), "record_date": iso(s.idxmax()),
             "one_day_pct": number((s.iloc[-1] / s.iloc[-2] - 1) * 100), "four_sessions_pct": number((s.iloc[-1] / s.iloc[-5] - 1) * 100),
             "one_year_pct": number((s.iloc[-1] / s[ago[-1]] - 1) * 100) if len(ago) else None}
 
@@ -101,8 +101,8 @@ def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, s
     rows = [[name, int(((today <= -lo) & (today > -hi)).sum() if hi else (today <= -lo).sum())] for name, lo, hi in BANDS]
     rows += [["under 5%", int(((today > -5) & (today < 0)).sum())], ["at its high", int((today == 0).sum())]]
     return {
-        "each": sorted(round(-float(v), 2) + 0.0 for v in today), "rows": rows,
-        "values": {"middle": number(-middle.iloc[-1], 2), "usual_middle": number(-middle.median(), 2), "lo": number(-middle.quantile(.9)),
+        "each": sorted(to_show(-float(v)) for v in today), "rows": rows,
+        "values": {"middle": to_show(-middle.iloc[-1]), "usual_middle": to_show(-middle.median()), "lo": number(-middle.quantile(.9)),
                    "hi": number(-middle.quantile(.1)), "as_far_on_pct_of_days": number((middle <= middle.iloc[-1]).mean() * 100),
                    "measured": len(today), "of": int(members.iloc[-1].sum()), "down_20_or_more": int((today <= -20).sum()),
                    "down_20_pct": number(deep.iloc[-1]), "usual_down_20_pct": number(deep.median()), "down_40_or_more": int((today <= -40).sum()),

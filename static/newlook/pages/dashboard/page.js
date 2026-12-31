@@ -240,7 +240,7 @@ function know(k,L){
     $('#know').innerHTML=`<div class="twins" role="img" aria-label="${n} of ${N} shares are in both lists">${'<i></i>'.repeat(n)}${'<i class="no"></i>'.repeat(N-n)}</div>${capt('filled: in both lists. Open: only in this one.')}`}
   if(sc){/* the falling closes in a row at the end, when they are most of it; else the move since it was bought or the month's start */
     let i=F.days.length-1;while(i>0&&F.days[i][2]<0)i--;const run=F.days.length-1-i,dn=run>1?100*(F.days.at(-1)[1]/F.days[i][1]-1):0;
-    put('knowHead',dn<=-10?`How ${h.z} fell ${un(dn,0)} in ${num(run)} days`:`How ${h.z} fell ${un(h.c,0)} this month`);put('knowOne',dry(h)?`Trading shrank to ${cr(h.tl)} a day from ${cr(h.t)} on a usual day, so an order to sell may not go through.`:h.t==null?'':`On a usual day ${cr(h.t)} of it changes hands.`);
+    put('knowHead',dn<=-10?`How ${h.z} fell ${un(dn,0)} in ${num(run)} days`:`How ${h.z} fell ${un(F.c??h.c,0)} this month`);put('knowOne',dry(h)?`Trading shrank to ${cr(h.tl)} a day from ${cr(h.t)} on a usual day, so an order to sell may not go through.`:h.t==null?'':`On a usual day ${cr(h.t)} of it changes hands.`);
     $('#know').innerHTML=`<table class="stuck num"><thead><tr><th scope="col">Close of</th><th scope="col">Price</th><th scope="col">Day</th><th scope="col">Traded</th></tr></thead><tbody>${F.days.map(r=>`<tr><td>${day(r[0])}</td><td>\u20B9${Math.round(r[1]).toLocaleString('en-IN')}</td><td>${sg(r[2])}</td><td>${r[3]==null?NA:cr(r[3])}</td></tr>`).join('')}</tbody></table>
       ${capt(`the last ${num(F.days.length)} closes.`)}<p class="fine">${LATER}whether it stood all day at its lowest allowed price. That needs each day\u2019s highest and lowest price.</p>`}
 }
