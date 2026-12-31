@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from src.core import new_look
+from src.ui import page_kit
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static" / "newlook"
@@ -38,10 +39,12 @@ def log():
         def emit(self, record):
             lines.append(self.format(record))
 
-    keep = Keep()
-    logging.getLogger("nse_momentum").addHandler(keep)
+    keep, ours, was = Keep(), logging.getLogger("nse_momentum"), logging.root.manager.disable
+    ours.addHandler(keep)
+    logging.disable(logging.NOTSET)         # a research script another test loads turns INFO off for the whole process
     yield lines
-    logging.getLogger("nse_momentum").removeHandler(keep)
+    logging.disable(was)
+    ours.removeHandler(keep)
 
 
 # ── 1. The switch ────────────────────────────────────────────────────────────
@@ -199,6 +202,25 @@ def _told(data: bytes) -> tuple[dict, dict | None]:
     return json.loads(head), json.loads(gzip.decompress(packed)) if packed else None
 
 
+
+_LEGAL = " ".join(f"{page_kit.DISCLAIMER_LEAD} {page_kit.DISCLAIMER}".split())
+
+
+def _without_the_legal_words(folder: Path) -> list[str]:
+    def words(html: str) -> str:
+        return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    return [p.parent.name for p in sorted(folder.glob("*/page.html")) if _LEGAL not in words(p.read_text(encoding="utf-8"))]
+
+
+def test_every_new_page_ends_with_the_sites_legal_words(tmp_path):
+    """Under every page (S328). app.py draws them on today's pages; a new page has them in its own foot."""
+    assert _without_the_legal_words(STATIC / "pages") == []
+    for name, foot in (("with", _LEGAL.replace("advice.", "advice.</b>")), ("without", "Not investment advice.")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "page.html").write_text(f"<footer><b>{foot}</footer>", encoding="utf-8")
+    assert _without_the_legal_words(tmp_path) == ["without"]
+
+
 def test_every_page_folder_is_whole():
     from src.newlook import pages
 
@@ -206,6 +228,7 @@ def test_every_page_folder_is_whole():
         assert name in pages.MENU + ("stock",) and page.title and page.sorry
         assert all(pages.files(page)[k] for k in ("html", "css", "js")), name
         assert (ROOT / "src" / "newlook" / "figures" / f"{name}.py").exists(), name
+        assert (STATIC / "pages" / name / "shapes.json").exists(), f"{name}: scripts/newlook_check.mjs --shapes makes it"
         assert not (STATIC / "pages" / name / "figures.json").exists(), f"{name}: the drawing's figures are not for the site"
 
 
@@ -339,6 +362,23 @@ def test_a_drawing_comes_apart_into_its_parts():
     assert got["css"] == ".b{color:red}\n" and not got["own_theme"]
     assert 'data-body="fam"' in got["html"] and 'href="market#stuck"' in got["html"] and 'href="./?list=a"' in got["html"]
     assert got["js"] == "const D=FIGURES.D,E=2;go(`stock?stock=${c}`);\n" and got["figures"]["D"] == json.loads(big)
+
+
+def test_streamlit_still_has_what_the_frame_leans_on():
+    """An update of Streamlit that renames a box, or drops its own listener for Back, fails here and not on the site."""
+    import streamlit
+    from streamlit.runtime.pages_manager import PagesManager
+
+    js = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in (Path(streamlit.__file__).parent / "static").rglob("*.js"))
+    if not js:
+        pytest.skip("Streamlit's frontend bundle is not installed")
+    ours = "".join((STATIC / f).read_text(encoding="utf-8") for f in ("frame.css", "frame.js"))
+    names = set(re.findall(r"(?:\.|testid=)(st[A-Z]\w+)", ours))
+    assert len(names) > 8 and not [n for n in names if not re.search(rf"[`\"' ]{n}[`\"' $]", js)]
+    for part in ("addEventListener(`popstate`", "findPageByUrlPath(document.location.pathname)", "setTriggerValue", "parentElement"):
+        assert part in js, part
+    for name in ("intended_page_script_hash", "intended_page_name", "get_pages"):
+        assert hasattr(PagesManager, name), name
 
 
 # ── 6. The browser's half, in node ───────────────────────────────────────────

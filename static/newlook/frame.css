@@ -6,7 +6,7 @@ html{font-size:100%!important}
 html,body,#root{height:auto!important;min-height:100%;overflow:visible!important}
 .stApp,.stAppViewContainer,.stAppViewContainer>div,.stMain,.stMainBlockContainer{position:static!important;display:block!important;overflow:visible!important;height:auto!important;min-width:0!important;max-width:none!important;padding:0!important;background:none!important;color-scheme:inherit!important}
 .stMainBlockContainer .stVerticalBlock{display:block!important}
-.stHeader,.stAppHeader,.stSidebar,.stDecoration,.stStatusWidget,.stSkeleton,.stAppSkeleton{display:none!important}
+.stAppHeader,[data-testid=stHeader],.stSidebar,.stStatusWidget,[data-testid=stSkipToContent],.stSkeleton,.stAppSkeleton{display:none!important}
 /* 2. Of what else the run sends, nothing shows on a new page: it says these things itself, in its own words */
 .stMainBlockContainer .stElementContainer:not(:has(#nl)),.stMainBlockContainer .stException{display:none!important}
 .stElementContainer:has(#nl){width:auto!important;opacity:1!important;transition:none!important}

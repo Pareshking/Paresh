@@ -40,7 +40,10 @@ function parts(name) {
 function scope() {
   const c = new AbortController(), {signal} = c, pops = [], alive = fn => (...a) => {if (!signal.aborted) fn(...a)};
   const on = t => (type, fn, o) => t === window && type === 'popstate' ? pops.push(fn) : t.addEventListener(type, fn, {...(typeof o === 'object' ? o : {capture: !!o}), signal});
-  const off = t => (...a) => t.removeEventListener(...a), its = {addEventListener: on(document), removeEventListener: off(document)};
+  const off = t => (...a) => t.removeEventListener(...a), its = {addEventListener: on(document), removeEventListener: off(document),
+    /* the page's own parts first: 'main' is not the app's <main> round it */
+    querySelector: s => S.root.querySelector(s) ?? document.querySelector(s),
+    querySelectorAll: s => {const all = S.root.querySelectorAll(s); return all.length ? all : document.querySelectorAll(s)}};
   /* an observer that still watches something keeps its whole page in memory */
   const watch = Kind => class extends Kind {constructor(...a) {super(...a); signal.addEventListener('abort', () => this.disconnect())}};
   return {pops, end() {c.abort()}, names: {
@@ -166,12 +169,17 @@ function draw() {
   if (back) S.body.innerHTML = S.html;
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
   S.life?.end(); S.life = scope(); if (S.root.className) state('');
+  S.hold = !!back || history.state?.y != null;
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.run(f.data, S.life.names)} catch (e) {return fault(e)}
   menu(); S.drawn = S.key; say('Ready'); step('drawn');
   if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + new Date(f.as_of + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : ''}.`, {again: true, bad: true}); else $('#ld-line').hidden = true;
   back ? back() : land(); keepShape();
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
+/* a page's own script goes to the part the address names each time it is drawn; when the frame knows where the reader stood (hold), that goes before,
+   until he touches the page */
+let into;
+function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this, a)}
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
   const y = history.state?.y, id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), {key} = S; if (y == null && !e) return;
@@ -208,7 +216,7 @@ function bar() {
 const mark = () => {try {history.replaceState({...history.state, y: scrollY}, '')} catch {}};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
 function clicked(e) {
-  const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  S.hold = false; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const u = new URL(a.href), page = inside(u) && pageOf(u);
   /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
@@ -244,17 +252,19 @@ function frame(c) {
     for (const href of d.theme.letters) S.root.prepend(Object.assign(document.createElement('link'), {rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href}));
     S.letters = Promise.race([S.css.then(() => Promise.all(['A', '\u20B9'].map(x => document.fonts.load('400 16px Anek', x)))), new Promise(yes => setTimeout(yes, 3000))]).catch(() => {});
     c.parentElement.append(S.root); adopt();
+    /* the app's own <main> stands round the page's: for keys and screen readers there is one, the page's */
+    S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
-    S.ears = new AbortController(); const o = {signal: S.ears.signal};
+    into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
     addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
-    for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true}, {...o, passive: true});
+    for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
 }
-function leave() {S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
+function leave() {if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
 async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
   if (had && had.v === head.v && had.sorry === head.sorry) return;
