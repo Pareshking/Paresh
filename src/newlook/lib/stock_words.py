@@ -690,7 +690,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
     p0, fo0, in0 = x["was"]["of"][:3] if x["was"] else (None, None, None)
     ago = "a year ago" if x["year"] else f"in {month(x['was']['on'])}" if x["was"] else None
     say, many = [], f.many
-    w["owners"] = "The Government" if f.state else cap(OWNERS)
+    w["owners"] = "Government" if f.state else cap(OWNERS)
     if p1:
         who, one = _main(f, p1)
         who += " holds" if one else " hold"
@@ -714,7 +714,8 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
             else:
                 head = f"{who} fewer shares than {ago}."
             w["_who"] = head
-            two = lambda v: inr(v, 2 if many[-1] <= 100 else 0)  # noqa: E731
+            k = 2 if many[-1] <= 100 else 0
+            two = lambda v: inr(int(round(v, 3) * 10 ** k + .5 + 1e-9) / 10 ** k, k)  # noqa: E731 - a half goes up, as in the picture beside it
             say.append(f"{two(n1)} crore shares" + (f", {ago} {two(n0)}" if abs(n1 / n0 - 1) >= level else "") + (f"; their part went from {_of100(p0, p1)} to {_of100(p1, p0)} of 100." if abs(p1 - p0) >= .5 else "."))
         elif p0 and p1 - p0 <= -.5:
             say.append("That alone is no sign of a sale: new shares make their part smaller too.")

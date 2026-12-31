@@ -187,6 +187,13 @@ def test_with_the_number_of_shares_a_smaller_part_is_told_from_a_sale():
     assert words(*rows, many=[10.0, 20.0])["h11"] == "The main owners hold more shares than a year ago, but a smaller part."
 
 
+def test_the_words_and_the_picture_round_one_number_alike():
+    """Amrutanjan: 1.3447 crore shares stood as 1.34 in the words and 1.35 beside them."""
+    rows = [holds(LAST, founders=46.5), holds(NOW, founders=46.5)]
+    n = 1.34496 / .465
+    assert "1.35 crore shares" in words(*rows, many=[n, n])["s11"] and company.counts(of(*rows)["owners"], [n, n])[-1][2] == 1.345
+
+
 def test_the_owners_add_up_to_a_hundred():
     x = of(holds(LAST), holds(NOW, funds=None))["owners"]
     assert x["now"]["of"] == [50, 10, None, 40] and x["year"]
@@ -225,7 +232,7 @@ def test_without_a_file_the_page_says_so(tmp_path):
 def test_whose_part_it_is_is_said_in_a_word_that_is_true_of_all():
     """A parent, a fund and the State are "promoters" too, and no file says which (O1)."""
     rows = [holds(LAST), holds(NOW)]
-    assert words(*rows)["owners"] == "Main owners" and words(*rows, state=True)["owners"] == "The Government"
+    assert words(*rows)["owners"] == "Main owners" and words(*rows, state=True)["owners"] == "Government"
     assert words(*rows, state=True)["h11"] == "The Government holds 50 of 100 shares, as a year ago."
     assert words(*rows, state=True, many=[10.0, 10.0])["h11"] == "The Government holds as many shares as a year ago."
     assert words(holds(LAST, founders=4.0), holds(NOW, founders=4.0))["h11"] == "The owners it names in its filings hold 4 of 100 shares, as a year ago."
