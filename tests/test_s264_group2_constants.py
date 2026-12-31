@@ -277,7 +277,7 @@ def test_indices_text_is_the_old_text():
         "Nifty 500 P/B, weekly, the 2023 and 2024 basis changes breaks")
     assert _fstring(iv, "middle half of weeks", _tm_from=lambda f: "", f=None) == (
         "The shaded band is the middle half of weeks on the current basis only (P/E since 31 Mar 2021, P/B since 23 Sep "
-        "2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. The Nifty 500 is picked "
+        "2024, dividend yield since 27 Oct 2026; a band needs a year of weeks). Above the band is dearer than three weeks in four. The Nifty 500 is picked "
         "first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts at its launch, and the Nifty 500's "
         "line shows the years before the 2021 change of basis. The table lists the latest 520 weeks, ten years; the "
         "chart has every week.")   # the cap said since C08-056 (b), 4 Dec

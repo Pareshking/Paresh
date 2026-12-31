@@ -156,3 +156,20 @@ def test_the_typical_stock_counts_the_members_of_a_year_ago(monkeypatch):
     monkeypatch.setattr(systems, "membership_for", lambda system: None)
     now = dv.typical_of_a_year_ago("nano", rank, today, line(100.0), idx[-1])
     assert "ago" not in now and now["median"][-1] > 0                  # no record a year back: today's ranked
+
+
+def test_the_sectors_first_row_counts_the_members_of_a_year_ago(monkeypatch):
+    """S351 row 11."""
+    from types import SimpleNamespace
+    from src.engine import systems
+    from src.ui.views import sector_view as sv
+    idx = pd.bdate_range("2025-10-01", "2026-12-31")
+    line = lambda end: pd.Series([100 + (end - 100) * i / (len(idx) - 1) for i in range(len(idx))], index=idx)  # noqa: E731
+    monkeypatch.setattr(systems, "prices_of_a_year_ago", lambda *a: pd.DataFrame({"LEFT": line(100.0)}))
+    ld = SimpleNamespace(when=idx[-1], gap={"12": 6.2})
+    sv._gap_a_year_ago(ld, "750", None, line(100.0))
+    assert ld.gap["12_ago"] and ld.gap["12"] == pytest.approx(0.0, abs=1e-9)
+    monkeypatch.setattr(systems, "prices_of_a_year_ago", lambda *a: None)     # no list a year back: as it was
+    ld = SimpleNamespace(when=idx[-1], gap={"12": 6.2})
+    sv._gap_a_year_ago(ld, "nano", None, line(100.0))
+    assert ld.gap == {"12": 6.2}

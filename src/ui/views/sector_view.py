@@ -158,13 +158,15 @@ def industry_board(rank_df: pd.DataFrame, col: str = "Industry",
 # st.cache_data pickles its result, so a code pull re-importing src/ mid-build raised S232's PicklingError on this
 # third cache (S310 F24). Nothing here mutates the model; app.py clears every cache after a pull.
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=8)
-def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _tm: pd.Series) -> dict | None:
+def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _tm: pd.Series,
+           system: str | None = None) -> dict | None:
     syms = [s for s in _rank_df["Symbol"] if s in _prices.columns]
     px = _prices[syms]
     groups = _rank_df.drop_duplicates("Symbol").set_index("Symbol")[col] if col in _rank_df else pd.Series(dtype=str)
     ld = sp.leads(px, groups, _tm)
     if ld is None or not ld.rows:
         return None
+    _gap_a_year_ago(ld, system, _prices, _tm)
     out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns)),
            "shares": sp.ema_shares(px, groups, ld), "map": sp.leadership_views(px, groups, _tm if len(_tm) else ld.market),
            "nse": None}
@@ -179,6 +181,24 @@ def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _t
                           "gaps": sp.broad_or_narrow(f, ld, smap), "pairs": sp.pair_series(f, ld, smap),
                           "year": {k: _year(f.close[k], ld.when) for k in smap["index_key"] if k in f.close}}
     return out
+
+
+def _gap_a_year_ago(ld: sp.Leads, system: str | None, prices: pd.DataFrame, tm: pd.Series) -> None:
+    """The first row's 12M, the system's list against Nifty Total Market, counted with the members of a year ago
+    (S351 row 11: today's list read +6.2 where those of a year ago read +0.9, 24 Dec 2026). Where there is no such
+    list it stays as it was."""
+    if not system or ld.gap.get("12") is None:
+        return
+    from src.engine import peer_index as pi
+    from src.engine.systems import prices_of_a_year_ago
+    pool = prices_of_a_year_ago(system, prices, ld.when)
+    if pool is None:
+        return
+    market = pd.to_numeric(tm, errors="coerce").dropna().sort_index()
+    got = pi.size_gap(pi.equal_weight_level(pool), market[market.index <= ld.when],
+                      ld.when - pd.DateOffset(months=12), ld.when)
+    if got is not None:
+        ld.gap["12"], ld.gap["12_ago"] = got, True
 
 
 def _year(c: pd.Series, when: pd.Timestamp) -> pd.Series:
@@ -425,7 +445,9 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
     return [f'<div class="dh-sec">{KICK.format(f"Which {nouns} lead")}<h2 id="s-lead" class="dh-h2">{h2}</h2>'
             f'<p class="dh-note">Lead: the {noun}’s return less the {uni}’s over the same sessions, both equal-weighted, in pts. '
             'Groups: ahead or behind over 6 months and over the last month; the 3M and 12M leads '
-            f'are shown beside them and do not move a {noun} between groups.{e(dash_note)}</p></div>',
+            f'are shown beside them and do not move a {noun} between groups.{e(dash_note)}'
+            + (f' The first row’s 12M counts the {uni} of a year ago, those since left included; its other figures count '
+               'today’s.' if ld.gap.get("12_ago") else "") + '</p></div>',
             Chart("trows", spec, {"label": f"Each {noun}'s lead over the {uni}", "note": "Each line is 1 pt · the triangle is a month ago"}),
             *cards, would, table]
 
@@ -577,7 +599,8 @@ def _names(names: list[str]) -> str:
     return _list(names) if len(names) <= 3 else f"{', '.join(names[:3])} and {len(names) - 3} more"
 
 
-def months_headline(months: pd.DataFrame, sh, noun: str, uni: str = "750") -> tuple[str, str]:
+def months_headline(months: pd.DataFrame, sh, noun: str, uni: str = "750", year: dict | None = None,
+                    to=None) -> tuple[str, str]:
     """Section 4's h2 and its worked example (S203 se.mo.1, se.mo.2): the longest run of completed months on one
     side of the {uni}. A run of two is named, a longer one counted (owner's answer 1); ties name every sector."""
     cols = [c for c in months.columns if c not in ("run", "total")]
@@ -608,16 +631,24 @@ def months_headline(months: pd.DataFrame, sh, noun: str, uni: str = "750") -> tu
         # A hair on the other side prints "0.0" and gives no reason the run stops (S193 B: May was +0.0024).
         was = (f"{'ahead' if v > 0 else 'behind'} by less than 0.05" if abs(v) < 0.05 and v != 0 else sg(v))
         ex += f"; {before[-1].split()[0]} was {was}, so the count stops there and Run reads {abs(n)} {'ahead' if n > 0 else 'behind'}"
-    ex += f". Its 12 months, {sg(row['total'])} points, is the 12 completed months added up."
+    y = (year or {}).get(first)
+    if y is not None:
+        ex += (f". Its lead over the 12 months to {_d(to)}, {sg(y)} points, is counted over the whole year at once: "
+               "the months’ leads do not add up to it.")
     return h2, ex
 
 
-def section_months(months: pd.DataFrame, sh, noun: str, uni: str = "750") -> list:
+def section_months(months: pd.DataFrame, sh, noun: str, uni: str = "750", year: dict | None = None,
+                   to=None) -> list:
+    """`year`: each group's lead over the 12 months to `to`, the lead table's 12M. The last column summed the twelve
+    months' leads and read -1.1 where the year read -13.1 (S351 row 12).""" 
     if months is None or months.empty:
         return []
     cols = [c for c in months.columns if c not in ("run", "total")]
     labels = [c if c.endswith("so far") else c.replace(" 20", " ’") for c in cols]
-    h2, ex = months_headline(months, sh, noun, uni)
+    year = year or {}
+    months = months.loc[sorted(months.index, key=lambda n: -(year.get(n) if year.get(n) is not None else -1e9))]
+    h2, ex = months_headline(months, sh, noun, uni, year, to)
     body = ""
     for name, r in months.iterrows():
         cells = "".join(f'<td class="dh-num {_cls(r[c])}{" dh-muted" if c.endswith("so far") and _cls(r[c]) == "" else ""}">'
@@ -625,14 +656,14 @@ def section_months(months: pd.DataFrame, sh, noun: str, uni: str = "750") -> lis
         run = int(r["run"])
         run_t = (f"{abs(run)} ahead" if run > 0 else f"{abs(run)} behind") if run else "–"
         body += (f'<tr><th scope="row">{e(sh(name))}</th>{cells}<td class="dh-num">{run_t}</td>'
-                 f'<td class="dh-num {_cls(r["total"])}">{e(sg(r["total"]))}</td></tr>')
+                 f'<td class="dh-num {_cls(year.get(name))}">{"–" if year.get(name) is None else e(sg(year[name]))}</td></tr>')
     return [f'<div class="dh-sec">{KICK.format("Month by month")}<h2 id="s-months" class="dh-h2">{h2}</h2>'
             f'<p class="dh-note">Each cell is the {noun}’s lead over the {uni} in that calendar month, both equal-weighted, in pts; the '
-            'last month column is the month so far. Run counts completed months in a row on the same side; the last column adds '
-            'the 12 completed months. Today’s members throughout.</p>'
+            'last month column is the month so far. Run counts completed months in a row on the same side; the last column is the lead over the 12 months, as in '
+            'the table above; the months’ leads do not add up to it. Today’s members throughout.</p>'
             f'<div class="dh-scroll"><table class="dh-tab dh-tab-s sx-mo"><thead><tr><th scope="col">{e(noun.capitalize())}, pts</th>'
             + "".join(f'<th scope="col" class="dh-num">{e(c)}</th>' for c in labels)
-            + '<th scope="col" class="dh-num">Run, months</th><th scope="col" class="dh-num">12 months, summed, pts</th></tr></thead>'
+            + '<th scope="col" class="dh-num">Run, months</th><th scope="col" class="dh-num">12 months, pts</th></tr></thead>'
             f'<tbody>{body}</tbody></table></div>' + (f'<p class="dh-note">{e(ex)}</p>' if ex else "") + "</div>"]
 
 
@@ -822,7 +853,8 @@ def page_parts(model: dict, rank_df: pd.DataFrame, col: str, nse_sectors: bool =
         parts += section_broad(ld, nse, sh, uni) + section_indices(ld, nse, sh, uni)
     else:
         parts += section_only_nse(nse_sectors)
-    parts += section_months(model["months"], sh, noun, uni) + section_map(model["map"], sh, noun, uni)
+    year = {r.name: r.lead12 for r in ld.rows}
+    parts += section_months(model["months"], sh, noun, uni, year, ld.when) + section_map(model["map"], sh, noun, uni)
     parts += section_inside(ld, model["shares"], board, rank_df, sh, noun, uni)
     return parts
 
@@ -867,7 +899,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
         kit.page_empty(mw.NO_PRICES, mw.NO_PRICES_WHY, kicker="Sectors")
         return
     key = "|".join([known_fingerprint(prices), col, str(len(rank_df)), str(tm.index[-1]) if len(tm) else "-"])
-    model = _model(key, rank_df, prices, col, tm)
+    model = _model(key, rank_df, prices, col, tm, system)
     if model is None:
         kit.page_empty(*mw.no_groups(sp.MIN_STOCKS), kicker="Sectors")
         return

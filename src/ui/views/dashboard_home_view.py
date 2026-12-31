@@ -1479,23 +1479,15 @@ class HomePlan:
 
 def typical_of_a_year_ago(system: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, market: pd.Series,
                           as_of: pd.Timestamp) -> dict | None:
-    """`di.typical_stock` over the members of a year before `as_of`, leavers included, not today's (S351 row 4:
-    today's list holds the winners and has dropped the losers; 12-month median -4.8% against -9.0% on 24 Dec 2026).
-    `ago` says which it is. A system whose membership record does not reach a year back, or a list of which
-    under nine in ten can be priced, keeps today's ranked shares."""
-    from src.engine.membership import members_on
-    from src.engine.systems import membership_for
-    from src.loaders import former_members
+    """`di.typical_stock` over the members of a year before `as_of` (S351 row 4: 12-month median -4.8% on today's
+    members against -9.0% on 24 Dec 2026), `ago` saying so; today's ranked shares where the system has no such
+    list (`systems.prices_of_a_year_ago`)."""
+    from src.engine.systems import prices_of_a_year_ago
 
-    history = membership_for(system)
-    ago = members_on(history, as_of - pd.DateOffset(years=1), canonical=True) if history else None
-    if ago:
-        # The 12-month window and the week before its first day: no need to widen the whole history.
-        pool = former_members.with_former_members(adj_close[adj_close.index >= as_of - pd.Timedelta(days=430)], history)
-        cols = [c for c in pool.columns if c in ago]
-        if len(cols) >= 0.9 * len(ago):
-            got = di.typical_stock(pool[cols], market, as_of)
-            return None if got is None else {**got, "ago": True}
+    pool = prices_of_a_year_ago(system, adj_close, as_of)
+    if pool is not None:
+        got = di.typical_stock(pool, market, as_of)
+        return None if got is None else {**got, "ago": True}
     return di.typical_stock(adj_close[[c for c in rank_df["Symbol"] if c in adj_close.columns]], market, as_of)
 
 
