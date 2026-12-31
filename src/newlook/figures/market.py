@@ -316,7 +316,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                                                                                 for r in [times[k][PE_SINCE:]] if len(r) > 250]}
 
     # how many shares rise
-    b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"]) for u in ("total_market", "nifty500"))
+    b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
     line = lambda f, i, cut: [[iso(d), number(i[d], 1), number(f.at[d, "above_200"], 1), number(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
@@ -325,7 +325,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         "then": {v: {k: at(until(b_tm[f"above_{v}"], day), d) for k, d in (("month", ago[1]), ("year", ago[12]), ("record", record), ("before", b_tm.index[-2] if len(b_tm) > 1 else None))}
                  for v in ("200", "50")} if len(b_tm) else {}, "spells": sp.spells(b_tm["above_200"], 40, 55) if len(b_tm) else None}
     hl = b_tm.dropna(subset=["hl252_highs", "hl252_lows"]) if "hl252_highs" in b_tm else pd.DataFrame()
-    net = b_tm["net_new_highs"].dropna() if "net_new_highs" in b_tm else pd.Series(dtype=float)
+    net = b_tm["net_new_highs"].dropna() if "net_new_highs" in b_tm else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     weeks = net.groupby(net.index.to_period("W-SUN")).tail(1)
     out["highs"] = None if not len(hl) else {
         "to": iso(hl.index[-1]), "days": [[iso(d), int(a), int(b)] for d, a, b in hl[["hl252_highs", "hl252_lows"]].itertuples()][-260:], "weeks": [[iso(d), number(v)] for d, v in weeks.items()],
@@ -339,12 +339,13 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["mine"] = sp.one_hundred(twelve)
     out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if record is not None and record >= mf.SINCE else None
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
-    out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market)
+    out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
     money = bf.market_money(closes)
     out["weights"] = None if money is None else {n: bf.whole_numbers(money)[k] for n, k in (("Nifty 50", "Nifty 50"), ("250 micro", "250 micro"))}
     past = _past(px, masks, broad, reach) if reach is not None else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
-    gap = sp.gap_by_day(px, masks[BROAD], broad)
+    # without NSE's long file the prices are not daily: what needs every day of many years is not counted
+    gap = sp.gap_by_day(px, masks[BROAD], broad) if reach is not None else pd.DataFrame()
     out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), number(g["middle"]), number(g["index"]), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
@@ -359,7 +360,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         "since": [[n, number(rel(level[k], start)), number(rel(behind[k], start)) if k in behind else None] for n, k in SIZES] if start is not None else [],
         "against": [[n, *(None if rel(level[k], d) is None or rel(market, d) is None else number(rel(level[k], d) - rel(market, d)) for d in ago.values()), *(number(rel(level[k], d)) for d in ago.values())] for n, k in SIZES],
         "above": [[n, *(number(v, 0) for v in (s.iloc[-1], s[:ago[1]].iloc[-1], s.median(), s.quantile(.1), s.quantile(.9))), int(s.index[0].year)] for n, k in SIZES
-                  for s in [sp.share_of(above, can, masks[k])]],
+                  for s in [sp.share_of(above, can, masks[k])] if len(s)] if reach is not None else [],
         "month_ago": iso(ago[1])}
     base = market[ago[12]:]
     out["sizes"]["year"] = [[iso(d), *(number(level[k][d] / level[k][:ago[12]].iloc[-1] / (base[d] / base.iloc[0]) * 100 - 100) if d in level[k].index else None for n, k in SIZES if n != "Next 50")] for d in base.index]
@@ -382,7 +383,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("New look, Market: the values of the companies could not be read (%s).", type(exc).__name__)
         out["sizes"].update(ten=None, ten_small=None)
-    out["by_year"] = by_size_and_year(px, masks, closes, broad)
+    out["by_year"] = by_size_and_year(px, masks, closes, broad) if reach is not None else {"rows": [], "pairs": []}
     waits = {n: ip.waits(s, days=0) for n, k in (("Nifty 100", "nifty_100"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250")) for s in [until(closes.get(k), day)["2016-04-01":]]}
     volume, codes = tm.volume, {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}
     out["deep"] = [[n, min(x["deepest"] for x in w), max(w, key=lambda x: x["months"])["months"], int(max(w, key=lambda x: x["months"])["to"] is None),
@@ -435,7 +436,10 @@ def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, l
     with np.errstate(invalid="ignore"):
         r = px[at_] / px[at_ - 1] - 1
     ok = m & np.isfinite(r)
-    return int(number(np.median(((r < 0) & ok).sum(axis=1) / ok.sum(axis=1)) * 100, 0))
+    enough = ok.sum(axis=1) * 2 >= m.sum(axis=1)            # a day on which most of the companies have a price of the day before too
+    if enough.sum() < 20:
+        return None
+    return int(number(np.median(((r < 0) & ok)[enough].sum(axis=1) / ok[enough].sum(axis=1)) * 100, 0))
 
 
 def _read(name: str) -> pd.DataFrame | None:

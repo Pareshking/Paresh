@@ -185,7 +185,7 @@ def usual_beat(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) ->
         a = on_or_before(own.index, b - pd.DateOffset(years=1))
         if a is None or a < members.index[0]:
             continue
-        r, i = moved(prices, members.columns[members.loc[a]], a, b), window_return(own, a, b, as_percent=True)
+        r, i = moved(prices, members.columns[members.loc[on_or_before(members.index, a)]], a, b), window_return(own, a, b, as_percent=True)
         if len(r):
             seen.append((r > i).mean() * 100)
     return {"pct": number(np.median(seen), 0), "months": len(seen)} if len(seen) >= 12 else None
