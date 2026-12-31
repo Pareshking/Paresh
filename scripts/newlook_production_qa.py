@@ -2,11 +2,12 @@
 when the live site shows it, check that one with `main` / `portfolio_main` here; with the switch off (or "owner", whose
 key QA does not have) they go on as before.
 
-Checked: every page of app.py opens (the built ones in their new form, found from static/newlook/pages; the others as
+Checked: the Dashboard's first screen in time, a share's link and Back, addresses that name a part, every page of
+app.py opens, Configuration at its address among them (the built ones in their new form, found from static/newlook/pages; the others as
 today's), no error text, every new page states one date of the prices and it is not older than the site's own market
 caps, the record's months on Portfolio are the figures of data/track_record.json (ten or more), the legal words stand at
-the foot, and the served revision is the expected one. Not checked here, unlike today's look: page load budgets, the
-stock link and Back, deep links, the Configuration controls, the data loaders' telemetry dates.
+the foot, and the served revision is the expected one. Not checked here, unlike today's look: the other pages'
+load budgets, the Configuration controls, the data loaders' telemetry dates.
 """
 from __future__ import annotations
 
@@ -26,6 +27,11 @@ LEGAL = ("Not investment advice", "I am not registered with SEBI", "past returns
 MIN_FIGURES = 10
 PAGE_S = 240
 MAX_AGE_DAYS = 7
+# The Dashboard's first screen in a fresh browser, on a server that has drawn it before: twice today's budget for the
+# page (production_qa.PAGE_BUDGETS_S), since the cloud's wrapper stands around it. UMIYA_FIRST_SCREEN_S overrides.
+FIRST_SCREEN_S = 12.0
+# Addresses that name a part, as links and bookmarks do: (page, part).
+DEEP_LINKS = (("portfolio", "months"), ("market", "stuck"), ("guide", "made"), ("actions", "tonight"))
 BROKEN = re.compile(r"Traceback \(most recent|\bNaN\b|\bundefined\b|\[object Object\]")
 
 # What one frame shows: null until it holds the app; then which look, and for today's whether its run is over.
@@ -178,6 +184,75 @@ def open_page(page, url: str, is_new: bool) -> tuple[dict, list[str]]:
     return {"look": look, "as_of": day_of(seen["asof"]) if is_new else "", "wide": seen["wide"], "text": seen["text"]}, bad
 
 
+def first_screen(browser, url: str) -> tuple[float, list[str]]:
+    """Seconds until a fresh browser has the Dashboard's figures on the screen."""
+    import os
+
+    budget = float(os.getenv("UMIYA_FIRST_SCREEN_S", str(FIRST_SCREEN_S)))
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    try:
+        started = time.perf_counter()
+        page.goto(url, wait_until="domcontentloaded", timeout=120_000)
+        frame, look = app_frame(page)
+        if look != "new":
+            return 0.0, ["first screen: the new look did not come"]
+        frame.wait_for_function("() => performance.getEntriesByName('newlook-drawn').length > 0",
+                                timeout=PAGE_S * 1000)
+        took = round(time.perf_counter() - started, 1)
+        return took, [f"first screen: {took} s, over {budget:g} s"] if took > budget else []
+    except Exception as exc:  # noqa: BLE001
+        return 0.0, [f"first screen: {type(exc).__name__}: {str(exc)[:160]}"]
+    finally:
+        page.close()
+
+
+def stock_link_and_back(page, url: str) -> tuple[dict, list[str]]:
+    """A share's name on the Dashboard opens its page (the new one, or today's), and Back returns."""
+    try:
+        _seen, bad = open_page(page, url, True)
+        frame, _look = app_frame(page)
+        link = frame.locator('#nl a[href^="stock?"]:visible').first
+        wanted = (link.get_attribute("href", timeout=10_000) or "").split("stock=")[-1]
+        link.click(timeout=10_000)
+        page.wait_for_timeout(2000)
+        frame, look = app_frame(page)
+        there = frame.evaluate("() => location.href")
+        out = {"share": wanted, "opened": there.rsplit("/", 1)[-1], "look": look}
+        if f"stock={wanted}" not in there or not look:
+            bad.append(f"the link to {wanted} opened {out['opened']!r}")
+        if frame.evaluate("""() => !!document.querySelector('[data-testid="stException"], #ld-line.bad')"""):
+            bad.append(f"the page of {wanted} shows an error")
+        page.go_back(timeout=60_000)
+        page.wait_for_timeout(2000)
+        frame, look = app_frame(page)
+        if look != "new" or "stock=" in frame.evaluate("() => location.href"):
+            bad.append("Back did not return to the Dashboard")
+        else:
+            frame.wait_for_function(_WHOLE_JS, timeout=PAGE_S * 1000)
+    except Exception as exc:  # noqa: BLE001
+        out, bad = {}, [f"{type(exc).__name__}: {str(exc)[:160]}"]
+    return out, [f"stock link: {b}" for b in bad]
+
+
+def deep_link(page, url: str, part: str) -> list[str]:
+    """An address with a part's name opens with that part on the screen, its fold open."""
+    try:
+        page.goto("about:blank")
+        page.goto(f"{url}#{part}", wait_until="domcontentloaded", timeout=120_000)
+        frame, look = app_frame(page)
+        if look != "new":
+            return [f"#{part}: the new look did not come"]
+        frame.wait_for_function(_WHOLE_JS, timeout=PAGE_S * 1000)
+        page.wait_for_timeout(2000)
+        seen = frame.evaluate("""id => { const e = document.getElementById(id); if (!e) return 'no such part';
+          const d = e.closest('details'), r = e.getBoundingClientRect();
+          return d && !d.open ? 'its fold is shut' : r.top < innerHeight && r.bottom > 0 ? '' : 'it is off the screen'; }""",
+                              part)
+        return [f"#{part}: {seen}"] if seen else []
+    except Exception as exc:  # noqa: BLE001
+        return [f"#{part}: {type(exc).__name__}: {str(exc)[:160]}"]
+
+
 def judge_dates(dates: dict[str, str], floor: str, today: date) -> list[str]:
     """One date on every page, not older than the market caps the served commit holds, nor than a week."""
     shown = sorted({d for d in dates.values() if d})
@@ -246,6 +321,14 @@ def main() -> int:
                 page.screenshot(path=str(_shot(f"newlook_{name}.png")))
             except Exception:  # noqa: BLE001 - evidence only
                 pass
+        if "" in new:
+            report["first_screen_s"], bad = first_screen(browser, URL)
+            report["failures"] += bad
+            report["stock_link"], bad = stock_link_and_back(page, URL)
+            report["failures"] += bad
+        for name, part in DEEP_LINKS:
+            if name in new:
+                report["failures"] += [f"{name}: {f}" for f in deep_link(page, URL + name, part)]
         floor, where = committed_as_of("data/nse_market_caps.csv", EXPECTED_SHA)
         report["date_floor"] = {"market_caps": floor, "read_at": where}
         report["failures"] += judge_dates(dates, floor, date.today())

@@ -30,3 +30,10 @@ def test_one_date_of_the_prices_and_not_an_old_one():
 def test_the_date_of_the_prices_is_read_off_the_header():
     assert qa.day_of("Prices to the close of Close of Wed 30\xa0Dec\xa02026") == "2026-12-30"
     assert qa.day_of("") == ""
+
+
+def test_the_deep_links_asked_for_name_parts_the_pages_have():
+    for page, part in qa.DEEP_LINKS:
+        folder = qa.ROOT / "static" / "newlook" / "pages" / page
+        text = (folder / "page.html").read_text(encoding="utf-8") + (folder / "page.js").read_text(encoding="utf-8")
+        assert f'id="{part}"' in text or f"ask('{part}'" in text or f"fig('{part}'" in text, f"{page}#{part}"
