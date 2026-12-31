@@ -16,7 +16,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.engine.exit_watch import CLEAR, SELL, assess, qualified_ranks
-from src.ui import lw_chart, stock_chart
+from src.ui import formats, lw_chart, stock_chart
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
 from src.ui.views import stock_view
@@ -443,3 +443,9 @@ def test_the_keep_rule_names_all_three_parts():
                                          "below both its 200D EMA and its 50D EMA")
     note = sl.rank_note(pd.Series({"Symbol": "X"}), None, wl.Lines(20, 90, 20, 200))
     assert wl.keep_rule(90, 20, 200) in note
+
+
+def test_a_share_scored_on_part_of_the_periods_counts_as_short_history():
+    """S351 row 17: "0 with a short history" while shares were scored on three or four of five periods."""
+    df = pd.DataFrame({"Short History": ["Yes", "No", "No"], "Horizons Scored": [2, 4, 5]})
+    assert formats.short_history_count(df) == 2
