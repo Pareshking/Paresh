@@ -13,13 +13,11 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.lib import changes, listed, packed, past_prices, pieces, systems, version
+from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, systems, version
 from src.newlook.lib.book_figures import iso
+from src.newlook.lib.everybody import LISTS, ORDER
 from src.newlook.lib.kept import Kept
 
-MARKET = "nifty_total_market"
-LISTS = ("total_market", "nifty_1000", "smaller_companies")
-ORDER = ("total_market", "smaller_companies", "nifty_1000")      # whose place a share shows that stands in two of them
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
     "limit": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
@@ -297,71 +295,13 @@ def beside_rows(shares: listed.Listed, closes: pd.DataFrame, sessions: pd.Dateti
 
 # ── everything ────────────────────────────────────────────────────────────────
 
-def _everybodys(lists: dict[str, systems.System | None], day: pd.Timestamp, codes) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(daily closes since 2019 of the ranked shares, the last fourteen months of every share the site has a price for)."""
-    from src.loaders import nse_long, price_source, screener_cache
-    own = None
-    for y in lists.values():
-        if y is not None:
-            more = y.prices if own is None else y.prices[[c for c in y.prices.columns if c not in own.columns]].reindex(own.index)
-            own = more if own is None else pd.concat([own, more], axis=1)
-    own = own[:day]
-    ranked = past_prices.daily(own, [], "2019-01-01")[0]
-    more = [s for s in dict.fromkeys(codes) if s not in ranked.columns]
-    since = day - listed.GONE
-    exchange = nse_long.load_columns(more, start=since)
-    held = price_source.from_screener(screener_cache.configured()[0])
-    held = None if held is None else held.close[since:day]
-    beside = pd.DataFrame(index=ranked.index[ranked.index >= since]) if exchange is None or exchange.empty else exchange[:day].astype(float)
-    if held is not None:        # the exchange's own closes first; the store's where it has none
-        extra = held[[s for s in more if s in held.columns]]
-        both = [s for s in extra.columns if s in beside.columns]
-        index = beside.index.union(extra.index)
-        beside = beside.reindex(index)
-        for s in both:
-            if beside[s].last_valid_index() is None or (extra[s].last_valid_index() or since) > beside[s].last_valid_index():
-                beside[s] = extra[s].reindex(index)
-        beside = pd.concat([beside, extra[[s for s in extra.columns if s not in both]].reindex(index)], axis=1)
-    return ranked, beside
-
-
 def make(site: Any, first: bool = False) -> dict:
     """`first`: only the Nifty Total Market's own shares; what is said of the others is that they are still being read."""
     from src.engine.rebalance_calendar import next_rebalance
-    from src.ui.indices_data import frames
 
-    lists = {k: None for k in LISTS} | systems.all_of(site, *(systems.FIRST if first else ()))
-    tm = lists["total_market"]
-    if tm is None:
-        raise ValueError("the prices of the Nifty Total Market's shares could not be read")
-    day = tm.as_of
-    for k in [k for k, y in lists.items() if y is not None and y.as_of != day]:
-        logger.warning("New look: the %s list has prices to %s, the Watchlist to %s; its shares stand without a place.", k, iso(lists[k].as_of), iso(day))
-        lists[k] = None
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    index = held.until(day).close[MARKET].dropna()
-    sessions = index.index[index.index <= day]
-    if sessions[-1] != day:         # the index's file is a day behind the prices: the day is still a trading day
-        logger.warning("New look: the index closes end on %s, the prices on %s.", iso(sessions[-1]), iso(day))
-        sessions = sessions.append(pd.DatetimeIndex([day]))
-
-    ranking = pd.concat([y.ranking for k in ORDER if (y := lists[k]) is not None]).drop_duplicates("Symbol")
-    ranking = ranking.sort_values("Market Cap (Cr)", ascending=False, kind="stable")
-    shares = listed.Listed(ranking.set_index("Symbol")["Company Name"], day)
-    changed, printed = (pd.DataFrame(columns=changes.COLS), pd.DataFrame()) if first else changes.table(day)
-    ranked, beside = _everybodys(lists, day, [] if first else [*shares.others, *(printed.columns if len(printed) else ())])
-
-    last = {s: (p.index[-1], float(p.iloc[-1])) for s in printed.columns if s not in shares.ranked.index and len(p := printed[s].dropna())} if len(printed) else {}
-    for s in beside.columns:
-        p = beside[s].dropna()
-        if len(p) and s not in shares.others and (s not in last or p.index[-1] > last[s][0]):
-            last[s] = (p.index[-1], float(p.iloc[-1]))
-    waiting = {r.code: [r.kind, iso(r.date)] for r in changed.itertuples() if r.status == "waiting"}
-    gone = [[*g, waiting.get(g[0], 0)] for g in shares.gone(last)]
-    names = shares.table(gone)
-
+    all_ = everybody.read(site, "the Watchlist", first)
+    lists, day, sessions, index, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.index, all_.shares, all_.changed, all_.printed
+    ranked, beside, waiting, names, tm = all_.ranked, all_.beside, all_.waiting, all_.names, lists["total_market"]
     plan, rules = plans(lists)
     coming, reach = ahead(day, changed[changed["status"] == "due"])
     delivery = shares.nse["series"].isin(listed.FOR_DELIVERY)
