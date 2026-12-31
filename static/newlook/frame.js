@@ -150,6 +150,7 @@ async function header() {
 }
 
 /* ---------- show a page, draw it, draw it again ---------- */
+const dayOf = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 async function show(page, key) {
   S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, search: location.search, shape: shapeFor(page)}); stop();
   try {
@@ -170,9 +171,13 @@ function draw() {
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
   S.life?.end(); S.life = scope(); if (S.root.className) state('');
   S.hold = !!back || history.state?.y != null;
+  f.data._busy = !!f.busy;      // newer figures are on their way: a page does not call these late
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.run(f.data, S.life.names)} catch (e) {return fault(e)}
   menu(); S.drawn = S.key; say('Ready'); step('drawn');
-  if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + new Date(f.as_of + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : ''}.`, {again: true, bad: true}); else $('#ld-line').hidden = true;
+  if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
+  else if (f.busy) {tell(f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`);
+    S.timers.push(setTimeout(tell, 60000, `${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
+  else $('#ld-line').hidden = true;
   back ? back() : land(); keepShape();
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
@@ -199,7 +204,10 @@ function place() {
     if (inputs().length === picks.length) inputs().forEach((i, j) => {if (i.checked !== picks[j] && (picks[j] || i.type !== 'radio')) {i.checked = picks[j]; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
     const D = $$('details'), F = $$('.figs'); if (D.length === folds.length) D.forEach((d, j) => {d.open = folds[j]}); if (F.length === figs.length) F.forEach((b, j) => {if (figs[j] === 'true') b.click()});
     if (at >= 0) keys()[at]?.focus({preventScroll: true});
-    const e = all()[all().length === n ? k : -1]; jump({top: y}); if (e) scrollBy({top: e.getBoundingClientRect().top - top, behavior: 'instant'});
+    /* and once more when the header and the pictures have settled, unless the reader has moved on */
+    const stand = () => {const e = all()[all().length === n ? k : -1]; jump({top: y}); if (e) scrollBy({top: e.getBoundingClientRect().top - top, behavior: 'instant'})};
+    let more = 2; const once = () => {if (S.hands) return; stand(); if (more--) requestAnimationFrame(once)};
+    S.hands = false; once();
   };
 }
 
@@ -267,10 +275,10 @@ function frame(c) {
 function leave() {if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
 async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
-  if (had && had.v === head.v && had.sorry === head.sorry) return;
+  if (had && had.v === head.v && had.sorry === head.sorry && had.busy === head.busy) return;
   step('figures');
   const data = cut + 1 < b.length ? await new Response(new Blob([b.subarray(cut + 1)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : had?.data;     // no figures now: what this browser still has
-  S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, data});
+  S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, busy: head.busy, data});
   if (S.key === key) ready();
 }
 /* after an update of the site the copy already running goes on until the reader's next page */

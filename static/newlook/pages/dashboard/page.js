@@ -49,7 +49,7 @@ const gone=(d,now)=>d<now.slice(0,10)||(d===now.slice(0,10)&&now.slice(11)>=SHUT
    buying (that day), bought (its close is past, its prices not here). wait: the check's close is past, its prices not here */
 function look(k){
   const L=LISTS[k],U=L.use,v={now:new Date(Date.now()+198e5).toISOString().slice(0,16),asOf:D.as_of,line:L.line,none:L.none},today=v.now.slice(0,10),I=D.index;
-  v.late=daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
+  v.late=D._busy?0:daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
   const[W,B]=v.next;v.phase=v.late?'late':W>v.asOf?'between':gone(B,v.now)?'bought':today===B?'buying':'evening';v.wait=v.phase==='between'&&gone(W,v.now);
   /* prices that are late say nothing about now: the page then gives their date */
   v.now1=v.late?'on '+longDay(v.asOf):'now';
@@ -151,7 +151,7 @@ const LISTS={
   nifty_1000:{name:'Nifty 1000',sys:'1000'},
   smaller_companies:{name:'Smaller companies',mid:'smaller-companies',sys:'nano'}
 };
-for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
+for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{reading:1,lost:1,none:1}:D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
   /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
   const n=L.index;L.ix=n===MKT?{n,s:'The market',p:'Market',w:'the market'}:{n,s:n.replace('Nifty ',''),p:n.replace(/^Nifty | \d+$/g,''),w:'its index',own:1}}
 const KEYS=Object.keys(LISTS);
@@ -185,8 +185,8 @@ function hero(v,k,L){
   const tm=k==='total_market',fw=v.none?null:fallWords(v),date=day(v.asOf),W=v.next[0],B=v.next[1],out=L.leaving?.length??0,come=L.joining?.length??0;
   /* no portfolio yet, or a list that could not be read: one sentence and two ways on, nothing else (inventory D51) */
   $$('[data-if="list"]').forEach(e=>e.hidden=!!v.none);$$('[data-if="nolist"]').forEach(e=>e.hidden=!v.none);$('#stops').hidden=!!v.none;$('.pick').hidden=KEYS.every(q=>LISTS[q].none&&!LISTS[q].lost);
-  if(v.none){put('kick',L.lost?'Paper list: '+L.name:'Dashboard');$('#h1').textContent=L.lost?`The ${L.mid||L.name} list could not be read just now.`:'There is no paper list yet.';
-    put('intro',L.lost?'Its prices or its shares did not arrive with the others. Nothing saved is lost; the other lists above are not touched.':'It forms once the system has about 18 months of prices. Until then there is no result, no share and no date to show.');$('#warn').innerHTML='';$('#band').classList.remove('lit');$('#asof').innerHTML='';document.title=$('#h1').textContent.replace(/\.$/,'');return}
+  if(v.none){put('kick',L.lost?'Paper list: '+L.name:'Dashboard');$('#h1').textContent=L.reading?`The ${L.mid||L.name} list is being read.`:L.lost?`The ${L.mid||L.name} list could not be read just now.`:'There is no paper list yet.';
+    put('intro',L.reading?'It comes in a few seconds. The first visit after an update of the site takes longer.':L.lost?'Its prices or its shares did not arrive with the others. Nothing saved is lost; the other lists above are not touched.':'It forms once the system has about 18 months of prices. Until then there is no result, no share and no date to show.');$('#warn').innerHTML='';$('#band').classList.remove('lit');$('#asof').innerHTML='';document.title=$('#h1').textContent.replace(/\.$/,'');return}
   put('kick','Paper list: '+L.name);
   $('#asof').innerHTML=`<a href="#ages"${v.late?' class="old"':''}>${v.late?ico('care'):''}<span class="wide">Prices to the close of </span><span class="slim">Close of </span><b><time datetime="${v.asOf}">${day(v.asOf,{wd:1})}<span class="wide">\u00a0${v.asOf.slice(0,4)}</span></time></b></a>`;
   document.title=`${L.name} paper list and the market: close of ${day(v.asOf,{y:1})}`;
@@ -340,7 +340,9 @@ function know(k,L){
   const n1=k==='nifty_1000'&&D.twins,F=L.fell,h=F&&L.by[F.s],sc=k==='smaller_companies'&&h&&h.c<=-15;$('#p-know').hidden=!n1&&!sc;
   if(n1){const n=D.twins.shared,N=L.h.length;put('knowHead',n>=N/2?'It is nearly the Total Market list.':`It shares ${shares(n)} with the Total Market list.`);put('knowOne',`They share <b>${n} of ${N}</b> shares${D.twins.link>=.8?` and have moved together since ${MON[+D.twins.since.slice(5,7)-1]}. Following both does not spread the risk.`:'.'}`);
     $('#know').innerHTML=`<div class="twins" role="img" aria-label="${n} of ${N} shares are in both lists">${'<i></i>'.repeat(n)}${'<i class="no"></i>'.repeat(N-n)}</div>${capt('filled: in both lists. Open: only in this one.')}`}
-  if(sc){put('knowHead',`How ${h.z} fell ${un(h.c,0)}`);put('knowOne',dry(h)?`Trading shrank to ${cr(h.tl)} a day from ${cr(h.t)} on a usual day, so an order to sell may not go through.`:h.t==null?'':`On a usual day ${cr(h.t)} of it changes hands.`);
+  if(sc){/* the falling closes in a row at the end, when they are most of it; else the move since it was bought or the month's start */
+    let i=F.days.length-1;while(i>0&&F.days[i][2]<0)i--;const run=F.days.length-1-i,dn=run>1?100*(F.days.at(-1)[1]/F.days[i][1]-1):0;
+    put('knowHead',dn<=-10?`How ${h.z} fell ${un(dn,0)} in ${num(run)} days`:`How ${h.z} fell ${un(h.c,0)} this month`);put('knowOne',dry(h)?`Trading shrank to ${cr(h.tl)} a day from ${cr(h.t)} on a usual day, so an order to sell may not go through.`:h.t==null?'':`On a usual day ${cr(h.t)} of it changes hands.`);
     $('#know').innerHTML=`<table class="stuck num"><thead><tr><th scope="col">Close of</th><th scope="col">Price</th><th scope="col">Day</th><th scope="col">Traded</th></tr></thead><tbody>${F.days.map(r=>`<tr><td>${day(r[0])}</td><td>\u20B9${Math.round(r[1]).toLocaleString('en-IN')}</td><td>${sg(r[2])}</td><td>${r[3]==null?NA:cr(r[3])}</td></tr>`).join('')}</tbody></table>
       ${capt(`the last ${num(F.days.length)} closes.`)}<p class="fine">${LATER}whether it stood all day at its lowest allowed price. That needs each day\u2019s highest and lowest price.</p>`}
 }

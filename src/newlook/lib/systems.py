@@ -18,6 +18,7 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, 
 
 # The name of a list in the new pages' address and figures, in the order they are shown.
 LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
+FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
 
 
 @dataclass
@@ -147,8 +148,8 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark)
 
 
-def all_of(site: Any) -> dict[str, System | None]:
-    """{name in the new pages: its inputs} for the three lists; the one app.py loaded is taken as it is."""
+def all_of(site: Any, *names: str) -> dict[str, System | None]:
+    """{name in the new pages: its inputs} for the three lists, or those named; the one app.py loaded is taken as it is."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.ui.views.config_view import DEFAULT_INDICES
 
@@ -157,7 +158,7 @@ def all_of(site: Any) -> dict[str, System | None]:
     ours = tuple(round(w, 6) for w in site.weights) == tuple(round(w / total, 6) for w in DEFAULT_LOOKBACK_WEIGHTS) and \
         list(st.session_state.get("cfg_indices") or DEFAULT_INDICES) == list(DEFAULT_INDICES)
     out: dict[str, System | None] = {}
-    for name, system in LISTS.items():
+    for name, system in ((n, LISTS[n]) for n in names or LISTS):
         if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark)
             continue

@@ -9,17 +9,17 @@ Not here yet, and why (each is None; the page says so in its place): lib/past_pr
 """
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from src.core import code_reload, disk_memo
+from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKET, MARKET_NAME = "nifty_total_market", "Nifty Total Market"
@@ -38,8 +38,6 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv")
 
-_MADE: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_dashboard", {})
-_LOCK = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault("dashboard", threading.Lock())
 
 
 # ── the version of what is read ───────────────────────────────────────────────
@@ -73,14 +71,18 @@ def version() -> str:
     return disk_memo.digest("newlook_dashboard", screener_cache.configured()[1], watched, _stamps(), _long_version(), disk_memo.code_fingerprint())
 
 
+KEPT = Kept("dashboard", version)
+kept = KEPT.ready           # what stands ready before app.py has read its prices (frame.py)
+
+
 def figures(site: Any) -> dict:
-    key = version()
-    with _LOCK:         # two readers at once wait for one count, they do not make two
-        held = _MADE.get("page")
-        if held is None or held[0] != key:
-            held = (key, disk_memo.get("newlook_dashboard", key, lambda: make(site), slot="page"))
-            _MADE["page"] = held
-    return held[1]
+    """`site.show`, when there is one, puts figures before a reader who has none yet: the first list and the market, while the other
+    two lists are read and the past is counted (on a new machine, or after a change of this page's code)."""
+    def both() -> dict:
+        if getattr(site, "show", None):
+            site.show(make(site, first=True))
+        return make(site)
+    return KEPT.figures(both)
 
 
 # ── the calendar ──────────────────────────────────────────────────────────────
@@ -187,7 +189,8 @@ def _volume(y: systems.System, lists: dict[str, systems.System]) -> pd.DataFrame
     return out
 
 
-def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
+def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the page from top to bottom
+    """`first`: only the first list, and nothing of the past that takes long to count."""
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
@@ -198,7 +201,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.indices_data import frames
 
-    read = systems.all_of(site)
+    read = systems.all_of(site, *(systems.FIRST if first else ()))
     lists = {k: y for k, y in read.items() if y is not None}
     tm = lists["total_market"]          # without the market's own companies there is no page
     day = tm.as_of
@@ -239,7 +242,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     swing = studies.swings(wide.tail(studies.YEAR + 1)).iloc[-1]
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
-    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None for k in systems.LISTS}
+    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history
@@ -286,7 +289,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                                   fetch_sector_map())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices()
-    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach else {}
+    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and not first else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
