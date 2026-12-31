@@ -1,0 +1,39 @@
+name: The night's figures, tried on GitHub (S393)
+
+# scripts/newlook_night.py on GitHub's machine and against the real R2 before it ever runs on main: how long it takes, how much memory it needs, and
+# whether every page can be made there. It reads R2 and writes nothing: no --publish, no commit, no artifact. Read in this run's log by the session
+# that builds the pages. The building branch only; to be taken out when the job `night` of app_pack.yml runs on main.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths: ['.github/workflows/newlook_night_try.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newlook-night-try
+  cancel-in-progress: true
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      # the key that can only read
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_RO_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_RO_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_STREAMLIT_READER_ENABLED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Make every page and every share's page, write nothing outside this machine
+        run: time python scripts/newlook_night.py --out "$RUNNER_TEMP/night" --jobs 3
