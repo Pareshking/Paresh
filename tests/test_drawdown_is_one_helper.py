@@ -73,6 +73,8 @@ RUNNING_PEAKS_ALLOWED = {
         "listing state: rows since the first price (S215)",
     ("src/engine/reconcile.py", "reconcile", "ss_adj.reindex(index).notna().cummax"):
         "listing state: the sessions after SS's first close",
+    ("src/newlook/lib/sector_counts.py", "Moves.__init__", "np.maximum.accumulate"):
+        "listing state: the row of each share's last close so far, not a price's peak (S388)",
     ("src/engine/early_history.py", "_silent", "np.maximum.accumulate"):
         "listing state: the row of each share's last trade before 2010 (S334)",
     ("src/engine/early_history.py", "period_rules", "np.maximum.accumulate"):
