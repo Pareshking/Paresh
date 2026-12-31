@@ -16,7 +16,7 @@ import pytest
 
 from src.newlook import pages
 from src.newlook.figures import watchlist
-from src.newlook.lib import changes, listed, packed, pieces
+from src.newlook.lib import changes, everybody, listed, packed, pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "static" / "newlook" / "pages"
@@ -187,7 +187,7 @@ def test_a_share_no_list_ranks_has_its_close_and_a_week_or_says_neither():
     p.loc[s[-2:], "SPLIT"] = 45.0
     of = NS(others=dict.fromkeys(("FINE", "STOPPED", "SPLIT", "NONE")), nse=pd.DataFrame({"first": [T("2010-01-01")] * 3 + [T("2026-12-29")], "series": ["EQ", "BE", "EQ", "EQ"]},
                                                                                        index=["FINE", "STOPPED", "SPLIT", "NONE"]))
-    got = watchlist.beside_rows(of, p, s, {"STOPPED": ["demerger", "2026-12-28"]})
+    got = everybody.beside_rows(of, p, s, {"STOPPED": ["demerger", "2026-12-28"]})
     assert got["FINE"]["w"] == round((110 / p["FINE"][T("2026-12-23")] - 1) * 100, 1) and "last" not in got["FINE"]
     assert got["STOPPED"] == {"close": 50.0, "last": "2026-12-25", "why": ["demerger", "2026-12-28"], "dl": 1}
     assert got["SPLIT"] == {"close": 45.0} and got["NONE"] == {"first": "2026-12-29"}          # a halved price nobody checked is no change of a week

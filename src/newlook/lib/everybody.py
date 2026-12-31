@@ -10,7 +10,7 @@ import pandas as pd
 from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import changes, listed, past_prices, systems, version
-from src.newlook.lib.book_figures import iso
+from src.newlook.lib.book_figures import iso, number
 
 MARKET = "nifty_total_market"
 LISTS = ("total_market", "nifty_1000", "smaller_companies")
@@ -105,6 +105,55 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
     if not first and all(lists.values()):
         disk_memo.get("newlook_names", _version(), lambda: names, slot="names")
     return Everybody(lists, day, sessions, index, shares, changed, printed, ranked, beside, waiting, names)
+
+
+# ── the rows of shares no list ranks ──────────────────────────────────────────
+
+WIDEST = .205           # the exchange's widest limit of a day: a larger step in a price we cannot check is no change of the week
+
+
+def beside_rows(shares: listed.Listed, closes: pd.DataFrame, sessions: pd.DatetimeIndex, waiting: dict[str, list]) -> dict[str, dict]:
+    """The listed shares no list of this site ranks: close, the week's change, the day of the last close when that is not today's, its first
+    day where no close is held."""
+    day, seven = sessions[-1], sessions[sessions <= sessions[-1] - pd.Timedelta(days=7)][-1]
+    week = closes.loc[seven:day]
+    out = {}
+    for s in shares.others:
+        row: dict[str, Any] = {}
+        p = closes[s].dropna() if s in closes.columns else closes.iloc[:0, 0]
+        if p.empty:
+            first = shares.nse["first"].get(s)
+            if pd.notna(first) and first > day - pd.DateOffset(years=1):
+                row["first"] = iso(first)
+        else:
+            row["close"] = number(p.iloc[-1], 2)
+            if p.index[-1] != day:
+                row["last"] = iso(p.index[-1])
+            else:
+                w = week[s].dropna()
+                if w.index[0] == seven and (w.pct_change().abs().iloc[1:] <= WIDEST).all():
+                    row["w"] = round((float(w.iloc[-1]) / float(w.iloc[0]) - 1) * 100, 1) + 0.0
+        if s in waiting:
+            row["why"] = waiting[s]
+        if s in shares.nse.index and shares.nse["series"][s] in listed.FOR_DELIVERY:
+            row["dl"] = 1
+        out[s] = row
+    return out
+
+
+def send_on(rows: dict[str, Any], names: dict[str, Any], printed: pd.DataFrame) -> None:
+    """Adds to `rows` where a code leads that is no share of its own any more: {"to": [codes]}; of a company that became two shares its last
+    printed close before that day too."""
+    for t in names["two"]:
+        rows[t["typed"]] = {"to": t["into"]}
+        p = printed[t["typed"]] if t["typed"] in printed.columns else printed.get(t["into"][0])
+        p = None if p is None else p[:pd.Timestamp(t["date"]) - pd.Timedelta(days=1)].dropna()
+        if p is not None and len(p):
+            rows[t["typed"]] |= {"before": number(p.iloc[-1], 2), "day": iso(p.index[-1])}
+    for old, now in names["oc"].items():
+        rows.setdefault(old, {"to": [now]})
+    for now in names["nc"].items():
+        rows.setdefault(now[1], {"to": [now[0]]})
 
 
 def _version() -> str:

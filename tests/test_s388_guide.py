@@ -136,13 +136,13 @@ def test_what_the_guide_does_not_have_has_a_file_and_a_writer():
 # ── the page ──────────────────────────────────────────────────────────────────
 
 ANCHORS = """advice place rise goon in leave when record deep tax made sum more words rules formula averages new places2 cash three others price low costs sell
-    sizes profit loss before2021 who charts stuck pass onlist live workedout delivery splitoff deepest ayear""".split()
+    sizes profit loss before2021 who charts stuck pass onlist live workedout delivery splitoff deepest ayear"""
 
 
 def test_every_part_another_page_links_to_is_there():
     js, html = ((PAGE / f"page.{k}").read_text(encoding="utf-8") for k in ("js", "html"))
     here = {*re.findall(r"\bid:'(\w+)'", js), *re.findall(r"\['(\w+)',", js), *re.findall(r'id="(\w+)"', html)}
-    assert not [a for a in ANCHORS if a not in here]
+    assert not [a for a in ANCHORS.split() if a not in here]
 
 
 def test_the_rows_that_moved_to_the_guide_are_in_it():

@@ -33,7 +33,6 @@ LATELY = 26                     # trading days that are kept day by day; before 
 SPANS = range(3, 24)            # trading days for which "usual" is counted: a week with two holidays to a month
 YEARS = 2                       # how long before a span the usual is counted over
 ENOUGH = 100                    # changes of a share's own that "usual" needs
-WIDEST = .205                   # the exchange's widest limit of a day: a larger step in a price we cannot check is no change of the week
 QUIET_WEEKS = 104
 
 
@@ -264,35 +263,6 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
     return out
 
 
-def beside_rows(shares: listed.Listed, closes: pd.DataFrame, sessions: pd.DatetimeIndex, waiting: dict[str, list]) -> dict[str, dict]:
-    """The listed shares no list of this site ranks: close, the week's change, the day of the last close when that is not today's, its first
-    day where no close is held."""
-    day, seven = sessions[-1], sessions[sessions <= sessions[-1] - pd.Timedelta(days=7)][-1]
-    week = closes.loc[seven:day]
-    out = {}
-    for s in shares.others:
-        row: dict[str, Any] = {}
-        p = closes[s].dropna() if s in closes.columns else closes.iloc[:0, 0]
-        if p.empty:
-            first = shares.nse["first"].get(s)
-            if pd.notna(first) and first > day - pd.DateOffset(years=1):
-                row["first"] = iso(first)
-        else:
-            row["close"] = _num(p.iloc[-1])
-            if p.index[-1] != day:
-                row["last"] = iso(p.index[-1])
-            else:
-                w = week[s].dropna()
-                if w.index[0] == seven and (w.pct_change().abs().iloc[1:] <= WIDEST).all():
-                    row["w"] = round((float(w.iloc[-1]) / float(w.iloc[0]) - 1) * 100, 1) + 0.0
-        if s in waiting:
-            row["why"] = waiting[s]
-        if s in shares.nse.index and shares.nse["series"][s] in listed.FOR_DELIVERY:
-            row["dl"] = 1
-        out[s] = row
-    return out
-
-
 # ── everything ────────────────────────────────────────────────────────────────
 
 def make(site: Any, first: bool = False) -> dict:
@@ -310,17 +280,8 @@ def make(site: Any, first: bool = False) -> dict:
     facts = {"plan": plan, "coming": {back.get(s, s): v for s, v in coming.items()}, "delivery": {back.get(s, s): v for s, v in delivery.items()}, "first": listed_on}
     rows: dict[str, Any] = dict(ranked_rows(lists, ranked, sessions, index, facts))
     if not first:
-        rows |= beside_rows(shares, beside, sessions, waiting)
-    for t in names["two"]:
-        rows[t["typed"]] = {"to": t["into"]}
-        p = printed[t["typed"]] if t["typed"] in printed.columns else printed.get(t["into"][0])
-        p = None if p is None else p[:pd.Timestamp(t["date"]) - pd.Timedelta(days=1)].dropna()
-        if p is not None and len(p):
-            rows[t["typed"]] |= {"before": _num(p.iloc[-1]), "day": iso(p.index[-1])}
-    for old, now in names["oc"].items():
-        rows.setdefault(old, {"to": [now]})
-    for now in names["nc"].items():
-        rows.setdefault(now[1], {"to": [now[0]]})
+        rows |= everybody.beside_rows(shares, beside, sessions, waiting)
+    everybody.send_on(rows, names, printed)
 
     days, weeks = days_kept(sessions)
     known = set(rows)
