@@ -1,5 +1,4 @@
 /* What only Indices and Sectors need. No colour and no size of their own: every value is a name of theme.css */
-@media (min-width:75em){.no-pick .bar-in{grid-template:"site site" auto "stops asof" var(--bar)/minmax(0,1fr) auto}.no-pick .stops{justify-content:flex-start;margin-inline-start:-1.25rem}}
 @media (max-width:74.99em){.no-pick .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.no-pick .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}
 .no-pick .kick{flex-wrap:wrap;gap:.1rem .7rem}.no-pick .kick span{color:var(--ink2)}
 .no-pick .lead-band h1{max-inline-size:21em}
@@ -11,9 +10,9 @@
 /* ---- a list whose rows open ---- */
 .it{border-block-end:1px solid var(--hair)}
 .it>summary{display:grid;align-items:center;list-style:none;cursor:pointer;padding-block:.5rem .4rem}
-.it>summary::-webkit-details-marker,.qa>summary::-webkit-details-marker{display:none}
-.it>summary::after,.qa>summary::after{content:"";justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
-.it[open]>summary::after,.qa[open]>summary::after{rotate:225deg;translate:0 .15rem}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::after{content:"";justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
+.it[open]>summary::after{rotate:225deg;translate:0 .15rem}
 .it>summary:hover,.ll tr.r:hover{background:var(--soft)}
 .it>summary:focus-visible{outline-offset:-3px}
 .nm b{display:block;font-size:var(--f-body);font-weight:var(--w-strong);line-height:1.2}.nm small{display:block;font-size:var(--f-small);line-height:1.25;color:var(--ink2)}
@@ -52,18 +51,17 @@
 .fam .k{inline-size:.7rem;block-size:.7rem;border-radius:var(--r-mark);background:var(--mktp)}.fam .k.o{background:none;border:1.75px solid var(--mktp)}
 .styl .read{margin-block-start:var(--s3);line-height:1.45;max-inline-size:46rem}
 /* ---- a question looked up: one line with its answer, folded at every width ---- */
-.qa{border-block:1px solid var(--hair);margin-block-start:var(--s6);scroll-margin-block-start:var(--s8)}
-.qa>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) 1.1rem;gap:.1rem var(--cgap);align-items:center;list-style:none;cursor:pointer;min-block-size:4rem;padding-block:.7rem .55rem;line-height:1.35}
-.qa>summary b{font-size:var(--f-lead);line-height:1.25;text-wrap:balance}.qa>summary span{color:var(--ink2)}
-.qa>summary:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.25em;text-decoration-color:var(--ink2)}
-.qa>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);padding-block:var(--s2) var(--s6);min-inline-size:0}
-.qa+.qa{margin-block-start:0;border-block-start:0}
-.qa+.part{margin-block-start:var(--s8)}
+/* what a fold looks like stands in the theme (L12); here its lines, its place and what is inside */
+.no-pick .qa{border-block:1px solid var(--hair);margin-block-start:var(--s6);scroll-margin-block-start:var(--s8)}
+.no-pick .qa>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);padding-block:var(--s2) var(--s6);min-inline-size:0}
+@media (min-width:64em){.no-pick .part>.qa{margin-block-start:var(--s4)}}
+.no-pick .qa+.qa{margin-block-start:0;border-block-start:0}
+.no-pick .qa+.part{margin-block-start:var(--s8)}
 .two{display:grid;gap:var(--s6) var(--cgap);align-items:start;grid-template-columns:minmax(0,1fr)}
 .group{display:grid;gap:.4rem;align-content:start;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 .group .sure{margin-block-start:var(--s4)}
 /* ---- choices ---- */
-.ask{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end}
+.puts{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end}
 .chips.many{flex-wrap:wrap}.many small{margin-inline-start:.35rem;font-size:var(--f-min);font-weight:var(--w-text);opacity:.8}
 .choose{display:flex;min-inline-size:0;max-inline-size:100%;align-items:center;gap:.7rem}.choose label{color:var(--ink2)}
 .choose select,.choose input{font:inherit;font-weight:var(--w-strong);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.75rem;padding:.2rem .6rem 0;max-inline-size:min(100%,22rem);min-inline-size:0;cursor:pointer}.choose input{cursor:text;flex:0 1 20rem;font-weight:var(--w-text)}.find .fine{white-space:nowrap}
@@ -90,7 +88,7 @@
 .yt thead th{text-align:end}.yt thead tr:first-child>*{border-block-end:0;padding-block-end:0;color:var(--ink);font-weight:var(--w-name)}
 .yt .was{font-weight:var(--w-text);color:var(--ink2)}.yt th[scope=row]{font-weight:var(--w-name)}.yt .m th{color:var(--mkt-t)}
 .yt td:nth-child(even){padding-inline-start:var(--s5)}
-.no-pick .pic>.fine{margin-block-start:var(--s3)}.pic>.qa{margin-block-start:var(--s4)}
+.no-pick .pic>.fine{margin-block-start:var(--s3)}.no-pick .pic>.qa{margin-block-start:var(--s4)}
 .last{margin-block-start:var(--s7)}
 .no-pick .rd i.sq{border-radius:var(--r-mark)}.no-pick .rd{align-content:flex-start}.season{margin-block-end:var(--s4)}
 /* a short picture beside a longer text keeps its place when its figures open */
@@ -115,12 +113,11 @@
   .fh{display:none}.st>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.2rem .7rem}
   .st>summary>.nm{grid-area:1/1}.st>summary::after{grid-area:1/2}.st>summary>.pc,.st>summary>.fam{grid-column:1/-1}
   .fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem;gap:.3rem .5rem;font-size:var(--f-note)}.fam small{font-size:var(--f-min)}.fam b{font-size:var(--f-body)}
-  .qa>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.1rem .75rem}.qa>summary b,.qa>summary span{grid-column:1}.qa>summary::after{grid-column:2;grid-row:1/3}
-  .qa>div{padding-block-end:var(--s5)}.qa{margin-block-start:var(--s5)}
+  .no-pick .qa>div{padding-block-end:var(--s5)}.no-pick .qa:not(.qa+.qa,.pic>.qa){margin-block-start:var(--s5)}
   .fx>div{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
   .chips.many{gap:.35rem}.chips.many label{flex:0 1 auto}.chips.many span{padding-inline:.75rem}
   #kind{inline-size:100%;flex-wrap:nowrap}#kind label{flex:1}#kind span{padding-inline:.1rem;font-size:var(--f-note);border-radius:var(--r-box);flex-direction:column;line-height:1.05}#kind small{margin:0}
-  .ask{gap:.6rem}.ask .chips:not(.many){inline-size:100%}
+  .oneline{display:block}.oneline+.intro{margin-block-start:.35rem}.puts{gap:.6rem}.puts .chips:not(.many){inline-size:100%}
   .ll th,.ll td{padding-inline:.45rem}.ll th:first-child{inline-size:8.6rem;min-inline-size:8.6rem;max-inline-size:8.6rem}.xin{padding-inline:.6rem}
   .yt{table-layout:fixed}.yt thead tr:first-child td{inline-size:5.6rem}.yt td:nth-child(even),.yt th,.yt td{padding-inline-start:.3rem}.yt th[scope=row]{white-space:nowrap;font-size:var(--f-small)}.yt thead th{font-size:var(--f-min);white-space:normal;vertical-align:bottom}.yt thead tr+tr th{white-space:nowrap;font-stretch:86%}
   .bigf{margin-block-start:.4rem}
@@ -133,3 +130,6 @@
 @media (max-width:47.99em){.no-pick .scroll th:first-child{white-space:normal;min-inline-size:5.5rem;max-inline-size:9.5rem;line-height:1.2}.no-pick .scroll th,.no-pick .scroll td{padding-inline:.45rem}.no-pick .scroll thead th{white-space:normal;vertical-align:bottom;line-height:1.15}}
 .acts{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center}
 .mini{min-block-size:2.75rem;padding:.2rem 1.1rem 0;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--bg);color:var(--ink);font-weight:var(--w-name);cursor:pointer}.mini:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}.mini.strong{background:var(--ink);color:var(--bg)}
+
+/* the last tab says less where the bar has no room for it */
+.w360{font-style:normal}@media (max-width:22.4em){.w360{display:none}}

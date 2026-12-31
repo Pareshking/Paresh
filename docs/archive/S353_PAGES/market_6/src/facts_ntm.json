@@ -8695,7 +8695,7 @@
 },
 {
 "id": "N15b",
-"sentence": "Over 12 months the middle share rose in 4 of 18 industries of the 750: healthcare 20%, textiles 7%, automobiles 5%, capital goods 3%.",
+"sentence": "Over 12 months the middle share rose in 4 of 18 sectors of the 750 with ten companies or more: healthcare 20%, textiles 7%, automobiles 5%, capital goods 3%.",
 "figures": {
 "rose": 4,
 "of": 18,
@@ -8704,7 +8704,7 @@
 "textiles": 7,
 "automobiles": 5,
 "capital_goods": 3,
-"at_least": 8
+"at_least": 10
 },
 "series": [
 {

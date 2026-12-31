@@ -200,21 +200,18 @@ def pack2(v):
     return [r(lo,2),r(hi,2),''.join('  ' if x!=x else AB[(q:=round((x-lo)/k*8099))//90]+AB[q%90] for x in v)]
 out['file']=dict(weeks=[iso(min(d,NOW)) for d in wkf.index],ix=[[G['name'].get(k,k)]+pack2(wkf[k].to_numpy()) for k in keep])
 # ---- the vote of 31 December ----
-# what a middle company costs (V2; the statistician's rule, one count for the site): value of today in times of the last four quarters' profit without other income, lenders as filed, a loss counts as the dearest; and all together by the same count
-SQ=pd.read_csv('/home/user/Paresh/data/reference/screener_quarters.csv',low_memory=False).sort_values('fetched').drop_duplicates(['symbol','quarter_end','basis'],keep='last')
-SQ['core']=SQ.net_profit-SQ.other_income.fillna(0)*(1-SQ.tax_pct.clip(0,60).fillna(25)/100);_q4=sorted(SQ.quarter_end.unique())[-4:]
-def four(col_):
-    o=None
-    for b in('consolidated','standalone'):
-        v=SQ[SQ.basis==b].pivot(index='symbol',columns='quarter_end',values=col_).reindex(columns=_q4).sum(axis=1,min_count=4);o=v if o is None else o.combine_first(v)
-    return o
-_a,_c=four('net_profit'),four('core');_p=_c.where(CL.reindex(_a.index)!='Financial Services',_a)
+# what a middle company costs (V2): the one count for the site (S387, work/one_profit/one_profit.py): the price of a share over what it earned for its owners in the last four quarters filed by the day, without other income after its tax; banks, lenders, insurers and holding companies as filed. A loss counts as the dearest; a company whose count is not clear stands at its first count, one without four quarters is left out
+import sys;sys.dont_write_bytecode=True;sys.path.insert(0,S+'work/one_profit');import one_profit as ONE
+def dear_of(codes):
+    """times, business of the year in rupees a share, price: for each company; inf for a loss"""
+    t=ONE.table(iso(NOW),[ONE.RU.new_code(x) for x in codes]);w=t.why_without.fillna('').astype(str);b=t.business_a_share.fillna(t.profit_a_share).astype(float)
+    x=t.without.astype(float).where(~w.str.startswith('loss'),np.inf);first=(t.price/b).where(b>0,np.inf);return pd.DataFrame(dict(times=x.where(x.notna(),first.where(w.str.startswith('not clear'))).values,business=b.values,price=t.price.astype(float).values,unclear=w.str.startswith('not clear').values),index=list(codes))
 CP=pd.read_csv(D+'lists/market_caps.csv').drop_duplicates('Symbol').set_index('Symbol');assert str(CP.AsOf.max())==iso(NOW);CP=CP.MarketCap/1e7
 def members(k,d): M=pd.read_parquet(S+f'work/market_statistician/mem_{k}.parquet');w=M[:d].iloc[-1];return list(w.index[w])
 def cost(m):
-    m=[code_now(x) for x in m];v,e=CP.reindex(m),_p.reindex(m);ok=v.notna()&e.notna();t=(v/e).where(e>0,np.inf)[ok];z=t.values;g=np.random.default_rng(1);b=np.percentile([np.median(g.choice(z,len(z))) for _ in range(2000)],[5,95],method='nearest')
-    return [r(t.median(),1),r(v[ok].sum()/e[ok].sum(),1),int(ok.sum()),int(np.isinf(t).sum()),r(b[0],1),r(b[1],1)]
-out['cost']=cost(members('nifty_total_market',NOW));print('what a middle company costs, all together, counted, losses, between',out['cost'],'quarters',_q4)
+    v=CP.reindex([code_now(x) for x in m]).values;t=dear_of(m).assign(v=v);t=t[t.times.notna()&t.v.notna()];z=t.times.values;g=np.random.default_rng(1);b=np.percentile([np.median(g.choice(z,len(z))) for _ in range(2000)],[5,95],method='nearest')
+    return [r(np.median(z),1),r(t.v.sum()/(t.v*t.business/t.price).sum(),1),len(z),int(np.isinf(z).sum()),r(b[0],1),r(b[1],1),int(t.unclear.sum())]
+out['cost']=cost(members('nifty_total_market',NOW));print('what a middle company costs, all together, counted, losses, between',out['cost'])
 # is the middle share always behind (V10): each of the last ten calendar years, the last one so far; members of the last trading day before it, codes followed, a company that is gone at its last price
 PF=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);PF.index=pd.to_datetime(PF.index);PF=PF.sort_index();PF=PF[PF.notna().sum(axis=1)>200].ffill()
 def col_of(x):

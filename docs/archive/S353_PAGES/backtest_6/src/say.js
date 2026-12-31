@@ -4,6 +4,8 @@
    F  what is the same under both: the index, the count of tries
    J  what was counted only for the rules from January 2027. only() prints it, and only inside a part marked data-only="jan"; the page itself writes the name of the rules on every such part when the other set is chosen */
 const D=DATA,F=D.F,J=D.J,RJ=D.R.jan,RO=D.R.old,OR='var(--yours)',BL='var(--mkt)',INK='var(--ink)',I2='var(--ink2)';
+/* the exchange's sector names in the short words of every page (Sectors, common.js) */
+const SECN={'Financial Services':'Finance','Capital Goods':'Capital goods','Fast Moving Consumer Goods':'Everyday goods','Information Technology':'Technology','Automobile and Auto Components':'Automobiles','Consumer Durables':'Household goods','Metals & Mining':'Metals and mining','Oil, Gas & Consumable Fuels':'Oil and gas','Construction Materials':'Building materials','Consumer Services':'Consumer services','Realty':'Property','Telecommunication':'Telecom','Media, Entertainment & Publication':'Media','Forest Materials':'Forest products'};
 let OLD=false; // false: the rules from January 2027; true: those until December 2026
 let G=RJ;
 const NM=['rules from January 2027','rules until December 2026','Nifty 500'],SH=['from January 2027','until December 2026','Nifty 500'];
@@ -11,9 +13,9 @@ const ms=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+(s.slice(8,10)||1)),T0=ms('1
 const mon=s=>MON[+s.slice(5,7)-1].slice(0,3)+'\u00a0'+s.slice(0,4),monL=s=>MON[+s.slice(5,7)-1]+'\u00a0'+s.slice(0,4),LASTDAY=longDay(F.last)+'\u00a0'+LASTY;
 const f1=v=>(v<0?'-':'')+(Math.round(Math.abs(v)*10+1e-7)/10).toFixed(1),neg=(v,p=1)=>(v<0?'\u2212':'')+Math.abs(v).toFixed(p)+'%',pc=(v,p=1)=>sg(v,p),p0=v=>Math.round(Math.abs(v)+1e-7)+'%',mn=v=>(v<0?'\u2212':'')+Math.abs(v).toFixed(1);
 const inr=n=>'\u20B9'+Math.round(n).toLocaleString('en-IN'),big=v=>v>=100?'+'+Math.round(v).toLocaleString('en-IN')+'%':pc(v);
-/* a sum in lakh: from a hundred lakh on it is said in crore */
+/* a sum in lakh: from a hundred lakh on it is said in Cr */
 const tms=n=>n===1?'once':n?num(n)+' times':'never';
-const money=l=>l>=99.5?'\u20B9'+(l/100).toFixed(1)+' crore':'\u20B9'+(l<9.95?l.toFixed(1):Math.round(l))+' lakh';
+const money=l=>l>=99.5?'\u20B9'+(l/100).toFixed(1)+' Cr':'\u20B9'+(l<9.95?l.toFixed(1):Math.round(l))+' lakh';
 /* a loss in a word, where a word fits */
 const share=v=>{const a=Math.abs(v);return a>=64&&a<=69?'two thirds':a>=31&&a<=35?'a third':a>=48&&a<=52?'half':a>=39&&a<=43?'two fifths':a>=24&&a<=27?'a quarter':Math.round(a)+'%'};
 const than=(a,b,t=.75)=>a-b>t?1:b-a>t?-1:0;
@@ -36,7 +38,7 @@ function say(){
     :`<b>Once it lost ${p0(dp.pct)}, the index ${hi.length>1?often(hi.length)+' more than half: '+depths(hi):p0(F.ixfall.pct)}.</b> It ${dp.whole?`was whole again after ${dp.months} months`:'is not whole again yet'}.`);
   const [a0,a1]=G.lakh,[i0,i1]=F.ixlakh;
   put('lakh',`<b>₹1\u00a0lakh would have become ${money(a0)}, after tax ${money(a1)}; in the index ${money(i0)} and ${money(i1)},</b> for someone who added nothing, took nothing out and never stopped for ${YRS} years.`);
-  put('fresh','<span class="slim">Our own list picks from 750 shares, not 500. </span>'+(OLD?'<b>A share stuck at its price limit waits here until it can be traded.</b> Until December it did not.':`<b>Our page until December said ${f1(J.fresh[0])}%.</b> Here the same rule from the end of 2009 makes ${f1(J.fresh[1])}% a year${AFTER?', both before tax':''}: a share stuck at its price limit now waits until it can be traded.`));
+  put('fresh','<span class="slim">Our own list picks from 750 shares, not 500. </span>'+(OLD?'<b>A share that closed at its price limit waits here until it can be traded.</b> Until December it did not.':`<b>Our page until December said ${f1(J.fresh[0])}%.</b> Here the same rule, begun anew at the end of 2009, makes ${f1(J.fresh[1])}% a year${AFTER?', both before tax':''}: a share that closed at its price limit now waits until it can be traded.`));
   /* the fall */
   put('fall-h',`Once it lost ${share(dp.pct)}. ${dp.whole?`It was back at that high after ${dp.months} months.`:'It has not been back at that high since.'}`);
   put('fall-1',`It lost ${p0(dp.pct)} from ${monL(dp.from)} to ${monL(dp.low)}, and ${dp.whole?'was whole again in '+monL(dp.whole):'was not whole again by '+LASTDAY}. The ${NN} lost ${p0(F.ixfall.pct)}.${AFTER?` These are before tax. After tax the rule’s fall was <b>${f1(G.deeptax)}%</b>.`:''}`);
@@ -60,8 +62,10 @@ function say(){
   $$('#c-cash,#c-spared').forEach(e=>e.hidden=!cb.length);
   /* the years: a year with fewer than twelve months is not counted */
   const k=OLD?3:2,wy=D.years.filter(y=>!partYear(y)),bad=wy.filter(y=>y[k]<y[4]-.05),w=wy.reduce((a,b)=>b[k]-b[4]<a[k]-a[4]?b:a),lb=bad.at(-1),loss=j=>D.years.filter(y=>y[j]<0).length;
+  /* the same year on the list of our own, whose figure another page prints */
+  const older=y=>!OLD&&RO.wider&&RO.wider.year[0]===y[0]?`On the ${RO.wider.n}, with the older rule: ${neg(RO.wider.year[1])}, see <a href="portfolio.html#years">Portfolio</a>. `:'';
   put('years-h',bad.length?`In ${bad.length} of ${wy.length} whole years the ${NN} did better, last in ${lb[0]}.`:`In none of ${wy.length} whole years did the ${NN} do better.`);
-  put('years-1',`${bad.length?`The widest gap was in ${w[0]}: ${neg(w[k])} against ${neg(w[4])}. ${lb===w?'':`In ${lb[0]} it was ${neg(lb[k])} against ${pc(lb[4])}. `}`:''}The rule lost money in ${loss(k)} years, the ${NN} in ${loss(4)}.${G.wider&&lb&&G.wider.year[0]===lb[0]?` On our own list, picked from ${G.wider.n} and bought a trading day later, the same rule lost ${f1(-G.wider.year[1])}% in ${lb[0]}: <a href="portfolio.html">Portfolio</a>.`:''}`);
+  put('years-1',`${bad.length?`The widest gap was in ${w[0]}: ${neg(w[k])} against ${neg(w[4])}. ${lb===w?'':`In ${lb[0]} it was ${neg(lb[k])} against ${pc(lb[4])}. `}${older(lb)}`:''}The rule lost money in ${loss(k)} years, the ${NN} in ${loss(4)}.${G.wider&&lb&&G.wider.year[0]===lb[0]?` On our own list, picked from ${G.wider.n} and bought a trading day later, the same rule lost ${f1(-G.wider.year[1])}% in ${lb[0]}: <a href="portfolio.html#years">Portfolio</a>.`:''}`);
   put('months-s',`The rule did better in ${G.ahead[0]} of ${G.ahead[1]} months, in ${G.ahead[2]} of the last 36.`);
   put('months-1','One square is one month: orange where the rule did better, blue where the index did. The larger, the wider the gap.');
   put('months-2',OLD?'Touch a month: its change.':'Touch a month: its change, and the purchases and sales at its end.');
@@ -102,7 +106,7 @@ function say(){
   const L=D.luck,R0=RJ.pairs[0][0];
   only('luck-h',`Among ten thousand sets of rules, some look good by luck alone.`);
   const lf_=L.filters,lt=lf_.tries.toLocaleString('en-IN'),la=lf_.ahead_of_the_rules,wl=RO.wider;
-  only('luck-1',`Of ${lt} random picks the luckiest made ${f1(lf_.best)}% a year${la?`, and ${la} did better than the rule`:''}. Luck in picking ${la/lf_.tries<.01?'hardly explains':'can explain'} ${f1(R0)}%; choosing one rule of ten thousand may explain part. ${wl?`On the wider list of ${wl.n}, since ${monL(wl.luck[1])}, the older rule beat ${wl.luck[0]} of 100: <a href="portfolio.html">Portfolio</a>.`:''}`);
+  only('luck-1',`Of ${lt} random picks the luckiest made ${f1(lf_.best)}% a year${la?`, and ${la} did better than the rule`:''}. Luck in picking ${la/lf_.tries<.01?'hardly explains':'can explain'} ${f1(R0)}%; choosing one rule of ten thousand may explain part. ${wl?`On the wider list of ${wl.n}, since ${monL(wl.luck[1])}, the older rule beat ${wl.luck[0]} of 100. ${wl.luck22<1?'From 2022 to 2025 together it beat fewer than 1 in 100':`From 2022 to 2025 together it beat ${Math.round(wl.luck22)} in 100`}: <a href="portfolio.html#luck">Portfolio</a>.`:''}`);
   only('luck-2',`The rule was put together on the years since 2010. The ten before were first tested in December 2026: ${f1(RJ.b10[0])}% a year, the ${NN} ${f1(RJ.b10[1])}%, all its shares held equally ${f1(F.all10)}%. Since then they are no clean test any more.`);
   /* myself */
   const o=J.ord;
@@ -112,16 +116,17 @@ function say(){
   const cd=J.costs[0]-J.costs[1];
   put('tax-1',`Today’s tax rates in every year; the rule pays each year, the index buyer once, at the end. Since 2010 after tax: ${f1(G.tax10)}% and ${f1(F.ixtax[1])}%. ${OLD?'What a higher cost of trading takes is not counted yet for these rules.':`If a sale and its purchase had cost 1.0% instead of 0.3% since then: about ${num(Math.round(cd))} points a year less, before tax.`}`);
   const m=F.m30,mw=than(m[0][0],m[0][1]);
-  put('m30-h',`NSE’s own Momentum 30 made ${f1(m[0][0])}% a year since August 2020, the ${NN} ${f1(m[0][1])}%.`);
-  put('m30-1',`In the last three years ${f1(m[1][0])}% against ${f1(m[1][1])}%. The Nifty200 Momentum 30 is the nearest index a fund follows. ${mw===0?'A ready-made list of strong shares was level with the market.':mw<0?'A ready-made list of strong shares was behind the market.':'A ready-made list of strong shares was ahead of the market.'}`);
+  put('m30-h',`NSE’s own Momentum 30 made ${f1(m[0][0])}% a year since August 2020, the ${NN} ${f1(m[0][1])}%${mw===0?': level':''}.`);
+  put('m30-1',`In the last three years ${f1(m[1][0])}% against ${f1(m[1][1])}%. The first figures count from 25\u00a0August 2020, the first day the index was public. The Nifty 200 Momentum 30 is the nearest index a fund follows. ${mw===0?'A ready-made list of strong shares was level with the market.':mw<0?'A ready-made list of strong shares was behind the market.':'A ready-made list of strong shares was ahead of the market.'}`);
+  only('cost-1',`What a sale and its purchase cost together, and what would have been left a year since 2010, before tax. Counted inside the long run; begun anew at the end of 2009 the rule made ${f1(J.fresh[1])}%.`);
   only('stair-s',o.lost>o.busy/2?'After the bad months: the loss was there before the orders.':'Not after the bad months: most months with 20 orders or more had gained.');
   only('lock-s',`Only the daily limit was tested, not the amount traded: ${o.wait[0]+o.wait[1]} of ${o.all.toLocaleString('en-IN')} orders had to wait.`);
   /* the five voted lines of 31 December, each inside its fold */
   const V=J.vote,of100=v=>v?`in ${v} of 100 cases`:'in none';
-  only('lock-0',`At ₹1\u00a0crore at every date, an order was over a tenth of a normal day’s trade ${of100(V.t1.crore[0])} before 2010, ${V.t1.crore[1]?'in '+V.t1.crore[1]:'in none'} since 2020. Money grown with the rule, ₹10\u00a0lakh of July 1999: ${V.t1.grown||'none'} since 2020.`);
+  only('lock-0',`At ₹1\u00a0Cr at every date, an order was over a tenth of a normal day’s trade ${of100(V.t1.crore[0])} before 2010, ${V.t1.crore[1]?'in '+V.t1.crore[1]:'in none'} since 2020. Money grown with the rule, ₹10\u00a0lakh of July 1999: ${V.t1.grown||'none'} since 2020.`);
   const lk=D.locked,cx=D.case.reduce((a,b)=>b[4]>a[4]?b:a);
-  only('lock-1',`${o.wait[0]} purchases and ${o.wait[1]} sales waited for a share locked at its daily limit. The longest wait: ${cx[1]} in ${cx[3].slice(0,4)}, ${cx[4]} trading days. The whole purchase ${cx[5]<0?'lost '+f1(-cx[5]):'made '+f1(cx[5])}%; that is not the ${cx[5]<0?'cost':'gain'} of the wait.`);
-  only('lock-2',`As if nothing were ever locked, ${f1(lk[0].a_year)}% a year instead of ${f1(lk[1].a_year)}%. If only shares stuck at one price all day had to wait, ${f1(lk[2].a_year)}%.`);
+  only('lock-1',`${o.wait[0]} purchases and ${o.wait[1]} sales waited for a share that had closed at its daily limit. The longest wait: ${cx[1]} in ${cx[3].slice(0,4)}, ${cx[4]} trading days. The whole purchase ${cx[5]<0?'lost '+f1(-cx[5]):'made '+f1(cx[5])}%; that is not the ${cx[5]<0?'cost':'gain'} of the wait.`);
+  only('lock-2',`As if no share had ever closed at its limit, ${f1(lk[0].a_year)}% a year instead of ${f1(lk[1].a_year)}%. If only shares stuck at one price all day had to wait, ${f1(lk[2].a_year)}%.`);
   only('yard-s',`With dividends on both sides, since 2010: ${f1(J.div[0][0])}% a year, the index ${f1(J.div[0][1])}%.`);
   only('yard-1',`Every share of the list held equally made ${f1(F.eq[0])}% a year since 1999, ${f1(F.eq[1])}% since 2010. The first fund on the ${NN} made ${f1(F.fund[0])}% a year from September 2019, after its fee, in the direct plan (the regular plan ${f1(F.fund[2])}%); the index with dividends ${f1(F.fund[1])}%.`);
   const u3=V.t3,cl=n=>side(n)?'':' (not clear)',all1=n=>n===100?'all 100':String(n);
@@ -151,7 +156,7 @@ function say(){
   only('chg-2',`<b>Such tests warn of what to leave alone;</b> they do not find what is better. ${ch.market>1?`${cap(num(ch.market))} of the ten are one idea: step aside when the market falls. `:''}The ${ch.n} resemble one another, and ${ch.two} of them change two rules at once.`);
   only('tries-s',`${ch.n} changes, ${ch.two} of them of two rules at once: ${ch.worse} were worse, of ${ch.cannot} we cannot tell, ${ch.pass||'none'} ${ch.pass>1?'were':'was'} better on paper.`);
   only('tries-1',`Under the years: in how many of 100 reshuffled pasts the change came out ahead. ${ch.pass?'':'That none was better does not prove the rule right: small improvements cannot be seen in '+YRS+' years, and the rule was chosen on the same years. '}A table of all ten thousand tries: not held yet.`);
-  only('tries-2',`Luck alone would usually lift the best of ${(Math.round(V.t5.sets/1000)*1000).toLocaleString('en-IN')} worthless rules like ours to about ${p0(V.t5.usual)} a year since 2010, seldom over ${p0(V.t5.seldom)}; this rule made ${f1(J.own10[1])}%. Other kinds of rules were tried too.`);
+  only('tries-2',`Luck alone would usually lift the best of ${(Math.round(V.t5.sets/1000)*1000).toLocaleString('en-IN')} worthless rules like ours to about ${p0(V.t5.usual)} a year since 2010, seldom over ${p0(V.t5.seldom)}; this rule made ${f1(J.own10[1])}%, counted inside the long run. Other kinds of rules were tried too.`);
   put('ruleq',OLD?'The rule until December 2026, in words':'The rule, in words');
   put('rest-s','At most 5% in a share when bought, 40% in a sector. No smallest size of trading.');
   put('last-long',LASTDAY);put('last-wide',`${longDay(F.last).replace(/(\S{3})(\S*)$/,'$1<span class="wide">$2</span>')} ${LASTY}`);

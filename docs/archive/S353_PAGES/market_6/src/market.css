@@ -8,25 +8,15 @@
 .mp>.sure,.mp>.fine{align-self:start}.nb{white-space:nowrap}
 /* questions folded on every screen: the question left, its answer beside it, on the same two columns as an open part */
 .asks{margin-block-start:var(--s6);border-block-start:1px solid var(--hair)}
-.ask{border-block-end:1px solid var(--hair)}
-.ask>summary{display:grid;grid-template-columns:minmax(0,1fr) 1.1rem;gap:0 .75rem;align-items:center;list-style:none;cursor:pointer;line-height:1.25;min-block-size:3.75rem;padding-block:.5rem .4rem;position:relative}
-.ask>summary::-webkit-details-marker{display:none}
-.ask>summary>b{grid-column:1;font-size:var(--f-lead)}
-.ask>summary>span{grid-column:1;color:var(--ink2)}
-.ask>summary::after{content:"";grid-column:2;grid-row:1/3;justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
-.ask[open]>summary::after{rotate:225deg;translate:0 .15rem}
-.ask>summary:hover>b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.25em;text-decoration-color:var(--ink2)}
+.asks>details{border-block-end:1px solid var(--hair)}/* the fold itself is a part of the theme (L12) */
 .inside{display:grid;gap:var(--s4);padding-block:var(--s2) var(--s5)}
 .inside .words{display:grid;gap:var(--s3);align-content:start}
 .inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}
 @media (min-width:64em){
-  .ask>summary{grid-template-columns:var(--split);column-gap:var(--cgap);min-block-size:3.25rem}
-  .ask>summary>span{grid-column:2;padding-inline-end:2.5rem}
-  .ask>summary::after{position:absolute;inset-inline-end:.4rem;inset-block-start:1.15rem}
   .inside{grid-template-columns:var(--split);column-gap:var(--cgap);padding-block:var(--s3) var(--s6)}
 }
 .after-asks{margin-block-start:var(--s8)}
-.z1 .ask:last-child{border-block-end:0}
+.z1 .asks>details:last-child{border-block-end:0}
 .last-line{margin-block-start:var(--s7)}
 .year{margin-block-start:var(--s7);scroll-margin-block-start:1.25rem}
 /* tables of this page */
@@ -43,6 +33,8 @@
 .evening{max-inline-size:62rem}
 /* why the headline names another index than the line above it (31 December) */
 .why500{font-size:var(--f-plain);line-height:1.3;margin-block-start:.5rem}.why500+.intro{margin-block-start:.6rem}
+/* what the phone folds on its first screen; the computer says it in the paragraph */
+.rest.ph{display:none}
 .three{margin-block-start:var(--s5);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5) var(--cgap)}
 .case{display:grid;align-content:start;gap:.3rem;border-block-start:2px solid var(--ink);padding-block-start:.7rem;min-inline-size:0}
 .case h2{font-size:var(--f-body);font-weight:var(--w-name);line-height:1.25}
@@ -60,6 +52,7 @@
 .group{display:grid;gap:.35rem;align-content:start;min-inline-size:0}
 .h4{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
 .three3 .rd{align-content:flex-start}.rd i.sq.hol{border-radius:2px}
+#c-stuck .rd i.sq{border-radius:2px}
 .rd i.dia{inline-size:.6rem;block-size:.6rem;border-radius:0;rotate:45deg}
 .rd i.hol{background:none!important;box-shadow:inset 0 0 0 2px var(--mkt)}
 .foot-col{display:grid;gap:var(--s5);align-content:start}
@@ -86,8 +79,6 @@
   /* the longest choice stands in two lines, in the height of the others */.chips.per label:last-child span{white-space:normal;text-align:center;line-height:1.1;text-wrap:balance}
 }
 @media (max-width:23.4em){.chips.per{grid-template-columns:1fr 1fr}.money td,.mini td small{white-space:normal}.mini th,.mini td{padding-inline-start:.25rem}.money th[scope=row]{inline-size:24%}}
-/* this page has no choice in its header: the tabs begin where the words begin */
-@media (min-width:75em){.no-pick .bar-in{grid-template:"site site" auto "stops asof" var(--bar)/minmax(0,1fr) auto}.no-pick .stops{justify-content:flex-start;margin-inline-start:-1.25rem}}
 /* the middle share by size and by year: words beside the sizes, then words beside the years that choose them */
 @media (min-width:64em){
   .part.pair{grid-template-rows:repeat(3,auto) 1fr auto}
@@ -116,4 +107,6 @@
 @media (max-width:47.99em){#c-wait{--sky:62px}#c-wait>.under{padding-block:.5rem 1rem}
   /* what the phone folds away stands at the end of a fold that is there, after its pictures */
   #wait>.pic+.one{margin-block-start:.5rem}
-  .phone-more{display:grid;gap:var(--s3)}.slim.aged{display:block}}
+  .phone-more{display:grid;gap:var(--s3)}.slim.aged,.oneline{display:block}.rest.ph{display:block;margin-block-start:.3rem}.rest.ph>summary{border-block-end:0}.no-pick .kick{margin-block-end:.1rem}}
+
+@media (max-width:74.99em){.no-pick .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.no-pick .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}/* no choice in this header: no room kept for it, as on Indices and Sectors */

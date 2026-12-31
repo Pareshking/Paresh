@@ -34,21 +34,22 @@
 .se .in>.full{grid-column:1/-1}
 .se .c1:empty{display:none}
 .nx{margin-block-start:var(--s5)}
-.in i.li,.xin i.li,.ll i.li{margin-inline-end:.4em}
+/* a share on the list: a round dot; the bar is the whole list */
+.on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
+.ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
 .ivc{margin-block-start:var(--s3)}
 .sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
 .se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
 .ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
 .kin{display:grid;gap:var(--s5) var(--cgap);grid-template-columns:minmax(0,1fr);align-items:start}.kin>div{min-inline-size:0}
 .allc{margin-block-start:0}
-.se .qa>summary b{font-size:var(--f-body)}
 .ll.all13{min-inline-size:70rem}
 .fx dt{line-height:1.3}
 /* the slider for one's own share */
 .dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem 1.2rem;align-items:center;max-inline-size:46rem}
 .dial output{font-size:var(--f-fig);font-weight:var(--w-h2);min-inline-size:5.2rem;line-height:1}
 .dial input{inline-size:100%;block-size:2.75rem;accent-color:var(--ink);cursor:pointer;margin:0}
-.own input{flex:1 1 14rem}.ownsay{min-block-size:2lh;margin-block-start:-.35rem;color:var(--ink)}
+#ownbox{flex:1 1 14rem;max-inline-size:24rem;min-inline-size:0}.ownsay{min-block-size:2lh;margin-block-start:-.35rem;color:var(--ink)}
 .stack2{display:grid;gap:var(--s6);align-content:start;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 #giant{margin-block-start:var(--s6)}
 @media (min-width:64em){.mapw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.mapw .choose{align-self:end;margin:0}.under2{max-inline-size:none}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}
@@ -66,7 +67,7 @@
   .se .nm b{font-size:var(--f-plain);line-height:1.15}.se .nm small{font-size:var(--f-min);line-height:1.2}.se .nm small em{display:block}.se .nm small em::before{content:none}
   .se>summary{padding-block:.35rem .25rem;min-block-size:3.35rem}.se>summary::after{inline-size:.45rem;block-size:.45rem}
   .se .in{padding-block:var(--s3) var(--s5);gap:var(--s4) 0}.se .nx{margin-block-start:var(--s4)}
-  .fds .qa{margin-block-start:0;border-block-end:0}.fds .qa:last-child{border-block-end:1px solid var(--hair)}.fds .qa>summary{min-block-size:2.9rem;padding-block:.35rem .2rem}.fds .qa>div{padding-block:var(--s1) var(--s4);gap:var(--s3)}
+  .no-pick .fds .qa{margin-block-start:0;border-block-end:0}.no-pick .fds .qa:last-child{border-block-end:1px solid var(--hair)}.fds .qa>summary{min-block-size:2.9rem;padding-block:.35rem .2rem}.no-pick .fds .qa>div{padding-block:var(--s1) var(--s4);gap:var(--s3)}
   .kns td,.ixl td{font-size:var(--f-note)}.kns .tbl td,.kns .tbl thead th,.ixl .tbl td,.ixl .tbl thead th{padding-inline-start:.35rem}
   .ixs tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.ixs th,.ixs td{border-block-end:0}.ixs tr{border-block-end:1px solid var(--hair)}.ixs thead td{display:none}.ixs th[scope=row]{grid-column:1/-1;padding-block-end:0}.se .ixs th[scope=row] small{display:inline;margin-inline-start:.3rem}.ixs td{padding-block-start:.15rem}.kns thead th,.ixl thead th{white-space:normal;vertical-align:bottom}
   .dial{gap:.1rem .8rem}.dial output{min-inline-size:4.4rem}
@@ -75,5 +76,5 @@
 @media (max-width:22.4em){.se .nm small em{font-stretch:80%}.lh,.se>summary{grid-template-columns:7.4rem minmax(0,1fr) 3.7rem .7rem;gap:0 .35rem}.lhead .chips span,.four span{font-stretch:86%;padding-inline:.45rem}.sp th,.sp td,#youngt th,#youngt td,.kns th,.kns td,.ixl th,.ixl td,.ten th,.ten td{font-stretch:84%}.sp td,.sp thead th,#youngt td,#youngt thead th{padding-inline-start:.25rem}#youngt td{font-size:var(--f-small)}}
 @media (max-width:47.99em){.listb[data-q=one] .nm .wh{display:none}.ll tbody th button{font-stretch:88%}}
 /* a word that picks its sector in the picture above it */
-.wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;position:relative}.wordpick::after{content:"";position:absolute;inset:-.7rem 0}/* 44 px for a finger, inside a sentence */
 #order{margin-block-start:var(--s4)}

@@ -1,5 +1,6 @@
 /* ---- What to expect (S386) ---- */
-.bt #expect{padding-block:1.75rem 1.5rem}
+/* the space of the theme, on the ground of the rule that follows */
+.bt #expect{padding-block:var(--s8) 0}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3) var(--cgap)}
 .exgrid .say{margin-block-start:var(--s2)}.exgrid .say b{color:var(--ink)}
 .exh{font-size:var(--f-note);line-height:1.3;font-weight:var(--w-name)}

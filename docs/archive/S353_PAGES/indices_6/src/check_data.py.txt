@@ -191,13 +191,22 @@ def year_profit(s):
         q = [QQ.get((s, basis, d)) for d in last4]
         if any(x is None or x[1] is None for x in q): continue
         return sum(x[1] if s in FIN else x[1] - (x[2] or 0) * (1 - (min(60, max(0, x[3])) if x[3] is not None else 25) / 100) for x in q)
-def dear(m):
-    g, v, e = [], 0, 0
+OWN = {r['symbol']: r for r in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../one_profit/old_new.csv')))}
+def dear(m):   # S387: from the table of old_new.csv, by hand: other income out unless a lender; a loss is the dearest; "not clear" stands at its first count and is told apart
+    g, v, e, u, seen = [], 0, 0, 0, 0
+    f = lambda x: float(x) if x not in ('', 'nan', None) else None
     for s in m:
-        s = last(s); p = year_profit(s); c = VAL.get(s)
-        if p is None or c is None: continue
-        v += c; e += p; g.append(c / p if p > 0 else float('inf'))
-    return [st.median(g), v / e, len(g), sum(x == float('inf') for x in g)]
+        s = last(s); r = OWN.get(s); c = VAL.get(s)
+        if r is None: continue
+        w, t, price = r['why_without'], f(r['without_new']), f(r['price']); own = f(r['business_a_share']); own = f(r['profit_a_share']) if own is None else own
+        if own is None and t is None and not w: continue
+        seen += 1
+        if w.startswith('loss'): g.append(float('inf'))
+        elif t is not None: g.append(t)
+        elif own is not None: g.append(price / own if own > 0 else float('inf'))
+        u += w.startswith('not clear')
+        if own is not None and c is not None: v += c; e += c * own / price
+    return [st.median(g), v / e, len(g), sum(x == float('inf') for x in g), u]
 out['cost'] = dear(B)
 print('the vote: ten years', [round(x[2] - x[1], 1) for x in out['hab']['small']], [round(x[2] - x[1], 1) for x in out['hab']['large']], 'left', out['left'], 'cost', out['cost'])
 # the file a reader can save, by loops: the last day with a figure in each week to Friday, 520 weeks

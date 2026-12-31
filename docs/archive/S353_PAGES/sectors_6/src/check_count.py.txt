@@ -124,25 +124,20 @@ print('lifted: our parts, the index, two banks',J['lifted']);t=json.dumps(J).rep
 
 # the vote of 31 December: the price for a year's profit (V3) from the companies' quarters by a plain loop, the value from the repository's own list, other redraws (how often each company was drawn, not which); a year ahead as a sector index and the year after (V12) from the repository's index files, year by year; every share's change over the year by its code (V14)
 import csv,statistics as st
-QQ={};num=lambda v:float(v) if v not in ('','nan') else None
-for r in csv.DictReader(open('/home/user/Paresh/data/reference/screener_quarters.csv')):
-    t=(r['symbol'],r['basis'],r['quarter_end'])
-    if t not in QQ or r['fetched']>=QQ[t][0]: QQ[t]=(r['fetched'],num(r['net_profit']),num(r['other_income']),num(r['tax_pct']))
-L4=sorted({t[2] for t in QQ})[-4:];VAL={r['Symbol']:float(r['MarketCap'])/1e7 for r in csv.DictReader(open('/home/user/Paresh/data/nse_market_caps.csv'))}
-def year_profit(x,asfiled):
-    for b in ('consolidated','standalone'):
-        q=[QQ.get((x,b,d)) for d in L4]
-        if any(e is None or e[1] is None for e in q): continue
-        return sum(e[1] if asfiled else e[1]-(e[2] or 0)*(1-(min(60,max(0,e[3])) if e[3] is not None else 25)/100) for e in q)
+num=lambda v:float(v) if v not in ('','nan',None) else None
+OWN={r['symbol']:r for r in csv.DictReader(open('../../one_profit/old_new.csv'))}   # S387: the table of old_new.csv, by plain loops: a loss is the dearest, "not clear" stands at its first count, one without four quarters is left out
+def dear1(x):
+    r=OWN.get(x) or OWN.get(AL.get(x))
+    if r is None: return None
+    w,t=r['why_without'],num(r['without_new']);e=num(r['business_a_share']);e=num(r['profit_a_share']) if e is None else e
+    if w.startswith('loss'): return float('inf')
+    if t is not None: return t
+    return None if e is None else num(r['price'])/e if e>0 else float('inf')
 J=json.load(open('../tmp/second.json'));J['pe']={}
 for g in J['g']['sector']:
-    v=[]
-    for x in on(N):
-        if LB['sector'].get(x)!=g: continue
-        e=year_profit(x,g=='Financial Services');e=year_profit(AL.get(x,x),g=='Financial Services') if e is None else e;c=VAL.get(x,VAL.get(AL.get(x)))
-        if e is not None and c is not None: v.append(c/e if e>0 else float('inf'))
+    v=[e for e in (dear1(x) for x in on(N) if LB['sector'].get(x)==g) if e is not None]
     if len(v)>=10 and J['g']['sector'][g].get('n',0)>=10:
-        w=sorted(v);gen=np.random.default_rng(777);n=len(w);T=gen.multinomial(n,[1/n]*n,60000).cumsum(axis=1);W=np.array(w);m=np.sort((W[(T>=(n+1)//2).argmax(axis=1)]+W[(T>=n//2+1).argmax(axis=1)])/2);q=lambda z:None if z==float('inf') else float(z);J['pe'][g]=[q(st.median(w)),q(m[3000]),q(m[57000]),n]
+        w=sorted(v);gen=np.random.default_rng(777);n=len(w);T=gen.multinomial(n,[1/n]*n,400000).cumsum(axis=1);W=np.array(w);m=np.sort((W[(T>=(n+1)//2).argmax(axis=1)]+W[(T>=n//2+1).argmax(axis=1)])/2);q=lambda z:None if z==float('inf') else float(z);J['pe'][g]=[q(st.median(w)),q(m[20000]),q(m[380000]),n]
 rows={}
 for f in ('nse_indices_history.parquet','nse_indices_recent.csv'):
     t=(pd.read_parquet if f.endswith('t') else pd.read_csv)('/home/user/Paresh/data/'+f)[['key','date','close']].dropna()

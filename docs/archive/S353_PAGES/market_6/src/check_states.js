@@ -44,7 +44,7 @@ async function days(b){let n=0;
     if(gone.includes('gap'))has(name,'c-gap',fig(p,'c-gap').svg.join('|'),'18.2');
     if(q==='?day=record'){if(p.seen.h1!=='The Nifty 500 set a record on 24 December. The wait lasted 27 months.')say(name,'headline: '+p.seen.h1);const f=fig(p,'c-wait');has(name,'c-wait label',f.label,'76, 58, 27, 17, 16 and 13 months');has(name,'c-wait',f.svg.join('|'),'27 months',M+'18.8%');if(/so far/.test(f.svg.join()+f.label))say(name,'c-wait says so far');has(name,'c-wait reading',f.rd,'0% from its record');
       const o=await p.evaluate(()=>{const y=s=>document.querySelector(s).getBoundingClientRect().top;return y('#wait')<y('#real')&&y('#real')<y('#profit')&&document.querySelector('#real').checkVisibility()});if(!o)say(name,'the line about real figures is not under the record')}
-    if(w===390&&/^(\?day=missing(&only=count)?|)$/.test(q)&&!/200-day average, their average price over the last 200 trading days/.test(p.seen.text))say(name,'the 200-day average is not explained where it first stands');
+    if(w===390&&/^(\?day=missing(&only=count)?|)$/.test(q)&&!/200-day average: a share’s average price over the last 200 trading days/.test(HTML))say(name,'the 200-day average is not explained in the fold under the first lines');
     await p.close()}
   return n+' pages of other days'}
 async function series(b){let n=0;const own=async(k,s)=>{const name=`without ${k}/${s}`,p=await open(b,withData('no_series',d=>{delete d[k][s]}),1280,name);n++;const off=p.seen.figures.filter(f=>!f.drawn);

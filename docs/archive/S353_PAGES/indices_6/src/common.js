@@ -55,8 +55,8 @@ function yearChart(f,o0){/* a day without a close is left out, never drawn as no
 /* rows of bars from one zero line. R rows; o.v one or two values of a row, o.name, o.fig, o.color(r), o.nw room for the names */
 function bars(f,R,o){frame(f,{n:R.length,near:true,read:o.read,label:o.label,rest:o.rest?o.rest:o.tip(o.first||0),tip:o.tip,how:o.how,table:o.table,
   draw(w,g){const nw=g+(phone.matches?o.pw||o.nw:o.nw),two=o.v(R[0]).length>1,Rw=o.rh||(two?46:32),mx=o.max??Math.max(0,...R.flatMap(o.v)),mn=o.min??Math.min(0,...R.flatMap(o.v)),x=X(mn,mx,nw+(mn<0?46:0),w-g-(o.tail||48)),pts=[],t0=o.top||4;let s=(o.back?.(x,t0,t0+R.length*Rw,w,g)||'');
-    R.forEach((r,i)=>{const m=t0+i*Rw+Rw/2,v=o.v(r),c=o.color?.(r)||MP;s+=T(g,m+(o.small?.(r)?-3:5),amp(o.name(r)),o.strong?.(r)?'v':'n')+(o.small?.(r)?T(g,m+13,o.small(r)):'');
-      v.forEach((q,k)=>{const h=two?Math.min(20,Rw*.37):Math.min(26,Rw*.6),y=two?m-h-1+k*(h+2):m-h/2,z=o.open?.(r,k);if(q==null){s+=T(x(0)+7,y+h/2+5,NA,'n');return}s+=box(Math.min(x(0),x(q)),y,Math.abs(x(q)-x(0)),h,c,z)+T(q<0?x(q)-6:x(q)+7,y+h/2+5,o.fig(r,k),k?'':'n',q<0?'end':'start',k?'':'style="font-weight:600"')});pts.push([(x(0)+x(v[0]))/2,m])});
+    R.forEach((r,i)=>{const m=t0+i*Rw+Rw/2,v=o.v(r),c=k=>o.color?.(r,k)||MP;s+=T(g,m+(o.small?.(r)?-3:5),amp(o.name(r)),o.strong?.(r)?'v':'n')+(o.small?.(r)?T(g,m+13,o.small(r)):'');
+      v.forEach((q,k)=>{const h=two?Math.min(20,Rw*.37):Math.min(26,Rw*.6),y=two?m-h-1+k*(h+2):m-h/2,z=o.open?.(r,k);if(q==null){s+=T(x(0)+7,y+h/2+5,NA,'n');return}s+=box(Math.min(x(0),x(q)),y,Math.abs(x(q)-x(0)),h,c(k),z)+T(q<0?x(q)-6:x(q)+7,y+h/2+5,o.fig(r,k),k?'':'n',q<0?'end':'start',k?'':'style="font-weight:600"')});pts.push([(x(0)+x(v[0]))/2,m])});
     s+=VL(x(0),t0-2,t0+R.length*Rw,`stroke:${o.zero||INK};stroke-width:${o.zero?2:1.25}`);
     return{h:t0+R.length*Rw+4,svg:s+'<g class="cur"></g>',pts,cur:i=>around(phone.matches?6:-6,t0+i*Rw+1,phone.matches?w-12:w+12,Rw-2)}}})}
 /* a long list: sorts by a touch on its head, keeps to what is typed (find), keeps to one kind, and each row opens into its line. Its box keeps its height, so nothing below it moves.

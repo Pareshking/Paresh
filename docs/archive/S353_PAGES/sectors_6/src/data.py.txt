@@ -258,21 +258,15 @@ if NOW==T('2026-12-24'):
     for a,b,w in ((out['falls'],C['S7']['series'],'falls'),(out['held'],C['S8']['series'],'held up'),(out['forty'],C['S11']['series'],'40% down'),(out['spells'],C['S11']['figures']['spells'],'spells')):
         if a!=b: bad+=1;print('DIFFERS',w,[(x,y) for x,y in zip(a.items() if isinstance(a,dict) else a,b.items() if isinstance(b,dict) else b) if x!=y][:3] if isinstance(a,(dict,list)) else (a,b))
 # ---- the vote of 31 December ----
-# what the middle company of each sector costs (V3; the statistician's rule, one count for the site): value of today in times of the last four quarters' profit without other income, lenders as filed, a loss counts as the dearest. lo and hi: nine in ten of 100,000 redraws of the companies lie between them; a sector whose span is wider than threefold is called unsure on the page
-SQ=pd.read_csv('/home/user/Paresh/data/reference/screener_quarters.csv',low_memory=False).sort_values('fetched').drop_duplicates(['symbol','quarter_end','basis'],keep='last')
-SQ['core']=SQ.net_profit-SQ.other_income.fillna(0)*(1-SQ.tax_pct.clip(0,60).fillna(25)/100);_q4=sorted(SQ.quarter_end.unique())[-4:]
-def four(what):
-    o=None
-    for b in('consolidated','standalone'):
-        v=SQ[SQ.basis==b].pivot(index='symbol',columns='quarter_end',values=what).reindex(columns=_q4).sum(axis=1,min_count=4);o=v if o is None else o.combine_first(v)
-    return o
-_a,_c=four('net_profit'),four('core');CP=pd.read_csv(D+'lists/market_caps.csv').drop_duplicates('Symbol').set_index('Symbol');assert str(CP.AsOf.max())==iso(NOW);CP=CP.MarketCap/1e7
+# what the middle company of each sector costs (V3): the one count for the site (S387, work/one_profit/one_profit.py): the price of a share over what it earned for its owners in the last four quarters filed by the day, without other income after its tax; banks, lenders, insurers and holding companies as filed. A loss counts as the dearest; a company whose count is not clear stands at its first count, one without four quarters is left out
+import sys;sys.dont_write_bytecode=True;sys.path.insert(0,S+'work/one_profit');import one_profit as ONE
+def dear_of(codes):
+    """times, business of the year in rupees a share, price: for each company; inf for a loss"""
+    t=ONE.table(iso(NOW),[ONE.RU.new_code(x) for x in codes]);w=t.why_without.fillna('').astype(str);b=t.business_a_share.fillna(t.profit_a_share).astype(float)
+    x=t.without.astype(float).where(~w.str.startswith('loss'),np.inf);first=(t.price/b).where(b>0,np.inf);return pd.DataFrame(dict(times=x.where(x.notna(),first.where(w.str.startswith('not clear'))).values,business=b.values,price=t.price.astype(float).values,unclear=w.str.startswith('not clear').values),index=list(codes))
+# lo and hi: nine in ten of 100,000 redraws of the companies lie between them; a sector whose span is wider than threefold is called unsure on the page
 for k,o in G['sector'].items():
-    z=[]
-    for x in o['sy']:
-        y=x if x in _a.index else ALI.get(x,x);e=(_a if k=='Financial Services' else _c).get(y);v=CP.get(x,CP.get(y))
-        if e is None or v is None or pd.isna(e) or pd.isna(v): continue
-        z.append(v/e if e>0 else np.inf)
+    z=list(dear_of(o['sy']).times.dropna())
     if o['n']<10 or len(z)<10: continue
     g=np.random.default_rng(2);z=np.array(z);b=np.percentile(np.median(np.sort(z)[g.integers(0,len(z),(100000,len(z)))],axis=1),[5,95],method='nearest');o["pe"]=[r(np.median(z),2),r(b[0],2),None if np.isinf(b[1]) else r(b[1],2),len(z),int(np.isinf(z).sum())]
 print('price for profit of the middle company',{k:o.get('pe') for k,o in G['sector'].items() if o['n']>=10})
