@@ -17,7 +17,7 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, profits, systems, version
+from src.newlook.lib import earned, names, past_prices, profits, systems, version
 from src.newlook.lib import share_past as sp
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
@@ -125,7 +125,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         was = profits.year_before(d)
         if was not in core.index or d not in core.index:
             continue
-        who = [s for s in members_on(history, d, canonical=True) or () if s in core.columns]
+        who = [s for s in earned.counted(members_on(history, d, canonical=True) or (), d) if s in core.columns]
         a, b = core.loc[d, who], core.loc[was, who]
         both = a.notna() & b.notna()
         if both.sum() < 100:
