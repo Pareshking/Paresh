@@ -17,6 +17,12 @@ def stamp(path: Path | None) -> tuple:
         return (None,)
 
 
+def held(name: str) -> Path:
+    """Where a file under data/ lies on this machine."""
+    from src.loaders import app_pack
+    return Path(app_pack.resolve(ROOT / "data" / name))
+
+
 def long_file() -> str:
     """The revision of NSE's long file of daily closes this machine holds."""
     from src.core.config import DATA_DIR
@@ -29,7 +35,7 @@ def long_file() -> str:
 
 def of(page: str, files: tuple[str, ...], *more) -> str:
     """`files`: under data/."""
-    from src.loaders import app_pack, screener_cache, shared_prices
+    from src.loaders import screener_cache, shared_prices
     watched = tuple((name, *stamp(path)) for name, path in shared_prices.watched_files().items())
-    own = tuple((f, *stamp(Path(app_pack.resolve(ROOT / "data" / f)))) for f in files)
+    own = tuple((f, *stamp(held(f))) for f in files)
     return disk_memo.digest(f"newlook_{page}", screener_cache.configured()[1], watched, own, long_file(), *more, disk_memo.code_fingerprint())
