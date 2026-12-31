@@ -463,7 +463,9 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
         if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
             return None
-        if leap >= 1.01 and r["of"][0] and t["of"][0] and abs(r["of"][0] - t["of"][0]) <= .02:     # one of the two files is of another day (SMS Pharma), or everybody got shares
+    if (was := x["was"]) and was["of"][0] and x["now"]["of"][0]:
+        a, b = out[x["each"].index(was)], out[-1]
+        if abs(b / a - 1) >= .01 and abs(was["of"][0] - x["now"]["of"][0]) <= .02:     # of two days that are compared one file is of another day (SMS Pharma), or everybody got shares
             return None
     return out
 
