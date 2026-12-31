@@ -19,7 +19,7 @@ BSE. PDF page numbers. ₹ crore; the page has whole crores.
 | ITC (group) | borrowings | 2,399 | 2,399.1, leases in it | p.254 |
 | | cash from operations | 18,464 | 18,464.3 | p.258 |
 | | founders | none | "Shareholding of Promoters: Nil" | p.293 |
-| PVR Inox (group) | borrowings | 6,779 | 6,779.1, of which leases 6,020.5 at most | p.239 |
+| PVR Inox (group) | borrowings | 6,779 | 6,779.1, of which leases 6,020.5 | p.239 |
 | | cash from operations | 2,160 | 2,160.3 | p.241 |
 | | founders | 27.53% | 26.80 + 0.73 = 27.53% | p.115 |
 
