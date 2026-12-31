@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 
 from src.newlook import pages
-from src.newlook.figures import watchlist
+from src.newlook.figures import data, watchlist
 from src.newlook.lib import changes, everybody, listed, packed, pieces
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,7 +194,7 @@ def test_a_share_no_list_ranks_has_its_close_and_a_week_or_says_neither():
 
 
 def test_what_the_site_does_not_hold_has_a_name_a_size_and_a_writer():
-    for page in (watchlist,):
+    for page in (watchlist, data):
         assert page.NOT_HELD and all(re.search(r"\d+ KB", v) and "nightly" in v for v in page.NOT_HELD.values())
 
 

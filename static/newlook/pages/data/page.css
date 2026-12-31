@@ -89,4 +89,4 @@
 .under1:not([hidden]){padding-block:var(--s3) var(--s5)}.under1 .wrap{display:grid;gap:var(--s4)}.under1:not([hidden])+.sum{padding-block-start:0}#days10 .h4{margin-block-end:.55rem}
 @media (max-width:47.99em){#c-cliff>.rd>b:first-child{flex:none;inline-size:auto}.asked1.asked1{padding-block-start:var(--s4)}.now1{font-size:var(--f-body)}}
 
-#stilltab th{white-space:normal;text-wrap:balance}#stilltab thead th{max-inline-size:7rem}
+#filetab small{display:block;color:var(--ink2);font-size:var(--f-small);white-space:normal;min-inline-size:14rem}

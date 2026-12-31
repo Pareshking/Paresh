@@ -173,11 +173,11 @@ def strips(ours: pd.DataFrame, theirs: pd.DataFrame, days: list[list], sessions:
     values = theirs.reindex(sessions)
     out = {}
     for s in ours.columns:
-        k, e, a = newest.get(s, -1), n, n - STRIP
+        k, e, a = newest.get(s, -1), n, max(0, n - STRIP)
         if k >= 0:
             i = at[days[k][0]]
             e = min(n, max(STRIP, i + AFTER))
-            a = max([e - STRIP, *(at[c[0]] for c in days if c[1] == s and at[c[0]] < i)])
+            a = max([0, e - STRIP, *(at[c[0]] for c in days if c[1] == s and at[c[0]] < i)])
         v = values[s].to_numpy(float).copy()
         if k >= 0:                      # in the scale of one old share, so that a price of hundreds and one of tens are told as finely
             v[at[days[k][0]]:] /= days[k][7]
