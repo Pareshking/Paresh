@@ -1,6 +1,4 @@
 symbol,date,purpose,results,detail,source
-POWERGRID,2026-11-01,Financial Results/Dividend,1,"To consider and approve the Unaudited Financial Results for the quarter and half year ended 30th September, 2026 and declaration of 01st Int",held
-SAIPARENT,2026-11-01,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 AAKASH,2026-11-02,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",held
 AEROPLANE,2026-11-02,Financial Results,1,"To consider and approve the unaudited consolidated and standalone financial results for the quarter and half year ended September 30, 2026",held
 AKUMS,2026-11-02,Financial Results,1,"To consider and approve the un-audited (Standalone & Consolidated) financial results for the quarter and half year ended on September 30, 20",held
@@ -1853,14 +1851,16 @@ YESBANK,2026-12-30,Fund Raising,0,Prior intimation under Regulation 29(1)(d) of 
 HDBFS,2026-12-31,Board meeting,0,HDB FINANCIAL SERVICES LTD has informed the Exchange about Board Meeting to be held on 31-Dec-2026 to consider Fund raising.,held
 SRGHFL,2026-12-31,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 TMCINDIA,2026-12-31,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-HEGAM,2027-01-01,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-STYLEBAAZA,2027-01-01,Stock Split/Fund Raising,0,To consider stock split of equity shares and Fund Raising,calendar
-TFL,2027-01-01,Fund Raising,0,To consider Fund Raising through the issuance of Non Convertible Debentures,calendar
+HEGAM,2027-01-01,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+STYLEBAAZA,2027-01-01,Stock Split/Fund Raising,0,To consider stock split of equity shares and Fund Raising,held
+TFL,2027-01-01,Fund Raising,0,To consider Fund Raising through the issuance of Non Convertible Debentures,held
 BKMINDST,2027-01-02,Other business matters,0,To consider fixing the date of 10th Annual General Meeting (Post CIRP),calendar
 GUJVICTORY,2027-01-02,Financial Results,1,"To consider and approve the unaudited standalone and consolidated financial results for the quarter ended September 30, 2026",calendar
 TARC,2027-01-02,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 MAHESHWARI,2027-01-04,Other business matters,0,To consider other business matters,calendar
 PATANJALI,2027-01-04,Buyback,0,To consider buyback for equity shares,calendar
+VIPIND,2027-01-05,Fund Raising,0,"This is further to our intimation on the outcome of the meeting of the Board of Directors of the Company ( Board ) dated December 3, 2026, w",calendar
+TIPSFILMS,2027-01-06,Financial Results,1,"To consider and approve the unaudited financial results for the quarter ended December 31, 2026",calendar
 ANANDRATHI,2027-01-07,Financial Results,1,i. To consider and approve and take on record the Unaudited standalone and consolidated financial results of the Company for the Third quart,calendar
 PRISMOYO,2027-01-07,Financial Results,1,To consider and approve the Unaudited Standalone and Consolidated Financial Results of the Company for the quarter and half year ended Septe,calendar
 PLASTIBLEN,2027-01-08,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
@@ -1869,9 +1869,11 @@ CRAMC,2027-01-11,Financial Results,1,"Canara Robeco Asset Management Company Lim
 ICICIAMC,2027-01-11,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 KOHINOOR,2027-01-11,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 POONAWALLA,2027-01-11,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+EIMCOELECO,2027-01-12,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 GMBREW,2027-01-12,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 HCLTECH,2027-01-12,Financial Results/Dividend,1,"To consider and approve the financial results for the period ended December 31, 2026 and dividend",calendar
 TCS,2027-01-12,Financial Results/Dividend,1,"To consider and approve the audited financial results of the Company for the period ended December 31, 2026 and consideration of declaration",calendar
+ELECON,2027-01-13,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 ICICIGI,2027-01-13,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 ICICILIFE,2027-01-13,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 INFY,2027-01-13,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
@@ -1880,6 +1882,8 @@ ANGELONE,2027-01-14,Financial Results,1,"ANGEL ONE LIMITED has informed the Exch
 CEATLTD,2027-01-14,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ending December 31, 2026 and other business matters",calendar
 HDBFS,2027-01-14,Financial Results,1,"To consider and approve the unaudited financial results for the period ended December 31, 2026",calendar
 HDFCAMC,2027-01-14,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+TECHM,2027-01-14,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
+HDFCLIFE,2027-01-15,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 AXISBANK,2027-01-16,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 HDFCBANK,2027-01-16,Financial Results,1,"To consider and approve the unaudited standalone and consolidated financial results for the quarter and nine months ended December 31, 2026",calendar
 ICICIBANK,2027-01-16,Financial Results,1,To inter alia consider and approve the unaudited financial results (standalone and consolidated) for the quarter and nine months ending Dece,calendar
@@ -1888,12 +1892,14 @@ JKCEMENT,2027-01-16,Financial Results/Other business matters,1,"To consider and 
 MANOMAY,2027-01-18,Bonus/Other business matters,0,"To consider bonus and other business matters a proposal for issue of Bonus shares and any other business as Board deem fit to discuss, with ",calendar
 ULTRACEMCO,2027-01-18,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 ADANIENSOL,2027-01-19,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+ASIANPAINT,2027-01-19,Financial Results,1,"This is to inform you that a meeting of the Board of Directors of the Company will be held on Tuesday, 19th January 2027, inter alia, to con",calendar
 ATGL,2027-01-19,Financial Results,1,"To consider and approve the unaudited financial results for the quarter and nine months ended December 31, 2026",calendar
 LTTS,2027-01-19,Financial Results,1,Board Meeting Intimation for Consideration and Approval of Unaudited Standalone and Consolidated Financial Results for the quarter and Nine ,calendar
 NAM-INDIA,2027-01-19,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 SMLMAH,2027-01-19,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 ADANIPOWER,2027-01-20,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 IDFCFIRSTB,2027-01-20,Financial Results,1,To Consider and Approve the Unaudited Standalone and Consolidated Financial Results of the Bank for the quarter and nine months ended Decemb,calendar
+NUVOCO,2027-01-20,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 DRREDDY,2027-01-21,Financial Results,1,"To consider and approve the Unaudited Standalone andConsolidated Financial Results of the Company for the quarter ending on December 31, 202",calendar
 GLOBUSSPR,2027-01-21,Financial Results,1,"To consider and approve the financial results for the period ended December31, 2026",calendar
 MANKIND,2027-01-21,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
@@ -1912,6 +1918,7 @@ MAHLOG,2027-01-25,Financial Results/Other business matters,1,"To consider and ap
 RML,2027-01-25,Financial Results,1,"Rane (Madras) Ltd. has informed that the meeting of the Board of Directors of the Company is scheduled on January 25, 2026, inter alia, to c",calendar
 M&MFIN,2027-01-27,Financial Results,1,Intimation of Board Meeting of Mahindra & Mahindra Financial Services Limited scheduled to be held on 27th January 2027 to consider and appr,calendar
 SHREDIGCEM,2027-01-27,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+ANANTRAJ,2027-01-28,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 BIKAJI,2027-01-28,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and to approve Scheme of Amalgamation of Petunt Food Pr",calendar
 BLUESTARCO,2027-01-28,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 KFINTECH,2027-01-28,Financial Results,1,To consider and approve the standalone and consolidated unaudited financial results of the Company for the quarter and nine months ending De,calendar
