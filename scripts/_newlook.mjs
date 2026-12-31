@@ -1,7 +1,7 @@
 // What the page audits need to know of a page of the new look (S388). Its words and pictures stand in the page itself,
 // inside #nl, the frame's component; a page of today's look has no #nl, and everything here then does nothing.
 
-export const isNewLook = f => f.evaluate(() => !!document.querySelector('#nl')).catch(() => false);
+export const isNewLook = f => f.evaluate(() => (document.querySelector('#nl') ? 'newlook' : '')).then(x => x === 'newlook').catch(() => false);
 
 // The page is drawn to its last picture (the mark newlook-whole), or says that it cannot be. The mark of an earlier
 // page stays in the browser after a step inside the frame, so the frame's own word for what is on the screen counts too.
