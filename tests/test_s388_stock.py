@@ -9,7 +9,7 @@ import pytest
 
 from src.loaders import nse_long
 from src.newlook.figures import stock
-from src.newlook.lib import price_to_profit
+from src.newlook.lib import price_to_profit, stock_words
 
 DAYS = pd.bdate_range(end="2026-12-30", periods=400)
 
@@ -58,3 +58,120 @@ def test_no_share_to_tell_apart_is_no_fault():
 
 def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
     assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"} and all("MB" in v or "file" in v or "by hand" in v for v in stock.NOT_HELD.values())
+
+
+# ── the sentences: one share, moved into each state the page knows ────────────
+
+def share(**k):
+    """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
+    lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
+    q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
+    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
+         "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
+    price = {"close": 2230.0, "last": "2026-12-30", "from": "2024-12-18", "first": "2026-12-24", "top": [2250.6, "2026-12-24"], "hi": [2250.6, "2026-12-24"], "ordinary": 1.3, "move": -.45, "larger": 15, "sessions": 502}
+    earn = {"lender": False, "times": 126.1, "timesx": 132.0, "times_kind": None, "times_wo": None, "times_why": None, "loss_without_other": False}
+    paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
+    f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
+           check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[])
+    for name, v in k.items():
+        at, _, key = name.partition("__")
+        if key:
+            (f.lists[0] if at == "list" else getattr(f, at))[key] = v
+        else:
+            setattr(f, at, v)
+    return f
+
+
+def said(**k):
+    return stock_words.words(share(**k))
+
+
+def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_reads_them():
+    w, r = said()
+    assert [x[1] for x in r["sell"]] == ["\u20b91,800", "\u20b91,490", "90th"] and [x[0].split()[0] for x in r["buy"]] == ["Above", "Within"]
+    assert w["rule"].index("1,800") < w["rule"].index("1,490") < w["rule"].index("90th") < w["rule"].index("now 2nd") and "has held it since 2 November" in w["rule"] and "It stayed at the check of 30 December" in w["rule"]
+    w, r = said(list__at={"high": 1800.48, "averages": 1900.0, "e50": 1950.0, "e200": 1900.0})
+    assert [x[1] for x in r["sell"]] == ["\u20b91,900", "\u20b91,800", "90th"]            # the nearer line comes first, whichever it is
+    assert [x[0] for x in w["when"]] == ["Reported", "Next result"] and w["when"][1][1] == "by 14 February; not announced"
+
+
+@pytest.mark.parametrize(("k", "has"), [
+    ({"list__plan": "sell"}, "did not pass: the rule sells it at the close of 31 December"),
+    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300:</b> at its check on 28 January the rule sells it"),
+    ({"on": False, "list__held": False}, "<b>does not hold it.</b>"),
+    ({"on": False, "list__held": False, "list__plan": "buy"}, "the rule buys it at the close of 31 December"),
+    ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
+    ({"on": False, "list__held": False, "list__among": None, "fails": ["average"]}, "For Sai Life the average is <b>\u20b91,899</b>"),
+    ({"on": False, "list__held": False, "list__among": None, "fails": ["average", "high"]}, "fails both"),
+    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has 101: the first check it can pass is at the end of February"),
+    ({"on": False, "lists": []}, "<b>does not hold it, and cannot buy it:</b>"),
+])
+def test_the_rule_line_in_each_state(k, has):
+    w, r = said(**k)
+    assert has in w["rule"] and w["rule"].count("<b>") == w["rule"].count("</b>") and (r is None) == (k.get("lists") == [])
+    assert ("nobook" in w) == (r is not None and r["sell"] is None)
+
+
+@pytest.mark.parametrize(("k", "key", "is_"), [
+    ({}, "h1", '<em class="li">Sai Life</em> closed at \u20b92,230. <span>\u22120.5%, a calm day for it.</span>'),
+    ({"price__move": 0.0}, "h1", '<em class="li">Sai Life</em> closed at \u20b92,230. <span>Unchanged.</span>'),
+    ({"price__last": "2026-12-24"}, "h1", 'We have no price of <em class="li">Sai Life</em> for 30 December. <span>Its last: \u20b92,230, on 24 December.</span>'),
+    ({"price": None, "who": {"kind": "gone"}, "on": False, "lists": []}, "h1", "Sai Life: <span>it is no longer listed on the NSE.</span>"),
+    ({"price": None, "who": {"kind": "listed"}, "on": False, "lists": []}, "h1", "Sai Life: <span>we have no price of it.</span>"),
+    ({}, "h1a", "0.9% below its highest close."),
+    ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
+    ({}, "h8", "Over a year it earns 39% more. The rest is a higher price for that profit."),
+    ({"paid__g": [-21, 39, -43]}, "h8", "Over a year it earns 39% more, and yet the price fell 21%."),
+    ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less. The rest is a higher price for that profit."),
+    ({"paid": {"why": "loss"}}, "s8", "Not compared with a year ago: it made a loss then."),
+    ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss: there are no times of profit."),
+    ({"earn": None, "d__q": []}, "h8", "What is paid for it cannot be said."),
+    ({"hundred": [[80, 20, 9, -9], []]}, "h2", "In a year its business loses \u20b99 on each \u20b9100 it sells."),
+    ({"hundred": [[80, 18, 1.7, .3], []]}, "k2", "Keeps less than \u20b91 of each \u20b9100 it sells"),
+    ({"d__use": [None, None]}, "h12", "Whether it can be sold cannot be said."),
+    ({"d__use": [.4, .3]}, "h12", "Hardly: \u20b90.4\u00a0Cr is traded on a usual day, a year ago 0.3."),
+    ({}, "s12", "That can go back: its trading grew ninefold in a year."),
+])
+def test_a_sentence_and_its_opposites(k, key, is_):
+    assert said(**k)[0][key] == is_
+
+
+def test_a_name_from_outside_is_made_safe_and_what_is_not_held_says_so():
+    w, _ = said(name="<b>X & Y", on=False)
+    assert "&lt;b&gt;X &amp; Y" in w["h1"] and "<b>X" not in w["h1"] + w["rule"]
+    assert [w[k] for k in ("h9", "h11", "rdhead", "rochead", "agown", "agcash")] == ["Its money in and out is not here yet.", "Who holds it is not here yet.", *["Not here yet."] * 2, *["Not here yet"] * 2]
+    assert all(len(w[k]) > 60 and "not" in w[k] for k in ("s9", "s11", "rdnot", "roc"))            # each says in words what is missing
+    lender = said(earn__lender=True)[0]
+    assert lender["h9"] == "Of a lender this is another question." and lender["rochead"] == "" and lender["k2"] == "15% more for each share"
+
+
+# ── the lists of figures, each in its order ───────────────────────────────────
+
+def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeypatch):
+    v = ground.rupees
+    v.loc[DAYS[-20]:, "AAA"] = 21.0
+    tr, use = stock.usual_months(ground, "AAA", False)
+    assert [m for m, _ in tr] == sorted({m for m, _ in tr}) and tr[0][0] == "2025-12" and tr[-1] == ["2026-12", 21.0] and use == [21.0, 7.0] and len(tr) == 13
+    p = pd.Series(100.0, index=DAYS)
+    q = [{"e": e, "ex": x} for e, x in (("2025-06-30", 1.0), ("2025-09-30", 1.0), ("2025-12-31", 1.0), ("2026-03-31", 1.0), ("2026-06-30", 2.0), ("2026-09-30", 1.0))]
+    t = stock.times_by_day(ground, p, q, 19.5)
+    assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", 19.5] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
+    own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
+    line = stock.sells_below(own, own)
+    e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
+    assert line.iloc[-1] == pytest.approx(max(min(e2.iloc[-1], e5.iloc[-1]), 160.0))               # the higher of the two lines is met first
+
+
+def test_the_check_and_the_day_its_trades_are_made():
+    assert [str(d and d.date()) for d in stock.next_check(pd.Timestamp("2026-12-30"))] == ["2027-01-28", "2026-12-31"]          # the check was made at these very closes
+    d = stock.next_check(pd.Timestamp("2026-12-24"))
+    assert str(d[0].date()) == "2026-12-30" and d[1] is None
+
+
+def test_the_notes_stand_by_their_day_and_only_the_last_six(ground, monkeypatch):
+    p = ground.px["AAA"]
+    rows = [[f"2026-{m:02d}-10", "split", .5, "ok"] for m in (9, 3, 7, 5, 8, 4, 6)] + [["2026-02-10", "split", .5, "refused"]]
+    monkeypatch.setattr(stock, "changed", lambda g, s: rows)
+    out = stock.notes_of(ground, "AAA", {"was": ["OLD", "Old Name", "2026-10-01", "2026-10-02"]}, p, True)
+    assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-01"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]

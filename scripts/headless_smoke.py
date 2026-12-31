@@ -271,6 +271,33 @@ def _check_small_pages(nav: list) -> None:
         print(f"New {label}: figures of {head['as_of']}, {len(packed) // 1024} KB")
 
 
+def _check_new_stock(nav: list) -> None:
+    """The stock page in its new form, for the share its address names: its figures, the sentences and a place in a list."""
+    import gzip
+
+    symbol = "RELIANCE"
+    pages = sys.modules["src.newlook.pages"]
+    was, pages.asked = pages.asked, lambda: "stock"
+    try:
+        at, _ = _open_stock(symbol, next(e for e in nav if e.proto.label == "Screener").proto.page_script_hash)
+    finally:
+        pages.asked = was
+    _check_clean(at, "NEW_LOOK=on, the new stock page")
+    packed = next(reversed(sys.modules["src.newlook.frame"]._PACKED.values()))         # the figures handed over last
+    given = json.loads(gzip.decompress(packed))
+    if given.get("co") != symbol or symbol not in given.get("DATA", {}):
+        _fail(f"NEW_LOOK=on: the new stock page has no figures of {symbol} (the log says why)")
+    kept = sys.modules["src.newlook.figures.stock"]._memory()["made"]
+    if symbol not in kept:
+        _fail("the new stock page's figures are not kept under the data they are of")
+    d, w = given["DATA"][symbol], given["W"][symbol]
+    print(f"New stock page: {symbol} of {given['as_of']}, {len(packed) // 1024} KB; {len(d['px'])} closes, {len(d['q'])} quarters, {len(d['week'])} weeks, place {d['place']} of {d['of']}")
+    if len(d["px"]) < 250 or not d["place"] or len(d["q"]) < 8 or len(d["week"]) < 40 or symbol not in given["RULES"] or not w["rule"] or not w["h1"]:
+        _fail(f"the new stock page lacks a part of {symbol}")
+    if any(bad in v for v in w.values() if isinstance(v, str) for bad in ("None", "nan", "NaT")):
+        _fail(f"the new stock page prints an empty figure of {symbol}")
+
+
 def _check_new_look(nav: list) -> None:
     """The new look (S388) with its switch off, for the owner, and on. The pages above were read with it off. AppTest has no browser, so
     the new page is judged by the figures it is handed; scripts/newlook_check.mjs looks at it in one."""
@@ -309,6 +336,7 @@ def _check_new_look(nav: list) -> None:
             if abs(sum(h["w"] for h in v["h"]) - 100) > 2:
                 _fail(f"{k}: the shares are {sum(h['w'] for h in v['h']):.1f}% of the list")
         _check_small_pages(nav)
+        _check_new_stock(nav)
     finally:
         os.environ.pop("NEW_LOOK", None)
         if was is not None:
