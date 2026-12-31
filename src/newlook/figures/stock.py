@@ -1,9 +1,9 @@
 """The stock page's figures (S388): one share, whichever the site knows: a ranked one of the three lists, another share of the exchange, a new
 listing, one whose code changed, one that is gone. The first page whose figures hang on the address (`asks` in its page.json).
 
-What all shares have in common is read once for a day's prices and kept in memory (`Ground`, about eight seconds); a share is then a matter of half
-a second. Its own figures are the Screener's and the Watchlist's (lib/shares.py, lib/price_to_profit.py, lib/paid.py), so that one share reads the
-same on every page. The sentences are made in lib/stock_words.py, one rule for all shares; nothing is typed for one company.
+What all shares have in common is read once for a day's prices and kept in memory (`Ground`, about eight seconds); a share is then a matter of a
+seventh of a second. The nightly job does both for every code beforehand (lib/night.py), and the site then needs neither. A share's own figures are the Screener's
+and the Watchlist's (lib/shares.py, lib/price_to_profit.py, lib/paid.py), so that one share reads the same on every page. The sentences are made in lib/stock_words.py, one rule for all shares; nothing is typed for one company.
 """
 from __future__ import annotations
 
@@ -16,11 +16,13 @@ import numpy as np
 import pandas as pd
 
 from src.core import code_reload, disk_memo
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
+from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.newlook.figures import screener, watchlist
-from src.newlook.lib import everybody, kept as keeping, names, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
+from src.newlook.lib import everybody, kept as keeping, names, night, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num
 
@@ -191,7 +193,7 @@ def closes_of(g: Ground, s: str) -> pd.Series:
     NSE's long file, which has every session since 2008 (the ranking's own are one a week before October 2024, and another factor may stand in them: ITC's
     hotels). A share the long file lacks keeps its own."""
     from src.loaders import nse_long
-    long = nse_long.load_columns([s])
+    long = nse_long.load_columns([s], lately=True)
     old = long[s].dropna() if long is not None and s in long.columns else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     own = g.px[s].dropna() if s in g.px.columns else g.all.beside[s].dropna() if s in g.all.beside.columns else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     old, own = old[:g.all.day], own[:g.all.day]
@@ -232,16 +234,17 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     year = p[day - pd.DateOffset(years=1):]
     traded = g.rupees[s] if s in g.rupees.columns else pd.Series(dtype=float)
     weekly = set(p.groupby(p.index.to_period("W")).tail(1).index)
-    keep = [d for d in p.index if d > day - CLOSELY or d in weekly or d in (p.index[0], p.idxmax())]
+    since, ends = day - CLOSELY, {p.index[0], p.idxmax()}
+    keep = [d for d in p.index if d > since or d in weekly or d in ends]
     first = next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
-    at = lambda v, d, k=2: num(v.get(d), k)  # noqa: E731
+    of = lambda v, k=2: [num(x, k) for x in v.reindex(keep).tolist()]  # noqa: E731
     today = float(move.iloc[-1]) if len(move) and p.index[-1] == day else None
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": num(today, 2),
             "ordinary": num(move.abs().median(), 1) if len(move) >= FRESH else None,
             "larger": None if today is None or len(move) < FRESH else int(round((move.abs() < abs(today)).mean() * 100)),
             "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": [num(p.max(), 2), iso(p.idxmax())], "first": iso(first),
-            "e200": num(e2.iloc[-1], 2), "e50": at(e5, p.index[-1]),
-            "px": [[(d - p.index[0]).days, at(p, d), at(e2, d), at(e5, d), at(market, d, 1), at(traded, d, 2)] for d in keep]}
+            "e200": num(e2.iloc[-1], 2), "e50": num(e5.get(p.index[-1]), 2),
+            "px": [list(x) for x in zip([(d - p.index[0]).days for d in keep], of(p), of(e2), of(e5), of(market, 1), of(traded), strict=True)]}
 
 
 def place(g: Ground, s: str) -> dict:
@@ -732,7 +735,8 @@ def _planned(y: systems.System, s: str) -> str | None:
 
 # ── kept for the day ──────────────────────────────────────────────────────────
 
-FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "nse_indices_history.parquet", "reference/nse/corporate_actions_recent.json")))
+FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_calendar_meta.json", "nse_indices_history.parquet",
+                                                   "reference/nse/corporate_actions_recent.json")))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()
@@ -766,12 +770,26 @@ def _make(m: dict, code: str) -> dict:
 
 
 def kept() -> tuple[dict, bool] | None:
-    """The share's figures before app.py has loaded anything: at once for every share while the ground of what the site holds is in memory."""
-    m = _memory()
-    if m["ground"] is None or m["key"] != _key():
-        return None
-    with _LOCK:
-        return _make(m, _asked() or largest(m["ground"])), True
+    """The share's figures before app.py has loaded anything: at once for every share while the ground of what the site holds is in memory, or
+    when the nightly job made its pages of exactly what the site holds (lib/night.py)."""
+    m, key = _memory(), _key()
+    if m["ground"] is not None and m["key"] == key:
+        with _LOCK:
+            return _make(m, _asked() or largest(m["ground"])), True
+    data = _by_night(m, key)
+    return None if data is None else (data, True)
+
+
+def _by_night(m: dict, key: str) -> dict | None:
+    data = night.share(key, _asked())
+    if data is not None:
+        metrics.note("newlook_stock", "of the night")
+    if data is not None and m["ground"] is not None and _LOCK.acquire(blocking=False):      # an earlier evening's: some 250 MB nobody needs now
+        try:
+            m.update(key=None, ground=None, made=OrderedDict())
+        finally:
+            _LOCK.release()
+    return data
 
 
 def largest(g: Ground) -> str:
@@ -779,13 +797,25 @@ def largest(g: Ground) -> str:
     return str(g.have["total_market"].ranking.sort_values("Rank")["Symbol"].iloc[0])
 
 
+def codes(g: Ground) -> list[str]:
+    """Every code this page has something to say of: today's, former ones, those of companies that left (`which`)."""
+    sh = g.all.shares
+    return sorted({*g.of, *sh.new_code, *sh.new_code.values(), *sh.old_codes, *(t["typed"] for t in g.all.names.get("two", [])), *sh.others,
+                   *(r[0] for r in sh.gone({})), *g.all.beside.columns, *g.all.printed.columns})
+
+
 def figures(site: Any) -> dict:
     m, key = _memory(), _key()
     with _LOCK:                         # two readers at once wait for one ground, they do not make two
         if m["key"] != key or m["ground"] is None:
-            g = ground(site)
-            g.studies = _studies(g)
+            data = _by_night(m, key)
+            if data is not None:
+                return data
+            with compute_gate.turn("New look: the ground of the stock page"):
+                g = ground(site)
+                g.studies = _studies(g)
             m.update(key=key, ground=g, made=OrderedDict())
+            metrics.note("newlook_stock", "made here")
             logger.info("New look: the ground of the stock page is read.")
         return _make(m, _asked() or largest(m["ground"]))
 

@@ -18,7 +18,7 @@ from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems, version
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -39,39 +39,11 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv")
 
 
-
-# ── the version of what is read ───────────────────────────────────────────────
-
-def _stamp(path: Path | None) -> tuple:
-    try:
-        s = path.stat()
-        return s.st_size, s.st_mtime_ns
-    except (OSError, AttributeError):
-        return (None,)
+def _version() -> str:
+    return version.of("dashboard", FILES)
 
 
-def _stamps() -> tuple:
-    from src.loaders import app_pack, benchmark_store
-    return tuple((p.name, *_stamp(Path(app_pack.resolve(p)))) for p in (benchmark_store.FILE, *(ROOT / "data" / name for name in FILES)))
-
-
-def _long_version() -> str:
-    from src.core.config import DATA_DIR
-    from src.loaders import nse_long
-    try:
-        return (Path(DATA_DIR) / f"{nse_long.CLOSE_FILE}.revision").read_text(encoding="utf-8").strip()
-    except OSError:
-        return "none"
-
-
-def version() -> str:
-    """A name for everything the figures are made from. Cheap: file dates, the store's revision and the code's."""
-    from src.loaders import screener_cache, shared_prices
-    watched = tuple((name, *_stamp(path)) for name, path in shared_prices.watched_files().items())
-    return disk_memo.digest("newlook_dashboard", screener_cache.configured()[1], watched, _stamps(), _long_version(), disk_memo.code_fingerprint())
-
-
-KEPT = Kept("dashboard", version)
+KEPT = Kept("dashboard", _version)
 kept = KEPT.ready           # what stands ready before app.py has read its prices (frame.py)
 
 
@@ -414,5 +386,5 @@ def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFram
         at = lambda days: ranked[ranked["in_index"] & ranked["date"].isin(days)]  # noqa: E731
         return {**out, "top_places": studies.top_places(at(months)),
                 "early_look": {"days": DAYS_EARLY, **(studies.early_look(x, at(months), at(early), rules) or {})}}
-    members = next(s for s in _stamps() if s[0] == "membership_history.json")
-    return disk_memo.get("newlook_studies", disk_memo.digest("studies", _long_version(), members, disk_memo.code_fingerprint()), count, slot="studies")
+    members = version.stamp(version.held("membership_history.json"))
+    return disk_memo.get("newlook_studies", disk_memo.digest("studies", version.long_file(), members, disk_memo.code_fingerprint()), count, slot="studies")

@@ -308,7 +308,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
         large = [s for s in apart if ((changed["code"] == s) & (changed["kind"] == "dividend") & (changed["status"] == "ok") & (changed["date"] > day - pd.DateOffset(years=1))).any()]
         if large:
             right = data_checks.place_with(prices, large, exchange, day)
-            counted += [[s, place[s], right[s], len(y.ranking)] for s in large if right[s] != place[s]]
+            counted += [[s, place[s], right[s], len(y.ranking)] for s in large if right.get(s, place[s]) != place[s]]
         two |= {s: v for s, v in apart.items() if s not in large}
     apart_by = [abs(a / b - 1) * 100 for a, b in two.values()]
     seen = set(exchange.columns[exchange.iloc[-1].notna()]) if len(exchange) and exchange.index[-1] == day else set()

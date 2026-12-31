@@ -103,13 +103,18 @@ def _plain(value: Any) -> Any:
     return value.item() if hasattr(value, "item") else str(value)
 
 
+def text(data: dict) -> bytes:
+    """Figures as they travel, to a reader or from the nightly job (lib/night.py). A figure that is not a number (NaN) is refused here: a page
+    says None for what is missing."""
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=_plain, allow_nan=False).encode()
+
+
 def _pack(data: dict) -> tuple[str, bytes]:
-    """The version of these figures, and the figures packed. The same figures are packed once. A figure that is not a
-    number (NaN) is refused here: a page says None for what is missing."""
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=_plain, allow_nan=False).encode()
-    version = hashlib.sha256(text).hexdigest()[:16]
+    """The version of these figures, and the figures packed. The same figures are packed once."""
+    packed = text(data)
+    version = hashlib.sha256(packed).hexdigest()[:16]
     if version not in _PACKED:
-        _PACKED[version] = gzip.compress(text, compresslevel=6, mtime=0)
+        _PACKED[version] = gzip.compress(packed, compresslevel=6, mtime=0)
         while len(_PACKED) > 24:
             _PACKED.popitem(last=False)
     _PACKED.move_to_end(version)

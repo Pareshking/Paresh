@@ -84,14 +84,15 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
     files = [ROOT / "app.py", *(p for d in ("src", "r2", "scripts") for p in (ROOT / d).rglob("*.py"))]
     assert len(files) > 100
     for path in files:
-        if own in path.parents:
+        if own in path.parents or path == ROOT / "scripts" / "newlook_night.py":     # the nightly job (S393)
             continue
         assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
         if "src.newlook" in path.read_text(encoding="utf-8"):
             # the switch, and the smoke test, which looks whether the switch has loaded it
             assert path in (ROOT / "src" / "core" / "new_look.py", ROOT / "scripts" / "headless_smoke.py"), f"{path} names src.newlook"
     for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
-        assert "newlook" not in flow.read_text(encoding="utf-8"), flow
+        if flow.name != "app_pack.yml":         # its job `night` makes the figures, after the pack is out (tests/test_s393_night.py)
+            assert "newlook" not in flow.read_text(encoding="utf-8"), flow
 
 
 def test_with_the_switch_off_nothing_of_it_is_loaded():

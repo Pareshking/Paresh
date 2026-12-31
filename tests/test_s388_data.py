@@ -194,3 +194,14 @@ def test_every_part_another_page_links_to_is_there():
     parts = "first split lately known age all half steps dividends still lists failed begin mistakes name nothere ages"
     for a in parts.split():
         assert f'id="{a}"' in html, a
+
+
+def test_a_place_is_counted_though_the_exchanges_file_has_not_the_day_yet():
+    """31 December 2026, 23:41: the site's prices were of the evening, NSE's long file of the day before, and the page could not be made."""
+    days = pd.bdate_range("2025-01-01", periods=420)
+    rng = np.random.default_rng(3)
+    prices = pd.DataFrame(100 * np.cumprod(1 + rng.normal(.0008, .01, (420, 6)), axis=0), index=days, columns=list("ABCDEF"))
+    whole = checks.place_with(prices, ["A", "D"], prices, days[-1])
+    late = checks.place_with(prices, ["A", "D"], prices.iloc[:-1], days[-1])
+    assert late == whole and set(whole) == {"A", "D"}
+    assert checks.place_with(prices, ["A"], prices * np.nan, days[-1]) == {}

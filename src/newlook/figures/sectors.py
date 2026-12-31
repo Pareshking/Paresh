@@ -38,8 +38,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_hi
 
 
 def _version() -> str:
-    from src.loaders import benchmark_store
-    return version.of("sectors", FILES, version.stamp(benchmark_store.FILE))
+    return version.of("sectors", FILES)
 
 
 KEPT = Kept("sectors", _version)

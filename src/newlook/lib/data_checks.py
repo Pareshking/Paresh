@@ -57,14 +57,18 @@ def two_files(prices: pd.DataFrame, exchange: pd.DataFrame, day: pd.Timestamp) -
 
 
 def place_with(prices: pd.DataFrame, codes: list[str], right: pd.DataFrame, day: pd.Timestamp) -> dict[str, int]:
-    """The place each of `codes` would have had on `day` if its own prices stood as in `right`, all others unchanged."""
+    """The place each of `codes` would have had on `day` if its own prices stood as in `right`, all others unchanged. Its own stand where `right` has
+    none yet: the exchange's file is later than the site's prices on most evenings. A share that has no place then is left out."""
     from src.engine.rank_history import snapshots
     out = {}
     for s in codes:
-        mended = prices.copy()
-        mended[s] = right[s].reindex(prices.index)
+        mended, last = prices.copy(), right[s].last_valid_index()
+        if last is None:
+            continue
+        mended[s] = right[s].reindex(prices.index).where(prices.index <= last, prices[s])
         score = snapshots(past_prices.one_block(mended), [day]).set_index("symbol")["score"]
-        out[s] = int(score.rank(ascending=False, method="first")[s])
+        if pd.notna(score.get(s)):
+            out[s] = int(score.rank(ascending=False, method="first")[s])
     return out
 
 

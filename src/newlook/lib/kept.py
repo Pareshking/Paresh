@@ -7,6 +7,9 @@
 In memory they outlive a pull of new code, on the machine's disk a restart (src/core/disk_memo.py). When the prices are new, the last figures
 are shown at once, under their date and with a line that newer ones are on their way (frame.py, `early`), and the new ones follow. Figures
 made by other code than today's are never shown: the page's script may not know their form.
+
+Figures the nightly job made of exactly what the site holds are taken before any are made here (lib/night.py). What is made here is made one page
+at a time, behind the gate a reader's own Backtest test waits at too (src/engine/compute_gate.py): each needs several hundred MB (S393).
 """
 from __future__ import annotations
 
@@ -17,7 +20,10 @@ from pathlib import Path
 from typing import Any
 
 from src.core import code_reload, disk_memo
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
+from src.engine import compute_gate
+from src.newlook.lib import night
 
 ROOT = Path(__file__).resolve().parents[3]
 SLOT = "page"
@@ -33,7 +39,7 @@ def form(root: Path = ROOT) -> str:
 
 class Kept:
     def __init__(self, page: str, version: Callable[[], str]):
-        self.name, self.version, self.form = f"newlook_{page}", version, form()
+        self.page, self.name, self.version, self.form = page, f"newlook_{page}", version, form()
         self.made: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_made", {})
         self.parts: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_parts", {})
         self.lock = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault(page, threading.Lock())
@@ -51,8 +57,26 @@ class Kept:
 
     def ready(self) -> tuple[dict, bool] | None:
         """(the newest figures, whether they are of what the site holds now); None when there are none yet."""
-        held = self._last()
-        return None if held is None else (held[1]["data"], held[0] == self._key())
+        key, held = self._key(), self._last()
+        if held is None or held[0] != key:
+            held = self._by_night(key) or held
+        return None if held is None else (held[1]["data"], held[0] == key)
+
+    def _by_night(self, key: str) -> tuple[str, dict] | None:
+        """The figures the nightly job made under this very name, kept as our own are."""
+        data = night.take(self.page, key)
+        if data is None:
+            return None
+        metrics.note(self.name, "of the night")       # read from outside, on the live site: whether the nightly job serves
+        return self._keep(key, lambda: data)
+
+    def _keep(self, key: str, make: Callable[[], dict]) -> tuple[str, dict]:
+        held = self.made[self.name] = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "data": make()}, slot=SLOT))
+        return held
+
+    def files_again(self) -> None:
+        """The files the night's figures name, put in place again (lib/pieces.py)."""
+        night.files(self.page, self._key())
 
     def figures(self, make: Callable[[], dict], first: Callable[[], dict] | None = None, show: Callable[[dict], Any] | None = None) -> dict:
         """The figures of what the site holds now. Two readers at once wait for one count, they do not make two. `first`: a part that is
@@ -70,13 +94,16 @@ class Kept:
         try:
             held = self._last()
             if held is None or held[0] != key:
+                held = self._by_night(key)
+            if held is None:
                 part()
-                if not seen and first is not None:
-                    self.parts[self.name] = (key, first())
-                    part()
-                held = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "data": make()}, slot=SLOT))
-                self.made[self.name] = held
+                with compute_gate.turn(f"New look: the figures of {self.page}"):
+                    if not seen and first is not None:
+                        self.parts[self.name] = (key, first())
+                        part()
+                    held = self._keep(key, make)
                 self.parts.pop(self.name, None)
+                metrics.note(self.name, "made here")
                 logger.info("New look: the figures of %s are made.", self.name)
         finally:
             self.lock.release()
