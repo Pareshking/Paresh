@@ -51,9 +51,11 @@ def _trace() -> None:
 def unnamed(opened: set[str], named: set[str]) -> list[str]:
     """The data files among `opened` that the page's name does not hold."""
     from src.core.config import DATA_DIR
+    from src.loaders import app_pack
+    packed = app_pack._STATE["dir"]             # what the pages read of the app pack lies in a folder of its own
     out = set()
     for p in map(os.path.abspath, opened):
-        for base, known in ((ROOT / "data", named), (Path(DATA_DIR).resolve(), OWN)):
+        for base, known in ((ROOT / "data", named), (Path(packed or ROOT) / "data", named), (Path(DATA_DIR).resolve(), OWN)):
             if Path(p).is_relative_to(base):
                 rel = Path(p).relative_to(base).as_posix()
                 if rel not in known and not rel.endswith(".part"):

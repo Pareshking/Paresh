@@ -79,8 +79,6 @@ jobs:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       # The store by its pointer in R2, as the live site reads it: the figures are found by its revision.
       R2_STREAMLIT_READER_ENABLED: "1"
-      # The files of this checkout, which the pack was built from.
-      APP_PACK_OFF: "1"
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v7

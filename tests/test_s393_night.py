@@ -369,10 +369,12 @@ def test_the_long_file_is_named_without_being_read(monkeypatch, tmp_path):
 def test_a_file_outside_the_name_is_found(monkeypatch, tmp_path):
     from src.core import config
     monkeypatch.setattr(config, "DATA_DIR", str(tmp_path / "cache"))
+    from src.loaders import app_pack
+    monkeypatch.setitem(app_pack._STATE, "dir", tmp_path / "pack")
     d = ROOT / "data"
-    opened = {str(d / "benchmarks.csv"), str(d / "new_list.csv"), str(ROOT / "app.py"), str(tmp_path / "cache" / "nse_long_close.parquet"),
+    opened = {str(tmp_path / "pack" / "data" / "packed.csv"), str(d / "benchmarks.csv"), str(d / "new_list.csv"), str(ROOT / "app.py"), str(tmp_path / "cache" / "nse_long_close.parquet"),
               str(tmp_path / "cache" / "else.parquet"), "/etc/hosts"}
-    assert script.unnamed(opened, {"benchmarks.csv"}) == ["else.parquet", "new_list.csv"]
+    assert script.unnamed(opened, {"benchmarks.csv"}) == ["else.parquet", "new_list.csv", "packed.csv"]
 
 
 @pytest.fixture
