@@ -248,7 +248,7 @@ function know(k,L){
 /* ---------- where the month came from: 20 steps ---------- */
 function steps(v,k,L){
   const V0=L.stepv,none=v.noMonth||!V0;$('#c-steps').hidden=none;
-  if(none){put('stepHead',`${v.M} has no steps yet.`);put('stepOne',v.noMonth?'They are drawn from what the list made in the month, and that figure has not arrived.':'They begin with the month\u2019s first new list.');['stepRest','stepUsual'].forEach(n=>put(n,''))}
+  if(none){put('stepHead',`${v.M} has no steps yet.`);put('stepOne',v.noMonth?'They are drawn from what the list made in the month, and that figure has not arrived.':L.steplate?'They are drawn from the closing price of every share it held, and some of those have not arrived.':'They begin with the month\u2019s first new list.');['stepRest','stepUsual'].forEach(n=>put(n,''))}
   /* the month's list; on the day the next one is bought some of its shares are held no more */
   const co=s=>L.by[s]||(L.stepnames[s]&&{n:L.stepnames[s][0],z:L.stepnames[s][1]});
   const R=L.steps,n=R.length,N=R.filter(r=>co(r[0])).length,tot=V0?.total,on=L.stepon&&day(L.stepon),nm=i=>R[i][0]==='SOLD'?`${cap(shares(L.soldn))} sold on ${on}`:R[i][0]==='COSTS'?'Trading costs':co(R[i][0]).n;

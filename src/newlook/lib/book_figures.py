@@ -204,6 +204,20 @@ def _moves(prices: pd.DataFrame, symbols, a, b) -> pd.Series:
     return (px[:b].iloc[-1] / px[:a].iloc[-1] - 1).fillna(0.0)
 
 
+def late(y: System) -> list[str]:
+    """The shares of the month's list whose close of the day has not come yet. One that is no longer among the companies the list chooses from is
+    priced from the file of former members, and for the minutes between the site's prices and that night's files it ends a day earlier: on 31
+    December 2026 ten of twenty stood still for a day and the steps came to -7.4 where the list had made -7.9. A share that did not trade is not
+    late: then the file has the day."""
+    from src.loaders import former_members
+    held = [w for d, w in periods(y) if d < y.as_of]
+    away = [s for s in held[-1].index if s not in y.deep.columns] if held else []
+    kept = former_members.load() if away else None
+    if kept is None or not len(kept) or kept.index[-1] >= y.as_of:
+        return []
+    return [s for s in away if s in kept.columns]
+
+
 def steps(y: System) -> dict | None:
     """What each share added to the running month, in points of the list's value when the month began: the shares of the month's list
     one by one, the ones sold at its purchase together, then what the trades cost. They add up to the month's result.
@@ -213,7 +227,7 @@ def steps(y: System) -> dict | None:
     meta, marks = y.record["live_meta"], y.series.marks
     base = pd.Timestamp(meta["mtd_from"])
     held = [(d, w) for d, w in periods(y) if d < y.as_of]
-    if not held:
+    if not held or late(y):
         return None
     fill, new = held[-1]
     from src.loaders import former_members
@@ -399,7 +413,7 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
                 "index_same_days_pct": stood["index_same_days_pct"]},
         "avg": number(share.mean()) if len(share) else None, "fails": sum(h["st"] == "sell" for h in held), "h": held,
         "steps": step["rows"] if step else [], "stepv": step["values"] if step else None, "soldn": step["sold"] if step else 0,
-        "stepon": step["bought"] if step else None,
+        "stepon": step["bought"] if step else None, **({"steplate": True} if step is None and late(y) else {}),
         "stepnames": {r[0]: [full.get(r[0], r[0]), short.get(r[0], r[0])] for r in (step["rows"] if step else []) if r[0] not in {*mine, "SOLD", "COSTS"}},
         "month": {"name": f"{y.as_of:%B}", "base": iso(base), "bought": iso(fill), "whole": whole_month(y.as_of)},
         "bead": {"how_did_they_do": {"up": sum((h["c"] or 0) > 0 for h in held), "down": sum((h["c"] or 0) < 0 for h in held),
