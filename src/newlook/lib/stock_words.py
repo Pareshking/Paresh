@@ -157,6 +157,10 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         m = p["move"]
         say = "unchanged" if m is None or abs(m) < .05 else sg(m, 1) + ("" if p["larger"] is None else f", {kind_of_day(p['larger'])} for it")
         w["h1"] = f"{em} closed at {price(p['close'])}. <span>{cap(say)}.</span>"
+        if f.stuck:
+            w["stuck"], v, u = True, f.stuck["traded"], f.stuck["usual"]
+            w["h1"] = f"{em} is stuck at {price(p['close'])}. <span>{cap(say)}, at one price all day.</span>"
+            w["band"] = f"<b>Stuck at its lowest allowed price since {day(f.stuck['since'])}.</b>" + ("" if v is None else f" {crore(v)} changed hands on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else "."))
     elif kind == "gone":
         w["h1"] = f"{em} is no longer listed on the NSE. <span>Its last price: {price(p['close'])}, on {day(p['last'], True)}.</span>"
     else:
@@ -481,6 +485,10 @@ def _not_held(w: dict, f: SimpleNamespace) -> None:
         w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
+    if f.stuck:
+        v, u = f.stuck["traded"], f.stuck["usual"]
+        w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")
+        w["s12"] = "It changed hands at one price all day, the lowest allowed." + (f" After such a day {f.stuck['free']} of 100 shares were free the next day." if f.stuck["free"] else "")
     if f.limited:
         w["s12"] += " <b>The exchange has limited its trading:</b> every trade must be delivered, so it cannot be bought and sold on the same day."
 

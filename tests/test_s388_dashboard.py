@@ -49,7 +49,8 @@ def test_new_prices_a_new_file_or_new_code_make_the_figures_anew(monkeypatch, tm
 
 
 def test_every_file_the_figures_are_kept_by_is_there():
-    assert [f for f in dashboard.FILES if not (ROOT / "data" / f).exists()] == []
+    first_night = {"fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv"}        # S389: written by the first night after the merge; the page says so until then
+    assert [f for f in dashboard.FILES if not (ROOT / "data" / f).exists() and f not in first_night] == []
 
 
 def listed(symbols: str, start: str, rng) -> NS:
@@ -160,5 +161,5 @@ def test_the_page_says_nothing_of_the_drawing():
 
 
 def test_what_is_not_held_is_named_with_its_file():
-    assert set(dashboard.NOT_HELD) == {"fear", "stuck", "slice"} and all("KB" in v for v in dashboard.NOT_HELD.values())
+    assert not dashboard.NOT_HELD and {"fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv"} <= set(dashboard.FILES)
     assert SCRIPT.count("${LATER}") > 10

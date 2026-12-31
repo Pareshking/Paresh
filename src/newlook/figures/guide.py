@@ -24,12 +24,10 @@ NOT_HELD = {
                  "data/backtest_reference.json; the same job",
     "y2025": "the list worked out for the year 2025; one line in data/backtest_reference.json; the same job",
     "change": "how many shares a check changes by the rules from January 2027; one line in data/backtest_reference.json; the same job",
-    "stuck": "how often a share that closed at its lowest price allowed could be sold the next day: each share's highest and lowest price of the day since "
-             "2016, about 90 MB to count it once; then one line; the nightly NSE closes",
 }
 FILES = (*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "backtest_reference.json",
          "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "benchmark_indices.csv", "reference/screener_quarters.csv",
-         "reference/nse_classification.csv", "reference/nse/holidays.csv")
+         "reference/nse_classification.csv", "reference/nse/holidays.csv", "at_limit_study.json")
 WINDOWS = ("1M", "3M", "6M", "9M", "12M")
 AVERAGES = "ITC"                            # the share the two averages are drawn of, as long as it is ranked
 PAIR = ("QPOWER", "AUROPHARMA")             # one that rose more and stands lower, as long as that is so
@@ -333,13 +331,21 @@ def make(site: Any, first: bool = False) -> dict:
         "sold": sold(tm), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
         "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"), "longer": None},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:
         d["usual"]["this"] = this_week(tm, co, rule["n"])
     d["listed"] = len(table["l"]) + len(set.union(*ranked.values())) if len(ranked) == 3 else None
     return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", table)}}
+
+
+def stuck_before(day: pd.Timestamp) -> list[int] | None:
+    """Of 100 shares that closed at their lowest price allowed, how many were free the next day: after one price all day, and where it had still moved."""
+    from src.loaders import price_limits
+    from src.newlook.figures.market import STUDY_OLD
+    s = price_limits.study()
+    return [s["one_price"], s["moved"]] if s and pd.Timestamp(s["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
 
 
 def _ends(v: list[float]) -> list[float]:

@@ -322,7 +322,9 @@ function beads(v,k,L,travel){
   /* a list with a share that hardly trades spans too much for marks three times apart */
   const sums=R.map(h=>Math.max(.01,h.t)),far=Math.max(...sums)/Math.min(...sums)>2000;
   const HOW=[howto(`filled: \u20B930\u00a0Cr a day or more. Open: less.${R.some(jammed)?' Crossed: stuck this month, one price all day.':''} Each mark on the scale is ${far?'ten':'about three'} times the one before.`),howto('filled: up this month. Open: down.')];
-  put('beadMore',`Thin trading hurts on bad days, when everyone sells. ${LATER}which of them stood a whole day at the lowest allowed price, where nobody can sell. In the second picture a share bought on ${longDay(L.month.bought)} counts from that day.`);
+  const stuckOnes=L.h.filter(h=>h.k>0),atEnd=L.h.filter(h=>!h.k&&h.kc>0),when1=longDay(L.month.bought),told=L.h.every(h=>h.k==null)?`${LATER}which of them stood a whole day at the lowest allowed price, where nobody can sell.`
+    :`${stuckOnes.length?`Stuck at the lowest allowed price on at least one day since ${when1}: ${and(stuckOnes.map(h=>h.z))}.`:''}${atEnd.length?`${stuckOnes.length?' Only closed there: ':`Closed at its lowest allowed price on a day since ${when1}, but not stuck: `}${and(atEnd.map(h=>h.z))}.`:''}`||`None of them closed at its lowest allowed price since ${when1}.`;
+  put('beadMore',`Thin trading hurts on bad days, when everyone sells. ${told} In the second picture a share bought on ${longDay(L.month.bought)} counts from that day.`);
   const jam=h=>!did&&jammed(h),val=(h,d=did)=>d?h.c:Math.max(.01,h.t),big=did?h=>h.c>0:h=>h.t>=30,order=[...R].sort((a,b)=>val(a)-val(b)),lx=Math.log,REST=d=>({h:d?'Change this month':'Rupees traded on a usual day',r:[]});
   const tipOf=(h,d)=>({h:h.n,r:[['',d?sg(h.c):cr(h.t),d?(h.nw?since:'this month'):'on a usual day'],...(!d&&jammed(h)?[['',`${h.k} day${h.k>1?'s':''}`,'stuck']]:!d&&h.kc?[['',`${h.kc} day${h.kc>1?'s':''}`,'at its limit']]:[]),['',sg(-h.w).slice(1),'of the list']]});
   const named=d=>{const s=[...R].sort((a,b)=>val(a,d)-val(b,d));return [...new Set([s[0],s.at(-1),...(d?[]:R.filter(jammed))])]};
@@ -521,16 +523,18 @@ function usual(v,on){
     ['Shares above their 200-day average','above200',A.now,A.usual,A.lo,A.hi,0,'%',A.as_low_on_pct_of_days,A.since],
     [`New one-year lows, of ${of} shares`,'lows',W.now,W.usual,W.lo,W.hi,1,'',W.days?100*W.as_many_or_more/W.days:null,W.since]].filter(q=>q[2]!=null&&q[3]!=null&&q[5]>q[4]);
   const weak=Q.filter(q=>q[8]<=33),strong=Q.filter(q=>q[8]>=67),rest=Q.filter(q=>q[8]>33&&q[8]<67),day1=on||'today';
-  put('usualHead',weak.length>=2?'Many shares are weak.':strong.length>=2?'Many shares are strong.':'Shares are about as strong as usual.');
+  const Z=D.fear,low=Z&&Z.as_low_on_pct_of_days<=33,high=Z&&Z.as_low_on_pct_of_days>=67;
+  put('usualHead',(weak.length>=2?'Many shares are weak.':strong.length>=2?'Many shares are strong.':'Shares are about as strong as usual.')+(low?' The fear index is calm.':high?' The fear index is high.':''));
   put('usualOne',W.now==null?`${LATER}how many shares are at a one-year low.`:`${on?`On ${on}`:'Today'} <b>${f1('lows',W.now)} of the ${of}</b> shares ${on?'were':'are'} at a one-year low, against ${W.usual} on a usual day: ${W.now>W.usual?`that many or more ${on?'came':'come'} on ${oneDay(W.as_many_or_more,W.days)}.`:'no more than usual.'}`);
-  put('fear',`${LATER}the fear index (India VIX), what traders pay to insure against swings, and how far it expects the Nifty 50 to move in a month. It needs its closes since July 2010.`);
-  put('usualNo',`This describes ${day1} and says nothing about what follows.`);
-  const fm=(q,x)=>Math.round(x)+q[7];
+  put('fear',Z?`The fear index is what traders pay to insure against swings. At ${Z.now.toFixed(1)} it expects the Nifty 50 to end the next month within about <b>${Math.round(Z.range_pct)}%</b> of ${on||'today'}, up or down.${Z.held_of_10==null?'':` When it was about this ${low?'low':high?'high':'level'}, that held about ${Z.held_of_10} times in 10.`}`:`${LATER}the fear index, what traders pay to insure against swings, and how far it expects the Nifty 50 to move in a month.`);
+  put('usualNo',`This describes ${day1} and says nothing about what follows.${Z?' The fear index gave no warning before past falls.':''}`);
+  const fm=(q,x)=>q[10]?x.toFixed(q[10]):Math.round(x)+q[7];
   const line=(q,first)=>{const[t,key,a,u,lw,hi,bad,,,from]=q,at=z=>{const s=(z-lw)/(hi-lw);return Math.max(5,Math.min(95,8+84*(bad?1-s:s))).toFixed(1)},[L,R]=bad?[hi,lw]:[lw,hi],X=at(a),U=at(u);
     return `<li><p class="un">${t}<small>since ${MON[+from.slice(5,7)-1].slice(0,3)} ${from.slice(0,4)}</small></p><div class="ut num"><b style="--x:${X}%"><span>${first?(on?day(v.asOf):'today')+' ':''}${f1(key,fm(q,a))}</span></b><i class="dia" style="left:${X}%"></i><i class="tk" style="left:${U}%"></i><em style="--x:${U}%"><span>${first?'usual ':''}${fm(q,u)}</span></em><small class="lo">${fm(q,L)}</small><small class="hi">${fm(q,R)}</small></div></li>`};
   const box=(t,l,r,rows,say)=>`<div class="ug"><h3>${t}</h3><p class="sides" aria-hidden="true"><span>${ico('left')}${l}</span><span>${r}${ico('right')}</span></p><ul class="us" aria-label="${say}">${rows}</ul></div>`,group=(t,a)=>a.length?box(t,'weaker','stronger',a.map((q,i)=>line(q,!i)).join(''),`${t}: ${day1} beside a usual day`):'';
   $('#c-usual').innerHTML=group('Weaker than usual',weak)+group('Stronger than usual',strong)+group('About as usual',rest)
-    +box('Fear','more fear','calmer','<li><p class="un">The fear index<small>since Jul 2010</small></p><div class="ut num yet"><span>Not here yet</span></div></li>','The fear index: not here yet')
+    +(Z?box(low?'Calmer than usual':high?'More fear than usual':'About as calm as usual','more fear','calmer',line(['The fear index','fear',Z.now,Z.usual,Z.lo,Z.hi,1,'',0,Z.since,1],0),`The fear index: ${day1} beside a usual day`)
+      :box('Fear','more fear','calmer','<li><p class="un">The fear index<small>since Jul 2010</small></p><div class="ut num yet"><span>Not here yet</span></div></li>','The fear index: not here yet'))
     +howto(`8 days in 10 lie in the grey bar. Blue mark: ${day1}. Upright line: a usual day. The first line can improve without shares rising, because a high drops out after a year.${D.ways12.middle_share_pct==null?'':` The middle share\u2019s price is ${un(D.ways12.middle_share_pct)} ${D.ways12.middle_share_pct<0?'lower':'higher'} over 12 months.`}`);
 }
 /* ---------- sizes: twin bars, the list beside the market, for the money and for the move ---------- */
@@ -755,8 +759,15 @@ function beliefs(){
   B('#c-b3',{label:'Of 20 top-ranked shares, still in the top 20: '+TR.slice(1).map(r=>`${r[0]} ${r[1]}`).join('; '),how:'filled: still in the top 20. The average since December 2021.',draw(w,g){const l=g+(w<340?82:96),p=Math.min((w-g-l-34)/20,19),r=p/2-1.3,rh=34;let s='';TR.forEach((q,i)=>{const y=i*rh+15;s+=T(g,y+5,q[0],'n');for(let j=0;j<20;j++)s+=`<circle cx="${(l+(j+.5)*p).toFixed(1)}" cy="${y}" r="${(j<q[1]?r:r-.7).toFixed(1)}" style="${j<q[1]?'fill:var(--mkt)':'fill:none;stroke:var(--mkt);stroke-width:1.4;opacity:.6'}"/>`;s+=T(l+20*p+9,y+6,q[1],'v num')});return{h:TR.length*rh,svg:s}}});
   slices();
 }
-/* a price means little without the number of shares behind it. The numbers of shares are not here yet: the same squares, unfilled */
+/* a price means little without the number of shares behind it. While the numbers of shares are not here: the same squares, unfilled */
 function slices(){
+  const z=D.slice;
+  if(z){const ix=z.shares_crore_now/z.shares_crore_then,N0=v=>Math.round(v).toLocaleString('en-IN'),v1=z.value_times;
+    put('b4',`<span class="wide">Look at the number of shares first. </span>Vodafone Idea is worth ${v1.toFixed(1)} times what it was in December 2018, yet one share went from \u20B9${Math.round(z.price_then)} to <b>\u20B9${Math.round(z.price_now)}</b>. The company is now cut into about ${Math.round(ix)} times as many slices.`);
+    frame($('#c-b4'),{label:`Vodafone Idea had ${N0(z.shares_crore_then)} crore shares in December 2018 and has ${N0(z.shares_crore_now)} crore now`,cap:`one square is ${N0(z.shares_crore_then)} crore shares.`,draw(w,e){const l=e+60,g=4,a=Math.min(34,(w-e-l-6*g)/7),yy=[4,4+a+22],n=Math.ceil(ix),rows=Math.ceil(n/7);let s='';const sq=(x,y,f)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(a*f).toFixed(1)}" height="${a.toFixed(1)}" rx="2" style="fill:var(--mkt)"/>`;
+      s+=T(e,yy[0]+a/2+5,'2018','n')+sq(l,yy[0],1)+T(l+a+10,yy[0]+a/2+6,`${N0(z.shares_crore_then)} crore shares`,'v num')+T(e,yy[1]+a/2+5,'Now','n');
+      for(let i=0;i<n;i++)s+=sq(l+(i%7)*(a+g),yy[1]+Math.floor(i/7)*(a+g),Math.min(1,ix-i));
+      const y2=yy[1]+(rows-1)*(a+g);s+=T(l,y2+a+22,`${N0(z.shares_crore_now)} crore shares`,'v num');return{h:y2+a+28,svg:s}}});return}
   put('b4',`<span class="wide">Look at the number of shares first. </span>A company can issue many new shares. Each old one is then a smaller slice of it, so one share can stay far below an old high even when the whole company is worth more. ${LATER}a company to show it by, with its number of shares then and now.`);
   frame($('#c-b4'),{label:'The number of shares a company had once and has now: not here yet',cap:'every square would stand for the same number of shares.',draw(w,e){const l=e+60,g=4,a=Math.min(34,(w-e-l-6*g)/7),yy=[4,4+a+22];let s='';const sq=(x,y)=>`<rect x="${(x+.75).toFixed(1)}" y="${(y+.75).toFixed(1)}" width="${(a-1.5).toFixed(1)}" height="${(a-1.5).toFixed(1)}" rx="2" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3"/>`;
     s+=T(e,yy[0]+a/2+5,'Then','n')+sq(l,yy[0])+T(l+a+10,yy[0]+a/2+6,'Not here yet','v')+T(e,yy[1]+a/2+5,'Now','n');for(let i=0;i<7;i++)s+=sq(l+i*(a+g),yy[1]);

@@ -15,7 +15,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import listed, names, past_prices, record, version
+from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
@@ -25,12 +25,11 @@ NOT_HELD = {
     "past_checks": "how an early plan held, evening by evening; what little room has meant; a missed check; a day late; the change of shares at "
                    "every past check, by the rules from January 2027 since November 2021: the block \"checks\" in data/backtest_reference.json, "
                    "about 6 KB; the Sunday job \"Backtest reference\", which runs these rules already",
-    "limits": "which shares stood at their price limit on the day they were traded, and since when a share's trading is limited: each day's high, "
-              "low and series, about 20 KB for the shares the lists held; the nightly NSE closes",
 }
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv",
                                                       "reference/screener_quarters.csv")) + (
-    "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv")
+    "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
+    "price_limits.json", "at_limit.csv")
 EVENINGS = 3            # past evenings of the calendar
 QUALIFIED = 10          # rows of the list of shares that pass both filters
 LEFT_LIST = "left the companies it chooses from"
@@ -216,6 +215,7 @@ def everyone(y: System, full) -> list[list]:
 
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
+    from src.loaders import price_limits
     from src.newlook.lib import systems
     from src.ui.indices_data import frames
 
@@ -231,6 +231,7 @@ def make(site: Any) -> dict:
         raise ValueError("the index closes could not be read")
     market = held.until(day).close[MARKET].dropna()
     lists: dict[str, dict | None] = {}
+    limits = price_limits.AtLimit(day)
     for k, y in read.items():
         if y is None or y.as_of != day:
             logger.warning("Actions: the list %s is left out (%s).", k, "not read" if y is None else f"prices to {iso(y.as_of)}")
@@ -238,6 +239,8 @@ def make(site: Any) -> dict:
             continue
         try:
             lists[k] = one_list(y, market)
+            begun = bf.live_start(y)[0]
+            lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep) if len(y.book) else None
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
@@ -259,4 +262,4 @@ def make(site: Any) -> dict:
     named = {s: full(s) for s in seen}
     short = names.shorts(named)
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},
-                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "all": every, "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}
+                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

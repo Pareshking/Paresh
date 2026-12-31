@@ -20,15 +20,13 @@ from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "limit": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
     "last_year": "the day each company's results came a year ago: about 40 KB for four quarters; the nightly results calendar, reading a year back once",
-    "since": "the day a share went to delivery only: about 5 KB; the nightly NSE reference feeds, keeping the day a series changes",
     "beside": "the closes of the listed shares that no list ranks (about 1,000 of them): about 40 KB a day; the nightly NSE closes",
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "results_calendar.csv", "results_calendar_meta.json", "corporate_actions_log.json",
          "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/corporate_actions_recent.json",
-         "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv")
+         "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv", "price_limits.json", "at_limit.csv")
 LATELY = 26                     # trading days that are kept day by day; before them, a week's last close
 SPANS = range(3, 24)            # trading days for which "usual" is counted: a week with two holidays to a month
 YEARS = 2                       # how long before a span the usual is counted over
@@ -258,26 +256,36 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
             line = {c: None if pd.isna(r.get(c)) else round(float(r["CMP"]) / (1 + float(r[c]) / 100), 2) for c in ("% 200 EMA", "% 50 EMA")}
             month = pd.to_numeric(r.get("Rank (-1M)"), errors="coerce")
             out[s] = [young, close, line["% 200 EMA"], line["% 50 EMA"], _num(high), iso(here.idxmax()), group, int(r["Rank"]), int(before.get(s, 0)),
-                      0 if pd.isna(month) else int(month), of_1000.get(s, 0) if group == 1 else 0, facts["plan"].get(s, 0), None, int(facts["delivery"].get(s, False)),
+                      0 if pd.isna(month) else int(month), of_1000.get(s, 0) if group == 1 else 0, facts["plan"].get(s, 0), facts["limit"](s), facts["delivery"].get(s, 0),
                       facts["coming"].get(s, 0), 0, 0, packed.closes(filled[:, i]), band[s], *old]
     return out
 
 
 # ── everything ────────────────────────────────────────────────────────────────
 
+def at_lowest(limits: Any, s: str) -> list[int] | None:
+    """[on how many sessions running it closed at the lowest price allowed, how many of the last of them at one price all day, how many of all of them]"""
+    n = limits.run(s, "L")
+    whole = set(limits.days(s, "L", True)) if n else set()
+    return [n, limits.run(s, "L", True), sum(d in whole for d in limits.days(s, "L")[-n:])] if n else None
+
+
 def make(site: Any, first: bool = False) -> dict:
     """`first`: only the Nifty Total Market's own shares; what is said of the others is that they are still being read."""
     from src.engine.rebalance_calendar import next_rebalance
 
+    from src.loaders import price_limits
     all_ = everybody.read(site, "the Watchlist", first)
     lists, day, sessions, index, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.index, all_.shares, all_.changed, all_.printed
     ranked, beside, waiting, names, tm = all_.ranked, all_.beside, all_.waiting, all_.names, lists["total_market"]
     plan, rules = plans(lists)
     coming, reach = ahead(day, changed[changed["status"] == "due"])
-    delivery = shares.nse["series"].isin(listed.FOR_DELIVERY)
+    limits = price_limits.AtLimit(day, sessions)
+    delivery = {s: (limits.shares.get(s) or {}).get("delivery_since") or 1 for s in shares.nse.index[shares.nse["series"].isin(listed.FOR_DELIVERY)]}       # since when, where that is known
     back = {n: o for o, n in shares.new_code.items()}           # a file by the exchange's new code, a price still by the old one
     listed_on = {back.get(s, s): d for s, d in shares.nse["first"].items()}
-    facts = {"plan": plan, "coming": {back.get(s, s): v for s, v in coming.items()}, "delivery": {back.get(s, s): v for s, v in delivery.items()}, "first": listed_on}
+    facts = {"plan": plan, "coming": {back.get(s, s): v for s, v in coming.items()}, "delivery": {back.get(s, s): v for s, v in delivery.items()}, "first": listed_on,
+             "limit": lambda s: at_lowest(limits, shares.new_code.get(s, s))}
     rows: dict[str, Any] = dict(ranked_rows(lists, ranked, sessions, index, facts))
     if not first:
         rows |= everybody.beside_rows(shares, beside, sessions, waiting)
@@ -297,6 +305,6 @@ def make(site: Any, first: bool = False) -> dict:
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
         "cal": reach, "codes": shares.code_changes, "year100": round(float((better * 100 > (index.asof(day) / on - 1) * 100).mean() * 100)) if len(better) and on == on else None,
-        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": None, "last_year": None, "part": int(first),
+        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": None, "part": int(first),
     }
     return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", names)}, "_each": pieces.each("watchlist", rows)}

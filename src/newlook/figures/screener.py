@@ -21,17 +21,14 @@ from src.newlook.lib.shares import num
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "limit": "which shares stood at their price limit all day: each share's highest and lowest price of the day, about 20 KB; the nightly NSE closes",
-    "more": "how many more shares than a year ago, for a company of which outside owners hold a part: its count of shares on past days, 60 KB a quarter; "
-            "the quarterly results job",
     "ever": "the highest close ever, for every share: closes before 2008 and the count with our rules for split-offs (S368): one line a share, 40 KB; "
             "the nightly NSE long file",
-    "shares": "how many shares each company had on past days, for growth a share across a change of shares before its listing: 60 KB a quarter; the "
-              "quarterly results job",
+    "shares": "splits and free shares of a company before its listing, for its growth a share over that year: in its offer document only, by hand; the "
+              "number of its shares itself is held (src/loaders/share_counts.py)",
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
-    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv")
+    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv")
 SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)
@@ -211,7 +208,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
                  **{f"c{k}": num(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else num(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
                  **{f"ahead{k}": None if ret[k] is None else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=num(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
-                 full=int(full), stuck=0, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=num(t["% 50 EMA"]), d200=num(t.get("% 200 EMA")),
+                 full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=num(t["% 50 EMA"]), d200=num(t.get("% 200 EMA")),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
                  then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if p.index[-1] == day else iso(p.index[-1]),
                  # what an opened row and the file say besides
@@ -371,6 +368,7 @@ def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
 def make(site: Any, first: bool = False) -> dict:
     """`first`: only the Total Market list."""
     from src.engine.rebalance_calendar import next_rebalance
+    from src.loaders import price_limits
     from src.ui.formats import to_session
     from src.ui.views.ranking_view import month_ago
     all_ = everybody.read(site, "the Screener", first)
@@ -385,6 +383,11 @@ def make(site: Any, first: bool = False) -> dict:
     for s, e in highest(lists, px, sh, day).items():
         if s in row:
             row[s] |= e
+    limits = price_limits.AtLimit(day, [d for d in all_.sessions if d <= day])
+    for s, b in row.items():                    # one price all day, the lowest allowed: since when, and what still changed hands
+        n = limits.run(s, "L", True)
+        if n:
+            b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": num(rupees[s].get(day), 2) if s in rupees else None}
     order = {SHORT[k]: [q for q in in_order(y) if q[0] in row] for k, y in have.items()}
     for k, y in have.items():                   # the places two and six months ago, in each list its own: for the file
         for s, *ago in zip(y.ranking["Symbol"], *(y.ranking.get(f"Rank (-{m}M)", pd.Series(float("nan"), index=y.ranking.index)) for m in (2, 6))):
@@ -410,7 +413,7 @@ def make(site: Any, first: bool = False) -> dict:
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
-        "small": made, "madeon": made["on"], "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
+        "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
         "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "away": moved_away(have), "sold": iso(sold), "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]

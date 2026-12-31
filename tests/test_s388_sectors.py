@@ -93,7 +93,7 @@ def test_forty_below_the_high_is_one_case_until_a_new_high():
 
 def test_what_is_not_held_is_named_and_no_day_is_written_into_the_page():
     from src.newlook.figures import sectors
-    assert set(sectors.NOT_HELD) == {"lift"}
+    assert not sectors.NOT_HELD
     text = "".join((PAGE / f).read_text(encoding="utf-8") for f in ("page.js", "page.html"))
     typed = re.findall(r"\b\d{1,2} (?:September|October|November|December)(?: 20\d\d)?|\b2026\b|\b2025\b", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
     assert not typed, typed

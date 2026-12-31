@@ -68,6 +68,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/actions.py": 1,              # the book valued on each holding's last print
     "src/engine/after_tax.py": 1,            # each holding's last price at the end of the replay
     "src/engine/backtest_page.py": 1,        # a series put on the chart's dates
+    "src/engine/limit_study.py": 1,          # a year on, a share that stopped trading at its last close, ten sessions at most (S389)
+    "src/newlook/lib/beside_shares.py": 1,   # the yearly dividend yield as last printed, for an estimate of dividends (S389)
     "src/engine/backtest_rules.py": 2,       # a sold stock at its last print, as the book valued it; the index on the
                                              # days of the two curves compared (S329)
     "src/engine/backtester.py": 2,           # holdings on their last print; the benchmark on the price calendar

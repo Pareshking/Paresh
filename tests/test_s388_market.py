@@ -98,7 +98,7 @@ def test_the_foreign_money_of_market_is_the_dashboards():
 
 def test_what_is_not_held_is_named_and_no_day_is_written_into_the_page():
     from src.newlook.figures import market
-    assert set(market.NOT_HELD) == {"gold", "stuck", "inside_sizes"} and all(len(v) > 60 for v in market.NOT_HELD.values())
+    assert set(market.NOT_HELD) == {"inside_sizes"} and all(len(v) > 60 for v in market.NOT_HELD.values())
     text = "".join((PAGE / f).read_text(encoding="utf-8") for f in ("page.js", "page.html"))
-    assert text.count("Not here yet") >= 5 and "24 December" not in text and "30 December" not in text
+    assert text.count("Not here yet") + text.count("LATER+") >= 5 and "24 December" not in text and "30 December" not in text
     assert json.loads((PAGE / "page.json").read_text(encoding="utf-8"))["title"] == "Market"
