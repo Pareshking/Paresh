@@ -221,7 +221,11 @@ def title(p: Plan, sell_amt: float = 0.0, buy_amt: float = 0.0) -> str:
     sells = kit.verdict(_count(len(p.sells), "sell", first=True), False if p.sells else None)
     buys = kit.verdict(_count(len(p.buys), "buy"), True if p.buys else None)
     money = [f"{_lakh(v)} {side}" for v, side in ((sell_amt, "out"), (buy_amt, "in")) if v]
-    return (f"{sells} and {buys}" + e(f" at the {check} check, filled on {dshort(p.fill)}.")
+    # Not "filled" before the close that fills them: on the evening of the check that read as done (S384). The
+    # Dashboard's words since S284.
+    done = pd.Timestamp(p.as_of).normalize() >= pd.Timestamp(p.fill).normalize()
+    when = f", filled at the {dshort(p.fill)} close." if done else f"; they fill at the {dshort(p.fill)} close."
+    return (f"{sells} and {buys}" + e(f" at the {check} check{when}")
             + (e(f" {' and '.join(money)}.") if money else ""))
 
 
