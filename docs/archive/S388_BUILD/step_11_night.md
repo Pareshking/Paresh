@@ -1,15 +1,17 @@
 # S393, the night: the new pages' figures are made by the job after the app pack, not by the first visitor (1 January 2027, 00:30 IST)
 
-Merged into the building branch at 00:32 IST. Nothing in R2; tried on GitHub from there (`newlook_night_try.yml`, reads only). `app.py` and `data/` unchanged.
+In the building branch since 1 January, 00:45 IST. Nothing in R2. `app.py` and `data/` unchanged.
+
+**Since then, tried on GitHub (run 53021922268, reads only):** 4 min 49 s in all, up to 1.0 GB a process, and **every page left out**: GitHub's machine has no app pack yet, and the pack's own unpacking was taken for the pages' reading. Mended with a test; on main it would have been found on the first night.
 
 ## Weak points first
 1. **Never run on GitHub or against the real R2.** The way there and back is tested with a stand-in for R2 (whole file, half a file, broken download, damaged copy, 404, no keys). The first real run must be watched: does the live site then say `of the night`? (below, "What the merge must watch")
-2. **Between a data commit and the night's file the server still makes pages itself**: about 6 minutes for ten pages, 10 to 12 for the shares, estimated for GitHub's machine from this one. Tonight prices, commit and long file came at 23:40, 23:43 and 23:51 IST: a visitor in that half hour still waits, and the server works, but now for one page at a time. A way out, built next (decided 1 January): for 20 minutes after new data the page keeps last evening's figures under their date (the line "newer ones are on their way" is there already) and the server makes nothing.
+2. **Between new data and the night's file the site now waits** (second part, below). Only when the night's file fails for 45 minutes, or the code is new, does the server make pages itself, one at a time.
 3. **Every merge that touches a `.py` under `src/` gives all figures another name**, and `app_pack.yml` does not run on such a push. Until the next data job the server makes the pages itself. Mend: add `src/**` to its push paths (about 10 machine minutes a merge). Not done: before the go-live nobody would read it.
 4. **Actions minutes.** About 10 a full run (estimated), up to 8 runs a day; a page whose name has not changed is taken over, not made again. With the switch off nobody reads them. Merge the job shortly before the go-live, or accept the minutes.
 5. **A long own test holds the others up.** The gate works both ways: a page that must be made waits for a reader's test (up to a minute), and the test for the page. With the night's file neither happens.
 6. **The published ranking is not in the name.** It is used only when its own contract fits prices, members, weights and splits; its other columns could differ if it were published twice for the same prices. So it was before S393 too.
-7. **Today's date is not in the name.** One place asks for it, whether the running month is over (`portfolio_view.live_month_state`: Dashboard, Actions, Portfolio, Watchlist, Guide, stock page). Figures made on the last evening of a month stand so until the next new data, as kept ones did before.
+7. **On the first of a month every page is made anew**: whether the running month is over is asked of the calendar (`portfolio_view.live_month_state`), so the month is in the name (added at the merge). The server makes the pages from midnight until the morning's job.
 8. The live site's Python, pandas and numpy were not looked at. If pandas or numpy differ from `requirements.txt`, no name fits and the site makes everything itself: slow, never wrong.
 
 ## What was built
@@ -46,8 +48,19 @@ The night here, two processes: ten pages 2 min 20 to 3 min, shares 4 to 5 min, 6
 
 **Equal?** Yes: all ten pages under the same name and byte for byte what the server made itself from the same data. Six addresses of the stock page (ITC, TCS, ZOMATO, BANCOINDIA, an unknown code, none) show the same text letter for letter; the other shares were not compared. The first comparison differed in Market and Sectors: the long file had been published anew in between (18:22:05 UTC); with the inputs held still it is gone.
 
+## Second part: the evening's half hour (1 January 2027, 00:45 IST; 3 more commits)
+- **New data, no night's file yet:** the last evening's figures stand under their date with the line "Newer figures are being read. Until they are here, this is the page of ...", the run ends and nothing is made. The same for a share, by its finished page of last evening.
+- **Only if the same code made them**, a file of the night is there and has the page, and for 45 minutes: from the newest data's own time (store and long file by R2, the app pack, the last commit under `data/`), and never longer than 45 minutes from the first look of this process. So a restart does not begin them again, nor does a clock set back.
+- **R2 is asked after the page stands**, once a minute, by one reader; the night's figures then take the page's place in the same visit. After a restart with an empty disk, last evening's come from R2 first (1.8 MB, or 60 MB for a share): there the reader does wait for the download.
+- **One evening:** a page's figures and its files are of one making. Two pages can be of two evenings for some minutes; each says its own date.
+- **The half point apart** (-7.4 and -7.9): ten of the twenty shares of December's list of smaller companies had left the companies it chooses from. Their closes come from the file of former members, which still ended on the 30th, so those ten stood still for a day. The month's result was right, the steps were not. `book_figures.late` now sees that the file ends before the prices, and the page says that some closes have not arrived. The table of the shares held reads the same file and can still show a day-old price then; it was not changed.
+- **The job makes nothing while the index files end a day before the prices.** Seen on the real mixed state (31 against 30 December).
+- Tried on the test server with a changed long file and a restart: last evening's page after 4.3 to 4.5 s (first page after the start) and 1.7 s, 250 MB, nothing made, the line there. **Not tried:** the 45 minutes in real time, R2's own times, git on the live server. If the store's time cannot be read, the first look alone counts, and a restart does begin the 45 minutes again.
+- On the live page `umiya-startup-metrics` then says `newlook_market: "of last evening, the night's is awaited"`.
+
 ## Tests
-`tests/test_s393_night.py`, 44, most of them about what must not be taken. With `test_s388_*`, `test_s391_route` and every test that names the long file, the pack or the workflows: 2,189 passed. Two failed for rules this change alters (no job may name the new look; a job that commits nothing reads the pack): the first now knows this job, the second is obeyed; both pass. Six in `test_nse_prices.py` need NSE's closes in the cache, which CI fetches. `ruff check .` clean. The whole suite was not run.
+`tests/test_s393_night.py`, 61 with the second part, most of them about what must not be taken. With `test_s388_*`, `test_s391_route` and every test that names the long file, the pack or the workflows: 2,189 passed. Two failed for rules this change alters (no job may name the new look; a job that commits nothing reads the pack): the first now knows this job, the second is obeyed; both pass. Six in `test_nse_prices.py` need NSE's closes in the cache, which CI fetches. `ruff check .` clean. The whole suite was not run.
+After the second part, the same set: 2,226 passed, 2 failed, both on `company_pages_once.yml` of S359 (it sets `APP_PACK_OFF` and commits nothing; its publisher is not in the list of `test_s264_c12_015`), not on this work.
 `price()` of the stock page, changed for speed: the same result as before for all 2,149 codes that have closes.
 
 ## What the merge must watch

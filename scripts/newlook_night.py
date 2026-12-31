@@ -40,15 +40,27 @@ STOCK = "stock"
 # what the site's loaders keep in their own folder of what R2 or the release holds; the closes and the long file stand in every name by their revision
 OWN = {f"nse_{f}{end}" for f in ("long_close.parquet", "prices_closes.parquet") for end in ("", ".revision", ".part")}
 OPENED: set[str] = set()
+PACK = os.path.join("src", "loaders", "app_pack.py")
 
 
 # ── one process: one page, or a part of the shares ────────────────────────────
 
 def _trace() -> None:
     def hook(event: str, args: tuple) -> None:
-        if event == "open" and isinstance(args[0], (str, os.PathLike)):
+        if event == "open" and isinstance(args[0], (str, os.PathLike)) and not _by_the_pack():
             OPENED.add(os.fspath(args[0]))
     sys.addaudithook(hook)
+
+
+def _by_the_pack() -> bool:
+    """The app pack puts its 36 files down and compares them with the checkout's, whatever page asks first: no page has read them by that. On
+    GitHub's machine, where no pack lies yet, every page was left out for it (run 53021922268, 1 January 2027)."""
+    at = sys._getframe(1)
+    while at is not None:
+        if at.f_code.co_filename.endswith(PACK):
+            return True
+        at = at.f_back
+    return False
 
 
 def unnamed(opened: set[str], named: set[str]) -> list[str]:

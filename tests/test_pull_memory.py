@@ -74,6 +74,8 @@ _NOT_FRAME_MEMOS = {
     "FALLBACKS",             # indices_loader: list name -> why it was read from its committed copy (a string; S197)
     "_early_failed",         # backtest_view: file -> when its download failed (a number; S334)
     "_COMPONENTS",           # newlook: the two registered components (S388)
+    "_PUBLISHED", "PUBLISHED_AT",                # nse_long: file -> (asked at, revision string); revision -> its time (S393)
+    "PUBLISHED", "_SEEN_COMMIT",                 # r2_streamlit, newlook: a revision or a commit -> its time (S393)
     "_SESSION",              # r2: the process's one boto3 session (S264 C01-028)
 }
 

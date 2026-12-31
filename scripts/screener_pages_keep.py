@@ -2,7 +2,7 @@
 
 User, 1 January 2027: "Hope we will save history so again we don't require to download it, save in R2 if possible so reusage will be easy".
 
-    python -I scripts/screener_pages_keep.py pack   --cache DIR --out pages.parquet      # then scripts/r2_publish.py puts it on R2
+    python -I scripts/screener_pages_keep.py pack   --cache DIR --out pages.parquet      # the publisher then puts it on R2
     python -I scripts/screener_pages_keep.py unpack --file pages.parquet --cache DIR     # the same directory again, for screener_companies.py build
 
 On R2: ``fundamentals/screener_company_pages``, one revision per read of all companies. It is the site's own page, so it stays on R2, which is

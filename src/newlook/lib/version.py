@@ -68,12 +68,14 @@ def tools() -> tuple[str, str]:
 
 
 def of(page: str, files: tuple[str, ...], *more) -> str:
-    """`files`: under data/."""
+    """`files`: under data/. The calendar's month is in it: on the first of a month the pages say that the month before is over
+    (portfolio_view.live_month_state), though no new data has come."""
+    from src.core.market_time import ist_now
     from src.loaders import screener_cache, shared_prices
     # the published closes are named by what they hold; their note of where they came from differs from machine to machine
     watched = tuple((name, *stamp(path)) for name, path in shared_prices.watched_files().items() if not name.endswith(".revision"))
     own = tuple((f, *stamp(held(f))) for f in sorted({*files, *LISTS}))
-    return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), *more, disk_memo.code_fingerprint(), tools())
+    return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), f"{ist_now():%Y-%m}", *more, disk_memo.code_fingerprint(), tools())
 
 
 def _when(told: str | None) -> float | None:

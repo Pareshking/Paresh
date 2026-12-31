@@ -2,7 +2,8 @@ name: The night's figures, tried on GitHub (S393)
 
 # scripts/newlook_night.py on GitHub's machine and against the real R2 before it ever runs on main: how long it takes, how much memory it needs, and
 # whether every page can be made there. It reads R2 and writes nothing: no --publish, no commit, no artifact. Read in this run's log by the session
-# that builds the pages. The building branch only; to be taken out when the job `night` of app_pack.yml runs on main.
+# that builds the pages. First run 53021922268, 1 January 2027: 4 min 49 s, 1.0 GB a process, no page kept (the pack's own reading was taken for the
+# pages'; mended). The building branch only; to be taken out when the job `night` of app_pack.yml runs on main.
 on:
   push:
     branches: ['claude/amazing-hopper-kwcpmz']

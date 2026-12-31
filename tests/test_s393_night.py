@@ -500,6 +500,18 @@ def test_anything_else_is_another_name(named, what):
     assert name() != was
 
 
+def test_the_first_of_a_month_is_another_name(named, monkeypatch):
+    """The pages then say that the month before is over, though no new data has come."""
+    from datetime import datetime
+
+    from src.core import market_time
+    days = {}
+    for day in ("2026-12-30T23:59", "2026-12-31T23:59", "2027-01-01T00:01"):
+        monkeypatch.setattr(market_time, "ist_now", lambda day=day: datetime.fromisoformat(day))
+        days[day] = named[2]()
+    assert days["2026-12-30T23:59"] == days["2026-12-31T23:59"] != days["2027-01-01T00:01"]
+
+
 def test_a_missing_file_has_a_name_of_its_own(named):
     files, _, name = named
     was = name()
@@ -536,6 +548,13 @@ def test_a_file_outside_the_name_is_found(monkeypatch, tmp_path):
     opened = {str(tmp_path / "pack" / "data" / "packed.csv"), str(d / "benchmarks.csv"), str(d / "new_list.csv"), str(ROOT / "app.py"), str(tmp_path / "cache" / "nse_long_close.parquet"),
               str(tmp_path / "cache" / "else.parquet"), "/etc/hosts"}
     assert script.unnamed(opened, {"benchmarks.csv"}) == ["else.parquet", "new_list.csv", "packed.csv"]
+
+
+def test_what_the_app_pack_opens_itself_no_page_has_read():
+    """It puts all its files down for whatever page asks first; GitHub run 53021922268 left every page out for that."""
+    there = {}
+    exec(compile("def ask(q):\n    return q()\n", str(ROOT / "src" / "loaders" / "app_pack.py"), "exec"), there)  # noqa: S102
+    assert there["ask"](script._by_the_pack) and not script._by_the_pack()
 
 
 @pytest.fixture

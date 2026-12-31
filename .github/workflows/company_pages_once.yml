@@ -9,7 +9,7 @@ name: Company pages, one read ahead of January (S359)
 on:
   push:
     branches: ['claude/amazing-hopper-kwcpmz']
-    paths: ['.github/workflows/company_pages_once.yml']
+    paths: ['.github/company_pages_once.start']      # read on 1 January 2027 (run 53021182699); a change of this file alone starts nothing
 
 permissions:
   contents: read
@@ -19,7 +19,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_PACK_OFF: "1"
   # the public half of the key; it can only lock
   CERT: |
     -----BEGIN CERTIFICATE-----
