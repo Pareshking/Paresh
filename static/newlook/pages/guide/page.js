@@ -1,7 +1,7 @@
 const D=FIGURES.D,NAMES=FIGURES.NAMES,ROWS=FIGURES._rows||{},HREF={"Dashboard":"./","Actions":"actions","Screener":"screener","Portfolio":"portfolio","Market":"market","Indices":"indices","Sectors":"sectors","Watchlist":"watchlist","Backtest":"backtest","Data":"data","Guide":"guide"};
 /* ---------- what Watchlist, Data and Guide share: words, rows, small pieces of picture. Nothing here knows which page it is on ---------- */
 const QS=new URLSearchParams(location.search),R='\u20B9',NB='\u00a0',INK='var(--ink)',I2='var(--ink2)',MK='var(--mkt)',OR='var(--yours)';
-const NF=[],inr=(v,d=0)=>(NF[d]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})).format(v).replace('-','\u2212'),rs=v=>R+inr(v,v>=10000||v%1===0?0:2),rs2=v=>R+inr(v,2);
+const inr=(v,d=0)=>inIN(v,d).replace('-','\u2212'),rs=v=>R+inr(v,v>=10000||v%1===0?0:2),rs2=v=>R+inr(v,2);
 const p0=(v,u='%')=>{if(v==null)return NA;const r=Math.round(v);return(r>0?'+':r<0?'\u2212':'')+Math.abs(r)+u},p1=v=>sg(v,1),full=s=>longDay(s)+NB+s.slice(0,4),plural=(n,a,b=a+'s')=>num(n)+' '+(n===1?a:b);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round;${x}"/>`;
