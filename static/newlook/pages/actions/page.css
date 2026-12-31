@@ -108,6 +108,7 @@
 .wraps thead th:first-child{text-align:start}
 .asks.first .ask.late0{border:2px solid var(--ink)}
 @media (max-width:47.99em){#t-all thead th:nth-child(2){min-inline-size:6.4rem}#t-all thead th:nth-child(n+4):not(:last-child){min-inline-size:7.5rem}}
+#t-all :is(th,td):nth-child(n+8){text-align:start}
 .orders .over{grid-column:1/-1}.orders>.over{margin-block:0;max-inline-size:52rem}
 .ord tfoot td{white-space:nowrap;font-stretch:90%}.ord.longsum tfoot td{font-stretch:78%}
 .ord tfoot :is(th,td),.filed .group0 :is(th,td){font-weight:var(--w-strong)}
