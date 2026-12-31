@@ -23,7 +23,7 @@ from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.loaders import price_limits, share_counts
 from src.newlook.figures import screener, watchlist
-from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, price_to_profit, profits, share_past, shares, stock_past, stock_words, systems, version
+from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num
 
@@ -85,6 +85,7 @@ class Ground:
     limits: price_limits.AtLimit        # the days a share closed at a price limit, and the exchange's own limits of today
     ahead: dict[str, list]              # a share's code -> [[day, what is announced for it]], the nearest first: meetings, dividends, splits
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
+    sold: dict[str, list] = field(default_factory=dict)         # a share sold at this very close -> [the list, its size, why] (`sold_now`)
     companies: pd.DataFrame | None = None                       # yearly accounts and owners (lib/company.py); None while the job has not written them
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
@@ -120,7 +121,20 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  company.read(version.held(company.FILE)))
+                  sold_now(have, day), company.read(version.held(company.FILE)))
+
+
+def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
+    """{share: [{"k", "of", "why"}]} of what a list's rule sold at the close of `day`, from the record's own trades, as the Actions page has them."""
+    out: dict[str, list] = {}
+    for k in everybody.LISTS:
+        if k not in have or screener.book_of(have[k]) is None:
+            continue
+        t = have[k].record["tradebook"]
+        t = t[(pd.to_datetime(t["Period Start"]) == day) & t["Action"].astype(str).str.contains("SELL")]
+        for s, why in t[["Symbol", "Reason / Signal"]].itertuples(index=False):
+            out.setdefault(str(s), []).append({"k": SHORT[k], "of": len(have[k].ranking), "why": record.because(str(why))})
+    return out
 
 
 def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
@@ -704,7 +718,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     size = at.get("size")
     levels = [v for c in ("NSE_Basic_Industry", "NSE_Industry") if (v := g.fine.get(c, {}).get(s))]
     f = stock_words.SimpleNamespace(
-        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
+        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
         company=c, trade=trade, stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],

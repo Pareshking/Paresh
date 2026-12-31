@@ -236,10 +236,36 @@ def _t(one: dict) -> str:
 
 
 def _held(x: dict, day_: str) -> str:
-    """Which rule holds it, since when and what it has made of it."""
+    """Which rule holds it, since when and what it has made of it; on the evening of its purchase, that it was bought."""
     gain = x["bought"][1] if x.get("bought") else None
+    if x["since"] == day_:
+        return _t(x) + f"<b>bought it at the close of {day(day_)}</b>" + (f", at {entry(x['bought'][0])}. " if x.get("bought") else ". ")
     return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
         (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}. " if gain is not None else ". ")
+
+
+def _too(x: dict, day_: str, one: dict) -> str:
+    """What another list's rule does with a share the first one holds."""
+    who = f" The rule{LIST[x['k']].format(n=x['of'])} "
+    if x["since"] != day_:
+        return f"{who}holds it too, since {day(x['since'])}"
+    return who + ("bought it too, at the same close" if one["since"] == day_ else f"bought it at the close of {day(day_)}")
+
+
+def _name(x: dict) -> str:
+    return "The rule" + (" for the Nifty Total Market" if x["k"] == "tm" else LIST[x["k"]].format(n=x["of"]))
+
+
+def _sold_now(sold: list[dict], day_: str, held: bool = False) -> str:
+    """That a list's rule sold it at this very close, and by which of its three rules, or because it had left the list. `why`: record.because's words;
+    `held`: another list's rule holds it, and that was said first."""
+    out, before = "", None
+    for x in sold:
+        why = f"it is no longer {LEFT[x['k']]}" if x["why"].startswith("left ") else f"at its check it was {x['why']}"
+        out += f"<b>{_name(x)}</b> {PAPER} <b>sold it at the close of {day(day_)}:</b> {why}. " if not out and not held else \
+            f"{_name(x)} sold it{' too' if out else f' at the close of {day(day_)}'}{', for the same reason' if why == before else ': ' + why}. "
+        before = why
+    return out
 
 
 def _goes(x: dict, f: SimpleNamespace) -> str:
@@ -248,7 +274,7 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
 
 
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
-    p, check = f.price, day(f.check)
+    p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
     at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check" if f.left else "if it still is at the next check, the rule sells it"
     w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
     if not f.lists and f.left:
@@ -263,7 +289,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["rulehead"] = "Not known just now."
         return None
     if not f.lists:
-        w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b> it buys only from its three lists, and {n} is on none of them."
+        w["rule"] = (sold + "It cannot buy it again:" if sold else f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b>") + f" it buys only from its three lists, and {n} is on none of them."
         w["norules"], w["rulehead"] = "The rules look only at the shares of our three lists; it is on none.", "None looks at it."
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
@@ -285,14 +311,14 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
             tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
                 f", or past <b>{nth(one['buffer'])}</b> of those that pass; {place}."
         more = [x for x in f.lists if x["held"] and x is not one]
-        w["rule"] = head + tail + "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too, since {day(x['since'])}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
-            "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left)
+        w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
+            "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
     elif f.left:
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}. The rule{' for the Nifty Total Market' if one['k'] == 'tm' else LIST[one['k']].format(n=one['of'])} does not hold it" + \
             (f" and buys it at the close of {day(f.fill)}." if at_check == "buy" else ".")
     elif too_new:
-        w["rule"] = _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
+        w["rule"] = sold + _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
     else:
         fails = f.fails
         l5, l20 = f"<b>{line(r['e50'])}</b>" if r["e50"] else "not known yet", f"<b>{line(r['high'])}</b>" if r["high"] else "not known yet"
@@ -306,7 +332,11 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
             tail = f"{n} passes, {nth(one['among'])} of {one['pass']}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
-        w["rule"] = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ") + "It buys the 20 best of those above their 50-day average and within 20% of their one-year high. " + tail
+        if not sold:
+            sold = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ")
+        elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
+            sold += f"{_name(one)} does not hold it. "
+        w["rule"] = sold + "It buys the 20 best of those above their 50-day average and within 20% of their one-year high. " + tail
     away = lambda v: f"{pc((c / v - 1) * 100, 1 if abs(c / v - 1) < .01 else 0)} {'above' if c > v else 'below'}"  # noqa: E731
     sell = None
     if one["held"]:
@@ -321,7 +351,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
            ["Within 20% of its one-year high", "\u2013", f"needs 126 sessions, it has {p['sessions']}"] if dh is None or too_new else
            ["Within 20% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
-        w["nobook"] = "It is not held, so none of the three selling rules looks at it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling rules are not shown."
+        w["nobook"] = "It was sold at this close, so none of the three selling rules looks at it any more." if f.sold else "It is not held, so none of the three selling rules looks at it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling rules are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
