@@ -37,7 +37,6 @@ class Page:
     sorry: str = "The figures of this page could not be read just now, so none are shown."
     asks: tuple[str, ...] = ()
     prices: bool = True
-    own_theme: bool = False     # the page's script brings the theme's functions itself (the drawn Dashboard)
 
 
 def address(name: str) -> str:

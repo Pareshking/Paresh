@@ -9,6 +9,8 @@ from scripts import build_price_limits as job
 from src.engine import limit_study
 from src.loaders import price_limits as pl
 
+pytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py
+
 # lines of the exchange's own files of 29 December 2026 (limits of 30 December), with only the columns that are read
 SECURITIES = b"""FinInstrmId,TckrSymb,SctySrs,IssdCptl,PricRg,DelFlg
 1,RATNAVEER,EQ,8.39263500000000E+07,257.45-284.55,N

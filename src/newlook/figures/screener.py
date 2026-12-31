@@ -21,14 +21,12 @@ from src.newlook.lib.shares import num, shown
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "ever": "the highest close ever, for every share: closes before 2008 and the count with our rules for split-offs (S368): one line a share, 40 KB; "
-            "the nightly NSE long file",
     "shares": "splits and free shares of a company before its listing, for its growth a share over that year: in its offer document only, by hand; the "
               "number of its shares itself is held (src/loaders/share_counts.py)",
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
-    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv")
+    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json")
 SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)
@@ -256,19 +254,36 @@ def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[s
 def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp) -> dict[str, dict]:
     """{share: {"ev": the highest close our records agree on, "evd": its day, "evw": why it is not certain that this is the highest ever, "ath": how far
     the close stands below it in %}}. `evw`: "2008-01", our closes begin then and it may have stood higher before; "day", our records do not agree, so
-    no figure either; None, it is certain. Two records must agree on it, the site's list of highs and NSE's long file; and they must
-    reach back to its first day of trading, here or on another exchange. That is known only of shares listed since our own closes begin (`px`, autumn
-    2016): of an older one the record before 2008, or of the other exchange, is not on the server (S368)."""
-    from src.loaders import nse_long
+    no figure either; None, it is certain.
+
+    A share of NSE's long file: from the weekly count of its closes since August 1997 (src/engine/highest_close.py), carried on with the closes since.
+    Another share, or all of them without that file: the site's list of highs and our closes must agree, and our closes must reach back to its first day
+    of trading, which is known only of shares listed since they begin (`px`, autumn 2016). The list itself waits for S368."""
+    from src.loaders import closes_beside, nse_long
     from src.newlook.lib import data_checks
     whole = pd.concat([y.ranking for y in lists.values() if y is not None]).drop_duplicates("Symbol")
     long = nse_long.load_columns(whole["Symbol"].tolist())
     if long is None or long.empty:
         long = px.iloc[:, :0]
     long = long[:day]
+    counted = closes_beside.highest(day)
     nothing = {"ev": None, "evd": None, "evw": "day", "ath": None}
-    out = dict.fromkeys(data_checks.high_faults(whole, long)[0], nothing)
-    for s, high, close in zip(whole["Symbol"], pd.to_numeric(whole["ATH"], errors="coerce"), whole["CMP"]):
+    out: dict[str, dict] = {}
+    for s, close in zip(whole["Symbol"], whole["CMP"]) if counted else ():
+        if s in counted[1].index:
+            r, p = counted[1].loc[s], (long if s in long.columns else px)[s].dropna() if s in long.columns or s in px.columns else pd.Series(dtype=float)
+            top, on = float(r["high"]), r["day"]
+            now = p[:counted[0]]
+            if len(now) and now.index[-1] == counted[0]:            # a split since the file was written: today's number of shares
+                top *= float(now.iloc[-1]) / r["last"] if abs(now.iloc[-1] / r["last"] - 1) > data_checks.APART else 1
+            later = pd.concat([p[p.index > counted[0]], pd.Series([float(close)], index=[day])])
+            if later.max() > top:
+                top, on = float(later.max()), later.idxmax()
+            sure = r["sure"] or on > counted[0]
+            out[s] = {"ev": num(top, 2), "evd": iso(on), "evw": None if r["whole"] else iso(r["since"])[:7], "ath": num(min(0.0, close / top - 1) * 100)} if sure else nothing
+    rest = whole[~whole["Symbol"].isin(out)]
+    out |= dict.fromkeys(data_checks.high_faults(rest, long)[0], nothing)
+    for s, high, close in zip(rest["Symbol"], pd.to_numeric(rest["ATH"], errors="coerce"), rest["CMP"]):
         p = (long if s in long.columns else px)[s].dropna() if s in long.columns or s in px.columns else pd.Series(dtype=float)
         since, own = sh.nse["first"].get(s), px[s].first_valid_index() if s in px.columns else None
         if s in out:
@@ -277,6 +292,9 @@ def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp)
             out[s] = nothing
         else:
             sure = since is not None and pd.notna(since) and since > px.index[0] and p.index[0] <= since + SOON and own >= since - SOON
+            if s not in long.columns and p.idxmax() < day - pd.DateOffset(years=1):           # one close a week before the last year: the highest day is not known
+                out[s] = nothing
+                continue
             top = max(float(p.max()), float(high))
             out[s] = {"ev": num(top, 2), "evd": iso(p.idxmax()), "evw": None if sure else iso(p.index[0])[:7], "ath": num(min(0.0, close / top - 1) * 100)}
     return out
@@ -368,7 +386,7 @@ def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
 def make(site: Any, first: bool = False) -> dict:
     """`first`: only the Total Market list."""
     from src.engine.rebalance_calendar import next_rebalance
-    from src.loaders import price_limits
+    from src.loaders import closes_beside, price_limits
     from src.ui.formats import to_session
     from src.ui.views.ranking_view import month_ago
     all_ = everybody.read(site, "the Screener", first)
@@ -408,7 +426,7 @@ def make(site: Any, first: bool = False) -> dict:
     after = {s: iso(d) for s, d in sh.nse["first"].items() if s in sh.others and made["on"] and pd.notna(d) and d > pd.Timestamp(made["on"])}
     names_ = {**all_.names, "wait": [[w[0], sh.name(w[0]), *w[1:]] for w in young], "new": after}
     meta = {
-        "need": 126, "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
+        "need": 126, "ever": int(closes_beside.highest(day) is not None), "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
         "check": iso(check), "decided": iso(fill) if decided else None, "sessions": [iso(d) for d in minus[-21:]], "month": iso(month), "three": iso(three), "year": iso(year_ago(px, day)), "quarter": iso(end),
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),

@@ -17,7 +17,7 @@ LISTS = ("total_market", "nifty_1000", "smaller_companies")
 ORDER = ("total_market", "smaller_companies", "nifty_1000")      # whose place a share shows that stands in two of them
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "corporate_actions_log.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/MANIFEST.json",
-         "reference/nse/isin_history.csv")
+         "reference/nse/isin_history.csv", "closes_beside.csv")
 
 
 @dataclass
@@ -35,9 +35,28 @@ class Everybody:
     names: dict[str, Any] = field(default_factory=dict)      # NAMES of the pages
 
 
-def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(daily closes since 2019 of the ranked shares, the last fourteen months of every share the site has a price for)."""
-    from src.loaders import nse_long, price_source, screener_cache
+def with_the_last(beside: pd.DataFrame, printed: pd.DataFrame, changed: pd.DataFrame) -> pd.DataFrame:
+    """`beside` carried on with the closes NSE printed since each share's last one there. One that split in those days begins at the day of it, so
+    that no change of a week is counted across it."""
+    split = changed[(changed["kind"] != "dividend") & changed["code"].isin(printed.columns)].groupby("code")["date"].max() if len(changed) else pd.Series(dtype="datetime64[ns]")
+    if printed.empty:
+        return beside
+    more = {}
+    for s in printed.columns:
+        last = beside[s].last_valid_index() if s in beside.columns else None
+        p = printed[s] if last is None else printed[s][printed.index > last]
+        p = p[p.index >= split[s]] if s in split.index else p
+        if p.notna().any():
+            more[s] = p if last is None else pd.concat([beside[s][:last], p])
+    out = beside.reindex(beside.index.union(printed.index))
+    new = pd.DataFrame(more).reindex(out.index)
+    return pd.concat([out.drop(columns=[s for s in new if s in out.columns]), new], axis=1)
+
+
+def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes, changed: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(daily closes since 2019 of the ranked shares, the last fourteen months of every share the site has a price for; of the listed shares it keeps no
+    prices of, the exchange's closes of the last days, as printed)."""
+    from src.loaders import closes_beside, nse_long, price_source, screener_cache
     own = None
     for y in lists.values():
         if y is not None:
@@ -60,6 +79,9 @@ def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes) ->
             if beside[s].last_valid_index() is None or (extra[s].last_valid_index() or since) > beside[s].last_valid_index():
                 beside[s] = extra[s].reindex(index)
         beside = pd.concat([beside, extra[[s for s in extra.columns if s not in both]].reindex(index)], axis=1)
+    if changed is not None:
+        lately, asked = closes_beside.lately(day), set(codes)           # also of a share a list knows and cannot rank yet
+        beside = with_the_last(beside, lately[[s for s in lately.columns if s in asked]], changed)
     return ranked, beside
 
 
@@ -93,7 +115,7 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
     ranking = ranking.sort_values("Market Cap (Cr)", ascending=False, kind="stable")
     shares = listed.Listed(ranking.set_index("Symbol")["Company Name"], day)
     changed, printed = (pd.DataFrame(columns=changes.COLS), pd.DataFrame()) if first else changes.table(day)
-    ranked, beside = closes(lists, day, [] if first else [*shares.others, *(printed.columns if len(printed) else ())])
+    ranked, beside = closes(lists, day, [] if first else [*shares.others, *(printed.columns if len(printed) else ())], None if first else changed)
 
     last = {s: (p.index[-1], float(p.iloc[-1])) for s in printed.columns if s not in shares.ranked.index and len(p := printed[s].dropna())} if len(printed) else {}
     for s in beside.columns:

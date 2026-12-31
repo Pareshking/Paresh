@@ -7,11 +7,18 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Commit the price limits, numbers of shares and gold"],
+NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Closes beside the long file, and the highest close ever (S389)", "Commit the price limits, numbers of shares and gold"],
        "nse_indices.yml": ["Fear index, bonds and overnight money (S389)"],
-       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"]}
-OUTPUTS = {"nse_long_prices.yml": ["price_limits.json", "at_limit.csv", "at_limit_history.parquet", "at_limit_study.json", "share_changes.csv", "gold.csv"],
-           "nse_indices.yml": ["data/fear_bonds_cash.csv"]}
+       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"],
+       "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],
+       "results_calendar.yml": ["The days results came a year ago (S389)", "Commit the days results came a year ago"],
+       "momentum_health.yml": ["The strongest shares inside each size (S389)", "Commit the strongest shares inside each size"]}
+OUTPUTS = {"nse_long_prices.yml": ["price_limits.json", "at_limit.csv", "at_limit_history.parquet", "at_limit_study.json", "share_changes.csv", "gold.csv", "closes_beside.csv", "highest_close.json", "index_funds.json"],
+           "nse_indices.yml": ["data/fear_bonds_cash.csv"], "backtest_reference.yml": ["data/rule_on_past_prices.json"],
+           "momentum_health.yml": ["data/strong_by_size.csv"], "results_calendar.yml": ["data/results_days.csv"]}
+OWN_WORK = {"nse_long_prices.yml": "Commit breadth", "nse_indices.yml": "Commit the app's copy",
+            "nse_reference_sync.yml": "Read NSE's notices for the Nifty 1000", "backtest_reference.yml": "Commit", "momentum_health.yml": "Commit",
+            "results_calendar.yml": "Commit and push"}
 
 
 def steps(name):
@@ -27,10 +34,9 @@ def test_a_fault_stops_nothing(name):
         assert s["continue-on-error"] is True and s.get("if"), n
         assert "steps." + (s.get("id") or "-") not in "".join(str(x.get("if")) for x in all_), "no other step waits for it"
     first = all_[names.index(NEW[name][0])]
-    assert first["timeout-minutes"] <= 10
-    # after the night's own work was published and committed
-    before = {"nse_long_prices.yml": "Commit breadth", "nse_indices.yml": "Commit the app's copy", "nse_reference_sync.yml": "Read NSE's notices for the Nifty 1000"}[name]
-    assert names.index(before) < names.index(NEW[name][0])
+    assert first["timeout-minutes"] <= 15
+    # after the job's own work was published and committed
+    assert names.index(OWN_WORK[name]) < names.index(NEW[name][0])
 
 
 @pytest.mark.parametrize("name", OUTPUTS)

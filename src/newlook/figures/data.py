@@ -20,12 +20,8 @@ from src.newlook.lib.everybody import ORDER
 from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD = {
-    "before_2008": "closes before 2008, for highs that are older (IFCI, GMR Airports): about 3 MB, or one line a share, 40 KB; the nightly NSE long file",
-    "beside": "NSE's own close of the ranked shares that its long file here leaves out (about 270) and of those no list ranks (about 1,000): about 50 KB; "
-              "the nightly NSE closes",
-}
-FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv",
+NOT_HELD = ()             # S389: the closes before 2008 and those of shares outside the long file come from scripts/build_closes_beside.py
+FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
                              "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv",
                              "indices/ind_niftytotalmarket_list.csv", *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
 SINCE = "2024-10-01"            # the changed days begin here
@@ -260,7 +256,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     from src.engine.action_checks import load_announced
     from src.engine.rebalance_calendar import next_rebalance
     from src.engine.systems import membership_for
-    from src.loaders import app_pack, benchmark_store, nse_long, price_limits
+    from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, price_limits
     from src.newlook.figures import watchlist
     from src.loaders.nse_calendar import not_a_session
 
@@ -294,13 +290,15 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     events = list(json.loads(open(app_pack.resolve(LOG_PATH), encoding="utf-8").read()).get("events", {}).values())     # noqa: SIM115
     exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events), *(shares.today(e["symbol"]) or "" for e in events), OLD_DAY[0]])
     exchange = pd.DataFrame(index=sessions[:0]) if exchange is None else exchange[:day].astype(float)
+    beside_it = closes_beside.lately(day).reindex(columns=list(group)).dropna(axis=1, how="all")         # NSE's closes of the last days of the shares that file leaves out
+    since_1997 = closes_beside.highest(day)
     high, tally, two, counted = {}, [], {}, []
     for g, k in enumerate(ORDER):
         if (y := lists[k]) is None:
             tally.append([0, 0, 0, 0])
             continue
         own = y.ranking[[group[s] == g for s in y.ranking["Symbol"]]]
-        found, low, over, can = data_checks.high_faults(own, exchange)
+        found, low, over, can = data_checks.high_faults(own, exchange, since_1997 and since_1997[1])
         high |= found
         tally.append([low, over, can, len(own)])
         prices = y.prices[[s for s in y.ranking["Symbol"] if s in y.prices.columns]][:day]
@@ -311,7 +309,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
             counted += [[s, place[s], right[s], len(y.ranking)] for s in large if right.get(s, place[s]) != place[s]]
         two |= {s: v for s, v in apart.items() if s not in large}
     apart_by = [abs(a / b - 1) * 100 for a, b in two.values()]
-    seen = set(exchange.columns[exchange.iloc[-1].notna()]) if len(exchange) and exchange.index[-1] == day else set()
+    last_day = (exchange.loc[day] if day in exchange.index else pd.Series(dtype=float)).combine_first(beside_it.loc[day] if day in beside_it.index else pd.Series(dtype=float)).dropna()
+    seen = set(last_day.index)
 
     theirs = as_printed(ours, changed, printed, shares.new_code, shares.nse["first"])
     days, beside = changed_days(changed, ours, theirs, group)
@@ -353,9 +352,9 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     since_1000 = (membership_for(lists["nifty_1000"].system) or {}).get("baseline", {}).get("date") if lists["nifty_1000"] is not None else None
     today = {e["symbol"]: shares.today(e["symbol"]) or e["symbol"] for e in events} | {t["typed"]: t["into"][0] for t in all_.names["two"]}
     d |= {
-        "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], exchange, day),
+        "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], last_day.to_frame(day).T if len(last_day) else exchange, day),
         "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group), "checked": str(log.get("checked") or "")[:10] or None,
-        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "examples": examples(days, ranking, all_.names["two"], day),
+        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "since97": int(since_1997 is not None), "examples": examples(days, ranking, all_.names["two"], day),
         "faults": {"div": sorted(counted, key=lambda c: group[c[0]]), "high": list(high), "tally": tally, "two": list(two),
                    "apart": [round(min(apart_by)), round(max(apart_by))] if two else None}, "held": [s for s in ranking["Symbol"] if s in held],
         "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "older": [*OLD_DAY, data_checks.still_a_fall(exchange, *OLD_DAY)],

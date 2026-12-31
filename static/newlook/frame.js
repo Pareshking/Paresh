@@ -30,8 +30,8 @@ const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout
 function parts(name) {
   let p = S.parts.get(name);
   if (!p) {
-    const {files: f, own} = S.set.pages[name];
-    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([own ? '' : S.theme, text(f.js)]).then(([t, js]) => compile(name, own ? `export default (FIGURES,{${OWN}},FAULT)=>{\n${js}\nreturn typeof QUEUE==='undefined'?null:QUEUE}` : `export default (FIGURES,{${OWN}},FAULT)=>{\n${t}\nQUEUE.guard(()=>{\n${js}\n},FAULT);return QUEUE}`))]).then(([html, css, run]) => ({html, css, run}));
+    const {files: f} = S.set.pages[name];
+    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([S.theme, text(f.js)]).then(([t, js]) => compile(name, `export default (FIGURES,{${OWN}},FAULT)=>{\n${t}\nQUEUE.guard(()=>{\n${js}\n},FAULT);return QUEUE}`))]).then(([html, css, run]) => ({html, css, run}));
     p.catch(() => S.parts.delete(name));
     S.parts.set(name, p);
   }
@@ -222,19 +222,26 @@ function land() {
     for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})};
   go(); requestAnimationFrame(() => requestAnimationFrame(go)); document.fonts.ready.then(() => requestAnimationFrame(go));
 }
-/* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too */
+/* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too. A part is found again
+   by its name, never by its number: fuller figures bring rows and lines of their own. Who stands at the top stays at the top, and the foot of a short
+   first part is nobody's place */
+const signs = es => {const n = new Map(); return es.map(e => {const s = `${e.tagName} ${e.id || e.dataset.s || (e.name ? `${e.name}=${e.value}` : e.textContent.trim().slice(0, 24))}`, i = n.get(s) || 0; n.set(s, i + 1); return `${s} ${i}`})};
+const held = (sel, of) => {const es = $$(sel), was = new Map(signs(es).map((s, i) => [s, of(es[i])])); return put => {const now = $$(sel); signs(now).forEach((s, i) => {if (was.has(s)) put(now[i], was.get(s))})}};
+/* it moves with the page: not a head that stays under the header, not a line at the foot of the screen */
+const moves = e => {for (; e && e !== S.root; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return false; return true};
 function place() {
-  const all = () => $$('main :is([id],h2,h3,figure,summary,p)'), mid = innerHeight * .45, folds = $$('details').map(d => d.open), figs = $$('.figs').map(b => b.getAttribute('aria-expanded'));
-  const inputs = () => $$('input:is([type=radio],[type=checkbox])'), picks = inputs().map(i => i.checked), keys = () => $$('a[href],button,input,summary,select,textarea'), at = keys().indexOf(document.activeElement);
-  let k = -1, top = 0, d0 = 1e9; all().forEach((e, i) => {const r = e.getBoundingClientRect(), d = Math.abs(r.top - mid); if (r.height > 1 && d < d0) {d0 = d; k = i; top = r.top}});
-  const n = all().length, y = scrollY;
+  const ALL = 'main :is([id],h2,h3,figure,summary,p,li,tr)', mid = innerHeight * .45, y = scrollY, all = $$(ALL), names = signs(all), off = ([, r]) => Math.abs(r.top - mid);
+  const seen = y < 2 ? [] : all.map((e, i) => [names[i], e.getBoundingClientRect(), e]).filter(([, r, e]) => r.height > 1 && r.bottom > 0 && r.top < innerHeight && !e.closest('footer')).sort((a, b) => off(a) - off(b)).slice(0, 30).filter(([, , e]) => moves(e)).map(([s, r]) => [s, r.top]);
+  const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea', e => e === document.activeElement);
   return () => {
     S.queue?.all();
-    if (inputs().length === picks.length) inputs().forEach((i, j) => {if (i.checked !== picks[j] && (picks[j] || i.type !== 'radio')) {i.checked = picks[j]; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
-    const D = $$('details'), F = $$('.figs'); if (D.length === folds.length) D.forEach((d, j) => {d.open = folds[j]}); if (F.length === figs.length) F.forEach((b, j) => {if (figs[j] === 'true') b.click()});
-    if (at >= 0) keys()[at]?.focus({preventScroll: true});
+    picks((i, on) => {if (i.checked !== on && (on || i.type !== 'radio')) {i.checked = on; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
+    folds((d, open) => {d.open = open}); figs((b, open) => {if (open === 'true') b.click()});
+    focus((e, had) => {if (had) e.focus({preventScroll: true})});
     /* and once more when the header and the pictures have settled, unless the reader has moved on */
-    const stand = () => {const e = all()[all().length === n ? k : -1]; jump({top: y}); if (e) scrollBy({top: e.getBoundingClientRect().top - top, behavior: 'instant'})};
+    const stand = () => {
+      const es = $$(ALL), now = new Map(signs(es).map((s, i) => [s, es[i]])), k = seen.find(([s]) => now.get(s)?.getBoundingClientRect().height > 1);
+      jump({top: y}); if (k) scrollBy({top: now.get(k[0]).getBoundingClientRect().top - k[1], behavior: 'instant'})};
     let more = 2; const once = () => {if (S.hands) return; stand(); if (more--) requestAnimationFrame(once)};
     S.hands = false; once();
   };

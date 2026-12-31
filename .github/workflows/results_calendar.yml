@@ -22,7 +22,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -49,6 +49,24 @@ jobs:
           bash scripts/commit_and_push.sh -m "chore(data): results calendar [skip ci]" \
             --what "the results calendar" \
             data/results_calendar.csv data/results_calendar_meta.json
+
+      # S389: the days results came on, thirteen months back, for the Watchlist and Indices. The exchange is asked for the year
+      # before once (about 12 requests); after that this night's calendar carries the file on. After the job's own file; a
+      # refusal leaves everything as it was, and the next night asks again.
+      - name: The days results came a year ago (S389)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python scripts/collect_results_days.py
+
+      - name: Commit the days results came a year ago
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          if [ ! -f data/results_days.csv ]; then echo "nothing was written"; exit 0; fi
+          git add data/results_days.csv
+          bash scripts/commit_and_push.sh -m "chore(data): the days results came [skip ci]" \
+            --what "the days results came" data/results_days.csv
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the

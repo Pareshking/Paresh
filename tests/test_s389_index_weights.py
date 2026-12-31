@@ -11,6 +11,8 @@ from scripts import collect_index_weights as cw
 from src.loaders import founders, share_counts
 from src.loaders import index_weights as iw
 
+pytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py
+
 T = pd.Timestamp
 SHEET = """
                                                                                       December 31, 2026

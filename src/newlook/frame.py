@@ -89,7 +89,7 @@ def begin(mark: str = "") -> Look | None:
         "page": page.name, "afresh": afresh, "keep": {"name": COOKIE, "mark": mark} if mark else None,
         "theme": {"css": pages.file_url(pages.STATIC / "theme.css"), "js": pages.file_url(pages.STATIC / "theme.js"),
                   "letters": pages.LETTERS},
-        "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "own": p.own_theme, "files": pages.files(p)}
+        "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "files": pages.files(p)}
                   for n, p in have.items()},
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
         "moved": pages.MOVED,

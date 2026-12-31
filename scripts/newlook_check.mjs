@@ -65,6 +65,8 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     const end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2 || scrollY < 2);
     if (off === null || (Math.abs(off) > 2 && !end)) fault(`the tab ${hash} lands ${off} px off its part`);
   }
+  // A first visit may show a first part; what follows is about the whole page. The rest, and newer figures, come under a reader who stands somewhere.
+  await p.waitForFunction(() => document.querySelector('#ld-line').hidden, undefined, { timeout: 120000 }).catch(() => fault('two minutes on, the rest of the page has not come'));
   await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(500);
   await p.evaluate(() => { window.__n = []; window.__d = performance.getEntriesByName('newlook-drawn').length; new MutationObserver(m => { for (const x of m) if (window.__n.length < 4) { const e = x.target.nodeType === 1 ? x.target : x.target.parentElement; window.__n.push(`${e?.closest('[id]')?.id || ''} ${e?.className?.baseVal ?? e?.className ?? ''}: ${(e?.textContent || '').trim().slice(0, 50)}`); } }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
     history.replaceState(history.state, '', location.pathname + location.search); S.telling = true;      // Streamlit runs nothing for an address with a part
@@ -73,6 +75,10 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   if (p.heard === heard) fault('the second run did not take place, so nothing is known of it');
   const said = await p.evaluate(() => window.__n.length && { again: performance.getEntriesByName('newlook-drawn').length - window.__d, at: window.__n });
   if (said) fault(`a second run with the same figures ${said.again ? 'drew the page again: do its figures hold a time or a random order?' : 'changed a part of the page'} (${said.at.join(' | ')})`);
+  const stands = () => p.evaluate(() => { const e = document.elementFromPoint(120, 380), r = e.closest('tr,li,p,h2,h3,figure') || e; return [r.textContent.trim().slice(0, 40), Math.round(r.getBoundingClientRect().top)]; });
+  const [was, at0] = await stands();
+  await p.evaluate(() => { const { S, figures } = window.__newlook, [page, ...asked] = S.key.split('|'); return figures({ data: new TextEncoder().encode(JSON.stringify({ page, asked, v: 'the same under another name' }) + '\n') }); });
+  await p.waitForTimeout(1500); const [is, at1] = await stands(); if (is !== was || Math.abs(at1 - at0) > 2) fault(`newer figures moved the reader: "${was}" at ${at0} px, now "${is}" at ${at1} px`);
   if (other) {
     const y = await p.evaluate(() => scrollY); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
     await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 }); await p.waitForTimeout(1500);

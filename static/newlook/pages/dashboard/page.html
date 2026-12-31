@@ -26,7 +26,7 @@
 
 <main>
 <!-- ============ TODAY ============ -->
-<section id="today" class="zone z1" tabindex="-1" aria-labelledby="h1">
+<section id="today" class="zone z1 tab-a" tabindex="-1" aria-labelledby="h1">
   <div class="lead-band" id="band"><div class="wrap">
     <p class="kick"><b data-t="kick"></b></p>
     <h1 id="h1"></h1>
@@ -54,7 +54,7 @@
 </aside>
 
 <!-- ============ THE LIST ============ -->
-<section id="list" class="zone z2" tabindex="-1" aria-labelledby="h-list" data-if="list">
+<section id="list" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h-list" data-if="list">
   <div class="wrap">
     <div class="part" id="p-res">
       <h2 id="h-list" class="big2"></h2>
@@ -86,7 +86,7 @@
     <div class="part full after-pic" id="h-leave">
       <h2 class="big2" id="h-next"></h2>
       <p class="say one" data-t="nextOne"></p>
-      <div class="pic hold">
+      <div class="pic stack hold">
         <fieldset class="chips" id="order"><legend class="vh">Order of the 20 rows</legend>
           <label><input type="radio" name="order" value="room" checked><span>Least room first</span></label>
           <label><input type="radio" name="order" value="move"><span>Change this month</span></label>
@@ -105,7 +105,7 @@
 
     <div class="part full" id="p-beads">
       <h2 class="big2">The 20 shares, one dot each</h2>
-      <div class="pic">
+      <div class="pic stack">
         <fieldset class="chips"><legend class="vh">What to ask of the shares</legend>
           <label><input type="radio" name="ask" value="sell" checked><span>Easy to sell?</span></label>
           <label><input type="radio" name="ask" value="did"><span>How did they do?</span></label>
@@ -158,7 +158,7 @@
 </aside>
 
 <!-- ============ THE MARKET ============ -->
-<div id="five" data-if="list">
+<div id="five" class="tab-c" data-if="list">
 <section id="market" class="zone z3" tabindex="-1" aria-labelledby="h-mkt">
   <div class="wrap">
     <div class="part low" id="p-good">
@@ -231,7 +231,7 @@
   </div>
 </section>
 
-<figure id="c-fall" class="fall" aria-labelledby="h-fall"></figure>
+<figure id="c-fall" class="fall night" aria-labelledby="h-fall"></figure>
 
 <section class="zone deep" aria-label="The long run">
   <div class="wrap">

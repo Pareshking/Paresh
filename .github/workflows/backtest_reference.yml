@@ -52,6 +52,31 @@ jobs:
             --what "the backtest reference" \
             data/backtest_reference.json
 
+      # S389: what the rule did on past prices, for the new pages (Dashboard, Guide, Portfolio, Actions): its way down and back,
+      # its waits, the years before the record, early plans, July 1999 on. The engine run above, about three minutes more. It
+      # comes after this job's own file is committed and can stop nothing; a part that fails keeps last week's.
+      - name: The rule on past prices (S389)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python scripts/build_rule_past.py
+
+      - name: Commit the rule on past prices
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          if [ ! -f data/rule_on_past_prices.json ]; then echo "nothing was written"; exit 0; fi
+          git add data/rule_on_past_prices.json
+          bash scripts/commit_and_push.sh -m "chore(data): the rule on past prices [skip ci]" \
+            --what "the rule on past prices" data/rule_on_past_prices.json
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.

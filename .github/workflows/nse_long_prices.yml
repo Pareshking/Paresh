@@ -462,13 +462,33 @@ jobs:
           python scripts/build_other_prices.py --pack data_cache/nse_long/nse_raw_pack.parquet || rc=1
           exit $rc
 
+      # S389: the last closes of the listed shares the long file leaves out, every night (about 5 seconds), and once a week the
+      # highest close since 1997 of those it holds (about 30 seconds; the closes before 2010 are 7 MB from R2). On the first
+      # evening of a month, which indices have a fund on the exchange (one list of 40 KB). New files only.
+      - name: Closes beside the long file, and the highest close ever (S389)
+        if: ${{ !cancelled() && steps.size.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          rc=0
+          python scripts/build_closes_beside.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet --bse bse/bse_daily.parquet || rc=1
+          python scripts/build_index_funds.py --pack data_cache/nse_long/nse_raw_pack.parquet || rc=1
+          exit $rc
+
       - name: Commit the price limits, numbers of shares and gold
         if: ${{ !cancelled() && steps.size.outcome == 'success' }}
         continue-on-error: true
         run: |
           files=()
           for f in data/price_limits.json data/at_limit.csv data/at_limit_history.parquet data/at_limit_study.json \
-                   data/share_changes.csv data/gold.csv; do
+                   data/share_changes.csv data/gold.csv data/closes_beside.csv data/highest_close.json data/index_funds.json; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
           if [ ${#files[@]} -eq 0 ]; then echo "nothing was written"; exit 0; fi
