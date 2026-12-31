@@ -47,7 +47,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/nse_dii.csv` | 141 | kind, period, buy, sell, net, scope |  | fii_dii |
 | `data/nse_fo_symbols.json` | 3 keys | as_of, source, symbols |  | daily_sync (60 commits) |
 | `data/nse_indices_history.parquet` | 246,779 | date, key, close, pe, pb, div_yield, derived | `date` 2012-02-21 to 2026-12-07 | nse_indices |
-| `data/nse_indices_recent.csv` | 2,477 | date, key, close, pe, pb, div_yield, derived | `date` 2026-12-08 to 2026-12-31 | nse_indices |
+| `data/nse_indices_recent.csv` | 2,499 | date, key, close, pe, pb, div_yield, derived | `date` 2026-12-08 to 2026-12-31 | nse_indices |
 | `data/nse_market_caps.csv` | 1,511 | Symbol, MarketCap, AsOf, Source |  | daily_sync (43 commits) |
 | `data/nse_prices/actions.parquet` | 6,036 | symbol, series, kind, ex_date, purpose, price_factor, face_value | `ex_date` 2024-10-04 to 2026-12-11 | monthly_track_record, nse_closes_restore, nse_prices_backfill |
 | `data/nse_prices/full_extra.parquet` | 7 | date, mkt, series, symbol, security, prev_close, open, high, low, close, value, volume, trades, corp_ind ... (+3) | `date` 2022-01-10 to 2025-03-28 | pull requests only (1 in 60 days; kept by hand) |
@@ -72,6 +72,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
+| `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
 | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
 | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
 | `data/reference/nse_classification.csv` | 2,491 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
@@ -84,15 +85,16 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_index_replaced.csv` | 14 | key, date, close, source, evidence | `date` 2014-07-14 to 2014-08-01 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_withheld.csv` | 1 | key, first, last, evidence |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
-| `data/reference/screener_companies.csv` | 35,265 | symbol, part, period_end, months, basis, sales_label, sales, other_income, interest, pbt, tax_pct, net_profit, eps, equity ... (+13) |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
-| `data/reference/screener_companies_read.json` | 3 keys | day, nothing, alone |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
+| `data/reference/screener_companies.csv` | 35,376 | symbol, part, period_end, months, basis, sales_label, sales, other_income, interest, pbt, tax_pct, net_profit, eps, equity ... (+13) |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
+| `data/reference/screener_companies_read.json` | 6 keys | day, asked, left, refused, nothing, alone |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (4 commits); also 5 by pull request |
 | `data/reference/screener_quarters.csv` | 15,612 | symbol, quarter_end, basis, sales_label, sales, operating_profit, pbt, net_profit, other_income, tax_pct, eps, fetched | `quarter_end` 2023-09-30 to 2026-09-30 | screener_earnings (4 commits); also 2 by pull request |
 | `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_extra.parquet` | 250 | BIRET, EMBASSY, JSLL, SGMART, SHILCTECH, TIMEX, PICCADIL | `index` 2024-10-01 to 2025-10-01 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_nano.parquet` | 582 | wide: 895 columns (3BBLACKBIO, 3MINDIA, 5PAISA, ...) | `index` 2024-10-01 to 2026-12-24 | daily_sync (6 commits) |
-| `data/results_calendar.csv` | 1,947 | symbol, date, purpose, results, detail, source | `date` 2026-11-01 to 2027-02-26 | results_calendar |
+| `data/results_calendar.csv` | 1,954 | symbol, date, purpose, results, detail, source | `date` 2026-11-02 to 2027-02-26 | results_calendar |
 | `data/results_calendar_meta.json` | 5 keys | fetched_on, rows, announced, held, sources |  | results_calendar |
+| `data/results_day_study.json` | 9 keys | from, to, results, more_than_pct, moved_results_day, moved_other_day, ahead_results_day, ahead_other_day, seasons |  | by hand (`scripts/build_results_day_study.py`, S389) |
 | `data/screener_company_ids.json` | 2 keys | source, ids |  | screener_sync |
 | `data/screener_pending_history.json` | 2 keys | note, symbols |  | screener_sync |
 | `data/share_changes.csv` | 716 | date, symbol, shares, before | `date` 2026-12-30 to 2026-12-30 | pull requests only (1 in 60 days; kept by hand) |

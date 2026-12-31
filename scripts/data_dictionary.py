@@ -118,7 +118,17 @@ def history_writer(path: str, log: str | None = None) -> str | None:
     return named + (f"; also {prs} by pull request" if prs else "")
 
 
+# Files whose writer neither the workflows nor the commits of the last 60 days tell rightly.
+_TABLES = "screener_earnings; the first filling by pull request, from the pages kept on R2 (S359)"
+_STUDY = "by hand (`scripts/build_results_day_study.py`, S389)"
+TOLD = {"data/reference/screener_companies.csv": _TABLES, "data/reference/screener_companies_read.json": _TABLES,
+        "data/reference/nse/results_filed.parquet": "read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389)",
+        "data/results_day_study.json": _STUDY}
+
+
 def writer_of(path: str, table: dict[str, list[str]]) -> str:
+    if path in TOLD:
+        return TOLD[path]
     best = ""
     for key in table:
         # A token may be a folder, a file or a glob (`data/momentum_health_*.csv`).
