@@ -95,9 +95,10 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/lib/data_checks.py": 3,     # two files on one day of a year ago, seven days back at most (two); past prices: a company that left
     "src/newlook/lib/guide_counts.py": 1,    # past prices: a company that left keeps its last price for that month
     "src/newlook/lib/book_figures.py": 2,    # a holding, and a member of the range, at its last close (the second: ten sessions)
+    "src/newlook/lib/index_counts.py": 1,    # an index's published yield on the days between two figures of it
     "src/newlook/lib/market_figures.py": 2,  # a member of the year's first day at its last close, also when it has left
     "src/newlook/lib/past_prices.py": 2,     # a scaling ratio between the days two price files both have
-    "src/newlook/lib/share_past.py": 3,      # past prices: a company that left keeps its last price; the last ten sessions; one day's own last print
+    "src/newlook/lib/share_past.py": 4,      # past prices: a company that left keeps its last price (two); the last ten sessions; one day's own last print
     "src/newlook/lib/studies.py": 3,         # past prices: a company that left keeps its last price; the index on the shares' days;
                                              # a sector index's last close of a year
     "src/ui/stock_chart.py": 1,              # an overlay on the chart's dates
