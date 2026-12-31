@@ -628,3 +628,5 @@ S292, cut from the row on 30 December 2026: owner, 7 Dec: pyramid tests, then "f
 ## Cut from TODO on 31 December
 - S259: [~] 1 Dec inventory; 2 Dec items 5-8, one year length, one MA warm-up done; item 4 (every live book on the freeze's prices) done 25 Dec (S329). Open:
 - S316: December: 12 of 13 catch-up or hand fetches were fetched again in full (~10 h); with S307 it would be nightly.
+- S263: [~] 2 Dec: A done in #754 (b5795c9); B-D findings fixed with tests. "by industry practice, never the ranking framework or buy/sell rules".
+- S383, the user's words: "did we design sub pages or tabs also ? Like Backtest needs configuration page /tab etc ?"
