@@ -43,6 +43,7 @@ Compared with it on 24 December's prices, all three lists; then read as a strang
 | The rule's way down and back by week, its waits, how many shares change, months to tell skill from luck, what the best three make of a month, how often a month's gap is 5 points | a block `on_past_prices`, 10 KB, in `data/backtest_reference.json` | the Sunday job that runs these rules already | Dashboard, Portfolio, Backtest |
 | How much more a share moves on its results day | the hour each result was filed | nobody holds it | Dashboard |
 | Shares back at an old high when the index is; the rule since 1999 | prices before 2008 | not on the server | Dashboard, Backtest |
+| Results of 233 of the smaller range's 464 companies (30 December, nearly all new to the January list) | their results pages, read once | the Saturday results job: today it reads a company that lacks the newest quarter only when a results meeting is dated, or from 21 January (quarter end + 21 days); a company new to a list has to be read at once (added by the coordinating session, 31 Dec; look at the run of 2 January first) | Dashboard, Stock, Screener |
 
 Not one of these was added: a data job is touched after 5 January at the earliest.
 
