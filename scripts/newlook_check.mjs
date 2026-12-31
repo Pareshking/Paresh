@@ -14,12 +14,34 @@ const b = await chromium.launch(), bad = [], fault = t => { bad.push(t); console
 async function open(width, scheme = 'light') {
   const c = await b.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, colorScheme: scheme, isMobile: width < 600, hasTouch: width < 600 }), p = await c.newPage();
   p.on('pageerror', e => fault(`${width} ${scheme}: ${e.message.slice(0, 200)}`));
+  // Streamlit itself asks for /_stcore under a page's own address first and is told 404: not the page's fault.
+  p.on('console', m => { if (m.type() === 'error' && !(m.location()?.url || '').includes('/_stcore/')) fault(`${width} ${scheme}: the console says ${m.text().slice(0, 200)}`); });
   p.on('websocket', w => w.on('framereceived', () => { p.heard = (p.heard || 0) + 1; }));
   await p.goto(url);
   await p.waitForFunction(() => performance.getEntriesByName('newlook-whole').length > 0 || !!document.querySelector('#ld-line.bad'), undefined, { timeout: 120000 });
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
   const said = await p.evaluate(() => document.querySelector('#ld-line.bad')?.innerText || ''); if (said) fault(`${width} ${scheme}: the page says "${said.replace(/\s+/g, ' ')}"`);
   return p;
+}
+// Every fold opened: a part that says it is not drawn or shows a word no reader should see, and a wrapper of words
+// (span[data-t], which must look like what holds it) that a page's rule for `span` has caught.
+async function parts(p) {
+  await p.evaluate(() => document.querySelectorAll('#nl details').forEach(d => { d.open = true; }));
+  await p.waitForTimeout(1500);
+  return p.evaluate(() => {
+    // Spans a page styles on purpose (Market: the evening's lines stand one under another; the words beside a big figure).
+    const meant = ['dayline', 'deepOn'];
+    const said = [...document.querySelector('#nl').innerText.matchAll(/.{0,60}(?:part is missing|picture is not drawn|\bundefined\b|\bNaN\b|\[object|\bInfinity\b).{0,40}/g)].map(m => `a part says "${m[0]}"`);
+    for (const e of document.querySelectorAll('#nl :not(summary) > span[data-t]:not([class])')) {
+      if (!e.innerText.trim() || meant.includes(e.dataset.t)) continue;
+      const a = getComputedStyle(e), z = getComputedStyle(e.parentElement);
+      const d = ['fontSize', 'color', 'fontWeight', 'whiteSpace', 'textTransform', 'letterSpacing'].filter(k => a[k] !== z[k]);
+      if (!/inline$/.test(a.display) && !/flex|grid/.test(z.display)) d.push('display');
+      if (a.paddingLeft !== '0px' || a.borderLeftWidth !== '0px') d.push('box');
+      if (d.length) said.push(`the words "${e.innerText.slice(0, 40)}" (${e.dataset.t}) are styled by a rule meant for another span: ${d.join(', ')}`);
+    }
+    return [...new Set(said)];
+  });
 }
 for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark']) {
   const p = await open(width, scheme), r = await p.evaluate(() => {
@@ -29,6 +51,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   if (r.wide > 0) fault(`${width} ${scheme}: scrolls sideways by ${r.wide} px`);
   if (width < 768 && r.tabs !== null && r.tabs < 140) fault(`${width}: only ${Math.round(r.tabs)} px beside the tabs, the cloud's banner needs 140`);
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
+  if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of await parts(p)) fault(`${width}: ${t}`);
   await p.context().close();
 }
 { // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place

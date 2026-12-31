@@ -56,8 +56,15 @@ function probe() {
         out.push(['numbers set left', `${txt(th)}: figures should line up on the right`]);
     });
     for (const r of body) { const c = r.cells[0]; if (!c) continue; const lh = parseFloat(getComputedStyle(c).lineHeight) || 18;
-      const b = document.createRange(); b.selectNodeContents(c.firstChild || c); const lines = new Set([...b.getClientRects()].map(q => Math.round(q.top))).size;
-      if (lines >= 3) out.push(['row label wraps', `${txt(c)} takes ${lines} lines`]); }
+      // A name with a note of its own under it (<small>, as on Actions) is two labels: each is counted by itself.
+      const note = c.querySelector('small'), own = note && note.previousElementSibling;
+      for (const part of own ? [own, note] : [c.firstChild || c]) {
+        // The words' own boxes: an element inside adds a box of its own a pixel or two off the line, which is no line.
+        const tops = [], w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+        for (let n = part.nodeType === 3 ? part : w.nextNode(); n; n = part.nodeType === 3 ? null : w.nextNode()) {
+          if (!n.textContent.trim()) continue; const b = document.createRange(); b.selectNodeContents(n); tops.push(...[...b.getClientRects()].map(q => q.top)); }
+        const lines = tops.sort((a, b) => a - b).filter((t, i) => !i || t - tops[i - 1] > 4).length;
+        if (lines >= 3) out.push(['row label wraps', `${txt(c)} takes ${lines} lines`]); } }
   }
   // 3: charts in this document
   for (const svg of document.querySelectorAll('.chart svg, #nl .plot > svg')) {

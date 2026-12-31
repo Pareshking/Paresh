@@ -30,6 +30,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { readPageText, savePageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
+import { pageName, withoutListWords } from './_newlook.mjs';
 
 const args = process.argv.slice(2);
 const report = args.includes('--report');
@@ -57,6 +58,18 @@ const RULES = {
   '5 missing as nan/None': t => t.match(/(?:^|\t)(?:nan|NaN|None|null|N\/A|n\/a|-)(?=\t|$)|\bnan%/gm),   // a bare value, not the English word
   '6 synonym': t => t.match(/\b\d+ ?DMA\b|\bDMA\b|\bppts?\b|\bpercentage points\b|(?<!Nifty )\bTotal Market\b|\b(?:50|200)[- ]day (?:EMA|moving average)\b/g),
 };
+// A page of the new look (S388): forms its approved drawing has (docs/archive/S353_PAGES), each with its reason.
+const PAISE = /₹\s?[\d,]*\d\.\d+(?!\d)/g;       // a share's price as the exchange gives it, as today's pages and the drawing
+const DRAWN = {
+  '': [/₹\s?\d[\d,]*\.\d\s?(?:Cr|lakh)\b/g],                      // crores and lakhs: a unit, not paise
+  portfolio: [PAISE], watchlist: [PAISE],                              // prices paid and closes, share by share
+  data: [PAISE, /(?:recorded at|worked out again,)\s[+−-]?\d+\.\d\d%/g],   // a recorded month and its correction, as frozen
+  guide: [PAISE, /about 0\.22% goes/g],                                // prices; the taxes' share of the 0.3%
+  actions: [/an equal part,\s3\.\d\d%|newcomer gets\s\d\.\d\d%/g],         // the part of the money an order is made from
+  indices: [/[+−-]?\d+\.\d\d\s?%/g],                                     // dividend yields
+};
+const drawnForms = (url, t) => [...DRAWN[''], ...(DRAWN[pageName(url)] || [])].reduce((a, re) => a.replace(re, ''), t)
+  .replace(new RegExp(`\\b\\d{1,2}\\s${LONG} 20\\d\\d\\b`, 'g'), '');          // "30 December 2026" in a sentence
 const SIZES = [412, 1400];
 
 const b = await chromium.launch();
@@ -72,6 +85,7 @@ for (const { url, width, read } of reads) {
   let t = read.raw;
   const emCells = read.emCells;
   for (const re of ALLOWED) t = t.replace(re, '');
+  if (read.newlook) t = drawnForms(url, withoutListWords(t.replace(/\xa0/g, ' ')));
   const found = {};
   for (const [rule, fn] of Object.entries(RULES)) {
     const m = [...new Set(fn(t) || [])];

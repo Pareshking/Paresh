@@ -169,6 +169,16 @@ function allowed(url, context) {
   return ALLOW.find(a => (!a.where || a.where.test(url)) && a.re.test(context)) || null;
 }
 
+// The new look (S388), as its approved drawings write a finished period: both ends named with their years ("January to
+// September 2026", "Jul to Sep 2026"), a quarter by its last month, or a spell counted at month ends. An end that stands
+// alone ("to August 2026") is still a finding.
+const PERIOD = new RegExp(`\\b${MON}(?: 20\\d\\d)?,? to ${MON} 20\\d\\d\\b|\\bQuarter to ${MON} 20\\d\\d\\b`
+  + `|\\bfrom ${DAY} to ${MON} 20\\d\\d\\b|\\b\\d{1,2} ${MON} 20\\d\\d, to ${MON} 20\\d\\d\\b|\\bcounted at month ends\\b|\\b(?:months|quarters) to ${MON} 20\\d\\d\\b`);
+// A column head that is only "to November 2026": the last month summed, passed while it is the last or the one before.
+const lastMonth = (context, end, session) => new RegExp(`^to ${MON} 20\\d\\d$`).test(context) && session - end < 62 * 864e5;
+const periodNamed = (shown, context) => /^to |^as of /.test(shown) && new RegExp(`${MON} 20\\d\\d$`).test(shown)
+  && PERIOD.test(context);
+
 function ruleIn(context) {
   return Object.entries(RULES).find(([, re]) => re.test(context))?.[0] || null;
 }
@@ -206,6 +216,7 @@ export function pageDateFindings(url, read) {
       const rule = ruleIn(chart ? f.text : context)
         || (pageRule && end >= pageRule.from && end <= pageRule.to ? pageRule.rule : null);
       if (rule) { res.ruled.push({ shown, rule }); return; }
+      if (read.newlook && (periodNamed(shown, context) || lastMonth(context, end, session))) { res.ruled.push({ shown, rule: 'a finished period, both ends named' }); return; }
       const a = allowed(url, chart ? f.text.slice(0, 400) + '\n' + context : context);
       if (a) { res.allowed.push({ shown, todo: a.todo, why: a.why }); return; }
       res.findings.push({ shown, end: iso(end), context: context.slice(0, 160) });
