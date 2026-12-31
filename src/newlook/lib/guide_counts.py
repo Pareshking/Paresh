@@ -42,7 +42,7 @@ def next_month(ranked: pd.DataFrame, closes: pd.DataFrame, days: list[pd.Timesta
         fell_all.append(float((r < BAD_MONTH).mean()))
         year.setdefault(b.year, []).append(better[-1])
     v = np.array(better) * 100
-    return {"months": len(v), "of_100": float(v.mean()), "half": float(2 * v.std(ddof=1) / len(v) ** .5), "under": int((v < 50).sum()),
+    return {"months": len(v), "of_100": float(v.mean()), "half": float(2 * v.std(ddof=0) / (len(v) - 1) ** .5), "under": int((v < 50).sum()),
             "years": {y: float(np.mean(x)) * 100 for y, x in sorted(year.items())}, "fell": float(np.mean(fell)) * 100, "fell_all": float(np.mean(fell_all)) * 100}
 
 
