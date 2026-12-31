@@ -2,6 +2,5 @@
   "title": "Dashboard",
   "what": "Reading the closing prices.",
   "sorry": "The paper lists and the market could not be read just now, so no figure is shown.",
-  "asks": [],
-  "own_theme": true
+  "asks": []
 }
