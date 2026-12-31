@@ -26,7 +26,7 @@ NOT_HELD = {
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
-    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json")
+    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv")
 SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)

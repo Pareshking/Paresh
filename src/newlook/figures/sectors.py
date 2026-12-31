@@ -31,7 +31,7 @@ VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 NOT_HELD = ()              # S389: the founders' part of each company is written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
          "record_books.json", "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
-         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv")
+         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv", "share_changes.csv")
 
 
 def _version() -> str:

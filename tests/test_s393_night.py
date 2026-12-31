@@ -621,3 +621,14 @@ def test_the_job_runs_after_the_pack_and_cannot_hold_or_fail_it():
 
 def test_every_page_there_is_has_its_place_in_the_job():
     assert {*script.PAGES, script.STOCK} == {*pages.built()} - {"backtest"}
+
+
+def test_a_page_that_counts_price_to_profit_names_the_changed_numbers_of_shares():
+    """price_to_profit.site_inputs reads data/share_changes.csv. A page that does not name it is left out by the nightly job on every evening the file is
+    there (31 December 2026: Guide, Screener, Sectors and Indices were)."""
+    import importlib
+    folder = Path(__file__).resolve().parents[1] / "src" / "newlook" / "figures"
+    pages = [p.stem for p in sorted(folder.glob("*.py")) if "site_inputs(" in p.read_text(encoding="utf-8")]
+    assert {"guide", "screener", "sectors", "indices", "dashboard", "stock"} <= set(pages)
+    for page in pages:
+        assert "share_changes.csv" in importlib.import_module(f"src.newlook.figures.{page}").FILES, page
