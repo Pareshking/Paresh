@@ -430,6 +430,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-30",
+      "notice": "ind_prs30122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. January 04, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30122026.pdf",
+      "sha256": "b4f7883a34b8386cdc3a5f8352166cf81bde72cae1e0bd283c18c18b3c53004e",
+      "effective": "2027-01-04",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-30",
+      "notice": "ind_prs30122026_1.pdf",
+      "title": "Exclusion from Nifty SME Emerge w.e.f. January 01, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30122026_1.pdf",
+      "sha256": "263f0323f09822cd65d6d676c66d2904f4c22b2ecc34cab9ab2e4ca08d679dad",
+      "effective": "2027-01-01",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ],
   "parser": 3
