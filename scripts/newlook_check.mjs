@@ -65,12 +65,13 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     if (off === null || (Math.abs(off) > 2 && !end)) fault(`the tab ${hash} lands ${off} px off its part`);
   }
   await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(500);
-  await p.evaluate(() => { window.__n = 0; new MutationObserver(m => { window.__n += m.length; }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
+  await p.evaluate(() => { window.__n = []; window.__d = performance.getEntriesByName('newlook-drawn').length; new MutationObserver(m => { for (const x of m) if (window.__n.length < 4) { const e = x.target.nodeType === 1 ? x.target : x.target.parentElement; window.__n.push(`${e?.closest('[id]')?.id || ''} ${e?.className?.baseVal ?? e?.className ?? ''}: ${(e?.textContent || '').trim().slice(0, 50)}`); } }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
     history.replaceState(history.state, '', location.pathname + location.search); S.telling = true;      // Streamlit runs nothing for an address with a part
     dispatchEvent(new PopStateEvent('popstate', { state: history.state })); S.telling = false; history.replaceState(history.state, '', at); });
   const heard = p.heard; await p.waitForTimeout(6000);
   if (p.heard === heard) fault('the second run did not take place, so nothing is known of it');
-  if (await p.evaluate(() => window.__n)) fault('a second run with the same figures drew the page again: do its figures hold a time or a random order?');
+  const said = await p.evaluate(() => window.__n.length && { again: performance.getEntriesByName('newlook-drawn').length - window.__d, at: window.__n });
+  if (said) fault(`a second run with the same figures ${said.again ? 'drew the page again: do its figures hold a time or a random order?' : 'changed a part of the page'} (${said.at.join(' | ')})`);
   if (other) {
     const y = await p.evaluate(() => scrollY); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
     await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 }); await p.waitForTimeout(1500);

@@ -144,7 +144,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
 | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together, aim 9 Jan; merged switch-off from 3 Jan if December is saved; [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md) 31 Dec. Check 3 Jan 10:05 |
 | S389 | Nightly files the new pages lack: fear index, share counts, days at the limit | No "Not here yet" | [~] [Built, off](archive/S388_BUILD/step_12_nightly.md); rows 9-19 left |
-| S391 | New pages open before the site reads all prices | First visit no slower; nothing changes with the switch off | [~] built, off |
+| S391 | New pages open before all prices are read | First visit no slower; nothing changes with the switch off | [~] built, off |
 | S393 | New pages' figures made at night; read on the live site | [No slower than today's; under 2,300 MB](archive/S388_BUILD/live_speed_31_dec.md) | [~] [Built](archive/S388_BUILD/step_11_night.md); live by 8 Jan |
 | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [ ] After go-live, from 12 Jan |
 | S392 | What Configuration has and new Backtest lacks: 4 ready sets, all-time high to keep ([table](archive/S388_BUILD/step_4c_backtest_third_round.md)) | S366 can go | [ ] 1 Jan |
