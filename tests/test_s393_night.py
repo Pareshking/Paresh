@@ -544,6 +544,8 @@ def job(monkeypatch, bench, tmp_path):
     now, said, made = {p: f"{p}1" for p in script.PAGES}, {}, []
 
     def child(*args, memo):
+        if args[0] == "--days":
+            return "DAYS 2026-12-31 " + said.get("index", "2026-12-31")
         if args[0] == "--names":
             return "NAMES " + json.dumps({p: now[p] for p in args[1:]}) + "\n"
         page, work = args[1], Path(args[args.index("--out") + 1])
@@ -571,6 +573,15 @@ def test_the_job_makes_every_page_and_then_only_what_is_new(job):
     now["market"] = "market2"
     assert run() == (0, now) and made == ["market"]
     assert run() == (0, now) and made == []
+
+
+def test_nothing_is_made_of_two_evenings(job, bench):
+    now, said, made, run = job
+    assert run() == (0, now)
+    before = dict(bench.held)
+    said["index"], now["market"] = "2026-12-30", "of both"
+    assert script.run(Path(os.environ["APP_DISK_MEMO_DIR"]).parent / "out", bench, [*script.PAGES], jobs=1) == 0
+    assert bench.held == before and "market" not in made[len(script.PAGES):]
 
 
 @pytest.mark.parametrize("told", [{"fails": True}, {"unnamed": ["x.csv"]}, {"same": False}, {"key": "another"}, {"then": {"market": "newer"}}])
