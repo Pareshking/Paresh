@@ -28,6 +28,7 @@ build/
 develop-eggs/
 eggs/
 lib/
+!src/newlook/lib/
 lib64/
 parts/
 sdist/
