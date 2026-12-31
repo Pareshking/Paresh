@@ -16,7 +16,7 @@ async function open(width, scheme = 'light') {
   p.on('pageerror', e => fault(`${width} ${scheme}: ${e.message.slice(0, 200)}`));
   p.on('websocket', w => w.on('framereceived', () => { p.heard = (p.heard || 0) + 1; }));
   await p.goto(url);
-  await p.waitForFunction(() => performance.getEntriesByName('newlook-drawn').length > 0 || !!document.querySelector('#ld-line.bad'), undefined, { timeout: 120000 });
+  await p.waitForFunction(() => performance.getEntriesByName('newlook-whole').length > 0 || !!document.querySelector('#ld-line.bad'), undefined, { timeout: 120000 });
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
   const said = await p.evaluate(() => document.querySelector('#ld-line.bad')?.innerText || ''); if (said) fault(`${width} ${scheme}: the page says "${said.replace(/\s+/g, ' ')}"`);
   return p;

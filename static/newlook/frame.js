@@ -9,7 +9,7 @@ const $ = (s, r = S.root) => r.querySelector(s), $$ = (s, r = S.root) => [...r.q
 const store = {get(k) {try {return localStorage.getItem(k)} catch {return null}}, set(k, v) {try {localStorage.setItem(k, v)} catch {}}};
 const list = (k, d) => {try {const v = JSON.parse(store.get(k) || 'null'); return Array.isArray(v) ? v : d} catch {return d}};
 const jump = o => scrollTo({behavior: 'instant', ...o});
-/* the steps of a visit, for the tools that measure it: newlook-frame, -header, -figures, -drawn */
+/* the steps of a visit, for the tools that measure it: newlook-frame, -header, -figures, -drawn (the page's script has ended), -whole (its last picture is drawn) */
 const step = name => performance.mark('newlook-' + name);
 const say = t => {$('#ld-say').textContent = t};
 const here = () => new URL(location.href);
@@ -24,20 +24,21 @@ const inside = u => u.origin === location.origin && folder(u.pathname) === folde
 /* ---------- a page's files ---------- */
 const text = u => fetch(u).then(r => r.ok ? r.text() : Promise.reject(Error(`${r.status} ${u}`)));
 const compile = async (name, js) => {const u = URL.createObjectURL(new Blob([js, `\n//# sourceURL=newlook-${name}.js`], {type: 'text/javascript'})); try {return (await import(u)).default} finally {URL.revokeObjectURL(u)}};
-const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout,setInterval,requestAnimationFrame,ResizeObserver,IntersectionObserver,MutationObserver';
-/* the theme's functions and the page's script in one closed function, as in the drawings */
+const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout,setInterval,requestAnimationFrame,ResizeObserver,IntersectionObserver,MutationObserver,performance';
+/* the theme's functions and the page's script in one closed function, as in the drawings. It gives back the theme's queue: the pictures below the first
+   screen are drawn after the script (theme.js, "whose turn it is"), and the frame has them drawn before it goes somewhere. FAULT hears of a picture that fails then */
 function parts(name) {
   let p = S.parts.get(name);
   if (!p) {
     const {files: f, own} = S.set.pages[name];
-    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([own ? '' : S.theme, text(f.js)]).then(([t, js]) => compile(name, `export default (FIGURES,{${OWN}})=>{\n${t}\n${js}\n}`))]).then(([html, css, run]) => ({html, css, run}));
+    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([own ? '' : S.theme, text(f.js)]).then(([t, js]) => compile(name, own ? `export default (FIGURES,{${OWN}},FAULT)=>{\n${js}\nreturn typeof QUEUE==='undefined'?null:QUEUE}` : `export default (FIGURES,{${OWN}},FAULT)=>{\n${t}\nQUEUE.guard(()=>{\n${js}\n},FAULT);return QUEUE}`))]).then(([html, css, run]) => ({html, css, run}));
     p.catch(() => S.parts.delete(name));
     S.parts.set(name, p);
   }
   return p;
 }
 /* what a page's script reaches by these names is its own copy: whatever it listens to or waits for ends with the page */
-function scope() {
+function scope(whole = () => {}) {
   const c = new AbortController(), {signal} = c, pops = [], alive = fn => (...a) => {if (!signal.aborted) fn(...a)};
   const on = t => (type, fn, o) => t === window && type === 'popstate' ? pops.push(fn) : t.addEventListener(type, fn, {...(typeof o === 'object' ? o : {capture: !!o}), signal});
   const off = t => (...a) => t.removeEventListener(...a), its = {addEventListener: on(document), removeEventListener: off(document),
@@ -46,7 +47,10 @@ function scope() {
     querySelectorAll: s => {const all = S.root.querySelectorAll(s); return all.length ? all : document.querySelectorAll(s)}};
   /* an observer that still watches something keeps its whole page in memory */
   const watch = Kind => class extends Kind {constructor(...a) {super(...a); signal.addEventListener('abort', () => this.disconnect())}};
-  return {pops, end() {c.abort()}, names: {
+  /* how the reader came decides what is drawn first; in the frame that is not the browser's own word for it. 'drawn': the queue is empty */
+  const came = [{type: S.hold ? 'back_forward' : 'navigate'}], clock = {now: () => performance.now(), mark: (n, o) => n === 'drawn' ? signal.aborted || whole() : performance.mark(n, o),
+    getEntriesByType: t => t === 'navigation' ? came : performance.getEntriesByType(t), getEntriesByName: (...a) => performance.getEntriesByName(...a)};
+  return {pops, end() {c.abort()}, names: {performance: clock,
     ResizeObserver: watch(ResizeObserver), IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
     addEventListener: on(window), removeEventListener: off(window),
     document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {d[k] = v; return true}}),
@@ -190,16 +194,18 @@ function draw() {
   const f = S.kept.get(S.key), back = S.drawn === S.key ? place() : null;
   if (back) S.body.innerHTML = S.html;
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
-  S.life?.end(); S.life = scope(); if (S.root.className) state('');
   S.hold = !!back || history.state?.y != null;
+  const {key} = S; S.life?.end(); S.life = scope(() => {if (S.drawn === key) {step('whole'); keepShape()}}); if (S.root.className) state('');
   f.data._busy = !!f.busy;      // newer figures are on their way: a page does not call these late
-  try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.run(f.data, S.life.names)} catch (e) {return fault(e)}
+  let bad = null; const failed = e => {if (!bad) {bad = e || Error('?'); fault(bad)}};
+  try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
+  if (bad) return;
   menu(); S.drawn = S.key; say('Ready'); step('drawn');
   if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
   else if (f.busy) {tell(f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`);
     S.timers.push(setTimeout(tell, 60000, `${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
   else $('#ld-line').hidden = true;
-  back ? back() : land(); keepShape();
+  back ? back() : land(); if (!S.queue) {step('whole'); keepShape()}
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
 /* a page's own script goes to the part the address names each time it is drawn; when the frame knows where the reader stood (hold), that goes before,
@@ -209,6 +215,7 @@ function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this,
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
   const y = history.state?.y, id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), {key} = S; if (y == null && !e) return;
+  y != null ? S.queue?.all() : S.queue?.to(e);
   S.hands = false; const go = () => {
     if (S.drawn !== key || S.hands) return;       // the reader has moved on meanwhile
     if (y != null) return jump({top: y});
@@ -222,6 +229,7 @@ function place() {
   let k = -1, top = 0, d0 = 1e9; all().forEach((e, i) => {const r = e.getBoundingClientRect(), d = Math.abs(r.top - mid); if (r.height > 1 && d < d0) {d0 = d; k = i; top = r.top}});
   const n = all().length, y = scrollY;
   return () => {
+    S.queue?.all();
     if (inputs().length === picks.length) inputs().forEach((i, j) => {if (i.checked !== picks[j] && (picks[j] || i.type !== 'radio')) {i.checked = picks[j]; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
     const D = $$('details'), F = $$('.figs'); if (D.length === folds.length) D.forEach((d, j) => {d.open = folds[j]}); if (F.length === figs.length) F.forEach((b, j) => {if (figs[j] === 'true') b.click()});
     if (at >= 0) keys()[at]?.focus({preventScroll: true});

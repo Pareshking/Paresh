@@ -2,7 +2,8 @@
    frame() draws one picture; header(), folds(), slimBar(), tabs() wake the shared parts when the page calls them. How to: THEME.md.
    Day and night need no script: every colour is a name of theme.css, inside the pictures too, and the name changes with the device. */
 /* ---------- words, dates, numbers ---------- */
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* $.in: where they look when nothing is named: the page, or for a moment a hidden copy of a part of it */
+const $=(s,r=$.in)=>r.querySelector(s), $$=(s,r=$.in)=>[...r.querySelectorAll(s)];$.in=document;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const dt=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
@@ -15,6 +16,12 @@ const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+Math.ab
 const un=(v,p=1)=>v==null?NA:Math.abs(v).toFixed(p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
+/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
+const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
+/* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
+const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
+  let[i,f='']=s.split('.');if(f.length>p){const up=f[p]>'4';f=f.slice(0,p);if(up){const n=(+(i+f)+1+'').padStart(p+1,'0');i=n.slice(0,n.length-p);f=p?n.slice(-p):''}}else f=f.padEnd(p,'0');
+  if(i.length>3)i=i.slice(0,-3).replace(/\B(?=(\d\d)+$)/g,',')+','+i.slice(-3);return(v<0||Object.is(v,-0)?'-':'')+i+(p?'.'+f:'')};
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const cr=v=>'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
@@ -35,29 +42,78 @@ const EASE='cubic-bezier(.3,.1,.2,1)'; // the same as --ease in theme.css, for m
 /* ---------- chart frame: SVG sized to its box, a fixed line of figures above it, a native slider to read it, its figures as a table ----------
    o.n points read along x; with o.near the pointer picks the nearest of g.pts instead */
 const NS='http://www.w3.org/2000/svg';
+/* ---------- whose turn it is ----------
+   While a page's script runs for the first time frame() only sets a picture's parts up; it is drawn when the script has ended: what stands on the first screen just before the browser paints; the rest from the top down, a few at a time, each task about 12 ms, folded ones last.
+   Nothing moves by it: whatever lies above the reader is drawn before he gets there (a scroll, a link inside the page, a fold being opened, printing), and a page that is entered at a part, gone back to or loaded again is drawn down to there first. Later calls of frame() (a choice, a turned phone) draw at once, as ever.
+   The width of several pictures is read together, then they are measured and drawn, then all is written: the page is laid out once for all of them, not three times for each.
+   QUEUE.now(host): this picture at once, for a script that reads what is in it. QUEUE.to(element): everything down to a screen below it, before a script goes there. QUEUE.do(host, f): any other work of the page that may wait like a picture. QUEUE.guard(f, bad): f(), and bad(error) also when a picture f set up fails at its turn. QUEUE.wait(promise): work that still changes the page.
+   When all of it is done the page says so, for the checks: performance.mark('drawn') */
+const QUEUE=(()=>{
+  let L=[],first=true,going=false,said=false,holds=0,bad=null;
+  const shut=h=>h.closest('details:not([open])'),before=(a,b)=>a===b?0:a.compareDocumentPosition(b)&4?-1:1;
+  /* open ones first, in the order of the page */
+  const sort=()=>{L.forEach(q=>q.s=shut(q.h)?1:0);L.sort((a,b)=>a.s-b.s||before(a.h,b.h))};
+  const fail=(q,e)=>{if(q.bad)q.bad(e);else setTimeout(()=>{throw e})};
+  /* a few together: read, then measure and draw, then write. until: when to stop taking more (those left keep their turn) */
+  const run=(a,until=1/0)=>{a.forEach(q=>q.m=q.read?.());const W=[];for(const q of a){const i=L.indexOf(q);if(i<0)continue;L.splice(i,1);try{W.push([q,q.f(q.m)])}catch(e){fail(q,e)}if(performance.now()>until)break}W.forEach(([q,w])=>{try{if(typeof w==='function')w()}catch(e){fail(q,e)}})};
+  /* everything that lies above a height of the screen, and what comes before it */
+  const near=(q,y)=>!q.s&&!(q.h.getClientRects().length&&q.h.getBoundingClientRect().top>y);
+  const down=y=>{sort();for(;;){const a=[];for(const q of L){if(a.length>3||!near(q,y))break;a.push(q)}if(!a.length)return;run(a)}};
+  const to=e=>{sort();run(L.filter(q=>e.contains(q.h)||!q.s&&before(q.h,e)<0));down(e.getBoundingClientRect().top+innerHeight*1.5)};
+  const all=()=>{while(L.length)run([...L])};
+  const next=()=>{if(!L.length&&!holds&&!said){said=true;performance.mark('drawn')}if(going||!L.length)return;going=true;setTimeout(()=>{going=false;const t=performance.now()+(document.hidden?60:12);sort();while(L.length&&performance.now()<t){const s=L[0].s;run(L.slice(0,5).filter(q=>q.s===s),t)}next()})};
+  const wait=p=>{holds++;const ok=()=>{holds--;next()};p.then(ok,ok)};
+  /* what was measured before the letters came is measured once more with them: on the screen and above it at once, the rest in its turn */
+  let late=null;const letters=(h,f,read)=>{if(document.fonts.status==='loaded')return;if(!late){late=[];wait(document.fonts.ready.then(()=>{L.push(...late);late=null;down(innerHeight)}))}late.push({h,f,read,own:1})};
+  const target=()=>{try{return location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}};
+  /* the script has ended. A plain visit: what is on the screen is drawn just before the browser paints, as a task of its own. A visit to a part, a way back or a reload: everything down to there at once, before the browser looks for the place */
+  queueMicrotask(()=>{first=false;wait(document.fonts.ready.then(()=>{}));const n=performance.getEntriesByType?.('navigation')[0]?.type,e=target(),back=n&&n!=='navigate';let begun=false;
+    const start=()=>{if(begun)return;begun=true;down(innerHeight);if(back){sort();run(L.filter(q=>!q.s))}else if(e)to(e);next()};
+    if(back||e||document.hidden)start();else{requestAnimationFrame(start);setTimeout(start,120)}});
+  addEventListener('scroll',()=>L.length&&down(innerHeight*1.5),{passive:true});
+  addEventListener('click',e=>{if(!L.length)return;const s=e.target.closest?.('summary'),a=e.target.closest?.('a[href^="#"]'),t=a&&a.hash.length>1&&document.getElementById(a.hash.slice(1));if(s)run(L.filter(q=>s.parentNode.contains(q.h)));if(t)to(t)},true);
+  addEventListener('toggle',e=>{if(L.length&&e.target.open)run(L.filter(q=>e.target.contains(q.h)&&!shut(q.h)))},true);
+  addEventListener('beforeprint',all);
+  return{add(h,f,read){L=L.filter(q=>q.h!==h||q.own);if(first)L.push({h,f,read,bad});else f(read())?.()},do(h,f){if(first)L.push({h,f:()=>{f()},bad,own:1});else f()},later(h,f){L.push({h,f:()=>{f()},own:1});next()},now(h){run(L.filter(q=>q.h===h))},to,all,wait,letters,guard(f,b){const was=bad;bad=b;try{return f()}catch(e){b(e)}finally{bad=was}}};
+})();
+/* the letters of a reading line, by its size: how wide a word is, asked once for each word */
+const LETTERS={};
 function frame(host,o){
   host.replaceChildren();
   let rd=null;if(o.n){rd=el('p','rd num');rd.setAttribute('aria-hidden','true');host.append(rd)}
   const box=el('div','plot');host.append(box);
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label',o.label);box.append(svg);
-  let g=null,rng=null,keep=null;
-  const paint=()=>{const w=Math.floor(box.clientWidth);if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
+  let g=null,rng=null,keep=null,drawn=false,last=0;
+  const paint=(w=Math.floor(box.clientWidth))=>{if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
     if(rng){if(o.near)Object.assign(rng.style,{left:0,width:'100%',top:(g.top||0)+'px',height:((g.bot||g.h)-(g.top||0))+'px'});
       else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:a+'px',width:Math.max(1,b-a)+'px',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
   if(o.n){
     const words=t=>t.h+': '+t.r.map(r=>r[2]+' '+r[1]).join(', ');
     const bits=t=>[el('b','',t.h),...t.r.map(([c,v,n,k])=>{const s=el('span');if(c){const m=el('i',k||'');m.style.background=c;s.append(m)}s.append(el('strong','',v),document.createTextNode(' '+n));return s})];
     const line=i=>{const t=i<0?o.rest:o.tip(i);rd.replaceChildren(...bits(t));return words(t)};
-    /* room for the longest reading is kept from the start, so the picture never moves under a finger: every reading is laid out once, unseen, and the tallest counts; where there are a thousand, only those a page names (longest: their numbers) */
-    keep=()=>{[0,1,2].forEach(k=>rd.style.removeProperty('--w'+k));const all=el('div','rd-all');all.setAttribute('aria-hidden','true');const lay=t=>{const q=el('p','rd num');q.append(...bits(t));all.append(q)};if(o.longest)[...(o.rest?[o.rest]:[]),...o.longest.map(o.tip)].forEach(lay);else for(let i=o.rest?-1:0;i<o.n;i++)lay(i<0?o.rest:o.tip(i));(o.also||[]).forEach(lay);host.append(all);
-      const cs=getComputedStyle(rd);all.style.inlineSize=rd.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+'px';
-      const col=[0,0,0];all.childNodes.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
-      col.forEach((v,k)=>[all,rd].forEach(e=>e.style.setProperty('--w'+k,Math.min(v,all.clientWidth)+'px')));
-      let h=0;all.childNodes.forEach(q=>h=Math.max(h,q.getBoundingClientRect().height));all.remove();rd.style.minBlockSize=Math.ceil(h+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px'};
+    /* room for the longest reading is kept from the start, so the picture never moves under a finger: the readings are laid out once, unseen, and the tallest counts. Only those that can be it: all figures are equally wide (.num), so of the readings that differ only in their figures one stands for all; and of many words for one place only the widest count, or may need a second line. Their widths are asked of the letters, with 4 px to spare for what a drawn word and a measured one differ by (1.1 px at most, over 15,000 words of these pages). A few instead of thousands; the room is the same */
+    const same=x=>String(x).replace(/\d/g,'0'),few=(w,font)=>{const S=[new Map,new Map,new Map],H=new Map,out=new Set,P=q=>(q[0]?'i'+(q[3]||''):'')+'|'+same(q[1])+'|'+same(q[2]);
+      const take=t=>{t.r.slice(0,3).forEach((q,j)=>{const k=P(q);if(!S[j].has(k))S[j].set(k,t)});const n=t.r.length,k=[same(t.h),...t.r.slice(3).map(P)].join('|');if(!H.has(n))H.set(n,new Map);if(!H.get(n).has(k))H.get(n).set(k,t)};
+      if(o.rest)take(o.rest);for(let i=0;i<o.n;i++)take(o.tip(i));(o.also||[]).forEach(take);
+      const wide=(f,x)=>{x=same(x);const{F,W,cx}=font(),k=f+x;let v=W.get(k);if(v==null){if(cx.now!==F[f][0])cx.font=cx.now=F[f][0];W.set(k,v=cx.measureText(x).width+(x.split('0').length-1)*F[f][1])}return v},span=q=>wide(1,q[1])+wide(2,q[2]),mark=q=>q[0]?'i'+(q[3]||''):'';
+      /* a column is as wide as its widest word, at most the line */
+      S.forEach((m,j)=>{const G=new Map;m.forEach(t=>{const k=mark(t.r[j]);G.has(k)?G.get(k).push(t):G.set(k,[t])});G.forEach(a=>{if(a.length>3&&w>60){const W=a.map(t=>span(t.r[j])),x=Math.max(...W);a=x-4>w?[a[W.indexOf(x)]]:a.filter((_,i)=>W[i]>=Math.min(x,w)-4)}a.forEach(t=>out.add(t))})});
+      /* the height: the first three words of a reading have one width in all of them; so its head (its width, or its number of lines: at least, at most) and what comes after those three decide. A reading is left out when another one is as high for certain */
+      const rows=(x,r,lw)=>{let n=1,l='';for(const q of x.split(r)){if(l&&wide(0,(l+q).trimEnd())>lw){n++;l=q}else l+=q}return n};
+      for(const m of H.values()){let a=[...m.values()];if(a.length>60&&w>60&&!a[0].r[3]){/* hundreds of names: a rough width first, the sum of the letters */const R=a.map(t=>{let v=0;for(const c of same(t.h))v+=wide(0,c);return v}),x=Math.max(...R);a=a.filter((_,i)=>R[i]>Math.min(x,w)*.92-8)}if(a.length>3&&w>60){const front=[];a=a.map(t=>{const h=same(t.h),v=wide(0,h),far=v>w-4;return{t,v,lo:far?rows(h,/(?<=[^\p{L}\p{N}])/u,w+4):1,hi:far?rows(h,/(?<= )/,w-4):1,r:t.r.slice(3).map(q=>[P(q),span(q)+(q[0]?20:0),mark(q)])}}).sort((p,q)=>q.lo-p.lo||q.r.reduce((x,y)=>x+y[1],q.v)-p.r.reduce((x,y)=>x+y[1],p.v)).filter(e=>{if(front.some(q=>(q.lo>1?q.lo>=e.hi:e.hi<2&&q.v-4>e.v)&&q.r.every((v,i)=>v[0]===e.r[i][0]||v[1]-(v[2]===e.r[i][2]?4:24)>e.r[i][1])))return false;front.push(e);return true}).map(e=>e.t)}a.forEach(t=>out.add(t))}
+      return[...out]};
+    /* m: the width and the edges of the line, read before anything is changed (read). Gives back what is to be written: the room itself */
+    keep=m=>{const all=el('div','rd-all');all.setAttribute('aria-hidden','true');all.style.cssText=`inline-size:${m.rw}px;contain:strict`;host.append(all);
+      const set=few(m.rw,()=>{const k=m.fs+document.fonts.status;if(!LETTERS[k]){const q=el('p','rd num'),o='0'.repeat(20),e=el('span'),t=el('strong','',o),b=el('b','',o);e.append(t,document.createTextNode(o));q.append(b,e);all.append(q);const cx=document.createElement('canvas').getContext('2d'),r=document.createRange(),F=[[b,b.firstChild],[t,t.firstChild],[e,e.lastChild]].map(([x,n])=>{const c=getComputedStyle(x),v=cx.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;r.selectNodeContents(n);return[v,r.getBoundingClientRect().width/20-cx.measureText('0').width]});q.remove();LETTERS[k]={F,cx,W:new Map}}return LETTERS[k]});
+      all.append(...set.map(t=>{const q=el('p','rd num');q.append(...bits(t));return q}));
+      const col=[0,0,0],Q=[...all.children],cw=all.clientWidth;Q.forEach(q=>[...q.children].filter(e=>e.tagName==='SPAN').forEach((e,k)=>col[k]=Math.max(col[k],Math.ceil(e.getBoundingClientRect().width))));
+      const V=col.map(v=>Math.min(v,cw)+'px');V.forEach((v,k)=>all.style.setProperty('--w'+k,v));
+      let h=0;Q.forEach(q=>h=Math.max(h,q.getBoundingClientRect().height));all.remove();
+      return()=>{V.forEach((v,k)=>rd.style.setProperty('--w'+k,v));rd.style.minBlockSize=Math.ceil(h+m.pb)+'px'}};
     const home=o.rest?-1:o.n-1;
     rng=el('input','scrub');Object.assign(rng,{type:'range',min:0,max:o.n-1,step:1,value:o.rest?0:o.n-1});rng.setAttribute('aria-label',o.read||'Read the chart point by point');box.append(rng);
-    const show=i=>{i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
-    const at=e=>{const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
+    const show=i=>{if(!drawn)QUEUE.now(host);i=Math.max(0,Math.min(o.n-1,i));rng.value=i;rng.setAttribute('aria-valuetext',line(i));const cur=svg.querySelector('.cur');if(cur)cur.innerHTML=g.cur(i);box.classList.add('live')};
+    const at=e=>{if(!drawn)QUEUE.now(host);const r=rng.getBoundingClientRect();if(!o.near)return Math.round((e.clientX-r.left)/r.width*(o.n-1));
       const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,R=[...new Set(g.pts.map(p=>Math.round(p[1])))].sort((a,b)=>a-b),k=R.every((v,i)=>!i||v-R[i-1]>19)?1e-6:1;/* rows under one another: the height says which, sideways only parts the marks of one row */let m=0,d=1e9;g.pts.forEach((p,i)=>{const q=k*(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;m=i}});return m%o.n};
     rng.addEventListener('pointermove',e=>show(at(e)));rng.addEventListener('pointerdown',e=>{const i=at(e);show(i);if(o.near)requestAnimationFrame(()=>show(i))});
     rng.addEventListener('input',e=>{if(!(o.near&&rng.matches(':active')))show(+rng.value)});rng.addEventListener('focus',()=>{if(rng.matches(':focus-visible'))show(+rng.value)});
@@ -66,11 +122,17 @@ function frame(host,o){
     rng.addEventListener('keydown',e=>{if(e.key==='Escape')off()});
     rng.setAttribute('aria-valuetext',line(home));
   }
-  paint();keep?.();if(keep&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>host.contains(rd)&&keep());let last=box.clientWidth;
+  /* what is asked of the page before it is changed */
+  const read=()=>{const w=Math.floor(box.clientWidth);if(!rd)return{w};const c=getComputedStyle(rd),n=k=>parseFloat(c[k]);return{w,fs:c.fontSize,rw:rd.getBoundingClientRect().width-n('paddingLeft')-n('paddingRight'),pb:n('paddingTop')+n('paddingBottom')}};
   if(host._ro)host._ro.disconnect();
-  host._ro=new ResizeObserver(()=>{if(box.clientWidth!==last){last=box.clientWidth;box.classList.remove('live');paint();keep?.()}});host._ro.observe(box);
-  host._paint=paint;
-  under(host,o);
+  host._ro=new ResizeObserver(()=>{if(box.clientWidth!==last){last=box.clientWidth;box.classList.remove('live');const m=read(),k=keep?.(m);paint(m.w);k?.()}});
+  host._paint=()=>drawn?paint():QUEUE.now(host);
+  under(host,o);const said=()=>o.how?howto(o.how):o.cap?capt(o.cap):'',was=said();
+  QUEUE.add(host,m=>{drawn=true;last=m.w;const k=keep?.(m);return()=>{paint(m.w);k?.();host._ro.observe(box);
+    /* words that follow the drawing (a scale chosen while drawing) */
+    const now=said();if(now!==was){const p=host.querySelector(':scope>.under>.read');if(p)p.outerHTML=now}
+    /* the letters came later: the room is measured once more, with them */
+    if(keep)QUEUE.letters(host,m=>host.contains(rd)?keep(m):null,()=>host.contains(rd)&&read())}},read);
 }
 let uid=0;
 function under(host,o){
@@ -139,7 +201,7 @@ function header(){
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}
-  fit();new ResizeObserver(fit).observe(hdr);document.fonts.ready.then(()=>{hw=0;fit()});
+  QUEUE.do(hdr,()=>{fit();new ResizeObserver(fit).observe(hdr)});document.fonts.ready.then(()=>{hw=0;fit()});
 }
 /* ---------- folds ----------
    what is folded on the phone stands open on a larger screen; there its heading replaces the line to tap.
@@ -160,8 +222,8 @@ const change=(fn,say)=>{const run=()=>{still(fn);$('#say').textContent=say};if(d
 /* ---------- slim bar ----------
    phone: the choice leaves with the page and comes back, as a slim bar, as soon as the reader scrolls up */
 function slimBar(){
-  const hdr=$('#bar');let lastY=scrollY,ran=0;
-  addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
+  const hdr=$('#bar');let lastY=null,ran=0;QUEUE.do(hdr,()=>{lastY??=scrollY});
+  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y);if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
 }
 /* ---------- Back ----------
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
