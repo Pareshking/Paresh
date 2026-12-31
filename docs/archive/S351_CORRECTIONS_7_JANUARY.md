@@ -26,5 +26,12 @@ Every one approved by the user (dates below). Words and labels only: no rank, re
 | 20 | Watchlist | "Fails a filter: not bought; a holding is sold" | "Not bought; a holding is sold only past one of the three lines" | 30 Dec |
 | 21 (S380) | Backtest | "What was tested" and the note under a run by the old rule name two ways of selling: the average and the place (`backtest_view.tested_items`, `live_rule_note`) | All three: also more than 20% below the one-year high, which every run applies (`backtest_export.py:195`) | 30 Dec ("yes, correct the Backtest line on 7 January with the others") |
 
+**Two more, found on 31 December, worded and waiting for the user's yes on 7 January:**
+
+| # | Page | Today | Proposed | Why |
+|---|---|---|---|---|
+| 22 (S384) | Actions, first line, on the evening of the check and until the close of the fill | "2 sells and 2 buys at the 30 Dec check, **filled on** 31 Dec." | "2 sells and 2 buys at the 30 Dec check; **they fill at the 31 Dec close.**" After that close, once the prices are in: "filled at the 31 Dec close." | Reads as done a day before the trades. The Dashboard has said "they fill at" since S284 (`dashboard_home_view.py:550`); the same words, one function (`actions_page.title`) |
+| 23 (S382) | Market, two parts | "20 new 52W highs, 103 lows" in one, "21 and 107" in the other, same evening | One count for the year: a share counts once it has most of a year of prices (`market_questions._hl_flags`). For the shorter windows (52 and 126 days) the second part keeps its own count | A share listed three months ago has no one-year high. The second part (`compute_hl_timeseries`) counts it |
+
 Where each was found: 1 to 8 [comparison of the 39 items](S350_PANEL_2026-12-28/comparison_39_items.md); 9 to 13 [Indices and Sectors](S353_PAGES/ix_sec_5_table.md); 14 to 16 [stock page](S353_PAGES/stock_5_table.md); 17 [Screener](S353_PAGES/screener_5_table.md); 18 to 20 [four small pages](S353_PAGES/four_pages_5_table.md).
 To look at the same day: why Data dates the lists 29 December and Configuration 30 December, 03:15.
