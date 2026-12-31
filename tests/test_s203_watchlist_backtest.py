@@ -856,3 +856,10 @@ def test_bt_dep_from_2012_column():
 def test_bt_dep_no_from_2012_column_before_the_weekly_run_stores_it():
     doc = html_of(bv.section_depends(_f(reference=_ref())))
     assert "From 1 Mar 2012" not in doc and "From Mar 2012" not in doc
+
+
+def test_a_missing_board_meeting_file_is_said_not_read_as_none_announced():
+    """S351 row 7."""
+    said = wl.fill_heading([], FILL, board_missing=True)
+    assert said.startswith("NSE’s board-meeting file is missing, so board meetings are not checked. No ex-date is ")
+    assert "No board meeting" not in said

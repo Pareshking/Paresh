@@ -72,12 +72,15 @@ def _market_on(market: pd.Series, day: pd.Timestamp) -> float | None:
 
 def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Timestamp]],
              prices: pd.DataFrame, market: pd.Series,
-             fallback: pd.DataFrame | None = None) -> SwapEvidence | None:
+             fallback: pd.DataFrame | None = None,
+             rebuys: list[tuple[str, pd.Timestamp]] | None = None) -> SwapEvidence | None:
     """`buys`: (symbol, fill date) for every rebalance buy; `sells`: (symbol, exit date) for every closed trade.
 
     `fallback`: closes for names `prices` lacks (a stock that has since left the list; the record values it
     from data/former_member_prices.parquet). A traded name with a price in neither is listed in `unpriced`,
-    never dropped silently (JBCHEPHARM, S193 B)."""
+    never dropped silently (JBCHEPHARM, S193 B).
+
+    `rebuys`: where "bought back within two months" is looked for, when `buys` is only a part of them."""
     market = pd.to_numeric(market, errors="coerce").dropna().sort_index()
     px = prices.sort_index()
     extra = fallback.sort_index() if fallback is not None and not fallback.empty else None
@@ -119,7 +122,7 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
         return None
     b3, s3 = run(buys, QUARTER), run(sells, QUARTER)
     rebought = sum(1 for s, d in sells
-                   if any(bs == s and d < bd <= d + pd.Timedelta(days=65) for bs, bd in buys))
+                   if any(bs == s and d < bd <= d + pd.Timedelta(days=65) for bs, bd in (buys if rebuys is None else rebuys)))
     dates = [d for _, d in buys] + [d for _, d in sells]
     return SwapEvidence(len(b1), len(s1), float(np.mean(b1)) * 100, float(np.mean(s1)) * 100,
                         float(np.mean(b3)) * 100 if b3 else None, float(np.mean(s3)) * 100 if s3 else None,
@@ -127,8 +130,7 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
                         tuple(sorted(unmeasured_3m)))
 
 
-def from_record(history: dict, prices: pd.DataFrame, market: pd.Series,
-                fallback: pd.DataFrame | None = None) -> SwapEvidence | None:
+def _trades(history: dict) -> tuple[list, list] | None:
     """The buys from the record's rebalance lines, the sells from its closed trades."""
     tb, trades = history.get("tradebook"), history.get("trades")
     if not isinstance(tb, pd.DataFrame) or not isinstance(trades, pd.DataFrame) or tb.empty or trades.empty:
@@ -139,4 +141,39 @@ def from_record(history: dict, prices: pd.DataFrame, market: pd.Series,
     closed = trades[trades["Status"].astype(str) != "Open"]
     out = pd.to_datetime(closed["Exit Date"], errors="coerce", format="mixed")
     sells = [(str(s), d) for s, d in zip(closed["Symbol"], out) if pd.notna(d)]
-    return evidence(buys, sells, prices, market, fallback)
+    return buys, sells
+
+
+def from_record(history: dict, prices: pd.DataFrame, market: pd.Series,
+                fallback: pd.DataFrame | None = None) -> SwapEvidence | None:
+    """Every buy and every sale of the record in one figure."""
+    got = _trades(history)
+    return None if got is None else evidence(*got, prices, market, fallback)
+
+
+WORKED, LIVE = "Worked out later", "Live"
+
+
+def by_part(history: dict, ledger_months: dict, prices: pd.DataFrame, market: pd.Series,
+            fallback: pd.DataFrame | None = None) -> list[tuple[str, SwapEvidence]]:
+    """The record's swaps, worked-out months and live months apart, and the first list's purchases left out:
+    they replaced nothing (S351 row 8). Live from the first month the ledger recorded as it closed (an `origin`
+    other than "backfill"); with no such month yet, after the last worked-out one."""
+    got = _trades(history)
+    if got is None or not got[0]:
+        return []
+    buys, sells = got
+    first = min(d for _, d in buys)
+    swaps = [(s, d) for s, d in buys if d > first]
+    months = ledger_months or {}
+    recorded = [pd.Period(k, "M") for k, v in months.items() if (v or {}).get("origin") != "backfill"]
+    worked = [pd.Period(k, "M") for k, v in months.items() if (v or {}).get("origin") == "backfill"]
+    live_from = (min(recorded).start_time if recorded else
+                 (max(worked) + 1).start_time if worked else first)
+    out = []
+    for name, part in ((WORKED, lambda d: d < live_from), (LIVE, lambda d: d >= live_from)):
+        ev = evidence([x for x in swaps if part(x[1])], [x for x in sells if part(x[1])], prices, market, fallback,
+                      rebuys=buys)
+        if ev is not None:
+            out.append((name, ev))
+    return out

@@ -326,7 +326,7 @@ def _fill_section(matched: pd.DataFrame, plan, listed=()) -> None:
     from the day after the data to the fill, in Actions' own words for its limits. A listed
     holding the ranking leaves out is checked too: it is sold at the fill (S309 L14)."""
     from src.engine import results_calendar as rc
-    from src.ui.views.actions_page import events_before_fill
+    from src.ui.views.actions_page import board_file_missing, events_before_fill
     ranked = matched["Symbol"].astype(str).tolist()
     syms = ranked + [str(s) for s in listed if str(s) in plan.sells and str(s) not in ranked]
     if not syms:
@@ -341,7 +341,7 @@ def _fill_section(matched: pd.DataFrame, plan, listed=()) -> None:
     rep = rc.for_book(cal, ranked, [], plan.as_of + pd.Timedelta(days=1)) if cal is not None and ranked else None
     past = wl.reported_sentence(rep.reported if rep is not None else None, len(ranked))
     emit(['<section class="dh-sec">', kit.kick("Before the fill"),
-           f'<h2 class="dh-h2">{e(wl.fill_heading(events, plan.fill))}</h2>',
+           f'<h2 class="dh-h2">{e(wl.fill_heading(events, plan.fill, board_missing=board_file_missing()))}</h2>',
            f'<ul class="wl-list">{items}</ul>' if items else "",
            f'<p class="dh-note">{e((past + " ") if past else "")}{e(note)}</p>', "</section>"])
 
