@@ -22,12 +22,12 @@ Made after this trial and answering most of its "not tried": `src/newlook/`, `st
 
 The 270 px at 390 do not occur in the frame: no element of the Dashboard stands elsewhere than in the drawing (3,900 compared). Their cause was not looked for.
 
-The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)); [3, Watchlist, Guide and Data](step_3_small_pages.md); [4a, the engine of a reader's own test](step_4a_backtest_engine.md); [4b, Backtest](step_4b_backtest_page.md);
+The steps: [1, the frame](step_1_frame.md); [2, the Dashboard with its real figures](step_2_dashboard.md) ([its task](step_2_brief.md)); [3, Watchlist, Guide and Data](step_3_small_pages.md); [4a, the engine of a reader's own test](step_4a_backtest_engine.md); [4b, Backtest](step_4b_backtest_page.md); [4c, its third round, with today's Configuration item by item](step_4c_backtest_third_round.md);
 [5, Portfolio and Actions](step_5_portfolio_actions.md); [6, Market, Indices and Sectors](step_6_market_indices_sectors.md); [7, the site's own checks learn the new pages](step_7_checks.md), with the faults they found; [8, those faults mended](step_8_mends.md). Left on 31 December: the Screener and the stock page.
 
 ## The Backtest engine, kept here until January (31 December 2026)
 
-`backtest_page_and_engine_31_dec.patch.gz` holds the engine of a reader's own test, the new Backtest page, their scripts and tests (26 files, against branch `s388-book` as merged here), made on top of
+`backtest_page_and_engine_31_dec.patch.gz` holds the engine of a reader's own test, the new Backtest page, their scripts and tests (34 files, against branch `s388-book` as merged here), made on top of
 `claude/vibrant-shannon-i0iq0d` (349fdb7e). It goes to `main` with part 5 of that branch's merge plan, after the read of 5 January. Reports: `step_4a_backtest_engine.md`, `step_4b_backtest_page.md`.
 **Two programs for now:** the record and today's page keep `run_backtest`; the new page's own test has `src/engine/owntest/`. With waiting off both give the same result to 11 places, held by a test. One
 program again when the record too waits on locked shares (S390, after 10 January).
