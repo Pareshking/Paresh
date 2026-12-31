@@ -1,0 +1,85 @@
+"""How the new pages name a company, a sector and a size of company. One place, so every page says the same."""
+from __future__ import annotations
+
+import re
+
+# Names the exchange prints in capitals, abbreviates or keeps after a change; every other name is the exchange's own without "Ltd."
+NAMES = {
+    "SIGMAADV": "Sigma Advanced Systems", "SBC": "SBC Exports", "GCSL": "Gretex Corporate Services", "SHUKRAMED": "Shukra Medtech",
+    "AEROPLANE": "Amir Chand Jagdish Kumar Exports", "KABRAEXTRU": "Kabra Extrusion", "ALIVUS": "Alivus Life Sciences",
+    "HMAAGRO": "HMA Agro Industries", "SPECTRUM": "Spectrum Electrical Industries", "RATNAVEER": "Ratnaveer Precision Engineering",
+    "WELSPUNLIV": "Welspun Living", "SONACOMS": "Sona BLW Precision Forgings", "THELEELA": "Leela Palaces Hotels & Resorts",
+    "MBAPL": "Madhya Bharat Agro Products", "ABDL": "Allied Blenders and Distillers", "TFCILTD": "Tourism Finance Corporation of India",
+    "PVRINOX": "PVR Inox", "ORIENTHOT": "Oriental Hotels", "RPEL": "Raghav Productivity Enhancers",
+    "SETL": "Standard Engineering Technology",
+}
+# Short names a reader knows better than the first word of the full one.
+SHORT = {
+    "DIVISLAB": "Divi\u2019s", "SONACOMS": "Sona BLW", "THELEELA": "Leela", "SHYAMMETL": "Shyam Metalics", "SSWL": "Steel Strips",
+    "SETL": "Standard Eng.", "PVRINOX": "PVR Inox", "HDFCBANK": "HDFC Bank", "HDFCLIFE": "HDFC Life", "HDFCAMC": "HDFC AMC",
+    "ICICIBANK": "ICICI Bank", "ICICIGI": "ICICI Lombard", "ICICIPRULI": "ICICI Pru Life", "SBIN": "SBI", "SBILIFE": "SBI Life",
+    "SBICARD": "SBI Cards", "WELSPUNLIV": "Welspun", "PGIL": "Pearl Global", "KPL": "Kwality Pharma", "AEROPLANE": "Amir Chand",
+    "ORIENTHOT": "Oriental Hotels", "ANANDRATHI": "Anand Rathi", "NITINSPIN": "Nitin Spinners", "M&M": "Mahindra", "LT": "L&T", "BAJAJ-AUTO": "Bajaj Auto", "LICI": "LIC", "INFY": "Infosys", "ITC": "ITC",
+}
+# NSE's 22 sectors in the short names every page uses.
+SECTORS = {
+    "Healthcare": "Healthcare", "Automobile and Auto Components": "Automobiles", "Consumer Services": "Consumer services",
+    "Realty": "Property", "Textiles": "Textiles", "Oil Gas & Consumable Fuels": "Oil and gas", "Services": "Services",
+    "Information Technology": "Technology", "Fast Moving Consumer Goods": "Everyday goods", "Consumer Durables": "Household goods",
+    "Financial Services": "Finance", "Capital Goods": "Capital goods", "Chemicals": "Chemicals", "Telecommunication": "Telecom",
+    "Power": "Power", "Metals & Mining": "Metals and mining", "Construction Materials": "Building materials",
+    "Construction": "Construction", "Media Entertainment & Publication": "Media", "Forest Materials": "Forest products",
+    "Diversified": "Diversified", "Utilities": "Utilities",
+}
+# First words too common to stand alone, whether or not another company of the lists begins with them.
+COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "general", "standard", "united", "allied", "steel",
+          "tourism", "life", "global", "first", "asian", "bombay", "tata", "bajaj", "adani", "jk", "gujarat", "madhya", "anand", "bliss"}
+LONGEST = 16
+SMALL = {"and", "of", "the", "for", "in", "&"}
+
+
+def _calm(name: str) -> str:
+    """A name printed all in capitals in ordinary letters; words of three letters or fewer and words without a vowel stay as they
+    are, they are initials ("KRN", "TVS")."""
+    if name != name.upper() or not re.search(r"[A-Z]{5}", name):
+        return name
+    words = name.split()
+    return " ".join(w.lower() if i and w.lower() in SMALL else w if len(w) <= 3 or not re.search("[AEIOUY]", w) else w.capitalize()
+                    for i, w in enumerate(words))
+
+
+def full(symbol: str, name) -> str:
+    """The company's name without "Ltd.", with a typographic apostrophe; its code when no name is held."""
+    if symbol in NAMES:
+        return NAMES[symbol]
+    text = "" if name is None or name != name else str(name).strip()
+    return _calm(re.sub(r",?\s+(Ltd\.?|Limited)$", "", text, flags=re.I)).replace("'", "\u2019") or symbol
+
+
+def shorts(names: dict[str, str]) -> dict[str, str]:
+    """{symbol: a short name for a picture}: the first words of the full name that no other company in `names` begins with, two at
+    least when the first is a common one, never cut inside a word; the exchange's code when that is too long."""
+    words = {s: n.split() for s, n in names.items()}
+    begins: dict[str, int] = {}
+    for w in words.values():
+        for n in range(1, len(w) + 1):
+            key = " ".join(w[:n]).lower()
+            begins[key] = begins.get(key, 0) + 1
+    out = {}
+    for s, w in words.items():
+        if s in SHORT:
+            out[s] = SHORT[s]
+            continue
+        n = 1 if len(w) == 1 or (w[0].lower() not in COMMON and len(w[0]) > 3) else 2
+        while n < len(w) and (w[n - 1].lower() in SMALL or begins[" ".join(w[:n]).lower()] > 1):
+            n += 1
+        out[s] = " ".join(w[:n]).rstrip(",")
+        if len(out[s]) > LONGEST:      # still too long for a picture: the exchange's code, which is one word and unique
+            out[s] = s.capitalize() if len(s) > 4 else s
+    return out
+
+
+def sector(nse) -> str:
+    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name."""
+    text = "" if nse is None or nse != nse else str(nse).strip()
+    return SECTORS.get(text, text or "Not given")
