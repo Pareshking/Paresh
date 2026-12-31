@@ -2,7 +2,7 @@ const NB='\u00a0',R='\u20B9',CRO=NB+'Cr';
 /* other income: dots, never stripes; stripes mean "worked out afterwards" on this site */
 const HAT='radial-gradient(circle at 50% 50%,var(--ink) 0 1.15px,transparent 1.5px) 0 0/4.5px 4.5px';
 /* everything of one share, made by src/newlook/figures/stock.py: DATA what is drawn, W its sentences, HUNDRED where each \u20B9100 of its sales goes (running costs, wear and
-   interest, tax, what its business keeps; beside them other income), PAID what is paid for a year's profit then and now, MONEY what came in and went out (not held yet),
+   interest, tax, what its business keeps; beside them other income), PAID what is paid for a year's profit then and now, MONEY what came in and went out,
    MIDDLE the middle company of its sector, RULES the lines of the rule, META the days and lists */
 const co=FIGURES.co,known=!!FIGURES.DATA,{DATA={},W={},HUNDRED={},PAID={},MONEY={},MIDDLE={},RULES={},META={}}=FIGURES;
 /* whole rupees that add up to 100: wear and interest, tax and what is kept are each rounded for themselves, so the picture says what the words say; the running costs, the largest part, take what the rounding leaves */
