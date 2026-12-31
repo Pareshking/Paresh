@@ -1,6 +1,6 @@
 # Backtest, step 6: notes (31 December 2026)
 
-Build: `cd src && node build.js`. Data: `below.py`, `days5.py`, then `data.py` (from `bt_statistician`, step 2 data, `new_figures.json`; Python of `scratchpad/venv`), names: `check_names.py`. Check: `node dump.js && python3 check_figures.py`; `spoil.py` checks the check; `other.py` shows the page on six other states of the data.
+Build: `cd src && node build.js`. Data: `below.py`, `days5.py`, `vote.py`, then `data.py` (from `bt_statistician`, step 2 data, `new_figures.json`; Python of `scratchpad/venv`), names: `check_names.py`. Check: `node dump.js && python3 check_figures.py`; `spoil.py` checks the check; `other.py` shows the page on six other states of the data.
 
 ## Third repair, 31 December, after the four experts (report: `s371/round/backtest_experts_done.md`)
 Rows B1 to B21 of `backtest_decisions.md` C, with the sentences of `backtest_statistician_3.md`. New files: `below.py` -> `below.json` (how far below its high a share stood when the 20% line sold it; needs the session's price files and pyarrow), `days5.py` -> `days5.json` (five buying days of the last three years, a fresh start after all tax; from the statistician's engine run). Run both before `data.py`. `first.js`: where the first screen ends, two builds side by side. `see.js`: pictures of every changed place.
@@ -9,6 +9,9 @@ Rows B1 to B21 of `backtest_decisions.md` C, with the sentences of `backtest_sta
 - **First screen on the phone:** the line for five buying days needs one line, so the falls over half stand in one line there and leave out "58 months" (it stands at the falls).
 - `R.old.wider`: the older rule on the list of 750 (Portfolio). It bought a trading day later there and went back to equal parts every month; on our day it lost 24.2% in 2025, not 27.9.
 - `spoil.py` now deletes the old reading first: a copy of the page that breaks no longer passes for one without a fault.
+
+## The vote's five lines, 31 December (report: `s371/round/backtest_vote_drawn.md`; the page before them: `tmp/before_vote/`)
+All folded, no new box: T1 `lock-0` (f-lock), T2 `groups-0` (f-groups), T3 `yard-2` (f-yard), T4 `alarm` (f-halves, both sets of rules, each with its own dates), T5 `tries-2` (f-tries). Figures: `vote.py` -> `vote.json` (prices traded, the engine's months, the 2,003 sets of 24 December), run before `data.py`; `check_figures.py` counts them again. Not drawn: T6 and T8 (the owner), T7 stays, T9 out. `voted.js`: pictures of the five and the page's length.
 
 ## Repaired on 30 December, evening (papers: `s371/round/backtest_repaired.md`)
 **A figure of one set of rules cannot stand under the other.** `facts.py` works out every figure of ONE set; `data.py` calls it twice (`R.jan`, `R.old`). On the page `G` is the chosen set, `F` the index and what holds for both, `J` what is counted only for January. `only()` prints `J` only inside a part marked `data-only="jan"`, and `say()` writes "Rules from January 2027" on every such part (15) when the other set is chosen. `recount.py` is a second count from the raw runs, without `facts.py`: for January it gives the approved figures, for the old rules it is the judge in `check_figures.py`.
@@ -42,7 +45,15 @@ average winner +51%, loser -14%; most wrong and most right (one month after the 
 679 codes. The name is the one in force when the share was last held. The 84 codes that stood bare have names now, from two more files of the repository: `data/reference/historical_industries.csv` and `nse_index_rebuild/pre2010/names.csv` (`check_names.py` compares). Left as a bare code: 0. 31 names read like their code because the company is called so: ACC, BEML, BPL, BSE, CEAT, CESC, CMC, EPL, FDC, GAIL, GHCL, GTL, HFCL, IBP, ICICI, ICRA, IDFC, ITC, KCP, KRBL, KSB, LMW, LTM, MRF, NCC, NHPC, NMDC, NTPC, SRF, UFLEX, UPL.
 
 ## Checks, 31 December, last build
-Figures 24,711 compared, 0 not as approved; 27 changed values and 4 faults in the words planted, all found; January's facts under the old rules: found in 24 sentences and 52 pictures; a part without its mark: found (`spoil.py`) · nothing moves: 219 states at 320, 360, 390, 430, 768, 1024, 1280, 1440 (`still.js`) · empty stretch at the same widths (`holes.js`) · nothing too wide, cut or overlapping, both sets, folds closed and open, by night at 390 and 1280 (`look.js`; it names three words of the sentence as small: their touch area is larger, see below), and in 125 states at 320, 390, 768, 1280 (`looks.js`) · contrast 0 (`contrast.js`, `contrast.py`; the four words of the foot bar at 390 by day are read while it changes ground) · jump 0 · press 35 and 33, moved 0 · theme 0 faults · Back 2 of 2 · held day, keys, files (`hold.js`). Computer 12.2 screens.
+Last build (md5 517973c3; five voted lines in it; the page before them: `tmp/before_vote/`).
+- Figures: `check_figures.py` 25,422 compared, 0 not as approved. `spoil.py`: 55 of 55 values found when spoilt; January's facts under December's rules found (25 sentences, 52 pictures); a part without its mark found; 10 of 10 planted word faults found. `other.py`: other data (one share more, rule behind the index, a month later): every sentence still true, 165 of 165 changes answer. The other four copies were read on the build before the vote, not again.
+- Looks: `look.js` at 320, 360, 390, 430, 768, 1024, 1280, 1440, both rules, folds closed and open: 0, except the three words of the sentence named under "Not finished". `jump`: 42 charts, 22,971 readings, 0 move. `press`: 35 at 390 and 33 at 1280, 0 move. `still.js`: 219 states at 390 and 1280, 0 move. Back: 2 of 2. `hold.js`: keys and file right. `theme_check`: 0 faults.
+- Contrast at 390 and 1280, light and dark, both rules: 0 words too weak. The check names four words of the foot bar at 390 in light: false alarm, it notes the words' colour over a light part and the ground over the dark one; looked at in both places, the bar changes both together.
+- `looks.js`: 125 states at 390 and 1280, 0 faulty. `holes.js`: 215 states at 320, 390 and 1280, no empty stretch over 120 px.
+- On the build before the vote only: `looks.js` at 320 and 768, `still.js` and `holes.js` at the other widths, night at `look.js`.
+
+## After three new readers, 31 December
+Five sentences reworded (page before: `tmp/before_readers/`; list: `s371/round/backtest_vote_drawn.md`, last table). Build md5 75add0b6. `check_figures.py` 25,432 compared, 0 wrong; `spoil.py` 55 of 55 values, 16 of 16 word faults; `other.py` third and behind read; `look.js` 320, 390, 1280 nothing new; jump and press at 390: 0 move. The other checks above were not run again. `same30` left the data: no sentence reads it any more. `readers.js` draws the five places.
 
 ## Not finished
 - The words inside the sentence are 24 to 35 px high; their touch area is 48 px and more.

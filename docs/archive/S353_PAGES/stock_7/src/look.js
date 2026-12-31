@@ -1,4 +1,0 @@
-// node look.js out  "q|width|sel to press;sel|sel to picture" ... : pieces under each other
-const {chromium}=require('playwright');(async()=>{const [,,out,...a]=process.argv,b=await chromium.launch();let k=0;for(const s of a){const [q,W,press,sel,dark]=s.split('|'),w=+W,c=await b.newContext({viewport:{width:w,height:w<600?844:900},isMobile:w<600,hasTouch:w<600,deviceScaleFactor:w<600?1.5:1,reducedMotion:'reduce',colorScheme:dark?'dark':'light'}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',s,e.message));
-await p.goto('file://'+__dirname+'/../stock.html?'+q);await p.evaluate(()=>document.fonts.ready);await p.addStyleTag({content:'.stops{display:none!important}.bar{position:static!important}'});for(const x of press.split(';').filter(Boolean)){await p.evaluate(x=>document.querySelector(x).click(),x);await p.waitForTimeout(150)}
-await p.locator(sel).first().screenshot({path:`${out}_${k++}.png`});await c.close()}await b.close()})();

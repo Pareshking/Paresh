@@ -199,5 +199,41 @@ def pack2(v):
     lo,hi=np.nanmin(v),np.nanmax(v);k=(hi-lo) or 1
     return [r(lo,2),r(hi,2),''.join('  ' if x!=x else AB[(q:=round((x-lo)/k*8099))//90]+AB[q%90] for x in v)]
 out['file']=dict(weeks=[iso(min(d,NOW)) for d in wkf.index],ix=[[G['name'].get(k,k)]+pack2(wkf[k].to_numpy()) for k in keep])
+# ---- the vote of 31 December ----
+# what a middle company costs (V2; the statistician's rule, one count for the site): value of today in times of the last four quarters' profit without other income, lenders as filed, a loss counts as the dearest; and all together by the same count
+SQ=pd.read_csv('/home/user/Paresh/data/reference/screener_quarters.csv',low_memory=False).sort_values('fetched').drop_duplicates(['symbol','quarter_end','basis'],keep='last')
+SQ['core']=SQ.net_profit-SQ.other_income.fillna(0)*(1-SQ.tax_pct.clip(0,60).fillna(25)/100);_q4=sorted(SQ.quarter_end.unique())[-4:]
+def four(col_):
+    o=None
+    for b in('consolidated','standalone'):
+        v=SQ[SQ.basis==b].pivot(index='symbol',columns='quarter_end',values=col_).reindex(columns=_q4).sum(axis=1,min_count=4);o=v if o is None else o.combine_first(v)
+    return o
+_a,_c=four('net_profit'),four('core');_p=_c.where(CL.reindex(_a.index)!='Financial Services',_a)
+CP=pd.read_csv(D+'lists/market_caps.csv').drop_duplicates('Symbol').set_index('Symbol');assert str(CP.AsOf.max())==iso(NOW);CP=CP.MarketCap/1e7
+def members(k,d): M=pd.read_parquet(S+f'work/market_statistician/mem_{k}.parquet');w=M[:d].iloc[-1];return list(w.index[w])
+def cost(m):
+    m=[code_now(x) for x in m];v,e=CP.reindex(m),_p.reindex(m);ok=v.notna()&e.notna();t=(v/e).where(e>0,np.inf)[ok];z=t.values;g=np.random.default_rng(1);b=np.percentile([np.median(g.choice(z,len(z))) for _ in range(2000)],[5,95],method='nearest')
+    return [r(t.median(),1),r(v[ok].sum()/e[ok].sum(),1),int(ok.sum()),int(np.isinf(t).sum()),r(b[0],1),r(b[1],1)]
+out['cost']=cost(members('nifty_total_market',NOW));print('what a middle company costs, all together, counted, losses, between',out['cost'],'quarters',_q4)
+# is the middle share always behind (V10): each of the last ten calendar years, the last one so far; members of the last trading day before it, codes followed, a company that is gone at its last price
+PF=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float);PF.index=pd.to_datetime(PF.index);PF=PF.sort_index();PF=PF[PF.notna().sum(axis=1)>200].ffill()
+def col_of(x):
+    y=code_now(x);return y if y in PF.columns else x if x in PF.columns else None
+def moved(m,a,b): # changes of the members from day a to day b, percent
+    w=[z for z in map(col_of,m) if z];x=(PF.loc[b,w]/PF.loc[a,w]-1).dropna()*100;return x
+out['hab']={}
+for n,k in(('small','nifty_smallcap_250'),('large','nifty_50')):
+    o=[]
+    for y in range(NOW.year-9,NOW.year+1):
+        i=c[k].dropna();a=i[:f'{y-1}-12-31'].index[-1];b=min(NOW,i[:f'{y}-12-31'].index[-1]);x=moved(members(k,a),a,b);o.append([y,r((i[b]/i[a]-1)*100,2),r(x.median(),2),len(x)])
+    out['hab'][n]=o
+print('the middle share against its index, ten years',{n:[(v[0],round(v[2]-v[1],1)) for v in o] for n,o in out['hab'].items()},'usual',{n:round(float(np.median([v[2]-v[1] for v in o])),1) for n,o in out['hab'].items()})
+# who left the 750 in twelve months (V11), and what those that leave do in the year after (the Nifty 500 since 2010)
+def who(k,a,b): A,B=[{code_now(x) for x in members(k,d)} for d in(a,b)];return A-B,A&B,B-A
+def near_day(d): return PF.index[PF.index<=d][-1]
+L_,S_,C_=who('nifty_total_market',Y1,NOW);xl,xs=moved(L_,Y1,NOW),moved(S_,Y1,NOW);aft=[]
+for y in range(2010,NOW.year-1):
+    a,b=near_day(T(f'{y}-12-24')),near_day(T(f'{y+1}-12-24'));z=min(NOW,near_day(T(f'{y+2}-12-24')));l,s_,_=who('nifty_500',a,b);aft.append([y+1,r(moved(l,b,z).median(),1),r(moved(s_,b,z).median(),1)])
+out['left']=dict(since=iso(Y1),left=len(L_),stayed=len(S_),came=len(C_),mid=[r(xl.median(),1),r(xs.median(),1)],counted=[len(xl),len(xs)],fell=int((xl<0).sum()),after=[sum(v[1]>v[2] for v in aft),len(aft)]);print('left the 750',out['left'],aft)
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'data.json'),'w'),separators=(',',':'));print({k:len(json.dumps(v)) for k,v in out.items()})
 L=sorted([x for x in out['list'] if x[11] is not None],key=lambda x:-x[11]);print([(x[1],x[11],x[2]) for x in L[:5]],[(x[1],x[11],x[2]) for x in L[-5:]])

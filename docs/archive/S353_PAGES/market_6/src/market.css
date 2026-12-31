@@ -41,6 +41,8 @@
 /* the first screen: what changes every evening, then three cases (sample 3) */
 .about{color:var(--ink2)}
 .evening{max-inline-size:62rem}
+/* why the headline names another index than the line above it (31 December) */
+.why500{font-size:var(--f-plain);line-height:1.3;margin-block-start:.5rem}.why500+.intro{margin-block-start:.6rem}
 .three{margin-block-start:var(--s5);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5) var(--cgap)}
 .case{display:grid;align-content:start;gap:.3rem;border-block-start:2px solid var(--ink);padding-block-start:.7rem;min-inline-size:0}
 .case h2{font-size:var(--f-body);font-weight:var(--w-name);line-height:1.25}

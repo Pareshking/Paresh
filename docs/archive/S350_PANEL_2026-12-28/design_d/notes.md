@@ -73,3 +73,16 @@ A share they held was renamed on 1 December (SHUKRAPHAR is SHUKRAMED). The exper
 **29 December, night: the site's one profit rule** (user: "With your recommendation"). "What stands behind the 20 prices" counts growth without other income; profit as filed stands beside it when a dot is touched. [Figures, exceptions, checks](../../S353_PAGES/profit_rule/README.md).
 
 **30 December: opening "Figures" no longer moves the page.** At three spots the page jumped by about 310 px (`overflow-anchor` stood on `html` only; now on `body` too, in the theme file). `S354_THEME/src/press_test.js`: 42 presses on the phone, 11 on the computer, each opened and shut.
+
+## The index, "stuck", one average, 30 December (S372, S373, S377)
+The market is the Nifty Total Market; the smaller companies stand beside the Nifty Microcap 250. `src/count_index.py` counts every figure that depends on the index and writes `facts/facts_i.json` beside the older facts (`build.js` and `check.js` read it last); each method first gave the approved Nifty 500 figure. In the page `LISTS[k].ix` holds a list's index: full name, name in a picture, word in a sentence. A line has four columns: day, list, its index, market; the four days are always the market's. "Stuck" is one price all day at the limit; "at its limit" only closed there. List of changes: `../../s371/final/dashboard_mended.md`.
+On the phone "Show all 20 shares" no longer pushes the rows down when the choice of order appears above them.
+
+## Ten facts and names brought in line with the other pages, 31 December
+`src/count_next.py` counts them, for every list, and writes `facts/facts_j.json` (read last by `build.js` and `check.js`); each method first gave the approved figure. `src/recount_next.py` is the second count, by the repository's own files and other code. `spoil.js` has 30 new cases, each a figure set back to what stood before.
+- Sizes start at the close of 30 September for the Total Market list; the other two lists keep their own first trades. The list's side of 1 October is an estimate and the page says so.
+- Sector names are the Sectors page's set, copied by script; a name that is missing stops the build and `check.js` compares the two sets.
+- A share's price in times of profit is the Stock page's (by the share, other income out); the middle companies are the site's one count; a loss is among the dearest. A share with a loss has no dot, and the page says which.
+- Money by size is what the index weighs, from NSE's closing levels since the review of 30 September: between two reviews the Nifty Total Market is so many units of each of its five parts (largest error 0.08 in 10,000). 54.6 for the Nifty 50; the count by founders' holdings gave 52.8. The step stops when a review lies in between: then the first day in `count_next.py` moves on. The five whole numbers add up to 100.
+- Waits go by week ends, as the Backtest counts them.
+List of changes: `../../s371/round/dashboard_next_done.md`.

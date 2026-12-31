@@ -1,4 +1,5 @@
 /* ---------- the states that only sometimes apply (rows 2 and 54 to 59 of the approved table), always in words. Real shares: states.py -> states.json. Made up, and said so on the page: UNRANKED, NOPRICE, MISSING ---------- */
+for(const k in MIDDLE)MIDDLE[k][1]=DATA.all.mid[MIDDLE[k][1]];
 Object.assign(DATA,STATES.DATA);Object.assign(W,STATES.W);Object.assign(HUNDRED,STATES.HUNDRED);Object.assign(PAID,STATES.PAID);Object.assign(RULES,STATES.RULES);
 const KIN={NOPRICE:'ITC',MISSING:'ITC',UNRANKED:'SAILIFE'},MADE='<b class="ex">Made up</b> ',THETEST='(rules on paper, no real money)';
 for(const [k,b] of Object.entries(KIN)){DATA[k]={...DATA[b]};W[k]={...W[b]};for(const o of [HUNDRED,PAID,MONEY,MIDDLE,RULES])if(o[b])o[k]=o[b]}
@@ -37,7 +38,7 @@ const lacking=new URLSearchParams(location.search).get('file')?.split(',').filte
   const why=px?'a year’s profit could not be read':rs?'the price could not be read':'neither could be read';
   if(!paid)Object.assign(w,{k3:no,l3:`It needs a price and a year’s profit; ${why}.`,h8:'What is paid for it is not known today.',s8:`It needs a price and a year’s profit; ${why}.`,small:'',h8b:'',s8b:''});
   const [of100,loans]=i.lend.split(/ (?=Loans)/);w.lend=[rs?of100:'',cs?loans:''].filter(Boolean).join(' ');
-  if(!cs)Object.assign(w,{k4:no,l4:'Its money in and out could not be read.',h9:'Its money in and out could not be read today.',s9:'What came in, what went into plant, its loans and its bank come back with the file.',bank:null,cashhead:'',agcash:'Not read today'});
+  if(!cs)Object.assign(w,{k4:no,l4:'Its money in and out could not be read.',h9:'Its money in and out could not be read today.',s9:'What came in, what went into buildings and machines, its loans and its bank come back with the file.',bank:null,cashhead:'',agcash:'Not read today'});
   w.when=i.when.filter(r=>r[0]==='Next result'||rs&&(r[0]==='Reported'||px)).map(r=>r[0]==='Next result'&&!cl?[r[0],'not known: the dates could not be read']:r[0]==='The next session'&&!ix?[r[0],r[1].split(',')[0]]:r);
   if(!tv)w.k5=no;w.l5=(tv?'is traded. ':'What is traded on a day could not be read. ')+(ow?i.l5.replace('is traded. ',''):'Its owners could not be read.');
   if(!ow)Object.assign(w,{h11:'Who holds it could not be read today.',s11:'The count of 30 September comes back with the file.'});if(!tv)Object.assign(w,{h12:'Whether it can be sold is not known today.',s12:'What is traded on a day could not be read.'});

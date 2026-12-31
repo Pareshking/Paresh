@@ -27,3 +27,5 @@ Page before: `tmp/before_readers/`. Words only; `data.json` lost one unused fiel
 | W3 | "a share stuck at its price limit now waits until it can be traded" 5 lines, was 4 | "A share stuck at its price limit waits here until it can be traded." |
 | W4 | "with the past cut into years and dealt out again by chance, it made 15% to 41% ..." | not there: not counted |
 | W5 | "Thirty months made the lead"; "The index is no different: without its own 30 best months it would have ended a fifth lower than it began." | the same |
+
+Checked: 25,432 figures, 0 wrong (the new words demanded word for word, both rules, before and after tax; the old ones nowhere left); 55 of 55 spoilt values, 16 of 16 word faults (six new); jump 0, press 0 of 35 at 390 px. Length at 390 px 16,325 (was 16,281); December 16,920.

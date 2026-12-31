@@ -48,6 +48,7 @@
 .dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem 1.2rem;align-items:center;max-inline-size:46rem}
 .dial output{font-size:var(--f-fig);font-weight:var(--w-h2);min-inline-size:5.2rem;line-height:1}
 .dial input{inline-size:100%;block-size:2.75rem;accent-color:var(--ink);cursor:pointer;margin:0}
+.own input{flex:1 1 14rem}.ownsay{min-block-size:2lh;margin-block-start:-.35rem;color:var(--ink)}
 .stack2{display:grid;gap:var(--s6);align-content:start;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 #giant{margin-block-start:var(--s6)}
 @media (min-width:64em){.mapw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.mapw .choose{align-self:end;margin:0}.under2{max-inline-size:none}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}

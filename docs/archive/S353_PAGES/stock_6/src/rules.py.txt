@@ -58,6 +58,14 @@ def sector_middle(sector,day):
     global _B
     if _B is None: _B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').loc['2025-12-01':LAST]
     m=[s for s in members(day) if _K.get(s)==sector and s in _B.columns]; r=(_B[m].iloc[-1]/_B.loc[day,m]-1).dropna()*100; print('middle of',sector,'since',day,round(float(r.median()),2),'of',len(r)); return round(float(r.median()),2),len(r)
+_T=None
+def middle_times(sector=None,to=None):
+    """price to profit of the middle company of the 750, or of a sector of it: the one count of the site (vote of 31 December 2026, statistician idea 2). The last four quarters without other income after the quarter's own tax (0 to 60 of 100; where the file has none, 25), a lender's as filed; a company with a loss is among the dearest and stays in the count. to: the price of an earlier day over the last one, by code. Returns the times, how many companies, how many with a loss"""
+    global _T
+    if _T is None:
+        q=pd.read_csv(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end'],keep='last'); q=q[q.quarter_end.isin(['2025-12-31','2026-03-31','2026-06-30','2026-09-30'])]; k=q.net_profit-q.other_income.fillna(0)*(1-q.tax_pct.clip(0,60).fillna(25)/100); k=k.where(q.symbol.map(_K)!='Financial Services',q.net_profit); g=k.groupby(q.symbol).agg(['sum','count'])
+        _T=(g['sum'][g['count']==4],pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')['Market Cap (Cr)'])
+    e,cap=_T; m=[s for s in members(str(LAST.date())) if (sector is None or _K.get(s)==sector) and s in e.index and s in cap.index]; v=cap[m]*(1 if to is None else to.reindex(m).fillna(1)); t=(v/e[m]).where(e[m]>0,np.inf); return round(float(t.median()),2),len(m),int(np.isinf(t).sum())
 _F=None
 def list_middle(day,table=None,m=None):
     """the middle one of a list since a day: its change, its deepest fall, and of how many. The Nifty Total Market: its members on that day that still trade (as Market and Sectors count them). A list we have only as it is today (table: the ranking of the 405, m months): those of today that have so long a history"""

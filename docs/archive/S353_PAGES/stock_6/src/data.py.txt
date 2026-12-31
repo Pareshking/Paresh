@@ -49,7 +49,9 @@ def base(s,book,sector_name):
       sec=[sector_name,len(g),list(g.index).index(s)+1,int(passes(g).sum())],five=[None if r[k]!=r[k] else int(r[k]) for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)','Rank']],
       other=[[n,int(RK[k].loc[s].Rank),len(RK[k])] for n,k in [('Nifty 1000','nifty_1000'),('all we rank','all_combined')] if s in RK[k].index])
 out={'SAILIFE':base('SAILIFE','total_market_750','healthcare'),'ITC':base('ITC','total_market_750','everyday goods'),'RATNAVEER':base('RATNAVEER','smaller_companies','capital goods'),'KOTAKBANK':base('KOTAKBANK','total_market_750','finance')}
-t=RK['total_market_750']; out['all']={'pass750':int(passes(t).sum()),'of750':len(t),'pass405':int(passes(RK['smaller_companies']).sum())}
+t=RK['total_market_750']; out['all']={'pass750':int(passes(t).sum()),'of750':len(t),'pass405':int(passes(RK['smaller_companies']).sum()),'mid':{},**json.load(open('studies.json'))}; out['all']['back']=out['all']['back']['back']   # studies.py: what became of shares that had doubled, or stood 20 to 30% below their high
+for k in ('Healthcare','Fast Moving Consumer Goods'): z=RU.middle_times(k); out['all']['mid'][k]=round(z[0]); print('middle company of',k,z)
+print('of the 750',RU.middle_times())
 # the last quarter and the one a year before, from the filings (settled.json P1): profit without other income for each share, and Ratnaveer's total
 EX={'SAILIFE':(3.46,4.49),'ITC':(3.659,2.984),'RATNAVEER':(2.61,2.58)}; TX={'RATNAVEER':(13.9,19.2)}
 for s in ['SAILIFE','ITC','RATNAVEER']:

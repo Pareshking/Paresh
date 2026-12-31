@@ -9,7 +9,7 @@ Build: `python src/data.py`, `node src/build.js sectors`. Checks: `check_count.p
 | 2 | switch Sectors or Industries (28 ranked); groups under ten behind one button, not ranked |
 | 3, 4 | headline and its sentence |
 | 5, 13, 14, 25, 27 | gone, as decided |
-| 7, 8 | map; mark "ahead: 6 months and 1"; other spans in the opened row |
+| 7, 8 | map; mark "also ahead last month"; other spans in the opened row |
 | 9 | one sentence in "A whole sector, or one company?": 0.9 points |
 | 10, 16 | fold "How to read this page, and what is too young" |
 | 11, 28-33 | map: then and now in words, the two that lifted most, "Pick a sector", Figures |
@@ -76,3 +76,10 @@ Held against approved.json: one difference (Finance, above), and the four sector
 ## Corrected after the four experts (31 December 2026; `s371/round/sectors_experts_done.md`)
 - `data.py`: `deal` (5,000 blind deals of the companies into groups of the same sizes, for sectors and for industries; an end holds when fewer than one deal in twenty reaches as far) and `alone` (the deepest fall of each index and the Nifty 500 over the same days). `check_count.py` counts both by other means, and how dear the market was on the record day. Three more planted faults in `check_figures.js`.
 - The line `#order` stands only under Strength; the words of the lifting, of the falls and of the foot of the list are filled in `sectors.js`.
+
+## The vote of 31 December (S371, check 5; `s371/round/sectors_vote_drawn.md`)
+- Page and sources as they stood: `tmp/before_vote/`. Every change is an edit on those copies: `tmp/vote_page.py`, `tmp/vote_data.py`, `tmp/vote_count.py`, `tmp/vote_check.py`.
+- `data.py`: `pe` per ranked sector (middle, span of 100,000 redraws, companies, losses; the statistician's rule and file, `screener_quarters.csv`, not `profit_v2b`) and `again` (ten sector indices, 30 of 59). `check_count.py` counts both again by plain loops from the repository's own files, and gives each share's change by its code.
+- `check_figures.js`: every name of the list is typed into the field once and its three figures, ring and slider are held; the price row word for word; one way on the map; four more planted faults.
+- The own share's change is that of the dots (a payout of 10% or more taken out); a share in the list only since then has the record's. PTC India, Vedanta and India Glycols therefore differ from their 12-month figure in the list "All" (docs/DATA_FINDINGS.md F80, F93).
+- `tmp/mut.js`: lead_holds, no_again, no_pe.

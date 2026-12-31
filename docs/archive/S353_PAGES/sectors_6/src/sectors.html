@@ -3,7 +3,7 @@
  <div class="lead-band"><div class="wrap">
   <p class="kick"><b>Sectors</b> <span>750 companies; the 18 sectors with ten or more are ranked, by the middle company of each. Prices without dividends.</span></p>
   <h1 id="h1" data-src="S1">Over six months healthcare led, then automobiles. Construction came last.</h1>
-  <p class="intro" data-src="S1"><b data-t="first"></b> <span data-t="both"></span></p>
+  <p class="intro" data-src="S1"><span data-t="coin"></span> <b data-t="first"></b> <span data-t="both"></span></p>
  </div></div>
  <div class="wrap" id="first">
   <div class="mapb" id="map" data-src="S1 S2">
@@ -22,7 +22,7 @@
    <div class="lh num" id="lh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="lt"></span><span class="fh2"></span><span></span></div>
    <div id="rows" data-src="S1 S2 S3 S4"></div>
    <p class="sure" id="order" hidden></p>
-   <p class="fine foot1"><b>Ahead: 6 months and 1:</b> ahead of the middle one of all 750 over six months and over the last month, by one full point or more in each, before rounding. <span data-t="lasted"></span> <span class="wide">The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out. </span><a href="../portfolio_page/portfolio.html">The sectors of the model’s 20: Portfolio</a></p>
+   <p class="fine foot1"><b>Also ahead last month:</b> ahead of the middle one of all 750 over six months and over the last month too, by one full point or more in each, before rounding. <span data-t="lasted"></span> <span class="wide">The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades is left out. </span><a href="../portfolio_page/portfolio.html">The sectors of the model’s 20: Portfolio</a></p>
   </div>
  <div class="part" id="giant" data-src="S3"><p class="q asked">A whole sector, or one company?</p><h2 class="big2" data-t="giant"></h2>
   <p class="say one" data-t="bigs"></p>
@@ -38,7 +38,9 @@
 <section id="share" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h2"><div class="wrap">
  <div class="part full" id="mine" data-src="S4"><p class="q asked">Is it my share, or its sector?</p><h2 id="h2" class="big2">Mostly the share. The sector explains about one eighth</h2>
   <p class="say one">The same loss means different things: down 15% over the year is among the worst in healthcare, and better than most in construction.</p>
-  <div class="pic stack"><div class="dial"><output id="mv" for="mr">−15%</output><input id="mr" type="range" min="-60" max="60" step="1" value="-15" aria-label="My share’s change over the year, in percent"><span></span><span class="fine">Move it to your share’s change over the last twelve months.</span></div>
+  <div class="pic stack"><div class="choose own"><label for="own">My share</label><input type="search" id="own" list="owns" autocomplete="off" spellcheck="false" placeholder="Its name or its code"><datalist id="owns"></datalist></div>
+   <p class="fine ownsay" id="ownsay" role="status"></p>
+   <div class="dial"><output id="mv" for="mr">−15%</output><input id="mr" type="range" min="-60" max="60" step="1" value="-15" aria-label="My share’s change over the year, in percent"><span></span><span class="fine">Or move it to a change over the last twelve months.</span></div>
    <figure id="c-share" class="viz"></figure>
    <p class="sure"><b>How sure?</b> The sector explains about one eighth of the differences between the shares: <span data-t="n12"></span> companies over one year, luck taken out.<span class="wide"> In the years since 2011 it was between 3 and 24 of 100, usually 14.</span></p></div></div>
 </div></section>
@@ -53,7 +55,7 @@
  <div class="part" id="last" data-src="S5"><p class="q asked">Does a lead last?</p><h2 id="h4" class="big2">It once did. Since 2021 about as often as not</h2>
   <p class="say one">The three leading sectors of six months against the three weakest, over the six months that followed.</p>
   <figure id="c-last" class="viz pic"></figure>
-  <p class="sure"><b>How sure?</b> Eleven half-years in each part are few. Bought as a sector index, a lead was no better than a coin toss.</p></div>
+  <p class="sure"><b>How sure?</b> Eleven half-years in each part are few. <span data-t="starts"></span> <span data-t="tossed"></span></p></div>
  <details class="qa" id="months"><summary><b>Month by month</b><span>Each sector against the middle one of all 750, twelve whole months and December so far.</span></summary><div><figure id="c-mon" class="viz"></figure>
   <p class="fine">The middle company of each sector less the middle one of all 750, with the members of each month’s first day. The months are not added up: adding months is not a year.</p></div></details>
  <details class="qa" id="falls" data-src="S7"><summary><b>Falls: how deep, how long?</b><span data-t="fallsum"></span></summary><div>

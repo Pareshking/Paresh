@@ -87,3 +87,8 @@ Figures 3,629 at 1440 and 390: 0 differ; spoilt 12, caught 12. Lines 10,605 and 
 ## Corrected after the four experts (31 December 2026; `s371/round/indices_experts_done.md`)
 - `data.py` gives `mid` (each size over twelve months: middle share, how many of 100 rose, counted, members of the first day; codes followed, last price at most ten sessions old, as on Market) and `yp` (a whole year's profit of the Total Market by the exchange's count: twelve months, since September 2024). `check_data.py` counts both again from the exchange's member lists by loops. The sentences are written in `indices.js` (under the first screen).
 - `check_figures.js`: five new sentences and two notes, four new spoils (`--spoil --part=7`, `--part=8`).
+
+## The vote of 31 December (S371, check 5; `s371/round/indices_vote_drawn.md`)
+- Page and sources as they stood: `tmp/before_vote/`.
+- `data.py` gives `cost` (what the middle one of the 750 costs, by the statistician's rule on `reference/screener_quarters.csv`: 37.1 and 24.3; the site's own profit file `profit_v2b` gives 37.8 and 24.9), `hab` (ten years, small and large: index and middle share), `left` (who left the 750, and what came after for the Nifty 500). `check_data.py` counts all three again from the repository's lists and its long closes; five new spoils (`--part=9` to `11`).
+- Folds: `#records` (picture of 104), `#past` (table and picture of the six against their own past), `#left`, `#counted`. The two pictures are drawn when their fold opens (`late`).

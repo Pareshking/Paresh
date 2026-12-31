@@ -1,9 +1,0 @@
-import sys
-from PIL import Image
-f,out=sys.argv[1],sys.argv[2];a=int(sys.argv[3]) if len(sys.argv)>3 else 0;c=int(sys.argv[4]) if len(sys.argv)>4 else 6
-m=Image.open(f).convert('RGB');w,h=m.size;k=2400;n=-(-h//k)
-o=Image.new('RGB',(c*(w+30),k),'#888')
-for i in range(c):
-    if a+i<n:o.paste(m.crop((0,(a+i)*k,w,min(h,(a+i)*k+k))),(i*(w+30),0))
-s=.42*6/c if c<6 else .42
-o=o.resize((int(o.width*s),int(k*s)),Image.LANCZOS);o.save(out);print(n,o.size)

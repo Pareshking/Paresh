@@ -34,9 +34,9 @@ function fall(v,k,L){
       s+=`<text x="${xs(sm?'2025-07-01':'2025-08-01').toFixed(1)}" y="${y(sm?-1.9:-1.6).toFixed(1)}" text-anchor="middle" style="fill:var(--mk3);font-size:${sm?14:15}px;font-weight:600">The market</text></g>`;
       s+='<g class="cur"></g>';
       return{h,svg:s,x,top:0,bot:h-b,cur:i=>`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${h-b}" style="stroke:#EAF5F3;stroke-width:1;mix-blend-mode:difference"/>`+[[Z[i][1]??Z[i][2],'#E08C0A'],[Z[i][3],'#3FA3C8']].filter(q=>q[0]!=null).map(q=>`<rect x="${(x(i)-3).toFixed(1)}" y="${(y(q[0])-8).toFixed(1)}" width="6" height="16" rx="2" style="fill:${q[1]};stroke:#052E35;stroke-width:2;paint-order:stroke"/>`).join('')}}});
-  put('fallOne',`Between July 2024 and March 2026 ${tm?'this rule':'the <b>Total Market list\u2019s</b> rule'}, run on past prices, lost <b>more than a third</b>. The ${MKT} lost ${-R.index_fall_pct}% over the same days.`);
+  put('fallOne',`Between July 2024 and March 2026 ${tm?'this rule':'the <b>Total Market list\u2019s</b> rule'}, run on past prices, lost <b>${D.falls.since_october_2021_pct}%</b>. The ${MKT} lost ${-R.index_fall_pct}% over the same days.`);
   put('fallMore',`In the index \u20B91 lakh would have been about ${rs(R.index_rs)} that day. To get back, the rule had to rise ${R.rise_needed_to_get_back_pct}%. It was back only at the end of ${mY(D.back_on)}; next time it may not be.${tm?'':' It is not the list you chose; we hold no such picture for that one.'}`);
-  sure('sure10',`It is a replay, so it knew how things ended. Bought on other days of the month, the same rule fell 28% to 38%. Shares that cannot be sold can make it worse. It starts in 2021 and never met a year like 2008.`);
+  sure('sure10',`It is a replay, so it knew how things ended. Bought on other days of the month, the same rule fell 28% to 38%. Shares that cannot be sold can make it worse. It starts in 2021 and never met a year like 2008: on older prices, since July 1999 and with the shares of the Nifty\u00a0500, the rule fell ${D.falls.since_july_1999_pct}% at worst.`);
   const Y=R.part_of_all_savings_lost,part=[25,50,100];
   put('save','What that fall would have taken from all of a person\u2019s savings, if the rest had stayed level. It is arithmetic, not a suggestion.');
   frame($('#c-save'),{label:Y.map(r=>`With ${r.in_the_list} of all savings in the list, ${r.lost_pct}% of all savings lost`).join('; '),cap:'the whole bar is all the savings. Dim: the part in the list. Bright: what was lost.',
@@ -58,7 +58,7 @@ function longRun(v,k,L){
   const m13=/in (\d+) of (\d+) years since (\d+)/.exec(D.lately),m2=/were only about (\d+) point ahead: (.+)\.$/.exec(D.lately);
   put('strongOne',`In <b>${m13[1]} of ${m13[2]} years</b> since ${m13[3]} the 50 strongest beat the Nifty 500; over the last two they were only about ${m2[1]} point ahead.`);
   put('strongTwo',`Both are before costs. Over the two years to November they were ${m2[2]}.`);
-  put('waits',`On past prices ${TM0} once trailed the ${MKT} for <b>${w0.months_behind} months</b>, to September 2026. Tried on the shares of the Nifty 500 since 2010, the same rule took ${D.wn.longest_in_the_wider_nifty_500_test.map(r=>r[0]).join(' and ')} months. These are the longest waits so far, in a replay; the next one can be longer.`);
+  put('waits',`On past prices ${TM0} once trailed the ${MKT} for <b>${w0.months_behind} months</b>, to ${mY(w0.caught_up)}. Tried on the shares of the Nifty 500, the same rule took ${w0.same_rule_in_nifty_500.join(' and ')} months. These are the longest waits since 2010, counted by weeks in a replay; the next one can be longer.`);
   frame($('#c-waits'),{n:zn,read:'Read the chart month by month',label:`How far each was behind its best lead over the Nifty 500, month by month since 2010. The 50 strongest shares were ${-w0.strongest_50_shares.deepest_pct}% behind at worst in 2025; the Total Market list\u2019s rule, replayed since 2021, ${-w0.deepest_pct}% counted by days.`,
     tip:i=>({h:mm(Z[i][0]),r:[...(Z[i][2]==null?[]:[['var(--mkt)',sg(Z[i][2]),'50 strongest','band']]),...(Z[i][1]==null?[]:[['var(--yours)',sg(Z[i][1]),'The rule','dash']])]}),
     how:`0% is the best lead so far, counted at month ends. Counted by days it was ${-w0.deepest_pct}% behind at worst.`,
@@ -111,7 +111,7 @@ function beliefs(){
       return{h:y2+a+28,svg:s}}});
 }
 function ages(v){
-  const R=[['Prices, the list, the index',`Close of ${day(v.asOf,{wd:1,y:1})}${v.late?`, ${num(v.late)} trading days late`:''}${v.ex?` (example); real prices to ${day(D.as_of,{y:1})}`:''}`],['The 20 shares of each list','Bought or kept on 1\u00a0Dec 2026'],['Company profits','Quarter to 30\u00a0Sep 2026'],['Results dates','As announced by 28\u00a0Dec 2026'],['Foreign money','By trading day, to 24\u00a0Dec 2026'],['Live record',`Since ${day(LISTS[cur].start,{y:1})}`],['Replays','From 2010 or December 2021, to September 2026'],['Past patterns','From 1999, 2000 or 2010, as each one says']];
+  const R=[['Prices, the list, the index',`Close of ${day(v.asOf,{wd:1,y:1})}${v.late?`, ${num(v.late)} trading days late`:''}${v.ex?` (example); real prices to ${day(D.as_of,{y:1})}`:''}`],['The 20 shares of each list','Bought or kept on 1\u00a0Dec 2026'],['Company profits','Quarter to 30\u00a0Sep 2026'],['Results dates','As announced by 28\u00a0Dec 2026'],['Foreign money','By trading day, to 24\u00a0Dec 2026'],['Live record',`Since ${day(LISTS[cur].start,{y:1})}`],['Replays','From 1999, 2010 or December 2021, to November 2026'],['Past patterns','From 1999, 2000 or 2010, as each one says']];
   put('ageShort',`Prices of ${day(v.asOf)}${v.late?', late':''}. Profits to 30\u00a0Sep.`);
   $('#age').innerHTML=`<tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody>`;
 }

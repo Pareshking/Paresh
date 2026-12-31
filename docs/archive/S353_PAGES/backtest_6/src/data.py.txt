@@ -70,7 +70,7 @@ for k,src_ in(('jan',gr),('old',od_)):
     assert abs(np.expm1(12*np.mean(d5[k]['0'])/100)*100-RR[k]['pairs'][2][0])<.35,(k,'own day of the other engine')
 assert (RJ['three5'],RO['three5'],RJ['fresh3'],RO['fresh3'],RJ['deeptax'],RO['deeptax'])==(10.5,7.7,[8,10],[5,8],70.6,68.7),(RJ['three5'],RO['three5'],RJ['fresh3'],RO['fresh3'])
 z=[q[4] for q in d5['fresh']['jan']]; IXFRESH=[round(min(z)),round(max(z))]; ixr=np.array([m[3] for m in M])/100; IX30=round(float(np.prod(np.sort(1+ixr)[:-30])),3)
-lr=np.log1p(np.array([[m[1],m[3]] for m in M])/100); at0=np.random.default_rng(371).integers(0,len(M),(20000,len(M)//12+1)); pk=((at0[:,:,None]+np.arange(12))%len(M)).reshape(20000,-1)[:,:len(M)]; ay=np.expm1(lr[pk].mean(1)*12)*100; pc_=lambda v:[round(float(q)) for q in np.percentile(v,(5,95))]; ROOM=[*pc_(ay[:,0]),*pc_(ay[:,0]-ay[:,1])]; assert ROOM==[15,41,7,21],ROOM; print('room of luck',ROOM,'index without its 30 best',IX30,'months in both thirties',RJ['same30'],RO['same30'])
+lr=np.log1p(np.array([[m[1],m[3]] for m in M])/100); at0=np.random.default_rng(371).integers(0,len(M),(20000,len(M)//12+1)); pk=((at0[:,:,None]+np.arange(12))%len(M)).reshape(20000,-1)[:,:len(M)]; ay=np.expm1(lr[pk].mean(1)*12)*100; pc_=lambda v:[round(float(q)) for q in np.percentile(v,(5,95))]; ROOM=[*pc_(ay[:,0]),*pc_(ay[:,0]-ay[:,1])]; assert ROOM==[15,41,7,21],ROOM; print('room of luck',ROOM,'index without its 30 best',IX30)
 print('old rule:',{k:RO[k] for k in('pairs','six','run','times','gave','ahead','near','st')})
 own5=RJ['ixown']; ixown=own5
 for k in RR: RR[k].pop('ixown')
@@ -135,4 +135,7 @@ y5=lambda lb,ls:(1+J_['mean5']/100)*np.exp((126*lb+203*ls)/32900)*100-100; miss=
 for s in O['sets']:
     if s.get('lb') is not None: s['y5']=r1(y5(s['lb'],s['ls']))
 g0=O['me'].index('2020-08'); mi=next(s for s in O['sets'] if s['name']=='Like a momentum index'); mi['since']=[F['m30'][0][0],r1(((mi['me'][-1]/mi['me'][g0])**(12/(len(O['me'])-1-g0))-1)*100)]; print('five days of the sets',{s['name']:(s.get('y'),s.get('y5')) for s in O['sets']},'largest miss',round(miss,2),'beside the real index',mi['since'])
+# the five voted lines (T1 to T5): vote.py counts them
+vt=J('vote.json'); J_['vote']={'t1':{k:vt['t1'][k] for k in('crore','grown')},'t2':vt['t2'],'t3':vt['t3']['jan'],'t5':vt['t5']}
+for k in RR: RR[k]['alarm']={q:vt['t4'][k][q] for q in('limit','now','runs','false')}
 O['F']=F; O['J']=J_; O['R']=RR; json.dump(O,open('data.json','w'),ensure_ascii=False,separators=(',',':')); print(os.path.getsize('data.json')//1024,'KB')

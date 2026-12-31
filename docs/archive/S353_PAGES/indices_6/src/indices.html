@@ -7,12 +7,15 @@
  </div></div>
  <div class="wrap">
   <div class="six" data-src="I1"><h2 class="h4">Six sizes, change in price to 24 December<span class="onph inl">, percent</span></h2>
+    <p class="fine scales">Each column has its own scale; month: from 23 November.</p>
     <div class="sh num" aria-hidden="true"><span></span><span>Day</span><span>Week</span><span>Month</span><span>3 mo<span class="offph">nths</span></span><span>Year</span><span></span></div>
     <div id="sizes"></div>
-    <p class="fine">Touch a row for its year. <span id="ownmid"></span>Own a fund? Look for the index in its name. Each column has its own scale; month: from 23 November.</p></div>
+    <p class="fine">Touch a row for its year. <span id="ownmid"></span>Own a fund? Look for the index in its name.</p></div>
  </div>
- <div class="scene" id="records" data-src="I8"><div class="wrap"><div class="two"><h2 class="big2">55 of 104 indices have set a record since September 2024</h2><p class="say">Those already public on 26 September 2024, the market’s last record. 31 stand higher today.</p></div><figure id="c-map" class="viz"></figure></div></div>
  <div class="wrap">
+  <p class="say one habit" id="habit"></p>
+  <details class="qa" id="left"><summary><b>Who left the 750 in twelve months?</b><span id="leftsum"></span></summary><div><p class="say" id="leftsay"></p><p class="fine" id="leftafter"></p></div></details>
+  <details class="qa" id="records" data-src="I8"><summary><b>55 of 104 indices have set a record since September 2024</b><span>Those already public on 26 September 2024, the market’s last record. 31 stand higher today.</span></summary><div><figure id="c-map" class="viz"></figure></div></details>
   <div class="part full styl" id="styles" data-src="I3"><p class="q asked">Which style leads, and which trails?</p><h2 class="big2">No style leads over one, three and twelve months at once</h2>
    <p class="say one">Of the two momentum indices one is 4.0 points ahead of the Total Market over twelve months, the other 3.6 behind.</p>
    <div class="pic"><div class="fh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="fam"><i></i><em>Its two indices</em><em>12 months, ahead of the index it picks from</em></span><span></span></div>
@@ -37,11 +40,10 @@
   <div class="ask"><fieldset class="chips many" id="kind"><legend class="vh">Which kind</legend></fieldset><p class="fine onph">Swipe the table for nine columns.</p></div>
   <div class="long num" id="long" tabindex="0" role="region" aria-label="All 147 indices"></div>
   <p class="fine"><b>*</b> The companies in it changed on <span id="swapped">30 September 2026</span>, and its profit with them: do not read its price to profit as cheaper or dearer than before. <b>†</b> Its profit jumped by a quarter in a day, five times or more since April 2021. A dash: too young, or the exchange gives no figure. The file begins on 21 February 2012; 28 indices are older than that. Left out: bonds, rates, leveraged and inverse indices, India VIX and the Nifty in dollars.</p></div></details>
- <div class="part full" id="past" data-src="I2"><p class="q asked">Where does each stand against its own past?</p><h2 class="big2">Five of the six stand lower than a month ago</h2>
-  <p class="say one">Only the Smallcap 250 is nearer its high of one year, and further above its 200-day average, than on 23 November.</p>
-  <div class="pic"><div id="yard"></div>
-   <p class="fine">Percent above or below. Ten months: the plain average of ten month-ends, today as the tenth. 200 days: recent days count more. High: the highest close of one year, not the record. Level: within a tenth of a point.</p>
-   <details class="qa" id="yardpic"><summary><b>The same as a picture</b><span>How far each moved between the two days<span class="wide">, on all three measures</span>.</span></summary><div><figure id="c-yard" class="viz"></figure></div></details></div></div>
+ <details class="qa" id="past" data-src="I2"><summary><b>Where does each stand against its own past?</b><span>Five of the six stand lower than a month ago. Only the Smallcap 250 is nearer its high of one year, and further above its 200-day average, than on 23 November.</span></summary><div>
+  <div id="yard"></div>
+  <p class="fine">Percent above or below. Ten months: the plain average of ten month-ends, today as the tenth. 200 days: recent days count more. High: the highest close of one year, not the record. Level: within a tenth of a point.</p>
+  <figure id="c-yard" class="viz"></figure></div></details>
 </div></section>
 <section id="price" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h3"><div class="wrap">
  <div class="part full" id="dear" data-src="I7"><p class="q asked">Is it dear or cheap for its profit?</p><h2 id="h3" class="big2">Of the six sizes, only the Smallcap 250 costs more than usual</h2>
@@ -51,6 +53,7 @@
     <p class="sure"><b>What it cannot say.</b> A low place promises no rise, a high one no fall. The Total Market’s days begin in October 2021, the Microcap 250’s in May 2021. The Microcap’s place is weak: its profit jumped by a quarter in a day, five times.</p></div>
    <div class="group" id="one"><div class="choose"><label for="which">Index</label><select id="which"></select></div>
     <p class="bigf"><b id="bf"></b><span id="bs"></span></p><p class="say" id="bw"></p><figure id="c-one" class="viz"></figure></div></div>
+  <details class="qa inpart" id="counted"><summary><b>How it is counted</b><span id="costsum"></span></summary><div><p class="say" id="costsay"></p><p class="fine" id="costnote"></p></div></details>
   <details class="qa inpart" id="whole"><summary><b>The whole record since 2012</b><span>Price to profit, price to book and dividend yield. <span class="wide">The exchange changed how it counts each of them.</span></span></summary><div>
    <div class="ask"><div class="choose"><label for="which2">Index</label><select id="which2"></select></div><fieldset class="chips" id="meas"><legend class="vh">Measure</legend></fieldset></div>
    <figure id="c-whole" class="viz"></figure><p class="say" id="ww"></p><p class="fine onph">The exchange changed how it counts each of them. Before April 2021 it counted profit another way.</p></div></details>

@@ -257,6 +257,29 @@ dy=sorted(T(q['day']) for q in out['forty']);out['spells']=1+sum((b-a).days>200 
 if NOW==T('2026-12-24'):
     for a,b,w in ((out['falls'],C['S7']['series'],'falls'),(out['held'],C['S8']['series'],'held up'),(out['forty'],C['S11']['series'],'40% down'),(out['spells'],C['S11']['figures']['spells'],'spells')):
         if a!=b: bad+=1;print('DIFFERS',w,[(x,y) for x,y in zip(a.items() if isinstance(a,dict) else a,b.items() if isinstance(b,dict) else b) if x!=y][:3] if isinstance(a,(dict,list)) else (a,b))
+# ---- the vote of 31 December ----
+# what the middle company of each sector costs (V3; the statistician's rule, one count for the site): value of today in times of the last four quarters' profit without other income, lenders as filed, a loss counts as the dearest. lo and hi: nine in ten of 100,000 redraws of the companies lie between them; a sector whose span is wider than threefold is called unsure on the page
+SQ=pd.read_csv('/home/user/Paresh/data/reference/screener_quarters.csv',low_memory=False).sort_values('fetched').drop_duplicates(['symbol','quarter_end','basis'],keep='last')
+SQ['core']=SQ.net_profit-SQ.other_income.fillna(0)*(1-SQ.tax_pct.clip(0,60).fillna(25)/100);_q4=sorted(SQ.quarter_end.unique())[-4:]
+def four(what):
+    o=None
+    for b in('consolidated','standalone'):
+        v=SQ[SQ.basis==b].pivot(index='symbol',columns='quarter_end',values=what).reindex(columns=_q4).sum(axis=1,min_count=4);o=v if o is None else o.combine_first(v)
+    return o
+_a,_c=four('net_profit'),four('core');CP=pd.read_csv(D+'lists/market_caps.csv').drop_duplicates('Symbol').set_index('Symbol');assert str(CP.AsOf.max())==iso(NOW);CP=CP.MarketCap/1e7
+for k,o in G['sector'].items():
+    z=[]
+    for x in o['sy']:
+        y=x if x in _a.index else ALI.get(x,x);e=(_a if k=='Financial Services' else _c).get(y);v=CP.get(x,CP.get(y))
+        if e is None or v is None or pd.isna(e) or pd.isna(v): continue
+        z.append(v/e if e>0 else np.inf)
+    if o['n']<10 or len(z)<10: continue
+    g=np.random.default_rng(2);z=np.array(z);b=np.percentile(np.median(np.sort(z)[g.integers(0,len(z),(100000,len(z)))],axis=1),[5,95],method='nearest');o["pe"]=[r(np.median(z),2),r(b[0],2),None if np.isinf(b[1]) else r(b[1],2),len(z),int(np.isinf(z).sum())]
+print('price for profit of the middle company',{k:o.get('pe') for k,o in G['sector'].items() if o['n']>=10})
+# does a lead as a sector index last (V12): the ten sector indices with every year since 2013, a calendar year ahead of the Nifty 500, and the year after (the last one so far)
+TEN=['nifty_auto','nifty_fmcg','nifty_it','nifty_metal','nifty_pharma','nifty_realty','nifty_media','nifty_energy','nifty_psu_bank','nifty_financial_services']
+ye=[c.index[c.index<=min(T(f'{y}-12-31'),NOW)][-1] for y in range(2012,NOW.year+1)];_y=c[TEN+['nifty_500']].ffill().loc[ye].pct_change().iloc[1:];_x=_y[TEN].sub(_y.nifty_500,axis=0)>0;_u,_v=_x.values[:-1],_x.values[1:]
+out['again']=dict(indices=len(TEN),first=2013,ahead=int(_u.sum()),again=int(_v[_u].sum()),behind=int((~_u).sum()),then=int(_v[~_u].sum()));print('as a sector index: ahead a year, ahead again',out['again'],round(100*out['again']['again']/out['again']['ahead'],1))
 if LOST: raise SystemExit('STOP: these members trade today and have no sector: '+', '.join(sorted(LOST)))
 out['g']=G;json.dump(out,open(S+'work/fin_sectors/src/data_sectors.json','w'),separators=(',',':'),ensure_ascii=False)
 print('moved by the two companies',moved,'faults',bad);import os;print(os.path.getsize(S+'work/fin_sectors/src/data_sectors.json')//1024,'KB')

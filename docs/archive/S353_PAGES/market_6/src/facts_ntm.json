@@ -9130,6 +9130,87 @@
 "caution": "",
 "before": "R4: from 1 October, 57",
 "date": "2026-12-24"
+},
+{
+"id": "NW",
+"sentence": "Of ₹100 in the 750, as the index weighs them, ₹55 is the Nifty 50, ₹4 the 250 micro companies.",
+"figures": {
+"day": "2026-12-24",
+"companies": 750,
+"largest": 55,
+"smallest": 4
+},
+"series": [
+{
+"name": "weights",
+"columns": [
+"size",
+"companies",
+"of 100 rupees, as the index weighs them",
+"of 100 rupees, by the shares the founders do not hold",
+"of 100 rupees, by full value"
+],
+"rows": [
+[
+"Nifty 50",
+50,
+54.6,
+52.8,
+44.8
+],
+[
+"Next 50",
+50,
+11.7,
+12.0,
+17.2
+],
+[
+"150 middle-sized",
+150,
+19.3,
+20.1,
+22.3
+],
+[
+"250 small",
+250,
+10.5,
+10.9,
+11.4
+],
+[
+"250 micro",
+250,
+3.9,
+4.2,
+4.4
+]
+]
+}
+],
+"caution": "From the closing levels of the six indices since 1 October. By the shares the founders do not hold the Nifty 50 is 53, by full value 45.",
+"before": "new: V5",
+"date": "2026-12-24"
+},
+{
+"id": "N6",
+"sentence": "Of shares 20 to 30% below their one-year high 40 in 100 were back within a year; of all shares on the same days 43 rose as much.",
+"figures": {
+"back": 40,
+"all_rose_as_much": 43,
+"within_years": 1,
+"exact": [
+39.6,
+42.7
+],
+"cases": 17101,
+"month_ends": 191
+},
+"series": [],
+"caution": "Members of the Nifty 500 on each month end since 2010. Holds only for falls of 20 to 30%.",
+"before": "new: V7",
+"date": "2026-12-24"
 }
 ],
 "band": {

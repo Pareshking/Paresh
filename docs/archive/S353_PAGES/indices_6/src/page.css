@@ -26,6 +26,9 @@
 .fx dt,.fx dd span{color:var(--ink2)}.fx .sub{display:block}
 .fx+.fine,.fx+.out{margin-block-start:var(--s3)}
 /* ---- the first screen of Indices: six rows, and under them one picture over the whole width on its own ground ---- */
+/* where the squares stood (the vote of 31 December) */
+.habit{margin-block-start:var(--s6);max-inline-size:44rem}#records{--mktl2:color-mix(in srgb,var(--mktl) 48%,var(--mktp))}#records>div{background:color-mix(in srgb,var(--mkt) 9%,var(--z1));padding:var(--s4);margin-block-end:var(--s5)}
+.six .fine.scales{margin-block:-.2rem .1rem}
 .scene{--mktl2:color-mix(in srgb,var(--mktl) 48%,var(--mktp));background:color-mix(in srgb,var(--mkt) 9%,var(--z1));padding-block:var(--s7) var(--s6);margin-block:var(--s7) 0}.scene .two{margin-block-end:var(--s4);align-items:end}.scene+.wrap{padding-block-start:var(--s7)}
 .six .fine{margin-block-start:var(--s3)}
 .sh,.six .it>summary{display:grid;grid-template-columns:minmax(6.6rem,1.35fr) repeat(5,minmax(0,1fr)) 1.1rem;gap:0 .5rem}
@@ -124,7 +127,7 @@
 }
 @media (max-width:22.4em){.yt thead tr+tr th{padding-inline-start:0}#kind span{font-stretch:88%}.yt thead tr:first-child td{inline-size:4.7rem}.six .ce b,.sh,.six .nm b,.yt th,.yt td{font-stretch:84%;font-size:var(--f-small)}.yt th,.yt td{padding-inline-start:.2rem}}
 /* a second fold under a part, and the button that saves a file */
-.part.full>.inpart+.inpart{grid-row:6}
+.part.full>.inpart+.inpart{grid-row:6}.part.full>.inpart+.inpart+.inpart{grid-row:7}
 /* the table behind a picture: long names wrap so that the figures are in sight; a line says when there is more at the side */
 .no-pick .figs.more+.scroll::before{content:"Swipe for more columns";display:block;position:sticky;inset-inline-start:0;inline-size:fit-content;padding:.35rem .45rem 0;font-size:var(--f-note)}
 @media (max-width:47.99em){.no-pick .scroll th:first-child{white-space:normal;min-inline-size:5.5rem;max-inline-size:9.5rem;line-height:1.2}.no-pick .scroll th,.no-pick .scroll td{padding-inline:.45rem}.no-pick .scroll thead th{white-space:normal;vertical-align:bottom;line-height:1.15}}

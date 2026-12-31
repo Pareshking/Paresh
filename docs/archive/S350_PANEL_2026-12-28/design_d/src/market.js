@@ -29,7 +29,7 @@ function usual(v,on){
   put('usualOne',`${on?`On ${on}`:'Today'} <b>${f1('lows',lo.today)} of the ${lo.of}</b> shares ${on?'were':'are'} at a one-year low, against ${lo.usual} on a usual day: ${on?'':'that comes '}about one day in ten.`);
   put('fear',`The fear index is what traders pay to insure against swings. At ${f.now} it expects the Nifty 50 to end the next month within about <b>${f.range_pct}%</b> of ${on||'today'}, up or down. When it was about this low, that held about 7 times in 10.`);
   put('usualNo',`This describes ${on||'today'} and says nothing about what follows. The fear index gave no warning before past falls.`);
-  const NM=['Middle share below its <span style="white-space:nowrap">one-year</span> high','Shares above 200-day average',`New one-year lows, of ${lo.of} shares`,'','The fear index'],fm=(i,x)=>i<2?x+'%':i>2?x.toFixed(1):String(x),
+  const NM=[`<span>Middle share of the ${lo.of} below its <span style="white-space:nowrap">one-year</span> high</span>`,'Shares above 200-day average',`New one-year lows, of ${lo.of} shares`,'','The fear index'],fm=(i,x)=>i<2?x+'%':i>2?x.toFixed(1):String(x),
     /* marks stand at the unrounded value where we hold it; the print is rounded */exact=[D.middle,D.above200],A=(i,j,q)=>exact[i]?.[j]??q,worseHigh=i=>i!==1;
   const line=(i,first)=>{const[,a,u,,lw,hi,from]=Q[i],at=q=>{const s=(q-lw)/(hi-lw);return Math.max(1,Math.min(99,8+84*(worseHigh(i)?1-s:s)))},[L,R]=worseHigh(i)?[hi,lw]:[lw,hi],X=at(A(i,0,a)).toFixed(1),U=at(A(i,1,u)).toFixed(1);
     return `<li><p class="un">${NM[i]}<small>since ${from.replace(/([A-Z][a-z]{2})[a-z]*/,'$1')}</small></p><div class="ut num"><b style="--x:${X}%"><span>${first?(on?day(v.asOf):'today')+' ':''}${f1(['mid_below','above200','lows','','fear'][i],fm(i,a))}</span></b><i class="dia" style="left:${X}%"></i><i class="tk" style="left:${U}%"></i><em style="--x:${U}%"><span>${first?'usual ':''}${fm(i,u)}</span></em><small class="lo">${fm(i,L)}</small><small class="hi">${fm(i,R)}</small></div></li>`};
@@ -39,12 +39,13 @@ function usual(v,on){
 /* ---------- sizes: twin bars, the list beside the market, for the money and for the move ---------- */
 function lift(k,L){
   const Z=L.sizes,R=Z.rows,sc=k==='smaller_companies',at=n=>R.find(r=>r.n===n),big=at('Nifty 50'),small=at('250 small'),mic=at('250 micro'),n1=k==='nifty_1000',sum=R.reduce((a,r)=>a+(/small|micro|still/.test(r.n)?r.now||0:0),0),mv=q=>`${q<0?'fell':'rose'} <b>${un(q)}</b>`;
-  put('liftFrom',`Since the list\u2019s first trades, ${longDay(Z.since)}`);
-  put('liftOne',`The Nifty 50 ${mv(big.i)} and is ${un(big.m,0)} of the market\u2019s money; the 250 micro companies ${mv(mic.i)}.`);
+  /* the list's record begins with a close (0% on that day), the young lists' with their first trades */const fromClose=Z.since==='2026-09-30';
+  put('liftFrom',fromClose?`Since the close of ${longDay(Z.since)}, where the live record starts`:`Since the list\u2019s first trades, ${longDay(Z.since)}`);
+  put('liftOne',`The Nifty 50 ${mv(big.i)} and is ${big.p}% of the market\u2019s money, as the index weighs it; the 250 micro companies ${mv(mic.i)}.`);
   put('liftOwn',sc?'All 20 shares of this list are smaller than these 750 companies, so no size index covers them and only the market\u2019s side is drawn.':
     `<b>${un(n1?sum:D.smallPct[0],0)}</b> of the list\u2019s money is in small companies ${n1?'and below':'and micro companies, which are '+un(D.smallPct[1],0)+' of the market'}. Its own small companies, ${n1?'about a third':'over half'} of its money, ${mv(small.own)}, against ${un(small.i)} for their index. Its micro companies, about ${n1?'a quarter':'a third'}, ${mv(mic.own)} (their index ${sg(mic.i)}) and ${mic.pts<0?'took away':'added'} ${pt(mic.pts)} points.${n1?` Those smaller still, about another third, ${mv(at('smaller still').own)}; no index covers them.`:''}`);
   put('liftSum',sc?'Why the list is not drawn here':'The list\u2019s small and micro companies');
-  put('liftYear',`Over a whole year it was the other way round: the 250 micro companies rose most, ${un(D.micro_year,0)}. The moves are exact, on closing prices${sc?'':' and before costs; under three months is too short to call it skill'}.`);
+  put('liftYear',`Over a whole year it was the other way round: the 250 micro companies rose most, ${un(D.micro_year,0)}. The moves are exact, on closing prices${sc?'':' and before costs'}${fromClose?' (only the list\u2019s first day, 1\u00a0October, is estimated)':''}${sc?'':'; under three months is too short to call it skill'}.`);
   const name=r=>cap(r.n),one=r=>{if(!r.one)return null;const[n,held]=r.one.split(', held ');return{n:L.h.find(h=>h.n===n)?.z||n,held:held&&held.replace('1 December','1 Dec')}};
   frame($('#c-lift'),{label:`Company sizes: share of the money, and the move since ${day(Z.since)}. `+R.map(r=>`${name(r)}: the market ${r.m==null?NA:un(r.m)}, moved ${r.i==null?NA:sg(r.i)}${sc?'':`; the list ${un(r.now)}, its own shares ${r.own==null?NA:sg(r.own)}`}`).join('. ')+'.',
     cap:sc?'blue: the 750 larger companies, by NSE\u2019s size indices.':'orange: the list. Blue: the market, by NSE\u2019s size indices. Where the list holds one share, that share is named: one share is not a size group.',
@@ -55,14 +56,14 @@ function lift(k,L){
       R.forEach((r,i)=>{const y0=t+i*rh,y=y0+(sm?22:0);
         s+=H(sm?0:g,sm?w:w-g,y0-(sm?6:9))+T(g,sm?y0+13:y+(twin*bh+(twin-1)*bg)/2+(r.c==null?5:-3),name(r),'n','start','style="font-size:16px;font-weight:600"');
         if(r.c!=null)s+=sm?T(w-g,y0+13,r.c?`${r.c} of the 20`:'none of the 20','num','end'):T(g,y+(twin*bh+(twin-1)*bg)/2+15,r.c?`${r.c} of the 20`:'none of the 20','num');
-        const pair=(j,m,mvv,c,ct,single)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:${sm?14:15}px;font-weight:650;fill:${ct}"`;
+        const pair=(j,m,mvv,c,ct,single,whole)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:${sm?14:15}px;font-weight:650;fill:${ct}"`;
           if(m)s+=`<rect x="${a0.toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,xm(m)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`;
-          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':m?un(m,0):'0%','num','start',tx);
+          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':whole!=null?whole+'%':m?un(m,0):'0%','num','start',tx);
           if(single)s+=T(b0,B,`${single.n} ${sg(mvv)}${single.held?(sm?', ':' ')+'since 1 Dec':''}`,'num','start',tx);
           else if(mvv!=null){const X=mvv*u;s+=`<rect x="${(X<0?z+X:z).toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,Math.abs(X)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`+T(X<0?z+X-6:z+X+6,B,sg(mvv),'num',X<0?'end':'start',tx)}
           if(!single)s+=VL(z,Y-1.5,Y+bh+1.5,'stroke:var(--ink);stroke-width:1.25')};
         let j=0;if(!sc)pair(j++,r.now,r.own,'var(--yours)','var(--yours-t)',r.own==null?null:one(r));
-        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)')});
+        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)',null,r.p)});
       return{h:t+R.length*rh-(sm?6:10),svg:s}}});
 }
 function ways(v,L){

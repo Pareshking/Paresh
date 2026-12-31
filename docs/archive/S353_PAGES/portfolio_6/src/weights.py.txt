@@ -16,6 +16,12 @@ s=next(s for s in c['series'] if s['name']=='weights');s['columns'][2]='the 750 
 for r in s['rows']:v=left.pop(nm(r[0]));r[2]=q(v);r[3]=q(r[1]-v)
 assert not left or max(left.values())<.1,left
 own={nm(r[0]):r[1] for r in s['rows']};c['figures']={'healthcare':[own['Healthcare'],q(W['Healthcare'])],'financials':[own['Financial Services'],q(W['Financial Services'])],'not_held':{k:q(v) for k,v in sorted(W.items(),key=lambda a:-a[1]) if not own.get(k) and v>=4}}
+# small and micro companies: what they weigh in the index. Between two reviews the Nifty Total Market is so many units of each of its five parts, so the units come out of NSE's closing levels alone
+import numpy as np
+x=pd.concat([pd.read_parquet(D+'indices/all_nse_indices_history.parquet'),pd.read_csv(D+'indices/all_nse_indices_recent.csv')]);x['date']=pd.to_datetime(x.date);x=x.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='close').sort_index()
+L5=x.loc['2026-10-01':END,['nifty_50','nifty_next_50','nifty_midcap_150','nifty_smallcap_250','nifty_microcap_250','nifty_total_market']].dropna().values;u=np.linalg.lstsq(L5[:,:5],L5[:,5],rcond=None)[0];iw=u*L5[-1,:5]/L5[-1,5]*100
+assert len(L5)>20 and np.abs(L5[:,:5]@u/L5[:,5]-1).max()<2e-5 and abs(iw.sum()-100)<.02,('the levels do not give the parts: a review in between?',len(L5),iw)
+z=next(c for c in d['claims'] if c['id']=='P21');z['figures']['in_the_market']=q(float(iw[3]+iw[4]));z['sentence']='84% of the money is now in small and micro companies, 35% was in January. In the market they are '+f"{z['figures']['in_the_market']:.0f}"+'%, as the index weighs them.'
 c['sentence']='The market is weighed as the index weighs it: by the shares that trade, without the founders. '+END+', weights.py.';json.dump(d,open(f,'w'),ensure_ascii=False)
 if __name__=='__main__':
     print(END,'no founders known',int(PR.reindex(RK.index).isna().sum()));print(pd.DataFrame({'traded':w.round(2),'full':full.round(2)}).loc[w.index].to_string())

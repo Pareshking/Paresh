@@ -145,9 +145,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
 | 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
-| 2 Jan 12:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); it asks for nothing before 2 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
 | 3 Jan 09:43 | Practice books: December, the first month of the five that began with it. Not 2 Jan: December's first scheduled freeze run started at 20:50 IST on the 2nd (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
-| 3 Jan 12:20 | S326: the second full test, as on 2 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
 | 4 Jan 11:13 | January: the sector switch; S227's rename (done 6 Dec) held through the new list (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | **Every Monday, 10:41**, from 4 Jan | S348: the task tracker against every session, branch, issue and scheduled task, and every TODO number in it by program (30 Dec: 27 of them were not); late or unlisted items to the user (audit) | `trig_011jYyYtxyS2kCcoqv4MoK2C` |
@@ -156,6 +154,8 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 7 Jan 09:40 | Work that waited for the freeze: S332 (built; the job goes in with this batch, first run the Sunday after), S209, S319, E6, S188 (h), J6; the seven small choices were answered on 28 Dec (PENDING_ALL, A) (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
 | 7 Jan 10:05 | S351: the twenty-one corrections (S380 is the last) on today's site, in the first small fixes after the freeze read. Then S369 (16 faults, items 3 and 8 ask the user), S367, S368, S362, S364, S372 to S374 with the new pages; S375's figures to the user (audit) | `trig_01XiCuKq7E6G8Ez3Bo5S5Yop` |
 | 8 Jan 10:13 | S252, S307: how often prices were on time on the outside clock (lead) | `trig_014x5LSTpF3jndKvsR5QccGm` |
+| 9 Jan 12:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
+| 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
 | 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
 | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |

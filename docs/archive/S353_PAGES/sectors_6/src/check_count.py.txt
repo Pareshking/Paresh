@@ -106,3 +106,39 @@ print('dealt out blind: the best usually leads by; of 100 deals as far as the re
 it=A[A.key=='nifty_it'].set_index('date').close;nf=A[A.key=='nifty_500'].set_index('date').close;w_=min(((it[d]/it.loc[:d].max()-1)*100,d) for d in it.index);top_=it.loc[:w_[1]].idxmax();J['alone']=[float(w_[0]),str(top_.date()),str(w_[1].date()),float((nf[w_[1]]/nf[top_]-1)*100)]
 pe_=pd.to_numeric(A[A.key=='nifty_total_market'].set_index('date').pe).dropna();J['dear']=[float(pe_['2024-09-26']),float((pe_>pe_['2024-09-26']).mean()*100),float(pe_.median())];print('technology alone',J['alone'],'record day: price to profit, dearer days of 100, usual',J['dear'])
 print('lifted: our parts, the index, two banks',J['lifted']);t=json.dumps(J).replace('NaN','null');open('../tmp/second.json','w').write(t)
+
+# the vote of 31 December: the price for a year's profit (V3) from the companies' quarters by a plain loop, the value from the repository's own list, other redraws (how often each company was drawn, not which); a year ahead as a sector index and the year after (V12) from the repository's index files, year by year; every share's change over the year by its code (V14)
+import csv,statistics as st
+QQ={};num=lambda v:float(v) if v not in ('','nan') else None
+for r in csv.DictReader(open('/home/user/Paresh/data/reference/screener_quarters.csv')):
+    t=(r['symbol'],r['basis'],r['quarter_end'])
+    if t not in QQ or r['fetched']>=QQ[t][0]: QQ[t]=(r['fetched'],num(r['net_profit']),num(r['other_income']),num(r['tax_pct']))
+L4=sorted({t[2] for t in QQ})[-4:];VAL={r['Symbol']:float(r['MarketCap'])/1e7 for r in csv.DictReader(open('/home/user/Paresh/data/nse_market_caps.csv'))}
+def year_profit(x,asfiled):
+    for b in ('consolidated','standalone'):
+        q=[QQ.get((x,b,d)) for d in L4]
+        if any(e is None or e[1] is None for e in q): continue
+        return sum(e[1] if asfiled else e[1]-(e[2] or 0)*(1-(min(60,max(0,e[3])) if e[3] is not None else 25)/100) for e in q)
+J=json.load(open('../tmp/second.json'));J['pe']={}
+for g in J['g']['sector']:
+    v=[]
+    for x in on(N):
+        if LB['sector'].get(x)!=g: continue
+        e=year_profit(x,g=='Financial Services');e=year_profit(AL.get(x,x),g=='Financial Services') if e is None else e;c=VAL.get(x,VAL.get(AL.get(x)))
+        if e is not None and c is not None: v.append(c/e if e>0 else float('inf'))
+    if len(v)>=10 and J['g']['sector'][g].get('n',0)>=10:
+        w=sorted(v);gen=np.random.default_rng(777);n=len(w);T=gen.multinomial(n,[1/n]*n,60000).cumsum(axis=1);W=np.array(w);m=np.sort((W[(T>=(n+1)//2).argmax(axis=1)]+W[(T>=n//2+1).argmax(axis=1)])/2);q=lambda z:None if z==float('inf') else float(z);J['pe'][g]=[q(st.median(w)),q(m[3000]),q(m[57000]),n]
+rows={}
+for f in ('nse_indices_history.parquet','nse_indices_recent.csv'):
+    t=(pd.read_parquet if f.endswith('t') else pd.read_csv)('/home/user/Paresh/data/'+f)[['key','date','close']].dropna()
+    for k,d,z in t.itertuples(index=False): rows.setdefault(k,{})[str(d)[:10]]=float(z)
+end={k:{int(d[:4]):v[d] for d in sorted(v) if d<='2026-12-24'} for k,v in rows.items()};yr_=lambda k,y:end[k][y]/end[k][y-1]-1;tally=[0,0]
+for k in ('nifty_auto','nifty_fmcg','nifty_it','nifty_metal','nifty_pharma','nifty_realty','nifty_media','nifty_energy','nifty_psu_bank','nifty_financial_services'):
+    for y in range(2013,2026):
+        if yr_(k,y)>yr_('nifty_500',y): tally[0]+=1;tally[1]+=yr_(k,y+1)>yr_('nifty_500',y+1)
+J['again']=[int(tally[1]),int(tally[0])]
+r=mv(y1,N);J['own']={x:round(float(v),3) for x,v in r.items()}
+J['own_new']={x:(None if pd.isna(v) else round(float(v)*100,3)) for x,v in R['12M Return'].items() if x not in J['own']}  # in the list since: the record's own change, as on the Stock page
+J['names']={c:[g for g in J['g']['sector'] if LB['sector'].get(c)==g][0] for c in list(J['own'])+[x for x in J['own_new'] if x in LB['sector'].index] if isinstance(LB['sector'].get(c),str)}
+print('price for profit',{k:[None if x is None else round(x,1) for x in v] for k,v in J['pe'].items()});print('as a sector index: ahead again, of',J['again'])
+open('../tmp/second.json','w').write(json.dumps(J).replace('NaN','null'))

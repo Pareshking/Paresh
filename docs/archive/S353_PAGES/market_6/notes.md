@@ -10,7 +10,7 @@ Words: `src/build.js`, each sentence once (day texts: end of `src/market.js`). B
 | 4 | four tabs |
 | 5, 7, 12, 18 | open: "How many shares rise" |
 | 6, 8, 11, 17, 22, 25 | gone |
-| 9, 10, 23 | fold "What changed in a month, in a year?" |
+| 9, 10, 23 | open: "What changed in a month, in a year?" |
 | 13, 16 | fold "How did the middle share do?" |
 | 14, 33 | switch 200/50-day in the same part |
 | 15, 19, 21, 35 | fold "New highs or new lows?" |
@@ -84,3 +84,12 @@ The three small strips on the first screen do not answer; each links to the open
 - New in `count/recount.py`: `since_september` (price and profit by size from the close of 30 September; the same function from 1 October is held against R4), `saving` (36 payments, the rate a year from their dates), `ten_on` (average of ten months on a day: the last ten month ends with the day as the tenth, as on Indices). Claims N4, N9, N18, NR in `count/facts.py`; `data.py` puts N4's rows in the place of R4's.
 - `build.js` fills sentences from the claims (`NF`). `check_ntm.py` counts the new figures once more from the indices' own files. `spoil.sh`: 27 planted.
 - 24.45 in the file is printed 24.4, as on Indices.
+
+## The vote of 31 December (S371, check 5; `s371/round/market_vote_drawn.md`)
+- Page and sources as they stood: `tmp/before_vote/`.
+- `count/vote.py` (in `count/all.sh`): what the 750 are made of (claim NW), what all shares did beside the fallen ones (N6). `build.js` fills the sentences; the number of signs comes from R19. `count/check_vote.py` counts all three once more from the repository's lists and prices and looks for the sentences.
+- The gap between index and middle share is a fold (`#gap`); "What changed in a month, in a year?" is open (`#changed`), its words in a `.rest` fold on the phone.
+- The money picture's reading has no marks: both rows are ink and named at the row.
+
+## What the 750 are made of, 31 December, later (D6; `s371/round/dashboard_next_done.md`)
+₹55 and ₹4, "as the index weighs them": `count/vote.py` takes the units of the five sizes from NSE's closing levels since the review of 30 September (first day `REVIEW`; it stops when a review lies in between). The counts by founders' holdings (53) and by full value (45) stand beside it in claim NW. `count/check_vote.py` counts it again down a chain of other indices. Before: `studio/tmp/before_next/fin_market/`.

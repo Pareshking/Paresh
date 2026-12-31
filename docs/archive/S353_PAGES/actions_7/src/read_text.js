@@ -1,6 +1,0 @@
-// node read_text.js page.html query,query,... width : the words of each view, folds open, as JSON (used by check_experts.py)
-const {chromium}=require('playwright');(async()=>{const [,,f,q,w]=process.argv,b=await chromium.launch(),o={};for(const Q of q.split(',')){const p=await b.newPage({viewport:{width:+w,height:844},reducedMotion:'reduce'});await p.goto('file://'+f+(Q?'?'+Q:''));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
- const first=await p.evaluate(()=>{const l=document.querySelector('#line');return{open:[...document.querySelectorAll('main p,main dt,main dd,main li,main h1,main h2,main h3,main summary,main td,main text')].filter(e=>e.checkVisibility()).map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' '),line:!l?null:l.matches('details')?l.open?'open':'folded':'open'}});
- await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await p.waitForTimeout(400);
- o[Q]=await p.evaluate(first=>{const t=e=>e.textContent.replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim(),v=s=>[...document.querySelectorAll(s)].filter(e=>e.checkVisibility()).map(t);return{...first,text:v('main p,main dd,main li,main h1,main h2,main summary,main text').join(' '),all:[...document.querySelectorAll('#t-all tbody tr')].map(r=>[...r.cells].map(t))}},first);await p.close()}
-console.log(JSON.stringify(o));await b.close()})();

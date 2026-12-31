@@ -1,8 +1,0 @@
-import sys
-from PIL import Image
-out,cols,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);I=[Image.open(f).convert('RGB') for f in sys.argv[4:]];I=[i.resize((w,int(i.height*w/i.width))) for i in I];R=[I[k:k+cols] for k in range(0,len(I),cols)]
-H=sum(max(i.height for i in r)+12 for r in R);A=Image.new('RGB',(cols*(w+12),H),(120,120,120));y=0
-for r in R:
-    for k,i in enumerate(r):A.paste(i,(k*(w+12),y))
-    y+=max(i.height for i in r)+12
-A.save(out)

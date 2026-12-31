@@ -255,15 +255,15 @@ def times(s,t,row):
     return [[day(x)+' | ',V(v,eps=.0006)]] if row else [[day2(x)+': times a year’s profit ',V(v,eps=.0006)]]
 def money(s,t,row):
     c=[r for r in C.SR['cash'][s.base] if r['period'] in('year to Mar 2024','year to Mar 2025','year to Mar 2026')]
-    for n,k in (('Came in from the business','came_in_from_the_business_cr'),('Went into plant','spent_on_plant_cr'),('Lenders and new shares brought','from_or_to_lenders_and_owners_cr')):
+    for n,k in (('Came in from the business','came_in_from_the_business_cr'),('Into buildings and machines','spent_on_plant_cr'),('Lenders and new shares brought','from_or_to_lenders_and_owners_cr')):
         if t.startswith(n): v=[r[k] for r in c]; return [[n+' | ',V(v[0]),' | ',V(v[1]),' | ',V(v[2]),' | ',V(sum(v))] if row else [n+', by year to March: in 2024 ',R_(v[0]),', in 2025 ',R_(v[1]),', in 2026 ',R_(v[2]),' crore']]
     return []
 def cash(s,t,row):
     for r in C.SR['cash'][s.base]:
         n='Half-year April to September 2026' if r['period'].startswith('half') else r['period'].replace('year to Mar','Year to March'); a,b,c=(r[k] for k in('came_in_from_the_business_cr','spent_on_plant_cr','from_or_to_lenders_and_owners_cr'))
-        if t.startswith(n+(' |' if row else ':')): return [[n+' | ',V(a),' | ',V(b),' | ',V(c)] if row else [n+': crore came in ',R_(a),', crore into plant ',R_(b),f', crore {"went to" if c<0 else "came from"} lenders and owners ',R_(abs(c))]]
+        if t.startswith(n+(' |' if row else ':')): return [[n+' | ',V(a),' | ',V(b),' | ',V(c)] if row else [n+': crore came in ',R_(a),', crore into buildings, machines ',R_(b),f', crore {"went to" if c<0 else "came from"} lenders and owners ',R_(abs(c))]]
     return []
-NM=['Materials, people, power and all other running costs','Wear of its plant, and interest','Tax','Its business keeps']
+NM=['Materials, people, power and all other running costs','Wear of its buildings and machines, and interest','Tax','Its business keeps']
 def hundred_of(s):
     if s.base in C.CO: v=list(C.settled['points'][2]['figures']['parts_of_100'][s.base].values()); return v[:4],v[4],None
     w=[s.Q[C.PREV('2026-09-30',i)] for i in range(4)]; u=lambda k:sum(z[k] for z in w); S4,op,bx,x=u('sales'),u('op'),u('pbt')-u('oi'),u('x'); return [(S4-op)/S4*100,(op-bx)/S4*100,(bx-x)/S4*100,x/S4*100],(u('net')-x)/S4*100,S4
@@ -434,7 +434,7 @@ def view(s,fig,t):
     if fig=='c-hundred': v,_,_=hundred_of(s); return fit([[[R_(k,eps=0)]] for k in C.big(v)],[x for x in T if re.fullmatch(r'₹\d+',x)])
     if fig=='c-money':
         c3=[r for r in C.SR['cash'][s.base] if r['period'] in('year to Mar 2024','year to Mar 2025','year to Mar 2026')]; w=[]
-        for n,k in (('Came in from the business','came_in_from_the_business_cr'),('Went into plant','spent_on_plant_cr'),('Lenders and new shares brought','from_or_to_lenders_and_owners_cr')):
+        for n,k in (('Came in from the business','came_in_from_the_business_cr'),('Into buildings and machines','spent_on_plant_cr'),('Lenders and new shares brought','from_or_to_lenders_and_owners_cr')):
             if n in T: w+=[[[n]],[[R_(sum(r[k] for r in c3)),' Cr']]]
         yrs=[T[i:i+3] for i in range(len(T)) if T[i]=='2024']; return fit(w,[x for x in T if not re.fullmatch(r'\d{4}',x) and not x.startswith(('the rest','more than'))]) and all(y==['2024','2025','2026'] for y in yrs) and len(Yr)==3*len(yrs)
     if fig=='c-own':
@@ -517,7 +517,7 @@ def views(R):
             if key.startswith('view '): yield from ((k,key[5:],t) for t in L_)
 _m23=[]
 def mid23():
-    if not _m23: M=pd.read_pickle(S+'stock_step5/work/p12.pkl'); M=M[(M.ea>0)&(M.p0>0)&(M.sector=='Fast Moving Consumer Goods')]; _m23.append(float((M.p0/M.ea*(_X.loc['2026-12-23',M.index]/_X.loc[L,M.index])).median()))
+    if not _m23: _m23.append(C.own_mid(_X.loc['2026-12-23']/_X.loc[L])['everyday_goods'])
     return _m23[0]
 def axis(fig,t):
     """the marks of a scale lie where their figures say: by even steps of the figure (of its root, for the places), and in line with the last day where that stands in the picture"""
@@ -566,7 +566,7 @@ def state_words():
         if k=='renamed':
             a('intro',['Until 30 June 2026 it was Gujarat Gas, code GUJGASLTD; its older prices and results are counted here. It sells gas to homes, vehicles and factories. ',*whole])
             a('rule',['The test of 405 smaller companies (rules on paper, no real money) does not hold it. It buys the 20 best of those above their 50-day average and within 20% of their one-year high. Gujarat Energy fails both: the lines are ',R_(s.E5.iloc[-1]),' and ',R_(.8*yh),'; it closed at ',R_(c),'.']); assert c<s.E5.iloc[-1] and c<.8*yh
-            pp=list(place_); pp[2]=' by the same score; '; a('s5',pp); a('s6',['Without other income ',R_(q['ex'],eps=.0003),' a share, a year before ',V(b['ex'],eps=.0003),'. Total ',R_(q['x']),' crore after ',V(b['x']),', spread over more shares.']); assert q['net']/q['eps']>b['net']/b['eps'] and abs(g)<2 and q['x']>b['x']*1.05; a('h6',['July to September: more profit, but for each share about the same.'])
+            pp=list(place_); pp[2]=' by the same score; '; a('s5',pp); assert q['net']/q['eps']>b['net']/b['eps'] and abs(g)<2 and q['x']>b['x']*1.05
             a('h8',['Not shown: a part of it left the company in July 2026.']); dm=AC[(AC.symbol=='GUJENERGY')&(AC.kind=='demerger')].ex_date.max(); assert (dm.year,dm.month)==(2026,7),dm
             f0,f1=[s.own[x] for x in('Sep 2025','Sep 2026')]; a('h11',['The founders hold ',V(f1['fp']),' of 100 shares, a year ago ',V(f0['fp']),'.']); a('s11',[V(f1['f']),' of ',V(f1['all']),' crore, a year ago ',V(f0['f']),' of ',V(f0['all']),': ',V(f1['all']-f0['all']),' crore new shares came within the year. We have no finer split of the others for it.'])
         if k=='new':
@@ -578,7 +578,6 @@ def state_words():
             a('intro',['It makes optical fibre and cable. ',*whole]); assert row['Above 50 EMA']==False and row['Near 52W High']==False and c<s.E5.iloc[-1] and c<.8*yh and y>0 and mk<0 and q['ex']>0>b['ex'] and int(C.pas(G).sum())==0 and list(G.index)==list(RT[RT.Industry=='Telecommunication'].sort_values('Rank').index)
             a('rule',['The test (rules on paper, no real money) does not hold it. It buys the 20 best of those above their 50-day average and within 20% of their one-year high. STL Tech fails both: the lines are ',R_(s.E5.iloc[-1]),' and ',R_(.8*yh),'; it closed at ',R_(c),'.']); a('s5',place_[:2]+[' by the same score; ']+place_[3:5]+[' in telecom, where none passes.'])
             a('k1',['Up ',V(y),'% in a year']); a('h1a',[V((1-c/hi)*100),'% below its highest close.']); a('l1',['The Nifty Total Market ',*chg(mk),'. It stands ',V((1-c/hi)*100),'% below its highest close.']); a('h3',['Up ',V(y),'% in a year. The market ',*chg(mk),'.']); a('s1',['Its highest close, ',R_(hi),f', was in {my(hd)}. The price was first this high in {my(fst)}.'])
-            a('h6',['July to September: a profit, after a loss a year before.']); a('s6',['Without other income ',R_(q['ex'],eps=.0003),' a share, a year before a loss of ',R_(-b['ex'],eps=.0003),'. As filed ',R_(q['eps']),', after ',V(b['eps']),'.']); a('l2',['For each share ',R_(q['ex'],eps=.0003),' from July to September, after a loss of ',R_(-b['ex'],eps=.0003),'.'])
             v=hundred_of(s)[0][3]; a('h2',['In a year its business keeps ',R_(v,eps=1e-3),' of each ₹100 it sells.']); a('k2',['Keeps ',R_(v,eps=1e-3),' of each ₹100 it sells']); a('s2',['After all costs and tax, twelve months to September 2026. A typical company (not a lender) keeps ₹8.']); a('agown',['Owners: the last count we have, 30 September 2026'])
             yb=sum(s.Q[C.PREV('2025-09-30',i)]['ex'] for i in range(4)); assert yb<0; a('h8',['It made a loss: there are no times of profit.'])
             f0,f1=[s.own[x] for x in('Sep 2025','Sep 2026')]; a('h11',['The founders hold ',V(f1['fp']),' of 100 shares, a year ago ',V(f0['fp']),'.']); a('s11',[V(f1['f']),' of ',V(f1['all']),' crore, a year ago ',V(f0['f']),' of ',V(f0['all']),': ',V(f1['all']-f0['all']),' crore new shares came within the year. We have no finer split of the others for it.'])
@@ -591,8 +590,6 @@ def state_words():
             a('k1',['Down ',V(-y),'% in a year']); a('h1a',[V((1-c/hi)*100),'% below its highest close.']); a('l1',['The Nifty Total Market ',*chg(mk),'. It stands ',V((1-c/hi)*100),'% below its highest close.']); a('h3',['Down ',V(-y),'% in a year. The market ',*chg(mk),'.']); a('s1',['Its highest close, ',R_(hi,eps=.006+hi*s.loose),f', was in {my(hd)}. The price was first this high in {my(fst)}.'])
             v=hundred_of(s)[0][3]; a('h2',['In a year its business keeps ',R_(v,eps=.06),' of each ₹100 it sells.']); a('k2',['Keeps ',R_(v,eps=.06),' of each ₹100 it sells']); a('s2',['After all costs and tax, twelve months to September 2026. A typical company (not a lender) keeps ₹8.']); a('agown',['Owners: the last count we have, 30 September 2026'])
             dv=sum(float(x) for t in AC[(AC.symbol==s.base)&(AC.kind=='dividend')&(AC.series=='EQ')&(AC.ex_date>L-pd.DateOffset(years=1))&(AC.ex_date<=L)].drop_duplicates(['ex_date','purpose']).purpose for x in re.findall(r'(?:Rs|Re)\s*([\d.]+)',t)); a('divi',['It paid ',R_(dv),' a share in twelve months, ',V(dv/c*100),'% of today’s price.'])
-        if k in('new','left'): a('h6',['July to September: ',V(abs(g)),f'% {ml} profit for each share.']); a('s6',['Against a year before, without other income. As filed ',R_(q['eps']),f', {"up" if af>0 else "down"} ',V(abs(af)),'% from ',V(b['eps']),'.'])
-        if k=='left': a('l2',['For each share ',V(abs(g)),f'% {ml} than a year before, July to September.'])
         if k!='noprice':
             t=[[R_(use),' crore']]; a('k5',[R_(use),' crore a day']); a('h12',['It can be sold: ',R_(use),' crore is traded on a usual day, ',*(['in August ',V(s.TV['2026-08'].median())] if k=='new' else ['a year ago ',V(ago)]),'.']); a('l5',['is traded. ',*o[[z[:2] for z in o].index((s.key,'h11'))][2][0]])
             if k!='new': a('s12',['The middle of the last 20 sessions.'])

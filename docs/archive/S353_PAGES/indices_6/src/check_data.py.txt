@@ -144,6 +144,49 @@ for n, k in (('Nifty 50', 'nifty_50'), ('Nifty 500', 'nifty_500'), ('Total Marke
 ep = {d: v[0] / v[1] for d, v in rows['nifty_total_market'].items() if v[0] and v[1]}
 out['yp'] = [(ep[NOW] / ep[base[12]] - 1) * 100, (ep[NOW] / ep['2024-09-26'] - 1) * 100]
 print('middle share of twelve months', out['mid'], 'profit by the exchange', out['yp'])
+# ---- the vote of 31 December, counted once more: members from the repository's own list, its long closes (not the page's price file), a gone company at its last price; profit from the companies' quarters by a loop ----
+import sys; sys.path.insert(0, '/tmp/claude-0/s/737984279691/scratchpad/studio/s371/round/x_ideas6'); sys.dont_write_bytecode = True
+import st6 as V
+def change(m, a, b):
+    g = []
+    for s in m:
+        x, y = V.F.at[a, s], V.F.at[b, s]
+        if x == x and y == y and x > 0: g.append(float((y / x - 1) * 100))
+    return g
+def close_of(k, day):
+    v = V.C[k].dropna(); return float(v[:day].iloc[-1])
+out['hab'] = {}
+for n, k in (('small', 'nifty_smallcap_250'), ('large', 'nifty_50')):
+    o = []
+    for y in range(int(NOW[:4]) - 9, int(NOW[:4]) + 1):
+        a, b = V.on('%d-12-31' % (y - 1)), V.on(min('%d-12-31' % y, NOW)); o.append([y, (close_of(k, b) / close_of(k, a) - 1) * 100, st.median(change(V.mem(k, a), a, b))])
+    out['hab'][n] = o
+a, b = V.on(base[12]), V.on(NOW); A, B = V.names('nifty_total_market', a), V.names('nifty_total_market', b); one = lambda m: [c for c in map(V.col, m) if c]
+after = []
+for y in range(2010, int(NOW[:4]) - 1):
+    p, q, w = V.on('%d-12-24' % y), V.on('%d-12-24' % (y + 1)), V.on(min('%d-12-24' % (y + 2), NOW)); X, Y = set(V.mem('nifty_500', p)), set(V.mem('nifty_500', q))
+    after.append(bool(st.median(change(X - Y, q, w)) > st.median(change(X & Y, q, w))))
+out['left'] = dict(left=len(A - B), stayed=len(A & B), mid=[st.median(change(one(A - B), a, b)), st.median(change(one(A & B), a, b))], after=[int(sum(after)), len(after)])
+QQ = {}
+for r in csv.DictReader(open('/home/user/Paresh/data/reference/screener_quarters.csv')):
+    f = lambda c: float(r[c]) if r[c] not in ('', 'nan') else None
+    t = (r['symbol'], r['basis'], r['quarter_end'])
+    if t not in QQ or r['fetched'] >= QQ[t][0]: QQ[t] = (r['fetched'], f('net_profit'), f('other_income'), f('tax_pct'))
+last4 = sorted({t[2] for t in QQ})[-4:]; VAL = {r['Symbol']: float(r['MarketCap']) / 1e7 for r in csv.DictReader(open('/home/user/Paresh/data/nse_market_caps.csv'))}; FIN = {r['Symbol'] for r in csv.DictReader(open('/home/user/Paresh/data/reference/nse_classification.csv')) if r['Sector'] == 'Financial Services'}
+def year_profit(s):
+    for basis in ('consolidated', 'standalone'):
+        q = [QQ.get((s, basis, d)) for d in last4]
+        if any(x is None or x[1] is None for x in q): continue
+        return sum(x[1] if s in FIN else x[1] - (x[2] or 0) * (1 - (min(60, max(0, x[3])) if x[3] is not None else 25) / 100) for x in q)
+def dear(m):
+    g, v, e = [], 0, 0
+    for s in m:
+        s = last(s); p = year_profit(s); c = VAL.get(s)
+        if p is None or c is None: continue
+        v += c; e += p; g.append(c / p if p > 0 else float('inf'))
+    return [st.median(g), v / e, len(g), sum(x == float('inf') for x in g)]
+out['cost'] = dear(B)
+print('the vote: ten years', [round(x[2] - x[1], 1) for x in out['hab']['small']], [round(x[2] - x[1], 1) for x in out['hab']['large']], 'left', out['left'], 'cost', out['cost'])
 # the file a reader can save, by loops: the last day with a figure in each week to Friday, 520 weeks
 G = {r['key']: r['name'] for r in csv.DictReader(open(D + 'indices/index_groups.csv'))}
 fri = [dt.date(2026, 12, 25) - dt.timedelta(weeks=i) for i in range(519, -1, -1)]

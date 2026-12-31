@@ -71,7 +71,7 @@ mock-up and approval is recorded in its row of section 7 and in TODO S151.
 | Notes 13.5 px, ledes 17 px, tables 13.5 px (frames too) | Notes 12 px; holdings and trade-history tables 12–12.5 px |
 | Prose no wider than about 80 characters a line; a note of five lines or more flows in two columns on a wide screen, so lines stay short and the right half is not left empty; titles up to about 36 characters a line | Notes ran 1,240 px on a desktop; a 70-character cap then left half the desktop empty (owner, 21 Nov: "Why paragraph and title are having blank space?") |
 | "What it is · how to read it" in plain sight on a wide screen, folded on a phone; "Show the table" stays folded | Folded everywhere |
-| A bar chart with a long history shades its usual range (the middle half of all months) and names it | No usual range on any bar chart |
+| A bar chart with a long history shades its usual range and names it. Today's pages: the middle half of all months. New pages (user, 31 Dec 2026): 8 in 10 of all days or months, everywhere; "usual" alone is the middle one | No usual range on any bar chart |
 
 ## 2b. A restored or new section is built to the redesign's shape (S239, owner 28 Nov 2026)
 

@@ -32,7 +32,7 @@
 .inside{display:grid;gap:var(--s4) var(--cgap);padding-block:var(--s2) var(--s5)}
 .words{display:grid;gap:var(--s3);align-content:start;min-inline-size:0;justify-items:start}.words:empty{display:none}
 .wideform{max-block-size:none}
-#lookup>.wrap>.asks{margin-block-start:var(--s5)}
+#lookup>.wrap>.asks{margin-block-start:var(--s5)}#moves .asks[data-quiet]{margin-block:var(--s6)}
 #lookup{padding-block-start:var(--s7)}
 /* the orders */
 .desk{display:grid;gap:var(--s5) var(--cgap);margin-block-start:var(--s5);align-items:start}.desk>*{min-inline-size:0}
