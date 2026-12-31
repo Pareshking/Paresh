@@ -27,6 +27,7 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
 3. **Order of work now:** tonight's launch (January's books filled, Production QA green); the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
+   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S393 (`s388-night`), S389 (`s389-nightly`), S359's reader (`s359-companies`; user, 23:40 IST: "Let's do it also"). If they are gone, start them again from their TODO rows.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
 6. **How the user works:** plain words, weak points first, at most four helpers, nothing new from 92% of a five-hour limit, all saved at 95%. Every removal from a page is theirs to decide.
