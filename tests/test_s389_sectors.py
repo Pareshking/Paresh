@@ -15,7 +15,7 @@ PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "s
 
 def test_the_day_it_starts():
     assert l.start(DAYS, T("2026-12-24")) == T("2026-09-30") and l.start(DAYS, T("2027-01-27")) == T("2026-09-30") and l.start(DAYS, T("2027-01-29")) == T("2026-12-31")
-    holiday = DAYS[DAYS != T("2026-12-31")]
+    holiday = DAYS[T("2026-12-31") != DAYS]
     assert l.start(holiday, T("2027-02-10")) == T("2026-12-30") and l.start(DAYS[:3], T("2026-01-03")) is None
 
 
