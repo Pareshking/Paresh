@@ -257,8 +257,8 @@ def _check_small_pages(nav: list) -> None:
         packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
         if not packed:
             _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
-        page = json.loads(gzip.decompress(packed)).get("data") or {}
-        if any((page.get(k) or {}).get("part") for k in ("D",)) or ((page.get("DATA") or {}).get("meta") or {}).get("part"):
+        page = json.loads(gzip.decompress(packed))
+        if (page.get("D") or {}).get("part") or ((page.get("DATA") or {}).get("meta") or {}).get("part"):
             _fail(f"the new {label} was handed its first part only")
         if label == "Screener":
             read = {k: len(v) for k, v in page["DATA"]["lists"].items()}
