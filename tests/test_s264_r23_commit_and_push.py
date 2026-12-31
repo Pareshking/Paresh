@@ -237,12 +237,12 @@ def test_each_call_stages_first_and_names_what_it_pushes():
     for name in CALLERS:
         text = (WORKFLOWS / f"{name}.yml").read_text()
         steps = _steps_calling(text)
-        assert len(steps) == 1, name
-        step = steps[0]
-        call = step[step.index("scripts/commit_and_push.sh"):]
-        assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name
-        assert re.search(r'-m "chore\([a-z-]+\): [^"]+\[skip ci\]"', call), name
-        assert re.search(r'--what "[^"]+"', call), name
+        assert len(steps) == (2 if name == "nse_indices" else 1), name           # S389: the fear index has a step of its own, which may fail
+        for step in steps:
+            call = step[step.index("scripts/commit_and_push.sh"):]
+            assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name
+            assert re.search(r'-m "chore\([a-z-]+\): [^"]+\[skip ci\]"', call), name
+            assert re.search(r'--what "[^"]+"', call), name
 
 
 def test_the_two_writers_of_the_actions_log_merge_it_and_the_daily_sync_keeps_mains_former_member_file():

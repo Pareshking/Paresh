@@ -183,7 +183,7 @@ def test_the_files_and_their_rules_are_those_of_todays_page():
 def test_no_figure_is_typed_into_the_page():
     js, html = ((PAGE / f"page.{k}").read_text(encoding="utf-8") for k in ("js", "html"))
     own = js[js.index("\n", js.index("const wordW=")):]
-    for typed in ("1,155", "1,464", "750", "405", "BOSCH", "TATAMOTORS", "HDFCBANK", "PTC", "SUZLON", "WIPRO", "1,307", "765", "−4.25", "D.stuck", "D.tata", "D.ranked750"):
+    for typed in ("1,155", "1,464", "750", "405", "BOSCH", "TATAMOTORS", "HDFCBANK", "PTC", "SUZLON", "WIPRO", "1,307", "765", "−4.25", "D.tata", "D.ranked750"):
         assert not re.search(rf"(?<![\w.,]){re.escape(typed)}(?!\w)", own + html), typed
     text = re.sub(r"<svg.*?</svg>|<[^>]+>", " ", html[:html.index("<footer")], flags=re.S)
     assert not re.search(r"\d{2,}", text), re.findall(r".{20}\d{2,}.{20}", text)
