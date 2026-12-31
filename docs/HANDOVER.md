@@ -21,14 +21,14 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
 
 1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose). Twelve new pages are built on real figures behind `NEW_LOOK`, which is off (S388). Read
    [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md): what stands, how it was checked, "Next round" = the work left. Backtest alone is a patch there
-   (`zcat` it into `git apply` on this branch; tried on 31 Dec, 301 tests of the new pages pass) and needs `claude/vibrant-shannon-i0iq0d`.
+   (`zcat` it into `git apply` on this branch; tried on 1 Jan) and needs `claude/vibrant-shannon-i0iq0d`.
 2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
    check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
 3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
    **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
-   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S389 (`s389-nightly`), S359's reader (`s359-companies`), S392 (`s388-backtest`), the second part of S393 (`s388-night`; the first is merged). If they are gone, start them again from their TODO rows.
+   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** S389's second part (`s389-second`), S359's reader (`s359-companies`), S354 (`s354-dashboard-theme`). S393, S389's first part and S392 are in. If they are gone, start them again from their TODO rows.
    **S359's pages are read on GitHub, not on 6 January** (user, 1 Jan 00:21): run 53021182699 of `company_pages_once.yml`; they stay in R2 (`fundamentals/screener_company_pages`; `scripts/screener_pages_keep.py unpack` gives them back), so the site is not asked again.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).

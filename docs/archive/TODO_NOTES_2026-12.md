@@ -679,3 +679,11 @@ nobody sells: Bafna Pharmaceuticals (Ultra Nano, all day, 1,243 shares traded): 
 15.5 million shares changed hands. Between the check of 30 December and the sale a day later the two shares of the Total Market book lost Rs 2.17 lakh (11.58 to 9.40): one case, not evidence for selling sooner.
 
 **Shortened 31 Dec (room for S394).** S186: 14 Dec, still not needed: the seven scheduled runs on data-only heads, 7-13 Dec (47831205124 to 49142534278), each found Streamlit already serving the head. S178, step 1, met: the seed run's log "identical to the committed file" for R2 and the release.
+
+## S245 (moved 1 January)
+
+| S245 | Rebalance at month-end (owner, 1 Dec 2026: "Let's move our rebalancing"): from the January 2027 book, rank at the second-last close, buy at the last; frozen months untouched | 30 Dec: Actions names 31 Dec as the fill, Nano list built that evening; 31 Dec: Portfolio holds the January book, December's month-to-date carries none of its cost, the first January session does | [ ] Built, #734 (4ef5c89). Owner, 5 Dec: "Yes", settled. Left: backtest_reference rerun after merge (46574961786 refused; fixed); the 30, 31 Dec checks. [notes](archive/TODO_NOTES_2026-12.md#s245) |
+
+## S160 (moved 1 January)
+
+| S160 | Residual momentum, skipping the last days, vol-managed exposure (owner, 20 Nov 2026: "write it up and run skip 5 in the engine") | A study with the pass rule fixed before results (`docs/archive/MOMENTUM_ABC_2026-11-20.md`); skip 5 run through `run_backtest`; the owner decides on the lead | [~] A and C fail, skip 5 passes by a hair; owner: "Record skip 5 as a shadow book". Done when the 1-5 Jan 2027 run has frozen December into the skip-5 ledger and its row shows in "Three systems, side by side"; review Dec 2027. [notes](archive/TODO_NOTES_2026-11.md#s160) |
