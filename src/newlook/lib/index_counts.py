@@ -264,7 +264,7 @@ def clever(close: pd.DataFrame, dy: pd.DataFrame, names: dict, keys: list[str], 
         q = with_dividends(s, dy[k])
         gap_ = (np.log(q).resample("ME").last().diff() - np.log(tb[first:]).resample("ME").last().diff()).dropna()
         mean = gap_.mean() * 12
-        need = (1.96 * gap_.std() * 12 ** .5 / mean) ** 2 if mean else np.inf
+        need = (1.96 * gap_.std(ddof=0) * 12 ** .5 / mean) ** 2 if mean else np.inf
         rows.append({"index": names.get(k, k), "key": k, "first_public_day": iso(first), "years": number(life), "with_dividends": number(rate(q)), "nifty500_with_dividends": number(rate(tb)),
                      "lead_points_a_year": number(rate(q) - rate(tb)), "price": number(rate(s)), "nifty500_price": number(rate(b)), "lead_exact": rate(q) - rate(tb), "ahead_by_price": bool(rate(s) > rate(b)),
                      "years_needed_to_rule_out_luck": None if not need < 200 else int(round(need))})

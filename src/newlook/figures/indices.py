@@ -32,7 +32,7 @@ NOT_HELD = {
     "funds": "how many indices have an exchange-traded fund, and how much of each is traded in a day: matched by hand in December 2026; NSE's list of funds, about 20 KB, once a month",
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "benchmarks.csv")
+         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv")
 
 
 def _version() -> str:

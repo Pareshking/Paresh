@@ -36,7 +36,7 @@ NOT_HELD = {
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
-         "reference/nse_classification.csv", "reference/nse/holidays.csv", "benchmarks.csv")
+         "reference/nse_classification.csv", "reference/nse/holidays.csv")
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
 NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine")}
