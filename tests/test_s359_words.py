@@ -249,7 +249,7 @@ def test_a_small_part_filed_to_a_hundredth_is_not_taken_for_a_sale():
     assert "as many shares as a year ago" in words(*rows, many=[10.0, 10.0])["h11"] and "fewer" in words(holds(LAST), holds(NOW, founders=49.0), many=[10.0, 10.0])["h11"]
 
 
-@pytest.mark.parametrize(("counts", "is_"), [([1.0, 1.0], [1.0, 1.0]), ([1.0, 8.0], None), ([1.0, 1.2], [1.0, 1.2]), ([100.0, 1.0], None)])
+@pytest.mark.parametrize(("counts", "is_"), [([1.0, 1.0], [1.0, 1.0]), ([1.0, 8.0], None), ([1.0, 1.2], None), ([1.0, 1.005], [1.0, 1.005]), ([100.0, 1.0], None)])
 def test_a_leap_of_all_shares_with_everybodys_part_the_same_is_no_purchase(counts, is_):
     """Paushak: eight shares for one, no word of it in the actions; "the owners hold more shares" would be untrue."""
     from types import SimpleNamespace as NS

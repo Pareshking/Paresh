@@ -50,7 +50,7 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 | L5 | Interest over all it earned. | "Its interest was more than it earned" | TMPV |
 | L6 | A year in which it earned nothing has no column in the picture, a dash instead. | "–" | Vodafone Idea 2018 on |
 | L7 | Loans of the last half year's end against six months before; under 5% or ₹1.5 Cr is "about as much". | "rose from ₹… to …" | Ratnaveer (fell), Reliance (as much) |
-| L8 | No loans and no leases. | "It has no loans" | NONE8 |
+| L8 | No loans and no leases. | "It has no loans" | LMW |
 | L9 | A part left between the two days. | "A part of it left the company in between." | Vedanta |
 | L10 | Earned on each ₹100 in the business: the page's own ROCE, in whole rupees. New money of a tenth or more of all that is in it: "New money lowers it until it works." | "₹30 in the year to December 2025" | ABB; Manipal |
 
@@ -62,8 +62,8 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 | O1b | Of a public sector bank it is known: the State. | "The Government holds …" | Canara Bank |
 | O2 | Against the quarter end a year before; under half a share of 100 is "as a year ago". Both parts get a decimal where they would read the same. | "a year ago 51" | Ratnaveer |
 | O3 | A smaller part, without the number of shares: not called a sale. | "That alone is no sign of a sale: new shares make their part smaller too." | Gland, Vedanta |
-| O4 | With the number of shares (S389): more, as many or fewer shares, and the part. "As many" is within 1%, or within what a hundredth of a per cent can hide of a small part. | "as many shares as a year ago, but a smaller part" | OFOUR |
-| O4b | All shares grew by 1.3 times or more in a quarter while everybody's part stayed within 1 of 100 (a split or free shares the site has no word of), or by 2.2 times with any parts: no number of shares is said, only "of 100". | "hold 67 of 100 shares, as a year ago" | Paushak (eight for one); Piramal Finance |
+| O4 | With the number of shares (S389): more, as many or fewer shares, and the part. "As many" is within 1%, or within what a hundredth of a per cent can hide of a small part. | "as many shares as a year ago, but a smaller part" | India Cements |
+| O4b | All shares grew by 1.3 times or more in a quarter while everybody's part stayed within 1 of 100 (a split or free shares the site has no word of), or by 2.2 times with any parts, or by 1% while the main owners' part is the same to 0.02 (the two files are not of one day): no number of shares is said, only "of 100". | "hold 67 of 100 shares, as a year ago" | Paushak (eight for one); Piramal Finance |
 | O5 | No founders: foreign holders and Indian funds stand first. | "No founder controls it." | ITC, HDFC Bank |
 | O6 | A change under one share of 100 of the other holders is "much as". | "much as a year ago" | TCS |
 | O7 | The Government, from 5 of 100, is named; it is counted with all others. | "The Government holds … of 100" | Vodafone Idea |
