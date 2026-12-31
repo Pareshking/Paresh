@@ -22,7 +22,7 @@ def ground():
     shares = NS(new_code={"OLDB": "NEWB"}, old_codes={"AAAOLD": "AAA"}, others={"SIDE": "Side Ltd"}, gone=lambda last: [["LEFT", "Left Ltd"]])
     beside = pd.DataFrame({"SIDE": [5.0, 6.0]}, index=DAYS[-2:])
     all_ = NS(day=DAYS[-1], index=pd.Series(1000.0, index=DAYS), shares=shares, beside=beside, printed=pd.DataFrame(), names={"two": [{"typed": "TWIN", "into": ["AAA", "SIDE"]}]})
-    return NS(all=all_, px=px, lines=px, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}})
+    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}})
 
 
 def test_which_share_an_address_means(ground):
@@ -42,6 +42,37 @@ def test_the_older_closes_stand_in_the_newer_ones_measure(ground, monkeypatch):
     assert stock.closes_of(ground, "AAA").equals(ground.px["AAA"]) and len(stock.closes_of(ground, "SIDE")) == 2 and stock.closes_of(ground, "NOPE").empty
 
 
+def test_closes_of_one_a_week_give_way_to_the_exchanges_own(ground, monkeypatch):
+    """Before October 2024 the ranking's closes are one a week. The picture took them for days: an average of 200 of them was one of four years, and
+    ITC's highest close was that of a Friday, 489.98, and not 480.47 of the day before."""
+    own = ground.px["AAA"].copy()
+    weeks = pd.bdate_range(end=DAYS[0] - pd.Timedelta(days=1), periods=300)
+    old = pd.concat([pd.Series(np.linspace(20, 50, 300), index=weeks), own / 2])
+    ground.px = pd.DataFrame({"AAA": pd.concat([old[:DAYS[0] - pd.Timedelta(days=1)][4::5] * 2.1, own])})
+    mixed = ground.px["AAA"]
+    since = stock.daily_from(mixed)
+    assert DAYS[0] <= since <= DAYS[9] and stock.daily_from(own) == DAYS[0]
+    monkeypatch.setattr(nse_long, "load_columns", lambda c, **k: pd.DataFrame({"AAA": old}))
+    p = stock.closes_of(ground, "AAA")
+    assert len(p) == 700 and p.iloc[299] == pytest.approx(100.0) and stock.daily_from(p) == p.index[0]
+    ground.lines = stock.Later(lambda k: p.tail(500).to_frame("AAA"))
+    e2, e5 = stock.lines_of(ground, "AAA", p)
+    every, record = (x.ewm(span=200, min_periods=160).mean() for x in (p, p.tail(500)))
+    assert e2.index.is_unique and e2.first_valid_index() == p.index[159] and e2.iloc[-1] == record.iloc[-1] and e2.iloc[550] == every.iloc[550]
+    monkeypatch.setattr(nse_long, "load_columns", lambda c, **k: None)              # no long file of it: the weeks are drawn, no average is counted on them
+    ground.lines = stock.Later(lambda k: pd.DataFrame())
+    e2, e5 = stock.lines_of(ground, "AAA", stock.closes_of(ground, "AAA"))
+    assert e5.first_valid_index() >= since + pd.Timedelta(days=30) and e2.first_valid_index() > since + pd.Timedelta(days=200)
+
+
+def test_an_average_is_counted_for_the_list_a_share_is_asked_in(ground):
+    made = []
+    ground.lines, ground.order = stock.Later(lambda k: made.append(k) or ground.px * 2), {"tm": {"OLDB": []}, "small": {"AAA": []}}
+    p = ground.px["AAA"]
+    assert stock.averaged(ground, "AAA", p).equals(p * 2) and stock.averaged(ground, "AAA", p).equals(p * 2) and made == ["smaller_companies"]
+    assert stock.averaged(ground, "SIDE", p) is p and made == ["smaller_companies"]
+
+
 def test_the_price_against_its_own_ordinary_days(ground):
     p = ground.px["AAA"].copy()
     p.iloc[-1] = p.iloc[-2] * 1.2
@@ -58,14 +89,15 @@ def test_no_share_to_tell_apart_is_no_fault():
 
 
 def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
-    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"} and all("MB" in v or "file" in v or "by hand" in v for v in stock.NOT_HELD.values())
+    assert set(stock.NOT_HELD) == {"money", "loans", "owners", "reported", "parts", "makes", "limits"}
+    assert all("MB" in need or "file" in need or "by hand" in need for need, _ in stock.NOT_HELD.values()) and all("DATA." in shape or "W." in shape for _, shape in stock.NOT_HELD.values())
 
 
 # ── the sentences: one share, moved into each state the page knows ────────────
 
 def share(**k):
     """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
-    lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
+    lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "known": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
     q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
     d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
          "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
@@ -74,7 +106,7 @@ def share(**k):
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stands=None,
-           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[])
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[], ahead=[])
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -94,12 +126,14 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
     assert w["rule"].index("1,800") < w["rule"].index("1,490") < w["rule"].index("90th") < w["rule"].index("now 2nd") and "has held it since 2 November" in w["rule"] and "It stayed at the check of 30 December" in w["rule"]
     w, r = said(list__at={"high": 1800.48, "averages": 1900.0, "e50": 1950.0, "e200": 1900.0})
     assert [x[1] for x in r["sell"]] == ["\u20b91,900", "\u20b91,800", "90th"]            # the nearer line comes first, whichever it is
+    ahead = [["2026-12-31", "dividend of \u20b92"], ["2027-01-08", "split"], ["2027-01-20", "results"]]
+    assert said(ahead=ahead)[0]["when"][2:] == [["Dividend of \u20b92 a share", "31 December, for those who own it before"], ["Split", "8 January"]]
     assert [x[0] for x in w["when"]] == ["Reported", "Next result"] and w["when"][1][1] == "by 14 February; not announced"
 
 
 @pytest.mark.parametrize(("k", "has"), [
     ({"list__plan": "sell"}, "did not pass: the rule sells it at the close of 31 December"),
-    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300:</b> at its check on 28 January the rule sells it"),
+    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300.</b> If it still is at the check on 28 January, the rule sells it"),
     ({"on": False, "list__held": False}, "<b>does not hold it.</b>"),
     ({"on": False, "list__held": False, "list__plan": "buy"}, "the rule buys it at the close of 31 December"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
@@ -111,7 +145,7 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
 def test_the_rule_line_in_each_state(k, has):
     w, r = said(**k)
     assert has in w["rule"] and w["rule"].count("<b>") == w["rule"].count("</b>") and (r is None) == (k.get("lists") == [])
-    assert ("nobook" in w) == (r is not None and r["sell"] is None)
+    assert ("nobook" in w) == (r is not None and r["sell"] is None) and (w.get("rulehead") == "None looks at it.") == (r is None)
 
 
 @pytest.mark.parametrize(("k", "key", "is_"), [
@@ -124,7 +158,11 @@ def test_the_rule_line_in_each_state(k, has):
     ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
     ({}, "h8", "Over a year it earns 39% more. The rest is a higher price for that profit."),
     ({"paid__g": [-21, 39, -43]}, "h8", "Over a year it earns 39% more, and yet the price fell 21%."),
-    ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less. The rest is a higher price for that profit."),
+    ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less, and the price fell 21%."),
+    ({"paid__g": [-33, -8, -28]}, "h8", "Over a year it earns 8% less. The rest is a lower price for that profit."),
+    ({"paid__g": [54, 88, -18]}, "h8", "Over a year it earns 88% more, and the price rose 54%."),
+    ({"paid__g": [20, 0, 20]}, "h8", "Over a year it earns about the same, and the price rose 20%."),
+    ({"paid__g": [18, 16, 2]}, "h8", "Over a year it earns 16% more, and the price rose 18%."),
     ({"paid": {"why": "loss"}}, "s8", "Not compared with a year ago: it made a loss then."),
     ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss: there are no times of profit."),
     ({"earn": None, "d__q": []}, "h8", "What is paid for it cannot be said."),
@@ -148,6 +186,14 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
     assert r is None and "It is no longer in the Nifty Total Market: at its check on 28 January the rule sells it." in w["rule"] and w["goes"] == "the rule sells it at its next check"
     w, _ = said(left=[x])
     assert w["rule"].startswith("<b>The rule</b>") and not w["offlist"] and w["rule"].endswith("The rule for the 464 smaller companies holds it too; it is no longer one of the smaller companies, so the rule sells it at the close of 31 December.")
+
+
+def test_what_could_not_be_read_is_never_said_to_be_so():
+    """With no record to read the page said "does not hold it"; with a list missing, "it is on none of our lists"."""
+    w, r = said(list__held=False, list__known=False, on=False)
+    assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
+    w, r = said(lists=[], unread=["small"], on=False)
+    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three lists could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
 
 
 def test_a_share_two_rules_hold():
@@ -188,8 +234,8 @@ def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeyp
     t = stock.times_by_day(ground, p, q, 19.5)
     assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", 19.5] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
     own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
-    line = stock.sells_below(own, own)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
+    line = stock.sells_below(own, e2, e5)
     assert line.iloc[-1] == pytest.approx(max(min(e2.iloc[-1], e5.iloc[-1]), 160.0))               # the higher of the two lines is met first
 
 

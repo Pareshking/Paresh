@@ -11,6 +11,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from src.ui.formats import ordinal as nth
+
 RS, CR = "\u20b9", "\u00a0Cr"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
@@ -83,10 +85,6 @@ def day(d, year: bool = False) -> str:
 def month(d) -> str:
     d = pd.Timestamp(d)
     return f"{MONTHS[d.month - 1]} {d.year}"
-
-
-def nth(n: int) -> str:
-    return f"{n:,}" + ("th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
 
 
 def cap(s: str) -> str:
@@ -244,16 +242,22 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
 
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
     p, check = f.price, day(f.check)
-    at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check"
+    at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check" if f.left else "if it still is at the next check, the rule sells it"
     w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
     if not f.lists and f.left:
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}."
         w["norules"] = f"The rules look only at the shares of our three lists. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        w["rulehead"] = "One: it left its list, so it is sold."
+        return None
+    if not f.lists and f.unread and f.who["kind"] != "gone":
+        w["rule"] = f"<b>Whether the rule holds it is not known just now:</b> {number(len(f.unread))} of our three lists could not be read, and {n} may be on {'it' if len(f.unread) == 1 else 'one of them'}."
+        w["norules"] = "The list it may be on could not be read just now, so its rules are not shown."
+        w["rulehead"] = "Not known just now."
         return None
     if not f.lists:
         w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b> it buys only from its three lists, and {n} is on none of them."
-        w["norules"] = "The rules look only at the shares of our three lists; it is on none."
+        w["norules"], w["rulehead"] = "The rules look only at the shares of our three lists; it is on none.", "None looks at it."
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
     r, c = one["at"], p["close"]
@@ -268,7 +272,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         if at_check == "sell":
             tail = f"At its check on {day(f.day)} it did not pass: the rule sells it at the close of {day(f.fill)}."
         elif crossed and not f.decided:
-            tail = f"{price(c)} is below <b>{line(crossed[0])}:</b> at its check on {check} the rule sells it."
+            tail = f"{price(c)} is below <b>{line(crossed[0])}.</b> If it still is at the check on {check}, the rule sells it."
         else:
             place = f"now {nth(one['among'])}" if one["among"] else "now not among them"
             tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
@@ -295,7 +299,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
             tail = f"{n} passes, {nth(one['among'])} of {one['pass']}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
-        w["rule"] = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> ") + "It buys the 20 best of those above their 50-day average and within 20% of their one-year high. " + tail
+        w["rule"] = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ") + "It buys the 20 best of those above their 50-day average and within 20% of their one-year high. " + tail
     away = lambda v: f"{pc((c / v - 1) * 100, 1 if abs(c / v - 1) < .01 else 0)} {'above' if c > v else 'below'}"  # noqa: E731
     sell = None
     if one["held"]:
@@ -310,13 +314,17 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
            ["Within 20% of its one-year high", "\u2013", f"needs 126 sessions, it has {p['sessions']}"] if dh is None or too_new else
            ["Within 20% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
-        w["nobook"] = "It is not held, so none of the three selling rules looks at it."
+        w["nobook"] = "It is not held, so none of the three selling rules looks at it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling rules are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
 def _place(w: dict, f: SimpleNamespace) -> None:
+    if not f.lists and f.unread and f.who["kind"] != "gone":
+        w["h5"], w["s5"] = "Its place is not known just now.", "The list it may be on could not be read. Its price here is its own."
+        w["notranked"], w["madehead"] = "The list it may be on could not be read just now.", "Not known just now."
+        return
     if not f.lists:
-        out = " We rank only shares on a list, so it has no score and no rank." + (" Its price and its results here are its own." if f.price else "")
+        out = " We rank only shares on a list, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
         w["h5"], w["s5"] = "It has no place: it is on none of our lists.", out.strip()
         w["notranked"], w["madehead"] = "It is on none of our lists, so it has no score and no rank.", "Not ranked."
         return
@@ -379,6 +387,9 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     else:
         w["when"].append(["Reported", "we do not have the day"])
     w["when"].append(["Next result", f"{day(nxt)}, announced" if nxt else f"by {day(f.due)}; not announced"])
+    for at, what in f.ahead:
+        if what != "results":           # the results stand in the line above
+            w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
     w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared."
     w["rdhead"] = f"{NOT_YET}."
@@ -412,8 +423,8 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
             gp, ge, gt = x["g"]
             two = x["when"] != "a year"
             w["l3"] = f"{cap(x['ago'])} {x['t'][0]}. {about}".strip()
-            near = ge * gp > 0 and abs(ge - gp) <= 3
-            rest = f", and the price {moved(gp)}." if near else f", and yet the price {moved(gp)}." if ge * gp < 0 else f". The rest is a {'higher' if gt > 0 else 'lower'} price for that profit." if abs(gt) >= 2 else f", and the price {moved(gp)}."
+            # "the rest" of the price's move only where the price went the profit's way and further
+            rest = f", and yet the price {moved(gp)}." if ge * gp < 0 and abs(ge) >= 1 else f". The rest is a {'higher' if gt > 0 else 'lower'} price for that profit." if abs(ge) >= 1 and abs(gp) - abs(ge) > 3 else f", and the price {moved(gp)}."
             w["h8"] = f"Over {x['when']} it earns " + ("about the same" if abs(ge) < 1 else f"{pc(ge)} {'more' if ge > 0 else 'less'}") + rest
             w["s8"] = f"For each share{', as filed' if lender else ''}, four quarters to {MONTHS[pd.Timestamp(f.d['q'][-1]['e']).month - 1]} against the four " + (f"of two years before. One year cannot be compared: {CMP[x['why1']]}." if two else "before.")
         else:

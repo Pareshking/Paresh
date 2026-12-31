@@ -68,6 +68,11 @@ def built() -> set[str]:
             for p in (ROOT / "static" / "newlook" / "pages").glob("*/page.json") if p.parent.name != "stock"}
 
 
+def asked() -> list[str]:
+    """What is opened: the app's pages, and the stock page for one share when it is built (its address is not in the menu)."""
+    return [*app_paths(), *(["stock?stock=ITC"] if "stock" in built() else [])]
+
+
 def percent(value: float) -> str:
     """A return as the new pages write it: one decimal, a true minus, no sign on a zero."""
     shown = f"{abs(value) * 100:.1f}"
@@ -300,11 +305,11 @@ def main() -> int:
         page = browser.new_page(viewport={"width": 1400, "height": 900})
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)[:200]))
-        for path in app_paths():
-            name = path or "dashboard"
+        for path in asked():
+            name = path.split("?")[0] or "dashboard"
             del errors[:]
             try:
-                seen, bad = open_page(page, URL + path, path in new)
+                seen, bad = open_page(page, URL + path, path.split("?")[0] in new)
             except Exception as exc:  # noqa: BLE001
                 seen, bad = {}, [f"{type(exc).__name__}: {str(exc)[:200]}"]
             bad += [f"script error: {e}" for e in errors]

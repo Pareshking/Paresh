@@ -41,7 +41,8 @@ function life(){
   const d=D(),w0=Wd(),C=CO(),old=span==='all'&&!!d.n5,IX=old?'Nifty 500':'Nifty Total Market',all=d.px.map((r,i)=>({t:addD(d.d0,r[0]),c:r[1],e:r[2],f:r[3],n:old?d.n5[i]:r[4],v:r[5],s:r[6]??null})),end=all.at(-1),stk=new Set(d.stuck),res=new Map(d.rd.map(r=>[r[2],r]));
   const spanN=span==='all'?1e9:+span;let P=span==='all'?all:all.filter(p=>p.t>=addD(end.t,-span));const P0=P;if(over==='market')P=P.filter(p=>p.n!=null);
   const notes=w0.notes.map((n,i)=>({t:n[0],k:i+1,s:n[1]})).filter(n=>n.t>=P[0].t),hiT=P.reduce((a,p)=>p.c>=a.c?p:a).t;
-  const long=spanN>1e8&&(dt(end.t)-dt(P[0].t))/864e5>2200,wk_=t=>Math.floor((dt(t)/864e5+3)/7);if(long)res.clear();
+  /* one close a week where the line is long, and where it begins with one a week (the smaller companies before October 2024): a year is as wide as the next */
+  const long=spanN>1e8&&(dt(end.t)-dt(P[0].t))/864e5>2200||P.length>30&&P.slice(1,11).filter((p,i)=>dt(p.t)-dt(P[i].t)>4.5*864e5).length>5,wk_=t=>Math.floor((dt(t)/864e5+3)/7);if(long)res.clear();
   if(long)P=P.filter((p,i)=>i===P.length-1||i===0||wk_(p.t)!==wk_(P[i+1].t)||p.t===hiT||p.t===d.first||notes.some(n=>n.t===p.t));
   else if(P.length>1100){const k=Math.ceil(P.length/900);P=P.filter((p,i)=>i%k===0||i===P.length-1||i===0||res.has(p.t)||p.t===hiT||p.t===d.first||notes.some(n=>n.t===p.t))}
   const N=P.length,p1=P.find(p=>p.n!=null)??P[0],n1=p1.n,M=over==='market',A=over==='none'||over==='traded',S=w0.on&&!M,mk=P.map(p=>p.n==null?null:p.n/n1*p1.c),fi=new Map(notes.map(n=>[P.findIndex(p=>p.t>=n.t),n]));
@@ -129,7 +130,7 @@ function selling(){
   if(Wd().offlist)return{out:['<b>It left the list:</b> '+Wd().goes],gap:0};
   if(c<.8*d.hi[0])out.push(`<b>${un((1-c/d.hi[0])*100,0)}</b> below its high; the rule sells at 20%`);
   if(both)out.push('<b>Below both its averages:</b> '+Wd().goes);
-  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass:</b> past 90th ${Wd().goes}`);
+  if(wk&&wk[1]>90)out.push(`<b>${ord(wk[1])} of those that pass, past 90th:</b> ${Wd().goes}`);
   return{out,gap:(1-e[6]/c)*100}}
 /* share, sector, market over the periods it has */
 function three(){
@@ -393,19 +394,20 @@ function middleOf(){
 /* the exchange may ask for every trade in a share to be delivered: said where the page asks whether it can be sold */
 const limitedLine=()=>D().limited?`<b>The exchange has limited its trading since ${longDay(D().limited)}${END()>addD(D().limited,330)?' '+D().limited.slice(0,4):''}:</b> every trade must be delivered, so it cannot be bought and sold on the same day.`:'';
 /* ---------- the two folds of the rule ---------- */
+const OFALL=()=>META.main==='n1000'?'of the Nifty 1000':'of all '+LISTW();
 const LISTW=()=>D().of+({n1000:' of the Nifty 1000',small:' smaller companies'}[META.main]||'');
 function test(){
   const d=D(),r=RULES[co],row=a=>`<tr><th scope="row">${a[0]}</th><td><b>${a[1]}</b></td><td>${a[2]}</td></tr>`,tb=(h,a)=>`<h3>${h}</h3><table class="tbl num"><thead><tr><th scope="col">Rule</th><th scope="col">Line</th><th scope="col">Now</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table>`;
-  if(!r){put('rules',`<p class="say">${Wd().norules}</p>`);put('rulehead','Not known today.')}
+  if(!r){put('rules',`<p class="say">${Wd().norules}</p>`);put('rulehead',Wd().rulehead)}
   else{put('rules',(r.sell?tb('Any one of these sells',r.sell):`<p class="say">${Wd().nobook||'It is not held, so none of the three selling rules looks at it.'}</p>`)+tb('Both must hold before it is bought',r.buy)+`<p class="fine">Of those that pass, the rule buys the 20 best.${Wd().notranked||d.of==null?'':` ${r.pass} of the ${r.small?r.of+' smaller companies':r.of} pass.`} Closing prices of ${longDay(END())}; the averages move each day. It looks once a month, next on ${r.next}${r.sell?', so a sale can come far below a line':''}.</p>`);
-  put('rulehead',r.sell?`${cap(num(r.sell.length))} that sell, two that buy, each with its price.`:'Two that buy, each with its price.')}
+  put('rulehead',r.sell?`${cap(num(r.sell.length))} that sell${r.sell.length===1?'s':''}, two that buy, each with its price.`:'Two that buy, each with its price.')}
   if(Wd().notranked||d.of==null){put('made',`<p class="say">${Wd().notranked||'It is on none of our lists, so it has no score and no rank.'}</p>`);put('madehead',Wd().madehead||'Not ranked.');return}
   if(!d.per.length){put('made',`<p class="say">A place needs 63 sessions of prices; this share has ${d.px.length}.</p>`);put('madehead','Not made yet.');return}
   const n5=d.per.length,was=d.five.slice(0,4).map((v,i)=>v==null?null:`${ord(v)} ${['six months','three months','two months','a month'][i]} ago`).filter(Boolean);
-  put('madehead',`${ord(d.place)} of all ${LISTW()} by a score of ${n5===5?'five':'the '+num(n5)} periods${n5===5?'':' it has'}.`);
+  put('madehead',`${ord(d.place)} ${OFALL()} by a score of ${n5===5?'five':'the '+num(n5)} periods${n5===5?'':' it has'}.`);
   const tb2=(h,cols,f)=>`<div><h3>${h}</h3><table class="tbl num"><thead><tr>${['Months',...cols].map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${d.per.map(p=>`<tr><th scope="row">${p[0]}</th>${f(p).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   put('made','<div class="twotab">'+tb2('Its change',['Share','Market','Lead','Middle'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),p[4]==null?NA:mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
-    `<p class="say"><b>Its score is ${mn(d.score,Math.abs(d.score).toFixed(2))}.</b> For each period the Sharpe, how steadily it rose, is set against all ${d.of} shares; ${n5===5?'the five count 10, 30, 30, 20 and 10 of 100.':`the five would count 10, 30, 30, 20 and 10 of 100; it has the first ${num(n5)}, and they alone count.`} By this score it is ${ord(d.place)} of all ${LISTW()}; ${was.length?`before, counted over today\u2019s ${d.of}, it was ${was.join(', ')}.`:'we have no earlier place of it.'}${d.other.length?' In the other lists: '+d.other.map(o=>`${ord(o[1])} of the ${o[2].toLocaleString('en-IN')} of ${o[0]}`).join(', ')+'.':''}</p><p class="fine">${middleOf()} Changes are of closing prices, without dividends, from the last session on or before the same date. Lead: points over the Nifty Total Market. Sharpe is the change over its swings, not for a year.${d.week.length>30?' Places of past weeks are counted afterwards with today\u2019s rule.':''}</p>`);
+    `<p class="say"><b>Its score is ${mn(d.score,Math.abs(d.score).toFixed(2))}.</b> For each period the Sharpe, how steadily it rose, is set against all ${d.of} shares; ${n5===5?'the five count 10, 30, 30, 20 and 10 of 100.':`the five would count 10, 30, 30, 20 and 10 of 100; it has the first ${num(n5)}, and they alone count.`} By this score it is ${ord(d.place)} ${OFALL()}; ${was.length?`before, counted over today\u2019s ${d.of}, it was ${was.join(', ')}.`:'we have no earlier place of it.'}${d.other.length?' In the other lists: '+d.other.map(o=>`${ord(o[1])} of the ${o[2].toLocaleString('en-IN')} of ${o[0]}`).join(', ')+'.':''}</p><p class="fine">${middleOf()} Changes are of closing prices, without dividends, from the last session on or before the same date. Lead: points over the Nifty Total Market. Sharpe is the change over its swings, not for a year.${d.week.length>30?' Places of past weeks are counted afterwards with today\u2019s rule.':''}</p>`);
 }
 /* the profit of the last quarter for each share: two figures side by side, without other income and as filed, by one rule for every share that is no lender. A change is a per cent only where a per cent is true: from ₹20 Cr a year before (settled P7) */
 function twoProfits(){
@@ -481,7 +483,9 @@ const fold=folds();fold();render();header();
 $$('[name=span]').forEach(r=>r.addEventListener('change',()=>{span=r.value;change(life,'The line now shows '+r.nextElementSibling.textContent)}));
 $$('[name=over]').forEach(r=>r.addEventListener('change',()=>{over=r.value;change(life,'The picture now shows '+r.nextElementSibling.textContent)}));
 $$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[name=by]:checked').value;what=$('[name=what]:checked').value;change(pairs,WHAT()[what][0]+(by==='q'?', by quarter':', by year'))}));
-{const b=$('#watch');const key=()=>Wd().codes[0],say=()=>b.setAttribute('aria-pressed',mine.has(key()));say();b.addEventListener('click',()=>{mine.has(key())?mine.delete(key()):mine.add(key());keepMine(AS_OF);say()});}
+/* on the watchlist is not "I hold it": the share goes among the Watchlist's own rows, unheld; taken off, it is held no more either, and a second press brings back what it was */
+{const b=$('#watch'),k=Wd().codes[0],rows=()=>{let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}return Array.isArray(w)?w:[...mine].map(c=>({c,h:true,d:''}))},on=()=>rows().some(x=>x.c===k&&!x.o),say=()=>b.setAttribute('aria-pressed',on());let was=null;say();
+  b.addEventListener('click',()=>{const w=rows(),r=on()?w.find(x=>x.c===k):null;store.set('watch',JSON.stringify([...w.filter(x=>x.c!==k),...(r?[]:[was??{c:k,h:false,d:AS_OF}])]));if(r)was=r;const h=r?false:!!was?.h;if(mine.has(k)!==h){h?mine.add(k):mine.delete(k);store.set('mine',JSON.stringify([...mine]))}say()})}
 /* a results day opens its result: the pairs show that quarter */
 $('#openres').addEventListener('click',e=>{e.preventDefault();by='q';$('[name=by][value=q]').checked=true;pairs();const end=nearRes.slice(0,8)+({'03':'31','06':'30','09':'30','12':'31'})[nearRes.slice(5,7)],i=pairIdx.get(end);$('#pairs').scrollIntoView({block:'start'});if(i!=null){const r=$('#c-quarters .scrub');r.focus({preventScroll:true});r.value=i;r.dispatchEvent(new Event('input',{bubbles:true}))}});
 /* a link that leads into a fold opens it */
