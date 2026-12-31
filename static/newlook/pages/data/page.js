@@ -45,7 +45,7 @@ const wordW=w=>{const e=el('span','hush');e.setAttribute('aria-hidden','true');e
 const need=(codes,fn)=>{const p=FIGURES._take(codes.filter(Boolean));p?p.then(()=>setTimeout(fn)):fn()};
 const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!D.hol.includes(d)},nextDay=(d,n=1)=>{do d=step(d,n);while(!isDay(d));return d},between=(a,b)=>{let n=0,t=a;while(t<b){t=step(t,1);if(isDay(t))n++}return n};
 /* late is judged by the reader's hour, as on the Dashboard: a day's prices are due by nine the next morning, Indian time; while newer figures are on their way nothing is called late */
-const NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16),TODAY=NOWT.slice(0,10),NEWEST=nextDay(step(TODAY,NOWT.slice(11)>='09:00'?0:-1),-1),DUE=D._busy||NEWEST<D.to?D.to:NEWEST,LATE=DUE>D.to,NEXT=nextDay(D.to);
+const NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16),TODAY=NOWT.slice(0,10),NEWEST=nextDay(step(TODAY,NOWT.slice(11)>='09:00'?0:-1),-1),DUE=FIGURES._busy||NEWEST<D.to?D.to:NEWEST,LATE=DUE>D.to,NEXT=nextDay(D.to);
 /* a day of another year with its year */
 const when=s=>s.slice(0,4)===D.to.slice(0,4)?longDay(s):full(s),mY=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),YET='not here yet',nm=k=>safe(fullName(k)),tx=k=>fullName(k)   /* tx: where the words are set as text (a reading line, a Figures table), not as markup */;
 /* a day's change waits: announced, and tonight's check has not seen it taken out of our prices, or saw that it was not. The check itself is late after more than one trading day, as on today's Data page */

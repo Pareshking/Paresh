@@ -107,11 +107,11 @@ def clock(cases: list[tuple[str, str]], busy: bool = False) -> list:
     body = """
 const document = {}, matchMedia = () => ({matches: false}), out = [];
 for (const [asOf, now] of CASES) {
-  const D = {as_of: asOf, calendar: CAL[asOf], _busy: BUSY, index: null, lists: {}};
+  const D = {as_of: asOf, calendar: CAL[asOf], index: null, lists: {}};
   const at = Date.parse(now + ':00+05:30');
   const run = new Function('FIGURES', 'matchMedia', 'Date', 'LISTS', 'document', HEAD + "\\nreturn look('a')}");
   class Clock extends Date {constructor(...a) {super(...(a.length ? a : [at]))} static now() {return at}}
-  const v = run({data: D}, matchMedia, Clock, {a: {use: {}, line: [], month: {name: 'x'}, none: true}}, document);
+  const v = run({data: D, _busy: BUSY}, matchMedia, Clock, {a: {use: {}, line: [], month: {name: 'x'}, none: true}}, document);
   out.push([v.phase, v.late, v.wait, v.days[0]]);
 }
 console.log(JSON.stringify(out))"""

@@ -18,7 +18,7 @@ const FACTS={
 const S=(k,n)=>{const v=FACTS[k][n];if(!v||Array.isArray(v)&&!v.length)throw Error('no figures: '+k+' '+n);return v},S0=(k,n)=>FACTS[k]?.[n]||[];
 /* late is judged by the reader's hour, as on the Dashboard: a day's prices are due by nine the next morning, Indian time */
 const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!D.shut.includes(d)},NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16);
-const LATE=(()=>{if(D._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(END,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
+const LATE=(()=>{if(FIGURES._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(END,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
 const gone=(what,is)=>`The ${what} of ${longDay(END)} has not arrived; the last one is of ${longDay(is)}.`,many=(what,is)=>`The ${what} of ${longDay(END)} have not arrived; the last ones are of ${longDay(is)}.`;
 /* the rows; late: what the page says when a line of days ends before the prices do */
 const held=(k,n,c,what='figure')=>{const R=[...S(k,n)],z=R.at(-1)[0];R.late=typeof z==='string'&&z.length===10&&z<END?gone(what,z):'';return R};

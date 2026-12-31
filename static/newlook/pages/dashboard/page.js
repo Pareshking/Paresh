@@ -26,7 +26,7 @@ const gone=(d,now)=>d<now.slice(0,10)||(d===now.slice(0,10)&&now.slice(11)>=SHUT
    buying (that day), bought (its close is past, its prices not here). wait: the check's close is past, its prices not here */
 function look(k){
   const L=LISTS[k],U=L.use,v={now:new Date(Date.now()+198e5).toISOString().slice(0,16),asOf:D.as_of,line:L.line,none:L.none},today=v.now.slice(0,10),I=D.index;
-  v.late=D._busy?0:daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
+  v.late=FIGURES._busy?0:daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
   const[W,B]=v.next;v.phase=v.late?'late':W>v.asOf?'between':gone(B,v.now)?'bought':today===B?'buying':'evening';v.wait=v.phase==='between'&&gone(W,v.now);
   /* prices that are late say nothing about now: the page then gives their date */
   v.now1=v.late?'on '+longDay(v.asOf):'now';
@@ -785,7 +785,7 @@ function longRun(v,k,L){
 /* four beliefs, all open */
 function beliefs(){
   const h=D.asked.halved,m=D.asked.how_many,t=D.asked.top_places,B=(id,o)=>frame($(id),o);
-  if(!h||!m||!t){['b1','b2','b3'].forEach(q=>put(q,D._busy?'Being counted; it comes in a few seconds.':`${LATER}the long file of past prices could not be read.`));['#c-b1','#c-b2','#c-b3'].forEach(q=>$(q).hidden=true);slices();return}
+  if(!h||!m||!t){['b1','b2','b3'].forEach(q=>put(q,FIGURES._busy?'Being counted; it comes in a few seconds.':`${LATER}the long file of past prices could not be read.`));['#c-b1','#c-b2','#c-b3'].forEach(q=>$(q).hidden=true);slices();return}
   put('b1',`<span class="wide">Rarely soon. </span>${h.back_1y===10?'One in ten':h.back_1y+' in 100'} was back at its old price within a year. In three years <b>${h.back_3y} in 100</b> were back, and <b>${h.again_3y}</b> had halved again. It depends on the times: ${h.early}% of the falls that began in 2010 to 2015 were made good in three years, ${h.late}% of the later ones.`);
   const hb=(R,mx,u,lw=132)=>(w,g)=>{const rh=34,l=g+(w<340?Math.min(lw,118):lw),x=q=>(w-g-l-46)*q/mx;let s='';R.forEach((r,i)=>{const y=i*rh+2;s+=T(g,y+17,r[0],'n')+`<rect x="${l}" y="${y}" width="${Math.max(2,x(r[1])).toFixed(1)}" height="24" rx="2" style="fill:${r[2]?'none;stroke:var(--mkt);stroke-width:2':'var(--mkt)'}"/>`+T(l+x(r[1])+8,y+18,r[1]+(u||''),'v num')});return{h:R.length*rh+2,svg:s+VL(l,0,R.length*rh-4,'stroke:var(--ink2);stroke-width:1.25')}};
   B('#c-b1',{label:`Of 100 shares that had halved: back within one year ${h.back_1y}, within three ${h.back_3y}, within five ${h.back_5y}; halved again within three years ${h.again_3y}`,cap:'out of every 100 shares that had halved. Open bar: fell by half again.',draw:hb([['Back in 1 year',h.back_1y],['Back in 3 years',h.back_3y],['Back in 5 years',h.back_5y],['Halved again in 3',h.again_3y,1]],Math.max(50,h.back_5y,h.again_3y))});

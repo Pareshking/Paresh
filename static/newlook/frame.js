@@ -176,7 +176,7 @@ function more(d) {
 /* ---------- show a page, draw it, draw it again ---------- */
 const dayOf = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 async function show(page, key) {
-  S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, search: location.search, shape: shapeFor(page)}); stop();
+  S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, stay: null, search: location.search, shape: shapeFor(page)}); stop();
   try {
     const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
     S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html; step('header');
@@ -214,13 +214,18 @@ let into;
 function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this, a)}
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
-  const y = history.state?.y, id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), {key} = S; if (y == null && !e) return;
-  y != null ? S.queue?.all() : S.queue?.to(e);
-  S.hands = false; const go = () => {
-    if (S.drawn !== key || S.hands) return;       // the reader has moved on meanwhile
-    if (y != null) return jump({top: y});
-    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})};
-  go(); requestAnimationFrame(() => requestAnimationFrame(go)); document.fonts.ready.then(() => requestAnimationFrame(go));
+  const h = history.state, y = h?.y, id = decodeURIComponent(location.hash.slice(1)), part = () => id && document.getElementById(id); if (y == null && !part()) return;
+  if (y != null) {S.queue?.all(); return stay(stand(y, h.at?.y === y ? h.at.seen : []))}
+  S.queue?.to(part());
+  stay(() => {const e = part(); if (!e) return; for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})});
+}
+/* the reader is put somewhere, and again when the header, the letters and the pictures have settled: a page grows for a moment yet (a picture that
+   waits until the machine is free). For three seconds, or until he moves (a hand at the
+   scroll bar tells nobody: then the page stands where nobody put it); newer figures that come meanwhile put him there too */
+function stay(go) {
+  const {key} = S, now = () => {go(); S.put = [scrollY, document.documentElement.scrollHeight]}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, o = new ResizeObserver(again), end = () => {o.disconnect(); if (S.stay === go) S.stay = null};
+  S.hands = false; S.stay = go; now(); o.observe($('main'));
+  requestAnimationFrame(() => {again(); requestAnimationFrame(again)}); document.fonts.ready.then(() => requestAnimationFrame(again)); setTimeout(end, 3000);
 }
 /* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too. A part is found again
    by its name, never by its number: fuller figures bring rows and lines of their own. Who stands at the top stays at the top, and the foot of a short
@@ -229,21 +234,24 @@ const signs = es => {const n = new Map(); return es.map(e => {const s = `${e.tag
 const held = (sel, of) => {const es = $$(sel), was = new Map(signs(es).map((s, i) => [s, of(es[i])])); return put => {const now = $$(sel); signs(now).forEach((s, i) => {if (was.has(s)) put(now[i], was.get(s))})}};
 /* it moves with the page: not a head that stays under the header, not a line at the foot of the screen */
 const moves = e => {for (; e && e !== S.root; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return false; return true};
+const PARTS = 'main :is([id],h2,h3,figure,summary,p,li,tr)';
+/* the parts on the screen, the one nearest to its middle first, and how high each stands */
+function seen(most) {
+  if (scrollY < 2) return []; const all = $$(PARTS), names = signs(all), off = ([, r]) => Math.abs(r.top - innerHeight * .45);
+  return all.map((e, i) => [names[i], e.getBoundingClientRect(), e]).filter(([, r, e]) => r.height > 1 && r.bottom > 0 && r.top < innerHeight && !e.closest('footer')).sort((a, b) => off(a) - off(b)).slice(0, most).filter(([, , e]) => moves(e)).map(([s, r]) => [s, r.top]);
+}
+const stand = (y, was) => () => {
+  const es = $$(PARTS), now = new Map(signs(es).map((s, i) => [s, es[i]])), k = was.find(([s]) => now.get(s)?.getBoundingClientRect().height > 1);
+  jump({top: y}); if (k) scrollBy({top: now.get(k[0]).getBoundingClientRect().top - k[1], behavior: 'instant'})};
 function place() {
-  const ALL = 'main :is([id],h2,h3,figure,summary,p,li,tr)', mid = innerHeight * .45, y = scrollY, all = $$(ALL), names = signs(all), off = ([, r]) => Math.abs(r.top - mid);
-  const seen = y < 2 ? [] : all.map((e, i) => [names[i], e.getBoundingClientRect(), e]).filter(([, r, e]) => r.height > 1 && r.bottom > 0 && r.top < innerHeight && !e.closest('footer')).sort((a, b) => off(a) - off(b)).slice(0, 30).filter(([, , e]) => moves(e)).map(([s, r]) => [s, r.top]);
+  const to = S.stay && !S.hands ? S.stay : stand(scrollY, seen(30));
   const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea', e => e === document.activeElement);
   return () => {
     S.queue?.all();
     picks((i, on) => {if (i.checked !== on && (on || i.type !== 'radio')) {i.checked = on; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
     folds((d, open) => {d.open = open}); figs((b, open) => {if (open === 'true') b.click()});
     focus((e, had) => {if (had) e.focus({preventScroll: true})});
-    /* and once more when the header and the pictures have settled, unless the reader has moved on */
-    const stand = () => {
-      const es = $$(ALL), now = new Map(signs(es).map((s, i) => [s, es[i]])), k = seen.find(([s]) => now.get(s)?.getBoundingClientRect().height > 1);
-      jump({top: y}); if (k) scrollBy({top: now.get(k[0]).getBoundingClientRect().top - k[1], behavior: 'instant'})};
-    let more = 2; const once = () => {if (S.hands) return; stand(); if (more--) requestAnimationFrame(once)};
-    S.hands = false; once();
+    stay(to);
   };
 }
 
@@ -257,10 +265,11 @@ function bar() {
   const o = outer(); if (!o) return; const u = here(); u.searchParams.delete('owner'); const to = u.pathname.slice(4) + u.search + u.hash;
   try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
 }
-const mark = () => {try {history.replaceState({...history.state, y: scrollY}, '')} catch {}};
+/* where the reader stands, kept with the address: the height, and what he sees there, for a page that is longer or shorter when he comes back */
+const mark = () => {try {history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}}, '')} catch {}};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
 function clicked(e) {
-  S.hold = false; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  S.hold = false; S.hands = true; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const u = new URL(a.href), page = inside(u) && pageOf(u);
   /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
@@ -301,7 +310,7 @@ function frame(c) {
     S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }

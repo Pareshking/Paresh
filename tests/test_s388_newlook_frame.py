@@ -423,3 +423,11 @@ def test_the_readers_old_list_is_found_once_and_never_changed():
     assert got["second"] == ["ITC*", "INFY*"]                           # taken off here, it does not come back
     assert got["third"] == ["ITC*", "INFY*", "LT"]                      # added since on one of today's pages
     assert got["old"] == ["ITC,SBIN,LT", "ITC@410.5,INFY"] and not any(k.startswith("mt_") for k in got["wrote"])
+
+
+def test_a_page_asks_the_frame_whether_newer_figures_come():
+    """The frame marks FIGURES itself (frame.js, `_busy`), not what a page keeps inside it: five pages looked inside, so a first part said
+    "could not be read" and last evening's prices were called late while the new ones were on their way (1 January 2027)."""
+    wrong = [(p.parent.name, m) for p in sorted((ROOT / "static" / "newlook" / "pages").glob("*/page.js"))
+             for m in re.findall(r"[\w$.]+\._busy", p.read_text(encoding="utf-8")) if m != "FIGURES._busy"]
+    assert wrong == []

@@ -348,7 +348,7 @@ part('c-map',()=>{drawMap();tellAll()});list();toRow();
 /* ---------- the words of the day: every other sentence that hangs on a figure or a date ---------- */
 const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!HELD.shut.includes(d)},NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16);
 /* late is judged by the reader's hour, as on Market: a day's closes are due by nine the next morning, Indian time */
-const LATE=(()=>{if(HELD._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(NOW,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
+const LATE=(()=>{if(FIGURES._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(NOW,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
 const smalls=a=>and(a.map(k=>low(SEC[k]))),mthOf=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4);
 const sayAll=[
  ()=>{put('asof',`${day(NOW,{wd:1})}<span class="wide"> ${NOW.slice(0,4)}${LATE?`, ${LATE} trading day${LATE>1?'s':''} late`:''}</span>`);if(LATE){const a=$('#asof');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'))}},

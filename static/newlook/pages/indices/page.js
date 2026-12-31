@@ -325,7 +325,7 @@ late('c-ten',f=>{const R=S('I10'),n=R.length;frame(f,{n,read:'Read month by mont
 /* ---------- the words of the day: every sentence that hangs on a figure ---------- */
 const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!HELD.shut.includes(d)},NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16);
 /* late is judged by the reader's hour, as on Market: a day's closes are due by nine the next morning, Indian time */
-const LATE=(()=>{if(HELD._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(NOW,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
+const LATE=(()=>{if(FIGURES._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT.slice(11)>='09:00'?-1:-2);for(let s=step(NOW,1);s<=to&&n<60;s=step(s,1))if(isDay(s))n++;return n})();
 const theN=n=>'the '+(n==='Total Market'?'Nifty Total Market':n),went=(v,up='rose',dn='fell')=>Math.abs(v)<.05?'stood still':`${v<0?dn:up} ${un(v)}`,more=v=>Math.round(v)===0?'as much as':`${Math.abs(Math.round(v))}% ${v<0?'less':'more'} than`,mean=a=>{const s=[...a].sort((p,q)=>p-q),k=s.length;return k?(s[Math.floor((k-1)/2)]+s[Math.floor(k/2)])/2:null};
 /* 'all six', 'five of the six', 'only the Nifty 50', 'none of the six' */
 const howMany=(a,n)=>a.length===n?`all ${num(n)}`:!a.length?`none of the ${num(n)}`:a.length===1?`only ${theN(a[0].n)}`:`${num(a.length)} of the ${num(n)}`;
