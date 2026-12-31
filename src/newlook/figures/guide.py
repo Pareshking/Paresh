@@ -160,7 +160,7 @@ def pair(y: systems.System, co: list[list], wanted: tuple[str, str] = PAIR) -> d
     if not len(start):
         return None
     p = p[start[-1]:]
-    swing = lambda s: float(p[s].pct_change(fill_method=None).std() * 100)  # noqa: E731
+    swing = lambda s: float(p[s].pct_change(fill_method=None).std(ddof=0) * 100)  # noqa: E731
     fits = lambda a, b: a in year and b in year and year[a] >= year[b] + 25 and year[b] >= 20 and place[a] >= place[b] + 25  # noqa: E731
     two = wanted if fits(*wanted) else None
     if two is None:

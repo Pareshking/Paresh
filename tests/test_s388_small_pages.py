@@ -91,6 +91,10 @@ def test_the_nightly_check_carries_on_where_the_printed_closes_end():
             {"symbol": "CCC", "ex_date": "2026-11-20", "session": "2026-11-20", "kinds": ["bonus"], "factor": .5, "printed": -.5, "ours": 0, "status": "ok"}]
     got = changes.announced(rows, T("2026-12-04"))
     assert list(got["code"]) == ["AAA", "BBB"] and list(got["status"]) == ["ok", "waiting"]
+    # a share the monthly file of closes leaves out comes from the nightly check, however old; one it has is not told twice
+    known = pd.DataFrame({"code": ["CCC"], "date": [T("2026-11-18")]})
+    assert list(changes.announced(rows, T("2026-12-04"), known)["code"]) == ["AAA", "BBB"]
+    assert list(changes.announced(rows, T("2026-12-04"), known.assign(code="DDD"))["code"]) == ["AAA", "BBB", "CCC"]
 
 
 def test_the_changes_of_two_years_are_the_sites_own_and_none_is_counted_twice():

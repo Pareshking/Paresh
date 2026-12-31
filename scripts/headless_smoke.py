@@ -237,7 +237,35 @@ def _check_nifty_1000(members_750: object) -> None:
     _check_ranked("Nifty 1000 ranking table", rows, _ranked_on_page(at), universe)
 
 
-def _check_new_look() -> None:
+def _check_small_pages(nav: list) -> None:
+    """Watchlist, Guide and Data in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
+    import gzip
+
+    for label in ("Watchlist", "Guide", "Data"):
+        link = next((e for e in nav if e.proto.label == label), None)
+        if link is None:
+            _fail(f"no {label} link in the navigation")
+        at = AppTest.from_file(APP, default_timeout=900)
+        at._page_hash, name = link.proto.page_script_hash, label.lower()
+        pages = sys.modules["src.newlook.pages"]
+        was, pages.asked = pages.asked, lambda name=name: name      # a browser's address says it; AppTest forgets the app's pages between two runs
+        try:
+            at.run(timeout=900)
+        finally:
+            pages.asked = was
+        _check_clean(at, f"NEW_LOOK=on, the new {label}")
+        packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
+        if not packed:
+            _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
+        if json.loads(gzip.decompress(packed))["D"].get("part"):
+            _fail(f"the new {label} was handed its first part only")
+        kept = sys.modules[f"src.newlook.figures.{name}"].kept()
+        if kept is None or not kept[1]:
+            _fail(f"the new {label}'s figures are not kept under the data they are of")
+        print(f"New {label}: figures of {head['as_of']}, {len(packed) // 1024} KB")
+
+
+def _check_new_look(nav: list) -> None:
     """The new look (S388) with its switch off, for the owner, and on. The pages above were read with it off. AppTest has no browser, so
     the new page is judged by the figures it is handed; scripts/newlook_check.mjs looks at it in one."""
     import gzip
@@ -274,6 +302,7 @@ def _check_new_look() -> None:
                 _fail(f"{k}: the steps of the month add up to {v['stepv']['total']}, the list made {v['use']['list_month_pct']}")
             if abs(sum(h["w"] for h in v["h"]) - 100) > 2:
                 _fail(f"{k}: the shares are {sum(h['w'] for h in v['h']):.1f}% of the list")
+        _check_small_pages(nav)
     finally:
         os.environ.pop("NEW_LOOK", None)
         if was is not None:
@@ -330,7 +359,7 @@ def main() -> int:
 
     _check_stock_links(at)
     _check_nifty_1000(facts.get("universe_symbols"))
-    _check_new_look()
+    _check_new_look(nav)
 
     print("HEADLESS_STREAMLIT_SMOKE=PASS")
     return 0

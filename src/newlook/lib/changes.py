@@ -76,12 +76,13 @@ def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
     return rows, raw
 
 
-def announced(rows: list[dict], after: pd.Timestamp) -> pd.DataFrame:
-    """The nightly check's rows from the day after `after`: ok, check, waiting (no close to compare yet), due (still to come)."""
+def announced(rows: list[dict], after: pd.Timestamp, known: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The nightly check's rows from the day after `after`: ok, check, waiting (no close to compare yet), due (still to come). With `known`, the
+    older ones too that it has no row for: NSE's monthly file of closes leaves some shares out (BNAGROCHEM, 16 November 2026)."""
     out = []
     for r in rows:
         day = pd.Timestamp(r.get("session") or r["ex_date"])
-        if day <= after:
+        if day <= after and (known is None or ((known["code"] == r["symbol"]) & ((known["date"] - day).abs() <= OLD_NOTICE)).any()):
             continue
         factor = r.get("factor") or r.get("taken_out")
         out.append([r["symbol"], day, first(r["kinds"]), factor, r.get("printed"), r.get("ours"), None, None, r["status"]])
@@ -97,7 +98,7 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
         held["closes"] = held["closes"][:day]
     rows, raw = printed(held)
     end = raw.index[-1] if len(raw) else pd.Timestamp("2000-01-01")
-    more = announced(load_announced().get("rows", []), end)
+    more = announced(load_announced().get("rows", []), end, rows)
     if held is not None:        # announced for a day after our printed closes, and older than the nightly check looks back
         late = held["actions"]
         late = late[(late["kind"] != "dividend") & (pd.to_datetime(late["ex_date"]) > end)]

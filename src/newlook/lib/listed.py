@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.core.logger import logger
+from src.loaders.nse_adjusted import PRICE_SERIES
 from src.newlook.lib import names
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -25,8 +26,8 @@ TWO = ({"typed": "TATAMOTORS", "name": "Tata Motors", "into": ["TMPV", "TMCV"], 
 TOLD_APART = {"TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware"}
 NICK = (("L&T", "LT"), ("HUL", "HINDUNILVR"), ("SBI", "SBIN"), ("TCS", "TCS"), ("Airtel", "BHARTIARTL"), ("Maruti Suzuki", "MARUTI"), ("BOB", "BANKBARODA"),
         ("LIC", "LICI"), ("LIC of India", "LICI"))
-ORDINARY = ("EQ", "BE", "BZ")       # NSE's series of ordinary shares; the last two trade for delivery only
-FOR_DELIVERY = ("BE", "BZ")
+ORDINARY = tuple(s for s in PRICE_SERIES if s not in ("RR", "IV", "T0", "SM", "ST", "SZ"))     # NSE's ordinary shares: no trust, no one-day lane, no small-company board
+FOR_DELIVERY = tuple(s for s in ORDINARY if s != "EQ")      # these trade for delivery only
 NEWS = pd.DateOffset(months=1)      # how long a new code or name is news
 GONE = pd.Timedelta(days=400)       # how long a share that is no longer listed is still known
 OLD_NAMES = pd.Timestamp("2024-01-01")      # of a share that is not ranked, the names since then
