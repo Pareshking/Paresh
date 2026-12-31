@@ -72,6 +72,7 @@ from scripts.nse_classification import BASE, Blocked, _get, load_ids, pick_hit, 
 from src.engine import earnings_review as _rules  # noqa: E402
 from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.membership import members_on  # noqa: E402
+from src.loaders.screener_company import parse_company, stopped  # noqa: E402
 from src.loaders.screener_quarters import (  # noqa: E402
     company_data,
     parse_quarters,
@@ -245,7 +246,7 @@ def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float
 def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str,
           get=requests.get, minutes: float | None = None) -> str | None:
     """Each of `symbols` not yet in the cache's manifest: its consolidated page, and its standalone page when the
-    consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``). `labels`
+    consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``; its accounts: ``stopped``). `labels`
     (symbol -> company name) is for the name search when the symbol finds no page. `get`: `once` for the read of every
     company; `minutes`: no page is begun after so many. Answers why the site stopped the run, None when it did not."""
     os.makedirs(cache, exist_ok=True)
@@ -271,7 +272,7 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
                 _save(cache, sym, "consolidated", resp.text)
                 entry["consolidated_url"] = resp.url
                 parsed = parse_quarters(resp.text)
-            if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest)):
+            if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest) or stopped(parse_company(resp.text).rows, newest)):
                 time.sleep(pause)
                 url = resp.url.replace("/consolidated/", "/")
                 alone = _get(url, get, pause)

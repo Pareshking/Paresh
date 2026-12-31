@@ -48,22 +48,35 @@ MINUTES = 100                       # with the quarters' own pages (an hour at m
 
 
 def kind_of(basis: str) -> str:
-    """Which saved page company_data() read a company from: its five tables are taken from the same one, so all figures have one basis."""
+    """Which saved page company_data() read a company's quarters from: its five tables are taken from the same one, so all figures have one basis."""
     return "standalone" if basis.startswith("standalone (") else "consolidated"
 
 
+def _page(cache: str, sym: str, kind: str, data: dict) -> company.Company | None:
+    path = os.path.join(cache, f"{sym}__{kind}.html")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return company.parse_company(fh.read(), max(data[sym].rows) if sym in data and data[sym].rows else None)
+
+
 def rows_of(cache: str, newest: str, today: str) -> tuple[pd.DataFrame, dict]:
-    """(the rows of a cache's pages, {"pages", "none": companies whose page has no such table, "missing", "unknown"})."""
+    """(the rows of a cache's pages, {"pages", "none": companies whose page has no such table, "missing", "unknown", "alone": companies whose
+    page of the whole group has accounts that stopped, while the page of the company alone was never asked for}). Of two pages the one whose
+    accounts run later stands: a company that lost its last subsidiary files itself alone from then on."""
     manifest = read_manifest(cache) if os.path.exists(os.path.join(cache, "manifest.json")) else {}
     data, basis = company_data(cache, manifest, newest)
-    rows, told = [], {"pages": 0, "none": [], "missing": Counter(), "unknown": Counter()}
+    rows, told = [], {"pages": 0, "none": [], "missing": Counter(), "unknown": Counter(), "alone": []}
     for sym in manifest:
-        path = os.path.join(cache, f"{sym}__{kind_of(basis.get(sym, ''))}.html")
-        if not os.path.exists(path):
+        first = kind_of(basis.get(sym, ""))
+        got, other = _page(cache, sym, first, data), _page(cache, sym, "consolidated" if first == "standalone" else "standalone", data)
+        if other is not None and (got is None or (company.year_end(other.rows) or "") > (company.year_end(got.rows) or "")):
+            got = other
+        if got is None:
             told["none"].append(sym)
             continue
-        with open(path, encoding="utf-8") as fh:
-            got = company.parse_company(fh.read(), max(data[sym].rows) if sym in data and data[sym].rows else None)
+        if company.stopped(got.rows, newest) and "standalone_url" not in manifest[sym]:
+            told["alone"].append(sym)
         told["pages"] += 1
         told["missing"].update(got.missing)
         told["unknown"].update(got.unknown)
@@ -140,7 +153,9 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
     listed, names = universe or weekly.widen_to_every_listed_stock(ends)
     have = read_store(store, from_r2)
     in_hand = set(read_manifest(read)) if read and os.path.exists(os.path.join(read, "manifest.json")) else set()
-    todo = left_to_read(listed(), have, state, weekly.today_list(os.path.join(ROOT, "data", "indices", "ind_niftytotalmarket_list.csv")), in_hand)
+    # also the few whose accounts stopped on the group's page, read before the page of the company alone was asked for in that case
+    alone = [s for s in state.get("alone", []) if s not in in_hand]
+    todo = alone + left_to_read(listed(), have, state, weekly.today_list(os.path.join(ROOT, "data", "indices", "ind_niftytotalmarket_list.csv")), in_hand)
     if not todo:
         print("Every company has been read")
         return 0
@@ -151,7 +166,8 @@ def every(cache: str, read: str | None, from_r2: bool, store: str | None, minute
         refused = f"the pages have another form: no {', '.join(broken)} on most of {told['pages']}"
     nothing = sorted({*state.get("nothing", []), *without_tables(got, told)})
     left = len(todo) - sum(1 for s in todo if s in got and got[s].get("status") in (200, 404))
-    write_state(state_path, {"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing})
+    alone = sorted({s for s in alone if s not in got} | set(told["alone"]))
+    write_state(state_path, {"day": day.isoformat(), "asked": len(got), "left": left, "refused": refused, "nothing": nothing, "alone": alone})
     print(f"{len(got)} of {len(todo)} companies asked for, {left} left; {len(told['none'])} page(s) without these tables")
     if refused:
         print(f"::error::The read of every company was stopped: {refused}. {left} are left; no run goes on until a person says so (go_on)")
@@ -175,11 +191,14 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
         print(f"::error::the page has another form: no {', '.join(broken) or 'table'} on most of {pages} page(s); nothing written")
         return 1
     # also of pages kept from an earlier read (scripts/screener_pages_keep.py): the first filling asks the site for nothing, and `every` after it neither
-    state, nothing = read_state(state_path), set()
+    state = read_state(state_path)
+    nothing, alone = set(state.get("nothing", [])), set(state.get("alone", []))
     for c, (_, told) in zip(caches, made, strict=True):
-        nothing |= without_tables(read_manifest(c), told) if told["none"] else set()
-    if nothing - set(state.get("nothing", [])):
-        write_state(state_path, {"day": day.isoformat(), **state, "nothing": sorted(nothing | set(state.get("nothing", [])))})
+        got = read_manifest(c) if told["pages"] or told["none"] else {}
+        nothing |= without_tables(got, told)
+        alone = (alone - set(got)) | set(told["alone"])
+    if nothing != set(state.get("nothing", [])) or alone != set(state.get("alone", [])):
+        write_state(state_path, {"day": day.isoformat(), **state, "nothing": sorted(nothing), "alone": sorted(alone)})
     listed = set((universe or weekly.widen_to_every_listed_stock(ends))[0]())
     new = pd.concat([x for x, _ in made if len(x)], ignore_index=True)
     new = new[new["symbol"].isin(listed)]
