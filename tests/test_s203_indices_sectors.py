@@ -274,7 +274,8 @@ def test_ix_size_2():
                                                   "within it. 2026 is year to date. Median of whole years since 2017: "
                                                   "Large Cap −11.1%, Small Cap −21.9%.")
     micro = _size("Micro", "Nifty Microcap 250", -18.9, {2022: (1.0, -20.0), 2025: (2.0, -18.0), 2026: (1.0, -2.0)})
-    assert _note(iv.section_size(sizes + [micro], NOV)).endswith("Micro Cap −18.9% (Micro Cap from 2022).")
+    assert _note(iv.section_size(sizes + [micro], NOV)).endswith(                             # S351 row 10
+        "Over the same years for all, 2025: Large Cap −11.1%, Small Cap −21.9%, Micro Cap −18.0%.")
 
 
 def test_ix_size_3():
@@ -619,11 +620,11 @@ def _months(runs: dict[str, list[float]]) -> pd.DataFrame:
     ({"Auto": [-0.4, 0.5, 0.8, 1.2, 0.1], "IT": [1.0, -1.0, 1.0, -1.0, 0.0]},
      "Auto has beaten the {uni} in each of the last 3 completed months, the longest run.",
      "For example, Auto: Oct +1.2, Sep +0.8 and Aug +0.5 points, all ahead of the {uni}; Jul was −0.4, so the count stops "
-     "there and Run reads 3 ahead. Its 12 months, +2.1 points, is the 12 completed months added up."),
+     "there and Run reads 3 ahead. Its lead over the 12 months to 20 Nov, +9.9 points, is counted over the whole year at once: the months’ leads do not add up to it."),
     ({"Auto": [0.4, -0.5, 0.8, 1.2, 0.1], "IT": [1.0, -1.0, 1.0, -1.0, 0.0]},
      "Auto has beaten the {uni} in September and October, the longest run.",
      "For example, Auto: Oct +1.2 and Sep +0.8 points, all ahead of the {uni}; Aug was −0.5, so the count stops there and "
-     "Run reads 2 ahead. Its 12 months, +1.9 points, is the 12 completed months added up."),
+     "Run reads 2 ahead. Its lead over the 12 months to 20 Nov, +9.9 points, is counted over the whole year at once: the months’ leads do not add up to it."),
     ({"Auto": [0.4, 0.5, -0.8, -1.2, 0.1], "IT": [0.5, 0.2, -1.0, -1.0, 0.0]},
      "Auto and IT have trailed the {uni} in September and October, the longest runs.",
      "For example, Auto: Oct −1.2 and Sep −0.8 points, all behind the {uni}; Aug was +0.5"),
@@ -632,14 +633,14 @@ def _months(runs: dict[str, list[float]]) -> pd.DataFrame:
      "For example, Auto: Oct +1.2 points, ahead of the {uni}; Sep was −0.8"),
     ({"Auto": [0.4, 0.002, 0.8, 1.2, 0.1]},
      "Auto has beaten the {uni} in each of the last 4 completed months, the longest run.",
-     "Jul +0.4 points, all ahead of the {uni}. Its 12 months"),
+     "Jul +0.4 points, all ahead of the {uni}. Its lead over the 12 months"),
     ({"Auto": [0.4, 0.5, -0.004, 1.2, 0.1]},
      "Auto beat the {uni} in October, and no sector has a longer run.",
      "Sep was behind by less than 0.05, so the count stops there and Run reads 1 ahead."),
     ({"Auto": [0.0, 0.0, 0.0, 0.0, 0.1]}, "No sector has beaten or trailed the {uni} two months running.", ""),
 ])
 def test_se_mo_1_and_2(uni, runs, h2, ex):
-    got_h2, got_ex = sv.months_headline(_months(runs), SH, "sector", uni)
+    got_h2, got_ex = sv.months_headline(_months(runs), SH, "sector", uni, {n: 9.9 for n in runs}, NOV)
     assert _clean(got_h2) == h2.format(uni=uni)
     assert ex.format(uni=uni) in got_ex
     if got_ex:
@@ -651,7 +652,11 @@ def test_se_mo_3():
     parts = sv.section_months(_months({"Auto": [0.4, 0.5, 0.8, 1.2, 0.1]}), SH, "sector", "1000")
     assert _text(re.findall(r'<p class="dh-note">(.*?)</p>', html_of(parts), re.S)[0]) == ("Each cell is the sector’s lead over the 1000 in that calendar month, both equal-weighted, in "
                             "pts; the last month column is the month so far. Run counts completed months in a row on the "
-                            "same side; the last column adds the 12 completed months. Today’s members throughout.")
+                            "same side; the last column is the lead over the 12 months, as in the table above; the months’ leads do not "
+                            "add up to it. Today’s members throughout.")
+    one = html_of(sv.section_months(_months({"Auto": [0.4, 0.5, 0.8, 1.2, 0.1]}), SH, "sector", "750",
+                                    {"Auto": -13.1}, NOV))
+    assert "12 months, pts" in one and "summed" not in one and ">−13.1</td></tr>" in one            # S351 row 12
 
 
 # ── se.map.1 to se.map.3 ──
@@ -790,3 +795,22 @@ def test_configuration_carries_the_foot_line_its_text_points_to():
     src = (Path(__file__).resolve().parents[1] / "src" / "ui" / "views" / "config_view.py").read_text(encoding="utf-8")
     assert "in the line at the foot of the page" in src
     assert 'as_of=prices.get("date") if prices else None' in src
+
+
+def test_a_size_with_fewer_years_is_set_beside_the_others_over_the_same_years():
+    """S351 row 10: Micro Cap's four years stood beside Small Cap's since 2017."""
+    years = lambda fall, first: {y: (1.0, fall[y - first]) for y in range(first, first + len(fall))}  # noqa: E731
+    small = _size("Small", "Nifty Smallcap 250", -20.0, years([-40.0, -40.0, -40.0, -40.0, -40.0, -26.0, -11.0, -12.0,
+                                                              -24.0, -3.0], 2017))
+    micro = _size("Micro", "Nifty Microcap 250", -18.95, years([-22.0, -13.0, -15.0, -24.0, -3.0], 2022))
+    said = iv._size_medians([small, micro], 2026)
+    assert said == ("Median of whole years since 2017: Small Cap −20.0%. Over the same years for all, 2022 to 2025: "
+                    "Small Cap −18.0%, Micro Cap −18.5%.")
+    assert iv._since(micro, 2026) == " since 2022"
+
+
+def test_the_dividend_yield_is_drawn_with_nses_changes_of_count():
+    """S351 row 9 (F100)."""
+    src = open(iv.__file__, encoding="utf-8").read()
+    assert "one basis throughout" not in src and "NSE counted it anew on" in src
+    assert [f"{d:%Y-%m-%d}" for d in iv.DY_BREAKS] == ["2021-03-31", "2026-10-09", "2026-10-27"]

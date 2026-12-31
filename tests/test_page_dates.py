@@ -92,7 +92,7 @@ def test_a_readout_dated_after_today_fails_even_with_a_rule():
     runs to the month's end and a future end in a sentence still pass."""
     page = {"url": "http://x/indices", "today": "2026-12-03", "frames": [
         {"text": "Dashboard\nPrices · closes of 2 Dec\nBoard meetings to 5 Dec.\nData to 2 Dec 2026 · NSE.", "specEnd": None},
-        {"text": "Latest · 4 Dec 2026\nDividend yield\nweekly, one basis throughout", "specEnd": "2026-12-04"},
+        {"text": "Latest · 4 Dec 2026\nDividend yield\nweekly; NSE counted it anew on 31 Mar 2021, 9 Oct 2026 and 27 Oct 2026", "specEnd": "2026-12-04"},
         {"text": "Latest · Dec 2026, to 2 Dec\nforeign flows", "specEnd": "2026-12-31"},
         {"text": "Latest · 2 Dec 2026\nNifty 50 P/E", "specEnd": "2026-12-02"}]}
     r = _judge([page])[0]

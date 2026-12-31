@@ -54,6 +54,8 @@ IX_CSS = """
 # NSE's P/B basis changes (DATA_CORRECTNESS); the P/E's is ip.PE_FROM. The page's dates are read from these and from
 # the earnings file's rules (er.PARTIAL_SHARE, er.COMPLETE_SHARE, er.EX_TATA), never typed (S264 C08-054).
 PB_BREAKS = (pd.Timestamp("2023-09-29"), pd.Timestamp("2024-09-23"))
+# The days NSE's dividend yield was counted anew, with no notice found (F100): the caption said there was one basis.
+DY_BREAKS = (pd.Timestamp("2021-03-31"), pd.Timestamp("2026-10-09"), pd.Timestamp("2026-10-27"))
 
 
 def _in_ten(share: float) -> str:
@@ -619,18 +621,38 @@ def size_headline(sizes: list[ip.SizeYears], from_year: int = ip.SIZE_FROM_YEAR)
             f"{_fmt.fixed(abs(deep.median_fall), 1)}%.")
 
 
+def _since(z: ip.SizeYears, this_year: int) -> str:
+    """" since 2022" for the size's first whole year, or "" when it has none."""
+    ys = [y for y in z.years if y < this_year]
+    return f" since {min(ys)}" if ys else ""
+
+
+def _size_medians(sizes: list[ip.SizeYears], this_year: int) -> str:
+    """The usual yearly fall of each size. A size that starts later is not set beside medians over more years: the
+    same years for all are named and counted apart (S351 row 10: Micro Cap's four years beside Small Cap's since
+    2017 read as the smaller falling less deeply or more, on other years)."""
+    whole = {z.size: {y: v[1] for y, v in z.years.items() if y < this_year} for z in sizes}
+    said = lambda zs: ", ".join(f"{_fmt.size(z)} {sg(v, 1, '%')}" for z, v in zs)   # noqa: E731
+    first = min((min(v) for v in whole.values() if v), default=None)   # the longest record's first year
+    long = [z for z in sizes if not whole[z.size] or min(whole[z.size]) == first]
+    out = f"Median of whole years since {ip.SIZE_FROM_YEAR}: {said((z.size, z.median_fall) for z in long)}."
+    if len(long) == len(sizes):
+        return out
+    common = sorted(set.intersection(*(set(v) for v in whole.values())))
+    if not common:
+        return out
+    span = f"{common[0]}" if len(common) == 1 else f"{common[0]} to {common[-1]}"
+    return out + (f" Over the same years for all, {span}: "
+                  + said((z.size, float(np.median([whole[z.size][y] for y in common]))) for z in sizes) + ".")
+
+
 def section_size(sizes: list[ip.SizeYears], as_of: pd.Timestamp) -> list:
     if not sizes:
         return []
-    by = {z.size: z for z in sizes}
     h2 = size_headline(sizes)
     allv = [x for z in sizes for v in z.years.values() for x in v]
     lo, hi = (min(allv) // 20) * 20, -((-max(allv)) // 20) * 20
-    meds = ", ".join(f"{_fmt.size(z.size)} {sg(z.median_fall, 1, '%')}" for z in sizes)
-    # The Micro Cap index's first whole year, from its own rows (S203 ix.size.2), when it starts later than the rest.
-    micro_years = sorted(y for y in by["Micro"].years if y < as_of.year) if "Micro" in by else []
-    micro = (f" ({_fmt.size('Micro')} from {micro_years[0]})"
-             if micro_years and micro_years[0] > ip.SIZE_FROM_YEAR else "")
+    meds = _size_medians(sizes, as_of.year)
     charts = []
     for z in sizes:
         ys = sorted(z.years)
@@ -639,7 +661,7 @@ def section_size(sizes: list[ip.SizeYears], as_of: pd.Timestamp) -> list:
                 "dates": [f"{min(as_of, pd.Timestamp(y, 12, 31)):%Y-%m-%d}" for y in ys],
                 "unit": "Year's return", "dotName": "max drawdown within the year", "yrange": [lo, hi], "height": 200, "xn": 10}
         charts.append([f'<p class="dh-h3" style="margin:12px 0 0">{e(_fmt.size(z.size))} <span class="dh-muted" style="font-weight:400">'
-                       f'{e(z.name)} · median max drawdown {e(sg(z.median_fall, 1, "%"))}</span></p>',
+                       f'{e(z.name)} · median max drawdown{e(_since(z, as_of.year))} {e(sg(z.median_fall, 1, "%"))}</span></p>',
                        Chart("bars", {**spec, "range": SIZE_RANGE}, {"label": f"{z.name} by calendar year"})])
     grid = []
     for i in range(0, len(charts), 2):
@@ -655,8 +677,7 @@ def section_size(sizes: list[ip.SizeYears], as_of: pd.Timestamp) -> list:
                              for z in sizes] for y in sorted({y for z in sizes for y in z.years}, reverse=True)])
     return ([f'<div class="dh-sec">{KICK.format("Size, year by year")}<h2 id="s-size" class="dh-h2">{e(h2)}</h2>'
              f'<p class="dh-note">The bar is the calendar year\'s return; the dot is the max drawdown within it. '
-             f'{as_of.year} is year to date. Median of whole years since {ip.SIZE_FROM_YEAR}: {e(meds)}'
-             f'{micro}.</p></div>'] + grid + [table])
+             f'{as_of.year} is year to date. {e(meds)}</p></div>'] + grid + [table])
 
 
 GROUP_NOTE = {
@@ -823,17 +844,21 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
                                                                          f"P/B since {_fmt.date(PB_BREAKS[1])}"]),
                                   "bands": band(pb_w, PB_BREAKS[-1]), "levels": [], "range": VALUE_RANGE},
                         {"label": f"{name} P/B, weekly, the {PB_BREAKS[0].year} and {PB_BREAKS[1].year} basis changes breaks"})]
-    x = record_line.facts(dy_w, min_days=50) if len(dy_w) else None
-    if x is not None:
-        f1 = lambda v: f"{_fmt.fixed(v, 1)}%"  # noqa: E731   one decimal on a percentage, half up (house rule)
-        parts += ['<div class="dh-cap"><b>Dividend yield</b><span>weekly, one basis throughout</span></div>',
-                  Chart("lines", {**record_line.chart_spec(x, "Dividend yield", f1, yfmt="pct1", nd=2), "range": VALUE_RANGE},
-                        {"label": f"{name} dividend yield, weekly"})]
+    if len(dy_w):
+        parts += [f'<div class="dh-cap"><b>Dividend yield</b><span>weekly; NSE counted it anew on {_fmt.date(DY_BREAKS[0])}, '
+                  f'{_fmt.date(DY_BREAKS[1])} and {_fmt.date(DY_BREAKS[2])}</span></div>',
+                  Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in dy_w.index], "yfmt": "pct1",
+                                  "series": _segments(dy_w, DY_BREAKS, [f"Yield to {DY_BREAKS[0]:%b %Y}",
+                                                                        f"Yield {DY_BREAKS[0]:%b %Y} to {_fmt.date(DY_BREAKS[1])}",
+                                                                        f"Yield {_fmt.date(DY_BREAKS[1])} to {_fmt.date(DY_BREAKS[2])}",
+                                                                        f"Yield since {_fmt.date(DY_BREAKS[2])}"]),
+                                  "bands": band(dy_w, DY_BREAKS[-1]), "levels": [], "range": VALUE_RANGE},
+                        {"label": f"{name} dividend yield, weekly, the changes of count breaks"})]
     parts += [how("NSE's own trailing P/E, price to book and dividend yield for the index, each week. Where NSE changed how "
                   "a measure is worked out, the line breaks and the older stretch is grey: those readings are a different "
                   "measure, and the drop at the change is not a fall in price.",
                   f"The shaded band is the middle half of weeks on the current basis only (P/E since {_fmt.date(ip.PE_FROM)}, P/B since "
-                  f"{_fmt.date(PB_BREAKS[1])}, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
+                  f"{_fmt.date(PB_BREAKS[1])}, dividend yield since {_fmt.date(DY_BREAKS[-1])}; a band needs a year of weeks). Above the band is dearer than three weeks in four. "
                   "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
                   f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis. "
                   f"The table lists the latest {VALUE_TABLE_WEEKS} weeks, ten years; the chart has every week.",
