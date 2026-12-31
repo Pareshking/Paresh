@@ -25,12 +25,17 @@ under a name. Is must, add it in plan." It comes with the new Backtest page, not
 6. **When it cannot work.** Two limits that exclude each other; a list that starts later than the chosen date; too few shares passing,
    so that most of the result is cash; prices not loaded; a run that breaks off.
 
-## Saving: the choice to show the user with the drawing
+## Saving: decided (user, 31 December, 06:42 IST: "yes, save names in the browser with a link")
 
-The site has no login, and the approved wording is "private to the user" (S343, item 47). Recommended: **the rules sit in the page's
-address and the name is kept in the reader's own browser.** The link opens the same test on another device and nothing is stored
-with us. What it gives up: names do not travel between phone and computer by themselves (the link does), and they go when the
-browser's data is cleared. Saving on the site instead would need a login, or everyone would see everyone's tests.
+**The rules sit in the page's address and the name is kept in the reader's own browser.** The link opens the same test on another
+device; nothing is stored with us. The site has no login, so names kept with us would be seen by everyone.
+
+- Built on what the Watchlist and the own shares already use (`src/ui/browser_store.py`), not a second way of keeping.
+- **An iPhone can empty it.** Safari removes what a site has stored after seven days of use of the browser without a touch on that
+  site ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). So the page says it in one line, as the
+  new Watchlist does, and "Copy all my tests" gives one link that brings every name and its rules back, also on another device.
+- The rules in a link can be read by whoever gets it. They hold settings only: no shares owned, no amounts of the reader's own
+  portfolio. The starting amount of the test is a setting and is in the link.
 
 A saved test keeps its rules and the date of its prices. Opened later it runs again on the newest prices, and says when its figures
 differ from those at saving.
@@ -41,8 +46,8 @@ differ from those at saving.
 |---|---|---|
 | 1. Draw the six states | From 31 December, after the limit resets and the Backtest page's last repair | Every setting of the approved list can be reached; no chart moves when touched |
 | 2. The checks every page had (S371), by a statistician, an investor and a designer | With the drawing | No wrong figure; three readers can run and save a test without help |
-| 3. The user sees it, with the choice on saving | By 8 January | The user's yes |
-| 4. Build, with S343, after the freeze read of 5 January | With the new Backtest page | Every setting runs; ten runs give the same figures as the engine run by hand; a saved test opens on a phone and a computer |
+| 3. The user sees it | By 8 January | The user's yes |
+| 4. Build, with S343, after the freeze read of 5 January | With the new Backtest page | Every setting runs; ten runs give the same figures as the engine run by hand; a saved test opens on a phone and a computer; after the browser is emptied, the one link brings all names back |
 | 5. Speed | Before the pages go live | A changed setting from 2010 in 12 seconds or less on the live site, from 1999 in 20 or less (27 December: 17.7 and 33); measured, not guessed |
 
 ## Weak points
