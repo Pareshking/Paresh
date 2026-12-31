@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.core.logger import logger
+from src.newlook.lib.book_figures import number
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 # Counts that need the hour a result was filed (jolt: how much more a share moves on its results day), or prices before 2008 (again: shares
@@ -34,7 +35,7 @@ def rule_on_past_prices(path: Path = FILE) -> dict:
     try:
         held = json.loads(Path(app_pack.resolve(path)).read_text(encoding="utf-8"))
         run = held["total_market_universe"]
-        return {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"],
+        return {"fell_pct": number(-run["rule"][1] * 100, 4), "index_fell_pct": number(-run["total_market"][1] * 100, 4), "since": run["from"], "to": run["to"],
                 **{k: v for k, v in (held.get("on_past_prices") or {}).items() if k in STUDIES}}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)

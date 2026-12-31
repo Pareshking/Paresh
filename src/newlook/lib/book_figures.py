@@ -28,8 +28,24 @@ MOMENTUM = ("nifty500_mom50", "nifty200_mom30", "midcap150_mom50", "smallcap250_
 
 
 def number(v, digits: int = 1) -> float | None:
-    """A figure as the page's script reads it: rounded once, None when there is none, never minus nought."""
+    """A figure as the page's script reads it: None when there is none, never minus nought. It is rounded once: here, to the decimals the page shows;
+    or on the page, when it shows fewer or counts with it, and then it is sent with four (`to_show`)."""
+    if digits >= 4:
+        return to_show(v, digits)
     return None if v is None or pd.isna(v) or not np.isfinite(v) else round(float(v) + 1e-9 * (1 if v >= 0 else -1), digits) + 0.0
+
+
+def to_show(v, digits: int = 2) -> float | None:
+    """A figure the page rounds when it shows it. One that ends in a five stands on the border of that rounding (\u221232.15 for \u221232.152): it is sent a hair to
+    its own side of it, a true half away from nought, so that the screen says what rounding once would. With two decimals for long lists that are
+    only shown; a figure the page counts with needs more. 0: whole crores the page shows in hundreds or in lakh crores."""
+    if v is None or pd.isna(v) or not np.isfinite(v):
+        return None
+    v = float(v)
+    r = round(v, digits) + 0.0
+    if not (repr(r) if digits else repr(r)[:-2].rstrip("0")).endswith("5"):
+        return r
+    return round(r + (1 if v > r or (v == r and v > 0) else -1) * 10.0 ** -(digits + 2), digits + 2)
 
 
 def iso(day) -> str | None:
@@ -131,7 +147,7 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     have = [s for s in symbols if s in volume.columns and s in close.columns]
     rupees = (volume[have].tail(sessions) * close[have].reindex(volume.index[-sessions:])).dropna(how="all")
     middle = rupees.median()[rupees.notna().sum() >= sessions // 2]
-    return {s: number(middle.get(s) / CRORE, 2) if s in middle.index else None for s in symbols}
+    return {s: number(middle.get(s) / CRORE, 4) if s in middle.index else None for s in symbols}
 
 
 def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
@@ -139,7 +155,7 @@ def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, ses
     px = close[symbol].dropna()
     traded = (volume[symbol].reindex(px.index) * px / CRORE) if volume is not None and symbol in volume.columns else pd.Series(dtype=float)
     moved = px.pct_change() * 100
-    return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d), 2)] for d in px.index[-sessions:]]
+    return [[iso(d), number(px[d], 2), number(moved[d]), number(traded.get(d), 4)] for d in px.index[-sessions:]]
 
 
 RULES = {"rank buffer": "place", "\u221220% line": "price"}     # exit_watch.nearest_rule's names; the averages are "average"
@@ -180,12 +196,12 @@ def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None,
         how = drawn(g)
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
-            "hi": number(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s)), "w": number(t["Weight %"], 2), "c": number(t["MTD %"] * 100),
+            "hi": number(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s)), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
             "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
-            "pe": None if p is None else number(p["without"], 2),
+            "pe": None if p is None else number(p["without"], 4),
             **({"pa": None, "pq": None, "xa": None, "xq": None} if g is None else
-               {"pa": number(g["filed_was"]), "pq": number(g["filed_now"]), "xa": number(g["was"]), "xq": number(g["now"])}),
+               {"pa": number(g["filed_was"], 4), "pq": number(g["filed_now"], 4), "xa": number(g["was"], 4), "xq": number(g["now"], 4)}),
             "p": places.get(s) or [None] * 3, "rule": rule, "room": room, "st": r["status"]})
     return out
 
@@ -256,7 +272,7 @@ def steps(y: System) -> dict | None:
     rows = [*points.items(), *([("SOLD", float(sold.sum() * 100))] if len(sold) else []), *([("COSTS", -cost * 100)] if cost else [])]
     out, at = [], 0.0
     for s, p in rows:
-        out.append([s, number(p, 2), number(at, 2), number(at + p, 2)])
+        out.append([s, number(p, 4), number(at, 4), number(at + p, 4)])
         at += p
     best, total = points.iloc[:3].sum(), at
     return {"rows": out, "sold": int(len(sold)), "bought": iso(fill), "values": {"total": number(total), "best_three": number(best, 2), "the_rest": number(total - best, 2),

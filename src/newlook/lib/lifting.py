@@ -45,5 +45,5 @@ def figures(t: pd.DataFrame | None, index: pd.Series, first: pd.Timestamp, day: 
     for g, q in t.groupby("sector"):
         if q["weight"].sum() >= .1:
             top = q.sort_values("points", ascending=False).head(2)
-            out[g] = [number(q["weight"].sum()), number(q["points"].sum(), 2), number(q["change"].median()), [[s, number(p, 2)] for s, p in top["points"].items()]]
-    return {"from": f"{first:%Y-%m-%d}", "sum": [number(t["points"].sum(), 2), number((level.iloc[-1] / level[:first].iloc[-1] - 1) * 100, 2)], "sectors": out}
+            out[g] = [number(q["weight"].sum(), 4), number(q["points"].sum(), 4), number(q["change"].median(), 4), [[s, number(p, 4)] for s, p in top["points"].items()]]
+    return {"from": f"{first:%Y-%m-%d}", "sum": [number(t["points"].sum(), 4), number((level.iloc[-1] / level[:first].iloc[-1] - 1) * 100, 4)], "sectors": out}

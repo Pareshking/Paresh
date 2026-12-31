@@ -6,7 +6,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src.newlook.lib import past_prices
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 
 APART = .01             # two files that differ by more than this are not one price
 HALVES = pd.Timedelta(days=7)
@@ -115,8 +115,8 @@ def then_and_now(closes: pd.DataFrame, members: pd.DataFrame, today: set[str], f
         for line, of in ((a, mine), (b, [s for s in now if there[s]]), (c, [s for s in mine if s not in failed])):
             line.append(line[-1] * (1 + (float(r[of].mean()) if len(of) else 0.0)))
     years = (ends[-1] - ends[0]).days / 365.25
-    rate = lambda v: number(((v[-1] / 100) ** (1 / years) - 1) * 100)  # noqa: E731
-    return {"d": [iso(d)[:7] for d in ends], "m": [round(v, 1) for v in a], "t": [round(v, 1) for v in b], "rates": [rate(a), rate(b), rate(c)]}
+    rate = lambda v: number(((v[-1] / 100) ** (1 / years) - 1) * 100, 4)  # noqa: E731
+    return {"d": [iso(d)[:7] for d in ends], "m": [to_show(v, 2) for v in a], "t": [to_show(v, 2) for v in b], "rates": [rate(a), rate(b), rate(c)]}
 
 
 def stopped(closes: pd.DataFrame, still: set[str]) -> pd.Series:

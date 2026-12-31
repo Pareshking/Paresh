@@ -13,7 +13,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, systems, version
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
@@ -78,9 +78,9 @@ def companies(y: systems.System, weights) -> tuple[list[list], float]:
     out = []
     for i, t in enumerate(r.to_dict("records")):
         rise = [t[f"{w} Return"] for w in WINDOWS]
-        out.append([t["Symbol"], number(t["% High"]), number(t["% 50 EMA"]), int(above[i]) | int(near[i]) << 1 | int(t["Symbol"] in held) << 2,
-                    [None if v is None or v != v else round(v * 100) for v in rise], [number(t[f"{w} Sharpe"], 2) for w in WINDOWS],
-                    [number(z.at[i, w], 2) for w in WINDOWS], number(t["Score"], 3)])
+        out.append([t["Symbol"], to_show(t["% High"]), to_show(t["% 50 EMA"]), int(above[i]) | int(near[i]) << 1 | int(t["Symbol"] in held) << 2,
+                    [None if v is None or v != v else round(v * 100) for v in rise], [to_show(t[f"{w} Sharpe"]) for w in WINDOWS],
+                    [to_show(z.at[i, w]) for w in WINDOWS], to_show(t["Score"], 3)])
     return out, off
 
 
@@ -187,9 +187,9 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
     """What the middle company of each group is worth in \u20b9 crore, of the smaller companies too, and the part of the list's money in small and
     micro companies and smaller ones."""
     group, worth = group_of(tm.ranking), pd.to_numeric(tm.ranking.set_index("Symbol")["Market Cap (Cr)"], errors="coerce")
-    rows = [[n, number(worth[group == k].median(), 0)] for n, k in GROUPS if (group == k).any()]
+    rows = [[n, number(worth[group == k].median(), 4)] for n, k in GROUPS if (group == k).any()]
     if small is not None:
-        rows.append(["our smaller list", number(pd.to_numeric(small.ranking["Market Cap (Cr)"], errors="coerce").median(), 0)])
+        rows.append(["our smaller list", number(pd.to_numeric(small.ranking["Market Cap (Cr)"], errors="coerce").median(), 4)])
     w = tm.series.table.set_index("Symbol")["Weight %"].astype(float)
     return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum() / w.sum() * 100)) if len(w) else None}
 

@@ -283,7 +283,7 @@ def test_the_day_you_invest():
         s[s.index[s.index.year == y][50]], s[s.index[s.index.year == y][100]] = 50.0, 200.0
     s.iloc[-1] = 100.0
     got = mf.day_you_invest(s, 2010)
-    assert got["years"] == 11 and got["lakh"]["best_day"] == 22.0 and got["lakh"]["worst_day"] == 5.5 and got["lakh"]["first_day"] == 11.0
+    assert got["years"] == 11 and got["lakh"]["best_day"] == 22.0 and got["lakh"]["worst_day"] == pytest.approx(5.5, abs=1e-5) and got["lakh"]["first_day"] == 11.0
     assert got["pct_a_year"]["first_day"] == 0.0 and got["pct_a_year"]["worst_day"] < 0 < got["pct_a_year"]["best_day"]
     assert mf.day_you_invest(s, 2010)["years"] == mf.day_you_invest(s[:"2020-12-31"], 2010)["years"]
     assert mf.day_you_invest(s[:"2020-12-28"], 2010)["years"] == 10          # a year that is not over is not counted
@@ -390,7 +390,7 @@ def test_whether_last_years_best_sector_led_again():
     year = np.array(LONG.year - 2008)
     closes = pd.DataFrame({"nifty_it": 100 * 1.2 ** year, "nifty_bank": 100 * 1.1 ** year, "nifty_auto": 100.0}, index=LONG)
     got = studies.led_again(closes, ("nifty_it", "nifty_bank", "nifty_auto", "not_there"))
-    assert got["times"] == got["years"] == 11 and got["by_chance"] == pytest.approx(3.7) and got["from_year"] == 2009
+    assert got["times"] == got["years"] == 11 and got["by_chance"] == pytest.approx(11 / 3, abs=1e-4) and got["from_year"] == 2009
     assert studies.led_again(closes[:"2020-11-30"], ("nifty_it", "nifty_bank", "nifty_auto"))["years"] == 10       # the running year has no best sector yet
 
 

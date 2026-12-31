@@ -8,7 +8,7 @@ import pandas as pd
 
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 
 SINCE = pd.Timestamp("2021-10-29")          # the first day the site has the members of the Nifty Total Market for
 WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
@@ -197,10 +197,10 @@ def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None
     earlier = month["equity_net"][:now - 1] if len(month) > 1 else month["equity_net"][:0]
     last = float(earlier.iloc[-1]) if len(earlier) else None
     return {"month": str(now), "to": iso(f["day"].iloc[-1]), "from_year": int(month.index[0].year), "months": len(month),
-            "month_crore": number(month.at[now, "equity_net"], 0), "new_share_sales_crore": number(month.at[now, "primary_net"], 0),
-            "on_the_exchange_crore": number(month.at[now, "exchange_net"], 0), "year_before_crore": number(before.sum(), 0) if len(before) else None,
+            "month_crore": to_show(month.at[now, "equity_net"], 0), "new_share_sales_crore": to_show(month.at[now, "primary_net"], 0),
+            "on_the_exchange_crore": to_show(month.at[now, "exchange_net"], 0), "year_before_crore": number(before.sum(), 0) if len(before) else None,
             "months_before": len(before), "net_selling_months": int((before < 0).sum()), "rank": int((month["equity_net"] > month.at[now, "equity_net"]).sum()) + 1,
-            "last_month": None if last is None else {"month": str(earlier.index[-1]), "crore": number(last, 0),
+            "last_month": None if last is None else {"month": str(earlier.index[-1]), "crore": to_show(last, 0),
                                                      "largest_buying": bool(last == month["equity_net"][:now - 1].max() and last > 0),
                                                      "largest_selling": bool(last == month["equity_net"][:now - 1].min() and last < 0)}}
 
@@ -230,7 +230,7 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
             since = None
     longest = max(spells, key=lambda s: s[2]) if spells else None
     return {"since": int(years.index[0]), "years": len(years), "years_ahead": int((lead > 0).sum()), "to": str(m.index[-1]), "from": str(two.index[0]),
-            "two_years_lead": number(grow(two["top50"]) - grow(two["nifty500"])), "last_years": [[int(y), number(lead[y])] for y in lead.index[-2:]],
+            "two_years_lead": number(grow(two["top50"]) - grow(two["nifty500"]), 4), "last_years": [[int(y), number(lead[y])] for y in lead.index[-2:]],
             "behind": [[str(p), number(v)] for p, v in behind.items()],
             "longest": None if longest is None else {"from_": str(longest[0]), "to": str(longest[1]), "months": longest[2], "deepest_pct": number(longest[3], 0)},
             "now_pct": number(behind.iloc[-1], 0)}
@@ -248,7 +248,7 @@ def strong_by_weather(health: pd.DataFrame, index: pd.Series) -> dict | None:
     good, poor = lead[before == True], lead[before == False]  # noqa: E712
     if len(good) < 24 or len(poor) < 24:
         return None
-    return {"after_above": number(good.mean()), "after_below": number(poor.mean()), "months": [len(good), len(poor)], "since": int(lead.index[0].year)}
+    return {"after_above": number(good.mean(), 4), "after_below": number(poor.mean(), 4), "months": [len(good), len(poor)], "since": int(lead.index[0].year)}
 
 
 # ── putting money in ──────────────────────────────────────────────────────────
@@ -284,7 +284,7 @@ def day_you_invest(close: pd.Series, first_year: int = 2000) -> dict | None:
             "monthly": [(g.index[0], 1 / 12) for y in years for _, g in by_year[y].groupby(by_year[y].index.month)]}
     for k, put in ways.items():
         value = sum(a * worth / float(s_all[d]) for d, a in put)
-        lakh[k] = number(value)
+        lakh[k] = number(value, 4)
         rate[k] = number(_yearly_rate([(ago(d), a) for d, a in put], value))
     return {"years": len(years), "from_year": years[0], "lakh": lakh, "pct_a_year": rate}
 

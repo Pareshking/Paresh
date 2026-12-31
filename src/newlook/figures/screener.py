@@ -17,7 +17,7 @@ from src.core.logger import logger
 from src.newlook.lib import everybody, listed, names, pieces, price_to_profit, profits, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
-from src.newlook.lib.shares import num
+from src.newlook.lib.shares import num, shown
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
@@ -106,7 +106,7 @@ def lines(t: dict, rules) -> tuple[float | None, str | None]:
     if pd.isna(high) or not at:
         return None, None
     a, b = (1 - rules.high_pct * high / close) * 100, (1 - min(at) / close) * 100
-    return (num(a), "high") if a <= b else (num(b), "averages")
+    return (shown(a, 2), "high") if a <= b else (shown(b, 2), "averages")
 
 
 # ── a month ago ───────────────────────────────────────────────────────────────
@@ -197,7 +197,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     for s, t in of.items():
         if s not in px.columns or not px[s].notna().any():
             continue
-        m, below, p = money[s], num(t["% High"]), px[s].dropna()
+        m, below, p = money[s], shown(t["% High"]), px[s].dropna()
         young, ret = below is None, {k: None if pd.isna(t[f"{k}M Return"]) else float(t[f"{k}M Return"]) * 100 for k in MONTHS}
         room, line = lines(t, rules)
         exact = {"below": t["% High"], **{f"c{k}": ret[k] for k in (1, 3, 6, 12)}, **m.pop("exact"), "traded": usual.get(s)}
@@ -205,16 +205,16 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         gone = [k for d, k in inputs.parted.get(s, ()) if d > day - SPLITS]
         full = s in main
         b = dict(m, s=s, n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
-                 **{f"c{k}": num(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else num(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
-                 **{f"ahead{k}": None if ret[k] is None else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=num(usual.get(s)), busy=int(t["Volume"] == "High"),
+                 **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
+                 **{f"ahead{k}": None if ret[k] is None else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=shown(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
-                 full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=num(t["% 50 EMA"]), d200=num(t.get("% 200 EMA")),
+                 full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=shown(t["% 50 EMA"], 2), d200=shown(t.get("% 200 EMA"), 2),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
                  then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if p.index[-1] == day else iso(p.index[-1]),
                  # what an opened row and the file say besides
                  day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=len(p), sp=spark[s][0], lo=spark[s][1],
-                 e50=num(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else num(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
-                 **{f"sh{k}": num(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
+                 e50=shown(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else shown(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
+                 **{f"sh{k}": shown(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
                  nh3=None if young else int(many.at[s, "3M"]), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
                  quiet=None, quiet1=None, below20=None, score=num(t["Score"], 4))
         if s in quiet:
@@ -222,7 +222,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             b["quiet"], b["quiet1"] = num(v, 1 if v < 9.95 else 0), int(quiet[s][1])
         if not young and pd.notna(later.get(s)):
             soon = (float(t["CMP"]) / max(float(later[s]), float(t["CMP"])) - 1) * 100
-            b["below20"] = num(soon) if soon - float(t["% High"]) >= 5 else None
+            b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
             b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other")} | {"loss_without_other": False, "rough": False}
         b["marks"] = shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day), split_off=min(gone) if gone else None,

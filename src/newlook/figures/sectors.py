@@ -20,7 +20,7 @@ from src.newlook.lib import market_figures as mf
 from src.newlook.lib import lifting, names, past_prices, price_to_profit, profits, systems, version
 from src.newlook.lib import sector_counts as sc
 from src.newlook.lib import share_past as sp
-from src.newlook.lib.book_figures import iso, last_close, number
+from src.newlook.lib.book_figures import iso, last_close, number, to_show
 from src.newlook.lib.kept import Kept
 
 MARKET, BROAD = "nifty_total_market", "nifty_500"
@@ -69,11 +69,11 @@ def share_rows(r: pd.DataFrame) -> dict[str, list]:
     """Each share of the ranking: its place now, one and three months ago, price, returns over 1, 3, 6 and 12 months, deepest fall of three months,
     from its high, from its 50-day average, volume, the two filters (1: above the average, 2: near the high), market value."""
     out = {}
-    pc = lambda v: number(v * 100, 3)  # noqa: E731
+    pc = lambda v: to_show(v * 100, 3)  # noqa: E731
     whole = lambda v: None if pd.isna(v) else int(v)  # noqa: E731
     for q in r.to_dict("records"):
         out[q["Symbol"]] = [whole(q["Rank"]), whole(q["Rank (-1M)"]), whole(q["Rank (-3M)"]), number(q["CMP"], 2), pc(q["1M Return"]), pc(q["3M Return"]), pc(q["6M Return"]), pc(q["12M Return"]),
-                            number(q["Max DD 3M"], 3), number(q["% High"], 3), number(q["% 50 EMA"], 3), VOLUME.get(q["Volume"]),
+                            to_show(q["Max DD 3M"], 3), to_show(q["% High"], 3), to_show(q["% 50 EMA"], 3), VOLUME.get(q["Volume"]),
                             int(bool(q["Above 50 EMA"])) + 2 * int(bool(q["Near 52W High"])), number(q["Market Cap (Cr)"], 0)]
     return out
 
@@ -92,8 +92,8 @@ def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp
         first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
         old = first <= base[12]
         since = (s.reindex(days).ffill(limit=LATE) / (s[base[12]] if old else s.iloc[0]) - 1) * 100
-        out[k] = [ic.plain_name(ix.names.get(k, k)), iso(first), *(number(ic.change(s, d, day), 3) if d >= first else None for d in base.values()), number((s[day] / year.max() - 1) * 100, 3) if old else None,
-                  number((s[day] / s.iloc[0] - 1) * 100, 3), role == "headline", plain(sector), plain(industry.get(k)), ic.line(since.to_numpy())]
+        out[k] = [ic.plain_name(ix.names.get(k, k)), iso(first), *(to_show(ic.change(s, d, day), 3) if d >= first else None for d in base.values()), to_show((s[day] / year.max() - 1) * 100, 3) if old else None,
+                  to_show((s[day] / s.iloc[0] - 1) * 100, 3), role == "headline", plain(sector), plain(industry.get(k)), ic.line(since.to_numpy())]
     return out
 
 
@@ -125,7 +125,7 @@ def cost(tm: Any, day: pd.Timestamp, who: list[str], sectors: dict[str, str]) ->
         if len(z) < sc.RANKED:
             continue
         drawn = np.percentile(np.median(z[np.random.default_rng(2).integers(0, len(z), (10_000, len(z)))], axis=1), [5, 95], method="nearest")
-        out[g] = [number(np.median(z), 2), number(drawn[0], 2), None if np.isinf(drawn[1]) else number(drawn[1], 2), len(z), int(np.isinf(z).sum())]
+        out[g] = [to_show(np.median(z)), to_show(drawn[0]), None if np.isinf(drawn[1]) else to_show(drawn[1]), len(z), int(np.isinf(z).sum())]
     return out
 
 
@@ -250,7 +250,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                 g[lv][name]["yl"] = ic.line(line.to_numpy())
     out["ix"] = sector_indices(ix, year, {m: mf.on_or_before(close.index, d) for m, d in ago.items()}, ixday)
     alike = 1 + filled.loc[year, who].pct_change(fill_method=None).iloc[1:].mean(axis=1)
-    out["equal"] = [number((alike.prod() - 1) * 100, 2), number((level.iloc[-1] / level.iloc[0] - 1) * 100, 2)] if pd.notna(level.iloc[-1]) else None
+    out["equal"] = [number((alike.prod() - 1) * 100, 4), number((level.iloc[-1] / level.iloc[0] - 1) * 100, 4)] if pd.notna(level.iloc[-1]) else None
 
     # what the companies earned: since the record of the market, and over a year
     q = profits.read()
@@ -269,7 +269,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             p, e = (f[[groups["sector"].get(s) == name for s in f.index]] for f in (price, t))
             if o["n"] < sc.RANKED or e["g"].notna().sum() < 8 or not len(p):
                 continue
-            out["pf"][name] = [number(e["g"].median(), 3), number(p.median(), 3), int(e["g"].notna().sum()), len(p), int(e["more"].sum()), len(e), number(max(-999, min(999, with_losses(e))))]
+            out["pf"][name] = [to_show(e["g"].median(), 3), to_show(p.median(), 3), int(e["g"].notna().sum()), len(p), int(e["more"].sum()), len(e), to_show(max(-999, min(999, with_losses(e))), 1)]
             out["back"][name] = number((p >= 0).mean() * 100, 0)
         times = ix.pe[MARKET].dropna() if MARKET in ix.pe else pd.Series(dtype=float)
         times = times[ic.GROUPS_WHOLE:]
@@ -280,7 +280,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         for lv, of in groups.items():
             for name, o in g[lv].items():
                 e = t[[of.get(s) == name for s in t.index]]
-                o["py"] = [number(e["g"].median(), 0), int(e["g"].notna().sum()), int(e["more"].sum()), len(e), number(e["g"].median())] if len(e) >= 8 else None
+                o["py"] = [number(e["g"].median(), 0), int(e["g"].notna().sum()), int(e["more"].sum()), len(e), to_show(e["g"].median(), 1)] if len(e) >= 8 else None
     for name, v in cost(tm, day, today, groups["sector"]).items():
         if name in g["sector"] and g["sector"][name]["n"] >= sc.RANKED:
             g["sector"][name]["pe"] = v
@@ -303,6 +303,6 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["falls"] = {n: sc.deepest(close[k]) for n, k in sc.INDICES.items() if k in close and close[k].notna().sum() > 250}
     out["held"] = sc.held_up(close, BROAD)
     out["forty"], out["spells"] = sc.forty_down(close, BROAD)
-    out["alone"] = {n: [v["worst_fall"], v["high"], v["low"], number(ic.change(broad_ix, pd.Timestamp(v["high"]), pd.Timestamp(v["low"])))] for n in sc.HELD_UP if (v := out["falls"].get(n))}
+    out["alone"] = {n: [v["worst_fall"], v["high"], v["low"], to_show(ic.change(broad_ix, pd.Timestamp(v["high"]), pd.Timestamp(v["low"])), 1)] for n in sc.HELD_UP if (v := out["falls"].get(n))}
     out["g"] = g
     return {"as_of": out["as_of"], "data": out}

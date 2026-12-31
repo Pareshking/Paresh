@@ -14,7 +14,7 @@ from src.core.config import CRORE
 from src.engine import metrics
 from src.loaders import share_counts
 from src.newlook.lib import price_to_profit, profits
-from src.newlook.lib.book_figures import iso
+from src.newlook.lib.book_figures import iso, to_show
 
 NEAR = .001                 # a new high or low: a close within this part of the highest or lowest of a year
 LATELY = 20                 # sessions in which a new high or low is news; also those of "traded a day"
@@ -33,8 +33,14 @@ def num(v, digits: int = 1) -> float | int | None:
     """A figure as the pages write it: rounded, a whole number without its nought, None for what is missing."""
     if v is None or pd.isna(v) or not np.isfinite(float(v)):
         return None
-    v = round(float(v), digits) + 0.0
+    v = to_show(v, digits) if digits >= 4 else round(float(v), digits) + 0.0
     return int(v) if v == int(v) else v
+
+
+def shown(v, digits: int = 1) -> float | int | None:
+    """num() for a figure the page also shows with fewer decimals, as 150 for 150.46: a hair off the border of that rounding (book_figures.to_show)."""
+    v = to_show(None if v is None else float(v), digits)
+    return None if v is None else int(v) if v == int(v) else v
 
 
 # ── prices ────────────────────────────────────────────────────────────────────
@@ -140,13 +146,13 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         n1, n0, e1, e0, x1, x0 = (at(c, d) for c in ("net_profit", "eps", "core") for d in (end, was))
         lender = bool(g["lender"].iloc[-1]) if g is not None and len(g) else False
         growth = _grew(x1, x0)
-        b = {"lender": lender, "sales": num(_grew(at("sales", end), at("sales", was))), "profit": num(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
+        b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
              "rough": bool(growth is not None and x0 < SMALL_PROFIT), "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
              "profit_why": None if growth is not None else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago"}
         # the profit as filed, where it tells the other way round
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
-            b["np1"], b["np0"] = num(n1), num(n0)
+            b["np1"], b["np0"] = shown(n1), shown(n0)
         b |= _a_share(growth, n1, n0, e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end)
         b |= _kept_of_sales(g, ends, s in finance)
         v = [at("core", d) for d in ends]
@@ -169,9 +175,9 @@ def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end) -> d
     # how many more shares, by the numbers held (S389); of a company listed since, the number before was of another make
     held = None if listed is not None and listed > was else share_counts.more(getattr(inputs, "counts", {}).get(s), end, was, inputs.steps.get(s, ()))
     if apart is not None:
-        out["share"], out["more"], last = num(apart), held, t["last"]
+        out["share"], out["more"], last = shown(apart), held, t["last"]
         if n1 is not None and n1 <= 0 and isinstance(last, dict):       # the group lost, a share earned: outside owners bore the loss
-            out["bore"] = [num(n1), round(last["filed"], 4), round(last["without"], 4), round(last["without"] / (1 + apart / 100), 4)]
+            out["bore"] = [shown(n1), round(last["filed"], 4), round(last["without"], 4), round(last["without"] / (1 + apart / 100), 4)]
         return out
     if not n1 or not n0 or n1 <= 0 or n0 <= 0:
         return out
@@ -180,7 +186,7 @@ def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end) -> d
         return out | {"share_why": "not comparable"}
     # no numbers held: only where no outside owner holds a part, or his part would be counted as shares
     alone = abs((n1 / e1) / inputs.shares_now.get(s, np.nan) - 1) < .03
-    return out | {"share": num(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
+    return out | {"share": shown(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
 
 
 def _kept_of_sales(g, ends, finance: bool) -> dict:
@@ -215,7 +221,7 @@ def _in_times(t: pd.Series) -> dict:
     kind = {"a lender": "lender"}.get(owner, "invests") if owner else None
     a, b = t["profit_a_share"], t["business_a_share"]
     other = int((1 - b / a) * 100) if a is not None and b is not None and a == a and b == b and a > 0 and unclear is None and kind is None and (filed is None) else None
-    return {"times": num(t["filed"]), "timesx": num(t["without"]) if kind is None else None, "times_kind": kind, "times_wo": unclear,
+    return {"times": shown(t["filed"]), "timesx": shown(t["without"]) if kind is None else None, "times_kind": kind, "times_wo": unclear,
             "times_why": None if filed is None else "not clear: " + PLAIN.get(filed[11:], filed[11:]) if str(filed).startswith("not clear") else filed,
             "loss_without_other": without == "loss without other income", "other": other}
 

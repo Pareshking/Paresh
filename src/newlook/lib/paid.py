@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
+from src.newlook.lib.book_figures import number
 
 COUNT = ("split", "bonus", "consolidation")
 OFF, TWO, YOUNG, AMOUNT, PRICE = "off", "two", "young", "amount", "price"        # why a year is not counted; the page has the words
@@ -107,4 +108,4 @@ def year(code: str, paid: pd.DataFrame, closes: pd.Series, changes: pd.DataFrame
             extra = sum(r * then(d, (*COUNT, "rights")) for d, r in zip(paid["date"], paid["rupees"]))
             without, up = (float(p.iloc[-1]) / was - 1) * 100, ((float(p.iloc[-1]) + extra) / was - 1) * 100
     n = lambda v, k: None if v is None else round(v, k)  # noqa: E731
-    return [None if why == AMOUNT else n(mine, 4), n(up, 2), n(without, 2), why, n(lump, 4) if abs(lump - mine) > .004 and why != AMOUNT else 0]
+    return [None if why == AMOUNT else n(mine, 4), number(up, 4), number(without, 4), why, n(lump, 4) if abs(lump - mine) > .004 and why != AMOUNT else 0]

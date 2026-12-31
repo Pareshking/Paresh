@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.metrics import drawdown
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.packed import SIGNS
 
 GROUPS_WHOLE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
@@ -67,7 +67,7 @@ def every(close: pd.DataFrame, pe: pd.DataFrame, pb: pd.DataFrame, dy: pd.DataFr
         first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
         moved = [number(change(s, d, day), 6) if d is not None and d >= first else None for d in base.values()]
         high = change(year, year.idxmax(), day) if first <= base[12] and len(year) else None
-        out.append([k, plain_name(names.get(k, k)), KINDS[groups[k]], iso(first), *(number(f[k].get(day), 2) if k in f else None for f in (pe, pb, dy)), number(high, 6), *moved,
+        out.append([k, plain_name(names.get(k, k)), KINDS[groups[k]], iso(first), *(to_show(f[k].get(day)) if k in f else None for f in (pe, pb, dy)), number(high, 6), *moved,
                     iso(year.idxmax()) if high is not None else None])
     return out
 
@@ -331,7 +331,7 @@ def ten_months(close: pd.Series, months: int = 10) -> dict | None:
     deep = lambda x: number(drawdown(x).min() * 100, 0)  # noqa: E731
     late = after.index[after.index.year >= 2013]
     cut = above.index[above.index.year >= 2013]
-    return {"rows": [{"month_end": iso(d), "above": bool(above[d]), "money_rule": number(held[d], 3), "money_stay": number(stay[d], 3)} for d in above.index],
+    return {"rows": [{"month_end": iso(d), "above": bool(above[d]), "money_rule": to_show(held[d], 3), "money_stay": to_show(stay[d], 3)} for d in above.index],
             "months": len(above), "above": int(above.sum()), "of_100": number(above.mean() * 100, 0),
             "next": {"early": [middle_(after[:"2012-12-31"], True), middle_(after[:"2012-12-31"], False)], "late": [middle_(after.loc[late], True), middle_(after.loc[late], False)]},
             "fall": {"rule": deep(held), "stay": deep(stay), "rule_late": deep(held[cut]), "stay_late": deep(stay[cut])}}

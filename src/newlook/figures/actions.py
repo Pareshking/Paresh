@@ -92,9 +92,9 @@ def traded(y: System, px: pd.DataFrame, day: pd.Timestamp) -> dict:
         d, w = before[-1]
         grown = w * (1 + bf._moves(px, w.index, d, day))
         part = grown / (grown.sum() + max(0.0, 1 - w.sum())) * 100
-    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 3), record.because(str(why))] for s, p, why in
+    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 4), record.because(str(why))] for s, p, why in
                                       g.loc[said.str.contains("SELL"), ["Symbol", "Price", "Reason / Signal"]].itertuples(index=False)],
-            "came": [[s, number(p, 2), number(w, 3)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
+            "came": [[s, number(p, 2), number(w, 4)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
 
 
 def since(change: dict, px: pd.DataFrame, market: pd.Series, day: pd.Timestamp) -> dict | None:
@@ -106,7 +106,7 @@ def since(change: dict, px: pd.DataFrame, market: pd.Series, day: pd.Timestamp) 
         return None
     moved = px.loc[days].div(px.loc[a]) - 1
     ix = market.reindex(days).ffill() / market[:a].iloc[-1] - 1
-    return {"days": [[iso(d), number(moved.loc[d, left].mean() * 100, 2), number(moved.loc[d, came].mean() * 100, 2), number(ix[d] * 100, 2)] for d in days],
+    return {"days": [[iso(d), number(moved.loc[d, left].mean() * 100, 4), number(moved.loc[d, came].mean() * 100, 4), number(ix[d] * 100, 4)] for d in days],
             "left": [[s, number(moved[s].iloc[-1] * 100)] for s in left], "came": [[s, number(moved[s].iloc[-1] * 100)] for s in came]}
 
 

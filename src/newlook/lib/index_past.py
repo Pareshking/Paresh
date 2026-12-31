@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.metrics import drawdown
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 
 MONTH = 30.44           # days
 YEAR = 248              # trading days of a year, as the counts of these pages take them
@@ -17,7 +17,7 @@ LONG = 365.25           # days from which a wait for a record is a long one
 
 
 def months_between(a, b) -> float:
-    return round((b - a).days / MONTH, 1)
+    return to_show((b - a).days / MONTH, 1)
 
 
 def thinned(series: pd.Series, daily: int = 260) -> pd.Series:
@@ -39,14 +39,14 @@ def below_record(close: pd.Series) -> list[list]:
     """[day, close, % below the record so far], thinned."""
     s = close.dropna()
     deep = drawdown(s) * 100
-    return [[iso(d), number(s[d]), number(deep[d]) + 0.0] for d in thinned(s).index]
+    return [[iso(d), number(s[d]), to_show(deep[d], 1) + 0.0] for d in thinned(s).index]
 
 
 def waits(close: pd.Series, days: float = LONG) -> list[dict]:
     """Every wait of a year or more between two records: from, to (None while it runs), its length in months, the deepest fall in it."""
     s = close.dropna()
     deep, end = drawdown(s) * 100, s.index[-1]
-    return [{"from": iso(a), "to": iso(b), "months": months_between(a, b or end), "deepest": number(deep[a:b].min()), "on": iso(deep[a:b].idxmin())}
+    return [{"from": iso(a), "to": iso(b), "months": months_between(a, b or end), "deepest": to_show(deep[a:b].min(), 1), "on": iso(deep[a:b].idxmin())}
             for a, b in _records(s) if ((b or end) - a).days >= days]
 
 
@@ -84,7 +84,7 @@ def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
         last = float(g.iloc[-1])
     over = s.index[-1].month == 12 and closes_month(s.index[-1])
     deep = [r for r in (seen if over else seen[:-1]) if r[1] <= -limit]
-    return {"rows": [[y, number(a), number(b)] for y, a, b, _ in seen], "usual": number(np.median([r[1] for r in seen])), "deepest_on": iso(seen[-1][3]),
+    return {"rows": [[y, to_show(a, 1), to_show(b, 1)] for y, a, b, _ in seen], "usual": to_show(np.median([r[1] for r in seen]), 1), "deepest_on": iso(seen[-1][3]),
             "running": not over, "with_a_fall": len(deep), "higher": sum(r[2] > 0 for r in deep)}
 
 
@@ -121,7 +121,7 @@ def years_kept(close: pd.Series, years: int = 10) -> list[list]:
     for k in range(1, years + 1):
         r = ((m.shift(-12 * k) / m - 1) * 100).dropna()
         if len(r):
-            out.append([k, number((r < 0).mean() * 100), number(r.median()), number(r.min()), len(r)])
+            out.append([k, to_show((r < 0).mean() * 100, 1), to_show(r.median(), 1), to_show(r.min(), 1), len(r)])
     return out
 
 
@@ -134,7 +134,7 @@ def by_start(close: pd.Series) -> dict:
     for i in at:
         under = np.flatnonzero(v[i:] < v[i])
         months = months_between(s.index[i], s.index[i + under[-1]]) if len(under) else 0.0
-        rows.append([iso(s.index[i]), number(min(0, (v[i:].min() / v[i] - 1) * 100)) + 0.0, months, number((v[-1] / v[i] - 1) * 100), int(v[-1] < v[i])])
+        rows.append([iso(s.index[i]), to_show(min(0, (v[i:].min() / v[i] - 1) * 100), 1) + 0.0, months, to_show((v[-1] / v[i] - 1) * 100, 1), int(v[-1] < v[i])])
     old = [r for r in rows if pd.Timestamp(r[0]) <= pd.Timestamp(s.index[-1].year - 5, 12, 31)]
     return {"rows": rows[:-1], "usual": None if len(old) < 60 else {
         "worst": number(np.median([r[1] for r in old]), 0), "under_20_pct": number(np.mean([r[1] <= -20 for r in old]) * 100, 0),
@@ -153,7 +153,7 @@ def saving(close: pd.Series, years=(1, 3, 5, 10)) -> dict:
         if len(gain) < 24:
             continue
         now = float(gain.iloc[-1])
-        out[str(y)] = {"now": number(now), "usual": number(gain.median()), "worst": number(gain.min()), "loss_pct": number((gain < 0).mean() * 100, 0),
+        out[str(y)] = {"now": number(now), "usual": to_show(gain.median(), 1), "worst": number(gain.min()), "loss_pct": number((gain < 0).mean() * 100, 0),
                        "less_pct": number((gain < now).mean() * 100, 0), "rows": [[str(p), number(v)] for p, v in gain.items()] if y == 3 else None}
     if "3" in out:
         ends = pd.Series(s.index, index=s.index).groupby(s.index.to_period("M")).last().iloc[-37:-1]
