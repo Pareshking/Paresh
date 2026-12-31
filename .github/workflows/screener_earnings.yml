@@ -97,9 +97,9 @@ jobs:
             $files
 
       # S359 (owner, 31 Dec 2026: "Let's do it also, screener have everything"): each company's yearly accounts, cash, loans and owners, from
-      # the same pages. After the earnings files are in, so that nothing here can hold them back. From 9 January 2027 the first runs also read
-      # every company once (~1,290 pages at ~2.6 s, about an hour; 100 minutes at the most, the next run goes on where it stopped), the
-      # Nifty Total Market first. The first refusal (403, 429, a page that asks for a person) ends it, and it stays ended until a person
+      # the same pages. After the earnings files are in, so that nothing here can hold them back. All 1,538 were read once on 1 January
+      # 2027 and fill the store; from 9 January the next step asks only for those the store lacks (21 whose own page is still to be read, about
+      # two minutes; were the store empty, 70 minutes, 100 at the most, and the next run goes on where it stopped), the Nifty Total Market first. The first refusal (403, 429, a page that asks for a person) ends it, and it stays ended until a person
       # starts this workflow with go_on. Reader: the new stock page, its money, loans and owners.
       - name: Read every company once, from 9 January 2027 (S359)
         env:

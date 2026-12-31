@@ -11,8 +11,8 @@ hold them up. The parser and the store's form: src/loaders/screener_company.py.
 asks for nothing more.
 
 ``every`` is the one read of all companies. It asks for those the store lacks, the Nifty Total Market first, at the job's pace
-(a pause of 1.5 seconds; measured on 31 December 2026: a page takes 1.0 second and 1 company in 20 needs two, so about 55 minutes for
-1,290). It can stop and go on: after ``--minutes`` no page is begun, what was read is saved, and the next run asks for the rest. When
+(a pause of 1.5 seconds; measured on 31 December 2026: a page takes 1.0 second and 1 company in 20 needs two, so about 70 minutes for all
+1,538; that read was done on 1 January 2027 and its pages are kept on R2, so what is left are the few whose accounts stopped on the group's page). It can stop and go on: after ``--minutes`` no page is begun, what was read is saved, and the next run asks for the rest. When
 all are read it asks for nothing: a new listing comes through the quarters' own rule. At the first refusal (HTTP 403 or 429, or a page
 that asks for a person) it ends without a second try and writes that into the state file: no later run goes on until a person says so
 (``--go-on``, the workflow's input `go_on`).
