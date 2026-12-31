@@ -405,7 +405,7 @@ def _parted(g: Ground, s: str) -> list[tuple[pd.Timestamp, float]]:
     return [(pd.Timestamp(d), k or 1.0) for d, kind, k, status in changed(g, s) if kind in ("demerger", "scheme") and status == "ok" and (k is None or k < 1)]
 
 
-def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None) -> list[dict]:
+def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, trade: str | None) -> list[dict]:
     """The years of the picture: those counted from the quarters, before them the company's own yearly accounts, and in each what its lenders took. A
     company whose year does not end in March stands with its own years. The years over twelve months before a large part left the company are
     left out: they are of another company, while the year before it is filed again without that part. So is every one where the accounts are of the whole group and the quarters of the company alone, or the other way round."""
@@ -429,8 +429,8 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None) ->
         have = {r["e"] for r in y}
         older = [r for r in own if r["e"] not in have and (first is None or first == "TTM" or int(r["e"][-4:]) < int(first[-4:]))]
         y = older + y
-    if about["lender"]:
-        return y
+    if trade:
+        return y                    # not asked of it: interest is what its trade costs
     took = {company.name(r["period_end"]): company.lend(r) for _, r in rows[~odd].iterrows()} | ({"TTM": c["lend_now"]} if c["lend_now"] is not None else {})
     return [r | (took.get(r["e"]) or {"lend": None}) for r in y] if any(t and t["lend"] for t in took.values()) else y
 
@@ -648,8 +648,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     held = [x for x in at["lists"] if x["held"]] + out
     q, y, about = quarters_of(g, s)
     c = company.of(g.companies, [s, w["code"]], day)
-    y = _own_years(g, s, y, about, c)
     trade = company.trade(about["own"] or ("a lender" if about["lender"] else None), g.fine.get("NSE_Basic_Industry", {}).get(s))
+    y = _own_years(g, s, y, about, c, trade)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
     e = shares.earned([s], g.quarters, g.end, g.inputs, {s} if sec == "Finance" else set())[s] if q else None
     if e:

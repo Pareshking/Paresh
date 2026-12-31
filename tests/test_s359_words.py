@@ -203,6 +203,20 @@ def test_its_own_years_stand_in_the_measure_of_todays_shares():
     assert [r["e"] for r in got] == [f"Mar {y}" for y in range(2022, 2027)] and got[-1]["eps"] == .5 and got[-1]["x"] == 70
 
 
+def test_the_years_of_the_picture_begin_after_a_part_left_and_the_lenders_part_is_not_asked_of_every_trade(monkeypatch):
+    from src.newlook.figures import stock
+    left = []
+    monkeypatch.setattr(stock, "_parted", lambda g, s: left)
+    about = {"lender": False, "factor": 1.0, "own": None, "end": 3, "group": True}
+    y = [{"e": "Mar 2026", "net": 72}, {"e": "TTM", "net": 80}]
+    c = of(*[year(e) for e in MARCH], twelve())
+    got = stock._own_years(None, "AAA", y, about, c, None)
+    assert [r["e"] for r in got] == ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026", "TTM"] and [r["lend"] for r in got] == [4, 4, 4, 4, 4, 10]
+    assert all(r.get("lend") is None for r in stock._own_years(None, "AAA", y, about, c, "passes"))      # what a broker pays its customers' lenders is its trade
+    left.append((pd.Timestamp("2025-06-01"), .5))
+    assert [r["e"] for r in stock._own_years(None, "AAA", y, about, c, None)] == ["Mar 2025", "Mar 2026", "TTM"]
+
+
 def test_without_a_file_the_page_says_so(tmp_path):
     assert company.read(tmp_path / "none.csv") is None and company.of(None, ["AAA"], DAY) is None
     assert said()[0]["k4"] == "Not here yet" and said(stored=True)[0]["k4"] == "We do not have it"
