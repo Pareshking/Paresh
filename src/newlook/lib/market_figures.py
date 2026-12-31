@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number
 
@@ -213,7 +214,7 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
     lead = years["top50"] - years["nifty500"]
     two = m.iloc[-24:]
     ratio = ((1 + m["top50"] / 100) / (1 + m["nifty500"] / 100)).cumprod()
-    behind = (ratio / ratio.cummax() - 1) * 100
+    behind = drawdown(ratio) * 100
     spells, since = [], None
     for p, v in behind.items():
         if v < -1e-9 and since is None:

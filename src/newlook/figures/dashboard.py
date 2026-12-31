@@ -32,7 +32,7 @@ NOT_HELD = {
     "stuck": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
     "slice": "the number of a company's shares by quarter: about 60 KB for the last six quarter ends; the quarterly Screener job",
 }
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "benchmarks.csv", "breadth_history.csv",
+FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
@@ -51,8 +51,8 @@ def _stamp(path: Path | None) -> tuple:
 
 
 def _stamps() -> tuple:
-    from src.loaders import app_pack
-    return tuple((name, *_stamp(Path(app_pack.resolve(ROOT / "data" / name)))) for name in FILES)
+    from src.loaders import app_pack, benchmark_store
+    return tuple((p.name, *_stamp(Path(app_pack.resolve(p)))) for p in (benchmark_store.FILE, *(ROOT / "data" / name for name in FILES)))
 
 
 def _long_version() -> str:
@@ -225,7 +225,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     q = profits.read()
     quarter = profits.quarter_of(q, day)
     growth = profits.growth(q, quarter)
-    inputs = price_to_profit.site_inputs(day, wide.ffill(limit=10).iloc[-1], wide)     # a share that did not trade on the day: its last close
+    inputs = price_to_profit.site_inputs(day, bf.last_close(wide, day), wide)
     times = price_to_profit.table([s for s in wide.columns if s in full], inputs)
     by_share = price_to_profit.growth_a_share(list(full), inputs)
     for s, v in by_share.items():
@@ -370,7 +370,8 @@ def rebuilt(y: systems.System, market: pd.Series) -> dict | None:
 def since_2021(y: systems.System, market: pd.Series, live: bool) -> dict:
     """How far below its record the index stood at each week's end since the rule on past prices begins, and how far the live list below
     its own high since it is live."""
-    deep = lambda s: (s / s.cummax() - 1) * 100  # noqa: E731
+    from src.engine.metrics import drawdown
+    deep = lambda s: drawdown(s) * 100  # noqa: E731
     worst = lambda s: {"pct": bf.number(s.min()), "date": bf.iso(s.idxmin())}  # noqa: E731
     idx = deep(market)["2021-12-01":]
     own = deep(y.series.equity[bf.live_start(y)[0]:]) if live else pd.Series(dtype=float)
@@ -402,7 +403,7 @@ def _asked_of_the_past(long: pd.DataFrame, m500: pd.DataFrame, m750: pd.DataFram
                           ("jumpy", lambda: studies.jumpy(px, members)), ("how_many", lambda: studies.how_many(px, members, index))):
             out[name] = ask()
         ends = studies.month_ends(px.index)["2009-12":]
-        ends = ends[(ends.index.month == 12) | (index.reindex(px.index).ffill().reindex(ends).pct_change().shift(-1).to_numpy() <= -.05)]
+        ends = ends[(ends.index.month == 12) | (studies.on_days(index, px.index).reindex(ends).pct_change().shift(-1).to_numpy() <= -.05)]
         best = studies._best(snapshots(px, list(ends), membership=h500))
         out.update(bad_months=studies.bad_months(px, members, index, best), best_two=studies.best_two(px, index, best))
         x = past_prices.one_block(long.loc["2020-09-01":, list(m750.columns)])

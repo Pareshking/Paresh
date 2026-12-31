@@ -340,7 +340,7 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off."""
-    from src.core.config import REPO_MCAP_FILE
+    from src.core.config import CRORE, REPO_MCAP_FILE
     from src.loaders import app_pack
 
     caps = pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"]
@@ -349,5 +349,5 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     listed = dict(zip(eq["SYMBOL"], pd.to_datetime(eq["DATE OF LISTING"], format="%d-%b-%Y", errors="coerce")))
     prices = pd.to_numeric(prices, errors="coerce")
     return Inputs(day=pd.Timestamp(day), quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
-                  price=prices, shares_now=caps.reindex(prices.index) / prices / 1e7, sector=kinds,
+                  price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=split_steps(pd.Timestamp(day), root), parted=parted_off(pd.Timestamp(day), closes, root))

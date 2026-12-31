@@ -629,7 +629,7 @@ function usual(v,on){
   put('fear',`${LATER}the fear index (India VIX), what traders pay to insure against swings, and how far it expects the Nifty 50 to move in a month. It needs its closes since July 2010.`);
   put('usualNo',`This describes ${day1} and says nothing about what follows.`);
   const fm=(q,x)=>Math.round(x)+q[7];
-  const line=(q,first)=>{const[t,key,a,u,lw,hi,bad,,,from]=q,at=z=>{const s=(z-lw)/(hi-lw);return Math.max(1,Math.min(99,8+84*(bad?1-s:s))).toFixed(1)},[L,R]=bad?[hi,lw]:[lw,hi],X=at(a),U=at(u);
+  const line=(q,first)=>{const[t,key,a,u,lw,hi,bad,,,from]=q,at=z=>{const s=(z-lw)/(hi-lw);return Math.max(5,Math.min(95,8+84*(bad?1-s:s))).toFixed(1)},[L,R]=bad?[hi,lw]:[lw,hi],X=at(a),U=at(u);
     return `<li><p class="un">${t}<small>since ${MON[+from.slice(5,7)-1].slice(0,3)} ${from.slice(0,4)}</small></p><div class="ut num"><b style="--x:${X}%"><span>${first?(on?day(v.asOf):'today')+' ':''}${f1(key,fm(q,a))}</span></b><i class="dia" style="left:${X}%"></i><i class="tk" style="left:${U}%"></i><em style="--x:${U}%"><span>${first?'usual ':''}${fm(q,u)}</span></em><small class="lo">${fm(q,L)}</small><small class="hi">${fm(q,R)}</small></div></li>`};
   const box=(t,l,r,rows,say)=>`<div class="ug"><h3>${t}</h3><p class="sides" aria-hidden="true"><span>${ico('left')}${l}</span><span>${r}${ico('right')}</span></p><ul class="us" aria-label="${say}">${rows}</ul></div>`,group=(t,a)=>a.length?box(t,'weaker','stronger',a.map((q,i)=>line(q,!i)).join(''),`${t}: ${day1} beside a usual day`):'';
   $('#c-usual').innerHTML=group('Weaker than usual',weak)+group('Stronger than usual',strong)+group('About as usual',rest)

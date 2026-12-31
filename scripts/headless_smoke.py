@@ -266,8 +266,8 @@ def _check_new_look() -> None:
         print(f"New Dashboard: figures of {head['as_of']}, {len(packed) // 1024} KB; shares in each list: {read}")
         if any(not isinstance(n, int) or n < 1 for n in read.values()):
             _fail(f"the new Dashboard lacks a list: {read}")
-        from src.newlook.figures import dashboard
-        if dashboard.kept() is None or not dashboard.kept()[1]:
+        kept = sys.modules["src.newlook.figures.dashboard"].kept()
+        if kept is None or not kept[1]:
             _fail("the new Dashboard's figures are not kept under the data they are of")
         for k, v in page["lists"].items():
             if v["stepv"] and v["use"]["list_month_pct"] is not None and abs(v["stepv"]["total"] - v["use"]["list_month_pct"]) > .15:

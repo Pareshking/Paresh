@@ -16,6 +16,16 @@ YEAR = 252
 FIRST = "2010-01-01"
 
 
+def _kept(prices: pd.DataFrame) -> pd.DataFrame:
+    """A company that left the exchange keeps its last price."""
+    return prices.ffill()
+
+
+def on_days(index: pd.Series, days: pd.DatetimeIndex) -> pd.Series:
+    """The index on the shares' own days."""
+    return index.reindex(days).ffill()
+
+
 def _starts(index: pd.DatetimeIndex, ahead: int = YEAR) -> list[int]:
     """Row numbers of the month ends since 2010 that have `ahead` sessions after them."""
     days = pd.Series(np.arange(len(index)), index=index)[FIRST:]
@@ -25,7 +35,7 @@ def _starts(index: pd.DatetimeIndex, ahead: int = YEAR) -> list[int]:
 
 def _year_after(prices: pd.DataFrame, members: pd.DataFrame, read: pd.DataFrame) -> pd.DataFrame:
     """One row per member and month end since 2010: `read` that day and the share's change over the next 252 sessions."""
-    px, kept, on, m = prices.to_numpy(float), prices.ffill().to_numpy(float), read.to_numpy(float), members.to_numpy(bool)
+    px, kept, on, m = prices.to_numpy(float), _kept(prices).to_numpy(float), read.to_numpy(float), members.to_numpy(bool)
     out = []
     for i in _starts(prices.index):
         ok = m[i] & ~np.isnan(px[i]) & ~np.isnan(on[i])
@@ -38,7 +48,7 @@ def halved(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
     how many halved again within three. Each fall counted once, until the old price is back."""
     n, first = len(prices), prices.index.searchsorted(pd.Timestamp(FIRST))
     px, high = prices.to_numpy(float), prices.rolling(2 * YEAR, min_periods=250).max().to_numpy(float)
-    kept, m, rows = prices.ffill().to_numpy(float), members.to_numpy(bool), []
+    kept, m, rows = _kept(prices).to_numpy(float), members.to_numpy(bool), []
     for j in np.flatnonzero(m.any(axis=0)):
         p, h, k = px[:, j], high[:, j], kept[:, j]
         with np.errstate(invalid="ignore"):
@@ -72,7 +82,7 @@ def beaten_down(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
 
 def swings(prices: pd.DataFrame) -> pd.DataFrame:
     """Each share's daily swings over the last year, as a yearly figure; 200 sessions needed."""
-    return prices.pct_change(fill_method=None).rolling(YEAR, min_periods=200).std() * np.sqrt(YEAR)
+    return prices.pct_change(fill_method=None).rolling(YEAR, min_periods=200).std(ddof=0) * np.sqrt(YEAR)
 
 
 def jumpy(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
@@ -91,7 +101,7 @@ def jumpy(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
 def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, sizes=(1, 5, 10, 20, 50), draws: int = 2000) -> dict:
     """Random members bought with equal money at the start of each year since 2010 and held for a year: how often they trailed the
     index by 10 points or more. The draws are always the same ones."""
-    rng, kept, own = np.random.default_rng(7), prices.ffill().to_numpy(float), index.reindex(prices.index).ffill().to_numpy(float)
+    rng, kept, own = np.random.default_rng(7), _kept(prices).to_numpy(float), on_days(index, prices.index).to_numpy(float)
     out: dict[int, list[float]] = {k: [] for k in sizes}
     for y in range(2010, prices.index[-1].year + 1):
         i = int(prices.index.searchsorted(pd.Timestamp(f"{y}-01-01")))
@@ -140,8 +150,8 @@ def month_ends(index: pd.DatetimeIndex) -> pd.Series:
 def bad_months(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, best: dict, limit: float = -.05) -> dict | None:
     """In the months in which the index fell 5% or more: how many of the 20 strongest shares of the month before fell with it (half of the
     months: at least so many; a quarter of them: at most so many), and how many of any 20 members would have."""
-    ends, kept = month_ends(prices.index), prices.ffill()
-    own, seen = index.reindex(prices.index).ffill(), []
+    ends, kept = month_ends(prices.index), _kept(prices)
+    own, seen = on_days(index, prices.index), []
     for a, b in zip(ends, ends[1:]):
         if a not in best or own[b] / own[a] - 1 > limit:
             continue
@@ -158,8 +168,8 @@ def best_two(prices: pd.DataFrame, index: pd.Series, best: dict) -> dict | None:
     """The 20 strongest shares at a year's end, held through the next year: in how many years they beat the index, and in how many without
     the two that did best."""
     from src.engine.rebalance_calendar import closes_month
-    ends, kept, rows = month_ends(prices.index), prices.ffill(), []
-    own = index.reindex(prices.index).ffill()
+    ends, kept, rows = month_ends(prices.index), _kept(prices), []
+    own = on_days(index, prices.index)
     for y in range(2010, prices.index[-1].year + 1):
         a, b = ends.get(pd.Period(f"{y - 1}-12", "M")), ends.get(pd.Period(f"{y}-12", "M"))
         if a not in best or b is None or (b == prices.index[-1] and not closes_month(b)):
