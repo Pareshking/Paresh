@@ -84,7 +84,7 @@ def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
         last = float(g.iloc[-1])
     over = s.index[-1].month == 12 and closes_month(s.index[-1])
     deep = [r for r in (seen if over else seen[:-1]) if r[1] <= -limit]
-    return {"rows": [[y, to_show(a, 1), to_show(b, 1)] for y, a, b, _ in seen], "usual": to_show(np.median([r[1] for r in seen]), 1), "deepest_on": iso(seen[-1][3]),
+    return {"rows": [[y, to_show(a, 1), to_show(b, 1)] for y, a, b, _ in seen], "usual": to_show(np.median([r[1] for r in (seen if over or len(seen) < 2 else seen[:-1])]), 1), "deepest_on": iso(seen[-1][3]),
             "running": not over, "with_a_fall": len(deep), "higher": sum(r[2] > 0 for r in deep)}
 
 

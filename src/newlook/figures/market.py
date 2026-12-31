@@ -376,6 +376,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     small, large = until(closes.get("nifty_smallcap_100"), day), until(closes.get("nifty_100"), day)
     lead = [s.groupby(s.index.year).last().pct_change().dropna() for s in (small, large)]
     ahead = (lead[0] - lead[1]).dropna() * 100
+    if len(ahead) and not (day.month == 12 and bf.whole_month(day)):
+        ahead = ahead[ahead.index < day.year]           # a year that is not over has no winner yet
     run = longest = 0
     for i, v in enumerate(ahead):
         run = run + 1 if i and (v > 0) == (ahead.iloc[i - 1] > 0) else 1
