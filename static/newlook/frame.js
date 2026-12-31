@@ -30,8 +30,8 @@ const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout
 function parts(name) {
   let p = S.parts.get(name);
   if (!p) {
-    const {files: f, own} = S.set.pages[name];
-    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([own ? '' : S.theme, text(f.js)]).then(([t, js]) => compile(name, own ? `export default (FIGURES,{${OWN}},FAULT)=>{\n${js}\nreturn typeof QUEUE==='undefined'?null:QUEUE}` : `export default (FIGURES,{${OWN}},FAULT)=>{\n${t}\nQUEUE.guard(()=>{\n${js}\n},FAULT);return QUEUE}`))]).then(([html, css, run]) => ({html, css, run}));
+    const {files: f} = S.set.pages[name];
+    p = Promise.all([text(f.html), f.css && text(f.css), Promise.all([S.theme, text(f.js)]).then(([t, js]) => compile(name, `export default (FIGURES,{${OWN}},FAULT)=>{\n${t}\nQUEUE.guard(()=>{\n${js}\n},FAULT);return QUEUE}`))]).then(([html, css, run]) => ({html, css, run}));
     p.catch(() => S.parts.delete(name));
     S.parts.set(name, p);
   }

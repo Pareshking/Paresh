@@ -73,21 +73,18 @@ def _figures_out(js: str) -> tuple[str, dict]:
 
 
 def cut(drawing: str, theme_css: str, theme_js: str) -> dict:
-    """A drawn page (one file, no network) as its parts: html, css, js, figures, and whether it brings the theme's script."""
+    """A drawn page (one file, no network) as its parts: html, css, js, figures. Every page stands on the theme's two files (S354)."""
     css = re.search(r"<style[^>]*>(.*?)</style>", drawing, re.S)[1]
     end_css = theme_css.rstrip()[-80:]
-    own = end_css not in css
-    if not own:
-        css = css.split(end_css, 1)[1]
-    else:   # the Dashboard as drawn: its own copy of the theme, with the letters built in; the site's file has them
-        css = re.sub(r"@font-face\{[^}]*\}", "", css)
+    if end_css not in css:
+        raise SystemExit("the drawing holds another theme.css than the one taken: draw it again with this theme first")
+    css = css.split(end_css, 1)[1]
     scripts = re.findall(r"<script([^>]*)>(.*?)</script>", drawing, re.S)
     js = re.sub(r"^\(\(\)=>\{\s*'use strict';\n?|\}\)\(\);\s*$", "", scripts[-1][1].strip())
-    if not own:
-        head = theme_js.strip()
-        if head not in js:
-            raise SystemExit("the drawing holds another theme.js than the one taken: draw it again with this theme first")
-        js = js.replace(head, "", 1)
+    head = theme_js.strip()
+    if head not in js:
+        raise SystemExit("the drawing holds another theme.js than the one taken: draw it again with this theme first")
+    js = js.replace(head, "", 1)
     figures = {}
     for attrs, text in scripts[:-1]:
         if "application/json" in attrs:
@@ -101,7 +98,7 @@ def cut(drawing: str, theme_css: str, theme_js: str) -> dict:
     html = html.replace('<aside id="pv"', '<aside hidden id="pv"')
     cls = re.search(r'class="([^"]*)"', body[1])
     return {"html": f'<div data-body="{cls[1] if cls else ""}" hidden></div>\n{site_links(html).strip()}\n',
-            "css": css.strip() + "\n", "js": js.strip() + "\n", "figures": figures | tables, "own_theme": own}
+            "css": css.strip() + "\n", "js": js.strip() + "\n", "figures": figures | tables}
 
 
 def take_page(name: str, drawing: Path, app: Path, theme: Path) -> dict:
@@ -113,8 +110,6 @@ def take_page(name: str, drawing: Path, app: Path, theme: Path) -> dict:
         (out / f"page.{kind}").write_text(parts[kind], encoding="utf-8")
     told = {"title": name.capitalize(), "what": "Reading the closing prices.",
             "sorry": f"The figures of {name.capitalize()} could not be read just now, so none are shown.", "asks": []}
-    if parts["own_theme"]:
-        told["own_theme"] = True
     if not (out / "page.json").exists():
         (out / "page.json").write_text(json.dumps(told, indent=2) + "\n", encoding="utf-8")
     return parts["figures"]

@@ -73,7 +73,7 @@ Others used the machine meanwhile; single visits took up to 1.5 s. It uses the s
 | Code changes a year | about ten | 36 | counted from the exchange's list |
 
 ## Changed in shared files
-- Frame: a page's rows are fetched share by share; it takes the theme's queue, and the mark `newlook-whole` says when the last picture is drawn (`newlook_check.mjs` waits for it). No page has `own_theme` any more; the option is left for `newlook_from_drawing.py`. `names.py`: "Limited." goes with its point.
+- Frame: a page's rows are fetched share by share; it takes the theme's queue, and the mark `newlook-whole` says when the last picture is drawn (`newlook_check.mjs` waits for it). No page has `own_theme` any more, and since S354 the option is gone too. `names.py`: "Limited." goes with its point.
 - `config_view.sync_time_ist` is public now. Smoke test and the list of reviewed fills name the three pages.
 
 ## Needed in shared files

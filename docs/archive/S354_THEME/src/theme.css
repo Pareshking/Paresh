@@ -78,7 +78,7 @@
   --f-hero:clamp(2.4rem,3.7vw,3.4rem);  /* the one figure the page is about */
   --f-h1:clamp(2.9rem,5.2vw,5.6rem);    /* the headline */
   /* between two steps: kept only because no pixel of the first page may change. No new page uses one */
-  --fx-145:.9063rem;--fx-165:1.0313rem;--fx-175:1.0938rem;--fx-180:1.125rem;--fx-220:1.375rem;--fx-304:1.9rem;--fx-320:2rem;--fx-336:2.1rem;--fx-360:2.25rem;--fx-live:clamp(1.5rem,2vw,1.75rem);
+  --fx-145:.9063rem;--fx-165:1.0313rem;--fx-175:1.0938rem;--fx-180:1.125rem;--fx-220:1.375rem;--fx-264:1.65rem;--fx-304:1.9rem;--fx-320:2rem;--fx-336:2.1rem;--fx-360:2.25rem;--fx-376:2.35rem;--fx-live:clamp(1.5rem,2vw,1.75rem);
   /* words inside a picture, in px because the picture is drawn in px: words, names, figures; a figure as large as a heading */
   --pic-word:14px;--pic-name:15px;--pic-fig:16px;--pic-big:24px;--picx-17:17px;--picx-18:18px;--picx-19:19px;--picx-20:20px;
   /* weights: text, a quiet name, a name, strong and h3, h2, the large headings and figures, h1, the tab one stands on */

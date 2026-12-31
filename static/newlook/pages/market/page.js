@@ -42,7 +42,7 @@ const sn=(v,p=1)=>v==null?NA:(v>0?'+':'')+nf(v,p);
 /* rupees: lakh crore from one lakh crore up */
 const rs=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)>=99999?(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr':Math.round(Math.abs(v)).toLocaleString('en-IN')+'\u00a0Cr');
 const lk=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr';
-const nm='style="font-size:15px;font-weight:600;fill:var(--ink)"',col=c=>`style="font-size:15px;font-weight:600;fill:${TC[c]}"`,big=c=>`style="fill:${TC[c]}"`;
+const nm='style="font-size:var(--pic-name);font-weight:600;fill:var(--ink)"',col=c=>`style="font-size:var(--pic-name);font-weight:600;fill:${TC[c]}"`,big=c=>`style="fill:${TC[c]}"`;
 const apart=(a,d)=>{a.sort((p,q)=>p.y-q.y);for(let k=0;k<40;k++)for(let i=1;i<a.length;i++){const o=d-(a[i].y-a[i-1].y);if(o>0){a[i-1].y-=o/2;a[i].y+=o/2}}return a};
 /* the pieces of a dated line, broken where there is no figure */
 const pieces=(R,k,x,y)=>{const out=[];let c=[];R.forEach((r,i)=>{if(r[k]==null){if(c.length>1)out.push(c);c=[]}else c.push([x(i),y(r[k])])});if(c.length>1)out.push(c);return out};
@@ -75,7 +75,7 @@ function cols(id,o){
       o.ticks.forEach(q=>{const c=q===0?'base':'grid';s+=sm?H(0,w,y(q),c)+(ax?T(g,y(q)-4,o.tf(q),'ax num'):''):H(l,w-r,y(q),c)+(ax?T(l-8,y(q)+5,o.tf(q),'ax num','end'):'')});
       R.forEach((q,i)=>{o.s.forEach((z,k)=>{const v=q[z.k];if(v==null)return;const X=o.lap?x(i)-bw/2:x(i)-(bw*K+(K-1)*2)/2+k*(bw+2),Y=Math.min(y(0),y(v)),hh=Math.max(1.5,Math.abs(y(v)-y(0))),cl=z.of?z.of(q,i):z.c;
           s+=`<rect class="mark" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(.8,bw).toFixed(1)}" height="${hh.toFixed(1)}" rx="${bw>6?2:0}" style="fill:${C[cl]}"/>`;
-          if(z.lab&&(!z.only||z.only(q,i,sm)))s+=T(X+bw/2,v<0||o.down?Y+hh+16:Y-6,z.lab(v),'v num','middle',`style="font-size:15px;fill:${TC[cl]}"`)});
+          if(z.lab&&(!z.only||z.only(q,i,sm)))s+=T(X+bw/2,v<0||o.down?Y+hh+16:Y-6,z.lab(v),'v num','middle',`style="font-size:var(--pic-name);fill:${TC[cl]}"`)});
         const L=o.x(q,i,sm);if(L)s+=(Array.isArray(L)?L:[L]).map((e,j)=>T(x(i),h-b+20+j*17,e,'ax n num','middle')).join('')});
       s+=o.front?o.front(x,y,{w,h,t,b,l,r,sm,g,cw}):'';
       return{h,svg:s+'<g class="cur"></g>',top:0,bot:h,pts:R.map((q,i)=>[x(i),h/2]),cur:i=>`<rect x="${(x(i)-cw/2+.5).toFixed(1)}" y="${t-4}" width="${(cw-1).toFixed(1)}" height="${h-t-b+8}" rx="2" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`}}});
@@ -174,9 +174,9 @@ function wait(){
       if(!sm)up+=ax(-10,t-5,'0%','end');
       W.forEach(v=>{const now=v===LAST,long=v[2]>50&&!now,a=x(tm(v[0]))+1,e=x(isOpen(v)?t1:tm(v[1]))-1,c=(a+e)/2,C0=Math.max(c,sm?42:0),Y=t-(sm?8:11),m=Math.round(v[2]),k=now?5:long?3:1.5;
         up+=`<rect x="${a.toFixed(1)}" y="${(Y-k/2).toFixed(1)}" width="${(e-a).toFixed(1)}" height="${k}" style="fill:var(--${now||long?'mkt':'ink2'})"/>`;
-        if(long)up+=T(C0,Y-(sm?26:41),'from '+v[0].slice(0,4),'n','middle')+(sm?bold(C0,Y-9,m+' months','middle'):T(C0,Y-14,m+' months','num','middle',`style="font-size:24px;font-weight:600;fill:var(--ink)"`));
-        else if(now)up+=sm?T(w-r,Y-28,m+(isOpen(v)?' so far':' months'),'num','end',`style="font-size:24px;font-weight:var(--w-big);fill:var(--mkt-t)"`):T(e+1,Y-(w<1200?38:14),m+' months'+(isOpen(v)?' so far':''),'num','end',`style="font-size:24px;font-weight:var(--w-big);fill:var(--mkt-t)"`);
-        else up+=T(c,Y-(sm?9:14),m,'n num','middle',`style="font-size:${sm?15:16}px;font-weight:600"`)});
+        if(long)up+=T(C0,Y-(sm?26:41),'from '+v[0].slice(0,4),'n','middle')+(sm?bold(C0,Y-9,m+' months','middle'):T(C0,Y-14,m+' months','num','middle',`style="font-size:var(--pic-big);font-weight:600;fill:var(--ink)"`));
+        else if(now)up+=sm?T(w-r,Y-28,m+(isOpen(v)?' so far':' months'),'num','end',`style="font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--mkt-t)"`):T(e+1,Y-(w<1200?38:14),m+' months'+(isOpen(v)?' so far':''),'num','end',`style="font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--mkt-t)"`);
+        else up+=T(c,Y-(sm?9:14),m,'n num','middle',`style="font-size:var(${sm?'--pic-name':'--pic-fig'});font-weight:600"`)});
       return{h,svg:up+`<g class="night">${dn}${tip(...P.at(-1),'var(--ink)')}${CUR}${say}</g>`,top:0,bot:h,pts:P.map(p=>[p[0],h/2]),cur:i=>VL(P[i][0],y(0),h-b,'stroke:var(--ink);stroke-width:1.5')+tip(P[i][0],P[i][1],'var(--ink)')}}});
   note('c-wait',R.late);
   /* the dark ground: from the line down, under the picture, its line and its table, to both edges of the window */
@@ -247,13 +247,13 @@ function sizes(){
   safe('c-size2',()=>{const cell=(z,p)=>{const r=D.sizes.against.find(q=>q[0]===z),i=PER.indexOf(p);return[z,p,r?.[5+i]??null,r?.[1+i]??null]},N=SZ.flatMap(z=>PER.map(p=>cell(z,p))),read=i=>({h:N[i][0]+', '+N[i][1],r:[[MK,p1(N[i][3])+' points','against the market','sq'],[null,sg(N[i][2]),'its index']]});
   frame($('#c-size2'),{n:20,near:true,read:'Read sizes and stretches of time one by one',rest:read(1),tip:read,label:'Each size against the whole market, in points: '+SZ.map(z=>z+' '+PER.map(p=>p1(cell(z,p)[3])).join(', ')).join('; ')+'.',cap:'points ahead of the Nifty Total Market (750 companies) or behind it, to '+longDay(END)+'. <span class="wide">3 months: from '+longDay(D.windows[3].since)+'.</span>',
     draw(w,g){const L=g+124,cw=(w-g-L)/4,k=(cw/2-3)/12,h=t+rh*5+4;let s='';PER.forEach((p,j)=>s+=T(L+cw*(j+.5),20,p.replace(/ months?/,''),'ax n','middle')+VL(L+cw*(j+.5),t,h-4,'stroke:var(--ink2);stroke-width:1.25'));s+=T(g,20,'months back')+H(g,w-g,t);
-      SZ.forEach((z,i)=>{const y=t+rh*i;s+=bold(g,y+rh/2+5,z,'start','var(--ink)','font-size:15px')+H(g,w-g,y+rh);PER.forEach((p,j)=>{const v=cell(z,p)[3],X0=L+cw*(j+.5);if(v==null){s+=T(X0,y+22,NA,'n num','middle');return}s+=box(Math.min(X0,X0+v*k),y+29,Math.max(1.5,Math.abs(v*k)),12,`fill:${MK}`)+T(X0,y+22,p1(v),'n num','middle',`style="font-size:15px;font-weight:600;${HALO(5)}"`)})});
+      SZ.forEach((z,i)=>{const y=t+rh*i;s+=bold(g,y+rh/2+5,z,'start','var(--ink)','font-size:var(--pic-name)')+H(g,w-g,y+rh);PER.forEach((p,j)=>{const v=cell(z,p)[3],X0=L+cw*(j+.5);if(v==null){s+=T(X0,y+22,NA,'n num','middle');return}s+=box(Math.min(X0,X0+v*k),y+29,Math.max(1.5,Math.abs(v*k)),12,`fill:${MK}`)+T(X0,y+22,p1(v),'n num','middle',`style="font-size:var(--pic-name);font-weight:600;${HALO(5)}"`)})});
       return{h,svg:s+CUR,pts:N.map((q,i)=>[L+cw*(i%4+.5),t+rh*(Math.floor(i/4)+.5)]),top:0,bot:h,cur:i=>rim(L+cw*(i%4)+1,t+rh*Math.floor(i/4)+2,cw-2,rh-4)}}})});
   safe('c-size3',()=>{const old=0,C3=S('N','by_size'),Dy=S('N','size_days'),nowIs='now',onIs='now',then=day(Dy[1]),then1=longDay(Dy[1]);
   const read3=i=>({h:C3[i][0],r:[[MK,C3[i][1]+' of 100',old?'on '+nowIs:nowIs,'dia'],[MK,String(C3[i][2]),'on '+then,'dia hol'],[null,String(C3[i][4]),'usual']]});
   frame($('#c-size3'),{n:5,near:true,read:'Read the five sizes one by one',rest:read3(0),tip:read3,label:'Of 100 companies, above their own 200-day average, '+onIs+' and on '+then1+': '+C3.map(r=>`${r[0]} ${r[1]}, was ${r[2]}`).join('; ')+'.',cap:'filled: '+(old?nowIs:'now')+'. Open: '+then1+'. Upright line: usual since the end of 2009 (Nifty 50, Next 50), 2016 (middle-sized, small), 2021 (micro). Grey: 8 days in 10. <span class="wide">The micro list holds no deep fall.</span>',
     draw(w,g){const L=g+130,Rr=w-g-78,x=v=>L+v/100*(Rr-L),h=t+rh*5+4;let s=(old?T(w-g-48,20,nowIs,'n','end')+T(w-g,20,then,'','end'):T(w-g-44,20,'now','n','end')+T(w-g,20,'then','','end'))+ax(L,20,'0','middle')+(Rr-L>110?ax(x(50),20,'50','middle'):'')+(old?'':ax(Rr-(w<560?0:4),20,'100','end'))+H(g,w-g,t);
-      C3.forEach((r,i)=>{const y=t+rh*(i+.5);s+=bold(g,y+5,r[0],'start','var(--ink)','font-size:15px')+H(g,w-g,y+rh/2)+H(L,Rr,y,'base')+`<rect x="${x(r[5]).toFixed(1)}" y="${y-7}" width="${Math.max(0,x(r[6])-x(r[5])).toFixed(1)}" height="14" rx="2" style="fill:color-mix(in srgb,var(--ink2) 34%,var(--bg))"/>`+VL(x(r[4]),y-10,y+10,'stroke:var(--ink);stroke-width:2.5')+dia(x(r[2]),y,6.5,1)+dia(x(r[1]),y)+T(w-g-44,y+5,r[1],'v num','end')+T(w-g,y+5,r[2],'n num','end')});
+      C3.forEach((r,i)=>{const y=t+rh*(i+.5);s+=bold(g,y+5,r[0],'start','var(--ink)','font-size:var(--pic-name)')+H(g,w-g,y+rh/2)+H(L,Rr,y,'base')+`<rect x="${x(r[5]).toFixed(1)}" y="${y-7}" width="${Math.max(0,x(r[6])-x(r[5])).toFixed(1)}" height="14" rx="2" style="fill:color-mix(in srgb,var(--ink2) 34%,var(--bg))"/>`+VL(x(r[4]),y-10,y+10,'stroke:var(--ink);stroke-width:2.5')+dia(x(r[2]),y,6.5,1)+dia(x(r[1]),y)+T(w-g-44,y+5,r[1],'v num','end')+T(w-g,y+5,r[2],'n num','end')});
       return{h,svg:s+CUR,pts:C3.map((r,i)=>[w/2,t+rh*(i+.5)]),top:0,bot:h,cur:i=>rim(Math.max(1,g-6),t+rh*i+2,w-2*Math.max(1,g-6),rh-4)}}});sizeHead(C3)});
   safe('c-against',()=>{const A=held('M29','twelve_months',[1,2,3,4]),Y=A.filter(r=>r.slice(1).every(v=>v!=null));Y.late=A.late;hang('c-against',{beside:1,rows:Y,lo:-10,hi:26,hp:96,hs:84,ticks:[0,20],p:[1,2,3,4].map(k=>({k,c:'m',t:['','Nifty 50','150 middle-sized','250 small','250 micro'][k],rn:['','Nifty 50','150 middle-sized','250 small','250 micro'][k],now:sg(Y.at(-1)[k])+' now'})),label:'Four sizes against the whole market over 12 months',how:'0% is level with the Nifty Total Market on '+full(Y[0][0])+'. Above the line: ahead of it since.'})});
   safe('c-ind',()=>{const I=S('N','industries'),NAMES={},shortn=q=>NAMES[q]||q;
@@ -278,7 +278,7 @@ function sixRows(){
       R.forEach(([n,r,why],i)=>{const y0=top(i),Y=y0+mid,ny=sm?y0+18:Y+5;
         if(!r){s+=T(g,ny,n,'','start',hl)+T(x(0)+8+why.length*6.6>w-g?g:x(0)+8,Y+5,why,'','start',hl);return}
         const a=x(r[3]),b=x(r[5]),m=x(r[4]),cut=r[5]>HI;
-        s+=bold(g,ny,n,'start',IN,'font-size:15px;'+HL)+`<text x="${w-g}" y="${ny}" class="num n" text-anchor="end" ${hl}><tspan style="font-weight:600">${r[6]} of 100</tspan> rose</text>`;
+        s+=bold(g,ny,n,'start',IN,'font-size:var(--pic-name);'+HL)+`<text x="${w-g}" y="${ny}" class="num n" text-anchor="end" ${hl}><tspan style="font-weight:600">${r[6]} of 100</tspan> rose</text>`;
         s+=`<path d="M${a.toFixed(1)} ${Y}H${b.toFixed(1)}${cut?`M${(b-7).toFixed(1)} ${Y-6}L${b.toFixed(1)} ${Y}L${(b-7).toFixed(1)} ${Y+6}`:''}" style="fill:none;stroke:${ML};stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/>`;
         if(cut)s+=T(b,Y-9,sg(r[5],0),'num','end',hl);
         if(r[7]!=null)s+=VL(x(r[7]),Y-10,Y+10,`stroke:${MK};stroke-width:3.5`);s+=dot(m,Y,IN,sm?6:6.5);
@@ -294,7 +294,7 @@ function yearBars(){
       s+=`<rect x="${(x(on)-cw/2).toFixed(1)}" y="${t-6}" width="${cw.toFixed(1)}" height="${h-b-t+8}" rx="3" style="fill:color-mix(in srgb,var(--ink) 11%,transparent)"/>`+H(sm?0:L,sm?w:E,y(0),'base');
       s+=sm?ax(g,y(0)-9,'better')+ax(g,y(-14)+4,'worse'):T(g,y(0)-11,'smaller did better')+T(g,y(0)+21,'smaller did worse');
       PAIR.forEach((p,i)=>{const v=p[3],Y=Math.min(y(0),y(v)),hh=Math.max(2,Math.abs(y(v)-y(0))),X=x(i)-bw/2;s+=p[0]===OPENYEAR?`<rect x="${(X+.75).toFixed(1)}" y="${Y.toFixed(1)}" width="${(bw-1.5).toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" style="fill:url(#hatY);stroke:${MK};stroke-width:1.5"/>`:`<rect class="mark" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2"/>`;
-        if(i===on)s+=T(Math.max(L+12,Math.min(E-12,x(i))),v<0?Y+hh+17:Y-7,sn(v),'v num','middle',`style="font-size:15px;${HL}"`)});
+        if(i===on)s+=T(Math.max(L+12,Math.min(E-12,x(i))),v<0?Y+hh+17:Y-7,sn(v),'v num','middle',`style="font-size:var(--pic-name);${HL}"`)});
       const pw=44,px=Math.max(L-8+pw/2,Math.min(E+8-pw/2,x(on)));PAIR.forEach((p,i)=>{if(i%2)return;const l=full?String(p[0]):'\u2019'+String(p[0]).slice(2),lx=Math.max(L+(full?8:2),x(i));if(Math.abs(lx-px)<pw/2+(full?17:10))return;s+=ax(lx,h-9,l,'middle')});
       s+=`<rect x="${(px-pw/2).toFixed(1)}" y="${h-26}" width="${pw}" height="24" rx="12" style="fill:var(--ink)"/>`+T(px,h-9,yr,'num ax','middle','style="font-weight:600;fill:var(--bg)"');
       return{h,svg:s+CUR,top:0,bot:h,pts:PAIR.map((p,i)=>[x(i),h/2]),cur:i=>rim(x(i)-cw/2+.5,t-6,cw-1,h-b-t+8)}}};
