@@ -1,0 +1,378 @@
+"""S388: the frame of the new look. With the switch off nothing of it is imported; the owner alone sees it in between; a
+page without figures says so in its own words and never shows a traceback."""
+from __future__ import annotations
+
+import ast
+import gzip
+import json
+import logging
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.core import new_look
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = ROOT / "static" / "newlook"
+KEY = "a-key-of-this-test-only"
+NODE = shutil.which("node")
+
+
+@pytest.fixture(autouse=True)
+def _clean(monkeypatch):
+    monkeypatch.delenv(new_look.NAME, raising=False)
+    monkeypatch.setattr(sys, new_look._SAID, None, raising=False)
+    monkeypatch.setattr(new_look, "_secret", lambda name: "")
+
+
+@pytest.fixture
+def log():
+    """The project's log, which does not pass its lines on to pytest's own."""
+    lines: list[str] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record):
+            lines.append(self.format(record))
+
+    keep = Keep()
+    logging.getLogger("nse_momentum").addHandler(keep)
+    yield lines
+    logging.getLogger("nse_momentum").removeHandler(keep)
+
+
+# ── 1. The switch ────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("value, where", [
+    (None, "off"), ("", "off"), ("off", "off"), ("On", "on"), (" owner ", "owner"), ("1", "off"), ("true", "off"), ("onn", "off")])
+def test_the_switch_has_three_positions_and_is_off_when_odd(monkeypatch, value, where):
+    if value is not None:
+        monkeypatch.setenv(new_look.NAME, value)
+    assert new_look.position() == where
+
+
+def test_the_secret_goes_before_the_environment(monkeypatch):
+    monkeypatch.setenv(new_look.NAME, "on")
+    monkeypatch.setattr(new_look, "_secret", lambda name: "off" if name == new_look.NAME else "")
+    assert new_look.position() == "off"
+
+
+def test_one_line_in_the_log_says_where_it_stands(monkeypatch, log):
+    for _ in range(3):
+        assert new_look.begin(lambda: True) is None
+    assert [x for x in log if "new look" in x] == ["The new look is off: today's pages for everybody."]
+
+
+def _imports(path: Path) -> set[str]:
+    out: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            out |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            out |= {node.module} | {f"{node.module}.{a.name}" for a in node.names}
+    return out
+
+
+def test_no_page_no_job_and_not_app_py_imports_the_new_look():
+    """Read from the files: only src/newlook itself does, and src/core/new_look.py by name, after the switch."""
+    own = ROOT / "src" / "newlook"
+    files = [ROOT / "app.py", *(p for d in ("src", "r2", "scripts") for p in (ROOT / d).rglob("*.py"))]
+    assert len(files) > 100
+    for path in files:
+        if own in path.parents:
+            continue
+        assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
+        if "src.newlook" in path.read_text(encoding="utf-8"):
+            assert path == ROOT / "src" / "core" / "new_look.py", f"{path} names src.newlook"
+    for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
+        assert "newlook" not in flow.read_text(encoding="utf-8"), flow
+
+
+def test_with_the_switch_off_nothing_of_it_is_loaded():
+    """Seen in sys.modules: everything app.py imports is loaded, the door is asked, and src.newlook is not there."""
+    code = """
+import ast, importlib, os, sys
+os.environ.pop("NEW_LOOK", None)
+for node in ast.walk(ast.parse(open("app.py", encoding="utf-8").read())):
+    if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] in ("src", "r2"):
+        importlib.import_module(node.module)
+        for a in node.names:
+            try: importlib.import_module(f"{node.module}.{a.name}")
+            except ModuleNotFoundError: pass
+from src.core import new_look
+assert new_look.begin(lambda: True) is None
+os.environ["NEW_LOOK"] = "owner"
+assert new_look.begin(lambda: False) is None
+print(sorted(m for m in sys.modules if m.startswith("src.newlook")), len([m for m in sys.modules if m.startswith("src.ui.views")]))
+"""
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr[-800:]
+    loaded, views = done.stdout.strip().splitlines()[-1].rsplit(" ", 1)
+    assert loaded == "[]" and int(views) > 10
+
+
+# ── 2. Who sees it ───────────────────────────────────────────────────────────
+@pytest.fixture
+def door(monkeypatch):
+    """The door with a stand-in behind it; says what the frame was given."""
+    given = []
+
+    class Frame:
+        @staticmethod
+        def begin(mark):
+            given.append(mark)
+            return "the new page"
+
+    monkeypatch.setattr(new_look.importlib, "import_module", lambda name: Frame)
+    return given
+
+
+def test_on_shows_it_to_everybody(monkeypatch, door):
+    monkeypatch.setenv(new_look.NAME, "on")
+    assert new_look.begin(lambda: pytest.fail("nobody is asked who he is")) == "the new page"
+    assert door == [""]
+
+
+def test_owner_shows_it_to_the_owner_only_and_writes_no_key(monkeypatch, door, log):
+    monkeypatch.setenv(new_look.NAME, "owner")
+    monkeypatch.setattr(new_look, "_secret", lambda name: KEY if name == "OWNER_KEY" else "")
+    assert new_look.begin(lambda: False) is None
+    assert new_look.begin(lambda: True) == "the new page"
+    mark = door[0]
+    assert re.fullmatch(r"[0-9a-f]{64}", mark) and KEY not in mark      # the browser keeps this, not the key
+    assert not any(KEY in x or mark in x for x in log)
+
+
+def test_the_owner_is_known_again_after_a_reload(monkeypatch, door):
+    monkeypatch.setenv(new_look.NAME, "owner")
+    monkeypatch.setattr(new_look, "_secret", lambda name: KEY if name == "OWNER_KEY" else "")
+    kept = {new_look.COOKIE: new_look.owner_mark()}
+    monkeypatch.setattr(type(new_look.st.context), "cookies", property(lambda self: kept))
+    assert new_look.begin(lambda: False) == "the new page"
+    kept[new_look.COOKIE] = "0" * 64
+    assert new_look.begin(lambda: False) is None
+    monkeypatch.setattr(new_look, "_secret", lambda name: "")           # no key set: nobody is the owner
+    kept[new_look.COOKIE] = ""
+    assert new_look.begin(lambda: False) is None
+
+
+def test_a_fault_in_the_frame_shows_todays_page(monkeypatch, log):
+    monkeypatch.setenv(new_look.NAME, "on")
+    monkeypatch.setattr(new_look.importlib, "import_module", lambda name: 1 / 0)
+    assert new_look.begin(lambda: False) is None
+    assert any("today's page is shown" in x for x in log)
+
+
+# ── 3. Pages and addresses ───────────────────────────────────────────────────
+@pytest.fixture
+def frame(monkeypatch, tmp_path):
+    """The frame with one page, `market`, and what it sends caught."""
+    from src.newlook import frame, pages
+
+    folder = tmp_path / "newlook" / "pages" / "market"
+    folder.mkdir(parents=True)
+    (folder / "page.json").write_text(json.dumps({"title": "Market", "what": "Reading.", "sorry": "No prices today."}))
+    for kind in ("html", "css", "js"):
+        (folder / f"page.{kind}").write_text(kind)
+    for f in ("frame.js", "frame.css", "theme.js", "theme.css"):
+        (tmp_path / "newlook" / f).write_text(f)
+    monkeypatch.setattr(pages, "STATIC", tmp_path / "newlook")
+    monkeypatch.setattr(frame, "_GOOD", {})
+    sent = []
+    monkeypatch.setattr(frame, "_send", lambda kind, data: sent.append((kind, data)))
+    monkeypatch.setattr(frame.st, "session_state", {})
+    monkeypatch.setattr(frame.st, "query_params", _Query())
+    monkeypatch.setattr(pages, "asked", lambda: "market")
+    frame.sent = sent
+    return frame
+
+
+class _Query(dict):
+    def to_dict(self):
+        return dict(self)
+
+
+def _told(data: bytes) -> tuple[dict, dict | None]:
+    head, packed = data.split(b"\n", 1)
+    return json.loads(head), json.loads(gzip.decompress(packed)) if packed else None
+
+
+def test_every_page_folder_is_whole():
+    from src.newlook import pages
+
+    for name, page in pages.built().items():
+        assert name in pages.MENU + ("stock",) and page.title and page.sorry
+        assert all(pages.files(page)[k] for k in ("html", "css", "js")), name
+        assert (ROOT / "src" / "newlook" / "figures" / f"{name}.py").exists(), name
+        assert not (STATIC / "pages" / name / "figures.json").exists(), f"{name}: the drawing's figures are not for the site"
+
+
+@pytest.mark.parametrize("path, query, page", [
+    ("", {}, "dashboard"), ("market", {}, "market"), ("breadth", {}, "market"), ("track-record", {}, "portfolio"),
+    ("screener", {"stock": "ITC"}, "stock"), ("stock", {"stock": "ITC"}, "stock"), ("", {"stock": "ITC"}, "stock"),
+    ("configuration", {}, "configuration")])
+def test_which_page_an_address_means(path, query, page):
+    from src.newlook import pages
+
+    assert pages.named(path, query) == page
+
+
+def test_every_moved_address_of_app_py_has_its_new_page():
+    from src.newlook import pages
+
+    tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
+    said = {t.id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+            for t in n.targets if getattr(t, "id", "") in ("_MOVED", "_MOVED_TO")}
+    for path in said["_MOVED"]:
+        if path != "stock":
+            assert pages.named(path, {}) == said["_MOVED_TO"].get(path, "Actions").lower(), path
+
+
+def test_a_page_not_built_and_one_asked_for_in_todays_form_stay_todays(frame, monkeypatch):
+    frame.st.query_params["look"] = "today"
+    assert frame.begin() is None and not frame.sent
+    frame.st.query_params.clear()
+    monkeypatch.setattr(frame.pages, "asked", lambda: "sectors")
+    assert frame.begin() is None and not frame.sent
+
+
+def test_the_frame_is_sent_first_and_starts_afresh_after_todays_page(frame):
+    assert frame.begin("the mark").page.name == "market"
+    kind, data = frame.sent[0]
+    assert kind == "frame" and data["page"] == "market" and data["afresh"] is False and data["keep"]["mark"] == "the mark"
+    assert list(data["pages"]) == ["market"] and [m[0] for m in data["menu"]] == list(frame.pages.MENU)
+    frame.st.query_params["look"] = "today"
+    frame.begin()
+    frame.st.query_params.clear()
+    frame.begin()
+    assert frame.sent[1][1]["afresh"] is True
+    frame.begin()       # the next run is the same as the first again: nothing for the browser to do
+    assert frame.sent[2][1] == {**data, "keep": None}
+
+
+# ── 4. The figures ───────────────────────────────────────────────────────────
+def test_the_same_figures_are_the_same_bytes(frame):
+    frame.mount("market", {"a": 1.5, "as_of": "2026-12-24"})
+    frame.mount("market", {"a": 1.5, "as_of": "2026-12-24"})
+    frame.mount("market", {"a": 1.6, "as_of": "2026-12-24"})
+    one, two, other = (d for _, d in frame.sent)
+    assert one == two != other
+    head, data = _told(one)
+    assert head == {"page": "market", "asked": {}, "v": head["v"], "as_of": "2026-12-24"} and data["a"] == 1.5
+
+
+def test_numpy_figures_pass_and_a_missing_one_must_be_none(frame):
+    import numpy as np
+
+    frame.mount("market", {"n": np.int64(3), "x": np.float64(.25), "gone": None})
+    assert _told(frame.sent[-1][1])[1] == {"n": 3, "x": .25, "gone": None}
+    with pytest.raises(ValueError):
+        frame.mount("market", {"x": float("nan")})
+
+
+def _figures(monkeypatch, made):
+    class Module:
+        @staticmethod
+        def figures(site):
+            return made(site)
+    monkeypatch.setattr("importlib.import_module", lambda name: Module)
+
+
+def test_a_page_whose_figures_fail_says_so_in_its_own_words(frame, monkeypatch, log):
+    look = frame.begin()
+    _figures(monkeypatch, lambda site: site.no_such_thing)
+    look.draw(prices=None)
+    head, data = _told(frame.sent[-1][1])
+    assert head["sorry"] == "No prices today." and data is None
+    assert b"no_such_thing" not in frame.sent[-1][1]                    # the reader never gets it, the log does
+    assert any("figures of market could not be made" in x and "no_such_thing" in x for x in log)
+
+
+def test_the_last_good_figures_stand_in_under_their_date(frame, monkeypatch):
+    look = frame.begin()
+    _figures(monkeypatch, lambda site: {"a": site.a, "as_of": "2026-12-24"})
+    look.draw(a=1)
+    look.failed("what today's page would say")
+    head, data = _told(frame.sent[-1][1])
+    assert head["sorry"] and head["as_of"] == "2026-12-24" and data["a"] == 1
+
+
+def test_a_page_that_hangs_on_the_address_never_shows_anothers_figures(frame, monkeypatch):
+    page = frame.pages.Page("stock", "Stock", asks=("stock",))
+    frame.st.query_params["stock"] = "ITC"
+    frame.mount(page, {"a": 1})
+    assert _told(frame.sent[-1][1])[0]["asked"] == {"stock": "ITC"} and not frame._GOOD
+
+
+# ── 5. What app.py does with it, and the files ───────────────────────────────
+def test_app_py_keeps_todays_css_off_a_new_page_and_its_errors_go_to_the_page():
+    text = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert text.count("new_look.begin(owner_mode)") == 1
+    assert "if not _look:\n    inject_custom_css()" in text and "if not _look:\n    _editorial_style()" in text
+    assert text.index("new_look.begin(") < text.index("inject_custom_css()\n") < text.index("load_all_data(selected_indices")
+    before = text[:text.index("# ── Navigation")]
+    assert not re.findall(r"^\s+st\.error\(", before, flags=re.M)       # a new page has no box for them
+
+
+def test_the_two_styles_never_meet():
+    new = "".join((STATIC / f).read_text(encoding="utf-8") for f in ("frame.css", "theme.css"))
+    old = (ROOT / "src" / "ui" / "page.css").read_text(encoding="utf-8")
+    assert "#nl" not in old and "newlook" not in old
+    assert "data:font" not in new                                       # the letters are files, not built into a page
+    for f in re.findall(r"url\(\.\./fonts/([^)]+)\)", new):
+        assert (ROOT / "static" / "fonts" / f).exists(), f
+    from src.newlook import pages
+    assert {f"../fonts/{x.rsplit('/', 1)[1]}" for x in pages.LETTERS} == set(re.findall(r"url\((\.\./fonts/[^)]+)\)", new))
+
+
+def test_a_drawing_comes_apart_into_its_parts():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import newlook_from_drawing as cut
+
+    big = json.dumps({"rows": list(range(900))})
+    drawing = ("<html><head><style>/* theme */ .a{} .b{color:red}</style></head><body class=\"fam\">"
+               "<a href=\"../fin_market/market.html#stuck\">x</a><a href=\"../fin_dashboard/dashboard.html?list=a\">y</a>"
+               "<script>(()=>{'use strict';\nconst T=1;\nconst D=" + big + ",E=2;go(`../fin_stock/stock.html?s=${c}`);\n})();</script></body></html>")
+    got = cut.cut(drawing, "/* theme */ .a{}", "const T=1;")
+    assert got["css"] == ".b{color:red}\n" and not got["own_theme"]
+    assert 'data-body="fam"' in got["html"] and 'href="market#stuck"' in got["html"] and 'href="./?list=a"' in got["html"]
+    assert got["js"] == "const D=FIGURES.D,E=2;go(`stock?stock=${c}`);\n" and got["figures"]["D"] == json.loads(big)
+
+
+# ── 6. The browser's half, in node ───────────────────────────────────────────
+def _node(body: str) -> dict:
+    if NODE is None:
+        pytest.skip("node is not installed")
+    js = (STATIC / "frame.js").read_text(encoding="utf-8").replace("export default c =>", "globalThis.enter = c =>")
+    done = subprocess.run([NODE, "--input-type=module", "-e", js + "\n" + body], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-800:]
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def test_the_browser_reads_an_address_as_the_server_does():
+    from src.newlook import pages
+
+    cases = [("/", ""), ("/~/+/", ""), ("/market", "#stuck"), ("/~/+/breadth", ""), ("/screener", "?stock=ITC"), ("/configuration", "")]
+    got = _node(f"S.set = {{moved: {json.dumps(pages.MOVED)}, pages: {{stock: {{asks: ['stock']}}, market: {{asks: []}}}}}};"
+                f"console.log(JSON.stringify({json.dumps(cases)}.map(([p, q]) => {{const u = new URL('https://x.y' + p + q); return [pageOf(u), keyOf(u)]}})))")
+    query = [{"stock": "ITC"} if "stock" in q else {} for _, q in cases]
+    assert [g[0] for g in got] == [pages.named(p.rsplit("/", 1)[1], q) for (p, _), q in zip(cases, query, strict=True)]
+    assert got[2][1] == "market" and got[4][1] == "stock|ITC"           # one share's figures are never another's
+
+
+def test_the_readers_old_list_is_found_once_and_never_changed():
+    got = _node("""
+      const kept = {mt_watchlist_v1: 'ITC,SBIN', mt_holdings_v1: 'ITC@410.5,INFY'}, wrote = [];
+      globalThis.localStorage = {getItem: k => kept[k] ?? null, setItem: (k, v) => {wrote.push(k); kept[k] = String(v)}};
+      globalThis.location = {href: 'https://x.y/market'}; globalThis.history = {};
+      adopt(); const first = kept.watch;
+      kept.watch = JSON.stringify(JSON.parse(kept.watch).filter(x => x.c !== 'SBIN')); adopt(); const second = kept.watch;
+      kept.mt_watchlist_v1 = 'ITC,SBIN,LT'; adopt();
+      const codes = t => JSON.parse(t).map(x => x.c + (x.h ? '*' : ''));
+      console.log(JSON.stringify({first: codes(first), second: codes(second), third: codes(kept.watch), mine: JSON.parse(kept.mine), old: [kept.mt_watchlist_v1, kept.mt_holdings_v1], wrote: [...new Set(wrote)]}))""")
+    assert got["first"] == ["ITC*", "INFY*", "SBIN"] and got["mine"] == ["ITC", "INFY"]
+    assert got["second"] == ["ITC*", "INFY*"]                           # taken off here, it does not come back
+    assert got["third"] == ["ITC*", "INFY*", "LT"]                      # added since on one of today's pages
+    assert got["old"] == ["ITC,SBIN,LT", "ITC@410.5,INFY"] and not any(k.startswith("mt_") for k in got["wrote"])

@@ -9,6 +9,8 @@ const $ = (s, r = S.root) => r.querySelector(s), $$ = (s, r = S.root) => [...r.q
 const store = {get(k) {try {return localStorage.getItem(k)} catch {return null}}, set(k, v) {try {localStorage.setItem(k, v)} catch {}}};
 const list = (k, d) => {try {const v = JSON.parse(store.get(k) || 'null'); return Array.isArray(v) ? v : d} catch {return d}};
 const jump = o => scrollTo({behavior: 'instant', ...o});
+/* the steps of a visit, for the tools that measure it: newlook-frame, -header, -figures, -drawn */
+const step = name => performance.mark('newlook-' + name);
 const say = t => {$('#ld-say').textContent = t};
 const here = () => new URL(location.href);
 
@@ -22,7 +24,7 @@ const inside = u => u.origin === location.origin && folder(u.pathname) === folde
 /* ---------- a page's files ---------- */
 const text = u => fetch(u).then(r => r.ok ? r.text() : Promise.reject(Error(`${r.status} ${u}`)));
 const compile = async (name, js) => {const u = URL.createObjectURL(new Blob([js, `\n//# sourceURL=newlook-${name}.js`], {type: 'text/javascript'})); try {return (await import(u)).default} finally {URL.revokeObjectURL(u)}};
-const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout,setInterval,requestAnimationFrame';
+const OWN = 'addEventListener,removeEventListener,document,matchMedia,setTimeout,setInterval,requestAnimationFrame,ResizeObserver,IntersectionObserver,MutationObserver';
 /* the theme's functions and the page's script in one closed function, as in the drawings */
 function parts(name) {
   let p = S.parts.get(name);
@@ -39,7 +41,10 @@ function scope() {
   const c = new AbortController(), {signal} = c, pops = [], alive = fn => (...a) => {if (!signal.aborted) fn(...a)};
   const on = t => (type, fn, o) => t === window && type === 'popstate' ? pops.push(fn) : t.addEventListener(type, fn, {...(typeof o === 'object' ? o : {capture: !!o}), signal});
   const off = t => (...a) => t.removeEventListener(...a), its = {addEventListener: on(document), removeEventListener: off(document)};
+  /* an observer that still watches something keeps its whole page in memory */
+  const watch = Kind => class extends Kind {constructor(...a) {super(...a); signal.addEventListener('abort', () => this.disconnect())}};
   return {pops, end() {c.abort()}, names: {
+    ResizeObserver: watch(ResizeObserver), IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
     addEventListener: on(window), removeEventListener: off(window),
     document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {d[k] = v; return true}}),
     matchMedia: q => {const m = matchMedia(q); return {media: q, get matches() {return m.matches}, addEventListener: on(m), removeEventListener: off(m)}},
@@ -97,9 +102,12 @@ function keepShape() {
   document.fonts.ready.then(() => (window.requestIdleCallback || setTimeout)(() => {if (S.drawn === key) store.set('newlook_shape_' + page, JSON.stringify({v: S.set.pages[page].files.js, ...shape()}))}, {timeout: 3000}));
 }
 /* the first visit has none of its own: the one that came with the page for the nearest width */
+const shapeFor = async page => {
+  const W = width(), f = S.set.pages[page].files.shapes;
+  return shapeOf(page) || f && (await text(f).then(JSON.parse).catch(() => [])).sort((a, b) => Math.abs(a.w - W) - Math.abs(b.w - W))[0];
+};
 async function ghosts() {
-  const {page, key} = S, W = width(), f = S.set.pages[page].files.shapes;
-  const s = shapeOf(page) || f && (await text(f).then(JSON.parse).catch(() => [])).sort((a, b) => Math.abs(a.w - W) - Math.abs(b.w - W))[0];
+  const {key} = S, W = width(), s = await S.shape;
   if (!s || S.key !== key || S.root.className !== 'ld') return;
   S.root.style.setProperty('--ld-asof', s.asof + 'px');
   $('#ld-ghost').innerHTML = s.r.map(([x, y, w, h, c]) => `<i class="${c & 1 ? 'b' : ''}${c & 2 ? ' d' : ''}" style="left:${x * W / s.w}px;top:${y}px;width:${w * W / s.w}px;height:${h}px"></i>`).join('');
@@ -138,12 +146,13 @@ async function header() {
 
 /* ---------- show a page, draw it, draw it again ---------- */
 async function show(page, key) {
-  S.life?.end(); tidy(); Object.assign(S, {page, key, drawn: '', run: null, life: null, search: location.search}); stop();
+  S.life?.end(); tidy(); Object.assign(S, {page, key, drawn: '', run: null, life: null, search: location.search, shape: S.kept.has(key) ? null : shapeFor(page)}); stop();
   try {
     const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
-    S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html;
+    S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html; step('header');
     const c = $('[data-body]')?.dataset.body; if (c) document.body.classList.add(...c.split(' '));
-    jump({top: 0}); S.kept.has(key) ? draw() : wait();
+    jump({top: 0}); if (!S.kept.has(key)) return wait();
+    await S.letters; if (S.key === key && !S.drawn) draw();
   } catch (e) {console.error(e); if (S.key === key) {S.body.innerHTML = '<main></main>'; none('<b>This page could not be loaded just now.</b>')}}
 }
 function draw() {
@@ -152,16 +161,17 @@ function draw() {
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
   S.life?.end(); S.life = scope(); if (S.root.className) state('');
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.run(f.data, S.life.names)} catch (e) {return fault(e)}
-  menu(); S.drawn = S.key; say('Ready');
+  menu(); S.drawn = S.key; say('Ready'); step('drawn');
   if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + new Date(f.as_of + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : ''}.`, {again: true, bad: true}); else $('#ld-line').hidden = true;
   back ? back() : land(); keepShape();
 }
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
   const y = history.state?.y, id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), {key} = S; if (y == null && !e) return;
-  let at = null; const go = () => {
-    if (S.drawn !== key || at != null && Math.abs(scrollY - at) > 1) return;      // the reader has moved meanwhile
-    if (y != null) jump({top: y}); else {for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})} at = scrollY};
+  S.hands = false; const go = () => {
+    if (S.drawn !== key || S.hands) return;       // the reader has moved on meanwhile
+    if (y != null) return jump({top: y});
+    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({behavior: 'instant', block: 'start'})};
   go(); requestAnimationFrame(() => requestAnimationFrame(go)); document.fonts.ready.then(() => requestAnimationFrame(go));
 }
 /* new figures under a reader: what stands in the middle of the screen stays there, the folds stay as they are, the choices too */
@@ -181,13 +191,23 @@ function place() {
 /* ---------- from page to page ----------
    A link to another new page changes the address and lets the app change its page in the same session, as its own Back does; the page's name,
    header and grey places stand at once, or the whole page when it was seen before. Any other link is a plain one. */
+/* On paresh.streamlit.app the site stands in a frame (/~/+/market) inside the page whose address the reader sees and copies (/market). Page and
+   question reach that address by the app's own messages; the part does not, so it is written there, and read from there when the reader arrives. */
+const outer = () => {try {return top !== window && location.pathname.startsWith('/~/+/') && top.location.origin === location.origin ? top : null} catch {return null}};
+function bar() {
+  const o = outer(); if (!o) return; const u = here(); u.searchParams.delete('owner'); const to = u.pathname.slice(4) + u.search + u.hash;
+  try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
+}
 const mark = () => {try {history.replaceState({...history.state, y: scrollY}, '')} catch {}};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
 function clicked(e) {
   const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const u = new URL(a.href), page = inside(u) && pageOf(u); if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
+  const u = new URL(a.href), page = inside(u) && pageOf(u);
+  /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
+  if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
+  if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
   if (u.hash && u.pathname === location.pathname && u.search === location.search) return;     // a part of this page: the browser's own work
-  e.preventDefault(); mark(); if (u.href !== location.href) history.pushState({newlook: 1}, '', u);
+  e.preventDefault(); mark(); if (u.href !== location.href) history.pushState({newlook: 1}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
   show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
 }
@@ -198,8 +218,8 @@ function popped(e) {
   if (S.telling) return;
   const u = here(), page = pageOf(u), key = keyOf(u);
   if (!S.set.pages[page] || u.searchParams.has('look')) {e.stopImmediatePropagation(); location.reload(); return}
-  if (key !== S.key) {show(page, key); return}
-  e.stopImmediatePropagation(); if (location.search !== S.search) again(u.hash); S.life?.pops.forEach(f => f(e));
+  if (key !== S.key) {bar(); show(page, key); return}
+  bar(); e.stopImmediatePropagation(); if (location.search !== S.search) again(u.hash); S.life?.pops.forEach(f => f(e));
 }
 const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
 
@@ -210,12 +230,17 @@ function frame(c) {
   if (was) {if (JSON.stringify([was.pages, was.theme]) !== JSON.stringify([d.pages, d.theme])) {S.stale = true; S.set = {...d, pages: was.pages, theme: was.theme}}}
   else if (d.afresh) {location.reload(); return}
   else {
-    S.root = document.createElement('div'); S.root.id = 'nl'; S.root.innerHTML = '<div></div><style></style><div id="ld-ghost" aria-hidden="true"></div><div id="ld-line" hidden></div><p id="ld-say" role="status"></p>';
+    step('frame'); S.root = document.createElement('div'); S.root.id = 'nl'; S.root.innerHTML = '<div></div><style></style><div id="ld-ghost" aria-hidden="true"></div><div id="ld-line" hidden></div><p id="ld-say" role="status"></p>';
     [S.body, S.style] = S.root.children; S.first = new Set(document.body.children); S.bare = [document.documentElement, document.body].map(e => [e, attrs(e)]);
     S.theme = text(d.theme.js); S.css = new Promise((yes, no) => {const l = document.createElement('link'); Object.assign(l, {rel: 'stylesheet', href: d.theme.css, onload: yes, onerror: no}); S.root.prepend(l)});
+    /* the letters are asked for at once, and no picture is measured before they are there; three seconds at most */
+    for (const href of d.theme.letters) S.root.prepend(Object.assign(document.createElement('link'), {rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href}));
+    S.letters = Promise.race([S.css.then(() => Promise.all(['A', '\u20B9'].map(x => document.fonts.load('400 16px Anek', x)))), new Promise(yes => setTimeout(yes, 3000))]).catch(() => {});
     c.parentElement.append(S.root); adopt();
+    const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); addEventListener('pagehide', mark, o);
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
@@ -226,9 +251,10 @@ function leave() {S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if 
 async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
   if (had && had.v === head.v && had.sorry === head.sorry) return;
+  step('figures');
   const data = cut + 1 < b.length ? await new Response(new Blob([b.subarray(cut + 1)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : had?.data;     // no figures now: what this browser still has
   S.kept.set(key, {...(data === had?.data && had), ...head, sorry: head.sorry, data});
-  if (S.key === key && S.run) draw();
+  await S.letters; if (S.key === key && S.run && S.kept.get(key).data === data) draw();
 }
 /* after an update of the site the copy already running goes on until the reader's next page */
 export default c => {const run = window.__newlook ||= {S, frame, figures}; return c.data instanceof Uint8Array ? run.figures(c) : run.frame(c)};

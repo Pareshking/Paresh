@@ -1642,7 +1642,7 @@ st.set_page_config(page_title=f"{_page_name} · Paresh Patel" if _page_name else
 # the click reloaded Sectors. Send any stock request to the Screener.
 # The Screener is not the first page since the Dashboard became home, so it is
 # found by name (only when a stock is asked for, as before).
-if st.query_params.get("stock"):
+if st.query_params.get("stock") and not _look:       # the new stock page has an address of its own
     _screener_page = next(p for p in _PAGES if p.title == "Screener")
     if _nav.title != _screener_page.title:
         st.switch_page(_screener_page, query_params={"stock": st.query_params["stock"],

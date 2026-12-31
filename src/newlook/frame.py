@@ -82,7 +82,8 @@ def begin(mark: str = "") -> Look | None:
     afresh = bool(st.session_state.pop(_TODAY, False))
     _send("frame", {
         "page": page.name, "afresh": afresh, "keep": {"name": COOKIE, "mark": mark} if mark else None,
-        "theme": {k: pages.file_url(pages.STATIC / f) for k, f in (("css", "theme.css"), ("js", "theme.js"))},
+        "theme": {"css": pages.file_url(pages.STATIC / "theme.css"), "js": pages.file_url(pages.STATIC / "theme.js"),
+                  "letters": pages.LETTERS},
         "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "own": p.own_theme, "files": pages.files(p)}
                   for n, p in have.items()},
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],

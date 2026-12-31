@@ -18,6 +18,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[2] / "static" / "newlook"
 URL = "app/static/newlook"      # relative, so that Streamlit's cloud keeps its /~/+/ in front
+LETTERS = ("app/static/fonts/anek-latin.woff2", "app/static/fonts/anek-rupee.woff2")      # as theme.css names them
 
 # The site's menu: every page of the new look, built or not. The Dashboard is served at the root.
 MENU = ("dashboard", "actions", "screener", "portfolio", "market", "indices", "sectors", "watchlist", "backtest",
