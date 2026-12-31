@@ -156,7 +156,7 @@ def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.Date
             "a": number((own[:start].iloc[-1] / r["Entry Price"] - 1) * 100) if early else None,
             "b": number((r["Current Price"] / own[:start].iloc[-1] - 1) * 100) if early else None,
             "t": number(r.get("Day P&L %")) if fresh else None, "q": int(r["Shares"]), "v": number(r["Current Value (\u20b9)"], 0),
-            "k": number(r["P&L since Rebalance (\u20b9)"], 0), "x": group[s], "h": int(((sessions > bought) & (sessions <= y.as_of)).sum()),
+            "k": 0 if pd.Timestamp(y.record["live_meta"]["fill_date"]) == y.as_of else number(r["P&L since Rebalance (\u20b9)"], 0), "x": group[s], "h": int(((sessions > bought) & (sessions <= y.as_of)).sum()),
             "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "e": number(avg) if avg is not None and pd.notna(avg) else None,
             "o": trail.get(s) or [None] * 3, "rule": rule, "room": room, "st": "off" if s in off and a.get("status") != "sell" else a.get("status"),
             "off": off.get(s), "last": None if fresh or last is None else iso(last), "none": last is None})
@@ -288,7 +288,7 @@ def make(site: Any) -> dict:
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):
-        return {"as_of": iso(day), "F": {**out, "none": True}}
+        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True}}
 
     # the record: worked out, then live
     start, first = bf.live_start(tm)[0], record.begun(tm)

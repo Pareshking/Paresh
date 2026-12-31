@@ -12,7 +12,6 @@ import re
 import numpy as np
 import pandas as pd
 
-from src.core.config import CRORE
 from src.engine.dashboard_insights import first_fill, month_end_before
 from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
@@ -256,7 +255,3 @@ def left_alone(y: System, px: pd.DataFrame, a: pd.Timestamp, b: pd.Timestamp) ->
         return None
     value = lambda t: float((w / w.sum() * (px[:t].iloc[-1][w.index] / px[:day].iloc[-1][w.index])).sum())  # noqa: E731
     return (value(b) / value(a) - 1) * 100
-
-
-def crore(v: float | None) -> float | None:
-    return None if v is None else v / CRORE
