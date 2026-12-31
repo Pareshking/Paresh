@@ -171,6 +171,7 @@ User, 31 Dec 2026, "yes to both, faster build plan ...", to: "Do you approve sta
 5. **Not before the full read of 5 January, 18:47:** anything that touches ranks, prices, the record, a book, the engine or a data job. Today's 21 corrections (S351) stay on 7 January.
 6. **At most three helpers at a time** (user, 31 Dec, 11:06: "Use 3, no problem"); nothing new from 92% of a session's limit.
 7. **The switch goes on for all pages on one day,** after the user has seen them on the real site.
+   User, 31 Dec, about 15:25: "go live once we finished everything and do not wait for 5 Jan because Saturday, Sunday market are off". Asked back the same hour: Backtest needs engine changes of `claude/vibrant-shannon-i0iq0d`, which wait for the read of 5 January (5). Proposed: Sunday 3 January, evening, for the eleven others if the check of 10:05 is clean, all eleven are finished and the user has seen them on the real site and their own phone (switch on "owner"); Backtest after 5 January. If anything is missing at 18:00 that day: all twelve on 9 or 10 January. **Waits for the user's yes.**
 
 **What the phone may never do** (user, 29 Dec: "These jumps must not be there in mobile layout"): a picture, or what stands below it, does not move when a
 chart is touched, a question changed or a list switched. Every chart, every point, 320 to 430 px: 0 px.
