@@ -2,7 +2,7 @@
 
 In the building branch since 1 January, 00:45 IST. Nothing in R2. `app.py` and `data/` unchanged.
 
-**Since then, tried on GitHub (run 53021922268, reads only):** 4 min 49 s in all, up to 1.0 GB a process, and **every page left out**: GitHub's machine has no app pack yet, and the pack's own unpacking was taken for the pages' reading. Mended with a test; on main it would have been found on the first night.
+**Since then, tried on GitHub (run 53021922268, reads only):** 4 min 49 s in all, up to 1.0 GB a process, and **every page left out**: GitHub's machine has no app pack yet, and the pack's own unpacking was taken for the pages' reading. Mended with a test; on main it would have been found on the first night. **Second run (53023878542): all ten pages and 3,213 pages of shares in 6 min 25 s**, 1.8 and 59.7 MB, at most 1.04 GB a process. The whole test suite of the branch is green on GitHub (53023875746).
 
 ## Weak points first
 1. **Never run on GitHub or against the real R2.** The way there and back is tested with a stand-in for R2 (whole file, half a file, broken download, damaged copy, 404, no keys). The first real run must be watched: does the live site then say `of the night`? (below, "What the merge must watch")
