@@ -21,12 +21,11 @@ from src.newlook.lib.kept import Kept
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
     "last_year": "the day each company's results came a year ago: about 40 KB for four quarters; the nightly results calendar, reading a year back once",
-    "beside": "the closes of the listed shares that no list ranks (about 1,000 of them): about 40 KB a day; the nightly NSE closes",
 }
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "results_calendar.csv", "results_calendar_meta.json", "corporate_actions_log.json",
          "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/corporate_actions_recent.json",
-         "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv", "price_limits.json", "at_limit.csv")
+         "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv", "price_limits.json", "at_limit.csv", "closes_beside.csv")
 LATELY = 26                     # trading days that are kept day by day; before them, a week's last close
 SPANS = range(3, 24)            # trading days for which "usual" is counted: a week with two holidays to a month
 YEARS = 2                       # how long before a span the usual is counted over

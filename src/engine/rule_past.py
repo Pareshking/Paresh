@@ -192,7 +192,7 @@ def random_lists(fills: Sequence[pd.Timestamp], ends: Sequence[pd.Timestamp], ne
     """What `lists` lists drawn by chance made from each purchase to the next, a row a list: drawn from the shares that passed the same filters
     that evening, with as many changes as the rule made and its cost; a kept share must still pass."""
     rng, px = np.random.default_rng(seed), close.ffill()
-    side, made, own = cost_bps / 1e4 / SIDES, np.zeros((lists, len(fills))), None
+    side, made, own, prev = cost_bps / 1e4 / SIDES, np.zeros((lists, len(fills))), None, []
     for k, (a, b) in enumerate(zip(fills, ends, strict=True)):
         names = [s for s in pools[k] if s in px.columns and px.at[a, s] > 0]
         at = px.columns.get_indexer(names)

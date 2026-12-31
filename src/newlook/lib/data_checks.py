@@ -20,10 +20,11 @@ def equal_closes(cmp_: pd.Series, exchange: pd.DataFrame, day: pd.Timestamp) -> 
     return {"held": len(theirs), "not": [s for s in theirs.index if not abs(theirs[s] - cmp_[s]) < .006], "to": iso(day)}
 
 
-def high_faults(ranking: pd.DataFrame, exchange: pd.DataFrame) -> tuple[dict[str, list], int, int, int]:
+def high_faults(ranking: pd.DataFrame, exchange: pd.DataFrame, older: pd.DataFrame | None = None) -> tuple[dict[str, list], int, int, int]:
     """({code: [the high the site shows, the highest close of the long file, its day]} where the two part by over 1%, how many stand too low,
     how many too high, how many could be compared). Too low: a close of the long file is higher. Too high: on the very day of the
-    high the long file's close is lower; without that day in the file nothing is said."""
+    high the long file's close is lower; without that day in the file nothing is said. `older`: the highest closes since 1997 (closes_beside.highest),
+    for a share whose own is older than the long file (IFCI, GMR Airports)."""
     out, low, high, can = {}, 0, 0, 0
     for r in ranking[["Symbol", "ATH", "ATH Date"]].itertuples(index=False):
         s, h, d = r
@@ -34,6 +35,8 @@ def high_faults(ranking: pd.DataFrame, exchange: pd.DataFrame) -> tuple[dict[str
             continue
         can += 1
         top, day = float(p.max()), p.idxmax()
+        if older is not None and s in older.index and older.at[s, "day"] < p.index[0] and older.at[s, "high"] > top:
+            top, day = float(older.at[s, "high"]), older.at[s, "day"]
         if h / top < 1 - APART:
             low += 1
         elif h / top > 1 + APART and pd.notna(d) and pd.Timestamp(d) in p.index and h / float(p[pd.Timestamp(d)]) > 1 + APART:
