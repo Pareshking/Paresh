@@ -35,6 +35,7 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - run: pip install -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null      # as nse_reference_sync.yml does before that step
       - name: What the jobs have in hand at that point
         run: |
           mkdir -p data_cache/nse_long
@@ -47,7 +48,18 @@ jobs:
           reader = R2DatasetReader(R2Archive(R2Config.from_env()))
           got = reader.read_parquet(reader.resolve_current("indices/nse_close_all"))
           got.to_parquet("nse_indices.parquet")
-          print(len(got), "rows of the index store")
+          # the release's pack ends on the last Saturday's build: the sessions since, as the nightly build reads them
+          import pandas as pd
+          from scripts.nse_history_audit import read_history
+          from src.loaders import nse_history as nh
+          at = "data_cache/nse_long/nse_raw_pack.parquet"
+          pack = pd.read_parquet(at)
+          pack["date"] = pd.to_datetime(pack["date"])
+          last = pack["date"].max().date()
+          new = [d for d in sorted(nh.r2_days(reader.archive, nh.R2_PRICES)) if d > last]
+          fresh = read_history(reader, new, 4)
+          pd.concat([pack, fresh.assign(date=pd.to_datetime(fresh["date"]))], ignore_index=True).to_parquet(at, index=False, compression="zstd")
+          print(len(fresh), "raw rows of", *new)
           PY
       - name: Fear index, bonds and overnight money
         if: ${{ !cancelled() }}
