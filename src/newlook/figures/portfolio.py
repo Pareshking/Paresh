@@ -66,9 +66,9 @@ def before() -> dict | None:
 def practice() -> dict:
     """The practice books, as today's Portfolio has them (S243): those with a finished month beside this list over the same months, and
     the ones that wait for their first."""
-    from src.ui.views.portfolio_page import _shadows
+    from src.ui.views.portfolio_page import shadows
     try:
-        rows, waiting = _shadows()
+        rows, waiting = shadows()
     except Exception:  # noqa: BLE001 - the practice books cost their own table, not the page
         logger.exception("Portfolio: the practice books could not be read.")
         return {"rows": None, "waiting": []}
@@ -164,9 +164,10 @@ def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.Date
 
 
 def high_of(px: pd.DataFrame, s: str, day) -> float | None:
-    """How far a share stands below its highest close of the last 252 trading days; for a share no list of this site ranks any more."""
-    v = px[s].dropna().iloc[-252:]
-    return number((v.iloc[-1] / v.max() - 1) * 100) if len(v) else None
+    """How far a share stands below its highest close of the year to its last one; for a share no list of this site ranks any more."""
+    from src.engine.calendar_momentum import year_window_start
+    v = px.loc[:day, s].dropna()
+    return number((v.iloc[-1] / v.iloc[year_window_start(v.index, len(v) - 1):].max() - 1) * 100) if len(v) else None
 
 
 def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) -> list[list]:

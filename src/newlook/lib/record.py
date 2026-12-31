@@ -54,7 +54,7 @@ def days(y: System, index: pd.Series, mom: pd.Series, a: pd.Timestamp, b: pd.Tim
 def below(rows: list[list]) -> list[list]:
     """The same days as the distance from the highest close so far."""
     v = pd.DataFrame(rows).set_index(0).astype(float)
-    return [[d, *(number(x, 4) for x in r)] for d, r in zip(v.index, (v / v.cummax() - 1).mul(100).to_numpy())]
+    return [[d, *(number(x, 4) for x in r)] for d, r in zip(v.index, v.apply(drawdown).mul(100).to_numpy())]
 
 
 def fall(rows: list[list], index: pd.Series) -> dict | None:
@@ -79,7 +79,7 @@ def worst(y: System, index: pd.Series, a, b) -> dict:
         return {"day": None, "swing": None}
     d = own.idxmin()
     both = pd.concat([own, ix], axis=1).dropna()
-    return {"day": [number(own[d]), number(ix.get(d)), iso(d)], "swing": number(both.iloc[:, 0].std() / both.iloc[:, 1].std()) if len(both) >= 20 else None}
+    return {"day": [number(own[d]), number(ix.get(d)), iso(d)], "swing": number(both.iloc[:, 0].std(ddof=0) / both.iloc[:, 1].std(ddof=0)) if len(both) >= 20 else None}
 
 
 def last_days(y: System, index: pd.Series, start: pd.Timestamp, n: int = 20) -> dict:
