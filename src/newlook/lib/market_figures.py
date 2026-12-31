@@ -177,12 +177,18 @@ def leaders(prices: pd.DataFrame, membership: dict, sectors: dict[str, str], top
 
 # ── foreign money ─────────────────────────────────────────────────────────────
 
-def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None:
-    """What foreign investors bought less what they sold, ₹ crore, by the day they traded: the depository reports a trade one session
-    later, so each reporting day is moved back one. New share sales are inside, and stand on their own too."""
+def by_trading_day(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
+    """The depository's rows with `day`, the day the shares were traded: it reports a trade one session later, so each reporting day is
+    moved back one."""
     f = nsdl.assign(date=pd.to_datetime(nsdl["date"])).sort_values("date")
     at = np.searchsorted(sessions.values, f["date"].values) - 1
-    f = f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].iloc[0])]
+    return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].iloc[0])]
+
+
+def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None:
+    """What foreign investors bought less what they sold, ₹ crore, by the day they traded. New share sales are inside, and stand on their
+    own too."""
+    f = by_trading_day(nsdl, sessions)
     month = f.groupby(f["day"].dt.to_period("M"))[["equity_net", "primary_net", "exchange_net"]].sum()
     if month.empty:
         return None
