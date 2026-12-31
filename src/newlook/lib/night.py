@@ -6,7 +6,11 @@ and SHA-256 of every part.
 
 Figures are taken only when the name they were made under is the name the site has for them now (lib/version.py: the store, what every file holds, the
 code). Anything else, no file, half a file, a damaged part, another evening, other code: None, and the site makes them itself as it did before. R2 is
-asked only then, and at most once a minute. The figures travel as JSON, never as pickles: what came over the wire is read, not run.
+asked only then, and at most once a minute.
+
+Between new data and the night's file for it the site shows the last evening's figures under their date and makes nothing (`coming`): for up to 45
+minutes from the newest data's own time, while a file is there that has the page, and only when the figures were made by today's code. In those
+minutes the site's prices and its files are of two evenings, and figures made then would be of both (31 December 2026). The figures travel as JSON, never as pickles: what came over the wire is read, not run.
 
 Read by: lib/kept.py and figures/stock.py. Written by: the job `night` in .github/workflows/app_pack.yml.
 """
@@ -23,13 +27,17 @@ from typing import Any
 
 from src.core import code_reload, disk_memo
 from src.core.logger import logger
+from src.newlook.lib import version
 
 KEYS = {"pages": "snapshots/newlook/pages.zip", "stock": "snapshots/newlook/stock.zip"}      # where they lie in R2
 LIST = "night.json"
 FORM = 1
 ASK_S = 60
 WAIT_S = 45                 # a second reader waits so long for the first one's download
+COMING_S = 45 * 60          # the job took 12 minutes at most when it was measured, and waits for a machine
+SKEW_S = 15 * 60            # this machine's clock may be so much behind the one that dated the data
 _STATE: dict[str, dict] = code_reload.PERSISTENT.setdefault("newlook_night", {})
+_FIRST: dict[str, tuple[str, float]] = code_reload.PERSISTENT.setdefault("newlook_night_first", {})      # page -> (a name it lacked, since when)
 _LOCKS: dict[str, threading.Lock] = code_reload.PERSISTENT.setdefault("newlook_night_locks", {w: threading.Lock() for w in KEYS})
 
 
@@ -147,12 +155,13 @@ def _name(s: dict, page: str) -> str | None:
     return ((s.get("list") or {}).get("pages", {}).get(page) or {}).get("key")
 
 
-def _file(which: str, page: str, key: str) -> dict | None:
-    """The file here whose figures of `page` are of `key`; R2 is asked when ours are not."""
+def _file(which: str, page: str, key: str, ask: bool = True, hold: bool = True) -> dict | None:
+    """The file here whose figures of `page` are of `key`; R2 is asked when ours are not. `ask` False: only what is on this machine; `hold`
+    False: nor is another reader's question waited for."""
     s = _STATE.setdefault(which, {})
     if _name(s, page) == key:
         return s
-    if not _LOCKS[which].acquire(timeout=WAIT_S):
+    if not _LOCKS[which].acquire(timeout=WAIT_S if hold else 0):
         return None
     try:
         s = _STATE[which]
@@ -160,7 +169,7 @@ def _file(which: str, page: str, key: str) -> dict | None:
             return s
         if not s.get("looked"):
             s = _STATE[which] = {**s, **(_on_disk(which) or {}), "looked": True}
-        if _name(s, page) != key and (s.get("asked") is None or time.monotonic() - s["asked"] >= ASK_S):
+        if ask and _name(s, page) != key and (s.get("asked") is None or time.monotonic() - s["asked"] >= ASK_S):
             s["asked"] = time.monotonic()
             archive = _archive()
             new = None if archive is None else _fetch(which, s, archive)
@@ -187,11 +196,13 @@ def _drop(which: str, s: dict, exc: Exception) -> None:
 
 # ── what the pages ask ────────────────────────────────────────────────────────
 
-def take(page: str, key: str) -> dict | None:
-    """The page's figures made under exactly this name, with their files put in place; None when there are none."""
-    s = _file("pages", page, key)
-    if s is None:
-        return None
+def take(page: str, key: str, ask: bool = True, hold: bool = True) -> dict | None:
+    """The page's figures made under exactly this name, with their files put in place; None when there are none. `ask`, `hold`: _file."""
+    s = _file("pages", page, key, ask, hold)
+    return None if s is None else _taken(s, page)
+
+
+def _taken(s: dict, page: str) -> dict | None:
     try:
         data = json.loads(_part(s, f"{page}.json"))
         _put(s, page)
@@ -202,9 +213,33 @@ def take(page: str, key: str) -> dict | None:
     return data
 
 
+def last(page: str, code: str, after: str = "") -> tuple[str, dict] | None:
+    """(name, figures) of the evening the file on this machine is of, when today's code made them and they are of a later day than `after`."""
+    s = _STATE.get("pages") or {}
+    about = ((s.get("list") or {}).get("pages") or {}).get(page) or {}
+    if about.get("code") != code or str(about.get("as_of") or "") <= after:
+        return None
+    data = _taken(s, page)
+    return None if data is None else (about["key"], data)
+
+
+def coming(page: str, key: str) -> bool:
+    """Whether the night's figures of `page` for the data the site holds now can still be on their way. Not when there is no file at all or it
+    lacks the page, nor 45 minutes after the newest data was published, nor 45 minutes after this name was first missed here, whatever a clock says."""
+    if page not in ((_STATE.get("stock" if page == "stock" else "pages") or {}).get("list") or {}).get("pages", {}):
+        return False
+    first = _FIRST.get(page)
+    if first is None or first[0] != key:
+        first = _FIRST[page] = (key, time.monotonic())
+    if time.monotonic() - first[1] >= COMING_S:
+        return False
+    newest = version.newest()
+    return newest is None or -SKEW_S <= time.time() - newest < COMING_S
+
+
 def files(page: str, key: str) -> None:
     """The files of a page's rows, put in place again (a new checkout has none)."""
-    s = _file("pages", page, key)
+    s = _file("pages", page, key, ask=False)
     if s is not None:
         try:
             _put(s, page)
@@ -218,11 +253,20 @@ def _put(s: dict, page: str) -> None:
         pieces._write(name.rsplit("-", 1)[0], {p: _part(s, f"made/{name}/{p}") for p in parts})
 
 
-def share(key: str, code: str) -> dict | None:
+def share(key: str, code: str, ask: bool = True, hold: bool = True) -> dict | None:
     """The finished page of a code ("" for the one a bare address shows). A code no file knows is told as such; None when the site must look itself."""
-    s = _file("stock", "stock", key)
-    if s is None:
-        return None
+    s = _file("stock", "stock", key, ask, hold)
+    return None if s is None else _share(s, code)
+
+
+def last_share(made_by: str, code: str) -> dict | None:
+    """The same of the evening the file on this machine is of, when today's code made it."""
+    s = _STATE.get("stock") or {}
+    about = ((s.get("list") or {}).get("pages") or {}).get("stock") or {}
+    return _share(s, code) if about.get("code") == made_by else None
+
+
+def _share(s: dict, code: str) -> dict | None:
     about = s["list"]["pages"]["stock"]
     code = code or about["first"]
     if code in about["left_out"]:       # its page could not be made in the night

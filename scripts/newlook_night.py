@@ -7,6 +7,9 @@ stored under the name the site looks for (src/newlook/lib/version.py), and a pag
     it read a file that is not in its name       its name could then stand for figures of another evening
     its name was another one when all was made   something new came in while it was being made
 
+Nothing is made while the index files end a day before the prices: between 23:38 and 23:43 on 31 December 2026 the two were of different evenings,
+and figures made then are of both. The next run has them, and the site shows the evening before until then.
+
 A page whose name is the one R2's file has already is taken over from there. Run by the job `night` in .github/workflows/app_pack.yml, after the
 app pack. Read by src/newlook/lib/night.py, on the site.
 
@@ -92,11 +95,11 @@ def one(page: str, out: Path, share: int, of: int) -> None:
     """Makes a page here and writes it, with what is to be known of it, into `out`."""
     _trace()
     from src.newlook import frame
-    from src.newlook.lib import night, pieces
+    from src.newlook.lib import kept, night, pieces
     night._archive = lambda: None                                   # nothing is taken from the file this run is to replace
     started, key, m = time.perf_counter(), _name(page), _module(page)
     pieces._made = lambda: out / "made"
-    about: dict[str, Any] = {"key": key}
+    about: dict[str, Any] = {"key": key, "code": kept.code()}      # `code`: the site shows them a while longer when only the data is new
     if page == STOCK:
         m._asked = lambda: ""
         about["first"] = m.figures(_site())["co"]
@@ -117,6 +120,7 @@ def one(page: str, out: Path, share: int, of: int) -> None:
         data = m.KEPT.made[m.KEPT.name][1]["data"]                  # without what only the owner sees (figures/data.py)
         (out / f"{page}.json").write_bytes(frame.text(data))
         names = [*(data.get("_with") or {}).values(), (data.get("_each") or {}).get("at")]
+        about["as_of"] = str(data.get("as_of") or "")
         about["made"] = sorted({n.split("/made/")[1].split("/")[0] for n in names if isinstance(n, str) and "/made/" in n})
     about |= {"same": _name(page) == key, "unnamed": unnamed(OPENED, _named(page)), "seconds": round(time.perf_counter() - started, 1),
               "mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024}
@@ -141,6 +145,15 @@ def names(pages: list[str], work: Path) -> dict[str, str]:
     if said is None:
         raise RuntimeError("the names of the figures could not be read")
     return json.loads(next(x for x in said.splitlines() if x.startswith("NAMES "))[6:])
+
+
+def days(work: Path) -> tuple[str, str]:
+    """(the last day of the prices, the last day of the index files)."""
+    said = _child("--days", memo=work / "memo-names")
+    if said is None:
+        raise RuntimeError("the days of the prices and of the index files could not be read")
+    prices, index = next(x for x in said.splitlines() if x.startswith("DAYS ")).split()[1:]
+    return prices, index
 
 
 def _make(page: str, work: Path, share: int = 0, of: int = 1) -> dict | None:
@@ -231,6 +244,10 @@ def run(out: Path, archive: Any = None, only: list[str] | None = None, jobs: int
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         work = Path(tmp)
         os.environ["APP_DISK_MEMO_DIR"] = str(work / "memo-run")
+        prices, index = days(work)
+        if index < prices:
+            print(f"The prices are of {prices}, the index files of {index}: nothing is made of two evenings. The next run has both.")
+            return 0
         now, left = names(asked, work), 0
         old = _held("pages", archive, work)
         made = {p: {**old["list"]["pages"][p], "from": True} for p in PAGES if p in asked and old and night._name(old, p) == now[p]}
@@ -266,7 +283,7 @@ def _shares(out: Path, archive: Any, key: str, jobs: int, work: Path) -> int:
     if any(p is None or p["key"] != key for p in parts) or names([STOCK], work)[STOCK] != key:
         print("::warning::the pages of the shares are left out; the site makes them itself")
         return 1
-    about = {k: parts[0][k] for k in ("key", "first", "unknown", "codes")} | {"left_out": sorted(c for p in parts for c in p["left_out"])}
+    about = {k: parts[0][k] for k in ("key", "code", "first", "unknown", "codes")} | {"left_out": sorted(c for p in parts for c in p["left_out"])}
     stock_file(work / "stock.zip", about, work, jobs)
     at = _checked(night.put_in_place("stock", work / "stock.zip"), "stock")
     if archive is not None:
@@ -285,12 +302,19 @@ def main() -> int:
     ap.add_argument("--share", type=int, default=0, help=argparse.SUPPRESS)
     ap.add_argument("--of", type=int, default=1, help=argparse.SUPPRESS)
     ap.add_argument("--names", nargs="*", help=argparse.SUPPRESS)
+    ap.add_argument("--days", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.one:
         one(args.one, args.out, args.share, args.of)
         return 0
     if args.names is not None:
         print("NAMES " + json.dumps({p: _name(p) for p in args.names}), flush=True)
+        return 0
+    if args.days:
+        from src.loaders import benchmark_store, screener_cache
+        store = screener_cache.configured()[0]
+        ends = [benchmark_store.read()["nifty500"].dropna().index.max() if x is None else x.index.max() for x in (store, None)]
+        print("DAYS", *(f"{e:%Y-%m-%d}" for e in ends), flush=True)
         return 0
     if args.publish == bool(args.out):
         ap.error("either --publish or --out DIR")

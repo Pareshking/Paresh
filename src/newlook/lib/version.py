@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import subprocess
+import time
+from datetime import datetime
 from pathlib import Path
 
 from src.core import code_reload, disk_memo
@@ -71,3 +74,38 @@ def of(page: str, files: tuple[str, ...], *more) -> str:
     watched = tuple((name, *stamp(path)) for name, path in shared_prices.watched_files().items() if not name.endswith(".revision"))
     own = tuple((f, *stamp(held(f))) for f in sorted({*files, *LISTS}))
     return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), *more, disk_memo.code_fingerprint(), tools())
+
+
+def _when(told: str | None) -> float | None:
+    try:
+        return datetime.fromisoformat(str(told).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def _committed() -> float | None:
+    """When the files under data/ were last committed. Not their times on this disk: a restart writes them all anew."""
+    now = time.monotonic()
+    asked = _SEEN_COMMIT.get("data")
+    if asked is None or now - asked[0] >= 60:
+        try:
+            done = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%ct", "--", "data"], capture_output=True, text=True, timeout=5, check=False)
+            asked = (now, float(done.stdout.strip()))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            asked = (now, None)
+        _SEEN_COMMIT["data"] = asked
+    return asked[1]
+
+
+_SEEN_COMMIT: dict[str, tuple[float, float | None]] = {}
+
+
+def newest() -> float | None:
+    """When the newest of what the figures are made from was published: the store, NSE's long file, the app pack, the files under data/. By their
+    own times, so that a restart does not make them new again. None when the store's is not known (it is on R2)."""
+    from r2.consumers import r2_streamlit
+    from src.loaders import app_pack, nse_long, screener_cache
+    store = _when(r2_streamlit.PUBLISHED.get(screener_cache.revision())) if r2_streamlit.enabled() else None
+    if store is None:
+        return None
+    return max(t for t in (store, _when(nse_long.PUBLISHED_AT.get(long_file())), app_pack._STATE.get("made"), _committed()) if t is not None)

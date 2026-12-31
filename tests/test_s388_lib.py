@@ -136,6 +136,20 @@ def test_a_new_month_starts_with_the_list_bought_at_the_close_before_it():
     assert {r[0]: r[1] for r in made["rows"]} == {"NEW": 5.0, "KEPT": 0.0} and made["sold"] == 0
 
 
+def test_no_steps_while_a_share_that_left_the_list_has_no_close_of_the_day_yet(monkeypatch):
+    """31 December, 23:41: NEW had left the companies the list chooses from; its closes come with the night's files, which ended on the 30th."""
+    from src.loaders import former_members
+    y = book(PX.drop(columns="NEW"), {"2026-11-02": {"OLD": .5, "KEPT": .5}, "2026-12-01": {"KEPT": .5, "NEW": .5}}, "2026-12-31", "2026-11-30")
+    monkeypatch.setattr(former_members, "load", lambda: PX[["NEW"]][:"2026-12-30"])
+    assert bf.steps(y) is None and bf.late(y) == ["NEW"]
+    monkeypatch.setattr(former_members, "load", lambda: PX[["NEW"]])
+    assert bf.late(y) == [] and bf.steps(y)["values"]["total"] == pytest.approx((1.1 * (1 + .5 * .1 + .5 * .21) - 1) * 100, abs=.06)
+    rested = PX[["NEW"]].copy()
+    rested.iloc[-1] = np.nan                                                # the file has the day, the share did not trade: its last close stands
+    monkeypatch.setattr(former_members, "load", lambda: rested)
+    assert bf.late(y) == [] and bf.steps(y)["values"]["total"] == pytest.approx((1.1 * (1 + .5 * .1 + .5 * .1) - 1) * 100, abs=.06)
+
+
 def test_what_a_share_trades_on_a_usual_day_is_the_middle_of_twenty():
     d = days("2026-11-02", 20)
     close = pd.DataFrame({"A": 100.0, "B": 100.0}, index=d)

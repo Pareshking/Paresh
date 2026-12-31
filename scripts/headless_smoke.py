@@ -331,6 +331,8 @@ def _check_new_look(nav: list) -> None:
         if kept is None or not kept[1]:
             _fail("the new Dashboard's figures are not kept under the data they are of")
         for k, v in page["lists"].items():
+            if v.get("steplate"):
+                print(f"New Dashboard: {k}: the closes of some of its shares are a day behind the prices, so the month is not drawn in steps.")
             if v["stepv"] and v["use"]["list_month_pct"] is not None and abs(v["stepv"]["total"] - v["use"]["list_month_pct"]) > .15:
                 _fail(f"{k}: the steps of the month add up to {v['stepv']['total']}, the list made {v['use']['list_month_pct']}")
             if abs(sum(h["w"] for h in v["h"]) - 100) > 2:

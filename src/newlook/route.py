@@ -5,7 +5,8 @@ none of that: the figures are on the screen already (frame.py, `early`). `go` th
 (the router, the page's name in the tab, the address, the start's timings) and ends the run.
 
     figures kept for tonight's data     the run ends here
-    kept, but of an earlier evening     they stand under their date, and app.py goes on: this visitor's run makes the new ones, as before
+    kept, but of an earlier evening     they stand under their date. While the nightly job's can still be on their way (S393, lib/night.py: 45
+                                        minutes at most) the run ends here; else app.py goes on: this visitor's run makes the new ones
     none kept, or a fault in here       app.py goes on, as before
     page.json says "prices": false      the page never needs them: its figures are drawn and the run ends here, whatever they say
 

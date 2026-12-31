@@ -212,6 +212,7 @@ def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
 # published(): (time of the last question, the answer). The closes alone; load() and load_columns() ask each time, as before.
 PUBLISHED_RECHECK_S = 600
 _PUBLISHED: dict[str, tuple[float, str | None]] = {}
+PUBLISHED_AT: dict[str, str] = {}       # a revision -> when it was published, where R2 says it
 
 
 def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> str | None:
@@ -246,7 +247,9 @@ def _named_on_r2() -> str | None:
         from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        return f"r2:{R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE]).revision_sha256}"
+        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE])
+        PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
+        return f"r2:{ref.revision_sha256}"
     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
         logger.info("Long NSE file: its revision on R2 not read (%s).", type(exc).__name__)
         return None
