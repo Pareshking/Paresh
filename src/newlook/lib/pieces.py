@@ -92,9 +92,9 @@ def there(data: dict) -> bool:
     return all((pages.STATIC / n.removeprefix(pages.URL + "/")).is_file() for n in named)
 
 
-def figures(kept: Any, make: Any) -> dict:
-    """A page's kept figures (lib/kept.py) with their files; made again when a file is gone."""
-    held = kept.figures(make)
+def figures(kept: Any, make: Any, first: Any = None, show: Any = None) -> dict:
+    """A page's kept figures (lib/kept.py) with their files; made again when a file is gone. `first`, `show`: as there, a part made sooner."""
+    held = kept.figures(make, first, show)
     if not there(held):
         make()              # the same figures write the same files
     return held
