@@ -38,18 +38,18 @@ from src.loaders.screener_quarters import _CELL, _DATE_KEY, _ROW, _basis, _label
 # table -> {a row's name on the page -> its column here}
 ROWS: dict[str, dict[str, str]] = {
     "profit-loss": {"sales": "sales", "revenue": "sales", "expenses": "expenses", "operating profit": "operating_profit", "financing profit": "operating_profit",
-                    "other income": "other_income", "interest": "interest", "depreciation": "depreciation", "profit before tax": "pbt", "tax %": "tax_pct",
-                    "net profit": "net_profit", "eps in rs": "eps", "dividend payout %": "payout_pct"},
+                    "other income": "other_income", "interest": "interest", "depreciation": "depreciation", "profit before tax": "pbt", "tax pct": "tax_pct",
+                    "net profit": "net_profit", "eps in rs": "eps", "dividend payout pct": "payout_pct"},
     "balance-sheet": {"equity capital": "equity", "share capital": "equity", "preference capital": "preference", "reserves": "reserves", "deposits": "deposits",
                       "borrowings": "borrowings", "borrowing": "borrowings", "other liabilities": "other_liabilities", "total liabilities": "total_liabilities",
                       "fixed assets": "fixed_assets", "cwip": "being_built", "investments": "investments", "other assets": "other_assets", "total assets": "total_assets"},
     "cash-flow": {"cash from operating activity": "cash_operating", "cash from investing activity": "cash_investing", "cash from financing activity": "cash_financing",
                   "net cash flow": "cash_net", "free cash flow": "cash_free"},
     "ratios": {"debtor days": "debtor_days", "inventory days": "inventory_days", "days payable": "payable_days", "working capital days": "working_capital_days",
-               "roce %": "roce_pct", "roe %": "roe_pct"},
+               "roce pct": "roce_pct", "roe pct": "roe_pct"},
     "shareholding": {"promoters": "founders", "fiis": "foreign", "diis": "funds", "government": "government", "public": "public", "others": "others", "no. of shareholders": "holders"},
 }
-LEFT = {"sales growth", "revenue growth", "opm %", "financing margin %", "cash conversion cycle"}     # worked out of the rows above
+LEFT = {"sales growth", "revenue growth", "opm pct", "financing margin pct", "cash conversion cycle"}     # worked out of the rows above
 LEFT_FROM = ("cfo/",)                                                                               # and by their first letters: "CFO/EBITDA Share of ..."
 ACCOUNTS = ("profit-loss", "balance-sheet", "cash-flow", "ratios")
 KEYS = ["symbol", "part", "period_end"]
@@ -94,7 +94,7 @@ def _table(name: str, section: str, out: Company) -> list[tuple[str | None, str,
         cells = [_text(c) for c in _CELL.findall(row)]
         if len(cells) != len(head) + 1:                     # a row of buttons or of another shape is no figure
             continue
-        said = _label(cells[0])
+        said = _label(cells[0]).replace(" %", " pct")       # "tax pct" is not "tax": the sign says that the row is no rupees
         column = ROWS[name].get(said)
         if column is None:
             if said and said not in LEFT and not said.startswith(LEFT_FROM):

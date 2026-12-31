@@ -19,6 +19,11 @@ on:
   schedule:
     - cron: '23 4 * * 6'    # Saturday 04:23 UTC (09:53 IST)
   workflow_dispatch:
+    inputs:
+      go_on:
+        description: "Go on with the read of every company after the site stopped it (S359)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -89,6 +94,56 @@ jobs:
           # shellcheck disable=SC2086   # $files is a list of paths
           bash scripts/commit_and_push.sh -m "chore(data): Screener earnings, weekly [skip ci]" \
             --what "the earnings files" \
+            $files
+
+      # S359 (owner, 31 Dec 2026: "Let's do it also, screener have everything"): each company's yearly accounts, cash, loans and owners, from
+      # the same pages. After the earnings files are in, so that nothing here can hold them back. From 9 January 2027 the first runs also read
+      # every company once (~1,290 pages at ~2.6 s, about an hour; 100 minutes at the most, the next run goes on where it stopped), the
+      # Nifty Total Market first. The first refusal (403, 429, a page that asks for a person) ends it, and it stays ended until a person
+      # starts this workflow with go_on. Reader: the new stock page, its money, loans and owners.
+      - name: Read every company once, from 9 January 2027 (S359)
+        env:
+          PYTHONPATH: .
+          GO_ON: ${{ inputs.go_on && '--go-on' || '' }}
+        run: |
+          # shellcheck disable=SC2086   # one flag or none
+          python -I scripts/screener_companies.py every --cache "$RUNNER_TEMP/every_company" \
+            --read "$RUNNER_TEMP/screener_pages" --from-r2 $GO_ON
+
+      - name: Build the company tables (S359)
+        env:
+          PYTHONPATH: .
+        run: |
+          python -I scripts/screener_companies.py build --cache "$RUNNER_TEMP/screener_pages" --cache "$RUNNER_TEMP/every_company" \
+            --store screener_companies.parquet --from-r2
+
+      - name: Publish the company tables' full history to R2 (S359)
+        if: ${{ hashFiles('screener_companies.parquet') != '' }}
+        env:
+          PYTHONPATH: .
+        run: |
+          python scripts/r2_publish.py \
+            --skip-if-published \
+            --path screener_companies.parquet \
+            --dataset fundamentals/screener_companies \
+            --source screener_company_tables \
+            --key-root archive/fundamentals/screener_companies \
+            --pipeline-version "screener_companies_v1"
+
+      # Also after a build that wrote nothing: where the read of every company stands has to be kept.
+      - name: Commit and push the company tables (S359)
+        if: ${{ !cancelled() }}
+        run: |
+          files=""
+          for f in data/reference/screener_companies.csv data/reference/screener_companies_read.json; do
+            if [ -f "$f" ]; then files="$files $f"; fi
+          done
+          if [ -z "$files" ]; then echo "No company table yet"; exit 0; fi
+          # shellcheck disable=SC2086   # $files is a list of paths
+          git add $files
+          # shellcheck disable=SC2086
+          bash scripts/commit_and_push.sh -m "chore(data): company tables, weekly [skip ci]" \
+            --what "the company tables" \
             $files
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches

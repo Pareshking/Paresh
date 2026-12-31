@@ -203,6 +203,7 @@ def _save(cache: str, symbol: str, kind: str, text: str) -> None:
         fh.write(text)
 
 
+REFUSED = "refused.txt"
 PERSON = re.compile(r"captcha|cf-chl|<title>\s*just a moment|unusual traffic|too many requests", re.I)
 
 
@@ -248,6 +249,8 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
     (symbol -> company name) is for the name search when the symbol finds no page. `get`: `once` for the read of every
     company; `minutes`: no page is begun after so many. Answers why the site stopped the run, None when it did not."""
     os.makedirs(cache, exist_ok=True)
+    if os.path.exists(os.path.join(cache, REFUSED)):
+        os.remove(os.path.join(cache, REFUSED))
     manifest_path = os.path.join(cache, "manifest.json")
     manifest = read_manifest(cache) if os.path.exists(manifest_path) else {}
     ids = load_ids()
@@ -283,6 +286,8 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
             time.sleep(pause)
     except Blocked as err:
         refused = str(err)
+        with open(os.path.join(cache, REFUSED), "w", encoding="utf-8") as fh:   # S359: the read of every company, later in the job, does not ask again
+            fh.write(refused + "\n")
         print(f"stopped: {err}", flush=True)
     _dump_json(manifest, manifest_path)
     return refused
