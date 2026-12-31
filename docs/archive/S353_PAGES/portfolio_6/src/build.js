@@ -56,6 +56,8 @@ const first=`
     <div data-f="P2 P3 P28">${fig('c-strip')}</div>
   </div></div>`;
 const NOW=JSON.parse(fs.readFileSync(at('young.json')));
+/* what the Dashboard prints as the deepest fall of the rule in force: quoted from its own facts */
+const DASH=JSON.parse(fs.readFileSync(at('../../fin_dashboard/facts/facts_j.json'))).facts.find(c=>c.id==='j_falls').values.since_october_2021_pct;
 const NAME=eval('('+/const NAME=(\{[^}]*\});/.exec(txt('portfolio.js'))[1]+')');/* one name for one share on every list */
 /* who stands past the 20% line, by past.json: none, one or several */
 const NW=['None','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],overLine=(id,R)=>{const L=PAST[id].map(r=>[(NAME[r[0]]||R.find(q=>q[0]===r[0])?.[1]||r[0]).split(' ')[0],r[1].toFixed(1)+'%']);return !L.length?'None is past the 20% line of the new selling rule.':L.length===1?`One is past the 20% line of the new selling rule: ${L[0][0]}, ${L[0][1]} below its one-year high.`:`${NW[L.length]||L.length} are past the 20% line of the new selling rule: ${list3(L.map(l=>l.join(' ')))} below their one-year highs.`};
@@ -147,12 +149,12 @@ const record=`
       <p class="q asked">When it fell, was it the market or the list?</p>
       <h2 class="big2">Once with the market. Once with most other shares. The deepest was mostly its own: <span class="nb">−41.0%</span> against <span class="nb">−13.5%.</span></h2>
       ${one('From 7 to 23 October 19 of its 20 shares fell. The index was held up by its largest companies; the average of the 750 shares lost 7.5%.')}
-      <p class="fine wideonly">The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s “more than a third”.</p>
+      <p class="fine wideonly">The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s ${DASH}% since October 2021.</p>
       ${fig('c-falls',' pic')}
     </div>
     ${asks('More about the falls',
       ask('october','P7','Who fell how far in October?','The list 12.6%, <span class="wide">the 50 strongest shares 14.0%, </span>the average share 7.5%, the market 3.1%.',say('From 7 to 23 October. It was back at its old high on 2 December, 38 trading days after that high.')+fine('Of all 750 shares 88 in 100 fell.'),fig('c-oct')),
-      ask('below','P26 P3 P7 CLASH','How far below its high, day by day?','Now 1.1%. Live it was at most 12.6%, from January to September 13.4%.',slimp('The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s “more than a third”.')+say('Each of the two pieces counts from its own first day.')+fine('Momentum 50 is NSE’s own list of 50 strong shares; touch the picture.'),fig('c-below')),
+      ask('below','P26 P3 P7 CLASH','How far below its high, day by day?','Now 1.1%. Live it was at most 12.6%, from January to September 13.4%.',slimp('The rule used until December fell 41.0% from 2024 to 2026, worked out. The rule in force from 30 December, tried on the same years, fell 36.8%: the Dashboard’s '+DASH+'% since October 2021.')+say('Each of the two pieces counts from its own first day.')+fine('Momentum 50 is NSE’s own list of 50 strong shares; touch the picture.'),fig('c-below')),
       ask('bumpy','P26','How bumpy is it?','%%BUMPY%%',say('%%BUMPY2%%')+fine('How much it moves with the index, and how it shares good and bad days: when the live record is a year old, at the start of October 2027.'),table(['','Live','January to September, worked out'],[['Worst day','−3.1%<small>15 October; market +0.5%</small>','−4.3%<small>1 February; market −2.0%</small>'],['Worst month','−4.3%<small>October; market −1.2%</small>','−9.9%<small>March; market −11.4%</small>']])),
       ask('later','P14','What if I had started a month later?','From 30 October +11.8% (market +7.9%), from 30 November +3.0% (−2.9%).',say('Three starts so close together: no pattern.')+fine('Earlier starts reach into the worked-out months and are not printed beside these.'),'<div id="t-later"></div>'))}
 </div></section>`;

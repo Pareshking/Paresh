@@ -151,7 +151,7 @@ for lv in LV:
     for g,v in L[lv].items():
         v=np.array(v)
         if np.isfinite(v).sum()>30:
-            w=v[np.isfinite(v)];G[lv][g]['ln']=code(v);G[lv][g]['use']=[r(np.quantile(w,.25)),r(np.quantile(w,.75))] if len(w)>=100 else None
+            w=v[np.isfinite(v)];G[lv][g]['ln']=code(v);G[lv][g]['use']=[r(np.quantile(w,.1),4),r(np.quantile(w,.9),4)] if len(w)>=100 else None  # the usual range: 8 of 10 of the weeks, the site's one meaning (31 December); the page rounds once
             if G[lv][g]['n']>=10: near(v[-1],G[lv][g]['sp']['6'][0],.06,g+' line end')
 # ---- month by month: twelve whole months and December so far, members of the first day
 me=pd.Series(F.index,F.index).resample('ME').last().dropna();me=[d for d in me if d>=T('2025-11-28')][:-1]+[NOW];out['months']=[iso(d) for d in me[1:]]

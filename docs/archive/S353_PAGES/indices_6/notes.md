@@ -92,3 +92,9 @@ Figures 3,629 at 1440 and 390: 0 differ; spoilt 12, caught 12. Lines 10,605 and 
 - Page and sources as they stood: `tmp/before_vote/`.
 - `data.py` gives `cost` (what the middle one of the 750 costs, by the statistician's rule on `reference/screener_quarters.csv`: 37.1 and 24.3; the site's own profit file `profit_v2b` gives 37.8 and 24.9), `hab` (ten years, small and large: index and middle share), `left` (who left the 750, and what came after for the Nifty 500). `check_data.py` counts all three again from the repository's lists and its long closes; five new spoils (`--part=9` to `11`).
 - Folds: `#records` (picture of 104), `#past` (table and picture of the six against their own past), `#left`, `#counted`. The two pictures are drawn when their fold opens (`late`).
+
+## One meaning of "usual range" (31 December 2026; `s371/round/usual_done.md`)
+- Page and sources as they stood: `tmp/before_usual/`.
+- "Usual range" is 8 of 10 of all days, from the 10th to the 90th of every hundred (was the middle half); "usual" alone is the middle day. `data.py`: `use` (89 indices, price to profit since 1 April 2021) and `pbuse` (111, price to book since 23 September 2024), to four places and more, the page rounds once. The yield has no usual range, as before.
+- The headline of the price part is written in `indices.js` (`part('h3')`) from today's price and the middle day; the picture of the whole record has room for the band.
+- `check_data.py` counts both bounds again from the repository's own index files and holds every day against them (inside: 79.9 to 82.7 of 100). `check_figures.js`: every bound, the words, both tables, the headline; four planted faults (`--spoil --part=4`, `--part=5`). `tmp/u_head.js`: the headline in every case.

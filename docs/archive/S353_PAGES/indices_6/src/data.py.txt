@@ -43,7 +43,7 @@ for n,k in SIX.items():
     for a,b in zip(out['six'][n]['now']+out['six'][n]['ago'],list(z['now']['pct_from'].values())+list(z['month_ago']['pct_from'].values())): near(a,b,.0051,n+' past')
     for a,b in zip(out['six'][n]['d'],('day','week','month','three_months','year')): near(a,q[b],.0051,n+' '+b)
     out['size'][n]=[[r(v,2) for v in s.reindex(days)],[r(v,1) for v in e.reindex(days)]]
-# price to profit, to book, yield: the six by week, every other by month (last session of each); usual range of days since 1 April 2021
+# price to profit, to book, yield: the six by week, every other by month (last session of each); usual range: 8 of 10 of its days since 1 April 2021, from the 10th to the 90th of every hundred (the site's one meaning, 31 December); to four places, the page rounds once
 wk=pd.Series(c.index,c.index).resample('W-FRI').last().dropna();mo=pd.Series(c.index,c.index).resample('ME').last().dropna();wk,mo=list(wk),list(mo)
 d21=c.index[c.index>=APR];out['wk'],out['mo'],out['d21']=[[iso(d) for d in x] for x in (wk,mo,d21)];out['rec'],out['pe21'],out['use']={},{},{}
 for k in c.columns:
@@ -57,9 +57,9 @@ for k in c.columns:
     if set(o)-{'cap'}: out['rec'][k]=o
     p=pe[k][APR:].dropna()
     if len(p)>=740: # three years of days
-        now=p.get(NOW);out['use'][k]=[r(p.quantile(.25),1),r(p.quantile(.75),1),r(p.median(),1),iso(p.index[0]),r(p.max(),1),iso(p.idxmax()),r(p.min(),1),iso(p.idxmin()),r(pe[k][BASE[12]],1)]
+        now=p.get(NOW);out['use'][k]=[r(p.quantile(.1),4),r(p.quantile(.9),4),r(p.median(),4),iso(p.index[0]),r(p.max(),1),iso(p.idxmax()),r(p.min(),1),iso(p.idxmin()),r(pe[k][BASE[12]],1)]
     b=pb[k][T('2024-09-23'):].dropna()
-    if len(b)>=490: out.setdefault('pbuse',{})[k]=[r(b.quantile(.25)),r(b.quantile(.75))]
+    if len(b)>=490: out.setdefault('pbuse',{})[k]=[r(b.quantile(.1)),r(b.quantile(.9))]
     if k in SIX.values(): out['pe21'][k]=code(pe[k].reindex(d21).values)
 # price to profit of all that have a usual range: the place among its own days on three dates, how many were cheaper or dearer; the days its profit jumped by a quarter (from one figure to the next, with no more than a month between);
 # and whether its companies changed since three months ago: profit moved by a tenth in a day and book value or dividends moved with it by 3% (a profit that moves alone is a result that came in)

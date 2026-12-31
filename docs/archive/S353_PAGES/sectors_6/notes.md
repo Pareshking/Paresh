@@ -45,7 +45,7 @@ Every picture: name or day, then its figures. Map: lead, breadth, both on 23 Nov
 
 ## Counted by me (`src/data.py`), for the statistician
 1. Leads over 1, 3, 6, 12 months for sectors and 55 industries (S1's method), breadth now and a month ago, places, best 50, ten best.
-2. The weekly lead since December 2023, each week with its own members; usual is the middle half.
+2. The weekly lead since December 2023, each week with its own members; usual range is 8 of 10 weeks (since 31 December; before, the middle half).
 3. The month's value and who lifted it; 2026 with, without the largest, middle one; both months and 12-month lines.
 4. Profit from `profit_v2b.parquet`: healthcare +17%, medicines +18% (as Market), technology +14%.
 5. The 750 in equal parts against the Total Market (closes carried forward): 0.9.
@@ -83,3 +83,8 @@ Held against approved.json: one difference (Finance, above), and the four sector
 - `check_figures.js`: every name of the list is typed into the field once and its three figures, ring and slider are held; the price row word for word; one way on the map; four more planted faults.
 - The own share's change is that of the dots (a payout of 10% or more taken out); a share in the list only since then has the record's. PTC India, Vedanta and India Glycols therefore differ from their 12-month figure in the list "All" (docs/DATA_FINDINGS.md F80, F93).
 - `tmp/mut.js`: lead_holds, no_again, no_pe.
+
+## One meaning of "usual range" (31 December 2026; `s371/round/usual_done.md`)
+- Page and sources as they stood: `tmp/before_usual/`.
+- The band of the weekly lead is 8 of 10 weeks (`use` in `data.py`: the 10th and 90th of every hundred), its reading says "usual range"; "the usual one" elsewhere is the middle one and stays. No sentence rests on the band.
+- `check_count.py` counts every week and both bounds again for 56 sectors and industries (`ur`): the largest difference is the rounding. `check_figures.js`: bounds, words, two planted faults (the old middle half; an upper bound).

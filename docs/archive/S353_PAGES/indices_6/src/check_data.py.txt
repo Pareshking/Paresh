@@ -20,10 +20,23 @@ for k, v in rows.items():
     ret = {m: None if base[m] < first else (now[0] / v[base[m]][0] - 1) * 100 for m in base}
     yr = [v[d][0] for d in ds if d > '2025-12-24']
     out['list'][k] = dict(first=first, pe=now[1], pb=now[2], dy=now[3], hi=(now[0] / max(yr) - 1) * 100 if first <= '2025-12-24' else None, **{'m%d' % m: ret[m] for m in ret})
-    p = sorted(v[d][1] for d in ds if d >= '2021-04-01' and v[d][1] is not None)
-    if len(p) >= 740:
-        q = lambda a: p[int((len(p) - 1) * a)] + (p[min(len(p) - 1, int((len(p) - 1) * a) + 1)] - p[int((len(p) - 1) * a)]) * ((len(p) - 1) * a % 1)
-        out['use'][k] = [q(.25), q(.75), q(.5)]
+# the usual range, 8 of 10 days: the repository's own index files, not the copy the page is built from. Days in order of price; the bound stands where a tenth of them lie below (above);
+# then every day is held against the two bounds once more: inside 80 of 100, below and above no more than 10 each (one day of play)
+RP = '/home/user/Paresh/data/'; own = {}; out['pbuse'] = {}; out['inside'] = {}
+for r in pq.read_table(RP + 'nse_indices_history.parquet', columns=['date', 'key', 'pe', 'pb']).to_pylist() + list(csv.DictReader(open(RP + 'nse_indices_recent.csv'))):
+    d = str(r['date'])[:10]
+    if '2021-04-01' <= d <= NOW: own.setdefault(r['key'], {})[d] = (num(r['pe']), num(r['pb']))
+def bound(p, a):
+    at = (len(p) - 1) * a; i = int(at)
+    return p[i] if i + 1 >= len(p) else p[i] + (p[i + 1] - p[i]) * (at - i)
+for k, v in own.items():
+    for name, i, day0, least in (('use', 0, '2021-04-01', 740), ('pbuse', 1, '2024-09-23', 490)):
+        p = sorted(z[i] for d, z in v.items() if d >= day0 and z[i] is not None)
+        if len(p) < least: continue
+        lo, hi = bound(p, .1), bound(p, .9); under, over = sum(x < lo for x in p), sum(x > hi for x in p); tenth = len(p) / 10 + 1
+        assert under <= tenth and over <= tenth and sum(x <= lo for x in p) >= tenth - 2 and sum(x >= hi for x in p) >= tenth - 2, (k, name, lo, hi, under, over, len(p))
+        out[name][k] = [lo, hi, bound(p, .5)]; out['inside'][name + ' ' + k] = 100 * (len(p) - under - over) / len(p)
+print('usual ranges', len(out['use']), len(out['pbuse']), 'days inside, of 100: least', round(min(out['inside'].values()), 1), 'most', round(max(out['inside'].values()), 1), 'the six', {k: [round(x, 2) for x in out['use'][k]] for k in ('nifty_50', 'nifty_500', 'nifty_total_market', 'nifty_midcap_150', 'nifty_smallcap_250', 'nifty_microcap_250')})
 C = lambda k, d: rows[k][max(x for x in rows[k] if x <= d and rows[k][x][0] is not None)][0]
 for s, k, p in (('Momentum', 'nifty200_momentum_30', 'nifty_200'), ('Quality', 'nifty200_quality_30', 'nifty_200'), ('Value', 'nifty500_value_50', 'nifty_500'), ('Low volatility', 'nifty100_low_volatility_30', 'nifty_100'), ('Alpha', 'nifty100_alpha_30', 'nifty_100'), ('Equal weight', 'nifty50_equal_weight', 'nifty_50')):
     f = min(rows[k])

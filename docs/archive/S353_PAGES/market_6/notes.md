@@ -93,3 +93,6 @@ The three small strips on the first screen do not answer; each links to the open
 
 ## What the 750 are made of, 31 December, later (D6; `s371/round/dashboard_next_done.md`)
 ₹55 and ₹4, "as the index weighs them": `count/vote.py` takes the units of the five sizes from NSE's closing levels since the review of 30 September (first day `REVIEW`; it stops when a review lies in between). The counts by founders' holdings (53) and by full value (45) stand beside it in claim NW. `count/check_vote.py` counts it again down a chain of other indices. Before: `studio/tmp/before_next/fin_market/`.
+
+## One meaning of "usual range" (31 December 2026; `s371/round/usual_done.md`)
+Every band here is 8 of 10 days and every "usual" the middle one: nothing to count again. One sentence takes the words of Indices ("Only the 250 small companies cost more than on their middle day ..."; `build.js`, and its form for a day without the figures in `market.js`). Before: `tmp/before_usual/`.

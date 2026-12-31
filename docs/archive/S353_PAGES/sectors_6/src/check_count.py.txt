@@ -70,6 +70,21 @@ wk=['2024-03-28','2025-01-03','2025-10-31'];al['wk']=wk
 for d in wk:
     d=pd.Timestamp(d);r=mv(d-pd.DateOffset(months=6),d);g0=r.groupby(LB['sector'].reindex(r.index)).median()
     for g in o['sector']: o['sector'][g].setdefault('wk',[]).append(float(g0[g]-r.median()) if g in g0 else None)
+# the usual range of the weekly lead, 8 of 10 weeks, for every sector and industry: the last trading day up to each Friday since Christmas 2023, and today, groups of five companies or more, a hundred weeks at least;
+# the weeks in order, a tenth of them below the one bound and a tenth above the other, and every week held against the two bounds once more
+wd=[max(d for d in px.index[(px.index>f-pd.Timedelta(days=7))&(px.index<=min(f,N))]) for f in pd.date_range('2023-12-29',N+pd.Timedelta(days=6),freq='7D')] # Friday, or the last day before it (a Saturday session belongs to the week after)
+ld={k:{} for k in LB}
+for d in wd:
+    r=mv(d-pd.DateOffset(months=6),d);a=r.median()
+    for k,L in LB.items():
+        for g,q in r.groupby(L.reindex(r.index)):
+            if len(q)>=5: ld[k].setdefault(g,[]).append(float(q.median()-a))
+def cut(p,a): i=(len(p)-1)*a;j=int(i);return p[j]+(p[min(j+1,len(p)-1)]-p[j])*(i-j)
+for k in ld:
+    for g,v in ld[k].items():
+        if len(v)<100: continue
+        p=sorted(v);lo,hi=cut(p,.1),cut(p,.9);u,w=sum(x<lo for x in p),sum(x>hi for x in p);assert abs(u-len(p)/10)<=1 and abs(w-len(p)/10)<=1,(k,g,u,w,len(p));put(k,g,'ur',[lo,hi,len(p),100*(len(p)-u-w)/len(p)])
+_i=[o[k][g]['ur'][3] for k in o for g in o[k] if 'ur' in o[k][g]];print('usual ranges of the weekly lead',len(_i),'weeks inside, of 100',round(min(_i),1),round(max(_i),1))
 # profit under the one rule
 q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end']);bank=q.sales_label.astype(str).str.lower().str.startswith('revenue');oi=q.other_income;tx=q.tax_pct
 q['y']=np.select([bank|oi.isna(),tx.between(0,60),tx.isna()|q.pbt.isna()],[q.net_profit,q.net_profit-oi*(1-tx/100),q.net_profit-oi*.75],(q.pbt-oi)*.75);q=q.sort_values(['symbol','quarter_end']);odd=~(bank|oi.isna())&~tx.between(0,60)&tx.notna()&q.pbt.notna()

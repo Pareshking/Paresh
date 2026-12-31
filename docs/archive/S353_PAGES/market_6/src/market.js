@@ -403,8 +403,8 @@ function missing(D,cnt){
   if(MISS.profit){const r=S('N','price_profit').findLast(q=>q[2]!=null&&q[3]!=null);
     put('profitSay',`The profit figure of ${D} has not arrived; the last one is of ${longDay(r[0])}. The Nifty Total Market cost 28 times its yearly profit on the record day and ${nf(r[3],1)} times then.`);
     put('changedTimes',`${nf(P.market_times_profit,1)}<small>${h}</small>`);put('changedProfit',`${sg(P.profit_12_months)}<small>${h}</small>`)}
-  if(MISS.dear){const R=S('R2c','today_on_its_own_range'),was=new Map(P.times_profit),up=R.filter(r=>was.get(r[0])>r[2]).map(r=>r[0]),t=!up.length?'no size cost more than usual for a rupee of profit':up.length===R.length?'every size cost more than usual for a rupee of profit':`only the ${and(up)} companies cost more than usual for a rupee of profit`;
-    put('dearAnswer',`The figures of ${D} have not arrived. On ${H} ${t}.`);put('dearSay',`The figures of ${D} have not arrived; these are of ${H}. That day ${t}, against its own usual since April 2021.`)}
+  if(MISS.dear){const R=S('R2c','today_on_its_own_range'),was=new Map(P.times_profit),up=R.filter(r=>was.get(r[0])>r[2]).map(r=>r[0]),t=!up.length?'no size cost more than on its middle day for a rupee of profit':up.length===R.length?'every size cost more than on its middle day for a rupee of profit':`only the ${and(up)} companies cost more than on their middle day for a rupee of profit`;
+    put('dearAnswer',`The figures of ${D} have not arrived. On ${H} ${t}.`);put('dearSay',`The figures of ${D} have not arrived; these are of ${H}. That day ${t}, counted since April 2021.`)}
   if(MISS.flow){const F=P.flow,m=MON[+P.date.slice(5,7)-1],n=dt(P.date).getUTCDate(),e=v=>sn(hund(v),0),q=F.since_2016;
     put('flowMore',`. The foreign figure of ${D} has not arrived; from 1 to ${n} ${m} they ${F.foreign<0?'sold':'bought'} ${rs(hund(Math.abs(F.foreign))).slice(1)}, net`);
     put('flowMonth',`${m}, to the ${ord(n)}`);put('flowRow',`${rs(hund(F.foreign))}<small>exchange ${e(F.exchange)}, <span>new shares ${e(F.new)}</span></small>`);
