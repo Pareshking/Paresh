@@ -1,0 +1,80 @@
+name: The nightly files of S389, made once on GitHub
+
+# The three new steps of nse_long_prices.yml, nse_indices.yml and nse_reference_sync.yml, run once on the building branch before they ever run on
+# main: does the exchange answer GitHub's machine, does the real index store hold what is asked of it, how long do they take. They read the published
+# release files and R2 (with the key that can only read) and write nothing outside this machine: the files are kept a week as an artifact, and the
+# session that builds the pages puts them into the branch as the first filling. To be taken out when the steps run on main.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths: ['.github/workflows/nightly_files_try.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-files-try
+  cancel-in-progress: true
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      # the key that can only read
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_RO_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_RO_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: What the jobs have in hand at that point
+        run: |
+          mkdir -p data_cache/nse_long
+          for f in nse_raw_pack.parquet nse_long_close.parquet; do
+            curl -fsSL --retry 3 -o "data_cache/nse_long/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/data-latest/$f"
+          done
+          python - <<'PY'
+          from src.storage.r2 import R2Archive, R2Config
+          from src.storage.reader import R2DatasetReader
+          reader = R2DatasetReader(R2Archive(R2Config.from_env()))
+          got = reader.read_parquet(reader.resolve_current("indices/nse_close_all"))
+          got.to_parquet("nse_indices.parquet")
+          print(len(got), "rows of the index store")
+          PY
+      - name: Fear index, bonds and overnight money
+        if: ${{ !cancelled() }}
+        run: time python scripts/build_other_prices.py --store nse_indices.parquet
+      - name: Price limits and numbers of shares
+        if: ${{ !cancelled() }}
+        run: time python scripts/build_price_limits.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet
+      - name: Gold
+        if: ${{ !cancelled() }}
+        run: time python scripts/build_other_prices.py --pack data_cache/nse_long/nse_raw_pack.parquet
+      - name: Index weights at the month's end
+        if: ${{ !cancelled() }}
+        run: time python scripts/collect_index_weights.py
+      - name: The founders' part
+        if: ${{ !cancelled() }}
+        run: time python scripts/collect_founders_part.py
+      - name: What was made
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p made
+          git status --short -- data
+          git status --short -- data | cut -c4- | while read -r f; do cp --parents -r "$f" made/; done
+          du -sh made
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: nightly-files
+          path: made/
+          retention-days: 7
+          if-no-files-found: warn
