@@ -110,3 +110,4 @@
   .phone-more{display:grid;gap:var(--s3)}.slim.aged,.oneline{display:block}.rest.ph{display:block;margin-block-start:.3rem}.rest.ph>summary{border-block-end:0}.no-pick .kick{margin-block-end:.1rem}}
 
 @media (max-width:74.99em){.no-pick .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.no-pick .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}/* no choice in this header: no room kept for it, as on Indices and Sectors */
+@media (max-width:22.4em){.stops a{padding-inline:0}.money{font-stretch:88%}.money small{font-stretch:84%}}

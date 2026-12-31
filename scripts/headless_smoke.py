@@ -238,10 +238,10 @@ def _check_nifty_1000(members_750: object) -> None:
 
 
 def _check_small_pages(nav: list) -> None:
-    """Watchlist, Guide and Data in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
+    """Market, Watchlist, Guide and Data in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
     import gzip
 
-    for label in ("Watchlist", "Guide", "Data"):
+    for label in ("Market", "Watchlist", "Guide", "Data"):
         link = next((e for e in nav if e.proto.label == label), None)
         if link is None:
             _fail(f"no {label} link in the navigation")
@@ -257,7 +257,8 @@ def _check_small_pages(nav: list) -> None:
         packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
         if not packed:
             _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
-        if json.loads(gzip.decompress(packed))["D"].get("part"):
+        given = json.loads(gzip.decompress(packed))
+        if (given.get("D") or given.get("data") or {}).get("part"):
             _fail(f"the new {label} was handed its first part only")
         kept = sys.modules[f"src.newlook.figures.{name}"].kept()
         if kept is None or not kept[1]:
