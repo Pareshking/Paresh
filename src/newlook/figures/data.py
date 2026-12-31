@@ -21,12 +21,11 @@ from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = {
-    "limit": "each share's highest and lowest price of the day, or only the days at one price and at the limit: about 20 KB; the nightly NSE closes",
     "before_2008": "closes before 2008, for highs that are older (IFCI, GMR Airports): about 3 MB, or one line a share, 40 KB; the nightly NSE long file",
     "beside": "NSE's own close of the ranked shares that its long file here leaves out (about 270) and of those no list ranks (about 1,000): about 50 KB; "
               "the nightly NSE closes",
 }
-FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json",
+FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv",
                              "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv",
                              "indices/ind_niftytotalmarket_list.csv", *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
 SINCE = "2024-10-01"            # the changed days begin here
@@ -265,11 +264,16 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     from src.engine.action_checks import load_announced
     from src.engine.rebalance_calendar import next_rebalance
     from src.engine.systems import membership_for
-    from src.loaders import app_pack, benchmark_store, nse_long
+    from src.loaders import app_pack, benchmark_store, nse_long, price_limits
+    from src.newlook.figures import watchlist
     from src.loaders.nse_calendar import not_a_session
 
     all_ = everybody.read(site, "the Data page", first)
     lists, day, sessions, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.shares, all_.changed, all_.printed
+    limits = price_limits.AtLimit(day, sessions)
+    low = {s: watchlist.at_lowest(limits, shares.new_code.get(s, s)) for s in all_.ranked.columns} if limits.known else {}
+    # [code, name, days running at its lowest price allowed, how many of them at one price all day, how many of the last at one price]
+    stuck = sorted(([s, shares.name(s), v[0], v[2], v[1]] for s, v in low.items() if v), key=lambda q: (-q[4], -q[2], q[1])) if limits.known else None
     tm = lists["total_market"]
     group: dict[str, int] = {}
     co, place = [], {}
@@ -368,7 +372,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
         "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": int((began > day - pd.DateOffset(years=1)).sum()), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
                   "market": iso(all_.index.index[0]), "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
                   "m500": index_history("nifty_500").get("baseline", {}).get("date")},
-        "stuck": None, "check_day": [iso(x) for x in next_rebalance(day)],
+        "stuck": stuck, "check_day": [iso(x) for x in next_rebalance(day)],
     }
     return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)},
             "_each": pieces.each("data", rows, first=tuple(e[1] or e[0] for e in d["examples"]) + tuple(e[0] for e in d["examples"]), own=False)}
