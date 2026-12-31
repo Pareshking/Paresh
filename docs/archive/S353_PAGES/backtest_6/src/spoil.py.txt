@@ -11,7 +11,7 @@ T=[(('luck','sales','ahead_of_the_old'),3,'random sales ahead of the old rule'),
 def run(html):
     open('../tmp/spoilt.html','w').write(html);os.path.exists('../tmp/dump.json') and os.remove('../tmp/dump.json');subprocess.run(['node','dump.js','../tmp/spoilt.html'],capture_output=True);r=subprocess.run([sys.executable,'check_figures.py','900'],capture_output=True,text=True);open('../tmp/dump.json','w').write(base);return r.stdout+r.stderr[-300:]
 put=lambda D:src[:i]+json.dumps(D,ensure_ascii=False).replace('</','<\\/')+src[j:]
-part=sys.argv[1:] or ['1','2','3','4']
+part=sys.argv[1:] or ['1','2','3','4','5']
 if '1' in part:
     for p,v,_ in T:
         o=D
@@ -26,4 +26,10 @@ if '4' in part:
     for a,b,w in [('near=n=>n>=9&&n<=11','near=n=>n>=8&&n<=10','the word at the bars'),('edge=e[0]||e[1]','edge=false','what the sentence calls clear'),("return['Worse.',edge?","return[edge?'Behind in both.':'Worse.',edge?","('verdict', 'grid: 10 stocks, months all equal')"),("k?', at 0.3%':''","k?'':''","('the rule as it stands', 'cost: 1.0')"),
         ("&&r.kind!=='none'&&!(r.kind==='set'&&r.row.y==null)","","no result seen, no try counted"),("const c=OLD||CAME;base();CAME=c;","base();","says whose rules it was tried on"),("const c=CAME;base();OLD=c","base()","Back returns to December"),("${f.five?`${p0(J.fall5)}, average of five buying days`:p0(RJ.deep.pct)}","${p0(RJ.deep.pct)}","('fall', 'stocks: 10'"),("sa:BOTH(200,50)}","sa:'below its 200-day average, when also below its 50-day'}","when also below"),("hr.length>1?`<b class","hr.length>9?`<b class","('sentence', 'deep')"),
         ("The average of five buying days is <b>","Averaged over five: <b>","new readers, before tax"),("Our page until December said","The page before this one said","new readers, before tax"),("a share stuck at its price limit now waits until it can be traded.","a share locked at its price limit now waits.","new readers, after tax"),("with the past cut into years and dealt out again by chance, it made","reshuffled in pieces of a year, it made","new readers, luck"),("hangs?'Thirty months made the lead':","hangs?'Thirty months carry the lead, as thirty others carry the index':","thirty months made the lead"),("t5<0?'behind':'level with'","t5<0?'level with':'level with'","'new readers, before tax', 'old'")]:
-        assert src.count(a)==1,a;r=run(src.replace(a,b));print('the words, planted:',b[:44],'found' if w in r else 'NOT FOUND',r.split('\n')[0])
+        assert src.count(a)==1,a;r=run(src.replace(a,b));print('the words, planted:',b[:44],'found' if w in r else 'NOT FOUND',r.split('\n')[0],flush=True)
+# the last round: at least one fault for each of its five changes
+if '5' in part:
+    for a,b,w in [('<p class="onward"><a href="portfolio.html#alone">','<p class="onward"><a href="portfolio.html">','the line to Portfolio'),("%, average of five buying days`}</small></dd>${set","%`}</small></dd>${set","('a year', 'stocks: 10'"),("${CLEAR}\n","${CLEAR}<p>Outside the striped band, which is not yet proof.</p>\n","('gone since the last round', 'striped band')"),
+        ("['Tax','Soft spot',","['Tax','Checked',","the ten, one line each"),("WIDE=matchMedia('(min-width:64em)')","WIDE=matchMedia('(min-width:200em)')",'the table of the years: open'),("WIDE=matchMedia('(min-width:64em)')","WIDE=matchMedia('(min-width:1em)')",'the table of the years: open'),
+        ('id="f-chg" data-only="jan"','id="f-chg" data-only="jan" open','the cloud of the changes'),('further right, better before 2010','further right, worse before 2010','the cloud of the changes')]:
+        assert src.count(a)==1,(src.count(a),a);r=run(src.replace(a,b));print('the last round, planted:',b[:60].strip(),'found' if w in r else 'NOT FOUND',r.split('\n')[0],flush=True)

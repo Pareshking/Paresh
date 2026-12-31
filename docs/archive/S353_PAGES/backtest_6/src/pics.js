@@ -123,17 +123,22 @@ pairs('#c-nine',D.nine.map(r=>[NINE[r[1]],span3(r[1],r[2]),r[3],r[4]]),{min:-74,
 
 /* ============ the years, the months ============ */
 const part=y=>{const r=D.years.find(q=>q[0]===y),m=D.months.filter(q=>+q[0].slice(0,4)===y).map(q=>MON[+q[0].slice(5)-1]);return!r||!partYear(r)?'':m[0]==='January'?', to '+m.at(-1):', '+m[0]+' to '+m.at(-1)},partYears=D.years.filter(partYear).map(y=>y[0]);
+/* the table of the years stands open on the computer, in two halves side by side; below 1024 px it waits behind "Figures" */
+const WIDE=matchMedia('(min-width:64em)');
+function openYears(){const h=$('#c-years'),b=$('.figs',h),t=$('.scroll',h);h.classList.toggle('opentab',WIDE.matches);if(!WIDE.matches)return;
+  b.hidden=true;t.hidden=false;t.tabIndex=-1;t.fill();const A=$('table',t),B=A.cloneNode(true),n=Math.ceil(A.tBodies[0].rows.length/2),keep=(T,a,z)=>T.tBodies[0].replaceChildren(...[...T.tBodies[0].rows].slice(a,z));keep(A,0,n);keep(B,n);t.append(B)}
+WIDE.addEventListener('change',()=>{theYears();if(HELD)hold(HELD)});
 function theYears(){const k=me()+2,Yr=D.years,beh=y=>y[k]<y[4]-.05&&part(y[0])===''; // a part year is not counted
 tf('#c-years',{n:Yr.length,day:i=>Yr[i][0]===LASTY?F.last:Yr[i][0]+'-12-31',at:d=>+d.slice(0,4)-Yr[0][0],read:'Read the years one by one',label:'Each calendar year from 1999 to '+LASTY+': the rule and the Nifty 500; the years in which the index did better stand on a tinted ground',
   tip:i=>{const y=Yr[i];return{h:y[0]+part(y[0]),r:[[OR,pc(y[k]),P()?'the rule':who(me()),'str'],[BL,pc(y[4]),'Nifty 500','bx'],[OR,pc(y[5-k]),who(1-me()),'dash thin']]}},
   how:`on a tinted ground the Nifty 500 did better.${partYears.length?` ${and(partYears)} ${partYears.length===1?'is a part year':'are part years'}, not counted.`:''}`,
-  table:{head:['Year','The rule','Nifty 500','Gap, points','The other set','Nifty Total Market'],rows:Yr.map(y=>[y[0]+part(y[0]),pc(y[k]),pc(y[4]),(v=>(v<0?'−':'+')+f1(Math.abs(v)))(y[OLD?8:6]),pc(y[5-k]),y[7]==null?NA:pc(y[7])])},
+  table:{head:['Year','The rule','Nifty 500','Gap, points','The other set','Nifty Total Market'],rows:Yr.map(y=>[y[0]+part(y[0]),pc(y[k]),pc(y[4]),pm(y[OLD?8:6]),pc(y[5-k]),y[7]==null?NA:pc(y[7])])},
   draw(w,g){const p=w<NAR,x0=g+(p?0:44),x1=w-g,h=p?270:320,mx=Math.max(...Yr.map(y=>Math.max(y[k],y[4])))*1.04,Y=lin(mx,-66,12,h),cw=(x1-x0)/Yr.length,sh=p||cw<34,xc=i=>x0+cw*(i+.5),bw=Math.min(17,Math.max(3,cw*.36)),[st,df]=stripe();let s=df;
     Yr.forEach((y,i)=>{if(beh(y))s+=R(x0+cw*i,6,cw,h-4,BL,'fill-opacity=".17"')});
     [100,50,0,-50].forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+(p?(v?T(x1,Y(v)-4,neg(v,0),'','end',hal()):''):T(x0-8,Y(v)+5,v?neg(v,0):'0','','end')));
     Yr.forEach((y,i)=>{const b=(v,x,c)=>R(x,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))),c);s+=b(y[k],xc(i)-bw-.6,cw<14?OR:st)+b(y[4],xc(i)+.6,BL);
       const n=beh(y);if(sh?n&&!(beh(Yr[i-1]||[0,0,9,9,0])&&i):n||(y[0]%5===0&&!beh(Yr[i+1])&&!beh(Yr[i-1])))s+=T(xc(i),h+20,sh?'’'+String(y[0]).slice(2)+(beh(Yr[i+1]||[0,0,9,9,0])?', ’'+String(y[0]+1).slice(2):''):y[0],n?'st':'','middle')});
-    return{h:h+28,svg:s+'<g class="cur"></g>',x:xc,top:6,bot:h+4,cur:i=>`<rect x="${(x0+cw*i).toFixed(1)}" y="6" width="${cw.toFixed(1)}" height="${h-4}" style="fill:none;stroke:var(--ink);stroke-width:1.75"/>`}}})}
+    return{h:h+28,svg:s+'<g class="cur"></g>',x:xc,top:6,bot:h+4,cur:i=>`<rect x="${(x0+cw*i).toFixed(1)}" y="6" width="${cw.toFixed(1)}" height="${h-4}" style="fill:none;stroke:var(--ink);stroke-width:1.75"/>`}}});openYears()}
 const pm=v=>(Math.abs(v)<.05?'':v<0?'−':'+')+f1(Math.abs(v)),mEnd=m=>{const q=D.lists.find(r=>r[0].startsWith(m));return q?q[0]:m+'-28'};
 const ORD=Object.fromEntries(D.ord.map(r=>[r[0],r]));
 function theMonths(){const M=D.months,c1=OLD?2:1,at=d=>{const m=d.slice(0,7),i=M.findIndex(r=>r[0]===m);return i<0?0:i};
@@ -277,7 +282,6 @@ $('#gch').addEventListener('change',e=>show(+e.target.value))}
 frame($('#c-sell'),{label:'Three months after a sale: the shares sold, the shares bought instead, the Nifty 500, in two halves; and the difference with what chance alone can make',how:'change in the three months after a sale. The last line: bought instead minus sold; the pale band is what chance alone can make'+(t=>t===D.sell.length?', and the mark lies inside it both times.':t?', and the mark lies inside it once.':', and the mark lies outside it both times.')(D.sell.filter(r=>Math.abs(r[5])<=r[6]).length),
   draw(w,g){const p=w<440,lw=p?112:176,X=lin(0,8,g+lw,w-g-50),[st,df]=stripe();let s=df,y=4;D.sell.forEach(r=>{s+=T(g,y+14,r[0],'st')+T(w-g,y+14,r[1]+' sales','','end');y+=24;[['the shares sold','sold',r[2],I2],['the shares bought instead','bought instead',r[3],st],['Nifty 500','Nifty 500',r[4],BL]].forEach(([t,u,v,c])=>{s+=T(g,y+15,p?u:t,'n')+R(X(0),y+2,X(v)-X(0),16,c,'rx="2"')+T(X(v)+7,y+16,pc(v),'n');y+=23});
     const Z=lin(-4,4,g+lw,w-g-50),e=r[6];y+=6;s+=T(g,y+15,'difference','n')+R(Z(-e),y,Z(e)-Z(-e),20,'url(#hat)')+R(Z(-e),y,Z(e)-Z(-e),20,'var(--soft)')+VL(Z(0),y-3,y+23,'stroke:var(--ink2);stroke-width:1')+`<rect x="${Z(r[5])-3}" y="${y-3}" width="6" height="26" rx="2" style="fill:var(--ink);stroke:var(--bg);stroke-width:2"/>`+T(w-g,y+16,pm(r[5])+(p?'':' pt'),'n','end');y+=48});return{h:y-16,svg:s}}});
-frame($('#c-jan'),{label:'Outline only: no figure yet',cap:'outline only: no figure stands in it yet.',draw(w,g){const x0=g,x1=w-g;return{h:170,svg:`<rect class="open1" x="${x0}" y="4" width="${x1-x0}" height="162" rx="6"/><path class="open1" d="M${x0+20} 140L${x1-20} 80"/><path class="open1" d="M${x0+20} 140L${x1-20} 100"/>`+T(w/2,30,'January’s 20 shares, and the list as it was changed','','middle')}}});
 /* the list on a date */
 {const ly=$('#ly'),lm=$('#lm');for(let y=LASTY;y>1998;y--)ly.append(new Option(y,y));MON.forEach((m,i)=>lm.append(new Option(m,i+1)));ly.value=LASTY;lm.value=+F.last.slice(5,7);let own=false;
 const show=()=>{const k=ly.value+'-'+String(lm.value).padStart(2,'0'),r=D.lists.find(q=>q[0].startsWith(k));if(!r){$('#lhead').textContent=`The test runs from June 1999 to ${monL(F.last)}.`;$('#lst').innerHTML='';return}

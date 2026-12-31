@@ -30,7 +30,7 @@ for s in sets:
     if 'Best mix' in s['name']: O['sets'].append({'name':s['name']}); continue
     me=s['month_ends']; ys={}
     for i in range(1,330): ys.setdefault(M[i-1][0][:4],[me[i-1],0])[1]=me[i]
-    O['sets'].append({'name':s['name'],'y':s['a_year'],'fall':s['worst_fall']['pct'],'buys':s['trades_a_year'],'lb':s.get('lead_before_2010'),'ob':s.get('ahead_in_100_histories_before_2010'),'ls':s.get('lead_since_2010'),'os':s.get('ahead_in_100_histories_since_2010'),'yb':s['before_2010'],'ys':s['since_2010'],'v':s['verdict'],'me':[sig(x) for x in me],'years':[r1((e/a-1)*100) for a,e in ys.values()]})
+    O['sets'].append({'name':s['name'],'y':s['a_year'],'fall':s['worst_fall']['pct'],'buys':s['trades_a_year'],'lb':s.get('lead_before_2010'),'ob':s.get('ahead_in_100_histories_before_2010'),'ls':s.get('lead_since_2010'),'os':s.get('ahead_in_100_histories_since_2010'),'yb':s['before_2010'],'v':s['verdict'],'me':[sig(x) for x in me],'years':[r1((e/a-1)*100) for a,e in ys.values()]})
 O['me']=['1999-06-30']+[m[0] for m in M]; ix=[100.0]
 for m in M: ix.append(ix[-1]*(1+m[3]/100))
 O['ixme']=[sig(x) for x in ix]
@@ -81,7 +81,11 @@ def under(v):
     for x in v: h=max(h,x);out.append(r1((x/h-1)*100))
     return out
 O['leadb']=[[r[2] for r in Q['rows']],under([r[2]/r[3] for r in L])]
-for r in O['years']: i=[k for k,m in enumerate(M) if m[0][:4]==str(r[0])]; r.append(r1((np.prod([1+oldm[k]/100 for k in i])-1)*100-(np.prod([1+M[k][3]/100 for k in i])-1)*100))
+# the gap of a year: both sides unrounded, the rule from its month ends, the index from its own closes (months rounded to two decimals moved the last digit in five years)
+n5={r['date']:float(r['nifty500']) for r in csv.DictReader(open('/home/user/Paresh/data/benchmarks.csv')) if r['nifty500'] and r['date']<=LAST}; n5end=lambda y: n5[max(k for k in n5 if k<=('1999-06-30' if y==1998 else f'{y}-12-31'))]
+for r in O['years']:
+    i=[k for k,m in enumerate(M) if m[0][:4]==str(r[0])]; ixy=(n5end(r[0])/n5end(r[0]-1)-1)*100; assert abs(ixy-r[4])<.0501,(r[0],ixy,r[4])
+    yg=lambda s_: r1((SET[s_]['month_ends'][i[-1]+1]/SET[s_]['month_ends'][i[0]]-1)*100-ixy); r[6]=yg('Live rules'); r.append(yg('Until December 2026'))
 O['nine']=[[f['name'],f['start'],f['end'],f['rule'],f['nifty500']] for f in mo['falls']]
 # ---- names, purchases, lists
 nm=J('names.json'); bu=b('b12_purchases')['rows']; ls=b('b16_lists')['rows']; tr={(t[0],t[4]):t for t in d('3_trades')['trades']}
@@ -138,4 +142,5 @@ g0=O['me'].index('2020-08'); mi=next(s for s in O['sets'] if s['name']=='Like a 
 # the five voted lines (T1 to T5): vote.py counts them
 vt=J('vote.json'); J_['vote']={'t1':{k:vt['t1'][k] for k in('crore','grown')},'t2':vt['t2'],'t3':vt['t3']['jan'],'t5':vt['t5']}
 for k in RR: RR[k]['alarm']={q:vt['t4'][k][q] for q in('limit','now','runs','false')}
+O.pop('days') # only its range is told now, at the falls (J.ruler, J.days)
 O['F']=F; O['J']=J_; O['R']=RR; json.dump(O,open('data.json','w'),ensure_ascii=False,separators=(',',':')); print(os.path.getsize('data.json')//1024,'KB')

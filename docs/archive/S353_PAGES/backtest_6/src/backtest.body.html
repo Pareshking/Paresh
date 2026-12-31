@@ -176,21 +176,20 @@
     <details class="qa" id="f-all" data-only="jan"><summary><b>Every purchase, with a search</b><span data-t="all-s"></span></summary><div class="one1"><div class="tools"><div class="find"><label for="pf" class="vh">Find a share</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="pf" autocomplete="off" spellcheck="false" placeholder="Find a share"></div><fieldset class="chips" id="pch"><legend class="vh">Which sales to show</legend><label><input type="radio" name="sale" value="all" checked><span>Newest first</span></label><label><input type="radio" name="sale" value="wrong"><span>Most wrong</span></label><label><input type="radio" name="sale" value="right"><span>Most right</span></label></fieldset></div><p class="fine" id="pn"></p><div class="scroll tall" tabindex="0" role="region" aria-label="Purchases"><table id="t-all" class="num"></table></div></div></details>
     <details class="qa" id="f-groups" data-only="jan"><summary><b>Which rule closed each purchase, and which kinds won?</b><span data-t="groups-s"></span></summary><div class="one1"><p class="say" data-t="groups-0"></p><fieldset class="chips" id="gch"><legend class="vh">Group by</legend></fieldset><div id="t-groups"></div><p class="fine" data-t="groups-1"></p></div></details>
     <details class="qa" id="f-sell" data-only="jan"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. No figure yet: purchases judged the same way, one to three months later.</p></div></div></details>
-    <details class="qa" id="f-jan" data-only="jan"><summary><b>What if January’s list had been left alone?</b><span>No figure yet: it is counted in January 2027.</span></summary><div><figure id="c-jan" class="viz"></figure><div class="more"><p class="say">It will show two lines for each year: the 20 shares of January, held and never touched, and the list as the rule changed it.</p></div></div></details>
+    <p class="onward"><a href="portfolio.html#alone"><b>What if January’s list had been left alone?</b> <span>On Portfolio <svg class="ic"><use href="#i-right"/></svg></span></a></p>
     <details class="qa" id="f-list" data-only="jan"><summary><b>What was on the list on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine">Worked out afterwards; not a list the site showed that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
   </div>
 </div></section>
 
 <!-- ============ before you change a rule ============ -->
 <section id="before" class="zone z3" tabindex="-1" aria-labelledby="h-before"><div class="wrap">
-  <div class="onebox" data-only="jan"><div class="part">
-    <p class="q">Before you change a rule</p>
-    <h2 id="h-before" class="big2" data-t="chg-h"></h2>
+  <div class="onebox" data-only="jan"><div class="part full wh">
+    <div class="hd"><p class="q">Before you change a rule</p><h2 id="h-before" class="big2" data-t="chg-h"></h2></div>
     <p class="say one" data-t="chg-1"></p>
     <p class="sure" data-t="chg-2"></p>
-    <div class="pic stack"><figure id="c-chg" class="viz"></figure><p class="out"><button class="on-link lk" type="button" id="tothis"></button></p></div>
   </div></div>
   <div class="folds">
+    <details class="qa" id="f-chg" data-only="jan"><summary><b data-t="dots-t"></b><span>How each did before 2010, and how it did since.</span></summary><div class="one1"><p class="say">Each dot is one changed rule: further right, better before 2010; higher up, better since.</p><div class="stack"><figure id="c-chg" class="viz"></figure><p class="out"><button class="on-link lk" type="button" id="tothis"></button></p></div></div></details>
     <details class="qa" id="f-tries" data-only="jan"><summary><b>Every change we show here, and its verdict</b><span data-t="tries-s"></span></summary><div class="one1"><div class="find"><label for="find2" class="vh">Find a change</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find2" autocomplete="off" spellcheck="false" placeholder="Find a change"></div><div class="scroll tall" tabindex="0" role="region" aria-label="Changes"><table id="t-tries"></table></div><p class="fine" data-t="tries-1"></p><p class="fine" data-t="tries-2"></p></div></details>
     <details class="qa" id="f-found"><summary><b data-t="found-t"></b><span data-t="found-s"></span></summary><div class="one1"><p class="fine" id="found-n"></p><div class="found" id="found"></div></div></details>
     <details class="qa" id="f-weights"><summary><b>Whose weights are these, and why not skip the last days?</b><span>NSE’s and MSCI’s indices use 6 and 12 months. This score adds 1, 3 and 9.</span></summary><div class="half" id="weights"></div></details>
@@ -204,12 +203,13 @@
   <p class="q">Can it be trusted?</p>
   <h2 id="h-trust" class="big2" data-t="trust-h"></h2>
   <div class="three gaps">
-    <div><h3 class="h4">Sector labels are today’s</h3><p>They serve for every year, not the label of the day.</p></div>
-    <div><h3 class="h4">The gap between buying and selling price is not measured</h3><p>Of the 0.3% for a sale and its purchase about 0.22 are fees and taxes on the trade. The rest is a guess.</p></div>
-    <div><h3 class="h4">Nobody outside has worked it out again</h3><p>A second program of our own gave the same trades, within 0.1 points a year.</p></div>
+    <div><h3 class="h4">Sector labels are today’s</h3><span class="vw" data-ck="Sector limit"></span><p>They serve for every year, not the label of the day.</p></div>
+    <div><h3 class="h4">The gap between buying and selling price is not measured</h3><span class="vw" data-ck="Costs"></span><p>Of the 0.3% for a sale and its purchase about 0.22 are fees and taxes on the trade. The rest is a guess.</p></div>
+    <div><h3 class="h4">Nobody outside has worked it out again</h3><span class="vw" data-ck="A second source for the result"></span><p>A second program of our own gave the same trades, within 0.1 points a year.</p></div>
   </div>
+  <ul class="tenl" id="tenl"></ul>
   <div class="folds">
-    <details class="qa" id="f-ten"><summary><b data-t="ten-t"></b><span data-t="ten-s"></span></summary><div class="one1"><div id="ten" class="ten"></div><p class="fine">The words are those of our page until December; their counts belong to its run from the end of 2009.</p></div></details>
+    <details class="qa" id="f-ten"><summary><b>How each was checked</b><span data-t="ten-s"></span></summary><div class="one1"><div id="ten" class="ten"></div><p class="fine">The words are those of our page until December; their counts belong to its run from the end of 2009.</p></div></details>
     <details class="qa" id="f-blind"><summary><b>What can this test not see?</b><span>What comes next. What anyone really earned. Whether you would have held on.</span></summary><div class="one1"><ul class="blind" id="blind"></ul></div></details>
   </div>
 </div></section>
