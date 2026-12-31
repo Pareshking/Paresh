@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.core.config import CRORE
 from src.core.logger import logger
 
 ROOT = Path(__file__).resolve().parents[2]
 BY_HAND = ROOT / "nse_index_rebuild" / "shares" / "counts.csv"
 CHANGES = ROOT / "data" / "share_changes.csv"
-CRORE = 1e7
 COLUMNS = ["date", "symbol", "shares", "before"]
 
 

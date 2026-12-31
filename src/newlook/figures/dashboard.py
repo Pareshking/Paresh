@@ -27,7 +27,7 @@ INDEX = {"total_market": (MARKET, MARKET_NAME), "nifty_1000": (MARKET, MARKET_NA
 OWN_FROM = pd.Timestamp("2027-01-01")       # the Nifty 1000 list stands beside NSE's own Nifty 1000 from here (S372)
 NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
-NOT_HELD: dict[str, str] = {}              # S389: the fear index, days at a price limit and numbers of shares are written at night
+NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",

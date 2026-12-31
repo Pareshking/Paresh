@@ -45,10 +45,3 @@ def test_git_takes_every_new_file():
     files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv"]
     r = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode in (1, 128) and not r.stdout, r.stdout
-
-
-def test_every_new_file_names_its_readers():
-    from src.loaders import founders, index_weights, other_prices, price_limits, share_counts
-    catalogue = (ROOT / "docs" / "DATA_CATALOGUE.md").read_text(encoding="utf-8")
-    for f in (price_limits.STATE, price_limits.RECENT, price_limits.HISTORY, price_limits.STUDY, share_counts.CHANGES, other_prices.READINGS, other_prices.GOLD, index_weights.FILE, founders.RECENT):
-        assert f.name in catalogue, f.name

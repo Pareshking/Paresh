@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
+from src.loaders.nse_adjusted import SERIES_RANK
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "data" / "price_limits.json"
@@ -39,7 +40,9 @@ RECENT = ROOT / "data" / "at_limit.csv"
 HISTORY = ROOT / "data" / "at_limit_history.parquet"
 STUDY = ROOT / "data" / "at_limit_study.json"
 SINCE = pd.Timestamp("2016-04-01")          # the micro and small companies' lists begin then; so do the pages' counts
-SERIES = ("EQ", "BE", "BZ", "SM", "ST", "SZ")
+SMALL_BOARD = ("SM", "ST", "SZ")
+SERIES = tuple(s for s in SERIES_RANK if s not in ("RR", "IV", "T0"))         # companies; trusts and the same-day trades have their own
+MAIN = tuple(s for s in SERIES if s not in SMALL_BOARD)
 DELIVERY = ("BE", "BZ", "ST", "SZ")         # every purchase must be paid and taken: no buying and selling within the day
 BANDS = (2, 5, 10, 20)
 COLUMNS = ["date", "symbol", "series", "side", "all_day", "by"]

@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 
 from src.engine import index_universe, membership
+from src.loaders.price_limits import MAIN
 
-MAIN = ("EQ", "BE", "BZ")
 NEXT_WITHIN, YEAR = 5, 248
 WORST = pd.Timestamp("2020-03-23")
 BY_SIZE = {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}

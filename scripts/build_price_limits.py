@@ -142,7 +142,7 @@ def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, compani
     from src.loaders import share_counts
     have = pd.read_csv(path, keep_default_na=False) if path.exists() else pd.DataFrame(columns=share_counts.COLUMNS)
     held = share_counts.rows(changes=path).groupby("symbol")["shares"].last()
-    now = {s: v[2] for s, v in shares.items() if v[0] in ("EQ", "BE", "BZ") and v[2] and s in companies}
+    now = {s: v[2] for s, v in shares.items() if v[0] in pl.MAIN and v[2] and s in companies}
     new = {s: n for s, n in now.items() if s not in held.index or abs(n - held[s]) >= 1}
     # The exchange enters its new numbers in one go at a month's end (29 to 30 December 2026: a fifth of all companies). More than half, or most of
     # them doubled or halved at once, is another unit or a shifted column.
