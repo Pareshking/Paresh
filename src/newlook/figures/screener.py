@@ -14,7 +14,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.lib import everybody, listed, names, packed, pieces, price_to_profit, profits, shares, systems, usual_counts, version
+from src.newlook.lib import everybody, listed, names, pieces, price_to_profit, profits, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.shares import num
@@ -71,12 +71,22 @@ def figures(site: Any) -> dict:
 
 # ── one list ──────────────────────────────────────────────────────────────────
 
+def book_of(y: systems.System) -> pd.DataFrame | None:
+    """The shares the list holds; None when they cannot be read, and the page says so."""
+    try:
+        return y.book if len(y.book) else None
+    except Exception:  # noqa: BLE001 - the Screener's own figures stand without it
+        logger.exception("New look: the %s list's shares could not be read.", y.system)
+        return None
+
+
 def in_order(y: systems.System) -> list[list]:
     """[code, place, place a month ago, three months ago, place among those that pass, on the list, score, on the list since] in the order of the places."""
     from src.engine.exit_watch import qualified_ranks
     r = y.ranking.sort_values("Rank", kind="stable")
-    held = set(y.book["Symbol"])
-    since = dict(zip(y.book["Symbol"], y.book["Entry Date"]))
+    book = book_of(y)
+    held = set() if book is None else set(book["Symbol"])
+    since = {} if book is None else dict(zip(book["Symbol"], book["Entry Date"]))
     among = qualified_ranks(r, held=held, rules=y.rules)
     whole = lambda v: None if pd.isna(v) else int(v)  # noqa: E731
     return [[t["Symbol"], int(t["Rank"]), whole(t.get("Rank (-1M)")), whole(t.get("Rank (-3M)")), whole(among.get(t["Symbol"])), int(t["Symbol"] in held),
@@ -199,7 +209,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
                  day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=len(p), sp=spark[s][0], lo=spark[s][1],
                  e50=num(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else num(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
                  **{f"sh{k}": num(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
-                 nh3=None if young else int(many.at[s, "3M"]), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
+                 nh3=None if young else int(many.at[s, "3M"]), p2=num(t.get("Rank (-2M)")), p6=num(t.get("Rank (-6M)")), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
                  quiet=None, quiet1=None, below20=None, score=num(t["Score"], 4))
         if s in quiet:
             v = min(quiet[s][0], float(usual.get(s)) if pd.notna(usual.get(s)) else quiet[s][0])
@@ -216,9 +226,23 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
                 edge.setdefault(k, {})[s] = round(float(e), 4)
         out[s] = b
+    was = profits.year_before(end)
+    grew = _a_year_before(q, was, main)
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
-    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends}
+    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+
+
+def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[str, tuple[float, float]]:
+    """{share of the Total Market list: (growth of its sales, of its profit without other income) in the quarter to `end`}, where it has both."""
+    q = q[q["symbol"].isin(main)]
+    was = profits.year_before(end)
+    q = q.assign(core=profits.without_other_income(q, q["quarter_end"].isin([end, was])))
+    now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol") for d in (end, was))
+    both = now.index.intersection(then.index)
+    a, b = ((now.loc[both, c] / then.loc[both, c].where(then.loc[both, c] > 0) - 1) * 100 for c in ("sales", "core"))
+    ok = a.notna() & b.notna() & (now.loc[both, "core"] > 0)
+    return {s: (float(a[s]), float(b[s])) for s in both[ok]}
 
 
 # ── everything ────────────────────────────────────────────────────────────────
@@ -292,15 +316,27 @@ def live(y: systems.System) -> str | None:
     return None if first is None else iso(pd.Period(first, "M").start_time)
 
 
-def made_on(day: pd.Timestamp) -> str | None:
-    """The day the smaller companies' list in force was made."""
+def list_made(day: pd.Timestamp) -> dict:
+    """{"on": the day the smaller companies' list in force was made, "floor": what a company had to be worth, \u20b9 crore, "rule": 1 when it chooses outside
+    the Nifty 1000, as since January 2027, 0 outside the 750}."""
     import json
+    out = {"on": None, "floor": 2000, "rule": 0}
     try:
-        months = json.loads(version.held("nanocap_membership.json").read_text(encoding="utf-8"))["months"]
-        return max((m for m in months if pd.Timestamp(m) <= day), default=None)
+        held = json.loads(version.held("nanocap_membership.json").read_text(encoding="utf-8"))
+        on = max(m for m in held["months"] if pd.Timestamp(m) <= day)
+        m = held["months"][on]
+        return {"on": on, "floor": round(m.get("floor_cr") or held["floor_cr"]), "rule": int(m.get("rule") == "ultra_nano")}
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("New look: the smaller companies' list not read (%s).", type(exc).__name__)
-        return None
+        return out
+
+
+def others_by_equal_months(y: systems.System, top: int = 20) -> int:
+    """How many of the strongest twenty would be others if the five periods counted the same."""
+    from src.engine.calendar_momentum import winsorised_z
+    r = y.ranking.set_index("Symbol")
+    z = pd.DataFrame({m: winsorised_z(pd.to_numeric(r[f"{m}M Sharpe"], errors="coerce")) for m in MONTHS})
+    return top - len(set(z.mean(axis=1).nlargest(top).index) & set(pd.to_numeric(r["Rank"]).nsmallest(top).index))
 
 
 def falling_days(px: pd.DataFrame, by: float = -.01) -> list[int]:
@@ -344,16 +380,17 @@ def make(site: Any, first: bool = False) -> dict:
     end, r = told["end"], lists["total_market"].rules
     minus = pd.DatetimeIndex([d for d in all_.sessions if d <= day])
     one = [minus[minus > day - pd.DateOffset(months=m)][0] for m in (1, 3)]
-    young = wait(lists, row, px)
-    names_ = {**all_.names, "wait": young}
+    young, made = wait(lists, row, px), list_made(day)
+    after = {s: iso(d) for s, d in sh.nse["first"].items() if s in sh.others and made["on"] and pd.notna(d) and d > pd.Timestamp(made["on"])}
+    names_ = {**all_.names, "wait": [[w[0], sh.name(w[0]), *w[1:]] for w in young], "new": after}
     meta = {
         "need": 126, "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
         "check": iso(check), "decided": iso(fill) if decided else None, "sessions": [iso(d) for d in minus[-21:]], "month": iso(month), "three": iso(three), "year": iso(year_ago(px, day)), "quarter": iso(end),
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
-        "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": len({n for o, n in all_.names["oc"].items() if n in set(main)}),
-        "madeon": made_on(day), "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
-        "nobook": [SHORT[k] for k, y in have.items() if y.book.empty], "part": int(first),
+        "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
+        "small": made, "madeon": made["on"], "equal": {SHORT[k]: others_by_equal_months(y) for k, y in have.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
+        "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]
     each: dict[str, Any] = {s: [b[f] for f in card] for s, b in row.items()}
