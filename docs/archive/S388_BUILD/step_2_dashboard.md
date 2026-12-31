@@ -5,7 +5,7 @@ Compared with it on 24 December's prices, all three lists; then read as a strang
 
 ## Weak points first
 
-1. **A new machine, or one with changed new-look code, waits.** The first list stands after 14 s, the whole page after 37 s (today's page: 10 s). With kept figures: 3.5 s after a restart, 0.6 to 0.9 s on each later visit (today 1.4 s). A change of the page's script or words alone costs nothing. Figures of older code are never shown, because the script may not know their form.
+1. **A new machine, or one with changed new-look code, waits.** The first list stands after 14 s, the whole page after 37 s (today's page: 10 s). With kept figures: 3.5 s after a restart, 0.6 to 0.9 s on each later visit (today 1.4 s; on a busy machine, side by side, 0.8 against 2.2). A change of the page's script or words alone costs nothing. Figures of older code are never shown, because the script may not know their form.
 2. **Memory** 1.0 to 1.2 GB at its highest while the figures are made (today's page 0.6; the site's guard stands at 1.8).
 3. **"Not here yet" stands in 16 places**, 17 for the smaller companies (table below).
 4. Checks that read the page itself (number, glossary and requirement audits) know today's look only. `headless_smoke.py` knows the new one.
@@ -40,7 +40,7 @@ Compared with it on 24 December's prices, all three lists; then read as a strang
 | The fear index | India VIX by day since July 2010, 160 KB | the nightly index sync (NSE's index file has its close) | Dashboard, Market |
 | Which share stood all day at its lowest price, where nobody can sell | each day's highest and lowest price, or only the days at the limit, 20 KB | the nightly NSE closes | Dashboard, Actions, Market |
 | A company by its number of shares, then and now | shares by quarter, 60 KB | the quarterly Screener job | Dashboard or Guide, Stock |
-| The rule's way down and back by week, its waits, how many shares change, months to tell skill from luck, what the best three make of a month | a block `on_past_prices`, 10 KB, in `data/backtest_reference.json` | the Sunday job that runs these rules already | Dashboard, Portfolio, Backtest |
+| The rule's way down and back by week, its waits, how many shares change, months to tell skill from luck, what the best three make of a month, how often a month's gap is 5 points | a block `on_past_prices`, 10 KB, in `data/backtest_reference.json` | the Sunday job that runs these rules already | Dashboard, Portfolio, Backtest |
 | How much more a share moves on its results day | the hour each result was filed | nobody holds it | Dashboard |
 | Shares back at an old high when the index is; the rule since 1999 | prices before 2008 | not on the server | Dashboard, Backtest |
 
