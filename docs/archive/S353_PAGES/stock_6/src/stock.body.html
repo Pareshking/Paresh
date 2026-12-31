@@ -24,11 +24,11 @@
     <nav class="site" id="site" aria-label="Site">
       <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Stock</button>
       <ul id="menu" class="menu" popover="auto">
-        <li><a href="#share">Dashboard</a></li><li><a href="#share">Actions</a></li><li><a href="#share" aria-current=page>Screener</a></li><li><a href="#share">Portfolio</a></li><li><a href="#share">Market</a></li><li><a href="#share">Indices</a></li><li><a href="#share">Sectors</a></li><li><a href="#share">Watchlist</a></li><li><a href="#share">Backtest</a></li><li><a href="#share">Data</a></li><li><a href="#share">Guide</a></li>
+        <li><a href="../fin_dashboard/dashboard.html">Dashboard</a></li><li><a href="../fin_actions/actions.html">Actions</a></li><li><a href="../screener_page/screener.html" aria-current=page>Screener</a></li><li><a href="../fin_portfolio/portfolio.html">Portfolio</a></li><li><a href="../fin_market/market.html">Market</a></li><li><a href="../fin_indices/indices.html">Indices</a></li><li><a href="../fin_sectors/sectors.html">Sectors</a></li><li><a href="../small_pages/watchlist/watchlist.html">Watchlist</a></li><li><a href="../backtest_page/backtest_whole.html">Backtest</a></li><li><a href="../small_pages/data/data.html">Data</a></li><li><a href="../small_pages/guide/guide.html">Guide</a></li>
       </ul>
     </nav>
     <div class="pick acts">
-      <a class="on-link" href="#share"><svg class="ic"><use href="#i-left"/></svg>Screener</a>
+      <a class="on-link" id="backto" href="../screener_page/screener.html"><svg class="ic"><use href="#i-left"/></svg><span>Screener</span></a>
       <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to watchlist</span><span class="on">On your watchlist</span></button>
       <button class="act" type="button" popovertarget="moreof" aria-controls="moreof">More</button>
       <div id="moreof" class="moreof" popover="auto"><a href="#share">Copy a short link</a><a href="#share">Its chart on another site</a></div>
@@ -54,7 +54,7 @@
       <p class="kick codes" data-t="kick"></p>
       <h1 id="h1" data-t="h1"></h1>
       <div class="tworows"><p class="intro" data-t="intro"></p>
-      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="#share">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
+      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="../fin_actions/actions.html">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
     </div>
   </div>
   <nav class="fiveband" id="answers" aria-label="Five questions and their answers"><div class="wrap"><ol class="five">
@@ -87,7 +87,7 @@
     <div class="after">
         <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
           <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
-          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;line</i></span></label>
+          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;average</i></span></label>
           <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
           <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
         </fieldset>
@@ -109,7 +109,7 @@
       <p class="out" data-t="seclinks"></p>
     </div>
     <div class="folds">
-      <details class="ask " id="rulefold"><summary><b>The test’s rules for it</b><span data-t="rulehead"></span></summary><div class="more"><div data-t="rules"></div></div></details>
+      <details class="ask " id="rulefold"><summary><b>The rules for it</b><span data-t="rulehead"></span></summary><div class="more"><div data-t="rules"></div></div></details>
       <details class="ask " id="madefold"><summary><b>How its place is made</b><span data-t="madehead"></span></summary><div class="more"><div data-t="made"></div></div></details>
       <details class="ask " id="backfold"><summary><b>What became of shares that far below their high?</b><span data-t="backhead"></span></summary><div class="more"><p class="say" data-t="back"></p></div></details>
     </div>
@@ -225,7 +225,8 @@
       <p class="say" data-t="t1"></p>
   </div></div>
   <div class="wrap">
-    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#share">The Screener <svg class="ic"><use href="#i-right"/></svg></a></nav>
+    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a></nav>
+    <p class="out end"><a href="../fin_sectors/sectors.html#list" data-t="tosector"></a><a href="../screener_page/screener.html">All shares side by side: Screener <svg class="ic"><use href="#i-right"/></svg></a></p>
   </div>
 </section>
 </main>
@@ -234,12 +235,12 @@
   <div class="wrap">
     <div class="ftop">
       <details class="look" id="ages"><summary><b>How old each figure is</b> <span><span data-t="agesum">Prices of 24 December, profit to September.</span></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td data-t="agpx"></td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody></table></div></details>
-      <details class="look" id="kinds"><summary><b>How each kind of result is drawn</b> <span>Orange: on our list. Blue: the market.</span></summary><div class="more"><h2 class="h3 deskhead">How each kind of result is drawn</h2>
+      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: on the list. Blue: the market.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
       <ul class="kinds">
-        <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
+        <li><i class="dot1"></i><span><b>Orange: on the list.</b> The price and the place of a share the rule holds, on paper.</span></li>
         <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
         <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
-        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
+        <li><svg class="ln"><use href="#k-dots"/></svg><span><b>Dotted: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
       </ul></div></details>
     </div>
     <p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p>
@@ -247,7 +248,8 @@
 </footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink);stroke-width:1.5"/></pattern><pattern id="hato" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink);stroke-width:1.5;stroke-opacity:.5"/></pattern></defs>
+  <defs><pattern id="hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" style="fill:var(--ink)"/></pattern><pattern id="hato" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" style="fill:var(--ink);fill-opacity:.5"/></pattern></defs>
+  <symbol id="k-dots" viewBox="0 0 30 8"><path d="M2 2.2h.01M7.2 2.2h.01M12.4 2.2h.01M17.6 2.2h.01M22.8 2.2h.01M28 2.2h.01M4.6 5.8h.01M9.8 5.8h.01M15 5.8h.01M20.2 5.8h.01M25.4 5.8h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>

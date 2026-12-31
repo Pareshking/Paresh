@@ -7,7 +7,7 @@ const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke
 const box=(x,y,w,h,c,x2='')=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,w).toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="2" style="fill:${c};${x2}"/>`;
 const area=(pts,y0,c,o)=>`<path d="${pathOf(pts)}L${pts.at(-1)[0].toFixed(1)} ${y0.toFixed(1)}L${pts[0][0].toFixed(1)} ${y0.toFixed(1)}Z" style="fill:${c};opacity:${o}"/>`;
 const link=(h,t)=>`<a href="${h}">${t} ${ico('right')}</a>`,out=(...a)=>`<p class="out">${a.join('')}</p>`;
-const stock=c=>'../../stock_page/stock.html?s='+c;
+const stock=c=>toShare(c)+'&from='+document.body.className.replace(/.*pg-(\w+).*/,'$1');   // the Stock page leads back to where one came from
 const facts=rows=>`<dl class="fx num">${rows.filter(Boolean).map(([a,b,c])=>`<div><dt>${a}</dt><dd><b>${b}</b>${c?` <span>${c}</span>`:''}</dd></div>`).join('')}</dl>`;
 const table=(head,rows,c='')=>`<table class="tbl num ${c}"><thead><tr>${head.map((h,i)=>i?`<th scope="col">${h}</th>`:`<td>${h}</td>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 /* every reading of a picture stands in one place, one of them seen: the line never changes its height */
@@ -33,17 +33,6 @@ const hunt=raw=>{const q=plain(raw),w=wordsOf(raw),O=[],S=new Set(),add=(k,why)=
   PAST.forEach(([k,,t,o])=>o.startsWith(w)&&add(k,now(t,k)));[...IDX,...BESIDE].forEach(([k,,,n])=>n.includes(' '+w)&&add(k));return O};
 /* the line under a name that was found */
 const hitNote=h=>h.why||(T2[h.k]?`${h.k}: two shares now`:newName(h.k)?`${codeOf(h.k)}, until ${longDay(dayBefore(NOW[h.k][2]))} ${NM[h.k]}`:GONE[h.k]?`${h.k}, no price after ${longDay(GONE[h.k].last)}`:OTH[h.k]?`${safe(h.k)}, ${besideOf(h.k)[2]}`:safe(codeOf(h.k)));
-/* a list of names that answers while one types. pick(code) */
-function seek(host,o){
-  const inp=$('input',host),hits=$('.hits',host);let on=-1,rows=[];
-  const show=()=>{const q=plain(inp.value);const all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q;inp.setAttribute('aria-expanded',!!q);hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}">${r.html}</button>`).join(''):q?`<p>${o.none(inp.value.trim())}</p>`:''};
-  const go=i=>{const r=rows[i];if(!r)return;hits.hidden=true;inp.setAttribute('aria-expanded',false);o.pick(r,inp)};
-  const mark=()=>{$$('button',hits).forEach((b,i)=>b.setAttribute('aria-selected',i===on));on<0?inp.removeAttribute('aria-activedescendant'):inp.setAttribute('aria-activedescendant',hits.id+on)};
-  inp.addEventListener('input',show);inp.addEventListener('focus',()=>inp.value&&show());
-  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!rows.length)return;e.preventDefault();on=(on+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;mark()}else if(e.key==='Enter'){e.preventDefault();rows.length?go(on<0?0:on):o.miss&&plain(inp.value)&&(hits.hidden=true,inp.setAttribute('aria-expanded',false),o.miss(inp.value.trim()))}else if(e.key==='Escape'){hits.hidden=true;inp.setAttribute('aria-expanded',false)}});
-  hits.addEventListener('pointerdown',e=>e.preventDefault());hits.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
-  inp.addEventListener('blur',()=>setTimeout(()=>{if(host.contains(document.activeElement))return;const said=!hits.hidden&&!rows.length&&plain(inp.value);hits.hidden=true;if(said&&o.miss)o.miss(inp.value.trim())},120));
-}
 const start=find=>{put('asof',`${day(D.to,{wd:1})}<span class="wide"> ${D.to.slice(0,4)}</span>`);put('agesline',`Prices of ${full(D.to)}.`);const f=folds();f();header();slimBar();tabs();phone.addEventListener('change',f);if(find!==false)lands(find)};
 /* how wide a word stands in a picture, in the page's own letters: measured on a word nobody sees */
 const wordW=w=>{const e=el('span','hush');e.setAttribute('aria-hidden','true');e.style.fontWeight=w;document.body.append(e);setTimeout(()=>e.remove());const seen=new Map();return t=>{if(!seen.has(t)){if(!e.isConnected)document.body.append(e);e.textContent=t;seen.set(t,e.getBoundingClientRect().width);setTimeout(()=>e.remove())}return seen.get(t)}};

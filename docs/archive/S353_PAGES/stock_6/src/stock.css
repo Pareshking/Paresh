@@ -10,7 +10,7 @@
 .act .on,.act[aria-pressed=true] .off{display:none}.act[aria-pressed=true] .on{display:inline;font-weight:var(--w-strong)}
 .act[popovertarget]{anchor-name:--moreof}
 .moreof[popover]{position:fixed;inset:auto;inset-block-start:9rem;inset-inline-start:var(--gut);border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:.4rem;background:var(--z1);color:var(--ink)}
-@supports (top:anchor(bottom)){.moreof[popover]{position-anchor:--moreof;inset-block-start:anchor(bottom);inset-inline-start:anchor(left)}}
+@supports (top:anchor(bottom)){.moreof[popover]{position-anchor:--moreof;inset-block-start:anchor(bottom);inset-inline-start:min(anchor(left),100vw - 14.5rem - var(--gut))}}
 .moreof[popover]:popover-open{display:grid}
 .moreof a{display:flex;align-items:center;min-block-size:2.75rem;padding:.2rem .8rem 0;text-decoration:none}.moreof a:hover{text-decoration:underline}
 /* the first screen */
@@ -106,16 +106,11 @@
 .when div{display:flex;justify-content:space-between;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.5rem .35rem;line-height:1.3}.when dt{color:var(--ink2);white-space:nowrap}.when dd{font-weight:var(--w-strong);text-align:end}
 /* a question folded on every screen; its line carries the answer */
 .folds{margin-block-start:var(--s7);display:grid;gap:0 var(--cgap);align-items:start}
-.ask{border-block-start:1px solid var(--hair)}
-.folds:has(>.ask:not([hidden])){border-block-end:1px solid var(--hair)}.ask .tbl+h3{margin-block-start:var(--s5)}
-.ask>summary{display:grid;grid-template-columns:minmax(0,1fr) 1.1rem;gap:0 .75rem;align-items:center;list-style:none;cursor:pointer;line-height:1.3;min-block-size:4.1rem;padding-block:.5rem .4rem}
-.ask>summary::-webkit-details-marker{display:none}
-.ask>summary>b,.ask>summary>span{grid-column:1}.ask>summary>span{color:var(--ink2);font-size:var(--f-note)}
-.ask>summary::after{content:"";grid-column:2;grid-row:1/3;justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
-.ask[open]>summary::after{rotate:225deg;translate:0 .15rem}
-.ask>.more{grid-template-columns:minmax(0,1fr);padding-block:var(--s2) var(--s5)}.ask .say{max-inline-size:46rem}
-.wide-t{overflow-x:auto}.ask h3{font-size:var(--f-body);margin-block:.6rem .1rem}
-.ask .tbl th:first-child{text-align:start;padding-inline-start:0}.ask .tbl td{font-weight:var(--w-text)}.ask .tbl td b{font-weight:var(--w-strong)}
+.folds>.ask{border-block-start:1px solid var(--hair)}
+.folds:has(>.ask:not([hidden])){border-block-end:1px solid var(--hair)}.folds .tbl+h3{margin-block-start:var(--s5)}
+.folds .more{grid-template-columns:minmax(0,1fr);padding-block:var(--s2) var(--s5)}.folds .say{max-inline-size:46rem}
+.wide-t{overflow-x:auto}.folds h3{font-size:var(--f-body);margin-block:.6rem .1rem}
+.folds .tbl th:first-child{text-align:start;padding-inline-start:0}.folds .tbl td{font-weight:var(--w-text)}.folds .tbl td b{font-weight:var(--w-strong)}
 /* the way on */
 .onward{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;justify-content:space-between;margin-block-start:var(--s6)}
 .up{rotate:180deg}
@@ -142,8 +137,8 @@
 @media (max-width:22.4em){.codes{flex-wrap:wrap;white-space:normal}}
 #c-three .rd>span{white-space:normal}
 .crowd>.rd{padding-block-start:var(--s4)}
-.ask .tbl+p,.ask .wide-t+p,.ask .wide-t+div{margin-block-start:var(--s3)}
-@media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}.ask>summary{grid-template-columns:var(--split);column-gap:var(--cgap);min-block-size:3.2rem;align-items:baseline;padding-block:.95rem .75rem}.ask>summary>span{grid-column:2;grid-row:1}.ask>summary::after{grid-column:2;grid-row:1;align-self:center;justify-self:end;margin-inline-end:.2rem}}
+.folds .tbl+p,.folds .wide-t+p,.folds .wide-t+div{margin-block-start:var(--s3)}
+@media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}}
 /* the room before the nearest rule: the Dashboard's bar, under the rule line */
 .near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty{display:none}
 .near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
@@ -160,3 +155,6 @@
 /* at 320 px the longest reading (a one-off, not compared) was 11 px too wide and moved the picture by a line */
 @media(max-width:22em){#c-quarters .rd span{white-space:normal}}
 .dayafter{margin-block-end:.4rem}
+
+/* ₹100 of sales run out into the light; by night, where the page is dark too, they get the soft ground instead, or the largest part would not be seen */
+.pour1{stop-color:var(--z4)}@media (prefers-color-scheme:dark){.pour1{stop-color:var(--pourn)}.pour{--pourn:color-mix(in srgb,var(--ink) 24%,var(--z4))}}

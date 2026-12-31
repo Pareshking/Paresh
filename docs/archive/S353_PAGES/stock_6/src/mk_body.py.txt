@@ -3,8 +3,9 @@ s=open('../../theme/src/sample.body.html').read()
 head,rest=s.split('<main>'); _,foot=rest.split('</main>')
 head=head.replace('Sample page: one of every shared part','Sai Life Sciences: one share, five questions').replace('One of every shared part of the site. Every figure on it is made up.','One company in five questions: how is it doing, what does it earn, what is paid for it, is the money there, who else holds it.').replace('href="#lines">Skip','href="#share">Skip')
 i,j=head.index('<ul id="menu"'),head.index('</ul>',head.index('<ul id="menu"'))
+HREF=dict(Dashboard='../fin_dashboard/dashboard.html',Actions='../fin_actions/actions.html',Screener='../screener_page/screener.html',Portfolio='../fin_portfolio/portfolio.html',Market='../fin_market/market.html',Indices='../fin_indices/indices.html',Sectors='../fin_sectors/sectors.html',Watchlist='../small_pages/watchlist/watchlist.html',Backtest='../backtest_page/backtest_whole.html',Data='../small_pages/data/data.html',Guide='../small_pages/guide/guide.html')   # replaced once when the pages are built
 pages=['Dashboard','Actions','Screener','Portfolio','Market','Indices','Sectors','Watchlist','Backtest','Data','Guide']
-head=head[:i]+'<ul id="menu" class="menu" popover="auto">\n        '+''.join(f'<li><a href="#share"{" aria-current=page" if p=="Screener" else ""}>{p}</a></li>' for p in pages)+'\n      '+head[j:]
+head=head[:i]+'<ul id="menu" class="menu" popover="auto">\n        '+''.join(f'<li><a href="{HREF[p]}"{" aria-current=page" if p=="Screener" else ""}>{p}</a></li>' for p in pages)+'\n      '+head[j:]
 head=head.replace('</svg>Sample</button>','</svg>Stock</button>')
 # the switch above the page: not a part of it
 strip='''<div class="pv"><div class="pv-in"><fieldset><legend class="vh">Which company to show in this preview</legend><div class="seg">
@@ -17,7 +18,7 @@ strip='''<div class="pv"><div class="pv-in"><fieldset><legend class="vh">Which c
 head=head.replace('<header class="bar"',strip+'<header class="bar"',1)
 i,j=head.index('<fieldset class="pick">'),head.index('</fieldset>',head.index('<fieldset class="pick">'))+len('</fieldset>')
 head=head[:i]+'''<div class="pick acts">
-      <a class="on-link" href="#share"><svg class="ic"><use href="#i-left"/></svg>Screener</a>
+      <a class="on-link" id="backto" href="../screener_page/screener.html"><svg class="ic"><use href="#i-left"/></svg><span>Screener</span></a>
       <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to watchlist</span><span class="on">On your watchlist</span></button>
       <button class="act" type="button" popovertarget="moreof" aria-controls="moreof">More</button>
       <div id="moreof" class="moreof" popover="auto"><a href="#share">Copy a short link</a><a href="#share">Its chart on another site</a></div>
@@ -42,7 +43,7 @@ main=f'''<main>
       <p class="kick codes" data-t="kick"></p>
       <h1 id="h1" data-t="h1"></h1>
       <div class="tworows"><p class="intro" data-t="intro"></p>
-      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="#share">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
+      <div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out"><a href="#rulefold">The rules and their prices</a><a href="../fin_actions/actions.html">The plan, on Actions <svg class="ic"><use href="#i-right"/></svg></a></p></div></div>
     </div>
   </div>
   <nav class="fiveband" id="answers" aria-label="Five questions and their answers"><div class="wrap"><ol class="five">{five}
@@ -70,7 +71,7 @@ main=f'''<main>
     <div class="after">
         <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
           <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
-          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;line</i></span></label>
+          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;average</i></span></label>
           <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
           <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
         </fieldset>
@@ -92,7 +93,7 @@ main=f'''<main>
       <p class="out" data-t="seclinks"></p>
     </div>
     <div class="folds">
-      {fold('rulefold','The test’s rules for it','rulehead','<div data-t="rules"></div>')}
+      {fold('rulefold','The rules for it','rulehead','<div data-t="rules"></div>')}
       {fold('madefold','How its place is made','madehead','<div data-t="made"></div>')}
       {fold('backfold','What became of shares that far below their high?','backhead','<p class="say" data-t="back"></p>')}
     </div>
@@ -208,22 +209,24 @@ main=f'''<main>
       <p class="say" data-t="t1"></p>
   </div></div>
   <div class="wrap">
-    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a><a class="on-link" href="#share">The Screener <svg class="ic"><use href="#i-right"/></svg></a></nav>
+    <nav class="onward" aria-label="Back up"><a class="on-link" href="#answers"><svg class="ic up"><use href="#i-down"/></svg>The five answers</a></nav>
+    <p class="out end"><a href="../fin_sectors/sectors.html#list" data-t="tosector"></a><a href="../screener_page/screener.html">All shares side by side: Screener <svg class="ic"><use href="#i-right"/></svg></a></p>
   </div>
 </section>
 </main>'''
 i,j=foot.index('<table class="ages">'),foot.index('</table>')
 foot=foot[:i]+'<table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td data-t="agpx"></td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody>'+foot[j:]
-foot=foot.replace('Sample figures have no date.','<span data-t="agesum">Prices of 24 December, profit to September.</span>').replace('Solid: live. Dashed: replay.','Orange: on our list. Blue: the market.')
+foot=foot.replace('Sample figures have no date.','<span data-t="agesum">Prices of 24 December, profit to September.</span>').replace('Solid: live. Dashed: replay.','Orange: on the list. Blue: the market.')
 i,j=foot.index('<ul class="kinds">'),foot.index('</ul>')
 foot=foot[:i]+'''<ul class="kinds">
-        <li><i class="dot1"></i><span><b>Orange: on our list.</b> The price and the place of a share the test holds.</span></li>
+        <li><i class="dot1"></i><span><b>Orange: on the list.</b> The price and the place of a share the rule holds, on paper.</span></li>
         <li><i class="dot1 inkd"></i><span><b>Ink: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
         <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
-        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Striped: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
+        <li><svg class="ln"><use href="#k-dots"/></svg><span><b>Dotted: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
       '''+foot[j:]
-hat=lambda id,v,o='':f'<pattern id="{id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var({v});stroke-width:1.5{o}"/></pattern>'
-foot=foot.replace('<symbol id="i-care"','<defs>'+hat('hat','--ink')+hat('hato','--ink',';stroke-opacity:.5')+'</defs>\n  <symbol id="i-care"',1)
+hat=lambda id,v,o='':f'<pattern id="{id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" style="fill:var({v}){o}"/></pattern>'
+foot=foot.replace('How each kind of result is drawn','What the marks mean')
+foot=foot.replace('<symbol id="i-care"','<defs>'+hat('hat','--ink')+hat('hato','--ink',';fill-opacity:.5')+'</defs>\n  <symbol id="k-dots" viewBox="0 0 30 8"><path d="M2 2.2h.01M7.2 2.2h.01M12.4 2.2h.01M17.6 2.2h.01M22.8 2.2h.01M28 2.2h.01M4.6 5.8h.01M9.8 5.8h.01M15 5.8h.01M20.2 5.8h.01M25.4 5.8h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>\n  <symbol id="i-care"',1)
 html=head+main+foot
 import re
 for u in set(re.findall(r'href="#([ik]-[a-z]+)"',html)):

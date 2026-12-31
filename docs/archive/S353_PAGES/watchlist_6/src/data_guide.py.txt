@@ -45,7 +45,8 @@ assert abs(pr1['QPOWER'][-1]-233)<=1 and abs(pr1['AUROPHARMA'][-1]-159)<=1,(pr1[
 pair=dict(d=[str(d.date()) for d in pd1],a=pr1['QPOWER'],b=pr1['AUROPHARMA'],info=[['QPOWER','Quality Power',133,int(T.Rank['QPOWER']),3.51],['AUROPHARMA','Aurobindo Pharma',59,int(T.Rank['AUROPHARMA']),1.69]])
 for c,_,g,pl,_2 in pair['info']: assert round(T.loc[c,'12M Return']*100)==g
 only1=set(N1.index)-set(T.index)-set(SM.index); assert len(only1)==54 and len(set(N1.index)|set(T.index)|set(SM.index))==1209
-assert not H&{'BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL','KAPSTON'}   # no share of the list was split since 25 November: 87 times its profit holds with the split and without
+assert not H&{'BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL','KAPSTON'}   # no share of the list was split since 25 November
+ONE=pd.read_pickle(S+'work/one_profit/all_24dec.pkl').loc[sorted(H)]; PX=[round(float(ONE[k].where(ONE[k].notna(),ONE['why_'+k].map(lambda w:np.inf if str(w).startswith('loss') else np.nan)).median())) for k in ('without','filed')]; print('the list, price in times of profit, without other income and as filed (one count, S387)',PX,'of',len(ONE),'not clear',int(ONE.why_without.fillna('').str.startswith('not clear').sum()))
 two=len(H&HELD['nifty_1000']); assert two==14 and not H&HELD['smaller_companies']
 big={'50 largest':'N50','next 50':'NN50','150 middle-sized':'MID150','250 small':'SMALL250','250 micro':'MICRO250'}; sz=[[k,v] for k,v in SER['sizes'].items()]
 for k,v in big.items():
@@ -67,5 +68,5 @@ lw=re.search(r'^LW_VERSION = "([^"]+)"',open(REPO+'src/ui/lw_chart.py').read(),r
 out=dict(to=iso(LAST),co=co,hold=hold,x14=x14,next=nx,itc=itc,pair=pair,sizes=sz,low=low,rule=rule,lw=lw,two=two,smaller=len(SM),
   dots={**SER['dots_54'],'months':BM['months'],'under':UN,'years':[min(YR),max(YR),BM['years'][0][0],BM['years'][-1][0]]},empty=[['October 2008',89,'nine tenths'],['March 2020',47,'about half']],three=dict(ranked=1209,only=54),falls=dict(new=A['S8b']['figures']['new'],old=A['S8b']['figures']['old'],start='2024-07',low='2026-03',ostart='2024-10',oback='2026-10',pair=[[-DEEP[1][0],'July 1999','Nifty 500','2000-03','2001-09'],[-DEEP[0][0],'October 2021','Nifty Total Market','2024-07','2026-03']]),
   record=dict(live=[7.0,live],since='2026-09-30',year=[-27.9,y25],y=2025),usual=dict(week=6,this=3,check=5,top=A['G2']['figures']['by_start']['1-20'] if 'G2' in A else 4,mid=50),
-  itcdiv=SER['itc_dividend'],bosch=dict(a=54735,b=3270,k=20,own=19.5),before={'ntm':four,'n500':A['G18']['figures']['n500']},sold=dict(w=[24,64],live=[2,7],mixed=mixed,up=16),usual3=usual3,fell=dict(a='2026-10-07',b='2026-10-23',n=19,cash=.1,least=47),profit=[72,87],twice=dict(upto=upto,name='HDFC Bank',a=allp['HDFCBANK'],b=hp),tax=20.8)
+  itcdiv=SER['itc_dividend'],bosch=dict(a=54735,b=3270,k=20,own=19.5),before={'ntm':four,'n500':A['G18']['figures']['n500']},sold=dict(w=[24,64],live=[2,7],mixed=mixed,up=16),usual3=usual3,fell=dict(a='2026-10-07',b='2026-10-23',n=19,cash=.1,least=47),profit=[72,*PX],twice=dict(upto=upto,name='HDFC Bank',a=allp['HDFCBANK'],b=hp),tax=20.8)
 s=json.dumps(out,ensure_ascii=False,separators=(',',':'),allow_nan=False); open('data_guide.json','w').write(s); print(len(s)//1024,'KB')

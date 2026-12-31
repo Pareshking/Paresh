@@ -103,6 +103,32 @@ const tip=(x,y,c)=>`<rect x="${(x-2.5).toFixed(1)}" y="${(y-7).toFixed(1)}" widt
 /* the shares the reader ticked, kept on this device under one name for the whole site; each is ringed wherever it is drawn */
 let mine=new Set(JSON.parse(store.get('mine')||'[]'));
 const ring=(s,x,y,r)=>`<circle class="mine${mine.has(s)?' on':''}" data-mine="${s}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+/* the one list of the reader's shares. mine: the codes he holds. The Watchlist keeps its own rows beside it ('watch': {c code, h held, d day it was put in}); a page that changes mine calls keepMine(day of the prices), and both are written, so that no page forgets what another was told */
+const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}if(!Array.isArray(w)){if(!mine.size)return;w=[]}
+  w.forEach(x=>{x.h=mine.has(x.c)});mine.forEach(c=>{if(!w.some(x=>x.c===c))w.push({c,h:true,d:on})});store.set('watch',JSON.stringify(w))};
+/* a share's name as a link to its own page: the class .nl. Its address stands here, once. more: what else the link carries, as 'data-go="…"'; small: a second line inside it */
+const toShare=c=>(/\/small_pages\//.test(location.pathname)?'../../':'../')+'fin_stock/stock.html?s='+encodeURIComponent(c); // the drawings' real file (anchors.md); when the pages are built this one line changes
+const shareLink=(c,name,small='',more='')=>`<a class="nl" href="${toShare(c)}" ${more}><span>${name}</span>${small?`<small>${small}</small>`:''}</a>`;
+/* signs a page may not have in its own drawer: a file to take along (never the arrow down, which means "further down this page"), the glass of a field */
+{const S={'i-file':'<symbol id="i-file" viewBox="0 0 20 20"><path d="M4.5 2.4h7l4 4.2v11h-11Z M11.3 2.6v4.2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.4 10.6h5.2M7.4 13.8h5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>','i-find':'<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>'},d=$('symbol')?.parentNode;if(d)for(const k in S)if(!document.getElementById(k))d.insertAdjacentHTML('beforeend',S[k])}
+/* ---------- a field that finds a share while one types ----------
+   seekBox(id, what it is for, words in the empty field) gives the markup; seek(host,{find,pick,none,miss}) wakes it.
+   find(letters only, as typed) gives rows {k: code, html}; pick(row, input); none(as typed) the words when nothing fits; miss(as typed), if wanted, when one leaves or presses Enter with nothing found.
+   finder([[code, name], …]) is a find() for a page's own shares: the exact code or name first, then what begins with the word, then a later word of a name */
+const seekBox=(id,label,hint='Name or code')=>`<div class="seek" id="${id}"><label class="vh" for="${id}-q">${label}</label>${ico('find').replace('<svg','<svg aria-hidden="true"')}<input id="${id}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${hint}"><div class="hits" id="${id}-l" role="listbox" aria-label="Shares found" hidden></div></div>`;
+const finder=(all,row=(c,n)=>`<b>${n}</b> <small>${c}</small>`)=>{const L=t=>t.toLowerCase().replace(/&amp;|&/g,'and').replace(/[^a-z0-9]/g,''),W=t=>t.toLowerCase().replace(/&amp;|&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(),R=all.map(([c,n])=>({k:c,html:row(c,n),c:L(c),n:L(n),w:' '+W(n)}));
+  return(q,raw)=>{const w=W(raw),O=new Set();[r=>r.c===q,r=>r.n===q,r=>r.c.startsWith(q)||r.n.startsWith(q),r=>r.w.includes(' '+w)].forEach(f=>R.forEach(r=>f(r)&&O.add(r)));return[...O]}};
+function seek(host,o){
+  const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[];
+  const shut=()=>{hits.hidden=true;inp.setAttribute('aria-expanded',false)};
+  const show=()=>{const q=bare(inp.value),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q;inp.setAttribute('aria-expanded',!!q);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:''};
+  const go=i=>{const r=rows[i];if(!r)return;shut();o.pick(r,inp)};
+  const mark=()=>{$$('button',hits).forEach((b,i)=>b.setAttribute('aria-selected',i===on));on<0?inp.removeAttribute('aria-activedescendant'):inp.setAttribute('aria-activedescendant',hits.id+on)};
+  inp.addEventListener('input',show);inp.addEventListener('focus',()=>inp.value&&show());
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!rows.length)return;e.preventDefault();on=(on+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;mark()}else if(e.key==='Enter'){e.preventDefault();rows.length?go(on<0?0:on):o.miss&&bare(inp.value)&&(shut(),o.miss(inp.value.trim()))}else if(e.key==='Escape')shut()});
+  hits.addEventListener('pointerdown',e=>e.preventDefault());hits.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(host.contains(document.activeElement))return;const said=!hits.hidden&&!rows.length&&bare(inp.value);shut();if(said&&o.miss)o.miss(inp.value.trim())},120));
+}
 /* a name that must be readable over lines and dots */
 const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;stroke-linejoin:round`;
 

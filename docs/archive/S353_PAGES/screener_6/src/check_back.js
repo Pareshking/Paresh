@@ -1,6 +1,6 @@
 // node check_back.js : Back undoes the last choice, one step for one choice, never a loop. From three starts: from another page of the site; from a choice in the address; from the page of a share and back. At 1440 and 390 px.
 // Before each choice the whole state is written down; every step back must bring exactly that state again, and one step more must leave the page.
-const {chromium}=require('playwright'),path=require('path');const page='file://'+path.join(__dirname,'../screener.html'),other='file://'+path.join(__dirname,'../../stock_page/stock.html');let ok=0,bad=0;const T=(n,c,x='')=>{c?ok++:(bad++,console.log('NOT SO: '+n,x))};
+const {chromium}=require('playwright'),path=require('path');const page='file://'+path.join(__dirname,'../screener.html'),other='file://'+path.join(__dirname,'../../fin_stock/stock.html');let ok=0,bad=0;const T=(n,c,x='')=>{c?ok++:(bad++,console.log('NOT SO: '+n,x))};
 (async()=>{const b=await chromium.launch();
  for(const w of [1440,390]){const ph=w<700;
   for(const start of ['another page','a choice in the address','a share and back']){

@@ -28,7 +28,7 @@ V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet',columns=['SAILIFE','IT
 N5=rd(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna(); L=pd.Timestamp('2026-12-24')
 TM=rd(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close; T0_=TM.index[0]; IXN=lambda a:('Nifty 500',N5) if a<T0_ else ('Nifty Total Market',TM)   # the market: the Nifty Total Market; from a day before 14 October 2021 the Nifty 500, and the reading must name the one it uses
 R7=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); R4=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol'); RA=pd.read_parquet(D+'rankings/all_combined.parquet').set_index('Symbol'); RN=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol')
-SEC=rd(D+'lists/classification.csv').set_index('Symbol').Sector; W5=rd(T+'place_among_passing_weekly.csv').set_index('date'); WR=rd(T+'place_RATNAVEER_weekly.csv').set_index('date'); TP=rd(T+'times_paid_without_other_income_daily.csv').set_index('date'); KP=rd('kotak_place.csv').set_index('date')
+SEC=rd(D+'lists/classification.csv').set_index('Symbol').Sector; SEC=pd.concat([SEC,pd.Series({s:i for s,i in R7.Industry.items() if s not in SEC.index or str(SEC[s]).replace(',','')!=str(i).replace(',','')})]); SEC=SEC[~SEC.index.duplicated(keep='last')]; W5=rd(T+'place_among_passing_weekly.csv').set_index('date'); WR=rd(T+'place_RATNAVEER_weekly.csv').set_index('date'); TP=rd(T+'times_paid_without_other_income_daily.csv').set_index('date'); KP=rd('kotak_place.csv').set_index('date')
 Q=rd(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end']); FL=pd.read_parquet(D+'extra/results_filings.parquet')
 rv=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','value'],filters=[('symbol','==','RATNAVEER')]); rv.date=pd.to_datetime(rv.date); rv=rv[rv.date.isin(N5.index)].groupby('date').value.sum()/1e7
 rp=rd(S+'work/stock_stat3b/series/price_RATNAVEER.csv',parse_dates=['date']).set_index('date').close; c0=rp[:'2026-08-24'].iloc[-1]; KR=(40*c0+7*264)/47/c0; rp=rp.where(rp.index>='2026-08-25',rp*KR)
@@ -68,17 +68,27 @@ fact['ITC'][1].add('0.919')  # settled P2: the hotels were 8.1% of the price
 fact['RATNAVEER'][1].add(f'{KR:.3f}'); print('new shares, 7 for 40 at 264: factor',round(KR,5))
 # ---- the first screen and the headings, figure by figure in their order: what each must be, from the source named by its path
 f={s:fact[s][0] for s in P}; P1=settled['points'][0]['figures']; P3=settled['points'][2]['figures']; P4=settled['points'][3]['figures']; S9=next(r for r in approved['rows'] if r['id']=='S9')['figures']['three_years_to_mar_2026_cr']; S6=next(r for r in approved['rows'] if r['id']=='S6')['figures']
+ON=pd.read_csv(S+'work/one_profit/old_new.csv').set_index('symbol')
 def own_mid(to=None,every=False):
-    """price to profit of the middle company, counted here from the files: the four quarters to September without other income after tax (as filed for a lender), a loss put at the end of the row, dearest of all"""
+    """price to profit of the middle company by the one count of the site (S387): read from the study's own table, old_new.csv, not from the file the page is built of; a loss at the end of the row, dearest of all; an unclear one keeps its first count. And counted once more here, plainly, from the quarterly file: what a share earned, less its part of the other income after tax. The two may differ by a little; the plain one only guards against a slip"""
     H=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market']; g=set(H['baseline']['symbols'])
     for c in sorted(H['changes'],key=lambda c:c['date']): g=(g-set(c['removed']))|set(c['added'])
-    old=rd('/home/user/Paresh/data/reference/nse/symbolchange.csv'); old.columns=['n','o','w','d']; old=dict(zip(old.o,old.w)); o={}; full={s:z for s,z in Q[Q.quarter_end>='2025-12-31'].groupby('symbol')}
+    old=rd('/home/user/Paresh/data/reference/nse/symbolchange.csv'); old.columns=['n','o','w','d']; old=dict(zip(old.o,old.w)); full={s:z for s,z in Q[Q.quarter_end>='2025-12-31'].groupby('symbol')}; o={}; plain={}
+    k=lambda s:1 if to is None or s not in to.index or to[s]!=to[s] else to[s]
     for s in g:
-        s=s if s in R7.index else old.get(s,s); z=full.get(s)
-        if z is None or len(z)<4 or s not in R7.index: continue
-        e=sum(r.net_profit-(0 if SEC.get(s)=='Financial Services' or r.other_income!=r.other_income else r.other_income*(1-(min(60,max(0,r.tax_pct)) if r.tax_pct==r.tax_pct else 25)/100)) for r in z.itertuples()); o[s]=float('inf') if e<=0 else R7['Market Cap (Cr)'][s]*(1 if to is None or s not in to.index or to[s]!=to[s] else to[s])/e
-    m=lambda sec:(lambda v:(v[(len(v)-1)//2]+v[len(v)//2])/2)(sorted(v for s,v in o.items() if sec is None or SEC.get(s)==sec)); r={'healthcare':m('Healthcare'),'everyday_goods':m('Fast Moving Consumer Goods'),'all':m(None)}
-    return r
+        s=s if s in R7.index else old.get(s,s)
+        if s not in R7.index: continue
+        if s in ON.index:
+            u=ON.loc[s]; v=str(u.without_new); a=float('inf') if str(u.why_without).startswith('loss') else float(v) if v not in('nan','') else None
+            if a is None and str(u.why_without).startswith('not clear'):
+                b=str(u.screener_without_old); b=b if b not in('nan','') else str(u.stock_page_old); a=float('inf') if b=='loss' else float(b) if b not in('nan','') else None
+            if a is not None: o[s]=a*k(s)
+        z=full.get(s)
+        if z is not None and len(z)==4 and z.eps.notna().all():
+            lend=SEC.get(s)=='Financial Services'; tx=z.tax_pct.where(z.tax_pct.between(0,35),25)/100; n=(z.net_profit/z.eps).where(z.eps.abs()>.05).median(); e=z.eps.sum()-(0 if lend else (z.other_income.fillna(0)*(1-tx)).sum()/n if n==n and n>0 else 0); plain[s]=float('inf') if e<=0 else R7.CMP[s]/e*k(s)
+    m=lambda q,sec:(lambda v:(v[(len(v)-1)//2]+v[len(v)//2])/2)(sorted(v for s,v in q.items() if sec is None or R7.Industry[s]==sec)); W=(('healthcare','Healthcare'),('everyday_goods','Fast Moving Consumer Goods'),('all',None)); r={n:m(o,c) for n,c in W}; p={n:m(plain,c) for n,c in W}
+    if to is None: print('   the middle company, by the one count',{k:round(v,2) for k,v in r.items()},'of',len(o),'; counted plainly',{k:round(v,2) for k,v in p.items()},'of',len(plain))
+    assert all(abs(p[n]/r[n]-1)<.08 for n in r),(r,p); return r
 def after():
     """what became of shares that had doubled, and of those 20 to 30% below their high: counted here share by share from the long closes, not by studies.py"""
     X=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); X=X[X.notna().sum(axis=1)>200]; H=json.load(open(D+'lists/index_membership_history.json')); h=H['indices']['nifty_500']; al={k:v['new_symbol'] for k,v in H['aliases'].items()}; ch=rd('/home/user/Paresh/data/reference/nse/symbolchange.csv'); ch.columns=['n','o','w','d']; fw={}; bw={}
@@ -118,9 +128,9 @@ def _kt():
         n=max(str(k)[:10] for k,a in zip(an.quarter_end,an.announced) if str(a)[:10]<str(x.date())); KT[x]=sum(e[str((pd.Timestamp(n)-pd.offsets.QuarterEnd(i)).date())] for i in range(4))
 _kt()
 _q=Q[Q.symbol=='RATNAVEER'].set_index('quarter_end'); TAX=_q.tax_pct; _p=P1['one_quarter_part_3_per_share']['RATNAVEER']
-# "for each share about the same" after tax and "before tax about an eighth less" on one base: both without other income, both over the shares the page's 2.61 and 2.58 stand on (13.9 / 2.61 and 19.2 / 2.58 crore: the average of the quarter; the results file's own 2.87 divides by the count at its end and would mix two bases)
+# "for each share about the same" after tax and "before tax about an eighth less" on one base: both without other income, both over the shares the page's 2.61 and 2.58 stand on (13.9 / 2.61 and 19.2 / 2.58 Cr: the average of the quarter; the results file's own 2.87 divides by the count at its end and would mix two bases)
 _n=dict(zip(('2025-09-30','2026-09-30'),(_p['total_cr'][0]/_p['a_year_before'],_p['total_cr'][1]/_p['now']))); _o={r['date']:r['shares_in_issue_cr'] for r in OW['RATNAVEER']}; assert abs(_n['2025-09-30']/_o['Sep 2025']-1)<.01 and _o['Jun 2026']<_n['2026-09-30']<_o['Sep 2026'],(_n,_o)
-_b={e:(_q.pbt[e]-_q.other_income[e])/_n[e] for e in _n}; _a={e:_b[e]*(1-TAX[e]/100) for e in _n}; print('Ratnaveer, July to September, without other income, for each share: before tax',{e:round(v,2) for e,v in _b.items()},f"{(_b['2026-09-30']/_b['2025-09-30']-1)*100:.1f}%; after tax",{e:round(v,2) for e,v in _a.items()},'crore shares',{e:round(v,2) for e,v in _n.items()})
+_b={e:(_q.pbt[e]-_q.other_income[e])/_n[e] for e in _n}; _a={e:_b[e]*(1-TAX[e]/100) for e in _n}; print('Ratnaveer, July to September, without other income, for each share: before tax',{e:round(v,2) for e,v in _b.items()},f"{(_b['2026-09-30']/_b['2025-09-30']-1)*100:.1f}%; after tax",{e:round(v,2) for e,v in _a.items()},'Cr shares',{e:round(v,2) for e,v in _n.items()})
 assert .10<1-_b['2026-09-30']/_b['2025-09-30']<.15 and abs(_a['2026-09-30']/_a['2025-09-30']-1)<.02,(_b,_a)
 _c=[r for r in approved['series']['cash']['ITC'] if r['period'] in ('year to Mar 2024','year to Mar 2025','year to Mar 2026')]; _m=-sum(r['from_or_to_lenders_and_owners_cr'] for r in _c)-(S9['ITC']['in']-S9['ITC']['plant']); assert 5500<_m<6500,_m; fact['ITC'][1].add('6000')   # ITC: what went to owners and lenders beyond the rest
 def want():
@@ -256,7 +266,7 @@ def experts(R,W=None):
         t=re.sub(r'\s+',' ',(W[1] if W else ' ¦ '.join(R[k]['words'])).replace('\u00a0',' ')); t1=re.sub(r' ¦ ',' ',t); ask=lambda ok,what: bad.append((k,what)) if not ok else None
         n+=1; v=s.sell(s.end) if s.held and k!='unranked' else None;   # off the index it is sold whatever its price
         c=s.P.iloc[-1]; m=re.findall(r'can fall ([\d.]+)% to the line; looked at monthly',t1)
-        ask(len(m)==1 and close(m[0],100-v/c*100) if v is not None and c>=v else not m,('T1 room',m)); ask('before the test sells' not in t1,'T1 the old words')
+        ask(len(m)==1 and close(m[0],100-v/c*100) if v is not None and c>=v else not m,('T1 room',m)); ask('before the rule sells' not in t1,'T1 the old words')
         n+=1; mid_='Middle: the middle one of the companies that were in the index on the first day and still trade.'
         if s.rank is RD.C.R7: ask(mid_ in t1 and re.search(r'The middle share’s of those in the index then (\d+)%',t1) and close(re.search(r'The middle share’s of those in the index then (\d+)%',t1)[1],RD.middle_list(12)[1]),'T2 whose middle')
         elif s.rank is RD.C.R4:
@@ -296,10 +306,10 @@ def voted(R,W=None):
                 return [f'{abs(g):.0f}% {"more" if g>0 else "less"}',f'{abs(g):.0f}%']
             u,v=way(a['ex'],b['ex']),way(a['eps'],b['eps']); two=f'{u[0]} without other income, {v[1] if len(u)==len(v)==2 and u[0].split()[1]==v[0].split()[1] else v[0]} as filed'; ask(t1.count(f'Profit a share: {two}.')==1,('V19 heading',two)); keeps=re.search(r'Keeps ₹\d+ of each',t1); ask((f'Profit a share, {Qn}: {two}.' if keeps else f'{Qn}, without other income; as filed {v[0]}.') in t1,('V19 first screen',two))
             f1='' if '₹' in v[0] and a['eps']>0 else f'as filed {r(b["eps"])} after {E(a["eps"])}'; f2='' if '₹' in u[0] and a['ex']>0 else f'without other income {E(b["ex"]) if f1 else r(b["ex"])} after '+(f'a loss of {r(-a["ex"])}' if a['ex']<0 else E(a['ex'])); m=', '.join(x for x in (f1,f2) if x); m=f'{Qn} against a year before. '+m[0].upper()+m[1:]+'.'; ask(m in t1,('V19 rupees',m))
-            if u==['about the same'] and abs(b['x']/a['x']-1)>=.05: ask(f'In all ₹{b["x"]:.0f} crore after {a["x"]:.0f}, spread over {"more" if b["x"]>a["x"] else "fewer"} shares.' in t1,'V19 total')
+            if u==['about the same'] and abs(b['x']/a['x']-1)>=.05: ask(f'In all ₹{b["x"]:.0f} Cr after {a["x"]:.0f}, spread over {"more" if b["x"]>a["x"] else "fewer"} shares.' in t1,'V19 total')
         else: ask('without other income,' not in t1.split('How is it doing?')[0],'V19 on a lender')
-        n+=1; ask(not re.search(r'\bplants?\b',re.sub(r'Unpaid.*?crore','',t1),re.I),'went into plant')
-        n+=1; w=re.search(r'This rule begins on 30 December 2026; until then the test sells by another\.',t1); ask(bool(w)==s.held and 'Another rule was in force' not in t1,'the rule of the day')
+        n+=1; ask(not re.search(r'\bplants?\b',re.sub(r'Unpaid.*?Cr','',t1),re.I),'went into plant')
+        n+=1; w=re.search(r'These are the rules from January 2027, first used at the check of 30 December; the rules until December 2026 sell otherwise\.',t1); ask(bool(w)==s.held and 'sold otherwise' not in t1,'the rule of the day')
     return n,bad
 def keeps_all():
     """the picture of the ₹100 for every company of the 750 that is no lender and has four quarters: the three smaller parts are each its own rounding, all four add up to 100"""
@@ -324,7 +334,7 @@ if __name__=='__main__':
     R=json.load(open('tmp/read.json')); m,n,b,none,by=RD.look(R); print('STUCK wrong:',stuck_bad(R)); print('NOTE wrong:',note_bad()); assert m>5000,'the pictures were not read'; print('PICTURES',m,'readings, rows and labels,',n,'figures; wrong:',len(b),by); [print('  ',z) for z in b[:40]]; print('  looked at elsewhere or not to be told:',none)
     n,b=RD.states_said(); print('SENTENCES OF THE NEW STATES',n,'; wrong:',len(b)); [print('  ',z) for z in b]
 
-    n,b=voted(R); print('ROWS OF THE VOTE, asked',n,'; wrong:',b); assert close('37',own_mid()['all']) and close(str(PJ['all']['mid']['Healthcare']),mid['healthcare']); print('middle company, times a year\'s profit:',{k:round(v,2) for k,v in own_mid().items()})
+    n,b=voted(R); print('ROWS OF THE VOTE, asked',n,'; wrong:',b); assert close('38',own_mid()['all']) and close(str(PJ['all']['mid']['Healthcare']),mid['healthcare']); print('middle company, times a year\'s profit:',{k:round(v,2) for k,v in own_mid().items()})
     n,b=experts(R); print('ROWS OF THE EXPERTS, asked',n,'; wrong:',b); n,b=keeps_all(); print('THE ₹100 of',n,'companies; wrong:',b[:5])
     lost=[]
     for s in P:

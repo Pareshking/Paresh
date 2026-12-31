@@ -1,6 +1,6 @@
 /* guide.css: ten questions, each beside its answer; the cloud of 750 shares; one share's sum; the words */
 .seek.askit{max-inline-size:46rem;margin-block:var(--s4) var(--s5)}.seek.askit input{font-size:var(--f-h4);min-block-size:3.9rem;padding-inline-start:3.4rem}.seek.askit .ic{inline-size:1.5rem;block-size:1.5rem;inset-block-start:1.2rem;inset-inline-start:1.1rem}
-.hits .no{padding-block:.5rem .1rem}.hits b+small{margin-inline-start:.35rem}
+.fam .hits .no{padding-block:.5rem .1rem}.fam .hits b+small{margin-inline-start:.35rem}
 .tenbox{display:grid;gap:0 var(--cgap)}
 .qs h2{font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2);padding-block:.75rem .15rem}.qs h2:first-child{padding-block-start:0}
 .qr{display:grid;grid-template-columns:4.5rem minmax(0,1fr) 1.3rem;gap:0 1.1rem;align-items:center;inline-size:100%;min-block-size:3.1rem;padding:.3rem .5rem .2rem;border:0;border-block-start:1px solid var(--hair);background:none;color:var(--ink);text-align:start;cursor:pointer;line-height:1.25}
@@ -15,7 +15,7 @@
 .who1{display:grid;gap:.6rem;margin-block-start:var(--s4)}#picks .mini[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .morez{padding-block:var(--s8)}.fold3{margin-block-start:var(--s5)}.fold3>h3{font-size:var(--f-note);color:var(--ink2);font-weight:var(--w-text);margin-block-end:.4rem}.fold3 .say+.say{margin-block-start:var(--s2)}
 .wds{display:grid;gap:0 var(--cgap);margin-block-start:var(--s4)}.wd{border-block-start:1px solid var(--hair);padding-block:.55rem .6rem;scroll-margin-block-start:7rem}.wd h3{font-size:var(--f-lead);line-height:1.3;font-weight:var(--w-name)}.wd p{line-height:1.4}.wd p span{color:var(--ink2)}
-.wd:focus{outline:0}.wd:target,.qa:target,.wd.here,.qr.here{background:var(--soft)}
+.wd:focus{outline:0}.wd:target,.fold3>:target,.wd.here,.qr.here{background:var(--soft)}
 .kdot.bl{background:var(--mkt)}.kdot.no{background:none;border:2px solid color-mix(in srgb,var(--mkt) 42%,var(--ink2))}
 @media (min-width:64em){
   .tenbox{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start}.open1{border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:1.6rem 1.7rem 1.4rem;min-block-size:39rem}
@@ -34,3 +34,6 @@
 }
 @media (max-width:63.99em){.qr:focus-visible{outline-offset:1px}.wd.here{box-shadow:0 0 0 .5rem var(--soft)}}
 #c-goon .scroll :first-child:is(th,td){white-space:normal}
+
+/* the arrow of a company found: in its line, not where the glass of the field stands */
+.fam .hits button .ic{position:static;display:inline-block;inline-size:1.1em;block-size:1.1em;margin-inline-start:.2em;vertical-align:-.18em}

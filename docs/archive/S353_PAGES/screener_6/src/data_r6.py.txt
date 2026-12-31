@@ -1,0 +1,28 @@
+# run by data.py after the rows are whole: price to profit by the one count of the site (S387, work/one_profit/one_profit.py; paper s371/round/one_profit.md). Writes times (as filed), timesx (without other income),
+# why there is none, and the flags that hang on them. Counted for the 750, as before.
+sys.path.insert(0,B+'work/one_profit'); import one_profit as OP
+# the reasons in the reader's words; the same words stand on the stock page (states.py)
+PLAIN={'outside owners: whose the other income is, the file does not say':'outside owners hold a part, and the file does not say who gets the other income','an odd tax or a one-off: the file does not say which':'an odd tax or a one-off, and the file does not say which','hardly any profit is left':'hardly any profit is left','hardly any profit or loss':'hardly any profit is left','many new shares within the year':'many new shares came within the year'}
+UNCLEAR='without other income its times of profit are not clear'; new6={}
+for s,b in base.items():
+    b['times_wo']=b['times_kind']=None
+    if not b['full']: continue
+    o=OP.one_profit(s,str(DAY.date())); wf,wo=o['why_filed'],o['why_without']; was=(b['times'],b['timesx'],b['times_why'],list(b['marks']))
+    b['times'],b['timesx']=num(o['filed']),num(o['without']) if not o['lender'] else None; b['times_kind']={'a lender':'lender','an insurer':'invests','a holding company':'invests'}.get(o['lender'])
+    if b['times_kind']=='lender': assert b['lender'],s
+    split=was[2] if str(was[2]).startswith('part of the company') else None
+    b['times_why']=None if wf is None else 'loss' if wf=='loss' else split if 'split off' in wf else 'not clear: '+PLAIN[wf[11:]] if wf.startswith('not clear') else wf
+    b['loss_without_other']=wo=='loss without other income'
+    b['times_wo']=PLAIN[wo[11:]] if wf is None and str(wo).startswith('not clear') else None
+    p=o.get('other_part_pct'); b['other']=None if p is None or b['times_wo'] or o['lender'] else int(p)
+    m=[x for x in b['marks'] if not re.search('is other income$|^a loss over|^without other income|^fewer than four',x)]
+    if b['other'] is not None and b['other']>50: m.append(f"{b['other']}% of the year's profit is other income")
+    if wf=='loss': m.append('a loss over the last four quarters')
+    if wf in('fewer than four quarters','a quarter is missing','the last results are missing'): m.append('fewer than four quarters filed')
+    if b['loss_without_other']: m.append('without other income it made a loss')
+    if b['times_wo']: m.append(UNCLEAR)
+    if 'part split off within the year' in m and wf is None: m[m.index('part split off within the year')]='small part split off within the year'     # under a tenth of the price: the year's profit still fits (the count's own limit)
+    b['marks']=m; new6[s]=(was,(b['times'],b['timesx'],b['times_why'],m))
+k6=lambda i:sum(a[i] is not None and z[i] is not None and abs(z[i]/a[i]-1)>.01 for a,z in new6.values())
+print('one count: as filed',sum(z[0] is not None for a,z in new6.values()),'moved over 1%',k6(0),'; without',sum(z[1] is not None for a,z in new6.values()),'moved',k6(1),'; unclear',[s for s,b in base.items() if b.get('times_wo') or str(b.get('times_why')).startswith('not clear')])
+print('flagged: was',sum(bool(a[3]) for a,z in new6.values()),'now',sum(bool(z[3]) for a,z in new6.values()),'; reasons changed',{s:(a[2],z[2]) for s,(a,z) in new6.items() if a[2]!=z[2]},'; a split but a figure',[s for s,(a,z) in new6.items() if 'small part split off within the year' in z[3]])

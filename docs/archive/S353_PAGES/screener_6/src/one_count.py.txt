@@ -1,0 +1,10 @@
+"""python3 one_count.py : ../tmp/onep.json, what the one count of price to profit says of each of the 750 (work/one_profit), straight from its function: check_figures.js holds the page against it.
+It also holds the function's figures against the table of its own paper (old_new.csv), typed figures of the paper's fourth part, and the middle ones the pages print."""
+import json,sys,numpy as np,pandas as pd
+B='/tmp/claude-0/s/737984279691/scratchpad/studio/'; sys.path.insert(0,B+'work/one_profit'); import one_profit as OP
+S=[r['s'] for r in json.load(open(B+'scr_step6/rows.json'))]; O={s:{k:(lambda v:None if v!=v else v)(OP.one_profit(s).get(k)) for k in('filed','without','why_filed','why_without','lender','other_part_pct')} for s in S}
+P=pd.read_csv(B+'work/one_profit/old_new.csv',index_col=0); d=[s for s in S if s in P.index and not all((a is None and b!=b) or (a is not None and abs(a-b)<.006) for a,b in ((O[s]['filed'],P.filed_new[s]),(O[s]['without'],P.without_new[s])))]; print('against the paper\'s table:',len(d),'differ',d[:5]); assert not d
+for s,a,b in (('GREAVESCOT',109,93),('ADANIGREEN',94,132),('GRASIM',44,44),('BOSCHLTD',62,80),('TECHM',32,29),('CHOICEIN',68,68),('SHREEJISPG',99,126),('PVRINOX',26,49),('ANANDRATHI',91,139)): assert round(O[s]['filed']) in(a,a+1) and round(O[s]['without'])==b,(s,O[s])
+f=[o['filed'] for o in O.values() if o['filed'] is not None and o['why_without']!='loss without other income']; print('middle of the 750 as the column shows them',round(float(np.median(f)),2),'of',len(f))
+for o in O.values(): o['f1'],o['w1']=(None if o[k] is None else round(o[k],1) for k in('filed','without'))     # to a tenth, as the page's own file holds them
+json.dump(O,open(B+'work/screener_page/tmp/onep.json','w'))
