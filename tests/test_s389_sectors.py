@@ -26,7 +26,7 @@ def test_points_are_weight_times_change():
     assert t["weight"].round(3).to_dict() == {"A": 32.258, "B": 64.516, "C": 3.226}      # 50, 100 and the least part, 5
     index = pd.Series(range(100, 100 + len(DAYS)), index=DAYS, dtype=float)
     f = l.figures(t, index, T("2026-09-30"), T("2026-12-24"))
-    assert f["sum"][0] == pytest.approx(32.258 - 1.613, abs=.01) and f["sectors"]["Power"][3][0][0] == "A" and f["sectors"]["Realty"][1] == -1.61 and f["from"] == "2026-09-30"
+    assert f["sum"][0] == pytest.approx(32.258 - 1.613, abs=.001) and f["sectors"]["Power"][3][0][0] == "A" and f["sectors"]["Realty"][1] == pytest.approx(-1.613, abs=.001) and f["from"] == "2026-09-30"
     assert l.figures(t, index[:"2026-12-01"], T("2026-09-30"), T("2026-12-24")) is None and l.figures(None, index, T("2026-09-30"), T("2026-12-24")) is None
 
 

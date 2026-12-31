@@ -42,8 +42,8 @@ def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: 
                     a = max(lists)
                     points = weight[a][s] * p / px.asof(a) * (n / p - 1) * worth.asof(a) * worth[end] / worth.asof(d) / base * 100
         whole += points or 0
-        out.append([s, iso(d), side, int(at[1]), number(px.get(d), 2), number(px[after[0]], 2) if after else None, None if points is None else round(float(points), 3)])
-    return {"trades": len(deals), "at": out, "later": round(float(whole), 2)}
+        out.append([s, iso(d), side, int(at[1]), number(px.get(d), 2), number(px[after[0]], 2) if after else None, None if points is None else number(points, 4)])
+    return {"trades": len(deals), "at": out, "later": number(whole, 4)}
 
 
 def limited(limits: Any, shares: list[str]) -> dict[str, str]:

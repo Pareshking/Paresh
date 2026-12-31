@@ -21,7 +21,7 @@ from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import earned, names, past_prices, profits, systems, version
 from src.newlook.lib import share_past as sp
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
 
 MARKET, BROAD = "nifty_total_market", "nifty_500"
@@ -58,7 +58,7 @@ def until(s: pd.Series | None, day: pd.Timestamp) -> pd.Series:
 
 def at(s: pd.Series, day: pd.Timestamp | None, digits: int = 1) -> float | None:
     v = s[:day] if day is not None else s.iloc[:0]
-    return number(v.iloc[-1], digits) if len(v) else None
+    return to_show(v.iloc[-1], digits) if len(v) else None
 
 
 def year_on_year(s: pd.Series, day: pd.Timestamp | None) -> float | None:
@@ -82,28 +82,28 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     now = m.index[-1]
     whole = [p for p in m.index if p in own.index]                  # months both have
     last = whole[-1]
-    total = lambda s, ps: number(float(s.reindex(ps).sum()), 0)  # noqa: E731
+    total = lambda s, ps: to_show(float(s.reindex(ps).sum()), 0)  # noqa: E731
     row = lambda ps: {"foreign": total(m["equity_net"], ps), "exchange": total(m["exchange_net"], ps), "new": total(m["primary_net"], ps), "indian": total(own, ps)}  # noqa: E731
     twelve = [p for p in whole if p > last - 12]
     young = days[days.index.to_period("M") == now]
     first = pd.Period(since, "M")
     trade = f["equity_net"].groupby(level=0).sum()
-    twenty = lambda d: number(trade[trade.index.isin(sessions[sessions <= d][-21:])].sum(), 0)  # noqa: E731
+    twenty = lambda d: to_show(trade[trade.index.isin(sessions[sessions <= d][-21:])].sum(), 0)  # noqa: E731
     months = [p for p in m.index if p >= first]
     before = m["equity_net"][:last - 1]
     top = m["equity_net"].drop(index=[p for p in (last, now) if p in m.index]).max()
     sold = own[own < 0]
     ahead = sold[:last - 1]
-    return {"to": iso(f.index[-1]), "rows": [[str(p), number(m.at[p, "exchange_net"], 0), number(m.at[p, "primary_net"], 0), number(m.at[p, "equity_net"], 0),
-                                              number(own.get(p), 0)] for p in months],
-            "now": {"month": str(now), **row([now]), "indian": number(young.sum(), 0) if len(young) and now not in own.index else total(own, [now]) if now in own.index else None,
+    return {"to": iso(f.index[-1]), "rows": [[str(p), to_show(m.at[p, "exchange_net"], 0), to_show(m.at[p, "primary_net"], 0), to_show(m.at[p, "equity_net"], 0),
+                                              to_show(own.get(p), 0)] for p in months],
+            "now": {"month": str(now), **row([now]), "indian": to_show(young.sum(), 0) if len(young) and now not in own.index else total(own, [now]) if now in own.index else None,
                     "indian_to": iso(young.index[-1]) if len(young) and now not in own.index else None, "whole": bf.whole_month(f.index[-1])},
             "last": {"month": str(last), **row([last])}, "twelve": row(twelve), "record": {**row([p for p in whole if p >= first]), "from": str(first)},
             "indian_since": {"from": str(own.index[0]), **row(whole)}, "all": {"from": str(m.index[0]), **row(list(m.index))},
             "opposite": int(sum((m.at[p, "equity_net"] > 0) != (own[p] > 0) for p in twelve)),
             "times_the_next": number(float(m.at[last, "equity_net"]) / float(top)) if top > 0 else None, "largest": bool(m.at[last, "equity_net"] > before.max()),
             "sold_before": str(ahead.index[-1]) if len(ahead) else None, "twenty_one": {"now": twenty(f.index[-1]), "from": iso(sessions[sessions <= f.index[-1]][-21])},
-            "by_report": number(nsdl[pd.to_datetime(nsdl["date"]).dt.to_period("M") == now]["equity_net"].sum(), 0), "of": twenty}
+            "by_report": to_show(nsdl[pd.to_datetime(nsdl["date"]).dt.to_period("M") == now]["equity_net"].sum(), 0), "of": twenty}
 
 
 def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Timestamp, day: pd.Timestamp) -> dict | None:
@@ -326,7 +326,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # how many shares rise
     b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
-    line = lambda f, i, cut: [[iso(d), number(i[d], 1), number(f.at[d, "above_200"], 1), number(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
+    line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
         "to": iso(b_tm.index[-1]) if len(b_tm) else None, "market": line(b_tm, market, b_tm.index[b_tm.index >= day - pd.DateOffset(months=36, days=7)]), "broad": line(b_500, broad, wide),
@@ -355,7 +355,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
     gap = sp.gap_by_day(px, masks[BROAD], broad) if reach is not None else pd.DataFrame()
-    out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), number(g["middle"]), number(g["index"]), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
+    out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), to_show(g["middle"], 1), to_show(g["index"], 1), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
     # sizes

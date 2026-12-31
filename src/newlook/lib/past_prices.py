@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.core.logger import logger
+from src.newlook.lib.book_figures import to_show
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
@@ -50,7 +51,7 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
     how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall."""
     try:
         run = _held(path)["total_market_universe"]
-        out = {"fell_pct": round(-run["rule"][1] * 100, 1), "index_fell_pct": round(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
+        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
         return {}

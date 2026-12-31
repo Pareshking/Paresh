@@ -76,7 +76,7 @@ def beaten_down(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
     """Shares 40% or more below their one-year high beside those within 10% of it: how many lost, and gained, 30% within a year."""
     x = _year_after(prices, members, prices / prices.rolling(YEAR, min_periods=200).max() - 1)
     far, near = x[x["read"] <= -.4]["moved"], x[x["read"] >= -.1]["moved"]
-    return {"far_fell": number((far <= -.3).mean() * 100), "near_fell": number((near <= -.3).mean() * 100),
+    return {"far_fell": number((far <= -.3).mean() * 100, 4), "near_fell": number((near <= -.3).mean() * 100, 4),
             "far_rose": number((far >= .3).mean() * 100), "near_rose": number((near >= .3).mean() * 100)}
 
 
@@ -93,7 +93,7 @@ def jumpy(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
     fifth = np.ceil(x.groupby("at")["read"].rank(pct=True) * 5)
     wild, calm = x[fifth == 5]["moved"], x[fifth == 1]["moved"]
     now = s.iloc[-1][members.iloc[-1]].dropna()
-    out = {f"{n}_{k}": number(v, 0 if k != "doubled" else 1) for n, g in (("jumpy", wild), ("calm", calm)) for k, v in
+    out = {f"{n}_{k}": number(v, 0 if k != "doubled" else 4) for n, g in (("jumpy", wild), ("calm", calm)) for k, v in
            (("lost", (g <= -.3).mean() * 100), ("gained", (g >= .3).mean() * 100), ("doubled", (g >= 1).mean() * 100))}
     return {**out, "above_pct": number(now.quantile(.8) * 100)}
 
@@ -194,7 +194,7 @@ def led_again(closes: pd.DataFrame, sectors=SECTORS) -> dict | None:
         last = last.iloc[:-1]
     first = last.pct_change().dropna().idxmax(axis=1)
     again = int((first == first.shift()).sum())
-    return {"years": len(first) - 1, "times": again, "by_chance": number((len(first) - 1) / len(have)), "from_year": int(first.index[0])} if len(first) > 5 else None
+    return {"years": len(first) - 1, "times": again, "by_chance": number((len(first) - 1) / len(have), 4), "from_year": int(first.index[0])} if len(first) > 5 else None
 
 
 def top_places(ranked: pd.DataFrame, top: int = 20) -> dict | None:
@@ -204,4 +204,4 @@ def top_places(ranked: pd.DataFrame, top: int = 20) -> dict | None:
     days = sorted(best)
     if len(days) < 25:
         return None
-    return {f"after_{h}": number(np.mean([len(best[a] & best[b]) for a, b in zip(days, days[h:])])) for h in (1, 3, 12)} | {"months": len(days)}
+    return {f"after_{h}": number(np.mean([len(best[a] & best[b]) for a, b in zip(days, days[h:])]), 4) for h in (1, 3, 12)} | {"months": len(days)}

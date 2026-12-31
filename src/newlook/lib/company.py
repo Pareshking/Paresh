@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.newlook.lib.shares import num
+from src.newlook.lib.shares import num, shown
 
 FILE = "reference/screener_companies.csv"
 ROOT = Path(__file__).resolve().parents[3]
@@ -92,7 +92,7 @@ def money(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
     """The last three years together (fewer where there are fewer; the last period alone where it was no year of twelve months), and each year."""
     if rows.empty or rows["period_end"].iloc[-1] < day - OLD:
         return None
-    each = [[("year" if r.months == 12 else f"{int(r.months)} months") + " to " + name(r.period_end), num(r.cash_operating, 2), num(_spent(r), 2), num(r.cash_financing, 2), False]
+    each = [[("year" if r.months == 12 else f"{int(r.months)} months") + " to " + name(r.period_end), shown(r.cash_operating, 2), shown(_spent(r), 2), shown(r.cash_financing, 2), False]
             for r in rows.itertuples()]
     w = rows.tail(3)
     if w["months"].iloc[-1] != 12:
@@ -146,7 +146,7 @@ def took(ttm, years: pd.DataFrame, day: pd.Timestamp) -> dict | None:
 def lend(r) -> dict | None:
     """The picture's figures for one year, by the sentence's own rule: `lend` False where the business earned nothing (there is no part of nothing), `alone` where other income made most of it and is left out. None: we do not have it."""
     one = _took(r)
-    return None if one is None else {"lend": False if one["of"] is None else num(one["of"], 2)} | ({"alone": True} if one["alone"] else {})
+    return None if one is None else {"lend": False if one["of"] is None else shown(one["of"], 2)} | ({"alone": True} if one["alone"] else {})
 
 
 def earned(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
@@ -175,8 +175,8 @@ def years(rows: pd.DataFrame, lender: bool, factor: float, without) -> list[dict
         eps = r.eps / factor if _ok(r.eps) else None
         odd = not lender and r.net_profit > 0 and r.other_income - usual > .25 * r.net_profit
         comparable = _ok(r.tax_pct) and 0 <= r.tax_pct <= 60 and _ok(r.other_income)
-        one = {"e": name(r.quarter_end), "sales": num(sales, 2), "net": num(r.net_profit, 2), "x": num(x, 2), "eps": num(eps, 2), "ex": num(eps * x / r.net_profit, 5) if eps is not None and r.net_profit else None,
-               "lend": None, "ok": True, "asfiled": bool(lender or not comparable), "m": None if lender or not sales else num(r.net_profit / sales * 100, 3), "mx": None if lender or not sales else num(x / sales * 100, 3)}
+        one = {"e": name(r.quarter_end), "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "eps": num(eps, 2), "ex": num(eps * x / r.net_profit, 5) if eps is not None and r.net_profit else None,
+               "lend": None, "ok": True, "asfiled": bool(lender or not comparable), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3), "mx": None if lender or not sales else shown(x / sales * 100, 3)}
         out.append(one | ({"odd": True, "like": True} if odd else {}))
     return out
 
@@ -193,8 +193,8 @@ def owners(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
         return None
     each = []
     for r in rows.itertuples():
-        v = [num(getattr(r, k), 2) for k in WHO]
-        each.append({"on": r.period_end, "of": [*v, num(max(0.0, 100 - sum(x or 0 for x in v)), 2)], "holders": num(r.holders, 0), "government": num(r.government, 2)})
+        v = [shown(getattr(r, k), 2) for k in WHO]
+        each.append({"on": r.period_end, "of": [*v, shown(max(0.0, 100 - sum(x or 0 for x in v)), 2)], "holders": num(r.holders, 0), "government": shown(r.government, 2)})
     b = each[-1]
     before = [x for x in each[:-1] if x["on"] <= b["on"] - pd.DateOffset(months=11)]
     return {"each": each, "now": b, "was": before[-1] if before else each[0] if len(each) > 1 else None, "year": bool(before)}
@@ -206,5 +206,5 @@ def counts(x: dict, many: list | None) -> list[list]:
     out = []
     for i, r in enumerate(x["each"]):
         n = 100 if many is None else many[i]
-        out.append([name(r["on"]), num(n, 3), *(None if v is None else num(n * v / 100, 3) for v in r["of"]), r["holders"], *r["of"]])
+        out.append([name(r["on"]), shown(n, 3), *(None if v is None else shown(n * v / 100, 3) for v in r["of"]), r["holders"], *r["of"]])
     return out

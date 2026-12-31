@@ -93,8 +93,8 @@ def last_days(y: System, index: pd.Series, start: pd.Timestamp, n: int = 20) -> 
     known = one[live].dropna()
     pos = {d: i for i, d in enumerate(eq.index)}
     at0 = pos[start] if start in pos else 0
-    rows = [[iso(d), number(eq.pct_change()[d] * 100, 2), number(ix.pct_change(fill_method=None)[d] * 100, 2), number(one[d], 2),
-             number(five[d], 2) if pos[d] - 5 >= at0 else None, number(twenty[d], 2) if pos[d] - 20 >= at0 else None] for d in live[-n:]]
+    rows = [[iso(d), number(eq.pct_change()[d] * 100, 4), number(ix.pct_change(fill_method=None)[d] * 100, 4), number(one[d], 4),
+             number(five[d], 4) if pos[d] - 5 >= at0 else None, number(twenty[d], 4) if pos[d] - 20 >= at0 else None] for d in live[-n:]]
     return {"rows": rows, "ahead": int((known > 0).sum()), "of": len(known)}
 
 

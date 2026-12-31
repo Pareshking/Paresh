@@ -188,10 +188,10 @@ def test_with_the_number_of_shares_a_smaller_part_is_told_from_a_sale():
 
 
 def test_the_words_and_the_picture_round_one_number_alike():
-    """Amrutanjan: 1.3447 crore shares stood as 1.34 in the words and 1.35 beside them."""
+    """Amrutanjan: 1.3447 crore shares stood as 1.34 in the words and, rounded twice, as 1.35 beside them."""
     rows = [holds(LAST, founders=46.5), holds(NOW, founders=46.5)]
     n = 1.34496 / .465
-    assert "1.35 crore shares" in words(*rows, many=[n, n])["s11"] and company.counts(of(*rows)["owners"], [n, n])[-1][2] == 1.345
+    assert "1.34 crore shares" in words(*rows, many=[n, n])["s11"] and f"{company.counts(of(*rows)['owners'], [n, n])[-1][2]:.2f}" == "1.34"      # each rounded once
 
 
 def test_the_owners_add_up_to_a_hundred():

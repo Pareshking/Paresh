@@ -98,9 +98,9 @@ def test_a_filter_of_a_month_ago_asks_what_the_ranking_asks(ranked):
 
 def test_the_nearer_of_the_two_price_lines():
     rules = Rules(buffer_n=90, high_pct=.8, exit_ema=200)
-    assert screener.lines({"CMP": 90.0, "52W High": 100.0, "% 50 EMA": 5.0, "% 200 EMA": 20.0}, rules) == (11.1, "high")
-    assert screener.lines({"CMP": 100.0, "52W High": 100.0, "% 50 EMA": 2.0, "% 200 EMA": 4.0}, rules) == (3.8, "averages")
-    assert screener.lines({"CMP": 70.0, "52W High": 100.0, "% 50 EMA": 2.0, "% 200 EMA": 4.0}, rules) == (-14.3, "high")
+    assert screener.lines({"CMP": 90.0, "52W High": 100.0, "% 50 EMA": 5.0, "% 200 EMA": 20.0}, rules) == (11.11, "high")
+    assert screener.lines({"CMP": 100.0, "52W High": 100.0, "% 50 EMA": 2.0, "% 200 EMA": 4.0}, rules) == (3.8499, "averages")      # 3.846: not 3.85, which the page would show as 3.9
+    assert screener.lines({"CMP": 70.0, "52W High": 100.0, "% 50 EMA": 2.0, "% 200 EMA": 4.0}, rules) == (-14.29, "high")
     assert screener.lines({"CMP": 70.0, "52W High": None}, rules) == (None, None)
 
 

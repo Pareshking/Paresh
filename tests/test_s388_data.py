@@ -158,7 +158,8 @@ def test_a_payment_before_a_split_counts_in_shares_of_today():
     closes, printed = pd.Series(100., index=at), pd.Series(np.where(at < T("2026-12-23"), 2000., 100.), index=at)
     pays = pd.DataFrame([["B", T("2026-07-01"), 270., False]], columns=["code", "date", "rupees", "odd"])
     ch = _changes(("B", "2026-12-23", "split", .05, None, None, "ok"))
-    assert paid.year("B", pays, closes, ch, printed, day, False) == [13.5, 13.5, 0.0, "", 270.0]
+    rupees, up, without, why, lump = paid.year("B", pays, closes, ch, printed, day, False)
+    assert (rupees, without, why, lump) == (13.5, 0.0, "", 270.0) and up == pytest.approx(13.5, abs=1e-5)
     assert paid.year("B", pays, closes, ch, printed, day, True)[3] == paid.TWO and paid.year("B", pays, closes["2026-03-01":], ch, printed, day, False)[3] == paid.YOUNG
     assert paid.year("B", pays, closes, _changes(("B", "2026-12-23", "demerger", .5, None, None, "ok")), printed, day, False)[3] == paid.OFF
 

@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 1 Jan 2027, 02:30 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 1 Jan 2027, 02:40 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -28,7 +28,7 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    **Order of work now:** the "Next round" list; S392; S393 and S389 (figures made at night, memory); S351's corrections; S359's
    reader by 8 January.
 4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
-   **Being built on the night of 31 December, each in its own worktree and not on GitHub until checked:** rounding once (`s388-round-once`). S393, S389, S359, S392 and S354 are in. **Before 9 January:** S359's store to R2 as `fundamentals/screener_companies` (`screener_companies.py build` on the unpacked pages), or the Saturday job stops with an error. If they are gone, start them again from their TODO rows.
+   **All helpers of the night are merged** (S393, S389, S359, S392, S354, rounding); nothing stands only on the old machine but pictures and test copies. **Before 9 January:** S359's store to R2 as `fundamentals/screener_companies` (`screener_companies.py build` on the unpacked pages), or the Saturday job stops with an error. If they are gone, start them again from their TODO rows.
    **S359's pages are read** (1 Jan, 01:36 IST, run 53021182699: 1,538 of 1,538 companies, none refused) and stay in R2 (`fundamentals/screener_company_pages`; `scripts/screener_pages_keep.py unpack` gives them back): nobody asks the site for them again before the next results.
 5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
    reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).

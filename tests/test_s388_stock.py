@@ -109,7 +109,7 @@ def share(**k):
     paid = {"when": "a year", "ago": "a year ago", "t": [75, 132], "g": [145, 39, 76], "why1": None}
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stuck=None, stands=None,
-           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], unread=[], ahead=[],
+           first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], sold=[], unread=[], ahead=[],
            company=None, trade=None, state=False, stored=False, many=None, parted=[])
     for name, v in k.items():
         at, _, key = name.partition("__")
@@ -207,6 +207,39 @@ def test_a_share_two_rules_hold():
     assert end(None, None) == "holds it too, since 1 December." and end("sell", "sell") == "holds it too, since 1 December, and sells it too." and end(None, "sell") == "holds it too, since 1 December, and sells it at the close of 31 December."
 
 
+def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
+    """On 31 December 2026 the page said of Cupid, sold at that very close, "The rule does not hold it"."""
+    x = lambda k, why, n=467: {"k": k, "of": n, "why": why}  # noqa: E731
+    high, both, gone = "more than 20% below its one-year high", "below both its averages, of 200 and 50 days", "left the companies it chooses from"
+    off = {"day": "2026-12-31", "decided": False, "fill": None, "on": False, "list__held": False, "list__among": None, "list__plan": None, "fails": ["high"]}
+    line = lambda sold, **k: stock_words.words(share(**off | k, sold=sold))[0]["rule"]  # noqa: E731
+    cupid = line([x("tm", high), x("n1000", high)])
+    assert cupid.startswith("<b>The rule for the Nifty Total Market</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> at its check it was more than 20% below its one-year high. "
+                            "The rule for the Nifty 1000 sold it too, for the same reason. It buys the 20 best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
+    assert "sold it at the close of 31 December:</b> at its check it was below both its averages, of 200 and 50 days. The rule for the Nifty Total Market does not hold it. It buys" in line([x("small", both)])
+    assert "The rule for the 467 smaller companies</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
+    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from its three lists" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
+    held = line([x("small", gone)], on=True, list__held=True)
+    assert "has held it since" in held and held.endswith("90th</b> of those that pass; now not among them. The rule for the 467 smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
+    assert "sold at this close" in said(**off, sold=[x("tm", high)])[0]["nobook"] and "does not hold it.</b>" in line([])
+
+
+def test_the_evening_of_a_purchase_says_it_was_bought():
+    now = {"day": "2026-12-31", "decided": False, "fill": None, "list__since": "2026-12-31", "list__bought": [2230.0, 0.0]}
+    w, _ = said(**now)
+    assert w["rule"].startswith("<b>The rule</b> (on paper, no real money) <b>bought it at the close of 31 December</b>, at \u20b92,230. At its check on 28 January it sells below") and "level" not in w["rule"]
+    n1000 = share().lists[0] | {"k": "n1000", "of": 1000}
+    both = lambda a, b: stock_words.words(share(day="2026-12-31", decided=False, lists=[share().lists[0] | {"since": a}, n1000 | {"since": b}]))[0]["rule"].split("The rule for the Nifty 1000 ")[1]  # noqa: E731
+    assert both("2026-12-31", "2026-12-31") == "bought it too, at the same close." and both("2026-11-02", "2026-12-31") == "bought it at the close of 31 December."
+
+
+def test_what_was_sold_comes_from_the_records_own_trades():
+    t = pd.DataFrame({"Period Start": pd.to_datetime(["2026-11-02", "2026-12-31", "2026-12-31", "2026-12-31"]), "Symbol": ["OLD", "CUPID", "SAILIFE", "BLISSGVS"], "Action": ["\U0001f534 SELL (Exit)", "\U0001f534 SELL (Exit)", "\u26aa HOLD (Retained)", "\U0001f534 SELL (Exit)"],
+                      "Reason / Signal": ["x", "Failed 52W High Filter (< 80%)", "Buffer Zone Retention (Rank #2)", "Not in the index on 30 Dec 2026"]})
+    y = NS(record={"tradebook": t}, book=pd.DataFrame({"Symbol": ["SAILIFE"]}), ranking=pd.DataFrame(index=range(750)), system="x")
+    assert stock.sold_now({"total_market": y}, pd.Timestamp("2026-12-31")) == {"CUPID": [{"k": "tm", "of": 750, "why": "more than 20% below its one-year high"}], "BLISSGVS": [{"k": "tm", "of": 750, "why": "left the companies it chooses from"}]}
+
+
 def test_every_place_for_a_sentence_is_filled():
     """`rdnot`, why the days of the results are not here, had a place and no sentence in it."""
     from src.newlook.pages import STATIC
@@ -236,7 +269,7 @@ def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeyp
     p = pd.Series(100.0, index=DAYS)
     q = [{"e": e, "ex": x} for e, x in (("2025-06-30", 1.0), ("2025-09-30", 1.0), ("2025-12-31", 1.0), ("2026-03-31", 1.0), ("2026-06-30", 2.0), ("2026-09-30", 1.0))]
     t = stock.times_by_day(ground, p, q, 19.5)
-    assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", 19.5] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
+    assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", pytest.approx(19.5, abs=1e-4)] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
     own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
     line = stock.sells_below(own, e2, e5)

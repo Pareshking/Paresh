@@ -82,9 +82,9 @@ def traded(y: System, px: pd.DataFrame, day: pd.Timestamp) -> dict:
         d, w = before[-1]
         grown = w * (1 + bf._moves(px, w.index, d, day))
         part = grown / (grown.sum() + max(0.0, 1 - w.sum())) * 100
-    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 3), record.because(str(why))] for s, p, why in
+    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 6), record.because(str(why))] for s, p, why in
                                       g.loc[said.str.contains("SELL"), ["Symbol", "Price", "Reason / Signal"]].itertuples(index=False)],
-            "came": [[s, number(p, 2), number(w, 3)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
+            "came": [[s, number(p, 2), number(w, 6)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
 
 
 def since(change: dict, px: pd.DataFrame, market: pd.Series, day: pd.Timestamp) -> dict | None:
@@ -96,7 +96,7 @@ def since(change: dict, px: pd.DataFrame, market: pd.Series, day: pd.Timestamp) 
         return None
     moved = px.loc[days].div(px.loc[a]) - 1
     ix = market.reindex(days).ffill() / market[:a].iloc[-1] - 1
-    return {"days": [[iso(d), number(moved.loc[d, left].mean() * 100, 2), number(moved.loc[d, came].mean() * 100, 2), number(ix[d] * 100, 2)] for d in days],
+    return {"days": [[iso(d), number(moved.loc[d, left].mean() * 100, 4), number(moved.loc[d, came].mean() * 100, 4), number(ix[d] * 100, 4)] for d in days],
             "left": [[s, number(moved[s].iloc[-1] * 100)] for s in left], "came": [[s, number(moved[s].iloc[-1] * 100)] for s in came]}
 
 
@@ -167,8 +167,8 @@ def one_list(y: System, market: pd.Series) -> dict:
     # the orders, as today's page has them: at today's closes, in whole shares, for the list's own size
     price = today._price(y.ranking)
     close = lambda x: number(price.get(x["s"]) if pd.notna(price.get(x["s"])) else x["amount"] / x["qty"] if x["amount"] and x["qty"] else None, 2)  # noqa: E731
-    sells = [[x["s"], x["qty"], close(x), number(float(p.now_weights.get(x["s"], 0)) * 100, 4), number(x["amount"], 0)] for x in today.sell_rows(p)]
-    buys = [[x["s"], x["qty"], number(x["price"], 2), number(x["w"] * 100, 4), number(x["amount"], 0)] for x in today.buy_rows(p)]
+    sells = [[x["s"], x["qty"], close(x), number(float(p.now_weights.get(x["s"], 0)) * 100, 6), number(x["amount"], 0)] for x in today.sell_rows(p)]
+    buys = [[x["s"], x["qty"], number(x["price"], 2), number(x["w"] * 100, 6), number(x["amount"], 0)] for x in today.buy_rows(p)]
     group = lambda w, f: w.groupby(w.index.map(lambda s: f(s) or "Other")).sum() * 100  # noqa: E731
     book = {"sectors": [], "sizes": []} if not (p.sells or p.buys) else {"sectors": changed(group(p.now_weights, sector), group(p.weights, sector)), "sizes": changed(group(p.now_weights, size), group(p.weights, size))}
 

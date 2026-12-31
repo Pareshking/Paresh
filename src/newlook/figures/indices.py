@@ -21,7 +21,7 @@ from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib.book_figures import iso, last_close, number
+from src.newlook.lib.book_figures import iso, last_close, number, to_show
 from src.newlook.lib.kept import Kept
 
 MARKET, BROAD = "nifty_total_market", "nifty_500"
@@ -101,7 +101,7 @@ def six_now(close: pd.DataFrame, base: dict, day: pd.Timestamp) -> tuple[dict, d
         year = s[s.index > day - pd.DateOffset(years=1)]
         rows[n] = {"d": [number(ic.change(s, d, day), 6) if d is not None else None for d in on], "now": against_own_past(s, day) or [None] * 3,
                    "ago": (against_own_past(s, base[1]) if base[1] is not None else None) or [None] * 3, "high": iso(year.idxmax()) if len(year) else None}
-        years[n] = [[number(v, 2) for v in s.reindex(days)], [number(v) for v in s.ewm(span=200, adjust=False).mean().reindex(days)]]
+        years[n] = [[number(v, 2) for v in s.reindex(days)], [to_show(v, 1) for v in s.ewm(span=200, adjust=False).mean().reindex(days)]]
     return rows, years
 
 
@@ -143,7 +143,7 @@ def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict
             left, kept_ = sp.moved(prices, old - new, b, z), sp.moved(prices, old & new, b, z)
             if len(left) >= 10:
                 after.append(bool(left.median() > kept_.median()))
-    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "mid": [number(gone.median()), number(stayed.median())],
+    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "mid": [to_show(gone.median(), 1), to_show(stayed.median(), 1)],
             "after": [sum(after), len(after)]} if len(gone) and len(stayed) else None
 
 
@@ -319,4 +319,4 @@ def middle_cost(tm: Any, members: set[str], day: pd.Timestamp) -> dict | None:
     drawn = np.percentile([np.median(rng.choice(z, len(z))) for _ in range(2000)], [5, 95], method="nearest")
     unclear = int(rows["why_without"].astype(str).reindex(both).str.startswith("not clear").sum())
     all_ = caps[both].sum() / (caps[both] * paid).sum()
-    return {"middle": number(price_to_profit.middle(rows)), "together": number(all_), "n": len(both), "losses": int(np.isinf(z).sum()), "low": number(drawn[0], 0), "high": number(drawn[1], 0), "unclear": unclear}
+    return {"middle": to_show(price_to_profit.middle(rows), 1), "together": to_show(all_, 1), "n": len(both), "losses": int(np.isinf(z).sum()), "low": number(drawn[0], 0), "high": number(drawn[1], 0), "unclear": unclear}

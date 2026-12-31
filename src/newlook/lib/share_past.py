@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.core.config import CRORE
 from src.engine.peer_index import on_or_before, window_return
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 
 YEAR = 252
 TEN = 10            # sessions a missing close is carried over at a start
@@ -39,7 +39,7 @@ def one_hundred(change: pd.Series, mine: float = -25) -> dict | None:
         return None
     whole = lambda v: number(v * 100, 0)  # noqa: E731
     return {"bars": [number(np.percentile(change, j - .5)) for j in range(1, 101)], "worse": whole((change < mine).mean()), "better": 100 - whole((change < mine).mean()),
-            "middle": number(change.median()), "fell": whole((change < 0).mean()), "gained": whole((change >= 20).mean()), "of": len(change), "mine": mine}
+            "middle": to_show(change.median(), 1), "fell": whole((change < 0).mean()), "gained": whole((change >= 20).mean()), "of": len(change), "mine": mine}
 
 
 STEPS = (-1e9, -50, -30, -20, -10, 0, 10, 20, 50, 100, 1e9)
@@ -236,7 +236,7 @@ def year_by_size(prices: pd.DataFrame, sizes: dict[str, pd.DataFrame], indices: 
                 continue
             i = indices.get(name)
             i = None if i is None or i.dropna().empty or i.dropna().index[0] > a or i.dropna().index[-1] < b else window_return(i, a, b, as_percent=True)
-            out.append({"y": y, "size": name, "n": len(r), "lo": number(r.quantile(.1)), "mid": number(r.median()), "hi": number(r.quantile(.9)),
+            out.append({"y": y, "size": name, "n": len(r), "lo": to_show(r.quantile(.1), 1), "mid": to_show(r.median(), 1), "hi": to_show(r.quantile(.9), 1),
                         "rose": number((r > 0).mean() * 100, 0), "ix": number(i)})
     return out
 
@@ -247,7 +247,7 @@ def middles(change: pd.Series, groups: dict[str, str], enough: int = 10) -> list
     """[group, middle change, companies] of the groups with `enough` companies or more, best first."""
     g = change.groupby(change.index.map(groups)).agg(["median", "count"])
     g = g[g["count"] >= enough].sort_values("median", ascending=False)
-    return [[k, number(m), int(n)] for k, m, n in g.itertuples()]
+    return [[k, to_show(m, 1), int(n)] for k, m, n in g.itertuples()]
 
 
 def lately_new(is_high: pd.DataFrame, is_low: pd.DataFrame, today: list[str], groups: dict[str, str], sessions: int = 20) -> dict[str, list[int]]:

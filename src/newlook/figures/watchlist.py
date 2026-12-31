@@ -14,7 +14,7 @@ import pandas as pd
 
 from src.core.logger import logger
 from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, systems, version
-from src.newlook.lib.book_figures import iso
+from src.newlook.lib.book_figures import iso, to_show
 from src.newlook.lib.everybody import LISTS, ORDER
 from src.newlook.lib.kept import Kept
 
@@ -151,7 +151,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
             if leaves and not why:
                 why.append(["close"])
             q = a.get("Qualified rank")
-            out.setdefault(s, []).append([i, int(leaves), why, None if line is None else round(line, 2), None if q is None or pd.isna(q) else int(q)])
+            out.setdefault(s, []).append([i, int(leaves), why, None if line is None else to_show(line), None if q is None or pd.isna(q) else int(q)])
     return out, rules
 
 
@@ -246,7 +246,7 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
             close = _num(p.iloc[-1]) if p.index[-1] == day else None
             high, soon = here.max(), p[day + pd.Timedelta(days=15) - pd.DateOffset(years=1):]
             old = [_num(soon.max())] if (day - here.idxmax()).days >= 350 and len(soon) else []
-            line = {c: None if pd.isna(r.get(c)) else round(float(r["CMP"]) / (1 + float(r[c]) / 100), 2) for c in ("% 200 EMA", "% 50 EMA")}
+            line = {c: None if pd.isna(r.get(c)) else to_show(float(r["CMP"]) / (1 + float(r[c]) / 100)) for c in ("% 200 EMA", "% 50 EMA")}
             month = pd.to_numeric(r.get("Rank (-1M)"), errors="coerce")
             out[s] = [young, close, line["% 200 EMA"], line["% 50 EMA"], _num(high), iso(here.idxmax()), group, int(r["Rank"]), int(before.get(s, 0)),
                       0 if pd.isna(month) else int(month), of_1000.get(s, 0) if group == 1 else 0, facts["plan"].get(s, 0), facts["limit"](s), facts["delivery"].get(s, 0),

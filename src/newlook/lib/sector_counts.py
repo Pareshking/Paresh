@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.metrics import drawdown
-from src.newlook.lib.book_figures import iso, number
+from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.index_counts import falls as falls_of
 from src.newlook.lib.share_past import TEN
 
@@ -61,7 +61,7 @@ def month_by_month(moves: Moves, members, ends: list[pd.Timestamp], group: dict[
     out: dict[str, list] = {}
     for i, (a, b) in enumerate(zip(ends, ends[1:])):
         for g, (points, _, _) in lead(moves(members(a) or (), a, b), group).items():
-            out.setdefault(g, [None] * (len(ends) - 1))[i] = number(points, 3)
+            out.setdefault(g, [None] * (len(ends) - 1))[i] = to_show(points, 3)
     return out
 
 
@@ -75,7 +75,7 @@ def dealt_blind(change: pd.Series, sizes: list[int], leads: list[float], deals: 
     cut = np.cumsum([0, *sorted(sizes)])
     z = np.stack([np.median(dealt[:, a:b], axis=1) - middle for a, b in zip(cut, cut[1:])], axis=1)
     best, last = z.max(axis=1), z.min(axis=1)
-    return {"groups": len(sizes), "best": number(np.median(best), 2), "last": number(np.median(last), 2), "first_holds": bool(max(leads) > np.quantile(best, .95)),
+    return {"groups": len(sizes), "best": to_show(np.median(best)), "last": to_show(np.median(last)), "first_holds": bool(max(leads) > np.quantile(best, .95)),
             "last_holds": bool(min(leads) < np.quantile(last, .05))}
 
 
@@ -83,8 +83,8 @@ def with_and_without(value: pd.Series, change: pd.Series, largest: str) -> list:
     """[the group's change by value, the same without its largest company, its middle company, companies]"""
     ok = value.notna() & change.notna() & (value > 0)
     w, r = value[ok], change[ok]
-    mean = lambda q: number(float(np.average(r[q], weights=w[q])), 3) if len(q) else None  # noqa: E731
-    return [mean(r.index), mean(r.index.drop(largest, errors="ignore")), number(r.median(), 3) if len(r) else None, len(r)]
+    mean = lambda q: to_show(float(np.average(r[q], weights=w[q])), 3) if len(q) else None  # noqa: E731
+    return [mean(r.index), mean(r.index.drop(largest, errors="ignore")), to_show(r.median(), 3) if len(r) else None, len(r)]
 
 
 def lifted(value: pd.Series, change: pd.Series, top: int = 2) -> list | None:
@@ -93,7 +93,7 @@ def lifted(value: pd.Series, change: pd.Series, top: int = 2) -> list | None:
     if ok.sum() < 2:
         return None
     points = (value[ok] * change[ok] / value[ok].sum()).sort_values(ascending=False)
-    return [number(points.sum(), 3), [[s, number(points[s], 2), number(change[s], 3)] for s in points.index[:top]]]
+    return [to_show(points.sum(), 3), [[s, to_show(points[s]), to_show(change[s], 3)] for s in points.index[:top]]]
 
 
 def explained(change: pd.Series, group: dict[str, str]) -> list:
@@ -166,8 +166,8 @@ def deepest(s: pd.Series) -> dict:
     back = s[low:][s[low:] >= s[high]]
     at = list(s[under == 0].index)
     wait = max((((b or s.index[-1]) - a), -i, a, b) for i, (a, b) in enumerate(zip(at, [*at[1:], None])))
-    return {"start": iso(s.index[0]), "worst_fall": number(under.min() * 100), "high": iso(high), "low": iso(low), "back": iso(back.index[0]) if len(back) else None,
-            "longest_wait_months": number(wait[0].days / 30.4375), "wait_from": iso(wait[2]), "wait_to": iso(wait[3]), "below_high_now": number(under.iloc[-1] * 100)}
+    return {"start": iso(s.index[0]), "worst_fall": to_show(under.min() * 100, 1), "high": iso(high), "low": iso(low), "back": iso(back.index[0]) if len(back) else None,
+            "longest_wait_months": to_show(wait[0].days / 30.4375, 1), "wait_from": iso(wait[2]), "wait_to": iso(wait[3]), "below_high_now": number(under.iloc[-1] * 100)}
 
 
 def held_up(close: pd.DataFrame, market: str) -> dict:
@@ -177,7 +177,7 @@ def held_up(close: pd.DataFrame, market: str) -> dict:
     names = [n for n in HELD_UP if INDICES[n] in close]
 
     def leg(a, b, first, second):
-        moved = lambda s: number((s.get(b, np.nan) / s.get(a, np.nan) - 1) * 100)  # noqa: E731
+        moved = lambda s: to_show((s.get(b, np.nan) / s.get(a, np.nan) - 1) * 100, 1)  # noqa: E731
         return {first: iso(a), second: iso(b), "market": moved(m)} | {n: moved(close[INDICES[n]]) for n in names}
     return {"falls": [leg(a, b, "high", "low") for a, b in f], "rises": [leg(a[1], b[0], "low", "high") for a, b in zip(f, f[1:])]}
 
@@ -197,11 +197,11 @@ def forty_down(close: pd.DataFrame, market: str) -> tuple[list[dict], int]:
             elif armed and v / high - 1 <= -.4:
                 armed = False
                 new = s[d:][s[d:] >= high]
-                case = {"sector": k, "day": iso(d), "further": number((s[d:new.index[0] if len(new) else end].min() / v - 1) * 100)}
+                case = {"sector": k, "day": iso(d), "further": number((s[d:new.index[0] if len(new) else end].min() / v - 1) * 100, 4)}
                 for y in (1, 3):
                     t = d + pd.DateOffset(years=y)
-                    case[f"y{y}"] = number((s.asof(t) / v - 1) * 100) if t <= end else None
-                    case[f"m{y}"] = number((m.asof(t) / m.asof(d) - 1) * 100) if t <= end else None
+                    case[f"y{y}"] = number((s.asof(t) / v - 1) * 100, 4) if t <= end else None
+                    case[f"m{y}"] = number((m.asof(t) / m.asof(d) - 1) * 100, 4) if t <= end else None
                 out.append(case)
     days = sorted(pd.Timestamp(c["day"]) for c in out)
     return out, sum((b - a).days > 200 for a, b in zip(days, days[1:])) + bool(days)
