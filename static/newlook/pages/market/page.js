@@ -176,7 +176,7 @@ function wait(){
         up+=`<rect x="${a.toFixed(1)}" y="${(Y-k/2).toFixed(1)}" width="${(e-a).toFixed(1)}" height="${k}" style="fill:var(--${now||long?'mkt':'ink2'})"/>`;
         if(long)up+=T(C0,Y-(sm?26:41),'from '+v[0].slice(0,4),'n','middle')+(sm?bold(C0,Y-9,m+' months','middle'):T(C0,Y-14,m+' months','num','middle',`style="font-size:var(--pic-big);font-weight:600;fill:var(--ink)"`));
         else if(now)up+=sm?T(w-r,Y-28,m+(isOpen(v)?' so far':' months'),'num','end',`style="font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--mkt-t)"`):T(e+1,Y-(w<1200?38:14),m+' months'+(isOpen(v)?' so far':''),'num','end',`style="font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--mkt-t)"`);
-        else up+=T(c,Y-(sm?9:14),m,'n num','middle',`style="font-size:${sm?15:16}px;font-weight:600"`)});
+        else up+=T(c,Y-(sm?9:14),m,'n num','middle',`style="font-size:var(${sm?'--pic-name':'--pic-fig'});font-weight:600"`)});
       return{h,svg:up+`<g class="night">${dn}${tip(...P.at(-1),'var(--ink)')}${CUR}${say}</g>`,top:0,bot:h,pts:P.map(p=>[p[0],h/2]),cur:i=>VL(P[i][0],y(0),h-b,'stroke:var(--ink);stroke-width:1.5')+tip(P[i][0],P[i][1],'var(--ink)')}}});
   note('c-wait',R.late);
   /* the dark ground: from the line down, under the picture, its line and its table, to both edges of the window */
