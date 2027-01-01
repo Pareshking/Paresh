@@ -356,7 +356,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     exchanges_code = shares.new_code
     paid_of = {s: paid.year(s, g, all_.ranked[s], by.get(s, none), printed.get(s, printed.get(exchanges_code.get(s, ""))), day, s in two)
                for s, g in pays.groupby("code") if s in group and s in all_.ranked.columns}
-    part = [v[0] / cmp_[s] * 100 for s, v in paid_of.items() if group[s] == 0 and v[0] is not None and s in here]      # of today's price
+    lowered = {s: x[0] for s, g in pays.groupby("code") if s in paid_of and (x := paid.against_today(g, by.get(s, none), day))}
+    part = [lowered.get(s, v[0]) / cmp_[s] * 100 for s, v in paid_of.items() if group[s] == 0 and v[0] is not None and s in here]      # of today's price
 
     before = theirs[:day].iloc[:-1].ffill(limit=5).iloc[-1]
     rows: dict[str, Any] = {s: [strip[s], cmp_.get(s) if s in here else None, number(before[s], 2), beside.get(s, 0), high.get(s, 0), two.get(s, 0), paid_of.get(s, 0),

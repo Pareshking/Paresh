@@ -336,6 +336,7 @@ class _One:
             return None
         c = per(core)
         o["business_a_share"] = c
+        o["each"] = {f"{r.quarter_end:%Y-%m-%d}": (k - v / q, w) for r, k, v, q, w in zip(z, e, gone(core), n, core)}      # what `c` adds up, and the whole group's: the stock page tells by it why its charts come to another figure
         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
                     once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
                     shares=(earned - sum(gone(core))) / now if _good(now) else c)
