@@ -1,0 +1,6 @@
+# step 24: the live server holds about 500 MB more than this one before anything is asked; stand-in for the memory trial
+import os, sys
+if os.environ.get("BALLAST_MB") and any("streamlit" in a for a in sys.orig_argv):
+    import builtins
+    b = bytearray(int(os.environ["BALLAST_MB"]) << 20)
+    b[::4096] = b"\1" * len(b[::4096]); builtins._ballast = b

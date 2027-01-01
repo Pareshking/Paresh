@@ -1,0 +1,33 @@
+"""tidy_r4.py: what only the building branch needs leaves the merge: workflows that read a source once or try a night from that branch. They start on a push of that branch alone;
+left on main, a later push of the branch restarted from main would start the reads again. newlook_browsers.yml goes onto pull requests (README of S388_BUILD)."""
+import re, subprocess
+from pathlib import Path
+gone = [*sorted(Path('.github').glob('*.start')), *sorted(Path('.github/workflows').glob('*_once.yml')), *sorted(Path('.github/workflows').glob('*_try.yml'))]
+base = set(subprocess.run(['git', 'ls-tree', '-r', '--name-only', 'r2', '.github'], capture_output=True, text=True, check=True).stdout.split())
+gone = [p for p in gone if str(p) not in base]
+if gone: subprocess.run(['git', 'rm', '-q', '-f', '--', *map(str, gone)], check=True)
+t = Path('tests/test_s264_c12_015_manifest_release.py'); s = t.read_text()
+s = re.sub(r'\n(?:    |, )(?:"\.github/workflows/\w+_once\.yml",? ?)+', '', s); t.write_text(s)
+b = Path('.github/workflows/newlook_browsers.yml'); s = b.read_text()
+s = s.replace("  push:\n    branches: ['claude/amazing-hopper-kwcpmz']\n", '  workflow_dispatch:\n  pull_request:\n'); s = s.replace('It runs on the building branch only, writes nothing', 'It runs on a pull request that touches them, writes nothing').replace('To be taken out, or tied to the pull requests, when the pages are live.', 'To be taken out when the old pages are.'); b.write_text(s)
+n = Path('tests/test_s388_newlook_frame.py'); s = n.read_text()
+s = s.replace("            # the tries on the building branch: they start on no other one, by no clock and by no hand, and may write nothing to the repository\n",
+              "            # the look in three browsers: on a pull request that touches the new pages, or by hand; no clock, no secret, nothing written to the repository\n")
+s = s.replace('assert on[True] == {"push": {"branches": ["claude/amazing-hopper-kwcpmz"], "paths": on[True]["push"]["paths"]}}, flow',
+              'assert on[True] == {"workflow_dispatch": None, "pull_request": {"paths": on[True]["pull_request"]["paths"]}} and "secrets." not in text, flow'); n.write_text(s)
+r = Path('tests/test_s389_rule_past.py'); s = r.read_text()           # failed in a whole run beside a study that turns warnings off (1 January)
+if 'warnings_heard' not in s:
+    s = s.replace('\nT = pd.Timestamp\n', '\npytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py\nT = pd.Timestamp\n', 1); r.write_text(s)
+for d in ('docs/DATA_CATALOGUE.md', 'docs/HANDOVER.md'):
+    p = Path(d); s = p.read_text()
+    s = re.sub(r'`(\w+_once)\.yml`', r'`\1` on the building branch', s).replace('`.github/keep_once.start`', "the building branch's `keep_once`"); p.write_text(s)
+p = Path('docs/TODO.md'); s = p.read_text(); rows = s.split('\n')      # under its 40,960 bytes, with room for the next merge's rows
+CUT = [('S342', '; left out of the merge of 2 January (user, 1 Jan). First mend: its night build stops at the report', '; waits with S402 (user, 1 Jan)'),
+       ('S237', '(owner, 28 Nov 2026: "we stand around 5 out of 10 vs them ...")', '(owner, 28 Nov 2026)'),
+       ('S209', 'Compiled 23 Nov (#645); pyarrow back to 24.0.0; Dependabot secrets work (24 Dec, #883). Open, January', 'Compiled (#645); Dependabot secrets work (#883). Open, January'),
+       ('S263', 'B2 kept by benchmark (no market-hours guard); ', ''),
+      ]
+for k, old, neu in CUT:
+    rows = [r.replace(old, neu) if r.startswith(f'| {k} ') else r for r in rows]
+p.write_text('\n'.join(rows)); print('TODO', len('\n'.join(rows).encode()), 'bytes; the limit is 40,960')
+subprocess.run(['git', 'add', '-A', '.github', 'tests', 'docs'], check=True); print('left out:', *[p.name for p in gone])

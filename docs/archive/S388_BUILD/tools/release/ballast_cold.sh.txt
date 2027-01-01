@@ -1,0 +1,8 @@
+#!/bin/bash
+# ballast.sh TREE LABEL MB TEST_A TEST_B [third]: twotest.sh with so many MB held from the start
+. /tmp/claude-0/s/737984279691/scratchpad/b23/env.sh
+D=$S/b23/memtest/$2; rm -rf $D; mkdir -p $D/memo; cp -r $S/b23/app_r4cache $D/cache; cd $1
+(export APP_DISK_MEMO_DIR=$D/memo TMPDIR=$S/b23/app/tmp UMIYA_DATA_DIR=$D/cache PYTHONPATH=.:$S/b23/ballast NEW_LOOK=on UMIYA_NSE_LONG_URL=http://127.0.0.1:8681 BALLAST_MB=$3; exec setsid nohup streamlit run app.py --server.port 8677 --server.headless true > $D/app.log 2>&1) &
+sleep 9; P=$(pgrep -f "server.port 8677" | head -1); echo "at rest $(awk '/VmRSS/{printf "%d MB", $2/1000}' /proc/$P/status)"
+(while kill -0 $P 2>/dev/null; do echo "$(awk '/VmRSS|VmHWM/{printf "%d ", $2/1000}' /proc/$P/status)"; sleep .5; done > $D/rss.txt) &
+node $S/b23/memtest.js cold; echo "highest, and at the end, MB: $(grep . $D/rss.txt | tail -1)"; kill $P

@@ -1,0 +1,9 @@
+// two.js TEST_A TEST_B [third]: two readers press Apply in the same second; what each is told, when each has his answer; "third" opens the Dashboard just after
+const {chromium}=require('playwright');const B='http://127.0.0.1:8677/',T=process.argv.slice(2,4),third=process.argv[4];
+const whole=p=>p.waitForFunction(()=>performance.getEntriesByName('newlook-whole').length>0||!!document.querySelector('#ld-line.bad'),undefined,{timeout:280000});
+(async()=>{const b=await chromium.launch(),P=[];for(const t of T){const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));await p.goto(B+'backtest?test='+t);await whole(p);await p.waitForTimeout(500);P.push(p)}
+const t0=Date.now(),s=()=>((Date.now()-t0)/1000).toFixed(1).padStart(5);
+const one=async(p,i)=>{await p.click('#o-go');let last='';for(;;){const q=await p.evaluate(()=>[document.querySelector('#o-stat').innerText.replace(/\s+/g,' ').replace(/[0-9]+ of 100|[0-9]+ seconds?( so far)?/g,x=>x),document.querySelector('#o-go').textContent]);const k=q[0].replace(/\d+/g,'#');if(k!==last){last=k;console.log(s(),'reader '+'AB'[i],'|',q[1],'|',q[0].slice(0,230))}if(q[1]!=='Stop')break;await p.waitForTimeout(250)}
+ const r=await p.evaluate(()=>document.querySelector('#o-body').innerText.replace(/\s+/g,' ').slice(0,160));console.log(s(),'reader '+'AB'[i],'HAS HIS ANSWER |',r)};
+const jobs=P.map(one);if(third)jobs.push((async()=>{await new Promise(r=>setTimeout(r,1500));const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();const a=Date.now();await p.goto(B);await whole(p);console.log(s(),'third reader: the Dashboard stands after',((Date.now()-a)/1000).toFixed(1),'s')})());
+await Promise.all(jobs);await b.close()})();

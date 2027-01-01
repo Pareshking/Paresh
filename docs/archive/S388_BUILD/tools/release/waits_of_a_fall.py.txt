@@ -1,0 +1,40 @@
+"""step 24: every order that waited in the fall of 2000 to 2001, the days of it, and the same rule with other readings of "locked".
+From the repository: BACKTEST_PAGE_FILES=<folder with the closes and own_test_tables.parquet> PYTHONPATH=. python waits_of_a_fall.py"""
+import sys; sys.path.insert(0,'.')
+import numpy as np, pandas as pd
+from src.engine.owntest import account as ac, files, settings as st
+p=files.panel(); mk=lambda lock: ac.run(p, st.make({"locked":lock,"to":"330"}).rules, tax=False)
+A,B=mk("close"),mk("any"); D=p.dates; names=list(p.columns if hasattr(p,"columns") else p.frame.columns); lo,hi=pd.Timestamp("2000-03-07"),pd.Timestamp("2001-09-17")
+lock=p.lock; ratio=p.ratio(); close=p.frame.to_numpy("float64"); print("lock grid",lock.shape, "lag", p.lag(st.make({}).rules))
+lag=p.lag(st.make({}).rules)
+print("== every order that waited, due between the high and the low")
+for kind,j,asked,t,move,part in sorted(A.waits,key=lambda q:(q[2],q[0],q[1])):
+    due=asked+lag
+    if lo<=D[due]<=hi and (kind in("sale","purchase","purchase dropped","sale not made")):
+        q=ratio[due,j]; r2=ratio[t,j]
+        print(f"| {D[due]:%d %b %Y} | {kind} | {names[j]} | {int(lock[due:t+1,j].tolist().__len__()-1)} | {D[t]:%d %b %Y} | {close[due,j]*q:.2f} | {close[t,j]*r2:.2f} | {100*move:.1f} | {100*part:.1f} | {' '.join(str(int(x)) for x in lock[due:t+1,j])} |")
+print("== books")
+for name,X in (("waits",A),("at once",B)):
+    for row,parts,cash,line,cost in [b[:5] for b in X.books if lo-pd.Timedelta(days=40)<=D[b[0]]<=pd.Timestamp("2000-06-10")]:
+        print(name, D[row].date(), "cash %.1f"%(100*cash if cash<=1 else cash), "line", round(line,4), ", ".join(f"{names[j]} {100*w:.1f}" for j,w in sorted(parts.items(),key=lambda q:-q[1])))
+a,b=A.line,B.line; a0,b0=a[lo],b[lo]
+print("== month ends since the high, high = 100"); 
+for m in pd.period_range("2000-03","2001-09",freq="M"):
+    d=min(a[a.index<=m.end_time].index[-1],hi); print(f"| {d:%d %b %Y} | {100*a[d]/a0:.1f} | {100*b[d]/b0:.1f} |")
+print("highs",a[:hi].idxmax(),b[:hi].idxmax())
+print("== days")
+for d in D[(D>="2000-03-28")&(D<="2000-04-28")]: print(f"| {d:%d %b %Y} | {100*a[d]/a0:.1f} | {100*b[d]/b0:.1f} |")
+
+keep = p.lock.copy()
+def head(name,lock,mode="close"):
+    p.lock=lock; X=ac.run(p, st.make({"locked":mode}).rules, tax=False); l=X.line; f=l/l.cummax()-1; y=(l.index[-1]-l.index[0]).days/365.25
+    print(f"| {name} | {100*((l.iloc[-1]/l.iloc[0])**(1/y)-1):.2f} | {100*f.min():.2f} | {f.idxmin():%d %b %Y} | {100*(l['2000-04-28']/l['2000-03-07']-1):.1f} | {sum(w[0]=='sale' for w in X.waits)} | {sum(w[0]=='purchase' for w in X.waits)} |",flush=True)
+head("waits at every close at the limit (the page)",keep)
+head("only the days that stood at the limit all day",np.where(np.abs(keep)==2,keep,0).astype(np.int8))
+head("sales wait, purchases never",np.where(keep<0,keep,0).astype(np.int8))
+head("purchases wait, sales never",np.where(keep>0,keep,0).astype(np.int8))
+a=D.get_loc(pd.Timestamp("2000-03-31")); b=D.get_loc(pd.Timestamp("2000-04-06"))
+x=keep.copy(); x[a]=0; head("as the page, but 31 March 2000 free",x)
+x=keep.copy(); x[a:b+1]=0; head("as the page, but 31 March to 6 April 2000 free",x)
+x=keep.copy(); k=np.arange(len(D))>a; x[a+2:b+2]=0; head("as the page, but one day's wait at most in that week",x)
+head("dealt in at once",keep,"any")

@@ -17,7 +17,9 @@ Definitions (owner, 20 Nov: "Is our daily % fall wording correct?"):
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -394,6 +396,19 @@ TRADE_FIELDS = ["Symbol", "Industry", "Entry signal date", "Entry date", "Entry 
 
 
 def _date(v):
+    """A day with no clock time, or None. A run's trades name the same few hundred days thousands of times, and pandas
+    works out a text's date format afresh at each reading, so a text is read once (S343)."""
+    if type(v) is str:
+        return _date_of_text(v)
+    return _date_of(v)
+
+
+@lru_cache(maxsize=16384)
+def _date_of_text(v: str):
+    return _date_of(v)
+
+
+def _date_of(v):
     t = pd.to_datetime(str(v)[:11] if isinstance(v, str) else v, errors="coerce", format="mixed")
     return None if pd.isna(t) else pd.Timestamp(t).normalize()
 
@@ -411,20 +426,23 @@ def trades_table(trades: pd.DataFrame, tradebook: pd.DataFrame, sessions: pd.Dat
     sessions = pd.DatetimeIndex(sessions).normalize()
     rank_at = {}
     if tradebook is not None and len(tradebook):
-        for _, r in tradebook[tradebook["Action"].astype(str).str.contains("BUY")].iterrows():
+        for r in tradebook[tradebook["Action"].astype(str).str.contains("BUY")].to_dict("records"):
             start = _date(str(r["Period"]).split("→")[0].strip())
-            m = pd.Series([str(r.get("Reason / Signal", ""))]).str.extract(r"Rank #(\d+)")[0].iloc[0]
+            m = re.search(r"Rank #(\d+)", str(r.get("Reason / Signal", "")))
             if start is not None:
-                rank_at[(str(r["Symbol"]), start)] = (int(m) if isinstance(m, str) else None,
+                rank_at[(str(r["Symbol"]), start)] = (int(m.group(1)) if m else None,
                                                      pd.to_numeric(r.get("Weight %"), errors="coerce"))
 
     def before(d):
         if d is None:
             return None
+        if sessions.is_monotonic_increasing:
+            at = int(sessions.searchsorted(d, side="left"))
+            return sessions[at - 1] if at else None
         prior = sessions[sessions < d]
         return prior[-1] if len(prior) else None
     rows = []
-    for _, t in trades.iterrows():
+    for t in trades.to_dict("records"):
         sym, ein = str(t["Symbol"]), _date(t.get("Entry Date"))
         es = _date(t.get("Entry Signal Date")) or before(ein)
         er = t.get("Entry Rank")
