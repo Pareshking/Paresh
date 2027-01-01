@@ -207,7 +207,7 @@ $('#find').addEventListener('input',e=>{makeList();found(LL.find(e.target.value)
 document.addEventListener('click',e=>{if(!e.target.closest('[data-find]'))return;allBox.open=true;makeList();LL.sort(0,1);if(!phone.matches)setTimeout(()=>$('#find').focus({preventScroll:true}),60)});
 $('#kind').addEventListener('change',e=>{makeList();found(LL.keep(e.target.value))});
 /* a price of hardly any profit: written as over its cap, drawn at the top edge */
-const capOf=k=>HELD.rec[k]?.cap||1e9,tm=(k,v)=>v>=capOf(k)-.01?'over '+capOf(k):v.toFixed(1);
+const capOf=k=>HELD.rec[k]?.cap||1e9,/* 20.65 is 20.7, here as in the lists: toFixed alone makes it 20.6 */tm=(k,v)=>v>=capOf(k)-.01?'over '+capOf(k):(v+1e-6).toFixed(1);
 /* its usual range, no higher than the picture goes */
 const useOf=k=>HELD.use[k]?.map((v,i)=>i<3?Math.min(v,capOf(k)):v);
 function openAny(b,r){const u=useOf(r.k),c=HELD.like[r.k],v=line(HELD.year[r.k]),young=r.f>AGO12,{sw,n:jn,no}=MARK(r.k),gap=HELD.gap[r.k],pf=HELD.pf?.[r.k];

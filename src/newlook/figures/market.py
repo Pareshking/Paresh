@@ -396,7 +396,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                   for s in [sp.share_of(above, can, masks[k])] if len(s)] if reach is not None else [],
         "month_ago": iso(ago[1])}
     base = market[ago[12]:]
-    out["sizes"]["year"] = [[iso(d), *(number(level[k][d] / level[k][:ago[12]].iloc[-1] / (base[d] / base.iloc[0]) * 100 - 100) if d in level[k].index else None for n, k in SIZES if n != "Next 50")] for d in base.index]
+    lines = [sp.points_ahead(level[k], base, ago[12]) for n, k in SIZES if n != "Next 50"]
+    out["sizes"]["year"] = [[iso(d), *(number(s.get(d)) for s in lines)] for d in base.index]
     small, large = until(closes.get("nifty_smallcap_100"), day), until(closes.get("nifty_100"), day)
     lead = [s.groupby(s.index.year).last().pct_change().dropna() for s in (small, large)]
     ahead = (lead[0] - lead[1]).dropna() * 100
