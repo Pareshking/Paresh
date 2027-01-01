@@ -774,11 +774,14 @@ document.addEventListener('click',e=>{
   else if(d.do==='unkeep'){store.set('wish',BEFORE);tell('The choice kept before is back.')}
   else if(d.do==='knew'){inOrder();apply(KEPT.st);S.f.since=['new'];KEPT.show=1;go()}
   else if(d.do==='kall'){inOrder();apply(KEPT.st);KEPT.show=1;go()}
-  else if(d.do==='kgone')pop(t,`<b>Gone since ${longDay(KEPT.on)}</b><ul>${KEPT.gone.map(s=>`<li>${BASE.get(s).n}: now ${ord(listOf(KEPT.st.list).by.get(s)?.place??0)}</li>`).join('')}</ul>`,'gone');
+  else if(d.do==='kgone'){const go=()=>pop(t,`<b>Gone since ${longDay(KEPT.on)}</b><ul>${KEPT.gone.map(goneNow).join('')}</ul>`,'gone');KEPT.gone.every(s=>BASE.has(s))?go():want(['~names'],()=>{theNames();go()})}
   else if(d.do==='kforget'){if(!KEPT.ex)store.set('wish','');KEPT=null;delete S.f.since;notices();draw()}
   else if(t.matches('a[href^="#"]')&&!e.defaultPrevented){e.preventDefault();const id=t.getAttribute('href').slice(1);if(id==='list'&&S.view==='map'){S.view='table';draw()}if(inSheet){$('#sheet').close();setTimeout(()=>jump(id),140)}else jump(id)}
 });
 /* a kept wish opens in the order it was kept in */
+/* where a share stands that no longer fits the kept choice: it may have left the list, or all of them */
+const goneNow=s=>{const t=ROWS['~names'],two=t?.two.find(q=>q.typed===s),as=BASE.has(s)?[]:two?two.into:t?.oc[s]?[t.oc[s]]:[],p=listOf(KEPT.st.list).by.get(s)?.place,o=NM?.NO.get(s);
+  return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer on the list':o?.gone?'no longer on the exchange':as.length?'now traded as '+and(as):'now in none of our lists'}</li>`};
 const inOrder=()=>{const w=KEPT.w||null;if(String(w)===String(S.w))return;if(KEPT.st.list!==S.list)setList(KEPT.st.list);TRY=[...(w||SITE())];useOrder(w);MAPPED=MAPPED?'x':MAPPED;own()};
 const apply=st=>{if(st.list!==S.list)setList(st.list);S.f=JSON.parse(JSON.stringify(st.f));S.sort='place';S.dir=1};
 const land=id=>{const d=document.getElementById(id);if(!d)return;if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView({block:'start',behavior:d.tagName==='DETAILS'?'instant':'auto'});($('summary',d)||d).focus({preventScroll:true});
