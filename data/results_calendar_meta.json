@@ -1,7 +1,7 @@
 {
  "fetched_on": "2027-01-01",
- "rows": 1954,
- "announced": 99,
+ "rows": 1961,
+ "announced": 106,
  "held": 1855,
  "sources": [
   "https://www.nseindia.in/api/event-calendar",
