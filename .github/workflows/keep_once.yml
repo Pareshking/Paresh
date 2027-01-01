@@ -2,7 +2,8 @@ name: A file one run brought, put on R2 by another (S397, S398)
 
 # A one-time read keeps its file as an artifact before it goes to R2. Where that last step failed (1 January 2027: the files had no `as_of`, which the
 # publisher files them under), this run takes the artifact and does the step alone, so that the exchange is not asked again. The line in
-# .github/keep_once.start says which: run, artifact, file, as_of, dataset, source. No commit, no price, no live site. To be taken out with the first
+# .github/keep_once.start says which: run, artifact (a pattern when it came in parts), file, as_of, dataset, source, and for parts the script
+# whose `join` makes one file of them. No commit, no price, no live site. To be taken out with the first
 # merge.
 on:
   push:
@@ -38,8 +39,14 @@ jobs:
       - run: pip install -r requirements.txt
       - name: The artifact, with the day it is filed under, to R2
         run: |
-          read -r run artifact file as_of dataset source < .github/keep_once.start
-          gh run download "$run" --name "$artifact" --dir kept
+          read -r run artifact file as_of dataset source join < .github/keep_once.start
+          mkdir -p kept parts
+          if [ -n "$join" ]; then
+            gh run download "$run" --pattern "$artifact" --dir parts
+            python "$join" join --cache parts --out "kept/$file"
+          else
+            gh run download "$run" --name "$artifact" --dir kept
+          fi
           python - "kept/$file" "$file" "$as_of" <<'PY'
           import sys
           import pyarrow as pa

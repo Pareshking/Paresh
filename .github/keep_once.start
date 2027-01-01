@@ -1,1 +1,1 @@
-53065333642 nse-announcements nse_announcements.parquet 2027-01-01 events/nse_announcements nse_corporate_announcements
+53065940162 result-files-* nse_result_files.parquet 2027-01-01 fundamentals/nse_result_files nse_integrated_filings scripts/collect_result_files.py
