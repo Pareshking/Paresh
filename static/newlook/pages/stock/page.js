@@ -236,9 +236,10 @@ function rdays(host){
 }
 /* the pairs: each quarter beside its twins, or the years; other income dotted on top */
 let by='q',what='share';
+/* what is drawn and said of a quarter or a year: [the business's figure, the filed one]. What stands as filed (`asfiled`, figures/stock.py) has one figure, the filed one: what its business made of it cannot be told */
+const drawn=(r,k)=>{const v=val(r,k);return r.asfiled?[v[1],v[1]]:v};
 const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
-/* [what is the business's, as filed]. What stands as filed has one figure, the filed one: what its business made of it cannot be told (`asfiled`, figures/stock.py) */
-const val=(r,k)=>{const[a,b]=k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];return r.asfiled?[b,b]:[a,b]};
+const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];
 /* settled.json P7: whole per cents, and only from ₹20 Cr a year before (40 for twelve months) */
 const growth=(a,b,base,min)=>b==null||a==null?null:b<=0?(a>0?'from a loss':'still a loss'):a<0?'to a loss':base<min?null:(a/b-1)*100>200?'over 3 times':wp((a/b-1)*100);
 /* "Mar 2026" in full, and what the company's years are called: most end in March, some in December or September */
@@ -248,18 +249,18 @@ function pairs(){
   $('#pairs').hidden=!D().q.length;if(!D().q.length)return;
   const d=D(),wh=WHAT(),k=what,isQ=by==='q',src=isQ?d.q.slice(-12):d.y,p=wh[k][1],fm=v=>v==null?NA:k==='sales'||k==='net'?inrs(v):inrs(v,p),all=isQ?d.q:d.y,prev=(r,n)=>{const o=all[all.indexOf(r)-n];return isQ&&o&&(dt(r.e)-dt(o.e))/864e5>95?null:o},bank=Wd().lender;
   put('what',wh[k][0]+(isQ?'':', '+YEARS()));
-  const rows=src.filter(r=>val(r,k)[0]!=null),N=rows.length;pairIdx=new Map(rows.map((r,i)=>[r.e,i]));
+  const rows=src.filter(r=>drawn(r,k)[0]!=null),N=rows.length;pairIdx=new Map(rows.map((r,i)=>[r.e,i]));
   if(!N){$('#c-quarters').innerHTML=`<p class="fine">We do not have it ${isQ?'by quarter':'by year'}.</p>`;return}
   const cmp=(r,n)=>{const o=n===4?all.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1):prev(r,n);if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd)||k!=='sales'&&(nc(r)||nc(o)))return null;const a=val(r,k)[0],b=val(o,k)[0];if(a==null||b==null)return null;if(k==='m')return Math.abs(a-b)<.05?'the same':(a>=b?'+':'\u2212')+R+Math.abs(a-b).toFixed(1);return growth(a,b,k==='sales'?1e9:o.x,isQ?20:40)};
   const nm=r=>isQ?qn(r.e):r.e==='TTM'?TTM:'Year to '+long3(r.e);
-  const tipOf=i=>{const r=rows[i],[a,b]=val(r,k),x=[['var(--ink)',fm(a),k==='sales'?(bank?'of income':'of sales'):r.odd?'as filed, with a one-off; not compared':nc(r)?'as filed; not compared':r.asfiled?'as filed':'from the business',r.odd&&k!=='sales'?'hx':'bx']];if(r.odd&&k!=='sales')x[0][0]=HAT;if(k!=='sales'&&!r.asfiled)x.push([HAT,fm(b-a),OI,'hx'],['',fm(b),'as filed']);const g=cmp(r,isQ?4:1),h=isQ?cmp(r,1):null;if(g)x.push(['',g,isQ?'on a year before':'on the year before']);if(h)x.push(['',h,'on the quarter before']);return{h:nm(r),r:x}};
+  const tipOf=i=>{const r=rows[i],[a,b]=drawn(r,k),x=[['var(--ink)',fm(a),k==='sales'?(bank?'of income':'of sales'):r.odd?'as filed, with a one-off; not compared':nc(r)?'as filed; not compared':r.asfiled?'as filed':'from the business',r.odd&&k!=='sales'?'hx':'bx']];if(r.odd&&k!=='sales')x[0][0]=HAT;if(k!=='sales'&&!r.asfiled)x.push([HAT,fm(b-a),OI,'hx'],['',fm(b),'as filed']);const g=cmp(r,isQ?4:1),h=isQ?cmp(r,1):null;if(g)x.push(['',g,isQ?'on a year before':'on the year before']);if(h)x.push(['',h,'on the quarter before']);return{h:nm(r),r:x}};
   const T8=d.q.slice(-8).reverse(),yo=r=>d.q.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1),gq=(r,f,m)=>{const o=yo(r);if(m!=null&&o&&(nc(r)||nc(o)||r.odd||o.odd))return r.odd||o.odd?'one-off':'not compared';return o?growth(f(r),f(o),m?o.x:1e9,20)||(m&&o.x>0&&f(r)>0?'after '+inr(f(o)):NA):NA};
   frame($('#c-quarters'),{n:N,near:true,rest:tipOf(N-1),read:'Read the bars one by one',label:wh[k][0]+(isQ?', quarter by quarter':', by year'),tip:tipOf,
     how:pairsHow(rows,src,cmp),
-    table:isQ?{head:['Quarter',bank?'Income, \u20B9 Cr':'Sales, \u20B9 Cr','On a year before',...(bank?[]:['Operating profit','On a year before']),bank?'Profit':'Profit from the business','On a year before',...(bank?[]:[cap(OI),'Profit as filed']),'A share, as filed','Reported'],rows:T8.map(r=>[qs(r.e),n0(r.sales),gq(r,q=>q.sales,bank?0:null),...(bank?[]:[n0(r.op),gq(r,q=>q.op)]),n0(val(r,'net')[0]),gq(r,q=>q.x,1),...(bank?[]:[r.asfiled?NA:n0(r.net-r.x),n0(r.net)]),r.eps==null?NA:inr(r.eps,2),r.a?day(r.a,{y:1}):NA])}
-      :{head:['Year','From the business',cap(OI),'As filed','On the year before'],rows:rows.slice().reverse().map(r=>{const[a,b]=val(r,k),q=k==='sales'||r.asfiled?[fm(a),NA,fm(b)]:[fm(a),fm(b-a),fm(b)];return[r.e==='TTM'?'12 months '+TO_(1):r.e,...q,cmp(r,1)||(k!=='sales'&&(r.odd||prev(r,1)?.odd)?'one-off':NA)]})},
+    table:isQ?{head:['Quarter',bank?'Income, \u20B9 Cr':'Sales, \u20B9 Cr','On a year before',...(bank?[]:['Operating profit','On a year before']),bank?'Profit':'Profit from the business','On a year before',...(bank?[]:[cap(OI),'Profit as filed']),'A share, as filed','Reported'],rows:T8.map(r=>[qs(r.e),n0(r.sales),gq(r,q=>q.sales,bank?0:null),...(bank?[]:[n0(r.op),gq(r,q=>q.op)]),n0(drawn(r,'net')[0]),gq(r,q=>q.x,1),...(bank?[]:[r.asfiled?NA:n0(r.net-r.x),n0(r.net)]),r.eps==null?NA:inr(r.eps,2),r.a?day(r.a,{y:1}):NA])}
+      :{head:['Year','From the business',cap(OI),'As filed','On the year before'],rows:rows.slice().reverse().map(r=>{const[a,b]=drawn(r,k),q=k==='sales'||r.asfiled?[fm(a),NA,fm(b)]:[fm(a),fm(b-a),fm(b)];return[r.e==='TTM'?'12 months '+TO_(1):r.e,...q,cmp(r,1)||(k!=='sales'&&(r.odd||prev(r,1)?.odd)?'one-off':NA)]})},
     draw(w,g){
-      const ph=w<600,h=ph?316:470,top=ph?44:56,bot=h-(isQ?(ph?70:52):34),L=g,Rr=w-g,Vv=rows.map(r=>val(r,k)),tops=Vv.map(([a,b],i)=>rows[i].asfiled?Math.max(0,b):Math.max(0,a)+(b-a>0?b-a:0)),so=tops.slice().sort((a,b)=>b-a);
+      const ph=w<600,h=ph?316:470,top=ph?44:56,bot=h-(isQ?(ph?70:52):34),L=g,Rr=w-g,Vv=rows.map(r=>drawn(r,k)),tops=Vv.map(([a,b],i)=>rows[i].asfiled?Math.max(0,b):Math.max(0,a)+(b-a>0?b-a:0)),so=tops.slice().sort((a,b)=>b-a);
       const cut=so[0]>so[1]*2.2?so[1]*1.32:null,mx=cut||so[0],mi=Math.min(0,...Vv.map(v=>v[0])),y=v=>bot-(Math.min(v,cut?mx*1.06:1e12)-mi)/(mx-mi||1)*(bot-top);let s='';const pts=[],X=[];
       let groups;if(isQ){groups=[];rows.forEach((r,i)=>{const m=r.e.slice(5,7);(groups.find(q=>q.m===m)||groups[groups.push({m,a:[]})-1]).a.push(i)});groups.sort((a,b)=>a.a.at(-1)-b.a.at(-1))}else groups=[{a:rows.map((r,i)=>i)}];
       const most=Math.max(...groups.map(q=>q.a.length)),gg=isQ?(ph?14:48):0,gw=(Rr-L-gg*(groups.length-1))/groups.length,bw=Math.min(isQ?(ph?36:112):N<5?(ph?74:190):104,gw/most-(ph?4:isQ?7:14)),pit=isQ?bw+(ph?4:7):N<5?Math.min(gw/most,300):Math.min(gw/most,bw*1.9);
@@ -280,17 +281,17 @@ function pairs(){
 const SPAN_=()=>{const n=D().q.length,y=Math.floor(n/4),s=(k,w)=>num(k)+' '+w+(k===1?'':'s');return y?s(y,'year'):s(n,'quarter')};
 /* the line under the pairs: every part of it from what is drawn */
 function pairsHow(rows,src,cmp){
-  const d=D(),k=what,isQ=by==='q',bank=Wd().lender,strip=k!=='sales'&&!bank,name=r=>isQ?qn(r.e):r.e==='TTM'?'the last bar':'the year to '+long3(r.e),out=[],of_=rows.filter(r=>r.odd||k!=='sales'&&nc(r)),told=isQ?rows.map(r=>cmp(r,4)):[],small=strip&&k!=='m'&&isQ&&rows.some((r,i)=>{const o=qOf(twin(r.e));return !told[i]&&o&&!nc(r)&&!nc(o)&&o.x>0&&o.x<20});
+  const d=D(),k=what,isQ=by==='q',bank=Wd().lender,strip=k!=='sales'&&!bank,name=r=>isQ?qn(r.e):'the year to '+long3(r.e),out=[],of_=rows.filter(r=>r.odd||k!=='sales'&&nc(r)),told=isQ?rows.map(r=>cmp(r,4)):[],small=strip&&k!=='m'&&isQ&&rows.some((r,i)=>{const o=qOf(twin(r.e));return !told[i]&&o&&!nc(r)&&!nc(o)&&o.x>0&&o.x<20});
   if(strip)out.push(`full is the business, dotted is ${OI}, together the profit as filed.`+(rows.some(r=>!r.asfiled&&val(r,k)[1]-val(r,k)[0]<-.004)?' Where the costs were larger there are no dots, and the profit as filed is lower.':''));
   if(isQ){if(Wd().young||Wd().fresh)out.push('The profits before the listing are from its first filing'+(Wd().fresh?'s.':'.'));
     else{if(bank&&k==='sales')out.push('interest and all else it earns.');
       out.push(small&&!told.some(q=>q&&/%|times/.test(q))?'No per cents under them: the profits are too small.':(k==='m'?'The change is in rupees, on the same quarter a year before.':strip?'The change is of the full part, on the same quarter a year before.':'The change is on the same quarter a year before.')+(small?' None where that profit was under \u20B920 Cr.':''))}}
-  else{if(k==='share'&&src.some(r=>r.e!=='TTM'&&val(r,k)[0]==null))out.push('We have it for each share only since the listing.');else if(d.y.length<4)out.push(`We have ${SPAN_()} of its results.`);
+  else{if(k==='share'&&src.some(r=>r.e!=='TTM'&&val(r,k)[0]==null))out.push('We have it for each share only since the listing.');else if(d.y.length<4)out.push(`We have ${num(Math.floor(d.q.length/4))} years of its results.`);
     if(rows.at(-1)?.e==='TTM')out.push('The last bar is twelve months, not '+(YEARS().startsWith('years to')?YEARS().replace('years','a year'):'one of its years')+'.')}
-  if(k!=='sales'||bank){const o1=of_.filter(r=>r.odd),o2=of_.filter(r=>!r.odd);
-    if(o1.length)out.push(cap(and(o1.map(name)))+(o1.some(r=>r.like)?' looks as if a one-off is in it':o1.length>1?' include one-off gains':' includes a one-off gain')+', so nothing is compared with it.');
-    if(o2.length)out.push((o2.length>2?cap(num(o2.length))+' of these '+(isQ?'quarters':'years'):cap(and(o2.map(name))))+(o2.length>1?' stand':' stands')+' as filed, the tax being under 0 or over 60 of 100, so nothing is compared with '+(o2.length>1?'them.':'it.'))}
-  return out.join(' ').replace(/^(The|We|No) /,q=>q.toLowerCase());
+  if(k!=='sales'||bank){const o1=of_.filter(r=>r.odd),o2=of_.filter(r=>!r.odd),said=r=>r.e==='TTM'?'the last bar':name(r);
+    if(o1.length)out.push(cap(and(o1.map(said)))+(o1.some(r=>r.like)?' looks as if a one-off is in it':o1.length>1?' include one-off gains':' includes a one-off gain')+', so nothing is compared with it.');
+    if(o2.length)out.push((o2.length>2?cap(num(o2.length))+' of these '+(isQ?'quarters':'years'):cap(and(o2.map(said))))+(o2.length>1?' stand':' stands')+' as filed, the tax being under 0 or over 60 of 100, so nothing is compared with '+(o2.length>1?'them.':'it.'))}
+  return out.join(' ').replace(/\w+ years of its results/,SPAN_()+' of its results').replace(/^(The|We|No) /,q=>q.toLowerCase());
 }
 /* how many of the last four quarters beat the year before: the pairs the picture compares, one count for words and picture. One without a twin, or not compared, is not counted. "Clearly": some are higher by no more than the rounding to whole crores can make */
 function beat(whole_){
