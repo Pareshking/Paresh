@@ -11,7 +11,7 @@ Sammaan Capital 1.40, Paradeep 1.27, EFC 1.41), and there the smaller growth a s
 All 23 rows and S379 are built. No rank, record, book, price or data file changed; the changes are in what pages count and say.
 Suite: 3286 passed, 2 skipped, 6 errors; 3467 passed. The 6 are tests/test_nse_prices.py ("NSE closes are not cached",
 this machine; not re-run on main). ruff clean. Dashboard requirement check 44 of 44.
-Not run: headless_smoke.py, number_format_audit, glossary_audit, the other requirement scripts. Phone width checked on Screener only.
+Every page opened by `headless_smoke.py` without a fault (1 January, 05:31 IST). Not run: number_format_audit, glossary_audit, the other requirement scripts. Phone width checked on Screener only.
 
 ## Weak points (read before merging)
 - Row 10: the page counts micro 18.9, not the approved 19.0 (median -18.949; 19.0 looks rounded twice).
