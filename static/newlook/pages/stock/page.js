@@ -5,6 +5,7 @@ const HAT='radial-gradient(circle at 50% 50%,var(--ink) 0 1.15px,transparent 1.5
    interest, tax, what its business keeps; beside them other income), PAID what is paid for a year's profit then and now, MONEY what came in and went out,
    MIDDLE the middle company of its sector, RULES the lines of the rule, META the days and lists */
 const co=FIGURES.co,known=!!FIGURES.DATA,{DATA={},W={},HUNDRED={},PAID={},MONEY={},MIDDLE={},RULES={},META={}}=FIGURES;
+lateTop(FIGURES.due);
 /* whole rupees that add up to 100: wear and interest, tax and what is kept are each rounded for themselves, so the picture says what the words say; the running costs, the largest part, take what the rounding leaves */
 const whole=a=>{const r=a.slice(1).map(Math.round);return[100-r.reduce((x,y)=>x+y,0),...r]};
 /* ---------- the page: draws one company at a time ---------- */

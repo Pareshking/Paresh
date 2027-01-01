@@ -1,5 +1,6 @@
 /* ================= Sectors. Figures: src/newlook/figures/sectors.py. Every sentence with a figure is written from the figures of the day ================= */
 const HELD=FIGURES.data;
+lateTop(FIGURES.due);
 /* ---------- Indices and Sectors: words, lists whose rows open, small pieces of picture. Nothing here knows which page it is on ---------- */
 /* one set of sector names for the whole site */
 const SEC=HELD.sec;

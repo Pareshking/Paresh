@@ -14,6 +14,7 @@ import pandas as pd
 
 from src.core import disk_memo
 from src.core.config import CRORE
+from src.newlook.figures import dashboard
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
@@ -29,7 +30,7 @@ LATE = 5                    # trading days an index may be behind the shares
 VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the founders' part of each company is written at night
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
+FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
          "record_books.json", "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
          "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv", "share_changes.csv")
 
@@ -306,4 +307,4 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["forty"], out["spells"] = sc.forty_down(close, BROAD)
     out["alone"] = {n: [v["worst_fall"], v["high"], v["low"], to_show(ic.change(broad_ix, pd.Timestamp(v["high"]), pd.Timestamp(v["low"])), 1)] for n in sc.HELD_UP if (v := out["falls"].get(n))}
     out["g"] = g
-    return {"as_of": out["as_of"], "data": out}
+    return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out}

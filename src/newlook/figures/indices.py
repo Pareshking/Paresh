@@ -16,6 +16,7 @@ import pandas as pd
 from src.core import disk_memo
 from src.core.logger import logger
 from src.engine.metrics import drawdown
+from src.newlook.figures import dashboard
 from src.newlook.lib import earned, past_prices, price_to_profit, profits, systems, version
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
@@ -32,7 +33,7 @@ OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousand
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_days.csv",
+FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_days.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
@@ -284,7 +285,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     # the shares inside the lists
     out.update(mid={}, hab=None, left=None, cost=None, blind={})
     if tm is None:
-        return {"as_of": out["as_of"], "data": out}
+        return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out}
     own = former_members.with_former_members(tm.deep, histories[MARKET])
     px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values() if h)), "2008-01-01")
     px = px[:day]
@@ -298,7 +299,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if reach is not None:
         out["left"] = who_left(px, today, histories[MARKET], histories[BROAD], mf.on_or_before(px.index, base[12]), px.index[-1])
     out["cost"] = middle_cost(tm, today, px.index[-1])
-    return {"as_of": out["as_of"], "data": out}
+    return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out}
 
 
 def middle_cost(tm: Any, members: set[str], day: pd.Timestamp) -> dict | None:

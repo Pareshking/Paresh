@@ -1,5 +1,6 @@
 /* ================= Indices. Figures: src/newlook/figures/indices.py. Every sentence with a figure is written in words(), from the figures of the day ================= */
 const HELD=FIGURES.data,LATER='<span class="later">Not here yet:</span> ';
+lateTop(FIGURES.due);
 /* the figures under the names the pictures ask for */
 const FACTS={I4:HELD.clever,I5:HELD.blind||{},I6:HELD.best[5],I8:HELD.records.rows,I10:HELD.ten?.rows,I11:HELD.waits,I12:HELD.calm.broad};HELD.less=Object.fromEntries(Object.entries(HELD.calm.market).map(([k,v])=>[k,[v.fell_less,v.falls]]));
 /* ---------- Indices and Sectors: words, lists whose rows open, small pieces of picture. Nothing here knows which page it is on ---------- */

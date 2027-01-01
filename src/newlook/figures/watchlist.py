@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
+from src.newlook.figures import dashboard
 from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, systems, version
 from src.newlook.lib.book_figures import iso, to_show
 from src.newlook.lib.everybody import LISTS, ORDER
@@ -20,7 +21,7 @@ from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()             # S389: the closes of shares no list ranks, and the days results came a year ago (closes_beside.csv, results_days.csv)
-FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "results_calendar.csv", "results_calendar_meta.json", "corporate_actions_log.json",
+FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "results_calendar.csv", "results_calendar_meta.json", "corporate_actions_log.json",
          "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/corporate_actions_recent.json",
          "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv", "price_limits.json", "at_limit.csv", "closes_beside.csv", "results_days.csv")
@@ -303,4 +304,4 @@ def make(site: Any, first: bool = False) -> dict:
         "cal": reach, "codes": shares.code_changes, "year100": round(float((better * 100 > (index.asof(day) / on - 1) * 100).mean() * 100)) if len(better) and on == on else None,
         "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "part": int(first),
     }
-    return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", names)}, "_each": pieces.each("watchlist", rows)}
+    return {"as_of": iso(day), "due": dashboard.calendar(day), "D": d, "_with": {"NAMES": pieces.table("names", names)}, "_each": pieces.each("watchlist", rows)}

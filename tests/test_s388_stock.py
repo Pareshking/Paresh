@@ -266,7 +266,7 @@ def test_each_result_stands_at_the_session_that_answered_it(ground):
                                 "told": [a + pd.Timedelta(hours=14), b + pd.Timedelta(hours=18), b]})
     got = stock.told_of(ground, "AAA", p)
     assert [r[0] for r in got] == ["2026-06", "2026-09"] and [r[2] for r in got] == [str(a.date()), str(days[-4].date())]
-    assert got[1][3] == round((p[days[-4]] / p[b] - 1) * 100, 2) and stock.told_of(ground, "OLDB", p) == []
+    assert got[1][3] == round((p[days[-4]] / p[b] - 1) * 100, 4) and stock.told_of(ground, "OLDB", p) == []
 
 
 def test_a_name_from_outside_is_made_safe_and_what_is_not_held_says_so():

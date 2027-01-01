@@ -1,4 +1,5 @@
 const D=FIGURES.D,NAMES=FIGURES.NAMES,ROWS=FIGURES._rows||{},HREF={"Dashboard":"./","Actions":"actions","Screener":"screener","Portfolio":"portfolio","Market":"market","Indices":"indices","Sectors":"sectors","Watchlist":"watchlist","Backtest":"backtest","Data":"data","Guide":"guide"};
+lateTop(FIGURES.due);
 /* ---------- what Watchlist, Data and Guide share: words, rows, small pieces of picture. Nothing here knows which page it is on ---------- */
 const QS=new URLSearchParams(location.search),R='\u20B9',NB='\u00a0',INK='var(--ink)',I2='var(--ink2)',MK='var(--mkt)',OR='var(--yours)';
 const inr=(v,d=0)=>inIN(v,d).replace('-','\u2212'),rs=v=>R+inr(v,v>=10000||v%1===0?0:2),rs2=v=>R+inr(v,2);

@@ -11,6 +11,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, systems, version
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -333,7 +334,7 @@ def make(site: Any, first: bool = False) -> dict:
     if moves:
         d["usual"]["this"] = this_week(tm, co, rule["n"])
     d["listed"] = len(table["l"]) + len(set.union(*ranked.values())) if len(ranked) == 3 else None
-    return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", table)}}
+    return {"as_of": iso(day), "due": dashboard.calendar(day), "D": d, "_with": {"NAMES": pieces.table("names", table)}}
 
 
 def stuck_before(day: pd.Timestamp) -> list[int] | None:

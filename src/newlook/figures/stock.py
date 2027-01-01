@@ -23,7 +23,7 @@ from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.loaders import price_limits, results_told, share_counts
-from src.newlook.figures import screener, watchlist
+from src.newlook.figures import dashboard, screener, watchlist
 from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num, shown
@@ -648,7 +648,7 @@ def told_of(g: Ground, s: str, p: pd.Series) -> list[list]:
     days, daily = days[days <= g.all.day], p[daily_from(p):]
     move, gap = (daily.pct_change() * 100), daily.index.to_series().diff().dt.days
     on = results_told.answered(t["told"], days)
-    return [[f"{q:%Y-%m}", f"{at:%Y-%m-%d %H:%M}", iso(d), num(move[d], 2)] for q, at, d in zip(t["quarter"], t["told"], on)
+    return [[f"{q:%Y-%m}", f"{at:%Y-%m-%d %H:%M}", iso(d), num(move[d], 4)] for q, at, d in zip(t["quarter"], t["told"], on)
             if d == d and d in move.index and move[d] == move[d] and gap[d] <= 7][-8:]
 
 
@@ -686,7 +686,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     from src.loaders.nse_classification import fetch_sector_map
     w = which(g, typed)
     s, sh, day = w["s"], g.all.shares, g.all.day
-    base = {"as_of": iso(day), "co": s, "typed": w.get("typed", s), "kind": w["kind"], "code": w["code"]}
+    base = {"as_of": iso(day), "due": dashboard.calendar(day), "co": s, "typed": w.get("typed", s), "kind": w["kind"], "code": w["code"]}
     if w["kind"] == "two":
         t = next(t for t in g.all.names["two"] if t["typed"] == s)
         return base | {"two": [t["name"], stock_words.day(t["date"], True), [[c, sh.name(c), g.all.names and lab] for c, lab in zip(t["into"], t.get("lab") or t["into"])]]}
