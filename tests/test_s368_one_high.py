@@ -12,7 +12,7 @@ from scripts import build_closes_beside as job
 from src.engine import highest_close as hc
 from src.loaders import closes_beside as cb
 from src.newlook.figures import screener
-from src.newlook.lib import systems, version
+from src.newlook.lib import data_checks, systems, version
 from src.ui import stock_lines
 
 T = pd.Timestamp
@@ -82,6 +82,9 @@ def test_the_week_s_count_is_carried_on(week):
     assert got.at["PART", "why"] == "step"                                                  # no ratio of a split: a part split off, by our own measure
     assert got.at["YOUNG", "why"] == "2011-05" and got.at["STEP", "why"] == "step"
     assert got.loc["FAR"].tolist() == [410, T("2012-01-02"), None] and "NOTIN" not in got.index
+    px.loc[T("2026-12-22"):, "KEPT"] = np.nan
+    px.loc[:T("2026-12-21"), "KEPT"] *= 1.09
+    assert cb.carried(DAYS[-1], px).at["KEPT", "high"] == 900                               # closes that stop earlier: a fall between two days is no split
     assert cb.carried(TO - pd.Timedelta(days=1), px) is None                                # a day before the count: another day's ranks do not see it
 
 
@@ -131,6 +134,13 @@ def test_today_s_table_and_the_screener_show_one_figure(week, monkeypatch):
         assert got[s]["ath"] == pytest.approx(t.at[s, "% ATH"], abs=.06) and (got[s]["evw"] or "") == t.at[s, "ATH Source"].partition(":")[2]
     assert t.at["S1", "ATH"] < px["S1"][:TO].max() or t.at["S1", "ATH"] == round(px["S1"][px.index > TO].max(), 2)      # a lower count stands over a price from before a part was split off
     assert t.at["S4", "ATH Source"] != "counted" and t.at["S4", "ATH"] >= px["S4"].max() - 1e-9
+
+
+def test_the_data_page_calls_no_high_of_the_count_wrong():
+    file = pd.DataFrame({"A": [1134.5, 900.0], "B": [1134.5, 900.0]}, index=DAYS[:2])
+    r = pd.DataFrame({"Symbol": ["A", "B"], "ATH": 1011.86, "ATH Date": f"{DAYS[0]:%Y-%m-%d}", "ATH Source": ["counted:step", "snapshot"]})
+    found, low, high, can = data_checks.high_faults(r, file)
+    assert (list(found), low, high, can) == (["B"], 1, 0, 2)
 
 
 def test_every_page_takes_its_list_through_it():
