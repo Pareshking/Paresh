@@ -2,7 +2,6 @@
 @media (max-width:74.99em){.no-pick .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.no-pick .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}
 .no-pick .kick{flex-wrap:wrap;gap:.1rem .7rem}.no-pick .kick span{color:var(--ink2)}
 .no-pick .lead-band h1{max-inline-size:21em}
-.no-pick .intro{max-inline-size:60rem}
 .h4,.in h3,.xin h3{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
 .part>.asked{margin-block-end:-.35rem}
 .key.hollow{background:none;border:1.5px solid var(--mktp)}
@@ -142,3 +141,5 @@
 
 /* the dark part begins as far below its edge as on the other pages */
 #better{padding-block-start:calc(var(--s4) + var(--s7))}
+/* the closing line under the last fold has the rule (S422) */
+#behind{border-block-end:0}

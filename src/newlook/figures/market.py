@@ -63,6 +63,21 @@ def at(s: pd.Series, day: pd.Timestamp | None, digits: int = 1) -> float | None:
     return to_show(v.iloc[-1], digits) if len(v) else None
 
 
+def big_day(s: pd.Series, day: pd.Timestamp, limit: float = 3, gap: int = 365) -> dict | None:
+    """The move of `day` when it is `limit` percent or more and no day of the year before moved as far the same way (16 days from 2015 to
+    2026); `since`: the last day that did, None when none did since the closes begin. Such a day is the page's headline (S422)."""
+    move = (s / s.shift(1) - 1).dropna() * 100
+    if not len(move) or move.index[-1] != day or abs(move.iloc[-1]) < limit:
+        return None
+    now = move.iloc[-1]
+    before = move.iloc[:-1]
+    as_far = before[before <= now] if now < 0 else before[before >= now]
+    since = as_far.index[-1] if len(as_far) else None
+    if since is not None and (day - since).days < gap or since is None and (day - s.index[0]).days < gap:
+        return None
+    return {"pct": number(now), "since": iso(since), "begins": s.index[0].year}
+
+
 def year_on_year(s: pd.Series, day: pd.Timestamp | None) -> float | None:
     if day is None or not len(s[:day - pd.DateOffset(years=1)]):
         return None
@@ -356,6 +371,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["index"] = mf.index_today(market, market.index[-1]) if len(market) else None
     out["index500"] = None if not len(broad) else {"close": number(broad.iloc[-1], 2), "below": number((broad.iloc[-1] / broad.max() - 1) * 100), "one_day": number((broad.iloc[-1] / broad.iloc[-2] - 1) * 100)}
     out["moved"] = sp.of_the_day(px, today, day)
+    out["big_day"] = big_day(broad, day)
     out["wait"] = None if not len(broad) else {"rows": ip.below_record(broad), "waits": ip.waits(broad), "record": iso(broad.idxmax()), "since": iso(broad.index[0]),
                    "others": {n: iso(until(closes.get(k), day).idxmax()) for n, k in SIZES if k in closes and len(until(closes.get(k), day))}}
     for name, count in (("year", ip.by_year), ("falls", ip.ten_falls), ("quick", ip.quick_falls), ("years_kept", ip.years_kept), ("start", ip.by_start), ("saving", ip.saving), ("loss", ip.seen_a_loss)):
