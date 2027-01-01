@@ -575,7 +575,7 @@ function lift(k,L){
     cap:sc?'blue: the 750 larger companies, by NSE\u2019s size indices.':'orange: the list. Blue: the market, by NSE\u2019s size indices. Where the list holds one share, that share is named: one share is not a size group.',
     table:{head:['Company size','Market\u2019s money','Its index','List\u2019s money','List\u2019s own shares','Shares held'],rows:R.map(r=>[name(r),un(r.m),sg(r.i),r.now==null?NA:un(r.now),r.own==null?NA:sg(r.own),r.c==null?NA:String(r.c)])},
     draw(w,g){const sm=w<560,W=w-2*g,nw=sm?0:Math.min(190,W*.24),gap=sm?14:44,aw=(W-nw-gap)*(sm?.44:.48),a0=g+nw,b0=a0+aw+gap,b1=w-g,bh=sm?13:16,bg=3,twin=sc?1:2,rh=(sm?24:0)+twin*bh+(twin-1)*bg+(sm?15:22),t=sm?28:32,M=Math.max(...R.map(r=>Math.max(r.m||0,r.now||0))),xm=q=>q/M*(aw-(sm?40:50));
-      const lo=Math.min(0,...R.map(r=>Math.min(r.i??0,r.one?0:r.own??0))),hi=Math.max(...R.map(r=>Math.max(r.i??0,r.one?0:r.own??0))),pl=lo<0?(sm?46:52):0,u=(b1-b0-pl-(sm?50:58))/((hi-lo)||1)/* no index has its close */,z=b0+pl-lo*u,fs=`style="font-size:var(${sm?'--pic-word':'--pic-name'})"`;let s='';
+      const lo=Math.min(0,...R.map(r=>Math.min(r.i??0,r.one?0:r.own??0))),hi=Math.max(...R.map(r=>Math.max(r.i??0,r.one?0:r.own??0))),pl=lo<0?(sm?46:52):0,u=(b1-b0-pl-(sm?50:66))/((hi-lo)||1)/* no index has its close */,z=b0+pl-lo*u,fs=`style="font-size:var(${sm?'--pic-word':'--pic-name'})"`;let s='';
       s+=T(a0,14,'of the money')+T(b0,14,'move since '+day(Z.since));
       R.forEach((r,i)=>{const y0=t+i*rh,y=y0+(sm?22:0);
         s+=H(sm?0:g,sm?w:w-g,y0-(sm?6:9))+T(g,sm?y0+13:y+(twin*bh+(twin-1)*bg)/2+(r.c==null?5:-3),name(r),'n','start','style="font-size:var(--pic-fig);font-weight:var(--w-name)"');
