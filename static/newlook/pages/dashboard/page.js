@@ -536,7 +536,7 @@ function good(v){
 /* one day in how many */
 const oneDay=(n,of)=>{const x=of/Math.max(n,.5);return x<1.5?'most days':`about one day in ${num(x<12?Math.round(x):x<95?Math.round(x/5)*5:Math.round(x/50)*50)}`};
 function usual(v,on){
-  const M=D.dots.v,A=D.above200||{},W=D.lows||{},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
+  const M=D.dots.v,A=D.above200||{},whole=v=>v==null?v:Math.round(v)/* a count that ends in a five is sent a hair above it: 45.01 */,W={...D.lows,now:whole(D.lows?.now),usual:whole(D.lows?.usual)},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
   /* share: how many days in 100 were as weak as this one or weaker; a third of the days on either side is not usual any more */
   const Q=[[`<span>Middle share of the ${of} below its <span style="white-space:nowrap">one-year</span> high</span>`,'mid_below',M.middle,M.usual_middle,M.lo,M.hi,1,'%',M.as_far_on_pct_of_days,M.since],
     ['Shares above their 200-day average','above200',A.now,A.usual,A.lo,A.hi,0,'%',A.as_low_on_pct_of_days,A.since,0,late],

@@ -3,8 +3,12 @@ of a check, the day of the trades, a file that is missing, old or empty, and a l
 sentences are cut out of the pages' own scripts and run as they stand there."""
 from __future__ import annotations
 
+import re
+
+import pandas as pd
+
 from tests.test_s388_page_faults_b import PICTURE, PLAIN, _steps
-from tests.test_s388_second_reader import cut, said
+from tests.test_s388_second_reader import PAGES, cut, said
 
 
 # ── the first evenings of January 2027 ────────────────────────────────────────
@@ -64,3 +68,44 @@ def test_every_practice_portfolio_is_in_the_name_of_portfolios_figures():
     from src.engine.track_record import SHADOWS
     from src.newlook.figures import portfolio
     assert len(SHADOWS) >= 9 and {s.ledger_path.name for s in SHADOWS.values()} <= set(portfolio.FILES)
+
+
+def test_a_count_that_ends_in_a_five_is_a_whole_number():
+    """1 January 2027, made up: "Today 45.01 of the 750 shares are at a one-year low". A figure that ends in a five is sent a hair above it (to_show)."""
+    from src.newlook.lib import market_figures as mf
+    lows = mf.usual(pd.Series([15.0] * 9 + [45.0], index=pd.date_range("2026-12-18", periods=10)), 0)
+    stubs = "const T={},put=(k,t)=>{T[k]=t},$=()=>BOX,BOX={},f1=(k,x)=>x,ico=()=>'',LATER='';"
+    D = dict(dots=dict(v={"of": 750, "middle": -22.6, "usual_middle": -18, "lo": -30, "hi": -8, "as_far_on_pct_of_days": 30, "since": "2021-10"}),
+             above200=None, lows=lows, fear=None, ways12=dict(middle_share_pct=None), breadth_to="2026-12-27")
+    piece = cut("dashboard", "const oneDay=", "\nfunction usual(v,on){") + cut("dashboard", "\nfunction usual(v,on){", "/* ---------- sizes:") + f";usual({{asOf:'2026-12-27'}},null);const out=T.usualOne{PLAIN};"
+    assert said(piece, [dict(D=D)], stubs)[0].startswith("Today 45 of the 750 shares are at a one-year low, against 15 on a usual day")
+
+
+# ── the same prices at another hour ───────────────────────────────────────────
+
+def _actions_says(now: str) -> dict:
+    """What Actions says over the closes of 4 January 2027, read at `now` (Indian time)."""
+    clock = f"const F_=Date.parse('{now}:00+05:30'),Date0=Date;Date=class extends Date0{{constructor(...a){{a.length?super(...a):super(F_)}}static now(){{return F_}}}};"
+    stub = "const NOW='2027-01-04',OVER='',AFTER=false,CHECK=false,PLAN={out:[],come:[],ins:Array(20).fill({})},L={check:'2027-01-28'},when=()=>'on 28 January',isPast=()=>false,nn=num,fn=x=>x;"
+    piece = clock + stub + cut("actions", "const EVE=", "\n") + cut("actions", "const headline=", "const intro=") + "const out=headline().replace(/<[^>]*>/g,'');Date=Date0;"
+    return said(piece, [{}])[0].replace("\u00a0", " ")
+
+
+def test_tonight_is_only_said_in_the_evening_of_those_closes():
+    """On the Monday night without Monday's closes, and on a Tuesday morning, the page spoke of "Fri 1 Jan, tonight" and of what is "decided tonight"."""
+    for now in ("2027-01-04T21:30", "2027-01-05T00:20"):
+        assert _actions_says(now).startswith("If decided tonight, none of the 20 would leave.")
+    for now in ("2027-01-05T08:30", "2027-01-05T23:59", "2027-01-09T12:00"):
+        assert _actions_says(now).startswith("On the prices of 4 January, none of the 20 would leave. To be decided on 28 January.")
+    script = (PAGES / "actions" / "page.js").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
+    unasked = [bare[max(0, m.start() - 60):m.end() + 12] for m in re.finditer("[Tt]onight", bare) if "EVE" not in bare[max(0, m.start() - 90):m.start()]]
+    assert [t for t in unasked if not any(k in t for k in ('id="tonight"', "#tonight", "cannot be shown tonight", "Worked out tonight"))] == []
+
+
+def test_the_random_lists_say_to_which_day_they_were_counted():
+    """Counted once a month: on 4 January to 30 November, +3.9% for the list, beside +1.9% on the first screen."""
+    piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
+    stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
+    assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
+        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 lists", "Since 30 Sep 2026, live: beat about 7 in 10 lists"]
