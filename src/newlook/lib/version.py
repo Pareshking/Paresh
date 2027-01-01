@@ -18,7 +18,7 @@ from src.core import code_reload, disk_memo
 
 ROOT = Path(__file__).resolve().parents[3]
 # What the three lists and their order are made from, whatever page asks for them (lib/systems.py; the trace of 31 December 2026).
-LISTS = ("benchmarks.csv", "corporate_actions_log.json", "highest_close.json", "membership_history.json", "nanocap_membership.json", "nse_all_time_highs.csv",
+LISTS = ("benchmarks.csv", "corporate_actions_log.json", "highest_close.json", "membership_history.json", "nanocap_membership.json", "nse_all_time_highs.csv", "nse_trading_days.json",
          "nse_fo_symbols.json", "nse_market_caps.csv", "reference/nse/equity_l.csv", "nse_tv_classification.csv", "nse_tv_classification_changes.csv",
          *(f"indices/ind_{n}.csv" for n in ("nanocap_list", "nifty1000_list", "nifty50list", "niftymicrocap250_list", "niftymidcap150list",
                                             "niftynext50list", "niftysmallcap250list", "niftytotalmarket_list")))
