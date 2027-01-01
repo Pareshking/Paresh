@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-30_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S396.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S397.
 
 ## Now
 
@@ -124,19 +124,19 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S353 | The other pages, the same way (user, 29 Dec) | [The eight steps and the moves](PAGE_MOVES.md), per page | [~] All drawn 31 Dec. [Mock-ups](archive/MOCKUPS.md) |
 | S367 | **New pages always show the latest close** (user, 30 Dec: "Pages may have old or yesterday's data"). The designs stand still on 24 Dec | Every number, heading and sentence filled by code from the day's data; each page read on five different days (rise, fall, list day, month's end, late close) before it goes live; the date on top; late prices say so | [ ] With the build, after 5 Jan |
 | S368 | **All-time highs are wrong for many shares** (user, 28 Dec: "one of bigg miss"; told 30 Dec: ITC 490 on one page, 480 on another): 42 of the 750, at least 95 of the 405 smaller | Counted again from 1997 with our demerger and dividend rules (S331, [F102](DATA_FINDINGS.md)); one figure on every page | [ ] After 5 Jan, before the new pages |
-| S369 | **16 faults and double meanings found while designing** (user, 30 Dec: "so nothing is missed"): Bosch at 3 times its profit, two meanings of "close to a sell line", two sectors spelled twice | All 16 of [the list](archive/S369_OPEN_POINTS_2026-12-30.md) closed, with a test (14-16 are S373, S374, S372) | [ ] With the new pages, from 6 Jan |
+| S369 | **16 faults and double meanings found while designing** (user, 30 Dec: "so nothing is missed") | All 16 of [the list](archive/S369_OPEN_POINTS_2026-12-30.md) closed, with a test (14-16 are S373, S374, S372) | [ ] With the new pages, from 6 Jan |
 | S370 | Five ideas agreed for later: new listings, shares side by side, the test's trades, closes against the other exchange, a year's risk | Each [on its date](archive/S369_OPEN_POINTS_2026-12-30.md) built or dropped by the user | [ ] January; Oct 2027; Apr 2028 |
 | S372 | **Each list against its own index; the market is the Nifty Total Market** (user, 20-28 Nov; 30 Dec: "total market showing nifty 500 is wrong") | [The rule](PAGE_MOVES.md) on every page, each sentence with an index counted again: the four small and Screener now, Backtest from its start, Dashboard and the six final ones after | [~] Drawings by 8 Jan; live with the new pages |
 | S373 | One 200-day average on every page (told 30 Dec: Ather 52.3% above it on Portfolio, 50.3% by the record) | ITC, Ather, Sai Life read as `with_exit_average` does, on each page | [~] Drawn 30 Dec; Kwality (S369, 14): 6 Jan |
 | S374 | "Tata Motors (cars)" and "(trucks)" on every page (user, 30 Dec: "TMPV is Car") | A search for Tata Motors shows both | [~] Drawings by 8 Jan |
 | S375 | A very large dividend counts as a fall in the live ranking (told 30 Dec): PTC India 671st, 630th without it; Federal-Mogul Goetze 279th, 217th | Old and new places shown to the user; changed only with a yes (S331) | [ ] Figures from 5 Jan |
-| S376 | Full validation red since 30 Dec, 09:03 (#912): one test did not know NSE's notice on India Glycols; the lists are right | Green on `main` | [~] Test corrected on my branch; merges after 5 Jan, or inside any urgent repair before |
+| S376 | Full validation red since 30 Dec (#912): one test did not know NSE's notice on India Glycols; the lists are right | Green on `main` | [~] Test corrected on my branch; merges after 5 Jan |
 | S377 | Three words and counts the finished pages use in two ways (told 30 Dec): "50 largest" for the Nifty 50 (12 are not); "stuck" for one price all day, or only closed at the limit; the index's months under water | Index names on Market, Sectors, Portfolio, Dashboard; one "stuck" on six pages; one count on Dashboard and Backtest | [~] Being drawn 30 Dec; by 8 Jan |
 | S378 | Guide and Backtest say the rule goes to cash (89% in Oct 2008, 47% in Mar 2020) and once lost two thirds, not only 37% (told 30 Dec) | Both on both pages; the sentence with 37% and 67% (user: "Approved", 30 Dec) | [~] In the drawings today |
 | S379 | Live stock page: EPS growth misleads where the number of shares changed: ICICI Prudential AMC -62%, its profit +6% (30 Dec) | No per cent there; a test | [~] Built with S351, 7 Jan |
-| S380 | Live Backtest: "What was tested" leaves out the sale at more than 20% below the one-year high (found 30 Dec) | All three ways of selling named; a test | [ ] Yes (30 Dec): 7 Jan, S351 |
+| S380 | Live Backtest: "What was tested" leaves out the sale at more than 20% below the one-year high | All three ways named; a test | [~] Built with S351, 7 Jan |
 | S381 | January's rules against random lists, 2022 to 2025 apart (told 30 Dec: the old rule beat 0.5 of 100; the new since 1999: all 1,000) | Both rules, Nifty 500 and the 750, by period; figures to the user, then on Portfolio and Backtest | [ ] After 5 Jan |
-| S382 | Live Market (found 31 Dec): 20 new highs, 103 lows in one part, 21 and 107 in another, which counts shares listed under a year | One count, or each says whom it counts; a test | [~] Built; ask 7 Jan |
+| S382 | Live Market (31 Dec): 20 new highs, 103 lows in one part, 21 and 107 in another | One count, or each says whom it counts; a test | [~] Built; ask 7 Jan |
 | S383 | **The owner's buttons on Data; a page while it loads** | Built with the new pages; no jump on any share; a failed read shows the last good figures | [ ] [Drawn](archive/S353_PAGES/parts_s383/notes.md), approved 31 Dec |
 | S384 | Actions says "filled on 31 Dec" before the trades (31 Dec) | "To be filled" until that close; a test | [~] Built; ask 7 Jan |
 | S385 | **Backtest: a test of one's own, a must** (user, 31 Dec): choose any setting or list, Apply, wait, result, save it (name in the browser, rules in a link: 31 Dec) | Live with the new page: every S343 setting runs, a saved test opens again | [~] Drawn, seen 31 Dec. [Plan](archive/S385_OWN_TEST_PLAN.md) |
@@ -148,6 +148,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S393 | New pages' figures made at night; read on the live site | [No slower than today's; under 2,300 MB](archive/S388_BUILD/live_speed_31_dec.md) | [~] [Built](archive/S388_BUILD/step_11_night.md); live by 8 Jan |
 | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [ ] After go-live, from 12 Jan |
 | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | A step of `nse_long_prices.yml`; the live test shows 27.1%, not 28.5% | [~] Built, [in the patch](archive/S388_BUILD/step_16_backtest_fifth_round.md), after 5 Jan |
+| S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan): the Screener's own weights, seven signals and foreign money against market value on Market | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [ ] Before go-live |
 | S392 | What Configuration has and new Backtest lacked: 4 ready sets, all-time high to keep | S366 can go | [~] [Built](archive/S388_BUILD/step_4d_backtest_fourth_round.md), equal to today's program; goes out with the page |
 | S390 | **Live record: a share locked at its limit is not sold until it trades** (user, 31 Dec: "I approved it"); up to 2 kept beside the 20 (20+2), beyond 2 their places stay empty till they exit | Figures old and new first; frozen months unchanged; tests | [ ] After 10 Jan. Open: where the money for 21 and 22 comes from |
 | S366 | **Configuration leaves the menu; one list of own shares for the site** (user, 30 Dec) | Rules and limits on the Backtest, "count the months otherwise" a fold on the Screener, the old address leads there; shares typed once, tick "I hold it"; [the four decisions](archive/S353_PAGES/four_pages_5_table.md) | [ ] New pages |
