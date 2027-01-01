@@ -254,27 +254,33 @@ def _extra_list_symbols(seen: set) -> list[str]:
     return [s for s in dict.fromkeys(syms) if s and s not in seen]
 
 
-def put_back_universe(downloaded):
-    """The Total Market universe read again from the list update_membership_history.py put back (S310 F19).
-
-    Read as every reader after this job reads it: the committed copy, which step 2 stamped fresh, so
-    nothing is downloaded. A reload that does not hold exactly the file's names is not ranked: the 750's
-    precompute is noted as failed and the app ranks live, as it did on a refused night before.
-    """
+def _total_market_on_file() -> set[str]:
+    """The names the Total Market's list file holds now, NSE's DUMMY rows aside."""
     import pandas as pd
 
     from src.core.tickers import is_tradeable_symbol
     from src.loaders import indices_loader
 
-    reloaded = fetch_indices_data(["NIFTY TOTAL MARKET"], prefer_local=True)
     listed = pd.read_csv(indices_loader.INDICES_LOCAL["NIFTY TOTAL MARKET"])
     listed.columns = [str(c).strip() for c in listed.columns]
-    names = {s for s in listed["Symbol"].astype(str).str.strip().str.upper() if is_tradeable_symbol(s)}
+    return {s for s in listed["Symbol"].astype(str).str.strip().str.upper() if is_tradeable_symbol(s)}
+
+
+def put_back_universe(downloaded, why: str = "held back (S295)"):
+    """The Total Market universe read again from the list update_membership_history.py left on file: the one it put back
+    (S310 F19), or NSE's with its due notices applied (S330).
+
+    Read as every reader after this job reads it: the committed copy, which step 2 stamped fresh, so
+    nothing is downloaded. A reload that does not hold exactly the file's names is not ranked: the 750's
+    precompute is noted as failed and the app ranks live, as it did on a refused night before.
+    """
+    reloaded = fetch_indices_data(["NIFTY TOTAL MARKET"], prefer_local=True)
+    names = _total_market_on_file()
     if reloaded.empty or set(reloaded["Symbol"]) != names:
-        print("::warning::The Total Market list was held back (S295), and the universe read again does not "
-              "match the list put back; the 750's ranking is not precomputed tonight.")
+        print(f"::warning::The Total Market list was {why}, and the universe read again does not "
+              "match the list on file; the 750's ranking is not precomputed tonight.")
         return None
-    print(f"Total Market held back (S295): ranking the list put back ({len(names)} names), not the "
+    print(f"Total Market {why}: ranking the list on file ({len(names)} names), not the "
           f"downloaded one ({downloaded['Symbol'].nunique()}).")
     return reloaded
 
@@ -321,12 +327,16 @@ def run_daily_sync() -> None:
     from scripts import update_membership_history
 
     unranked = None
-    if "nifty_total_market" in update_membership_history.main():
-        held = put_back_universe(universe_df)
-        if held is None:
-            unranked = "the Total Market list was held back (S295) and could not be read again from the list put back"
+    refused = update_membership_history.main()
+    # The history step also writes NSE's due notices into the file (S330), and the list on file is the one to rank.
+    why = ("held back (S295)" if "nifty_total_market" in refused else
+           "changed by NSE's due notices (S330)" if _total_market_on_file() != set(universe_df["Symbol"]) else None)
+    if why:
+        reread = put_back_universe(universe_df, why)
+        if reread is None:
+            unranked = f"the Total Market list was {why} and could not be read again from the list on file"
         else:
-            universe_df = held
+            universe_df = reread
 
     symbols = universe_df["Symbol"].unique().tolist()
     print(f"Universe contains {len(symbols)} tickers.")

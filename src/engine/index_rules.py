@@ -10,11 +10,12 @@ quantitative terms can't be defined", owner, 9 Dec 2026):
 - **Sum.** Nifty 50 + Next 50 + Midcap 150 + Smallcap 250 = Nifty 500; Nifty 500 + Microcap 250 = Total Market; no
   stock is in two parts. The two sides may differ only by as many names as the side holding them is over its size
   (on 27 Nov 2026 the demerged HEGRAPHITE was in the Smallcap 250 and the Total Market before the Nifty 500), and a
-  company under its old symbol on one side and NSE's new one on the other is one company.
+  company under its old symbol on one side and NSE's new one on the other is one company. Each list is compared as
+  NSE's due notices make it (`after`, S330): the Total Market follows its notices while its parts' files are recorded as
+  served, and on a review's night NSE may have changed some of the six files and not the others.
 - **The Nifty 1000 holds the Total Market**, but for as many names as the Total Market is over 750. It has no parts,
-  so only the Nifty 1000 is judged by this. Its list follows NSE's notices from their effective date, and the Total
-  Market's is NSE's file as served (on time so far, but not promised), so three gaps are not a wrong list: a name a due notice took out of
-  the Nifty 1000 (INDIAGLYCO, 31 Dec 2026), a name that joined the Total Market only tonight, and a name the recorded Nifty 1000
+  so only the Nifty 1000 is judged by this. Both follow NSE's notices, each its own ledger, so three gaps are not a
+  wrong list: a name a due notice took out of the Nifty 1000 while the Total Market still holds it (INDIAGLYCO, 31 Dec 2026), a name that joined the Total Market only tonight, and a name the recorded Nifty 1000
   never held (NSE's notice of 11 Dec 2026 puts DHOOTTRANS in the Total Market from 31 Dec, and not in the Nifty 1000). So the
   Nifty 1000 is held back only for dropping a member of the Total Market that it held.
 
@@ -26,6 +27,8 @@ same sum).
 Pure: scripts/update_membership_history.py does the I/O.
 """
 from __future__ import annotations
+
+from collections.abc import Callable
 
 SIZES = {"nifty_50": 50, "nifty_next_50": 50, "nifty_midcap_150": 150, "nifty_smallcap_250": 250,
          "nifty_microcap_250": 250, "nifty_500": 500, "nifty_total_market": 750, "nifty_1000": 1000}
@@ -83,11 +86,13 @@ def _sum_problem(whole: str, parts: tuple[str, ...], lists: dict[str, set[str]],
 
 
 def judge(current: dict[str, set[str]], previous: dict[str, set[str]], *, accepted: set[str] | frozenset = frozenset(),
-          renames: dict[str, str] | None = None, left: set[str] | frozenset = frozenset()) -> dict[str, str]:
+          renames: dict[str, str] | None = None, left: set[str] | frozenset = frozenset(),
+          after: Callable[[str, set[str]], set[str]] | None = None) -> dict[str, str]:
     """{index key: why} for the lists to hold back. `current` is tonight's lists, `previous` the members the record
     holds (an index with no list tonight is judged from the record, one with no record is not held); `accepted`
     the indices whose change a person has accepted with NSE's notice, which is never held; `left` the names whose
-    latest due notice takes them out of the Nifty 1000."""
+    latest due notice takes them out of the Nifty 1000; `after` (key, list) -> the list with NSE's due notices applied,
+    which the sums compare (index_notices.part_lists)."""
     renames = renames or {}
     held: dict[str, str] = {}
 
@@ -107,7 +112,7 @@ def judge(current: dict[str, set[str]], previous: dict[str, set[str]], *, accept
             keys = (whole, *parts)
             if not all(k in lists for k in keys):
                 continue
-            why = _sum_problem(whole, parts, lists, renames)
+            why = _sum_problem(whole, parts, {k: after(k, lists[k]) for k in keys} if after else lists, renames)
             if why:
                 held.update({k: why for k in keys if may_hold(k)})
         outer, inner = HOLDS
