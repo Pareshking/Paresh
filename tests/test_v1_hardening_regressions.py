@@ -93,6 +93,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
+    "src/loaders/result_parts.py": 1,        # not a price: which filing of one quarter holds the figures, when a later one names no quarter
     "src/newlook/figures/actions.py": 1,     # the index on the shares' days
     "src/newlook/figures/data.py": 1,        # a share's close before today's, five sessions back at most
     "src/newlook/figures/guide.py": 2,       # a line of a picture on the days it is drawn; the shares of one day at their last close
