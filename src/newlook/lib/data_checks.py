@@ -24,16 +24,18 @@ def high_faults(ranking: pd.DataFrame, exchange: pd.DataFrame, older: pd.DataFra
     """({code: [the high the site shows, the highest close of the long file, its day]} where the two part by over 1%, how many stand too low,
     how many too high, how many could be compared). Too low: a close of the long file is higher. Too high: on the very day of the
     high the long file's close is lower; without that day in the file nothing is said. `older`: the highest closes since 1997 (closes_beside.highest),
-    for a share whose own is older than the long file (IFCI, GMR Airports)."""
+    for a share whose own is older than the long file (IFCI, GMR Airports). A high of the one count (S368) is compared and right: it was counted from
+    this very file, less what the file still has wrong (SIYSIL: 1,011.86, where the file says 1,134.50)."""
     out, low, high, can = {}, 0, 0, 0
-    for r in ranking[["Symbol", "ATH", "ATH Date"]].itertuples(index=False):
-        s, h, d = r
+    for s, h, d, source in zip(ranking["Symbol"], ranking["ATH"], ranking["ATH Date"], ranking.get("ATH Source", ranking["Symbol"])):
         if s not in exchange.columns or h is None or h != h:
             continue
         p = exchange[s].dropna()
         if p.empty:
             continue
         can += 1
+        if str(source).startswith("counted"):
+            continue
         top, day = float(p.max()), p.idxmax()
         if older is not None and s in older.index and older.at[s, "day"] < p.index[0] and older.at[s, "high"] > top:
             top, day = float(older.at[s, "high"]), older.at[s, "day"]
