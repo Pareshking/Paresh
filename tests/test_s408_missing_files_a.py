@@ -327,7 +327,7 @@ def test_the_market_s_change_is_not_counted_to_an_earlier_close():
 def test_the_stock_page_has_no_line_of_a_market_that_ends_on_another_day(monkeypatch):
     index = pd.Series(100.0, index=DAYS)
     p = pd.Series(50.0, index=DAYS)
-    g = lambda i: NS(all=NS(day=DAY, index=i), rupees=pd.DataFrame(index=DAYS))  # noqa: E731
+    g = lambda i: NS(all=NS(day=DAY, index=i), rupees=pd.DataFrame(index=DAYS), highs={})  # noqa: E731
     monkeypatch.setattr(stock, "lines_of", lambda *a: (p, p))
     lines = [{r[4] for r in stock.price(g(i), "AAA", p)["px"]} for i in (index, index[:"2026-12-07"])]
     assert lines == [{100}, {None}]

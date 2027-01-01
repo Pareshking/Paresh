@@ -305,3 +305,19 @@ def test_the_names_beside_the_owners_stay_in_the_picture(w, last):
     _apart(got)
     boxes = _boxes(got)
     assert min(b[3] for b in boxes) >= 0 and max(b[4] for b in boxes) <= got["h"] + 1 and "All others" in [b[0] for b in boxes]
+
+
+# ── the highest close ever: only where it is one (S409) ───────────────────────
+
+@pytest.mark.parametrize(("ath", "has", "not_"), [
+    ([100, "2020-07-03", None], "all-time high \u20b9100, 3 Jul 2020", "since"),
+    ([100, "2020-07-03", "2019-05"], "highest since May 2019 \u20b9100, 3 Jul 2020", "all-time"),
+    (None, "21 Aug 2026", "high \u20b9"),
+])
+def test_the_picture_calls_a_high_the_highest_ever_only_where_it_is(ath, has, not_):
+    """WAAREERTL: "all-time high 1,330.50", the highest since it came to this exchange; on the other one it had closed at 2,990.40."""
+    n = 400
+    px = [[i * 7, 100 if i == 60 else 70 if i == 380 else 50 + i / 40, None, None, None, 5] for i in range(n)]
+    f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2019-05-10", ath=ath, hi=[70, "2026-08-21"], first="2026-12-25")
+    got = [t["t"].replace("\xa0", " ") for t in page(f, "span='365';life();return seen('c-life',1280).texts")]
+    assert any(has in t for t in got) and not any(not_ in t for t in got)

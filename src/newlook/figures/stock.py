@@ -95,6 +95,7 @@ class Ground:
     splits_to: str | None = None        # the day to which splits are checked, when that is before today
     unsplit: bool = False               # nobody knows of a split
     worth: dict | None = field(default_factory=dict)            # the day a company's value is of, where it is not today's (shares.worth_on)
+    highs: dict[str, dict] = field(default_factory=dict)        # a ranked share's code -> the Screener's answer on its highest close ever (screener.highest)
 
 
 def ground(site: Any) -> Ground:
@@ -128,7 +129,8 @@ def ground(site: Any) -> Ground:
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day), asked="" if results_calendar.load() is None else changes.old_calendar(day),
-                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day))
+                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day),
+                  highs=screener.highest(have, px, e.shares, day))
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -256,7 +258,7 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": shown(today, 2),
             "ordinary": num(move.abs().median(), 1) if len(move) >= FRESH else None,
             "larger": None if today is None or len(move) < FRESH else int(round((move.abs() < abs(today)).mean() * 100)),
-            "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": [num(p.max(), 2), iso(p.idxmax())], "first": iso(first),
+            "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": [num(p.max(), 2), iso(p.idxmax())], "ever": g.highs.get(s, {}).get("evw"), "first": iso(first),
             "e200": shown(e2.iloc[-1], 2), "e50": shown(e5.get(p.index[-1]), 2),
             "px": [list(x) for x in zip([(d - p.index[0]).days for d in keep], of(p), of(e2), of(e5), of(market, 1), of(traded), strict=True)]}
 
@@ -765,6 +767,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     ranked = w["kind"] == "ranked"
     first = sh.nse["first"].get(s) if s in sh.nse.index else None
     whole = bool(len(p)) and first is not None and pd.notna(first) and abs((p.index[0] - first).days) <= 12
+    if pr and s not in g.highs:         # on none of our lists: the Screener has no answer for it, its first day of trading has
+        pr["ever"] = None if whole else pr["from"][:7]
     new = whole and len(p) < 250
     at = place(g, s) if ranked else {"lists": [], "sec": [sec, None, None, None], "fails": [], "value": None}
     check, fill = next_check(day)
@@ -885,7 +889,7 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
     """The line of the picture, the periods it has, and the share beside its sector and the market."""
     last, index = p.index[-1], g.all.index
     end = everybody.market_at(index, last)
-    out = {"px": pr["px"], "first": pr["first"], "ath": pr["top"], "hi": pr["hi"] or pr["top"], "e200": pr["e200"], "e50": pr["e50"], "c0": num(p.iloc[0], 2), "ch": shown((p.iloc[-1] / p.iloc[0] - 1) * 100, 2),
+    out = {"px": pr["px"], "first": pr["first"], "ath": None if pr["ever"] == "day" else [*pr["top"], pr["ever"]], "hi": pr["hi"] or pr["top"], "e200": pr["e200"], "e50": pr["e50"], "c0": num(p.iloc[0], 2), "ch": shown((p.iloc[-1] / p.iloc[0] - 1) * 100, 2),
            "ordinary": [pr["ordinary"], pr["move"], pr["larger"]] if pr["ordinary"] else None}
     m0 = index.asof(p.index[0])
     out["mk"] = shown((end / m0 - 1) * 100, 2) if m0 == m0 and end == end else None

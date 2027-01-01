@@ -25,7 +25,7 @@ def ground():
     shares = NS(new_code={"OLDB": "NEWB"}, old_codes={"AAAOLD": "AAA"}, others={"SIDE": "Side Ltd"}, gone=lambda last: [["LEFT", "Left Ltd"]])
     beside = pd.DataFrame({"SIDE": [5.0, 6.0]}, index=DAYS[-2:])
     all_ = NS(day=DAYS[-1], index=pd.Series(1000.0, index=DAYS), shares=shares, beside=beside, printed=pd.DataFrame(), names={"two": [{"typed": "TWIN", "into": ["AAA", "SIDE"]}]})
-    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}}, told=results_told.NONE)
+    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}}, told=results_told.NONE, highs={})
 
 
 def test_which_share_an_address_means(ground):
@@ -160,6 +160,13 @@ def test_the_rule_line_in_each_state(k, has):
     ({"price": None, "who": {"kind": "listed"}, "on": False, "lists": []}, "h1", "Sai Life: <span>we have no price of it.</span>"),
     ({}, "h1a", "0.9% below its highest close."),
     ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
+    ({"price__ever": "day"}, "h1a", "0.9% below its one-year high."),
+    ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. It stands 0.9% below its one-year high."),
+    ({"price__ever": "day"}, "s1", "Its one-year high, \u20b92,250.60, was on 24 December 2026. Its highest close ever is not certain, as our records do not agree on it."),
+    ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "h1a", "At its one-year high."),
+    ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "s1", "Its highest close ever is not certain, as our records do not agree on it."),
+    ({"price__ever": "2024-12", "price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest close since December 2024."),
+    ({"price__ever": "2024-12"}, "s1", "Its highest close, \u20b92,250.60, was on 24 December 2026; our prices begin in December 2024."),
     ({}, "h8", "Over a year it earns 39% more. The rest is a higher price for that profit."),
     ({"paid__g": [-21, 39, -43]}, "h8", "Over a year it earns 39% more, and yet the price fell 21%."),
     ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less, and the price fell 21%."),
