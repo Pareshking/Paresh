@@ -29,7 +29,7 @@ import pandas as pd
 
 from src.core.market_time import INDIA_TZ
 
-FROM = time(18, 0)                 # NSE's last write of a day's files was 17:52 at the latest in 145 sessions (Jun-Dec 2026)
+FROM = time(18, 0)                 # NSE's last write of a day's files was 17:52 at the latest in 148 sessions (Jun-Dec 2026)
 UNTIL = time(21, 0)                # a walk takes an hour: one started later would still run at the 22:37 call, which then waits
 FILE_AGE = timedelta(minutes=15)   # NSE writes its two files three minutes apart
 DRAW = 20

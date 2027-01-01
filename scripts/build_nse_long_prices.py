@@ -57,6 +57,7 @@ from src.loaders import nse_history as nh  # noqa: E402
 from src.loaders import nse_long as nl  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
 from src.loaders import nse_value  # noqa: E402
+from src.loaders.screener_walk import settled_early  # noqa: E402
 
 CLOSE_FILE = "nse_long_close.parquet"
 VALUE_FILE = "nse_long_value.parquet"
@@ -178,8 +179,9 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     return adj, val, report
 
 
-def default_until(now=None) -> date:
-    """The last session to read: today (IST) once its close has settled at 22:30 IST, else yesterday (S262).
+def default_until(now=None, early=None) -> date:
+    """The last session to read: today (IST) once its close has settled at 22:30 IST, else yesterday (S262). `early`: the
+    proof that it settled before that, from the published store (screener_walk.settled_early, S413).
 
     It was the runner's UTC date less a day, so a build started after the settle on an IST evening (1 Dec 2026,
     23:22 IST, by hand) stopped a session short and Market and Backtest read 30 Nov. One rule with the Screener
@@ -187,7 +189,7 @@ def default_until(now=None) -> date:
     from src.core.market_time import ist_now, session_is_downloadable
 
     today = (now or ist_now()).date()
-    return today if session_is_downloadable(today, now=now) else today - timedelta(days=1)
+    return today if session_is_downloadable(today, now=now, early=early) else today - timedelta(days=1)
 
 
 def run_fields(from_tejhq, since, until, days) -> dict:
@@ -209,6 +211,8 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--bse", type=Path, default=None,
                     help="BSE's table (bse_daily.parquet): fill NSE-only gaps from it (bse_fill.py)")
+    ap.add_argument("--settled-store", type=Path, default=None,
+                    help="the published Screener store, whose record says whether today's session settled before 22:30 IST (S413)")
     ap.add_argument("--pack", type=Path, default=None,
                     help="raw-history pack from the last build: only sessions it lacks are read "
                          "from R2, and the updated pack is written to --out")
@@ -223,7 +227,7 @@ def main(argv=None) -> int:
 
     archive = R2Archive(R2Config.from_env())
     reader = R2DatasetReader(archive)
-    until = args.until or default_until()
+    until = args.until or default_until(early=settled_early(str(args.settled_store)) if args.settled_store else None)
     notes = json.loads((npx.DIR / "notes.json").read_text(encoding="utf-8"))
     days = sorted(d for d in nh.r2_days(archive, nh.R2_PRICES) if args.since <= d <= until)
     print(f"R2 holds {len(days)} sessions in [{args.since}, {until}]")
