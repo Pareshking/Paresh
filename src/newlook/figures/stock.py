@@ -394,7 +394,10 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
 
         def without(x, comparable: bool, share=None, net=net, eps=eps, sales=sales, over=over[i]) -> dict:
-            share = share / factor if share is not None else price_to_profit.business_a_share(eps, net, x, over)
+            if share is not None:
+                share = share / factor
+            elif (share := price_to_profit.business_a_share(eps, net, x, over)) and share * x < 0 < eps * net and abs(net) < 5 and not net % 1:
+                comparable = False          # of a profit of one whole crore the number of shares is a guess (Sundrop, March 2024): as filed
             return {"x": shown(x, 2), "ex": num(share, 5), "mx": None if lender or not sales else shown(x / sales * 100, 3), "asfiled": bool(lender or not comparable)}
         ours = _comparable(r.tax_pct) and r.other_income == r.other_income
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(net, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0, "eps": num(eps, 2),

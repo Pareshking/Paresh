@@ -267,3 +267,10 @@ def test_a_year_of_quarters_over_different_numbers_of_shares_keeps_the_sign_of_i
     assert usual["ex"] == pytest.approx(3.2)                                            # nothing to mend: the four added up
     owners = _year([2.0, 0.0, 0.0, 0.0], [136.0, 0.0, 0.0, 0.0], [-41.7, 0.0, 0.0, 0.0], [-3.98, 0.0, 0.0, 0.0])
     assert owners["ex"] == pytest.approx(-3.98)                                         # the group earned, its owners lost: two signs as filed
+
+
+def test_a_quarter_of_one_whole_crore_whose_signs_cannot_both_be_true_stands_as_filed():
+    """Sundrop, January to March 2024: 1 crore and 0.61 rupees a share as filed, the business lost 1.01 crore; over today's shares that was +0.07 rupees."""
+    lost, clear, fine = (quarters([USUAL] * 7 + [r])[-1] for r in ((1.0, 2.68, 2.0, 0.61), (7.0, 20.0, 9.0, 0.61), (1.25, 2.68, 2.0, 0.61)))
+    assert lost["x"] == pytest.approx(-1.01, abs=.01) and lost["asfiled"] and lost["eps"] == 0.61
+    assert not clear["asfiled"] and not fine["asfiled"]                                 # a larger profit, or one told to a hundredth of a crore, gives the number of shares
