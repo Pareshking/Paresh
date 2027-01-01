@@ -244,7 +244,8 @@ def steps_marked(path: str) -> list[dict] | None:
 
 def recounted(y) -> dict | None:
     """The finished live month whose recorded figure and today's own count of it lie furthest apart: [month, recorded, counted again]."""
-    curve = y.record["equity_curve"]
+    if (curve := (y.record or {}).get("equity_curve")) is None:          # no month of the record could be counted again
+        return None
     ends = curve.groupby(curve.index.to_period("M")).last()
     now = ends.pct_change() * 100
     rows = [(abs(now[p] - v["strategy"] * 100), m, v["strategy"] * 100, float(now[p])) for m, v in (y.ledger.get("months") or {}).items()
