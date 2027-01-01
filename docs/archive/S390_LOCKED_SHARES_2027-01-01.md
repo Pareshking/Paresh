@@ -30,13 +30,32 @@ because borrowing, or making every purchase smaller, earned no more, and keeping
 
 **No change in any other month:** the 750 in January to July and October (September and December move by under 0.01 through the sizes), the Nifty 1000 in November and December, Ultra Nano in October.
 
-**January 2027 books, bought on 31 December.** Their month has no return yet: the closes of 1 January were not out.
+**January 2027 books, bought on 31 December.** The first day is below.
 
 | | Sales locked | Their part of the money | Under (a), that evening | If they fall by their limit once more |
 |---|---|---|---|---|
 | 750 | 1 of 2: SHREEJISPG | 3.7% | GLENMARK in part, CRAFTSMAN waits | -0.2 points |
 | Nifty 1000 | 2 of 5: SHREEJISPG, TFCILTD | 7.0% | 3 in full, SANSERA in part, SETL waits | -0.5 |
 | Ultra Nano | **5 of 17**: RATNAVEER, GCSL, AEROPLANE, SETL, TFCILTD | 20.1% | 12 in full, 1 in part, 4 wait: three of them for a place | -1.3 |
+
+**The first day after, 1 January** (NSE's file of that day, added in the evening). Two of the six locked shares could be sold, four were locked again all day.
+
+| Share | 31 December | 1 January | Could be sold on 1 January |
+|---|---|---|---|
+| SHREEJISPG | -5.0%, locked all day | +2.6% | yes |
+| SETL | -5.0%, closed at the limit | +4.8% | yes |
+| AEROPLANE | -5.0%, closed at the limit | -5.0%, locked all day | no |
+| RATNAVEER | -5.0%, locked all day | -5.0%, locked all day | no |
+| GCSL | -10.0%, locked all day | -10.0%, locked all day | no |
+| TFCILTD | -20.0%, closed at the limit | -10.0%, locked all day | no |
+
+| Record | Locked part of the money | What it did on 1 January | The same money in the new shares | Waiting, that one day |
+|---|---|---|---|---|
+| 750 | 3.6% | +0.09 points | -0.02 | +0.1 |
+| Nifty 1000 | 7.0% | -0.21 | -0.01 | -0.2 |
+| Ultra Nano | 19.8% | -0.61 | +0.27 | -0.9 |
+
+One day is no result; it shows what the record leaves out today: on Ultra Nano it sells at prices at which nobody could sell.
 
 ## 2. The long count
 January 2027's rules, 20 shares, the Backtest's engine (S388). With its own waiting rule my version gives its line exactly (27.17% a year). "Ten days": the same with the review 0 to 9 sessions earlier, so that one evening does not decide.
