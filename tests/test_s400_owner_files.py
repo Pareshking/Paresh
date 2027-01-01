@@ -1,4 +1,6 @@
 """S400: who owns a company, every line it files with NSE, read once (scripts/collect_owner_files.py)."""
+import pytest
+
 from scripts import collect_owner_files as c
 from tests.test_s398_result_files import XML
 
@@ -16,6 +18,14 @@ def test_the_newest_count_is_read_and_of_two_versions_the_later():
 def test_tax_numbers_are_not_kept():
     xml = XML.replace(b"</x:xbrl>", b'<in:PermanentAccountNumberOfShareholder contextRef="I">******</in:PermanentAccountNumberOfShareholder><in:PANOfRegisteredOwner contextRef="I">A</in:PANOfRegisteredOwner></x:xbrl>')
     assert [x[0] for x in c.lines(xml)] == ["OtherIncome", "Equity", "SegmentRevenue"]
+
+
+@pytest.mark.parametrize("filed, kept", [("Asha Rao-ABCDE1234F and Ravi Rao- ABCDE1234G", "Asha Rao and Ravi Rao"), ("Asha Rao, PAN - ABCDE1234F, Ravi Rao,PAN-abcde1234g", "Asha Rao, Ravi Rao"),
+                                         ("Asha Rao (PAN: ABCDE1234F)", "Asha Rao"), ("ABCDE1234F", None), ("Rao Holdings 2026 Limited", "Rao Holdings 2026 Limited"), ("Span 1234 Trust", "Span 1234 Trust")])
+def test_a_tax_number_written_into_a_name_is_taken_out_and_the_name_stays(filed, kept):
+    """Ten filings of September 2026 had one there: read as a whole they lost the name of who stands behind the company."""
+    xml = XML.replace(b"</x:xbrl>", b'<in:NameOfSignificantBeneficialOwners contextRef="I">' + filed.encode() + b"</in:NameOfSignificantBeneficialOwners></x:xbrl>")
+    assert [x[4] for x in c.lines(xml) if x[0].startswith("NameOf")] == ([kept] if kept else [])
 
 
 def test_bse_codes_go_by_the_shares_number_and_none_by_an_empty_one():
