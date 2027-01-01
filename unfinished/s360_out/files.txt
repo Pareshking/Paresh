@@ -1,0 +1,11 @@
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+the real half: turned over 291% a year, bought 61 a year, new in the dropped half each month 18 of 100
+60 random halves, mean: turned over 329% a year, bought 68 a year, new in the dropped half each month 18 of 100
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+written:
+/tmp/claude-0/s/023438141657/scratchpad/s360/out/picks.csv (12,147 lines)
+/tmp/claude-0/s/023438141657/scratchpad/s360/out/results_used.csv (101,601 lines)
+/tmp/claude-0/s/023438141657/scratchpad/s360/out/account.csv (204 lines)
+END

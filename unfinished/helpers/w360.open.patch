@@ -1,0 +1,187 @@
+diff --git a/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md b/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
+index b67751d3..9954f9c2 100644
+--- a/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
++++ b/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
+@@ -34,10 +34,86 @@
+ 
+ To October 2010 the exchange's list held the results of about 60 of 100 members; from December 2010 nearly all. Enough for the test. Most often without one: MCX, Abbott India, Bayer CropScience and Nestlé India, which told NSE little or nothing for years; they keep their places.
+ 
+-## 2. The result (PART: figures in, text and last checks to come)
++## 2. The result
+ 
+-**No improvement: it does not pass.** % a year after costs, Nifty 500. Live rule 20.6 in 2010-18 and 29.4 in 2019-26 (24.6 over all, its known figure); weaker half dropped 22.5 and **26.5** (24.4).
+-(a) fails: ahead in the first stretch, behind in the second. (b) fails: beats 903 of 1,000 in 2019-26, where 950 were asked (848 in 2010-18, 957 over all years). (c) holds: worst year -10.6 against -15.7, both 2018.
++**No improvement: the filter does not pass.** % a year after costs, Nifty 500:
+ 
+-**Said openly:** "dropped" was read, before the run, as neither bought nor kept. The same halves kept from buying only, looked at and not the test: 21.7 and 34.3 (27.4). That form would have met all three lines on the site's own day.
+-In 2010-18 it beats only 298 of 1,000 random halves, and over five review days its lead is 1.3 a year, not 2.8. The verdict is not changed for it.
++| | 2010-18 (supports) | 2019-26 (decides) | All years | Worst year | Deepest fall |
++|---|---|---|---|---|---|
++| Live rule | 20.6 | **29.4** | 24.6 | -15.7 (2018) | -33.0 |
++| Weaker half dropped (the test) | 22.5 | **26.5** | 24.4 | -10.6 (2018) | -35.3 |
++| Of 1,000 random filters it beats | 848 | **903** | 957 | 912 | |
++| Random filters, middle (best 5 of 100 from) | 20.3 (23.7) | 23.0 (27.4) | 21.5 (24.3) | -16.0 | |
++
++| The rule of 29 December | | |
++|---|---|---|
++| (a) better in both stretches | 2.0 points ahead in the first, **2.9 behind in the second** | **fails** |
++| (b) beats 950 of 1,000 | 903 in the stretch that decides | **fails** |
++| (c) worst year at most two points worse | five points better | holds |
++
++Neither stretch is beyond luck: the lead a month is +0.13% (t 0.7), then -0.18% (t -0.9).
++
++**Why.** The move does say something: the stronger half of the list beat the weaker by 0.55% in the next month in 2010-18 and 0.44% in 2019-26 (t 4.0 and 3.1; the test of 25 December found the same). But the live rule knows most of it: only 27 of 100 of its holdings stood in the weaker half. Dropping half of the list, by any rule, costs more: a random half takes 6 points a year off in 2019-26, and the move wins back about half of that.
++
++| % a year | Live | Test | Lead | Buying only | Nifty 500 |
++|---|---|---|---|---|---|
++| 2010 | 35.8 | 40.7 | +4.9 | 35.6 | 14.1 |
++| 2011 | -4.3 | -5.1 | -0.8 | -7.8 | -27.2 |
++| 2012 | 40.1 | 37.4 | -2.7 | 47.6 | 31.8 |
++| 2013 | 3.2 | 3.0 | -0.2 | 1.1 | 3.6 |
++| 2014 | 88.3 | 84.0 | -4.3 | 77.7 | 37.8 |
++| 2015 | 13.6 | 24.3 | +10.7 | 21.9 | -0.7 |
++| 2016 | -5.2 | 0.5 | +5.8 | -2.1 | 3.8 |
++| 2017 | 67.6 | 60.1 | -7.4 | 76.6 | 35.9 |
++| 2018 | -15.7 | -10.6 | +5.1 | -16.1 | -3.4 |
++| 2019 | 23.0 | 19.2 | -3.8 | 23.8 | 7.7 |
++| 2020 | 35.1 | 29.0 | -6.1 | 34.0 | 16.7 |
++| 2021 | 98.2 | 107.9 | +9.7 | 137.5 | 30.2 |
++| 2022 | 17.1 | 13.9 | -3.1 | 20.6 | 3.0 |
++| 2023 | 50.8 | 40.8 | -10.0 | 51.0 | 25.8 |
++| 2024 | 20.1 | 9.7 | -10.4 | 17.8 | 15.2 |
++| 2025 | -14.5 | -6.8 | +7.7 | -7.5 | 6.7 |
++| 2026 (to November) | 29.1 | 22.7 | -6.4 | 31.7 | 2.2 |
++
++The test is ahead in 4 of 9 years, then in 2 of 8.
++
++## 3. Looked at, without a pass mark
++
++| % a year after costs | Live | Test | Buying only |
++|---|---|---|---|
++| After tax too, sold at the end | 20.8 | 20.2 | 23.5 |
++| Mean of five days of review: 2010-18 / 2019-26 / all | 21.7 / 27.4 / 24.3 | 25.1 / 24.6 / 24.9 | 22.9 / 28.9 / 25.7 |
++| The 750, from November 2021 | 23.8 | 28.5 | 31.7 |
++| Midcap 150, from April 2016 | 21.9 | 22.9 | 21.0 |
++| Smallcap 250, from April 2016 | 28.9 | 24.5 | 29.2 |
++| Microcap 250, from October 2021 | 36.9 | 28.8 | 31.0 |
++| Nifty 100, from January 2010 | 12.7 | 12.1 | 12.5 |
++| Bought a year; turned over | 49; 233% | 61; 291% | |
++
++Of the five review days the test is ahead on all five in 2010-18 and on one, by 0.1, in 2019-26. The move to the close of the result's own session: 23.2 and 27.5, behind in the second stretch too. The filter within the Nifty 100 alone: 22.6 and 32.7; within the other 400 alone: 20.3 and 28.0. The stronger half dropped instead: 14.9 and 17.1. A random half drawn afresh each month is easier to beat (195 of 200 in 2019-26), for it trades for nothing. The move and the live score agree at 0.31 (1 would be the same order).
++
++**"Buying only", said openly, because it looks better than the test.** The weaker half is not bought, but a holding stays. Part 1 names it as looked at, not as the test; "dropped" was fixed there as neither bought nor kept. On the site's own day it makes 21.7 and 34.3 (27.4 over all years), worst year -16.1, and beats 999 of 1,000 random halves in 2019-26: as the test, it would have met all three lines. Against it:
++- in 2010-18 it beats only 298 of 1,000 random halves, so the move added nothing there;
++- over five review days its lead is 1.3 a year, not 2.8; in 2019-26 one of the five is behind and one level;
++- without 2021 its lead in 2019-26 is NNN a year, not 4.8;
++- it is behind the live rule on three of the five other lists;
++- these years have now been read for it, so they cannot prove it. Only months still to come can. (Its random filters, review days and other lists were counted after its first figure was seen.)
++
++## 4. Checked
++
++- The live rule gives its known 24.6% a year and a fall of 33.0% before the filter is added. The quick account of the random filters equals the site's engine at all 204 month ends, for the live rule and the test. The head figures were counted again from the lists of picks and results alone: the same.
++- **No look ahead:** of 98,870 uses none was told, or its move complete, after the rank's close. On four rank days the half was built again from what was known then: the same shares.
++- **The days are the right ones:** on the result's session 17.5 of 100 shares moved over 5% against the index in 2010-18 and 19.3 in 2019-26; on sessions two or more before, 3 to 4.
++- **Twenty days drawn at random,** ten of each stretch: all right by the announcement's own words. The ten older ones stand at BSE on the same session (one on the Saturday before). Nine of the ten newer have the company's data file on the same day or the next; New India Assurance has none.
++- Random halves trade a little more than the real one (329% turned over a year against 291%), worth about 0.1 a year: it does not change the count.
++
++## 5. Not checked
++
++- The 35 of 100 members without a result in 2010 (to October): nobody looked for them elsewhere. Without any: MCX, Abbott India, Bayer CropScience, SpiceJet; Nestlé India to October 2023, Westlife to July 2023, Hotel Leela 2011 to 2016. They keep their places.
++- Whether a result was known before NSE had it (another exchange, the press). The session before is inside the measured move.
++- Hours of 2010-18 beyond the ten days held against BSE.
++- The plan's other looks were not run: the move as a list of its own, as a fifth of the score, the change in profit (13 quarters held), both together. The 250 largest and the other 500 apart became the Nifty 100 and the other 400, which reach back to 2010.
++- Random filters for the other lists and review days. Sales at closes where a share was locked at its limit count as made, as in the live backtest.
++- The Nifty 500's closes before February 2012 are from an outside dataset.
++
++No rank on the site changes.
+diff --git a/scripts/research/earnings_momentum.py b/scripts/research/earnings_momentum.py
+index 0f90f3e2..9905b30b 100644
+--- a/scripts/research/earnings_momentum.py
++++ b/scripts/research/earnings_momentum.py
+@@ -411,7 +411,7 @@ class Quick:
+                 value *= 1 - drag
+             track.append(value)
+             if detail is not None:
+-                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held))))
++                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held)), w.copy()))
+             held, weight, filled = book, w, f
+         return np.array(track)
+ 
+diff --git a/scripts/research/earnings_momentum_checks.py b/scripts/research/earnings_momentum_checks.py
+index aebb26d7..874ef815 100644
+--- a/scripts/research/earnings_momentum_checks.py
++++ b/scripts/research/earnings_momentum_checks.py
+@@ -2,6 +2,8 @@
+ 
+     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT early     no result is used before it was told; result days against other days
+     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT years     year by year, the lead a month, the mean of five review days
++    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT turnover  do the random halves trade as often as the real one?
++    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT files     picks.csv, results_used.csv and account.csv, to count the figures again
+     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT bse       the ten older hand-checked days at BSE (ten requests, 2.5 seconds apart)
+ """
+ from __future__ import annotations
+@@ -73,6 +75,53 @@ def years(out: Path) -> None:
+         print("mean of five review days,", k, {p: round(float(np.mean([d[k][p] for d in days])), 1) for p in ("2010-18", "2019-26", "all", "worst")})
+ 
+ 
++def turnover(g: em.Ground, prices: str, out: Path) -> None:
++    q, m = em.quick(g, prices, out)
++    months = em.Months.__new__(em.Months)
++    months.rows, rng = m["rows"], np.random.default_rng(1)
++
++    def busy(drop) -> tuple[float, float, float]:
++        d: list = []
++        q.run(drop, detail=d)
++        new = np.mean([len(a - b) / len(a) for a, b in zip(drop[1:], drop, strict=False)])
++        return 1200 * sum(x[2] for x in d) / len(d), 12 * sum(x[4] for x in d) / len(d), 100 * new
++    got = [busy(months.dropped(lambda ev, mv, n, x=rng.random(len(g.events)): x[ev])) for _ in range(60)]
++    for name, x in (("the real half", busy(m["drop"])), ("60 random halves, mean", np.mean(got, axis=0))):
++        print(f"{name}: turned over {x[0]:.0f}% a year, bought {x[1]:.0f} a year, new in the dropped half each month {x[2]:.0f} of 100")
++
++
++def files(g: em.Ground, prices: str, out: Path) -> None:
++    """picks.csv: a line a share and month of each book, with its weight after the purchase. results_used.csv: a line a member and month, with the
++    result that counted, the two closes its move is measured between, and whether the share left the list. account.csv: each book's value."""
++    q, m = em.quick(g, prices, out)
++    n5, px = em.index_closes(g.days), g.px.to_numpy()
++    col = {c: j for j, c in enumerate(g.cols)}
++    picks, value = [], {}
++    for name, drop, mode in (("live", None, "both"), ("test", m["drop"], "both"), ("buying only", m["drop"], "entry")):
++        d: list = []
++        value[name] = q.curve(q.run(drop, mode, d), g.days)
++        for i, names, turn, _s, _b, w in d:
++            picks += [(name, str(em.rc.book_month(g.days[i])), g.days[i], g.days[i + 1], s, round(float(x), 8), q.ff[i + 1, q.at[s]], round(turn, 8))
++                      for s, x in zip(names, w, strict=True)]
++    pd.DataFrame(picks, columns=["book", "month", "rank_day", "bought_at_close_of", "share", "weight", "close", "month_turnover"]).to_csv(out / "picks.csv", index=False)
++    pd.DataFrame(value).rename_axis("close_of").to_csv(out / "account.csv")
++    rows = []
++    for (i, mem, ev, mv), drop in zip(m["rows"], m["drop"], strict=True):
++        for s, e, v in zip(mem, ev, mv, strict=True):
++            line = [str(em.rc.book_month(g.days[i])), g.days[i], s]
++            if e < 0:
++                rows.append([*line, *[None] * 9, False])
++                continue
++            x, p = g.events.iloc[e], px[:, col[s]]
++            a = next(k for k in range(x["r"] - em.BEFORE, -1, -1) if np.isfinite(p[k]))
++            b = next(k for k in range(x["r"] + em.AFTER, -1, -1) if np.isfinite(p[k]))
++            rows.append([*line, x["quarter"], x["at"], g.days[x["r"]], g.days[a], p[a], g.days[b], p[b], n5[b] / n5[a] - 1, v, s in drop])
++    names = ["month", "rank_day", "share", "quarter_end", "told", "result_session", "first_close_of", "first_close", "second_close_of", "second_close",
++             "index_move", "move_against_index", "dropped"]
++    pd.DataFrame(rows, columns=names).to_csv(out / "results_used.csv", index=False)
++    print("written:", *(f"{out / f} ({len((out / f).read_bytes().splitlines()) - 1:,} lines)" for f in ("picks.csv", "results_used.csv", "account.csv")), sep="\n")
++
++
+ def bse() -> None:
+     import requests
+ 
+@@ -94,6 +143,10 @@ if __name__ == "__main__":
+         early(em.Ground(ann_file, price_folder), Path(folder))
+     elif step == "years":
+         years(Path(folder))
++    elif step == "turnover":
++        turnover(em.Ground(ann_file, price_folder), price_folder, Path(folder))
++    elif step == "files":
++        files(em.Ground(ann_file, price_folder), price_folder, Path(folder))
+     elif step == "bse":
+         bse()
+     else:

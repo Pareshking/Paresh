@@ -1,3 +1,4 @@
+3674bebe S413 part: the walk's check looks up a share's own last close, and fills no day without a trade
 e01b6680 S413 part: the share series come from the one list in nse_adjusted, which no longer needs R2's library to be read
 76390cfe S413 part: the page on the rule, its risks and what was measured; the docs that state 22:30 name the early rule
 aaf5834a S413 part: a test for every risk of settling a session early, with faked clocks, files and sites
@@ -5,4 +6,3 @@ aaf5834a S413 part: a test for every risk of settling a session early, with fake
 f4150f2e S413 part: the proof that today's session has settled is carried through the walk, the catch-up and the fetch-once look
 93d0015b S413 part: the early settle rule, pure, and the script that looks at NSE and Screener (switched off)
 c2d61dae S316: the look is given the store's folder; the tests of both jobs read the working job
-c2735a5c S316, S362: a fetch already done is skipped; the results dates join the evening chain
