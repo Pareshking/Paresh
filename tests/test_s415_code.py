@@ -46,3 +46,25 @@ def test_an_industry_with_a_comma_in_its_name_stays_one_choice():
     assert got == [["Private Sector Bank", "Gems, Jewellery And Watches"], ["gems, jewellery and watches"], ["Gems", "Private Sector Bank"], ["Foo", "Private Sector Bank"], ["20"], ["", ""]]
     # the notice stands until the reader chooses: the address is kept while it does, and nothing is called missing before the list asked for has come
     assert "LATER||LOST.length?location.href" in page and "LOST=LATER?[]:st.lost" in page
+
+
+def test_a_line_of_names_under_lines_with_figures_loses_none():
+    """"TCS 10 / INFY 5 / ITC, SBIN, RELIANCE" gave three shares and an empty box; a row of a statement is still one share."""
+    page = (PAGES / "watchlist" / "page.js").read_text(encoding="utf-8")
+    at = page.index("const W=J.map((x,i)=>({...x,i,r:what(x.t)}))")
+    row = page[at:page.index("});\n  if(!add.length", at)]
+    know = "const KNOWN={ITC:'ITC',SBIN:'SBIN',RELIANCE:'RELIANCE','Reliance Industries':'RELIANCE'},what=t=>KNOWN[t]?{c:KNOWN[t]}:null,isFig=w=>/^[\\d.,]+$/.test(w),isIsin=()=>false,plain=t=>t;"
+    piece = "const out=[],take=t=>out.push(t);(()=>{const J=cells.filter(c=>!isFig(c)).map(t=>({t,n:0,star:false})),it=J;" + row + "})()"
+    got = said(piece, [{"cells": c} for c in (["ITC", "SBIN", "RELIANCE"], ["ITC", "SBIN", "Nobody"], ["RELIANCE", "Reliance Industries", "5"], ["RELIANCE", "Nobody"])], before=know)
+    assert got == [["ITC", "SBIN", "RELIANCE"], ["ITC", "SBIN", "Nobody"], ["RELIANCE"], ["RELIANCE", "Nobody"]]
+
+
+def test_what_a_browser_kept_in_another_form_does_not_stop_a_page():
+    theme = (PAGES.parent / "theme.js").read_text(encoding="utf-8")
+    kept = theme[theme.index("const keptList="):theme.index("let mine=new Set(")]
+    asked = [["mine", '["TCS",null,5]'], ["mine", "{}"], ["mine", "[1"], ["watch", '[null,{"c":"TCS"},{"d":1},5]'], ["watch", None]]
+    got = said("const out=keptList(K)", [{"K": k, "V": v} for k, v in asked], before="const store={get:()=>V};" + kept)
+    assert got == [["TCS"], None, None, [{"c": "TCS"}], None]
+    for name in ("theme.js", "pages/stock/page.js"):
+        assert "JSON.parse(store.get('mine')" not in (PAGES.parent / name).read_text(encoding="utf-8") and "JSON.parse(store.get('watch')" not in (PAGES.parent / name).read_text(encoding="utf-8")
+    assert "typeof w.q!=='string'||!w.on" in (PAGES / "screener" / "page.js").read_text(encoding="utf-8")

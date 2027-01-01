@@ -110,7 +110,7 @@ def test_a_month_of_one_day_is_called_a_day():
 
 
 def test_another_tabs_ticks_are_not_wiped():
-    at = THEME.index("let mine=new Set(")
+    at = THEME.index("const keptList=")
     heard = THEME[at:THEME.index("\n", THEME.index("addEventListener('storage'", at))]
     got = said("let hear;const KEPT={mine:'[\"ITC\"]'},store={get:k=>KEPT[k]??null},addEventListener=(t,f)=>hear=f;document.querySelectorAll=()=>[];" + heard + ";KEPT.mine='[\"ITC\",\"TCS\"]';hear({key:'mine'});mine.add('SIGMAADV');const out=[...mine];", [dict(x=0)], "")
     assert got == [["ITC", "TCS", "SIGMAADV"]]
