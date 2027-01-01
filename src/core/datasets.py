@@ -43,6 +43,8 @@ class Writer:
     perishable: bool = False        # the source keeps no history: retried every slot while behind, even after a
                                     # green run (a retry costs a minute; waiting loses the session for good)
     inputs: tuple[tuple[str, str], ...] = ()   # workflow_dispatch inputs the catch-up passes
+    evening: bool = False           # asked again once the session has settled, though its file already has the day's
+                                    # date: GitHub starts last evening's slot in the morning (S362)
 
 
 @dataclass(frozen=True)
@@ -96,7 +98,7 @@ WRITERS: dict[str, Writer] = {
     "nse_indices.yml": Writer(True),
     "fii_dii.yml": Writer(True, perishable=True),   # NSE serves only its latest FII/DII report
     "nsdl_fpi.yml": Writer(True),   # no inputs: from the month of the file's last date, not Jan 2016 (48601598341)
-    "results_calendar.yml": Writer(True),
+    "results_calendar.yml": Writer(True, evening=True),   # companies tell their dates and results in the evening
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),
     "screener_earnings.yml": Writer(True),

@@ -69,9 +69,39 @@ env:
   APP_PACK_OFF: "1"
 
 jobs:
+  # S316: is there anything left to fetch? GitHub's own slot starts hours late, after the clock's run has done the night's
+  # work, and fetched it all again (six nights of six in December). scripts/fetch_done.py says what it asks; "no" skips the
+  # job below and the run ends green. Only for runs nobody asked for, and never at the price of a night: a look that
+  # fails or cannot tell lets the job run.
+  look:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: .github/workflows/screener_catchup.yml   # the same two packages, the same cache (S225 (9))
+      - run: pip install pandas==3.1.2 pyarrow==24.0.0
+      - name: Is there anything left to fetch? (S316)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/published
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir /tmp/published --pattern screener_prices.parquet || true
+          python scripts/fetch_done.py --job daily --store /tmp/published/screener_prices.parquet \
+            --event "$GITHUB_EVENT_NAME" --attempt "$GITHUB_RUN_ATTEMPT"
+
   sync:
+    needs: look
     # A failed Screener run published nothing new, so there is nothing to re-rank.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && needs.look.outputs.run != 'no' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
