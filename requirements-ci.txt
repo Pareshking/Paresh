@@ -4,8 +4,8 @@
 # Versions are the ones CI resolved on 3 Dec 2026 (pytest, pytest-xdist) or already pinned (playwright, xlrd, ruff);
 # curl_cffi is the one nse_web uses after a refusal (S268, r28), the release the probe ran on 4 Dec.
 pytest==9.2.0
-pytest-xdist==3.8.0
-playwright==1.63.0
+pytest-xdist==3.9.0
+playwright==1.66.1
 xlrd==2.0.2
-ruff==0.17.6
-curl_cffi==0.14.0
+ruff==0.17.8
+curl_cffi==0.17.1
