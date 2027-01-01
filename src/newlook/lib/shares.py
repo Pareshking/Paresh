@@ -25,6 +25,7 @@ SIGNS = "".join(chr(i) for i in range(35, 127) if chr(i) != "\\")      # heights
 SIZES = (("N50", "Nifty 50"), ("NN50", "Next 50"), ("MID150", "Midcap 150"), ("SMALL250", "Smallcap 250"), ("MICRO250", "Microcap 250"))
 OUTSIDE = "Outside the 750"
 PLAIN = {price_to_profit.OUTSIDE: "outside owners hold a part of it, and its results do not say who gets the other income",
+         price_to_profit.WHOSE_ONCE: "outside owners hold a part of it, and its results do not say who bore its one-offs",
          price_to_profit.ODD_TAX: "an odd tax or a one-off, and its results do not say which", price_to_profit.MANY: "many new shares came within the year",
          "hardly any profit is left": "hardly any profit is left", "hardly any profit or loss": "hardly any profit is left"}
 

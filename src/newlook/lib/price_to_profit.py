@@ -3,7 +3,8 @@
 In one breath: the price of one share, over what that share earned for its owners in the last four quarters filed by the day,
 in today's shares. Without other income: the same, after taking out those quarters' other income less its tax; a bank, a
 lender, an insurer or a holding company as filed. A loss is "loss". Where a second fair way of counting differs by 1.5 times or
-more: "not clear", and why.
+more: "not clear", and why. Where the company's own filing is held as data (S398, lib/profits.py) its lines are counted: one-offs and sold
+businesses go too, companies held in part and regulators' entries stay, and who bore a large one-off is read from the outside owners' part.
 
     table(symbols, inputs)      one row per company: filed, without, why_filed, why_without, price, business_a_share, ...
     middle(rows)                the middle one of a list: a loss is the dearest, an unclear one keeps its first count
@@ -30,11 +31,13 @@ FAR = 1.5           # a second way this many times away: not clear
 USUAL = 0.25        # the usual tax on a company's profit
 BASE = pd.Timestamp("2026-09-30")   # the results file gives a profit a share in the shares of this day or later
 TOP = 35            # nobody pays more than 35 in 100 on other income: a higher rate comes from losses without relief or a one-off
+LARGE = 0.1         # a one-off over this part of the quarter's profit without it is large
 SPLIT = 0.9         # less than this was left after a part was split off: the year's profit is not this company's
 OUTSIDE = "outside owners: whose the other income is, the file does not say"
+WHOSE_ONCE = "outside owners: who bore the one-offs, the file does not say"
 ODD_TAX = "an odd tax or a one-off: the file does not say which"
 MANY = "many new shares within the year"
-WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
+WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "once_least": WHOSE_ONCE, "once_most": WHOSE_ONCE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
 
 
 @dataclass
@@ -61,6 +64,12 @@ def _due(end: pd.Timestamp) -> pd.Timestamp:
 def _two_ways(r) -> tuple[float, float, str | None, float]:
     """A quarter's business in two ways: other income taken out of the profit after its tax; or the business before tax less
     the usual tax. Then whether the quarter's tax is odd (a credit, or more than 35 in 100), and the tax on the other income."""
+    if _filed(r):
+        t = r.w_rate if r.w_before > 0 and 0 <= r.w_rate <= TOP / 100 else USUAL
+        if r.w_before > 0 and r.w_rate > TOP / 100 and _good(out := _outside(r)) and out < 0:
+            t = 0.0         # a part that loses money brings no tax back, and pays none on its own interest (Greaves's electric arm)
+        odd = "credit" if r.w_rate < 0 or (r.w_before <= 0 and r.w_rate > TOP / 100) else "high" if r.w_rate > TOP / 100 else None
+        return r.net_profit - r.w_once - r.w_other * (1 - t), r.w_usual, odd, t
     rate = r.tax_pct if r.tax_pct == r.tax_pct else 25.0
     joint = r.net_profit - (r.pbt - rate / 100 * abs(r.pbt))        # its share in companies it does not control
     joint = joint if abs(joint) > 0.02 * abs(r.pbt) + 1.5 and abs(r.pbt) > 1 else 0.0
@@ -68,6 +77,40 @@ def _two_ways(r) -> tuple[float, float, str | None, float]:
         "high" if rate > TOP or (r.pbt <= 0 and rate > 0) else None
     t = rate / 100 if r.pbt > 0 and 0 <= rate <= TOP else USUAL
     return r.net_profit - r.other_income * (1 - t), (1 - USUAL) * (r.pbt - r.other_income) + joint, odd, t
+
+
+def _filed(r) -> bool:
+    """Whether the quarter is counted from the company's own filing."""
+    return getattr(r, "w_before", None) is not None and r.w_before == r.w_before
+
+
+def _tax(r) -> tuple[float, float]:
+    """(the profit before tax, its tax in %, a credit negative): without the one-offs where the filing tells them."""
+    return (r.w_before, r.w_rate * (100 if r.w_before > 0 else -100)) if _filed(r) else (r.pbt, r.tax_pct)
+
+
+def _outside(r) -> float:
+    """The outside owners' part of a quarter's profit as filed; nan where the filing does not say (some write a nought, or the wrong sign)."""
+    return r.f_net - r.f_owners if _filed(r) and (r.f_owners != 0 or r.f_net == 0) and not r.f_owners * r.eps < 0 else np.nan
+
+
+def _borne(z: list, everything: list, g: float) -> tuple[list[float], list[float], list[float]]:
+    """The owners' part of each quarter's one-offs, which no filing prints, and the least and the most it can be. Of a large one it is read from the
+    outside owners' profit: as far as that stood off its usual amount, they bore it (Grasim's own mill: all the owners'; Greaves's electric arm:
+    half). Of a small one, and where the filings do not say: the part `g`, or all of it."""
+    outside = {r.quarter_end: v for r in everything if _good(v := _outside(r))}
+    large = {r.quarter_end for r in everything if _filed(r) and abs(r.w_once) > LARGE * abs(r.net_profit - r.w_once)}
+    calm = [v for d, v in outside.items() if d not in large]
+    rows = []
+    for r in z:
+        once = r.w_once if _filed(r) else 0.0
+        if r.quarter_end in large and r.quarter_end in outside and len(calm) >= 3:
+            low, high = sorted((0.0, once))
+            each = [once - min(max(outside[r.quarter_end] - usual, low), high) for usual in (_median(calm), min(calm), max(calm))]
+            rows.append((each[0], min(each), max(each)))
+        else:
+            rows.append((once * g, min(once * g, once), max(once * g, once)))
+    return tuple([list(v) for v in zip(*rows)])
 
 
 def _far(a: float, b: float) -> bool:
@@ -192,10 +235,16 @@ class _One:
         core, low, high, level = self._business(z, everything)
         g = 1.0 if not some else max(f, 0.5) if net > 0 and 0 < f < 1 else 0.75
 
-        def per(c, g=g) -> float:
-            return sum(k - (p - v) * g / q for k, p, v, q in zip(e, profit, c, n))
+        once = [r.w_once if _filed(r) else 0.0 for r in z]
+        borne, least, most = _borne(z, everything, g) if some else (once, once, once)
 
-        o["last"] = dict(filed=e[-1], without=e[-1] if kind else e[-1] - (profit[-1] - core[-1]) * g / n[-1], group=profit[-1], factor=factor)
+        def gone(c, g=g, borne=borne) -> list[float]:       # the owners' part of what is taken out of each quarter's profit
+            return [(p - v - w) * g + b for p, v, w, b in zip(profit, c, once, borne)]
+
+        def per(c, g=g, borne=borne) -> float:
+            return sum(k - v / q for k, v, q in zip(e, gone(c, g, borne), n))
+
+        o["last"] = dict(filed=e[-1], without=e[-1] if kind else e[-1] - gone(core)[-1] / n[-1], group=profit[-1], factor=factor)
         earned = sum(k * q for k, q in zip(e, n))
         if filed <= 0:
             o["why_filed"] = "loss"
@@ -213,8 +262,8 @@ class _One:
         c = per(core)
         o["business_a_share"] = c
         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
-                    tax_low=per(low), tax_high=per(high), usual_tax=per(level),
-                    shares=(earned - sum((p - v) * g for p, v in zip(profit, core))) / now if _good(now) else c)
+                    once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
+                    shares=(earned - sum(gone(core))) / now if _good(now) else c)
         whole = any(p.is_integer() and float(r.other_income).is_integer() for p, r in zip(profit, z))
         slack = (4 * 0.5 * (1 - USUAL) if whole else 0.03) * g / (sum(n) / 4)
         if c <= 0:
@@ -236,12 +285,14 @@ class _One:
     def _business(z: list, everything: list) -> tuple[list[float], ...]:
         """Each quarter's profit without other income, its second way when that one is as near, and the usual-tax way."""
         ways = {r.quarter_end: _two_ways(r) for r in everything}
-        rate = [r.tax_pct for r in everything if r.pbt > 0]
+        taxed = [_tax(r) for r in everything]
+        rate = [v for b, v in taxed if b > 0]
         always = len(rate) >= 6 and sum(v > TOP for v in rate) / len(rate) > 0.6       # losing parts that bring no tax back: no accident
         calm = [a for a, _, odd, _ in ways.values() if not odd]
         usual = _median(calm) if len(calm) >= 3 else None
-        total = sum(r.pbt for r in z if _good(r.pbt))
-        year = sum((r.tax_pct if _good(r.tax_pct) else 25) / 100 * abs(r.pbt) for r in z if _good(r.pbt)) / total * 100 if total > 0 else None
+        four = [(b, v) for b, v in taxed[-4:] if _good(b)]
+        total = sum(b for b, _ in four)
+        year = sum((v if _good(v) else 25) / 100 * abs(b) for b, v in four) / total * 100 if total > 0 else None
         even = year is not None and 0 <= year <= TOP                # odd quarters that even out over the year stand as they are
         rows = []
         for r in z:
@@ -267,7 +318,10 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     """The count for each symbol, as a table indexed by symbol."""
     want = list(dict.fromkeys(symbols))
     by: dict[str, list] = {}
-    for r in x.quarters[x.quarters["symbol"].isin(want)].itertuples(index=False):
+    rows = x.quarters[x.quarters["symbol"].isin(want)]
+    if "f_net" in rows:
+        rows = rows.join(profits.filing_lines(rows).add_prefix("w_"))
+    for r in rows.itertuples(index=False):
         by.setdefault(r.symbol, []).append(r)
     last_due = max(d for d in pd.date_range(x.day - pd.Timedelta(days=240), x.day, freq="QE") if _due(d) < x.day)
     rows = [_One(s, by.get(s), x, last_due).out for s in want]
