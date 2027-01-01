@@ -1,26 +1,29 @@
 # Step 23: what kind of owner each company has (S400)
 
-State of 1 January 2027, 11:10 IST: the rule, the loader, the words and the nightly step stand; **332 of about 1,900 companies are filled** (the 260 largest
-or so, and 65 that file at BSE only). The rest says "the main owners" as before. NSE's files (run 53076537566) had not come.
+State of 1 January 2027, 15:10 IST: the rule, the loader, the words, the nightly step and the file stand. **1,520 companies are
+filled, among them 1,508 of the 1,511 with a market value on our lists**, from NSE's filings of run 53076537566 (1,453 companies) and BSE's (the rest). The other three are trusts that own property, which file no promoters.
+About 1,160 pages of smaller shares have no table of owners at all; they say "We do not have who holds it", as before.
 
 ## Weak points first
 
-1. **Filled for 332 companies.** `build` has to run on all filings when they are on R2. Without it the nightly step fills 60 a night, about a month.
-2. **"Founders" is known for 49 companies only**, each by a sentence of its own report (`../S359_COMPANIES/known_owners.md`). All others led by people say "the family that
-   controls it" or "the persons who control it". A rule that read it from the company's name was built and taken out: a name does not prove who founded. Of the 100 largest,
-   these still have no sentence in their reports of 2025-26: Mahindra, Divi's, Eicher, Grasim, Hindalco, IndiGo, Motherson, Laurus Labs, Varun Beverages, Marico (Vedanta Aluminium's was not read).
-3. Two owners side by side are named (rule O18), a family only as "a family". Where the filing shows more than two with people among them, it stays "the main owners" (Manipal Hospitals).
-4. A parent or owner abroad has the name it files under, which a reader may not know (BCP Asia II Holdco VII of Aadhar Housing, Two Seas Holdings of Juniper Hotels, Behryanda of
-   Cohance). Those read in a report are in `KNOWN`.
-5. One group under several names is known by a document only (rule O18c). Cohance (two sister companies of one group), Aegis (one person behind two foreign companies), Ipca and
+1. **"Founders" stands for 66 companies only**, each by a sentence of its own (`../S359_COMPANIES/known_owners.md`). All others led by people say "the family that
+   controls it" or "the persons who control it". A rule that read it from the company's name was built and taken out: a name does not prove who founded. Of the 100
+   largest only Eicher is left: its own papers have it in a shareholder's words alone. Twelve of the new sentences come from the company's own website, not from a report.
+2. Where the filing shows more than two owners with people among them, it stays "the main owners" (Manipal Hospitals, Clean Max, Integris), unless a document tells
+   (Asahi India Glass). 16 are left so; the largest ten: Manipal Hospitals, Clean Max, Supreme Petrochem, HEG, Integris Medtech, Triveni Power, Vardhman Special Steels, Universal Cables, Ramco Systems, Saksoft.
+3. A parent or owner abroad has the name it files under, which a reader may not know (CA Magnum Holdings of Hexaware is Carlyle's, Pagac Ecstasy of Nuvama is PAG's). Those
+   read in a report are in `KNOWN`; for these two the report does not say it in one sentence.
+4. One group under several names is known by a document only (rule O18c). Cohance (two sister companies of one group), Aegis (one person behind two foreign companies), Ipca and
    Star Health say "its main owner, ..., and others with it": true, and less than could be said.
+5. Nykaa: its own page names the founder, but refused this machine; not taken.
 6. `renew` was tried against a made-up exchange only; the first real night has to be read (`nse_reference_sync`, step "What kind of owner each company has").
 7. The filings also give pledged shares; the page still says "We have no data on pledged shares". An idea for a row of its own.
 
-## Counts (332 companies, as the page says them)
+## Counts (1,520 companies, as the page says them)
 
-A family 126, a parent company 77, the Government 44, a main owner with less than half 28, several persons 24, owners side by side 10, no promoter 10, one person 6, nobody with a large part 3, a fund 1, unknown 2. Of the people's companies 49 are their founders' by a document.
-Left unknown: Manipal Hospitals, Camlin Fine Sciences.
+A family 789, a parent company 197, several persons 170, a main owner with less than half 134, the Government 84, no promoter 48, one person 36, owners side by side 31, nobody with a large part 11, a fund 4,
+unknown 16. Of the people's companies 66 are their founders' by a document. All names of parents and owners were read by eye once: one held its trustees' names
+(Ajmera) and is now a family; seven were spelled better.
 
 ## The companies checked against a document
 
@@ -50,6 +53,9 @@ Annual report 2025-26, page of the file at BSE, unless another is named. Percent
 | Max Healthcare | the family that controls it, not "founding" | report 2020-21, p. 36: "Mr. Abhay Soi is the Promoter"; p. 44: "The merger resulted in Radiant promoters taking control" |
 | Titan | the Government of Tamil Nadu and Tata Sons together | p. 7: "the Tata Group and TIDCO came together"; p. 121: TIDCO "the co-promoter" |
 | Petronet LNG | four companies together | p. 184: "Promoters' holding", four of 12.50 each |
+| Dredging Corporation | the Government of India, through four of its ports | p. 4: "in favour of a consortium comprising Visakhapatnam Port Authority" and three more; "the Major Ports are under the administrative control of Ministry of Ports" (shipmin.gov.in) |
+| United Breweries | its parent company, Heineken, and others with it | p. 137: "Ultimate holding company: Heineken N.V." |
+| Asahi India Glass | the Labroo family, AGC and Maruti Suzuki together | p. 13: "a joint venture between the Labroo family, Asahi Glass Co. Ltd. (now AGC Inc., Japan), and Maruti Udyog Limited" |
 | Adani Total Gas | the Adani Group and TotalEnergies together | p. 8: "JV with TotalEnergies" |
 | Gillette India | its parent company, Procter & Gamble | p. 28: "a subsidiary of The Procter & Gamble Company, USA", 75.00% "Indirect through its subsidiaries" |
 | Axis Bank | no one owns a large part of it | the filing of 30 September 2026: LIC 7.86, the largest other holder 6.0 |
@@ -79,4 +85,4 @@ The guard of the new look (`test_s388_newlook_frame`) found that the nightly scr
 
 ## Not done yet
 
-`build` on all filings, with the largest unknown and the joint holders looked at again; the founders' sentences of the other large companies; the documents for weak point 5.
+The documents for weak point 4, and the founders' sentences below the 100 largest.
