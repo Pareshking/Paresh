@@ -16,7 +16,7 @@ from src.core.logger import logger
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
+from src.newlook.lib import changes, limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
@@ -186,7 +186,7 @@ def one_list(y: System, index: pd.Series) -> dict:
             "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
-            "reach": p.events_note, "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
+            "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
             "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "last": last, "since": moved,
             "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
 

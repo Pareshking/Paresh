@@ -176,7 +176,7 @@ def ahead(day: pd.Timestamp, still_due: pd.DataFrame) -> tuple[dict[str, list], 
     from src.engine import results_calendar as rc
     from src.loaders.nse_bundle import dividend_amount
     out: dict[str, set] = {}
-    cal, reach = rc.load(), {"read": iso(rc.fetched_on())}
+    cal, reach = rc.load(), {"read": iso(rc.fetched_on())} | ({"old": old} if (old := changes.old_calendar(day)) else {})
     if cal is not None:
         c = cal[cal["date"] > day].sort_values(["date", "results"], ascending=[True, False]).drop_duplicates(["symbol", "date"])
         for s, d, r in c[["symbol", "date", "results"]].itertuples(index=False):
@@ -305,7 +305,7 @@ def make(site: Any, first: bool = False) -> dict:
     ranked, beside, waiting, names, tm = all_.ranked, all_.beside, all_.waiting, all_.names, lists["total_market"]
     plan, rules = plans(lists)
     coming, reach = ahead(day, changed[changed["status"] == "due"])
-    limits = price_limits.AtLimit(day, sessions)
+    limits, known_to = price_limits.AtLimit(day, sessions), changes.known_to(day)
     delivery = {s: (limits.shares.get(s) or {}).get("delivery_since") or 1 for s in shares.nse.index[shares.nse["series"].isin(listed.FOR_DELIVERY)]}       # since when, where that is known
     back = {n: o for o, n in shares.new_code.items()}           # a file by the exchange's new code, a price still by the old one
     listed_on = {back.get(s, s): d for s, d in shares.nse["first"].items()}
@@ -329,6 +329,7 @@ def make(site: Any, first: bool = False) -> dict:
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
         "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day),
-        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed()), "part": int(first),
+        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed() and known_to is not None), "part": int(first),
+        **({} if known_to in (None, day) else {"acts_to": iso(known_to)}),
     }
     return {"as_of": iso(day), "due": dashboard.calendar(day), "D": d, "_with": {"NAMES": pieces.table("names", names)}, "_each": pieces.each("watchlist", rows)}

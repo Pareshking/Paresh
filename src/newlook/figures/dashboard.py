@@ -19,7 +19,7 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib import fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
+from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -284,7 +284,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
         "jolt": past_prices.results_day(),
         "deep": since_2021(tm, market, "total_market" in lists),
-        "ages": {"quarter": bf.iso(quarter), "results_known": _announced_by(), "strong_to": None if health is None else str(health["month"].iloc[-1])}}}
+        "ages": {"quarter": bf.iso(quarter), "results_known": _announced_by(), **({"results_old": old} if (old := changes.old_calendar(day)) else {}), "strong_to": None if health is None else str(health["month"].iloc[-1])}}}
 
 
 WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "outside": "whose the other income is, the results do not say",

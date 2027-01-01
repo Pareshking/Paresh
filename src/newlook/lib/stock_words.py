@@ -388,10 +388,10 @@ def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, s
             f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
 
 
-def _next_result(told, due, today) -> str:
+def _next_result(told, due, today, asked=None) -> str:
     """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed. `due` is None where the rules
-    named a day before the company was listed."""
-    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
+    named a day before the company was listed; `asked` is the day of a calendar of meetings that is not of these days."""
+    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced{f' by {day(asked)}' if asked else ''}" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
 def _no_quarters(w: dict, f: SimpleNamespace) -> None:
@@ -489,7 +489,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     if f.later:         # it has reported since; the hole is in our file, not with the company
         w["when"][0][1] = f"{day(f.later[1], f.later[1][:4] != f.day[:4])}, the quarter to {month(f.later[0])}; we do not have its figures"
     if f.who["kind"] != "gone":
-        w["when"].append(["Next result", _next_result(nxt, f.due, f.day)])
+        w["when"].append(["Next result", _next_result(nxt, f.due, f.day, getattr(f, "asked", None))])
     for at, what in f.ahead:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
@@ -920,4 +920,5 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} sessions" if since else "A close on every session of twelve months" if not miss else "Twelve months") + (f"; {miss} session{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
-        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for")
+        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
+        (f"; splits after {day(f.splits_to, True)} are not here yet" if getattr(f, "splits_to", None) else "")
