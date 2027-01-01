@@ -260,6 +260,9 @@ class _One:
         return tuple([float(v) for v in c] for c in zip(*rows))
 
 
+COLUMNS = ("filed", "without", "why_filed", "why_without", "lender", "price", "profit_a_share", "business_a_share", "last", "quarter")     # of _One.out
+
+
 def table(symbols, x: Inputs) -> pd.DataFrame:
     """The count for each symbol, as a table indexed by symbol."""
     want = list(dict.fromkeys(symbols))
@@ -267,7 +270,8 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     for r in x.quarters[x.quarters["symbol"].isin(want)].itertuples(index=False):
         by.setdefault(r.symbol, []).append(r)
     last_due = max(d for d in pd.date_range(x.day - pd.Timedelta(days=240), x.day, freq="QE") if _due(d) < x.day)
-    return pd.DataFrame([_One(s, by.get(s), x, last_due).out for s in want]).set_index("symbol")
+    rows = [_One(s, by.get(s), x, last_due).out for s in want]
+    return pd.DataFrame(rows, columns=None if rows else ["symbol", *COLUMNS]).set_index("symbol")
 
 
 def growth_a_share(symbols, x: Inputs) -> dict[str, float]:

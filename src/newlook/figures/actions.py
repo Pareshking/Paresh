@@ -229,8 +229,11 @@ def make(site: Any) -> dict:
             continue
         try:
             lists[k] = one_list(y, market)
+            if not len(y.book):
+                lists[k].update(bf.emptied(y, market))
+                continue
             begun = bf.live_start(y)[0]
-            lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep) if len(y.book) else None
+            lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None

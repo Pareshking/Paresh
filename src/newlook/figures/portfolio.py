@@ -218,8 +218,8 @@ def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Se
     rows = record.months(y, index, mom, n500)
     px = record.frame(y)
     fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
-    w = bf.periods(y)[-1][1]
-    seen = y.assessed.set_index("Symbol")
+    w = pd.Series(dtype=float) if y.emptied else bf.periods(y)[-1][1]
+    seen = y.assessed.set_index("Symbol") if len(w) else pd.DataFrame()
     held = []
     for s in w.index:
         a, b = float(px[:fill][s].iloc[-1]), float(px[s].iloc[-1])
@@ -230,10 +230,10 @@ def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Se
                      "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
-    could = [min(c.values()) for c in carry if len(c) == len(now)]
+    could = [min(c.values()) for c in carry if c and len(c) == len(now)]
     return {"index": title, "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
-            "fill": iso(fill), "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
+            "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100)}
 
@@ -277,7 +277,7 @@ def make(site: Any) -> dict:
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):
-        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True}}
+        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, market)}}
 
     # the record: worked out, then live
     start, first = bf.live_start(tm)[0], record.begun(tm)
@@ -374,7 +374,7 @@ def make(site: Any) -> dict:
     out["young"] = {}
     for k, (code, title) in YOUNG.items():
         y = read[k]
-        fits = y is not None and y.as_of == day and len(y.book) and y.record.get("live_meta")
+        fits = y is not None and y.as_of == day and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
         out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k]) if fits else None

@@ -30,6 +30,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
 const phone=matchMedia('(max-width:47.99em)');
+/* a list that holds no share at all, as at the end of October 2008: e is emptied() of src/newlook/lib/book_figures.py. The same words on Dashboard, Actions and Portfolio */
+const INCASH=e=>`At the close of ${longDay(e.day)} its last ${e.sold===1?'share was':num(e.sold)+' shares were'} sold: each was past a line of the rule, and no share passed both filters. All its money is cash, on paper. Since ${longDay(e.since)} it ${Math.abs(e.a)<.05?'made nothing':(e.a<0?'lost ':'gained ')+un(e.a)}${e.b==null?'':`; the market ${Math.abs(e.b)<.05?'stood still':(e.b<0?'lost ':'gained ')+un(e.b)}`}.`;
 /* two forms of a line that changes with a question stand in one place, one of them unseen: nothing below them moves */
 const turns=(host,a,on)=>{host.innerHTML=a.map((t,i)=>`<div${i===on?'':' class="off" aria-hidden="true"'}>${t}</div>`).join('')};
 const sure=(k,t)=>put(k,t?`<b>How sure?</b> ${t}`:'');

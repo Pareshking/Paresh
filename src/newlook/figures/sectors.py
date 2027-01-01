@@ -250,7 +250,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                 g[lv][name]["yl"] = ic.line(line.to_numpy())
     out["ix"] = sector_indices(ix, year, {m: mf.on_or_before(close.index, d) for m, d in ago.items()}, ixday)
     alike = 1 + filled.loc[year, who].pct_change(fill_method=None).iloc[1:].mean(axis=1)
-    out["equal"] = [number((alike.prod() - 1) * 100, 4), number((level.iloc[-1] / level.iloc[0] - 1) * 100, 4)] if pd.notna(level.iloc[-1]) else None
+    shut = min(day, close[MARKET].last_valid_index())          # both to the same day, when the index's own close has not come
+    out["equal"] = [number((alike[:shut].prod() - 1) * 100, 4), number((level[:shut].iloc[-1] / level.iloc[0] - 1) * 100, 4)] if pd.notna(level.iloc[-1]) else None
 
     # what the companies earned: since the record of the market, and over a year
     q = profits.read()

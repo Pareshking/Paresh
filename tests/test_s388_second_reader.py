@@ -45,7 +45,7 @@ console.log(JSON.stringify(CASES.map(c=>new Function('matchMedia','document','CA
 def test_none_one_and_all_that_rose_or_fell():
     got = said(cut("portfolio", "const UPDN=", "\n") + "\nconst out=UPDN(u,d,n);",
                [dict(u=0, d=0, n=20), dict(u=20, d=0, n=20), dict(u=0, d=20, n=20), dict(u=19, d=1, n=20), dict(u=0, d=3, n=4), dict(u=1, d=0, n=1)])
-    assert got == ["None has moved", "All 20 have risen", "All 20 have fallen", "19 have risen and 1 has fallen", "none has risen and 3 have fallen", "It has risen"]
+    assert got == ["None has moved", "All 20 have risen", "All 20 have fallen", "19 have risen and 1 has fallen", "none has risen, 3 have fallen and 1 stands where it was", "It has risen"]
 
 
 def test_a_count_of_nothing_is_none_on_every_page():
