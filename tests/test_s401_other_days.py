@@ -109,3 +109,25 @@ def test_the_random_lists_say_to_which_day_they_were_counted():
     stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
         "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 lists", "Since 30 Sep 2026, live: beat about 7 in 10 lists"]
+
+
+# ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
+
+def test_the_first_session_of_a_year_can_be_a_fall():
+    """Indices said "-1.0% in the year, 0.0% deepest fall" on 1 January 2027; Market said -1.0% for the same."""
+    from src.newlook.lib import index_counts, index_past
+    s = pd.Series([100.0, 110, 99, 121, 119.79], index=pd.to_datetime(["2025-12-31", "2026-03-02", "2026-06-01", "2026-12-31", "2027-01-01"]))
+    years = index_counts.size_years(s.to_frame("nifty_500"), (("Nifty 500", "nifty_500"),), s.index[-1], 2026)["Nifty 500"]
+    assert [[round(v, 1) for v in y] for y in years.values()] == [[21.0, -10.0], [-1.0, -1.0]]
+    assert [[y, a, b] for y, a, b in index_past.by_year(s, 2026)["rows"]] == [[2026, -10.0, 21.0], [2027, -1.0, -1.0]]
+
+
+def test_on_a_weekend_the_closes_of_friday_are_not_todays():
+    """Saturday 2 January 2027, the evening the pages go live: "Today 45 of the 750 shares are at a one-year low", "If it were decided today"."""
+    hours = ["2027-01-01T20:15", "2027-01-02T05:59", "2027-01-02T06:00", "2027-01-02T20:15", "2027-01-03T12:00", "2027-01-04T10:00", "2027-01-01T00:10"]
+    assert said("const out=NIGHTOF('2027-01-01',now);", [dict(now=h) for h in hours]) == [True, True, False, False, False, False, False]
+    dash, folio = [(PAGES / p / "page.js").read_text(encoding="utf-8") for p in ("dashboard", "portfolio")]
+    assert "v.old=v.late||!NIGHTOF(v.asOf,v.now)" in dash and "usual(v,on)" in dash and "const on=v.old?longDay(v.asOf):null;" in dash
+    day = "const DAYEND=" + cut("portfolio", "const DAYEND=", ";\n").split("=", 1)[1] + ";const out=DAYEND.replace(/\\u00a0/g,' ');"
+    assert said("const NIGHTOF=()=>same;" + day, [dict(END="2027-01-29", same=True), dict(END="2027-01-29", same=False)]) == ["today’s close", "the close of 29 January"]
+    assert not re.search(r"bought at today’s close|kept at today’s close|The check of today", folio)

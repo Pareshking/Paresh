@@ -2,8 +2,8 @@
    evening after, what was traded. The plan and the orders are those of the site's own plan (src/newlook/figures/actions.py); every sentence is made
    from the figures and has a form for none, one and many. */
 const F=FIGURES.F,NOW=F.as_of,RULE=F.rules;
-/* "tonight" is the evening of the newest closes, until six the next morning, Indian time; afterwards the day is named */
-const EVE=new Date(Date.now()-18e5).toISOString().slice(0,10)===NOW;
+/* "tonight", or the day's name */
+const EVE=NIGHTOF(NOW);
 /* a number that stands for its shares: "none left", never "no left" */
 const nn=n=>n?num(n):'none';
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),ago=v=>v==null?'did not pass':nth(v),many=(n,one,more=one+'s')=>`${cap(num(n))} ${n===1?one:more}`;
