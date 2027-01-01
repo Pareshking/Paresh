@@ -638,8 +638,10 @@ def test_sectors_says_the_exchange_keeps_no_index_only_when_it_has_its_list():
 
 def test_indices_counts_no_record_without_the_day_of_the_markets_top():
     from tests.test_s388_second_reader import cut, said
-    of = cut("indices", "{if(!B0){put('records'", "const k=REC") + "}"
-    assert said(f"(()=>{of})();const out=T_.records||''", [{"B0": None}, {"B0": "2024-09-26"}], PUT) == ["Which indices have set a record since the market’s top is not here yet.", ""]
+    of = cut("indices", "{const k=REC.filter(", "},\n") + "}"
+    rest = {"REC": [{"k": "m", "rec": "2024-09-27", "c": 1.0}], "BY": {}, "MKT": "m"}
+    told = said(f"(()=>{of})();const out=T_.records", [{"B0": None, **rest}, {"B0": "2024-09-26", **rest}], PUT)
+    assert told[0] == "Which indices have set a record since the market’s top is not here yet." and told[1].startswith("All of 1 indices have set a record since the market’s top of 26 September 2024")
 
 
 def test_sectors_stands_when_the_list_cannot_be_made(files, monkeypatch, caplog):

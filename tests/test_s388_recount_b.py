@@ -124,7 +124,7 @@ def test_the_guide_and_data_count_the_same_young_shares(monkeypatch):
     long.loc[:"2026-04-17", "TIMEX"] = np.nan
     monkeypatch.setattr(nse_long, "load_columns", lambda codes, start=None: long)
     assert past_prices.under_a_year(past_prices.daily(own, [], "2019-01-01")[0], d[-1]) == 2
-    assert all("past_prices.under_a_year(" in inspect.getsource(page.make) for page in (guide, data))
+    assert all("past_prices.under_a_year(" in inspect.getsource(page) for page in (guide, data))
 
     fold = cut("guide", "['new','Why is my new share", "\n").rstrip(",")
     new = said("const say=(...p)=>p.join(' '),inr=v=>String(v);const out=" + fold, [dict(D={"young": 20}, N=750, RU={"minrank": 63, "minhigh": 126}, C=[], short=19)])[0][3]
