@@ -317,6 +317,7 @@ def make(site: Any, first: bool = False) -> dict:
     d = {
         "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]), "emptied": tm.emptied,
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
+        "young": past_prices.under_a_year(past_prices.daily(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], [], "2019-01-01")[0], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
         "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,

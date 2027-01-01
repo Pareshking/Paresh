@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.engine.breadth import ema_warmup
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
 
@@ -68,6 +69,21 @@ def share_of(above: pd.DataFrame, can: pd.DataFrame, members: pd.DataFrame) -> p
     a, c = above.reindex(index=days, columns=cols).to_numpy(bool) & m, can.reindex(index=days, columns=cols).to_numpy(bool) & m
     n, of = c.sum(axis=1), m.sum(axis=1)
     return pd.Series(np.where(n * 2 >= np.maximum(of, 1), a.sum(axis=1) / np.maximum(n, 1) * 100, np.nan), index=days).dropna()
+
+
+def unrounded(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame) -> pd.DataFrame:
+    """breadth_history.csv with its shares above the two averages as they were before the file cut them to two decimals: 345 of 742 stands there as
+    46.50, and the page would round that to 47. How many members were read on a day comes from the closes, how many of them stood above from the
+    file's figure; where the two do not give that figure again, it stays."""
+    seen = prices.notna()
+    have, inside, out = seen.cumsum(), members.to_numpy(bool), file.copy()
+    for span in (200, 50):
+        can = (seen & (have >= ema_warmup(span))).reindex(index=members.index, columns=members.columns, fill_value=False).to_numpy(bool)
+        of = pd.Series((can & inside).sum(axis=1), index=members.index, dtype=float).reindex(file.index)
+        held = file[f"above_{span}"]
+        again = (held * of / 100).round() / of * 100
+        out[f"above_{span}"] = again.where((again - held).abs() < .0051, held)
+    return out
 
 
 def spells(share: pd.Series, below: float, back: float) -> dict:

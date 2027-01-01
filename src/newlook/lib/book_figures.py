@@ -15,6 +15,7 @@ from src.engine.extra_universe import SYSTEM_NANO
 from src.engine.membership import members_on
 from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
+from src.loaders import index_weights
 from src.newlook.lib import names
 from src.newlook.lib.systems import System
 from src.newlook.lib.yardstick import MARKET_NAME, Yardstick
@@ -297,10 +298,22 @@ def steps(y: System) -> dict | None:
 
 # ── sizes and sectors ─────────────────────────────────────────────────────────
 
+def weighed(day: pd.Timestamp) -> tuple[pd.Timestamp, float, float] | None:
+    """(the month's end, the Nifty 50's part of the Nifty Total Market in percent, the 250 micro companies') by the index company's own sheets: they
+    settle these two, the second as what the Nifty 500 leaves. None when there is no sheet, or when the weights have changed since: they do
+    after the last close of a quarter, and the sheet of that day has the new ones."""
+    fifty, most = (index_weights.part(k, MARKET, day) for k in ("nifty_50", "nifty_500"))
+    if not fifty or not most or fifty[0] != most[0] or (fifty[0] + pd.Timedelta(days=7)).to_period("Q") < pd.Timestamp(day).to_period("Q"):
+        return None
+    return fifty[0], fifty[1], 100 - most[1]
+
+
 def market_money(closes: pd.DataFrame) -> dict[str, float] | None:
     """{size: its part of the Nifty Total Market in percent}, from NSE's own index levels. Between two quarter-ends the index is
     so many units of each of its five parts, so the units come out of the levels alone. A quarter younger than 15 sessions reads
-    the one before, moved by the parts' own levels. None when the levels do not add up to the index."""
+    the one before, moved by the parts' own levels. None when the levels do not add up to the index.
+    Where the index company's sheet settles a part (`weighed`), that is taken, carried on with the part's move beside the index since; the three
+    between share what is left as the levels say. On 31 December 2026 the levels still made the Nifty 50 54.7, the new weights 54.4."""
     keys = [k for _, k in SIZES]
     if not {MARKET, *keys} <= set(closes.columns):
         return None
@@ -317,7 +330,13 @@ def market_money(closes: pd.DataFrame) -> dict[str, float] | None:
     if np.abs(of[keys].values @ units / of[MARKET].values - 1).max() > 1e-4 or (units < 0).any():
         return None
     part = units * lv[keys].values[-1]
-    return dict(zip((n for n, _ in SIZES), part / part.sum() * 100))
+    part = part / part.sum() * 100
+    sheet = weighed(lv.index[-1])
+    if sheet and len(then := lv[:sheet[0]]):
+        moved = lv.iloc[-1] / then.iloc[-1]
+        first, last = (v * moved[k] / moved[MARKET] for v, k in zip(sheet[1:], (keys[0], keys[-1])))
+        part = [first, *(part[1:-1] / part[1:-1].sum() * (100 - first - last)), last]
+    return dict(zip((n for n, _ in SIZES), part))
 
 
 def whole_numbers(parts: dict[str, float]) -> dict[str, int]:
