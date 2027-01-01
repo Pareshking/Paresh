@@ -33,6 +33,12 @@ const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
 const phone=matchMedia('(max-width:47.99em)');
 /* a list that holds no share at all, as at the end of October 2008: e is emptied() of src/newlook/lib/book_figures.py. The same words on Dashboard, Actions and Portfolio */
+/* closes that are overdue: a trading day's are due by nine the next morning, Indian time. '' while they are in time, else the Dashboard's own warning. dates: [the check,
+   the close it buys at], the next one first; shut: the holidays; busy: newer figures are on their way */
+const NOWIN=()=>new Date(Date.now()+198e5).toISOString().slice(0,16),isPast=(d,now=NOWIN())=>now>=d+'T15:30';
+const overdue=(last,dates,shut,busy,now=NOWIN())=>{const to=+dt(now)-(now.slice(11)>='09:00'?1:2)*864e5,off=new Set(shut);let late=false;
+  for(let t=+dt(last)+864e5;t<=to;t+=864e5)if(new Date(t).getUTCDay()%6&&!off.has(iso(new Date(t))))late=true;if(busy||!late)return'';
+  const[W,B]=dates.find(s=>s[1]>last)||[];return`<b>Everything below is from ${day(last,{wd:1})}.</b> ${B&&isPast(B,now)?`A new list was due to be bought on ${day(B,{wd:1})}; this is still the old one.`:B===now.slice(0,10)?'A new list is due to be bought at today\u2019s close. We cannot show it until the prices arrive.':W&&isPast(W,now)?`The next check was due at the close of ${day(W,{wd:1})}. We cannot show it until the prices arrive.`:'We cannot say what has happened since.'}`};
 const INCASH=e=>`At the close of ${longDay(e.day)} its last ${e.sold===1?'share was':num(e.sold)+' shares were'} sold: each was past a line of the rule, and no share passed both filters. All its money is cash, on paper. Since ${longDay(e.since)} it ${Math.abs(e.a)<.05?'made nothing':(e.a<0?'lost ':'gained ')+un(e.a)}${e.b==null?'':`; the market ${Math.abs(e.b)<.05?'stood still':(e.b<0?'lost ':'gained ')+un(e.b)}`}.`;
 /* two forms of a line that changes with a question stand in one place, one of them unseen: nothing below them moves */
 const turns=(host,a,on)=>{host.innerHTML=a.map((t,i)=>`<div${i===on?'':' class="off" aria-hidden="true"'}>${t}</div>`).join('')};
