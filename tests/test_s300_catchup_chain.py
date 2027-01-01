@@ -46,8 +46,13 @@ def _chains():
 FAIL_AFTER = {"Fail when a change to a stored or frozen figure was refused"}
 
 
+def _jobs(d):
+    """The jobs that do the work; `look` only asks whether there is any (S316)."""
+    return [j for name, j in d["jobs"].items() if name != "look"]
+
+
 def _step(d):
-    steps = next(iter(d["jobs"].values()))["steps"]
+    steps = _jobs(d)[0]["steps"]
     return [s for s in steps if s.get("name") not in FAIL_AFTER][-1]
 
 
@@ -56,7 +61,7 @@ def test_every_writer_starts_exactly_what_chains_on_it():
     assert {"screener_sync.yml", "daily_sync.yml", "nse_indices.yml", "fii_dii.yml"} <= set(chains)
     for writer, succ in chains.items():
         d = wfs[writer]
-        assert len(d["jobs"]) == 1, writer
+        assert len(_jobs(d)) == 1, writer
         assert d["permissions"]["actions"] == "write", writer
         last = _step(d)
         assert last["name"] == STEP, writer
