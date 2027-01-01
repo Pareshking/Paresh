@@ -622,7 +622,15 @@ def highs_note(row) -> str:
         return text + f" The all-time high is the same close, {formats.price(ath)}."
     d = pd.to_datetime(str(row.get("ATH Date") or "")[:10], errors="coerce")
     return text + (f" The all-time closing high is {formats.price(ath)}"
-                   + (f", on {formats.date(d)}." if pd.notna(d) else "."))
+                   + (f", on {formats.date(d)}" if pd.notna(d) else "") + high_doubt(row) + ".")
+
+
+def high_doubt(row) -> str:
+    """Why the all-time high is not certain, as the one count says it (closes_beside.carried, S368); empty when it is."""
+    why = str(row.get("ATH Source") or "").partition(":")[2]
+    if why == "step":
+        return ", by our own measure of a demerger, rights issue or large payout since"
+    return f"; our closes begin in {pd.Timestamp(why):%B %Y}, and it may have stood higher before" if why else ""
 
 
 # ── 3. Returns and falls ─────────────────────────────────────────────────────
@@ -969,7 +977,9 @@ def data_checks(row, as_of: pd.Timestamp, actions: list[Action] | None,
     elif not actions:
         items.append((True, f"No split, bonus, rights issue or demerger in NSE’s lists{since}"))
     src = str(row.get("ATH Source") or "")
-    items.append((src == "snapshot", "All-time closing high over the full price history we hold, its weekly years filled with NSE’s daily closes"
+    items.append((src == "snapshot" or src.startswith("counted"), "All-time closing high over every close we hold since 1997, NSE’s and BSE’s" + high_doubt(row)
+                  if src.startswith("counted")
+                  else "All-time closing high over the full price history we hold, its weekly years filled with NSE’s daily closes"
                   if src == "snapshot"
                   else "High from a two-year window, not all-time"))
     return DataChecks(items, list(actions or []), since)

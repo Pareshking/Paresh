@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The last closes of the shares NSE's long file here leaves out, and the highest close ever of those it holds (S389, rows 15 and 16).
+"""The last closes of the shares NSE's long file here leaves out, and the highest close ever of every ranked share (S389, rows 15 and 16; S368).
 
     python scripts/build_closes_beside.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet [--bse bse/bse_daily.parquet]
 
 In the job "NSE long price file", from the raw rows and the tables that build has just read; nothing is downloaded but the closes before 2010 (7 MB, once a
 week). data/closes_beside.csv every night; data/highest_close.json when the one held is WEEK days old. What the two hold and who reads them:
-src/loaders/closes_beside.py. No price of the site is touched, nor data/nse_all_time_highs.csv, which today's site shows (S368 decides about that one).
+src/loaders/closes_beside.py. No price of the site is touched, nor data/nse_all_time_highs.csv, which the pages fall back to without the weekly file.
 """
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ DAYS, WEEK = 8, 6
 NSE = ROOT / "data" / "reference" / "nse" / "equity_l.csv"
 MISSED = ROOT / "nse_index_rebuild" / "live_price_corrections.csv"
 OTHER_HIGHS = ROOT / "data" / "nse_all_time_highs.csv"
+# The highs this count does not reach, counted once to 31 December 2026 (S368): how and from what, in the docs/archive file named in S368's row of TODO.
+KNOWN = ROOT / "nse_index_rebuild" / "highs_to_2026.csv"
 # NSE's own closes of November 1994 to July 1997 (nse_early_raw.parquet on the release, read once on 31 December 2026 for 256 shares) are higher than any since.
 BEFORE = ("NOCIL",)
 LEAST = {"lately": 800, "highest": 1_100}       # fewer shares than this is a fault in what was read, not news
@@ -38,7 +40,7 @@ def read_pack(path: Path, since=None) -> pd.DataFrame:
     """NSE's rows of ordinary shares: date, symbol, close; a share in two series on one day by the first of PRICE_SERIES."""
     when = [("date", ">=", pd.Timestamp(since))] if since is not None else None
     d = pd.read_parquet(path, columns=["date", "mkt", "series", "symbol", "close"], filters=when)
-    d = d[d["mkt"].eq("N") & d["series"].isin(PRICE_SERIES)]
+    d = d[d["mkt"].isin(("N", "G")) & d["series"].isin(PRICE_SERIES)]         # "G": shares under watch or in a call auction, whose closes the long file has too
     d["date"], d["at"] = pd.to_datetime(d["date"]), d["series"].map({s: i for i, s in enumerate(PRICE_SERIES)})
     return d.sort_values("at", kind="stable").drop_duplicates(["date", "symbol"])[["date", "symbol", "close"]]
 
@@ -80,12 +82,14 @@ def highest(pack: Path, long: pd.DataFrame, bse: Path | None, early: pd.DataFram
     printed = rows.drop_duplicates(["date", "symbol"]).pivot(index="date", columns="symbol", values="close").astype("float64")
     e = listed()
     highs = pd.to_numeric(pd.read_csv(OTHER_HIGHS).set_index("Symbol")["ATH"], errors="coerce")
-    return hc.counted(close, printed, pd.read_csv(MISSED, parse_dates=["ex_date"]), e["first"][e.index.isin(long.columns)], first_on_bse(bse, e["isin"]), highs, BEFORE)
+    found = hc.counted(close, printed, pd.read_csv(MISSED, parse_dates=["ex_date"]), e["first"][e.index.isin(long.columns)], first_on_bse(bse, e["isin"]), highs, BEFORE)
+    known = pd.read_csv(KNOWN, index_col="symbol", parse_dates=["day", "since", "to"])
+    return hc.with_known(found, known, close)
 
 
 def write_highest(table: pd.DataFrame, to: pd.Timestamp, path: Path) -> None:
     day = lambda d: f"{d:%Y-%m-%d}"     # noqa: E731
-    lines = ",\n".join(f"{json.dumps(s)}:{json.dumps([r.high, day(r.day), day(r.since), int(r.whole), int(r.sure), r.last], separators=(',', ':'))}" for s, r in zip(table.index, table.itertuples()))
+    lines = ",\n".join(f"{json.dumps(s)}:{json.dumps([r.high, day(r.day), day(r.since), int(r.whole), int(r.sure), r.last, *([day(r.to)] if pd.notna(getattr(r, "to", None)) else [])], separators=(',', ':'))}" for s, r in zip(table.index, table.itertuples()))
     path.write_text(f'{{"to":"{day(to)}",\n"shares":{{\n{lines}\n}}}}\n', encoding="utf-8")
 
 
