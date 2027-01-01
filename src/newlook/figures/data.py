@@ -16,6 +16,7 @@ from src.core import datasets, disk_memo
 from src.core.config import INDICES_LOCAL
 from src.core.logger import logger
 from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, past_prices, pieces, price_to_profit, profits, version
+from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.everybody import ORDER
 from src.newlook.lib.kept import Kept
@@ -207,17 +208,27 @@ def of_the_history(still: set[str]) -> dict:
         all_ = nse_long.load_columns([c for c in pq.read_schema(path).names if c != "date" and not c.startswith("__")])
         if all_ is None or all_.empty:
             return {}
-        h500 = index_history("nifty_500")
+        h500 = index_history("nifty_500") or {}
         mine = all_[[c for c in all_.columns if c in ever_members(h500)]]["2009-12-01":]
-        now = members_on(h500, all_.index[-1], canonical=True) or set()
+        now = (members_on(h500, all_.index[-1], canonical=True) if h500 else None) or set()
         ended = data_checks.stopped(all_, still)
         then = all_["2009-12-01":"2010-01-04"]
         there = set(then.columns[then.tail(1).notna().iloc[0]]) if len(then) else set()
         return {"first": iso(all_.index[0]), "gone": len(ended), "failed": int((ended < FAILED).sum()), "bought": [s for s in ("HDFC", "MINDTREE") if ended.get(s, 0) > .5], "in_2010": len(there), "in_2010_on": iso(then.index[-1]) if len(then) else None,
-                "of_today_in_2010": len(now & there), "members": len(now), "lines": data_checks.then_and_now(mine, member_mask(h500, mine.index, mine.columns), now)}
+                "of_today_in_2010": len(now & there), "members": len(now), "lines": data_checks.then_and_now(mine, member_mask(h500, mine.index, mine.columns), now) if now else None}
     key = disk_memo.digest("data_history", version.long_file(), version.stamp(version.held("membership_history.json")),
                            version.stamp(version.held("reference/nse/equity_l.csv")), disk_memo.code_fingerprint())
     return disk_memo.get("newlook_data_history", key, count, slot="history")
+
+
+def steps_marked(path: str) -> list[dict] | None:
+    """The steps our own rule marked as possible splits; None when its list cannot be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return list((json.load(f).get("events") or {}).values())
+    except (OSError, ValueError, AttributeError) as exc:
+        logger.warning("New look: the list of the steps our rule took out not read (%s).", type(exc).__name__)
+        return None
 
 
 def recounted(y) -> dict | None:
@@ -263,7 +274,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     from src.engine.action_checks import load_announced
     from src.engine.rebalance_calendar import next_rebalance
     from src.engine.systems import membership_for
-    from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, price_limits
+    from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, nse_prices, price_limits
     from src.newlook.figures import watchlist
     from src.loaders.nse_calendar import not_a_session
 
@@ -294,8 +305,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
 
     # the exchange's own file beside our closes, the highs and the year behind the places
     cmp_ = pd.to_numeric(ranking.set_index("Symbol")["CMP"], errors="coerce")
-    events = list(json.loads(open(app_pack.resolve(LOG_PATH), encoding="utf-8").read()).get("events", {}).values())     # noqa: SIM115
-    exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events), *(shares.today(e["symbol"]) or "" for e in events), OLD_DAY[0]])
+    events = steps_marked(app_pack.resolve(LOG_PATH))
+    exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events or ()), *(shares.today(e["symbol"]) or "" for e in events or ()), OLD_DAY[0]])
     exchange = pd.DataFrame(index=sessions[:0]) if exchange is None else exchange[:day].astype(float)
     beside_it = closes_beside.lately(day).reindex(columns=list(group)).dropna(axis=1, how="all")         # NSE's closes of the last days of the shares that file leaves out
     since_1997 = closes_beside.highest(day)
@@ -328,6 +339,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     strip = strips(ours, theirs, days, sessions[sessions >= ours.index[0]])
 
     pays, reach = paid.payments(day, lambda s: shares.today(s) or s)
+    if nse_prices.load() is None:
+        pays, reach = pays[:0], None            # NSE's list of the last weeks is not twelve months
     by, none = dict(iter(changed.groupby("code"))), changed.iloc[:0]
     exchanges_code = shares.new_code
     paid_of = {s: paid.year(s, g, all_.ranked[s], by.get(s, none), printed.get(s, printed.get(exchanges_code.get(s, ""))), day, s in two)
@@ -357,11 +370,11 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     except (OSError, ValueError):
         looked = None
     since_1000 = (membership_for(lists["nifty_1000"].system) or {}).get("baseline", {}).get("date") if lists["nifty_1000"] is not None else None
-    today = {e["symbol"]: shares.today(e["symbol"]) or e["symbol"] for e in events} | {t["typed"]: t["into"][0] for t in all_.names["two"]}
+    today = {e["symbol"]: shares.today(e["symbol"]) or e["symbol"] for e in events or ()} | {t["typed"]: t["into"][0] for t in all_.names["two"]}
     d |= {
         "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], last_day.to_frame(day).T if len(last_day) else exchange, day),
         "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group), "checked": str(log.get("checked") or "")[:10] or None,
-        "events": data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "since97": int(since_1997 is not None), "examples": examples(days, ranking, all_.names["two"], day),
+        "events": None if events is None else data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "since97": int(since_1997 is not None), "examples": examples(days, ranking, all_.names["two"], day),
         "faults": {"div": sorted(counted, key=lambda c: group[c[0]]), "high": list(high), "tally": tally, "two": list(two),
                    "apart": [round(min(apart_by)), round(max(apart_by))] if two else None}, "held": [s for s in ranking["Symbol"] if s in held],
         "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "older": [*OLD_DAY, data_checks.still_a_fall(exchange, *OLD_DAY)],
@@ -370,10 +383,10 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
                 "one": next(([s, *paid_of[s][:3]] for s in ("ITC", *ranking["Symbol"]) if s in paid_of and paid_of[s][1] is not None), None)},
         "ages": {"looked": None if looked is None else str(looked)[:10], "quarter": iso(quarter), "results": int(q[(q["quarter_end"] == quarter) & q["symbol"].isin(tm.ranking["Symbol"])]["symbol"].nunique()),
                  "base": iso(price_to_profit.BASE)},
-        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm), "codes": shares.code_changes,
-        "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
-                  "market": iso(all_.index.index[0]), "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
-                  "m500": index_history("nifty_500").get("baseline", {}).get("date")},
+        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm) if past_prices.trades_as_recorded(membership_for(tm.system)) else None, "codes": shares.code_changes,
+        "began": {**({"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day)} if len(exchange) else {"later": None, "year": None}), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
+                  "market": iso(all_.index.index[0]) if len(all_.index) and all_.index.index[0] < mf.SINCE else None, "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
+                  "m500": (index_history("nifty_500") or {}).get("baseline", {}).get("date")},
         "stuck": stuck, "check_day": [iso(x) for x in next_rebalance(day)],
     }
     return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)},

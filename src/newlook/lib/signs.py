@@ -65,6 +65,8 @@ def passing(prices: pd.DataFrame, membership: dict, day: pd.Timestamp) -> dict[p
 def counted(prices: pd.DataFrame, membership: dict, day: pd.Timestamp) -> dict[pd.Timestamp, float]:
     from src.engine.index_universe import ever_members
     from src.engine.momentum_health import qualified_on
+    if not membership:
+        return {}                   # who was in the index is not known: nothing passes, and nothing fails
     px = prices[day - pd.DateOffset(months=27):day]
     px = px[[c for c in px.columns if c in ever_members(membership)]].dropna(axis=1, how="all").astype("float64")
     days = [di.on_or_before(px.index, d) for d in di.trail_dates(day).values()]
