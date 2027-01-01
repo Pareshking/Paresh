@@ -212,6 +212,7 @@ def test_a_missing_file_costs_its_own_part_and_says_so(tmp_path, monkeypatch, na
     told: list[str] = []
     monkeypatch.setattr(price_to_profit.logger, "warning", lambda text, *a: told.append(text % a))
     x = price_to_profit.site_inputs(DAY, prices, None, tmp_path)
+    told = [m for m in told if m.startswith("New look:")]        # a machine without R2 also says how old its closes are
     assert len(told) == 1 and name in told[0]
     t = price_to_profit.table(["AAA"], x).loc["AAA"]
     if name.endswith("actions.parquet"):        # which profit a share is of another number of shares is not known: no times at all, rather than some wrong ones
@@ -239,3 +240,30 @@ def test_two_quarters_in_a_row_with_one_number_of_shares_have_it():
     assert over[-2:] == pytest.approx([44 / 18.33, 27 / 11.88])
     assert price_to_profit.business_a_share(0.0, 44.0, 38.4, 30.7) == pytest.approx(38.4 / 30.7)        # 0.00 beside 44 crore is a gap in the file
     assert price_to_profit.business_a_share(0.0, 1.0, -33.75, 288.0) == pytest.approx(-34.75 / 288)
+
+
+def test_without_the_list_of_splits_no_page_says_there_was_none():
+    assert said(taken=None)["checks"].endswith("; the list of splits is not here") and said(taken="")["checks"].endswith("; no split or new shares to adjust for")
+
+
+def test_without_the_exchanges_list_of_shares_the_screener_can_count_it(tmp_path, monkeypatch):
+    """Its index had no letters, and the Screener stopped at the count of the listed."""
+    from src.newlook.lib import listed
+    monkeypatch.setattr(listed, "NSE", tmp_path)
+    nse = listed.Listed.nse.func(NS())
+    assert len(nse) == 0 and nse.index.str.contains("-RE").sum() == 0
+
+
+def _year(net, x, eps, ex):
+    days = ("2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31")
+    return stock.years_of([{"e": e, "sales": 100.0, "net": a, "x": b, "eps": c, "ex": d, "asfiled": False} for e, a, b, c, d in zip(days, net, x, eps, ex, strict=True)], False)[-1]
+
+
+def test_a_year_of_quarters_over_different_numbers_of_shares_keeps_the_sign_of_its_crores():
+    # a loss of 7.5 crore over the many shares after an issue, a profit of 6.25 over the few before it: added up, the year "earned" 31 paise a share
+    got = _year([0.0, 0.0, 4.0, -114.0], [0.0, 0.0, 6.25, -7.5], [0.08, 0.02, 1.6, -30.25], [0.08, 0.02, 2.2, -1.99])
+    assert got["x"] == pytest.approx(-1.25, abs=.001) and got["ex"] == pytest.approx(-28.55 * 1.25 / 110, abs=.0001)
+    usual = _year([10.0, 10.0, 10.0, 10.0], [8.0, 8.0, 8.0, 8.0], [1.0, 1.0, 1.0, 1.0], [.8, .8, .8, .8])
+    assert usual["ex"] == pytest.approx(3.2)                                            # nothing to mend: the four added up
+    owners = _year([2.0, 0.0, 0.0, 0.0], [136.0, 0.0, 0.0, 0.0], [-41.7, 0.0, 0.0, 0.0], [-3.98, 0.0, 0.0, 0.0])
+    assert owners["ex"] == pytest.approx(-3.98)                                         # the group earned, its owners lost: two signs as filed

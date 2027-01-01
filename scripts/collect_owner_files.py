@@ -11,7 +11,7 @@ User, 1 January 2027, to "download the NSE files to name each kind of owner?": "
 
 Read: the exchange's list of filings since FROM (one request), then the newest filing of each company, of two versions the later. One request at a
 time, 1.5 seconds apart, the end at the third refusal in a row. Columns as in collect_result_files.py; `quarter` is the day the count is of.
-Tax numbers (PAN), masked in the filings as it is, are not kept.
+Tax numbers (PAN) are not kept: most filings mask them, and a few write one into a name or a note.
 
 `read-bse`: a company listed on both exchanges may file with one of them alone, and some of ours are listed on BSE only (84 of 1,538 on 1 January
 2027). BSE has the same file in the same form: its list of codes (one request), then for each company its list of filings and the newest file.
@@ -35,7 +35,8 @@ from scripts import collect_result_files as files  # noqa: E402
 PAGE, PATH = "/companies-listing/corporate-filings-shareholding-pattern", "/api/corporate-share-holdings-master"
 FROM = "01-10-2026"
 BSE_LIST, BSE_FILE = "SHPQNewFormat/w", "https://www.bseindia.com/XBRLFILES/SHPXBRLDataXML/"
-PAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")
+PAN = re.compile(r"(?<![A-Z\d])[A-Z]{5}\d{4}[A-Z](?![A-Z\d])", re.I)
+IN_A_NAME = re.compile(rf"[\s,:(-]*(?:\bPAN\b(?:\s*no\b)?)?[\s.:(-]*{PAN.pattern}\)?", re.I)
 
 
 def wanted(listing: list[dict], who: list[str]) -> list[dict]:
@@ -50,7 +51,10 @@ def wanted(listing: list[dict], who: list[str]) -> list[dict]:
 
 
 def lines(xml: bytes) -> list[tuple[str, str, str, str, str]]:
-    return [x for x in files.lines(xml) if "PermanentAccountNumber" not in x[0] and not x[0].startswith("PANOf") and "Passport" not in x[0] and not PAN.search(x[4])]
+    """Every line of the filing but its tax numbers; one inside a longer text (a few companies write theirs into a name or a note) is taken out, and
+    the name stays."""
+    return [(*x[:3], *(IN_A_NAME.sub("", v) for v in x[3:])) for x in files.lines(xml)
+            if "PermanentAccountNumber" not in x[0] and not x[0].startswith("PANOf") and "Passport" not in x[0] and not PAN.fullmatch(x[4])]
 
 
 def bse_codes(listed: list[dict], who: list[str], isin: dict[str, str]) -> dict[str, str]:

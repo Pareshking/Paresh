@@ -26,7 +26,7 @@ const gone=(d,now)=>d<now.slice(0,10)||(d===now.slice(0,10)&&now.slice(11)>=SHUT
    buying (that day), bought (its close is past, its prices not here). wait: the check's close is past, its prices not here */
 function look(k){
   const L=LISTS[k],U=L.use,v={now:new Date(Date.now()+198e5).toISOString().slice(0,16),asOf:D.as_of,line:L.line,none:L.none},today=v.now.slice(0,10),I=D.index;
-  v.late=FIGURES._busy?0:daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
+  v.late=FIGURES._busy?0:daysLate(v.asOf,v.now);v.old=v.late||!NIGHTOF(v.asOf,v.now)/* no longer today's prices */;v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
   const[W,B]=v.next;v.phase=v.late?'late':W>v.asOf?'between':gone(B,v.now)?'bought':today===B?'buying':'evening';v.wait=v.phase==='between'&&gone(W,v.now);
   /* prices that are late say nothing about now: the page then gives their date */
   v.now1=v.late?'on '+longDay(v.asOf):'now';
@@ -273,7 +273,8 @@ function steps(v,k,L){
     :V0.worst_three<tot?[`${cap(shares(worst.length))} took more than the list lost.`,`${full(worst)} took <b>${p1(V0.worst_three)}</b>; the list lost ${pt(tot)}.`,others+rest(V0.without_worst_three)+'.']
       :V0.worst_three<=tot/2?[`${cap(shares(worst.length))} made ${pt(V0.worst_three)===pt(tot)?'all':'most'} of ${M}\u2019s loss.`,`${full(worst)} took <b>${pt(V0.worst_three)} of the ${pt(tot)} points</b>.`,others+rest(V0.without_worst_three)+'.']
       :few?[`Sales and costs made most of ${M}\u2019s loss.`,`${full(best)} ${rest(V0.worst_three)}; the list lost ${pt(tot)}.`,'']:[`Many shares made ${M}\u2019s loss.`,`The worst three, ${full(worst)}, took <b>${pt(V0.worst_three)} of the ${pt(tot)} points</b>.`,others+rest(V0.without_worst_three)+'.'];
-  put('stepHead',head);put('stepOne',one);put('stepRest',more);put('stepUsual',`That is one month, not a pattern. The steps are exact, from closing prices. ${WAY&&WAY.step_usual?`It is usual: in the ${WAY.step_usual.months} past months since 2010 with a gain of 2% to 4%, the best three of 20 made ${bestThree(WAY.step_usual.best_three_pct)} (the rule run on past prices, with the shares of the Nifty 500).`:`${LATER}how much of a month\u2019s gain the best three usually make, on past prices.`}`);
+  /* the count behind it is of months with a gain */const few3=Math.abs(tot)>=.05&&(tot>0?V0.best_three:-V0.worst_three)>=Math.abs(tot)/2;
+  put('stepHead',head);put('stepOne',one);put('stepRest',more);put('stepUsual',`That is one month, not a pattern. The steps are exact, from closing prices. ${WAY&&WAY.step_usual?`${few3?(tot>0?'It is usual: in':'Gains are like that too: in'):'In'} the ${WAY.step_usual.months} past months since 2010 with a gain of 2% to 4%, the best three of 20 made ${bestThree(WAY.step_usual.best_three_pct)} (the rule run on past prices, with the shares of the Nifty 500).`:`${LATER}how much of a month\u2019s gain the best three usually make, on past prices.`}`);
   const pp=q=>(Math.abs(q)<.005?'0.00':(q<0?'\u2212':'+')+Math.abs(q).toFixed(2));
   frame($('#c-steps'),{n,near:true,read:'Read the steps one by one',rest:{h:`${v.Mo}, in ${num(N)} share${N===1?'':'s'}`,r:[['',sg(tot),'in all']]},
     label:`How each of the ${N} shares moved the list in ${v.M}, in points. ${R.map((r,i)=>`${i<N?co(r[0]).z:nm(i)} ${pp(r[1])}`).join('; ')}. In all ${sg(tot)}.`,
@@ -411,7 +412,7 @@ function held(L){const n=L.h.filter(h=>mine.has(h.s)).length;$('#mine-say').inne
 const places=(L,out,in_,stay)=>{const e=20-(L.h.length-out+in_);return e>0?` ${cap(num(e))} of the 20 places ${stay==='stay'&&e===1?'stays':stay} empty: no other share fits the rules, and that money is cash.`:''};
 function next(v,k,L){
   const n=L.leaving.length,come=L.joining,Q=L.rules,[W,B]=v.next,off=L.leaving.filter(g=>g.off).length,known=W<=v.asOf,N=D.calendar.new_rules,E=D.asked?.early_look,C=L.changed;
-  $('#h-next').textContent=v.phase==='bought'?`${cap(shares(n))} left at the close of ${day(B)}.`:known&&!v.late?`${n?cap(shares(n)):'No share'} leave${n<2?'s':''} at the close of ${day(B)}.`:`${v.late||v.wait?`On ${longDay(v.asOf)}\u2019s prices`:'If it were decided today'}, ${n?shares(n):'no share'} would leave.`;
+  $('#h-next').textContent=v.phase==='bought'?`${cap(shares(n))} left at the close of ${day(B)}.`:known&&!v.late?`${n?cap(shares(n)):'No share'} leave${n<2?'s':''} at the close of ${day(B)}.`:`${v.old||v.wait?`On ${longDay(v.asOf)}\u2019s prices`:'If it were decided today'}, ${n?shares(n):'no share'} would leave.`;
   put('nextOne',`${v.phase==='between'&&!v.wait?'On '+day(W,{wd:1}):'At the check'} a share goes if below <b>${Q.place}th</b> place, more than <b>${Q.price}%</b> below its one-year high, or below its <b>${Q.average}- and 50-day averages</b>.${off?` ${cap(num(off))} go${off===1?'es':''} because ${off===1?'it is':'they are'} no longer on the list ${off===1?'it was':'they were'} picked from.`:''}`);
   put('nextSub',`${come.length?`${cap(num(come.length))} other${come.length===1?'':'s'} ${come.length===n?`${known&&!v.late?(v.phase==='bought'?'took':'take'):'would take'} ${n===1?'its place':'their places'}`:known&&!v.late?v.phase==='bought'?'came in':`come${come.length===1?'s':''} in`:'would come in'}: ${and(come.map(g=>g.z+(g.p==null?'':` (${ord(g.p)})`)))}.`:known&&!v.late?`No share ${v.phase==='bought'?'came':'comes'} in.`:'No share would come in.'}${places(L,n,come.length,known&&!v.late?v.phase==='bought'?'stayed':'stay':'would stay')} ${known?`The close of ${day(W,{wd:1})} decided.`:`The close of ${day(W,{wd:1})} decides${v.wait||v.late&&gone(W,v.now)?', and we do not have it yet':''}: these are the prices of ${day(v.asOf)}, and only the check counts.`}`);
   put('nextSure',known||!E||E.failed_then_left_pct==null?'':`On past prices, of the shares that broke a rule ${num(E.days)} trading days before a check about ${E.failed_then_left_pct} in 100 left in the end; of those that broke none, about ${E.passed_then_left_pct} in 100.`);
@@ -475,7 +476,7 @@ function back(k,L){
 
 /* ---------- the leaders keep changing: 50 places, 14 dates, three sectors ---------- */
 function leaders(k,L){
-  const S=L.sector,sn=S[0]==='Capital goods'?'Capital goods (machines and equipment)':S[0],G=D.lead,sm=k==='smaller_companies',on=V.late?'on '+day(V.asOf):'today';
+  const S=L.sector,sn=S[0]==='Capital goods'?'Capital goods (machines and equipment)':S[0],G=D.lead,sm=k==='smaller_companies',on=V.old?'on '+day(V.asOf):'today';
   put('dotsHead',L.h.length===1?'Its one share':`The ${L.h.length||20} shares`);
   put('sector',S?`${sn} is the list\u2019s largest sector: <b>${un(S[1],0)}</b> of its money${S[2]==null?'':`, against ${un(S[2],0)} of ${k==='total_market'?'the market':`the ${L.from} it can choose from`}`}. At the check no sector may pass ${D.limit}%.`:'');
   const A2=D.led_again;put('leadNo',`${A2?`In ${A2.years} years since ${A2.from_year} the best sector index of a year led again ${A2.times?A2.times===1?'once':A2.times===2?'twice':num(A2.times)+' times':'not once'}; chance alone would give about ${Math.round(A2.by_chance)}.`:`${LATER}in how many years the year\u2019s best sector led again.`}${sm?' The 50 are counted among the 750 larger companies, so none of this list\u2019s shares can be one of them.':''}`);
@@ -502,7 +503,7 @@ function leaders(k,L){
 
 /* ================= the market ================= */
 function market(v,k,L){
-  const on=v.late?longDay(v.asOf):null;
+  const on=v.old?longDay(v.asOf):null;
   good(v);usual(v,on);lift(k,L);ways(v,L);pe(v);money();hang(v,k,L);
 }
 /* foreign money, by trading day: the running month, then the year before it */
@@ -535,7 +536,7 @@ function good(v){
 /* one day in how many */
 const oneDay=(n,of)=>{const x=of/Math.max(n,.5);return x<1.5?'most days':`about one day in ${num(x<12?Math.round(x):x<95?Math.round(x/5)*5:Math.round(x/50)*50)}`};
 function usual(v,on){
-  const M=D.dots.v,A=D.above200||{},W=D.lows||{},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
+  const M=D.dots.v,A=D.above200||{},whole=v=>v==null?v:Math.round(v)/* a count that ends in a five is sent a hair above it: 45.01 */,W={...D.lows,now:whole(D.lows?.now),usual:whole(D.lows?.usual)},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
   /* share: how many days in 100 were as weak as this one or weaker; a third of the days on either side is not usual any more */
   const Q=[[`<span>Middle share of the ${of} below its <span style="white-space:nowrap">one-year</span> high</span>`,'mid_below',M.middle,M.usual_middle,M.lo,M.hi,1,'%',M.as_far_on_pct_of_days,M.since],
     ['Shares above their 200-day average','above200',A.now,A.usual,A.lo,A.hi,0,'%',A.as_low_on_pct_of_days,A.since,0,late],
@@ -742,7 +743,7 @@ function fall(v,k,L){
   const Y=[['a quarter',25],['half',50],['all',100]].map(([t,p])=>({t,p,lost:Math.round(P*p/100)}));
   put('save','What that fall would have taken from all of a person\u2019s savings, if the rest had stayed level. It is arithmetic, not a suggestion.');
   frame($('#c-save'),{label:Y.map(r=>`With ${r.t} of all savings in the list, ${r.lost}% of all savings lost`).join('; '),cap:'the whole bar is all the savings. Dim: the part in the list. Bright: what was lost.',
-    draw(w,g){const sm=w<480,l=(sm?80:104)+g,r=(sm?82:92)+g,rh=sm?48:50,b=sm?28:28,h=Y.length*rh+22,W=w-l-r;let s=T(g,13,'in the list')+T(l,13,'all the savings')+T(w-g,13,'of all savings','','end');
+    draw(w,g){const sm=w<480,l=(sm?80:104)+g,r=(sm?82:92)+g,rh=sm?48:50,b=sm?28:28,h=Y.length*rh+22,W=Math.max(0,w-l-r);let s=T(g,13,'in the list')+T(l,13,'all the savings')+T(w-g,13,'of all savings','','end');
       Y.forEach((q,i)=>{const yy=i*rh+24,m=yy+b/2+5;s+=T(g,m,cap(q.t),'n')+`<rect x="${l}" y="${yy}" width="${W}" height="${b}" rx="3" style="fill:none;stroke:var(--ink2);stroke-width:1.25"/><rect x="${l}" y="${yy}" width="${(W*q.p/100).toFixed(1)}" height="${b}" rx="3" style="fill:var(--yours);opacity:.32"/><rect x="${l}" y="${yy}" width="${(W*q.lost/100).toFixed(1)}" height="${b}" rx="3" style="fill:var(--yours)"/>`+T(w-g,m,`${q.lost}% <tspan style="font-weight:var(--w-text);font-size:var(--pic-name)">lost</tspan>`,'v num','end','style="font-size:var(--picx-19)"')});
       return{h,svg:s}}});
 }
