@@ -39,3 +39,36 @@
 | Stock against Screener, Portfolio, Actions, Sectors | 1440 day, words | the 20 held shares on Portfolio and Actions: place, day bought, price paid, change, room to the line; the 17 of my shares among the first 50 rows of the Screener: price, place, six months, times, profit growth; next result of two; all sectors' middles | none |
 
 **Not reached:** Safari's engine; the buttons on other shares than MBAPL and the spans at 390; chart labels' contrast at night by measure (seen in the pictures only); Stock against Watchlist, Market, Indices and Dashboard; the companies' filings on NSE's or BSE's pages (not tried); profit before 2023 against annual reports; the place of each past week in the chart "12th of 217" (only that the words fit its points).
+
+## Mended (phase 2), branch b5/s415-h4
+
+Rows 1 to 12 and 14 to 16, and three finds of reader c3 ("first this high", "At its highest close.", "grows"). Row 13 is the coordinator's. Left as they are, because they are no fault:
+- CIEINDIA (row 5): −13, then −6, then −7. It shrinks; 1 of 100 back is not another direction.
+- LICI (row 10): "LIC" is the name everybody knows it by.
+- GUJENERGY (row 11): its highest close, 681.38, is the one figure all pages show (S368).
+
+## For the user
+
+- **Older closes of the shares on no list (row 2).** We hold only the last eight, because `scripts/build_closes_beside.py` keeps `DAYS = 8`, and `highest_close.json` has the ranked shares alone. The page now says so; a longer line needs a change of the nightly job.
+- **The times of a quarter with an odd tax (row 7).** `h4/row7_times.patch`: 74 shares move; six lose their times (HCG, BIOCON, GMRAIRPORT, JSWENERGY, PFOCUS, RAMKY), one gains one (HINDOILEXP). Waits for the owner's yes. Until then 61 shares name both figures on the page; with the patch in, that sentence goes by itself.
+
+## The second cause: times that differ from the chart without an odd tax
+
+Of 832 shares that are no lender and had no odd tax in the last four quarters, 86 differ by more than 1%, 38 by more than 3%.
+
+| Cause | Over 1% (over 3%) | Examples | Right against the filing |
+|---|---|---|---|
+| A. The times call a tax over 35 of 100 odd and count 25 on other income, and do so for every loss; the one profit rule and the charts keep the quarter's own tax up to 60 | 43 (21) | RAYMONDLSL 470 times, by the chart 239; GANESHHOU 19, by the chart 24 (June 2026: 41.96 Cr filed, other income 0.25; the times count 78.45, the chart 41.86) | the chart |
+| B. What belongs to outside owners, and the number of shares | 40 (16) | | |
+| – the chart takes an old number of shares where a quarter earns under ₹1 a share | | INOXWIND 39, by the chart 46 (132.5 Cr shares counted, 172.8 filed); CENTUM | the times |
+| – the chart takes 75 of 100 as the owners' part where the thirteen quarters together are a loss, though nobody outside holds a part | | DELTACORP 42, by the chart 37; NSLNISP 57, by the chart 50 | the times |
+| – the part is estimated from four quarters (times) or thirteen (chart) | | SWSOLAR, GODREJAGRO | neither can be proved: the filing does not split other income |
+| C. Our file has whole crores, the filing decimals | 3 (1) | LLOYDSENGG 52, by the chart 56; YATHARTH | the chart |
+
+On the page: 85 shares say what it would be by the charts, and why (commit a07a765a). Not in the branch:
+- `h4/cause2_times.patch` (cause A, in the times): 138 shares move. Over 1% off: 86 become 53; over 3%: 38 become 21. Lose their times: RAYMONDLSL, TIINDIA, GUJALKALI, PFOCUS, NACLIND; gain them: BLUESTONE 302, CLEANMAX 287, TMPV 280, PRAJIND 156, ZEEL, SEIL, YATRA, INOXGREEN. Middle of a sector: Media 67.8 to 54.9, Construction 21.3 to 20.6, Capital goods 48.2 to 47.5, the others 0.2 or less.
+- `h4/cause2_chart.patch` (cause B, in the charts; a try): the charts of 109 shares move, no times. 86 become 79, 38 become 31. It is not ready: some move away from the times (SWIGGY, INDIGO), and the Screener's growth of a share rests on the same count.
+
+## Reader c3's three finds (commit 2c30f477)
+
+Counted over the words of all 3,213 pages (`allc.py`), before and now: an untrue "first this high" 48 (an older share is counted once for each page that holds it), now 0; a bare "At its highest close." with few closes 152, now 12, all listed in these weeks; "grows" or "shrinks" where the year turns to or through 0: 67, now 0. SAIL, ITDC and MOREPENLAB opened at 12 months and at the whole line: no such words and no line. One fault of my own found there and mended: on a phone "highest here" was cut at the edge; the day stands there now. All looks and counts were made again after 20:09 UTC from a store of my own, so the made-up evenings are not in them; the times measured (g3) came out the same.

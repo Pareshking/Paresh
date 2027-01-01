@@ -677,7 +677,7 @@ ims.update(last_synced=f'{DAY:%d %b %Y}, 17:10', timestamp=stamp, last_attempt=f
 for k, v in ims['indices'].items():
     v['time'] = stamp
     v['count'] = len(MEM.get(k.lower().replace(' ', '_'), [])) or v['count']
-(D / 'indices_sync_meta.json').write_text(json.dumps(ims, indent=1))
+(D / 'indices_sync_meta.json').write_text(re.sub(r'2027-01-01T', f'{iso(DAY)}T', json.dumps(ims, indent=1)))
 say('indices_sync_meta.json', 're-dated')
 import importlib.util  # noqa: E402
 
