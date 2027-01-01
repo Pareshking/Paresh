@@ -130,7 +130,7 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
         is_listed = plain(first["name"]) in listed
         same = sum(x["part"] for x in companies if _first(x["name"]) == _first(first["name"]))
         side = sum(x["part"] for x in companies if x["where"] == first["where"] and (x is first or plain(x["name"]) not in listed)) if first["where"] == "foreign" else same
-        theirs = any(_first(first["name"]) in x["name"].lower().split() for x in people)          # Godrej Seeds and Godrej Industries, beside people named Godrej
+        theirs = any(_first(first["name"]) in n.lower().split() for x in people for n in (x["behind"] or [x["name"]] * (x["where"] == "person")))          # Godrej Seeds and Godrej Industries, beside people named Godrej
         if max(first["part"], 0 if theirs else same) > total / 2 and (is_listed or (of["people"] <= total / 3 and not theirs)):
             named = next((x for x in companies if x["part"] >= 1 and x["where"] == "foreign" and _first(x["name"]) == _first(own)), None)
             if not is_listed and _first(own) not in plain(first["name"]).split() and named:
