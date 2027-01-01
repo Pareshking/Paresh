@@ -203,6 +203,7 @@ def test_market_says_the_day_of_a_count_of_shares_that_is_late(world, monkeypatc
     counted = pd.DataFrame({"above_200": 60.0, "above_50": 50.0}, index=DAYS[:DAYS.get_loc("2026-12-24") + 1])
     counted.loc["2024-01-02":"2024-02-01", "above_200"] = counted.loc["2026-10-08":, "above_200"] = 35.0
     monkeypatch.setattr("src.engine.pit_breadth.load", lambda *_: counted)
+    monkeypatch.setattr("src.newlook.lib.share_past.to_day", lambda file, *_: file)          # nor can the day be counted from its prices (S415)
     spell, signs = words_of_market(market(world), "breadthSpell", "sevenSigns")
     assert "has not been back at 55 since: 56 trading days to 24 December. In" in spell and "so far" not in spell
     assert "now" in signs and signs.count("on 24 December ") == 2, signs
