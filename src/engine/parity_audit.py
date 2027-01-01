@@ -38,6 +38,18 @@ def load_accepted_drift(path: Path = ACCEPTED_DRIFT_PATH, system: str = "750") -
     return data.get("systems", {}).get(system, {}).get("months", {})
 
 
+def load_accepted_book(system: str, book: str, path: Path | None = None) -> dict[str, Any] | None:
+    """The book of a month ("2026-12") the owner accepted although it moved since the freeze before formed it; None
+    without one. Under "systems" -> <system> -> "books" -> <month>: "book" {symbol: weight as a fraction}, "reason" and
+    "decided". An entry with no reason, or not yet decided, is not an acceptance. One record's entry never passes another's."""
+    try:
+        data = json.loads(Path(path or ACCEPTED_DRIFT_PATH).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    entry = data.get("systems", {}).get(system, {}).get("books", {}).get(book)
+    return entry if entry and entry.get("book") and entry.get("reason") and entry.get("decided") else None
+
+
 def _is_accepted(entry: Any, stored: float, current: float, tolerance: float) -> bool:
     """Accepted only for the exact stored value and a replay still at the
     accepted one: a different stored value or a further move fails again."""

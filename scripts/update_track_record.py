@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
 from src.engine.backtester import IndexListMissing, run_backtest  # noqa: E402
-from src.engine.parity_audit import compare_monthly_ledger, load_accepted_drift  # noqa: E402
+from src.engine.parity_audit import compare_monthly_ledger, load_accepted_book, load_accepted_drift  # noqa: E402
 from src.engine.parity_audit import drift_a_new_book_can_clear, freeze_refusal, pins_refusal  # noqa: E402
 from src.engine.track_record import (  # noqa: E402
     BREADTH_INDEX,
@@ -247,6 +247,9 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: 
     run) has nothing to compare with, and is said, not refused, as before. A bundle that should exist and cannot
     be read or replayed stops it, except in a rehearsal (`archive_dir`), which has no R2 and so cannot hold the
     real bundles: there an unread bundle is said, not refused (a bundle read that does not replay still stops it).
+
+    A moved book passes only when it is, name by name and within the same tolerance, the one book the owner accepted
+    for this record and month (`load_accepted_book`), and the log says so; any other move is refused as before.
     """
     tradebook = result.get("tradebook")
     today = freeze_bundle.held_books(result)
@@ -291,6 +294,12 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: 
         for key in books:
             moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key),
                                              tol=freeze_bundle.GATE_WEIGHT_TOL, aliases=aliases)
+            accepted = load_accepted_book(system, key) if moves and key in today and key in got["books"] else None
+            if accepted and not freeze_bundle.book_moves(today[key], accepted["book"],
+                                                         tol=freeze_bundle.GATE_WEIGHT_TOL, aliases=aliases):
+                print(f"→ {month}: the {key} book moved since {before}'s freeze formed it ({', '.join(moves[:10])}); it is "
+                      f"the book accepted ({accepted['decided']}): {accepted['reason']}")
+                continue
             if key not in today or key not in got["books"] or moves:
                 return (f"{month}: the {key} book moved since {before}'s freeze formed it ("
                         + (", ".join(moves[:10]) if moves else "not formed by both runs") + ")")
