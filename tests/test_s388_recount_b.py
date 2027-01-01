@@ -9,9 +9,10 @@ import pandas as pd
 import pytest
 
 from src.loaders import index_weights
-from src.newlook.figures import dashboard, market, portfolio
+from src.newlook.figures import dashboard, data, guide, market, portfolio
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
+from src.newlook.lib import past_prices
 from src.newlook.lib import share_past as sp
 from tests.test_s388_second_reader import cut, said
 
@@ -107,3 +108,24 @@ def test_a_share_cut_to_two_decimals_is_not_rounded_a_second_time():
     assert sp.unrounded(other, px, members)["above_200"].tolist() == other["above_200"].tolist()
     assert sp.unrounded(file, px.iloc[:0], members.iloc[:0]).equals(file) and sp.unrounded(file.iloc[:0], px, members).empty
     assert "sp.unrounded(b_tm, px, masks[MARKET]), sp.unrounded(b_500, px, masks[BROAD])" in inspect.getsource(market.make)
+
+
+# ── shares with less than a year of prices ────────────────────────────────────
+
+def test_the_guide_and_data_count_the_same_young_shares(monkeypatch):
+    """TIMEX came to the NSE on 20 April 2026; the ranking has its older closes of the other exchange, so the Guide, which counted the shares without a
+    rise over twelve months, said 19 where Data said 20."""
+    from src.loaders import nse_long
+    d = pd.bdate_range("2024-06-03", "2026-12-31")
+    own = pd.DataFrame(100.0, index=d, columns=["ITC", "TIMEX", "YOUNG", "OLDER"])
+    own.loc[:"2026-06-30", "YOUNG"] = np.nan
+    own.loc[:"2025-12-30", "OLDER"] = np.nan                                # a year to the day
+    long = own[["ITC", "TIMEX", "OLDER"]].copy()
+    long.loc[:"2026-04-17", "TIMEX"] = np.nan
+    monkeypatch.setattr(nse_long, "load_columns", lambda codes, start=None: long)
+    assert past_prices.under_a_year(past_prices.daily(own, [], "2019-01-01")[0], d[-1]) == 2
+    assert all("past_prices.under_a_year(" in inspect.getsource(page.make) for page in (guide, data))
+
+    fold = cut("guide", "['new','Why is my new share", "\n").rstrip(",")
+    new = said("const say=(...p)=>p.join(' '),inr=v=>String(v);const out=" + fold, [dict(D={"young": 20}, N=750, RU={"minrank": 63, "minhigh": 126}, C=[], short=19)])[0][3]
+    assert "20 of the 750 have less than a year of prices on the NSE; they are judged by what they have." in new
