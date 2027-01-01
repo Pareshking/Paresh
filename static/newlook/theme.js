@@ -224,6 +224,8 @@ const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;strok
    one navigation list: in a row where it fits, behind a button where it does not */
 function header(){
   const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;
+  /* a link of the menu to a part of this page: the menu does not stay over it */
+  menu.addEventListener('click',e=>{if(e.target.closest('a')&&menu.matches(':popover-open'))menu.hidePopover()});
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}
