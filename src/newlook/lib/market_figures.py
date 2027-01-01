@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.core.config import CRORE
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -214,7 +215,7 @@ def of_the_value(caps: pd.Series, members: list[str], flow: dict | None) -> dict
     worth = caps[~caps.index.duplicated()].reindex(members)
     if flow is None or not len(members) or worth.isna().mean() > .02:
         return None
-    all_ = float(worth.sum()) / 1e7
+    all_ = float(worth.sum()) / CRORE
     return {"worth": to_show(all_, 0), "of": int(worth.notna().sum()), "now": number(flow["now"]["foreign"] / all_ * 1000, 4), "twelve": number(flow["twelve"]["foreign"] / all_ * 1000, 4)}
 
 

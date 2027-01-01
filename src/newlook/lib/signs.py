@@ -14,11 +14,12 @@ from src.core.logger import logger
 from src.engine import dashboard_insights as di
 from src.engine import market_questions as mq
 from src.engine import signal_tests as st
+from src.loaders import benchmark_store
 from src.newlook.lib import version
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number, whole_month
 
-FILES = ("qualified_now.json", "momentum_health.csv", "nsdl_fpi_daily.csv", "breadth_history.csv", "benchmarks.csv")
+FILES = ("qualified_now.json", "momentum_health.csv", "nsdl_fpi_daily.csv", "breadth_history.csv", benchmark_store.FILE.name)
 A_MONTH = 21                # trading days: about a month
 
 
