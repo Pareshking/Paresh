@@ -162,7 +162,7 @@ def on_ours(joined: pd.DataFrame, own: pd.DataFrame, ours: pd.Timestamp | None =
     ours = own.index[-1] - pd.DateOffset(months=MONTHS) if ours is None else ours
     both = [c for c in joined.columns if c in own.columns]
     near = joined.loc[joined.index > ours - pd.DateOffset(months=2), both]
-    there = near.notna().cummax() | joined.loc[joined.index <= near.index[0], both].notna().any()
+    there = near.ffill().notna() | joined.loc[joined.index <= near.index[0], both].notna().any()
     mine = own[both].reindex(near.index).where(there)
     by = (mine / near).where(lambda r: r > 0).ffill().bfill().fillna(1.0)
     first = near.index > ours

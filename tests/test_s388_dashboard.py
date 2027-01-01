@@ -64,7 +64,7 @@ def listed(symbols: str, start: str, rng) -> NS:
 def test_two_lists_side_by_side():
     r = np.random.default_rng(2).normal(0, .01, 50)
     a, b = listed("ABCD", "2026-11-01", r), listed("BCDE", "2026-11-01", r * 1.1)
-    assert dashboard.twins({"total_market": a, "nifty_1000": b}) == {"shared": 3, "link": 1.0, "since": "2026-10-30"}
+    assert dashboard.twins({"total_market": a, "nifty_1000": b}) == {"shared": 3, "link": 1.0, "since": "2026-10-30", "made": [0.9, 1.0]}
     assert dashboard.twins({"total_market": a}) is None
 
 
