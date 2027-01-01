@@ -209,7 +209,8 @@ const finder=(all,row=(c,n)=>`<b>${n}</b> <small>${c}</small>`)=>{const L=t=>t.t
 function seek(host,o){
   const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[];
   const shut=()=>{hits.hidden=true;inp.setAttribute('aria-expanded',false)};
-  const show=()=>{const q=bare(inp.value),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q;inp.setAttribute('aria-expanded',!!q);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:''};
+  /* a word in another script has no letter we know: it is said, not met with silence */const other=()=>!bare(inp.value)&&/\p{L}/u.test(inp.value);
+  const show=()=>{const q=bare(inp.value),odd=other(),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q&&!odd;inp.setAttribute('aria-expanded',!!q||odd);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:odd?'<p>Nothing found. Names and codes are here in English letters only.</p>':''};
   const go=i=>{const r=rows[i];if(!r)return;shut();o.pick(r,inp)};
   const mark=()=>{$$('button',hits).forEach((b,i)=>b.setAttribute('aria-selected',i===on));on<0?inp.removeAttribute('aria-activedescendant'):inp.setAttribute('aria-activedescendant',hits.id+on)};
   inp.addEventListener('input',show);inp.addEventListener('focus',()=>inp.value&&show());

@@ -313,7 +313,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 @supports (top:anchor(bottom)){.menu[popover]{position-anchor:--menu-btn;inset-block-start:anchor(bottom);inset-inline-start:anchor(left)}}
 .menu[popover]:popover-open{display:grid;grid-template-columns:1fr 1fr}
 @supports not selector(:popover-open){.menu[popover]{position:static;display:flex;overflow-x:auto;inline-size:auto;border:0;padding:0}.menu-btn{display:none}}
-.is-wide :is(.menu-btn,.menu .seek){display:none}
+.is-wide :is(.menu-btn,.menu .to-find){display:none}
 .is-wide .menu{display:flex;justify-content:space-between;margin-inline:-.7rem}
 .asof{font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .asof a{text-underline-offset:.25em;text-decoration-thickness:1px;text-decoration-color:var(--hair)}
