@@ -96,6 +96,11 @@ def number(n: int) -> str:
     return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
+def times(v: float) -> str:
+    """How many times a year's profit; near one, and under it, with a decimal."""
+    return "less than 0.1 times" if v < .05 else f"{v:.1f} times" if v < 1.5 else f"{round(v)} times"
+
+
 def moved(v: float) -> str:
     return "was level" if abs(v) < .05 else ("rose " if v > 0 else "fell ") + pc(v, 1 if abs(v) < 1 else 0)
 
@@ -523,7 +528,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     t = e["times"] if lender else e["timesx"]
     filed = e["times"]
     if t is not None:
-        w["k3"] = f"{round(t)} times a year\u2019s profit"
+        w["k3"] = f"{times(t)} a year\u2019s profit"
         if x.get("t"):
             gp, ge, gt = x["g"]
             two = x["when"] != "a year"
@@ -535,21 +540,21 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
         else:
             why = CMP[x["why"]]
             w["l3"] = (("" if lender else "Without other income. ") + (about or f"Not compared with a year ago: {why}.")).strip()
-            w["h8"], w["s8"] = f"It costs {round(t)} times a year\u2019s profit.", f"Not compared with a year ago: {why}."
-        w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {round(mid)} times." if mid else f"Now {round(t)} times."
+            w["h8"], w["s8"] = f"It costs {times(t)} a year\u2019s profit.", f"Not compared with a year ago: {why}."
+        w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {times(mid)}." if mid else f"Now {times(t)}."
         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and the times are the same as on the Screener." if lender else \
-            OTHER + (f" With it, {n} costs {round(filed)} times, as on the Screener{other_part(e)}." if filed is not None else "")
+            OTHER + (f" With it, {n} costs {times(filed)}, as on the Screener{other_part(e)}." if filed is not None else "")
         return
     why = e["times_wo"] if e["times_wo"] and not lender else str(e["times_why"] or "")
     if e["times_wo"] and not lender:
-        w.update(k3="Not clear", l3=f"Without other income: {why}." + (f" As filed: {round(filed)} times." if filed else ""), h8="What is paid for its business is not clear.",
-                 s8=f"Without other income its profit cannot be counted: {why}." + (f" As filed, with everything in it, the share costs {round(filed)} times a year\u2019s profit." if filed else ""), small=OTHER)
+        w.update(k3="Not clear", l3=f"Without other income: {why}." + (f" As filed: {times(filed)}." if filed else ""), h8="What is paid for its business is not clear.",
+                 s8=f"Without other income its profit cannot be counted: {why}." + (f" As filed, with everything in it, the share costs {times(filed)} a year\u2019s profit." if filed else ""), small=OTHER)
     elif why.startswith("not clear"):
         w.update(k3="Not clear", l3=f"{cap(why[11:])}.", h8="What is paid for it is not clear.", s8=f"{cap(why[11:])}, so a year\u2019s profit for each share cannot be told.")
     elif why == "loss" or e["loss_without_other"]:
         only = e["loss_without_other"] and why != "loss"
-        w.update(k3="No times of profit", l3=("Without other income it made a loss." if only else "It made a loss over four quarters.") + (f" As filed: {round(filed)} times." if only and filed else ""),
-                 h8="It made a loss: there are no times of profit.", s8=("The loss is of the business, without other income." if only else "The last four quarters together were a loss.") + (f" As filed, the share costs {round(filed)} times a year\u2019s profit." if only and filed else ""))
+        w.update(k3="No times of profit", l3=("Without other income it made a loss." if only else "It made a loss over four quarters.") + (f" As filed: {times(filed)}." if only and filed else ""),
+                 h8="It made a loss: there are no times of profit.", s8=("The loss is of the business, without other income." if only else "The last four quarters together were a loss.") + (f" As filed, the share costs {times(filed)} a year\u2019s profit." if only and filed else ""))
     elif "split off" in why:
         w.update(k3="Not shown", l3="A part of it left the company within the year.", h8="Not shown: a part of it left the company within the year.",
                  s8="Today\u2019s price is that of the smaller company; the profit of the last four quarters counts the part that left too. The times of a year\u2019s profit stand here once four quarters without it are filed.")
