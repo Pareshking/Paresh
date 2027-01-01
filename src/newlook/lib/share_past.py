@@ -89,10 +89,12 @@ def spells(share: pd.Series, below: float, back: float) -> dict:
 def gap_by_day(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -> pd.DataFrame:
     """middle, index, gap on each day: how far the middle member and the index stand below their own highest close of a year, and the
     points between them (the rule of market_figures.below_highs)."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine.calendar_momentum import rolling_year
     px = prices.reindex(columns=members.columns)
-    d = ((px / px.rolling(YEAR, min_periods=200).max() - 1) * 100).reindex(members.index).where(members)
+    d = ((px / rolling_year(px, HIGH_52W_MIN_OBSERVATIONS).max() - 1) * 100).reindex(members.index).where(members)
     middle, own = d.median(axis=1).dropna(), index.dropna()
-    level = ((own / own.rolling(YEAR, min_periods=1).max() - 1) * 100).reindex(middle.index)
+    level = ((own / rolling_year(own, 1).max() - 1) * 100).reindex(middle.index)
     return pd.DataFrame({"middle": middle, "index": level, "gap": level - middle}).dropna()
 
 
