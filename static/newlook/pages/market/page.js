@@ -644,7 +644,7 @@ const tell=t=>{$('#say').textContent=t};
 $$('input[name=avg]').forEach(i=>i.addEventListener('change',()=>{avg=i.value;$$('[data-avg]').forEach(e=>{const on=e.dataset.avg===avg;e.classList.toggle('off',!on);if(on)e.removeAttribute('aria-hidden');else e.setAttribute('aria-hidden','true')});breadth();tell(`Now showing the ${avg}-day average`)}));
 $$('input[name=per]').forEach(i=>i.addEventListener('change',()=>{per=i.value;breadth();tell('Now showing '+i.parentNode.textContent.trim())}));
 /* a link to a folded answer opens it */
-const openIt=()=>{const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
+const openIt=()=>{const e=location.hash.length>1&&document.getElementById(hashId()),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
 addEventListener('hashchange',openIt);
 /* the date at the top leads to the fold with the age of each figure; pressed again, with the address unchanged, it opens it too */
 $('#asof').addEventListener('click',()=>{$('#ages').open=true});

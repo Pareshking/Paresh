@@ -20,11 +20,13 @@ const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
 /* the list of smaller companies chose from others until December 2026: 11 of the 17 sold on 31 December left for that alone (S415) */
 const SMALLPOOL='Until December 2026 this list chose from companies worth ₹2,000 crore or more outside the 750; since the check of 30 December from those worth ₹1,000 crore or more outside the Nifty 1000.';
-/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
-const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
+/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood, in any letters, and those of the site before (?sys=nano, 1000) */
+/* hashId(): the part of a page the address names, '' when it names none or cannot be read (a % that is no code stopped eight pages) */
+const hashId=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}};
+const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
 /* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
    with: the list of the address; where the address says nothing the kept one, which it then says; else Total Market, which every link to a part of a page or a choice means */
-const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);if(k==='tm')u.searchParams.delete('list');else u.searchParams.set('list',listWord(k));try{history.replaceState(history.state,'',u)}catch{}};
+const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);u.searchParams.delete('sys');if(k==='tm')u.searchParams.delete('list');else u.searchParams.set('list',listWord(k));try{history.replaceState(history.state,'',u)}catch{}};
 const listFirst=()=>{let k=listAsked();if(!k&&!location.search&&!location.hash){try{k=listAsked(localStorage.getItem('list'))}catch{}if(k)listKeep(k)}return k||'tm'};
 /* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
 const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
@@ -87,7 +89,7 @@ const QUEUE=(()=>{
   const wait=p=>{holds++;const ok=()=>{holds--;next()};p.then(ok,ok)};
   /* what was measured before the letters came is measured once more with them: on the screen and above it at once, the rest in its turn */
   let late=null;const letters=(h,f,read)=>{if(document.fonts.status==='loaded')return;if(!late){late=[];wait(document.fonts.ready.then(()=>{L.push(...late);late=null;down(innerHeight)}))}late.push({h,f,read,own:1})};
-  const target=()=>{try{return location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}};
+  const target=()=>{const h=hashId();return h&&document.getElementById(h)};
   /* the script has ended. A plain visit: what is on the screen is drawn just before the browser paints, as a task of its own. A visit to a part, a way back or a reload: everything down to there at once, before the browser looks for the place */
   queueMicrotask(()=>{first=false;wait(document.fonts.ready.then(()=>{}));const n=performance.getEntriesByType?.('navigation')[0]?.type,e=target(),back=n&&n!=='navigate';let begun=false;
     const start=()=>{if(begun)return;begun=true;down(innerHeight);if(back){sort();run(L.filter(q=>!q.s))}else if(e)to(e);next()};
