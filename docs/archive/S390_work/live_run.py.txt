@@ -1,0 +1,34 @@
+"""The live record's own run for each system, as the pages and the freeze make it, on the published store of 31 December. Read only."""
+import os
+S = os.environ["S390_DIR"] + "/"          # the folder with the published files (rel/), a checkout with the new Backtest engine (w390_work/site) and out/
+import sys, pickle
+sys.path.insert(0, S + "w390")
+import pandas as pd
+from src.engine import systems, model_record as mr
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
+from src.loaders import extra_universe_loader as xl
+from src.loaders.indices_loader import fetch_indices_data
+from src.loaders.price_loader import fetch_benchmark_history
+R = S + "rel/"
+store = pd.read_parquet(R + "screener_prices.parquet").xs("Close", axis=1, level=-1).sort_index()
+store.index = pd.DatetimeIndex(store.index).normalize()
+core = fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"].unique().tolist()
+bench = fetch_benchmark_history(period="5y")
+print(len(core), bench.index.max(), store.index.max())
+out = {}
+for sysk in (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO):
+    if sysk == SYSTEM_750: syms = core
+    elif sysk == SYSTEM_1000: syms = core + [s for s in xl.nifty_1000_members()["Symbol"] if s not in set(core)]
+    else: syms = list(xl.members()["Symbol"])
+    px = store[[s for s in dict.fromkeys(syms) if s in store.columns]].astype(float)
+    r = mr.record_run_uncached(px, bench, sysk)
+    fr, why = mr.record_frame(px, sysk)
+    from src.loaders import former_members
+    fr = former_members.with_former_members(fr, systems.membership_for(sysk))
+    out[sysk] = {"run": {k: v for k, v in r.items()}, "frame": fr, "why": why, "sectors": mr.record_cap(fr.columns, sysk, mr.RECORD_CONFIG)}
+    print(sysk, px.shape, list(r.keys()))
+    eq = r["equity_curve"]; print(eq.tail(3))
+    from src.engine.track_record import calendar_month_returns
+    print(calendar_month_returns(eq))
+    print(systems.ledger_path(sysk))
+pickle.dump(out, open(S + "w390_work/out/live.pkl", "wb"))

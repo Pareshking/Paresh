@@ -27,6 +27,8 @@ describe the rule; they do not pick one.
 
 **A second count of the new page (1 Jan 2027, #914):** a program written from the rules by a second session, without our code, gives 27.08% a year and a fall of 65.8%, the index to the decimal, and the same six sales. It took over the page's readings of the rules; its first figure, before that, was 29.5% dealt in at once. One reading has no written rule: **the place of a share counts both lines of Tata Motors,** worth 0.36 points a year through one trade (RECLTD bought in June 2023, not August).
 
+**A locked share beside the 20 (S390, 1 Jan 2027):** [the count](archive/S390_LOCKED_SHARES_2027-01-01.md). Sales that wait for a close away from the lower limit cost 0.6 points a year on the Nifty 500 since 1999 (28.2 to 27.5, average of ten review days). Waiting for the money, smaller purchases and a loan differ by 0.04 at most; 10% kept in cash costs about 2.
+
 **What to expect, in odds (S386, 31 Dec 2026, asked by the user; two statisticians):** [the answer](archive/S386_ODDS/README.md). If a little under half of the backtest's lead survives, a judgement, January 2027's rules are ahead of the Nifty 500 after tax in about 60, 61-65, 65-69 and 68-75 of 100 futures after 1, 3, 5 and 10 years; December's in 57-59, 58-62, 59-64, 60-68. With no lead left 50, 46, 44, 40. NSE's own momentum indices have led by about nothing since their launches.
 
 **Stress test (S336, 26 Dec 2026):** [results](archive/S336_STRESS_RESULTS_2026-12-26.md). The live score beat 100 of 100 borrowed scores (1999-2009); missing a quarter of purchases moves the result by about 2 points; the best 20 shares carry about half of the lead; a fall of half within 10 years comes in 22% of shuffled histories, 32% if half the edge is real.

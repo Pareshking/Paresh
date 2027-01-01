@@ -1,0 +1,52 @@
+"""The long count: how often a sale falls on a locked close, how long until the share trades away from it, and each way of paying."""
+import os
+S = os.environ["S390_DIR"] + "/"          # the folder with the published files (rel/), a checkout with the new Backtest engine (w390_work/site) and out/
+import sys, os, json
+sys.path.insert(0, S + "w390_work/site"); os.environ["BACKTEST_PAGE_FILES"] = S + "bt_work/files"
+from dataclasses import replace
+from src.engine.owntest import files, settings, account as ac, account20 as a2
+from src.engine.metrics import max_drawdown
+import numpy as np, pandas as pd
+W, out = a2.Way, []
+WAYS = {"no rule": None, "a wait": W("wait"), "a wait, no cap": W("wait", 99), "a wait, purchases too": W("wait", 2, True), "S349 as it is": W("wait", 99, True),
+        "b less, then the rest": W("less"), "b less, no more": W("less", again=False), "c loan 0%": W("loan"), "c loan 15%": W("loan", rate=.15), "c spare 10%, no interest": W("spare", keep=.1),
+        "c spare 10%, 6%": W("spare", keep=.1), "b less, no more, 6%": None}
+def fig(a, since=None):
+    line = a.line if since is None else a.line[a.line.index >= since]
+    y = (line.index[-1] - line.index[0]).days / 365.25
+    tx = a.taxed if since is None else a.taxed[a.taxed.index >= since]
+    return 100 * ((line.iloc[-1] / line.iloc[0]) ** (1 / y) - 1), 100 * max_drawdown(line), 100 * ((tx.iloc[-1] / tx.iloc[0]) ** (1 / y) - 1)
+counts = []
+for key, text in (("nifty_500", "1"), ("nifty_total_market", "1~list_n750~shares_20~place_90")):
+    p = files.panel(key)
+    for back in range(10):
+        for lock in ("close", "day"):
+            r = replace(settings.read(text).rules, day_back=back, locked=lock)
+            low = p.lock < 0 if lock == "close" else p.lock == -2
+            high = p.lock > 0 if lock == "close" else p.lock == 2
+            free = replace(r, locked="")
+            a = ac.run(p, free)
+            first = None
+            for q in a.reviews:
+                t = q["fill"]; sold = [j for j in q["sold"]]; bought = [j for j in q["bought"]]
+                stuck = [j for j in sold if low[t, j]]
+                counts.append(dict(list=key, back=back, lock=lock, fill=str(p.dates[t].date()), sells=len(sold), stuck=len(stuck), buys=len(bought), shut=sum(bool(high[t, j]) for j in bought)))
+                for j in stuck:
+                    d = t + 1
+                    while d < len(p.dates) and (not p.traded[d, j] or low[d, j]): d += 1
+                    if d < len(p.dates):
+                        out.append(dict(list=key, back=back, lock=lock, fill=str(p.dates[t].date()), share=p.cols[j], sessions=d - t, traded_on=str(p.dates[d].date()), move=100 * (p.ff[d, j] / p.ff[t, j] - 1), next_review=d >= t + 21))
+                    else:
+                        out.append(dict(list=key, back=back, lock=lock, fill=str(p.dates[t].date()), share=p.cols[j], sessions=None, traded_on="", move=None, next_review=None))
+            rows = {}
+            for name, w in WAYS.items():
+                rr = replace(r, idle=.06) if name.endswith("6%") else r
+                if name == "b less, no more, 6%": w = W("less", again=False)
+                if w is None: b, x = a, None
+                else: b, x = a2.run20(p, rr, w)
+                f = fig(b); g = fig(b, "2010-01-01") if key == "nifty_500" else (None,) * 3
+                rows[name] = dict(list=key, back=back, lock=lock, way=name, a_year=f[0], fall=f[1], taxed=f[2], since_2010=g[0], fall_2010=g[1], trades=len(b.trades),
+                                  small=sum(q[0] == "money" for q in b.waits), loan=max([q[1] for q in x.loans], default=0) if x else 0, loan_days=len(x.loans) if x else 0, interest=100 * sum(q[2] for q in x.loans) if x else 0, cash=100 * np.mean([q["cash"] for q in b.reviews]))
+            pd.DataFrame(rows.values()).to_csv(S + f"w390_work/out/long_{key}_{back}_{lock}.csv", index=False)
+        print(key, back, flush=True)
+pd.DataFrame(out).to_csv(S + "w390_work/out/long_waits.csv", index=False); pd.DataFrame(counts).to_csv(S + "w390_work/out/long_counts.csv", index=False)

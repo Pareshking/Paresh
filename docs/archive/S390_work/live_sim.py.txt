@@ -1,0 +1,119 @@
+"""Every month of every live record with and without 20+2. The books (who is in, at what place) are the record's own; only the money differs.
+Checked first: with the rule off the months must be the record's."""
+import os
+S = os.environ["S390_DIR"] + "/"          # the folder with the published files (rel/), a checkout with the new Backtest engine (w390_work/site) and out/
+import sys, pickle, re, json
+sys.path.insert(0, S + "w390")
+import pandas as pd, numpy as np
+from src.loaders import price_limits as pl
+T = pd.Timestamp
+o = pickle.load(open("out/live.pkl", "rb")); at = pl.AtLimit("2026-12-31")
+COST, CAP, BUY = .003, .15, .05
+LED = {"750": "track_record", "1000": "track_record_1000", "nano": "track_record_nano"}
+
+def books(tb):
+    out = {}
+    for d, g in tb.groupby("Period Start"):
+        place = {}
+        for s, a, r in zip(g["Symbol"], g["Action"], g["Reason / Signal"]):
+            m = re.search(r"#(\d+)", str(r)); place[s] = int(m[1]) if m else 999
+        k = g[~g["Action"].str.contains("SELL")]
+        out[T(d)] = (dict(zip(k["Symbol"], k["Weight %"] / 100)), place)
+    return out
+
+MILD = False
+def low(s, d): x = at.on(s, d); return x is not None and x[0] == "L" and (x[1] or not MILD)
+
+def sim(sysk, way, spare=2, rate=.15, log=None):
+    """way: None (sold at the close whatever it is), "wait", "less", "less, no more", "loan"."""
+    v = o[sysk]; px = v["frame"].ffill(); raw = v["frame"]; B = books(v["run"]["tradebook"])
+    fills = sorted(B); days = px.index[px.index >= px.index[px.index.searchsorted(fills[0])]]
+    fills = {px.index[px.index.searchsorted(d)]: d for d in fills}
+    units, cash, value, now, fee, line = {}, 1.0, 1.0, 1.0, 0.0, {}
+    acct = base = 1.0; stuck, orders = {}, []
+    for i, d in enumerate(days):
+        P = px.loc[d]
+        if cash < -1e-12 and i: cash -= -cash * ((1 + rate) ** ((d - days[i - 1]).days / 365) - 1)
+        if (stuck or orders) and d not in fills:
+            sold = 0
+            for s in [s for s in stuck if pd.notna(raw.at[d, s]) and not low(s, d)]:
+                x = units.pop(s) * P[s]; cash += x * (1 - COST / 2); sold += 1
+                if log is not None: log.append((sysk, "sold", s, str(stuck[s][0].date()), str(d.date()), float(round(100 * (P[s] / stuck[s][1] - 1), 2)), px.index.get_loc(d) - px.index.get_loc(stuck[s][0])))
+                del stuck[s]
+            if sold and way == "less" and orders:
+                f = min(1, cash / sum(x for _, x, _ in orders))
+                for s, x, k in orders: units[s] = units.get(s, 0) + x * f * (1 - COST / 2) / P[s]; cash -= x * f
+                orders = [(s, x * (1 - f), k) for s, x, k in orders if f < 1 and stuck]
+            elif way in ("wait", "loan"):
+                for q in list(orders):
+                    s, x, k = q
+                    if (k == "place" and s not in units and len(units) >= 20 + spare) or (way != "loan" and stuck and cash < .98 * x): continue
+                    y = x if way == "loan" and stuck else min(x, max(cash, 0)); orders.remove(q)
+                    if y > 1e-9: units[s] = units.get(s, 0) + y * (1 - COST / 2) / P[s]; cash -= y
+        worth = cash + sum(u * P[s] for s, u in units.items())
+        now *= worth / value - fee; value, fee = worth, 0.0; line[d] = now
+        if d in fills:
+            tgt, place = B[fills[d]]
+            before = {s: u * P[s] / value for s, u in units.items()}
+            acct *= value; sig = px.index[px.index.get_loc(d) - 1]
+            fixed = sig >= T("2026-11-30")
+            new = sorted([s for s in tgt if s not in units], key=lambda s: place[s]); gone = [s for s in units if s not in tgt]
+            if not fixed:
+                w = {s: tgt[s] for s in tgt}; base = acct if (d <= T("2026-10-01") or sysk != "750") else base      # the last return to 5% that counts: 1 October; the two younger records' own first
+            else:
+                w = {s: min(before[s], CAP) for s in tgt if s in units}; free = max(1 - sum(w.values()), 0)
+                # the stuck share is no free money for the purchase's size either: what it asks is the same, what it gets is worked below
+                each = min(BUY * base / acct, free / max(len(new), 1)); top = max([tgt[s] for s in new], default=1); w |= {s: each * tgt[s] / top for s in new}       # one whose sector is at 40% gets less, as in the record
+            hit = [s for s in gone if low(s, d)] if way else []
+            orders, stuck = [], {}
+            if hit:
+                for s in hit: stuck[s] = (d, P[s])
+                for s in list(w):
+                    if s in before and w[s] < before[s] and low(s, d): w[s] = before[s]
+                late = max(len(w) + len(hit) - 20 - spare, 0)
+                for s in list(reversed(new))[:late]: orders.append((s, w.pop(s), "place"))
+                over = sum(w.values()) + sum(before[s] for s in hit) - 1
+                if way.startswith("less") and over > 0:
+                    more = {s: w[s] - before.get(s, 0) for s in w if w[s] > before.get(s, 0)}; f = min(1, over / sum(more.values()))
+                    for s, x in more.items():
+                        w[s] -= x * f
+                        if way == "less" and s in new: orders.append((s, x * f, "share"))
+                elif way == "wait" and over > 0:
+                    for s in reversed([s for s in new if s in w]):
+                        x = min(w[s], over); over -= x; w[s] -= x; orders.append((s, x, "money"))
+                        if w[s] <= 1e-12: del w[s]
+                        if over <= 1e-12: break
+                    if over > 1e-12:
+                        more = {s: w[s] - before[s] for s in w if s in before and w[s] > before[s]}; f = min(1, over / sum(more.values()))
+                        for s, x in more.items(): w[s] -= x * f
+                orders.sort(key=lambda q: place[q[0]])
+                w |= {s: before[s] for s in hit}
+                if log is not None: log.append((sysk, "night", str(d.date()), dict(stuck={s: float(round(100 * before[s], 2)) for s in hit}, new={s: float(round(100 * w.get(s, 0), 2)) for s in new}, waits=[(s, float(round(100 * x, 2)), k) for s, x, k in orders], cash=float(round(100 * (1 - sum(w.values())), 2)))))
+            turn = sum(abs(w.get(s, 0) - before.get(s, 0)) for s in {*w, *before}) / 2
+            fee = turn * COST; units = {s: x / P[s] for s, x in w.items() if x > 1e-12}
+            cash = 1 - sum(units[s] * P[s] for s in units); value = 1.0; acct *= 1 - fee
+            if way is None and log is not None: log.append((sysk, str(d.date()), "largest gap to the record's own parts, points", round(100 * max(abs(w[s] - tgt[s]) for s in tgt), 4)))
+    return pd.Series(line), units, cash, stuck
+
+def months(line):
+    m = line.groupby(line.index.to_period("M")).last(); return (m / m.shift().fillna(1.0) - 1)
+
+if __name__ == "__main__":
+    res = {}
+    for k in LED:
+        led = {m: x["strategy"] for m, x in json.load(open(f"{S}w390/data/{LED[k]}.json"))["months"].items()}
+        log = []; t = pd.DataFrame({"record": pd.Series(led)}); t.index = pd.PeriodIndex(t.index, freq="M")
+        sim(k, None, log=log)
+        d = {"old": months(sim(k, None)[0])}
+        for way in ("wait", "less", "less, no more", "loan"):
+            lg = []; line, units, cash, stuck = sim(k, way, log=lg); d[way] = months(line)
+            if way in ("wait", "less"): log += [(way, *x) for x in lg]
+            if stuck: log.append((way, "still stuck at the end", list(stuck)))
+        d = pd.DataFrame(d); d.insert(0, "record", pd.Series(led).rename(lambda m: pd.Period(m, "M")))
+        print("largest gap of a replayed month to the record (October aside, whose drift is known)", float((d["old"] - d["record"]).drop(pd.Period("2026-10", "M"), errors="ignore").abs().max()))
+        print(k); print((100 * d).round(3).to_string()); [print("  ", x) for x in log]
+        res[k] = d
+    pickle.dump(res, open("out/live_months.pkl", "wb"))
+    MILD = True; print("only a share with one price all day waits")
+    for k in LED:
+        lg = []; d = pd.DataFrame({way or "old": months(sim(k, way, log=lg)[0]) for way in (None, "wait", "less", "loan")}); print(k); print((100 * d).round(3)[lambda x: (x["wait"] - x["old"]).abs() > 1e-4].to_string()); [print("  ", x) for x in lg if x[1] == "sold"]

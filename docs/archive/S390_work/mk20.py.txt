@@ -1,0 +1,118 @@
+"""account20.py: the Backtest's own account with the user's 20+2 rule on top, made from account.py by named changes, each of which must be found once."""
+import os
+S = os.environ["S390_DIR"] + "/"          # the folder with the published files (rel/), a checkout with the new Backtest engine (w390_work/site) and out/
+import re
+P = S + "w390_work/site/src/engine/owntest/"
+s = open(P + "account.py").read()
+def sub(old, new, n=1):
+    global s
+    assert s.count(old) == n, (s.count(old), old[:80])
+    s = s.replace(old, new)
+# the way of paying
+sub("class _Run:\n", '''@dataclass(frozen=True)
+class Way:
+    """The user's rule: up to `spare` locked shares stand beside the full book, the places of the others wait. `pay`: "wait" the last ranked purchases
+    wait for the money; "less" every purchase gets less in step (`again`: the rest when the sale is made); "loan" the missing money is borrowed at `rate`;
+    "spare" a part `keep` of the account is always left in cash and pays for it. `buys`: a purchase at its upper limit waits too (S349)."""
+    pay: str = "wait"
+    spare: int = 2
+    buys: bool = False
+    again: bool = True
+    rate: float = 0.0
+    keep: float = 0.0
+
+
+class _Run:
+    way = Way()
+''')
+# money borrowed, a day's interest
+sub('''                dealt = bool(cutting or self.sells or self.buys) and self.orders(d, cutting, d == stop and stop < self.last)
+''', '''                if self.cash < -1e-12:
+                    x = -self.cash * ((1 + self.way.rate) ** ((dates[d] - dates[d - 1]).days / 365) - 1)
+                    self.loans.append((d, -self.cash / self.value, x / self.value))
+                    self.cash -= x
+                dealt = bool(cutting or self.sells or self.buys) and self.orders(d, cutting, d == stop and stop < self.last)
+''')
+sub("        self.sells: dict[int, float] = {}                   # sales waiting, and the price they were due at\n",
+    "        self.sells: dict[int, float] = {}                   # sales waiting, and the price they were due at\n        self.loans: list[tuple] = []\n        self.nights: list[tuple] = []\n")
+# who waits, and who is paid with what
+a, b = s.index("        for j in new:\n            if w.get(j, 0.0) > 0 and self.high(t, j):"), s.index("        w |= {j: before[j] for j in self.sells}\n        self.buys.sort")
+s = s[:a] + '''        way, n = self.way, self.r.shares
+        if way.buys:
+            for j in new:
+                if w.get(j, 0.0) > 0 and self.high(t, j):
+                    self.buys.append(order(j, w.pop(j), "limit"))
+        # up to `spare` locked shares beside the full book: the places of the others stay empty, the last ranked wait
+        late = max(len(w) + len(self.buys) + len(self.sells) - n - way.spare, 0)
+        for j in [j for j in reversed(new) if j in w][:late]:
+            self.buys.append(order(j, w.pop(j), "place"))
+        over = sum(w.values()) + sum(before[j] for j in self.sells) - 1
+        self.nights.append((t, len(self.sells), late, max(over, 0.0), sum(before[j] for j in self.sells)))
+        if way.pay == "less" and over > 1e-12:
+            more = {j: w[j] - before.get(j, 0.0) for j in w if w[j] > before.get(j, 0.0)}
+            f = min(1.0, over / max(sum(more.values()), 1e-12))
+            for j, x in more.items():
+                w[j] -= x * f
+                if way.again and j in new and x * f > 1e-9:
+                    self.buys.append(order(j, x * f, "share"))
+                if w[j] <= 1e-12:
+                    w.pop(j)
+            over = 0.0
+        if way.pay == "loan" and self.sells:
+            over = 0.0
+        for j in reversed(new):                                      # money not free yet: the last ranked wait for it
+            if over <= 1e-12:
+                break
+            if w.get(j, 0.0) > 0:
+                x = min(w[j], over)
+                over, w[j] = over - x, w[j] - x
+                self.buys.append(order(j, x, "money"))
+                if w[j] <= 1e-12:
+                    w.pop(j)
+        if over > 1e-12:                                             # a return to equal parts: the top-ups share what there is
+            more = {j: w[j] - before[j] for j in w if j in before and w[j] > before[j]}
+            f = min(1.0, over / max(sum(more.values()), 1e-12))
+            for j, x in more.items():
+                w[j] -= x * f
+''' + s[b:]
+sub("if j in before and ((w[j] < before[j] and self.low(t, j)) or (w[j] > before[j] and self.high(t, j))):",
+    "if j in before and ((w[j] < before[j] and self.low(t, j)) or (self.way.buys and w[j] > before[j] and self.high(t, j))):")
+# the fee's own squeeze would undo a loan
+sub("            if short > 0 and free > 0:\n", "            if short > 0 and free > 0 and not (self.way.pay == \"loan\" and self.sells):\n")
+# an empty list of holdings back when nothing waits but money is over: the engine only looks at what cannot be dealt
+# the spare cash: the whole book is made on what is left beside it
+sub("        w, back = self.parts(m, i, book, before, half)\n", '''        keep = self.way.keep
+        w, back = self.parts(m, i, book, before if not keep else {j: x / (1 - keep) for j, x in before.items()}, half)
+        if keep:
+            w = {j: x * (1 - keep) for j, x in w.items()}
+''')
+# the days between: who comes in when a locked share is gone
+a, b = s.index("            for b in list(self.buys):\n                if self.p.traded[d, b.share] and not self.high"), s.index("        return before != (0, len(self.sells), len(self.buys)) or held != len(self.units)")
+s = s[:a] + '''            sold_today = before[1] - len(self.sells)
+            share = [b for b in self.buys if b.waits_for == "share" and self.p.traded[d, b.share]]
+            if share and sold_today and self.cash > 1e-9:
+                f = min(1.0, self.cash / sum(b.part for b in share))
+                for b in share:
+                    self.buys.remove(b)
+                    if f < 1 and self.sells:
+                        self.buys.append(Order(b.share, b.part * (1 - f), "share", b.price, b.asked, b.place, b.below_high))
+                    self.buy(Order(b.share, b.part * f, "share", b.price, b.asked, b.place, b.below_high), d)
+            for b in [b for b in self.buys if b.waits_for != "share"]:
+                shut = not self.p.traded[d, b.share] or (self.way.buys and self.high(d, b.share))
+                poor = self.way.pay != "loan" and b.waits_for != "next" and self.sells and self.cash < .98 * b.part      # its money may still be in a stuck sale
+                full = b.waits_for == "place" and b.share not in self.units and len(self.units) >= self.r.shares + self.way.spare
+                if not (shut or poor or full):
+                    self.buys.remove(b)
+                    self.buy(b, d)
+''' + s[b:]
+sub("        x = min(b.part, max(self.cash, 0.0))\n", "        x = b.part if self.way.pay == \"loan\" and self.sells else min(b.part, max(self.cash, 0.0))\n")
+# a second part of a purchase made on the day of the review
+sub('''def run(p: Panel, r: Rules, *,''', '''def run20(p: Panel, r: Rules, way: Way, **kw) -> tuple[Account, "_Run"]:
+    x = _Run(p, r, None, kw.get("tax", True), 1.0, kw.get("books", False), False, None, NET)
+    x.way = way
+    return x.go(None), x
+
+
+def run(p: Panel, r: Rules, *,''')
+open(P + "account20.py", "w").write(s)
+print("made")
