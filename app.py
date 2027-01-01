@@ -1354,9 +1354,12 @@ rank_df = _with_tv(rank_df)
 # that says what the next check sells (exit_watch.rules_at).
 from src.engine.exit_watch import with_exit_average  # noqa: E402
 from src.engine.model_record import average_closes  # noqa: E402
+from src.loaders.closes_beside import with_highs  # noqa: E402
 from src.ui.formats import session_of, to_session  # noqa: E402
 # To the ranking's session: the closes can run a session ahead of it while the newest day is still being published.
 rank_df = with_exit_average(rank_df, to_session(average_closes(deep_adj_close, system), session_of(adj_close)))
+# One all-time high and one day of it on every page (S368): added here, so the published table and its contract stay as they are.
+rank_df = with_highs(rank_df, to_session(adj_close, session_of(adj_close)))
 
 # ── The system ───────────────────────────────────────────────────────────────
 # Owner, 2026-09-27: three systems in one app, chosen in Configuration, and
