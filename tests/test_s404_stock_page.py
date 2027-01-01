@@ -245,3 +245,29 @@ def test_the_names_of_the_hundred_rupees_stand_side_by_side(w, parts, oi):
     _apart(got)
     assert all(b["x"] >= -1 and b["x"] + b["w"] <= w + 1 for b in got["bars"]) and min(b["w"] for b in got["bars"] if b["class"] != "hat") > 2
     assert {t["t"] for t in got["texts"]} >= {f"\u20b9{round(v)}" for v in parts[1:]}
+
+
+# ── on a phone: nothing past the edge ─────────────────────────────────────────
+
+@pytest.mark.parametrize("place_", [192, 7])
+def test_a_place_keeps_inside_the_screen(place_):
+    """ACI, 192nd: the last figure of its weeks stood 16 px past the edge of a phone."""
+    week = [[f"2026-{m:02d}-{d:02d}", 190 - m, 240, ""] for m in range(1, 13) for d in (4, 11, 18, 25)]
+    week[-1][1] = place_
+    _apart(page(share([quarter(ENDS[-1], 2.0)], week=week), "place();return seen('c-place',390,16)") | {"w": 391})
+
+
+def test_the_steps_the_owners_and_the_lenders_keep_inside_the_screen():
+    q = [quarter(e, 2.5, 2.5) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.0, 9.0, sales=960, op=800)]                # sales 4% lower, all else higher
+    _apart(page(share(q), "stepsC();return seen('c-steps',390,16)"))
+    own = [[f"{m} {n}", 100.0, 55.0, 24.2, 20.0, .8, 100000, 55, 24, 20, 1] for n in (2024, 2025, 2026) for m in ("Mar", "Jun", "Sep", "Dec")]
+    _apart(page(share(q, own=own, counted=True), "owners();return seen('c-own',390)"))
+    y = [{"e": f"Mar {n}", "sales": 1, "net": 1, "x": 1, "eps": 1, "ex": 1, "m": 1, "mx": 1, "asfiled": False, "lend": v} for n, v in zip(range(2017, 2027), (1600, 40, 30, 20, 20, 10, 9, 8, 7, 159))]
+    _apart(page(share(q, y), "lend();return seen('c-lend',390,16)"))
+
+
+def test_the_choices_and_the_first_line_wrap_before_the_page_slides():
+    """MANAKSTEEL: code, sector, size and "On the list" in one line that could not break; with the letters not there yet also "Since listing"."""
+    css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
+    phone = "".join(b for b in css.splitlines() if b.startswith("@media (max-width:47.99em)"))
+    assert ".picks .chips{flex-wrap:wrap}" in phone and "nowrap" not in re.sub("white-space:nowrap", "", phone)
