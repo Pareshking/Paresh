@@ -433,7 +433,9 @@ pages "Pin pages too".
   stop, when there is nothing to compare with: every book of the month is stored, the month before was frozen
   with no bundle (before S185, or `--no-archive`), or the month before is struck in the same run (a missed
   freeze caught up). Both books are read under today's tickers (`book_moves(aliases=...)`), so a stock renamed
-  since the bundle was built is one name. A `--force` rebuild compares nothing. A rehearsal (`--archive-dir`)
+  since the bundle was built is one name. A moved book passes only when it is the one book the owner accepted for that
+  record and month (`load_accepted_book`: the same names, each weight within 0.01 pp; an entry with no reason or no
+  decision does not count). A `--force` rebuild compares nothing. A rehearsal (`--archive-dir`)
   has no R2: a bundle it cannot read is said, not refused, unless a drift is being cleared. A held stock's
   weight drifts with its closes, so a restated close of a held stock is a moved book. The same trial now stops
   ("the 2026-12 book moved since 2026-11's freeze formed it (INDHOTEL in, ABDL out)"); with no price moved it
