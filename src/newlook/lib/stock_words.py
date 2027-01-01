@@ -355,6 +355,11 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
+def _next_result(told, due, today) -> str:
+    """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed."""
+    return f"{day(told)}, announced" if told else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
+
+
 def _place(w: dict, f: SimpleNamespace) -> None:
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["h5"], w["s5"] = "Its place is not known just now.", "The list it may be on could not be read. Its price here is its own."
@@ -424,7 +429,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         w["when"].append(["Reported", "today" if days == 0 else f"{day(rep)}, {days} day{'s' if days != 1 else ''} ago"])
     else:
         w["when"].append(["Reported", "we do not have the day"])
-    w["when"].append(["Next result", f"{day(nxt)}, announced" if nxt else f"by {day(f.due)}; not announced" if pd.Timestamp(f.due) >= pd.Timestamp(f.day) else f"was due by {day(f.due)}; we do not have it"])
+    w["when"].append(["Next result", _next_result(nxt, f.due, f.day)])
     for at, what in f.ahead:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])

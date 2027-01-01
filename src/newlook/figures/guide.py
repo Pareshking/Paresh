@@ -184,7 +184,7 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
     if small is not None:
         rows.append(["our smaller list", number(pd.to_numeric(small.ranking["Market Cap (Cr)"], errors="coerce").median(), 4)])
     w = tm.series.table.set_index("Symbol")["Weight %"].astype(float)
-    return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum() / w.sum() * 100)) if len(w) else None}
+    return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum())) if len(w) else None}      # of all its money, the cash with it
 
 
 # ── the record ────────────────────────────────────────────────────────────────
