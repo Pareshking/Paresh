@@ -35,7 +35,7 @@ function look(k){
   const n=v.line.length,ch=(i,c)=>{const a=v.line[n-1]?.[c],b=v.line[n-1-i]?.[c];return a==null||b==null?null:(a/b-1)*100};
   v.listFour=ch(4,1);v.now_=U.list_since_start_pct;v.idx=U.index_since_start_pct;v.mon=U.list_month_pct;v.monIdx=U.index_month_pct;
   v.four_=I?.four_sessions_pct??null;v.one=I?.one_day_pct??null;v.dayList=ch(1,1);v.dayIdx=ch(1,2);v.idxFour=ch(4,2);
-  v.gap=v.idx==null||!I;v.noMonth=v.mon==null;v.M=L.month.name;v.Mo=L.month.whole?v.M:v.M+' so far';
+  v.gap=v.idx==null||!I;v.noMkt=!I/* the market's own close, for what is said of the market alone */;v.noMonth=v.mon==null;v.M=L.month.name;v.Mo=L.month.whole?v.M:v.M+' so far';
   return v;
 }
 /* the words about a fall come from the approved limits, never from the page */
@@ -60,8 +60,9 @@ const LISTS={
   smaller_companies:{name:'Smaller companies',mid:'smaller-companies',word:'small',sys:'nano'}
 };
 for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{reading:1,lost:1,none:1}:D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
-  /* the index beside a list: the market itself (the Nifty Total Market), or for the smaller companies the nearest there is. n: its full name; s, p: in a picture, on the phone; w: in a sentence */
-  const n=L.index;L.ix=n===MKT?{n,s:'The market',p:'Market',w:'the market'}:{n,s:n.replace('Nifty ',''),p:n.replace(/^Nifty | \d+$/g,''),w:'its index',own:1}}
+  /* the index beside a list: the market itself (the Nifty Total Market), NSE's Nifty 1000 for its list from January 2027, or for the smaller companies the nearest there is. n: its full name; s: in a picture; w: in a
+     sentence. a, h, p: the same for a result since the list began: in a sentence, over a column, on the phone. Since the Nifty 1000 list began its index has changed once (lib/yardstick.py): on [the day, the one before, the line that says so] */
+  const n=L.index,on=L.joined,s=n.replace(/^Nifty (?!\d)/,'');L.ix=n===MKT?{n,s:'The market',p:'Market',w:'the market',a:'the '+n,h:'The market'}:{n,s,p:on?'Index':n.replace(/^Nifty | \d+$/g,''),w:'its index',a:on?'its index':'the '+n,h:on?'Its index':s,own:1,on}}
 const KEYS=Object.keys(LISTS);
 /* ================= today: where the list stands, must anything be done, when ================= */
 let first=true;
@@ -103,7 +104,7 @@ function hero(v,k,L){
   /* one box, most urgent line first */
   const box=[];
   if(v.phase==='late')box.push(`<b>Everything below is from ${day(v.asOf,{wd:1})}.</b> ${gone(B,v.now)?`A new list was due to be bought on ${day(B,{wd:1})}; this is still the old one.`:v.now.slice(0,10)===B?'A new list is due to be bought at today\u2019s close. We cannot show it until the prices arrive.':gone(W,v.now)?`The next check was due at the close of ${day(W,{wd:1})}. We cannot show it until the prices arrive.`:'We cannot say what has happened since.'}`);
-  if(v.gap)box.push(L.ix.own?`<b>One file has not arrived:</b> the index closes of ${date}. Wherever one is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`:`<b>One figure has not arrived:</b> the ${L.ix.n}\u2019s close of ${date}. Wherever it is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`);
+  if(v.gap)box.push(L.ix.own&&v.noMkt?`<b>One file has not arrived:</b> the index closes of ${date}. Wherever one is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`:`<b>One figure has not arrived:</b> the ${L.ix.n}\u2019s close of ${date}. Wherever it is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`);
   if(v.noMonth)box.push(`<b>One figure has not arrived:</b> what the list made in ${v.M}. Wherever it is needed you will see \u201c${NA}\u201d. The other figures stand.`);
   if(fw&&fw.rank>=2)box.push(`<b>${fw.say.split('. ')[0]}.</b> ${fw.say.split('. ').slice(1).join('. ')}`);
   const bad=L.h.filter(h=>h.st==='sell'&&h.rule!=='close'),mute=L.h.filter(h=>h.st==='sell'&&h.rule==='close'),off=L.h.filter(h=>h.st==='off'),stuck=[...bad,...off].filter(dry);
@@ -122,12 +123,12 @@ function hero(v,k,L){
   const cell=(key,x)=>`<td>${f1(key,sg(x))}</td>`;
   const small=(l,a,b)=>`<tr class="lite"><th scope="row">${l}</th>${a}${b}</tr>`;
   /* the index beside the list is explained once, here */
-  const what=L.ix.own?[`The ${L.ix.n} is the nearest index there is: these companies are smaller still.`,`${L.ix.n}, the nearest there is: these companies are smaller still.`]
+  const what=L.ix.on?[L.ix.on[2],L.ix.on[2]]:L.ix.own?[`The ${L.ix.n} is the nearest index there is: these companies are smaller still.`,`${L.ix.n}, the nearest there is: these companies are smaller still.`]
     :k==='nifty_1000'?[`The market is the ${L.ix.n}, 750 companies: the Nifty 1000\u2019s own index has a history only from January 2027.`,`The market: ${L.ix.n}, until the Nifty 1000 has a history of its own (January 2027).`]
     :[`The market is the ${L.ix.n}, 750 Indian companies: the larger one is, the more it counts.`,`The market: ${L.ix.n}, 750 companies.`];
   /* two figures of ten or more need more room: they stand a little smaller where there is little */
   $('#score').classList.toggle('two-digit',[v.now_,v.idx].some(x=>Math.abs(x)>=9.95));
-  $('#score').innerHTML=`<table class="num"><caption class="vh">The list beside the ${L.ix.n}, over the same days</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.s.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
+  $('#score').innerHTML=`<table class="num"><caption class="vh">The list beside ${L.ix.a}, over the same days</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.h.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
     <tr><th scope="row">Since ${day(L.start)}<small>live record</small></th>${cell('list_since',v.now_)}${cell('idx_since',v.idx)}</tr>
     ${small(v.Mo,cell('list_month',v.mon),cell('idx_month',v.monIdx))}${small(`On ${day(v.asOf,{wd:1})} alone`,cell('list_day',v.dayList),cell('idx_day',v.dayIdx))}</tbody></table>
     <p class="fine"><span class="wide">After trading costs, before tax. ${what[0]}</span><span class="slim">${what[1]}</span></p>`;
@@ -149,8 +150,8 @@ function ruler(v,k,fw){
   const lf=v.listFour==null?null:r1(v.listFour),i4=v.four_==null?null:r1(v.four_),worse=i4!=null&&i4<0&&lf!=null&&lf<i4-.05;
   const list=lf==null?'':lf>=0?`The list rose ${f1('list_four',un(lf))}`:`The list fell ${f1('list_four',un(lf))}`;
   /* the scale is of the market's falls; a list with an index of its own stands beside that one (S372). Twice as much as next to nothing says nothing */
-  const ix=LISTS[k].ix,own=ix?.own&&v.idxFour!=null?r1(v.idxFour):null,far=-lf>=2*-i4;
-  const tail=lf==null?'':own!=null?`; its index, the ${ix.n}, ${Math.abs(own)<.05?'did not move':(own<0?'fell ':'rose ')+un(own)}.`:lf>=0||!worse?'.':-lf<5?', more than the market.':`, ${far?i4>-1?'far more than the market':'more than twice as much':'more than the market'}; we have not counted how often it does.`;
+  const ix=LISTS[k].ix,own=ix?.own&&v.idxFour!=null?r1(v.idxFour):null,both=ix?.on&&v.line.at(-5)[0]<ix.on[0]/* four days over the change of index */,far=-lf>=2*-i4;
+  const tail=lf==null?'':own!=null?`; its index${both?'':`, the ${ix.n},`} ${Math.abs(own)<.05?'did not move':(own<0?'fell ':'rose ')+un(own)}.`:lf>=0||!worse?'.':-lf<5?', more than the market.':`, ${far?i4>-1?'far more than the market':'more than twice as much':'more than the market'}; we have not counted how often it does.`;
   const word=i4==null?'':fw.rank<0?`The market ${i4>0?'rose':'did not fall'}.`:fw.rank>=2?`${fw.say.split('.')[0]}. ${v.one<=-1.5?`On the last day alone: ${sg(v.one)}.`:''}`:worse&&fw.rank===0?fw.say.replace(/^[^.]*\./,'Ordinary for the market.'):fw.say;
   const zones=[['ordinary',0,3,'under 3%'],['bad',3,5,'3 to 5%'],['rare',5,7,'5 to 7%'],['extreme',7,9,'7% or more']],on=i4==null||i4>=0?-1:Math.min(-i4,8.9);
   $('#four').innerHTML=`<h2 class="q">${v.late?`Four trading days to ${day(v.asOf)}`:'The last four trading days'}</h2>
@@ -169,10 +170,10 @@ function liveChart(v,L){
   const head=now==null?`${pt(wg)} points ${side} at the widest`:`${pt(wg)} points ${side} on ${longDay(rows[wi][0])}, ${Math.abs(now)<=1?'level '+v.now1:wi===n-1?'the widest so far':`${pt(now)}\u00a0${now<0?'behind':'ahead'} ${v.now1}`}`;
   const host=$('#c-live');
   frame(host,{n,read:'Read the chart day by day',
-    label:`The list and the ${L.ix.n} each day since ${day(L.start)}. On ${day(v.asOf)}: the list ${sg(v.now_)}, ${L.ix.n} ${v.idx==null?'missing':sg(v.idx)}. The widest gap was ${pt(wg)} points, the list ${side}, on ${day(rows[wi][0])}.`,
-    tip:i=>({h:day(rows[i][0],{wd:1}),r:[['var(--yours)',sg(rows[i][1]),'The list'],['var(--mkt)',rows[i][2]==null?NA:sg(rows[i][2]),L.ix.s,'thin']]}),
+    label:`The list and ${L.ix.a} each day since ${day(L.start)}. On ${day(v.asOf)}: the list ${sg(v.now_)}, ${L.ix.on?L.ix.a:L.ix.n} ${v.idx==null?'missing':sg(v.idx)}. The widest gap was ${pt(wg)} points, the list ${side}, on ${day(rows[wi][0])}.`,
+    tip:i=>({h:day(rows[i][0],{wd:1}),r:[['var(--yours)',sg(rows[i][1]),'The list'],['var(--mkt)',rows[i][2]==null?NA:sg(rows[i][2]),L.ix.h,'thin']]}),
     cap:`orange between the lines: the list leads. Blue: ${L.ix.w} does.`,
-    table:{head:['Close of','The list',L.ix.n],rows:rows.map((r,i)=>[day(r[0],{y:1}),sg(r[1]),r[2]==null?NA:sg(r[2])]).reverse()},
+    table:{head:['Close of','The list',L.ix.on?L.ix.h:L.ix.n],rows:rows.map((r,i)=>[day(r[0],{y:1}),sg(r[1]),r[2]==null?NA:sg(r[2])]).reverse()},
     draw(w,g){
       const sm=w<560,h=sm?272:Math.min(360,Math.max(280,innerHeight*.36)),l=sm?g+40:44,r=sm?g+66:L.ix.own?98:92,t=10,b=sm?44:46;
       const x=i=>l+(w-l-r)*i/(n-1),y=q=>t+(h-t-b)*(hi-q)/(hi-lo);
@@ -201,7 +202,7 @@ function liveChart(v,L){
       s+=`<g class="note">${VL(gx,up,low,'stroke:var(--ink);stroke-width:1.75')}${[ya,ym].map(q=>H(gx-5,gx+5,q).replace('class="grid"',cap2())).join('')}${spots.c>=1?'':spots.L.map((q,i)=>T(spots.X,spots.Y+F-1+i*17,q,i?'n':'v',spots.an,i?'':`style="font-size:var(${sm?'--pic-name':'--picx-17'})"`)).join('')}</g>`;
       const a=A.at(-1),m=M.filter(Boolean).at(-1);s+=tip(...m,'var(--mkt)')+tip(...a,'var(--yours)');
       const gap=18;let la=a[1],lb=m[1];if(Math.abs(la-lb)<gap){const c=(la+lb)/2,u=la<=lb?-1:1;la=c+u*gap/2;lb=c-u*gap/2}
-      s+=T(x(n-1)+10,la+5,'The list','v','start','style="fill:var(--yours-t)"')+T(x(n-1)+10,lb+5,sm?L.ix.p:L.ix.s,'n','start','style="font-size:var(--pic-name);fill:var(--mkt-t);font-weight:var(--w-name)"')+'<g class="cur"></g>';
+      s+=T(x(n-1)+10,la+5,'The list','v','start','style="fill:var(--yours-t)"')+T(x(n-1)+10,lb+5,sm?L.ix.p:L.ix.h,'n','start','style="font-size:var(--pic-name);fill:var(--mkt-t);font-weight:var(--w-name)"')+'<g class="cur"></g>';
       return{h,svg:s,x,top:t-6,bot:h-b,cur:i=>VL(x(i),t-6,h-b)+(rows[i][2]==null?'':tip(x(i),y(rows[i][2]),'var(--mkt)'))+tip(x(i),y(rows[i][1]),'var(--yours)')};
     }});
   const hd=el('h2','live-head',head+'.');host.prepend(hd);
@@ -223,15 +224,15 @@ function results(v,k,L){
   const s0=dt(L.start),e0=dt(D.as_of),lived=(e0.getUTCFullYear()-s0.getUTCFullYear())*12+e0.getUTCMonth()-s0.getUTCMonth()+(s0.getUTCDate()<25?1:0)-(part&&!over?1:0);
   if(done.length>2&&lived>done.length&&/^(Behind|Ahead|Level)/.test(h)&&!h.includes(' since '))h=`The last ${num(done.length)} months: ${h[0].toLowerCase()}${h.slice(1)}`;
   $('#h-list').textContent=h;
-  put('listOne',L.avg==null?'':`The average share it can choose from ${Math.abs(L.avg)<.05?'<b>did not move</b>':`${L.avg<0?'fell':'rose'} <b>${un(L.avg)}</b>`} since ${day(L.start)}: a fairer yardstick than an index ${L.ix.own?'of larger companies':'led by the largest companies'}.${CASH(L)<10?'':` <b>${un(CASH(L),0)} of its money is cash:</b> ${L.h.length?`it holds ${shares(L.h.length)}, and only they move with prices.`:'it holds no share.'}`}`);
+  put('listOne',L.avg==null?'':`The average share it can choose from ${Math.abs(L.avg)<.05?'<b>did not move</b>':`${L.avg<0?'fell':'rose'} <b>${un(L.avg)}</b>`} since ${day(L.start)}: a fairer yardstick than an index ${L.ix.own&&L.ix.n!=='Nifty 1000'?'of larger companies':'led by the largest companies'}.${CASH(L)<10?'':` <b>${un(CASH(L),0)} of its money is cash:</b> ${L.h.length?`it holds ${shares(L.h.length)}, and only they move with prices.`:'it holds no share.'}`}`);
   const all=res.flatMap(r=>[r.a,r.b,r.m,...(r.r||[])]).filter(q=>q!=null),lo=Math.min(-11,...all.map(q=>q-1)),hi=Math.max(13,...all.map(q=>q+1)),at=q=>((q-lo)/(hi-lo)*100).toFixed(2)+'%';
   const strip=r=>`<span class="strip${r.a!=null&&r.b!=null&&Math.abs(r.a-r.b)<1.2?' both':''}" aria-hidden="true"><i class="zero" style="left:${at(0)}"></i>${r.r?`<i class="rng" style="left:${at(r.r[0])};width:${((r.r[1]-r.r[0])/(hi-lo)*100).toFixed(2)}%"></i>`:''}${r.m==null?'':`<i class="mom" style="left:${at(r.m)}"></i>`}${r.b!=null?`<i class="ix" style="left:${at(r.b)}"></i>`:''}${r.a==null?'':`<i class="li" style="left:${at(r.a)}"></i>`}</span>`;
   const mom=r=>r.r?`<span class="rg">${sg(r.r[0])===sg(r.r[1])?sg(r.r[1]):sg(r.r[0]).replace('%','')+' to '+sg(r.r[1])}</span><small class="wide">one: ${sg(r.m)}</small>`:NA;
   const key=(r,w)=>r.k==='since'?w+'_since':!r.done?w+'_month':null,cell=(r,w,x)=>key(r,w)?f1(key(r,w),sg(x)):sg(x);
   /* on the phone the strip stands under its row, the full width of the screen; on the computer beside it */
-  $('#res').innerHTML=`<table class="res num${res.some(r=>Math.max(Math.abs(r.a),Math.abs(r.b))>=9.95)&&L.ix.own?' two-digit':''}"><caption class="vh">The list beside the ${L.ix.n} and NSE\u2019s momentum indices</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.s}</th><th scope="col"><span class="wide">Five NSE momentum indices</span><span class="slim">5 momentum indices</span></th><td class="s" aria-hidden="true"></td></tr></thead><tbody>
+  $('#res').innerHTML=`<table class="res num${res.some(r=>Math.max(Math.abs(r.a),Math.abs(r.b))>=9.95)&&L.ix.own?' two-digit':''}"><caption class="vh">The list beside ${L.ix.a} and NSE\u2019s momentum indices</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>${L.ix.h}</th><th scope="col"><span class="wide">Five NSE momentum indices</span><span class="slim">5 momentum indices</span></th><td class="s" aria-hidden="true"></td></tr></thead><tbody>
     ${res.map(r=>`<tr><th scope="row">${say(r)}</th><td><b>${cell(r,'list',r.a)}</b></td><td>${cell(r,'idx',r.b)}</td><td>${mom(r)}</td><td class="s" aria-hidden="true">${strip(r)}</td></tr><tr class="under-row" aria-hidden="true"><td colspan="4">${strip(r)}</td></tr>`).join('')}</tbody>${L.was.length?`<tfoot><tr><td colspan="5">Nifty 500, as recorded: ${L.was.map(q=>`${q[0]} ${sg(q[1])}`).join(', ')}.</td></tr></tfoot>`:''}</table>
-    ${capt(`right of the upright line is a gain. Orange: the list. Blue: ${L.ix.own?'the '+L.ix.s:L.ix.w}. Grey: the range of the five momentum indices, one of them marked.`)}
+    ${capt(`right of the upright line is a gain. Orange: the list. Blue: ${L.ix.own&&!L.ix.on?'the '+L.ix.s:L.ix.w}. Grey: the range of the five momentum indices, one of them marked.${L.ix.on?' '+L.ix.on[2]:''}`)}
     ${v.gap?`<p class="fine">${L.ix.s} ${NA}: its close of ${day(v.asOf)} is missing.</p>`:v.noMonth?`<p class="fine">The list ${NA}: its ${v.M} figure has not arrived.</p>`:''}`;
   const U=L.use,ixf=U.index_same_days_pct;
   $('#facts').innerHTML=[
@@ -589,7 +590,7 @@ function lift(k,L){
       return{h:t+R.length*rh-(sm?6:10),svg:s}}});
 }
 function ways(v,L){
-  const gap=v.gap,a=L.ways,b=D.ways12,A=x=>gap?NA:x,pc=x=>x==null?NA:Math.round(x)+'%',W=[[MKT,A(f1('mkt_since',sg(a.index_pct))),A(sg(b.index_pct))],['The average share',sg(a.average_share_pct),sg(b.average_share_pct)],['The middle share',sg(a.middle_share_pct),sg(b.middle_share_pct)],['Shares that beat the index',A(pc(a.beat_the_index_pct)),A(pc(b.beat_the_index_pct))]];
+  const gap=v.noMkt,a=L.ways,b=D.ways12,A=x=>gap?NA:x,pc=x=>x==null?NA:Math.round(x)+'%',W=[[MKT,A(f1('mkt_since',sg(a.index_pct))),A(sg(b.index_pct))],['The average share',sg(a.average_share_pct),sg(b.average_share_pct)],['The middle share',sg(a.middle_share_pct),sg(b.middle_share_pct)],['Shares that beat the index',A(pc(a.beat_the_index_pct)),A(pc(b.beat_the_index_pct))]];
   put('waysHead',gap||a.middle_share_pct==null?'What the usual share did':a.index_pct-a.middle_share_pct>1?'The index is not the usual share':a.middle_share_pct-a.index_pct>1?'The usual share did better than the index':'The usual share did about as well as the index');
   put('waysOne',gap||a.beat_the_index==null?'':`Since ${longDay(a.since)} <b>${a.beat_the_index} of its ${a.of} shares</b> did better than the index.`);
   $('#c-ways').innerHTML=`<table class="ways tbl num"><thead><tr><td></td><th scope="col">Since ${day(a.since)}</th><th scope="col">12\u00a0months</th></tr></thead><tbody>${W.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
@@ -597,7 +598,7 @@ function ways(v,L){
 }
 /* ---------- price against profit: said once, here ---------- */
 function pe(v){
-  const E=D.pev,gap=v.gap||!E.known,P=D.pe,pn=P.length,p1=x=>x.toFixed(1),now=E.now,use=E.usual,lo8=p1(E.lo),hi8=p1(E.hi),yr=(dt(D.as_of)-dt(E.since))/31556952e3,Y=Math.floor(yr),long=yr-Y<.35?`just over ${num(Y)} years`:yr-Y>.75?`almost ${num(Y+1)} years`:`about ${num(Y)} and a half years`;
+  const E=D.pev,gap=v.noMkt||!E.known,P=D.pe,pn=P.length,p1=x=>x.toFixed(1),now=E.now,use=E.usual,lo8=p1(E.lo),hi8=p1(E.hi),yr=(dt(D.as_of)-dt(E.since))/31556952e3,Y=Math.floor(yr),long=yr-Y<.35?`just over ${num(Y)} years`:yr-Y>.75?`almost ${num(Y+1)} years`:`about ${num(Y)} and a half years`;
   put('peShort',gap?`Today ${NA}; usual ${p1(use)}.`:`${p1(now)} times; usual ${p1(use)}.`);
   put('peSay',gap?'Today\u2019s figure needs the index\u2019s close, which is missing.':`The ${MKT} costs <b>${f1('pe',p1(now))} times</b> its yearly profit; the usual figure is ${p1(use)}. It was ${(q=>q<1?'almost never lower':q>99?'almost always lower':'lower')(Math.round(E.lower_on_pct_of_days))} than ${v.late?'this':'now'}${(q=>q<1||q>99?'':` on ${q}% of days`)(Math.round(E.lower_on_pct_of_days))} since October 2021. The index began then, so nothing earlier can be compared: this covers ${long}. ${p1(now)===p1(use)?'Usual is not the same as cheap or dear.':now<use?'Below usual is not the same as cheap.':'Above usual is not the same as dear.'}`);
   frame($('#c-pe'),{n:pn,read:'Read the chart week by week',label:`Price of the ${MKT} in times of its yearly profit, weekly since October 2021. Now ${gap?'missing':p1(now)}, usually ${p1(use)}; 8 days in 10 between ${lo8} and ${hi8}. Lowest ${p1(E.lowest)}, highest ${p1(E.highest)}.`,
@@ -625,7 +626,7 @@ function depthScale(w,L){
 const DEPTH=D.depth.map(q=>Math.min(q,62.4)),deepOf=h=>Math.min(-(h.hi??0),62.4);
 const BANDS=[['at its high',0,0],['under 5%',0,5],['5 to 10%',5,10],['10 to 20%',10,20],['20 to 30%',20,30],['30 to 40%',30,40],['40 to 50%',40,50],['50 to 60%',50,60],['60% or more',60,65]];
 function hang(v,k,L){
-  const Q=D.dots.v,gap=v.gap,I=D.index,near=I&&-I.below_record_pct<=5,cnt=[...D.dots.rows].reverse().map(r=>r[1]),low=L.h.filter(h=>h.hi<=-20).length,N=L.h.length,B=D.asked.beaten_down,half=Q.down_20_pct>50,u=Q.usual_down_20_pct;
+  const Q=D.dots.v,gap=v.noMkt,I=D.index,near=I&&-I.below_record_pct<=5,cnt=[...D.dots.rows].reverse().map(r=>r[1]),low=L.h.filter(h=>h.hi<=-20).length,N=L.h.length,B=D.asked.beaten_down,half=Q.down_20_pct>50,u=Q.usual_down_20_pct;
   put('dotHead',gap?`${half?'More than half':'About '+un(Q.down_20_pct,0)+' of'} the shares are 20% or more below their highs.`:Q.middle<=10?'The index is near its record, and so are most shares.':near?'The index is near its record. Most shares are not.':-I.below_record_pct<Q.middle?`The index is ${un(I.below_record_pct,0)} below its record. The usual share is further down.`:`The index is ${un(I.below_record_pct,0)} below its record.`);
   put('dotOne',`Of ${Q.measured} ${MKT} shares, <b>${Q.down_20_or_more}</b> are 20% or more below their one-year high${u==null?'':`; on a usual day ${u>=45&&u<=50?'nearly half':'about '+Math.round(u)+'%'} are`}.`);
   put('dotList',`${gap?`The ${MKT}\u2019s close of ${day(v.asOf)} is missing. `:`The ${MKT} closed at ${Math.round(I.close).toLocaleString('en-IN')}, ${Math.abs(I.below_record_pct)<.05?'at its record':`${un(I.below_record_pct)} below its record`}. `}${low?`Of the list\u2019s ${N}, <b>${num(low)} ${low>1?'are':'is'}</b> 20% or more down. The rule buys only within 20% of the high${low<=N/4?', so most hang near the top. That is mostly by design and no sign of skill':', so these fell after they were bought'}.`:`<b>None of the list\u2019s ${N}</b> is 20% or more down. That is mostly by design and no sign of skill: the rule buys only within 20% of the high.`}`);

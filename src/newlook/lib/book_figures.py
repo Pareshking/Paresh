@@ -17,6 +17,7 @@ from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
 from src.newlook.lib import names
 from src.newlook.lib.systems import System
+from src.newlook.lib.yardstick import MARKET_NAME, Yardstick
 
 # The five sizes of company the Nifty Total Market is made of, largest first: what the pages call them, NSE's index.
 SIZES = (("Nifty 50", "nifty_50"), ("next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"),
@@ -68,14 +69,15 @@ def live_start(y: System) -> tuple[pd.Timestamp, float]:
     return pd.Timestamp(fill if fill is not None else eq.index[0]), float(eq.iloc[0])
 
 
-def emptied(y: System, index: pd.Series, name: str | None = None) -> dict:
+def emptied(y: System, beside: Yardstick) -> dict:
     """{"empty": what a page says of a list that holds no share}: when its last ones were sold, and what it has made since it is live beside
-    its index. `name`: that index, where it is not the market. {} for every other list."""
+    its index, which is named where it is not the market. {} for every other list."""
     if not y.emptied:
         return {}
-    start, value = live_start(y)
+    (start, value), index = live_start(y), beside.levels
+    said = {} if beside.name == MARKET_NAME else beside.words(start, "ix")
     return {"empty": {**y.emptied, "since": iso(start), "a": number((float(y.series.equity.iloc[-1]) / value - 1) * 100),
-                      "b": number(window_return(index, start, y.as_of, as_percent=True)) if index.index[-1] >= y.as_of else None, **({"ix": name} if name else {})}}
+                      "b": number(window_return(index, start, y.as_of, as_percent=True)) if index.index[-1] >= y.as_of else None, **said}}
 
 
 def line(y: System, index: pd.Series, market: pd.Series) -> list[list]:
@@ -145,7 +147,7 @@ def standing(rows: list[list], index: pd.Series) -> dict:
     worst = depth.idxmin()
     top = v[:worst].idxmax()
     return {"below_high_pct": number(depth.iloc[-1] * 100), "high_on": iso(v.idxmax()), "worst_fall_pct": number(depth.min() * 100),
-            "worst_on": iso(worst), "fell_from": iso(top), "index_same_days_pct": number(window_return(index, top, worst, as_percent=True))}
+            "worst_on": iso(worst), "fell_from": iso(top), "index_same_days_pct": number(window_return(index, top, worst, as_percent=True)) if index.index[-1] >= worst else None}
 
 
 # ── what it holds ─────────────────────────────────────────────────────────────
@@ -406,12 +408,13 @@ def average_share(prices: pd.DataFrame, members: set[str], a, b) -> pd.Series:
     return ((last_close(px, b) / last_close(px, a) - 1) * 100).dropna()
 
 
-def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Series, momentum: dict[str, pd.Series], closes: pd.DataFrame,
+def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: dict[str, pd.Series], closes: pd.DataFrame,
                  history: dict, pool: Callable[[pd.Timestamp], set[str]], prices: pd.DataFrame, places: dict[str, list], growth: pd.DataFrame,
                  times: pd.DataFrame, middle: Callable[[pd.DataFrame], float | None], money: dict[str, float] | None,
                  full: dict[str, str], short: dict[str, str], volume: pd.DataFrame | None) -> dict:
     """Everything the page says about one list."""
     start, _ = live_start(y)
+    index = beside.levels
     rows = line(y, index, market)
     res = results(y, index, momentum)
     since, month = res[0], res[1]
@@ -434,7 +437,7 @@ def list_figures(y: System, *, index_name: str, index: pd.Series, market: pd.Ser
     ahead = None if index_month is None else sum(h["c"] > (index_fill if h["nw"] else index_month) for h in held if h["c"] is not None)
     under = [h["t"] for h in held if h["t"] is not None]
     return {
-        "index": index_name, "start": iso(start), "line": rows, "res": res,
+        **beside.words(start), "start": iso(start), "line": rows, "res": res,
         "was": [[f"{m['month']:%B}", number(m["recorded_index"])] for m in months_ if m["finished"] and m["recorded_index"] is not None],
         "use": {"list_since_start_pct": since["a"], "list_month_pct": month["a"], "index_since_start_pct": since["b"],
                 "index_month_pct": month["b"], "list_below_its_high_pct": stood["below_high_pct"], "high_on": stood["high_on"],
