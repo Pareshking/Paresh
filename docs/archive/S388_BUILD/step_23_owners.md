@@ -6,19 +6,21 @@ or so, and 65 that file at BSE only). The rest says "the main owners" as before.
 ## Weak points first
 
 1. **Filled for 332 companies.** `build` has to run on all filings when they are on R2. Without it the nightly step fills 60 a night, about a month.
-2. **"Founders" is known for 31 companies only**, each by a sentence of its own report (`../S359_COMPANIES/known_owners.md`). All others led by people say "the family that
-   controls it" or "the persons who control it". A rule that read it from the company's name was built and taken out: a name does not prove who founded.
-3. Joint ventures (Titan, Petronet, Indraprastha Gas, Juniper) stay "the main owners". Suggestion: name the two largest; not built.
-4. A parent abroad has the name it files under, which a reader may not know (BCP Asia II Holdco VII of Aadhar Housing). Those read in a report are in `KNOWN`.
-5. Asian Paints' founders come from a search's extract of a speech at the exchange, not from the page itself. Cupid and Max Healthcare (bought, not founded) likewise.
+2. **"Founders" is known for 49 companies only**, each by a sentence of its own report (`../S359_COMPANIES/known_owners.md`). All others led by people say "the family that
+   controls it" or "the persons who control it". A rule that read it from the company's name was built and taken out: a name does not prove who founded. Of the 100 largest,
+   these still have no sentence in their reports of 2025-26: Mahindra, Divi's, Eicher, Grasim, Hindalco, IndiGo, Motherson, Laurus Labs, Varun Beverages, Marico, Vedanta Aluminium.
+3. Two owners side by side are named (rule O18), a family only as "a family". Where the filing shows more than two with people among them, it stays "the main owners" (Manipal Hospitals).
+4. A parent or owner abroad has the name it files under, which a reader may not know (BCP Asia II Holdco VII of Aadhar Housing, Two Seas Holdings of Juniper Hotels, Behryanda of
+   Cohance). Those read in a report are in `KNOWN`.
+5. One group under several names is known by a document only (rule O18c). Cohance (two sister companies of one group), Aegis (one person behind two foreign companies), Ipca and
+   Star Health say "its main owner, ..., and others with it": true, and less than could be said.
 6. `renew` was tried against a made-up exchange only; the first real night has to be read (`nse_reference_sync`, step "What kind of owner each company has").
 7. The filings also give pledged shares; the page still says "We have no data on pledged shares". An idea for a row of its own.
 
-## Counts (332 companies)
+## Counts (332 companies, as the page says them)
 
-Family 120, parent company 69, main owner with less than half 44, Government 44, several persons 25, one person 6, nobody 10, unknown 14.
-Ten largest unknown: Titan, Vodafone Idea, Manipal Hospitals, GMR Airports, Aster DM, Jindal Stainless, Petronet LNG, Adani Total Gas, Dhoot Transmission, Indraprastha Gas
-(GSK Pharma is unknown in the filing and known from its report).
+A family 126, a parent company 77, the Government 44, a main owner with less than half 28, several persons 24, owners side by side 10, no promoter 10, one person 6, nobody with a large part 3, a fund 1, unknown 2. Of the people's companies 49 are their founders' by a document.
+Left unknown: Manipal Hospitals, Camlin Fine Sciences.
 
 ## The companies checked against a document
 
@@ -44,8 +46,13 @@ Annual report 2025-26, page of the file at BSE, unless another is named. Percent
 | Reliance | the founding family | p. 41 "Founder Chairman"; p. 110 the holding companies (Srichakra Commercials LLP 10.93) |
 | Ambuja Cements | the family that controls it | p. 250: Holderind is held by "an entity of Adani family" |
 | Poonawalla Fincorp | the family that controls it, not "founding" | p. 38: "Following its acquisition by Rising Sun Holdings"; renamed from Magma Fincorp on 5 August 2021 (NSE's list of name changes) |
-| Cupid | the family that controls it, not "founding" | bought from Omprakash and Veena Garg, offer of September to December 2023 (announcement at NSE of 26 December 2023, by a search's extract) |
-| Max Healthcare | the family that controls it, not "founding" | promoter since the merger of 2018 to 2020 (by a search's extract); p. 237 the promoters |
+| Cupid | the family that controls it, not "founding" | p. 6: incorporated in 1993; 2023: "the strategic investment by Mr. Aditya Kumar Halwasiya and Columbia Petro Chem Pvt. Ltd." |
+| Max Healthcare | the family that controls it, not "founding" | report 2020-21, p. 36: "Mr. Abhay Soi is the Promoter"; p. 44: "The merger resulted in Radiant promoters taking control" |
+| Titan | the Government of Tamil Nadu and Tata Sons together | p. 7: "the Tata Group and TIDCO came together"; p. 121: TIDCO "the co-promoter" |
+| Petronet LNG | four companies together | p. 184: "Promoters' holding", four of 12.50 each |
+| Adani Total Gas | the Adani Group and TotalEnergies together | p. 8: "JV with TotalEnergies" |
+| Gillette India | its parent company, Procter & Gamble | p. 28: "a subsidiary of The Procter & Gamble Company, USA", 75.00% "Indirect through its subsidiaries" |
+| Axis Bank | no one owns a large part of it | the filing of 30 September 2026: LIC 7.86, the largest other holder 6.0 |
 | ITC | nobody | p. 193: "Shareholding of Promoters: Nil" |
 | HDFC Bank | nobody | p. 67: "does not have an identified promoter" |
 | Larsen & Toubro | nobody | p. 535: "The Company's Promoter shareholding is Nil as at 31-3-2026" |
