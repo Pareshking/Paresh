@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.core import disk_memo
@@ -69,21 +70,29 @@ class Everybody:
     names: dict[str, Any] = field(default_factory=dict)      # NAMES of the pages
 
 
+def ends(frame: pd.DataFrame) -> dict[str, tuple[pd.Timestamp, float]]:
+    """{share: (the day of its last close, that close)}, of the shares with one."""
+    there = frame.notna().to_numpy()
+    if not there.size:
+        return {}
+    held, at = there.any(axis=0), len(there) - 1 - there[::-1].argmax(axis=0)
+    values, days = frame.to_numpy("float64"), frame.index
+    return {s: (days[at[i]], float(values[at[i], i])) for i, s in enumerate(frame.columns) if held[i]}
+
+
 def with_the_last(beside: pd.DataFrame, printed: pd.DataFrame, changed: pd.DataFrame) -> pd.DataFrame:
     """`beside` carried on with the closes NSE printed since each share's last one there. One that split in those days begins at the day of it, so
     that no change of a week is counted across it."""
     split = changed[(changed["kind"] != "dividend") & changed["code"].isin(printed.columns)].groupby("code")["date"].max() if len(changed) else pd.Series(dtype="datetime64[ns]")
     if printed.empty:
         return beside
-    more = {}
-    for s in printed.columns:
-        last = beside[s].last_valid_index() if s in beside.columns else None
-        p = printed[s] if last is None else printed[s][printed.index > last]
-        p = p[p.index >= split[s]] if s in split.index else p
-        if p.notna().any():
-            more[s] = p if last is None else pd.concat([beside[s][:last], p])
     out = beside.reindex(beside.index.union(printed.index))
-    new = pd.DataFrame(more).reindex(out.index)
+    never, last = pd.Timestamp("1900-01-01"), {s: d for s, (d, _) in ends(beside).items()}
+    after = np.array([max(last.get(s, never) + pd.Timedelta(days=1), split.get(s, never)) for s in printed.columns], dtype="datetime64[ns]")
+    new = printed.reindex(out.index)
+    new = new.where(out.index.to_numpy()[:, None] >= after)
+    new = new.loc[:, new.notna().any()]
+    new = new.where(new.notna(), out.reindex(columns=new.columns))
     return pd.concat([out.drop(columns=[s for s in new if s in out.columns]), new], axis=1)
 
 
@@ -109,9 +118,9 @@ def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes, ch
         both = [s for s in extra.columns if s in beside.columns]
         index = beside.index.union(extra.index)
         beside = beside.reindex(index)
-        for s in both:
-            if beside[s].last_valid_index() is None or (extra[s].last_valid_index() or since) > beside[s].last_valid_index():
-                beside[s] = extra[s].reindex(index)
+        theirs, mine = ends(extra[both]), ends(beside[both])
+        later = [s for s in both if s not in mine or theirs.get(s, (since,))[0] > mine[s][0]]
+        beside[later] = extra[later].reindex(index)
         beside = pd.concat([beside, extra[[s for s in extra.columns if s not in both]].reindex(index)], axis=1)
     if changed is not None:
         lately, asked = closes_beside.lately(day), set(codes)           # also of a share a list knows and cannot rank yet
@@ -169,11 +178,10 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
     changed, printed = (pd.DataFrame(columns=changes.COLS), pd.DataFrame()) if first else changes.table(day)
     ranked, beside = closes(lists, day, [] if first else [*shares.others, *(printed.columns if len(printed) else ())], None if first else changed)
 
-    last = {s: (p.index[-1], float(p.iloc[-1])) for s in printed.columns if s not in shares.ranked.index and len(p := printed[s].dropna())} if len(printed) else {}
-    for s in beside.columns:
-        p = beside[s].dropna()
-        if len(p) and s not in shares.others and (s not in last or p.index[-1] > last[s][0]):
-            last[s] = (p.index[-1], float(p.iloc[-1]))
+    last = {s: end for s, end in ends(printed).items() if s not in shares.ranked.index}
+    for s, end in ends(beside).items():
+        if s not in shares.others and (s not in last or end[0] > last[s][0]):
+            last[s] = end
     waiting = {r.code: [r.kind, iso(r.date)] for r in changed.itertuples() if r.status == "waiting"}
     names = shares.table([[*g, waiting.get(g[0], 0)] for g in shares.gone(last)])
     if not first and all(lists.values()):

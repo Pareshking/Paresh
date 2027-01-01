@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.core import code_reload, disk_memo
+from src.core import code_reload, disk_memo, once
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine import compute_gate, results_calendar
@@ -1136,24 +1136,43 @@ def codes(g: Ground) -> list[str]:
 
 
 def figures(site: Any) -> dict:
-    m, key = _memory(), _key()
-    with _LOCK:                         # two readers at once wait for one ground, they do not make two
-        if m["key"] != key or m["ground"] is None:
-            data = _by_night(m, key)
-            if data is not None:
-                return data
-            g = keeping.Apart(lambda: _whole_ground(site)).result()
-            m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict())
-            metrics.note("newlook_stock", "made here")
-            logger.info("New look: the ground of the stock page is read.")
-        return _make(m, _asked() or largest(m["ground"]))
+    """The asked share's figures of what the site holds now. A reader who has nothing yet sees the page without its three sentences on the past of all
+    shares (`_studies`, six of its twenty seconds) under the line that the rest is on its way, and then the whole, as on the pages of lib/kept.py."""
+    m, key, code, show, early = _memory(), _key(), _asked(), getattr(site, "show", None), []
+    work = None
+    _LOCK.acquire()                     # two readers at once wait for one ground, they do not make two
+    try:
+        if m["key"] == key and m["ground"] is not None:
+            return _make(m, code or largest(m["ground"]))
+        data = _by_night(m, key)
+        if data is not None:
+            return data
+        # in a thread of its own, which keeps the ground also when this reader has left, and only then lets the next one in
+        work = keeping.Apart(lambda: _first_share(site, m, key, code, None if show is None else early), _LOCK.release)
+    finally:
+        if work is None:
+            _LOCK.release()
+    while show is not None and not work.done(.25):
+        if early:
+            show(early[0])
+            show = None
+    return work.result()
 
 
-def _whole_ground(site: Any) -> Ground:
+def _first_share(site: Any, m: dict, key: str, code: str, early: list[dict] | None) -> dict:
     with compute_gate.turn("New look: the ground of the stock page"):
-        g = ground(site)
+        with once.together():           # let go of before the studies, which need the most memory
+            g = ground(site)
+            if early is not None:
+                try:
+                    early.append(page(g, code or largest(g)))
+                except Exception:  # noqa: BLE001 - this share's page fails; the ground stands, and the next one's may not
+                    logger.exception("New look: the stock page could not be shown before its studies.")
         g.studies = _studies(g)
-        return g
+        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict())
+        metrics.note("newlook_stock", "made here")
+        logger.info("New look: the ground of the stock page is read.")
+        return _make(m, code or largest(g))
 
 
 def _studies(g: Ground) -> dict:

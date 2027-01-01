@@ -599,7 +599,7 @@ def _index_mask(
     members = members_on(membership, day, canonical=True)
     if members is None:
         return None
-    mask = pd.Series(columns.isin(members), index=columns)
+    mask = pd.Series(np.fromiter((c in members for c in columns), dtype=bool, count=len(columns)), index=columns)
     if key is not None:
         memo[key] = mask
     return mask

@@ -5,6 +5,8 @@ The order of a past day is the site's own (src/engine/rank_history.snapshots). K
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 import pandas as pd
 
@@ -32,7 +34,8 @@ def count(x: pd.DataFrame, history: dict) -> dict:
     r = r[r["in_index"]].dropna(subset=["score"])
     place = r.assign(p=r.groupby("date")["score"].rank(ascending=False, method="first")).pivot(index="date", columns="symbol", values="p")
     good = r[r["qualifies"].astype(bool)].groupby("date")["symbol"].agg(set)
-    best = lambda d, n: set(place.columns[place.loc[d] <= n])  # noqa: E731
+    row, at_day = place.to_numpy(), {d: i for i, d in enumerate(place.index)}
+    best = lru_cache(maxsize=None)(lambda d, n: set(place.columns[row[at_day[d]] <= n]))
     closes = x.ffill()
 
     out: dict = {"months": len(base) - 1, "from": str((base[0] + pd.Timedelta(days=5)).date())[:7], "to": str(base[-1].date())[:7]}
@@ -50,13 +53,11 @@ def count(x: pd.DataFrame, history: dict) -> dict:
     out["fresh50"] = _spread([len(best(b, 50) - best(a, 50)) for a, b in zip(base, base[1:])])
     out["month"] = round(float(np.median([len(best(b, 20) - best(a, 20)) for a, b in zip(base, base[1:])])))
     out["week"] = round(guide_counts.place_moves(r, weeks)["others"])           # every week, as the Guide says it: of the five sessions after a month's end alone it was six, not five
-    out["moves"] = []
-    for low, high in BANDS:
-        row = []
-        for pairs in (zip(base, later), zip(weeks, weeks[1:]), zip(base, base[1:])):
-            v = np.concatenate([(place.loc[b] - place.loc[a]).abs()[place.loc[a].between(low, high)].dropna().to_numpy() for a, b in pairs])
-            row.append(round(float(np.median(v))))
-        out["moves"].append([f"{low}-{high}", *row])
+    spans = []                          # [the places at the first days of each pair, how far each share moved to the second]
+    for pairs in (zip(base, later), zip(weeks, weeks[1:]), zip(base, base[1:])):
+        a, b = (row[[at_day[d] for d in days]] for days in zip(*pairs))
+        spans.append((a, np.abs(b - a)))
+    out["moves"] = [[f"{low}-{high}", *(round(float(np.median(moved[(a >= low) & (a <= high) & ~np.isnan(moved)]))) for a, moved in spans)] for low, high in BANDS]
     out["passes"] = _spread([len(good.get(d, ())) for d in checks])
     out["place100"] = out["still"][0]
     out["rulepass"] = round(float(np.mean([len(good[a] & good.get(b, set())) / len(good[a]) * 100 for a, b in zip(base, base[1:]) if len(good.get(a, ()))])))

@@ -32,22 +32,20 @@ def member_mask(history: dict[str, Any], index: pd.DatetimeIndex, columns) -> pd
     timeline starts are all False: unknown is not today's list."""
     index = pd.DatetimeIndex(index)
     cols = list(columns)
-    out = pd.DataFrame(False, index=index, columns=cols)
+    grid = np.zeros((len(index), len(cols)), dtype=bool)      # written here and made a table once: a write into the table for each change of a list took 0.3 s (S393)
     base = history.get("baseline") or {}
     if not base:
-        return out
+        return pd.DataFrame(grid, index=index, columns=cols)
     starts = [pd.Timestamp(base["date"])] + [pd.Timestamp(c["date"]) for c in history.get("changes") or []]
     starts = sorted(set(starts))
-    colset = set(cols)
     for i, start in enumerate(starts):
         end = starts[i + 1] if i + 1 < len(starts) else None
         rows = (index >= start) & ((index < end) if end is not None else True)
         if not rows.any():
             continue
         on = membership.members_on(history, start, canonical=True) or set()
-        keep = [c for c in on if c in colset]
-        out.loc[rows, keep] = True
-    return out
+        grid[np.ix_(rows, [c in on for c in cols])] = True
+    return pd.DataFrame(grid, index=index, columns=cols)
 
 
 FILE = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "breadth_history.csv"

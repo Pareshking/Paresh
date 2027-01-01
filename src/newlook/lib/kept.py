@@ -19,7 +19,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from src.core import code_reload, disk_memo
+from src.core import code_reload, disk_memo, once
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine import compute_gate
@@ -159,7 +159,7 @@ class Kept:
         return held[1]["data"]
 
     def _make(self, key: str, make: Callable[[], dict], first: Callable[[], dict] | None) -> tuple[str, dict]:
-        with compute_gate.turn(f"New look: the figures of {self.page}"):
+        with compute_gate.turn(f"New look: the figures of {self.page}"), once.together():
             if first is not None:
                 self.parts[self.name] = (key, first())
             held = self._keep(key, make)

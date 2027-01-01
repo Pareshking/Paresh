@@ -14,6 +14,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from src.core import once
 from src.core.logger import logger
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
 
@@ -236,7 +237,8 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
 
 
 def all_of(site: Any, *names: str) -> dict[str, System | None]:
-    """{name in the new pages: its inputs} for the three lists, or those named; the one app.py loaded is taken as it is."""
+    """{name in the new pages: its inputs} for the three lists, or those named; the one app.py loaded is taken as it is. Of one making each list is
+    loaded once, with what is made of it: the first part of a page, the page and its table of names are of the same ones (src/core/once.py)."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.ui.views.config_view import DEFAULT_INDICES
 
@@ -250,7 +252,7 @@ def all_of(site: Any, *names: str) -> dict[str, System | None]:
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
             continue
         try:
-            out[name] = load(system, benchmark)
+            out[name] = once.of(("list", system), lambda system=system: load(system, benchmark))
         except Exception:  # noqa: BLE001 - one list that cannot be read costs that list, not the page
             logger.exception("New look: the %s list could not be read.", system)
             out[name] = None
