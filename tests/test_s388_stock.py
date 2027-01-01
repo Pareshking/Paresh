@@ -166,7 +166,7 @@ def test_the_rule_line_in_each_state(k, has):
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "h1a", "At its one-year high."),
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "s1", "Its highest close ever is not certain, as our records do not agree on it."),
     ({"price__ever": "2024-12", "price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest close since December 2024."),
-    ({"price__ever": "2024-12"}, "s1", "Its highest close, \u20b92,250.60, was on 24 December 2026; our prices begin in December 2024."),
+    ({"price__ever": "2024-12"}, "s1", "Its highest close since December 2024, \u20b92,250.60, was on 24 December 2026; our prices begin in December 2024."),
     ({}, "h8", "Over a year it earns 39% more. The rest is a higher price for that profit."),
     ({"paid__g": [-21, 39, -43]}, "h8", "Over a year it earns 39% more, and yet the price fell 21%."),
     ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less, and the price fell 21%."),
