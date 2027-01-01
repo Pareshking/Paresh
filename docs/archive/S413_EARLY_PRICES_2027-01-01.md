@@ -48,7 +48,7 @@ runs of the night read it.
 | NSE's two files last written, 148 sessions Jun-Dec 2026 | 16:32 to 17:52 IST, usually 16:36; two bundles again on a later day, the price file never |
 | The rule on real files, 21 Oct to 31 Dec | NSE's file never lacked over 0.42% of that evening's lists (limit 1%) |
 | The full check on the published prices as they stand now, 11 Nov to 31 Dec | 35 of 35 sessions pass. In October one very thin share (ELCIDIN, 2 to 6 shares traded, another exchange's close) would have stopped 3 |
-| 1 Jan 2027, live | @@LIVE@@ |
+| 1 Jan 2027, live | NSE's files of 16:45 and 16:47. Five looks from 17:29 to 18:55 IST: 180 closes of 99 shares read, none off NSE's, no volume under NSE's, and the first 20 shares' closes and volumes did not move. NSE's file had the same mark each time. The rule itself, run on the real sites at 18:00 and 18:52: settled, 20 of 20. Later than 18:55 not written here; the file after 22:30 is not yet compared |
 
 ## Not proven yet
 
