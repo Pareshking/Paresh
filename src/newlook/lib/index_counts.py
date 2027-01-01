@@ -47,9 +47,10 @@ def line(values) -> list:
 
 
 def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
-    """Percent from the close of `start` to the close of `end`; None without either."""
-    a, b = s.get(start), s.get(end)
-    return None if a is None or b is None or a != a or b != b or not a else float((b / a - 1) * 100)
+    """Percent from the close of `start` to the close of `end`; None without either. On a special session (Sunday 8 November 2026) not every index has a
+    close: then its last one of the week before stands for `start`."""
+    before, b = s[start - pd.Timedelta(days=7):start].dropna(), s.get(end)
+    return None if before.empty or b is None or b != b or not before.iloc[-1] else float((b / before.iloc[-1] - 1) * 100)
 
 
 # ── the list ──────────────────────────────────────────────────────────────────

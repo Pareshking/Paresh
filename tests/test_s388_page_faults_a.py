@@ -3,6 +3,7 @@ built on. One test per fault, each on figures made for it."""
 from __future__ import annotations
 
 import inspect
+from types import SimpleNamespace as NS
 
 import numpy as np
 import pandas as pd
@@ -103,3 +104,24 @@ def test_gold_a_day_late_is_not_a_payment_short():
     assert late[0][3] == pytest.approx(sum(gold["2026-12-31"] / p for p in paid), abs=.051) and late[-1][2:] == [1, 1]
     assert all(abs(a[3] - b[3]) <= .1 for a, b in zip(here, late))
     assert by_first_year({"index": index, "gold": gold}, T("2026-12-31"))[0][1] == 3
+
+
+# ── a sector index without a close a year before ──────────────────────────────
+
+def test_a_sector_index_without_a_close_a_year_before_is_set_beside_its_last_one():
+    """Sunday 8 November 2026 was a special session, and the exchange published 125 of its 145 indices. 13 sector indices are among the rest."""
+    from src.newlook.figures import sectors
+    from src.newlook.lib import index_counts as ic
+    days = pd.DatetimeIndex(sorted([*pd.bdate_range("2026-01-01", "2027-11-08"), T("2026-11-08")]))
+    close = pd.DataFrame({k: np.linspace(100, 200, len(days)) for k in ("nifty_it", "nifty_auto")}, index=days)
+    close.loc["2026-11-08", "nifty_it"] = np.nan
+    day, base = days[-1], {m: days[days <= days[-1] - pd.DateOffset(months=m)][-1] for m in (1, 3, 6, 12)}
+    assert base[12] == T("2026-11-08")
+    out = sectors.sector_indices(NS(close=close, names={}), days[days >= base[12]], base, day)
+    friday = close.at[T("2026-11-06"), "nifty_it"]
+    assert out["nifty_it"][5] == pytest.approx((200 / friday - 1) * 100, abs=.002) and out["nifty_auto"][5] == pytest.approx((200 / close.at[base[12], "nifty_auto"] - 1) * 100, abs=.002)
+    lo, hi, signs = out["nifty_it"][11]
+    assert " " not in signs and lo == 0 and hi == pytest.approx(out["nifty_it"][5], abs=.002)
+    # an index younger than the day, or whose last close lies far before it, has no change
+    s = close["nifty_it"].dropna()
+    assert ic.change(s["2026-11-09":], base[12], day) is None and ic.change(s.drop(s["2026-10-15":"2026-11-08"].index), base[12], day) is None and ic.change(s[:-1], base[12], day) is None
