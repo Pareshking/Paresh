@@ -186,3 +186,6 @@ dec before 24.607 20.125
    costs not off the gain (np.float64(19.879), np.float64(-69.144), '2001-09-17') since 2010 16.172
    law, all sold at the end (np.float64(20.145), np.float64(-68.758), '2001-09-17') since 2010 16.117
 - builder wrapper mk.py gave files/own_test_tables.parquet (to 24 Dec 2026; locks 199,955). next: run page engine own test 3 settings
+## ITEM 4 live engine (own build of the limit table): address "1" gives 27.1313 / 23.0462 / -66.6144, 1466 bought, waits 35+25, 22 for money, 6 "no money", 4 sale not made by next review. Table through 24 Dec does not matter (tried).
+SUZLON 31 Jan 2022: account.py orders(): a purchase that waited for its LIMIT and comes free while a sale is still stuck is dropped as "no money" (only orders of kind "money" wait for stuck sale). 6 such orders. To value.
+## ITEM 1 gap closed (tried, h1.py, page's readings in page_read.pkl): the signals are the same from 2003 on (score diff <0.001 mostly). v9 26.66 -> 27.02 when the place counts BOTH lines of Tata Motors (share + DVR) as the page does (INGERRAND place 91 v 90 on 28/29 Jun 2023, so RECLTD bought Jun not Aug 2023) -> 27.20 with the page's scores (pre-2003 days without a price; UNITECH place 88 v 89.. Nov 2005) -> 27.20 with page's locks. Left 0.07, years 2000 (+2.1, MIRZAINT part-bought) and 2022 (-1.2, SUZLON/TTML). Fall 65.8 v 66.6.
