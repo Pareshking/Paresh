@@ -1,5 +1,8 @@
 # Changelog
 
+## To come with S330
+- **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+
 ## To come with S368
 - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
 
