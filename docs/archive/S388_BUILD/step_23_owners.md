@@ -8,7 +8,7 @@ or so, and 65 that file at BSE only). The rest says "the main owners" as before.
 1. **Filled for 332 companies.** `build` has to run on all filings when they are on R2. Without it the nightly step fills 60 a night, about a month.
 2. **"Founders" is known for 49 companies only**, each by a sentence of its own report (`../S359_COMPANIES/known_owners.md`). All others led by people say "the family that
    controls it" or "the persons who control it". A rule that read it from the company's name was built and taken out: a name does not prove who founded. Of the 100 largest,
-   these still have no sentence in their reports of 2025-26: Mahindra, Divi's, Eicher, Grasim, Hindalco, IndiGo, Motherson, Laurus Labs, Varun Beverages, Marico, Vedanta Aluminium.
+   these still have no sentence in their reports of 2025-26: Mahindra, Divi's, Eicher, Grasim, Hindalco, IndiGo, Motherson, Laurus Labs, Varun Beverages, Marico (Vedanta Aluminium's was not read).
 3. Two owners side by side are named (rule O18), a family only as "a family". Where the filing shows more than two with people among them, it stays "the main owners" (Manipal Hospitals).
 4. A parent or owner abroad has the name it files under, which a reader may not know (BCP Asia II Holdco VII of Aadhar Housing, Two Seas Holdings of Juniper Hotels, Behryanda of
    Cohance). Those read in a report are in `KNOWN`.

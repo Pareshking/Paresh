@@ -273,10 +273,10 @@ def whose_state(d: pd.DataFrame, listed: dict[str, str]) -> pd.DataFrame:
 
 
 def write(new: list[dict], out: Path) -> pd.DataFrame:
-    """The rows there and the new ones in their place, by ticker."""
+    """The rows there and the new ones in their place, by ticker: of two of one company the later count, and of one day's the one sent later."""
     old = owner_kinds.rows(out)
     parts = [x for x in (old, pd.DataFrame(new, columns=owner_kinds.COLUMNS)) if len(x)]
-    d = pd.concat(parts, ignore_index=True).drop_duplicates("ticker", keep="last").sort_values("ticker")
+    d = pd.concat(parts, ignore_index=True).sort_values(["ticker", "day", "filed"], kind="stable").drop_duplicates("ticker", keep="last")
     d = whose_state(d.fillna({"name": "", "through": ""}), known())
     d["part"], d["all"] = d["part"].astype(float).round(2), d["all"].astype(float).round(2)
     d.to_csv(out, index=False, lineterminator="\n")

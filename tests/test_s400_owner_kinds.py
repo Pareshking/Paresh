@@ -155,6 +155,7 @@ def test_the_file_goes_there_and_back_and_an_old_count_says_nothing(tmp_path):
     rows = [b.row(s, day, "2026-10-14", filing(("india", "Zeta Sons Private Limited", 72, BODY)), LISTED) for s, day in (("AAA", "2026-09-30"), ("NA", "2025-06-30"))]
     b.write(rows, out)
     b.write([b.row("AAA", "2026-12-31", "2027-01-14", filing(ONE, TWO), LISTED)], out)
+    b.write([b.row("AAA", "2026-06-30", "2026-07-14", filing(("state", "President of India", 51)), LISTED)], out)          # an older count, read later, does not come back
     got = owner_kinds.rows(out).set_index("ticker")
     assert got.loc["AAA", "kind"] == "family" and got.loc["NA", "name"] == "Zeta Sons"
     assert set(owner_kinds.read(out, pd.Timestamp("2027-01-20"))) == {"AAA"} and not owner_kinds.read(tmp_path / "none.csv", pd.Timestamp("2027-01-20"))
