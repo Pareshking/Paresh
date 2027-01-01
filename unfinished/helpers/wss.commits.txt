@@ -1,0 +1,8 @@
+0ca0809c S247: the weekly price check reads SS's own store, renewed every Friday, in place of October's copy
+44bce5bf S171 (c), S247 (a) (c) (d), S258: dividend breaks by name, no minus on a nought, two rights readers held together
+e7dce817 S401: the gap of the middle share is rounded once; S411 noted
+72a47849 S401: after a crash Dashboard fits a phone; no empty fold on Portfolio without a list
+0a85f747 Merge branch 'claude/amazing-hopper-kwcpmz' into s404-all-pages
+4e3aa1ae S404: on a phone the words at the highest close are read whole, and the average's words stay under the upper edge (115 pages)
+fc5b9dca TODO: S381 counted
+21824a06 Merge S404: the theme's own small letters at 320 px

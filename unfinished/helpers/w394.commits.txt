@@ -1,0 +1,8 @@
+4cf90da0 S394: a script that writes one new page as a folder of plain files (part)
+e1b9b575 S368: the highs' file may be missing before its first run; the last close is taken, not filled
+b082f164 S368: closes that stop before the count are no split; the Data page trusts the count
+55c82419 S368: one all-time high and one day of it on every page, old and new
+a09bdaf6 Join account A's final version of 1 January
+bed20c66 S368: the highs join the list where every page takes it, not in the ranking engine (part)
+f41d4439 S368: the new test runs on a documents-only change too
+9ef89c83 S368: one all-time high and one day of it for every page (first part)
