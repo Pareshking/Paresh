@@ -29,7 +29,8 @@ def test_a_number_is_rounded_once_and_missing_is_none():
     assert str(bf.number(-0.04)) == "0.0"           # never "-0.0"
 
 
-def test_a_company_has_one_name_everywhere():
+def test_a_company_has_one_name_everywhere(monkeypatch):
+    monkeypatch.setattr(names, "listed", dict)           # the companies of NSE's own list, among them the real Kovai Medical Center
     assert names.full("X", "Divi's Laboratories Ltd.") == "Divi\u2019s Laboratories"
     assert names.full("X", "CRAFTSMAN AUTOMATION LIMITED") == "Craftsman Automation" and names.full("X", None) == "X"
     assert names.full("SIGMAADV", "anything") == "Sigma Advanced Systems"

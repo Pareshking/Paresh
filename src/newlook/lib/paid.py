@@ -103,11 +103,15 @@ def year(code: str, paid: pd.DataFrame, closes: pd.Series, changes: pd.DataFrame
     else:
         was = float(before.iloc[-1])
         q = None if printed is None else printed.get(before.index[-1])
-        every = float(np.prod([f for f in c["factor"] if f == f]))
-        if q is None or q != q or abs(q * every / was - 1) > .012:
+        every = float(np.prod([f for k, f in zip(c["kind"], c["factor"]) if k != "dividend" and f == f]))
+        large = float(np.prod([f for k, f in zip(c["kind"], c["factor"]) if k == "dividend" and f == f]))
+        near = lambda k: q is not None and q == q and abs(q * k / was - 1) <= .012  # noqa: E731
+        # a large dividend stands in the list of what is taken out of our prices; whether it was, these closes say (of four shares, PTC India's 23 rupees, it was not)
+        out = large != 1 and near(every * large)
+        if not out and not near(every):
             why = PRICE
         else:
-            was /= float(np.prod([f for k, f in zip(c["kind"], c["factor"]) if k == "dividend" and f == f]))
+            was /= large if out else 1.0
             extra = sum(r * then(d, (*COUNT, "rights")) for d, r in zip(paid["date"], paid["rupees"]))
             without, up = (float(p.iloc[-1]) / was - 1) * 100, ((float(p.iloc[-1]) + extra) / was - 1) * 100
     n = lambda v, k: None if v is None else round(v, k)  # noqa: E731
