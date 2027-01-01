@@ -24,6 +24,14 @@ def moved(prices: pd.DataFrame, symbols, start: pd.Timestamp, end: pd.Timestamp)
     return pd.Series(dtype=float) if a.empty or b.empty else ((b.iloc[-1] / a.iloc[-1] - 1) * 100).dropna()
 
 
+def by_chance(change: np.ndarray, shares: int, lists: int, rng: np.random.Generator) -> np.ndarray:
+    """What each of `lists` lists of `shares` shares drawn by chance did, equal money in each: all of them shuffled and dealt out into lists, again
+    and again, in one step."""
+    hands = max(1, len(change) // shares)
+    dealt = rng.permuted(np.tile(change, (-(-lists // hands), 1)), axis=1)[:, :hands * shares]
+    return dealt.reshape(len(dealt) * hands, -1).mean(axis=1)[:lists]
+
+
 def of_the_day(prices: pd.DataFrame, members: pd.Series, day: pd.Timestamp) -> dict | None:
     """How many of the day's members rose, fell and stood still on `day`."""
     i = prices.index.get_loc(day)
