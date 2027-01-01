@@ -27,7 +27,7 @@ def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: 
         logger.warning("New look: the closes at a price limit begin on %s and lack a day of the list's trades: none of them is counted.", iso(min(limits.held)) if limits.held else "no day")
         return None
     if lack := {r[0] for r, *_ in deals} - set(closes.columns):      # sold, and no longer among the companies the list chooses from: two of the six of the smaller list (S415)
-        more = record.frame(y)
+        more = record.frame(y, filled=False)        # a day without a trade is no day on which it could have been sold
         closes = pd.concat([closes, more[[s for s in lack if s in more.columns]]], axis=1)
     out, whole = [], 0.0
     for r, d, side in deals:

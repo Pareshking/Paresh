@@ -1398,7 +1398,7 @@ date,index,close,source
 2026-12-29,microcap250,24481.85,nse_close_all
 2026-12-30,microcap250,24027.10,nse_close_all
 2026-12-31,microcap250,24256.90,nse_close_all
-2027-01-01,microcap250,24334.60,screener_daily
+2027-01-01,microcap250,24334.60,nse_close_all
 2016-04-01,midcap150,4209.39,nse_close_all
 2016-04-04,midcap150,4222.04,nse_close_all
 2016-04-05,midcap150,4156.08,nse_close_all
@@ -4063,7 +4063,7 @@ date,index,close,source
 2026-12-29,midcap150,22335.90,nse_close_all
 2026-12-30,midcap150,22136.15,nse_close_all
 2026-12-31,midcap150,22297.65,nse_close_all
-2027-01-01,midcap150,22262.35,screener_daily
+2027-01-01,midcap150,22262.35,nse_close_all
 2022-08-17,midcap150_mom50,33196.76,nse_close_all
 2022-08-18,midcap150_mom50,33276.54,nse_close_all
 2022-08-19,midcap150_mom50,32826.14,nse_close_all
@@ -5149,7 +5149,7 @@ date,index,close,source
 2026-12-29,midcap150_mom50,63530.25,nse_close_all
 2026-12-30,midcap150_mom50,61842.90,nse_close_all
 2026-12-31,midcap150_mom50,62151.50,nse_close_all
-2027-01-01,midcap150_mom50,62170.40,screener_daily
+2027-01-01,midcap150_mom50,62170.40,nse_close_all
 2012-02-21,nifty200,2839.55,nse_close_all
 2012-02-22,nifty200,2772.65,nse_close_all
 2012-02-23,nifty200,2761.80,nse_close_all
@@ -8832,7 +8832,7 @@ date,index,close,source
 2026-12-29,nifty200,14294.85,nse_close_all
 2026-12-30,nifty200,14177.75,nse_close_all
 2026-12-31,nifty200,14304.60,nse_close_all
-2027-01-01,nifty200,14283.00,screener_daily
+2027-01-01,nifty200,14283.00,nse_close_all
 2020-08-25,nifty200_mom30,12114.53,nse_close_all
 2020-08-26,nifty200_mom30,12085.56,nse_close_all
 2020-08-27,nifty200_mom30,12092.02,nse_close_all
@@ -10410,7 +10410,7 @@ date,index,close,source
 2026-12-29,nifty200_mom30,30033.90,nse_close_all
 2026-12-30,nifty200_mom30,28965.50,nse_close_all
 2026-12-31,nifty200_mom30,29523.95,nse_close_all
-2027-01-01,nifty200_mom30,29493.55,screener_daily
+2027-01-01,nifty200_mom30,29493.55,nse_close_all
 2012-02-21,nifty50,5607.15,nse_close_all
 2012-02-22,nifty50,5505.35,nse_close_all
 2012-02-23,nifty50,5483.30,nse_close_all
@@ -14093,7 +14093,7 @@ date,index,close,source
 2026-12-29,nifty50,25274.85,nse_close_all
 2026-12-30,nifty50,25078.65,nse_close_all
 2026-12-31,nifty50,25309.90,nse_close_all
-2027-01-01,nifty50,25275.50,screener_daily
+2027-01-01,nifty50,25275.50,nse_close_all
 2024-06-05,nifty500_mom50,55367.55,nse_close_all
 2024-06-06,nifty500_mom50,57305.67,nse_close_all
 2024-06-07,nifty500_mom50,58346.89,nse_close_all
@@ -14733,7 +14733,7 @@ date,index,close,source
 2026-12-29,nifty500_mom50,55075.15,nse_close_all
 2026-12-30,nifty500_mom50,53055.65,nse_close_all
 2026-12-31,nifty500_mom50,52439.50,nse_close_all
-2027-01-01,nifty500_mom50,52491.10,screener_daily
+2027-01-01,nifty500_mom50,52491.10,nse_close_all
 2021-10-14,nifty_total_market,8769.06,nse_close_all
 2021-10-18,nifty_total_market,8833.94,nse_close_all
 2021-10-19,nifty_total_market,8759.83,nse_close_all
@@ -16027,7 +16027,7 @@ date,index,close,source
 2026-12-29,nifty_total_market,13326.10,nse_close_all
 2026-12-30,nifty_total_market,13200.75,nse_close_all
 2026-12-31,nifty_total_market,13313.80,nse_close_all
-2027-01-01,nifty_total_market,13299.40,screener_daily
+2027-01-01,nifty_total_market,13299.40,nse_close_all
 2016-04-01,smallcap250,4051.10,nse_close_all
 2016-04-04,smallcap250,4084.95,nse_close_all
 2016-04-05,smallcap250,4013.42,nse_close_all
@@ -18692,7 +18692,7 @@ date,index,close,source
 2026-12-29,smallcap250,17794.30,nse_close_all
 2026-12-30,smallcap250,17521.50,nse_close_all
 2026-12-31,smallcap250,17626.70,nse_close_all
-2027-01-01,smallcap250,17650.00,screener_daily
+2027-01-01,smallcap250,17650.00,nse_close_all
 2023-12-21,smallcap250_mq100,40304.22,nse_close_all
 2023-12-22,smallcap250_mq100,40826.71,nse_close_all
 2023-12-26,smallcap250_mq100,41080.35,nse_close_all
@@ -19444,7 +19444,7 @@ date,index,close,source
 2026-12-29,smallcap250_mq100,48395.75,nse_close_all
 2026-12-30,smallcap250_mq100,47546.95,nse_close_all
 2026-12-31,smallcap250_mq100,47499.40,nse_close_all
-2027-01-01,smallcap250_mq100,47504.70,screener_daily
+2027-01-01,smallcap250_mq100,47504.70,nse_close_all
 2025-08-06,total_market_mq50,42367.36,nse_close_all
 2025-08-07,total_market_mq50,42299.84,nse_close_all
 2025-08-08,total_market_mq50,41566.25,nse_close_all
@@ -19792,4 +19792,4 @@ date,index,close,source
 2026-12-29,total_market_mq50,44059.10,nse_close_all
 2026-12-30,total_market_mq50,42690.40,nse_close_all
 2026-12-31,total_market_mq50,42633.80,nse_close_all
-2027-01-01,total_market_mq50,42842.00,screener_daily
+2027-01-01,total_market_mq50,42842.00,nse_close_all
