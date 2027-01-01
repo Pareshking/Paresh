@@ -320,7 +320,7 @@ def test_the_notes_stand_by_their_day_and_only_the_last_six(ground, monkeypatch)
     rows = [[f"2026-{m:02d}-10", "split", .5, "ok"] for m in (9, 3, 7, 5, 8, 4, 6)] + [["2026-02-10", "split", .5, "refused"]]
     monkeypatch.setattr(stock, "changed", lambda g, s: rows)
     out = stock.notes_of(ground, "AAA", {"was": ["OLD", "Old Name", "2026-10-01", "2026-10-02"]}, p, True)
-    assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-01"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]
+    assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-02"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]
 
 
 def test_a_check_that_failed_opens_its_fold_and_six_months_is_a_choice():

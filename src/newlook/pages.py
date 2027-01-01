@@ -101,8 +101,9 @@ def lost() -> tuple[str, str] | None:
 
     from src.newlook import route
 
-    manager = get_script_run_ctx().pages_manager
-    path = "" if manager.intended_page_script_hash else manager.intended_page_name or ""
+    run = get_script_run_ctx()
+    manager = run.pages_manager if run else None
+    path = "" if manager is None or manager.intended_page_script_hash else manager.intended_page_name or ""
     there = {u for u, _ in (*route.PAGES, *route.MOVED)}
     if not path or path in there:
         return None
