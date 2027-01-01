@@ -90,3 +90,12 @@
 @media (max-width:47.99em){#c-cliff>.rd>b:first-child{flex:none;inline-size:auto}.asked1.asked1{padding-block-start:var(--s4)}.now1{font-size:var(--f-body)}}
 
 #filetab small{display:block;color:var(--ink2);font-size:var(--f-small);white-space:normal;min-inline-size:14rem}
+
+/* S383: the owner's two buttons, and the lists on disk */
+#tools{display:grid;gap:var(--s4)}.tool{display:grid;gap:.6rem 1.5rem;border-block-start:1px solid var(--ink);padding-block-start:var(--s3);grid-template-columns:minmax(0,1fr) auto;align-items:start}.tool .fine{margin-block-start:.25rem}.tout{grid-column:1/-1}.tout:empty{display:none}
+#tools .mini.go{background:var(--ink);color:var(--bg)}#tools .mini:disabled{background:transparent;color:var(--ink2);border:1.5px dashed var(--ink2);cursor:default}
+.tnote{max-inline-size:62rem;line-height:1.45;padding:.7rem 1rem;border-radius:var(--r-box);border:1.5px solid var(--ink)}.tnote.warn{background:color-mix(in srgb,var(--fill) 24%,var(--bg))}.tnote.plain{border-style:dashed}
+.tsure{border:2px solid var(--ink);border-radius:var(--r-box);padding:.8rem 1rem;max-inline-size:62rem}.tsure .acts{margin-block-start:.7rem}.tsure .mini{min-inline-size:4.5rem}.trun{max-inline-size:62rem}
+.rail{display:block;block-size:6px;margin-block-start:.6rem;border-radius:3px;background:linear-gradient(90deg,transparent,var(--ink) 50%,transparent) 0 0/40% 100% no-repeat,color-mix(in srgb,var(--ink) 14%,var(--bg));animation:rail 1.6s linear infinite}@keyframes rail{from{background-position:-70% 0,0 0}to{background-position:170% 0,0 0}}@media (prefers-reduced-motion:reduce){.rail{animation:none}}
+.disk thead td{text-align:start;font-weight:inherit;color:var(--ink2)}.disk small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text);white-space:normal}.disk th,.disk td{vertical-align:top}.disk .late1{background:var(--fill);color:var(--onfill)}#disktab .fine,#ownlists .fine{margin-block-start:.7rem}
+@media (max-width:47.99em){.tool{grid-template-columns:minmax(0,1fr)}.tool .do .mini{inline-size:100%}#owner{padding:var(--s3)}.disk :is(th,td){padding-inline:.25rem}.disk :is(th,td):first-child{padding-inline-start:0}.disk :is(th,td):last-child{padding-inline-end:0;white-space:nowrap}}

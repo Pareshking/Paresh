@@ -13,8 +13,9 @@ from typing import Any
 import pandas as pd
 
 from src.core import datasets, disk_memo
+from src.core.config import INDICES_LOCAL
 from src.core.logger import logger
-from src.newlook.lib import changes, data_checks, everybody, packed, paid, pieces, price_to_profit, profits, version
+from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, pieces, price_to_profit, profits, version
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.everybody import ORDER
 from src.newlook.lib.kept import Kept
@@ -23,7 +24,7 @@ from src.newlook.lib.kept import Kept
 NOT_HELD = ()             # S389: the closes before 2008 and those of shares outside the long file come from scripts/build_closes_beside.py
 FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
                              "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv",
-                             "indices/ind_niftytotalmarket_list.csv", *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
+                             "indices/ind_niftytotalmarket_list.csv", *(f"indices/{os.path.basename(p)}" for p in INDICES_LOCAL.values()), *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
 SINCE = "2024-10-01"            # the changed days begin here
 STRIP = 36                      # trading days of a share's picture
 AFTER = 13                      # of them after its newest change
@@ -42,12 +43,18 @@ KEPT = Kept("data", _version)
 
 
 def kept() -> tuple[dict, bool] | None:
+    try:
+        owner_tools.answer()            # every run of this page passes here first (frame.Look.early)
+    except Exception:  # noqa: BLE001 - the page stands without the owner's buttons
+        logger.exception("New look: the owner's buttons could not be answered.")
     held = pieces.ready(KEPT)
     return held and (_seen_by_owner(held[0]), held[1])
 
 
 def _seen_by_owner(out: dict) -> dict:
+    """The page with the lists as they lie here now; the owner's part only for the owner."""
     from src.ui.views.config_view import owner_mode
+    out = {**out, "D": {**out["D"], "disk": owner_tools.on_disk()}}
     return {**out, "_own": 1, "D": {**out["D"], "own": owners()}} if owner_mode() else out
 
 
@@ -57,7 +64,7 @@ def figures(site: Any) -> dict:
 
 
 def owners() -> dict:
-    """What only the owner sees: the copies the server keeps. The files themselves are in D.files; the buttons stay on Configuration."""
+    """What only the owner sees: the copies the server keeps. The files themselves are in D.files, the buttons in lib/owner_tools.py."""
     from src.ui.views import data_view as dv
     said = (("Market values", dv.MCAPS_FILE, "rebuilt when needed"), ("Sectors", dv.TV_CLASSIFICATION_FILE, "missing"),
             ("The exchange\u2019s four levels of sectors", dv.NSE_CLASSIFICATION_FILE, "missing"))
