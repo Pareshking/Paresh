@@ -31,6 +31,11 @@ the published table's last day, so a session left out is never asked again
             (1 to MAX_NO_FILE_RUN in a row pass the download), and the next run
             would start after it. Nothing is written, so the next run asks again.
 
+Before the monthly copy goes to R2, the table is compared with R2's newest copy, not the release's (user, 28 Dec 2026):
+    python scripts/bse_bhavcopy.py --mode check --out bse_daily.parquet --base r2/bse_daily.parquet
+A lost session, a session with fewer rows, or old closes that changed on more than CHANGED_SESSIONS of the sessions stops
+the run (exit 1): the three copies R2 keeps are then all older, and good.
+
 Columns of the table: date, code, name, group, open, high, low, close,
 prev_close, trades, shares, value (rupees), isin (2024 onward only).
 """
@@ -53,7 +58,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
 from src.core.http_headers import BSE_REFERER, curl_args  # noqa: E402
-from src.loaders.nse_calendar import covers, not_a_session  # noqa: E402
+from src.loaders.nse_calendar import announced_sessions, covers, not_a_session  # noqa: E402
 
 HEADERS = curl_args(BSE_REFERER)
 BASE = "https://www.bseindia.com/download/BhavCopy/Equity/"
@@ -63,6 +68,8 @@ LAST_LEGACY_DAY = pd.Timestamp("2024-07-05")
 # BSE refusing us.
 NO_FILE_CHECK_FROM = pd.Timestamp("2010-02-01")
 MAX_NO_FILE_RUN = 3
+# A full re-read from BSE may bring a corrected file or two; a table that differs on more of its old sessions is damaged.
+CHANGED_SESSIONS = .001
 # NSE's own record of the days it traded: its index levels, one row a session.
 NSE_SESSIONS = ROOT / "data" / "benchmarks.csv"
 
@@ -97,13 +104,27 @@ def fetch_day(day: pd.Timestamp, out: str) -> str:
 
 
 def sessions(start: str, end: str, calendar: str | None) -> list[pd.Timestamp]:
-    """NSE's sessions when a long-price file is given (BSE's are the same but for a few days), else every weekday."""
+    """NSE's sessions when a long-price file is given (BSE's are the same but for a few days), else every weekday and
+    the weekend sessions the exchanges announced (F98: 8 Nov 2026 was never asked for)."""
     if calendar:
         idx = pd.read_parquet(calendar).index
         days = [d for d in idx if pd.Timestamp(start) <= d <= pd.Timestamp(end)]
     else:
-        days = list(pd.bdate_range(start, end))
+        days = sorted({*pd.bdate_range(start, end), *weekend_sessions(start, end)})
     return days
+
+
+def weekend_sessions(start, end) -> list[pd.Timestamp]:
+    """The Saturdays and Sundays from `start` to `end` that were announced as sessions (a Budget, a Muhurat)."""
+    return [d for d in map(pd.Timestamp, announced_sessions())
+            if d.weekday() >= 5 and pd.Timestamp(start) <= d <= pd.Timestamp(end)]
+
+
+def missed_weekend_sessions(base: Path | str, end) -> list[pd.Timestamp]:
+    """Announced weekend sessions inside the table `base` that it lacks: the weekly run asks for them again."""
+    have = pd.DatetimeIndex(pd.read_parquet(base, columns=["date"])["date"].unique()).normalize()
+    return [d for d in weekend_sessions(max(have.min(), NO_FILE_CHECK_FROM), min(have.max(), pd.Timestamp(end)))
+            if d not in have]
 
 
 def no_file_runs(status: pd.Series) -> list[list[pd.Timestamp]]:
@@ -124,7 +145,7 @@ def no_file_runs(status: pd.Series) -> list[list[pd.Timestamp]]:
 def nse_weekday_sessions(start: pd.Timestamp, end: pd.Timestamp, path: Path | str = NSE_SESSIONS) -> list[pd.Timestamp]:
     """The weekdays from `start` to `end` that NSE traded: the days of `path` (data/benchmarks.csv) up to its last
     one, then the weekdays NSE's holiday list calls sessions (none in a year it does not cover). Weekend sessions
-    are left out: the download walks weekdays only."""
+    are left out: missed_weekend_sessions asks for one again each week, so none is lost for good."""
     held = pd.DatetimeIndex(pd.read_csv(path, usecols=[0], index_col=0, parse_dates=True).index).normalize()
     last = held.max()
     known = {d for d in held if start <= d <= end and d.weekday() < 5}
@@ -136,8 +157,8 @@ def nse_weekday_sessions(start: pd.Timestamp, end: pd.Timestamp, path: Path | st
 def lost_sessions(new_days, start: pd.Timestamp | None, path: Path | str = NSE_SESSIONS) -> list[pd.Timestamp]:
     """NSE weekday sessions, from NO_FILE_CHECK_FROM, between `start` (the day after the table being extended, or
     the first day read) and the last day read, that no file read covers. The next run starts after the last day
-    read, so each would be left out for good (S264 C10-016). Every NSE session from February 2010 to 27 Nov 2026
-    is in BSE's table but the Sunday Muhurat session of 8 Nov 2026, which the weekday walk never asks."""
+    read, so each would be left out for good (S264 C10-016). Every NSE session from February 2010 to 24 Dec 2026
+    is in BSE's table but the Sunday Muhurat session of 8 Nov 2026, not asked for until F98."""
     days = pd.DatetimeIndex(sorted(set(pd.to_datetime(list(new_days))))).normalize()
     if days.empty:
         return []
@@ -149,6 +170,8 @@ def lost_sessions(new_days, start: pd.Timestamp | None, path: Path | str = NSE_S
 def download(args: argparse.Namespace) -> None:
     os.makedirs(args.out, exist_ok=True)
     days = sessions(args.start, args.end, args.calendar)
+    if getattr(args, "base", None) and os.path.exists(args.base):
+        days = sorted({*days, *missed_weekend_sessions(args.base, args.end)})
     with cf.ThreadPoolExecutor(args.workers) as ex:
         status = dict(zip(days, ex.map(lambda d: fetch_day(d, args.out), days)))
     s = pd.Series(status)
@@ -241,12 +264,44 @@ def build(args: argparse.Namespace) -> None:
           f"{table.date.min():%Y-%m-%d} to {table.date.max():%Y-%m-%d}")
 
 
+def faults(new: pd.DataFrame, old: pd.DataFrame) -> list[str]:
+    """What is wrong with `new` against the last good copy: `old`'s sessions must all be there, as full, with the same closes."""
+    def by_day(d: pd.DataFrame) -> pd.DataFrame:
+        return d.groupby("date")["close"].agg(["size", "count", "sum"])
+
+    n, o = by_day(new), by_day(old)
+    if o.empty:
+        return ["the copy it is compared with is empty"]
+    out, days = [], lambda x: ", ".join(str(d.date()) for d in x[:5]) + (" ..." if len(x) > 5 else "")
+    lost = o.index.difference(n.index)
+    if len(lost):
+        out.append(f"{len(lost)} sessions lost: {days(lost)}")
+    both = o.index.intersection(n.index)
+    n, o = n.loc[both], o.loc[both]
+    fewer = both[(n["size"] < o["size"]) | (n["count"] < o["count"])]
+    if len(fewer):
+        out.append(f"{len(fewer)} sessions with fewer rows or closes: {days(fewer)}")
+    changed = both[(n["sum"] - o["sum"]).abs() > .005 + 1e-9 * o["sum"].abs()]
+    if len(changed) > CHANGED_SESSIONS * len(o):
+        out.append(f"closes changed on {len(changed)} of {len(o)} old sessions: {days(changed)}")
+    return out
+
+
+def check(args: argparse.Namespace) -> None:
+    new, old = (pd.read_parquet(p, columns=["date", "close"]) for p in (args.out, args.base))
+    bad = faults(new, old)
+    if bad:
+        raise SystemExit("::error::Not copied to R2, the last good copy stays: " + "; ".join(bad))
+    print(f"every session of the last copy is there, unchanged: {old['date'].nunique()} of now {new['date'].nunique()}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--mode", choices=["download", "build"], required=True)
-    ap.add_argument("--out", required=True, help="download: the folder for the raw files; build: the parquet file")
+    ap.add_argument("--mode", choices=["download", "build", "check"], required=True)
+    ap.add_argument("--out", required=True, help="download: the folder for the raw files; build: the parquet file; check: the table to be copied")
     ap.add_argument("--raw", help="build: the folder the download wrote")
-    ap.add_argument("--base", help="build: an earlier table to extend with the sessions in --raw")
+    ap.add_argument("--base", help="an earlier table: build extends it with the sessions in --raw; download "
+                    "also asks for announced weekend sessions it lacks; check: the last good copy")
     ap.add_argument("--sessions", default=str(NSE_SESSIONS),
                     help="build: NSE's sessions (a CSV indexed by date), to find a session with no BSE file")
     ap.add_argument("--start", default="2008-01-01")
@@ -258,6 +313,10 @@ def main() -> None:
         if not args.raw:
             ap.error("--mode build needs --raw")
         build(args)
+    elif args.mode == "check":
+        if not args.base:
+            ap.error("--mode check needs --base")
+        check(args)
     else:
         download(args)
 
