@@ -16,17 +16,28 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core.logger import logger
 from src.loaders import result_parts
 
 QUARTERS = Path(__file__).resolve().parents[3] / "data" / "reference" / "screener_quarters.csv"
+COLUMNS = {"symbol": "object", "quarter_end": "datetime64[ns]", "basis": "object", "sales_label": "object", "sales": "float64", "operating_profit": "float64", "pbt": "float64",
+           "net_profit": "float64", "other_income": "float64", "tax_pct": "float64", "eps": "float64", "fetched": "datetime64[ns]"}
 USUAL_TAX = 0.25
 NEAR = pd.Timedelta(days=740)       # the quarters that say what is usual for a company
 
 
 def read(path: Path = QUARTERS) -> pd.DataFrame:
     """The company results the site holds, one row per company and quarter, oldest first; beside them, as `f_...`, the parts of the profit from the
-    company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file)."""
-    q = pd.read_csv(path, parse_dates=["quarter_end", "fetched"])
+    company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file). No rows, and a line
+    in the log, where the file is not here or holds its heading alone: then no quarter is known (`quarter_of`), and each page says so."""
+    try:
+        q = pd.read_csv(path, parse_dates=["quarter_end", "fetched"])
+    except (OSError, ValueError) as exc:
+        logger.warning("New look: %s could not be read (%s): no company's results are known.", Path(path).name, type(exc).__name__)
+        return pd.DataFrame(columns=list(COLUMNS)).astype(COLUMNS)
+    if q.empty:
+        logger.warning("New look: %s holds no row: no company's results are known.", Path(path).name)
+        return q.reindex(columns=list(COLUMNS)).astype(COLUMNS)
     q = q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"], ignore_index=True)
     filed = result_parts.read(Path(path).with_name(result_parts.FILE.name))
     return q if filed is None else q.join(result_parts.agree(q, filed).add_prefix("f_"))
@@ -93,9 +104,11 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
     return None
 
 
-def growth(q: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
+def growth(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
     """Each company's quarter to `end` beside the same quarter a year before: filed and without other income, ₹ crore;
-    `growth` in %, None where there was no profit a year ago. Index: the symbol."""
+    `growth` in %, None where there was no profit a year ago. Index: the symbol. No rows without a quarter."""
+    if end is None:
+        return pd.DataFrame(columns=["filed_now", "filed_was", "now", "was", "growth"], dtype=float)
     q = q.assign(core=without_other_income(q, q["quarter_end"].isin([end, year_before(end)])))
     now, was = (q[q["quarter_end"] == d].set_index("symbol") for d in (end, year_before(end)))
     both = now.index.intersection(was.index)
