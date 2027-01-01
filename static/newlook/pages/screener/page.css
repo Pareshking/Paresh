@@ -193,7 +193,9 @@
   .maphead .big,.maphead .big2{min-block-size:0}.wishrow{grid-template-columns:minmax(0,1fr);gap:.35rem}
 }
 @media (max-width:74.99em){.tb thead button{font-stretch:82%}.tb thead small{font-stretch:78%}.ar{display:none}.tb thead .by button span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}}
-@media (hover:none){.ch,.wc{min-block-size:2.75rem}.fb.sector .ch{min-block-size:2.5rem}}
+#mapfirst{justify-self:start}
+@media (max-width:47.99em){.sl:has(.dk){font-stretch:86%}} /* a long sector beside the mark of the list keeps its whole name */
+@media (hover:none){.ch,.wc,.fb.sector .ch{min-block-size:2.75rem}}
 @media (max-width:47.99em){
 .ways.one span{display:none}
   .scr h1{block-size:max(calc(2*var(--f-h1)),5rem);line-height:1}

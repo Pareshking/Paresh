@@ -112,10 +112,10 @@ def test_a_usual_week_is_the_same_on_screener_and_guide(monkeypatch):
 def test_a_close_a_paisa_from_its_average_stands_level_with_it():
     """"ITC at \u20b9297.25: 0.0% over its 200-day average", beside a picture with the average at \u20b9297.26."""
     js = script("guide")
-    a = js.index("the ink line is the close.")
+    a = js.index("the dark line is the close")
     piece = "const nm='ITC',un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
     got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
-    assert [g.split(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
+    assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
                                                    "1.2% over its 200-day average, 3.0% below its high.", "1.2% under its 200-day average, 3.0% below its high."]
 
 
@@ -196,3 +196,25 @@ def test_the_guide_says_what_its_sentences_rest_on():
     js = script("guide")
     assert "the middle one of the shares held in the first list changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
     assert "Every share the rule has sold" not in js and "On equal days" not in js
+
+
+def test_enter_opens_neither_of_two_companies_of_one_name_and_an_industry_of_that_name_stands_first() -> None:
+    """S415, B57, B104: on the Screener `tata motors` + Enter opened the lorries, and `banks` all of finance."""
+    page = script("screener")
+    both = page[page.index("const both=NM.two"):].split("?.into||[];ASK=")[0].removeprefix("const both=")
+    ask = page[page.index("ASK=both.length>1"):].split(";\n")[0].removeprefix("ASK=")
+    own = page[page.index("const own=ind"):].split(";\n")[0]
+    plain = "const plain=s=>s.toLowerCase().trim();const plainN=plain,bareN=plain;"
+    two = "NM={two:[{name:'Tata Motors',typed:'TATAMOTORS',into:['TMCV','TMPV']}]}"
+    got = said(f"const both=({both}?.into||[]);const out=({ask});", [{"t": "tata motors", "all": [{"k": "TMCV"}, {"k": "TMPV"}]}, {"t": "TMCV", "all": [{"k": "TMCV"}]}], f"{plain}const {two};")
+    assert got == [True, False]
+    got = said(f"{own};const out=sorts.map(h=>h.h);", [{"q": "banks"}, {"q": "finance"}], f"{plain}const L={{secs:[['Finance',117]]}},sec=[{{h:'Finance'}}],ind=[{{h:'Housing finance'}},{{h:'Banks'}}];")
+    assert got == [["Banks", "Finance", "Housing finance"], ["Finance", "Housing finance", "Banks"]]
+
+
+def test_the_order_by_places_gained_shows_the_gain() -> None:
+    """S415, B105: the column "A month ago" stood by places gained and showed only the places: 621, 667, 543."""
+    page = script("screener")
+    cell = page[page.index("  before:r=>(r.before"):].split(",p1:")[0].strip().removeprefix("before:")
+    got = said(f"const out=({cell})(r);", [{"r": {"before": 621, "gain": 408}, "S": {"sort": "before"}}, {"r": {"before": 621, "gain": -3}, "S": {"sort": "before"}}, {"r": {"before": 621, "gain": 408}, "S": {"sort": "place"}}], "const NA='-',nk=String;")
+    assert got == ['621<small class="then">up 408</small>', '621<small class="then">down 3</small>', "621"]
