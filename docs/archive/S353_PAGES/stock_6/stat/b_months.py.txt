@@ -1,0 +1,10 @@
+import pandas as pd
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'
+V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet',columns=['SAILIFE','ITC','KOTAKBANK']); V.index=pd.to_datetime(V.index)
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','value'],filters=[('symbol','in',['SAILIFE','ITC','KOTAKBANK'])]); raw['date']=pd.to_datetime(raw.date); raw=raw[raw.date>='2025-12-01']
+print(raw.groupby(['symbol','series']).size())
+for s in V:
+    v=raw[raw.symbol==s].groupby('date').value.sum()/1e7; w=V[s].dropna()['2025-12-01':]
+    miss=v.index.difference(w.index); print(s,'raw',len(v),'file',len(w),'missing in file',[str(d.date()) for d in miss],'extra',[str(d.date()) for d in w.index.difference(v.index)])
+    a=v.groupby(v.index.to_period('M')).median(); b=w.groupby(w.index.to_period('M')).median(); print('  ',[(str(k),round(a[k],1),round(b[k],1)) for k in a.index if round(a[k])!=round(b[k])])
+    j=(v/w).dropna(); print('   unequal days',int((abs(j-1)>.01).sum()))

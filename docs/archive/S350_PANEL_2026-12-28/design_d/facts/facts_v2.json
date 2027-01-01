@@ -1,0 +1,919 @@
+{
+ "prepared": "2026-12-29 by the coordinator",
+ "prices_to": "2026-12-24",
+ "facts": [
+  {
+   "id": "places_and_nearest_rule",
+   "title": "Where each share stood, and which selling rule is nearest",
+   "sentence": "Shyam Metalics was 65th three months ago, 14th a month ago and is 58th now; a share is sold when it falls below 90th.",
+   "as_of": "2026-12-24",
+   "uncertainty": "From the site's own functions, so page and site agree. Place counts only the shares that pass the filters on that day (a held share above its 200-day average counts too); null = it did not pass the filters that day, write \"not in the running\". It is judged only on list day.",
+   "kind": "portfolio",
+   "note_for_designers": "Rows are in the order of least room, across all rules on one scale: use this order. The 57 and 51 in selling_check for Shyam and Allied Blenders are older counts: use 58 and 52 here. Names of rules: 'rank buffer' = place 90; '-20% line' = 20% below its one-year high; '200D EMA' = 200-day average. status sell means it meets a selling rule today.",
+   "series": {
+    "total_market": {
+     "columns": [
+      "symbol",
+      "name",
+      "place_24_sep",
+      "place_23_nov",
+      "place_24_dec",
+      "nearest_rule",
+      "status",
+      "why"
+     ],
+     "rows": [
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       2,
+       6,
+       50,
+       "−20% line · 4.5%",
+       "watch",
+       "can fall 4.5% before it reaches the −20% line from its 52-week high"
+      ],
+      [
+       "SHYAMMETL",
+       "Shyam Metalics and Energy Ltd.",
+       65,
+       14,
+       58,
+       "rank buffer · 32 places",
+       "clear",
+       ""
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       11,
+       4,
+       5,
+       "−20% line · 7.2%",
+       "clear",
+       ""
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       89,
+       17,
+       52,
+       "rank buffer · 38 places",
+       "clear",
+       ""
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       19,
+       9,
+       45,
+       "rank buffer · 45 places",
+       "clear",
+       ""
+      ],
+      [
+       "PVRINOX",
+       "PVR INOX Ltd.",
+       106,
+       7,
+       33,
+       "rank buffer · 57 places",
+       "clear",
+       ""
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       36,
+       23,
+       32,
+       "rank buffer · 58 places",
+       "clear",
+       ""
+      ],
+      [
+       "KOTAKBANK",
+       "Kotak Mahindra Bank Ltd.",
+       null,
+       15,
+       31,
+       "rank buffer · 59 places",
+       "clear",
+       ""
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       39,
+       11,
+       26,
+       "rank buffer · 64 places",
+       "clear",
+       ""
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       146,
+       18,
+       12,
+       "−20% line · 14.9%",
+       "clear",
+       ""
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       13,
+       8,
+       6,
+       "200D EMA · 15.5%",
+       "clear",
+       ""
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       159,
+       30,
+       15,
+       "rank buffer · 75 places",
+       "clear",
+       ""
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       16,
+       31,
+       13,
+       "rank buffer · 77 places",
+       "clear",
+       ""
+      ],
+      [
+       "PGIL",
+       "Pearl Global Industries Ltd.",
+       71,
+       22,
+       11,
+       "rank buffer · 79 places",
+       "clear",
+       ""
+      ],
+      [
+       "SANSERA",
+       "Sansera Engineering Ltd.",
+       8,
+       27,
+       10,
+       "rank buffer · 80 places",
+       "clear",
+       ""
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       9,
+       1,
+       3,
+       "−20% line · 18.3%",
+       "clear",
+       ""
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       26,
+       5,
+       7,
+       "−20% line · 18.4%",
+       "clear",
+       ""
+      ],
+      [
+       "SAILIFE",
+       "Sai Life Sciences Ltd.",
+       15,
+       13,
+       4,
+       "rank buffer · 86 places",
+       "clear",
+       ""
+      ],
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       3,
+       3,
+       2,
+       "rank buffer · 88 places",
+       "clear",
+       ""
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       7,
+       2,
+       1,
+       "rank buffer · 89 places",
+       "clear",
+       ""
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "symbol",
+      "name",
+      "place_24_sep",
+      "place_23_nov",
+      "place_24_dec",
+      "nearest_rule",
+      "status",
+      "why"
+     ],
+     "rows": [
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       20,
+       21,
+       113,
+       "rank buffer · -23 places",
+       "sell",
+       "113th among the qualified, past the top 90"
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       7,
+       7,
+       null,
+       "−20% line · −3.5%",
+       "sell",
+       "more than 20% below its 52-week high"
+      ],
+      [
+       "KPL",
+       "Kwality Pharmaceuticals Ltd.",
+       36,
+       20,
+       84,
+       "rank buffer · 6 places",
+       "watch",
+       "is 84th among the qualified, 6 places inside the top 90"
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       25,
+       17,
+       52,
+       "−20% line · 3.7%",
+       "watch",
+       "can fall 3.7% before it reaches the −20% line from its 52-week high"
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       2,
+       8,
+       61,
+       "−20% line · 4.5%",
+       "watch",
+       "can fall 4.5% before it reaches the −20% line from its 52-week high"
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       138,
+       25,
+       65,
+       "rank buffer · 25 places",
+       "clear",
+       ""
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       16,
+       5,
+       6,
+       "−20% line · 7.2%",
+       "clear",
+       ""
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       30,
+       13,
+       57,
+       "rank buffer · 33 places",
+       "clear",
+       ""
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       55,
+       31,
+       38,
+       "rank buffer · 52 places",
+       "clear",
+       ""
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       9,
+       3,
+       23,
+       "−20% line · 12.3%",
+       "clear",
+       ""
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       61,
+       15,
+       32,
+       "rank buffer · 58 places",
+       "clear",
+       ""
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       219,
+       26,
+       15,
+       "−20% line · 14.9%",
+       "clear",
+       ""
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       23,
+       11,
+       7,
+       "200D EMA · 15.5%",
+       "clear",
+       ""
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       234,
+       40,
+       18,
+       "rank buffer · 72 places",
+       "clear",
+       ""
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       27,
+       41,
+       16,
+       "rank buffer · 74 places",
+       "clear",
+       ""
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       118,
+       12,
+       14,
+       "rank buffer · 76 places",
+       "clear",
+       ""
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       43,
+       6,
+       8,
+       "rank buffer · 82 places",
+       "clear",
+       ""
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       13,
+       1,
+       3,
+       "−20% line · 18.3%",
+       "clear",
+       ""
+      ],
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       3,
+       4,
+       2,
+       "rank buffer · 88 places",
+       "clear",
+       ""
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       11,
+       2,
+       1,
+       "rank buffer · 89 places",
+       "clear",
+       ""
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "symbol",
+      "name",
+      "place_24_sep",
+      "place_23_nov",
+      "place_24_dec",
+      "nearest_rule",
+      "status",
+      "why"
+     ],
+     "rows": [
+      [
+       "RATNAVEER",
+       "RATNAVEER PRECISION ENG L",
+       22,
+       7,
+       null,
+       "−20% line · −38.9%",
+       "sell",
+       "more than 20% below its 52-week high"
+      ],
+      [
+       "SPECTRUM",
+       "SPECTRUM ELECTRIC IND LTD",
+       10,
+       4,
+       null,
+       "−20% line · −8.1%",
+       "sell",
+       "more than 20% below its 52-week high"
+      ],
+      [
+       "RAYMOND",
+       "RAYMOND LTD",
+       4,
+       6,
+       null,
+       "−20% line · −3.5%",
+       "sell",
+       "more than 20% below its 52-week high"
+      ],
+      [
+       "SSWL",
+       "STEEL STRIPS WHEELS LTD.",
+       20,
+       11,
+       20,
+       "−20% line · 3.7%",
+       "watch",
+       "can fall 3.7% before it reaches the −20% line from its 52-week high"
+      ],
+      [
+       "HMAAGRO",
+       "HMA AGRO INDUSTRIES LTD",
+       null,
+       19,
+       34,
+       "−20% line · 3.7%",
+       "watch",
+       "can fall 3.7% before it reaches the −20% line from its 52-week high"
+      ],
+      [
+       "FILATEX",
+       "FILATEX INDIA LTD",
+       17,
+       13,
+       41,
+       "−20% line · 7.5%",
+       "clear",
+       ""
+      ],
+      [
+       "KDDL",
+       "KDDL LIMITED",
+       46,
+       24,
+       53,
+       "rank buffer · 37 places",
+       "clear",
+       ""
+      ],
+      [
+       "KABRAEXTRU",
+       "KABRAEXTRUSION",
+       2,
+       12,
+       14,
+       "−20% line · 10.7%",
+       "clear",
+       ""
+      ],
+      [
+       "AEROPLANE",
+       "AMIR CHAND JAG KUM (E) L",
+       null,
+       15,
+       8,
+       "−20% line · 11.9%",
+       "clear",
+       ""
+      ],
+      [
+       "TFCILTD",
+       "TOURISM FINANCE CORP. OF",
+       5,
+       5,
+       9,
+       "−20% line · 12.3%",
+       "clear",
+       ""
+      ],
+      [
+       "ORIENTHOT",
+       "ORIENT HOTELS LTD",
+       151,
+       8,
+       32,
+       "rank buffer · 58 places",
+       "clear",
+       ""
+      ],
+      [
+       "ALIVUS",
+       "ALIVUS LIFE SCIENCES LTD",
+       60,
+       31,
+       31,
+       "rank buffer · 59 places",
+       "clear",
+       ""
+      ],
+      [
+       "RPEL",
+       "RAGHAV PRODUCTIVITY ENH L",
+       30,
+       20,
+       23,
+       "−20% line · 13.8%",
+       "clear",
+       ""
+      ],
+      [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       56,
+       2,
+       6,
+       "−20% line · 14.2%",
+       "clear",
+       ""
+      ],
+      [
+       "NITINSPIN",
+       "NITIN SPINNERS LIMITED",
+       61,
+       16,
+       15,
+       "−20% line · 15.5%",
+       "clear",
+       ""
+      ],
+      [
+       "SBC",
+       "SBC EXPORTS LIMITED",
+       16,
+       3,
+       1,
+       "−20% line · 15.8%",
+       "clear",
+       ""
+      ],
+      [
+       "GCSL",
+       "GRETEX CORPORATE SERVICES",
+       14,
+       1,
+       2,
+       "−20% line · 16.7%",
+       "clear",
+       ""
+      ],
+      [
+       "BLISSGVS",
+       "BLISS GVS PHARMA LTD",
+       3,
+       14,
+       11,
+       "rank buffer · 79 places",
+       "clear",
+       ""
+      ],
+      [
+       "KRISHANA",
+       "KRISHANA PHOSCHEM LIMITED",
+       70,
+       9,
+       7,
+       "rank buffer · 83 places",
+       "clear",
+       ""
+      ],
+      [
+       "SETL",
+       "STANDARD ENGNG TCNLGY LTD",
+       9,
+       null,
+       3,
+       "−20% line · 19.3%",
+       "clear",
+       ""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "five_momentum_indices",
+   "title": "The list beside NSE's momentum indices",
+   "sentence": "In December so far the list is up 3.0% while NSE's five momentum indices are down between 0.1% and 2.3% and the Nifty Total Market is down 2.9%. In November the list rose 8.5%; they rose between 6.4% and 8.5%.",
+   "as_of": "2026-12-24",
+   "values": {
+    "december_from_30_nov": {
+     "list": 3.0,
+     "nifty_total_market": -2.9,
+     "nifty_500": -3.0,
+     "range": [
+      -2.3,
+      -0.1
+     ],
+     "Nifty500 Momentum 50": -0.2
+    },
+    "november": {
+     "nifty_total_market": 11.1,
+     "nifty_500": 11.4,
+     "range": [
+      6.4,
+      8.5
+     ],
+     "Nifty500 Momentum 50": 7.5
+    },
+    "october": {
+     "range": [
+      -4.7,
+      -2.1
+     ],
+     "Nifty500 Momentum 50": -2.4
+    },
+    "since_30_september": {
+     "range": [
+      1.3,
+      5.1
+     ],
+     "Nifty500 Momentum 50": 4.7
+    },
+    "since_1_october": {
+     "range": [
+      2.3,
+      6.0
+     ],
+     "Nifty500 Momentum 50": 5.3
+    },
+    "since_2_november": {
+     "range": [
+      3.3,
+      6.3
+     ],
+     "Nifty500 Momentum 50": 6.2
+    },
+    "october_from_1_oct_close": {
+     "range": [
+      -3.7,
+      -1.4
+     ],
+     "Nifty500 Momentum 50": -1.8
+    },
+    "november_from_2_nov_close": {
+     "range": [
+      5.3,
+      7.3
+     ],
+     "Nifty500 Momentum 50": 6.5
+    }
+   },
+   "uncertainty": "Price returns, no dividends; the list after costs. The five: Nifty200 Momentum 30, Midcap150 Momentum 50, Nifty500 Momentum 50, Smallcap250 Momentum Quality 100, Total Market Momentum Quality 50. December counts from the close of 30 November; since_1_december counts from the purchase a day later (+2.6% against -2.4%). PRINT ONE OF THE TWO, never both; prefer the month from 30 November, because the site uses it everywhere.",
+   "kind": "portfolio"
+  },
+  {
+   "id": "market_three_ways",
+   "title": "The index, the average share and the middle share",
+   "sentence": "Over 12 months the Nifty 500 is down 1%, but the middle share in it is down 9%; 40% of its shares beat it.",
+   "as_of": "2026-12-24",
+   "values": {
+    "nifty_500": {
+     "3m": {
+      "index": 4.9,
+      "average": -2.4,
+      "middle": -3.8,
+      "beat_index_pct": 29
+     },
+     "12m": {
+      "index": -0.8,
+      "average": 0.2,
+      "middle": -9.1,
+      "beat_index_pct": 40
+     }
+    }
+   },
+   "uncertainty": "Exact, for the companies that were in the index at the start of each period. Counting today's members would flatter the 12 months (average +7.1%, middle -4.8%).",
+   "kind": "today"
+  },
+  {
+   "id": "foreign_money",
+   "title": "What foreign investors did",
+   "sentence": "Foreign investors have bought shares worth ₹32,000 crore so far in December. In the 11 months before, they sold ₹1.39 lakh crore.",
+   "as_of": "2026-12-24",
+   "values": {
+    "december_to_24_crore": 31958,
+    "rank_of_132_months": 15,
+    "eleven_months_before_crore": -138657,
+    "net_selling_months_of_11": 7
+   },
+   "uncertainty": "Confirmed exchange and new-issue purchases. A part month beside whole months: say 'so far'. Add foreign_buying_no_guide (round two) beside it.",
+   "kind": "today"
+  },
+  {
+   "id": "other_lists_months",
+   "title": "The other two lists, month by month",
+   "sentence": "Nifty 1000: November, from its start on 2 November, +8.2% against +9.7%; December so far -1.0% against -3.0%. Smaller companies: October, from its start on 1 October, -5.7% against +0.2%; November -1.9% against +11.4%; December so far +0.2% against -3.0%.",
+   "as_of": "2026-12-24",
+   "kind": "portfolio",
+   "values": {
+    "nifty_1000": {
+     "since_2_nov": [
+      7.1,
+      6.4
+     ],
+     "november_from_2_nov": [
+      8.2,
+      9.7
+     ],
+     "december_from_30_nov": [
+      -1.0,
+      -3.0
+     ]
+    },
+    "smaller_companies": {
+     "since_1_oct": [
+      -7.0,
+      8.3
+     ],
+     "october_from_1_oct": [
+      -5.7,
+      0.2
+     ],
+     "november": [
+      -1.9,
+      11.4
+     ],
+     "december_from_30_nov": [
+      0.5,
+      -3.0
+     ]
+    }
+   },
+   "uncertainty": "[list, Nifty 500]. October and November are the recorded months, after costs; December is from the daily closes in round one's series. A first month that began on its second day is not a whole month: say from which day.",
+   "note_for_designers": "Momentum-index ranges for the same days are in five_momentum_indices."
+  },
+  {
+   "id": "other_lists_shape",
+   "title": "What the other two lists are made of, and how far they have fallen",
+   "sentence": "",
+   "as_of": "2026-12-24",
+   "kind": "portfolio",
+   "values": {
+    "nifty_1000": {
+     "size_pct": {
+      "50 largest": 0,
+      "Next 50": 6.1,
+      "150 middle-sized": 5.8,
+      "250 small": 36.1,
+      "250 micro": 24.0,
+      "250 smaller still": 28.0
+     },
+     "market_pct_same_order": [
+      44.0,
+      16.8,
+      21.9,
+      11.2,
+      4.3,
+      1.8
+     ],
+     "largest_sector": [
+      "Healthcare",
+      22.3,
+      8.2
+     ],
+     "worst_fall_so_far": [
+      -3.3,
+      "2026-12-09",
+      "2026-12-22"
+     ],
+     "below_own_high": [
+      -2.7,
+      "2026-12-09"
+     ]
+    },
+    "smaller_companies": {
+     "size": "all 20 are outside the 750 companies of the Nifty Total Market (five of them are in the Nifty 1000)",
+     "largest_sector": [
+      "Process Industries",
+      28.5,
+      12.0
+     ],
+     "worst_fall_so_far": [
+      -13.1,
+      "2026-10-07",
+      "2026-11-25"
+     ],
+     "below_own_high": [
+      -10.3,
+      "2026-10-07"
+     ],
+     "sector_of_each_share": {
+      "AEROPLANE": "Process Industries",
+      "ALIVUS": "Health Technology",
+      "BLISSGVS": "Health Technology",
+      "FILATEX": "Process Industries",
+      "GCSL": "Finance",
+      "HMAAGRO": "Distribution Services",
+      "KABRAEXTRU": "Producer Manufacturing",
+      "KDDL": "Consumer Durables",
+      "KRISHANA": "Process Industries",
+      "NITINSPIN": "Process Industries",
+      "ORIENTHOT": "Consumer Services",
+      "RATNAVEER": "Non-Energy Minerals",
+      "RAYMOND": "Process Industries",
+      "RPEL": "Process Industries",
+      "SBC": "Distribution Services",
+      "SETL": "Health Technology",
+      "SHUKRAMED": "Health Technology",
+      "SPECTRUM": "Electronic Technology",
+      "SSWL": "Producer Manufacturing",
+      "TFCILTD": "Finance"
+     }
+    }
+   },
+   "uncertainty": "Weights today: December's weights moved by each share's price. largest_sector: [name, share of the list, share of all the companies it can choose from]. No sector may pass 40% on list day. The smaller list's sectors come from another classification: 'Process Industries' means makers of basic goods such as textiles, chemicals and food.",
+   "note_for_designers": "Use sector_of_each_share for the smaller list's rows: round one's rows mix two classifications (Healthcare beside Health Technology)."
+  },
+  {
+   "id": "long_waits_note",
+   "title": "Two readings of today in long_waits",
+   "sentence": "Counted at month ends the rule is at its best lead yet; counted by days it is 4% behind it.",
+   "as_of": "2026-12-24",
+   "kind": "replay",
+   "values": {
+    "month_ends": 0.0,
+    "days": -4,
+    "longest_in_the_wider_nifty_500_test": [
+     [
+      32,
+      "2024-02",
+      "2026-10",
+      -26
+     ],
+     [
+      25,
+      "2018-01",
+      "2020-02",
+      -23
+     ]
+    ]
+   },
+   "uncertainty": "Both come from the same approved fact."
+  }
+ ]
+}

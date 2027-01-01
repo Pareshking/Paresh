@@ -1,0 +1,41 @@
+import json,numpy as np,collections
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/bt_step2/data2/'
+t=json.load(open(D+'3_trades.json')); C=t['columns']; R=[dict(zip(C,x)) for x in t['trades']]
+rng=np.random.default_rng(2)
+def clus(rows,f,B=3000):
+    g=collections.defaultdict(list)
+    for x in rows: g[x['sold'][:7]].append(x)
+    ks=list(g); o=[]
+    for _ in range(B):
+        s=[]; 
+        for k in rng.integers(len(ks),size=len(ks)): s+=g[ks[k]]
+        o.append(f(s))
+    return np.std(o),len(ks)
+for st in ('2010-01','1999-01'):
+  for h in ('1m','3m'):
+    q=[x for x in R if x['sold'] and x['sold'][:7]>=st and x['sold_'+h] is not None and x['instead_'+h] is not None]
+    f=lambda s:100*np.mean([x['instead_'+h]>x['sold_'+h] for x in s]); gap=lambda s:np.mean([x['instead_'+h]-x['sold_'+h] for x in s])
+    a,k=clus(q,f); b,_=clus(q,gap)
+    print(st,h,len(q),'right %.1f naive %.1f clustered %.1f months %d gap %.2f se %.2f'%(f(q),50/len(q)**.5,a,k,gap(q),b))
+    for ru in ('below 90th place','20% below high','both','below 200-day','left the list'):
+        z=[x for x in q if x['rule']==ru]
+        if len(z)>4:
+            a,k=clus(z,f); b,_=clus(z,gap); print('    %-18s n %d right %.0f naive %.1f clus %.1f months %d gap %.1f se %.1f'%(ru,len(z),f(z),50/len(z)**.5,a,k,gap(z),b))
+    # skew null: one sold share against the mean of the other shares sold the same month
+    g=collections.defaultdict(list)
+    for x in q: g[x['sold'][:7]].append(x['sold_'+h])
+    n=w=0
+    for v in g.values():
+        if len(v)>=4:
+            v=np.array(v)
+            for i in range(len(v)): n+=1; w+= v[i]<np.delete(v,i).mean()
+    print('    skew null: share below mean of its fellows',round(100*w/n,1),n)
+ch=json.load(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/bt_statistician/b8_changes.json')); c=ch['columns']; Z=[dict(zip(c,x)) for x in ch['rows']]
+W=[x for x in Z if x['verdict']=='worse']; N=[x for x in Z if x['verdict']!='worse']
+p=lambda x:(x['ahead_in_100_before_2010'],x['ahead_in_100_since_2010'])
+print(len(W),len(N),'worse max',max(max(p(x)) for x in W),'worse lead max',max(max(x['lead_before_2010'],x['lead_since_2010']) for x in W))
+print('cannot tell yet both<=10:',[(x['change'],p(x)) for x in N if max(p(x))<=10])
+print('cannot tell, one half <=5 and other below 50:',sum(1 for x in N if min(p(x))<=5 and max(p(x))<50),'one >=90:',sum(1 for x in N if max(p(x))>=90),'cannot tell in deep one:',sorted([x['lead_since_2010'] for x in N])[:4])
+print('fall range among cannot tell',min(x['worst_fall'] for x in N),max(x['worst_fall'] for x in N), 'a_year', min(x['a_year_five_days'] for x in N),max(x['a_year_five_days'] for x in N))
+o=json.load(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/bt_statistician/b10_orders.json'))['rows']; print('zero orders',[x[0] for x in o if x[1]==0])
+s=json.load(open(D+'6_settings.json')); print(s['costs'])

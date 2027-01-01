@@ -1,0 +1,10 @@
+// node states.js width [night] : the list under its other questions, industries, small groups, the table of all, a picked sector
+const {chromium}=require('playwright'),path=require('path');const w=+process.argv[2],n=process.argv[3]==='night';
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:w,height:w<700?844:900},hasTouch:w<1000,isMobile:w<700,colorScheme:n?'dark':'light',reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,500)));await p.goto('file://'+path.resolve(__dirname,'../sectors.html'));await p.evaluate(()=>document.fonts.ready);
+const shot=async(t,sel,dy=-70)=>{await p.evaluate(([s,dy])=>{const e=document.querySelector(s);scrollTo({top:e.getBoundingClientRect().top+scrollY+dy,behavior:'instant'})},[sel,dy]);await p.waitForTimeout(120);await p.screenshot({path:path.join(__dirname,`../tmp/st_${w}_${t}.png`)})};
+for(const q of['most','one','fell']){await p.evaluate(q=>document.querySelector(`#q input[value=${q}]`).click(),q);await p.waitForTimeout(150);await shot(q,'#listbox')}
+await p.evaluate(()=>{document.querySelector('#q input[value=strong]').click();document.querySelector('#lv input[value=industry]').click()});await p.waitForTimeout(200);await shot('ind','#listbox');await p.evaluate(()=>document.querySelector('.gap').click());await p.waitForTimeout(150);await shot('indmore','.gap');
+await p.evaluate(()=>{location.hash='#i-banks'});await p.waitForTimeout(300);await shot('banks','#i-banks');
+await p.evaluate(()=>{location.hash='#s-healthcare'});await p.waitForTimeout(300);await p.evaluate(()=>{const d=document.querySelector('#s-healthcare .allc');d.open=true});await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('#s-healthcare .ll tr.r').click());await p.waitForTimeout(200);await shot('all','#s-healthcare .kin');
+await p.evaluate(()=>{const s=document.querySelector('#pick');s.value='Metals & Mining';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);await shot('pick','#map');
+console.log(await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));await b.close()})();

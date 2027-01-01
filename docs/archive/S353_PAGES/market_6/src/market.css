@@ -1,0 +1,112 @@
+/* market.css: only what the Market page alone has. Colours, sizes, lines: theme.css */
+/* the reader's question stands quietly above the heading that answers it */
+.part>.asked{margin-block-end:-.35rem}
+@media (min-width:64em){.part>.asked+h2{margin-block-start:.6rem}.part>.asked{margin-block-end:0}
+  .mp.full{grid-template-rows:auto 1fr auto}.mp.full:has(>.asked){grid-template-rows:auto auto 1fr auto}.part.full>.asked{grid-row:1}.part.full>.asked+h2{grid-row:2/4;margin-block-start:.35rem}.part.full:has(>.asked)>.one{grid-row:1/3}.part.full:has(>.asked)>.side{grid-row:3}.part.full:has(>.asked)>.pic{grid-row:4}}
+/* what has not arrived, said under its picture on a line of its own */
+.under>.miss{grid-column:1/-1;color:var(--ink);font-weight:var(--w-name)}
+.mp>.sure,.mp>.fine{align-self:start}.nb{white-space:nowrap}
+/* questions folded on every screen: the question left, its answer beside it, on the same two columns as an open part */
+.asks{margin-block-start:var(--s6);border-block-start:1px solid var(--hair)}
+.asks>details{border-block-end:1px solid var(--hair)}/* the fold itself is a part of the theme (L12) */
+.inside{display:grid;gap:var(--s4);padding-block:var(--s2) var(--s5)}
+.inside .words{display:grid;gap:var(--s3);align-content:start}
+.inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}
+@media (min-width:64em){
+  .inside{grid-template-columns:var(--split);column-gap:var(--cgap);padding-block:var(--s3) var(--s6)}
+}
+.after-asks{margin-block-start:var(--s8)}
+.z1 .asks>details:last-child{border-block-end:0}
+.last-line{margin-block-start:var(--s7)}
+.year{margin-block-start:var(--s7);scroll-margin-block-start:1.25rem}
+/* tables of this page */
+.mini th,.mini td{padding-block:.4rem .3rem}
+.mini td{white-space:nowrap}.mini thead th{white-space:normal;vertical-align:bottom}
+.mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
+.mini small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
+.mini thead tr>:first-child{padding-inline-start:0}
+.mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
+.two2 th[scope=row]{inline-size:52%}
+.money td{vertical-align:top}.money small span{white-space:nowrap}.money th[scope=row]{font-weight:var(--w-name)}
+/* the first screen: what changes every evening, then three cases (sample 3) */
+.about{color:var(--ink2)}
+.evening{max-inline-size:62rem}
+/* why the headline names another index than the line above it (31 December) */
+.why500{font-size:var(--f-plain);line-height:1.3;margin-block-start:.5rem}.why500+.intro{margin-block-start:.6rem}
+/* what the phone folds on its first screen; the computer says it in the paragraph */
+.rest.ph{display:none}
+.three{margin-block-start:var(--s5);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5) var(--cgap)}
+.case{display:grid;align-content:start;gap:.3rem;border-block-start:2px solid var(--ink);padding-block-start:.7rem;min-inline-size:0}
+.case h2{font-size:var(--f-body);font-weight:var(--w-name);line-height:1.25}
+.case .fig{display:flex;align-items:baseline;gap:.5rem;line-height:1.1}
+.case .fig b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}
+.case .fig span{color:var(--ink2);line-height:1.2}
+.case .say{line-height:1.42}.case .out{margin-block-start:0}
+.three+.part,.three+#falls{margin-block-start:var(--s8)}
+/* the three cases share their rows: question under question, figure under figure, link beside link */
+@media (min-width:48em){.three{grid-template-rows:repeat(5,auto)}.case{grid-row:span 5;grid-template-rows:subgrid}}
+.real+.three{margin-block-start:0}
+/* words, then more than one picture (sample 2) */
+.side{display:grid;gap:var(--s3);align-content:start}
+.two,.three3{display:grid;gap:var(--s6) var(--cgap);align-items:start}
+.group{display:grid;gap:.35rem;align-content:start;min-inline-size:0}
+.h4{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
+.three3 .rd{align-content:flex-start}.rd i.sq.hol{border-radius:2px}
+#c-stuck .rd i.sq{border-radius:2px}
+.rd i.dia{inline-size:.6rem;block-size:.6rem;border-radius:0;rotate:45deg}
+.rd i.hol{background:none!important;box-shadow:inset 0 0 0 2px var(--mkt)}
+.foot-col{display:grid;gap:var(--s5);align-content:start}
+@media (min-width:64em){
+  .part.full>.side{grid-column:2;grid-row:2;margin-block-start:var(--s3)}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .three3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s7)}
+  .three3 .h4{min-block-size:2.4em}
+}
+@media (max-width:47.99em){
+  .foot-col{gap:0}
+  .from-here{margin-block-start:.9rem}
+  .mini th,.mini td{padding-inline-start:.4rem}.mini td.t,.mini th.t{padding-inline-start:.7rem}
+  .money small span{display:block}.money th[scope=row]{inline-size:26%}
+  .what{flex-wrap:wrap;gap:0 .5rem}
+  .evening>span{display:block}.evening>span+span{margin-block-start:.3rem}
+  .three{grid-template-columns:minmax(0,1fr);gap:.75rem;margin-block-start:.6rem}
+  .case{grid-template-columns:minmax(0,1fr) auto;gap:.1rem .75rem;border-block-start-width:1px;border-color:var(--hair);padding-block-start:.55rem;align-items:baseline}
+  .case .fig{flex-direction:column;align-items:flex-end;gap:0;grid-column:2;grid-row:1}
+  .case .fig b{font-size:var(--f-fig)}.case .fig span{font-size:var(--f-small);text-align:end;max-inline-size:8rem}
+  .case .viz,.case .say,.case .out{grid-column:1/-1}
+  .case .say{font-size:var(--f-note);line-height:1.32}
+  .chips.per{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem}.chips.per span{padding-inline:.3rem}
+  /* the longest choice stands in two lines, in the height of the others */.chips.per label:last-child span{white-space:normal;text-align:center;line-height:1.1;text-wrap:balance}
+}
+@media (max-width:23.4em){.chips.per{grid-template-columns:1fr 1fr}.money td,.mini td small{white-space:normal}.mini th,.mini td{padding-inline-start:.25rem}.money th[scope=row]{inline-size:24%}}
+/* the middle share by size and by year: words beside the sizes, then words beside the years that choose them */
+@media (min-width:64em){
+  .part.pair{grid-template-rows:repeat(3,auto) 1fr auto}
+  .part.pair>.pic{grid-row:1/5}.part.pair>.years{grid-row:5;margin-block-start:var(--s7)}
+  .part.pair>.lines{grid-row:5;margin-block-start:var(--s7)}.part.pair>.fine{grid-row:4}
+}
+@media (max-width:63.99em){.pair>.years{margin-block-start:var(--s4)}}
+.rd i.up{inline-size:3px;block-size:1rem;border-radius:0}
+#c-byyear .scrub{cursor:pointer}
+.both{grid-column:1/-1;display:grid;gap:.15rem;min-inline-size:0}.both[hidden]{display:none}
+.both>.q{margin-block-start:var(--s3)}
+.both th,.both td{font-size:var(--f-small);padding-inline:.45rem}.both thead th{white-space:normal;vertical-align:bottom}.both thead th:first-child{white-space:nowrap}
+
+/* the wait (S365): the page's one picture over the whole width. The light page ends at its 0% line; below it everything hangs in the dark. --sky: the light strip over the line, for the months of each wait */
+#c-wait{--sky:76px;display:grid;grid-template-columns:minmax(0,1fr)}
+#c-wait>.rd{grid-row:1}#c-wait>.plot{grid-row:2;--focus:var(--mktp)}#c-wait>.under{grid-row:3;margin-block-start:0;padding-block:.6rem 1.5rem}
+.sea{grid-row:2/4;grid-column:1;margin-block-start:var(--sky);border-image:linear-gradient(var(--z4) 0 0) fill 0//0 100vmax}/* painted to both edges of the window without making the page wider */
+#c-wait>.plot,#c-wait>.under{position:relative;grid-column:1}.on-sea{color:var(--ink)}
+@media (min-width:64em){
+  .part.scene{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--cgap)}
+  .part.scene>.asked{grid-row:1}.part.scene>.asked+h2{grid-row:2/4}
+  .part.scene>.one{grid-column:2;grid-row:1/3;margin-block-start:0}.part.scene>.side{grid-column:2;grid-row:3;margin-block-start:var(--s3)}
+  .part.scene>.pic{grid-column:1/-1;grid-row:4;margin-block-start:var(--s6)}
+}
+.phone-more{display:none}
+@media (max-width:47.99em){#c-wait{--sky:62px}#c-wait>.under{padding-block:.5rem 1rem}
+  /* what the phone folds away stands at the end of a fold that is there, after its pictures */
+  #wait>.pic+.one{margin-block-start:.5rem}
+  .phone-more{display:grid;gap:var(--s3)}.slim.aged,.oneline{display:block}.rest.ph{display:block;margin-block-start:.3rem}.rest.ph>summary{border-block-end:0}.no-pick .kick{margin-block-end:.1rem}}
+
+@media (max-width:74.99em){.no-pick .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.no-pick .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}/* no choice in this header: no room kept for it, as on Indices and Sectors */

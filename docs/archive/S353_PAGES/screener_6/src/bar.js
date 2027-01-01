@@ -1,0 +1,5 @@
+// node bar.js : at every width with the bar, in the three lists and with a wish set: no choice of any group is cut by the fixed height
+const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage();let n=0,bad=0;
+for(const w of [1024,1100,1199,1200,1280,1366,1440,1920]){await p.setViewportSize({width:w,height:900});for(const q of ['','?list=n1000','?list=small','?place=100&sector=Healthcare','?moved=new','?mine=1','?state=norank','?state=part&list=n1000','?state=nobook&list=small']){await p.goto('file://'+path.resolve(process.argv[2]||path.join(__dirname,'../screener.html'))+q);await p.waitForTimeout(80);
+const r=await p.evaluate(()=>[...document.querySelectorAll('#fa [data-tab]')].map(t=>t.dataset.tab).map(id=>{document.querySelector('#fa-'+id).click();const f=document.querySelector('#fb'),k=[...f.querySelectorAll('.ch,.fine,form')].map(e=>e.getBoundingClientRect().bottom);return[id,Math.round((Math.max(...k)-f.getBoundingClientRect().bottom)*10)/10]}));r.forEach(([id,o])=>{n++;if(o>0){bad++;console.log(w,q,id,'over by',o)}})}}
+await b.close();console.log('groups looked at',n,'cut',bad)})();

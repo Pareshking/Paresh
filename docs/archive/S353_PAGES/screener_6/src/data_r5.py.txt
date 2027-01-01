@@ -1,0 +1,16 @@
+# run by data.py after data_r4.py: the owner's decision of 30 December. New highs in one and three months, the highest close ever (highs.json, made by highs.py). Reads base, P, DAY; writes into base
+# the live Screener's own count (src/engine/breadth.py, new_extreme_counts): sessions whose close is at or within 0.1% of the highest close of the rolling year up to and with that day; the year opens on the last session
+# on or before the same date a year back; at least 126 closes in it; over the sessions after the same date one, or three, months back
+from pandas.api.indexers import BaseIndexer
+class Year(BaseIndexer):
+    def get_window_bounds(self,num_values=0,min_periods=None,center=None,closed=None,step=None): return self.a.astype('int64'),np.arange(1,num_values+1,dtype='int64')
+_ix=P.index; _a=np.array([max(_ix.searchsorted(d-pd.DateOffset(years=1),side='right')-1,0) for d in _ix]); _p=P.astype(float); _hi=_p.rolling(Year(a=_a),min_periods=126).max(); _is=_p>=_hi-_p*.001
+_n={m:_is.loc[(_ix>DAY-pd.DateOffset(months=m))&(_ix<=DAY)].sum() for m in(1,3)}; NH=[str(_ix[_ix>DAY-pd.DateOffset(months=m)][0])[:10] for m in(1,3)]
+print('a month is',int((_ix>DAY-pd.DateOffset(months=1)).sum()),'sessions, three',int((_ix>DAY-pd.DateOffset(months=3)).sum()))
+HE=json.load(open(HERE+'highs.json')); assert set(HE)==set(base)
+for s,b in base.items():
+    yg=b['below'] is None; b['nh1'],b['nh3']=(None,None) if yg else (int(_n[1][s]),int(_n[3][s]))
+    b['ev'],b['evd'],b['evw']=HE[s]; b['ath']=None if b['ev'] is None else min(0,num((float(_p[s].dropna().iloc[-1])/b['ev']-1)*100))
+print('new highs, none in three months',sum(b['nh3']==0 for b in base.values()),'most',sorted(((b['nh3'],b['nh1'],s) for s,b in base.items() if b['nh3'] is not None),reverse=True)[:5],'young',sum(b['nh1'] is None for b in base.values()))
+print('marked as new in 20 sessions, yet none in the month',[(s,b['high'],b['nh1'],b['sess']) for s,b in base.items() if b['high'] and not b['nh1']],'| counted, not marked',[(s,b['nh1']) for s,b in base.items() if b['nh1'] and not b['high']])
+print('highest ever: a date',sum(b['evd'] is not None for b in base.values()),'words',sum(b['evw'] is not None for b in base.values()),'| highest ever below the one-year high',[(s,b['ev'],b['hi']) for s,b in base.items() if b['ev'] and b['hi'] and b['ev']<b['hi']*.9994],'| same day, another price',[(s,b['ev'],b['hi']) for s,b in base.items() if b['ev'] and b['evd']==b['hdate'] and abs(b['ev']/b['hi']-1)>.0006])

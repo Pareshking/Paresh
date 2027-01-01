@@ -1,0 +1,13 @@
+// Moves the reading of every chart over every point, and off it again, and reports how far the chart, what follows it or its figures shift. usage: jump.js FILE [widths]
+const {chromium}=require('playwright');
+(async()=>{const file=process.argv[2],ws=(process.argv[3]||'320,360,390,412,430').split(',').map(Number),b=await chromium.launch();let bad=0,seen=0,pts=0;
+ await Promise.all(ws.map(async w=>{for(const l of ['total_market','nifty_1000','smaller_companies'])for(const d of ['today','missing']){
+  const c=await b.newContext({viewport:{width:w,height:844},isMobile:w<600,hasTouch:w<600,deviceScaleFactor:1});const p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});await p.goto(`file://${file}?list=${l}&day=${d}&strip=0`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
+  const look=()=>p.evaluate(()=>{const out=[];for(const s of document.querySelectorAll('figure input[type=range]')){const f=s.closest('figure'),rd=f.querySelector('.rd'),svg=f.querySelector('svg'),H=new Set(),T=new Set(),X={};let n=0,wide=0,lines=0;
+    const m=()=>{H.add(Math.round(f.getBoundingClientRect().height*10)/10);T.add(Math.round((svg.getBoundingClientRect().top-f.getBoundingClientRect().top)*10)/10);if(rd.scrollWidth>rd.clientWidth+1)wide++;
+      [...rd.querySelectorAll('strong')].forEach((e,k)=>{const r=e.getBoundingClientRect();(X[k]??=new Set()).add(Math.round(r.left)+','+Math.round(r.top-rd.getBoundingClientRect().top))});n++};
+    m();for(let v=+s.min;v<=+s.max;v++){s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));m()}s.dispatchEvent(new Event('blur'));m();
+    out.push({id:f.id,n,shift:Math.round(Math.max(...H)-Math.min(...H)),top:Math.round(Math.max(...T)-Math.min(...T)),wide,h:Math.round(rd.getBoundingClientRect().height),places:Object.values(X).map(x=>x.size)})}return out});
+  let r=await look();const q=p.locator('label:has(input[value=did])');const h0=await p.evaluate(()=>document.querySelector('#c-beads')?.getBoundingClientRect().height);if(await q.count()){await q.tap({timeout:3000}).catch(()=>{});await p.waitForTimeout(900);const h1=await p.evaluate(()=>document.querySelector('#c-beads').getBoundingClientRect().height);if(Math.abs(h1-h0)>1)console.log(w,l,d,'the 20 dots change height with the question by',Math.round(h1-h0));r=r.concat((await look()).filter(x=>x.id==='c-beads').map(x=>({...x,id:'c-beads (how did they do)'})))}
+  for(const x of r){seen++;pts+=x.n;if(x.shift||x.top||x.wide){bad++;console.log(w,l,d,JSON.stringify(x))}else if(process.env.V&&l==='total_market'&&d==='today')console.log(w,JSON.stringify(x))}await c.close()}}));
+ console.log('charts tried',seen,'readings',pts,'that move',bad);await b.close()})();

@@ -237,6 +237,114 @@ def _check_nifty_1000(members_750: object) -> None:
     _check_ranked("Nifty 1000 ranking table", rows, _ranked_on_page(at), universe)
 
 
+def _check_small_pages(nav: list) -> None:
+    """Market, Indices, Sectors, Watchlist, Guide, Data, Portfolio, Actions and the Screener in their new form (NEW_LOOK=on): each is handed its figures, and they are kept under the data they are of."""
+    import gzip
+
+    for label in ("Market", "Indices", "Sectors", "Watchlist", "Guide", "Data", "Portfolio", "Actions", "Screener"):
+        link = next((e for e in nav if e.proto.label == label), None)
+        if link is None:
+            _fail(f"no {label} link in the navigation")
+        at = AppTest.from_file(APP, default_timeout=900)
+        at._page_hash, name = link.proto.page_script_hash, label.lower()
+        pages = sys.modules["src.newlook.pages"]
+        was, pages.asked = pages.asked, lambda name=name: name      # a browser's address says it; AppTest forgets the app's pages between two runs
+        try:
+            at.run(timeout=900)
+        finally:
+            pages.asked = was
+        _check_clean(at, f"NEW_LOOK=on, the new {label}")
+        packed, head = sys.modules["src.newlook.frame"]._GOOD.get(name, (b"", {}))
+        if not packed:
+            _fail(f"NEW_LOOK=on: the new {label} has no figures (the log says why)")
+        given = json.loads(gzip.decompress(packed))
+        if (given.get("D") or given.get("data") or {}).get("part") or ((given.get("DATA") or {}).get("meta") or {}).get("part"):
+            _fail(f"the new {label} was handed its first part only")
+        if label == "Screener":
+            read = {k: len(v) for k, v in given["DATA"]["lists"].items()}
+            print(f"New Screener: shares in each list: {read}")
+            if sorted(read) != ["n1000", "small", "tm"] or min(read.values()) < 300 or given["DATA"]["meta"]["nobook"]:
+                _fail(f"the new Screener lacks a list, or a list of 20: {read}, {given['DATA']['meta']['nobook']}")
+        kept = sys.modules[f"src.newlook.figures.{name}"].kept()
+        if kept is None or not kept[1]:
+            _fail(f"the new {label}'s figures are not kept under the data they are of")
+        print(f"New {label}: figures of {head['as_of']}, {len(packed) // 1024} KB")
+
+
+def _check_new_stock(nav: list) -> None:
+    """The stock page in its new form, for the share its address names: its figures, the sentences and a place in a list."""
+    import gzip
+
+    symbol = "RELIANCE"
+    pages = sys.modules["src.newlook.pages"]
+    was, pages.asked = pages.asked, lambda: "stock"
+    try:
+        at, _ = _open_stock(symbol, next(e for e in nav if e.proto.label == "Screener").proto.page_script_hash)
+    finally:
+        pages.asked = was
+    _check_clean(at, "NEW_LOOK=on, the new stock page")
+    packed = next(reversed(sys.modules["src.newlook.frame"]._PACKED.values()))         # the figures handed over last
+    given = json.loads(gzip.decompress(packed))
+    if given.get("co") != symbol or symbol not in given.get("DATA", {}):
+        _fail(f"NEW_LOOK=on: the new stock page has no figures of {symbol} (the log says why)")
+    kept = sys.modules["src.newlook.figures.stock"]._memory()["made"]
+    if symbol not in kept:
+        _fail("the new stock page's figures are not kept under the data they are of")
+    d, w = given["DATA"][symbol], given["W"][symbol]
+    print(f"New stock page: {symbol} of {given['as_of']}, {len(packed) // 1024} KB; {len(d['px'])} closes, {len(d['q'])} quarters, {len(d['week'])} weeks, place {d['place']} of {d['of']}")
+    if len(d["px"]) < 250 or not d["place"] or len(d["q"]) < 8 or len(d["week"]) < 40 or symbol not in given["RULES"] or not w["rule"] or not w["h1"]:
+        _fail(f"the new stock page lacks a part of {symbol}")
+    if any(bad in v for v in w.values() if isinstance(v, str) for bad in ("None", "nan", "NaT")):
+        _fail(f"the new stock page prints an empty figure of {symbol}")
+
+
+def _check_new_look(nav: list) -> None:
+    """The new look (S388) with its switch off, for the owner, and on. The pages above were read with it off. AppTest has no browser, so
+    the new page is judged by the figures it is handed; scripts/newlook_check.mjs looks at it in one."""
+    import gzip
+    import os
+
+    if "src.newlook.frame" in sys.modules:
+        _fail("the new look was loaded with its switch off")
+    was = os.environ.get("NEW_LOOK")
+    try:
+        os.environ["NEW_LOOK"] = "owner"
+        at = AppTest.from_file(APP, default_timeout=900)
+        at.run(timeout=900)
+        _check_clean(at, "NEW_LOOK=owner, a visitor")
+        if 'id="s-month"' not in _page_text(at) or "src.newlook.frame" in sys.modules:
+            _fail("NEW_LOOK=owner: a visitor without the owner's key did not get today's Dashboard")
+        os.environ["NEW_LOOK"] = "on"
+        at = AppTest.from_file(APP, default_timeout=900)
+        at.run(timeout=900)
+        _check_clean(at, "NEW_LOOK=on, the new Dashboard")
+        frame = sys.modules.get("src.newlook.frame")
+        packed, head = (frame._GOOD if frame else {}).get("dashboard", (b"", {}))
+        if not packed:
+            _fail("NEW_LOOK=on: the new Dashboard has no figures (the log says why)")
+        page = json.loads(gzip.decompress(packed))["data"]
+        read = {k: "not read" if v is None else "none yet" if v.get("none") else len(v["h"]) for k, v in page["lists"].items()}
+        print(f"New Dashboard: figures of {head['as_of']}, {len(packed) // 1024} KB; shares in each list: {read}")
+        if any(not isinstance(n, int) or n < 1 for n in read.values()):
+            _fail(f"the new Dashboard lacks a list: {read}")
+        kept = sys.modules["src.newlook.figures.dashboard"].kept()
+        if kept is None or not kept[1]:
+            _fail("the new Dashboard's figures are not kept under the data they are of")
+        for k, v in page["lists"].items():
+            if v.get("steplate"):
+                print(f"New Dashboard: {k}: the closes of some of its shares are a day behind the prices, so the month is not drawn in steps.")
+            if v["stepv"] and v["use"]["list_month_pct"] is not None and abs(v["stepv"]["total"] - v["use"]["list_month_pct"]) > .15:
+                _fail(f"{k}: the steps of the month add up to {v['stepv']['total']}, the list made {v['use']['list_month_pct']}")
+            if abs(sum(h["w"] for h in v["h"]) - 100) > 2:
+                _fail(f"{k}: the shares are {sum(h['w'] for h in v['h']):.1f}% of the list")
+        _check_small_pages(nav)
+        _check_new_stock(nav)
+    finally:
+        os.environ.pop("NEW_LOOK", None)
+        if was is not None:
+            os.environ["NEW_LOOK"] = was
+
+
 def main() -> int:
     at = AppTest.from_file(APP, default_timeout=900)
     at.run(timeout=900)
@@ -287,6 +395,7 @@ def main() -> int:
 
     _check_stock_links(at)
     _check_nifty_1000(facts.get("universe_symbols"))
+    _check_new_look(nav)
 
     print("HEADLESS_STREAMLIT_SMOKE=PASS")
     return 0

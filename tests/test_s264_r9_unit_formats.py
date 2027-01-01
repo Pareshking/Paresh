@@ -85,10 +85,10 @@ def test_the_table_renderer_rounds_half_up_and_takes_the_arrow_from_the_rounded_
 
 def test_a_sync_stamp_without_a_zone_is_read_as_utc_and_shown_in_ist():
     from src.ui.views import config_view as cv
-    assert f"{cv._sync_time_ist('2026-12-02T14:33:10.5', None):%-d %b %Y %H:%M}" == "2 Dec 2026 20:03"
-    assert f"{cv._sync_time_ist(None, '02 Dec 2026, 14:33'):%H:%M}" == "20:03"
-    assert f"{cv._sync_time_ist('2026-12-02T20:03:00+05:30', 'x'):%H:%M}" == "20:03"
-    assert cv._sync_time_ist(None, None) is None and cv._sync_time_ist("not a time", "nor this") is None
+    assert f"{cv.sync_time_ist('2026-12-02T14:33:10.5', None):%-d %b %Y %H:%M}" == "2 Dec 2026 20:03"
+    assert f"{cv.sync_time_ist(None, '02 Dec 2026, 14:33'):%H:%M}" == "20:03"
+    assert f"{cv.sync_time_ist('2026-12-02T20:03:00+05:30', 'x'):%H:%M}" == "20:03"
+    assert cv.sync_time_ist(None, None) is None and cv.sync_time_ist("not a time", "nor this") is None
 
 
 def test_the_configuration_times_say_ist():
@@ -96,7 +96,7 @@ def test_the_configuration_times_say_ist():
     dialog = src[src.index("def _index_files_dialog("):src.index("def _spike_sessions_dialog(")]
     assert "tz=INDIA_TZ" in dialog and "IST" in dialog
     sync = src[src.index("def _section_data_sync("):]
-    assert "_sync_time_ist(" in sync and "IST" in sync
+    assert "sync_time_ist(" in sync and "IST" in sync
 
 
 # ── Backtest (C08-017, C08-018, C08-019) ─────────────────────────────────────

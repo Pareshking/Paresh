@@ -10,6 +10,8 @@
 // ALLOW silently: say why in the entry, and in the pull request.
 // Not checkable from text and so not checked here: rounding (glossary 12; tests/test_rounding_parity.py), whether a
 // "sector" really is one of NSE's 22 groups, and whether "points" sits in a sentence rather than a figure.
+// A page of the new look (S388) is read the same way (_page_text.mjs waits until it is drawn whole and opens its folds
+// and "Figures" tables); every rule applies to it as it stands.
 // A page not in the cache also gets S164's date check (_page_dates.mjs), as number_format_audit.mjs gives the pages
 // it reads, so every page CI opens is checked once.
 // Exit 1 on any finding, unless --report.
@@ -17,6 +19,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { readPageText, cachedPageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
+import { pageName, drawing, withoutListWords } from './_newlook.mjs';
 
 const args = process.argv.slice(2);
 const report = args.includes('--report');
@@ -28,6 +31,7 @@ if (!targets.length) { console.error('usage: glossary_audit.mjs [--report] URL .
 
 // Text taken out before the rules run. Each entry: what, where (a URL or file-name pattern, or null for every page), why.
 const ALLOW = [
+  { re: /\bany one year\b/g, where: /guide/, why: "\"what any one year made\": a single year, not a 12-month window (new look, S388)" },
   { re: /\bProcess Industries\b/g, where: null,
     why: "a TradingView sector's proper name, shown where NSE gives a stock no sector (the mix of taxonomies is an S193 item A/B question, not a wording one)" },
   { re: /\b[A-Z][\w&.'-]*(?: (?:&|and))? Industries\b/g, where: null,
@@ -82,17 +86,26 @@ const RULES = {
 const EXPLAINER = /pts = percentage points: 12% − 8% = 4 pts/g;
 const needsExplainer = raw => /\bpts\b/.test(raw.replace(EXPLAINER, '')) && !raw.match(EXPLAINER);
 
-function audit(name, text) {
-  let t = text;
+// The words each rule is about, to be looked for in a new-look page's approved drawing.
+const TERMS = /\b(?:Small|Mid|Micro|LargeMid)cap \d+\b|the market|The market|Total Market|Midcap 150|Smallcap 250|Microcap 250|\bcrore\b|\bone year\b|\bthis month\b|\b(?:50|200)-day(?: average)?\b|\b[Ii]ndustr(?:y|ies)\b|\b(?:Large|Mid|Small|Micro)\b|\bMarket\b/i;
+function audit(name, text, newlook = false) {
+  let t = newlook ? withoutListWords(text.replace(/\xa0/g, ' ')) : text;
+  const drawn = newlook ? drawing(pageName(name.split(' ')[0])).toLowerCase() : '';
+  let asDrawn = 0;
   for (const a of ALLOW) if (!a.where || a.where.test(name)) t = t.replace(a.re, '');
   const found = {};
   for (const [rule, fn] of Object.entries(RULES)) {
-    const m = [...new Set(fn(t) || [])];
+    let m = [...new Set(fn(t) || [])];
+    if (drawn) {      // the drawing's own wording is the owner's: its words stand (S388)
+      const rest = m.filter(x => { // rule 1's finding is a sentence cut short: its term is the rule's own
+        const w = rule.startsWith('1 "the market"') ? ['the market'] : x.match(TERMS); return !w || !drawn.includes(w[0].toLowerCase()); });
+      asDrawn += m.length - rest.length; m = rest;
+    }
     if (m.length) found[rule] = m;
   }
   if (needsExplainer(text)) found['4 "pts" with no "pts = percentage points" on the page'] = ['no explainer'];
   const n = Object.values(found).reduce((a, m) => a + m.length, 0);
-  console.log(`${name}: ${n ? n + ' found' : 'clean'}`);
+  console.log(`${name}: ${n ? n + ' found' : 'clean'}` + (asDrawn ? ` (${asDrawn} as on the approved drawing)` : ''));
   for (const [rule, m] of Object.entries(found)) console.log(`  ${rule}: ${m.slice(0, 8).join(' | ')}${m.length > 8 ? ` (+${m.length - 8})` : ''}`);
   return n;
 }
@@ -108,7 +121,7 @@ if (fromFiles) {
       const cached = cachedPageText(cacheDir, url, width);
       const read = cached || await readPageText(b, url, width);
       const t = read.glossary;
-      bad += audit(`${url} @${width}`, t);
+      bad += audit(`${url} @${width}`, t, read.newlook);
       const sk = skippedLine(read); if (sk) console.log(sk);     // a frame not read is said, not passed (S264 C10-001)
       // S164's date check on a page number_format_audit.mjs did not read (it checks the ones it reads): same rules.
       if (!cached && width === 1400) {

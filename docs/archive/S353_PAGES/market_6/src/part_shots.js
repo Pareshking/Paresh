@@ -1,0 +1,10 @@
+// node part_shots.js: the four pictures of the part "the middle share by size and by year", at sharpness 2 (the year is chosen by a real press)
+const {chromium}=require('/opt/node-tools/node_modules/playwright'),path=require('path'),O=process.env.OUT||path.join(__dirname,'../shots');
+(async()=>{const b=await chromium.launch();for(const [n,w,y,open,scheme] of process.env.ONE?[JSON.parse(process.env.ONE)]:[['part_1280',1280,2026],['part_390',390,2026],['part_390_2017',390,2017],['part_1280_open',1280,2026,1]]){
+ const p=await b.newPage({viewport:{width:w,height:2900},deviceScaleFactor:2,reducedMotion:'reduce',colorScheme:scheme||'light'});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));
+ await p.goto('file://'+path.join(__dirname,'../market.html'));await p.evaluate(()=>document.fonts.ready);await p.addStyleTag({content:'.bar,.stops{display:none!important}'});await p.waitForTimeout(300);
+ await p.evaluate(()=>document.querySelector('#bysize').scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(150);
+ if(y!==2026){const q=await p.evaluate(y=>{const i=document.querySelector('#c-byyear input'),r=document.querySelector('#c-byyear svg'),m=r.getBoundingClientRect(),sm=m.width<560,g=innerWidth<768?16:0,L=sm?g+8:g+150,E=sm?m.width-g-8:m.width-8;return[m.left+L+(E-L)/17*(y-2010+.5),m.top+70]},y);await p.mouse.click(...q);await p.mouse.move(2,2);await p.waitForTimeout(200)}
+ if(open)await p.evaluate(()=>{document.querySelector('#c-byyear .figs').click();document.querySelector('#usual').open=true});await p.waitForTimeout(400);
+ const r=await p.evaluate(o=>{const a=document.querySelector('#bysize').getBoundingClientRect(),z=document.querySelector(o?'#usual':'#usual>summary').getBoundingClientRect();return[a.top,z.bottom]},!!open);
+ const y0=Math.max(0,r[0]-20),h=r[1]-y0+16;await p.screenshot({path:path.join(O,n+'.png'),clip:{x:0,y:y0,width:w,height:Math.min(h,2900-y0)}});console.log(n,w,Math.round(h*2)+' px high');await p.close()}await b.close()})();

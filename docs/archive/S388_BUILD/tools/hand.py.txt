@@ -1,0 +1,12 @@
+"""The engine called by hand for each chosen test: figures as printed on the page."""
+import json, os, sys
+sys.path.insert(0, os.getcwd())
+import pandas as pd
+from src.engine.owntest import files, results, settings
+level, last, held = files.level("nifty_500"), pd.Timestamp("2026-12-30"), {}
+for text in open(sys.argv[1]).read().split():
+    try: t = settings.read(text)
+    except settings.CannotRun as no: print(json.dumps([text, str(no)])); continue
+    if t.rules.list not in held: held = {t.rules.list: files.panel(t.rules.list)}
+    o = results.own_run(held[t.rules.list], t, level, end=last)
+    print(json.dumps([text, o["a_year"], o["after_tax"], o["fall"]["pct"], o["sold_a_year"], o["index_a_year"], o["last"], o["waits"]["sales"], o["waits"]["purchases"]]), flush=True)

@@ -1,0 +1,41 @@
+"""python check_paid.py : "And its dividends?" on Data, read off the page for all 1,155 shares, against a second count made another way: only the lines in the long spelling, the exchange's own unadjusted
+closes of 24 December 2025 and 2026, and the terms of each split as words ("1 became 20"). ITC must read 14.50 and not 29, Bosch 13.50 and not 270; PTC and Federal-Mogul Goetze count once."""
+import json,os,re,subprocess,numpy as np,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__)); S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; A,L=pd.Timestamp('2025-12-24'),pd.Timestamp('2026-12-24'); bad=[]; n=0
+got=json.loads(subprocess.run(['node','check_paid.js'],cwd=H,capture_output=True,text=True).stdout); co=[c[0] for c in json.load(open(H+'/data_data.json'))['co']]; T=dict(zip(co,got['all'])); assert len(got['all'])==len(co)==1155
+oc=json.load(open(H+'/data_names.json'))['oc']; key=lambda s:s if s in T else oc.get(s,s); E=pd.read_parquet(D+'events/corporate_actions.parquet'); E=E[(E.kind=='dividend')&(pd.to_datetime(E.ex_date)>A)&(pd.to_datetime(E.ex_date)<=L)].copy(); E['s']=E.symbol.map(key); E=E[E.s.isin(T)]
+def one(p):
+    t=p.replace(',',''); v=[float(m.group(1)) for m in re.finditer(r'(?i)(?:rs|re)\.?\s*(\d*\.?\d+)|(?<=- )(\d+)(?= per share)',t) if m.group(1)]+[float(m) for m in re.findall(r'(?<=Special Dividend - )(\d+)(?= Per Share)',t)]; return v[0] if t.lower().startswith('distribution') else sum(v)
+long=E[E.purpose!=E.purpose.str.upper()].drop_duplicates(['s','ex_date','purpose']); cap=E[E.purpose==E.purpose.str.upper()].drop_duplicates(['s','ex_date','purpose']); P={s:[(pd.Timestamp(d),sum(map(one,g.purpose))) for d,g in q.groupby('ex_date')] for s,q in long.groupby('s')}
+for (s,d),g in cap.groupby(['s','ex_date']):   # a payment that stands only in the short spelling
+    if pd.Timestamp(d) not in [x for x,_ in P.get(s,[])]: P.setdefault(s,[]).append((pd.Timestamp(d),sum(float(x) for x in re.findall(r'\d*\.?\d+',g.purpose.iloc[0]))))
+R=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','value'],filters=[('date','>=',pd.Timestamp('2025-12-24'))]); R.date=pd.to_datetime(R.date); R=R[R.date.isin([A,L])&~R.series.isin(['BL','IL','GS','GB','T0'])]; R['s']=R.symbol.map(key); R=R.sort_values('value').drop_duplicates(['date','s'],keep='last').pivot(index='s',columns='date',values='close')
+ch={}
+for c in json.load(open(H+'/data_data.json'))['ch']:
+    if c[0]>'2025-12-24':
+        m=re.match(r'([\d.]+) became ([\d.]+)$',c[3]); ch.setdefault(c[1],[]).append((pd.Timestamp(c[0]),c[9],float(m[1])/float(m[2]) if m else (1+c[4]/100)/(1+c[5]/100)))
+num=lambda t:float(t.replace('−','-').replace('+','').replace(',','').replace('₹','').rstrip('%')); kinds={}; seen=0
+for s,t in T.items():
+    n+=1; q=P.get(s); none=t.startswith('No dividend known in twelve months.')
+    if re.search('undefined|NaN|null',t): bad.append((s,t))
+    if none!=(q is None): bad.append((s,'paid or not',t,q)); continue
+    if none: kinds['none']=kinds.get('none',0)+1; continue
+    if 'two different amounts' in t:
+        u=cap[cap.s==s]; kinds['amounts']=kinds.get('amounts',0)+1
+        if u.groupby('ex_date').purpose.nunique().max()<2: bad.append((s,'why not counted?',t))
+        continue
+    f=lambda d,k:float(np.prod([x for a,b,x in ch.get(s,[]) if a>d and b in k])); C=('split','bonus','consolidation'); m=re.match(r'Paid (₹[\d,.]+) a share in twelve months(?:: (\S+%) with it, (\S+%) without\.|\. What that adds is not counted: (.*?)\. Before)',t)
+    if not m: bad.append((s,'no such line',t)); continue
+    a=sum(v*f(d,C) for d,v in q)
+    if abs(num(m[1])-a)>.0051: bad.append((s,'rupees',t,a))
+    if m[4]: kinds[m[4]]=kinds.get(m[4],0)+1; continue
+    r0,r1=R.loc[s,A],R.loc[s,L]; p0=r0*float(np.prod([x for _,b,x in ch.get(s,[]) if b!='dividend'])); w,wo=(r1+sum(v*f(d,C+('rights',)) for d,v in q))/p0*100-100,r1/p0*100-100; tol=.35 if any(b in('rights','demerger') for _,b,_ in ch.get(s,[])) else .056; seen+=1   # half of the last figure, and the paise our file rounds
+    if abs(num(m[2])-w)>tol or abs(num(m[3])-wo)>tol: bad.append((s,'per cent',t,round(w,2),round(wo,2)))
+    if any(d<x and b=='demerger' for d,_ in q for x,b,_ in ch.get(s,[])): bad.append((s,'counted across a split-off',t))
+for s,w,no in (('ITC','₹14.50','₹29'),('BOSCHLTD','₹13.50','₹270'),('PTC','₹31.50','₹63'),('FMGOETZE','₹94.00','₹188')):
+    n+=1
+    if w not in T[s] or no in T[s]: bad.append((s,'must read '+w,T[s]))
+n+=2
+if 'Not counted until' not in got['open']: bad.append(('Bosch, unchecked',got['open']))
+if 'only the shares ranked here' not in got['other']: bad.append(('a share not ranked',got['other']))
+print('dividends read off the page for',n,'shares and cases; with a year counted twice',seen,'; no figure:',kinds,'; wrong',len(bad)); [print('BAD',*b) for b in bad[:20]]; print(T['ITC']); print(T['BOSCHLTD'])

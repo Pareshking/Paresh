@@ -1,0 +1,26 @@
+"""python count_goon.py : of the best 20 (and, beside it, the best 100) by place at each month's end since November 2021, how many did better than the middle share by the next month's end.
+Each month is one trial: the mean of the months' shares, twice its standard error, the months under half. Own counting, from closes and the members of the day; data_guide.py prints the first line."""
+import json,numpy as np,pandas as pd
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'; W={1:10,3:30,6:30,9:20,12:10}
+C=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); C.index=pd.to_datetime(C.index); C=C['2020-06':'2026-12-24']; F=C.ffill()
+K=json.load(open(D+'lists/index_membership_history.json'))['indices']; K=K[[k for k in K if 'total' in k.lower()][0]]; SES=pd.Series(C.index,index=C.index.to_period('M'))
+def members(day):
+    s=set(K['baseline']['symbols'])
+    for c in K['changes']:
+        if c['date']<=day: s|=set(c['added']); s-=set(c['removed'])
+    return sorted(x for x in s if x in C.columns)
+def score(day,mem):
+    P=F.loc[:day,mem]; end=P.index[-1]; Z=[]; w=[]
+    for m,q in W.items():
+        i=P.index.searchsorted(end-pd.DateOffset(months=m),side='right')-1; a=P.iloc[i:]; r=np.log(a/a.shift()).iloc[1:]
+        s=(np.log(a.iloc[-1]/a.iloc[0])/(r.std()*np.sqrt(len(r)))).where(a.iloc[0].notna()); mu,sd=s.mean(),s.std(ddof=0); c=s.clip(mu-3*sd,mu+3*sd); Z.append(((c-c.mean())/c.std(ddof=0)).clip(-3,3)); w.append(q)
+    Z=pd.concat(Z,axis=1); w=np.array(w); return (Z.fillna(0)*w).sum(axis=1)/(Z.notna()*w).sum(axis=1).replace(0,np.nan)
+def by_month(n=20,nth=-1,first='2021-10'):
+    'nth: -1 the last close of a month, -2 the last but one; first: the month whose last close begins the count (61 months to the end of November 2026); years: the mean of the months that end in that year, whole years and this one'
+    days=[g.iloc[nth] for p,g in SES.groupby(level=0) if pd.Period(first)<=p<=pd.Period('2026-11')]; h=[]
+    for a,b in zip(days[:-1],days[1:]):
+        mem=members(str(a.date())); r=(F.loc[b,mem]/F.loc[a,mem]-1).dropna(); top=[x for x in score(a,mem).dropna().sort_values(ascending=False).index[:n] if x in r.index]; h.append((r[top]>r.median()).mean())
+    y={}; [y.setdefault(b.year,[]).append(v) for b,v in zip(days[1:],h)]; h=np.array(h)*100; se=h.std(ddof=1)/np.sqrt(len(h)); return dict(months=len(h),mean=round(float(h.mean()),2),range=(round(h.mean()-2*se),round(h.mean()+2*se)),exact=(round(float(h.mean()-2*se),2),round(float(h.mean()+2*se),2)),under=int((h<50).sum()),years=[[k,round(float(np.mean(v))*100)] for k,v in sorted(y.items()) if k>2021])
+if __name__=='__main__':
+    for nth in (-1,-2):
+        for n in (20,100): print({-1:'last close',-2:'last but one'}[nth],'best',n,by_month(n,nth)); print('   from November 2021',by_month(n,nth,'2021-11'))

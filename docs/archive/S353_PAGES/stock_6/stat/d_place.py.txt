@@ -1,0 +1,45 @@
+"""My own weekly places (no import of the site's engine or of anyone's script): members of each day, five Sharpes, two buying conditions."""
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); P.index=pd.to_datetime(P.index); P=P.sort_index()['2023-06-01':]
+LG=np.log(P.ffill(limit=5)).diff().where(P.notna()); F=P.ffill(limit=5); E=P.ewm(span=50,min_periods=30).mean()
+W={1:.1,3:.3,6:.3,9:.2,12:.1}
+J=json.load(open(D+'lists/index_membership_history.json'))['indices']['nifty_total_market']
+def members(d):
+    s=set(J['baseline']['symbols'])
+    for c in sorted(J['changes'],key=lambda c:c['date']):
+        if pd.Timestamp(c['date'])<=d: s=(s-set(c['removed']))|set(c['added'])
+    return sorted(s)
+def z(x):
+    m,sd=np.nanmean(x),np.nanstd(x); y=np.clip(x,m-3*sd,m+3*sd); return np.clip((y-np.nanmean(y))/np.nanstd(y),-3,3)
+def sharpe(d,cols,k):
+    i=P.index.get_loc(d); j=P.index.searchsorted(d-pd.DateOffset(months=k),side='right')-1
+    r=LG.iloc[j+1:i+1][cols]; return (np.log(P.iloc[i][cols])-np.log(F.iloc[j][cols]))/(r.std(ddof=1)*np.sqrt(r.notna().sum()))
+def table(d,cols):
+    cols=[c for c in cols if c in P.columns and np.isfinite(P.at[d,c]) and P[c][:d].notna().sum()>=63]
+    Z=np.array([z(sharpe(d,cols,k).to_numpy(float)) for k in W]); w=np.array(list(W.values()))[:,None]; ok=np.isfinite(Z)
+    s=pd.Series((np.where(ok,Z,0)*w).sum(0)/np.where(ok,w,0).sum(0),index=cols)
+    j=P.index.searchsorted(d-pd.DateOffset(months=12),side='right')-1; win=P.loc[P.index[j]:d,cols]; hi=win.max().where(win.notna().sum()>=126)
+    p=P.loc[d,cols]; t=pd.DataFrame(dict(s=s,p=p,hi=hi,a=p>E.loc[d,cols],n=p>=.8*hi*(1-1e-12))); t['r']=t.s.rank(ascending=False,method='first'); t['b']=t.a&t.n&t.s.notna(); t['q']=t.s.where(t.b).rank(ascending=False,method='first'); return t
+if __name__=='__main__':
+    L=pd.Timestamp('2026-12-24'); R=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')
+    print('sharpe check',{k:(round(float(sharpe(L,['SAILIFE'],k).iloc[0]),3),round(float(R.loc['SAILIFE',f'{k}M Sharpe']),3)) for k in W})
+    t=table(L,list(R.index)); x=t.join(R,rsuffix='_'); print('same rank as the ranking',int((x.r==x.Rank).sum()),'of',len(x),'max diff',(x.r-x.Rank).abs().max(),'pass',int(t.b.sum()),'today members by history',len(members(L)),len(set(members(L))^set(R.index)))
+    A=json.load(open(S+'stock_step6/stat/all.json')); import re
+    page={c:{} for c in('SAILIFE','bank')}
+    for c in page:
+        for l in A[c]['table c-place']:
+            a=l.split(' | '); page[c][pd.Timestamp(a[0])]=(a[1],int(a[2]))
+    bad={c:[] for c in page}; out=[]
+    for d in sorted(page['SAILIFE']):
+        t=table(d,members(d)); n=int(t.b.sum())
+        for c,s in (('SAILIFE','SAILIFE'),('bank','KOTAKBANK')):
+            q=t.q.get(s); a,m=page[c][d]; mine='none' if q!=q else str(int(q)); theirs='none' if a.startswith('none') else re.match(r'\d+',a).group(0)
+            why='' if q==q else ('both' if not t.a[s] and not t.n[s] else 'below its 50' if not t.a[s] else 'over 20%'); 
+            out.append((c,d,mine,theirs,n,m,why,a))
+            if mine!=theirs or n!=m or (why and why not in a): bad[c].append((str(d.date()),mine,theirs,n,m,why,a))
+        i=t.loc['ITC'] ; out.append(('itc',d,'none' if i.q!=i.q else str(int(i.q)),'none',n,n,'',''))
+    for c in bad: print(c,'weeks',len(page[c]),'different',len(bad[c]),bad[c][:12])
+    o=pd.DataFrame(out,columns=['c','d','me','page','n','m','why','a']); 
+    for c in('SAILIFE','bank','itc'):
+        g=o[o.c==c]; k=pd.to_numeric(g.me,errors='coerce'); print(c,'passes',k.notna().sum(),'inside 90',(k<=90).sum(),'outside or none',len(g)-(k<=90).sum(),'n range',g.n.min(),g.n.max())

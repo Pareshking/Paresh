@@ -1,0 +1,1 @@
+P=$(cat SCRATCH/b3data/bt/srv.pid); tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null | grep -q "server.port 8670" && kill $P; sleep 1

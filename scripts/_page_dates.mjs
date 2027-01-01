@@ -121,7 +121,11 @@ export function pageSession(text, now = new Date()) {
     const near = foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : now;
     return endOf(chip[1], chip[2], null, null, null, near);
   }
-  return foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : null;
+  if (foot) return new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1])));
+  // A page of the new look (S388) has neither: its header says "Prices to the close of Wed 30 Dec 2026", on a phone
+  // "Close of Wed 30 Dec".
+  const head = new RegExp(`(?:Prices to the close of|Close of)\\s(?:[A-Z][a-z]{2}\\s)?(\\d{1,2})\\s(${MON})(?:\\s(20\\d\\d))?`).exec(text);
+  return head ? endOf(head[1], head[2], head[3], null, null, now) : null;
 }
 
 // The sentence of `text` around position i: its line, cut at sentence ends.
@@ -165,6 +169,16 @@ function allowed(url, context) {
   return ALLOW.find(a => (!a.where || a.where.test(url)) && a.re.test(context)) || null;
 }
 
+// The new look (S388), as its approved drawings write a finished period: both ends named with their years ("January to
+// September 2026", "Jul to Sep 2026"), a quarter by its last month, or a spell counted at month ends. An end that stands
+// alone ("to August 2026") is still a finding.
+const PERIOD = new RegExp(`\\b${MON}(?: 20\\d\\d)?,? to ${MON} 20\\d\\d\\b|\\bQuarter to ${MON} 20\\d\\d\\b`
+  + `|\\bfrom ${DAY} to ${MON} 20\\d\\d\\b|\\b\\d{1,2} ${MON} 20\\d\\d, to ${MON} 20\\d\\d\\b|\\bcounted at month ends\\b|\\b(?:months|quarters) to ${MON} 20\\d\\d\\b`);
+// A column head that is only "to November 2026": the last month summed, passed while it is the last or the one before.
+const lastMonth = (context, end, session) => new RegExp(`^to ${MON} 20\\d\\d$`).test(context) && session - end < 62 * 864e5;
+const periodNamed = (shown, context) => /^to |^as of /.test(shown) && new RegExp(`${MON} 20\\d\\d$`).test(shown)
+  && PERIOD.test(context);
+
 function ruleIn(context) {
   return Object.entries(RULES).find(([, re]) => re.test(context))?.[0] || null;
 }
@@ -178,7 +192,7 @@ export function pageDateFindings(url, read) {
   const today = read.today ? new Date(`${read.today}T00:00:00Z`) : istToday();
   const res = { session: session && iso(session), today: iso(today), findings: [], ruled: [], allowed: [] };
   if (!session) {
-    if (!/\/guide\b/.test(url)) res.findings.push({ shown: 'no session', end: null, context: 'no "closes of D Mon" pill and no "Data to D Mon YYYY" footer' });
+    if (!/\/guide\b/.test(url)) res.findings.push({ shown: 'no session', end: null, context: 'no "closes of D Mon" pill, no "Data to D Mon YYYY" footer and no "Prices to the close of" header' });
     return res;
   }
   const yearAgo = new Date(session.getTime() - 366 * 864e5);
@@ -202,6 +216,7 @@ export function pageDateFindings(url, read) {
       const rule = ruleIn(chart ? f.text : context)
         || (pageRule && end >= pageRule.from && end <= pageRule.to ? pageRule.rule : null);
       if (rule) { res.ruled.push({ shown, rule }); return; }
+      if (read.newlook && (periodNamed(shown, context) || lastMonth(context, end, session))) { res.ruled.push({ shown, rule: 'a finished period, both ends named' }); return; }
       const a = allowed(url, chart ? f.text.slice(0, 400) + '\n' + context : context);
       if (a) { res.allowed.push({ shown, todo: a.todo, why: a.why }); return; }
       res.findings.push({ shown, end: iso(end), context: context.slice(0, 160) });

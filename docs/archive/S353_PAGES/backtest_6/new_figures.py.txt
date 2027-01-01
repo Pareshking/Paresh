@@ -1,0 +1,40 @@
+"""Figures counted in step 5, again from the monthly rows (b6_months.json). Months only: a year = compounded."""
+import json, numpy as np
+R=json.load(open('/home/user/Paresh/docs/archive/S353_PAGES/backtest_3/b6_months.json'))['rows']
+m=[r[0] for r in R]; r=np.array([x[3] for x in R])/100; i=np.array([x[4] for x in R])/100
+pa=lambda x:round((np.prod(1+x)**(12/len(x))-1)*100,1)
+def span(a,b=None):
+    k=[j for j,x in enumerate(m) if x>=a and (b is None or x<=b)]; return {'months':len(k),'rule':pa(r[k]),'nifty500':pa(i[k])}
+o={'source':'b6_months.json, %d months %s to %s'%(len(m),m[0],m[-1])}
+o['pairs']={'since July 1999':span('1999-07'),'since January 2000':span('2000-01'),'last three years':span(m[-36])}
+o['2000 to 2009']=span('2000-01','2009-12'); o['since 2010']=span('2010-01')
+w=int(np.argmin(r)); o['worst_month']=[m[w],round(r[w]*100,1)]
+best=(0,0);s=None
+for j,x in enumerate(np.append(r,1)):
+    if x<0: s=j if s is None else s
+    else:
+        if s is not None and j-s>best[1]-best[0]: best=(s,j)
+        s=None
+o['longest_losing_run']={'from':m[best[0]],'to':m[best[1]-1],'months':best[1]-best[0],'sum':round((np.prod(1+r[best[0]:best[1]])-1)*100,1)}
+lead=(1+r)/(1+i); q=np.argsort(lead); 
+o['times_the_index']={'all':round(np.prod(lead),1),'without_30_best_months_of_lead':round(np.prod(np.delete(lead,q[-30:])),1),'without_30_worst':round(np.prod(np.delete(lead,q[:30])),0)}
+def give(k,cost=.003):
+    st=k; hold=True; v=[];sw=0
+    for j in range(k,len(r)):
+        now=np.prod(1+r[j-k:j])>=np.prod(1+i[j-k:j]); c=0
+        if now!=hold: sw+=1;c=cost;hold=now
+        v.append((1+(r[j] if hold else i[j]))*(1-c)-1)
+    return {'from':m[k],'gave_up':pa(np.array(v)),'stayed':pa(r[k:]),'nifty500':pa(i[k:]),'switches':sw}
+o['gave_up_after_months_behind']={k:give(k) for k in (6,12,24,36)}
+g={}
+for j in range(len(m)-11):
+    g.setdefault(m[j][:4],[]).append(pa(r[j:])-pa(i[j:]))
+o['lead_a_year_by_year_of_start_average']={y:round(float(np.mean(v)),1) for y,v in g.items()}
+o['months_ahead']={'all':[int((r>i).sum()),len(r)],'last_36':[int((r[-36:]>i[-36:]).sum()),36]}
+o['momentum30']={'since August 2020':[16.9,16.5],'last three years':[7.2,10.7],'note':"NSE's own Nifty200 Momentum 30 against the Nifty 500, % a year, counted by the quant from NSE's index file on 30 December; typed here"}
+o['same_rules_same_start_end_2009']={'page before':24.6,'here':23.5,'nifty500':o['since 2010']['nifty500'],'use':'23.4 is the later part of the long run and stands everywhere; 23.5 is a run started fresh at the end of 2009 and stands only in the sentence about 24.6','why':'a share locked at its price limit now waits (user, 28 December)'}
+o['dividends_since_2010']=[24.8,12.0]; o['costs']={'since 2010':[23.4,21.4],'words':'about 2 points a year less since 2010'}
+o['sales_by_line']={'place alone':675,'20% below the high':448,'both':213,'200-day average':79,'left the index':30,'all':1445}
+o['years']='7 of 26 whole years behind the Nifty 500 (two part years left out)'
+o['buying_day_ruler']=[25.7,28.3]
+json.dump(o,open('/tmp/claude-0/s/737984279691/scratchpad/studio/bt_step6/new_figures.json','w'),indent=1); print(json.dumps(o,indent=0)[:3800])

@@ -1,0 +1,31 @@
+"""Periods, sector middles with the members of the first day, deepest falls, ITC under both factors, profit without other income, times."""
+import pandas as pd,numpy as np,json,sys
+sys.path.insert(0,'/tmp/claude-0/s/737984279691/scratchpad/studio/stock_step6/stat')
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+from d_place import members
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); P.index=pd.to_datetime(P.index); P=P.sort_index()
+N=pd.read_csv(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
+T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); C=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector
+L=pd.Timestamp('2026-12-24'); F=P.ffill(limit=5)
+sec={'SAILIFE':'Healthcare','ITC':'Fast Moving Consumer Goods','KOTAKBANK':'Financial Services'}
+for m in (1,3,6,12):
+    d=P[:L-pd.DateOffset(months=m)].index[-1]; ch=(P.loc[L]/F.loc[d]-1)*100; mb=[x for x in members(d) if x in ch.index]
+    print(m,d.date(),'nifty',round((N[L]/N[:d].iloc[-1]-1)*100,2),{s:round(ch[s],2) for s in sec},'first-day members middle',{s:(round(ch[[x for x in mb if C.get(x)==k]].median(),2),int(ch[[x for x in mb if C.get(x)==k]].notna().sum())) for s,k in sec.items()},'today members middle',{s:round(ch[T.index[T.Industry==k].intersection(ch.index)].median(),2) for s,k in sec.items()})
+    w=P.loc[d:L]; dd=(w/w.cummax()-1).min()*100; print('    deepest',{s:round(dd[s],1) for s in sec},'middle 750',round(dd[T.index.intersection(dd.index)].median(),1),'members of first day',round(dd[mb].median(),1),'engine',{s:round(T.loc[s,f'Max DD {m}M'],1) for s in sec},round(T[f'Max DD {m}M'].median(),1),'change 750 middle',round(T[f'{m}M Return'].median()*100,1))
+# ITC
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','close'],filters=[('symbol','==','ITC')]); raw['date']=pd.to_datetime(raw.date); r=raw.set_index('date').close.sort_index()
+i=P['ITC'].dropna(); hot=pd.Series(1.0,index=i.index)
+for nm,k in (('close over close 442.65/481.60',442.65/481.6),('outside list',490.0273124218297/522.75)):
+    q=i.copy(); q[:'2025-01-05']*=k/(442.65/481.6); two=q[:'2024-12-24'].iloc[-1]; f=q.index[q>=q.iloc[-1]-1e-6][0]
+    print('ITC',nm,round(k,5),'high',round(q.max(),2),q.idxmax().date(),'below',round((q.iloc[-1]/q.max()-1)*100,1),'two years ago',round(two,2),'change',round((q.iloc[-1]/two-1)*100,1),'times then',round(two/14.54,1),'times change',round((22.04/(two/14.54)-1)*100,1),'first at today price',f.date(), 'lowest since high',round((q[q.idxmax():].min()/q.max()-1)*100,1))
+print('ITC first cost check with early file'); 
+a=pd.read_parquet(D+'prices/adjusted_close_1996_2009.parquet',columns=['ITC'])['ITC'].dropna(); print('  max to 2009',round(a.max(),1))
+# profit without other income
+Q=pd.read_csv(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end']); Q['x']=Q.net_profit-Q.other_income*(1-Q.tax_pct/100)
+for s in ('SAILIFE','ITC','RATNAVEER'):
+    q=Q[Q.symbol==s].set_index('quarter_end').sort_index(); 
+    for n,w in (('Mar 2025',q['2024-06-30':'2025-03-31']),('Mar 2026',q['2025-06-30':'2026-03-31']),('TTM',q.iloc[-4:]),('TTM a year ago',q.iloc[-8:-4])):
+        x=w.x.sum(); print(s,n,len(w),'sales',w.sales.sum(),'net',w.net_profit.sum(),'without oi',round(x,1),'keeps',round(100*x/w.sales.sum(),1),'eps',round(w.eps.sum(),2),'eps x',round((w.eps*w.x/w.net_profit).sum(),2),'share of oi',round(100*(1-x/w.net_profit.sum()),1))
+    y=q.x.pct_change(4)*100; e=(q.eps*q.x/q.net_profit); print('   quarters x',q.x.round(0).tail(8).tolist(),'yoy',y.round(0).tail(4).tolist(),'per share yoy',(e.pct_change(4)*100).round(0).tail(4).tolist(),'filed eps yoy',(q.eps.pct_change(4)*100).round(0).tail(4).tolist(),'filed net yoy',(q.net_profit.pct_change(4)*100).round(0).tail(4).tolist())
+t=Q[Q.symbol.isin(T.index)]; g=t.groupby('symbol').tail(4); k=g.groupby('symbol').agg(n=('x','size'),x=('x','sum'),s=('sales','sum'),e=('quarter_end','max')); k=k[(k.n==4)&(k.e=='2026-09-30')]; k['m']=100*k.x/k.s; nf=k[T.Industry.reindex(k.index)!='Financial Services']; print('non lenders',len(nf),'middle keeps',round(nf.m.median(),2),'with other income',round((100*g.groupby('symbol').net_profit.sum()/g.groupby('symbol').sales.sum()).reindex(nf.index).median(),2))
+print('products',12.15*74,12.15*74.1,16.9*133,16.9*133.2,14.54*30.2,13.45*22.04,18.68*23.17,21.58*23.63, 'Kotak',432.74/18.68,510/21.58)

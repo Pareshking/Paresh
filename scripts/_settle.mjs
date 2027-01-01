@@ -13,6 +13,9 @@
 // stderr naming the page and returns { settled: false, waitedMs }, and the page is measured as it is (S264 C10-002:
 // until 2 Dec 2026 the ceilings were hit silently, so no caller could know a page never settled).
 
+// A page of the new look (S388) is then waited for until its own mark says it is drawn (_newlook.mjs).
+import { whole } from './_newlook.mjs';
+
 const poll = (p, ms) => p.waitForTimeout(ms);
 
 // The frame that holds the app: the page itself locally and in CI, an inner frame on the live site, where
@@ -73,6 +76,7 @@ export async function framesStill(p, { every = 300, same = 3, maxMs = 15000 } = 
 // Each wait takes its own options ({ run: { maxMs }, still: { maxMs } }), so one ceiling never sets the other.
 export async function settle(p, { run = {}, still = {} } = {}) {
   const r = await runFinished(p, run);
+  await whole(await appFrame(p));
   const s = await framesStill(p, still);
   return { settled: r.settled && s.settled, run: r, still: s };
 }

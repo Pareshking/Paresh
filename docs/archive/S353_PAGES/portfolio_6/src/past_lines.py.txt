@@ -1,0 +1,21 @@
+# python past_lines.py (needs pandas and pyarrow): how far each of the 20 shares of the two young lists stands below its highest close of the last 252 trading days, and which are past the 20% line. Writes past.json for build.js.
+# First the same count for the 20 of the Total Market list, which must give the approved figures.
+import json,os,csv,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__));D=os.path.join(H,'../../../data')
+A={s['id']:s for s in json.load(open(os.path.join(H,'approved.json')))['claims']};END=A['P24']['series'][1]['rows'][-1][0]
+P=pd.read_parquet(os.path.join(D,'prices/recent_adjusted_close.parquet'))
+if P.columns.nlevels>1:P=P[P.columns.get_level_values(0)[0]] if P.columns.get_level_values(0).nunique()<9 else P.droplevel(1,axis=1)
+P=P.astype(float);P.index=pd.to_datetime(P.index);P=P.loc[:END,~P.columns.duplicated()]
+def low(s):
+    if s not in P:return None
+    x=P[s].dropna();return None if str(x.index[-1])[:10]!=END else (x.iloc[-1]/x.iloc[-252:].max()-1)*100
+for r in A['P19']['series'][0]['rows']:assert abs(low(r[1])-r[17])<.06,(r[1],low(r[1]),r[17])
+out={'small':[],'n1000':[],'no_price':[]}
+for r in csv.DictReader(open(os.path.join(D,'portfolios/holdings_december_2026.csv'))):
+    k={'nifty_1000':'n1000','smaller_companies':'small'}.get(r['portfolio'])
+    if not k:continue
+    v=low(r['symbol'])
+    if v is None:out['no_price'].append(r['symbol'])
+    elif v<-20:out[k].append([r['symbol'],round(-v,1)])
+for k in('small','n1000'):out[k].sort(key=lambda r:-r[1])
+json.dump(out,open(os.path.join(H,'past.json'),'w'));print(out)

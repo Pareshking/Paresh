@@ -34,6 +34,20 @@ _lock = threading.Lock()
 _last = [float("-inf")]
 
 
+def key_of_app() -> str:
+    """The start key from the app's secrets, '' without one. It goes to GitHub and nowhere else."""
+    import streamlit as st
+    try:
+        return str(st.secrets.get("GITHUB_DISPATCH_TOKEN", "") or "")
+    except Exception:  # noqa: BLE001 - no secrets file
+        return ""
+
+
+def rest(now: float | None = None) -> float:
+    """Seconds until the next press may go ahead; it records nothing."""
+    return max(0.0, _last[0] + COOLDOWN_S - (time.monotonic() if now is None else now))
+
+
 def claim(now: float | None = None) -> float:
     """0 when a press may go ahead (and records it), else the seconds left; one press per COOLDOWN_S, app-wide."""
     now = time.monotonic() if now is None else now

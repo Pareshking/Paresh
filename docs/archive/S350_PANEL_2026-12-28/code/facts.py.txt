@@ -1,0 +1,24 @@
+import sys; sys.path.insert(0,'/home/user/Paresh')
+import logging; logging.disable(50)
+import pandas as pd, json
+from src.engine import exit_watch as ew
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'; W=D+'../work/coordinator/'
+px=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1); px.columns=[str(c) for c in px.columns]; px.index=pd.to_datetime(px.index); px=px.sort_index()
+R=ew.rules_at('2026-12-30'); print(R)
+P=json.load(open(W+'places.json')); F={'total_market':'total_market_750','nifty_1000':'nifty_1000','smaller_companies':'smaller_companies'}
+ser={}
+for k,f in F.items():
+    r=ew.with_exit_average(pd.read_parquet(D+f'rankings/{f}.parquet'),px); syms=[x[0] for x in P[k]]; a=ew.assess(r,syms,R); past={x[0]:(x[1],x[2]) for x in P[k]}
+    nm=r.set_index('Symbol')['Company Name']
+    rows=[]
+    for _,x in a.iterrows():
+        s=x.Symbol; q=x['Qualified rank']; rows.append([s,nm.get(s),past[s][0],past[s][1],None if pd.isna(q) else int(q),ew.nearest_rule(x,R),x.status,x.why])
+    ser[k]={'columns':['symbol','name','place_24_sep','place_23_nov','place_24_dec','nearest_rule','status','why'],'rows':rows}
+    print(k); [print('  ',w) for w in rows]
+facts=[
+ dict(id='places_and_nearest_rule',title="Where each share stood, and which selling rule is nearest",sentence="Shyam Metalics was 65th three months ago, 14th a month ago and is 58th now; a share is sold when it falls below 90th.",as_of='2026-12-24',uncertainty="From the site's own functions, so page and site agree. Place counts only the shares that pass the filters on that day (a held share above its 200-day average counts too); null = it did not pass the filters that day, write \"not in the running\". It is judged only on list day.",kind='portfolio',note_for_designers="Rows are in the order of least room, across all rules on one scale: use this order. The 57 and 51 in selling_check for Shyam and Allied Blenders are older counts: use 58 and 52 here. Names of rules: 'rank buffer' = place 90; '-20% line' = 20% below its one-year high; '200D EMA' = 200-day average. status sell means it meets a selling rule today.",series=ser),
+ dict(id='five_momentum_indices',title='The list beside NSE\'s momentum indices',sentence="In December so far the list is up 3.0% while NSE's five momentum indices are down between 0.1% and 2.3% and the Nifty Total Market is down 2.9%. In November the list rose 8.5%; they rose between 6.4% and 8.5%.",as_of='2026-12-24',values={'december_from_30_nov':{'list':3.0,'nifty_total_market':-2.9,'nifty_500':-3.0,'range':[-2.3,-0.1],'Nifty500 Momentum 50':-0.2},'november':{'nifty_total_market':11.1,'nifty_500':11.4,'range':[6.4,8.5],'Nifty500 Momentum 50':7.5}},uncertainty="Price returns, no dividends; the list after costs. The five: Nifty200 Momentum 30, Midcap150 Momentum 50, Nifty500 Momentum 50, Smallcap250 Momentum Quality 100, Total Market Momentum Quality 50. December counts from the close of 30 November; since_1_december counts from the purchase a day later (+2.6% against -2.4%). PRINT ONE OF THE TWO, never both; prefer the month from 30 November, because the site uses it everywhere.",kind='portfolio'),
+ dict(id='market_three_ways',title='The index, the average share and the middle share',sentence="Over 12 months the Nifty 500 is down 1%, but the middle share in it is down 9%; 40% of its shares beat it.",as_of='2026-12-24',values={'nifty_500':{'3m':{'index':4.9,'average':-2.4,'middle':-3.8,'beat_index_pct':29},'12m':{'index':-0.8,'average':0.2,'middle':-9.1,'beat_index_pct':40}}},uncertainty="Exact, for the companies that were in the index at the start of each period. Counting today's members would flatter the 12 months (average +7.1%, middle -4.8%).",kind='today'),
+ dict(id='foreign_money',title='What foreign investors did',sentence="Foreign investors have bought shares worth ₹32,000 crore so far in December. In the 11 months before, they sold ₹1.39 lakh crore.",as_of='2026-12-24',values={'december_to_24_crore':31958,'rank_of_132_months':15,'eleven_months_before_crore':-138657,'net_selling_months_of_11':7},uncertainty="Confirmed exchange and new-issue purchases. A part month beside whole months: say 'so far'. Add foreign_buying_no_guide (round two) beside it.",kind='today'),
+]
+json.dump({'prepared':'2026-12-29 by the coordinator','prices_to':'2026-12-24','facts':facts},open(W+'facts_v2.json','w'),indent=1,default=str,ensure_ascii=False)

@@ -17,13 +17,13 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
 | A3 | The later selling rule (below the 200-day average or past rank 90): **yes, live from the January 2027 book** (user, 25 Dec), all three systems | Rehearsed by 29 Dec, else the March reset. [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
-| A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
-| A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
-| A11 | A holding that never had a price counts as ₹0 in the model book's value. No such holding so far | Leave, warned in the log | S264 C06-011 |
-| A13 | SS and Kaggle as backup price sources; the benchmark's 1999-2012 rows come from Kaggle, unchecked | SS yes, Kaggle only as labelled today | S167 (a), (d) |
+| ~~A7~~ | ~~Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2~~: **keep all three** (user, 28 Dec: "yes, go with your suggestions on all seven") | PENDING_DELETIONS |
+| ~~A10~~ | ~~An exact price fingerprint for the saved ranking~~: **left rounded** (user, 28 Dec: "yes, go with your suggestions on all seven") | S264 C05-029 |
+| ~~A11~~ | ~~A holding that never had a price counts as ₹0~~: **left, with its warning in the log** (user, 28 Dec: "yes, go with your suggestions on all seven"). No such holding so far | S264 C06-011 |
+| ~~A13~~ | ~~SS and Kaggle as backup price sources~~: **SS yes; Kaggle only for the benchmark's 1999-2012 rows, labelled as today** (user, 28 Dec: "yes, go with your suggestions on all seven") | S167 (a), (d) |
 | ~~A14~~ | ~~The site's name in the header; another host or a custom domain; index returns with dividends~~: closed, not wanted (user, 24 Dec: "Close it") | S237 G7, G5, G8 |
-| A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
-| A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
+| A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | **Waits** for dated lists of who was in each (user, 28 Dec: "yes, go with your suggestions on all seven"). Do not ask again before they exist | 23 Dec audit lead; S175 |
+| A16 | The caution colour: from #B54708 to the amber #9E6300 | **Yes, with the new Backtest page** (user, 28 Dec: "yes, go with your suggestions on all seven"), seen in a preview first. Why: it stands further from the loss colour #A4441A (24 against 12 in CIELAB, to a normal eye). It is a little lighter, not darker as the user was first told: 4.95:1 on white against 5.43, both over the 4.5 needed. No gain for red-green colour blindness (10 and 10), so a word or a sign stays beside it | DASHBOARD, STOCK, PAGE_DESIGN §8 |
 | ~~A22~~ | ~~C11-007, drop the second Total Market collector~~: **keep it** (owner, 24 Dec: "keep it"). It reads NSE's one index figure a night for the "ahead of the market" readings; the index store was late on 5 of 19 sessions | S264, 24 Dec |
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? The file has been on time by its effective day for every change since 30 Sep, but it changes overnight, and a signal night's run can come before it | Yes, in January, before the 28 Jan signal; on 31 Dec the two lists are compared by hand | S330 |
 
@@ -39,7 +39,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | ~~A17~~ | ~~The seven SSRN papers as PDFs~~: attached, read and tested 24 Dec; nothing new passes | S320 |
 | ~~A18~~ | ~~Dependabot secrets~~: added by the owner and tested 24 Dec on its request #883: read-only key, storage answered, all page checks green | S209 |
 | ~~A19~~ | ~~One Streamlit log from after 2 Dec~~: read 24 Dec, 58 pulls and no traceback | S232 |
-| A20 | Read the 24 Nov data audit, part 1 | S163 |
+| ~~A20~~ | ~~The user reads the 24 Nov data audit, part 1~~: **dropped** (user, 28 Dec: "yes, go with your suggestions on all seven") | S163 |
 
 ## B. Before and at the launch (dated, someone owns each)
 
@@ -96,7 +96,7 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 
 | # | What | Source |
 |---|---|---|
-| F1 | Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
+| F1 | **User, 28 Dec: the new look comes from the data, by a panel of experts who have not seen the present or past site** (started that day, Dashboard first: data scientist, data expert, strategist, fund manager and statistician done, three rival designs shown; **the user liked A** (its first screen: must I act, how does the list stand). [Papers](archive/S350_PANEL_2026-12-28/README.md). The designer and the fund manager then marked today's Dashboard as a plain list, and after that saw the page. [The 39 items](archive/S350_PANEL_2026-12-28/comparison_39_items.md): **the user approved 29 Dec, 22 stay, 16 move, one goes**; nothing leaves before its new place is live. Version 2 is made, in repair; then **Design D, the best of A, B and C by the panel's vote, set against A** (user, 29 Dec: "I want beautiful, useful and more insightful, a page with correct statistics"; length does not matter). **Today's page to correct after 5 January: S351.** The build and the moves: S352, [PAGE_MOVES](PAGE_MOVES.md). The next pages, Market first: S353. More insights: S350). Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
 | F2 | Stop committing data files: every page reads R2 only (step 2), and the stock page's results file joins the pack. Then page load times again | S172, S233, S304, S178 |
 | F3 | Index lists from NSE's daily files, notices as the monthly check | S197 (b) |
 | F4 | Price-audit limits by name, not by count; two gaps still unchecked (MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012) | S247 |
@@ -104,12 +104,12 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | F6 | Data audit, the rest: R2 operation counts, Streamlit memory, terms | S163 2 (f), section 3 |
 | F7 | 275 "-0.0" cells in the results file (the four stocks "without a sector" have one; closed 24 Dec) | S171 (c) |
 | F8 | Page consistency: a real cold-start time was never measured, so budgets rest on warm readings; links that keep filters | S193 A5, F, L |
-| F9 | Not yet seen at work: the index catch-up, QA's pass on a slow deploy, QA's second try at Configuration, the 8 Nov session on R2 | S246, S186, S306, S192 (c) |
+| F9 | Not yet seen at work: QA's pass on a slow deploy, QA's second try at Configuration (the index catch-up and the 8 Nov session on R2 were seen, 1 Jan) | S186, S306 |
 | F10 | Actions minutes and repo upkeep. **Measured 26 Dec** (12-25 Dec, 1,086 runs, each job rounded up to a minute): the automatic jobs 2,827, our own changes 1,574. A month ahead: about 6,300 automatic with the outside clock (its own calls 63; the second full walk it causes on trading nights 1,440), about 4,900 once S316 skips that walk, 4,100 with S326's pace; 700 to 3,400 more for changes. Free: the repository is public and every job runs on a standard runner (GitHub's billing page, read 26 Dec). Private, $0.006 a minute less $12 a month. Repo upkeep: no figures yet | S141, S212 |
 | F11 | Python 3.15 once Streamlit Cloud allows it; a separate Backtest app if memory needs it | S140, S68 |
 | F12 | Nano, Combined and Nifty 1000 replays on the one sector map were never measured | S263 |
 | F13 | Parked by the user: promoter pledges; ownership shares (his other repository has them) | S156, S159 |
-| F14 | GitHub's terms and our use (user, 26 Dec: "I am worried because GitHub may ban my account"). No number is given: "excessive usage may result in the restriction of access to GitHub-hosted runners" (public repositories), suspension "in some cases" of misuse. Ours is one machine busy about a fifth of the time. Less of it: S316, S326. A monthly copy of the whole repository goes to R2 in January (user, 26 Dec: yes; S332) | 26 Dec; terms read that day |
+| F14 | GitHub's terms and our use (user, 26 Dec: "I am worried because GitHub may ban my account"). No number is given: "excessive usage may result in the restriction of access to GitHub-hosted runners" (public repositories), suspension "in some cases" of misuse. Ours is one machine busy about a fifth of the time. Less of it: S316, S326. A weekly copy of the whole repository goes to R2 (user, 28 Dec; S332), the first made 28 Dec | 26 Dec; terms read that day |
 
 ## G. Small leads no row held (new on this list, all low)
 

@@ -1,0 +1,138 @@
+/* What Watchlist, Data and Guide share and the theme has not. No colour and no size of its own: every value is a name of theme.css. Taken over from the page.css of Indices: the header without a choice, .qa, .fx, .it */
+.fam{--in:max(var(--gut),calc((100vw - 90rem)/2 + var(--gut)))}
+@media (min-width:75em){.fam .bar-in{grid-template:"site site" auto "stops asof" var(--bar)/minmax(0,1fr) auto}.fam .stops{justify-content:flex-start;margin-inline-start:-1.25rem}}
+@media (max-width:74.99em){.fam .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.fam .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}
+.fam .lead-band h1{max-inline-size:20em}.fam .intro{max-inline-size:72rem}.fam .kick span{color:var(--ink2)}
+.h4,.in h3{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
+.nb{white-space:nowrap}
+/* the reading line: every reading in one place */
+.rds{display:grid}.rds>.rd{grid-area:1/1;visibility:hidden}.rds>.on{visibility:visible}
+.fam .rd{align-content:flex-start}
+.fam .hollow{inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--bg)!important;border:2.5px solid var(--ink)}
+/* a scene: one picture over the whole width, its words on the page's margin */
+.scene{margin-inline:0;position:relative}.fam .scene>.rds,.fam .scene>.rd,.fam .scene>.under,.fam .scene>.head,.fam .scene>#foot{padding-inline:var(--in)}
+.head{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end;justify-content:space-between;margin-block-end:var(--s3)}
+.head h2{font-size:var(--f-h3);line-height:1.15;font-weight:var(--w-strong)}.head p{color:var(--ink2);line-height:1.35}
+/* facts of one share */
+.fx>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 1rem;padding-block:.42rem .3rem;border-block-end:1px solid var(--hair);line-height:1.32}
+.fx>div:first-child{border-block-start:1px solid var(--hair)}.fx dt,.fx dd span{color:var(--ink2)}
+/* a question looked up: one line with its answer; its shape is the theme's, its borders and what is inside are ours */
+.fam .qa{border-block:1px solid var(--hair);scroll-margin-block-start:6rem}.fam .qa+.qa{border-block-start:0}.qas{margin-block-start:var(--s6)}
+.fam .qa>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3) var(--cgap);padding-block:var(--s2) var(--s5);min-inline-size:0}
+@media (min-width:64em){.fam .qa>div{margin-inline-start:var(--qa-in);margin-inline-end:1.1rem}.fam .qa>.whole{margin-inline:0}}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::after,.chev::after{content:"";justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
+.it[open]>summary::after{rotate:225deg;translate:0 .15rem}
+.it{border-block-end:1px solid var(--hair)}
+.it>summary{display:grid;align-items:center;list-style:none;cursor:pointer;padding-block:.5rem .4rem}
+.it>summary:hover{background:var(--soft)}.it>summary:focus-visible{outline-offset:-3px}
+/* tags beside a name: open, or yellow where something waits or is stuck */
+.tg{display:inline-block;font-size:var(--f-min);line-height:1.2;font-weight:var(--w-strong);border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.12rem .4rem .02rem;white-space:nowrap;vertical-align:.06em;background:var(--bg);color:var(--ink)}
+.tg.due{background:var(--fill);color:var(--onfill);border-color:var(--onfill)}
+.sdot{display:inline-block;inline-size:.7rem;block-size:.7rem;border-radius:50%;background:var(--yours);margin-inline:.35rem .1rem;vertical-align:.02em;box-shadow:0 0 0 1.5px var(--bg)}
+.key.ink{background:var(--ink)}.key.grey{background:color-mix(in srgb,var(--ink) 20%,var(--bg))}.key.fill{background:var(--fill)}
+.kdot{flex:none;inline-size:.85rem;block-size:.85rem;border-radius:50%;margin:.25rem .15rem 0;background:var(--ink)}.kdot.or{background:var(--yours)}.kdot.o{background:none;border:2px solid var(--ink)}.kdot.held{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+/* buttons in a row; a field to type in; what it finds */
+.acts{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center}
+.mini{min-block-size:2.75rem;padding:.2rem 1.1rem 0;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--bg);color:var(--ink);font-weight:var(--w-name);cursor:pointer}.mini:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}.mini.strong{background:var(--ink);color:var(--bg)}
+.lk{border:0;background:none;min-block-size:2.75rem;padding:.2rem .1rem 0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink2);text-underline-offset:.25em;cursor:pointer}.lk:hover{text-decoration-color:currentColor}
+.fam textarea::placeholder{color:var(--ink2);opacity:1}
+.fam textarea{inline-size:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--r-box);font:inherit;min-block-size:5.5rem;padding:.6rem .9rem;resize:vertical;display:block}
+/* the last lines of a page */
+.last{margin-block-start:var(--s6)}
+.fam .deep .part:first-child{margin-block-start:var(--s6)}
+@media (max-width:63.99em){.scene{margin-inline:0}}
+@media (max-width:47.99em){
+  .fx>div{grid-template-columns:6.4rem minmax(0,1fr);gap:0 .7rem}.head{margin-block:.7rem var(--s2)}.head h2{font-size:var(--f-h4)}.head .chips{inline-size:100%}
+  .acts .mini{padding-inline:.8rem;flex:1 1 auto}.fam .lead-band{padding-block-start:.7rem}.fam .kick{gap:0 .6rem;flex-wrap:wrap}
+}
+.hush{position:fixed;inset:0 auto auto 0;visibility:hidden;white-space:nowrap;pointer-events:none}
+
+/* watchlist.css: the scene of the reader's own shares, one scale for all, the market as the edge between a blue ground and a pale one */
+.fam .intro{max-inline-size:80rem}
+.rdot{display:inline-block;flex:none;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg),0 0 0 3.25px var(--ink);margin-inline:.25rem .35rem}
+.rows{--tl:calc(var(--in) + 11.5rem);--tr:9rem;position:relative;border-block-end:2px solid var(--ink);display:grid;grid-template-rows:auto;min-inline-size:0}
+.lines{position:absolute;inset-block:0;inset-inline:var(--tl) var(--tr);pointer-events:none}
+.lines>i{position:absolute;inset-block:0}
+.sea{inset-inline-start:calc(-1*var(--tl));inline-size:calc(var(--tl) + var(--x)*1%);background:color-mix(in srgb,var(--mkt) calc(var(--pale)*100%),var(--bg))}
+.lines>.tk{inset-inline-start:calc(var(--x)*1%);inline-size:1px;background:var(--hair);inset-block-start:3.4rem}.lines>.tk.z{background:var(--ink);inline-size:1.5px}
+.lines>.ixl{inset-inline-start:calc(var(--x)*1%);inline-size:5px;margin-inline-start:-2.5px;background:var(--mkt)}
+.axis{position:relative;block-size:3.6rem;margin-inline:var(--tl) var(--tr);font-size:var(--f-small);line-height:1.2;z-index:1}
+.axis>span{position:absolute;white-space:nowrap;translate:-50% 0;inset-block-end:.3rem;inset-inline-start:calc(var(--x)*1%)}
+/* a step beside the market's edge: next to the blue line, not on it */.axis>.by{translate:.4rem 0}.axis>.fore{translate:calc(-100% - .4rem) 0}
+.axis>.nx{inset-block:.1rem auto;background:var(--mkt);color:var(--bg);font-weight:var(--w-strong);border-radius:var(--r-small);padding:.22rem .5rem .06rem}
+.axis>.lo,.axis>.hi{inset-block:.3rem auto;font-weight:var(--w-name)}.axis>.lo{translate:calc(-100% - 6.4rem) 0}.axis>.hi{translate:6.4rem 0}
+.rw{display:grid;grid-template-columns:calc(var(--tl) - var(--in) - 1rem) minmax(0,1fr) calc(var(--tr) - 3.6rem) 1.6rem;column-gap:1rem;align-items:center;inline-size:100%;min-block-size:3.9rem;padding:.3rem 0 .15rem var(--in);border:0;border-block-start:1px solid var(--hair);background:none;color:var(--ink);text-align:start;cursor:pointer;position:relative;z-index:1}
+.rw:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.rw:focus-visible{outline-offset:-4px}
+.nm{line-height:1.2;min-inline-size:0}.nm b{font-size:var(--f-lead);font-weight:var(--w-strong)}.nm small{display:block;font-size:var(--f-small);margin-block-start:.12rem}.nm .tg{margin-block-start:.12rem}
+.trk{position:relative;block-size:2.1rem;min-inline-size:0}
+.trk>i{position:absolute;inset-block-start:50%}
+.ubd{inset-inline-start:calc(var(--a)*1%);inline-size:calc(var(--b)*1%);block-size:1.7rem;translate:0 -50%;border-radius:var(--r-small);background:color-mix(in srgb,var(--ink) 20%,var(--bg))}
+.stem{inset-inline-start:calc(var(--a)*1%);inline-size:calc(var(--b)*1%);block-size:4px;translate:0 -50%;background:var(--ink)}
+.dt{inset-inline-start:calc(var(--x)*1%);inline-size:1.3rem;block-size:1.3rem;translate:-50% -50%;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.dt.o{background:var(--bg);border:3.5px solid var(--ink)}.dt.held{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--ink)}
+.fg{justify-self:end;text-align:end;font-size:var(--f-h3);font-weight:var(--w-h2);line-height:1.05;white-space:nowrap}.fg small{display:block;font-size:var(--f-small);font-weight:400;line-height:1.3;color:var(--ink2)}.fg .tw{font-weight:var(--w-name);line-height:1.25;color:inherit}
+.none .fg{font-size:var(--f-note)}
+/* an open square: last year's day. The open dot has one meaning only: it waits for an answer */
+.fam .rd i.sq4{inline-size:.75rem;block-size:.75rem;border-radius:1px;background:none!important;border:2px solid var(--ink2)}.kdot.sq4{border-radius:1px;background:none;border:2px solid var(--ink2)}
+/* the opened share */
+.in{min-inline-size:0;display:grid;gap:var(--s3);align-content:start;grid-template-columns:minmax(0,1fr)}
+.in .nameline{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 1rem}.in .nameline h3{font-size:var(--f-h3)}.in .nameline a{min-block-size:2.75rem;display:inline-flex;align-items:center;gap:.35rem;font-weight:var(--w-name);text-underline-offset:.25em;text-decoration-color:var(--ink2)}
+.in .pr{line-height:1.35}.in .pr>b{font-size:var(--f-fig);font-weight:var(--w-h2);margin-inline-end:.35rem}.in .pr span{color:var(--ink2)}
+.in .viz{margin-inline:0}.in .rd{font-size:var(--f-small)}.in .viz>.rd,.in .viz>.under{padding-inline:0}
+.plan{border-inline-start:5px solid var(--yours);padding-inline-start:.8rem;line-height:1.4}.back1{line-height:1.4}
+.fx dd span b{color:var(--ink)}.ans{display:flex;gap:.5rem;flex-wrap:wrap}
+.half{display:grid;gap:.45rem;line-height:1.3}.half i{display:flex;gap:3px;block-size:1.5rem;margin-block-start:.15rem}.half u{display:block;block-size:100%;background:var(--ink);inline-size:calc(var(--w)*1%);border-radius:var(--r-mark)}.half u+u{background:none;border:2.5px solid var(--ink)}
+.rows .in{position:relative;z-index:2;background:var(--bg);padding:var(--s3) var(--gut) var(--s5);border-block-start:1px solid var(--hair)}
+.rows.empty{--tl:0rem;--tr:0rem;grid-column:1/-1}.void{position:relative;z-index:1;block-size:9.5rem}.void>.dt{inset-block-start:var(--y);position:absolute;inset-inline-start:calc(var(--x)*1%)}.void>b{position:absolute;inset-block-start:.7rem;font-size:var(--f-small)}.void>b:nth-of-type(1){inset-inline-end:calc(40% + 1rem)}.void>b:nth-of-type(2){inset-inline-start:calc(60% + 1rem)}
+.tools{display:grid;gap:.5rem var(--s5);align-items:center;margin-block-start:var(--s5)}.tools .fine{max-inline-size:52rem}
+.tools #pastebox:not([hidden]){display:grid;gap:.6rem;max-inline-size:44rem;grid-column:1/-1}#asks{display:grid;gap:.9rem}#asks:empty{display:none}.ask1{display:grid;gap:.5rem;align-content:start}.note1{margin-block-start:var(--s3);max-inline-size:none}
+/* the list: who is on it, what is held. The line that keeps it stays in sight for as long as the list is, once something in it is not kept */
+#own,#held{gap:var(--s3)}#held{display:grid;grid-template-columns:minmax(0,1fr)}#add{max-inline-size:44rem}
+.lst>.off{grid-template-columns:minmax(0,1fr) auto}.lst>.off span{color:var(--ink2)}.lst>.off .lk{justify-self:end}
+.keepbar:not([hidden]){display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;min-block-size:3.6rem;line-height:1.25;border-radius:var(--r-box);position:sticky;inset-block-end:1rem;z-index:6;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);padding:.3rem .4rem .3rem .9rem}.keepbar.kept{position:static;border-color:var(--hair);background:none}
+.keepbar.wait{background:var(--fill);color:var(--onfill);border-color:var(--onfill)}.keepbar .mini{flex:none}.keepbar.wait .mini{background:var(--onfill);color:var(--fill);border-color:var(--onfill)}
+.keepbar .mini[aria-pressed=true]{display:none}
+.fresh{padding-block-start:0}.fresh .part{gap:var(--s3) var(--cgap)}.fresh #own{max-inline-size:none;margin-block:0 var(--s5)}.fresh .tools{margin-block-start:0}
+/* asked once, where one is, before going to another page */
+.leave:not([hidden]){position:fixed;z-index:20;inset-inline:0;inset-block-end:0;margin-inline:auto;inline-size:min(100%,46rem);background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-block-end:0;border-radius:var(--r-box) var(--r-box) 0 0;padding:1rem 1.1rem max(1rem,env(safe-area-inset-bottom));display:grid;gap:.7rem;line-height:1.35;box-shadow:0 -6px 30px color-mix(in srgb,var(--ink) 25%,transparent)}
+#linkask .acts,.box .acts{margin-block-start:.7rem}
+.lst{display:grid}.lst>li{display:grid;grid-template-columns:minmax(0,1fr) 5rem 5.4rem;gap:0 var(--s4);align-items:center;border-block-end:1px solid var(--hair);min-block-size:3rem;line-height:1.2}.lst .hd{min-block-size:2rem;font-size:var(--f-small);color:var(--ink2);border-block-end:1.5px solid var(--ink)}
+.lst small{color:var(--ink2);font-size:var(--f-small);margin-inline-start:.5rem}.lst .hd span:nth-child(2){text-align:center}.lst .tick{justify-self:center;justify-content:center;inline-size:100%}.lst .tick em{display:none}.lst .lk{justify-self:end}
+.lst.nil .hd{display:none}
+/* the edge of the market: one line down the picture where there is room; on the phone a piece beside each dot, so that it never runs through a name */
+.edge,.zero{display:none}.edge.own{display:block;inset-inline-start:calc(var(--x)*1%);block-size:1.5rem;inline-size:4px;translate:-50% -50%;background:var(--mkt)}.nm b,.lst b{overflow-wrap:break-word}.none .trk{display:block}.none .nm small{font-weight:var(--w-name)}.pap{white-space:nowrap}.rd .pap .sdot{inline-size:.7rem;block-size:.7rem;border-radius:50%;margin-inline:0 .2rem;background:var(--yours);display:inline-block}.rd .pap{display:none}
+@media (min-width:64em){
+  .field{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--in) + 31rem);grid-template-rows:auto 1fr;align-items:start}
+  /* the picture ends under its last row; what is said about it stands there, and the opened share beside both may be longer */
+  .rows{grid-template-rows:auto;grid-auto-rows:minmax(4.5rem,auto)}.panel{grid-column:2;grid-row:1/3;padding:var(--s4) var(--in) var(--s4) 2.25rem;border:0}.field>#foot{grid-column:1;grid-row:2;min-inline-size:0}
+  .rw[aria-expanded=true]{box-shadow:inset 0 2.5px 0 var(--ink),inset 0 -2.5px 0 var(--ink)}
+  .rw .chev::after{rotate:-45deg;translate:0 0;display:block}
+  .tools{grid-template-columns:auto minmax(0,1fr)}
+}
+@media (min-width:64em) and (max-width:81.24em){.rows{--tl:calc(var(--in) + 9.6rem);--tr:8.2rem}.field{grid-template-columns:minmax(0,1fr) calc(var(--in) + 25rem)}.panel{padding-inline-start:1.5rem}.fg{font-size:var(--f-h4)}.axis>.lo,.axis>.hi{display:none}}
+@media (max-width:63.99em){.panel{display:none}.rw .chev::after{display:block}.rw[aria-expanded=true] .chev::after{rotate:225deg;translate:0 .15rem}.rows{--tr:calc(var(--gut) + 8.1rem)}.rw{grid-template-columns:calc(var(--tl) - var(--in) - 1rem) minmax(0,1fr) 5rem 1.1rem;padding-inline-end:var(--gut)}}
+@media (max-width:47.99em){
+  .rows{--tl:var(--gut);--tr:calc(var(--gut) + 6.2rem)}
+  .axis{block-size:2.7rem;font-size:var(--f-min)}.axis>span{inset-block-end:.1rem}.axis>.nx{padding:.16rem .4rem .02rem;inset-inline-start:max(calc(var(--x)*1%),3.1rem)}.axis>.lo,.axis>.hi{display:none}.lines>.tk{inset-block-start:2.6rem}
+  .rw{grid-template-columns:minmax(0,1fr) 5rem .7rem;column-gap:.25rem;min-block-size:3.15rem;padding:.28rem var(--gut) .2rem;row-gap:0}
+  .rows:not(.empty) .ixl{inset-block-end:auto;block-size:2.7rem}.lines>.tk.z{inset-block-end:auto;block-size:0}.trk>.zero{display:block;inset-inline-start:calc(var(--x)*1%);inset-block:-.05rem;inline-size:1.5px;background:var(--ink)}.trk>.edge{display:block;inset-inline-start:calc(var(--x)*1%);inset-block:-.05rem;inline-size:4px;margin-inline-start:-2px;background:var(--mkt)}.rd .pap{display:inline}.keepbar:not([hidden]){inset-block-end:4.4rem}
+  .nm{grid-area:1/1}.nm small,.nm .tg{white-space:nowrap}.nm b{font-size:var(--f-body)}.nm small,.nm .tg{display:inline-block;margin:0 0 0 .45rem}.trk{grid-area:2/1;block-size:1.35rem}.fg{grid-area:1/2/3/3;font-size:var(--f-h4)}.fg small{font-size:var(--f-min);line-height:1.15}.chev{grid-area:1/3/3/4}.rw .chev::after{inline-size:.5rem;block-size:.5rem}
+  .ubd{block-size:1rem}.dt{inline-size:1rem;block-size:1rem}.stem{block-size:3px}.dt.o{border-width:2.75px}.dt.held{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+  .tools>.acts{flex-wrap:nowrap;gap:.35rem}.tools .mini{padding-inline:.3rem;font-size:var(--f-note)}
+  .lst>li{grid-template-columns:minmax(0,1fr) 4.6rem 4.6rem;gap:0 .4rem}.lst small:not(.why){display:none}
+  #reading .rd{gap:.05rem .6rem}#reading .rd b{flex:none}.head p{font-size:var(--f-note)}
+}
+@media (max-width:22.4em){.nm .tg{font-stretch:80%;padding-inline:.25rem;margin-inline-start:.25rem}.nm b{font-size:var(--f-plain)}.nm small{margin-inline-start:.3rem}.tools .mini{font-stretch:86%}}
+@media (forced-colors:active){.sea,.ubd,.stem,.dt,.ixl{forced-color-adjust:none}}
+#linkask .box{grid-template-columns:minmax(0,1fr)}
+@media (max-width:47.99em){:is(#c-due,.pc1,.rds) .rd>b:first-child{white-space:normal;flex:0 1 auto;min-inline-size:0;max-inline-size:100%}}
+@media (max-width:47.99em){.trk>.edge.own{translate:0 0;inset-block:-.05rem;block-size:auto}.nm small+small,.nm .tg+small{white-space:nowrap}}
+.field>#foot{padding-inline:var(--in)}
+.rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
+@media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
+/* on the phone what stands beside a name goes under it at the same edge when the line is full */
+@media (min-width:48em){.rw .nm{padding-block:.2rem .3rem}}
+@media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}
+/* on the narrowest phones a long remark beside a name may break */
+@media (max-width:22.4em){.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}

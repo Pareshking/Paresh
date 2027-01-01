@@ -1,0 +1,23 @@
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+odd=~rev&q.other_income.notna()&q.tax_pct.notna()&~q.tax_pct.between(0,60)
+q['y']=np.where(odd&q.pbt.notna(),(q.pbt-q.other_income)*.75,q.x); Y=q.pivot(index='quarter_end',columns='symbol',values='y'); Y.to_parquet(S+'work/profit_rule/profit_v2.parquet')
+q['f']=np.where(odd,q.net_profit,q.x); Fz=q.pivot(index='quarter_end',columns='symbol',values='f')
+for key in('nifty_500','nifty_total_market','nifty_50'):
+    M=pd.read_parquet(W+f'mem_{key}.parquet')
+    for qe in (P.index[4:] if key=='nifty_500' else P.index[-1:]):
+        row=M.loc[:qe].iloc[-1]; mem=[c for c in row.index[row]]; print(key,qe.date(),*[f"{n}: {float(o['up'])} {float(o['med_pos'])} all {float(o['med_all'])} nobase {o['no_base']}" for n,T in(('filed',P),('rule',X),('v2',Y),('odd as filed',Fz)) for o in[look(T,key,qe,mem)]],sep=' | ')
+a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30'); E=q.pivot(index='quarter_end',columns='symbol',values='eps').rolling(4,min_periods=4).sum().iloc[-1]; px=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').iloc[-1]
+un=[s for s in pd.read_parquet(D+'rankings/total_market_750.parquet').Symbol if s in P.columns]; pe=(px.reindex(un)/E.reindex(un)).where(E.reindex(un)>0)
+for n,T in(('filed',P),('rule',X),('v2',Y),('odd as filed',Fz)):
+    A,B=T.loc[a].reindex(un),T.loc[b].reindex(un); g=(A/B-1).where(B>0); g2=g.where(B>0,np.where(A>B,1e9,-1e9)); out=[]
+    for z in(g,g2):
+        ok=z.notna()&pe.notna()&A.notna()&B.notna(); f=np.ceil(z[ok].rank(method='first',pct=True)*5); m=pe[ok].groupby(f).median().round(1); out.append((int(ok.sum()),m.tolist(),round(pe[ok][f<5].median(),1)))
+    print(n,out)
+R=json.load(open('/home/user/Paresh/docs/archive/S350_PANEL_2026-12-28/design_d/facts/facts_d.json')); F=[f for f in R['facts'] if f['id']=='behind_the_20_prices'][0]
+for k,s in F['series'].items():
+    sy=[r[0] for r in s['rows']]; u=[x for x in pd.read_parquet(D+'rankings/'+{'total_market':'total_market_750'}.get(k,k)+'.parquet').Symbol if x in P.columns]
+    for n,T in(('rule',X),('v2',Y),('odd as filed',Fz)):
+        A,B=T.loc[a].reindex(sy),T.loc[b].reindex(sy); g=((A/B-1)*100).where(B>0); ua,ub=T.loc[a].reindex(u),T.loc[b].reindex(u); print(k,n,'more',int((A>B).sum()),'middle',round(g.median(),1),'range',round(((ua/ub-1)*100)[ub>0].median(),1))
+for x in('RAYMOND','GREAVESCOT','KABRAEXTRU','SHUKRAMED'): print(x,round(Y.at[b,x],1),round(Y.at[a,x],1))
