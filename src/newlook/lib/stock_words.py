@@ -116,6 +116,18 @@ def up_down(v: float, since: str = " in a year") -> str:
     return "Level with a year ago" if abs(v) < .5 and since == " in a year" else ("Up " if v > 0 else "Down ") + pc(v) + since
 
 
+def and_(a: list[str]) -> str:
+    return " and ".join(x for x in (", ".join(a[:-1]), a[-1]) if x) if a else ""
+
+
+def days(a: list[str]) -> str:
+    """"30 and 31 December and 1 January", of days that follow one another."""
+    by: dict[int, list] = {}
+    for d in map(pd.Timestamp, a):
+        by.setdefault(d.month, []).append(str(d.day))
+    return and_([f"{and_(v)} {MONTHS[m - 1]}" for m, v in by.items()])
+
+
 def kind_of_day(larger: int) -> str:
     return "a calm day" if larger < 20 else "an ordinary day" if larger < 80 else "a large move" if larger < 97 else "a very large move"
 
@@ -167,7 +179,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     today = p["last"] == f.day
     if today:
         m = p["move"]
-        say = "unchanged" if m is None or abs(m) < .05 else sg(m, 1) + ("" if p["larger"] is None else f", {kind_of_day(p['larger'])} for it")
+        most = {"L": ", the most it may fall in a day", "H": ", the most it may rise in a day"}.get((getattr(f, "at_limit", None) or {}).get("now"))
+        say = "unchanged" if m is None or abs(m) < .05 else sg(m, 1) + (most or ("" if p["larger"] is None else f", {kind_of_day(p['larger'])} for it"))
         w["h1"] = f"{em} closed at {price(p['close'])}. <span>{cap(say)}.</span>"
         if f.stuck:
             w["stuck"], v, u = True, f.stuck["traded"], f.stuck["usual"]
@@ -916,23 +929,40 @@ def _no_usual_day(f: SimpleNamespace) -> str:
     return f"What is traded on a usual day needs ten sessions with a trade; it has had {n}{'' if f.young else ' in the last twenty'}."
 
 
+def _at_limit(x: dict, side: str) -> str:
+    """The days of its last ten on which it closed as low (as high) as the exchange lets it, and what that means for who wants to sell (to buy)."""
+    a = x[side]
+    if not a:
+        return ""
+    when = f"On each of its {len(a)} trading days from {day(a[0][0]).removesuffix(' ' + day(a[-1][0]).split()[1])} to {day(a[-1][0])}" if x["run"][side] else f"On {days([d for d, _ in a])}"
+    one = [d for d, all_day in a if all_day]
+    how = "" if not one else ", at one price all day" if len(one) == len(a) else f", on {number(len(one))} of them at one price all day"
+    what, who = ("lowest", "Who wanted to sell may have found no buyer.") if side == "L" else ("highest", "Who wanted to buy may have found no seller.")
+    return f" <b>{when} it closed at its {what} allowed price{how}.</b> {who}"
+
+
 def _sold(w: dict, f: SimpleNamespace) -> None:
     use, before = f.d["use"]
+    limit = getattr(f, "at_limit", None)
+    low, unknown = bool(limit and limit["L"]), getattr(f, "no_limits", False) and (limit is None or limit["now"] is None)
     use_ = f"{crore(use)} is traded on a usual day" if use is not None else ""
     w["k5"] = f"{crore(use)} a day" if use is not None else NOT_YET
     none = _no_usual_day(f)
-    w["l5"] = ("is traded. " if use is not None else none + " ") + w.pop("_who")
+    w["l5"] = ("is traded. " if use is not None else none + " ") + ("" if not low or f.stuck else f"On {len(limit['L'])} of its last {limit['of']} trading days it closed at its lowest allowed price. ") + w.pop("_who")
     if use is None:
         w["h12"], w["s12"] = "Whether it can be sold cannot be said.", none
     else:
-        head = "Hardly: " if use < 1 else "Only slowly: " if use < 5 else "It can be sold: "
+        # a share at its lowest allowed price may find no buyer, whatever a usual day brings: of such a one, and while nobody knows it, nothing is promised
+        head = "Hardly: " if use < 1 else "Only slowly: " if use < 5 else "Not on every day: " if low else "" if unknown else "It can be sold: "
         fresh = f.new and before is not None and before > 2 * use
         w["h12"] = head + use_ + (f", a year ago {inr(before, 0 if before >= 10 else 1)}." if before is not None and not f.new else f", in its first month {inr(before, 0 if before >= 10 else 1)}." if fresh else ".")
         w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
-        if getattr(f, "no_limits", False):          # a share at its lowest allowed price cannot be sold, whatever a usual day brings
+        if unknown:
             w["s12"] += f" <b>Not here yet:</b> whether it closed at its lowest allowed price on {day(f.day)}, where nobody can be sure to sell."
+    if limit:
+        w["s12"] = (w["s12"] + _at_limit(limit, "L") + _at_limit(limit, "H")).strip()
     if f.stuck:
         v, u = f.stuck["traded"], f.stuck["usual"]
         w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")

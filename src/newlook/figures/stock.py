@@ -853,7 +853,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     f = stock_words.SimpleNamespace(
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
-        field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
+        field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands, at_limit=_at_limit(g, w["code"], p) if len(p) else None,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later,
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
@@ -883,6 +883,32 @@ def _stuck(g: Ground, s: str, p: pd.Series) -> dict | None:
     before = v[:since - pd.Timedelta(days=1)].tail(shares.LATELY)
     study = price_limits.study()
     return {"since": iso(since), "days": n, "traded": shown(v.get(g.all.day), 2), "usual": shown(before.median(), 2) if len(before) >= 15 else None, "free": study.get("one_price")}
+
+
+AT_LIMIT = 10                           # so many sessions back a close at a price limit is told
+
+
+def _at_limit(g: Ground, code: str, p: pd.Series) -> dict:
+    """The closes at a price limit of its last ten sessions: {"L": [[day, one price all day]], "H": the same at the highest, "of": how many sessions,
+    "run": the last of each side running, "now": "L", "H", "" (at neither) or None while nobody knows it of the last day}. Of a day whose own list is not here yet its close
+    and the limit the exchange named the evening before tell it (price_limits.by_close); whether it had one price all day is then not known (None)."""
+    x, days = g.limits, pd.DatetimeIndex(g.all.sessions)
+    days = days[days <= g.all.day]
+    last = days[-AT_LIMIT:].intersection(p.index)
+    e = x.of(code)
+    e = e[e["date"].isin(last)].drop_duplicates("date", keep="last").sort_values("date")
+    out = {side: [[iso(r.date), int(r.all_day)] for r in e[e["side"] == side].itertuples()] for side in ("L", "H")}
+    now = None
+    if len(p) > 1 and p.index[-1] == g.all.day:
+        if x.known:
+            now = (x.on(code, g.all.day) or ("", 0))[0]
+        elif x.as_of is not None and x.as_of == days[-2] == p.index[-2] and code in x.shares:
+            now = price_limits.by_close(float(p.iloc[-2]), float(p.iloc[-1]), x.shares[code]["band"])
+            if now:
+                out[now].append([iso(g.all.day), None])
+    at = [iso(d) for d in last]
+    whole = lambda a: len(a) > 2 and [d for d, _ in a] == at[at.index(a[0][0]):at.index(a[0][0]) + len(a)]  # noqa: E731
+    return out | {"of": len(last), "run": {k: whole(out[k]) for k in ("L", "H")}, "now": now}
 
 
 def _called(g: Ground, s: str, code: str) -> str:
