@@ -109,6 +109,7 @@ def test_the_first_results_stay_the_first_once_they_are_past(monkeypatch):
     from src.newlook.figures import market
     cal = pd.DataFrame({"symbol": ["A", "B"], "date": [T("2027-01-11"), T("2027-01-25")], "results": [1, 1]})
     monkeypatch.setattr(rc, "load", lambda: cal)
+    monkeypatch.setattr(rc, "fetched_on", lambda: None)            # of these days (S409: one that is not tells no day)
     assert {market.results_ahead(T(d), T("2026-09-30")) for d in ("2027-01-01", "2027-01-22", "2027-02-01")} == {"2027-01-11"}
     got = said(cut("market", "put('nextResults',", ";\n").replace("put('nextResults',", "const out=(") + ";",
                [dict(D=dict(results_next=n), END="2027-01-22") for n in ("2027-01-25", "2027-01-11", None)], "const full=s=>s;")
@@ -143,7 +144,8 @@ def test_a_split_whose_day_has_passed_is_no_longer_to_come(monkeypatch):
     from src.loaders import nse_prices
     from src.newlook.lib import changes
     row = {"symbol": "A", "ex_date": "2027-01-08", "kinds": ["split"], "factor": .2, "status": "due"}
-    monkeypatch.setattr(action_checks, "load_announced", lambda: {"rows": [row]})
+    monkeypatch.setattr(action_checks, "load_announced", lambda *a: {"rows": [row]})
+    monkeypatch.setattr(changes, "checked", lambda day, *a: day)            # the nightly check is of the day
     monkeypatch.setattr(nse_prices, "load", lambda: None)
     assert [changes.table(T(d))[0]["status"].tolist() for d in ("2027-01-01", "2027-02-01")] == [["due"], ["waiting"]]
 

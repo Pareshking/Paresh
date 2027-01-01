@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -19,6 +20,28 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, 
 # The name of a list in the new pages' address and figures, in the order they are shown.
 LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
 FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
+FROZEN = pd.Timedelta(days=45)  # a list's first month is written into its record in the days after it: a list this young needs none yet
+
+
+def _has_rows(path: str | Path) -> bool:
+    """Is the table here, with a line below its names?"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return bool(f.readline()) and bool(f.readline().strip())
+    except (OSError, ValueError):
+        return False
+
+
+def without_nse() -> bool:
+    """Is one of the three files missing, or without a row, that the record's prices are made of (src/loaders/nse_prices.py, `load`)?"""
+    from pyarrow import parquet
+
+    from src.loaders import nse_prices
+    try:
+        closes, actions = nse_prices.closes_path(), nse_prices.DIR / "actions.parquet"
+        return closes is None or not (nse_prices.DIR / "notes.json").stat().st_size or min(parquet.read_metadata(f).num_rows for f in (closes, actions)) == 0
+    except (OSError, ValueError):
+        return True
 
 
 @dataclass
@@ -45,6 +68,28 @@ class System:
             return b
         logger.info("New look: the Nifty 500 ends on %s, the %s prices on %s.", b.index[-1].date(), self.system, self.as_of.date())
         return pd.concat([b, pd.Series([b.dropna().iloc[-1]], index=[self.as_of], name=b.name)])
+
+    @cached_property
+    def unread(self) -> str | None:
+        """The file without which this list's shares and its record are not known, None when all are here. The site's own functions go on without it: with no
+        record of the finished months they begin a new one a month ago, with no lists of members they buy from today's companies, with no list of
+        holidays they still hold last month's shares on the last day of a month. Those are the figures of another list, so a page asks here first and
+        says that the list could not be read. With no industries of the shares that left the index they stop; without NSE's own closes they work the
+        months before the live ones out on other prices, and other shares are bought in them."""
+        from src.core.config import TV_CLASSIFICATION_FILE
+        from src.engine.systems import inception, ledger_path, membership_for
+        from src.loaders import app_pack, nse_calendar
+        began = inception(self.system)
+        lack = "the lists of its members" if membership_for(self.system) is None else None
+        if not self.ledger.get("months") and self.as_of > began.end_time + FROZEN:
+            lack = ledger_path(self.system).name
+        for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
+            lack = lack or (None if here else path.name)
+        if not lack and without_nse():
+            lack = "NSE's closes, or the splits and dividends beside them, for its worked-out months"
+        if lack:
+            logger.warning("New look: the shares and the record of the %s list are not told: %s not here.", self.system, lack)
+        return lack
 
     @cached_property
     def _book(self) -> tuple[pd.DataFrame, dict]:

@@ -13,11 +13,45 @@ from src.newlook.lib import changes, listed, past_prices, systems, version
 from src.newlook.lib.book_figures import iso, number
 
 MARKET = "nifty_total_market"
+FIRST = pd.Timestamp("2012-02-21")                            # of NSE's index file
+YEARS = 4                       # of trading days the pages look back at the most; the index began in October 2021
 LISTS = ("total_market", "nifty_1000", "smaller_companies")
 ORDER = ("total_market", "smaller_companies", "nifty_1000")      # whose place a share shows that stands in two of them
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "corporate_actions_log.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/MANIFEST.json",
          "reference/nse/isin_history.csv", "closes_beside.csv")
+
+
+# The indices our lists and their sizes stand beside, and their names in the files the site keeps of a few indices alone (benchmark_indices.csv). The closes are the same.
+ALONE = {"nifty_total_market": "nifty_total_market", "nifty_microcap_250": "microcap250", "nifty500_momentum_50": "nifty500_mom50", "nifty_50": "nifty50",
+         "nifty_midcap_150": "midcap150", "nifty_smallcap_250": "smallcap250"}
+
+
+def indices(day: pd.Timestamp):
+    """NSE's indices to `day` (the site's copy: src/ui/indices_data.py, `frames`). When its older part or its last weeks are not here, the closes of the
+    indices our lists stand beside come from the files the site keeps of those alone; what one of them costs for a profit is then not told, and no
+    other index has a close there."""
+    from dataclasses import replace
+
+    from src.loaders import benchmark_indices, benchmark_store, total_market
+    from src.newlook.lib.market_figures import SINCE
+    from src.ui.indices_data import frames
+    held = frames()
+    if held is not None:
+        held = held.until(day)
+        if len(held.close) and held.close.index[0] <= SINCE and held.close.index[-1] >= day:
+            return held
+    have = {k: benchmark_indices.series(v) for k, v in ALONE.items()} | {MARKET: total_market.total_market(), "nifty_500": benchmark_store.read().get("nifty500", pd.Series(dtype=float))}
+    have = pd.DataFrame({k: s.dropna() for k, s in have.items() if len(s)})
+    have = have[(have.index >= FIRST) & (have.index <= day)]
+    if held is None:
+        if have.empty:
+            raise ValueError("the index closes could not be read")
+        from src.engine.indices_page import Frames
+        held = Frames(*(pd.DataFrame(index=pd.DatetimeIndex([]), columns=have.columns, dtype=float) for _ in range(4)))
+    logger.warning("New look: NSE's index file holds %s; the closes of %s come from the files of those alone.", f"{iso(held.close.index[0])} to {iso(held.close.index[-1])}" if len(held.close) else "no day", ", ".join(have.columns))
+    short = not len(held.close) or held.close.index[0] > SINCE
+    return replace(held, close=held.close.combine_first(have), **({"pe": held.pe[:0]} if short else {}))
 
 
 @dataclass
@@ -88,7 +122,6 @@ def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes, ch
 def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, systems.System | None], pd.Timestamp, pd.DatetimeIndex, pd.Series]:
     """(the three lists, None for one that is not here or stands on another day; the day of the prices; the market's trading days to
     it; the market's index). `first`: only the Nifty Total Market's list."""
-    from src.ui.indices_data import frames
     lists = {k: None for k in LISTS} | systems.all_of(site, *(systems.FIRST if first else ()))
     tm = lists["total_market"]
     if tm is None:
@@ -97,15 +130,34 @@ def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, sys
     for k in [k for k, y in lists.items() if y is not None and y.as_of != day]:
         logger.warning("New look: the %s list has prices to %s, %s to %s; its shares stand without a place.", k, iso(lists[k].as_of), page, iso(day))
         lists[k] = None
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    index = held.until(day).close[MARKET].dropna()
-    sessions = index.index[index.index <= day]
-    if sessions[-1] != day:         # the index's file is a day behind the prices: the day is still a trading day
-        logger.warning("New look: the index closes end on %s, the prices on %s.", iso(sessions[-1]), iso(day))
-        sessions = sessions.append(pd.DatetimeIndex([day]))
-    return lists, day, sessions, index
+    index = indices(day).close[MARKET].dropna()
+    return lists, day, trading_days(index.index[index.index <= day], tm.prices.index, day), index
+
+
+def market_at(index: pd.Series, day: pd.Timestamp) -> float:
+    """The market's index at the close of `day`, or of the last trading day before it. NaN when its file ends sooner: the close it ends with is of
+    another day, and a change counted to it is not told beside a share's own."""
+    return float(index.asof(day)) if len(index) and index.index[-1] >= day else float("nan")
+
+
+def market_moved(index: pd.Series, day: pd.Timestamp, months) -> dict[int, float]:
+    """{months: the market's change over them to the close of `day`, %; NaN when its file ends sooner}."""
+    return {m: float(market_at(index, day) / index.asof(day - pd.DateOffset(months=m)) - 1) * 100 if len(index) else float("nan") for m in months}
+
+
+def trading_days(held: pd.DatetimeIndex, prices: pd.DatetimeIndex, day: pd.Timestamp) -> pd.DatetimeIndex:
+    """The market's trading days to `day`: those of the index's file (`held`); where it ends before the prices do, the days of the prices; where its
+    older part is not here, the days of the site's long file of the Nifty 50."""
+    from src.loaders import benchmark_store
+    if not len(held) or held[-1] != day:
+        logger.warning("New look: the index closes end on %s, the prices on %s.", iso(held[-1]) if len(held) else "no day", iso(day))
+        late = prices[(prices <= day) & (prices > held[-1])] if len(held) else prices[prices <= day]
+        held = held.append(late).union(pd.DatetimeIndex([day]))
+    if held[0] > day - pd.DateOffset(years=YEARS):
+        logger.warning("New look: the index closes begin on %s; the trading days before it are those of the Nifty 50.", iso(held[0]))
+        long = benchmark_store.read().index
+        held = long[long < held[0]].union(held)
+    return held
 
 
 def read(site: Any, page: str, first: bool = False) -> Everybody:

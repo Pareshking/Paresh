@@ -12,6 +12,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from src.core.logger import logger
 from src.engine.dashboard_insights import first_fill, month_end_before
 from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
@@ -172,12 +173,17 @@ def costs(y: System) -> dict[pd.Timestamp, float]:
     return out
 
 
-def brought(y: System, px: pd.DataFrame, a: pd.Timestamp, b: pd.Timestamp) -> tuple[pd.DataFrame, float]:
+def brought(y: System, px: pd.DataFrame, a: pd.Timestamp, b: pd.Timestamp) -> tuple[pd.DataFrame, float] | None:
     """(points each share had added by each close from a to b, of the list's value at a; what the trades took in all). Before costs: a
-    share's points are its part of the money at the list's purchase times its move since, on the value the list had grown to by then."""
+    share's points are its part of the money at the list's purchase times its move since, on the value the list had grown to by then. None when one of
+    its shares has no price here (the file of those that left the market's 750 is missing): what the others brought hangs on all of them."""
     held = bf.periods(y)
     before = [h for h in held if h[0] <= a]
     spans = [h for h in held if a < h[0] <= b]
+    lack = sorted({s for _, w in before[-1:] + spans for s in w.index if s not in px.columns})
+    if lack:
+        logger.warning("New look: no price of %s (former_member_prices.parquet): what each share brought from %s to %s is not told.", ", ".join(lack), iso(a), iso(b))
+        return None
     if before:
         day, w = before[-1]
         w = w * (1 + bf._moves(px, w.index, day, a))

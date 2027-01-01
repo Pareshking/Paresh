@@ -24,6 +24,8 @@ STEP, STEP_BOOK, JUMP = .10, .03, .25           # a profit that moves this much 
 
 def plain_name(n: str) -> str:
     """NSE's name of an index as a reader would write it: 'NIFTY500 Value 50' -> 'Nifty 500 Value 50', 'Nifty IT' -> 'IT'."""
+    if re.fullmatch(r"nifty\d*(_[a-z0-9]+)+", n):          # the site's own key, where the list of names is not here
+        n = " ".join(w.upper() if w in ("it", "psu", "nbfc", "fmcg") else w.capitalize() for w in n.removesuffix("_index").split("_"))
     n = n.replace("NIFTY", "Nifty").replace("Nifty India Corporate Group Index - ", "").replace("Low-Volatility", "Low Volatility").replace(" & ", " and ")
     n = re.sub(r"\bEMERGE\b", "Emerge", n).replace("Equal-Cap Weighted", "Equal Parts")
     for a in ("50", "100", "200", "500", "1000"):

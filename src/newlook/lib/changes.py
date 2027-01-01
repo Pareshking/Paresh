@@ -6,17 +6,25 @@ A code that changed since stands under today's.
 """
 from __future__ import annotations
 
+import json
+import math
 from fractions import Fraction
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+from src.core.logger import logger
+
+ROOT = Path(__file__).resolve().parents[3]
+LOG = Path("data") / "corporate_actions_log.json"
 TAKEN = {"applied", "date swapped", "small, applied", "rights", "demerger", "large dividend"}      # taken out of our prices
 BESIDE = {"not in the money", "no move"}                                                          # announced, and the price hardly moved by it
 FIRST = ("consolidation", "split", "bonus", "demerger", "scheme", "rights", "dividend")           # which one names a day with two
 COLS = ["code", "date", "kind", "factor", "printed", "ours", "before", "after", "status"]
 PARTS = {("VEDL", "2026-04-30"): "four parts split off"}      # a split-off of more than one company; every other is one
 OLD_NOTICE = pd.Timedelta(days=6)       # the exchange can date one action twice, some days apart
+LATE = pd.Timedelta(days=5)             # the nightly check names the changes of the days to come too: one a few days old still knows this one
 
 
 def words(kind: str, factor: float | None, code: str = "", day=None) -> str:
@@ -55,6 +63,84 @@ def listed() -> bool:
         return len(pd.read_parquet(nse_prices.DIR / "actions.parquet", columns=["symbol"])) > 0
     except (OSError, ValueError):
         return False
+
+
+def checked(day: pd.Timestamp, root: Path = ROOT) -> pd.Timestamp | None:
+    """The day to which the nightly check of announced changes stands for everything: `day` itself while it is of these days, its own day when it is older, None
+    when its file is not here."""
+    from src.engine.action_checks import load_announced
+    held = load_announced(root / LOG)
+    on = pd.to_datetime(held.get("checked"), errors="coerce")
+    return None if not held else day if pd.isna(on) or (on := on.tz_localize(None).normalize()) >= day - LATE else on
+
+
+def exchange_list(root: Path = ROOT) -> tuple[list[dict], pd.Timestamp | None]:
+    """(the changes of NSE's own list of the last weeks and the days to come, as rows of the nightly check that were not checked; the day the list was
+    fetched). [] and None when it is not here. It stands in where the check is missing: the terms are the exchange's, whether our closes took them is open."""
+    from src.engine.action_checks import KINDS
+    from src.loaders.nse_bundle import classify_purpose
+    nse, by = root / "data" / "reference" / "nse", {}
+    try:
+        on = pd.Timestamp(json.loads((nse / "MANIFEST.json").read_text(encoding="utf-8"))["fetched_at_utc"]).tz_localize(None).normalize()
+        for r in json.loads((nse / "corporate_actions_recent.json").read_text(encoding="utf-8")):
+            what, d = classify_purpose(str(r.get("subject") or "")), pd.to_datetime(r.get("exDate"), format="%d-%b-%Y", errors="coerce")
+            if what["kind"] in KINDS and pd.notna(d):
+                by.setdefault((str(r.get("symbol") or "").strip().upper(), f"{d:%Y-%m-%d}"), {})[what["kind"]] = what["price_factor"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return [], None
+    return [{"symbol": s, "ex_date": d, "kinds": sorted(k), "factor": None if any(f != f for f in k.values()) else round(math.prod(k.values()), 6), "status": "waiting", "by": "exchange"}
+            for (s, d), k in by.items()], on if by else None
+
+
+def rows_of(day: pd.Timestamp, root: Path = ROOT) -> list[dict]:
+    """The nightly check's rows; when it is missing or old, NSE's own list beside them, and a line in the log."""
+    from src.engine.action_checks import load_announced
+    rows, on = load_announced(root / LOG).get("rows", []), checked(day, root)
+    if on == day:
+        return rows
+    more, listed_on = exchange_list(root)
+    logger.warning("New look: the nightly check of announced changes (corporate_actions_log.json) is %s: %s.", "not here" if on is None else f"of {on.date()}",
+                   "a split of the last days may be missing" if listed_on is None else f"the splits of the last days are those of NSE's list of {listed_on.date()}, not checked")
+    have = {(r["symbol"], r["ex_date"]) for r in more}
+    return more + [r for r in rows if (r["symbol"], r["ex_date"]) not in have]
+
+
+def checked_to(day: pd.Timestamp, root: Path = ROOT) -> pd.Timestamp | None:
+    """The day to which the changes are checked against the exchange's closes: `day` while the nightly check is here; else the day NSE's printed closes end
+    or the day of an old check, whichever is later, and None without either."""
+    on = checked(day, root)
+    if on == day:
+        return day
+    from src.loaders import nse_prices
+    path = nse_prices.closes_path()
+    try:
+        days = pd.read_parquet(path, columns=[]).index if path is not None and listed() else []
+    except (OSError, ValueError):
+        days = []
+    last = max((d for d in (on, pd.Timestamp(days[-1]) if len(days) else None) if d is not None), default=None)
+    return day if last is not None and last > day else last
+
+
+def known_to(day: pd.Timestamp, root: Path = ROOT) -> pd.Timestamp | None:
+    """The day to which every change is known, checked or not: `day` while the nightly check or NSE's own list is here. The pages say from when on a
+    change may be missing."""
+    last, on = checked_to(day, root), None
+    if last is None or last < day:
+        on = exchange_list(root)[1]
+    if on is None or last is not None and on < last:
+        return last
+    return day if on >= day - LATE else on
+
+
+def old_calendar(day: pd.Timestamp) -> str | None:
+    """The day the calendar of board meetings was asked for, when that is more than a few days before `day`: what was announced since is not in it. None
+    while it is of these days, and where its day is not known."""
+    from src.engine.results_calendar import fetched_on
+    on = fetched_on()
+    if on is None or on >= day - LATE:
+        return None
+    logger.warning("New look: the calendar of board meetings (results_calendar.csv) is of %s; the pages say so.", on.date())
+    return f"{on:%Y-%m-%d}"
 
 
 def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -100,19 +186,19 @@ def announced(rows: list[dict], after: pd.Timestamp, known: pd.DataFrame | None 
 
 def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(every change NSE's list and closes hold and the nightly check adds, those still to come too, newest first; NSE's printed closes)."""
-    from src.engine.action_checks import load_announced
     from src.loaders import nse_prices
     held = nse_prices.load()
     if held is not None:
         held["closes"] = held["closes"][:day]
     rows, raw = printed(held)
     end = raw.index[-1] if len(raw) else pd.Timestamp("2000-01-01")
-    more = announced(load_announced().get("rows", []), end, rows)
+    more = announced(rows_of(day), end, rows)
     if held is not None:        # announced for a day after our printed closes, and older than the nightly check looks back
         late = held["actions"]
         late = late[(late["kind"] != "dividend") & (pd.to_datetime(late["ex_date"]) > end)]
         known = {(c, d) for c, d in zip(more["code"], more["date"])}
-        new = [[s, pd.Timestamp(d), first([k]), None if f != f else f, None, None, None, None, "ok" if pd.Timestamp(d) <= day else "due"]
+        seen = "ok" if checked_to(day) == day else "waiting"
+        new = [[s, pd.Timestamp(d), first([k]), None if f != f else f, None, None, None, None, seen if pd.Timestamp(d) <= day else "due"]
                for s, d, k, f in late.drop_duplicates(["symbol", "ex_date", "kind"])[["symbol", "ex_date", "kind", "price_factor"]].itertuples(index=False)
                if not any(c == s and abs(pd.Timestamp(d) - x) <= OLD_NOTICE for c, x in known)]
         more = pd.concat([more, pd.DataFrame(new, columns=COLS)]) if new else more

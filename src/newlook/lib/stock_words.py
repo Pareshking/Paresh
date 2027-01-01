@@ -155,7 +155,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     kind = f.who["kind"]
     field = f" NSE files it under {escape(f.field)}." if f.field else ""
     was = f" Until {day(f.was[2], year=True)} its code was {escape(f.was[0])}" + (f" and its name {escape(f.was[1], quote=False)}" if f.was[1] else "") + "; its older prices and results are counted here." if f.was else ""
-    worth = f" The whole company costs <b>{rup(f.d['cap'])}{CR}.</b>" if f.d.get("cap") else ""
+    then = getattr(f, "worth_on", None)
+    worth = f" The whole company cost{'' if then else 's'} <b>{rup(f.d['cap'])}{CR}</b>{f' on {day(then)}' if then else ''}.".replace("</b>.", ".</b>") if f.d.get("cap") else ""
     if p is None:
         gone = kind == "gone"
         w["h1"] = f"{em}: <span>{'it is no longer listed on the NSE.' if gone else 'we have no price of it.'}</span>"
@@ -179,22 +180,29 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["band"] = f"<b>No price on {day(f.day)}.</b> Every price, change and line here is of {day(p['last'])} or before."
         w["asof"] = short_day(p["last"])
     w["intro"] = (field + was + worth + ordinary).strip()
-    top, c = p["top"], p["close"]
+    # `ever`, as the Screener has it: None, the highest close ever is certain; "2008-01", our closes of it begin then; "day", our records do not agree on it
+    ever, c = p.get("ever"), p["close"]
+    doubt = ever == "day"
+    top, name = (p["hi"], "one-year high") if doubt and p.get("hi") else (p["top"], "highest close")
+    life = f.whole_life and not ever
     dn = (1 - c / top[0]) * 100
     high = dn < .05
-    whole = f"Its highest close, {price(top[0])}, was "
+    whole = f"Its {name}, {price(top[0])}, was "
     per = {r[0]: r for r in f.d["per"] if r[2] is not None}
-    old = p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
+    old = not doubt and p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
     below = pc(dn, 1 if dn < 1 or dn > 99 else 0)
-    begin = f"; our prices begin in {month(p['from'])}" if not f.whole_life else ""
+    begin = f"; our prices begin in {month(p['from'])}" if not life and not doubt else ""
+    since_ = "" if doubt else " since it was listed" if life else f" since {month(ever)}" if ever else ""
+    unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else ""
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
-        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + (("It never closed higher" + (" since it was listed." if f.whole_life else ".")) if high else f"It stands {below} below its highest close.")
+        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ((f"It never closed higher{' in a year' if doubt else since_}.") if high else f"It stands {below} below its {name}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
-        w["h1a"] = ("At its highest since it was listed." if f.whole_life else "At its highest close.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its highest close."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
+        w["s1"] = (w["s1"].strip() + unsure).strip() if doubt else w["s1"]
         up, without = f.pay["year"][1:3] if f.pay else (None, None)
         if up is not None and without is not None and up - without >= 2:
             w["s1"] = w["s1"].strip() + f" With {rup(f.pay['year'][0], 0 if float(f.pay['year'][0]).is_integer() else 2)} of dividends the year is about {sg(up, 1)}."
@@ -205,7 +213,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["k1"] = ("Level" if abs(ls) < .5 else ("Up " if ls > 0 else "Down ") + pc(ls)) + (" " + since if f.whole_life else f" since {month(p['from'])}")
         w["l1"] = f"On {day(p['from'], True)}, at {price(f.d['c0'])}." + (f" The market: {fine(f.d['mk'])} in the same time." if f.d["mk"] is not None else "")
         w["h1a"] = w["k1"] + (f" in {month(p['from'])}." if f.whole_life else ".")
-        w["s1"] = ("At its highest close." if high else whole + f"on {day(top[1])}.") + (f" The 200-day average begins after 160 sessions; it has {p['sessions']}." if p["sessions"] < 160 else "")
+        w["s1"] = (f"At its {name}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 sessions; it has {p['sessions']}." if p["sessions"] < 160 else "")
         m = f.d["per"][-1] if f.d["per"] else None
         w["h3"] = "" if m is None or m[2] is None else f"In {'a month' if m[0] == 1 else number(m[0]) + ' months'} it {moved(m[2])}" + (f", {beside(m[2], m[3], 'the market')}." if m[3] is not None else ".")
         w["s3"] = "The longer periods begin once it has traded so long." if m is not None and f.whole_life else ""
@@ -389,10 +397,12 @@ def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, s
             f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
 
 
-def _next_result(told, due, today) -> str:
+def _next_result(told, due, today, asked=None) -> str:
     """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed. `due` is None where the rules
-    named a day before the company was listed."""
-    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
+    named a day before the company was listed; `asked` is the day of a calendar of meetings that is not of these days, "" where there is none: then nobody knows what was announced."""
+    if not told and due is not None and asked == "" and pd.Timestamp(due) >= pd.Timestamp(today):
+        return f"by {day(due)}; the day is not here yet"
+    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced{f' by {day(asked)}' if asked else ''}" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
 def _no_quarters(w: dict, f: SimpleNamespace) -> None:
@@ -499,7 +509,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     if f.later:         # it has reported since; the hole is in our file, not with the company
         w["when"][0][1] = f"{day(f.later[1], f.later[1][:4] != f.day[:4])}, the quarter to {month(f.later[0])}; we do not have its figures"
     if f.who["kind"] != "gone":
-        w["when"].append(["Next result", _next_result(nxt, f.due, f.day)])
+        w["when"].append(["Next result", _next_result(nxt, f.due, f.day, getattr(f, "asked", None))])
     for at, what in f.ahead:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
@@ -915,6 +925,8 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
         w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
+        if getattr(f, "no_limits", False):          # a share at its lowest allowed price cannot be sold, whatever a usual day brings
+            w["s12"] += f" <b>Not here yet:</b> whether it closed at its lowest allowed price on {day(f.day)}, where nobody can be sure to sell."
     if f.stuck:
         v, u = f.stuck["traded"], f.stuck["usual"]
         w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")
@@ -934,4 +946,5 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} sessions" if since else "A close on every session of twelve months" if not miss else "Twelve months") + (f"; {miss} session{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
-        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for")
+        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
+        (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

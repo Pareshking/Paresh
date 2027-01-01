@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.core.logger import logger
 from src.engine import metrics
 from src.loaders import share_counts
 from src.newlook.lib import price_to_profit, profits
@@ -28,6 +29,21 @@ PLAIN = {price_to_profit.OUTSIDE: "outside owners hold a part of it, and its res
          price_to_profit.WHOSE_ONCE: "outside owners hold a part of it, and its results do not say who bore its one-offs",
          price_to_profit.ODD_TAX: "an odd tax or a one-off, and its results do not say which", price_to_profit.MANY: "many new shares came within the year",
          "hardly any profit is left": "hardly any profit is left", "hardly any profit or loss": "hardly any profit is left"}
+
+
+def worth_on(day: pd.Timestamp) -> dict[str, str] | None:
+    """{share: the day its company's value is of}, of those that are not of `day` itself, "" for the newest of all; None when the night's file of values is not
+    here: the values are then those of the last list, of no day we could name."""
+    from src.newlook.lib import version
+    try:
+        on = pd.read_csv(version.held("nse_market_caps.csv"), usecols=["Symbol", "AsOf"], dtype=str).dropna().drop_duplicates("Symbol").set_index("Symbol")["AsOf"].str[:10]
+        newest = on.max() if len(on) else None
+    except (OSError, ValueError) as exc:
+        newest = None
+        logger.warning("New look: nse_market_caps.csv could not be read (%s): the companies' values are those of the last list.", type(exc).__name__)
+    if newest is None:
+        return None
+    return {**on[on < iso(day)].to_dict(), **({"": newest} if newest < iso(day) else {})}
 
 
 def num(v, digits: int = 1) -> float | int | None:
@@ -136,8 +152,12 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     q = q.join(profits.counted(q))
     q["net"] = q["f_net"].fillna(q["net_profit"]) if "f_net" in q else q["net_profit"]
     q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
-    was = profits.year_before(end)
-    ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
+    if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
+        end = was = pd.NaT
+        ends = []
+    else:
+        was = profits.year_before(end)
+        ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
     by = {s: g.drop_duplicates("quarter_end", keep="last").set_index("quarter_end") for s, g in q.groupby("symbol")}
     times = price_to_profit.table(symbols, inputs)
     apart = price_to_profit.growth_a_share(symbols, inputs)
@@ -153,19 +173,19 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         growth = None if small else _grew(x1, x0)
         b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
              "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
-             "profit_why": None if growth is not None else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago" if x0 <= 0 else "too small"}
+             "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago" if x0 <= 0 else "too small"}
         # the profit as filed, where it tells the other way round
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
             b["np1"], b["np0"] = shown(n1), shown(n0)
         b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end, small)
         b |= _kept_of_sales(g, ends, s in finance)
-        v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, 12)]
-        b["q8"] = None if any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
+        v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, len(ends))]
+        b["q8"] = None if not v or any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
         b["other_was"] = KIND.get(what_it_was(g, ends[-4:])) if (b["other"] or 0) >= TELL else None
         four = [at("net_profit", d) for d in ends[-4:]]
-        b["one_quarter"] = bool(None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
+        b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
     return out
 

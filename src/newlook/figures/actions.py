@@ -16,7 +16,7 @@ from src.core.logger import logger
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
+from src.newlook.lib import changes, limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
@@ -186,7 +186,7 @@ def one_list(y: System, index: pd.Series) -> dict:
             "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
-            "reach": p.events_note, "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
+            "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
             "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "last": last, "since": moved,
             "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
 
@@ -205,8 +205,7 @@ def everyone(y: System, full) -> list[list]:
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
     from src.loaders import price_limits
-    from src.newlook.lib import systems
-    from src.ui.indices_data import frames
+    from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
     tm = read["total_market"]
@@ -215,15 +214,15 @@ def make(site: Any) -> dict:
         raise ValueError("no list could be read")
     lead = tm or there[0]
     day = lead.as_of
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    closes = held.until(day).close
+    closes = everybody.indices(day).close
     lists: dict[str, dict | None] = {}
     limits = price_limits.AtLimit(day)
     for k, y in read.items():
         if y is None or y.as_of != day:
             logger.warning("Actions: the list %s is left out (%s).", k, "not read" if y is None else f"prices to {iso(y.as_of)}")
+            lists[k] = None
+            continue
+        if getattr(y, "unread", None):
             lists[k] = None
             continue
         try:
@@ -240,7 +239,7 @@ def make(site: Any) -> dict:
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
-    if all(v is None for v in lists.values()):
+    if all(v is None for v in lists.values()) and not any(getattr(y, "unread", None) for y in there):
         raise ValueError("no list could be planned")
     ranked = pd.concat([y.ranking for y in there]).drop_duplicates("Symbol")
     book, known = listed.Listed(ranked.set_index("Symbol")["Company Name"], day), {}

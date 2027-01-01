@@ -76,7 +76,7 @@ def place_with(prices: pd.DataFrame, codes: list[str], right: pd.DataFrame, day:
 
 
 def steps_taken_out(events: list[dict], exchange: pd.DataFrame, now: dict[str, str]) -> list[list]:
-    """[day, code, move in %, 1 for what looked like a split or free shares, 1 when the move still stands in the long file (it was real)],
+    """[day, code, move in %, 1 for what looked like a split or free shares, 1 when the move still stands in the long file (it was real), None without that file],
     newest first; one step under two codes is one. `now`: {a code of then: today's}."""
     seen, out = set(), []
     for e in sorted(events, key=lambda e: e["date"], reverse=True):
@@ -87,7 +87,7 @@ def steps_taken_out(events: list[dict], exchange: pd.DataFrame, now: dict[str, s
         p = next((exchange[c].dropna() for c in (s, e["symbol"]) if c in exchange.columns), pd.Series(dtype=float))
         d = pd.Timestamp(e["date"])
         real = d in p.index and len(p[:d]) > 1 and abs(float(p[d] / p[:d].iloc[-2] - 1) - e["move"]) < .005
-        out.append([e["date"], s, number(e["move"] * 100), int(e.get("kind") == "split/bonus"), int(real)])
+        out.append([e["date"], s, number(e["move"] * 100), int(e.get("kind") == "split/bonus"), int(real) if len(exchange) else None])
     return out
 
 

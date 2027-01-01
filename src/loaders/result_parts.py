@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.core.logger import logger
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_result_parts.csv"
 LINES = {       # ours: the filing's names, the first that is there
@@ -107,15 +108,23 @@ def agree(quarters: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
 
 
 def read(path: Path = FILE) -> pd.DataFrame | None:
-    """The file without its empty rows; None when it is not there."""
-    return pd.read_csv(path, parse_dates=["quarter_end"]).dropna(subset=["sales", "net", "pbt"]) if path.exists() else None
+    """The file without its empty rows; None when it is not there or holds nothing: then the one profit rule counts on our own file alone."""
+    if not path.exists():
+        return None
+    try:
+        rows = pd.read_csv(path, parse_dates=["quarter_end"]).dropna(subset=["sales", "net", "pbt"])
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("The parts of the filed profits (%s) could not be read: %s.", path.name, type(exc).__name__)
+        return None
+    return None if rows.empty else rows
 
 
 def known(symbols, end: pd.Timestamp, path: Path = FILE) -> tuple[int, int]:
     """(Of how many of these companies the filing of the quarter has been read, one without these lines, an insurer's, too; how many of them file with
     NSE at all). The rest do so with BSE alone (Abbott India, MCX, Timex: NSE only permits their trading) or, as property trusts, on another form."""
-    if not path.exists():
+    try:
+        f = pd.read_csv(path, usecols=["symbol", "quarter_end"], parse_dates=["quarter_end"])
+    except (OSError, ValueError):       # not here, or nothing in it
         return 0, len(set(symbols))
-    f = pd.read_csv(path, usecols=["symbol", "quarter_end"], parse_dates=["quarter_end"])
     of = set(symbols) & set(f["symbol"])
     return len(of & set(f.loc[f["quarter_end"] == end, "symbol"])), len(of)
