@@ -191,3 +191,57 @@ def test_the_small_words():
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]]), "return[SPAN_()]") == ["three quarters"]
     t = [[f"2026-12-{d:02d}", 1.2] for d in range(1, 29)]
     assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit"
+
+
+# ── 15. words over words ──────────────────────────────────────────────────────
+
+LETTERS = {"": 14, "n": 14, "nm": 15, "v": 16, "inv": 16, "hd": 16, "bg": 24, "bg inv": 24, "huge": 46}
+
+
+def _boxes(got: dict) -> list[tuple[str, float, float, float, float]]:
+    """(word, left, right, top, foot) of each word, by the site's letters: a letter is .42 of its size wide, a figure .58."""
+    out = []
+    for t in got["texts"]:
+        size = LETTERS[t["class"]]
+        w = sum((.23 if c in " .,\u00a0" else .58 if c.isdigit() else .42) for c in t["t"]) * size * (.86 if size > 16 else 1)
+        x = t["x"] - {"start": 0, "middle": w / 2, "end": w}[t["text-anchor"]]
+        out.append((t["t"], x, x + w, t["y"] - size * .68, t["y"]))
+    return out
+
+
+def _apart(got: dict) -> None:
+    b = _boxes(got)
+    for i, (t, x0, x1, y0, y1) in enumerate(b):
+        assert x0 >= -1 and x1 <= got["w"] + 1, (t, x0, x1)
+        for u, a0, a1, b0, b1 in b[i + 1:]:
+            assert min(x1, a1) - max(x0, a0) <= 1 or min(y1, b1) - max(y0, b0) <= 1, (t, u)
+
+
+@pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16), (320, 16)])
+@pytest.mark.parametrize("a", [
+    {"p": [1660.6, 1958.4], "e": [32.1, 32.9], "t": [52, 60]},          # AEGISLOG: both grew, the older price lay on the newer one
+    {"p": [249.35, 260.1], "e": [3.1, 3.3], "t": [80, 79]},             # AEGISVOPAK: the same times
+    {"p": [2266, 1984], "e": [80, 74], "t": [28, 27]},                  # COROMANDEL: a little less of both
+    {"p": [500, 900], "e": [20, 18], "t": [25, 50]},                    # paid twice as much for a smaller profit
+    {"p": [90, 900], "e": [10, 11], "t": [9, 82]}, {"p": [900, 90], "e": [10, 11], "t": [90, 8]}, {"p": [900, 90], "e": [100, 9], "t": [9, 10]}])
+def test_two_prices_stand_apart_and_on_their_own_ground(a, w, g):
+    f = share([quarter(ENDS[-1], 2.0)], times=[["2026-12-31", 20]]) | {"PAID": {"AAA": a | {"when": "a year", "ago": "a year ago", "g": [1, 1, 1]}}}
+    got = page(f, f"area();return seen('c-area',{w},{g})")
+    _apart(got)
+    dark = next(b for b in got["bars"] if b["class"] == "now")
+    for (t, x0, x1, y0, y1), c in zip(_boxes(got), got["texts"]):
+        inside = x0 >= dark["x"] and x1 <= dark["x"] + dark["w"] + 1 and y0 >= dark["y"] and y1 <= dark["y"] + dark["h"]
+        if "inv" in c["class"]:
+            assert inside, t
+        else:
+            assert min(x1, dark["x"] + dark["w"]) - max(x0, dark["x"]) <= 1 or min(y1, dark["y"] + dark["h"]) - max(y0, dark["y"]) <= 1, t
+
+
+@pytest.mark.parametrize("w", [1280, 390, 320])
+@pytest.mark.parametrize(("parts", "oi"), [([28, 6, 16, 50], 4), ([22, 3, 19, 56], 12), ([12, 1, 20, 67], 0), ([84, 12, 1, 3], 0), ([71.1, 21, 2.7, 5.2], 322), ([62, 21, 5, 12], 2)])
+def test_the_names_of_the_hundred_rupees_stand_side_by_side(w, parts, oi):
+    """ANTELOPUS, GANESHHOU: small running costs, and their long name lay on the next one. VERANDA: other income of three times its sales."""
+    got = page(share([quarter(ENDS[-1], 2.0)]) | {"HUNDRED": {"AAA": [parts, oi, 353]}}, f"hundred();return seen('c-hundred',{w})")
+    _apart(got)
+    assert all(b["x"] >= -1 and b["x"] + b["w"] <= w + 1 for b in got["bars"]) and min(b["w"] for b in got["bars"] if b["class"] != "hat") > 2
+    assert {t["t"] for t in got["texts"]} >= {f"\u20b9{round(v)}" for v in parts[1:]}
