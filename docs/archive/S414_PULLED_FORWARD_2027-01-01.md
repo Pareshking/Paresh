@@ -29,7 +29,11 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 14 | S227, the sector switch, the holes in NSE's closes, `momentum_health`, recovery audit (A3) | 4 Jan | L, A | [ ] |
 | 15 | One table of questions for the user, each with a recommendation: row 9; S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares (the Data page's row for the Nifty 1000's momentum file: yes, 1 Jan, 20:20, S416) | 7 Jan | A, B | [ ] |
 
-## 3. Once the pages are on for everybody and clean: one pull request a group, Saturday night or Sunday
+## 3. Before the final merge (user, 1 January, 20:28 IST: "wherever is pending and can be preponed must be done before final merge")
+
+Until that evening these waited until the pages were on for everybody. Now they go in first, one pull request a group, each with its own full test and its own way back; the audit's mends (S415) are the last merge,
+and then the user is told and tries desktop and phone. The audit itself runs on a copy that stands still, so nothing here disturbs it; what a group changes on a new page is looked at again with the mends.
+First 1 (pages: rows 16 and 21, S411), then 2 (night jobs: row 16, S413 off), both before the evening's 22:30 IST; then 3 (rows 17 and 18); then 4 (row 19).
 
 | | What | Was | Who | Done |
 |---|---|---|---|---|
@@ -50,3 +54,4 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | The pages read on real evenings (S367), the first normal night | 4 to 6 January | They need trading days; 1 January is the first of them |
 | Prices on time by the outside clock (S252), GitHub minutes (F10) | 8 and 15 January | Counts of days |
 | The live ranks, the record or the books changed (S402, S390) | after the user's yes | Old and new figures first |
+| New versions of Streamlit and numpy (#915, part of row 19) | after three days live and clean | Every browser test of the new pages ran on the versions of today; a new one could break all twelve at once and gives a reader nothing |
