@@ -1,0 +1,13 @@
+import pandas as pd,numpy as np
+f=lambda k:(lambda k:0 if 'rank' in k else 2 if {'average','high'}<=k else 1 if 'high' in k else 3 if 'average' in k else 4)(set(k))
+rng=np.random.default_rng(1)
+for n in('r500','r750'):
+    s=pd.read_pickle(n+'.pkl.sales');s['w']=s.rules.map(f);print(n,len(s),s.sold_3M.isna().sum())
+    for lab,m in(('all',s.sold>'1990'),('early',s.sold<'2010'),('late',s.sold>='2010')):
+        x=s[m]
+        if not len(x) or (n=='r750' and lab!='all'):continue
+        for w in [-1,0,1,2,3,4]:
+            y=x if w<0 else x[x.w==w];o=[]
+            for k in('1M','2M','3M'):
+                z=y[y['sold_'+k].notna()];e=z['sold_'+k]-z['index_'+k];g=e.groupby(z.sold.dt.to_period('M')).mean();o.append('%5.1f %5.1f %5.1f med %5.1f beat%3.0f t%4.1f'%(100*z['sold_'+k].mean(),100*z['new_'+k].mean(),100*z['index_'+k].mean(),100*z['sold_'+k].median(),100*(e>0).mean(),g.mean()/g.std()*len(g)**.5))
+            print(lab,w,len(y),' | '.join(o))

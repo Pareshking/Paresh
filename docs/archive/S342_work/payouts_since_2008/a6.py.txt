@@ -1,0 +1,47 @@
+import pandas as pd,numpy as np,re,json,sys
+sys.path.insert(0,'/home/user/Paresh')
+from src.loaders.nse_bundle import dividend_amount,classify_purpose
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+G=pd.read_pickle(O+'G.pkl');X=pd.read_pickle(O+'X.pkl');T=pd.read_pickle(O+'T.pkl')
+g=G[(G.y>=.0995)&(G.fL.sub(1).abs()>.003)].copy();g['exp']=g.move/(g.move+g.y);g['d']=g.fL/g.exp-1
+print('applied, factor against C/(C+D):');print(g[g.d.abs()>.002][['c','sd','y','fL','exp','d','txt']].to_string())
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype(float);R=pd.read_pickle(S+'audit_live/rawp.pkl').astype(float)[L.columns];BC=pd.read_pickle(S+'audit_live/bsec.pkl').astype(float)[L.columns]
+for x in(L,R,BC): x.index=pd.DatetimeIndex(x.index).astype('datetime64[ns]')
+fill=L.notna()&R.isna(); print('cells without NSE close',int(fill.values.sum()),'of them BSE close known',int((fill&BC.notna()).values.sum()))
+R2=R.where(~fill,BC)
+r=[]
+for t in X[(X.amt>0)][['c','ex','amt','text','src','how']].drop_duplicates().itertuples():
+    s=R2[t.c].dropna(); i=s.index.searchsorted(t.ex)
+    if i==0 or i>=len(s): 
+        if len(s) and i>0: r.append((t.c,t.ex,t.amt,s.iloc[-1],t.amt/s.iloc[-1],None,s.index[-1],t.text,t.src,t.how))
+        continue
+    r.append((t.c,t.ex,t.amt,s.iloc[i-1],t.amt/s.iloc[i-1],s.iloc[i],s.index[i-1],t.text,t.src,t.how))
+r=pd.DataFrame(r,columns='c ex amt prev y close pd text src how'.split());r['gap']=(r.ex-r.pd).dt.days
+k=set(zip(G[G.y>=.085].c,G[G.y>=.085].ex))
+new=r[(r.y>=.085)&~pd.Series(list(zip(r.c,r.ex)),index=r.index).isin(k)];print('new with BSE closes or after the last session');print(new.to_string())
+print('events >=8.5% with a gap before',r[(r.y>=.085)&(r.gap>6)].to_string())
+D=pd.read_pickle(O+'nse_all.pkl');m=pd.read_pickle(O+'sym2col.pkl')
+i7={}
+q=D[(D.src=='NSE list')&D.symbol.isin(m)]
+e=pd.read_csv('/home/user/Paresh/data/reference/nse/isin_history.csv')
+for a in (q[['symbol','isin']].drop_duplicates(),e[e['symbol'].isin(m)][['symbol','isin']]):
+    for s,i in a.itertuples(index=False):
+        if isinstance(i,str) and len(i)==12: i7.setdefault(i[:9],set()).update(m[s])
+u=D[(D.src=='NSE list')&~D.symbol.isin(m)&D.series.isin(['EQ'])].copy();u['k']=u['isin'].fillna('').str[:9];u=u[u.k.isin(i7)];u['cols']=u.k.map(lambda z:sorted(i7[z]))
+print('NSE list rows under a symbol we do not know, company ours by ISIN:',len(u));print(u.groupby('symbol').agg(n=('ex','size'),a=('ex','min'),b=('ex','max'),c=('cols','first')).to_string())
+u['amt']=u.text.map(dividend_amount)
+rr=[]
+for t in u[u.amt>0].itertuples():
+    for c in t.cols:
+        s=R2[c].dropna();i=s.index.searchsorted(t.ex)
+        if 0<i<len(s): rr.append((c,t.symbol,t.ex,t.amt,s.iloc[i-1],t.amt/s.iloc[i-1],t.text))
+print(pd.DataFrame(rr).sort_values(5,ascending=False).head(8).to_string() if rr else '')
+B=pd.read_pickle(S+'bse/ca.pkl');mp=pd.read_pickle(O+'bsemap2.pkl');c2={}
+for c,v in mp.items():
+    for x in v:c2.setdefault(int(x),[]).append(c)
+B['code']=B.scrip_code.astype(int)
+print('extra five codes',B[B.code.isin([500226,532991,532887,531522,506146])&B.Purpose.str.contains('Divid')][['long_name','d','Purpose']].to_string())
+z=B[B.code.isin(c2)&(B.d>='2008')&B.Purpose.str.contains('Reduction|Preference|Debenture|Return',case=False)];
+for t in z.itertuples():
+    c=c2[t.code][0];s=R2[c].dropna();i=s.index.searchsorted(t.d)
+    print(c,t.d.date(),t.Purpose, (s.iloc[i-1],s.iloc[i],round(s.iloc[i]/s.iloc[i-1],3),str(s.index[i-1].date()),str(s.index[i].date())) if 0<i<len(s) else 'no price around')

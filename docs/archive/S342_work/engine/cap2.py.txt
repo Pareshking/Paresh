@@ -1,0 +1,17 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343')
+from h import *
+from src.loaders import backtest_sizes as bs
+from src.engine.membership import members_on
+i=inputs('nifty_500','1999-07');r=bs.actual_ratio(i['px']);c=bs.market_caps(i['px'],r)
+cn=pd.read_csv('nse_index_rebuild/shares/counts.csv');have=set(cn.ticker)
+from collections import Counter
+for y in ('2003-06-27','2013-06-27'):
+    k=i['px'].index.searchsorted(pd.Timestamp(y));m=[x for x in members_on(i['m'],i['px'].index[k].date(),canonical=True)]
+    b=[x for x in m if x in i['px'] and np.isnan(c.iloc[k][x])];print(y,len(b),'no ticker',[x for x in b if x not in have][:60],'has ticker',[x for x in b if x in have][:20])
+n=pd.read_csv('data/nse_market_caps.csv').set_index('Symbol').MarketCap/1e7
+q=pd.read_pickle('/tmp/claude-0/s/193589310734/scratchpad/s343/caps_tm.pkl').iloc[-1]
+z=(q/n).dropna();print('against NSE file',len(z),'within 1%%: %.1f%%'%(100*((z-1).abs()<.01).mean()),z[(z-1).abs()>.01].round(3).to_dict())
+W=Counter()
+for k in [k for k in rc.signal_positions(i['px'].index,0,rc.THROUGHOUT) if i['px'].index[k]>=pd.Timestamp('1999-06-25') and i['px'].index[k].year<2010]:
+    m=[x for x in members_on(i['m'],i['px'].index[k].date(),canonical=True) if x in i['px'] and pd.notna(i['px'].iloc[k][x]) and np.isnan(c.iloc[k][x])];W.update(m)
+print(W.most_common(25));print({x:(cn[cn.ticker==x]['from'].min(),i['px'][x].first_valid_index()) for x,_ in W.most_common(8)})

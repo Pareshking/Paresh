@@ -1,0 +1,22 @@
+import pandas as pd,numpy as np,re,json
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+D=pd.read_pickle(S+'bse/ca.pkl');D=D[D.Purpose.str.contains('ividend',na=False)]
+D['amt']=pd.to_numeric(D.Purpose.str.extract(r'Rs?\.?\s*-?\s*([\d.]+)\s*$')[0],errors='coerce')
+print('dividend rows',len(D),'no amount',D.amt.isna().sum(),'zero',(D.amt==0).sum());print(D.groupby(D.d.dt.year).amt.agg(['size','count']).T.to_string())
+D=D[D.amt>0].drop_duplicates(['scrip_code','d','Purpose'])
+g=D.groupby(['scrip_code','d']).agg(amt=('amt','sum'),n=('amt','size'),what=('Purpose',lambda s:' + '.join(s)),name=('short_name','first')).reset_index()
+m={int(c):k for k,h in json.load(open(S+'bse/map.json')) for c in h}
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','date','close','factor'])
+e=g[g.d<'2010-01-01'].copy();e['co']=e.scrip_code.astype(int).map(m);print('pre-2010 dividend dates',len(e),'of our companies',e.co.notna().sum())
+R=[];G={k:v.sort_values('date') for k,v in P.groupby('company')}
+for r in e.dropna(subset=['co']).itertuples():
+    v=G.get(r.co)
+    if v is None: continue
+    i=int(np.searchsorted(v.date.values,np.datetime64(r.d)))
+    if i<1 or i>=len(v): continue
+    pc=v.close.values[i-1];f=v.factor.values;st=f[i-1]/f[i] if f[i] else 1
+    R.append((r.co,r.d.date(),r.amt,r.n,pc,r.amt/pc,(v.date.values[i]-np.datetime64(r.d)).astype('timedelta64[D]').astype(int),v.close.values[i]/pc,st,r.what[:90]))
+O=pd.DataFrame(R,columns='co ex amt n prev y wait move step what'.split());O.to_pickle(S+'s342/bse_pre2010.pkl')
+O['yr']=pd.to_datetime(O.ex).dt.year;b=O[O.y>=.1]
+print(pd.DataFrame({'priced':O.groupby('yr').size(),'10%+':b.groupby('yr').size(),'taken out':b[(b.step-1).abs()>.02].groupby('yr').size(),'9-11%':O[O.y.between(.09,.11)].groupby('yr').size()}).fillna(0).astype(int).T.to_string())
+pd.set_option('display.width',240);print(b[(b.step-1).abs()<=.02].to_string())

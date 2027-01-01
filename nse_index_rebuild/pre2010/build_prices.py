@@ -30,6 +30,7 @@ The run ends with what is still a move of a fifth or more in a day and is not in
 from __future__ import annotations
 
 import csv
+import re
 import sys
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
@@ -99,10 +100,21 @@ def stray_prints(rows: pd.DataFrame, times: float = 2.0, thin: int = 2000) -> pd
     return far & (rows["volume"] <= thin)
 
 
+# SEBI moved shares to rolling settlement in stages, on 2 Jul and 31 Dec 2001. Between them 385 of these companies traded in two lines on
+# NSE, EQ and BE, and BE was the busier on 80% of the days (NSE, "Legend of series": each changed its meaning on 2 Jul 2001).
+TWO_LINES = (pd.Timestamp("2001-07-02"), pd.Timestamp("2001-12-28"))
+
+
 def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
-    """One row per company and session: of its lines that day, the one with the most shares traded."""
+    """One row per company and session: of its lines that day, the one with the most shares traded; BE when it traded in TWO_LINES.
+
+    Taking the busier each day changed lines 9,302 times in those six months, and the two differ by over 5% on one day in seven.
+    BE first changes 2,986 times and is nearer to BSE's close: 1.49% off in the middle against 1.53%, over 5% off on 16.7% of days
+    against 17.2%. EQ first is further (1.83%). Chosen on that, not on a backtest (S342)."""
     rows = rows.assign(company=rows["symbol"].map(key)).dropna(subset=["company"])
-    rows = rows[rows["close"] > 0].sort_values(["company", "date", "volume"], kind="stable")
+    rows = rows[rows["close"] > 0]
+    rows = rows.assign(_main=rows["date"].between(*TWO_LINES) & rows["series"].eq("BE")).sort_values(["company", "date", "_main", "volume"], kind="stable")
+    rows = rows.drop(columns="_main")
     rows = rows.drop_duplicates(["company", "date"], keep="last").reset_index(drop=True)
     printed = rows.columns.intersection(["open", "high", "low"])
     rows[printed] = rows[printed].where(rows[printed] > 0)
@@ -135,6 +147,32 @@ def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> 
             for when, move in locked_moves(own, a.date):
                 prices.loc[mine & (prices["date"] < when), "factor"] *= move
     return prices.assign(adj_close=prices["close"] * prices["factor"])
+
+
+MORE_OR_FEWER = re.compile(r"bonus|split|\bspl\b|consolidation|capital reduc", re.I)      # the holder's shares changed in number
+SOMETHING_ELSE = re.compile(r"dividend|rights|demerger|debenture|dvr|non-voting|site's long file", re.I)     # and the price moved for more
+
+
+def share_factors(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str], named: Path = HERE / "share_factors.csv") -> pd.Series:
+    """The part of `factor` that is splits, bonuses and consolidations: volume is divided by it (S338, src/loaders/nse_ohlcv.py).
+
+    An action whose words are only one of those counts whole; a dividend, rights issue or demerger counts nothing. One that is both, one
+    whose words do not say, and one after which the count of shares shows more happened, is read from share_factors.csv, and the build stops when it is missing there.
+    """
+    own = {(r.date, key[r.ticker]): r.share_factor for r in pd.read_csv(named, parse_dates=["date"]).itertuples()}
+    out = pd.Series(1.0, index=prices.index)
+    for a in actions.itertuples():
+        event, words = (a.date, key[a.ticker]), str(a.action)
+        ratio = own.pop(event, None)
+        if ratio is None:
+            ratio = a.factor if MORE_OR_FEWER.search(words) else 1.0
+            if SOMETHING_ELSE.search(words) and (ratio != 1.0 or "long file" in words):
+                raise ValueError(f"{a.date:%Y-%m-%d} {a.ticker}: '{words}' needs its own row in {named.name}")
+        if ratio != 1.0:
+            out[(prices["company"] == event[1]) & (prices["date"] < a.date)] *= ratio
+    if own:
+        raise ValueError(f"{named.name} names actions actions.csv does not have: {sorted(own)}")
+    return out
 
 
 def add_industry(prices: pd.DataFrame, labels: pd.DataFrame, names: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:

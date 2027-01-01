@@ -44,7 +44,7 @@ from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_
 from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, IndexListMissing, index_risk, run_backtest
 from src.engine.index_universe import INDICES, index_history
 from src.engine.pipeline import price_fingerprint
-from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, newest_rules_from
 from src.ui.sell_rules import change_sentence, exit_ema
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders import index_total_return as total_return
@@ -216,25 +216,30 @@ def _step(lo: float, hi: float) -> float:
 # st.cache_resource.clear() on a new revision and under the memory guard.
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _long_file():
-    """Closes and report only: traded value is fetched when a floor is set."""
-    from src.loaders import nse_long
+    """Closes and report only: traded value is fetched when a floor is set.
 
-    return nse_long.load(with_value=False)
+    The one price file (S342); where it cannot be had, here as in the three readers below, the two files it is made of."""
+    from src.loaders import nse_long, price_history
+
+    one = price_history.load() if price_history.on() else None
+    return nse_long.load(with_value=False) if one is None else one
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _long_value():
-    from src.loaders import nse_long
+    from src.loaders import nse_long, price_history
 
-    return nse_long.load_value()
+    one = price_history.load_value() if price_history.on() else None
+    return nse_long.load_value() if one is None else one
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_close():
     """NSE's closes of 1997 to 2009, fetched only for a run that starts before 2010 (S334). Read, never written, as the long file."""
-    from src.loaders import nse_early
+    from src.loaders import nse_early, price_history
 
-    return nse_early.close()
+    one = price_history.before_2010() if price_history.on() else None
+    return nse_early.close() if one is None else one
 
 
 _RETRY_AFTER = 60.0         # seconds before a failed download is tried again
@@ -256,9 +261,10 @@ def _kept_only_if_read(read):
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_value():
-    from src.loaders import nse_early
+    from src.loaders import nse_early, price_history
 
-    return nse_early.value()
+    one = price_history.before_2010(price_history.VALUE_FILE) if price_history.on() else None
+    return nse_early.value() if one is None else one
 
 
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=16)
@@ -352,6 +358,8 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     if start < bp.DEFAULT_START and eh.has(key, bounds.get("early")):
         # Before 2010 (S334): the period's own prices and lists, joined to the long file's.
         old = _kept_only_if_read(_early_close)
+        if old is not None and old.attrs.get("revision") != report.get("revision"):
+            old, close, report = _one_build(bounds)
         if old is None:
             kit.note("The prices before 2010 are not available right now.", f"The test starts in {first:%b %Y} instead.", kind="warning")
         else:
@@ -416,12 +424,26 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "latest": bounds["months"][-1], "early": period}
 
 
+def _one_build(bounds: dict) -> tuple[pd.DataFrame | None, pd.DataFrame, dict]:
+    """(the closes before 2010, those from 2008, the report) of one build of the one price file, both read again: each is kept for an hour
+    of its own, and across a new build they would be on two bases (S342). The first is None when they still differ."""
+    for read in (_long_file, _early_close):
+        read.clear()
+    loaded, old = _long_file(), _early_close()
+    if loaded is None:
+        return None, bounds["close"], bounds["report"]
+    bounds["close"], _, bounds["report"] = loaded
+    same = old is not None and old.attrs.get("revision") == bounds["report"].get("revision")
+    return (old if same else None), bounds["close"], bounds["report"]
+
+
 EARLY_STOP = 50.0       # % of its last price a share that fails is sold at, before 2010 (S331's plan)
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
     """(closes from 1997 to date under the period's rules, what may be bought at each signal, when each share was silent) for
     a list's members; the second is None when a floor is asked for and the traded values cannot be had."""
+    one_file = early.attrs.get("revision") is not None        # both blocks of the one price file (_one_build), or two files
     share = None
     cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
     if floor:
@@ -430,7 +452,9 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
             return long, None, {}
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
-    joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
+    old, new = early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]]
+    # The one price file's two blocks are on one basis already (S342); two files are put on one here.
+    joined = eh.put_together(old, new) if one_file else eh.join_close(old, new)[0]
     told = eh.lists() or {}
     return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
 
@@ -744,7 +768,7 @@ def head(f: dict) -> list:
         title = (e(f"Over {sm.months} months, this rule ")
                  + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
                  + e(_against(sm.bench_total, _bm(f)) + "."))
-    who = (f"The live rules, as they stand from the {LATER_FROM:%B %Y} book," if f["default"] else
+    who = (f"The live rules, as they stand from the {newest_rules_from():%B %Y} book," if f["default"] else
            f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "These rules")
     early = h.get("early")
     cost = (f"the costs of the time ({EARLY_COSTS_SHORT.removeprefix('a round trip costs ')}, {f['s']['cost_bps']:g} bps from 2010)" if early and early["costs"]
@@ -1237,9 +1261,15 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
                  "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 848 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 862 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
                 "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
+
+# docs/archive/S342_PLAN_2026-12-27.md, "The payouts already taken out before 2010, read again".
+PAYOUTS_FELL_FROM = pd.Timestamp("2001-01-01")
+PAYOUTS_NO_FALL = ("Of 244 dividends of 10% or more before 2010, 115, mostly of 1997 to 2000, show no fall in the price that matches them. Each is taken out "
+                   "all the same, because the holder was paid, so the share gains that much on the day. On the live rule’s Nifty 500 run from "
+                   "July 1999 this is worth 0.4 points a year: 28.6% with them, 28.3% without.")
 
 
 def section_trust(f: dict) -> list:
@@ -1299,9 +1329,13 @@ def section_trust(f: dict) -> list:
                        "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
+        if sm.first < PAYOUTS_FELL_FROM:
+            checks.append((f"Large dividends before {PAYOUTS_FELL_FROM:%Y}", PAYOUTS_NO_FALL, "Soft spot"))
     checks.append(("A second source for the result",
                    "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
-                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
+                   "from July 1999 within 0.1 points a year; from January 2010, 24.4% against 24.5%. With two rules the Guide does not state "
+                   "added, one share line per company and, before 2010, no rank for a share that may not be bought, the trades are the same. "
+                   "No outside source. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)

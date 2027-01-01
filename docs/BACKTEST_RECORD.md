@@ -324,6 +324,9 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
 |---|---|
 | Months and weights of the score | 72 mixes, then 2,000 sets: no difference that lasts. One month alone is bad (12% a year) |
 | Skip the last 5 days | +4.0 when found, +1.6 on random lists, +0.1 to +0.2 in the full test. A practice book since December |
+| Other exits: place 60 to 200, two reviews, only for a better share, trend or index test, waiting, 12 months for tax, halves, worst half or third, at most 3, score test | None of 26 passes after tax ([S344](archive/S344_EXIT_RESULTS_2026-12-28.md)). Place 150 nearest, +1.0 / +1.1, luck 7 in 10 |
+| Weak results as an exit: market's reaction to results, six rules | None passes or is promising; all six behind in 2018-26 ([S345](archive/S345_RESULTS_EXIT_RESULTS_2026-12-28.md)). Best +0.4 a year after tax. Some 2013-18 result dates were weeks late, so 2010-17 is weak evidence |
+| No trade while locked at a price limit (realism, not a better rule) | Nifty 500 27.8 -> 26.7% a year, 750 24.7 -> 24.2, Nifty 1000 18.4 -> 16.0, Ultra Nano 27.6 -> 24.9 (last two under 3 years). No choice between rules changes ([S349](archive/S349_PRICE_LIMIT_RESULTS_2026-12-28.md)), 48 runs |
 | Dividing by volatility | Keep it: without it -2.2 and deeper falls |
 | Residual score and 14 published signals (trend clarity, seasonality, smooth climbs and others) | None passes. Same-month seasonality came nearest: +0.1 and +1.0 in the two eras, with a deeper fall |
 | RSI, Bollinger, Supertrend, Stochastic, ADX, moving-average crosses, 27 indicators and 60 settings tuned for momentum | None. High RSI required: the higher the bar, the lower the return (23.6 to 17.3) |

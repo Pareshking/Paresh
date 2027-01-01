@@ -54,6 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_bundle as nb  # noqa: E402
 from src.loaders import nse_value  # noqa: E402
+from src.loaders import price_rules  # noqa: E402
 from src.loaders.bse_fill import JUNCTION_DAYS, TOLERANCE  # noqa: E402
 from src.loaders.nse_identity import ISSUER_PREFIX, MAX_GAP_DAYS, current_isins  # noqa: E402
 
@@ -325,6 +326,12 @@ def calendar_sync(ours: pd.Index, pack: pd.DataFrame, benchmarks: Path = BENCHMA
 
 
 def main(argv=None) -> int:
+    """Judged by the rules the long file is built with (src/loaders/price_rules.py)."""
+    with price_rules.newest_rules():
+        return run(argv)
+
+
+def run(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pack", type=Path, required=True)
     ap.add_argument("--ours", type=Path, required=True, help="nse_long_close.parquet")

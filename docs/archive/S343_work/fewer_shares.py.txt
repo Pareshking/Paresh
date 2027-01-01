@@ -1,0 +1,26 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343eng')
+import pickle,pandas as pd,numpy as np
+from src.engine.backtest_options import whole_shares
+RAW=pd.read_pickle('rawclose.pkl');END=pd.Timestamp('2026-11-30')
+def go(FL,A,last,start,whole,fee=0.):
+    units={};cash=start;idle=[];dear=0;V=start;pk=start;dd=0
+    for d,w,P0,act0 in FL:
+        nm=list(dict.fromkeys([*w.index,*units]));P=P0.reindex(nm);act=act0.reindex(nm).fillna(P)
+        hold=pd.Series({s:u*P[s] for s,u in units.items()},dtype=float);V=cash+hold.sum();pk=max(pk,V);dd=min(dd,V/pk-1);c=15/1e4
+        if whole: o,de,_=whole_shares(w,hold/V,act,V,c);dear+=len(de)
+        else:o=w
+        z=set(o.index)|set(hold.index);tr=sum(abs(o.get(s,0)*V-hold.get(s,0)) for s in z);sales=sum(1 for s in hold.index if o.get(s,0)*V<hold[s]*.999)
+        AA=V-c*tr-fee*sales;units={s:o[s]*AA/P[s] for s in o.index};cash=AA-sum(o)*AA;idle.append(1-o.sum())
+    v=cash+sum(u*last[s] for s,u in units.items());return v,np.mean(idle),dd
+res={}
+for k in sys.argv[1:]:
+    r=pickle.load(open(f'few/{k}.pkl','rb'));A=pd.DataFrame(pickle.load(open(f'few/{k}.pkl.px','rb')));A=A[~A.index.duplicated()]
+    F=[(d,w,A.loc[d],RAW.loc[d].reindex(A.columns) if d in RAW.index else pd.Series(np.nan,index=A.columns)) for d,p,w in r['fills'] if d>=pd.Timestamp('2014-12-01')]
+    rows=[]
+    for i,f in enumerate(F):
+        y=(END-f[0]).days/365.25
+        if y<1.9 or (i%3 and str(f[0])[:7] not in('2020-01','2024-01','2017-12')): continue
+        a=go(F[i:],A,r['lastpx'],5e4,False);b=go(F[i:],A,r['lastpx'],5e4,True);c=go(F[i:],A,r['lastpx'],5e4,True,16.)
+        g=lambda v:100*((v/5e4)**(1/y)-1);rows.append((str(f[0])[:7],y,g(a[0]),g(b[0]),g(c[0]),100*b[1],100*b[2],c[0]))
+    res[k]=t=pd.DataFrame(rows,columns=['s','y','any','whole','fee','idle','fall','end']).set_index('s')
+    pickle.dump(t,open(f'few/{k}.res','wb'))

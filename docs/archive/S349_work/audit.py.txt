@@ -1,0 +1,31 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/lim')
+import sim,numpy as np
+for w in sys.argv[1:]:
+    D=sim.load(w)
+    for r in sim.RULES:
+        for m in('strict wait','strict next','mild wait'):
+            LK=D.LK[m.split()[0]];bad=n=0;gap=0;mincash=9;fee=0;tr=0
+            for k in(0,6):
+                x=sim.run(r,m,k,full=True);H=x['f']['hold'];line=x['line'];pos={d:i for i,d in enumerate(D.dates)};prev=None;BAD=[]
+                for t,b,cash,acct in H:
+                    mincash=min(mincash,cash/acct)
+                    if prev is not None:
+                        pb,pc,pt=prev
+                        v0=pc+sum(u*D.ff[t,j] for j,u in pb.items());v1=cash+sum(u*D.ff[t,j] for j,u in b.items());moved=0
+                        for j in set(b)|set(pb):
+                            du=b.get(j,0)-pb.get(j,0)
+                            if abs(du)*D.ff[t,j]<1e-9*v0:continue
+                            moved+=abs(du)*D.ff[t,j];n+=1
+                            # a unit change at a locked price; the fee's own small trim apart
+                            if du>0 and LK[t,j]>0 or du<0 and LK[t,j]<0:
+                                BAD.append((j,abs(du)/max(pb.get(j,0),b.get(j,0))))
+                        want=v0-moved/2*D.cost[t]
+                        gap=max(gap,abs(v1/want-1));
+                        # the daily line between the two is the old book's value
+                        for q in range(pt+1,t,5):gap=max(gap,abs(line[D.dates[q]]/(pc+sum(u*D.ff[q,j] for j,u in pb.items()))-1))
+                    if prev is None:moved=0;v0=1
+                    for j,q in BAD:
+                        if q>1.05*moved/2*D.cost[t]/v0+1e-6:bad+=1
+                        else:tr+=1
+                    BAD=[];prev=(b,cash,t)
+            print(w,r,m,'trades',n,'at a locked price',bad,'fee trims at one',tr,'largest unexplained gap in the account %.5f%%'%(100*gap),'least cash %.6f'%mincash,flush=True)

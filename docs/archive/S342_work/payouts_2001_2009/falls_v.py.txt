@@ -1,0 +1,30 @@
+from nserule import *
+from fv import fv
+E=et();c2k={c:k for k,h in m.items() for c in h}
+B=pd.read_pickle(S+'bse/ca.pkl');B['c']=B.scrip_code.astype(str)
+N=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date'])
+a=pd.read_csv(S+'s342/falls_left.csv',parse_dates=['date']);a['lead']='falls'
+b=pd.read_csv(S+'s342/falls_dropped.csv',parse_dates=['date']);b['lead']='falls_dropped: '+b.lead
+F=pd.concat([b.sort_values('lead',ascending=False,kind='stable'),a]);F=F[F.part=='1997-2007']
+from ev import files
+R=[]
+for r in F.itertuples():
+    k=r.co;d=r.date;tk=T.get(k,{k});pay=[]
+    for q,ann,t,p,rem in E.get(k,[]):
+        pc=float(re.sub('[^0-9.]','',p) or 0);am=pc*fv(k,q)[0]/100
+        if am and abs((q-d).days)<=30:pay.append((abs((q-d).days),q.date(),am,'ET'))
+    for y in B[B.c.isin(m.get(k,[]))&((B.d-d).abs().dt.days<=30)].itertuples():
+        x=re.search(r'ividend.*?([\d.]+)\s*$',str(y.Purpose))
+        bc=y.BCRD_FROM if str(y.BCRD_FROM).strip() else y.RD_Date;bc=pd.to_datetime(bc,errors='coerce')
+        if x:
+            e=nse_ex(bc) if bc==bc and bc is not None else y.d;pay.append((abs((e-d).days),e.date(),float(x[1]),'BSE'))
+    n=N[N.symbol.isin(tk)&((N.ex_date-d).abs().dt.days<=30)]
+    for y in n.itertuples():
+        x=re.search(r'([\d.]+)\s*%',y.subject);x=float(x[1])/10 if x else 0
+        if x:pay.append((abs((y.ex_date-d).days),y.ex_date.date(),x,'NSE'))
+    pay=[p for p in pay if p[2]>0];pay.sort()
+    R.append(dict(company=k,date=d.date(),lead=r.lead,prev=r.prev,hi=r.open,close=r.close,mkt=r.mkt,last=r.last,before=r.before,vol=P[(P.company==k)&(P.date==d)].volume.sum(),pay=pay[:3],pct=pay[0][2]/r.prev if pay else None,tab='yes' if k in E and E[k] else 'no',reps=[y for y,h in files(k) if abs(y-d.year)<=1]))
+R=pd.DataFrame(R);R.to_pickle('fallsv.pkl')
+q=R[R.pay.str.len()>0]
+for r in q.itertuples():print(r.company,r.date,r.prev,f'{r.close:+.1%}',r.pay,f'{r.pct:.3f}',r.lead)
+print(len(R),len(q))

@@ -1,0 +1,24 @@
+import sys,json;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/lim')
+import sim,numpy as np,pandas as pd,pickle
+S=sim.S;D=sim.load('mc6');mr=sim.A.mr;t=open(S+'lim/sim.before.js').read();J=json.loads(t[t.index('{'):t.rindex('}')+1])
+O=pickle.load(open(S+'lim/out.mc6.January.pkl','rb'));K=(0,3,6,9,12);an=lambda x:100*(np.exp(12*x.mean())-1);out={}
+for key,m in(('locks: close','strict wait'),('locks: all day','mild wait')):
+    f={};q=mr.simulate({**sim.MODES[m]},k=0,facts=f);M=q.resample('ME').last();M=M/q.iloc[0]*100;dd=q/q.cummax()-1;lo=dd.idxmin();pk=q[:lo].idxmax();rec=q[lo:][q[lo:]>=q[pk]];nm=np.array(f['names']);dm=(100*dd).resample('ME').min()
+    g=lambda h:np.mean([an(O[m,k]['m'].loc[slice(*h)])-an(O['none',k]['m'].loc[slice(*h)]) for k in K])
+    E=[e for e in f['ev']];c=D.cols
+    # one wait a share: a sale asked again at the next review is the same wait
+    S1={};B=[];last={}
+    for e in E:
+        kind,mm,a,j,d,ch,w=e
+        if kind in('sale','never sold'):
+            r=last.get(j)
+            if r and r[2] is None and r[3]==mm-1:r[3]=mm
+            else:r=[j,a,None,mm];last[j]=r;S1[id(r)]=r
+            if kind=='sale':r[2]=d
+        if kind in('buy','never bought'):B.append((j,a,d if kind=='buy' else None))
+    sales=[(c[r[0]],str(D.dates[r[1]].date()),str(D.dates[r[2]].date()),int(r[2]-r[1]),round(100*(D.ff[r[2],r[0]]/D.ff[r[1],r[0]]-1),1)) for r in S1.values() if r[2]]
+    buys=[(c[j],str(D.dates[a].date()),str(D.dates[d].date()),int(d-a),round(100*(D.ff[d,j]/D.ff[a,j]-1),1)) for j,a,d in B if d]
+    J[key]=dict(a=round(mr.a_year(q),1),at=round(float(O[m,0]['at']),1),fall=round(-100*dd.min(),1),peak=str(pk)[:10],back=str(rec.index[0])[:10],trades=round(len(f['trades'])/27.4),short=round(100*float((nm<20).mean())),cash=round(100-100*float(np.mean(f['invested']))),m=[float('%.4g'%z) for z in M],dd=[round(float(z),1) for z in dm],e=round(g((None,'2009-12')),1),l=round(g(('2010-01',None)),1),v='real',end=round(float(M.iloc[-1])),ns=len(sales),nb=len(buys),alls=f['n_s'],allb=f['n_b'],money=sum(e[0]=='money' for e in E),ws=round(float(np.mean([x[3] for x in sales])),1),wb=round(float(np.mean([x[3] for x in buys])),1),cs=round(float(np.mean([x[4] for x in sales])),1),cb=round(float(np.mean([x[4] for x in buys])),1),sales=sales,buys=buys)
+    print(key,{a:b for a,b in J[key].items() if a not in('m','dd','sales','buys')});print(sorted(sales,key=lambda x:x[4])[:6],sorted(buys,key=lambda x:-x[4])[:6]);print('after a wait: sales lower',sum(x[4]<0 for x in sales),'of',len(sales),'buys dearer',sum(x[4]>0 for x in buys),'of',len(buys))
+print('live after tax',O['none',0]['at'])
+open(S+'render/sim.js','w').write('window.SIM='+json.dumps(J,separators=(',',':')))

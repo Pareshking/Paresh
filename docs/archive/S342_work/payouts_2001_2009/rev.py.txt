@@ -1,0 +1,28 @@
+from win import *
+O=pd.read_pickle(G+'etrows2.pkl');inv={}
+for k,s in T.items():
+    for x in s:inv.setdefault(x,set()).add(k)
+B=pd.read_pickle(S+'bse/ca.pkl')
+N=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date'])
+from lib import et as _e;E0=_e();n=0;used=set();bad=[];one=[]
+for a in acts():
+    if not re.search('divid',a[3],re.I) :continue
+    d=pd.Timestamp(a[0]);
+    if d.year<2000 or d.year>2009:continue
+    n+=1;x=re.search(r'R[se]\.?\s*([\d.]+)',a[3]);am=float(x[1].rstrip('.')) if x else None
+    co=[k for k in inv.get(a[1],[a[1]])]
+    e=O[O.co.isin(co)&((O.ex-d).abs().dt.days<=50)]
+    # price-based implied
+    v=P[P.company.isin(co)].sort_values('date');pc=v[v.date<d].close;pc=pc.iloc[-1] if len(pc) else None
+    imp=pc*(1/float(a[2])-1) if pc else None  # C/(C+D)? and 1-D/C
+    imp2=pc*(1-float(a[2])) if pc else None
+    y=am/pc if am and pc else None
+    f=''
+    if am and pc:
+        if y<.0999:f+=f' UNDER10({y:.3f})'
+        if min(abs(imp-am),abs(imp2-am))>.03*am+.02:f+=f' FACTOR(imp {imp:.2f}/{imp2:.2f})'
+    et_ok=any(abs(z-am)<.06*am for z in e.amt) if am else None
+    if am and len(e) and not et_ok:f+=' ETamt'+str([(str(q.ex.date()),q.pct,q.fv,q.amt) for q in e.itertuples()])
+    if not len(e):f+=' noET' if co[0] in E0 else ' noETtable'
+    if f:print(a[0],a[1],a[2],a[3][:70],'|',a[4][:110],'| prev',pc,f)
+print(n)

@@ -1,0 +1,22 @@
+import sys;sys.path.insert(0,'.')
+import extra as x,numpy as np,pandas as pd,pickle
+K=(0,3,6,9,12);mr=x.mr
+def r(v):
+    q=[mr.simulate(v,k=k) for k in K];return sum(mr.monthly(y) for y in q)/5,np.mean([mr.a_year(y) for y in q]),np.mean([mr.fall(y) for y in q])
+V={}
+for z in('z','z5'):
+    for keep in(40,60,90,120,999): V[z,'place',keep]={'z':z,'keep':keep}
+    for ema in(50,100,0): V[z,'average',ema]={'z':z,'sell_ema':ema}
+    for hi in(.15,.25,.3,.99): V[z,'high',hi]={'z':z,'sell_in':hi}
+    V[z,'old',0]={'z':z,'keep':40,'sell_ema':50}
+    V[z,'only place 90',0]={'z':z,'sell_ema':0,'sell_in':.99}
+    V[z,'only place 40',0]={'z':z,'sell_ema':0,'sell_in':.99,'keep':40}
+    V[z,'only high',0]={'z':z,'sell_ema':0,'keep':999}
+    V[z,'only average',0]={'z':z,'sell_in':.99,'keep':999}
+R={k:r(v) for k,v in V.items()};b=R['z','place',90]
+f=lambda m,a,c:1200*(m-b[0]).loc[a:c].mean()
+for k in [k for k in V if k[0]=='z']:
+    o=[]
+    for z in('z','z5'):
+        m,a,d=R[(z,*k[1:])];o.append(f'{a:5.1f}  {f(m,"1999-07","2009-12"):+5.1f} {f(m,"2010-01","2026-11"):+5.1f}  fall {d:5.1f}')
+    print(f'{k[1]+" "+str(k[2]):18}| no skip',o[0],'| skip 5',o[1])

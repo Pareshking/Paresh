@@ -1,0 +1,29 @@
+import sys;sys.path.insert(0,'.')
+import extra as x,numpy as np,pandas as pd,pickle,time
+D=x.D;mr=x.mr;ff=pd.DataFrame(D.ff,index=D.dates)
+r=np.log(ff.where(ff>0)).diff();VOL=r.rolling(252,min_periods=200).std().to_numpy();FF=D.ff
+def mask(q,a): return np.where(q['mem'],a,np.nan)
+def pr(a): return pd.DataFrame(a).rank(axis=1,pct=True).to_numpy()
+def lowvol(q): return -VOL[q['at']]
+def cls(q):
+    at=q['at'];o=np.full((len(at),FF.shape[1]),np.nan)
+    for m,i in enumerate(at):
+        if i>=252:o[m]=FF[i-21]/FF[i-252]-1
+    return o
+def near(q): return q['p']/q['high']
+def mix(q): return pr(mask(q,mr.score(q,mr.LIVE)))+pr(mask(q,lowvol(q)))
+base=mr.score
+def score(q,v): return v['scorefn'](q) if v.get('scorefn') else base(q,v)
+mr.score=score
+# the score cache is keyed by months and z: give each scorefn its own key through z
+class Q(dict): pass
+OLD={'keep':40,'sell_ema':50};NOF={'buy_ema':0,'buy_in':.99,'sell_ema':0,'sell_in':.99}
+V={'live':{},'to December 2026':OLD,'live, skip 5':{'z':'z5'},'to December, skip 5':{**OLD,'z':'z5'},
+'plain return, live months':{'z':'zr'},'plain 12 months less last':{'z':'_c','scorefn':cls},'plain 12 less last, no filters':{**NOF,'z':'_c','scorefn':cls},
+'low volatility, live filters':{'z':'_l','scorefn':lowvol},'low volatility, no filters':{**NOF,'z':'_l','scorefn':lowvol},
+'momentum in calmer half':{'calm':.5},'momentum without wildest fifth':{'calm':.8},'momentum+low vol place, live filters':{'z':'_m','scorefn':mix},'momentum+low vol place, no filters':{**NOF,'z':'_m','scorefn':mix},
+'nearest 52w high':{'z':'_n','scorefn':near},'NSE Momentum 30 style':{**NOF,'w':(0,0,.5,0,.5),'n':30,'keep':45,'every':6},'3-6-9 months':{'w':(0,.25,.5,.25,0)},'sized by inverse volatility':{'inv':True}}
+x.V=V
+if __name__=='__main__':
+    for k in map(int,sys.argv[2:]):
+        t0=time.time();pickle.dump({(n,k,t):x.one(n,k,t) for n in V for t in (1.,2.)},open(x.F/f'sets/extra.{k}.pkl','wb'));print(k,round(time.time()-t0),flush=True)

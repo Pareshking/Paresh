@@ -1,0 +1,50 @@
+"""harness: inputs for any universe and start, as the page builds them"""
+import sys,os,logging,warnings,pickle,time
+logging.disable(logging.WARNING);warnings.filterwarnings('ignore')
+R=os.environ.get('WT','/tmp/claude-0/s/193589310734/scratchpad/s343eng');sys.path.insert(0,R);os.chdir(R)
+import pandas as pd,numpy as np
+from src.engine import backtest_page as bp,early_history as eh,index_universe as iu,rebalance_calendar as rc,backtester as bt
+from src.loaders import nse_long,nse_early
+RUN=bt.run_backtest
+while hasattr(RUN,'__wrapped__'): RUN=RUN.__wrapped__
+_c={}
+def memo(k,f):
+    if k not in _c:_c[k]=f()
+    return _c[k]
+LONG=lambda:memo('l',lambda:nse_long.load(with_value=False)[0])
+VAL=lambda:memo('v',lambda:nse_long.load(with_value=True)[1])
+EARLY=lambda:memo('e',nse_early.close)
+BENCH=lambda:memo('b',lambda:pd.read_csv('data/benchmarks.csv',parse_dates=['date']).set_index('date')['nifty500'].dropna())
+def inputs(key='nifty_500',start='2010-01'):
+    m=iu.index_history(key);first=max(iu.first_month(m),pd.Period('2010-01','M'));early=None
+    s=pd.Period(start,'M')
+    if s<pd.Period('2010-01','M'):
+        L=eh.lists()
+        if not eh.has(key,L): return None
+        m=eh.join_membership(key,m,L);first=eh.first_month(m)
+        ever=set(iu.ever_members(m));e,l=EARLY(),LONG()
+        px,un=eh.join_close(e[[c for c in e if c in ever]],l[[c for c in l if c in ever]])
+        px,gate,stopped=eh.period_rules(px,stop_value=.5,paid=L.get('paid',()),nothing=L.get('nothing',()))
+        early=dict(gate=gate,stopped=stopped)
+    else:
+        l=LONG();px=l[[c for c in l if c in set(iu.ever_members(m))]]
+    px=px[sorted(px)].astype('float64');s=max(s,first)
+    if early: early['gate']=early['gate'].reindex(index=px.index,columns=px.columns)
+    sec,_=bp.industry_map(list(px),bp.index_file_industries());before=bp.industry_history(list(px),bp.index_file_industries(),sec)
+    if early: sec=eh.sectors(L,list(px),sec)
+    last=pd.Period(px.index[-1],'M')-1
+    return dict(px=px,m=m,start=s,months=(last-s).n+1,sec=sec,before=before,early=early,key=key)
+def kwargs(cfg=bp.DEFAULT_CONFIG,**o):
+    k=dict(top_n=cfg['top_n'],rebal_freq=21,weight_method=cfg['weight_method'],config_weights=tuple(cfg['config_weights']),cost_bps=cfg['cost_bps'],buffer_n=cfg['buffer_n'],
+      ema_period=cfg['ema_period'],high_pct=cfg['high_pct'],exit_ema_period=cfg.get('exit_ema_period'),exit_high_pct=cfg.get('exit_high_pct'),score_skip=int(cfg.get('score_skip') or 0),
+      stock_cap=cfg['stock_cap'],sector_cap=cfg['sector_cap'],fill_rule_from=rc.THROUGHOUT,members_only_scoring_from=rc.THROUGHOUT,
+      hold_cap=cfg['hold_cap'],hold_cap_from=None,buy_size=cfg['buy_size'],weight_reset_months=tuple(cfg['weight_reset_months']))
+    k.update(o);return k
+def run(i,cfg_over=None,**extra):
+    k=kwargs(**(cfg_over or {}))
+    if i['early']: k|=dict(_buy_gate=i['early']['gate'],cost_from=eh.cost_schedule(k['cost_bps']))
+    k|=extra
+    return RUN('x',i['px'],_benchmark_close=BENCH(),sector_map=i['sec'],sector_before=i['before'],_membership=i['m'],backtest_months=i['months'],stateful_history=True,
+       history_start=i['start'].start_time,_actions=[],**k)
+def show(r):
+    e=r['equity_curve'].dropna();return round(100*bp.a_year(e),2),round(100*float((e/e.cummax()-1).min()),1)

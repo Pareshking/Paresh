@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-26_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S342.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S403.
 
 ## Now
 
@@ -101,9 +101,10 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S330 | The 750's list follows NSE's notices, as the Nifty 1000's does (rehearsal r8, 25 Dec 2026): NSE can change its Total Market file after our signal night's run, and that night's Actions and the record then differ by a trade or two | Before the 28 Jan signal: a notices ledger for the Total Market, its sum rule told of due notices, and a rehearsal case where the file changes after the signal night | [ ] Starts 11 Jan, with the user's yes. 31 Dec 08:00 IST: this month's two lists compared by hand, holdings placed 88th to 92nd first. [notes](archive/TODO_NOTES_2026-12.md#s330) |
 | S331 | Backtest history before 2010; the live files' faults (user, 26 Dec 2026) | A Saturday build has `demergers_not_taken_out` empty; EXPLEOSOL named in the ranking's payouts; UNIONBANK's high 417.90; HATSUN shows Sep 2026 | [~] F92-F99 and [60 corrections](archive/S331_CORRECTIONS_OLD_NEW_2026-12-27.md); Ultra Nano's NSE closes in (run 52085127940). Left: [the list](archive/S331_NEXT_STEPS_2026-12-27.md); #903's 57 are in the weekly fill (a73031b0, 29 Dec). January (lead, 29 Dec): ASHIKAG and EVONILE start 20 Apr 2026 with no BSE leg, and NOVARTIND to EVONILE is not in symbolchange.csv; r16's Nano fill line read 409 stocks, not 412. Done when each is fixed or explained |
 | S332 | A copy of the whole repository outside GitHub (user, 26 Dec 2026: "yes, add the monthly repository copy in January") | A monthly job writes a `git bundle` of every branch and tag to the private R2 storage; each copy is proved by a clone from it; a failure alerts; a page says how to restore without GitHub | [ ] Starts 7 Jan, after the freeze. Keeps the newest and three before it (user, 26 Dec: "keep three old copies") |
-| S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. After the freeze: it opens on the newest live rules by itself; a failed download is tried again after a minute. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
+| S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] Live 27 Dec (#899, #907); opens on the newest live rules by itself. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
 | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): every member that traded, from Aug 1998, but 8 company-months (F96); 0.2% with a large change undated. Left: a reader on the Backtest |
-| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec 2026: "If not we should have it") | Both files on the release | [~] Built on `claude/vibrant-shannon-i0iq0d`; goes out after 5 Jan |
+| S338 | Adjusted open, high, low and volume, 1997 to date (owner, 27 Dec 2026) | Both files on the release | [~] Merged; the first full build writes them |
+| S342 | One price file for the Backtest (user, 27 Dec: "We must have single file") | [Parts 1 to 5](archive/S342_MERGE_PLAN_2026-12-28.md) live, the file on R2 | [~] Merged. Left: part 6, the ranking: old and new ranks to the user first |
 
 ## Ongoing
 

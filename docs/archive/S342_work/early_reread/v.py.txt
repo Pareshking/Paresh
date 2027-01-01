@@ -1,0 +1,20 @@
+import pandas as pd,numpy as np,os
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet'); E.index=pd.DatetimeIndex(E.index)
+p=pd.read_pickle('p.pkl'); p['date']=pd.to_datetime(p['date']); key={s:g[['date','company']] for s,g in p.groupby('symbol')}
+q=pd.read_csv('check.csv'); q=q[~q.action.fillna('').str.contains('bonus|split|rights')].copy()
+q['amt']=q.amt.str.strip('[]').str.split(',').map(lambda v:sum(float(x) for x in v))
+def col(x):
+    t=pd.Timestamp(x.adate); g=key.get(x.ticker); c=x.ticker if g is None else g.iloc[(g.date-t).abs().argmin()].company
+    return c if c in E else None
+q['col']=[col(x) for x in q.itertuples()]; print('no column',q.col.isna().sum())
+def make(name,sel,f):
+    Z=E.copy(); n=0
+    for x in q[sel&q.col.notna()].itertuples():
+        t=pd.Timestamp(x.adate); a=Z[x.col].dropna(); k=(a[a.index>=t].iloc[0]/a[a.index<t].iloc[-1]); 
+        Z.loc[Z.index<t,x.col]*=f(x)/x.factor; n+=1
+    os.makedirs(name,exist_ok=True); Z.to_parquet(name+'/nse_early_close.parquet'); print(name,n)
+make('weak',q.ret>.35*q.exp,lambda x:1.)
+make('all',q.ret.notna(),lambda x:1.)
+make('form',q.ret.notna(),lambda x:x.aft/(x.aft+x.amt))
+q.to_pickle('q.pkl')

@@ -1,0 +1,31 @@
+import json,pandas as pd,numpy as np
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+d=json.load(open('/home/user/Paresh/data/reference/early_lists.json'))['indices']['nifty_500'];b=d['baseline']
+print({k:str(v)[:80] for k,v in b.items()},str(d['changes'][0])[:300])
+bd=b.get('date') or b.get('as_of');mem=set(b.get('symbols') or b.get('members') or b.get('tickers'))
+ch=d['changes'];key=[k for k in ch[0]];print(key)
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','symbol','date','adj_close'])
+W=P.pivot_table(index='date',columns='company',values='adj_close',aggfunc='last')
+s2c=P.drop_duplicates(['symbol','company']).groupby('symbol').company.agg(set).to_dict()
+W=W.ffill(limit=60);M=W.groupby(W.index.to_period('M')).tail(1)
+mo=((M/M.shift(12)-1)+(M/M.shift(6)-1))/2
+ev=[(pd.Timestamp(c['date']),c) for c in ch];ev.sort(key=lambda t:t[0])
+R=[];i=0
+def out(c):return c.get('out') or c.get('removed') or c.get('exclusions') or []
+def inn(c):return c.get('in') or c.get('added') or c.get('inclusions') or []
+for t in M.index:
+    while i<len(ev) and ev[i][0]<=t:
+        mem-=set(out(ev[i][1]));mem|=set(inn(ev[i][1]));i+=1
+    cs=set()
+    for s in mem:cs|=s2c.get(s,{s})
+    r=mo.loc[t].reindex([c for c in cs if c in mo]).dropna().rank(ascending=False)
+    R+= [(t,c,int(x)) for c,x in r.items()]
+    if t.month==12:print(t.date(),len(mem),len(r))
+R=pd.DataFrame(R,columns=['t','c','rk']);R.to_pickle(S+'s342/gaps/rank.pkl')
+c=pd.read_pickle(S+'s342/cover.pkl');z=c[(c.src==0)&(c.y>=2001)].copy()
+R['y']=R.t.dt.year
+a=R.groupby(['c','y']).rk.min()
+g=lambda k,y:min(a.get((k,y),9999),a.get((k,y+1),9999))
+z['rk']=[g(k,y) for k,y in zip(z.company,z.y)]
+z.to_pickle(S+'s342/gaps/todo.pkl')
+q=z[(z['min']<60)];print(q.assign(mem=q.rk<9999,top=q.rk<=100).groupby('y')[['mem','top']].sum())

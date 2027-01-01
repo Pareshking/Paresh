@@ -1,0 +1,21 @@
+import sys;S='/tmp/claude-0/s/193589310734/scratchpad';sys.argv=['x',S+'/mc6'];sys.path.insert(0,S+'/mc6')
+import extra as x,numpy as np,pandas as pd,pickle
+mr=x.mr;K=range(16);rng=np.random.default_rng(1)
+def st(q):
+    d=q/q.cummax()-1;r=np.log(q).diff().dropna();m=q.resample('ME').last();y=q/q.shift(250)-1;u=(d<0).astype(int);run=u.groupby((u==0).cumsum()).sum().max()
+    yr=(q.index[-1]-q.index[0]).days/365.25
+    return dict(a=100*((q.iloc[-1]/q.iloc[0])**(1/yr)-1),worst=100*d.min(),avg=100*d.mean(),ulcer=100*np.sqrt((d**2).mean()),days20=100*(d<-.2).mean(),longest=run,vol=100*r.std()*250**.5,wm=100*(m/m.shift(1)-1).min(),w12=100*y.min())
+P={'whole':('1999-06','2026-11'),'1999-2009':('1999-06','2009-12'),'2010-2026':('2009-12-31','2026-11')};O={}
+for n,v in {'90':{},'75':{'keep':75},'60':{'keep':60},'50':{'keep':50},'40':{'keep':40},'150':{'keep':150}}.items():
+    for k in K:
+        f={};q=mr.simulate(v,k=k,facts=f)
+        for p,(a,b) in P.items():O[n,k,p]=st(q.loc[a:b])
+        O[n,k,'m']=mr.monthly(q);O[n,k,'s']=len(f['trades'])/27.4
+pickle.dump(O,open(S+'/p60/dd.pkl','wb'))
+for p in P:
+    print('\n',p);T=pd.DataFrame({n:pd.DataFrame([O[n,k,p] for k in K]).mean() for n in('40','50','60','75','90','150')}).round(1);print(T.to_string())
+    a=pd.DataFrame([O['60',k,p] for k in K]);b=pd.DataFrame([O['90',k,p] for k in K]);c=(a-b);good={'a':1,'worst':1,'avg':1,'ulcer':-1,'days20':-1,'longest':-1,'vol':-1,'wm':1,'w12':1}
+    print('60 better on days of 16:',{z:int((c[z]*g>0).sum()) for z,g in good.items()})
+print('sales',{n:round(np.mean([O[n,k,'s'] for k in K])) for n in('40','60','90','150')})
+for s in(('1999-07','2009-12'),('2010-01','2026-11')):
+    y=(sum(O['60',k,'m']-O['90',k,'m'] for k in K)/16).loc[slice(*s)].to_numpy();N=len(y);ix=((rng.integers(0,N,(4000,N//12+1))[:,:,None]+np.arange(12))%N).reshape(4000,-1)[:,:N];b=1200*y[ix].mean(1);print(s,round(1200*y.mean(),2),np.percentile(b,[2.5,97.5]).round(1))

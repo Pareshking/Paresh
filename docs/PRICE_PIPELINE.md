@@ -69,6 +69,32 @@ published holiday. **Traded value:** the mirror's 2010-2018 files hold rupees wh
 `scripts/build_nse_long_prices.py`: every stock an index ever listed, from 2008, adjusted by the rules above, renames joined. Read by
 `src/loaders/nse_long.py`. Every factor is recomputed on every build; Saturdays also re-read every day from R2.
 
+### The one price file, 1 August 1997 to date (S342 A; on since 2 January 2027)
+
+`scripts/build_price_history.py`, in the same job, after the closes are out: the long file's closes and the fixed file of the years before
+2010 in `nse_history_close.parquet`, traded value in `nse_history_value.parquet`. Reader: the Backtest page (`src/loaders/price_history.py`).
+`UMIYA_ONE_PRICE_FILE=0` in the app's secrets is the way back; then, and while the file cannot be had, the page joins the two old files at run time, as before.
+
+### Two sets of price rules, for now (S342, parts 3 and 6)
+
+The long file, and from it the one price file, is built with the newest rules: a demerger's days locked at the limit, bonus preference shares, a payout listed
+twice, rights issues under NSE's short words, demergers NSE lists only as a scheme, the corrections of 27 and 28 December. The live ranking, the record and its books
+read NSE's two-year closes with the rules of 31 December 2026 until the user has seen the ranks of both. `src/loaders/price_rules.py` holds the two apart
+(`tests/test_s342_price_rules.py`); with part 6 it goes.
+
+### More on the one price file
+
+- **2008 and 2009 are in both.** Closes: the long file's, and on a day only the early file has (NSE did not deal, BSE did: 848 days of 36 companies),
+  that one. Traded value: the early file's to 31 Dec 2009, both exchanges, as a run from before 2010 reads it.
+- **An early price is scaled at build time** by the ratio of the two files at the next session both hold. The build writes nothing when a ratio moves by over 0.2%
+  within the overlap, or when an early price is missing from the result. It names the companies with no session to scale by.
+- **Two blocks of rows, split at 1 Jan 2008**, the long file's first session: the page's first month and its all-time highs are read from the first row
+  it is given. Reading 2008 on, measured 27 Dec 2026 on the closes: two blocks 0.10 s and 102 MB (file 25.5 MB, footer 1.0 MB), a file of 2008 on alone 0.10 s and 98 MB (19.1 MB),
+  a block a year 0.36 s and 138 MB (33.6 MB, footer 5.5 MB).
+- Whole, each file is still downloaded and checked against its SHA-256: the blocks save reading and memory, not the download.
+- `scripts/build_nse_long_prices.py --price-actions FOLDER` writes `price_actions.csv` (`src/loaders/price_actions.py`): one row an action, and each
+  step of the file no row names. Not published: nothing reads it yet.
+
 ### Audit: how it is checked, and what fails it (S47)
 
 | When (IST) | Workflow | What |

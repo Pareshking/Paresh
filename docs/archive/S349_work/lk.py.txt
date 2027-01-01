@@ -1,0 +1,27 @@
+import sys,numpy as np,pandas as pd;S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path.insert(0,S+'lim')
+from locks import find
+def tag(d):
+    """bands by period, read from where locked closes pile up (S349); d: ticker,date,high,low,close,raw_close"""
+    d=d.sort_values(['ticker','date'],kind='stable').reset_index(drop=True);d['prev']=d.groupby('ticker').close.shift()
+    y=d.date.dt.year.to_numpy();L=np.zeros(len(d),np.int8);A=L.copy()
+    for a,b,w in (('1990','1998-07-01',(7,8,10)),('1998-07-01','2001-07-01',(8,10,12,16)),('2001-07-01','2003-01-01',(4,5,8,10,16,20)),('2003-01-01','2100',(2,5,10,20))):
+        m=((d.date>=a)&(d.date<b)).to_numpy();q=find(*(d.loc[m,c].to_numpy('float64') for c in('prev','close','high','low','raw_close')),y[m],w);L[m],A[m]=q[0],q[1]
+    d['L'],d['A']=L,A;return d
+def grid(d,dates,cols):
+    r=dates.get_indexer(d.date);c=pd.Index(cols).get_indexer(d.ticker);k=(r>=0)&(c>=0);o=[]
+    for n in('L','A'):
+        g=np.zeros((len(dates),len(cols)),np.int8);g[r[k],c[k]]=d[n].to_numpy()[k];o.append(g)
+    return o
+def raw_for(names):
+    c=pd.read_parquet(S+'ohlcv/cm_all.parquet',filters=[('symbol','in',list(names))]);c=c[c.series.isin(['EQ','BE','BZ','SM','ST'])&(c.volume>0)]
+    return c.sort_values('value').drop_duplicates(['symbol','date'],keep='last').rename(columns={'symbol':'ticker'}).assign(raw_close=lambda x:x.close)[['ticker','date','high','low','close','raw_close']]
+if __name__=='__main__':
+    d=pd.read_parquet(S+'lim/long.parquet',columns=['ticker','date','high','low','close','raw_close'])
+    allc=set()
+    for w in('mc6','m750'):allc|=set(np.load(S+w+'/base.npz')['cols'])
+    miss=allc-set(d.ticker);d=tag(pd.concat([d,raw_for(miss)]));print('added by its own symbol',len(miss),'still none',sorted(miss-set(d.ticker)))
+    d.to_parquet(S+'lim/tag.parquet')
+    for w in('mc6','m750'):
+        b=np.load(S+w+'/base.npz');dt=pd.DatetimeIndex(b['dates']);L,A=grid(d,dt,b['cols']);np.savez_compressed(S+f'lim/lk.{w}.npz',L=L,A=A)
+        have=np.isfinite(b['raw']);bars=np.zeros_like(have);r=dt.get_indexer(d.date);c=pd.Index(b['cols']).get_indexer(d.ticker);k=(r>=0)&(c>=0);bars[r[k],c[k]]=True
+        print(w,'closes with a bar',f"{100*(bars&have).sum()/have.sum():.2f}%",'locks',(L<0).sum(),(L>0).sum(),'all day',(A<0).sum(),(A>0).sum())

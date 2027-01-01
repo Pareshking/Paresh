@@ -1,0 +1,25 @@
+"""Nifty 1000 and Ultra Nano month-end lists and adjusted closes, as scripts/s198_measure.py, from local copies (nothing written to R2)."""
+import sys,pickle,datetime as dt
+from pathlib import Path
+sys.path.insert(0,'/home/user/Paresh');S=Path('/tmp/claude-0/s/193589310734/scratchpad')
+import pandas as pd
+import scripts.s198_measure as M, scripts.nse_history_audit as A, src.storage.r2 as R, src.storage.reader as RR
+from src.loaders import nse_history as nh
+class X:
+    def __init__(s,*a,**k):pass
+    @classmethod
+    def from_env(c):return c()
+R.R2Config=X;R.R2Archive=X;RR.R2DatasetReader=X
+pack=pd.read_parquet(S/'new_rel/nse_actions_pack.parquet')
+A.read_bc_rows=lambda reader,archive,since,until,**k:pack[pack.r2_day.dt.date>=since]
+A.read_actions=lambda reader,archive,since,until,*,bc_rows=None:nh.merge_actions(bc_rows,[])
+src=M.DirCaps(S/'lim/caps');days=sorted(src.dates());h750=M.iu.index_history('nifty_total_market');h1000=M.iu.index_history('nifty_1000')
+close=pd.read_parquet(S/'onefile_v4/nse_history_close.parquet');close.index=pd.DatetimeIndex(close.index)
+succ={o:a['new_symbol'] for o,a in (h750.get('aliases') or {}).items()}
+rows,T,C=M.measure_lists(src,days,h750,h1000,succ);w=set()
+for t in T.values():w|=M.iu.ever_members(t)
+print('ever',len(w),'not in the one file',len(w-set(close.columns)),flush=True)
+ex,_,info,more=M.build_extra_prices(S/'new_rel/nse_raw_pack.parquet',S/'new_rel/nse_actions_pack.parquet',S/'rel/bse_daily.parquet',w-set(close.columns),dt.date(2020,1,1))
+succ.update(more);add=[c for c in ex if c not in close];close=close.loc['2020':].join(ex[add].reindex(close.loc['2020':].index))
+rows,T,C=M.measure_lists(src,days,h750,h1000,succ)
+pickle.dump((T,close,info,succ,rows),open(S/'lim/small.pkl','wb'));print(info,len(add),close.shape,[ (r['date'],r.get('eligible')) for r in rows][::8])

@@ -1,0 +1,38 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s342/gaps');from lib import *
+import numpy as np
+E=et();A=acts()
+B=pd.read_pickle(S+'s342/bse_pre2010.pkl');B['ex']=pd.to_datetime(B.ex)
+SP={}
+for k in T:
+    L=[]
+    for a in A:
+        if a[1] in T[k]:
+            t=a[3]
+            x=re.search(r'split\s*(?:Rs\.?\s*)?(\d+)\s*(?::|to)\s*(?:Rs\.?\s*)?(\d+)',t,re.I) or re.search(r'(?:fv|face).{0,12}?spl\w*[^\d]*(\d+)[^\d]+(?:rs\.?)?\s*(\d+)',t,re.I)
+            if x:L.append((pd.Timestamp(a[0]),float(x[1]),float(x[2])))
+    SP[k]=sorted(L)
+def rows_amt(k):
+    o=[]
+    for d,ann,t,p,rem in E.get(k,[]):
+        x=re.search(r'Rs\.?\s*([\d.]+)\s*(?:per share|/-)',rem);pc=re.sub('[^0-9.]','',p)
+        if not pc or float(pc)==0:continue
+        if x and d.year<2012:
+            try:o.append((d,float(x[1].strip('.'))*100/float(pc)))
+            except ValueError:pass
+        for b in B[B.co==k].itertuples():
+            if abs((b.ex-d).days)<30 and b.n==1:o.append((d,b.amt*100/float(pc)))
+    return o
+STD=[1,2,5,10,100,50,20,4,3]
+def snap(x):
+    y=min(STD,key=lambda s:abs(np.log(s/x)));return y if abs(np.log(y/x))<.12 else None
+CA={}
+def fv(k,d):
+    d=pd.Timestamp(d);s=SP.get(k,[])
+    if k not in CA:CA[k]=[(a,snap(v)) for a,v in rows_amt(k) if snap(v)]
+    seg=lambda x:sum(x>=t for t,_,_ in s)
+    v=[f for a,f in CA[k] if seg(a)==seg(d)]
+    if v:return max(set(v),key=v.count),'amount/percent of this segment'
+    for t,a,b in s:
+        if d<t:return a,'split'
+    if s:return s[-1][2],'split'
+    return 10,'assumed'

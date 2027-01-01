@@ -1,0 +1,16 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343')
+from h import *
+from src.loaders import backtest_sizes as bs
+from src.engine.membership import members_on
+for key,start in (('nifty_500','1999-07'),('nifty_total_market','2021-11')):
+    i=inputs(key,start);t=time.time();r=bs.actual_ratio(i['px']);t1=time.time();c=bs.market_caps(i['px'],r);t2=time.time();print(key,r.shape,'ratio %.1f caps %.1f s'%(t1-t,t2-t1))
+    sig=[k for k in rc.signal_positions(i['px'].index,0,rc.THROUGHOUT) if i['px'].index[k]>=i['start'].start_time-pd.Timedelta(days=5)]
+    rows=[]
+    for k in sig:
+        d=i['px'].index[k];m=members_on(i['m'],d.date(),canonical=True) or [];m=[x for x in m if x in i['px']]
+        p=i['px'].iloc[k][m].notna();rows.append((d.year,len(m),int(p.sum()),int((p&c.iloc[k][m].isna()).sum()),int((p&r.iloc[k][m].isna()).sum()),c.iloc[k][m].sum()/1e5))
+    q=pd.DataFrame(rows,columns='y members priced nocap noratio total_lakhcr'.split());print(q.groupby('y').agg(dict(members='mean',priced='sum',nocap='sum',noratio='sum',total_lakhcr='last')).round(1))
+    d=c.iloc[-1].nlargest(8);print(d.round(0).to_dict())
+
+n=pd.read_csv('data/nse_market_caps.csv');print(n.iloc[0].to_dict())
+c.to_pickle('/tmp/claude-0/s/193589310734/scratchpad/s343/caps_tm.pkl')

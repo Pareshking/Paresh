@@ -1,0 +1,12 @@
+import pandas as pd,numpy as np
+q=pd.read_csv('check.csv'); s=q[~q.action.fillna('').str.contains('bonus|split|rights')].copy()
+s['amt']=s.amt.str.strip('[]').str.split(',').map(lambda v:sum(float(x) for x in v if x.strip()) if isinstance(v,list) else np.nan)
+s['f1']=1-s.amt/s.before; s['f2']=s.aft/(s.aft+s.amt); s['y']=s.date.str[:4]
+print(len(s),'no price',s.before.isna().sum())
+m=s[(s.f1-s.factor).abs()>.003]; print('not 1-D/C:',len(m)); print(m[['date','ticker','factor','f1','f2','before','amt','bdate','adate','per']].round(4).to_string())
+print('step in file differs'); print(s[(s.step-s.factor).abs()>.006][['date','ticker','factor','step','adate']].to_string())
+print('under 10%'); print(s[s.per<9.995][['date','ticker','per','before','amt']].to_string())
+g=s.assign(y=s.y); print(g.groupby('y').agg(n=('per','size'),ret=('ret','median'),exp=('exp','median'),op=('open','median')).round(1).to_string())
+s['z']=(s.ret-s.exp)/s.sd; bad=s[(s.ret>s.exp*.35)]; print('little fall',len(bad),'of which z>2',(bad.z>2).sum())
+print(bad[bad.z>1.5][['date','ticker','amt','before','exp','ret','open','sd','worst','worstret','source']].assign(source=bad.source.str[:75]).round(1).to_string())
+a=s.dropna(subset=['f2']); print('f1 vs f2 diff abs median/max',(a.f1-a.f2).abs().median().round(4),(a.f1-a.f2).abs().max().round(4))

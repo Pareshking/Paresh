@@ -1,0 +1,20 @@
+"""local: the long build from saved packs, its detail pickled for the actions merger"""
+import sys,json,glob,pickle;from pathlib import Path
+R,S,W=sys.argv[1],'/tmp/claude-0/s/193589310734/scratchpad/',Path(sys.argv[2]);sys.path.insert(0,R)
+import pandas as pd,scripts.build_nse_long_prices as b
+from src.loaders import nse_history as nh,nse_prices as npx
+from src.loaders.nse_bundle import with_full_extra
+from src.loaders.nse_identity import auto_renames
+from src.loaders.nse_backfill import api_actions
+notes=json.loads((npx.DIR/'notes.json').read_text())
+P=pd.read_parquet(S+'new_rel/nse_raw_pack.parquet');P['date']=pd.to_datetime(P.date);P,_=with_full_extra(P)
+ren={**auto_renames(set(P.symbol.dropna().unique())),**(notes.get('renames') or {})};keep,raw=b.wanted_symbols(notes,ren);P=P[P.symbol.isin(raw)]
+A,_=b.with_tejhq(nh.merge_actions(pd.read_parquet(S+'new_rel/nse_actions_pack.parquet'),[api_actions(json.load(open(f))) for f in sorted(glob.glob(S+'rel/api/y*.json'))]))
+A,_=b.with_known_demergers(A);A=A[A.symbol.isin(raw)]
+b.bse_fill.fill=lambda *a,**k: pickle.load(open(S+'build/fill9.pkl','rb'))
+import src.loaders.nse_adjusted as na
+w=na.wide(P);rc=w['close'];rc.index=pd.DatetimeIndex(rc.index)
+d={};c,v,r=b.build(P,A,notes,ren,keep,bse=pd.DataFrame(),detail=d)
+then=npx.on_trading_symbol(na.basis_actions(A),rc,ren)
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet');x=c.to_numpy();y=L.to_numpy();print(c.shape,L.shape,'same as long_new',bool(((x==y)|((x!=x)&(y!=y))).all()) if x.shape==y.shape else 'shape')
+pickle.dump((d,then,notes,c),open(W/'detail.pkl','wb'))

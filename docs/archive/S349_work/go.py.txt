@@ -1,0 +1,6 @@
+import sys,pickle,time;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/lim')
+import sim;w,r=sys.argv[1],sys.argv[2];sim.load(w);o={};t0=time.time()
+for k in(0,3,6,9,12):
+    for m in sim.MODES:
+        x=sim.run(r,m,k,full=True);f=x['f'];o[m,k]={a:x[a] for a in('m','mt','fall','fallt','a','at')}|{'ev':f['ev'],'nb':f['n_b'],'ns':f['n_s'],'tr':len(f['trades'])}
+pickle.dump(o,open(sim.S+f'lim/out.{w}.{r[:8].split()[0]}.pkl','wb'));print(w,r,round(time.time()-t0),{m:round(o[m,0]['a'],2) for m in sim.MODES})

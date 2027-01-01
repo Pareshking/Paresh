@@ -1,0 +1,27 @@
+import pandas as pd,numpy as np,sys,json
+sys.path.insert(0,'.');S='/tmp/claude-0/s/193589310734/scratchpad/'
+from src.engine import early_history as eh, index_universe as iu
+E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet');L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet')
+E.index=pd.DatetimeIndex(E.index).as_unit('ns');L.index=pd.DatetimeIndex(L.index).as_unit('ns')
+b=[c for c in E if c in L];sh=E.index.intersection(L.index)
+r=L.loc[sh,b]/E.loc[sh,b];last=r.ffill().iloc[-1];d=(r/last-1).abs()
+print('unscaled',list(last.index[last.isna()]));m=d.max();print('max dev',m.max(),(m>1e-6).sum(),(m>1e-5).sum(),(m>1e-4).sum(),m.nlargest(8).to_dict())
+print('scale !=1:',int(((last-1).abs()>1e-3).sum()))
+eo=[c for c in E if c not in L];x=E[eo].notna().iloc[::-1].idxmax()
+print('early only last session >=2009-11:',int((x>='2009-11-01').sum()),'in 2008-9',int((x>='2008-01-01').sum()))
+from src.loaders.nse_identity import auto_renames
+notes=json.load(open('data/nse_prices/notes.json'))
+ren={**auto_renames(set(E.columns)|set(L.columns)),**notes['renames']};s={o:(a['new_symbol'] if isinstance(a,dict) else a) for o,a in ren.items()}
+def to(c):
+    seen=set()
+    while c in s and c not in seen: seen.add(c);c=s[c]
+    return c
+hit=[(c,to(c),str(x[c].date()),to(c) in E) for c in eo if to(c)!=c and to(c) in L];print('early-only whose later ticker the long file has',len(hit),hit)
+el=eh.lists();allL=set()
+for k in iu.INDICES:
+    m0=iu.index_history(k)
+    if m0: allL|=set(iu.ever_members(m0))
+print('live members in early only',sorted(allL&set(eo)))
+only=E.loc[sh,b].notna()&L.loc[sh,b].isna();c=only.sum();print('848:',c[c>0].to_dict());c9=only.loc['2009'].sum();print('2009:',c9[c9>0].to_dict())
+v=pd.read_parquet(S+'go/long_new/nse_long_close.parquet',columns=['GUJFLUORO']) if 'GUJFLUORO' in L else None;print('GUJ', 'GUJFLUORO' in E,'GFLLIMITED' in E)
+print('long cols blank 2010+',[c for c in L if not L.loc['2010':,c].notna().any()][:20])

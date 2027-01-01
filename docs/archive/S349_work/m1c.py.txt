@@ -1,0 +1,9 @@
+exec(open('/tmp/claude-0/s/193589310734/scratchpad/lim/m1b.py').read().split("rep(x.L,x.b,'first try')")[0])
+raw=x.raw_close;pr=x.pr;ex_lo=raw<=x.low*f+.002+raw*2e-6;ex_hi=raw>=x.high*f-.002-raw*2e-6
+one=np.maximum(pr*x.nb/100,.05)      # a band narrower than one step still allows one step
+tol=np.maximum(.051,raw*.0006)
+T=np.where((x.nb>0)&ex_lo&(raw<pr)&((pr-raw-one).abs()<=tol),-1,np.where((x.nb>0)&ex_hi&(raw>pr)&((raw-pr-one).abs()<=tol),1,0))
+for nm,q in(('all prices',raw>0),('Rs 20 and over',raw>=20),('under Rs 20',raw<20),('low side',x.r<0),('high side',x.r>0)):
+    a=(x.L!=0)&q;b=(T!=0)&q;h=(x.L.to_numpy()==T)&a&b;print(f'{nm}: found {a.sum()}, true {100*h.sum()/a.sum():.1f}% | locks by NSE band {b.sum()}, found {100*h.sum()/b.sum():.1f}%')
+by=x.assign(h=(x.L.to_numpy()==T)&(x.L!=0),k=x.L!=0,t=T!=0,Y=x.date.dt.year).groupby('Y')[['h','k','t']].sum();by['true%']=100*by.h/by.k;by['found%']=100*by.h/by.t;print(by.round(1).to_string())
+al=(x.A!=0);print('locked all day:',al.sum(),'true',f"{100*((x.A.to_numpy()==T)&al).sum()/al.sum():.1f}%")

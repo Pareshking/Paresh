@@ -1,0 +1,58 @@
+"""S342: every payout by one formula, C/(C+D); the finds of 2000-2008 in; the three under a tenth out."""
+import re,sys,csv,pandas as pd,numpy as np
+sys.path.insert(0,'.'); import build_prices as bp
+key=bp.chains(); S='/tmp/claude-0/s/193589310734/scratchpad/'
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['date','company','close']).sort_values('date'); G=dict(tuple(P.groupby('company')))
+A=list(csv.DictReader(open('actions.csv',newline=''))); F=['date','ticker','factor','action','source','note']
+def pc(t,d):
+    g=G[key[t]]; d=pd.Timestamp(d); b=g[g.date<d].iloc[-1]; a=g[g.date>=d].iloc[0]; return b.close,a.close,a.date,b.date
+OUT={('2000-04-12','TNPETRO'),('2000-04-13','COROMNFERT'),('2001-08-28','KIRLOSOIL')}; log=[]
+rows=[]
+for r in A:
+    k=(r['date'],r['ticker'])
+    if k in OUT: log.append((*k,r['factor'],'','out: under a tenth')); continue
+    if k==('2001-07-09','GODREJINDS'):
+        r['action']='final dividend Rs 3, ex 2001-07-09'; r['source']='NSE\'s action list ("Agm/Div Rs.3 Per Share"), 50% of Rs 6; the price fell from 17.95 to 14.90. The Economic Times table\'s 30% was read as a percentage'
+    if k==('1998-06-17','MAX'): r['factor']='0.5380'
+    if k==('1997-08-27','GLFL'): r['factor']='0.7200'
+    m=re.search(r'dividends? (?:of )?Rs\.? ?([\d,]+(?:\.\d+)?)',r['action'])
+    if m and not re.search('bonus|split|rights|demerg|and ',r['action']):
+        D=float(m[1].replace(',','')); p,c,a,b=pc(r['ticker'],r['date']); n=c/(c+D); old=float(r['factor'])
+        log.append((*k,old,round(n,4),f'D {D} before {p} after {c} on {a.date()} pct {100*D/p:.1f} oldimplies {100*(1-old):.1f}')); r['factor']=f'{n:.4f}'
+    elif 'dividend' in r['action']: log.append((*k,r['factor'],'left',r['action'][:90]))
+    rows.append(r)
+R="ex-date by NSE's settlement rule, 8 sessions before the book closure of %s 2001"
+N=[('2001-09-07','ANSALPROP',1,"BSE's list; Economic Times dividend table (10%); company's annual report for 2000-01; "+R%'19 Sep'),
+('2001-09-06','JINDALPOLY',2.5,"Company's annual report for 2000-01; Economic Times dividend table (25%); "+R%'18 Sep'),
+('2001-07-06','PNBGILTS',1.8,"BSE's list; Economic Times dividend table (18%); company's annual report for 2000-01; "+R%'18 Jul'),
+('2001-09-10','HTMT',5,"BSE's list; company's annual report for 2000-01; "+R%'20 Sep'),
+('2001-08-30','JYOTISTRUC',2.5,"BSE's list; Economic Times dividend table (25%); company's annual report for 2000-01; "+R%'11 Sep'),
+('2001-08-02','SHRIRAMINV',1.8,"BSE's list and company page; ex-date BSE's, whose prices the file has on these days; the price did not fall that week"),
+('2001-07-05','LAKSHVILAS',4.5,"Company's annual report for 2000-01 (45%), one source; "+R%'17 Jul'),
+('2002-02-25','GUJNRECOKE',1,"Company's annual report for 2001-02; Economic Times dividend table (10%), its date"),
+('2003-05-23','ATLASCOPCO',34,"Economic Times dividend table (340%), its date; the price fell from 318.75 to 261.45"),
+('2004-05-17','KRONECOMM',26,"Company's annual report for 2003-04 (interim, 260%); Economic Times dividend table; Yahoo, under ADC India, same day and amount")]
+new=[]
+for d,t,D,s in N:
+    try: p,c,a,b=pc(t,d)
+    except Exception as e: print('NO PRICE',t,e); continue
+    kind='interim' if t=='KRONECOMM' else 'final'; new.append(dict(date=str(a.date()),ticker=t,factor=f'{c/(c+D):.4f}',action=f'{kind} dividend Rs {D:g}, ex {d}',source=s,note='')); log.append((d,t,'new',new[-1]['factor'],f'before {p} ({b.date()}) after {c} ({a.date()}) pct {100*D/p:.1f}'))
+def day(d,t,act,s,f=None):
+    p,c,a,b=pc(t,d); f=f or c/p; new.append(dict(date=str(a.date()),ticker=t,factor=f'{f:.4f}',action=act,source=s,note='price of the day' if act.startswith('demerger') and 'three' not in act else '')); log.append((d,t,'new',new[-1]['factor'],f'{p} -> {c} on {a.date()}'))
+day('2004-06-15','DABUR','demerger of Dabur Pharma, one share for two, ex 2004-06-15','BSE\'s list ("Scheme of Arrangement"); domain-b 26 Jun 2004 (terms)')
+p,c,_,_=pc('EIDPARRY','2003-12-26'); day('2003-12-26','EIDPARRY','demerger of farm inputs, one Coromandel Fertilisers share for three, ex 2003-12-26',"Company's annual report for 2003-04 (terms); BSE's list; Coromandel closed at 182.00 that day, a third of it Rs 60.67 a share",c/(c+182/3))
+day('2008-02-15','RPGLS','demerger, one new share for one, ex 2008-02-15',"Company's annual report for 2007-08 (record date 22 Feb 2008); BSE's list")
+day('2008-04-23','ELGITYRE','demerger of Treadsdirect, ex 2008-04-23','NSE Indices press release of 21 Apr 2008 (ex-date); BSE\'s list; ratio not found')
+day('2004-06-18','MORAREALTY','demerger of its tools division into Nicholas Piramal, six Rs 10 preference shares for five, ex 2004-06-18','Nicholas Piramal annual report 2006 (23,372,280 preference shares); ex-date from the record date of 25 Jun 2004')
+g=G[key['MORAREALTY']]; print(g[(g.date>='2004-06-14')&(g.date<='2004-06-25')].to_string()); 
+day('2003-09-15','IDBIBANK','rights 1:2 at Rs 22, ex 2003-09-15','IDBI annual report 2004 (premium of Rs 12); Business Standard May 2003 (one for two); ex-date from the record date of 20 Sep 2003',(2*pc('IDBIBANK','2003-09-15')[0]+22)/3/pc('IDBIBANK','2003-09-15')[0])
+rows=sorted(rows+new,key=lambda r:(r['date'],)) if False else rows
+import bisect
+for n in new:
+    i=max([j for j,r in enumerate(rows) if r['date']<=n['date']],default=-1)+1; rows.insert(i,n)
+L=pd.DataFrame(log,columns='date ticker old new why'.split()); L.to_csv(S+'s342/one_formula.csv',index=False)
+if '--write' in sys.argv:
+    nl='\r\n' if b'\r\n' in open('actions.csv','rb').read() else '\n'
+    w=csv.DictWriter(open('actions.csv','w',newline=''),F,lineterminator=nl); w.writeheader(); w.writerows(rows)
+q=L[~L.old.isin(['new'])].copy(); q['o']=pd.to_numeric(q.old,errors='coerce'); q['n']=pd.to_numeric(q.new,errors='coerce'); q['ch']=(q.n/q.o-1)*100
+print(len(q),'median change %',q.ch.median(),'range',q.ch.min(),q.ch.max()); print(q[(q.ch.abs()>1.2)|q.n.isna()].to_string()); print(L[L.old=='new'].to_string())

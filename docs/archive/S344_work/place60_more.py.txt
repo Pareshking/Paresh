@@ -1,0 +1,34 @@
+import sys;S='/tmp/claude-0/s/193589310734/scratchpad';F=sys.argv[1];sys.argv=['x',S+'/'+F];sys.path.insert(0,S+'/mc6')
+import numpy as np,pandas as pd,types,os
+if not os.path.exists(S+'/'+F+'/val.npy'):np.save(S+'/'+F+'/val.npy',np.zeros((1,1)))
+import extra as x
+K=(0,3,6,9,12);a='            sold_n.append(len(gone))\n';src=x.src;assert src.count(a)==1
+i='            before = {j: u * ff[t, j] / acct'
+assert src.count(i)>=1
+src=src.replace(a,a+'''            GONE_=[(j,place[j]+1) for j in gone if able[j] and place[j]>=v["keep"]]
+''').replace('            names_now = kept + new\n','''            names_now = kept + new
+            if facts is not None and new:
+                for j,pl in GONE_:
+                    facts.setdefault("sw",[]).append((D.dates[t],pl,ff[t,j]/paid[j]-1,*[(ff[min(t+h_,D.end),j]/ff[t,j]-1,np.mean([ff[min(t+h_,D.end),z_]/ff[t,z_]-1 for z_ in new]),D.bench[min(t+h_,D.end)]/D.bench[t]-1) if t+h_<=D.end else (np.nan,)*3 for h_ in (21,42,63,126,250)]))
+''')
+w=types.ModuleType('w');w.__file__='/home/user/Paresh/scripts/research/monte_carlo_rules.py';exec(compile(src,'w','exec'),w.__dict__);w.D=x.D
+print(F)
+for m in(3,4.5):
+  for n in(10,15,20,25,30):
+    q=[w.simulate({'n':n,'keep':round(m*n)},k=k) for k in K]
+    g=lambda s,a,b:(lambda z:(100*((z.iloc[-1]/z.iloc[0])**(365.25/(z.index[-1]-z.index[0]).days)-1),100*(z/z.cummax()-1).min(),100*(z/z.cummax()-1).mean()))(s.loc[a:b])
+    print(f'{m}x n={n}',*[np.round(np.mean([g(s,*r) for s in q],0),1) for r in((('1999','2009'),('2009-12-31','2026-11')) if F=='mc6' else (('2021','2026-11'),))])
+for keep in(60,90):
+    A=[]
+    for k in K:
+        f={};w.simulate({'keep':keep},k=k,facts=f);A+=[(k,*r[:3],*sum(r[3:],())) for r in f['sw']]
+    A=pd.DataFrame(A);A['b']=pd.cut(A[2],[0,60,90,150,9999]);H=('1M','2M','3M','6M','12M')
+    for lab,s in((('1999-2009',A[1]<'2010'),('2010-2026',A[1]>='2010')) if F=='mc6' else (('750',A[1]>'2000'),)):
+        for bl,z in [('all',A[s])]+([(str(b),y) for b,y in A[s].groupby('b',observed=True)] if keep==60 else []):
+            print(keep,lab,bl,len(z)//5,'| '.join(f'{h} sold {100*z[4+3*i].mean():.1f} new {100*z[5+3*i].mean():.1f} idx {100*z[6+3*i].mean():.1f}' for i,h in enumerate(H)))
+if F=='mc6':
+    C=[('Tech crash','2000-02-21','2001-09-21'),('2006','2006-05-10','2006-06-14'),('2008','2008-01-04','2009-03-09'),('2011','2010-11-05','2011-12-20'),('2015-16','2015-03-03','2016-02-25'),('2018-19','2018-01-23','2019-08-22'),('Covid','2020-01-20','2020-03-23'),('2024-25','2024-09-26','2025-03-04')]
+    for k_ in(60,90):
+        q=[w.simulate({'keep':k_},k=k) for k in K];print(k_,[(n,round(np.mean([100*(s.asof(pd.Timestamp(b))/s.asof(pd.Timestamp(a))-1) for s in q]),1)) for n,a,b in C])
+else:
+    for k_ in(40,60,90,150):print(k_,[ (round(w.a_year(s:=w.simulate({'keep':k_},k=k)),1),round(w.fall(s),1)) for k in K])

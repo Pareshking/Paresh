@@ -1,0 +1,26 @@
+import sys,json,os,time,random,subprocess;sys.path.insert(0,'/home/user/Paresh')
+import requests
+from src.core.http_headers import BSE_API
+from scripts.bse_api import fetch
+S='/tmp/claude-0/s/193589310734/scratchpad/';G=S+'s342/gaps/'
+s=requests.Session();s.headers.update(BSE_API);m=dict(json.load(open(S+'bse/map.json')))
+for l in open(G+sys.argv[1]):
+    k,*ys=l.split()
+    for h in m.get(k,[]):
+        f=G+f'rep/{h}.json'
+        if not os.path.exists(f):
+            import gzip;g=S+f'bse/rep/{h}.gz';open(f,'wb').write(gzip.open(g).read() if os.path.exists(g) else fetch(s,'reports',code=h))
+        L={}
+        for r in json.load(open(f)).get('Table',[]):
+            if r['PDFDownload']:L.setdefault(int(r['Year']),[]).append(r['PDFDownload'])
+        print(k,h,'has',[y for y in sorted(L) if y<2011],flush=True)
+        for y in map(int,ys):
+            if any(os.path.exists(p+f'{h}_{y}.txt') for p in(G+'txt/',S+'bse/txt/')):continue
+            for u in L.get(y,[])[:1]:
+                time.sleep(random.uniform(3,4))
+                r=s.get(u,timeout=150)
+                if r.status_code in(401,403,429):print('STOP',r.status_code);sys.exit()
+                if r.content[:4]!=b'%PDF':print('notpdf',u);continue
+                p=G+f'pdf/{h}_{y}.pdf';open(p,'wb').write(r.content);o=G+f'txt/{h}_{y}.txt'
+                subprocess.run(['pdftotext','-layout',p,o],stderr=subprocess.DEVNULL,timeout=150);print('  got',y,os.path.getsize(o)//1024,flush=True)
+print('END')

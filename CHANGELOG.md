@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2027-01-02
+- **The Backtest reads one price file, August 1997 to today, in place of two joined while you wait.** In it every dividend of a tenth of the price or more, every demerger with the days the old share then sat locked at its limit, and 60 actions NSE's lists missed are taken out. Past results move: the live rule's Nifty 500 run from January 2010 and from July 1999 both read differently from yesterday; the new figures are on the page. The live ranking, the record and the books are unchanged (S342).
+- Behind the pages: the adjusted price files now have the open, high, low and volume of every day beside the close, from August 1997 to date. No page reads them (S338).
+- The Backtest opens on the newest live rules by itself when they change (S334).
 - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
 - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
 

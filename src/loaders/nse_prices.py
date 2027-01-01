@@ -55,6 +55,7 @@ import numpy as np
 import pandas as pd
 
 from src.loaders import nse_adjusted as na
+from src.loaders import price_rules
 
 DIR = Path(__file__).resolve().parents[2] / "data" / "nse_prices"
 CLOSES_FILE = "closes.parquet"
@@ -417,6 +418,27 @@ def correct(close: pd.DataFrame, corrections: Iterable[dict[str, Any]] | None) -
     return out
 
 
+def on_joined_symbol(corrections: Iterable[dict[str, Any]] | None, columns: Iterable[str],
+                     renames: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[str]]:
+    """(corrections under the symbol the joined series carries, those no series carries).
+
+    A correction written under the name of its day (SUNCLAYLTD, now TVSHLTD; GAMMNINFRA, now AJRINFRA)
+    found no column once the series were joined, and was left out without a word (S331 F86).
+    """
+    have, out, lost = set(columns), [], []
+    for c in corrections or []:
+        s, seen = c["symbol"], set()
+        while s not in have and s in (renames or {}) and s not in seen:
+            seen.add(s)
+            a = renames[s]
+            s = a["new_symbol"] if isinstance(a, dict) else a
+        if s in have:
+            out.append({**c, "symbol": s})
+        else:
+            lost.append(f"{c['symbol']} {c['before']}")
+    return out, lost
+
+
 # A correction and the factor applied near its date this close (|log ratio|) are one action.
 CORRECTION_MATCH = 0.02
 
@@ -520,6 +542,7 @@ def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataF
     """nse_adjusted.action_factors, kept for the same closes and actions. Each caller gets its own copy."""
     try:
         h = hashlib.sha256(np.ascontiguousarray(closes.to_numpy(dtype=float)))
+        h.update(b"newest" if price_rules.newest() else b"2026")      # the two sets of rules give two sets of factors (S342)
         for part in (closes.index, closes.columns, moved.columns, moved):
             h.update(np.ascontiguousarray(np.asarray(pd.util.hash_pandas_object(part, index=False) if isinstance(part, pd.DataFrame)
                                                      else pd.util.hash_array(np.asarray(part)))))
@@ -543,9 +566,13 @@ def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataF
 
 
 def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterable[str],
-                   *, notes: dict[str, Any] | None = None
+                   *, notes: dict[str, Any] | None = None, detail: dict[str, Any] | None = None
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """(adjusted closes for `symbols`, a report of what was and was not found)."""
+    """(adjusted closes for `symbols`, a report of what was and was not found).
+
+    `detail`, when given, receives what the closes were made with, for the rest of the day's bar (src/loaders/nse_ohlcv.py):
+    the joined raw closes, both factor grids, the corrections applied, the joins, the names that repeat a series and each action's
+    verdict (src/loaders/price_actions.py)."""
     notes = notes or {}
     # Renames: NSE's symbol-change list and ISINs (nse_identity), each joined
     # only where the series meet; the ledger in notes.json overrides them.
@@ -563,7 +590,19 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     raw = chain_symbols(closes, renames, not_joined, landed)
     joined = join_landed(factors, landed, product=True)
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
-    corrections, superseded, replacing = uncovered(notes.get("corrections"), joined, renames)
+    noted, no_series = notes.get("corrections") or [], []
+    if price_rules.newest():
+        noted, no_series = on_joined_symbol(noted, raw.columns, renames)
+    else:
+        noted = [c for c in noted if not c.get("long_file_only")]       # waits for the user's look at the ranks (S342, part 6)
+    corrections, superseded, replacing = uncovered(noted, joined, renames)
+    if detail is not None:
+        shares = na.share_factors(factors, verdicts.assign(session=verdicts["session"].map(dict(zip(
+            pd.DatetimeIndex(factors.index).astype("datetime64[ns]"), factors.index)))))
+        shares = join_landed(shares, landed, product=True)
+        # where a correction replaced an action, the action's ratio goes with it: the correction names its own
+        detail.update(raw=raw, factors=joined, share_factors=shares.where(joined != 1.0, 1.0),
+                      corrections=corrections, landed=dict(landed), repeats={}, verdicts=verdicts)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     wanted = list(dict.fromkeys(symbols))
@@ -572,6 +611,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         succ = landed_in(landed, s)
         if s not in close.columns and succ in close.columns:
             close[s] = close[succ]
+            if detail is not None:
+                detail["repeats"][s] = succ
     cols = [s for s in wanted if s in close.columns and close[s].notna().sum() > 0]
     out = close[cols].sort_index().astype("float32")
     report = {
@@ -585,6 +626,7 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "rights_issues": verdicts.loc[verdicts["kind"] == "rights", "verdict"].value_counts().to_dict(),
         "actions_moved_to_old_symbol": actions_moved,
         "corrections_superseded_by_an_action": superseded,
+        "corrections_without_a_series": no_series,
         "corrections_replacing_an_action": replacing,
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,

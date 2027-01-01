@@ -1,0 +1,14 @@
+import sys,time,requests,re,json,collections;sys.path.insert(0,'/home/user/Paresh')
+S='/tmp/claude-0/s/193589310734/scratchpad'
+from src.core import http_headers as h
+s=requests.Session();H={**h.NSE,'Accept':'application/json','Referer':'https://www.nseindia.com/companies-listing/corporate-filings-financial-results'}
+s.get('https://www.nseindia.com/companies-listing/corporate-filings-financial-results',headers=h.NSE,timeout=30)
+def q(**p):
+    time.sleep(3);r=s.get('https://www.nseindia.com/api/corporates-financial-results',params={'index':'equities','period':'Quarterly',**p},headers=H,timeout=60)
+    if r.status_code!=200:print(p,r.status_code);sys.exit()
+    d=r.json();return d if isinstance(d,list) else d.get('data',d)
+C=lambda d:sorted(collections.Counter(x['toDate'][-4:] for x in d).items())
+d=q(symbol='INFY');json.dump(d,open(S+'/resprobe/infy.json','w'));print(len(d),C(d));o=sorted(d,key=lambda z:time.strptime(z['toDate'],'%d-%b-%Y'));print(json.dumps(o[0]),'\n',json.dumps(o[len(o)//2]))
+for sym in('DHFL','JETAIRWAYS'):
+    e=q(symbol=sym);print(sym,len(e),C(e))
+e=q(from_date='01-07-2009',to_date='31-07-2009');print('July 2009, all',len(e),e[0] if e else None)

@@ -1,0 +1,46 @@
+import json,glob,os,pandas as pd,numpy as np,datetime as D
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+p=pd.read_pickle(S+'s342/reverse/p.pkl'); p['date']=pd.to_datetime(p.date); p=p.sort_values('date'); G=dict(tuple(p.groupby('company')))
+a=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/actions.csv',parse_dates=['date']); a['action']=a.action.fillna('').astype(str); fo=pd.read_csv(S+'s342/gaps/found.csv')
+gaps=pd.read_csv('gaps.csv').drop_duplicates(['c','month']); gm=gaps.groupby('c').month.apply(set).to_dict()
+E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet');E.index=pd.DatetimeIndex(E.index)
+dd=lambda t:pd.Timestamp(D.datetime.fromtimestamp(t,D.timezone.utc).date())
+R=[];M=[];F=[];nd=0;H=glob.glob('nm/*.json')
+for h in H:
+    o=json.load(open(h)); c=o['c']; g=G.get(c)
+    if g is None: continue
+    ours=g.drop_duplicates('date',keep='last').set_index('date').close; best=None
+    for s,n in o['hits'].items():
+        f=f'px/{s}.json'
+        if not os.path.exists(f) or os.path.getsize(f)<300: continue
+        try: x=json.load(open(f))['chart']['result'][0]
+        except Exception: continue
+        ts=x.get('timestamp')
+        if not ts: continue
+        q=x['indicators']['quote'][0]; y=pd.DataFrame({'c':q['close'],'v':q['volume']},index=[dd(t) for t in ts]); y=y[~y.index.duplicated()]
+        e=x.get('events',{}); sp=[(dd(v['date']),v['numerator']/v['denominator']) for v in e.get('splits',{}).values() if v['denominator']]
+        k=pd.concat([ours,y.c],axis=1,keys=['a','b']).dropna(); k=k[k.index<'2010']
+        if len(k)<20: continue
+        rr=np.log(k).diff().dropna(); rr=rr[(rr.abs()<.25).all(axis=1)]; co=rr.a.corr(rr.b); same=(abs(k.a/k.b/((k.a/k.b).rolling(41,center=True,min_periods=5).median())-1)<.03).mean()
+        if (co>.6 or same>.85) and len(k)>60 or (same>.95): 
+            if best is None or len(k)>best[1]: best=(s,len(k),round(co,2),round(same,2),n,y,e,k)
+    if best is None: continue
+    s,nk,co,same,n,y,e,k=best; M.append((c,s,n,nk,co,same,str(y.index[0].date())))
+    ra=(k.a/k.b)
+    names=set(g.symbol)|{c}; A=a[a.ticker.isin(names)]
+    for v in e.get('dividends',{}).values():
+        w=dd(v['date'])
+        if not pd.Timestamp('1997-08-01')<=w<pd.Timestamp('2010-01-01'): continue
+        nd+=1; b=ours[ours.index<w]
+        if b.empty: continue
+        i=ra.index.searchsorted(w); fac=ra.iloc[max(0,i-20):i+1].median(); amt=v['amount']*fac; pc=100*amt/b.iloc[-1]
+        if pc>=8.5:
+            z=A[(A.date-w).abs().dt.days<=75]; ff=fo[fo.company.isin(names)&((fo.year-w.year).abs()<=1)]; aft=ours[ours.index>=w]
+            R.append((c,s,w.date(),round(amt,2),b.iloc[-1],round(pc,1),round(100*(aft.iloc[0]/b.iloc[-1]-1),1) if len(aft) else None,'; '.join(z.action.str[:40]+' '+z.date.astype(str)),'; '.join(f'{r.verdict} {r.ex_date}' for r in ff.itertuples())[:50]))
+    if c in gm and c in E:
+        m=E[c]; t=y[(y.v>0)&y.c.notna()]; t=t[[str(i)[:7] in gm[c] for i in t.index]]; t=t[[i in m.index and pd.isna(m.get(i)) for i in t.index]]
+        if len(t): F.append((c,s,len(t),int(gaps[gaps.c==c].n.sum()),str(t.index[0].date()),str(t.index[-1].date())))
+M=pd.DataFrame(M,columns='c s name n corr same since'.split()); M.to_csv('match.csv',index=False)
+print('searched',len(H),'matched by price',len(M),'dividends',nd)
+R=pd.DataFrame(R,columns='c s date amt close pct move ours found'.split()); R.to_csv('div2.csv',index=False); print('8.5%+',len(R),'ours',(R.ours!='').sum()); print(R[R.ours==''].to_string())
+F=pd.DataFrame(F,columns='c s days_yahoo_traded days_missing a b'.split()); print('gap days that Yahoo shows traded',F.days_yahoo_traded.sum() if len(F) else 0,'companies',len(F)); print(F.sort_values('days_yahoo_traded',ascending=False).head(40).to_string())

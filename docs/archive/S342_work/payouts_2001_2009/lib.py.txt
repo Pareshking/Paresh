@@ -1,0 +1,18 @@
+import pandas as pd,json,re,os,gzip,glob,csv
+S='/tmp/claude-0/s/193589310734/scratchpad/';G=S+'s342/gaps/'
+m=dict(json.load(open(S+'bse/map.json')));T=pd.read_pickle(S+'s342/tick.pkl')
+dt=r'\d\d/\d\d/\d{4}'
+def et():
+    E={}
+    for l in open(S+'ext/et/div.jsonl'):
+        r=json.loads(l);t=r['t'].split('Nifty 50 Stocks')[0].split('|');L=[]
+        for i,x in enumerate(t[:-2]):
+            if re.fullmatch(dt,x) and re.match('Final|Interim|Special|Nil',t[i+1]):
+                ann=t[i-1] if i and re.fullmatch(dt,t[i-1]) else ''
+                rem=t[i+3] if i+3<len(t) else ''
+                L.append((pd.to_datetime(x,format='%d/%m/%Y'),ann,t[i+1],t[i+2],'' if re.fullmatch(dt,rem) else rem))
+        E[r['c']]=L
+    return E
+def acts():
+    A=list(csv.reader(open('/home/user/Paresh/nse_index_rebuild/pre2010/actions.csv',encoding='utf-8')))[1:]
+    return A

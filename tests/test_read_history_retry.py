@@ -23,7 +23,7 @@ class _Reader:
             self.flaky[key] -= 1
             raise RuntimeError("ClientError")
         return pd.DataFrame({"date": [key], "mkt": ["N"], "series": ["EQ"], "symbol": ["A"],
-                             **{c: [1.0] for c in audit.nh.KEEP if c not in ("date", "mkt", "series", "symbol")}})
+                             **{c: [1.0] for c in audit.nh.KEEP_BAR if c not in ("date", "mkt", "series", "symbol")}})
 
 
 def test_a_flaky_session_is_read_on_retry(monkeypatch):

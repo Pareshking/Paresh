@@ -26,6 +26,7 @@ from src.loaders import nse_bundle as nb
 
 KEEP = ["date", "mkt", "series", "symbol", "close", "prev_close", "high", "low",
         "volume", "value"]
+KEEP_BAR = [*KEEP, "open"]      # the long file's pack, since S338; one written before has no open
 
 
 def weekdays(since: date, until: date) -> list[date]:

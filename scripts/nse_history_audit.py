@@ -45,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import audit_limits  # noqa: E402
 from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
+from src.loaders import price_rules  # noqa: E402
 
 CLOSED = "nse/closed_days"
 # A weekday becomes a known closed day only once NSE has had no bundle for it this
@@ -67,7 +68,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
     """Every session's price rows (stock series only, the columns the audit needs)."""
     def one(d):
         p = reader.read_parquet(reader.resolve_current(nh.R2_PRICES, as_of=d.isoformat()))
-        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP]
+        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP_BAR]
 
     frames, failed = [], []
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -97,7 +98,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
         failed = again
     if bad:
         log(f"  unreadable: {len(bad)} {bad[:5]}")
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP_BAR)
 
 
 REREAD_DAYS = 10   # the newest Bc days are read again each build: a late revision is picked up
@@ -271,6 +272,12 @@ def write(result: dict, out: Path, since: date, until: date) -> str:
 
 
 def main(argv=None) -> int:
+    """Judged by the rules the long file is built with (src/loaders/price_rules.py)."""
+    with price_rules.newest_rules():
+        return run(argv)
+
+
+def run(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--since", type=date.fromisoformat, default=date(2008, 1, 1))

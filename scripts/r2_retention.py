@@ -84,6 +84,9 @@ RETAINED_DATASETS: dict[str, str] = {
     "prices/nse_long_close": "archive/prices/nse_long_close",
     "prices/nse_long_value": "archive/prices/nse_long_value",
     "prices/nse_long_report": "archive/prices/nse_long_report",
+    # The one price file, 1997 to date (S342), written by the same build, each copy the whole history (~26 + 35 MB).
+    "prices/nse_history_close": "archive/prices/nse_history_close",
+    "prices/nse_history_value": "archive/prices/nse_history_value",
     # The Sectors and Market pages' daily history (S304 B, 13 Dec 2026), ~11 MB a night: the app reads
     # the newest only, and a copy is rebuilt from the price data, so the newest two are kept.
     "snapshots/daily_history": "snapshots/daily_history",
@@ -101,6 +104,8 @@ KEEP_LATEST_ONLY: dict[str, int] = {
     "prices/nse_long_close": 2,
     "prices/nse_long_value": 2,
     "prices/nse_long_report": 2,
+    "prices/nse_history_close": 2,
+    "prices/nse_history_value": 2,
     "snapshots/daily_history": 2,
 }
 

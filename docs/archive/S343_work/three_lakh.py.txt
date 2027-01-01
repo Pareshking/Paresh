@@ -1,0 +1,22 @@
+import sys
+src=open('few.py').read().split('res={}')[0];exec(src)
+import pickle
+r=pickle.load(open('few/n20.pkl','rb'));A=pd.DataFrame(pickle.load(open('few/n20.pkl.px','rb')));A=A[~A.index.duplicated()]
+F=[(d,w,A.loc[d],RAW.loc[d].reindex(A.columns) if d in RAW.index else pd.Series(np.nan,index=A.columns)) for d,p,w in r['fills']]
+t=pd.read_pickle('idea.pkl');R=[x for x in pickle.load(open('idea.0','rb'))]
+am={x[0]:x[4] for x in R};l=[v for k,v in am.items() if k>='2020'];print('months since 2020',len(l),'over 3L',sum(v>3e5 for v in l),'over 2L',sum(v>2e5 for v in l),'all months over 3L',sum(v>3e5 for v in am.values()),len(am))
+o=[]
+for i,f in enumerate(F):
+    m=str(f[0])[:7]
+    if m in set(t.m) and am[m]>3e5:
+        y=(END-f[0]).days/365.25;z=go(F[i:],A,r['lastpx'],am[m],True,16.);o.append((m,100*((z[0]/am[m])**(1/y)-1),100*z[1]))
+o=pd.DataFrame(o,columns=['m','r','i']).set_index('m');u=t.set_index('m')
+print(u.loc[o.index,['any','r3L','i3L']].join(o).assign(amt=[am[m]/1e5 for m in o.index]).round(1).to_string())
+c=u.r3L.copy();c[o.index]=o.r;ci=u.i3L.copy();ci[o.index]=o.i
+for a in ('2010','2019-12'): s=u.index>=a;print(a,'max(3L,formula)',c[s].mean().round(1),ci[s].mean().round(1),'3L',u.r3L[s].mean().round(1))
+# 1999 start, period costs, 3L and flat fee
+sch=[('1990',300.),('2001-01-01',120.),('2004-10-01',100.),('2010-01-01',30.)]
+src2=src.replace("c=15/1e4","c=[x for a_,x in sch if pd.Timestamp(a_)<=d][-1]/2e4");exec(src2.split('def go')[0].split('RAW=')[0]);exec('def go'+src2.split('def go')[1])
+for a in (3e5,):
+    for wh,fe in ((False,0),(True,0),(True,16.)):
+        z=go(F,A,r['lastpx'],a,wh,fe);print(a,wh,fe,round(100*((z[0]/a)**(365.25/(END-F[0][0]).days)-1),2),round(100*z[1],1),'end',round(z[0]/1e7,2),'cr')

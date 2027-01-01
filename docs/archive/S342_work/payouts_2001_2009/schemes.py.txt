@@ -1,0 +1,20 @@
+from win import *
+B=pd.read_pickle(S+'bse/ca.pkl');inv={c:k for k,h in m.items() for c in h}
+x=B[(B.d<'2010')&~B.Purpose.str.contains('ividend|General|Delist|E.G.M',na=False)].drop_duplicates(['scrip_code','d','Purpose'])
+L=[(inv.get(str(r.scrip_code)),r.d,r.Purpose or '',r.RD_Date) for r in x.itertuples()]
+for f in glob.glob(S+'bse/act/*.gz')+glob.glob(G+'act/*.gz'):
+    k=inv.get(os.path.basename(f)[:-3])
+    for r in json.loads(gzip.open(f).read()).get('Table2',[]):
+        p=r['purpose'] or ''
+        if 'ividend' in p or 'G.M' in p:continue
+        z=re.findall(r'\d\d/\d\d/\d{4}',r['BCRD'] or '');d=pd.to_datetime(r['Ex_date'],errors='coerce') if r['Ex_date'] else (pd.to_datetime(z[0],format='%d/%m/%Y')-pd.Timedelta(days=8) if z else None)
+        if d is not None and d==d and d<pd.Timestamp('2010'):L.append((k,d,p+' [act]',r['BCRD']))
+Gp={k:v.sort_values('date').reset_index(drop=True) for k,v in P.groupby('company')};n=0
+for k,d,p,rd in sorted((l for l in L if l[0] in Gp),key=lambda l:l[1]):
+    v=Gp[k];i=int(v.date.searchsorted(d))
+    if i<1 or i>=len(v):continue
+    n+=1;s=v.factor.values[max(0,i-30):i+30];st=abs(s[:-1]/s[1:]-1).max()
+    if st<.02:
+        w=v.close[i-1];mn=v.close[i:i+8].min()/w-1
+        print(k,d.date(),str(p)[:55].strip() or '(blank)','RD',rd,f'min8 {mn:+.0%}',win(k,d,2,7))
+print(n)
