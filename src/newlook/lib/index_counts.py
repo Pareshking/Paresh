@@ -297,7 +297,7 @@ def best_then_next(close: pd.DataFrame, names: dict, keys: list[str], against: s
         if len(a) < top:
             continue
         led = list(a.sort_values().index[-top:][::-1])
-        out.append({"led": y, "indices": len(a), "five": [names.get(k, k) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
+        out.append({"led": y, "indices": len(a), "five": [plain_name(names.get(k, k)) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
                     "next_year": number(r.loc[y + 1, led].mean() * 100), "market_next": number(r.at[y + 1, against] * 100)})
     return out
 

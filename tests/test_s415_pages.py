@@ -270,3 +270,24 @@ def test_what_the_middle_company_costs_is_said_in_whole_sentences() -> None:
         ["Price for a year’s profit", "about 53 times", "for its middle company, without other income. We count few companies, so it may be anywhere from 47 to 66 times." + end],
         ["Price for a year’s profit", "not sure", "We count few companies, so it may be anywhere from 50 to 231 times for its middle company, without other income." + end],
         ["Price for a year’s profit", "not sure", "We count few companies, so it may be anywhere from 50 times up for its middle company, without other income." + end]]
+
+
+# ── Indices, weight 2 and 3 ───────────────────────────────────────────────────
+
+def test_the_index_that_is_the_word_stands_first() -> None:
+    """S415, B109: `IT` showed 32 indices, Capital Markets first and the IT index as the 27th."""
+    from tests.test_s388_second_reader import cut
+    piece = cut("indices", "const nameOfRow=", "const go=()=>{const v=a=>cols[s][1](a._r),F=")
+    names = ["Capital Markets", "Healthcare", "MidSmall IT and Telecom", "IT", "Nifty 500 Value 50", "Nifty 50", "Nifty 50 Equal Parts"]
+    got = said(piece + "const word=plain(w),typed=parts(w),F=names.map(n=>[fits({_r:n}),n]);const out=F.filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);",
+               [{"w": w, "names": names} for w in ("IT", "nifty 50", "capital", "pital", "")], "const plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,''),o={},cols=[['',n=>n]];")
+    assert got == [["IT", "MidSmall IT and Telecom"], ["Nifty 50", "Nifty 50 Equal Parts", "Nifty 500 Value 50"], ["Capital Markets"], ["Capital Markets"], names]
+
+
+def test_the_best_five_bear_the_names_of_the_table() -> None:
+    """S415, A104: "Nifty India Corporate Group Index - Mahindra Group" where the table of all indices says Mahindra Group."""
+    from src.newlook.lib import index_counts as ic
+    days = pd.to_datetime([f"{y}-12-31" for y in range(2019, 2023)])
+    close = pd.DataFrame({k: [100.0, 110 + i, 120 + i, 130 + i] for i, k in enumerate("abcdef")}, index=days)
+    got = ic.best_then_next(close, {"f": "Nifty India Corporate Group Index - Mahindra Group"}, list("abcdef"), "a", 3)
+    assert got and "Mahindra Group" in got[0]["five"]
