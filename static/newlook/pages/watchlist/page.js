@@ -43,7 +43,7 @@ const wordW=w=>{const e=el('span','hush');e.setAttribute('aria-hidden','true');e
 
 /* ---------- Watchlist: the picture is the list. One row a share, one scale for all, the market the edge between a blue ground and a pale one ---------- */
 const desk=matchMedia('(min-width:64em)'),NEAR=.05;                                           /* "close to a line": within 5% of it (S369, 3: not yet confirmed; this is the one place) */
-const back=(s,o)=>{const d=dt(s);o.d&&d.setUTCDate(d.getUTCDate()-o.d);o.m&&d.setUTCMonth(d.getUTCMonth()-o.m);o.y&&d.setUTCFullYear(d.getUTCFullYear()-o.y);return iso(d)};
+const back=(s,o)=>{const d=dt(s),n=d.getUTCDate();if(o.d)d.setUTCDate(n-o.d);else{/* the same day of that month, or its last one: a month before 31 December is 30 November */d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-(o.m||0)-12*(o.y||0));d.setUTCDate(Math.min(n,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()))}return iso(d)};
 const ago=(a,b)=>Math.round((dt(b)-dt(a))/864e5),at=s=>{let i=D.days.length-1;while(i>0&&D.days[i]>s)i--;return i},END=D.days.length-1;
 const MKN='Nifty Total Market',IXTO=D.ixto&&D.ixto<D.to?' to '+day(D.ixto):''/* the index's close of the day has not come: its change ends a day earlier, and says so */,TWO1=c=>({...T2[c],...ROWS[c]}),isTA=c=>!!T2[c],LISTS=['the Total Market','the Nifty 1000','smaller companies'],RANKED=NAMES.n.length,NOLIST=D.part?[]:LISTS.filter((_,i)=>!D.lists[i]),NOCAL=!D.cal.meet;
 /* rows come share by share (frame.js): fn runs when those of `codes` are here, at once if they are; one that does not come is said to be missing, never left out */
