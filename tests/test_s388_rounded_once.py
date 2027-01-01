@@ -86,7 +86,7 @@ AS_SENT = {
     "guide": ["swing(s)", "t.at[LOW, 'CMP']", "t['52W High']", "t['CMP']", "v[d]"],
     "indices": ["broad.iloc[-1]", "px.iloc[-1].sum()", "v"],
     "market": ["broad.iloc[-1]"],
-    "portfolio": ["a", "b", "correlation(prices, [s for s in members if s in prices])[1]", "float(RECORD_CONFIG['cost_bps']) / 100", "m.loc[a, b]", "mean", "pd.Series(up).mean()", "r['Current Price']", "r['Entry Price']", "r['Price']", "r['Weight %']"],
+    "portfolio": ["a", "b", "then(r)", "correlation(prices, [s for s in members if s in prices])[1]", "float(RECORD_CONFIG['cost_bps']) / 100", "m.loc[a, b]", "mean", "pd.Series(up).mean()", "r['Current Price']", "r['Entry Price']", "r['Price']", "r['Weight %']"],
     "screener": ["p.max()", "high", "rupees[s].get(day)", "t['52W High']", "t['CMP']", "top"],
     "sectors": ["last.sum()", "q['CMP']"],
     "stock": ["b['Entry Price']", "eps", "float(p.iloc[0])", "line.get(d)", "n", "p.iloc[-1]", "p.iloc[0]", "p.max()", "p0", "p1", "r.eps", "r.rupees", "t[c]", "t[f'{m}M Sharpe']", "total('eps')", "year.max()"],
