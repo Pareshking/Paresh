@@ -179,15 +179,15 @@ def walk_problem(nse: NseDay | None, close: pd.DataFrame, volume: pd.DataFrame, 
     without = sorted(traded - set(c.index))
     if len(without) > MISSING_MAX * max(len(traded), 1):
         return f"{len(without)} of {len(traded):,} shares NSE traded have no close: {', '.join(without[:5])}"
-    before = close.loc[close.index < today].ffill().iloc[-1] if (close.index < today).any() else pd.Series(dtype=float)
+    before = close.loc[close.index < today]
     fresh, other, low = [], [], []
     for sym in sorted(traded & set(c.index)):
         own = rows.loc[[sym]]
         hit = own[(own["close"] - c[sym]).abs() < PAISA]
         if hit.empty:
-            last = before.get(sym)
-            same = pd.notna(last) and ((own["prev_close"] - last).abs() < PAISA).any()
-            (fresh if same or pd.isna(last) else other).append(sym)
+            last = before[sym].dropna().tail(1)        # the share's own last close, as NSE's previous close is; no day is filled
+            same = last.empty or ((own["prev_close"] - last.iloc[0]).abs() < PAISA).any()
+            (fresh if same else other).append(sym)
         elif not v.get(sym, float("nan")) >= hit["volume"].min():
             low.append(sym)
     if fresh:
