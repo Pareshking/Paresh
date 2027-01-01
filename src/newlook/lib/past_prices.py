@@ -158,6 +158,13 @@ def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, pd.Times
     return join(long, own), None if long is None or long.empty else min(long.index[-1], own.index[-1])
 
 
+def trades_as_recorded(history: dict | None) -> bool:
+    """Whether the record's past trades can be worked out on what they were worked out on: the lists of members (`history`) and NSE's own closes. Without
+    one of them others come out, of other months, and nothing may be counted of them."""
+    from src.loaders import nse_prices
+    return bool(history) and nse_prices.load() is not None
+
+
 def under_a_year(closes: pd.DataFrame, day: pd.Timestamp) -> int:
     """How many of these shares have less than a year of prices on the NSE. `closes`: what `daily` gives, which begins with a share's first day there; the
     ranking may hold older ones of the other exchange (TIMEX, on the NSE since 20 April 2026)."""

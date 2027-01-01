@@ -520,3 +520,13 @@ def test_the_guide_counts_the_listed_shares_only_with_the_exchanges_list():
     from src.newlook.figures import guide
     ranked = {"a": {"X"}, "b": {"X", "Y"}, "c": {"Z"}}
     assert guide.every_listed([["V", "Vee"]], ranked) == 4 and guide.every_listed([], ranked) is None and guide.every_listed([["V", "Vee"]], {"a": {"X"}}) is None
+
+
+def test_nothing_is_counted_of_trades_worked_out_without_the_closes_or_the_lists_of_members(monkeypatch):
+    """Data told October "worked out again" as -3.84% without the lists of members and -3.99% without the closes, for -4.02%."""
+    from src.loaders import nse_prices
+    from src.newlook.lib import past_prices
+    monkeypatch.setattr(nse_prices, "load", lambda *_: {"closes": 1})
+    assert past_prices.trades_as_recorded({"baseline": {}}) and not past_prices.trades_as_recorded(None)
+    monkeypatch.setattr(nse_prices, "load", lambda *_: None)
+    assert not past_prices.trades_as_recorded({"baseline": {}})
