@@ -242,3 +242,60 @@ def test_indices_without_names_and_groups_is_about_the_sizes_alone(world):
     world.index.names.clear()
     d = indices(world)
     assert {r[1] for r in d["list"]} <= {page.ic.plain_name(n) for n in page.KNOWN.values()} and len(d["list"]) == len(set(KEYS) & set(page.KNOWN)) and d["six"]["Nifty 50"]["now"][0] is not None
+
+
+# ── Sectors ───────────────────────────────────────────────────────────────────
+
+def sectors(w) -> dict:
+    from src.newlook.figures import sectors as page
+    return page.make(None)["data"]
+
+
+FILES = {"reference/nse_classification.csv": ["Symbol,Industry", *(f"C{i:03d},Hospitals" for i in range(150))], "nse_market_caps.csv": ["Symbol,MarketCap", *(f"C{i:03d},1e10" for i in range(150))],
+         "reference/nse_sector_index_map.csv": ["sector,index_key,role", "Healthcare,nifty_100,headline"], "reference/nse_finer_index_stocks.csv": ["level,index_key,labels", "NSE_Industry,nifty_100,Hospitals"],
+         "reference/nse/equity_l.csv": ["SYMBOL,NAME OF COMPANY", *(f"C{i:03d},C{i:03d} Limited" for i in range(150))]}
+
+
+@pytest.fixture
+def files(world):
+    """The small files of Sectors, in the folder of the made-up market."""
+    for name, rows in FILES.items():
+        (world.tmp / name).parent.mkdir(parents=True, exist_ok=True)
+        (world.tmp / name).write_text("\n".join(rows) + "\n")
+    return world
+
+
+def test_sectors_with_all_its_files(files):
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["n"] == 150 and d["g"]["industry"]["Hospitals"]["sp"]["6"] and d["ix"]["nifty_100"][10] and d["equal"] and d["falls"] and d["to"] == "2026-12-31"
+
+
+@pytest.mark.parametrize("how", ["missing", "empty"])
+@pytest.mark.parametrize("name", FILES)
+def test_sectors_without_one_of_its_small_files(files, name, how, caplog):
+    path = files.tmp / name
+    path.unlink() if how == "missing" else path.write_text(FILES[name][0] + "\n")
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["sp"]["6"] and path.name in caplog.text
+    assert (d["ix"] == {}) == (name == "reference/nse_sector_index_map.csv") and (d["g"]["industry"] == {}) == (name == "reference/nse_classification.csv")
+
+
+def test_sectors_without_the_lists_of_members_tells_todays_companies_alone(files):
+    files.history = None
+    d = sectors(files)
+    one = d["g"]["sector"]["Healthcare"]
+    assert one["n"] == 150 and one["sp"] == {"1": None, "3": None, "6": None, "12": None} and one["yr"] == [] and d["equal"] is None and d["lift"] is None and d["tells"] is None and d["all"]["mid"]["6"] is None
+
+
+@pytest.mark.parametrize("held", ["nothing", "a few weeks"])
+def test_sectors_without_the_long_part_of_the_index_file(files, held):
+    i = files.index
+    files.index = None if held == "nothing" else type(i)(i.close[-17:], i.pe[-17:], i.pb[-17:], i.dy[-17:], {}, {})
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["sp"]["6"] and d["to"] is None and d["ix"] == {} and d["falls"] == {} and d["equal"] is None and d["lift"] is None
+
+
+def test_sectors_without_the_closes_since_1999(files):
+    files.nifty500 = files.nifty500[:0]
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["sp"]["6"] and d["record"] is None and d["pf"] == {}
