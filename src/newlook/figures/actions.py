@@ -16,7 +16,7 @@ from src.core.logger import logger
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
+from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
@@ -227,11 +227,13 @@ def make(site: Any) -> dict:
             lists[k] = None
             continue
         try:
-            code, title = dashboard.INDEX[k]          # each list beside its own index (S372)
-            index = closes[code].dropna()
-            lists[k] = {**one_list(y, index), "ix": title}
+            beside = yardstick.of(k, closes, day)          # each list beside its own index (S372)
+            lists[k] = one_list(y, beside.levels)
+            lists[k].update(beside.words(pd.Timestamp(lists[k]["since"]["days"][0][0] if lists[k].get("since") else day), "ix"))      # of the picture since a change
+            if beside.levels.index[-1] < day:
+                lists[k]["ixlate"] = True
             if not len(y.book):
-                lists[k].update(bf.emptied(y, index, None if code == dashboard.MARKET else title))
+                lists[k].update(bf.emptied(y, beside))
                 continue
             begun = bf.live_start(y)[0]
             lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)

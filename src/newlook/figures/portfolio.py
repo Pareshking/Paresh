@@ -16,13 +16,13 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import limit_trades, listed, names, past_prices, record, version
+from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.book_figures import to_show
 from src.newlook.lib.record import grown, iso, number
 from src.newlook.lib.systems import System
 
-MARKET, MARKET_NAME, MICRO, MICRO_NAME = "nifty_total_market", "Nifty Total Market", bf.MICRO, "Nifty Microcap 250"
+MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
 OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
 NOT_HELD = ()              # S389: the years before are counted by the Sunday job (scripts/build_rule_past.py, "record_rule")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json", "results_calendar.csv",
@@ -30,11 +30,11 @@ FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "mom
     "book_exposure.csv", "track_record_shadow.json", "reference/nse/symbolchange.csv", "price_limits.json", "at_limit.csv", "reference/nse/founders.csv")
 OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MARKET), ("Nifty 500", "nifty_500"), ("Momentum 50", "nifty500_momentum_50"),
           ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
-          ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", MICRO))
+          ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
 GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250"),
           ("250 micro", "nifty_microcap_250"))
-YOUNG = {"smaller_companies": (MICRO, MICRO_NAME), "nifty_1000": (MARKET, MARKET_NAME)}
+YOUNG = ("smaller_companies", "nifty_1000")
 KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
 kept = KEPT.ready
 
@@ -213,8 +213,8 @@ def together(px: pd.DataFrame, prices: pd.DataFrame, members: set, syms: list[st
 
 # ── the two young lists ───────────────────────────────────────────────────────
 
-def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
-    start = bf.live_start(y)[0]
+def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
+    start, index = bf.live_start(y)[0], beside.levels
     rows = record.months(y, index, mom, n500)
     px = record.frame(y)
     fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
@@ -231,7 +231,7 @@ def young(y: System, index: pd.Series, title: str, market: pd.Series, mom: pd.Se
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
-    return {"index": title, "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
+    return {**beside.words(start), "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
@@ -277,7 +277,7 @@ def make(site: Any) -> dict:
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):
-        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, market)}}
+        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, yardstick.of("total_market", index.close, day))}}
 
     # the record: worked out, then live
     start, first = bf.live_start(tm)[0], record.begun(tm)
@@ -372,12 +372,12 @@ def make(site: Any) -> dict:
 
     # the young lists, and the lists side by side since all of them are live
     out["young"] = {}
-    for k, (code, title) in YOUNG.items():
+    for k in YOUNG:
         y = read[k]
         fits = y is not None and y.as_of == day and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k]) if fits else None
+        out["young"][k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume[k]) if fits else None
     out["side"] = beside_index(read, day, market, out)
     every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
     short = names.shorts(every_name)

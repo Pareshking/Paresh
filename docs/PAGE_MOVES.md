@@ -200,6 +200,7 @@ User: "Market = Nifty Total Market, named" (20 Nov); "one market benchmark", wit
 | "The market" on every page, and a single share against it | Nifty Total Market |
 | A result of the Total Market list | Nifty Total Market |
 | A result of the Nifty 1000 list | NSE's own Nifty 1000 from 1 January 2027 (in our files since 16 November 2026 only); until then the Nifty Total Market, and it says so |
+| The same, over a span that crosses 31 December 2026 ("since 2 November") | One joined yardstick: the Nifty Total Market to the close of 31 December, from there the Nifty 1000's own changes; the page says so in one line (`src/newlook/lib/yardstick.py`) |
 | A result of the smaller companies | Nifty Microcap 250, the nearest there is: those companies are smaller still, and it says so |
 | Anything before 14 October 2021 | Nifty 500, named with the reason: the Nifty Total Market did not exist |
 | The recorded months of 2026 | Stay as recorded against the Nifty 500; the list's own index stands first, the recorded figure in the table |

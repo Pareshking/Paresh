@@ -8,7 +8,7 @@ import pytest
 
 from src.newlook.figures import actions, dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import names, past_prices, price_to_profit, shares, stock_words
+from src.newlook.lib import names, past_prices, price_to_profit, shares, stock_words, yardstick
 from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
@@ -21,8 +21,8 @@ def _plain(v: str) -> str:
 # ── S372: each list against its own index ─────────────────────────────────────
 
 def test_the_smaller_companies_stand_beside_the_microcap_250():
-    assert dashboard.INDEX["smaller_companies"] == (bf.MICRO, "Nifty Microcap 250") == ("nifty_microcap_250", "Nifty Microcap 250")
-    assert dashboard.INDEX["total_market"][0] == dashboard.MARKET == "nifty_total_market"
+    assert yardstick.INDEX["smaller_companies"] == (bf.MICRO, "Nifty Microcap 250") == ("nifty_microcap_250", "Nifty Microcap 250")
+    assert yardstick.INDEX["total_market"][0] == dashboard.MARKET == "nifty_total_market"
 
 
 def test_the_line_after_a_change_of_shares_names_the_lists_own_index():

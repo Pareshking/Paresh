@@ -18,13 +18,11 @@ from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version
+from src.newlook.lib import fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
-MARKET, MARKET_NAME = "nifty_total_market", "Nifty Total Market"
-INDEX = {"total_market": (MARKET, MARKET_NAME), "nifty_1000": (MARKET, MARKET_NAME), "smaller_companies": (bf.MICRO, "Nifty Microcap 250")}
-OWN_FROM = pd.Timestamp("2027-01-01")       # the Nifty 1000 list stands beside NSE's own Nifty 1000 from here (S372)
+MARKET = yardstick.MARKET
 NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
@@ -208,16 +206,13 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
     limits = price_limits.AtLimit(day)
-    out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], index.close[INDEX[k][0]].dropna(), None if INDEX[k][0] == MARKET else INDEX[k][1])} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
+    out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], yardstick.of(k, index.close, day))} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history
-        code, title = INDEX[k]
-        if k == "nifty_1000" and bf.live_start(y)[0] >= OWN_FROM and "nifty_1000" in index.close:
-            code, title = "nifty_1000", "Nifty 1000"
         days, trail = places(y)
         made = bf.list_figures(
-            y, index_name=title, index=index.close[code].dropna(), market=market, momentum=momentum, closes=index.close, history=history,
+            y, beside=yardstick.of(k, index.close, day), market=market, momentum=momentum, closes=index.close, history=history,
             pool=lambda d, h=mine: members_on(h, d, canonical=True) or set(), prices=wide, places=trail, growth=growth, times=times,
             middle=price_to_profit.middle, money=money, full=full, short=short, volume=_volume(y, lists))
         since = pd.Timestamp(made["month"]["bought"])
