@@ -197,7 +197,8 @@ def _sorted(f: dict, listed: dict[str, str]) -> tuple[list[dict], ...]:
         if x["where"] == "state" or re.search(r"president of india|governor of|^government of|^govt", x["name"], re.I):
             here = state
         elif x["where"] == "person" or "Director" in x["kind"]:
-            here = people if not COMPANY.search(x["name"]) or PEOPLE.search(x["name"]) else companies
+            trust = re.search(r"\btrust\b", x["name"], re.I)          # a trust among the persons, its trustees in its name (Ajmera), is theirs who stand behind it
+            here = people if not COMPANY.search(x["name"]) or PEOPLE.search(x["name"]) or (trust and mine) else trusts if trust else companies
         elif n in listed and "trust" not in n:
             here, mine = companies, []
         elif mine or PEOPLE.search(x["name"]) or (x["kind"] == "Partnership Firms" and not re.search(r"\bllp\b", x["name"], re.I)):
@@ -233,9 +234,14 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
     would then be the name of the company it owns (`own`): "Unilever" of Hindustan Unilever, "Siemens AG" of Siemens, "Kennametal Inc" of Kennametal India."""
     if plain(name) in listed:
         return listed[plain(name)]
-    name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", " ".join(name.split()), flags=re.I).strip(" .,")
+    name = re.sub(r"\s*\((formerly|ea?rstwhile|previously|earlier|through)\b.*$", "", " ".join(name.split()), flags=re.I)
+    name = re.sub(r"(?<=\w)[\s,(-]+\b(represented by|(by |through |acting )*(its )?trustees?)\b.*$", "", name, flags=re.I).strip(" .,")       # who they are is nobody's business here
+    name = re.sub(r"\.(?=[A-Z]{3})", ". ", name)              # "PTE.LTD", "E.I.D.PARRY"
     name = re.sub(r"\W*\bP\.? ?J\.? ?S\.? ?C\b\W*$", "", name)
+    name = re.sub(r", *(Japan|Germany|France|Switzerland|Netherlands|Singapore|Mauritius|Cyprus|Korea|U\.?S\.?A\.?)\.?$", "", name, flags=re.I)         # where it is
     name = re.sub(r"(\b(ltd|limited|plc)\b\.?),? *\(?U\.? ?K\.?\)?$", r"\1", name, flags=re.I).replace(")", ") ")
+    if re.sub(r"(,? *\b(private|pvt|limited|ltd)\b\.?)+$", "", name, flags=re.I).isupper():
+        name = name.upper()     # "E.I.D. PARRY (INDIA) Limited"
     calm = company_names.calm(name)
     if calm != name:            # "COLGATE-PALMOLIVE" has two capitals
         calm = re.sub(r"(?<=[a-z]-)[a-z]", lambda m: m[0].upper(), calm)
@@ -244,7 +250,7 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
     while len(words) > 1 and (w := words[-1].strip("(),.").lower()) in FORMS | HERE:
         form.insert(0, (FORMS | HERE)[w])
         words.pop()
-    words = [w.capitalize() if w in ("SRI", "THE", "TWO", "NEW", "SUN") else w for w in words]
+    words = [w.capitalize() if w in ("SRI", "THE", "TWO", "NEW", "SUN", "OIL", "ICE", "INN", "CO") else w for w in words]
     bare = " ".join(words).strip(" .,-")
     return f"{bare} {' '.join(form)}" if form and re.sub(r" india$", "", plain(own)) == re.sub(r" india$", "", plain(bare)) else bare
 
