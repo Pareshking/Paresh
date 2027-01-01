@@ -1,4 +1,7 @@
+2441b9f0 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
+e4487feb Watchlist's paste box loses no name; lists a browser kept in another form stop no page; Market's start of this month is "too new to say"; four wordings on Screener, Watchlist and Guide
 43e0b6d1 Stock page: whole rupees told apart without a second rounding; the test of Actions' order follows its new words
+f20a884b The questions for the user in one table of both accounts
 5961676a Merge branch 'b5/s415-h4' into b5/s415
 6b622745 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 703a7f45 Screener: a link that asks for what is not here keeps its notice until the reader chooses, nothing is called missing before the list has come, and an industry with a comma in its name stays one choice
@@ -7,6 +10,3 @@ ecfd970a Board, handover and list of the night of 2 January
 419df893 Wording of Dashboard, Actions, Portfolio, Backtest and the frame; the figures beside NSE, BSE, NSDL and the filings
 b1b42269 A filing with one long column alone never stands for the quarter; the wording list of the twelve pages
 a07a765a Stock page: where the times on top and the charts come to two figures of a year's profit, both are named with the reason; an odd tax is told of the quarters that had one
-96030cff Merge remote-tracking branch 'origin/claude/s415-mends' into mend
-406002c8 Backtest, two tests side by side: a run belongs to the two that were ticked, and a set's own number of shares comes back with its list
-8fc714b1 Links of the site before, in capitals, named twice, with an odd part after the #, or with a choice that is not there: each opens, and says what it left out

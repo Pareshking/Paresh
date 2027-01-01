@@ -36,3 +36,36 @@ Then `faketime '<DAY + 1> 02:00:00'` (Indian time: TZ=Asia/Kolkata) the night's 
 
 ## Rules
 Change nothing outside `$P`. No push, no post, no request to any outside host. Start no other helper. Write every find at once into `$P/findings.md`: `| No. | Day | Page | What stands there | What should stand there | Proof | Weight (1 wrong or broken, 2 hard to understand) |`. Never write an e-mail address, a key or the name of a website that sells or shows prices. The machine has four cores and others work on it: run one heavy thing at a time, with `nice`.
+
+## How to run (learnt on 2024-06-04 and 2026-04-08)
+```
+cd /tmp/claude-0/s/023438141657/scratchpad/past
+./day.sh 2025-04-07 8660                     # everything: cut, night, figs, check, site (two free ports: 8660 for the site, FILES=8669 for the day's published files)
+./words.sh 2025-04-07 8660 > out_2025-04-07/words.log   # words and pictures of all pages, 1440 and 390 (first: export NODE_PATH=$(npm root -g))
+./overlap.sh 2025-04-07 8660                 # words on each other or cut off in the pictures -> out_DAY/overlap.txt
+python3 later_words.py 2025-04-07            # every later date in the words (the rules from January 2027 and the studies are no find)
+./day.sh 2025-04-07 8660 drop                # both servers off, copy and cache deleted; out_DAY stays
+```
+One part alone: `./day.sh DAY PORT night`, `figs`, `check`, `site`, `stop`. For the thirty days drawn by chance, without a browser: `./day.sh DAY 8660 cut night figs check stop`, then `drop`. Draw them from the sessions of the long file (`nse_long_close.parquet`), with the seed written here: DAY must be a trading day (the Saturday, the Sundays and the Diwali evening in the list above are).
+
+**Time and room for one day** (four cores shared with others): cut 25 s, two builders 10 s, night's writers 90 to 100 s, figures 220 s (alone) to 440 s (beside others), checks 5 s: **6 to 10 minutes**; words and pictures 6 to 9 minutes more, overlap 4. Disk: copy 97 to 114 MB, cache 111 to 137 MB, figures 2 MB, pictures 55 MB: **about 0.3 GB while it runs, 2 MB after `drop`** when no pictures were taken. The running site holds about 0.65 GB of memory; the writers' and the figures' peak was not measured.
+
+**What to read in `out_DAY/`:** `figs.log` (a page that says FAIL), `later.txt` (every date after DAY + 1, by file and place), `count2.txt` and `check3.txt` (own count from the exchange's rows beside the Market page; `**` marks a difference), `storecheck.txt`, `lastclose.txt`, `large.txt`, `look/`, `overlap.txt`. `./txt.sh DAY PAGE` prints a page's words in few lines, `sheet.py DAY` puts the pictures side by side, `warn.sh DAY PORT PAGE` says why a picture is not drawn, `onefig.sh DAY PAGE` gives the whole traceback of one page.
+
+**What has to be so, and why**
+- **A memo folder of its own.** The site keeps what it has worked out in `APP_DISK_MEMO_DIR`, else in `<temp>/app_disk_memo` (`src/core/disk_memo.py:94`), and all test servers of this machine share `/tmp/app_disk_memo`. `day.sh` sets `APP_DISK_MEMO_DIR=$P/cache_DAY/memo` and `TMPDIR=$P/tmp/DAY` for the night, the figures and the site, stops if that folder is not the day's own, and empties it with each night.
+- **The file server must be the day's own.** The ports 8661 to 8667 were held by another helper's servers with made-up evenings; a night read them without a word. `day.sh` now asks for `serve/day.txt` and stops when the answer is not DAY.
+- **The reader's clock.** The pages count how late prices are by the browser's clock: `look.js now=` sets it to 08:00 of the next morning. Without it every page of a past day says "late".
+- **Trading days with day and month exchanged.** The pack of splits holds many exchanged dates since October 2025; the site mends what its window of 120 days can tell, the cut the rest. Without it a split stands on a wrong day and the share shows a fall of half that no owner had.
+- **Changed codes.** In the copy a share stands in every file under its code **and name of today** (Zomato of June 2024 is "Eternal", Tata Motors "Tata Motors (cars)"), because sectors, identity numbers and today's store are keyed by them: such a name on a page of the past is the cut's, no find. The rows from before a change of code are joined; else a share has one close a week and no place.
+- **A git commit of the evening of DAY** in the copy: the writer of the 750's timeline reads the history of the list from git.
+- **File times** are set to 23:30 of DAY after the night: the Data page prints them.
+
+**Where the cut departs from the recipe above:** the closes of an older day are made from the exchange's raw rows, not from `nse_long_close` (that one is on today's basis of splits); market values are the number of shares of that day times the close where the number is known (1,472 of 1,536 shares in 2026, 1,266 of 1,276 in 2024), else today's value turned back; the daily closes of `screener_prices` are filled up for the 15 months before DAY, because today's file holds them once a week before October 2024 (2026: 51 of 372,000 cells differ from the long file by more than half a point, 2024: 13 of 329,000).
+
+**What stands in, or is missing, and must not be taken for a fault**
+- Prices stand on today's basis of splits (55 of 1,554 shares in 2026, 231 of 1,276 in 2024): Screener, stock page, Watchlist and Portfolio print Reliance at half, Vedanta at 36% of the price of that day. So Data says "19 of the closes are not the one in the exchange's own file".
+- Nifty 1000 and the smaller list are today's members with a price on DAY: 1,000 and 414 in 2026, 942 and 234 in 2024, survivors all.
+- **Dashboard, Actions and Portfolio are one sentence each before January 2026** ("There is no paper list yet"); **Guide fails before January 2026** (find 1), **Data fails before 23 July 2024** (find 19): expect two FAILs, no more.
+- Before the record of a day there are no announced results dates, no provisional flows, no index weights, no owners' filings, no price limits of that day (today's bands), no sector labels of that day.
+- The weekly studies know the future, as agreed: `dashboard.data.rule`, `.jolt`; `portfolio.F.before`; `actions.F.past`; `guide.D.falls`, `.rule`, `.split`. `later.txt` lists them on every day: 77 and 88 lines that are no find. Anything else in it is one.
