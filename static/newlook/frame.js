@@ -17,7 +17,7 @@ const here = () => new URL(location.href);
 /* ---------- which page an address means: the same rule as pages.named ---------- */
 const word = u => u.pathname.split('/').pop();
 const pageOf = u => {const w = u.searchParams.get('stock') ? 'stock' : S.set.moved[word(u)] ?? word(u); return w};
-const keyOf = (u, page = pageOf(u)) => [page, ...(S.set.pages[page]?.asks || []).map(k => u.searchParams.get(k) || '')].join('|');
+const keyOf = (u, page = pageOf(u)) => [page, ...(S.set.pages[page]?.asks || []).map(k => u.searchParams.getAll(k).at(-1) || '')].join('|');        // named twice: the last one counts, as on the server
 const folder = p => p.replace(/[^/]*$/, '');
 const inside = u => u.origin === location.origin && folder(u.pathname) === folder(location.pathname);
 
@@ -217,7 +217,7 @@ let into;
 function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this, a)}
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
-  const h = history.state, y = h?.y, id = decodeURIComponent(location.hash.slice(1)), part = () => id && document.getElementById(id); if (y == null && !part()) return;
+  const h = history.state, y = h?.y, id = (() => {try {return decodeURIComponent(location.hash.slice(1))} catch {return ''}})(), part = () => id && document.getElementById(id); if (y == null && !part()) return;
   if (y != null) {S.queue?.all(); return stay(stand(y, h.at?.y === y ? h.at.seen : []))}
   S.queue?.to(part()); stay(toPart(id));
 }

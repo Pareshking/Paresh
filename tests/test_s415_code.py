@@ -1,7 +1,7 @@
 """S415, part 2: the code of the new pages read by someone who did not write it (2 January 2027)."""
 from __future__ import annotations
 
-from tests.test_s388_second_reader import cut, said
+from tests.test_s388_second_reader import PAGES, cut, said
 
 
 def test_only_a_symbol_of_the_exchange_is_taken_from_a_holdings_file():
@@ -14,3 +14,24 @@ def test_only_a_symbol_of_the_exchange_is_taken_from_a_holdings_file():
     assert got == [[[["TITAN", 5, 3500], ["M&M", 2, None], ["BAJAJ-AUTO", 1, 9000]], ["TOTAL (3 SHARES)", "<B>NOTE</B>"]], None]
     page = cut("actions", "function load(){", "function own(){") + cut("actions", "if(e.target.id!=='csv'", "'The file could not be read'")
     assert page.count("SYM.test(m.s)") == 3 and "this line was left out" in page       # what the browser kept, the file, and the words for what was left out
+
+
+def test_an_address_of_the_site_before_or_in_capitals_opens_the_list_it_names():
+    """A kept link with ?sys=nano, as today's pages write it, opened the Total Market's plan and record without a word."""
+    theme = (PAGES.parent / "theme.js").read_text(encoding="utf-8")
+    asked = theme[theme.index("const listWord="):theme.index("/* the list a reader chose goes with him")]
+    got = said("out", [{"Q": q} for q in ("?sys=nano", "?sys=1000", "?sys=750", "?list=SMALL", "?list=nosuch", "?list=small&sys=1000", "")],
+               before=f"const location={{search:Q}};{asked};const out=listAsked();")
+    assert got == ["small", "n1000", "tm", "small", None, "small", None]
+
+
+def test_no_page_reads_the_part_of_an_address_unguarded():
+    """A % that is no code after the # stopped eight pages: "could not be drawn just now"."""
+    for page in PAGES.glob("*/page.js"):
+        assert "decodeURIComponent(location.hash" not in page.read_text(encoding="utf-8"), page.parent.name
+    assert "catch {return ''}})(), part" in (PAGES.parent / "frame.js").read_text(encoding="utf-8")
+
+
+def test_a_choice_the_screener_does_not_have_is_told():
+    page = (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
+    assert "||void st.lost.push(x.trim())" in page and "This link asks for ${and(" in page and "if(LOST.length){LOST=[];notices()}" in page

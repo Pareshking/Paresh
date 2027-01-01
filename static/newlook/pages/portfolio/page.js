@@ -596,11 +596,11 @@ const near=h=>{const r=$('.rd',h);if(r)r.style.insetBlockStart=Math.max(0,$('#ba
 addEventListener('pointerdown',e=>{const h=e.target.closest?.('figure.viz');$$('.rd-far').forEach(q=>q.closest('figure')!==h&&q.classList.remove('rd-far'));if(!h||!phone.matches||!FAR.includes(h.id))return;if($('.rd',h).getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||$('.rd-far',h)){$('.rd',h).classList.add('rd-far');near(h)}},{capture:true,passive:true});
 addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figure'),c=$('.cur rect',h)?.getBoundingClientRect();if(!c||c.bottom<q.getBoundingClientRect().bottom||c.top>innerHeight)q.classList.remove('rd-far');else near(h)}),{passive:true});
 /* a link to a folded answer opens it */
-const openIt=()=>{const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
+const openIt=()=>{const e=location.hash.length>1&&document.getElementById(hashId()),d=e&&e.closest('details.ask,details.look');if(d)d.open=true};
 addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(openIt)});
 addEventListener('hashchange',openIt);
 /* come from another page to a part far down, with motion switched off: the browser jumps before the pictures stand, so once they do, to its place again; not on the way back, where the browser knows the place. With motion on the browser glides there and follows what grows on the way; a second jump into that glide ends 370 to 2,300 px past the part (31 December) */
-if(calm.matches&&location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}),80));
+if(calm.matches&&location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(hashId())?.scrollIntoView({behavior:'instant'}),80));
 {const l=listFirst();if(l!=='tm')pick(l)}
 const fold=folds();fold();onward();QUEUE.do($('#t-months'),()=>draw('t-months',tables));draw('get-months',files);render();header();
 choose(render);

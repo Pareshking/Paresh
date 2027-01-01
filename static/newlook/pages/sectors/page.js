@@ -371,7 +371,7 @@ part('youngt',()=>{const Y=Object.values(HELD.ix).filter(v=>v[5]==null).sort((a,
 
 /* the map stands first on a computer, the list first on a phone; a link into the industries turns the list to them */
 const place=()=>{const f=$('#first'),m=$('#map'),l=$('#listbox');phone.matches?l.after(m):m.after(l)};place();phone.addEventListener('change',()=>{place();drawMap();list()});
-const toRow=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!/^[si]-/.test(h))return;const l=h[0]==='s'?'sector':'industry',k=Object.keys(rows[l]).find(k=>rows[l][k].id===h);if(!k)return;if(lv!==l||rows[l][k].hidden||G[l][k].n<10&&!more[l]){lv=l;if(G[l][k].n<10)more[l]=true;$(`#lv input[value=${l}]`).checked=true;list()}rows[l][k].open=true};
+const toRow=()=>{const h=hashId();if(!/^[si]-/.test(h))return;const l=h[0]==='s'?'sector':'industry',k=Object.keys(rows[l]).find(k=>rows[l][k].id===h);if(!k)return;if(lv!==l||rows[l][k].hidden||G[l][k].n<10&&!more[l]){lv=l;if(G[l][k].n<10)more[l]=true;$(`#lv input[value=${l}]`).checked=true;list()}rows[l][k].open=true};
 addEventListener('hashchange',toRow);
 /* a link inside a row leaves its place behind, so that Back brings the list, the open row and the height back */
 document.addEventListener('click',e=>{const a=e.target.closest('.in a[href^="#i-"],.in a[href^="#s-"]');if(a)try{history.replaceState({...history.state,row:{lv,id:a.closest('.se').id,y:scrollY}},'')}catch{}},true);
