@@ -5,8 +5,8 @@ run 53065940162. Until then the other companies are counted as before. The figur
 
 ## Weak points first
 - **Half the companies.** Of 30 drawn shares two have no filing here yet and one lacks a quarter.
-- **Two thirds of the small companies wait for the second half** for an exact growth; until then their growth is "too small", and where the middle of a list
-  leaves them out it moves for that reason alone (Dashboard, Smaller companies: 62 to 38).
+- **14 of the 750 read "too small"; nine of them have no filing here yet.** Where the middle of a list leaves such companies out it moves for that reason
+  alone (Dashboard, Smaller companies: 62 to 38). To be looked at again on both halves.
 - **Whose the other income is no filing prints.** It is shared by the owners' part of the whole profit. Greaves comes to 84 times; its notes say 85 to 88.
 - **A one-off's tax is taken back whole or not at all**, as the quarter's tax is nearer to. About one large one-off in ten lies between (Glenmark, September 2025).
 - **A one-off inside a company held in part stays in** (Bajaj Auto, March 2026: 1,195 Cr from KTM).
@@ -59,10 +59,10 @@ The ten largest changes in times of profit:
 
 | Share | Old | New | Why, from the filing (₹ Cr, four quarters) |
 |---|---|---|---|
-| Biocon | 120 | 176 | One-offs of −394, a part of them borne by outside owners |
+| Biocon | 120 | 176 | One-offs of −394; outside owners bore most of December’s 293, so less comes back to a share |
 | Sudarshan | 86 | 55 | One-offs of −113, of which 83 in September brought no tax back; part-held +34 |
 | NLC India | 19 | 13 | 758 of its other income is the regulator's entry |
-| Apollo Tyres | 14 | 19 | One-offs of −487, partly the outside owners' |
+| Apollo Tyres | 14 | 19 | A tax credit of 469 in January to March had counted as profit of the business; now the usual tax |
 | Precision Wires | 38 | 50 | Our file had no other income; the filing has 61 |
 | National Fertilizers | 12 | 8 | 138 is its part of a company held in part |
 | Indraprastha Gas | 41 | 29 | 253, the same |
