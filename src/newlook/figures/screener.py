@@ -145,7 +145,7 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
     fresh = [f.any() for f in shares.new_ones(q)]
     was = {m: q[:day - pd.DateOffset(months=m)].ffill().iloc[-1] for m in (1, 3, 6, 12)}
     moved = {m: (last / was[m] - 1) * 100 for m in was}
-    ix = {m: float(index.asof(day) / index.asof(day - pd.DateOffset(months=m)) - 1) * 100 for m in (1, 6, 12)}
+    ix = everybody.market_moved(index, day, (1, 6, 12))
     usual = shares.usual_day(rupees[:day])
     out: dict[str, set[str] | None] = {}
     for s in px.columns:
@@ -211,7 +211,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     fine = sorted({v for vs in levels.values() for v in vs})
     nth = {v: i for i, v in enumerate(fine)}
     mix = best_mix_now(tm.prices, tm.ranking, tm.system)
-    ix = {m: float(index.asof(day) / index.asof(day - pd.DateOffset(months=m)) - 1) * 100 for m in (1, 3, 6, 12)}
+    ix = everybody.market_moved(index, day, (1, 3, 6, 12))
     rules, out, edge = tm.rules, {}, {}
     back = {n: o for o, n in sh.new_code.items()}
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
@@ -227,7 +227,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         full = s in main
         b = dict(m, s=s, n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
                  **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
-                 **{f"ahead{k}": None if ret[k] is None else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=shown(usual.get(s)), busy=int(t["Volume"] == "High"),
+                 **{f"ahead{k}": None if ret[k] is None or ix[k] != ix[k] else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=shown(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
                  full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=shown(t["% 50 EMA"], 2), d200=shown(t.get("% 200 EMA"), 2),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
@@ -371,9 +371,9 @@ def live(y: systems.System) -> str | None:
 
 def list_made(day: pd.Timestamp) -> dict:
     """{"on": the day the smaller companies' list in force was made, "floor": what a company had to be worth, \u20b9 crore, "rule": 1 when it chooses outside
-    the Nifty 1000, as since January 2027, 0 outside the 750}."""
+    the Nifty 1000, as since January 2027, 0 outside the 750}. Where the file cannot be read no floor is told: outside the 750 they are in any case."""
     import json
-    out = {"on": None, "floor": 2000, "rule": 0}
+    out = {"on": None, "floor": None, "rule": 0}
     try:
         held = json.loads(version.held("nanocap_membership.json").read_text(encoding="utf-8"))
         on = max(m for m in held["months"] if pd.Timestamp(m) <= day)

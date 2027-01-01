@@ -105,6 +105,17 @@ def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, sys
     return lists, day, trading_days(index.index[index.index <= day], tm.prices.index, day), index
 
 
+def market_at(index: pd.Series, day: pd.Timestamp) -> float:
+    """The market's index at the close of `day`, or of the last trading day before it. NaN when its file ends sooner: the close it ends with is of
+    another day, and a change counted to it is not told beside a share's own."""
+    return float(index.asof(day)) if len(index) and index.index[-1] >= day else float("nan")
+
+
+def market_moved(index: pd.Series, day: pd.Timestamp, months) -> dict[int, float]:
+    """{months: the market's change over them to the close of `day`, %; NaN when its file ends sooner}."""
+    return {m: float(market_at(index, day) / index.asof(day - pd.DateOffset(months=m)) - 1) * 100 if len(index) else float("nan") for m in months}
+
+
 def trading_days(held: pd.DatetimeIndex, prices: pd.DatetimeIndex, day: pd.Timestamp) -> pd.DatetimeIndex:
     """The market's trading days to `day`: those of the index's file (`held`); where it ends before the prices do, the days of the prices; where its
     older part is not here, the days of the site's long file of the Nifty 50."""

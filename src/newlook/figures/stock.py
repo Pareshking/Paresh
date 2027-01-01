@@ -241,6 +241,8 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     """The close, its change against its own ordinary days, its highs, and the line of the picture: [days since the first, close, average of 200 days, of
     50, the market's index, \u20b9 crore traded]."""
     day, market = g.all.day, g.all.index
+    if not market.index[-1:].max() >= p.index[-1]:      # its file ends before the price does: no line of it, for it would stop on another day
+        market = market[:0]
     e2, e5 = lines_of(g, s, p)
     move = (p.pct_change() * 100).dropna().tail(250)
     year = p[day - pd.DateOffset(years=1):]
@@ -274,11 +276,11 @@ def place(g: Ground, s: str) -> dict:
             b = y.series.table.set_index("Symbol").loc[s] if s in set(y.series.table["Symbol"]) else None
             one["bought"] = None if b is None else [num(b["Entry Price"], 2), shown(b["Return since Entry %"])]
         out["lists"].append(one)
-    ix = lambda m: float(g.all.index.asof(g.all.day) / g.all.index.asof(g.all.day - pd.DateOffset(months=m)) - 1) * 100  # noqa: E731
+    ix = everybody.market_moved(g.all.index, g.all.day, MONTHS)
     first = next(k for k in everybody.LISTS if k in g.have and s in g.order[SHORT[k]])
     r = g.have[first].ranking
     same = r[r["Symbol"].map(g.sector) == g.sector[s]]
-    out["per"] = [[m, None if pd.isna(t[f"{m}M Return"]) else shown(t[f"{m}M Return"] * 100), shown(ix(m)), shown(same[f"{m}M Return"].median() * 100),
+    out["per"] = [[m, None if pd.isna(t[f"{m}M Return"]) else shown(t[f"{m}M Return"] * 100), shown(ix[m]), shown(same[f"{m}M Return"].median() * 100),
                    None if pd.isna(t[f"{m}M Return"]) else int((r[f"{m}M Return"] > t[f"{m}M Return"]).sum()) + 1, num(t[f"{m}M Sharpe"], 2), num(t[f"Max DD {m}M"]), num(r[f"Max DD {m}M"].median())] for m in MONTHS]
     ok = same["Above 50 EMA"].astype(bool) & same["Near 52W High"].astype(bool)
     out["sec"] = [g.sector[s], len(same), int((same["Rank"] < t["Rank"]).sum()) + 1, int(ok.sum())] if names.sector_or_none(g.sector[s]) else [None] * 4
@@ -844,10 +846,11 @@ def _called(g: Ground, s: str, code: str) -> str:
 def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: str, whole: bool) -> dict:
     """The line of the picture, the periods it has, and the share beside its sector and the market."""
     last, index = p.index[-1], g.all.index
+    end = everybody.market_at(index, last)
     out = {"px": pr["px"], "first": pr["first"], "ath": pr["top"], "hi": pr["hi"] or pr["top"], "e200": pr["e200"], "e50": pr["e50"], "c0": num(p.iloc[0], 2), "ch": shown((p.iloc[-1] / p.iloc[0] - 1) * 100, 2),
            "ordinary": [pr["ordinary"], pr["move"], pr["larger"]] if pr["ordinary"] else None}
     m0 = index.asof(p.index[0])
-    out["mk"] = shown((index.asof(last) / m0 - 1) * 100, 2) if m0 == m0 else None
+    out["mk"] = shown((end / m0 - 1) * 100, 2) if m0 == m0 and end == end else None
     if on:
         line, days = sells_below(p, *lines_of(g, s, p)), [p.index[0] + pd.Timedelta(days=r[0]) for r in pr["px"]]
         out["px"] = [[*r, num(line.get(d), 2)] for r, d in zip(pr["px"], days)]
@@ -866,7 +869,7 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
             continue
         mk = index.asof(a)
         ch = float(t[f"{m}M Return"]) * 100 if t else (float(p.iloc[-1]) / float(p[a]) - 1) * 100
-        n = float(index.asof(last) / mk - 1) * 100 if mk == mk else None
+        n = float(end / mk - 1) * 100 if mk == mk and end == end else None
         mids = moved.get(m)
         deep = shown(t[f"Max DD {m}M"], 2) if t else shown(drawdown(p[a:]).min() * 100, 2)
         per.append([m, iso(a), shown(ch, 3), shown(n, 3), None if n is None else shown(ch - n, 2), mine[4] if t else None, mine[5] if t else None, deep, *(mids["all"] if t and mids else [None, None, None])])

@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from src.loaders import price_limits
-from src.newlook.figures import dashboard, watchlist
+from src.newlook.figures import dashboard, screener, stock, watchlist
 from src.newlook.lib import changes, everybody, limit_trades, price_to_profit, stock_words
 from tests.test_s388_page_faults_b import PLAIN, PUT
 from tests.test_s388_second_reader import cut, said
@@ -310,3 +310,62 @@ def test_without_the_limits_a_share_is_not_simply_told_as_one_that_can_be_sold()
     """Shreeji stood at its lowest allowed price all of 31 December; without the limits its page said "It can be sold: 113 Cr is traded on a usual day"."""
     made = lambda **more: (stock_words._sold(w := {"_who": "", "s12": ""}, NS(d={"use": [113.0, 46.0]}, new=False, stuck=None, day="2026-12-31", young=False, traded=20, limited=False, **more)), w["s12"])[1]  # noqa: E731
     assert "Not here yet" not in made() and made(no_limits=True).endswith("whether it closed at its lowest allowed price on 31 December, where nobody can be sure to sell.")
+
+
+# ── nse_indices_recent.csv: the market's index ends before the day ────────────
+
+def test_the_market_s_change_is_not_counted_to_an_earlier_close():
+    """Without nse_indices_recent.csv the index ended on 7 December. The Screener said "Nifty Total Market: −0.6% · +9.2%" for one and three months, it
+    was −3.1% and +6.5%; the stock page "The market rose 2%" of a year in which it fell 0.6%."""
+    index = pd.Series(range(100, 100 + len(DAYS)), index=DAYS, dtype=float)
+    assert everybody.market_moved(index, DAY, (1,))[1] == pytest.approx((index[DAY] / index["2026-11-30"] - 1) * 100)
+    for short in (index[:"2026-12-07"], index[:0]):
+        assert all(v != v for v in everybody.market_moved(short, DAY, (1, 2)).values()) and everybody.market_at(short, DAY) != everybody.market_at(short, DAY)
+    assert everybody.market_at(index, T("2026-12-20")) == index["2026-12-18"]             # a Sunday: the close before it
+
+
+def test_the_stock_page_has_no_line_of_a_market_that_ends_on_another_day(monkeypatch):
+    index = pd.Series(100.0, index=DAYS)
+    p = pd.Series(50.0, index=DAYS)
+    g = lambda i: NS(all=NS(day=DAY, index=i), rupees=pd.DataFrame(index=DAYS))  # noqa: E731
+    monkeypatch.setattr(stock, "lines_of", lambda *a: (p, p))
+    lines = [{r[4] for r in stock.price(g(i), "AAA", p)["px"]} for i in (index, index[:"2026-12-07"])]
+    assert lines == [{100}, {None}]
+
+
+def test_the_watchlist_s_market_does_not_stand_still_because_its_file_is_old():
+    """It said "Nifty Total Market 0.0% to 7 Dec" for the week from 24 to 31 December."""
+    index, days = pd.Series(range(100, 100 + len(DAYS)), index=DAYS, dtype=float), [T("2026-11-30"), T("2026-12-24"), DAY]
+    told = lambda i: [None if v != v else v for v in watchlist.market_closes(i, days, DAYS)]  # noqa: E731
+    assert told(index) == [index[d] for d in days]
+    assert told(index[:-1]) == [index[days[0]], index[days[1]], index.iloc[-2]]         # a day late: told with its day, as before
+    assert told(index[:"2026-12-07"]) == [index[days[0]], None, None]
+
+
+def test_the_watchlist_says_that_the_market_is_not_here():
+    piece = "const END=1,SPAN={visit:{i:0}},own1=()=>0,sh=()=>({});const " + cut("watchlist", "IX=(k,c)=>", ";") + ";const " + \
+        cut("watchlist", "MKN='Nifty Total Market'", "/* the index's close") + ";const " + cut("watchlist", "i0=IX('visit')", ",NT=G") + ";const out=nx"
+    case = {"D": {"ix": [100, None], "to": "2026-12-31", "ixto": "2026-12-07"}}
+    late = {"D": {"ix": [100, 102], "to": "2026-12-31", "ixto": "2026-12-30"}}
+    a, b = (x.replace("\u00a0", " ") for x in said(piece, [case, late]))
+    assert a == "Not here yet: what the Nifty Total Market did to 31 December."
+    assert b == "The Nifty Total Market rose 2.0% to 30 Dec; its close of 31 Dec has not arrived."
+
+
+def test_the_screener_says_that_the_market_is_not_here():
+    piece = "const MONTHS={1:'a month',6:'6 months',12:'a year'},O=(k,v,t)=>t,pmp=v=>v+'%',g={" + cut("screener", "t:'Ahead of the market'", "},\n") + "};const out=[g.o().flat(),g.n()]"
+    gone, here = said(piece, [{"M": {"ix": {"1": None, "6": None, "12": None}, "asof": "2026-12-31"}}, {"M": {"ix": {"1": 2, "6": 3, "12": 4}, "asof": "2026-12-31"}}])
+    assert [gone[0], gone[1].replace("\u00a0", " ")] == [[], "Not here yet: the close of the Nifty Total Market on 31 December."]
+    assert len(here[0]) == 3 and here[1].startswith("The market is the Nifty Total Market: 2% in a month")
+
+
+def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log):
+    """Without nanocap_membership.json it said "outside the 750, worth ₹2,000 Cr or more": since January 2027 the floor is ₹1,000 Cr."""
+    monkeypatch.setattr(screener.version, "held", lambda name: tmp_path / name)
+    assert screener.list_made(DAY) == {"on": None, "floor": None, "rule": 0} and len(log) == 1
+    (tmp_path / "nanocap_membership.json").write_text(json.dumps({"floor_cr": 2000, "months": {"2026-12-30": {"floor_cr": 1000, "rule": "ultra_nano"}}}), encoding="utf-8")
+    assert screener.list_made(DAY) == {"on": "2026-12-30", "floor": 1000, "rule": 1}
+    piece = "const R$='₹',nk=v=>v;const out=[" + cut("screener", "(M.small.rule?'outside", "}[k]") + "," + "`" + cut("screener", "A list holds the members", " All others") + "`]"
+    a, b = said(piece, [{"M": {"small": {"floor": f, "rule": 0}, "madeon": None}} for f in (None, 1000)])
+    assert a[0] == "outside the 750" and "₹" not in a[1] and "how much is not here yet" in a[1]
+    assert b[0] == "outside the 750, worth ₹1000 Cr or more when the list was made" and "companies worth ₹1000 Cr or more when it was made." in b[1]

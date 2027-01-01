@@ -273,6 +273,13 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
     return out
 
 
+def market_closes(index: pd.Series, days: list, sessions: pd.DatetimeIndex) -> list[float]:
+    """The market's index at each of `days`. A file that ends one session before the last day stands with its day told; of one that ends sooner, a
+    day it does not reach has none: the close of weeks ago would make the market stand still."""
+    late = int((sessions > index.index[-1]).sum()) > 1
+    return [float("nan") if late and x > index.index[-1] else float(index.asof(x)) for x in days]
+
+
 def ahead_of_the_market(tm: Any, index: pd.Series, day: pd.Timestamp) -> int | None:
     """Of 100 shares that stood in the Nifty Total Market a year ago, how many did better than it since. The Dashboard's own count, on the same
     prices: today's shares would flatter it, because those that fell out are not among them (S403)."""
@@ -327,12 +334,12 @@ def make(site: Any, first: bool = False) -> dict:
     check, fill = (pd.Timestamp(d) for d in next_rebalance(day))
     young = [s for s in shares.ranked.index if s in ranked.columns and (p := ranked[s].first_valid_index()) is not None and p > day - pd.DateOffset(years=2, days=-7)]
     d = {
-        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(index.asof(x)) for x in days], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
+        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(v) for v in market_closes(index, days, sessions)], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
         "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
         "lists": [int(lists[k] is not None) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
-        "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day),
+        "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day) if (sessions > index.index[-1]).sum() <= 1 else None,
         "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed() and known_to is not None), "part": int(first),
         **({} if known_to in (None, day) else {"acts_to": iso(known_to)}),
     }
