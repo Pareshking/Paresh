@@ -1,3 +1,7 @@
+c94323d9 S409: three older tests read the files where the pages now read them
+85c8f15e S409: the Dashboard's table of dates stands without the companies' results
+d8f4222e S409: this work's number in the test file's name and text
+a90692b9 S409: the Screener and the Dashboard stand without the companies' results; a year of dividends is not told without NSE's monthly list
 20172c00 S409: without NSE's closes, or the splits and dividends beside them, a list is told as not read
 d27ce084 S409: without the index file's older part or its last weeks the closes of our lists' own indices come from the files of those alone
 beb5cde8 S408: without the list of holidays or the industries of former members a list is told as not read
@@ -6,7 +10,3 @@ aab7edfa S408: the Dashboard stands without the closes of the Nifty 500 since 19
 b0ad1af6 S408: merge the other six pages' mends (b5/m1)
 45ecd198 S408: a list whose record or whose members are not here is told as not read, and no page stops for it
 86dd3cbf S408: the Guide and Data count nothing of trades worked out without NSE's closes or the lists of members
-2b7e46db S408: the Guide tells no live record without its kept months, and no number of listed shares without the exchange's list
-3a67a514 S408: no count of former companies, faults or sales without the exchange's own files of prices
-a097054f S408: the market's change is not counted to an index close of weeks ago; the Screener tells no floor it has not read
-a64cb58a S408: Portfolio stands without the prices of the shares that left the 750; a share's page says when its limit is not known

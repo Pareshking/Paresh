@@ -180,22 +180,29 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["band"] = f"<b>No price on {day(f.day)}.</b> Every price, change and line here is of {day(p['last'])} or before."
         w["asof"] = short_day(p["last"])
     w["intro"] = (field + was + worth + ordinary).strip()
-    top, c = p["top"], p["close"]
+    # `ever`, as the Screener has it: None, the highest close ever is certain; "2008-01", our closes of it begin then; "day", our records do not agree on it
+    ever, c = p.get("ever"), p["close"]
+    doubt = ever == "day"
+    top, name = (p["hi"], "one-year high") if doubt and p.get("hi") else (p["top"], "highest close")
+    life = f.whole_life and not ever
     dn = (1 - c / top[0]) * 100
     high = dn < .05
-    whole = f"Its highest close, {price(top[0])}, was "
+    whole = f"Its {name}, {price(top[0])}, was "
     per = {r[0]: r for r in f.d["per"] if r[2] is not None}
-    old = p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
+    old = not doubt and p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
     below = pc(dn, 1 if dn < 1 or dn > 99 else 0)
-    begin = f"; our prices begin in {month(p['from'])}" if not f.whole_life else ""
+    begin = f"; our prices begin in {month(p['from'])}" if not life and not doubt else ""
+    since_ = "" if doubt else " since it was listed" if life else f" since {month(ever)}" if ever else ""
+    unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else ""
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
-        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + (("It never closed higher" + (" since it was listed." if f.whole_life else ".")) if high else f"It stands {below} below its highest close.")
+        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ((f"It never closed higher{' in a year' if doubt else since_}.") if high else f"It stands {below} below its {name}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
-        w["h1a"] = ("At its highest since it was listed." if f.whole_life else "At its highest close.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its highest close."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
+        w["s1"] = (w["s1"].strip() + unsure).strip() if doubt else w["s1"]
         up, without = f.pay["year"][1:3] if f.pay else (None, None)
         if up is not None and without is not None and up - without >= 2:
             w["s1"] = w["s1"].strip() + f" With {rup(f.pay['year'][0], 0 if float(f.pay['year'][0]).is_integer() else 2)} of dividends the year is about {sg(up, 1)}."
@@ -206,7 +213,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["k1"] = ("Level" if abs(ls) < .5 else ("Up " if ls > 0 else "Down ") + pc(ls)) + (" " + since if f.whole_life else f" since {month(p['from'])}")
         w["l1"] = f"On {day(p['from'], True)}, at {price(f.d['c0'])}." + (f" The market: {fine(f.d['mk'])} in the same time." if f.d["mk"] is not None else "")
         w["h1a"] = w["k1"] + (f" in {month(p['from'])}." if f.whole_life else ".")
-        w["s1"] = ("At its highest close." if high else whole + f"on {day(top[1])}.") + (f" The 200-day average begins after 160 sessions; it has {p['sessions']}." if p["sessions"] < 160 else "")
+        w["s1"] = (f"At its {name}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 sessions; it has {p['sessions']}." if p["sessions"] < 160 else "")
         m = f.d["per"][-1] if f.d["per"] else None
         w["h3"] = "" if m is None or m[2] is None else f"In {'a month' if m[0] == 1 else number(m[0]) + ' months'} it {moved(m[2])}" + (f", {beside(m[2], m[3], 'the market')}." if m[3] is not None else ".")
         w["s3"] = "The longer periods begin once it has traded so long." if m is not None and f.whole_life else ""

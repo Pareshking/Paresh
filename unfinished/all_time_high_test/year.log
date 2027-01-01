@@ -1,0 +1,2 @@
+year {'ema_period': 50, 'exit_ema_period': 200, 'high_pct': 0.8, 'exit_high_pct': None, 'ath_pct': None, 'exit_ath_pct': None, 'ath_min_years': 3.0, 'buffer_n': 90, 'top_n': 20}
+nifty_500:2010-01 2010-01 2009-12-31 2026-11-30 a year 24.630 worst -33.05 trades 837 months 203 n500 10.76 Nifty 500 10.76 ["Fall(depth=-0.33048224745255306, peak=Timestamp('2020-02-20 00:00:00'), low=Timestamp('2020-03-24 00:00:00'), recovered=Timestamp('2020-09-14 00:00:00'), days=207)"] 10s

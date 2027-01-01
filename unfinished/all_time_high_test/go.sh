@@ -1,0 +1,2 @@
+. /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/env.sh; cd /tmp/claude-0/s/023438141657/scratchpad/ath; export VARIANT=$1 UMIYA_DATA_DIR=/tmp/claude-0/s/023438141657/scratchpad/ath/cache_$1; mkdir -p $UMIYA_DATA_DIR
+exec nice -n 12 /tmp/claude-0/s/023438141657/scratchpad/venv/bin/python h_ath.py /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/old /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/prices_today 0 /tmp/claude-0/s/023438141657/scratchpad/ath/$1.pkl ${@:2} > $1.log 2>&1

@@ -36,3 +36,8 @@ Write a line: file:line, what, why, and "done <commit>" when it is in your branc
 - reference/nse/equity_l.csv missing: names table "l" is empty; the Guide said "every share: about 1,500 are listed" (2,700). Done in the Guide.
 - reference/nse/holidays.csv missing: the engine still holds the list of 1 December on 31 December (the new one was bought that evening). Not ours; I only report it.
 - mine, done: profits.read (3c42aff4), ui/indices_data.frames (d8dfb8ef), data_checks.steps_taken_out gives None for "was real" without the long file (3a67a514).
+
+## From m2, 10:03 (last commit c94323d9; this row is S409)
+- `System.unread` (lib/systems.py) is now also set without reference/nse/holidays.csv, nse_tv_classification.csv, or NSE's closes / actions.parquet / notes.json (`systems.without_nse()`); nothing of yours changes by itself.
+- `everybody.indices(day)`: NSE's indices to the day; without the index file's older part or last weeks the closes of six indices and the Nifty 500 come from nse_total_market.csv, benchmark_indices.csv, benchmarks.csv.
+- Your tests/test_s408_missing_files_b.py and the line 112 of tests/test_s388_second_reader.py keep "S408" in my branch: you have renamed them in yours.

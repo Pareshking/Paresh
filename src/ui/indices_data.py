@@ -21,7 +21,7 @@ def _stamp() -> str:
 
 
 def _groups() -> pd.DataFrame:
-    """The list of the indices' names and groups; without rows when it is not here (S408): the closes stand, and who needs a name or a group says so."""
+    """The list of the indices' names and groups; without rows when it is not here (S409): the closes stand, and who needs a name or a group says so."""
     try:
         return ni.groups()[["key", "group", "name"]]
     except (OSError, ValueError, KeyError) as exc:

@@ -1,4 +1,4 @@
-"""S408: Dashboard, Actions, Screener, the stock page, Portfolio and Watchlist with a file that is missing, a week old or without a row. A page may say
+"""S409: Dashboard, Actions, Screener, the stock page, Portfolio and Watchlist with a file that is missing, a week old or without a row. A page may say
 less, never something wrong, and it never stops. Made-up shares and days; what stood on the real pages is named beside each."""
 from __future__ import annotations
 
@@ -327,7 +327,7 @@ def test_the_market_s_change_is_not_counted_to_an_earlier_close():
 def test_the_stock_page_has_no_line_of_a_market_that_ends_on_another_day(monkeypatch):
     index = pd.Series(100.0, index=DAYS)
     p = pd.Series(50.0, index=DAYS)
-    g = lambda i: NS(all=NS(day=DAY, index=i), rupees=pd.DataFrame(index=DAYS))  # noqa: E731
+    g = lambda i: NS(all=NS(day=DAY, index=i), rupees=pd.DataFrame(index=DAYS), highs={})  # noqa: E731
     monkeypatch.setattr(stock, "lines_of", lambda *a: (p, p))
     lines = [{r[4] for r in stock.price(g(i), "AAA", p)["px"]} for i in (index, index[:"2026-12-07"])]
     assert lines == [{100}, {None}]
@@ -373,12 +373,14 @@ def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log)
 
 # ── track_record*.json, membership_history.json: whose record it is ───────────
 
-def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", system="750"):
+def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", system="750", nse=True):
     from src.engine import systems as engine
     from src.engine import track_record
     from src.newlook.lib import systems
     monkeypatch.setattr(track_record, "load_ledger", lambda *a, **k: {"months": months})
     monkeypatch.setattr(engine, "membership_for", lambda s: members)
+    if nse:
+        monkeypatch.setattr(systems, "without_nse", lambda: False)
     return systems.System(engine.SYSTEM_750 if system == "750" else engine.SYSTEM_1000, pd.DataFrame(), pd.DataFrame({"A": 1.0}, index=pd.bdate_range("2026-10-01", as_of)), None, None)
 
 
@@ -481,3 +483,67 @@ def test_portfolio_names_the_live_days_it_can_compare():
     assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
     fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
     assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
+
+
+def test_a_list_without_nses_closes_or_the_splits_beside_them_is_not_read(monkeypatch, tmp_path):
+    """Without them 25 of the trades of January to September were of other shares: Portfolio said "the 22 it has sold" (21) and "41 of the 76 helped" (37 of 75)."""
+    from src.loaders import nse_prices
+    monkeypatch.setattr(nse_prices, "DIR", tmp_path)
+    monkeypatch.setattr(nse_prices, "closes_path", lambda *a: tmp_path / "closes.parquet")
+    asked = lambda: a_list(monkeypatch, {"2026-10": {}}, {"baseline": {}}, nse=False).unread  # noqa: E731
+    table = pd.DataFrame({"symbol": ["AAA"]})
+    (tmp_path / "notes.json").write_text("{}")
+    table.to_parquet(tmp_path / "closes.parquet")
+    assert "splits" in asked()                                          # actions.parquet missing
+    table.to_parquet(tmp_path / "actions.parquet")
+    assert asked() is None
+    table[:0].to_parquet(tmp_path / "actions.parquet")
+    assert "splits" in asked()                                          # empty
+    table.to_parquet(tmp_path / "actions.parquet")
+    monkeypatch.setattr(nse_prices, "closes_path", lambda *a: None)
+    assert "closes" in asked()
+
+
+# ── screener_quarters.csv: the results of the companies ───────────────────────────────────────────
+
+def test_the_screener_and_the_dashboard_stand_without_the_results(tmp_path):
+    """Without reference/screener_quarters.csv the Screener stopped (no quarter to count to) and the Dashboard drew nothing below its prices. "No result yet"
+    would be told of companies that have reported."""
+    from src.newlook.lib import profits, shares
+    q = profits.read(tmp_path)
+    assert not len(q) and profits.quarter_of(q, DAY) is None
+    x = price_to_profit.Inputs(day=DAY, quarters=q, price=pd.Series({"AAA": 100.0}), shares_now=pd.Series(dtype=float), sector=pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
+    got = shares.earned(["AAA"], q, None, x, set())["AAA"]
+    assert got["profit"] is None and got["profit_why"] == "not here yet" and got["q8"] is None and got["one_quarter"] is False
+    piece = ("const LATER='Not here yet: ',$=()=>({}),sure=put;" + cut("dashboard", "function back(k,L){", "  put('backHead',`") + "}\nback('total_market',"
+             "{h:[{}],back:{},dear:{},no_results:1,of:1});const out=[T_.backHead,T_.backOne,T_.sure5];")
+    head, one, sure = said(piece, [{"D": {"ages": {"quarter": None}}}], PUT)[0]
+    assert head == "What these companies earned is not here yet." and "0 of" not in head + one and not sure
+    row = "const y=s=>s.slice(0,4),A=D.ages,out=" + cut("dashboard", "['Company profits',", ",['Results dates'") + "[1];"
+    assert said(row, [{"D": {"ages": {"quarter": q}}} for q in (None, "2026-09-30")]) == ["Not here just now", "Quarter to 2026"]
+
+
+# ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────
+
+def test_the_closes_of_the_indices_our_lists_stand_beside_come_from_their_own_files(monkeypatch, log):
+    """nse_indices_history.parquet missing: 18 days of closes were left, and the Dashboard, Actions and Portfolio stopped."""
+    from src.engine.indices_page import Frames
+    from src.loaders import benchmark_indices, benchmark_store, total_market
+    from src.ui import indices_data
+    days = pd.bdate_range("2021-10-14", DAY)
+    line = lambda k: pd.Series(range(1, len(days) + 1), index=days, dtype=float) * k  # noqa: E731
+    whole = pd.DataFrame({"nifty_total_market": line(1), "nifty_microcap_250": line(2), "nifty_100": line(3)})
+    a_frame = lambda c: Frames(c, c / 100, c / 100, c / 100)  # noqa: E731
+    monkeypatch.setattr(benchmark_indices, "series", lambda k, *a, **b: {"nifty_total_market": line(1), "microcap250": line(2)}.get(k, pd.Series(dtype=float)))
+    monkeypatch.setattr(total_market, "total_market", lambda: line(1))
+    monkeypatch.setattr(benchmark_store, "read", lambda *a, **k: pd.DataFrame())
+    of = lambda c: (monkeypatch.setattr(indices_data, "frames", lambda: None if c is None else a_frame(c)), everybody.indices(DAY))[1]  # noqa: E731
+    got = of(whole)
+    assert got.close.equals(whole) and len(got.pe) == len(days) and not log                     # whole files: as they are
+    got = of(whole[-18:])
+    assert got.close["nifty_total_market"].equals(line(1)) and got.close["nifty_100"].count() == 18 and len(log) == 1
+    assert not len(got.pe)                                                                      # what is usual is not counted on 18 days
+    got = of(whole[:-18])
+    assert got.close["nifty_microcap_250"].equals(line(2)) and got.close["nifty_100"].last_valid_index() == days[-19] and len(got.pe) == len(days) - 18
+    got = of(None)
+    assert got.close["nifty_total_market"].equals(line(1)) and "nifty_100" not in got.close
