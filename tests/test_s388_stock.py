@@ -179,6 +179,8 @@ def test_the_rule_line_in_each_state(k, has):
     ({"earn": None, "d__q": []}, "h8", "What is paid for it cannot be said."),
     ({"hundred": [[80, 20, 9, -9], []]}, "h2", "In a year its business loses \u20b99 on each \u20b9100 it sells."),
     ({"hundred": [[80, 18, 1.7, .3], []]}, "k2", "Keeps less than \u20b91 of each \u20b9100 it sells"),
+    ({"hundred": [[80, 18, 2.3, -.3], []]}, "k2", "Loses less than \u20b91 on each \u20b9100 it sells"),              # Eternal and 13 more were said to keep it (S399)
+    ({"hundred": [[80, 18, 2.3, -.3], []]}, "h2", "In a year its business loses less than \u20b91 on each \u20b9100 it sells."),
     ({"d__use": [None, None]}, "h12", "Whether it can be sold cannot be said."),
     ({"d__use": [.4, .3]}, "h12", "Hardly: \u20b90.4\u00a0Cr is traded on a usual day, a year ago 0.3."),
     ({}, "s12", "That can go back: its trading grew ninefold in a year."),
