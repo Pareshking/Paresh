@@ -276,7 +276,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["k1"] = ("Level" if abs(ls) < .5 else ("Up " if ls > 0 else "Down ") + pc(ls)) + (" " + since if f.whole_life else f" since {month(p['from'])}")
         w["l1"] = f"On {day(p['from'], True)}, at {price(f.d['c0'])}." + (f" The market: {fine(f.d['mk'])} in the same time." if f.d["mk"] is not None else "")
         w["h1a"] = w["k1"] + (f" in {month(p['from'])}." if f.whole_life else ".")
-        w["s1"] = (f"At its {name}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 trading days; it has {p['sessions']}." if p["sessions"] < 160 else "")
+        w["s1"] = (f"At its {name}{'' if f.whole_life else since_}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 trading days; it has {p['sessions']}." if p["sessions"] < 160 else "")
         m = f.d["per"][-1] if f.d["per"] else None
         w["h3"] = "" if m is None or m[2] is None else f"In {'a month' if m[0] == 1 else number(m[0]) + ' months'} it {moved(m[2])}" + (f", {beside(m[2], m[3], 'the market')}." if m[3] is not None else ".")
         w["s3"] = "The longer periods begin once it has traded so long." if m is not None and f.whole_life else ""
@@ -300,7 +300,7 @@ def _leaves(f: SimpleNamespace, per: dict) -> str:
     if abs(b - now) < 5:
         return ""
     less = abs(b) < abs(now)
-    turns = b * now < 0 or (round(abs(a)) > round(abs(now)) if less else round(abs(a)) < round(abs(now)))          # first the one way, then the other (Concord Biotech)
+    turns = round(now) * round(a) <= 0 or round(now) * round(b) <= 0 or (round(abs(a)) > round(abs(now)) if less else round(abs(a)) < round(abs(now)))          # first the one way, then the other (Concord Biotech), or from a gain to a loss (Hindalco)
     return f" <b>The {sg(now)} {'changes' if turns else 'shrinks' if less else 'grows'} even at the same price:</b> to {sg(a)} by {day(d1)} and {sg(b)} by {day(d2)}, because its own moves of a year ago leave the count."
 
 

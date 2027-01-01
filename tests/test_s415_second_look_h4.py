@@ -53,6 +53,8 @@ def test_the_word_at_the_last_close_of_the_picture(few, ath, has):
     f["W"]["AAA"]["few"] = few
     texts = page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)")
     assert has in texts and {"the highest of these": "its highest close", "its highest close": "the highest of these"}[has] not in texts
+    phone = page(f, "span='all';life();return seen('c-life',390).texts.map(t=>t.t)")
+    assert ("highest" in phone) == (has == "its highest close") and "highest here" not in phone           # that word was cut at the edge of a phone
 
 
 # ── a payment of the larger company (row 3) ───────────────────────────────────
@@ -91,7 +93,7 @@ def test_nothing_ahead_is_said_of_a_share_that_left_the_exchange():
 
 # ── what the year will be at the same price (row 5) ───────────────────────────
 
-@pytest.mark.parametrize(("now", "then", "has"), [(-14, (-15, -4), "changes"), (-13, (-6, -7), "shrinks"), (20, (24, 31), "grows"), (20, (17, 31), "changes"), (-14, (-3, 16), "changes")])
+@pytest.mark.parametrize(("now", "then", "has"), [(-14, (-15, -4), "changes"), (-13, (-6, -7), "shrinks"), (20, (24, 31), "grows"), (20, (17, 31), "changes"), (-14, (-3, 16), "changes"), (1, (-5, -12), "changes"), (.3, (8, 12), "changes"), (9, (.2, 3), "changes"), (-7, (-4, .4), "changes")])
 def test_a_year_that_grows_first_and_then_shrinks_is_said_to_change(now, then, has):
     """Concord Biotech: "The \u221214% shrinks even at the same price: to \u221215% by 15 January and \u22124% by 29 January"."""
     f = NS(stands=[["2027-01-15", then[0]], ["2027-01-29", then[1]]])
@@ -104,6 +106,30 @@ def test_the_day_todays_price_was_first_reached_is_not_told_of_the_high():
     """Bank of Baroda: "Its highest close, 324.45, was on 26 February 2026. The price was first this high in June 2024." """
     k = dict(whole_life=False, price__close=272.9, price__last="2027-01-01", day="2027-01-01", price__from="2024-01-01", price__top=[324.45, "2026-02-26"], price__hi=[324.45, "2026-02-26"], price__first="2024-06-03")
     assert said(**k)[0]["s1"] == "Its highest close, \u20b9324.45, was on 26 February 2026. Today\u2019s price was first reached in June 2024."
+
+
+@pytest.mark.parametrize(("ever", "told"), [({"ev": 288.0, "evd": "2007-12-12", "evw": None}, False), ({"ev": 190.0, "evd": "2012-03-01", "evw": None}, True), ({}, True)])
+def test_no_day_is_the_first_this_high_where_the_highest_close_is_older_than_the_line(monkeypatch, ever, told):
+    """Steel Authority: "Its price was first this high on 1 Jan 2008" in the picture, under "all-time high 288, 12 Dec 2007"."""
+    day = T("2026-12-31")
+    p = pd.Series(100.0, index=pd.bdate_range("2008-01-01", day))
+    p["2012-03-01"], p["2012-03-02":] = 190.0, 120.0
+    p.iloc[-1], none = 150.0, pd.Series(float("nan"), index=p.index)
+    monkeypatch.setattr(stock, "lines_of", lambda *_: (none, none))
+    got = stock.price(NS(all=NS(day=day, index=p), rupees=pd.DataFrame(), highs={"AAA": ever}), "AAA", p)
+    assert got["first"] == ("2012-03-01" if told else "2026-12-31")
+    words = said(whole_life=False, day="2026-12-31", **{f"price__{k}": got[k] for k in ("close", "last", "from", "first", "top", "hi")})[0]
+    assert ("first" in words["h1a"] + words["s1"]) == told
+    f = share([quarter(ENDS[-1], 2.0)], px=got["px"], d0=got["from"], ath=[*got["top"], None], hi=got["hi"], first=got["first"])
+    drawn = " ".join(page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)"))
+    assert ("first this high" in drawn) == told and "1 Jan 2008" not in drawn
+
+
+def test_the_highest_close_of_a_share_we_hold_in_part_says_since_when():
+    """Amal: "At its highest close." of a company listed for decades, of which we had eight closes."""
+    k = OLD | {"d__per": [[1, "2026-11-30", 22.0, -3.9]], "price__sessions": 100, "price__ever": "2026-08", "price__from": "2026-08-10", "price__close": 36.0, "price__top": [36.0, "2027-01-01"], "price__hi": [36.0, "2027-01-01"]}
+    assert said(**k)[0]["s1"].startswith("At its highest close since August 2026.")
+    assert said(**k | {"whole_life": True, "price__ever": None})[0]["s1"].startswith("At its highest close. ")
 
 
 # ── from another exchange (row 12) ────────────────────────────────────────────

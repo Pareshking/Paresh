@@ -110,7 +110,7 @@ function life(){
       s+=`<g class="night">${foot}</g>`+txt;
       /* right of the last day: the price, and the price at which the rule sells; then the rupees of the scale where they have room */
       const RX=Rr+(ph?13:18),R_=[],lab=(y0,a)=>{a.forEach(([t,c,dy])=>{y0+=dy;s+=T(RX,y0,t,c,'start')})};
-      const pl=[[ph?inr(end.c,0):px2(end.c),ph?'hd':'bg',0],[w0.stuck?'stuck':ih===N-1?w0.few||AH&&AH[0]>end.c*1.0005?ph?'highest here':'the highest of these':ph?'highest':'its highest close':day(end.t).replace('\u00a0',' '),'',ph?17:20]],sl=S&&end.s!=null?[[inr(end.s),'hd',0],...(ph?[['below it','',16],['the rule','',15],['sells','',15]]:[['below it the','',18],['rule sells','',17]])]:null,ht=a=>a.reduce((q,k)=>q+k[2],0);
+      const pl=[[ph?inr(end.c,0):px2(end.c),ph?'hd':'bg',0],[w0.stuck?'stuck':ih===N-1?w0.few||AH&&AH[0]>end.c*1.0005?ph?day(end.t).replace('\u00a0',' '):'the highest of these':ph?'highest':'its highest close':day(end.t).replace('\u00a0',' '),'',ph?17:20]],sl=S&&end.s!=null?[[inr(end.s),'hd',0],...(ph?[['below it','',16],['the rule','',15],['sells','',15]]:[['below it the','',18],['rule sells','',17]])]:null,ht=a=>a.reduce((q,k)=>q+k[2],0);
       let py=yl+(ph?5:7);if(!sl||end.s<=end.c)py=Math.min(py,fy-ht(pl)-8);
       if(sl){const up=end.s>end.c;let sy=gy[N-1]+(up?5:5);if(up){sy=Math.min(sy,py-(ph?16:24)-ht(sl)-8);py=Math.min(py,fy-ht(pl)-8);sy=Math.min(sy,py-(ph?16:24)-ht(sl)-6)}else{sy=Math.max(sy,py+ht(pl)+(ph?22:26));if(sy+ht(sl)>fy-6){const k=sy+ht(sl)-fy+6;sy-=k;py=Math.min(py,sy-ht(pl)-(ph?22:26))}}
         s+=`<path d="M${Rr} ${gy[N-1].toFixed(1)}H${Rr+(ph?9:14)}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`;lab(sy,sl);R_.push([sy-16,sy+ht(sl)+6])}

@@ -270,7 +270,8 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     top = [ever["ev"], ever["evd"]] if ever.get("ev") is not None else [num(p.max(), 2), iso(p.idxmax())]      # the one count every page shows (S368); it may be older than this line
     since, ends = day - CLOSELY, {p.index[0], p.idxmax(), pd.Timestamp(top[1])}
     keep = [d for d in p.index if d > since or d in weekly or d in ends]
-    first = next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
+    # the day it was first this high; none (the last day) where its highest close is older than this line: it was this high before the line begins (SAIL)
+    first = p.index[-1] if top[1] < iso(p.index[0]) else next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
     of = lambda v, k=2: [num(x, k) for x in v.reindex(keep).tolist()]  # noqa: E731
     today = float(move.iloc[-1]) if len(move) and p.index[-1] == day else None
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": shown(today, 2),
