@@ -88,3 +88,12 @@
 | Travel | a share put on the watchlist and ticked as held shows on the stock page, Watchlist, Screener, Actions and Dashboard; day or night follows the device on all pages (there is no button for it); the list travels except to the Screener (No. 5) |
 | Backtest, My tests, 390 | Rename, Delete with its question, Copy link, Copy all my tests and that link opened again, Open, Two side by side (No. 16) |
 | Not reached | the ready sets and the row of own tests at 390; the last of the 571 controls one by one (own limits and weights were tried in samples); links to outside pages (not opened); Safari's engine; night colours by eye |
+
+## Mended by helper 5 (commit 76165220, branch b5/s415-h5)
+
+Rows 8, 9, 10, 11, 13, 14, 15, 16, all in `static/newlook/pages/backtest/page.js`, tests in `tests/test_s415_second_look_h5.py`.
+
+- Row 9: no new figure is needed in `data/backtest_page.json`; the figures were right, the page tied them to the wrong setting.
+- Row 10: 30 shares stay. `settings.py` means 4% of another list, at least 5; the page now says so.
+- Row 13: "Plain return, 12 months" keeps "Cannot tell.": it is behind both times but clearly in neither (20 and 24 of 100). Also kept where one part is just at the line (the rules until December 2026: 11 of 100).
+- Three tests failed before this change and still do, none about Backtest: `test_s388_dashboard.py::test_two_lists_side_by_side`, `test_s388_page_faults_b.py::test_the_gone_of_a_kept_choice_may_be_on_no_list_any_more`, `test_s388_rounded_once.py::test_a_figure_with_two_plain_decimals_is_a_price_or_is_printed_as_sent` (`then(r)` in `portfolio.py`).
