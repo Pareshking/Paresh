@@ -3,7 +3,7 @@ import json
 
 import pandas as pd
 
-from scripts.build_results_day_study import OUT, answered, study
+from scripts.build_results_day_study import OUT, answered, news_hours, study
 from src.newlook.lib import past_prices
 
 DAYS = pd.DatetimeIndex(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-05", "2024-01-08"])
@@ -17,6 +17,25 @@ def test_a_result_is_answered_the_same_day_or_by_the_next_session():
     f = answered(_filed(("A", "2023-12-31", "2024-01-02 11:00"), ("B", "2023-12-31", "2024-01-02 15:30"), ("C", "2023-12-31", "2024-01-03 18:00"),
                         ("D", "2023-12-31", "2024-01-06 12:00"), ("E", "2023-12-31", "2024-01-08 16:00")), DAYS)
     assert dict(zip(f["symbol"], f["on"].dt.day)) == {"A": 2, "B": 3, "C": 5, "D": 8}        # E: no session has answered it yet
+
+
+def test_the_hour_is_the_announcements_not_the_data_files():
+    """Greaves, 29 October 2026: told at 14:42, the data file came at 19:47 (F107, S397)."""
+    said = pd.DataFrame([
+        ("GREAVESCOT", "2026-10-22 10:00", "Board Meeting Intimation", "to consider and approve the financial results for the period ended September 30, 2026"),
+        ("GREAVESCOT", "2026-10-29 14:42:07", "Outcome of Board Meeting", "Greaves Cotton Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026."),
+        ("GREAVESCOT", "2026-10-29 15:10", "Press Release", "press release on the financial results for the quarter ended 30th September, 2026"),
+        ("GREAVESCOT", "2026-10-01 09:00", "Updates", "revised financial results for the period ended June 30, 2026"),
+        ("LATE", "2026-10-30 18:50", "Outcome of Board Meeting", "the financial results for the period ended September 30, 2026."),
+        ("OTHER", "2026-10-15 12:00", "Outcome of Board Meeting", "financial results for the period ended June 30, 2026"),
+        ("PLAIN", "2026-10-10 12:00", "Outcome of Board Meeting", "Outcome of Board Meeting held on October 10, 2026."),
+        ("PLAIN", "2026-10-28 12:00", "Outcome of Board Meeting", "Outcome of Board Meeting held on October 28, 2026."),
+        ("PAPER", "2026-10-29 09:00", "Copy of Newspaper Publication", "financial results for the period ended September 30, 2026")], columns=["symbol", "at", "type", "text"])
+    said["at"] = pd.to_datetime(said["at"], format="mixed")
+    filed = _filed(*((s, "2026-09-30", at) for s, at in (("GREAVESCOT", "2026-10-29 19:47"), ("LATE", "2026-10-30 18:39"), ("OTHER", "2026-10-29 19:00"), ("PLAIN", "2026-10-28 20:00"), ("PAPER", "2026-10-29 19:00"))))
+    got = news_hours(filed, said).set_index("symbol")["news"]
+    assert got["GREAVESCOT"] == pd.Timestamp("2026-10-29 14:42:07") and got["LATE"] == pd.Timestamp("2026-10-30 18:39")       # the file was the news
+    assert got["PLAIN"] == pd.Timestamp("2026-10-28 12:00") and got[["OTHER", "PAPER"]].isna().all()
 
 
 def test_results_days_are_counted_apart_from_the_others():

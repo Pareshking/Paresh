@@ -6,10 +6,13 @@ March 2019, the first session that could answer its results (the same day when t
 of close less the index's. Set against every other session of the same shares in the same years. Before 2019 the exchange's list holds later
 paperwork instead of the results, so those years are left out.
 
-The hours come from data/reference/nse/results_filed.parquet: the exchange's own list of filed results, read on 28 December 2026 (symbol as filed
-then, end of the quarter, first time any version arrived). Read by the new Dashboard (figures/dashboard.py, "Dates to know").
+The hour is the news's: the first announcement of these results on the exchange's list of announcements (R2 events/nse_announcements, S397), between
+the end of the quarter and the day the data file arrived. data/reference/nse/results_filed.parquet, the exchange's list of filed results (read on 28
+December 2026: symbol as filed then, end of the quarter, first time any version arrived), says which results there were; its own hours are those of
+the data file, a session or more after the news in 10 of 27 (F107). A result without an announcement is left out and counted.
+Read by the new Dashboard (figures/dashboard.py, "Dates to know").
 
-    python scripts/build_results_day_study.py --long nse_long_close.parquet [--filed ...] [--out data/results_day_study.json]
+    python scripts/build_results_day_study.py --long nse_long_close.parquet --said nse_announcements.parquet [--out data/results_day_study.json]
 """
 from __future__ import annotations
 
@@ -23,20 +26,30 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.loaders import results_told  # noqa: E402
+
 OUT = ROOT / "data" / "results_day_study.json"
 FILED = ROOT / "data" / "reference" / "nse" / "results_filed.parquet"
 FIRST, BROAD, BIG = pd.Timestamp("2019-03-31"), "nifty_500", .05
-CLOSED = pd.Timedelta(hours=15, minutes=30)         # results from then on are answered by the next session
+
+
+def news_hours(filed: pd.DataFrame, said: pd.DataFrame) -> pd.DataFrame:
+    """`filed` with the hour its results became known (`news`): the first announcement of them, or the data file where that came before it; nothing where
+    the list has no announcement of them up to three days after the file. A board meeting's outcome without a word on results counts only on the day
+    before the data file or that day, and only where nothing clearer came."""
+    f = filed.reset_index(drop=True).copy()
+    f["n"] = f.index
+    m = f.merge(results_told.told(said), on="symbol")
+    m = m[(m["at"] > m["quarter"] + pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(days=3)) & (m["of"].isna() | (m["of"] == m["quarter"]))]
+    m = m[~m["plain"] | (m["filed"].dt.normalize() - m["at"].dt.normalize() <= pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(minutes=10))]
+    first = m.sort_values(["plain", "at"]).drop_duplicates("n").set_index("n")["at"]
+    at = f["n"].map(first)
+    return f.assign(news=at.where(~(at > f["filed"]), f["filed"])).drop(columns="n")
 
 
 def answered(filed: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
     """Each filing with the session that answers it (`on`); those before the first or after the last session are left out."""
-    f = filed.copy()
-    day = f["filed"].dt.normalize()
-    late = (f["filed"] - day) >= CLOSED
-    at = days.searchsorted(day.where(~late, day + pd.Timedelta(days=1)), side="left")
-    f["on"] = [days[i] if 0 < i < len(days) else pd.NaT for i in at]
-    return f.dropna(subset=["on"])
+    return filed.assign(on=results_told.answered(filed["filed"], days)).dropna(subset=["on"])
 
 
 def study(close: pd.DataFrame, index: pd.Series, members: pd.DataFrame, filed: pd.DataFrame) -> dict:
@@ -63,6 +76,7 @@ def study(close: pd.DataFrame, index: pd.Series, members: pd.DataFrame, filed: p
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--long", type=Path, required=True)
+    ap.add_argument("--said", type=Path, required=True, help="the exchange's announcements (R2 events/nse_announcements)")
     ap.add_argument("--filed", type=Path, default=FILED)
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
@@ -75,10 +89,16 @@ def main() -> int:
     close = close[[c for c in close.columns if c in iu.ever_members(history)]].loc[str(FIRST.year - 1):].astype("float64")
     filed = pd.read_parquet(a.filed).astype({"symbol": "string"})
     now = nse_identity.resolve().dropna(subset=["new"]).set_index("old")["new"]
-    filed["symbol"] = filed["symbol"].where(filed["symbol"].isin(close.columns), filed["symbol"].map(now))
+    said = pd.read_parquet(a.said, columns=["symbol", "at", "type", "text"])
+    for d in (filed, said):
+        d["symbol"] = d["symbol"].where(d["symbol"].isin(close.columns), d["symbol"].map(now))
+    filed = news_hours(filed.dropna(subset=["symbol"]), said.dropna(subset=["symbol"]))
+    late = (filed["filed"] - filed["news"]) > pd.Timedelta(hours=1)
+    print(f"{len(filed)} results of these companies, {int(filed['news'].isna().sum())} without an announcement, {100 * late.mean():.0f} in 100 known an hour or more before the data file")
+    filed = filed.drop(columns="filed").rename(columns={"news": "filed"}).dropna(subset=["filed"])
     rows = nse_indices.read_compact()
     index = rows[rows["key"] == BROAD].set_index("date")["close"].sort_index()
-    out = study(close, index, member_mask(history, close.index, list(close.columns)), filed.dropna(subset=["symbol"]))
+    out = study(close, index, member_mask(history, close.index, list(close.columns)), filed)
     if out["results"] < 10_000:
         print(f"only {out['results']} results found: nothing written", file=sys.stderr)
         return 1
