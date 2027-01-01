@@ -28,7 +28,7 @@ cannot verify is discarded.
 What makes the fingerprint match in practice: the app and the job build the
 frame in one place (price_source.ranking_frames) from the same published
 Screener store, and the store keeps a session only once its close is final
-(DOWNLOAD_SETTLES, 22:30 IST; scripts/sync_screener.py). Until Oct 2026 this
+(DOWNLOAD_SETTLES, 22:30 IST, or earlier on a proof, S413; scripts/sync_screener.py). Until Oct 2026 this
 rested on a published Yahoo price snapshot that production seeded from; that
 snapshot is retired.
 """

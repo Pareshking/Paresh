@@ -35,7 +35,7 @@ FILE_AGE = timedelta(minutes=15)   # NSE writes its two files three minutes apar
 DRAW = 20
 FUTURES = 10                       # of them, at least: about one listed share in seven has futures, and chance could leave them out
 SPARE = 5                          # more to ask in each half, for a share Screener does not answer for
-MISSING_MAX = 0.01                 # of our listed shares NSE's file may lack (suspended, no trade): 1 to 5 of 1,511, Dec 2026
+MISSING_MAX = 0.01                 # of our listed shares NSE's file may lack (suspended, no trade): 5 of 1,178 at most, Oct-Dec 2026
 PAISA = 0.0075                     # a paisa, less float noise (sync_screener.BAND_CHECK_PAISA)
 OTHER_BASIS_MAX = 10               # shares a walk may hold on another price than NSE's, as the session before (the vote's limit)
 VOLUME_MAX = 10                    # and with a volume below NSE's own: 1 of 1,630 at most in 48 sessions, Oct-Dec 2026

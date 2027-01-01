@@ -17,7 +17,8 @@ One list, read by two things:
 `tests/test_datasets.py` holds the list to `src/loaders/app_pack.FILES` (every file the pages read is
 here) and to the workflows (each writer exists and names the file or the script that writes it).
 
-Settle time: one for all, 22:30 IST (`scripts/screener_catchup.target_session`). Every daily source
+Settle time: one for all, 22:30 IST (`scripts/screener_catchup.target_session`); only the prices may settle earlier, on
+a proof of their own (S413, off: market_time.EARLY_SETTLE_FROM). Every daily source
 here posts its session before it (NSE's index closes about 19:40 IST, its FII/DII report about 20:00,
 NSDL's FPI report the same evening), so one time serves; a source that posts later would need
 `source_lag=1`.

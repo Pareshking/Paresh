@@ -13,6 +13,9 @@ a median 14.4 hours after its slot), but starts a run asked for through its API 
 
 GitHub's own schedules stay as they are, as the backup. A call while a Screener sync is running starts nothing.
 
+**Not added yet (S413):** `7 13,14,15 * * MON-FRI` (18:37, 19:37 and 20:37 IST), for evenings when the session settles before 22:30 IST.
+Useful only once `EARLY_SETTLE_FROM` is set; the Worker reads these hours as evening calls already, and it would be the fourth trigger of five.
+
 **Deployed 24 Dec 2026** by the owner, with a token that has no expiry date.
 
 ## Deploy (owner, once, about 10 minutes)
