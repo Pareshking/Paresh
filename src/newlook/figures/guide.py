@@ -253,9 +253,11 @@ def backtest_costs() -> dict | None:
 
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     """The Nifty Total Market and the Nifty 500 over the whole years since the first began, and that first day."""
+    if not len(market) or not len(broad):
+        return None
     first = market.index[0].year + 1
     last = market.index[-1].year if (market.index[-1].month, market.index[-1].day) == (12, 31) else market.index[-1].year - 1
-    if last < first:
+    if last < first or broad.index[0] > pd.Timestamp(first - 1, 12, 31):
         return None
     a, b = pd.Timestamp(first - 1, 12, 31), pd.Timestamp(last, 12, 31)
     of = lambda s: number(bf.window_return(s, a, b, as_percent=True), 0)  # noqa: E731

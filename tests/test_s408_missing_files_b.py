@@ -361,3 +361,36 @@ def test_data_stands_without_the_list_of_steps(tmp_path, caplog):
     assert data.steps_marked(str(tmp_path / "corporate_actions_log.json")) is None and "not read" in caplog.text
     (tmp_path / "log.json").write_text('{"events": {"a": {"symbol": "AAA"}}}')
     assert data.steps_marked(str(tmp_path / "log.json")) == [{"symbol": "AAA"}]
+
+
+# ── Guide ─────────────────────────────────────────────────────────────────────
+
+def past_of_the_guide(monkeypatch, tmp_path, history: dict, h500: dict) -> dict:
+    """guide_counts.asked() over 30 made-up shares since 2007, its counting of places replaced by one that notes what it is asked."""
+    from src.core import disk_memo
+    from src.newlook.lib import guide_counts, past_prices, version
+    days = pd.bdate_range("2007-01-01", "2026-12-31")
+    own = pd.DataFrame(walk(3, 30, days=days), index=days, columns=[f"C{i:02d}" for i in range(30)])
+    monkeypatch.setattr(disk_memo, "get", lambda name, key, build, **_: build())
+    monkeypatch.setattr(version, "held", lambda name: tmp_path / name)
+    monkeypatch.setattr(version, "long_file", lambda: "1")
+    monkeypatch.setattr(past_prices, "daily", lambda *_: (own, days[-1]))
+    return guide_counts.asked(own, history, h500)
+
+
+@pytest.mark.filterwarnings("ignore:All-NaN slice")          # thirty made-up shares have no middle of the list
+def test_the_guide_counts_nothing_of_past_months_without_the_lists_of_members(monkeypatch, tmp_path, caplog):
+    """Without membership_history.json every share held would have been a member at any time."""
+    every = {"baseline": {"date": "2007-01-01", "symbols": [f"C{i:02d}" for i in range(30)]}, "changes": []}
+    assert past_of_the_guide(monkeypatch, tmp_path, {}, {}) == {} and "membership_history.json" in caplog.text
+    past = past_of_the_guide(monkeypatch, tmp_path, every, {})
+    assert past["next_month"][0]["months"] == 61 and past["hard"] == []
+    assert [m for m, _ in past_of_the_guide(monkeypatch, tmp_path, every, every)["hard"]] == ["2008-10", "2020-03"]
+
+
+def test_the_guide_sets_no_two_indices_side_by_side_when_one_is_not_here():
+    from src.newlook.figures import guide
+    days = pd.bdate_range("2021-10-14", "2026-12-31")
+    market = pd.Series(np.linspace(100, 200, len(days)), index=days)
+    assert guide.two_indices(market, market)["from"] == 2022
+    assert guide.two_indices(market, market[:0]) is None and guide.two_indices(market[:0], market) is None and guide.two_indices(market, market["2023-01-01":]) is None
