@@ -24,6 +24,18 @@
       "data_as_of": "2026-12-01",
       "freeze_revision": "751794565bf3df335073b6458a9d89ffb2146adb5ee914d6206785a5d01334a0",
       "screener_store_sha256": "10b2d269018456be1ed3bf4d9e5be48625610777c5d1c880365519f3f9ac9c37"
+    },
+    "2026-12": {
+      "strategy": -0.078525,
+      "benchmark": -0.030626,
+      "alpha": -0.0479,
+      "origin": "recorded",
+      "universe": "point_in_time",
+      "finalized_on": "2027-01-01",
+      "config": "5970eb248f0e",
+      "data_as_of": "2027-01-01",
+      "freeze_revision": "0f25bb17fe826bc88997902a9ab7ecad927d041b84d36365fc0926306a42ade9",
+      "screener_store_sha256": "ac3c40a268562ea93c03692003543675d3ac516ffe966bcad77c0b9dcc21e7b6"
     }
   },
   "price_basis": "screener_primary"
