@@ -186,3 +186,18 @@ def test_market_says_who_was_in_the_index_is_not_known(world):
     mine, back, sizes, day = words_of_market(market(world), "mineSay", "backAnswer", "usualAnswer", "dayline")
     assert mine == "Not here yet: the shares’ changes over twelve months." and back == "Not here yet: how many fallen shares came back." and sizes == "Not here yet: who was in the index a year ago."
     assert day.startswith("On 31 December the Nifty Total Market ")
+
+
+# ── the list of the indices' names and groups ─────────────────────────────────
+
+def test_without_the_list_of_groups_the_closes_of_the_indices_stand(monkeypatch, tmp_path, caplog):
+    """nse_index_groups.csv is read by every page that shows an index: each of them stopped."""
+    from src.loaders import nse_indices
+    from src.ui import indices_data
+    store = pd.DataFrame({"date": DAYS[:3], "key": "nifty_50", "close": [1.0, 2, 3], "pe": 20.0, "pb": 3.0, "div_yield": 1.0})
+    monkeypatch.setattr(nse_indices, "read_compact", lambda *_: store)
+    monkeypatch.setattr(nse_indices, "GROUPS", tmp_path / "nse_index_groups.csv")
+    indices_data._frames.clear()
+    held = indices_data.frames()
+    indices_data._frames.clear()
+    assert list(held.close["nifty_50"]) == [1.0, 2, 3] and held.groups == {} and held.names == {} and "no names and no groups" in caplog.text

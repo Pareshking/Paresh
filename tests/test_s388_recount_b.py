@@ -78,7 +78,7 @@ def test_the_parts_of_the_market_are_the_index_companys_own_where_its_sheet_has_
     # the page names the day the weights are of; the pages that show a part are made again when a sheet comes
     line = cut("market", "put('weights'", "\n")
     w = {"Nifty 50": 54, "250 micro": 4, "on": "2026-12-31"}
-    out = said("let out;const put=(k,v)=>{out=v},R$='₹';" + line, [dict(D={"weights": w | x}, END=e, day0=d) for x, e, d in
+    out = said("let out;const put=(k,v)=>{out=v},R$='₹';" + line, [dict(D={"weights": w | x}, END=e, day0=d, ixTo=e) for x, e, d in
                (({}, "2026-12-31", "31 December"), ({}, "2027-01-26", "26 January"), ({"on": None}, "2027-01-26", "26 January"))])
     said_ = "Of ₹100 in the 750, as the index weighs them, ₹54 is the Nifty 50, ₹4 the 250 micro companies "
     assert [v.replace("\u00a0", " ") for v in out] == [said_ + "(31 December).", said_ + "(weights of 31 December, carried on with the indices to 26 January).", said_ + "(26 January)."]
