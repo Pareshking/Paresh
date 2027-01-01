@@ -222,6 +222,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         up, without = f.pay["year"][1:3] if f.pay else (None, None)
         if up is not None and without is not None and up - without >= 2:
             w["s1"] = w["s1"].strip() + f" With {rup(f.pay['year'][0], 0 if float(f.pay['year'][0]).is_integer() else 2)} of dividends the year is about {sg(up, 1)}."
+            if up - without >= 10:          # the first answer alone would mislead by that much
+                w["l1"] += f" With its dividends the year is about {sg(up, 1)}."
         w["h3"] = f"{up_down(y[2])}." + (f" The market {moved(y[3])}." if y[3] is not None else "")
     else:
         since = "since it was listed" if f.whole_life else f"since {day(p['from'], True)}, the first price we have"

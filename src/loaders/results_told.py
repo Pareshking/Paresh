@@ -25,7 +25,7 @@ STALE = pd.Timedelta(days=75)                       # results come in every mont
 TOLD = r"financial results?|financial statements?|results? update|audited results?|results? for the (?:quarter|period|half|nine|year)|\bq[1-4]\b.{0,12}results?"
 KINDS = r"^(?:outcome of board meeting|financial results? updates?|results\b.*|standalone results.*|consolidated results.*|publish.*results.*|press release.*|updates|general updates|investor presentation)$"
 ABOUT = (r"newspaper|machine.?readable|trading window|reference to|will be held|scheduled|conference call|earnings call|clarif|non.?submission|delay|postpone|"
-         r"resched|cancel|corrigend|revised|rectif|xbrl|recording|transcript")
+         r"resched|cancel|corrigend|revised|rectif|xbrl|recording|transcript|\bcalls? with\b|provisional (?:business|figures)")
 ENDED = (r"ended,?\s+(?:on\s+)?(\w+ \d{1,2},? ?\d{4}|\d{1,2}(?:st|nd|rd|th)? \w+,? \d{4}|\d{1,2}-\w{3}-\d{4}|\d{1,2}[./]\d{1,2}[./]\d{4})")
 
 
@@ -90,6 +90,41 @@ def answered(at: pd.Series, days: pd.DatetimeIndex) -> pd.Series:
     late = (at - day) >= CLOSED
     i = days.searchsorted(day.where(~late, day + pd.Timedelta(days=1)), side="left")
     return pd.Series([days[k] if 0 < k < len(days) else pd.NaT for k in i], index=at.index, dtype="datetime64[ns]")
+
+
+def by_meeting(t: pd.DataFrame, met: dict[str, pd.DatetimeIndex], filed: pd.DataFrame | None) -> pd.DataFrame:
+    """`t` (read) without the announcements that only spoke of a result: ICICI Bank's notice of a call "on financial results", five days before them; Bank of
+    India's provisional figures, three weeks before. Such a day is no day of a meeting that passed results (`met`, loaders/results_days.py) and not that of
+    the exchange's data file either (`filed`: symbol, quarter_end, filed). In its place stands the data file's hour, where that came within the lawful
+    time; else the next such meeting within that time, whose hour nobody has (`hour` is False). Where a company did so three times, its quarters before the list of
+    meetings begins go by the data file too."""
+    t = t.assign(hour=True)
+    if filed is None or not met or t.empty:
+        return t
+    at = {(s, q): pd.Timestamp(f) for s, q, f in zip(filed["symbol"], filed["quarter_end"], filed["filed"]) if isinstance(f, str)}
+    one, since, wrong, before = pd.Timedelta(days=1), min(d[0] for d in met.values() if len(d)), {}, []
+    for i, s, q, told_ in t[["symbol", "quarter", "told"]].itertuples():
+        f, on = at.get((s, q)), told_.normalize()
+        if f is None or abs(f.normalize() - on) <= one:
+            continue
+        due = q + pd.Timedelta(days=61 if q.month == 3 else 46)
+        lawful = f <= due
+        if told_ < since:
+            before += [(i, s, f)] if lawful and f > told_ else []
+            continue
+        days = [d for d in met.get(s, ()) if q < d <= q + pd.Timedelta(days=120)]
+        if not days or any(abs(d - on) <= one for d in days):
+            continue
+        late = next((d for d in days if on < d <= due), None)
+        if lawful or late is not None:
+            wrong[i] = (s, f if lawful else late, lawful)
+    often = pd.Series([s for s, *_ in wrong.values()], dtype=object).value_counts()
+    for i, s, f in before:
+        if often.get(s, 0) >= 3:
+            wrong[i] = (s, f, True)
+    for i, (_, d, hour) in wrong.items():
+        t.loc[i, "told"], t.loc[i, "hour"] = d, hour
+    return t
 
 
 def read(until: pd.Timestamp, path: Path | None = None) -> pd.DataFrame:

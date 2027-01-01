@@ -23,7 +23,7 @@ from src.core.logger import logger
 from src.engine import compute_gate, results_calendar
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
-from src.loaders import owner_kinds, price_limits, results_told, share_counts
+from src.loaders import owner_kinds, price_limits, result_parts, results_days, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
 from src.newlook.lib import changes, company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
@@ -130,7 +130,7 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day), asked="" if results_calendar.load() is None else changes.old_calendar(day),
+                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.by_meeting(results_told.read(day), results_days.read(day), result_parts.read(version.held(result_parts.FILE))), asked="" if results_calendar.load() is None else changes.old_calendar(day),
                   splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day),
                   highs=screener.highest(have, px, e.shares, day))
 
@@ -385,7 +385,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
 
     `told`: counted from the company's own filing, where a one-off stands on its own line; `alt` is the same quarter by our file alone, to stand beside
     one without a filing (profits.alike). `exact`: finer than whole crores, so that a small profit too has a per cent (S364)."""
-    q = g.quarters[g.quarters["symbol"] == s].drop_duplicates("quarter_end", keep="last").sort_values("quarter_end").tail(13).copy()
+    q = g.quarters[g.quarters["symbol"] == s].drop_duplicates("quarter_end", keep="last").sort_values("quarter_end").tail(price_to_profit.LAST).copy()
     if q.empty:
         return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0, "own": None, "end": None}
     last = price_to_profit.table([s], g.inputs).loc[s]
@@ -393,13 +393,10 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     unsplit = price_to_profit.UNREAD in f"{last['why_filed']}"         # a split we do not have: nobody knows of how many shares today's price is
     own = last["lender"] if isinstance(last["lender"], str) else own_business(g, s, q["sales_label"].iloc[-1])      # the table is empty for a company whose last quarter is old
     lender = own is not None
-    q = q.join(profits.counted(q))
-    if q["told"].any():
-        q = q.join(profits.filing_lines(q).add_prefix("w_")).assign(f_owners=price_to_profit.owners_part(q, g.inputs))
+    q = price_to_profit.with_parts(q, g.inputs)
     usual, out = q["other_income"].median(), []
     year, each = q["net_profit"].rolling(4, min_periods=4).sum(), list(q.itertuples())
-    over = price_to_profit.spread_over(s, g.inputs, q["quarter_end"].tolist(), q["net_profit"].tolist(), (q["eps"] / factor).tolist())
-    a_share = price_to_profit.of_one_share(each, q["core"].tolist())
+    a_share = price_to_profit.each_quarters_share(s, each, g.inputs, factor, unsplit)
     for i, r in enumerate(each):
         near = [v for v in year.iloc[i:i + 4] if v == v]            # the years this quarter is a part of
         odd = not lender and bool(near) and min(near) > 0 and r.net_profit > .5 * min(near) and (r.other_income - usual) > .25 * min(near)
@@ -407,19 +404,17 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         eps = None if r.eps != r.eps or unsplit else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
 
-        def without(x, comparable: bool, share=None, net=net, eps=eps, sales=sales, over=over[i]) -> dict:
-            if share is not None:
-                share = share / factor
-            elif (share := price_to_profit.business_a_share(eps, net, x, over)) and share * x < 0 < eps * net and abs(net) < 5 and not net % 1:
+        def without(x, comparable: bool, share, net=net, eps=eps, sales=sales) -> dict:
+            if share and share * x < 0 < eps * net and abs(net) < 5 and not net % 1:
                 comparable = False          # of a profit of one whole crore the number of shares is a guess (Sundrop, March 2024): as filed
             return {"x": shown(x, 2), "ex": num(share, 5), "mx": None if lender or not sales else shown(x / sales * 100, 3), "asfiled": bool(lender or not comparable)}
         ours = _comparable(r.tax_pct) and r.other_income == r.other_income
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(net, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0, "eps": num(eps, 2),
                     "m": None if lender or not sales else shown(net / sales * 100, 3), "op": None if lender else shown(r.operating_profit, 2), "pbt": shown(r.pbt, 2),
-                    **without(net if lender else r.ours, ours), **({"exact": 1} if r.exact else {})})
+                    **without(net if lender else r.ours, ours, eps if lender else a_share[i][0]), **({"exact": 1} if r.exact else {})})
         sure = {"odd": True, "like": True} if odd else {}
         if r.told and not lender:           # what stands before tax without other income: one-offs out, companies held in part and regulators' entries in
-            out[-1] |= {"told": 1, "alt": {k: out[-1][k] for k in ("x", "ex", "mx", "asfiled")} | sure, **without(r.core, profits.SOUND[0] <= r.w_rate <= profits.SOUND[1], None if unsplit else a_share[i]),
+            out[-1] |= {"told": 1, "alt": {k: out[-1][k] for k in ("x", "ex", "mx", "asfiled")} | sure, **without(r.core, profits.SOUND[0] <= r.w_rate <= profits.SOUND[1], a_share[i][1]),
                         "oi": shown(r.pbt - (r.w_before - r.w_other + (r.f_assoc if r.f_assoc == r.f_assoc else 0)), 2)}
         else:
             out[-1] |= sure
@@ -578,6 +573,8 @@ def as_filed(rows: list[dict]) -> list[dict]:
     out = []
     for i, r in enumerate(rows):
         before = [rows[i - k] for k in (1, 4) if i >= k]
+        if r["e"][:4].isdigit():            # the same quarter a year before, also where one between them is missing (Usha Martin)
+            before += [b for b in rows[:i] if b["e"] == f"{int(r['e'][:4]) - 1}{r['e'][4:]}"]
         alone = r.get("told") and any(not b.get("told") for b in before)
         out.append(shown_as(r) if alone or "alt" not in r else {k: v for k, v in shown_as(r).items() if k != "alt"})
     return out
@@ -716,6 +713,7 @@ def told_of(g: Ground, s: str, p: pd.Series) -> list[list]:
     """The last eight results with the hour they became known: [quarter "2026-09", "2026-10-29 14:42", the session that answered, the change of the
     close in it, %], oldest first. A session the share did not trade in, or one after a week without a close, is left out."""
     t = g.told[g.told["symbol"] == s]
+    t = t[t["hour"]] if "hour" in t else t          # of a day without its hour nobody knows which session answered it
     if t.empty or not len(p):
         return []
     days = pd.DatetimeIndex(g.all.sessions)
@@ -989,7 +987,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 # ── kept for the day ──────────────────────────────────────────────────────────
 
 FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_calendar_meta.json", "nse_indices_history.parquet",
-                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE, owner_kinds.FILE)))
+                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", "results_days.csv", company.FILE, owner_kinds.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()

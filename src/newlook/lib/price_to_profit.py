@@ -469,6 +469,38 @@ def business_a_share(eps: float | None, net: float, x: float, over: float | None
     return eps - (net - x) / over if over else None
 
 
+LAST = 13           # the quarters a share's own are counted from: three years and the one before them
+
+
+def each_quarters_share(s: str, rows: list, x: Inputs | None, factor: float = 1.0, unsplit: bool = False) -> list[tuple[float | None, float | None]]:
+    """What the business earned for one share in each quarter of `rows`, in today's shares: (by our own file alone, by the company's filing or None where there is
+    none). The one count of it: the stock page draws it, the Screener's growth of a share is worked out from it (`growth_of`). `rows`: the last LAST quarters
+    of a company as `with_parts` gives them. The filing says what of the profit was the owners'; what is taken out of it is theirs by their usual part. Info Edge,
+    September 2026: outside owners had 26 of each 100 of the profit, after 9; by the whole profit over the profit a share they would count as new shares."""
+    over = spread_over(s, x, [r.quarter_end for r in rows], [r.net_profit for r in rows], [r.eps / factor for r in rows])
+    own, out = of_one_share(rows, [r.core for r in rows]), []
+    for r, n, v in zip(rows, over, own, strict=True):
+        net, eps = r.f_net if r.told else r.net_profit, None if not _good(r.eps) or unsplit else r.eps / factor
+        ours = business_a_share(eps, net, r.ours, n)
+        out.append((ours, None if not r.told else v / factor if v is not None and not unsplit else business_a_share(eps, net, r.core, n)))
+    return out
+
+
+def with_parts(q: pd.DataFrame, x: Inputs) -> pd.DataFrame:
+    """`q` (profits.read) with what `each_quarters_share` reads of each quarter: the profit without other income in both ways, the lines of its filing, the owners' part."""
+    q = q.join(profits.counted(q)) if "told" not in q else q
+    return q.join(profits.filing_lines(q).add_prefix("w_")).assign(f_owners=owners_part(q, x)) if q["told"].any() else q
+
+
+def growth_of(pairs: dict[pd.Timestamp, tuple], now: pd.Timestamp, was: pd.Timestamp) -> tuple[float, float] | None:
+    """(a share's business in the quarter to `was`, in the one to `now`) by one way of counting: by the filings where both have one, else by our file."""
+    a, b = pairs.get(was), pairs.get(now)
+    if a is None or b is None:
+        return None
+    k = 1 if a[1] is not None and b[1] is not None else 0
+    return None if a[k] is None or b[k] is None else (a[k], b[k])
+
+
 def first_count(rows: pd.DataFrame) -> pd.Series:
     """For the middle of a list: a loss is the dearest (infinite); one that is not clear keeps its first count."""
     why = rows["why_without"].astype(str)
