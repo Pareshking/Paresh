@@ -55,6 +55,7 @@ def test_no_per_cent_from_a_small_profit_in_whole_crores():
     """S364: from 20 crore a growth counted in whole crores can be five points off."""
     small = profits.growth(quarters(net=20., other=0., told=0), END).loc["AAA"]
     assert small["small"] and small["growth"] != small["growth"] and book_figures.drawn(small) == "no figure"
+    assert round(small["about"]) == 0                                                                          # for the middle of many it counts (`about`)
     assert profits.growth(quarters(net=30., other=0., told=0), END).at["AAA", "growth"] == 0
     assert profits.growth(quarters(net=20., other=0., told=8), END).at["AAA", "growth"] == 0                   # both from filings: exact
     assert profits.growth(quarters(net=20.25, other=0., told=0), END).at["AAA", "growth"] == 0                 # our file has it finer than crores
@@ -148,3 +149,11 @@ def test_the_stock_page_sends_both_ways_of_a_filed_quarter_where_one_beside_it_h
     drawn = stock.as_filed(sent)
     assert ["alt" in r for r in drawn] == [False] * 7 + [True] * 4 + [False]                                   # the newest stands beside two that have a filing
     assert stock.by_ours(sent[-1])["x"] == 70 and "told" not in stock.by_ours(sent[-1]) and stock.by_ours(sent[0]) is sent[0]
+
+
+def test_the_pages_say_how_many_filings_are_counted_until_it_is_all_of_them(tmp_path):
+    told = [{"e": "2024-12-31"}, {"e": "2025-03-31", "told": 1}, {"e": "2025-06-30"}]
+    assert stock_words.line_by_line(told, False) == " Line by line from its own filings: 1 of its 2 quarters since January 2025; in the others one-offs and companies held in part stand in its other income."
+    assert stock_words.line_by_line(told[:2], False) == "" == stock_words.line_by_line(told, True) and ": none of its 1 quarter" in stock_words.line_by_line(told[2:], False)
+    (tmp_path / "p.csv").write_text("symbol,quarter_end\nAAA,2026-09-30\nLIFE,2026-09-30\nBBB,2026-06-30\n")
+    assert rp.known({"AAA", "LIFE", "BBB"}, END, tmp_path / "p.csv") == 2 and rp.known({"AAA"}, END, tmp_path / "none.csv") == 0

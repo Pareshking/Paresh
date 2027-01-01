@@ -301,7 +301,7 @@ def make(site: Any, first: bool = False) -> dict:
     held = [s for s in tm.book["Symbol"] if s in tm.ranking["Symbol"].values]
 
     q = profits.read()
-    growth = profits.growth(q, profits.quarter_of(q, day))["growth"]
+    growth = profits.growth(q, profits.quarter_of(q, day))["about"]
     inputs = price_to_profit.site_inputs(day, closes, tm.deep)
     times = price_to_profit.table(held, inputs)
     growth = growth.reindex(held).to_dict() | price_to_profit.growth_a_share(held, inputs)

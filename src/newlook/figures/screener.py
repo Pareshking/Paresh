@@ -14,6 +14,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.loaders import result_parts
 from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
@@ -254,9 +255,12 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         out[s] = b
     was = profits.year_before(end)
     grew = _a_year_before(q, was, main)
+    told = main & set(q.loc[q["quarter_end"] == end, "symbol"])      # whose own filings are counted line by line: said until it is all of them
+    n = result_parts.known(told, end)
+    filed = {"filed": [n, len(told)]} if n < len(told) else {}
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
-    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
 
 
 def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[str, tuple[float, float]]:
@@ -265,7 +269,7 @@ def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[s
     now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol")["sales"] for d in (end, profits.year_before(end)))
     g = profits.growth(q, end)
     sold = ((now / then.where(then > 0) - 1) * 100).reindex(g.index)
-    earned = (g["now"] / g["was"] - 1) * 100            # of small profits too: one count of 750 is not moved by their roundness
+    earned = g["about"]                                 # of small profits too: one count of 750 is not moved by their roundness
     return {s: (float(sold[s]), float(earned[s])) for s in g.index[sold.notna() & (g["now"] > 0) & (g["was"] > 0)]}
 
 
@@ -455,7 +459,7 @@ def make(site: Any, first: bool = False) -> dict:
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
-        "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
+        "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], **told["filed"], "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
         "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "away": moved_away(have), "sold": iso(sold), "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]

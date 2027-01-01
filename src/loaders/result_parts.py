@@ -109,3 +109,11 @@ def agree(quarters: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
 def read(path: Path = FILE) -> pd.DataFrame | None:
     """The file without its empty rows; None when it is not there."""
     return pd.read_csv(path, parse_dates=["quarter_end"]).dropna(subset=["sales", "net", "pbt"]) if path.exists() else None
+
+
+def known(symbols, end: pd.Timestamp, path: Path = FILE) -> int:
+    """Of how many of these companies the filing of the quarter has been read, one without these lines (an insurer's) too."""
+    if not path.exists():
+        return 0
+    f = pd.read_csv(path, usecols=["symbol", "quarter_end"], parse_dates=["quarter_end"])
+    return len(set(symbols) & set(f.loc[f["quarter_end"] == end, "symbol"]))

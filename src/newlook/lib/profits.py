@@ -152,8 +152,12 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
 
 
 def growth(q: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
-    """Each company's quarter to `end` beside the same quarter a year before, by one way of counting: filed and without other income, ₹ crore;
-    `growth` in %, None where there was no profit a year ago or it was too small for whole crores (`small`). Index: the symbol."""
+    """Each company's quarter to `end` beside the same quarter a year before, by one way of counting: filed and without other income, ₹ crore. Index: the
+    symbol. `growth` in %, none where there was no profit a year ago or it was too small for whole crores (`small`).
+
+    `about` has the small ones too, for the middle of many, never for one company: they grow fastest, so a middle without them is another figure (of the
+    smaller companies' list 38 in place of 62 in December 2026), while their roundness moves it little: of 20 companies, six of them small, by less than
+    1.4 points in nine draws of ten, of 20 small ones by 2."""
     q = q.join(counted(q, q["quarter_end"].isin([end, year_before(end)])))
     now, was = (q[q["quarter_end"] == d].set_index("symbol") for d in (end, year_before(end)))
     both = now.index.intersection(was.index)
@@ -161,5 +165,6 @@ def growth(q: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
     told = now["told"] & was["told"]
     out = pd.DataFrame({"filed_now": now["net_profit"], "filed_was": was["net_profit"], "now": now["core"].where(told, now["ours"]), "was": was["core"].where(told, was["ours"])})
     out["small"] = (out["was"] < SMALL) & ~(now["exact"] & was["exact"])
-    out["growth"] = ((out["now"] / out["was"] - 1) * 100).where((out["was"] > 0) & ~out["small"])
+    out["about"] = ((out["now"] / out["was"] - 1) * 100).where(out["was"] > 0)
+    out["growth"] = out["about"].where(~out["small"])
     return out.dropna(subset=["now", "was"])
