@@ -304,7 +304,7 @@ def _wire(monkeypatch, tmp_path, now: datetime, serve: dict):
     monkeypatch.setattr(sync.sl, "save_ids", lambda ids: None)
     monkeypatch.setattr(sync, "_deep_check_due", lambda: False)
     monkeypatch.setattr(sync.metrics, "snapshot", lambda: {"facts": {}})
-    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, now=None: (frame, []))
+    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, now=None, early=None: (frame, []))
     monkeypatch.setattr(sync, "ist_now", lambda: now)
     monkeypatch.setattr(sync.sl, "fetch_universe", lambda symbols, **k: (
         _frame({s: serve[s] for s in symbols if s in serve}), k["ids"], []))

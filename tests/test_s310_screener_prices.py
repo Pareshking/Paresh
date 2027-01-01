@@ -111,7 +111,7 @@ def _wire_run(monkeypatch, tmp_path, served_close: float, nse_close: float):
     monkeypatch.setattr(sync.metrics, "snapshot", lambda: {"facts": {}})
     seen = {}
 
-    def unsettled(frame, now=None):
+    def unsettled(frame, now=None, early=None):
         seen.setdefault("now", []).append(now)
         return frame, []
     monkeypatch.setattr(sync, "_drop_unsettled", unsettled)
@@ -168,14 +168,14 @@ def test_the_band_is_judged_at_the_runs_start_too(monkeypatch, tmp_path):
     monkeypatch.setattr(sync.sl, "fetch_universe", lambda g, **k: (_frame({s: 1.0 for s in g}), k["ids"], []))
     monkeypatch.setattr(sync.metrics, "snapshot", lambda: {"facts": {}})
     seen = []
-    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, now=None: (seen.append(now), (frame, []))[1])
+    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, now=None, early=None: (seen.append(now), (frame, []))[1])
     start_ist = datetime(2026, 12, 4, 22, 10, tzinfo=INDIA_TZ)
     sync.collect_band([], {}, datetime(2026, 12, 4, 16, 40), path=str(path), store=str(store),
                       now=lambda: datetime(2026, 12, 4, 16, 50), nse=_nse({"OLD1": 1.0}), started_ist=start_ist)
     assert seen == [start_ist]
     src = open(sync.__file__, encoding="utf-8").read()
     run = src[src.index("def run()"):]
-    assert "_drop_unsettled(frame, now=started_ist)" in run and "started_ist=started_ist" in run
+    assert "_drop_unsettled(frame, now=started_ist, early=" in run and "started_ist=started_ist" in run
     assert "_drop_unsettled(frame)" not in src
 
 
