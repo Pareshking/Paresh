@@ -490,7 +490,7 @@ function october(){const O=[['The list',FL.a,'y'],...(F.fall.strong!=null?[['The
 function below(){
   const fillup=L=>carried(L,[0,0,0]),A=fillup(F.below.old),B1=fillup(F.below.live),D=[...A,...B1],na=A.length,n=D.length,z=v=>v==null?NA:v>-.05?'0%':sg(v),lw=d=>d[1],mn=V=>sg(Math.min(...V.map(lw))).slice(1);
   fr('c-below',{n,near:true,read:'Read day by day how far below its high',label:'How far below its highest close so far: '+(na?OUTS+' at most '+mn(A)+', ':'')+'live at most '+mn(B1)+', now '+z(B1.at(-1)[1]).replace('\u2212','')+'.',
-    tip:i=>{const d=D[i],v=lw(d);return{h:day(d[0],{wd:1})+(i<na?', worked out':', live'),r:[[YO,z(v),'the list',i<na?'dash':''],[MK,z0(d,2),'the market','thin'],[I2,z0(d,3),'Momentum 50','thin']]}},
+    tip:i=>{const d=D[i],v=lw(d);return{h:day(d[0],{wd:1})+(i<na?', worked out':', live'),r:[[YO,z(v),'the list',i<na?'dash':''],[MK,z(d[2]),'the market','thin'],[I2,z(d[3]),'Momentum 50','thin']]}},
     how:'0% is the highest close so far, counted from '+FIRST+' in the left piece, from '+longDay(LIVE0)+' in the right one. Dashed: worked out. Solid: live.',
     draw(w,g){const sm=w<620,h=sm?230:270,l=sm?0:48,G=sm?12:26,pd=8,U=(w-l-G-4*pd)/(n-2),x=i=>i<na?l+pd+U*i:l+3*pd+U*(na-1)+G+U*(i-na),t=28,b=26,y=v=>t+(h-t-b)*(-v)/hi_(15.5,D.map(r=>.6-lo_(r[1],r[2]))),xa=[l,x(na-1)+pd],xb=[x(na)-pd,w-1];let s='';
       [0,-5,-10].forEach(v=>s+=H(xa[0],xa[1],y(v),v?'grid':'base')+H(xb[0],xb[1],y(v),v?'grid':'base')+(sm?'':T(l-8,y(v)+5,v?sg(v,0):'0%','ax num','end')));
