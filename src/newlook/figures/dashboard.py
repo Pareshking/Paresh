@@ -183,7 +183,9 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     index = held.until(day)
     market = index.close[MARKET].dropna()
     broad = benchmark_store.read()["nifty500"].dropna()[:day]
-    history, h500 = membership_for(tm.system), index_history("nifty_500")
+    history, h500 = membership_for(tm.system) or {}, index_history("nifty_500") or {}
+    if not (history and h500):          # of no day is it known who was in the index: nothing is counted over its companies, and the page says so
+        logger.warning("New look, Dashboard: who was in the indices is not known (membership_history.json).")
     full: dict[str, str] = {}
     for y in lists.values():
         full.update({s: names.full(s, n) for s, n in zip(y.ranking["Symbol"], y.ranking["Company Name"])})
@@ -194,6 +196,8 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     own = former_members.with_former_members(tm.deep, history)
     long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2008-01-01")
     m_mask = member_mask(history, long.index[long.index >= mf.SINCE], [c for c in long.columns if c in ever_members(history)])
+    if not history:                     # today's companies are those of the list; who was in on another day is not known
+        m_mask = pd.DataFrame(True, index=long.index[-1:], columns=[s for s in tm.ranking["Symbol"] if s in long.columns])
 
     # profits: the last quarter beside the same one a year before, and what a share costs for a year's profit
     q = profits.read()
@@ -210,11 +214,11 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     momentum = {k: benchmark_indices.series(k, frame=store)[:day] for k in bf.MOMENTUM}
     money = bf.market_money(index.close)
     swing = studies.swings(wide.tail(studies.YEAR + 1)).iloc[-1]
-    m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
+    m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach and h500 else None
 
     limits = price_limits.AtLimit(day)
-    out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], yardstick.of(k, index.close, day))} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
-    lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
+    out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], yardstick.of(k, index.close, day))} if k in lists and not lists[k].unread else None if k in read else {"reading": True} for k in systems.LISTS}
+    lists = {k: y for k, y in lists.items() if not y.unread and len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history
         days, trail = places(y)
@@ -244,27 +248,27 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
             of=len(range_), no_results=int((~pd.Index(range_).isin(growth.index)).sum()), place_days=days, leaving=gone, joining=come,
             results=results_ahead(day, symbols), measured=len(wild), swings=[bf.number(v * 100) for v in wild], odd_month=restated(y),
             changed={"on": bf.iso(y.record["live_meta"]["fill_date"]), "sold": int(y.record["live_meta"].get("n_sold") or 0)},
-            ways=mf.three_ways(long, members_on(history, bf.live_start(y)[0], canonical=True) or set(), market, bf.live_start(y)[0], day))
+            ways=three_ways(long, members_on(history, bf.live_start(y)[0], canonical=True) or set(), market, bf.live_start(y)[0], day))
         out[k] = made
 
     # the market
     b_tm = breadth("total_market")
     b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
     b_tm = sp.unrounded(b_tm, long, m_mask) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
-    depth = mf.below_highs(long, m_mask, market) if reach else mf.below_highs(long, m_mask.tail(1), market)
-    if not reach:       # without the long file today is known, a usual day is not
+    depth = mf.below_highs(long, m_mask, market) if reach and history else mf.below_highs(long, m_mask.tail(1), market)
+    if not (reach and history):       # without the long file or the lists of members today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)
-    gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if reach else None
+    gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if m500 is not None else None
     pe = index.pe[MARKET].dropna()
     priced = pe.index[-1] == day
     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
     lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
-                                  fetch_sector_map())
+                                  fetch_sector_map()) if history else ([], pd.DataFrame())
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices(day=day, way=True)
     if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
         rule["way"] = {**rule["way"], "low_index_pct": bf.number(_below(market, rule["way"]["fall"]["low"]))}
-    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and not first else {}
+    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and history and h500 and not first else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
@@ -276,7 +280,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
         "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)},
         "fear": fear.figures(other_prices.series("vix", day), benchmark_store.read()["nifty50"], day), "slice": slices.figures(bf.last_close(wide, day).get(slices.COMPANY), day),
-        "ways12": mf.three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
+        "ways12": three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
         "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
@@ -295,6 +299,14 @@ WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "ou
 def _announced_by() -> str | None:
     from src.engine.results_calendar import fetched_on
     return bf.iso(fetched_on())
+
+
+def three_ways(px: pd.DataFrame, members: set[str], index: pd.Series, a: pd.Timestamp, b: pd.Timestamp) -> dict:
+    """The index, its average share and its middle share from `a` to `b` (lib/market_figures.py). Where the companies of that day are not known, the
+    index alone."""
+    return mf.three_ways(px, members, index, a, b) or {
+        "since": bf.iso(a), "index_pct": bf.number(mf.window_return(index, a, b, as_percent=True)) if index.index[-1] == b else None,
+        "average_share_pct": None, "middle_share_pct": None, "beat_the_index": None, "of": 0, "beat_the_index_pct": None}
 
 
 def twins(lists: dict[str, systems.System]) -> dict | None:

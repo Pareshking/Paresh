@@ -128,7 +128,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
         if y is None:
             continue
         rules = {"place": int(y.rules.buffer_n), "below_high": round((1 - y.rules.high_pct) * 100), "averages": 2 if y.rules.exit_ema != 50 else 1}
-        if getattr(y, "emptied", None):       # it holds no share
+        if getattr(y, "unread", None) or getattr(y, "emptied", None):       # what it holds is not known, or it holds no share
             continue
         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
         off = dict(y.plan.off_list or {})
@@ -221,7 +221,7 @@ def among_passing(y: systems.System) -> dict[str, int]:
     the rule's own selling line. A share that does not pass is not in it."""
     from src.engine.exit_watch import qualified_ranks
     try:
-        held = set() if getattr(y, "emptied", None) else set(y.book["Symbol"])
+        held = set() if getattr(y, "unread", None) or getattr(y, "emptied", None) else set(y.book["Symbol"])
     except Exception:  # noqa: BLE001 - the places stand without the list
         logger.exception("New look: the %s list's shares could not be read for the Watchlist.", y.system)
         held = set()
@@ -287,7 +287,7 @@ def ahead_of_the_market(tm: Any, index: pd.Series, day: pd.Timestamp) -> int | N
     from src.engine.systems import membership_for
     from src.loaders import former_members
     from src.newlook.lib import market_figures
-    history, back = membership_for(tm.system), index.index[index.index <= day - pd.DateOffset(years=1)]
+    history, back = membership_for(tm.system) or {}, index.index[index.index <= day - pd.DateOffset(years=1)]
     members = members_on(history, back[-1], canonical=True) if len(back) else None
     if not members:
         return None
@@ -336,8 +336,8 @@ def make(site: Any, first: bool = False) -> dict:
     d = {
         "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(v) for v in market_closes(index, days, sessions)], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
         "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
-        "lists": [int(lists[k] is not None) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
-        "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),
+        "lists": [int(lists[k] is not None and not lists[k].unread) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
+        "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None and not y.unread), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
         "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day) if (sessions > index.index[-1]).sum() <= 1 else None,
         "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed() and known_to is not None), "part": int(first),

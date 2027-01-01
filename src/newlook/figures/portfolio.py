@@ -280,7 +280,7 @@ def make(site: Any) -> dict:
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
-    if not len(tm.book) or not tm.record.get("live_meta"):
+    if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
         return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, yardstick.of("total_market", index.close, day))}}
 
     # the record: worked out, then live
@@ -381,7 +381,7 @@ def make(site: Any) -> dict:
     out["young"] = {}
     for k in YOUNG:
         y = read[k]
-        fits = y is not None and y.as_of == day and (len(y.book) or y.emptied) and y.record.get("live_meta")
+        fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
         out["young"][k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume[k]) if fits else None

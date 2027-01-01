@@ -369,3 +369,55 @@ def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log)
     a, b = said(piece, [{"M": {"small": {"floor": f, "rule": 0}, "madeon": None}} for f in (None, 1000)])
     assert a[0] == "outside the 750" and "₹" not in a[1] and "how much is not here yet" in a[1]
     assert b[0] == "outside the 750, worth ₹1000 Cr or more when the list was made" and "companies worth ₹1000 Cr or more when it was made." in b[1]
+
+
+# ── track_record*.json, membership_history.json: whose record it is ───────────
+
+def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", system="750"):
+    from src.engine import systems as engine
+    from src.engine import track_record
+    from src.newlook.lib import systems
+    monkeypatch.setattr(track_record, "load_ledger", lambda *a, **k: {"months": months})
+    monkeypatch.setattr(engine, "membership_for", lambda s: members)
+    return systems.System(engine.SYSTEM_750 if system == "750" else engine.SYSTEM_1000, pd.DataFrame(), pd.DataFrame({"A": 1.0}, index=pd.bdate_range("2026-10-01", as_of)), None, None)
+
+
+def test_a_list_without_its_record_or_its_members_is_not_read(monkeypatch, log):
+    """Without track_record.json the site begins a new record: "The list is ahead of the market", since 1 December (it is behind since 30 September).
+    Without membership_history.json it buys from today's companies: "4 of 50 live trades" (48)."""
+    there, of_it = {"baseline": {}}, {"2026-10": {}}
+    assert a_list(monkeypatch, of_it, there).unread is None and not log
+    assert a_list(monkeypatch, {}, there).unread == "track_record.json"
+    assert a_list(monkeypatch, of_it, None).unread and len(log) == 2
+    assert a_list(monkeypatch, {}, there, "2026-12-03", "1000").unread is None          # live since November: its first month is not written yet
+    assert a_list(monkeypatch, {}, there, "2027-01-20", "1000").unread == "track_record_1000.json"
+
+
+def test_no_page_shows_the_shares_of_a_list_that_is_not_read(monkeypatch):
+    class Unread:
+        system, unread, ranking, rules = "750", "track_record.json", pd.DataFrame({"Symbol": ["AAA"]}), NS(buffer_n=90, high_pct=.8, exit_ema=50)
+
+        def __getattr__(self, name):
+            raise AssertionError(f"{name} of another list")
+    y = Unread()
+    from src.newlook.lib import book_figures
+    assert screener.book_of(y) is None and watchlist.plans({"total_market": y})[0] == {} and book_figures.emptied(y, None) == {}
+    monkeypatch.setattr("src.engine.exit_watch.qualified_ranks", lambda ranking, held, rules: {"AAA": 1} if not held else {})
+    assert watchlist.among_passing(y) == {"AAA": 1}
+
+
+def test_without_the_lists_of_members_nothing_is_counted_of_past_months(monkeypatch):
+    """The Dashboard, the Screener, Portfolio and the Watchlist stopped; the stock page told places of past weeks among today's companies."""
+    from src.newlook.lib import stock_past, usual_counts
+    monkeypatch.setattr("src.engine.systems.membership_for", lambda s: None)
+    for lib in (usual_counts, stock_past):
+        monkeypatch.setattr(lib.disk_memo, "get", lambda name, key, made, **k: made())
+    y = NS(system="750", as_of=DAY, prices=pd.DataFrame({"AAA": 1.0}, index=DAYS), deep=None)
+    assert usual_counts.asked(y) is None and stock_past.weekly(y) == {"days": [], "of": [], "place": {}}
+    assert watchlist.ahead_of_the_market(y, pd.Series(1.0, index=pd.bdate_range("2025-10-01", DAY)), DAY) is None
+
+
+def test_actions_stands_when_its_list_is_not_read():
+    """The page drew "This list could not be read today." and then stopped at the words of its foot."""
+    piece = "const " + cut("actions", "OWNIX=()=>", ",IXA=") + ";const out=OWNIX()"
+    assert said(piece, [{"L": v} for v in (None, {"none": True}, {"ix": "Nifty Total Market"}, {"ix": "Nifty 1000"})]) == [False, False, False, True]

@@ -19,6 +19,7 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, 
 # The name of a list in the new pages' address and figures, in the order they are shown.
 LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
 FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
+FROZEN = pd.Timedelta(days=45)  # a list's first month is written into its record in the days after it: a list this young needs none yet
 
 
 @dataclass
@@ -45,6 +46,20 @@ class System:
             return b
         logger.info("New look: the Nifty 500 ends on %s, the %s prices on %s.", b.index[-1].date(), self.system, self.as_of.date())
         return pd.concat([b, pd.Series([b.dropna().iloc[-1]], index=[self.as_of], name=b.name)])
+
+    @cached_property
+    def unread(self) -> str | None:
+        """The file without which this list's shares and its record are not known, None when all are here. The site's own functions go on without it: with no
+        record of the finished months they begin a new one a month ago, with no lists of members they buy from today's companies. Those are the
+        figures of another list, so a page asks here first and says that the list could not be read."""
+        from src.engine.systems import inception, ledger_path, membership_for
+        began = inception(self.system)
+        lack = "the lists of its members" if membership_for(self.system) is None else None
+        if not self.ledger.get("months") and self.as_of > began.end_time + FROZEN:
+            lack = ledger_path(self.system).name
+        if lack:
+            logger.warning("New look: the shares and the record of the %s list are not told: %s not here.", self.system, lack)
+        return lack
 
     @cached_property
     def _book(self) -> tuple[pd.DataFrame, dict]:

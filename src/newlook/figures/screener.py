@@ -65,6 +65,8 @@ def figures(site: Any) -> dict:
 
 def book_of(y: systems.System) -> pd.DataFrame | None:
     """The shares the list holds, none when it has sold them all (`emptied`); None when they cannot be read, and the page says so."""
+    if getattr(y, "unread", None):
+        return None
     try:
         book = y.book
         return book if len(book) else book.reindex(columns=book.columns.union(["Symbol", "Entry Date"])) if y.emptied else None

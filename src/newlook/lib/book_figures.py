@@ -73,7 +73,7 @@ def live_start(y: System) -> tuple[pd.Timestamp, float]:
 def emptied(y: System, beside: Yardstick) -> dict:
     """{"empty": what a page says of a list that holds no share}: when its last ones were sold, and what it has made since it is live beside
     its index, which is named where it is not the market. {} for every other list."""
-    if not y.emptied:
+    if getattr(y, "unread", None) or not y.emptied:
         return {}
     (start, value), index = live_start(y), beside.levels
     said = {} if beside.name == MARKET_NAME else beside.words(start, "ix")

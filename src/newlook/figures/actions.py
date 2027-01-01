@@ -226,6 +226,9 @@ def make(site: Any) -> dict:
             logger.warning("Actions: the list %s is left out (%s).", k, "not read" if y is None else f"prices to {iso(y.as_of)}")
             lists[k] = None
             continue
+        if y.unread:
+            lists[k] = None
+            continue
         try:
             beside = yardstick.of(k, closes, day)          # each list beside its own index (S372)
             lists[k] = one_list(y, beside.levels)
@@ -240,7 +243,7 @@ def make(site: Any) -> dict:
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
-    if all(v is None for v in lists.values()):
+    if all(v is None for v in lists.values()) and not any(y.unread for y in there):
         raise ValueError("no list could be planned")
     ranked = pd.concat([y.ranking for y in there]).drop_duplicates("Symbol")
     book, known = listed.Listed(ranked.set_index("Symbol")["Company Name"], day), {}
