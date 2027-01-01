@@ -160,3 +160,23 @@ def test_a_share_without_a_close_today_names_the_day_of_its_own_last_one(monkeyp
     got = watchlist.ranked_rows({"total_market": have}, closes, days, pd.Series(100.0, index=days), none)
     assert got["RARE"][1] is None and got["RARE"][21] == "2026-12-30" and got["DAILY"][21] == 0
     assert "z.last=a[21]||D.days[i]" in script("watchlist")
+
+
+# ── a share that stands in two lists ──────────────────────────────────────────
+
+def test_a_share_in_two_lists_is_told_so_that_the_sums_come_out():
+    """750, 469 and 251 are 1,470, and the Guide said 1,469; Data said 468: one new member of the 750 was still among the smaller companies."""
+    piece = cut("screener", "  const inTm=k=>", "\n") + "const out=[twoIn('n1000',L.n1000.length),inTm('small')];"
+    got = said(piece, [{"L": {"tm": ["A", "B", "C"], "n1000": ["A", "B", "X"], "small": ["C", "Y"]}}, {"L": {"tm": ["A"], "n1000": ["A", "X"], "small": ["Y"]}}],
+               "const nk=String,listOf=k=>({N:L[k].length,rows:L[k].map(s=>({s})),by:new Set(L[k])});")
+    assert got == [["2 of them and 1 smaller ones", 1], ["the same and 1 smaller ones", 0]]
+    js = script("guide")
+    a = js.index("${inr(D.three.ranked)} shares are ranked")
+    told = said("const inr=String,out=`" + js[a:js.index("`:`How many shares are ranked", a)] + "`;", [{"D": {"three": {"ranked": 1469, "only": 251, "both": b}}} for b in (0, 1, 2)])
+    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
+    js = script("data")
+    a = js.index("${(b=>b>0?")
+    assert said("const out=`" + js[a:js.index("`);", a)] + "`;", [{"D": {"of": [750, n, 1000], "sizes": [750, 468, 251]}} for n in (468, 469)]) == [
+        "", " One more of the smaller ones stands in the Nifty Total Market as well and is counted there."]
