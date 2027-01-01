@@ -26,7 +26,10 @@ MENU = ("dashboard", "actions", "screener", "portfolio", "market", "indices", "s
         "data", "guide")
 # Addresses that moved long ago (app.py, _MOVED): the page they open, so that its loading picture stands at once.
 MOVED = {"": "dashboard", "home": "dashboard", "breadth": "market", "track-record": "portfolio",
-         "qualified": "actions", "exit-watch": "actions"}
+         "qualified": "actions", "exit-watch": "actions", "configuration": "screener"}
+# The part of its page an old address opens, its fold with it. Configuration (S366): its question, "what if the months counted
+# otherwise?", is a fold on the Screener; its rules and limits are on the Backtest, its lists and files on Data.
+PART = {"configuration": "f-order"}
 
 
 @dataclass(frozen=True)

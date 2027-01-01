@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');const B='http://127.0.0.1:8677/',how=process.argv[2];
+const whole=p=>p.waitForFunction(()=>performance.getEntriesByName('newlook-whole').length>0||!!document.querySelector('#ld-line.bad'),undefined,{timeout:280000});
+(async()=>{const b=await chromium.launch(),t0=Date.now(),s=()=>((Date.now()-t0)/1000).toFixed(1);
+const readers=['','screener'].map(async u=>{const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();await p.goto(B+u);await whole(p);console.log(u||'dashboard','stands at',s())});
+if(how==='warm')await Promise.all(readers);
+const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();
+for(const t of ['1~keepavg_50','1~keepavg_100','1~review_3']){await p.goto(B+'backtest?test='+t);await whole(p);await p.waitForTimeout(400);const a=Date.now();await p.click('#o-go');let st='';for(let i=0;i<400;i++){await p.waitForTimeout(300);const q=await p.evaluate(()=>[document.querySelector('#o-go').textContent,document.querySelector('#o-stat').innerText]);if(i===3)st=q[1].replace(/\n/g,' ').slice(0,120);if(q[0]!=='Stop')break}console.log(t,'result after',((Date.now()-a)/1000).toFixed(1),'s |',st)}
+await Promise.all(readers);console.log('all at',s());await b.close()})();

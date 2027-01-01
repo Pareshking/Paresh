@@ -1,0 +1,15 @@
+#!/bin/bash
+# ranks.sh TREE LABEL [CLOSES]: the four ranking tables and the January books as the night's job and the pages make them, on the published prices of 31 December
+. /tmp/claude-0/s/737984279691/scratchpad/b23/env.sh
+T=$1; L=$2; W=$S/b23/ranks/$L; rm -rf $W; mkdir -p $W/cache $W/tmp; export TMPDIR=$W/tmp
+PORT=${PORT:-8678}
+curl -s -o /dev/null http://127.0.0.1:$PORT/ || { (cd $S/b23/serve && exec python -I -m http.server $PORT --bind 127.0.0.1 > $S/b23/serve.log 2>&1) & sleep 2; }
+cd $T; [ -n "$3" ] && cp $3 data/nse_prices/closes.parquet || rm -f data/nse_prices/closes.parquet
+export PYTHONPATH=. UMIYA_DATA_DIR=$W/cache UMIYA_SCREENER_URL=http://127.0.0.1:$PORT/screener_prices.parquet UMIYA_NSE_LONG_URL=${LONG_URL:-http://127.0.0.1:$PORT} UMIYA_RANKINGS_URL=http://127.0.0.1:$PORT/none/rankings.parquet
+python - > $W/p750.log 2>&1 <<'P'
+import scripts.rehearse_january as r
+exec(r.PRECOMPUTE_750)
+P
+echo "750 rc $?"; python scripts/precompute_systems.py > $W/sys.log 2>&1; echo "systems rc $?"
+cp $W/cache/rankings*.parquet $W/
+git -C $T log --oneline -1 > $W/commit
