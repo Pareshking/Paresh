@@ -298,12 +298,8 @@ def not_compared(money: dict[str, dict], q: pd.DataFrame, end: pd.Timestamp | No
     A loss as filed stays one. Beside it stand the two profits as filed."""
     if end is None:
         return
-    two = q[q["quarter_end"].isin([end, profits.year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
-    rate = two["tax_pct"] / 100
-    if "f_net" in two:
-        rate = profits.filing_lines(two)["rate"].fillna(rate)
-    odd = two[rate.notna() & ~rate.between(*profits.SOUND)]
-    for s in odd["symbol"].unique():
+    two = q[q["quarter_end"].isin([end, profits.year_before(end)])]
+    for s in profits.odd_tax(q, end)["symbol"].unique():
         m = money.get(s)
         if m is None or not (m["profit_why"] is None or (m["np1"] is not None and m["profit_why"] in ("loss now", "loss a year ago"))):
             continue

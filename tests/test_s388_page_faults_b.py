@@ -63,6 +63,17 @@ def test_growth_that_is_not_known_is_not_drawn_at_nought():
     assert [r[0] for r in rows] == ["BBB", "AAA", "LOSS", "DARK"] and [r[2] for r in rows] == ["40"] * 4 and rows[2][1] == rows[3][1] == "\u2013"
 
 
+def test_a_company_with_an_odd_tax_is_told_as_not_compared():
+    """S415, A056: Greaves Cotton, drawn at \u221232% on the Dashboard, "not compared" on its own page."""
+    held = [_share("AAA"), _share("BBB"), _share("GREAVES", g=None, dr="not compared", xq=-30, xa=6)]
+    L = {"h": held, "of": 750, "from": 750, "no_results": 0, "dear": {"list_middle": None, "range_middle": 30}, "growers": None,
+         "back": {"cost_less_than_middle_of_range": 0, "earned_more_of_20": 2, "cost_over_100_times": 0, "middle_growth_of_list_pct": None}}
+    dots, notes, rows = said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=[drawn.map(d=>d[0]),T_.backNot,PIC.table.rows.map(r=>r.slice(0,2))];",
+                             [dict(L=L)], PICTURE)[0]
+    assert sorted(dots) == ["AAA", "BBB"] and rows[2] == ["GREAVES", "not compared"]
+    assert notes == "Greaves paid a tax under 0 or over 60 of 100 in the quarter or in the same one a year ago. Such profits are not compared, so it is not drawn."
+
+
 def test_a_share_without_a_per_cent_is_not_told_as_a_loss():
     """S399: Sigma Advanced Systems earned 44.56 crore in the quarter to September 2026 and nothing a year before; the page said it lost money in both."""
     dark = dict(g=None, dr="no figure")

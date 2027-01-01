@@ -169,6 +169,17 @@ def test_the_last_days_of_a_share():
     assert got == [["2026-12-22", 80.0, -20.0, 8.0], ["2026-12-23", 64.0, -20.0, .64]]
 
 
+def test_a_quarter_with_an_odd_tax_gives_no_growth_of_one_company():
+    """S415, A056: Greaves Cotton paid 87 of 100 in tax: Stock and Screener said "not compared", the Dashboard drew it at −32%."""
+    from src.newlook.lib import profits
+    now, was = pd.Timestamp("2026-09-30"), pd.Timestamp("2025-09-30")
+    q = pd.DataFrame([("ODD", now, 87, "Sales"), ("ODD", was, 25, "Sales"), ("WAS", now, 25, "Sales"), ("WAS", was, -11, "Sales"), ("EVEN", now, 60, "Sales"), ("EVEN", was, 0, "Sales"),
+                      ("BANK", now, 87, "Revenue"), ("LONG", pd.Timestamp("2026-06-30"), 87, "Sales")], columns=["symbol", "quarter_end", "tax_pct", "sales_label"])
+    assert set(profits.odd_tax(q, now)["symbol"]) == {"ODD", "WAS"} and profits.odd_tax(q, None).empty
+    g = lambda a, b, odd: {"now": a, "was": b, "growth": 20.0, "odd": odd}  # noqa: E731
+    assert [bf.drawn(v) for v in (g(12, 10, False), g(12, 10, True), g(12, -3, True), g(-1, -3, True))] == ["dot", "not compared", "not compared", "no figure"]
+
+
 def test_how_a_shares_growth_is_drawn():
     g = lambda now, was: {"now": now, "was": was}  # noqa: E731
     assert [bf.drawn(v) for v in (g(12, 10), g(12, 1), g(12, -3), g(-1, -3), g(-2, 5), None)] == ["dot", "edge", "edge", "no figure", "dot", "no figure"]

@@ -162,6 +162,19 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
     return None
 
 
+def odd_tax(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
+    """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, finance left out: the one profit rule
+    counts the usual 25 for it, so what is left is a fair part of a year's profit but no profit to compare. Of such a company no page gives a per cent
+    (Stock, Screener, Dashboard: "not compared"); the middle of many keeps it."""
+    if end is None:
+        return q.iloc[:0]
+    two = q[q["quarter_end"].isin([end, year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
+    rate = two["tax_pct"] / 100
+    if "f_net" in two:
+        rate = filing_lines(two)["rate"].fillna(rate)
+    return two[rate.notna() & ~rate.between(*SOUND)]
+
+
 def growth(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
     """Each company's quarter to `end` beside the same quarter a year before, by one way of counting: filed and without other income, ₹ crore. Index: the
     symbol. `growth` in %, none where there was no profit a year ago or it was too small for whole crores (`small`). No rows without a quarter.

@@ -206,6 +206,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     for s, v in by_share.items():
         if s in growth.index:
             growth.loc[s, ["growth", "about"]] = v
+    growth["odd"] = growth.index.isin(profits.odd_tax(q, quarter)["symbol"])        # S415, A056: no per cent of one company, as on Stock and Screener
 
     store = benchmark_indices.read()
     momentum = {k: benchmark_indices.series(k, frame=store)[:day] for k in bf.MOMENTUM}

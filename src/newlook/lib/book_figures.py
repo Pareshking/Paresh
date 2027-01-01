@@ -211,9 +211,12 @@ def nearest(row, rules) -> tuple[str | None, float | None]:
 
 def drawn(g) -> str:
     """How a share's growth is drawn: a dot; "edge", the far right, from a loss or almost nothing a year ago (more than eleven times
-    as much); "no figure" where there is no profit now and none a year ago, or no result, or one too small for whole crores (profits.growth)."""
+    as much); "no figure" where there is no profit now and none a year ago, or no result, or one too small for whole crores (profits.growth);
+    "not compared" where one of the two quarters bore an odd tax (profits.odd_tax)."""
     if g is None or pd.isna(g["now"]) or pd.isna(g["was"]) or (g["now"] <= 0 and g["was"] <= 0) or (g.get("small", False) and pd.isna(g["growth"])):
         return "no figure"
+    if g.get("odd", False):
+        return "not compared"
     return "edge" if g["was"] <= 0 or g["now"] / g["was"] > 11 else "dot"
 
 
