@@ -135,3 +135,14 @@ def test_the_last_year_of_sectors_is_counted_from_the_closes_the_table_shows():
     assert got["PAID"].iloc[0] == 200.0 and got["SPLIT"].eq(50.0).all() and got["HOLE"].notna().all() and got["PAID"].iloc[-1] == 130.0
     assert past_prices.join(long, own)["PAID"].iloc[0] == 177.0                                                    # the other pages as before
     assert "pd.DateOffset(months=OURS)" in (pages.STATIC.parents[1] / "src/newlook/figures/sectors.py").read_text(encoding="utf-8")
+
+
+# ── Market ────────────────────────────────────────────────────────────────────
+
+def test_a_running_month_of_indian_money_says_that_it_counts_fewer_of_them():
+    """December stood beside November as if both counted the same: its days are of banks, insurers and mutual funds, the months of all institutions."""
+    piece = cut("market", "put('indianKind'", "\n") + ";"
+    got = said(piece, [{"n": {"indian_to": "2026-12-29"}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "November", "same": True}],
+               "let out;const put=(k,v)=>{out=v};")
+    assert got[0].startswith("<b>In December the Indian figure counts banks, insurers and mutual funds only.</b>") and got[1:] == ["", ""]
+    assert 'data-t="indianKind"' in script("market", "html") and "in part</small>" in script("market")
