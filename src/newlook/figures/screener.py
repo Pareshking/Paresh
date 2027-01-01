@@ -26,7 +26,7 @@ NOT_HELD = {
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
-    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv")
+    "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv")
 SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)
@@ -40,7 +40,7 @@ EDGES = {"below": (-2, -5, -10), "c1": (0, 10, 25), "c3": (0, 10, 25), "c6": (0,
          "profit": (0, 10, 20, 50), "traded": (5, 10, 30, 100)}
 # What the table and its filters read, for every share at once; the rest of a share's figures comes when its row is opened or the file is asked for.
 OPEN = ("s", "n", "sec", "size", "c1", "c3", "c6", "c12", "ahead1", "ahead6", "ahead12", "below", "traded", "busy", "close", "value", "high", "low", "passes", "fails",
-        "sales", "profit", "profit_why", "rough", "share", "share_why", "keeps", "keeps_before", "tiny", "times", "times_why", "loss_without_other", "marks",
+        "sales", "profit", "profit_why", "share", "share_why", "keeps", "keeps_before", "tiny", "times", "times_why", "loss_without_other", "marks",
         "stuck", "mix", "dd", "d50", "d200", "room", "full", "lender", "ind", "yn", "then", "pday", "bore", "np1", "np0", "past")
 
 
@@ -244,7 +244,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             soon = (float(t["CMP"]) / max(float(later[s]), float(t["CMP"])) - 1) * 100
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
-            b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other")} | {"loss_without_other": False, "rough": False}
+            b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other", "other_was")} | {"loss_without_other": False}
         b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
                                                                          split_off=min(gone) if gone else None, delivery=s in delivery, full=full)
         for k, steps in EDGES.items():
@@ -262,13 +262,11 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
 def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[str, tuple[float, float]]:
     """{share of the Total Market list: (growth of its sales, of its profit without other income) in the quarter to `end`}, where it has both."""
     q = q[q["symbol"].isin(main)]
-    was = profits.year_before(end)
-    q = q.assign(core=profits.without_other_income(q, q["quarter_end"].isin([end, was])))
-    now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol") for d in (end, was))
-    both = now.index.intersection(then.index)
-    a, b = ((now.loc[both, c] / then.loc[both, c].where(then.loc[both, c] > 0) - 1) * 100 for c in ("sales", "core"))
-    ok = a.notna() & b.notna() & (now.loc[both, "core"] > 0)
-    return {s: (float(a[s]), float(b[s])) for s in both[ok]}
+    now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol")["sales"] for d in (end, profits.year_before(end)))
+    g = profits.growth(q, end)
+    sold = ((now / then.where(then > 0) - 1) * 100).reindex(g.index)
+    earned = (g["now"] / g["was"] - 1) * 100            # of small profits too: one count of 750 is not moved by their roundness
+    return {s: (float(sold[s]), float(earned[s])) for s in g.index[sold.notna() & (g["now"] > 0) & (g["was"] > 0)]}
 
 
 # ── everything ────────────────────────────────────────────────────────────────

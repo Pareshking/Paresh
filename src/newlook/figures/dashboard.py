@@ -30,7 +30,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json", "rule_on_past_prices.json", "backtest_page.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
          "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv")
 
 

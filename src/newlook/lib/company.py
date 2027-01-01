@@ -25,8 +25,10 @@ SHARE = .1                          # what lenders and owners brought is worth a
 COSTLY = .2                         # interest over this part of what came in belongs into the answer: it is not taken off what came in
 RAISED = .1                         # new money of a year, of all money in the business: it lowers what each \u20b9100 earned
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-# Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit
-PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)"}
+# Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit. The
+# last two: a company the exchange calls a holding company and whose filings say that it lives on customers is a group of brokers (Choice, JM Financial)
+PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)",
+          "Holding Company", "Investment Company"}
 
 
 def read(path: Path | None = None) -> pd.DataFrame | None:

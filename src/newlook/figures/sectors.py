@@ -31,7 +31,7 @@ VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the founders' part of each company is written at night
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
-         "record_books.json", "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
+         "record_books.json", "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
          "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv", "share_changes.csv")
 
 
@@ -98,12 +98,13 @@ def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp
     return out
 
 
-def earned_since(core4: pd.DataFrame, who, now: pd.Timestamp, then: pd.Timestamp) -> pd.DataFrame:
+def earned_since(core4: profits.Counted, who, now: pd.Timestamp, then: pd.Timestamp) -> pd.DataFrame:
     """Four quarters to `now` beside four to `then`, for each company with both: growth in percent (none without a profit then), more or not."""
-    cols = [s for s in who if s in core4.columns]
+    cols = [s for s in who if s in core4.ours.columns]
     if now not in core4.index or then not in core4.index:
         return pd.DataFrame(columns=["a", "b", "g", "more"])
-    t = pd.DataFrame({"a": core4.loc[now, cols], "b": core4.loc[then, cols]}).dropna()
+    a, b = core4.alike(now, then)
+    t = pd.DataFrame({"a": a[cols], "b": b[cols]}).dropna()
     t["g"] = ((t["a"] / t["b"] - 1) * 100).where(t["b"] > 0)
     t["more"] = t["a"] > t["b"]
     return t
@@ -257,11 +258,11 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     # what the companies earned: since the record of the market, and over a year
     q = profits.read()
     quarter = profits.quarter_of(q, day)
-    core4 = q.assign(core=profits.without_other_income(q)).pivot(index="quarter_end", columns="symbol", values="core").sort_index().rolling(4, min_periods=4).sum()
+    core4 = profits.wide(q).four()
     broad = benchmark_store.read()["nifty500"].dropna().sort_index()[:day]
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)
     out["record"], out["pf"], out["back"] = iso(record), {}, {}
-    ends = [d for d in core4.index if record is not None and d <= record and core4.loc[d].notna().sum() > 100]
+    ends = [d for d in core4.index if record is not None and d <= record and core4.ours.loc[d].notna().sum() > 100]
     if quarter is not None and ends and record >= mf.SINCE:
         base = max(ends)
         out["quarters"] = [iso(quarter), iso(base)]

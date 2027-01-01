@@ -20,6 +20,8 @@ const qn=e=>Q3(e)[0]+' '+e.slice(0,4),qs=e=>Q3(e)[1]+' '+e.slice(0,4),addD=(d0,k
 const twin=e=>(+e.slice(0,4)-1)+e.slice(4),qOf=e=>D().q.find(r=>r.e===e),TTM='Twelve months to '+META.ttm,TO_=t=>t?'to '+S3(D().q.at(-1).e)+' \u2019'+D().q.at(-1).e.slice(2,4):''; // the last quarter is the end of the twelve months
 /* as filed and not compared: a one-off is in the quarter, or its tax was under 0 or over 60 of 100, so its profit without other income cannot be told. A bank is as filed by nature */
 const nc=r=>!!r&&!!(r.odd||r.asfiled&&!Wd().lender),ncWhy=r=>r.odd?'a one-off is in it':'its tax was under 0 or over 60 of 100';
+/* two quarters stand side by side by one way of counting: one from the filing, beside one that has none, as our own file counts it. Whole crores give a per cent from ₹30 Cr a year before (40 for twelve months), a filing's own figures always */
+const fit=(r,o)=>r&&o&&!o.told&&r.alt?{...r,...r.alt}:r,LEAST=30,sure=(r,o)=>!!(r.exact&&o.exact);
 const steps=(lo,hi,n)=>{const r=(hi-lo)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=r);const a=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a};
 const rc=(x,y,w,h,c,s='')=>`<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${s}/>`;
 const hatch=(x,y,w,h,old)=>h<.6||w<.6?'':`<rect class="hat" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:url(#hat${old?'o':''});stroke:var(--ink);stroke-opacity:${old?.5:1};stroke-width:1"/>`;
@@ -191,24 +193,24 @@ function hundred(){
       return{h,svg:s+`<g class="cur"></g>`,pts,top:0,bot:h,cur:i=>i<3?rc(X[i]+2.5,b-7,V[i]*U_-5,7,'now'):i===3?`<rect x="${(k3+4).toFixed(1)}" y="${b}" width="${(cw-5).toFixed(1)}" height="${(end-b-4).toFixed(1)}" rx="3" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`:`<g class="dawn">${mark(k4+5,end-(ph?96:130),oi*U_,ph?94:128)}</g>`}}});
 }
 /* the last result against a year before, step by step. Small profits as amounts: in whole Cr no per cent is true */
-function stepsOf(){const b=D().q.at(-1),a=b&&qOf(twin(b.e));if(!a)return null;const g=(x,y)=>x>0&&y>0?(x/y-1)*100:null,bad=nc(b)?b:nc(a)?a:null;
-  /* name, change, change as filed, a year before, now, for each share, stands as filed */
-  const rows=[['Sales',a.sales,b.sales],['Operating profit',a.op,b.op],['Before tax',a.pbt-a.oi,b.pbt-b.oi,g(b.pbt,a.pbt)],['After tax',a.x,b.x,g(b.net,a.net)],['For each share',a.ex,b.ex,g(b.eps,a.eps)]].map((r,i)=>[r[0],g(r[2],r[1]),r[3]??null,r[1],r[2],i===4,i>2&&bad]).filter(r=>r[3]!=null&&r[4]!=null&&r[3]===r[3]&&r[4]===r[4]).map(r=>r[6]?[r[0],null,null,...r.slice(3)]:r);
-  const loss=rows.some(r=>r[3]<=0||r[4]<=0);return{a,b,bad,loss,small:a.x<20||loss,rows}}
+function stepsOf(){const b0=D().q.at(-1),a=b0&&qOf(twin(b0.e)),b=fit(b0,a),ok=(v,r)=>v>=LEAST||r%1!==0;if(!a)return null;const g=(x,y)=>x>0&&y>0?(x/y-1)*100:null,bad=nc(b)?b:nc(a)?a:null;
+  /* name, change, change as filed, a year before, now, for each share, stands as filed (or a small one in whole crores) */
+  const rows=[['Sales',a.sales,b.sales],['Operating profit',a.op,b.op],['Before tax',a.pbt-a.oi,b.pbt-b.oi,ok(a.pbt,a.pbt)?g(b.pbt,a.pbt):null],['After tax',a.x,b.x,g(b.net,a.net)],['For each share',a.ex,b.ex,g(b.eps,a.eps)]].map((r,i)=>[r[0],g(r[2],r[1]),r[3]??null,r[1],r[2],i===4,i>2&&bad||i===1&&!ok(a.op,a.op)&&!ok(0,b.op)&&{whole:1}]).filter(r=>r[3]!=null&&r[4]!=null&&r[3]===r[3]&&r[4]===r[4]).map(r=>r[6]?[r[0],null,null,...r.slice(3)]:r);
+  const loss=rows.some(r=>r[3]<=0||r[4]<=0);return{a,b,bad,loss,small:!sure(a,b)&&a.x<LEAST||loss,rows}}
 function stepsC(){
   const f=$('#c-steps');f.hidden=false;if(Wd().lender){f.hidden=!D().rd.length;return D().rd.length?rdays(f):0}
   const o=stepsOf();if(!o){f.hidden=true;return} // no quarter a year before: nothing to compare
   const {small,loss,bad,rows:a,b:now}=o,N=a.length,qN=qn(now.e),am=(r,v)=>r[5]?amt(v,2):amt(v,0,small?'':CRO),cr_=r=>small&&!r[5]?CRO:'',e_=a.at(-1),why=bad?`${N>4?'After tax and for each share':'After tax'} it stands as filed and is not compared: in ${qn(bad.e)} ${ncWhy(bad)}.`:'';
   frame(f,{n:N,near:true,read:'Read the five steps',label:`${qN} against a year before: `+a.map(r=>r[0].toLowerCase()).join(', '),
     rest:{h:e_[0]+', '+qN,r:[['var(--ink)',am(e_,e_[4])+cr_(e_),e_[6]?'as filed':'without other income','bx'],['',am(e_,e_[3])+cr_(e_),'a year before']]},
-    tip:i=>{const r=a[i];return{h:r[0]+', '+qN,r:[['var(--ink)',am(r,r[4])+cr_(r),r[6]?'as filed':i>1?'without other income':'','bx'],['',am(r,r[3])+cr_(r),'a year before'],...(r[6]?[['','not compared',ncWhy(bad)]]:small?[]:[['',wp(r[1]),'on a year before'],...(r[2]==null?[]:[['',wp(r[2]),'as filed']])])]}},
+    tip:i=>{const r=a[i];return{h:r[0]+', '+qN,r:[['var(--ink)',am(r,r[4])+cr_(r),r[6]?'as filed':i>1?'without other income':'','bx'],['',am(r,r[3])+cr_(r),'a year before'],...(r[6]?[['','not compared',r[6].whole?'we have it in whole \u20B9 Cr':ncWhy(bad)]]:small?[]:[['',wp(r[1]),'on a year before'],...(r[2]==null?[]:[['',wp(r[2]),'as filed']])])]}},
     cap:(loss?`full: ${qN}, in \u20B9 Cr; pale: a year before; an outline: a loss. Each pair has its own scale. A loss has no per cents.`:small?`full: ${qN}, in \u20B9 Cr; pale: a year before. Each pair has its own scale. The profits are too small for per cents: we have them in whole ₹ Cr.`:'the bars leave out other income; the thin line is the profit as filed.')+(why?' '+why:''),
     table:{head:['Step','A year before','Now',...(small?[]:['Change','As filed'])],rows:a.map(r=>[r[0],r[5]?inr(r[3],2):n0(r[3]),r[5]?inr(r[4],2):n0(r[4]),...(small?[]:[r[6]?'not compared':wp(r[1]),r[2]==null?NA:wp(r[2])])])},
     draw(w,g){const rh=w<600?50:62,h=rh*N,L=g,Rr=w-g;let s='';const pts=[];
       if(small){a.forEach((r,i)=>{const y0=i*rh+20,m=Math.max(Math.abs(r[3]),Math.abs(r[4]))||1,W1=(Rr-L)*(loss?.5:.8),bb=Math.abs(r[4])/m*W1,aa=Math.abs(r[3])/m*W1;s+=T(g,y0-4,r[0],'n')+rc(L+(r[3]<0?1:0),y0+2,aa,8,r[3]<0?'gap':'was')+rc(L+(r[4]<0?1:0),y0+12,bb,16,r[4]<0?'openb':'now')+T(L+Math.max(aa,bb)+10,y0+26,am(r,r[4]),'v')+T(w-g,y0-4,(loss&&w<350?'before ':'a year before ')+am(r,r[3]),'','end');pts.push([w/2,y0+12])});
         return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(g+.5-6*(g<10),i*rh+.5,w-2*g-1,rh-4)}}
       const v=a.filter(r=>!r[6]).flatMap(r=>[r[1],r[2]??0]),mx=Math.max(0,...v),mi=Math.min(0,...v),Re=Rr-(mi<0&&mx>0?46:0),x=k=>L+(k-mi)/(mx-mi||1)*(Re-L);
-      a.forEach((r,i)=>{const y0=i*rh+20;pts.push([w/2,y0+12]);if(r[6]){s+=T(g,y0-4,r[0],'n')+T(g,y0+20,`as filed ${am(r,r[4])}, before ${am(r,r[3])}; not compared`,'');return}
+      a.forEach((r,i)=>{const y0=i*rh+20;pts.push([w/2,y0+12]);if(r[6]){s+=T(g,y0-4,r[0],'n')+T(g,y0+20,r[6].whole?`${am(r,r[4])}, before ${am(r,r[3])}: too small for a per cent`:`as filed ${am(r,r[4])}, before ${am(r,r[3])}; not compared`,'');return}
         const A=x(Math.min(0,r[1])),B=x(Math.max(0,r[1])),up=r[1]>=0,ins=B-A>58;s+=T(g,y0-4,r[0],'n')+(r[2]!=null?T(w-g,y0-4,'as filed '+wp(r[2]),'','end'):'')+rc(A,y0+3,Math.max(2,B-A),26,r[5]?'now':'was');
         if(r[2]!=null)s+=VL(x(r[2]),y0,y0+32,'stroke:var(--bg);stroke-width:6')+VL(x(r[2]),y0,y0+32,'stroke:var(--ink);stroke-width:2.5');
         s+=T(ins?(up?A+9:B-9):up?B+8:A-8,y0+22,wp(r[1]),ins&&r[5]?'inv':'v',up?'start':'end')+VL(x(0),y0,y0+32,'stroke:var(--ink2);stroke-width:1.25')});
@@ -229,7 +231,7 @@ function rdays(host){
 let by='q',what='share';
 const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
 const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];
-/* settled.json P7: whole per cents, and only from ₹20 Cr a year before (40 for twelve months) */
+/* settled.json P7: whole per cents; S364: below LEAST none from whole crores */
 const growth=(a,b,base,min)=>b==null||a==null?null:b<=0?(a>0?'from a loss':'still a loss'):a<0?'to a loss':base<min?null:(a/b-1)*100>200?'over 3 times':wp((a/b-1)*100);
 /* "Mar 2026" in full, and what the company's years are called: most end in March, some in December or September */
 const S12=MON.map(m=>m.slice(0,3)),long3=e=>{const i=S12.indexOf(e.slice(0,3));return i<0?e:MON[i]+e.slice(3)},YEARS=()=>{const m=new Set(D().y.filter(r=>r.e!=='TTM').map(r=>r.e.slice(0,3)));return m.size===1?'years to '+long3([...m][0]):'its own years'};
@@ -239,10 +241,10 @@ function pairs(){
   const d=D(),wh=WHAT(),k=what,isQ=by==='q',src=isQ?d.q.slice(-12):d.y,p=wh[k][1],fm=v=>v==null?NA:k==='sales'||k==='net'?inrs(v):inrs(v,p),all=isQ?d.q:d.y,prev=(r,n)=>{const o=all[all.indexOf(r)-n];return isQ&&o&&(dt(r.e)-dt(o.e))/864e5>95?null:o},bank=Wd().lender;
   put('what',wh[k][0]+(isQ?'':', '+YEARS()));
   const rows=src.filter(r=>val(r,k)[0]!=null),N=rows.length;pairIdx=new Map(rows.map((r,i)=>[r.e,i]));
-  const cmp=(r,n)=>{const o=n===4?all.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1):prev(r,n);if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd)||k!=='sales'&&(nc(r)||nc(o)))return null;const a=val(r,k)[0],b=val(o,k)[0];if(a==null||b==null)return null;if(k==='m')return Math.abs(a-b)<.05?'the same':(a>=b?'+':'\u2212')+R+Math.abs(a-b).toFixed(1);return growth(a,b,k==='sales'?1e9:o.x,isQ?20:40)};
+  const cmp=(r,n)=>{const o=n===4?all.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1):prev(r,n);if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd)||k!=='sales'&&(nc(r)||nc(o)))return null;const a=val(fit(r,o),k)[0],b=val(o,k)[0];if(a==null||b==null)return null;if(k==='m')return Math.abs(a-b)<.05?'the same':(a>=b?'+':'\u2212')+R+Math.abs(a-b).toFixed(1);return growth(a,b,k==='sales'||sure(r,o)?1e9:o.x,isQ?LEAST:40)};
   const nm=r=>isQ?qn(r.e):r.e==='TTM'?TTM:'Year to '+long3(r.e);
   const tipOf=i=>{const r=rows[i],[a,b]=val(r,k),x=[['var(--ink)',fm(a),k==='sales'?(bank?'of income':'of sales'):r.odd?'as filed, with a one-off; not compared':nc(r)?'as filed; not compared':r.asfiled?'as filed':'from the business',r.odd&&k!=='sales'?'hx':'bx']];if(r.odd&&k!=='sales')x[0][0]=HAT;if(k!=='sales'&&!r.asfiled)x.push([HAT,fm(b-a),OI,'hx'],['',fm(b),'as filed']);const g=cmp(r,isQ?4:1),h=isQ?cmp(r,1):null;if(g)x.push(['',g,isQ?'on a year before':'on the year before']);if(h)x.push(['',h,'on the quarter before']);return{h:nm(r),r:x}};
-  const T8=d.q.slice(-8).reverse(),yo=r=>d.q.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1),gq=(r,f,m)=>{const o=yo(r);if(m!=null&&o&&(nc(r)||nc(o)||r.odd||o.odd))return r.odd||o.odd?'one-off':'not compared';return o?growth(f(r),f(o),m?o.x:1e9,20)||(m&&o.x>0&&f(r)>0?'after '+inr(f(o)):NA):NA};
+  const T8=d.q.slice(-8).reverse(),yo=r=>d.q.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1),gq=(r,f,m)=>{const o=yo(r);if(m!=null&&o&&(nc(r)||nc(o)||r.odd||o.odd))return r.odd||o.odd?'one-off':'not compared';return o?growth(f(fit(r,o)),f(o),m?sure(r,o)?1e9:o.x:f(o)%1?1e9:f(o),LEAST)||(m&&o.x>0&&f(r)>0?'after '+inr(f(o)):NA):NA};
   frame($('#c-quarters'),{n:N,near:true,rest:tipOf(N-1),read:'Read the bars one by one',label:wh[k][0]+(isQ?', quarter by quarter':', by year'),tip:tipOf,
     how:pairsHow(rows,src,cmp),
     table:isQ?{head:['Quarter',bank?'Income, \u20B9 Cr':'Sales, \u20B9 Cr','On a year before',...(bank?[]:['Operating profit','On a year before']),bank?'Profit':'Profit from the business','On a year before',...(bank?[]:[cap(OI),'Profit as filed']),'A share, as filed','Reported'],rows:T8.map(r=>[qs(r.e),n0(r.sales),gq(r,q=>q.sales,bank?0:null),...(bank?[]:[n0(r.op),gq(r,q=>q.op)]),n0(r.x),gq(r,q=>q.x,1),...(bank?[]:[n0(r.net-r.x),n0(r.net)]),r.eps==null?NA:inr(r.eps,2),r.a?day(r.a,{y:1}):NA])}
@@ -265,11 +267,11 @@ function pairs(){
 }
 /* the line under the pairs: every part of it from what is drawn */
 function pairsHow(rows,src,cmp){
-  const d=D(),k=what,isQ=by==='q',bank=Wd().lender,strip=k!=='sales'&&!bank,name=r=>isQ?qn(r.e):'the year to '+long3(r.e),out=[],of_=rows.filter(r=>r.odd||k!=='sales'&&nc(r)),told=isQ?rows.map(r=>cmp(r,4)):[],small=strip&&k!=='m'&&isQ&&rows.some((r,i)=>{const o=qOf(twin(r.e));return !told[i]&&o&&!nc(r)&&!nc(o)&&o.x>0&&o.x<20});
+  const d=D(),k=what,isQ=by==='q',bank=Wd().lender,strip=k!=='sales'&&!bank,name=r=>isQ?qn(r.e):'the year to '+long3(r.e),out=[],of_=rows.filter(r=>r.odd||k!=='sales'&&nc(r)),told=isQ?rows.map(r=>cmp(r,4)):[],small=strip&&k!=='m'&&isQ&&rows.some((r,i)=>{const o=qOf(twin(r.e));return !told[i]&&o&&!nc(r)&&!nc(o)&&!sure(r,o)&&o.x>0&&o.x<LEAST});
   if(strip)out.push(`full is the business, dotted is ${OI}, together the profit as filed.`+(rows.some(r=>!r.asfiled&&val(r,k)[1]-val(r,k)[0]<-.004)?' Where the costs were larger there are no dots, and the profit as filed is lower.':''));
   if(isQ){if(Wd().young||Wd().fresh)out.push('The profits before the listing are from its first filing'+(Wd().fresh?'s.':'.'));
     else{if(bank&&k==='sales')out.push('interest and all else it earns.');
-      out.push(small&&!told.some(q=>q&&/%|times/.test(q))?'No per cents under them: the profits are too small.':(k==='m'?'The change is in rupees, on the same quarter a year before.':strip?'The change is of the full part, on the same quarter a year before.':'The change is on the same quarter a year before.')+(small?' None where that profit was under \u20B920 Cr.':''))}}
+      out.push(small&&!told.some(q=>q&&/%|times/.test(q))?'No per cents under them: the profits are too small.':(k==='m'?'The change is in rupees, on the same quarter a year before.':strip?'The change is of the full part, on the same quarter a year before.':'The change is on the same quarter a year before.')+(small?` None where that profit was under \u20B9${LEAST} Cr.`:''))}}
   else{if(k==='share'&&src.some(r=>r.e!=='TTM'&&val(r,k)[0]==null))out.push('We have it for each share only since the listing.');else if(d.y.length<4)out.push(`We have ${num(Math.floor(d.q.length/4))} years of its results.`);
     if(rows.at(-1)?.e==='TTM')out.push('The last bar is twelve months, not '+(YEARS().startsWith('years to')?YEARS().replace('years','a year'):'one of its years')+'.')}
   if(k!=='sales'||bank){const o1=of_.filter(r=>r.odd),o2=of_.filter(r=>!r.odd);
@@ -279,7 +281,7 @@ function pairsHow(rows,src,cmp){
 }
 /* how many of the last four quarters beat the year before: the pairs the picture compares, one count for words and picture. One without a twin, or not compared, is not counted. "Clearly": some are higher by no more than the rounding to whole crores can make */
 function beat(whole_){
-  let can=0,up=0,near=0;D().q.slice(-4).forEach(r=>{const o=qOf(twin(r.e));if(!o||nc(r)||nc(o)||r.odd||o.odd)return;const sh=!whole_&&r.ex!=null&&o.ex!=null,a=sh?r.ex:r.x,b=sh?o.ex:o.x;if(a==null||b==null)return;can++;const d=a-b;if(d<=0)return;d<=Math.max(.02,1/Math.max(1,Math.abs(o.x)))*Math.abs(b)?near++:up++});return{can,up,near}}
+  let can=0,up=0,near=0;D().q.slice(-4).forEach(r=>{const o=qOf(twin(r.e));if(!o||nc(r)||nc(o)||r.odd||o.odd)return;const t=fit(r,o),sh=!whole_&&t.ex!=null&&o.ex!=null,a=sh?t.ex:t.x,b=sh?o.ex:o.x;if(a==null||b==null)return;can++;const d=a-b;if(d<=0)return;d<=Math.max(.02,sure(r,o)?0:1/Math.max(1,Math.abs(o.x)))*Math.abs(b)?near++:up++});return{can,up,near}}
 function beatWords(){
   const L=Math.min(4,D().q.length),s=beat(),t=beat(1),cl=s.near?' clearly':'',each=s.up!==t.up?'For each share, ':'',lc=q=>each?each+q[0].toLowerCase()+q.slice(1):q,did=n=>cl+' beat the year before.';
   if(L<4)return`Its ${num(L)} quarters so far.`;if(!s.can)return'None of the last four quarters can be compared with the year before.';

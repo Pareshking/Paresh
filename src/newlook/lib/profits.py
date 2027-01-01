@@ -8,9 +8,14 @@ the other income stands.
 Where the company's filing is at hand as data (since March 2025, src/loaders/result_parts.py, S398) its own lines are counted instead: out go other
 income proper, one-offs and a business sold or split off; the part of companies held in part and the regulators' entries of a power company stay,
 they are the business. Our file adds all five up as other income.
+
+Two quarters are set side by side by one way of counting: by the filings where both have one, else both by our file alone (`alike`, `Counted`), or the
+change of the way would stand there as growth: in the quarters of 2025 the middle company's growth would read 1 point too high, the sum 3. And a
+per cent is said only from a profit that bears it (S364): whole crores give it to 3 points from ₹30 crore, below that exact figures alone.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +26,7 @@ from src.loaders import result_parts
 QUARTERS = Path(__file__).resolve().parents[3] / "data" / "reference" / "screener_quarters.csv"
 USUAL_TAX = 0.25
 SOUND = (0, .6)                     # a quarter's tax that can be one on its profit
+SMALL = 30                          # ₹ crore a year ago: below it a growth counted from whole crores is off by more than 3 points in one case of two
 NEAR = pd.Timedelta(days=740)       # the quarters that say what is usual for a company
 
 
@@ -90,6 +96,46 @@ def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.S
     return out
 
 
+def counted(q: pd.DataFrame, only: pd.Series | None = None) -> pd.DataFrame:
+    """Each row of `q` (read) in two ways: `core`, the rule; `ours`, the rule on our file alone; `told`, whether `core` is from the filing; `exact`, whether
+    its figures are finer than whole crores. A lender's profit as filed is exact where its filing says the same profit."""
+    ours = without_other_income(q[[c for c in q.columns if not c.startswith("f_")]], only)
+    fine = (q[["net_profit", "other_income", "pbt"]] % 1).fillna(0).ne(0).any(axis=1)
+    if "f_net" not in q:
+        return pd.DataFrame({"core": ours, "ours": ours, "told": False, "exact": fine})
+    lender, told = q["sales_label"].astype(str).str.lower().str.startswith("revenue"), q["f_net"].notna()
+    core = without_other_income(q, only).where(~(lender & told), q["f_net"])
+    return pd.DataFrame({"core": core, "ours": ours, "told": told, "exact": fine | told})
+
+
+@dataclass
+class Counted:
+    """`counted` for many companies: a row a quarter, a column a company."""
+    core: pd.DataFrame
+    ours: pd.DataFrame
+    told: pd.DataFrame
+
+    @property
+    def index(self) -> pd.Index:
+        return self.core.index
+
+    def alike(self, end: pd.Timestamp, was: pd.Timestamp) -> tuple[pd.Series, pd.Series]:
+        """The quarters to `end` and to `was`, each company's two by one way of counting."""
+        both = self.told.loc[end] & self.told.loc[was]
+        return self.core.loc[end].where(both, self.ours.loc[end]), self.core.loc[was].where(both, self.ours.loc[was])
+
+    def four(self) -> Counted:
+        """The last four quarters together."""
+        add = lambda f: f.rolling(4, min_periods=4).sum()  # noqa: E731
+        return Counted(add(self.core.where(self.told)), add(self.ours), add(self.told.astype(float)).eq(4))
+
+
+def wide(q: pd.DataFrame) -> Counted:
+    q = q[["symbol", "quarter_end"]].join(counted(q))
+    return Counted(*(q.pivot(index="quarter_end", columns="symbol", values=c).sort_index() for c in ("core", "ours")),
+                   q.pivot(index="quarter_end", columns="symbol", values="told").sort_index().eq(True))
+
+
 def year_before(end: pd.Timestamp) -> pd.Timestamp:
     return end - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)
 
@@ -106,12 +152,14 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
 
 
 def growth(q: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
-    """Each company's quarter to `end` beside the same quarter a year before: filed and without other income, ₹ crore;
-    `growth` in %, None where there was no profit a year ago. Index: the symbol."""
-    q = q.assign(core=without_other_income(q, q["quarter_end"].isin([end, year_before(end)])))
+    """Each company's quarter to `end` beside the same quarter a year before, by one way of counting: filed and without other income, ₹ crore;
+    `growth` in %, None where there was no profit a year ago or it was too small for whole crores (`small`). Index: the symbol."""
+    q = q.join(counted(q, q["quarter_end"].isin([end, year_before(end)])))
     now, was = (q[q["quarter_end"] == d].set_index("symbol") for d in (end, year_before(end)))
     both = now.index.intersection(was.index)
-    out = pd.DataFrame({"filed_now": now.loc[both, "net_profit"], "filed_was": was.loc[both, "net_profit"],
-                        "now": now.loc[both, "core"], "was": was.loc[both, "core"]})
-    out["growth"] = ((out["now"] / out["was"] - 1) * 100).where(out["was"] > 0)
+    now, was = now.loc[both], was.loc[both]
+    told = now["told"] & was["told"]
+    out = pd.DataFrame({"filed_now": now["net_profit"], "filed_was": was["net_profit"], "now": now["core"].where(told, now["ours"]), "was": was["core"].where(told, was["ours"])})
+    out["small"] = (out["was"] < SMALL) & ~(now["exact"] & was["exact"])
+    out["growth"] = ((out["now"] / out["was"] - 1) * 100).where((out["was"] > 0) & ~out["small"])
     return out.dropna(subset=["now", "was"])

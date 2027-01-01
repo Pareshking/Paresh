@@ -31,6 +31,7 @@ FAR = 1.5           # a second way this many times away: not clear
 USUAL = 0.25        # the usual tax on a company's profit
 BASE = pd.Timestamp("2026-09-30")   # the results file gives a profit a share in the shares of this day or later
 TOP = 35            # nobody pays more than 35 in 100 on other income: a higher rate comes from losses without relief or a one-off
+CUSTOMERS = 1 / 3   # more of its income than this from customers: no holding company, whatever its name
 LARGE = 0.1         # a one-off over this part of the quarter's profit without it is large
 SPLIT = 0.9         # less than this was left after a part was split off: the year's profit is not this company's
 OUTSIDE = "outside owners: whose the other income is, the file does not say"
@@ -113,19 +114,50 @@ def _borne(z: list, everything: list, g: float) -> tuple[list[float], list[float
     return tuple([list(v) for v in zip(*rows)])
 
 
+def of_one_share(rows: list, core: list[float]) -> list[float | None]:
+    """What one share earned without other income in each quarter of `rows`, `core` being the whole group's, by the count of this file; None where the
+    filing does not tell the owners' part (there no outside owner holds one, or there is no filing)."""
+    told = [r for r in rows if _good(_outside(r))]
+    own, whole = sum(r.f_owners for r in told), sum(r.f_net for r in told)
+    g = min(1.0, max(own / whole, 0.5)) if whole > 0 and own > 0 else 0.75
+    many = [r.f_owners / r.eps for r in told if abs(r.eps) >= 1]
+    out: list[float | None] = []
+    for r, x, borne in zip(rows, core, _borne(rows, rows, g)[0] if told else [0.0] * len(rows), strict=True):
+        n = None if not _good(_outside(r)) else r.f_owners / r.eps if abs(r.eps) >= 1 or not many and r.eps else _median(many) if many else None
+        out.append(r.eps - ((r.f_net - x - r.w_once) * g + borne) / n if n else None)
+    return out
+
+
 def _far(a: float, b: float) -> bool:
     return not (a > 0 and b > 0) or max(a / b, b / a) >= FAR
 
 
-def own_business(label: str, kind) -> str | None:
-    """Other income is the business of banks, lenders, insurers and holding companies; not of brokers, funds, exchanges."""
+def lives_on(rows) -> str | None:
+    """What a company that NSE calls a holding company earns its income with, by the filings of its last quarters: "a holding company", what it owns of
+    other companies (Bajaj Holdings 100 in 100, Jio Financial 82); "a lender", interest on loans (Bajaj Finserv); "customers", fees, premiums, goods
+    (Choice and Religare nearly all, JM Financial 45, Edelweiss 38). None where no filing says so."""
+    told = [r for r in rows if _filed(r)]
+    of = lambda c: sum(v for r in told if _good(v := getattr(r, c)))  # noqa: E731
+    all_ = of("f_sales") + of("f_assoc")
+    if not told or all_ <= 0:
+        return None
+    if (of("f_sales") - of("f_lent") - of("f_held")) / all_ < CUSTOMERS:
+        return "a holding company"
+    return "a lender" if of("f_lent") >= .5 * all_ else "customers"
+
+
+def own_business(label: str, kind, rows=()) -> str | None:
+    """Other income is the business of banks, lenders, insurers and holding companies; not of brokers, funds, exchanges. `rows`: its last quarters."""
     if str(label).lower().startswith("revenue"):
         return "a lender"
     if kind is None or kind.Sector != "Financial Services":
         return None
     if kind.Industry == "Insurance":
         return "an insurer"
-    return "a holding company" if kind.Basic_Industry in ("Holding Company", "Investment Company") else None
+    if kind.Basic_Industry not in ("Holding Company", "Investment Company"):
+        return None
+    lives = lives_on(rows) or "a holding company"
+    return None if lives == "customers" else lives
 
 
 def _median(v: list[float]) -> float:
@@ -230,7 +262,7 @@ class _One:
                 e[i], n[i] = profit[i] / now, now
         filed = sum(e)
         o["profit_a_share"] = filed
-        kind = own_business(z[-1].sales_label, x.kinds.get(s))
+        kind = own_business(z[-1].sales_label, x.kinds.get(s), z)
         o["lender"] = kind
         core, low, high, level = self._business(z, everything)
         g = 1.0 if not some else max(f, 0.5) if net > 0 and 0 < f < 1 else 0.75

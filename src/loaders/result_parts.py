@@ -9,6 +9,7 @@ say so (`agree`); some hold the half year under the quarter's name, and some of 
     other    other income proper        once     one-offs before tax (a loss is negative)     gone     sold or split-off business, after tax
     assoc    part of companies held in part, after tax      regul    regulators' entries, after tax
     pbt      profit before tax, after the one-offs, without `assoc`      tax      net      owners    the owners' part of net (empty: not said)
+    lent, held    of the sales of a company that files as a financial one: interest on what it lent; dividends and gains in price of what it holds
     interest, dividend, paper    of `other`, from the cash flow of a half year and a year, so counted since 1 April and in those filings alone:
              interest earned, dividends, gains in the price of what it holds (`paper`; a loss is negative)
 """
@@ -31,36 +32,35 @@ LINES = {       # ours: the filing's names, the first that is there
     "net": ("ProfitLossForPeriod", "ProfitLossForThePeriod"), "owners": ("ProfitOrLossAttributableToOwnersOfParent", "ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates"),
 }
 FLOWS = {"interest": "AdjustmentsForInterestIncome", "dividend": "AdjustmentsForDividendIncome", "paper": "AdjustmentsForFairValueGainsLosses"}
-PARTS, SINCE_APRIL = [*LINES], [*FLOWS]
-COLUMNS = ["symbol", "quarter_end", "group", "filed", *PARTS, *SINCE_APRIL]
-NAMES = {*(n for names in LINES.values() for n in names), *FLOWS.values()}
+LENT, HELD = "InterestEarned", {"DividendIncome": 1, "NetGainOnFairValueChanges": 1, "NetLossOnFairValueChanges": -1}
+PARTS, SINCE_APRIL, LIVES = [*LINES], [*FLOWS], ["lent", "held"]
+FIGURES = PARTS + LIVES + SINCE_APRIL
+COLUMNS = ["symbol", "quarter_end", "group", "filed", *FIGURES]
+NAMES = {*(n for names in LINES.values() for n in names), *FLOWS.values(), LENT, *HELD}
 
 
 def parts(lines: pd.DataFrame) -> pd.DataFrame:
     """One row per company and quarter of `lines` (scripts/collect_result_files.py); of a quarter filed twice the later, the group's before the company's
     own. The quarter is the span of 80 to 100 days that ends on its date; where a filing gives the quarter a wrong first day, its first column (always
     the quarter) is taken. An insurer's filing has none of these lines: its row is empty, so that it is not asked for again."""
-    want = {name: (ours, i) for ours, names in LINES.items() for i, name in enumerate(names)}
-    d = lines[lines["line"].isin(list(want)) & (lines["part"] == "") & (lines["end"] == lines["quarter"]) & (lines["start"] != "")].copy()
-    d["value"] = pd.to_numeric(d["value"], errors="coerce")
+    d = lines[lines["line"].isin(NAMES) & (lines["part"] == "") & (lines["end"] == lines["quarter"]) & (lines["start"] != "")].copy()
+    d["value"] = pd.to_numeric(d["value"], errors="coerce") / CRORE
     d = d.dropna(subset=["value"])
+    first = lambda f: f.drop_duplicates(["file", "line"]).pivot(index="file", columns="line", values="value").reindex(columns=sorted(NAMES))  # noqa: E731
+    flow = first(d)
     days = (pd.to_datetime(d["end"]) - pd.to_datetime(d["start"])).dt.days
     d["right"] = days.between(80, 100)
-    d = d[d["right"] | ~d["file"].isin(d.loc[d["right"], "file"])]
-    d["part_"], d["at"] = d["line"].map(lambda n: want[n][0]), d["line"].map(lambda n: want[n][1])
-    d = d.reset_index(names="row").sort_values(["at", "row"], kind="stable").drop_duplicates(["file", "part_"])
-    out = d.pivot(index="file", columns="part_", values="value").reindex(columns=PARTS) / CRORE
-    flow = lines[lines["line"].isin(list(FLOWS.values())) & (lines["part"] == "") & (lines["end"] == lines["quarter"])].copy()
-    flow["value"], flow["as"] = pd.to_numeric(flow["value"], errors="coerce") / CRORE, flow["line"].map({v: k for k, v in FLOWS.items()})
-    flow["value"] = -flow["value"].where(flow["as"].eq("paper"), -flow["value"].abs())          # a cash flow takes a gain in price off: it is written with a minus
-    out = out.join(flow.drop_duplicates(["file", "as"]).pivot(index="file", columns="as", values="value").reindex(columns=SINCE_APRIL), how="left")
+    quarter = first(d[d["right"] | ~d["file"].isin(d.loc[d["right"], "file"])])
+
+    out = pd.DataFrame({ours: quarter[list(names)].bfill(axis=1).iloc[:, 0] for ours, names in LINES.items()})
+    out["lent"], out["held"] = quarter[LENT], sum(quarter[n].fillna(0) * k for n, k in HELD.items()).where(quarter[list(HELD)].notna().any(axis=1))
+    for ours, name in FLOWS.items():        # a cash flow takes a gain in price off: it is written with a minus
+        out[ours] = -flow[name] if ours == "paper" else flow[name].abs()
     one = lines.drop_duplicates("file").set_index("file")
     out = one[["symbol", "group"]].join(out)
-    out["quarter_end"], sent = pd.to_datetime(one["quarter"]), pd.to_datetime(one["sent"], errors="coerce")
-    out["filed"] = sent.dt.strftime("%Y-%m-%d %H:%M")
-    whole = out[["sales", "net", "pbt"]].notna().all(axis=1)
-    out.loc[~whole, PARTS + SINCE_APRIL] = np.nan
-    out[PARTS + SINCE_APRIL] = out[PARTS + SINCE_APRIL].round(4) + 0.0
+    out["quarter_end"], out["filed"] = pd.to_datetime(one["quarter"]), pd.to_datetime(one["sent"], errors="coerce").dt.strftime("%Y-%m-%d %H:%M")
+    out.loc[out[["sales", "net", "pbt"]].isna().any(axis=1), FIGURES] = np.nan
+    out[FIGURES] = out[FIGURES].round(4) + 0.0
     return latest(out.reset_index(drop=True))
 
 
@@ -82,7 +82,7 @@ def quarters_alone(filed: pd.DataFrame) -> pd.DataFrame:
     d = filed.assign(year=year.dt.year, at=year.dt.quarter).sort_values(["symbol", "year", "at"])
     by = d.groupby(["symbol", "year"])
     whole = by["at"].transform("first").eq(1) & by.cumcount().add(1).eq(d["at"]) & (d["at"] > 1)
-    less = d[PARTS] - by[PARTS].transform(lambda s: s.fillna(0).cumsum().shift(fill_value=0))
+    less = d[PARTS + LIVES] - by[PARTS + LIVES].transform(lambda s: s.fillna(0).cumsum().shift(fill_value=0))
     return d.assign(**less)[whole].drop(columns=["year", "at"])
 
 
@@ -101,7 +101,7 @@ def agree(quarters: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
         # ours of the company alone, the filing of its group: the same only where sales and both profits are, to the crore (a subsidiary at rest)
         exact = near(both["net_profit"], both["net"], .6, 0) & near(ours, pbt, .6, 0) & near(both["sales_ours"], both["sales"], .6, 0)
         alone = both["basis"].eq("standalone") & both["group"].astype(bool) & ~exact
-        got = both[before & ~alone & near(both["net_profit"], both["net"])].set_index("row")[PARTS + SINCE_APRIL]
+        got = both[before & ~alone & near(both["net_profit"], both["net"])].set_index("row")[FIGURES]
         out = got if out is None else pd.concat([out, got[~got.index.isin(out.index)]])
     return out.sort_index()
 

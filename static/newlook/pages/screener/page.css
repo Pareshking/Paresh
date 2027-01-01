@@ -79,7 +79,7 @@
 .tb tr.my .nm a::before{content:"";display:inline-block;inline-size:.5rem;block-size:.5rem;border:2px solid var(--ink);border-radius:50%;margin-inline-end:.35rem}
 .tb td b{font-weight:var(--w-strong)}.tb td.by{font-weight:var(--w-name)}
 .tb td u{text-decoration:underline dotted;text-decoration-thickness:1.75px;text-underline-offset:.22em}
-.why,.ab{color:var(--ink2);font-size:var(--f-min);line-height:1.1}.why{display:inline-block;text-wrap:balance}.was{display:block;font-size:var(--f-min);color:var(--ink2);line-height:1.1}
+.why{color:var(--ink2);font-size:var(--f-min);line-height:1.1}.why{display:inline-block;text-wrap:balance}.was{display:block;font-size:var(--f-min);color:var(--ink2);line-height:1.1}
 .tb tr.stuck{color:var(--ink2)}.tb tr.stuck i{opacity:.5}.tb tr.stuck .nm a,.tb tr.stuck td b{font-weight:var(--w-text)}.tb tr.stuck th small{color:var(--ink)}
 /* a small arrow at the row's end: the row opens here. It stands in the margin, beside the last column */
 .tb tr.r>td:last-child{position:relative}.tb tr.r>td:last-child::after{content:"";position:absolute;inset-inline-end:-.8rem;inset-block-start:calc(50% - .3rem);inline-size:.4rem;block-size:.4rem;border:solid var(--ink2);border-width:0 1.75px 1.75px 0;rotate:45deg}.tb tr.r:hover>td:last-child::after{border-color:var(--ink)}.tb tr.op>td:last-child::after{rotate:225deg;translate:0 .2rem}

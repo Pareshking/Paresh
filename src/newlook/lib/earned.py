@@ -12,14 +12,14 @@ from src.newlook.lib.book_figures import number
 SPLIT = {"2025-09-30", "2025-12-31", "2026-09-30"}
 
 
-def wide(q: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def wide(q: pd.DataFrame) -> tuple[profits.Counted, pd.DataFrame]:
     """(profit without other income, sales) by quarter end and company."""
-    q = q.assign(core=profits.without_other_income(q))
-    return tuple(q.pivot(index="quarter_end", columns="symbol", values=c).sort_index() for c in ("core", "sales"))
+    return profits.wide(q), q.pivot(index="quarter_end", columns="symbol", values="sales").sort_index()
 
 
-def _beside(f: pd.DataFrame, end: pd.Timestamp, who: list[str]) -> tuple[pd.Series, pd.Series]:
-    a, b = f.loc[end].reindex(who), f.loc[profits.year_before(end)].reindex(who)
+def _beside(f: profits.Counted | pd.DataFrame, end: pd.Timestamp, who: list[str]) -> tuple[pd.Series, pd.Series]:
+    was = profits.year_before(end)
+    a, b = (x.reindex(who) for x in (f.alike(end, was) if isinstance(f, profits.Counted) else (f.loc[end], f.loc[was])))
     ok = a.notna() & b.notna()
     return a[ok], b[ok]
 
@@ -29,7 +29,7 @@ def counted(who, end: pd.Timestamp) -> list[str]:
     return sorted(s for s in who if not (f"{end:%Y-%m-%d}" in SPLIT and s in TATA))
 
 
-def grown(core: pd.DataFrame, sales: pd.DataFrame, who, end: pd.Timestamp) -> dict | None:
+def grown(core: profits.Counted, sales: pd.DataFrame, who, end: pd.Timestamp) -> dict | None:
     """Growth in percent: `sum` and `middle` of profit, `sold` and `sold_middle` of sales; how many were counted, and how many of 100 earned more.
     The middle one is of the companies with a profit a year ago."""
     was = profits.year_before(end)
@@ -44,7 +44,7 @@ def grown(core: pd.DataFrame, sales: pd.DataFrame, who, end: pd.Timestamp) -> di
             "sold_middle": number(((x / y - 1) * 100)[y > 0].median(), 4), "n": len(a), "more": number((a > b).mean() * 100, 1)}
 
 
-def why(core: pd.DataFrame, sectors: dict[str, str], who, end: pd.Timestamp, two: int = 2) -> dict | None:
+def why(core: profits.Counted, sectors: dict[str, str], who, end: pd.Timestamp, two: int = 2) -> dict | None:
     """The two sectors that lift the sum most (it is lowest without them): how many companies, by how much they grew, their part of the rise, and
     what the sum is without them. None when the sum did not rise."""
     a, b = _beside(core, end, counted(who, end))

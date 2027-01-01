@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from src.newlook.lib.company import COSTLY
+from src.newlook.lib.shares import TELL
 from src.ui.formats import ordinal as nth
 
 RS, CR = "\u20b9", "\u00a0Cr"
@@ -466,8 +467,11 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
 # ── what is paid ──────────────────────────────────────────────────────────────
 
 def other_part(e: dict) -> str:
-    """How much of the year's profit is other income, from a quarter up (S363): the Screener's card says it from the same line on."""
-    return f"; {e['other']}% of that profit is other income" if (e.get("other") or 0) >= 25 else ""
+    """How much of the year's profit is other income, from a quarter up, and what most of it was where the filings tell (S363): the Screener's card says it
+    from the same line on."""
+    if (e.get("other") or 0) < TELL:
+        return ""
+    return f"; {e['other']}% of that profit is other income" + (f", {e['other_was']}" if e.get("other_was") else "")
 
 
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
