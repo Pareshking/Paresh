@@ -52,7 +52,7 @@
 .start{display:grid;gap:var(--s4) var(--cgap);margin-block-start:var(--s4)}.start .h4{margin-block-end:.55rem}
 .ten{display:flex;gap:.3rem}.ten li{flex:1 1 0;min-inline-size:0;display:grid;justify-items:center;align-content:center;block-size:3.25rem;border-radius:var(--r-small);background:var(--ink);color:var(--bg);font-size:var(--f-lead);font-weight:var(--w-strong);line-height:1.05;border:1.5px solid var(--ink);padding-block-start:.15rem}.ten small{font-size:var(--f-min);font-weight:var(--w-text)}
 .ten .shut{background:var(--soft);color:var(--ink2);border-color:transparent}.ten .miss{background:var(--fill);color:var(--onfill);border:1.5px dashed var(--onfill)}
-.one1{display:grid;gap:.6rem}.picks1{flex-wrap:nowrap}
+.one1{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}.picks1{flex-wrap:nowrap}
 #picks .mini[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .asked1{padding-block:var(--s6) var(--s3)}.asked1 .one{margin-block-start:var(--s2);max-inline-size:60rem}
 .fam .z1:has(+.fall){padding-block-end:0}
@@ -75,7 +75,7 @@
 @media (min-width:48em) and (max-width:63.99em){.four{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem}}
 @media (max-width:47.99em){.four button{grid-template-columns:2.7rem minmax(0,1fr);gap:.1rem .5rem;padding:.65rem 0 .6rem}.four i{grid-row:1/3}.ten{gap:.2rem}.ten li{font-size:var(--f-plain);block-size:2.75rem}.ten small{font-stretch:80%}.ten small::first-letter{font-size:inherit}.acts#picks{flex-wrap:nowrap;gap:.35rem}#picks .mini{padding-inline:.4rem;font-size:var(--f-note);white-space:nowrap}.asked1{padding-block:var(--s5) var(--s2)}.steps b{font-size:var(--f-h4)}.steps li:last-child b{font-size:var(--f-h3)}.start{margin-block-start:var(--s3)}}
 @media (max-width:47.99em){#picks{gap:.4rem .3rem}#picks .mini{padding-inline:.55rem;font-stretch:88%;flex:1 1 auto}}
-@media (max-width:22.4em){.ten small{font-stretch:75%;letter-spacing:-.03em}#picks .mini{font-stretch:80%;padding-inline:.25rem}}
+@media (max-width:23.5em){.ten small{font-stretch:75%;letter-spacing:-.03em}#picks .mini{font-stretch:80%;padding-inline:.25rem}}
 #filetab td:last-child,#filetab th:last-child{text-align:start;white-space:normal;min-inline-size:15rem}
 
 /* what is known to be wrong with the share one has asked about */

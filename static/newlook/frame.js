@@ -118,7 +118,7 @@ const shapeFor = async page => {
 async function ghosts() {
   const {key} = S, W = width(), s = await S.shape;
   if (!s || S.key !== key || S.root.className !== 'ld') return;
-  S.root.style.setProperty('--ld-asof', s.asof + 'px');
+  S.root.style.setProperty('--ld-asof', s.asof + 'px'); S.root.style.setProperty('--ld-end', Math.max(0, ...s.r.map(r => r[1] + r[3])) + 'px');
   $('#ld-ghost').innerHTML = s.r.map(([x, y, w, h, c]) => `<i class="${c & 1 ? 'b' : ''}${c & 2 ? ' d' : ''}" style="left:${x * W / s.w}px;top:${y}px;width:${w * W / s.w}px;height:${h}px"></i>`).join('');
 }
 function tell(html, {again, bad} = {}) {

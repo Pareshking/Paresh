@@ -17,7 +17,7 @@ html,body,#root{height:auto!important;min-height:100%;overflow:visible!important
 :where(#nl) button,:where(#nl) input,:where(#nl) select,:where(#nl) textarea{line-height:normal;font-weight:inherit}
 
 /* 4. While it loads (S383, approved 31 December): name, header and tabs stand at once; below them grey places of the page's own shape */
-#nl.ld main{min-block-size:200vh}
+#nl.ld main{min-block-size:max(200vh,var(--ld-end,0px))}      /* what stands under the page waits below its grey places */
 #nl.ld main>*,#nl.ld main>* *{visibility:hidden!important;transition:none!important}
 #nl.ld .asof{visibility:hidden;min-inline-size:var(--ld-asof,0)}
 #nl.ld .stops a::before{animation:none!important}#nl.ld .stops a:not([aria-current=true])::before{display:none}
