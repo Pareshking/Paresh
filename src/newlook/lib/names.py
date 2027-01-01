@@ -13,6 +13,8 @@ NAMES = {
     "PVRINOX": "PVR Inox", "ORIENTHOT": "Oriental Hotels", "RPEL": "Raghav Productivity Enhancers",
     "SETL": "Standard Engineering Technology", "SKYGOLD": "Sky Gold and Diamonds", "CORONA": "Corona Remedies",
     "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
+    # where the exchange's name would leave two shares alike, or one nobody knows it by (S374)
+    "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware",
 }
 # Short names a reader knows better than the first word of the full one.
 SHORT = {
@@ -28,6 +30,7 @@ SHORT = {
     "PINELABS": "Pine Labs", "ANUP": "Anup Eng.", "ARCIL": "Arcil", "GRAUWEIL": "Grauer & Weil",
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
+    "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)",
     "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
@@ -90,6 +93,6 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
 
 
 def sector(nse) -> str:
-    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name."""
+    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name. NSE's files write "Oil, Gas" and "Oil Gas": one sector."""
     text = "" if nse is None or nse != nse else str(nse).strip()
-    return SECTORS.get(text, text or "Not given")
+    return SECTORS.get(" ".join(text.replace(",", " ").split()), text or "Not given")

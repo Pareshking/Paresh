@@ -24,7 +24,7 @@ from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.loaders import price_limits, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
-from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
+from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num, shown
 
@@ -223,14 +223,9 @@ def daily_from(p: pd.Series) -> pd.Timestamp:
 
 
 def lines_of(g: Ground, s: str, p: pd.Series) -> tuple[pd.Series, pd.Series]:
-    """(average of 200 days, of 50), counted over daily closes only. The one of 200 days is the record's own, as on every page; its closes begin at the end
-    of September 2024, so until it has forgotten its first day (400 sessions) the picture shows the average over all closes."""
+    """(average of 200 days, of 50), counted over daily closes only. The one of 200 days is the record's own, as on every page."""
     d, own = p[daily_from(p):], averaged(g, s, p)
-    e2, e5 = (x.ewm(span=n, min_periods=m).mean() for x, n, m in ((own if own is not p else d, 200, 160), (d, 50, 30)))
-    if own is not p and len(own) and own.index[0] > d.index[0] + pd.Timedelta(days=10):
-        at = own.index[400 if len(own) > 400 else min(160, len(own) - 1)]
-        e2 = pd.concat([d.ewm(span=200, min_periods=160).mean()[:at - pd.Timedelta(days=1)], e2[at:]])
-    return e2, e5
+    return past_prices.average_200(d, None if own is p else own), d.ewm(span=50, min_periods=30).mean()
 
 
 # ── price and place ───────────────────────────────────────────────────────────

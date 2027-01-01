@@ -220,7 +220,7 @@ def _in_times(t: pd.Series) -> dict:
     unclear = PLAIN.get(without.removeprefix("not clear: "), without.removeprefix("not clear: ")) if without.startswith("not clear") and known else None
     kind = {"a lender": "lender"}.get(owner, "invests") if owner else None
     a, b = t["profit_a_share"], t["business_a_share"]
-    other = int((1 - b / a) * 100) if a is not None and b is not None and a == a and b == b and a > 0 and unclear is None and kind is None and (filed is None) else None
+    other = round((1 - b / a) * 100) if a is not None and b is not None and a == a and b == b and a > 0 and unclear is None and kind is None and (filed is None) else None
     return {"times": shown(t["filed"]), "timesx": shown(t["without"]) if kind is None else None, "times_kind": kind, "times_wo": unclear,
             "times_why": None if filed is None else "not clear: " + PLAIN.get(filed[11:], filed[11:]) if str(filed).startswith("not clear") else filed,
             "loss_without_other": without == "loss without other income", "other": other}

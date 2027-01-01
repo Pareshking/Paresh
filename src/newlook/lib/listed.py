@@ -22,8 +22,6 @@ NSE = ROOT / "data" / "reference" / "nse"
 # A company that became two shares: what a reader still types, the two of today and what tells them apart. `ask`: the short question beside it.
 TWO = ({"typed": "TATAMOTORS", "name": "Tata Motors", "into": ["TMPV", "TMCV"], "lab": ["cars", "trucks"], "date": "2025-10-14", "ask": "cars or trucks?"},
        {"typed": "HEG", "name": "HEG", "into": ["HEGAM", "HEGRAPHITE"], "lab": ["Advanced Materials", "graphite"], "date": "2026-09-07"})
-# Where the exchange's name would leave two shares alike, or one nobody knows it by.
-TOLD_APART = {"TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware"}
 NICK = (("L&T", "LT"), ("HUL", "HINDUNILVR"), ("SBI", "SBIN"), ("TCS", "TCS"), ("Airtel", "BHARTIARTL"), ("Maruti Suzuki", "MARUTI"), ("BOB", "BANKBARODA"),
         ("LIC", "LICI"), ("LIC of India", "LICI"))
 ORDINARY = tuple(s for s in PRICE_SERIES if s not in ("RR", "IV", "T0", "SM", "ST", "SZ"))     # NSE's ordinary shares: no trust, no one-day lane, no small-company board
@@ -113,8 +111,6 @@ class Listed:
 
     def name(self, code: str) -> str:
         """The name every new page gives the share; NSE's list where the ranking prints it in capitals or has none."""
-        if code in TOLD_APART:
-            return TOLD_APART[code]
         ours, theirs = _text(self.ranked.get(code)), _text(self.nse["name"].get(code))
         return names.full(code, theirs or ours if not ours or ours == ours.upper() else ours)
 
@@ -176,7 +172,7 @@ class Listed:
         out = []
         for s, (day, close) in sorted(last.items()):
             if self.day - GONE < day < self.day and s not in typed and len(self.nse) and self.today(s) is None:
-                out.append([s, TOLD_APART.get(s) or names.full(s, named.get(s)), str(day.date()), round(close, 2)])
+                out.append([s, names.full(s, named.get(s)), str(day.date()), round(close, 2)])
         return out
 
     def table(self, gone: list[list]) -> dict:

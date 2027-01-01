@@ -465,6 +465,11 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
 
 # ── what is paid ──────────────────────────────────────────────────────────────
 
+def other_part(e: dict) -> str:
+    """How much of the year's profit is other income, from a quarter up (S363): the Screener's card says it from the same line on."""
+    return f"; {e['other']}% of that profit is other income" if (e.get("other") or 0) >= 25 else ""
+
+
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     e, x = f.earn, f.paid
     mid = f.d.get("mid")
@@ -498,7 +503,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
             w["h8"], w["s8"] = f"It costs {round(t)} times a year\u2019s profit.", f"Not compared with a year ago: {why}."
         w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {round(mid)} times." if mid else f"Now {round(t)} times."
         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and the times are the same as on the Screener." if lender else \
-            OTHER + (f" With it, {n} costs {round(filed)} times, as on the Screener." if filed is not None else "")
+            OTHER + (f" With it, {n} costs {round(filed)} times, as on the Screener{other_part(e)}." if filed is not None else "")
         return
     why = e["times_wo"] if e["times_wo"] and not lender else str(e["times_why"] or "")
     if e["times_wo"] and not lender:

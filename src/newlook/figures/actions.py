@@ -21,7 +21,6 @@ from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
 
-MARKET = "nifty_total_market"
 NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json",
                                                       "reference/screener_quarters.csv")) + (
@@ -87,15 +86,15 @@ def traded(y: System, px: pd.DataFrame, day: pd.Timestamp) -> dict:
             "came": [[s, number(p, 2), number(w, 6)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
 
 
-def since(change: dict, px: pd.DataFrame, market: pd.Series, day: pd.Timestamp) -> dict | None:
-    """How the shares that left and the ones that came in have moved since, on average, day by day beside the market; None before the first day."""
+def since(change: dict, px: pd.DataFrame, index: pd.Series, day: pd.Timestamp) -> dict | None:
+    """How the shares that left and the ones that came in have moved since, on average, day by day beside the list's index; None before the first day."""
     a = pd.Timestamp(change["day"])
     left, came = ([r[0] for r in change[k] if r[0] in px.columns] for k in ("left", "came"))
     days = px.index[(px.index >= a) & (px.index <= day)]
-    if len(days) < 3 or not left or not came or market.index[-1] < day:
+    if len(days) < 3 or not left or not came or index.index[-1] < day:
         return None
     moved = px.loc[days].div(px.loc[a]) - 1
-    ix = market.reindex(days).ffill() / market[:a].iloc[-1] - 1
+    ix = index.reindex(days).ffill() / index[:a].iloc[-1] - 1
     return {"days": [[iso(d), number(moved.loc[d, left].mean() * 100, 4), number(moved.loc[d, came].mean() * 100, 4), number(ix[d] * 100, 4)] for d in days],
             "left": [[s, number(moved[s].iloc[-1] * 100)] for s in left], "came": [[s, number(moved[s].iloc[-1] * 100)] for s in came]}
 
@@ -124,7 +123,7 @@ def changed(now: pd.Series, after: pd.Series) -> list[list]:
     return [[k, number(r["a"]), number(r["b"])] for k, r in both.assign(m=(both["b"] - both["a"]).abs()).sort_values("m", ascending=False).iterrows()]
 
 
-def one_list(y: System, market: pd.Series) -> dict:
+def one_list(y: System, index: pd.Series) -> dict:
     from src.engine.dashboard_insights import on_or_before, trail_dates
     from src.engine.exit_watch import qualified_ranks
     from src.engine.rank_history import snapshots
@@ -181,7 +180,7 @@ def one_list(y: System, market: pd.Series) -> dict:
     frame = record.frame(y)
     days = sorted(pd.to_datetime(y.record["tradebook"]["Period Start"]).unique())
     last = traded(y, frame, pd.Timestamp(days[-1])) if days else None
-    moved = next((s for s in (since(traded(y, frame, pd.Timestamp(d)), frame, market, y.as_of) for d in reversed(days[-2:])) if s), None)
+    moved = next((s for s in (since(traded(y, frame, pd.Timestamp(d)), frame, index, y.as_of) for d in reversed(days[-2:])) if s), None)
     marked = lambda c: int(y.ranking[c].fillna("").astype(str).str.strip().isin(["", "No", "0", "nan", "False"]).eq(False).sum()) if c in y.ranking else 0  # noqa: E731
     return {"state": state, "check": iso(p.check), "fill": iso(p.fill), "sessions": int(p.sessions), "off": len(p.off_list), "unsure": bool(p.holiday_note), "bought": iso(fill),
             "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
@@ -219,7 +218,7 @@ def make(site: Any) -> dict:
     held = frames()
     if held is None:
         raise ValueError("the index closes could not be read")
-    market = held.until(day).close[MARKET].dropna()
+    closes = held.until(day).close
     lists: dict[str, dict | None] = {}
     limits = price_limits.AtLimit(day)
     for k, y in read.items():
@@ -228,9 +227,11 @@ def make(site: Any) -> dict:
             lists[k] = None
             continue
         try:
-            lists[k] = one_list(y, market)
+            code, title = dashboard.INDEX[k]          # each list beside its own index (S372)
+            index = closes[code].dropna()
+            lists[k] = {**one_list(y, index), "ix": title}
             if not len(y.book):
-                lists[k].update(bf.emptied(y, market))
+                lists[k].update(bf.emptied(y, index, None if code == dashboard.MARKET else title))
                 continue
             begun = bf.live_start(y)[0]
             lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)

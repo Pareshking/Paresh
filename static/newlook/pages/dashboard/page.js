@@ -34,7 +34,7 @@ function look(k){
   if(v.none)return v;
   const n=v.line.length,ch=(i,c)=>{const a=v.line[n-1]?.[c],b=v.line[n-1-i]?.[c];return a==null||b==null?null:(a/b-1)*100};
   v.listFour=ch(4,1);v.now_=U.list_since_start_pct;v.idx=U.index_since_start_pct;v.mon=U.list_month_pct;v.monIdx=U.index_month_pct;
-  v.four_=I?.four_sessions_pct??null;v.one=I?.one_day_pct??null;v.dayList=ch(1,1);v.dayIdx=ch(1,2);
+  v.four_=I?.four_sessions_pct??null;v.one=I?.one_day_pct??null;v.dayList=ch(1,1);v.dayIdx=ch(1,2);v.idxFour=ch(4,2);
   v.gap=v.idx==null||!I;v.noMonth=v.mon==null;v.M=L.month.name;v.Mo=L.month.whole?v.M:v.M+' so far';
   return v;
 }
@@ -148,7 +148,9 @@ function hero(v,k,L){
 function ruler(v,k,fw){
   const lf=v.listFour==null?null:r1(v.listFour),i4=v.four_==null?null:r1(v.four_),worse=i4!=null&&i4<0&&lf!=null&&lf<i4-.05;
   const list=lf==null?'':lf>=0?`The list rose ${f1('list_four',un(lf))}`:`The list fell ${f1('list_four',un(lf))}`;
-  const tail=lf==null?'':lf>=0||!worse?'.':-lf<5?', more than the market.':`, ${-lf>=2*-i4?'more than twice as much':'more than the market'}; we have not counted how often it does.`;
+  /* the scale is of the market's falls; a list with an index of its own stands beside that one (S372). Twice as much as next to nothing says nothing */
+  const ix=LISTS[k].ix,own=ix?.own&&v.idxFour!=null?r1(v.idxFour):null,far=-lf>=2*-i4;
+  const tail=lf==null?'':own!=null?`; its index, the ${ix.n}, ${Math.abs(own)<.05?'did not move':(own<0?'fell ':'rose ')+un(own)}.`:lf>=0||!worse?'.':-lf<5?', more than the market.':`, ${far?i4>-1?'far more than the market':'more than twice as much':'more than the market'}; we have not counted how often it does.`;
   const word=i4==null?'':fw.rank<0?`The market ${i4>0?'rose':'did not fall'}.`:fw.rank>=2?`${fw.say.split('.')[0]}. ${v.one<=-1.5?`On the last day alone: ${sg(v.one)}.`:''}`:worse&&fw.rank===0?fw.say.replace(/^[^.]*\./,'Ordinary for the market.'):fw.say;
   const zones=[['ordinary',0,3,'under 3%'],['bad',3,5,'3 to 5%'],['rare',5,7,'5 to 7%'],['extreme',7,9,'7% or more']],on=i4==null||i4>=0?-1:Math.min(-i4,8.9);
   $('#four').innerHTML=`<h2 class="q">${v.late?`Four trading days to ${day(v.asOf)}`:'The last four trading days'}</h2>
