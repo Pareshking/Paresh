@@ -24,7 +24,8 @@ flat. Three checks:
    when no reference covers it.
 
 A reference is wide (dates x symbols), or a (symbol, field) frame with a Close
-field. Nothing here reaches the network.
+field, or a folder that holds SS's store as the Friday job saves it (`store`).
+Nothing here reaches the network.
 
 --raw-pack is the build's raw-history pack (nse_raw_pack.parquet, written next
 to the long file, which is where it is looked for when not given). Our close
@@ -55,14 +56,26 @@ STEP = np.log(1.05)      # a break in the level against a reference
 SAME = np.log(1.05)      # a reference "moved the same way" within 5%
 FLAT = np.log(1.10)      # a reference that moved less than 10% did not see the move
 WINDOW = 10              # common days either side of a break
+STORE_SESSIONS = 1000    # SS's first page, held of every share
 DIVIDEND_FLOOR = 0.03    # dividends of this part of the last close or more are looked up for a break: STEP is 4.8% of it, less the day's noise
 DIVIDEND_DAYS = 5        # calendar days between a break and the ex-date that explains it
 DIVIDEND_MATCH = 0.015   # the break's step against the dividend's own
 ACTION_STEP = np.log(1.005)  # ours / NSE's raw close changing by more than 0.5%: an action applied that day
 
 
+def store(folder: Path) -> pd.DataFrame:
+    """SS's store (ss_prices_*.parquet, a row a share and day, in paise) as one table in rupees: its last STORE_SESSIONS sessions. The job renews it
+    every Friday and takes a share anew after a split, so this reference ends where the long file does, where a copy of it ages with every action
+    (the one of 1 October 2026 did). Every share has these sessions; older ones are held of some only, with split-offs SS never took out."""
+    files = sorted(folder.glob("*prices_*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"{folder}: no ss_prices_*.parquet")
+    rows = pd.concat([pd.read_parquet(f, columns=["date", "symbol", "close"]) for f in files], ignore_index=True)
+    return rows.assign(date=pd.to_datetime(rows["date"]), close=rows["close"] / 100).pivot(index="date", columns="symbol", values="close").iloc[-STORE_SESSIONS:]
+
+
 def closes(path: Path) -> pd.DataFrame:
-    frame = pd.read_parquet(path)
+    frame = store(path) if path.is_dir() else pd.read_parquet(path)
     if isinstance(frame.columns, pd.MultiIndex):
         frame = frame.xs("Close", axis=1, level=1)
     frame.index = pd.DatetimeIndex(frame.index).normalize()
@@ -290,6 +303,7 @@ def main(argv=None) -> int:
         days = int(good["days"].sum())
         summary[f"{name}_levels"] = {
             "stocks": int(len(good)), "common_days": days,
+            "days_behind": int((ours.index[-1] - ref.index[-1]).days),
             # No stock with 60+ common days: no share, written null (NaN is not valid JSON).
             "days_within_2pct": round(float((good["within_2pct"] * good["days"]).sum() / days), 4)
             if days else None,
