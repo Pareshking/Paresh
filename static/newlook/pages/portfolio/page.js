@@ -50,9 +50,9 @@ const now3=()=>{const L=F.last.rows.at(-1),v=LIVE.map(r=>r[1]),top=Math.max(...v
 const NOWHERE=`The same rule on the prices of the years before is not on this site’s server yet.`;
 const first=()=>`
   <div class="lead-band only-tm"><div class="wrap">
-    <div class="opening"><p class="kick"><b>Portfolio: Total Market</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</span></p>
+    <div class="opening"><p class="kick"><b>Portfolio: Total Market</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side. No advice: shares can lose you money.</span></p>
     <h1 id="h1">${headline()}</h1>${lateBox()}
-    <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked by rule. After ${F.cost}% to buy and sell, before tax, no dividends.</p>
+    <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked by rule. After ${F.cost}% to buy and sell, before tax, no dividends. No advice: shares can lose you money.</p>
     <p class="oldrule" id="t-old"><b>${OLDMADE?'All of this was earned by the old rules for selling, in force until December 2026.':'To December 2026, all of this was earned by the old rules for selling.'}</b></p>
     <div class="cards">
       <article class="card live"><p class="how"><b>${SW('live')}Live</b> <span>since ${dt(LIVE0).getUTCDate()} ${wide(MN(LIVE0))}${slim(MN(LIVE0).slice(0,3))}</span></p>${two(liveA,'The list',liveB,IX)}
@@ -87,9 +87,9 @@ const young=id=>{const y=Y(id),name=YN[id];if(!y)return`<div class="lead-band on
   const note=(id==='small'&&y.same!=null?(y.same?`It shares ${num(y.same)} of its ${y.shares.length} shares with the Total Market list.`:'It shares none of its shares with the Total Market list, whose longer past is not its own.')+' ':'')+`It counts from ${longDay(y.start)}, the day of the first purchase${LIVE0||F.empty?`; the Total Market list from ${longDay(LIVE0||F.empty.since)}`:''}.`;
   return`
   <div class="lead-band only-${id}"><div class="wrap">
-    <p class="kick"><b>Portfolio: ${name}</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</span></p>
+    <p class="kick"><b>Portfolio: ${name}</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side. No advice: shares can lose you money.</span></p>
     <h1>${h1}</h1>${lateBox()}${thinLine(y)}
-    <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</p>
+    <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side. No advice: shares can lose you money.</p>
     <div class="start"><div class="left">
       <article class="card live"><p class="how"><b>${SW('live')}Live</b> <span>${wide('since it was first bought, on')}${slim('first bought on')} ${longDay(y.start)}</span></p>${two(y.a,'The list',y.b,IXY(y))}
         <p class="mo">${each}${y.b==null?` The ${y.index}’s close of ${longDay(END)} has not come.`:''}</p></article>
