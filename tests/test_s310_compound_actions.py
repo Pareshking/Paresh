@@ -105,7 +105,9 @@ def test_the_nightly_check_reads_the_announced_list_beside_the_action_file(tmp_p
     p.write_text(json.dumps(BOSCH_ROWS))
     acts = cc.nse_actions(recent=p)
     assert {"symbol", "kind", "ex_date", "price_factor"} <= set(acts.columns)
-    assert ((acts["symbol"] == "BOSCHLTD") & (acts["ex_date"] == pd.Timestamp("2026-12-23"))).sum() == 2
+    # The action file may hold the same two under NSE's other series (BE, since 1 Jan 2027): one action counts once, as it is read.
+    bosch = acts[(acts["symbol"] == "BOSCHLTD") & (acts["ex_date"] == pd.Timestamp("2026-12-23"))]
+    assert sorted(set(zip(bosch["kind"], bosch["price_factor"].round(6)))) == [("bonus", 0.25), ("split", 0.2)]
     # The committed list parses (its rows change nightly; only the shape is checked here).
     live = cc.announced_actions()
     assert live is not None and {"symbol", "kind", "ex_date", "price_factor"} <= set(live.columns)
