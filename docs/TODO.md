@@ -138,7 +138,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S385 | **Backtest: a test of one's own, a must** (user, 31 Dec) | Live with the new page: every S343 setting runs, a saved test opens again | [~] Built. [Plan](archive/S385_OWN_TEST_PLAN.md) |
 | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
 | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
-| S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together, aim 9 Jan; merged switch-off from 3 Jan if December is saved; [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md) 31 Dec. Check 3 Jan 10:05 |
+| S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together, aim 5 Jan (user, 1 Jan), else 9; merged off from 2 Jan if December is locked; [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md) 31 Dec |
 | S389 | Nightly files the new pages lack: fear index, share counts, days at the limit | No "Not here yet" | [~] [All built](archive/S388_BUILD/step_14_nightly_second.md), off |
 | S391 | New pages open before all prices are read | First visit no slower; nothing changes with the switch off | [~] built, off |
 | S393 | New pages' figures made at night; read on the live site | [No slower than today's; under 2,300 MB](archive/S388_BUILD/live_speed_31_dec.md) | [~] [Built](archive/S388_BUILD/step_11_night.md); live by 8 Jan |
