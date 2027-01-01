@@ -561,7 +561,7 @@ const SIZE={'Nifty 50':'the Nifty 50','next 50':'the next 50','150 middle-sized'
 function lift(k,L){
   const Z=L.sizes,R=Z.rows,sc=k==='smaller_companies',at=n=>R.find(r=>r.n===n)||{},big=at('Nifty 50'),small=at('250 small'),mic=at('250 micro'),n1=k==='nifty_1000',few=R.filter(r=>/small|micro|still/.test(r.n)),sum=few.reduce((a,r)=>a+(r.now||0),0),of=few.reduce((a,r)=>a+(r.m||0),0),mv=q=>q==null?`moved ${NA}`:Math.abs(q)<.05?'did not move':`${q<0?'fell':'rose'} <b>${un(q)}</b>`;
   /* the list's record begins with a close (0% on that day), the young lists' with their first trades */const fromClose=L.month&&k==='total_market';
-  const five=R.filter(r=>r.i!=null&&SIZE[r.n]),top=five.length?five.reduce((a,b)=>b.i>a.i?b:a):null,mkt=L.ways.index_pct;
+  const five=R.filter(r=>r.i!=null&&SIZE[r.n]),top=five.length===Object.keys(SIZE).length/* the best of all of them, or none is named */?five.reduce((a,b)=>b.i>a.i?b:a):null,mkt=L.ways.index_pct;
   put('liftHead',!top?'Which companies did the lifting?':top===big?(mkt>0?'Large companies did the lifting.':'Large companies held up best.'):/small|micro/.test(top.n)?'Small companies did best.':'Middle-sized companies did best.');
   put('liftFrom',fromClose?`Since the close of ${longDay(Z.since)}, where the live record starts`:`Since the list\u2019s first trades, ${longDay(Z.since)}`);
   put('liftOne',big.i==null&&mic.i==null?`How far each size moved is not known: the closes of their indices of ${day(D.as_of)} are missing.`:`The Nifty 50 ${mv(big.i)}${big.p==null?'':` and is ${big.p}% of the market\u2019s money, as the index weighs it`}; the 250 micro companies ${mv(mic.i)}.`);
@@ -569,7 +569,7 @@ function lift(k,L){
   put('liftOwn',sc?`${L.h.length===20?'All 20 shares':'The shares'} of this list are smaller than these 750 companies, so no size index covers them and only the market\u2019s side is drawn.`:
     `<b>${un(sum,0)}</b> of the list\u2019s money is in small ${n1?'and micro companies and those smaller still':'and micro companies'}${few.some(r=>r.m)?`, which are ${un(of,0)} of the market`:''}.${own(small,'small companies')}${own(mic,'micro companies')}${n1?own(at('smaller still'),'companies smaller still'):''}`);
   put('liftSum',sc?'Why the list is not drawn here':'The list\u2019s small and micro companies');
-  const Y=Object.entries(D.size_year).filter(q=>q[1]!=null).sort((a,b)=>b[1]-a[1])[0];
+  const YS=Object.entries(D.size_year).filter(q=>q[1]!=null).sort((a,b)=>b[1]-a[1]),Y=YS.length===Object.keys(SIZE).length?YS[0]:null;
   put('liftYear',`${Y?`Over a whole year ${top===big&&/small|micro/.test(Y[0])?'it was the other way round: ':''}${SIZE[Y[0]]} did best, ${sg(Y[1])}. `:''}The moves are exact, on closing prices${sc?'':' and before costs'}${fromClose?' (only the list\u2019s first day, 1\u00a0October, is estimated)':''}${sc?'':`; ${age(L.start,V.asOf)} is too short to call it skill`}.`);
   const name=r=>cap(r.n),one=r=>{if(!r.one)return null;const[n,held]=r.one.split(', held ');return{n:L.h.find(h=>h.n===n)?.z||n,held:held&&held.replace(/^(since \d+ [A-Z][a-z]{2})[a-z]*/,'$1')}};
   frame($('#c-lift'),{label:`Company sizes: share of the money, and the move since ${day(Z.since)}. `+R.map(r=>`${name(r)}: the market ${r.m==null?NA:un(r.m)}, moved ${r.i==null?NA:sg(r.i)}${sc?'':`; the list ${un(r.now)}, its own shares ${r.own==null?NA:sg(r.own)}`}`).join('. ')+'.',
@@ -600,6 +600,7 @@ function ways(v,L){
 }
 /* ---------- price against profit: said once, here ---------- */
 function pe(v){
+  $('#c-pe').hidden=!D.pev;if(!D.pev){put('peShort','Not here yet.');put('peSay',`${LATER}what the ${MKT} costs for a year\u2019s profit.`);return}/* the older part of the index file is missing: nothing is usual */
   const E=D.pev,gap=v.noMkt||!E.known,P=D.pe,pn=P.length,p1=x=>x.toFixed(1),now=E.now,use=E.usual,lo8=p1(E.lo),hi8=p1(E.hi),yr=(dt(D.as_of)-dt(E.since))/31556952e3,Y=Math.floor(yr),long=yr-Y<.35?`just over ${num(Y)} years`:yr-Y>.75?`almost ${num(Y+1)} years`:`about ${num(Y)} and a half years`;
   put('peShort',gap?`Today ${NA}; usual ${p1(use)}.`:`${p1(now)} times; usual ${p1(use)}.`);
   put('peSay',gap?'Today\u2019s figure needs the index\u2019s close, which is missing.':`The ${MKT} costs <b>${f1('pe',p1(now))} times</b> its yearly profit; the usual figure is ${p1(use)}. It was ${(q=>q<1?'almost never lower':q>99?'almost always lower':'lower')(Math.round(E.lower_on_pct_of_days))} than ${v.late?'this':'now'}${(q=>q<1||q>99?'':` on ${q}% of days`)(Math.round(E.lower_on_pct_of_days))} since October 2021. The index began then, so nothing earlier can be compared: this covers ${long}. ${p1(now)===p1(use)?'Usual is not the same as cheap or dear.':now<use?'Below usual is not the same as cheap.':'Above usual is not the same as dear.'}`);

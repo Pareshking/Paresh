@@ -169,7 +169,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     from src.engine.systems import membership_for
     from src.loaders import benchmark_indices, benchmark_store, former_members, other_prices, price_limits
     from src.loaders.nse_classification import fetch_sector_map
-    from src.ui.indices_data import frames
+    from src.newlook.lib import everybody
 
     read = systems.all_of(site, *(systems.FIRST if first else ()))
     lists = {k: y for k, y in read.items() if y is not None}
@@ -177,10 +177,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     day = tm.as_of
     for k in [k for k, y in lists.items() if y.as_of != day]:       # not compared across days: the page says the list is not here
         logger.warning("New look: the %s list has prices to %s, the page to %s; it is left out.", k, bf.iso(lists.pop(k).as_of), bf.iso(day))
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    index = held.until(day)
+    index = everybody.indices(day)
     market = index.close[MARKET].dropna()
     broad = mf.the_500(benchmark_store.read()["nifty500"].dropna()[:day], index.close["nifty_500"].dropna() if "nifty_500" in index.close else market[:0])      # empty without the file
     history, h500 = membership_for(tm.system) or {}, index_history("nifty_500") or {}
@@ -260,7 +257,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)
     gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if m500 is not None and len(broad) else None
     pe = index.pe[MARKET].dropna()
-    priced = pe.index[-1] == day
+    priced = len(pe) > 0 and pe.index[-1] == day
     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
     lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
                                   fetch_sector_map()) if history else ([], pd.DataFrame())
@@ -278,7 +275,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
         "above200": mf.usual(b_tm.get("above_200", pd.Series(dtype=float))), "lows": mf.usual(b_tm.get("hl252_lows", pd.Series(dtype=float)), 0),
         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
-        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)},
+        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)} if len(pe) else None,
         "fear": fear.figures(other_prices.series("vix", day), benchmark_store.read()["nifty50"], day), "slice": slices.figures(bf.last_close(wide, day).get(slices.COMPANY), day),
         "ways12": three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},

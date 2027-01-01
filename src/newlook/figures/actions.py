@@ -205,8 +205,7 @@ def everyone(y: System, full) -> list[list]:
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
     from src.loaders import price_limits
-    from src.newlook.lib import systems
-    from src.ui.indices_data import frames
+    from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
     tm = read["total_market"]
@@ -215,10 +214,7 @@ def make(site: Any) -> dict:
         raise ValueError("no list could be read")
     lead = tm or there[0]
     day = lead.as_of
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    closes = held.until(day).close
+    closes = everybody.indices(day).close
     lists: dict[str, dict | None] = {}
     limits = price_limits.AtLimit(day)
     for k, y in read.items():

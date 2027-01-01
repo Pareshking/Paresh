@@ -481,3 +481,29 @@ def test_portfolio_names_the_live_days_it_can_compare():
     assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
     fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
     assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
+
+
+# ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────
+
+def test_the_closes_of_the_indices_our_lists_stand_beside_come_from_their_own_files(monkeypatch, log):
+    """nse_indices_history.parquet missing: 18 days of closes were left, and the Dashboard, Actions and Portfolio stopped."""
+    from src.engine.indices_page import Frames
+    from src.loaders import benchmark_indices, benchmark_store, total_market
+    from src.ui import indices_data
+    days = pd.bdate_range("2021-10-14", DAY)
+    line = lambda k: pd.Series(range(1, len(days) + 1), index=days, dtype=float) * k  # noqa: E731
+    whole = pd.DataFrame({"nifty_total_market": line(1), "nifty_microcap_250": line(2), "nifty_100": line(3)})
+    a_frame = lambda c: Frames(c, c / 100, c / 100, c / 100)  # noqa: E731
+    monkeypatch.setattr(benchmark_indices, "series", lambda k, *a, **b: {"nifty_total_market": line(1), "microcap250": line(2)}.get(k, pd.Series(dtype=float)))
+    monkeypatch.setattr(total_market, "total_market", lambda: line(1))
+    monkeypatch.setattr(benchmark_store, "read", lambda *a, **k: pd.DataFrame())
+    of = lambda c: (monkeypatch.setattr(indices_data, "frames", lambda: None if c is None else a_frame(c)), everybody.indices(DAY))[1]  # noqa: E731
+    got = of(whole)
+    assert got.close.equals(whole) and len(got.pe) == len(days) and not log                     # whole files: as they are
+    got = of(whole[-18:])
+    assert got.close["nifty_total_market"].equals(line(1)) and got.close["nifty_100"].count() == 18 and len(log) == 1
+    assert not len(got.pe)                                                                      # what is usual is not counted on 18 days
+    got = of(whole[:-18])
+    assert got.close["nifty_microcap_250"].equals(line(2)) and got.close["nifty_100"].last_valid_index() == days[-19] and len(got.pe) == len(days) - 18
+    got = of(None)
+    assert got.close["nifty_total_market"].equals(line(1)) and "nifty_100" not in got.close

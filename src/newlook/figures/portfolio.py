@@ -255,16 +255,12 @@ def make(site: Any) -> dict:
     from src.engine.track_record import RECORD_CONFIG
     from src.loaders import former_members, founders, price_limits
     from src.loaders.nse_classification import fetch_sector_map
-    from src.newlook.lib import systems
-    from src.ui.indices_data import frames
+    from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
     tm = read["total_market"]
     day = tm.as_of
-    held_ = frames()
-    if held_ is None:
-        raise ValueError("the index closes could not be read")
-    index = held_.until(day)
+    index = everybody.indices(day)
     market = index.close[MARKET].dropna()
     mom, n500 = (index.close[k].dropna() if k in index.close else pd.Series(dtype=float) for k in ("nifty500_momentum_50", "nifty_500"))
     history = membership_for(tm.system)
@@ -334,7 +330,8 @@ def make(site: Any) -> dict:
 
     # beside others
     ends = {k: index.close[k].dropna() for _, k in OTHERS if k in index.close}
-    mix = pr.size_mix(pr.books_since(ex, start), {k: index.close[v].dropna() for k, v in SIZE_INDEX.items() if v in index.close}, day, start=start) if market.index[-1] == day else None
+    mix = pr.size_mix(pr.books_since(ex, start), {k: index.close[v].dropna() for k, v in SIZE_INDEX.items() if v in index.close}, day, start=start) if market.index[-1] == day and \
+        all(v in index.close and grown(index.close[v].dropna(), start, day) is not None for v in SIZE_INDEX.values()) else None          # a part without its index would be left out of it
     moved = bf.average_share(prices, pool(start), start, day)
     out["others"] = sorted((r for r in ([n, number(grown(ends[k], start, day)), "m" if k == MARKET else "i"] for n, k in OTHERS if k in ends) if r[1] is not None), key=lambda r: -r[1]) + [
         ["A mix of indices in the list\u2019s own sizes", number(mix), "i"], ["The average share of the 750", number(moved.mean()), "i"], ["The list", number(own), "y"]]
