@@ -4,7 +4,7 @@ One strategy (`TRACK_RECORD_CONFIG`), three universes. What differs (who may be 
 `src/engine/systems.py` and nowhere else. Update this file with every PR that changes a system. The history and measurements are in
 [`archive/THREE_SYSTEMS_2026-12-24.md`](archive/THREE_SYSTEMS_2026-12-24.md) (search it).
 
-_Last updated: 24 Dec 2026 (S312)_
+_Last updated: 1 Jan 2027 (S330)_
 
 ## The systems
 
@@ -34,6 +34,8 @@ Configuration → System, held in the session (`cfg_system`) and in the address 
 
 ## Lists, prices, nightly tables
 
+- The 750's and the Nifty 1000's lists are NSE's files with its due notices applied, so a signal night ranks the list the book is made on, whenever NSE
+  changes the file (S309, S330; [`MEMBERSHIP_FROM_NOTICES.md`](MEMBERSHIP_FROM_NOTICES.md)).
 - A list is in force from the session it was built on, the close that signals the next book. `scripts/build_extra_universe.py` builds the `nano` list in
   the daily sync from NSE's market-cap file; a failed or short Nifty 1000 download keeps the committed list.
 - Prices: Screener first, NSE for gaps, for every system; what is gated and what is best effort is in `docs/PRICE_PIPELINE.md`.
