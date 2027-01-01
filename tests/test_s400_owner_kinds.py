@@ -1,0 +1,123 @@
+"""S400: what kind of owner a company has, by its own filing (scripts/build_owner_kinds.py), and how the stock page says it. Companies and people here
+do not exist. The rules: docs/archive/S359_COMPANIES/rules.md, O10 to O17, each with its opposite."""
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+from scripts import build_owner_kinds as b
+from src.loaders import owner_kinds
+from tests.test_s359_words import LAST, NOW, holds, words
+
+LISTED = {b.plain(n): n for n in ("Alpha Industries Limited", "Bharat Power Corporation Limited", "Velvet Mills Limited")}
+TABLE = {"person": "IndividualsOrHUF", "state": "CentralGovernmentOrStateGovernments", "india": "OthersIndianShareholders", "abroad": "OtherForeignShareholders"}
+
+
+def filing(*who, company="Velvet Mills Limited", psu=False, behind=(), total=None) -> list[tuple]:
+    """who: (table, name, % held[, the file's own word for it]); behind: (person, holder, from India)."""
+    out = [("NameOfTheCompany", "", "", "", company), ("WhetherTheListedEntityIsPublicSectorUndertaking", "", "", "", str(psu).lower())]
+    for i, (table, name, part, *kind) in enumerate(who):
+        at = f"{TABLE[table]}_Context{15 + i}"
+        out += [("NameOfTheShareholder", "", "", at, name), ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", at, str(part / 100))]
+        if kind:
+            out.append((f"CategoryOfOther{'Foreign' if table == 'abroad' else 'Indian'}Shareholders", "", "", at, kind[0]))
+    for i, (person, holder, indian) in enumerate(behind):
+        at = f"DetailsOfSBO{15 + i}"
+        out += [("NameOfSignificantBeneficialOwners", "", "", at, person), ("NameOfRegisteredOwner", "", "", at, holder), ("NationalityOfSignificantBeneficialOwners", "", "", at, "India" if indian else "Any other")]
+    all_ = sum(x[2] for x in who) if total is None else total
+    return [*out, ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", "ShareholdingOfPromoterAndPromoterGroupMember", str(all_ / 100))]
+
+
+def kind(*who, changed=frozenset(), **k) -> tuple[str, str]:
+    r = b.kind_of(b.read(filing(*who, **k)), LISTED, changed)
+    return r["kind"], r["name"] or r["through"]
+
+
+BODY, TRUST = "Bodies Corporate", "Trusts"
+ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15), ("person", "Arun Mathew", 15)
+
+
+@pytest.mark.parametrize(("who", "k", "is_"), [
+    ((("state", "PRESIDENT OF INDIA", 51),), {"psu": True}, ("government", "India")),
+    ((("state", "Governor of Tamil Nadu", 35), ("india", "Tamilnadu Investment Corporation Limited", 5, BODY)), {}, ("government", "Tamil Nadu")),
+    ((("india", "BHARAT POWER CORPORATION LIMITED", 55, BODY),), {"psu": True}, ("government", "Bharat Power Corporation")),       # the file says it is a public sector company
+    ((("india", "BHARAT POWER CORPORATION LIMITED", 55, BODY),), {}, ("parent", "Bharat Power Corporation")),                       # and here it does not
+    ((("abroad", "WIDGETS PLC", 50, BODY), ("abroad", "Widgets Overseas BV", 12, BODY)), {}, ("parent", "Widgets")),
+    ((("abroad", "VELVET MILLS AG", 75, BODY),), {}, ("parent", "Velvet Mills AG")),                                                        # else it would read like the company itself
+    ((("india", "Zeta Sons Private Limited", 72, BODY),), {}, ("parent", "Zeta Sons")),
+    ((("india", "Zeta Sons Private Limited", 50, BODY), ONE), {}, ("persons", "")),                                                  # people stand beside it: theirs
+    ((("india", "Zeta Sons Private Limited", 50, BODY),), {"behind": [("Ravi Velu", "ZETA SONS PVT. LTD.", True), ("Meena Velu", "Zeta Sons Private Limited", True)]}, ("family", "")),
+    ((("abroad", "Zeta Holdings Ltd", 50, BODY),), {"behind": [("John Doe", "Zeta Holdings Ltd", False)]}, ("parent", "Zeta Holdings")),     # somebody abroad heads a parent abroad
+    ((("abroad", "Zeta Holdings Ltd", 50, BODY),), {"behind": [("Ravi Velu", "Zeta Holdings Ltd", True)]}, ("person", "")),
+    ((("india", "Alpha Industries Limited", 57, BODY), ("person", "Ravi Velu", 2)), {}, ("parent", "Alpha Industries")),            # listed: by its name, whoever owns it
+    ((("india", "PSV FAMILY TRUST", 30, TRUST), ("person", "Ravi Velu", 4)), {}, ("family", "")),
+    ((("india", "Zeta Foundation Trust", 30, TRUST),), {}, ("trust", "Zeta Foundation Trust")),
+    ((ONE, TWO), {}, ("family", "")), ((ONE, TWO), {"company": "Velu Mills Limited"}, ("family", "founding")),
+    ((ONE, TWO), {"company": "Velu Mills Limited", "changed": {"velu mills"}}, ("family", "")),                                       # it had another name before: whose, no file says
+    ((ONE, OTHER), {}, ("persons", "")), ((ONE,), {}, ("person", "")),
+    ((("person", "Jasbir Singh", 20), ("person", "Daljit Singh", 18)), {}, ("persons", "")),                                          # a name of millions is no family
+    ((("abroad", "Two Seas Limited", 39, BODY), ONE, TWO), {}, ("unknown", "")),                                                      # two kinds, neither with most of it
+    ((("india", "Oil One Limited", 12.5, BODY), ("india", "Gas Two Limited", 12.5, BODY), ("india", "Coal Three Limited", 12.5, BODY)), {}, ("unknown", "")),
+    ((), {}, ("none", "")),
+])
+def test_the_filing_says_what_kind_the_owner_is(who, k, is_):
+    assert kind(*who, **k) == is_
+
+
+@pytest.mark.parametrize(("name", "own", "is_"), [
+    ("TATA SONS PRIVATE LIMITED", "", "Tata Sons"), ("John Cockerill SA (formerly Cockerill Maintenance SA)", "X", "John Cockerill"), ("SRI ABC MEDICAL CARE (INDIA) PVT. LTD.", "", "Sri ABC Medical Care (India)"),
+    ("Siemens Aktiengesellschaft", "Siemens Limited", "Siemens AG"), ("Sagility B.V.", "Sagility Limited", "Sagility B.V."), ("UNILEVER PLC", "Hindustan Unilever Limited", "Unilever"), ("velvet mills ltd", "", "Velvet Mills")])
+def test_a_name_reads_as_on_a_page(name, own, is_):
+    assert b.tidy(name, LISTED, own) == is_
+
+
+def test_no_private_name_and_no_lead_to_one_is_kept():
+    r = b.row("AAA", "2026-09-30", "2026-10-14 10:00", filing(ONE, TWO), LISTED, set())
+    assert set(r) == set(owner_kinds.COLUMNS) and not any(w in str(r).lower() for w in ("velu", "ravi", "meena"))
+
+
+# ── the words ─────────────────────────────────────────────────────────────────
+
+def whose(kind, name="", through="", part=50.0, all_=50.0) -> dict:
+    return {"kind": kind, "name": name, "through": through, "part": part, "all": all_}
+
+
+@pytest.mark.parametrize(("w", "founders", "head", "label"), [
+    (whose("government", "India"), 51.0, "The Government of India holds 51 of 100 shares, as a year ago.", "Government"),
+    (whose("government", "India", "Oil & Gas"), 51.0, "The Government of India, through Oil &amp; Gas, holds 51 of 100 shares", "Government"),
+    (whose("government"), 51.0, "The Government holds 51", "Government"),
+    (whose("parent", "Unilever"), 62.0, "Its parent company, Unilever, holds 62 of 100 shares", "Parent company"),
+    (whose("parent", "Unilever", part=40.0), 62.0, "Its parent company, Unilever, and others of its group hold 62 of 100 shares", "Parent company"),
+    (whose("parent", "Zeta Sons"), 43.0, "Its main owner, Zeta Sons, holds 43 of 100 shares", "Main owner"),
+    (whose("parent", "Zeta Sons", part=30.0), 43.0, "Its main owner, Zeta Sons, and others of its group hold 43", "Main owners"),
+    (whose("family"), 43.0, "The family that controls it holds 43", "The family"), (whose("family", "founding"), 43.0, "The founding family holds 43", "Founding family"),
+    (whose("persons", "founders"), 43.0, "Its founders hold 43", "Founders"), (whose("persons"), 43.0, "The persons who control it hold 43", "Main owners"),
+    (whose("person"), 43.0, "The person who controls it holds 43", "Main owner"), (whose("trust", "Zeta Trust"), 43.0, "A trust, Zeta Trust, holds 43", "Main owner"),
+    (whose("unknown"), 43.0, "The main owners hold 43", "Main owners"), (None, 43.0, "The main owners hold 43", "Main owners"),
+    (whose("parent", "Zeta Sons"), 4.0, "The owners it names in its filings hold 4 of 100", "Main owners"),
+])
+def test_the_page_names_the_kind_and_else_the_main_owners(w, founders, head, label):
+    got = words(holds(LAST, founders=founders), holds(NOW, founders=founders), whose=w)
+    assert got["h11"].startswith(head) and got["owners"] == label
+
+
+def test_a_public_sector_bank_keeps_its_owner_without_a_filing():
+    assert words(holds(LAST), holds(NOW), state=True)["h11"].startswith("The Government holds 50") and words(holds(LAST), holds(NOW), state=True, whose=whose("government", "India"))["h11"].startswith("The Government of India holds 50")
+
+
+# ── the file ──────────────────────────────────────────────────────────────────
+
+def test_the_file_goes_there_and_back_and_an_old_count_says_nothing(tmp_path):
+    out = tmp_path / "kinds.csv"
+    rows = [b.row(s, day, "2026-10-14", filing(("india", "Zeta Sons Private Limited", 72, BODY)), LISTED, set()) for s, day in (("AAA", "2026-09-30"), ("NA", "2025-06-30"))]
+    b.write(rows, out)
+    b.write([b.row("AAA", "2026-12-31", "2027-01-14", filing(ONE, TWO), LISTED, set())], out)
+    got = owner_kinds.rows(out).set_index("ticker")
+    assert got.loc["AAA", "kind"] == "family" and got.loc["NA", "name"] == "Zeta Sons"
+    assert set(owner_kinds.read(out, pd.Timestamp("2027-01-20"))) == {"AAA"} and not owner_kinds.read(tmp_path / "none.csv", pd.Timestamp("2027-01-20"))
+
+
+def test_only_what_says_something_new_is_opened():
+    held = pd.DataFrame([{"ticker": s, "all": a, "day": d} for s, a, d in (("SAME", 50.0, "2026-09-30"), ("SOLD", 50.0, "2026-09-30"), ("OLD", 50.0, "2025-12-31"), ("LATER", 50.0, "2027-01-05"))])
+    filed = [{"symbol": s, "date": "31-DEC-2026", "broadcastDate": "14-JAN-2027 10:00:00", "xbrl": f"https://n/{s}.xml", "pr_and_prgrp": p} for s, p in (("SAME", "50.04"), ("SOLD", "41"), ("OLD", "50"), ("LATER", "30"), ("NEW", "60"), ("NOT_OURS", "60"))]
+    assert [r["symbol"] for r in b.due(filed, held, ["SAME", "SOLD", "OLD", "LATER", "NEW"], pd.Timestamp("2027-01-15"))] == ["NEW", "SOLD", "OLD"]

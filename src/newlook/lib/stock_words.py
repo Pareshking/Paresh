@@ -731,15 +731,30 @@ def _size(v: float, was: float) -> tuple[str, str]:
     return ("as large a part as", "as large a one") if abs(v - was) < 1 else ("a larger part than", "a larger one") if v > was else ("a smaller part than", "a smaller one")
 
 
-# Those the company files as "promoters". Founders in many a company; in others the parent (ABB), a fund (Sagility) or the State, and no file here
-# says which. Until one does, a word that is true of them all (the user decides: docs/archive/S359_COMPANIES/rules.md, O1).
+# Those the company files as "promoters". What they are, a family, a parent company or the State, its own filing says (loaders/owner_kinds.py, S400;
+# docs/archive/S359_COMPANIES/rules.md, O1 and O10 to O17). Where it does not, a word that is true of them all.
 OWNERS = "main owners"
 SMALL = 10              # under so many of 100 they are no main owners: Axis Bank's, Zee's
+HALF = 50               # a company with so many of 100, its group's counted in, is the parent; with fewer, the main owner
+ALONE = .95             # it holds so much of its group's part itself: the group is not worth a word
+PEOPLE = {"founders": ("Its founders", False, "Founders"), "founding": ("The founding family", True, "Founding family"), "family": ("The family that controls it", True, "The family"),
+          "persons": ("The persons who control it", False, "Main owners"), "person": ("The person who controls it", True, "Main owner")}
 
 
-def _main(f: SimpleNamespace, part: float) -> tuple[str, bool]:
-    """(who, whether it is one): the owner of a public sector bank is known, it is the State."""
-    return ("The Government", True) if f.state else (f"The {OWNERS}" if part >= SMALL else "The owners it names in its filings", False)
+def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
+    """(who, whether it is one, the picture's word): as the filing names them. The owner of a public sector bank is known without it, it is the State."""
+    o = getattr(f, "whose", None) or {}
+    kind, name = o.get("kind"), escape(o.get("name") or "", quote=False)
+    if kind == "government" or f.state:
+        through = escape(o.get("through") or "", quote=False) if kind == "government" else ""
+        return "The Government" + (f" of {name}" if kind == "government" and name else "") + (f", through {through}," if through else ""), True, "Government"
+    if part < SMALL:
+        return "The owners it names in its filings", False, cap(OWNERS)
+    if kind in ("parent", "trust") and name:
+        what = "A trust" if kind == "trust" else "Its parent company" if part >= HALF else "Its main owner"
+        alone = (o.get("part") or 0) >= ALONE * (o.get("all") or 100)
+        return f"{what}, {name}," + ("" if alone else " and others of its group"), alone, "Parent company" if part >= HALF and kind == "parent" else cap(OWNERS).removesuffix("s" if alone else "")
+    return PEOPLE.get(name if name in PEOPLE else kind, (f"The {OWNERS}", False, cap(OWNERS)))
 
 
 def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - with founders and without, with the number of shares and without
@@ -753,9 +768,8 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
     p0, fo0, in0 = x["was"]["of"][:3] if x["was"] else (None, None, None)
     ago = "a year ago" if x["year"] else f"in {month(x['was']['on'])}" if x["was"] else None
     say, many = [], f.many
-    w["owners"] = "Government" if f.state else cap(OWNERS)
+    who, one, w["owners"] = _main(f, p1 or 0)
     if p1:
-        who, one = _main(f, p1)
         who += " holds" if one else " hold"
         head = f"{who} {_of100(p1, p0)} of 100 shares"
         if p0 is None:
