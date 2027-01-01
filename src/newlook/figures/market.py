@@ -19,7 +19,7 @@ from src.newlook.lib import beside_shares
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import index_past as ip
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import earned, names, past_prices, profits, systems, version
+from src.newlook.lib import earned, names, past_prices, profits, signs, systems, version
 from src.newlook.lib import share_past as sp
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
@@ -31,7 +31,8 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
-         "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv")
+         "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
+         "qualified_now.json")
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -177,7 +178,7 @@ def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
     if t.empty or (day.to_period("M") - t.index[-1]).n > 2 or not set(codes) <= set(t):
         return None
     rows = [(n, t[k].dropna()) for n, k in SIZES]
-    return {"rows": [[n, number((s > 0).mean() * 100), len(s), str(s.index[0].year)] for n, s in rows], "to": str(t.index[-1]),
+    return {"rows": [[n, number((s > 0).mean() * 100, 4), len(s), str(s.index[0].year)] for n, s in rows], "to": str(t.index[-1]),
             "new": number(t["new_of_100"].median(), 0) if "new_of_100" in t else None} if all(len(s) for _, s in rows) else None
 
 
@@ -226,6 +227,19 @@ def strongest(health: pd.DataFrame, prices: pd.DataFrame, h500: dict, broad: pd.
             "before": {k: number(deep[k].iloc[len(m) - 1]) for k in deep}, "table": {n: {k: grow(x, n) for k, x in whole.items()} for n in (12, 3, 1)},
             "pairs": {k: {"now": number(v.iloc[-1]), "usual": number(v.median()), "lo": number(v.quantile(.1)), "hi": number(v.quantile(.9))} for k, v in ((k, v.dropna()) for k, v in pairs.items())},
             "fifty": mf.strong_lately(health)}
+
+
+def month_by_month(record: pd.DataFrame | None, prices: pd.DataFrame, members: pd.DataFrame, day: pd.Timestamp) -> dict | None:
+    """The strongest fifth of the 750 less the average of all, by month (market_figures.strongest_fifth); the month the file does not hold yet is
+    counted here as the file counts one, on the members of the last month's end."""
+    from src.engine.system_momentum import month_so_far
+    before = members.index[members.index < day.to_period("M").start_time]
+    so_far = None
+    if record is not None and len(before) and str(day.to_period("M")) not in set(record["month"]):
+        a = before[-1]
+        recent = past_prices.one_block(prices[a - pd.DateOffset(months=15):day].dropna(axis=1, how="all"))
+        so_far = month_so_far(recent, list(members.columns[members.loc[a]]), day)
+    return mf.strongest_fifth(record, so_far, day)
 
 
 def by_size_and_year(prices: pd.DataFrame, masks: dict[str, pd.DataFrame], closes: pd.DataFrame, broad: pd.Series) -> dict:
@@ -394,6 +408,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("New look, Market: the values of the companies could not be read (%s).", type(exc).__name__)
         out["sizes"].update(ten=None, ten_small=None)
+        caps = pd.Series(dtype=float)
     out["by_year"] = by_size_and_year(px, masks, closes, broad) if reach is not None else {"rows": [], "pairs": []}
     waits = {n: ip.waits(s, days=0) for n, k in (("Nifty 100", "nifty_100"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250")) for s in [until(closes.get(k), day)["2016-04-01":]]}
     volume, codes = tm.volume, {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}
@@ -419,6 +434,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     nsdl, dii = (_read(n) for n in ("nsdl_fpi_daily.csv", "nse_dii.csv"))
     fl = foreign(nsdl, dii, sessions, str((record.to_period("M") + 1) if record is not None else "2024-10"))
     twenty = fl.pop("of") if fl else None
+    if fl:
+        fl["of_value"] = mf.of_the_value(caps, list(today.index[today]), fl)
     out["flow"] = fl
 
     # what changed
@@ -439,6 +456,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None
     if out["strong"]:
         out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)
+    out["fifth"] = month_by_month(_read("momentum_health_750.csv"), px, masks[MARKET], day)
+    out["signs"] = signs.seven(broad, b_500, nsdl, health, signs.passing(px, histories[BROAD], day), sessions, day)
+    out["gaps"] = mf.without_a_close(tm.ranking)
     out["weather"] = mf.strong_by_weather(health, broad) if health is not None else None
     out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
     out["shut"] = shut(day)
