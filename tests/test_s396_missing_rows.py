@@ -3,14 +3,18 @@ shares, prices and flows are made up here; whether a part is drawn is looked at 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace as NS
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from src.engine.exit_watch import Rules
+from src.newlook.figures import screener, watchlist
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import signs
 
@@ -174,3 +178,94 @@ def test_market_shows_what_it_counts():
     assert html.count("The sign</th>") == 1 and "not four votes" in js and "better months" not in js.lower()      # one table; the statistician's ruling: one reading, not four
     from src.newlook.figures import market
     assert {"qualified_now.json", "momentum_health_750.csv"} <= set(market.FILES)
+
+
+# ── the small ones: marks of old or missing closes, places among those that pass, how the indices are counted ─────────────────────────
+
+WORDS = "const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=[],NB='\\u00a0';"
+
+
+def theme(*names: str) -> str:
+    """Lines of theme.js by the name each begins with."""
+    js = (ROOT / "static" / "newlook" / "theme.js").read_text(encoding="utf-8")
+    return "\n".join(re.search(rf"^const {re.escape(n)}=.*$", js, re.M)[0] for n in names)
+
+
+def test_a_share_with_old_or_missing_closes_is_marked():
+    assert screener.old_prices(None, 0.0) == [] and screener.old_prices(None, np.nan) == [] and screener.old_prices(None, 10.0) == []
+    assert screener.old_prices("2026-12-30", 29.0) == ["last close 2026-12-30", "many closes are missing"]
+
+
+@needs_node
+def test_each_new_mark_has_its_sentence_its_line_and_stays_without_profits():
+    js = script("screener")
+    marks = screener.old_prices("2026-12-30", 29.0)
+    said = run(WORDS + theme("dt", "day", "longDay", "NUM") + "const M={asof:'2026-12-31'};" + part(js, "const markSay=", "/* how often it closed") + f"console.log(JSON.stringify({json.dumps(marks)}.map(markSay)))")
+    assert [s.replace("\u00a0", " ") for s in said] == [
+        "It has no close of 31 December. Its last one is of 30 Dec 2026: its price, its place and every change here are of that day.",
+        "More than one close in ten of the last 12 months is missing: its changes, its averages and its place rest on fewer prices."]
+    for m in marks:
+        assert any(re.search(x, m) for x in re.findall(r"\[/([^/]+)/,'(?:No close|More than one close)", js)), m              # a bar in "How many shares carry a flag"
+        assert re.search(re.search(r"b\.marks\.filter\(m=>/(.+?)/\.test", js)[1], m), m                                     # kept on an evening without the results
+    assert "put('ages2'" in js and 'data-t="ages2"' in (PAGES / "screener" / "page.html").read_text(encoding="utf-8")
+
+
+@needs_node
+def test_the_buttons_to_new_highs_and_lows_count_right():
+    of = run("const nk=String;" + part(script("screener"), "const freshBtns=", "function folds1") + "console.log(JSON.stringify([[0,0],[1,0],[0,1],[128,147]].map(a=>freshBtns(...a).replace(/<[^>]+>/g,'|'))))")
+    assert of == ["", "||The one new high in the table||", "||The one new low in the table||", "||The 128 new highs in the table||The 147 new lows||"]
+
+
+def _list(**x):
+    """A paper list with only what the Screener asks of it."""
+    return NS(**{"book": pd.DataFrame(), "emptied": None, "system": "750", "rules": Rules()} | x)
+
+
+def test_a_list_that_sold_everything_is_read_and_holds_none():
+    sold = screener.book_of(_list(emptied={"day": "2008-10-31", "sold": 3}))
+    assert sold is not None and not len(sold) and set(sold["Symbol"]) == set() and dict(zip(sold["Symbol"], sold["Entry Date"])) == {}
+    assert screener.book_of(_list()) is None                                                    # no shares and no sale: it could not be read
+    held = pd.DataFrame({"Symbol": ["A"], "Entry Date": [pd.Timestamp("2026-12-01")]})
+    assert screener.book_of(_list(book=held)) is held
+
+
+@needs_node
+def test_none_less_dear_is_said_as_none():
+    js = script("market")
+    said = re.search(r"\$\{S3\.less_pct[^}]*\} in 100", js)[0]
+    assert run(f"console.log(JSON.stringify([0,7].map(v=>{{const S3={{less_pct:v}};return`{said}`}})))") == ["none in 100", "7 in 100"]
+
+
+def _ranking():
+    """Five shares: B is under its 50-day average and held, C is too far below its high, E has no close of the day."""
+    return pd.DataFrame({"Symbol": list("ABCDE"), "Rank": [1, 2, 3, 4, 5], "Above 50 EMA": [True, False, True, True, True], "Near 52W High": [True, True, False, True, True],
+                         "Above 200 EMA": [True] * 5, "Data Gap": ["", "", "", "", "⏸"]})
+
+
+def test_the_watchlist_has_the_place_among_those_that_pass():
+    y = _list(ranking=_ranking(), book=pd.DataFrame({"Symbol": ["B"]}), rules=Rules(exit_ema=200))
+    assert watchlist.among_passing(y) == {"A": 1, "B": 2, "D": 3}                               # a held share keeps its place until the line that sells it
+    assert watchlist.among_passing(_list(ranking=_ranking(), emptied={"day": "x"})) == {"A": 1, "D": 2}
+
+
+@needs_node
+def test_the_watchlist_says_the_place_or_what_fails():
+    js = script("watchlist")
+    code = theme("NUM", "ord", "and") + "const D={rules:{below_high:20}};" + part(js, "const passing=", "/* above or below an average")
+    got = run(code + "console.log(JSON.stringify([[{among:85,close:9,e50:8},5],[{among:0,close:7,e50:8},26],[{among:0,close:9,e50:8},20],[{among:0,close:9,e50:8},1]].map(a=>passing(...a).join(' '))))")
+    assert got == ["85th; the rule buys only shares within 20% of their high and above their 50-day average", "No place: it stands more than 20% below its high and below its 50-day average",
+                   "No place: it stands more than 20% below its high", "No place: it is too young to have a one-year high"]
+    assert "['Among those that pass',...passing(z,dn)]" in js
+
+
+def test_the_file_has_the_places_among_those_that_passed_before(monkeypatch):
+    from src.ui.views import ranking_view
+    days = pd.bdate_range(end="2026-12-31", periods=420)
+    px = pd.DataFrame(100 * np.exp(np.cumsum(np.random.default_rng(5).normal(.0006, .02, (420, 30)), axis=0)), index=days, columns=[f"S{i:02d}" for i in range(30)])
+    px.loc[px.index[:-70], "S29"] = np.nan                                                      # listed 70 days ago: no place before
+    ranking = pd.DataFrame({"Symbol": px.columns, "Rank": range(1, 31)})
+    got, before = screener.passed_before(NS(prices=px, ranking=ranking)), ranking_view.qualified_trail(px, ranking)
+    assert sum(v is not None for r in got.values() for v in r) > 20
+    for s in px.columns:
+        assert got.get(s, [None] * 4) == [before[f"{m}m"].get(s) for m in (1, 2, 3, 6)], s
+    assert "Place of those that passed ${t} ago" in script("screener") and "r.ago[L.k]?.[2+i]" in script("screener")
