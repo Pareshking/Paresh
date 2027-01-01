@@ -89,7 +89,7 @@ def test_a_usual_week_is_the_same_on_screener_and_guide(monkeypatch):
 
     from src.engine import rank_history
     from src.newlook.lib import guide_counts, usual_counts
-    days, codes = pd.bdate_range("2021-09-01", "2023-06-30"), [f"S{i}" for i in range(60)]
+    days, codes = pd.bdate_range("2021-09-01", "2023-06-30"), [f"S{i}" for i in range(750)]
     x = pd.DataFrame(100.0, index=days, columns=codes)
     ends, weeks = guide_counts.days_of(days)
     at, wild = {d: i for i, d in enumerate(days)}, {days[i] for d in ends[1] for i in range(days.get_loc(d) + 1, min(days.get_loc(d) + 6, len(days)))}
@@ -98,10 +98,22 @@ def test_a_usual_week_is_the_same_on_screener_and_guide(monkeypatch):
         out = []
         for d in asked:
             turn = sum(1 for e in days[:at[d] + 1] if e in wild)            # the order turns only in the week after a month's end
-            score = np.roll(np.arange(60.0), turn)
+            score = np.roll(np.arange(750.0), turn)
             out.append(pd.DataFrame({"date": d, "symbol": codes, "score": score, "in_index": True, "qualifies": True, "pct_of_high": 1.0}))
         return pd.concat(out)
     monkeypatch.setattr(rank_history, "snapshots", snapshots)
     monkeypatch.setattr(usual_counts, "_new_ones", lambda *_: ([0], [0]))
     guide = guide_counts.place_moves(snapshots(x, weeks), weeks)["others"]
     assert usual_counts.count(x, {})["week"] == round(guide) < 5
+
+
+# ── Guide ─────────────────────────────────────────────────────────────────────
+
+def test_a_close_a_paisa_from_its_average_stands_level_with_it():
+    """"ITC at \u20b9297.25: 0.0% over its 200-day average", beside a picture with the average at \u20b9297.26."""
+    js = script("guide")
+    a = js.index("the ink line is the close.")
+    piece = "const nm='ITC',un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
+    got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
+    assert [g.split(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
+                                                   "1.2% over its 200-day average, 3.0% below its high.", "1.2% under its 200-day average, 3.0% below its high."]
