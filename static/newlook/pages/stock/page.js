@@ -392,7 +392,7 @@ function owners(){
       o.forEach((r,i)=>{let a=0;const X=cx(i);K.forEach(k=>{const v=r[k[0]]||0;s+=rc(X-bw/2,y(a+v)+1,bw,Math.max(0,y(a)-y(a+v)-2),CL[k[0]]);if(i===N-1)lab.push([y(a+v/2),k[1],v]);a+=v});pts.push([X,(top+bot)/2]);if(!ph||i%2===(N-1)%2)s+=T(Math.max(X,14),h-23,r[0].slice(0,3),i===N-1?'n':'','middle');if(r[0].startsWith('Mar')||(!i&&!(o[1]&&o[1][0].startsWith('Mar'))))s+=T(Math.max(X,18),h-5,r[0].slice(4),'n','middle')});
       if(U100)s+=T(cx(N-1),y(100)-9,'100','','middle');else s+=(N>1?T(Math.max(cx(0),ph?22:26),y(o[0][1])-9,n0(o[0][1],big?0:2),'','middle'):'');
       for(let q=0;q<30;q++)for(let i=1;i<lab.length;i++){const d=lab[i-1][0]-lab[i][0];if(d<44){lab[i-1][0]+=(44-d)/2;lab[i][0]-=(44-d)/2}}
-      const ov=Math.max(0,...lab.map(l=>l[0]+14-bot)),xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach((l,i)=>{l[0]=Math.max(l[0]-ov,18+44*(lab.length-1-i))/* three small parts over a large one: the top word stays in the picture */});lab.forEach(l=>{s+=T(xl,l[0]-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]+(ph?16:20),P2(l[2])+(U100?' of 100':' crore'),ph?'v':'bg')});
+      const ov=Math.max(0,...lab.map(l=>l[0]+(ph?22:26)-bot))/* the second line of the lowest name stays over the base line */,xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach((l,i)=>{l[0]=Math.max(l[0]-ov,18+44*(lab.length-1-i))/* three small parts over a large one: the top word stays in the picture */});lab.forEach(l=>{s+=T(xl,l[0]-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]+(ph?16:20),P2(l[2])+(U100?' of 100':' crore'),ph?'v':'bg')});
       /* all shares, over the last column; to its left where the name beside the column stands as high */
       if(!U100){const t=n0(o[N-1][1],big?0:2),Y=y(o[N-1][1])-9;s+=T(cx(N-1)-(lab.at(-1)[0]-15<Y?Math.max(0,cx(N-1)+wide(t)/2-xl+2):0),Y,t,'v','middle')}
       s+=H(0,w,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(cx(i)-bw/2,y(o[i][1]),bw,bot-y(o[i][1]))}}});
@@ -424,7 +424,7 @@ function minis(){
 function middleOf(){
   const d=D(),p=d.per.at(-1);if(p[8]==null)return'';
   if(d.first_day)return'Middle: the middle one of the companies that were on the list on the first day of the period.';
-  return`Middle: the middle one of today’s ${d.of}; those that fell out are missing${p[10]<d.of?`, and only ${p[10]} have ${p[0]===12?'a year':num(p[0])+' months'} of prices`:''}.`;
+  return`Middle: the middle one of today’s ${d.of}; those that fell out are missing${p[10]<d.of?`, and only ${p[10]} have ${p[0]===12?'a year':p[0]===1?'a month':num(p[0])+' months'} of prices`:''}.`;
 }
 /* the exchange may ask for every trade in a share to be delivered: said where the page asks whether it can be sold */
 const limitedLine=()=>D().limited?`<b>The exchange has limited its trading since ${longDay(D().limited)}${END()>addD(D().limited,330)?' '+D().limited.slice(0,4):''}:</b> every trade must be delivered, so it cannot be bought and sold on the same day.`:'';
@@ -493,7 +493,7 @@ function render(){
   put('kick',`<b>${w.codes[0]}</b>${SEC()&&w.codes[1]?`<span>${w.codes[1]}</span>`:''}<span>${w.codes[2]}</span>`+(w.codes[3]?`<span>${w.codes[3]}</span>`:'')+(w.on?`<span class="onl"><i class="sdot"></i>On the list</span>`:''));
   $('.codes').classList.toggle('four',!!w.codes[3]);put('agesum',w.agesum);$('#stuck').hidden=!w.band;{$('.asof b').innerHTML=w.asof||day(AS_OF,{wd:1})+`<span class="wide"> ${AS_OF.slice(0,4)}</span>`}put('agpx',w.agpx);$('#moneypart').classList.toggle('bare',!MONEY[co]);$('#paidpart').classList.toggle('bare',!PAID[co]&&!w.stuck);$('#ruled').classList.toggle('none',!w.on);
   $('#notes').innerHTML=w.notes.map((n,i)=>`<li><i>${i+1}</i><span><b>${n[1]}.</b> ${n[2]}</span></li>`).join('');
-  put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${num(d.per.at(-1)[0])} months</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>${d.first_day?'of those on the list then':'of today’s '+LISTW()}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`.replace(/<div><dt>The middle.*/,q=>d.per.at(-1)[9]==null?'':q):'');
+  put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${d.per.at(-1)[0]===1?'one month':num(d.per.at(-1)[0])+' months'}</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>${d.first_day?'of those on the list then':'of today’s '+LISTW()}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`.replace(/<div><dt>The middle.*/,q=>d.per.at(-1)[9]==null?'':q):'');
   put('tosector',`${SEC()?'The sector, '+SEC():'All sectors'}: Sectors ${ico('right')}`);wayOut();
   put('when',w.when.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));put('bank',w.bank?w.bank.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):'');
   put('salesword',w.lender?'Income':'Sales');{const rs=$$('[name=what]'),has=k=>!(w.lender&&k==='m')&&[...d.q,...d.y].some(r=>val(r,k)[0]!=null);rs.forEach(r=>r.closest('label').hidden=!has(r.value));/* a choice without a single figure is not offered */if(!has(what)){const r=rs.find(r=>has(r.value));if(r){what=r.value;r.checked=true}}}
