@@ -80,9 +80,10 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     own = pd.Series(own["net"].to_numpy(float), index=pd.PeriodIndex(own["period"], freq="M")).sort_index()
     days = dii[dii["kind"] == "day"]
     days = pd.Series(days["net"].to_numpy(float), index=pd.to_datetime(days["period"])).sort_index()[:sessions[-1]]
-    now = m.index[-1]
     whole = [p for p in m.index if p in own.index]                  # months both have
-    last = whole[-1]
+    if not whole:
+        return None
+    now, last = m.index[-1], whole[-1]
     total = lambda s, ps: to_show(float(s.reindex(ps).sum()), 0)  # noqa: E731
     row = lambda ps: {"foreign": total(m["equity_net"], ps), "exchange": total(m["exchange_net"], ps), "new": total(m["primary_net"], ps), "indian": total(own, ps)}  # noqa: E731
     twelve = [p for p in whole if p > last - 12]
@@ -491,8 +492,13 @@ def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, l
 
 
 def _read(name: str) -> pd.DataFrame | None:
+    """None too when the file holds its heading and no row: the part of the page that reads it says that its figures are not here yet."""
     try:
-        return pd.read_csv(version.held(name))
+        held = pd.read_csv(version.held(name))
     except (OSError, ValueError) as exc:
         logger.warning("New look, Market: %s not read (%s).", name, type(exc).__name__)
         return None
+    if held.empty:
+        logger.warning("New look, Market: %s holds no row.", name)
+        return None
+    return held

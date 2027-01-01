@@ -186,7 +186,7 @@ def by_trading_day(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFra
     moved back one."""
     f = nsdl.assign(date=pd.to_datetime(nsdl["date"])).sort_values("date")
     at = np.searchsorted(sessions.values, f["date"].values) - 1
-    return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].iloc[0])]
+    return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].min())]
 
 
 def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None:

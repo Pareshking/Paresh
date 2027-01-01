@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src.newlook.lib import market_figures as mf
 from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
@@ -125,3 +126,40 @@ def test_a_sector_index_without_a_close_a_year_before_is_set_beside_its_last_one
     # an index younger than the day, or whose last close lies far before it, has no change
     s = close["nifty_it"].dropna()
     assert ic.change(s["2026-11-09":], base[12], day) is None and ic.change(s.drop(s["2026-10-15":"2026-11-08"].index), base[12], day) is None and ic.change(s[:-1], base[12], day) is None
+
+
+# ── a nightly file with its heading and no rows ───────────────────────────────
+
+SESSIONS = pd.bdate_range("2024-01-01", "2026-12-31")
+NSDL = pd.DataFrame({"date": SESSIONS[1:].strftime("%Y-%m-%d"), "equity_net": 100.0, "exchange_net": 60.0, "primary_net": 40.0})
+MONTHS = pd.period_range("2024-01", "2026-11", freq="M").astype(str)
+DII = pd.DataFrame({"kind": "month", "period": MONTHS, "net": -50.0})
+
+
+def test_money_without_rows_is_not_here_yet():
+    from src.newlook.figures.market import foreign
+    assert foreign(NSDL, DII, SESSIONS, "2024-10") is not None
+    assert foreign(NSDL[:0], DII, SESSIONS, "2024-10") is None and foreign(NSDL, DII[:0], SESSIONS, "2024-10") is None
+    assert mf.foreign_money(NSDL[:0], SESSIONS) is None and mf.foreign_money(NSDL, SESSIONS) is not None
+    got = said(cut("market", "if(!F){['moneyHead'", "return}") + "}\nconst out=P;", [dict(F=None)], "const P={},LATER='Not here yet: ',put=(k,t)=>{P[k]=t};")
+    assert got == [{k: "Not here yet: the figures of who bought and who sold." for k in ("moneyHead", "flowSince")}]
+
+
+def test_a_sign_whose_file_has_no_rows_is_left_out():
+    from src.newlook.lib import signs
+    index = pd.Series(np.linspace(100, 200, len(SESSIONS)), index=SESSIONS)
+    breadth = pd.DataFrame({"above_200": 50.0, "above_50": 50.0}, index=SESSIONS)
+    health = pd.DataFrame({"month": MONTHS, "date": pd.PeriodIndex(MONTHS, freq="M").end_time.strftime("%Y-%m-%d"), "qualified": .4, "top": 2.0, "ew": 1.0, "top50": 2.0, "nifty500": 1.0})
+    now = {SESSIONS[i]: 40.0 for i in (-60, -20, -1)}
+    rows = {k: set(signs.seven(index, breadth, n, h, now, SESSIONS, SESSIONS[-1])["rows"]) for k, n, h in (("whole", NSDL, health), ("bare", NSDL[:0], health[:0]))}
+    assert rows["whole"] - rows["bare"] == {"fewpass", "foreign"} and rows["bare"] >= {"above200", "above10", "few200"}
+    assert mf.strong_lately(health[:0]) is None and mf.strong_by_weather(health[:0], index) is None
+
+
+def test_market_reads_a_file_without_rows_as_one_that_is_not_there(monkeypatch, tmp_path):
+    from src.newlook.figures import market
+    from src.newlook.lib import version
+    (tmp_path / "bare.csv").write_text("month,top,ew\n", encoding="utf-8")
+    (tmp_path / "one.csv").write_text("month,top,ew\n2026-11,1,2\n", encoding="utf-8")
+    monkeypatch.setattr(version, "held", lambda name: tmp_path / name)
+    assert market._read("bare.csv") is None and market._read("gone.csv") is None and len(market._read("one.csv")) == 1
