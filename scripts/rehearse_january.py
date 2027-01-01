@@ -13,6 +13,8 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
         --url http://127.0.0.1:8765
     faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox DIR --cache CACHE \
         --url http://127.0.0.1:8765 --out on.csv
+    python scripts/rehearse_january.py late-list --sandbox DIR --cache CACHE --url http://127.0.0.1:8765 \
+        --signal 2027-01-28 [--effective 2027-01-29]
     python scripts/rehearse_january.py off --sandbox DIR --change s245 --dest OFF_DIR
     python scripts/rehearse_january.py diff --on on.csv --off off.csv
 
@@ -73,6 +75,15 @@ nights a freeze must survive and that `prepare`'s complete files never show it (
   first freezes and pushes with the workflow's own commit step; the second then checks out what the workflow's
   checkout names (the branch's tip; no `ref` is its trigger commit) and freezes. It must write nothing.
 Each freeze is the real `update_track_record.py --archive-dir`; the sandbox's own ledgers are left as they were.
+
+`late-list` (S330; a sandbox prepared --through a signal, not under faketime: it calls `faketime` itself) meets the
+night on which NSE changes its Nifty Total Market file after our run. A made-up notice takes a name the 750's book keeps
+out of the Total Market (and of the parts that hold it) and puts the best-ranked name of the Nifty 1000 outside it in,
+from --effective (default: the fill's session). The signal night, the sessions after it and the evening of the book's
+member day (rebalance_calendar.member_day) are run twice: NSE's files changed by our run of the evening before the
+effective day, and only after it. The list, the ranking, the Actions plan and the record's trades must be the same both
+ways, and the record must trade what the plan said. The same two runs without the notice show the fault the notice
+closes (S278, case "A-late"); they must differ, or the case proves nothing.
 
 `books` writes each system's current model book as the pages show it: the record's book
 (`canonical_book.current_book`, on the deep frame the app passes, corporate actions applied) and
@@ -217,6 +228,33 @@ BOOKS = (
     "                     'fill_date': book.attrs.get('fill_date'), 'as_of': book.attrs.get('as_of')})\n"
     "    print(f'{system}: {len(book)} names, fill {book.attrs.get(\"fill_date\")}, as of {book.attrs.get(\"as_of\")}')\n"
     "pd.DataFrame(rows).to_csv(out, index=False)\n"
+)
+# The signal night's plan for the 750, as Actions gathers it (src/ui/views/actions_page.gather), run inside a sandbox: the
+# record's book, model_plan, the ranking in serve/. Argument: the JSON to write.
+PLAN = (
+    "import json, sys\n"
+    "import pandas as pd\n"
+    "from src.engine.corporate_actions import adjust_ohlc, load_events\n"
+    "from src.loaders import price_source as ps\n"
+    "from src.loaders.price_loader import fetch_benchmark_history\n"
+    "from src.loaders.ranking_store import asset_name, read_snapshot\n"
+    "from src.ui.canonical_book import current_book\n"
+    "from src.ui.model_plan import model_plan\n"
+    "from src.ui.views.actions_view import next_rebalance\n"
+    "close = ps.from_screener(pd.read_parquet('serve/screener_prices.parquet')).close\n"
+    "rank, meta = read_snapshot(f\"serve/{asset_name('750')}\")\n"
+    "deep = close[[c for c in close.columns if c in set(map(str, meta['universe']))]].copy()\n"
+    "adjusted, applied = adjust_ohlc({'close': deep}, load_events())\n"
+    "deep = adjusted['close'] if applied else deep\n"
+    "bench = fetch_benchmark_history(period='5y')\n"
+    "check, fill = next_rebalance(deep.index.max())\n"
+    "book, record = current_book(deep, bench, '750')\n"
+    "plan = model_plan(book, record, rank, deep, bench, '750', check)\n"
+    "ranks = rank.set_index(rank['Symbol'].astype(str))['Rank']\n"
+    "json.dump({'check': f'{check:%Y-%m-%d}', 'fill': f'{fill:%Y-%m-%d}', 'book': sorted(book['Symbol']),\n"
+    "           'sells': sorted(plan.sells), 'buys': sorted(plan.buys),\n"
+    "           'off_list': sorted(plan.off_list), 'ranks': {k: float(v) for k, v in ranks.items() if pd.notna(v)},\n"
+    "           'universe': sorted(map(str, meta['universe']))}, open(sys.argv[1], 'w'))\n"
 )
 
 
@@ -835,6 +873,186 @@ def freeze_faults(sandbox: Path, cache: Path, url: str) -> int:
     return 1 if bad else 0
 
 
+# `late-list` (S330): the steps of `night_steps` that make the 750's list, ranking and timeline, and when the daily sync
+# reaches them (UTC; 22:35 IST). On an evening between, only the list is read.
+LATE_FULL = ("membership history", "precompute 750", "750 timeline", "the two Total Market timelines agree",
+             "former-member prices")
+LATE_LIST_ONLY = ("membership history", "750 timeline", "the two Total Market timelines agree")
+LATE_CLOCK = "17:05:00"
+LATE_NOTICE = "rehearsal_late_list.pdf"
+
+
+def swap_row(text: str, out: str, row: str) -> str:
+    """An NSE list file's `text` with the line of `out` taken out and `row`, a line of another list, added at its end."""
+    lines = text.splitlines()
+    at = [c.strip() for c in lines[0].split(",")].index("Symbol")
+    kept = [line for line in lines if line.split(",")[at].strip() != out]
+    if len(kept) != len(lines) - 1:
+        raise SystemExit(f"{out} has {len(lines) - len(kept)} rows in a list it should have one in")
+    return "\r\n".join([*kept, row]) + "\r\n"
+
+
+def strongest_outside(close: pd.DataFrame, names: set[str]) -> str:
+    """The name of `names` with a full year of closes that rose most over the last six months (126 sessions): a stock
+    the 750 would rank high, so that its joining matters to the book."""
+    have = close[[c for c in close.columns if c in names]]
+    have = have.loc[:, have.tail(252).notna().all()]
+    return str((have.iloc[-1] / have.iloc[-127]).idxmax())
+
+
+def late_list(sandbox: Path, cache: Path, url: str, signal: str, effective: str | None = None,
+              sigma: float = SIGMA) -> int:
+    """NSE changes the Total Market's file after the signal night's run, or before it: see the top of this file."""
+    import contextlib
+    import io
+
+    sandbox = _require_sandbox(sandbox)
+    if not _served(url):
+        raise SystemExit(f"nothing serves {url}: run `python -m http.server` in {sandbox / 'serve'} first.")
+    if shutil.which("faketime") is None:
+        raise SystemExit("late-list runs its nights under `faketime`; it is not on PATH")
+    sys.path.insert(0, str(ROOT))
+    from scripts.update_membership_history import INDEX_KEYS, RECORDED
+    from src.engine import index_notices, index_rules, rebalance_calendar
+    from src.loaders import nse_calendar
+    from src.loaders import price_source
+
+    night_ = pd.Timestamp(signal)
+    book_day = rebalance_calendar.member_day(night_)
+    ahead = [pd.Timestamp(d) for d in nse_calendar.sessions(night_, book_day + pd.Timedelta(days=10))]
+    day = pd.Timestamp(effective) if effective else ahead[1]
+    last = next(d for d in ahead if d >= book_day)
+    if not ahead[1] <= day <= pd.Timestamp(index_notices.horizon(night_)):
+        raise SystemExit(f"--effective must be from {ahead[1]:%Y-%m-%d} to {index_notices.horizon(night_)}, the days whose "
+                         "change can reach this book")
+    eve = max(d for d in ahead if d < day)
+    evenings = [d for d in ahead if d <= max(last, day)]
+
+    work = cache.resolve() / "late_list"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    for folder in ("data", "serve"):
+        shutil.copytree(sandbox / folder, work / "start" / folder)
+    files = {INDEX_KEYS[name]: Path(os.path.relpath(path_, ROOT)) for name, path_ in RECORDED.items()}
+    served = {k: (sandbox / rel).read_bytes().decode("utf-8-sig") for k, rel in files.items()}
+    lists = {k: set(pd.read_csv(io.StringIO(text))["Symbol"].astype(str).str.strip()) for k, text in served.items()}
+    ledger = Path("data/reference/nse") / index_notices.TOTAL_MARKET_LEDGER.name
+    steps = {label: args for label, args in night_steps(False)}
+    bad: list[str] = []
+
+    def run(name: str, label: str, args: list[str], when: pd.Timestamp) -> None:
+        env = {**night_env(work / name / "cache", url), "APP_PACK_OFF": "1", "INDICES_LOCAL_MAX_AGE_S": "100000000"}
+        out = subprocess.run(["faketime", f"{when:%Y-%m-%d} {LATE_CLOCK}", sys.executable, *args], cwd=sandbox, env=env,
+                             capture_output=True, text=True)
+        log = work / name / f"{when:%Y-%m-%d}_{label.split(',')[0].replace(' ', '_')}.log"
+        log.write_text(out.stdout + out.stderr, encoding="utf-8")
+        if out.returncode or "precompute skipped" in out.stdout:
+            bad.append(f"{name}, {when:%d %b}: {label} failed (rc {out.returncode}; {log})")
+
+    def start(name: str) -> None:
+        for folder in ("data", "serve"):
+            # Written over, not removed: serve/ is the running file server's folder.
+            shutil.copytree(work / "start" / folder, sandbox / folder, dirs_exist_ok=True)
+        (work / name / "cache").mkdir(parents=True)
+
+    def evening(name: str, when: pd.Timestamp, labels: tuple[str, ...]) -> None:
+        for label in labels:
+            run(name, label, steps[label], when)
+        for table in sorted((work / name / "cache").glob("rankings*.parquet")):
+            shutil.copy2(table, sandbox / "serve" / table.name)
+
+    def plan_of(name: str) -> dict:
+        run(name, "plan", ["-c", PLAN, str(work / name / "plan.json")], night_)
+        got = work / name / "plan.json"
+        return json.loads(got.read_text(encoding="utf-8")) if got.exists() else {}
+
+    # The swap: a name the plan keeps goes, a strong one of the Nifty 1000 comes.
+    start("as served")
+    evening("as served", night_, LATE_FULL)
+    plan = plan_of("as served")
+    if bad:
+        print("\n".join("  " + b for b in bad))
+        return 1
+    kept = [s for s in plan["book"] if s not in plan["sells"] and s in lists[index_notices.TOTAL_MARKET]]
+    out = min(kept, key=lambda s: plan["ranks"].get(s, 1e9))
+    close = price_source.from_screener(pd.read_parquet(sandbox / "serve" / "screener_prices.parquet")).close
+    into = strongest_outside(close, lists["nifty_1000"] - lists[index_notices.TOTAL_MARKET])
+    row = next(line for line in served["nifty_1000"].splitlines() if line.split(",")[2].strip() == into)
+    moves = [k for k in index_rules.SIZES if k != "nifty_1000" and out in lists[k]]
+    changed = {**served, **{k: swap_row(served[k], out, row) for k in moves}}
+    box = {"included": [into], "excluded": [out]}
+    notice = {"issued": f"{night_ - pd.Timedelta(days=14):%Y-%m-%d}", "notice": LATE_NOTICE, "title": "made up by late-list",
+              "effective": f"{day:%Y-%m-%d}", "mentions": True, "kind": "table", **box,
+              "parts": {k: box for k in moves if k != index_notices.TOTAL_MARKET}}
+    print(f"  signal {night_:%d %b %Y}, fill {ahead[1]:%d %b}, the book's list of {book_day:%d %b}; the made-up notice: {out} out, "
+          f"{into} in from {day:%d %b}, in {', '.join(moves)}")
+    print(f"  without it the plan sells {', '.join(plan['sells']) or 'none'}, buys {', '.join(plan['buys']) or 'none'}")
+
+    def case(name: str, known: bool, late: bool) -> dict:
+        start(name)
+        path_ = sandbox / ledger
+        if known:
+            held = json.loads(path_.read_text(encoding="utf-8")) if path_.exists() else {"notices": []}
+            path_.write_text(json.dumps({**held, "notices": [*held["notices"], notice]}, indent=1) + "\n", encoding="utf-8")
+        else:
+            path_.unlink(missing_ok=True)
+        got: dict = {}
+        for when in evenings:
+            if when == evenings[-1]:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    prepare(sandbox, sandbox / "serve" / "screener_prices.parquet", sandbox / "data" / "nse_prices" / "closes.parquet",
+                            f"{when:%Y-%m-%d}", sigma)
+            tonight = changed if when > eve or (when == eve and not late) else served
+            for k, rel in files.items():
+                (sandbox / rel).write_bytes(tonight[k].encode("utf-8"))
+            evening(name, when, LATE_FULL if when in (night_, evenings[-1]) else LATE_LIST_ONLY)
+            if when == night_:
+                got["plan"] = plan_of(name)
+                got["list"] = (sandbox / files[index_notices.TOTAL_MARKET]).read_text(encoding="utf-8")
+        run(name, "book", ["-c", BOOKS, str(work / name / "book.csv"), "750"], evenings[-1])
+        if (work / name / "book.csv").exists():
+            book = pd.read_csv(work / name / "book.csv", dtype={"Symbol": str})
+            got["book"] = book.drop(columns="system").to_csv(index=False)
+            got["fill"] = str(book["fill_date"].iloc[0])[:10]
+            before, now = set(got["plan"].get("book", [])), set(book["Symbol"])
+            got["sold"], got["bought"] = sorted(before - now), sorted(now - before)
+        record = json.loads((sandbox / "data" / "membership_history.json").read_text(encoding="utf-8"))
+        got["timeline"] = [record["indices"][index_notices.TOTAL_MARKET]["changes"][-3:], record.get("changes", [])[-3:]]
+        logs = "".join(f.read_text(encoding="utf-8") for f in sorted((work / name).glob("*membership_history.log")))
+        got["said"] = [line for line in logs.splitlines() if line.startswith(f"::warning::{index_notices.TOTAL_MARKET}")]
+        return got
+
+    def words(names: list[str]) -> str:
+        return ", ".join(names) or "none"
+
+    results = {}
+    for name, known, late in (("notice, file changed before our run", True, False), ("notice, file changed after our run", True, True),
+                              ("no notice, file changed before our run", False, False),
+                              ("no notice, file changed after our run", False, True)):
+        r = results[name] = case(name, known, late)
+        if "sold" not in r or not r["plan"]:
+            continue
+        r["same"] = (r["plan"]["sells"], r["plan"]["buys"]) == (r["sold"], r["bought"])
+        print(f"  {name}: the plan sells {words(r['plan']['sells'])}, buys {words(r['plan']['buys'])}; the record (fill {r['fill']}) "
+              f"sold {words(r['sold'])}, bought {words(r['bought'])}: {'the same' if r['same'] else 'NOT THE SAME'}", flush=True)
+        for line in r["said"]:
+            print(f"    {line}")
+    start("end")
+    if not bad:
+        (first, second), (third, fourth) = list(results.values())[:2], list(results.values())[2:]
+        bad += [f"with the notice, {what} depends on when NSE changed its file" for what in
+                ("plan", "list", "book", "timeline", "sold", "bought") if first[what] != second[what]]
+        bad += [f"{name}: the record did not trade the plan" for name, r in results.items() if "no notice" not in name and not r["same"]]
+        bad += [f"{name}: the book filled on {r['fill']}, not {ahead[1]:%Y-%m-%d}" for name, r in results.items()
+                if r["fill"] != f"{ahead[1]:%Y-%m-%d}"]
+        if out not in first["sold"]:
+            bad.append(f"{out} left the list and was not sold")
+        if third["same"] and fourth["same"]:
+            bad.append("without the notice the record traded the plan both times: this swap proves nothing")
+    print("  late list: " + ("FAILED\n    " + "\n    ".join(bad) if bad else "ok"))
+    return 1 if bad else 0
+
+
 def moved(line: str) -> str:
     """`line` with its year (the first 20xx in it) moved to OFF_YEAR: S211's rule starts at the 30 Dec 2026 signal."""
     return re.sub(r"\b20\d\d\b", OFF_YEAR, line, count=1)
@@ -1018,6 +1236,13 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--sandbox", type=Path, required=True)
     f.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
     f.add_argument("--url", required=True, help="where DIR/serve is served")
+    la = sub.add_parser("late-list")
+    la.add_argument("--sandbox", type=Path, required=True, help="prepared --through the signal")
+    la.add_argument("--cache", type=Path, required=True, help="a folder for its logs and tables")
+    la.add_argument("--url", required=True, help="where DIR/serve is served")
+    la.add_argument("--signal", required=True, help="the signal session, e.g. 2027-01-28")
+    la.add_argument("--effective", help="the made-up notice's day; default the fill's session")
+    la.add_argument("--sigma", type=float, default=SIGMA, help="as `prepare` was given")
     b = sub.add_parser("books")
     b.add_argument("--sandbox", type=Path, required=True)
     b.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
@@ -1034,6 +1259,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "freeze-faults":
         return freeze_faults(args.sandbox, args.cache, args.url)
+    if args.cmd == "late-list":
+        return late_list(args.sandbox, args.cache, args.url, args.signal, args.effective, args.sigma)
     if args.cmd == "books":
         return books(args.sandbox, args.cache, args.url, args.out, args.system or list(SYSTEM_KEYS))
     if args.cmd == "off":
