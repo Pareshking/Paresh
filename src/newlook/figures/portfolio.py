@@ -145,17 +145,18 @@ def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.Date
             "b": number((r["Current Price"] / own[:start].iloc[-1] - 1) * 100) if early else None,
             "t": number(r.get("Day P&L %")) if fresh else None, "q": int(r["Shares"]), "v": number(r["Current Value (\u20b9)"], 0),
             "k": 0 if pd.Timestamp(y.record["live_meta"]["fill_date"]) == y.as_of else number(r["P&L since Rebalance (\u20b9)"], 0), "x": group[s], "h": int(((sessions > bought) & (sessions <= y.as_of)).sum()),
-            "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "e": number(avg) if avg is not None and pd.notna(avg) else None,
+            "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "e": number(avg) if avg is not None and pd.notna(avg) else None,
             "o": trail.get(s) or [None] * 3, "rule": rule, "room": room, "st": "off" if s in off and a.get("status") != "sell" else a.get("status"),
             "off": off.get(s), "last": None if fresh or last is None else iso(last), "none": last is None})
     return sorted(out, key=lambda h: (h["d"], -(h["g"] or 0))), days
 
 
 def high_of(px: pd.DataFrame, s: str, day) -> float | None:
-    """How far a share stands below its highest close of the year to its last one; for a share no list of this site ranks any more."""
+    """How far a share stands below its highest close of the year to its last one; for a share no list of this site ranks any more. With four
+    decimals, as the ranking's own: the page sets it beside the line a share is sold at."""
     from src.engine.calendar_momentum import year_window_start
     v = px.loc[:day, s].dropna()
-    return number((v.iloc[-1] / v.iloc[year_window_start(v.index, len(v) - 1):].max() - 1) * 100) if len(v) else None
+    return number((v.iloc[-1] / v.iloc[year_window_start(v.index, len(v) - 1):].max() - 1) * 100, 4) if len(v) else None
 
 
 def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) -> list[list]:
@@ -228,7 +229,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
         last = raw[s].last_valid_index() if s in raw else None
         high = seen["vs 52W high %"].get(s) if s in seen.index else None
         held.append({"s": s, "w": number(w[s] * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
-                     "hi": number(high) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
+                     "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
