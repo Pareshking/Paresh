@@ -20,7 +20,7 @@ import pandas as pd
 from src.core import code_reload, disk_memo
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
-from src.engine import compute_gate
+from src.engine import compute_gate, results_calendar
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.loaders import owner_kinds, price_limits, results_told, share_counts
@@ -91,7 +91,7 @@ class Ground:
     told: pd.DataFrame = field(default_factory=lambda: results_told.NONE)       # the hour each result became known (loaders/results_told.py)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
-    asked: str | None = None            # the day of a calendar of board meetings that is not of these days
+    asked: str | None = None            # the day of a calendar of board meetings that is not of these days; "" without one
     splits_to: str | None = None        # the day to which splits are checked, when that is before today
     unsplit: bool = False               # nobody knows of a split
     worth: dict | None = field(default_factory=dict)            # the day a company's value is of, where it is not today's (shares.worth_on)
@@ -127,7 +127,7 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day), asked=changes.old_calendar(day),
+                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day), asked="" if results_calendar.load() is None else changes.old_calendar(day),
                   splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day))
 
 

@@ -182,7 +182,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         raise ValueError("the index closes could not be read")
     index = held.until(day)
     market = index.close[MARKET].dropna()
-    broad = benchmark_store.read()["nifty500"].dropna()[:day]
+    broad = mf.the_500(benchmark_store.read()["nifty500"].dropna()[:day], index.close["nifty_500"].dropna() if "nifty_500" in index.close else market[:0])      # empty without the file
     history, h500 = membership_for(tm.system) or {}, index_history("nifty_500") or {}
     if not (history and h500):          # of no day is it known who was in the index: nothing is counted over its companies, and the page says so
         logger.warning("New look, Dashboard: who was in the indices is not known (membership_history.json).")
@@ -258,7 +258,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     depth = mf.below_highs(long, m_mask, market) if reach and history else mf.below_highs(long, m_mask.tail(1), market)
     if not (reach and history):       # without the long file or the lists of members today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)
-    gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if m500 is not None else None
+    gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if m500 is not None and len(broad) else None
     pe = index.pe[MARKET].dropna()
     priced = pe.index[-1] == day
     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
@@ -268,12 +268,12 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     rule = past_prices.rule_on_past_prices(day=day, way=True)
     if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
         rule["way"] = {**rule["way"], "low_index_pct": bf.number(_below(market, rule["way"]["fall"]["low"]))}
-    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and history and h500 and not first else {}
+    asked = _asked_of_the_past(long[:reach], m500, m_mask, broad, history, h500, tm.rules) if reach and history and h500 and len(broad) and not first else {}
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
         "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "lists": out,
-        "index": mf.index_today(market, day), "bad": mf.how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]),
+        "index": mf.index_today(market, day), "bad": how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]) if len(broad) else None,
         "twins": twins(lists), "growers": growers,
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
         "above200": mf.usual(b_tm.get("above_200", pd.Series(dtype=float))), "lows": mf.usual(b_tm.get("hl252_lows", pd.Series(dtype=float)), 0),
@@ -283,8 +283,8 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "ways12": three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
         "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
-        "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None else None,
-        "noguide": no_guide(nsdl, health), "invest": mf.day_you_invest(broad), "after": {str(p): mf.after_a_fall(broad, p) for p in (3, 5, 7)},
+        "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None and len(broad) else None,
+        "noguide": no_guide(nsdl, health) if len(broad) else None, "invest": mf.day_you_invest(broad) if len(broad) else None, "after": {str(p): mf.after_a_fall(broad, p) if len(broad) else None for p in (3, 5, 7)},
         "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
         "jolt": past_prices.results_day(),
         "deep": since_2021(tm, market, "total_market" in lists),
@@ -299,6 +299,17 @@ WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "ou
 def _announced_by() -> str | None:
     from src.engine.results_calendar import fetched_on
     return bf.iso(fetched_on())
+
+
+def how_bad(market: pd.Series, broad: pd.Series) -> dict:
+    """What a fall of each size is called (lib/market_figures.py). Without the closes of the Nifty 500 since 1999 it is not said how often the rare ones came."""
+    if len(broad):
+        return mf.how_bad(market, broad)
+    said = mf.how_bad(market, market)
+    for of_ in said.values():
+        for one in of_[2:]:
+            one["sentence"] = f"{one['sentence'].split('. ')[0]}. Not here yet: how often the Nifty 500 has fallen as far."
+    return said
 
 
 def three_ways(px: pd.DataFrame, members: set[str], index: pd.Series, a: pd.Timestamp, b: pd.Timestamp) -> dict:

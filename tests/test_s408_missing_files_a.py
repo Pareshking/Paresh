@@ -421,3 +421,30 @@ def test_actions_stands_when_its_list_is_not_read():
     """The page drew "This list could not be read today." and then stopped at the words of its foot."""
     piece = "const " + cut("actions", "OWNIX=()=>", ",IXA=") + ";const out=OWNIX()"
     assert said(piece, [{"L": v} for v in (None, {"none": True}, {"ix": "Nifty Total Market"}, {"ix": "Nifty 1000"})]) == [False, False, False, True]
+
+
+def test_without_a_calendar_nobody_knows_what_was_announced():
+    """results_calendar.csv missing: Bosch's page said "by 14 February; not announced"; its meeting of 3 February is."""
+    say = stock_words._next_result
+    assert say(None, "2027-02-14", "2026-12-31", "") == "by 14 February; the day is not here yet"
+    assert say("2027-02-03", None, "2026-12-31", "") == "3 February, announced" and say(None, None, "2026-12-31", "") == "we do not have its day"
+    assert say(None, "2026-11-14", "2026-12-31", "") == "was due by 14 November; we do not have it"
+
+
+# ── benchmarks.csv: the closes of the Nifty 500 since 1999 ────────────────────
+
+def test_how_rare_a_fall_is_needs_the_long_closes(log):
+    """Without benchmarks.csv the Dashboard stopped."""
+    days = pd.bdate_range("2021-10-29", DAY)
+    market = pd.Series([100 + (i % 7) * 3.0 for i in range(len(days))], index=days)
+    alone, both = dashboard.how_bad(market, market[:0]), dashboard.how_bad(market, market)
+    for k in both:
+        assert [x["sentence"] for x in alone[k][:2]] == [x["sentence"] for x in both[k][:2]]
+        assert all(x["sentence"].endswith("Not here yet: how often the Nifty 500 has fallen as far.") and "2010" not in x["sentence"] for x in alone[k][2:])
+    assert alone["one_day"][2]["sentence"].startswith("A rare day. ") and alone["four_days"][3]["sentence"].startswith("An extreme fall. ")
+
+
+def test_the_index_s_own_change_stands_where_its_companies_are_not_known():
+    index, px = pd.Series([100.0, 110.0], index=[DAYS[0], DAY]), pd.DataFrame({"AAA": 1.0}, index=DAYS)
+    got = dashboard.three_ways(px, set(), index, DAYS[0], DAY)
+    assert got["index_pct"] == 10 and got["middle_share_pct"] is None and got["beat_the_index"] is None

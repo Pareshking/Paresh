@@ -391,7 +391,9 @@ def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, s
 
 def _next_result(told, due, today, asked=None) -> str:
     """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed. `due` is None where the rules
-    named a day before the company was listed; `asked` is the day of a calendar of meetings that is not of these days."""
+    named a day before the company was listed; `asked` is the day of a calendar of meetings that is not of these days, "" where there is none: then nobody knows what was announced."""
+    if not told and due is not None and asked == "" and pd.Timestamp(due) >= pd.Timestamp(today):
+        return f"by {day(due)}; the day is not here yet"
     return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced{f' by {day(asked)}' if asked else ''}" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
