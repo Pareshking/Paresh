@@ -631,7 +631,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     t = e["times"] if lender else e["timesx"]
     filed = e["times"]
     if t is not None:
-        w["k3"] = f"{times(t)} a year\u2019s profit"
+        w["k3"], w["n3"] = f"{times(t)} a year\u2019s profit", round(t, 1)
         if x.get("t"):
             gp, ge, gt = x["g"]
             two = x["when"] != "a year"

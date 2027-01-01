@@ -397,3 +397,13 @@ def test_the_largest_move_after_a_result_has_its_figure():
     rd = [[f"{e[:7]}", f"{e} 16:00", d, v] for e, d, v in zip(ENDS[:8], ["2024-11-05", "2025-02-05", "2025-05-05", "2025-08-05", "2025-11-05", "2026-02-05", "2026-05-05", "2026-08-05"], [1.0, -2.0, 9.4, 1.5, -1.0, 2.0, -3.0, 2.5], strict=True)]
     got = page(share([quarter(e, 2.0) for e in ENDS], rd=rd, ordinary=[1.3, .5, 20]), "rdays(at('#c-rd'));return seen('c-rd',520)")
     assert {"+9.4%", "+2.5%"} <= {t["t"] for t in got["texts"]}
+
+
+def test_what_is_paid_has_its_small_picture_without_a_year_ago_too():
+    """Amagi, 126 times and not compared with a year ago: an empty hole where the other four answers have a picture."""
+    assert said(paid={"why": "loss"})[0]["n3"] == 132.0
+    f = share([quarter(e, 2.0) for e in ENDS], px=[[0, 100.0, None, None, None, 5.0], [1, 101.0, None, None, None, 5.0]])
+    f["W"]["AAA"]["n3"], f["MIDDLE"] = 132.0, {"AAA": ["The middle one", 50, ""]}
+    drawn = "minis();return at('#m3').innerHTML"
+    both = page(f, drawn)
+    assert both.count("<rect") == 2 and "the middle one" not in page(f | {"MIDDLE": {}}, drawn)
