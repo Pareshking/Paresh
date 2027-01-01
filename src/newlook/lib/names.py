@@ -49,11 +49,12 @@ SMALL = {"and", "of", "the", "for", "in", "&"}
 
 def _calm(name: str) -> str:
     """A name printed all in capitals in ordinary letters; words of three letters or fewer and words without a vowel stay as they
-    are, they are initials ("KRN", "TVS")."""
+    are, they are initials ("KRN", "TVS"), and so do initials with points ("S.A.L.")."""
     if name != name.upper() or not re.search(r"[A-Z]{5}", name):
         return name
     words = name.split()
-    return " ".join(w.lower() if i and w.lower() in SMALL else w if len(w) <= 3 or not re.search("[AEIOUY]", w) else w.capitalize()
+    return " ".join(w.lower() if i and w.lower() in SMALL else w if len(w) <= 3 or "." in w[:-1] or not re.search("[AEIOUY]", w)
+                    else re.sub("[a-z]", lambda m: m[0].upper(), w.lower(), count=1)      # "(INDIA)" is "(India)"
                     for i, w in enumerate(words))
 
 

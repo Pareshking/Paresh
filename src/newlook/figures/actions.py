@@ -229,8 +229,11 @@ def make(site: Any) -> dict:
             continue
         try:
             lists[k] = one_list(y, market)
+            if not len(y.book):
+                lists[k].update(bf.emptied(y, market))
+                continue
             begun = bf.live_start(y)[0]
-            lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep) if len(y.book) else None
+            lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
@@ -248,7 +251,7 @@ def make(site: Any) -> dict:
     for v in (v for v in lists.values() if v and "state" in v):
         seen |= {x["s"] for g in ("stay", "out", "come", "wait") for x in v[g]} | {x[0] for g in ("climbed", "fell", "able") for x in v[g]}
         seen |= {x[0] for g in ("left", "came") for x in (v["last"] or {}).get(g, [])} | {s for e in v["evenings"] for g in ("out", "in") for s in e[g] or []}
-        seen |= {x[0] for g in ("left", "came") for x in (v["since"] or {}).get(g, [])}
+        seen |= {x[0] for g in ("left", "came") for x in (v["since"] or {}).get(g, [])} | {x[0] for x in (v.get("at_limit") or {}).get("at", [])}
     named = {s: full(s) for s in seen}
     short = names.shorts(named)
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},

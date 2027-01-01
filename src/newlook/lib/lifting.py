@@ -37,7 +37,7 @@ def parts(members: set[str], sector: dict[str, str], then: pd.Series, now: pd.Se
 
 
 def figures(t: pd.DataFrame | None, index: pd.Series, first: pd.Timestamp, day: pd.Timestamp) -> dict | None:
-    """{"from", "sum": [our parts, the index's own change], "sectors": {name: [weight, points, middle company's change, the two that gave most]}}"""
+    """{"from", "sum": [our parts, the index's own change, None while its close of the day is missing], "sectors": {name: [weight, points, middle company's change, the two that gave most]}}"""
     level = index.dropna()[:day]
     if t is None or level[:first].empty or (day - level.index[-1]).days > 7:
         return None
@@ -46,4 +46,4 @@ def figures(t: pd.DataFrame | None, index: pd.Series, first: pd.Timestamp, day: 
         if q["weight"].sum() >= .1:
             top = q.sort_values("points", ascending=False).head(2)
             out[g] = [number(q["weight"].sum(), 4), number(q["points"].sum(), 4), number(q["change"].median(), 4), [[s, number(p, 4)] for s, p in top["points"].items()]]
-    return {"from": f"{first:%Y-%m-%d}", "sum": [number(t["points"].sum(), 4), number((level.iloc[-1] / level[:first].iloc[-1] - 1) * 100, 4)], "sectors": out}
+    return {"from": f"{first:%Y-%m-%d}", "sum": [number(t["points"].sum(), 4), number((level.iloc[-1] / level[:first].iloc[-1] - 1) * 100, 4) if level.index[-1] == day else None], "sectors": out}

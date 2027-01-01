@@ -62,7 +62,7 @@ def line(v: float) -> str:
 
 
 def pc(v: float, digits: int = 0) -> str:
-    return f"{abs(v):.{digits}f}%"
+    return f"{abs(v):,.{digits}f}%"
 
 
 def sg(v: float, digits: int = 0) -> str:
@@ -273,6 +273,11 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
     return f"the rule sells it at the close of {day(f.fill)}" if x["plan"] == "sell" else f"at its check on {day(f.check)} the rule sells it"
 
 
+def _mute(f: SimpleNamespace) -> bool:
+    """A listed share without a close of the day: it has no place that day, whatever its last price says, and on a check day it is sold for that."""
+    return f.price["last"] != f.day and f.who["kind"] != "gone"
+
+
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
     p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
     at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check" if f.left else "if it still is at the next check, the rule sells it"
@@ -303,11 +308,11 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         head = _held(one, f.day)
         crossed = [v for k, v in lines if c < v]
         if at_check == "sell":
-            tail = f"At its check on {day(f.day)} it did not pass: the rule sells it at the close of {day(f.fill)}."
+            tail = f"{'On ' + day(f.day) + ', the day of its check, it had no close' if _mute(f) else 'At its check on ' + day(f.day) + ' it did not pass'}: the rule sells it at the close of {day(f.fill)}."
         elif crossed and not f.decided:
             tail = f"{price(c)} is below <b>{line(crossed[0])}.</b> If it still is at the check on {check}, the rule sells it."
         else:
-            place = f"now {nth(one['among'])}" if one["among"] else "now not among them"
+            place = f"now {nth(one['among'])}" if one["among"] else f"now without a place, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold" if _mute(f) else "now not among them"
             tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
                 f", or past <b>{nth(one['buffer'])}</b> of those that pass; {place}."
         more = [x for x in f.lists if x["held"] and x is not one]
@@ -331,7 +336,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         elif fails:
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
-            tail = f"{n} passes, {nth(one['among'])} of {one['pass']}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
+            tail = f"{n} passes, {nth(one['among'])} of {one['pass']}{' and the held ones it keeps' if one['among'] > one['pass'] else ''}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
         if not sold:
             sold = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ")
         elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
@@ -343,7 +348,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         rows = {"high": ["Over 20% under its one-year high", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else f"crossed: the close is {pc((1 - c / v * .8) * 100)} under the high"],
                 "averages": ["Below both averages, of 200 and 50 days", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else "crossed: the close is below both"]}
         sell = [[rows[k][0], line(v), rows[k][1](v)] for k, v in lines]
-        sell.append([f"Past {nth(one['buffer'])} of those that pass", nth(one["buffer"]), "not among them now" if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
+        sell.append([f"Past {nth(one['buffer'])} of those that pass", nth(one["buffer"]), (f"no place: no price of {day(f.day)}" if _mute(f) else "not among them now") if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
     elif f.left:
         sell = [[f"No longer {LEFT[f.left[0]['k']]}", "\u2013", _goes(f.left[0], f)]]
     dh = (1 - c / (r["high"] / .8)) * 100 if r["high"] else None
@@ -353,6 +358,11 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     if not one["held"] and not f.left:
         w["nobook"] = "It was sold at this close, so none of the three selling rules looks at it any more." if f.sold else "It is not held, so none of the three selling rules looks at it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling rules are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
+
+
+def _next_result(told, due, today) -> str:
+    """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed."""
+    return f"{day(told)}, announced" if told else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
 def _place(w: dict, f: SimpleNamespace) -> None:
@@ -371,7 +381,8 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     week = f.d["week"]
     if one["among"]:
         out = sum(1 for r in week if r[1] is None or r[1] > one["buffer"])
-        w["h5"] = f"{nth(one['among'])} of the {one['pass']} that pass both filters."
+        w["h5"] = f"{nth(one['among'])} of those that pass both filters and the held ones the rule keeps." if f.fails or one["among"] > one["pass"] else \
+            f"{nth(one['among'])} of the {one['pass']} that pass both filters." if one["pass"] > 1 else "The only one that passes both filters."
         w["s5"] = cap(in_sec) + "." + (f" In {out} of {len(week)} weeks it stood outside {one['buffer']} or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand outside {one['buffer']}." if len(week) > 1 else "")
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
@@ -383,10 +394,11 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     last = next((r for r in reversed(week) if r[1] is not None), None)
     ago = None if last is None else round((pd.Timestamp(f.day) - pd.Timestamp(last[0])).days / 7)
     if last is not None and ago <= 8:
-        w["h5"] = f"{nth(last[1])} {'a week' if ago <= 1 else number(ago) + ' weeks'} ago, now not among those that pass."
-        w["s5"] = "Those are the smaller companies that pass both filters." if k == "small" else "It does not pass both filters now."
+        since = f"{nth(last[1])} {'a week' if ago <= 1 else number(ago) + ' weeks'} ago, "
+        w["h5"] = since + (f"now without a place: we have no price of {day(f.day)}." if _mute(f) else "now not among those that pass.")
+        w["s5"] = ("At its last price it passed both filters." if not f.fails else "At its last price it did not pass both filters.") if _mute(f) else "Those are the smaller companies that pass both filters." if k == "small" else "It does not pass both filters now."
     else:
-        w["h5"] = "It has no place: it does not pass both filters."
+        w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "It has no place: it does not pass both filters."
         w["s5"] = f"On none of {len(week)} weekly closes did it pass both, so there is no place to draw." if last is None and len(week) > 1 else f"It last passed both in {month(last[0])}." if last is not None else ""
     w["lasts"] = f"<b>{by_all}</b> by the same score; {in_sec}." + (f" We have the list only since {MONTHS[pd.Timestamp(week[0][0]).month - 1]}." if k == "small" and week else "")
 
@@ -423,7 +435,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         w["when"].append(["Reported", "today" if days == 0 else f"{day(rep)}, {days} day{'s' if days != 1 else ''} ago"])
     else:
         w["when"].append(["Reported", "we do not have the day"])
-    w["when"].append(["Next result", f"{day(nxt)}, announced" if nxt else f"by {day(f.due)}; not announced"])
+    w["when"].append(["Next result", _next_result(nxt, f.due, f.day)])
     for at, what in f.ahead:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])

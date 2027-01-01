@@ -67,12 +67,12 @@ def calendar(day: pd.Timestamp) -> dict:
             "new_rules": [bf.iso(NEW_RULES), bf.iso(next_rebalance(NEW_RULES)[1])]}
 
 
-def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list]:
-    """[date, symbol] of the results meetings the holdings have announced, from `day` on."""
+def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list] | None:
+    """[date, symbol] of the results meetings the holdings have announced, from `day` on; None without the calendar: not known is not "none"."""
     from src.engine import results_calendar as rc
     held = rc.for_book(rc.load(), symbols, [], day, ahead_days=60)
     if held is None:
-        return []
+        return None
     met = held.upcoming[held.upcoming["results"] == 1].drop_duplicates("symbol")
     return [[bf.iso(d), s] for d, s in zip(met["date"], met["symbol"])]
 
@@ -208,7 +208,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach else None
 
     limits = price_limits.AtLimit(day)
-    out: dict[str, dict | None] = {k: {"none": True} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
+    out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], market)} if k in lists else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     for k, y in lists.items():
         mine = membership_for(y.system) or history

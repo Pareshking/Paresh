@@ -344,7 +344,7 @@ function cash(){
     table:{head:['\u20B9 Cr','Came in','Into buildings, machines','From (+) or to (\u2212) lenders and owners'],rows:c.slice().reverse().map(r=>[nm(r),n0(r[1]||0),r[2]==null?NA:n0(r[2]),r[3]==null?NA:n0(r[3])])},
     draw(w,g){const ph=w<600,h=ph?250:310,top=14,bot=h-44,L=g,Rr=w-g,v=c.flatMap(r=>[r[1]||0,r[2]||0]),mx=Math.max(1,...v),mi=Math.min(0,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top),gw=(Rr-L)/N,bw=Math.min(40,gw*.36);let s='';const pts=[];
       c.forEach((r,i)=>{const X=L+gw*(i+.5),A=y(Math.max(0,r[1]||0)),B=y(Math.min(0,r[1]||0)),hf=half(r);s+=rc(X-bw-1,A,bw,Math.max(1.5,B-A),hf?'was':'now')+(r[2]==null?'':rc(X+2,y(Math.max(0,r[2]))+1,bw-2,Math.max(1.5,Math.abs(y(0)-y(r[2]))-1),'openb'));pts.push([X,(top+bot)/2]);if(N<10||w>700||i%2===(N-1)%2)s+=T(hf?Math.min(X,Rr-16):X,h-20,hf?(ph?'half':'to Sep'):'\u2019'+r[0].slice(-2),hf?'n':'','middle')});
-      s+=H(L,Rr,y(0),'base')+T(L,h-3,ends.length===1&&ends[0].startsWith('year')?'years to '+long3(ends[0].slice(8)):'its own years')+(half(c[N-1])?T(Rr,h-3,ph?'to Sep \u201926':'half a year','','end'):'');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(L+gw*i+1,top-6,gw-2,bot-top+30)}}});
+      s+=H(L,Rr,y(0),'base')+T(L,h-3,ends.length===1&&ends[0].startsWith('year')?'years to '+long3(ends[0].slice(8)):'its own years')+(half(c[N-1])?T(Rr,h-3,ph?'to '+c[N-1][0].slice(5).replace(/ \d\d(\d\d)$/,' \u2019$1'):'half a year','','end'):'');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(L+gw*i+1,top-6,gw-2,bot-top+30)}}});
 }
 function lend(){
   /* false: a year that earned nothing before interest and tax; there is no part of nothing, so no column. alone: other income made most of it and is left out, as in the sentence */

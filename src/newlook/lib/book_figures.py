@@ -68,6 +68,16 @@ def live_start(y: System) -> tuple[pd.Timestamp, float]:
     return pd.Timestamp(fill if fill is not None else eq.index[0]), float(eq.iloc[0])
 
 
+def emptied(y: System, market: pd.Series) -> dict:
+    """{"empty": what a page says of a list that holds no share}: when its last ones were sold, and what it has made since it is live beside the
+    market. {} for every other list."""
+    if not y.emptied:
+        return {}
+    start, value = live_start(y)
+    return {"empty": {**y.emptied, "since": iso(start), "a": number((float(y.series.equity.iloc[-1]) / value - 1) * 100),
+                      "b": number(window_return(market, start, y.as_of, as_percent=True)) if market.index[-1] >= y.as_of else None}}
+
+
 def line(y: System, index: pd.Series, market: pd.Series) -> list[list]:
     """[day, the list, its index, the market] each session since the live start, all 100 there."""
     start, value = live_start(y)
@@ -162,8 +172,11 @@ RULES = {"rank buffer": "place", "\u221220% line": "price"}     # exit_watch.nea
 
 
 def nearest(row, rules) -> tuple[str | None, float | None]:
-    """The selling rule with the least room and that room, as exit_watch.nearest_rule words it."""
+    """The selling rule with the least room and that room, as exit_watch.nearest_rule words it. A share without a close on the day is
+    sold for that, whatever its last price says: "close", without a room."""
     from src.engine.exit_watch import nearest_rule
+    if "without a close" in str(row.get("why")):
+        return "close", None
     said = nearest_rule(row, rules)
     if not said:
         return None, None

@@ -58,7 +58,7 @@ def count(x: pd.DataFrame, history: dict) -> dict:
         out["moves"].append([f"{low}-{high}", *row])
     out["passes"] = _spread([len(good.get(d, ())) for d in checks])
     out["place100"] = out["still"][0]
-    out["rulepass"] = round(float(np.mean([len(good[a] & good[b]) / len(good[a]) * 100 for a, b in zip(base, base[1:]) if len(good.get(a, ()))])))
+    out["rulepass"] = round(float(np.mean([len(good[a] & good.get(b, set())) / len(good[a]) * 100 for a, b in zip(base, base[1:]) if len(good.get(a, ()))])))
     out["high10"] = _near_high(r, base)
     out["highs"], out["lows"] = _new_ones(x, weeks, history)
     return out

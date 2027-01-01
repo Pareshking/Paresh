@@ -127,6 +127,8 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
         if y is None:
             continue
         rules = {"place": int(y.rules.buffer_n), "below_high": round((1 - y.rules.high_pct) * 100), "averages": 2 if y.rules.exit_ema != 50 else 1}
+        if getattr(y, "emptied", None):       # it holds no share
+            continue
         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
         off = dict(y.plan.off_list or {})
         for a in y.assessed.to_dict("records"):
@@ -293,7 +295,7 @@ def make(site: Any, first: bool = False) -> dict:
     better = pd.to_numeric(tm.ranking["12M Return"], errors="coerce").dropna()
     young = [s for s in shares.ranked.index if s in ranked.columns and (p := ranked[s].first_valid_index()) is not None and p > day - pd.DateOffset(years=2, days=-7)]
     d = {
-        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(index.asof(x)) for x in days], "nth": [int((sessions > x).sum()) for x in days],
+        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(index.asof(x)) for x in days], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
         "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
         "lists": [int(lists[k] is not None) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),

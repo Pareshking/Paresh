@@ -70,7 +70,18 @@ class System:
         """src/ui/book_series.BookSeries: the book's value each day, and the table of its holdings."""
         from src.core.config import MODEL_BOOK_CAPITAL
         from src.ui.book_series import book_series
-        return book_series(self.book, self.record, self.ledger, self.ranking, self.deep, self._bench, MODEL_BOOK_CAPITAL)
+        return in_cash(self) if self.emptied else book_series(self.book, self.record, self.ledger, self.ranking, self.deep, self._bench, MODEL_BOOK_CAPITAL)
+
+    @cached_property
+    def emptied(self) -> dict | None:
+        """{"day": the close at which its last shares were sold, "sold": how many} for a list that holds none: every one was past a line and
+        no share passed the filters, as at the end of October 2008. None for a list that holds shares, and for one that has not begun."""
+        trades = self.record.get("tradebook")
+        if len(self.book) or trades is None or not len(trades) or not self.record.get("live_meta"):
+            return None
+        sold = trades[trades["Action"].astype(str).str.contains("SELL")]
+        day = pd.Timestamp(sold["Period Start"].max())
+        return {"day": f"{day:%Y-%m-%d}", "sold": int((sold["Period Start"] == sold["Period Start"].max()).sum())}
 
     @cached_property
     def rules(self):
@@ -86,11 +97,29 @@ class System:
 
     @cached_property
     def plan(self):
-        """The plan Actions shows: sells, buys, holds, next in line."""
+        """The plan Actions shows: sells, buys, holds, next in line. A list in cash sells nothing; what it would buy is not planned here."""
+        from src.engine.actions import Plan
         from src.engine.rebalance_calendar import next_rebalance
         from src.ui.model_plan import model_plan
-        return model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
+        return Plan([], [], [], []) if self.emptied else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
                           next_rebalance(self.as_of)[0])
+
+
+def in_cash(y: System):
+    """The value of a list that holds no share: its record to the sale of the last ones, then the same sum each day; no row of holdings."""
+    from src.core.config import MODEL_BOOK_CAPITAL
+    from src.ui.book_series import BookSeries
+    from src.ui.views.portfolio_view import build_portfolio_history
+    history = build_portfolio_history(y.record, MODEL_BOOK_CAPITAL, y.ledger, y.record["live_meta"])
+    worth, index = history["equity_daily"], history["benchmark_daily"]
+    after = y.deep.index[(y.deep.index > worth.index[-1]) & (y.deep.index <= y.as_of)]
+    worth = pd.concat([worth, pd.Series(float(worth.iloc[-1]), index=after)])
+    bench = None if y._bench is None else pd.to_numeric(y._bench, errors="coerce").dropna()[:y.as_of]
+    if bench is not None and len(bench[:index.index[-1]]):
+        index = pd.concat([index, bench.reindex(after, method="ffill") / float(bench[:index.index[-1]].iloc[-1]) * float(index.iloc[-1])])
+    none = pd.DataFrame({c: pd.Series(dtype=object if c == "Symbol" else float) for c in ("Symbol", "Shares", "Weight %", "Return since Entry %", "Current Value (\u20b9)")})
+    return BookSeries(equity=worth, benchmark=index, value=float(worth.iloc[-1]), holdings=0.0, table=none, history=history, prices=y.deep[:y.as_of],
+                      benchmark_close=bench, as_of=y.as_of)
 
 
 def prepared(ranking: pd.DataFrame, prices: pd.DataFrame, deep: pd.DataFrame, system: str) -> pd.DataFrame:

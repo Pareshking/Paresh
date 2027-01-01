@@ -12,8 +12,10 @@ const day=(s,o={})=>{const d=dt(s);return (o.wd?WD[d.getUTCDay()].slice(0,3)+' '
 const longDay=s=>dt(s).getUTCDate()+'\u00a0'+MON[dt(s).getUTCMonth()];
 const wday=s=>WD[dt(s).getUTCDay()];
 const NA='\u2013';
-const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(p)+'%';
-const un=(v,p=1)=>v==null?NA:Math.abs(v).toFixed(p)+'%';
+/* a share can rise more than tenfold: from a thousand per cent on the figure has its comma */
+const bigNum=(v,p)=>{const a=Math.abs(v);return +a.toFixed(p)<1000?a.toFixed(p):a.toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})};
+const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+bigNum(v,p)+'%';
+const un=(v,p=1)=>v==null?NA:bigNum(v,p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
 /* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
@@ -30,6 +32,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
 const phone=matchMedia('(max-width:47.99em)');
+/* a list that holds no share at all, as at the end of October 2008: e is emptied() of src/newlook/lib/book_figures.py. The same words on Dashboard, Actions and Portfolio */
+const INCASH=e=>`At the close of ${longDay(e.day)} its last ${e.sold===1?'share was':num(e.sold)+' shares were'} sold: each was past a line of the rule, and no share passed both filters. All its money is cash, on paper. Since ${longDay(e.since)} it ${Math.abs(e.a)<.05?'made nothing':(e.a<0?'lost ':'gained ')+un(e.a)}${e.b==null?'':`; the market ${Math.abs(e.b)<.05?'stood still':(e.b<0?'lost ':'gained ')+un(e.b)}`}.`;
 /* two forms of a line that changes with a question stand in one place, one of them unseen: nothing below them moves */
 const turns=(host,a,on)=>{host.innerHTML=a.map((t,i)=>`<div${i===on?'':' class="off" aria-hidden="true"'}>${t}</div>`).join('')};
 const sure=(k,t)=>put(k,t?`<b>How sure?</b> ${t}`:'');

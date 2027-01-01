@@ -207,9 +207,12 @@ def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None
 
 # ── strong shares, lately and by the market's weather ─────────────────────────
 
+YEAR_COUNTS = 11            # months: the first year of the file, 2010, has eleven
+
+
 def strong_lately(health: pd.DataFrame) -> dict | None:
     """The 50 strongest shares of the Nifty 500 beside the index, before costs, from the site's monthly file (momentum_health.csv):
-    years ahead since 2010, the last two years, and how far behind its best lead at each month's end."""
+    years ahead since 2010 (a running year apart), the last two years, and how far behind its best lead at each month's end."""
     m = health.dropna(subset=["top50", "nifty500"]).copy()
     if len(m) < 25:
         return None
@@ -217,7 +220,9 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
     m = m.set_index("p").sort_index()
     grow = lambda s: (float(np.prod(1 + s / 100)) - 1) * 100  # noqa: E731
     years = pd.DataFrame({c: m[c].groupby(m.index.year).apply(grow) for c in ("top50", "nifty500")})
-    lead = years["top50"] - years["nifty500"]
+    every = years["top50"] - years["nifty500"]
+    running = int(every.index[-1]) if (m.index.year == every.index[-1]).sum() < YEAR_COUNTS and len(every) > 2 else None
+    lead = every.drop(running) if running else every                 # a year of one or two months is no year won or lost
     two = m.iloc[-24:]
     ratio = ((1 + m["top50"] / 100) / (1 + m["nifty500"] / 100)).cumprod()
     behind = drawdown(ratio) * 100
@@ -229,8 +234,8 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
             spells.append((since, p - 1, (p - since).n, float(behind[since:p].min())))
             since = None
     longest = max(spells, key=lambda s: s[2]) if spells else None
-    return {"since": int(years.index[0]), "years": len(years), "years_ahead": int((lead > 0).sum()), "to": str(m.index[-1]), "from": str(two.index[0]),
-            "two_years_lead": number(grow(two["top50"]) - grow(two["nifty500"]), 4), "last_years": [[int(y), number(lead[y])] for y in lead.index[-2:]],
+    return {"since": int(years.index[0]), "years": len(lead), "years_ahead": int((lead > 0).sum()), "to": str(m.index[-1]), "from": str(two.index[0]),
+            "two_years_lead": number(grow(two["top50"]) - grow(two["nifty500"]), 4), "last_years": [[int(y), number(lead[y])] for y in lead.index[-2:]], "running": [running, number(every[running])] if running else None,
             "behind": [[str(p), number(v)] for p, v in behind.items()],
             "longest": None if longest is None else {"from_": str(longest[0]), "to": str(longest[1]), "months": longest[2], "deepest_pct": number(longest[3], 0)},
             "now_pct": number(behind.iloc[-1], 0)}

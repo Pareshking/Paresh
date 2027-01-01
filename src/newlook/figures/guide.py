@@ -80,6 +80,8 @@ def companies(y: systems.System, weights) -> tuple[list[list], float]:
 def holdings(y: systems.System) -> tuple[list[list], list[str]]:
     """([code, its place as the rule counts, % below the high, % over the average it is kept on, 1 when it stays] in the order of the
     places, the held ones that are no longer in the index)."""
+    if y.emptied:
+        return [], []
     r = y.assessed.set_index("Symbol")
     have = y.ranking.set_index("Symbol")
     rows, off = [], []
@@ -184,7 +186,7 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
     if small is not None:
         rows.append(["our smaller list", number(pd.to_numeric(small.ranking["Market Cap (Cr)"], errors="coerce").median(), 4)])
     w = tm.series.table.set_index("Symbol")["Weight %"].astype(float)
-    return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum() / w.sum() * 100)) if len(w) else None}
+    return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum())) if len(w) else None}      # of all its money, the cash with it
 
 
 # ── the record ────────────────────────────────────────────────────────────────
@@ -306,7 +308,7 @@ def make(site: Any, first: bool = False) -> dict:
     dots = past.get("next_month")
     moves = past.get("moves")
     d = {
-        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]),
+        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]), "emptied": tm.emptied,
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
         "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,

@@ -70,7 +70,7 @@ def ten_falls(close: pd.Series, limit: float = 15) -> list[dict]:
 
 
 def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
-    """rows: [year, deepest fall from a high of the same year, the year's change] since `first`, the running year to its last close; the
+    """rows: [year, deepest fall from a high of the same year or its opening level, the year's change] since `first`, the running year to its last close; the
     usual deepest fall; how many whole years held a fall of `limit` or more, and how many of them still ended higher."""
     s = close.dropna()
     before = s[:f"{first - 1}-12-31"]
@@ -79,12 +79,12 @@ def by_year(close: pd.Series, first: int = 2000, limit: float = 10) -> dict:
     from src.engine.rebalance_calendar import closes_month
     last, seen = float(before.iloc[-1]), []
     for y, g in s[f"{first}":].groupby(s[f"{first}":].index.year):
-        low = drawdown(g) * 100
+        low = drawdown(pd.concat([s[:g.index[0]].iloc[-2:-1], g])).iloc[1:] * 100      # a year that falls from its first day falls from the last close before it
         seen.append((int(y), float(low.min()), (float(g.iloc[-1]) / last - 1) * 100, low.idxmin()))
         last = float(g.iloc[-1])
     over = s.index[-1].month == 12 and closes_month(s.index[-1])
     deep = [r for r in (seen if over else seen[:-1]) if r[1] <= -limit]
-    return {"rows": [[y, to_show(a, 1), to_show(b, 1)] for y, a, b, _ in seen], "usual": to_show(np.median([r[1] for r in seen]), 1), "deepest_on": iso(seen[-1][3]),
+    return {"rows": [[y, to_show(a, 1), to_show(b, 1)] for y, a, b, _ in seen], "usual": to_show(np.median([r[1] for r in (seen if over or len(seen) < 2 else seen[:-1])]), 1), "deepest_on": iso(seen[-1][3]),
             "running": not over, "with_a_fall": len(deep), "higher": sum(r[2] > 0 for r in deep)}
 
 
