@@ -56,7 +56,7 @@
 /* choices over a picture */
 .picks{display:flex;flex-wrap:wrap;gap:.6rem var(--s6);justify-content:space-between}
 .picks .chips label{flex:none}.wd{font-style:normal}.over i.wide{white-space:nowrap}
-@media (max-width:47.99em){.dayafter{padding-inline:var(--gut)}.picks{display:grid;gap:.5rem;justify-content:stretch}.picks .chips label{flex:1}.picks .chips span{padding-inline:.2rem;font-stretch:88%}}
+@media (max-width:47.99em){.dayafter{padding-inline:var(--gut)}.picks{display:grid;gap:.5rem;justify-content:stretch}.picks .chips{flex-wrap:wrap}.picks .chips label{flex:1}.picks .chips span{padding-inline:.2rem;font-stretch:88%}}
 @media (max-width:22.4em){.picks .chips span{font-stretch:76%}}
 /* the price: a landscape over the whole width. Above it the pale page, below it the dark one; the ground is the 200-day line */
 .land,.pour,.crowd{margin-inline:0}
@@ -79,7 +79,7 @@
 .notes li>i{font-style:normal;font-weight:var(--w-strong);font-size:var(--f-min);inline-size:1.4rem;block-size:1.4rem;display:grid;place-items:center;padding-block-start:.12em;background:var(--ink);color:var(--bg);border-radius:var(--r-small)}
 .after{display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between;align-items:center;margin-block:.4rem .6rem}
 @media (min-width:64em){.notes{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));padding-block-start:.4rem}}
-@media (max-width:47.99em){.after .chips{inline-size:100%}.after .chips label{flex:1}.after .chips span{padding-inline:.2rem;font-stretch:88%}.codes{font-stretch:86%;gap:.1rem .7rem;flex-wrap:nowrap;white-space:nowrap}}
+@media (max-width:47.99em){.after .chips{inline-size:100%}.after .chips label{flex:1}.after .chips span{padding-inline:.2rem;font-stretch:88%}.codes{font-stretch:86%;gap:.1rem .7rem;white-space:nowrap}}
 .openres{min-block-size:2.75rem}
 /* the table and the line under the price picture stand on the dark part: they take its light ink by day too */
 .darkink{color:var(--ink)}

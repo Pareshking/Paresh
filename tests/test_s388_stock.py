@@ -102,7 +102,7 @@ def share(**k):
     """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
     lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "known": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
     q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
-    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "rd": [], "ordinary": [1.3, -.45, 15], "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
+    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "y": [], "rd": [], "ordinary": [1.3, -.45, 15], "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
          "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
     price = {"close": 2230.0, "last": "2026-12-30", "from": "2024-12-18", "first": "2026-12-24", "top": [2250.6, "2026-12-24"], "hi": [2250.6, "2026-12-24"], "ordinary": 1.3, "move": -.45, "larger": 15, "sessions": 502}
     earn = {"lender": False, "times": 126.1, "timesx": 132.0, "times_kind": None, "times_wo": None, "times_why": None, "loss_without_other": False}
@@ -110,7 +110,7 @@ def share(**k):
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stuck=None, stands=None,
            first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], sold=[], unread=[], ahead=[],
-           young=None, company=None, trade=None, state=False, stored=False, many=None, parted=[], hours=False)
+           young=None, company=None, trade=None, state=False, stored=False, many=None, parted=[], hours=False, later=None, traded=20)
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
