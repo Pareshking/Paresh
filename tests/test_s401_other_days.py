@@ -247,6 +247,9 @@ def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_
     assert said(first, [dict(live=live)]) == [[[2, 6.6, 3], [1.9, None, 2]]]
     second = both + cut("portfolio", "const fillup=L=>", ",A=fillup(") + ";const out=fillup(deep).map(r=>r.slice(1,4));"
     assert said(second, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [[[-5, -2.9, -6], [-5.8, None, -6.5]]]
+    tip = both + "const YO='',MK='',I2='',NA='\u2013',sg=v=>v.toFixed(1),day=d=>d," + cut("portfolio", "fillup=L=>", ",A=fillup(") + "," + cut("portfolio", "z=v=>v==null?", ",lw=") + \
+        ",lw=d=>d[1],na=0,D=fillup(deep)," + cut("portfolio", "tip:i=>{const d=D[i],v=lw(d)", "'Momentum 50','thin']]}}").replace("tip:", "tip=") + "'Momentum 50','thin']]}};const out=tip(1).r.map(r=>r[1]);"
+    assert said(tip, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [["-5.8", "\u2013", "-6.5"]]
     assert "The market\u2019s last close here is of " in (PAGES / "portfolio" / "page.js").read_text(encoding="utf-8")
     assert "carried on with the indices to `:''}${longDay(ixTo)}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
 
@@ -271,7 +274,14 @@ def test_portfolio_without_a_list_names_the_day_of_its_prices_and_has_no_steps_t
     piece = "const at={},gone=[];(()=>{" + cut("portfolio", "if(F.none){", "\nconst B=F.before") + "})();const out=[at['.asof']?.textContent??null,gone[0]];"
     stubs = "const $=k=>at[k]??={},$$=k=>(gone.push(k),[]),day=d=>d,header=()=>{},INCASH=()=>'';"
     have, without = said(piece.replace("const at={},gone=[];", "const at={},gone=[]," + stubs[6:]), [dict(F=dict(none=True, as_of="2027-02-26")), dict(F=dict(none=True))])
-    assert have == ["Prices to the close of 2027-02-26", ".pick,#kinds,#tabs,#stops"] and without == [None, ".pick,#kinds,#tabs,#stops,.asof"]
+    assert have == ["Prices to the close of 2027-02-26", ".pick,#kinds,#ages,#tabs,#stops"] and without == [None, ".pick,#kinds,#ages,#tabs,#stops,.asof"]
 
     sold = "const out=`" + cut("guide", "${HO.length+D.left.length?", "${LIVE&&") + "`.trim();"
     assert said(sold, [dict(HO=h, D=dict(left=[]), SO=dict(up=u)) for h, u in (([], 0), ([1, 2, 3], 1))]) == ["It holds none now.", "Of the 3 it holds, 1 is up."]
+
+
+def test_ranges_of_two_figures_before_the_point_fit_a_phone():
+    """26 February 2027: "-40.1 to -34.3%" made Dashboard's table six pixels wider than a phone of 390, and the page scrolled sideways."""
+    piece = "const out=`" + cut("dashboard", "${res.some(r=>", '"><caption') + "`;"
+    row = lambda a, b, r, own=False: dict(res=[dict(a=a, b=b, r=r)], L=dict(ix=dict(own=own)))  # noqa: E731
+    assert said(piece, [row(-35.8, -32.3, [-40.1, -34.3]), row(12.1, 3, [-2.2, 15.2]), row(1, 2, None), row(-10.2, 1, None, True)]) == [" two-digit", "", "", " two-digit"]

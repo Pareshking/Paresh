@@ -156,6 +156,17 @@ def test_what_each_100_earned(k, is_):
     assert is_ in words(year(MARCH[-1], **k))["roc"]
 
 
+@pytest.mark.parametrize(("k", "head", "is_"), [
+    ({"roce_pct": 4, "pbt": -1558, "interest": 366}, "\u20b94 in the year to March 2026, one-off costs left out.", "before interest and tax, one-off costs left out; with them it lost \u20b91,192\xa0Cr."),
+    ({"roce_pct": -2, "pbt": 34548, "interest": 21495}, "It lost \u20b92 in the year to March 2026, one-off gains left out.", "before interest and tax, one-off gains left out; with them it earned \u20b956,043\xa0Cr."),
+    ({"roce_pct": 4, "pbt": None}, "\u20b94 in the year to March 2026.", "before interest and tax."),
+])
+def test_an_earning_beside_a_loss_of_the_same_year_says_why(k, head, is_):
+    """Zetwerk, to March 2026: "4 on each 100" stood a few lines over "it lost 1,192 crore", both before interest and tax. Eighteen shares read so."""
+    w = words(year(MARCH[-1], **k))
+    assert w["rochead"] == head and w["roc"].endswith(is_)
+
+
 # ── who holds it ──────────────────────────────────────────────────────────────
 
 LAST, NOW = "2025-09-30", "2026-09-30"

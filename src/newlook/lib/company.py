@@ -160,13 +160,15 @@ def lend(r) -> dict | None:
 
 
 def earned(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
-    """Earned on each \u20b9100 in the business in the last year, and whether money raised in that year lowers it."""
+    """Earned on each \u20b9100 in the business in the last year, and whether money raised in that year lowers it. The source leaves one-off gains and costs out of it;
+    `all_in`: what the year made with them, where that is a loss beside an earning or the other way round (Zetwerk, to March 2026: 4 on each 100, and a loss of 1,192 crore)."""
     rows = rows[rows["roce_pct"].notna()]
     if rows.empty or rows["period_end"].iloc[-1] < day - OLD:
         return None
     r = rows.iloc[-1]
     all_ = r["equity"] + r["reserves"] + r["borrowings"]
-    return {"to": r["period_end"], "months": int(r["months"]) if _ok(r["months"]) else 12, "of": float(r["roce_pct"]), "raised": bool(_ok(all_) and all_ > 0 and _ok(r["cash_financing"]) and r["cash_financing"] >= RAISED * all_)}
+    base = float(r["pbt"] + r["interest"]) if _ok(r["pbt"]) and _ok(r["interest"]) else 0.0
+    return {"to": r["period_end"], "months": int(r["months"]) if _ok(r["months"]) else 12, "of": float(r["roce_pct"]), "all_in": base if abs(base) >= .5 and base * r["roce_pct"] < 0 else None, "raised": bool(_ok(all_) and all_ > 0 and _ok(r["cash_financing"]) and r["cash_financing"] >= RAISED * all_)}
 
 
 # ── the years of the picture ──────────────────────────────────────────────────
