@@ -158,15 +158,15 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
                                 f"({made} of {CUT_SHORT_WALKS_MAX} walks made, S311)")
         left = f" (for part of the lists: Screener stopped the walk; {made} walks made, the next night's run fills it)"
     if store_published is not None and (daily_success is None or daily_success < store_published):
-        return "daily", (f"the store reaches {target}{left} (published {store_published:%d %b %H:%M} UTC) but no daily sync has "
-                         "succeeded since")
+        return "daily", (f"the store reaches {target}{left} (it or NSE's closes published {store_published:%d %b %H:%M} UTC) but "
+                         "no daily sync has succeeded since")
     return "none", f"the store reaches {target}{left} and a daily sync has run since it was published: nothing to catch up"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", required=True, help="the published Screener store")
-    ap.add_argument("--store-published", default="")
+    ap.add_argument("--store-published", default="", help="when the newer of the store and NSE's closes was published (S419)")
     ap.add_argument("--daily-success", default="")
     ap.add_argument("--screener-success", default="", help="when the newest successful Screener sync started")
     ap.add_argument("--refused", default="", help="when each recent Screener sync whose store was refused started, "
