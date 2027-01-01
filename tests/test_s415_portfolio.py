@@ -6,7 +6,7 @@ import pandas as pd
 
 from src.newlook import pages
 from src.newlook.lib import book_figures as bf
-from tests.test_s388_second_reader import cut, said
+from tests.test_s388_second_reader import THEME, cut, said
 
 PAGE = (pages.STATIC / "pages/portfolio/page.js").read_text(encoding="utf-8")
 WORDS = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],MNY=s=>MN(s)+' '+YR4(s),list3=and,pc=(v,p=1)=>sg(v,p),flat=(v,p=1)=>Math.abs(v).toFixed(p);"
@@ -55,7 +55,7 @@ def test_what_came_back_is_not_called_back_while_it_is_behind():
 
 def test_a_table_that_goes_on_to_the_right_says_so():
     region = cut("portfolio", "region=(id,name", ";\n")
-    assert "More columns to the right" in region and "hidden" in region and "scrollWidth<=t.clientWidth+1" in PAGE and "fold();onward();" in PAGE
+    assert "wide-t" in region and "sideways($$('.wide-t'))" in PAGE and "More columns to the right" in THEME and "t.scrollWidth<=t.clientWidth+1" in THEME
 
 
 def test_the_smallest_sum_in_whole_shares():

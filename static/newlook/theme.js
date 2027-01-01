@@ -275,11 +275,14 @@ function slimBar(){
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
 addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
 addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
+/* a table wider than its box says so, in a line above it, at every width */
+const sideways=boxes=>boxes.forEach(t=>{const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1});p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
 /* ---------- tabs ----------
    the tab of the part being read is marked. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
 function tabs(more=[]){
   const links=$$('.stops a'),spots=[...links.map(a=>[a.hash.slice(1),a.hash]),...more];
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{const on=a.hash==='#'+e.target.dataset.stop;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -54% 0px'});
+  const mark=h=>links.forEach(a=>a.hash===h?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')),atTop=()=>scrollY<10&&links[0]/* a short first part: the line at 45% of the screen is in the second already */;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(atTop()?links[0].hash:'#'+e.target.dataset.stop)}),{rootMargin:'-45% 0px -54% 0px'});
   spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
   /* the tabs and the slim bar take the colour of the part they lie on */
   const parts=[...$$('.zone,.zone~:is(aside,figure),:is(aside,figure):has(~.zone)'),$('.foot')].filter(Boolean),tone=e=>e.dataset.tone||(e.matches('.deep')?'deep':e.matches('.s2')?'z2':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1');
@@ -287,5 +290,5 @@ function tabs(more=[]){
   /* a picture with a ground of its own (lies) counts before the part it stands in */
   LIES=e=>eyes.forEach(o=>o.observe(e));$$('.lies,.under[data-tone]').forEach(LIES);
   /* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
-  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0])},{passive:true});
+  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0]);if(atTop())mark(links[0].hash)},{passive:true});
 }

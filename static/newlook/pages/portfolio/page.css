@@ -159,6 +159,8 @@ th:first-child>.sort{justify-content:flex-start}
   .mini th,.mini td{padding-inline-start:.4rem}.mini td.t,.mini th.t{padding-inline-start:.7rem}
   .withlink>.out{padding-block-end:.35rem}
 }
+/* the closing line under the last fold has the rule */
+#four{border-block-end:0}
 @media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now dt,.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.18rem}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
 .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}

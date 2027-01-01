@@ -14,7 +14,7 @@ const para=(c,t,x='')=>`<p class="${c}"${x}>${t}</p>`,say=t=>para('say',t),one=t
 const wide=t=>`<span class="wide">${t}</span>`,slim=t=>`<span class="slim">${t}</span>`,ico2=k=>`<svg class="ic"><use href="#i-${k}"/></svg>`,down=(h,t)=>`<a class="on-link" href="#${h}">${t} ${ico2('down')}</a>`;
 const ask=(id,q,a,w,v,c='')=>`<details class="ask" id="${id}"><summary><b>${q}</b> <span>${a}</span></summary><div class="inside ${c}"><div class="words">${w}</div><div class="shown">${v}</div></div></details>`,asks=(name,...a)=>`<div class="asks" role="group" aria-label="${name}">${a.filter(Boolean).join('\n')}</div>`;
 const table=(head,rows,c='')=>`<table class="tbl num mini ${c}"><thead><tr>${head.map((h,i)=>i?`<th scope="col">${h}</th>`:'<td></td>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((q,i)=>i?`<td>${q}</td>`:`<th scope="row">${q}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
-const two=(a,an,b,bn,p=1)=>`<dl class="two num"><div><dt>${LI}${an}</dt><dd>${pc(a,p)}</dd></div><div><dt>${MKI}${bn}</dt><dd>${pc(b,p)}</dd></div></dl>`,region=(id,name,t='')=>`<p class="fine onward" hidden>More columns to the right: push the table sideways.</p><div class="wide-t${t}" tabindex="0" role="region" aria-label="${name}"><table class="num" id="${id}"></table></div>`;
+const two=(a,an,b,bn,p=1)=>`<dl class="two num"><div><dt>${LI}${an}</dt><dd>${pc(a,p)}</dd></div><div><dt>${MKI}${bn}</dt><dd>${pc(b,p)}</dd></div></dl>`,region=(id,name,t='')=>`<div class="wide-t${t}" tabindex="0" role="region" aria-label="${name}"><table class="num" id="${id}"></table></div>`;
 /* a figure the site does not hold yet, said in its own place */
 const notyet=(what,why)=>`<p class="none"><b>Not here yet:</b> ${what}. ${why}</p>`;
 const IX='Nifty Total Market',OUTK='worked out',M0=F.months||[],OUT=M0.filter(r=>r[1]===OUTK),LV=M0.filter(r=>r[1]!==OUTK),LAST=M0.at(-1),RUN=LAST&&LAST[1]==='running',DONE=LV.filter(r=>r[1]!=='running'),SEEN=DONE.filter(r=>r[4]!=null),AHEAD=SEEN.filter(r=>r[2]>r[3]).length;
@@ -583,7 +583,6 @@ function files(){
   put('get-lists','portfolio_lists.csv',[['bought and sold on','kind','symbol','what was done','price','part of the money %','why'],...F.lines.map(r=>[r[0],F.lists.find(l=>l[0]===r[0])?.[1]||'',...r.slice(1)])]);
 }
 /* the words over a table that goes on to the right stand only while it does: its width, and what fills it later, decide */
-const onward=()=>$$('.wide-t').forEach(t=>{const o=new ResizeObserver(()=>t.previousElementSibling.hidden=t.scrollWidth<=t.clientWidth+1);o.observe(t);o.observe(t.firstElementChild)});
 /* ================= the page ================= */
 function render(){
   if(list()!=='tm')return younger(list());
@@ -599,7 +598,7 @@ addEventListener('hashchange',openIt);
 /* come from another page to a part far down, with motion switched off: the browser jumps before the pictures stand, so once they do, to its place again; not on the way back, where the browser knows the place. With motion on the browser glides there and follows what grows on the way; a second jump into that glide ends 370 to 2,300 px past the part (31 December) */
 if(calm.matches&&location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(hashId())?.scrollIntoView({behavior:'instant'}),80));
 {const l=listFirst();if(l!=='tm')pick(l)}
-const fold=folds();fold();onward();QUEUE.do($('#t-months'),()=>draw('t-months',tables));draw('get-months',files);render();header();
+const fold=folds();fold();sideways($$('.wide-t'));QUEUE.do($('#t-months'),()=>draw('t-months',tables));draw('get-months',files);render();header();
 choose(render);
 phone.addEventListener('change',()=>{fold();render()});document.fonts.ready.then(()=>{$('#c-strip')?._paint?.()});
 slimBar();tabs();openIt();

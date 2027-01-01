@@ -105,7 +105,7 @@
 .ac .rd{align-content:flex-start} /* where the longest reading needs two lines, the first words stood higher than the figures beside them */
 @media (min-width:64em){.asks.first:not(:has(>:nth-child(2))){grid-template-columns:minmax(0,1fr)}}
 @media (max-width:23.99em){.ord tbody td{font-size:var(--f-note);font-stretch:84%}}
-.wideform :is(th[scope=row],td){padding-inline:.7rem}.wideform td{font-weight:var(--w-text)}.wideform td.now{font-weight:var(--w-strong)}
+.wideform :is(th,td){padding-inline:.45rem}.wideform thead th:first-child{padding-inline-start:.45rem}.wideform td{font-weight:var(--w-text)}.wideform td.now{font-weight:var(--w-strong)}
 .wideform thead th:last-child,.wideform td:last-child{text-align:start}
 .wraps thead th:first-child{text-align:start;padding-inline-start:0}
 .asks.first .ask.late0{border:2px solid var(--ink)}

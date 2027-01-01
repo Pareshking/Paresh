@@ -177,6 +177,8 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .row span small{display:block}
 #answer>.viz{margin-block-start:var(--s4)}
 .say .lk{display:inline;min-block-size:0;padding-block:.65rem}
+/* links inside a sentence: the line keeps its height, the finger its room */
+#weights .lk{padding-block:0;position:relative}#weights .lk::after{content:"";position:absolute;inset:-.6rem 0}
 .late{background:var(--fill);color:var(--onfill);padding:.1rem .4rem 0;border-radius:var(--r-small)}.asof .late{display:block}#ages .late{color:var(--onfill);white-space:nowrap}
 .sells .w::after,.second .w::after{inset-block:-.95rem}
 @media (max-width:22.4em){.bt .seg label>span{font-size:var(--f-min);font-stretch:86%;padding-inline:.15rem}#bch,#pch{flex-wrap:wrap}#bch label,#pch label{flex:auto}.acts .btn{font-size:var(--f-note);padding-inline:.3rem}}
