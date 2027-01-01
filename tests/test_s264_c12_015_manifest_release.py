@@ -182,7 +182,7 @@ UNNAMED = [
     ".github/workflows/r2_observed_trading_sessions.yml", "scripts/publish_nse_closes.sh",
     "scripts/app_pack.py", "scripts/track_record_r2_copy.py", "src/engine/freeze_bundle.py",
     "scripts/import_nse_history.py", "scripts/nse_collect.py", "scripts/history_archive.py",
-    ".github/workflows/company_pages_once.yml",
+    ".github/workflows/company_pages_once.yml", ".github/workflows/announcements_once.yml", ".github/workflows/result_files_once.yml",
 ]
 
 

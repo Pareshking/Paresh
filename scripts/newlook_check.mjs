@@ -81,7 +81,8 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   await p.waitForTimeout(1500); const [is, at1] = await stands(); if (is !== was || Math.abs(at1 - at0) > 2) fault(`newer figures moved the reader: "${was}" at ${at0} px, now "${is}" at ${at1} px`);
   if (other) {
     const y = await p.evaluate(() => scrollY), [part, top] = await stands(); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
-    await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 }); await p.waitForTimeout(1500);
+    await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 });
+    await p.waitForFunction(() => !window.__newlook.S.stay, undefined, { timeout: 15000 }); await p.waitForTimeout(500);      // the page puts him there again while it still grows, three seconds long: read after that (Firefox on a busy machine was 6 and 69 px off before)
     const z = await p.evaluate(() => scrollY), [now, at] = await stands();      // the same words at the same height, or at least the same height of the page
     if (Math.abs(z - y) > 2 && (now !== part || Math.abs(at - top) > 2)) fault(`away and Back: at ${z} px instead of ${y}, "${now}" instead of "${part}"`);
   } else console.log('no other new page yet: away and Back not tried');
