@@ -41,6 +41,33 @@ class Missing(ValueError):
     """A setting reads a file that is not at hand. Said on the page, never skipped."""
 
 
+class _Line:
+    """pandas' exponential mean (`ewm`) of every share, carried on from the last evening asked for. A test that puts the money of a
+    sale to work the next day asks for one evening after another: the whole table anew for each of them took minutes (S408)."""
+
+    def __init__(self, alpha: float, adjust: bool, least: int, row: Callable[[int], np.ndarray]):
+        self.keep, self.new, self.adjust, self.least, self.row = 1.0 - alpha, 1.0 if adjust else alpha, adjust, least, row
+        self.i = -1
+
+    def on(self, i: int) -> np.ndarray:
+        if self.i < 0 or i < self.i:
+            self.i, self.mean = 0, self.row(0).astype("float64")
+            self.weight, self.seen = np.ones(len(self.mean)), np.isfinite(self.mean).astype(int)
+        for k in range(self.i + 1, i + 1):
+            x, begun = self.row(k), ~np.isnan(self.mean)
+            there = ~np.isnan(x)
+            self.seen += there
+            self.weight[begun] *= self.keep
+            on = begun & there
+            old, was, now = self.weight[on], self.mean[on], x[on]
+            self.mean[on] = np.where(was == now, was, (old * was + self.new * now) / (old + self.new))
+            self.weight[on] = old + self.new if self.adjust else 1.0
+            first = there & ~begun
+            self.mean[first] = x[first]
+        self.i = i
+        return np.where(self.seen >= self.least, self.mean, np.nan)
+
+
 class Panel:
     def __init__(self, prices: pd.DataFrame, membership: Mapping[str, Any] | None, sectors: Mapping[str, str], *, gate: pd.DataFrame | None = None,
                  sector_before: Mapping[str, Mapping[str, str]] | None = None, levels: Callable[[str], pd.Series | None] | None = None,
@@ -232,13 +259,21 @@ class Panel:
     def average(self, span: int, at: np.ndarray) -> np.ndarray:
         """The average line (the engine's: exponential, from the first price on file), blank for a share with under 30 prices."""
         def make():
-            out = np.empty((len(at), len(self.cols)))
-            for a in range(0, len(self.cols), 256):          # a part of the shares at a time: the whole table is another 66 MB
-                out[:, a:a + 256] = self.frame.iloc[:, a:a + 256].ewm(span=span).mean().to_numpy()[at]
+            if len(at) == 1:
+                out = self._line(("average on", span), lambda: _Line(1 / (1 + (span - 1) / 2), True, 1, self.px.__getitem__)).on(int(at[0]))[None, :]
+            else:
+                out = np.empty((len(at), len(self.cols)))
+                for a in range(0, len(self.cols), 256):      # a part of the shares at a time: the whole table is another 66 MB
+                    out[:, a:a + 256] = self.frame.iloc[:, a:a + 256].ewm(span=span).mean().to_numpy()[at]
             late = self.dates[at].normalize() >= pd.Timestamp(EMA_WARMUP_FROM)
             out[late] = np.where(self._warm[None, :] <= at[late, None], out[late], np.nan)
             return out
         return self._hold(("average", span, _tag(at)), make)
+
+    def _line(self, key: tuple, make: Callable[[], Any]) -> Any:
+        if key not in self._long:
+            self._long[key] = make()
+        return self._long[key]
 
     def one_average(self, span: int, j: int) -> np.ndarray:
         """One share's average line, every day."""
@@ -271,6 +306,13 @@ class Panel:
 
     def rsi(self, days: int, at: np.ndarray) -> np.ndarray:
         def make():
+            if len(at) == 1:
+                def move(k: int) -> np.ndarray:
+                    return self.px[k] - self.px[k - 1] if k else np.full(len(self.cols), np.nan)
+                up = self._line(("rises", days), lambda: _Line(1 / days, False, days, lambda k: np.maximum(move(k), 0))).on(int(at[0]))
+                down = self._line(("falls", days), lambda: _Line(1 / days, False, days, lambda k: np.maximum(-move(k), 0))).on(int(at[0]))
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    return (100 - 100 / (1 + up / down)).astype("float32")[None, :]
             out = np.empty((len(at), len(self.cols)), "float32")
             for a in range(0, len(self.cols), 256):
                 out[:, a:a + 256] = rsi(self.frame.iloc[:, a:a + 256], days).to_numpy()[at]
