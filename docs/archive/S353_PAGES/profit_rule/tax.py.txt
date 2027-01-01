@@ -1,0 +1,18 @@
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30'); q=q.set_index(['symbol','quarter_end'])
+odd=lambda s,d: (s,d) in q.index and str(q.at[(s,d),'sales_label']).lower()[:7]!='revenue' and pd.notna(q.at[(s,d),'other_income']) and not (0<=q.at[(s,d),'tax_pct']<=60) and abs(q.at[(s,d),'other_income'])>0
+d=json.load(open('/home/user/Paresh/docs/archive/S350_PANEL_2026-12-28/design_d/facts/facts_d.json')); F=d['facts'][3]; seen=set()
+for k,s in F['series'].items():
+    for r in s['rows']:
+        if r[0] in seen: continue
+        seen.add(r[0])
+        for x in(b,a):
+            if odd(r[0],x): z=q.loc[(r[0],x)]; print(r[0],x.date(),'op',z.operating_profit,'oi',z.other_income,'pbt',z.pbt,'tax',z.tax_pct,'np',z.net_profit,'x',round(z.x,1))
+def st(key,qe,drop):
+    M=pd.read_parquet(W+f'mem_{key}.parquet'); row=M.loc[:qe].iloc[-1]; p=P.index[P.index.get_loc(qe)-4]; mem=[c for c in row.index[row]]; o=[c for c in mem if odd(c,qe) or odd(c,p)]
+    m2=[c for c in mem if c not in o] if drop else mem; r=look(X,key,qe,m2); return len(o),r['n'],float(r['up']),float(r['med_pos'])
+for key in('nifty_500','nifty_total_market'):
+    print(key,'all / without odd tax:',st(key,a,0),st(key,a,1))
+for qe in P.index[4:]: print(qe.date(),st('nifty_500',qe,0),st('nifty_500',qe,1))

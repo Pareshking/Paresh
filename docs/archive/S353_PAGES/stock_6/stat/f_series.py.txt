@@ -1,0 +1,28 @@
+import json,re,pandas as pd,numpy as np
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+A=json.load(open(S+'stock_step6/stat/all.json')); G=json.load(open(S+'work/stock_stat3b/approved.json'))['series']
+num=lambda t:float(re.sub(r'[^\d.\-]','',t.replace('−','-')) or 'nan') if re.search(r'\d',t) else np.nan
+for c in('SAILIFE','ITC','RATNAVEER'):
+    n=0;bad=[]
+    for l,g in zip(A[c]['table c-cash'],G['cash'][c][::-1]):
+        a=l.split(' | '); v=[num(x) for x in a[1:]]; w=[g['came_in_from_the_business_cr'],g['spent_on_plant_cr'],g['from_or_to_lenders_and_owners_cr']]; n+=1
+        if any(abs(x-y)>.51 for x,y in zip(v,w)): bad.append((l,w))
+    print(c,'cash rows',n,len(G['cash'][c]),'bad',bad)
+    y=G['years'][c]; m={}
+    for r in y: m[r.get('period') or r.get('year')]=r
+    if c=='SAILIFE': print(list(y[0].keys()))
+    k=[q for q in y[0] if 'interest' in q][0]; bad=[]
+    for l,g in zip(A[c]['table c-lend'],y[::-1]):
+        a=l.split(' | '); v=num(a[1]); 
+        if g[k] is None or abs(v-g[k])>.51: bad.append((l,g[k]))
+    print(c,'lend',len(A[c]['table c-lend']),len(y),'bad',bad)
+    bad=[]
+    for l,g in zip(A[c]['table c-own'],G['owners'][c][::-1]):
+        a=l.split(' | '); v=[num(x) for x in a[1:]]; w=[g.get(z) for z in ('founders_cr','foreign_holders_cr','indian_funds_and_insurers_cr','all_others_cr','shares_in_issue_cr','holders') if g.get(z) is not None]
+        if len(v)!=len(w) or any(abs(x-y)>.51 if y>100 else abs(x-y)>.006 for x,y in zip(v,w)): bad.append((l,w))
+    print(c,'own bad',bad)
+    rd=pd.read_csv(S+f'work/stock_stat3b/results_days_{c}.csv'); print(rd.tail(8).to_string(index=False)); print(A[c]['table c-rd'])
+Q=pd.read_csv(D+'companies/quarterly_results.csv'); q=Q[(Q.symbol=='ITC')].drop_duplicates('quarter_end').set_index('quarter_end')[['sales','operating_profit','pbt','net_profit','other_income','tax_pct','eps']]; q['x']=q.net_profit-q.other_income*(1-q.tax_pct/100); q['x25']=(q.pbt-q.other_income)*.745; q['x_op']=q.x/q.operating_profit; print(q)
+print('ITC yoy x25',(q.x25.pct_change(4)*100).round(1).tail(8).to_dict()); print('years: FY25',q.x25['2024-06-30':'2025-03-31'].sum(),'FY26',q.x25['2025-06-30':'2026-03-31'].sum())
+p=pd.read_csv(S+'stock_step5/series/part4_shown_750.csv'); print(p[p.iloc[:,0].isin(['KOTAKBANK','ITC','SAILIFE'])].to_string())
+for c in('SAILIFE','ITC','RATNAVEER','bank'): print(c,A[c]['c-life touch'][-1],'||',[x for x in A[c]['c-life touch'] if '24 Dec 2026' in x])

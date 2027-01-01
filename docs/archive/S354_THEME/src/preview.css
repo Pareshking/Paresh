@@ -1,0 +1,10 @@
+/* Not part of the page: the strip that chooses a day in the preview, and the word that says a link opens on the finished site.
+   This file and its two pieces of body.html go when the page goes live, so its greys are not in the theme. */
+.pv{background:repeating-linear-gradient(-55deg,#3a3f40 0 10px,#33383a 10px 20px);color:#fff;font-size:.9375rem}
+.pv-in{max-inline-size:90rem;margin-inline:auto;padding-inline:var(--gut);display:flex;align-items:center;gap:.75rem;min-block-size:2.75rem}
+.pv label{white-space:nowrap}
+.pv select{min-block-size:2.75rem;flex:0 1 17rem;min-inline-size:0;background:#23282a;color:#fff;border:0;border-inline:1px solid #6b7375;padding:.2rem .75rem 0;border-radius:0;color-scheme:dark;cursor:pointer}
+.pv :focus-visible{outline-color:#fff;outline-offset:-4px}
+.soon{position:fixed;inset-inline-start:var(--gut);inset-block-end:5.25rem;z-index:30;background:var(--ink);color:var(--z1);padding:.6rem .9rem .5rem;border-radius:.4rem;font-size:.9375rem;visibility:hidden;max-inline-size:min(16rem,100dvw - 10rem)}
+.soon.on{visibility:visible}
+@media print{.pv,.soon{display:none}}

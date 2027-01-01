@@ -1,0 +1,8 @@
+import numpy as np,pandas as pd
+F=np.log(pd.read_pickle('work/odds_stat/F.pkl'))
+c=pd.read_csv('data/indices/momentum_and_broad_indices.csv',parse_dates=['date']).pivot_table(index='date',columns='index',values='close')
+c=np.log(c.resample('W-FRI').last())
+for i,s in (('nifty200_mom30','2020-08-28'),('midcap150_mom50','2022-08-19'),('nifty500_mom50','2024-06-07')):
+    a=F[s:'2026-11-27'];b=c[i].reindex(a.index).ffill();yr=len(a)/52.18
+    f=lambda x:round(100*(x.iloc[-1]-x.iloc[0])/yr,1)
+    print(i,s,'yrs %.1f'%yr,'leads over N500: 2027',f(a.new-a.n5),'Dec',f(a.old-a.n5),'2027 tax',f(a.newt-a.n5),'NSE index',f(b-a.n5),'corr of leads',round(np.corrcoef((a.new-a.n5).resample('ME').last().diff().dropna(),(b-a.n5).resample('ME').last().diff().dropna())[0,1],2))

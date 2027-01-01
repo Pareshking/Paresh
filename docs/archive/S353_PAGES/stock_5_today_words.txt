@@ -1,0 +1,227 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 29 Dec
+●
+Nifty Total Market 2.2% above its 200D EMA
+Nifty Total Market
+13,326
+Universe
+750
+Above 50D EMA
+253 (34%)
+Near 52W high
+328 (44%)
+
+← Back to screener
+
+star_border
+
+Add to watchlist
+
+link
+
+Share
+
+expand_more
+open_in_new
+
+Chart on TradingView
+
+STOCK · SAILIFE · HEALTHCARE · NIFTY SMALLCAP 250
+
+Sai Life Sciences is 3rd of 750, passes both filters and is in the model book.
+
+₹2,240 at the 29 Dec 2026 close. Up 152.7% over 12 months, against up 0.3% for Nifty Total Market. Market cap ₹47,576 Cr.
+
+It also ranks 3rd of 1,000 in the Nifty 1000 and 4th of 1,155 in Combined. See it in the Nifty 1000 → · See it in Combined →
+
+Close, 29 Dec
+₹2,240
++24.0% over 1M
+Rank of 750
+3
+25 three months ago
+Place among the qualified
+3rd of 220
+the book buys the top 20
+In the model book
++45.2%
+since 2 Nov 2026, 6.5% of the book
+
+1 · RANK
+
+3rd of the 220 the book ranks, inside the book’s buy line.
+	6M ago
+29 Jun
+	3M ago
+29 Sep
+	2M ago
+29 Oct
+	1M ago
+27 Nov
+	Now
+29 Dec
+
+Rank of 750	77	25	30	16	3
+Place among the qualified	74th	25th	30th	16th	3rd
+
+A past rank is how today’s rule ranks the stock on that day, read on the last session on or before the date. The qualified are the stocks that pass both filters; the book buys the top 20 of them and keeps a holding while it is in the top 90 and above its 200D EMA. A holding it keeps has a place even when it is no longer one to buy. Its score is 2.396, with all five horizons scored.
+
+Place among the qualified; higher is better.
+
+2 · FILTERS AND SELL RULES
+
+Clear of all three sell rules; a 19.6% fall would reach the nearest, the −20% line.
+52W low
+₹795
+23 Jan 2026
+−20% line
+₹1,800
+filter line
+200D EMA
+₹1,482
+trend line
+52W high
+₹2,251
+24 Dec 2026
+Rule	Line	Fall to reach it	Today
+Above its 50D EMA
+filter to buy
+	₹1,885	15.8%	+18.8% above
+Above its 200D EMA
+sell rule
+	₹1,482	33.8%	+51.1% above
+Within 20% of its 52W high
+filter and sell rule
+	₹1,800	19.6%	−0.5% from it
+In the top 90 of the qualified
+sell rule
+	90th	87 places	3rd
+
+The model book holds it: 446 shares, 6.5% of the book, first bought on 2 Nov 2026 at ₹1,542, up 45.2% since. The rules are checked once a month, next at the 30 Dec 2026 close. No board meeting or ex-date is announced for it before the 31 Dec fill (its last results meeting was on 5 Nov). The plan, share by share, on Actions →
+
+Highs and lows are closing prices over the last 12 months, as the ranking uses them, so they can differ from an intraday high quoted elsewhere. The all-time high is the same close, ₹2,251.
+
+3 · RETURNS AND FALLS
+
+Ahead of Nifty Total Market on 5 of 5 windows; its max drawdown over 12 months was 18.6%.
+One line is 5% of return, one scale for every row
+Nifty Total Market, same sessions
+Window	Return	Stock	Nifty Total Market	Lead, pts	Typical stock	Max DD	Typical max DD	Sharpe	Rank by return
+1M
+from 27 Nov 2026
+	
+	+24.0%	−1.2%	+25.3 pts	−3.4%	−2.1%	−8.5%	2.32	9th
+3M
+from 29 Sep 2026
+	
+	+43.6%	+6.4%	+37.2 pts	−4.3%	−11.0%	−15.4%	1.75	8th
+6M
+from 29 Jun 2026
+	
+	+79.5%	+2.7%	+76.8 pts	−6.2%	−17.1%	−24.3%	2.25	9th
+9M
+from 27 Mar 2026
+	
+	+127.2%	+13.1%	+114.1 pts	+8.8%	−17.1%	−26.6%	2.73	29th
+12M
+from 29 Dec 2025
+	
+	+152.7%	+0.3%	+152.4 pts	−4.1%	−18.6%	−30.5%	2.51	19th
+
+Price returns, without dividends. Each window runs from the last session on or before the same date back to 29 Dec; Nifty Total Market over the same sessions. Lead is the stock’s return less Nifty Total Market’s, in points (pts = percentage points: 12% − 8% = 4 pts). The typical stock is the median of the 750. Max drawdown is the deepest fall from a peak inside the window. Sharpe is the window’s return over its volatility, as the ranking scores it, not annualised. Rank by return is its place among the 750 on that window’s return alone.
+
+4 · PRICE
+
+Above its 50D EMA on 49 of the last 60 sessions; against Nifty Total Market it has almost tripled over 12 months.
+Price and relative strength
+against Nifty Total Market
+
+Three panes: price with its 50D EMA, the one the ranking reads (none before 30 sessions), and its 200D EMA, the line Market’s breadth counts stocks above (none before 160 sessions; the sell rule’s own, on the closes the track record uses, is within 0.5% of it); volume, the shares traded each session (taller bars on busier days, blue when the close rose); and RS, the stock’s price over Nifty Total Market’s, set to 100 at the start of the range: above 100 it has gained more than Nifty Total Market since then. Prices are adjusted for corporate actions.
+
+5 · RESULTS
+
+In Q2 FY27 net profit rose 16.7% from a year earlier on sales up 22.7%.
+Quarter	Sales, Cr	YoY	Operating profit, Cr	YoY	Net profit, Cr	YoY	EPS, ₹	YoY
+Q2 FY27	659	+22.7%	186	+27.4%	98	+16.7%	4.63	+15.7%
+Q1 FY27	554	+11.7%	148	+22.3%	73	+21.7%	3.45	+19.0%
+Q4 FY26	602	+3.8%	177	+12.0%	104	+18.2%	4.92	+16.0%
+Q3 FY26	556	+26.4%	188	+56.7%	100	+85.2%	4.75	+83.4%
+Q2 FY26	537	+35.6%	146	+43.1%	84	+100.0%	4.00	–
+Q1 FY26	496	+77.1%	121	+365.4%	60	–	2.90	–
+Q4 FY25	580	+32.1%	158	+26.4%	88	+57.1%	4.24	–
+Q3 FY25	440	+14.6%	120	+25.0%	54	+35.0%	2.59	–
+
+The company's reported results, consolidated, in ₹ Cr (EPS in ₹), each quarter against the same quarter a year earlier; last updated 25 Nov 2026. Growth reads – where the year-earlier figure is nil, a loss, or not yet reported (a new listing).
+
+6 · SECTOR
+
+3rd of the 67 Healthcare stocks; 43 of them pass both filters.
+Rank	Qualified	Stock	Price	1M	3M	6M	12M	From 52W high	vs 50D EMA
+1	1st	DIVISLAB
+Divi's Laboratories
+	₹13,253	+14.6%	+40.5%	+102.1%	+107.4%	New high	+13.8%
+2	2nd	LAURUSLABS
+Laurus Labs
+	₹2,872	+14.7%	+45.1%	+91.4%	+165.6%	−1.5%	+14.4%
+3	3rd	SAILIFE
+Sai Life Sciences · this stock
+	₹2,240	+24.0%	+43.6%	+79.5%	+152.7%	−0.5%	+18.8%
+11	11th	GLENMARK
+Glenmark Pharmaceuticals
+	₹3,313	+16.9%	+35.7%	+51.5%	+64.8%	−0.5%	+16.0%
+16	16th	AKUMS
+Akums Drugs and Pharmaceuticals
+	₹957	+26.4%	+16.8%	+53.2%	+114.0%	−0.7%	+15.0%
+17	17th	RUBICON
+Rubicon Research
+	₹2,081	+11.3%	+29.4%	+46.6%	+211.9%	−5.0%	+10.8%
+22	22nd	PPLPHARMA
+Piramal Pharma
+	₹270	+16.8%	+29.1%	+61.9%	+56.1%	−1.4%	+9.7%
+33	33rd	ANTHEM
+Anthem Biosciences
+	₹1,068	+8.5%	+22.8%	+37.8%	+66.4%	−3.1%	+8.8%
+
+The 8 best-ranked of the sector’s 67, with this stock; returns in %. All 67 Healthcare stocks on the Screener →
+
+7 · DATA
+
+Nothing to correct: a full year of prices with no gaps, and no split, bonus or rights issue to adjust for.
+A close on every session of the last 12 months; none carried forward
+At least 126 sessions of prices, so the 52-week high counts
+Ranked on all five horizons (1, 3, 6, 9 and 12 months)
+The price is the 29 Dec close, the ranking’s own day
+No split, bonus, rights issue or demerger in NSE’s lists since October 2024
+All-time closing high over the full price history we hold, its weekly years filled with NSE’s daily closes
+
+Data to 29 Dec 2026 · NSE.
+
+© Paresh Patel
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.

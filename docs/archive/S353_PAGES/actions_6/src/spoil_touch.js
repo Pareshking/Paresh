@@ -1,0 +1,5 @@
+// node spoil_touch.js: breaks the shared list and the name links in copies of the page, one at a time, and asks check_touch.js to say so
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),at=f=>path.join(__dirname,f),h=fs.readFileSync(at('../actions.html'),'utf8'),f=at('spoilt_touch.html');let lost=0;
+for(const [n,a,b,say] of [['the shared list is not written','keepMine(NOW);','','the shared list is not written'],['the empty box says nothing',"'The box is empty: write one share a line, then press the button.'","''",'nothing in sight after an empty box'],['a name without the code',"||SYMX[c]||c",'||c','Ratnaveer']]){if(h.split(a).length!==2){console.log('not planted',n);lost++;continue}
+ fs.writeFileSync(f,h.replace(a,()=>b));const r=spawnSync('node',[at('check_touch.js'),'390'],{encoding:'utf8',env:{...process.env,FILE:f}}).stdout,ok=r.split('\n').some(l=>/^FAULT/.test(l)&&l.includes(say));if(!ok)lost++;console.log(ok?'caught':'MISSED',n)}
+fs.unlinkSync(f);console.log('missed',lost)

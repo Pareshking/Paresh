@@ -1,0 +1,58 @@
+# run by data.py, after data_names.py: the fourth repair (REPAIR4.md). Reads base, D, P, I, DAY, XV, raw files; writes into base
+# ---- 6: what each share would have fitted a month ago, by the very tests of today, moved to the closes of 23 November. One bit for each step of a filter; the page asks them for "A month ago ..."
+THEN=pd.Timestamp('2026-11-23'); STEPS=['high2','high5','high10','high20','high10-20','higho20','freshhigh','freshlow']+[f'c{m}{v}' for m,vs in((1,('u10','u25','d')),(3,('u10','u25','d')),(6,('u25','u50','u100','d')),(12,('u25','u50','u100','d'))) for v in vs]+['ahead1','ahead6','ahead12','traded5','traded10','traded30','traded100','rulepass','rulefail','rulehigh','ruleaverage']
+VAL=pd.read_parquet(B+'data/prices/raw_daily_2010_on.parquet',columns=['date','mkt','symbol','value'],filters=[('date','>=',pd.Timestamp('2025-12-01')),('date','<=',DAY),('mkt','==','N')]); VAL['symbol']=VAL.symbol.replace({'BAJAJNIV':'MAHSCOOTER'})
+VAL=VAL[VAL.symbol.isin(set(base))].groupby(['date','symbol'])['value'].sum().unstack()/1e7
+def fitted(d):
+    """{share: {step: True}} at the closes of day d; None for a share with fewer than 63 closes then"""
+    q=P.loc[:d]; e50=q.ewm(span=50).mean().iloc[-1]; ixs={m:float(I.loc[:d].iloc[-1]/I.loc[:d-pd.DateOffset(months=m)].iloc[-1]-1)*100 for m in(1,6,12)}; tr=VAL.loc[:d].iloc[-20:].median(); out={}
+    for s in base:
+        c=q[s].dropna(); o={}
+        if len(c)<63 or c.index[-1]<d-pd.Timedelta(days=10): out[s]=None; continue
+        p=float(c.iloc[-1]); y=c.loc[d-pd.DateOffset(years=1):]; b=(p/float(y.max())-1)*100 if len(c)>=126 else None; near=b is not None and b>=-20; up=p>float(e50[s])
+        if b is not None:
+            for v in(2,5,10): o[f'high{v}']=b>=-v
+            o['high20']=near; o['high10-20']=b<=-10 and near; o['higho20']=not near
+            hi=c.rolling(252,min_periods=60).max(); lo=c.rolling(252,min_periods=60).min(); t=q.index[-20:]; t=[x for x in t if x in c.index]; o['freshhigh']=any(c[x]>=hi[x]*.999 for x in t); o['freshlow']=any(c[x]<=lo[x]*1.001 for x in t)
+        o['rulepass']=near and up; o['rulefail']=not(near and up); o['rulehigh']=b is not None and not near; o['ruleaverage']=not up
+        for m,vs in((1,(10,25)),(3,(10,25)),(6,(25,50,100)),(12,(25,50,100))):
+            z=c.loc[:d-pd.DateOffset(months=m)]
+            if not len(z): continue
+            g=(p/float(z.iloc[-1])-1)*100; o[f'c{m}d']=g<0
+            for v in vs: o[f'c{m}u{v}']=g>=v
+            if m!=3: o[f'ahead{m}']=g>ixs[m]
+        for v in(5,10,30,100): o[f'traded{v}']=float(tr.get(s,0) or 0)>=v
+        out[s]=o
+    return out
+# the same functions on today's closes must give today's page back: only then are they trusted for November
+def today(b,k):
+    e=lambda f:EDGE.get(f,{}).get(b['s'],b.get(f))
+    if k.startswith('high'):
+        v=k[4:]
+        if b['below'] is None: return False
+        out='high' in b['fails']; return {'20':not out,'o20':out,'10-20':e('below')<=-10 and not out}.get(v) if v in('20','o20','10-20') else e('below')>=-float(v)
+    if k.startswith('fresh'): return bool(b[k[5:]])
+    if k.startswith('ahead'): return bool(b[k])
+    if k.startswith('traded'): return b['traded'] is not None and e('traded')>=float(k[6:])
+    if k.startswith('rule'): return {'pass':bool(b['passes']),'fail':not b['passes'],'high':b['below'] is not None and 'high' in b['fails'],'average':'average' in b['fails']}[k[4:]]
+    f,v=re.match(r'(c\d+)(.+)',k).groups(); x=b.get(f); return x is not None and (e(f)<0 if v=='d' else e(f)>=float(v[1:]))
+NOWF=fitted(DAY); wrong=[(s,k,today(b,k)) for s,b in base.items() for k in STEPS if bool((NOWF[s] or {}).get(k))!=bool(today(b,k))]; print('the tests of a month ago, tried on today: steps that differ from the page',len(wrong),'of',len(base)*len(STEPS),wrong[:30])
+A1=fitted(THEN); tmS=[x[0] for x in order['tm']]
+for s,b in base.items(): b['then']=None if A1[s] is None else sum(1<<i for i,k in enumerate(STEPS) if A1[s].get(k))
+both=lambda k:(sum(bool((A1[s] or {}).get(k)) for s in tmS),sum(bool((A1[s] or {}).get(k)) and bool(today(base[s],k)) for s in tmS),sum(bool(today(base[s],k)) for s in tmS)); print('a month ago, both, now:',{k:both(k) for k in('high10','high20','high5','rulepass','c6u50','freshhigh','traded30')}); print('without a place then',{k:sum(x[2] is None for x in order[k]) for k in order})
+# ---- 5: in how many of the last eight quarters it earned more than a year before (without other income; lenders as filed). A smaller loss is not growth; one quarter missing: too few
+QE=[pd.Timestamp(x) for x in('2023-12-31','2024-03-31','2024-06-30','2024-09-30','2024-12-31','2025-03-31','2025-06-30','2025-09-30','2025-12-31','2026-03-31','2026-06-30','2026-09-30')]
+for s,b in base.items():
+    v=[x_(s,k) for k in QE]; b['q8']=None if any(x is None for x in v) else sum(v[i]>0 and v[i]>v[i-4] for i in range(4,12)); b['q8loose']=None if b['q8'] is None else sum(v[i]>v[i-4] for i in range(4,12))
+Q8=pd.Series([base[s]['q8'] for s in tmS]).dropna(); MID8=int(Q8.median()); assert Q8.median()==MID8
+print('grew in k of eight quarters, the 750:',len(Q8),'counted,',len(tmS)-len(Q8),'too few; middle',MID8,Q8.value_counts().sort_index().to_dict(),'| if a smaller loss counted: middle',pd.Series([base[s]['q8loose'] for s in tmS]).dropna().median(),'| the 1,209:',sum(b['q8'] is not None for b in base.values()))
+# ---- 5: the quietest month: the lowest middle day of 20 sessions in a row in the last year, a session without a trade counted as nought
+Y1=DAY-pd.DateOffset(years=1)+pd.Timedelta(days=1)   # the twenty sessions lie wholly in the twelve months; only the exchange's sessions: the raw file repeats the day before on twelve holidays of the year
+VY=VAL.reindex(P.index[P.index>=VAL.index[0]]).loc[:DAY]; first=VY.apply(lambda c:c.first_valid_index()); full=VY.fillna(0)
+for s,b in base.items():
+    c=full[s].loc[max(first[s],Y1):] if s in full and first[s] is not None else None; m=None if c is None or len(c)<20 else c.rolling(20).median().dropna(); b['quiet']=None if m is None or not len(m) else num(min(float(m.min()),float(b['traded']) if b['traded'] is not None else 1e9),1) if m.min()<9.95 else num(m.min(),0); b['quiet1']=None if b['quiet'] is None else int(first[s]>Y1+pd.Timedelta(days=5))
+print('quietest month',{s:(base[s]['traded'],base[s]['quiet'],base[s]['quiet1']) for s in('SHREEJISPG','ITC','HDFCBANK','RELINFRA','RATNAVEER','SYMBIOTEC','MAHSCOOTER')},'none',sum(b['quiet'] is None for b in base.values()),'nought',[s for s,b in base.items() if b['quiet']==0][:12],'over today',[s for s,b in base.items() if b['quiet'] is not None and b['traded'] is not None and b['quiet']>b['traded']+.51][:9])
+# ---- 1: a share without a trade on the day says which day its price is of
+LASTP=VAL.apply(lambda c:c.last_valid_index()) if len(VAL) else {}
+for s,b in base.items(): b['pday']=None if LASTP.get(s)==DAY else str(LASTP.get(s))[:10]
+print('no trade on the day',[(s,b['pday']) for s,b in base.items() if b['pday']])

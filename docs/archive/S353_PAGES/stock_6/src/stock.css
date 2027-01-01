@@ -1,0 +1,160 @@
+/* stock.css: what this page alone needs. Colours, sizes, lines and corners are names of theme.css */
+/* the switch above the page */
+.pv{background:var(--z3);--bg:var(--z3)}
+.pv-in{max-inline-size:90rem;margin-inline:auto;padding:.3rem var(--gut);display:flex;align-items:center;gap:1rem}
+.pv-in>p{font-size:var(--f-small);color:var(--ink2)}
+/* back, watchlist, more: in the header's place for the choice */
+.acts{color:var(--ink);display:flex;align-items:center;gap:.4rem 1.1rem;position:relative;flex-wrap:wrap}
+.act{min-block-size:2.75rem;border:0;background:none;padding:.2rem 0 0;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:.25em;text-decoration-thickness:1.5px}
+.act:hover{text-decoration-color:currentColor}
+.act .on,.act[aria-pressed=true] .off{display:none}.act[aria-pressed=true] .on{display:inline;font-weight:var(--w-strong)}
+.act[popovertarget]{anchor-name:--moreof}
+.moreof[popover]{position:fixed;inset:auto;inset-block-start:9rem;inset-inline-start:var(--gut);border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:.4rem;background:var(--z1);color:var(--ink)}
+@supports (top:anchor(bottom)){.moreof[popover]{position-anchor:--moreof;inset-block-start:anchor(bottom);inset-inline-start:min(anchor(left),100vw - 14.5rem - var(--gut))}}
+.moreof[popover]:popover-open{display:grid}
+.moreof a{display:flex;align-items:center;min-block-size:2.75rem;padding:.2rem .8rem 0;text-decoration:none}.moreof a:hover{text-decoration:underline}
+/* the first screen */
+.codes{flex-wrap:wrap;gap:.1rem .9rem}.codes>span{color:var(--ink2)}.codes .onl{color:var(--ink);font-weight:var(--w-name)}
+.sdot{display:inline-block;inline-size:.7rem;block-size:.7rem;border-radius:50%;background:var(--yours);margin-inline-end:.4rem;vertical-align:-.03em}
+.tworows{display:grid;gap:var(--s3) var(--cgap);margin-block-start:var(--s4)}
+.tworows .intro{margin-block-start:0}
+.ruled{border-inline-start:5px solid var(--yours);padding-inline-start:1.1rem;max-inline-size:52rem}
+.ruled.none{border-inline-start-color:var(--ink2)}
+.ruled .out{margin-block-start:.1rem}
+.stuck{max-inline-size:none;background:var(--fill);color:var(--onfill);border-color:var(--onfill)}
+.stuck a{color:inherit;font-weight:var(--w-name);text-underline-offset:.22em}
+@media (min-width:64em){.tworows{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:start}}
+@media (max-width:47.99em){.tworows{margin-block-start:.45rem;gap:.7rem}.ruled{padding-inline-start:.75rem;font-size:var(--f-note);line-height:1.38;border-inline-start-width:4px}.ruled .out a{min-block-size:2.75rem}}
+/* the five questions: five columns on one ground, their pictures standing on one line */
+.fiveband{background:var(--z2);--bg:var(--z2);border-block:1px solid var(--hair)}
+.five{display:grid;list-style:none}
+.five a{display:grid;color:inherit;text-decoration:none;min-inline-size:0}
+.fq{font-size:var(--f-note);color:var(--ink2);line-height:1.25}
+.five i,.ask-no i{font-style:normal;font-weight:var(--w-strong);display:inline-grid;place-items:center;inline-size:1.5em;block-size:1.5em;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:var(--f-min);margin-inline-end:.5em;line-height:1;padding-block-start:.12em}
+.fk{font-size:var(--f-h3);font-weight:var(--w-big);font-stretch:86%;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;text-decoration:underline transparent;text-underline-offset:.15em;text-decoration-thickness:2px}
+.fl{font-size:var(--f-note);line-height:1.35;color:var(--ink2);text-wrap:pretty}
+.fm svg{overflow:visible;inline-size:100%}
+@media (min-width:64em){
+  .fiveband>.wrap{padding-inline:calc(var(--gut) - 1.1rem)}
+  .five{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto)}
+  .five li{display:grid;grid-row:span 4;grid-template-rows:subgrid;border-inline-start:1px solid var(--hair)}
+  .five li:first-child{border:0}
+  .five a{grid-row:span 4;grid-template-rows:subgrid;padding:1.1rem 1.1rem 1.2rem;row-gap:.45rem}
+  .five a:hover .fk{text-decoration-color:currentColor}
+  .five a:focus-visible{outline-offset:-4px}
+  .fm{padding-block-start:.6rem}
+}
+@media (max-width:63.99em){
+  .five li+li{border-block-start:1px solid var(--hair)}
+  .five a{grid-template-columns:minmax(0,1fr) 6.25rem;column-gap:.9rem;padding-block:.6rem .5rem;align-items:center}
+  .fq,.fk,.fl{grid-column:1}.fm{grid-column:2;grid-row:1/4}
+  .fk{font-size:var(--f-h4);line-height:1.15}.fl{line-height:1.25;font-size:var(--f-small)}.fq{font-size:var(--f-small)}
+}
+@media (min-width:48em) and (max-width:63.99em){.five a{grid-template-columns:minmax(0,1fr) 14rem}}
+/* the number and the question over an answer */
+.ask-no{display:block;font-size:var(--f-lead);font-weight:var(--w-quiet);font-stretch:100%;letter-spacing:0;line-height:1.3;color:var(--ink2);margin-block-end:.55rem}
+#life,#pairs{margin-block-start:var(--s7)}
+@media (min-width:64em){.across{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.across>*{grid-column:1;grid-row:auto}.across>.say{max-inline-size:none}.across>.one{margin-block-start:var(--s3)}.across>.pic{grid-column:1;grid-row:auto;margin-block-start:var(--s5)}}
+/* choices over a picture */
+.picks{display:flex;flex-wrap:wrap;gap:.6rem var(--s6);justify-content:space-between}
+.picks .chips label{flex:none}.wd{font-style:normal}.over i.wide{white-space:nowrap}
+@media (max-width:47.99em){.dayafter{padding-inline:var(--gut)}.picks{display:grid;gap:.5rem;justify-content:stretch}.picks .chips label{flex:1}.picks .chips span{padding-inline:.2rem;font-stretch:88%}}
+@media (max-width:22.4em){.picks .chips span{font-stretch:76%}}
+/* the price: a landscape over the whole width. Above it the pale page, below it the dark one; the ground is the 200-day line */
+.land,.pour,.crowd{margin-inline:0}
+.land{background:linear-gradient(var(--z1) 50%,var(--z4) 50%);--in:max(var(--gut),(100vw - 90rem)/2 + var(--gut))}
+.land>.rd,.pour>.rd,.crowd>.rd,.land>.under,.pour>.under,.crowd>.under{padding-inline:var(--in,max(var(--gut),(100vw - 90rem)/2 + var(--gut)))}
+.land>.under{margin-block-start:0}
+.plot .ground{fill:var(--z4)}.plot .sky{fill:var(--z1)}.plot .bnd{opacity:var(--tint1)}.plot .full_{opacity:1}.plot .bndm{fill:var(--mkt);opacity:var(--tint2)}
+.plot .life{stroke:var(--ink);stroke-width:3.5}.plot .life.yours{stroke:var(--yours);stroke-width:4}
+.plot .avg{fill:none;stroke:var(--ink);stroke-width:1.5}
+.plot .fifty{fill:none;stroke:var(--ink);stroke-width:2}
+.plot .lvl{stroke:var(--ink);stroke-width:1.25}
+.plot text.nm{fill:var(--ink);font-size:var(--pic-name)}
+.plot text.hd{fill:var(--ink);font-size:var(--pic-fig);font-weight:var(--w-strong)}
+.plot text.bg{fill:var(--ink);font-size:var(--pic-big);font-weight:var(--w-big);font-stretch:88%}
+.plot text.inv{fill:var(--bg);font-weight:var(--w-strong);font-size:var(--pic-fig)}
+.plot text.bg.inv{fill:var(--bg);font-size:var(--pic-big)}
+.plot text.huge{fill:var(--ink);font-size:var(--f-big);font-weight:var(--w-big);font-stretch:86%;letter-spacing:-.02em}
+.notes{display:grid;gap:.5rem var(--cgap);counter-reset:n}
+.notes li{line-height:1.4;color:var(--ink2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem}.notes b{color:var(--ink)}
+.notes li>i{font-style:normal;font-weight:var(--w-strong);font-size:var(--f-min);inline-size:1.4rem;block-size:1.4rem;display:grid;place-items:center;padding-block-start:.12em;background:var(--ink);color:var(--bg);border-radius:var(--r-small)}
+.after{display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between;align-items:center;margin-block:.4rem .6rem}
+@media (min-width:64em){.notes{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));padding-block-start:.4rem}}
+@media (max-width:47.99em){.after .chips{inline-size:100%}.after .chips label{flex:1}.after .chips span{padding-inline:.2rem;font-stretch:88%}.codes{font-stretch:86%;gap:.1rem .7rem;flex-wrap:nowrap;white-space:nowrap}}
+.openres{min-block-size:2.75rem}
+/* the table and the line under the price picture stand on the dark part: they take its light ink by day too */
+.darkink{color:var(--ink)}
+/* ₹100 of sales: the dark page runs out into the light */
+.join{padding-block-end:0}
+.pour{background:linear-gradient(var(--z4) 50%,var(--z1) 50%)}
+.pour>.under,.pour .dawn{--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair);--bg:var(--z1);--focus:var(--page-ink)}
+.pour>.rd{padding-block-start:var(--s5)}
+.earns{padding-block-start:var(--s7)}
+.facts.two{align-self:start}
+.plot .was{fill:var(--ink);opacity:.5}.plot .was2{fill:var(--ink);fill-opacity:.2;stroke:var(--ink);stroke-opacity:.5;stroke-width:1}.plot .now{fill:var(--ink)}.plot .sect{fill:var(--ink2);opacity:.68}
+/* a mark stands at 3 to 1 from its ground (contrast.js): the palest ones by a thin edge. By night the pale bars stay as they were, light words lie on them */
+.plot .edged{fill-opacity:.12;opacity:1!important;stroke:var(--ink);stroke-opacity:.5;stroke-width:1}
+@media (prefers-color-scheme:dark){.plot .was{opacity:.36}#c-tr .was{opacity:.39}.plot .sect{opacity:.48}}
+.plot .pale{fill:var(--ink);opacity:.12}.plot .openb{fill:none;stroke:var(--ink);stroke-width:2}.plot .gap{fill:none;stroke:var(--ink2);stroke-width:1.5}
+.plot .a1{fill:var(--ink)}.plot .a2{fill:var(--ink);opacity:.66}.plot .a3{fill:var(--ink);opacity:.5}.plot .a4{fill:var(--ink);fill-opacity:.16;stroke:var(--ink);stroke-opacity:.5;stroke-width:1}@media (prefers-color-scheme:dark){.plot .a3{opacity:.38}}
+.plot .areaf{fill:var(--ink);opacity:.2}
+.plot .own{fill:var(--yours)}.plot .own.open{fill:none;stroke:var(--yours);stroke-width:2.5}
+.plot .due{fill:var(--fill)}#c-tr .due,#m5 .due{stroke:var(--ink2);stroke-width:1}
+/* when the result came and what followed */
+.when{display:grid}
+.when div{display:flex;justify-content:space-between;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.5rem .35rem;line-height:1.3}.when dt{color:var(--ink2);white-space:nowrap}.when dd{font-weight:var(--w-strong);text-align:end}
+/* a question folded on every screen; its line carries the answer */
+.folds{margin-block-start:var(--s7);display:grid;gap:0 var(--cgap);align-items:start}
+.folds>.ask{border-block-start:1px solid var(--hair)}
+.folds:has(>.ask:not([hidden])){border-block-end:1px solid var(--hair)}.folds .tbl+h3{margin-block-start:var(--s5)}
+.folds .more{grid-template-columns:minmax(0,1fr);padding-block:var(--s2) var(--s5)}.folds .say{max-inline-size:46rem}
+.wide-t{overflow-x:auto}.folds h3{font-size:var(--f-body);margin-block:.6rem .1rem}
+.folds .tbl th:first-child{text-align:start;padding-inline-start:0}.folds .tbl td{font-weight:var(--w-text)}.folds .tbl td b{font-weight:var(--w-strong)}
+/* the way on */
+.onward{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;justify-content:space-between;margin-block-start:var(--s6)}
+.up{rotate:180deg}
+/* the owners: columns over the whole width, standing on the page */
+#owners{padding-block-end:var(--s7)}
+#traded{margin-block-start:var(--s8)}#sellslot #traded{margin-block:0 var(--s8)}
+.last{margin-block-start:var(--s8);max-inline-size:52rem}
+#life,#result,#paid,#hundred,#holds,#traded,#answers,#pairs,#c-quarters{scroll-margin-block-start:1rem}
+.dot1{flex:none;inline-size:.85rem;block-size:.85rem;border-radius:50%;margin:.25rem .5rem 0;background:var(--yours)}
+.inkd{background:var(--ink)}.mktd{background:var(--mkt)}
+.rd i.hx{block-size:.75rem;border-radius:0;border:1px solid var(--ink)}
+.rd i.bx{block-size:.75rem;border-radius:0}
+.rd i.ox{background:none!important;border:2px solid var(--ink)}
+.nb{white-space:nowrap}
+#own .rd,#profit .rd,#paid .rd,#money .rd,#owners .rd{align-content:flex-start}
+@media (max-width:47.99em){#life{margin-block-start:calc(var(--s6) - .25rem)}}
+.land,#own,#hundred{box-shadow:0 1px 0 var(--z4),0 -1px 0 var(--z4)}.land{box-shadow:0 1px 0 var(--z4)}
+.join{padding-block-start:var(--s7)}
+.rd i.oo{background:none!important;border:2px solid var(--yours)}
+@media (min-width:64em){.bare>*{grid-column:2}.bare>h2{grid-column:1;grid-row:1/5}.bare>.one{margin-block-start:0}}
+.wide-t{min-inline-size:0;position:relative}
+.pv fieldset{flex:none}.pv fieldset[hidden]{display:none}.pv-in{min-block-size:3.3rem}
+@media (max-width:47.99em){.codes.four{flex-wrap:wrap;white-space:normal}}
+@media (max-width:22.4em){.codes{flex-wrap:wrap;white-space:normal}}
+#c-three .rd>span{white-space:normal}
+.crowd>.rd{padding-block-start:var(--s4)}
+.folds .tbl+p,.folds .wide-t+p,.folds .wide-t+div{margin-block-start:var(--s3)}
+@media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}}
+/* the room before the nearest rule: the Dashboard's bar, under the rule line */
+.near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty{display:none}
+.near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
+.near1 u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
+.near1 span{padding-block-start:.12em}
+.twotab{display:grid;gap:0 4rem}@media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:24em){.twotab thead th{white-space:normal;vertical-align:bottom}}
+/* a phone gets the same parts closer together */
+@media (max-width:47.99em){#own .part,#profit .part,#paid .part,#owners .part{margin-block-start:var(--s7)}#own .part:first-child,#profit .part:first-child,#paid .part:first-child,#owners .part:first-child{margin-block-start:0}}
+@media (max-width:47.99em){#own{padding-block-end:var(--s6)}#paid,#money,#owners{padding-block:var(--s7) var(--s6)}}
+
+/* by night the ground is nearly as dark as the page: its edge gets a line, for that is where the test sells */
+.rim,.rimf{fill:none;stroke:none}@media (prefers-color-scheme:dark){.rim{stroke:var(--ink2);stroke-width:1.2}.rimf{stroke:url(#fadeline);stroke-width:1.2}}
+/* at 320 px the longest reading (a one-off, not compared) was 11 px too wide and moved the picture by a line */
+@media(max-width:22em){#c-quarters .rd span{white-space:normal}}
+.dayafter{margin-block-end:.4rem}
+
+/* ₹100 of sales run out into the light; by night, where the page is dark too, they get the soft ground instead, or the largest part would not be seen */
+.pour1{stop-color:var(--z4)}@media (prefers-color-scheme:dark){.pour1{stop-color:var(--pourn)}.pour{--pourn:color-mix(in srgb,var(--ink) 24%,var(--z4))}}

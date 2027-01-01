@@ -118,7 +118,20 @@ def history_writer(path: str, log: str | None = None) -> str | None:
     return named + (f"; also {prs} by pull request" if prs else "")
 
 
+# Files whose writer neither the workflows nor the commits of the last 60 days tell rightly.
+_TABLES = "screener_earnings; the first filling by pull request, from the pages kept on R2 (S359)"
+_STUDY = "by hand (`scripts/build_results_day_study.py`, S389)"
+TOLD = {"data/reference/screener_companies.csv": _TABLES, "data/reference/screener_companies_read.json": _TABLES,
+        "data/reference/nse/results_filed.parquet": "read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389)",
+        "data/reference/nse/owner_kinds.csv": "nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027",
+        "data/results_day_study.json": _STUDY,
+        "data/results_told.csv": "results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027",
+        "data/reference/nse_result_parts.csv": "results_calendar (`scripts/collect_result_parts.py`, S398); the years behind once, 1 Jan 2027"}
+
+
 def writer_of(path: str, table: dict[str, list[str]]) -> str:
+    if path in TOLD:
+        return TOLD[path]
     best = ""
     for key in table:
         # A token may be a folder, a file or a glob (`data/momentum_health_*.csv`).
@@ -202,7 +215,8 @@ def listed_files(text: str | None = None) -> set[str]:
 
 
 def due_files() -> dict[str, str]:
-    """{path: writer note} for each shadow book's ledger, listed before the freeze first writes it (S309, U08-01).
+    """{path: writer note} for each file a job will write later than its code is merged: each shadow book's ledger, listed before the
+    freeze first writes it (S309, U08-01), and the company tables of the weekly Screener job (S359).
 
     The freeze commits a shadow's ledger (`git add data/track_record*.json`) the night it first closes the shadow's
     first month. Until the dictionary had a row for it, every CI run was red from that night: the five December shadows
@@ -214,6 +228,12 @@ def due_files() -> dict[str, str]:
         rel = Path(shadow.ledger_path).resolve().relative_to(ROOT).as_posix()
         out[rel] = (f"monthly_track_record, first in the freeze of {(shadow.inception + 1).strftime('%b %Y')} "
                     f"(its first month, {shadow.inception.strftime('%b %Y')})")
+    for name in ("screener_companies.csv", "screener_companies_read.json"):
+        out[f"data/reference/{name}"] = "screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027"
+    # the nightly files of the new pages (S389): each is written the first time its job runs after the merge
+    for name, job in (("results_days.csv", "results_calendar"), ("closes_beside.csv", "nse_long_prices"), ("highest_close.json", "nse_long_prices"),
+                      ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
+        out[f"data/{name}"] = f"{job}, first in its run after S389 is merged"
     return out
 
 

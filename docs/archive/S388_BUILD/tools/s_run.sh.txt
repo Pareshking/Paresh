@@ -1,0 +1,3 @@
+. SCRATCH/venv/bin/activate; export PYTHONDONTWRITEBYTECODE=1; cd /home/user/Paresh
+for k in 0 1 2; do (timeout 1500 python -m pytest $(cat SCRATCH/rev6/s/p$k.txt) -q -p no:cacheprovider > SCRATCH/rev6/s/o$k.txt 2>&1) & done; wait
+tail -n 12 SCRATCH/rev6/s/o?.txt | cut -c1-200

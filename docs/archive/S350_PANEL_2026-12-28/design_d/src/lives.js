@@ -1,0 +1,3 @@
+// the live chart alone, on every list, day and width: node lives.js out.png
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+(async()=>{const b=await chromium.launch();let k=0;for(const w of [390,1440]){const p=await b.newPage({viewport:{width:w,height:900},reducedMotion:'reduce'});for(const [d,l] of [['today','total_market'],['today','nifty_1000'],['today','smaller_companies'],['badweek','total_market'],['evening','total_market'],['late','smaller_companies']]){await p.goto('file://'+path.join(__dirname,'..','dashboard.html')+`?day=${d}&list=${l}&strip=0`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await (await p.$('#c-live')).screenshot({path:`tmp/lv_${w}_${k++%6}.png`})}}await b.close()})();

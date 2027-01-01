@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The paper list and the market</title>
+<meta name="description" content="Where the paper list stands, when it changes next, and what the market behind it is doing.">
+<meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
+<style>/*CSS*/</style>
+</head>
+<body>
+<aside id="pv" class="pv" aria-label="Preview only, not part of the page">
+  <div class="pv-in"><label for="pv-day"><b>Preview only</b> <span class="wide">Show the page on</span></label>
+  <select id="pv-day">
+    <option value="today">Today, 28 Dec</option>
+    <option value="evening">List evening, 30 Dec</option>
+    <option value="buying">Buying day, 31 Dec</option>
+    <option value="badweek">A bad week</option>
+    <option value="late">Prices three days late</option>
+    <option value="missing">The index’s close missing</option>
+    <option value="nomonth">A month without a figure</option>
+    <option value="nolist">No portfolio yet</option>
+    <option value="clock">Your own clock</option>
+  </select></div>
+</aside>
+<a class="skip" href="#today">Skip to today's answer</a>
+<p id="say" class="vh" role="status"></p>
+<p id="soon" class="soon" role="status"></p>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <nav class="site" id="site" aria-label="Site">
+      <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Dashboard</button>
+      <ul id="menu" class="menu" popover="auto"></ul>
+    </nav>
+    <fieldset class="pick"><legend class="vh">Which paper list to show</legend>
+      <div class="seg">
+        <label><input type="radio" name="list" value="total_market" checked><span>Total Market</span></label>
+        <label><input type="radio" name="list" value="nifty_1000"><span>Nifty 1000</span></label>
+        <label><input type="radio" name="list" value="smaller_companies"><span>Smaller <span class="wide">companies</span></span></label>
+      </div>
+    </fieldset>
+    <nav class="stops" id="stops" aria-label="Parts of this page">
+      <a href="#today" aria-current="true"><b>Today</b></a>
+      <a href="#list"><b>The list</b></a>
+      <a href="#market"><b>The market</b></a>
+    </nav>
+    <p class="asof" id="asof"></p>
+  </div>
+</header>
+
+<main>
+<!-- ============ TODAY ============ -->
+<section id="today" class="zone z1 tab-a" tabindex="-1" aria-labelledby="h1">
+  <div class="lead-band" id="band"><div class="wrap">
+    <p class="kick"><b data-t="kick"></b><span class="ex" data-if="ex">Example</span></p>
+    <h1 id="h1"></h1>
+    <div id="warn"></div>
+    <p class="intro" data-t="intro"></p>
+    <p class="out none-out" data-if="nolist"><a href="#market-page" data-page="Market">The market today, on Market <svg class="ic"><use href="#i-right"/></svg></a><a href="#guide-page" data-page="Guide">How the rule works, in the Guide <svg class="ic"><use href="#i-right"/></svg></a></p>
+  </div></div>
+  <div class="wrap" data-if="list">
+    <div id="swap"></div>
+    <div class="hero">
+      <div class="score"><div id="score"></div><p class="sure" data-t="sure1"></p></div>
+      <div class="next4">
+        <h2 class="q">What happens next</h2>
+        <p class="say lead" data-t="next"></p>
+        <div class="days" id="days"></div>
+      </div>
+      <div class="four" id="four"></div>
+      <figure class="hero-chart viz" id="c-live"></figure>
+    </div>
+  </div>
+</section>
+
+<aside class="stop" aria-label="End of the first part" data-if="list">
+  <div class="wrap"><p data-t="stop1"></p><a class="on-link" href="#list">The list <svg class="ic"><use href="#i-down"/></svg></a></div>
+</aside>
+
+<!-- ============ THE LIST ============ -->
+<section id="list" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h-list" data-if="list">
+  <div class="wrap">
+    <p class="real" data-if="ex" data-t="real"></p>
+
+    <div class="part" id="p-res">
+      <h2 id="h-list" class="big2"></h2>
+      <p class="say one" data-t="listOne"></p>
+      <div class="pic"><div id="res"></div><dl class="facts" id="facts"></dl></div>
+      <details class="rest"><summary>The five indices, and what is left out</summary><div class="more">
+        <p class="say" data-t="listFive"></p>
+        <p class="say" data-t="listOut"></p>
+      </div></details>
+    </div>
+
+    <div class="part" id="p-know">
+      <h2 class="big2" data-t="knowHead"></h2>
+      <p class="say one" data-t="knowOne"></p>
+      <div class="pic" id="know"></div>
+    </div>
+
+    <div class="part" id="p-steps">
+      <h2 class="big2" data-t="stepHead"></h2>
+      <p class="say one" data-t="stepOne"></p>
+      <figure id="c-steps" class="viz pic"></figure>
+      <details class="rest"><summary>The rest of the 20, and what carries a year</summary><div class="more">
+        <p class="say" data-t="stepRest"></p>
+        <p class="say" data-t="stepUsual"></p>
+        <p class="say" data-t="stepTwo"></p>
+      </div></details>
+    </div>
+
+    <div class="part full after-pic" id="h-leave">
+      <h2 class="big2" id="h-next"></h2>
+      <p class="say one" data-t="nextOne"></p>
+      <div class="pic stack hold">
+        <fieldset class="chips" id="order"><legend class="vh">Order of the 20 rows</legend>
+          <label><input type="radio" name="order" value="room" checked><span>Least room first</span></label>
+          <label><input type="radio" name="order" value="move"><span>Change this month</span></label>
+        </fieldset>
+        <div id="rows" class="rows" role="table" aria-label="The shares of the list"></div>
+        <button class="btn" id="all20" type="button" aria-controls="rows" aria-expanded="false"></button>
+        <p class="fine" id="mine-say"></p>
+        <p class="fine" data-t="placeNote"></p>
+      </div>
+      <details class="rest"><summary>Who would come in, and what a place is</summary><div class="more">
+        <p class="say" data-t="nextSub"></p>
+        <p class="say">Place is its rank for strength among the shares that pass the filters: above their 50-day average and within 20% of their one-year high. A share on the list also counts while it is above its 200-day average: its average price over about 200 trading days, with recent days counting more.</p>
+        <p class="say" data-t="nextSure"></p>
+      </div></details>
+    </div>
+
+    <div class="part full" id="p-beads">
+      <h2 class="big2">The 20 shares, one dot each</h2>
+      <div class="pic stack">
+        <fieldset class="chips"><legend class="vh">What to ask of the 20 shares</legend>
+          <label><input type="radio" name="ask" value="sell" checked><span>Easy to sell?</span></label>
+          <label><input type="radio" name="ask" value="did"><span>How did they do?</span></label>
+        </fieldset>
+        <div class="turns say" id="beadOne" role="status"></div>
+        <figure id="c-beads" class="viz"></figure>
+      </div>
+      <details class="rest"><summary>Why thin trading matters</summary><div class="more"><p class="say" data-t="beadMore"></p></div></details>
+    </div>
+
+    <div class="after">
+      <div class="rule">
+        <h3>The selling rule is new</h3>
+        <p class="say" data-t="newRule"></p>
+        <details class="rest"><summary>How many shares usually change</summary><div class="more"><p class="say" data-t="change"></p></div></details>
+      </div>
+      <div class="dates">
+        <h3>Dates ahead</h3>
+        <ol id="dates"></ol>
+        <p class="fine" data-t="datesNote"></p>
+      </div>
+      <p class="out"><a href="#actions" data-page="Actions"><span class="wide">Every change, share by share, on Actions</span><span class="slim">Actions: every change</span> <svg class="ic"><use href="#i-right"/></svg></a><a href="#portfolio" data-page="Portfolio"><span class="wide">The record, month by month, on Portfolio</span><span class="slim">Portfolio: the record</span> <svg class="ic"><use href="#i-right"/></svg></a></p>
+    </div>
+
+    <div class="part" id="p-back">
+      <h2 class="big2" data-t="backHead"></h2>
+      <p class="say one" data-t="backOne"></p>
+      <figure id="c-back" class="viz pic"></figure>
+      <p class="sure" data-t="sure5"></p>
+      <details class="rest"><summary>What you pay, and the odd cases</summary><div class="more">
+        <p class="say" data-t="backDear"></p>
+        <p class="say" data-t="backNot"></p>
+      </div></details>
+    </div>
+
+    <div class="part" id="p-lead">
+      <h2 class="big2">The leaders keep changing.</h2>
+      <p class="say one" data-t="leadOne"></p>
+      <figure id="c-lead" class="viz pic"></figure>
+      <details class="rest"><summary>This list’s largest sector, and its limit</summary><div class="more">
+        <p class="say" data-t="sector"></p>
+        <p class="say" data-t="leadNo"></p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<aside class="stop s2" aria-label="End of the part about the list" data-if="list">
+  <div class="wrap"><p><b>That is the list.</b> <span class="wide">What follows moves slowly: once a week is plenty.</span></p><a class="on-link" href="#market">The market <svg class="ic"><use href="#i-down"/></svg></a></div>
+</aside>
+
+<!-- ============ THE MARKET ============ -->
+<div id="five" class="tab-c" data-if="list">
+<section id="market" class="zone z3" tabindex="-1" aria-labelledby="h-mkt">
+  <div class="wrap">
+    <p class="real" data-if="ex" data-t="real2"></p>
+
+    <div class="part low" id="p-good">
+      <h2 id="h-mkt" class="big2">Is now a good time to put money in? <span class="ans">This page cannot tell you.</span></h2>
+      <p class="say one" data-t="investOne"></p>
+      <figure id="c-invest" class="viz pic"></figure>
+      <details class="rest"><summary>After past falls, and what is left out</summary><div class="more">
+        <p class="say" data-t="after"></p>
+        <p class="say" data-t="investOut"></p>
+      </div></details>
+    </div>
+
+    <div class="part" id="p-usual">
+      <h2 class="big2">Many shares are weak. The fear index is calm.</h2>
+      <p class="say one" data-t="usualOne"></p>
+      <div id="c-usual" class="pic"></div>
+      <details class="rest"><summary>How far the market might move in a month</summary><div class="more">
+        <p class="say" data-t="fear"></p>
+        <p class="say" data-t="usualNo"></p>
+      </div></details>
+    </div>
+
+    <div class="part" id="p-lift">
+      <h2 class="big2">Large companies did the lifting.</h2>
+      <p class="from" data-t="liftFrom"></p>
+      <p class="say one" data-t="liftOne"></p>
+      <figure id="c-lift" class="viz pic"></figure>
+      <details class="rest"><summary data-t="liftSum">The list’s small and micro companies</summary><div class="more">
+        <p class="say" data-t="liftOwn"></p>
+        <p class="say" data-t="liftYear"></p>
+      </div></details>
+    </div>
+
+    <div class="pair">
+      <div class="ways-part">
+        <h2 class="h3" data-t="waysHead"></h2>
+        <p class="say" data-t="waysOne"></p>
+        <div id="c-ways"></div>
+      </div>
+      <details class="look" id="p-pe"><summary><b>What a year’s profit costs</b> <span data-t="peShort"></span></summary><div class="more">
+        <h2 class="h3 deskhead">What a year’s profit costs</h2>
+        <p class="say" data-t="peSay"></p>
+        <figure id="c-pe" class="viz"></figure>
+      </div></details>
+    </div>
+
+    <details class="look flow" id="p-flow"><summary><b>Foreign money</b> <span data-t="flowShort"></span></summary><div class="more">
+      <h2 class="h3 deskhead">Foreign money</h2>
+      <p class="say" data-t="flow"></p>
+    </div></details>
+    <p class="out flow-out"><a href="#market-page" data-page="Market"><span class="wide">Foreign and Indian money, on Market</span><span class="slim">Market: the flows</span> <svg class="ic"><use href="#i-right"/></svg></a><a href="#indices" data-page="Indices"><span class="wide">Every index, on Indices</span><span class="slim">Indices: all of them</span> <svg class="ic"><use href="#i-right"/></svg></a></p>
+
+    <div class="part full" id="depth">
+      <h2 class="big" data-t="dotHead"></h2>
+      <p class="say one" data-t="dotOne"></p>
+      <div class="pic hang">
+        <figure id="c-dots" class="viz"></figure>
+        <details class="look bargain" id="bargain"><summary><b>Is a share this far down a bargain?</b> <span>Not by itself.</span></summary><div class="more">
+          <h3 class="deskhead">Is a share this far down a bargain?</h3>
+          <p class="say" data-t="bargain"></p>
+        </div></details>
+      </div>
+      <details class="rest"><summary>This list’s 20, and what a record index hides</summary><div class="more">
+        <p class="say" data-t="dotList"></p>
+        <p class="say" data-t="again"></p>
+      </div></details>
+    </div>
+    <div id="slot-phone"></div>
+    <p class="replay-tag" id="long-run"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Replay, not a real record</span> <span data-t="fallTag"></span></p>
+  </div>
+</section>
+
+<figure id="c-fall" class="fall night" aria-labelledby="h-fall"></figure>
+
+<section class="zone deep" aria-label="The long run">
+  <div class="wrap">
+    <div class="stand">
+      <div class="txt">
+        <div id="slot-wide"><div id="fall-words">
+          <h2 class="big" id="h-fall">Expect deep falls.</h2>
+          <p class="say one" data-t="fallOne"></p>
+        </div></div>
+        <p class="sure" data-t="sure10"></p>
+        <details class="rest"><summary>How it got back, and what it cannot show</summary><div class="more"><p class="say" data-t="fallMore"></p></div></details>
+      </div>
+      <div class="then">
+        <div class="sit">
+          <h3>Could you sit through that?</h3>
+          <p class="say" data-t="save"></p>
+          <figure id="c-save" class="viz"></figure>
+        </div>
+        <div class="sit">
+          <h3>In a bad month they fall together</h3>
+          <p class="say" data-t="betOne"></p>
+          <figure id="c-bet" class="viz"></figure>
+          <p class="fine" data-t="betMore"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="part" id="p-strong">
+      <h2 class="big2">Is buying strong shares working?</h2>
+      <p class="say one" data-t="strongOne"></p>
+      <div class="pic">
+        <p class="replay-tag"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Replay, not a real record</span> The Total Market list’s new rule, behind its best lead over the Nifty 500</p>
+        <figure id="c-waits" class="viz"></figure>
+      </div>
+      <details class="rest"><summary>The last two years, and the longest waits</summary><div class="more">
+        <p class="say" data-t="strongTwo"></p>
+        <p class="say" data-t="waits"></p>
+      </div></details>
+      <details class="look" id="p-when"><summary><b>When have strong shares led?</b> <span data-t="trendShort"></span></summary><div class="more">
+        <h3 class="deskhead">When have strong shares led?</h3>
+        <p class="say" data-t="trend"></p>
+      </div></details>
+      <p class="out"><a href="#backtest" data-page="Backtest">How the rule was tested, on Backtest <svg class="ic"><use href="#i-right"/></svg></a></p>
+    </div>
+
+    <div class="part low" id="p-rec">
+      <h2 class="big2">January to September does not count.</h2>
+      <p class="say one" data-t="recLive"></p>
+      <div class="pic"><div id="months"></div><p class="read">One box is one month.</p></div>
+      <details class="rest"><summary>The large gain you may see for 2026</summary><div class="more"><h3 class="tag"><svg class="ln"><use href="#k-after"/></svg>Worked out afterwards</h3><p class="say" data-t="recAfter"></p></div></details>
+    </div>
+
+    <div class="part" id="p-jumpy">
+      <h2 class="big2">The jumpiest shares lose big more often.</h2>
+      <p class="say one" data-t="jumpyOne"></p>
+      <figure id="c-jumpy" class="viz pic"></figure>
+      <details class="rest"><summary>How many this list holds, and how counted</summary><div class="more"><p class="say" data-t="jumpyMore"></p></div></details>
+    </div>
+
+    <div class="beliefs">
+      <h2 class="big2">Four common questions, tested on past prices</h2>
+      <div class="grid4">
+        <details class="look"><summary><b>My share has halved. Will it come back?</b> <span>Rarely soon.</span></summary><div class="more"><h3 class="deskhead">My share has halved. Will it come back?</h3><p class="say" data-t="b1"></p><figure id="c-b1" class="viz"></figure></div></details>
+        <details class="look"><summary><b>How many shares are enough?</b> <span>About 20 do most of the work.</span></summary><div class="more"><h3 class="deskhead">How many shares are enough?</h3><p class="say" data-t="b2"></p><figure id="c-b2" class="viz"></figure></div></details>
+        <details class="look"><summary><b>Can I buy the top 20 and forget them?</b> <span>Not if you want the strongest.</span></summary><div class="more"><h3 class="deskhead">Can I buy the top 20 and forget them?</h3><p class="say" data-t="b3"></p><figure id="c-b3" class="viz"></figure></div></details>
+        <details class="look"><summary><b>It was ₹38 once. Can it go back?</b> <span>Look at the number of shares first.</span></summary><div class="more"><h3 class="deskhead">It was ₹38 once. Can it go back?</h3><p class="say" data-t="b4"></p><figure id="c-b4" class="viz"></figure></div></details>
+      </div>
+    </div>
+
+    <div class="cannot">
+      <h2 class="big2">What this page cannot tell you</h2>
+      <dl>
+        <div><dt>Does the rule work?</dt><dd data-t="cant1"></dd></div>
+        <div><dt>How much have you made?</dt><dd>Only the list’s result is known. Your prices, costs and tax differ.</dd></div>
+        <div><dt>Why did a price move?</dt><dd>We hold no news.</dd></div>
+        <div><dt>Does any of this suit you?</dt><dd>We do not know your money, your debts or your plans.</dd></div>
+      </dl>
+    </div>
+    <p class="done" data-t="done"></p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="ftop" data-if="list">
+      <details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="ageShort"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages" id="age"></table></div></details>
+      <details class="look" id="kinds"><summary><b>How each kind of result is drawn</b> <span>Solid: live. Dashed: replay.</span></summary><div class="more"><h2 class="h3 deskhead">How each kind of result is drawn</h2>
+      <ul class="kinds">
+        <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the list was published</span></li>
+        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Worked out afterwards,</b> from the prices of the time</span></li>
+        <li><svg class="ln"><use href="#k-replay"/></svg><span><b>Replay:</b> today’s rule on old prices, chosen knowing how they ended</span></li>
+        <li><i class="kd"></i><span>A round dot is always <b>one share.</b> Orange: in the list. Blue: in the market.</span></li>
+        <li><i class="kd ring"></i><span>A ring marks a share <b>you ticked.</b></span></li>
+      </ul></div></details>
+    </div>
+    <p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<noscript><p style="padding:2rem">This page draws its figures with JavaScript. Please turn it on.</p></noscript>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

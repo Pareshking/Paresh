@@ -1,0 +1,80 @@
+/* ---- Sectors alone. Every value is a name of theme.css ---- */
+#first{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s7) 0}
+#first>*{min-inline-size:0}
+/* the map: the page's large picture, on a ground of its own from edge to edge, its words above it in two columns */
+#list{overflow-x:clip}
+.mapb{--bg:var(--z2);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) 0;padding-block:var(--s6)}
+.mapb::before{content:"";position:absolute;inset-block:0;inset-inline:calc(50% - 50vw);background:var(--bg);z-index:-1}
+.mapb>*{min-inline-size:0}
+.mapw{display:grid;gap:var(--s4) var(--cgap)}
+.onph{display:none}.onph dd span{color:inherit}
+/* the list */
+.listb{scroll-margin-block-start:var(--s7)}
+.lhead{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:center;justify-content:space-between}
+.ask2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s5);align-items:center;margin-block-start:var(--s4)}
+.ask2 .fine{max-inline-size:none}
+.lh,.se>summary{display:grid;grid-template-columns:18.5rem minmax(0,1fr) 18.5rem 5.5rem 1.1rem;gap:0 var(--s5);align-items:center}
+.lh{color:var(--ink2);font-size:var(--f-small);line-height:1.2;padding-block:var(--s3) .3rem;border-block-end:1.5px solid var(--ink);align-items:end}
+.lh{min-block-size:3.35rem}.lh .fh2{text-align:end}.lh small{display:block;font-size:var(--f-min)}
+.se>summary{padding-block:.42rem .3rem}
+.se .nm small em{white-space:nowrap;font-style:normal;color:var(--ink);font-weight:var(--w-name)}.se .nm small em::before{content:"·";margin-inline:.3em}
+.se .nm b{font-size:var(--f-body)}
+.sy{line-height:1.3;font-size:var(--f-plain);text-wrap:pretty}.sy span{color:var(--ink2)}
+.fg{text-align:end;font-size:var(--f-h4);font-weight:var(--w-h2);line-height:1.1;white-space:nowrap}
+.fg small{display:block;font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);line-height:1.15}.fg i{font-style:normal;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}
+.few .nm b{font-weight:var(--w-quiet)}.few .pc{opacity:.55}
+.listb:not([data-q=strong]) .nm small em{display:none}
+.gap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1rem .6rem;min-block-size:2.75rem;inline-size:100%;border:0;border-block-end:1px solid var(--hair);background:var(--soft);font:inherit;color:inherit;cursor:pointer;padding:.45rem .7rem .3rem;line-height:1.3}
+.gap b{font-weight:var(--w-name)}.gap span{color:var(--ink2)}.gap:hover b{text-decoration:underline;text-underline-offset:.25em}
+/* the foot of an opened row */
+.shut{justify-self:start;min-block-size:2.75rem;padding:.3rem 1.1rem .2rem;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:none;color:inherit;font:inherit;font-weight:var(--w-name);cursor:pointer}.shut:hover{background:var(--soft)}
+.foot1{margin-block-start:var(--s4);max-inline-size:62rem}
+/* inside a row */
+.se .in{gap:var(--s5) var(--cgap);padding-block:var(--s4) var(--s6)}
+.se .in>.full{grid-column:1/-1}
+.se .c1:empty{display:none}
+.nx{margin-block-start:var(--s5)}
+/* a share on the list: a round dot; the bar is the whole list */
+.on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
+.ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
+.ivc{margin-block-start:var(--s3)}
+.sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
+.se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
+.ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
+.kin{display:grid;gap:var(--s5) var(--cgap);grid-template-columns:minmax(0,1fr);align-items:start}.kin>div{min-inline-size:0}
+.allc{margin-block-start:0}
+.ll.all13{min-inline-size:70rem}
+.fx dt{line-height:1.3}
+/* the slider for one's own share */
+.dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem 1.2rem;align-items:center;max-inline-size:46rem}
+.dial output{font-size:var(--f-fig);font-weight:var(--w-h2);min-inline-size:5.2rem;line-height:1}
+.dial input{inline-size:100%;block-size:2.75rem;accent-color:var(--ink);cursor:pointer;margin:0}
+#ownbox{flex:1 1 14rem;max-inline-size:24rem;min-inline-size:0}.ownsay{min-block-size:2lh;margin-block-start:-.35rem;color:var(--ink)}
+.stack2{display:grid;gap:var(--s6);align-content:start;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
+#giant{margin-block-start:var(--s6)}
+@media (min-width:64em){.mapb{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--cgap)}.mapw{display:contents}.mapw h2{grid-area:1/1/2/3;max-inline-size:calc(100% - 20.5rem)}.mapw .choose{grid-area:1/2;align-self:end;justify-self:end;margin:0}.mapb figure{grid-area:2/1/3/3}.mapw #told{grid-area:3/1}.mapw>.say{grid-area:3/2}.mapb>.under2{grid-area:4/1/5/3}.under2{max-inline-size:none}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}
+@media (min-width:75em){.no-pick .lead-band h1{max-inline-size:none}}
+@media (min-width:64em){.kin{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kin>:only-child{grid-column:1/-1;max-inline-size:44rem}.se .in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media (min-width:48em) and (max-width:74.99em){.lh,.se>summary{grid-template-columns:11.5rem minmax(0,1fr) 10rem 4.75rem 1.1rem;gap:0 var(--s4)}.se .nm small em{display:block}.se .nm small em::before{content:none}.ask2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:47.99em){
+  #first{gap:var(--s5) 0;margin-block-start:var(--s4)}
+  /* the heading and the picker, then at once the picture; its words follow it */
+  .onph{display:block}.mapb{gap:var(--s3) 0;padding-block:var(--s4) var(--s5)}.mapw{display:contents}.mapw h2{font-size:var(--f-h4);line-height:1.2;font-stretch:100%;letter-spacing:0}.mapb figure{order:1}.mapw>#told,.mapw>.say{order:2}.mapb>.under2{order:3}.others{justify-content:space-between}.others::after{content:"";inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:-.2rem -.15rem}.others[aria-expanded=true]::after{rotate:225deg;translate:-.2rem .15rem}
+  .ask2{grid-template-columns:minmax(0,1fr);gap:.5rem;margin-block-start:.55rem}.four{gap:.35rem}.four span{padding-inline:.2rem}
+  .lhead{gap:.5rem}.lhead h2{flex:1 1 9rem}.lhead .chips{flex:0 0 auto}.lhead .chips span{padding-inline:.8rem;min-block-size:2.75rem}
+  .lh,.se>summary{grid-template-columns:8.4rem minmax(0,1fr) 4.1rem .8rem;gap:0 .5rem}
+  .lh{padding-block:.5rem .25rem;font-size:var(--f-min)}.lh .lt,.se>summary>.sy{display:none}
+  .se .nm b{font-size:var(--f-plain);line-height:1.15}.se .nm small{font-size:var(--f-min);line-height:1.2}.se .nm small em{display:block}.se .nm small em::before{content:none}
+  .se>summary{padding-block:.35rem .25rem;min-block-size:3.35rem}.se>summary::after{inline-size:.45rem;block-size:.45rem}
+  .se .in{padding-block:var(--s3) var(--s5);gap:var(--s4) 0}.se .nx{margin-block-start:var(--s4)}
+  .no-pick .fds .qa{margin-block-start:0;border-block-end:0}.no-pick .fds .qa:last-child{border-block-end:1px solid var(--hair)}.fds .qa>summary{min-block-size:2.9rem;padding-block:.35rem .2rem}.no-pick .fds .qa>div{padding-block:var(--s1) var(--s4);gap:var(--s3)}
+  .kns td,.ixl td{font-size:var(--f-note)}.kns .tbl td,.kns .tbl thead th,.ixl .tbl td,.ixl .tbl thead th{padding-inline-start:.35rem}
+  .ixs tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.ixs th,.ixs td{border-block-end:0}.ixs tr{border-block-end:1px solid var(--hair)}.ixs thead td{display:none}.ixs th[scope=row]{grid-column:1/-1;padding-block-end:0}.se .ixs th[scope=row] small{display:inline;margin-inline-start:.3rem}.ixs td{padding-block-start:.15rem}.kns thead th,.ixl thead th{white-space:normal;vertical-align:bottom}
+  .dial{gap:.1rem .8rem}.dial output{min-inline-size:4.4rem}
+  .se .fx>div{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+}
+@media (max-width:22.4em){.se .nm small em{font-stretch:80%}.lh,.se>summary{grid-template-columns:7.4rem minmax(0,1fr) 3.7rem .7rem;gap:0 .35rem}.lhead .chips span,.four span{font-stretch:86%;padding-inline:.45rem}.sp th,.sp td,#youngt th,#youngt td,.kns th,.kns td,.ixl th,.ixl td,.ten th,.ten td{font-stretch:84%}.sp td,.sp thead th,#youngt td,#youngt thead th{padding-inline-start:.25rem}#youngt td{font-size:var(--f-small)}}
+@media (max-width:47.99em){.listb[data-q=one] .nm .wh{display:none}.ll tbody th button{font-stretch:88%}}
+/* a word that picks its sector in the picture above it */
+.wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;position:relative}.wordpick::after{content:"";position:absolute;inset:-.7rem 0}/* 44 px for a finger, inside a sentence */
+#order{margin-block-start:var(--s4)}

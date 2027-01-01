@@ -1,0 +1,14 @@
+/* S383: any page while it loads. The page keeps its own boxes; only their ink is held back, so nothing can move. */
+html.ld main>*,html.ld main>* *{transition:none!important}html.ld main>* *{visibility:hidden!important}
+html.ld .asof{visibility:hidden}html.ld .kick,html.ld .kick b{visibility:visible!important}
+#ld-ghost{position:absolute;inset:0 0 auto;block-size:0;z-index:2;pointer-events:none}
+#ld-ghost i{position:absolute;display:block;border-radius:3px;background:currentColor;opacity:.13}
+#ld-ghost i.box{opacity:.07;border-radius:8px}
+@media (prefers-reduced-motion:no-preference){#ld-ghost i{animation:ld 1.4s ease-in-out infinite alternate}@keyframes ld{to{opacity:.05}}}
+#ld-line{position:fixed;z-index:60;inset-inline:.75rem;inset-block-end:5.25rem;margin-inline:auto;max-inline-size:34rem;box-sizing:border-box;padding:.75rem 1rem;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:var(--f-plain,1rem);line-height:1.4;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;box-shadow:0 4px 18px #0003}
+#ld-line[hidden]{display:none}#ld-line p{margin:0;flex:1 1 14rem}
+#ld-line button{font:inherit;font-weight:700;min-block-size:2.75rem;padding:0 1.1rem;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#ld-line.bad{background:color-mix(in srgb,var(--fill) 24%,var(--bg))}
+@media (min-width:48em){#ld-line{inset-block-end:1.5rem}}
+html.ld-none #ld-line{inset-block-end:35vh}
+#ld-say{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

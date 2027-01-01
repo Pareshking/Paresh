@@ -1,0 +1,53 @@
+s=open('stock.js').read()
+def r(a,b,n=1):
+    global s; assert s.count(a)>=1,a[:90]; s=s.replace(a,b) if n==0 else s.replace(a,b,n)
+# --- price: labels
+r("for(const off of[-9,18,-26,36,-44,54])for(let k=0;k<160;k++){const a=right?Rr-tw-10-k*8:pad+k*8;if(a<4||a+tw>Rr-6)break;","for(const offs of[[-9,18],[-26,36],[-44,54]])for(let k=0;k<160;k++)for(const off of offs){const a=right?Rr-tw-10-k*8:pad+k*8;if(a<4||a+tw>Rr-6)continue;")
+r("Math.max(...s)+off-1}","Math.max(...s)+off+1}")
+r("...(S?[[[Rr,gy[N-1]],[Rr,fy]]]:[])]","...(S?[[[Rr,gy[N-1]],[Rr,fy]]]:[]),...av.map(v=>[[0,y(v)],[Rr,y(v)]])]")
+a="      const av=steps(lo,mx,ph?3:4).filter(v=>y(v)>top-20&&y(v)<fy-4);"; assert a in s; s=s.replace(a,"      ",1)
+r("      const boxes=[...fi.keys()]",a+"\n      const boxes=[...fi.keys()]")
+i=s.index("      if(lvl){const t=(ph?'first this high on '"); j=s.index("\n",i)
+s=s[:i]+"""      if(lvl){let g='';const X0=d.first<P[0].t?-1:x(i0);for(const t of['Its price was first this high on ','first this high on ','first on '].slice(ph?1:0).map(q=>q+day(d.first,{y:1}))){const tw=t.length*cw,a=X0-tw-10;if(X0>0&&a>6&&free(a,a+tw,yl-9,yl+9)){boxes.push([a,a+tw,yl-9,yl+9]);g=`<g class="${inDark(a,a+tw,yl)?'night':''}">${T(a,yl+5,t,'nm','start')}</g>`}else g=put_(t,'nm',tw,(a,b,off)=>off>-10&&off<20?yl+off+1:null);if(g)break}txt+=g}"""+s[j:]
+r("dark='in the dark, today\\u2019s rule sells. Before 30 December 2026 another rule was in force.'","dark='in the dark, today\\u2019s rule sells; before 30 December 2026 another rule was in force.'")
+r("dark+' The thin line is the average price of 200 days.'","dark+' Thin line: the average price of 200 days.'")
+r("' Yellow marks: results days; touch one, then open it.'","' Yellow: results days; touch one, then open it.'")
+# --- place: 210 can be bought; the last week of Ratnaveer has no place
+r("`of ${i===N-1&&!few?212:p[i][2]} that pass`","`of ${p[i][2]} that pass`"); r("i===0&&!few?212:r[2]","r[2]")
+r("'within 2 places of what the test held in 96 of 100 cases.'","'among the first 40 within 2 places of what the test held in 96 of 100 cases.'")
+r("'20th: bought to here'","'20th: buys down to here'"); r("'90th: kept to here'","'90th: keeps down to here'")
+r("s+=shareDot(x(N-2),y(q[1]),7)+T(x(N-2)-12,y(q[1])-9,ord(q[1])+', a week before','v','end',halo)+T(Rr+2,y(q[1])+28,'now','','end',halo)","s+=T(x(N-2)-6,y(q[1])-12,ord(q[1])+', '+day(q[0]),'v','end',halo)+T(Rr+6,top+(bot-top)*.52,'now:','n')+T(Rr+6,top+(bot-top)*.52+16,'no','')+T(Rr+6,top+(bot-top)*.52+31,'place','')")
+# --- steps: the change first, then as filed
+r("[['',wp(a[i][1]),a[i][2]==null?'':'as filed '+wp(a[i][2])]]","[['',wp(a[i][1]),'on a year before'],...(a[i][2]==null?[]:[['',wp(a[i][2]),'as filed']])]")
+# --- the pairs: a one-off quarter is striped whole and never compared; values inside the full part
+r("const all_=p.flatMap","const all_=p.flatMap")
+r("if(!o||r.e==='TTM')return null;const a=val(r,k)[0]","if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd))return null;const a=val(r,k)[0]")
+r("k==='sales'?(bank?'of income':'of sales'):r.asfiled?'as filed':'from the business','bx']]","k==='sales'?(bank?'of income':'of sales'):r.odd?'as filed, with a one-off; not compared':r.asfiled?'as filed':'from the business',r.odd&&k!=='sales'?'hx':'bx']];if(r.odd&&k!=='sales')x[0][0]=HAT")
+r("const o=yo(r);return o?growth","const o=yo(r);if(m!=null&&o&&(r.odd||o.odd))return'one-off';return o?growth")
+r("gq(r,q=>q.sales),","gq(r,q=>q.sales,bank?0:null),")
+r("return[r.e==='TTM'?'12 months to Sep 2026':r.e,...q,cmp(r,1)||NA]","return[r.e==='TTM'?'12 months to Sep 2026':r.e,...q,cmp(r,1)||(k!=='sales'&&(r.odd||prev(r,1)?.odd)?'one-off':NA)]")
+r("s+=rc(xb,A,bw,Math.max(1.5,B-A),cls);","s+=r.odd&&k!=='sales'?hatch(xb,A,bw,Math.max(1.5,B-A),!lastOf):rc(xb,A,bw,Math.max(1.5,B-A),cls);")
+r("""else if(c1&&bw>44&&y(0)-y(Vv[li][0])>44)s+=T(X[li][0]+bw/2,y(Vv[li][0])+(bw>60?30:24),c1,bw>60?'bg inv':'inv','middle');else if(c)s+=T(X[li][0]+bw/2,X[li][1]-9,c,'v','middle',halo);if(!ph&&!(cut&&tops[li]>mx)&&(!c||c1&&bw>44&&y(0)-y(Vv[li][0])>44))s+=T(X[li][0]+bw/2,X[li][1]-9,fm(Vv[li][0]),'v','middle',halo)}""",
+"""else if(!ph){const yi=y(Vv[li][0]),deep=bw>44&&y(0)-yi>58;if(deep){s+=T(X[li][0]+bw/2,yi+(bw>60?26:22),fm(Vv[li][0]),bw>60?'bg inv':'inv','middle');if(c1)s+=T(X[li][0]+bw/2,yi+(bw>60?46:40),c1,'inv','middle')}else if(c||!(cut&&tops[li]>mx))s+=T(X[li][0]+bw/2,X[li][1]-9,c||fm(Vv[li][0]),'v','middle',halo)}}""")
+r("else s+=T(X[li][0]+bw/2,X[li][1]-9,fm(val(rows[li],k)[0]),'v','middle',halo)});","else{const yi=y(Vv[li][0]),t=fm(Vv[li][0]),inn=y(0)-yi>40&&t.length*8.2<bw-4;s+=T(X[li][0]+bw/2,inn?yi+21:X[li][1]-9,t,inn?'inv':'v','middle',inn?'':halo)}});")
+r("(rows.at(-1)?.e==='TTM'?'The last bar is twelve months, not a year to March.':''))","(rows.at(-1)?.e==='TTM'?'The last bar is twelve months, not a year to March.':''))+(k!=='sales'||bank?(rows.some(r=>r.odd)?(co==='ITC'?(isQ?' January to March 2025':' The year to March 2025')+' holds a one-off gain, so nothing is compared with it.':(isQ?' April to June 2024':' The year to March 2025')+' looks as if it held a one-off, so nothing is compared with it.'):''):'')")
+r("bank?'the change is on the same quarter a year before.'","bank?(k==='sales'?'interest and all else it earns; ':'')+'the change is on the same quarter a year before.'")
+r("(o.ex??o.x)!=null&&(o.ex==null?r.x>o.x:r.ex>o.ex)","(o.ex??o.x)!=null&&(o.ex==null?r.x>o.x:r.ex>(o.exn??o.ex))")
+r("' From May 2025 to May 2026 up to 6% too low, through the tax on a one-off gain.'","' From May 2025 to May 2026 up to 6% too low, through the tax on a one-off gain.':co==='KOTAKBANK'?' Until July 2025 too low, through what looks like a one-off in April to June 2024.'")
+r("'above, \\u20B9100 earned; below, \\u20B9100 of sales, before what the parts sell to each other. Before interest, tax and what belongs to no part.'","'above, \\u20B9100 earned; below, \\u20B9100 of sales, without the excise duty on cigarettes. Before interest, tax and what belongs to no part.'")
+# --- the folds of the test
+r("The second selling rule needs a close below the 50-day average too':'')+'.</p>'","The rule line counts two held shares in: 212 pass, 210 can be bought'.slice(0,w_.on&&!w_.stuck?999:0):'')+'.</p>'") if False else None
+i=s.index("+'<p class=\"fine\">Of those that pass, the test buys the 20 best."); j=s.index("</p>');",i)
+s=s[:i]+"+`<p class=\"fine\">Of those that pass, the test buys the 20 best.${co==='SAILIFE'||co==='KOTAKBANK'?' 210 pass; the 212 of the rule line count two held shares in.':''} Closing prices of 24 December; the averages move each day. It looks once a month, next on 30 December${r.sell?', so a sale can come far below a line':''}."+"</p>`);"+s[j+7:]
+r("'<p class=\"say\">The score needs three of five periods: 1, 3, 6, 9 and 12 months. This share has traded two.</p>'","'<p class=\"say\">A place needs 63 sessions of prices; this share has 45.</p>'")
+i=s.index("  put('made',`<div class=\"wide-t\""); j=s.index("    `<p class=\"say\"><b>Its score is",i)
+s=s[:i]+"""  const tb2=(h,cols,f)=>`<div><h3>${h}</h3><table class="tbl num"><thead><tr>${['Months',...cols].map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${d.per.map(p=>`<tr><th scope="row">${p[0]}</th>${f(p).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  put('made','<div class="twotab">'+tb2('Its change',['Share','Nifty 500','Lead','Middle one'],p=>[`<b>${pc(p[2])}</b>`,pc(p[3]),mn(p[4],(p[4]<0?'':'+')+Math.abs(p[4]).toFixed(1)),pc(p[8])])+tb2('Its place and its falls',['By change','Sharpe','Deepest fall','Middle one\\u2019s'],p=>[ord(p[5]),mn(p[6],Math.abs(p[6]).toFixed(2)),sg(p[7]),sg(p[9])])+'</div>'+
+"""+s[j:]
+r("before it was ${d.five.slice(0,4)","before, counted over today\\u2019s ${d.of}, it was ${d.five.slice(0,4)")
+r("<p class=\"fine\">Changes are of closing prices","<p class=\"fine\">The middle one is of all ${d.of}. Changes are of closing prices")
+# --- the room before the nearest rule
+r("  put('kick',`<b>","""  {const e=d.px.at(-1),g=e[6]!=null?(1-e[6]/e[1])*100:null;put('room',g==null?'':g>0?`<i style="--w:${Math.min(1,g/20).toFixed(3)}"></i><u></u><span><b>${un(g,0)}</b> before the test sells</span>`:`<svg class="ic"><use href="#i-care"/></svg><span><b>${un(d.per[4]?(1-e[1]/d.hi[0])*100:0,0)}</b> below its high; the test sells at 20%</span>`);$('#ruled .near1').classList.toggle('past',g!=null&&g<=0)}
+  put('kick',`<b>""")
+r("put('agres',w.res);","put('agres',w.res);put('agwhat',w.stuck?'The company alone; its group\\u2019s profit differs by under \\u20B90.1 crore. \\u201C\\u2013\\u201D: not held.':w.young?'Made up.':'The whole group. \\u201C\\u2013\\u201D: not held; \\u201Cone-off\\u201D: not compared.');")
+open('stock.js','w').write(s)

@@ -1,0 +1,9 @@
+# screens side by side: sheet2.py dir from to out [scale]
+import sys,os
+from PIL import Image
+d,a,b,o=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];s=float(sys.argv[5]) if len(sys.argv)>5 else .5
+m=[Image.open(f'{d}/{i:02d}.png').convert('RGB') for i in range(a,b+1) if os.path.exists(f'{d}/{i:02d}.png')]
+m=[q.resize((int(q.width*s),int(q.height*s)),Image.LANCZOS) for q in m]
+W=sum(q.width+16 for q in m);O=Image.new('RGB',(W,max(q.height for q in m)),'#c33');x=0
+for q in m:O.paste(q,(x,0));x+=q.width+16
+O.save(o);print(O.size,len(m))

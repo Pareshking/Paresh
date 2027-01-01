@@ -16,7 +16,7 @@ the owner's word, and note it in the Source column.
 
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
-| 1 | Everything visible; no "more questions" or clicks to reach content | Owner 19 Nov | Whole page | The book, month so far\|The book, whole month |
+| 1 | Everything visible; no "more questions" or clicks to reach content. The new look (S350): on a phone, secondary parts may be folded and 5 of the 20 shares shown first | Owner 19 Nov; phone, 29 Dec 2026 ("Designer is right") | Whole page | The book, month so far\|The book, whole month |
 | 2 | The answer first: a date line, one headline (the book's month against Nifty Total Market), two sentences (the signals' count, the sales at the check, a narrow rally), then the section links | Owner 19 Nov; tipsheet pattern; S237 G1, owner approved 28 Nov 2026 ("Approved, go ahead with the redesign"), replacing the one-paragraph verdict | Top | End of day |
 | 3 | Sections in the agreed order, numbered | Owner 20 Nov ("correct order"); §7 removed with RRG, owner 21 Nov | Page | 6 · Where the book is strong and weak |
 | 4 | Headline of each section states the finding, coloured by impact (section 1's finding is the page's headline since S237 G1; its own heading is a label unless the book trails because momentum does, or the market has no figure yet) | Owner 19 Nov; marker in S203's approved wording (owner, 24 Nov 2026) | Each section | points ahead|points behind|The book trails Nifty Total Market|is level with Nifty Total Market |

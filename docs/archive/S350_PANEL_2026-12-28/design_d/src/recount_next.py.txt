@@ -1,0 +1,102 @@
+"""Second count of every figure in ../facts/facts_j.json: other files where there are any (the repository's own data, the statistician's), other code always. Nothing is imported from count_next.py or from another page's rules.
+Prints what it counted beside what the page says; the last line says how many differ."""
+import json,pickle,sys
+import numpy as np,pandas as pd
+import warnings; warnings.filterwarnings('ignore')
+sys.dont_write_bytecode=True
+S='/tmp/claude-0/s/737984279691/scratchpad/'; R=S+'studio/'; D=R+'data/'; H_='/home/user/Paresh/data/'
+J={f['id']:f for f in json.load(open(R+'work/fin_dashboard/facts/facts_j.json'))['facts']}; V=lambda k:J[k]['values']; n=0; bad=[]
+def eq(what,mine,page,tol):
+    global n; n+=1; ok=abs(float(mine)-float(page))<=tol; print(('same      ' if ok else 'DIFFERENT ')+f'{what}: counted {mine:.2f}, page {page}'); ok or bad.append(what)
+END=pd.Timestamp('2026-12-24'); T=pd.Timestamp
+# --- D6: what each size weighs in the index. The page fits the five parts at once; here two parts at a time, down a chain of other indices: Total Market = 500 + micro, 500 = 100 + 400, 100 = 50 + next 50, 400 = middle-sized + small
+x=pd.concat([pd.read_parquet(H_+'nse_indices_history.parquet')[['date','key','close']],pd.read_csv(H_+'nse_indices_recent.csv')[['date','key','close']]]); x['date']=pd.to_datetime(x.date); L=x.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='close').sort_index()
+K={'50 largest':'nifty_50','next 50':'nifty_next_50','150 middle-sized':'nifty_midcap_150','250 small':'nifty_smallcap_250','250 micro':'nifty_microcap_250'}
+def two(whole,a,b):
+    z=L.loc[T('2026-10-01'):END,[a,b,whole]].dropna().values; A=z[:,:2]; g=A.T@A; h=A.T@z[:,2]; dt=g[0,0]*g[1,1]-g[0,1]**2; u=np.array([h[0]*g[1,1]-h[1]*g[0,1],h[1]*g[0,0]-h[0]*g[0,1]])/dt; s=u*A[-1]/z[-1,2]*100; assert abs(s.sum()-100)<.01,(whole,s); return s/100
+f5,mi=two('nifty_total_market','nifty_500','nifty_microcap_250'); h1,h4=two('nifty_500','nifty_100','nifty_midsmallcap_400'); n5_,x5=two('nifty_100','nifty_50','nifty_next_50'); m1,s2=two('nifty_midsmallcap_400','nifty_midcap_150','nifty_smallcap_250'); end=[f5*h1*n5_*100,f5*h1*x5*100,f5*h4*m1*100,f5*h4*s2*100,mi*100]; ww=V('j_market_money')['whole_numbers']
+for k,v in zip(K,end): eq('money in '+k,v,V('j_market_money')['by_size'][k],.051); eq('  in whole numbers',v,ww[k],1.)
+eq('money in small and micro',end[3]+end[4],V('j_market_money')['small_and_micro_pct'],.051); eq('the five whole numbers together',sum(ww.values()),100,0)
+# --- D1: the moves of the sizes, from the repository's index file
+for k,s in J['j_sizes']['series'].items():
+    a=T(V('j_sizes')['since'][k])
+    for q in s['rows']:
+        if q[2] is not None: eq(f'{k}, {q[0]} since {a.date()}',(L.at[END,K[q[0]]]/L.at[a,K[q[0]]]-1)*100,q[2],.051)
+# --- D1: the list's own shares by size, in rupees: buy, hold, sell and buy again at each day of trades
+P=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1); P.index=pd.to_datetime(P.index); N=pd.read_csv(H_+'benchmark_indices.csv',nrows=1); I=json.load(open(D+'lists/index_membership_history.json'))['indices']
+ln=pd.read_csv(D+'portfolios/detail/rebalance_lines.csv'); dec=pd.read_csv(D+'portfolios/holdings_december_2026.csv'); nov=json.load(open(D+'portfolios/holdings_by_month.json'))['1000']['2026-11']['book']
+def size(s,day):
+    for q,k in K.items():
+        m=set(I[k]['baseline']['symbols'])
+        for c in I[k]['changes']:
+            if T(c['date'])<=T(day): m=(m|set(c.get('added',[])))-set(c.get('removed',[]))
+        if s in m: return q
+    return 'smaller still'
+def book(k,day):
+    if day=='2026-12-01': b=dec[dec.portfolio==k]; return dict(zip(b.symbol,b.weight_pct_at_1_dec))
+    if k=='nifty_1000': return {q['Symbol']:1. for q in nov if q['Period Start']==day and 'SELL' not in q['Action']}
+    b=ln[(ln.portfolio==k)&(ln['Period Start']==day)&~ln.Action.str.contains('SELL')]; return {s:1. for s in b.Symbol}
+for k,days in (('total_market',['2026-09-30','2026-10-01','2026-11-02','2026-12-01']),('nifty_1000',['2026-11-02','2026-12-01'])):
+    rupees=100.; gain={}; grow={}
+    for a,b in zip(days,days[1:]+['2026-12-24']):
+        bk=book(k,'2026-09-01' if a=='2026-09-30' else a)
+        if a=='2026-09-30': bk={s:P.at[T(a),s]/P.at[T('2026-09-01'),s] for s in bk}
+        t=sum(bk.values()); shares={s:rupees*v/t/P.at[T(a),s] for s,v in bk.items()}; A={};B={}
+        for s,c in shares.items(): q=size(s,a); A[q]=A.get(q,0)+c*P.at[T(a),s]; B[q]=B.get(q,0)+c*P.at[T(b),s]
+        for q in A: gain[q]=gain.get(q,0)+B[q]-A[q]; grow[q]=grow.get(q,1)*B[q]/A[q]
+        rupees=sum(B.values())
+    for q in J['j_sizes']['series'][k]['rows']:
+        if q[6] is not None: eq(f'{k}, own {q[0]} shares',(grow[q[0]]-1)*100,q[6],.051); eq(f'{k}, points from {q[0]}',gain[q[0]],q[7],.051)
+    eq(f'{k}, the whole list before costs',rupees-100,V('j_sizes')['list_before_costs_pct'][k],.051)
+# --- D3, D4: the year's profit from the repository's file of quarters, the year taken at once (not quarter by quarter), price x shares from the exchange's market value
+q=pd.read_csv(H_+'reference/screener_quarters.csv'); q=q[q.quarter_end.isin(['2025-12-31','2026-03-31','2026-06-30','2026-09-30'])].drop_duplicates(['symbol','quarter_end'],keep='last'); C=pd.read_csv(D+'lists/classification.csv').set_index('Symbol').Sector
+q['core']=np.where(q.symbol.map(C)=='Financial Services',q.net_profit,q.net_profit-q.other_income.fillna(0)*(1-np.where(q.tax_pct.notna(),q.tax_pct.clip(0,60),25)/100)); 
+# one share's profit by the site's rule for a share: who reports "revenue" (a lender) stands as filed; else other income goes out after the quarter's own tax; where that tax says nothing (under 0 or over 60) a quarter of the profit before tax without other income
+own=np.where(q.sales_label.astype(str).str.lower().str.startswith('revenue'),q.net_profit,np.where(q.tax_pct.between(0,60),q.net_profit-q.other_income.fillna(0)*(1-q.tax_pct/100),(q.pbt-q.other_income.fillna(0))*.75)); q['own']=own; y4=q.groupby('symbol').agg(own=('own','sum'),core=('core','sum'),net=('net_profit','sum'),eps=('eps','sum'),k=('core','count')); y4=y4[y4.k==4]
+cap=pd.read_csv(H_+'nse_market_caps.csv').drop_duplicates('Symbol').set_index('Symbol').MarketCap/1e7; F={'total_market':'total_market_750','nifty_1000':'nifty_1000','smaller_companies':'smaller_companies'}
+sc=pd.read_csv(D+'companies/share_counts_since_1998.csv').sort_values(['ticker','from'])
+def then(tl,day):
+    'shares of that day in crore, in the shares of today: splits and bonuses since then multiplied in'
+    v=tl.shares.values; i=max(k for k,d in enumerate(tl['from']) if d<=day); n=v[i]/1e7
+    for k in range(i+1,len(v)): n*=round(v[k]/v[k-1],2) if tl.source.iloc[k]=='split_or_bonus' else 1
+    return n
+half=lambda v:(lambda s:(s[(len(s)-1)//2]+s[len(s)//2])/2)(sorted(v))
+for k in F:
+    m=[s for s in pd.read_parquet(D+f'rankings/{F[k]}.parquet').Symbol if s in y4.index and s in cap.index]; t=[cap[s]/y4.core[s] if y4.core[s]>0 else 9e9 for s in m]; b=V('j_behind')[k]; eq(f'{k}, the middle company of its range',half(t),b['exact'][1],.35); eq(f'{k}, companies counted',len(m),b['range_companies'],3); eq(f'{k}, losses among them',sum(v>8e9 for v in t),b['range_losses'],3)
+    mine={}; whole={}
+    for s,page in J['j_behind']['series'][k]['rows']:
+        w=y4.loc[s] if s in y4.index else None; px=float(dec[dec.symbol==s].last_close.iloc[0])
+        if w is None: print('   no four quarters in the repository for',s); mine[s]=page or 9e9; continue
+        if w.own<=0: mine[s]=whole[s]=9e9; eq(f'{k}, {s} made a loss',1,page is None,0); continue
+        e4=0.; tl=sc[sc.ticker==s]   # one share: each quarter's profit a share as filed, times the part that is not other income; where the filed one is tiny or of the other sign, the quarter's profit over the shares of today
+        for _,z4 in q[q.symbol==s].iterrows(): e4+=z4.eps*z4.own/z4.net_profit if abs(z4.net_profit)>=5 and z4.eps*z4.net_profit>0 else z4.own/then(tl,z4.quarter_end)
+        a=px/e4; c=cap[s]/w.own; mine[s]=a; whole[s]=c; eq(f'{k}, {s}',a,page,.02*page)
+        if abs(np.log(c/a))>.1: print(f'   {s}: by the share {a:.0f}, by the whole company {c:.0f}')
+        if s in('SAILIFE',): print('   Sai Life: by the share %.1f, by the company %.1f, as filed %.1f'%(a,c,px/w.eps))
+    eq(f'{k}, the middle of the 20',half(mine.values()),b['exact'][0],.6); print(f'   {k}: by whole companies the middle of the 20 is {half(whole.values()):.0f}, over 100: {sum(100<v<8e9 for v in whole.values())}'); eq(f'{k}, over 100',sum(100<v<8e9 for v in mine.values()),b['cost_over_100_times'],0); eq(f'{k}, under the middle of the range',sum(v<b['exact'][1] for v in mine.values()),b['cost_less_than_middle_of_range'],0)
+# the fastest growers, by the profit rule of the quarters above and a sort of my own
+z=pd.read_csv(H_+'reference/screener_quarters.csv').drop_duplicates(['symbol','quarter_end'],keep='last'); z['core']=np.where(z.symbol.map(C)=='Financial Services',z.net_profit,z.net_profit-z.other_income.fillna(0)*(1-np.where(z.tax_pct.notna(),z.tax_pct.clip(0,60),25)/100)); now,ago=(z[z.quarter_end==e].set_index('symbol').core for e in ('2026-09-30','2025-09-30'))
+m=[s for s in pd.read_parquet(D+'rankings/total_market_750.parquet').Symbol if s in y4.index and s in cap.index and s in now.index and ago.get(s,0)>0]; m.sort(key=lambda s:-now[s]/ago[s]); cut=len(m)//5; c=lambda s:cap[s]/y4.core[s] if y4.core[s]>0 else 9e9
+eq('the fastest fifth',half([c(s) for s in m[:cut]]),V('j_growers')['fastest_fifth'],1.); eq('the others',half([c(s) for s in m[cut:]]),V('j_growers')['rest'],1.); eq('companies with a profit a year ago',len(m),V('j_growers')['companies'],12)
+# --- D8: the waits, from the statistician's lead line and from the replay's own days, week end by week end
+def waits(rows):
+    best=rows[0]; out=[]
+    for r in rows[1:]:
+        if r[1]>best[1]:
+            if (r[0]-best[0]).days>7: out.append(((r[0]-best[0]).days/365.25*12,best[0],r[0]))
+            best=r
+    return sorted(out,reverse=True)
+b4=json.load(open(R+'work/bt_statistician/b4_lead.json'))['rows']; w=[q for q in waits([(T(r[0]),r[1]) for r in b4]) if q[1].year>=2010]
+for a,b in zip(w,V('j_waits')['nifty_500_since_2010']): eq(f'wait on the Nifty 500 from {a[1].date()} to {a[2].date()}',a[0],b['months'],.6); eq('  its days',0 if (str(a[1].date()),str(a[2].date()))==(b['from_'],b['to']) else 1,0,0)
+eq('  the next longest is shorter',w[2][0]<w[1][0],1,0)
+e=pickle.load(open(S+'pf_engine/books.pkl','rb'))['eq']; e.index=pd.to_datetime(e.index); t=pd.read_csv(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close; fr=pd.concat([e.rename('e'),t.rename('t')],axis=1).dropna(); wk=fr.groupby(fr.index.to_period('W-FRI')).tail(1); a=waits([(i,r.e/r.t) for i,r in wk.iterrows()])[0]
+eq(f'wait on the Total Market from {a[1].date()} to {a[2].date()}',a[0],V('j_waits')['total_market']['months'],.6)
+# --- D7: the deepest falls: every day against the best day before it; for 1999 the statistician's lowest closes
+hi=0; low=0
+for v in e.values: hi=max(hi,v); low=min(low,v/hi-1)
+eq('the fall since October 2021',-low*100,V('j_falls')['since_october_2021_pct'],.5); dp=json.load(open(R+'work/bt_statistician/b2_depth.json'))['rows']; eq('the fall since July 1999',-min(r[1] for r in dp),V('j_falls')['since_july_1999_pct'],.5); print('   first days',e.index[0].date(),dp[0][0])
+# --- D9: is the difference after weak months clear? By shuffling the order of the months, ten thousand times, instead of by the errors
+M=json.load(open(R+'work/backtest_page/src/data.json'))['months']; n5=pd.read_csv(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).dropna(subset=['nifty500']).sort_values('date'); v=n5.nifty500.values; mon=n5.date.dt.strftime('%Y-%m').values; last={k:i for i,k in enumerate(mon)}; prev=lambda k:str(pd.Period(k,'M')-1)
+lead=np.array([q[1]-q[3] for q in M if q[0]>='2010']); strong=np.array([v[last[prev(q[0])]]>v[last[prev(q[0])]-199:last[prev(q[0])]+1].mean() for q in M if q[0]>='2010']); gap=lead[strong].mean()-lead[~strong].mean(); rg=np.random.default_rng(7); sh=[(lambda p:lead[p].mean()-lead[~p].mean())(rg.permutation(strong)) for _ in range(10000)]; p=np.mean(np.abs(sh)>=abs(gap))
+eq('after strong months',lead[strong].mean(),V('j_weak')['after_strong'],.011); eq('after weak months',lead[~strong].mean(),V('j_weak')['after_weak'],.011); print('   chance alone gives a gap this wide %.0f times in 100'%(p*100)); eq('clear (under 5 in 100)',p<.05,V('j_weak')['clear'],0)
+print('counted again',n,'| different',len(bad),bad)

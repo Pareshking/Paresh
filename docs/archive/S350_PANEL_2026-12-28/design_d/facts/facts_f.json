@@ -1,0 +1,14 @@
+{
+ "facts": [
+  {
+   "id": "foreign_december_split",
+   "sentence": "By trading day, from 1 to 24 December foreign investors put in ₹20,500 Cr, net: ₹14,600 Cr of it in new share sales, ₹5,900 Cr on the exchange.",
+   "values": {
+    "december_new_share_sales_crore": 14571,
+    "december_on_the_exchange_crore": 5899,
+    "december_by_reporting_day_crore": 31958
+   },
+   "source": "flows/foreign_daily_2016_on.csv, moved back one session; computed twice (data expert, statistician), 29 December 2026"
+  }
+ ]
+}
