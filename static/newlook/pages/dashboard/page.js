@@ -72,7 +72,7 @@ let first=true;
 const toList=(page,k,part)=>page+(LISTS[k].sys?`?list=${LISTS[k].word}&sys=${LISTS[k].sys}`:'')+'#'+part;
 const CASH=L=>100-L.h.reduce((a,h)=>a+(h.w||0),0);   // the part of a list's money that is in no share, in percent
 const leaves=(a,b)=>`${num(a)} ${a===1?'leaves':'leave'}, ${num(b)} ${b===1?'joins':'join'}`,shares=n=>`${num(n)} share${n===1?'':'s'}`;
-const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):day(s)};
+const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):longDay(s)};
 const age=(a,b)=>{const m=(dt(b)-dt(a))/2629746e3;return m<2?'under two months':m<12?`${num(Math.round(m))} months`:`${num(Math.floor(m/12))} year${m<24?'':'s'}`},span=(a,b)=>cap(age(a,b))+' is';
 /* a share that hardly trades any more: on the last day less than a fifth of its usual day */
 const dry=h=>h.tl!=null&&h.t!=null&&h.tl<h.t/5;
@@ -91,7 +91,7 @@ function hero(v,k,L){
     put('intro',L.reading?'It comes in a few seconds. The first visit after an update of the site takes longer.':L.lost?'Its prices or its shares did not arrive with the others. Nothing saved is lost; the other lists above are not touched.':L.empty?`${INCASH(L.empty)} The next check is at the close of ${day(D.calendar.dates[0][0],{wd:1})}.`:'It forms once the system has about 18 months of prices. Until then there is no result, no share and no date to show.');$('#warn').innerHTML='';$('#band').classList.remove('lit');$('#asof').innerHTML='';document.title=$('#h1').textContent.replace(/\.$/,'');return}
   put('kick','Paper list: '+L.name);
   $('#asof').innerHTML=`<a href="#ages"${v.late?' class="old"':''}>${v.late?ico('care'):''}<span class="wide">Prices to the close of </span><span class="slim">Close of </span><b><time datetime="${v.asOf}">${day(v.asOf,{wd:1})}<span class="wide">\u00a0${v.asOf.slice(0,4)}</span></time></b></a>`;
-  document.title=`${L.name} paper list and the market: close of ${day(v.asOf,{y:1})}`;
+  document.title=`Dashboard: ${L.name}, close of ${day(v.asOf,{y:1})}`;
   /* the headline carries the chart's two colours; the band is lit on list evening and buying day only */
   $('#band').classList.toggle('lit',v.phase==='evening'||v.phase==='buying');
   $('#h1').innerHTML=HEAD(v.phase==='late'?`These prices are <em class="date">${num(v.late)} trading day${v.late>1?'s':''} late.</em>`
@@ -112,7 +112,7 @@ function hero(v,k,L){
   const bad=L.h.filter(h=>h.st==='sell'&&h.rule!=='close'),mute=L.h.filter(h=>h.st==='sell'&&h.rule==='close'),off=L.h.filter(h=>h.st==='off'),stuck=[...bad,...off].filter(dry);
   if(stuck.length)box.push(`<b>${and(stuck.map(h=>h.z))} may be hard to sell.</b> On ${date} ${stuck.length>1?'they traded ':''}${and(stuck.map(h=>cr(h.tl)))}${stuck.length>1?'':' of it changed hands'}, against ${and(stuck.map(h=>cr(h.t)))} on a usual day.`);
   if((bad.length||off.length||mute.length)&&(v.phase==='between'||v.phase==='late')){
-    const dec=v.phase==='late'?'':v.wait?`The close of ${day(W)} decides, and its prices are not here yet.`:`${soonDay(W,v)===day(W)?'The close of '+day(W):soonDay(W,v)+'\u2019s close'} decides.`;
+    const dec=v.phase==='late'?'':v.wait?`The close of ${longDay(W)} decides, and its prices are not here yet.`:`${soonDay(W,v)===longDay(W)?'The close of '+longDay(W):soonDay(W,v)+'\u2019s close'} decides.`;
     if(bad.length)box.push(`<b>${cap(shares(bad.length))} meet${bad.length===1?'s':''} a selling rule:</b> ${and(bad.map(h=>h.z))}. ${off.length||mute.length?'':dec}`);
     if(mute.length)box.push(`<b>${cap(shares(mute.length))} ${mute.length===1?'has':'have'} no close of ${date}:</b> ${and(mute.map(h=>h.z))}. A share without a close on the day of the check is sold. ${off.length?'':dec}`);
     if(off.length)box.push(`<b>${cap(shares(off.length))} ${off.length===1?'is':'are'} no longer on the list ${off.length===1?'it was':'they were'} picked from:</b> ${and(off.map(h=>h.z))}. ${dec}`)}
@@ -374,10 +374,10 @@ function trail(p,to){
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`;
 }
 function rows(k,L,travel){
-  const Q=L.rules,LIMIT={price:Q.price,average:Q.price,place:Q.place},TO={price:`to the ${Q.price}%\u00a0line`,average:'to its lower average',place:`places to ${Q.place}th`},PD=L.place_days.map(d=>d?day(d):NA),bought='since '+day(L.month.bought);
+  const Q=L.rules,LIMIT={price:Q.price,average:Q.price,place:Q.place},TO={price:`to the ${Q.price}%\u00a0line`,average:'to the lower of its averages',place:`places to ${Q.place}th`},PD=L.place_days.map(d=>d?day(d):NA),bought='since '+day(L.month.bought);
   const host=$('#rows'),was=travel&&!calm.matches?new Map($$('.row[data-s]',host).map(r=>[r.dataset.s,r.offsetTop])):null;host.replaceChildren();
   const hd=el('div','row hd');hd.setAttribute('role','row');
-  [['Mine','c-tick'],['Share','c-name'],['Room before the nearest rule','c-room'],['','c-places'],[`Dashed: ${Q.place}th`,'c-trail'],['This month','c-move'],['Part of the list','c-w r'],['Traded a day','c-t r']].forEach(([t,c])=>{const d=el('div',c,t);d.setAttribute('role','columnheader');hd.append(d)});
+  [['Mine','c-tick'],['Share','c-name'],['Room to the nearest selling line','c-room'],['','c-places'],[`Dashed: ${Q.place}th`,'c-trail'],['This month','c-move'],['Part of the list','c-w r'],['Traded a day','c-t r']].forEach(([t,c])=>{const d=el('div',c,t);d.setAttribute('role','columnheader');hd.append(d)});
   $('.c-places',hd).innerHTML=`<em>Place on</em><span>${PD[0]}</span><span>${PD[1]}</span><b>${PD[2]}</b>`;
   host.append(hd);
   const M=Math.max(...L.h.map(h=>h.c),0),m=Math.min(...L.h.map(h=>h.c),0),span=M-m,z=-m/span*100;
@@ -387,7 +387,7 @@ function rows(k,L,travel){
   R.forEach(h=>{
     const r=el('div','row'+(near.has(h)?'':' extra'));r.setAttribute('role','row');r.dataset.s=h.s;
     const cell=(c,html,role='cell')=>{const d=el('div',c);d.setAttribute('role',role);d.innerHTML=html;r.append(d);return d};
-    const tk=cell('c-tick',`<label class="tick"><input type="checkbox"${mine.has(h.s)?' checked':''}><span></span><em>I hold this share</em></label>`);$('input',tk).setAttribute('aria-label','I hold '+h.n);if(phone.matches)$('.c-tick',r).insertAdjacentHTML('beforeend',`<a class="on-link" href="${toShare(h.s)}" aria-label="${h.n}: its own page">Its own page ${ico('right')}</a>`);
+    const tk=cell('c-tick',`<label class="tick"><input type="checkbox"${mine.has(h.s)?' checked':''}><span></span><em>I hold it</em></label>`);$('input',tk).setAttribute('aria-label','I hold '+h.n);if(phone.matches)$('.c-tick',r).insertAdjacentHTML('beforeend',`<a class="on-link" href="${toShare(h.s)}" aria-label="${h.n}: its own page">Its own page ${ico('right')}</a>`);
     $('input',tk).addEventListener('change',e=>{e.target.checked?mine.add(h.s):mine.delete(h.s);keepMine(D.as_of);$$(`[data-mine="${h.s}"]`).forEach(c=>c.classList.toggle('on',mine.has(h.s)));held(L)});
     const flag=dry(h)?['hardly traded',`hardly traded on ${day(D.as_of)}`]:null;
     const two=`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,nm=cell('c-name nm',phone.matches?two:`<a class="nl" href="${toShare(h.s)}">${two}</a>`,'rowheader');

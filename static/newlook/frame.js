@@ -124,7 +124,7 @@ async function ghosts() {
 function tell(html, {again, bad} = {}) {
   const line = $('#ld-line'), u = here(); u.searchParams.set('look', 'today'); u.hash = '';
   line.className = bad ? 'bad' : ''; line.setAttribute('role', bad ? 'alert' : 'status');
-  line.innerHTML = `<p>${html}</p>` + (again ? '<button type="button">Load again</button>' : '') + (bad ? `<a href="${u.pathname}${u.search}">See its earlier form</a>` : '');
+  line.innerHTML = `<p>${html}</p>` + (again ? '<button type="button">Load again</button>' : '') + (bad ? `<a href="${u.pathname}${u.search}">Open the old page</a>` : '');
   line.hidden = false; if (again) $('button', line).onclick = () => location.reload();
 }
 const stop = () => {S.timers.forEach(clearTimeout); S.timers = []};
@@ -135,7 +135,7 @@ function wait() {
   menu(); header(); ghosts();
   /* a page may take a second to draw itself, and nothing shows meanwhile: the header is put on the screen first */
   S.seen = new Promise(yes => {requestAnimationFrame(() => setTimeout(yes)); setTimeout(yes, 200)});
-  S.timers = [setTimeout(say, 50, `Loading ${p.title}`), setTimeout(tell, 4000, p.what), setTimeout(tell, 15000, 'This is taking a while. The first visit after a quiet spell takes longer.', {again: true}),
+  S.timers = [setTimeout(say, 50, `Loading ${p.title}`), setTimeout(tell, 4000, p.what), setTimeout(tell, 15000, 'Still loading. The first visit after a quiet spell can take a minute or two.', {again: true}),
     /* the run broke off before the figures were sent: the app's own error box is there, unseen (frame.css) */
     setInterval(() => {if (document.querySelector('.stException')) none('<b>This page could not be made just now.</b> Nothing saved is lost; load again in a minute.')}, 700)];
 }
@@ -207,7 +207,7 @@ function draw() {
   else if (f.busy) {tell(f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`);
     S.timers.push(setTimeout(tell, 60000, `${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
   else $('#ld-line').hidden = true;
-  if (S.lost) {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; tell(`${p.outerHTML} This is the Dashboard; the menu at the top leads to the others.`)}
+  if (S.lost) {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; tell(`${p.outerHTML} The menu at the top leads to the others.`)}
   back ? back() : land(); if (!S.queue) {step('whole'); keepShape()}
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }

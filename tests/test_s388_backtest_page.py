@@ -107,7 +107,7 @@ def test_every_purchase_has_its_signal_its_prices_and_the_price_a_month_later():
             assert abs(100 * (price / paid - 1) - result) < .15
             assert (later is None) == (after is None) and (later is None or abs(100 * (later / price - 1) - after) < .15)
             n += 1
-    assert n > 1000 and all(f"'{c}'" in SCRIPT for c in ("Signal of", "Bought at", "Sold at", "A month after the sale", "Price a month after the sale"))
+    assert n > 1000 and all(f"'{c}'" in SCRIPT for c in ("Decided on", "Bought at", "Sold at", "A month after the sale", "Price a month after the sale"))
 
 
 def test_a_folder_can_stand_in_for_the_file(monkeypatch, tmp_path, whole):
