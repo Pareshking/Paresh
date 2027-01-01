@@ -135,7 +135,7 @@ def test_a_split_of_the_last_days_is_not_told_as_many_new_shares(tmp_path, input
     """corporate_actions_log.json missing: the Screener said of Bosch (1 became 20 on 23 December) that "many new shares came within the year"."""
     assert not inputs().unread
     for checked in ("2026-12-28", "2026-12-23", None):          # the check names the days to come too: one a few days old still knows this one
-        (tmp_path / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"checked": checked, "rows": []}}), encoding="utf-8")
+        (tmp_path / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"checked": checked, "rows": []}} if checked else {}), encoding="utf-8")
         assert inputs().unread is (checked != "2026-12-28")
     q = results(400.0, 0.0, 533.0, 2.5)                         # the profit a share of the old shares, the number of the new ones
     new = {"counts": {"AAA": [(T("2020-01-01"), 160.0), (T("2026-12-23"), 3200.0)]}}
@@ -143,21 +143,44 @@ def test_a_split_of_the_last_days_is_not_told_as_many_new_shares(tmp_path, input
     assert paid(q, 160.0, unread=True, **new)["why_filed"] == paid(q, 160.0, unread=True, **new)["why_without"] == f"not clear: {price_to_profit.UNREAD}"
 
 
-def test_the_day_to_which_the_changes_are_known(tmp_path, monkeypatch):
+@pytest.fixture
+def exchange(tmp_path, monkeypatch):
+    """NSE's printed closes to 4 December, and a way to write the nightly check and NSE's own list, each of a day."""
     from src.loaders import nse_prices
-    monkeypatch.setattr(nse_prices, "DIR", tmp_path)
+    site(tmp_path)
+    monkeypatch.setattr(nse_prices, "DIR", tmp_path / "data" / "nse_prices")
     pd.DataFrame({"AAA": 1.0}, index=pd.DatetimeIndex(["2026-12-03", "2026-12-04"])).to_parquet(tmp_path / "closes.parquet")
-    pd.DataFrame({"symbol": ["AAA"]}).to_parquet(tmp_path / "actions.parquet")
     monkeypatch.setattr(nse_prices, "closes_path", lambda: tmp_path / "closes.parquet")
-    at = tmp_path / "log.json"
+    nse = tmp_path / "data" / "reference" / "nse"
 
-    def known(checked):
-        at.write_text(json.dumps({"announced": {"checked": checked, "rows": []}}), encoding="utf-8")
-        return changes.known_to(DAY, at)
-    assert [known(c) for c in ("2027-01-01", "2026-12-29", "2026-12-23", None)] == [DAY, DAY, T("2026-12-23"), T("2026-12-04")]
-    at.unlink()
-    (tmp_path / "actions.parquet").unlink()
-    assert changes.known_to(DAY, at) is None
+    def write(checked: str | None, listed: str | None) -> None:
+        (tmp_path / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"checked": checked, "rows": []}} if checked else {}), encoding="utf-8")
+        for name, what in (("MANIFEST.json", {"fetched_at_utc": f"{listed}T09:52:34+00:00"}),
+                           ("corporate_actions_recent.json", [{"symbol": "BOS", "exDate": "23-Dec-2026", "subject": t} for t in ("Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share", "Bonus 3:1")]
+                            + [{"symbol": "STY", "exDate": "08-Jan-2027", "subject": "Bonus 1:1"}, {"symbol": "DIV", "exDate": "08-Jan-2027", "subject": "Dividend - Rs 2 Per Share"}])):
+            (nse / name).write_text(json.dumps(what), encoding="utf-8") if listed else (nse / name).unlink(missing_ok=True)
+    return write
+
+
+def test_the_day_to_which_the_changes_are_known(tmp_path, exchange):
+    def days(*a):
+        exchange(*a)
+        return [changes.known_to(DAY, tmp_path), changes.checked_to(DAY, tmp_path)]
+    assert days("2027-01-01", None) == days("2026-12-29", None) == [DAY, DAY]
+    assert days("2026-12-23", None) == [T("2026-12-23")] * 2 and days(None, None) == [T("2026-12-04")] * 2
+    assert days(None, "2026-12-31") == [DAY, T("2026-12-04")] and days(None, "2026-12-20") == [T("2026-12-20"), T("2026-12-04")]
+    (tmp_path / "data" / "nse_prices" / "actions.parquet").unlink()
+    assert days(None, None) == [None, None]
+
+
+def test_the_exchange_s_own_list_stands_in_for_the_check(tmp_path, exchange, log):
+    """corporate_actions_log.json missing: Bosch (1 became 20 on 23 December) earned 285 rupees a share on its page, at a price of 2,855; it is 14.25."""
+    exchange("2026-12-31", "2026-12-31")
+    assert changes.rows_of(DAY, tmp_path) == [] and price_to_profit.split_steps(DAY, tmp_path) == {"AAA": [(T("2020-01-01"), 2.0)]} and not log
+    exchange(None, "2026-12-31")
+    rows = {r["symbol"]: r for r in changes.rows_of(DAY, tmp_path)}
+    assert set(rows) == {"BOS", "STY"} and rows["BOS"]["factor"] == .05 and rows["BOS"]["status"] == "waiting" and len(log) == 1
+    assert price_to_profit.split_steps(DAY, tmp_path)["BOS"] == [(T("2026-12-23"), pytest.approx(20.0))] and not price_to_profit.split_steps(DAY, tmp_path)["STY"]
 
 
 def test_the_watchlist_says_from_when_on_a_change_may_be_missing():
@@ -205,4 +228,4 @@ def test_the_pages_hand_on_what_is_old():
     """Each page asks for the day of its calendar and of its list of splits."""
     text = lambda m: open(m.__file__, encoding="utf-8").read()  # noqa: E731
     from src.newlook.figures import actions, stock
-    assert all("old_calendar(" in text(m) for m in (dashboard, actions, watchlist, stock)) and all("known_to(" in text(m) for m in (watchlist, stock, price_to_profit))
+    assert all("old_calendar(" in text(m) for m in (dashboard, actions, watchlist, stock)) and all("known_to(" in text(m) for m in (watchlist, price_to_profit)) and "checked_to(" in text(stock)

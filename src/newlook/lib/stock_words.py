@@ -921,4 +921,4 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} sessions" if since else "A close on every session of twelve months" if not miss else "Twelve months") + (f"; {miss} session{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
         (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
-        (f"; splits after {day(f.splits_to, True)} are not here yet" if getattr(f, "splits_to", None) else "")
+        (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

@@ -16,7 +16,6 @@ stood at 92 times on 24 December 2026 against 93 by the full count, and the midd
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -393,12 +392,9 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     again = by["ex_date"].diff().dt.days.lt(6) & by["price_factor"].diff().abs().lt(1e-6)
     for (s, d), g in acts[~again].groupby(["symbol", "ex_date"]):
         out.setdefault(s, {})[d] = float(1 / g["price_factor"].prod())
-    from src.loaders import app_pack
-    log = _held(lambda: json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8")), "corporate_actions_log.json",
-                "a split of the last days counts once the exchange's own list has it", {})
-    for r in log.get("announced", {}).get("rows", []):
+    for r in changes.rows_of(day, root):        # a close after the day is one of the new shares, whether our older ones are mended or not
         d = pd.Timestamp(r["ex_date"])
-        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and r.get("status") == "ok" and r.get("factor") and \
+        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and (r.get("status") == "ok" or r.get("by") == "exchange") and r.get("factor") and \
                 not any(abs((d - k).days) < 6 for k in out.get(r["symbol"], ())):
             out.setdefault(r["symbol"], {})[d] = 1 / r["factor"]
     return {s: sorted((d, k) for d, k in v.items() if d <= day) for s, v in out.items()}
@@ -441,7 +437,7 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     prices = pd.to_numeric(prices, errors="coerce")
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
     return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
-                  unread=(changes.known_to(day, root / "data" / "corporate_actions_log.json") or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+                  unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})
