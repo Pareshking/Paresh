@@ -16,7 +16,9 @@ when the published data is behind:
 
 The target is the newest weekday past its settle window (22:30 IST) that NSE's
 published list does not mark as a holiday, so a holiday or a weekend asks for
-nothing. When the list does not cover the year, every weekday counts as a session
+nothing. Today's session may settle earlier, on a proof (`--early`, from scripts/early_look.py; S413): one walk
+is made on it, and if that walk does not bring the session, 22:30 stands.
+When the list does not cover the year, every weekday counts as a session
 (S248, 1 Dec 2026: before, the answer was "cannot tell" and the Screener sync was
 dispatched in every slot; the committed list ends with 2026). A weekday holiday then
 reads as due: a Screener sync that succeeded after it settled counts as done, so it
@@ -33,7 +35,7 @@ A walk Screener cut short stores the session for part of the lists; the sync rec
 
 Usage:
   screener_catchup.py --store PATH --store-published ISO --daily-success ISO|"" [--screener-success ISO|""]
-                      [--refused "ISO ISO ..."] [--walks "ISO ISO ..."]
+                      [--refused "ISO ISO ..."] [--walks "ISO ISO ..."] [--early ISO|""] [--early-walks "ISO ISO ..."]
 Prints one word (screener, daily or none) and a reason on stderr.
 """
 
@@ -48,8 +50,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def target_session(now: datetime | None = None, *, weekdays_if_unknown: bool = False) -> date | None:
+def target_session(now: datetime | None = None, *, weekdays_if_unknown: bool = False,
+                   early: datetime | None = None) -> date | None:
     """The newest session the published closes should already hold, or None (cannot tell).
+
+    early (S413): the proof that today's session has settled before 22:30 IST. Without it, 22:30: what
+    scripts/data_catchup.py and the benchmark's lag warning ask, as the other sources post on their own clocks.
 
     weekdays_if_unknown (S248): when NSE's list does not reach the year, take every weekday as a session
     instead of answering None. A holiday then reads as a session late (one wasted run) rather than every
@@ -64,7 +70,7 @@ def target_session(now: datetime | None = None, *, weekdays_if_unknown: bool = F
                 return None
         elif not_a_session(day):
             continue
-        if session_is_downloadable(day, now=reference):
+        if session_is_downloadable(day, now=reference, early=early):
             return day
     return None
 
@@ -91,11 +97,13 @@ def _when(text: str | None) -> datetime | None:
     return parse_instant(text)
 
 
-def settled_at(day: date) -> datetime:
+def settled_at(day: date, early: datetime | None = None) -> datetime:
     """When `day`'s session is settled: DOWNLOAD_SETTLES (22:30 IST) that evening, session_is_downloadable's
-    window, read from market_time rather than typed again (S264 C12-034)."""
-    from src.core.market_time import DOWNLOAD_SETTLES, INDIA_TZ
-    return datetime.combine(day, DOWNLOAD_SETTLES, tzinfo=INDIA_TZ)
+    window, read from market_time rather than typed again (S264 C12-034); or the time NSE wrote its file, when
+    `early` proves that evening's session (S413)."""
+    from src.core.market_time import DOWNLOAD_SETTLES, INDIA_TZ, proven_settled
+    at_2230 = datetime.combine(day, DOWNLOAD_SETTLES, tzinfo=INDIA_TZ)
+    return early if early is not None and proven_settled(day, early, now=at_2230) else at_2230
 
 
 # Walks of one session whose store was refused (outvoted, or the ranking or row check), after which the catch-up waits
@@ -108,7 +116,8 @@ CUT_SHORT_WALKS_MAX = 2
 def decide(target: date | None, store_last: date | None, store_published: datetime | None,
            daily_success: datetime | None, *, screener_success: datetime | None = None,
            assumed: bool = False, refused: list[datetime] | tuple = (), cut_short: date | None = None,
-           walks: list[datetime] | tuple = ()) -> tuple[str, str]:
+           walks: list[datetime] | tuple = (), early: datetime | None = None,
+           early_walks: list[datetime] | tuple = ()) -> tuple[str, str]:
     """assumed: `target` is a weekday standing in for a session (NSE's list does not reach its year, S248). Then a
     Screener sync that succeeded after it settled counts as done, so a weekday holiday costs one run, not one a slot.
 
@@ -121,21 +130,29 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
     cut_short: the session the store says its walk did not finish (S311, audit U04-03). `target` then reads as not
     reached, until CUT_SHORT_WALKS_MAX of `walks` (when each finished Screener sync started, refused or not) started
     after it settled; the daily sync's turn comes then. With no record, or no run listed since the settle (the list
-    could not be read), the store's newest date decides, as before."""
+    could not be read), the store's newest date decides, as before.
+
+    early (S413): the proof `target` was settled on before 22:30 IST. One walk is made on it: when one of `early_walks`
+    (the Screener syncs started with a proof) was made for `target` and the store still lacks it, that walk was refused
+    or found a close that is not NSE's, and the next waits for 22:30 (the proof is not asked for after that)."""
     if target is None:
         return "screener", "cannot tell which session is due (NSE's holiday list does not cover the year); running as before"
+    at = settled_at(target, early)
     if store_last is None or store_last < target:
-        if assumed and store_last is not None and screener_success is not None and screener_success >= settled_at(target):
+        if at == early and any(t is not None and t >= at for t in early_walks):
+            return "none", (f"the one early walk for {target} did not bring it (its log says why): the session settles at "
+                            "22:30 IST as before (S413)")
+        if assumed and store_last is not None and screener_success is not None and screener_success >= at:
             return "none", (f"the store ends {store_last}, but a Screener sync succeeded after {target} settled and NSE's "
                             f"list does not reach {target.year}: {target} was likely a holiday")
-        since = [t for t in refused if t is not None and t >= settled_at(target)]
+        since = [t for t in refused if t is not None and t >= at]
         if len(since) >= REFUSED_WALKS_MAX:
             return "none", (f"the Screener store ends {store_last or 'nowhere'}, but {len(since)} Screener syncs since {target} "
                             "settled had their store refused: waiting for the next night's run (S310 P3)")
         return "screener", f"the Screener store ends {store_last or 'nowhere'}; {target} is due"
     left = ""
     if cut_short == target:
-        made = len([t for t in walks if t is not None and t >= settled_at(target)])
+        made = len([t for t in walks if t is not None and t >= at])
         if 0 < made < CUT_SHORT_WALKS_MAX:
             return "screener", (f"the store reaches {target}, but Screener stopped that walk partway: walking again "
                                 f"({made} of {CUT_SHORT_WALKS_MAX} walks made, S311)")
@@ -156,16 +173,22 @@ def main() -> int:
                                                    "space-separated (S310 P3)")
     ap.add_argument("--walks", default="", help="when each recent finished Screener sync started, whatever its result, "
                                                  "space-separated (S311)")
+    ap.add_argument("--early", default="", help="the proof that today's session has settled before 22:30 IST "
+                                                 "(scripts/early_look.py), or empty (S413)")
+    ap.add_argument("--early-walks", default="", help="when each recent Screener sync made on such a proof started, "
+                                                       "space-separated")
     a = ap.parse_args()
     from src.loaders.nse_calendar import covers
-    from src.loaders.screener_walk import cut_short_session
+    from src.loaders.screener_walk import cut_short_session, settled_early
 
-    target = target_session(weekdays_if_unknown=True)
+    early = _when(a.early) or settled_early(a.store)
+    target = target_session(weekdays_if_unknown=True, early=early)
     action, why = decide(target, store_last_session(a.store), _when(a.store_published), _when(a.daily_success),
                          screener_success=_when(a.screener_success),
                          assumed=target is not None and not covers(target.year),
                          refused=[_when(t) for t in a.refused.split()],
-                         cut_short=cut_short_session(a.store), walks=[_when(t) for t in a.walks.split()])
+                         cut_short=cut_short_session(a.store), walks=[_when(t) for t in a.walks.split()],
+                         early=early, early_walks=[_when(t) for t in a.early_walks.split()])
     print(why, file=sys.stderr)
     print(action)
     return 0

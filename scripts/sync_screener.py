@@ -43,14 +43,17 @@ from src.core.config import (  # noqa: E402
     SCREENER_DELAY_S,
     SCREENER_PRICES_FILE,
 )
-from src.core.market_time import ist_now, session_is_downloadable  # noqa: E402
+from src.core import early_settle  # noqa: E402
+from src.core.market_time import (  # noqa: E402
+    ist_now, parse_instant, proven_settled, session_is_downloadable)
 from src.loaders import screener_loader as sl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
-from src.loaders.screener_walk import cut_short_session, mark_cut_short  # noqa: E402
+from src.loaders.screener_walk import cut_short_session, mark_cut_short, mark_early  # noqa: E402
 
 
-def _drop_unsettled(frame: pd.DataFrame, now=None) -> tuple[pd.DataFrame, list[str]]:
-    """Drop any session whose close is not yet final at `now`: today's before 22:30 IST (DOWNLOAD_SETTLES).
+def _drop_unsettled(frame: pd.DataFrame, now=None, early: datetime | None = None) -> tuple[pd.DataFrame, list[str]]:
+    """Drop any session whose close is not yet final at `now`: today's before 22:30 IST (DOWNLOAD_SETTLES), unless
+    `early` proves it settled and the walk confirmed the proof (confirmed_early, S413).
 
     The rule is the vendor's settle, not the 15:30 bell. It is what lets the job be scheduled before 22:30 IST (S252,
     1 Dec 2026): GitHub starts it hours late, and when it starts early it leaves today's bar to the catch-up's 23:07
@@ -61,9 +64,53 @@ def _drop_unsettled(frame: pd.DataFrame, now=None) -> tuple[pd.DataFrame, list[s
     if frame is None or frame.empty:
         return frame, []
     idx = pd.DatetimeIndex(frame.index)
-    keep = [session_is_downloadable(d.date(), now=now) for d in idx]
+    keep = [session_is_downloadable(d.date(), now=now, early=early) for d in idx]
     dropped = [str(d.date()) for d, k in zip(idx, keep) if not k]
     return frame.loc[keep], dropped
+
+
+def early_proof(started_ist: datetime) -> datetime | None:
+    """The proof this run was started with (S413: SCREENER_EARLY, from scripts/early_look.py through the catch-up), or None:
+    none given, switched off, not of today, past 22:30 anyway, or today waits for 22:30 whatever was proven."""
+    early = parse_instant(os.getenv("SCREENER_EARLY"))
+    day = started_ist.date()
+    if session_is_downloadable(day, now=started_ist) or not proven_settled(day, early, now=started_ist):
+        return None
+    if why := early_settle.day_problem(day):
+        print(f"Started with a proof that {day} has settled, not used: {why} (S413).")
+        return None
+    return early
+
+
+def confirmed_early(frame: pd.DataFrame, early: datetime | None, asked: list[str], nse, *, cut_short: bool = False,
+                    what: str = "the ranked lists") -> datetime | None:
+    """`early` when every close this walk fetched today bears it out against NSE's own file (early_settle.walk_problem),
+    else None: today's row is then dropped and the session waits for 22:30 (S413). Judged before anything is written, so a
+    session kept early is in the store for the whole walk or not at all. `nse`: NSE's file, read after the walk."""
+    if early is None or frame is None or frame.empty:
+        return None
+    try:
+        why = early_settle.walk_problem(nse, sl.closes(frame), sl.volumes(frame), set(asked), cut_short=cut_short)
+    except Exception as exc:   # a check that cannot be made is no proof
+        why = f"the check failed ({type(exc).__name__}: {exc})"
+    if why:
+        print(f"::warning::Today's closes are not kept before 22:30 IST for {what}: {why}. The session settles at 22:30 as "
+              "before (S413).")
+        return None
+    print(f"Today's session is kept before 22:30 IST for {what}: its closes are NSE's, by NSE's file of {early:%H:%M} (S413).")
+    return early
+
+
+def nse_file_of(day: date):
+    """NSE's file of `day`, read from NSE again at the end of a walk (S413), or None (said why)."""
+    from scripts.early_look import read_nse
+    try:
+        nse, why = read_nse(day)
+    except Exception as exc:   # NSE refused or did not answer: no proof
+        nse, why = None, f"{type(exc).__name__}: {exc}"
+    if nse is None:
+        print(f"NSE's file of {day} could not be read again: {why}")
+    return nse
 
 
 def _tradable_universe_symbols(symbols: list[str]) -> list[str]:
@@ -580,7 +627,8 @@ def fold_band_store(path: str | None = None, store: str | None = None,
 
 def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
                  path: str | None = None, store: str | None = None, now=datetime.now,
-                 nse: pd.DataFrame | None = None, started_ist: datetime | None = None) -> dict[str, str]:
+                 nse: pd.DataFrame | None = None, started_ist: datetime | None = None,
+                 early: datetime | None = None, nse_file=None) -> dict[str, str]:
     """Fetch the band into the main store; print what was served, held, not served and not reached. Returns the ids.
 
     Best effort, like the extras: nothing here gates the night, and it runs after the night's prices are in the
@@ -588,7 +636,8 @@ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
     year, one already there the daily year; the deep check's weekly decade is for the ranked stocks only. Only the
     store's own dates are written (the band adds no session), and only stocks the NSE check passes (band_check):
     without NSE's closes (`nse`) nothing is fetched. `started_ist`: the run's start, at which today's close is judged
-    settled or not, as for the night's prices (S310, audit U04-05; None: the time now).
+    settled or not, as for the night's prices (S310, audit U04-05; None: the time now). `early`, `nse_file`: the proof
+    the night's prices were kept on before 22:30 IST and NSE's file, which the band's closes must bear out too (S413).
     """
     names, as_of = band_symbols(skip, path)
     if not names:
@@ -620,7 +669,8 @@ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
     held: list[str] = []
     unjudged: list[str] = []
     if not frame.empty:
-        frame, dropped = _drop_unsettled(frame, now=started_ist)
+        early = confirmed_early(frame, early, served, nse_file, what="the Ultra Nano band")
+        frame, dropped = _drop_unsettled(frame, now=started_ist, early=early)
         outside = int((~frame.index.isin(whole.index)).sum())
         frame = frame.loc[frame.index.isin(whole.index)]       # the store's own dates: the band adds no session
         held, unjudged = band_check(frame, nse)
@@ -679,6 +729,10 @@ def run() -> int:
     # keep UTC, and _drop_unsettled reads a naive time as IST, so `started` above must not be passed.
     started_ist = ist_now()
     print(f"[{started:%Y-%m-%d %H:%M:%S}] Screener sync starting…")
+    early = early_proof(started_ist)
+    if early:
+        print(f"Today's session settled before 22:30 IST, by NSE's file of {early:%H:%M}; its closes are checked after the "
+              "walk, before any is kept (S413).")
 
     universe_df = fetch_indices_data(["NIFTY TOTAL MARKET"])
     if universe_df.empty or "Symbol" not in universe_df:
@@ -796,7 +850,9 @@ def run() -> int:
         print("Nothing came back; leaving the store untouched.")
         return 1
 
-    frame, dropped = _drop_unsettled(frame, now=started_ist)
+    nse_file = nse_file_of(started_ist.date()) if early else None
+    early = confirmed_early(frame, early, symbols + extras, nse_file, cut_short=cut_short)
+    frame, dropped = _drop_unsettled(frame, now=started_ist, early=early)
     if dropped:
         print(f"Dropped {len(dropped)} unsettled session(s): {dropped}")
 
@@ -828,7 +884,8 @@ def run() -> int:
     try:
         if nse is not None:       # without NSE's closes nse_for_checks has warned: the band waits a night
             fold_band_store(nse=nse)
-            ids = collect_band(symbols + extras, ids, started, nse=nse, started_ist=started_ist)
+            ids = collect_band(symbols + extras, ids, started, nse=nse, started_ist=started_ist, early=early,
+                               nse_file=nse_file)
             sl.save_ids(ids)
     except Exception as exc:   # best effort: the night's prices are already stored
         print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "
@@ -840,6 +897,8 @@ def run() -> int:
         mark_cut_short(sl.SCREENER_PRICES_FILE, session)
         print(f"::warning::Screener stopped the walk partway: the store holds {session} for part of the ranked lists "
               "only. What arrived is kept; the catch-up walks again, at most twice a session.")
+    if early and pd.Timestamp(merged.index.max()).date() == started_ist.date():
+        mark_early(sl.SCREENER_PRICES_FILE, early)        # who reads the store tonight knows its session is settled (S413)
 
     # Final universe-vs-store gate. Publication must never proceed with a
     # current tradable symbol absent from the merged Screener history.
