@@ -11,7 +11,7 @@ Branch `s359-companies` with claude/amazing-hopper-kwcpmz merged in. Nothing pus
    GIPCL, GSPL, GTLINFRA, GVT&D, HATSUN, ICICIAMC, JAIBALAJI, JAYNECOIND, JPASSOCIAT, KALAMANDIR, KOVAI, PRAKASH, SANGHIIND, UEL. The old ones say "We do not have it"; nine show the years to March
    2025, with that date. The first Saturday asks for their own page (21 requests). ALIVUS is held today.
 3. **254 companies have no quarters in the repository** (5paisa, Amrutanjan, Dhanlaxmi Bank): the page has their years, money and owners, and "No results here". The same kept pages hold their
-   quarters: `screener_earnings.py build` on them would fill them at once, but it also changes today's pages. Your decision.
+   quarters: `screener_earnings.py build` on them would fill them at once, but it also changes today's pages. Your decision. **Answered 1 January, 07:50 IST: yes (S399).** All are in January's Ultra Nano list, so the ordinary Saturday job of 2 January reads them by itself (its own choice of pages, tried with that date: 254 of 1,538, 253 of them new); no index has one of them, so no index growth moves. The kept pages are the way back if the site refuses.
 4. **"Into buildings and machines" is too narrow for some:** the accounts count brands, software and radio waves too (Tilaknagar: 3,533 Cr for a brand; Vodafone Idea). Approved wording, so not changed.
 5. **Lenders the exchange files as "other financial services"** (Fibe, Kissht) are asked about their money as if they traded: "More goes out than in" is their lending. No rule tells them safely.
 6. **Not checked against filings:** the figures of the 1,533 companies outside the five, except the main owners' part (below). That our store equals the page is proved; that the page is right is not.

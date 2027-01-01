@@ -156,6 +156,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
 | 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
+| 2 Jan 20:10 | S399: did the Saturday job fill the 254 companies without quarterly results? Nothing by hand | `trig_01Gdc9VUpKKiRMSRmJbCqMiM` |
 | 3 Jan 09:43 | Practice books: December, the first month of the five that began with it. Not 2 Jan: December's first scheduled freeze run started at 20:50 IST on the 2nd (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
