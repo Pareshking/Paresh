@@ -1,5 +1,5 @@
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
-index 9a74e870..d181830e 100644
+index 9a74e870..1b974124 100644
 --- a/static/newlook/pages/backtest/page.js
 +++ b/static/newlook/pages/backtest/page.js
 @@ -495,7 +495,7 @@ const plain=n=>{let m;
@@ -34,7 +34,7 @@ index 9a74e870..d181830e 100644
      return{h,svg:s+'<g class="cur"></g>',pts,top:20,bot:h-20,x:i=>pts[i][0],cur:i=>`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="9.5" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}}});
  const r=$('#c-chg .scrub');['pointerup','keyup','pointerdown'].forEach(e=>r.addEventListener(e,()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{DOT=+r.value;btn()}))));btn();$('#tothis').addEventListener('click',()=>DOT!=null&&take(K[DOT][0]));
 -const tab=q=>{$('#t-tries').innerHTML='<thead><tr>'+['Change','Verdict','Before 2010<small>ahead, of 100 pasts</small>','Since 2010<small>ahead, of 100 pasts</small>'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+K.map(c=>[PL[c[0]],cap(VW(c[3])),c[7],c[8]]).filter(x=>!q||x[0].toLowerCase().includes(q)).map(x=>'<tr>'+x.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')+'</tr>').join('')+'</tbody>'};tab('');$('#find2').addEventListener('input',e=>tab(e.target.value.trim().toLowerCase()))}
-+const tab=q=>{const H=K.map(c=>[PL[c[0]],cap(VW(c[3])),c[7],c[8]]).filter(x=>!q||x[0].toLowerCase().includes(q));$('#t-tries').innerHTML='<thead><tr>'+['Change','Verdict','Before 2010<small>ahead, of 100 pasts</small>','Since 2010<small>ahead, of 100 pasts</small>'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+(H.map(x=>'<tr>'+x.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')+'</tr>').join('')||'<tr><td colspan="4" style="text-align:start">No change by that word. Try another, such as “stop” or “sector”.</td></tr>')+'</tbody>'};tab('');$('#find2').addEventListener('input',e=>tab(e.target.value.trim().toLowerCase()))}
++const tab=q=>{const H=K.map(c=>[PL[c[0]],cap(VW(c[3])),c[7],c[8]]).filter(x=>!q||x[0].toLowerCase().includes(q));$('#t-tries').innerHTML=!H.length?'<tbody><tr><td style="white-space:normal;text-align:start">No change by that word. Try another, such as “stop” or “sector”.</td></tr></tbody>':'<thead><tr>'+['Change','Verdict','Before 2010<small>ahead, of 100 pasts</small>','Since 2010<small>ahead, of 100 pasts</small>'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+H.map(x=>'<tr>'+x.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')+'</tr>').join('')+'</tbody>'};tab('');$('#find2').addEventListener('input',e=>tab(e.target.value.trim().toLowerCase()))}
  
  /* ============ from Configuration and the Guide ============ */
  $('#found-n').textContent='Tested on 28 November 2026 on the Nifty 500 from January 2010, 20 shares, against the rule until December 2026, which made 18.8% a year there. Each idea was found on this same history, so each figure flatters it. Only months to come can test them.';
@@ -246,9 +246,15 @@ index 9a74e870..d181830e 100644
  /* what the reader has tried in the sentence of the page counts too */
  function seen(){tried.forEach(id=>{let k=null;if(C[id])k=Object.keys(TESTED).find(q=>TESTED[q]===id);else if(SETS[id])k=Object.keys(SETKEY).find(q=>RB[SETKEY[q]].n===id);else try{k=keyOf(ofPage(JSON.parse(id),null,null))}catch{}if(k&&!BOX.c.includes(k))BOX.c.push(k)})}
  /* the sentence of the page, as a draft */
-@@ -1128,10 +1142,17 @@ function mineList(){const h=$('#o-my'),T1=BOX.t;ST.cmp=ST.cmp.filter(i=>i<T1.len
+@@ -1124,14 +1138,22 @@ function save(m={}){const h=$('#o-save');if(!h)return;const d=ST.done.d,r=pack(d
+   else h.innerHTML=`<h3 class="h4">Save it under a name</h3><form class="oform" id="o-form"><label class="vh" for="o-name">A name for this test</label><span class="field"><input id="o-name" maxlength="48" autocomplete="off" value="${esc(m.n??nameOf(d))}"></span><button class="btn" type="submit">Save</button></form><p class="osay fine" id="o-savesay">${m.dup?`<b>You have a test called “${esc(m.dup)}”.</b> ${lk('repl','Put this one in its place')}${lk('both',`Keep both, as “${esc(free(m.dup))}”`)}`:m.t||'The name stays in this browser. The rules can be sent as a link.'}</p>`}
+ const TODAYS=()=>new Date().toISOString().slice(0,10);
+ function put2(n,o){const R=ST.done.R,x={n,r:pack(ST.done.d),on:TODAYS(),to:String(LAST),f:R.you?.y!=null?[R.you.y,R.you.t??null]:null};if(o!=null)BOX.t[o]=x;else BOX.t.push(x);keep();save();paint();mineList();say2(`Saved as ${n}.`)}
++const SIDE='<h3 class="h4">Two side by side</h3>';
+ function mineList(){const h=$('#o-my'),T1=BOX.t;ST.cmp=ST.cmp.filter(i=>i<T1.length);const two=ST.cmp.length===2,a=ST.ask;
    h.innerHTML=`${T1.length?`<ul class="omine">${T1.map((x,i)=>{const u=unpack(x.r),me=a?.i===i;return`<li data-i="${i}"><div class="om1"><label class="tick"><input type="checkbox" data-cmp="${i}"${ST.cmp.includes(i)?' checked':two?' disabled':''} aria-label="Put ${esc(x.n)} side by side"><span></span></label>${me&&a.k==='name'?`<form class="oform" data-ren="${i}"><label class="vh" for="o-ren">A new name</label><span class="field"><input id="o-ren" maxlength="48" autocomplete="off" value="${esc(a.v??x.n)}"></span><button class="btn" type="submit">Keep</button></form>`:`<div class="onm"><b>${esc(x.n)}</b><small>${esc(chipsOf(u.d).map(c=>c[1]).join(', ')||TODAY)} · saved ${day(x.on,{y:1})}</small></div>`}</div><p class="oacts">${me&&a.k==='del'?'<span class="oask">Delete it for good?</span>'+lk('del2','Delete')+lk('no','Keep it'):me?`<span class="oask">${a.t||'A new name, the same rules.'}</span>`+lk('no','Leave it'):lk('open','Open')+lk('copy1','Copy link',` data-r="${x.r}"`)+lk('name','Rename')+lk('del','Delete')}</p></li>`}).join('')}</ul><div class="oall"><button class="btn" type="button" data-o="copyall">Copy all my tests</button><p class="osay fine" id="o-mysay">One link with every name and its rules. ${APPLE} Whoever gets the link can read them.</p></div>
- <section class="ocmp"><h3 class="h4">Two side by side</h3>${two?cmpTable():`<p class="fine">Tick two tests above.${T1.length<2?' You have one so far.':''}</p>`}</section>`:`<div class="onone"><h3 class="h4">No test saved yet</h3><p>Choose a setting, press Apply, and give the result a name. It then stands here.</p><p class="fine">Tests are kept in this browser only. ${KEPT?'If you had some and they are gone: an iPhone empties what a page has kept after a week without a visit. Open the link you copied.':'This browser does not let a page keep anything; copy the link of a result instead.'}</p></div>`}
+-<section class="ocmp"><h3 class="h4">Two side by side</h3>${two?cmpTable():`<p class="fine">Tick two tests above.${T1.length<2?' You have one so far.':''}</p>`}</section>`:`<div class="onone"><h3 class="h4">No test saved yet</h3><p>Choose a setting, press Apply, and give the result a name. It then stands here.</p><p class="fine">Tests are kept in this browser only. ${KEPT?'If you had some and they are gone: an iPhone empties what a page has kept after a week without a visit. Open the link you copied.':'This browser does not let a page keep anything; copy the link of a result instead.'}</p></div>`}
++<section class="ocmp">${SIDE}${two?cmpTable():`<p class="fine">Tick two tests above.${T1.length<2?' You have one so far.':''}</p>`}</section>`:`<div class="onone"><h3 class="h4">No test saved yet</h3><p>Choose a setting, press Apply, and give the result a name. It then stands here.</p><p class="fine">Tests are kept in this browser only. ${KEPT?'If you had some and they are gone: an iPhone empties what a page has kept after a week without a visit. Open the link you copied.':'This browser does not let a page keep anything; copy the link of a result instead.'}</p></div>`}
  `}
 -/* two saved tests, over the months both cover; a test we hold no figures for says so */
 -function cmpTable(){const q=ST.cmp.map(i=>unpack(BOX.t[i].r).d),r=q.map(range),a=Math.max(...r.map(x=>x[0])),b=Math.min(...r.map(x=>x[1]));if(b-a<12)return'<p class="fine">These two share less than a year, so they cannot stand side by side.</p>';
@@ -256,7 +262,7 @@ index 9a74e870..d181830e 100644
 -  return`<p class="fine">${monOf(a+1)} to ${monOf(b)}, the same months for all.</p>${table(R,us,ST.cmp.map(i=>BOX.t[i].n))}<p class="fine">Which of two looks better can be luck too. What it could do stands under each result.</p>`}
 +/* two saved tests, over the months both cover, each begun in the first of them, as in a result of its own. One without figures says so, and is run from here: the reader's own press, one after the other */
 +const mates=()=>{const q=ST.cmp.map(i=>({n:BOX.t[i].n,d:unpack(BOX.t[i].r).d})),r=q.map(x=>range(x.d)),a=Math.max(...r.map(x=>x[0])),b=Math.min(...r.map(x=>x[1]));return{a,b,q:q.map(x=>({...x,c:over2(x.d,a,b)}))}};
-+const pair=()=>{if(ST.cmp.length===2&&!ST.ask)mineList()};
++const pair=()=>{const h=$('.ocmp',SH);if(h&&ST.cmp.length===2)h.innerHTML=SIDE+cmpTable()};
 +function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These two share less than a year, so they cannot stand side by side.</p>';
 +  const S=q.map(x=>known(x.c)),no=q.filter((x,i)=>!S[i]).map(x=>`“${esc(x.n)}”`);
 +  if(no.length)return ST.run?.cmp?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
@@ -268,7 +274,7 @@ index 9a74e870..d181830e 100644
  /* a link that brings tests back */
  function bring(t){let L;try{L=JSON.parse(b64.d(t))}catch{L=null}if(!Array.isArray(L))return ST.note={c:'warn1',h:'This link could not be read.',t:'It may have been cut when it was sent. Copy it again.'};let n=0,g=0;
    L.slice(0,200).forEach(([nm,r])=>{if(typeof nm!=='string'||typeof r!=='string')return;if(unpack(r).gone.length)g++;if(BOX.t.some(x=>x.r===r&&low(x.n)===low(nm)))return;BOX.t.push({n:BOX.t.some(x=>low(x.n)===low(nm))?free(nm.slice(0,44)):nm.slice(0,48),r,on:TODAYS(),to:String(LAST),f:null});n++});keep();
-@@ -1160,12 +1181,13 @@ function goto1(id){view('set');const r=$(`[data-id="${id}"]`,SH),p=$('#o-set');i
+@@ -1160,12 +1182,13 @@ function goto1(id){view('set');const r=$(`[data-id="${id}"]`,SH),p=$('#o-set');i
  SH.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='o-form'){const n=$('#o-name').value.trim();if(!n)return save({n:'',t:'<b>A name is needed.</b>'});const k=BOX.t.findIndex(x=>low(x.n)===low(n));if(k>-1)return save({n,dup:BOX.t[k].n});put2(n)}
    else if(f.dataset.ren){const i=+f.dataset.ren,n=$('#o-ren').value.trim(),k=BOX.t.findIndex((x,j)=>j!==i&&low(x.n)===low(n));if(!n||k>-1){ST.ask={i,k:'name',v:n,t:n?`<b>You have a test called “${esc(BOX.t[k].n)}”.</b> Choose another.`:'<b>A name is needed.</b>'};mineList();$('#o-ren').focus()}else{BOX.t[i].n=n;ST.ask=null;keep();mineList();save();$(`[data-i="${i}"] [data-o=name]`,SH).focus();say2('Renamed.')}}});
  SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.o,li=b.closest('[data-i]'),i=li?+li.dataset.i:-1;
@@ -280,11 +286,11 @@ index 9a74e870..d181830e 100644
    else if(a==='live'){clearTimeout(clock);if(ST.run)send(ST.run,'stop');Object.assign(ST,{run:null,d:{set:null,ch:{}},done:null,note:null});addr('');ownResult();paint();$('#o-res').scrollTop=0;say2('Today’s rule.')}
    else if(a==='my'){view('my');mineList();$('#o-my').focus({preventScroll:true})}
    else if(a==='tosave'){view('res');const n=$('#o-name'),p=$('#o-res');if(n){p.scrollTop+=n.getBoundingClientRect().top-p.getBoundingClientRect().top-Math.min(180,p.clientHeight/2);n.focus({preventScroll:true});n.select()}}
-+  else if(a==='pair')both();
++  else if(a==='pair'){both();$('#o-my').focus({preventScroll:true})}
    else if(a==='repl'){const n=$('#o-name').value.trim();put2(n,BOX.t.findIndex(x=>low(x.n)===low(n)))}else if(a==='both')put2(free($('#o-name').value.trim()));
    else if(a==='open'){const u=unpack(BOX.t[i].r);if(u.gone.length){byLink(BOX.t[i].r);view('res');paint()}else{ST.d=u.d;paint();apply()}}
    else if(a==='copy1'||a==='copyall'){const all=a==='copyall',l=all?linkAll():linkOf(b.dataset.r),ok=await copy(l),s=li||all?$('#o-mysay'):$('#o-savesay');s.innerHTML=!ok?`Copy it from here: <span class="ourl">${esc(l)}</span>`:all?`<b>Copied: one link with ${num(BOX.t.length)} test${BOX.t.length===1?'':'s'}.</b> Keep it in a note or a mail to yourself; opened anywhere, it brings them all back.`:'<b>Its link is copied.</b> It opens the same rules on another device.';b.focus({preventScroll:true});say2(s.textContent)}
-@@ -1173,15 +1195,20 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
+@@ -1173,15 +1196,20 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
    else if(a==='del2'){const n=BOX.t[i].n;BOX.t.splice(i,1);ST.cmp=[];ST.ask=null;keep();mineList();save();foot();$('#o-my').focus({preventScroll:true});say2(`${n} is deleted.`)}});
  /* the page behind keeps its place: what does not scroll in the sheet does not scroll the page either */
  ['wheel','touchmove'].forEach(t=>SH.addEventListener(t,e=>{if(!e.target.closest('.op,.ochips'))e.preventDefault()},{passive:false}));
@@ -307,3 +313,160 @@ index 9a74e870..d181830e 100644
  
  CH.review[3]='By trading days, or on a day of your own: in “Your own test”.';
  
+diff --git a/tests/test_s388_backtest_page.py b/tests/test_s388_backtest_page.py
+index 0639d003..ec820817 100644
+--- a/tests/test_s388_backtest_page.py
++++ b/tests/test_s388_backtest_page.py
+@@ -353,8 +353,8 @@ def test_over_months_of_the_readers_own_the_headline_speaks_of_those(whole):
+     odds = dict(lb=-1, ob=30, ls=-2, os=5, v="cannot tell")
+     you, live = dict(y=20.2, t=16.0), dict(y=24.5, t=20.0)
+     title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
+-    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell." in why
+-    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell."
++    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell for sure, but behind both times." in why
++    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell for sure, but behind both times."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
+ 
+ 
+ def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):
+diff --git a/tests/test_s415_second_look_h5.py b/tests/test_s415_second_look_h5.py
+new file mode 100644
+index 00000000..a8c618d3
+--- /dev/null
++++ b/tests/test_s415_second_look_h5.py
+@@ -0,0 +1,136 @@
++"""S415, second look: what the reader's own test on Backtest said otherwise than the engine behind it, and its way back."""
++from __future__ import annotations
++
++import copy
++import inspect
++import json
++import re
++
++import pytest
++
++from src.engine.owntest import panel
++from src.engine.owntest import settings as st
++from src.engine.owntest.changes import CHANGES
++from tests.test_s388_backtest_page import SCRIPT, WHOLE, own_words
++
++
++@pytest.fixture
++def whole() -> dict:
++    return copy.deepcopy(WHOLE)
++
++
++def piece(first: str, last: str) -> str:
++    at = SCRIPT.index(first)
++    return SCRIPT[at:SCRIPT.index(last, at)]
++
++
++def mixes(ask: list[dict]) -> str:
++    return json.dumps([{"set": None, "ch": c} for c in ask])
++
++
++# ── the list of changes and the own test speak of the same test ───────────────
++
++def test_a_change_of_our_list_is_the_same_mix_in_the_readers_own_test(whole):
++    """Parts by calmness were counted with up to 10% in a share; the setting alone keeps 5%, where nothing changes, and stood beside the verdict of the other."""
++    page = own_words(whole, "Object.entries(TESTED).map(([k, n]) => [n, k])")
++    wrong = {n: (k, CHANGES[n]) for n, k in page if sorted(k.split(";")) != sorted(CHANGES[n].split(";"))}
++    assert not wrong and len(page) > 100
++    alone, both = own_words(whole, mixes([{"parts": "calm"}, {"parts": "calm", "maxshare": "10"}]) + ".map(d => solve(d).try ?? null)")
++    assert alone is None and both == "size: by inverse volatility"
++    assert st.make({"parts": "calm"}, "live").rules.share_cap == .05 and st.make({"parts": "calm", "maxshare": "10"}, "live").rules.share_cap == .1
++    said = own_words(whole, "found(SB.parts, opt(SB.parts, 'calm'))[0]", piece("const words1=t=>", "const inp="))
++    assert said.startswith("With up to 10% in one share: ")
++
++
++# ── two saved tests side by side ──────────────────────────────────────────────
++
++def figures(y: float) -> dict:
++    return {"y": y, "t": y - 4, "fall": {"pct": -30.0}, "l": 3, "ah": [5, 7], "tr": 50, "me": [1, 2], "cash": 0, "ix": {"y": 13.3, "t": 12.0, "fall": {"pct": -38.3}, "l": 2.4, "me": [1, 2]}}
++
++
++def test_two_tests_side_by_side_have_their_own_figures_or_say_that_they_were_not_run(whole):
++    """Two ticked tests showed dashes without a word, also after both had run; and a ready set over fewer months had other figures than in its own result."""
++    more = ("const esc = t => t, unpack = r => ({d: {set: null, ch: JSON.parse(r)}}); let BOX = {t: []};" + re.search(r"^const lk=.*$", SCRIPT, flags=re.M)[0] + "\n" + piece("const ABS=NA", "/* the growth of one lakh")
++            + piece("/* two saved tests, over the months", "/* the next of the two"))
++    ran = f"""(() => {{const out = [], two = (...r) => {{BOX.t = r.map((x, i) => ({{n: 'ab'[i], r: x}})); ST.cmp = [0, 1]; return cmpTable()}};
++      out.push(two('{{"shares":"10"}}', '{{"place":"180"}}'));
++      hold({{set: null, ch: {{shares: '10'}}}}, {{yours: {json.dumps(figures(21.1))}, live: null}}); out.push(two('{{"shares":"10"}}', '{{"place":"180"}}'));
++      hold({{set: null, ch: {{place: '180'}}}}, {{yours: {json.dumps(figures(25.2))}, live: null}}); out.push(two('{{"shares":"10"}}', '{{"place":"180"}}'));
++      out.push(two('{{"from":"246"}}', '{{"shares":"10"}}')); out.push(two('{{}}', '{{"cost":"0.3"}}')); return out}})()"""
++    none, one, both, cut, live = own_words(whole, ran, more)
++    assert "“a” and “b” have no figures here yet for July 1999 to" in none and "Run both" in none and "<table" not in none
++    assert "“b” has no figures here yet" in one and "Run it" in one and "<table" not in one
++    assert "21.1%" in both and "25.2%" in both and "no figures here" not in both
++    assert "“a” and “b” have no figures here yet for January 2020 to" in cut          # never cut out of the whole time: a test that begins then buys other shares
++    assert "<table" in live
++
++
++# ── what an average line is ───────────────────────────────────────────────────
++
++def test_the_average_line_is_told_as_the_engine_counts_it(whole):
++    assert "ewm(" in inspect.getsource(panel) and "rolling(50)" not in inspect.getsource(panel)
++    said = own_words(whole, "SB.buyavg.w")
++    assert "recent days count more" in said and "mean of its last closes" not in SCRIPT
++
++
++# ── another list brings another number of shares ──────────────────────────────
++
++def test_the_number_of_shares_another_list_brings_is_told_as_a_change(whole):
++    got = own_words(whole, mixes([{"list": k} for k in st.LISTS if k != "n500"]) + ".map(d => [d.ch.list, chipsOf(d).map(c => c[1]), notes(d, null).join(' '), opt(SB.list, d.ch.list)[3]])")
++    assert len(got) == len(st.LISTS) - 1
++    for k, chips, notes, option in got:
++        n = st.make({"list": k}, "live").rules.shares
++        assert n != 20 and chips[1:] == [f"{n} held, not 20"] and f"<b>{n} shares are held, not 20:</b>" in notes and f", with {n} shares." in option, k
++    chips = own_words(whole, mixes([{"list": "n750", "shares": "20"}, {"list": "n750", "shares": "25"}, {"shares": "25"}, {}]) + ".map(d => chipsOf(d).map(c => c[1]))")
++    assert [len(c) for c in chips] == [1, 2, 1, 0] and chips[1][1] == "25 shares"
++
++
++# ── one is no plural ──────────────────────────────────────────────────────────
++
++def test_one_is_said_as_one(whole):
++    ask = [{"shares": "1"}, {"sector": "s1"}, {"review": "d1"}, {"skip": "1"}, {"nogain": "1"}, {"hold": "1"}, {"wait": "1"}, {"buybacks": "1"}, {"sectors": "1"}, {"rise": "5-1"}]
++    chips = own_words(whole, mixes(ask) + ".map(d => chipsOf(d)[0][1])")
++    assert not [c for c in chips if re.search(r"\b(1|one) (shares|months|days|times|strongest|trading days)\b", c)], chips
++    assert own_words(whole, mixes([{"shares": "7"}, {"rise": "5-4"}]) + ".map(d => chipsOf(d)[0][1])") == ["7 shares", "up at least 5% in four months"]
++
++
++# ── the head of a verdict ─────────────────────────────────────────────────────
++
++def test_the_head_says_when_both_parts_point_one_way_and_one_clearly(whole):
++    """"Cannot tell." stood over the calmest 20: ten points a year behind in both parts."""
++    f = lambda lb, ob, ls, os: dict(lb=lb, ob=ob, ls=ls, os=os, v="cannot tell")
++    heads = own_words(whole, json.dumps([f(-10.6, 14, -10.2, 0), f(1.2, 93, .6, 82), f(-5.9, 20, -2.4, 24), f(-.4, 41, 1.6, 97), f(-2.1, 11, -2.7, 0)]) + ".map(f => verdict(f)[0])")
++    assert heads == ["Cannot tell for sure, but behind both times.", "Cannot tell for sure, but ahead both times.", "Cannot tell.", "Cannot tell.", "Cannot tell."]
++
++
++# ── Back, from the sheet ──────────────────────────────────────────────────────
++
++WAY = """
++const E = [{state: {newlook: 1}, url: ''}]; let at = 0, scrollY = 700; const pops = [], ends = [];
++const location = {get search() {return E[at].url}, get href() {return E[at].url}};
++const history = {get state() {return E[at].state}, replaceState(s, t, u) {E[at] = {state: s, url: u || E[at].url}}, pushState(s, t, u) {E.splice(++at, 9, {state: s, url: u})}, back() {go(-1)}};
++const go = n => {at += n; if (at < 0) return; pops.forEach(f => f())}, addEventListener = (t, f) => pops.push(f);
++const SH = {open: false, addEventListener: (t, f) => ends.push(f), close() {if (SH.open) {SH.open = false; ends.forEach(f => f())}}};
++let AT = ''; const addr = r => {AT = r; E[at].url = r ? '?test=' + r : ''}, sheet = (kind, step = true) => {if (step) stepIn(); SH.open = true}; ST.view = 'res';
++"""
++
++
++def test_back_closes_the_sheet_and_stays_on_the_page(whole):
++    ran = "(() => {" + WAY + piece("/* Back closes the sheet", "/* the page's own buttons lead here") + """
++      const out = [], see = () => out.push([at, SH.open, location.search]);
++      sheet('all'); see(); go(-1); see(); go(1); see(); SH.close(); see();           /* opened, Back, Forward, the cross */
++      sheet('all'); addr('1~shares_25'); go(-1); see(); return [out, E.length, E.map(e => e.state.key), E[0].state.y]})()"""
++    out, n, keys, y = own_words(whole, ran)
++    assert out == [[1, True, ""], [0, False, ""], [1, True, ""], [0, False, ""], [0, False, "?test=1~shares_25"]]
++    assert n == 2 and keys == ["page", "sheet"] and y == 700                         # one step more, and never a second
++    start = SCRIPT[SCRIPT.index("{const q=new URLSearchParams(location.search),t=q.get('test')"):]
++    assert "sheet('link',false)" in start and "sheet(ST.note?'link':'mine',false)" in start      # an address that opens the test makes no step: Back leaves as before
++
++
++# ── a search without a hit ────────────────────────────────────────────────────
++
++def test_a_search_of_the_changes_without_a_hit_says_so(whole):
++    tab = SCRIPT[SCRIPT.index("const tab=q=>"):SCRIPT.index("tab('');$('#find2')")]
++    none, stop, sector, every = own_words(whole, "(() => {const K = D.chg;" + tab + "return ['zzz', 'stop', 'sector', ''].map(q => {tab(q); return said['#t-tries']})})()")
++    assert "No change by that word." in none and "<th" not in none
++    assert all("<th scope=\"row\">" in s and "No change by that word" not in s for s in (stop, sector, every))      # the two words it proposes do find something

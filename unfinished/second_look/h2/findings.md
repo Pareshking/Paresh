@@ -26,3 +26,11 @@
 | Sectors | same | 736 company rows of 7 columns against own closes; all sector middles, breadth, whole values, the part of the largest, places of 1 December, falls of 15%, deepest falls and waits of 16 indices | 47 sliders and menus, 46 "Figures", Sectors and Industries with all four orders, every sector row, share search (7 names, one unknown); at 390 all 38 places touched |
 
 Not reached: the chance lists of Indices ("72 of 100 lists"), the half-year leads of Sectors (9, 7 and 5 of 11), the 100 strongest and the strongest fifth, the table of eight signs, profit by quarter, the companies of 2010, and the weights in "Who did the lifting" were read but not counted again. Night at 1440 was not looked at; night at 390 was measured, not looked at. Safari's engine was not used below the first screen nor at 390. Not looked at: the last piece of Market at 390 (about 1,250 px) and the last quarter of Market at 1024 by night (measured only).
+
+## Mended (branch b5/s415-h2, tests/test_s415_second_look_h2.py)
+
+- 2, 3, 7: `static/newlook/pages/sectors/page.js` (2 also `page.css`). 3: the exchange's two lists disagree on one company, which is known; the page now says 24 = 23 in construction and one in services. The same words came for Medicines (47 in healthcare, one in chemicals). An industry took the sector of its first-ranked company; now that of most of its companies.
+- 4: `src/newlook/lib/sector_counts.py` gives the lead tested against (18 points for the 18 sectors, 24 for the 27 industries), `sectors/page.js` prints it beside the real one (19, 22).
+- 5: one rule in `static/newlook/theme.css`; `theme.js` marks the tables with short names.
+- 8: `static/newlook/pages/indices/page.js`. Cause: a fixed window of ten years; on 1 January it moved from 2017-2026 to 2018-2027. The column is back.
+- 6 waits. Nothing for the user.

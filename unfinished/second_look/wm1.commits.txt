@@ -1,3 +1,4 @@
+60a1ddf4 Sectors, Indices and every wide table, second look: whose year it is, what the first place was tested against, names that stay
 91c40514 New pages, second look: one source of closes, the kept list on the Screener, and eight sentences and counts
 9a9ed0ef Backtest: three of the nine falls run from the index's own high to its own low; a better year on paper is not denied
 0790a3d9 S423: the new pages on great days of the past; what holds the opening
@@ -9,4 +10,3 @@ ca8bf961 Dashboard: a quarter with an odd tax is not compared, by the one rule o
 342359ff Merge claude/s415-mends: both accounts' mends
 8950c12c test: the other-days tests follow the Dashboard's new sentences
 954709fb Merge branch 'b5/mend2' into b5/s415
-79034eaf The night's pages know that the list of NSE's sessions is read for them (found in the night job of 1 January)

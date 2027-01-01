@@ -1,0 +1,15 @@
+const L=require('./lib2.js');const W=+process.argv[2]||1440;(async()=>{const o=await L.open('/backtest',W);const {g}=o;let f=o.f;
+const T=(s,n=900)=>f.evaluate(([s,n])=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').slice(0,n):null},[s,n]);
+const click=s=>f.evaluate(s=>document.querySelector(s).click(),s);
+const mine=async t=>{await f.evaluate(t=>localStorage.setItem('mt_backtest_tests_v1',JSON.stringify({v:1,t:t.map(([n,r])=>({n,r,on:'2027-01-01',to:'330',f:null})),c:[]})),t);await g.reload();f=await o.find();await f.evaluate(()=>{const s=document.querySelector('#sheet');if(!s.open)document.querySelector('[data-open="mine"]').click()});await g.waitForTimeout(300);await f.evaluate(()=>{const i=document.querySelector('input[name=oview][value=my]');if(!i.checked)i.click()});await g.waitForTimeout(500)};
+const tick=i=>click(`[data-cmp="${i}"]`);
+const done=async()=>{for(let i=0;i<200;i++){await g.waitForTimeout(400);if(await f.evaluate(()=>!!document.querySelector('.ocmp table')))return true;const b=await f.evaluate(()=>document.querySelector('.ocmp b')?.innerText);if(b)return b}return false};
+const last=+await f.evaluate(()=>0);
+await mine([['Midcap','1~list_mid150'],['December','1~set_december'],['Calm','1~set_calmest'],['From 2020','1~from_246'],['Mix','1~shares_'+(process.argv[3]||13)+'~stop_17'],['Bad','1~stop_15~from_325']]);
+await tick(1);await tick(2);console.log('two ready sets:',await T('.ocmp'));await tick(2);
+await tick(3);console.log('\ncut months:',await T('.ocmp'));await click('.ocmp [data-o=pair]');await g.waitForTimeout(300);console.log('running:',await T('.ocmp'),'| head',await T('#o-state'),'| go',await T('#o-go'));console.log(await done());console.log(await T('.ocmp'),'| state',await T('#o-state'),'| stat',await T('#o-stat'));
+if(W<600){await f.evaluate(()=>document.querySelector('.ocmp').scrollIntoView({block:'start'}));await g.waitForTimeout(300);await g.screenshot({path:'cmp390.png'})}else await g.screenshot({path:'cmp1440.png'});
+await tick(1);await tick(4);console.log('\none known:',await T('.ocmp'));await click('.ocmp [data-o=pair]');await g.waitForTimeout(750);await click('#o-go');await g.waitForTimeout(400);console.log('stopped:',await T('.ocmp'),'|',await T('#o-state'));await click('.ocmp [data-o=pair]');console.log(await done());console.log(await T('.ocmp'));console.log('tries',await f.evaluate(()=>localStorage.getItem('mt_backtest_tests_v1').slice(-160)));
+await tick(4);await tick(5);console.log('\nshort:',await T('.ocmp'));
+await tick(3);await tick(0);console.log('\nshort with a list:',await T('.ocmp'));
+console.log('address',await g.evaluate(()=>location.href),o.errs);await o.b.close()})();

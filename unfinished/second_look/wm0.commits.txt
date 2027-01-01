@@ -1,3 +1,7 @@
+74744e54 Second look: three tests follow the mends; a share's first day is found without a running peak
+ff136408 Test list: the price of a list's file is sent as it is
+8e822c30 Merge branch 'b5/s415-h2' into b5/s415
+60a1ddf4 Sectors, Indices and every wide table, second look: whose year it is, what the first place was tested against, names that stay
 e0c7df8a Data and Guide: two tables fit a phone, two links lead to what they promise
 70c71de2 Data and Guide: two tables fit a phone, two links lead to what they promise
 b581a3d2 New pages, second look: a large dividend is told where it counts as a fall, companies that left the exchange on Portfolio and stock pages, dates of unranked shares on the Watchlist, the old rules in full
@@ -6,7 +10,3 @@ b581a3d2 New pages, second look: a large dividend is told where it counts as a f
 9a9ed0ef Backtest: three of the nine falls run from the index's own high to its own low; a better year on paper is not denied
 0790a3d9 S423: the new pages on great days of the past; what holds the opening
 a36b91f8 S422: 24 hours for both accounts, in five parts; S412 done
-38e5db4c names: the plain words are a fixed set, not a store that grows
-0b370fc0 Merge claude/a-mend (ef9166d5): the search field's words, the list of sessions in the night's version
-ef9166d5 A word in another script is answered in every field of theme.js (S415, B126); the menu's link has a name of its own
-ca8bf961 Dashboard: a quarter with an odd tax is not compared, by the one rule of Stock and Screener (A056)
