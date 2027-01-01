@@ -3,7 +3,7 @@
 Who was in each index on each date, so a backtest never holds a name before the index did. Rules only; the evidence, the rebuild's story and the
 corrections are in [`archive/MEMBERSHIP_FROM_NOTICES_2026-12-24.md`](archive/MEMBERSHIP_FROM_NOTICES_2026-12-24.md) (search it).
 
-_Last updated: 24 Dec 2026 (S312)_
+_Last updated: 1 Jan 2027 (S330)_
 
 ## The record
 
@@ -33,11 +33,32 @@ and the backtester says so. The Nifty 500 back to 1 Aug 1998 is in `nse_index_re
 
 - `scripts/update_membership_history.py` (daily sync) records NSE's lists. A list breaking NSE's size or sum rules is held back (DATA_CORRECTNESS §4),
   and it warns when the Nifty 1000 does not hold 1,000.
-- **The Nifty 1000 follows NSE's notices where NSE's file lags them** (S309 L0; `src/engine/index_notices.py`): notices due by the next session are
-  applied to the file and recorded on their own date. The Ultra Nano list and band apply the same ones first. Other indices are not overlaid.
-- `nse_reference_sync.yml` (daily): NSE's symbol, name, listing and action feeds; `scripts/nifty1000_notices.py` reads new notices into
-  `data/reference/nse/nifty1000_notices.json` (the whole ledger again when its `PARSER` rises); `scripts/check_index_anchor.py` compares our current lists with NSE's.
+- **The Nifty 1000 and the Nifty Total Market follow NSE's notices, not the hour NSE changes its file** (S309 L0, S330;
+  `src/engine/index_notices.py`). A notice counts for a night's list when it takes effect by the next session; from a month's signal to its end, by
+  the session after the next 1st (below). The Nifty 1000's change is recorded on its notice's date, the Total Market's on the night it is taken.
+  The Ultra Nano list and band apply the same notices first. The Total Market's parts (the Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250,
+  Nifty 500) are recorded as NSE serves them; the sum rule compares all seven with the due notices applied.
+- **The notices:** `scripts/nifty1000_notices.py` and `scripts/total_market_notices.py` read them into `data/reference/nse/nifty1000_notices.json` and
+  `total_market_notices.json`, each morning (`nse_reference_sync.yml`) and each evening before the lists are used (`daily_sync.yml`); a ledger is
+  read whole again when its `PARSER` rises. `scripts/check_index_anchor.py` compares our lists with NSE's two hosts and marks a notice both carry.
+- **A notice that is not used** ("hold": no day, an unreadable table, a Total Market table that is not the net of its Nifty 500 and Microcap 250 tables, a
+  company without a code) leaves the list to NSE's file, with a warning each morning. So does a notice we never read.
+- **Once NSE's file carries a notice,** it stops ruling a week after its day: what the file says later is newer. A file that never follows stays
+  overruled, with a warning each night from the eighth day.
+- `nse_reference_sync.yml` also brings NSE's symbol, name, listing and action feeds.
 - CI's `nse-index-membership-rebuild.yml` replays the reconstruction and cross-checks it with NSE's `IndexInclExcl.xls`.
+
+## After a signal
+
+The book signalled at a month's second-last session is ranked on our list of the next 1st (`rebalance_calendar.member_day`), so a change recorded
+between the two moves that book after its Actions page was shown. Signal 28 Jan 2027, fill 29 Jan, list of 1 Feb: a notice effective by 2 Feb is taken on
+the signal night already. What no run can know is a notice issued after it. The nightly then warns: "recorded on ..., after the signal of ...".
+
+1. Read the notice the warning names, or look for it on niftyindices.com.
+2. Compare the record's trades with the signal night's Actions page. One name out, and one in, is the most a single swap moves.
+3. Tell the owner before anyone trades on the page. Nothing is corrected by hand.
+
+In the 16 months to December 2026, 6 had a change inside those days; its notice was out before the signal every time.
 
 ## Adding older notices
 
