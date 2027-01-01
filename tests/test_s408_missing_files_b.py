@@ -2,6 +2,11 @@
 and it never stops. Each test takes one file away from made-up data."""
 from __future__ import annotations
 
+import json
+import re
+import subprocess
+
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -28,3 +33,156 @@ def test_results_that_are_here_are_read_as_before(tmp_path):
     path = tmp_path / "screener_quarters.csv"
     path.write_text(QUARTERS + "BBB,2026-09-30,c,Sales,10,2,2,1.5,0.1,25,1,2026-10-20\nAAA,2026-09-30,c,Sales,10,2,2,1.5,0.1,25,1,2026-10-20\n")
     assert list(profits.read(path)["symbol"]) == ["AAA", "BBB"]
+
+
+# ── a small market of made-up prices ──────────────────────────────────────────
+
+DAYS = pd.bdate_range("2008-01-01", "2026-12-31")
+DAY, MARKET, BROAD = DAYS[-1], "nifty_total_market", "nifty_500"
+SIZES = ("nifty_50", "nifty_next_50", "nifty_midcap_150", "nifty_smallcap_250", "nifty_microcap_250")
+KEYS = (MARKET, BROAD, *SIZES, "nifty_100", "nifty_smallcap_100")
+
+
+def walk(seed: int, n: int = 1, drift: float = .0004, size: float = .012, days=DAYS) -> np.ndarray:
+    return 100 * np.exp(np.random.default_rng(seed).normal(drift, size, (len(days), n)).cumsum(axis=0))
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    """What Market, Indices and Sectors are made from, all of it made up: 150 companies in every index, closes since 2008. A test takes one thing away."""
+    from types import SimpleNamespace as NS
+
+    from src.engine import index_universe, indices_page
+    from src.engine.pit_breadth import member_mask
+    from src.loaders import benchmark_store, former_members, nse_classification, nse_long, other_prices, price_limits
+    from src.newlook.lib import systems, version
+    from src.ui import indices_data
+    names = [f"C{i:03d}" for i in range(150)]
+    px = pd.DataFrame(walk(1, 150, size=.02), index=DAYS, columns=names)
+    close = pd.DataFrame({k: walk(i + 10)[:, 0] for i, k in enumerate(KEYS)}, index=DAYS)
+    long = pd.bdate_range("1999-06-01", DAY)
+    since_1999 = pd.Series(walk(9, days=long)[:, 0], index=long)
+    close[BROAD] = since_1999[DAYS]
+    pe = pd.DataFrame({k: 20 + walk(i + 40, drift=0, size=.003)[:, 0] / 50 for i, k in enumerate(KEYS)}, index=DAYS)
+    w = NS(tmp=tmp_path, px=px, groups=dict.fromkeys(names, "Healthcare"), nifty500=since_1999, index=indices_page.Frames(close, pe, pe / 8, pe / 20, {}, {}),
+           history={"baseline": {"date": "2021-10-29", "symbols": names}, "changes": []}, asked=[])
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": NS(as_of=DAY, deep=w.px, volume=w.px * 0 + 1e6, ranking=pd.DataFrame({"Data Gap": ["", ""], "FFill %": [0, 0]}))})
+    monkeypatch.setattr(indices_data, "frames", lambda: w.index)
+    monkeypatch.setattr(benchmark_store, "read", lambda *_: pd.DataFrame({"nifty500": w.nifty500, "nifty50": w.nifty500}))
+    monkeypatch.setattr(index_universe, "index_history", lambda key, *_: w.history)
+    monkeypatch.setattr(former_members, "load", lambda *_: pd.DataFrame())
+    monkeypatch.setattr(nse_long, "load_columns", lambda wanted, start=None: w.px[[c for c in w.px if c in wanted]][:DAYS[-2]])
+    monkeypatch.setattr(nse_classification, "fetch_sector_map", lambda *_: w.groups)
+    monkeypatch.setattr(other_prices, "series", lambda *_: pd.Series(dtype=float))
+    monkeypatch.setattr(price_limits, "study", lambda *_: None)
+    monkeypatch.setattr(version, "held", lambda name: tmp_path / name)
+    monkeypatch.setattr(version, "long_file", lambda: str(tmp_path))
+    breadth = pd.DataFrame({"above_200": 50.0, "above_50": 50.0}, index=DAYS)
+    monkeypatch.setattr("src.engine.pit_breadth.load", lambda *_: breadth)
+    w.mask = member_mask
+    return w
+
+
+def market(w) -> dict:
+    from src.newlook.figures import market as page
+    return page.make(None)["data"]
+
+
+def test_market_with_all_its_files(world):
+    """What the tests below take away is there before."""
+    d = market(world)
+    assert d["index"] and d["wait"]["rows"] and d["profit"] and d["dear"] and d["mine"] and d["windows"]["12"]["beat_the_index_pct"] is not None and d["to"]["market"] == "2026-12-31"
+
+
+def test_market_without_the_lists_of_members(world):
+    world.history = None
+    d = market(world)
+    assert d["index"] and d["wait"]["rows"] and d["profit"] and d["breadth"]["to"] == "2026-12-31"
+    assert all(d[k] is None for k in ("mine", "moved", "since_record", "come", "y2010", "flat", "gap", "earning", "beat_usual")) and d["windows"]["12"] is None
+    assert d["small"]["fell"] is None and d["by_year"] == {"rows": [], "pairs": []} and d["sizes"]["above"] == [] and d["quick"]["most_fall"] is None
+
+
+@pytest.mark.parametrize("held", ["nothing", "a few weeks"])
+def test_market_tells_no_record_and_no_usual_day_from_a_few_weeks_of_the_index(world, held, caplog):
+    """Without its long part the index file began on 8 December 2026: the page said the index was 2.8% below its record, which was the highest close of
+    seventeen days, and that it cost no more than on its middle day."""
+    i = world.index
+    world.index = None if held == "nothing" else type(i)(i.close[-17:], i.pe[-17:], i.pb[-17:], i.dy[-17:], {}, {})
+    d = market(world)
+    assert d["index"] is None and d["profit"] is None and d["dear"] is None and d["to"]["market"] is None and d["weights"] is None and d["sizes"]["turns"] is None
+    assert d["wait"]["others"] == {} and d["wait"]["rows"] and d["mine"] and d["windows"]["12"]["index_pct"] is None and d["windows"]["12"]["middle_share_pct"] is not None
+    assert "index file" in caplog.text
+
+
+def test_market_without_the_closes_since_1999(world):
+    world.nifty500 = world.nifty500[:0]
+    d = market(world)
+    assert all(d[k] is None for k in ("wait", "year", "falls", "quick", "years_kept", "start", "saving", "loss", "base", "gap", "beside", "signs", "index500"))
+    assert d["index"] and d["dear"] and d["mine"] and d["to"]["broad"] is None
+
+
+def test_the_closes_of_the_nifty_500_go_on_where_their_own_file_stops(world):
+    world.nifty500 = world.nifty500[:"2026-12-23"]
+    d = market(world)
+    assert d["to"]["broad"] == "2026-12-31" and d["index500"]["close"] == round(float(world.index.close[BROAD].iloc[-1]), 2)
+
+
+def test_market_without_the_list_of_the_sectors_indices(world, monkeypatch):
+    from src.engine import sectors_page
+    from src.newlook.figures import market as page
+    world.groups = dict.fromkeys(world.groups, "Power")
+
+    def gone():
+        raise FileNotFoundError("nse_sector_index_map.csv")
+    monkeypatch.setattr(sectors_page, "sector_map", gone)
+    d = market(world)
+    assert d["leads"] is None and d["sectors"]["rows"][0][0] == page.names.sector("Power")
+
+
+# ── what the pages say then ───────────────────────────────────────────────────
+
+ANY = "const ANY=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='length'?0:ANY,apply:()=>ANY,set:()=>true}),document=ANY,matchMedia=()=>({matches:false});"
+OWN = """const $=()=>ANY,$$=()=>[],el=()=>ANY,ico=()=>'',phone=matchMedia(),SEEN=[],QUEUE=ANY,HALO=()=>'',put=(k,t)=>{T_[k]=t},console={warn(){},error(w,e){throw e}};"""
+
+
+def written(page: str, figures: dict, last: str, run: str) -> dict[str, str]:
+    """{place: what the page's own script writes there, without its marks}. `last`: where the part of the script with the words ends; `run`: what starts them."""
+    from tests.test_s388_second_reader import NODE, WORDS, cut
+    if NODE is None:
+        pytest.skip("node is not installed")
+    script = f"const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, 'const D=FIGURES.data', last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
+    done = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-800:]
+    told = {k: re.sub(r"<[^>]*>", "", str(v)).replace("\u00a0", " ") for k, v in json.loads(done.stdout).items()}
+    assert not (bad := {k: v for k, v in told.items() if re.search(r"\bNaN\b|undefined|\bnull\b", v)}), bad
+    return told
+
+
+def words_of_market(data: dict, *ids: str) -> list[str]:
+    told = written("market", {"data": data}, "/* ================= the reader's choices", "words()")
+    return [told[k] for k in ids]
+
+
+def test_what_market_cannot_know_is_said_where_it_would_stand(world):
+    head, deep = words_of_market(market(world), "headline", "deepSay")
+    assert head.startswith("The Nifty 500") and deep.startswith(("Less", "Deeper", "A usual"))
+    world.nifty500 = world.nifty500[:0]
+    head, deep, kept, low, above = words_of_market(market(world), "headline", "deepSay", "keptHead", "tenHead", "above")
+    assert head == "Not here yet: how old the last record of the Nifty 500 is." and deep.startswith("Not here yet") and kept.startswith("Not here yet") and low.startswith("Not here yet")
+    assert above == "Of the 750, 50 in 100 are above their 200-day average; 50 is usual since October 2021."
+
+
+def test_market_says_the_day_of_an_index_file_that_is_late(world):
+    """On the evening of 31 December with the index file of 7 December the weights were "of 31 December" and the twelve months "the last 12"."""
+    i = world.index
+    world.index = type(i)(i.close[:"2026-12-07"], i.pe[:"2026-12-07"], i.pb, i.dy, {}, {})
+    small, dear, day = words_of_market(market(world), "smallSay", "dearAnswer", "dayline")
+    assert small.startswith("Over the 12 months to 7 December the index of the 250 small companies did") and dear.startswith("On 7 December ")
+    assert day.endswith("The index’s own close has not arrived.")
+
+
+def test_market_says_who_was_in_the_index_is_not_known(world):
+    world.history = None
+    mine, back, sizes, day = words_of_market(market(world), "mineSay", "backAnswer", "usualAnswer", "dayline")
+    assert mine == "Not here yet: the shares’ changes over twelve months." and back == "Not here yet: how many fallen shares came back." and sizes == "Not here yet: who was in the index a year ago."
+    assert day.startswith("On 31 December the Nifty Total Market ")

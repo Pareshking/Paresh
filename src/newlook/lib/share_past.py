@@ -61,8 +61,10 @@ def one_hundred(change: pd.Series, mine: float = -25) -> dict | None:
 STEPS = (-1e9, -50, -30, -20, -10, 0, 10, 20, 50, 100, 1e9)
 
 
-def spread(change: pd.Series) -> dict:
-    """How many shares lie in each step from halved to doubled; how many are back at their price, and the middle one."""
+def spread(change: pd.Series) -> dict | None:
+    """How many shares lie in each step from halved to doubled; how many are back at their price, and the middle one. None when no share is known."""
+    if not len(change):
+        return None
     n = pd.cut(change, STEPS, right=False).value_counts(sort=False)
     return {"rows": [int(v) for v in n], "of": len(change), "back": number((change >= 0).mean() * 100, 0), "middle": number(change.median(), 0)}
 

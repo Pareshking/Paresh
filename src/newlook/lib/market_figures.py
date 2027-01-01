@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.core.logger import logger
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -19,6 +20,32 @@ WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "
 # The four words for a fall and where each begins, in percent.
 FALLS = {"one_day": (("ordinary", 0, 1.5), ("bad", 1.5, 3), ("rare", 3, 5), ("extreme", 5, None)),
          "four_days": (("ordinary", 0, 3), ("bad", 3, 5), ("rare", 5, 7), ("extreme", 7, None))}
+
+
+# ── the files of the indices ──────────────────────────────────────────────────
+
+def last_day(s: pd.Series) -> pd.Timestamp | None:
+    return s.index[-1] if len(s) else None
+
+
+def index_file(held, day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(closes, price for profit, dividend yield) of NSE's indices up to `day`, from the site's copy (src/ui/indices_data.py, `frames`). Without rows, and a
+    line in the log, when the copy is not here or begins after the members of the Nifty Total Market are known: its long part is missing then, and a
+    record, a usual day or a year counted on the few weeks that are left would be another figure under the same words."""
+    if held is not None and len(held.close) and held.close.index[0] <= SINCE:
+        index = held.until(day)
+        return index.close, index.pe, index.dy
+    logger.warning("New look: NSE's index file %s; what is counted on it is left out.", "could not be read" if held is None else f"begins on {held.close.index[0].date()} only" if len(held.close) else "holds no row")
+    return tuple(pd.DataFrame(index=pd.DatetimeIndex([]), dtype=float) for _ in range(3))
+
+
+def the_500(long: pd.Series, own: pd.Series) -> pd.Series:
+    """The closes of the Nifty 500: benchmarks.csv, which has them since June 1999, and NSE's index file for the days after its last one (the two are the
+    same on every day both have, 3,682 of them). Empty without the long file: nothing is told of the years since 1999 from fewer of them."""
+    if long.empty:
+        logger.warning("New look: the closes of the Nifty 500 since 1999 (benchmarks.csv) could not be read; what is counted on them is left out.")
+        return long
+    return pd.concat([long, late]) if len(late := own[own.index > long.index[-1]]) else long
 
 
 # ── the index ─────────────────────────────────────────────────────────────────
