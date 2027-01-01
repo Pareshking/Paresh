@@ -1,0 +1,63 @@
+"""resolve_r3.py: in a merge of claude/amazing-hopper-kwcpmz into r3-merge, settle the six files that conflict (run in the worktree; fails when something new conflicts)."""
+import re, subprocess, sys
+from pathlib import Path
+sh = lambda *a: subprocess.run(a, capture_output=True, text=True, check=True).stdout
+un = set(sh('git', 'diff', '--name-only', '--diff-filter=U').split())
+gone = {f for f in un if re.fullmatch(r'\.github/(workflows/\w+_(once|try)\.yml|\w+\.start)', f)}         # changed on the building branch, left out here (tidy_r3.py)
+if gone: subprocess.run(['git', 'rm', '-q', '-f', *gone], check=True); un -= gone
+D = 'docs/DATA_DICTIONARY.md'; F = 'docs/DATA_FINDINGS.md'; H = 'docs/HANDOVER.md'; T = 'docs/TODO.md'; N = 'docs/archive/TODO_NOTES_2026-12.md'; C = 'scripts/check_symbol_changes.py'; A = 'docs/DATA_CATALOGUE.md'
+new = un - {D, F, H, T, N, C, A}
+if new: sys.exit(f'not known to this script, settle by hand: {sorted(new)}')
+SHORT = [
+    ('S376', 'Full validation red since 30 Dec (#912): one test did not know a notice of NSE; the lists are right', 'Full validation red since 30 Dec (#912): a test did not know a notice of NSE'),
+    ('S376', 'Test corrected on my branch; merges after 5 Jan', 'Test corrected, in this merge'),
+    ('S338', 'goes out after 5 Jan', 'goes out with S342'),
+    ('S192', '(a) closed as recorded 9 Dec. (b) done 14 Dec in #836 (a07c597). Left: (c), which needs a run with R2 credentials.', '(a), (b) done (#836). Left: (c).'),
+    ('S196', '24 Nov: first half done: `nse_reference_sync` 45163769086 (23 Nov), 1,000 = niftyindices 1,000, ledger committed (f5583ea).', 'First half done 24 Nov (f5583ea).'),
+    ('S319', 'gave the same bytes on both hosts; built. "No file that day" counts only when .com says so', 'gave the same bytes on both hosts; built'),
+    ('S335', 'every member that traded, from Aug 1998, but 8 company-months (F96); 0.2% with a large change undated.', 'all but 8 company-months since Aug 1998 (F96).'),
+    ('S237', 'the others (Dashboard, Actions, Screener, stock page, Portfolio, Backtest, Watchlist, Configuration, Guide) as their own rounds', 'the others, by S388'),
+    ('S197', 'from the daily CSV, a missed day reported; first daily run leaves 1,000 names.', 'from the daily CSV.'),
+    ('S197', '(a) merged #806 (e4ac090): 1,000 names on every date since.', '(a) merged #806.'),
+]
+def settle(path, keep):
+    out, side, a, b = [], None, [], []
+    for l in Path(path).read_text().split('\n'):
+        if l.startswith('<<<<<<< '): side, a, b = 'a', [], []
+        elif l == '=======' and side == 'a': side = 'b'
+        elif l.startswith('>>>>>>> ') and side == 'b': out += keep(a, b); side = None
+        elif side: (a if side == 'a' else b).append(l)
+        else: out.append(l)
+    Path(path).write_text('\n'.join(out))
+both, theirs = (lambda a, b: a + b), (lambda a, b: b)
+if D in un: settle(D, both)
+if F in un: settle(F, lambda a, b: b + a)
+if H in un: settle(H, theirs)
+if C in un: settle(C, theirs)
+if A in un: settle(A, theirs)          # its one-time workflows are named without .yml by tidy_r3.py
+if N in un: settle(N, lambda a, b: a + [''] + b)
+if T in un:
+    ours = {l.split('|')[1].strip(): l for l in sh('git', 'show', 'r2:' + T).split('\n') if l.startswith('| S')}
+    rows = sh('git', 'show', 'MERGE_HEAD:' + T).split('\n')
+    def at(k): return next((i for i, l in enumerate(rows) if l.startswith(f'| {k} |')), None)
+    rows[at('S331')] = ours['S331']
+    i = at('S331'); rows[i] = rows[i][:rows[i].index("; #903's 57")] + "; January: ASHIKAG and EVONILE (no BSE leg), NOVARTIND's rename, the fill's 409 against 412 |"
+    if at('S342') is None: rows.insert(at('S338') + 1, '| S342 | One price file for the Backtest (user, 27 Dec: "We must have single file") | The user has seen the old and new figures; then live, with the ranking\'s part | [~] Built on `claude/vibrant-shannon-i0iq0d`; left out of the merge of 2 January (user, 1 Jan). First mend: its night build stops at the report |')
+    def sub(k, old, neu):
+        i = at(k)
+        if i is None: return                      # its row is among the finished ones now
+        if old in rows[i]: rows[i] = rows[i].replace(old, neu)
+        elif neu not in rows[i]: sys.exit(f'{k}: its words changed, settle by hand: {rows[i]}')
+    sub('S278', "Rehearsals passed (last: 29 Dec). Left: the nights of 30 and 31 Dec, 22:35 IST (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`); the freeze read, 5 Jan",
+        "Rehearsals and [both nights](archive/S278_REHEARSAL_2_2026-12-24.md#31-dec-night-live) passed. Left: the 1-5 Jan freeze, read 5 Jan")
+    sub('S264', "six are left in part; and the 4 Jan R2 recovery audit (A3).", "six are left in part; the 4 Jan R2 recovery audit (A3); the smaller shares' export: ATH Date blank in all 405 rows, 4 of Rank (−6M) unexplained.")
+    # room: the longest rows whose words are in the notes
+    for k, old, neu in SHORT:                     # a row whose words have changed since stays as it is; the size below says whether that is enough
+        i = at(k)
+        if i is not None: rows[i] = rows[i].replace(old, neu)
+    if 'skipped weekly fill' not in rows[at('S193')]:
+        i = at('S193'); r = rows[i]; cut = r.rfind(' [notes]'); rows[i] = (r[:cut] if cut > 0 else r.rstrip(' |')) + ' Open: log a skipped weekly fill, its coverage by NSE listing dates.' + (r[cut:] if cut > 0 else ' |')
+    Path(T).write_text('\n'.join(rows)); print('TODO', len('\n'.join(rows).encode()), 'bytes; the limit is 40,960')
+print('HANDOVER', len(Path(H).read_bytes()), 'bytes; the limit is 30,720')
+left = [p for p in un if re.search(r'^(<<<<<<<|>>>>>>>) ', Path(p).read_text(), re.M)]
+sys.exit(f'marks left in {left}') if left else subprocess.run(['git', 'add', *un], check=True)

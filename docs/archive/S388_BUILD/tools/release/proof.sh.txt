@@ -1,0 +1,5 @@
+#!/bin/bash
+# proof.sh TREE LABEL: ranks, then the record's dry runs and January's books on 31 December and on a made-up 1 January, each held against main's
+. /tmp/claude-0/s/737984279691/scratchpad/b23/env.sh
+bash $S/b23/ranks.sh $1 $2; bash $S/b23/record.sh $1 $2 31dec; bash $S/b23/record.sh $1 $2 1jan
+cd $S/b23; python cmp_ranks.py ranks/main ranks/$2; for d in 31dec 1jan; do python cmp_rec.py ranks/main/rec/rec_$d.pkl ranks/$2/rec/rec_$d.pkl; done

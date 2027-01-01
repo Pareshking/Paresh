@@ -101,7 +101,7 @@ def test_the_switch_lets_the_end_of_the_run_through(monkeypatch):
 def test_todays_form_and_a_page_not_built_never_come_here(monkeypatch):
     monkeypatch.setattr(route, "go", lambda look: pytest.fail("the route was asked"))
     monkeypatch.setattr(frame.st, "session_state", {})
-    for asked, look in (("market", "today"), ("configuration", "")):
+    for asked, look in (("market", "today"), ("configuration", "today"), ("no-such-page", "")):
         monkeypatch.setattr(pages, "asked", lambda asked=asked: asked)
         monkeypatch.setattr(frame.st, "query_params", {"look": look})
         assert frame.begin() is None

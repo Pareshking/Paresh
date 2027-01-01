@@ -1,0 +1,49 @@
+"""record.py OUT.pkl: run in a tree with PYTHONPATH=. ; the record's own run of every ledger (dry), whole: curve, tradebook, held books, and the pages' January books"""
+import sys,pickle,io,contextlib,hashlib,shutil,os
+from pathlib import Path
+import pandas as pd
+out=Path(sys.argv[1]); serve=Path(sys.argv[2]); tables=Path(sys.argv[3]); res={}
+import scripts.update_track_record as utr
+from src.engine import freeze_bundle
+utr._keep_exposure=lambda *a,**k: None; utr._code_sha=lambda: 'x'
+real=utr.run_backtest; runs=[]
+def keep(*a,**k):
+    r=real(*a,**k); runs.append(r); return r
+utr.run_backtest=keep
+from src.engine.track_record import SHADOWS
+jobs=[('750',['--system','750'],'data/track_record.json'),('1000',['--system','1000'],'data/track_record_1000.json'),('nano',['--system','nano'],'data/track_record_nano.json'),('combined',['--system','combined'],'data/track_record_combined.json')]
+jobs+=[(f'shadow:{k}',['--shadow',k],str(b.ledger_path)) for k,b in SHADOWS.items()]
+tmp=out.parent/'led'; tmp.mkdir(exist_ok=True)
+for name,args,led in jobs:
+    runs.clear(); L=tmp/Path(led).name
+    if Path(led).exists(): shutil.copy(led,L)
+    sys.argv=['update_track_record.py',*args,'--ledger',str(L),'--archive-dir',str(tmp/'bundles'),'--dry-run']
+    buf=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf),contextlib.redirect_stderr(buf): rc=utr.main()
+    except SystemExit as e: rc=f'exit {e}'
+    text=buf.getvalue()
+    res[name]={'rc':rc,'say':[l for l in text.splitlines() if any(w in l for w in ('on file','drift','refus','+ 20','match','parity'))],'runs':[]}
+    for r in runs:
+        res[name]['runs'].append({'books':freeze_bundle.held_books(r),'res':{k:v for k,v in (r.items() if isinstance(r,dict) else vars(r).items()) if isinstance(v,(pd.DataFrame,pd.Series,dict,float,int,str,list))}})
+    print(name,rc,len(runs),res[name]['say'][-2:],flush=True)
+# the January books as the pages show them
+from src.core.config import MODEL_BOOK_CAPITAL
+from src.engine.corporate_actions import adjust_ohlc, load_events
+from src.engine.systems import inception, ledger_path
+from src.engine.track_record import load_ledger
+from src.loaders import price_source as ps
+from src.loaders.price_loader import fetch_benchmark_history
+from src.loaders.ranking_store import asset_name, read_snapshot
+from src.ui.book_series import book_series
+from src.ui.canonical_book import current_book
+close=ps.from_screener(pd.read_parquet(serve/'screener_prices.parquet')).close
+bench=fetch_benchmark_history(period='5y'); events=load_events(); rows=[]
+for system in ('750','1000','nano'):
+    rank,meta=read_snapshot(str(tables/asset_name(system))); universe=set(map(str,meta['universe']))
+    deep=close[[c for c in close.columns if c in universe]].copy(); adj,applied=adjust_ohlc({'close':deep},events); deep=adj['close'] if applied else deep
+    book,record=current_book(deep,bench,system); ledger=load_ledger(ledger_path(system),inception(system))
+    s=book_series(book,record,ledger,rank,deep,bench,MODEL_BOOK_CAPITAL); book=book.assign(system=system)
+    res['page:'+system]={'book':book,'table':None if s is None else s.table}
+    print('page',system,len(book),None if s is None else len(s.table),flush=True)
+pickle.dump(res,open(out,'wb'))

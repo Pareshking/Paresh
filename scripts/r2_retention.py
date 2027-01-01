@@ -87,6 +87,8 @@ RETAINED_DATASETS: dict[str, str] = {
     # The Sectors and Market pages' daily history (S304 B, 13 Dec 2026), ~11 MB a night: the app reads
     # the newest only, and a copy is rebuilt from the price data, so the newest two are kept.
     "snapshots/daily_history": "snapshots/daily_history",
+    # The days at a price limit for a reader's own test (S395), written by the long file's build, the whole history in 0.5 MB.
+    "prices/own_test_tables": "archive/prices/own_test_tables",
 }
 
 # Retained datasets that keep fewer daily copies than KEEP_DAILY (month-ends are
@@ -102,6 +104,7 @@ KEEP_LATEST_ONLY: dict[str, int] = {
     "prices/nse_long_value": 2,
     "prices/nse_long_report": 2,
     "snapshots/daily_history": 2,
+    "prices/own_test_tables": 2,
 }
 
 # dataset -> key root, deleted whole. Neither root is a prefix of another

@@ -12,6 +12,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/at_limit.csv` | 517 | date, symbol, series, side, all_day, by | `date` 2026-12-28 to 2026-12-31 | pull requests only (1 in 60 days; kept by hand) |
 | `data/at_limit_history.parquet` | 279,842 | date, symbol, series, side, all_day, by | `date` 2016-04-01 to 2026-12-24 | pull requests only (1 in 60 days; kept by hand) |
 | `data/at_limit_study.json` | 9 keys | from, to, shares, one_price, one_price_days, moved, moved_days, worst_day, spells |  | pull requests only (1 in 60 days; kept by hand) |
+| `data/backtest_page.json` | 39 keys | about, w, line, tax, depth, years, months, me, ixme, near, starts, roll ... |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/backtest_reference.json` | 10 keys | long_last_session, built, settings, rows, window, review_days, from_2012, total_market_universe, after_tax, check |  | backtest_reference |
 | `data/benchmark_indices.csv` | 19,783 | date, index, close, source | `date` 2012-02-21 to 2026-12-31 | daily_sync (33 commits); also 2 by pull request |
 | `data/benchmarks.csv` | 6,860 | date, nifty500, nifty50, source | `date` 1999-06-07 to 2026-12-31 | daily_sync (59 commits); also 1 by pull request |

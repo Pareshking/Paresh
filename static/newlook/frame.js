@@ -195,7 +195,7 @@ function draw() {
   if (back) S.body.innerHTML = S.html;
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
   S.hold = !!back || history.state?.y != null;
-  const {key} = S; S.life?.end(); S.life = scope(() => {if (S.drawn === key) {step('whole'); keepShape()}}); if (S.root.className) state('');
+  const {key} = S; S.life?.end(); S.life = scope(() => {if (S.drawn === key) {step('whole'); keepShape()}}); S.root.className ? state('') : stop();      // the clock of the draw before too: "has not come yet" is not said once it has
   f.data._busy = !!f.busy;      // newer figures are on their way: a page does not call these late
   let bad = null; const failed = e => {if (!bad) {bad = e || Error('?'); fault(bad)}};
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
@@ -322,6 +322,7 @@ function frame(c) {
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
+  const part = d.part?.[word(here())]; if (part && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + part);       // an old address whose page is now a part of another
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};

@@ -67,6 +67,19 @@ def test_no_per_cent_from_a_small_profit_in_whole_crores():
     assert (b["share"], round(b["more"])) == (None, 25) and "25% more shares in a year" in shares.flags(b)
 
 
+def test_nothing_a_year_ago_is_too_small_and_no_loss():
+    """S399: Sigma Advanced Systems, of the 4 crore it filed for July to September 2025 nothing is left without other income; the Screener
+    called that a loss."""
+    def told(other):
+        q = quarters(net=40., other=0., told=0)
+        q.loc[7, ["net_profit", "other_income", "pbt", "eps"]] = [3., other, other + 1, .3]
+        return shares.earned(["AAA"], q, END, inputs(q), set())["AAA"] | {"was": profits.counted(q)["core"].iloc[7]}
+    nought, loss = told(4.), told(12.)
+    assert nought["was"] == 0 and (nought["profit"], nought["profit_why"], nought["share"], nought["np0"]) == (None, "too small", None, None)
+    assert shares._a_share(None, 30., 3., 3., 0., 30., 0., None, None, None, "AAA", T("2025-09-30"), END, True)["share_why"] is None       # 0.00 a share is no loss
+    assert loss["was"] < 0 and (loss["profit_why"], loss["np1"], loss["np0"]) == ("loss a year ago", 40, 3)
+
+
 # ---- price in times of profit ----
 def test_the_price_is_counted_on_the_filings_lines():
     assert count(quarters(told=0))["without"] == pytest.approx(800 / 28) and count(quarters())["without"] == pytest.approx(800 / 34)       # 40 is taken out of 100, or 20

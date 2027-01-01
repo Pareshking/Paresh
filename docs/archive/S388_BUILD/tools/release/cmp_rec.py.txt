@@ -1,0 +1,31 @@
+"""cmp_rec.py A.pkl B.pkl: every number of every run, exactly; then the largest gap"""
+import sys,pickle,pandas as pd,numpy as np
+a,b=(pickle.load(open(p,'rb')) for p in sys.argv[1:3]); worst=0; bad=[]
+def walk(x,y,at):
+    global worst
+    if x is None or y is None:
+        if x is not y: bad.append((at,'none in one'))
+    elif isinstance(x,(pd.DataFrame,pd.Series)):
+        if x.shape!=y.shape or list(x.index)!=list(y.index) or (isinstance(x,pd.DataFrame) and list(x.columns)!=list(y.columns)): bad.append((at,'shape or labels',x.shape,y.shape)); return
+        fx,fy=(pd.DataFrame(x),pd.DataFrame(y))
+        for c in range(fx.shape[1]):
+            p,q=fx.iloc[:,c],fy.iloc[:,c]
+            if pd.api.types.is_numeric_dtype(p) and pd.api.types.is_numeric_dtype(q):
+                n=(p.isna()!=q.isna()).sum(); g=(p.astype(float)-q.astype(float)).abs().max()
+                if n: bad.append((at,fx.columns[c],'blank in one',int(n)))
+                if g>0: worst=max(worst,g); bad.append((at,fx.columns[c],float(g)))
+            elif list(map(str,p))!=list(map(str,q)): bad.append((at,fx.columns[c],'text'))
+    elif isinstance(x,dict):
+        if set(x)!=set(y): bad.append((at,'keys',sorted(set(map(str,x))^set(map(str,y)))))
+        for k in x:
+            if k in y: walk(x[k],y[k],f'{at}/{k}')
+    elif isinstance(x,list):
+        if len(x)!=len(y): bad.append((at,'length',len(x),len(y)))
+        for i,(p,q) in enumerate(zip(x,y)): walk(p,q,f'{at}[{i}]')
+    elif isinstance(x,float) and isinstance(y,float):
+        if not (x==y or (x!=x and y!=y)): worst=max(worst,abs(x-y)); bad.append((at,abs(x-y)))
+    elif str(x)!=str(y): bad.append((at,str(x)[:80],str(y)[:80]))
+walk(a,b,'')
+n=sum(len(v.get('runs',[])) for v in a.values()); books=sum(len(r['books']) for v in a.values() for r in v.get('runs',[]))
+print(f'{n} runs, {books} books, {sum(k.startswith("page:") for k in a)} page books: '+('EQUAL to the last bit' if not bad else f'{len(bad)} differences, largest {worst}'))
+for x in bad[:12]: print('  ',x)

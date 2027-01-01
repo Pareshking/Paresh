@@ -96,7 +96,7 @@ def begin(mark: str = "") -> Look | None:
         "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "files": pages.files(p)}
                   for n, p in have.items()},
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
-        "moved": pages.MOVED,
+        "moved": pages.MOVED, "part": pages.PART,
     })
     look = Look(page)
     look.early()
