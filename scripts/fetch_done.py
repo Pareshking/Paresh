@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import calendar
 import json
 import os
 import sys
@@ -39,6 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from src.loaders.nse_calendar import sessions_left  # noqa: E402
 
 WORKFLOW = {"screener": "screener_sync.yml", "daily": "daily_sync.yml"}
 LOOKS = ("schedule", "workflow_run")     # the runs nobody asked for; any other event is somebody's wish
@@ -53,14 +54,6 @@ def slot_day(now: datetime) -> date:
     """The day whose slot a run that starts now belongs to: GitHub starts Friday's as late as Saturday morning."""
     at = now.astimezone(UTC)
     return at.date() if at.time() >= SLOT else at.date() - timedelta(days=1)
-
-
-def sessions_left(day: date) -> int:
-    """Sessions of `day`'s month after it, by NSE's holiday list (a year it does not cover: weekdays)."""
-    from src.loaders.nse_calendar import not_a_session
-    last = calendar.monthrange(day.year, day.month)[1]
-    later = (day.replace(day=n) for n in range(day.day + 1, last + 1))
-    return sum(1 for d in later if d.weekday() < 5 and not not_a_session(d))
 
 
 def _always(target: date | None) -> str:
