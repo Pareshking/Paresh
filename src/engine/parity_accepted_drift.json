@@ -63,7 +63,7 @@
             "TFCILTD": 0.05551257413714725
           },
           "reason": "SHUKRAPHAR became SHUKRAMED on 1 Dec 2026. November's freeze had no close of 1 Dec under the old name and weighed it at its 30 Nov close (99.98); NSE's file of 1 Dec gives 104.97 (sec_bhavdata_full_01122026). No name moved; with the real close every other weight is smaller by one factor (0.99687). Put 99.98 back and the weights of November's freeze come out again",
-          "decided": ""
+          "decided": "2027-01-01, owner: \"yes, put the correction live and start the lock again\""
         }
       }
     },
@@ -103,7 +103,7 @@
             "WELSPUNLIV": 0.043923477277072645
           },
           "reason": "SHUKRAPHAR became SHUKRAMED on 1 Dec 2026. November's freeze had no close of 1 Dec under the old name and weighed it at its 30 Nov close (99.98); NSE's file of 1 Dec gives 104.97 (sec_bhavdata_full_01122026). No name moved; with the real close every other weight is smaller by one factor (0.99707). Put 99.98 back and the weights of November's freeze come out again",
-          "decided": ""
+          "decided": "2027-01-01, owner: \"yes, put the correction live and start the lock again\""
         }
       }
     }
