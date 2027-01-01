@@ -1,0 +1,7 @@
+{
+  "title": "Backtest",
+  "what": "Reading the test on past prices.",
+  "sorry": "The figures of the Backtest could not be read just now, so none are shown.",
+  "asks": [],
+  "prices": false
+}

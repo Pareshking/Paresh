@@ -84,6 +84,9 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/momentum_health.py": 1,      # a member gone during the month at its last close; only names
                                              # priced at the month's start are read, so the fill stays in the
                                              # month (S264 C14-012, C05-024)
+    "src/engine/owntest/panel.py": 2,        # a holding on its last print; an index put on
+                                             # the shares' days (S388)
+    "src/engine/owntest/results.py": 1,      # the index put on the account's days (S388)
     "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
                                              # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
@@ -92,6 +95,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/system_momentum.py": 1,      # the month-to-date tile's rule, as momentum_health's
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
+    "src/loaders/own_test_tables.py": 1,     # the ratio of actual to adjusted price between the days it is kept for (S388)
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
     "src/loaders/result_parts.py": 1,        # not a price: which filing of one quarter holds the figures, when a later one names no quarter
     "src/newlook/figures/actions.py": 1,     # the index on the shares' days

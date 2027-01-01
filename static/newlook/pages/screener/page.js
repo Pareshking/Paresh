@@ -606,6 +606,8 @@ const periods=()=>ROWS['~months'];
 const ZC={};function zs(l=L){return ZC[l.k]??=periods()[l.k].map(p=>new Map(DATA.lists[l.k].map((a,i)=>[a[0],p[i]])))}
 function orderBy(w,l=L){const z=zs(l),a=l.rows.map((r,i)=>{let s=0,t=0;w.forEach((q,k)=>{const v=z[k].get(r.s);if(v!=null){s+=v*q;t+=q}});return[r,t?s/t:null]});return a.sort((x,y)=>x[1]==null?1:y[1]==null?-1:y[1]-x[1]||(x[0].s<y[0].s?-1:1))}
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
+/* who came by the old address of Configuration (S366) is told where its other parts went */
+const OLDCF=/configuration$/.test(location.pathname)?'<p class="fine full"><b>Looking for Configuration?</b> Its rules, limits and ready sets are on the <a href="backtest#rule">Backtest</a>; when the lists and files were last read, on <a href="data">Data</a>; what each of the three lists is, in the <a href="guide">Guide</a>.</p>':'';
 function own(){
   put('order0',`With all five periods equal, ${M.equal[L.k]===0?`the strongest ${RULE.buy} would be the same`:M.equal[L.k]===1?`one of the strongest ${RULE.buy} would be another`:`${M.equal[L.k]} of the strongest ${RULE.buy} would be others`}. Nothing you choose here changes the paper lists.`);
   /* the site's own order needs nothing more, so the fold never opens empty; for any other the five periods are read first (months) */
@@ -617,7 +619,7 @@ function own(){
    <div><ol class="tw" aria-label="The strongest ${RULE.buy} in the site’s own order">${b0.map((r,i)=>`<li${out.includes(r)?' class="o"':''}><small>${i+1}</small><i class="dk m"></i>${r.n}${out.includes(r)?'<span class="vh">, not among them in your order</span>':''}</li>`).join('')}</ol>
    <p class="say own2">${reads?MISSED?'The five periods could not be read just now. Try it once more in a minute.':'The five periods of every share are being read.':site?`This is the order every page uses.`:inn.length?`<b>${inn.length} of the strongest ${RULE.buy} would be others:</b> ${orList(inn.map(r=>r.n))} instead of the open dots.`:`The same ${RULE.buy} shares, in another order.`}</p>
    <p class="fine">${ST?`<b>Is that a lot?</b> With nothing touched, a usual week changes ${num(ST.week)} of the strongest 20, a month ${num(ST.month)}${L.k==='tm'?'':' (counted on the 750; for this list not counted)'}. `:''}Which months count best, nobody can tell: on past prices all equal, or only 12 months, could not be told apart from the site’s own.</p>
-   <div class="acts2"><button type="button" class="btn solid" data-do="use"${reads||(S.w?same(TRY,S.w):site)?' disabled':''}>Use this order here</button><button type="button" class="btn" data-do="site"${S.w?'':' disabled'}>Back to the site’s own</button></div><p class="fine">Your own order holds on this page alone and is kept in this browser. “4th of 750” means the same on every other page.</p></div>`);
+   <div class="acts2"><button type="button" class="btn solid" data-do="use"${reads||(S.w?same(TRY,S.w):site)?' disabled':''}>Use this order here</button><button type="button" class="btn" data-do="site"${S.w?'':' disabled'}>Back to the site’s own</button></div><p class="fine">Your own order holds on this page alone and is kept in this browser. “4th of 750” means the same on every other page.</p></div>${OLDCF}`);
 }
 /* the five periods come when they are wanted: the fold is opened (by a touch, a link, the address), a weight is touched, a weighting was kept. Who touched a weight before they were here gets his answer when they are, in its place */
 let MISSED=0,ASKING=0;

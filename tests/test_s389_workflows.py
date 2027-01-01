@@ -7,7 +7,8 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Closes beside the long file, and the highest close ever (S389)", "Commit the price limits, numbers of shares and gold"],
+NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Closes beside the long file, and the highest close ever (S389)", "Commit the price limits, numbers of shares and gold",
+                               "The days at a price limit, for a reader's own test (S395)"],
        "nse_indices.yml": ["Fear index, bonds and overnight money (S389)"],
        "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"],
        "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],

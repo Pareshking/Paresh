@@ -322,6 +322,7 @@ function frame(c) {
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
+  const part = d.part?.[word(here())]; if (part && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + part);       // an old address whose page is now a part of another
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
