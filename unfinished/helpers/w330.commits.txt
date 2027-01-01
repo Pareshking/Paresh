@@ -1,8 +1,8 @@
+75db9593 S330: the rehearsal gets a case in which NSE's Total Market file changes after the signal night (part, not yet run)
+c7b9cb12 S330: a placeholder is only what NSE includes at zero price; the code look-ups are quick; the tests pass (part)
+4491d055 S330: the notices are read each morning and evening, with the ledger's first version and the tests (part)
+577d6df5 S330: the 750's list follows NSE's notices, in the nightly step, the sum rule and the page's own download (part)
 e1b9b575 S368: the highs' file may be missing before its first run; the last close is taken, not filled
 b082f164 S368: closes that stop before the count are no split; the Data page trusts the count
 55c82419 S368: one all-time high and one day of it on every page, old and new
 a09bdaf6 Join account A's final version of 1 January
-bed20c66 S368: the highs join the list where every page takes it, not in the ranking engine (part)
-f41d4439 S368: the new test runs on a documents-only change too
-9ef89c83 S368: one all-time high and one day of it for every page (first part)
-a5ae73ef Merge branch 'claude/amazing-hopper-kwcpmz' into s404-all-pages

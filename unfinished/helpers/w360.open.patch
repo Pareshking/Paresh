@@ -1,158 +1,155 @@
 diff --git a/scripts/research/earnings_momentum.py b/scripts/research/earnings_momentum.py
-index 691ed300..56cff68d 100644
+index c1a01d64..0f90f3e2 100644
 --- a/scripts/research/earnings_momentum.py
 +++ b/scripts/research/earnings_momentum.py
-@@ -14,6 +14,7 @@ OUT: a scratch folder for what the steps hand to each other.
- from __future__ import annotations
+@@ -455,27 +455,136 @@ def step_random(g: Ground, prices: str, out: Path) -> None:
+     months.rows = m["rows"]
+     firms = {c: n for n, c in enumerate(sorted(set(g.events["co"])))}
+     line = pd.factorize(pd.Series([firms[c] for c in g.events["co"]]).astype(str) + "|" + g.events["quarter"].astype(str))[0]
+-    rng, got, fresh = np.random.default_rng(SEED), [], []
++    rng, got, fresh, buying = np.random.default_rng(SEED), [], [], []
+     for k in range(DRAWS):
+         number = rng.random(len(g.events))[line]
+-        got.append(month_figures(q.curve(q.run(months.dropped(lambda ev, mv, n, number=number: number[ev])), g.days)))
++        half = months.dropped(lambda ev, mv, n, number=number: number[ev])
++        got.append(month_figures(q.curve(q.run(half), g.days)))
++        buying.append(month_figures(q.curve(q.run(half, "entry"), g.days)))          # looked at: the same half, kept from buying only
+         if k < 200:          # looked at: a half drawn afresh each month
+             fresh.append(month_figures(q.curve(q.run(months.dropped(lambda ev, mv, n: rng.random(len(ev)))), g.days)))
+         if k % 100 == 99:
+             print(k + 1, "drawn", flush=True)
+-            (out / "random.pkl").write_bytes(pickle.dumps({"kept": got, "fresh": fresh}))
++            (out / "random.pkl").write_bytes(pickle.dumps({"kept": got, "fresh": fresh, "buying": buying}))
+     place(q, m, g, got, "random halves")
+     place(q, m, g, fresh, "random halves, drawn afresh each month")
++    place(q, m, g, buying, "random halves, buying only", "entry")
  
- import logging
-+import pickle
- import re
- import sys
- import warnings
-@@ -158,6 +159,136 @@ def hand(g: Ground, ann_file: str) -> None:
-         f = filed[(filed["symbol"] == e.symbol) & (filed["quarter"] == e.quarter)]
-         print("   data file:", [f"{x:%d %b %Y %H:%M}" for x in f["filed"]])
  
-+# ── the move, the halves ─────────────────────────────────────────────────────────────────────────────────────────────
-+def index_closes(days: pd.DatetimeIndex) -> np.ndarray:
-+    d = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
-+    return d.reindex(d.index.union(days)).ffill().reindex(days).to_numpy()
+-def place(q: Quick, m: dict, g: Ground, got: list[dict], name: str) -> None:
+-    mine = month_figures(q.curve(q.run(m["drop"]), g.days))
++def place(q: Quick, m: dict, g: Ground, got: list[dict], name: str, mode: str = "both") -> None:
++    mine = month_figures(q.curve(q.run(m["drop"], mode), g.days))
+     for part in ("2010-18", "2019-26", "all", "worst"):
+         v = np.array([x[part] for x in got])
+         print(f"{name}, {part}: filter {mine[part]:.2f}, beats {int((v < mine[part]).sum())} of {len(v)}; random middle {np.median(v):.2f}, "
+               f"5th {np.quantile(v, .05):.2f}, 95th {np.quantile(v, .95):.2f}, best {v.max():.2f}", flush=True)
+ 
+ 
++# ── looked at, without a pass mark ───────────────────────────────────────────────────────────────────────────────────
++def same(ev, mv, n):
++    return mv
 +
 +
-+def moves(g: Ground, after: int = AFTER):
-+    """A function (share, row of the result's session) -> its move against the Nifty 500; None where a close is missing."""
-+    px, n5 = g.px.to_numpy(), index_closes(g.days)
-+    col = {c: j for j, c in enumerate(g.cols)}
-+
-+    def move(s: str, r: int) -> float | None:
-+        a, b = r - BEFORE, r + after
-+        if a < STALE_BASE or b >= len(px):
-+            return None
-+        p = px[:, col[s]]
-+        first = [k for k in range(a, a - STALE_BASE - 1, -1) if np.isfinite(p[k])]
-+        second = [k for k in range(b, r - 1, -1) if np.isfinite(p[k])]
-+        if not first or not second:
-+            return None
-+        return float(p[second[0]] / p[first[0]] - n5[second[0]] / n5[first[0]])
-+    return move
++def books(stays: pd.DataFrame) -> tuple:
++    """The live rule, the test, and the same halves kept from buying only, as the engine's keywords."""
++    return (("live rule", {}), ("filter", {"extra_gate": stays, "extra_gate_mode": "both"}), ("filter, buying only", {"extra_gate": stays, "extra_gate_mode": "entry"}))
 +
 +
-+class Months:
-+    """For each rank day: the members, the event behind each (its row in `events`, -1 for none) and its move."""
-+
-+    def __init__(self, g: Ground, after: int = AFTER):
-+        move, known = moves(g, after), {}
-+        self.rows = []
-+        for i in g.signals:
-+            m = g.members(i)
-+            ev, mv = np.full(len(m), -1), np.full(len(m), np.nan)
-+            for k, s in enumerate(m):
-+                e = g.latest(s, i)
-+                if e is None:
-+                    continue
-+                key = (s, e.name)
-+                if key not in known:
-+                    known[key] = move(s, int(e["r"]))
-+                if known[key] is not None:
-+                    ev[k], mv[k] = e.name, known[key]
-+            self.rows.append((i, m, ev, mv))
-+
-+    def dropped(self, value) -> list[set[str]]:
-+        """The lower half, rounded down, of each month's members with a counting move by `value(ev, mv, month number)`; ties by ticker (the
-+        members stand in that order and the sort is stable)."""
-+        out = []
-+        for n, (_i, m, ev, mv) in enumerate(self.rows):
-+            has = np.flatnonzero(ev >= 0)
-+            v = value(ev[has], mv[has], n)
-+            low = has[np.argsort(v, kind="stable")[: len(has) // 2]]
-+            out.append({m[k] for k in low})
-+        return out
++def lists_apart(g: Ground, m: Months) -> dict[str, list[set[str]]]:
++    """The weaker half dropped within the Nifty 100 alone, and within the other members alone; the rest keep their places."""
++    large = iu.index_history("nifty_100")
++    out = {"Nifty 100 alone": [], "the other 400 alone": []}
++    for i, mem, ev, mv in m.rows:
++        on = members_on(large, rc.member_day(g.days[i], rc.THROUGHOUT).date(), canonical=True)
++        top = np.array([s in on for s in mem])
++        for name, part in (("Nifty 100 alone", top), ("the other 400 alone", ~top)):
++            has = np.flatnonzero(part & (ev >= 0))
++            out[name].append({mem[k] for k in has[np.argsort(mv[has], kind="stable")[: len(has) // 2]]})
++    return out
 +
 +
-+# ── the site's own engine ────────────────────────────────────────────────────────────────────────────────────────────
-+def page_inputs(prices: str, key: str, start: str, end: str | None = None):
-+    """The Backtest page's own inputs for a list, read from the folder's price file."""
++def step_beside(ann: str, g: Ground, prices: str, out: Path) -> None:
++    from src.engine import after_tax
 +    from src.engine import backtest_page as bp
-+    from src.loaders import nse_long
++    from src.engine import backtest_rules as br
 +    from src.ui.views import backtest_view as bv
++    q, m = quick(g, prices, out)
++    months = Months.__new__(Months)
++    months.rows, drop, keep = m["rows"], m["drop"], {}
 +
-+    def fetch(name, *_a, **_k):
-+        p = Path(prices) / name
-+        return p if p.exists() else None
-+    nse_long._fetch = fetch
-+    nse_long._from_r2 = lambda name, *_a, **_k: (fetch(name), None)
-+    d = bp.DEFAULT_CONFIG
-+    s = {"top_n": d["top_n"], "rebal_freq": d["rebal_freq"], "weight_method": d["weight_method"], "buffer_n": d["buffer_n"], "cost_bps": d["cost_bps"],
-+         "ema_period": d["ema_period"], "high_pct": d["high_pct"], "ath_pct": None, "exit_ema_period": d.get("exit_ema_period"),
-+         "exit_high_pct": d.get("exit_high_pct"), "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe",
-+         "weights": tuple(d["config_weights"]), "rule": bp.DEFAULT_RULE, "score_skip": int(d.get("score_skip") or 0),
-+         "no_buy_index": d.get("no_buy_index"), "hold_cap": d["hold_cap"]}
-+    bounds = bv._history_bounds()
-+    choice = {"index": key, "start": pd.Period(start, "M"), "end": pd.Period(end, "M") if end else bounds["months"][-1], "floor": 0.0}
-+    return s, bv._history_inputs(pd.DataFrame(), choice, bounds)
-+
-+
-+def engine(s: dict, h: dict, tag: str = "", **extra) -> dict:
-+    """One run of `run_backtest` as the Backtest page calls it; `extra`: a gate."""
-+    from src.engine import backtest_page as bp
-+    from src.ui.views import backtest_view as bv
-+    n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
-+    d = bp.DEFAULT_CONFIG
-+    return bv._run(s, {**h, "close_fingerprint": h["close_fingerprint"] + tag}, n5, d["stock_cap"], d["sector_cap"], extra=extra)
-+
-+
-+def gate(h: dict, rows, out: list[set[str]]) -> pd.DataFrame:
-+    """The shares that stay, as the engine's `extra_gate`: one True/False row a rank day."""
-+    f = pd.DataFrame(True, index=h["close"].index[[r[0] for r in rows]], columns=h["close"].columns)
-+    for (i, *_), drop in zip(rows, out, strict=True):
-+        f.loc[h["close"].index[i], sorted(drop & set(f.columns))] = False
-+    return f
-+
-+
-+def figures(curve: pd.Series) -> dict:
-+    """% a year in each stretch and over all years, each calendar year, the worst one and the deepest fall."""
-+    from src.engine import backtest_page as bp
-+    from src.engine.metrics import max_drawdown
-+    c = curve.dropna()
-+    c.index = pd.DatetimeIndex(c.index)
-+    ends = c.groupby(c.index.year).last()
-+    years = (ends / ends.shift(1) - 1).dropna()
-+    cut = c.index[c.index.searchsorted(SPLIT, side="right") - 1]
-+    return {"2010-18": 100 * bp.a_year(c.loc[:cut]), "2019-26": 100 * bp.a_year(c.loc[cut:]), "all": 100 * bp.a_year(c),
-+            "years": (100 * years).to_dict(), "worst": 100 * years.min(), "worst year": int(years.idxmin()), "fall": 100 * max_drawdown(c)}
-+
-+
-+def show(name: str, f: dict) -> None:
-+    print(f"{name:42s} 2010-18 {f['2010-18']:6.2f}  2019-26 {f['2019-26']:6.2f}  all {f['all']:6.2f}  worst year {f['worst']:6.2f} ({f['worst year']})"
-+          + (f"  deepest fall {f['fall']:6.2f}" if "fall" in f else ""), flush=True)
-+
-+
-+def step_engine(g: Ground, prices: str, out: Path) -> None:
++    def line(name, track):
++        keep[name] = month_figures(q.curve(track, g.days))
++        show(name, keep[name])
++    d0, d1 = [], []
++    line("live rule", q.run(detail=d0))
++    line("weaker half dropped (the test)", q.run(drop, detail=d1))
++    line("weaker half not bought, a holding stays", q.run(drop, "entry"))
++    line("move to the close of the result's session", q.run(Months(g, after=0).dropped(same)))
++    line("stronger half dropped", q.run(months.dropped(lambda ev, mv, n: -mv)))
++    for name, x in lists_apart(g, months).items():
++        line(name, q.run(x))
++    yrs = len(q.months) / 12
++    for name, d in (("live rule", d0), ("filter", d1)):
++        print(f"{name}: bought a year {sum(x[4] for x in d) / yrs:.0f}, sold {sum(x[3] for x in d) / yrs:.0f}, turned over a year {100 * sum(x[2] for x in d) / yrs:.0f}%, "
++              f"shares held {np.mean([len(x[1]) for x in d]):.1f}, months with fewer than 20: {sum(len(x[1]) < 20 for x in d)}")
++    print("of the live rule's holdings, in the weaker half, of 100:", round(100 * np.mean([len(set(x[1]) & a) / max(len(x[1]), 1) for x, a in zip(d0, drop)]), 1))
++    print("holdings in common, of 20:", round(np.mean([len(set(a[1]) & set(b[1])) for a, b in zip(d0, d1)]), 1))
++    # the move beside the live rank, and the month after
++    ff, rho, lead = q.ff, [], []
++    for (i, mem, ev, mv), (_i, _mo, order, buy, _h, _s), nxt in zip(months.rows, q.months, [*[x[0] + 1 for x in q.months[1:]], q.end], strict=True):
++        place = {q.cols[j]: n for n, j in enumerate(order)}
++        has = [k for k in np.flatnonzero(ev >= 0) if mem[k] in place]
++        rho.append(pd.Series(mv[has]).rank().corr(pd.Series([-place[mem[k]] for k in has]).rank()))
++        j = np.array([q.at[mem[k]] for k in np.flatnonzero(ev >= 0)])
++        v = mv[ev >= 0]
++        ret = ff[nxt, j] / ff[i + 1, j] - 1
++        low = np.zeros(len(j), bool)
++        low[np.argsort(v, kind="stable")[: len(j) // 2]] = True
++        top = buy[j]
++        lead.append((g.days[i], np.nanmean(ret[~low]) - np.nanmean(ret[low]), np.nanmean(ret[~low & top]) - np.nanmean(ret[low & top]) if (low & top).any() and (~low & top).any() else np.nan))
++    lead = pd.DataFrame(lead, columns=["day", "all", "buyable"]).set_index("day")
++    print(f"rank agreement of the move and the live score: {np.mean(rho):.2f} a month on average")
++    for a, b, name in (("2009-12", "2018-11", "2010-18"), ("2018-12", "2026-12", "2019-26")):
++        x = lead.loc[a:b]
++        print(f"stronger half less weaker half, % the next month, {name}:", {c: f"{100 * x[c].mean():.2f} (t {x[c].mean() / x[c].std() * np.sqrt(x[c].count()):.1f})" for c in x})
++    # after tax, in the engine
 +    s, h = page_inputs(prices, "nifty_500", "2010-01")
-+    res = {"live": engine(s, h)}
-+    f = figures(pd.Series(res["live"]["equity_curve"]))
-+    show("live rule", f)
-+    if abs(f["all"] - 24.6) > 0.1 or abs(f["fall"] + 33.0) > 0.1:
-+        raise SystemExit("the live rule does not give its known 24.6% a year and a fall of 33.0%: stop")
-+    assert h["close"].index.equals(g.days), "the engine and the filter count sessions differently"
-+    m = Months(g)
-+    drop = m.dropped(lambda ev, mv, n: mv)
-+    (out / "months.pkl").write_bytes(pickle.dumps({"rows": m.rows, "drop": drop}))
-+    res["filter"] = engine(s, h, "|weaker half out", extra_gate=gate(h, m.rows, drop), extra_gate_mode="both")
-+    show("weaker half dropped", figures(pd.Series(res["filter"]["equity_curve"])))
-+    (out / "engine.pkl").write_bytes(pickle.dumps(res))
-+
++    n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
++    upto = h["close"].loc[: h["close"].index[h["close"].index > LAST][0]]
++    c = bp.DEFAULT_CONFIG
++    base = {**bv.engine_kwargs(s), "stock_cap": c["stock_cap"], "sector_cap": c["sector_cap"], "sector_before": h["sector_before"]}
++    for name, extra in books(gate(h, months.rows, drop)):
++        res, (pre, post) = after_tax.run(upto, n5, "nifty_500", bp.DEFAULT_START.start_time, {}, settings={**base, **extra}, sector_map=lambda cols: h["sector_map"])
++        eq = pd.Series(res["equity_curve"]).dropna()
++        y = bp.calendar_years(eq)
++        keep["tax " + name] = {k: after_tax.cagr(after_tax.CAPITAL, v, y) for k, v in (("before", pre["value"]), ("after", post["after_liquidation"]))}
++        print("after tax, sold at the end:", name, {k: round(v, 2) for k, v in keep["tax " + name].items()}, flush=True)
++    # five days of review, and the other lists
++    for early in br.REVIEW_DAYS:
++        with br.review_day(early):
++            e = Ground(ann, prices)
++            e_drop = Months(e)
++            row = {}
++            for name, extra in books(gate(h, e_drop.rows, e_drop.dropped(same))):
++                eq = pd.Series(engine(s, h, f"|{early}|{name}", **extra)["equity_curve"]).dropna()
++                eq.index = pd.DatetimeIndex(eq.index)
++                row[name] = figures(eq.loc[FIRST:])
++                show(f"review {early} sessions earlier, {name}", row[name])
++            keep[f"review {early}"] = row
++    for key, start in (("nifty_total_market", "2021-11"), ("nifty_midcap_150", "2016-04"), ("nifty_smallcap_250", "2016-04"), ("nifty_microcap_250", "2021-10"), ("nifty_100", "2010-01")):
++        e = Ground(ann, prices, key)
++        s2, h2 = page_inputs(prices, key, start)
++        e.signals = [i for i in e.signals if rc.member_day(e.days[i], rc.THROUGHOUT) >= pd.Timestamp(start)]
++        rows = Months(e)
++        row = {}
++        for name, extra in books(gate(h2, rows.rows, rows.dropped(same))):
++            eq = pd.Series(engine(s2, h2, f"|{key}|{name}", **extra)["equity_curve"]).dropna()
++            eq.index = pd.DatetimeIndex(eq.index)
++            ends = eq.groupby(eq.index.year).last()
++            row[name] = {"all": 100 * bp.a_year(eq), "years": (100 * (ends / ends.shift(1) - 1).dropna()).to_dict()}
++            print(f"{key} from {start}, {name}: {row[name]['all']:.2f} a year,", {k: round(v) for k, v in row[name]["years"].items()}, flush=True)
++        keep[key] = row
++    (out / "beside.pkl").write_bytes(pickle.dumps(keep))
 +
  
  def main() -> None:
      ann, prices, out, step = sys.argv[1:5]
-@@ -167,6 +298,8 @@ def main() -> None:
-         coverage(g)
-     elif step == "hand":
-         hand(g, ann)
-+    elif step == "engine":
-+        step_engine(g, prices, Path(out))
+@@ -489,6 +598,8 @@ def main() -> None:
+         step_engine(g, prices, Path(out))
+     elif step == "random":
+         step_random(g, prices, Path(out))
++    elif step == "beside":
++        step_beside(ann, g, prices, Path(out))
      else:
          raise SystemExit(f"no step {step}")
  
