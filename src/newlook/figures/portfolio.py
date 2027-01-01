@@ -174,12 +174,13 @@ def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) ->
 
 
 def exposures(y: System, history: dict) -> pd.DataFrame:
-    """What each list was made of, by sector and size, as today's page reads it: the kept file for the Total Market list, then its own trades."""
+    """What each list was made of, by sector and size: counted from its own trades, and the kept file only for a date they do not reach. The
+    file was first: its row for January 2026 is of a list with one other name, so the page said 35% in small and micro companies for 40%."""
     from src.engine import book_exposure as bx
     from src.engine.model_record import record_cap
     tb = y.record["tradebook"]
     labels, earlier = record_cap(sorted(set(tb["Symbol"].astype(str))), y.system)
-    return bx.merge(bx.load(), bx.exposure(tb, labels, history, before=earlier, sessions=y.series.prices.index))
+    return bx.merge(bx.exposure(tb, labels, history, before=earlier, sessions=y.series.prices.index), bx.load())
 
 
 def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dict:

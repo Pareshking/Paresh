@@ -87,18 +87,20 @@ BANDS = (("60% or more below", 60, None), ("50 to 60%", 50, 60), ("40 to 50%", 4
          ("10 to 20%", 10, 20), ("5 to 10%", 5, 10))
 
 
-def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, sessions: int = 252, enough: int = 200) -> dict:
-    """How far each member of the day stood below its own highest close of the last 252 sessions (200 needed), today and on every day
-    since `members` begins. `prices` holds the companies that left too."""
+def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -> dict:
+    """How far each member of the day stood below its own highest close of a year, by the site's one rule for it (the last 365 days, a share
+    with HIGH_52W_MIN_OBSERVATIONS closes), today and on every day since `members` begins. `prices` holds the companies that left too."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine.calendar_momentum import rolling_year
     px = prices.reindex(columns=members.columns)
-    high = px.rolling(sessions, min_periods=enough).max()
+    high = rolling_year(px, HIGH_52W_MIN_OBSERVATIONS).max()
     d = ((px / high - 1) * 100).reindex(members.index).where(members)
     d = d[d.notna().any(axis=1)]
     middle = d.median(axis=1)
     counted = d.notna().sum(axis=1)
     deep = (d <= -20).sum(axis=1) / counted * 100
     own = index.dropna()
-    gap = ((own / own.rolling(sessions, min_periods=1).max() - 1) * 100).reindex(middle.index) - middle
+    gap = ((own / rolling_year(own, 1).max() - 1) * 100).reindex(middle.index) - middle
     today = d.iloc[-1].dropna()
     known = gap.dropna()
     wide = int((known >= gap.iloc[-1]).sum())         # 0 on a day without the index's close: then no gap is known
@@ -186,7 +188,7 @@ def by_trading_day(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFra
     moved back one."""
     f = nsdl.assign(date=pd.to_datetime(nsdl["date"])).sort_values("date")
     at = np.searchsorted(sessions.values, f["date"].values) - 1
-    return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].iloc[0])]
+    return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].min())]
 
 
 def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None:

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.engine.breadth import ema_warmup
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
 
@@ -21,6 +22,21 @@ def moved(prices: pd.DataFrame, symbols, start: pd.Timestamp, end: pd.Timestamp)
     px = prices.reindex(columns=[s for s in symbols if s in prices.columns])
     a, b = px[:start].tail(TEN).ffill(), px[start:end].ffill()
     return pd.Series(dtype=float) if a.empty or b.empty else ((b.iloc[-1] / a.iloc[-1] - 1) * 100).dropna()
+
+
+def points_ahead(own: pd.Series, market: pd.Series, start: pd.Timestamp) -> pd.Series:
+    """Day by day since `start`: the return of an index less the market's, in points, as every sentence of the page says it. One divided by the
+    other would be another figure (-3.1% against -0.6%: 2.5 points, but 2.6%)."""
+    days = own.index.intersection(market[start:].index)
+    return (own[days] / own[:start].iloc[-1] - market[days] / market[start:].iloc[0]) * 100 if len(own[:start]) else pd.Series(dtype=float)
+
+
+def by_chance(change: np.ndarray, shares: int, lists: int, rng: np.random.Generator) -> np.ndarray:
+    """What each of `lists` lists of `shares` shares drawn by chance did, equal money in each: all of them shuffled and dealt out into lists, again
+    and again, in one step."""
+    hands = max(1, len(change) // shares)
+    dealt = rng.permuted(np.tile(change, (-(-lists // hands), 1)), axis=1)[:, :hands * shares]
+    return dealt.reshape(len(dealt) * hands, -1).mean(axis=1)[:lists]
 
 
 def of_the_day(prices: pd.DataFrame, members: pd.Series, day: pd.Timestamp) -> dict | None:
@@ -70,6 +86,21 @@ def share_of(above: pd.DataFrame, can: pd.DataFrame, members: pd.DataFrame) -> p
     return pd.Series(np.where(n * 2 >= np.maximum(of, 1), a.sum(axis=1) / np.maximum(n, 1) * 100, np.nan), index=days).dropna()
 
 
+def unrounded(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame) -> pd.DataFrame:
+    """breadth_history.csv with its shares above the two averages as they were before the file cut them to two decimals: 345 of 742 stands there as
+    46.50, and the page would round that to 47. How many members were read on a day comes from the closes, how many of them stood above from the
+    file's figure; where the two do not give that figure again, it stays."""
+    seen = prices.notna()
+    have, inside, out = seen.cumsum(), members.to_numpy(bool), file.copy()
+    for span in (200, 50):
+        can = (seen & (have >= ema_warmup(span))).reindex(index=members.index, columns=members.columns, fill_value=False).to_numpy(bool)
+        of = pd.Series((can & inside).sum(axis=1), index=members.index, dtype=float).reindex(file.index)
+        held = file[f"above_{span}"]
+        again = (held * of / 100).round() / of * 100
+        out[f"above_{span}"] = again.where((again - held).abs() < .0051, held)
+    return out
+
+
 def spells(share: pd.Series, below: float, back: float) -> dict:
     """The times fewer than `below` of 100 stood above, each until `back` was reached again: trading days, both ends counted; the one that
     runs, when one does."""
@@ -89,10 +120,12 @@ def spells(share: pd.Series, below: float, back: float) -> dict:
 def gap_by_day(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -> pd.DataFrame:
     """middle, index, gap on each day: how far the middle member and the index stand below their own highest close of a year, and the
     points between them (the rule of market_figures.below_highs)."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine.calendar_momentum import rolling_year
     px = prices.reindex(columns=members.columns)
-    d = ((px / px.rolling(YEAR, min_periods=200).max() - 1) * 100).reindex(members.index).where(members)
+    d = ((px / rolling_year(px, HIGH_52W_MIN_OBSERVATIONS).max() - 1) * 100).reindex(members.index).where(members)
     middle, own = d.median(axis=1).dropna(), index.dropna()
-    level = ((own / own.rolling(YEAR, min_periods=1).max() - 1) * 100).reindex(middle.index)
+    level = ((own / rolling_year(own, 1).max() - 1) * 100).reindex(middle.index)
     return pd.DataFrame({"middle": middle, "index": level, "gap": level - middle}).dropna()
 
 

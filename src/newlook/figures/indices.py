@@ -98,7 +98,7 @@ def six_now(close: pd.DataFrame, base: dict, day: pd.Timestamp) -> tuple[dict, d
     days = close.index[close.index >= base[12]]
     for n, k in SIX.items():
         s = close[k].dropna() if k in close else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
-        on = [close.index[-2], close.index[-6], base[1], base[3], base[12]]
+        on = [close.index[-2], mf.on_or_before(close.index, day - pd.DateOffset(weeks=1)), base[1], base[3], base[12]]
         year = s[s.index > day - pd.DateOffset(years=1)]
         rows[n] = {"d": [number(ic.change(s, d, day), 6) if d is not None else None for d in on], "now": against_own_past(s, day) or [None] * 3,
                    "ago": (against_own_past(s, base[1]) if base[1] is not None else None) or [None] * 3, "high": iso(year.idxmax()) if len(year) else None}
@@ -122,14 +122,17 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
 
 
 def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
-    """The quarter still coming in: how many of the list have reported, and what the middle one of them earned."""
+    """The quarter still coming in: how many of the list have reported, those with no such quarter a year before too, and what the middle one of the
+    others earned."""
     end = quarter + pd.offsets.QuarterEnd(1)
-    g = earned.grown(core, sales, who, end) if end in core.index else None
-    return None if g is None else {"quarter": iso(end), "n": g["n"], "of": len(who), "middle": number(g["middle"], 0)}
+    if end not in core.index:
+        return None
+    g = earned.grown(core, sales, who, end)
+    return {"quarter": iso(end), "n": int(core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
 
 
 def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict, start: pd.Timestamp, day: pd.Timestamp) -> dict | None:
-    """Who left the list in twelve months and what their middle share did; and what those that leave the Nifty 500 do in the year after."""
+    """Who left the list in twelve months, how many of them had fallen (of those with a price) and what their middle share did; and what those that leave the Nifty 500 do in the year after."""
     from src.engine.membership import members_on
     was, today = members_on(history, start, canonical=True), now
     if not was or not today:
@@ -144,7 +147,7 @@ def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict
             left, kept_ = sp.moved(prices, old - new, b, z), sp.moved(prices, old & new, b, z)
             if len(left) >= 10:
                 after.append(bool(left.median() > kept_.median()))
-    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "mid": [to_show(gone.median(), 1), to_show(stayed.median(), 1)],
+    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "fell": [int((gone < 0).sum()), len(gone)], "mid": [to_show(gone.median(), 1), to_show(stayed.median(), 1)],
             "after": [sum(after), len(after)]} if len(gone) and len(stayed) else None
 
 
@@ -249,8 +252,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         low = under.idxmin()
         ten["days"] = {"fall": number(under.min() * 100, 0), "from": iso(late[:low].idxmax()), "to": iso(low)}
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)
-    after = days_all[days_all > record] if record is not None else []
-    out["records"] = {"base": iso(record), "after": iso(after[0]) if len(after) else iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
+    out["records"] = {"base": iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
     held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
     out["weights"] = {n: [number(w["finance"], 0), number(w["ten"], 0), iso(w["on"])] for n, w in held_in.items() if w and day - w["on"] <= pd.Timedelta(days=WEIGHTS_OLD)}
@@ -284,7 +286,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 
     # the shares inside the lists
-    out.update(mid={}, hab=None, left=None, cost=None, blind={})
+    out.update(mid={}, hab=None, left=None, cost=None, blind={}, lists=ic.LISTS)
     if tm is None:
         return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out}
     own = former_members.with_former_members(tm.deep, histories[MARKET])

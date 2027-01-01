@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import pairwise
 from typing import Any
 
@@ -22,7 +23,7 @@ from src.core.logger import logger
 from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
-from src.loaders import price_limits, results_told, share_counts
+from src.loaders import owner_kinds, price_limits, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
 from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
@@ -86,6 +87,7 @@ class Ground:
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
     sold: dict[str, list] = field(default_factory=dict)         # a share sold at this very close -> [the list, its size, why] (`sold_now`)
     companies: pd.DataFrame | None = None                       # yearly accounts and owners (lib/company.py); None while the job has not written them
+    whose: dict[str, dict] = field(default_factory=dict)        # a share's code -> the kind of its owner, as filed (loaders/owner_kinds.py)
     told: pd.DataFrame = field(default_factory=lambda: results_told.NONE)       # the hour each result became known (loaders/results_told.py)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
@@ -121,7 +123,7 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  sold_now(have, day), company.read(version.held(company.FILE)), results_told.read(day))
+                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day))
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -274,7 +276,7 @@ def place(g: Ground, s: str) -> dict:
     out["per"] = [[m, None if pd.isna(t[f"{m}M Return"]) else shown(t[f"{m}M Return"] * 100), shown(ix(m)), shown(same[f"{m}M Return"].median() * 100),
                    None if pd.isna(t[f"{m}M Return"]) else int((r[f"{m}M Return"] > t[f"{m}M Return"]).sum()) + 1, num(t[f"{m}M Sharpe"], 2), num(t[f"Max DD {m}M"]), num(r[f"Max DD {m}M"].median())] for m in MONTHS]
     ok = same["Above 50 EMA"].astype(bool) & same["Near 52W High"].astype(bool)
-    out["sec"] = [g.sector[s], len(same), int((same["Rank"] < t["Rank"]).sum()) + 1, int(ok.sum())]
+    out["sec"] = [g.sector[s], len(same), int((same["Rank"] < t["Rank"]).sum()) + 1, int(ok.sum())] if names.sector_or_none(g.sector[s]) else [None] * 4
     out["fails"] = [w for w, c in (("high", t["Near 52W High"]), ("average", t["Above 50 EMA"])) if not bool(c)]
     out["value"], out["size"] = num(t["Market Cap (Cr)"], 0), shares.size_of(t.get("Indices"))
     return out
@@ -375,13 +377,14 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     q["core"] = q["net_profit"] if lender else profits.without_other_income(q)
     usual, out = q["other_income"].median(), []
     year = q["net_profit"].rolling(4, min_periods=4).sum()
+    over = price_to_profit.spread_over(s, g.inputs, q["quarter_end"].tolist(), q["net_profit"].tolist(), (q["eps"] / factor).tolist())
     for i, r in enumerate(q.itertuples()):
         near = [v for v in year.iloc[i:i + 4] if v == v]            # the years this quarter is a part of
         odd = not lender and bool(near) and min(near) > 0 and r.net_profit > .5 * min(near) and (r.other_income - usual) > .25 * min(near)
         eps = None if r.eps != r.eps else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
         x = r.core
-        share = None if eps is None or not r.net_profit else eps * x / r.net_profit
+        share = price_to_profit.business_a_share(eps, r.net_profit, x, over[i])
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0,
                     "asfiled": bool(lender or not _comparable(r.tax_pct) or r.other_income != r.other_income), "eps": num(eps, 2), "ex": num(share, 5), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3),
                     "mx": None if lender or not sales else shown(x / sales * 100, 3), "op": None if lender else shown(r.operating_profit, 2), "pbt": shown(r.pbt, 2)})
@@ -435,7 +438,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
     left = [d for d, k in _parted(g, s) if k < price_to_profit.SPLIT]
     if left:
         tail = tail[tail["period_end"] > left[-1] - pd.DateOffset(months=12)]
-    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income)
+    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income, partial(price_to_profit.spread_over, s, g.inputs))
     if end.month != 3 and own:
         q_end = about.get("end")
         y = own + [r for r in y if r["e"] == "TTM" and q_end is not None and q_end > end]
@@ -451,7 +454,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
 
 
 LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
-FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+FEWER = share_counts.FEWER              # a year with fewer shares than this part of today's is of a company before it had its owners
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
@@ -467,6 +470,8 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    if min(out) < held[-1][1] / FEWER:                  # of a company before it had the shares its owners hold: no number of theirs
+        return None
     for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
         leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
         if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
@@ -549,10 +554,12 @@ def compare(g: Ground, s: str, p: pd.Series, q: list[dict], now: float | None, l
     return {"why": why[0]}
 
 
-def times_by_day(g: Ground, p: pd.Series, q: list[dict], now: float) -> list[list]:
-    """[day, the price in times of the last four quarters' profit a share]. A quarter counts from the last lawful day of filing (price_to_profit._due): we do
-    not have the day each was filed."""
-    day, due = g.all.day, [price_to_profit._due(pd.Timestamp(r["e"])) for r in q]
+def times_by_day(g: Ground, p: pd.Series, q: list[dict], now: float, codes: set[str] = frozenset()) -> list[list]:
+    """[day, the price in times of the last four quarters' profit a share]. A quarter counts from the session that answered its results, or, where we do not
+    have that hour, from the last lawful day of filing (price_to_profit._due): counted from there alone, the line jumped on its last day, which takes the newest."""
+    day, t = g.all.day, g.told[g.told["symbol"].isin(codes)]
+    known = dict(zip(t["quarter"], results_told.answered(t["told"], p.index)))
+    due = [min(d for d in (price_to_profit._due(end), known.get(end)) if d == d and d is not None) for end in (pd.Timestamp(r["e"]) for r in q)]
     out = []
     for d in p.index[p.index > day - pd.DateOffset(months=14)]:
         w = [r for r, at in zip(q, due) if at <= d][-4:]
@@ -622,15 +629,30 @@ def sells_below(p: pd.Series, e2: pd.Series, e5: pd.Series) -> pd.Series:
     return high.where(~(low > high), low)
 
 
-def meetings(g: Ground, s: str, end: pd.Timestamp | None) -> tuple[str | None, str | None]:
-    """(the day of the board meeting that passed the last results, the day announced for the next ones)."""
+def meetings(g: Ground, codes: set[str], end: pd.Timestamp | None) -> tuple[str | None, str | None]:
+    """(the day the results of the quarter that ended on `end` were told, the day announced for the next ones). The first is the exchange's own hour for that
+    quarter; without it the board meeting of the calendar, and only one before the next quarter's end: a later one passed later results."""
     from src.engine import results_calendar
-    cal = results_calendar.load()
-    if cal is None or end is None:
+    if end is None:
         return None, None
-    c = cal[(cal["symbol"] == s) & (cal["results"].astype(int) == 1)]["date"]
-    was, nxt = c[(c <= g.all.day) & (c > end)], c[c > g.all.day]
-    return iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
+    t = g.told[g.told["symbol"].isin(codes) & (g.told["quarter"] == end)]["told"]
+    cal = results_calendar.load()
+    c = cal[cal["symbol"].isin(codes) & (cal["results"].astype(int) == 1)]["date"] if cal is not None else pd.Series(dtype="datetime64[ns]")
+    was, nxt = c[(c <= g.all.day) & (c > end) & (c <= end + pd.offsets.QuarterEnd(1))], c[c > g.all.day]
+    return iso(t.min()) if len(t) else iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
+
+
+def told_since(g: Ground, codes: set[str], end: pd.Timestamp | None) -> list | None:
+    """[the last quarter the company reported, the day it did] where that is a later one than the last quarter we hold (`end`): FACT told three since."""
+    t = g.told[g.told["symbol"].isin(codes) & (g.told["quarter"] > end)] if end is not None else g.told.iloc[:0]
+    return None if t.empty else [iso(t["quarter"].max()), iso(t.loc[t["quarter"] == t["quarter"].max(), "told"].min())]
+
+
+def too_young(g: Ground, s: str) -> list | None:
+    """[the list, its closes so far, the day of the close that gives it a place] of a member of one of our lists without enough closes for a place."""
+    k = next((k for k, y in g.have.items() if s in y.prices.columns), None)
+    found = [w for w in screener.wait({k: g.have[k]}, g.of, g.px[[s]]) if w[0] == s] if k and s not in g.of else []
+    return [SHORT[k], *found[0][1:]] if found else None
 
 
 def told_of(g: Ground, s: str, p: pd.Series) -> list[list]:
@@ -690,7 +712,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     p = closes_of(g, s)
     w["was"] = renamed(g, w["code"], s)
     pr = price(g, s, p) if len(p) else None
-    sec = g.sector.get(s) or names.sector(fetch_sector_map().get(s))
+    sec = names.sector_or_none(g.sector.get(s) or fetch_sector_map().get(s))
     ranked = w["kind"] == "ranked"
     first = sh.nse["first"].get(s) if s in sh.nse.index else None
     whole = bool(len(p)) and first is not None and pd.notna(first) and abs((p.index[0] - first).days) <= 12
@@ -739,11 +761,16 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         for r in d["q"]:
             r["a"] = hours.get(r["e"][:7], "")[:10] or None
         if now is not None and not any(r.get("odd") or (r["asfiled"] and not about["lender"]) for r in q[-9:]) and paid_.get("why") != "owners" and paid_.get("t"):
-            d["times"] = times_by_day(g, p, q, now)
+            d["times"] = times_by_day(g, p, q, now, {s, w["code"]})
     if ranked:
         _placed(g, s, at, d)
     day_end = pd.Timestamp(q[-1]["e"]) if q else None
-    rep, nxt = meetings(g, w["code"], day_end)
+    rep, nxt = meetings(g, {s, w["code"]}, day_end)
+    later = told_since(g, {s, w["code"]}, day_end)
+    due = price_to_profit._due((pd.Timestamp(later[0]) if later else day_end) + pd.offsets.QuarterEnd(1)) if q else None
+    if due is not None and first is not None and pd.notna(first) and first > due:
+        due = None                      # that day passed before it was listed
+    young = None if ranked or w["kind"] == "gone" else too_young(g, s)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:
         _at_check(ty[next(n for n, v in SHORT.items() if v == x["k"])], s, x, fill is not None)
@@ -768,12 +795,13 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
-        company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
-        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
+        company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=due, later=later,
+        traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
-        notes=notes_of(g, s, w, p, whole) if len(p) else [],
+        notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else
-               {"gone": "no longer listed"}.get(w["kind"], "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
+               {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
     words, rules = stock_words.words(f)
     third = g.studies.get("twice") if at["lists"] and at["lists"][0]["k"] == "tm" else None
     lists = {x["k"]: [x["pass"], x["of"]] for x in at["lists"]}
@@ -875,7 +903,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 # ── kept for the day ──────────────────────────────────────────────────────────
 
 FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_calendar_meta.json", "nse_indices_history.parquet",
-                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE)))
+                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE, owner_kinds.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()

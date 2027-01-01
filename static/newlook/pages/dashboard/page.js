@@ -575,19 +575,19 @@ function lift(k,L){
     cap:sc?'blue: the 750 larger companies, by NSE\u2019s size indices.':'orange: the list. Blue: the market, by NSE\u2019s size indices. Where the list holds one share, that share is named: one share is not a size group.',
     table:{head:['Company size','Market\u2019s money','Its index','List\u2019s money','List\u2019s own shares','Shares held'],rows:R.map(r=>[name(r),un(r.m),sg(r.i),r.now==null?NA:un(r.now),r.own==null?NA:sg(r.own),r.c==null?NA:String(r.c)])},
     draw(w,g){const sm=w<560,W=w-2*g,nw=sm?0:Math.min(190,W*.24),gap=sm?14:44,aw=(W-nw-gap)*(sm?.44:.48),a0=g+nw,b0=a0+aw+gap,b1=w-g,bh=sm?13:16,bg=3,twin=sc?1:2,rh=(sm?24:0)+twin*bh+(twin-1)*bg+(sm?15:22),t=sm?28:32,M=Math.max(...R.map(r=>Math.max(r.m||0,r.now||0))),xm=q=>q/M*(aw-(sm?40:50));
-      const lo=Math.min(0,...R.map(r=>Math.min(r.i??0,r.one?0:r.own??0))),hi=Math.max(...R.map(r=>Math.max(r.i??0,r.one?0:r.own??0))),pl=lo<0?(sm?46:52):0,u=(b1-b0-pl-(sm?50:58))/((hi-lo)||1)/* no index has its close */,z=b0+pl-lo*u,fs=`style="font-size:var(${sm?'--pic-word':'--pic-name'})"`;let s='';
+      const lo=Math.min(0,...R.map(r=>Math.min(r.i??0,r.one?0:r.own??0))),hi=Math.max(...R.map(r=>Math.max(r.i??0,r.one?0:r.own??0))),pl=lo<0?(sm?46:52):0,u=(b1-b0-pl-(sm?50:66))/((hi-lo)||1)/* no index has its close */,z=b0+pl-lo*u,fs=`style="font-size:var(${sm?'--pic-word':'--pic-name'})"`;let s='';
       s+=T(a0,14,'of the money')+T(b0,14,'move since '+day(Z.since));
       R.forEach((r,i)=>{const y0=t+i*rh,y=y0+(sm?22:0);
         s+=H(sm?0:g,sm?w:w-g,y0-(sm?6:9))+T(g,sm?y0+13:y+(twin*bh+(twin-1)*bg)/2+(r.c==null?5:-3),name(r),'n','start','style="font-size:var(--pic-fig);font-weight:var(--w-name)"');
         if(r.c!=null)s+=sm?T(w-g,y0+13,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num','end'):T(g,y+(twin*bh+(twin-1)*bg)/2+15,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num');
-        const pair=(j,m,mvv,c,ct,single,whole)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:var(${sm?'--pic-word':'--pic-name'});font-weight:var(--w-strong);fill:${ct}"`;
+        const pair=(j,m,mvv,c,ct,single)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:var(${sm?'--pic-word':'--pic-name'});font-weight:var(--w-strong);fill:${ct}"`;
           if(m)s+=`<rect x="${a0.toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,xm(m)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`;
-          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':whole!=null?whole+'%':m?un(m,0):'0%','num','start',tx);
+          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':m?un(m):'0%','num','start',tx);
           if(single)s+=T(b0,B,`${single.n} ${sg(mvv)}${single.held?(sm?', ':' ')+single.held:''}`,'num','start',tx);
           else if(mvv!=null){const X=mvv*u;s+=`<rect x="${(X<0?z+X:z).toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,Math.abs(X)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`+T(X<0?z+X-6:z+X+6,B,sg(mvv),'num',X<0?'end':'start',tx)}
           if(!single)s+=VL(z,Y-1.5,Y+bh+1.5,'stroke:var(--ink);stroke-width:1.25')};
         let j=0;if(!sc)pair(j++,r.now,r.own,'var(--yours)','var(--yours-t)',r.own==null?null:one(r));
-        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)',null,r.p)});
+        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)',null)});
       return{h:t+R.length*rh-(sm?6:10),svg:s}}});
 }
 function ways(v,L){
@@ -702,7 +702,7 @@ function marketFall(k,L,left,mine_){
         L3.forEach((t,q)=>s+=T(g,sm?y3+q*20:y3+(q?.31*10*kk+fz*.82:.24*10*kk),t,'v','start',`style="font-size:${sm?'var(--pic-fig)':q?fz.toFixed(1)+'px':'var(--picx-20)'};${q&&!sm?'font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.01em;':''}paint-order:stroke;stroke:var(--z4);stroke-width:7px;stroke-linejoin:round"`))}
       if(Lv.length>1){const vx=xs(G.from),ly=sm?-25:-27;s+=VL(vx,0,y(ly),`stroke:var(--ink);stroke-width:1.5`)+(sm?T(w-5,y(ly)+16,'live','v','end','style="font-size:var(--pic-name)"'):T(w,y(ly)+20,'Live record,','v','end','style="font-size:var(--pic-name)"')+T(w,y(ly)+38,'from '+day(G.from),'','end'))}
       s+='</g><g class="cur"></g>';
-      return{h,svg:s,x,top:0,bot:h-b,cur:i=>`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${h-b}" style="stroke:var(--ink);stroke-width:1;mix-blend-mode:difference"/>`+[[Z[i][1],'var(--yours)'],[Z[i][2],'var(--mkt)']].filter(q=>q[0]!=null).map(q=>`<rect x="${(x(i)-3).toFixed(1)}" y="${(y(q[0])-8).toFixed(1)}" width="6" height="16" rx="2" style="fill:${q[1]};stroke:var(--rim);stroke-width:2;paint-order:stroke"/>`).join('')}}})}
+      return{h,svg:s,x,top:0,bot:h-b,lies:[['deep',y(-4),h]],cur:i=>`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${h-b}" style="stroke:var(--ink);stroke-width:1;mix-blend-mode:difference"/>`+[[Z[i][1],'var(--yours)'],[Z[i][2],'var(--mkt)']].filter(q=>q[0]!=null).map(q=>`<rect x="${(x(i)-3).toFixed(1)}" y="${(y(q[0])-8).toFixed(1)}" width="6" height="16" rx="2" style="fill:${q[1]};stroke:var(--rim);stroke-width:2;paint-order:stroke"/>`).join('')}}})}
 }
 /* the rule's own way, a week at a time, to the day its list went live; from there the live record. The market is a thin line */
 function ruleFall(k,L,left){
@@ -727,7 +727,7 @@ function ruleFall(k,L,left){
       L3.forEach((t,q)=>s+=T(g,sm?y(-30)+22+q*20:y(-30)+(q?.31*10*kk+fz*.82:.24*10*kk),t,'v','start',`style="font-size:${sm?'var(--pic-fig)':q?fz.toFixed(1)+'px':'var(--picx-20)'};${q&&!sm?'font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.01em;':''}paint-order:stroke;stroke:var(--z4);stroke-width:7px;stroke-linejoin:round"`));
       if(n-nr>1){const vx=xs(G.from),vy=sm?-25:-19;s+=VL(vx,0,y(vy),`stroke:var(--ink);stroke-width:1.5`)+(sm?T(w-5,y(vy)+16,'live','v','end','style="font-size:var(--pic-name)"'):T(w,y(vy)+20,'Live record,','v','end','style="font-size:var(--pic-name)"')+T(w,y(vy)+38,'from '+day(G.from),'','end'))}
       s+=`<text x="${xs('2025-09-19').toFixed(1)}" y="${y(sm?-15.5:-13.2).toFixed(1)}" text-anchor="middle" style="fill:var(--page-ink);font-size:var(${sm?'--pic-word':'--pic-fig'});font-weight:var(--w-name)">${sm?'the rule':'The rule, worked out'}</text><text x="${xs(sm?'2025-07-01':'2025-08-01').toFixed(1)}" y="${y(sm?-1.9:-1.6).toFixed(1)}" text-anchor="middle" style="fill:var(--page-mkt);font-size:var(${sm?'--pic-word':'--pic-name'});font-weight:var(--w-name)">The market</text></g><g class="cur"></g>`;
-      return{h,svg:s,x,top:0,bot:h-b,cur:i=>`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${h-b}" style="stroke:var(--ink);stroke-width:1;mix-blend-mode:difference"/>`+[[Z[i][1]??Z[i][2],'var(--yours)'],[Z[i][3],'var(--mkt)']].filter(q=>q[0]!=null).map(q=>`<rect x="${(x(i)-3).toFixed(1)}" y="${(y(q[0])-8).toFixed(1)}" width="6" height="16" rx="2" style="fill:${q[1]};stroke:var(--rim);stroke-width:2;paint-order:stroke"/>`).join('')}}});
+      return{h,svg:s,x,top:0,bot:h-b,lies:[['deep',y(-4),h]],cur:i=>`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${h-b}" style="stroke:var(--ink);stroke-width:1;mix-blend-mode:difference"/>`+[[Z[i][1]??Z[i][2],'var(--yours)'],[Z[i][3],'var(--mkt)']].filter(q=>q[0]!=null).map(q=>`<rect x="${(x(i)-3).toFixed(1)}" y="${(y(q[0])-8).toFixed(1)}" width="6" height="16" rx="2" style="fill:${q[1]};stroke:var(--rim);stroke-width:2;paint-order:stroke"/>`).join('')}}});
 }
 function fall(v,k,L){
   const tm=k==='total_market',R=D.rule,G=D.deep,P=R.fell_pct,rs=n=>'\u20B9'+n.toLocaleString('en-IN'),left=P==null?null:Math.round(100-P)*1000,mine_=tm?'The list, live':'Total Market list, live';

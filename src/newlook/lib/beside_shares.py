@@ -31,10 +31,12 @@ def change(s: pd.Series, start, end) -> float | None:
 
 
 def by_first_year(series: dict[str, pd.Series], day: pd.Timestamp) -> list[list]:
-    """[first year, lakh paid in, what it became in each series in lakh]: one lakh at the first close of each year from then on."""
+    """[first year, lakh paid in, what it became in each series in lakh]: one lakh at the first close of each year from then on. A series whose first
+    close of this year has not come gets this year's lakh at its last one: paid in, and worth a lakh."""
     worth = {}
     for name, s in series.items():
         first = s[f"{SINCE}-01-01":].groupby(s[f"{SINCE}-01-01":].index.year).first()
+        first.loc[day.year] = first.get(day.year, s[:day].iloc[-1])
         worth[name] = (s[:day].iloc[-1] / first)[::-1].cumsum()[::-1]
     return [[int(y), day.year - int(y) + 1, *(number(w[y]) for w in worth.values())] for y in next(iter(worth.values())).index if all(y in w.index for w in worth.values())]
 

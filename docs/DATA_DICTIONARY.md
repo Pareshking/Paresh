@@ -72,6 +72,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
+| `data/reference/nse/owner_kinds.csv` | 332 | ticker, kind, name, through, part, all, day, filed, why | `day` 2022-03-31 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
 | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
 | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
 | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
@@ -105,6 +106,12 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/track_record_combined.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_nano.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_shadow.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/closes_beside.csv` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+| `data/highest_close.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+| `data/index_funds.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+| `data/results_days.csv` | not yet written |  |  | results_calendar, first in its run after S389 is merged |
+| `data/rule_on_past_prices.json` | not yet written |  |  | backtest_reference, first in its run after S389 is merged |
+| `data/strong_by_size.csv` | not yet written |  |  | momentum_health, first in its run after S389 is merged |
 | `data/track_record_shadow_best_mix.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
 | `data/track_record_shadow_breadth_long.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
 | `data/track_record_shadow_high90.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |

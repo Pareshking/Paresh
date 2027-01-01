@@ -1,0 +1,12 @@
+2852870b S404: the words for a share without quarters stand where no other branch writes
+50366fa3 S404: a file the night did not bring costs its own part of the pages; three names and a few small words
+b27dd796 WIP: a missing nightly file costs its own part; short names; times under 1.5
+b309bcec S404: the stock page says what is true of a share on a list without quarters, without a sector, or whose newest results we lack
+bd8c7625 S404: the shares a company came to the exchange with count from its first day, not from the evening they were first seen
+c53ed10e S404: a split that two of the exchange's lists date a day apart counts once (AJMERA)
+458895f7 S404: a share's profit of the business keeps its sign where the profit is near nought
+ddb9c349 WIP: group 5, a share's profit of the business by the number of shares
+6070bf39 Join account A's branch at b1b025af (S388, S400)
+b1b025af S400: the kind of owner for 332 companies joins the new pages
+712bed5b Merge commit '56060282' into claude/amazing-hopper-kwcpmz
+ce61070e S356 and S378 done, S401: what is left of the look at every page

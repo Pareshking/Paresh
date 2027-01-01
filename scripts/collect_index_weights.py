@@ -6,7 +6,8 @@
 One sheet of two pages (PDF) an index, put anew at each month's end at the same address; nothing older is kept there, so each month is written down.
 Rides in nse_reference_sync.yml, which has pdftotext and commits data/reference/nse/. About 90 lines a month.
 
-Read by: src/loaders/index_weights.py (Indices: how much of ₹100 lies in finance and in the ten largest; Sectors: a check of its own weights).
+Read by: src/loaders/index_weights.py (Indices: how much of ₹100 lies in finance and in the ten largest; Market, Dashboard, Portfolio: how
+much of the market is the Nifty 50 and the 250 micro companies; Sectors: a check of its own weights).
 """
 from __future__ import annotations
 

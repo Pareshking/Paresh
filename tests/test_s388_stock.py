@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.loaders import nse_long
+from src.loaders import nse_long, results_told
 from src.newlook.figures import stock
 from src.newlook.lib import price_to_profit, stock_words
 
@@ -25,7 +25,7 @@ def ground():
     shares = NS(new_code={"OLDB": "NEWB"}, old_codes={"AAAOLD": "AAA"}, others={"SIDE": "Side Ltd"}, gone=lambda last: [["LEFT", "Left Ltd"]])
     beside = pd.DataFrame({"SIDE": [5.0, 6.0]}, index=DAYS[-2:])
     all_ = NS(day=DAYS[-1], index=pd.Series(1000.0, index=DAYS), shares=shares, beside=beside, printed=pd.DataFrame(), names={"two": [{"typed": "TWIN", "into": ["AAA", "SIDE"]}]})
-    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}})
+    return NS(all=all_, px=px, lines=stock.Later(lambda k: px.drop(columns="OLDB")), order={"tm": {"AAA": [], "OLDB": []}}, rupees=px * 0 + 7.0, of={"AAA": {}, "OLDB": {}}, told=results_told.NONE)
 
 
 def test_which_share_an_address_means(ground):
@@ -102,7 +102,7 @@ def share(**k):
     """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
     lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "known": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
     q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
-    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "rd": [], "ordinary": [1.3, -.45, 15], "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
+    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "y": [], "rd": [], "ordinary": [1.3, -.45, 15], "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
          "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
     price = {"close": 2230.0, "last": "2026-12-30", "from": "2024-12-18", "first": "2026-12-24", "top": [2250.6, "2026-12-24"], "hi": [2250.6, "2026-12-24"], "ordinary": 1.3, "move": -.45, "larger": 15, "sessions": 502}
     earn = {"lender": False, "times": 126.1, "timesx": 132.0, "times_kind": None, "times_wo": None, "times_why": None, "loss_without_other": False}
@@ -110,7 +110,7 @@ def share(**k):
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stuck=None, stands=None,
            first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], sold=[], unread=[], ahead=[],
-           company=None, trade=None, state=False, stored=False, many=None, parted=[], hours=False)
+           young=None, company=None, trade=None, state=False, stored=False, many=None, parted=[], hours=False, later=None, traded=20)
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -289,6 +289,11 @@ def test_the_months_of_trading_the_times_and_the_line_that_sells(ground, monkeyp
     q = [{"e": e, "ex": x} for e, x in (("2025-06-30", 1.0), ("2025-09-30", 1.0), ("2025-12-31", 1.0), ("2026-03-31", 1.0), ("2026-06-30", 2.0), ("2026-09-30", 1.0))]
     t = stock.times_by_day(ground, p, q, 19.5)
     assert [d for d, _ in t] == sorted(d for d, _ in t) and t[-1] == ["2026-12-30", pytest.approx(19.5, abs=1e-4)] and dict(t)["2026-08-13"] == 25.0 and dict(t)["2026-08-17"] == 20.0          # a quarter counts from the last lawful day of filing
+    ground.told = pd.DataFrame({"symbol": ["AAA"], "quarter": [pd.Timestamp("2026-09-30")], "told": [pd.Timestamp("2026-10-19 18:10")]})
+    q[-1]["ex"] = 2.0
+    t = dict(stock.times_by_day(ground, p, q, 100 / 6, {"AAA", "NEWA"}))
+    assert t["2026-10-19"] == 20.0 and t["2026-10-20"] == t["2026-12-30"] == pytest.approx(100 / 6, abs=1e-3)       # or from the session that answered it: no jump on the last day
+    ground.told = results_told.NONE
     own = pd.Series(np.linspace(100, 200, 400), index=DAYS)
     e2, e5 = own.ewm(span=200, min_periods=160).mean(), own.ewm(span=50, min_periods=30).mean()
     line = stock.sells_below(own, e2, e5)
@@ -322,3 +327,37 @@ def test_four_shares_have_a_name_a_reader_knows():
     from src.newlook.lib import names
     full = {"PINELABS": "Pine Labs", "ANUP": "The Anup Engineering", "ARCIL": "Asset Reconstruction Company (India)", "GRAUWEIL": "Grauer & Weil (India)"}
     assert list(names.shorts(full).values()) == ["Pine Labs", "Anup Eng.", "Arcil", "Grauer & Weil"]
+
+
+# four faults a second reader found on 1 January 2027 (issue #914)
+
+def test_a_quarter_has_the_day_of_its_own_results(ground, monkeypatch):
+    """Jai Balaji's newest quarter in the file was September 2025: the page gave it the day of the results of September 2026. From 12 January TCS's
+    September quarter would have had the day of its December results."""
+    from src.engine import results_calendar
+    day = pd.Timestamp("2027-01-14")
+    cal = pd.DataFrame({"symbol": ["A", "A", "A", "B", "B"], "results": [1, 1, 1, 1, 0], "date": pd.to_datetime(["2026-11-05", "2027-01-12", "2027-02-05", "2026-10-20", "2026-10-10"])})
+    monkeypatch.setattr(results_calendar, "load", lambda: cal)
+    g = NS(all=NS(day=day), told=pd.DataFrame({"symbol": ["OLDB"], "quarter": [pd.Timestamp("2026-09-30")], "told": [pd.Timestamp("2026-10-19 18:10")]}))
+    ends = [pd.Timestamp(x) for x in ("2025-09-30", "2026-09-30", "2026-12-31")]
+    assert [stock.meetings(g, {"A"}, e) for e in ends] == [(None, "2027-02-05"), ("2026-11-05", "2027-02-05"), ("2027-01-12", "2027-02-05")]
+    assert stock.meetings(g, {"B"}, ends[1]) == ("2026-10-20", None) and stock.meetings(g, {"B", "OLDB"}, ends[1]) == ("2026-10-19", None) and stock.meetings(g, {"B"}, None) == (None, None)
+    monkeypatch.setattr(results_calendar, "load", lambda: None)
+    assert stock.meetings(g, {"OLDB"}, ends[1]) == ("2026-10-19", None)             # without the calendar the exchange's own hour still stands
+
+
+def test_a_member_too_young_for_a_place_is_on_its_list(ground):
+    px = ground.px.assign(YOUNG=ground.px["AAA"].where(ground.px.index > DAYS[-43]), EMPTY=np.nan)
+    g = NS(have={"total_market": NS(prices=px[["AAA"]]), "smaller_companies": NS(prices=px)}, of=ground.of, px=px, all=ground.all)
+    k, n, on = stock.too_young(g, "YOUNG")
+    assert (k, n) == ("small", 42) and pd.Timestamp(on) > DAYS[-1] and stock.too_young(g, "EMPTY") == ["small", 0, None] and stock.too_young(g, "AAA") is None and stock.too_young(g, "SIDE") is None
+    w, r = said(lists=[], on=False, young=["small", 42, "2027-01-29"])
+    every = " ".join(str(w[x]) for x in ("rule", "norules", "h5", "s5", "notranked"))
+    assert r is None and "one of the smaller companies, but has 42 closes; a place needs 63, on 29 January 2027" in w["s5"] and "none of" not in every and w["madehead"] == "Not ranked yet."
+    assert "has 1 close;" in said(lists=[], on=False, young=["n1000", 1, None])[0]["s5"] and "no price of it yet" in said(lists=[], on=False, young=["tm", 0, None])[0]["s5"]
+
+
+def test_the_page_draws_a_share_without_an_ordinary_day_or_a_profit_a_share():
+    """28 stock pages did not draw at all: fewer than 60 sessions and one result told, or no quarter with a profit a share."""
+    js = (ROOT / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8")
+    assert "mv.length?+mv[mv.length>>1].toFixed(1):null" in js and "o==null?'':rc(" in js and "if(!N){$('#c-quarters')" in js

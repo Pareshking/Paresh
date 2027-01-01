@@ -123,6 +123,7 @@ _TABLES = "screener_earnings; the first filling by pull request, from the pages 
 _STUDY = "by hand (`scripts/build_results_day_study.py`, S389)"
 TOLD = {"data/reference/screener_companies.csv": _TABLES, "data/reference/screener_companies_read.json": _TABLES,
         "data/reference/nse/results_filed.parquet": "read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389)",
+        "data/reference/nse/owner_kinds.csv": "nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027",
         "data/results_day_study.json": _STUDY,
         "data/results_told.csv": "results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027"}
 
@@ -228,6 +229,10 @@ def due_files() -> dict[str, str]:
                     f"(its first month, {shadow.inception.strftime('%b %Y')})")
     for name in ("screener_companies.csv", "screener_companies_read.json"):
         out[f"data/reference/{name}"] = "screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027"
+    # the nightly files of the new pages (S389): each is written the first time its job runs after the merge
+    for name, job in (("results_days.csv", "results_calendar"), ("closes_beside.csv", "nse_long_prices"), ("highest_close.json", "nse_long_prices"),
+                      ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
+        out[f"data/{name}"] = f"{job}, first in its run after S389 is merged"
     return out
 
 

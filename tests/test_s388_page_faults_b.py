@@ -78,7 +78,7 @@ def test_a_list_of_one_or_two_shares_has_its_steps():
         f";steps({{M:'December',Mo:'December'}},'total_market',L);const out=[T_.stepHead,T_.stepOne{PLAIN},PIC.rest.h,(PIC.svg.match(/<text>[A-E][a-z]{{2}} /g)||[]).map(t=>t.slice(6,-1))];"
     one, two, three, five = said(piece, [_steps(1.07), _steps(1.07, 0.68), _steps(1.07, 0.68, 0.2), _steps(1.07, 0.68, 0.2, -0.1, -0.4)], PICTURE.replace("D={ages:{}}", "D={asked:{}}") + "const WAY=null,LATER='Not here yet: ';")
     assert one == ["One share added more than the month\u2019s whole gain.", "AAA added 1.1 points; the list gained 1.0.", "December, in one share", ["Aaa"]]
-    assert two[1:] == ["AAA and BBB added 1.8 points; the list gained 1.6." if "more" in two[0] else two[1], "December, in two shares", ["Aaa", "Bbb"]]
+    assert two == ["Two shares added more than the month\u2019s whole gain.", "AAA and BBB added 1.8 points; the list gained 1.6.", "December, in two shares", ["Aaa", "Bbb"]]
     assert three[2:] == ["December, in three shares", ["Aaa", "Bbb", "Ccc"]]                                     # each name once
     assert sorted(five[3]) == ["Aaa", "Bbb", "Ccc", "Ddd", "Eee"]
 
