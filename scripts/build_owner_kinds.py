@@ -43,7 +43,7 @@ LINES = {"NameOfTheCompany", "WhetherTheListedEntityIsPublicSectorUndertaking", 
          "CategoryOfOtherForeignShareholders", "NameOfSignificantBeneficialOwners", "NameOfRegisteredOwner", "NationalityOfSignificantBeneficialOwners"}
 # the promoters' tables of the file -> what stands in them
 TABLES = {"IndividualsOrHUF": "person", "NonResidentIndividualsOrForeignIndividuals": "person", "CentralGovernmentOrStateGovernments": "state", "OthersIndianShareholders": "indian", "IndianFinancialInstitutionsOrBanks": "indian",
-          "OtherForeignShareholders": "foreign", "ForeignPortfolioInvestor": "foreign"}
+          "ForeignInstitutions": "foreign", "OtherForeignShareholders": "foreign", "ForeignPortfolioInvestor": "foreign"}
 LEGAL = re.compile(r"\b(private|pvt|limited|ltd|llp|inc|incorporated|corp|plc|p|l|the|company|co|and)\b")
 BUSINESS = re.compile(r"\b(limited|ltd|corporation|corpn|company|co|industries|bank|tidco|nigam)\b", re.I)
 COMPANY = re.compile(r"\b(limited|ltd|pvt|private|llp|inc|plc|corporation|corp|gmbh|ag|bv|nv|sa|trust|holdings?|company|investments?|partners|fund|lp|llc|government|president)\b", re.I)
@@ -67,23 +67,24 @@ def read(lines: list[tuple]) -> dict:
     table: dict[str, dict[str, str]] = {}
     for line, _, _, part, value in lines:
         table.setdefault(part, {}).setdefault(line, value)
+    hundred = 1 if _part(table.get("ShareholdingPatternMember", {})) > 150 else 100          # all shares are 1, in a few files 100
     head, who, behind = table.get("", {}), [], []
     for part, of in table.items():
         name = (of.get("NameOfTheShareholder") or "").strip()
         where = TABLES.get(re.sub(r"_?Context\d+$", "", part))
         if name and where:
             kind = of.get("CategoryOfOtherIndianShareholders") or of.get("CategoryOfOtherForeignShareholders") or ""
-            who.append({"name": " ".join(name.split()), "where": where, "kind": kind, "part": _part(of)})
+            who.append({"name": " ".join(name.split()), "where": where, "kind": kind, "part": _part(of, hundred)})
         elif part.startswith("DetailsOfSBO") and of.get("NameOfSignificantBeneficialOwners"):
             behind.append({"person": of["NameOfSignificantBeneficialOwners"], "owner": of.get("NameOfRegisteredOwner", ""), "indian": of.get("NationalityOfSignificantBeneficialOwners", "") == "India"})
-    return {"company": head.get("NameOfTheCompany", ""), "public_sector": head.get("WhetherTheListedEntityIsPublicSectorUndertaking") == "true", "all": _part(table.get("ShareholdingOfPromoterAndPromoterGroupMember", {})),
+    return {"company": head.get("NameOfTheCompany", ""), "public_sector": head.get("WhetherTheListedEntityIsPublicSectorUndertaking") == "true", "all": _part(table.get("ShareholdingOfPromoterAndPromoterGroupMember", {}), hundred),
             "who": sorted(who, key=lambda x: -x["part"]), "behind": behind}
 
 
-def _part(of: dict) -> float:
-    """% of all shares; the file has a fraction."""
+def _part(of: dict, hundred: int = 100) -> float:
+    """% of all shares."""
     try:
-        return round(100 * float(of.get("ShareholdingAsAPercentageOfTotalNumberOfShares") or 0), 4)
+        return round(hundred * float(of.get("ShareholdingAsAPercentageOfTotalNumberOfShares") or 0), 4)
     except ValueError:
         return 0.0
 
@@ -140,7 +141,7 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
                           "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
     if people:
         persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
-        kind, bears = family(persons, own, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", x["name"], re.I)) > of["people"] / 2)
+        kind, bears = family(persons, own, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", " ".join([x["name"], *x["behind"]]), re.I)) > of["people"] / 2)
         words = {w for n, _ in persons for w in re.findall(r"[a-z]{4,}", n.lower())} - COMMON
         # companies filed beside people are theirs where they are not listed, or bear their name; of one abroad nothing says so
         beside = [x for x in companies if (x["where"] == "indian" and plain(x["name"]) not in listed) or _first(x["name"]) in words] if stand else []
@@ -157,17 +158,17 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
 
 def _sorted(f: dict, listed: dict[str, str]) -> tuple[list[dict], ...]:
     """The promoters as (people, companies, state, trusts), the largest first. A company or a trust the file names people behind stands with the people,
-    `behind` has their names: people from India, or who are promoters too; somebody abroad heads a parent company abroad. A listed company stands as itself."""
+    `behind` has their names: of a company of India anybody, of one abroad people from India or who are promoters too; else he heads a parent company abroad. A listed company stands as itself."""
     behind: dict[str, list[dict]] = {}
     for b in f["behind"]:
-        if not COMPANY.search(b["person"]):
-            behind.setdefault(plain(b["owner"]), []).append(b)
+        if not COMPANY.search(b["person"]) or PEOPLE.search(b["person"]):
+            behind.setdefault(_key(b["owner"]), []).append(b)
     names = {plain(x["name"]) for x in f["who"] if x["where"] == "person"}
     people, companies, state, trusts = [], [], [], []
     for x in f["who"]:
-        n = plain(x["name"])
-        some = behind.get(n) or next((v for k, v in behind.items() if len(k) > 8 and (k in n or n in k)), [])
-        mine = sorted({" ".join(b["person"].split()) for b in some if b["indian"] or plain(b["person"]) in names})
+        n, key = plain(x["name"]), _key(x["name"])
+        some = behind.get(key) or next((v for k, v in behind.items() if min(len(k), len(key)) > 7 and (k in key or key in k)), [])
+        mine = sorted({" ".join(b["person"].split()) for b in some if b["indian"] or x["where"] == "indian" or any(p in plain(b["person"]) for p in names)})
         if x["where"] == "state" or re.search(r"president of india|governor of|^government of|^govt", x["name"], re.I):
             here = state
         elif x["where"] == "person" or "Director" in x["kind"]:
@@ -182,6 +183,11 @@ def _sorted(f: dict, listed: dict[str, str]) -> tuple[list[dict], ...]:
     return people, companies, state, trusts
 
 
+def _key(name: str) -> str:
+    """As `plain`, for two spellings of one holder: "Vama Sundari Investments (Delhi)" and "Vamasundari Investment (Delhi)"."""
+    return "".join(w.removesuffix("s") for w in plain(name).split())
+
+
 def _first(name: str) -> str:
     return (plain(name).split() or [""])[0]
 
@@ -194,39 +200,42 @@ def government(name: str) -> str:
 
 FORMS = {"ag": "AG", "aktiengesellschaft": "AG", "gmbh": "GmbH", "se": "SE", "plc": "PLC", "inc": "Inc", "inc.": "Inc", "incorporated": "Inc", "corp": "Corp", "corp.": "Corp", "bv": "B.V.", "nv": "N.V.", "sa": "S.A.",
          "ab": "AB", "as": "A/S", "asa": "ASA", "oyj": "Oyj", "oy": "Oy", "kg": "KG", "spa": "S.p.A.", "sas": "S.A.S.", "llc": "LLC", "lp": "L.P.", "kgaa": "KGaA", "co": "Co", "co.": "Co"}
-HERE = {"private": "Private", "pvt": "Private", "limited": "Limited", "ltd": "Limited", "lt": "Limited", "pte": "Pte", "llp": "LLP"}
+HERE = {"private": "Private", "pvt": "Private", "limited": "Limited", "ltd": "Limited", "lt": "Limited", "limite": "Limited", "pte": "Pte", "llp": "LLP"}
 
 
 def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
-    """A company's name as a page prints it: as the exchange writes it where it is listed, capitals in ordinary letters, without its legal form, unless it
-    would then read like the name of the company it owns (`own`): "Unilever" of Hindustan Unilever, "Siemens AG" of Siemens."""
+    """A company's name as a page prints it: that of our pages where it is listed, else capitals in ordinary letters, without its legal form, unless it
+    would then be the name of the company it owns (`own`): "Unilever" of Hindustan Unilever, "Siemens AG" of Siemens, "Kennametal Inc" of Kennametal India."""
     from src.newlook.lib import names
-    name = " ".join(listed.get(plain(name), name).split())
-    name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", name, flags=re.I).strip(" .,")
-    name = re.sub(r"(\b(ltd|limited|plc)\b\.?),? *\(?U\.? ?K\.?\)?$", r"\1", name, flags=re.I)
+    if plain(name) in listed:
+        return listed[plain(name)]
+    name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", " ".join(name.split()), flags=re.I).strip(" .,")
+    name = re.sub(r"\W*\bP\.? ?J\.? ?S\.? ?C\b\W*$", "", name)
+    name = re.sub(r"(\b(ltd|limited|plc)\b\.?),? *\(?U\.? ?K\.?\)?$", r"\1", name, flags=re.I).replace(")", ") ")
     calm = names._calm(name)
     if calm != name:            # "COLGATE-PALMOLIVE" has two capitals
         calm = re.sub(r"(?<=[a-z]-)[a-z]", lambda m: m[0].upper(), calm)
-    words = re.sub(r"\bA/S$", "AS", re.sub(r"\b([BNS])[. ]\s?([VA])$", r"\1\2", calm)).split()
+    words = re.sub(r"\bA/S$", "AS", re.sub(r"\b([BNS])[. ]\s?([VA])$", r"\1\2", calm.strip())).split()
     form = []
     while len(words) > 1 and (w := words[-1].strip("(),.").lower()) in FORMS | HERE:
         form.insert(0, (FORMS | HERE)[w])
         words.pop()
     words = ["Sri" if w == "SRI" else "The" if w == "THE" else w for w in words]
     bare = " ".join(words).strip(" .,-")
-    return f"{bare} {' '.join(form)}" if form and plain(own).startswith(plain(bare)) else bare
+    return f"{bare} {' '.join(form)}" if form and re.sub(r" india$", "", plain(own)) == re.sub(r" india$", "", plain(bare)) else bare
 
 
 # ── the file ──────────────────────────────────────────────────────────────────
 
 def known() -> tuple[dict[str, str], dict[str, set[str]]]:
     """({plain name: name} of every company the exchange lists, {plain name: the names it had before})."""
-    now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["NAME OF COMPANY"])["NAME OF COMPANY"]
+    from src.newlook.lib import names
+    now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"], keep_default_na=False)
     former: dict[str, set[str]] = {}
     for _, g in pd.read_csv(RENAMED, skipinitialspace=True).dropna(how="any").groupby("SYMBOL"):
         for new in set(g["NEW NAME OF THE COMPANY"]):
             former.setdefault(plain(new), set()).update(g["OLD NAME OF THE COMPANY"])
-    return {plain(n): " ".join(str(n).split()) for n in now}, former
+    return {plain(n): names.full(s, n) for s, n in zip(now["SYMBOL"], now["NAME OF COMPANY"], strict=True)}, former
 
 
 def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str], former: dict[str, set[str]]) -> dict:
@@ -236,8 +245,8 @@ def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str,
 
 def whose_state(d: pd.DataFrame, listed: dict[str, str]) -> pd.DataFrame:
     """Of a state holding through another company: which state, by that company's own row, where it has one."""
-    codes = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"])
-    code = {tidy(n, listed): s for s, n in zip(codes["SYMBOL"], codes["NAME OF COMPANY"], strict=True)}
+    codes = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"], keep_default_na=False)
+    code = {listed[plain(n)]: s for s, n in zip(codes["SYMBOL"], codes["NAME OF COMPANY"], strict=True)}
     of = d[(d["kind"] == "government") & (d["through"] == "")].set_index("ticker")["name"].to_dict()
     need = (d["kind"] == "government") & (d["through"] != "")
     d.loc[need, "name"] = [n or of.get(code.get(t, ""), "") for n, t in zip(d.loc[need, "name"], d.loc[need, "through"], strict=True)]

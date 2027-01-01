@@ -12,7 +12,7 @@ from src.loaders import owner_kinds
 from tests.test_s359_words import LAST, NOW, holds, words
 
 ROOT = Path(__file__).resolve().parents[1]
-LISTED = {b.plain(n): n for n in ("Alpha Industries Limited", "Bharat Power Corporation Limited", "Velvet Mills Limited")}
+LISTED = {b.plain(n): n.removesuffix(" Limited") for n in ("Alpha Industries Limited", "Bharat Power Corporation Limited", "Velvet Mills Limited")}
 TABLE = {"person": "IndividualsOrHUF", "state": "CentralGovernmentOrStateGovernments", "india": "OthersIndianShareholders", "abroad": "OtherForeignShareholders"}
 
 
@@ -48,7 +48,7 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((("state", "INDIAN WIDGETS CORPORATION LIMITED", 52, ), ("abroad", "Two Seas Limited", 15, BODY)), {"psu": True}, ("government", "Indian Widgets Corporation")),
     ((("state", "President of India", 45), ("india", "Zeta Insurance Limited", 49, BODY)), {"psu": True}, ("government", "India")),
     ((("state", "President of India", 0), ("india", "BHARAT POWER CORPORATION LIMITED", 55, BODY)), {"psu": True}, ("government", "India")),
-    ((("abroad", "Meturit AG", 51, BODY), ("abroad", "Velvet Inc", 24, BODY)), {}, ("parent", "Velvet Inc")),                       # the name a reader knows, not that of its holding company
+    ((("abroad", "Meturit AG", 51, BODY), ("abroad", "Velvet Inc", 24, BODY)), {"company": "Velvet India Limited"}, ("parent", "Velvet Inc")),                       # the name a reader knows, not that of its holding company
     ((ONE, TWO), {"company": "Velu Mills Limited", "former": {"velu mills": {"Velu Textiles Limited"}}}, ("family", "founding")),
     ((("abroad", "WIDGETS PLC", 50, BODY), ("abroad", "Widgets Overseas BV", 12, BODY)), {}, ("parent", "Widgets")),
     ((("abroad", "VELVET MILLS AG", 75, BODY),), {}, ("parent", "Velvet Mills AG")),                                                        # else it would read like the company itself
@@ -79,6 +79,18 @@ def test_the_filing_says_what_kind_the_owner_is(who, k, is_):
     ("Siemens Aktiengesellschaft", "Siemens Limited", "Siemens AG"), ("Sagility B.V.", "Sagility Limited", "Sagility B.V."), ("CASTROL LIMITED", "Castrol India Limited", "Castrol Limited"), ("COLGATE-PALMOLIVE COMPANY", "", "Colgate-Palmolive Company"), ("UNILEVER PLC", "Hindustan Unilever Limited", "Unilever"), ("velvet mills ltd", "", "Velvet Mills")])
 def test_a_name_reads_as_on_a_page(name, own, is_):
     assert b.tidy(name, LISTED, own) == is_
+
+
+def test_a_file_in_hundredths_and_one_in_per_cent_say_the_same():
+    lines = filing(ONE, TWO)
+    per_cent = [(a, s, e, m, str(float(v) * 100) if a.startswith("Shareholding") else v) for a, s, e, m, v in lines]
+    whole = ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", "ShareholdingPatternMember")
+    assert b.read([*lines, (*whole, "1")]) == b.read([*per_cent, (*whole, "100")]) and b.read(lines)["all"] == 35
+
+
+@pytest.mark.parametrize(("holder", "filed"), [("Vama Sundari Investments (Delhi) Pvt. Ltd.", "Vamasundari Investment (Delhi)Private Limited"), ("QRG Holdings Limited", "QRG\nHolding Limited")])
+def test_who_stands_behind_a_holder_is_found_under_another_spelling(holder, filed):
+    assert kind(("india", holder, 50, BODY), behind=[("Ravi Velu", filed, False)])[0] == "person" and kind(("india", holder, 50, BODY), behind=[("Velu Family Trust", filed, True)])[0] == "family"
 
 
 def test_no_private_name_and_no_lead_to_one_is_kept():
