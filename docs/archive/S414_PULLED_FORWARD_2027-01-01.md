@@ -27,7 +27,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 12 | S393: seconds and memory on the live site | 8 Jan | A | [ ] |
 | 13 | S399: the Saturday job with its mend; 5paisa shows a table | 20:10 | A | [ ] |
 | 14 | S227, the sector switch, the holes in NSE's closes, `momentum_health`, recovery audit (A3) | 4 Jan | L, A | [ ] |
-| 15 | One table of questions for the user, each with a recommendation: row 9; S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares (the Data page's row for the Nifty 1000's momentum file: yes, 1 Jan, 20:20, S416) | 7 Jan | A, B | [ ] |
+| 15 | One table of questions for the user, each with a recommendation: row 9; S369 items 3 and 8; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares (S351 rows 22 and 23 and S330: yes, 1 Jan, 20:40; the Data page's row for the Nifty 1000's momentum file: yes, 1 Jan, 20:20, S416) | 7 Jan | A, B | [ ] |
 
 ## 3. Before the final merge (user, 1 January, 20:28 IST: "wherever is pending and can be preponed must be done before final merge")
 
@@ -38,8 +38,8 @@ First 1 (pages: rows 16 and 21, S411), then 2 (night jobs: row 16, S413 off), bo
 | | What | Was | Who | Done |
 |---|---|---|---|---|
 | 16 | B's finished branches together: S316 and S362 (a fetch already done is skipped), S171, S247, S258, S368 (one all-time high), SS's living store | after 5 Jan | A joins | [~] pages part in tonight's first pull request, night jobs in the second |
-| 17 | #909 (S314: prices kept over a small change), after its open point: a wait with an end | 5 Jan 20:30 | A | [ ] |
-| 18 | S351 with S379, S380, S382, S384: the corrections of the old pages. They are the way back, so they should be right too | 7 Jan | A | [ ] |
+| 17 | #909 (S314: prices kept over a small change), after its open point: a wait with an end | 5 Jan 20:30 | A | [~] in the third pull request of 1 January |
+| 18 | S351 with S379, S380, S382, S384: the corrections of the old pages. They are the way back, so they should be right too | 7 Jan | A | [~] in the third pull request of 1 January |
 | 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [ ] |
 | 20 | S330 and S413 built; S330's merge needs the user's yes | 11 Jan | B | [~] the user's yes 1 Jan, 20:40; in with the night jobs; S413 off |
 | 21 | S339, S411, S394's trial, S360's test | 6 to 15 Jan | B | [ ] |
