@@ -222,7 +222,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
             pool=lambda d, h=mine: members_on(h, d, canonical=True) or set(), prices=wide, places=trail, growth=growth, times=times,
             middle=price_to_profit.middle, money=money, full=full, short=short, volume=_volume(y, lists))
         since = pd.Timestamp(made["month"]["bought"])
-        for h in made["h"] if limits.known else ():          # this month's days at the lowest price allowed; nothing is said while the evening's file is not here
+        for h in made["h"] if limits.known and set(index.close.index[index.close.index > since]) <= limits.held else ():      # this month's days at the lowest price allowed; nothing is said while a day of them is not here
             h.update(k=sum(d > since for d in limits.days(h["s"], "L", True)), kc=sum(d > since for d in limits.days(h["s"], "L", False)))
         gone, come = leaving(y, made["h"], full, short)
         off = {g["s"]: g["off"] for g in gone if g["off"]}
