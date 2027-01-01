@@ -94,6 +94,7 @@ class Ground:
     asked: str | None = None            # the day of a calendar of board meetings that is not of these days; "" without one
     splits_to: str | None = None        # the day to which splits are checked, when that is before today
     unsplit: bool = False               # nobody knows of a split
+    same_day: dict = field(default_factory=dict)        # a split and free shares of one day (changes.of_one_day)
     worth: dict | None = field(default_factory=dict)            # the day a company's value is of, where it is not today's (shares.worth_on)
     filed: pd.DataFrame | None = None   # the parts of each quarter's profit as filed (loaders/result_parts.py)
     highs: dict[str, dict] = field(default_factory=dict)        # a ranked share's code -> the Screener's answer on its highest close ever (screener.highest)
@@ -133,7 +134,7 @@ def ground(site: Any) -> Ground:
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.by_meeting(results_told.read(day), results_days.read(day), parts), filed=parts, asked="" if results_calendar.load() is None else changes.old_calendar(day),
-                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day),
+                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, same_day=changes.of_one_day(changes.rows_of(day)), worth=shares.worth_on(day),
                   highs=screener.highest(have, px, e.shares, day))
 
 
@@ -363,7 +364,7 @@ def dividends(g: Ground, s: str, p: pd.Series) -> dict:
 
 def changed(g: Ground, s: str) -> list[list]:
     c = g.all.changed[g.all.changed["code"] == s].sort_values("date")
-    return [[iso(r.date), r.kind, num(r.factor, 4), r.status] for r in c.itertuples()]
+    return [[iso(r.date), r.kind, num(r.factor, 6), r.status] for r in c.itertuples()]
 
 
 # ── one share ─────────────────────────────────────────────────────────────────
@@ -679,14 +680,15 @@ def notes_of(g: Ground, s: str, w: dict, p: pd.Series, whole: bool, first: pd.Ti
             began = [iso(p.index[0]), f"{'It came to the NSE' if came else 'Listed'}. The first close we have is of {stock_words.day(p.index[0])}, {cost}", stock_words.day(first, True)]
         out.append(began)
     text = {"split": "A split", "bonus": "Free shares", "consolidation": "Shares put together", "demerger": "A part became a company of its own", "scheme": "A part became a company of its own", "rights": "New shares offered to the owners"}
+    def told(kind: str, factor: float | None) -> str:
+        many = changes.shares(factor) if kind in ("split", "bonus") else None
+        return text.get(kind, kind) + (f": {stock_words.number(many.denominator)} share{'s' if many.denominator > 1 else ''} became {stock_words.number(many.numerator)}" if many else "")
     for d, kind, factor, status in changed(g, s):
         if kind in OLD_CHANGES and status == "ok" and pd.Timestamp(d) >= p.index[0]:
             factor = own_factor(g, s, p, d, factor) if kind in MEASURED else factor
-            what = text.get(kind, kind)
-            if kind in ("split", "bonus") and factor:
-                many = 1 / factor
-                what = f"{'A split' if kind == 'split' else 'Free shares'}: one share became {stock_words.number(round(many)) if abs(many - round(many)) < .02 else f'{many:.2f}'}"
-            out.append([d, what + (f". Older prices count \u00d7 {factor:.3f}." if factor and factor == factor else ".")])
+            two = getattr(g, "same_day", {}).get((s, d), [])             # a split and free shares on one day are two lines, each with its own terms (Bosch)
+            two = two if two and factor and abs(two[0][1] * two[1][1] / factor - 1) < .01 else []
+            out.append([d, ".<br>".join(told(*k) for k in two or [(kind, factor)]) + (f". {'Together older' if two else 'Older'} prices count \u00d7 {factor:.3f}." if factor and factor == factor else ".")])
     if w["was"]:
         out.append([iso(w["was"][3]), f"A new code: before it {w['was'][0]}" + (f", {w['was'][1]}" if w["was"][1] and w["was"][1] != w["was"][0] else "") + "."])
     out = sorted(out)[-6:]

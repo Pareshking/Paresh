@@ -151,3 +151,41 @@ def test_a_quarter_with_an_odd_tax_is_drawn_as_the_year_counts_it():
     assert "January to March 2026 had a tax under 0 or over 60 of 100: the full part counts 25 of 100 there, and nothing is compared with it." in one
     told = page(share([quarter(e, 1.0, .9) for e in ENDS[:-1]] + [quarter(ENDS[-1], 1.0, .9, asfiled=True)]), "what='share';by='q';pairs();return PIC['c-quarters'].how")
     assert told.endswith("July to September 2026 stands as filed: what the business alone made cannot be told, so nothing is compared with it.")
+
+
+# ── splits by their terms, and the factor that is drawn (rows 9, 11) ──────────
+
+def noted(monkeypatch, rows, p=None, **g) -> list[str]:
+    p = pd.Series(100.0, index=pd.bdate_range("2026-01-01", "2027-01-01")) if p is None else p
+    monkeypatch.setattr(stock, "changed", lambda *_: rows)
+    return [n[2] for n in stock.notes_of(NS(**g), "AAA", {"was": None, "code": "AAA"}, p, False)]
+
+
+def test_free_shares_are_told_in_whole_shares(monkeypatch):
+    """City Union Bank: "one share became 1.33". Three became four."""
+    got = noted(monkeypatch, [[f"2026-0{i + 2}-10", "bonus", f, "ok"] for i, f in enumerate((.75, .666667, .4, .583333, .595238, .5))])
+    assert [t.split(":")[1].split(".")[0].strip() for t in got] == ["three shares became four", "two shares became three", "two shares became five", "seven shares became twelve", "25 shares became 42", "one share became two"]
+    assert got[0] == "Free shares: three shares became four. Older prices count \u00d7 0.750."
+
+
+def test_a_split_and_free_shares_of_one_day_are_two_lines(monkeypatch):
+    """Bosch, 23 December 2026: 10 rupees to 2, and three free shares for each: "A split: one share became 20"."""
+    from src.newlook.lib import changes as c
+    two = c.of_one_day([{"symbol": "BOSCHLTD", "ex_date": "2026-12-23", "session": "2026-12-23", "terms": ["Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share", "Bonus 3:1"]}])
+    assert two["BOSCHLTD", "2026-12-23"] == [("split", .2), ("bonus", .25)]
+    row = [["2026-12-23", "split", .05, "ok"]]
+    assert noted(monkeypatch, row, same_day={("AAA", "2026-12-23"): [("split", .2), ("bonus", .25)]}) == ["A split: one share became five.<br>Free shares: one share became four. Together older prices count \u00d7 0.050."]
+    assert noted(monkeypatch, row, same_day={("AAA", "2026-12-23"): [("split", .2), ("bonus", .5)]}) == noted(monkeypatch, row) == ["A split: one share became 20. Older prices count \u00d7 0.050."]
+
+
+def test_the_factor_told_is_the_one_the_line_is_drawn_with(monkeypatch):
+    """Vedanta: "Older prices count \u00d7 0.351", and the line above it lowered by 0.362; the exchange's two closes give the one, our closes the other."""
+    days = pd.bdate_range("2026-04-01", "2026-05-29")
+    cut_ = T("2026-04-30")
+    raw = pd.Series([700.0 if d < cut_ else 250.0 for d in days], index=days)
+    ours = pd.Series([700.0 * .362 if d < cut_ else 250.0 for d in days], index=days)
+    row = lambda f: [["2026-04-30", "demerger", f, "ok"]]  # noqa: E731
+    g = {"all": NS(printed=pd.DataFrame({"AAA": raw}))}
+    assert noted(monkeypatch, row(.351), ours, **g) == ["A part became a company of its own. Older prices count \u00d7 0.362."]
+    assert noted(monkeypatch, row(.351), ours, all=NS(printed=pd.DataFrame())) == ["A part became a company of its own. Older prices count \u00d7 0.351."]
+    assert noted(monkeypatch, row(.7), ours, **g)[0].endswith("\u00d7 0.700.")          # two ways of measuring one thing stand near each other; this is another
