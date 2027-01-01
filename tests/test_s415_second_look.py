@@ -108,3 +108,26 @@ def test_places_passed_over_for_their_sector_are_told():
 def test_a_long_name_is_shortened_before_its_code_stands_for_it():
     from src.newlook.lib import names
     assert names.shorts({"APLLTD": "Alembic Pharmaceuticals", "ALEMBICLTD": "Alembic"})["APLLTD"] == "Alembic Pharma"
+
+
+def test_a_company_that_left_the_exchange_counts_to_its_last_price_on_portfolio(monkeypatch):
+    """JB Chemicals: healthcare's middle company six months on, 19.9 points ahead on Portfolio and 19.3 on Sectors."""
+    from src.loaders import nse_long
+    from src.newlook.figures import portfolio
+    days = pd.bdate_range("2026-07-01", "2026-12-31")
+    here, asked = pd.DataFrame({"HERE": 1.0}, index=days), []
+    monkeypatch.setattr(nse_long, "load_columns", lambda codes, start=None: asked.extend(codes) or pd.DataFrame({"LEFT": 2.0}, index=days[:40]))
+    got = portfolio.with_ended(here, {"HERE", "LEFT"})
+    assert asked == ["LEFT"] and got["LEFT"].count() == 40 and got.index.equals(days) and portfolio.with_ended(here, {"HERE"}) is here
+
+
+# ── Screener ──────────────────────────────────────────────────────────────────
+
+def test_a_large_dividend_is_told_in_the_row_whose_place_counts_it_as_a_fall():
+    """PTC India: highest ever 216, and 227 within the last year, without a word of the dividend between the two."""
+    from tests.test_s388_second_reader import cut, said
+    page = cut("screener", "const markSay=", "/* how often it closed")
+    say = said("const longDay=s=>s,day=s=>s,cap=s=>s,M={asof:''};" + page + ";const out=markSay(m,null);", [{"m": "a very large dividend of 2026-08-10"}])[0]
+    assert say.startswith("It paid a very large dividend on 2026-08-10.") and "still count the fall" in say
+    src = (ROOT / "src" / "newlook" / "figures" / "screener.py").read_text(encoding="utf-8")
+    assert 'f"a very large dividend of {paid[s]}"' in src

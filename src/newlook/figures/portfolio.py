@@ -193,6 +193,15 @@ def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) ->
     return sorted(([k, *v] for k, v in out.items() if v[0] is not None and v[1] is not None), key=lambda r: -r[1])
 
 
+def with_ended(prices: pd.DataFrame, members: set[str]) -> pd.DataFrame:
+    """`prices` with the exchange's own closes of the members they lack: a company that left the exchange counts to its last price, as on Market and
+    Sectors. Without JB Chemicals the middle healthcare company stood 19.9 points ahead here, 19.3 there (S415)."""
+    from src.loaders import nse_long
+    lack = sorted(members - set(prices.columns))
+    more = nse_long.load_columns(lack, start=prices.index[0]) if lack and len(prices) else None
+    return prices if more is None or more.empty else past_prices.one_block(pd.concat([prices, more.reindex(prices.index).dropna(axis=1, how="all")], axis=1))
+
+
 def exposures(y: System, history: dict) -> pd.DataFrame:
     """What each list was made of, by sector and size: counted from its own trades, and the kept file only for a date they do not reach. The
     file was first: its row for January 2026 is of a list with one other name, so the page said 35% in small and micro companies for 40%."""
@@ -360,6 +369,7 @@ def make(site: Any) -> dict:
     pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
     lists = {k: y for k, y in read.items() if y is not None and y.as_of == day}
     prices = former_members.with_former_members(dashboard._wide(lists), history)      # those that left the 750 since the day a count begins are in it
+    prices = with_ended(prices, {s for d in pd.date_range(day - pd.DateOffset(years=1), day, freq="MS") for s in pool(d)} | pool(start))
     if gone := len(pool(start) - set(prices.columns)):
         logger.warning("Portfolio: no price of %d members of %s that have left since (former_member_prices.parquet); the average share is without them.", gone, iso(start))
         out["gone_out"] = gone

@@ -131,7 +131,7 @@ def ground(site: Any) -> Ground:
     parts = result_parts.read(version.held(result_parts.FILE))
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
-                  _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
+                  _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], {**{s: names.sector(v) for s, v in held.items()}, **sector}, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.by_meeting(results_told.read(day), results_days.read(day), parts), filed=parts, asked="" if results_calendar.load() is None else changes.old_calendar(day),
                   splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day),
                   highs=screener.highest(have, px, e.shares, day))

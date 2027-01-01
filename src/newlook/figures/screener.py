@@ -239,6 +239,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     own = own_days(px, index, day, (1, 3, 6, 12))
     rules, out, edge = tm.rules, {}, {}
     back = {n: o for o, n in sh.new_code.items()}
+    large = all_.changed[(all_.changed["kind"] == "dividend") & (all_.changed["status"] == "ok") & (all_.changed["date"] > day - pd.DateOffset(years=1)) & (all_.changed["date"] <= day)]
+    paid = {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}            # the fall of that day stands in our closes, as Data says (its first fault)
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
     for s, t in of.items():
         if s not in px.columns or not px[s].notna().any():
@@ -272,7 +274,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
             b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other", "other_was")} | {"loss_without_other": False}
         b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
-                                                                         split_off=min(gone) if gone else None, delivery=s in delivery, full=full)
+                                                                         split_off=min(gone) if gone else None, delivery=s in delivery, full=full) + ([f"a very large dividend of {paid[s]}"] if s in paid else [])
         for k, steps in EDGES.items():
             v, e = b[k], exact[k]
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
@@ -473,7 +475,7 @@ def make(site: Any, first: bool = False) -> dict:
     for s, b in row.items():                    # one price all day, the lowest allowed: since when, and what still changed hands
         n = limits.run(s, "L", True)
         if n:
-            b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": num(rupees[s].get(day), 2) if s in rupees else None}
+            b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": a_day(rupees[s].get(day)) if s in rupees else None}
     order = {SHORT[k]: [q for q in in_order(y) if q[0] in row] for k, y in have.items()}
     for k, y in have.items():                   # the places two and six months ago, and those among the shares that passed: in each list its own, for the file
         for s, *ago in zip(y.ranking["Symbol"], *(y.ranking.get(f"Rank (-{m}M)", pd.Series(float("nan"), index=y.ranking.index)) for m in (2, 6))):

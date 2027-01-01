@@ -326,7 +326,8 @@ def make(site: Any, first: bool = False) -> dict:
              "limit": lambda s: at_lowest(limits, shares.new_code.get(s, s))}
     rows: dict[str, Any] = dict(ranked_rows(lists, ranked, sessions, index, facts))
     if not first:
-        rows |= everybody.beside_rows(shares, everybody.unranked(all_), sessions, waiting)
+        beside = everybody.beside_rows(shares, everybody.unranked(all_), sessions, waiting)
+        rows |= {s: {**r, "nx": [list(x) for x in facts["coming"][s]]} if s in facts["coming"] else r for s, r in beside.items()}       # what is announced of them too: a split of 7 January
     everybody.send_on(rows, names, printed)
 
     days, weeks = days_kept(sessions)
