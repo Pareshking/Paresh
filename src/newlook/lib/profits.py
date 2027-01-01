@@ -4,6 +4,10 @@ Net profit less the other income after the quarter's own tax; banks and lenders 
 60 in 100 (a credit, a one-off) the plain rule gives nonsense, so there it is the profit before tax without other income, less
 25 in 100, unless that turns a filed profit into a loss which is unlike the company: then the net profit less three quarters of
 the other income stands.
+
+Where the company's filing is at hand as data (since March 2025, src/loaders/result_parts.py, S398) its own lines are counted instead: out go other
+income proper, one-offs and a business sold or split off; the part of companies held in part and the regulators' entries of a power company stay,
+they are the business. Our file adds all five up as other income.
 """
 from __future__ import annotations
 
@@ -12,15 +16,39 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.loaders import result_parts
+
 QUARTERS = Path(__file__).resolve().parents[3] / "data" / "reference" / "screener_quarters.csv"
 USUAL_TAX = 0.25
 NEAR = pd.Timedelta(days=740)       # the quarters that say what is usual for a company
 
 
 def read(path: Path = QUARTERS) -> pd.DataFrame:
-    """The company results the site holds, one row per company and quarter, oldest first."""
+    """The company results the site holds, one row per company and quarter, oldest first; beside them, as `f_...`, the parts of the profit from the
+    company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file)."""
     q = pd.read_csv(path, parse_dates=["quarter_end", "fetched"])
-    return q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"], ignore_index=True)
+    q = q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"], ignore_index=True)
+    filed = result_parts.read(Path(path).with_name(result_parts.FILE.name))
+    return q if filed is None else q.join(result_parts.agree(q, filed).add_prefix("f_"))
+
+
+def from_the_filing(q: pd.DataFrame) -> pd.Series:
+    """The profit without other income from the lines of the filing (`f_...`), NaN where there is none.
+
+    A one-off takes its tax with it only where the quarter's tax says so: where it is nearer to the usual rate counted on the profit after the
+    one-off than on the profit before it. A loss that brought no tax back bears none. A tax credit that a power company hands on to its customers
+    stands in two lines, tax and regulator, and is one thing. Where the tax is still outside 0 to 60 in 100: the usual rate."""
+    n = {c: q[f"f_{c}"].fillna(0) for c in result_parts.PARTS}
+    handed = (n["tax"] < 0) & (n["regul"] < 0) & (n["regul"].abs() > .5 * n["pbt"].abs())
+    tax, base = n["tax"] - n["regul"].where(handed, 0), n["pbt"] + n["regul"].where(~handed, 0)
+    before = base - n["once"]
+    a, b = tax / base.where(base != 0), tax / before.where(before != 0)
+    back = ((a - USUAL_TAX).abs() < (b - USUAL_TAX).abs()) & (n["once"] != 0)
+    rate = a.where(back, b)
+    rate = rate.mask((before <= 0) & (tax >= 0) | rate.between(-.02, 0), 0)
+    core = n["net"] - n["gone"] - n["once"] * (1 - rate).where(back, 1) - n["other"] * (1 - rate)
+    usual = (before - n["other"]) * (1 - USUAL_TAX) + n["assoc"]
+    return core.where(rate.between(0, .6), usual).where(q["f_net"].notna())
 
 
 def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.Series:
@@ -30,6 +58,9 @@ def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.S
     plain = q["net_profit"] - other * (1 - tax / 100)
     out = plain.where(~lender & other.notna() & tax.notna(), q["net_profit"])
     odd = ~lender & other.notna() & tax.notna() & ~tax.between(0, 60) & q["pbt"].notna()
+    if "f_net" in q:
+        filed = from_the_filing(q).where(~lender)
+        out, odd = filed.fillna(out), odd & filed.isna()
     if not odd.any():
         return out
     second = q["net_profit"] - other * (1 - USUAL_TAX)
