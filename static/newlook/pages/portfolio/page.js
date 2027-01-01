@@ -235,7 +235,7 @@ const recordPart=()=>`
       ${FL&&F.fall?one(`${fellOf()}.${FL.b!=null&&F.fall.all<FL.b-2?` The index was held up by its largest companies; the average of the 750 shares lost ${flat(F.fall.all)}%.`:` The average of the 750 shares ${F.fall.all<0?'lost':'gained'} ${flat(F.fall.all)}%.`}`):''}
       <p class="fine wideonly">${B?`By the rules until December 2026 the list fell ${flat(B.fall.a)}% from ${YR4(B.fall.from)} to ${YR4(B.fall.low)}, worked out. `:''}${NEWFALL}</p>
       ${fig('c-falls',' pic')}
-      ${B?'':notyet('the deepest fall of the years before by the rules until December 2026','The site’s server does not hold that count.')}
+      ${B?'':notyet('the deepest fall of the years before by the rules until December 2026','')}
     </div>
     ${asks('More about the falls',
       FL&&F.fall?ask('october',`Who fell how far from ${longDay(FL.from)}?`,`The list ${flat(FL.a)}%, ${F.fall.strong!=null?wide(`the 50 strongest shares ${flat(F.fall.strong)}%, `):''}the average share ${flat(F.fall.all)}%${FL.b==null?'':`, the market ${flat(FL.b)}%`}.`,say(`From ${longDay(FL.from)} to ${longDay(FL.low)}. ${FL.back?`It was back at its old high on ${longDay(FL.back)}, ${FL.days} trading days after that high.`:'It is not back at its old high yet.'}`)+fine(F.fall.fell_pct>99?'Nearly every one of the 750 shares fell.':`Of all 750 shares ${F.fall.fell_pct} in 100 fell.`),fig('c-oct')):'',
@@ -253,7 +253,7 @@ const doubts=()=>`
       ${fig('c-years',' pic')}`:`<h2 class="big">${F.rule.fell_pct?`The rules it follows from January 2027 were once ${flat(F.rule.fell_pct)}% below their high.`:'Not here yet.'}</h2>
       ${F.rule.fell_pct?one(`Tried on the prices from ${MN(F.rule.since)} ${YR4(F.rule.since)} to ${MN(F.rule.to)} ${YR4(F.rule.to)}; the Nifty Total Market was at most ${flat(F.rule.index_fell_pct)}% below.`):''}
       ${side(certain('Worked out, not recorded.','The rules were chosen by people who had seen part of these years.'))}
-      ${notyet('what the rules of this record would have made in each year before 2026','The count exists; the site’s server does not hold it yet. How the rules from January 2027 did year by year stands on <a class="inl" href="backtest#expect">Backtest</a>.')}`}
+      ${notyet('what the rules of this record would have made in each year before 2026','How the rules from January 2027 did year by year stands on <a class="inl" href="backtest#expect">Backtest</a>.')}`}
     </div>
     <div class="part" id="luck">
       <p class="q asked">Skill or luck?</p>
@@ -261,7 +261,7 @@ const doubts=()=>`
       ${one(`Over all the worked-out months since ${MN(B.months[0][0])} ${YR4(B.months[0][0])} it did better than ${Math.round(B.all_months)} of every 100 random lists, which chance alone can do. Both by the rules until December 2026.`)}`:`<h2 class="big2">Too early to say.</h2>${one(`${cap(many(SEEN.length,'finished live month'))}: ahead in ${AHEAD?num(AHEAD):'none'}. Chance alone does that often.`)}`}
       ${AL.length?say(`<b>${MNY(ML[0])}’s list left alone</b> did ${AL.map(r=>`${r[1]>r[2]?'better':'worse'} ${r[0]==='old'?`from ${OUTS} (${pc(r[1])} against ${pc(r[2])})`:`live (${pc(r[1])} against ${pc(r[2])})`}`).join(', ')}. It pays no costs in this count.`):''}
       ${WAITS?certain(WAITS,wide('The random lists come from the shares that passed the same filters, change as many shares and pay the same cost.')):''}
-      ${B?fig('c-luck',' pic'):notyet('how many of 2,000 random lists it beat','They are drawn from the shares that passed the same filters; the site’s server does not hold them yet.')}
+      ${B?fig('c-luck',' pic'):notyet('how many of 2,000 random lists it beat','They are drawn from the shares that passed the same filters.')}
     </div>
     <div class="part" id="sell">
       <p class="q asked">How much money could the list carry?</p>
