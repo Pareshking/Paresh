@@ -33,6 +33,8 @@ const lineNow=()=>{const see='<a href="#hold">See the 20</a>',P=PAST.filter(h=>h
 const UPDN=(u,d,n)=>!u&&!d?'None has moved':u===n?n===1?'It has risen':`All ${n} have risen`:d===n?n===1?'It has fallen':`All ${n} have fallen`:`${u||'none'} ${u<2?'has':'have'} risen${u+d<n?',':' and'} ${d||'none'} ${d<2?'has':'have'} fallen${u+d<n?` and ${n-u-d} ${n-u-d===1?'stands where it was':'stand where they were'}`:''}`;
 /* points better or worse, in whole ones; '' when the two are level */
 const beat=v=>{const n=Math.round(Math.abs(v));return n?`${n} point${n===1?'':'s'} ${v>0?'better':'worse'}`:''};
+/* the day's closes have not come: said at the top, in the Dashboard's words */
+const OVER=F.days?overdue(END,F.days.dates,F.days.shut.map(r=>r[0]),FIGURES._busy):'',lateBox=()=>OVER?`<div class="box">${ico('care')}<div><p>${OVER}</p></div></div>`:'';
 /* the first screen */
 const headline=()=>{const live='<em class="live">live</em>',a=LEAD==null?`${pc(liveA)} since it went ${live}`:Math.abs(LEAD)<1?`Level with the market since it went ${live}`:`${flat(LEAD)} points ${LEAD>0?'ahead of':'behind'} the market since it went ${live}`;return OUT.length?`${a}. <br class="wide">${outA>liveA?'The big gain was':'Its first months were'} <em class="after">worked out afterwards</em>.`:a+'.'};
 const inAll=n=>n===1?'its one finished month':n===2?'both finished months':`all ${num(n)} finished months`,YOUNG=n=>n<12?' Too short to judge.':'';
@@ -43,7 +45,7 @@ const NOWHERE=`The same rule on the prices of the years before is not on this si
 const first=()=>`
   <div class="lead-band only-tm"><div class="wrap">
     <div class="opening"><p class="kick"><b>Portfolio: Total Market</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</span></p>
-    <h1 id="h1">${headline()}</h1>
+    <h1 id="h1">${headline()}</h1>${lateBox()}
     <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked by rule. After ${F.cost}% to buy and sell, before tax, no dividends.</p>
     <p class="oldrule" id="t-old"><b>${OLDMADE?'All of this was earned by the old rules for selling, in force until December 2026.':'To December 2026, all of this was earned by the old rules for selling.'}</b></p>
     <div class="cards">
@@ -75,7 +77,7 @@ const young=id=>{const y=Y(id),name=YN[id];if(!y)return`<div class="lead-band on
   return`
   <div class="lead-band only-${id}"><div class="wrap">
     <p class="kick"><b>Portfolio: ${name}</b> <span class="about wide"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</span></p>
-    <h1>${h1}</h1>
+    <h1>${h1}</h1>${lateBox()}
     <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</p>
     <div class="start"><div class="left">
       <article class="card live"><p class="how"><b>${SW('live')}Live</b> <span>${wide('since it was first bought, on')}${slim('first bought on')} ${longDay(y.start)}</span></p>${two(y.a,'The list',y.b,y.index)}
@@ -171,7 +173,7 @@ const shares=()=>`
 </div></section>`;
 /* shares past the same line: the line is named once */
 const together=L=>{const c=L.map(crossed),t=c.map(x=>x.replace(/^[\d.]+%/,''));return L.length>1&&t.every((x,i)=>x===t[0]&&x!==c[i])?`${brief(L[0].s)} is ${c[0]}, ${list3(L.slice(1).map((h,i)=>`${brief(h.s)} ${c[i+1].slice(0,-t[0].length)}`))}`:L.map((h,i)=>`${brief(h.s)} is ${c[i]}`).join('; ')};
-const nearLine=()=>{const old=NOPRICE.length?`No price of ${longDay(END)} has come for ${list3(NOPRICE.map(h=>brief(h.s)))}: ${NOPRICE.length===1?`its last one, of ${longDay(NOPRICE[0].last)}, counts`:'their last ones count'} until it comes. `:'';if(PAST.length){/* a share without today’s close is named once, above; at a check it is among those that leave */const all=MADE?PAST:PAST.filter(h=>h.rule!=='close'),L=all.slice(0,3),mute=all.length<PAST.length?'A share without a close on the day of the check is sold. ':'';if(!L.length)return old+mute+`The next check is at the close of ${onDay(F.check[0])}.`;return old+mute+`<b>${together(L)}${all.length>3?`; ${num(all.length-3)} more ${all.length===4?'is':'are'} past a line too`:''}.</b>${MADE?` ${PAST.length===1?'It leaves':'They leave'} at the close of ${onDay(F.check[1])}.`:` Only the close of ${onDay(F.check[0])} decides: a share that is back by then stays.`}`}
+const nearLine=()=>{const old=NOPRICE.length?`No price of ${longDay(END)} has come for ${list3(NOPRICE.map(h=>brief(h.s)))}: ${NOPRICE.length===1?`its last one, of ${longDay(NOPRICE[0].last)}, counts`:'their last ones count'} until it comes. `:'';if(PAST.length){/* a share without today’s close is named once, above; at a check it is among those that leave */const all=MADE?PAST:PAST.filter(h=>h.rule!=='close'),L=all.slice(0,3),mute=all.length<PAST.length?'A share without a close on the day of the check is sold. ':'';if(!L.length)return old+mute+`The next check is at the close of ${onDay(F.check[0])}.`;return old+mute+`<b>${together(L)}${all.length>3?`; ${num(all.length-3)} more ${all.length===4?'is':'are'} past a line too`:''}.</b>${MADE?` ${PAST.length===1?'It leaves':'They leave'} at the close of ${onDay(F.check[1])}.`:OVER&&isPast(F.check[0])?` The close of ${onDay(F.check[0])} decided; it is not here yet.`:` Only the close of ${onDay(F.check[0])} decides: a share that is back by then stays.`}`}
   return old+`No share is past a line.${NEAR?` ${brief(NEAR[0].s)} is nearest: a fall of ${flat(NEAR[1])}% would take it to the ${F.rules.price}% line${LIMIT(NEAR[0].s)?'; '+LIMIT(NEAR[0].s):''}.`:''}`};
 const tradesLine=()=>[TO.length?`Worked out, ${upOf(TO)||'none'} of ${TO.length} sold shares rose`:'',TL.length?`bought and sold live, ${upOf(TL)||'none'} of ${TL.length}`:'',TB.length?`${upOf(TB)||'none'} of the ${TB.length} others sold live rose`:''].filter(Boolean).join('; ')+'.';
 const rulesLine=()=>{const c=L=>by(L,why,()=>1).map(([k,n])=>`${n} ${n>1?k.replace(' its ',' their '):k}`).join(', ');return(OLDS.length?`${NEWS.length?OLDS.length:`All ${OLDS.length}`} were sold by the rules until December 2026, last used on ${longDay(OLDS.at(-1)[2])}: ${c(OLDS)}.`:'')+(NEWS.length?` ${NEWS.length} by the rules from January 2027: ${c(NEWS)}.`:'')};

@@ -273,7 +273,7 @@ def make(site: Any) -> dict:
             known[s] = book.name(s)
         return known[s]
     check, fill = next_rebalance(day)
-    out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
+    out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
     if not len(tm.book) or not tm.record.get("live_meta"):

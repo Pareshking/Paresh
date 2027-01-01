@@ -227,6 +227,19 @@ def test_a_page_without_the_counts_of_the_day_says_what_it_does_not_know():
     assert got == [["Only a part of this is known today.", "Not here yet: how many shares are at a one-year low."]]
 
 
+def test_closes_that_are_overdue_are_said_to_be_late():
+    """A day's closes are due by nine the next morning; before that, over a weekend and on a holiday nothing is late."""
+    dates = [["2026-12-30", "2026-12-31"], ["2027-01-28", "2027-01-29"]]
+    at = lambda last, now, busy=False: dict(last=last, now=now, busy=busy, dates=dates, shut=["2027-01-26"])  # noqa: E731
+    got = said("const out=overdue(last,dates,shut,busy,now).replace(/\\u00a0/g,' ');",
+               [at("2026-12-31", "2027-01-01T20:00"), at("2027-01-01", "2027-01-04T18:00"), at("2027-01-25", "2027-01-27T08:59"), at("2026-12-31", "2027-01-02T09:00", True),
+                at("2026-12-31", "2027-01-02T09:00"), at("2026-12-29", "2026-12-31T10:00"), at("2026-12-29", "2027-01-01T10:00"), at("2027-01-27", "2027-01-29T10:00")])
+    assert got[:4] == [""] * 4
+    assert got[4] == "<b>Everything below is from Thu 31 Dec.</b> We cannot say what has happened since."
+    assert got[5].endswith("A new list is due to be bought at today\u2019s close. We cannot show it until the prices arrive.")
+    assert got[6].endswith("A new list was due to be bought on Thu 31 Dec; this is still the old one.") and got[7].endswith("until the prices arrive.")
+
+
 def test_an_index_a_day_late_has_no_change_to_the_day_of_its_parts():
     from src.newlook.lib import lifting
     days = pd.DatetimeIndex(["2026-12-30", "2026-12-31", "2027-01-01"])
