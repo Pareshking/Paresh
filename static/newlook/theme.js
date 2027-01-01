@@ -48,7 +48,9 @@ const sure=(k,t)=>put(k,t?`<b>How sure?</b> ${t}`:'');
 const touch=matchMedia('(hover:none)').matches,POINT=touch?'Touch':'Point at';
 const EX='<span class="ex">Example</span>';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const put=(n,h)=>$$(`[data-t="${n}"]`).forEach(e=>{e.innerHTML=h;e.toggleAttribute('hidden',!h)});
+/* the short first word of a sentence in a heading goes to the next line with what follows it, never alone at a line's end */
+const HEAD=h=>String(h??'').replace(/([.?!:](?:<\/\w+>)*\s(?:<\w+[^>]*>)*[A-Z]\w{0,4}) /g,'$1\u00a0');
+const put=(n,h)=>$$(`[data-t="${n}"]`).forEach(e=>{e.innerHTML=e.closest('h1,h2,h3')?HEAD(h):h;e.toggleAttribute('hidden',!h)});
 const EASE='cubic-bezier(.3,.1,.2,1)'; // the same as --ease in theme.css, for marks that a script moves
 
 /* ---------- chart frame: SVG sized to its box, a fixed line of figures above it, a native slider to read it, its figures as a table ----------
