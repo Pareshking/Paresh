@@ -24,6 +24,13 @@ def moved(prices: pd.DataFrame, symbols, start: pd.Timestamp, end: pd.Timestamp)
     return pd.Series(dtype=float) if a.empty or b.empty else ((b.iloc[-1] / a.iloc[-1] - 1) * 100).dropna()
 
 
+def points_ahead(own: pd.Series, market: pd.Series, start: pd.Timestamp) -> pd.Series:
+    """Day by day since `start`: the return of an index less the market's, in points, as every sentence of the page says it. One divided by the
+    other would be another figure (-3.1% against -0.6%: 2.5 points, but 2.6%)."""
+    days = own.index.intersection(market[start:].index)
+    return (own[days] / own[:start].iloc[-1] - market[days] / market[start:].iloc[0]) * 100 if len(own[:start]) else pd.Series(dtype=float)
+
+
 def by_chance(change: np.ndarray, shares: int, lists: int, rng: np.random.Generator) -> np.ndarray:
     """What each of `lists` lists of `shares` shares drawn by chance did, equal money in each: all of them shuffled and dealt out into lists, again
     and again, in one step."""

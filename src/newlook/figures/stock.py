@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import pairwise
 from typing import Any
 
@@ -275,7 +276,7 @@ def place(g: Ground, s: str) -> dict:
     out["per"] = [[m, None if pd.isna(t[f"{m}M Return"]) else shown(t[f"{m}M Return"] * 100), shown(ix(m)), shown(same[f"{m}M Return"].median() * 100),
                    None if pd.isna(t[f"{m}M Return"]) else int((r[f"{m}M Return"] > t[f"{m}M Return"]).sum()) + 1, num(t[f"{m}M Sharpe"], 2), num(t[f"Max DD {m}M"]), num(r[f"Max DD {m}M"].median())] for m in MONTHS]
     ok = same["Above 50 EMA"].astype(bool) & same["Near 52W High"].astype(bool)
-    out["sec"] = [g.sector[s], len(same), int((same["Rank"] < t["Rank"]).sum()) + 1, int(ok.sum())]
+    out["sec"] = [g.sector[s], len(same), int((same["Rank"] < t["Rank"]).sum()) + 1, int(ok.sum())] if names.sector_or_none(g.sector[s]) else [None] * 4
     out["fails"] = [w for w, c in (("high", t["Near 52W High"]), ("average", t["Above 50 EMA"])) if not bool(c)]
     out["value"], out["size"] = num(t["Market Cap (Cr)"], 0), shares.size_of(t.get("Indices"))
     return out
@@ -383,6 +384,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         q = q.join(profits.filing_lines(q).add_prefix("w_")).assign(f_owners=price_to_profit.owners_part(q, g.inputs))
     usual, out = q["other_income"].median(), []
     year, each = q["net_profit"].rolling(4, min_periods=4).sum(), list(q.itertuples())
+    over = price_to_profit.spread_over(s, g.inputs, q["quarter_end"].tolist(), q["net_profit"].tolist(), (q["eps"] / factor).tolist())
     a_share = price_to_profit.of_one_share(each, q["core"].tolist())
     for i, r in enumerate(each):
         near = [v for v in year.iloc[i:i + 4] if v == v]            # the years this quarter is a part of
@@ -391,8 +393,8 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         eps = None if r.eps != r.eps else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
 
-        def without(x, comparable: bool, share=None, net=net, eps=eps, sales=sales) -> dict:
-            share = share / factor if share is not None else None if eps is None or not net else eps * x / net
+        def without(x, comparable: bool, share=None, net=net, eps=eps, sales=sales, over=over[i]) -> dict:
+            share = share / factor if share is not None else price_to_profit.business_a_share(eps, net, x, over)
             return {"x": shown(x, 2), "ex": num(share, 5), "mx": None if lender or not sales else shown(x / sales * 100, 3), "asfiled": bool(lender or not comparable)}
         ours = _comparable(r.tax_pct) and r.other_income == r.other_income
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(net, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0, "eps": num(eps, 2),
@@ -461,7 +463,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
     left = [d for d, k in _parted(g, s) if k < price_to_profit.SPLIT]
     if left:
         tail = tail[tail["period_end"] > left[-1] - pd.DateOffset(months=12)]
-    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income)
+    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income, partial(price_to_profit.spread_over, s, g.inputs))
     if end.month != 3 and own:
         q_end = about.get("end")
         y = own + [r for r in y if r["e"] == "TTM" and q_end is not None and q_end > end]
@@ -477,7 +479,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
 
 
 LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
-FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+FEWER = share_counts.FEWER              # a year with fewer shares than this part of today's is of a company before it had its owners
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
@@ -493,6 +495,8 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    if min(out) < held[-1][1] / FEWER:                  # of a company before it had the shares its owners hold: no number of theirs
+        return None
     for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
         leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
         if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
@@ -673,6 +677,12 @@ def meetings(g: Ground, codes: set[str], end: pd.Timestamp | None) -> tuple[str 
     return iso(t.min()) if len(t) else iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
 
 
+def told_since(g: Ground, codes: set[str], end: pd.Timestamp | None) -> list | None:
+    """[the last quarter the company reported, the day it did] where that is a later one than the last quarter we hold (`end`): FACT told three since."""
+    t = g.told[g.told["symbol"].isin(codes) & (g.told["quarter"] > end)] if end is not None else g.told.iloc[:0]
+    return None if t.empty else [iso(t["quarter"].max()), iso(t.loc[t["quarter"] == t["quarter"].max(), "told"].min())]
+
+
 def too_young(g: Ground, s: str) -> list | None:
     """[the list, its closes so far, the day of the close that gives it a place] of a member of one of our lists without enough closes for a place."""
     k = next((k for k, y in g.have.items() if s in y.prices.columns), None)
@@ -737,7 +747,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     p = closes_of(g, s)
     w["was"] = renamed(g, w["code"], s)
     pr = price(g, s, p) if len(p) else None
-    sec = g.sector.get(s) or names.sector(fetch_sector_map().get(s))
+    sec = names.sector_or_none(g.sector.get(s) or fetch_sector_map().get(s))
     ranked = w["kind"] == "ranked"
     first = sh.nse["first"].get(s) if s in sh.nse.index else None
     whole = bool(len(p)) and first is not None and pd.notna(first) and abs((p.index[0] - first).days) <= 12
@@ -791,6 +801,10 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         _placed(g, s, at, d)
     day_end = pd.Timestamp(q[-1]["e"]) if q else None
     rep, nxt = meetings(g, {s, w["code"]}, day_end)
+    later = told_since(g, {s, w["code"]}, day_end)
+    due = price_to_profit._due((pd.Timestamp(later[0]) if later else day_end) + pd.offsets.QuarterEnd(1)) if q else None
+    if due is not None and first is not None and pd.notna(first) and first > due:
+        due = None                      # that day passed before it was listed
     young = None if ranked or w["kind"] == "gone" else too_young(g, s)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:
@@ -817,7 +831,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
-        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
+        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=due, later=later,
+        traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else

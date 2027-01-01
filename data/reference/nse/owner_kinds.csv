@@ -29,14 +29,14 @@ ARYAMAN,parent,Mahshri Enterprises,,62.45,63.92,2026-09-30,2026-10-30,"a company
 ASHIKAG,family,,,74.32,74.31,2026-09-30,2026-11-02,"people, or people behind its companies and trusts"
 ASHOKLEY,owner,Hinduja Automotive,,40.2,51.51,2026-09-30,2026-10-20,"a company abroad, nobody named behind it"
 ASIANPAINT,persons,,,52.64,52.65,2026-09-30,2026-10-19,"people, or people behind its companies and trusts"
-ASTERDM,unknown,,,,53.79,2026-09-30,2026-10-21,no one kind holds most of it
-ATGL,unknown,,,,74.8,2026-09-30,2026-10-10,no one kind holds most of it
+ASTERDM,together,BCP Asia II Topco IV; a family,,50.92,53.79,2026-09-30,2026-10-21,"owners side by side, each with a fifth of it or more"
+ATGL,together,TotalEnergies Holdings; a family,,74.8,74.8,2026-09-30,2026-10-10,"owners side by side, each with a fifth of it or more"
 ATHERENERG,owner,Hero MotoCorp,,32.01,42.33,2026-09-30,2026-10-15,a listed company
 ATOMBERG,persons,,,25.93,25.93,2026-12-17,2026-12-18,"people, or people behind its companies and trusts"
 AUBANK,family,,,20.91,20.91,2026-12-04,2026-12-22,"people, or people behind its companies and trusts"
 AUROPHARMA,family,,,51.87,51.88,2026-09-30,2026-10-14,"people, or people behind its companies and trusts"
 AWL,parent,Lence,,56.94,56.94,2026-09-30,2026-11-04,"a company abroad, nobody named behind it"
-AXISBANK,owner,Life Insurance Corporation Of India,,7.86,7.86,2026-09-30,2026-10-09,a listed company
+AXISBANK,small,,,7.86,7.86,2026-09-30,2026-10-09,"its promoters hold less than a tenth, and so does each other holder it names (the largest 6.0)"
 BAJAJ-AUTO,owner,Bajaj Holdings & Investment,,36.42,55.95,2026-09-30,2026-10-15,a listed company
 BAJAJFINSV,owner,Bajaj Holdings & Investment,,40.05,58.65,2026-09-30,2026-10-16,a listed company
 BAJAJHFL,parent,Bajaj Finance,,86.7,86.7,2026-09-30,2026-10-14,a listed company
@@ -82,7 +82,7 @@ CUMMINSIND,parent,Cummins Inc,,51.0,51.0,2026-09-30,2026-10-15,"a company abroad
 CUPID,family,,,47.69,47.69,2026-09-30,2026-10-16,"people, or people behind its companies and trusts"
 DABUR,family,,,66.26,66.25,2026-09-30,2026-10-16,"people, or people behind its companies and trusts"
 DECNGOLD,owner,Rama Mines Mauritius,,12.3,20.3,2026-09-30,2026-10-18,"a company abroad, nobody named behind it"
-DHOOTTRANS,unknown,,,,82.78,2026-09-30,2026-10-17,no one kind holds most of it
+DHOOTTRANS,together,BC Asia Investments XV; a family,,82.77,82.78,2026-09-30,2026-10-17,"owners side by side, each with a fifth of it or more"
 DISAQ,parent,Disa Holdings,,74.83,74.82,2026-09-30,2026-10-07,"a company abroad, nobody named behind it"
 DIVISLAB,family,,,51.87,51.88,2026-09-30,2026-10-06,"people, or people behind its companies and trusts"
 DIXON,family,,,28.51,28.5,2026-09-30,,"people, or people behind its companies and trusts"
@@ -110,7 +110,7 @@ GLAXO,unknown,,,,75.0,2026-09-30,2026-10-12,no one kind holds most of it
 GLENMARK,family,,,46.65,46.65,2026-09-30,2026-10-19,"people, or people behind its companies and trusts"
 GMDCLTD,government,Gujarat,,74.0,74.0,2026-09-30,2026-11-03,the Government among the promoters
 GMRAIRPORT,unknown,,,,67.48,2026-09-30,2026-10-19,no one kind holds most of it
-GNRL,unknown,,,,1.93,2026-11-06,2026-11-13,no one kind holds most of it
+GNRL,small,,,1.93,1.93,2026-11-06,2026-11-13,"its promoters hold less than a tenth, and so does each other holder it names (the largest 6.5)"
 GODFRYPHLP,family,,,47.46,72.58,2026-09-30,2026-10-14,"people, and companies filed with them"
 GODIGIT,family,,,72.96,72.96,2026-09-30,2026-11-20,"people, or people behind its companies and trusts"
 GODREJAGRO,parent,Godrej Industries,,65.04,67.72,2026-09-30,2026-10-21,a listed company
@@ -144,7 +144,7 @@ ICICIGI,parent,ICICI Bank,,51.28,51.28,2026-09-30,2026-10-19,a listed company
 ICICILIFE,parent,ICICI Bank,,52.83,74.7,2026-09-30,2026-10-21,a listed company
 IDBI,government,India,,45.48,94.71,2026-09-30,2026-10-16,filed as a public sector company
 IDEA,unknown,,,,25.64,2026-09-30,2026-10-19,no one kind holds most of it
-IGL,unknown,,,,45.0,2026-09-30,2026-10-13,no one kind holds most of it
+IGL,together,Bharat Petroleum Corporation; GAIL (India),,45.0,45.0,2026-09-30,2026-10-13,"owners side by side, each with a fifth of it or more"
 INDHOTEL,owner,Tata Sons,,37.8,38.12,2026-09-30,2026-10-19,"a company in India, nobody named behind it"
 INDIANB,government,India,,73.84,73.84,2026-09-30,2026-10-08,the Government among the promoters
 INDIGO,family,,,41.56,41.57,2026-09-30,2026-10-19,"people, or people behind its companies and trusts"
@@ -166,12 +166,12 @@ JINDALSTEL,family,,,58.2,62.69,2026-09-30,2026-10-21,"people, and companies file
 JIOFIN,family,,,51.0,50.98,2026-10-30,2026-11-03,"people, or people behind its companies and trusts"
 JKCEMENT,family,,,45.66,45.66,2026-09-30,2026-10-16,"people, or people behind its companies and trusts"
 JPL,parent,Reliance Industries,,64.48,64.48,2026-10-27,2026-10-28,a listed company
-JSL,unknown,,,,62.55,2026-09-30,2026-10-10,no one kind holds most of it
+JSL,together,a family; JSL Overseas Holding,,62.22,62.55,2026-09-30,2026-10-10,"owners side by side, each with a fifth of it or more"
 JSWENERGY,family,,,61.74,66.53,2026-09-30,2026-10-21,"people, or people behind its companies and trusts"
 JSWINFRA,family,,,73.92,73.93,2026-09-30,2026-10-19,"people, or people behind its companies and trusts"
 JSWSTEEL,family,,,33.02,45.75,2026-12-30,2026-12-31,"people, or people behind its companies and trusts"
 JUBLFOOD,owner,Jubilant Consumer,,40.27,40.27,2026-09-30,2026-10-15,"a company in India, nobody named behind it"
-JUNIPER,unknown,,,,77.53,2026-09-30,2026-11-25,no one kind holds most of it
+JUNIPER,together,Two Seas Holdings; a family,,77.52,77.53,2026-09-30,2026-11-25,"owners side by side, each with a fifth of it or more"
 KALYANKJIL,persons,,,62.85,62.85,2026-09-30,2026-10-13,"people, or people behind its companies and trusts"
 KAMAHOLD,family,,,75.0,75.0,2026-09-30,2026-10-14,"people, or people behind its companies and trusts"
 KAYNES,family,,,53.31,53.31,2026-09-30,2026-10-17,"people, or people behind its companies and trusts"
@@ -228,7 +228,7 @@ NESTLEIND,owner,Nestle S.A.,,34.28,62.76,2026-09-30,2026-10-09,"a company abroad
 NH,family,,,63.27,63.27,2026-09-30,2026-10-13,"people, or people behind its companies and trusts"
 NHPC,government,India,,61.39,61.39,2026-09-30,2026-10-14,the Government among the promoters
 NIRLON,parent,Reco Berry,,63.92,67.64,2026-09-30,2026-10-16,"a company abroad, nobody named behind it"
-NITTAGELA,owner,Nitta Gelatin Inc,,42.96,74.48,2026-09-30,2026-10-12,"a company abroad, nobody named behind it"
+NITTAGELA,together,Nitta Gelatin Inc; the Government of Kerala,,74.49,74.48,2026-09-30,2026-10-12,"owners side by side, each with a fifth of it or more"
 NMDC,government,India,,60.79,60.79,2026-09-30,2026-10-15,the Government among the promoters
 NTPC,government,India,,51.1,51.1,2026-09-30,,the Government among the promoters
 NTPCGREEN,government,India,NTPC,89.01,89.01,2026-09-30,2026-10-13,filed as a public sector company
@@ -243,7 +243,7 @@ PANORAMA,family,,,66.63,66.61,2026-09-30,2026-10-09,"people, or people behind it
 PATANJALI,persons,,,68.25,68.25,2026-09-30,2026-10-14,"people, or people behind its companies and trusts"
 PAYTM,none,,,,0.0,2026-09-30,2026-10-14,no promoter named
 PERSISTENT,family,,,28.82,28.82,2026-10-26,2026-10-29,"people, or people behind its companies and trusts"
-PETRONET,unknown,,,,50.0,2026-09-30,2026-10-19,no one kind holds most of it
+PETRONET,together,Bharat Petroleum Corporation; GAIL (India); Indian Oil Corporation; Oil & Natural Gas Corporation,,50.0,50.0,2026-09-30,2026-10-19,"owners side by side, each with a fifth of it or more"
 PFC,government,India,,55.99,55.99,2026-09-30,2026-10-16,the Government among the promoters
 PFIZER,owner,Pfizer East India,,39.75,63.92,2026-09-30,2026-10-13,"a company abroad, nobody named behind it"
 PHOENIXLTD,family,,,47.01,47.24,2026-09-30,2026-10-15,"people, or people behind its companies and trusts"
@@ -303,7 +303,7 @@ TGVSL,persons,,,44.65,64.41,2026-09-30,2026-10-17,"people, or people behind its 
 THERMAX,family,,,61.99,61.98,2026-09-30,2026-10-15,"people, or people behind its companies and trusts"
 TIINDIA,owner,Ambadi Investments,,35.63,44.1,2026-09-30,2026-10-20,"a company in India, nobody named behind it"
 TIMEX,parent,Timex Group Luxury Watches,,51.0,51.0,2026-09-30,2026-10-09,"a company abroad, nobody named behind it"
-TITAN,unknown,,,,52.9,2026-09-30,2026-10-15,no one kind holds most of it
+TITAN,together,the Government of Tamil Nadu; Tata Sons,,52.29,52.9,2026-09-30,2026-10-15,"owners side by side, each with a fifth of it or more"
 TMCV,owner,Tata Sons,,42.41,42.51,2026-09-30,2026-10-19,"a company in India, nobody named behind it"
 TMPV,owner,Tata Sons,,42.41,42.5,2026-09-30,2026-10-21,"a company in India, nobody named behind it"
 TNPL,government,Tamil Nadu,,35.32,35.32,2026-09-30,2026-10-16,the Government among the promoters
@@ -328,6 +328,6 @@ WIPRO,family,,,72.59,72.58,2026-09-30,2026-10-09,"people, or people behind its c
 WOCKPHARMA,family,,,49.33,49.32,2026-09-30,2026-10-19,"people, or people behind its companies and trusts"
 WPIL,owner,Hindusthan Udyog,,41.33,70.8,2026-09-30,2026-10-08,"a company abroad, nobody named behind it"
 YESBANK,none,,,,0.0,2026-09-30,2026-10-13,no promoter named
-ZEEL,owner,Essel Media Ventures,,4.07,4.28,2026-12-18,2026-12-28,"a company abroad, nobody named behind it"
+ZEEL,small,,,4.28,4.28,2026-12-18,2026-12-28,"its promoters hold less than a tenth, and so does each other holder it names (the largest 3.2)"
 ZETWERK,persons,,,15.72,15.71,2026-10-22,2026-10-23,"people, or people behind its companies and trusts"
 ZYDUSLIFE,family,,,74.99,75.01,2026-09-30,2026-10-07,"people, or people behind its companies and trusts"

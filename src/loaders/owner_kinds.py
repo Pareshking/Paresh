@@ -15,12 +15,12 @@ from src.core.logger import logger
 
 FILE = "reference/nse/owner_kinds.csv"
 COLUMNS = ["ticker", "kind", "name", "through", "part", "all", "day", "filed", "why"]
-KINDS = ("government", "parent", "owner", "family", "persons", "person", "trust", "none", "unknown")
+KINDS = ("government", "parent", "owner", "family", "persons", "person", "trust", "together", "small", "none", "unknown")
 FOUNDERS, FAMILY, FAMILIES = "founders", "founding", "founding families"
 PEOPLE = ("family", "persons", "person")
 PEOPLE_ = "people"
 # What the filing does not say and a document of the company does: code -> (the name the filing gives, or that it gives people, or "unknown";
-# the kind, where another; the name to show).
+# the kind, where another; the name to show). A kind given here is that of all promoters together, unless it ends in "+": then others stand beside it.
 # Each with its sentence, document and page in docs/archive/S359_COMPANIES/known_owners.md. It counts only while the filing names the same owner.
 KNOWN: dict[str, tuple[str, str, str]] = {
     "RELIANCE": (PEOPLE_, "", FAMILY), "SUNPHARMA": (PEOPLE_, "", FAMILY), "INFY": (PEOPLE_, "", FAMILIES), "ADANIPORTS": (PEOPLE_, "", FAMILY),
@@ -31,7 +31,18 @@ KNOWN: dict[str, tuple[str, str, str]] = {
     "PERSISTENT": (PEOPLE_, "", FAMILY), "LUPIN": (PEOPLE_, "", FAMILY), "GLENMARK": (PEOPLE_, "", FAMILY), "MOTILALOFS": (PEOPLE_, "", FOUNDERS),
     "AUBANK": (PEOPLE_, "", FAMILY), "NAUKRI": (PEOPLE_, "", FOUNDERS), "PRESTIGE": (PEOPLE_, "", FAMILY), "KALYANKJIL": (PEOPLE_, "", FAMILY),
     "ALKEM": (PEOPLE_, "", FAMILIES), "HAVELLS": ("QRG Investments and Holdings", "family", FAMILY), "LALPATHLAB": (PEOPLE_, "", FAMILY),
-    "NESTLEIND": ("Nestle S.A.", "parent", "Nestlé"), "PFIZER": ("Pfizer East India", "parent", "Pfizer Inc"), "GLAXO": ("unknown", "parent", "GSK"),
+    "BHARTIARTL": (PEOPLE_, "", FAMILY), "KOTAKBANK": (PEOPLE_, "", FAMILY), "JSWSTEEL": (PEOPLE_, "", FAMILY), "JINDALSTEL": (PEOPLE_, "", FAMILY),
+    "DLF": (PEOPLE_, "", FAMILY), "GROWW": (PEOPLE_, "", FOUNDERS), "DRREDDY": (PEOPLE_, "", FAMILY), "GODREJCP": (PEOPLE_, "", FAMILY),
+    "KIRLOSENG": (PEOPLE_, "", FAMILY), "BAJAJHLDNG": (PEOPLE_, "", FAMILY), "BAJAJ-AUTO": ("Bajaj Holdings & Investment", "family", FAMILY),
+    "BAJAJFINSV": ("Bajaj Holdings & Investment", "family", FAMILY), "JIOFIN": (PEOPLE_, "", FAMILY), "ADANIENT": (PEOPLE_, "", FAMILY),
+    "ADANIPOWER": (PEOPLE_, "", FAMILY), "ADANIGREEN": (PEOPLE_, "", FAMILY), "ADANIENSOL": (PEOPLE_, "", FAMILY),
+    "JSL": ("a family; JSL Overseas Holding", "family", FAMILY), "ASHOKLEY": ("Hinduja Automotive", "family", ""),
+    "ATGL": ("TotalEnergies Holdings; a family", "together", "the Adani Group; TotalEnergies"),
+    "IDEA": ("unknown", "together", "the Vodafone Group; the Aditya Birla Group"), "GMRAIRPORT": ("unknown", "together", "the GMR Group; Groupe ADP"),
+    "GODREJPROP": ("Godrej Industries", "parent+", "Godrej Industries"), "SRF": ("Kama Holdings", "parent", "Kama Holdings"),
+    "GILLETTE": ("Procter and Gamble Overseas India", "parent", "Procter & Gamble"), "TATACOMM": ("Panatone Finvest", "owner", "the Tata Group"),
+    "BENARAS": ("The Indian Hotels Company", "parent+", "The Indian Hotels Company"), "NESTLEIND": ("Nestle S.A.", "parent", "Nestlé"),
+    "PFIZER": ("Pfizer East India", "parent", "Pfizer Inc"), "GLAXO": ("unknown", "parent", "GSK"),
     "LINDEINDIA": ("The BOC Group", "parent", "Linde plc"), "UNITDSPR": ("Diageo Relay", "parent", "Diageo"),
     "GVT&D": ("Grid Equipments", "parent", "GE Vernova"), "BOSCHLTD": ("Robert Bosch Internationale Beteiligungen", "parent", "Robert Bosch GmbH"),
     "BRITANNIA": ("Associated Biscuits International", "parent", "Associated Biscuits International"),
@@ -68,4 +79,4 @@ def _known(r: dict) -> dict:
     filed = PEOPLE_ if r["kind"] in PEOPLE else r["name"] or r["kind"]
     if seen != filed:
         return r
-    return r | {"kind": kind or r["kind"], "name": name} | ({"part": r["all"]} if kind else {})        # a holder named here stands for all beside him
+    return r | {"kind": kind.rstrip("+") or r["kind"], "name": name} | ({"part": r["all"]} if kind and not kind.endswith("+") else {})
