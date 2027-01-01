@@ -101,7 +101,9 @@
 .plot .due{fill:var(--fill)}#c-tr .due,#m5 .due{stroke:var(--ink2);stroke-width:1}
 /* when the result came and what followed */
 .when{display:grid}
-.when div{display:flex;justify-content:space-between;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.5rem .35rem;line-height:1.3}.when dt{color:var(--ink2);white-space:nowrap}.when dd{font-weight:var(--w-strong);text-align:end}@media (max-width:22.4em){.when dt{white-space:normal}}
+.when div{display:flex;justify-content:space-between;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.5rem .35rem;line-height:1.3}.when dt{color:var(--ink2)}.when dd{font-weight:var(--w-strong);text-align:end}
+/* on the narrowest phones "Loans and leases, 30 September 2026" and its figure need two lines */
+@media (min-width:22.5em){.when dt{white-space:nowrap}}
 /* a question folded on every screen; its line carries the answer */
 .folds{margin-block-start:var(--s7);display:grid;gap:0 var(--cgap);align-items:start}
 .folds>.ask{border-block-start:1px solid var(--hair)}

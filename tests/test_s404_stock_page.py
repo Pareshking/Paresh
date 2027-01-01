@@ -79,7 +79,7 @@ def test_a_quarter_as_filed_has_one_figure_in_the_picture_the_reading_and_the_ta
     assert "\u2212\u20b93.97" in words and "\u20b90.45" not in words
     row = dict(zip(got["table"]["head"], got["table"]["rows"][0]))
     assert (row["Profit from the business"], row["Other income less one-off costs"], row["Profit as filed"], row["A share, as filed"]) == ("\u221240", "\u2013", "\u221240", "\u2212\u20b93.97")
-    assert got["table"]["rows"][1][5:9] == ["20", "0%", "5", "25"]                         # a quarter like any other keeps both
+    assert got["table"]["rows"][1][5:9] == ["20", "after \u20b920", "5", "25"]              # a quarter like any other keeps both; from 20 in whole crores no per cent (S364)
     for k in ("net", "m"):
         assert page(share(FILED), f"what='{k}';by='q';pairs();return seen('c-quarters',1200).tip.at(-1).r[0][1]").startswith("\u2212")
 
@@ -293,4 +293,4 @@ def test_every_line_of_the_price_picture_lies_in_it(over, col):
 def test_a_long_word_of_the_money_list_wraps_on_the_narrowest_phone():
     """TITAN at 320 px: "Traded on a usual day" and its rupees stood in one line, and the page slid sideways by 14 px."""
     css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
-    assert ".when dt{color:var(--ink2);white-space:nowrap}" in css and "@media (max-width:22.4em){.when dt{white-space:normal}}" in css
+    assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:22.5em){.when dt{white-space:nowrap}}" in css

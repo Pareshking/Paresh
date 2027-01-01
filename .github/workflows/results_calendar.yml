@@ -22,7 +22,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -85,6 +85,24 @@ jobs:
           git add data/results_told.csv
           bash scripts/commit_and_push.sh -m "chore(data): the hour results became known [skip ci]" \
             --what "the hour results became known" data/results_told.csv
+
+      # S398: the parts of each quarter's profit as filed (one-offs, sold businesses, companies held in part), for the new pages' profit without
+      # other income. One request for the exchange's list, then one file a result not read yet, 1.5 seconds apart, 250 at most: the busiest nights of
+      # a season are carried on the next day. No answer leaves the file as it was. The years behind were read once (R2 fundamentals/nse_result_files).
+      - name: The parts of each quarter's profit as filed (S398)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 13
+        run: python scripts/collect_result_parts.py
+
+      - name: Commit the parts of each quarter's profit
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          if [ ! -f data/reference/nse_result_parts.csv ]; then echo "nothing was written"; exit 0; fi
+          git add data/reference/nse_result_parts.csv
+          bash scripts/commit_and_push.sh -m "chore(data): the parts of each quarter's profit [skip ci]" \
+            --what "the parts of each quarter's profit" data/reference/nse_result_parts.csv
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the

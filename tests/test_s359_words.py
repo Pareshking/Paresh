@@ -278,5 +278,5 @@ def test_a_bank_without_quarters_is_still_a_bank():
 
     from src.newlook.figures import stock
     kinds = pd.DataFrame({"Sector": ["Financial Services", "Healthcare"], "Industry": ["Insurance", "Pharma"], "Basic_Industry": ["Life Insurance", "Pharmaceuticals"]}, index=["LIFE", "PILL"])
-    g = NS(inputs=NS(sector=kinds))
+    g = NS(inputs=NS(sector=kinds), quarters=pd.DataFrame(columns=["symbol"]))
     assert [stock.own_business(g, *a) for a in (("LIFE", "Sales"), ("PILL", "Sales"), ("NEW", "Revenue"), ("NEW", "Sales"))] == ["an insurer", None, "a lender", None]

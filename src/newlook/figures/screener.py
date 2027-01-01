@@ -15,6 +15,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.loaders import result_parts
 from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
@@ -27,7 +28,7 @@ NOT_HELD = {
 }
 FILES = tuple(f for f in everybody.FILES) + (
     "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
-    "reference/screener_quarters.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv")
+    "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv")
 SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)
@@ -41,7 +42,7 @@ EDGES = {"below": (-2, -5, -10), "c1": (0, 10, 25), "c3": (0, 10, 25), "c6": (0,
          "profit": (0, 10, 20, 50), "traded": (5, 10, 30, 100)}
 # What the table and its filters read, for every share at once; the rest of a share's figures comes when its row is opened or the file is asked for.
 OPEN = ("s", "n", "sec", "size", "c1", "c3", "c6", "c12", "ahead1", "ahead6", "ahead12", "below", "traded", "busy", "close", "value", "high", "low", "passes", "fails",
-        "sales", "profit", "profit_why", "rough", "share", "share_why", "keeps", "keeps_before", "tiny", "times", "times_why", "loss_without_other", "marks",
+        "sales", "profit", "profit_why", "share", "share_why", "keeps", "keeps_before", "tiny", "times", "times_why", "loss_without_other", "marks",
         "stuck", "mix", "dd", "d50", "d200", "room", "full", "lender", "ind", "yn", "then", "pday", "bore", "np1", "np0", "past")
 
 
@@ -245,7 +246,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             soon = (float(t["CMP"]) / max(float(later[s]), float(t["CMP"])) - 1) * 100
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
-            b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other")} | {"loss_without_other": False, "rough": False}
+            b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other", "other_was")} | {"loss_without_other": False}
         b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
                                                                          split_off=min(gone) if gone else None, delivery=s in delivery, full=full)
         for k, steps in EDGES.items():
@@ -255,9 +256,12 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         out[s] = b
     was = profits.year_before(end)
     grew = _a_year_before(q, was, main)
+    told = main & set(q.loc[q["quarter_end"] == end, "symbol"])      # whose own filings are counted line by line: said until it is all of them
+    n, of_all = result_parts.known(told, end)
+    filed = {"filed": [n, of_all]} if n < of_all else {}
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
-    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+    return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
 
 
 def quarters_of(row: dict[str, dict]) -> list[list]:
@@ -269,13 +273,11 @@ def quarters_of(row: dict[str, dict]) -> list[list]:
 def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[str, tuple[float, float]]:
     """{share of the Total Market list: (growth of its sales, of its profit without other income) in the quarter to `end`}, where it has both."""
     q = q[q["symbol"].isin(main)]
-    was = profits.year_before(end)
-    q = q.assign(core=profits.without_other_income(q, q["quarter_end"].isin([end, was])))
-    now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol") for d in (end, was))
-    both = now.index.intersection(then.index)
-    a, b = ((now.loc[both, c] / then.loc[both, c].where(then.loc[both, c] > 0) - 1) * 100 for c in ("sales", "core"))
-    ok = a.notna() & b.notna() & (now.loc[both, "core"] > 0)
-    return {s: (float(a[s]), float(b[s])) for s in both[ok]}
+    now, then = (q[q["quarter_end"] == d].drop_duplicates("symbol", keep="last").set_index("symbol")["sales"] for d in (end, profits.year_before(end)))
+    g = profits.growth(q, end)
+    sold = ((now / then.where(then > 0) - 1) * 100).reindex(g.index)
+    earned = g["about"]                                 # of small profits too: one count of 750 is not moved by their roundness
+    return {s: (float(sold[s]), float(earned[s])) for s in g.index[sold.notna() & (g["now"] > 0) & (g["was"] > 0)]}
 
 
 # ── everything ────────────────────────────────────────────────────────────────
@@ -464,7 +466,7 @@ def make(site: Any, first: bool = False) -> dict:
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
-        "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "tq": quarters_of(row), "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
+        "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], **told["filed"], "tq": quarters_of(row), "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
         "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "away": moved_away(have), "sold": iso(sold), "part": int(first),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]

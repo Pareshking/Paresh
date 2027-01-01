@@ -34,7 +34,7 @@ OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousand
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_days.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -121,14 +121,14 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
         return None
 
 
-def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
+def spoken_quarter(core: profits.Counted, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
     """The quarter still coming in: how many of the list have reported, those with no such quarter a year before too, and what the middle one of the
     others earned."""
     end = quarter + pd.offsets.QuarterEnd(1)
     if end not in core.index:
         return None
     g = earned.grown(core, sales, who, end)
-    return {"quarter": iso(end), "n": int(core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
+    return {"quarter": iso(end), "n": int(core.core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
 
 
 def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict, start: pd.Timestamp, day: pd.Timestamp) -> dict | None:

@@ -23,7 +23,7 @@ from src.newlook.lib.kept import Kept
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()             # S389: the closes before 2008 and those of shares outside the long file come from scripts/build_closes_beside.py
 FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
-                             "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv",
+                             "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
                              "indices/ind_niftytotalmarket_list.csv", *(f"indices/{os.path.basename(p)}" for p in INDICES_LOCAL.values()), *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
 SINCE = "2024-10-01"            # the changed days begin here
 STRIP = 36                      # trading days of a share's picture

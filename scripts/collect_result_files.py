@@ -46,7 +46,7 @@ def companies() -> list[str]:
 def wanted(listing: list[dict], who: list[str]) -> list[dict]:
     """One filing for each company and quarter: the group's before the company's own, of two versions the later. In the order of `who`."""
     d = pd.DataFrame([{"symbol": r.get("symbol"), "quarter": r.get("qe_Date"), "group": str(r.get("consolidated")).lower() == "consolidated",
-                       "sent": r.get("broadcast_Date"), "url": r.get("xbrl")} for r in listing if str(r.get("type")) == KIND])
+                       "sent": r.get("broadcast_Date") or r.get("creation_Date"), "url": r.get("xbrl")} for r in listing if str(r.get("type")) == KIND])
     d["quarter"] = pd.to_datetime(d["quarter"], format="%d-%b-%Y", errors="coerce")
     d["sent"] = pd.to_datetime(d["sent"], format="%d-%b-%Y %H:%M:%S", errors="coerce")
     d = d[d["symbol"].isin(who) & d["quarter"].notna() & d["url"].astype(str).str.endswith(".xml")]
@@ -75,14 +75,15 @@ def lines(xml: bytes) -> list[tuple[str, str, str, str, str]]:
     return out
 
 
-def listing(s) -> list[dict]:
+def listing(s, pages: int | None = None) -> list[dict]:
+    """The exchange's list of filings, the newest first; `pages`: only so many of SIZE rows (one holds the last quarter and more)."""
     from scripts.collect_results_calendar import _get_json, _url
-    out, page = [], 1
+    out, page, total = [], 1, 0
     while True:
         got = _get_json(s, _url(s, PATH), {"index": "equities", "period_ended": "all", "type": KIND, "page": page, "size": SIZE})
-        out += got["data"]
-        print(f"list, page {page}: {len(out):,} of {got['totalCount']:,}", flush=True)
-        if len(got["data"]) < SIZE or len(out) >= got["totalCount"]:
+        out, total = out + got["data"], max(total, got["totalCount"])      # a later page can come with a nought for the total
+        print(f"list, page {page}: {len(out):,} of {total:,}", flush=True)
+        if len(got["data"]) < SIZE or len(out) >= total or page == pages:
             return out
         page += 1
         time.sleep(3)
