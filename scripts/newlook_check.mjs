@@ -99,7 +99,8 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
 { // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place
   // Firefox brings a reader back by itself as well, and softly (html{scroll-behavior:smooth}): on a slow machine its way and the page's own jump
   // add up, 4 to 759 px too far, once in ten runs (1 Jan 2027: dashboard, data, market, indices, sectors). Here every browser does so, each time,
-  // as long as the page leaves it to the browser.
+  // as long as the page leaves it to the browser. The wish to be left alone belongs to an address, and Safari forgets it with every tap on a tab: so the
+  // address he rests on here begins without it in every browser.
   const softly = () => addEventListener('popstate', () => { if (history.scrollRestoration === 'manual') return; let n = 0; const t = setInterval(() => { scrollBy({ top: 12, behavior: 'instant' }); if (++n > 40) clearInterval(t); }, 40); }, { capture: true, once: true });
   const p = await open(390), other = await p.evaluate(n => [...document.querySelectorAll('#menu a')].map(a => a.getAttribute('href')).find(h => { const w = h === './' ? 'dashboard' : h; return w !== n && window.__newlook.S.set.pages[w]; }), name);
   // A first visit may show a first part; what follows is about the whole page. The rest, and newer figures, come under a reader who stands somewhere.
@@ -110,7 +111,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     const end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2 || scrollY < 2);
     if (off === null || (Math.abs(off) > 2 && !end)) fault(`the tab ${hash} lands ${off} px off its part`);
   }
-  await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(500);
+  await p.evaluate(() => { history.scrollRestoration = 'auto'; scrollTo({ top: 1500, behavior: 'instant' }); }); await p.waitForTimeout(500);
   await p.evaluate(() => { window.__n = []; window.__d = performance.getEntriesByName('newlook-drawn').length; new MutationObserver(m => { for (const x of m) if (window.__n.length < 4) { const e = x.target.nodeType === 1 ? x.target : x.target.parentElement; window.__n.push(`${e?.closest('[id]')?.id || ''} ${e?.className?.baseVal ?? e?.className ?? ''}: ${(e?.textContent || '').trim().slice(0, 50)}`); } }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
     history.replaceState(history.state, '', location.pathname + location.search); S.telling = true;      // Streamlit runs nothing for an address with a part
     dispatchEvent(new PopStateEvent('popstate', { state: history.state })); S.telling = false; history.replaceState(history.state, '', at); });

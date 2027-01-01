@@ -269,8 +269,11 @@ function bar() {
   const o = outer(); if (!o) return; const u = here(); u.searchParams.delete('owner'); const to = u.pathname.slice(4) + u.search + u.hash;
   try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
 }
-/* where the reader stands, kept with the address: the height, and what he sees there, for a page that is longer or shorter when he comes back */
-const mark = () => {try {history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}}, '')} catch {}};
+/* where the reader stands, kept with the address: the height, and what he sees there, for a page that is longer or shorter when he comes back. To bring
+   him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
+   browsers keep that wish with each address, and Safari begins afresh with every tap on a tab (an address with a part of its own): so it is told here too */
+const alone = () => {history.scrollRestoration = 'manual'};
+const mark = () => {try {alone(); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}}, '')} catch {}};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
 function clicked(e) {
   S.hold = false; S.hands = true; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -313,8 +316,7 @@ function frame(c) {
     /* the app's own <main> stands round the page's: for keys and screen readers there is one, the page's */
     S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
-    /* where the reader stood is the frame's work (land, stay). The browser would bring him there as well: Firefox softly, so that its way and the jump here added up */
-    S.own = history.scrollRestoration; history.scrollRestoration = 'manual';
+    S.own = history.scrollRestoration; alone();
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
     addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
