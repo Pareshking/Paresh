@@ -124,12 +124,17 @@ def restated(y: systems.System) -> dict | None:
 # ── everything ────────────────────────────────────────────────────────────────
 
 def _read(path: str) -> pd.DataFrame | None:
+    """One nightly file; None when it is not here or holds its heading and no row."""
     from src.loaders import app_pack
     try:
-        return pd.read_csv(app_pack.resolve(ROOT / "data" / path))
+        held = pd.read_csv(app_pack.resolve(ROOT / "data" / path))
     except (OSError, ValueError) as exc:
         logger.warning("New look: %s not read (%s).", path, type(exc).__name__)
         return None
+    if held.empty:
+        logger.warning("New look: %s holds no row.", path)
+        return None
+    return held
 
 
 def _wide(lists: dict[str, systems.System]) -> pd.DataFrame:
