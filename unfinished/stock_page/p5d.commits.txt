@@ -1,12 +1,12 @@
-045e36fa Stock page: a figure of a hundred rupees keeps its large letters, a word of the weeks clear of another (S404)
-5c09b93d Stock page: the same mends, clear of the lines of the filings branch (S404)
-6cb5de5a Stock page on a phone: the first line and the choices wrap, no figure stands past the edge (S404)
-baa0171e Stock page: two prices, and the names of the hundred rupees, never one over the other (S404)
-ea0f463d Stock page: from when a result counts, results days that open, no words on a sector nobody knows (S404)
-d8348fc9 Stock page: a quarter that stands as filed shows the filed figure everywhere, a loss stays in the picture, a figure fits its bar (S404)
-6070bf39 Join account A's branch at b1b025af (S388, S400)
-b1b025af S400: the kind of owner for 332 companies joins the new pages
-712bed5b Merge commit '56060282' into claude/amazing-hopper-kwcpmz
-ce61070e S356 and S378 done, S401: what is left of the look at every page
-6bd2d3b4 Merge commit '059ffe3b' into claude/amazing-hopper-kwcpmz
-4b4f5f3b Dashboard: the largest move of a size no longer touches the picture's edge (S388)
+a16244f4 S405, S406, S407: three jobs on the saved NSE files, a number each
+cb9f7261 S405: nothing more is deleted until the new pages are live and clean for three days (user, 1 January)
+a69e3fd9 S405: the ownership download is deleted; the result filings hold such numbers too
+b35e9b19 S405: tax numbers out of the saved ownership files, a row of its own
+de601b8e S404: a year of quarters over different numbers of shares keeps the sign of its crores (GMR Airports, Sundrop, Pine Labs)
+6ba8d758 S404: without the exchange's list of shares the Screener counts none, and without the list of splits no page says there was none
+1fc0b977 Stock page: a figure of a hundred rupees keeps its large letters, a word of the weeks clear of another (S404)
+75facef5 S401: "tonight" only in the evening of those closes; 45 shares, not 45.01; the day to which random lists count
+7b25cd61 S388: the texts for the day the new pages are shown to everybody
+b2175e82 S401: Portfolio's figures are named by every practice portfolio's file, not by the first alone
+92729dff S401: the words of 31 December, mended for the first days of January
+82ae05f1 The stock page's fifteen kinds of fault mended by account B join (S404)

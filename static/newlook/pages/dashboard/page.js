@@ -273,7 +273,8 @@ function steps(v,k,L){
     :V0.worst_three<tot?[`${cap(shares(worst.length))} took more than the list lost.`,`${full(worst)} took <b>${p1(V0.worst_three)}</b>; the list lost ${pt(tot)}.`,others+rest(V0.without_worst_three)+'.']
       :V0.worst_three<=tot/2?[`${cap(shares(worst.length))} made ${pt(V0.worst_three)===pt(tot)?'all':'most'} of ${M}\u2019s loss.`,`${full(worst)} took <b>${pt(V0.worst_three)} of the ${pt(tot)} points</b>.`,others+rest(V0.without_worst_three)+'.']
       :few?[`Sales and costs made most of ${M}\u2019s loss.`,`${full(best)} ${rest(V0.worst_three)}; the list lost ${pt(tot)}.`,'']:[`Many shares made ${M}\u2019s loss.`,`The worst three, ${full(worst)}, took <b>${pt(V0.worst_three)} of the ${pt(tot)} points</b>.`,others+rest(V0.without_worst_three)+'.'];
-  put('stepHead',head);put('stepOne',one);put('stepRest',more);put('stepUsual',`That is one month, not a pattern. The steps are exact, from closing prices. ${WAY&&WAY.step_usual?`It is usual: in the ${WAY.step_usual.months} past months since 2010 with a gain of 2% to 4%, the best three of 20 made ${bestThree(WAY.step_usual.best_three_pct)} (the rule run on past prices, with the shares of the Nifty 500).`:`${LATER}how much of a month\u2019s gain the best three usually make, on past prices.`}`);
+  /* the count behind it is of months with a gain */const few3=Math.abs(tot)>=.05&&(tot>0?V0.best_three:-V0.worst_three)>=Math.abs(tot)/2;
+  put('stepHead',head);put('stepOne',one);put('stepRest',more);put('stepUsual',`That is one month, not a pattern. The steps are exact, from closing prices. ${WAY&&WAY.step_usual?`${few3?(tot>0?'It is usual: in':'Gains are like that too: in'):'In'} the ${WAY.step_usual.months} past months since 2010 with a gain of 2% to 4%, the best three of 20 made ${bestThree(WAY.step_usual.best_three_pct)} (the rule run on past prices, with the shares of the Nifty 500).`:`${LATER}how much of a month\u2019s gain the best three usually make, on past prices.`}`);
   const pp=q=>(Math.abs(q)<.005?'0.00':(q<0?'\u2212':'+')+Math.abs(q).toFixed(2));
   frame($('#c-steps'),{n,near:true,read:'Read the steps one by one',rest:{h:`${v.Mo}, in ${num(N)} share${N===1?'':'s'}`,r:[['',sg(tot),'in all']]},
     label:`How each of the ${N} shares moved the list in ${v.M}, in points. ${R.map((r,i)=>`${i<N?co(r[0]).z:nm(i)} ${pp(r[1])}`).join('; ')}. In all ${sg(tot)}.`,
@@ -535,7 +536,7 @@ function good(v){
 /* one day in how many */
 const oneDay=(n,of)=>{const x=of/Math.max(n,.5);return x<1.5?'most days':`about one day in ${num(x<12?Math.round(x):x<95?Math.round(x/5)*5:Math.round(x/50)*50)}`};
 function usual(v,on){
-  const M=D.dots.v,A=D.above200||{},W=D.lows||{},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
+  const M=D.dots.v,A=D.above200||{},whole=v=>v==null?v:Math.round(v)/* a count that ends in a five is sent a hair above it: 45.01 */,W={...D.lows,now:whole(D.lows?.now),usual:whole(D.lows?.usual)},of=M.of,to=D.breadth_to,late=to&&to<v.asOf?to:''/* the file of averages and lows ends before the prices: its two readings carry their own day */,lo=late?longDay(late):on;
   /* share: how many days in 100 were as weak as this one or weaker; a third of the days on either side is not usual any more */
   const Q=[[`<span>Middle share of the ${of} below its <span style="white-space:nowrap">one-year</span> high</span>`,'mid_below',M.middle,M.usual_middle,M.lo,M.hi,1,'%',M.as_far_on_pct_of_days,M.since],
     ['Shares above their 200-day average','above200',A.now,A.usual,A.lo,A.hi,0,'%',A.as_low_on_pct_of_days,A.since,0,late],
@@ -742,7 +743,7 @@ function fall(v,k,L){
   const Y=[['a quarter',25],['half',50],['all',100]].map(([t,p])=>({t,p,lost:Math.round(P*p/100)}));
   put('save','What that fall would have taken from all of a person\u2019s savings, if the rest had stayed level. It is arithmetic, not a suggestion.');
   frame($('#c-save'),{label:Y.map(r=>`With ${r.t} of all savings in the list, ${r.lost}% of all savings lost`).join('; '),cap:'the whole bar is all the savings. Dim: the part in the list. Bright: what was lost.',
-    draw(w,g){const sm=w<480,l=(sm?80:104)+g,r=(sm?82:92)+g,rh=sm?48:50,b=sm?28:28,h=Y.length*rh+22,W=w-l-r;let s=T(g,13,'in the list')+T(l,13,'all the savings')+T(w-g,13,'of all savings','','end');
+    draw(w,g){const sm=w<480,l=(sm?80:104)+g,r=(sm?82:92)+g,rh=sm?48:50,b=sm?28:28,h=Y.length*rh+22,W=Math.max(0,w-l-r);let s=T(g,13,'in the list')+T(l,13,'all the savings')+T(w-g,13,'of all savings','','end');
       Y.forEach((q,i)=>{const yy=i*rh+24,m=yy+b/2+5;s+=T(g,m,cap(q.t),'n')+`<rect x="${l}" y="${yy}" width="${W}" height="${b}" rx="3" style="fill:none;stroke:var(--ink2);stroke-width:1.25"/><rect x="${l}" y="${yy}" width="${(W*q.p/100).toFixed(1)}" height="${b}" rx="3" style="fill:var(--yours);opacity:.32"/><rect x="${l}" y="${yy}" width="${(W*q.lost/100).toFixed(1)}" height="${b}" rx="3" style="fill:var(--yours)"/>`+T(w-g,m,`${q.lost}% <tspan style="font-weight:var(--w-text);font-size:var(--pic-name)">lost</tspan>`,'v num','end','style="font-size:var(--picx-19)"')});
       return{h,svg:s}}});
 }

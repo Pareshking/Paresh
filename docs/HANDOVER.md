@@ -194,7 +194,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 
 **The launch list first** (owner, 7 Dec), then:
 
-1. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night.
+1. S246: done, seen on 14 December.
 2. S247 (a), (c), (d): dividend breaks and the ONGC 5% line by name; the SS margin; MANGLMCEM 18 Jul 2013 and MPSLTD 22 Nov 2012 unchecked.
 3. S172: the live log line, then step 2, job by job. Then S233: re-measure, then decide the shared price load.
 4. S197 (b), after launch. The S237 pages not yet done.
