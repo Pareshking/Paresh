@@ -98,7 +98,12 @@ LONG_DISPUTED_UP = 0
 # day within 10 common days of it, so the same build counts fewer. Measured on the long file published 2 Dec
 # (12:36Z) against the release's references (2 Oct snapshots): Source B 445 -> 149, Yahoo 420 -> 176; the other four
 # and every level share unchanged. Left at 446 and 421, about 300 new breaks would have passed unseen.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "source_b": 149, "yahoo": 176, "ss": 0}
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "source_b": 149, "yahoo": 176, "ss": 0}
+# TejHQ takes dividends out of its closes and this file does not, so a count of all its breaks rose with every company that
+# paid one (211 -> 216 above), and ONGC's, on the 5% line, came and went. S247 (a), (d), 1 Jan 2027: 195 of the 216 are a
+# dividend on NSE's own list, by name in summary.json's breaks_by_dividend (MANGLMCEM 18 Jul 2013 Rs 6 and MPSLTD 22 Nov
+# 2012 Rs 5 among them, until then unchecked). The limit is on the 21 that none explains; measured on the file of 24 Dec 2026.
+LONG_BREAKS_TEJHQ_UNEXPLAINED = 21
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "source_b": 0.9162, "ss": 0.9806}
@@ -201,6 +206,7 @@ LONG_LIMITS = (
     Limit("summary.json", ("big_moves", "down disputed"), LONG_DISPUTED_DOWN),
     Limit("summary.json", ("big_moves", "up disputed"), LONG_DISPUTED_UP),
     *(Limit("summary.json", ("breaks_by", ref, "ours"), n) for ref, n in LONG_BREAKS_OURS.items()),
+    Limit("summary.json", ("breaks_unexplained", "tejhq"), LONG_BREAKS_TEJHQ_UNEXPLAINED),
     *(Limit("summary.json", (f"{ref}_levels", "days_within_2pct"), _share(s), "min")
       for ref, s in LONG_WITHIN_2PCT.items()),
     *(Limit("summary.json", (f"{ref}_levels", key), int(n * COMPARED_FLOOR), "min")
