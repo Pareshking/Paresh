@@ -495,8 +495,8 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         w["s6"] = ("On a year before, as filed. " if a else "As filed. ") + "Other income is part of a lender\u2019s business, so it stays in."
     elif h:
         keep = h[0][3]
-        w["k2"] = f"Loses {RS}{round(-keep)} on each {RS}100 it sells" if keep <= -.5 else f"Keeps less than {RS}1 of each {RS}100 it sells" if keep < .5 else f"Keeps {RS}{round(keep)} of each {RS}100 it sells"
-        w["h2"] = f"In a year its business {'loses' if keep <= -.5 else 'keeps'} {RS + str(round(abs(keep))) if abs(keep) >= .5 else 'less than ' + RS + '1'} {'on' if keep <= -.5 else 'of'} each {RS}100 it sells."
+        w["k2"] = f"Loses {RS}{round(-keep)} on each {RS}100 it sells" if keep <= -.5 else f"Loses less than {RS}1 on each {RS}100 it sells" if keep < 0 else f"Keeps less than {RS}1 of each {RS}100 it sells" if keep < .5 else f"Keeps {RS}{round(keep)} of each {RS}100 it sells"
+        w["h2"] = f"In a year its business {'loses' if keep < 0 else 'keeps'} {RS + str(round(abs(keep))) if abs(keep) >= .5 else 'less than ' + RS + '1'} {'on' if keep < 0 else 'of'} each {RS}100 it sells."
         w["s2"] = f"After all costs and tax, twelve months to {ttm}." + (f" The middle one of the {f.main}, lenders left out, keeps {RS}{f.keeps}." if f.keeps is not None else "")
     else:
         w["k2"] = f"{cap(number(len(q)))} quarter{'s' if len(q) != 1 else ''} of results" if len(q) < 4 else "The last quarter"
