@@ -28,7 +28,7 @@ The live site is the deciding measure (S393), with the switch on "owner".
 The live rules alone: 926 MB before, 923 after. On the test server 1,700 MB here had stood for 2.3 GB in the site's process, beside what its pages
 keep. All six tests gave the same result to the last figure.
 
-**Every choice of the own test run once** (2 January, 03:25 IST, from December 2019 on, the real engine): 145 listed ones and 35 of a reader's own
+**Every choice of the own test run once** (2 January, 03:18 IST, from December 2019 on, the real engine): 145 listed ones and 35 of a reader's own
 numbers run. One cannot, "The next day's open": no file of opening prices reaches the site. The page says so at the choice and before the
 run; the file is S425. Choices that changed nothing were followed up: after-tax rates (only the after-tax line moves), costs before 2010, "more in the calm
 ones" (said on the page: at 20 shares of 5% each there is no room), and "no gain after six months" (six holdings since 2019, each sold at that review for
