@@ -87,6 +87,12 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
     return out
 
 
+def sector_or_none(nse) -> str | None:
+    """The sector in the pages' short name, None where none is given: "not given" is no sector to rank in or to open."""
+    name = sector(nse)
+    return None if name == "Not given" else name
+
+
 def sector(nse) -> str:
     """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name. NSE's files write "Oil, Gas" and "Oil Gas": one sector."""
     text = "" if nse is None or nse != nse else str(nse).strip()
