@@ -6,19 +6,17 @@ name: The days at a price limit, alone (Backtest's own test)
 # since, keeps it here, and publishes the one table of 0.5 MB and nothing else, only with publish=yes. Without that it is a trial: all is made
 # and checked, nothing is written. It stops when its closes are not the ones the site reads.
 # About seven minutes, 10 GB.
+# THE TRIAL of 1 January: this branch only. It starts on a push to the branch, may only read, and PUBLISH is "no" because a push has no input.
 on:
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: "Put the table on the release and R2 (yes/no; no: a trial that writes nothing)"
-        default: "no"
+  push:
+    branches: ['claude/a-try-own-test']
 
 permissions:
-  contents: write
+  contents: read
 
 # The long file's own group: the two packs and the closes do not change under this run.
 concurrency:
-  group: nse-long-prices
+  group: try-own-test
   cancel-in-progress: false
 
 env:
