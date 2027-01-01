@@ -496,6 +496,43 @@ jobs:
           bash scripts/commit_and_push.sh -m "chore(data): price limits, numbers of shares and gold [skip ci]" \
             --what "the price limits" "${files[@]}"
 
+      # S395: what a reader's own test on the new Backtest page reads beside the closes: the days a share stood at its price limit, prices as
+      # printed at the start of each stretch between two actions, a day's whole trading (0.5 MB). From this build's own files and the three of
+      # the years before 2010 on the release (119 MB, seconds); 45 seconds and 3.6 GB. Built only for closes that went out above. A fault
+      # leaves the last file in place: the days after it count as days without a limit, and the file says how far it reaches. Without any
+      # file a test does not run and the page says so. Reader: src/loaders/own_test_tables.py.
+      - name: The days at a price limit, for a reader's own test (S395)
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIPELINE: r2-own-test-tables-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p early published_own_test
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir early --clobber \
+            --pattern nse_early_close.parquet --pattern nse_early_full.parquet --pattern nse_early_raw.parquet
+          # Only a release that answers without the file is "nothing published yet".
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx own_test_tables.parquet; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_own_test --pattern own_test_tables.parquet
+          fi
+          python scripts/build_own_test_tables.py --early-close early/nse_early_close.parquet \
+            --early-full early/nse_early_full.parquet --early-raw early/nse_early_raw.parquet \
+            --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_own_test
+          gh release upload data-latest data_cache/nse_long/own_test_tables.parquet --repo "$GITHUB_REPOSITORY" --clobber
+          python scripts/r2_publish.py \
+            --path data_cache/nse_long/own_test_tables.parquet \
+            --dataset prices/own_test_tables \
+            --source nse_long_build \
+            --key-root archive/prices/own_test_tables \
+            --pipeline-version "$PIPELINE" \
+            --release-tag data-latest \
+            --release-asset own_test_tables.parquet \
+            --skip-if-published
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.

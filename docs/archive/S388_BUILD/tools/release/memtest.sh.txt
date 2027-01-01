@@ -1,0 +1,8 @@
+#!/bin/bash
+# memtest.sh TREE LABEL FIRST : a fresh server, two pages open, then three own tests; FIRST=warm waits until both pages stand, cold does not
+. /tmp/claude-0/s/737984279691/scratchpad/b23/env.sh
+D=$S/b23/memtest/$2; rm -rf $D; mkdir -p $D/memo; cp -r $S/b23/app_r4cache $D/cache
+export APP_DISK_MEMO_DIR=$D/memo; SRV=http://127.0.0.1:8681 setsid nohup bash $S/b23/app.sh $1 8677 on $D/cache > $D/app.log 2>&1 &
+sleep 9; P=$(pgrep -f "server.port 8677" | head -1); echo "$P" > $D/pid; echo "at rest $(grep VmRSS /proc/$P/status)"
+(while kill -0 $P 2>/dev/null; do echo "$(date +%s) $(awk '/VmRSS|VmHWM/{printf "%d ", $2/1000}' /proc/$P/status)"; sleep 1; done > $D/rss.txt) &
+node $S/b23/memtest.js $3; echo "VmHWM, VmRSS MB: $(tail -1 $D/rss.txt)"; kill $P

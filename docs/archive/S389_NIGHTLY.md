@@ -38,7 +38,7 @@ The fear index by the exchange's own history and by its daily index file agree o
 # The second part (1 January 2027): past prices, highs, last closes, results days, funds
 
 - **The rule on past prices** is the site's engine run as the Sunday job runs it. Its fall (−36.8%) must equal `backtest_reference.json`'s within 0.1 point, or the file is not written. Fall since July 1999: −63.9%, as in
-  `BACKTEST_RECORD.md`. The drawings say −67.1%: that is the new Backtest page's own engine, where an order waits at a price limit. The two must be joined when that page comes.
+  `BACKTEST_RECORD.md`. The new Backtest page says −66.0% (the drawings −67.1%): in its own engine an order waits at a price limit (`BACKTEST_RECORD.md`, "Two falls since July 1999").
 - Spreads are the population's (S119), so skill from luck takes 75 months, not the 76 of the drawing. Random lists are drawn anew: the rule beat 15, 63, 7, 0 and 100 of 100, where the drawing had 16, 65, 7, 0.2 and 100.
 - One day late costs 1.75 points a year (drawing 1.6), measured day by day on the same days.
 - **A recovered index:** 15 recoveries since 1999, the usual share of shares back 39 of 100 (drawing 40), 29 to 57 eight times in 10 (31 to 55). May 2014: 39, not the drawing's 33. All 500 members of January 2008 have

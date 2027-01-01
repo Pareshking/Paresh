@@ -1,0 +1,10 @@
+#!/bin/bash
+# record.sh TREE LABEL: after ranks.sh of the same label; NSE's closes carried to 31 December
+. /tmp/claude-0/s/737984279691/scratchpad/b23/env.sh
+T=$1; L=$2; W=$S/b23/ranks/$L; DAY=${3:-31dec}; SV=serve; [ "$DAY" = 1jan ] && { SV=serve1; PORT=8679; }; mkdir -p $W/tmp $W/rec; export TMPDIR=$W/tmp; PORT=${PORT:-8678}
+curl -s -o /dev/null http://127.0.0.1:$PORT/ || { (cd $S/b23/$SV && exec python -I -m http.server $PORT --bind 127.0.0.1 > $S/b23/serve.log 2>&1) & sleep 2; }
+rm -rf $W/cache_$DAY; mkdir -p $W/cache_$DAY; cp $W/cache/mcap* $W/cache_$DAY/ 2>/dev/null
+cd $T; cp $S/b23/closes_$DAY.parquet data/nse_prices/closes.parquet
+export PYTHONPATH=. UMIYA_DATA_DIR=$W/cache_$DAY UMIYA_SCREENER_URL=http://127.0.0.1:$PORT/screener_prices.parquet UMIYA_NSE_LONG_URL=${LONG_URL:-http://127.0.0.1:$PORT} UMIYA_RANKINGS_URL=http://127.0.0.1:$PORT/none/rankings.parquet
+cp data/benchmarks.csv $W/bench.csv; [ "$DAY" = 1jan ] && tail -1 data/benchmarks.csv | sed "s/^2026-12-31/2027-01-01/" >> data/benchmarks.csv
+python $S/b23/record.py $W/rec/rec_$DAY.pkl $S/b23/$SV $W > $W/record_$DAY.log 2>&1; echo "rc $?"; rm -f data/nse_prices/closes.parquet; cp $W/bench.csv data/benchmarks.csv; git status --short | head -3; cat $W/record_$DAY.log | cut -c1-400 | tail -22

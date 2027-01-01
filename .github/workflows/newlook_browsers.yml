@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [webkit, firefox, chromium]
-        pages: ['dashboard actions portfolio guide', 'market indices sectors data', 'screener watchlist ?stock=SAILIFE ?stock=KOTAKBANK']
+        pages: ['dashboard actions portfolio guide', 'market indices sectors data', 'screener watchlist ?stock=SAILIFE ?stock=KOTAKBANK', 'backtest configuration']
     env:
       PYTHONPATH: .
       NEW_LOOK: 'on'
