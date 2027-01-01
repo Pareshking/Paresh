@@ -32,7 +32,7 @@ NOT_HELD = ()              # S389: whether the strongest shares inside each size
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
-         "qualified_now.json")
+         "qualified_now.json", "reference/nse/index_weights.csv")
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -80,9 +80,10 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     own = pd.Series(own["net"].to_numpy(float), index=pd.PeriodIndex(own["period"], freq="M")).sort_index()
     days = dii[dii["kind"] == "day"]
     days = pd.Series(days["net"].to_numpy(float), index=pd.to_datetime(days["period"])).sort_index()[:sessions[-1]]
-    now = m.index[-1]
     whole = [p for p in m.index if p in own.index]                  # months both have
-    last = whole[-1]
+    if not whole:
+        return None
+    now, last = m.index[-1], whole[-1]
     total = lambda s, ps: to_show(float(s.reindex(ps).sum()), 0)  # noqa: E731
     row = lambda ps: {"foreign": total(m["equity_net"], ps), "exchange": total(m["exchange_net"], ps), "new": total(m["primary_net"], ps), "indian": total(own, ps)}  # noqa: E731
     twelve = [p for p in whole if p > last - 12]
@@ -266,14 +267,22 @@ def shut(day: pd.Timestamp) -> list[str]:
     return [iso(d) for d in pd.date_range(day, day + pd.Timedelta(days=60)) if d.weekday() < 5 and not_a_session(d.date())]
 
 
+# "... for the quarter and nine months ended December 31, 2026": the month and, where the notice is not cut before it, the year
+QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d{1,2}(?:st|nd|rd|th)?\b)?(?:\W+(20\d\d))?"
+
+
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past."""
+    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
+    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
-    ahead = cal[(cal["results"] == 1) & (cal["date"] > end + pd.Timedelta(days=9))]["date"]
+    cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
+    named = cal.get("detail", pd.Series("", index=cal.index)).astype(str).str.extract(QUARTER_NAMED)
+    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year)))
+    ahead = cal[own | (named[0].isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 
@@ -340,6 +349,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # how many shares rise
     b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
+    b_tm, b_500 = sp.unrounded(b_tm, px, masks[MARKET]), sp.unrounded(b_500, px, masks[BROAD])
     line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
@@ -363,8 +373,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if record is not None and record >= mf.SINCE else None
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
-    money = bf.market_money(closes)
-    out["weights"] = None if money is None else {n: bf.whole_numbers(money)[k] for n, k in (("Nifty 50", "Nifty 50"), ("250 micro", "250 micro"))}
+    money, sheet = bf.market_money(closes), bf.weighed(market.index[-1])
+    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in ("Nifty 50", "250 micro")}, "on": iso(sheet[0]) if sheet else None}
     past = _past(px, masks, broad, reach) if reach is not None else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
@@ -483,8 +493,13 @@ def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, l
 
 
 def _read(name: str) -> pd.DataFrame | None:
+    """None too when the file holds its heading and no row: the part of the page that reads it says that its figures are not here yet."""
     try:
-        return pd.read_csv(version.held(name))
+        held = pd.read_csv(version.held(name))
     except (OSError, ValueError) as exc:
         logger.warning("New look, Market: %s not read (%s).", name, type(exc).__name__)
         return None
+    if held.empty:
+        logger.warning("New look, Market: %s holds no row.", name)
+        return None
+    return held
