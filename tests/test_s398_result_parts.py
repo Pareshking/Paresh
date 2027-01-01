@@ -34,6 +34,18 @@ def test_of_a_quarter_filed_twice_the_later_counts_and_the_groups_before_the_com
     assert rp.parts(pd.DataFrame(first + own))["net"].tolist() == [75]
 
 
+def test_a_later_version_that_tells_the_quarter_nowhere_leaves_the_figures_of_the_one_before():
+    """CG Power sent March 2025 again with the dates of April to September 2024."""
+    row = lambda filed, **r: {**dict.fromkeys(rp.COLUMNS), "symbol": "AAA", "quarter_end": pd.Timestamp(Q2), "group": True, "filed": filed, **r}  # noqa: E731
+    first, empty, full = row("2026-10-30 19:00", sales=9., net=2., pbt=3., once=1.), row("2026-11-02 10:00"), row("2026-11-05 10:00", sales=9., net=4., pbt=5.)
+    got = rp.latest(pd.DataFrame([empty, first])).iloc[0]
+    assert (got["filed"], got["net"], got["once"]) == ("2026-11-02 10:00", 2, 1)
+    got = rp.latest(pd.DataFrame([empty, full, first])).iloc[0]
+    assert (got["filed"], got["net"]) == ("2026-11-05 10:00", 4) and pd.isna(got["once"])
+    got = rp.latest(pd.DataFrame([first | {"group": False}, empty])).iloc[0]           # the company's own figures are not the group's
+    assert got["group"] and pd.isna(got["net"])
+
+
 def test_an_insurers_filing_leaves_an_empty_row_that_is_not_read(tmp_path):
     lines = pd.DataFrame(_lines(1, Q2, "2026-07-01", **WHOLE) + _lines(2, Q2, "2026-07-01", symbol="LIFE", other=3))
     p = rp.parts(lines)
@@ -148,6 +160,21 @@ def test_only_what_is_new_is_asked_for():
     assert ask([there, _filed("AAA", "02-Nov-2026 10:00:00")], _held()) == [("AAA", "2026-11-02")]
     assert ask([there], _held(group=False, filed="2026-11-09 10:00")) == [("AAA", "2026-10-30")]
     assert ask([there, _filed("BBB", "31-Oct-2026 10:00:00"), _filed("CCC", "31-Oct-2026 10:00:00")], _held()) == [("BBB", "2026-10-31")]
+
+
+def test_of_two_versions_the_later_counts_also_where_the_exchange_gives_it_no_broadcast_time():
+    """The exchange gives a revision no broadcast time, only the time its data was made. The one-time read of 1 January 2027 took the first version of 861
+    results for it: Coal India's half-year stood in the quarter's column until December."""
+    from scripts import collect_result_files as files
+    from scripts import collect_result_parts as c
+    first = _filed("AAA", "29-Oct-2026 18:23:00") | {"creation_Date": "29-Oct-2026 18:25:10"}
+    again = first | {"broadcast_Date": None, "creation_Date": "10-Dec-2026 13:20:52", "xbrl": "https://x/AAA_again.xml", "type_Sub": "Revision"}
+    for listing in ([first, again], [again, first]):
+        assert [(r["url"], r["sent"]) for r in files.wanted(listing, ["AAA"])] == [("https://x/AAA_again.xml", "2026-12-10 13:20:52")]
+        assert [r["sent"] for r in c.unread(listing, _held(filed="2026-10-29 18:23"), ["AAA"])] == ["2026-12-10 13:20:52"]
+        assert c.unread(listing, _held(filed="2026-12-10 13:20"), ["AAA"]) == []
+    # the company's own figures sent again later stay behind the group's
+    assert files.wanted([first, again | {"consolidated": "Standalone"}], ["AAA"])[0]["url"] == first["xbrl"]
 
 
 def test_the_night_adds_what_came_and_no_answer_changes_nothing(monkeypatch):

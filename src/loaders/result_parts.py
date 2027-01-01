@@ -66,8 +66,13 @@ def parts(lines: pd.DataFrame) -> pd.DataFrame:
 
 
 def latest(rows: pd.DataFrame) -> pd.DataFrame:
-    """One row per company and quarter: the group's before the company's own, of two the later one."""
-    d = rows.sort_values(["symbol", "quarter_end", "group", "filed"], na_position="first", kind="stable")
+    """One row per company and quarter: the group's before the company's own, of two the later one. A later one that tells the quarter nowhere, its dates
+    being wrong (CG Power, March 2025, sent again with April to September 2024 on it), leaves the figures of the one before; its time stands, so that it is
+    not asked for again."""
+    d = rows.sort_values(["symbol", "quarter_end", "group", "filed"], na_position="first", kind="stable").reset_index(drop=True)
+    told = d[["sales", "net", "pbt"]].notna().any(axis=1)
+    source = d.index.to_series().where(told).groupby([d["symbol"], d["quarter_end"], d["group"]]).ffill().dropna().astype(int)
+    d.loc[source.index, FIGURES] = d.loc[source, FIGURES].to_numpy()
     return d.drop_duplicates(["symbol", "quarter_end"], keep="last").reset_index(drop=True)[COLUMNS]
 
 
