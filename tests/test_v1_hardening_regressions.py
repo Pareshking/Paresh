@@ -109,6 +109,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/newlook/lib/record.py": 2,          # the index on the record's days, empty after its own last close; a share the record held at its last close
     "src/newlook/lib/shares.py": 2,          # a day's move across two sessions without a trade at most; a line of a picture, five sessions at most
     "src/newlook/lib/stock_past.py": 2,      # past prices: a share's close a year before, ten sessions back at most; a company that left keeps its last price
+    "src/newlook/lib/systems.py": 1,         # the index beside a list that is in cash, on the days after the last sale
     "src/newlook/lib/usual_counts.py": 1,    # past prices: a company that left keeps its last price for that month
     "src/newlook/figures/sectors.py": 4,     # past prices: a company that left (two); an index of the exchange a few days behind (two, five days at most)
     "src/newlook/lib/sector_counts.py": 3,   # past prices: a company that left keeps its last price; the last ten sessions; an index's last close of a year

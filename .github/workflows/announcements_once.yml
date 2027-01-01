@@ -1,0 +1,53 @@
+name: NSE announcements since 2006, once to R2 (S397)
+
+# The hour at which a result became known. One read of the exchange's list of announcements, five days at a time, two seconds apart, one request at a
+# time (about 1,530 requests, 100 minutes), the end at the first refusal that lasts. No commit, no price, no live site: the file goes to R2
+# (events/nse_announcements), private. User, 1 Jan 2027: what needs GitHub may run there, and "save in R2 if possible so reusage will be easy".
+# To be taken out with the first merge.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths: ['.github/announcements_once.start']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nse-announcements
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONPATH: .
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: The list, five days at a time
+        run: python scripts/collect_announcements.py --cache "$RUNNER_TEMP/list" --out nse_announcements.parquet --minutes 210
+      - name: What came, also when it stopped early
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nse-announcements
+          path: nse_announcements.parquet
+          retention-days: 7
+      - name: To R2
+        run: |
+          python scripts/r2_publish.py \
+            --path nse_announcements.parquet \
+            --dataset events/nse_announcements \
+            --source nse_corporate_announcements \
+            --key-root archive/events/nse_announcements \
+            --pipeline-version "nse_announcements_v1"

@@ -45,5 +45,5 @@ July to September 2026 against a year before, profit without other income:
 | Cupid | +104.3% | +101.8% |
 | Hma Agro | +24.2% | +24.5% |
 
-With a profit of ₹8 Cr and more a quarter the two are within 3 points of each other. Below that no per cent holds: Sigma Advanced had 4 with an other income of 4 in
+~~With a profit of ₹8 Cr and more a quarter the two are within 3 points of each other.~~ (Corrected 1 January on 360 pairs: from ₹30 Cr a year ago; from 8 to 15, half are off by more, `../S387_ONE_PROFIT/filings_1_jan.md`, 2.) Below that no per cent holds: Sigma Advanced had 4 with an other income of 4 in
 the page, 0.56 with 3.61 in the filing (that the profit itself differs is not explained yet).

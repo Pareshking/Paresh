@@ -378,7 +378,7 @@ def make(site: Any) -> dict:
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
         out["young"][k] = young(y, index.close[code].dropna(), title, market, mom, n500, tm, volume[k]) if fits else None
-    out["side"] = beside(read, day, market, out)
+    out["side"] = beside_index(read, day, market, out)
     every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
     short = names.shorts(every_name)
     out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
@@ -386,7 +386,7 @@ def make(site: Any) -> dict:
     return {"as_of": iso(day), "F": out}
 
 
-def beside(read: dict, day: pd.Timestamp, market: pd.Series, out: dict) -> dict:
+def beside_index(read: dict, day: pd.Timestamp, market: pd.Series, out: dict) -> dict:
     """The three lists over the same days, from the close by which all of them held shares: [list, since then, the month so far, finished
     live months]; the market last."""
     here = {"total_market": read["total_market"], **{k: read[k] for k, v in out["young"].items() if v}}

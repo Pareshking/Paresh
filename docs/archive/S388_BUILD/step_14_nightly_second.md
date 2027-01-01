@@ -56,6 +56,7 @@ Each step comes after the job's own commit, may fail alone and has a time limit.
 
 ## Left
 - ~~How much more a share moves on its results day (row 18).~~ Done 1 January, 05:30 IST: 17 of 100 shares moved more than 5% against the Nifty 500 on the session that answered their results, 3 of 100 on any other, 14,923 results since 2019. Counted again from the exchange's own hours of filing (`scripts/build_results_day_study.py`); the statistician's count of 28 December is the same in 30 of 31 seasons to 0.1 points and in the other to 0.2.
+  **Taken back, 1 January 06:50 IST:** those hours are the data file's, not the news's (F107). Both counts, December's and this one, read the same list, so that they agree proves nothing. Counted again when NSE's announcements are in (S397).
 - **The morning after the first night on main:** `closes_beside.csv`, `highest_close.json`, `index_funds.json`, `results_days.csv`, `rule_on_past_prices.json` and `strong_by_size.csv` go into `src/core/datasets.py`, so that a missed night is noticed. The first part's four stand there since 1 January.
 - Highest close of shares outside the long file, and one list of highs for every page (S368).
 - The sample files are kept on the old machine.

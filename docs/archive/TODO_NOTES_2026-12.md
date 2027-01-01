@@ -687,3 +687,19 @@ nobody sells: Bafna Pharmaceuticals (Ultra Nano, all day, 1,243 shares traded): 
 ## S160 (moved 1 January)
 
 | S160 | Residual momentum, skipping the last days, vol-managed exposure (owner, 20 Nov 2026: "write it up and run skip 5 in the engine") | A study with the pass rule fixed before results (`docs/archive/MOMENTUM_ABC_2026-11-20.md`); skip 5 run through `run_backtest`; the owner decides on the lead | [~] A and C fail, skip 5 passes by a hair; owner: "Record skip 5 as a shadow book". Done when the 1-5 Jan 2027 run has frozen December into the skip-5 ledger and its row shows in "Three systems, side by side"; review Dec 2027. [notes](archive/TODO_NOTES_2026-11.md#s160) |
+
+## Speed and tooling audit (moved 1 January)
+
+**Numba closed** by S204's rule (the day loop is now under 0.13 s). Evidence: the default Backtest run took 17.7 s
+(36.3 s under cProfile: `_rolling_high_at` 11.7 s, `_calendar_period_sharpe` 8.2 s, day loop ~6 s); layout audit
+11 min 45 s of run 45068636707's 16 min (Playwright install 21 s of it), 15 min 37 s of run 45107993629's 18 min 51 s
+after the glossary audit (#631); Streamlit Cloud runs Python 3.14.10 and already installs with uv
+(owner's deploy log, 22 Nov).
+
+## Rows shortened 1 January
+
+As they stood:
+
+| S246 | A dropped nightly index run is caught up the same night (1 Dec 2026: the 30 Nov `nse_indices.yml` slot started 14.5 h late; Sectors and Indices went stale) | `screener_catchup.yml` dispatches `nse_indices.yml` only when `data/nse_indices_recent.csv` is behind the newest settled session and no index run is queued. Done when one night's step ends "none" and a missed night's dispatches the job, run IDs here | [~] Merged in #733 (31438c8); its index step is now part of S248's general one. [notes](archive/TODO_NOTES_2026-12.md#s246) |
+| S144 | Sizing and risk overlays (owner, 19 Nov 2026: Kelly / half-Kelly and other rules to keep the upside and limit the downside) | A study with the pass rule fixed before results, its findings written down, and the leads recorded forward without touching the live system | [~] 19 Nov: done (docs/archive/RISK_OVERLAYS_2026-11-19.md): no rule passed; Kelly lowered returns. Two leads recorded as shadow books from the Dec 2026 book (TRACK_RECORD.md section 10). Review Dec 2027 |
+| S247 | Long-file audit follow-ups, 1 Dec: (a) TejHQ breaks NSE explains as dividends listed by name; (c) what moves the SS check (0.04-point margin); (d) ONGC 21 Nov 2022 counted once, by name. MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012 unchecked | The audit names the breaks and renames; limits are names, not counts; the margin explained in DATA_CORRECTNESS | Open; (b), (e) built 1 Dec. [notes](archive/TODO_NOTES_2026-12.md#s247) |

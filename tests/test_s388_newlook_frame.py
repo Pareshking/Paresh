@@ -448,3 +448,12 @@ def test_a_page_asks_the_frame_whether_newer_figures_come():
     wrong = [(p.parent.name, m) for p in sorted((ROOT / "static" / "newlook" / "pages").glob("*/page.js"))
              for m in re.findall(r"[\w$.]+\._busy", p.read_text(encoding="utf-8")) if m != "FIGURES._busy"]
     assert wrong == []
+
+
+def test_only_a_page_that_means_it_has_a_part_beside_its_figures():
+    """frame.draw calls a page's `beside()` after its figures. Portfolio had a helper of that name with four arguments, and the page ended with an
+    error from the day the frame learned the word (found by the smoke test of 1 January 2027)."""
+    for path in sorted((ROOT / "src" / "newlook" / "figures").glob("*.py")):
+        for f in ast.parse(path.read_text(encoding="utf-8")).body:
+            if isinstance(f, ast.FunctionDef) and f.name == "beside":
+                assert not f.args.args and not f.args.posonlyargs, f"{path.name}: beside() is the frame's word and is called with nothing; give the helper another name"
