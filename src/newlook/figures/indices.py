@@ -28,13 +28,16 @@ from src.newlook.lib.kept import Kept
 MARKET, BROAD = "nifty_total_market", "nifty_500"
 SIX = {"Nifty 50": "nifty_50", "Nifty 500": BROAD, "Total Market": MARKET, "Midcap 150": "nifty_midcap_150", "Smallcap 250": "nifty_smallcap_250", "Microcap 250": "nifty_microcap_250"}
 EARN = SIX | {"Nifty Next 50": "nifty_next_50", "Nifty 1000": "nifty_1000"}
+# What these are called and that they are sizes, should the list of names and groups not be here: then the page is about them alone.
+KNOWN = {"nifty_50": "Nifty 50", "nifty_next_50": "Nifty Next 50", "nifty_100": "Nifty 100", "nifty_200": "Nifty 200", BROAD: "Nifty 500", "nifty_midcap_150": "Nifty Midcap 150", "nifty_smallcap_250": "Nifty Smallcap 250",
+         "nifty_microcap_250": "Nifty Microcap 250", MARKET: "Nifty Total Market", "nifty_1000": "Nifty 1000"}
 BY_YEAR = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), ("Nifty 500", BROAD), ("Midcap 150", "nifty_midcap_150"), ("Smallcap 250", "nifty_smallcap_250"), ("Microcap 250", "nifty_microcap_250"))
 OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousands of times: drawn at this edge
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_days.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -121,14 +124,14 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
         return None
 
 
-def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
+def spoken_quarter(core: profits.Counted, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
     """The quarter still coming in: how many of the list have reported, those with no such quarter a year before too, and what the middle one of the
     others earned."""
     end = quarter + pd.offsets.QuarterEnd(1)
     if end not in core.index:
         return None
     g = earned.grown(core, sales, who, end)
-    return {"quarter": iso(end), "n": int(core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
+    return {"quarter": iso(end), "n": int(core.core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
 
 
 def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict, start: pd.Timestamp, day: pd.Timestamp) -> dict | None:
@@ -156,7 +159,7 @@ def _shares(px: pd.DataFrame, broad: pd.Series, close: pd.DataFrame, histories: 
     but the running one does, so it is counted once for each set of prices."""
     from src.engine.membership import members_on
     from src.engine.pit_breadth import member_mask
-    if reach is None:
+    if reach is None or not all(histories.get(k) for k in ("nifty_smallcap_250", "nifty_50", BROAD)) or broad.empty:
         return {}
     days, out = px.index, {}
     masks = {k: member_mask(histories[k], days[days >= pd.Timestamp(histories[k]["baseline"]["date"])], [c for c in px.columns]) for k in ("nifty_smallcap_250", "nifty_50")}
@@ -190,6 +193,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if held is None:
         raise ValueError("the index closes could not be read")
     ix = held.until(tm.as_of) if tm is not None else held
+    if not ix.groups:
+        logger.warning("New look, Indices: the names and groups of the indices are not here: the page is about the sizes alone.")
+        ix.names, ix.groups = dict(KNOWN), dict.fromkeys(KNOWN, "Broad market")
     named = {k for k, g in ix.groups.items() if g in ic.KINDS}
     ix.close = ix.close[[k for k in ix.close.columns if k in named]].dropna(how="all")
     close, pe, names, groups = ix.close, ix.pe, ix.names, ix.groups
@@ -200,9 +206,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if base[12] is None:
         raise ValueError("the index file holds less than a year")
     year = days_all[days_all >= base[12]]
-    broad = benchmark_store.read()["nifty500"].dropna().sort_index()[:day]
-    if close[BROAD].notna().any():      # the file of the exchange is the newer one of the two
-        broad = pd.concat([broad, close[BROAD].dropna()[broad.index[-1]:].iloc[1:]])
+    broad = mf.the_500(benchmark_store.read()["nifty500"].dropna().sort_index()[:day], close[BROAD].dropna() if BROAD in close else close[MARKET].dropna()[:0])
 
     out: dict[str, Any] = {"as_of": iso(day), "days": [iso(d) for d in year], "base": {str(m): iso(d) for m, d in base.items()}, "file_first": iso(days_all[0]), "shut": shut(day)}
     out["list"] = ic.every(close, pe, ix.pb, ix.dy, names, groups, base, day)
@@ -243,15 +247,15 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     # years
     whole = day.year - 1 if (day + pd.offsets.BDay(1)).year == day.year else day.year
     out["yrs"], out["last_whole"] = ic.size_years(close, BY_YEAR, day), whole
-    out["fall"] = {"same": ic.middle_fall(out["yrs"], 2022, whole), "long": ic.middle_fall(out["yrs"], 2017, whole), "since_2000": ip.by_year(broad)["usual"]}
-    out["ten"] = ic.ten_months(broad)
+    out["fall"] = {"same": ic.middle_fall(out["yrs"], 2022, whole), "long": ic.middle_fall(out["yrs"], 2017, whole), "since_2000": ip.by_year(broad).get("usual") if len(broad) else None}
+    out["ten"] = ic.ten_months(broad) if len(broad) else None
     if (ten := out["ten"]) is not None:
         days_deep = broad[ten["rows"][0]["month_end"]:]
         late = days_deep["2013":]
         under = drawdown(late)
         low = under.idxmin()
         ten["days"] = {"fall": number(under.min() * 100, 0), "from": iso(late[:low].idxmax()), "to": iso(low)}
-    record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)
+    record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None) if len(broad) else None
     out["records"] = {"base": iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
     held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
@@ -259,7 +263,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["yp"] = [number(ic.change(level, base[12], day), 4), number(ic.change(level, record, day), 4)] if len(level) and record is not None else [None, None]
 
     # what the companies earned
-    histories = {k: index_history(k) for k in dict.fromkeys((*EARN.values(), BROAD))}
+    histories = {k: index_history(k) or {} for k in dict.fromkeys((*EARN.values(), BROAD))}
+    if not histories[MARKET]:
+        logger.warning("New look, Indices: who was in the indices is not known (membership_history.json): nothing is counted over their companies.")
     q = profits.read()
     quarter = profits.quarter_of(q, day)
     core, sales = earned.wide(q)
@@ -273,16 +279,16 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             if not who and histories[k] and d == ends[-1]:      # a list younger than the quarter: its members of today, for this quarter only
                 who = members_on(histories[k], day, canonical=True)
             who = who and who - mf.NOT_ADDED
-            for part, cut in (("all", who), ("ex", None if who is None else {s for s in who if kind.get(s) != "Financial Services"})):
+            for part, cut in (("all", who), ("ex", None if who is None or not kind else {s for s in who if kind.get(s) != "Financial Services"})):
                 g = earned.grown(core, sales, cut, d) if cut else None
                 rows[part].append(None if g is None or g["n"] < .8 * len(cut) else [g["sum"], g["middle"], g["sold"], g["sold_middle"], g["n"], len(cut), g["more"]])
         if any(rows["all"]):
             out["ern"][n] = rows
     today = members_on(histories[MARKET], day, canonical=True) or set()
-    out["why"] = earned.why(core, kind, members_on(histories[MARKET], ends[-1], canonical=True) or set(), ends[-1]) if ends else None
-    out["season"] = spoken_quarter(core, sales, today, quarter) if quarter is not None else None
+    out["why"] = earned.why(core, kind, members_on(histories[MARKET], ends[-1], canonical=True) or set(), ends[-1]) if ends and kind else None
+    out["season"] = spoken_quarter(core, sales, today, quarter) if quarter is not None and today else None
     out["results"] = results_ahead(day, quarter)
-    came = results_days.pace(results_days.read(day), today, quarter + pd.offsets.QuarterEnd(1)) if quarter is not None else None
+    came = results_days.pace(results_days.read(day), today, quarter + pd.offsets.QuarterEnd(1)) if quarter is not None and today else None
     out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 
     # the shares inside the lists
@@ -297,7 +303,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         r = sp.moved(px, who, mf.on_or_before(px.index, base[12]), px.index[-1]) if who else pd.Series(dtype=float)
         if who and len(r) >= .95 * len(who) and px.index[-1] == day:
             out["mid"][n] = [number(r.median(), 4), number((r > 0).mean() * 100, 4), len(r), len(who)]
-    key = disk_memo.digest("newlook_indices_past", str(px.shape), iso(day), number(px.iloc[-1].sum(), 2), number(broad.iloc[-1], 2), disk_memo.code_fingerprint())
+    key = disk_memo.digest("newlook_indices_past", str(px.shape), iso(day), number(px.iloc[-1].sum(), 2), number(broad.iloc[-1], 2) if len(broad) else "", version.stamp(version.held("membership_history.json")), disk_memo.code_fingerprint())
     out.update(disk_memo.get("newlook_indices_past", key, lambda: _shares(px, broad, close, histories, day, reach)))
     if reach is not None:
         out["left"] = who_left(px, today, histories[MARKET], histories[BROAD], mf.on_or_before(px.index, base[12]), px.index[-1])

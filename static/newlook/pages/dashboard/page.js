@@ -26,7 +26,7 @@ const gone=(d,now)=>d<now.slice(0,10)||(d===now.slice(0,10)&&now.slice(11)>=SHUT
    buying (that day), bought (its close is past, its prices not here). wait: the check's close is past, its prices not here */
 function look(k){
   const L=LISTS[k],U=L.use,v={now:new Date(Date.now()+198e5).toISOString().slice(0,16),asOf:D.as_of,line:L.line,none:L.none},today=v.now.slice(0,10),I=D.index;
-  v.late=FIGURES._busy?0:daysLate(v.asOf,v.now);v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
+  v.late=FIGURES._busy?0:daysLate(v.asOf,v.now);v.old=v.late||!NIGHTOF(v.asOf,v.now)/* no longer today's prices */;v.next=SCHED.find(s=>s[1]>v.asOf)||SCHED.at(-1);
   const[W,B]=v.next;v.phase=v.late?'late':W>v.asOf?'between':gone(B,v.now)?'bought':today===B?'buying':'evening';v.wait=v.phase==='between'&&gone(W,v.now);
   /* prices that are late say nothing about now: the page then gives their date */
   v.now1=v.late?'on '+longDay(v.asOf):'now';
@@ -412,7 +412,7 @@ function held(L){const n=L.h.filter(h=>mine.has(h.s)).length;$('#mine-say').inne
 const places=(L,out,in_,stay)=>{const e=20-(L.h.length-out+in_);return e>0?` ${cap(num(e))} of the 20 places ${stay==='stay'&&e===1?'stays':stay} empty: no other share fits the rules, and that money is cash.`:''};
 function next(v,k,L){
   const n=L.leaving.length,come=L.joining,Q=L.rules,[W,B]=v.next,off=L.leaving.filter(g=>g.off).length,known=W<=v.asOf,N=D.calendar.new_rules,E=D.asked?.early_look,C=L.changed;
-  $('#h-next').textContent=v.phase==='bought'?`${cap(shares(n))} left at the close of ${day(B)}.`:known&&!v.late?`${n?cap(shares(n)):'No share'} leave${n<2?'s':''} at the close of ${day(B)}.`:`${v.late||v.wait?`On ${longDay(v.asOf)}\u2019s prices`:'If it were decided today'}, ${n?shares(n):'no share'} would leave.`;
+  $('#h-next').textContent=v.phase==='bought'?`${cap(shares(n))} left at the close of ${day(B)}.`:known&&!v.late?`${n?cap(shares(n)):'No share'} leave${n<2?'s':''} at the close of ${day(B)}.`:`${v.old||v.wait?`On ${longDay(v.asOf)}\u2019s prices`:'If it were decided today'}, ${n?shares(n):'no share'} would leave.`;
   put('nextOne',`${v.phase==='between'&&!v.wait?'On '+day(W,{wd:1}):'At the check'} a share goes if below <b>${Q.place}th</b> place, more than <b>${Q.price}%</b> below its one-year high, or below its <b>${Q.average}- and 50-day averages</b>.${off?` ${cap(num(off))} go${off===1?'es':''} because ${off===1?'it is':'they are'} no longer on the list ${off===1?'it was':'they were'} picked from.`:''}`);
   put('nextSub',`${come.length?`${cap(num(come.length))} other${come.length===1?'':'s'} ${come.length===n?`${known&&!v.late?(v.phase==='bought'?'took':'take'):'would take'} ${n===1?'its place':'their places'}`:known&&!v.late?v.phase==='bought'?'came in':`come${come.length===1?'s':''} in`:'would come in'}: ${and(come.map(g=>g.z+(g.p==null?'':` (${ord(g.p)})`)))}.`:known&&!v.late?`No share ${v.phase==='bought'?'came':'comes'} in.`:'No share would come in.'}${places(L,n,come.length,known&&!v.late?v.phase==='bought'?'stayed':'stay':'would stay')} ${known?`The close of ${day(W,{wd:1})} decided.`:`The close of ${day(W,{wd:1})} decides${v.wait||v.late&&gone(W,v.now)?', and we do not have it yet':''}: these are the prices of ${day(v.asOf)}, and only the check counts.`}`);
   put('nextSure',known||!E||E.failed_then_left_pct==null?'':`On past prices, of the shares that broke a rule ${num(E.days)} trading days before a check about ${E.failed_then_left_pct} in 100 left in the end; of those that broke none, about ${E.passed_then_left_pct} in 100.`);
@@ -429,7 +429,7 @@ function dates(v,k,L){
   const res=(L.results||[]).filter(([d,s])=>L.by[s]&&!gone(d,v.now));res.slice(0,8).forEach(([d,s])=>out.push([d,`${L.by[s].n} results`]));
   D.calendar.shut.forEach(([d,name])=>{if(d<=to&&!gone(d,v.now))out.push([d,`Market holiday, ${name}`])});
   $('#dates').innerHTML=out.sort((a,b)=>a[0]<b[0]?-1:1).map(r=>`<li${r[2]?' class="l"':''}><b>${day(r[0],{wd:1})}</b><span>${r[1]}</span></li>`).join('');
-  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:res.length?'No other share on the list has named a results date.':L.results?'We know of no results date ahead for this list.':LATER+'the dates of the next results of these shares.'} ${J?`On a results day ${inHundred(J.moved)} moved more than 5% against the Nifty 500; on any other day ${Math.round(J.other)} in 100 did (${J.since} to ${J.to.slice(0,4)}).`:`${LATER}how much more a share moves on its results day than on an ordinary one.`}`);
+  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:D.ages.results_old&&L.results?`${res.length?'No other share on the list':'No share of the list'} had named a results date by ${longDay(D.ages.results_old)}. What was announced since is not here yet.`:res.length?'No other share on the list has named a results date.':L.results?'We know of no results date ahead for this list.':LATER+'the dates of the next results of these shares.'} ${J?`On a results day ${inHundred(J.moved)} moved more than 5% against the Nifty 500; on any other day ${Math.round(J.other)} in 100 did (${J.since} to ${J.to.slice(0,4)}).`:`${LATER}how much more a share moves on its results day than on an ordinary one.`}`);
 }
 
 /* ---------- what stands behind the 20 prices ---------- */
@@ -476,7 +476,7 @@ function back(k,L){
 
 /* ---------- the leaders keep changing: 50 places, 14 dates, three sectors ---------- */
 function leaders(k,L){
-  const S=L.sector,sn=S[0]==='Capital goods'?'Capital goods (machines and equipment)':S[0],G=D.lead,sm=k==='smaller_companies',on=V.late?'on '+day(V.asOf):'today';
+  const S=L.sector,sn=S[0]==='Capital goods'?'Capital goods (machines and equipment)':S[0],G=D.lead,sm=k==='smaller_companies',on=V.old?'on '+day(V.asOf):'today';
   put('dotsHead',L.h.length===1?'Its one share':`The ${L.h.length||20} shares`);
   put('sector',S?`${sn} is the list\u2019s largest sector: <b>${un(S[1],0)}</b> of its money${S[2]==null?'':`, against ${un(S[2],0)} of ${k==='total_market'?'the market':`the ${L.from} it can choose from`}`}. At the check no sector may pass ${D.limit}%.`:'');
   const A2=D.led_again;put('leadNo',`${A2?`In ${A2.years} years since ${A2.from_year} the best sector index of a year led again ${A2.times?A2.times===1?'once':A2.times===2?'twice':num(A2.times)+' times':'not once'}; chance alone would give about ${Math.round(A2.by_chance)}.`:`${LATER}in how many years the year\u2019s best sector led again.`}${sm?' The 50 are counted among the 750 larger companies, so none of this list\u2019s shares can be one of them.':''}`);
@@ -503,7 +503,7 @@ function leaders(k,L){
 
 /* ================= the market ================= */
 function market(v,k,L){
-  const on=v.late?longDay(v.asOf):null;
+  const on=v.old?longDay(v.asOf):null;
   good(v);usual(v,on);lift(k,L);ways(v,L);pe(v);money();hang(v,k,L);
 }
 /* foreign money, by trading day: the running month, then the year before it */

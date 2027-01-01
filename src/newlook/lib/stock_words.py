@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from src.newlook.lib.company import COSTLY
+from src.newlook.lib.shares import TELL
 from src.ui.formats import ordinal as nth
 
 RS, CR = "\u20b9", "\u00a0Cr"
@@ -154,7 +155,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     kind = f.who["kind"]
     field = f" NSE files it under {escape(f.field)}." if f.field else ""
     was = f" Until {day(f.was[2], year=True)} its code was {escape(f.was[0])}" + (f" and its name {escape(f.was[1], quote=False)}" if f.was[1] else "") + "; its older prices and results are counted here." if f.was else ""
-    worth = f" The whole company costs <b>{rup(f.d['cap'])}{CR}.</b>" if f.d.get("cap") else ""
+    then = getattr(f, "worth_on", None)
+    worth = f" The whole company cost{'' if then else 's'} <b>{rup(f.d['cap'])}{CR}</b>{f' on {day(then)}' if then else ''}.".replace("</b>.", ".</b>") if f.d.get("cap") else ""
     if p is None:
         gone = kind == "gone"
         w["h1"] = f"{em}: <span>{'it is no longer listed on the NSE.' if gone else 'we have no price of it.'}</span>"
@@ -388,10 +390,12 @@ def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, s
             f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
 
 
-def _next_result(told, due, today) -> str:
+def _next_result(told, due, today, asked=None) -> str:
     """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed. `due` is None where the rules
-    named a day before the company was listed."""
-    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
+    named a day before the company was listed; `asked` is the day of a calendar of meetings that is not of these days, "" where there is none: then nobody knows what was announced."""
+    if not told and due is not None and asked == "" and pd.Timestamp(due) >= pd.Timestamp(today):
+        return f"by {day(due)}; the day is not here yet"
+    return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced{f' by {day(asked)}' if asked else ''}" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
 def _no_quarters(w: dict, f: SimpleNamespace) -> None:
@@ -456,6 +460,15 @@ def _place(w: dict, f: SimpleNamespace) -> None:
 
 # ── its results ───────────────────────────────────────────────────────────────
 
+def line_by_line(q: list[dict], lender: bool) -> str:
+    """For which quarters its own filings are counted line by line (S398); nothing of a lender, or once it is all of them."""
+    since = [r for r in q if r["e"] >= "2025-03-31"]
+    n = sum(bool(r.get("told")) for r in since)
+    if lender or n == len(since):
+        return ""
+    return f" Line by line from its own filings: {n or 'none'} of its {len(since)} quarter{'s' if len(since) != 1 else ''} since January 2025; in the others one-offs and companies held in part stand in its other income."
+
+
 def _earns(w: dict, f: SimpleNamespace) -> None:
     q, d = f.d["q"], f.d
     w["when"] = []
@@ -483,18 +496,18 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     rep, nxt = f.reported, f.next_result
     if rep:
         days = (pd.Timestamp(f.day) - pd.Timestamp(rep)).days
-        w["when"].append(["Reported", "today" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
+        w["when"].append(["Reported", f"{day(rep)}, the day of these prices" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
     else:
         w["when"].append(["Reported", "we do not have the day"])
     if f.later:         # it has reported since; the hole is in our file, not with the company
         w["when"][0][1] = f"{day(f.later[1], f.later[1][:4] != f.day[:4])}, the quarter to {month(f.later[0])}; we do not have its figures"
     if f.who["kind"] != "gone":
-        w["when"].append(["Next result", _next_result(nxt, f.due, f.day)])
+        w["when"].append(["Next result", _next_result(nxt, f.due, f.day, getattr(f, "asked", None))])
     for at, what in f.ahead:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
-    w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared."
+    w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared." + line_by_line(q, w["lender"])
     w["rdhead"], w["rdnot"] = after_results(d["rd"], d["ordinary"][0] if d["ordinary"] else None, f.hours)
     if not w["lender"]:
         w["rochead"], w["roc"] = f"{NOT_YET}.", "It needs what the company owns and owes at the end of each year. This site does not read those tables yet."
@@ -503,8 +516,11 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
 # ── what is paid ──────────────────────────────────────────────────────────────
 
 def other_part(e: dict) -> str:
-    """How much of the year's profit is other income, from a quarter up (S363): the Screener's card says it from the same line on."""
-    return f"; {e['other']}% of that profit is other income" if (e.get("other") or 0) >= 25 else ""
+    """How much of the year's profit is other income, from a quarter up, and what most of it was where the filings tell (S363): the Screener's card says it
+    from the same line on."""
+    if (e.get("other") or 0) < TELL:
+        return ""
+    return f"; {e['other']}% of that profit is other income" + (f", {e['other_was']}" if e.get("other_was") else "")
 
 
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
@@ -801,7 +817,8 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
         return who + ("" if alone else " and others with it"), alone, label if alone else cap(OWNERS)
     if kind == "together" and name:
         each = [escape(n, quote=False) for n in o["name"].split("; ")]          # before the "&amp;", which has the same mark
-        who = f"{cap(each[0])} and {each[1]}" if len(each) == 2 else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
+        by_name = len(each) == 2 or any(n.startswith(("the ", "a ")) for n in each)         # three, and one of them a family: they are no "three companies"
+        who = f"{cap(', '.join(each[:-1]))} and {each[-1]}" if by_name else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
         return f"{who} together", False, cap(OWNERS)
     if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
         return f"The {OWNERS}", False, cap(OWNERS)
@@ -901,6 +918,8 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
         w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
+        if getattr(f, "no_limits", False):          # a share at its lowest allowed price cannot be sold, whatever a usual day brings
+            w["s12"] += f" <b>Not here yet:</b> whether it closed at its lowest allowed price on {day(f.day)}, where nobody can be sure to sell."
     if f.stuck:
         v, u = f.stuck["traded"], f.stuck["usual"]
         w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")
@@ -920,4 +939,5 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} sessions" if since else "A close on every session of twelve months" if not miss else "Twelve months") + (f"; {miss} session{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
-        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for")
+        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
+        (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

@@ -3,7 +3,8 @@
 In one breath: the price of one share, over what that share earned for its owners in the last four quarters filed by the day,
 in today's shares. Without other income: the same, after taking out those quarters' other income less its tax; a bank, a
 lender, an insurer or a holding company as filed. A loss is "loss". Where a second fair way of counting differs by 1.5 times or
-more: "not clear", and why.
+more: "not clear", and why. Where the company's own filing is held as data (S398, lib/profits.py) its lines are counted: one-offs and sold
+businesses go too, companies held in part and regulators' entries stay, and who bore a large one-off is read from the outside owners' part.
 
     table(symbols, inputs)      one row per company: filed, without, why_filed, why_without, price, business_a_share, ...
     middle(rows)                the middle one of a list: a loss is the dearest, an unclear one keeps its first count
@@ -16,7 +17,6 @@ stood at 92 times on 24 December 2026 against 93 by the full count, and the midd
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -24,18 +24,23 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.lib import profits
+from src.newlook.lib import changes, profits
 
 ROOT = Path(__file__).resolve().parents[3]
 FAR = 1.5           # a second way this many times away: not clear
 USUAL = 0.25        # the usual tax on a company's profit
 BASE = pd.Timestamp("2026-09-30")   # the results file gives a profit a share in the shares of this day or later
 TOP = 35            # nobody pays more than 35 in 100 on other income: a higher rate comes from losses without relief or a one-off
+CUSTOMERS = 1 / 3   # more of its income than this from customers: no holding company, whatever its name
+LARGE = 0.1         # a one-off over this part of the quarter's profit without it is large
 SPLIT = 0.9         # less than this was left after a part was split off: the year's profit is not this company's
 OUTSIDE = "outside owners: whose the other income is, the file does not say"
+WHOSE_ONCE = "outside owners: who bore the one-offs, the file does not say"
 ODD_TAX = "an odd tax or a one-off: the file does not say which"
 MANY = "many new shares within the year"
-WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
+UNREAD = "the newest splits are not here yet"         # said for MANY while the nightly check of announced splits is missing: it may be one of them
+NO_TRADE = "whether other income is its trade is not known just now"       # without the file of trades: an insurer, or a company that lives on one-offs?
+WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "once_least": WHOSE_ONCE, "once_most": WHOSE_ONCE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
 
 
 @dataclass
@@ -51,6 +56,8 @@ class Inputs:
     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
     filed_at: dict = field(default_factory=dict)  # (symbol, quarter end): when the exchange had the result
     unknown: str | None = None                  # why nothing can be counted for any company
+    unread: bool = False                        # the splits of the last days may be missing
+    sorted: bool = True                         # False: the file that says which company is an insurer or a holding company is not here
 
     def __post_init__(self):
         self.kinds = {r.Index: r for r in self.sector.itertuples()}
@@ -63,6 +70,12 @@ def _due(end: pd.Timestamp) -> pd.Timestamp:
 def _two_ways(r) -> tuple[float, float, str | None, float]:
     """A quarter's business in two ways: other income taken out of the profit after its tax; or the business before tax less
     the usual tax. Then whether the quarter's tax is odd (a credit, or more than 35 in 100), and the tax on the other income."""
+    if _filed(r):
+        t = r.w_rate if r.w_before > 0 and 0 <= r.w_rate <= TOP / 100 else USUAL
+        if r.w_before > 0 and r.w_rate > TOP / 100 and _good(out := _outside(r)) and out < 0:
+            t = 0.0         # a part that loses money brings no tax back, and pays none on its own interest (Greaves's electric arm)
+        odd = "credit" if r.w_rate < 0 or (r.w_before <= 0 and r.w_rate > TOP / 100) else "high" if r.w_rate > TOP / 100 else None
+        return r.net_profit - r.w_once - r.w_other * (1 - t), r.w_usual, odd, t
     rate = r.tax_pct if r.tax_pct == r.tax_pct else 25.0
     joint = r.net_profit - (r.pbt - rate / 100 * abs(r.pbt))        # its share in companies it does not control
     joint = joint if abs(joint) > 0.02 * abs(r.pbt) + 1.5 and abs(r.pbt) > 1 else 0.0
@@ -72,19 +85,84 @@ def _two_ways(r) -> tuple[float, float, str | None, float]:
     return r.net_profit - r.other_income * (1 - t), (1 - USUAL) * (r.pbt - r.other_income) + joint, odd, t
 
 
+def _filed(r) -> bool:
+    """Whether the quarter is counted from the company's own filing."""
+    return getattr(r, "w_before", None) is not None and r.w_before == r.w_before
+
+
+def _tax(r) -> tuple[float, float]:
+    """(the profit before tax, its tax in %, a credit negative): without the one-offs where the filing tells them."""
+    return (r.w_before, r.w_rate * (100 if r.w_before > 0 else -100)) if _filed(r) else (r.pbt, r.tax_pct)
+
+
+def _outside(r) -> float:
+    """The outside owners' part of a quarter's profit as filed; nan where it is not known (owners_part)."""
+    return r.f_net - r.f_owners if _filed(r) else np.nan
+
+
+def _borne(z: list, everything: list, g: float) -> tuple[list[float], list[float], list[float]]:
+    """The owners' part of each quarter's one-offs, which no filing prints, and the least and the most it can be. Of a large one it is read from the
+    outside owners' profit: as far as that stood off its usual amount, they bore it (Grasim's own mill: all the owners'; Greaves's electric arm:
+    half). Of a small one, and where the filings do not say: the part `g`, or all of it."""
+    outside = {r.quarter_end: v for r in everything if _good(v := _outside(r))}
+    large = {r.quarter_end for r in everything if _filed(r) and abs(r.w_once) > LARGE * abs(r.net_profit - r.w_once)}
+    calm = [v for d, v in outside.items() if d not in large]
+    rows = []
+    for r in z:
+        once = r.w_once if _filed(r) else 0.0
+        if r.quarter_end in large and r.quarter_end in outside and len(calm) >= 3:
+            low, high = sorted((0.0, once))
+            each = [once - min(max(outside[r.quarter_end] - usual, low), high) for usual in (_median(calm), min(calm), max(calm))]
+            rows.append((each[0], min(each), max(each)))
+        else:
+            rows.append((once * g, min(once * g, once), max(once * g, once)))
+    return tuple([list(v) for v in zip(*rows)])
+
+
+def of_one_share(rows: list, core: list[float]) -> list[float | None]:
+    """What one share earned without other income in each quarter of `rows`, `core` being the whole group's, by the count of this file; None where the
+    filing does not tell the owners' part (there no outside owner holds one, or there is no filing)."""
+    told = [r for r in rows if _good(_outside(r))]
+    own, whole = sum(r.f_owners for r in told), sum(r.f_net for r in told)
+    g = min(1.0, max(own / whole, 0.5)) if whole > 0 and own > 0 else 0.75
+    many = [r.f_owners / r.eps for r in told if abs(r.eps) >= 1]
+    out: list[float | None] = []
+    for r, x, borne in zip(rows, core, _borne(rows, rows, g)[0] if told else [0.0] * len(rows), strict=True):
+        n = None if not _good(_outside(r)) else r.f_owners / r.eps if abs(r.eps) >= 1 or not many and r.eps else _median(many) if many else None
+        out.append(r.eps - ((r.f_net - x - r.w_once) * g + borne) / n if n else None)
+    return out
+
+
 def _far(a: float, b: float) -> bool:
     return not (a > 0 and b > 0) or max(a / b, b / a) >= FAR
 
 
-def own_business(label: str, kind) -> str | None:
-    """Other income is the business of banks, lenders, insurers and holding companies; not of brokers, funds, exchanges."""
+def lives_on(rows) -> str | None:
+    """What a company that NSE calls a holding company earns its income with, by the filings of its last quarters: "a holding company", what it owns of
+    other companies (Bajaj Holdings 100 in 100, Jio Financial 82); "a lender", interest on loans (Bajaj Finserv); "customers", fees, premiums, goods
+    (Choice and Religare nearly all, JM Financial 45, Edelweiss 38). None where no filing says so."""
+    told = [r for r in rows if _filed(r)]
+    of = lambda c: sum(v for r in told if _good(v := getattr(r, c)))  # noqa: E731
+    all_ = of("f_sales") + of("f_assoc")
+    if not told or all_ <= 0:
+        return None
+    if (of("f_sales") - of("f_lent") - of("f_held")) / all_ < CUSTOMERS:
+        return "a holding company"
+    return "a lender" if of("f_lent") >= .5 * all_ else "customers"
+
+
+def own_business(label: str, kind, rows=()) -> str | None:
+    """Other income is the business of banks, lenders, insurers and holding companies; not of brokers, funds, exchanges. `rows`: its last quarters."""
     if str(label).lower().startswith("revenue"):
         return "a lender"
     if kind is None or kind.Sector != "Financial Services":
         return None
     if kind.Industry == "Insurance":
         return "an insurer"
-    return "a holding company" if kind.Basic_Industry in ("Holding Company", "Investment Company") else None
+    if kind.Basic_Industry not in ("Holding Company", "Investment Company"):
+        return None
+    lives = lives_on(rows) or "a holding company"
+    return None if lives == "customers" else lives
 
 
 def _median(v: list[float]) -> float:
@@ -93,6 +171,66 @@ def _median(v: list[float]) -> float:
 
 def _good(v) -> bool:
     return v is not None and v == v
+
+
+def _steps(x: Inputs, s: str, since) -> list[float]:
+    return [k for d, k in x.steps.get(s, ()) if since < d <= x.day]
+
+
+def _count_on(x: Inputs, s: str, day) -> float:
+    """How many shares there were on a day, in today's shares; nan where no numbers are held."""
+    held = [n for d, n in x.counts.get(s, ()) if d <= day]
+    return held[-1] * float(np.prod(_steps(x, s, day) or [1.0])) if held else np.nan
+
+
+def _count_of(x: Inputs, s: str, end: pd.Timestamp, now: float) -> float:
+    """The shares a quarter's profit was earned on: the middle of its first and its last day."""
+    at, before = _count_on(x, s, end), _count_on(x, s, end - pd.offsets.QuarterEnd(1))
+    return (at + before) / 2 if _good(at) and _good(before) else at if _good(at) else now
+
+
+def _now(x: Inputs, s: str) -> float:
+    return _count_on(x, s, x.day) if x.counts.get(s) else float(x.shares_now.get(s, np.nan))
+
+
+def _file_factor(x: Inputs, s: str, z: list, now: float) -> float:
+    """One share of the results file is how many of today's: the file gives the profit a share as it was on the day it
+    was read; profit over profit a share is the count it used. The step that brings it to today's is taken, or none."""
+    e = [(d, k) for d, k in x.steps.get(s, ()) if BASE < d <= x.day]
+    if not e:
+        return 1.0
+    ok = [r.net_profit / r.eps for r in z if abs(r.net_profit) >= 5 and _good(r.eps) and r.eps * r.net_profit > 0]
+    if not ok or not now > 0:
+        return float(np.prod([k for d, k in e if d > z[-1].fetched] or [1.0]))
+    m, tried = now / _median(ok), [1.0]
+    for _, k in reversed(e):
+        tried.append(tried[-1] * k)
+    return min(tried, key=lambda k: abs(np.log(m / k)))
+
+
+def owners_part(q: pd.DataFrame, x: Inputs) -> pd.Series:
+    """The owners' part of each quarter's profit, nan where it is not known. One filing in ten leaves that line empty and one in fifty has another figure in
+    it: the outside owners' part (Kirloskar Brothers, June 2025), the profit with what is in no profit and loss account (PI Industries), the wrong sign. The
+    profit a share times the number of shares says which: where the line is off by more than 5 in 100 and the whole profit is not, the product stands.
+    Else the line stays if it is near the product, or the whole profit: in the year of a listing the shares of the day say little."""
+    out = []
+    near = lambda a, b, by, room: abs(a - b) <= max(by * abs(b), room)  # noqa: E731
+    for s, g in q.groupby("symbol", sort=False):
+        z, now = list(g.itertuples()), _now(x, s)
+        factor = _file_factor(x, s, z[-4:], now)
+        for r in z:
+            own, net, n = r.f_owners, r.f_net, _count_of(x, s, r.quarter_end, now) / factor
+            by_share, room = r.eps * n, .006 * n                  # two decimals of a rupee
+            if not _good(net) or not _good(by_share):
+                v = own if _good(net) and own else np.nan
+            elif _good(own) and own and near(own, by_share, .05, room):
+                v = own
+            elif near(net, by_share, .05, room):
+                v = net if near(net, by_share, .02, room) else by_share
+            else:
+                v = own if _good(own) and own and (near(own, by_share, .15, room) or near(own, net, .03, 0)) else np.nan
+            out.append((r.Index, v))
+    return pd.Series(dict(out), dtype=float).reindex(q.index)
 
 
 class _One:
@@ -105,27 +243,6 @@ class _One:
         why = self._count(rows)
         if why:
             self.out["why_filed"] = self.out["why_without"] = why
-
-    def _steps(self, since) -> list[float]:
-        return [k for d, k in self.x.steps.get(self.s, ()) if since < d <= self.x.day]
-
-    def _file_factor(self, z: list, now: float) -> float:
-        """One share of the results file is how many of today's: the file gives the profit a share as it was on the day it
-        was read; profit over profit a share is the count it used. The step that brings it to today's is taken, or none."""
-        e = [(d, k) for d, k in self.x.steps.get(self.s, ()) if BASE < d <= self.x.day]
-        if not e:
-            return 1.0
-        ok = [r.net_profit / r.eps for r in z if abs(r.net_profit) >= 5 and _good(r.eps) and r.eps * r.net_profit > 0]
-        if not ok or not now > 0:
-            return float(np.prod([k for d, k in e if d > z[-1].fetched] or [1.0]))
-        m, tried = now / _median(ok), [1.0]
-        for _, k in reversed(e):
-            tried.append(tried[-1] * k)
-        return min(tried, key=lambda k: abs(np.log(m / k)))
-
-    def _count_on(self, day) -> float:
-        held = [n for d, n in self.x.counts.get(self.s, ()) if d <= day]
-        return held[-1] * float(np.prod(self._steps(day) or [1.0])) if held else np.nan
 
     def _count(self, rows) -> str | None:       # noqa: C901, PLR0911, PLR0912, PLR0915 - one recipe, read from top to bottom
         o, x, s, day = self.out, self.x, self.s, self.x.day
@@ -155,15 +272,12 @@ class _One:
             return "a part of the company was split off"
         # each quarter: profit a share in today's shares, and the shares it was earned on
         counted = bool(x.counts.get(s))     # its numbers of shares on past days are held
-        now = self._count_on(day) if counted else float(x.shares_now.get(s, np.nan))
-        factor, profit = self._file_factor(z, now), [float(r.net_profit) for r in z]
+        now = _now(x, s)
+        factor, profit = _file_factor(x, s, z, now), [float(r.net_profit) for r in z]
         e = [r.eps / factor for r in z]
         used = [p / k for p, k in zip(profit, e) if _good(k) and k != 0 and p * k > 0]      # the count each profit a share came from
         if counted:
-            n = []
-            for r in z:
-                at, before_ = self._count_on(r.quarter_end), self._count_on(r.quarter_end - pd.offsets.QuarterEnd(1))
-                n.append((at + before_) / 2 if _good(at) and _good(before_) else at if _good(at) else now)
+            n = [_count_of(x, s, r.quarter_end, now) for r in z]
         else:       # the owners' part of the last quarter says how today's count stands to the profit; the quarters before by it
             n = [now * (p / k) / used[-1] if used and now > 0 and _good(k) and p * k > 0 and p / k < 0.9 * used[-1] else now
                  for p, k in zip(profit, e)]
@@ -191,20 +305,26 @@ class _One:
                 e[i], n[i] = profit[i] / now, now
         filed = sum(e)
         o["profit_a_share"] = filed
-        kind = own_business(z[-1].sales_label, x.kinds.get(s))
+        kind = own_business(z[-1].sales_label, x.kinds.get(s), z)
         o["lender"] = kind
         core, low, high, level = self._business(z, everything)
         g = 1.0 if not some else max(f, 0.5) if net > 0 and 0 < f < 1 else 0.75
 
-        def per(c, g=g) -> float:
-            return sum(k - (p - v) * g / q for k, p, v, q in zip(e, profit, c, n))
+        once = [r.w_once if _filed(r) else 0.0 for r in z]
+        borne, least, most = _borne(z, everything, g) if some else (once, once, once)
 
-        o["last"] = dict(filed=e[-1], without=e[-1] if kind else e[-1] - (profit[-1] - core[-1]) * g / n[-1], group=profit[-1], factor=factor)
+        def gone(c, g=g, borne=borne) -> list[float]:       # the owners' part of what is taken out of each quarter's profit
+            return [(p - v - w) * g + b for p, v, w, b in zip(profit, c, once, borne)]
+
+        def per(c, g=g, borne=borne) -> float:
+            return sum(k - v / q for k, v, q in zip(e, gone(c, g, borne), n))
+
+        o["last"] = dict(filed=e[-1], without=e[-1] if kind else e[-1] - gone(core)[-1] / n[-1], group=profit[-1], factor=factor)
         earned = sum(k * q for k, q in zip(e, n))
         if filed <= 0:
             o["why_filed"] = "loss"
         elif _good(now) and _far(earned / now, filed):
-            o["why_filed"] = f"not clear: {MANY}"
+            o["why_filed"] = f"not clear: {UNREAD if x.unread else MANY}"
         else:
             o["filed"] = o["price"] / filed
         if kind:
@@ -217,8 +337,12 @@ class _One:
         c = per(core)
         o["business_a_share"] = c
         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
-                    tax_low=per(low), tax_high=per(high), usual_tax=per(level),
-                    shares=(earned - sum((p - v) * g for p, v in zip(profit, core))) / now if _good(now) else c)
+                    once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
+                    shares=(earned - sum(gone(core))) / now if _good(now) else c)
+        why = WHY | {"shares": UNREAD} if x.unread else WHY
+        if not x.sorted and filed > 0 and c < .5 * filed:
+            o["why_without"], o["business_a_share"] = f"not clear: {NO_TRADE}", None
+            return None
         whole = any(p.is_integer() and float(r.other_income).is_integer() for p, r in zip(profit, z))
         slack = (4 * 0.5 * (1 - USUAL) if whole else 0.03) * g / (sum(n) / 4)
         if c <= 0:
@@ -226,12 +350,12 @@ class _One:
             if c > -slack:
                 o["why_without"] = "not clear: hardly any profit or loss"
             elif filed > 0 and max(ways.values()) > 0.1 * filed:
-                o["why_without"] = "not clear: " + WHY[max(ways, key=ways.get)]
+                o["why_without"] = "not clear: " + why[max(ways, key=ways.get)]
             return None
         if c < max(3 * slack, 0.1 * filed):
             o["why_without"] = "not clear: hardly any profit is left"
         elif _far(min(c, *ways.values()), max(c, *ways.values())):
-            o["why_without"] = "not clear: " + WHY[max(ways, key=lambda k: abs(np.log(max(ways[k], 1e-9) / c)))]
+            o["why_without"] = "not clear: " + why[max(ways, key=lambda k: abs(np.log(max(ways[k], 1e-9) / c)))]
         else:
             o["without"] = o["price"] / c
         return None
@@ -240,12 +364,14 @@ class _One:
     def _business(z: list, everything: list) -> tuple[list[float], ...]:
         """Each quarter's profit without other income, its second way when that one is as near, and the usual-tax way."""
         ways = {r.quarter_end: _two_ways(r) for r in everything}
-        rate = [r.tax_pct for r in everything if r.pbt > 0]
+        taxed = [_tax(r) for r in everything]
+        rate = [v for b, v in taxed if b > 0]
         always = len(rate) >= 6 and sum(v > TOP for v in rate) / len(rate) > 0.6       # losing parts that bring no tax back: no accident
         calm = [a for a, _, odd, _ in ways.values() if not odd]
         usual = _median(calm) if len(calm) >= 3 else None
-        total = sum(r.pbt for r in z if _good(r.pbt))
-        year = sum((r.tax_pct if _good(r.tax_pct) else 25) / 100 * abs(r.pbt) for r in z if _good(r.pbt)) / total * 100 if total > 0 else None
+        four = [(b, v) for b, v in taxed[-4:] if _good(b)]
+        total = sum(b for b, _ in four)
+        year = sum((v if _good(v) else 25) / 100 * abs(b) for b, v in four) / total * 100 if total > 0 else None
         even = year is not None and 0 <= year <= TOP                # odd quarters that even out over the year stand as they are
         rows = []
         for r in z:
@@ -271,7 +397,10 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     """The count for each symbol, as a table indexed by symbol."""
     want = list(dict.fromkeys(symbols))
     by: dict[str, list] = {}
-    for r in x.quarters[x.quarters["symbol"].isin(want)].itertuples(index=False):
+    rows = x.quarters[x.quarters["symbol"].isin(want)]
+    if "f_net" in rows:
+        rows = rows.join(profits.filing_lines(rows).add_prefix("w_")).assign(f_owners=owners_part(rows, x))
+    for r in rows.itertuples(index=False):
         by.setdefault(r.symbol, []).append(r)
     last_due = max(d for d in pd.date_range(x.day - pd.Timedelta(days=240), x.day, freq="QE") if _due(d) < x.day)
     rows = [_One(s, by.get(s), x, last_due).out for s in want]
@@ -363,8 +492,15 @@ def _held(read, what: str, costs: str, without):
         return without
 
 
+def _rows(table: pd.DataFrame) -> pd.DataFrame:
+    """The table itself; one without a row is a file that is not here, not one that says "none"."""
+    if table.empty:
+        raise ValueError("no row in it")
+    return table
+
+
 def _actions(root: Path) -> pd.DataFrame:
-    acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"])
+    acts = _rows(pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"]))
     return acts.assign(ex_date=pd.to_datetime(acts["ex_date"]))
 
 
@@ -378,12 +514,9 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     again = by["ex_date"].diff().dt.days.lt(6) & by["price_factor"].diff().abs().lt(1e-6)
     for (s, d), g in acts[~again].groupby(["symbol", "ex_date"]):
         out.setdefault(s, {})[d] = float(1 / g["price_factor"].prod())
-    from src.loaders import app_pack
-    log = _held(lambda: json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8")), "corporate_actions_log.json",
-                "a split of the last days counts once the exchange's own list has it", {})
-    for r in log.get("announced", {}).get("rows", []):
+    for r in changes.rows_of(day, root):        # a close after the day is one of the new shares, whether our older ones are mended or not
         d = pd.Timestamp(r["ex_date"])
-        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and r.get("status") == "ok" and r.get("factor") and \
+        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and (r.get("status") == "ok" or r.get("by") == "exchange") and r.get("factor") and \
                 not any(abs((d - k).days) < 6 for k in out.get(r["symbol"], ())):
             out.setdefault(r["symbol"], {})[d] = 1 / r["factor"]
     return {s: sorted((d, k) for d, k in v.items() if d <= day) for s, v in out.items()}
@@ -406,6 +539,18 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
     return out
 
 
+def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | None, day: pd.Timestamp) -> pd.Series:
+    """How many shares each company has: its value over the close of the same day. A value of a week ago over today's close gave a share that fell by 15%
+    "18% more shares in a year". Without a close of that day: not known."""
+    c = caps.reindex(prices.index)
+    on = pd.to_datetime(c["AsOf"], errors="coerce") if "AsOf" in c else pd.Series(pd.NaT, index=c.index)
+    close = prices.astype(float).copy()
+    for d, g in on[on < day].groupby(on):
+        then = closes[:d].tail(1) if closes is not None else pd.DataFrame()
+        close[g.index] = then.iloc[0].reindex(g.index) if len(then) else np.nan
+    return pd.to_numeric(c["MarketCap"], errors="coerce") / close
+
+
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
@@ -415,16 +560,18 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     from src.loaders import app_pack, share_counts
 
     day = pd.Timestamp(day)
-    caps = _held(lambda: pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"], "nse_market_caps.csv",
-                 "a company whose number of shares is not held is counted by its profit a share", pd.Series(dtype=float))
-    kinds = pd.read_csv(root / "data" / "reference" / "nse_classification.csv").drop_duplicates("Symbol").set_index("Symbol")
-    eq = _held(lambda: pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True)[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
+    caps = _held(lambda: _rows(pd.read_csv(app_pack.resolve(REPO_MCAP_FILE))).drop_duplicates("Symbol").set_index("Symbol"), "nse_market_caps.csv",
+                 "a company whose number of shares is not held is counted by its profit a share", pd.DataFrame(columns=["MarketCap", "AsOf"]))
+    kinds = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse_classification.csv")).drop_duplicates("Symbol").set_index("Symbol"), "nse_classification.csv",
+                  "an insurer or a holding company is not told from a company that lives on other income", pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
+    eq = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True))[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
                "no company's day of listing is known", pd.DataFrame(columns=["SYMBOL", "DATE OF LISTING"]))
     listed = dict(zip(eq["SYMBOL"], pd.to_datetime(eq["DATE OF LISTING"], format="%d-%b-%Y", errors="coerce")))
     steps, parted = _held(lambda: (split_steps(day, root), parted_off(day, closes, root)), "nse_prices/actions.parquet", "no price is set against a profit", (None, None))
     prices = pd.to_numeric(prices, errors="coerce")
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
-    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
-                  price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
+    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
+                  unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+                  price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})

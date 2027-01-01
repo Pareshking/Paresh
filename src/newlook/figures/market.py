@@ -30,9 +30,10 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
-         "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
+         "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
          "qualified_now.json", "reference/nse/index_weights.csv")
+CALENDAR_OLD = 5            # days the calendar of results may be behind
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -108,7 +109,7 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
             "by_report": to_show(nsdl[pd.to_datetime(nsdl["date"]).dt.to_period("M") == now]["equity_net"].sum(), 0), "of": twenty}
 
 
-def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Timestamp, day: pd.Timestamp) -> dict | None:
+def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Timestamp | None, day: pd.Timestamp) -> dict | None:
     """How many of the index's companies earned more than in the same quarter a year before, by quarter; what the middle one's profit did; and
     what became of the price by how much the profit of twelve months grew since the record. Profit without other income (lib/profits.py)."""
     from src.engine.membership import members_on
@@ -116,25 +117,25 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
     if end is None:
         return None
     ends = [pd.Timestamp(d) for d in sorted(q["quarter_end"].unique()) if pd.Timestamp(d) <= end]
-    core = q.assign(core=profits.without_other_income(q)).pivot(index="quarter_end", columns="symbol", values="core").sort_index()
+    core = profits.wide(q)
     rows = []
     for d in ends:
         was = profits.year_before(d)
         if was not in core.index or d not in core.index:
             continue
-        who = [s for s in earned.counted((members_on(history, d, canonical=True) or set()) - mf.NOT_ADDED, d) if s in core.columns]
-        a, b = core.loc[d, who], core.loc[was, who]
+        who = [s for s in earned.counted((members_on(history, d, canonical=True) or set()) - mf.NOT_ADDED, d) if s in core.core.columns]
+        a, b = (x[who] for x in core.alike(d, was))
         both = a.notna() & b.notna()
         if both.sum() < 100:
             continue
         rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 0), int(both.sum())])
-    twelve = core.rolling(4, min_periods=4).sum()
-    base = max((d for d in twelve.index if d - pd.Timedelta(days=45) <= since), default=None)     # the quarter that ended with the record
+    twelve = core.four()
+    base = None if since is None else max((d for d in twelve.index if d - pd.Timedelta(days=45) <= since), default=None)     # the quarter that ended with the record
     fifths = None
     if base is not None and end > base and base in twelve.index:
         who = members_on(history, since, canonical=True) or set()
         moved = sp.moved(prices, who, since, day)
-        a, b = twelve.loc[base].reindex(moved.index), twelve.loc[end].reindex(moved.index)
+        b, a = (x.reindex(moved.index) for x in twelve.alike(end, base))
         ok = (a > 0) & b.notna()
         if ok.sum() >= 200:
             group = pd.qcut((b / a - 1)[ok], 5, labels=False)
@@ -142,13 +143,17 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
     return {"rows": rows[-9:], "quarter": iso(end), "fifths": fifths, "core": twelve} if rows else None
 
 
-def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twelve: pd.DataFrame | None, end: pd.Timestamp | None, members, ago, day) -> dict | None:
+def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twelve: profits.Counted | None, end: pd.Timestamp | None, members, ago, day) -> dict | None:
     """The sector whose middle share rose most: its index over twelve months, the profit behind it, and what the middle company of it earned."""
     from src.engine.sectors_page import headline_of, sector_map
     if not ind:
         return None
     raw = ind[0][0]
-    key, kind, word = NARROWER.get(raw, (headline_of(sector_map()).get(raw), None, None))
+    try:
+        key, kind, word = NARROWER.get(raw) or (headline_of(sector_map()).get(raw), None, None)
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("New look, Market: the list of the sectors' indices not read (%s).", type(exc).__name__)
+        return None
     if key not in closes or key not in pe:
         return None
     price, times = until(closes[key], day), until(pe[key], day)
@@ -159,14 +164,30 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
     b = (behind[ago:] / behind[:ago].iloc[-1] * 100).reindex(a.index)
     middle = None
     if twelve is not None and end is not None and profits.year_before(end) in twelve.index:
-        c = pd.read_csv(version.held("reference/nse_classification.csv")).drop_duplicates("Symbol").set_index("Symbol") if kind else None
-        who = [s for s in members if s in twelve.columns and (c is None or (s in c.index and c.at[s, "Industry"] == kind))] if kind else \
-            [s for s in members if s in twelve.columns]
-        x, y = twelve.loc[end, who], twelve.loc[profits.year_before(end), who]
+        c = _read("reference/nse_classification.csv") if kind else None
+        c = pd.DataFrame(columns=["Industry"]) if kind and c is None else c if c is None else c.drop_duplicates("Symbol").set_index("Symbol")      # then no company is of the kind
+        who = [s for s in members if s in twelve.ours.columns and (c is None or (s in c.index and c.at[s, "Industry"] == kind))]
+        x, y = (v[who] for v in twelve.alike(end, profits.year_before(end)))
         g = ((x / y - 1) * 100)[(y > 0) & x.notna()]
         middle = number(g.median(), 0) if len(g) >= 10 else None
     return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
+
+
+def trading_days(held: pd.DatetimeIndex, index: pd.DatetimeIndex, reach: pd.Timestamp | None) -> pd.DatetimeIndex:
+    """The market's trading days. Without NSE's long file (`reach` None) the prices hold a day a week of the older years, and the trades reported on the others
+    would be lost: then they are those of the Nifty 500."""
+    return held if reach is not None else index[index < held[-1]].union(held)
+
+
+def by_sector(change: pd.Series, groups: dict[str, str]) -> list[list]:
+    """sp.middles(); nothing while the sector of more than one company in fifty is not known (without nse_classification.csv): those that left the index
+    would be missing, and the rest be told as all."""
+    unknown = sum(s not in groups for s in change.index)
+    if unknown > len(change) / 50:
+        logger.warning("New look, Market: the sector of %d of %d companies is not known; the sectors are not told.", unknown, len(change))
+        return []
+    return sp.middles(change, groups)
 
 
 def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
@@ -195,7 +216,7 @@ def strongest(health: pd.DataFrame, prices: pd.DataFrame, h500: dict, broad: pd.
         return None
     now, part = day.to_period("M"), None
     before = prices.index[prices.index < now.start_time]
-    if now > m.index[-1] and len(before) and before[-1].to_period("M") == m.index[-1]:
+    if h500 and len(broad) and now > m.index[-1] and len(before) and before[-1].to_period("M") == m.index[-1]:
         a = before[-1]
         recent = past_prices.one_block(prices[a - pd.DateOffset(months=15):a].dropna(axis=1, how="all"))
         snap = snapshots(recent, [a], membership=h500)
@@ -236,7 +257,7 @@ def month_by_month(record: pd.DataFrame | None, prices: pd.DataFrame, members: p
     from src.engine.system_momentum import month_so_far
     before = members.index[members.index < day.to_period("M").start_time]
     so_far = None
-    if record is not None and len(before) and str(day.to_period("M")) not in set(record["month"]):
+    if record is not None and len(before) and members.loc[before[-1]].any() and str(day.to_period("M")) not in set(record["month"]):
         a = before[-1]
         recent = past_prices.one_block(prices[a - pd.DateOffset(months=15):day].dropna(axis=1, how="all"))
         so_far = month_so_far(recent, list(members.columns[members.loc[a]]), day)
@@ -273,10 +294,14 @@ QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d
 
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
     """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
-    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on."""
+    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on. None when the
+    calendar was asked for more than CALENDAR_OLD days ago: an earlier day may have been announced since."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
+        return None
+    if (on := rc.fetched_on()) is not None and on < day - pd.Timedelta(days=CALENDAR_OLD):
+        logger.warning("New look, Market: the calendar of results (results_calendar.csv) is of %s; the first day is not told.", on.date())
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
     cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
@@ -310,41 +335,41 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     tm = systems.all_of(site, "total_market")["total_market"]
     if tm is None:
         raise ValueError("the prices of the Nifty Total Market's shares could not be read")
-    day, held = tm.as_of, frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    index = held.until(day)
+    day = tm.as_of
+    index = mf.index_file(frames(), day)
     closes, pe = index.close, index.pe
-    market, broad = until(closes[MARKET], day), until(benchmark_store.read()["nifty500"], day)
-    histories = {k: index_history(k) for k in (MARKET, BROAD, *(k for _, k in SIZES))}
+    market, broad = until(closes.get(MARKET), day), mf.the_500(until(benchmark_store.read()["nifty500"], day), until(closes.get(BROAD), day))
+    histories = {k: index_history(k) or {} for k in (MARKET, BROAD, *(k for _, k in SIZES))}
+    if not all(histories.values()):
+        logger.warning("New look, Market: who was in the indices is not known (membership_history.json): nothing is counted over their companies.")
     own = former_members.with_former_members(tm.deep, histories[MARKET])
     px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01")
-    masks = {k: member_mask(h, px.index[px.index >= pd.Timestamp(h["baseline"]["date"])], [c for c in px.columns if c in ever_members(h)])
+    masks = {k: member_mask(h, px.index[px.index >= pd.Timestamp(h["baseline"]["date"])] if h else px.index, [c for c in px.columns if c in ever_members(h)])
              for k, h in histories.items()}
     today, sessions = masks[MARKET].iloc[-1], px.index
     ago = {m: mf.on_or_before(sessions, day - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}
-    record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)       # the record that began the last long wait
+    record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None) if len(broad) else None      # the record that began the last long wait
     q = profits.read()
 
     # the index
-    out: dict[str, Any] = {"as_of": iso(day), "to": {"market": iso(market.index[-1]), "broad": iso(broad.index[-1])}}
-    out["index"] = mf.index_today(market, market.index[-1])
-    out["index500"] = {"close": number(broad.iloc[-1], 2), "below": number((broad.iloc[-1] / broad.max() - 1) * 100), "one_day": number((broad.iloc[-1] / broad.iloc[-2] - 1) * 100)}
+    out: dict[str, Any] = {"as_of": iso(day), "to": {"market": iso(mf.last_day(market)), "broad": iso(mf.last_day(broad))}}
+    out["index"] = mf.index_today(market, market.index[-1]) if len(market) else None
+    out["index500"] = None if not len(broad) else {"close": number(broad.iloc[-1], 2), "below": number((broad.iloc[-1] / broad.max() - 1) * 100), "one_day": number((broad.iloc[-1] / broad.iloc[-2] - 1) * 100)}
     out["moved"] = sp.of_the_day(px, today, day)
-    out["wait"] = {"rows": ip.below_record(broad), "waits": ip.waits(broad), "record": iso(broad.idxmax()), "since": iso(broad.index[0]),
-                   "others": {n: iso(until(closes[k], day).idxmax()) for n, k in SIZES if k in closes and len(until(closes[k], day))}}
-    out["year"], out["falls"], out["quick"] = ip.by_year(broad), ip.ten_falls(broad), ip.quick_falls(broad)
-    out["years_kept"], out["start"], out["saving"], out["loss"] = ip.years_kept(broad), ip.by_start(broad), ip.saving(broad), ip.seen_a_loss(broad)
+    out["wait"] = None if not len(broad) else {"rows": ip.below_record(broad), "waits": ip.waits(broad), "record": iso(broad.idxmax()), "since": iso(broad.index[0]),
+                   "others": {n: iso(until(closes.get(k), day).idxmax()) for n, k in SIZES if k in closes and len(until(closes.get(k), day))}}
+    for name, count in (("year", ip.by_year), ("falls", ip.ten_falls), ("quick", ip.quick_falls), ("years_kept", ip.years_kept), ("start", ip.by_start), ("saving", ip.saving), ("loss", ip.seen_a_loss)):
+        out[name] = count(broad) if len(broad) else None
     out["base"] = iso(record)
 
     # price against profit
     times = {k: until(pe.get(k), day) for k in (MARKET, BROAD, *(k for _, k in SIZES))}
-    behind = {k: (until(closes[k], day) / v).dropna() for k, v in times.items() if len(v)}
-    p, e, t = market, behind[MARKET], times[MARKET]
+    behind = {k: (until(closes.get(k), day) / v).dropna() for k, v in times.items() if len(v)}
+    p, e, t = market, behind.get(MARKET, until(None, day)), times[MARKET]
     since = p[record:].index.intersection(e.index)
-    out["profit"] = {"to": iso(t.index[-1]), "rows": [[iso(d), number(p[d] / p[since[0]] * 100), number(e[d] / e[since[0]] * 100), number(t[d])] for d in since],
-                     "earlier": ip.profits_in_waits(broad, behind[BROAD])}
-    out["dear"] = {"to": iso(min(times[k].index[-1] for _, k in SIZES)), "rows": [[n, *(number(v) for v in (r.iloc[-1], r.median(), r.quantile(.1), r.quantile(.9)))] for n, k in SIZES
+    out["profit"] = None if record is None or not len(since) else {"to": iso(t.index[-1]), "rows": [[iso(d), number(p[d] / p[since[0]] * 100), number(e[d] / e[since[0]] * 100), number(t[d])] for d in since],
+                     "earlier": ip.profits_in_waits(broad, behind[BROAD]) if BROAD in behind else {"waits": 0, "grew": 0, "fell": 0}}
+    out["dear"] = None if not all(len(times[k]) for _, k in SIZES) else {"to": iso(min(times[k].index[-1] for _, k in SIZES)), "rows": [[n, *(number(v) for v in (r.iloc[-1], r.median(), r.quantile(.1), r.quantile(.9)))] for n, k in SIZES
                                                                                 for r in [times[k][PE_SINCE:]] if len(r) > 250]}
 
     # how many shares rise
@@ -370,21 +395,21 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     members = {m: masks[MARKET].columns[masks[MARKET].loc[d]] for m, d in ago.items()}
     twelve = sp.moved(px, members[12], ago[12], day)
     out["mine"] = sp.one_hundred(twelve)
-    out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if record is not None and record >= mf.SINCE else None
+    out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if reach is not None and record is not None and record >= mf.SINCE else None
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
-    money, sheet = bf.market_money(closes), bf.weighed(market.index[-1])
+    money, sheet = (bf.market_money(closes), bf.weighed(market.index[-1])) if len(market) else (None, None)
     out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in ("Nifty 50", "250 micro")}, "on": iso(sheet[0]) if sheet else None}
-    past = _past(px, masks, broad, reach) if reach is not None else {}
+    past = _past(px, masks, broad, reach) if reach is not None and len(broad) and histories[BROAD] else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
-    gap = sp.gap_by_day(px, masks[BROAD], broad) if reach is not None else pd.DataFrame()
+    gap = sp.gap_by_day(px, masks[BROAD], broad) if reach is not None and len(broad) else pd.DataFrame()
     out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), to_show(g["middle"], 1), to_show(g["index"], 1), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
     # sizes
     above, can = sp.above_average(px)
-    level = {k: until(closes[k], day) for _, k in SIZES}
+    level = {k: until(closes.get(k), day) for _, k in SIZES}
     quarter = profits.quarter_of(q, day)
     start = None if quarter is None else mf.on_or_before(sessions, quarter)
     rel = lambda s, d: None if s.empty or s.index[-1] != day or s.index[0] > d else (float(s.iloc[-1]) / float(s[:d].iloc[-1]) - 1) * 100  # noqa: E731
@@ -421,7 +446,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         out["sizes"].update(ten=None, ten_small=None)
         caps = pd.Series(dtype=float)
     out["by_year"] = by_size_and_year(px, masks, closes, broad) if reach is not None else {"rows": [], "pairs": []}
-    waits = {n: ip.waits(s, days=0) for n, k in (("Nifty 100", "nifty_100"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250")) for s in [until(closes.get(k), day)["2016-04-01":]]}
+    waits = {n: ip.waits(s, days=0) for n, k in (("Nifty 100", "nifty_100"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250")) for s in [until(closes.get(k), day)["2016-04-01":]] if len(s)}
     volume, codes = tm.volume, {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}
     out["deep"] = [[n, min(x["deepest"] for x in w), max(w, key=lambda x: x["months"])["months"], int(max(w, key=lambda x: x["months"])["to"] is None),
                     None if volume is None else sp.traded(tm.deep, volume, [c for k in codes[n] for c in masks[k].columns[masks[k].iloc[-1]]])] for n, w in waits.items() if w]
@@ -429,36 +454,37 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # sectors, by the site's own list of today
     groups = fetch_sector_map()
-    ind = sp.middles(twelve, groups)
-    earn = earning(q, histories[MARKET], px, record, day) if record is not None else None
+    ind = by_sector(twelve, groups)
+    earn = earning(q, histories[MARKET], px, record if reach is not None else None, day)
     sums = earn.pop("core") if earn else None
     in_first = [s for s in members[12] if ind and groups.get(s) == ind[0][0]]
     out["leads"] = leading_sector(ind, closes, pe, sums, quarter, in_first if ind and ind[0][0] not in NARROWER else members[12], ago[12], day)
     recent = px[day - pd.DateOffset(months=27):][[c for c in px.columns if c in today.index[today]]]
-    hi, lo, _ = mq._hl_flags(recent)
-    fresh = sp.lately_new(hi, lo, list(today.index[today]), groups)
+    hi, lo, _ = mq._hl_flags(recent) if len(recent.columns) else (recent, recent, None)
+    fresh = sp.lately_new(hi, lo, list(today.index[today]), groups) if len(recent.columns) else {}
     out["sectors"] = {"rows": [[names.sector(k), m, n] for k, m, n in ind], "fresh": {names.sector(k): v for k, v in fresh.items()}}
     out["earning"] = earn
     out["results_next"] = results_ahead(day, quarter)
 
     # who bought, who sold
     nsdl, dii = (_read(n) for n in ("nsdl_fpi_daily.csv", "nse_dii.csv"))
-    fl = foreign(nsdl, dii, sessions, str((record.to_period("M") + 1) if record is not None else "2024-10"))
+    traded = trading_days(sessions, broad.index, reach)
+    fl = foreign(nsdl, dii, traded, str((record.to_period("M") + 1) if record is not None else "2024-10"))
     twenty = fl.pop("of") if fl else None
     if fl:
         fl["of_value"] = mf.of_the_value(caps, list(today.index[today]), fl)
     out["flow"] = fl
 
     # what changed
-    ten = lambda d: number(mq.ten_month_today(market, d))  # noqa: E731
-    then = {"now": market.index[-1], "month": ago[1], "year": ago[12]}
+    ten = lambda d: None if d is None or not len(market) else number(mq.ten_month_today(market, d))  # noqa: E731
+    then = {"now": mf.last_day(market) or mf.last_day(broad), "month": ago[1], "year": ago[12]}
     out["changed"] = {"month_ago": iso(ago[1]), "year_ago": iso(ago[12]), "ten": {k: ten(d) for k, d in then.items()},
                       "times": {k: at(t, d) for k, d in then.items()}, "profit": {k: year_on_year(e, d) for k, d in then.items()}, "small": out.pop("small_year"),
                       "flow": None if twenty is None else {"now": fl["twenty_one"]["now"], "month": twenty(ago[1]), "year": twenty(ago[12])}, "year_change": number(rel(market, ago[12])) if rel(market, ago[12]) is not None else None}
 
     # gold, bonds and cash beside the shares; what became of shares stuck at their lowest price allowed (S389). None where the file is not there or old
     prices = {k: other_prices.series(k, day) for k in ("gold", "bonds", "cash")}
-    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values()))
+    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values())) if len(broad) else None
     stuck = price_limits.study()
     out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
     out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]
@@ -468,17 +494,18 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if out["strong"]:
         out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)
     out["fifth"] = month_by_month(_read("momentum_health_750.csv"), px, masks[MARKET], day)
-    out["signs"] = signs.seven(broad, b_500, nsdl, health, signs.passing(px, histories[BROAD], day), sessions, day)
+    out["signs"] = signs.seven(broad, b_500, nsdl, health, signs.passing(px, histories[BROAD], day), traded, day) if len(broad) else None
     out["gaps"] = mf.without_a_close(tm.ranking)
     out["weather"] = mf.strong_by_weather(health, broad) if health is not None else None
-    out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
+    if out["quick"]:
+        out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
     out["shut"] = shut(day)
     return {"as_of": iso(day), "data": out}
 
 
 def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, limit: float = -.02) -> int | None:
     """On days on which the index fell 2% or more: of 100 companies how many fell, in the middle case."""
-    days = [d for d in change.index[change <= limit] if d in members.index]
+    days = [d for d in change.index[change <= limit] if d in members.index and members.loc[d].any()]
     if len(days) < 20:
         return None
     at_ = prices.index.get_indexer(days)

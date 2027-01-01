@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 1 Jan 2027, 08:15 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 1 Jan 2027, 15:20 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,23 +15,24 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (1 Jan 2027, 08:15 IST)
+## Start here (1 Jan 2027, 15:20 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
-1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose). Twelve new pages are built on real figures behind `NEW_LOOK`, which is off (S388). Read
-   [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md): what stands, how it was checked, "Next round" = the work left. Backtest alone is a patch there
-   (`zcat` it into `git apply` on this branch; tried on 1 Jan) and needs `claude/vibrant-shannon-i0iq0d`.
-2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, **aim Saturday 2 January, evening** (user, 1 Jan: "Tomorrow we can go live"), when the six checks of `trig_012FipV6JruDLxhBBTev4Xd1` pass; else Sunday evening, else the 5th; the last word is the user's: the switch is a line in Streamlit's settings. **List closed on 1 Jan** (user: "we have enough things", live early once all is tested): before the go only S356, S366, S378, S393, S398 (with S363, S364), S400-S402; a new idea gets a number and waits. **Earlier (user, 1 Jan: lock December "as a one time task", tested "with Monday's price"):** December locked by hand once on 1 Jan, 23:50 IST, when that day's closes are in; full read then, not on the 5th; clean: merges from 2 Jan, 03:05 IST, switch off, **without parts 3, 4 and 6 of `vibrant-shannon`** (user, 1 Jan, 10:20: the price file later with the live ranks, after old and new figures; it would stop the nightly build, #914): the new Backtest page on today's two price files; the user alone sees them from about 11:30; Monday's night is read with them on. Ranks, record and price files wait.
-3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
-   **Order of work now:** the "Next round" list; S351's corrections ready for 7 January; memory of two pages beside an own test; the live site's own speed with the switch on "owner" before the 8 January table.
-4. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
-   **Two accounts work here** (user, 1 Jan): issue #914's first post is the board, who does what and where it is saved. Unfinished work of this account's helpers is pushed as a backup
-   (user, 1 Jan), not merged: `claude/a-eyes` (S401), `a-filings` (S398), `a-owners` (S400), `a-release` (the chain of merges, the new Backtest page).
-   **Read once, kept on R2:** `fundamentals/screener_companies`; `events/nse_announcements` (S397, 1.67 million since 2006); on their way from GitHub: `fundamentals/nse_result_files` (S398, run 53065940162; its last step fails, so put it there with `.github/keep_once.start`), then S400's ownership files.
-   **S359's pages are read** (1 Jan, 01:36 IST, run 53021182699: 1,538 of 1,538 companies, none refused) and stay in R2 (`fundamentals/screener_company_pages`; `scripts/screener_pages_keep.py unpack` gives them back): nobody asks the site for them again before the next results.
-5. **Only on the old machine:** test copies of the prices (rebuilt by letting the app download them once into an empty `UMIYA_DATA_DIR`), pictures, and the studio's working files. The drawings,
-   reports and [small tools](archive/S388_BUILD/tools) are in the repository (`SCRATCH` in a tool = your own scratch folder).
+1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose): twelve new pages on real figures behind `NEW_LOOK`, which is off (S388). What stands and how it was
+   checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). **What merges is the chain** `claude/a-release-r2`, `-r3`, `a-release` (small fixes, the new pages, the new Backtest page on
+   today's two price files), renewed from this branch; steps, checks and the way back: `archive/S388_BUILD/step_24_release.md` on `claude/a-release`.
+2. **The plan** (user, 1 Jan: lock December "as a one time task"; "Tomorrow we can go live"): December locked by ONE start by hand on 1 Jan, 23:50 IST, when that day's closes are in; read in full; clean: merges from
+   2 Jan, 03:05 IST, one at a time, switch off; then the job that makes the days at a price limit ("your own test" reads it); about 11:30 the user alone sees the pages (`NEW_LOOK = "owner"`, a line in
+   Streamlit's settings, the user's hand); six checks (`trig_012FipV6JruDLxhBBTev4Xd1`); **Saturday evening for everybody** if all pass, else Sunday evening, else the 5th. Monday's night is read with them on.
+   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: the price file later with the live ranks, after old and new figures; it would stop the nightly build, #914). The list
+   is closed (user: "we have enough things"): a new idea gets a number and waits.
+3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
+   limits, the jobs with a fixed time. Helpers' unfinished work is pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400).
+4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
+   **Read once, kept on R2, never asked for again:** `fundamentals/screener_company_pages` (S359, 1,538 companies, `scripts/screener_pages_keep.py unpack`), `fundamentals/screener_companies`,
+   `events/nse_announcements` (S397, 1.67 million since 2006), `fundamentals/nse_result_files` (S398), `fundamentals/nse_owner_files` (S400).
+5. **The checks fire into the old session.** `list_triggers` shows them, "Dated checks" below says what each is for: re-create each in the new session (`get_trigger` gives its text), then switch the old one off.
 6. **How the user works:** plain words, weak points first, at most four helpers, nothing new from 92% of a five-hour limit, all saved at 95%. Every removal from a page is theirs to decide.
 
 ## Who is working (check before starting anything)
@@ -43,7 +44,7 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
 | **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311, S315, S317, S329: the audit, its fixes, the later selling rule and "Best mix", done | `claude/amazing-hopper-kwcpmz` | Items 10-13 below |
-| **A session on the owner's other Claude account** ("account B"; user, 1 Jan 2027) | Asked on 1 Jan: what could stop that night's lock of December, reading only | its own new one | Talk: [issue #914](https://github.com/Pareshking/Paresh/issues/914), read hourly; information, not approval |
+| **A session on the owner's other Claude account** ("account B"; user, 1 Jan 2027) | By the board, with its own branches; joined by the session above | `claude/b-...` | Talk: [issue #914](https://github.com/Pareshking/Paresh/issues/914), read hourly; information, not approval |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.

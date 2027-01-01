@@ -79,7 +79,7 @@ def test_a_quarter_as_filed_has_one_figure_in_the_picture_the_reading_and_the_ta
     assert "\u2212\u20b93.97" in words and "\u20b90.45" not in words
     row = dict(zip(got["table"]["head"], got["table"]["rows"][0]))
     assert (row["Profit from the business"], row["Other income less one-off costs"], row["Profit as filed"], row["A share, as filed"]) == ("\u221240", "\u2013", "\u221240", "\u2212\u20b93.97")
-    assert got["table"]["rows"][1][5:9] == ["20", "0%", "5", "25"]                         # a quarter like any other keeps both
+    assert got["table"]["rows"][1][5:9] == ["20", "after \u20b920", "5", "25"]              # a quarter like any other keeps both; from 20 in whole crores no per cent (S364)
     for k in ("net", "m"):
         assert page(share(FILED), f"what='{k}';by='q';pairs();return seen('c-quarters',1200).tip.at(-1).r[0][1]").startswith("\u2212")
 
@@ -271,3 +271,37 @@ def test_the_choices_and_the_first_line_wrap_before_the_page_slides():
     css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
     phone = "".join(b for b in css.splitlines() if b.startswith("@media (max-width:47.99em)"))
     assert ".picks .chips{flex-wrap:wrap}" in phone and "nowrap" not in re.sub("white-space:nowrap", "", phone)
+
+
+# ── what the count over all 2,688 pages found besides (1 January 2027) ────────
+
+@pytest.mark.parametrize(("over", "col"), [("market", 4), ("fifty", 3)])
+def test_every_line_of_the_price_picture_lies_in_it(over, col):
+    """AFSL against the market: the market's line ran 796 px under the picture, through the words below it. AQYLON: the 50-day average stood over its upper edge."""
+    n = 250
+    calm = [[i, 201 + (i % 40 == 0) * 8, 201, 201, 100 - 30 * (100 < i < 200), 5] for i in range(n)]             # the price stands, the market falls by a third
+    fell = [[i, max(20, 200 - 4 * i), 300, max(20, 260 - 4 * i), 100, 5] for i in range(n)]                      # the price falls, its average is far over it
+    px = calm if over == "market" else fell
+    assert px[120][col] is not None
+    f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2026-04-26", ath=[209, "2026-04-26"], hi=[209, "2026-04-26"], first="2026-12-25")
+    got = page(f, f"span='365';over='{over}';life();return seen('c-life',1280)")
+    line = re.search(rf'<path class="{"line" if over == "market" else "fifty"}" d="([^"]+)"', got["svg"])[1]
+    ys = [float(y) for _, y in re.findall(r"(-?[\d.]+)[ ,](-?[\d.]+)", line)]
+    assert len(ys) > 50 and min(ys) >= 40 and max(ys) <= got["h"] - 100, (min(ys), max(ys), got["h"])
+
+
+def test_a_long_word_of_the_money_list_wraps_on_the_narrowest_phone():
+    """TITAN at 320 px: "Traded on a usual day" and its rupees stood in one line, and the page slid sideways by 14 px."""
+    css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
+    assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:22.5em){.when dt{white-space:nowrap}}" in css
+
+
+@pytest.mark.parametrize("w", [1280, 768, 390, 320])
+@pytest.mark.parametrize("last", [[94.7, .3, .2, 4.8], [99.0, None, .1, .9], [2.0, 1.0, 1.5, 95.5]])
+def test_the_names_beside_the_owners_stay_in_the_picture(w, last):
+    """IDBI, KIOCL, PSB: three small parts over a large one pushed "All others" out over the upper edge; the other way round they stand on the ground."""
+    own = [[f"{m} {n}", 1075.0, *[None if v is None else v * 10.75 for v in last], 500000, *last] for n in (2025, 2026) for m in ("Mar", "Jun", "Sep", "Dec")]
+    got = page(share([quarter(ENDS[-1], 2.0)], own=own, counted=True), f"owners();return seen('c-own',{w})")
+    _apart(got)
+    boxes = _boxes(got)
+    assert min(b[3] for b in boxes) >= 0 and max(b[4] for b in boxes) <= got["h"] + 1 and "All others" in [b[0] for b in boxes]

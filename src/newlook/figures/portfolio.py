@@ -27,7 +27,7 @@ MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
 OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
 NOT_HELD = ()              # S389: the years before are counted by the Sunday job (scripts/build_rule_past.py, "record_rule")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json", "results_calendar.csv",
-                                                      "results_calendar_meta.json", "reference/screener_quarters.csv")) + (
+                                                      "results_calendar_meta.json", "reference/screener_quarters.csv", "reference/nse_result_parts.csv")) + (
     "book_exposure.csv", "reference/nse/symbolchange.csv", "price_limits.json", "at_limit.csv", "reference/nse/founders.csv",
     *(s.ledger_path.name for s in SHADOWS.values()))       # the practice portfolios: a file each, written when its first month is recorded
 OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MARKET), ("Nifty 500", "nifty_500"), ("Momentum 50", "nifty500_momentum_50"),
@@ -280,7 +280,7 @@ def make(site: Any) -> dict:
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
-    if not len(tm.book) or not tm.record.get("live_meta"):
+    if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
         return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, yardstick.of("total_market", index.close, day))}}
 
     # the record: worked out, then live
@@ -299,8 +299,8 @@ def make(site: Any) -> dict:
                last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))
 
     # its shares: what each brought, what it holds
-    points, fee = record.brought(tm, px, start, day)
-    points_old, fee_old = record.brought(tm, px, first, start) if old else (pd.DataFrame(), 0.0)
+    new, before_ = record.brought(tm, px, start, day), record.brought(tm, px, first, start) if old else None
+    (points, fee), (points_old, fee_old) = new or (pd.DataFrame(), 0.0), before_ or (pd.DataFrame(), 0.0)
     industry = {**{s: names.sector(i) for s, i in zip(ranked["Symbol"], ranked["Industry"])}}
     more = record_sector_map(list(points.columns.union(points_old.columns)), tm.system)
     sector = lambda s: industry.get(s) or names.sector(more.get(s))  # noqa: E731
@@ -308,8 +308,8 @@ def make(site: Any) -> dict:
     each = lambda p: [[s, sector(s), number(v, 6), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
     own = float(live[-1][1]) - 100
     out["who"] = {"shares": each(points), "costs": number(-fee, 4), "own": number(own, 4), "rest": number(own - float(points.iloc[-1].sum()) + fee, 4),
-                  "to": gap, "part": {s: number(v, 6) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
-    out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if old else None
+                  "to": gap, "part": {s: number(v, 6) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]} if new else None
+    out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if before_ else None
     held, out["placedays"] = holdings(tm, px, start, sessions, history)
     meta = tm.record["live_meta"]
     out.update(held=held, fill=iso(meta["fill_date"]), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
@@ -318,6 +318,9 @@ def make(site: Any) -> dict:
     pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
     lists = {k: y for k, y in read.items() if y is not None and y.as_of == day}
     prices = former_members.with_former_members(dashboard._wide(lists), history)      # those that left the 750 since the day a count begins are in it
+    if gone := len(pool(start) - set(prices.columns)):
+        logger.warning("Portfolio: no price of %d members of %s that have left since (former_member_prices.parquet); the average share is without them.", gone, iso(start))
+        out["gone_out"] = gone
     ex = exposures(tm, history)
     out["made_of"] = made_of(tm, ex, held, history)
     money = bf.market_money(index.close)
@@ -378,7 +381,7 @@ def make(site: Any) -> dict:
     out["young"] = {}
     for k in YOUNG:
         y = read[k]
-        fits = y is not None and y.as_of == day and (len(y.book) or y.emptied) and y.record.get("live_meta")
+        fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
         out["young"][k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume[k]) if fits else None

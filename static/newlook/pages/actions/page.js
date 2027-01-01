@@ -2,8 +2,8 @@
    evening after, what was traded. The plan and the orders are those of the site's own plan (src/newlook/figures/actions.py); every sentence is made
    from the figures and has a form for none, one and many. */
 const F=FIGURES.F,NOW=F.as_of,RULE=F.rules;
-/* "tonight" is the evening of the newest closes, until six the next morning, Indian time; afterwards the day is named */
-const EVE=new Date(Date.now()-18e5).toISOString().slice(0,10)===NOW;
+/* "tonight", or the day's name */
+const EVE=NIGHTOF(NOW);
 /* a number that stands for its shares: "none left", never "no left" */
 const nn=n=>n?num(n):'none';
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),ago=v=>v==null?'did not pass':nth(v),many=(n,one,more=one+'s')=>`${cap(num(n))} ${n===1?one:more}`;
@@ -79,7 +79,7 @@ const front=()=>`<section id="tonight" class="zone z1 tab-a" tabindex="-1" aria-
     ${AFTER?fine('<b>These are the closes the list used,</b> before costs of 0.15% a trade.'):''}</div><div class="asks first oneq">${CHECK?dates():''}</div></div>`}
 </section>`;
 /* company dates before the trades: names when there are any, and how far the lists reach */
-const dates=()=>{const E=L.events,n=new Set(E.map(e=>e[1])).size,meet=/Board meetings/.test(L.reach);/* without the calendar of meetings \u201cnothing\u201d would say too much */return ask('dates','Company dates before the trades',E.length?`${many(n,'share has','shares have')} one before ${longDay(L.fill)}: ${and([...new Set(E.map(e=>nm(e[1])))].slice(0,4))}${n>4?' and more':''}.`:meet?`Our lists show nothing before ${longDay(L.fill)}.`:'Not known: the calendar of board meetings has not arrived.',(E.length?`<table class="tbl"><tbody>${E.map(e=>`<tr><th scope="row">${link(e[1],e[2])}</th><td>${day(e[0])}</td><td>${e[3]}</td></tr>`).join('')}</tbody></table>`:say('For the shares it holds and the ones that would come in.'))+fine(L.reach.replace(/Ex-dates/,'Days of splits and dividends').replace(/NSE's/g,'NSE’s')))};
+const dates=()=>{const E=L.events,n=new Set(E.map(e=>e[1])).size,meet=/Board meetings/.test(L.reach);/* without the calendar of meetings \u201cnothing\u201d would say too much */return ask('dates','Company dates before the trades',E.length?`${many(n,'share has','shares have')} one before ${longDay(L.fill)}: ${and([...new Set(E.map(e=>nm(e[1])))].slice(0,4))}${n>4?' and more':''}.`:meet?`Our lists${L.asked?` of ${longDay(L.asked)}`:''} show nothing before ${longDay(L.fill)}.`:'Not known: the calendar of board meetings has not arrived.',(E.length?`<table class="tbl"><tbody>${E.map(e=>`<tr><th scope="row">${link(e[1],e[2])}</th><td>${day(e[0])}</td><td>${e[3]}</td></tr>`).join('')}</tbody></table>`:say('For the shares it holds and the ones that would come in.'))+fine((L.asked?`The calendar of board meetings is of ${longDay(L.asked)}; what was announced since is not here yet. `:'')+L.reach.replace(/Ex-dates/,'Days of splits and dividends').replace(/NSE's/g,'NSE’s')))};
 const yoursPart=()=>`<section id="yours" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h-y"><div class="wrap"><div class="part full">
   <h2 id="h-y" class="big2">Your own shares, beside the plan.</h2>${one(`The same three lines for the list’s shares and yours: behind ${RULE.place}th place, more than ${RULE.price}% below the one-year high, or below both averages, of ${RULE.average} and 50 days.`)}
   <div class="pic bench" id="bench"><div class="side-m oneq"><h3>The list’s plan${AFTER?' for the next check':''}</h3><dl class="plan" id="plan"></dl>
@@ -301,7 +301,7 @@ function climb(id,R,up){const host=$(id);if(!host)return;if(!R.length){host.inne
 function queue(){const R=[...PLAN.come.slice(0,5).map(q=>[q,CHECK?'comes in':'would come in']),...PLAN.wait.map(q=>[q,'waits'])],some=PLAN.come.length;
   $('#queue').innerHTML=R.length?`<thead><tr><td></td><th scope="col">${day(NOW)}</th><th scope="col">${day(L.days.at(-1))}</th><th scope="col">${some?'':'Below its high'}</th></tr></thead><tbody>${R.map(([q,t])=>`<tr><th scope="row">${link(q.c)}</th><td>${nth(q.p)}</td><td class="q0">${q.was}</td><td class="q0">${some?t:q.b||NA}</td></tr>`).join('')}</tbody>`:''}
 /* ---------- 8. since the last change, day by day, beside the list's own index (S372) ---------- */
-const OWNIX=()=>L.ix!=='Nifty Total Market',IXA=()=>L.joined?'the index':'the '+L.ix;/* joined: a span over 31 December 2026, measured on two indices (lib/yardstick.py) */
+const OWNIX=()=>!!L?.ix&&L.ix!=='Nifty Total Market',IXA=()=>L.joined?'the index':'the '+L.ix;/* joined: a span over 31 December 2026, measured on two indices (lib/yardstick.py) */
 function last(){const V=L.since,n=V.days.length,e=V.days.at(-1),K=[[1,'var(--ink)','var(--ink)','left'],[2,'var(--yours)','var(--yours-t)','came in'],[3,'var(--mkt)','var(--mkt-t)',OWNIX()?'its index':'the market']],val=k=>V.days.map(d=>d[k]);
   pic($('#c-last'),{n,read:'Read day by day',label:`Average change since the trades of ${longDay(V.days[0][0])}: the ${num(V.left.length)} that left ${sg(e[1])}, the ${num(V.came.length)} that came in ${sg(e[2])}, ${IXA()} ${sg(e[3])}.`,tip:i=>({h:day(V.days[i][0]),r:[['var(--ink)',sg(V.days[i][1]),'left'],['var(--yours)',sg(V.days[i][2]),'came in'],['var(--mkt)',sg(V.days[i][3]),L.joined?'the index':OWNIX()?L.ix.replace(/^Nifty (?!\d)/,''):'market','thin']]}),
     how:`average change since the close of ${longDay(V.days[0][0])}, live. Each line carries its name. Before costs.`,

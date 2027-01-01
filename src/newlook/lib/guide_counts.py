@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from src.core import disk_memo
+from src.core.logger import logger
 from src.newlook.lib import past_prices, version
 
 TOP = 20
@@ -65,10 +66,14 @@ def passed(ranked: pd.DataFrame, days: list[pd.Timestamp]) -> list[int]:
 
 def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
     """{"next_month": [last evening, one earlier, two earlier], "moves", "hard": [[month, how many of the Nifty 500 passed]]}; {} without
-    the long file. `own`: the site's closes of the Nifty Total Market's companies, former ones included."""
+    the long file or without the lists of members. `own`: the site's closes of the Nifty Total Market's companies, former ones included."""
     from src.engine.index_universe import ever_members
     from src.engine.rank_history import snapshots
 
+    history, h500 = history or {}, h500 or {}
+    if not history:
+        logger.warning("New look: who was in the index is not known (membership_history.json); the Guide counts nothing of past months.")
+        return {}
     key = disk_memo.digest("guide", version.long_file(), version.stamp(version.held("membership_history.json")), disk_memo.code_fingerprint())
 
     def count() -> dict:
@@ -80,7 +85,7 @@ def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
         ends, weeks = days_of(x.index)
         ranked = snapshots(x, sorted({*weeks, *(d for v in ends.values() for d in v)}), membership=history)
         out = {"next_month": [next_month(ranked, x, ends[n]) for n in (1, 2, 3)], "moves": place_moves(ranked, weeks), "hard": []}
-        for month in HARD:
+        for month in HARD if h500 else ():
             p = long.loc[:pd.Period(month, "M").end_time, [c for c in long.columns if c in ever_members(h500)]]
             if len(p) > 150 and p.index[-1].to_period("M") == pd.Period(month, "M"):
                 p = past_prices.one_block(p.tail(600).dropna(axis=1, how="all"))

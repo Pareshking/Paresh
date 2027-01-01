@@ -16,14 +16,14 @@ from src.core.logger import logger
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
+from src.newlook.lib import changes, limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
 
 NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json",
-                                                      "reference/screener_quarters.csv")) + (
+                                                      "reference/screener_quarters.csv", "reference/nse_result_parts.csv")) + (
     "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
     "price_limits.json", "at_limit.csv")
 EVENINGS = 3            # past evenings of the calendar
@@ -186,7 +186,7 @@ def one_list(y: System, index: pd.Series) -> dict:
             "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
-            "reach": p.events_note, "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
+            "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
             "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "last": last, "since": moved,
             "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
 
@@ -226,6 +226,9 @@ def make(site: Any) -> dict:
             logger.warning("Actions: the list %s is left out (%s).", k, "not read" if y is None else f"prices to {iso(y.as_of)}")
             lists[k] = None
             continue
+        if y.unread:
+            lists[k] = None
+            continue
         try:
             beside = yardstick.of(k, closes, day)          # each list beside its own index (S372)
             lists[k] = one_list(y, beside.levels)
@@ -240,7 +243,7 @@ def make(site: Any) -> dict:
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
-    if all(v is None for v in lists.values()):
+    if all(v is None for v in lists.values()) and not any(y.unread for y in there):
         raise ValueError("no list could be planned")
     ranked = pd.concat([y.ranking for y in there]).drop_duplicates("Symbol")
     book, known = listed.Listed(ranked.set_index("Symbol")["Company Name"], day), {}

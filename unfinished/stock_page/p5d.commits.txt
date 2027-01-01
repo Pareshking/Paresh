@@ -1,3 +1,5 @@
+20172c00 S409: without NSE's closes, or the splits and dividends beside them, a list is told as not read
+d27ce084 S409: without the index file's older part or its last weeks the closes of our lists' own indices come from the files of those alone
 beb5cde8 S408: without the list of holidays or the industries of former members a list is told as not read
 d8266187 S408: Portfolio draws no index on after its last close, and says which live days it can compare
 aab7edfa S408: the Dashboard stands without the closes of the Nifty 500 since 1999; a share's next results day is not told as not announced without a calendar
@@ -8,5 +10,3 @@ b0ad1af6 S408: merge the other six pages' mends (b5/m1)
 3a67a514 S408: no count of former companies, faults or sales without the exchange's own files of prices
 a097054f S408: the market's change is not counted to an index close of weeks ago; the Screener tells no floor it has not read
 a64cb58a S408: Portfolio stands without the prices of the shares that left the 750; a share's page says when its limit is not known
-21134a49 S408: Market tells no first day of results from an old calendar
-a718c06c S408: the Guide counts nothing of past months without the lists of members

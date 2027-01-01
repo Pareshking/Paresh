@@ -166,7 +166,7 @@ def test_the_way_is_shown_only_when_both_files_tell_of_one_fall(held):
     assert "way" not in past_prices.rule_on_past_prices(ref, T("2026-12-31"), way=True)
 
 
-def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog):
+def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog, warnings_heard):
     """Two engines, two falls (63.9 and 67.1%, S388): the pages tell one, the Backtest page's, with what it would be if every share could always be sold."""
     ref = held / "backtest_reference.json"
     ref.write_text(json.dumps({"total_market_universe": {"rule": [.238, -.3683], "total_market": [.1, -.19], "from": "2021-11-01", "to": "2026-12-24"}}))
@@ -188,7 +188,7 @@ def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog
         assert "backtest_page.json" in {"guide": guide, "dashboard": dashboard}[page].FILES
 
 
-def test_the_money_in_cash_is_counted_from_the_backtest_pages_month_ends(held, caplog):
+def test_the_money_in_cash_is_counted_from_the_backtest_pages_month_ends(held, caplog, warnings_heard):
     """S378, approved 30 December 2026: "89% in October 2008" and 47% in March 2020, each time's fullest month, by that page's own line of a fifth."""
     file = held / "backtest_page.json"
     assert past_prices.in_cash(file) == [] and not caplog.text

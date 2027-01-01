@@ -8,18 +8,23 @@ from typing import Any
 
 import pandas as pd
 
+from src.core.logger import logger
 from src.newlook.lib.book_figures import iso, number, periods
 
 
 def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: pd.DataFrame) -> dict | None:
     """{"trades": live purchases and sales, "at": [[share, day, "buy" or "sell", one price all day, price, the next day's, points]], "later": points
-    that all of them together would have brought one session later}. None when the evening's file of limits is not here."""
+    that all of them together would have brought one session later}. None when the evening's file of limits is not here, or the closes of a day on which
+    it dealt are not."""
     if not limits.known:
         return None
     worth = y.series.equity.dropna()
     end, base = worth.index[-1], worth.asof(start)
     weight = {pd.Timestamp(d): w for d, w in periods(y)}
     deals = [(r, pd.Timestamp(r[1]), "buy") for r in trades if pd.Timestamp(r[1]) >= start] + [(r, pd.Timestamp(r[2]), "sell") for r in trades if r[2] and pd.Timestamp(r[2]) >= start]
+    if not {d for _, d, _ in deals} <= limits.held:         # a day of theirs is not in the files: no count of them
+        logger.warning("New look: the closes at a price limit begin on %s and lack a day of the list's trades: none of them is counted.", iso(min(limits.held)) if limits.held else "no day")
+        return None
     out, whole = [], 0.0
     for r, d, side in deals:
         s = r[0]
@@ -27,7 +32,7 @@ def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: 
         if at is None or at[0] != ("H" if side == "buy" else "L") or s not in closes:
             continue
         px = closes[s].dropna()
-        after = [x for x in px.index[px.index > d] if (limits.on(s, x) or ("", False))[1] is False]        # the first later session that was not one price all day
+        after = [x for x in px.index[px.index > d] if x in limits.held and (limits.on(s, x) or ("", False))[1] is False]        # the first later session that was not one price all day
         points = None
         if after and d in px.index:
             p, n = px[d], px[after[0]]

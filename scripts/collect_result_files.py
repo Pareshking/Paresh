@@ -13,12 +13,14 @@ own where not; of two versions the later. The companies are those of data/refere
 PAUSE seconds apart, the end at the third refusal in a row.
 Columns: symbol, quarter, group (True: the group's figures), sent, file, line (the element's name), start, end (a balance has no start), part (the
 member of a breakdown, empty for a total), value (as filed: rupees, text up to 4,000 letters), as_of (the day of the read).
+Tax numbers are not kept (S407): the filings mask them, but three insurers' of September 2026 had them in full beside their dealings with others.
 """
 from __future__ import annotations
 
 import argparse
 import gzip
 import json
+import re
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -31,6 +33,11 @@ sys.path.insert(0, str(ROOT))
 
 PAGE, PATH = "/companies-listing/corporate-filings-financial-results", "/api/integrated-filing-results"
 KIND, SIZE, PAUSE, TEXT = "Integrated Filing- Financials", 5000, 1.5, 4000
+NUMBERED = re.compile("PAN|PermanentAccountNumber|Passport")            # a line whose name holds one of these is a person's or a company's number
+PAN = r"[A-Z]{5}\d{4}[A-Z]"
+ANY = re.compile(PAN, re.I)
+IN_A_TEXT = re.compile(rf"[\s,:(-]{{0,9}}(?:\bPAN\b(?:\s?no\b)?)?[\s.:(-]{{0,9}}(?<![A-Z\d]){PAN}(?![A-Z\d])\)?", re.I)      # with the word and the marks before it
+IN_A_NUMBER = re.compile(rf"(?:\d\d)?{PAN}(?:[A-Z\d]{{3}}(?![A-Za-z\d]))?")                                     # a GST number is one with two figures before and three signs after
 COLUMNS = ["symbol", "quarter", "group", "sent", "file", "line", "start", "end", "part", "value", "as_of"]
 
 
@@ -46,7 +53,7 @@ def companies() -> list[str]:
 def wanted(listing: list[dict], who: list[str]) -> list[dict]:
     """One filing for each company and quarter: the group's before the company's own, of two versions the later. In the order of `who`."""
     d = pd.DataFrame([{"symbol": r.get("symbol"), "quarter": r.get("qe_Date"), "group": str(r.get("consolidated")).lower() == "consolidated",
-                       "sent": r.get("broadcast_Date"), "url": r.get("xbrl")} for r in listing if str(r.get("type")) == KIND])
+                       "sent": r.get("broadcast_Date") or r.get("creation_Date"), "url": r.get("xbrl")} for r in listing if str(r.get("type")) == KIND])
     d["quarter"] = pd.to_datetime(d["quarter"], format="%d-%b-%Y", errors="coerce")
     d["sent"] = pd.to_datetime(d["sent"], format="%d-%b-%Y %H:%M:%S", errors="coerce")
     d = d[d["symbol"].isin(who) & d["quarter"].notna() & d["url"].astype(str).str.endswith(".xml")]
@@ -54,6 +61,13 @@ def wanted(listing: list[dict], who: list[str]) -> list[dict]:
     d["at"] = d["symbol"].map({s: i for i, s in enumerate(who)})
     d = d.sort_values(["at", "quarter"]).drop(columns="at")
     return [{**r, "quarter": f"{r['quarter']:%Y-%m-%d}", "sent": "" if pd.isna(r["sent"]) else f"{r['sent']:%Y-%m-%d %H:%M:%S}"} for r in d.to_dict("records")]
+
+
+def without_tax_numbers(found: list) -> list[tuple[str, str, str, str, str]]:
+    """The lines without those that are a tax number; out of a longer text the number goes and the text stays."""
+    clean = lambda v: IN_A_NUMBER.sub("", IN_A_TEXT.sub("", v)) if ANY.search(v) else v  # noqa: E731
+    out = [(*x[:3], clean(x[3]), clean(x[4])) for x in found if not NUMBERED.search(x[0])]
+    return [x for x in out if x[4].strip()]
 
 
 def lines(xml: bytes) -> list[tuple[str, str, str, str, str]]:
@@ -71,18 +85,19 @@ def lines(xml: bytes) -> list[tuple[str, str, str, str, str]]:
     out = []
     for e in root:
         if (at := when.get(e.get("contextRef"))) and (e.text or "").strip():
-            out.append((name(e), *at, e.text.strip()[:TEXT]))
-    return out
+            out.append((name(e), *at, e.text.strip()))
+    return [(*x[:4], x[4][:TEXT]) for x in without_tax_numbers(out)]
 
 
-def listing(s) -> list[dict]:
+def listing(s, pages: int | None = None) -> list[dict]:
+    """The exchange's list of filings, the newest first; `pages`: only so many of SIZE rows (one holds the last quarter and more)."""
     from scripts.collect_results_calendar import _get_json, _url
-    out, page = [], 1
+    out, page, total = [], 1, 0
     while True:
         got = _get_json(s, _url(s, PATH), {"index": "equities", "period_ended": "all", "type": KIND, "page": page, "size": SIZE})
-        out += got["data"]
-        print(f"list, page {page}: {len(out):,} of {got['totalCount']:,}", flush=True)
-        if len(got["data"]) < SIZE or len(out) >= got["totalCount"]:
+        out, total = out + got["data"], max(total, got["totalCount"])      # a later page can come with a nought for the total
+        print(f"list, page {page}: {len(out):,} of {total:,}", flush=True)
+        if len(got["data"]) < SIZE or len(out) >= total or page == pages:
             return out
         page += 1
         time.sleep(3)
@@ -149,8 +164,9 @@ def join(caches: list[Path], out: Path) -> int:
                 seen.add(p.name)
                 d = json.loads(gzip.decompress(p.read_bytes()))
                 who.add(d["symbol"])
-                count += len(d["lines"])
-                rows += [(d["symbol"], d["quarter"], d["group"], d["sent"], d["file"], *x, today) for x in d["lines"]]
+                kept = without_tax_numbers(d["lines"])          # a cache can be older than the rule
+                count += len(kept)
+                rows += [(d["symbol"], d["quarter"], d["group"], d["sent"], d["file"], *x, today) for x in kept]
             if rows and (len(rows) > 300_000 or i == len(files) - 1):
                 w.write_table(pa.Table.from_arrays([pa.array(c, t.type) for c, t in zip(zip(*rows), schema)], schema=schema))
                 rows = []

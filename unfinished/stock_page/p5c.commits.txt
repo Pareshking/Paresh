@@ -1,3 +1,5 @@
+c745d95a Sectors stands when the list cannot be made
+2e5e3d35 S408: Indices says that the records since the market's top are not here
 917aa4b2 S408: an opened row of Sectors says the exchange keeps no index only when its list of indices is here
 0ec72854 S408: an index whose name is not here is read by its key
 3f4e3e99 S408: the test of Sectors' indices reads the right sentence
@@ -8,5 +10,3 @@ d4656f97 S408: Indices tells no fall since 2000 without the closes since 1999, a
 2b7e46db S408: the Guide tells no live record without its kept months, and no number of listed shares without the exchange's list
 3a67a514 S408: no count of former companies, faults or sales without the exchange's own files of prices
 21134a49 S408: Market tells no first day of results from an old calendar
-a718c06c S408: the Guide counts nothing of past months without the lists of members
-5c853302 S408: Data says what it cannot know: who was in the index, what each share paid, the steps our rule took out

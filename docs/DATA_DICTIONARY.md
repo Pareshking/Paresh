@@ -72,7 +72,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
-| `data/reference/nse/owner_kinds.csv` | 332 | ticker, kind, name, through, part, all, day, filed, why | `day` 2022-03-31 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
+| `data/reference/nse/owner_kinds.csv` | 1,520 | ticker, kind, name, through, part, all, day, filed, why | `day` 2026-09-30 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
 | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
 | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
 | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
@@ -85,6 +85,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_index_missing_sessions.csv` | 12 | date, derivable, evidence | `date` 2013-10-09 to 2016-06-20 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_replaced.csv` | 14 | key, date, close, source, evidence | `date` 2014-07-14 to 2014-08-01 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_withheld.csv` | 1 | key, first, last, evidence |  | pull requests only (1 in 60 days; kept by hand) |
+| `data/reference/nse_result_parts.csv` | 9,474 | symbol, quarter_end, group, filed, sales, other, once, assoc, regul, gone, pbt, tax, net, owners ... (+5) | `quarter_end` 2025-03-31 to 2026-09-30 | results_calendar (`scripts/collect_result_parts.py`, S398); the years behind once, 1 Jan 2027 |
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/screener_companies.csv` | 35,376 | symbol, part, period_end, months, basis, sales_label, sales, other_income, interest, pbt, tax_pct, net_profit, eps, equity ... (+13) |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |
 | `data/reference/screener_companies_read.json` | 6 keys | day, asked, left, refused, nothing, alone |  | screener_earnings; the first filling by pull request, from the pages kept on R2 (S359) |

@@ -73,7 +73,7 @@ def live_start(y: System) -> tuple[pd.Timestamp, float]:
 def emptied(y: System, beside: Yardstick) -> dict:
     """{"empty": what a page says of a list that holds no share}: when its last ones were sold, and what it has made since it is live beside
     its index, which is named where it is not the market. {} for every other list."""
-    if not y.emptied:
+    if getattr(y, "unread", None) or not y.emptied:
         return {}
     (start, value), index = live_start(y), beside.levels
     said = {} if beside.name == MARKET_NAME else beside.words(start, "ix")
@@ -189,8 +189,8 @@ def nearest(row, rules) -> tuple[str | None, float | None]:
 
 def drawn(g) -> str:
     """How a share's growth is drawn: a dot; "edge", the far right, from a loss or almost nothing a year ago (more than eleven times
-    as much); "no figure" where there is no profit now and none a year ago, or no result."""
-    if g is None or pd.isna(g["now"]) or pd.isna(g["was"]) or (g["now"] <= 0 and g["was"] <= 0):
+    as much); "no figure" where there is no profit now and none a year ago, or no result, or one too small for whole crores (profits.growth)."""
+    if g is None or pd.isna(g["now"]) or pd.isna(g["was"]) or (g["now"] <= 0 and g["was"] <= 0) or (g.get("small", False) and pd.isna(g["growth"])):
         return "no figure"
     return "edge" if g["was"] <= 0 or g["now"] / g["was"] > 11 else "dot"
 
@@ -473,7 +473,7 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
                  if under else None},
         "back": {"earned_more_of_20": int((grown["now"] > grown["was"]).sum()), "cost_over_100_times": int((sure > 100).sum()),
                  "cost_less_than_middle_of_range": None if middle_range is None else int((sure < middle_range).sum()),
-                 "middle_growth_of_list_pct": number(grown["growth"].median(), 0), "middle_growth_of_range_pct": number(all_grown["growth"].median(), 0)},
+                 "middle_growth_of_list_pct": number(grown["about"].median(), 0), "middle_growth_of_range_pct": number(all_grown["about"].median(), 0)},
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),
         "rules": {"place": y.rules.buffer_n, "price": round((1 - y.rules.high_pct) * 100), "average": y.rules.exit_ema},

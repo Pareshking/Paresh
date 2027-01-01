@@ -49,6 +49,8 @@ COLUMNS = ["date", "symbol", "series", "side", "all_day", "by"]
 # the steps of price, and since when: one of 5 paise for all shares until June 2024, finer and coarser ones by price since
 TICKS = ((.05, "2008-01-01"), (.01, "2024-06-10"), (.1, "2025-04-15"), (.5, "2025-04-15"), (1., "2025-04-15"), (5., "2025-04-15"))
 HALF_PAISA = .004
+LATELY = pd.Timedelta(days=30)              # so long a run of closes at a limit must be able to be seen
+STALE = pd.Timedelta(days=5)                # a weekend and a holiday: an older list of limits and of who must deliver says nothing of today
 
 
 # ---- the exchange's two files
@@ -195,24 +197,31 @@ def study(path: Path = STUDY) -> dict:
 
 class AtLimit:
     """The closes at a limit as the pages ask for them. `known` is False when the site does not hold the session `day`: then nothing is known of it,
-    which is not the same as no share at its limit."""
+    which is not the same as no share at its limit. Of every session since 2016 some shares stand in the files (18 at least), so a session without
+    one is a session the files lack (`held`): the limits of the day can be here and its closes not, as the two come in files of their own."""
 
     def __init__(self, day, calendar=None, changes: pd.DataFrame | None = None, recent: Path = RECENT, history: Path = HISTORY, now: Path = STATE):
         self.day = pd.Timestamp(day)
         self.state = state(now)
         self.shares = self.state.get("shares", {})
         self.as_of = self.state.get("as_of")
-        self.known = self.as_of is not None and self.as_of >= self.day
         e = events(recent=recent, history=history)
         e = e[e["date"] <= self.day]
-        self.events = e
+        self.events, self.held = e, frozenset(e["date"])
+        self._calendar = None if calendar is None else pd.DatetimeIndex(calendar)
+        late = self._calendar[(self._calendar > self.day - LATELY) & (self._calendar <= self.day)] if calendar is not None else []
+        self.known = self.as_of is not None and self.as_of >= self.day
+        if self.known and (self.day not in self.held or len(late) and late[0] < min(self.held)):        # days running are counted back from the day
+            logger.warning("%s, %s: the closes at a price limit to %s are not all here; the pages say so.", Path(history).name, Path(recent).name, self.day.date())
+            self.known = False
+        if self.as_of is not None and self.as_of < self.day - STALE:            # who must deliver is another list by now
+            self.shares = {}
         self._was: dict[str, list[tuple[str, pd.Timestamp]]] = {}               # today's code: [(the code before, the day it changed)]
         if changes is None:
             from src.loaders import nse_identity
             changes = nse_identity.symbol_changes()
         for old, new, d in changes[changes["date"] >= SINCE][["old", "new", "date"]].itertuples(index=False) if len(changes) else ():
             self._was.setdefault(new, []).append((old, d))
-        self._calendar = None if calendar is None else pd.DatetimeIndex(calendar)
         self._by = e.groupby("symbol", sort=False).indices            # {code: its rows}: five thousand small tables would take 70 MB
 
     def of(self, symbol: str, before: pd.Timestamp | None = None) -> pd.DataFrame:
