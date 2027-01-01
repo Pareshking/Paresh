@@ -38,6 +38,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,9 +151,13 @@ def _entry(item: dict, pdf: bytes) -> dict:
     return {**item, "sha256": hashlib.sha256(pdf).hexdigest(), **read(nn._text(pdf), item.get("title", ""))}
 
 
-def update(ledger: dict, session=requests) -> list[dict]:
-    """Add every notice issued since SINCE that the ledger lacks; the ones added. A ledger read by an older PARSER is
-    read again whole first, its "in_nse_file" marks kept."""
+FETCH_FAULTS = (requests.RequestException, RuntimeError, subprocess.CalledProcessError)
+
+
+def update(ledger: dict, session=requests) -> tuple[list[dict], list[str]]:
+    """Add every notice issued since SINCE that the ledger lacks: (the ones added, the ones that could not be read, each
+    with why; they are asked for again on the next run). A ledger read by an older PARSER is read again whole first, its
+    "in_nse_file" marks kept."""
     if ledger.get("parser", 0) < PARSER:
         for n in ledger["notices"]:
             keep = {k: n[k] for k in ("issued", "notice", "title", "url")}
@@ -167,20 +172,24 @@ def update(ledger: dict, session=requests) -> list[dict]:
     if not nn._ITEM.findall(html):
         raise RuntimeError(f"{nn.LISTING}: no notice could be read from the page ({len(html):,} characters); "
                            "its markup may have changed")
-    added = []
+    added, failed = [], []
     for item in nn.listing(html, SINCE):
         if item["notice"] in have:
             continue
         item = {**item, "url": nn.PDF.format(item["notice"])}
-        pdf = nn._get(item["url"], session)
-        entry = _entry(item, pdf)
+        try:
+            pdf = nn._get(item["url"], session)
+            entry = _entry(item, pdf)
+        except FETCH_FAULTS as exc:
+            failed.append(f"{item['notice']} ({item['title']}): {exc}")
+            continue
         if not entry["mentions"] and not entry.get("placeholders") and plain_words(nn._text(pdf), item["title"]):
             print(f"::warning::{item['notice']} ({item['title']}) speaks of the Nifty Total Market but has no table or "
                   "sentence this reader knows. Read it: nothing of it is used.")
         ledger["notices"].append(entry)
         added.append(entry)
     ledger["notices"].sort(key=lambda n: (n["issued"], n["notice"]))
-    return added
+    return added, failed
 
 
 def check(ledger: dict, history: dict, today: str | None = None, changes=None, listings=None) -> list[str]:
@@ -225,7 +234,7 @@ def check(ledger: dict, history: dict, today: str | None = None, changes=None, l
             out += [f"{who} brings in {s}; the record does not hold it" for s in placed["included"] if s not in now]
             out += [f"{who} takes out {s}; the record still holds it" for s in placed["excluded"] if s in now]
     renamed = set(changes["old"]) | set(changes["new"])
-    listings = recent_listings(day - timedelta(days=4 * RECENT_DAYS)) if listings is None else listings
+    listings = recent_listings(pd.Timestamp(day) - pd.Timedelta(days=4 * RECENT_DAYS)) if listings is None else listings
     for c in entry.get("changes", []):
         on = date.fromisoformat(c["date"])
         if on + timedelta(days=RECENT_DAYS) < day:
@@ -246,10 +255,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     ledger = (json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else
               {"index": NAME, "source": nn.LISTING, "since": SINCE.isoformat(), "parser": PARSER, "notices": []})
+    failed: list[str] = []
     if not args.check:
         try:
-            added = update(ledger)
-        except (requests.RequestException, RuntimeError, subprocess.CalledProcessError) as exc:
+            added, failed = update(ledger)
+        except FETCH_FAULTS as exc:
             print(f"::error::Nifty Total Market notices could not be read: {exc}. The ledger on file is used as it is.")
             return 1
         LEDGER.parent.mkdir(parents=True, exist_ok=True)
@@ -263,9 +273,11 @@ def main(argv: list[str] | None = None) -> int:
     warnings = check(ledger, json.loads(HISTORY.read_text(encoding="utf-8")))
     for w in warnings:
         print(f"::warning::{w}")
-    if not warnings:
+    for f in failed:
+        print(f"::error::A notice of NSE's could not be read, and a change it names is not in the list: {f}")
+    if not warnings and not failed:
         print("Nifty Total Market: the record agrees with every notice read")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
