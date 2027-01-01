@@ -626,3 +626,11 @@ def test_an_index_without_its_name_is_read_by_its_key():
     assert [plain_name(k) for k in ("nifty_capital_goods", "nifty_it", "nifty500_healthcare", "nifty_healthcare_index", "nifty_financial_services_25_50")] == [
         "Capital Goods", "IT", "Nifty 500 Healthcare", "Healthcare", "Financial Services 25 50"]
     assert plain_name("Nifty 50") == "Nifty 50" and plain_name("NIFTY500 Value 50") == "Nifty 500 Value 50"
+
+
+def test_sectors_says_the_exchange_keeps_no_index_only_when_it_has_its_list():
+    """Without nse_sector_index_map.csv, or the finer list for the industries, each opened row said "The exchange keeps no index of just these companies"."""
+    from tests.test_s388_second_reader import cut, said
+    piece = cut("sectors", "const ixWords=", "const a=ix[5]") + "};const out=['sector','industry'].map(l=>ixWords({},null,0,l).includes('keeps no index'))"
+    row = ["Bank", "2012-02-21", 1, 1, 1, 1, 1, 1, True, "Financial Services"]
+    assert said(piece, [{"HELD": {"ix": {}}}, {"HELD": {"ix": {"nifty_bank": [*row, None]}}}, {"HELD": {"ix": {"nifty_bank": [*row, "Banks"]}}}]) == [[False, False], [True, False], [True, True]]

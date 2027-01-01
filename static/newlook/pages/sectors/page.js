@@ -205,7 +205,7 @@ function openRow(b,k,l){const o=G[l][k],n=nameOf(k,l),ik=ixOf(k,l),ix=ik&&HELD.i
  const f=$('.allc',b);f.addEventListener('toggle',()=>{const h=$('.long',f);if(f.open&&!h.firstChild)allOf(h,o)});
  /* closed from its foot, the row's own line comes back under the eye */
  $('.shut',b).addEventListener('click',()=>{const d=b.parentNode,s=$('summary',d);d.open=false;scrollBy({top:s.getBoundingClientRect().top-innerHeight*.3,behavior:'instant'});s.focus({preventScroll:true})})}
-const ixWords=(o,ix,young,l)=>{if(!ix)return'The exchange keeps no index of just these companies, so there is nothing to set beside them.';const a=ix[5],m=o.sp[12]?.[1],w=v=>Math.abs(v)<.05?'stood still':v<0?'fell':'rose';
+const ixWords=(o,ix,young,l)=>{if(!ix)return Object.values(HELD.ix).some(v=>l==='sector'||v[10])?'The exchange keeps no index of just these companies, so there is nothing to set beside them.':'The exchange’s index of these companies is not here yet.';const a=ix[5],m=o.sp[12]?.[1],w=v=>Math.abs(v)<.05?'stood still':v<0?'fell':'rose';
  if(young)return`<b>${amp(ix[0])}</b> is public since ${day(ix[1],{y:1})}: ${pcs(ix[7])} since then, not over the year.${o.yl?' Its line begins at the height of the middle company on that day, so its end stands at another figure on the scale of the year.':''}`;
  return`Over twelve months the ${amp(ix[0])} index ${w(a)}${Math.abs(a)<.05?'':' '+un(a)}, the ${l==='sector'?'sector':'industry'}’s middle company ${m==null?'has no figure':Math.abs(m)<.05?'stood still'+(w(a)===w(m)?' too':''):(w(m)===w(a)?'':w(m)+' ')+un(m)}.`};
 /* the lead of six months, week by week */
