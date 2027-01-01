@@ -132,12 +132,22 @@ def one_block(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
 
 
-def join(long: pd.DataFrame | None, own: pd.DataFrame) -> pd.DataFrame:
+def join(long: pd.DataFrame | None, own: pd.DataFrame, ours: pd.Timestamp | None = None) -> pd.DataFrame:
     """The long file's closes, then `own` after its last day. The two may stand on different splits, so each company's old part is
-    put on `own`'s basis at the last day both have; a company the long file lacks keeps its own column."""
+    put on `own`'s basis at the last day both have; a company the long file lacks keeps its own column.
+
+    `ours`: from the day after this one `own` counts already, and the long file stands only where `own` has no close. The long file takes a very large
+    dividend out of the older prices and the site's own closes, by which the places are counted, do not: PTC India fell 17.6% in six months by the
+    one and 27.0% by the other (S415)."""
     if long is None or long.empty:
         return one_block(own)
     long = long[long.index <= own.index[-1]].astype("float64")
+    if ours is not None and len(before := long[:ours]) and long.index[-1] > before.index[-1]:
+        both = [c for c in long.columns if c in own.columns]
+        gaps = long[long.index > before.index[-1]].copy()
+        gaps[both] *= (own[both].reindex(long.index) / long[both]).where(lambda r: r > 0).ffill().bfill().fillna(1.0).loc[gaps.index]
+        out = join(before, own)
+        return one_block(out.reindex(out.index.union(gaps.index)).fillna(gaps))
     after = own[own.index > long.index[-1]]
     both = [c for c in own.columns if c in long.columns]
     a, b = long[both], own[both].reindex(long.index)
@@ -149,13 +159,13 @@ def join(long: pd.DataFrame | None, own: pd.DataFrame) -> pd.DataFrame:
     return one_block(pd.concat([pd.concat([old, extra], axis=1), after.reindex(columns=[*old.columns, *extra.columns])]))
 
 
-def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+def daily(own: pd.DataFrame, wanted, since: str, ours: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.Timestamp | None]:
     """(daily closes of `wanted` since `since`, the long file's last day). Without the long file, None and the site's own closes alone,
-    which are daily for about the last year."""
+    which are daily for about the last year. `ours`: as in `join`."""
     from src.loaders import nse_long
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
-    return join(long, own), None if long is None or long.empty else min(long.index[-1], own.index[-1])
+    return join(long, own, ours), None if long is None or long.empty else min(long.index[-1], own.index[-1])
 
 
 def trades_as_recorded(history: dict | None) -> bool:

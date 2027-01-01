@@ -117,3 +117,21 @@ def test_a_close_a_paisa_from_its_average_stands_level_with_it():
     got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
     assert [g.split(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
                                                    "1.2% over its 200-day average, 3.0% below its high.", "1.2% under its 200-day average, 3.0% below its high."]
+
+
+# ── Sectors: one source of prices ─────────────────────────────────────────────
+
+def test_the_last_year_of_sectors_is_counted_from_the_closes_the_table_shows():
+    """PTC India paid 11% of its price: the long file takes it out of the older closes, the site's own do not. The middle power company stood at \u221212.3%
+    in twelve months, by the table's own figures at \u221216.5%."""
+    from src.newlook.lib import past_prices
+    days = pd.bdate_range("2024-01-01", "2026-12-31")
+    paid, seam = days[-100], days[-300]
+    own = pd.DataFrame({"PAID": [200.0 if d < paid else 130.0 for d in days], "SPLIT": 50.0, "GONE": [90.0 if d < days[-400] else None for d in days], "HOLE": 10.0}, index=days)
+    own.loc[days[-50], "HOLE"] = None
+    long = pd.DataFrame({"PAID": [177.0 if d < paid else 130.0 for d in days], "SPLIT": 100.0, "GONE": 45.0, "HOLE": 10.0, "LONG": 7.0}, index=days)[:days[-2]]
+    got = past_prices.join(long, own, seam)
+    assert got.index.equals(days) and list(got.loc[days[-200]][["PAID", "SPLIT", "GONE", "LONG"]]) == [200.0, 50.0, 90.0, 7.0]
+    assert got["PAID"].iloc[0] == 200.0 and got["SPLIT"].eq(50.0).all() and got["HOLE"].notna().all() and got["PAID"].iloc[-1] == 130.0
+    assert past_prices.join(long, own)["PAID"].iloc[0] == 177.0                                                    # the other pages as before
+    assert "pd.DateOffset(months=OURS)" in (pages.STATIC.parents[1] / "src/newlook/figures/sectors.py").read_text(encoding="utf-8")

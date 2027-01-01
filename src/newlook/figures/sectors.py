@@ -27,6 +27,7 @@ from src.newlook.lib.kept import Kept
 
 MARKET, BROAD = "nifty_total_market", "nifty_500"
 TEN_INDICES = ["nifty_auto", "nifty_fmcg", "nifty_it", "nifty_metal", "nifty_pharma", "nifty_realty", "nifty_media", "nifty_energy", "nifty_psu_bank", "nifty_financial_services"]
+OURS = 14                   # months of the site's own closes, by which the places and the table of companies are counted: all spans of the page to a year, and the ten days before
 LATE = 5                    # trading days an index may be behind the shares
 VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
@@ -212,7 +213,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if not histories[MARKET]:
         logger.warning("New look, Sectors: who was in the market on earlier days is not known (membership_history.json): only today's companies are told.")
     own = former_members.with_former_members(tm.deep, histories[MARKET])
-    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01")
+    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01", day - pd.DateOffset(months=OURS))
     sessions, groups = px.index, groups_of()
     ago = {m: mf.on_or_before(sessions, day - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}
     r = tm.ranking.drop_duplicates("Symbol")
