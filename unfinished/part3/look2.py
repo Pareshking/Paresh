@@ -1,0 +1,23 @@
+import pandas as pd, numpy as np, json, time
+A='/tmp/claude-0/s/023438141657/scratchpad/audit2/'
+t=time.time()
+p=pd.read_parquet(A+'files/nse_raw_pack.parquet',filters=[('date','>=',pd.Timestamp('2024-09-30'))]); print('pack',p.shape,time.time()-t, p.mkt.value_counts().to_dict(), p.series.value_counts().head(20).to_dict())
+p['date']=pd.to_datetime(p['date'])
+c=pd.read_parquet(A+'files/nse_closes.parquet')
+import sys; sys.path.insert(0,'/tmp/claude-0/s/023438141657/scratchpad/wpast')
+from src.loaders.nse_adjusted import PRICE_SERIES, SERIES_RANK
+print(PRICE_SERIES,SERIES_RANK)
+q=p[p.mkt.isin(['N','G','F'])&p.series.isin(PRICE_SERIES)].copy(); q['r']=q.series.astype(str).map({s:i for i,s in enumerate(PRICE_SERIES)}).astype(int)
+q=q.sort_values('r',kind='stable').drop_duplicates(['date','symbol'])
+w=q.pivot(index='date',columns='symbol',values='close')
+cc=c[:'2026-12-24']; i=cc.index.intersection(w.index); print(len(cc),len(w),len(i), 'not in pack', cc.index.difference(w.index), 'extra', w.index.difference(cc.index))
+co=cc.columns.intersection(w.columns); print('cols',len(cc.columns),len(co), cc.columns.difference(w.columns).tolist()[:20])
+a,b=cc.loc[i,co],w.loc[i,co]; print('same',(np.isclose(a,b,rtol=1e-5)|(a.isna()&b.isna())).mean().mean(), 'only nse_closes',(a.notna()&b.isna()).sum().sum(),'only pack',(a.isna()&b.notna()).sum().sum(), 'differ',((a-b).abs()/b>1e-4).sum().sum())
+x=(a.isna()&b.notna()).sum(); print(x[x>5].head(20))
+s=pd.read_parquet(A+'files/screener_prices.parquet'); sc=s.xs('Close',axis=1,level=-1); sv=s.xs('Volume',axis=1,level=-1)
+print('screener cols not in long', len(sc.columns.difference(pd.read_parquet(A+'files/nse_long_close.parquet').columns)))
+print(sv.loc['2024-05-20':'2024-06-20'][['RELIANCE','ITC','TCS']]); print(sc.loc['2024-05-20':'2024-06-20'][['RELIANCE','ITC','TCS']])
+print(sorted(cc.columns.difference(sc.columns))[:60])
+pk=pd.read_parquet(A+'files/nse_actions_pack.parquet',columns=['date','symbol','series','kind','ex_date','purpose','price_factor','r2_day','face_from'])
+z=pk[(pk.ex_date>='2024-05-01')&(pk.ex_date<='2024-07-15')&(pk.series=='EQ')]; z=z.assign(lead=(z.ex_date-z['date']).dt.days); print(z.lead.describe(), z.sort_values('date').tail(6).to_string())
+print(z.groupby(z['date'].dt.date).size().tail(10))

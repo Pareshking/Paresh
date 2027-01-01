@@ -1,0 +1,49 @@
+diff --git a/src/newlook/lib/stock_words.py b/src/newlook/lib/stock_words.py
+index 513baf5d..e273ff6b 100644
+--- a/src/newlook/lib/stock_words.py
++++ b/src/newlook/lib/stock_words.py
+@@ -636,6 +636,22 @@ def other_part(e: dict) -> str:
+     return f"; {e['other']}% of that profit is other income" + (f", {e['other_was']}" if e.get("other_was") else "")
+ 
+ 
++def two_counts(f: SimpleNamespace, t: float | None) -> str:
++    """The one sentence of a share with a tax under 0 or over 60 of 100 in its last four quarters, where the
++    times of today's price (`t`, price_to_profit) and the profit a share its charts draw (25 of 100 counted there) come to two figures (Madhya Bharat: 50 and 62); "" where both read the same."""
++    q = f.d["q"][-4:]
++    odd = [r["e"] for r in q if r["asfiled"] == "tax" and not r.get("odd")]
++    if t is None or not odd or len(q) < 4 or any(r["ex"] is None for r in q):
++        return ""
++    year = sum(r["ex"] for r in q)
++    by_chart = f.price["close"] / year if year > 0 else None
++    if by_chart is not None and times(by_chart) == times(t):
++        return ""
++    said = [quarter(e) + ("" if e[:4] == after[:4] else " " + e[:4]) for e, after in zip(odd, [*odd[1:], "    "])]
++    return f" The {times(t)} above count the tax of {and_(said) if len(odd) < 3 else number(len(odd)) + ' of these quarters'} as it was; with 25 of 100, as in the charts of its profit, " + \
++        (f"it would be {times(by_chart)}." if by_chart is not None else "these four quarters made a loss.")
++
++
+ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
+     e, x = f.earn, f.paid
+     mid = f.d.get("mid")
+@@ -672,6 +688,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
+             why = CMP[x["why"]]
+             w["l3"] = (("" if lender else "Without other income. ") + (about or f"Not compared with a year ago: {why}.")).strip()
+             w["h8"], w["s8"] = f"It costs {times(t)} a year\u2019s profit.", f"Not compared with a year ago: {why}."
++        w["s8"] += "" if lender else two_counts(f, t)
+         w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {times(mid)}." if mid else f"Now {times(t)}."
+         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and the times are the same as on the Screener." if lender else \
+             OTHER + (f" With it, {n} costs {times(filed)}, as on the Screener{other_part(e)}." if filed is not None else "")
+diff --git a/static/newlook/pages/stock/page.js b/static/newlook/pages/stock/page.js
+index 30f37ca8..6581bf84 100644
+--- a/static/newlook/pages/stock/page.js
++++ b/static/newlook/pages/stock/page.js
+@@ -244,7 +244,8 @@ function rdays(host){
+ /* the pairs: each quarter beside its twins, or the years; other income dotted on top */
+ let by='q',what='share';
+ /* what is drawn and said of a quarter or a year: [the business's figure, the filed one]. What stands as filed (`asfiled`, figures/stock.py) has one figure, the filed one: what its business made of it cannot be told.
+-   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years and in the times on top; it is compared with nothing */
++   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years, and compared with nothing. The times of a year's profit on top do not do
++   so yet: price_to_profit counts such a tax as it was, and the words under "What is paid for it?" name both figures where they part (stock_words.two_counts) */
+ const asf=r=>!!r.asfiled&&(r.asfiled!=='tax'||!!r.odd),drawn=(r,k)=>{const v=val(r,k);return asf(r)?[v[1],v[1]]:v};
+ const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
+ const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];

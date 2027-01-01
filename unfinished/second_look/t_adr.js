@@ -1,0 +1,1 @@
+const t=await frame.evaluate(()=>[location.pathname+location.search+location.hash,document.querySelector('h1')?.innerText,(document.querySelector('#notices')?.innerText||'').slice(0,160),document.querySelector('input[name=list]:checked')?.value]);log(JSON.stringify(t));
