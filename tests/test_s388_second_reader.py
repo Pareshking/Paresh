@@ -235,6 +235,11 @@ def test_an_index_a_day_late_has_no_change_to_the_day_of_its_parts():
     assert whole["sum"] == [10.0, 10.0] and late["sum"] == [10.0, None]
 
 
+def test_points_better_or_worse_are_counted_in_words_that_fit():
+    got = said(cut("portfolio", "const beat=", "\n") + "\nconst out=beat(v);", [dict(v=v) for v in (19.2, 1.2, -0.7, 0.3)])
+    assert got == ["19 points better", "1 point better", "1 point worse", ""]
+
+
 # ── more than tenfold ─────────────────────────────────────────────────────────
 
 def test_a_thousand_per_cent_has_its_comma():
