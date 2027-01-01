@@ -103,7 +103,7 @@ def test_without_its_own_table_the_change_is_its_parts():
 
 
 def test_a_notice_whose_parts_disagree_is_not_used(tmp_path):
-    r = tm.read(SEP_15.replace("KITEX", "OTHER", 2))       # the Microcap 250 takes another stock than the Total Market's table
+    r = tm.read(SEP_15.replace("KITEX", "OTHER", 1))       # the Microcap 250 takes another stock than the Total Market's table
     assert "do not agree" in r["hold"] and r["mentions"]
     path = tmp_path / "ledger.json"
     path.write_text(json.dumps({"notices": [{"issued": "2025-09-15", "notice": "n.pdf", **r}]}))
@@ -221,13 +221,14 @@ def test_a_review_with_any_of_the_six_files_changed_is_not_held_and_gives_one_to
     old = {k: set(members_at(HISTORY[k], before)) for k in ir.SIZES if k != "nifty_1000"}
     new = {k: set(members_at(HISTORY[k], effective)) for k in old}
     after = ix.part_lists(notices)
+    codes = {"HEG": "HEGAM", "MAHSCOOTER": "BAJAJNIV"}      # the record has the two under both codes, as the nightly is told
     total = after(ix.TOTAL_MARKET, old[ix.TOTAL_MARKET])
     assert total == new[ix.TOTAL_MARKET] == after(ix.TOTAL_MARKET, new[ix.TOTAL_MARKET])
     plain_held = 0
     for mix in itertools.product((False, True), repeat=len(tm.PARTS)):
         tonight = {**{k: new[k] if changed else old[k] for k, changed in zip(tm.PARTS, mix)}, ix.TOTAL_MARKET: total}
-        assert ir.judge(tonight, old, after=after) == {}, mix
-        plain_held += bool(ir.judge(tonight, old))
+        assert ir.judge(tonight, old, after=after, renames=codes) == {}, mix
+        plain_held += bool(ir.judge(tonight, old, renames=codes))
     assert plain_held > 50                                                       # without the notices the sums fail
 
 
@@ -362,7 +363,7 @@ def test_the_first_ledger_agrees_with_what_nses_files_said_since_october():
     for n in notices:
         on = set(members_at(entry, n["effective"]))
         assert set(n["included"]) <= on and not set(n["excluded"]) & on, n["notice"]
-        earlier = set(members_at(entry, pd.Timestamp(n["effective"]) - pd.Timedelta(days=5)))
+        earlier = set(members_at(entry, f"{pd.Timestamp(n['effective']) - pd.Timedelta(days=5):%Y-%m-%d}"))
         assert not set(n["included"]) & earlier and set(n["excluded"]) <= earlier, n["notice"]
     ledger = json.loads(FIRST_LEDGER.read_text())
     history = {"indices": {ix.TOTAL_MARKET: {**entry, "changes": [c for c in entry["changes"] if c["date"] <= "2027-01-01"]}}}
