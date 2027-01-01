@@ -251,7 +251,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     # the market
     b_tm = breadth("total_market")
     b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
-    b_tm = sp.unrounded(b_tm, long, m_mask) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
+    b_tm = sp.to_day(sp.unrounded(b_tm, long, m_mask), long, m_mask, day) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
     depth = mf.below_highs(long, m_mask, market) if reach and history else mf.below_highs(long, m_mask.tail(1), market)
     if not (reach and history):       # without the long file or the lists of members today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)

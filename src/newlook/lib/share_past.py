@@ -103,6 +103,30 @@ def unrounded(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame) -
     return out
 
 
+def to_day(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame, day: pd.Timestamp) -> pd.DataFrame:
+    """breadth_history.csv carried to `day`: the file is made again some minutes after the closes of an evening are in, and until then a page said "the count has
+    not arrived" of a day whose closes it held and two other pages had counted (1 January 2027, S415). The days after the file's last one are counted
+    here by the file's own rules: the shares above their two averages, and the new one-year highs and lows. A day on which fewer than half of
+    the members have a price stays missing."""
+    from src.engine.market_questions import _hl_flags
+    if not len(file):
+        return file
+    days = members.index[(members.index > file.index[-1]) & (members.index <= day)]
+    if not len(days):
+        return file
+    m, new = members.loc[days], pd.DataFrame(index=days)
+    for span in (200, 50):
+        new[f"above_{span}"] = share_of(*above_average(prices, span), m)
+    year = prices.loc[prices.index[max(prices.index.get_loc(days[0]) - 300, 0)]:days[-1]]
+    highs, lows, can = _hl_flags(year, members.reindex(year.index))
+    enough = can.sum(axis=1)[days] * 2 >= m.sum(axis=1)
+    for name, f in (("highs", highs), ("lows", lows), ("total", can)):
+        if f"hl252_{name}" in file:
+            new[f"hl252_{name}"] = f.sum(axis=1)[days].where(enough)
+    new = new.dropna(subset=["above_200"])
+    return pd.concat([file, new.reindex(columns=file.columns)]) if len(new) else file
+
+
 def spells(share: pd.Series, below: float, back: float) -> dict:
     """The times fewer than `below` of 100 stood above, each until `back` was reached again: trading days, both ends counted; the one that
     runs, when one does."""
