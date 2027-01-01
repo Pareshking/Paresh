@@ -394,6 +394,16 @@ def _next_result(told, due, today) -> str:
     return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
+def _no_quarters(w: dict, f: SimpleNamespace) -> None:
+    """Of a company without one quarter here: its yearly accounts may be, and being on a list of ours does not mean that we have its quarters."""
+    y, on = f.d["y"], f.lists or f.young
+    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of the shares on our lists.",
+             h6="We have no results of it.", s6="Sales, profit and what stays of each \u20b9100 stand here once we read them.", res="We do not have it", agwhat="Nothing: we have no results of it")
+    if y:
+        w.update(k2="No quarters here", l2="We have its yearly accounts, not its quarters.", h6="We have its years, not its quarters.", s6="What stays of each \u20b9100 it sells stands here once we have its last four quarters.",
+                 res=f"Years to {y[-1]['e']}; we do not have its quarters", agwhat="Its yearly accounts, of " + ("the whole group." if f.d["group"] else "the company alone."))
+
+
 def _young(y: list) -> str:
     """[the list, the closes so far, the day it gets a place where that is known]: a member of a list too young to be ranked in it."""
     from src.engine.momentum import MIN_OBSERVATIONS
@@ -445,16 +455,6 @@ def _place(w: dict, f: SimpleNamespace) -> None:
 
 
 # ── its results ───────────────────────────────────────────────────────────────
-
-def _no_quarters(w: dict, f: SimpleNamespace) -> None:
-    """Of a company without one quarter here: its yearly accounts may be, and being on a list of ours does not mean that we have its quarters."""
-    y, on = f.d["y"], f.lists or f.young
-    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of the shares on our lists.",
-             h6="We have no results of it.", s6="Sales, profit and what stays of each \u20b9100 stand here once we read them.", res="We do not have it", agwhat="Nothing: we have no results of it")
-    if y:
-        w.update(k2="No quarters here", l2="We have its yearly accounts, not its quarters.", h6="We have its years, not its quarters.", s6="What stays of each \u20b9100 it sells stands here once we have its last four quarters.",
-                 res=f"Years to {y[-1]['e']}; we do not have its quarters", agwhat="Its yearly accounts, of " + ("the whole group." if f.d["group"] else "the company alone."))
-
 
 def _earns(w: dict, f: SimpleNamespace) -> None:
     q, d = f.d["q"], f.d
