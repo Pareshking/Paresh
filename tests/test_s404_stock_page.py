@@ -321,3 +321,15 @@ def test_the_picture_calls_a_high_the_highest_ever_only_where_it_is(ath, has, no
     f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2019-05-10", ath=ath, hi=[70, "2026-08-21"], first="2026-12-25")
     got = [t["t"].replace("\xa0", " ") for t in page(f, "span='365';life();return seen('c-life',1280).texts")]
     assert any(has in t for t in got) and not any(not_ in t for t in got)
+
+
+def test_a_phone_s_label_of_a_high_stays_on_its_screen_and_our_first_close_is_no_first_this_high():
+    """IFCI at 320 pixels: "7 Sep 2026, the highest since January 2008" began 88 pixels left of the screen, and "first this high on 1 Jan 2008" was the
+    day our closes begin."""
+    px = [[i * 7, 100 if i == 385 else 60 + i / 40, None, None, None, 5] for i in range(400)]
+    for ath, width, label, first in (([100, "2026-09-25", "2019-05"], 320, "25 Sep 2026", 0), ([100, "2026-09-25", "2019-05"], 1280, "25 Sep 2026, the highest since May 2019", 0),
+                                     ([100, "2026-09-25", None], 320, "25 Sep 2026, the all-time high", 1), (None, 1280, None, 0)):
+        f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2019-05-10", ath=ath, hi=[100, "2026-09-25"], first="2019-05-10")
+        got = [t["t"].replace("\xa0", " ") for t in page(f, f"span='all';life();return seen('c-life',{width}).texts")]
+        assert label in got if label else not any("highest close" in t for t in got)          # EMBDL: 816.30 for 688.50
+        assert sum("first" in t for t in got) == first, (ath, width, got)
