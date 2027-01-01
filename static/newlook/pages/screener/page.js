@@ -60,7 +60,8 @@ const alone=()=>!!S.w,ours=r=>r.held&&!S.w,oursL=()=>L.held&&!S.w,SITEONLY=['bef
 const mid=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:null};
 /* ---------- figures as the table writes them: no unit, the head names it ---------- */
 const pm=v=>{if(v==null)return NA;const a=Math.abs(v),t=a>=99.95?nk(a):a.toFixed(1);return(a<.05?'':v>0?'+':MI)+t},pmp=v=>v==null?NA:pm(v)+'%';
-const amt=v=>v==null?NA:v<9.95?v.toFixed(1):nk(v),price=v=>v==null?NA:v>=1000?nk(v):v.toFixed(v<100?2:1),rupee=v=>R$+(v>=100?nk(v):v.toFixed(2)),exact=v=>R$+inIN(v,2);
+/* under ten lakh rupees a sum is said in lakh: "0.0" would say nothing at all */
+const amt=v=>v==null?NA:v<9.95?v.toFixed(1):nk(v),inLakh=v=>v>0&&v<.1,lakh=v=>Math.round(v*100)+'\u00A0lakh',crores=v=>R$+(inLakh(v)?lakh(v):amt(v)+' Cr'),price=v=>v==null?NA:v>=1000?nk(v):v.toFixed(v<100?2:1),rupee=v=>R$+(v>=100?nk(v):v.toFixed(2)),exact=v=>R$+inIN(v,2);
 const tms=v=>v>200?'over 200':v>=9.95?nk(v):v.toFixed(1),d1=v=>Math.abs(v).toFixed(1),pl=(n,a,b)=>n===1?a:b;
 /* the two filters are decided by the rule itself, not by the rounded figure: 20.02% below the high is out, and is then printed with both its places (S11) */
 const over20=r=>r.below!=null&&r.fails.includes('high'),in20=r=>r.below!=null&&!r.fails.includes('high'),under50=r=>r.fails.includes('average');
@@ -281,7 +282,7 @@ const CELL={
   sales:r=>pm(r.sales),
   keeps:r=>r.keeps==null?r.kf!=null?why(r.tiny?'hardly any sales':r.kf<0?'loss above sales':'above its sales'):r.lender||r.sec==='Finance'?why('finance'):NA:`${r.keeps<0?MI:''}${d1(r.keeps)}${r.keeps_before!=null?`<small class="was">was ${r.keeps_before<0?MI:''}${d1(r.keeps_before)}</small>`:''}`,
   times:r=>r.times==null?r.times_why?why(r.times_why==='oneoff'?'one-off':r.times_why==='loss'?'loss':/^fewer|missing$/.test(r.times_why)?'too few results':/^not clear/.test(r.times_why)?'not clear':'split off'):NA:tms(r.times),
-  traded:r=>amt(r.traded),close:r=>price(r.close)+(r.pday?`<small class="then">of ${day(r.pday)}</small>`:''),pp:r=>r.pp==null?why(r.below==null?'too young':'no place'):`<b>${r.pp}</b>`,
+  traded:r=>inLakh(r.traded)?lakh(r.traded):amt(r.traded),close:r=>price(r.close)+(r.pday?`<small class="then">of ${day(r.pday)}</small>`:''),pp:r=>r.pp==null?why(r.below==null?'too young':'no place'):`<b>${r.pp}</b>`,
   d50:r=>r.d50<0?`<u>${pm(r.d50)}</u>`:pm(r.d50),d200:r=>r.d200==null?why('too young'):r.d200<0?`<u>${pm(r.d200)}</u>`:pm(r.d200),dd:r=>r.dd==null?NA:MI+d1(r.dd),
   room:r=>!r.held?'':r.room<0?'<b class="past">past it</b>':duo(`<i class="rb" style="--a:${Math.min(100,r.room/RULE.high*100).toFixed(1)}%"></i>`,`<b>${d1(r.room)}</b>`),
   mix:r=>`<b>${r.mix??NA}</b>`
@@ -352,7 +353,7 @@ const PAIR=([a,b,c,d])=>alone()?[a,b,c,d]:[b,c,a,d];
 function facts(r){
   const D=(t,v,s)=>`<div><dt>${t}</dt><dd><b>${v}</b>${s?`<small>${s}</small>`:''}</dd></div>`,yg=r.below==null,out=r.fails.length?r.fails.map(f=>f==='high'?`${bl(r)}% below its high`:`${pc(r.d50)}% under its 50-day average`).join(', '):'',UNREAD='not read',upTo='could not be read just now';
   /* eight quarters, each against the one a year before it, without other income, a lender's as filed; a smaller loss is not growth. The quietest month: the lowest middle day of 20 sessions in a row */
-  const Q8=!r.full?'':r.q8==null?'. Earned more than a year before: too few quarters to count':`. Earned more than a year before in ${r.q8===8?'all':r.q8||'none'} of the last 8 quarters. The middle company: ${M.mid8}`,YR=r.quiet1?'since it was listed':'of the year',QM=r.quiet==null?'':r.quiet===0?`in its quietest month ${YR} none on most days`:r.quiet>=r.traded*.995?`its quietest month ${YR} is this one`:`in its quietest month ${YR} ${R$}${amt(r.quiet)} Cr`;
+  const Q8=!r.full?'':r.q8==null?'. Earned more than a year before: too few quarters to count':`. Earned more than a year before in ${r.q8===8?'all':r.q8||'none'} of the last 8 quarters. The middle company: ${M.mid8}`,YR=r.quiet1?'since it was listed':'of the year',QM=r.quiet==null?'':r.quiet===0?`in its quietest month ${YR} none on most days`:r.quiet>=r.traded*.995?`its quietest month ${YR} is this one`:`in its quietest month ${YR} ${crores(r.quiet)}`;
   return[
    D('Place',`${ord(r.place)} of ${nk(L.N)}`,S.w?`your own order; the site’s: ${ord(r.site)}`:`${r.before?ord(r.before)+' a month ago':'new'}${r.p3?`, ${ord(r.p3)} three months ago`:''}; score ${r.score<0?MI:''}${Math.abs(r.score).toFixed(2)}`),
    ...(alone()?[]:[yg?D('Among those that pass','no place yet','no one-year high yet'):D('Among those that pass',r.sitepp!=null?ord(r.sitepp):r.held?'no place now':'no place',r.held&&r.sitepp==null?over20(r)?`more than ${RULE.high}% below its high`:'below both its averages':out?(r.sitepp!=null?'counted because it is on the list; '+out:out):ofPass())]),
@@ -361,7 +362,7 @@ function facts(r){
    D('1 and 3 months',two(r.c1,r.c3),`Nifty Total Market: <bdi>${two(M.ix[1],M.ix[3])}</bdi>`),
    D('6 and 12 months',r.c6==null&&r.c12==null?'none yet':two(r.c6,r.c12),r.c12==null?`less than a year of prices${r.c6==null?`: ${r.sess} closes`:''}`:`Nifty Total Market: <bdi>${two(M.ix[6],M.ix[12])}</bdi>`),
    D('Deepest fall in 12 months',r.dd==null?NA:MI+d1(r.dd)+'%',r.day==null?'too young for an ordinary day':`on an ordinary day it moves ${r.day.toFixed(1)}%`),
-   D('Traded a day',r.traded==null?NA:R$+amt(r.traded)+' Cr',r.stuck?`on ${day(M.asof)}: ${r.last==null?NA:R$+amt(r.last)+' Cr'}${QM?'; '+QM:''}`:r.busy?`${QM}${QM?'; ':''}1.5 times its 20-day average or more on ${day(M.asof)}`:`${QM}${QM?'; ':''}middle day of 20 trading days`),
+   D('Traded a day',r.traded==null?NA:crores(r.traded),r.stuck?`on ${day(M.asof)}: ${r.last==null?NA:crores(r.last)}${QM?'; '+QM:''}`:r.busy?`${QM}${QM?'; ':''}1.5 times its 20-day average or more on ${day(M.asof)}`:`${QM}${QM?'; ':''}middle day of 20 trading days`),
    ...PAIR(PART?[['Sales'],['Profit'],['Profit a share'],['Times a year’s profit']].map(([t])=>D(t,UNREAD,upTo)):[
    D('Sales',pmp(r.sales),`${M.q} on ${M.q0}`),
    D('Profit',r.profit==null?(r.profit_why||NA):pmp(r.profit),r.profit==null&&!r.profit_why?'a loss, no result or too small a profit in one of the two years'+Q8:`${r.profit_why==='too small'?`for a per cent: a year before it earned under ${R$}30 Cr, which we have in whole crores only; `:''}${WHO(r)}, ${M.q} on ${M.q0}, ${r.lender?'as filed':'without other income'}${r.profit_why==='not compared'?': in one of them or both its tax was under 0 or over 60 of 100, so that profit cannot be told':''}${r.bore?`; as filed it lost ${R$}${amt(-r.bore[0])} Cr. Outside owners bore that loss: each share earned ${paise(r.bore[1])}`:filedSay(r)}${Q8}`),

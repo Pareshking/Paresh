@@ -338,3 +338,31 @@ def test_the_screener_does_not_compare_a_quarter_with_an_odd_tax():
     assert money["ODD"] == whole | {"profit": None, "profit_why": "not compared", "share": None, "share_why": "not compared", "np1": -30, "np0": 6, "exact": {"sales": 1.0, "profit": None}}
     assert money["EVEN"] == whole
     screener.not_compared(money, q, None)
+
+
+def test_a_share_little_traded_is_told_in_lakh():
+    """A052: three lakh rupees a day stood as 0.0, which says that nothing is traded."""
+    from src.newlook.figures import screener
+    assert [screener.a_day(v) for v in (None, 0, .0304, .004, .096, .1, 2.34, 80.2)] == [None, 0, .03, .01, .1, .1, 2.3, 80.2]
+    piece = cut("screener", "inLakh=v=>", "price=v=>").rstrip().rstrip(",")
+    assert said("const " + piece + ";const out=[.03,.01,.1,2.3,0].map(crores);", [{}], "const R$='Rs ',NA='-',amt=v=>v.toFixed(1);") == [["Rs 3\u00a0lakh", "Rs 1\u00a0lakh", "Rs 0.1 Cr", "Rs 2.3 Cr", "Rs 0.0 Cr"]]
+
+
+def test_a_share_that_missed_a_day_is_set_against_the_market_of_its_own_days():
+    """B100: Industrial & Prudential did not trade on the first day of the month counted: the Screener had it 0.4 ahead, its own page 1.0."""
+    import pandas as pd
+
+    from src.newlook.figures import screener
+    days = pd.bdate_range("2026-11-02", "2026-12-31")
+    index = pd.Series(range(100, 100 + len(days)), days, dtype=float)
+    px = pd.DataFrame({"ALL": 10.0, "GAP": 10.0, "LATE": 10.0, "NEW": 10.0}, days)
+    px.loc["2026-11-27":"2026-11-30", "GAP"] = None
+    px.loc["2026-12-31", "LATE"] = None
+    px.loc[:"2026-12-10", "NEW"] = None
+    day = days[-1]
+    got = screener.own_days(px, index, day, (1,))
+    assert sorted(got) == ["GAP", "LATE", "NEW"]
+    assert got["GAP"][1] == (index[day] / index["2026-11-26"] - 1) * 100
+    assert got["LATE"][1] == (index["2026-12-30"] / index["2026-11-30"] - 1) * 100
+    assert got["NEW"][1] != got["NEW"][1]
+    assert screener.own_days(px[["ALL"]], index, day, (1, 3)) == {}

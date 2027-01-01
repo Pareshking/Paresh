@@ -138,6 +138,22 @@ def lines(t: dict, rules) -> tuple[float | None, str | None]:
 
 # ── a month ago ───────────────────────────────────────────────────────────────
 
+def own_days(px: pd.DataFrame, index: pd.Series, day: pd.Timestamp, months: tuple[int, ...]) -> dict[str, dict[int, float]]:
+    """{share that did not trade on a day its change is counted from or to: the market's change between the share's own closes}, as on its own page: a
+    change from the close of a week before is not set against the market's from the day itself."""
+    px = px[:day]
+    firsts = {m: px.index[max(px.index.searchsorted(day - pd.DateOffset(months=m), side="right") - 1, 0)] for m in months}
+    out = {}
+    for s in px.columns[px.loc[[*firsts.values(), px.index[-1]]].isna().any()] if len(px) and len(index) else []:
+        p = px[s].dropna()
+        if p.empty:
+            continue
+        last, end = p.index[-1], everybody.market_at(index, p.index[-1])
+        start = {m: p[:last - pd.DateOffset(months=m)] for m in months}
+        out[s] = {m: float(end / index.asof(a.index[-1]) - 1) * 100 if len(a) else float("nan") for m, a in start.items()}
+    return out
+
+
 def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Timestamp) -> dict[str, set[str] | None]:
     """{share: the steps of the filters it fitted at the closes of `day`}, by the tests of today; None with fewer than 63 closes then."""
     from src.core.config import HIGH_52W_MIN_OBSERVATIONS
@@ -152,6 +168,7 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
     was = {m: q[:day - pd.DateOffset(months=m)].ffill().iloc[-1] for m in (1, 3, 6, 12)}
     moved = {m: (last / was[m] - 1) * 100 for m in was}
     ix = everybody.market_moved(index, day, (1, 6, 12))
+    own = own_days(q, index, day, (1, 6, 12))
     usual = shares.usual_day(rupees[:day])
     out: dict[str, set[str] | None] = {}
     for s in px.columns:
@@ -167,7 +184,7 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
         for m, vs in ((1, (10, 25)), (3, (10, 25)), (6, (25, 50, 100)), (12, (25, 50, 100))):
             g = moved[m][s]
             if pd.notna(g):
-                o |= ({f"c{m}d"} if g < 0 else set()) | {f"c{m}u{v}" for v in vs if g >= v} | ({f"ahead{m}"} if m != 3 and g > ix[m] else set())
+                o |= ({f"c{m}d"} if g < 0 else set()) | {f"c{m}u{v}" for v in vs if g >= v} | ({f"ahead{m}"} if m != 3 and g > own.get(s, ix)[m] else set())
         o |= {f"traded{v}" for v in (5, 10, 30, 100) if usual.get(s, 0) >= v}
         out[s] = o
     return out
@@ -219,13 +236,14 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     nth = {v: i for i, v in enumerate(fine)}
     mix = best_mix_now(tm.prices, tm.ranking, tm.system)
     ix = everybody.market_moved(index, day, (1, 3, 6, 12))
+    own = own_days(px, index, day, (1, 3, 6, 12))
     rules, out, edge = tm.rules, {}, {}
     back = {n: o for o, n in sh.new_code.items()}
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
     for s, t in of.items():
         if s not in px.columns or not px[s].notna().any():
             continue
-        m, below, p = money[s], shown(t["% High"]), px[s].dropna()
+        m, below, p, mk = money[s], shown(t["% High"]), px[s].dropna(), own.get(s, ix)
         young, ret = below is None, {k: None if pd.isna(t[f"{k}M Return"]) else float(t[f"{k}M Return"]) * 100 for k in MONTHS}
         room, line = lines(t, rules)
         exact = {"below": t["% High"], **{f"c{k}": ret[k] for k in (1, 3, 6, 12)}, **m.pop("exact"), "traded": usual.get(s)}
@@ -233,8 +251,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         gone = [k for d, k in inputs.parted.get(s, ()) if d > day - SPLITS]
         full = s in main
         b = dict(m, s=s, n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
-                 **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
-                 **{f"ahead{k}": None if ret[k] is None or ix[k] != ix[k] else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=shown(usual.get(s)), busy=int(t["Volume"] == "High"),
+                 **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - mk[k]) for k in (1, 3, 6, 12)},
+                 **{f"ahead{k}": None if ret[k] is None or mk[k] != mk[k] else int(ret[k] > mk[k]) for k in (1, 6, 12)}, traded=a_day(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
                  full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=shown(t["% 50 EMA"], 2), d200=shown(t.get("% 200 EMA"), 2),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
@@ -247,7 +265,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
                  quiet=None, quiet1=None, below20=None, score=num(t["Score"], 4))
         if s in quiet:
             v = min(quiet[s][0], float(usual.get(s)) if pd.notna(usual.get(s)) else quiet[s][0])
-            b["quiet"], b["quiet1"] = num(v, 1 if v < 9.95 else 0), int(quiet[s][1])
+            b["quiet"], b["quiet1"] = a_day(v) if v < .1 else num(v, 1 if v < 9.95 else 0), int(quiet[s][1])
         if not young and pd.notna(later.get(s)):
             soon = (float(t["CMP"]) / max(float(later[s]), float(t["CMP"])) - 1) * 100
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
@@ -267,6 +285,11 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+
+
+def a_day(crore) -> float | int | None:
+    """What is traded a day, ₹ crore. Under ten lakh to the lakh, which the page then says: "0.0" would say that nothing is."""
+    return max(.01, round(float(crore), 2)) if crore is not None and 0 < crore < .1 else shown(crore)
 
 
 def not_compared(money: dict[str, dict], q: pd.DataFrame, end: pd.Timestamp | None) -> None:
