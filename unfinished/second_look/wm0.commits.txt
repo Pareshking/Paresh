@@ -1,3 +1,6 @@
+1ccbec77 Merge branch 'b5/s422-wm5' into b5/s415
+b77b7b44 Stock page: the reviews' rows mended (S422), and the first results of a new listing are not called late
+55213454 Data is drawn without a counted record too (S423)
 86c50fcb Merge branch 'b5/s422-wm3' into b5/s415
 23deff77 S422: Market, Indices and Sectors, the agreed rows of the four lists
 5fe3305e S415: four rare faults in what the pages share
@@ -7,6 +10,3 @@ fc9d42ed A daily own test holds 430 MB less, same results; a choice without a fi
 823867d4 The line above a wide table waits for the next frame (Safari said "ResizeObserver loop"); one test follows the new line
 078fdf13 Merge branch 'speed' into mend
 cc47df94 A first opening with nothing prepared: Screener, Guide and stock page in a third of the time; no figure changes
-92bccaa6 Design critique: seven finds mended on four pages and in the shared files; its list for the other eight
-0b52d57e Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into mend
-2343e26f The hour of the two lists
