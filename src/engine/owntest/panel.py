@@ -366,25 +366,26 @@ class Panel:
         """A new high, a rest, up again: the year's highest close is at least `weeks` old, the share has since closed under its
         200-day average, and in the last 21 days it has come back above it."""
         def make():
-            out = np.zeros((len(at), len(self.cols)), bool)
-            line = np.empty((0, 0))
-            for a in range(0, len(self.cols), 256):
-                part = self.frame.iloc[:, a:a + 256]
-                line = part.ewm(span=200).mean().to_numpy()
-                px = part.ffill().to_numpy()
-                with np.errstate(invalid="ignore"):
-                    above = px > line
-                for q, i in enumerate(at):
-                    f = year_window_start(self.dates, int(i))
-                    x = np.where(np.isfinite(px[f:i + 1]), px[f:i + 1], -np.inf)
-                    top = len(x) - 1 - np.argmax(x[::-1], axis=0)              # the last day the year's high was reached
-                    age = len(x) - 1 - top
-                    under = ~above[f:i + 1]
-                    since = np.arange(len(x))[:, None] > top
-                    back = under[max(len(x) - MONTH - 1, 0):-1].any(0) if len(x) > 1 else np.zeros(x.shape[1], bool)
-                    out[q, a:a + 256] = above[i] & (age >= 5 * weeks) & (under & since).any(0) & back
+            out, over = np.zeros((len(at), len(self.cols)), bool), self._line(("over 200",), self._over_200)
+            for q, i in enumerate(at):
+                f = year_window_start(self.dates, int(i))
+                x = np.where(np.isfinite(self.ff[f:i + 1]), self.ff[f:i + 1], -np.inf)
+                top = len(x) - 1 - np.argmax(x[::-1], axis=0)                  # the last day the year's high was reached
+                age = len(x) - 1 - top
+                under = ~over[f:i + 1]
+                since = np.arange(len(x))[:, None] > top
+                back = under[max(len(x) - MONTH - 1, 0):-1].any(0) if len(x) > 1 else np.zeros(x.shape[1], bool)
+                out[q] = over[i] & (age >= 5 * weeks) & (under & since).any(0) & back
             return out
         return self._hold(("rested", weeks, _tag(at)), make)
+
+    def _over_200(self) -> np.ndarray:
+        """Whether a share stands over its 200-day average, every day: kept, 11 MB, as one evening asks for it after another."""
+        out = np.empty(self.ff.shape, bool)
+        for a in range(0, len(self.cols), 256):
+            with np.errstate(invalid="ignore"):
+                out[:, a:a + 256] = self.ff[:, a:a + 256] > self.frame.iloc[:, a:a + 256].ewm(span=200).mean().to_numpy()
+        return out
 
     def strong_sectors(self, n: int, at: np.ndarray, days: list[pd.Timestamp]) -> np.ndarray:
         """The shares of the `n` sectors whose members on the list rose most in six months, on average."""
@@ -440,12 +441,13 @@ class Panel:
         return self._hold(("usual", _tag(at)), make)
 
     def company_value(self, at: np.ndarray) -> np.ndarray:
-        def make():
+        def table() -> np.ndarray:
             v = None if self._caps is None else self._caps(self)
             if v is None:
                 raise Missing("the companies' values")
-            return v.reindex(columns=self.cols).to_numpy("float64")[at]
-        return self._hold(("company", _tag(at)), make)
+            return v.reindex(columns=self.cols).to_numpy()
+        # one evening after another: the table is kept (44 MB) and not made anew for each
+        return self._hold(("company", _tag(at)), lambda: (self._line(("company",), table) if len(at) == 1 else table())[at].astype("float64"))
 
     def ratio(self) -> np.ndarray:
         """Printed over adjusted price, every day."""

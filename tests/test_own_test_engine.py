@@ -712,22 +712,28 @@ def test_the_securities_tax_does_not_lower_a_gain():
     assert [ac.securities_tax(pd.Timestamp(d)) for d in ("2004-09-30", "2004-10-01", "2010-01-04", "2026-12-30")] == [0, .00075, .00125, .001]
 
 
-@pytest.mark.parametrize("name, days", [("average", 50), ("average", 200), ("rsi", 14)])
+@pytest.mark.parametrize("name, days", [("average", 50), ("average", 200), ("rsi", 14), ("rested", 2), ("company_value", None)])
 def test_a_line_asked_for_one_evening_is_the_whole_tables(name, days):
     """S408: a sale's money put to work the next day asks for one evening after another; each used to cost the whole table."""
     px = prices().copy()
     px.iloc[300:420, 5] = np.nan                                # a share not dealt in for months
     px.iloc[600:640, 6] = 50.0                                  # one whose price stands still
-    p = pn.Panel(px, membership(), SECTORS)
+    p = pn.Panel(px, membership(), SECTORS, caps=lambda q: pd.DataFrame(q.px * 3, index=q.dates, columns=q.cols).astype("float32"))
     at = np.array([0, 1, 13, 14, 29, 30, 299, 310, 421, 499, 500, 501, 620, 1099, 1100, 1499, 700, 30])      # the last two go back
-    whole = getattr(p, name)(days, at)
+    read = functools.partial(getattr(p, name), *([] if days is None else [days]))
+    whole = read(at)
+    assert name != "rested" or whole.any()
     for q in range(len(at)):
-        np.testing.assert_array_equal(getattr(p, name)(days, at[q:q + 1])[0], whole[q])
+        np.testing.assert_array_equal(read(at[q:q + 1])[0], whole[q])
 
 
-def test_the_next_share_does_not_read_the_whole_table_each_evening(monkeypatch):
-    whole, seen = pd.DataFrame.ewm, []
+@pytest.mark.parametrize("more", [{}, {"rsi": "0-70"}, {"base": "2"}, {"value": "1-2000000"}])
+def test_the_next_share_does_not_read_the_whole_table_each_evening(monkeypatch, more):
+    whole, seen, p = pd.DataFrame.ewm, [], panel()
+    p._kept.clear(), p._long.clear()
     monkeypatch.setattr(pd.DataFrame, "ewm", lambda self, *a, **k: seen.append(len(self)) or whole(self, *a, **k))
-    _, _, a = test(stop="5", next="on")
+    made = p._caps
+    monkeypatch.setattr(p, "_caps", lambda q: seen.append(0) or made(q))
+    _, _, a = test(stop="5", next="on", **more)
     assert sum(t.why == "stop" for t in a.trades) > 10
-    assert len(seen) <= 4
+    assert len(seen) <= 6
