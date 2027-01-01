@@ -332,6 +332,13 @@ def run_fields(from_tejhq, since, until, days) -> dict:
             "basis": "nse_raw_adjusted_split_bonus_consolidation_demerger_rights_large_dividends"}
 
 
+def date_as_text(value):
+    """A date in the report as YYYY-MM-DD (its payouts and demergers carry them). Anything else JSON cannot write still stops the build."""
+    if isinstance(value, date):
+        return value.isoformat()[:10]
+    raise TypeError(f"{type(value).__name__} in {REPORT_FILE}: {value!r}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -453,7 +460,7 @@ def main(argv=None) -> int:
     if args.price_actions is not None:
         price_actions_file(close, detail, then, notes, args.price_actions, args.out / "price_actions.csv")
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
-    (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1, default=date_as_text) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}
     print(f"wrote {close.shape[1]} symbols x {len(close)} sessions "
           f"({report['first_session']} to {report['last_session']}); MB {sizes}; "
