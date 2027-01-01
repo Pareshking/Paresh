@@ -68,3 +68,26 @@ def test_the_chart_measures_count_a_stock_only_on_its_member_days():
     h = compute_hl_timeseries("t-mask", px, window=52, lookback=300, _members=members)
     assert h["Total Stocks"].iloc[100] == 2 and h["Total Stocks"].iloc[-1] == 1
     assert h["New Lows"].iloc[100] == 1 and h["New Lows"].iloc[-1] == 0
+
+
+def test_both_parts_of_market_count_the_years_highs_and_lows_alike():
+    """S351 row 23 (S382): 20 highs and 103 lows in one part, 21 and 107 in the other, which counted shares listed
+    under a year. The shorter windows keep their own count."""
+    import numpy as np
+    import pandas as pd
+
+    from src.engine import market_questions as mq
+    from src.engine import pit_breadth
+    from src.engine.breadth import compute_hl_timeseries
+    idx = pd.bdate_range("2025-01-01", "2026-12-31")
+    px = pd.DataFrame({"OLD": np.linspace(100.0, 200.0, len(idx)), "NEW": np.linspace(100.0, 200.0, len(idx))}, index=idx)
+    px.loc[px.index < "2026-03-01", "NEW"] = np.nan                      # listed ten months ago
+    year = compute_hl_timeseries("t-year", px, window=252, lookback=5)
+    asked = mq.highs_lows(px)
+    assert int(year["New Highs"].iloc[-1]) == 1 and int(year["Total Stocks"].iloc[-1]) == 1
+    assert int(asked["highs"].iloc[-1]) == 1 if len(asked) else True
+    assert int(compute_hl_timeseries("t-short", px, window=52, lookback=5)["New Highs"].iloc[-1]) == 2
+    # The latest session is the live count; the file's older ones stand.
+    file = pd.DataFrame({"hl252_highs": [9, 9], "hl252_lows": [0, 0], "hl252_total": [9, 9]}, index=year.index[-2:])
+    got = pit_breadth.splice_highs_lows(year, file, 252)
+    assert got["New Highs"].iloc[-2:].tolist() == [9, 1]

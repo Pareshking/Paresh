@@ -138,3 +138,23 @@ def test_stale_has_no_arm_for_an_empty_list_of_quarter_ends():
         day += timedelta(days=1)
     tree = ast.parse(inspect.getsource(sq.stale))
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.IfExp)]
+
+
+def test_eps_has_no_per_cent_where_the_share_counts_differ():
+    """S379: ICICI Prudential AMC read EPS -62% while its net profit rose 6%; its quarters as Screener gave them."""
+    import pandas as pd
+
+    from src.engine import earnings_review as er
+    row = {"symbol": "X", "basis": "standalone", "sales_label": "Sales", "sales": 100.0, "operating_profit": 50.0,
+           "pbt": 40.0, "fetched": "2026-12-01"}
+    df = pd.DataFrame([{**row, "quarter_end": "2025-09-30", "net_profit": 838.0, "eps": 47.47},
+                       {**row, "quarter_end": "2026-09-30", "net_profit": 889.0, "eps": 17.99}])
+    q = er.company("X", df).quarters[0]
+    assert q.shares_changed and q.growth["eps"] is None and q.growth["net_profit"] > 6
+    same = df.assign(eps=[47.47, 50.36])
+    q = er.company("X", same).quarters[0]
+    assert not q.shares_changed and round(q.growth["eps"], 1) == 6.1
+    from src.ui.views import stock_view as sv
+    html = "".join(x for x in sv.results_html(er.company("X", df)) if isinstance(x, str))
+    assert "different numbers of shares" in html and "−62" not in html
+    assert "different numbers of shares" not in "".join(sv.results_html(er.company("X", same)))

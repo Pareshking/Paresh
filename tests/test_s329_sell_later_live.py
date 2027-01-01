@@ -50,10 +50,11 @@ def test_the_backtest_page_names_the_live_rule_and_the_one_before_it():
 def test_the_backtest_says_when_its_run_sells_by_the_old_rule():
     """On every day: the page opens on the live rule, so a run on the old one is always the reader's choice."""
     from src.ui.views import backtest_view as bv
-    old = {"exit_ema_period": None, "ema_period": 50, "buffer_n": 40}
-    assert bv.live_rule_note(old) == ("This run sells by the rule to December 2026: below the 50D EMA or past rank 40. The live rule, from the "
-                                      "January 2027 book, sells below the 200D EMA or past rank 90; “The live rule” in section 10 sets it "
-                                      "beside this run.")
+    old = {"exit_ema_period": None, "ema_period": 50, "buffer_n": 40, "high_pct": 0.8, "exit_high_pct": None}
+    assert bv.live_rule_note(old) == (                                    # S351 row 21: all three ways
+        "This run sells by the rule to December 2026: below the 50D EMA, past rank 40 or more than 20% below its 52-week "
+        "high. The live rule, from the January 2027 book, sells below the 200D EMA, past rank 90 or more than 20% below "
+        "its 52-week high; “The live rule” in section 10 sets it beside this run.")
     assert bv.live_rule_note({**old, "exit_ema_period": 200, "buffer_n": 90}) == ""   # the live rule itself
     assert bv.live_rule_note({**old, "buffer_n": 60}) == ""                           # the reader's own
 
@@ -287,3 +288,16 @@ def test_the_average_stops_at_the_rankings_session_when_the_closes_run_ahead():
 def test_a_ranking_without_the_column_stops_rather_than_selling_the_book():
     with pytest.raises(KeyError, match="with_exit_average"):
         xw.assess(_ranking().drop(columns=["Above 200 EMA"]), ["S001"], xw.rules_at(DEC))
+
+
+def test_the_backtests_what_was_tested_names_all_three_ways_of_selling():
+    """S351 row 21: the sale at more than 20% below the one-year high was named only when set apart."""
+    from src.ui.views import backtest_view as bv
+    s = {**bv.bp.DEFAULT_CONFIG, "ath_pct": None, "exit_ath_pct": None, "exit_high_pct": None, "rule": "live",
+         "ath_min_years": 0.0, "score_skip": 0, "score_method": "sharpe", "no_buy_index": None, "cost_bps": 30.0, "stock_cap": None,
+         "sector_cap": None, "weights": [0.2] * 5}
+    h = {"name": "Nifty 500", "start": pd.Timestamp("2010-02-01"), "end": pd.Timestamp("2026-10-30"), "floor": 0,
+         "close": pd.DataFrame(index=pd.DatetimeIndex(["2008-01-01"]))}
+    items = bv.tested_items(s, h)
+    assert {"keep to rank 90", "sell below its 200D EMA", "sell beyond 20% below its 52-week high"} <= set(items)
+    assert "sell beyond 10% below its 52-week high" in bv.tested_items({**s, "exit_high_pct": 0.9}, h)

@@ -60,3 +60,15 @@ def test_flow_evidence_counts_only_months_with_a_next_month():
     ev = flow_evidence(nsdl, spreads, bench)
     assert ev.tested == ev.months - 1          # the last month has no next month to test
     assert ev.tested_heavy <= ev.heavy_months
+
+
+def test_the_record_tiles_say_which_months_were_worked_out_later():
+    """S351 row 1."""
+    months = {f"2026-{m:02d}": {"origin": "backfill"} for m in range(1, 10)} | {"2026-10": {"origin": "recorded"}}
+    assert dv.worked_out_later(months, pd.Timestamp("2026-12-31")) == "January to September worked out later"
+    assert dv.worked_out_later(months, pd.Timestamp("2027-01-07")) == "January to September 2026 worked out later"
+    assert dv.worked_out_later(months, pd.Timestamp("2027-01-07"), 2027) == ""
+    assert dv.worked_out_later({"2026-11": {"origin": "recorded"}}, pd.Timestamp("2026-12-31")) == ""
+    html = "".join(x for x in dv.section_book(_bm(0.4, None, {}), 1.0, 1.0, pd.Timestamp("2026-12-31"), months=months)
+                   if isinstance(x, str))
+    assert html.count("January to September worked out later") == 2

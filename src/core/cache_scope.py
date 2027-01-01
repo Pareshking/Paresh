@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,6 +98,7 @@ CLEARED = (
 # On `sys`, as the served revision (src.core.memory): they must outlive code_reload.
 _FILES_ATTR, _PUBLISHED_ATTR, _DUE_ATTR = "_umiya_files_seen", "_umiya_published_at_full_drop", "_umiya_part_files_due"
 _APP_DUE_ATTR = "_umiya_app_part_due"
+ASK_WAIT_S = 5.0        # the longest a drop waits for the published files
 # Not the app's inputs, or written while it runs outside git.
 _SKIP_DIRS = frozenset({"data_cache", "__pycache__", "node_modules", "artifacts", "venv"})
 
@@ -182,6 +184,44 @@ def _ask_published() -> None:
     nse_long._fetch(nse_long.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))
 
 
+def renew_published() -> None:
+    """Before a full drop: bring the published files to the revisions its first build would read, for note_full_drop.
+
+    Without it the note held the copies from before the drop, and the first build then fetched newer ones: the next
+    small pull found them changed and dropped everything (live, 28 Dec 2026 12:59 UTC). Never raises: the pages then
+    ask by themselves, and at worst the next part drop is refused."""
+    try:
+        from src.loaders import nse_prices
+
+        nse_prices._CLOSES_CHECKED.clear()
+        _ask_published_in_time()
+    except Exception as exc:  # noqa: BLE001
+        from src.core.logger import logger
+
+        logger.warning("Published NSE files not asked for before the drop (%s).", type(exc).__name__)
+
+
+def _ask_published_in_time(seconds: float | None = None) -> bool:
+    """_ask_published, waited for at most ASK_WAIT_S: the drop waits on it, and other readers get the old caches
+    meanwhile (its own timeouts reach 30 s a question and 60 s a file). False when it failed or is not done; it then
+    goes on in the background, and what it brings later differs from the note, so the next part drop is refused."""
+    done = []
+
+    def ask() -> None:
+        try:
+            _ask_published()
+            done.append(True)
+        except Exception as exc:  # noqa: BLE001 -- the caller drops everything or keeps the older note
+            from src.core.logger import logger
+
+            logger.warning("Published NSE files not asked for (%s).", type(exc).__name__)
+
+    asking = threading.Thread(target=ask, name="ask-published", daemon=True)
+    asking.start()
+    asking.join(ASK_WAIT_S if seconds is None else seconds)
+    return bool(done)
+
+
 def note_full_drop(holder=None) -> None:
     """Keep the published files' revisions on disk now: all built from here on read these or later ones."""
     box = sys if holder is None else holder
@@ -206,7 +246,8 @@ def refused(holder=None) -> str | None:
             return "the new app pack changes " + ", ".join(sorted(replaced - SMALL_FILES.keys())[:5])
         noted = getattr(box, _PUBLISHED_ATTR, None)
         if noted is not None and None not in noted:        # unknown: nothing to compare, so nothing is asked
-            _ask_published()
+            if not _ask_published_in_time():
+                return "the published NSE files did not answer"
             if _published() == noted:
                 return None
         return "a published NSE file is not known to be the one the figures were built from"

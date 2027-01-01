@@ -210,6 +210,25 @@ class Quarter:
     label: str                          # "Q2 FY27"
     values: dict[str, float | None]     # sales, profit (operating, or before tax for a lender), net_profit, eps
     growth: dict[str, float | None]     # the same keys, % on the same quarter a year earlier; None on a base <= 0
+    shares_changed: bool = False        # the two quarters' EPS are on different share counts: no EPS per cent (S379)
+
+
+# Net profit over EPS is the share count a quarter's EPS was worked on. Between a fifth and a half more is mostly true:
+# new shares were issued (Shriram Finance 1.25 times, Sammaan Capital 1.40, by our dated counts), and a smaller growth per
+# share is then the right figure. Past a half the two quarters are seldom alike (28 of 1,129 shares, quarter to Sep 2026).
+SHARE_COUNT_GAP = 1.5
+
+
+def _shares_changed(now: dict, base: dict) -> bool:
+    """Whether EPS a year apart stands on different share counts (S379: ICICI Prudential AMC's EPS read -62% while
+    its net profit rose 6%). False where a count cannot be read: a figure missing or nil."""
+    counts = []
+    for row in (now, base):
+        profit, eps = row.get("net_profit"), row.get("eps")
+        if profit is None or eps is None or pd.isna(profit) or pd.isna(eps) or not profit or not eps or profit / eps <= 0:
+            return False
+        counts.append(float(profit) / float(eps))
+    return max(counts) / min(counts) > SHARE_COUNT_GAP
 
 
 @dataclass(frozen=True)
@@ -258,8 +277,11 @@ def company(symbol: str, df: pd.DataFrame | None = None, rows: int = RESULT_ROWS
         base = base or {}               # a new listing: its quarters, growth "–" until a year has passed
         now = by[d]
         val = {k: (None if pd.isna(now.get(c)) else float(now.get(c))) for k, c in keys.items()}
-        out.append(Quarter(end=d, label=_label_of(d), values=val,
-                           growth={k: _yoy(now.get(c), base.get(c)) for k, c in keys.items()}))
+        growth = {k: _yoy(now.get(c), base.get(c)) for k, c in keys.items()}
+        changed = growth["eps"] is not None and _shares_changed(now, base)
+        if changed:
+            growth["eps"] = None
+        out.append(Quarter(end=d, label=_label_of(d), values=val, growth=growth, shares_changed=changed))
         if len(out) == rows:
             break
     if not out:

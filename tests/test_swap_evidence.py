@@ -28,3 +28,20 @@ def test_a_name_bought_back_within_two_months_is_counted():
     m = pd.Series(100.0, index=idx)
     ev = sw.evidence([("A", idx[40])], [("A", idx[5])], px, m)
     assert ev.rebought == 1
+
+
+def test_the_worked_out_and_live_months_stay_apart_and_the_first_list_is_no_swap():
+    """S351 row 8: one figure joined the two and counted the first list's purchases as swaps."""
+    idx = pd.bdate_range("2026-01-01", "2026-12-31")
+    px = pd.DataFrame(100.0, index=idx, columns=["F1", "F2", "OLD", "NEW"])
+    market = pd.Series(100.0, index=idx)
+    d = lambda x: pd.Timestamp(x)  # noqa: E731
+    lines = [("01 Jan 2026", "F1"), ("01 Jan 2026", "F2"), ("02 Mar 2026", "OLD"), ("02 Nov 2026", "NEW")]
+    history = {"tradebook": pd.DataFrame({"Period": [f"{a} → x" for a, _ in lines],
+                                          "Action": ["BUY"] * len(lines), "Symbol": [s for _, s in lines]}),
+               "trades": pd.DataFrame({"Symbol": ["F1", "F2"], "Status": ["Closed", "Closed"],
+                                       "Exit Date": [d("2026-03-02"), d("2026-11-02")]})}
+    months = {"2026-01": {"origin": "backfill"}, "2026-10": {"origin": "recorded"}}
+    got = dict(sw.by_part(history, months, px, market))
+    assert (got["Worked out later"].buys, got["Live"].buys) == (1, 1)          # the first two are no swap
+    assert (got["Worked out later"].sold, got["Live"].sold) == (1, 1)

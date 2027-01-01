@@ -83,6 +83,12 @@ export const ALLOW = [
   { where: /\/(\?|$)/, re: /\w{3} 20\d\d to \w{3} 20\d\d stay as recorded against the Nifty 500/, todo: 'S329',
     why: 'not a figure: which months of the record are frozen; the last is the month before the session\u2019s, and a year is written once '
       + 'the span crosses one (rehearsal of 25 Dec 2026, on 1 Feb 2027\u2019s closes: "Jan 2026 to Jan 2027")' },
+  { where: /\/(\?|$)/, re: /\bto \w+ 20\d\d worked out later\b/, todo: 'S351',
+    why: 'not a figure: which months of the record were worked out after the fact (January to September 2026); the tile\u2019s return reads to the session' },
+  { where: /\/actions/, re: /\b(?:Worked out later|Live), \w{3} 20\d\d to \w{3} 20\d\d\./, todo: 'S351',
+    why: 'not a figure: the months of the trades each line measures, as "a short record, measured on the record itself" above; each trade is measured to the session' },
+  { where: /\/indices/, re: /\bYield (?:\w{3}|9 Oct) 20\d\d to (?:9|27) Oct 2026\b/, todo: 'S351',
+    why: 'rule shown: the days NSE counted its dividend yield anew (F100), which the caption above the chart names; the line after them runs to the session' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

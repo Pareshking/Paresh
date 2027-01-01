@@ -16,7 +16,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.engine.exit_watch import CLEAR, SELL, assess, qualified_ranks
-from src.ui import lw_chart, stock_chart
+from src.ui import formats, lw_chart, stock_chart
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
 from src.ui.views import stock_view
@@ -410,3 +410,42 @@ def test_the_ladders_aria_text_names_the_line_the_label_names():
     aria = re.search(r'class="sp-ladder" role="img" aria-label="([^"]*)"', html).group(1)
     assert "<div>−25% line<b>" in html
     assert "−25% line" in aria and "−20%" not in aria
+
+
+def test_the_ladders_labels_stand_in_the_order_of_its_marks():
+    """S351 row 14: ITC's "−20% line ₹1,800" stood left of its "200D EMA ₹1,482"."""
+    import re
+
+    from src.ui import watchlist_lines as wl
+    from src.ui.views import stock_view as sv
+    row = pd.Series({"Symbol": "X", "CMP": 2250.0, "52W High": 2250.0, "% High": 0.0, "% 200 EMA": 51.8,
+                     "Above 200 EMA": True, "% 50 EMA": 5.0, "Above 50 EMA": True, "Near 52W High": True})
+    closes = pd.Series([1100.0, 2250.0], index=pd.to_datetime(["2026-03-02", "2026-12-30"]))
+    html = "".join(sv.rules_html(row, None, None, wl.Lines(20, 90, 20, 200), 0.8, sl.ladder(row, closes, 0.8, 200),
+                                 False, None, None, [], None))
+    labels = re.search(r'<div class="labels">(.*?)</div></div>', html, re.S).group(1)
+    assert re.findall(r"52W low|200D EMA|−20% line|52W high", labels) == ["52W low", "200D EMA", "−20% line",
+                                                                           "52W high"]
+
+
+@pytest.mark.parametrize("rs, words", [
+    (251.9, "has grown two and a half times"), (240.0, "has grown 2.4 times"), (265.0, "has grown 2.6 times"),
+    (280.0, "has almost tripled"), (320.0, "has more than tripled"), (195.0, "has almost doubled")])
+def test_two_and_a_half_times_is_not_almost_tripled(rs, words):
+    """S351 row 15."""
+    assert sl.rs_words(rs) == words
+
+
+def test_the_keep_rule_names_all_three_parts():
+    """S351 row 16: the Stock page, the Screener and the Watchlist say it with these words."""
+    from src.ui import watchlist_lines as wl
+    assert wl.keep_rule(90, 20, 200) == ("while it is in the top 90, not more than 20% below its 52-week high, and not "
+                                         "below both its 200D EMA and its 50D EMA")
+    note = sl.rank_note(pd.Series({"Symbol": "X"}), None, wl.Lines(20, 90, 20, 200))
+    assert wl.keep_rule(90, 20, 200) in note
+
+
+def test_a_share_scored_on_part_of_the_periods_counts_as_short_history():
+    """S351 row 17: "0 with a short history" while shares were scored on three or four of five periods."""
+    df = pd.DataFrame({"Short History": ["Yes", "No", "No"], "Horizons Scored": [2, 4, 5]})
+    assert formats.short_history_count(df) == 2

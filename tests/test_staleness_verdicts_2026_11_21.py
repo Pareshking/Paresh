@@ -10,7 +10,6 @@ from __future__ import annotations
 import pandas as pd
 
 from src.engine import market_questions as mq
-from src.ui.views import dashboard_home_view as dh
 
 
 def _series(month_end_values, today_value, today="2026-11-20"):
@@ -47,11 +46,3 @@ def test_the_trend_verdict_votes_on_today_and_names_the_month_end():
     ten = next(m for m in ans.measures if "10-month" in m.name)
     assert ten.now > 0 and ten.vote == mq.UP
     assert "month-end" in ten.rule and "−" in ten.rule
-
-
-def test_the_sentence_gives_the_month_end_count_only_when_it_differs():
-    rows = [{"like": 1.0, "like_me": 1.0}, {"like": 1.0, "like_me": -1.0}, {"like": -1.0, "like_me": -1.0}]
-    assert dh._month_end_count(rows, 0.0) == (1, 2)       # worded by dash.mom.3 (S203)
-    same = [{"like": 1.0, "like_me": 1.0}]
-    assert dh._month_end_count(same, 0.0) is None
-    assert dh._month_end_count(rows, None) is None

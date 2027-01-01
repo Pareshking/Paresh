@@ -122,3 +122,54 @@ def test_s264_c04_038_a_month_level_to_a_tenth_is_neither_ahead_nor_behind():
     assert months_detail(r) == "Level in Jan"
     r.level_months = []
     assert months_detail(r) == "Ahead every month"
+
+
+def test_foreign_money_is_counted_by_trading_day_not_reporting_day():
+    """S351 row 5: NSDL dates a row by the custodian's report, the session after the trades."""
+    sessions = pd.DatetimeIndex(["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02"])
+    nsdl = pd.DataFrame({"date": ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-04"],
+                         "equity_net": [1.0, 2.0, 3.0, 4.0]})
+    got = di.by_trading_day(nsdl, sessions)
+    # 30 Nov's trades were reported on 1 Dec: November's. A report past the prices' end (4 Dec) belongs to the
+    # reporting day before it, not to the last priced session before that.
+    assert [f"{d:%Y-%m-%d}" for d in got["date"]] == ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02"]
+    assert di.flows_summary(got, pd.Timestamp("2026-12-02")).mtd == 7.0
+    assert list(nsdl["date"])[0] == "2026-11-30"                       # the file's frame is left as read
+
+
+def test_the_typical_stock_counts_the_members_of_a_year_ago(monkeypatch):
+    """S351 row 4: a share that joined since is out, one that left since is in."""
+    from src.engine import systems
+    from src.loaders import former_members
+    from src.ui.views import dashboard_home_view as dv
+    idx = pd.bdate_range("2025-10-01", "2026-12-31")
+    line = lambda end: pd.Series([100 + (end - 100) * i / (len(idx) - 1) for i in range(len(idx))], index=idx)  # noqa: E731
+    today = pd.DataFrame({"STAYED": line(100.0), "JOINED": line(300.0)})
+    left = pd.DataFrame({"LEFT": line(50.0)})
+    history = {"baseline": {"date": "2021-10-29", "symbols": ["STAYED", "LEFT"]},
+               "changes": [{"date": "2026-06-01", "added": ["JOINED"], "removed": ["LEFT"]}]}
+    monkeypatch.setattr(systems, "membership_for", lambda system: history)
+    monkeypatch.setattr(former_members, "load", lambda *a, **k: left)
+    rank = pd.DataFrame({"Symbol": ["STAYED", "JOINED"]})
+    got = dv.typical_of_a_year_ago("750", rank, today, line(100.0), idx[-1])
+    assert got["ago"] and got["median"][-1] < 0                        # STAYED flat, LEFT down
+    monkeypatch.setattr(systems, "membership_for", lambda system: None)
+    now = dv.typical_of_a_year_ago("nano", rank, today, line(100.0), idx[-1])
+    assert "ago" not in now and now["median"][-1] > 0                  # no record a year back: today's ranked
+
+
+def test_the_sectors_first_row_counts_the_members_of_a_year_ago(monkeypatch):
+    """S351 row 11."""
+    from types import SimpleNamespace
+    from src.engine import systems
+    from src.ui.views import sector_view as sv
+    idx = pd.bdate_range("2025-10-01", "2026-12-31")
+    line = lambda end: pd.Series([100 + (end - 100) * i / (len(idx) - 1) for i in range(len(idx))], index=idx)  # noqa: E731
+    monkeypatch.setattr(systems, "prices_of_a_year_ago", lambda *a: pd.DataFrame({"LEFT": line(100.0)}))
+    ld = SimpleNamespace(when=idx[-1], gap={"12": 6.2})
+    sv._gap_a_year_ago(ld, "750", None, line(100.0))
+    assert ld.gap["12_ago"] and ld.gap["12"] == pytest.approx(0.0, abs=1e-9)
+    monkeypatch.setattr(systems, "prices_of_a_year_ago", lambda *a: None)     # no list a year back: as it was
+    ld = SimpleNamespace(when=idx[-1], gap={"12": 6.2})
+    sv._gap_a_year_ago(ld, "nano", None, line(100.0))
+    assert ld.gap == {"12": 6.2}

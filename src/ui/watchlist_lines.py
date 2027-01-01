@@ -90,6 +90,14 @@ def lines(cfg: dict | None = None, as_of=None) -> Lines:
     return Lines(int(cfg["top_n"]), int(cfg["buffer_n"]), round((1 - float(cfg["high_pct"])) * 100), _exit_ema(cfg))
 
 
+def keep_rule(keep: int, high_gap: int, exit_ema: int) -> str:
+    """"while it is in the top 90, not more than 20% below its 52-week high, and not below both its 200D EMA and its
+    50D EMA": all three parts a holding is sold by (S351 row 16: pages named one or two). The average that
+    sells is read with the buying one (exit_watch.assess): a holding is sold only below both."""
+    average = "not below its 50D EMA" if exit_ema == 50 else f"not below both its {exit_ema}D EMA and its 50D EMA"
+    return f"while it is in the top {keep}, not more than {high_gap}% below its 52-week high, and {average}"
+
+
 def group_of(q, ln: Lines) -> str:
     """Which of the book's lines a qualified place sits within ("Out" is NaN)."""
     if q is None or pd.isna(q):
@@ -104,8 +112,7 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
         TOP: (f"Top {ln.buy} qualified", "the book buys from these"),
         KEEP: (f"{formats.ordinal(ln.buy + 1)} to {formats.ordinal(ln.keep)} qualified", "kept if held, not bought"),
         PAST: (f"Qualified, past the {formats.ordinal(ln.keep)}", "a holding here is sold"),
-        # A holding between its two averages keeps a place (exit_watch.qualified_ranks), so one listed here is sold.
-        FAILS: ("Fails a filter", "not bought; a holding is sold"),
+        FAILS: ("Fails a filter", "not bought; a holding is sold only past one of the three lines"),
     }[key]
 
 
@@ -580,11 +587,11 @@ def not_ranked_heading(rows: list[Unranked], universe: str) -> str:
 
 # ── Before the fill ──────────────────────────────────────────────────────────
 
-def fill_heading(events: list, fill: pd.Timestamp) -> str:
+def fill_heading(events: list, fill: pd.Timestamp, board_missing: bool = False) -> str:
     when = f"the {fmt_day(fill)} fill"
     if not events:
         from src.ui.missing_words import no_events
-        return no_events("your stocks", fill)   # Actions' sentence (S193 E, R5)
+        return no_events("your stocks", fill, board_missing=board_missing)   # Actions' sentence (S193 E, R5)
     names = list(dict.fromkeys(str(e[1]) for e in events))
     k = len(events)
     what = "board meeting or ex-date is" if k == 1 else "board meetings or ex-dates are"

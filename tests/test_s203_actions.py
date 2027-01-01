@@ -176,24 +176,26 @@ def test_cm_late_1():
 def test_ac_head_1():
     p = _plan()
     sell_amt, buy_amt = 10_000 * 341.0, 2.44e7 * 0.5
-    assert _clean(ap.title(p, sell_amt, buy_amt)) == ("1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. "
+    assert _clean(ap.title(p, sell_amt, buy_amt)) == ("1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. "
                                                       "₹34.1 lakh out and ₹1.22 Cr in.")
     two = _plan(sells=["S5", "H2"], holds=["H1"])
     assert _clean(ap.title(two, sell_amt, buy_amt)).startswith("2 sells and 2 buys at the 30 Nov check")
     # Zero on one side: in ink, not a verdict colour.
     no_sell = ap.title(_plan(sells=[]), 0, buy_amt)
-    assert _clean(no_sell) == "No sells and 2 buys at the 30 Nov check, filled on 1 Dec. ₹1.22 Cr in."
+    assert _clean(no_sell) == "No sells and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹1.22 Cr in."
     assert no_sell.startswith("No sells and ") and '<span class="dh-up">2 buys</span>' in no_sell
     no_buy = ap.title(_plan(buys=[]), sell_amt, 0)
-    assert _clean(no_buy) == "1 sell and no buys at the 30 Nov check, filled on 1 Dec. ₹34.1 lakh out."
+    assert _clean(no_buy) == "1 sell and no buys at the 30 Nov check; they fill at the 1 Dec close. ₹34.1 lakh out."
     assert _clean(ap.title(_plan(sells=[], buys=[]))) == (
         "No trade at the 30 Nov check: every holding is clear of the sell rules.")
     # My holdings: no share counts, so no "out".
     mine = _plan(source="My holdings", shares={})
-    assert _clean(ap.title(mine, 0, buy_amt)) == "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. ₹1.22 Cr in."
-    assert _clean(ap.title(mine, 0, 0)) == "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec."
+    assert _clean(ap.title(mine, 0, buy_amt)) == "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹1.22 Cr in."
+    assert _clean(ap.title(mine, 0, 0)) == "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close."
+    # Once the fill's prices are in, and only then, "filled" (S351 row 22, S384).
+    assert _clean(ap.title(_plan(as_of=FILL), 0, 0)) == "1 sell and 2 buys at the 30 Nov check, filled at the 1 Dec close."
     # The header draws it from the plan's own amounts.
-    assert "1 sell and 2 buys at the 30 Nov check, filled on 1 Dec. ₹34.1 lakh out and ₹1.22 Cr in." in _clean(
+    assert "1 sell and 2 buys at the 30 Nov check; they fill at the 1 Dec close. ₹34.1 lakh out and ₹1.22 Cr in." in _clean(
         "".join(ap.header(p)))
 
 
@@ -240,6 +242,9 @@ def test_ac_chg_3():
 def test_ac_chg_4():
     assert _clean(ap._events_html(_plan())) == (
         "No board meeting or ex-date is announced for any holding, sell or buy before the 1 Dec fill.")
+    assert _clean(ap._events_html(_plan(board_missing=True))) == (                        # S351 row 7
+        "NSE’s board-meeting file is missing, so board meetings are not checked. No ex-date is announced for any "
+        "holding, sell or buy before the 1 Dec fill.")
 
 
 def test_ac_chg_5():
@@ -247,8 +252,10 @@ def test_ac_chg_5():
     assert ap.events_note(cal, ca, FILL) == ("Board meetings are from NSE's calendar, announced to 5 Dec. "
                                              "Ex-dates are from NSE's corporate actions, collected to 3 Dec. "
                                              "Dates are as companies announced them and can move.")
-    assert ap.events_note(None, ca, FILL) == ("Ex-dates are from NSE's corporate actions, collected to 3 Dec. "
-                                              "Dates are as companies announced them and can move.")     # no calendar
+    assert ap.events_note(None, ca, FILL) == (                                          # no calendar: said (S351)
+        "NSE’s board-meeting file is missing, so board meetings are not checked. "
+        "Ex-dates are from NSE's corporate actions, collected to 3 Dec. Dates are as companies announced them and can "
+        "move.")
     assert ap.events_note(cal, None, FILL, ca_read=False) == (
         "Board meetings are from NSE's calendar, announced to 5 Dec. "
         "NSE's corporate-action file could not be read just now. Dates are as companies announced them and can move.")
@@ -308,12 +315,17 @@ def test_ac_buy_2():
 
 
 def test_ac_buy_3():
-    assert ap.buy_limit_line(0.0425, 4, CFG) == (
-        "Each buy gets 4.3%, less than the 5% buy size. The record does not trim a kept stock to make room, "
-        "so the buys share the 17.0% the sells free up. This is the six-monthly rule, in force from the "
+    assert ap.buy_limit_line(0.0425, 4, CFG, freed=0.175) == (
+        "Each buy gets 4.3%, less than the 5% buy size. The record does not trim a kept stock to make room: "
+        "the sells free 17.5% of the book and the buys take 17.0%, and the rest stays as cash. "     # S351 row 13
+        "This is the six-monthly rule, in force from the "
         "30 Nov 2026 rebalance.")                                         # 4.25 half up; the date read from the config
     assert ap.buy_limit_line(0.05, 4, CFG) == ""                         # at the buy size: no sentence
-    assert ap.buy_limit_line(0.04, 2, {"buy_size": 0.05}).endswith("the buys share the 8.0% the sells free up.")
+    two = {"buy_size": 0.05}
+    assert ap.buy_limit_line(0.04, 2, two, freed=0.08).endswith("the sells free 8.0% of the book and the buys take 8.0%.")
+    assert ap.buy_limit_line(0.04, 2, two, freed=0.07).endswith("the buys take 8.0%, the difference from the cash in "
+                                                                "the book.")
+    assert ap.buy_limit_line(0.04, 2, two).endswith("The record does not trim a kept stock to make room.")
 
 
 def test_ac_buy_4():
@@ -332,9 +344,11 @@ def test_ac_buy_4():
     assert s[3:] == ["1 of the 9 sold was bought back within 2 months.", "JBCHEPHARM has no price here and is left out."]
     s = ap.swaps_sentences(_ev(unpriced=("A", "B")))
     assert s[-1] == "A, B have no price here and are left out."
-    t = _clean(ap.swaps_html(_ev()))
-    assert t.startswith("What swaps have added so far. In their first month")
-    assert t.endswith("Feb 2026 to Nov 2026: a short record, measured on the record itself, before costs, with "
+    t = _clean(ap.swaps_html([("Worked out later", _ev()), ("Live", _ev(first=pd.Timestamp("2026-10-01")))]))
+    assert t.startswith("What swaps have added so far. The first list’s purchases are left out: they replaced "
+                        "nothing.Worked out later, Feb 2026 to Nov 2026. In their first month")          # S351 row 8
+    assert "Live, Oct 2026 to Nov 2026. In their first month" in t
+    assert t.endswith("A short record, measured on the record itself, before costs, with "
                       "overlapping windows; evidence, not proof.")
     assert ap.swaps_html(None) == ""
 
@@ -427,7 +441,7 @@ def test_ac_view_1():
 
 def test_ac_buy_evidence_without_a_buy():
     # 1 Dec 2026: a book with nothing to buy dropped "What swaps have added so far" (ACTIONS_REQUIREMENTS row 29).
-    t = _sec(ap.section_buy(_plan(sells=[], buys=[], swaps=_ev())))
+    t = _sec(ap.section_buy(_plan(sells=[], buys=[], swaps=[("Live", _ev())])))
     assert "What swaps have added so far." in t and "No stock that passes both filters" in t
 
 

@@ -137,6 +137,49 @@ def test_a_part_drop_needs_the_published_files_unchanged_since_the_last_full_one
     assert cs.refused(box)                                                        # unknown is not unchanged
 
 
+def test_a_full_drop_notes_the_newest_published_files_not_the_ones_from_before(quiet, monkeypatch):
+    """28 Dec 2026, live: the note held the old copy, the first build fetched the new one, and the next small pull
+    dropped everything."""
+    box = types.SimpleNamespace()
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: quiet.update(long="r2:10"))      # a newer one is published
+    monkeypatch.setattr(nse_prices, "_CLOSES_CHECKED", {"cache": (1.0, "r2:1")})
+    cs.renew_published()
+    cs.note_full_drop(box)
+    assert nse_prices._CLOSES_CHECKED == {}
+    assert cs.refused(box) is None
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: 1 / 0)
+    cs.renew_published()                                                          # never fails a page
+    app = (ROOT / "app.py").read_text(encoding="utf-8")                           # before both full drops, then the note
+    assert len(re.findall(r"renew_published\(\)\n\s+\S+ = \S+\(\[st\.cache_data\.clear, st\.cache_resource\.clear\]\)\n"
+                          r"\s+_cache_scope\.note_full_drop\(\)", app)) == 2
+
+
+def test_a_slow_answer_never_holds_the_drop_and_what_it_brings_late_is_not_trusted(quiet, monkeypatch):
+    import threading
+    import time
+
+    box, answer = types.SimpleNamespace(), threading.Event()
+
+    def slow(*a, **k):
+        answer.wait(10)
+        quiet["long"] = "r2:late"
+
+    monkeypatch.setattr(cs, "ASK_WAIT_S", 0.05)
+    cs.note_full_drop(box)
+    monkeypatch.setattr(nse_long, "_fetch", slow)
+    t = time.perf_counter()
+    assert cs.refused(box) == "the published NSE files did not answer"      # a small pull: all goes
+    cs.renew_published()                                                          # the full drop goes on as well
+    cs.note_full_drop(box)
+    assert time.perf_counter() - t < 2
+    answer.set()
+    for thread in threading.enumerate():
+        if thread.name == "ask-published":
+            thread.join(5)
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: None)
+    assert "published NSE file is not known" in cs.refused(box)                   # it came after the note
+
+
 def test_a_part_drop_is_refused_when_the_new_pack_changes_another_file(quiet):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
@@ -164,7 +207,7 @@ def test_a_check_that_fails_drops_all(quiet, monkeypatch):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
     monkeypatch.setattr(nse_prices, "closes_path", lambda *a: 1 / 0)
-    assert cs.refused(box) == "check failed (ZeroDivisionError)"
+    assert cs.refused(box) == "the published NSE files did not answer"
 
 
 def test_the_files_of_a_stopped_runs_drop_are_kept_for_the_next():

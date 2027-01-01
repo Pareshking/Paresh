@@ -62,6 +62,7 @@ class Plan:
     sizes: dict = field(default_factory=dict)        # symbol -> one of book_exposure.SIZES, from NSE lists today
     events: list = field(default_factory=list)       # (date, symbol, role, what) before the fill
     events_note: str = ""                            # how far ahead each source reaches
+    board_missing: bool = False                      # the board-meeting file could not be read (S351 row 7)
     swaps: object = None                             # engine.swap_evidence.SwapEvidence
     uninvested: float | None = None                  # model book: rupees not invested today (Portfolio's figure)
     old: dict = field(default_factory=dict)          # symbol -> the date of its close, when the day has none (⏸, S272)
@@ -220,7 +221,11 @@ def title(p: Plan, sell_amt: float = 0.0, buy_amt: float = 0.0) -> str:
     sells = kit.verdict(_count(len(p.sells), "sell", first=True), False if p.sells else None)
     buys = kit.verdict(_count(len(p.buys), "buy"), True if p.buys else None)
     money = [f"{_lakh(v)} {side}" for v, side in ((sell_amt, "out"), (buy_amt, "in")) if v]
-    return (f"{sells} and {buys}" + e(f" at the {check} check, filled on {dshort(p.fill)}.")
+    # Not "filled" before the close that fills them: on the evening of the check that read as done (S384). The
+    # Dashboard's words since S284.
+    done = pd.Timestamp(p.as_of).normalize() >= pd.Timestamp(p.fill).normalize()
+    when = f", filled at the {dshort(p.fill)} close." if done else f"; they fill at the {dshort(p.fill)} close."
+    return (f"{sells} and {buys}" + e(f" at the {check} check{when}")
             + (e(f" {' and '.join(money)}.") if money else ""))
 
 
@@ -295,7 +300,8 @@ def _events_html(p: Plan) -> str:
     if p.events:
         rows = "".join(f'<li><b>{e(sym)}</b> ({e(role)}) {e(what)}, {dshort(d)}</li>' for d, sym, role, what in p.events)
         return f'<ul class="ac-list">{rows}</ul>'
-    return f'<p class="ac-none">{e(mw.no_events("any holding, sell or buy", p.fill))}</p>'
+    said = mw.no_events("any holding, sell or buy", p.fill, board_missing=p.board_missing)
+    return f'<p class="ac-none">{e(said)}</p>'
 
 
 def section_after(p: Plan) -> list:
@@ -432,12 +438,19 @@ def swaps_sentences(ev) -> list[str]:
     return out
 
 
-def swaps_html(ev) -> str:
-    if ev is None:
+def swaps_html(parts) -> str:
+    """`parts`: `swap_evidence.by_part`'s (name, evidence): the worked-out months and the live ones apart, never
+    one figure (S351 row 8)."""
+    if not parts:
         return ""
-    return (f'<div class="ac-ev"><b>What swaps have added so far.</b> {e(" ".join(swaps_sentences(ev)))} '
-            f'<span class="dh-muted">{ev.first:%b %Y} to {ev.last:%b %Y}: a short record, measured on the record itself, '
-            'before costs, with overlapping windows; evidence, not proof.</span></div>')
+    body = "".join(
+        f'<p><b>{e(name)}, '
+        + (f"{ev.first:%b %Y}" if ev.first.to_period("M") == ev.last.to_period("M") else
+           f"{ev.first:%b %Y} to {ev.last:%b %Y}")
+        + f'.</b> {e(" ".join(swaps_sentences(ev)))}</p>' for name, ev in parts)
+    return (f'<div class="ac-ev"><b>What swaps have added so far.</b> The first list’s purchases are left out: '
+            f'they replaced nothing.{body}<span class="dh-muted">A short record, measured on the record itself, before '
+            'costs, with overlapping windows; evidence, not proof.</span></div>')
 
 
 def section_buy(p: Plan) -> list:
@@ -635,13 +648,15 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
             from src.loaders import former_members
             # A name that has since left the list is valued by the record from the former members' file:
             # measured from it too, not dropped (JBCHEPHARM, S193 B).
-            swaps = sw.from_record(hist, adj_close, bi.series(bi.TOTAL_MARKET), former_members.load())
+            swaps = sw.by_part(hist, ledger.get("months", {}), adj_close, bi.series(bi.TOTAL_MARKET),
+                               former_members.load())
         except (KeyError, ValueError, OSError) as exc:
             # The paragraph then leaves the Buy section; the log says why (S264 C08-008).
             logger.warning("Actions: swap evidence not built (%s: %s)", type(exc).__name__, exc)
             swaps = None
         if plan.buys:
-            limit = buy_limit_line(float(plan.weights.get(plan.buys[0], 0.0)), len(plan.buys), cfg)
+            limit = buy_limit_line(float(plan.weights.get(plan.buys[0], 0.0)), len(plan.buys), cfg,
+                                   freed=float(now_w.reindex(list(plan.sells)).fillna(0).sum()))
     else:
         symbols = list(my_symbols or [])
         if not symbols:
@@ -662,14 +677,24 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
                 next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
-                buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv,
+                buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, board_missing=board_file_missing(), swaps=swaps, uninvested=uninv,
                 old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),
                 off_list=dict(getattr(plan, "off_list", {}) or {}), values=values, ended=str(getattr(plan, "ended", "") or ""),
                 successor=successor_line(system, check) if getattr(plan, "ended", "") else "",
                 record_last=_record_last(system))
 
 
-def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:
+def _freed_line(freed: float, bought: float) -> str:
+    """What the sells free against what the buys take, in per cent of the book (S351 row 13: it said the buys
+    share what the sells free, 4.7%, when 4.9% was freed and the rest stayed as cash)."""
+    head = "The record does not trim a kept stock to make room: the sells free "
+    f, b = _fmt.fixed(freed), _fmt.fixed(bought)
+    tail = ("." if f == b else ", and the rest stays as cash." if freed > bought else
+            ", the difference from the cash in the book.")
+    return f"{head}{f}% of the book and the buys take {b}%{tail}"
+
+
+def buy_limit_line(w: float, n_buys: int, cfg: dict, freed: float | None = None) -> str:
     """Why a buy is under the buy size, in three sentences (S203 ac.buy.3). The comparison is each buy against
     the buy size, not the total (S193 B: "13.3% ... less than the 5%"). The buy size and the rule's start are
     read from the record's config (rule 9); without a start date the third sentence is left out. At the buy
@@ -677,9 +702,9 @@ def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:
     size = cfg.get("buy_size")
     if size is None or w >= float(size) - 1e-9:
         return ""
-    out = [f"Each buy gets {_fmt.fixed(w * 100)}%, less than the {_fmt.fixed(float(size) * 100, 0)}% buy size.",
-           f"The record does not trim a kept stock to make room, so the buys share the {_fmt.fixed(w * n_buys * 100)}% "
-           "the sells free up."]
+    out = [f"Each buy gets {_fmt.fixed(w * 100)}%, less than the {_fmt.fixed(float(size) * 100, 0)}% buy size."]
+    out.append("The record does not trim a kept stock to make room." if freed is None else
+               _freed_line(freed * 100, w * n_buys * 100))
     if cfg.get("hold_cap_from"):
         out.append(f"This is the six-monthly rule, in force from the {_fmt.date(pd.Timestamp(cfg['hold_cap_from']))} "
                    "rebalance.")
@@ -706,6 +731,13 @@ def _sizes(symbols: list, on: pd.Timestamp) -> dict:
         return bx.size_of(symbols, on, json.loads(Path(_pack(path)).read_text()))
     except (OSError, ValueError):
         return {}
+
+
+def board_file_missing() -> bool:
+    """NSE's board-meeting file is not there or cannot be used, so "none announced" would not be known (S351 row 7)."""
+    from src.engine import results_calendar as rc
+    cal = rc.load()
+    return cal is None or not len(cal)
 
 
 def events_before_fill(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
@@ -743,6 +775,8 @@ def events_note(cal_last, ca_last, fill, ca_read: bool = True) -> str:
     out = []
     if cal_last is not None and pd.notna(cal_last):
         out.append(f"Board meetings are from NSE's calendar, announced to {dshort(cal_last)}.")
+    else:
+        out.append(mw.BOARD_FILE_MISSING)
     if not ca_read:
         out.append("NSE's corporate-action file could not be read just now.")
     elif ca_last is not None and pd.notna(ca_last):

@@ -340,12 +340,21 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
             + f'<span class="dot now" style="left:{now_x}%"></span>')
     hi_label = "52W high · close" if at_high else "52W high"
     line_name = f"−{round((1 - high_pct) * 100)}% line"   # the label beside the ladder and its aria text
-    labels = (f'<div>52W low<b>{formats.price(ladder.low)}</b>{e(formats.date(ladder.low_date)) if ladder.low_date is not None else ""}</div>'
-              f'<div>{line_name}<b>{formats.price(ladder.line)}</b>filter line</div>'
-              f'<div>{ln.exit_ema}D EMA<b>{formats.price(ladder.ema)}</b>trend line</div>'
-              f'<div>{hi_label}<b>{formats.price(ladder.high)}</b>{e(formats.date(ladder.high_date)) if ladder.high_date is not None else ""}</div>')
-    aria = (f"52W low {formats.price(ladder.low)}, {line_name} {formats.price(ladder.line)}, {ln.exit_ema}D EMA "
-            f"{formats.price(ladder.ema)}, 52W high {formats.price(ladder.high)}, close {formats.price(ladder.close)}")
+    # Each label with the price of its mark, in the order the marks stand: by price, not a fixed order (S351 row 14:
+    # ITC's "−20% line ₹1,800" stood left of its "200D EMA ₹1,482"). A level not there yet keeps its old place.
+    marks = [
+        (ladder.x(ladder.low), f"52W low {formats.price(ladder.low)}",
+         f'52W low<b>{formats.price(ladder.low)}</b>{e(formats.date(ladder.low_date)) if ladder.low_date is not None else ""}'),
+        (ladder.x(ladder.line), f"{line_name} {formats.price(ladder.line)}",
+         f"{line_name}<b>{formats.price(ladder.line)}</b>filter line"),
+        (ladder.x(ladder.line if ladder.ema is None else ladder.ema), f"{ln.exit_ema}D EMA {formats.price(ladder.ema)}",
+         f"{ln.exit_ema}D EMA<b>{formats.price(ladder.ema)}</b>trend line"),
+        (ladder.x(ladder.high), f"52W high {formats.price(ladder.high)}",
+         f'{hi_label}<b>{formats.price(ladder.high)}</b>{e(formats.date(ladder.high_date)) if ladder.high_date is not None else ""}'),
+    ]
+    marks.sort(key=lambda m: m[0])
+    labels = "".join(f"<div>{html}</div>" for _, _, html in marks)
+    aria = ", ".join(said for _, said, _ in marks) + f", close {formats.price(ladder.close)}"
     rows = "".join(
         f'<tr><th scope="row">{e(r.name)}<span class="sub">{e(r.kind)}</span></th><td class="n sp-pline">{e(r.line)}</td>'
         f'<td class="n">{e(r.fall)}</td><td class="n {"up" if r.ok else "down"}">{e(r.today)}</td></tr>'
@@ -432,11 +441,13 @@ def results_html(res) -> list:
                     f'<td class="n sp-wide">{cr(v["profit"])}</td>{yoy(gr["profit"], "sp-wide")}'
                     f'<td class="n">{cr(v["net_profit"])}</td>{yoy(gr["net_profit"])}'
                     f'<td class="n sp-wide">{eps(v["eps"])}</td>{yoy(gr["eps"], "sp-wide")}</tr>')
-    dash = any(x is None for q in res.quarters for x in q.growth.values())
+    dash = any(x is None and not (k == "eps" and q.shares_changed) for q in res.quarters for k, x in q.growth.items())
     note = (f"The company's reported results, {res.basis}, in ₹ Cr (EPS in ₹), each quarter against the same quarter "
             f"a year earlier; last updated {formats.date(res.read)}."
             + (" Growth reads – where the year-earlier figure is nil, a loss, or not yet reported (a new listing)."
                if dash else "")
+            + (" EPS growth also reads – where net profit and EPS show the two quarters counted on different numbers of "
+               "shares." if any(q.shares_changed for q in res.quarters) else "")
             + (" For a bank or lender, profit before tax stands in for operating profit." if res.lender else ""))
     return ['<section class="dh-sec sp-sec">', kit.kick("5 · Results"), head,
             '<div class="sp-tbox"><table class="sp-t"><thead><tr><th scope="col">Quarter</th>'

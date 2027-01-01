@@ -152,5 +152,5 @@ def test_the_sets_are_named_for_what_they_are_on_every_day(monkeypatch):
     from src.core import market_time
     for day in ("2026-12-29", "2026-12-30"):
         monkeypatch.setattr(market_time, "ist_now", lambda d=day: pd.Timestamp(d))
-        assert [rs.set_label(n) for n in rs.PRESETS] == ["Live rules", "Rules to Dec 2026", "Recommendation", "Near-high 90%",
+        assert [rs.set_label(n) for n in rs.PRESETS] == ["Live rules", "Rules to Dec 2026", "30 holdings", "Near-high 90%",   # S351 row 18
                                                          "Skip 5 days", "Loose exits + skip 5", "Best mix"]

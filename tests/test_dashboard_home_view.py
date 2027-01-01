@@ -82,6 +82,4 @@ def test_a_signal_that_did_not_pass_is_shown_but_not_used():
     html = v.html_of(v.section_momentum([("12 months", 12.2, "")], 0, signals, 0.8))
     assert "1 pass" in html and "1 is not confirmed" in html
     assert "Not confirmed" in html and "Not used" in html and "the halves disagree" in html
-    # 1 (signal) points; 5 point; a zero reads "none" (S203 rule 8). Both halves of the line are asserted
-    # (S264 T01-023: the second sat in a comment, as "0 to a weaker one", which the page never prints).
-    assert "1 points to a stronger month" in html and "none to a weaker one" in html
+    assert "to a stronger month" not in html and "to a weaker one" not in html          # S351 row 2
