@@ -6,6 +6,8 @@ name: Results calendar (nightly)
 # knew (not ahead, not held, no new date) or holds almost none held, and fails the job
 # (visible through the scheduled-failure alert) rather than wipe the dates.
 # GitHub's schedule queue can be hours late; nothing here depends on the minute.
+# S362: on a trading night the catch-up starts it too, minutes after 22:30 IST (Writer.evening in src/core/datasets.py),
+# so that the dates told in the evening are on the site by midnight; the slot below then brings what was told later.
 on:
   schedule:
     - cron: '23 16 * * *'     # 21:53 IST, after NSE's evening filings
