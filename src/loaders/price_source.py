@@ -51,6 +51,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from src.core import once
 from src.core import startup_metrics as metrics
 from src.core.config import (
     MOMENTUM_MONTHS,
@@ -513,7 +514,9 @@ def extend_new_listings(close: pd.DataFrame, middle: pd.DataFrame | None
     if middle is None or middle.empty or close is None or close.empty:
         return close, done
     out = close
-    for sym in close.columns.intersection(middle.columns):
+    seen = middle.notna().to_numpy()            # only a share NSE has first closed since then is looked at
+    late = pd.DatetimeIndex(middle.index)[seen.argmax(axis=0)] >= NEW_LISTING_FILL_FROM
+    for sym in close.columns.intersection(middle.columns[late & seen.any(axis=0)]):
         nse = middle[sym].dropna()
         scr = close[sym].dropna()
         if nse.empty or scr.empty:
@@ -612,14 +615,11 @@ def fill_weekly_from_nse(screener: pd.DataFrame, nse: pd.DataFrame | None, *,
     refused: list[dict] = []
     filled_intervals = 0
     sparse = 0
-    for sym in screener.columns:
-        pts = screener[sym].dropna()
-        pts = pts[pts > 0]
-        if len(pts) < 2:
-            continue
-        pos = sessions.get_indexer(pd.DatetimeIndex(pts.index))
-        on_cal = pos >= 0
-        pts, pos = pts[on_cal], pos[on_cal]
+    closes, days = screener.to_numpy(dtype=float), pd.DatetimeIndex(screener.index)
+    place = sessions.get_indexer(days)          # each row of Screener's in NSE's calendar, -1 where NSE had no session
+    for k, sym in enumerate(screener.columns):
+        at = np.flatnonzero((closes[:, k] > 0) & (place >= 0))
+        pos = place[at]
         if len(pos) < 2:
             continue
         stop = _daily_start(pos, daily_run)
@@ -628,31 +628,26 @@ def fill_weekly_from_nse(screener: pd.DataFrame, nse: pd.DataFrame | None, *,
         sparse += 1          # a stock with a sparse stretch inside NSE's range
         if sym not in nse.columns:
             continue
-        n = nse[sym].to_numpy(dtype=float)
-        p = pts.to_numpy(dtype=float)
-        rows, vals = [], []
-        for i in range(stop):
-            a, b = pos[i], pos[i + 1]
-            if b - a < 2:
-                continue
-            na_, nb = n[a], n[b]
-            if not (np.isfinite(na_) and np.isfinite(nb) and na_ > 0 and nb > 0):
-                continue
-            gap = (nb / na_) / (p[i + 1] / p[i]) - 1.0
-            if abs(gap) > tolerance:
-                refused.append({"symbol": sym, "from": str(pts.index[i].date()),
-                                "to": str(pts.index[i + 1].date()),
-                                "nse_vs_screener": round(float(gap), 4)})
-                continue
-            inner = np.arange(a + 1, b)
-            v = p[i] * n[inner] / na_
-            ok = np.isfinite(v) & (v > 0)
-            if ok.any():
-                rows.append(inner[ok])
-                vals.append(v[ok])
-                filled_intervals += 1
-        if rows:
-            fills[sym] = (np.concatenate(rows), np.concatenate(vals))
+        n, p = nse[sym].to_numpy(dtype=float), closes[at, k]
+        a, b = pos[:stop], pos[1 : stop + 1]
+        na_, nb = n[a], n[b]
+        told = (b - a >= 2) & np.isfinite(na_) & np.isfinite(nb) & (na_ > 0) & (nb > 0)
+        gap = np.zeros(stop)
+        gap[told] = (nb[told] / na_[told]) / (p[1 : stop + 1][told] / p[:stop][told]) - 1.0
+        for i in np.flatnonzero(told & (np.abs(gap) > tolerance)):
+            refused.append({"symbol": sym, "from": str(days[at[i]].date()),
+                            "to": str(days[at[i + 1]].date()),
+                            "nse_vs_screener": round(float(gap[i]), 4)})
+        # every session inside the intervals that agree: Screener's close at the interval's start times NSE's move since
+        agree = np.flatnonzero(told & ~(np.abs(gap) > tolerance))
+        many = (b - a - 1)[agree]
+        of = np.repeat(agree, many)
+        inner = a[of] + 1 + np.arange(len(of)) - np.repeat(np.cumsum(many) - many, many)
+        v = p[of] * n[inner] / na_[of]
+        ok = np.isfinite(v) & (v > 0)
+        if ok.any():
+            filled_intervals += len(np.unique(of[ok]))
+            fills[sym] = (inner[ok], v[ok])
     report["intervals_refused"] = len(refused)
     report["refused"] = refused
     report["sparse_symbols"] = sparse
@@ -722,25 +717,30 @@ WEEKLY_FILL_NANO = WEEKLY_FILL_EXTRA.with_name("weekly_fill_nano.parquet")
 
 def with_weekly_extra(middle_close: pd.DataFrame | None,
                       path: Path | tuple[Path, ...] = (WEEKLY_FILL_EXTRA, WEEKLY_FILL_NANO),
-                      ) -> pd.DataFrame | None:
+                      wanted: set[str] | None = None) -> pd.DataFrame | None:
     """NSE's closes plus, where they have none, the committed daily closes of the
     stocks NSE's file lacks over Screener's weekly stretch (owner, 2026-10-07:
     BIRET, EMBASSY, JSLL from the long NSE file; SGMART, SHILCTECH, TIMEX,
     PICCADIL from BSE, where they traded before listing on NSE), then the Nano
     Cap stocks' (2026-10-13). Built by scripts/build_weekly_fill_extra.py. Only
     NSE's sessions are used, and every interval still has to agree with
-    Screener's own move (WEEKLY_FILL_TOLERANCE).
+    Screener's own move (WEEKLY_FILL_TOLERANCE). `wanted`: the stocks the caller
+    will look at; of the others the files' closes are left out.
     """
     if middle_close is None or middle_close.empty:
         return middle_close
     out = middle_close
     for p in (path,) if isinstance(path, Path) else path:
         try:
-            extra = pd.read_parquet(p)
+            extra = once.file(p, pd.read_parquet)
         except (OSError, ValueError):
             continue
+        extra = extra[[c for c in extra.columns if c in wanted]] if wanted is not None else extra
         extra = extra.reindex(index=middle_close.index).astype("float64")
-        out = out.combine_first(extra)[list(dict.fromkeys([*out.columns, *extra.columns]))]
+        # combine_first, which goes column by column through 1,200 of them, in one step
+        both, more = [c for c in out.columns if c in extra.columns], [c for c in extra.columns if c not in out.columns]
+        held = out[both].astype("float64")
+        out = pd.concat([out.drop(columns=both), held.where(held.notna(), extra[both]), extra[more]], axis=1)[[*out.columns, *more]]
     return out
 
 
@@ -752,7 +752,7 @@ def splice_weekly(close: pd.DataFrame, screener: pd.DataFrame,
     cells another fill wrote, and its values replace only cells Screener has no
     close for. A refused interval keeps whatever `close` already held there.
     """
-    spliced, report = fill_weekly_from_nse(screener, with_weekly_extra(middle_close))
+    spliced, report = fill_weekly_from_nse(screener, with_weekly_extra(middle_close, wanted=set(screener.columns)))
     if spliced is screener:
         return close, report
     index = close.index.union(spliced.index)

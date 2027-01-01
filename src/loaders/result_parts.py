@@ -98,7 +98,13 @@ def quarters_alone(filed: pd.DataFrame) -> pd.DataFrame:
     d = filed.assign(year=year.dt.year, at=year.dt.quarter).sort_values(["symbol", "year", "at"])
     by = d.groupby(["symbol", "year"])
     whole = by["at"].transform("first").eq(1) & by.cumcount().add(1).eq(d["at"]) & (d["at"] > 1)
-    less = d[PARTS + LIVES] - by[PARTS + LIVES].transform(lambda s: s.fillna(0).cumsum().shift(fill_value=0))
+    told, at = d[PARTS + LIVES].to_numpy(float), by.cumcount().to_numpy()
+    before = np.zeros_like(told)            # of each quarter, the sum of the ones before it in its year, added in their order
+    for k in range(1, int(at.max(initial=0)) + 1):
+        rows = np.flatnonzero(at == k)
+        one = np.nan_to_num(told[rows - 1], nan=0.0, posinf=np.inf, neginf=-np.inf)
+        before[rows] = one if k == 1 else before[rows - 1] + one
+    less = d[PARTS + LIVES] - before
     return d.assign(**less)[whole].drop(columns=["year", "at"])
 
 

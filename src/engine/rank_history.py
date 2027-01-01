@@ -28,7 +28,7 @@ import pandas as pd
 from src.core.config import MOMENTUM_WINDOWS
 from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutoff_rows
 from src.engine.backtester import _composite_z_score, _index_mask
-from src.engine.calendar_momentum import (GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns,
+from src.engine.calendar_momentum import (GAP_RETURNS_FROM, anchor_frame, composite_at, daily_log_returns, gap_log_returns,
                                          rank_by_score)
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
@@ -68,20 +68,26 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
     from src.engine.backtester import _rolling_high_at
     _hf = TRACK_RECORD_CONFIG.get("high_rule_from")
     high_from = pd.Timestamp(_hf).normalize() if _hf else None
-    out = []
+    # Plain arrays from here on, a row a stock and a column a session: a table for each of the 400 days the Screener and the Guide look back at
+    # cost ten times the counting (S393). Closes in a narrower type than float64 go through the tables, which round to that type.
+    plain = bool((prices.dtypes == np.float64).all())
+    px, mean = prices.to_numpy().T, ema.to_numpy().T
+    at, lists, everyone = [], {}, np.ones(len(prices.columns), dtype=bool)
+    cols: dict[str, list] = {c: [] for c in COLUMNS[2:]}
+    arrays = {id(f): f.to_numpy().T for f in (anchor, log_ret, gap_ret) if f is not None} if plain else {}
     for d in dict.fromkeys(pd.Timestamp(x) for x in dates):
         pos = prices.index.searchsorted(d, side="right") - 1
         if pos < 0:
             continue
         day = prices.index[pos]
-        p, e = prices.iloc[pos], ema.iloc[pos]
-        h = _rolling_high_at(prices, pos, legacy=high_from is not None and pd.Timestamp(day).normalize() < high_from)
+        p, e = px[:, pos], mean[:, pos]
+        h = _rolling_high_at(prices, pos, legacy=high_from is not None and pd.Timestamp(day).normalize() < high_from).to_numpy()
         if warm_from is not None and pd.Timestamp(day).normalize() >= warm_from:
-            e = e.where(warm_rows <= pos)
+            e = np.where(warm_rows <= pos, e, np.nan)
         above = p > e
         near = p >= h * high_pct
-        idx_mask = _index_mask(membership, prices.columns, day)
-        in_idx = idx_mask if idx_mask is not None else pd.Series(True, index=prices.columns)
+        idx_mask = _index_mask(membership, prices.columns, day, lists)
+        in_idx = everyone if idx_mask is None else idx_mask.to_numpy(dtype=bool)
         qualifies = above & near & (p > 0) & in_idx
         # Scored among that day's index members only, as the Screener scores
         # its 750 (owner, 7 Nov 2026: "any rank used must be originated from
@@ -90,24 +96,24 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
         # neighbours: ACUTAAS ranked 44th of the qualified here and 45th on the
         # Screener on 6 Nov (62 adjacent swaps; same set of 239, same gates).
         ret = gap_ret if gap_ret is not None and pd.Timestamp(day).normalize() >= gap_from else log_ret
-        if idx_mask is not None:
-            members = idx_mask[idx_mask.astype(bool)].index.intersection(prices.columns)
-            score = _composite_z_score(prices[members], ret[members], pos, MOMENTUM_WINDOWS,
-                                       weights, prices_anchor=anchor[members]).reindex(prices.columns)
+        who, score, rank = np.flatnonzero(in_idx), np.full(len(p), np.nan), np.full(len(p), np.nan)
+        if plain:
+            score[who] = composite_at(px, arrays[id(anchor)], arrays[id(ret)], who, prices.index, pos, MOMENTUM_WINDOWS, weights)
         else:
-            score = _composite_z_score(prices, ret, pos, MOMENTUM_WINDOWS, weights,
-                                       prices_anchor=anchor)
-        rank = rank_by_score(score[qualifies & score.notna()])     # a tie ordered by symbol (S264 C05-014)
-        frame = pd.DataFrame({
-            "date": day, "symbol": prices.columns,
-            "rank": rank.reindex(prices.columns).to_numpy(),
-            "score": score.reindex(prices.columns).to_numpy(),
-            "above_ema": above.to_numpy(), "pct_of_high": (p / h).to_numpy(),
-            "in_index": in_idx.reindex(prices.columns).fillna(False).to_numpy(),
-            "qualifies": qualifies.to_numpy(),
-        })
-        out.append(frame)
-    return pd.concat(out, ignore_index=True)[COLUMNS] if out else pd.DataFrame(columns=COLUMNS)
+            members = prices.columns[who]
+            score[who] = _composite_z_score(prices[members], ret[members], pos, MOMENTUM_WINDOWS, weights, prices_anchor=anchor[members]).to_numpy()
+        ranked = qualifies & ~np.isnan(score)
+        rank[ranked] = rank_by_score(pd.Series(score[ranked], index=prices.columns[ranked])).to_numpy()     # a tie ordered by symbol (S264 C05-014)
+        at.append(pos)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            row = (rank, score, above, p / h, in_idx, qualifies)
+        for c, v in zip(cols, row, strict=True):
+            cols[c].append(v)
+    if not at:
+        return pd.DataFrame(columns=COLUMNS)
+    n = len(prices.columns)
+    return pd.DataFrame({"date": prices.index[np.repeat(at, n)], "symbol": prices.columns[np.tile(np.arange(n), len(at))],
+                         **{c: np.concatenate(v) for c, v in cols.items()}})
 
 
 def _signal_dates(prices: pd.DataFrame, tradebook: pd.DataFrame) -> dict[pd.Timestamp, pd.Timestamp]:
@@ -136,7 +142,7 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
     starts = sorted(sig)
     last_day = prices.index[-1]
     snap = snapshots(prices, list(sig.values()) + [last_day], membership=membership, **kw)
-    at = {d: g.set_index("symbol") for d, g in snap.groupby("date")}
+    at = {d: {c: dict(zip(g["symbol"], g[c], strict=True)) for c in ("rank", "above_ema", "pct_of_high", "in_index")} for d, g in snap.groupby("date")}
     ends = {s: (sig[starts[i + 1]] if i + 1 < len(starts) else last_day) for i, s in enumerate(starts)}
     out: dict[str, pd.DataFrame] = {}
     for i, s in enumerate(starts):
@@ -145,9 +151,10 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
         nxt = tb[tb["Period Start"] == starts[i + 1]] if i + 1 < len(starts) else tb.iloc[0:0]
         a, b = at[sig[s]], at[ends[s]]
         recs = []
-        for _, r in book.iterrows():
+        fates = {f["Symbol"]: f for f in reversed(nxt.to_dict("records"))}
+        for r in book.to_dict("records"):
             sym = r["Symbol"]
-            fate = nxt[nxt["Symbol"] == sym]
+            fate = fates.get(sym)
             recs.append({
                 "Symbol": sym,
                 "Action": "Bought" if "BUY" in r["Action"] else "Held",
@@ -159,9 +166,9 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
                 "% of 52W high start": a["pct_of_high"].get(sym, np.nan),
                 "% of 52W high end": b["pct_of_high"].get(sym, np.nan),
                 "In index end": bool(b["in_index"].get(sym, False)),
-                "Next rebalance": (("Held on" if "HOLD" in fate["Action"].iloc[0] else "Sold")
-                                   if len(fate) else ("Held to date" if i + 1 >= len(starts) else "–")),
-                "Why": (fate["Reason / Signal"].iloc[0] if len(fate) else ""),
+                "Next rebalance": (("Held on" if "HOLD" in fate["Action"] else "Sold")
+                                   if fate else ("Held to date" if i + 1 >= len(starts) else "–")),
+                "Why": fate["Reason / Signal"] if fate else "",
             })
         # The book's month, not the fill's: from the January 2027 book a month's book is bought at the last close
         # of the month before, and January's overwrote December's under "2026-12" (S309 L6, U02-03).

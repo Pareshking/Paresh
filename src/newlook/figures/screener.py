@@ -192,12 +192,12 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
 
 # ── the rows ──────────────────────────────────────────────────────────────────
 
-def _first_day(s: str, sh: listed.Listed, px: pd.DataFrame, day: pd.Timestamp) -> str | None:
-    """That a share was listed within the year, by the exchange's own date; one whose prices reach further back was traded elsewhere before."""
-    first, on = px[s].first_valid_index(), sh.nse["first"].get(s)
+def _first_day(s: str, sh: listed.Listed, first: pd.Timestamp, day: pd.Timestamp) -> str | None:
+    """That a share was listed within the year, by the exchange's own date; one whose prices (from `first` on) reach further back was traded elsewhere before."""
+    on = sh.nse["first"].get(s)
     ago = day - pd.DateOffset(years=1)
     if on is None or pd.isna(on):               # a trust stands on another list of the exchange: its first price tells
-        return f"listed {iso(first)}" if first is not None and first > ago else None
+        return f"listed {iso(first)}" if first > ago else None
     if on <= ago:
         return None
     return ("listed " if first >= on - pd.Timedelta(days=3) else "listed here, traded elsewhere before ") + iso(on)
@@ -225,7 +225,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     then = fitted(px, rupees, index, month)
     q = profits.read()
     end = profits.quarter_of(q, day)
-    sector = {**fetch_sector_map(), **{s: t.get("Industry") for s, t in of.items() if not fetch_sector_map().get(s)}}
+    sector = fetch_sector_map()
+    sector = {**sector, **{s: t.get("Industry") for s, t in of.items() if not sector.get(s)}}
     short = {s: names.sector(sector.get(s)) for s in of}
     inputs = price_to_profit.site_inputs(day, last_close(px, day), px)
     money = shares.earned([s for s in of], q, end, inputs, {s for s in of if short[s] == "Finance"})
@@ -242,11 +243,14 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     large = all_.changed[(all_.changed["kind"] == "dividend") & (all_.changed["status"] == "ok") & (all_.changed["date"] > day - pd.DateOffset(years=1)) & (all_.changed["date"] <= day)]
     paid = {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}            # the fall of that day stands in our closes, as Data says (its first fault)
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
+    there = px.notna().to_numpy()                # of each share's closes the first, the last and how many
+    spans = {s: (px.index[a], px.index[len(px) - 1 - z], int(n)) for s, a, z, n in zip(px.columns, there.argmax(axis=0), there[::-1].argmax(axis=0), there.sum(axis=0)) if n}
     for s, t in of.items():
-        if s not in px.columns or not px[s].notna().any():
+        if s not in spans:
             continue
-        m, below, p, mk = money[s], shown(t["% High"]), px[s].dropna(), own.get(s, ix)
+        m, below, mk, (first, last, closes) = money[s], shown(t["% High"]), own.get(s, ix), spans[s]
         young, ret = below is None, {k: None if pd.isna(t[f"{k}M Return"]) else float(t[f"{k}M Return"]) * 100 for k in MONTHS}
+        p = px[s].dropna() if young else None
         room, line = lines(t, rules)
         exact = {"below": t["% High"], **{f"c{k}": ret[k] for k in (1, 3, 6, 12)}, **m.pop("exact"), "traded": usual.get(s)}
         fails = [w for w, ok in (("high", t["Near 52W High"]), ("average", t["Above 50 EMA"])) if not bool(ok)]
@@ -258,9 +262,9 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
                  full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=shown(t["% 50 EMA"], 2), d200=shown(t.get("% 200 EMA"), 2),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
-                 then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if p.index[-1] == day else iso(p.index[-1]),
+                 then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if last == day else iso(last),
                  # what an opened row and the file say besides
-                 day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=len(p), sp=spark[s][0], lo=spark[s][1],
+                 day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=closes, sp=spark[s][0], lo=spark[s][1],
                  e50=shown(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else shown(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
                  **{f"sh{k}": shown(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
                  nh3=None if young else int(many.at[s, "3M"]), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
@@ -273,7 +277,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
             b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other", "other_was")} | {"loss_without_other": False}
-        b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
+        b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, first, day),
                                                                          split_off=min(gone) if gone else None, delivery=s in delivery, full=full) + ([f"a very large dividend of {paid[s]}"] if s in paid else [])
         for k, steps in EDGES.items():
             v, e = b[k], exact[k]

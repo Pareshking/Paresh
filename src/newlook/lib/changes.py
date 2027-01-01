@@ -173,17 +173,11 @@ def old_calendar(day: pd.Timestamp) -> str | None:
 
 def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(changes, NSE's printed closes under today's codes) from what nse_prices.load() holds."""
-    from src.loaders import nse_adjusted as na
     from src.loaders import nse_prices as site
-    from src.loaders.nse_identity import auto_renames
     if held is None:
         return pd.DataFrame(columns=COLS), pd.DataFrame()
-    closes, notes = held["closes"], held["notes"]
-    renames = {**auto_renames(set(closes.columns)), **(notes.get("renames") or {})}
-    actions = na.basis_actions(held["actions"])
-    verdicts = site._action_factors(closes, site.on_trading_symbol(actions, closes, renames))[1]
-    landed: dict[str, str] = {}
-    raw = site.chain_symbols(closes, renames, [], landed)
+    joined = site.on_todays_codes(held["closes"], held["actions"], held["notes"], of=held.get("of"))
+    verdicts, raw, landed = joined.verdicts, joined.closes, joined.landed
     offer = verdicts["kind"].isin(["rights", "demerger", "scheme"])      # a split the price never moved by is a second date for one that it did
     v = verdicts[(verdicts["verdict"].isin(TAKEN) | verdicts["verdict"].isin(BESIDE) & offer) & verdicts["session"].notna()].copy()
     v["code"] = [site.landed_in(landed, s) for s in v["symbol"]]
@@ -217,7 +211,10 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
     from src.loaders import nse_prices
     held = nse_prices.load()
     if held is not None:
-        held["closes"] = held["closes"][:day]
+        every = held["closes"]
+        held["closes"] = every[:day]
+        if len(held["closes"]) < len(every):        # cut short: no longer what load() names
+            held["of"] = None
     rows, raw = printed(held)
     end = raw.index[-1] if len(raw) else pd.Timestamp("2000-01-01")
     more = announced(rows_of(day), end, rows)

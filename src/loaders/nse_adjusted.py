@@ -165,6 +165,12 @@ def _swapped(day: pd.Timestamp) -> pd.Timestamp | None:
 
 def _move_at(s: pd.Series, when: pd.Timestamp):
     """(first session on or after `when`, its close over the last close before it)."""
+    if s.index.is_monotonic_increasing:         # the same two closes, looked up: 2,500 actions are asked for, each of a column of two years and more
+        v, at = s.to_numpy(), int(s.index.searchsorted(when))
+        later, earlier = np.flatnonzero(~np.isnan(v[at:])), np.flatnonzero(~np.isnan(v[:at]))
+        if not later.size or not earlier.size:
+            return None, np.nan
+        return s.index[at + later[0]], float(v[at + later[0]] / v[earlier[-1]])
     after, before = s[s.index >= when].dropna(), s[s.index < when].dropna()
     if after.empty or before.empty:
         return None, np.nan

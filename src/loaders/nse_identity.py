@@ -32,6 +32,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.core import once
 from src.core.logger import read_failed
 
 REFERENCE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse"
@@ -125,8 +126,7 @@ def resolve(changes: pd.DataFrame | None = None, history: pd.DataFrame | None = 
             sym = step[sym]
         return sym if seen else None
 
-    last = history.sort_values("last").groupby("symbol").tail(1).set_index("symbol")["isin"] \
-        if len(history) else pd.Series(dtype=str)
+    last = history.sort_values("last").groupby("symbol").tail(1).set_index("symbol")["isin"].to_dict() if len(history) else {}
 
     def by_isin(sym: str) -> tuple[str | None, str]:
         isin = last.get(sym)
@@ -138,7 +138,7 @@ def resolve(changes: pd.DataFrame | None = None, history: pd.DataFrame | None = 
         return (next(iter(hits)), "isin_prefix") if len(hits) == 1 else (None, "")
 
     rows = []
-    for sym in sorted(set(step) | set(last.index)):
+    for sym in sorted(set(step) | set(last)):
         if sym in listed:
             continue                     # a listed symbol is never re-pointed
         by_list = follow(sym)
@@ -157,7 +157,7 @@ def resolve(changes: pd.DataFrame | None = None, history: pd.DataFrame | None = 
 def auto_renames(present: set[str] | None = None, **kwargs) -> dict[str, dict]:
     """{old: {"new_symbol", "evidence", "auto": True}} for the old symbols in
     `present` (all when None), conflicts left out."""
-    table = resolve(**kwargs)
+    table = resolve(**kwargs) if kwargs else once.of("nse renames", resolve)      # four readers of one page ask for it
     table = table[table["conflict"] == ""]
     if present is not None:
         table = table[table["old"].isin(present)]

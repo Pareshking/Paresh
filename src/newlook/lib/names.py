@@ -6,6 +6,7 @@ from functools import lru_cache
 
 import pandas as pd
 
+from src.core import once
 from src.core.company_names import SMALL, without_limited
 from src.core.company_names import calm as _calm  # noqa: F401  (lib/listed.py names the shares of one list by it)
 from src.core.logger import logger
@@ -96,7 +97,8 @@ def full(symbol: str, name) -> str:
     """The company's name without "Ltd.", with a typographic apostrophe; its code when no name is held."""
     if symbol in NAMES:
         return NAMES[symbol]
-    name = _whole(tuple(version.stamp(version.held(f)) for f in OFFICIAL)).get(symbol, name)
+    # the files' states are asked once for a page that is being made: one table of names asks for 20,000 of them
+    name = once.of("whole names", lambda: _whole(tuple(version.stamp(version.held(f)) for f in OFFICIAL))).get(symbol, name)
     return without_limited("" if name is None or name != name else str(name)) or symbol
 
 

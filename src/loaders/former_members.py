@@ -24,6 +24,7 @@ from collections.abc import Iterable
 
 import pandas as pd
 
+from src.core import once
 from src.core.config import TV_CLASSIFICATION_FILE
 from src.engine.membership import members_on
 from src.loaders.app_pack import resolve as _pack
@@ -52,7 +53,7 @@ def load() -> pd.DataFrame:
     """The stored adjusted closes, or an empty frame when there is no file."""
     if not PRICES_FILE.exists():
         return pd.DataFrame()
-    return pd.read_parquet(PRICES_FILE)
+    return once.file(PRICES_FILE, pd.read_parquet).copy(deep=False)
 
 
 def unavailable() -> list[str]:

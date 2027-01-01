@@ -235,6 +235,8 @@ class AtLimit:
         for old, new, d in changes[changes["date"] >= SINCE][["old", "new", "date"]].itertuples(index=False) if len(changes) else ():
             self._was.setdefault(new, []).append((old, d))
         self._by = e.groupby("symbol", sort=False).indices            # {code: its rows}: five thousand small tables would take 70 MB
+        last = None if self._calendar is None else self._calendar[self._calendar <= self.day].max()
+        self._last = frozenset(e.loc[e["date"] == last, "symbol"])    # the codes at a limit on the last session: no other has a run to it
 
     def of(self, symbol: str, before: pd.Timestamp | None = None) -> pd.DataFrame:
         """The share's closes at a limit, those under its earlier codes too."""
@@ -246,6 +248,15 @@ class AtLimit:
                 if len(past):
                     e = pd.concat([past, e[e["date"] >= d]])
         return e
+
+    def _codes(self, symbol: str) -> set[str]:
+        """Today's code and every one the share had before."""
+        out, more = set(), [symbol]
+        while more:
+            if (s := more.pop()) not in out:
+                out.add(s)
+                more += [old for old, _ in self._was.get(s, ())]
+        return out
 
     def days(self, symbol: str, side: str = "L", all_day: bool | None = None) -> list[pd.Timestamp]:
         e = self.of(symbol)
@@ -260,7 +271,7 @@ class AtLimit:
 
     def run(self, symbol: str, side: str = "L", all_day: bool | None = None) -> int:
         """On how many sessions running, up to `day`, it closed at that limit. Needs the calendar of sessions."""
-        if self._calendar is None or not self.known:
+        if self._calendar is None or not self.known or self._last.isdisjoint(self._codes(symbol)):
             return 0
         have, n = set(self.days(symbol, side, all_day)), 0
         for d in self._calendar[self._calendar <= self.day][::-1]:

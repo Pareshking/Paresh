@@ -277,6 +277,13 @@ def rank_by_score(score: pd.Series) -> pd.Series:
     rankings hold no tie in any system (4 Dec, all four), so no rank shown moves.
     """
     s = pd.to_numeric(pd.Series(score), errors="coerce")
+    values = s.to_numpy(dtype=float)
+    have = np.flatnonzero(~np.isnan(values))
+    best = have[np.argsort(-values[have], kind="stable")]
+    if (values[best][1:] != values[best][:-1]).all():            # no tie, as on every day so far: no name is asked
+        out = np.full(len(s), np.nan)
+        out[best] = np.arange(1, len(best) + 1, dtype=float)
+        return pd.Series(out, index=s.index)
     order = pd.DataFrame({"neg": -s.to_numpy(dtype=float), "key": s.index.astype(str), "pos": np.arange(len(s))})
     order = order[s.notna().to_numpy()].sort_values(["neg", "key", "pos"], kind="mergesort")
     out = np.full(len(s), np.nan)
@@ -289,6 +296,35 @@ def score_log_returns(prices: pd.DataFrame, on, gap_from: str | None = GAP_RETUR
     if gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
         return gap_log_returns(prices)
     return daily_log_returns(prices)
+
+
+def window_at(dates: pd.DatetimeIndex, end_idx: int, months: int, latest_as_of: pd.Timestamp | None = None,
+              legacy_start: bool = False) -> tuple[int, bool]:
+    """(the row on which the window of `months` that ends at row `end_idx` opens, whether the dates reach back that far)."""
+    # F6: the matrix path takes the FINAL row's as-of date from
+    # `latest_as_of_date()` (at the time, today's calendar date whenever the
+    # data was under a week old) and this path always used the last observation
+    # date. On the shipped 750x501 tape that shifted every window by a day and
+    # made 750 of 750 symbols disagree at 3M (max |diff| 1.0159), while the
+    # docstring claimed the two "cannot drift". Apply the same rule.
+    if end_idx == len(dates) - 1:
+        as_of = (
+            pd.Timestamp(latest_as_of).normalize()
+            if latest_as_of is not None
+            else latest_as_of_date(dates)
+        )
+    else:
+        as_of = pd.Timestamp(dates[end_idx]).normalize()
+    target = as_of - pd.DateOffset(months=months)
+    if legacy_start:   # the pre-S211 rule, for replaying months struck under it
+        start_idx = int(dates.searchsorted(target, side="left"))
+    else:              # on or before (S211)
+        start_idx = max(int(dates.searchsorted(target, side="right")) - 1, 0)
+    # Where the data does not reach back far enough to cover the window,
+    # searchsorted clamps to 0, which would score a "12-month" return over
+    # however few sessions exist. Report it unavailable instead; the
+    # composite renormalises over the windows it actually has.
+    return start_idx, start_idx < end_idx and target >= pd.Timestamp(dates[0]).normalize()
 
 
 def period_sharpe_at(
@@ -343,32 +379,8 @@ def period_sharpe_at(
         end_idx = int(pd.Index(prices.index).get_loc(wanted))
 
     dates = pd.DatetimeIndex(prices.index)
-    # F6: the matrix path takes the FINAL row's as-of date from
-    # `latest_as_of_date()` (at the time, today's calendar date whenever the
-    # data was under a week old) and this path always used the last observation
-    # date. On the shipped 750x501 tape that shifted every window by a day and
-    # made 750 of 750 symbols disagree at 3M (max |diff| 1.0159), while the
-    # docstring claimed the two "cannot drift". Apply the same rule.
-    if end_idx == len(dates) - 1:
-        as_of = (
-            pd.Timestamp(latest_as_of).normalize()
-            if latest_as_of is not None
-            else latest_as_of_date(dates)
-        )
-    else:
-        as_of = pd.Timestamp(dates[end_idx]).normalize()
-    target = as_of - pd.DateOffset(months=months)
-    if legacy_start:   # the pre-S211 rule, for replaying months struck under it
-        start_idx = int(dates.searchsorted(target, side="left"))
-    else:              # on or before (S211)
-        start_idx = max(int(dates.searchsorted(target, side="right")) - 1, 0)
-    if start_idx >= end_idx:
-        return pd.Series(np.nan, index=prices.columns), start_idx
-    if target < pd.Timestamp(dates[0]).normalize():
-        # The data does not reach back far enough to cover this window.
-        # searchsorted clamps to 0, which would score a "12-month" return over
-        # however few sessions exist. Report it unavailable instead; the
-        # composite renormalises over the windows it actually has.
+    start_idx, known = window_at(dates, end_idx, months, latest_as_of, legacy_start)
+    if not known:
         return pd.Series(np.nan, index=prices.columns), start_idx
 
     # Same anchor rule as the matrix path: the window's opening price is each
@@ -377,19 +389,13 @@ def period_sharpe_at(
     # with no print for a trading week still scores NaN.
     if prices_anchor is None:
         prices_anchor = anchor_frame(prices)
-    # The arithmetic below is on arrays aligned to prices.columns. Boolean-mask
-    # assignment into a pandas Series cost ~3 s of a 36 s default Backtest run,
-    # five calls per rebalance (S204, 23 Nov 2026); the same operations on the
-    # same float64 values give the same bits. The volatility stays pandas'
-    # own std(ddof=0).
     p0 = prices_anchor.iloc[start_idx].to_numpy(dtype=float)
     p1 = prices.iloc[end_idx].to_numpy(dtype=float)
-    valid_price = np.isfinite(p0) & np.isfinite(p1) & (p0 != 0)
-    ratio = np.full(len(prices.columns), np.nan)
-    ratio[valid_price] = np.maximum(p1[valid_price] / p0[valid_price], 0.001)
-    log_return = np.log(ratio)
-
     window_lr = log_returns.iloc[start_idx + 1 : end_idx + 1]
+    if (window_lr.dtypes == np.float64).all():
+        scores = _window_scores(p0, p1, *_observed(window_lr.to_numpy().T), metric)
+        return pd.Series(scores, index=prices.columns, dtype=float), start_idx
+    # Returns in a narrower type keep pandas' own std, which rounds to that type.
     # A non-finite log return (log of a zero close is -inf) is not an observation, as the matrix
     # path's `valid_r = np.isfinite(r)` has it; counted here, it made pandas' std NaN and the stock
     # scored NaN in the backtest and a real Sharpe on the Screener (S264 C04-030). Only an infinity
@@ -397,21 +403,79 @@ def period_sharpe_at(
     if np.isinf(window_lr.to_numpy(dtype=float)).any():
         window_lr = window_lr.where(np.isfinite(window_lr))
     n = window_lr.notna().sum().to_numpy()
-    # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
-    # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
-    # a uniform rescaling.
-    daily_sd = window_lr.std(ddof=0).to_numpy(dtype=float)
-    period_vol = daily_sd * np.sqrt(n.astype(float))
-    if metric == "return":
-        plain = log_return.copy()
-        plain[n <= 1] = np.nan
-        return pd.Series(plain, index=prices.columns, dtype=float), start_idx
-    if metric != "sharpe":
+    scores = _of_the_window(p0, p1, n, lambda: window_lr.std(ddof=0).to_numpy(dtype=float), metric)
+    return pd.Series(scores, index=prices.columns, dtype=float), start_idx
+
+
+def _observed(returns: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(the returns with nought where there is none, where there is one). In rows, as pandas copies them before it adds them up: a sum along
+    another order of the same numbers ends in another last bit."""
+    good = np.isfinite(returns)
+    values = np.zeros(returns.shape)
+    np.copyto(values, returns, where=good)
+    return values, good
+
+
+def _window_scores(p0: np.ndarray, p1: np.ndarray, values: np.ndarray, good: np.ndarray, metric: str = "sharpe") -> np.ndarray:
+    """One window's score of every stock. `values`, `good` (_observed): its daily log returns, a row a stock and a column a session; a missing or a
+    non-finite one is not an observation (S264 C04-030).
+
+    The same operations on the same float64 values in the same order as pandas' own std(ddof=0), so the same bits: tables of 250 sessions
+    went through pandas five times for each of the 400 days the Screener and the Guide look back at (S393)."""
+    n = good.sum(axis=1)
+
+    def sd() -> np.ndarray:
+        count = np.where(n > 0, n, np.nan)
+        off = np.expand_dims(values.sum(axis=1) / count, 1) - values
+        off *= off
+        off *= good             # nought where there is no return
+        return np.sqrt(off.sum(axis=1) / count)
+    return _of_the_window(p0, p1, n, sd, metric)
+
+
+def _of_the_window(p0: np.ndarray, p1: np.ndarray, n: np.ndarray, daily_sd, metric: str) -> np.ndarray:
+    """The window's log return, `p0` its opening price and `p1` its last, over its volatility; `n`: how many returns it has.
+
+    The arithmetic is on arrays aligned to prices.columns. Boolean-mask
+    assignment into a pandas Series cost ~3 s of a 36 s default Backtest run,
+    five calls per rebalance (S204, 23 Nov 2026); the same operations on the
+    same float64 values give the same bits."""
+    if metric not in ("sharpe", "return"):
         raise ValueError(f"metric must be 'sharpe' or 'return', not {metric!r}")
-    with np.errstate(divide="ignore", invalid="ignore"):
-        sharpe = log_return / np.where(period_vol == 0, np.nan, period_vol)
-    sharpe[n <= 1] = np.nan
-    return pd.Series(sharpe, index=prices.columns, dtype=float), start_idx
+    valid_price = np.isfinite(p0) & np.isfinite(p1) & (p0 != 0)
+    ratio = np.full(len(p1), np.nan)
+    ratio[valid_price] = np.maximum(p1[valid_price] / p0[valid_price], 0.001)
+    score = np.log(ratio)
+    if metric == "sharpe":
+        # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
+        # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
+        # a uniform rescaling.
+        period_vol = daily_sd() * np.sqrt(n.astype(float))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            score = score / np.where(period_vol == 0, np.nan, period_vol)
+    score[n <= 1] = np.nan
+    return score
+
+
+def composite_at(prices: np.ndarray, anchor: np.ndarray, returns: np.ndarray, who: np.ndarray, dates: pd.DatetimeIndex, end_idx: int,
+                 windows, weights) -> np.ndarray:
+    """The composite score (backtester._composite_z_score) at one row of the stocks `who`, for a caller that asks for hundreds of rows of one frame
+    (rank_history.snapshots). The three frames come as arrays, a row a stock and a column a session, and only what the day's windows hold is
+    read of them. The window, its score and the z-score are the functions the frames go through, so there is one definition of each."""
+    composite, available = np.zeros(len(who)), np.zeros(len(who))
+    spans = [(window_at(dates, end_idx, int(w)), cw) for w, cw in zip(windows, weights, strict=True) if cw > 0]
+    low = min((start for (start, known), _ in spans if known), default=end_idx) + 1
+    values, good = _observed(returns[who, low : end_idx + 1])
+    for (start, known), cw in spans:
+        if not known:
+            continue
+        cut = slice(start + 1 - low, None)
+        raw = _window_scores(anchor[who, start], prices[who, end_idx], values[:, cut], good[:, cut])
+        z = _winsorise_z_matrix(raw.reshape(1, -1))[0]
+        there = ~np.isnan(z)
+        composite += np.where(there, z, 0.0) * cw
+        available += there.astype(float) * cw
+    return composite / np.where(available == 0.0, np.nan, available)
 
 
 def _winsorise_z_matrix(A: np.ndarray) -> np.ndarray:

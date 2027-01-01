@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.loaders import result_parts
 
@@ -37,6 +38,10 @@ def read(path: Path = QUARTERS) -> pd.DataFrame:
     """The company results the site holds, one row per company and quarter, oldest first; beside them, as `f_...`, the parts of the profit from the
     company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file). No rows, and a line
     in the log, where the file is not here or holds its heading alone: then no quarter is known (`quarter_of`), and each page says so."""
+    return once.of(("quarters", str(path)), lambda: _read(path)).copy(deep=False)
+
+
+def _read(path: Path) -> pd.DataFrame:
     try:
         q = pd.read_csv(path, parse_dates=["quarter_end", "fetched"])
     except (OSError, ValueError) as exc:
@@ -94,17 +99,19 @@ def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.S
         return out
     second = q["net_profit"] - other * (1 - USUAL_TAX)
     mended = (q["pbt"] - other) * (1 - USUAL_TAX)
-    calm = out.where(~odd)
-    odd = odd if only is None else odd & only
-    own = {s: g for s, g in q[q["symbol"].isin(q.loc[odd, "symbol"].unique())].groupby("symbol")["quarter_end"]}
-    for i in q.index[odd]:
-        ends = own[q.at[i, "symbol"]]
-        near = calm[ends.index[(ends - q.at[i, "quarter_end"]).abs() <= NEAR]].dropna()
-        usual = float(near.median()) if len(near) >= 3 else np.nan
+    calm = out.where(~odd).to_numpy()
+    odd = (odd if only is None else odd & only).to_numpy()
+    own, name, ends = q.groupby("symbol").indices, q["symbol"].to_numpy(), q["quarter_end"].to_numpy()
+    second, mended, filed_, out_ = second.to_numpy(), mended.to_numpy(), q["net_profit"].to_numpy(), out.to_numpy(copy=True)
+    for i in np.flatnonzero(odd):
+        rows = own[name[i]]
+        near = calm[rows[np.abs(ends[rows] - ends[i]) <= NEAR.to_timedelta64()]]
+        near = near[~np.isnan(near)]
+        usual = float(np.median(near)) if len(near) >= 3 else np.nan
         a, b = second[i], mended[i]
-        unlike = b < 0 < q.at[i, "net_profit"] and a > 0 and usual > 0 and abs(a - usual) < abs(b - usual)
-        out[i] = a if unlike else b
-    return out
+        unlike = b < 0 < filed_[i] and a > 0 and usual > 0 and abs(a - usual) < abs(b - usual)
+        out_[i] = a if unlike else b
+    return pd.Series(out_, index=q.index, name=out.name)
 
 
 def counted(q: pd.DataFrame, only: pd.Series | None = None) -> pd.DataFrame:
