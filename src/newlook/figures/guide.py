@@ -127,6 +127,7 @@ def averages(y: systems.System, wanted: str = AVERAGES) -> dict | None:
     """A year of closes with the 50- and the 200-day average, every third day, of the wanted share or, when it is not ranked, of the
     largest one with a year of prices. The close and the 50 days from NSE's long file, which has every trading day; the 200 days are the
     record's, so that the line ends where the sentence under it says (S373)."""
+    from src.engine.calendar_momentum import year_window_start
     from src.engine.model_record import average_closes
     from src.ui.formats import to_session
 
@@ -140,7 +141,9 @@ def averages(y: systems.System, wanted: str = AVERAGES) -> dict | None:
     own = past_prices.average_200(p, record[s].dropna() if s in record.columns else None)
     e = {50: p.ewm(span=50).mean(), 200: own.reindex(p.index).fillna(p.ewm(span=200).mean())}
     days = p.dropna().index
-    days = days[days >= y.as_of - pd.DateOffset(years=1, days=5)][::-1][::3][::-1]
+    # the days the high is counted over, every third, and the day of the high itself: the close began far above the line named "one-year high" and never met it
+    year = days[max(0, year_window_start(days, len(days) - 1)):]
+    days = year[::-1][::3][::-1].union([p[year].idxmax()])
     at = lambda v: [number(v[d], 2) for d in days]  # noqa: E731
     return {"s": s, "d": [iso(d) for d in days], "p": at(p), "a50": at(e[50]), "a200": at(e[200]), "close": number(t["CMP"], 2),
             "high": number(t["52W High"], 2), "gap50": number(t["% 50 EMA"]), "gap200": number(t["% 200 EMA"]), "gaph": number(t["% High"])}

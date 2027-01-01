@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from src.newlook import frame
+from src.newlook.figures import guide
 from src.newlook.lib import book_figures, index_past, kept, paid, pieces, record, studies, version
 from tests.test_s388_second_reader import PAGES, cut, said
 
@@ -194,3 +195,21 @@ def test_a_starting_month_is_told_as_usual_when_it_is_five_years_old():
 
 def test_a_first_part_is_not_kept_as_the_last_good_figures():
     assert 'if busy != "part" and not page.asks' in inspect.getsource(frame.mount)
+
+
+# ── from the lists of the keyboard and of the charts (docs/archive/S422_SKILLS) ────────────────
+
+def test_who_stands_on_a_row_stays_on_it_when_the_rows_are_drawn_anew():
+    """After a search the figures of the opened share came later, all rows were drawn again, and the next Tab went to the first row, 16,000 px above."""
+    page = (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
+    table = page[page.index("function table(){"):page.index("after(n,show);")]
+    assert table.index("document.activeElement") < table.index("$('#bd').innerHTML") < table.index("roving(on);refocus(")
+
+
+def test_the_guides_year_begins_where_the_high_is_counted_and_shows_its_day():
+    """The close began at 400.60 on 30 December, far above the line "one-year high 363.85", and the day of the high, every third being drawn, was left out."""
+    from src.engine.calendar_momentum import year_window_start
+    source = inspect.getsource(guide)
+    assert "year = days[max(0, year_window_start(days, len(days) - 1)):]" in source and ".union([p[year].idxmax()])" in source
+    days = pd.bdate_range("2025-11-03", "2027-01-01")
+    assert days[year_window_start(days, len(days) - 1)] == pd.Timestamp("2026-01-01")

@@ -314,9 +314,10 @@ function head(cs){
   if(n5)$('#th').style.setProperty('--hh',$('#th tr').getBoundingClientRect().height-1+'px');
 }
 function table(){
+  /* who stands on a row stays on it when the rows are drawn anew (its figures came later): the next Tab went to the first row, pages above */const on=document.activeElement?.closest?.('#bd tr')&&(document.activeElement.closest('#bd tr.r')?.dataset.s||S.open);
   const cs=cols(),mk=marksAt(),n=FIT.length,show=Math.min(n,S.shown);head(cs);
   $('#bd').innerHTML=n?FIT.slice(0,show).map(r=>row(r,cs)+(mk[r.s]?lineRow(cs.length+1,mk[r.s]):'')).join(''):`<tr class="none"><td colspan="${cs.length+1}">${nothing()}</td></tr>`;
-  roving();after(n,show);
+  roving();if(on&&$(`#bd tr.r[data-s="${CSS.escape(on)}"]`)){roving(on);refocus($('#bd'),`tr.r[data-s="${CSS.escape(on)}"]`)}after(n,show);
 }
 const roving=s=>{const a=$$('#bd tr.r');a.forEach(t=>t.tabIndex=-1);const t=(s&&a.find(x=>x.dataset.s===s))||a[0];if(t)t.tabIndex=0};
 function after(n,show){
