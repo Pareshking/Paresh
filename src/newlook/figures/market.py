@@ -316,7 +316,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if tm is None:
         raise ValueError("the prices of the Nifty Total Market's shares could not be read")
     day = tm.as_of
-    closes, pe, dy = mf.index_file(frames(), day)
+    index = mf.index_file(frames(), day)
+    closes, pe = index.close, index.pe
     market, broad = until(closes.get(MARKET), day), mf.the_500(until(benchmark_store.read()["nifty500"], day), until(closes.get(BROAD), day))
     histories = {k: index_history(k) or {} for k in (MARKET, BROAD, *(k for _, k in SIZES))}
     if not all(histories.values()):
@@ -462,7 +463,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # gold, bonds and cash beside the shares; what became of shares stuck at their lowest price allowed (S389). None where the file is not there or old
     prices = {k: other_prices.series(k, day) for k in ("gold", "bonds", "cash")}
-    out["beside"] = beside_shares.figures(broad, until(dy.get(BROAD), day), record, day, **prices, months=list(then.values())) if len(broad) else None
+    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values())) if len(broad) else None
     stuck = price_limits.study()
     out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
     out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]

@@ -53,7 +53,6 @@ def world(tmp_path, monkeypatch):
     from types import SimpleNamespace as NS
 
     from src.engine import index_universe, indices_page
-    from src.engine.pit_breadth import member_mask
     from src.loaders import benchmark_store, former_members, nse_classification, nse_long, other_prices, price_limits
     from src.newlook.lib import systems, version
     from src.ui import indices_data
@@ -64,9 +63,12 @@ def world(tmp_path, monkeypatch):
     since_1999 = pd.Series(walk(9, days=long)[:, 0], index=long)
     close[BROAD] = since_1999[DAYS]
     pe = pd.DataFrame({k: 20 + walk(i + 40, drift=0, size=.003)[:, 0] / 50 for i, k in enumerate(KEYS)}, index=DAYS)
-    w = NS(tmp=tmp_path, px=px, groups=dict.fromkeys(names, "Healthcare"), nifty500=since_1999, index=indices_page.Frames(close, pe, pe / 8, pe / 20, {}, {}),
+    w = NS(tmp=tmp_path, px=px, groups=dict.fromkeys(names, "Healthcare"), nifty500=since_1999, index=indices_page.Frames(close, pe, pe / 8, pe / 20, {k: k for k in KEYS}, dict.fromkeys(KEYS, "Broad market")),
            history={"baseline": {"date": "2021-10-29", "symbols": names}, "changes": []}, asked=[])
-    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": NS(as_of=DAY, deep=w.px, volume=w.px * 0 + 1e6, ranking=pd.DataFrame({"Data Gap": ["", ""], "FFill %": [0, 0]}))})
+    ranking = pd.DataFrame({"Symbol": names, "Company Name": [f"{s} Limited" for s in names], "Rank": range(1, 151), "Rank (-1M)": range(1, 151), "Rank (-3M)": range(1, 151), "CMP": px.iloc[-1].to_numpy(),
+                            **dict.fromkeys(["1M Return", "3M Return", "6M Return", "12M Return"], .1), "Max DD 3M": -5.0, "% High": -5.0, "% 50 EMA": 1.0, "Volume": "", "Above 50 EMA": True,
+                            "Near 52W High": True, "Market Cap (Cr)": 1000.0, "Data Gap": "", "FFill %": 0})
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": NS(as_of=DAY, deep=w.px, volume=w.px * 0 + 1e6, ranking=ranking, book=pd.DataFrame({"Symbol": names[:20]}))})
     monkeypatch.setattr(indices_data, "frames", lambda: w.index)
     monkeypatch.setattr(benchmark_store, "read", lambda *_: pd.DataFrame({"nifty500": w.nifty500, "nifty50": w.nifty500}))
     monkeypatch.setattr(index_universe, "index_history", lambda key, *_: w.history)
@@ -79,7 +81,14 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(version, "long_file", lambda: str(tmp_path))
     breadth = pd.DataFrame({"above_200": 50.0, "above_50": 50.0}, index=DAYS)
     monkeypatch.setattr("src.engine.pit_breadth.load", lambda *_: breadth)
-    w.mask = member_mask
+    ends = pd.date_range("2022-03-31", "2026-09-30", freq="QE")
+    rows = pd.DataFrame([(s, d, 10.0 + i % 7 + k) for i, s in enumerate(names) for k, d in enumerate(ends)], columns=["symbol", "quarter_end", "pbt"])
+    w.quarters = rows.assign(basis="c", sales_label="Sales", sales=100.0, operating_profit=20.0, net_profit=rows["pbt"] * .75, other_income=0.0, tax_pct=25.0, eps=1.0, fetched=DAY)
+    monkeypatch.setattr("src.newlook.lib.profits.read", lambda *_: w.quarters)
+    monkeypatch.setattr("src.newlook.figures.dashboard.calendar", lambda *_: {})
+    monkeypatch.setattr("src.newlook.figures.sectors.cost", lambda *_: {})
+    monkeypatch.setattr("src.newlook.figures.indices.middle_cost", lambda *_: None)
+    monkeypatch.setattr("src.newlook.lib.index_counts.LISTS", 2000)
     return w
 
 
@@ -201,3 +210,35 @@ def test_without_the_list_of_groups_the_closes_of_the_indices_stand(monkeypatch,
     held = indices_data.frames()
     indices_data._frames.clear()
     assert list(held.close["nifty_50"]) == [1.0, 2, 3] and held.groups == {} and held.names == {} and "no names and no groups" in caplog.text
+
+
+# ── Indices ───────────────────────────────────────────────────────────────────
+
+def indices(w) -> dict:
+    from src.newlook.figures import indices as page
+    return page.make(None)["data"]
+
+
+def test_indices_with_all_its_files(world):
+    d = indices(world)
+    assert len(d["list"]) == len(KEYS) and d["mid"] and d["fall"]["since_2000"] and d["ten"] and d["records"]["rows"] and d["hab"]["small"] and d["blind"]
+
+
+def test_indices_without_the_lists_of_members(world):
+    world.history = None
+    d = indices(world)
+    assert len(d["list"]) == len(KEYS) and d["use"] and d["ten"] and d["mid"] == {} and d["left"] is None and not d["hab"] and d["blind"] == {} and d["season"] is None
+
+
+def test_indices_without_the_closes_since_1999(world):
+    world.nifty500 = world.nifty500[:0]
+    d = indices(world)
+    assert len(d["list"]) == len(KEYS) and d["mid"] and d["fall"]["since_2000"] is None and d["ten"] is None and d["records"] == {"base": None, "rows": {}} and d["yp"] == [None, None]
+
+
+def test_indices_without_names_and_groups_is_about_the_sizes_alone(world):
+    from src.newlook.figures import indices as page
+    world.index.groups.clear()
+    world.index.names.clear()
+    d = indices(world)
+    assert {r[1] for r in d["list"]} <= {page.ic.plain_name(n) for n in page.KNOWN.values()} and len(d["list"]) == len(set(KEYS) & set(page.KNOWN)) and d["six"]["Nifty 50"]["now"][0] is not None

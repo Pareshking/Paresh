@@ -28,15 +28,15 @@ def last_day(s: pd.Series) -> pd.Timestamp | None:
     return s.index[-1] if len(s) else None
 
 
-def index_file(held, day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """(closes, price for profit, dividend yield) of NSE's indices up to `day`, from the site's copy (src/ui/indices_data.py, `frames`). Without rows, and a
+def index_file(held, day: pd.Timestamp):
+    """NSE's indices up to `day` (closes, price for profit, to book, yield), from the site's copy (src/ui/indices_data.py, `frames`). Without a row, and a
     line in the log, when the copy is not here or begins after the members of the Nifty Total Market are known: its long part is missing then, and a
     record, a usual day or a year counted on the few weeks that are left would be another figure under the same words."""
     if held is not None and len(held.close) and held.close.index[0] <= SINCE:
-        index = held.until(day)
-        return index.close, index.pe, index.dy
+        return held.until(day)
     logger.warning("New look: NSE's index file %s; what is counted on it is left out.", "could not be read" if held is None else f"begins on {held.close.index[0].date()} only" if len(held.close) else "holds no row")
-    return tuple(pd.DataFrame(index=pd.DatetimeIndex([]), dtype=float) for _ in range(3))
+    from src.engine.indices_page import Frames
+    return Frames(*(pd.DataFrame(index=pd.DatetimeIndex([]), dtype=float) for _ in range(4)), {}, {})
 
 
 def the_500(long: pd.Series, own: pd.Series) -> pd.Series:
