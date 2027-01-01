@@ -114,5 +114,5 @@ def test_the_sum_and_the_thin_trading_stand_on_the_page():
     got = said("const inn=0,fn=c=>'Craftsman',rs=v=>'₹'+Math.round(v).toLocaleString('en-IN');" + lines + ";const out=[thinLine(),wholeLine()].map(t=>t.replace(/<[^>]+>/g,'').replace(/\\u00a0/g,' '));",
                [dict(NOW="2027-01-01", L={"thin": [13, 20], "whole": {"s": "C", "p": 13788.0, "all": 275760, "even": 2481840}}), dict(NOW="2027-01-01", L={"thin": None, "whole": None})])
     assert got == [["These shares trade little: 13 of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.",
-                    "In whole shares 20 equal parts take ₹2.8 lakh or more: one share of Craftsman costs ₹13,788, and with less it cannot be held. From about ₹25 lakh every part comes within a tenth of its size. Counted at the closes of 1 January."], ["", ""]]
+                    "In whole shares 20 equal parts take ₹2.8 lakh or more: one share of Craftsman costs ₹13,788, and with less it cannot be held. From about ₹25 lakh no part falls more than a tenth short of its equal share. Counted at the closes of 1 January."], ["", ""]]
     assert PAGE.count("${thinLine()}") == 2 and "say(wholeLine())" in PAGE
