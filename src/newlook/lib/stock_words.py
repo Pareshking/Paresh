@@ -493,7 +493,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
     rep, nxt = f.reported, f.next_result
     if rep:
         days = (pd.Timestamp(f.day) - pd.Timestamp(rep)).days
-        w["when"].append(["Reported", "today" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
+        w["when"].append(["Reported", f"{day(rep)}, the day of these prices" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
     else:
         w["when"].append(["Reported", "we do not have the day"])
     if f.later:         # it has reported since; the hole is in our file, not with the company
