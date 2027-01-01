@@ -28,6 +28,7 @@ from datetime import date, datetime, time, timedelta
 import pandas as pd
 
 from src.core.market_time import INDIA_TZ
+from src.loaders.nse_adjusted import SERIES_RANK
 
 FROM = time(18, 0)                 # NSE's last write of a day's files was 17:52 at the latest in 148 sessions (Jun-Dec 2026)
 UNTIL = time(21, 0)                # a walk takes an hour: one started later would still run at the 22:37 call, which then waits
@@ -41,7 +42,7 @@ OTHER_BASIS_MAX = 10               # shares a walk may hold on another price tha
 VOLUME_MAX = 10                    # and with a volume below NSE's own: 1 of 1,630 at most in 48 sessions, Oct-Dec 2026
 MONTH_END = 3                      # a month's last sessions: the list, the signal and the fill of the next book
 MEMBERS = ("pd", "bc", "mcap")     # what the nightly jobs read from NSE's bundle: prices, book closures, market caps
-SERIES = ("EQ", "BE", "RR", "IV", "BZ", "SM", "ST", "SZ")   # a share's ordinary series; not T0, blocks or bonds
+SERIES = tuple(s for s in SERIES_RANK if s != "T0")   # a share's ordinary series; not the same-day trades, blocks or bonds
 
 
 @dataclass(frozen=True)
