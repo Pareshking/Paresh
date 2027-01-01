@@ -7,11 +7,13 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
 
 from src.newlook import frame
 from src.newlook.figures import guide
-from src.newlook.lib import book_figures, index_past, kept, paid, pieces, record, studies, version
+from src.loaders import nse_long
+from src.newlook.lib import book_figures, index_counts, index_past, kept, market_figures, paid, pieces, record, sector_counts, share_past, shares, studies, version
 from tests.test_s388_second_reader import PAGES, cut, said
 
 
@@ -195,6 +197,51 @@ def test_a_starting_month_is_told_as_usual_when_it_is_five_years_old():
 
 def test_a_first_part_is_not_kept_as_the_last_good_figures():
     assert 'if busy != "part" and not page.asks' in inspect.getsource(frame.mount)
+
+
+def test_one_question_to_the_store_that_fails_names_no_page_anew(tmp_path, monkeypatch):
+    """The release names the same closes another way: after one failed question every kept page had another name for ten minutes, and was made again."""
+    clock, r2 = [0.0], ["r2:aa"]
+    monkeypatch.setattr(nse_long, "_PUBLISHED", {})
+    monkeypatch.setattr(nse_long, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(nse_long, "_named_on_r2", lambda: r2[0])
+    monkeypatch.setattr(nse_long, "_named_by_release", lambda base: "release:xx")
+
+    def at(seconds, says):
+        clock[0], r2[0] = float(seconds), says
+        return nse_long.published(cache=tmp_path)
+    assert at(0, "r2:aa") == "r2:aa" and at(700, None) == "r2:aa"
+    assert at(730, "r2:bb") == "r2:aa" and at(770, "r2:bb") == "r2:bb"          # asked again after a minute, not after ten
+    assert at(770 + nse_long.R2_SILENT_S + 601, None) == "release:xx"           # silent for six hours: what the site then reads names it
+    monkeypatch.setattr(nse_long, "_PUBLISHED", {})
+    assert at(0, None) == "release:xx"
+
+
+def test_foreign_money_of_days_we_have_no_closes_for_waits():
+    """With our closes two sessions behind, what was traded on 1 January was counted into December."""
+    nsdl = pd.DataFrame({"date": ["2026-12-31", "2027-01-01", "2027-01-04"], "equity_net": [1, 2, 4], "primary_net": 0, "exchange_net": 0})
+    got = market_figures.by_trading_day(nsdl, pd.DatetimeIndex(["2026-12-29", "2026-12-30", "2026-12-31"]))
+    assert list(zip(got["day"].dt.day, got["equity_net"], strict=True)) == [(31, 2)]
+
+
+def test_a_month_that_ends_before_a_weekend_is_over():
+    """October 2026 ended on Friday the 30th and stood on Indices only from Monday on; both counts ask NSE's calendar now."""
+    days = pd.bdate_range("2022-01-03", "2026-10-30")
+    s = pd.Series(np.linspace(100, 200, len(days)), days)
+    assert index_counts.ten_months(s)["rows"][-1]["month_end"][:7] == "2026-10" and index_counts.ten_months(s[:-1])["rows"][-1]["month_end"][:7] == "2026-09"
+    assert "if ends and not closes_month(moves.days[-1])" in inspect.getsource(sector_counts.lead_lasts)
+
+
+def test_what_is_traded_on_a_usual_day_is_counted_one_way():
+    """While the volumes are a day behind the closes, Market took nineteen days and the other pages twenty."""
+    days = pd.bdate_range("2026-11-02", periods=30)
+    close = pd.DataFrame({s: 1e7 for s in "ABC"}, index=days)
+    volume = pd.DataFrame({s: np.arange(30.) ** 2 + k for k, s in enumerate("ABC")}, index=days)[:-1]
+    each = shares.usual_day(shares.rupees_traded(close, volume))
+    got = book_figures.traded_a_day(list("ABCD"), close, volume)
+    assert got["D"] is None and all(abs(got[s] - each[s]) < 1e-3 for s in "ABC")
+    assert share_past.traded(close, volume, list("ABC")) == round(each["B"])
+    assert each["A"] == np.median(np.arange(9., 29) ** 2)
 
 
 # ── from the lists of the keyboard and of the charts (docs/archive/S422_SKILLS) ────────────────

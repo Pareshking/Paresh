@@ -324,11 +324,10 @@ def middle_fall(years: dict[str, dict], first: int, last: int) -> dict[str, floa
 
 def ten_months(close: pd.Series, months: int = 10) -> dict | None:
     """The rule of a plain average of ten month-ends: held in the month after one that ended above it, else in nothing. Whole months only."""
-    day = close.index[-1]
+    from src.engine.rebalance_calendar import closes_month
     m = close.resample("ME").last().dropna()
-    m = m[m.index <= day]
-    if len(m) and m.index[-1].month == day.month and m.index[-1].year == day.year and (day + pd.offsets.BDay(1)).month == day.month:
-        m = m.iloc[:-1]             # this month is not over
+    if not closes_month(close.index[-1]):       # by NSE's calendar: October 2026 was over on Friday the 30th
+        m = m.iloc[:-1]
     avg = m.rolling(months).mean()
     above = (m > avg)[avg.notna()]
     if len(above) < 24:

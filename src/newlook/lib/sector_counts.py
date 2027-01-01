@@ -117,10 +117,11 @@ PARTS = (("2010 to mid-2015", "2010-01-01", "2015-06-30"), ("mid-2015 to 2020", 
 def lead_lasts(moves: Moves, members, group: dict[str, str], enough: int = 8) -> dict[str, dict]:
     """At each month's end: the three leading groups of the last six months against the three weakest, over the six months that follow (the middle
     company of each group of `enough` or more). In separate half-years, and by every monthly start."""
+    from src.engine.rebalance_calendar import closes_month
     days = pd.Series(moves.days, moves.days)
     ends = list(days.groupby([moves.days.year, moves.days.month]).max())
-    if len(ends) and (moves.days[-1] + pd.offsets.BDay(1)).month == moves.days[-1].month:
-        ends = ends[:-1]                    # this month is not over
+    if ends and not closes_month(moves.days[-1]):    # by NSE's calendar: March 2026 was over on the 30th, before a holiday
+        ends = ends[:-1]
     rows = []
     for i, d in enumerate(ends):
         if i < 6 or i + 6 >= len(ends) or d < pd.Timestamp("2010-01-01") or not (who := members(d)):
