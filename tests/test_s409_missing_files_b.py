@@ -1,4 +1,4 @@
-"""S408: the new pages Market, Indices, Sectors, Guide and Data with a file that is missing, a week old or empty. A page may say less, never something wrong,
+"""S409: the new pages Market, Indices, Sectors, Guide and Data with a file that is missing, a week old or empty. A page may say less, never something wrong,
 and it never stops. Each test takes one file away from made-up data."""
 from __future__ import annotations
 
