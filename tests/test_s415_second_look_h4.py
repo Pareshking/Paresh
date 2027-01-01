@@ -201,3 +201,34 @@ def test_no_company_is_called_by_the_name_of_a_sector_or_a_thing():
     got = names.shorts(full)
     assert list(got.values()) == ["HCG", "ACGL", "Angel One", "Vodafone Idea", "Ravindra Energy", "German Green", "Wealth First", "Choice Intl.", "Concor", "Energy Dev."]
     assert max(map(len, names.SHORT.values())) <= names.LONGEST
+
+
+# ── one figure for one quarter (row 14) ───────────────────────────────────────
+
+def test_the_profit_of_a_quarter_is_the_one_of_the_picture_and_the_compared_one_is_named():
+    """Vedanta: "8.76 without other income" over a bar of 8.68. Gabriel: a bar of 6.16 beside one of 5.04, and "20% less": the year before has no filing, so both are compared by our file, at 4.03."""
+    def told(ex, like, was):
+        q = [quarter(e, was + 1, was, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], ex + 1, ex, x=905.0, told=1, alt={"ex": like, "x": 905.5})]
+        return page(share(q), "what='share';by='q';const t=twoProfits();pairs();return [t.h6,t.s6,seen('c-quarters',1200).tip.at(-1).r]")
+    h6, s6, tip = told(8.68, 8.76, 3.2)
+    assert "174% more without other income" in h6 and "without other income \u20b98.68; counted as the year before is, \u20b98.76 after \u20b93.20." in s6.replace("after 3.20", "after \u20b93.20")
+    assert tip[0][1] == "\u20b98.68" and ["", "+174%", "on a year before, counted as that is, at \u20b98.76"] in tip
+    h6, s6, tip = told(6.16, 4.03, 5.04)
+    assert "20% less without other income" in h6 and "without other income \u20b96.16; counted as the year before is, \u20b94.03 after 5.04." in s6
+    h6, s6, tip = told(4.404, 4.404, 3.2)
+    assert "counted" not in s6 + str(tip)
+    q = [quarter(e, 4.2, 3.2, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.68, 8.68, x=905.0, told=1, alt={"ex": 8.76, "x": 905.5})]
+    assert page(share(q), "stepsC();return PIC['c-steps'].cap").endswith("both are counted by our file here: \u20b98.76 for each share, by its own filing \u20b98.68.")
+
+
+# ── the largest move after a result (row 15) ──────────────────────────────────
+
+@pytest.mark.parametrize("w", [1200, 900, 390])
+@pytest.mark.parametrize("moves", [(-19.9, 2, 3, -1, 2), (3, -15.5, 2, 1, -14), (1, 2, 3, -2, -9), (-4, 3, -4.1, 20, 1)])
+def test_the_figure_of_the_deepest_fall_stands_clear_of_the_months(w, moves):
+    """Concord Biotech: "\u221219.9%" was printed over "Feb"."""
+    rd = [[f"2025-{m}", "", d, v] for (m, d), v in zip((("09", "2025-11-03"), ("12", "2026-02-10"), ("03", "2026-05-12"), ("06", "2026-08-11"), ("09", "2026-11-10")), moves)]
+    got = page(share([quarter(ENDS[-1], 2.0)], rd=rd, mv=[], ordinary=[1.3, -.4, 15]), f"rdays(at('#c-rd'));return seen('c-rd',{w})")
+    months = [t["y"] for t in got["texts"] if t["t"] in ("Nov", "Feb", "May", "Aug")]
+    figures = [t["y"] for t in got["texts"] if "%" in t["t"]]
+    assert months and figures and max(figures) <= min(months) - 18, (figures, months)
