@@ -49,17 +49,17 @@ def three(came=100.0, spent=40.0, brought=-30.0, **k) -> list[dict]:
 # ── is the money there? ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize(("rows", "answer", "line"), [
-    (three(), "It needs two fifths for itself", "\u20b9300\xa0Cr came in over three years, 120 went into buildings and machines."),
-    (three(spent=0), "It needs nothing for itself", "nothing went into buildings and machines."),
-    (three(spent=5), "It needs very little for itself", "15 went into"),
-    (three(spent=98), "It needs all of it for itself", "294 went into"),
+    (three(), "Buildings and machines take two fifths", "\u20b9300\xa0Cr came in over three years, 120 went into buildings and machines."),
+    (three(spent=0), "Buildings and machines take nothing", "nothing went into buildings and machines."),
+    (three(spent=5), "Buildings and machines take very little", "15 went into"),
+    (three(spent=98), "Buildings and machines take all of it", "294 went into"),
     (three(spent=150), "It spent more than came in", "450 went into"),
     (three(spent=250), "More goes out than in", "750 went into"),
     (three(came=-50), "More goes out than in", "Its business used up \u20b9150\xa0Cr over three years; \u20b9120\xa0Cr more went into buildings and machines."),
-    (three(spent=-10), "It needs nothing for itself", "it sold more buildings and machines than it bought."),
-    (three(interest=50), "It needs nine tenths for itself and its interest", "its interest was 150."),
+    (three(spent=-10), "Buildings and machines take nothing", "it sold more buildings and machines than it bought."),
+    (three(interest=50), "Buildings, machines and interest take nine tenths", "its interest was 150."),
     (three(interest=80), "Too little came in for its interest", "its interest was 240."),
-    ([year(MARCH[-1])], "It needs two fifths for itself", "\u20b9100\xa0Cr came in over the year, 40 went into buildings and machines."),
+    ([year(MARCH[-1])], "Buildings and machines take two fifths", "\u20b9100\xa0Cr came in over the year, 40 went into buildings and machines."),
     (three(spent=None), "\u20b9300\xa0Cr came in", "What went into buildings and machines: we do not have it."),
 ])
 def test_the_answer_and_its_opposites(rows, answer, line):

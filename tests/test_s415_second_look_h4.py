@@ -23,7 +23,7 @@ def test_the_distance_to_the_line_is_how_far_it_can_fall():
     """Anand Rathi: "14% above the line"; its close stood 16% above it, and a fall of 14% reaches it."""
     piece = cut("stock", "{const g=selling();put('room'", "$('#ruled .near1')") + "}"
     got = run(piece, [{"g_": {"gap": 13.6, "out": []}}, {"g_": {"gap": 0, "out": ["It left"]}}], "let out='';const selling=()=>g_,put=(k,t)=>{out=t},un=(v,d)=>v.toFixed(d)+'%';")
-    assert "<span>It can fall <b>14%</b> before it reaches the line. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
+    assert "<span>It can fall <b>14%</b> before it reaches its selling line. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
 
 
 # ── a handful of closes of an older share (row 2) ─────────────────────────────
@@ -119,7 +119,7 @@ def test_no_day_is_the_first_this_high_where_the_highest_close_is_older_than_the
     got = stock.price(NS(all=NS(day=day, index=p), rupees=pd.DataFrame(), highs={"AAA": ever}), "AAA", p)
     assert got["first"] == ("2012-03-01" if told else "2026-12-31")
     words = said(whole_life=False, day="2026-12-31", **{f"price__{k}": got[k] for k in ("close", "last", "from", "first", "top", "hi")})[0]
-    assert ("first" in words["h1a"] + words["s1"]) == told
+    assert ("first" in words["h1a"] + words["s1"] or "It stood at this price in March 2012 already." in words["h1a"]) == told
     f = share([quarter(ENDS[-1], 2.0)], px=got["px"], d0=got["from"], ath=[*got["top"], None], hi=got["hi"], first=got["first"])
     drawn = " ".join(page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)"))
     assert ("first this high" in drawn) == told and "1 Jan 2008" not in drawn
@@ -191,7 +191,7 @@ def test_free_shares_are_told_in_whole_shares(monkeypatch):
     """City Union Bank: "one share became 1.33". Three became four."""
     got = noted(monkeypatch, [[f"2026-0{i + 2}-10", "bonus", f, "ok"] for i, f in enumerate((.75, .666667, .4, .583333, .595238, .5))])
     assert [t.split(":")[1].split(".")[0].strip() for t in got] == ["three shares became four", "two shares became three", "two shares became five", "seven shares became twelve", "25 shares became 42", "one share became two"]
-    assert got[0] == "Free shares: three shares became four. Older prices count \u00d7 0.750."
+    assert got[0] == "Free shares (a bonus issue): three shares became four. Older prices count \u00d7 0.750."
 
 
 def test_a_split_and_free_shares_of_one_day_are_two_lines(monkeypatch):
@@ -200,7 +200,7 @@ def test_a_split_and_free_shares_of_one_day_are_two_lines(monkeypatch):
     two = c.of_one_day([{"symbol": "BOSCHLTD", "ex_date": "2026-12-23", "session": "2026-12-23", "terms": ["Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share", "Bonus 3:1"]}])
     assert two["BOSCHLTD", "2026-12-23"] == [("split", .2), ("bonus", .25)]
     row = [["2026-12-23", "split", .05, "ok"]]
-    assert noted(monkeypatch, row, same_day={("AAA", "2026-12-23"): [("split", .2), ("bonus", .25)]}) == ["A split: one share became five.<br>Free shares: one share became four. Together older prices count \u00d7 0.050."]
+    assert noted(monkeypatch, row, same_day={("AAA", "2026-12-23"): [("split", .2), ("bonus", .25)]}) == ["A split: one share became five.<br>Free shares (a bonus issue): one share became four. Together older prices count \u00d7 0.050."]
     assert noted(monkeypatch, row, same_day={("AAA", "2026-12-23"): [("split", .2), ("bonus", .5)]}) == noted(monkeypatch, row) == ["A split: one share became 20. Older prices count \u00d7 0.050."]
 
 
