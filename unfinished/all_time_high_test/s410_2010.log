@@ -3,3 +3,12 @@ nifty_500:2010-01 year 4 0.8 a year 26.40 replay 26.40 after tax 22.41 worst -34
 nifty_500:2010-01 year 8 0.8 a year 23.71 replay 23.71 after tax 19.90 worst -32.0 trades 845 9s
 nifty_500:2010-01 year 12 0.8 a year 24.99 replay 24.61 after tax 20.71 worst -31.9 trades 821 10s
 nifty_500:2010-01 year 16 0.8 a year 22.52 replay 22.07 after tax 18.55 worst -35.7 trades 859 9s
+nifty_500:2010-01 ever 0 0.8 a year 25.63 replay 25.63 after tax 21.72 worst -34.5 trades 729 11s
+nifty_500:2010-01 ever 4 0.8 a year 26.55 replay 26.55 after tax 22.65 worst -34.9 trades 712 10s
+nifty_500:2010-01 ever 8 0.8 a year 25.22 replay 25.22 after tax 21.42 worst -31.3 trades 733 11s
+nifty_500:2010-01 ever 12 0.8 a year 25.39 replay 25.09 after tax 21.41 worst -30.6 trades 722 10s
+nifty_500:2010-01 ever 16 0.8 a year 24.07 replay 23.66 after tax 20.09 worst -37.9 trades 750 10s
+nifty_500:2010-01 year 0 0.75 a year 23.85 replay 23.85 after tax 20.17 worst -34.3 trades 815 8s
+nifty_500:2010-01 year 0 0.85 a year 21.94 replay 21.94 after tax 18.38 worst -31.1 trades 955 8s
+nifty_500:2010-01 ever 0 0.75 a year 25.87 replay 25.87 after tax 22.08 worst -34.1 trades 712 11s
+nifty_500:2010-01 ever 0 0.85 a year 23.88 replay 23.88 after tax 20.21 worst -34.0 trades 826 10s

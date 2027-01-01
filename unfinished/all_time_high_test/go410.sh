@@ -1,0 +1,2 @@
+. /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/env.sh; cd /tmp/claude-0/s/023438141657/scratchpad/ath; export UMIYA_DATA_DIR=/tmp/claude-0/s/023438141657/scratchpad/ath/cache_s$1; mkdir -p $UMIYA_DATA_DIR
+exec nice -n 10 /tmp/claude-0/s/023438141657/scratchpad/venv/bin/python h_s410.py /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/old /tmp/claude-0/s/023438141657/scratchpad/p7bt_work/prices_today 0 /tmp/claude-0/s/023438141657/scratchpad/ath/s410_$1.pkl nifty_500:$2 > s410_$1.log 2>&1
