@@ -180,9 +180,11 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["band"] = f"<b>No price on {day(f.day)}.</b> Every price, change and line here is of {day(p['last'])} or before."
         w["asof"] = short_day(p["last"])
     w["intro"] = (field + was + worth + ordinary).strip()
-    # `ever`, as the Screener has it: None, the highest close ever is certain; "2008-01", our closes of it begin then; "day", our records do not agree on it
+    # `ever`, as the Screener has it: None, the highest close ever is certain; "2008-01", our closes of it begin then; "step", it rests on our own measure
+    # of an action after it; "day", our records do not agree on it
     ever, c = p.get("ever"), p["close"]
-    doubt = ever == "day"
+    doubt, step = ever == "day", ever == "step"
+    ever = None if step else ever
     top, name = (p["hi"], "one-year high") if doubt and p.get("hi") else (p["top"], "highest close")
     life = f.whole_life and not ever
     dn = (1 - c / top[0]) * 100
@@ -191,9 +193,10 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     per = {r[0]: r for r in f.d["per"] if r[2] is not None}
     old = not doubt and p["first"] != p["from"] and pd.Timestamp(p["first"]) < pd.Timestamp(p["last"]) - pd.Timedelta(days=31)
     below = pc(dn, 1 if dn < 1 or dn > 99 else 0)
-    begin = f"; our prices begin in {month(p['from'])}" if not life and not doubt else ""
+    begin = f"; our prices begin in {month(ever)}" if ever and not doubt else ""
     since_ = "" if doubt else " since it was listed" if life else f" since {month(ever)}" if ever else ""
-    unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else ""
+    unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else \
+        " That is by our own measure of a part split off, a rights issue or a large payout since." if step and not high else ""
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
@@ -202,7 +205,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
-        w["s1"] = (w["s1"].strip() + unsure).strip() if doubt else w["s1"]
+        w["s1"] = (w["s1"].strip() + unsure).strip() if unsure else w["s1"]
         up, without = f.pay["year"][1:3] if f.pay else (None, None)
         if up is not None and without is not None and up - without >= 2:
             w["s1"] = w["s1"].strip() + f" With {rup(f.pay['year'][0], 0 if float(f.pay['year'][0]).is_integer() else 2)} of dividends the year is about {sg(up, 1)}."

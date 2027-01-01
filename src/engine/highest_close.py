@@ -63,6 +63,29 @@ def certain(close: pd.Series, printed: pd.Series, high: float, day: pd.Timestamp
     return not any(d > day for d in unsure) and not (unsure and float(close[close.index < unsure[-1]].max()) >= NEAR * high)
 
 
+def with_known(found: pd.DataFrame, known: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
+    """`found` (counted's table) with the highs of `known`, counted once to one day (`to`) from rows this count does not read: NSE's before 2008 as printed,
+    BSE's before a share came to NSE, and the shares the long file leaves out. A share of both keeps the higher of the two; the known one is brought to
+    today's number of shares by its close of `to`. Where both have the same high, what the known one is certain of stands too: its closes reach back
+    further. A share of `known` alone keeps the day it was counted to."""
+    out = found.copy()
+    out["to"] = pd.NaT
+    for s, r in known.iterrows():
+        row = {"high": r["high"], "day": r["day"], "since": r["since"], "whole": bool(r["whole"]), "sure": bool(r["sure"]), "last": r["last"], "to": r["to"]}
+        if s in found.index:
+            p = close[s].dropna()[:r["to"]] if s in close.columns else pd.Series(dtype=float)
+            k = float(p.iloc[-1]) / r["last"] if len(p) and abs(p.iloc[-1] / r["last"] - 1) > AGREE else 1.0
+            high, sure = r["high"] * k, bool(r["sure"]) and simple(k)
+            if high <= found.at[s, "high"] * 1.001:
+                out.at[s, "whole"] |= bool(r["whole"])
+                if high >= found.at[s, "high"] * .999:
+                    out.at[s, "sure"] = bool(r["sure"]) and (sure or bool(found.at[s, "sure"]))
+                continue
+            row |= {"high": round(high, 2), "sure": sure, "last": found.at[s, "last"], "to": pd.NaT}
+        out.loc[s] = row
+    return out
+
+
 def counted(close: pd.DataFrame, printed: pd.DataFrame, missed: pd.DataFrame, listed: pd.Series, other: pd.Series, other_high: pd.Series, before=()) -> pd.DataFrame:
     """A row a share of `listed` that `close` has: high, day, since (its first close here), whole, sure, last (its newest close, for whoever reads the
     row after the next split). `before`: shares known to have stood higher before their first close here."""

@@ -136,7 +136,7 @@ def test_the_screener_carries_the_week_s_count_on(monkeypatch, tmp_path):
         nse = pd.DataFrame({"first": {s: DAYS[0] + pd.Timedelta(days=1) for s in close}})
     got = screener.highest({"total_market": Y}, close, Sh, DAY)
     assert (got["KEPT"]["ev"], got["KEPT"]["evw"], got["KEPT"]["ath"]) == (400, None, -25) and (got["ROSE"]["ev"], got["ROSE"]["evd"]) == (450, f"{DAYS[-2]:%Y-%m-%d}")
-    assert got["SPLIT"]["ev"] == pytest.approx(400, abs=.01) and got["YOUNG"]["evw"] == "2016-10" and got["UNSURE"]["ev"] is None and got["UNSURE"]["evw"] == "day"
+    assert got["SPLIT"]["ev"] == pytest.approx(400, abs=.01) and got["YOUNG"]["evw"] == "2016-10" and (got["UNSURE"]["ev"], got["UNSURE"]["evw"]) == (400, "step")
     assert got["NOTIN"]["ev"] is None                                                       # outside the file: the list of highs and our closes must agree, as before
     f.write_text("{}")
     assert screener.highest({"total_market": Y}, close, Sh, DAY)["KEPT"]["ev"] is None      # without the file nothing is said that the list does not bear out
