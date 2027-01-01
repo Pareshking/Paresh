@@ -837,7 +837,7 @@ function slices(){
     return{h:yy[1]+a+8,svg:s}}});
 }
 function ages(v,L){
-  const A=D.ages,y=s=>day(s,{y:1}),R=[['Prices, the list, the index',`Close of ${day(v.asOf,{wd:1,y:1})}${v.late?`, ${num(v.late)} trading day${v.late>1?'s':''} late`:''}`],['The shares of the list',`Bought or kept on ${y(L.changed.on)}`],['Company profits',`Quarter to ${y(A.quarter)}`],['Results dates',A.results_known?`As announced by ${y(A.results_known)}`:'Not known'],['Foreign money',D.foreign?`By trading day, to ${y(D.foreign.to)}`:'Not here just now'],['Live record',`Since ${y(L.start)}`],['The rules on past prices',D.rule.to?`From ${mY(D.rule.since)} to ${mY(D.rule.to)}, counted once a week`:'Not here just now'],['Past patterns','From 2000, 2010 or 2021, as each one says; counted once a week']];
+  const A=D.ages,y=s=>day(s,{y:1}),R=[['Prices, the list, the index',`Close of ${day(v.asOf,{wd:1,y:1})}${v.late?`, ${num(v.late)} trading day${v.late>1?'s':''} late`:''}`],['The shares of the list',`Bought or kept on ${y(L.changed.on)}`],['Company profits',A.quarter?`Quarter to ${y(A.quarter)}`:'Not here just now'],['Results dates',A.results_known?`As announced by ${y(A.results_known)}`:'Not known'],['Foreign money',D.foreign?`By trading day, to ${y(D.foreign.to)}`:'Not here just now'],['Live record',`Since ${y(L.start)}`],['The rules on past prices',D.rule.to?`From ${mY(D.rule.since)} to ${mY(D.rule.to)}, counted once a week`:'Not here just now'],['Past patterns','From 2000, 2010 or 2021, as each one says; counted once a week']];
   put('ageShort',`Prices of ${day(v.asOf)}${v.late?', late':''}. Profits to ${day(A.quarter)}.`);
   $('#age').innerHTML=`<tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody>`;
 }

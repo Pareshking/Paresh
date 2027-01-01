@@ -519,6 +519,8 @@ def test_the_screener_and_the_dashboard_stand_without_the_results(tmp_path):
              "{h:[{}],back:{},dear:{},no_results:1,of:1});const out=[T_.backHead,T_.backOne,T_.sure5];")
     head, one, sure = said(piece, [{"D": {"ages": {"quarter": None}}}], PUT)[0]
     assert head == "What these companies earned is not here yet." and "0 of" not in head + one and not sure
+    row = "const y=s=>s.slice(0,4),A=D.ages,out=" + cut("dashboard", "['Company profits',", ",['Results dates'") + "[1];"
+    assert said(row, [{"D": {"ages": {"quarter": q}}} for q in (None, "2026-09-30")]) == ["Not here just now", "Quarter to 2026"]
 
 
 # ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────
