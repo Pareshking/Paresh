@@ -70,17 +70,39 @@ def carried(until: pd.Timestamp, closes: pd.DataFrame, path: Path | None = None)
     held = highest(until, path)
     if held is None:
         return None
-    rows = {}
-    for s in closes.columns.intersection(held[1].index):
-        r, p = held[1].loc[s], closes[s].dropna()[:until]
-        top, on, known = float(r["high"]), r["day"], p[:r["to"]]
-        sure = r["sure"]
-        if len(known) and known.index[-1] > r["to"] - SOON and abs(known.iloc[-1] / r["last"] - 1) > APART:        # a split since: today's number of shares
-            k = float(known.iloc[-1]) / r["last"]
-            top, sure = top * k, sure and highest_close.simple(k)
-        later = p[p.index > r["to"]]
-        if len(later) and later.max() > top:
-            top, on = float(later.max()), later.idxmax()
-        rows[s] = (round(top, 2), on, "step" if on <= r["to"] and not sure else None if r["whole"] else f"{r['since']:%Y-%m}")
-    got = pd.DataFrame.from_dict(rows, orient="index", columns=["high", "day", "why"])
-    return got.assign(why=pd.Series([r[2] for r in rows.values()], index=got.index, dtype=object))         # None stays None, never NaN
+    parts = [held[1].iloc[:0].assign(why=None)]
+    for to, h in held[1].loc[closes.columns.intersection(held[1].index)].groupby("to"):
+        h, p = h.copy(), closes.loc[to - SOON:until, h.index]
+        k = p[:to].ffill().tail(1).T.iloc[:, 0].reindex(h.index) / h["last"] if len(p[:to]) else pd.Series(float("nan"), h.index)
+        split = (k - 1).abs() > APART                               # a split since it was counted: today's number of shares
+        h["high"] = h["high"].where(~split, h["high"] * k)
+        h["sure"] &= ~split | k.map(lambda v: v == v and highest_close.simple(v))
+        later = p[p.index > to].dropna(axis=1, how="all")
+        top = later.max().reindex(h.index)
+        new = top > h["high"]
+        h["day"] = h["day"].where(~new, later.idxmax().reindex(h.index)) if len(later.columns) else h["day"]
+        h["high"] = h["high"].where(~new, top).round(2)
+        h["why"] = pd.Series(["step" if not (s or n) else None if w else f"{d:%Y-%m}" for s, n, w, d in zip(h["sure"], new, h["whole"], h["since"])], h.index, dtype=object)
+        parts.append(h)
+    got = pd.concat(parts[1:] or parts)
+    return got.reindex(closes.columns.intersection(got.index))[["high", "day", "why"]]
+
+
+def with_highs(ranking: pd.DataFrame, closes: pd.DataFrame | None, path: Path | None = None) -> pd.DataFrame:
+    """A ranking, published or made here, with the one all-time high every page shows (S368). Only its columns ATH, % ATH, At ATH, ATH Date and ATH
+    Source change, and no rank, score or list reads them. `closes`: to the session it ranks. Source: "counted", or with why the high is not certain,
+    "counted:2008-01", "counted:step". A share the count has not, and every share without its file, keeps what the ranking holds: the list of highs and
+    the window of its own closes, which keep prices from before a part was split off (ITC: 490.03, not 480.47)."""
+    if closes is None or closes.empty or ranking.empty or "ATH" not in ranking.columns:
+        return ranking
+    got = carried(closes.index[-1], closes[closes.columns.intersection(ranking["Symbol"])], path)
+    if got is None or got.empty:
+        return ranking
+    got, out = got.reindex(ranking["Symbol"]).set_axis(ranking.index), ranking.copy(deep=False)
+    has = got["high"].notna()
+    below = (pd.to_numeric(out["CMP"], errors="coerce") / got["high"] - 1) * 100
+    for c, v in (("ATH", got["high"]), ("% ATH", below), ("At ATH", below >= -ATH_NEAR_PCT), ("ATH Date", got["day"].dt.strftime("%Y-%m-%d")),
+                 ("ATH Source", "counted" + got["why"].map(lambda w: f":{w}" if isinstance(w, str) else ""))):
+        if c in out.columns:
+            out[c] = v.where(has, out[c])
+    return out
