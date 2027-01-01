@@ -36,7 +36,7 @@ class Yardstick:
         if not self.joined(since):
             return {key: self.name}
         year = f" {JOIN.year}" if self.day >= JOIN + pd.DateOffset(months=11) else ""      # by then "31 December" may be another one
-        return {key: self.name, "joined": [f"{JOIN:%Y-%m-%d}", MARKET_NAME, f"To {JOIN.day} {JOIN:%B}{year} against the {MARKET_NAME}, since then against the {self.name}."]}
+        return {key: self.name, "joined": [f"{JOIN:%Y-%m-%d}", MARKET_NAME, f"To {JOIN.day}\u00a0{JOIN:%B}{year} against the {MARKET_NAME}, since then against the {self.name}."]}
 
 
 def of(name: str, closes: pd.DataFrame, day: pd.Timestamp) -> Yardstick:

@@ -23,7 +23,7 @@ END, NEW = T("2026-12-31"), pd.DatetimeIndex([d for d in pd.bdate_range("2027-01
 FIRST_WEEK, CHECK, MARCH = T("2027-01-06"), T("2027-01-28"), T("2027-03-16")
 DAILY = {"nifty_total_market": 1.005, "nifty_1000": .993, "nifty_microcap_250": 1.002}
 MOM = dict.fromkeys(bf.MOMENTUM, pd.Series([1.0, 1.0], index=pd.DatetimeIndex(["2026-01-01", "2027-12-31"])))       # the five momentum indices stand still
-LINE = "To 31 December against the Nifty Total Market, since then against the Nifty 1000."
+LINE = "To 31\u00a0December against the Nifty Total Market, since then against the Nifty 1000."
 
 
 @pytest.fixture(scope="module")
@@ -86,7 +86,7 @@ def test_the_other_two_lists_keep_their_index(nse):
 
 def test_a_year_later_the_line_names_the_year(nse):
     line = lambda day: yardstick.Yardstick(nse["nifty_1000"], "Nifty 1000", T(day), True).words(T("2026-11-02"))["joined"][2]  # noqa: E731
-    assert line("2027-10-29") == LINE and line("2027-12-31") == LINE.replace("31 December", "31 December 2026")
+    assert line("2027-10-29") == LINE and line("2027-12-31") == LINE.replace("December", "December 2026")
 
 
 # ── what the pages make of it ─────────────────────────────────────────────────
@@ -150,7 +150,7 @@ def test_a_list_wholly_in_cash_says_both(nse):
     y.emptied = {"day": "2027-01-20", "sold": 3}
     got = bf.emptied(y, yardstick.of("nifty_1000", nse[:CHECK], CHECK))["empty"]
     assert got["b"] == round((13313.80 / 12554.75 * .993 ** len(NEW[NEW <= CHECK]) - 1) * 100, 1) and got["joined"][2] == LINE
-    words = said("const out=INCASH(e).replace(/\\u00a0/g,' ');", [dict(e=got), dict(e=got | {"b": None})])
+    words = said("const out=INCASH(e);", [dict(e=got), dict(e=got | {"b": None})])
     assert words[0].endswith(f"; its index lost {abs(got['b'])}%. {LINE}") and "index" not in words[1]
 
 
@@ -216,7 +216,7 @@ def test_actions_says_which_index_since_the_change():
     days = [["2026-12-01", 0, 0, 0]] * 12 + [["2027-01-01", 7.0, -3.8, -3.2]]
     piece = (cut("actions", "const OWNIX=", "\n") + "const T_={},put=(k,t)=>{T_[k]=t};" + cut("actions", "function since(){", "/* ---------- 9.") + ";since();const out=T_.since2;")
     L = dict(last=None, since=dict(days=days, left=[0] * 9, came=[0] * 9))
-    both, one = (t.replace("\u00a0", " ") for t in said(piece, [dict(L=L | dict(ix="Nifty 1000", joined=JOINED)), dict(L=L | dict(ix="Nifty 1000"))]))
+    both, one = said(piece, [dict(L=L | dict(ix="Nifty 1000", joined=JOINED)), dict(L=L | dict(ix="Nifty 1000"))])
     assert both.endswith(f"the index 3.2%. A few weeks say nothing about the next. {LINE}")
     assert one.endswith("the Nifty 1000 3.2%. A few weeks say nothing about the next.")          # NSE's own index is not "the nearest there is"
 
