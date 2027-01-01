@@ -89,3 +89,53 @@ def test_a_younger_list_names_a_share_past_the_last_place():
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,buffer:90,shares:S});",
                  [dict(F={"rules": {"place": 90, "price": 20}}, S=[dict(s="A", hi=-4.0, st="sell", rule="place", pl=100), dict(s="B", hi=-3.0, st="hold", rule="place", pl=8)])], "const brief=s=>s,list3=and;")
     assert young == ["One is past a selling line of the rules from January 2027: A, 100th, below 90th place."]
+
+
+# ── Dashboard ─────────────────────────────────────────────────────────────────
+
+DASH = (pages.STATIC / "pages/dashboard/page.js").read_text(encoding="utf-8")
+
+
+def test_the_first_screen_names_the_deepest_fall_the_site_knows():
+    """37% stood there alone; the Backtest page opens with 66% (S415, both audits)."""
+    said_ = DASH[DASH.index("sure('sure1'"):DASH.index("put('next'", DASH.index("sure('sure1'"))]
+    assert "E9.pct" in said_ and said_.index("E9.pct,0)} at worst since") < said_.index("R.fell_pct,0)} since") and "We have no such test of this list" in said_
+    assert "lost:Math.round(DP*p/100)" in DASH          # the savings are counted with the same fall
+
+
+def test_a_month_of_one_day_is_called_a_day():
+    piece = cut("dashboard", "const [DAYS,MONTHDAYS]=", "\n") + "\nconst out=[DAYS,MONTHDAYS];"
+    step = "const dt=s=>new Date(s+'T00:00Z'),iso=d=>d.toISOString().slice(0,10),HOL=new Set(['2027-01-26']),trades=s=>{const w=dt(s).getUTCDay();return w>0&&w<6&&!HOL.has(s)},step=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};"
+    assert said(piece, [dict(D=dict(as_of="2027-01-01")), dict(D=dict(as_of="2027-01-29"))], step) == [[1, 20], [20, 20]]
+
+
+def test_another_tabs_ticks_are_not_wiped():
+    at = THEME.index("let mine=new Set(")
+    heard = THEME[at:THEME.index("\n", THEME.index("addEventListener('storage'", at))]
+    got = said("let hear;const KEPT={mine:'[\"ITC\"]'},store={get:k=>KEPT[k]??null},addEventListener=(t,f)=>hear=f;document.querySelectorAll=()=>[];" + heard + ";KEPT.mine='[\"ITC\",\"TCS\"]';hear({key:'mine'});mine.add('SIGMAADV');const out=[...mine];", [dict(x=0)], "")
+    assert got == [["ITC", "TCS", "SIGMAADV"]]
+
+
+# ── names ─────────────────────────────────────────────────────────────────────
+
+def test_the_smaller_companies_have_their_whole_names():
+    """The day's file of prices cuts a name after 25 letters; NSE's list of companies has it whole."""
+    from src.newlook.lib import names
+    small = pd.read_csv("data/indices/ind_nanocap_list.csv")
+    said_ = {s: names.full(s, n) for s, n in zip(small["Symbol"], small["Company Name"])}
+    assert said_["KOVAI"] == "Kovai Medical Center & Hospital"
+    assert not [n for n in said_.values() if n.endswith((" L", " IND", " ENG", " INS", " LT", " HO")) or "(I)" in n]
+    assert names.full("RELIANCE", "Reliance Industries Ltd.") == "Reliance Industries"
+
+
+def test_a_day_the_file_does_not_hold_yet_is_counted_by_the_files_own_rule():
+    from src.newlook.lib import share_past as sp
+    days = pd.bdate_range("2024-06-03", periods=640)
+    px = pd.DataFrame({f"S{i}": [100 + (i - 5) * k * .02 for k in range(640)] for i in range(11)}, index=days)
+    members = pd.DataFrame(True, index=days, columns=px.columns)
+    file = pd.DataFrame({"above_200": 50.0, "above_50": 50.0, "hl252_highs": 5.0, "hl252_lows": 5.0, "hl252_total": 11.0, "beat_share": 1.0}, index=days[:-2])
+    out = sp.to_day(file, px, members, days[-1])
+    assert list(out.index) == list(days) and out.iloc[:-2].equals(file)
+    assert out["hl252_highs"].iloc[-1] == 6 and out["hl252_lows"].iloc[-1] == 6          # the level share is at both
+    assert round(out["above_200"].iloc[-1], 1) == round(5 / 11 * 100, 1)
+    assert sp.to_day(out, px, members, days[-1]) is out                  # nothing missing: the file as it is

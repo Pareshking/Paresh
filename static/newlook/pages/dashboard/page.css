@@ -93,6 +93,8 @@
 .res small{display:block;font-size:var(--fx-145);font-weight:var(--w-text);color:var(--ink2)}
 .res .s{inline-size:40%;padding-inline-start:1.5rem}
 .res .under-row{display:none}
+/* two columns with little room: the strip under its row, as on the phone */
+@media (min-width:48em) and (max-width:84em){.res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .6rem}.res tbody tr:not(.under-row)>*{padding-block-end:.15rem}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:var(--fx-145);color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
 .res+.read{margin-block-start:.6rem}
@@ -282,7 +284,7 @@
 #p-strong .viz{margin-block-start:var(--s3)}
 .months{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;max-inline-size:34rem;margin-block:.2rem .6rem}
 .months i{aspect-ratio:1;border-radius:3px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--edge)}
-.months i.y{background:var(--yours);box-shadow:none}.months i.h{background:linear-gradient(90deg,var(--yours) 50%,var(--soft) 50%)}
+.months i.y{background:var(--yours);box-shadow:none}.months i.h{background:linear-gradient(90deg,var(--yours) var(--h,50%),var(--soft) var(--h,50%))}
 .beliefs,.cannot{margin-block-start:var(--s8)}
 .grid4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s7) clamp(2.5rem,7vw,7rem);margin-block-start:var(--s6)}
 .cannot{border-block:2px solid var(--ink);padding-block:var(--s6);display:grid;grid-template-columns:var(--split);gap:var(--s4) var(--cgap);align-items:start}

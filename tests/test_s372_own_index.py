@@ -132,7 +132,7 @@ def _actions(monkeypatch, closes, day, change):
     monkeypatch.setattr(systems, "all_of", lambda site: dict.fromkeys(systems.LISTS, y))
     monkeypatch.setattr(everybody, "indices", lambda d: NS(close=closes[:d]))
     monkeypatch.setattr(price_limits, "AtLimit", lambda *a: None)
-    monkeypatch.setattr(actions, "one_list", lambda y, index: {"state": "early", "since": actions.since({"day": change, "left": [["A"]], "came": [["B"]]}, px, index, day),
+    monkeypatch.setattr(actions, "one_list", lambda y, index, read: {"state": "early", "since": actions.since({"day": change, "left": [["A"]], "came": [["B"]]}, px, index, day),
                                                                **{k: [] for k in ("stay", "out", "come", "wait", "climbed", "fell", "able", "evenings")}, "last": None})
     monkeypatch.setattr(actions.bf, "live_start", lambda y: (T("2026-11-02"), 1.0))
     monkeypatch.setattr(actions.record, "trades", lambda *a: [])
@@ -225,7 +225,7 @@ def test_portfolio_says_which_index():
              + cut("portfolio", "${id==='small'?'That index is the nearest", "</p>") + "`;" + "const Y=()=>y;" + cut("portfolio", "const OWN=", "\n")
              + "const out=[IXY(y),ixw,line,OWN.n1000('2026-12'),OWN.n1000('2027-01')];")
     new, old = said(piece, [dict(y=dict(ON), id="n1000"), dict(y=dict(OLD), id="n1000")])
-    assert new == ["Its index", "its index", LINE + " NSE launched that index only on 12 November 2026.", "Nifty Total Market", "Nifty 1000"]
+    assert new == ["Its index", "its index", LINE + " NSE announced that index only on 12 November 2026; its daily file has it since 16 November.", "Nifty Total Market", "Nifty 1000"]
     late = said("const END='2027-01-06';const out=`" + cut("portfolio", "${y.b==null?` The ${y.index}", "</p>") + "`;", [dict(y=ON | dict(b=b)) for b in (None, 3.1)])
     assert late == [" The Nifty 1000\u2019s close of 6\u00a0January has not come.", ""]
-    assert old == ["Nifty Total Market", "the market", "NSE\u2019s own Nifty 1000 index was launched only on 12 November 2026.", "Nifty Total Market", "Nifty Total Market"]
+    assert old == ["Nifty Total Market", "the market", "NSE announced its own Nifty 1000 index only on 12 November 2026; its daily file has it since 16 November.", "Nifty Total Market", "Nifty Total Market"]

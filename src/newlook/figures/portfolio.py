@@ -241,7 +241,8 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
-            "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n}
+            "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
+            "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume))}
 
 
 def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
@@ -392,6 +393,7 @@ def make(site: Any) -> dict:
     now = tm.series.table.set_index("Symbol")["Weight %"]
     traded = {k: bf.traded_a_day(list(now.index), px, volume("total_market"), k) for k in (20, 60)}
     carry = {k: record.one_day(now, px, volume("total_market"), day, k) for k in (20, 60)}
+    out["whole"] = bf.whole_shares(pd.Series({h["s"]: h["c"] for h in held}, dtype=float))
     every = []
     for d, w in bf.periods(tm):
         c = record.one_day(w, px, volume("total_market"), d, 20)
