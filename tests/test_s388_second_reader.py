@@ -90,6 +90,14 @@ def test_a_year_that_is_not_over_is_not_counted_with_the_others():
     assert got == [[0, 2, 1, 1], [2027, 2, 1, 1], [2027, 2, 1, 2], [2027, 2, 2, 2]]     # early in a year the last whole one, unless this one fell deeper
 
 
+def test_a_year_of_two_months_is_no_year_won_or_lost():
+    from src.newlook.lib import market_figures
+    m = pd.period_range("2024-01", "2027-02", freq="M").astype(str)
+    got = market_figures.strong_lately(pd.DataFrame({"month": m, "top50": [2.0] * len(m), "nifty500": 1.0}))
+    assert (got["years"], got["years_ahead"], [y for y, _ in got["last_years"]], got["running"][0]) == (3, 3, [2025, 2026], 2027)
+    assert market_figures.strong_lately(pd.DataFrame({"month": m[:35], "top50": 2.0, "nifty500": 1.0}))["running"] is None      # eleven months count, as in 2010
+
+
 def test_a_year_that_falls_from_its_first_day_falls_from_the_close_before_it():
     from src.newlook.lib import index_past as ip
     s = pd.Series([90.0, 100, 95, 80, 84], index=pd.to_datetime(["2024-12-31", "2025-12-31", "2026-01-01", "2026-02-02", "2026-03-02"]))
@@ -208,6 +216,15 @@ def test_dates_that_did_not_arrive_are_not_none_announced(monkeypatch):
     assert dashboard.results_ahead(T("2027-01-04"), ["A"]) is None
     monkeypatch.setattr(results_calendar, "load", lambda *a: pd.DataFrame({"symbol": ["B"], "date": [T("2027-01-20")], "purpose": ["Financial Results"], "results": [1]}))
     assert dashboard.results_ahead(T("2027-01-04"), ["A"]) == []
+
+
+def test_a_page_without_the_counts_of_the_day_says_what_it_does_not_know():
+    """The Dashboard's part "strong or weak" when the file of averages and lows has not arrived: no fault, and no verdict from one figure."""
+    stubs = """const T={},put=(k,t)=>{T[k]=t},$=()=>({}),f1=(k,x)=>x,ico=()=>'',LATER='Not here yet: ';"""
+    dots = {"of": 750, "middle": -20, "usual_middle": -18, "lo": -30, "hi": -8, "as_far_on_pct_of_days": 40, "since": "2021-10"}
+    got = said(cut("dashboard", "function usual(v,on){", "/* ---------- sizes:") + ";usual({asOf:'2026-12-31'},null);const out=[T.usualHead,T.usualOne];",
+               [dict(D=dict(dots=dict(v=dots), above200=None, lows=None, fear=None, ways12=dict(middle_share_pct=None)))], stubs)
+    assert got == [["Only a part of this is known today.", "Not here yet: how many shares are at a one-year low."]]
 
 
 def test_an_index_a_day_late_has_no_change_to_the_day_of_its_parts():

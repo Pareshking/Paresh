@@ -529,14 +529,14 @@ function good(v){
 /* one day in how many */
 const oneDay=(n,of)=>{const x=of/Math.max(n,.5);return x<1.5?'most days':`about one day in ${num(x<12?Math.round(x):x<95?Math.round(x/5)*5:Math.round(x/50)*50)}`};
 function usual(v,on){
-  const M=D.dots.v,A=D.above200,W=D.lows,of=M.of;
+  const M=D.dots.v,A=D.above200||{},W=D.lows||{},of=M.of;
   /* share: how many days in 100 were as weak as this one or weaker; a third of the days on either side is not usual any more */
   const Q=[[`<span>Middle share of the ${of} below its <span style="white-space:nowrap">one-year</span> high</span>`,'mid_below',M.middle,M.usual_middle,M.lo,M.hi,1,'%',M.as_far_on_pct_of_days,M.since],
     ['Shares above their 200-day average','above200',A.now,A.usual,A.lo,A.hi,0,'%',A.as_low_on_pct_of_days,A.since],
     [`New one-year lows, of ${of} shares`,'lows',W.now,W.usual,W.lo,W.hi,1,'',W.days?100*W.as_many_or_more/W.days:null,W.since]].filter(q=>q[2]!=null&&q[3]!=null&&q[5]>q[4]);
   const weak=Q.filter(q=>q[8]<=33),strong=Q.filter(q=>q[8]>=67),rest=Q.filter(q=>q[8]>33&&q[8]<67),day1=on||'today';
   const Z=D.fear,low=Z&&Z.as_low_on_pct_of_days<=33,high=Z&&Z.as_low_on_pct_of_days>=67;
-  put('usualHead',(weak.length>=2?'Many shares are weak.':strong.length>=2?'Many shares are strong.':'Shares are about as strong as usual.')+(low?' The fear index is calm.':high?' The fear index is high.':''));
+  put('usualHead',(Q.length<2?'Only a part of this is known today.':weak.length>=2?'Many shares are weak.':strong.length>=2?'Many shares are strong.':'Shares are about as strong as usual.')+(low?' The fear index is calm.':high?' The fear index is high.':''));
   put('usualOne',W.now==null?`${LATER}how many shares are at a one-year low.`:`${on?`On ${on}`:'Today'} <b>${f1('lows',W.now)} of the ${of}</b> shares ${on?'were':'are'} at a one-year low, against ${W.usual} on a usual day: ${W.now>W.usual?`that many or more ${on?'came':'come'} on ${oneDay(W.as_many_or_more,W.days)}.`:'no more than usual.'}`);
   put('fear',Z?`The fear index is what traders pay to insure against swings. At ${Z.now.toFixed(1)} it expects the Nifty 50 to end the next month within about <b>${Math.round(Z.range_pct)}%</b> of ${on||'today'}, up or down.${Z.held_of_10==null?'':` When it was about this ${low?'low':high?'high':'level'}, that held about ${Z.held_of_10} times in 10.`}`:`${LATER}the fear index, what traders pay to insure against swings, and how far it expects the Nifty 50 to move in a month.`);
   put('usualNo',`This describes ${day1} and says nothing about what follows.${Z?' The fear index gave no warning before past falls.':''}`);
@@ -750,7 +750,7 @@ function longRun(v,k,L){
   if(!H50){put('strongOne',`${LATER}the monthly count of strong shares could not be read.`);['strongTwo','waits'].forEach(q=>put(q,''))}
   else{const l=H50.two_years_lead,far=x=>x<-5?'far behind':x<-1?'behind':x<=1?'level':x<=5?'ahead':'far ahead';
     put('strongOne',`In <b>${H50.years_ahead} of ${H50.years} years</b> since ${H50.since} the 50 strongest beat the Nifty 500; over the last two they were ${Math.abs(l)<.5?'level with it':`${Math.abs(l)<3?'only ':''}about ${Math.round(Math.abs(l))} point${Math.round(Math.abs(l))===1?'':'s'} ${l<0?'behind':'ahead'}`}.`);
-    put('strongTwo',`Both are before costs. Over the two years to ${MON[+H50.to.slice(5,7)-1]} they were ${and(H50.last_years.map(q=>`${far(q[1])} in ${q[0]}`))}.`);
+    put('strongTwo',`Both are before costs. ${H50.running?`The two years end in ${MON[+H50.to.slice(5,7)-1]} ${H50.to.slice(0,4)}: they were`:`Over the two years to ${MON[+H50.to.slice(5,7)-1]} they were`} ${and([...H50.last_years.map(q=>`${far(q[1])} in ${q[0]}`),...H50.running?[`${far(H50.running[1])} so far in ${H50.running[0]}`]:[]])}.`);
     const ruleWait=W1?`On past prices ${tm?'this list\u2019s rule':'the Total Market list\u2019s rule'} ${W1.to?'once trailed':'has trailed'} the ${MKT} for <b>${W1.months} months</b>${W1.to?`, to ${mY(W1.to)}`:', and still does'}.${W5.length>1?` Tried on the shares of the Nifty 500 since 2010, the same rule took ${W5.join(' and ')} months.`:''} Counted by weeks; the next one can be longer.`:'';
     /* the longest stretch below the best lead, and how far below it went at worst */
     let run=null,top=null;Z.forEach((r,i)=>{if(r[1]<0){run??={a:i,b:i,low:0};run.b=i;run.low=Math.min(run.low,r[1]);if(!top||run.b-run.a>top.b-top.a)top=run}else run=null});
