@@ -62,6 +62,8 @@ Made-up closes in a sandbox of its own, the night's writers run on them, the pag
 | Tue 5 Jan, 10:00, a day without closes | nine pages | "1 trading day late" where a count reads in figures, not words |
 | Thu 28 Jan, evening of the check, and Fri 29 Jan, 11:00 | all pages | "Under the rules from January usually about five would have changed" beside a change those rules had made; "The list rose 0.0%" |
 | Fri 29 Jan, evening of the trades; Sat 30 Jan | all pages, all three lists | "Three live months are finished and a fourth is running" on its last evening (Portfolio: four); a share 19.98% below its high counted among "20% or more down", with "can fall 0.0%" before it leaves; December missing in Market's table of who bought and sold, from 4 January until the exchange posts the Indian figure of the month; "Bought or kept at ${DAYEND}" on the smaller list, left by the mend of Saturday: `newlook_check` and a test now look for it on every page |
+| Mon 4 Jan with the index files of Friday | eight pages | Friday's level of the market stood as Monday's under two pictures on Portfolio; "carried on with the indices to 4 January" on Market |
+| Fri 26 Feb, a made-up fall of 37%, three shares left | all pages | Portfolio named another "nearest" share than Actions (the averages were nearer than the 20% line); "on about 1 day in 1"; 38 lines one on the other in the month's picture; "1 of 100 are" |
 
 The night (`newlook_night.py`): with the five practice ledgers of 1 January all ten pages and 3,213 shares are made; with the nine of 1 February all ten pages. Before the mend Portfolio was left out.
 
