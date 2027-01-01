@@ -1,0 +1,140 @@
+diff --git a/src/newlook/figures/screener.py b/src/newlook/figures/screener.py
+index a128b02f..e8de21e6 100644
+--- a/src/newlook/figures/screener.py
++++ b/src/newlook/figures/screener.py
+@@ -255,8 +255,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
+             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
+                 edge.setdefault(k, {})[s] = round(float(e), 4)
+         out[s] = b
+-    was = profits.year_before(end)
+-    grew = _a_year_before(q, was, main)
++    grew = {} if end is None else _a_year_before(q, profits.year_before(end), main)
+     if mix.why:
+         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
+     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+diff --git a/src/newlook/figures/stock.py b/src/newlook/figures/stock.py
+index 4b4baf6e..56d89c65 100644
+--- a/src/newlook/figures/stock.py
++++ b/src/newlook/figures/stock.py
+@@ -120,6 +120,9 @@ def ground(site: Any) -> Ground:
+     by = pd.Series({s: sector[s] for s in table.index if s in main})
+     middle = {k: shown(price_to_profit.middle(table.loc[g.index])) if len(g) >= 8 else None for k, g in by.groupby(by)}
+     pay, to = paid.payments(day, lambda s: e.shares.new_code.get(s, s))
++    if systems.without_nse():           # NSE's list of the last weeks alone is not a year
++        logger.warning("New look: the dividends of a year are not told on the stock page: NSE's monthly list is not here.")
++        pay = pay[:0]
+     closes = everybody.indices(day).close
+     broad = closes["nifty_500"].dropna() if "nifty_500" in closes else pd.Series(dtype=float)
+     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
+diff --git a/src/newlook/lib/shares.py b/src/newlook/lib/shares.py
+index 2d29d91b..1e743d89 100644
+--- a/src/newlook/lib/shares.py
++++ b/src/newlook/lib/shares.py
+@@ -150,8 +150,12 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
+     q = q[q["symbol"].isin(symbols)].copy()
+     q["core"] = profits.without_other_income(q)
+     q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
+-    was = profits.year_before(end)
+-    ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
++    if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
++        end = was = pd.NaT
++        ends = []
++    else:
++        was = profits.year_before(end)
++        ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
+     by = {s: g.drop_duplicates("quarter_end", keep="last").set_index("quarter_end") for s, g in q.groupby("symbol")}
+     times = price_to_profit.table(symbols, inputs)
+     apart = price_to_profit.growth_a_share(symbols, inputs)
+@@ -164,7 +168,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
+         growth = _grew(x1, x0)
+         b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
+              "rough": bool(growth is not None and x0 < SMALL_PROFIT), "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
+-             "profit_why": None if growth is not None else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago"}
++             "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago"}
+         # the profit as filed, where it tells the other way round
+         b["np1"] = b["np0"] = None
+         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
+@@ -172,10 +176,10 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
+         b |= _a_share(growth, n1, n0, e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end)
+         b |= _kept_of_sales(g, ends, s in finance)
+         v = [at("core", d) for d in ends]
+-        b["q8"] = None if any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
++        b["q8"] = None if not v or any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
+         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
+         four = [at("net_profit", d) for d in ends[-4:]]
+-        b["one_quarter"] = bool(None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
++        b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
+         out[s] = b
+     return out
+ 
+diff --git a/src/newlook/lib/systems.py b/src/newlook/lib/systems.py
+index 11b10037..3aab5485 100644
+--- a/src/newlook/lib/systems.py
++++ b/src/newlook/lib/systems.py
+@@ -32,7 +32,7 @@ def _has_rows(path: str | Path) -> bool:
+         return False
+ 
+ 
+-def _without_nse() -> bool:
++def without_nse() -> bool:
+     """Is one of the three files missing, or without a row, that the record's prices are made of (src/loaders/nse_prices.py, `load`)?"""
+     from pyarrow import parquet
+ 
+@@ -85,7 +85,7 @@ class System:
+             lack = ledger_path(self.system).name
+         for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
+             lack = lack or (None if here else path.name)
+-        if not lack and _without_nse():
++        if not lack and without_nse():
+             lack = "NSE's closes, or the splits and dividends beside them, for its worked-out months"
+         if lack:
+             logger.warning("New look: the shares and the record of the %s list are not told: %s not here.", self.system, lack)
+diff --git a/static/newlook/pages/dashboard/page.js b/static/newlook/pages/dashboard/page.js
+index 1c8206e7..95969233 100644
+--- a/static/newlook/pages/dashboard/page.js
++++ b/static/newlook/pages/dashboard/page.js
+@@ -438,6 +438,7 @@ function back(k,L){
+   const B=L.back,Q=L.dear,R=L.h,N=R.length,edge=R.filter(h=>h.dr==='edge'),none=R.filter(h=>h.pe==null),dark=R.filter(h=>h.pe!=null&&h.dr!=='edge'&&h.g==null)/* no growth to draw: a loss in both quarters, or one of the two not here */,P=R.filter(h=>h.pe!=null&&!dark.includes(h)),few=B.cost_less_than_middle_of_range,G=D.growers,lack=L.no_results/L.of;
+   $('#c-back').hidden=P.length<2;
+   const seen=R.filter(h=>h.xq!=null&&h.xa!=null).length;
++  if(!D.ages.quarter){/* the file of results is not here */put('backHead','What these companies earned is not here yet.');put('backOne',`${LATER}the companies\u2019 results. The rule looks at none of them.`);['backDear','backNot'].forEach(i=>put(i,''));sure('sure5','');return}
+   put('backHead',`${seen<N?seen&&B.earned_more_of_20===seen?`${seen===1?'The one':`All ${num(seen)}`} whose results we have`:`${B.earned_more_of_20} of the ${seen} whose results we have`:`${B.earned_more_of_20} of ${N}`} earned more last quarter than a year ago.${B.cost_over_100_times?` ${cap(num(B.cost_over_100_times))} cost${B.cost_over_100_times===1?'s':''} over 100 times profit.`:''}`);
+   put('backOne',B.middle_growth_of_list_pct==null?'The rule looks at none of this.':`Without other income (interest, investments, one-off gains) the middle one earned <b>${un(B.middle_growth_of_list_pct,0)} ${B.middle_growth_of_list_pct<0?'less':'more'}</b>, against ${(B.middle_growth_of_range_pct<0?'\u2212':'')+un(B.middle_growth_of_range_pct,0)} among the ${L.from} it is chosen from. The rule looks at none of this.`);
+   put('backDear',Q.list_middle==null||Q.range_middle==null?'':`${Q.list_middle>Q.range_middle?'You pay for it: the':'The'} middle share of the list costs <b>${Q.list_middle} times</b> its yearly profit without other income, against ${Q.range_middle} for the middle one of the ${L.from}; a loss counts as the dearest. ${few?`Only ${num(few)} of the ${N} cost${few===1?'s':''}`:'None of them costs'} less than that.${G&&Q.list_middle>Q.range_middle?` Fast growth explains ${G.fastest_fifth>G.rest?'only part of it':'none of it'}: of the 750${k==='smaller_companies'?' larger companies':''} with a profit a year ago, the fastest-growing fifth cost ${G.fastest_fifth} times, the others ${G.rest}.`:''}${Q.list_middle>Q.range_middle?' A high price leaves more room to fall if profits slip.':''}`);
+diff --git a/tests/test_s408_missing_files_a.py b/tests/test_s408_missing_files_a.py
+index 0963e834..74573364 100644
+--- a/tests/test_s408_missing_files_a.py
++++ b/tests/test_s408_missing_files_a.py
+@@ -380,7 +380,7 @@ def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31",
+     monkeypatch.setattr(track_record, "load_ledger", lambda *a, **k: {"months": months})
+     monkeypatch.setattr(engine, "membership_for", lambda s: members)
+     if nse:
+-        monkeypatch.setattr(systems, "_without_nse", lambda: False)
++        monkeypatch.setattr(systems, "without_nse", lambda: False)
+     return systems.System(engine.SYSTEM_750 if system == "750" else engine.SYSTEM_1000, pd.DataFrame(), pd.DataFrame({"A": 1.0}, index=pd.bdate_range("2026-10-01", as_of)), None, None)
+ 
+ 
+@@ -504,6 +504,23 @@ def test_a_list_without_nses_closes_or_the_splits_beside_them_is_not_read(monkey
+     assert "closes" in asked()
+ 
+ 
++# ── screener_quarters.csv: the results of the companies ───────────────────────────────────────────
++
++def test_the_screener_and_the_dashboard_stand_without_the_results(tmp_path):
++    """Without reference/screener_quarters.csv the Screener stopped (no quarter to count to) and the Dashboard drew nothing below its prices. "No result yet"
++    would be told of companies that have reported."""
++    from src.newlook.lib import profits, shares
++    q = profits.read(tmp_path)
++    assert not len(q) and profits.quarter_of(q, DAY) is None
++    x = price_to_profit.Inputs(day=DAY, quarters=q, price=pd.Series({"AAA": 100.0}), shares_now=pd.Series(dtype=float), sector=pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
++    got = shares.earned(["AAA"], q, None, x, set())["AAA"]
++    assert got["profit"] is None and got["profit_why"] == "not here yet" and got["q8"] is None and got["one_quarter"] is False
++    piece = ("const LATER='Not here yet: ',$=()=>({}),sure=put;" + cut("dashboard", "function back(k,L){", "  put('backHead',`") + "}\nback('total_market',"
++             "{h:[{}],back:{},dear:{},no_results:1,of:1});const out=[T_.backHead,T_.backOne,T_.sure5];")
++    head, one, sure = said(piece, [{"D": {"ages": {"quarter": None}}}], PUT)[0]
++    assert head == "What these companies earned is not here yet." and "0 of" not in head + one and not sure
++
++
+ # ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────
+ 
+ def test_the_closes_of_the_indices_our_lists_stand_beside_come_from_their_own_files(monkeypatch, log):

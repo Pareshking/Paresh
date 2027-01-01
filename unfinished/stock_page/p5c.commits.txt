@@ -1,3 +1,4 @@
+3acc245e This row is S409
 c745d95a Sectors stands when the list cannot be made
 2e5e3d35 S408: Indices says that the records since the market's top are not here
 917aa4b2 S408: an opened row of Sectors says the exchange keeps no index only when its list of indices is here
@@ -9,4 +10,3 @@ d4656f97 S408: Indices tells no fall since 2000 without the closes since 1999, a
 86dd3cbf S408: the Guide and Data count nothing of trades worked out without NSE's closes or the lists of members
 2b7e46db S408: the Guide tells no live record without its kept months, and no number of listed shares without the exchange's list
 3a67a514 S408: no count of former companies, faults or sales without the exchange's own files of prices
-21134a49 S408: Market tells no first day of results from an old calendar
