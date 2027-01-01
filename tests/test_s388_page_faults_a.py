@@ -88,3 +88,18 @@ def test_a_month_is_not_a_year_in_the_guide(months, running, years, to):
     of = {2021: 5.0, 2022: 50.0, 2023: 40.0, 2024: 55.0, 2025: 52.0, 2026: 58.0} | {last: float(running)}
     got = guide.by_year([{"months": months, "years": of}] * 3)
     assert got == {"years": years, "from": 2022, "to": to}
+
+
+# ── gold on the first evening of a year ───────────────────────────────────────
+
+def test_gold_a_day_late_is_not_a_payment_short():
+    from src.newlook.lib.beside_shares import by_first_year
+    days = pd.bdate_range("2024-01-01", "2027-01-01")
+    index, gold = (pd.Series(np.linspace(100, z, len(days)), index=days) for z in (130, 160))
+    here, late = (by_first_year({"index": index, "gold": g}, days[-1]) for g in (gold, gold[:-1]))
+    assert [r[:2] for r in late] == [r[:2] for r in here] == [[2024, 4], [2025, 3], [2026, 2], [2027, 1]]
+    # four payments at the closes of 1 January 2024, 2025 and 2026 and, for 2027, at the last close there is
+    paid = [gold[d] for d in ("2024-01-01", "2025-01-01", "2026-01-01", "2026-12-31")]
+    assert late[0][3] == pytest.approx(sum(gold["2026-12-31"] / p for p in paid), abs=.051) and late[-1][2:] == [1, 1]
+    assert all(abs(a[3] - b[3]) <= .1 for a, b in zip(here, late))
+    assert by_first_year({"index": index, "gold": gold}, T("2026-12-31"))[0][1] == 3
