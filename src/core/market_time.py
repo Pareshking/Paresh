@@ -212,7 +212,10 @@ def session_is_complete(day: date, *, now: datetime | None = None) -> bool:
 #
 # 15:30 close + 7 hours. Deliberately generous: a late bar costs one stale
 # session, an early fetch costs a wrong price on every page that quotes it.
-DOWNLOAD_SETTLES = time(22, 30)
+# ONE TIME, 1 Jan 2027 (owner, 17:16 and 17:22 IST: "Manually run price update ... Can we have one time exception?"). Only on the
+# branch claude/a-price-once, never merged: main keeps 22:30. At 17:22 IST Screener's close equalled NSE's official close
+# (sec_bhavdata_full_01012027.csv) for 25 of 25 shares drawn at random, and no split or bonus takes effect that day.
+DOWNLOAD_SETTLES = time(17, 0)
 
 
 def session_is_downloadable(day: date, *, now: datetime | None = None) -> bool:
