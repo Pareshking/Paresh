@@ -244,6 +244,27 @@ part('c-one',()=>{const R=[...K].sort((a,b)=>SX(b).big[1]-SX(a).big[1]),gp=k=>SX
    R.forEach((k,i)=>{const b=SX(k).big,m=t0+i*Rw+Rw/2,a=x(b[2]),z=x(b[3]??b[2]),c=x(b[4]);v+=named(g,m-3,SEC[k],k===EX1?'v':'n',nw-g-2)+T(g,m+13,amp(cs(b[0]))+' '+b[1]+'%')+box(Math.min(x(0),a),m-6,Math.abs(a-x(0)),12,SF)+VL(c,m-12,m+12,'stroke:var(--ink);stroke-width:2')+`<rect x="${(z-5).toFixed(1)}" y="${m-5}" width="10" height="10" rx="2" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/>`;pts.push([(x(0)+a)/2,m])});
    return{h:t0+R.length*Rw+4,svg:v+'<g class="cur"></g>',pts,cur:i=>around(phone.matches?6:-6,t0+i*Rw+1,phone.matches?w-12:w+12,Rw-2)}}})});
 
+/* ---------- the search for a name: the Screener's own, word for word (tests/test_s415_pages.py): former names and codes, and the words people use ---------- */
+const plainN=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''),wordsN=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[.'\u2019]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const bareN=t=>{let w=wordsN(t).replace(/^the /,'');for(let q;(q=w.replace(/ (private limited|pvt ltd|limited|ltd|lim|limi|limit|limite)$/,''))!==w;)w=q;return w};
+/* rows: [code, name] of every share, the larger company first, those without a place last. X: {nick, full, on, oc} from names.py */
+function hunter(rows,X){
+  const all=rows.map(([k,n])=>({k,c:plainN(k),n:bareN(n),p:plainN(bareN(n))})),at=new Map(all.map((a,i)=>[a.k,i])),also=[...X.nick,...X.full].filter(a=>at.has(a[1])).map(([n,k])=>({k,n:bareN(n),p:plainN(bareN(n))})),
+    past=[...X.on.map(([n,k,d])=>({k,o:n,d,n:bareN(n),p:plainN(bareN(n)),t:'name'})),...X.oc.map(([c,k,d])=>({k,o:c,d,n:'',p:plainN(c),t:'code'}))].filter(a=>at.has(a.k)),noIndia=w=>w.replace(/ (india|of india)$/,'');
+  return raw=>{
+    const w=bareN(raw),q=plainN(w),O=[],S=new Set(),add=(k,was)=>{if(!S.has(k)){S.add(k);O.push({k,was})}},big=(a,b)=>at.get(a.k)-at.get(b.k);if(!q)return O;
+    const pass=(w,q)=>{
+      all.forEach(a=>a.c===q&&add(a.k));[...all,...also].filter(a=>a.p===q).sort(big).forEach(a=>add(a.k));past.filter(a=>a.p===q).forEach(a=>add(a.k,a));
+      const st=[...all.filter(a=>a.c.startsWith(q)||a.n.startsWith(w)||q.length>2&&a.p.startsWith(q)),...also.filter(a=>a.n.startsWith(w)||q.length>2&&a.p.startsWith(q))].sort(big);
+      /* a whole word before a part of one: "Vedanta" before "Vedantaland", "ITC" before "ITCONS" */
+      st.filter(a=>(a.n+' ').startsWith(w+' ')).forEach(a=>add(a.k));st.forEach(a=>add(a.k));
+      if(q.length>1)past.filter(a=>a.n?a.n.startsWith(w):q.length>3&&a.p.startsWith(q)).forEach(a=>add(a.k,a));
+      if(q.length>1){const l=[...all,...also].filter(a=>a.n.includes(' '+w)).sort(big);l.forEach(a=>add(a.k));
+        const ws=w.split(' ');if(ws.length>1)[...all,...also].filter(a=>ws.every(x=>(' '+a.n).includes(' '+x))).sort(big).forEach(a=>add(a.k))}
+    };
+    pass(w,q);const v=noIndia(w);if(!O.length&&v!==w)pass(v,plainN(v));return O}
+}
+
 /* ---------- my share, or its sector: a dot for every company. Its name sets its sector and its change over the year (the vote of 31 December); the slider lets go of the name.
     The reader's own sector: touched here (its name, its number or one of its dots) or chosen at the map; the slider keeps to it ---------- */
 part('c-share',()=>{let mv=-15,own=null,mine=null;/* every share of the list now or a year ago: its sector, its place in it, its change */const who=new Map();Object.keys(G.sector).forEach(k=>{G.sector[k].sy.forEach(x=>who.set(x,{k,v:SH[x]?.[7]}));G.sector[k].yr.forEach((v,i)=>who.set(v[1],{k,v:v[0],i}))});
@@ -264,8 +285,8 @@ part('c-share',()=>{let mv=-15,own=null,mine=null;/* every share of the list now
   if(R.includes(k)){own=k;o.rest=w.i==null?sum(k):tp(P.findIndex(p=>R[p[0]]===k&&p[1]===w.i))}else o.rest=sum(own||R[0]);
   say(w.v==null?`Less than a year on the exchange: no change over twelve months. Its sector: ${low(SEC[k])}.`:!R.includes(k)?`${pcs(w.v)} over the year. Its sector, ${low(SEC[k])}, has fewer than ten companies and is not drawn.`:`${pcs(w.v)} over the year. The middle ${adj(k)} company ${pcs(o12[1])}, the middle one of all 750 ${pcs(ALL.mid[12])}.`);again()};
  /* a company whose code changed in the year stands in the list twice: one row for it, and the figure of its dot */
- let twin=null,look1=null;/* made at the first letter typed */const names1=()=>{twin=new Map();[...who.keys()].sort((a,b)=>(who.get(a).i!=null)-(who.get(b).i!=null)).forEach(x=>twin.set(co(x),x));look1=finder([...who.keys()].map(x=>[x,co(x)]).sort((a,b)=>a[1].localeCompare(b[1])),(c,n)=>`<b>${amp(n)}</b> <small>${amp(c)}</small>`)};
- seek($('#own'),{find:(q,raw)=>{look1||names1();const got=new Set();return look1(q,raw).map(r=>({...r,k:twin.get(co(r.k))})).filter(r=>!got.has(r.k)&&got.add(r.k))},pick:r=>take1(r.k),none:()=>'No share of this name in the 750, now or a year ago.'});inp.addEventListener('input',()=>{if(!inp.value.trim())letGo()});
+ let twin=null,look1=null;/* made at the first letter typed */const names1=()=>{twin=new Map();[...who.keys()].sort((a,b)=>(who.get(a).i!=null)-(who.get(b).i!=null)).forEach(x=>twin.set(co(x),x));look1=hunter(Object.keys(NM).filter(x=>who.has(x)).map(x=>[x,co(x)]),HELD.find||{nick:[],full:[],on:[],oc:[]})};
+ seek($('#own'),{find:(q,raw)=>{look1||names1();const got=new Set();return look1(raw).map(h=>({k:twin.get(co(h.k)),html:`<b>${amp(co(h.k))}</b> <small>${h.was?'was '+amp(h.was.o):amp(h.k)}</small>`})).filter(r=>!got.has(r.k)&&got.add(r.k))},pick:r=>take1(r.k),none:()=>'No share of this name in the 750, now or a year ago.'});inp.addEventListener('input',()=>{if(!inp.value.trim())letGo()});
  $('#mr').addEventListener('input',e=>{letGo();mv=+e.target.value;$('#mv').textContent=mvw();e.target.setAttribute('aria-valuetext',mvw());o.rest=sum(own||R[0]);f._paint();s.dispatchEvent(new Event('blur'))})});
 
 /* ---------- do profits explain it ---------- */

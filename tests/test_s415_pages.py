@@ -49,3 +49,21 @@ def test_the_spoken_line_counts_the_shares_after_they_are_added():
     """"0 added" was read aloud while the page said "Three shares added." """
     js = script("watchlist")
     assert "()=>cap(plural(n,'share'))+' added')" in js and "n+' added'" not in js
+
+
+# ── Sectors ───────────────────────────────────────────────────────────────────
+
+def test_the_search_of_sectors_knows_former_names_as_the_screener_does(monkeypatch):
+    """Typing "zomato": "No share of this name in the 750", though it is Eternal, 7th of them."""
+    from src.newlook.figures import sectors
+    from src.newlook.lib import listed
+    hunters = [cut(p, "const plainN=", "\n\n/* ----------") for p in ("screener", "sectors")]
+    assert hunters[0].strip() == hunters[1].strip()                         # one search, word for word
+    monkeypatch.setattr(listed.Listed, "table", lambda self, gone: {"nick": [["SBI", "SBIN"]], "full": [], "on": [["Zomato", "ETERNAL"], ["Agro Tech", "SUNDROP"]],
+                                                                    "oc": {"ZOMATO": "ETERNAL", "OLD": "NOTHERE"}, "two": [listed.TWO[0]], "nc": {"AAA": "BBB"}})
+    got = sectors.also_known({"ETERNAL": "Eternal Limited", "SBIN": "State Bank of India", "TMPV": "x", "TMCV": "y", "AAA": "z"}, T("2027-01-01"))
+    assert got == {"nick": [["SBI", "SBIN"]], "full": [], "on": [["Zomato", "ETERNAL"], ["Tata Motors", "TMPV"], ["Tata Motors", "TMCV"]],
+                   "oc": [["ZOMATO", "ETERNAL"], ["TATAMOTORS", "TMPV"], ["TATAMOTORS", "TMCV"], ["BBB", "AAA"]]}
+    find = hunters[1] + "const out=hunter([['ETERNAL','Eternal'],['SBIN','State Bank of India']],X)(typed).map(h=>[h.k,h.was?.o??null]);"
+    assert said(find, [{"X": got, "typed": w} for w in ("zomato", "SBI", "eternal", "nothing")]) == [[["ETERNAL", "Zomato"]], [["SBIN", None]], [["ETERNAL", None]], []]
+    assert "look1=hunter(" in script("sectors")
