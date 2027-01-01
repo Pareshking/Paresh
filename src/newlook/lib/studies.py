@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.newlook.lib.book_figures import number
+from src.newlook.lib.share_past import by_chance
 
 YEAR = 252
 FIRST = "2010-01-01"
@@ -98,9 +99,9 @@ def jumpy(prices: pd.DataFrame, members: pd.DataFrame) -> dict:
     return {**out, "above_pct": number(now.quantile(.8) * 100)}
 
 
-def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, sizes=(1, 5, 10, 20, 50), draws: int = 2000) -> dict:
+def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, sizes=(1, 5, 10, 20, 50), draws: int = 50_000) -> dict:
     """Random members bought with equal money at the start of each year since 2010 and held for a year: how often they trailed the
-    index by 10 points or more. The draws are always the same ones."""
+    index by 10 points or more. The draws are always the same ones, and so many that ten other sets of them say the same whole numbers."""
     rng, kept, own = np.random.default_rng(7), _kept(prices).to_numpy(float), on_days(index, prices.index).to_numpy(float)
     out: dict[int, list[float]] = {k: [] for k in sizes}
     for y in range(2010, prices.index[-1].year + 1):
@@ -110,8 +111,7 @@ def how_many(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, size
         r = (kept[i + YEAR] / prices.to_numpy(float)[i] - 1)[members.to_numpy(bool)[i]]
         r, level = r[~np.isnan(r)], own[i + YEAR] / own[i] - 1
         for k in sizes:
-            pick = r[np.argsort(rng.random((draws, len(r))), axis=1)[:, :k]].mean(axis=1)
-            out[k].append(float((pick <= level - .10).mean() * 100))
+            out[k].append(float((by_chance(r, k, draws, rng) <= level - .10).mean() * 100))
     return {str(k): number(np.mean(v), 0) for k, v in out.items()} | {"years": len(out[sizes[0]])}
 
 

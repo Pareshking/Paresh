@@ -348,17 +348,20 @@ def records(close: pd.DataFrame, names: dict, keys: list[str], base: pd.Timestam
     return out
 
 
-def blind(prices: pd.DataFrame, members: dict[int, tuple[pd.Timestamp, pd.Timestamp, list[str]]], index: pd.Series, shares: int = 20, lists: int = 2000) -> dict[str, dict]:
+LISTS = 200_000         # drawn by chance for each year: ten other draws of as many say the same whole number (2,000 said 48 to 51 of 2026)
+
+
+def blind(prices: pd.DataFrame, members: dict[int, tuple[pd.Timestamp, pd.Timestamp, list[str]]], index: pd.Series, shares: int = 20, lists: int = LISTS) -> dict[str, dict]:
     """For each year: of 100 lists of `shares` members drawn by chance, equal money, held for the year, how many beat the index. The draw of a year
-    is always the same. A company that is gone keeps its last price."""
-    from src.newlook.lib.share_past import moved
+    is always the same: where the true share lies within a tenth of a half (75.5 in 2010), no number of draws says which whole number it is, and the
+    page keeps to one of the two. A company that is gone keeps its last price."""
+    from src.newlook.lib.share_past import by_chance, moved
     out = {}
     for y, (a, b, who) in members.items():
         r = moved(prices, who, a, b).to_numpy()
         i = change(index.dropna(), index.dropna()[:a].index[-1], index.dropna()[:b].index[-1]) if len(index.dropna()[:a]) else None
         if len(r) < 5 * shares or i is None:
             continue
-        rng = np.random.default_rng(y)
-        s = np.array([rng.choice(r, shares, replace=False).mean() for _ in range(lists)])
+        s = by_chance(r, shares, lists, np.random.default_rng(y))
         out[str(y)] = {"lists_ahead_of_100": int(round((s > i).mean() * 100)), "market": number(i), "middle_list": number(float(np.median(s)))}
     return out

@@ -284,7 +284,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 
     # the shares inside the lists
-    out.update(mid={}, hab=None, left=None, cost=None, blind={})
+    out.update(mid={}, hab=None, left=None, cost=None, blind={}, lists=ic.LISTS)
     if tm is None:
         return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out}
     own = former_members.with_former_members(tm.deep, histories[MARKET])
