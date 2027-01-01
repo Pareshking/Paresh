@@ -12,7 +12,7 @@ Read: the exchange's list of all filings (seven requests), then one file for eac
 own where not; of two versions the later. The companies are those of data/reference/screener_companies.csv, the 750 first. One request at a time,
 PAUSE seconds apart, the end at the third refusal in a row.
 Columns: symbol, quarter, group (True: the group's figures), sent, file, line (the element's name), start, end (a balance has no start), part (the
-member of a breakdown, empty for a total), value (as filed: rupees, text up to 4,000 letters).
+member of a breakdown, empty for a total), value (as filed: rupees, text up to 4,000 letters), as_of (the day of the read).
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 PAGE, PATH = "/companies-listing/corporate-filings-financial-results", "/api/integrated-filing-results"
 KIND, SIZE, PAUSE, TEXT = "Integrated Filing- Financials", 5000, 1.5, 4000
-COLUMNS = ["symbol", "quarter", "group", "sent", "file", "line", "start", "end", "part", "value"]
+COLUMNS = ["symbol", "quarter", "group", "sent", "file", "line", "start", "end", "part", "value", "as_of"]
 
 
 def companies() -> list[str]:
@@ -141,7 +141,8 @@ def join(caches: list[Path], out: Path) -> int:
         print("nothing to keep")
         return 1
     schema = pa.schema([(c, pa.bool_() if c == "group" else pa.string()) for c in COLUMNS])
-    seen, rows, who, count = set(), [], set(), 0
+    from src.core.market_time import ist_today
+    seen, rows, who, count, today = set(), [], set(), 0, f"{ist_today():%Y-%m-%d}"          # the day of the read: what R2 files it under
     with pq.ParquetWriter(out, schema, compression="zstd", compression_level=12) as w:
         for i, p in enumerate(files):
             if p.name not in seen:
@@ -149,7 +150,7 @@ def join(caches: list[Path], out: Path) -> int:
                 d = json.loads(gzip.decompress(p.read_bytes()))
                 who.add(d["symbol"])
                 count += len(d["lines"])
-                rows += [(d["symbol"], d["quarter"], d["group"], d["sent"], d["file"], *x) for x in d["lines"]]
+                rows += [(d["symbol"], d["quarter"], d["group"], d["sent"], d["file"], *x, today) for x in d["lines"]]
             if rows and (len(rows) > 300_000 or i == len(files) - 1):
                 w.write_table(pa.Table.from_arrays([pa.array(c, t.type) for c, t in zip(zip(*rows), schema)], schema=schema))
                 rows = []

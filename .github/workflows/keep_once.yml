@@ -1,0 +1,60 @@
+name: A file one run brought, put on R2 by another (S397, S398)
+
+# A one-time read keeps its file as an artifact before it goes to R2. Where that last step failed (1 January 2027: the files had no `as_of`, which the
+# publisher files them under), this run takes the artifact and does the step alone, so that the exchange is not asked again. The line in
+# .github/keep_once.start says which: run, artifact, file, as_of, dataset, source. No commit, no price, no live site. To be taken out with the first
+# merge.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths: ['.github/keep_once.start']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: keep-once
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: .
+      GH_TOKEN: ${{ github.token }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: The artifact, with the day it is filed under, to R2
+        run: |
+          read -r run artifact file as_of dataset source < .github/keep_once.start
+          gh run download "$run" --name "$artifact" --dir kept
+          python - "kept/$file" "$file" "$as_of" <<'PY'
+          import sys
+          import pyarrow as pa
+          import pyarrow.parquet as pq
+          old, new, as_of = sys.argv[1:]
+          f = pq.ParquetFile(old)
+          names = f.schema_arrow.names
+          w = None
+          for batch in f.iter_batches(batch_size=200_000):
+              t = pa.Table.from_batches([batch]).replace_schema_metadata(None)
+              if "as_of" not in names:
+                  t = t.append_column("as_of", pa.array([as_of] * len(t), pa.string()))
+              w = w or pq.ParquetWriter(new, t.schema, compression="zstd", compression_level=12)
+              w.write_table(t)
+          w.close()
+          print(f"{f.metadata.num_rows:,} rows, as of {as_of}")
+          PY
+          python scripts/r2_publish.py --path "$file" --dataset "$dataset" --source "$source" --key-root "archive/$dataset" --pipeline-version "${dataset##*/}_v1"
