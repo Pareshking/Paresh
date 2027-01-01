@@ -9,7 +9,12 @@ The owner, 28 Nov 2026, on the redesigns so far: "lots of information and sectio
 "I am talking about silent drops by you". A redesign removes nothing silently. Approving a preview approves what it shows, not what
 was taken out.
 
+**Pages of the new look (from 28 Dec 2026):** the eight steps and the six checks of `docs/PAGE_MOVES.md`, in order, none left out to save time (user, 30 Dec: "let's always stick to process"); `tests/test_page_moves.py` holds the lock.
+
 Do every step, in order. Write down each step's result; the owner reads the list.
+
+**For the new look (S350, S353), the process is [docs/PAGE_MOVES.md](../../../docs/PAGE_MOVES.md): eight steps, the same for every page, each finished before the next
+starts (user, 29 Dec 2026). This skill is its step 1 (section 1 below) and its step 8 (sections 2 to 7).** A small change to a page uses this skill alone.
 
 ## 1. Inventory first
 

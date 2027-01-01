@@ -1,0 +1,268 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 29 Dec
+●
+Nifty Total Market 2.2% above its 200D EMA
+Nifty Total Market
+13,326
+Universe
+750
+Above 50D EMA
+253 (34%)
+Near 52W high
+328 (44%)
+
+SCREENER
+
+48 of the top 50 pass both filters. 21 of them were not in the top 50 on 27 Nov.
+
+The 750 stocks, ranked by momentum at the 29 Dec close. The book buys the top 20 qualified and keeps a holding while it is in the top 90.
+
+download
+
+Export CSV
+
+All 750
+
+Top 50 qualified 48
+
+Top 50 not qualified 2
+
+Pass both filters 216
+
+Big movers 143
+
+Volume spike 70
+
+Best mix
+
+tune
+
+Filters & columns
+
+expand_more
+
+Qualified: above the 50D EMA and within 20% of the 52-week high. The qualified place is the stock's place among them, the number Actions and the Dashboard use; “Out” means it fails a filter, and the filter columns show ✗ and by how much, or it has no close that day (⏸ under Price gap).
+
+Rank before: the rank among the ranked stocks on 29 Sep and 27 Nov, the dates the Dashboard's rank trail uses. Past figures are grey; a click on a column heading sorts every stock.
+
+Held: in the model book. The book buys the top 20 qualified and keeps a holding while it is in the top 90, above its 200D EMA and within 20% of the high; a holding the book keeps has a qualified place even when it is no longer one to buy. In rank order the two rows where those places fall are named.
+
+Big movers: rank moved 150 places or more since 27 Nov. Volume spike: today's volume 1.5 times its 20-day average or more.
+
+Show all 750
+
+† Max DD since listing: the stock has fewer months of prices than the window.
+
+WHAT MOVED SINCE 27 NOV
+
+21 stocks entered the top 50 since 27 Nov and as many left. FORCEMOT climbed furthest into it, 172 places, from 182nd to 10th.
+
+Ranks among the ranked stocks on 27 Nov, the last session on or before the same date a month back, against today. Every row shown.
+
+Biggest jumps10
+
+The 10 that climbed most places anywhere in the ranking, 1 to 5.
+
+Stock	Rank 27 Nov	Now	Places	1M return
+CAMPUS
+Durables
+	725	241	+484	+18.6%
+BIOCON
+Healthcare
+	589	121	+468	+19.3%
+BLS
+Cons. Services
+	595	158	+437	+27.5%
+JUBLINGREA
+Chemicals
+	636	254	+382	+13.5%
+CMPDI
+Services
+	654	276	+378	+16.7%
+Biggest jumps, 6 to 10
+
+ 
+
+Stock	Rank 27 Nov	Now	Places	1M return
+ACI
+Chemicals
+	574	218	+356	+24.7%
+ENDURANCE
+Auto
+	453	114	+339	+18.7%
+NATCOPHARM
+Healthcare
+	659	329	+330	+8.1%
+KITEX
+Textiles
+	515	202	+313	+27.2%
+TENNIND
+Auto
+	657	345	+312	+14.3%
+Entered the top 5021
+
+In the top 50 now, not on 27 Nov.
+
+Stock	Rank 27 Nov	Now	Places	1M return
+FORCEMOT
+Auto
+	182	10	+172	+33.4%
+CRAFTSMAN
+Auto
+	51	14	+37	+13.6%
+AKUMS
+Healthcare
+	77	16	+61	+26.4%
+PPLPHARMA
+Healthcare
+	104	22	+82	+16.8%
+COFORGE
+IT
+	64	24	+40	+8.5%
+RKFORGE
+Auto
+	79	27	+52	+16.9%
+HONASA
+FMCG
+	59	28	+31	+10.3%
+LUMAXTECH
+Auto
+	70	30	+40	+18.0%
+INOXINDIA
+Capital Goods
+	111	35	+76	+25.6%
+CYIENT
+IT
+	159	36	+123	+20.4%
+INDGN
+Healthcare
+	52	37	+15	+8.0%
+LTTS
+IT
+	125	38	+87	+6.3%
+HAL
+Capital Goods
+	134	39	+95	+7.4%
+FLUOROCHEM
+Chemicals
+	73	40	+33	+8.9%
+ACUTAAS
+Healthcare
+	54	41	+13	+9.7%
+ICICIBANK
+Financials
+	57	43	+14	+3.1%
+KALYANKJIL
+Durables
+	67	44	+23	+10.1%
+SHILPAMED
+Healthcare
+	66	45	+21	+16.4%
+SKYGOLD
+Durables
+	78	46	+32	+8.2%
+METROPOLIS
+Healthcare
+	192	47	+145	+14.8%
+SEDEMAC
+Auto
+	86	50	+36	+17.2%
+Left the top 5021
+
+In the top 50 on 27 Nov, not now.
+
+Stock	Rank 27 Nov	Now	Places	1M return
+SHADOWFAX
+Services
+	18	54	−36	+3.0%
+UNIMECH
+Capital Goods
+	35	56	−21	+3.4%
+SIGMAADVHeld
+Capital Goods
+	11	58	−47	−0.7%
+PHOENIXLTD
+Realty
+	42	62	−20	+6.0%
+ABDLHeld
+FMCG
+	9	63	−54	+2.0%
+PNB
+Financials
+	28	65	−37	−3.0%
+ASAHIINDIA
+Auto
+	38	67	−29	−1.1%
+SHYAMMETLHeld
+Capital Goods
+	13	69	−56	−4.9%
+DLF
+Realty
+	29	71	−42	−3.2%
+CPPLUS
+Capital Goods
+	17	72	−55	+2.2%
+LENSKART
+Cons. Services
+	37	76	−39	−0.4%
+MEESHO
+Cons. Services
+	40	78	−38	+2.5%
+TIMEX
+Durables
+	30	83	−53	+2.8%
+SHREEJISPGHeld
+Services
+	1	84	−83	−17.7%
+ACE
+Capital Goods
+	36	94	−58	+0.3%
+PTCIL
+Capital Goods
+	48	117	−69	−3.1%
+EMCURE
+Healthcare
+	24	123	−99	−3.8%
+NEOGEN
+Chemicals
+	26	130	−104	−12.6%
+CEMPRO
+Construction
+	46	131	−85	−4.6%
+SAREGAMA
+Media
+	34	177	−143	−11.1%
+SOUTHBANK
+Financials
+	32	275	−243	−17.9%
+
+Data to 29 Dec 2026 · NSE. 750 stocks ranked; 0 with a price gap, 0 with a short history.
+
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.

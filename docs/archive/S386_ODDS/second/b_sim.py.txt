@@ -1,0 +1,84 @@
+import json,numpy as np,pandas as pd,sys
+rng=np.random.default_rng(386)
+F=pd.read_pickle('work/odds_stat/F.pkl')
+D='bt_step2/data2/'
+g=json.load(open(D+'1_growth.json'))['from_1999'];o=json.load(open(D+'11_rules_until_december.json'))['from_1999']
+L=np.log(F[['new','old','n5']]);r=L.diff().iloc[1:].values
+# week's lowest close against last week's value (peak on weekly values)
+def low(v,fall):
+    v=np.asarray(v,float);pk=np.maximum.accumulate(v);lo=np.minimum(pk*(1+np.array(fall)/100),v)
+    return np.log(lo[1:]/v[:-1])
+lo=np.c_[low(g['rule'],g['fall_rule']),low(o['rule'],o['fall_rule']),low(g['nifty500'],g['fall_nifty500'])]
+i10=int((F.index<'2010-01-01').sum())
+def annual_tax(v,rate):   # yearly tax with losses carried
+    w=1.;carry=0.;b=1.
+    for x in v:
+        gain=b*(np.exp(x)-1);b2=b+gain;tx=max(0,gain-carry);carry=max(0,carry-gain);b=b2-rate*tx
+    return b
+def calib(col,colt):
+    a=L[col].iloc[::52].diff().dropna().values;tgt=np.log(F[colt].iloc[::52].iloc[-1]/F[colt].iloc[0])
+    lo_,hi=0,.4
+    for _ in range(40):
+        m=(lo_+hi)/2
+        if np.log(annual_tax(a,m))>tgt: lo_=m
+        else: hi=m
+    return m
+RN,RO=calib('new','newt'),calib('old','oldt')
+if __name__=='__main__': print('effective tax rate on yearly gains: 2027 rules %.3f December %.3f'%(RN,RO))
+def sim(N=6000,mlead=None,smean=.45,ssd=.25,past=(8.4,2.4),fric=.3,extra=1.5,dlt=(1.2,1.2),idx=(9.5,3.),hist='mix',block=52,noparam=False,yrs=10):
+    n=len(r);W=52*yrs
+    th=rng.normal(*past,N)*rng.normal(smean,ssd,N)-fric+rng.normal(0,extra,N)
+    d=rng.normal(*dlt,N);ix=rng.normal(*idx,N)
+    if noparam: th[:]=th.mean();
+    out={k:np.zeros((N,yrs)) for k in ('new','old','n5')};dd=np.zeros((N,3))
+    src=np.where(rng.random(N)<.5,0,i10) if hist=='mix' else np.full(N,0 if hist=='all' else i10)
+    R=np.empty((N,W,3));LO=np.empty((N,W,3))
+    for a in (0,i10):
+        q=np.where(src==a)[0]
+        if len(q)==0: continue
+        nb=int(np.ceil(W/block));m=n-a
+        st=rng.integers(0,m,(len(q),nb))
+        id_=((st[:,:,None]+np.arange(block))%m+a).reshape(len(q),-1)[:,:W]
+        mu=r[a:].mean(0);R[q]=r[id_]-mu;LO[q]=lo[id_]-mu
+    drift=np.c_[ix+th,ix+th-d,ix]/100/52
+    R+=drift[:,None,:];LO+=drift[:,None,:]
+    C=np.cumsum(R,1);prev=np.concatenate([np.zeros((N,1,3)),C[:,:-1]],1)
+    pk=np.maximum.accumulate(np.concatenate([np.zeros((N,1,3)),C],1),1)[:,:-1]
+    dd=np.exp((prev+LO-pk).min(1))-1
+    Y=C[:,51::52];y=np.diff(np.concatenate([np.zeros((N,1,3)),Y],1),axis=1)
+    # after tax
+    T=np.zeros((N,yrs,3))
+    for j,(rate,endc) in enumerate([(RN,.03),(RO,.015)]):
+        b=np.ones(N);carry=np.zeros(N)
+        for k in range(yrs):
+            gain=b*(np.exp(y[:,k,j])-1);tx=np.maximum(0,gain-carry);carry=np.maximum(0,carry-gain);b=b+gain-rate*tx
+            T[:,k,j]=np.log(b*(1-endc*np.clip((np.exp(y[:,k,j])-1)/.2,0,1)))
+    v=np.exp(Y[:,:,2])*.9985**2
+    T[:,:,2]=np.log(v-.13*np.maximum(0,v-1))
+    return dict(Y=Y,T=T,y=y,dd=dd,th=th)
+def show(s,lab,full=False):
+    p=lambda x:round(100*float(np.mean(x)))
+    Y,T=s['Y'],s['T'];h=[0,2,4,9]
+    print(f"== {lab}: lead mean {s['th'].mean():.1f} sd {s['th'].std():.1f}")
+    for nm,j in (('2027',0),('Dec',1)):
+        print(f"  {nm} ahead of N500 1/3/5/10y before tax {[p(Y[:,k,j]>Y[:,k,2]) for k in h]} after {[p(T[:,k,j]>T[:,k,2]) for k in h]}")
+    print(f"  2027 beats Dec before {[p(Y[:,k,0]>Y[:,k,1]) for k in h]} after {[p(T[:,k,0]>T[:,k,1]) for k in h]}")
+    if full:
+        for nm,Z in (('before',Y),('after',T)):
+            for n2,j in (('2027',0),('Dec',1),('N500',2)):
+                q=lambda k:[round(100*(np.exp(a/(k+1))-1),1) for a in np.quantile(Z[:,k,j],[.1,.5,.9])]
+                x=np.exp(Z[:,0,j])-np.exp(Z[:,0,2])
+                print(f"  {nm:6s} {n2:5s} 1y {q(0)} 10y {q(9)} losing yr {p(Z[:,0,j]<0)} >10 behind {p(x<-.10)} >20 behind {p(x<-.2)}")
+    print('  falls 30/40/50 in 10y: 2027',[p(s['dd'][:,0]<-a) for a in (.3,.4,.5)],'Dec',[p(s['dd'][:,1]<-a) for a in (.3,.4,.5)],'N500',[p(s['dd'][:,2]<-a) for a in (.3,.4,.5)])
+if __name__=='__main__':
+    show(sim(N=12000),'CENTRE',True)
+    show(sim(smean=.2),'low: a fifth survives')
+    show(sim(smean=.7),'high: seven tenths survive')
+    show(sim(smean=1,ssd=0,past=(11.4,0),fric=0,extra=0,dlt=(2.5,0),idx=(12,0),hist='all'),'backtest taken at its word')
+    show(sim(hist='all'),'blocks from 1999')
+    show(sim(hist='2010'),'blocks from 2010')
+    show(sim(hist='all',block=104),'1999, 2-year blocks')
+    show(sim(hist='all',block=26),'1999, half-year blocks')
+    show(sim(dlt=(.6,1.0)),'2027 v Dec: cost saving only')
+    show(sim(idx=(6.5,3)),'index 3 points lower')
+    b=L['new'].values;pk=np.maximum.accumulate(b);print('check fall',np.exp((b[:-1]+lo[:,0]-pk[:-1]).min())-1)

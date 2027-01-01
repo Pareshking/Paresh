@@ -1,0 +1,13 @@
+import sys
+from PIL import Image
+# python3 sheet.py out width a.png b.png ... : packs pictures in rows
+out,W=sys.argv[1],int(sys.argv[2]); a=[Image.open(f).convert('RGB') for f in sys.argv[3:]]; rows=[[]]; x=0
+for i in a:
+    if x+i.width>W and rows[-1]: rows.append([]); x=0
+    rows[-1].append(i); x+=i.width+16
+o=Image.new('RGB',(W,sum(max(i.height for i in r)+16 for r in rows)),'#777'); y=0
+for r in rows:
+    x=0
+    for i in r: o.paste(i,(x,y)); x+=i.width+16
+    y+=max(i.height for i in r)+16
+k=min(1,2300/o.width,2300/o.height); o.resize((int(o.width*k),int(o.height*k))).save(out); print(o.size,k)

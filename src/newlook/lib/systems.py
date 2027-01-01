@@ -1,0 +1,210 @@
+"""The three lists the new pages follow, each with its own prices, ranking, book and plan.
+
+app.py loads one system for a run: the one the address or Configuration names. A page that shows all three asks here for the
+other two. They are made by the same steps from the same shared store, kept frames and published ranking; nothing is ranked
+again unless the published ranking does not fit the prices, as in app.py. A list that cannot be read is None: the page says so.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import cached_property
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+
+from src.core.logger import logger
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
+
+# The name of a list in the new pages' address and figures, in the order they are shown.
+LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
+FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
+
+
+@dataclass
+class System:
+    """One list's inputs, as app.py hands them to a page, and what the site's own functions make of them."""
+    system: str
+    ranking: pd.DataFrame
+    deep: pd.DataFrame                      # the closes the book and its record read (deep_adj_close)
+    volume: pd.DataFrame | None
+    benchmark: pd.Series | None             # the Nifty 500 the record is kept against
+    prices: pd.DataFrame | None = None      # the closes the ranking reads: `deep` with NSE's own closes in its gaps (adj_close)
+
+    @cached_property
+    def as_of(self) -> pd.Timestamp:
+        from src.ui.formats import session_of
+        return session_of(self.deep)
+
+    @cached_property
+    def _bench(self) -> pd.Series | None:
+        """The record's run ends where its index ends (model_record._align_benchmark_to_price_as_of). When the index's close of the day
+        has not come yet, its last one stands in, so that the list's own value of the day is there; no page here prints this index."""
+        b = self.benchmark
+        if b is None or not len(b) or b.index[-1] >= self.as_of:
+            return b
+        logger.info("New look: the Nifty 500 ends on %s, the %s prices on %s.", b.index[-1].date(), self.system, self.as_of.date())
+        return pd.concat([b, pd.Series([b.dropna().iloc[-1]], index=[self.as_of], name=b.name)])
+
+    @cached_property
+    def _book(self) -> tuple[pd.DataFrame, dict]:
+        from src.ui.canonical_book import current_book
+        return current_book(self.deep, self._bench, self.system)
+
+    @property
+    def book(self) -> pd.DataFrame:
+        return self._book[0]
+
+    @property
+    def record(self) -> dict:
+        return self._book[1] or {}
+
+    @cached_property
+    def ledger(self) -> dict:
+        from src.engine.systems import inception, ledger_path
+        from src.engine.track_record import load_ledger
+        return load_ledger(ledger_path(self.system), inception(self.system))
+
+    @cached_property
+    def series(self):
+        """src/ui/book_series.BookSeries: the book's value each day, and the table of its holdings."""
+        from src.core.config import MODEL_BOOK_CAPITAL
+        from src.ui.book_series import book_series
+        return in_cash(self) if self.emptied else book_series(self.book, self.record, self.ledger, self.ranking, self.deep, self._bench, MODEL_BOOK_CAPITAL)
+
+    @cached_property
+    def emptied(self) -> dict | None:
+        """{"day": the close at which its last shares were sold, "sold": how many} for a list that holds none: every one was past a line and
+        no share passed the filters, as at the end of October 2008. None for a list that holds shares, and for one that has not begun."""
+        trades = self.record.get("tradebook")
+        if len(self.book) or trades is None or not len(trades) or not self.record.get("live_meta"):
+            return None
+        sold = trades[trades["Action"].astype(str).str.contains("SELL")]
+        day = pd.Timestamp(sold["Period Start"].max())
+        return {"day": f"{day:%Y-%m-%d}", "sold": int((sold["Period Start"] == sold["Period Start"].max()).sum())}
+
+    @cached_property
+    def rules(self):
+        """The rules the next check sells by (S329)."""
+        from src.engine.exit_watch import rules_at
+        from src.ui.sell_rules import next_check
+        return rules_at(next_check(self.as_of))
+
+    @cached_property
+    def assessed(self) -> pd.DataFrame:
+        from src.engine.exit_watch import assess
+        return assess(self.ranking, self.book["Symbol"].tolist(), self.rules, day=self.as_of)
+
+    @cached_property
+    def plan(self):
+        """The plan Actions shows: sells, buys, holds, next in line. A list in cash sells nothing; what it would buy is not planned here."""
+        from src.engine.actions import Plan
+        from src.engine.rebalance_calendar import next_rebalance
+        from src.ui.model_plan import model_plan
+        return Plan([], [], [], []) if self.emptied else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
+                          next_rebalance(self.as_of)[0])
+
+
+def in_cash(y: System):
+    """The value of a list that holds no share: its record to the sale of the last ones, then the same sum each day; no row of holdings."""
+    from src.core.config import MODEL_BOOK_CAPITAL
+    from src.ui.book_series import BookSeries
+    from src.ui.views.portfolio_view import build_portfolio_history
+    history = build_portfolio_history(y.record, MODEL_BOOK_CAPITAL, y.ledger, y.record["live_meta"])
+    worth, index = history["equity_daily"], history["benchmark_daily"]
+    after = y.deep.index[(y.deep.index > worth.index[-1]) & (y.deep.index <= y.as_of)]
+    worth = pd.concat([worth, pd.Series(float(worth.iloc[-1]), index=after)])
+    bench = None if y._bench is None else pd.to_numeric(y._bench, errors="coerce").dropna()[:y.as_of]
+    if bench is not None and len(bench[:index.index[-1]]):
+        index = pd.concat([index, bench.reindex(after, method="ffill") / float(bench[:index.index[-1]].iloc[-1]) * float(index.iloc[-1])])
+    none = pd.DataFrame({c: pd.Series(dtype=object if c == "Symbol" else float) for c in ("Symbol", "Shares", "Weight %", "Return since Entry %", "Current Value (\u20b9)")})
+    return BookSeries(equity=worth, benchmark=index, value=float(worth.iloc[-1]), holdings=0.0, table=none, history=history, prices=y.deep[:y.as_of],
+                      benchmark_close=bench, as_of=y.as_of)
+
+
+def prepared(ranking: pd.DataFrame, prices: pd.DataFrame, deep: pd.DataFrame, system: str) -> pd.DataFrame:
+    """A published ranking as app.py makes it ready for a page: the average a holding is kept above, and the sector the
+    plan caps by."""
+    from src.engine.actions import system_industry
+    from src.engine.exit_watch import with_exit_average
+    from src.engine.model_record import average_closes, nse_cap_since
+    from src.loaders.nse_classification import fetch_sector_map
+    from src.loaders.tv_loader import load_tv_classification
+    from src.ui.formats import session_of, to_session
+
+    tv = load_tv_classification()
+    ranking = ranking.copy(deep=False)
+    for ours, theirs in (("TV_Sector", ""), ("TV_Industry", ranking.get("Industry", ""))):
+        ranking[ours] = ranking["Symbol"].map(lambda s, c=ours: tv.get(s, {}).get(c, "")) if tv else theirs
+    ranking = with_exit_average(ranking, to_session(average_closes(deep, system), session_of(prices)))
+    if system in (SYSTEM_NANO, SYSTEM_COMBINED):
+        since, nse = nse_cap_since(system), None
+        if since is not None and len(prices) and prices.index.max() >= since:
+            nse = ranking["Symbol"].astype(str).str.upper().map(fetch_sector_map())
+        ranking["Industry"], ranking["TV_Sector"] = (
+            system_industry(ranking["Industry"], ranking["TV_Sector"], system, nse),
+            system_industry(ranking["Industry"], ranking["TV_Sector"], system))
+    return ranking
+
+
+def load(system: str, benchmark: pd.Series | None) -> System | None:
+    """A list as app.py's load_all_data makes it, on the site's own settings: the published ranking when its contract is the
+    one these prices ask for, else ranked here (a night's member change can come after the ranking). None without prices."""
+    from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
+    from src.engine import pipeline
+    from src.engine.corporate_actions import adjust_ohlc, load_events
+    from src.loaders import extra_universe_loader as extra, ranking_store, screener_cache, shared_prices
+    from src.loaders.indices_loader import fetch_indices_data
+    from src.loaders.mcap_loader import fetch_market_caps
+    from src.ui.views.config_view import DEFAULT_INDICES
+
+    base = pd.DataFrame(columns=["Symbol"]) if system == SYSTEM_NANO else fetch_indices_data(list(DEFAULT_INDICES))
+    members = extra.system_universe(system, base, extra.extra_members(system))
+    symbols = members["Symbol"].unique().tolist()
+    key = pipeline.symbols_fingerprint(symbols)
+    store, revision = screener_cache.configured()
+    _, frames, deep, _ = shared_prices.resolved(revision, key, store, symbols)
+    if frames is None or deep is None:
+        return None
+    events = load_events()
+    moved, applied = adjust_ohlc({"adj_close": frames.adj_close, "close": frames.close}, events)
+    prices, close = moved["adj_close"], moved["close"]
+    pushed, any_deep = adjust_ohlc({"close": deep}, events)
+    deep = pushed["close"] if any_deep else deep
+    total = sum(DEFAULT_LOOKBACK_WEIGHTS)
+    weights = tuple(w / total for w in DEFAULT_LOOKBACK_WEIGHTS)
+    ranking, terms = ranking_store.fetch_snapshot(system=system)
+    fits, why = (False, "none published") if ranking is None else ranking_store.matches(terms, ranking_store.ranking_terms(
+        price_fingerprint=pipeline.price_fingerprint(prices), price_source=frames.source,
+        price_as_of=pipeline.ranking_as_of(prices), symbols_fingerprint=key, weights=weights, universe=sorted(symbols),
+        applied_actions=applied))
+    if not fits:
+        logger.info("New look: the %s list is ranked here (%s).", system, why)
+        core, more = extra.split_symbols(system, members)
+        caps = fetch_market_caps(list(core), force_refresh=False) if core else pd.Series(dtype=float)
+        caps = pd.concat([caps, extra.system_market_caps(more)]) if more else caps
+        engine = pipeline.build_engine(prices, close, close, close, frames.volume, members, caps, corporate_actions=applied)
+        ranking = pipeline.rank_with_weights(engine, weights, members, caps, close)[1]
+    return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark, prices)
+
+
+def all_of(site: Any, *names: str) -> dict[str, System | None]:
+    """{name in the new pages: its inputs} for the three lists, or those named; the one app.py loaded is taken as it is."""
+    from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
+    from src.ui.views.config_view import DEFAULT_INDICES
+
+    benchmark = site.benchmark()
+    total = sum(DEFAULT_LOOKBACK_WEIGHTS)
+    ours = tuple(round(w, 6) for w in site.weights) == tuple(round(w / total, 6) for w in DEFAULT_LOOKBACK_WEIGHTS) and \
+        list(st.session_state.get("cfg_indices") or DEFAULT_INDICES) == list(DEFAULT_INDICES)
+    out: dict[str, System | None] = {}
+    for name, system in ((n, LISTS[n]) for n in names or LISTS):
+        if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
+            out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
+            continue
+        try:
+            out[name] = load(system, benchmark)
+        except Exception:  # noqa: BLE001 - one list that cannot be read costs that list, not the page
+            logger.exception("New look: the %s list could not be read.", system)
+            out[name] = None
+    return out

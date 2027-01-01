@@ -1,0 +1,164 @@
+"""Prices that reach back, and the studies of past prices the pages quote.
+
+`daily` joins NSE's long daily file (src/loaders/nse_long.py, weekly, since 2008) to the site's own closes, so a reading "since
+October 2021" counts sessions. `rule_on_past_prices` is what the site holds of the January 2027 rules run on past prices: the two numbers
+of data/backtest_reference.json, and the way there from data/rule_on_past_prices.json, both written every Sunday by the job "Backtest
+reference" (scripts/build_rule_past.py says what each part of the second file holds). `counted` gives one part of it.
+
+A part that is missing or old brings "not here yet" back in its place. `results_day` is a study counted once (scripts/build_results_day_study.py).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from src.core.logger import logger
+from src.newlook.lib.book_figures import to_show
+
+FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
+WEEKLY = FILE.with_name("rule_on_past_prices.json")
+TESTED = FILE.with_name("backtest_page.json")       # the new Backtest page's own figures; there once that page is
+OLD = 45                # days the weekly file may end before the site's last evening
+A_FIFTH = 20            # % of the money in cash from which a month end is told
+RESULTS_DAY = FILE.with_name("results_day_study.json")
+# Three studies are counted on the server since 2010 or 2012 instead of 1998 (studies.py: bad_months, best_two, led_again).
+
+
+def _held(path: Path) -> dict:
+    from src.loaders import app_pack
+    return json.loads(Path(app_pack.resolve(path)).read_text(encoding="utf-8"))
+
+
+def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None) -> dict | None:
+    """One part of what the rule did on past prices ("on_past_prices", "record_rule", "checks", "since_1999"); None when the file is missing,
+    cannot be read or ends more than OLD days before `day`."""
+    path = path or WEEKLY
+    try:
+        held = _held(path)
+        if day is not None and (pd.Timestamp(day) - pd.Timestamp(held["prices_to"])).days > OLD:
+            return None
+        return dict(held[part]) if held.get(part) else None
+    except FileNotFoundError:
+        return None                     # the job has not written it yet
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        logger.warning("%s: %s could not be read (%s); the page says so.", path.name, part, type(exc).__name__)
+        return None
+
+
+def tested_since_1999(path: Path = TESTED) -> dict | None:
+    """The fall since July 1999 as the Backtest page has it: {pct, from, low, back, since, to, at_once}, None without its file. It stands before the
+    Sunday job's own count, so that no two pages tell two falls: that page lets a share that closed at its daily limit wait until it can be sold (S349),
+    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same."""
+    try:
+        whole = _held(path)
+        deep, dealt = whole["R"]["jan"]["deep"], {q["setting"]: q["worst_fall"] for q in whole["locked"]}
+        return {"pct": whole["own"]["sets"][0]["fall"], "from": deep["from"], "low": deep["low"], "back": deep["whole"], "since": min(q[1] for q in whole["buys"]),
+                "to": whole["F"]["last"], "at_once": dealt["trade anyway"]}
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: the fall since 1999 could not be read (%s); the Sunday job's stands.", path.name, type(exc).__name__)
+        return None
+
+
+def in_cash(path: Path = TESTED) -> list[list]:
+    """[[month, % of the money in cash at its end]]: each time a fifth or more of the rule's money lay idle since July 1999, its fullest month.
+    Counted from the Backtest page's own month ends (Nifty 500), with that page's line of a fifth (S378). [] without its file."""
+    try:
+        spells, before = [], False
+        for day, idle, _ in _held(path)["lists"]:
+            if now := round(idle, 1) >= A_FIFTH:
+                if not before:
+                    spells.append([])
+                spells[-1].append((idle, day[:7]))
+            before = now
+        return [[month, to_show(idle)] for idle, month in map(max, spells)]
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("%s: the money in cash could not be read (%s); the Guide says how few shares passed.", path.name, type(exc).__name__)
+        return []
+
+
+def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
+    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
+    how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall. `since_1999`: the fall since
+    July 1999, the Backtest page's before the weekly file's."""
+    try:
+        run = _held(path)["total_market_universe"]
+        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
+        return {}
+    if way:
+        told, early = (counted(k, day, path.with_name(WEEKLY.name)) for k in ("on_past_prices", "since_1999"))
+        if told and abs(told["fall"]["pct"] + out["fell_pct"]) <= .2:
+            out["way"] = told
+        if tested := tested_since_1999(path.with_name(TESTED.name)):
+            early = {**(early or {}), **tested}
+        if early:
+            out["since_1999"] = early
+    return out
+
+
+def average_200(closes: pd.Series, record: pd.Series | None) -> pd.Series:
+    """The average of 200 days as every page prints it: the record's own, which the rule sells by (S373). `record`: the closes it is counted on. They
+    begin at the end of September 2024, so until the average has forgotten its first day (400 sessions) the one over all `closes` stands."""
+    of = lambda x: x.ewm(span=200, min_periods=160).mean()  # noqa: E731
+    if record is None:
+        return of(closes)
+    own = of(record)
+    if len(record) and record.index[0] > closes.index[0] + pd.Timedelta(days=10):
+        at = record.index[400 if len(record) > 400 else min(160, len(record) - 1)]
+        own = pd.concat([of(closes)[:at - pd.Timedelta(days=1)], own[at:]])
+    return own
+
+
+def results_day(path: Path = RESULTS_DAY) -> dict | None:
+    """How many of 100 shares moved more than 5% against the Nifty 500 on the session that answered their results, and on any other; the years."""
+    try:
+        d = _held(path)
+        return {"moved": to_show(d["moved_results_day"]), "other": to_show(d["moved_other_day"]), "since": int(d["from"][:4]), "to": d["to"]}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("%s could not be read (%s); the page says so.", path.name, type(exc).__name__)
+        return None
+
+
+def one_block(frame: pd.DataFrame) -> pd.DataFrame:
+    """The same closes in one piece of memory. Joined and re-indexed frames keep a piece for every company, and the ranking of a past day
+    then takes seven times as long (1.1 s against 7.5 s for 14 days of the 750, 31 December 2026); the answers are the same."""
+    return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
+
+
+def join(long: pd.DataFrame | None, own: pd.DataFrame) -> pd.DataFrame:
+    """The long file's closes, then `own` after its last day. The two may stand on different splits, so each company's old part is
+    put on `own`'s basis at the last day both have; a company the long file lacks keeps its own column."""
+    if long is None or long.empty:
+        return one_block(own)
+    long = long[long.index <= own.index[-1]].astype("float64")
+    after = own[own.index > long.index[-1]]
+    both = [c for c in own.columns if c in long.columns]
+    a, b = long[both], own[both].reindex(long.index)
+    common = a.where(b.notna()).ffill().iloc[-1]
+    scale = (b.where(a.notna()).ffill().iloc[-1] / common).where(lambda s: s > 0).fillna(1.0)
+    old = long.copy()
+    old[both] = a * scale
+    extra = own[[c for c in own.columns if c not in long.columns]].reindex(long.index)
+    return one_block(pd.concat([pd.concat([old, extra], axis=1), after.reindex(columns=[*old.columns, *extra.columns])]))
+
+
+def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+    """(daily closes of `wanted` since `since`, the long file's last day). Without the long file, None and the site's own closes alone,
+    which are daily for about the last year."""
+    from src.loaders import nse_long
+    wanted = sorted(set(wanted) | set(own.columns))
+    long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
+    return join(long, own), None if long is None or long.empty else min(long.index[-1], own.index[-1])
+
+
+def under_a_year(closes: pd.DataFrame, day: pd.Timestamp) -> int:
+    """How many of these shares have less than a year of prices on the NSE. `closes`: what `daily` gives, which begins with a share's first day there; the
+    ranking may hold older ones of the other exchange (TIMEX, on the NSE since 20 April 2026)."""
+    return int((closes.apply(pd.Series.first_valid_index) > day - pd.DateOffset(years=1)).sum())

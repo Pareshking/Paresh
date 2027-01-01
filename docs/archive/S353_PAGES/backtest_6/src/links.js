@@ -1,0 +1,3 @@
+/* where each page's drawing really lies (theme_ready.md, toShare in theme.js): the pages write href="market.html#part"; real() puts the folder before it when the file is built. When the site is built for good, this map alone changes */
+const AT={dashboard:'fin_dashboard/dashboard',actions:'fin_actions/actions',screener:'screener_page/screener',portfolio:'fin_portfolio/portfolio',market:'fin_market/market',indices:'fin_indices/indices',sectors:'fin_sectors/sectors',watchlist:'small_pages/watchlist/watchlist',backtest:'backtest_page/backtest_whole',data:'small_pages/data/data',guide:'small_pages/guide/guide',stock:'fin_stock/stock'};
+exports.real=h=>h.replace(/href="(\w+)\.html/g,(t,p)=>AT[p]?`href="../${AT[p]}.html`:t);

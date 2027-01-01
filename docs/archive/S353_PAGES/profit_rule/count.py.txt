@@ -1,0 +1,21 @@
+"""Market's earnings figures under the one profit rule (user, 29 Dec): net profit without other income after tax,
+as scripts/screener_earnings.py pat_xoi (companies whose first row is "Sales"; banks and lenders as reported)."""
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; W=S+'work/market_statistician/'
+q=pd.read_csv(D+'companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end'])
+rev=q.sales_label.astype(str).str.lower().str.startswith('revenue'); rate=np.where(q.tax_pct.between(0,60),q.tax_pct/100,.25)
+q['x']=np.where(rev|q.other_income.isna(),q.net_profit,q.net_profit-q.other_income*(1-rate))
+P=q.pivot(index='quarter_end',columns='symbol',values='net_profit'); X=q.pivot(index='quarter_end',columns='symbol',values='x')
+X.to_parquet(S+'work/profit_rule/profit_xoi.parquet')
+def look(T,key,qe,mem):
+    a=T.loc[qe].reindex(mem); b=T.loc[T.index[T.index.get_loc(qe)-4]].reindex(mem); ok=a.notna()&b.notna(); a,b=a[ok],b[ok]; pos=b>0
+    g=(a/b-1)*100; g2=g.copy(); g2[~pos]=np.where(a[~pos]>b[~pos],1e9,-1e9); nt=[c for c in a.index if c not in('TMPV','TATAMOTORS')]
+    return dict(n=len(a),up=round((a>b).mean()*100,1),med_pos=round(g[pos].median(),1),med_all=round(g2.median(),1),no_base=int((~pos).sum()),total=round((a.sum()/b.sum()-1)*100,1),total_wo=round((a[nt].sum()/b[nt].sum()-1)*100,1))
+out={}
+for key in ['nifty_500','nifty_total_market','nifty_50']:
+    M=pd.read_parquet(W+f'mem_{key}.parquet')
+    for qe in P.index[4:]:
+        row=M.loc[:qe].iloc[-1]; mem=[c for c in row.index[row]]
+        if qe==P.index[-1] or key=='nifty_500':
+            o,n=look(P,key,qe,mem),look(X,key,qe,mem); out[f'{key} {qe.date()}']=dict(with_other=o,without=n); print(key,qe.date(),'WITH',o,'WITHOUT',n)
+json.dump(out,open(S+'work/profit_rule/count.json','w'),indent=1)

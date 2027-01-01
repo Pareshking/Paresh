@@ -72,6 +72,7 @@ from scripts.nse_classification import BASE, Blocked, _get, load_ids, pick_hit, 
 from src.engine import earnings_review as _rules  # noqa: E402
 from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.membership import members_on  # noqa: E402
+from src.loaders.screener_company import parse_company, stopped  # noqa: E402
 from src.loaders.screener_quarters import (  # noqa: E402
     company_data,
     parse_quarters,
@@ -203,10 +204,25 @@ def _save(cache: str, symbol: str, kind: str, text: str) -> None:
         fh.write(text)
 
 
-def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float) -> tuple[str, requests.Response | None]:
+REFUSED = "refused.txt"
+PERSON = re.compile(r"captcha|cf-chl|<title>\s*just a moment|unusual traffic|too many requests", re.I)
+
+
+def once(url: str, **kw) -> requests.Response:
+    """requests.get for the read of every company (S359): the first refusal ends the run, without a second try. A refusal is
+    HTTP 403 or 429, or a page that asks for a person in the place of the company's."""
+    resp = requests.get(url, **kw)
+    if resp.status_code in (403, 429):
+        raise Blocked(f"HTTP {resp.status_code} on {url}, not tried again")
+    if 'id="top"' not in resp.text and PERSON.search(resp.text):
+        raise Blocked(f"a page that asks for a person on {url}")
+    return resp
+
+
+def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float, get=requests.get) -> tuple[str, requests.Response | None]:
     """The consolidated page, found by symbol, then the id map's other ticker, then a name search."""
     path = f"/company/{quote(symbol, safe='')}/consolidated/"
-    resp = _get(BASE + path, requests.get, pause)
+    resp = _get(BASE + path, get, pause)
     if resp is not None and resp.status_code == 404:
         twins = sorted(s for s, i in ids.items() if ids.get(symbol) and i == ids[symbol] and s != symbol)
         found = None
@@ -214,7 +230,7 @@ def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float
             found = f"/company/{quote(twins[0], safe='')}/"
         elif name:
             time.sleep(pause)
-            hit = _get(BASE + f"/api/company/search/?q={quote(search_text(name))}&v=3", requests.get, pause)
+            hit = _get(BASE + f"/api/company/search/?q={quote(search_text(name))}&v=3", get, pause)
             try:
                 hits = hit.json() if hit is not None and hit.status_code == 200 else []
             except ValueError:
@@ -223,15 +239,19 @@ def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float
         if found:
             path = found.rstrip("/").removesuffix("/consolidated") + "/consolidated/"
             time.sleep(pause)
-            resp = _get(BASE + path, requests.get, pause)
+            resp = _get(BASE + path, get, pause)
     return path, resp
 
 
-def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str) -> None:
+def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str,
+          get=requests.get, minutes: float | None = None) -> str | None:
     """Each of `symbols` not yet in the cache's manifest: its consolidated page, and its standalone page when the
-    consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``). `labels`
-    (symbol -> company name) is for the name search when the symbol finds no page."""
+    consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``; its accounts: ``stopped``). `labels`
+    (symbol -> company name) is for the name search when the symbol finds no page. `get`: `once` for the read of every
+    company; `minutes`: no page is begun after so many. Answers why the site stopped the run, None when it did not."""
     os.makedirs(cache, exist_ok=True)
+    if os.path.exists(os.path.join(cache, REFUSED)):
+        os.remove(os.path.join(cache, REFUSED))
     manifest_path = os.path.join(cache, "manifest.json")
     manifest = read_manifest(cache) if os.path.exists(manifest_path) else {}
     ids = load_ids()
@@ -239,19 +259,23 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
     if limit:
         todo = todo[:limit]
     print(f"{len(todo)} to fetch, {len(manifest)} cached", flush=True)
+    began, refused = time.monotonic(), None
     try:
         for n, sym in enumerate(todo, 1):
-            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause)
-            entry = {"consolidated_url": BASE + path, "status": resp.status_code if resp is not None else None}
+            if minutes is not None and time.monotonic() - began > minutes * 60:
+                print(f"{minutes:g} minutes are over: {len(todo) - n + 1} company page(s) are left for the next run", flush=True)
+                break
+            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause, get)
+            entry = {"consolidated_url": BASE + path, "status": resp.status_code if resp is not None else None, "read": date.today().isoformat()}
             parsed = None
             if resp is not None and resp.status_code == 200:
                 _save(cache, sym, "consolidated", resp.text)
                 entry["consolidated_url"] = resp.url
                 parsed = parse_quarters(resp.text)
-            if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest)):
+            if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest) or stopped(parse_company(resp.text).rows, newest)):
                 time.sleep(pause)
                 url = resp.url.replace("/consolidated/", "/")
-                alone = _get(url, requests.get, pause)
+                alone = _get(url, get, pause)
                 entry["standalone_url"] = url
                 entry["standalone_status"] = alone.status_code if alone is not None else None
                 if alone is not None and alone.status_code == 200:
@@ -262,8 +286,12 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
                 _dump_json(manifest, manifest_path)
             time.sleep(pause)
     except Blocked as err:
+        refused = str(err)
+        with open(os.path.join(cache, REFUSED), "w", encoding="utf-8") as fh:   # S359: the read of every company, later in the job, does not ask again
+            fh.write(refused + "\n")
         print(f"stopped: {err}", flush=True)
     _dump_json(manifest, manifest_path)
+    return refused
 
 
 def pat_xoi(row: dict) -> float | None:

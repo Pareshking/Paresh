@@ -1,0 +1,82 @@
+# the highest close ever of each of the 1,209 shares, and whether it is certain -> highs.json. Read by data_r5.py. Run it before data.py when the closes change (about a minute).
+# Ours: NSE's closes since August 1997 with our own rules for splits, offers, demergers and large dividends (to-do S368; the count of the Data page and of the statistician), with the demergers
+# the long file is known to miss (finding F79) taken out. Certain only if (1) our closes, or a second record, reach back to its first day, (2) no record shows more before our first close,
+# (3) the day is the printed close as it stands, or more of the other records name it than another day.
+import pandas as pd,numpy as np,json,glob,os
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'; B=os.path.abspath(HERE+'../../..')+'/'; D=B+'data/'; REF=os.path.abspath(B+'../aud/refs')+'/'; Ts=pd.Timestamp; dd=lambda n:pd.Timedelta(days=n)
+J=json.load(open(HERE+'data.json')); N=[r[0] for r in J['r']]; hiday={r[0]:(r[J['f'].index('hi')],r[J['f'].index('hdate')]) for r in J['r']}; L=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); A=pd.read_parquet(D+'prices/adjusted_close_1996_2009.parquet').astype(float); X=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).astype(float)
+fx=pd.read_csv('/home/user/Paresh/nse_index_rebuild/live_price_corrections.csv',parse_dates=['ex_date']); fx=fx[fx.company.isin(N)]
+E=pd.read_csv(D+'lists/listed_equities.csv'); E.columns=[c.strip() for c in E.columns]; ld=pd.to_datetime(E.set_index('SYMBOL')['DATE OF LISTING'],format='mixed',dayfirst=True)
+sc=pd.read_csv(D+'companies/share_counts_since_1998.csv').groupby('ticker')['from'].min(); ph=pd.read_csv(D+'companies/promoter_holding.csv').groupby('ticker').date.min()
+ren={v:k for k,v in {'BAJAJNIV':'MAHSCOOTER','ICICIPRULI':'ICICILIFE'}.items()}
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','mkt','series','symbol','close'],filters=[('symbol','in',N+list(ren.values())),('mkt','==','N')]); raw=raw[raw.series.isin(['EQ','BE','BZ','SM','ST','RR','IV'])&raw.date.isin(L.index)]
+raw['symbol']=raw.symbol.replace({v:k for k,v in ren.items()}); raw=raw.drop_duplicates(['symbol','date'],keep='last').pivot(index='date',columns='symbol',values='close').astype(float)
+files=sorted(glob.glob(REF+'ref_*.parquet')); W={i:pd.read_parquet(f).astype(float) for i,f in enumerate(files)}; assert len(W)==6
+for w in W.values(): w.index=pd.to_datetime(w.index)
+BOTH=[i for i,f in enumerate(files) if W[i].index[0].year==1991][0]   # the record that also holds days on the other exchange
+LAG=[i for i,f in enumerate(files) if W[i].index[0].year==2007][0]
+def ours(s):
+    k=fx[fx.company==s]
+    if s in L:
+        w=L[s].dropna().copy(); p=A[s].dropna().copy() if s in A else None
+        for r in k.itertuples():
+            w[w.index<r.ex_date]*=r.factor
+            if p is not None: p[p.index<r.ex_date]*=r.factor
+        if p is not None:
+            j=p.index.intersection(w.index)
+            if len(j)>=20: w=pd.concat([p[:w.index[0]-dd(1)]*(w[j]/p[j]).median(),w])
+        return w,None
+    # not in the long file: the printed closes brought to today's number of shares by the file of recent closes; a day between two different steps is left out, and must then lie below the high
+    x=X[s].dropna(); p=raw[s].dropna(); p=p[p.index>=x.index[0]-dd(8)]; j=p.index.intersection(x.index); f=(x[j]/p[j]); k=pd.Series(float(f.iloc[0]),index=p.index); g=0
+    for a,b in zip(j[:-1],j[1:]):
+        m=p.index[(p.index>a)&(p.index<=b)]; k[m]=f[b]
+        if abs(f[a]/f[b]-1)>.004 and len(m)>1:   # the step lies on the day the printed close fell by it
+            q=[abs(p[t]/p.shift(1)[t]-f[a]/f[b]) for t in m]; i=int(np.argmin(q)); k[m[:i]]=f[a]
+            if q[i]>.12: g=max(g,float((p[m]*max(f[a],f[b])).max()))
+    k[p.index>j[-1]]=f.iloc[-1]; c=p*k; w=pd.concat([x,c[~c.index.isin(x.index)]]).sort_index(); return w,(g,p.index[0])
+out={}; why={}
+for s in N:
+    w,un=ours(s); T,d=float(w.max()),w.idxmax(); t0=w.index[0]; l=ld.get(s); note=[]
+    first={'x':X[s].dropna().index[0]} if s in X and X[s].notna().any() else {}
+    first|={i:W[i][s].first_valid_index() for i in W if s in W[i] and W[i][s].notna().sum()>=5}
+    if pd.isna(l): l=t0 if t0>Ts('2008-01-02') else Ts('1995-01-01')
+    # --- 1: from its first day?
+    new4=pd.notna(sc.get(s,np.nan)) and Ts(sc[s])>=l-dd(4*365) and not(pd.notna(ph.get(s,np.nan)) and Ts(ph[s])<l-dd(15) and l>Ts('2016-01-10'))
+    early={i:v for i,v in first.items() if v<l-dd(10)}
+    if set(early)=={LAG} and new4: first.pop(LAG); early={}   # one record puts closes of a parent before the first day of a new company
+    pair=lambda v,k:any(abs(a-b)<=dd(k) for n,a in enumerate(v) for b in v[n+1:])
+    deep=[v for i,v in first.items() if i!='x']+[t0]
+    def full(v):   # it holds most sessions from 1997 to our first close
+        q=v[(v.index>=Ts('1997-08-01'))&(v.index<w.index[0])]; n=np.busday_count('1997-08-01',str(w.index[0])[:10]); return v.index[0]<=Ts('1997-08-31') and len(q)>=.8*n and q.index.to_series().diff().max()<=dd(45)
+    back=w.index[0]<=Ts('1997-08-31') or any(full(W[i][s].dropna()) for i in first if i!='x')
+    if back: start=True
+    elif l<Ts('2008-01-01'): start=min(deep)<=max(l+dd(15),Ts('1997-08-31')) or (min(deep)<Ts('2008-01-01') and pair([v for v in deep if v<Ts('2008-01-01')],5))
+    elif early or t0<l-dd(10):
+        a=[first[i] for i in first]; start=(t0<l-dd(10) and s in L and t0<=min(a)+dd(10)) or (min(a+[t0])>=Ts('2017-01-01') and pair(sorted([*a,t0])[:2],10))
+    else: start=l>=Ts('2016-09-29') or (BOTH in first and l-dd(10)<=first[BOTH]<=l+dd(40)) or new4
+    # --- 2: does any record show more before our first close?
+    pre=0
+    for i in first:
+        v=(X if i=='x' else W[i])[s].dropna(); j=v.index.intersection(w.index); q=v[:w.index[0]-dd(1)]
+        if len(q) and len(j)>=5: pre=max(pre,float(q.max()*(w[j[:60]]/v[j[:60]]).median()/T))
+    if un and un[0]>T*1.0005: note.append('a day between two steps')
+    # --- 3: is it the day?
+    pr=raw[s].get(d) if s in raw else None; proof=pr is not None and abs(pr/T-1)<.0006; yes=no=0; near=False; over=[]; dis=[]
+    for i in first:
+        v=(X if i=='x' else W[i])[s].dropna(); v=v[v.index.isin(w.index)]
+        if i=='x' and d<Ts('2025-12-24'): continue   # weekly before the last year
+        if len(v) and v.index[-1]>=Ts('2026-09-01'):   # its highest in today's number of shares, where another day wins
+            e=v.idxmax(); r=float(v[e]*(w[v.index[-1]]/v.iloc[-1])/T)
+            if e!=d and r>1.0005 and w[e]>=T*.9: over.append((i,str(e)[:10],round(r,4)))
+        if d not in v.index: continue
+        e=v.idxmax(); ok=e==d or v[d]>=v.max()*.9995
+        yes+=ok; no+=not ok; near|=not ok and w[e]>=T*.97; dis=dis+[(str(i),str(e)[:10],round(float(w[e]/T),3))] if not ok else dis
+    sure=(proof and not over) or yes>no+len(over) or (yes>0 and yes==no and not near)
+    y,yd=hiday[s]; clash=(y and T<y*.9994) or (y and yd and str(d)[:10]==yd and abs(T/y-1)>.0006) or (d>=Ts('2025-12-24') and y and yd and str(d)[:10]!=yd and abs(T/y-1)>.0006)
+    c='start' if not start or pre>1.0005 or note else 'day' if not sure or clash else None
+    why[s]=dict(T=round(T,2),d=str(d)[:10],t0=str(t0)[:10],l=str(l)[:10],start=bool(start),pre=round(pre,2),proof=bool(proof),yes=int(yes),no=int(no),clash=bool(clash),over=over,dis=dis,c=c,note=note)
+    out[s]=[None,None,('day' if c=='day' else str(t0)[:7])] if c else [round(T,2),str(d)[:10],None]
+json.dump(out,open(HERE+'highs.json','w'),separators=(',',':')); json.dump(why,open(HERE+'../tmp/highs_why.json','w'))
+Y=pd.DataFrame(why).T; print('with a date',sum(v[1] is not None for v in out.values()),'in words',Y.c.value_counts().to_dict(),'| more before',int((Y.pre.astype(float)>1.0005).sum()),'start not known',int((~Y.start.astype(bool)).sum()),'clash with the one-year high',Y[Y.clash.astype(bool)].index.tolist())
+for k,n in (('tm','the 750'),('n1000','Nifty 1000'),('small','smaller')): q=[x[0] for x in J['lists'][k]]; print(n,len(q),'date',sum(out[s][1] is not None for s in q),'words',sum(out[s][1] is None for s in q))
+print('days not sure',Y[Y.c=='day'].drop(columns=['start','note']).to_string())

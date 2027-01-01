@@ -1,0 +1,28 @@
+import json,re,numpy as np,pandas as pd,sys
+sys.path.insert(0,'/tmp/claude-0/s/737984279691/scratchpad/studio/stock_step6/stat')
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+A=json.load(open(S+'stock_step6/stat/all.json'))
+t=open(S+'stock_step3b/three_companies_tables.md').read()
+num=lambda v:float(re.sub(r'[,%₹ ]','',v)) if re.search(r'\d',v) else np.nan
+for c,h in (('SAILIFE','SAILIFE'),('ITC','ITC'),('RATNAVEER','RATNAVEER')):
+    m=re.search(r'^## .*'+h+r'.*$',t,re.M|re.I); b=t[m.end():]; b=b.split('\n## ')[0]
+    for part in b.split('**'):
+        pass
+    i=[k for k in re.finditer(r'\*\*[^*]*\*\*',b)]
+    if c=='SAILIFE': print([k.group(0) for k in i])
+    k=[x for x in i if re.search('profit',x.group(0),re.I) and not re.search('quarter',x.group(0),re.I)]
+    seg=b[k[0].end():].strip().split('\n\n')[0].split('\n'); hd=[x.strip() for x in seg[0].strip('|').split('|')]; R={}
+    for l in seg[1:]:
+        q=[x.strip() for x in l.strip('|').split('|')]; R[re.sub(r'[\xa0+]',' ',q[0]).strip()]=[num(x) for x in q[1:]]
+    y=[x for x in hd if re.search(r'\d{4}|TTM',x)]
+    if c=='SAILIFE': print(hd,list(R))
+    oi=R[[z for z in R if z.lower().startswith('other income')][0]]; tx=R[[z for z in R if z.lower().startswith('tax')][0]]; nt=R[[z for z in R if z.lower().startswith('net profit')][0]]; sl=R[[z for z in R if z.lower().startswith(('sales','revenue'))][0]]
+    x={a:n-o*(1-(q if q==q else 0)/100) for a,n,o,q in zip(y,nt,oi,tx)}
+    rows=[l.split(' | ') for l in A[c]['table c-quarters']]; pg={r[0]:r[1:] for r in rows if re.match(r'Mar \d{4}$',r[0]) and '₹' in r[1]}
+    prof={}; keep={}
+    for r in rows:
+        if re.match(r'Mar \d{4}$',r[0]):
+            v=num(r[1].replace('−','-').replace('₹','')); 
+            prof.setdefault(r[0],[]).append(v)
+    for a in y:
+        if a in prof: print(c,a,'mine',round(x[a],1),'of100',round(100*x[a]/sl[y.index(a)],1),'page [share?, profit, sales, of100]',prof[a])

@@ -1,0 +1,2183 @@
+{
+ "read_me": [
+  "Statistician, 29 December 2026, extra round of the stock page. Prices to 24 December 2026, profit to September 2026. Only what is listed here, or in the earlier approved list (T1 to T14) where an entry names it, may be printed. Reasons: verdicts.md.",
+  "REPLACES the earlier list: Ratnaveer's profit per share is +11%, not -1% (T8); its total profit +56%, not about +60%; Sai Life +15%, not +16%; \"took no part in the share issue\" (T13) and \"figures of the company alone\" (T3) go; results days by the last 8, not 14 (T12).",
+  "NEVER: a fair price, or what a share would cost at last year's times; \"cheap\", \"dear\", \"good\", \"strong\", a score, a forecast, advice; ITC split over one year; a split, a multiple or a place of a stuck share without the word \"stuck\"; cash for each ₹100 of profit; one year of cash alone; Ratnaveer's loans or growth without its new shares and the ₹447 crore in the bank.",
+  "NEVER about owners: \"sold\", \"refused\", \"took no part\", \"foreign funds sell\". ITC's holders before December 2023 are not comparable.",
+  "NEVER for the 117 financial companies: operating profit, cash, interest, margin.",
+  "NOT CHECKED against annual reports: the company tables before March 2026 and all owners' per cents. They may stand in a preview, not on the published page, until they are checked. No lender's page or filing has been opened.",
+  "TRAPS in the filings: face value and share counts are mistyped in some (Ratnaveer), a quarter's per-share figure may use the year's average, sales may hold excise duty, \"group\" may begin only in 2026.",
+  "ONE MEASURE EACH: profit per share = profit over the average number of shares of that quarter; times of profit = price over four quarters' profit for each share existing today; ordinary day and results day = middle plain move.",
+  "Paths of series are relative to work/stock_stat3b/; empty = no figure, leave a gap."
+ ],
+ "rows": [
+  {
+   "id": "S0",
+   "group": "How is it doing?",
+   "question": "It is stuck. Can I get out?",
+   "sentences": {
+    "RATNAVEER": "as T2 and T1 of the approved list, unchanged"
+   },
+   "figures": {},
+   "date": "2026-12-24",
+   "files": [
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T1, T2"
+   ],
+   "caution": "Only while it applies. While stuck: S6 is absent, S4 and the one-year change stand pale with the word \"stuck\".",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "as others",
+   "series": null
+  },
+  {
+   "id": "S1",
+   "group": "How is it doing?",
+   "question": "What does it make?",
+   "sentences": {
+    "SAILIFE": "Sai Life researches, develops and makes medicines for other companies.",
+    "ITC": "ITC: cigarettes, packaged food and goods, farm trade, paper. In the year to March 2026, ₹82 of each ₹100 its businesses earned came from cigarettes; in July to September 72.",
+    "RATNAVEER": "Ratnaveer: products of iron and steel. Its filing names no product, only \"domestic\" and \"outside India\"."
+   },
+   "figures": {
+    "ITC_segment_profit_cr": {
+     "year_to_mar_2026": {
+      "cigarettes": 22245.6,
+      "all": 27066.1
+     },
+     "jul_sep_2026": {
+      "cigarettes": 4044.5,
+      "all": 5589.0
+     }
+    },
+    "SAILIFE_filing_words": "Contract Research, Development and Manufacturing (CRDMO)"
+   },
+   "date": "filings of March and September 2026",
+   "files": [
+    "stock_step3b/filings/",
+    "lists/classification.csv"
+   ],
+   "caution": "The words are the company's own names of its parts, approved once by a person. Segment profit is before interest, tax and what the company assigns to no part.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "as others",
+   "series": null
+  },
+  {
+   "id": "S2",
+   "group": "How is it doing?",
+   "question": "What must I know about these figures?",
+   "sentences": {
+    "SAILIFE": "Listed on 18 December 2024: everything covers two years.",
+    "ITC": "Hotels split off on 6 January 2025, older prices restated. It bought a paper business on 1 August 2026, so its newest quarter is not like the one before. At the same price its one-year change goes from -27% to about -8% by 25 January.",
+    "RATNAVEER": "58% more shares than in September 2025. One of 405 smaller companies."
+   },
+   "figures": {
+    "ITC_if_price_stands_still": {
+     "now": -27.1,
+     "8_january": -13.0,
+     "25_january": -8.3
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T3, T5",
+    "stock_step3b/filings/ITC_2026-09_group.xml note 4"
+   ],
+   "caution": "Only the notes that apply. \"The company alone, not a group\" is no longer true for Ratnaveer: the filings of March and September 2026 hold group figures too; profit differs by less than ₹0.1 crore.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "as others",
+   "series": null
+  },
+  {
+   "id": "S3",
+   "group": "How is it doing?",
+   "question": "How is it doing, and is that its own doing?",
+   "sentences": {
+    "SAILIFE": "In 12 months +150%; the middle healthcare share +21%, the Nifty 500 -1%. On 24 December +1.5%, an ordinary day for it.",
+    "ITC": "In 12 months -27%, with ₹14.50 of dividends about -23.5%; the middle share of everyday goods -11%. On 24 December -2.4%: its ordinary day is 0.8%.",
+    "RATNAVEER": "In 12 months +93%, on paper: the last price is stuck."
+   },
+   "figures": {
+    "twelve_months": {
+     "SAILIFE": 149.9,
+     "ITC": -27.1,
+     "RATNAVEER": 93.5,
+     "nifty_500": -0.8,
+     "healthcare_middle": 21.0,
+     "consumer_goods_middle": -11.3
+    },
+    "ordinary_day": {
+     "SAILIFE": 1.3,
+     "ITC": 0.8,
+     "RATNAVEER": 1.8
+    },
+    "dividends_12_months_rs": {
+     "ITC": 14.5
+    },
+    "dividends_of_100_rupees_of_price": {
+     "ITC": 4.9
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T4, T7",
+    "events/corporate_actions.parquet"
+   ],
+   "caution": "Sector = members of the first day. The dividend line only where one was paid in 12 months (570 of the 750). Older dividends: not until joined and checked.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "change since listing beside the market over the same days; no year, no ordinary day under 100 sessions",
+   "series": {
+    "files": [
+     "../scr_statistician/series/three_bars.csv",
+     "../scr_statistician/series/daily_moves_250.csv"
+    ]
+   }
+  },
+  {
+   "id": "S4",
+   "group": "How is it doing?",
+   "question": "How far below its high, and since when has it cost this?",
+   "sentences": {
+    "SAILIFE": "At its highest close since it was listed on 18 December 2024. Worst fall since: 19%.",
+    "ITC": "27% below its one-year high, 38% below that of September 2024. It first cost today's price on 30 June 2017.",
+    "RATNAVEER": "42% below its high of 21 December 2026; it first cost this on 31 August 2026. Fell 53% once before, in 2024-25."
+   },
+   "figures": {
+    "below_high": {
+     "SAILIFE": 0,
+     "ITC": -38.3,
+     "RATNAVEER": -42.4
+    },
+    "first_at_this_price": {
+     "SAILIFE": "2026-12-24",
+     "ITC": "2017-06-30",
+     "RATNAVEER": "2026-08-31"
+    },
+    "how_common": "229 of the 577 shares of today's 750 that have five years of prices first cost today's price more than five years ago",
+    "folded_was_that_far_below": {
+     "20_to_30": [
+      40,
+      71
+     ],
+     "30_to_50": [
+      23,
+      56
+     ]
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "prices/adjusted_close_1996_2009.parquet",
+    "prices/adjusted_close_2008_on.parquet",
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T6, T14"
+   ],
+   "caution": "Without dividends. Heading \"highest since\", with the start. The groups of T14 only for shares of the Nifty 500, only at 20% or more below, folded.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "the line since listing, no words on falls",
+   "series": {
+    "files": [
+     "series/price_SAILIFE.csv",
+     "series/price_ITC.csv",
+     "series/price_RATNAVEER.csv"
+    ],
+    "from": "listing or 23 December 2016"
+   }
+  },
+  {
+   "id": "S5",
+   "group": "How is it doing?",
+   "question": "Where does it stand, and is it inside the rules?",
+   "sentences": {
+    "SAILIFE": "4th of 750, 3rd of 68 in healthcare.",
+    "ITC": "262nd of 750, 11th of 43 in everyday goods; 27% below its one-year high, so outside the lines.",
+    "RATNAVEER": "90th of 405, counted at a stuck price."
+   },
+   "figures": {},
+   "date": "2026-12-24",
+   "files": [
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T10"
+   ],
+   "caution": "Always \"of 750\" or \"of 405\".",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "\"Not ranked yet: a place needs three of five periods\" where that is so",
+   "series": {
+    "files": [
+     "../scr_statistician/series/place_sai_itc.csv",
+     "../scr_statistician/series/places_held.csv"
+    ]
+   }
+  },
+  {
+   "id": "S6",
+   "group": "What does the company earn?",
+   "question": "What did the last result say, for each share?",
+   "sentences": {
+    "SAILIFE": "July to September: ₹4.63 a share, a year before 4.01, up 15%. Reported on 5 November; the next session +12.0%, the market +1.0%.",
+    "ITC": "July to September: ₹3.32 a share, a year before 4.09, down 19%. Reported on 2 November; the next session +2.8%, the market +1.3%.",
+    "RATNAVEER": "July to September: ₹3.24 a share, a year before 2.91, up 11%. Total profit rose 56%, but it is spread over more shares, and less tax was taken. Reported on 30 October; the next session +5.3%, the market +1.6%."
+   },
+   "figures": {
+    "per_share": {
+     "SAILIFE": [
+      4.01,
+      4.63,
+      15
+     ],
+     "ITC": [
+      4.09,
+      3.32,
+      -19
+     ],
+     "RATNAVEER": [
+      2.91,
+      3.24,
+      11
+     ]
+    },
+    "three_quarters_before": {
+     "SAILIFE": [
+      4.77,
+      4.93,
+      3.46
+     ],
+     "ITC": [
+      3.94,
+      4.3,
+      3.51
+     ],
+     "RATNAVEER": [
+      2.92,
+      2.58,
+      2.6
+     ]
+    },
+    "steps_change_pct": {
+     "SAILIFE": {
+      "sales": 23,
+      "before_tax": 17,
+      "after_tax": 17,
+      "per_share": 15
+     },
+     "ITC": {
+      "sales_without_excise_duty": 4,
+      "before_tax": -18,
+      "after_tax": -19,
+      "per_share": -19
+     },
+     "RATNAVEER": {
+      "sales": 35,
+      "before_tax": 37,
+      "after_tax": 56,
+      "per_share": 11
+     }
+    },
+    "tax_of_100": {
+     "RATNAVEER": [
+      23.2,
+      12.6
+     ]
+    },
+    "days_old_on_24_december": {
+     "SAILIFE": 49,
+     "ITC": 52,
+     "RATNAVEER": 55
+    },
+    "results_day_against_ordinary_day": {
+     "measure": "middle plain move of the session after the last 8 results; ordinary = middle plain move of 250 sessions",
+     "SAILIFE": [
+      4.5,
+      1.3
+     ],
+     "ITC": [
+      2.1,
+      0.8
+     ],
+     "RATNAVEER": [
+      4.8,
+      1.8
+     ],
+     "middle_of_654_shares": [
+      2.7,
+      1.3
+     ]
+    },
+    "next": "expected around 5 February (Sai Life), 29 January (ITC), 31 January (Ratnaveer), as last year; not announced"
+   },
+   "date": "quarter to 2026-09-30",
+   "files": [
+    "stock_step3b/filings/",
+    "companies/quarterly_results.csv",
+    "companies/share_counts_since_1998.csv",
+    "extra/results_filings.parquet"
+   ],
+   "caution": "Rule: profit of the quarter over the average number of shares in it. Ratnaveer's filing of September 2025 prints 3.07 because it divides by 5.03 crore shares, though 5.3 crore existed all quarter; touch says so. From loss to profit in words. The session is a date, not a cause.",
+   "instead_for_a_lender": "profit for each share, without the steps from sales",
+   "instead_when_listed_two_months": "the newest quarter in rupees; a year before only if the offer papers hold it",
+   "series": {
+    "inline": "series.quarters",
+    "files": [
+     "results_days_SAILIFE.csv",
+     "results_days_ITC.csv",
+     "results_days_RATNAVEER.csv"
+    ]
+   }
+  },
+  {
+   "id": "S7",
+   "group": "What does the company earn?",
+   "question": "Is it growing, quarter by quarter and year by year?",
+   "sentences": {
+    "SAILIFE": "Profit was ₹73 crore in the year to March 2019, 6 in 2022, 349 in 2026. Of ₹100 of sales 16 are left.",
+    "ITC": "₹16.51 a share in the year to March 2026, 16.39 two years before. The year between holds a one-off gain. Of ₹100 of sales 25 are left.",
+    "RATNAVEER": "Total profit from ₹31 to 64 crore in two years, for each share from about 7.3 to 11.1. Of ₹100 of sales 6 are left."
+   },
+   "figures": {
+    "left_of_100_of_sales_12_months_to_sep_2026": {
+     "SAILIFE": 15.9,
+     "ITC": 24.9,
+     "RATNAVEER": 6.2
+    },
+    "fold_earned_on_100_in_the_business_year_to_mar_2026": {
+     "SAILIFE": 20,
+     "ITC": 39,
+     "RATNAVEER": 12
+    }
+   },
+   "date": "quarter to 2026-09-30, year to 2026-03-31",
+   "files": [
+    "companies/quarterly_results.csv",
+    "stock_step3b/three_companies_tables.md (older years: if confirmed)",
+    "stock_step3b/filings/"
+   ],
+   "caution": "Per share stands first. ITC's sales without the excise duty it passes on (with it: +44% in the quarter, a tax change, not growth). March 2025 of ITC hatched. Older years: if confirmed. The margin only against the share's own past.",
+   "instead_for_a_lender": "income and profit for each share; never \"operating profit\", which our file prints as a minus for banks",
+   "instead_when_listed_two_months": "only the quarters it has; no growth in per cent under eight",
+   "series": {
+    "inline": [
+     "series.quarters",
+     "series.years"
+    ]
+   }
+  },
+  {
+   "id": "S8",
+   "group": "What is paid for that profit?",
+   "question": "Does it earn more, or is more paid for the same profit?",
+   "sentences": {
+    "SAILIFE": "In a year the price rose 150%. Profit for each share rose 29%; buyers pay 127 times a year's profit, a year ago 66. The middle healthcare company: 47.",
+    "ITC": "Over two years the price fell 33%: profit for each share fell 8%, and 20 times a year's profit is paid instead of 27. One year cannot be split: a one-off gain sits in the year before.",
+    "RATNAVEER": "Not shown: the price is stuck, and 58% more shares came within a year."
+   },
+   "figures": {
+    "SAILIFE": {
+     "price": [
+      900.7,
+      2250.6,
+      149.9
+     ],
+     "four_quarters_per_share": [
+      13.73,
+      17.75,
+      29
+     ],
+     "times": [
+      65.6,
+      126.8,
+      93
+     ]
+    },
+    "ITC_two_years": {
+     "price": [
+      439.8,
+      296.5,
+      -32.6
+     ],
+     "four_quarters_per_share": [
+      16.45,
+      15.08,
+      -8.3
+     ],
+     "times": [
+      26.7,
+      19.7,
+      -26
+     ]
+    },
+    "shown_for": {
+     "one_year": 530,
+     "two_years_instead": 22,
+     "none": 198,
+     "of": 750
+    },
+    "not_shown_because": {
+     "one_quarter_over_half": 91,
+     "loss": 58,
+     "over_10pct_new_shares": 32,
+     "fewer_than_eight_quarters": 22,
+     "part_split_off": 9,
+     "no_price_a_year_ago": 8
+    },
+    "how_common": "members of a year ago: 535 can be split, 319 of them fell, 218 of these earned more for each share"
+   },
+   "date": "2026-12-24, profit to September 2026",
+   "files": [
+    "companies/quarterly_results.csv",
+    "prices/adjusted_close_2008_on.parquet",
+    "companies/share_counts_since_1998.csv",
+    "work/stock_stat3b/split.py"
+   ],
+   "caution": "Never \"at last year's times it would cost\". Never ITC over one year (it would read: 35% more is paid). ITC's older profit still holds the hotels, its older price does not: the fall of profit is a little overstated.",
+   "instead_for_a_lender": "as others: 94 of the 117 financial companies can be split",
+   "instead_when_listed_two_months": "absent; \"times of profit\" once four quarters are held",
+   "series": {
+    "file": "../scr_statistician/series/times_of_profit_daily.csv",
+    "columns": [
+     "SAILIFE",
+     "ITC"
+    ]
+   }
+  },
+  {
+   "id": "S9",
+   "group": "Is the money there?",
+   "question": "Does the business bring in the money it spends?",
+   "sentences": {
+    "SAILIFE": "In three years the business brought in ₹1,086 crore; 1,142 went into plant.",
+    "ITC": "In three years the business brought in ₹53,270 crore; 7,690 went into plant. The rest went to its owners as dividends.",
+    "RATNAVEER": "In three years the business brought in ₹59 crore; 311 went into plant. Lenders and new shares brought 481. In the last of these years the business itself lost 48 of cash."
+   },
+   "figures": {
+    "three_years_to_mar_2026_cr": {
+     "SAILIFE": {
+      "in": 1086,
+      "plant": 1142
+     },
+     "ITC": {
+      "in": 53270,
+      "plant": 7690
+     },
+     "RATNAVEER": {
+      "in": 59,
+      "plant": 311,
+      "lenders_and_owners": 481
+     }
+    },
+    "latest_half_year_cr": {
+     "SAILIFE": {
+      "in": 190,
+      "plant": 560
+     },
+     "ITC": {
+      "in": 8363,
+      "plant": 1062
+     },
+     "RATNAVEER": {
+      "in": -30,
+      "plant": 83,
+      "new_shares": 384,
+      "loans_paid_back": 71
+     }
+    },
+    "in_the_bank_30_sep_2026_cr": {
+     "SAILIFE": 59,
+     "ITC": 4013,
+     "RATNAVEER": 447
+    },
+    "also_in_short_investments_cr": {
+     "SAILIFE": 48,
+     "ITC": 17510
+    },
+    "unpaid_bills_sep_2025_sep_2026_cr": {
+     "RATNAVEER": [
+      118,
+      220
+     ]
+    },
+    "dividends_paid_year_to_mar_2026_cr": {
+     "ITC": 18272
+    }
+   },
+   "date": "years to 2026-03-31; half-year to 2026-09-30",
+   "files": [
+    "stock_step3b/three_companies_tables.md (older years: if confirmed)",
+    "stock_step3b/filings/"
+   ],
+   "caution": "Three years together, each year on touch. Money of March 2026 agrees with the filing for all three; the two years before: if confirmed. Before interest and rent on leases. A company that builds spends ahead; below zero is no fault by itself. Never \"cash for each ₹100 of profit\": ITC's profit holds a gain without cash. Ratnaveer always with the ₹447 crore in the bank.",
+   "instead_for_a_lender": "absent for all 117 financial companies: money lent out is their trade. There: \"Own money for each ₹100 it holds\", once a lender's filing has been read",
+   "instead_when_listed_two_months": "only if a full year of money in and out has been filed; else \"first yearly figures in May\"",
+   "series": {
+    "inline": "series.cash"
+   }
+  },
+  {
+   "id": "S10",
+   "group": "Is the money there?",
+   "question": "How much of what it earns goes to its lenders?",
+   "sentences": {
+    "SAILIFE": "Of each ₹100 earned before interest and tax, 7 went to lenders. Loans rose from ₹95 to 448 crore in six months; the 7 holds little of their interest yet.",
+    "ITC": "Of each ₹100 earned before interest and tax, less than 1 went to lenders. Loans ₹243 crore.",
+    "RATNAVEER": "Of each ₹100 earned before interest and tax, 24 went to lenders. Loans ₹264 crore, with 447 in the bank."
+   },
+   "figures": {
+    "interest_of_each_100": {
+     "SAILIFE": 6.6,
+     "ITC": 0.5,
+     "RATNAVEER": 24.1
+    },
+    "loans_cr_mar_sep_2026": {
+     "SAILIFE": [
+      95,
+      448
+     ],
+     "ITC": [
+      2186,
+      243
+     ],
+     "RATNAVEER": [
+      335,
+      264
+     ]
+    },
+    "leases_cr_sep_2026": {
+     "SAILIFE": 171,
+     "ITC": 248,
+     "RATNAVEER": null
+    }
+   },
+   "date": "twelve months to 2026-09-30; loans on 2026-09-30",
+   "files": [
+    "stock_step3b/filings/"
+   ],
+   "caution": "Loans without leases, as the filing names them; the interest holds that of leases too. Before one-off items. When it earns less than its interest: say so in words. Never loans against own money for Ratnaveer without \"because new shares came\".",
+   "instead_for_a_lender": "absent. \"It lives on borrowed money, so its debt says nothing by itself. Loans that go bad: not held yet.\"",
+   "instead_when_listed_two_months": "as others, from the first half-year filed",
+   "series": {
+    "inline": "series.years, interest_of_each_100_before_interest_and_tax"
+   }
+  },
+  {
+   "id": "S11",
+   "group": "Who else holds it, and can I sell?",
+   "question": "Who comes, who goes, and is my part getting smaller?",
+   "sentences": {
+    "SAILIFE": "The founders hold 7.3 crore shares, as many as at the listing. Funds went from 5.3 to 11.0 crore shares between March and September 2025 and stand there since.",
+    "ITC": "It has no founder who controls it. Foreign holders own 416 crore shares, in December 2023 539; Indian funds and insurers 624, then 524.",
+    "RATNAVEER": "The founders hold 3.25 crore shares, as many as before the offer of August. The company has more shares now, so their part went from 45.5 to 38.7%."
+   },
+   "figures": {
+    "of_100_shares_today_new": {
+     "RATNAVEER": {
+      "since": "December 2023",
+      "new": 42
+     },
+     "SAILIFE": {
+      "since": "listing",
+      "new": 2
+     }
+    },
+    "RATNAVEER_offer": {
+     "terms": "7 new for 40",
+     "price": 264,
+     "ex_date": "2026-08-25",
+     "close_that_day": 263.43
+    }
+   },
+   "date": "2026-09-30",
+   "files": [
+    "stock_step3b/three_companies_tables.md (older years: if confirmed)",
+    "companies/share_counts_since_1998.csv",
+    "companies/promoter_holding.csv",
+    "events/corporate_actions.parquet"
+   ],
+   "caution": "One sentence open, the picture folded. In shares, not in per cent. Never \"sold\", \"refused\", \"took no part\", \"bought none\" (we see their number on two days, no trades). ITC begins in December 2023: in the year to March 2023 the foreign part went from 12 to 43% by a new label. \"Foreign holders\", not \"foreign funds\". Take the number of shares from the same filing as the per cent. Per cent: if confirmed.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "the owners at the listing, no change",
+   "series": {
+    "inline": "series.owners"
+   }
+  },
+  {
+   "id": "S12",
+   "group": "Who else holds it, and can I sell?",
+   "question": "How much is traded a day?",
+   "sentences": {
+    "SAILIFE": "₹157 crore on a usual day, a year ago 19.",
+    "ITC": "₹378 crore on a usual day.",
+    "RATNAVEER": "₹6.7 crore on 24 December, before the fall 141 on a usual day."
+   },
+   "figures": {},
+   "date": "2026-12-24",
+   "files": [
+    "/home/user/Paresh/docs/archive/S353_PAGES/scr_stock_3_statistician_approved.json T11"
+   ],
+   "caution": "Folded; opens at the top when the share is stuck. Of shares whose trading grew fourfold, 41 in 100 traded less than half of it a year later: touch.",
+   "instead_for_a_lender": "as others",
+   "instead_when_listed_two_months": "middle of the sessions it has",
+   "series": {
+    "file": "../scr_statistician/series/traded_a_day_by_month.csv"
+   }
+  }
+ ],
+ "series": {
+  "quarters": {
+   "SAILIFE": [
+    {
+     "quarter_end": "2023-12-31",
+     "announced": null,
+     "sales_cr": 384.0,
+     "operating_profit_cr": 96.0,
+     "net_profit_cr": 40.0,
+     "per_100_of_sales": 10.42,
+     "profit_per_share": null,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": null,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-03-31",
+     "announced": null,
+     "sales_cr": 439.0,
+     "operating_profit_cr": 125.0,
+     "net_profit_cr": 56.0,
+     "per_100_of_sales": 12.76,
+     "profit_per_share": null,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": null,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-06-30",
+     "announced": null,
+     "sales_cr": 280.0,
+     "operating_profit_cr": 26.0,
+     "net_profit_cr": -14.0,
+     "per_100_of_sales": -5.0,
+     "profit_per_share": null,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": null,
+     "odd": false,
+     "loss": true,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-09-30",
+     "announced": null,
+     "sales_cr": 396.0,
+     "operating_profit_cr": 102.0,
+     "net_profit_cr": 42.0,
+     "per_100_of_sales": 10.61,
+     "profit_per_share": null,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": null,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-12-31",
+     "announced": "2025-02-07 16:00",
+     "sales_cr": 440.0,
+     "operating_profit_cr": 120.0,
+     "net_profit_cr": 54.0,
+     "per_100_of_sales": 12.27,
+     "profit_per_share": 2.59,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": null,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-03-31",
+     "announced": "2025-05-14 00:40",
+     "sales_cr": 580.0,
+     "operating_profit_cr": 158.0,
+     "net_profit_cr": 88.0,
+     "per_100_of_sales": 15.17,
+     "profit_per_share": 4.24,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-06-30",
+     "announced": "2025-08-07 23:43",
+     "sales_cr": 496.0,
+     "operating_profit_cr": 121.0,
+     "net_profit_cr": 60.0,
+     "per_100_of_sales": 12.1,
+     "profit_per_share": 2.91,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.24,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-09-30",
+     "announced": "2025-11-06 20:36",
+     "sales_cr": 537.0,
+     "operating_profit_cr": 146.0,
+     "net_profit_cr": 84.0,
+     "per_100_of_sales": 15.64,
+     "profit_per_share": 4.01,
+     "note": null,
+     "profit_per_share_filed": 4.01,
+     "shares_rose_inside_quarter_pct": 0.36,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-12-31",
+     "announced": "2026-02-05 21:37",
+     "sales_cr": 556.0,
+     "operating_profit_cr": 188.0,
+     "net_profit_cr": 100.0,
+     "per_100_of_sales": 17.99,
+     "profit_per_share": 4.77,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.52,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 84
+    },
+    {
+     "quarter_end": "2026-03-31",
+     "announced": "2026-05-14 23:15",
+     "sales_cr": 602.0,
+     "operating_profit_cr": 177.0,
+     "net_profit_cr": 104.0,
+     "per_100_of_sales": 17.28,
+     "profit_per_share": 4.93,
+     "note": null,
+     "profit_per_share_filed": 4.93,
+     "shares_rose_inside_quarter_pct": 0.66,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 16
+    },
+    {
+     "quarter_end": "2026-06-30",
+     "announced": "2026-08-06 23:45",
+     "sales_cr": 554.0,
+     "operating_profit_cr": 148.0,
+     "net_profit_cr": 73.0,
+     "per_100_of_sales": 13.18,
+     "profit_per_share": 3.46,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.16,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 19
+    },
+    {
+     "quarter_end": "2026-09-30",
+     "announced": "2026-11-05 23:21",
+     "sales_cr": 659.0,
+     "operating_profit_cr": 186.0,
+     "net_profit_cr": 98.0,
+     "per_100_of_sales": 14.87,
+     "profit_per_share": 4.63,
+     "note": null,
+     "profit_per_share_filed": 4.63,
+     "shares_rose_inside_quarter_pct": 0.13,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 15
+    }
+   ],
+   "ITC": [
+    {
+     "quarter_end": "2023-09-30",
+     "announced": "2023-10-19 21:51",
+     "sales_cr": 17774.0,
+     "operating_profit_cr": 6454.0,
+     "net_profit_cr": 4965.0,
+     "per_100_of_sales": 27.93,
+     "profit_per_share": 3.95,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.47,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2023-12-31",
+     "announced": "2024-01-29 19:01",
+     "sales_cr": 17195.0,
+     "operating_profit_cr": 6210.0,
+     "net_profit_cr": 5407.0,
+     "per_100_of_sales": 31.45,
+     "profit_per_share": 4.28,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-03-31",
+     "announced": "2024-05-23 17:00",
+     "sales_cr": 17038.0,
+     "operating_profit_cr": 6302.0,
+     "net_profit_cr": 5191.0,
+     "per_100_of_sales": 30.47,
+     "profit_per_share": 4.1,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-06-30",
+     "announced": "2024-08-01 16:27",
+     "sales_cr": 17778.0,
+     "operating_profit_cr": 6545.0,
+     "net_profit_cr": 5177.0,
+     "per_100_of_sales": 29.12,
+     "profit_per_share": 4.08,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-09-30",
+     "announced": "2024-10-24 19:33",
+     "sales_cr": 19990.0,
+     "operating_profit_cr": 6552.0,
+     "net_profit_cr": 5054.0,
+     "per_100_of_sales": 25.28,
+     "profit_per_share": 4.0,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.29,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 1
+    },
+    {
+     "quarter_end": "2024-12-31",
+     "announced": "2025-02-06 19:15",
+     "sales_cr": 18790.0,
+     "operating_profit_cr": 6362.0,
+     "net_profit_cr": 5013.0,
+     "per_100_of_sales": 26.68,
+     "profit_per_share": 3.94,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": -8
+    },
+    {
+     "quarter_end": "2025-03-31",
+     "announced": "2025-05-22 18:18",
+     "sales_cr": 18765.0,
+     "operating_profit_cr": 6519.0,
+     "net_profit_cr": 19808.0,
+     "per_100_of_sales": 105.56,
+     "profit_per_share": 15.76,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": true,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-06-30",
+     "announced": "2025-08-01 17:43",
+     "sales_cr": 21495.0,
+     "operating_profit_cr": 6816.0,
+     "net_profit_cr": 5343.0,
+     "per_100_of_sales": 24.86,
+     "profit_per_share": 4.19,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 3
+    },
+    {
+     "quarter_end": "2025-09-30",
+     "announced": "2025-10-30 18:06",
+     "sales_cr": 19502.0,
+     "operating_profit_cr": 6695.0,
+     "net_profit_cr": 5187.0,
+     "per_100_of_sales": 26.6,
+     "profit_per_share": 4.09,
+     "note": null,
+     "profit_per_share_filed": 4.09,
+     "shares_rose_inside_quarter_pct": 0.15,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 2
+    },
+    {
+     "quarter_end": "2025-12-31",
+     "announced": "2026-01-29 18:52",
+     "sales_cr": 20047.0,
+     "operating_profit_cr": 6883.0,
+     "net_profit_cr": 5018.0,
+     "per_100_of_sales": 25.03,
+     "profit_per_share": 3.94,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 0
+    },
+    {
+     "quarter_end": "2026-03-31",
+     "announced": "2026-05-21 18:32",
+     "sales_cr": 17825.0,
+     "operating_profit_cr": 6924.0,
+     "net_profit_cr": 5470.0,
+     "per_100_of_sales": 30.69,
+     "profit_per_share": 4.3,
+     "note": null,
+     "profit_per_share_filed": 4.3,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2026-06-30",
+     "announced": "2026-07-31 17:23",
+     "sales_cr": 19114.0,
+     "operating_profit_cr": 5181.0,
+     "net_profit_cr": 4509.0,
+     "per_100_of_sales": 23.59,
+     "profit_per_share": 3.51,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": -16
+    },
+    {
+     "quarter_end": "2026-09-30",
+     "announced": "2026-11-02 18:55",
+     "sales_cr": 20269.0,
+     "operating_profit_cr": 5645.0,
+     "net_profit_cr": 4229.0,
+     "per_100_of_sales": 20.86,
+     "profit_per_share": 3.32,
+     "note": null,
+     "profit_per_share_filed": 3.32,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": -19
+    }
+   ],
+   "RATNAVEER": [
+    {
+     "quarter_end": "2023-09-30",
+     "announced": "2023-10-28 15:37",
+     "sales_cr": 142.0,
+     "operating_profit_cr": 13.0,
+     "net_profit_cr": 8.0,
+     "per_100_of_sales": 5.63,
+     "profit_per_share": 2.08,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 27.13,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2023-12-31",
+     "announced": "2024-01-31 16:32",
+     "sales_cr": 193.0,
+     "operating_profit_cr": 18.0,
+     "net_profit_cr": 9.0,
+     "per_100_of_sales": 4.66,
+     "profit_per_share": 1.9,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-03-31",
+     "announced": "2024-05-23 11:56",
+     "sales_cr": 142.0,
+     "operating_profit_cr": 4.0,
+     "net_profit_cr": 6.0,
+     "per_100_of_sales": 4.23,
+     "profit_per_share": 1.15,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": true,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-06-30",
+     "announced": "2024-07-18 09:56",
+     "sales_cr": 204.0,
+     "operating_profit_cr": 25.0,
+     "net_profit_cr": 13.0,
+     "per_100_of_sales": 6.37,
+     "profit_per_share": 2.57,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2024-09-30",
+     "announced": "2024-11-09 16:58",
+     "sales_cr": 230.0,
+     "operating_profit_cr": 24.0,
+     "net_profit_cr": 12.0,
+     "per_100_of_sales": 5.22,
+     "profit_per_share": 2.3,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 11
+    },
+    {
+     "quarter_end": "2024-12-31",
+     "announced": "2025-01-28 18:27",
+     "sales_cr": 255.0,
+     "operating_profit_cr": 21.0,
+     "net_profit_cr": 11.0,
+     "per_100_of_sales": 4.31,
+     "profit_per_share": 2.24,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 5.82,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 18
+    },
+    {
+     "quarter_end": "2025-03-31",
+     "announced": "2025-05-14 20:05",
+     "sales_cr": 203.0,
+     "operating_profit_cr": 17.0,
+     "net_profit_cr": 11.0,
+     "per_100_of_sales": 5.42,
+     "profit_per_share": 2.01,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": null
+    },
+    {
+     "quarter_end": "2025-06-30",
+     "announced": "2025-07-28 18:14",
+     "sales_cr": 265.0,
+     "operating_profit_cr": 27.0,
+     "net_profit_cr": 15.0,
+     "per_100_of_sales": 5.66,
+     "profit_per_share": 2.8,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 9
+    },
+    {
+     "quarter_end": "2025-09-30",
+     "announced": "2025-11-03 19:24",
+     "sales_cr": 286.0,
+     "operating_profit_cr": 28.0,
+     "net_profit_cr": 15.0,
+     "per_100_of_sales": 5.24,
+     "profit_per_share": 2.91,
+     "note": "the filing prints 3.07, divided by 5.03 crore shares though 5.3 crore existed all quarter",
+     "profit_per_share_filed": 3.07,
+     "shares_rose_inside_quarter_pct": 0.0,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 27
+    },
+    {
+     "quarter_end": "2025-12-31",
+     "announced": "2026-01-31 18:44",
+     "sales_cr": 269.0,
+     "operating_profit_cr": 29.0,
+     "net_profit_cr": 17.0,
+     "per_100_of_sales": 6.32,
+     "profit_per_share": 2.92,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 17.93,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 30
+    },
+    {
+     "quarter_end": "2026-03-31",
+     "announced": "2026-05-12 21:26",
+     "sales_cr": 249.0,
+     "operating_profit_cr": 28.0,
+     "net_profit_cr": 17.0,
+     "per_100_of_sales": 6.83,
+     "profit_per_share": 2.58,
+     "note": "the filing prints 2.94, divided by the average of the whole year",
+     "profit_per_share_filed": 2.94,
+     "shares_rose_inside_quarter_pct": 3.01,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 28
+    },
+    {
+     "quarter_end": "2026-06-30",
+     "announced": "2026-07-24 17:39",
+     "sales_cr": 315.0,
+     "operating_profit_cr": 32.0,
+     "net_profit_cr": 18.0,
+     "per_100_of_sales": 5.71,
+     "profit_per_share": 2.6,
+     "note": null,
+     "profit_per_share_filed": null,
+     "shares_rose_inside_quarter_pct": 2.29,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": -7
+    },
+    {
+     "quarter_end": "2026-09-30",
+     "announced": "2026-10-30 19:19",
+     "sales_cr": 387.0,
+     "operating_profit_cr": 37.0,
+     "net_profit_cr": 24.0,
+     "per_100_of_sales": 6.2,
+     "profit_per_share": 3.24,
+     "note": null,
+     "profit_per_share_filed": 3.24,
+     "shares_rose_inside_quarter_pct": 12.99,
+     "odd": false,
+     "loss": false,
+     "against_a_year_ago_pct": 11
+    }
+   ]
+  },
+  "years": {
+   "SAILIFE": [
+    {
+     "year_to": "Mar 2019",
+     "sales_cr": 695.0,
+     "net_profit_cr": 73.0,
+     "per_100_of_sales": 10.5,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 17.52,
+     "earned_on_each_100_in_the_business": null,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2020",
+     "sales_cr": 726.0,
+     "net_profit_cr": 76.0,
+     "per_100_of_sales": 10.47,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 16.79,
+     "earned_on_each_100_in_the_business": 13.0,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2021",
+     "sales_cr": 760.0,
+     "net_profit_cr": 61.0,
+     "per_100_of_sales": 8.03,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 28.7,
+     "earned_on_each_100_in_the_business": 9.0,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2022",
+     "sales_cr": 870.0,
+     "net_profit_cr": 6.0,
+     "per_100_of_sales": 0.69,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 84.38,
+     "earned_on_each_100_in_the_business": 3.0,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2023",
+     "sales_cr": 1217.0,
+     "net_profit_cr": 10.0,
+     "per_100_of_sales": 0.82,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 83.51,
+     "earned_on_each_100_in_the_business": 6.0,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2024",
+     "sales_cr": 1465.0,
+     "net_profit_cr": 83.0,
+     "per_100_of_sales": 5.67,
+     "profit_per_share_table": null,
+     "interest_of_each_100_before_interest_and_tax": 44.67,
+     "earned_on_each_100_in_the_business": 11.0,
+     "status": "if confirmed",
+     "profit_per_share": null
+    },
+    {
+     "year_to": "Mar 2025",
+     "sales_cr": 1695.0,
+     "net_profit_cr": 170.0,
+     "per_100_of_sales": 10.03,
+     "profit_per_share_table": 8.16,
+     "interest_of_each_100_before_interest_and_tax": 25.49,
+     "earned_on_each_100_in_the_business": 14.0,
+     "status": "if confirmed",
+     "profit_per_share": 8.16
+    },
+    {
+     "year_to": "Mar 2026",
+     "sales_cr": 2192.0,
+     "net_profit_cr": 349.0,
+     "per_100_of_sales": 15.92,
+     "profit_per_share_table": 16.48,
+     "interest_of_each_100_before_interest_and_tax": 8.09,
+     "earned_on_each_100_in_the_business": 20.0,
+     "status": "sales, profit agree with the filing",
+     "profit_per_share": 16.48
+    },
+    {
+     "year_to": "TTM",
+     "sales_cr": 2371.0,
+     "net_profit_cr": 376.0,
+     "per_100_of_sales": 15.86,
+     "profit_per_share_table": 17.75,
+     "interest_of_each_100_before_interest_and_tax": 6.68,
+     "earned_on_each_100_in_the_business": null,
+     "status": "twelve months to September 2026",
+     "profit_per_share": 17.75
+    }
+   ],
+   "ITC": [
+    {
+     "year_to": "Mar 2015",
+     "sales_cr": 38817.0,
+     "net_profit_cr": 9779.0,
+     "per_100_of_sales": 25.19,
+     "profit_per_share_table": 8.04,
+     "interest_of_each_100_before_interest_and_tax": 0.63,
+     "earned_on_each_100_in_the_business": 47.0,
+     "status": "if confirmed",
+     "profit_per_share": 8.04
+    },
+    {
+     "year_to": "Mar 2016",
+     "sales_cr": 39192.0,
+     "net_profit_cr": 9501.0,
+     "per_100_of_sales": 24.24,
+     "profit_per_share_table": 7.74,
+     "interest_of_each_100_before_interest_and_tax": 0.52,
+     "earned_on_each_100_in_the_business": 40.0,
+     "status": "if confirmed",
+     "profit_per_share": 7.74
+    },
+    {
+     "year_to": "Mar 2017",
+     "sales_cr": 42768.0,
+     "net_profit_cr": 10477.0,
+     "per_100_of_sales": 24.5,
+     "profit_per_share_table": 8.47,
+     "interest_of_each_100_before_interest_and_tax": 0.3,
+     "earned_on_each_100_in_the_business": 36.0,
+     "status": "if confirmed",
+     "profit_per_share": 8.47
+    },
+    {
+     "year_to": "Mar 2018",
+     "sales_cr": 43449.0,
+     "net_profit_cr": 11493.0,
+     "per_100_of_sales": 26.45,
+     "profit_per_share_table": 9.24,
+     "interest_of_each_100_before_interest_and_tax": 0.66,
+     "earned_on_each_100_in_the_business": 34.0,
+     "status": "if confirmed",
+     "profit_per_share": 9.24
+    },
+    {
+     "year_to": "Mar 2019",
+     "sales_cr": 48340.0,
+     "net_profit_cr": 12836.0,
+     "per_100_of_sales": 26.55,
+     "profit_per_share_table": 10.27,
+     "interest_of_each_100_before_interest_and_tax": 0.37,
+     "earned_on_each_100_in_the_business": 34.0,
+     "status": "if confirmed",
+     "profit_per_share": 10.27
+    },
+    {
+     "year_to": "Mar 2020",
+     "sales_cr": 49388.0,
+     "net_profit_cr": 15593.0,
+     "per_100_of_sales": 31.57,
+     "profit_per_share_table": 12.45,
+     "interest_of_each_100_before_interest_and_tax": 0.4,
+     "earned_on_each_100_in_the_business": 32.0,
+     "status": "if confirmed",
+     "profit_per_share": 12.45
+    },
+    {
+     "year_to": "Mar 2021",
+     "sales_cr": 49257.0,
+     "net_profit_cr": 13383.0,
+     "per_100_of_sales": 27.17,
+     "profit_per_share_table": 10.69,
+     "interest_of_each_100_before_interest_and_tax": 0.32,
+     "earned_on_each_100_in_the_business": 28.0,
+     "status": "if confirmed",
+     "profit_per_share": 10.69
+    },
+    {
+     "year_to": "Mar 2022",
+     "sales_cr": 60645.0,
+     "net_profit_cr": 15503.0,
+     "per_100_of_sales": 25.56,
+     "profit_per_share_table": 12.37,
+     "interest_of_each_100_before_interest_and_tax": 0.29,
+     "earned_on_each_100_in_the_business": 33.0,
+     "status": "if confirmed",
+     "profit_per_share": 12.37
+    },
+    {
+     "year_to": "Mar 2023",
+     "sales_cr": 70919.0,
+     "net_profit_cr": 19477.0,
+     "per_100_of_sales": 27.46,
+     "profit_per_share_table": 15.44,
+     "interest_of_each_100_before_interest_and_tax": 0.3,
+     "earned_on_each_100_in_the_business": 39.0,
+     "status": "if confirmed",
+     "profit_per_share": 15.44
+    },
+    {
+     "year_to": "Mar 2024",
+     "sales_cr": 67932.0,
+     "net_profit_cr": 20751.0,
+     "per_100_of_sales": 30.55,
+     "profit_per_share_table": 16.39,
+     "interest_of_each_100_before_interest_and_tax": 0.14,
+     "earned_on_each_100_in_the_business": 36.0,
+     "status": "if confirmed",
+     "profit_per_share": 16.39
+    },
+    {
+     "year_to": "Mar 2025",
+     "sales_cr": 75323.0,
+     "net_profit_cr": 35052.0,
+     "per_100_of_sales": 46.54,
+     "profit_per_share_table": 27.77,
+     "interest_of_each_100_before_interest_and_tax": 0.11,
+     "earned_on_each_100_in_the_business": 37.0,
+     "status": "if confirmed",
+     "profit_per_share": 27.77
+    },
+    {
+     "year_to": "Mar 2026",
+     "sales_cr": 78868.0,
+     "net_profit_cr": 21018.0,
+     "per_100_of_sales": 26.65,
+     "profit_per_share_table": 16.51,
+     "interest_of_each_100_before_interest_and_tax": 0.3,
+     "earned_on_each_100_in_the_business": 39.0,
+     "status": "sales, profit agree with the filing",
+     "profit_per_share": 16.51
+    },
+    {
+     "year_to": "TTM",
+     "sales_cr": 77255.0,
+     "net_profit_cr": 19226.0,
+     "per_100_of_sales": 24.89,
+     "profit_per_share_table": 15.08,
+     "interest_of_each_100_before_interest_and_tax": 0.5,
+     "earned_on_each_100_in_the_business": null,
+     "status": "twelve months to September 2026",
+     "profit_per_share": 15.08
+    }
+   ],
+   "RATNAVEER": [
+    {
+     "year_to": "Mar 2020",
+     "sales_cr": 297.0,
+     "net_profit_cr": 7.0,
+     "per_100_of_sales": 2.36,
+     "profit_per_share_table": 2.07,
+     "interest_of_each_100_before_interest_and_tax": 58.33,
+     "earned_on_each_100_in_the_business": null,
+     "status": "if confirmed"
+    },
+    {
+     "year_to": "Mar 2021",
+     "sales_cr": 360.0,
+     "net_profit_cr": 5.0,
+     "per_100_of_sales": 1.39,
+     "profit_per_share_table": 1.57,
+     "interest_of_each_100_before_interest_and_tax": 54.55,
+     "earned_on_each_100_in_the_business": 11.0,
+     "status": "if confirmed"
+    },
+    {
+     "year_to": "Mar 2022",
+     "sales_cr": 427.0,
+     "net_profit_cr": 9.0,
+     "per_100_of_sales": 2.11,
+     "profit_per_share_table": 2.72,
+     "interest_of_each_100_before_interest_and_tax": 48.0,
+     "earned_on_each_100_in_the_business": 11.0,
+     "status": "if confirmed"
+    },
+    {
+     "year_to": "Mar 2023",
+     "sales_cr": 480.0,
+     "net_profit_cr": 25.0,
+     "per_100_of_sales": 5.21,
+     "profit_per_share_table": 7.2,
+     "interest_of_each_100_before_interest_and_tax": 27.91,
+     "earned_on_each_100_in_the_business": 14.0,
+     "status": "if confirmed"
+    },
+    {
+     "year_to": "Mar 2024",
+     "sales_cr": 595.0,
+     "net_profit_cr": 31.0,
+     "per_100_of_sales": 5.21,
+     "profit_per_share_table": 6.38,
+     "interest_of_each_100_before_interest_and_tax": 23.53,
+     "earned_on_each_100_in_the_business": 13.0,
+     "status": "if confirmed",
+     "profit_per_share": 7.3,
+     "note": "worked out on the average count; the table prints 6.38"
+    },
+    {
+     "year_to": "Mar 2025",
+     "sales_cr": 892.0,
+     "net_profit_cr": 47.0,
+     "per_100_of_sales": 5.27,
+     "profit_per_share_table": 8.78,
+     "interest_of_each_100_before_interest_and_tax": 17.57,
+     "earned_on_each_100_in_the_business": 14.0,
+     "status": "if confirmed",
+     "profit_per_share": 9.4,
+     "note": "worked out on the average count; the table prints 8.78"
+    },
+    {
+     "year_to": "Mar 2026",
+     "sales_cr": 1069.0,
+     "net_profit_cr": 64.0,
+     "per_100_of_sales": 5.99,
+     "profit_per_share_table": 9.42,
+     "interest_of_each_100_before_interest_and_tax": 20.83,
+     "earned_on_each_100_in_the_business": 12.0,
+     "status": "sales, profit agree with the filing",
+     "profit_per_share": 11.11,
+     "note": "as filed; the table prints 9.42 on the count of the year's end"
+    },
+    {
+     "year_to": "TTM",
+     "sales_cr": 1220.0,
+     "net_profit_cr": 76.0,
+     "per_100_of_sales": 6.23,
+     "profit_per_share_table": 10.38,
+     "interest_of_each_100_before_interest_and_tax": 24.35,
+     "earned_on_each_100_in_the_business": null,
+     "status": "twelve months to September 2026"
+    }
+   ]
+  },
+  "cash": {
+   "SAILIFE": [
+    {
+     "period": "year to Mar 2019",
+     "came_in_from_the_business_cr": 129.0,
+     "spent_on_plant_cr": 157.0,
+     "left_cr": -28.0,
+     "from_or_to_lenders_and_owners_cr": 268.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2020",
+     "came_in_from_the_business_cr": 116.0,
+     "spent_on_plant_cr": 273.0,
+     "left_cr": -157.0,
+     "from_or_to_lenders_and_owners_cr": -4.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2021",
+     "came_in_from_the_business_cr": -36.0,
+     "spent_on_plant_cr": 262.0,
+     "left_cr": -298.0,
+     "from_or_to_lenders_and_owners_cr": 296.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2022",
+     "came_in_from_the_business_cr": 105.0,
+     "spent_on_plant_cr": 207.0,
+     "left_cr": -102.0,
+     "from_or_to_lenders_and_owners_cr": 72.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2023",
+     "came_in_from_the_business_cr": 219.0,
+     "spent_on_plant_cr": 71.0,
+     "left_cr": 148.0,
+     "from_or_to_lenders_and_owners_cr": -201.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2024",
+     "came_in_from_the_business_cr": 263.0,
+     "spent_on_plant_cr": 181.0,
+     "left_cr": 82.0,
+     "from_or_to_lenders_and_owners_cr": -95.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2025",
+     "came_in_from_the_business_cr": 314.0,
+     "spent_on_plant_cr": 369.0,
+     "left_cr": -55.0,
+     "from_or_to_lenders_and_owners_cr": 301.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2026",
+     "came_in_from_the_business_cr": 509.0,
+     "spent_on_plant_cr": 592.0,
+     "left_cr": -83.0,
+     "from_or_to_lenders_and_owners_cr": -124.0,
+     "status": "agrees with the filing"
+    },
+    {
+     "period": "half-year April to September 2026",
+     "came_in_from_the_business_cr": 190.13,
+     "spent_on_plant_cr": 560.22,
+     "left_cr": -370.08,
+     "from_or_to_lenders_and_owners_cr": 312.1,
+     "status": "from the filing"
+    }
+   ],
+   "ITC": [
+    {
+     "period": "year to Mar 2015",
+     "came_in_from_the_business_cr": 9843.0,
+     "spent_on_plant_cr": 3291.0,
+     "left_cr": 6552.0,
+     "from_or_to_lenders_and_owners_cr": -4661.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2016",
+     "came_in_from_the_business_cr": 9799.0,
+     "spent_on_plant_cr": 2340.0,
+     "left_cr": 7459.0,
+     "from_or_to_lenders_and_owners_cr": -5613.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2017",
+     "came_in_from_the_business_cr": 10627.0,
+     "spent_on_plant_cr": 3071.0,
+     "left_cr": 7556.0,
+     "from_or_to_lenders_and_owners_cr": -7301.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2018",
+     "came_in_from_the_business_cr": 13169.0,
+     "spent_on_plant_cr": 2798.0,
+     "left_cr": 10371.0,
+     "from_or_to_lenders_and_owners_cr": -6221.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2019",
+     "came_in_from_the_business_cr": 12583.0,
+     "spent_on_plant_cr": 3141.0,
+     "left_cr": 9442.0,
+     "from_or_to_lenders_and_owners_cr": -6869.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2020",
+     "came_in_from_the_business_cr": 14690.0,
+     "spent_on_plant_cr": 2414.0,
+     "left_cr": 12276.0,
+     "from_or_to_lenders_and_owners_cr": -8181.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2021",
+     "came_in_from_the_business_cr": 12527.0,
+     "spent_on_plant_cr": 1834.0,
+     "left_cr": 10693.0,
+     "from_or_to_lenders_and_owners_cr": -18634.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2022",
+     "came_in_from_the_business_cr": 15776.0,
+     "spent_on_plant_cr": 2009.0,
+     "left_cr": 13767.0,
+     "from_or_to_lenders_and_owners_cr": -13580.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2023",
+     "came_in_from_the_business_cr": 18878.0,
+     "spent_on_plant_cr": 2694.0,
+     "left_cr": 16184.0,
+     "from_or_to_lenders_and_owners_cr": -13006.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2024",
+     "came_in_from_the_business_cr": 17179.0,
+     "spent_on_plant_cr": 3455.0,
+     "left_cr": 13724.0,
+     "from_or_to_lenders_and_owners_cr": -18551.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2025",
+     "came_in_from_the_business_cr": 17627.0,
+     "spent_on_plant_cr": 2103.0,
+     "left_cr": 15524.0,
+     "from_or_to_lenders_and_owners_cr": -17037.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2026",
+     "came_in_from_the_business_cr": 18464.0,
+     "spent_on_plant_cr": 2132.0,
+     "left_cr": 16332.0,
+     "from_or_to_lenders_and_owners_cr": -16147.0,
+     "status": "agrees with the filing"
+    },
+    {
+     "period": "half-year April to September 2026",
+     "came_in_from_the_business_cr": 8362.97,
+     "spent_on_plant_cr": 1061.5,
+     "left_cr": 7301.47,
+     "from_or_to_lenders_and_owners_cr": -12037.29,
+     "status": "from the filing"
+    }
+   ],
+   "RATNAVEER": [
+    {
+     "period": "year to Mar 2020",
+     "came_in_from_the_business_cr": 7.0,
+     "spent_on_plant_cr": 10.0,
+     "left_cr": -3.0,
+     "from_or_to_lenders_and_owners_cr": 5.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2021",
+     "came_in_from_the_business_cr": 14.0,
+     "spent_on_plant_cr": 13.0,
+     "left_cr": 1.0,
+     "from_or_to_lenders_and_owners_cr": -2.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2022",
+     "came_in_from_the_business_cr": -16.0,
+     "spent_on_plant_cr": 12.0,
+     "left_cr": -28.0,
+     "from_or_to_lenders_and_owners_cr": 28.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2023",
+     "came_in_from_the_business_cr": 0.0,
+     "spent_on_plant_cr": 18.0,
+     "left_cr": -18.0,
+     "from_or_to_lenders_and_owners_cr": 27.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2024",
+     "came_in_from_the_business_cr": 12.0,
+     "spent_on_plant_cr": 66.0,
+     "left_cr": -54.0,
+     "from_or_to_lenders_and_owners_cr": 80.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2025",
+     "came_in_from_the_business_cr": 95.0,
+     "spent_on_plant_cr": 138.0,
+     "left_cr": -43.0,
+     "from_or_to_lenders_and_owners_cr": 47.0,
+     "status": "if confirmed"
+    },
+    {
+     "period": "year to Mar 2026",
+     "came_in_from_the_business_cr": -48.0,
+     "spent_on_plant_cr": 107.0,
+     "left_cr": -155.0,
+     "from_or_to_lenders_and_owners_cr": 354.0,
+     "status": "agrees with the filing"
+    },
+    {
+     "period": "half-year April to September 2026",
+     "came_in_from_the_business_cr": -30.41,
+     "spent_on_plant_cr": 83.29,
+     "left_cr": -113.7,
+     "from_or_to_lenders_and_owners_cr": 285.58,
+     "status": "from the filing"
+    }
+   ]
+  },
+  "owners": {
+   "SAILIFE": [
+    {
+     "date": "Dec 2024",
+     "shares_in_issue_cr": 20.799,
+     "holders": 181122,
+     "founders_cr": 7.327,
+     "founders_pct": 35.23,
+     "foreign_holders_cr": 2.438,
+     "foreign_holders_pct": 11.72,
+     "indian_funds_and_insurers_cr": 2.485,
+     "indian_funds_and_insurers_pct": 11.95,
+     "all_others_cr": 8.544,
+     "all_others_pct": 41.08
+    },
+    {
+     "date": "Mar 2025",
+     "shares_in_issue_cr": 20.799,
+     "holders": 140677,
+     "founders_cr": 7.313,
+     "founders_pct": 35.16,
+     "foreign_holders_cr": 2.571,
+     "foreign_holders_pct": 12.36,
+     "indian_funds_and_insurers_cr": 2.758,
+     "indian_funds_and_insurers_pct": 13.26,
+     "all_others_cr": 8.155,
+     "all_others_pct": 39.21
+    },
+    {
+     "date": "Jun 2025",
+     "shares_in_issue_cr": 20.849,
+     "holders": 126380,
+     "founders_cr": 7.328,
+     "founders_pct": 35.15,
+     "foreign_holders_cr": 3.038,
+     "foreign_holders_pct": 14.57,
+     "indian_funds_and_insurers_cr": 4.512,
+     "indian_funds_and_insurers_pct": 21.64,
+     "all_others_cr": 5.971,
+     "all_others_pct": 28.64
+    },
+    {
+     "date": "Sep 2025",
+     "shares_in_issue_cr": 20.925,
+     "holders": 119705,
+     "founders_cr": 7.313,
+     "founders_pct": 34.95,
+     "foreign_holders_cr": 4.708,
+     "foreign_holders_pct": 22.5,
+     "indian_funds_and_insurers_cr": 6.261,
+     "indian_funds_and_insurers_pct": 29.92,
+     "all_others_cr": 2.647,
+     "all_others_pct": 12.65
+    },
+    {
+     "date": "Dec 2025",
+     "shares_in_issue_cr": 21.034,
+     "holders": 114820,
+     "founders_cr": 7.299,
+     "founders_pct": 34.7,
+     "foreign_holders_cr": 4.503,
+     "foreign_holders_pct": 21.41,
+     "indian_funds_and_insurers_cr": 6.607,
+     "indian_funds_and_insurers_pct": 31.41,
+     "all_others_cr": 2.627,
+     "all_others_pct": 12.49
+    },
+    {
+     "date": "Mar 2026",
+     "shares_in_issue_cr": 21.177,
+     "holders": 117527,
+     "founders_cr": 7.329,
+     "founders_pct": 34.61,
+     "foreign_holders_cr": 4.483,
+     "foreign_holders_pct": 21.17,
+     "indian_funds_and_insurers_cr": 6.679,
+     "indian_funds_and_insurers_pct": 31.54,
+     "all_others_cr": 2.687,
+     "all_others_pct": 12.69
+    },
+    {
+     "date": "Jun 2026",
+     "shares_in_issue_cr": 21.212,
+     "holders": 125096,
+     "founders_cr": 7.324,
+     "founders_pct": 34.53,
+     "foreign_holders_cr": 4.168,
+     "foreign_holders_pct": 19.65,
+     "indian_funds_and_insurers_cr": 6.938,
+     "indian_funds_and_insurers_pct": 32.71,
+     "all_others_cr": 2.781,
+     "all_others_pct": 13.11
+    },
+    {
+     "date": "Sep 2026",
+     "shares_in_issue_cr": 21.239,
+     "holders": 143124,
+     "founders_cr": 7.328,
+     "founders_pct": 34.5,
+     "foreign_holders_cr": 4.229,
+     "foreign_holders_pct": 19.91,
+     "indian_funds_and_insurers_cr": 6.865,
+     "indian_funds_and_insurers_pct": 32.32,
+     "all_others_cr": 2.814,
+     "all_others_pct": 13.25
+    }
+   ],
+   "ITC": [
+    {
+     "date": "Dec 2023",
+     "shares_in_issue_cr": 1247.091,
+     "holders": 3335815,
+     "foreign_holders_cr": 539.492,
+     "foreign_holders_pct": 43.26,
+     "indian_funds_and_insurers_cr": 523.529,
+     "indian_funds_and_insurers_pct": 41.98,
+     "all_others_cr": 183.447,
+     "all_others_pct": 14.71
+    },
+    {
+     "date": "Mar 2024",
+     "shares_in_issue_cr": 1247.091,
+     "holders": 3648537,
+     "foreign_holders_cr": 510.684,
+     "foreign_holders_pct": 40.95,
+     "indian_funds_and_insurers_cr": 545.727,
+     "indian_funds_and_insurers_pct": 43.76,
+     "all_others_cr": 189.932,
+     "all_others_pct": 15.23
+    },
+    {
+     "date": "Jun 2024",
+     "shares_in_issue_cr": 1247.091,
+     "holders": 3756541,
+     "foreign_holders_cr": 504.698,
+     "foreign_holders_pct": 40.47,
+     "indian_funds_and_insurers_cr": 548.97,
+     "indian_funds_and_insurers_pct": 44.02,
+     "all_others_cr": 192.925,
+     "all_others_pct": 15.47
+    },
+    {
+     "date": "Sep 2024",
+     "shares_in_issue_cr": 1250.76,
+     "holders": 3568560,
+     "foreign_holders_cr": 506.933,
+     "foreign_holders_pct": 40.53,
+     "indian_funds_and_insurers_cr": 557.714,
+     "indian_funds_and_insurers_pct": 44.59,
+     "all_others_cr": 185.488,
+     "all_others_pct": 14.83
+    },
+    {
+     "date": "Dec 2024",
+     "shares_in_issue_cr": 1250.76,
+     "holders": 3710169,
+     "foreign_holders_cr": 502.43,
+     "foreign_holders_pct": 40.17,
+     "indian_funds_and_insurers_cr": 561.716,
+     "indian_funds_and_insurers_pct": 44.91,
+     "all_others_cr": 186.113,
+     "all_others_pct": 14.88
+    },
+    {
+     "date": "Mar 2025",
+     "shares_in_issue_cr": 1250.76,
+     "holders": 3647886,
+     "foreign_holders_cr": 498.678,
+     "foreign_holders_pct": 39.87,
+     "indian_funds_and_insurers_cr": 565.218,
+     "indian_funds_and_insurers_pct": 45.19,
+     "all_others_cr": 186.363,
+     "all_others_pct": 14.9
+    },
+    {
+     "date": "Jun 2025",
+     "shares_in_issue_cr": 1250.76,
+     "holders": 3648989,
+     "foreign_holders_cr": 475.039,
+     "foreign_holders_pct": 37.98,
+     "indian_funds_and_insurers_cr": 586.731,
+     "indian_funds_and_insurers_pct": 46.91,
+     "all_others_cr": 188.49,
+     "all_others_pct": 15.07
+    },
+    {
+     "date": "Sep 2025",
+     "shares_in_issue_cr": 1252.666,
+     "holders": 3666407,
+     "foreign_holders_cr": 468.372,
+     "foreign_holders_pct": 37.39,
+     "indian_funds_and_insurers_cr": 593.889,
+     "indian_funds_and_insurers_pct": 47.41,
+     "all_others_cr": 189.904,
+     "all_others_pct": 15.16
+    },
+    {
+     "date": "Dec 2025",
+     "shares_in_issue_cr": 1252.666,
+     "holders": 3608157,
+     "foreign_holders_cr": 452.338,
+     "foreign_holders_pct": 36.11,
+     "indian_funds_and_insurers_cr": 612.554,
+     "indian_funds_and_insurers_pct": 48.9,
+     "all_others_cr": 187.274,
+     "all_others_pct": 14.95
+    },
+    {
+     "date": "Mar 2026",
+     "shares_in_issue_cr": 1252.666,
+     "holders": 4041653,
+     "foreign_holders_cr": 436.304,
+     "foreign_holders_pct": 34.83,
+     "indian_funds_and_insurers_cr": 615.685,
+     "indian_funds_and_insurers_pct": 49.15,
+     "all_others_cr": 199.926,
+     "all_others_pct": 15.96
+    },
+    {
+     "date": "Jun 2026",
+     "shares_in_issue_cr": 1252.666,
+     "holders": 4152430,
+     "foreign_holders_cr": 428.788,
+     "foreign_holders_pct": 34.23,
+     "indian_funds_and_insurers_cr": 615.435,
+     "indian_funds_and_insurers_pct": 49.13,
+     "all_others_cr": 208.068,
+     "all_others_pct": 16.61
+    },
+    {
+     "date": "Sep 2026",
+     "shares_in_issue_cr": 1252.666,
+     "holders": 4218619,
+     "foreign_holders_cr": 416.136,
+     "foreign_holders_pct": 33.22,
+     "indian_funds_and_insurers_cr": 623.953,
+     "indian_funds_and_insurers_pct": 49.81,
+     "all_others_cr": 212.076,
+     "all_others_pct": 16.93
+    }
+   ],
+   "RATNAVEER": [
+    {
+     "date": "Dec 2023",
+     "shares_in_issue_cr": 4.85,
+     "holders": 42400,
+     "founders_cr": 2.691,
+     "founders_pct": 55.48,
+     "foreign_holders_cr": 0.185,
+     "foreign_holders_pct": 3.82,
+     "indian_funds_and_insurers_cr": 0.0,
+     "indian_funds_and_insurers_pct": 0.01,
+     "all_others_cr": 1.974,
+     "all_others_pct": 40.7
+    },
+    {
+     "date": "Mar 2024",
+     "shares_in_issue_cr": 4.85,
+     "holders": 44745,
+     "founders_cr": 2.691,
+     "founders_pct": 55.48,
+     "foreign_holders_cr": 0.007,
+     "foreign_holders_pct": 0.15,
+     "indian_funds_and_insurers_cr": 0.0,
+     "indian_funds_and_insurers_pct": 0.01,
+     "all_others_cr": 2.152,
+     "all_others_pct": 44.38
+    },
+    {
+     "date": "Jun 2024",
+     "shares_in_issue_cr": 4.85,
+     "holders": 44404,
+     "founders_cr": 2.691,
+     "founders_pct": 55.48,
+     "foreign_holders_cr": 0.058,
+     "foreign_holders_pct": 1.19,
+     "indian_funds_and_insurers_cr": 0.0,
+     "indian_funds_and_insurers_pct": 0.01,
+     "all_others_cr": 2.101,
+     "all_others_pct": 43.32
+    },
+    {
+     "date": "Sep 2024",
+     "shares_in_issue_cr": 5.305,
+     "holders": 54887,
+     "founders_cr": 2.691,
+     "founders_pct": 50.72,
+     "foreign_holders_cr": 0.039,
+     "foreign_holders_pct": 0.73,
+     "indian_funds_and_insurers_cr": 0.021,
+     "indian_funds_and_insurers_pct": 0.39,
+     "all_others_cr": 2.555,
+     "all_others_pct": 48.17
+    },
+    {
+     "date": "Dec 2024",
+     "shares_in_issue_cr": 5.305,
+     "holders": 53829,
+     "founders_cr": 2.691,
+     "founders_pct": 50.72,
+     "foreign_holders_cr": 0.126,
+     "foreign_holders_pct": 2.38,
+     "indian_funds_and_insurers_cr": 0.014,
+     "indian_funds_and_insurers_pct": 0.27,
+     "all_others_cr": 2.474,
+     "all_others_pct": 46.63
+    },
+    {
+     "date": "Mar 2025",
+     "shares_in_issue_cr": 5.305,
+     "holders": 54261,
+     "founders_cr": 2.691,
+     "founders_pct": 50.72,
+     "foreign_holders_cr": 0.098,
+     "foreign_holders_pct": 1.84,
+     "indian_funds_and_insurers_cr": 0.012,
+     "indian_funds_and_insurers_pct": 0.23,
+     "all_others_cr": 2.504,
+     "all_others_pct": 47.21
+    },
+    {
+     "date": "Jun 2025",
+     "shares_in_issue_cr": 5.305,
+     "holders": 54283,
+     "founders_cr": 2.691,
+     "founders_pct": 50.72,
+     "foreign_holders_cr": 0.065,
+     "foreign_holders_pct": 1.23,
+     "indian_funds_and_insurers_cr": 0.0,
+     "indian_funds_and_insurers_pct": 0.0,
+     "all_others_cr": 2.549,
+     "all_others_pct": 48.05
+    },
+    {
+     "date": "Sep 2025",
+     "shares_in_issue_cr": 5.305,
+     "holders": 53508,
+     "founders_cr": 2.691,
+     "founders_pct": 50.72,
+     "foreign_holders_cr": 0.07,
+     "foreign_holders_pct": 1.32,
+     "indian_funds_and_insurers_cr": 0.005,
+     "indian_funds_and_insurers_pct": 0.1,
+     "all_others_cr": 2.539,
+     "all_others_pct": 47.87
+    },
+    {
+     "date": "Dec 2025",
+     "shares_in_issue_cr": 6.584,
+     "holders": 55058,
+     "founders_cr": 2.807,
+     "founders_pct": 42.63,
+     "foreign_holders_cr": 0.55,
+     "foreign_holders_pct": 8.35,
+     "indian_funds_and_insurers_cr": 0.169,
+     "indian_funds_and_insurers_pct": 2.57,
+     "all_others_cr": 3.058,
+     "all_others_pct": 46.45
+    },
+    {
+     "date": "Mar 2026",
+     "shares_in_issue_cr": 6.787,
+     "holders": 54477,
+     "founders_cr": 2.901,
+     "founders_pct": 42.74,
+     "foreign_holders_cr": 0.494,
+     "foreign_holders_pct": 7.28,
+     "indian_funds_and_insurers_cr": 0.172,
+     "indian_funds_and_insurers_pct": 2.54,
+     "all_others_cr": 3.22,
+     "all_others_pct": 47.44
+    },
+    {
+     "date": "Jun 2026",
+     "shares_in_issue_cr": 7.143,
+     "holders": 55925,
+     "founders_cr": 3.249,
+     "founders_pct": 45.49,
+     "foreign_holders_cr": 0.252,
+     "foreign_holders_pct": 3.53,
+     "indian_funds_and_insurers_cr": 0.143,
+     "indian_funds_and_insurers_pct": 2.0,
+     "all_others_cr": 3.498,
+     "all_others_pct": 48.98
+    },
+    {
+     "date": "Sep 2026",
+     "shares_in_issue_cr": 8.393,
+     "holders": 62461,
+     "founders_cr": 3.249,
+     "founders_pct": 38.71,
+     "foreign_holders_cr": 0.273,
+     "foreign_holders_pct": 3.25,
+     "indian_funds_and_insurers_cr": 0.097,
+     "indian_funds_and_insurers_pct": 1.15,
+     "all_others_cr": 4.774,
+     "all_others_pct": 56.88
+    }
+   ]
+  }
+ }
+}

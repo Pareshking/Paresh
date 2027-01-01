@@ -1,0 +1,339 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 29 Dec
+●
+Nifty Total Market 2.2% above its 200D EMA
+Nifty Total Market
+13,326
+Universe
+750
+Above 50D EMA
+253 (34%)
+Near 52W high
+328 (44%)
+What was tested Nifty 500 · Jan 2010 to Nov 2026 · 20 holdings · keep to rank 90 · rebalanced monthly, ranked on the month’s second-last close, bought at its last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · sell below its 200D EMA · six-monthly reset, winners run to 15% · at most 5% in a stock when bought · at most 40% in a sector · 30 bps a round trip
+tune
+
+Change the test
+
+BACKTEST
+
+Since December 2009, this rule made 24.6% a year, against a gain of 10.8% for the Nifty 500, before tax.
+
+The live rules, as they stand from the January 2027 book, replayed on the Nifty 500 as it stood each month, 31 Dec 2009 to 30 Nov 2026, on NSE’s closes, after 30 bps a round trip. Price returns on both sides. A replay of the past, not a forecast. The selling rule was picked on this same history, which flatters the result.
+
+How to read this page
+
+1 · AHEAD OF THE NIFTY 500
+
+The rule is ahead of the Nifty 500 by 13.9 points a year; it was ahead in 126 of 203 months.
+
+What ₹100 would have become under this rule and in the index, over the same days. The lead is the gap between the two yearly returns.
+
+A year, compounded
++24.6%
+Nifty 500 10.8%
+Lead over the Nifty 500
++13.9 pts
+a year
+₹100 became
+₹4,144
+Nifty 500 ₹563
+Months ahead of the Nifty 500
+126 of 203
+62% · up in 139 months
+
+What it is
+₹100 put in at the first fill and left to the rule, against ₹100 in the Nifty 500, weekly closes on a log scale (equal heights are equal percentage moves). The lower pane is how far each sits below its own highest value so far, on daily closes.
+
+How to read it
+Move the pointer, tap, or use the arrow keys; the values follow in the headings. At rest they are the latest.
+
+Show the table
+
+Price returns, both sides. The rule’s figure includes a dividend only where it was 10% of the price or more (the long file takes those out as an adjustment); the Nifty 500 figure is NSE’s price index, which takes out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones. NSE’s file puts the Nifty 500’s dividend yield at 1.3% a year on average since Feb 2012. Against the index with every dividend, the lead is up to 1.3 points a year smaller than shown: these rules’ own dividends were not measured (under the rules to December 2026 they were about 0.5% a year, 2020–25).
+
+A year, compounded is measured over calendar time, 16.9 years from the first fill. pts: pts = percentage points: 12% − 8% = 4 pts.
+
+Why the Nifty 500 and not Nifty Total Market. Nifty Total Market starts on 14 Oct 2021 and this history in 2009 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from 29 Oct 2021 in section 4.
+
+The two halves. To May 2018, the rule was ahead by 1.09 points a month on average; after it, ahead by 1.00. The median month’s lead was +1.22 points.
+
+2 · FALLS FROM A PEAK
+
+The rule is at its peak. Its max drawdown was 33.0%, made back by 14 Sep 2020.
+
+How deep the bad stretches went and how long they lasted. A max drawdown of 30% means ₹100 at the peak had become ₹70 at the lowest point.
+
+Below its peak now
+0.0%
+Nifty 500 −0.4%
+Max DD
+−33.0%
+Nifty 500 −38.3%
+Days below its peak
+0
+at its peak
+Recovered
+Yes
+Deepest drawdowns	Fall	Peak	Low	Back at the peak	Days below
+This rule	−33.0%	20 Feb 2020	24 Mar 2020	14 Sep 2020	207
+This rule	−29.2%	24 Sep 2024	23 Mar 2026	30 Nov 2026	797
+This rule	−25.9%	10 Nov 2010	10 Feb 2011	27 Jul 2011	259
+Nifty 500	−38.3%	17 Jan 2020	23 Mar 2020	9 Nov 2020	297
+Nifty 500	−31.8%	9 Nov 2010	20 Dec 2011	28 Mar 2014	1,235
+
+A fall runs from the highest close before it to the day that close is regained; days are calendar days. Daily closes, as on Portfolio (metrics.drawdown).
+
+3 · YEAR BY YEAR
+
+The rule was ahead of the Nifty 500 in 12 of 16 whole years. 2025 was the worst, 21.2 points behind. 2026, to Nov, was ahead.
+
+One row for each calendar year. Count the years ahead as well as the size of the lead: one very good year can carry an average.
+
+A dark zero line; a lead left of it is a year behind. The first year starts at the first fill, 31 Dec 2009. Nifty Total Market is NSE’s index, live from 14 Oct 2021, so it starts in 2022. December so far, to 29 Dec 2026, the latest day published in NSE’s long price file, is not in the table: this rule is up 3.2%, the Nifty 500 down 3.0%.
+
+Show the table · month by month
+
+4 · WHAT THE RESULT DEPENDS ON
+
+Tax costs the lead 3.1 points a year. Costs matter more than the rebalance rule.
+
+The same rule run again with one thing changed each time. If a small change moves the result a lot, the result rests on that choice.
+
+The rows other than “As tested” and “Nifty 500” are re-run once a week on the default settings only (run of 27 Dec 2026). After tax: STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every year, for an investor with no other gains; the index position is taxed once, long term, when sold. These tests were run on the long file to 24 Dec 2026; this page reads the file to 29 Dec 2026, so they can differ slightly until the next weekly run. From 29 Feb 2012: each test re-run from that month, on NSE’s own Nifty 500 closes only (those before 21 Feb 2012 come from an outside dataset, which agrees with it); not run after tax.
+
+Against what you could buy	A year	Max DD
+Since Nifty200 Momentum 30 went live
+31 Aug 2020 – 30 Nov 2026
+
+This rule, Nifty 500	+33.5%	−29.2%
+Nifty200 Momentum 30	+16.9%	−31.8%
+Nifty 500	+16.5%	−18.8%
+Since Nifty Total Market went live
+29 Oct 2021 – 30 Nov 2026
+
+This rule, Nifty 500	+23.3%	−29.2%
+This rule, Nifty Total Market	+23.8%	−36.8%
+Nifty Total Market	+10.2%	−19.0%
+Nifty 500	+9.9%	−18.8%
+
+NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too. These windows are short.
+
+5 · CAN IT BE TRUSTED
+
+Survivorship and look-ahead are handled; costs, tax and the choice of rules are the soft spots; 2 checks are not made.
+
+What could make this history look better than real trading would have been. “Checked” means the test deals with it; a soft spot, or a check not made, is a reason to trust the figures less.
+
+Check	What this run shows	Status
+Survivorship	203 of 203 rebalances picked from the Nifty 500 as it stood that day, leavers included; the long file prices all 1,537 stocks the lists ever named.	Checked
+Look-ahead	Ranked on the month’s second-last close, bought at its last close; the first day the book earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks ahead), and a stock is scored only against that date’s members.	Checked
+Stocks that stopped trading	Valued at their last price. 7 sales used a price 6 to 18 sessions old (ALFALAVAL, CHEMPLAST, HINVDIR, MICRO, NIRMA, PATNI…), 2010–2012: stocks taken over or delisted, sold at their last price.	Checked
+Cash	At April 2020’s rebalance only 10 stocks passed the rules. The rest of the book sat in cash at 0% until the next rebalance.	Checked
+Costs	30 bps a round trip: about 22 statutory, the rest for the spread, which has not been measured. The last book’s sale is not charged.	Soft spot
+Tax	Not in any figure above except the two after-tax rows. A monthly book realises most gains within a year.	Soft spot
+Rules chosen after looking	The record’s rules were settled while this history was on screen, the selling rule of January 2027 was picked on it, and the 30-holding settings came from a sweep of it (12 Oct 2026). Only months after a rule was fixed test it: the shadow books “Recommendation” from Nov 2026, “Near-high 90%” from Dec 2026, “Breadth + long lookback” from Dec 2026, “Skip 5 days” from Dec 2026, “Loose exits” from Dec 2026, “Loose exits + skip 5 days” from Dec 2026, “Mid lookback, 25 names” from Jan 2027, “Long lookback, 20 names” from Jan 2027, “Best mix” from Jan 2027 (Portfolio).	Soft spot
+Sector cap	Uses today’s sector labels for every year, not the label of the day (labels from outside NSE’s lists are dated only from 4 Dec 2026).	Not checked
+The index before Feb 2012	Nifty 500 closes before 21 Feb 2012 come from an outside dataset, compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%; section 4 gives each stored test from Mar 2012 as well.	Checked
+A second source for the result	The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. Prices pass the long file’s audits (other price histories and BSE).	Not checked
+
+6 · TRADES
+
+817 trades closed; 50% won. The winners paid for the losers: gains were 3.07 times the losses.
+
+A trade is one stock from the day it was bought to the day it was sold. A rule can lose on half its trades and still gain, if the winners are much larger than the losers.
+
+Trades closed
+817
+20 still held
+Won
+50%
+of closed trades
+Median holding
+121 days
+entry fill to exit fill
+Median trade
+0.0%
+mean +12.0%
+Gains over losses
+3.07×
+each trade weighted by its size at entry
+Average win
++35.7%
+the winners, each once
+Average loss
+−11.6%
+the losers, each once
+Best trade
++487.9%
+TATAELXSI
+Worst trade
+−65.2%
+VIVIDHA
+
+Every trade, the rebalance log and the rebalance periods are below; the live record’s trades are on Portfolio, which owns the record.
+
+download
+
+Download the rules and every trade (ZIP of 2 CSV files)
+
+keyboard_arrow_right
+
+Show the table · every trade, the rebalance log and the periods
+
+7 · WAS EACH SALE RIGHT
+
+A sale was right 51% of the time: over the next month the stocks sold made 1.6% and the ones bought in their place made 2.0%.
+
+A sale was right when the stocks bought in its place did better over the next month. At 50% the rule did no better than a coin toss.
+
+Sell rules broken	Sales	Share	Its own trade	Next month	Next 3 months
+Right	Stock sold	Bought instead	Nifty 500	Right	Stock sold	Bought instead	Nifty 500
+Rank past 90	471	58%	+18.2%	51%	+2.0%	+2.3%	+0.6%	52%	+5.9%	+7.1%	+2.4%
+52-week high	189	23%	+9.7%	58%	+0.1%	+2.1%	+0.5%	49%	+7.8%	+6.6%	+3.4%
+200D EMA and 52-week high	95	12%	−10.7%	38%	+3.4%	+0.1%	+2.2%	31%	+9.7%	+5.4%	+8.2%
+200D EMA	42	5%	+1.2%	57%	+0.4%	+2.0%	+1.2%	48%	+8.3%	+7.9%	+7.0%
+Left the Nifty 500	9	1%	+23.5%	22%	+7.3%	+1.7%	+1.0%	33%	+14.6%	+3.7%	+4.2%
+No close that day and left the Nifty 500	8	1%	+21.9%	88%	0.0%	+4.1%	−0.4%	100%	−3.1%	+14.6%	+2.7%
+Other combinations, under 5 sales each	3	under 1%	−8.7%	33%	−1.8%	−5.2%	−3.1%	67%	−12.9%	−5.0%	+1.5%
+All sales	817	100%	+12.0%	51%	+1.6%	+2.0%	+0.8%	49%	+6.8%	+6.8%	+3.5%
+
+The rule a stock had broken on the review day: 200D EMA, its close was below that average; 52-week high, its close was more than 20% below it; rank, it passed the other rules but stood below 90 among the stocks that did; left the Nifty 500, it was no longer on the list; no close, it did not trade that day (taken over, delisted or suspended). A stock that had broken two rules is in the row that names both. Only a stock that passes the other rules has a rank, so “rank” never stands beside another rule.
+
+Next month is the 21 sessions after the sale, next 3 months the 63, close to close. “Bought instead” is the average of the stocks bought the same day. “Its own trade” is what the sold stock had made since it was bought. A stock that stopped trading is counted at its last price. A sale and the purchase that replaces it cost about 30 bps together, which no column counts. Month by month, the gap between the stocks sold and their replacements is small enough to be chance.
+
+5 sales are too close to the end of the run to have 3 months after them: counted under Sales, left out of those columns.
+
+Five each way, over the next month	Bought	Price	Sold	Price	Its own trade	Price a month later	It then made	Bought instead made	Bought instead
+The most wrong
+the stock sold went on to do far better than the ones bought in its place
+
+OSWALGREEN
+52-week high
+	31 Dec 2010	₹40	28 Feb 2011	₹34	−14.9%	₹60	+76.3%	−3.0%	NATIONALUM, REIAGROLTD, SIEMENS and 1 more
+VAKRANGEE
+200D EMA and 52-week high
+	28 Sep 2012	₹27	31 Jul 2013	₹22	−20.2%	₹35	+60.1%	+6.7%	TCS, IPCALAB, MINDTREE
+PFIZER
+Rank past 90
+	30 Jun 2011	₹1,163	31 Oct 2011	₹1,042	−10.4%	₹916	−12.0%	−53.0%	PARSVNATH
+LAURUSLABS
+Rank past 90
+	31 Jul 2020	₹187	31 Mar 2021	₹362	+93.9%	₹491	+35.6%	+3.0%	TIINDIA, ADANIENSOL, INTELLECT and 2 more
+CREDITACC
+200D EMA and 52-week high
+	29 Mar 2019	₹504	31 Mar 2020	₹337	−33.1%	₹452	+34.0%	+2.1%	HINDUNILVR, DMART, INDIACEM and 2 more
+The most right
+the stock sold went on to do far worse
+
+GITANJALI
+200D EMA and 52-week high
+	30 Nov 2012	₹493	28 Jun 2013	₹234	−52.6%	₹80	−65.9%	+11.1%	RCOM
+ATGL
+200D EMA and 52-week high
+	31 Jan 2022	₹1,821	31 Jan 2023	₹2,108	+15.8%	₹712	−66.2%	+0.8%	RAYMOND, CIEINDIA, BRITANNIA and 1 more
+CASTEXTECH
+52-week high
+	29 May 2015	₹181	31 Jul 2015	₹177	−2.2%	₹61	−65.8%	−1.7%	OSWALGREEN, BEML, HINDPETRO and 4 more
+SHASUNPHAR
+Rank past 90
+	30 Apr 2010	₹65	30 Sep 2010	₹89	+37.1%	₹83	−7.6%	+44.7%	UFLEX
+ANGELONE
+52-week high
+	31 May 2021	₹76	29 Oct 2021	₹124	+64.2%	₹103	−17.0%	+33.8%	TTML, TRIDENT, ADANIENSOL and 2 more
+
+Prices are NSE’s closes adjusted for the splits, bonuses and rights issues since, so an old one can differ from the price of the day. Single cases show how far a sale can go wrong or right, not how often.
+
+8 · ROLLING RETURNS
+
+The worst 12 months lost 24.4%; every 3-year period made money.
+
+Not one start and one end, but every period of 12 months, 3 years and 5 years in the run. The worst one is what a holder who began in the wrong month got.
+
+Period	Median, a year	Worst, a year	Best, a year	Made money	Ahead of the Nifty 500
+12 months
+192 periods, 16 that do not overlap
+
+This rule	+22.0%	−24.4%	+122.7%	79%	75%
+Nifty 500	+7.7%	−27.6%	+76.0%	76%	
+3 years
+168 periods, 5 that do not overlap
+
+This rule	+23.1%	+3.8%	+54.6%	100%	98%
+Nifty 500	+13.0%	−4.3%	+27.7%	95%	
+5 years
+144 periods, 3 that do not overlap
+
+This rule	+26.7%	+6.6%	+48.8%	100%	100%
+Nifty 500	+13.0%	+0.1%	+25.0%	100%	
+
+The worst 12 months ended in September 2025, the worst 3 years ended in September 2013 and the worst 5 years ended in March 2020. The periods overlap. One ends at every month’s last close, so two neighbours of 5 years share 59 of their 60 months. This run holds only 16 separate periods of 12 months, 5 separate periods of 3 years and 3 separate periods of 5 years: read the shares as a picture of this history, not as odds.
+
+Return over the 12 months to each month’s end
+
+What it is
+The return over the last 12 months, read again at the end of every month, for this rule and the index.
+
+How to read it
+Above the dashed line a holder of 12 months had gained, below it lost. Where the rule’s line is under the index’s, the last 12 months were behind it.
+
+Show the table
+
+9 · ON ANOTHER DAY OF THE MONTH
+
+On five review days the rule made between 22.3% and 26.3% a year.
+
+The rule reads its stocks once a month, on its review day. A result worth trusting should be about the same whichever day of the month that is.
+
+Review day	This rule	Rule to December 2026
+The site’s own day	24.6%	20.7%
+4 sessions earlier	26.3%	22.2%
+8 sessions earlier	23.6%	20.6%
+12 sessions earlier	24.8%	22.1%
+16 sessions earlier	22.3%	20.1%
+Average	24.3%	21.1%
+Lowest	22.3%	20.1%
+Highest	26.3%	22.2%
+
+A year, compounded, from 31 Dec 2009 to 30 Nov 2026. The site’s own day is the month’s second-last close; each purchase is at the next close. The gap between the lowest and the highest is luck of the calendar: a rule that leads by less than that on one day has shown little. This rule was ahead of the rule to December 2026 (sell below the 50D EMA, keep to rank 40) on 5 of the 5 days. Worked out once a week (run of 27 Dec 2026, on prices to 24 Dec 2026), so the site’s own day can differ slightly from the figure at the top.
+
+10 · COMPARE WITH ANOTHER RULE
+
+How would another rule have done on the same days?
+
+Pick a rule: it runs on the same list, days, cost and caps as the run above, and the two are set side by side.
+
+Breadth + long lookback cannot be run here: it keeps half its money in cash in some months, which this page’s engine does not do.
+
+Rule to set beside this run
+
+Data to 30 Nov 2026 · NSE’s long price file, the last completed month · prices to 29 Dec 2026 · indices to 29 Dec 2026.
+
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.

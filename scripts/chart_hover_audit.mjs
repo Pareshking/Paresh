@@ -4,10 +4,14 @@
 // Opens the page at each width, finds every Lightweight Charts frame, moves the pointer across the top plot at
 // several x positions (and once off the chart) and fails when, between any two positions, a plot's canvas top
 // moves or a readout's height changes. Also fails when no chart frame is found.
+// A page of the new look (S388) has no chart frames: its pictures stand in the page, and those read point by point have
+// a slider (input.scrub) over the plot and a reading line (.rd) above it. The same rule: neither the plot's top nor the
+// reading line's height may move. A page without such a picture is said so and passes.
 //   node scripts/chart_hover_audit.mjs <url> [widths=412,1400]     exit 1 on any movement.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { settle } from './_settle.mjs';
+import { isNewLook, unfold } from './_newlook.mjs';
 
 const url = process.argv[2] || 'http://localhost:8501/stock?stock=SANSERA';
 const widths = (process.argv.find(a => /^\d+(,\d+)*$/.test(a)) || '412,1400').split(',').map(Number);
@@ -21,13 +25,53 @@ const measure = () => [...document.querySelectorAll('.pane')].map(p => {
            text: lg ? lg.innerText.replace(/\s+/g, ' ').trim() : '' };
 });
 
+// A picture of the new look: the plot's top against its own figure, the reading line's height and its words.
+const reading = box => { const host = box.parentElement, rd = host.querySelector(':scope > .rd');
+  return { lg: rd ? Math.round(rd.getBoundingClientRect().height * 10) / 10 : null,
+    top: Math.round((box.getBoundingClientRect().top - host.getBoundingClientRect().top) * 10) / 10,
+    text: rd ? rd.innerText.replace(/\s+/g, ' ').trim() : '' }; };
+async function newLook(page, w) {
+  await unfold(page.mainFrame());
+  let n = 0;
+  for (const scrub of await page.$$('#nl .plot > input.scrub')) {
+    if (!(await scrub.isVisible())) continue;
+    const plot = await scrub.evaluateHandle(e => e.parentElement);
+    await plot.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    const box = await plot.boundingBox(), base = await plot.evaluate(reading), moved = [], words = new Set([base.text]);
+    for (const s of [...STOPS, 'off']) {
+      if (s === 'off') await page.mouse.move(2, 2);
+      else await page.mouse.move(box.x + box.width * s, box.y + box.height * 0.5);
+      await page.waitForTimeout(150);
+      const m = await plot.evaluate(reading); checked++; words.add(m.text);
+      if (m.top !== base.top) moved.push(`plot top ${base.top} -> ${m.top} at ${s} ("${m.text}")`);
+      if (m.lg !== base.lg) moved.push(`reading line height ${base.lg} -> ${m.lg} at ${s} ("${m.text}")`);
+    }
+    // Rows under one another are read by the pointer's height, not its place along the line: then down the middle too.
+    if (words.size < 2) for (const s of STOPS) {
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * s);
+      await page.waitForTimeout(150);
+      const m = await plot.evaluate(reading); checked++; words.add(m.text);
+      if (m.top !== base.top) moved.push(`plot top ${base.top} -> ${m.top} at height ${s} ("${m.text}")`);
+      if (m.lg !== base.lg) moved.push(`reading line height ${base.lg} -> ${m.lg} at height ${s} ("${m.text}")`);
+    }
+    const name = await scrub.evaluate(e => (e.getAttribute('aria-label') || '').slice(0, 60));
+    n++;
+    if (words.size < 2) moved.push('the reading did not change under the pointer (hover not reached)');
+    if (moved.length) { failures++; console.log(`FAIL ${w}px chart ${n} "${name}":\n  ` + moved.join('\n  ')); }
+    else console.log(`ok ${w}px chart ${n} "${name}": steady over ${STOPS.length + 1} pointer positions (${words.size} readings)`);
+  }
+  if (!n) console.log(`${w}px: no picture read point by point on this page`);
+}
+
 const b = await chromium.launch();
 let failures = 0, checked = 0;
 for (const w of widths) {
   const page = await b.newPage({ viewport: { width: w, height: 900 } });
   await page.goto(url);
-  await page.waitForSelector('[data-testid="stMainBlockContainer"] h1', { timeout: 240000 }).catch(() => {});
+  await page.waitForSelector('[data-testid="stMainBlockContainer"] h1, #nl', { timeout: 240000 }).catch(() => {});
   await settle(page);
+  if (await isNewLook(page.mainFrame())) { await newLook(page, w); await page.close(); continue; }
   // A modal over the page ("Page not found" when /stock?stock= is redirected to the Screener) takes the pointer.
   for (let k = 0; k < 3 && await page.$('[role="dialog"]'); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
   const frames = [];

@@ -48,7 +48,8 @@ Two project skills hold these as steps (owner, 28 Nov 2026: "We must have advanc
   secrets (`SS_BASE_URL`, `SOURCE_B_BASE_URL`). `tests/test_unnamed_sources.py` fails when a name comes back (S323). What is
   already public stays: no renaming, no history rewrite, no new repository (owner, 24 Dec: "they messaged OK to keep as it is").
 - Anything promised in a conversation goes in `docs/TODO.md` the same day, with
-  how we will know it is done.
+  how we will know it is done. The reply that promises it names the row's S-number and its date (owner, 29 Dec
+  2026: "Many time you tell such but not putting it in to do"). A line inside another row or an archive file does not count.
 - A redesign removes nothing silently (owner, 28 Nov 2026: "I am talking about silent drops by you"). Each
   redesign preview comes with a before/after list of its sections and figures, checked against
   `docs/PAGE_INVENTORY.md`; anything left out is named for the owner's decision. Approving a preview approves what

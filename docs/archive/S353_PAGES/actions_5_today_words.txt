@@ -1,0 +1,203 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 28 Dec
+●
+Nifty Total Market 2.6% above its 200D EMA
+Nifty Total Market
+13,371
+Universe
+750
+Above 50D EMA
+263 (35%)
+Near 52W high
+325 (43%)
+
+ACTIONS
+
+1 sell and 1 buy at the 30 Dec check, filled on 31 Dec. ₹7.5 lakh out and ₹7.1 lakh in.
+
+What the model book would trade at the next rebalance, if today's prices hold.
+
+Sell
+1
+breaks a sell rule at today's close
+₹7.5 lakh to sell
+Buy
+1
+best qualified, not held
+₹7.1 lakh to buy
+Hold
+19
+1 close to a rule
+Next rebalance
+Wed 30 Dec
+2 sessions away · fills Thu 31 Dec
+
+Model book
+
+My holdings
+
+download
+
+Kite basket
+
+expand_more
+What could still change
+before the 30 Dec close
+Holdings close to a sell rule
+could still change to a sale
+SIGMAADV can fall 4.5% before it reaches the −20% line from its 52-week high.
+Next in line
+would come in if a buy drops out or another holding breaks a rule
+
+GLENMARK · ETERNAL · SUDEEPPHRM · FORCEMOT
+
+Results and corporate actions before the fill
+to 31 Dec
+
+No board meeting or ex-date is announced for any holding, sell or buy before the 31 Dec fill.
+
+Board meetings are from NSE's calendar, announced to 12 Feb. Ex-dates are from NSE's corporate actions, collected to 8 Jan. Dates are as companies announced them and can move.
+
+Sell
+1 at today's close
+Holding	The rule it broke	Held since	Since entry	Shares	Amount
+CUPID
+FMCG
+	more than 20% below its 52-week high	4 May ’26	+194.9%	2,020	₹7,54,773
+
+Sell in full. The basket carries these sells with the model book's share counts.
+
+Buy
+best qualified, not held
+What swaps have added so far. In their first month, the record's 100 buys were ahead by 2.7 points on Nifty Total Market on average. The 80 stocks it sold were behind by 0.6 points in the month after the sale. Over 3 months: +10.1 against +2.4 points. JBCHEPHARM could not be measured over the 3 months after the trade and is left out of the figures over 3 months. 10 of the 80 sold were bought back within 2 months. Jan 2026 to Dec 2026: a short record, measured on the record itself, before costs, with overlapping windows; evidence, not proof.
+Stock	Qualified	Price	3M	6M	From 52W high	Weight	Amount	Shares
+NAVINFLUOR
+Chemicals
+	#7	₹11,908	+41.2%	+56.5%	−1.5%	4.7%	₹7,14,480	60
+
+Amounts are the whole shares that fit in the record's target weight of the model book's value today, ₹1,52,83,674, at today's price. Each buy gets 4.7%, less than the 5% buy size. The record does not trim a kept stock to make room, so the buys share the 4.7% the sells free up. This is the six-monthly rule, in force from the 30 Nov 2026 rebalance.
+
+Next in line
+#9 GLENMARK
+#10 ETERNAL
+#13 SUDEEPPHRM
+#14 FORCEMOT
+The book after the trades
+sector and size, now and after the trades
+Sector	Now	After	Change, pts
+Healthcare	22.7%	22.7%	0.0
+Auto	16.2%	16.3%	0.0
+Capital Goods	13.1%	13.1%	0.0
+Textiles	10.1%	10.1%	0.0
+Financials	9.5%	9.5%	0.0
+Chemicals	4.7%	9.4%	+4.7
+FMCG	9.4%	4.4%	−4.9
+Cons. Services	5.2%	5.2%	0.0
+Media	4.7%	4.7%	0.0
+Services	4.3%	4.4%	0.0
+Size	Now	After	Change, pts
+Large Cap	10.4%	10.4%	0.0
+Mid Cap	5.4%	5.4%	0.0
+Small Cap	55.7%	55.5%	−0.2
+Micro Cap	28.4%	28.4%	0.0
+Cash	0.1%	0.4%	+0.3
+
+Now: each stock at its weight today, after it has moved since the last fill. After: the weights the record strikes at the rebalance. Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, Small Cap the Nifty Smallcap 250, Micro Cap the Nifty Microcap 250; Nano Cap the Nifty 1000’s other 250 and Ultra Nano Cap anything outside the Nifty 1000 (our own groups, not NSE indices). pts = percentage points: 12% − 8% = 4 pts.
+
+Hold
+closest to a sale first
+Holding	Status	Rank 3M	1M	Now	Rank buffer (top 90)	To 200D EMA	To −20% from 52W high	Closest to	Since entry
+SIGMAADV
+Capital Goods
+	Watch	#5	#11	#48	42 to go	26.6%	4.5%	can fall 4.5% before it reaches the −20% line from its 52-week high	−7.5%
+ABDL
+FMCG
+	Clear	#57	#9	#69	21 to go	20.1%	14.1%	rank buffer · 21 places	−4.0%
+WELSPUNLIV
+Textiles
+	Clear	#12	#5	#61	29 to go	23.1%	11.8%	rank buffer · 29 places	+10.8%
+SHYAMMETL
+Capital Goods
+	Clear	#89	#13	#56	34 to go	12.8%	11.1%	rank buffer · 34 places	−10.0%
+SHREEJISPG
+Services
+	Clear	#3	#1	#24	66 to go	18.4%	9.2%	−20% line · 9.2%	+8.9%
+GLAND
+Healthcare
+	Clear	#33	#14	#34	56 to go	18.3%	16.0%	rank buffer · 56 places	+8.9%
+PVRINOX
+Media
+	Clear	#105	#10	#31	59 to go	17.8%	12.7%	−20% line · 12.7%	+5.4%
+MBAPL
+Chemicals
+	Clear	#22	#7	#28	62 to go	21.7%	18.1%	rank buffer · 62 places	+4.5%
+KOTAKBANK
+Financials
+	Clear	Out	#27	#19	71 to go	15.0%	18.0%	200D EMA · 15.0%	−0.6%
+GREAVESCOT
+Capital Goods
+	Clear	#109	#8	#21	69 to go	36.4%	16.9%	rank buffer · 69 places	+2.8%
+ANANDRATHI
+Financials
+	Clear	#24	#6	#6	84 to go	16.3%	18.2%	200D EMA · 16.3%	+9.0%
+PGIL
+Textiles
+	Clear	#46	#19	#12	78 to go	31.5%	17.3%	−20% line · 17.3%	+11.9%
+SANSERA
+Auto
+	Clear	#8	#22	#11	79 to go	29.9%	19.1%	rank buffer · 79 places	+139.9%
+LAURUSLABS
+Healthcare
+	Clear	#4	#4	#2	88 to go	33.5%	17.9%	−20% line · 17.9%	+104.6%
+THELEELA
+Cons. Services
+	Clear	#104	#15	#8	82 to go	26.3%	17.9%	−20% line · 17.9%	+15.2%
+ATHERENERG
+Auto
+	Clear	Out	#12	#4	86 to go	33.1%	18.3%	−20% line · 18.3%	+21.7%
+SAILIFE
+Healthcare
+	Clear	#17	#16	#3	87 to go	33.5%	18.8%	−20% line · 18.8%	+43.8%
+SONACOMS
+Auto
+	Clear	#15	#43	#5	85 to go	23.9%	20.0%	rank buffer · 85 places	+28.0%
+DIVISLAB
+Healthcare
+	Clear	#7	#2	#1	89 to go	29.5%	20.0%	rank buffer · 89 places	+41.3%
+
+Ordered by the least room on any sell rule; a full rank buffer counts as a 20% fall. “To 200D EMA” and “To −20% from 52W high” are how far the price can fall from today before it crosses that line. Rank 3M · 1M · now: the place among the stocks that pass both filters, 3 months ago, a month ago and now; now, a holding the sell rules keep is counted too; "Out" means it does not pass them.
+
+keyboard_arrow_right
+
+Buy candidates · the qualified list
+
+Data to 28 Dec 2026 · NSE. 750 stocks ranked; 0 with a price gap, 0 with a short history.
+
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.

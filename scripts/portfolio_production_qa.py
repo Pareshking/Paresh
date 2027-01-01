@@ -134,6 +134,10 @@ def settle_view(page, marker: str, timeout_s: int = 90, also=None) -> str:
 
 
 def main() -> int:
+    import newlook_production_qa as newlook     # the new look (S388): its own checks
+
+    if newlook.shows_new_look(URL):
+        return newlook.portfolio_main()
     report = {
         "url": URL,
         "expected_revision": EXPECTED_SHA[:7] if EXPECTED_SHA else "",

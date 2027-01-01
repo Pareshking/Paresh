@@ -1,0 +1,3234 @@
+{
+ "read_me": {
+  "page": "actions",
+  "by": "statistician (independent)",
+  "prices_to": "2026-12-24",
+  "may_not_be_written": [
+   "To the reader: \"sell\", \"buy\", \"act\", \"you should\", \"safe\", \"in danger\". The model does something; the reader is told what, never what to do",
+   "A list of arrivals before the check evening without how often such lists held (AC2, AC14)",
+   "+0.9 or -1.7 for bought against sold, or any figure with a sign for it (AC6)",
+   "That a day late costs, or that it does not matter (AC12: not proven)",
+   "Any figure that joins January to September 2026 (worked out) with October and later (live)",
+   "\"January's list left alone made +8%\": it is +15%, and belongs to Portfolio",
+   "A yearly return from a specialist's run or mine; only the site engine's",
+   "Total Market and Nifty 500 as two proofs: they overlap",
+   "A figure of the old selling rule for the new one, or the reverse",
+   "\"Always fully invested\"",
+   "\"Earlier\" places without their day: 23 November 2026",
+   "Today's places as the reason for the arrivals of 1 December",
+   "\"Room\" as how far a price stands above a line: always \"can fall x% before\" (Sigma 4.5%, Cupid 7.2%)",
+   "What the live page prints as \"what swaps have added so far\" (+2.7 / -0.6, +10.1 / +2.4): it joins worked-out and live months and counts the first list as swaps (AC26)",
+   "Any \"how often\" for the Nifty 1000 or smaller companies list",
+   "A headline that states tomorrow's plan as done (\"1 sell and 1 buy at the 30 Dec check\")",
+   "Any website or data vendor by name"
+  ],
+  "words": "exits = shares that leave the model's list; arrivals = shares that come in",
+  "checks": "61 checks = 29 Nov 2021 to 27 Nov 2026, Total Market, new selling rule, members of each date"
+ },
+ "entries": [
+  {
+   "id": "AC1_plan_tonight",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "If it were decided tonight, no share would leave and none would come in. It is not decided yet: that happens at the close of Wednesday 30 December, and the model trades at the close of Thursday 31 December.",
+   "figures": {
+    "leave": 0,
+    "come": 0,
+    "sessions_before_check": 3
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/portfolios/holdings_december_2026.csv"
+   ],
+   "history_start": "24 Dec 2026",
+   "caution": "An empty plan is not a promise. This evening's closes only.",
+   "series": {
+    "kind": "table: what the plan would have shown each evening since 1 December (places rebuilt from closes)",
+    "rows": [
+     {
+      "date": "2026-12-01",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 311
+     },
+     {
+      "date": "2026-12-02",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 286
+     },
+     {
+      "date": "2026-12-03",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 292
+     },
+     {
+      "date": "2026-12-04",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 286
+     },
+     {
+      "date": "2026-12-07",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 291
+     },
+     {
+      "date": "2026-12-08",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 292
+     },
+     {
+      "date": "2026-12-09",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 290
+     },
+     {
+      "date": "2026-12-10",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 278
+     },
+     {
+      "date": "2026-12-11",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 272
+     },
+     {
+      "date": "2026-12-14",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 281
+     },
+     {
+      "date": "2026-12-15",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 266
+     },
+     {
+      "date": "2026-12-16",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 254
+     },
+     {
+      "date": "2026-12-17",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 259
+     },
+     {
+      "date": "2026-12-18",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 272
+     },
+     {
+      "date": "2026-12-21",
+      "leaves": [
+       "Allied Blenders and Distillers Ltd."
+      ],
+      "comes": [
+       "Navin Fluorine International Ltd."
+      ],
+      "shares_passing_both_filters": 246
+     },
+     {
+      "date": "2026-12-22",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 224
+     },
+     {
+      "date": "2026-12-23",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 230
+     },
+     {
+      "date": "2026-12-24",
+      "leaves": [],
+      "comes": [],
+      "shares_passing_both_filters": 210
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC2_how_settled",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "How often did an early plan hold? The plan seen the evening before a check was the final one, share for share, at 5 of 61 past checks; seen two or more evenings before, never. Of 100 exits shown three evenings before, 82 happened; of 100 arrivals, 65.",
+   "figures": {
+    "one_evening_before": "5 of 61",
+    "two_or_more": "0 of 61",
+    "exits_3": 82,
+    "arrivals_3": 65,
+    "exits_3_range_90": [
+     78,
+     85
+    ],
+    "arrivals_3_range_90": [
+     61,
+     69
+    ],
+    "nifty500_one_evening_before": "35 of 202"
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "29 Nov 2021 (Nifty 500: Feb 2010)",
+   "caution": "Worked out afterwards; no real check has run under the new rule yet. Unchanged means the same shares leave and the same come in. With other small settings of my scoring: 5 or 6 of 61. The Nifty 500 look overlaps since 2021: never two proofs. 20 evenings before exists at 35 checks only.",
+   "series": {
+    "kind": "table or bars",
+    "total_market": [
+     {
+      "evenings_before": 1,
+      "checks": 61,
+      "whole_plan_unchanged": 5,
+      "exits_shown": 318,
+      "exits_shown_that_happened": 275,
+      "exits_happened_of_100": 86,
+      "arrivals_shown": 318,
+      "arrivals_shown_that_happened": 243,
+      "arrivals_happened_of_100": 76,
+      "final_exits_already_shown_of_100": 89,
+      "final_arrivals_already_shown_of_100": 79,
+      "names_of_20_that_still_change": 1.79
+     },
+     {
+      "evenings_before": 2,
+      "checks": 61,
+      "whole_plan_unchanged": 0,
+      "exits_shown": 302,
+      "exits_shown_that_happened": 255,
+      "exits_happened_of_100": 84,
+      "arrivals_shown": 302,
+      "arrivals_shown_that_happened": 209,
+      "arrivals_happened_of_100": 69,
+      "final_exits_already_shown_of_100": 83,
+      "final_arrivals_already_shown_of_100": 68,
+      "names_of_20_that_still_change": 2.41
+     },
+     {
+      "evenings_before": 3,
+      "checks": 61,
+      "whole_plan_unchanged": 0,
+      "exits_shown": 290,
+      "exits_shown_that_happened": 237,
+      "exits_happened_of_100": 82,
+      "arrivals_shown": 290,
+      "arrivals_shown_that_happened": 188,
+      "arrivals_happened_of_100": 65,
+      "final_exits_already_shown_of_100": 77,
+      "final_arrivals_already_shown_of_100": 61,
+      "names_of_20_that_still_change": 2.85
+     },
+     {
+      "evenings_before": 5,
+      "checks": 61,
+      "whole_plan_unchanged": 0,
+      "exits_shown": 256,
+      "exits_shown_that_happened": 205,
+      "exits_happened_of_100": 80,
+      "arrivals_shown": 256,
+      "arrivals_shown_that_happened": 149,
+      "arrivals_happened_of_100": 58,
+      "final_exits_already_shown_of_100": 66,
+      "final_arrivals_already_shown_of_100": 48,
+      "names_of_20_that_still_change": 3.46
+     },
+     {
+      "evenings_before": 10,
+      "checks": 61,
+      "whole_plan_unchanged": 0,
+      "exits_shown": 195,
+      "exits_shown_that_happened": 150,
+      "exits_happened_of_100": 77,
+      "arrivals_shown": 195,
+      "arrivals_shown_that_happened": 89,
+      "arrivals_happened_of_100": 46,
+      "final_exits_already_shown_of_100": 49,
+      "final_arrivals_already_shown_of_100": 29,
+      "names_of_20_that_still_change": 4.34
+     },
+     {
+      "evenings_before": 20,
+      "checks": 35,
+      "whole_plan_unchanged": 0,
+      "exits_shown": 30,
+      "exits_shown_that_happened": 19,
+      "exits_happened_of_100": 63,
+      "arrivals_shown": 30,
+      "arrivals_shown_that_happened": 8,
+      "arrivals_happened_of_100": 27,
+      "final_exits_already_shown_of_100": 10,
+      "final_arrivals_already_shown_of_100": 4,
+      "names_of_20_that_still_change": 5.37
+     }
+    ],
+    "nifty_500": [
+     {
+      "evenings_before": 1,
+      "checks": 202,
+      "whole_plan_unchanged": 35,
+      "exits_shown": 793,
+      "exits_shown_that_happened": 700,
+      "exits_happened_of_100": 88,
+      "arrivals_shown": 792,
+      "arrivals_shown_that_happened": 604,
+      "arrivals_happened_of_100": 76,
+      "final_exits_already_shown_of_100": 86,
+      "final_arrivals_already_shown_of_100": 74,
+      "names_of_20_that_still_change": 1.49
+     },
+     {
+      "evenings_before": 2,
+      "checks": 202,
+      "whole_plan_unchanged": 18,
+      "exits_shown": 743,
+      "exits_shown_that_happened": 642,
+      "exits_happened_of_100": 86,
+      "arrivals_shown": 741,
+      "arrivals_shown_that_happened": 520,
+      "arrivals_happened_of_100": 70,
+      "final_exits_already_shown_of_100": 79,
+      "final_arrivals_already_shown_of_100": 64,
+      "names_of_20_that_still_change": 1.95
+     },
+     {
+      "evenings_before": 3,
+      "checks": 202,
+      "whole_plan_unchanged": 15,
+      "exits_shown": 735,
+      "exits_shown_that_happened": 615,
+      "exits_happened_of_100": 84,
+      "arrivals_shown": 730,
+      "arrivals_shown_that_happened": 490,
+      "arrivals_happened_of_100": 67,
+      "final_exits_already_shown_of_100": 76,
+      "final_arrivals_already_shown_of_100": 60,
+      "names_of_20_that_still_change": 2.18
+     },
+     {
+      "evenings_before": 5,
+      "checks": 202,
+      "whole_plan_unchanged": 9,
+      "exits_shown": 676,
+      "exits_shown_that_happened": 546,
+      "exits_happened_of_100": 81,
+      "arrivals_shown": 670,
+      "arrivals_shown_that_happened": 387,
+      "arrivals_happened_of_100": 58,
+      "final_exits_already_shown_of_100": 67,
+      "final_arrivals_already_shown_of_100": 48,
+      "names_of_20_that_still_change": 2.74
+     },
+     {
+      "evenings_before": 10,
+      "checks": 202,
+      "whole_plan_unchanged": 4,
+      "exits_shown": 496,
+      "exits_shown_that_happened": 369,
+      "exits_happened_of_100": 74,
+      "arrivals_shown": 499,
+      "arrivals_shown_that_happened": 238,
+      "arrivals_happened_of_100": 48,
+      "final_exits_already_shown_of_100": 45,
+      "final_arrivals_already_shown_of_100": 29,
+      "names_of_20_that_still_change": 3.48
+     },
+     {
+      "evenings_before": 20,
+      "checks": 114,
+      "whole_plan_unchanged": 2,
+      "exits_shown": 76,
+      "exits_shown_that_happened": 49,
+      "exits_happened_of_100": 64,
+      "arrivals_shown": 76,
+      "arrivals_shown_that_happened": 15,
+      "arrivals_happened_of_100": 20,
+      "final_exits_already_shown_of_100": 10,
+      "final_arrivals_already_shown_of_100": 3,
+      "names_of_20_that_still_change": 4.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC3_empty_plan",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "So quiet a plan is rare. Three evenings before a check, at least one share was past a line at all 61 past checks. On the shares of the Nifty 500 it was empty seven times: four times nothing changed in the end, twice one share did, once two.",
+   "figures": {
+    "total_market_empty": 0,
+    "nifty500_empty": 7,
+    "then": {
+     "0": 4,
+     "1": 2,
+     "2": 1
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "Nov 2021; Feb 2010",
+   "caution": "Seven cases: the count stays in the sentence. Worked out afterwards; no real check has run under the new rule yet."
+  },
+  {
+   "id": "AC4_near_a_line",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "What does a place mean? Three evenings before a check, of 100 shares in the first 40 places 3 left; from 41st to 60th 13; from 61st to 75th 24; from 76th to 90th 41. Of 100 that could fall less than 5% before a price line 29 left, of those with more than 10% to fall 4.",
+   "figures": {
+    "by_place": [
+     {
+      "place": "1 to 40",
+      "left": 19,
+      "cases": 687,
+      "of_100": 3
+     },
+     {
+      "place": "41 to 60",
+      "left": 17,
+      "cases": 130,
+      "of_100": 13
+     },
+     {
+      "place": "61 to 75",
+      "left": 14,
+      "cases": 59,
+      "of_100": 24
+     },
+     {
+      "place": "76 to 90",
+      "left": 22,
+      "cases": 54,
+      "of_100": 41
+     }
+    ],
+    "by_room": [
+     {
+      "can_fall_before_the_nearer_price_line": "under 5%",
+      "left": 24,
+      "cases": 84,
+      "of_100": 29
+     },
+     {
+      "can_fall_before_the_nearer_price_line": "5 to 10%",
+      "left": 19,
+      "cases": 135,
+      "of_100": 14
+     },
+     {
+      "can_fall_before_the_nearer_price_line": "over 10%",
+      "left": 29,
+      "cases": 711,
+      "of_100": 4
+     }
+    ],
+    "already_past_a_line": {
+     "left": 236,
+     "cases": 289,
+     "of_100": 82
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "29 Nov 2021",
+   "caution": "Place and room are two cuts of the same cases: not to be added up. The rates belong to an evening: the page must take the set of tonight's distance to the check (1, 2, 3, 5 or 10 evenings are given). A rate for many shares says little about one. Places 76 to 90: 31 in the first half, 55 in the second. Worked out afterwards; no real check has run under the new rule yet.",
+   "series": {
+    "kind": "small bars",
+    "total_market_3_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 19,
+       "cases": 687,
+       "of_100": 3
+      },
+      {
+       "place": "41 to 60",
+       "left": 17,
+       "cases": 130,
+       "of_100": 13
+      },
+      {
+       "place": "61 to 75",
+       "left": 14,
+       "cases": 59,
+       "of_100": 24
+      },
+      {
+       "place": "76 to 90",
+       "left": 22,
+       "cases": 54,
+       "of_100": 41
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 24,
+       "cases": 84,
+       "of_100": 29
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 19,
+       "cases": 135,
+       "of_100": 14
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 29,
+       "cases": 711,
+       "of_100": 4
+      }
+     ],
+     "already_past_a_line": {
+      "left": 236,
+      "cases": 289,
+      "of_100": 82
+     }
+    },
+    "nifty_500_3_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 51,
+       "cases": 2453,
+       "of_100": 2
+      },
+      {
+       "place": "41 to 60",
+       "left": 46,
+       "cases": 468,
+       "of_100": 10
+      },
+      {
+       "place": "61 to 75",
+       "left": 46,
+       "cases": 228,
+       "of_100": 20
+      },
+      {
+       "place": "76 to 90",
+       "left": 55,
+       "cases": 146,
+       "of_100": 38
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 63,
+       "cases": 248,
+       "of_100": 25
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 52,
+       "cases": 505,
+       "of_100": 10
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 83,
+       "cases": 2542,
+       "of_100": 3
+      }
+     ],
+     "already_past_a_line": {
+      "left": 600,
+      "cases": 720,
+      "of_100": 83
+     }
+    },
+    "total_market_1_evening_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 6,
+       "cases": 642,
+       "of_100": 1
+      },
+      {
+       "place": "41 to 60",
+       "left": 0,
+       "cases": 140,
+       "of_100": 0
+      },
+      {
+       "place": "61 to 75",
+       "left": 7,
+       "cases": 67,
+       "of_100": 10
+      },
+      {
+       "place": "76 to 90",
+       "left": 21,
+       "cases": 53,
+       "of_100": 40
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 10,
+       "cases": 61,
+       "of_100": 16
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 10,
+       "cases": 140,
+       "of_100": 7
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 14,
+       "cases": 701,
+       "of_100": 2
+      }
+     ],
+     "already_past_a_line": {
+      "left": 274,
+      "cases": 317,
+      "of_100": 86
+     }
+    },
+    "total_market_2_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 11,
+       "cases": 658,
+       "of_100": 2
+      },
+      {
+       "place": "41 to 60",
+       "left": 13,
+       "cases": 137,
+       "of_100": 9
+      },
+      {
+       "place": "61 to 75",
+       "left": 10,
+       "cases": 68,
+       "of_100": 15
+      },
+      {
+       "place": "76 to 90",
+       "left": 20,
+       "cases": 55,
+       "of_100": 36
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 22,
+       "cases": 69,
+       "of_100": 32
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 9,
+       "cases": 138,
+       "of_100": 7
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 23,
+       "cases": 711,
+       "of_100": 3
+      }
+     ],
+     "already_past_a_line": {
+      "left": 254,
+      "cases": 301,
+      "of_100": 84
+     }
+    },
+    "total_market_5_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 34,
+       "cases": 706,
+       "of_100": 5
+      },
+      {
+       "place": "41 to 60",
+       "left": 23,
+       "cases": 133,
+       "of_100": 17
+      },
+      {
+       "place": "61 to 75",
+       "left": 25,
+       "cases": 76,
+       "of_100": 33
+      },
+      {
+       "place": "76 to 90",
+       "left": 22,
+       "cases": 49,
+       "of_100": 45
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 29,
+       "cases": 73,
+       "of_100": 40
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 25,
+       "cases": 134,
+       "of_100": 19
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 50,
+       "cases": 757,
+       "of_100": 7
+      }
+     ],
+     "already_past_a_line": {
+      "left": 204,
+      "cases": 255,
+      "of_100": 80
+     }
+    },
+    "total_market_10_evenings_before": {
+     "by_place": [
+      {
+       "place": "1 to 40",
+       "left": 82,
+       "cases": 784,
+       "of_100": 10
+      },
+      {
+       "place": "41 to 60",
+       "left": 29,
+       "cases": 128,
+       "of_100": 23
+      },
+      {
+       "place": "61 to 75",
+       "left": 28,
+       "cases": 66,
+       "of_100": 42
+      },
+      {
+       "place": "76 to 90",
+       "left": 20,
+       "cases": 47,
+       "of_100": 43
+      }
+     ],
+     "by_room": [
+      {
+       "can_fall_before_the_nearer_price_line": "under 5%",
+       "left": 19,
+       "cases": 44,
+       "of_100": 43
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "5 to 10%",
+       "left": 37,
+       "cases": 124,
+       "of_100": 30
+      },
+      {
+       "can_fall_before_the_nearer_price_line": "over 10%",
+       "left": 103,
+       "cases": 857,
+       "of_100": 12
+      }
+     ],
+     "already_past_a_line": {
+      "left": 150,
+      "cases": 195,
+      "of_100": 77
+     }
+    }
+   }
+  },
+  {
+   "id": "AC4b_sigma",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "One of the 20 stands close to a line tonight: Sigma Advanced Systems, 50th, which can fall 4.5% before it is more than 20% below its one-year high. Next is Cupid, which can fall 7.2%.",
+   "figures": {
+    "sigma_place": 50,
+    "sigma_can_fall_pct": 4.5,
+    "cupid_can_fall_pct": 7.2
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "24 Dec 2026",
+   "caution": "Of 26 past cases like Sigma (41st to 60th, less than 5% to fall) 6 left; name the count if used. ONE WORDING FOR THE WHOLE SITE: \"can fall x% before\" = 1 - line / close, as on the Dashboard. The earlier 4.7% and 7.8% (how far the price stands above the line) are withdrawn.",
+   "series": {
+    "kind": "table, the 20",
+    "rows": [
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "place": 50,
+      "can_fall_to_20pct_line": 4.5,
+      "can_fall_to_200_day": 27.2,
+      "above_50_day": false
+     },
+     {
+      "company": "Cupid Ltd.",
+      "place": 5,
+      "can_fall_to_20pct_line": 7.2,
+      "can_fall_to_200_day": 34.6,
+      "above_50_day": true
+     },
+     {
+      "company": "Shyam Metalics and Energy Ltd.",
+      "place": 58,
+      "can_fall_to_20pct_line": 11.6,
+      "can_fall_to_200_day": 13.6,
+      "above_50_day": false
+     },
+     {
+      "company": "Welspun Living Ltd.",
+      "place": 45,
+      "can_fall_to_20pct_line": 12.4,
+      "can_fall_to_200_day": 23.9,
+      "above_50_day": true
+     },
+     {
+      "company": "PVR INOX Ltd.",
+      "place": 33,
+      "can_fall_to_20pct_line": 13.9,
+      "can_fall_to_200_day": 19.2,
+      "above_50_day": true
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "place": 31,
+      "can_fall_to_20pct_line": 16.9,
+      "can_fall_to_200_day": 14.1,
+      "above_50_day": true
+     },
+     {
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "place": 12,
+      "can_fall_to_20pct_line": 14.9,
+      "can_fall_to_200_day": 24.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "place": 52,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 21.5,
+      "above_50_day": true
+     },
+     {
+      "company": "Anand Rathi Wealth Ltd.",
+      "place": 6,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "Gland Pharma Ltd.",
+      "place": 32,
+      "can_fall_to_20pct_line": 16.6,
+      "can_fall_to_200_day": 19.1,
+      "above_50_day": true
+     },
+     {
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "place": 26,
+      "can_fall_to_20pct_line": 17.2,
+      "can_fall_to_200_day": 21.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "place": 13,
+      "can_fall_to_20pct_line": 17.4,
+      "can_fall_to_200_day": 21.7,
+      "above_50_day": true
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "place": 15,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 37.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Shreeji Shipping Global Ltd.",
+      "place": 3,
+      "can_fall_to_20pct_line": 18.3,
+      "can_fall_to_200_day": 28.4,
+      "above_50_day": true
+     },
+     {
+      "company": "Ather Energy Ltd.",
+      "place": 7,
+      "can_fall_to_20pct_line": 18.4,
+      "can_fall_to_200_day": 34.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "place": 11,
+      "can_fall_to_20pct_line": 18.6,
+      "can_fall_to_200_day": 33,
+      "above_50_day": true
+     },
+     {
+      "company": "Sansera Engineering Ltd.",
+      "place": 10,
+      "can_fall_to_20pct_line": 19.7,
+      "can_fall_to_200_day": 30.9,
+      "above_50_day": true
+     },
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "place": 1,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 29.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Laurus Labs Ltd.",
+      "place": 2,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Sai Life Sciences Ltd.",
+      "place": 4,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35,
+      "above_50_day": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC5_past_a_line",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "A share past a line is not out: only the check decides. On nine evenings in ten at least one of the 20 was past a line, and 38 of 100 that crossed were back inside at the check.",
+   "figures": {
+    "evenings": 1199,
+    "with_one_past_pct": 90,
+    "crossings": 472,
+    "back_inside_of_100": 38
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2021",
+   "caution": "Halves 43 and 32. Show only when a share is past a line; tonight none is. Worked out afterwards; no real check has run under the new rule yet."
+  },
+  {
+   "id": "AC6_bought_against_sold",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "after"
+   ],
+   "sentence": "Do the shares that come in do better than the ones that left? Not in a way that shows: until the next check they came out level, ahead at 29 of 60 past checks.",
+   "figures": {
+    "total_market_points": 0,
+    "range_90": [
+     -1.8,
+     1.9
+    ],
+    "ahead": "29 of 60",
+    "nifty500_points": 0.5,
+    "nifty500_range_90": [
+     -0.9,
+     1.9
+    ],
+    "nifty500_ahead": "100 of 196",
+    "after_three_checks_points": 0.8,
+    "after_three_range": [
+     -2,
+     3.6
+    ]
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2021 to 30 Nov 2026",
+   "caution": "Before costs (0.3% a pair). It turns with the day: one session later in the month the same count gives -1.8, and a few single shares move it by a point. So no figure with a sign may be printed. It is no proof that the exchange is useless. Worked out afterwards; no real check has run under the new rule yet.",
+   "series": {
+    "kind": "sensitivity, method page only",
+    "columns": [
+     "sessions from the check day",
+     "checks",
+     "points",
+     "t",
+     "ahead"
+    ],
+    "rows": [
+     [
+      -8,
+      60,
+      0.87,
+      0.72,
+      31
+     ],
+     [
+      -6,
+      60,
+      0.98,
+      1.03,
+      33
+     ],
+     [
+      -4,
+      60,
+      1.85,
+      1.49,
+      34
+     ],
+     [
+      -3,
+      60,
+      1.25,
+      0.92,
+      32
+     ],
+     [
+      -2,
+      60,
+      1.04,
+      0.85,
+      36
+     ],
+     [
+      -1,
+      60,
+      1.75,
+      1.35,
+      37
+     ],
+     [
+      0,
+      60,
+      1.2,
+      0.92,
+      30
+     ],
+     [
+      1,
+      59,
+      -1.81,
+      -1.85,
+      21
+     ],
+     [
+      2,
+      60,
+      -0.67,
+      -0.62,
+      26
+     ],
+     [
+      3,
+      60,
+      -0.16,
+      -0.14,
+      27
+     ],
+     [
+      5,
+      60,
+      -0.55,
+      -0.47,
+      28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "AC7_since_1_december",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "after"
+   ],
+   "sentence": "Since the change of 1 December the six that left rose 4.2% on average, the six that came in fell 0.6%; the Nifty 500 fell 2.4%. One month says nothing about the next.",
+   "figures": {
+    "left": 4.2,
+    "came": -0.6,
+    "nifty500": -2.4,
+    "sessions": 17
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "history_start": "1 Dec 2026",
+   "caution": "Live, old selling rule, before costs. Always with AC6 beside it. Four of the six that left would be inside the new lines tonight.",
+   "series": {
+    "kind": "two rows of bars, and two lines by day",
+    "left": [
+     {
+      "company": "Diamond Power Infrastructure Ltd.",
+      "change_pct": 15.3
+     },
+     {
+      "company": "Acutaas Chemicals Ltd.",
+      "change_pct": 10.3
+     },
+     {
+      "company": "Shilpa Medicare Ltd.",
+      "change_pct": 6.4
+     },
+     {
+      "company": "Syrma SGS Technology Ltd.",
+      "change_pct": 4.2
+     },
+     {
+      "company": "SKY GOLD AND DIAMONDS Ltd.",
+      "change_pct": -3.1
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "change_pct": -7.6
+     }
+    ],
+    "came": [
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "change_pct": 13.6
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "change_pct": 4.3
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "change_pct": -1.9
+     },
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "change_pct": -2.8
+     },
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "change_pct": -7.5
+     },
+     {
+      "company": "Shyam Metalics and Energy Ltd.",
+      "change_pct": -9.5
+     }
+    ],
+    "daily": {
+     "date": [
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "left": [
+      0,
+      -0.63,
+      -1.1,
+      0.41,
+      1.4,
+      1.91,
+      1.75,
+      2.11,
+      2.21,
+      2.96,
+      3.06,
+      2.8,
+      4.61,
+      4.98,
+      4.48,
+      3.3,
+      4.51,
+      4.24
+     ],
+     "came": [
+      0,
+      0.01,
+      -0.23,
+      -0.21,
+      0.01,
+      -0.38,
+      -0.42,
+      -2.05,
+      -1.81,
+      -1.71,
+      -3.52,
+      -2.05,
+      -0.05,
+      0.13,
+      -0.68,
+      -1.28,
+      -0.28,
+      -0.6
+     ],
+     "nifty_500": [
+      0,
+      -0.8,
+      -0.82,
+      -0.75,
+      -0.05,
+      0.16,
+      0.24,
+      -0.56,
+      -0.09,
+      -0.11,
+      -0.2,
+      -1.02,
+      -0.9,
+      -0.52,
+      -1.37,
+      -1.9,
+      -1.53,
+      -2.41
+     ]
+    }
+   }
+  },
+  {
+   "id": "AC8_own_shares",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check",
+    "after"
+   ],
+   "sentence": "These rules keep few shares: about 90 of the 750 are inside tonight, 12 in 100. Of 20 drawn at random two are inside, and anything from none to five is ordinary.",
+   "figures": {
+    "inside": "about 90",
+    "counted_as_if_held": 92,
+    "counted_with_the_models_own": 90,
+    "total": 750,
+    "usual_pct": 12,
+    "lowest_pct": 10,
+    "highest_pct": 25,
+    "random_20": {
+     "middle": 2,
+     "p5": 0,
+     "p95": 5,
+     "none_of_100": 7
+    },
+    "random_10": {
+     "middle": 1,
+     "p5": 0,
+     "p95": 3
+    },
+    "random_5": {
+     "middle": 0,
+     "p5": 0,
+     "p95": 2
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "usual: 28 Oct 2021",
+   "caution": "The exact number must come from the site's own code. Three answers a share, no verdict; shares outside the 750 read \"not ranked\".",
+   "series": {
+    "kind": "bars: why the 750 are inside or outside tonight",
+    "rows": [
+     {
+      "state": "more than 20% below the one-year high",
+      "shares": 426
+     },
+     {
+      "state": "below the 200-day average only",
+      "shares": 64
+     },
+     {
+      "state": "behind place 90 only",
+      "shares": 170
+     },
+     {
+      "state": "inside",
+      "shares": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC9_outside_is_not_falling",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check",
+    "after"
+   ],
+   "sentence": "Outside does not mean it will fall: half of the shares outside these lines rose in the month after, and 54 of 100 of those inside.",
+   "figures": {
+    "outside_rose_of_100": 50,
+    "inside_rose_of_100": 54,
+    "outside_avg_pct": 1.1,
+    "inside_avg_pct": 2,
+    "inside_ahead": "43 of 61",
+    "nifty500": {
+     "outside_rose": 50,
+     "inside_rose": 54,
+     "outside_avg_pct": 0.9,
+     "inside_avg_pct": 1.8,
+     "inside_ahead": "136 of 202"
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "29 Oct 2021 (Nifty 500: Jan 2010)",
+   "caution": "Stands directly under the reader's own result. In single months 20 to 83 of 100 outsiders rose. Never in red, never \"sell\"."
+  },
+  {
+   "id": "AC10_which_line_says_something",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Of the three lines only one has said anything about the month after: shares more than 20% below their high came out 0.6 points behind the average share. Place 90 and the 200-day average said nothing.",
+   "figures": {
+    "below_high_points": -0.6,
+    "t": -3.2,
+    "nifty500_points": -0.7,
+    "nifty500_t": -4.6,
+    "place_points": 0.1,
+    "avg200_points": -0.2
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "29 Oct 2021 (Nifty 500: Jan 2010)",
+   "caution": "Small beside one share: usually 6 points either way. 49 of 100 of these shares still rose."
+  },
+  {
+   "id": "AC11_month_missed",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after"
+   ],
+   "sentence": "And if the model had missed a check? In past years one missed check made no difference that shows: worse at 30 of 60, level on average.",
+   "figures": {
+    "avg_pct": -0.1,
+    "error": 0.2,
+    "worse": "30 of 60",
+    "range_5_95": [
+     -2.9,
+     2
+    ],
+    "nifty500_avg": 0,
+    "nifty500_worse": "100 of 201"
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2021",
+   "caution": "One check, taken up again at the next. Worked out afterwards; no real check has run under the new rule yet."
+  },
+  {
+   "id": "AC12_day_late",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after"
+   ],
+   "sentence": "Trading one day late at every check left the model 1 to 2 points a year behind in the replay; a week late, level. That is what chance alone can do, so no cost of a late day is proven.",
+   "figures": {
+    "one_session": -1.6,
+    "range_90": [
+     -2.5,
+     0
+    ],
+    "five_sessions": 0.3,
+    "ten_sessions": 0.1,
+    "nifty500_one_session": -0.8
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2021",
+   "caution": "Not proven either way: do not shorten to \"costs\" or \"does not matter\". Halves: -2.0 and -0.6; Nifty 500 +0.6 and -1.8."
+  },
+  {
+   "id": "AC13_climbed_and_fell",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Since 23 November 12 of the best 20 places have changed hands, about the usual number. Glenmark climbed from 56th to 9th, Force Motors from 198th to 16th; Sigma fell from 6th to 50th and stays in the list.",
+   "figures": {
+    "new_in_best_20": 12,
+    "usual_middle": 11,
+    "usual_8_in_10": [
+     9,
+     14
+    ],
+    "months": 61
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet"
+   ],
+   "history_start": "usual: Nov 2021",
+   "caution": "Places of the held ranking file; \"earlier\" is the close of 23 November, counted among today's members. Of shares that climb into the best 50, 45 of 100 are still there a month later. Not a list of purchases.",
+   "series": {
+    "kind": "two columns of places joined by lines",
+    "climbed_in": [
+     {
+      "company": "Navin Fluorine International Ltd.",
+      "place_23_nov": 28,
+      "place_24_dec": 8,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "place_23_nov": 56,
+      "place_24_dec": 9,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Sansera Engineering Ltd.",
+      "place_23_nov": 27,
+      "place_24_dec": 10,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "place_23_nov": 22,
+      "place_24_dec": 11,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "place_23_nov": 31,
+      "place_24_dec": 13,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Akums Drugs and Pharmaceuticals Ltd.",
+      "place_23_nov": 101,
+      "place_24_dec": 14,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "place_23_nov": 30,
+      "place_24_dec": 15,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Force Motors Ltd.",
+      "place_23_nov": 198,
+      "place_24_dec": 16,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Rubicon Research Ltd.",
+      "place_23_nov": 51,
+      "place_24_dec": 17,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Eternal Ltd.",
+      "place_23_nov": 45,
+      "place_24_dec": 18,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Cyient Ltd.",
+      "place_23_nov": 122,
+      "place_24_dec": 19,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Indo Count Industries Ltd.",
+      "place_23_nov": 26,
+      "place_24_dec": 20,
+      "held": false,
+      "passes_both_filters": true
+     }
+    ],
+    "fell_out": [
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "place_23_nov": 6,
+      "place_24_dec": 50,
+      "held": true,
+      "passes_both_filters": false
+     },
+     {
+      "company": "PVR INOX Ltd.",
+      "place_23_nov": 7,
+      "place_24_dec": 33,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Welspun Living Ltd.",
+      "place_23_nov": 9,
+      "place_24_dec": 45,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "place_23_nov": 10,
+      "place_24_dec": 132,
+      "held": false,
+      "passes_both_filters": false
+     },
+     {
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "place_23_nov": 11,
+      "place_24_dec": 26,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Indian Hotels Co. Ltd.",
+      "place_23_nov": 12,
+      "place_24_dec": 56,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Shyam Metalics and Energy Ltd.",
+      "place_23_nov": 14,
+      "place_24_dec": 58,
+      "held": true,
+      "passes_both_filters": false
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "place_23_nov": 15,
+      "place_24_dec": 31,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Saregama India Ltd",
+      "place_23_nov": 16,
+      "place_24_dec": 135,
+      "held": false,
+      "passes_both_filters": false
+     },
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "place_23_nov": 17,
+      "place_24_dec": 52,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Punjab National Bank",
+      "place_23_nov": 19,
+      "place_24_dec": 82,
+      "held": false,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Emcure Pharmaceuticals Ltd.",
+      "place_23_nov": 20,
+      "place_24_dec": 106,
+      "held": false,
+      "passes_both_filters": true
+     }
+    ],
+    "stayed": [
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "place_23_nov": 2,
+      "place_24_dec": 1,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Laurus Labs Ltd.",
+      "place_23_nov": 3,
+      "place_24_dec": 2,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Shreeji Shipping Global Ltd.",
+      "place_23_nov": 1,
+      "place_24_dec": 3,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Sai Life Sciences Ltd.",
+      "place_23_nov": 13,
+      "place_24_dec": 4,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Cupid Ltd.",
+      "place_23_nov": 4,
+      "place_24_dec": 5,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Anand Rathi Wealth Ltd.",
+      "place_23_nov": 8,
+      "place_24_dec": 6,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Ather Energy Ltd.",
+      "place_23_nov": 5,
+      "place_24_dec": 7,
+      "held": true,
+      "passes_both_filters": true
+     },
+     {
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "place_23_nov": 18,
+      "place_24_dec": 12,
+      "held": true,
+      "passes_both_filters": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC14_first_in_line",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check"
+   ],
+   "sentence": "First in line, should a share leave: Navin Fluorine (8th), Glenmark (9th), Akums (14th), Force Motors (16th), Rubicon (17th). None comes in unless one leaves. Of the first five in line three evenings before a check, 61 of 100 came in; ten evenings before, 40.",
+   "figures": {
+    "hit_3": 61,
+    "hit_10": 40,
+    "hit_5": 52,
+    "hit_1": 69,
+    "by_place_in_line_3": [
+     77,
+     74,
+     59,
+     51,
+     43
+    ],
+    "cases": 305,
+    "nifty500_hit_3": 54,
+    "nifty500_hit_10": 35
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)"
+   ],
+   "history_start": "hit rate: 29 Nov 2021",
+   "caution": "The 61 comes from checks with five exits on average; tonight none is shown, so tonight it is too high. Never without the rate beside it. Worked out afterwards; no real check has run under the new rule yet.",
+   "series": {
+    "kind": "list",
+    "rows": [
+     {
+      "company": "Navin Fluorine International Ltd.",
+      "place": 8,
+      "place_23_nov": 28,
+      "below_high_pct": -0.7
+     },
+     {
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "place": 9,
+      "place_23_nov": 56,
+      "below_high_pct": -1.1
+     },
+     {
+      "company": "Akums Drugs and Pharmaceuticals Ltd.",
+      "place": 14,
+      "place_23_nov": 101,
+      "below_high_pct": -0.3
+     },
+     {
+      "company": "Force Motors Ltd.",
+      "place": 16,
+      "place_23_nov": 198,
+      "below_high_pct": -0.7
+     },
+     {
+      "company": "Rubicon Research Ltd.",
+      "place": 17,
+      "place_23_nov": 51,
+      "below_high_pct": -4.2
+     },
+     {
+      "company": "Eternal Ltd.",
+      "place": 18,
+      "place_23_nov": 45,
+      "below_high_pct": -1.3
+     },
+     {
+      "company": "Cyient Ltd.",
+      "place": 19,
+      "place_23_nov": 122,
+      "below_high_pct": -3.2
+     },
+     {
+      "company": "Indo Count Industries Ltd.",
+      "place": 20,
+      "place_23_nov": 26,
+      "below_high_pct": -3.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC15_why_58_stays",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check"
+   ],
+   "sentence": "Why does the 58th stay while the 8th waits? A share leaves only when it crosses a line, never because another stands higher. Tested on past prices, swapping for the best 20 each month gave no clear answer: ahead on one set of shares, behind on the other.",
+   "figures": {
+    "changes_a_check_if_always_best_20": 11,
+    "changes_now": 5
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "Nov 2021; Jan 2010",
+   "caution": "My run, for comparing only: print no yearly figure from it."
+  },
+  {
+   "id": "AC16_sums",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after",
+    "ordinary"
+   ],
+   "sentence": "What was the change of 1 December in rupees? On ₹10 lakh the six that left freed ₹2.80 lakh; each of the six newcomers got ₹46,728, or 4.67%, and in whole shares ₹3,686 was left over. The other 14 were not touched.",
+   "figures": {
+    "each_pct": 4.67,
+    "freed_pct": 28.04,
+    "least_sum_for_all_20": 223000,
+    "least_sum_when_all_go_to_5pct": 259000
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/holdings_december_2026.csv",
+    "data/portfolios/detail/rebalance_lines.csv"
+   ],
+   "history_start": "1 Dec 2026",
+   "caution": "Closes of 1 December, before 0.15% a trade. Describes the model; the box for the reader's own sum stays on the device. Rule for later checks: 5% of the whole at the last reset, or an equal part of what the exits bring if that is less.",
+   "series": {
+    "kind": "tables",
+    "closes_of_1_december": {
+     "came": {
+      "Pearl Global Industries Ltd.": 1522.2,
+      "Greaves Cotton Ltd.": 355.7,
+      "Kotak Mahindra Bank Ltd.": 519.7,
+      "Allied Blenders and Distillers Ltd.": 872.2,
+      "SIGMA ADVANCED SYSTEMS LTD.": 1023.6,
+      "Shyam Metalics and Energy Ltd.": 1390.2
+     },
+     "left": {
+      "Acutaas Chemicals Ltd.": 4115,
+      "SG Mart Ltd.": 868.25,
+      "Syrma SGS Technology Ltd.": 1616,
+      "Diamond Power Infrastructure Ltd.": 345.1,
+      "SKY GOLD AND DIAMONDS Ltd.": 926.6,
+      "Shilpa Medicare Ltd.": 898
+     }
+    },
+    "the_six_that_left": [
+     {
+      "company": "Acutaas Chemicals Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "59th",
+      "close_1_dec": 4115,
+      "weight_pct_on_1_dec": 4.83,
+      "whole_shares_held_for_10_lakh": 11,
+      "change_since_1_dec_pct": 10.3
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "98th",
+      "close_1_dec": 868.25,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 51,
+      "change_since_1_dec_pct": -7.6
+     },
+     {
+      "company": "Syrma SGS Technology Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "84th",
+      "close_1_dec": 1616,
+      "weight_pct_on_1_dec": 4.88,
+      "whole_shares_held_for_10_lakh": 30,
+      "change_since_1_dec_pct": 4.2
+     },
+     {
+      "company": "Diamond Power Infrastructure Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "52nd",
+      "close_1_dec": 345.1,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 130,
+      "change_since_1_dec_pct": 15.3
+     },
+     {
+      "company": "SKY GOLD AND DIAMONDS Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "1.5% below",
+      "close_1_dec": 926.6,
+      "weight_pct_on_1_dec": 4.86,
+      "whole_shares_held_for_10_lakh": 52,
+      "change_since_1_dec_pct": -3.1
+     },
+     {
+      "company": "Shilpa Medicare Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "2.0% below",
+      "close_1_dec": 898,
+      "weight_pct_on_1_dec": 4.44,
+      "whole_shares_held_for_10_lakh": 49,
+      "change_since_1_dec_pct": 6.4
+     }
+    ],
+    "change_of_1_december": [
+     {
+      "sum": 100000,
+      "freed_by_the_six_that_left": 28037,
+      "for_each_newcomer": 4673,
+      "whole_shares": {
+       "Pearl Global Industries Ltd.": 3,
+       "Greaves Cotton Ltd.": 13,
+       "Kotak Mahindra Bank Ltd.": 8,
+       "Allied Blenders and Distillers Ltd.": 5,
+       "SIGMA ADVANCED SYSTEMS LTD.": 4,
+       "Shyam Metalics and Energy Ltd.": 3
+      },
+      "left_over": 2062,
+      "left_over_pct_of_freed": 7.4
+     },
+     {
+      "sum": 200000,
+      "freed_by_the_six_that_left": 56073,
+      "for_each_newcomer": 9346,
+      "whole_shares": {
+       "Pearl Global Industries Ltd.": 6,
+       "Greaves Cotton Ltd.": 26,
+       "Kotak Mahindra Bank Ltd.": 17,
+       "Allied Blenders and Distillers Ltd.": 10,
+       "SIGMA ADVANCED SYSTEMS LTD.": 9,
+       "Shyam Metalics and Energy Ltd.": 6
+      },
+      "left_over": 2581,
+      "left_over_pct_of_freed": 4.6
+     },
+     {
+      "sum": 500000,
+      "freed_by_the_six_that_left": 140183,
+      "for_each_newcomer": 23364,
+      "whole_shares": {
+       "Pearl Global Industries Ltd.": 15,
+       "Greaves Cotton Ltd.": 65,
+       "Kotak Mahindra Bank Ltd.": 44,
+       "Allied Blenders and Distillers Ltd.": 26,
+       "SIGMA ADVANCED SYSTEMS LTD.": 22,
+       "Shyam Metalics and Energy Ltd.": 16
+      },
+      "left_over": 3924,
+      "left_over_pct_of_freed": 2.8
+     },
+     {
+      "sum": 1000000,
+      "freed_by_the_six_that_left": 280367,
+      "for_each_newcomer": 46728,
+      "whole_shares": {
+       "Pearl Global Industries Ltd.": 30,
+       "Greaves Cotton Ltd.": 131,
+       "Kotak Mahindra Bank Ltd.": 89,
+       "Allied Blenders and Distillers Ltd.": 53,
+       "SIGMA ADVANCED SYSTEMS LTD.": 45,
+       "Shyam Metalics and Energy Ltd.": 33
+      },
+      "left_over": 3686,
+      "left_over_pct_of_freed": 1.3
+     },
+     {
+      "sum": 2500000,
+      "freed_by_the_six_that_left": 700917,
+      "for_each_newcomer": 116820,
+      "whole_shares": {
+       "Pearl Global Industries Ltd.": 76,
+       "Greaves Cotton Ltd.": 328,
+       "Kotak Mahindra Bank Ltd.": 224,
+       "Allied Blenders and Distillers Ltd.": 133,
+       "SIGMA ADVANCED SYSTEMS LTD.": 114,
+       "Shyam Metalics and Energy Ltd.": 84
+      },
+      "left_over": 2678,
+      "left_over_pct_of_freed": 0.4
+     }
+    ],
+    "the_20_at_their_weights_of_24_december": [
+     {
+      "sum": 100000,
+      "left_over": 22437,
+      "left_over_pct": 22.4,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 5,
+       "Anand Rathi Wealth Ltd.": 1,
+       "Ather Energy Ltd.": 2,
+       "Cupid Ltd.": 13,
+       "Divi's Laboratories Ltd.": 0,
+       "Gland Pharma Ltd.": 1,
+       "Greaves Cotton Ltd.": 12,
+       "Kotak Mahindra Bank Ltd.": 8,
+       "Laurus Labs Ltd.": 1,
+       "Madhya Bharat Agro Products Ltd.": 23,
+       "Pearl Global Industries Ltd.": 2,
+       "PVR INOX Ltd.": 2,
+       "Sai Life Sciences Ltd.": 2,
+       "Sansera Engineering Ltd.": 1,
+       "Shreeji Shipping Global Ltd.": 5,
+       "Shyam Metalics and Energy Ltd.": 3,
+       "SIGMA ADVANCED SYSTEMS LTD.": 4,
+       "Sona BLW Precision Forgings Ltd.": 4,
+       "Leela Palaces Hotels & Resorts Ltd.": 6,
+       "Welspun Living Ltd.": 18
+      }
+     },
+     {
+      "sum": 200000,
+      "left_over": 28926,
+      "left_over_pct": 14.5,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 10,
+       "Anand Rathi Wealth Ltd.": 3,
+       "Ather Energy Ltd.": 5,
+       "Cupid Ltd.": 26,
+       "Divi's Laboratories Ltd.": 0,
+       "Gland Pharma Ltd.": 2,
+       "Greaves Cotton Ltd.": 25,
+       "Kotak Mahindra Bank Ltd.": 17,
+       "Laurus Labs Ltd.": 3,
+       "Madhya Bharat Agro Products Ltd.": 47,
+       "Pearl Global Industries Ltd.": 5,
+       "PVR INOX Ltd.": 5,
+       "Sai Life Sciences Ltd.": 5,
+       "Sansera Engineering Ltd.": 2,
+       "Shreeji Shipping Global Ltd.": 10,
+       "Shyam Metalics and Energy Ltd.": 6,
+       "SIGMA ADVANCED SYSTEMS LTD.": 8,
+       "Sona BLW Precision Forgings Ltd.": 9,
+       "Leela Palaces Hotels & Resorts Ltd.": 13,
+       "Welspun Living Ltd.": 36
+      }
+     },
+     {
+      "sum": 500000,
+      "left_over": 17122,
+      "left_over_pct": 3.4,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 26,
+       "Anand Rathi Wealth Ltd.": 9,
+       "Ather Energy Ltd.": 12,
+       "Cupid Ltd.": 65,
+       "Divi's Laboratories Ltd.": 2,
+       "Gland Pharma Ltd.": 7,
+       "Greaves Cotton Ltd.": 64,
+       "Kotak Mahindra Bank Ltd.": 43,
+       "Laurus Labs Ltd.": 9,
+       "Madhya Bharat Agro Products Ltd.": 119,
+       "Pearl Global Industries Ltd.": 14,
+       "PVR INOX Ltd.": 14,
+       "Sai Life Sciences Ltd.": 14,
+       "Sansera Engineering Ltd.": 5,
+       "Shreeji Shipping Global Ltd.": 25,
+       "Shyam Metalics and Energy Ltd.": 16,
+       "SIGMA ADVANCED SYSTEMS LTD.": 22,
+       "Sona BLW Precision Forgings Ltd.": 24,
+       "Leela Palaces Hotels & Resorts Ltd.": 33,
+       "Welspun Living Ltd.": 91
+      }
+     },
+     {
+      "sum": 1000000,
+      "left_over": 24312,
+      "left_over_pct": 2.4,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 52,
+       "Anand Rathi Wealth Ltd.": 19,
+       "Ather Energy Ltd.": 25,
+       "Cupid Ltd.": 130,
+       "Divi's Laboratories Ltd.": 4,
+       "Gland Pharma Ltd.": 14,
+       "Greaves Cotton Ltd.": 128,
+       "Kotak Mahindra Bank Ltd.": 87,
+       "Laurus Labs Ltd.": 18,
+       "Madhya Bharat Agro Products Ltd.": 239,
+       "Pearl Global Industries Ltd.": 29,
+       "PVR INOX Ltd.": 29,
+       "Sai Life Sciences Ltd.": 28,
+       "Sansera Engineering Ltd.": 10,
+       "Shreeji Shipping Global Ltd.": 50,
+       "Shyam Metalics and Energy Ltd.": 32,
+       "SIGMA ADVANCED SYSTEMS LTD.": 44,
+       "Sona BLW Precision Forgings Ltd.": 49,
+       "Leela Palaces Hotels & Resorts Ltd.": 66,
+       "Welspun Living Ltd.": 183
+      }
+     },
+     {
+      "sum": 2500000,
+      "left_over": 19746,
+      "left_over_pct": 0.8,
+      "whole_shares": {
+       "Allied Blenders and Distillers Ltd.": 130,
+       "Anand Rathi Wealth Ltd.": 48,
+       "Ather Energy Ltd.": 62,
+       "Cupid Ltd.": 326,
+       "Divi's Laboratories Ltd.": 11,
+       "Gland Pharma Ltd.": 36,
+       "Greaves Cotton Ltd.": 320,
+       "Kotak Mahindra Bank Ltd.": 219,
+       "Laurus Labs Ltd.": 47,
+       "Madhya Bharat Agro Products Ltd.": 599,
+       "Pearl Global Industries Ltd.": 74,
+       "PVR INOX Ltd.": 73,
+       "Sai Life Sciences Ltd.": 72,
+       "Sansera Engineering Ltd.": 26,
+       "Shreeji Shipping Global Ltd.": 127,
+       "Shyam Metalics and Energy Ltd.": 81,
+       "SIGMA ADVANCED SYSTEMS LTD.": 111,
+       "Sona BLW Precision Forgings Ltd.": 122,
+       "Leela Palaces Hotels & Resorts Ltd.": 165,
+       "Welspun Living Ltd.": 459
+      }
+     }
+    ],
+    "weights_and_closes_24_december": [
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "weight_pct": 4.43,
+      "close": 848.1
+     },
+     {
+      "company": "Anand Rathi Wealth Ltd.",
+      "weight_pct": 4.85,
+      "close": 2480
+     },
+     {
+      "company": "Ather Energy Ltd.",
+      "weight_pct": 5.42,
+      "close": 2160.6
+     },
+     {
+      "company": "Cupid Ltd.",
+      "weight_pct": 5.3,
+      "close": 405.35
+     },
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "weight_pct": 5.79,
+      "close": 12929
+     },
+     {
+      "company": "Gland Pharma Ltd.",
+      "weight_pct": 4.88,
+      "close": 3362.1
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "weight_pct": 4.75,
+      "close": 371.15
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "weight_pct": 4.47,
+      "close": 510
+     },
+     {
+      "company": "Laurus Labs Ltd.",
+      "weight_pct": 5.53,
+      "close": 2916
+     },
+     {
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "weight_pct": 4.61,
+      "close": 192.28
+     },
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "weight_pct": 5.17,
+      "close": 1729.7
+     },
+     {
+      "company": "PVR INOX Ltd.",
+      "weight_pct": 4.76,
+      "close": 1617.6
+     },
+     {
+      "company": "Sai Life Sciences Ltd.",
+      "weight_pct": 6.5,
+      "close": 2250.6
+     },
+     {
+      "company": "Sansera Engineering Ltd.",
+      "weight_pct": 5.78,
+      "close": 5393.2
+     },
+     {
+      "company": "Shreeji Shipping Global Ltd.",
+      "weight_pct": 4.78,
+      "close": 938.3
+     },
+     {
+      "company": "Shyam Metalics and Energy Ltd.",
+      "weight_pct": 4.12,
+      "close": 1258
+     },
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "weight_pct": 4.21,
+      "close": 947.2
+     },
+     {
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "weight_pct": 4.79,
+      "close": 973.95
+     },
+     {
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "weight_pct": 4.95,
+      "close": 745.7
+     },
+     {
+      "company": "Welspun Living Ltd.",
+      "weight_pct": 4.9,
+      "close": 266.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC17_reset_and_cash",
+   "page": "actions",
+   "evenings": [
+    "check"
+   ],
+   "sentence": "At the checks of March and September every share goes back to 5%, so nearly all 20 are traded. In between a little money can stay unused: none at most checks in the replay, 1% on average, 12% once.",
+   "figures": {
+    "next_reset": "check 30 March 2027, trades 31 March",
+    "cash_middle_pct": 0,
+    "cash_mean_pct": 1.1,
+    "cash_max_pct": 12.4,
+    "cash_max_when": "29 Feb to 28 Mar 2024",
+    "over_1pct": "17 of 60"
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/new.pkl",
+    "data/portfolios/facts.md"
+   ],
+   "history_start": "30 Nov 2021",
+   "caution": "It never moves into cash because of the market; do not write \"always fully invested\". Worked out afterwards; no real check has run under the new rule yet."
+  },
+  {
+   "id": "AC18_can_it_be_done",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after"
+   ],
+   "sentence": "Not every trade can be done at the close. In the three live changes since October 3 of 44 trades were stuck at the day's price limit all day: Sigma on 1 October, HFCL and STL Tech on 2 November. From one evening's close to the next a share usually moves 1.6%, and more than 5% in 7 of 100 cases.",
+   "figures": {
+    "live_stuck": "3 of 44",
+    "cost_one_close_later_points": 0.5,
+    "worked_out_months_stuck": "0 of 148",
+    "closed_at_limit_but_traded": [
+     "Sigma 1 Dec 2026",
+     "Thangamayil 3 Aug 2026"
+    ],
+    "five_years_new_rule_stuck": "1 of 605",
+    "five_years_closed_at_limit": "6 of 605",
+    "usual_move_pct": 1.6,
+    "over_5pct_of_100": 7
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/raw_daily_2010_on.parquet",
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)"
+   ],
+   "history_start": "live: 1 Oct 2026; replay: 30 Nov 2021",
+   "caution": "The record books these trades at the close all the same. January to September are worked-out months: keep their count apart."
+  },
+  {
+   "id": "AC19_average_price",
+   "page": "actions",
+   "evenings": [
+    "after"
+   ],
+   "sentence": "The model trades at the close. The day's average price was usually 0.6% away from it.",
+   "figures": {
+    "middle_pct": 0.57,
+    "one_in_ten_over_pct": 1.8
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/raw_daily_2010_on.parquet",
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)"
+   ],
+   "history_start": "30 Nov 2021",
+   "caution": "A plan \"as saved the evening before\" can be shown only from the check at which one is saved: none exists yet."
+  },
+  {
+   "id": "AC20_if_the_market_falls",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "If all 20 fell by 5% before the check, one would be past a price line (Sigma); by 10% two (also Cupid); by 15% seven.",
+   "figures": {
+    "fall_5": 1,
+    "fall_10": 2,
+    "fall_15": 7,
+    "fall_20": 17,
+    "nifty500_fell_5pct_in_three_sessions_pct_of_days": 0.7
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "24 Dec 2026; days since 2010",
+   "caution": "A sum, not a forecast. Places would move too and are not counted. Only on the last evenings before a check."
+  },
+  {
+   "id": "AC21_still_enough_shares",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check"
+   ],
+   "sentence": "210 of the 750 pass both filters tonight; the model needs 20. At past checks it was 280 in the middle, 47 at the least (February 2025).",
+   "figures": {
+    "today": 210,
+    "middle": 280,
+    "least": 47,
+    "least_on": "2025-02-27",
+    "most": 588
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/total_market_750.parquet",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "28 Oct 2021",
+   "caution": "Every past list found its 20. If fewer passed, places would stay empty.",
+   "series": {
+    "kind": "columns, one a check",
+    "date": [
+     "2021-10-28",
+     "2021-11-29",
+     "2021-12-30",
+     "2022-01-28",
+     "2022-02-25",
+     "2022-03-30",
+     "2022-04-28",
+     "2022-05-30",
+     "2022-06-29",
+     "2022-07-28",
+     "2022-08-29",
+     "2022-09-29",
+     "2022-10-28",
+     "2022-11-29",
+     "2022-12-29",
+     "2023-01-30",
+     "2023-02-27",
+     "2023-03-29",
+     "2023-04-27",
+     "2023-05-30",
+     "2023-06-28",
+     "2023-07-28",
+     "2023-08-30",
+     "2023-09-28",
+     "2023-10-30",
+     "2023-11-29",
+     "2023-12-28",
+     "2024-01-30",
+     "2024-02-28",
+     "2024-03-27",
+     "2024-04-29",
+     "2024-05-30",
+     "2024-06-27",
+     "2024-07-30",
+     "2024-08-29",
+     "2024-09-27",
+     "2024-10-30",
+     "2024-11-28",
+     "2024-12-30",
+     "2025-01-30",
+     "2025-02-27",
+     "2025-03-27",
+     "2025-04-29",
+     "2025-05-29",
+     "2025-06-27",
+     "2025-07-30",
+     "2025-08-28",
+     "2025-09-29",
+     "2025-10-30",
+     "2025-11-27",
+     "2025-12-30",
+     "2026-01-29",
+     "2026-02-26",
+     "2026-03-27",
+     "2026-04-29",
+     "2026-05-27",
+     "2026-06-29",
+     "2026-07-30",
+     "2026-08-28",
+     "2026-09-29",
+     "2026-10-29",
+     "2026-11-27"
+    ],
+    "passing": [
+     312,
+     141,
+     252,
+     230,
+     76,
+     250,
+     281,
+     136,
+     119,
+     246,
+     306,
+     215,
+     279,
+     304,
+     209,
+     120,
+     109,
+     139,
+     348,
+     445,
+     507,
+     533,
+     542,
+     457,
+     284,
+     520,
+     563,
+     500,
+     368,
+     290,
+     535,
+     315,
+     529,
+     588,
+     443,
+     426,
+     174,
+     238,
+     217,
+     69,
+     47,
+     155,
+     197,
+     296,
+     324,
+     245,
+     159,
+     164,
+     306,
+     225,
+     203,
+     124,
+     262,
+     84,
+     344,
+     347,
+     332,
+     300,
+     328,
+     175,
+     143,
+     287
+    ]
+   }
+  },
+  {
+   "id": "AC22_new_on_30_december",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after",
+    "ordinary"
+   ],
+   "sentence": "New from this check: a share leaves behind place 90 (before: 40) and below its 200-day average (before: 50-day), and the check comes one session earlier. Usually about five of 20 change instead of about nine. Four stay tonight only because of it: Allied Blenders, Shyam Metalics, Sigma and Welspun Living.",
+   "figures": {
+    "changes_new": 5.2,
+    "changes_old_same_days": 8.8,
+    "middle_half": [
+     4,
+     6
+    ],
+    "eight_in_ten": [
+     2,
+     8
+    ],
+    "range": [
+     1,
+     11
+    ],
+    "kept_only_by_new_rule": 4
+   },
+   "date": "2026-12-24",
+   "files": [
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)",
+    "pf_engine/old.pkl",
+    "data/rankings/total_market_750.parquet",
+    "data/portfolios/holdings_december_2026.csv"
+   ],
+   "history_start": "29 Nov 2021",
+   "caution": "No claim that the new rule is better: on equal days there is no clear winner. Such extra shares did no better and no worse than others. Remove the note in February. Worked out afterwards; no real check has run under the new rule yet.",
+   "series": {
+    "kind": "columns: shares that left at each past check, new rule",
+    "date": [
+     "2021-11-29",
+     "2021-12-30",
+     "2022-01-28",
+     "2022-02-25",
+     "2022-03-30",
+     "2022-04-28",
+     "2022-05-30",
+     "2022-06-29",
+     "2022-07-28",
+     "2022-08-29",
+     "2022-09-29",
+     "2022-10-28",
+     "2022-11-29",
+     "2022-12-29",
+     "2023-01-30",
+     "2023-02-27",
+     "2023-03-29",
+     "2023-04-27",
+     "2023-05-30",
+     "2023-06-28",
+     "2023-07-28",
+     "2023-08-30",
+     "2023-09-28",
+     "2023-10-30",
+     "2023-11-29",
+     "2023-12-28",
+     "2024-01-30",
+     "2024-02-28",
+     "2024-03-27",
+     "2024-04-29",
+     "2024-05-30",
+     "2024-06-27",
+     "2024-07-30",
+     "2024-08-29",
+     "2024-09-27",
+     "2024-10-30",
+     "2024-11-28",
+     "2024-12-30",
+     "2025-01-30",
+     "2025-02-27",
+     "2025-03-27",
+     "2025-04-29",
+     "2025-05-29",
+     "2025-06-27",
+     "2025-07-30",
+     "2025-08-28",
+     "2025-09-29",
+     "2025-10-30",
+     "2025-11-27",
+     "2025-12-30",
+     "2026-01-29",
+     "2026-02-26",
+     "2026-03-27",
+     "2026-04-29",
+     "2026-05-27",
+     "2026-06-29",
+     "2026-07-30",
+     "2026-08-28",
+     "2026-09-29",
+     "2026-10-29",
+     "2026-11-27"
+    ],
+    "left": [
+     5,
+     4,
+     3,
+     10,
+     4,
+     6,
+     9,
+     6,
+     3,
+     4,
+     3,
+     6,
+     7,
+     6,
+     6,
+     7,
+     3,
+     3,
+     8,
+     5,
+     3,
+     6,
+     4,
+     5,
+     4,
+     3,
+     2,
+     8,
+     3,
+     5,
+     8,
+     3,
+     6,
+     8,
+     6,
+     5,
+     7,
+     3,
+     11,
+     6,
+     5,
+     5,
+     8,
+     4,
+     8,
+     6,
+     4,
+     9,
+     6,
+     2,
+     5,
+     4,
+     5,
+     6,
+     4,
+     6,
+     6,
+     2,
+     1,
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "AC23_came_back_dearer",
+   "page": "actions",
+   "evenings": [
+    "check"
+   ],
+   "sentence": "A share can come back. In the live months since October five did, each dearer than when it left; that is built in, because a share has to rise to return.",
+   "figures": {
+    "live_returns": 5,
+    "worked_out_returns": 9,
+    "all_dearer": "14 of 14",
+    "new_rule_back_within_three_checks": "13 of 309"
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "pf_engine/books.pkl (the site engine's own lists, new selling rule)"
+   ],
+   "history_start": "live: 1 Oct 2026",
+   "caution": "Old selling rule. Under the new one returns are rare: 4 of 100 within three checks (replay). Shown as a small note at the share: left on, at."
+  },
+  {
+   "id": "AC24_places_move",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Places are coarse: a share between 61st and 120th moves 13 places from one evening to the next, one of the best 20 only two.",
+   "figures": {
+    "one_session_61_120": 13,
+    "three_sessions": 22,
+    "one_in_five_one_session": 27,
+    "best_20": 2
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "28 Oct 2021",
+   "caution": "Middle case, places among all 750."
+  },
+  {
+   "id": "AC25_nothing_announced",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Our lists show no company date for these 20 before the trades of 31 December. The first is Kotak Mahindra Bank's results on 23 January.",
+   "figures": {
+    "board_meetings_24_to_31_dec": 0
+   },
+   "date": "2026-12-28",
+   "files": [
+    "data/events/board_meetings.csv",
+    "data/events/corporate_actions_log.json"
+   ],
+   "history_start": "checked 28 Dec 2026",
+   "caution": "The list of splits and dividends ends 11 December; later ones come from the log."
+  },
+  {
+   "id": "AC26_swaps_in_the_record",
+   "page": "actions",
+   "evenings": [
+    "after"
+   ],
+   "sentence": "In the record itself the shares that came in did better than the ones that left when it was worked out afterwards, and no better since it is live. February to September, worked out: the 64 that came in were 5.0 points ahead of the Nifty Total Market a month later, the 64 that left 0.3. The two live changes that have a month behind them, October and November: the 16 that came in were 4.5 points behind, the 16 that left 3.9.",
+   "figures": {
+    "worked_out": {
+     "came": 64,
+     "came_points": 5,
+     "left": 64,
+     "left_points": 0.3,
+     "ahead": "4 of 8 changes",
+     "t": 1.6
+    },
+    "live": {
+     "came": 16,
+     "came_points": -4.5,
+     "left": 16,
+     "left_points": -3.9,
+     "ahead": "1 of 2 changes"
+    },
+    "three_months_worked_out_only": {
+     "came": 11.5,
+     "middle_share_came": 4.5,
+     "left": 2.6,
+     "t": 1.6
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/indices/total_market_daily.csv"
+   ],
+   "history_start": "1 Feb 2026",
+   "caution": "The live page joins the two and counts the 20 of the first list (1 January) as swaps: that line may not be printed (+2.7 against -0.6, +10.1 against +2.4). Even split, neither part is more than chance; old selling rule, before costs, 21 sessions. Prefer AC6 with AC7; this one folded, or on Portfolio."
+  },
+  {
+   "id": "AC27_lines_crossed_30_november",
+   "page": "actions",
+   "evenings": [
+    "check",
+    "after"
+   ],
+   "sentence": "Why the six left on 30 November: Acutaas (59th), Diamond Power (52nd), Syrma (84th) and SG Mart (98th) stood behind place 40; Sky Gold and Shilpa Medicare had closed below their 50-day average.",
+   "figures": {
+    "place_line": 4,
+    "average_line": 2
+   },
+   "date": "2026-11-30",
+   "files": [
+    "data/portfolios/detail/trades.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/lists/index_membership_history.json"
+   ],
+   "history_start": "30 Nov 2026",
+   "caution": "The old lines. By the new ones only SG Mart (98th) would have been past a line that evening. Places as the record has them; mine agree but for Syrma (85th).",
+   "series": {
+    "kind": "table",
+    "rows": [
+     {
+      "company": "Acutaas Chemicals Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "59th",
+      "close_1_dec": 4115,
+      "weight_pct_on_1_dec": 4.83,
+      "whole_shares_held_for_10_lakh": 11,
+      "change_since_1_dec_pct": 10.3
+     },
+     {
+      "company": "SG Mart Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "98th",
+      "close_1_dec": 868.25,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 51,
+      "change_since_1_dec_pct": -7.6
+     },
+     {
+      "company": "Syrma SGS Technology Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "84th",
+      "close_1_dec": 1616,
+      "weight_pct_on_1_dec": 4.88,
+      "whole_shares_held_for_10_lakh": 30,
+      "change_since_1_dec_pct": 4.2
+     },
+     {
+      "company": "Diamond Power Infrastructure Ltd.",
+      "line_crossed_on_30_nov": "behind place 40",
+      "by": "52nd",
+      "close_1_dec": 345.1,
+      "weight_pct_on_1_dec": 4.51,
+      "whole_shares_held_for_10_lakh": 130,
+      "change_since_1_dec_pct": 15.3
+     },
+     {
+      "company": "SKY GOLD AND DIAMONDS Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "1.5% below",
+      "close_1_dec": 926.6,
+      "weight_pct_on_1_dec": 4.86,
+      "whole_shares_held_for_10_lakh": 52,
+      "change_since_1_dec_pct": -3.1
+     },
+     {
+      "company": "Shilpa Medicare Ltd.",
+      "line_crossed_on_30_nov": "below its 50-day average",
+      "by": "2.0% below",
+      "close_1_dec": 898,
+      "weight_pct_on_1_dec": 4.44,
+      "whole_shares_held_for_10_lakh": 49,
+      "change_since_1_dec_pct": 6.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "AC28_nifty_1000_tonight",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Nifty 1000 list, if it were decided tonight: two would leave, Raymond (22.7% below its one-year high) and Filatex (113th); Sai Life Sciences (4th) and Standard Engineering (5th) would come in. Not decided yet. Nearest to leaving after them: Steel Strips Wheels, which can fall 3.7%, Sigma, 4.5%, and Kwality Pharmaceuticals, 84th.",
+   "figures": {
+    "leave": 2,
+    "come": 2,
+    "live_changes": 1
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/nifty_1000.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "live since 2 Nov 2026",
+   "caution": "No rate of this kind may be printed for this list: its members are known only since October 2026. The rates of the Total Market do not stand for it. 14 of its 20 shares are also on the Total Market list. One change so far (1 December).",
+   "series": {
+    "kind": "tonight, closes of 24 December",
+    "would_leave": [
+     {
+      "company": "FILATEX INDIA LTD",
+      "line": "place",
+      "place": 113,
+      "below_high_pct": 13.5
+     },
+     {
+      "company": "RAYMOND LTD",
+      "line": "over 20% below high",
+      "place": 127,
+      "below_high_pct": 22.7
+     }
+    ],
+    "would_come_in": [
+     {
+      "company": "Sai Life Sciences Ltd.",
+      "place": 4
+     },
+     {
+      "company": "STANDARD ENGNG TCNLGY LTD",
+      "place": 5
+     }
+    ],
+    "then_in_line": [
+     {
+      "company": "Navin Fluorine International Ltd.",
+      "place": 9
+     },
+     {
+      "company": "BAAZAR STYLE RETAIL LTD",
+      "place": 10
+     },
+     {
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "place": 11
+     },
+     {
+      "company": "Sansera Engineering Ltd.",
+      "place": 12
+     },
+     {
+      "company": "Pearl Global Industries Ltd.",
+      "place": 13
+     }
+    ],
+    "stay_least_to_fall_first": [
+     {
+      "company": "STEEL STRIPS WHEELS LTD.",
+      "place": 52,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 24.9,
+      "above_50_day": true
+     },
+     {
+      "company": "SIGMA ADVANCED SYSTEMS LTD.",
+      "place": 61,
+      "can_fall_to_20pct_line": 4.5,
+      "can_fall_to_200_day": 27.2,
+      "above_50_day": false
+     },
+     {
+      "company": "Cupid Ltd.",
+      "place": 6,
+      "can_fall_to_20pct_line": 7.2,
+      "can_fall_to_200_day": 34.6,
+      "above_50_day": true
+     },
+     {
+      "company": "TOURISM FINANCE CORP. OF",
+      "place": 23,
+      "can_fall_to_20pct_line": 12.3,
+      "can_fall_to_200_day": 23,
+      "above_50_day": false
+     },
+     {
+      "company": "Welspun Living Ltd.",
+      "place": 57,
+      "can_fall_to_20pct_line": 12.4,
+      "can_fall_to_200_day": 23.9,
+      "above_50_day": true
+     },
+     {
+      "company": "KPL",
+      "place": 84,
+      "can_fall_to_20pct_line": 12.5,
+      "can_fall_to_200_day": 22,
+      "above_50_day": true
+     },
+     {
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "place": 15,
+      "can_fall_to_20pct_line": 14.9,
+      "can_fall_to_200_day": 24.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Allied Blenders and Distillers Ltd.",
+      "place": 65,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 21.5,
+      "above_50_day": true
+     },
+     {
+      "company": "Gland Pharma Ltd.",
+      "place": 38,
+      "can_fall_to_20pct_line": 16.6,
+      "can_fall_to_200_day": 19.1,
+      "above_50_day": true
+     },
+     {
+      "company": "Anand Rathi Wealth Ltd.",
+      "place": 7,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "place": 32,
+      "can_fall_to_20pct_line": 17.2,
+      "can_fall_to_200_day": 21.3,
+      "above_50_day": true
+     },
+     {
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "place": 16,
+      "can_fall_to_20pct_line": 17.4,
+      "can_fall_to_200_day": 21.7,
+      "above_50_day": true
+     },
+     {
+      "company": "Greaves Cotton Ltd.",
+      "place": 18,
+      "can_fall_to_20pct_line": 18.1,
+      "can_fall_to_200_day": 37.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Shreeji Shipping Global Ltd.",
+      "place": 3,
+      "can_fall_to_20pct_line": 18.3,
+      "can_fall_to_200_day": 28.4,
+      "above_50_day": true
+     },
+     {
+      "company": "Ather Energy Ltd.",
+      "place": 8,
+      "can_fall_to_20pct_line": 18.4,
+      "can_fall_to_200_day": 34.3,
+      "above_50_day": true
+     },
+     {
+      "company": "KRISHANA PHOSCHEM LIMITED",
+      "place": 14,
+      "can_fall_to_20pct_line": 19,
+      "can_fall_to_200_day": 26.2,
+      "above_50_day": true
+     },
+     {
+      "company": "Laurus Labs Ltd.",
+      "place": 2,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 35.8,
+      "above_50_day": true
+     },
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "place": 1,
+      "can_fall_to_20pct_line": 20,
+      "can_fall_to_200_day": 29.8,
+      "above_50_day": true
+     }
+    ],
+    "shares_passing_both_filters": 264,
+    "shares_ranked": 1000
+   }
+  },
+  {
+   "id": "AC29_smaller_companies_tonight",
+   "page": "actions",
+   "evenings": [
+    "ordinary"
+   ],
+   "sentence": "Smaller companies, if it were decided tonight: three would leave, all more than 20% below their one-year high: Ratnaveer (42% below), Spectrum Electric (26%) and Raymond (23%); Baazar Style (5th), Fine Organic (6th) and Alembic Pharma (11th) would come in. Not decided yet. Next nearest: Steel Strips Wheels and HMA Agro, each can fall 3.7%.",
+   "figures": {
+    "leave": 3,
+    "come": 3,
+    "live_changes": 2
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/rankings/smaller_companies.parquet",
+    "data/portfolios/holdings_december_2026.csv",
+    "data/prices/adjusted_close_2008_on.parquet",
+    "data/prices/recent_adjusted_close.parquet"
+   ],
+   "history_start": "live since 1 Oct 2026",
+   "caution": "No rate of this kind may be printed for this list: its members are known only since October 2026. The rates of the Total Market do not stand for it. Two changes so far. Sectors carry other names in this ranking; the 40% limit does not bind either way.",
+   "series": {
+    "kind": "tonight, closes of 24 December",
+    "would_leave": [
+     {
+      "company": "RATNAVEER PRECISION ENG L",
+      "line": "over 20% below high",
+      "place": 68,
+      "below_high_pct": 42.4
+     },
+     {
+      "company": "RAYMOND LTD",
+      "line": "over 20% below high",
+      "place": 46,
+      "below_high_pct": 22.7
+     },
+     {
+      "company": "SPECTRUM ELECTRIC IND LTD",
+      "line": "over 20% below high",
+      "place": 38,
+      "below_high_pct": 26
+     }
+    ],
+    "would_come_in": [
+     {
+      "company": "BAAZAR STYLE RETAIL LTD",
+      "place": 5
+     },
+     {
+      "company": "FINE ORGANIC IND. LTD.",
+      "place": 6
+     },
+     {
+      "company": "ALEMBIC PHARMA LTD",
+      "place": 11
+     }
+    ],
+    "then_in_line": [
+     {
+      "company": "BLS E-SERVICES LIMITED",
+      "place": 13
+     },
+     {
+      "company": "SYNCOM FORMU (I) LTD",
+      "place": 15
+     },
+     {
+      "company": "CHEMPLAST SANMAR LIMITED",
+      "place": 19
+     },
+     {
+      "company": "MACPOWER CNC MACHINES LTD",
+      "place": 20
+     },
+     {
+      "company": "SANGAM (INDIA) LTD",
+      "place": 21
+     }
+    ],
+    "stay_least_to_fall_first": [
+     {
+      "company": "STEEL STRIPS WHEELS LTD.",
+      "place": 20,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 24.9,
+      "above_50_day": true
+     },
+     {
+      "company": "HMA AGRO INDUSTRIES LTD",
+      "place": 34,
+      "can_fall_to_20pct_line": 3.7,
+      "can_fall_to_200_day": 26.8,
+      "above_50_day": true
+     },
+     {
+      "company": "FILATEX INDIA LTD",
+      "place": 41,
+      "can_fall_to_20pct_line": 7.5,
+      "can_fall_to_200_day": 20,
+      "above_50_day": false
+     },
+     {
+      "company": "KDDL LIMITED",
+      "place": 53,
+      "can_fall_to_20pct_line": 9.7,
+      "can_fall_to_200_day": 16.6,
+      "above_50_day": true
+     },
+     {
+      "company": "KABRAEXTRUSION",
+      "place": 14,
+      "can_fall_to_20pct_line": 10.7,
+      "can_fall_to_200_day": 29,
+      "above_50_day": true
+     },
+     {
+      "company": "AMIR CHAND JAG KUM (E) L",
+      "place": 8,
+      "can_fall_to_20pct_line": 11.9,
+      "can_fall_to_200_day": 22.7,
+      "above_50_day": true
+     },
+     {
+      "company": "TOURISM FINANCE CORP. OF",
+      "place": 9,
+      "can_fall_to_20pct_line": 12.3,
+      "can_fall_to_200_day": 23,
+      "above_50_day": false
+     },
+     {
+      "company": "RAGHAV PRODUCTIVITY ENH L",
+      "place": 23,
+      "can_fall_to_20pct_line": 13.8,
+      "can_fall_to_200_day": 25.7,
+      "above_50_day": true
+     },
+     {
+      "company": "SHUKRA MEDTECH LIMITED",
+      "place": 6,
+      "can_fall_to_20pct_line": 14.2,
+      "can_fall_to_200_day": 42.1,
+      "above_50_day": true
+     },
+     {
+      "company": "ORIENT HOTELS LTD",
+      "place": 32,
+      "can_fall_to_20pct_line": 15.3,
+      "can_fall_to_200_day": 17.3,
+      "above_50_day": true
+     },
+     {
+      "company": "NITIN SPINNERS LIMITED",
+      "place": 15,
+      "can_fall_to_20pct_line": 15.5,
+      "can_fall_to_200_day": 21.1,
+      "above_50_day": true
+     },
+     {
+      "company": "SBC EXPORTS LIMITED",
+      "place": 1,
+      "can_fall_to_20pct_line": 15.8,
+      "can_fall_to_200_day": 34.9,
+      "above_50_day": true
+     },
+     {
+      "company": "ALIVUS LIFE SCIENCES LTD",
+      "place": 31,
+      "can_fall_to_20pct_line": 16.9,
+      "can_fall_to_200_day": 15.8,
+      "above_50_day": true
+     },
+     {
+      "company": "GRETEX CORPORATE SERVICES",
+      "place": 2,
+      "can_fall_to_20pct_line": 16.7,
+      "can_fall_to_200_day": 30.8,
+      "above_50_day": true
+     },
+     {
+      "company": "BLISS GVS PHARMA LTD",
+      "place": 11,
+      "can_fall_to_20pct_line": 17.9,
+      "can_fall_to_200_day": 29.8,
+      "above_50_day": true
+     },
+     {
+      "company": "KRISHANA PHOSCHEM LIMITED",
+      "place": 7,
+      "can_fall_to_20pct_line": 19,
+      "can_fall_to_200_day": 26.2,
+      "above_50_day": true
+     },
+     {
+      "company": "STANDARD ENGNG TCNLGY LTD",
+      "place": 3,
+      "can_fall_to_20pct_line": 19.3,
+      "can_fall_to_200_day": 44,
+      "above_50_day": true
+     }
+    ],
+    "shares_passing_both_filters": 100,
+    "shares_ranked": 405
+   }
+  },
+  {
+   "id": "AC30_ratnaveer_stuck",
+   "page": "actions",
+   "evenings": [
+    "ordinary",
+    "check",
+    "after"
+   ],
+   "sentence": "A share can leave the list on paper before anyone can sell it. Ratnaveer fell from 514.55 to 296.45 in three sessions, 42%, and closed at its lowest allowed price each time; on 23 and 24 December it traded at that one price all day.",
+   "figures": {
+    "fall_pct": -42.4,
+    "sessions": 3,
+    "all_day_at_one_price": 2,
+    "change_since_1_dec_pct": -33.3
+   },
+   "date": "2026-12-24",
+   "files": [
+    "data/prices/raw_daily_2010_on.parquet",
+    "data/portfolios/holdings_december_2026.csv"
+   ],
+   "history_start": "22 to 24 Dec 2026",
+   "caution": "Smaller companies list. The model books the close of 31 December whether or not a sale is possible: say so beside it. No reason for the fall is in our files: do not guess one."
+  }
+ ]
+}

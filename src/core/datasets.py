@@ -212,6 +212,21 @@ DATASETS: tuple[Dataset, ...] = (
             page=True, readers="Backtest",
             why="rebuilt each Sunday from the long price file"),
 
+    # The new pages' nightly files (S389), watched but not rows of the page's table. Read from the checkout, not the app
+    # pack. The second part's (closes_beside.csv, highest_close.json, index_funds.json, results_days.csv,
+    # rule_on_past_prices.json, strong_by_size.csv) join this list the morning after their first night on main: until
+    # then they are in no checkout, and the catch-up would start their jobs again and again.
+    Dataset("data/at_limit.csv", "Shares at a price limit", "date", DAILY, "nse_long_prices.yml",
+            "scripts/build_price_limits.py", lag=1, readers="Dashboard, Actions, Portfolio, Screener, Watchlist",
+            why="counted by each night’s build of NSE’s long price file"),
+    Dataset("data/price_limits.json", "Price limits and numbers of shares", "as_of", DAILY, "nse_long_prices.yml",
+            "scripts/build_price_limits.py", lag=1, readers="Dashboard, Actions, Portfolio, Screener, Watchlist",
+            why="NSE’s evening files, read by each night’s build of its long price file"),
+    Dataset("data/gold.csv", "Gold’s price in rupees", "date", DAILY, "nse_long_prices.yml", lag=1, readers="Market",
+            why="a gold fund’s close, from each night’s build of NSE’s long price file"),
+    Dataset("data/fear_bonds_cash.csv", "Fear index, bonds and overnight money", "date", DAILY, "nse_indices.yml",
+            lag=1, readers="Dashboard, Market", why="written with the index closes each evening"),
+
     # Reference lists: no date of their own; they change when their source does.
     *(Dataset(f"data/indices/{n}", f"Index members ({n})", "", REFERENCE, "daily_sync.yml", "scripts/sync_data.py")
       for n in ("ind_nifty50list.csv", "ind_niftynext50list.csv", "ind_niftymidcap150list.csv",

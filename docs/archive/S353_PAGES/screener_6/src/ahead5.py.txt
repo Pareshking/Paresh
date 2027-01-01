@@ -1,0 +1,87 @@
+# the second count of the card's line, by another way, for all 1,209: new highs day by day with plain lists; the live site's own function on the same prices; the highest ever against the Data page, the statistician, the printed closes
+import pandas as pd,numpy as np,json,os,sys,bisect,datetime as dt,pickle
+H=os.path.dirname(os.path.abspath(__file__))+'/'; ST=os.path.abspath(H+'../../..')+'/'; D=ST+'data/'; J=json.load(open(H+'data.json')); f=J['f']; R={r[0]:dict(zip(f,r)) for r in J['r']}; asof=dt.date.fromisoformat(J['meta']['asof'])
+raw=pd.read_parquet(D+'prices/recent_adjusted_close.parquet'); C={s:raw[(s,'Close')] for s in R}; days=[d.date() for d in raw.index]
+def back(d,m):
+    y,mo=(d.year*12+d.month-1-m)//12,(d.year*12+d.month-1-m)%12+1
+    for k in range(4):
+        try: return dt.date(y,mo,d.day-k)
+        except ValueError: pass
+OUT={}; bad=[]
+for s,r in R.items():
+    v=[None if x!=x else float(x) for x in C[s]]; n={1:0,3:0}
+    for i in range(len(days)-1,-1,-1):
+        if days[i]<=back(asof,3): break
+        a=max(bisect.bisect_right(days,back(days[i],12))-1,0); w=[x for x in v[a:i+1] if x is not None]
+        if v[i] is None or len(w)<126: continue
+        if v[i]>=max(w)-v[i]*.001:
+            n[3]+=1; n[1]+=days[i]>back(asof,1)
+    if r['below'] is None: OUT[s]=[None,None]
+    else: OUT[s]=[n[1],n[3]]
+    if [r['nh1'],r['nh3']]!=OUT[s]: bad.append((s,r['nh1'],r['nh3'],n))
+print('new highs counted again:',len(OUT),'differ',len(bad),bad[:5])
+sys.path.insert(0,'/home/user/Paresh')
+try:
+    from src.engine.breadth import new_extreme_counts
+    q=new_extreme_counts(pd.DataFrame(C))['high']; b=[s for s,r in R.items() if r['nh1'] is not None and (int(q.loc[s,'1M']),int(q.loc[s,'3M']))!=(r['nh1'],r['nh3'])]; print('the live site’s own function on the same prices: differ',len(b),b[:5],'| for the young it gives',{(int(q.loc[s,'1M']),int(q.loc[s,'3M'])) for s,r in R.items() if r['nh1'] is None})
+except Exception as e: print('live function not run:',type(e).__name__,str(e)[:200])
+# --- the highest ever: the two files joined by the first common day, nothing else taken out
+B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); A=pd.read_parquet(D+'prices/adjusted_close_1996_2009.parquet'); far=[]; miss=[]; same=0
+for s,r in R.items():
+    if r['evd'] is None or s not in B: continue
+    b=B[s].dropna().astype(float); best=(max(b),); i=int(np.argmax(b.to_numpy())); T,d=float(b.iloc[i]),b.index[i]
+    if s in A:
+        a=A[s].dropna().astype(float); c=[x for x in a.index if x in b.index]
+        if c and a.index[0]<b.index[0]:
+            o=a[a.index<b.index[0]]*(b[c[0]]/a[c[0]])
+            if o.max()>T: T,d=float(o.max()),o.idxmax()
+    if abs(T/r['ev']-1)<.0002 and str(d)[:10]==r['evd']: same+=1
+    else: far.append((s,r['ev'],r['evd'],round(T,2),str(d)[:10]))
+print('highest ever, joined another way: the same',same,'another',len(far)); [print('  ',x) for x in far]
+hv=json.load(open(ST+'work/small_pages/src/data_data.json'))['faults']['hv']; a=[(s,hv[s][1:],R[s]['ev'],R[s]['evd'],R[s]['evw']) for s in hv if s in R]
+print('the Data page’s corrected highs',len(a),'same value and day',sum(x[2] is not None and abs(x[1][0]/x[2]-1)<.002 and x[1][1]==x[3] for x in a),'in words here',sum(x[4] is not None for x in a)); [print('  ',x) for x in a if x[2] is not None and not(abs(x[1][0]/x[2]-1)<.002 and x[1][1]==x[3])]
+P=pickle.load(open(ST+'s371/small/stat2/ath.pkl','rb')); n=ok=0; no=[]
+for k,X in P.items():
+    for s,x in X.iterrows():
+        if s not in R or R[s]['evd'] is None or x.top!=x.top: continue
+        t,d=(x.pre,x.pday) if x.pre==x.pre and x.pre>x.top else (x.top,x.tday); n+=1
+        if abs(t/R[s]['ev']-1)<.002 and str(d)[:10]==R[s]['evd']: ok+=1
+        else: no.append((s,round(t,2),str(d)[:10],R[s]['ev'],R[s]['evd']))
+print('the statistician’s count: comparable',n,'same',ok,'another',no)
+# --- printed on that day as it stands, and never printed higher since
+pr=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','mkt','series','symbol','close'],filters=[('symbol','in',list(R)),('mkt','==','N')]); pr=pr[pr.series.isin(['EQ','BE','BZ','SM','ST','RR','IV'])]; pr=pr[pr.date.isin(B.index)]; g=dict(list(pr.groupby('symbol'))); p=q=0; hi=[]
+for s,r in R.items():
+    if r['evd'] is None or s not in g: continue
+    x=g[s]; t=x[x.date==r['evd']]['close']
+    if len(t) and (abs(t/r['ev']-1)<.0006).any():
+        p+=1; y=x[x.date>r['evd']].close
+        if len(y) and y.max()>r['ev']*1.0006: hi.append((s,r['ev'],float(y.max())))
+print('printed on the day as it stands',p,'of',sum(r['evd'] is not None for r in R.values()),'| printed higher later',hi)
+W={k:sum(R[x[0]]['evd'] is not None for x in v) for k,v in J['lists'].items() if isinstance(v,list)}; print('with a day, by list',W,{k:len(v)-W[k] for k,v in J['lists'].items() if k in W},'all',sum(r['evd'] is not None for r in R.values()),sum(r['evw'] is not None for r in R.values()))
+# --- what the page must say, for check_figures.js and check_ever.js: the counts above; the highest ever from the exchange's files joined the other way (the two finding F79 names taken out by hand here); the first month of our closes
+import csv; F79={}
+for l in csv.DictReader(open('/home/user/Paresh/nse_index_rebuild/live_price_corrections.csv')): F79.setdefault(l['company'],[]).append((pd.Timestamp(l['ex_date']),float(l['factor'])))
+W9={}
+for s,r in R.items():
+    b=B[s].dropna().astype(float) if s in B else None; fst=None
+    if b is not None:
+        z=b.copy()
+        for e,k in F79.get(s,[]): z=z.where(z.index>=e,z*k)
+        fst=b.index[0]; T,d=float(z.max()),z.idxmax()
+        if s in A and len(A[s].dropna()) :
+            a=A[s].dropna().astype(float); c=[x for x in a.index if x in b.index]
+            if len(c)>=20:
+                fst=min(fst,a.index[0]); o=a[a.index<b.index[0]]
+                if len(o):
+                    o=o*(b[c[0]]/a[c[0]])
+                    for e,k in F79.get(s,[]): o=o.where(o.index>=e,o*k)
+                    if o.max()>T: T,d=float(o.max()),o.idxmax()
+    else:   # not in the long file: the printed closes since the last step, or the file of recent closes, whichever is higher
+        c=C[s].dropna().astype(float); x=g[s].drop_duplicates('date',keep='last').set_index('date').close.astype(float) if s in g else c; T,d=float(c.max()),c.idxmax(); fst=c.index[0]; q=x[x.index>=fst-pd.Timedelta(days=8)]; fst=min(fst,q.index[0]) if len(q) else fst
+        both=[u for u in c.index if u in x.index]
+        for t in q.index:   # one printed day at a time: brought over by the step of the recent closes on both its sides, when they agree
+            i=bisect.bisect_right(both,t); k=[c[u]/x[u] for u in both[max(i-1,0):i]+(both[i:i+1] if not(i and both[i-1]==t) else [])]
+            if k and max(k)/min(k)<1.004 and q[t]*k[-1]>T*1.0005: T,d=float(q[t]*k[-1]),t
+    W9[s]=[*OUT[s],round(T,2),str(d)[:10],str(fst)[:7],r['evw'] is None]
+bad=[(s,w,R[s]['ev'],R[s]['evd']) for s,w in W9.items() if w[5] and (abs(w[2]/R[s]['ev']-1)>.0004 or w[3]!=R[s]['evd'])]; m=[(s,w[4],R[s]['evw']) for s,w in W9.items() if R[s]['evw'] not in(None,'day') and w[4]!=R[s]['evw']]
+print('all with a day, counted again:',sum(w[5] for w in W9.values()),'differ',len(bad),bad[:20],'| first month differs',m[:12]); json.dump(W9,open(H+'../tmp/ever.json','w'))

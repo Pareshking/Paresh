@@ -1,0 +1,22 @@
+[
+ {
+  "id": "N1",
+  "rule": "\"Near the high\": within 5% of the highest close of the past 252 sessions. \"Record\": highest close since June 1999."
+ },
+ {
+  "id": "S1b",
+  "rule": "\"Foreign money\": exchange and new share sales together, depository file, moved back one session (trading day)."
+ },
+ {
+  "id": "N2",
+  "rule": "Sizes from 1 October 2026; whole index and count of risers from 30 September. Never both in one picture."
+ },
+ {
+  "id": "B1",
+  "rule": "Lines start: price to profit 1 April 2021, price to net worth October 2023, dividend yield none."
+ },
+ {
+  "id": "B2",
+  "rule": "200-day average: the held file, recent days count more (39%)."
+ }
+]
