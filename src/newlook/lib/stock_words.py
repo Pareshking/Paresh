@@ -748,7 +748,7 @@ def _size(v: float, was: float) -> tuple[str, str]:
 
 
 # Those the company files as "promoters". What they are, a family, a parent company or the State, its own filing says (loaders/owner_kinds.py, S400;
-# docs/archive/S359_COMPANIES/rules.md, O1 and O10 to O17). Where it does not, a word that is true of them all.
+# docs/archive/S359_COMPANIES/rules.md, O1 and O10 to O19). Where it does not, a word that is true of them all.
 OWNERS = "main owners"
 SMALL = 10              # under so many of 100 they are no main owners: Axis Bank's, Zee's
 ALONE = .95             # the named one holds so much of what all promoters hold: the others are not worth a word
@@ -775,6 +775,10 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
         what, label = COMPANIES[kind]
         who = f"{what} {name}" if kind == "fund" else f"{what}, {name},"
         return who + ("" if alone else " and others with it"), alone, label if alone or kind == "parent" else cap(OWNERS)
+    if kind == "together" and name:
+        each = name.split("; ")
+        who = f"{cap(each[0])} and {each[1]}" if len(each) == 2 else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
+        return f"{who} together", False, cap(OWNERS)
     if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
         return f"The {OWNERS}", False, cap(OWNERS)
     who, one, others, label = known
@@ -803,7 +807,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
             head += f", as {ago}."
         else:
             head += f", {ago} {_of100(p0, p1)}." if p0 else f", {ago} none."
-        w["_who"] = head
+        w["_who"], theirs = head, head
         if many and p0:
             n1, n0 = many[-1] * p1 / 100, many[x["each"].index(x["was"])] * p0 / 100
             less = p1 - p0 <= -.5
@@ -820,6 +824,9 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
             say.append(f"{two(n1)} crore shares" + (f", {ago} {two(n0)}" if abs(n1 / n0 - 1) >= level else "") + (f"; their part went from {_of100(p0, p1)} to {_of100(p1, p0)} of 100." if abs(p1 - p0) >= .5 else "."))
         elif p0 and p1 - p0 <= -.5:
             say.append("That alone is no sign of a sale: new shares make their part smaller too.")
+        if p1 < SMALL and (getattr(f, "whose", None) or {}).get("kind") == "small":
+            head = w["_who"] = "No one owns a large part of it."
+            say.insert(0, theirs)
     elif None not in (fo0, in0, fo1, in1):
         a, b = _size(fo1, fo0), _size(in1, in0)
         head = f"Foreign holders and Indian funds each own {a[0]} {ago}." if a == b else f"Foreign holders own {a[0]} {ago}, Indian funds {b[1]}."

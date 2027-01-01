@@ -1,5 +1,5 @@
 """S400: what kind of owner a company has, by its own filing (scripts/build_owner_kinds.py), and how the stock page says it. Companies and people here
-do not exist. The rules: docs/archive/S359_COMPANIES/rules.md, O10 to O17, each with its opposite."""
+do not exist. The rules: docs/archive/S359_COMPANIES/rules.md, O10 to O19, each with its opposite."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -16,8 +16,8 @@ LISTED = {b.plain(n): n.removesuffix(" Limited") for n in ("Alpha Industries Lim
 TABLE = {"person": "IndividualsOrHUF", "state": "CentralGovernmentOrStateGovernments", "india": "OthersIndianShareholders", "abroad": "OtherForeignShareholders"}
 
 
-def filing(*who, company="Velvet Mills Limited", psu=False, behind=(), total=None) -> list[tuple]:
-    """who: (table, name, % held[, the file's own word for it]); behind: (person, holder, from India)."""
+def filing(*who, company="Velvet Mills Limited", psu=False, behind=(), total=None, public=0) -> list[tuple]:
+    """who: (table, name, % held[, the file's own word for it]); behind: (person, holder, from India); public: what the largest holder who is no promoter has."""
     out = [("NameOfTheCompany", "", "", "", company), ("WhetherTheListedEntityIsPublicSectorUndertaking", "", "", "", str(psu).lower())]
     for i, (table, name, part, *kind) in enumerate(who):
         at = f"{TABLE[table]}_Context{15 + i}"
@@ -27,6 +27,8 @@ def filing(*who, company="Velvet Mills Limited", psu=False, behind=(), total=Non
     for i, (person, holder, indian) in enumerate(behind):
         at = f"DetailsOfSBO{15 + i}"
         out += [("NameOfSignificantBeneficialOwners", "", "", at, person), ("NameOfRegisteredOwner", "", "", at, holder), ("NationalityOfSignificantBeneficialOwners", "", "", at, "India" if indian else "Any other")]
+    if public:
+        out += [("NameOfTheShareholder", "", "", "InsuranceCompanies_Context16", "Nova Insurance"), ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", "InsuranceCompanies_Context16", str(public / 100))]
     all_ = sum(x[2] for x in who) if total is None else total
     return [*out, ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", "ShareholdingOfPromoterAndPromoterGroupMember", str(all_ / 100))]
 
@@ -65,8 +67,14 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((ONE, OTHER), {}, ("persons", "")), ((ONE,), {}, ("person", "")),
     ((("person", "Jasbir Singh", 20), ("person", "Daljit Singh", 18)), {}, ("persons", "")),                                          # a name of millions is no family
     ((("india", "Velu Seeds Private Limited", 27, BODY), ("india", "Velu Grains Limited", 23, BODY), ("person", "Ravi Velu", 1), ("person", "Meena Velu", 1)), {"company": "Velu Mills Limited"}, ("family", "")),
-    ((("abroad", "Two Seas Limited", 39, BODY), ONE, TWO), {}, ("unknown", "")),                                                      # two kinds, neither with most of it
-    ((("india", "Oil One Limited", 12.5, BODY), ("india", "Gas Two Limited", 12.5, BODY), ("india", "Coal Three Limited", 12.5, BODY)), {}, ("unknown", "")),
+    ((("abroad", "Two Seas Limited", 39, BODY), ONE, TWO), {}, ("together", "Two Seas; a family")),                                   # two kinds, neither with most of it
+    ((("india", "Oil One Limited", 12.5, BODY), ("india", "Gas Two Limited", 12.5, BODY), ("india", "Coal Three Limited", 12.5, BODY)), {}, ("together", "Coal Three; Gas Two; Oil One")),
+    ((("abroad", "Two Seas Limited", 30, BODY), ("person", "Ravi Velu", 15), ("person", "Meena Velu", 10)), {}, ("together", "Two Seas; a family")),
+    ((("abroad", "Two Seas Limited", 30, BODY), ("abroad", "Three Hills Limited", 20, BODY), ("person", "Ravi Velu", 15), ("person", "Meena Velu", 10)), {}, ("unknown", "")),      # people and two companies
+    ((("state", "Tamilnadu Industrial Development Corporation Ltd", 28), ("india", "Zeta Sons Private Limited", 21, BODY), ("india", "Zeta Investment Limited", 3, BODY)), {}, ("together", "the Government of Tamil Nadu; Zeta Sons")),
+    ((("abroad", "Nitta Inc", 43, BODY), ("state", "KERALA STATE INDUSTRIAL DEVELOPMENT CORPORATION LTD", 32)), {"company": "Other Limited"}, ("together", "Nitta; the Government of Kerala")),      # over half of it is the company's: the State's third is none of its own
+    ((("abroad", "Velu Overseas Limited", 30, BODY), ("person", "Ravi Velu", 15), ("person", "Meena Velu", 10)), {"company": "Velu Mills Limited"}, ("family", "")),
+    ((("india", "Alpha Industries Limited", 8, BODY),), {}, ("small", "")), ((("india", "Alpha Industries Limited", 8, BODY),), {"public": 21.9}, ("owner", "Alpha Industries")),      # somebody else has a fifth: a large part is owned
     ((), {}, ("none", "")),
 ])
 def test_the_filing_says_what_kind_the_owner_is(who, k, is_):
@@ -118,12 +126,21 @@ def whose(kind, name="", through="", part=50.0, all_=50.0) -> dict:
     (whose("persons", "founders"), 43.0, "Its founders hold 43", "Founders"), (whose("persons", "founding families"), 43.0, "The founding families hold 43", "The families"),
     (whose("persons"), 43.0, "The persons who control it hold 43", "Main owners"),
     (whose("person"), 43.0, "The person who controls it holds 43", "Main owner"), (whose("trust", "Zeta Trust"), 43.0, "A trust, Zeta Trust, holds 43", "Main owner"),
+    (whose("together", "the Government of Tamil Nadu; Zeta Sons"), 53.0, "The Government of Tamil Nadu and Zeta Sons together hold 53 of 100 shares", "Main owners"),
+    (whose("together", "Two Seas; a family"), 53.0, "Two Seas and a family together hold 53", "Main owners"), (whose("together", "A; B; C; D"), 50.0, "Four companies together hold 50", "Main owners"),
     (whose("unknown"), 43.0, "The main owners hold 43", "Main owners"), (None, 43.0, "The main owners hold 43", "Main owners"),
     (whose("parent", "Zeta Sons"), 4.0, "The owners it names in its filings hold 4 of 100", "Main owners"),
 ])
 def test_the_page_names_the_kind_and_else_the_main_owners(w, founders, head, label):
     got = words(holds(LAST, founders=founders), holds(NOW, founders=founders), whose=w)
     assert got["h11"].startswith(head) and got["owners"] == label
+
+
+def test_where_nobody_has_a_tenth_no_one_owns_a_large_part():
+    got = words(holds(LAST, founders=8.0), holds(NOW, founders=8.0), whose=whose("small", part=8.0, all_=8.0))
+    assert got["h11"] == "No one owns a large part of it." and got["h11"] in got["l5"] and got["s11"].startswith("The owners it names in its filings hold 8 of 100 shares, as a year ago. ")
+    assert words(holds(LAST, founders=8.0), holds(NOW, founders=8.0), whose=whose("owner", "Zeta Sons", part=8.0, all_=8.0))["h11"].startswith("The owners it names in its filings hold 8 of 100")       # somebody else may have a fifth
+    assert words(holds(LAST, founders=8.0), holds(NOW, founders=12.0), whose=whose("small", part=8.0, all_=8.0))["h11"].startswith("The main owners hold 12 of 100")                 # the page's own count is the later one
 
 
 def test_a_public_sector_bank_keeps_its_owner_without_a_filing():
@@ -147,13 +164,16 @@ def test_what_a_document_says_counts_while_the_filing_names_the_same_owner(monke
     say = lambda t, k, n: [owner_kinds._known({"ticker": t, "kind": k, "name": n, "part": 1.0, "all": 2.0})[x] for x in ("kind", "name")]  # noqa: E731
     assert say("AAA", "family", "") == ["family", "founders"] and say("AAA", "parent", "Zeta Sons") == ["parent", "Zeta Sons"]
     assert say("BBB", "owner", "BCP Topco") == ["fund", "Zeta Capital"] and say("BBB", "owner", "Other") == ["owner", "Other"] and say("CCC", "person", "") == ["person", ""]
+    assert owner_kinds._known({"ticker": "BBB", "kind": "owner", "name": "BCP Topco", "part": 1.0, "all": 2.0})["part"] == 2.0
+    monkeypatch.setitem(owner_kinds.KNOWN, "EEE", ("Alpha", "parent+", "Alpha"))
+    assert {k: v for k, v in owner_kinds._known({"ticker": "EEE", "kind": "owner", "name": "Alpha", "part": 1.0, "all": 2.0}).items() if k != "ticker"} == {"kind": "parent", "name": "Alpha", "part": 1.0, "all": 2.0}
     assert say("DDD", "unknown", "") == ["parent", "Zeta"] and say("DDD", "none", "") == ["none", ""]
 
 
 def test_each_known_owner_has_its_sentence_in_the_record():
     text = (ROOT / "docs" / "archive" / "S359_COMPANIES" / "known_owners.md").read_text(encoding="utf-8")
     assert all(f"| {t} |" in text for t in owner_kinds.KNOWN)
-    assert all(kind in ("", *owner_kinds.KINDS, "fund") and (seen != "people" or name in (owner_kinds.FOUNDERS, owner_kinds.FAMILY, owner_kinds.FAMILIES)) for seen, kind, name in owner_kinds.KNOWN.values())
+    assert all(kind.rstrip("+") in ("", *owner_kinds.KINDS, "fund") and (seen != "people" or name in (owner_kinds.FOUNDERS, owner_kinds.FAMILY, owner_kinds.FAMILIES)) for seen, kind, name in owner_kinds.KNOWN.values())
 
 
 def test_only_what_says_something_new_is_opened():

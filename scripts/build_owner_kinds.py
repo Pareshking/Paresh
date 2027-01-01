@@ -8,8 +8,9 @@ The file names each "promoter", his part and his kind (people, the Government, a
 who stand behind it. The rules are in docs/archive/S359_COMPANIES/rules.md, section 4; `kind_of` is all of them. No private person's name is kept.
 
 One row a company: ticker, kind, name, part, all, day, filed, why.
-  kind    government, parent, owner (a company with less than half), family, persons, person, trust, none (it names no promoter), unknown
-  name    of a parent: the company; of a government: "India" or the state; of a family or people: nothing, no private person is named
+  kind    government, parent, owner (a company with less than half), family, persons, person, trust, together (two to five side by
+          side), small (nobody holds a tenth), none (it names no promoter), unknown
+  name    of a parent: the company; of a government: "India" or the state; of a family or people: nothing, no private person is named; of those side by side: each, with "; " between
   through a state's holding through another company: that company
   part    what the named one holds in its own name, in % of all shares; all: what all promoters hold; day: the count is of this day; filed: sent
   why     what in the file said so, for a second reader
@@ -39,6 +40,7 @@ from src.loaders import owner_kinds  # noqa: E402
 EQUITY = ROOT / "data" / "reference" / "nse" / "equity_l.csv"
 BSE_MOST = 10
 DAYS, MOVED = 100, .1       # the list asked for each night goes back so far, over a whole quarter: what one night leaves the next one takes; in % of all shares
+SMALL = 10                  # under a tenth nobody has a large part: the exchange lets a promoter who holds no more stop being one (SEBI's listing rules, 31A)
 LINES = {"NameOfTheCompany", "WhetherTheListedEntityIsPublicSectorUndertaking", "NameOfTheShareholder", "ShareholdingAsAPercentageOfTotalNumberOfShares", "CategoryOfOtherIndianShareholders",
          "CategoryOfOtherForeignShareholders", "NameOfSignificantBeneficialOwners", "NameOfRegisteredOwner", "NationalityOfSignificantBeneficialOwners"}
 # the promoters' tables of the file -> what stands in them
@@ -68,17 +70,19 @@ def read(lines: list[tuple]) -> dict:
     for line, _, _, part, value in lines:
         table.setdefault(part, {}).setdefault(line, value)
     hundred = 1 if _part(table.get("ShareholdingPatternMember", {})) > 150 else 100          # all shares are 1, in a few files 100
-    head, who, behind = table.get("", {}), [], []
+    head, who, behind, other = table.get("", {}), [], [], 0.0
     for part, of in table.items():
         name = (of.get("NameOfTheShareholder") or "").strip()
         where = TABLES.get(re.sub(r"_?Context\d+$", "", part))
         if name and where:
             kind = of.get("CategoryOfOtherIndianShareholders") or of.get("CategoryOfOtherForeignShareholders") or ""
             who.append({"name": " ".join(name.split()), "where": where, "kind": kind, "part": _part(of, hundred)})
+        elif name:
+            other = max(other, _part(of, hundred))
         elif part.startswith("DetailsOfSBO") and of.get("NameOfSignificantBeneficialOwners"):
             behind.append({"person": of["NameOfSignificantBeneficialOwners"], "owner": of.get("NameOfRegisteredOwner", ""), "indian": of.get("NationalityOfSignificantBeneficialOwners", "") == "India"})
     return {"company": head.get("NameOfTheCompany", ""), "public_sector": head.get("WhetherTheListedEntityIsPublicSectorUndertaking") == "true", "all": _part(table.get("ShareholdingOfPromoterAndPromoterGroupMember", {}), hundred),
-            "who": sorted(who, key=lambda x: -x["part"]), "behind": behind}
+            "who": sorted(who, key=lambda x: -x["part"]), "behind": behind, "other": other}
 
 
 def _part(of: dict, hundred: int = 100) -> float:
@@ -117,6 +121,8 @@ def kind_of(f: dict, listed: dict[str, str]) -> dict:
     who, total, own = f["who"], f["all"], f["company"]
     if total < .005:
         return out | {"kind": "none", "why": "no promoter holds a share" if who else "no promoter named"}
+    if max(total, f["other"]) < SMALL:
+        return out | {"kind": "small", "part": round(total, 2), "why": f"its promoters hold less than a tenth, and so does each other holder it names (the largest {f['other']:.1f})"}
     people, companies, state, trusts = _sorted(f, listed)
     of = {k: sum(x["part"] for x in v) for k, v in (("people", people), ("companies", companies), ("state", state), ("trusts", trusts))}
     # the Government: by its own line, or behind a company where the file says it is a public sector company
@@ -127,17 +133,19 @@ def kind_of(f: dict, listed: dict[str, str]) -> dict:
         return out | {"kind": "government", "name": next((n for x in itself if (n := government(x["name"]))), ""), "through": tidy(behind[0]["name"], listed, own) if behind and not direct else "",
                       "part": round(direct or behind[0]["part"], 2), "why": "the Government among the promoters" if of["state"] > 2 / 3 * total else "filed as a public sector company"}
     first = companies[0] if companies else None
+    shared = any(x["part"] >= total / 5 for x in state)                         # a State beside a company: none of them is the one owner
     stand = any(x["part"] > 0 or x["behind"] for x in people)                   # people stand beside the companies, with shares of their own or behind a holder
     if first:
         is_listed = plain(first["name"]) in listed
         same = sum(x["part"] for x in companies if _first(x["name"]) == _first(first["name"]))
         theirs = any(_first(first["name"]) in n.lower().split() for x in people for n in (x["behind"] or [x["name"]] * (x["where"] == "person")))          # Godrej Seeds and Godrej Industries, beside people named Godrej
-        if max(first["part"], 0 if theirs or of["people"] > total / 20 else same) > total / 2 and (is_listed or (of["people"] <= total / 3 and not theirs)):
+        if not shared and max(first["part"], 0 if theirs or of["people"] > total / 20 else same) > total / 2 and (is_listed or (of["people"] <= total / 3 and not theirs)):
             named = next((x for x in companies if x["part"] >= 1 and x["where"] == "foreign" and _first(x["name"]) == _first(own)), None)
             if not is_listed and _first(own) not in plain(first["name"]).split() and named:
                 first = named                       # Kennametal Inc holds 24 of Kennametal India, its Swiss company 51: the name a reader knows
             return out | {"kind": "parent" if same >= 50 else "owner", "name": tidy(first["name"], listed, own), "part": round(same, 2),
                           "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
+    theirs, beside, kind = 0.0, [], ""
     if people:
         persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
         kind = family(persons, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", " ".join([x["name"], *x["behind"]]), re.I)) > of["people"] / 2)
@@ -151,7 +159,26 @@ def kind_of(f: dict, listed: dict[str, str]) -> dict:
             return out | {"kind": kind, "part": round(theirs, 2), "why": "people, or people behind its companies and trusts" if of["people"] > total / 2 else "people, and companies filed with them"}
     if of["trusts"] > total / 2:
         return out | {"kind": "trust", "name": tidy(trusts[0]["name"], listed, own), "part": trusts[0]["part"], "why": "a trust, nobody named behind it"}
-    return out | {"why": "no one kind holds most of it"}
+    two = _together(KINDLY.get(kind, ""), theirs, [x for x in companies if x not in beside], state, listed, own, total)
+    return out | (two or {"why": "no one kind holds most of it"})
+
+
+KINDLY = {"family": "a family", "person": "one person", "persons": "several persons"}
+
+
+def _together(who: str, theirs: float, companies: list[dict], state: list[dict], listed: dict[str, str], own: str, total: float) -> dict | None:
+    """Two owners side by side who hold nine tenths of what all promoters hold, a fifth of it at least each: a family and a company, a State and a company,
+    two companies; or three to five companies and no people. Companies of one first word are one owner, and so is a State with what is filed as its own."""
+    each: dict[str, list] = {who: [who, theirs]} if theirs else {}
+    for x in [*state, *companies]:
+        of = government(x["name"]) if x in state else ""
+        each.setdefault(of or _first(x["name"]), [f"the Government of {of}" if of else tidy(x["name"], listed, own), 0.0])[1] += x["part"]
+    if who and any(_first(x["name"]) == _first(own) for x in companies):
+        return None                                         # a company of the company's own name abroad, beside people: theirs or not, the file does not say
+    large = sorted((v for v in each.values() if v[1] >= total / 5), key=lambda v: (-round(v[1], 1), v[0]))
+    if len(large) < 2 or sum(v for _, v in large) < .9 * total or (len(large) > 2 and who in (n for n, _ in large)):
+        return None
+    return {"kind": "together", "name": "; ".join(n for n, _ in large), "part": round(sum(v for _, v in large), 2), "why": "owners side by side, each with a fifth of it or more"}
 
 
 def _sorted(f: dict, listed: dict[str, str]) -> tuple[list[dict], ...]:
@@ -217,7 +244,7 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
     while len(words) > 1 and (w := words[-1].strip("(),.").lower()) in FORMS | HERE:
         form.insert(0, (FORMS | HERE)[w])
         words.pop()
-    words = ["Sri" if w == "SRI" else "The" if w == "THE" else w for w in words]
+    words = [w.capitalize() if w in ("SRI", "THE", "TWO", "NEW", "SUN") else w for w in words]
     bare = " ".join(words).strip(" .,-")
     return f"{bare} {' '.join(form)}" if form and re.sub(r" india$", "", plain(own)) == re.sub(r" india$", "", plain(bare)) else bare
 

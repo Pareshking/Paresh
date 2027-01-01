@@ -56,11 +56,11 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 
 ## 4. Who holds it?
 
-**Decided 1 January 2027, 07:50 IST:** the user chose way B below ("Yes for above"): the founders, the parent company by name, the Government, a fund, each where the exchange's file says so; "the main owners" stays for the rest. Built as S400, rules O10 to O18 under the table.
+**Decided 1 January 2027, 07:50 IST:** the user chose way B below ("Yes for above"): the founders, the parent company by name, the Government, a fund, each where the exchange's file says so; "the main owners" stays for the rest. Built as S400, rules O10 to O19 under the table.
 
 | # | Rule | What it says | Example |
 |---|---|---|---|
-| O1 | Those the company files as "promoters". They may be founders, a parent company, a fund or the State: O10 to O18 say which. Where the company's own filing does not, they are "the main owners", a word true of all. From 10 of 100; under that "the owners it names in its filings". | "The main owners hold 53 of 100 shares" | Titan; Zee (4 of 100) |
+| O1 | Those the company files as "promoters". They may be founders, a parent company, a fund or the State: O10 to O19 say which. Where the company's own filing does not, they are "the main owners", a word true of all. From 10 of 100; under that "the owners it names in its filings". | "The main owners hold 53 of 100 shares" | Titan; Zee (4 of 100) |
 | O1b | Of a public sector bank it is known, filing or not: the State. | "The Government of India holds …" | Canara Bank |
 | O2 | Against the quarter end a year before; under half a share of 100 is "as a year ago". Both parts get a decimal where they would read the same. | "a year ago 51" | Ratnaveer |
 | O3 | A smaller part, without the number of shares: not called a sale. | "That alone is no sign of a sale: new shares make their part smaller too." | Gland, Vedanta |
@@ -92,7 +92,10 @@ beneficial owners"). `scripts/build_owner_kinds.py` reads the newest filing by t
 | O15 | Somebody abroad named behind a company abroad heads a parent company; he is not "the family". | "Its parent company, Elantas GmbH" | Elantas Beck India |
 | O16 | A trust nobody is named behind. A fund, only from a document (`KNOWN`). | "A trust, …, holds"; "A fund of Blackstone holds" | –; Mphasis |
 | O17 | The named one holds under 95 of 100 parts of what all promoters hold: the others are in the sentence, because the count is of all. | "… and others with it hold" | Chennai Petroleum (a company of Iran holds 15) |
-| O18 | None of these: two kinds side by side, or several companies with no one over half. | "The main owners hold" | Titan (Tamil Nadu and the Tatas), Petronet LNG (four state companies), Juniper Hotels |
+| O18 | **Two owners side by side**: together nine tenths of what all promoters hold, each a fifth of it or more: a family and a company, a State and a company, two companies. Companies of one first word are one; a State's own company is the State. Three to five companies, and no people: their number. Not where a company abroad bears the company's own name beside people: it may be theirs. | "The Government of Tamil Nadu and Tata Sons together hold"; "Four companies together hold" | Titan, Nitta Gelatin (Kerala), Adani Total Gas; Petronet LNG |
+| O18b | **Nobody has a large part**: all promoters together hold under a tenth, and so does each other holder the filing names. A tenth, because the listing rules let a promoter who holds no more stop being one (SEBI, 31A(3)(b)(i)). Where somebody else holds more, O1 as before: "the owners it names in its filings". | "No one owns a large part of it." | Axis Bank (LIC 7.9), Zee (4.3); not Max Financial, of which a Japanese insurer holds 22 |
+| O18c | **One group under several names** (a parent's other companies, a family's holding companies): only by a document, in `KNOWN`; the group or family then stands for all promoters. With a "+" in `KNOWN` others stand beside it, who are not its own. | "Its parent company, Procter & Gamble, holds 75"; "Its parent company, The Indian Hotels Company, and others with it hold 63" | Gillette, Nestlé India, Bajaj Auto; Benares Hotels |
+| O19 | None of these. | "The main owners hold" | Manipal Hospitals (seven companies, people behind some of them) |
 
 Private people are never named on the page, and their names are not in the file. A count older than 15 months says nothing.
 
