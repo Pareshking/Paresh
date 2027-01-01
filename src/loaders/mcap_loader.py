@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import os
+import threading
 import zipfile
 from datetime import date, datetime
 from collections.abc import Sequence
@@ -20,7 +21,7 @@ from src.core import nse_web
 from src.core import startup_metrics as metrics
 from src.core.config import HTTP_HEADERS, MCAP_PR_FILE, REPO_MCAP_FILE
 from src.loaders.app_pack import resolve as _pack
-from src.core.market_time import recent_trading_days
+from src.core.market_time import recent_trading_days, session_is_downloadable
 from src.core.logger import logger
 
 
@@ -161,6 +162,9 @@ def _fetch_mcap_from_pr_zip(target_date: datetime | date) -> dict[str, float]:
 # job whose purpose is a current snapshot should not consult a heuristic sized
 # for interactive sessions. This governs the app's own reads.
 MCAP_CACHE_MAX_AGE_S: int = 22 * 60 * 60
+# How long a page waits for NSE in all (S418): with the committed copy to fall back on, and without one.
+VISITOR_WAIT_S: float = 6.0
+VISITOR_WAIT_ALONE_S: float = 45.0
 
 
 def _snapshot_as_of() -> str:
@@ -191,6 +195,87 @@ def _is_mcap_cache_fresh() -> bool:
         return (datetime.now() - last).total_seconds() < MCAP_CACHE_MAX_AGE_S
     except Exception:
         return False
+
+
+def _live_caps() -> tuple[dict[str, float], str]:
+    """(the market caps of the newest NSE PR archive there is, its day), kept in MCAP_PR_FILE; ({}, "") when NSE has none or refuses."""
+    # Walk back through recent trading days: today's archive is not
+    # published until after the close, and a holiday has no archive at
+    # all, so the newest date that actually returns data wins. A holiday
+    # costs one failed lookup; so does a weekend day, and that is the
+    # price of catching a Muhurat session (8 Nov 2026 was a Sunday and
+    # NSE published PR081126.zip for it). The 200 is also what records
+    # the day as a trading day, so the walk has to ask.
+    for td in recent_trading_days(6, probe_weekends=True):
+        metrics.incr("mcap_pr_zip_attempts")
+        try:
+            nse_map = _fetch_mcap_from_pr_zip(td)
+        except _NSEBlocked as exc:
+            # Every earlier date would be refused too. Stop immediately
+            # instead of burning the remaining attempts.
+            metrics.note("mcap_pr_blocked", str(exc))
+            logger.warning(f"NSE PR archive refused the client ({exc}); "
+                           "skipping remaining dates and using fallback.")
+            break
+        if nse_map:
+            try:
+                # TradeDate travels with the data. It is a property of the
+                # bhavcopy, not of how the bhavcopy was obtained, so the
+                # disk-cache path below can report it too. Without it that
+                # path knew the caps but not their date, and the daily sync
+                # stamped the committed snapshot with an empty AsOf --
+                # which dropped "Market caps" out of the freshness ribbon.
+                cache_df = pd.DataFrame(
+                    [
+                        {"Symbol": k, "MarketCap": v,
+                         "TradeDate": td.isoformat(),
+                         "LastUpdated": datetime.now()}
+                        for k, v in nse_map.items()
+                    ]
+                )
+                os.makedirs(os.path.dirname(MCAP_PR_FILE) or ".", exist_ok=True)
+                # Put in place whole: a visitor may read it while this thread writes (S418).
+                part = f"{MCAP_PR_FILE}.{os.getpid()}.{threading.get_ident()}.part"
+                cache_df.to_parquet(part, compression="snappy")
+                os.replace(part, MCAP_PR_FILE)
+            except Exception as exc:
+                logger.warning("NSE PR market-cap cache write failed (%s).", type(exc).__name__)
+            return nse_map, td.isoformat()
+    return {}, ""
+
+
+def _snapshot_is_enough(symbols: Sequence[str]) -> bool:
+    """Does the committed copy hold every symbol asked for, of the newest session that can be out by now?
+
+    S418 (1 Jan 2027): a freshly started server asked NSE for the archive while the first visitor waited, although the
+    copy beside it was of the same day. NSE sent it slowly: the page stood for 126 seconds.
+    """
+    from src.loaders.nse_calendar import not_a_session
+
+    day = next((d for d in recent_trading_days(8) if session_is_downloadable(d) and not not_a_session(d)), None)
+    if day is None or _snapshot_as_of() < day.isoformat():
+        return False
+    try:
+        held = pd.read_csv(_pack(REPO_MCAP_FILE), usecols=["Symbol", "MarketCap"])
+    except Exception:  # noqa: BLE001 -- unreadable: NSE is asked
+        return False
+    held = held[pd.to_numeric(held["MarketCap"], errors="coerce") > 0]
+    return {str(s).strip().upper() for s in symbols} <= set(held["Symbol"].astype(str).str.strip().str.upper())
+
+
+def _live_caps_within(seconds: float) -> tuple[dict[str, float], str]:
+    """`_live_caps`, waited for at most `seconds` in all (S418): what comes later is in the cache for the next visitor.
+
+    The request's own time limit counts from one piece of the answer to the next, so a slow server never reached it.
+    """
+    got: list[tuple[dict[str, float], str]] = []
+    asking = threading.Thread(target=lambda: got.append(_live_caps()), name="market-caps", daemon=True)
+    asking.start()
+    asking.join(seconds)
+    if asking.is_alive():
+        metrics.note("mcap_pr_late", f"{seconds:g}s")
+        logger.warning("NSE PR archive not here after %g s; the committed market caps are used until it is.", seconds)
+    return got[0] if got else ({}, "")
 
 
 def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd.Series:
@@ -228,52 +313,17 @@ def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd
             logger.warning(f"NSE PR cache read error: {e}")
             master = {}
 
-    # Layer 1b: Live NSE PR Bhavcopy zip
-    if not master:
+    # Layer 1b: Live NSE PR Bhavcopy zip. A visitor waits for it only when the committed copy is older or lacks a
+    # symbol, and then a few seconds; the nightly sync (force_refresh) always asks, and waits.
+    if not master and (force_refresh or not _snapshot_is_enough(symbols)):
         logger.info("Attempting live NSE PR zip for market caps…")
-        # Walk back through recent trading days: today's archive is not
-        # published until after the close, and a holiday has no archive at
-        # all, so the newest date that actually returns data wins. A holiday
-        # costs one failed lookup; so does a weekend day, and that is the
-        # price of catching a Muhurat session (8 Nov 2026 was a Sunday and
-        # NSE published PR081126.zip for it). The 200 is also what records
-        # the day as a trading day, so the walk has to ask.
-        for td in recent_trading_days(6, probe_weekends=True):
-            metrics.incr("mcap_pr_zip_attempts")
-            try:
-                nse_map = _fetch_mcap_from_pr_zip(td)
-            except _NSEBlocked as exc:
-                # Every earlier date would be refused too. Stop immediately
-                # instead of burning the remaining attempts.
-                metrics.note("mcap_pr_blocked", str(exc))
-                logger.warning(f"NSE PR archive refused the client ({exc}); "
-                               "skipping remaining dates and using fallback.")
-                break
-            if nse_map:
-                metrics.note("mcap_path", "pr_live_zip")
-                metrics.note("mcap_pr_date", td.isoformat())
-                metrics.note("mcap_as_of", td.isoformat())
-                master.update(nse_map)
-                try:
-                    # TradeDate travels with the data. It is a property of the
-                    # bhavcopy, not of how the bhavcopy was obtained, so the
-                    # disk-cache path below can report it too. Without it that
-                    # path knew the caps but not their date, and the daily sync
-                    # stamped the committed snapshot with an empty AsOf --
-                    # which dropped "Market caps" out of the freshness ribbon.
-                    cache_df = pd.DataFrame(
-                        [
-                            {"Symbol": k, "MarketCap": v,
-                             "TradeDate": td.isoformat(),
-                             "LastUpdated": datetime.now()}
-                            for k, v in nse_map.items()
-                        ]
-                    )
-                    os.makedirs(os.path.dirname(MCAP_PR_FILE) or ".", exist_ok=True)
-                    cache_df.to_parquet(MCAP_PR_FILE, compression="snappy")
-                except Exception as exc:
-                    logger.warning("NSE PR market-cap cache write failed (%s).", type(exc).__name__)
-                break
+        live, day = _live_caps() if force_refresh else _live_caps_within(
+            VISITOR_WAIT_S if _snapshot_as_of() else VISITOR_WAIT_ALONE_S)
+        if live:
+            master.update(live)
+            metrics.note("mcap_path", "pr_live_zip")
+            metrics.note("mcap_pr_date", day)
+            metrics.note("mcap_as_of", day)
 
     # Layer 1c: market caps committed to the repository by the daily sync.
     # Used in two situations:
