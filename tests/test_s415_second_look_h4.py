@@ -232,3 +232,44 @@ def test_the_figure_of_the_deepest_fall_stands_clear_of_the_months(w, moves):
     months = [t["y"] for t in got["texts"] if t["t"] in ("Nov", "Feb", "May", "Aug")]
     figures = [t["y"] for t in got["texts"] if "%" in t["t"]]
     assert months and figures and max(figures) <= min(months) - 18, (figures, months)
+
+
+# ── the times on top beside the charts (row 7, and the second cause) ──────────
+
+def counted(mark="tax", t=50.0, ex=(.9, .37, .8, 1.3), each=(.9, 1.19, .8, 1.3), cores=(90.0, 119.0, 80.0, 130.0), x=(90.0, 37.0, 80.0, 130.0)) -> str:
+    """The words under "What is paid for it?" of a share at 209.02 whose quarter to March 2026 bore an odd tax."""
+    ends = ("2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30")
+    q = [{"e": e, "eps": v, "ex": v, "x": w, "asfiled": mark if i == 1 else False} for i, (e, v, w) in enumerate(zip(ends, ex, x))]
+    return said(price__close=209.02, d__q=q, hundred=[[92.0, 4.0, 1.7, 2.3], 1.9, 44300], earn__timesx=t, each=dict(zip(ends, zip(each, cores))))[0]["s8"]
+
+
+def test_the_times_above_and_the_charts_are_both_named_where_an_odd_tax_parts_them():
+    """Madhya Bharat Agro Products: 50 times a year's profit on top, and a chart whose twelve months make 62."""
+    assert counted().endswith(" The 50 times above count the tax of January to March 2026 as it was; by the charts of its profit, which count 25 of 100 there, it would be 62 times.")
+    assert counted(t=62.1) == counted(mark=False, t=61.8) and "above count" not in counted(t=62.1)          # both figures read the same
+    assert "above count" not in counted(each=(.9, .37, .8, 1.3), cores=(90.0, 37.0, 80.0, 130.0), t=61.8)          # once the times count such a tax with 25 too, the sentence is gone
+    assert counted(ex=(.9, -3.1, .8, 1.3), x=(90.0, -310.0, 80.0, 130.0)).endswith("these four quarters made a loss.")
+
+
+def test_another_gap_between_the_times_and_the_charts_is_not_laid_on_the_odd_tax():
+    """Allied Blenders: an odd tax, counted alike in both; what parts them is the part of outside owners. Raymond Lifestyle: no odd tax at all, 470 and 239 times."""
+    for got in (counted(t=58.0, each=(1.0, .5, .8, 1.3), cores=(90.0, 37.2, 80.0, 130.0)), counted(mark=False, t=50.0)):
+        assert got.endswith(" By the charts of its profit it would be 62 times: the two take other income out in slightly different ways, in its tax and in what of it belongs to outside owners.")
+    assert "By the charts" not in counted(mark=False, t=62.5)           # one in a hundred is no second figure
+    assert "By the charts" not in said()[0]["s8"]           # without the count of each quarter nothing is said
+
+
+def test_the_count_of_the_times_gives_what_each_quarter_adds():
+    from src.newlook.lib import price_to_profit
+    from tests.test_s404_stock_figures import inputs
+    ends = pd.date_range("2025-03-31", "2026-09-30", freq="QE")
+    q = pd.DataFrame({"symbol": "AAA", "quarter_end": ends, "fetched": DAY, "basis": "consolidated", "sales_label": "Sales", "sales": 1000.0, "operating_profit": 300.0, "pbt": 400.0, "other_income": 40.0, "tax_pct": 25.0, "net_profit": 300.0, "eps": 3.0})
+    got = price_to_profit.table(["AAA"], inputs(q)).loc["AAA"]
+    assert list(got["each"]) == [f"{e:%Y-%m-%d}" for e in ends[-4:]] and sum(v for v, _ in got["each"].values()) == pytest.approx(got["business_a_share"])
+    assert [w for _, w in got["each"].values()] == [270.0] * 4
+
+
+def test_no_word_in_the_page_says_that_the_times_on_top_count_an_odd_tax_with_25():
+    from tests.test_s404_stock_page import PAGE
+    note = PAGE[PAGE.index("/* what is drawn and said of a quarter or a year"):PAGE.index("const asf=")]
+    assert "do not do\n   so yet" in note and "and in the times on top;" not in note

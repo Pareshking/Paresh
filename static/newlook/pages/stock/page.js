@@ -19,7 +19,7 @@ const Q3=e=>({'03':['January to March','Jan\u2013Mar'],'06':['April to June','Ap
 const qn=e=>Q3(e)[0]+' '+e.slice(0,4),qs=e=>Q3(e)[1]+' '+e.slice(0,4),addD=(d0,k)=>iso(new Date(dt(d0).getTime()+k*864e5));
 const twin=e=>(+e.slice(0,4)-1)+e.slice(4),qOf=e=>D().q.find(r=>r.e===e),TTM='Twelve months to '+META.ttm,TO_=t=>t?'to '+S3(D().q.at(-1).e)+' \u2019'+D().q.at(-1).e.slice(2,4):''; // the last quarter is the end of the twelve months
 /* as filed and not compared: a one-off is in the quarter, or its tax was under 0 or over 60 of 100, so its profit without other income cannot be told. A bank is as filed by nature */
-const nc=r=>!!r&&!!(r.odd||r.asfiled&&!Wd().lender),ncWhy=r=>r.odd?'a one-off is in it':'its tax was under 0 or over 60 of 100';
+const nc=r=>!!r&&!!(r.odd||r.asfiled&&!Wd().lender),ncWhy=r=>r.odd?'a one-off is in it':r.asfiled==='tax'?'its tax was under 0 or over 60 of 100':'what its business alone made cannot be told';
 /* two quarters stand side by side by one way of counting: one from the filing, beside one that has none, as our own file counts it. Whole crores give a per cent from ₹30 Cr a year before (40 for twelve months), a filing's own figures always */
 const fit=(r,o)=>r&&o&&!o.told&&r.alt?{...r,...r.alt}:r,LEAST=30,sure=(r,o)=>!!(r.exact&&o.exact);
 const steps=(lo,hi,n)=>{const r=(hi-lo)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=r);const a=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a};
@@ -244,7 +244,8 @@ function rdays(host){
 /* the pairs: each quarter beside its twins, or the years; other income dotted on top */
 let by='q',what='share';
 /* what is drawn and said of a quarter or a year: [the business's figure, the filed one]. What stands as filed (`asfiled`, figures/stock.py) has one figure, the filed one: what its business made of it cannot be told.
-   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years and in the times on top; it is compared with nothing */
+   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years, and compared with nothing. The times of a year's profit on top do not do
+   so yet: price_to_profit counts such a tax as it was, and the words under "What is paid for it?" name both figures where they part (stock_words.two_counts) */
 const asf=r=>!!r.asfiled&&(r.asfiled!=='tax'||!!r.odd),drawn=(r,k)=>{const v=val(r,k);return asf(r)?[v[1],v[1]]:v};
 const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
 const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];
@@ -317,7 +318,7 @@ function beatWords(){
 /* what other income less one-off costs was of the profit: no per cent under 0, over 100 or in a loss */
 function oiWords(){
   let L=D().q.slice(-4);if(D().q.length>=4)L=L.slice(L.findLastIndex((r,i)=>i&&(dt(r.e)-dt(L[i-1].e))/864e5>95)<0?0:L.findLastIndex((r,i)=>i&&(dt(r.e)-dt(L[i-1].e))/864e5>95)); // only quarters in a row are one stretch
-  const net=L.reduce((a,k)=>a+k.net,0),x=L.reduce((a,k)=>a+k.x,0),p=Math.round((1-x/net)*100),eps=L.every(k=>k.eps!=null)?L.reduce((a,k)=>a+k.eps,0):0,odd=L.filter(k=>k.asfiled&&!k.odd).length,four=D().q.length<4?'these quarters':`the last ${num(L.length)} quarters`;
+  const net=L.reduce((a,k)=>a+k.net,0),x=L.reduce((a,k)=>a+k.x,0),p=Math.round((1-x/net)*100),eps=L.every(k=>k.eps!=null)?L.reduce((a,k)=>a+k.eps,0):0,odd=L.filter(k=>k.asfiled==='tax'&&!k.odd).length,four=D().q.length<4?'these quarters':`the last ${num(L.length)} quarters`;
   return`${cap(OI)} is dotted and is no growth. `+(net<=0?eps>=.005?`Together ${four} made a loss for the whole group, and for its owners a profit of ${inr(eps,2)} a share, as filed: others own a part of its companies.`:`Together ${four} made a loss.`:x<=0?`Without it ${four} made a loss.`:p<0?`In ${four} those costs were the larger.`:`Of the profit of ${four} it was ${p}%${odd?`, part of it an unusual tax: for ${num(odd)} of them 25 of 100 is counted`:''}.`)}
 /* the Screener counts quarters too, by another rule: said where the two counts do not fit each other */
 function beatElse(){const s=beat(),q=Wd().q8,L=D().q.length;return q==null||Wd().lender||L<4||!(q<s.up+s.near||s.can<4)?'':`The Screener says ${q||'none'} of the last eight: it counts the profit of the whole company, also in quarters with an odd tax.`}

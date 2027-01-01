@@ -177,7 +177,7 @@ def test_a_company_without_quarters_here_is_told_by_its_newest_filing():
 
 def test_the_page_says_that_it_counts_the_usual_tax_for_an_odd_one():
     """Patanjali keeps 2 of each 100 by our count and 4 as filed: in two quarters the tax came back, and 25 of 100 was counted without a word."""
-    q = [{"e": e, "eps": 2.0, "ex": 1.0, "asfiled": odd} for e, odd in (("2025-12-31", True), ("2026-03-31", True), ("2026-06-30", False), ("2026-09-30", False))]
+    q = [{"e": e, "eps": 2.0, "ex": 1.0, "asfiled": odd} for e, odd in (("2025-12-31", "tax"), ("2026-03-31", "tax"), ("2026-06-30", False), ("2026-09-30", False))]
     w, _ = said(d__q=q, hundred=[[92.0, 4.0, 1.7, 2.3], 1.9, 44300])
     assert w["taxed"] == "In two of these four quarters its tax was under 0 or over 60 of 100; we count 25 of 100 there. As filed, with other income, it keeps \u20b94 of each \u20b9100." and w["k2"] == "Keeps \u20b92 of each \u20b9100 it sells"
     assert "taxed" not in said()[0]
