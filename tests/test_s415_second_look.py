@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGES = ROOT / "static" / "newlook" / "pages"
 T = pd.Timestamp
 
 
@@ -131,3 +132,17 @@ def test_a_large_dividend_is_told_in_the_row_whose_place_counts_it_as_a_fall():
     assert say.startswith("It paid a very large dividend on 2026-08-10.") and "still count the fall" in say
     src = (ROOT / "src" / "newlook" / "figures" / "screener.py").read_text(encoding="utf-8")
     assert 'f"a very large dividend of {paid[s]}"' in src
+
+
+def test_the_wide_tables_of_data_stand_under_the_name_on_a_phone():
+    """At 390 two columns of each were out of sight: the day and the kind stand under the name there."""
+    js, css = (PAGES / "data" / "page.js").read_text("utf-8"), (PAGES / "data" / "page.css").read_text("utf-8")
+    assert js.count("+belowName(day(") == 2 and ".belowname{display:none}" in css
+    assert ":is(#alltab,#steptab) :is(th,td):nth-child(2),#alltab :is(th,td):nth-child(3){display:none}" in css
+
+
+def test_two_links_lead_to_what_they_promise():
+    """Configuration has no page any more (S366), and how many shares are at their lowest price today stands on Data, not on Market."""
+    assert 'href="configuration"' not in (PAGES / "data" / "page.html").read_text("utf-8")
+    guide = (PAGES / "guide" / "page.js").read_text("utf-8")
+    assert "link(DA+'#still'," in guide and 'id="still"' in (PAGES / "data" / "page.html").read_text("utf-8")
