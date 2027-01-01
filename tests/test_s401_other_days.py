@@ -165,3 +165,75 @@ def test_a_list_that_did_not_move_did_not_rise():
     piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1);" + cut("dashboard", "const lf=v.listFour==null", "const list=") + cut("dashboard", "const list=lf==null", ";\n") + ";const out=list;"
     assert said(piece, [dict(v=dict(listFour=x, four_=-1.0)) for x in (0.02, -0.02, 0.3, -0.3)]) == [
         "The list stood still", "The list stood still", "The list rose 0.3%", "The list fell 0.3%"]
+
+
+def test_a_share_a_hair_inside_its_line_has_some_room_and_is_not_past_it():
+    """29 January 2027: 19.98% below its high, Sigma "can fall 0.0%", and Dashboard counted it among those "20% or more down"; no share would leave."""
+    piece = "const " + cut("actions", "least=v=>", ";\n") + ";const out=[0.02,0.06,2.34,null].map(least);"
+    assert said(piece, [{}])[0][:3] == ["less than 0.1%", "0.1%", "2.3%"]
+    held = [dict(hi=-20, st="stay"), dict(hi=-20.02, st="sell"), dict(hi=-20, st="sell"), dict(hi=-3, st="stay")]
+    assert said("const " + cut("dashboard", "low=L.h.filter(h=>h.hi<-20", "/*") + ";const out=low;", [dict(L=dict(h=held))]) == [2]
+    assert "NEAR[1]<.05?'less than 0.1'" in (PAGES / "portfolio" / "page.js").read_text(encoding="utf-8")
+
+
+def test_a_month_is_finished_on_its_last_evening():
+    """29 January 2027, the last session: "Three live months are finished and a fourth is running"; Portfolio: "one of four finished months"."""
+    piece = "const " + cut("dashboard", "c=L.month.whole&&", "/* on its last evening") + ";const out=[c.finished,c.running];"
+    done = dict(finished=3, running=1)
+    assert said(piece, [dict(L=dict(month=dict(whole=w), done=done)) for w in (False, True)] + [dict(L=dict(month=dict(whole=True), done=dict(finished=4, running=0)))]) == [[3, 1], [4, 0], [4, 0]]
+
+
+def test_the_month_before_the_running_one_keeps_its_line_without_the_indian_figure():
+    """4 January 2027, Market's table of who bought and sold: "January, to the 1st", then "November". The exchange posts its own month figure some days later; December stood nowhere."""
+    piece = ("const " + cut("market", "between=F.rows.filter(", ";\n") + ";const out=between;")
+    rows = [[f"2026-{m}", 1, 2, 3 + i, None if m == "12" else 5] for i, m in enumerate(("10", "11", "12"))] + [["2027-01", 1, 2, 9, None]]
+    stubs = "const tr=(h,s,q,ind)=>[h,q.foreign,ind.includes('Not here yet')],mName=m=>m;"
+    assert said(piece, [dict(F=dict(rows=rows), L=dict(month="2026-11"), n=dict(month=n)) for n in ("2026-12", "2027-01")], stubs) == [[], [["2026-12", 5, True]]]
+    table = cut("market", "put('moneyTable'", "]));")
+    assert table.index("...between") < table.index("tr(lm,") and table.index("nowName,") < table.index("...between")
+
+
+def _unfilled(code: str) -> list[str]:
+    """The pieces "${name}" that stand inside plain quotes, where nobody fills them in."""
+    found, stack, i, before = [], [], 0, "("
+    while i < len(code):
+        c = code[i]
+        if stack and stack[-1] == "`":
+            if c == "\\":
+                i += 1
+            elif c == "`":
+                stack.pop()
+                before = "x"
+            elif code.startswith("${", i):
+                stack.append("{")
+                i += 1
+                before = "("
+        elif code.startswith("/*", i) or code.startswith("//", i):
+            end = code.find("*/", i) + 1 if code[i + 1] == "*" else code.find("\n", i)
+            i = end if end > i else len(code)
+        elif c in "'\"" or c == "/" and before in "(,=:[!&|?{};>+":
+            j, group = i + 1, False
+            while code[j] != c or group:
+                group = c == "/" and (code[j] == "[" or group and code[j] != "]")
+                j += 2 if code[j] == "\\" else 1
+            if c != "/" and "${" in code[i:j]:
+                found.append(code[i:j + 1])
+            i, before = j, "x"
+        else:
+            if c == "`" or c == "{":
+                stack.append(c)
+            elif c == "}":
+                stack.pop()
+            if not c.isspace():
+                before = c
+        i += 1
+    assert not stack, "the scripts could not be read to their end"
+    return found
+
+
+def test_no_page_shows_the_name_of_a_figure_in_place_of_the_figure():
+    """29 January 2027, Portfolio of the smaller companies: "Bought or kept at ${DAYEND}, so nothing has moved yet." """
+    assert _unfilled("const a=`${b?'kept at ${DAY}':`${c}'s`}`,r=/['\"/]/g;") == ["'kept at ${DAY}'"]
+    files = [*sorted(PAGES.glob("*/page.js")), PAGES.parent / "theme.js"]
+    assert len(files) > 10
+    assert {f.parent.name: _unfilled(f.read_text(encoding="utf-8")) for f in files if _unfilled(f.read_text(encoding="utf-8"))} == {}
