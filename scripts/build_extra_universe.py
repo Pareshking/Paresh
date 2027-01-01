@@ -68,8 +68,13 @@ def _symbols(path: Path) -> set[str]:
     return {s for s in syms if is_tradeable_symbol(s)}
 
 
-def _total_market() -> set[str]:
-    return _symbols(TOTAL_MARKET)
+def _total_market(day=None) -> set[str]:
+    """NSE's Total Market file, with the notices due at the close of `day` applied when one is given (S330), for the
+    reason `_nifty_1000` gives: a stock NSE puts in the Total Market alone (DHOOTTRANS, 31 Dec 2026) is not Ultra Nano's."""
+    listed = _symbols(TOTAL_MARKET)
+    if day is None:
+        return listed
+    return {s for s in index_notices.members(listed, day, index_notices.TOTAL_MARKET_LEDGER) if is_tradeable_symbol(s)}
 
 
 def _nifty_1000(day=None) -> set[str]:
@@ -187,7 +192,7 @@ def build(argv: list[str] | None = None) -> int:
     caps = reader.read_parquet(reader.resolve_current(dataset, as_of=day.isoformat()))
     tracked: list[str] = []
     if ultra:
-        listed, tracked = ultra_nano_list(caps, _total_market() | n1000, previous_states(previous),
+        listed, tracked = ultra_nano_list(caps, _total_market(day) | n1000, previous_states(previous),
                                           _classification())
     else:
         listed = xu.members(caps, _total_market(), _classification())
