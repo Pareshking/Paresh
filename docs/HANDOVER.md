@@ -43,6 +43,7 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
 | **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311, S315, S317, S329: the audit, its fixes, the later selling rule and "Best mix", done | `claude/amazing-hopper-kwcpmz` | Items 10-13 below |
+| **A session on the owner's other Claude account** ("account B"; user, 1 Jan 2027) | Asked on 1 Jan: what could stop that night's lock of December, reading only | its own new one | Talk: [issue #914](https://github.com/Pareshking/Paresh/issues/914), read hourly; information, not approval |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
