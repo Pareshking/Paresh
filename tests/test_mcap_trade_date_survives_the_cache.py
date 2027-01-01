@@ -92,7 +92,7 @@ def test_trade_date_is_written_when_the_live_zip_succeeds(tmp_path, monkeypatch)
         lambda td: {"RELIANCE": 1.5e13, "TCS": 1.2e13},
     )
 
-    mcap_loader.fetch_market_caps(["RELIANCE", "TCS"])
+    mcap_loader.fetch_market_caps(["RELIANCE", "TCS"], force_refresh=True)   # S418: a visitor does not ask when our copy is current
 
     assert path.exists(), "the PR cache should have been written"
     written = pd.read_parquet(path)
