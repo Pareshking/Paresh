@@ -86,6 +86,17 @@ def test_who_bore_a_large_one_off_is_read_from_the_outside_owners():
     assert price_to_profit.of_one_share(rows(20.), [100.] * 8) == pytest.approx([8.] * 8)                      # the year's own business: 80 on 10 crore shares
 
 
+def test_a_wrong_owners_line_is_found_by_the_profit_a_share():
+    """10 crore shares. Kirloskar Brothers' filing of June 2025 has the outside owners' part in the owners' line; PI Industries' another profit in it."""
+    part = lambda owners, eps=9., net=100.: price_to_profit.owners_part(quarters(told=1, net=net, owners=owners).assign(eps=eps), inputs(quarters())).iloc[-1]  # noqa: E731
+    assert part(90.) == 90 and part(91.5) == 91.5               # the line holds
+    assert part(10.) != part(10.) and part(-90.) != part(-90.)  # neither it nor the whole profit fits what a share earned: not known
+    assert part(3., eps=10.) == 100 and part(0., eps=9.95) == 100 and part(130., eps=10.) == 100 and part(2., eps=9.6) == pytest.approx(96)
+    assert part(100., eps=16.) == 100                           # listed in the quarter: the shares of the day say little
+    q = quarters(told=4, owners=[90., 10., 90., 90.]).assign(eps=9.)
+    assert [round(r["ex"], 1) for r in stock.quarters_of(NS(quarters=q, inputs=inputs(q)), "AAA")[0][-4:]] == [7.7] * 4
+
+
 def test_a_company_that_lives_on_its_customers_is_no_holding_company():
     """S398, 6: the exchange calls Choice, a broker, a holding company."""
     kinds = ("Financial Services", "Finance", "Holding Company")
@@ -97,7 +108,7 @@ def test_a_company_that_lives_on_its_customers_is_no_holding_company():
     g = NS(quarters=quarters(lent=50.), inputs=inputs(quarters(lent=50.), kinds))
     assert stock.own_business(g, "AAA", "Sales") is None
     from src.newlook.lib import company
-    assert company.trade(None, "Holding Company") == "passes" and company.trade("a holding company", "Holding Company") == "a holding company"
+    assert company.trade(None, "Holding Company", filed=True) == "passes" and company.trade(None, "Holding Company") is None and company.trade("a holding company", "Holding Company") == "a holding company"
 
 
 # ---- what other income was (S363) ----

@@ -25,10 +25,9 @@ SHARE = .1                          # what lenders and owners brought is worth a
 COSTLY = .2                         # interest over this part of what came in belongs into the answer: it is not taken off what came in
 RAISED = .1                         # new money of a year, of all money in the business: it lowers what each \u20b9100 earned
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-# Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit. The
-# last two: a company the exchange calls a holding company and whose filings say that it lives on customers is a group of brokers (Choice, JM Financial)
-PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)",
-          "Holding Company", "Investment Company"}
+# Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit
+PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)"}
+GROUPS = {"Holding Company", "Investment Company"}      # the exchange's word for them; where their filings say that they live on customers, a group of brokers
 
 
 def read(path: Path | None = None) -> pd.DataFrame | None:
@@ -40,10 +39,10 @@ def read(path: Path | None = None) -> pd.DataFrame | None:
     return t.sort_values(["symbol", "part", "period_end"]).set_index("symbol")
 
 
-def trade(own: str | None, basic: str | None) -> str | None:
+def trade(own: str | None, basic: str | None, filed: bool = False) -> str | None:
     """What makes the question of its money another one: "a lender", "an insurer", "a holding company" (price_to_profit), "passes" where its
-    customers' money goes through its accounts; None for every other company."""
-    return own or ("passes" if basic in PASSES else None)
+    customers' money goes through its accounts (of a so-called holding company where its filings are at hand, `filed`: Choice); None for every other."""
+    return own or ("passes" if basic in PASSES or filed and basic in GROUPS else None)
 
 
 def name(end: pd.Timestamp) -> str:

@@ -91,8 +91,8 @@ def _tax(r) -> tuple[float, float]:
 
 
 def _outside(r) -> float:
-    """The outside owners' part of a quarter's profit as filed; nan where the filing does not say (some write a nought, or the wrong sign)."""
-    return r.f_net - r.f_owners if _filed(r) and (r.f_owners != 0 or r.f_net == 0) and not r.f_owners * r.eps < 0 else np.nan
+    """The outside owners' part of a quarter's profit as filed; nan where it is not known (owners_part)."""
+    return r.f_net - r.f_owners if _filed(r) else np.nan
 
 
 def _borne(z: list, everything: list, g: float) -> tuple[list[float], list[float], list[float]]:
@@ -168,6 +168,66 @@ def _good(v) -> bool:
     return v is not None and v == v
 
 
+def _steps(x: Inputs, s: str, since) -> list[float]:
+    return [k for d, k in x.steps.get(s, ()) if since < d <= x.day]
+
+
+def _count_on(x: Inputs, s: str, day) -> float:
+    """How many shares there were on a day, in today's shares; nan where no numbers are held."""
+    held = [n for d, n in x.counts.get(s, ()) if d <= day]
+    return held[-1] * float(np.prod(_steps(x, s, day) or [1.0])) if held else np.nan
+
+
+def _count_of(x: Inputs, s: str, end: pd.Timestamp, now: float) -> float:
+    """The shares a quarter's profit was earned on: the middle of its first and its last day."""
+    at, before = _count_on(x, s, end), _count_on(x, s, end - pd.offsets.QuarterEnd(1))
+    return (at + before) / 2 if _good(at) and _good(before) else at if _good(at) else now
+
+
+def _now(x: Inputs, s: str) -> float:
+    return _count_on(x, s, x.day) if x.counts.get(s) else float(x.shares_now.get(s, np.nan))
+
+
+def _file_factor(x: Inputs, s: str, z: list, now: float) -> float:
+    """One share of the results file is how many of today's: the file gives the profit a share as it was on the day it
+    was read; profit over profit a share is the count it used. The step that brings it to today's is taken, or none."""
+    e = [(d, k) for d, k in x.steps.get(s, ()) if BASE < d <= x.day]
+    if not e:
+        return 1.0
+    ok = [r.net_profit / r.eps for r in z if abs(r.net_profit) >= 5 and _good(r.eps) and r.eps * r.net_profit > 0]
+    if not ok or not now > 0:
+        return float(np.prod([k for d, k in e if d > z[-1].fetched] or [1.0]))
+    m, tried = now / _median(ok), [1.0]
+    for _, k in reversed(e):
+        tried.append(tried[-1] * k)
+    return min(tried, key=lambda k: abs(np.log(m / k)))
+
+
+def owners_part(q: pd.DataFrame, x: Inputs) -> pd.Series:
+    """The owners' part of each quarter's profit, nan where it is not known. One filing in ten leaves that line empty and one in fifty has another figure in
+    it: the outside owners' part (Kirloskar Brothers, June 2025), the profit with what is in no profit and loss account (PI Industries), the wrong sign. The
+    profit a share times the number of shares says which: where the line is off by more than 5 in 100 and the whole profit is not, the product stands.
+    Else the line stays if it is near the product, or the whole profit: in the year of a listing the shares of the day say little."""
+    out = []
+    near = lambda a, b, by, room: abs(a - b) <= max(by * abs(b), room)  # noqa: E731
+    for s, g in q.groupby("symbol", sort=False):
+        z, now = list(g.itertuples()), _now(x, s)
+        factor = _file_factor(x, s, z[-4:], now)
+        for r in z:
+            own, net, n = r.f_owners, r.f_net, _count_of(x, s, r.quarter_end, now) / factor
+            by_share, room = r.eps * n, .006 * n                  # two decimals of a rupee
+            if not _good(net) or not _good(by_share):
+                v = own if _good(net) and own else np.nan
+            elif _good(own) and own and near(own, by_share, .05, room):
+                v = own
+            elif near(net, by_share, .05, room):
+                v = net if near(net, by_share, .02, room) else by_share
+            else:
+                v = own if _good(own) and own and (near(own, by_share, .15, room) or near(own, net, .03, 0)) else np.nan
+            out.append((r.Index, v))
+    return pd.Series(dict(out), dtype=float).reindex(q.index)
+
+
 class _One:
     """The count of one company; `out` is its answer. Plain numbers, no tables: a page counts 1,200 companies in a second."""
 
@@ -178,27 +238,6 @@ class _One:
         why = self._count(rows)
         if why:
             self.out["why_filed"] = self.out["why_without"] = why
-
-    def _steps(self, since) -> list[float]:
-        return [k for d, k in self.x.steps.get(self.s, ()) if since < d <= self.x.day]
-
-    def _file_factor(self, z: list, now: float) -> float:
-        """One share of the results file is how many of today's: the file gives the profit a share as it was on the day it
-        was read; profit over profit a share is the count it used. The step that brings it to today's is taken, or none."""
-        e = [(d, k) for d, k in self.x.steps.get(self.s, ()) if BASE < d <= self.x.day]
-        if not e:
-            return 1.0
-        ok = [r.net_profit / r.eps for r in z if abs(r.net_profit) >= 5 and _good(r.eps) and r.eps * r.net_profit > 0]
-        if not ok or not now > 0:
-            return float(np.prod([k for d, k in e if d > z[-1].fetched] or [1.0]))
-        m, tried = now / _median(ok), [1.0]
-        for _, k in reversed(e):
-            tried.append(tried[-1] * k)
-        return min(tried, key=lambda k: abs(np.log(m / k)))
-
-    def _count_on(self, day) -> float:
-        held = [n for d, n in self.x.counts.get(self.s, ()) if d <= day]
-        return held[-1] * float(np.prod(self._steps(day) or [1.0])) if held else np.nan
 
     def _count(self, rows) -> str | None:       # noqa: C901, PLR0911, PLR0912, PLR0915 - one recipe, read from top to bottom
         o, x, s, day = self.out, self.x, self.s, self.x.day
@@ -226,15 +265,12 @@ class _One:
             return "a part of the company was split off"
         # each quarter: profit a share in today's shares, and the shares it was earned on
         counted = bool(x.counts.get(s))     # its numbers of shares on past days are held
-        now = self._count_on(day) if counted else float(x.shares_now.get(s, np.nan))
-        factor, profit = self._file_factor(z, now), [float(r.net_profit) for r in z]
+        now = _now(x, s)
+        factor, profit = _file_factor(x, s, z, now), [float(r.net_profit) for r in z]
         e = [r.eps / factor for r in z]
         used = [p / k for p, k in zip(profit, e) if _good(k) and k != 0 and p * k > 0]      # the count each profit a share came from
         if counted:
-            n = []
-            for r in z:
-                at, before_ = self._count_on(r.quarter_end), self._count_on(r.quarter_end - pd.offsets.QuarterEnd(1))
-                n.append((at + before_) / 2 if _good(at) and _good(before_) else at if _good(at) else now)
+            n = [_count_of(x, s, r.quarter_end, now) for r in z]
         else:       # the owners' part of the last quarter says how today's count stands to the profit; the quarters before by it
             n = [now * (p / k) / used[-1] if used and now > 0 and _good(k) and p * k > 0 and p / k < 0.9 * used[-1] else now
                  for p, k in zip(profit, e)]
@@ -352,7 +388,7 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     by: dict[str, list] = {}
     rows = x.quarters[x.quarters["symbol"].isin(want)]
     if "f_net" in rows:
-        rows = rows.join(profits.filing_lines(rows).add_prefix("w_"))
+        rows = rows.join(profits.filing_lines(rows).add_prefix("w_")).assign(f_owners=owners_part(rows, x))
     for r in rows.itertuples(index=False):
         by.setdefault(r.symbol, []).append(r)
     last_due = max(d for d in pd.date_range(x.day - pd.Timedelta(days=240), x.day, freq="QE") if _due(d) < x.day)

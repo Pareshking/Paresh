@@ -379,7 +379,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     lender = own is not None
     q = q.join(profits.counted(q))
     if q["told"].any():
-        q = q.join(profits.filing_lines(q).add_prefix("w_"))
+        q = q.join(profits.filing_lines(q).add_prefix("w_")).assign(f_owners=price_to_profit.owners_part(q, g.inputs))
     usual, out = q["other_income"].median(), []
     year, each = q["net_profit"].rolling(4, min_periods=4).sum(), list(q.itertuples())
     a_share = price_to_profit.of_one_share(each, q["core"].tolist())
@@ -740,7 +740,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     own = about["own"] or own_business(g, s, c["years"]["sales_label"].iloc[-1] if c and len(c["years"]) else "")
     if not q and c and len(c["years"]):
         about |= {"own": own, "lender": own is not None, "group": str(c["years"]["basis"].iloc[-1]).startswith("consol")}
-    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s))
+    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s), any(r.get("told") for r in q[-4:]))
     count = g.inputs.counts.get(s)
     y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else count[-1][1] if count else None)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None
