@@ -665,7 +665,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     about = f"{cap(middle_of(f.sector, 'company'))}: {round(mid)}." if mid else ""
     if f.pay and f.pay["year"][0] and f.price and f.price["close"]:
         paid, left = float(f.pay["year"][0]), f.pay.get("today")
-        part, some = (left[0] if left else paid) / f.price["close"] * 100, lambda v: rup(v, 0 if round(v, 2).is_integer() else 2)
+        part, some = (left[0] if left else paid) / f.price["close"] * 100, lambda v: rup(v, 0 if abs(v - round(v)) < .005 else 2)
         if part >= 2:
             w["divi"] = f"<b>It paid {some(paid)} a share in twelve months,</b> " + (f"{part:.1f}% of today\u2019s price." if not left else
                 f"{'all' if abs(left[1] - paid) < .005 else some(left[1])} of it before a part of the company left. Lowered for that as the older prices are, it is {some(left[0])}, {part:.1f}% of today\u2019s price.")
