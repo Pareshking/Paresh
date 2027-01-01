@@ -6,6 +6,7 @@ import inspect
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from tests.test_s388_second_reader import cut, said
 
@@ -75,3 +76,15 @@ def test_a_company_without_a_year_before_has_reported_too():
     only.loc["2026-12-31", [c for c in only if c != "S10"]] = np.nan        # the first to report has no quarter of the year before
     assert spoken_quarter(only, sales, who, T("2026-09-30")) == {"quarter": "2026-12-31", "n": 1, "of": 50, "middle": None}
     assert spoken_quarter(core[:"2026-09-30"], sales, who, T("2026-09-30")) is None
+
+
+# ── a year of one month ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("months, running, years, to", [(61, 90, [40, 90], 2026), (62, 90, [40, 90], 2026), (63, 10, [40, 58], 2026), (65, 99, [40, 58], 2026), (73, 99, [40, 99], 2027)])
+def test_a_month_is_not_a_year_in_the_guide(months, running, years, to):
+    """From November 2021 on: 61 months end in November 2026, 62 in December, 63 in January 2027."""
+    from src.newlook.figures import guide
+    last = (pd.Period("2021-11", "M") + months - 1).year
+    of = {2021: 5.0, 2022: 50.0, 2023: 40.0, 2024: 55.0, 2025: 52.0, 2026: 58.0} | {last: float(running)}
+    got = guide.by_year([{"months": months, "years": of}] * 3)
+    assert got == {"years": years, "from": 2022, "to": to}
