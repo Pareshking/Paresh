@@ -1,0 +1,33 @@
+"""night.py TREE OUT: the long build of a tree run through main() to its report on local copies of the published files; R2 is not asked. Then the one price file."""
+import sys, json, glob, os, warnings, time
+from datetime import date
+from pathlib import Path
+T = Path(sys.argv[1]); O = Path(sys.argv[2]); S = T.parent; B = S / 'b3data'
+sys.path.insert(0, str(T)); os.chdir(T); warnings.filterwarnings('ignore'); O.mkdir(parents=True, exist_ok=True)
+import pandas as pd
+import scripts.build_nse_long_prices as b
+from src.loaders import nse_history as nh
+from src.loaders.nse_backfill import api_actions
+import src.storage.r2 as r2, src.storage.reader as rd
+pack = O / 'in_pack.parquet'
+if not pack.exists():
+    P = pd.read_parquet(S / 'rel/nse_raw_pack.parquet'); P['date'] = pd.to_datetime(P.date); N = pd.read_parquet(S / 's389/pack31.parquet'); N['date'] = pd.to_datetime(N.date)
+    N = N[N.date > P.date.max()]; print('added', N.groupby('date').size().to_dict(), flush=True); pd.concat([P, N[P.columns]], ignore_index=True).to_parquet(pack, compression='zstd'); del P, N
+days = sorted({d.date() for d in pd.to_datetime(pd.read_parquet(pack, columns=['date']).date.unique())})
+acts = nh.merge_actions(pd.read_parquet(B / 'dl/nse_actions_pack.parquet'), [api_actions(json.load(open(f))) for f in sorted(glob.glob(str(B / 'api/y*.json')))])
+print('actions to', acts.ex_date.max(), len(acts), flush=True)
+class R2:            # never asked: every session is in the pack
+    def __init__(self, *a, **k): pass
+    @classmethod
+    def from_env(cls): return cls()
+r2.R2Archive = r2.R2Config = rd.R2DatasetReader = R2
+nh.r2_days = b.nh.r2_days = lambda archive, dataset=None: set(days)
+b.read_bc_rows = lambda *a, **k: pd.read_parquet(B / 'dl/nse_actions_pack.parquet')
+b.read_actions = lambda *a, **k: acts.copy()
+t = time.time()
+rc = b.main(['--until', '2026-12-31', '--out', str(O), '--pack', str(pack), '--bse', str(S / 'rel/bse_daily.parquet')])
+print('main rc', rc, round(time.time() - t), 's', flush=True)
+r = json.loads((O / 'nse_long_report.json').read_text()); print('report read back:', len(r), 'keys', r['last_session'], 'ohlcv', r.get('ohlcv'), 'demergers not out', r.get('demergers_not_taken_out'))
+from src.loaders.nse_long import report_to_parquet
+report_to_parquet(O / 'nse_long_report.json', O / 'nse_long_report.parquet'); print('report as parquet: ok')
+import resource; print('peak GB', round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1))

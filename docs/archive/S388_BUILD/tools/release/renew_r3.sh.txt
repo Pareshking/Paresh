@@ -1,0 +1,10 @@
+#!/bin/bash
+# renew_r3.sh [BRANCH]: takes the newest state of the building branch into r3 (the new pages, one commit on r2). Run in a worktree with nothing open, which has r2, r3 and r3-merge.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); new=${1:-claude/amazing-hopper-kwcpmz}; old=$(git rev-parse refs/heads/r3)
+git diff --quiet HEAD && git checkout -q r3-merge
+git merge -q --no-edit "$new" || { python3 "$here/resolve_r3.py" || { echo "stopped: settle by hand, or git merge --abort"; exit 1; }; git commit -q --no-edit; }
+python3 "$here/tidy_r3.py"; git diff --cached --quiet || git commit -q -m "what only the building branch needs leaves"
+t=$(mktemp); git log -1 --format=%B "$old" > "$t"
+git branch -f r3 "$(git commit-tree 'r3-merge^{tree}' -p refs/heads/r2 -F "$t")"; rm -f "$t"
+echo "r3 was $old, is $(git rev-parse refs/heads/r3), with $(git rev-parse "$new"). Then: git rebase --onto r3 $old r4"

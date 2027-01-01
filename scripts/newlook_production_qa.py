@@ -3,7 +3,7 @@ when the live site shows it, check that one with `main` / `portfolio_main` here;
 key QA does not have) they go on as before.
 
 Checked: the Dashboard's first screen in time, a share's link and Back, addresses that name a part, every page of
-app.py opens, Configuration at its address among them (the built ones in their new form, found from static/newlook/pages; the others as
+app.py opens, Configuration's old address among them: the Screener (the built ones in their new form, found from static/newlook/pages; the others as
 today's), no error text, every new page states one date of the prices and it is not older than the site's own market
 caps, the record's months on Portfolio are the figures of data/track_record.json (ten or more), the legal words stand at
 the foot, and the served revision is the expected one. Not checked here, unlike today's look: the other pages'
@@ -31,7 +31,8 @@ MAX_AGE_DAYS = 7
 # page (production_qa.PAGE_BUDGETS_S), since the cloud's wrapper stands around it. UMIYA_FIRST_SCREEN_S overrides.
 FIRST_SCREEN_S = 12.0
 # Addresses that name a part, as links and bookmarks do: (page, part).
-DEEP_LINKS = (("portfolio", "months"), ("market", "stuck"), ("guide", "made"), ("actions", "tonight"))
+DEEP_LINKS = (("portfolio", "months"), ("market", "stuck"), ("guide", "made"), ("actions", "tonight"),
+              ("configuration", "f-order"))
 BROKEN = re.compile(r"Traceback \(most recent|\bNaN\b|\bundefined\b|\[object Object\]")
 
 # What one frame shows: null until it holds the app; then which look, and for today's whether its run is over.
@@ -63,9 +64,11 @@ def app_paths(app: str | None = None) -> list[str]:
 
 
 def built() -> set[str]:
-    """The new pages with an address of their own; the stock page opens at any page's ?stock= and is looked at by its link."""
-    return {"" if p.parent.name == "dashboard" else p.parent.name
+    """The new pages with an address of their own, and Configuration's, which opens the Screener (S366); the stock page opens at any page's ?stock=
+    and is looked at by its link."""
+    have = {"" if p.parent.name == "dashboard" else p.parent.name
             for p in (ROOT / "static" / "newlook" / "pages").glob("*/page.json") if p.parent.name != "stock"}
+    return have | ({"configuration"} if "screener" in have else set())
 
 
 def asked() -> list[str]:

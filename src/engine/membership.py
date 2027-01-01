@@ -27,6 +27,7 @@ import json
 import os
 from datetime import date, datetime
 from pathlib import Path
+from functools import lru_cache
 from typing import Any
 from collections.abc import Iterable
 
@@ -48,7 +49,13 @@ def _as_date(value: Any) -> date:
         return value.date()
     if isinstance(value, date):
         return value
-    return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
+    return _parse_day(str(value)[:10])
+
+
+@lru_cache(maxsize=8192)
+def _parse_day(text: str) -> date:
+    """A run reads the same few hundred dates of one list at every rebalance (24,000 readings, S343)."""
+    return datetime.strptime(text, "%Y-%m-%d").date()
 
 
 def _clean(symbols: Iterable[str]) -> list[str]:

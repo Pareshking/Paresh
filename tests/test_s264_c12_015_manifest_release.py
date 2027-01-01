@@ -176,6 +176,8 @@ NAMED = {
     ".github/workflows/screener_sync.yml": ["screener_prices.parquet"],
     ".github/workflows/r2_publish_release_asset.yml": ['"$ASSET"'],
 }
+NAMED[".github/workflows/nse_long_prices.yml"].append("own_test_tables.parquet")      # S395
+NAMED[".github/workflows/own_test_tables.yml"] = ["own_test_tables.parquet"]
 # Callers whose file is no release asset when the manifest is written.
 UNNAMED = [
     ".github/workflows/nse_indices.yml", ".github/workflows/screener_earnings.yml",

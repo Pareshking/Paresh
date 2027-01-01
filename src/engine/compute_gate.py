@@ -69,12 +69,18 @@ def mine() -> bool:
 
 
 @contextmanager
-def turn(name: str = "A computation"):
+def turn(name: str = "A computation", meanwhile=None, every: float = 0.5):
     """Hold the gate for a block. `serialised` takes it for one computation; a run that starts before 2010 takes it from the
-    building of its price frame on (S334), so readers who wait do not each hold a frame of 27 years while they do."""
+    building of its price frame on (S334), so readers who wait do not each hold a frame of 27 years while they do. `meanwhile` is
+    called every `every` seconds of the waiting; it may raise to give the place up (a reader's own test: src/newlook/own_test.py)."""
     global _running, _holder, _thread
-    waited = time.perf_counter()
-    while not _GATE.acquire(timeout=WAIT_NOTE_S):
+    waited = noted = time.perf_counter()
+    while not _GATE.acquire(timeout=every if meanwhile else WAIT_NOTE_S):
+        if meanwhile:
+            meanwhile()
+            if time.perf_counter() - noted < WAIT_NOTE_S:
+                continue
+            noted = time.perf_counter()
         logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
                        name, time.perf_counter() - waited, _holder or "outside a session")
     try:

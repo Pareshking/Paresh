@@ -21,7 +21,7 @@ import pandas as pd
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import a_year_rate, drawdown, max_drawdown
-from src.engine.track_record import LATER_FROM, live_config
+from src.engine.track_record import newest_live_config
 from src.loaders.app_pack import resolve as _pack
 
 # The run the page opens on, and the one the weekly reference re-runs: the live
@@ -30,9 +30,9 @@ from src.loaders.app_pack import resolve as _pack
 DEFAULT_INDEX = "nifty_500"
 DEFAULT_START = pd.Period("2010-01", "M")
 DEFAULT_RULE = "live"
-# Its buying and selling rules: the live system's, as they stand from the January 2027 book, for every month of the run
-# (S329). To 25 Dec 2026 it was track_record.TRACK_RECORD_CONFIG, the rules to December 2026.
-DEFAULT_CONFIG = live_config(LATER_FROM)
+# Its buying and selling rules: the live system's as last decided (track_record.LIVE_RULE_CHANGES), for every month of the
+# run (S329, S334): a change to the live rules moves this page with it. To 25 Dec 2026 it was track_record.TRACK_RECORD_CONFIG, the rules to December 2026.
+DEFAULT_CONFIG = newest_live_config()
 _RUN_KEYS = ("top_n", "rebal_freq", "weight_method", "config_weights", "cost_bps", "buffer_n", "ema_period", "exit_ema_period",
              "high_pct", "exit_high_pct", "score_skip", "no_buy_index", "stock_cap", "sector_cap", "hold_cap", "buy_size",
              "weight_reset_months")
@@ -336,17 +336,22 @@ def stale_exits(closed_trades: pd.DataFrame | None, close: pd.DataFrame, session
     if closed_trades is None or closed_trades.empty:
         return out
     done = closed_trades[closed_trades["Status"] == "Closed"]
-    for _, r in done.iterrows():
-        s = r["Symbol"]
-        d = pd.to_datetime(r["Exit Date"], errors="coerce")
+    days, dates = {v: pd.to_datetime(v, errors="coerce") for v in done["Exit Date"].unique()}, close.index
+    printed: dict = {}                # each share's rows with a close, read once (S343)
+    for s, day in zip(done["Symbol"], done["Exit Date"], strict=True):
+        d = days.get(day, pd.NaT)
         if pd.isna(d) or s not in close.columns:
             continue
-        col = close[s].loc[:d].dropna()
-        if col.empty:
+        if s not in printed:
+            printed[s] = np.flatnonzero(close[s].notna().to_numpy())
+        to = int(dates.searchsorted(d, side="right"))
+        before = int(printed[s].searchsorted(to))
+        if not before:
             continue
-        gap = int(((close.index > col.index[-1]) & (close.index <= d)).sum())
+        last = int(printed[s][before - 1])
+        gap = to - 1 - last
         if gap >= sessions:
-            out.append({"symbol": s, "exit": pd.Timestamp(d), "last_print": pd.Timestamp(col.index[-1]), "sessions": gap})
+            out.append({"symbol": s, "exit": pd.Timestamp(d), "last_print": pd.Timestamp(dates[last]), "sessions": gap})
     return out
 
 

@@ -525,9 +525,10 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
     stored = read_store(store, from_r2, quarters_csv)
     if stored is not None:
         stored = stored.assign(quarter_end=pd.to_datetime(stored["quarter_end"]).dt.strftime("%Y-%m-%d"))
-    ends = quarter_ends(date.today())
-    since = ends[0]
     filed = filed_quarter(date.today())
+    # Thirteen quarter ends up to the last one every company has reported, not up to the last one on the calendar: on the first Saturday after a
+    # quarter nobody has reported it yet, and the file would lose the quarter of three years ago that the pages still compare with.
+    since = quarter_ends(date.fromisoformat(filed) + timedelta(days=1))[0]
     new = page_rows(cache, today, since, filed)
     # Keep the universe's stocks: the site's own lists and the index members (a test of the universe function's
     # __name__ that stood here was always true, S264 C12-035).

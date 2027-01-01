@@ -95,7 +95,28 @@ def test_the_five_steps_and_the_small_picture_hold_filed_beside_filed():
     assert ">3.50<" in small and ">2.50<" in small and ">0.45<" not in small and ">2.00<" not in small
 
 
+def test_nothing_a_year_ago_is_not_told_as_a_loss():
+    """S399: Sigma Advanced Systems, July to September 2025: 0.57 a share as filed, all of it other income. The page said "from a loss"."""
+    say = lambda was: page(share([quarter(e, .57, was) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.05)]), "return twoProfits()")  # noqa: E731
+    got = say(0.0)
+    assert got["h6"].startswith("Profit a share: from nothing to \u20b92.05 without other income, ") and "a loss" not in json.dumps(got)
+    each = page(share([quarter(ENDS[0], 1.0)]), "return [[2,0],[-2,0],[0,0],[2,-1],[-2,-1],[-2,1]].map(([a,b])=>growth(a,b,b,LEAST))")
+    assert each == ["from nothing", "to a loss", None, "from a loss", "still a loss", "to a loss"]
+    assert say(-.3)["h6"].startswith("Profit a share: from a loss to \u20b92.05 without other income, ")
+
+
 # ── 2, 4. a loss, and a year without sales ────────────────────────────────────
+
+@pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16), (320, 16)])
+@pytest.mark.parametrize("tall", [1, -1])
+def test_the_figure_of_a_cut_bar_lies_in_the_picture(w, g, tall):
+    """S399: Bengal & Assam Company, 2,622.08 rupees a share in October to December 2023, the first bar of all: half of the rupee sign lay past the edge of a phone."""
+    q = [quarter(e, 200.0) for e in ENDS]
+    q[tall] = quarter(ENDS[tall], 2622.08)
+    got = page(share(q, lender=True), f"what='share';by='q';pairs();return seen('c-quarters',{w},{g})")
+    it = next(x for x in got["texts"] if x["t"] == "\u20b92,622.08")
+    assert it["text-anchor"] == "middle" and it["x"] - width(it["t"]) / 2 >= 0 and it["x"] + width(it["t"]) / 2 <= w
+
 
 @pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16)])
 @pytest.mark.parametrize("what", ["share", "net", "m"])
