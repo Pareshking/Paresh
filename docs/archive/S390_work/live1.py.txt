@@ -1,0 +1,146 @@
+"""Every month of the five live records with and without the user's rule of 1 January 2027: one buy for one finished sale. The ranking, the choice of the
+book, the sizes and the costs are the record's own functions; checked first: with the rule off the recorded months come out."""
+import sys, os, pickle, json, csv
+S = os.environ["S390_DIR"] + "/"
+sys.path.insert(0, S + "w390")
+import numpy as np, pandas as pd
+from src.core.config import MOMENTUM_WINDOWS
+from src.engine import backtester as bt, track_record as tr, rebalance_calendar as rc
+from src.engine.calendar_momentum import anchor_frame, daily_log_returns, gap_log_returns
+from src.loaders import price_limits as pl
+T = pd.Timestamp; DAY1 = T("2027-01-01")
+LED = {"750": "track_record", "1000": "track_record_1000", "nano": "track_record_nano", "combined": "track_record_combined", "shadow": "track_record_shadow"}
+NAME = {"750": "Nifty 750", "1000": "Nifty 1000", "nano": "Ultra Nano", "combined": "Combined", "shadow": "Recommendation"}
+at = pl.AtLimit("2026-12-31")
+def first_of_january():
+    """NSE's file of 1 January: closed at the day's lowest (highest) price, and that a band's width from the close before."""
+    out = {}
+    for r in csv.reader(open(S + "lock/bhav_01012027.csv")):
+        r = [x.strip() for x in r]
+        if r[1] not in ("EQ", "BE", "BZ"): continue
+        prev, high, low, close = float(r[3]), float(r[5]), float(r[6]), float(r[8])
+        for side, edge in (("L", low), ("H", high)):
+            b = [b for b in (2, 5, 10, 20) if abs(close - prev * (1 + (b if side == "H" else -b) / 100)) <= max(.0006 * prev, .06)]
+            if close == edge and b and (close < prev) == (side == "L"): out[r[0]] = (side, high == low, b[0])
+    return out
+NEW = first_of_january()
+def limit(s, d):
+    x = NEW.get(s) if d == DAY1 else at.on(s, d)
+    return x and x[0]
+
+class Live:
+    def __init__(self, key, v):
+        self.key, self.v = key, v
+        px = v["frame"]; px = pd.concat([px, v["day1"].reindex(px.columns).to_frame(DAY1).T]) if DAY1 not in px.index else px
+        self.px = px.dropna(axis=1, how="all"); self.ff = self.px.ffill(); self.k = tr.run_backtest_kwargs(v["cfg"]); self.n = self.k["top_n"]
+        self.anchor, self.ret, self.gap = anchor_frame(self.px), daily_log_returns(self.px), gap_log_returns(self.px)
+        self.ema = self.px.ewm(span=self.k["ema_period"]).mean(); x = self.k.get("exit_ema_period"); self.ema2 = self.px.ewm(span=x).mean() if x else self.ema
+        self.warm = bt._warmup_cutoff_rows(self.px, bt.EMA_MIN_PRINTS)
+        self.fills = sorted(self.px.index.get_loc(T(d)) for d in pd.to_datetime(v["run"]["tradebook"]["Period Start"]).unique())
+        tot = sum(self.k["config_weights"]); self.w = [x / tot for x in self.k["config_weights"]]
+        self.now, self.before = v["sectors"]; self.cuts = sorted((T(a), {**self.now, **b}) for a, b in (self.before or {}).items())
+    def cap_map(self, d): return next((m for a, m in self.cuts if d < a), self.now)
+    def rank(self, i, held, monthly=True):
+        """The record's ranking at the close of row i (run_backtest's lines): what may be bought, and what is held and may stay; and the place kept to."""
+        px, k, d = self.px, self.k, self.px.index[i]; p = px.iloc[i]
+        e = lambda f: f.iloc[i].where(self.warm <= i) if d >= T(bt.EMA_WARMUP_FROM) else f.iloc[i]      # noqa: E731
+        hi = bt._rolling_high_at(px, i, legacy=bool(k.get("high_rule_from")) and d < T(k["high_rule_from"]))
+        buy = (p > e(self.ema)) & (p >= hi * k["high_pct"]) & (p > 0); ok, to = buy, k["buffer_n"]
+        if k.get("exit_ema_period") and bt.rule_on(k.get("exit_rule_from"), d):
+            ok = buy | ((p > e(self.ema2)) & (p >= hi * (k.get("exit_high_pct") or k["high_pct"])) & (p > 0) & px.columns.isin(held)); to = k.get("exit_buffer_n") or to
+        mask = bt._index_mask(self.v["member"], px.columns, rc.member_day(d, self.k.get("fill_rule_from", rc.LAST_SESSION_FILL_FROM)) if monthly else d)
+        if mask is not None: ok = ok & mask; buy = buy & mask
+        s = bt._signal_scores(px, self.ret, i, MOMENTUM_WINDOWS, self.w, anchor=self.anchor, metric="sharpe", members=mask, on=d, members_from=k.get("members_only_scoring_from", bt.MEMBERS_ONLY_SCORING_FROM),
+                              gap_ret=self.gap, gap_from=k.get("gap_returns_from", bt.GAP_RETURNS_FROM), legacy_start=bool(k.get("window_rule_from")) and d < T(k["window_rule_from"]))
+        return s[ok & s.notna()].sort_values(ascending=False), buy, to
+    def sim(self, way=None, log=None, since=T("2000-01-01")):
+        """The rule holds for the fills from `since` on. way: None, or (plan, late): plan True is reading 1, late 1 the list of the evening before, 0 of the day itself."""
+        k, N, px, ff, idx = self.k, self.n, self.px, self.ff, self.px.index; C = k["cost_bps"] / 1e4
+        units, cash, value, now, fee, line, acct, base = {}, 1.0, 1.0, 1.0, 0.0, {}, 1.0, None
+        stuck, slots, out, held_list, plain = {}, [], set(), [], 0.0
+        plainly = lambda x: float(x) if isinstance(x, np.floating) else {a: plainly(b) for a, b in x.items()} if isinstance(x, dict) else type(x)(plainly(b) for b in x) if isinstance(x, (list, tuple)) else x      # noqa: E731
+        say = lambda *x: log is not None and log.append((self.key, *plainly(x)))      # noqa: E731
+        for i in range(self.fills[0], len(idx)):
+            d, P = idx[i], ff.iloc[i]
+            if d not in {idx[f] for f in self.fills} and (stuck or slots):
+                done = [s for s in stuck if pd.notna(px[s].iat[i]) and limit(s, d) != "L"]
+                for s in done:
+                    cash += units.pop(s) * P[s] * (1 - C / 2); t0 = stuck.pop(s)
+                    say("sold", s, str(idx[t0].date()), str(d.date()), i - t0, round(100 * (P[s] / ff[s].iat[t0] - 1), 2))
+                for b in [b for b in slots if b["why"] == "sale"][:len(done)]: b["why"] = "free"
+                shut = lambda s: pd.isna(px[s].iat[i]) or limit(s, d) == "H"      # noqa: E731
+                ready = [b for b in slots if b["why"] == "free" or (b["why"] == "limit" and not shut(b["s"]))]
+                if ready:
+                    j = i - way[1]; ranks = {}
+                    plan_names = {b["s"] for b in slots}; cmap = self.cap_map(idx[j]); most = bt.sector_slots(N, k["stock_cap"], k["sector_cap"])
+                    for b in ready:
+                        r, buy, to = self.rank(j, [*units, b["s"]], False); s, why = b["s"], ""
+                        place = {x: q + 1 for q, x in enumerate(r.index)}
+                        if way[0]: why = "rule" if place.get(s, 999) > to else "limit" if shut(s) else ""
+                        if why or not way[0]:
+                            fits = lambda x: sum(cmap.get(u, "Other") == cmap.get(x, "Other") for u in units) < most and not (bt.SAME_COMPANY.get(x) and bt.SAME_COMPANY.get(x) in {bt.SAME_COMPANY.get(u) for u in units})      # noqa: E731
+                            s = next((x for x in r.index if buy[x] and x not in units and x not in out and not shut(x) and not (way[0] and x in plan_names) and fits(x)), None)
+                        if s is None: say("nothing to buy", str(d.date()), b["s"]); continue
+                        left = sum(x["why"] in ("free", "limit") for x in slots)
+                        room = k["sector_cap"] * value - sum(u * P[q] for q, u in units.items() if cmap.get(q, "Other") == cmap.get(s, "Other"))
+                        x = max(min(b["w"] if s == b["s"] else plain, cash / left, room), 0.0); slots.remove(b)
+                        units[s] = x * (1 - C / 2) / P[s]; cash -= x; held_list.append(s)
+                        say("bought", s, "for", b["s"], str(idx[b["t"]].date()), str(d.date()), i - b["t"], why or ("" if s == b["s"] else "list"), "place that day", place.get(s), "of the plan's", place.get(b["s"]),
+                            round(100 * x / value, 2), "its price since", round(100 * (P[b["s"]] / ff[b["s"]].iat[b["t"]] - 1), 2))
+            worth = cash + sum(u * P[s] for s, u in units.items()); now *= worth / value - fee; value, fee = worth, 0.0; line[d] = now
+            if i not in self.fills: continue
+            sig = i - 1; r, _, to = self.rank(sig, held_list); cmap = self.cap_map(idx[sig])
+            book = bt._select_holdings(r, held_list, N, to, sector_map=cmap or None, max_per_sector=bt.sector_slots(N, k["stock_cap"], k["sector_cap"]) if cmap else None)
+            tb = self.v["run"]["tradebook"]; g = tb[pd.to_datetime(tb["Period Start"]) == d]; g = g[~g["Action"].str.contains("SELL")]; rec = list(g["Symbol"])
+            same = set(rec) == set(book); say("book", str(d.date()), "the record's own" if same else ("not the record's", sorted(set(book) - set(rec)), sorted(set(rec) - set(book))))
+            if (way is None or d < since) and not same: book = rec
+            before = pd.Series({s: u * P[s] / value for s, u in units.items()}, dtype=float); acct *= value
+            tgt = bt._compute_weights(book, self.ret, sig, "Equal Weight", sector_map=cmap, stock_cap=k["stock_cap"], sector_cap=k["sector_cap"])
+            months = k.get("weight_reset_months"); again = bool(months) and idx[sig].month in months
+            if again or base is None: base = acct
+            fixed = bt.hold_cap_on(k.get("hold_cap"), k.get("hold_cap_from"), idx[sig]) and not again
+            w = bt._fixed_buys(tgt, before, held_list, k["hold_cap"], k["buy_size"] * base / acct, cmap or None, k["sector_cap"]) if fixed else tgt
+            w = {s: float(x) for s, x in w.items()}
+            new, gone = [s for s in book if s not in units], [s for s in units if s not in book]
+            new.sort(key=lambda s: r.index.get_loc(s) if s in r.index else 9999)
+            stuck, slots, out = {}, [], set(gone); plain = max([w[s] for s in new], default=0.0)
+            if way is not None and d >= since:
+                hit = [s for s in gone if limit(s, d) == "L"]; stuck = {s: i for s in hit}
+                for s in list(w):
+                    if s in before.index and ((w[s] < before[s] and limit(s, d) == "L") or (w[s] > before[s] and limit(s, d) == "H")): w[s] = float(before[s])
+                late = new[-len(hit):] if hit else []
+                slots = [dict(s=s, w=w[s], why="sale" if s in late else "limit", t=i) for s in new if s in late or limit(s, d) == "H"]
+                for b in slots: w.pop(b["s"])
+                over = sum(w.values()) + sum(before[s] for s in hit) - 1; cut = 0.0
+                if over > 1e-12:
+                    more = {s: w[s] - before.get(s, 0.0) for s in w if w[s] > before.get(s, 0.0)}; cut = min(1.0, over / sum(more.values()))
+                    for s, x in more.items(): w[s] -= x * cut
+                w |= {s: float(before[s]) for s in hit}
+                if hit or slots: say("evening", str(d.date()), dict(locked={s: round(100 * float(before[s]), 2) for s in hit}, waits=[(b["s"], b["why"]) for b in slots], bought=[(s, round(100 * w[s], 2)) for s in new if s in w], cash=round(100 * (1 - sum(w.values())), 2), purchases_cut=round(cut, 3)))
+            turn = sum(abs(w.get(s, 0.0) - before.get(s, 0.0)) for s in {*w, *before.index}) / 2; fee = turn * C
+            units = {s: x / P[s] for s, x in w.items() if x > 1e-12}; cash = 1 - sum(units[s] * P[s] for s in units); value = 1.0; acct *= 1 - fee
+            held_list = list(w) if way is not None else list(book)
+            assert len(units) <= N
+        return pd.Series(line), units, cash, stuck, slots
+
+def months(line): m = line.groupby(line.index.to_period("M")).last(); return m / m.shift().fillna(1.0) - 1
+
+if __name__ == "__main__":
+    o = pickle.load(open(S + "w390_work/out/live2.pkl", "rb")); res, logs = {}, {}
+    print("closed at a limit on 1 January among the shares of the books:", {s: NEW[s] for s in "SHREEJISPG SETL AEROPLANE RATNAVEER GCSL TFCILTD BAFNAPH".split() if s in NEW})
+    for key, v in o.items():
+        x = Live(key, v); led = pd.Series({pd.Period(m, "M"): q["strategy"] for m, q in json.load(open(S + f"w390/data/{LED[key]}.json"))["months"].items()})
+        log = []; off = x.sim(None, log)[0]; d = pd.DataFrame({"record": led, "off": months(off)}); lg = {}
+        for since, mark in ((T("2000-01-01"), ""), (T("2026-12-31"), ", January's book only")):
+            if mark and key == "combined": continue
+            for nm, way in (("R1", (True, 1)), ("R2", (False, 1)), ("R1 day", (True, 0)), ("R2 day", (False, 0))):
+                nm += mark; lg[nm] = []; line, units, cash, stuck, slots = x.sim(way, lg[nm], since)
+                if mark: print(key, nm, "1 January, %: rule off", round(100 * (off.iloc[-1] / off.iloc[-2] - 1), 3), "with it", round(100 * (line.iloc[-1] / line.iloc[-2] - 1), 3))
+                else: d[nm] = months(line)
+                lg[nm].append((key, "after the last day", "still to sell", list(stuck), "still waiting", [(b["s"], b["why"]) for b in slots], "shares", len(units)))
+        print("\n==", NAME[key], "| largest gap of a month with the rule off to the recorded one, October aside:", float((d["off"] - d["record"]).drop(pd.Period("2026-10", "M"), errors="ignore").abs().max()))
+        print((100 * d).round(3).to_string()); print("rule off:", [q[1:] for q in log if "not the record's" in str(q)] or "every book chosen is the record's own")
+        y = (1 + d.drop(pd.Period("2027-01", "M"), errors="ignore").drop(columns="record")).prod() - 1; print("from the start to December", (100 * y).round(2).to_dict())
+        for nm in lg: print("--", nm); [print("   ", q[1:]) for q in lg[nm] if q[1] != "book" or "not the" in str(q)]
+        res[key], logs[key] = d, lg
+    pickle.dump((res, logs), open(S + "w390_work/out/live1.pkl", "wb"))

@@ -1,0 +1,30 @@
+"""The long count of the user's rule of 1 January 2027, one buy for one finished sale: rule off, the Backtest's present waiting rule (S349), and the two readings."""
+import sys, os
+S = os.environ["S390_DIR"] + "/"
+sys.path.insert(0, S + "w390_work/site"); os.environ["BACKTEST_PAGE_FILES"] = S + "bt_work/files"
+from dataclasses import replace
+from src.engine.owntest import files, settings, account as ac, account1 as a1
+from src.engine.metrics import max_drawdown
+import numpy as np, pandas as pd
+W = a1.Way
+WAYS = {"off": None, "S349": None, "R1": W(), "R2": W(False), "R1, the day's own close": W(True, 0), "R2, the day's own close": W(False, 0), "R1, sales only": W(shut=False)}
+def fig(a):
+    y = lambda l: 100 * ((l.iloc[-1] / l.iloc[0]) ** (365.25 / (l.index[-1] - l.index[0]).days) - 1)      # noqa: E731
+    return dict(a_year=y(a.line), fall=100 * max_drawdown(a.line), taxed=y(a.taxed), trades=len(a.trades))
+rows, notes, nights = [], [], []
+for key, text in (("nifty_500", "1"), ("nifty_total_market", "1~list_n750~shares_20~place_90")):
+    p = files.panel(key)
+    for back in range(10):
+        for lock in ("close", "day") if back == 0 or key != "nifty_500" else ("close",):
+            r = replace(settings.read(text).rules, day_back=back, locked=lock)
+            for name, w in WAYS.items():
+                if lock == "day" and "own close" in name: continue
+                a, x = (ac.run(p, replace(r, locked="") if name == "off" else r), None) if w is None else a1.run1(p, r, w, books=True)
+                rows.append(dict(list=key, back=back, lock=lock, way=name, **fig(a)))
+                if x is not None:
+                    assert max(len(q[1]) for q in a.books) <= 20 and min(q[2] for q in a.books) > -1e-9
+                    tag = dict(list=key, back=back, lock=lock, way=name)
+                    notes += [{**tag, **n, "fill": p.dates[n["fill"]].date(), "done": n["done"] and p.dates[n["done"]].date(), "plan": p.cols[n["plan"]], "share": None if n["share"] is None else p.cols[n["share"]]} for n in x.notes]
+                    nights += [{**tag, **n, "fill": p.dates[n["fill"]].date()} for n in x.nights]
+        print(key, back, flush=True)
+        for nm, q in (("rows", rows), ("notes", notes), ("nights", nights)): pd.DataFrame(q).to_csv(S + f"w390_work/out/one_{nm}.csv", index=False)

@@ -1,0 +1,41 @@
+"""The live record's own run for the five records (750, Nifty 1000, Ultra Nano, Combined, the Recommendation), as the pages and the freeze make it, on
+the published store of 31 December; and the closes of 1 January beside them. Read only."""
+import sys, pickle, os
+S = os.environ["S390_DIR"] + "/"
+sys.path.insert(0, S + "w390")
+import pandas as pd
+from src.engine import systems, model_record as mr, freeze_bundle, track_record as tr
+from src.engine.backtester import run_backtest
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED
+from src.loaders import extra_universe_loader as xl, former_members
+from src.loaders.indices_loader import fetch_indices_data
+from src.loaders.price_loader import fetch_benchmark_history
+def closes(f):
+    x = pd.read_parquet(S + f).xs("Close", axis=1, level=-1).sort_index(); x.index = pd.DatetimeIndex(x.index).normalize(); return x[~x.index.duplicated(keep="last")]
+store, newer = closes("rel/screener_prices.parquet"), closes("rel0101/screener_prices.parquet")
+print("stores to", store.index.max(), newer.index.max())
+core = fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"].unique().tolist(); bench = fetch_benchmark_history(period="5y")
+k = store.columns.intersection(newer.columns); a, b = store[k].iloc[-3:], newer[k].reindex(store.index[-3:]); print("closes of the last three days that the newer store has changed", (((a / b - 1).abs() > 1e-6).any()).sum(), [c for c in k if ((a[c] / b[c] - 1).abs() > 1e-6).any()][:20])
+out = {}
+for key in ("750", "1000", "nano", "combined", "shadow"):
+    sysk = {"750": SYSTEM_750, "1000": SYSTEM_1000, "nano": SYSTEM_NANO, "combined": SYSTEM_COMBINED, "shadow": SYSTEM_750}[key]
+    if sysk == SYSTEM_750: syms = core
+    elif sysk == SYSTEM_1000: syms = core + [s for s in xl.nifty_1000_members()["Symbol"] if s not in set(core)]
+    elif sysk == SYSTEM_COMBINED: syms = core + [s for s in xl.members()["Symbol"] if s not in set(core)]
+    else: syms = list(xl.members()["Symbol"])
+    px = store[[s for s in dict.fromkeys(syms) if s in store.columns]].astype(float)
+    mem = systems.membership_for(sysk); frame, why = mr.record_frame(px, sysk); frame = former_members.with_former_members(frame, mem)
+    cfg = tr.RECORD_CONFIG if key != "shadow" else tr.SHADOWS["recommendation"].config
+    sect = mr.record_cap(frame.columns, sysk, cfg); books = freeze_bundle.load_books()
+    if key != "shadow": run = mr.record_run_uncached(px, bench, sysk)
+    else:
+        start = tr.SHADOWS["recommendation"].inception
+        p2, b2 = mr._align_benchmark_to_price_as_of(frame, bench)
+        pins = freeze_bundle.pins(books.get("shadow"), (mem or {}).get("aliases")) or None
+        run = run_backtest("s390_shadow", p2, **tr.run_backtest_kwargs(cfg), sector_map=sect[0], sector_before=sect[1], _benchmark_close=b2, backtest_months=tr.months_to_cover(pd.Timestamp(p2.index[-1]), start),
+                           _membership=mem, stateful_history=True, history_start=start.start_time, _actions=[], pinned_books=pins)
+        run = mr.with_live_month(run)
+    out[key] = dict(run=dict(run), frame=frame, member=mem, sectors=sect, cfg=dict(cfg), day1=newer.iloc[-1].reindex(frame.columns).astype(float), stats={q: run["stats"].get(q) for q in ("pins_applied", "pins_changed", "pins_unmet")})
+    print(key, frame.shape, out[key]["stats"], sorted(pd.to_datetime(run["tradebook"]["Period Start"]).dt.date.unique())[-3:])
+    print(tr.calendar_month_returns(run["equity_curve"]).tail(4).to_dict())
+pickle.dump(out, open(S + "w390_work/out/live2.pkl", "wb"))
