@@ -203,7 +203,7 @@ def test_a_high_since_our_prices_begin_lately_is_called_that():
     """Automobile Corporation of Goa: 27% below its highest close, of prices from November 2025 on; in August 2024 it stood twice as high."""
     far = {"price__top": [3000.0, "2026-07-15"], "price__hi": [3000.0, "2026-07-15"], "price__first": "2026-07-01", "whole_life": False}
     w, _ = said(price__ever="2025-11", **far)
-    assert w["l1"].endswith("It stands 26% below its highest close since November 2025.") and w["h1a"] == "26% below its highest close since November 2025."
+    assert w["l1"].endswith("Sai Life stands 26% below its highest close since November 2025.") and w["h1a"] == "26% below its highest close since November 2025."
     assert said(price__ever="2008-01", **far)[0]["l1"].endswith("below its highest close.")
 
 
@@ -270,13 +270,13 @@ def test_the_count_of_a_listing_has_its_own_day():
 
 
 def test_a_share_with_fewer_than_twenty_sessions_is_not_told_of_twenty():
-    """Gujarat Victory, with 14 closes: "The middle of the last 20 sessions."."""
-    assert said(price__sessions=14, new=True, d__use=[10.0, None])[0]["s12"].startswith("The middle of its 14 sessions so far.")
-    assert said(d__use=[10.0, None])[0]["s12"].startswith("The middle of the last 20 sessions.")
+    """Gujarat Victory, with 14 closes: "The middle of the last 20 trading days."."""
+    assert said(price__sessions=14, new=True, d__use=[10.0, None])[0]["s12"].startswith("The middle of its 14 trading days so far.")
+    assert said(d__use=[10.0, None])[0]["s12"].startswith("The middle of the last 20 trading days.")
     px = [[i, 100.0, None, None, None, 5.0] for i in range(14)]
     figures = share([quarter(e, 2.0) for e in ENDS], px=px, d0="2026-12-10", tr=[["2026-12", 5.0]])
     figures["W"]["AAA"]["fresh"] = True
-    assert "the last bar is its 14 sessions to" in page(figures, "traded();return PIC['c-tr'].how")
+    assert "the last bar is its 14 trading days to" in page(figures, "traded();return PIC['c-tr'].how")
 
 
 # ── pictures and sentences made on the page (B30, A010, B98) ──────────────────────────────────────
@@ -302,3 +302,75 @@ def test_a_young_share_has_the_marks_and_the_line_of_the_ninetieth_place():
     got = page(share([quarter(e, 2.0) for e in ENDS], week=week), "place();return seen('c-place',1200)")
     words = {t["t"]: t["y"] for t in got["texts"] if t.get("class") != "bg"}
     assert {"1st", "10th", "20th", "50th", "90th", "keeps down to here"} <= set(words) and words["50th"] < next(t["y"] for t in got["texts"] if t["t"] == "84th") < words["90th"] + 1
+
+
+# ── short names (B91, A005) ───────────────────────────────────────────────────────────────────────
+
+def test_a_short_name_is_never_another_company_nor_a_word_of_every_sentence(monkeypatch):
+    """Share India Securities was "Share closed at 154", Hotel Polo Towers "Hotel", and Manaksia Steels "Manaksia", which is another listed company."""
+    from src.newlook.lib import names
+    monkeypatch.setattr(names, "listed", lambda: {"ZED": "Zedra", "ZEDCOAT": "Zedra Coated Metals", "OLD": "Quorn Mills"})
+    short = names.shorts({"SHAREINDIA": "Share India Securities", "HOTELPOLO": "Hotel Polo Towers", "MANAKSTEEL": "Manaksia Steels", "J&KBANK": "Jammu & Kashmir Bank", "M&M": "Mahindra & Mahindra", "TIMETECHNO": "Time Technoplast",
+                          "ZEDSTEEL": "Zedra Steels", "INSECTICID": "Insecticides (India)", "GLENMARK": "Glenmark Pharmaceuticals", "QUORN": "Quorn Mills"})
+    assert short == {"SHAREINDIA": "Share India", "HOTELPOLO": "Hotel Polo", "MANAKSTEEL": "Manaksia Steels", "J&KBANK": "Jammu & Kashmir", "M&M": "M&M", "TIMETECHNO": "Time Technoplast", "ZEDSTEEL": "Zedra Steels",
+                     "INSECTICID": "Insecticides", "GLENMARK": "Glenmark", "QUORN": "Quorn"}           # two words longer than a picture has room for: the one stands alone
+
+
+# ── weight 2 and 3 ────────────────────────────────────────────────────────────────────────────────
+
+def test_a_little_money_is_said_in_lakh():
+    """A share with four lakh rupees traded on a usual day: "\u20b90.0 Cr is traded"."""
+    assert stock_words.crore(.04) == "\u20b94\u00a0lakh" and stock_words.crore(.004) == "\u20b91\u00a0lakh" and "lakh" not in stock_words.crore(.1)
+    assert "\u20b94\u00a0lakh" in said(d__use=[.04, .05])[0]["h12"] and "0.0" not in said(d__use=[.04, .05])[0]["h12"]
+    got = page(share([quarter(e, 2.0) for e in ENDS], tr=[["2026-11", .05], ["2026-12", .04]]), "traded();return PIC['c-tr'].tip(1).r[0][1]")
+    assert got == "\u20b94\u00a0lakh"
+
+
+def test_the_first_screen_says_that_it_is_no_advice():
+    assert said()[0]["intro"].endswith("No advice: shares can lose you money.")
+
+
+def test_a_rise_in_a_year_does_not_hide_a_deep_fall_from_the_high():
+    """Ratnaveer: "Up 35% in a year" in large letters, and 60% below its high in small ones."""
+    w = said(price__close=900.0, d__per=[[12, "2025-12-30", 28.6, -.6]])[0]
+    assert w["k1"] == "Up 29% in a year, 60% below its high" and "below its high" not in w["l1"]
+    near = said(price__close=2000.0)[0]
+    assert "below" not in near["k1"] and "Sai Life stands 11% below its high" in near["l1"] and "It stands" not in near["l1"]           # "it" was the index named just before
+
+
+def test_a_year_that_begins_earlier_than_the_markets_is_told_with_its_day():
+    """Reliance Infrastructure had no price on 31 December 2025: the market of its year is another one than on the Dashboard."""
+    k = {"price__last": "2026-12-31", "d__per": [[12, "2025-12-29", 145.0, -.6]]}
+    assert said(missed=True, **k)[0]["l1"].startswith("Since 29 December 2025, its nearest price of a year ago, the Nifty Total Market fell 0.6%.")
+    assert said(**k)[0]["l1"].startswith("The Nifty Total Market fell")
+
+
+def test_a_list_it_never_kept_to_is_told_as_all_its_weeks():
+    week = [[f"2026-12-{d:02d}", p, 200, "both conditions failed"] for d, p in ((4, None), (11, 120), (18, None))]
+    assert "In all 3 weeks it stood below 90th place or did not pass." in said(d__week=week)[0]["s5"]
+    assert "In 2 of 3 weeks it stood below 90th place" in said()[0]["s5"]
+
+
+def test_the_groups_accounts_are_named_where_ours_are_of_the_company_alone():
+    """Vedanta Power: the accounts of the group are filed, and the page counts the company alone without a word of it."""
+    filed = pd.DataFrame({"symbol": ["AAA", "AAA", "BBB"], "quarter_end": [T("2026-09-30"), T("2026-06-30"), T("2026-09-30")], "group": [True, False, False]})
+    assert stock.group_filed(NS(filed=filed), {"AAA"}, T("2026-09-30")) and not stock.group_filed(NS(filed=filed), {"AAA"}, T("2026-06-30"))
+    assert not stock.group_filed(NS(filed=filed), {"BBB"}, T("2026-09-30")) and not stock.group_filed(NS(filed=None), {"AAA"}, T("2026-09-30"))
+    assert "accounts of that quarter are filed too" in said(d__group=False, group_too=True)[0]["agwhat"] and "filed too" not in said(d__group=False)[0]["agwhat"]
+
+
+def test_a_share_on_no_list_is_told_at_the_exchanges_close_of_the_day():
+    """Himatsingka Seide was told at 31 December's close while the exchange had printed the one of 1 January; not across a split."""
+    days = pd.DatetimeIndex(["2026-12-30", "2026-12-31", "2027-01-01"])
+    def ground(kind: str | None, on: str = "2027-01-01") -> NS:
+        changed = pd.DataFrame({"code": ["AAA"] if kind else [], "kind": [kind] if kind else [], "date": [on] if kind else []})
+        return NS(px=pd.DataFrame(), all=NS(day=days[-1], changed=changed, printed=pd.DataFrame({"AAA": [57.0, 58.0, 58.6]}, index=days)))
+    old = pd.Series([57.1, 58.1], index=days[:2])
+    assert list(stock.carried_on(ground(None), "AAA", old)) == [57.1, 58.1, 58.6] and list(stock.carried_on(ground("dividend"), "AAA", old)) == [57.1, 58.1, 58.6]
+    assert stock.carried_on(ground("split"), "AAA", old) is old and len(stock.carried_on(ground("split", "2026-12-01"), "AAA", old)) == 3 and stock.carried_on(ground(None), "BBB", old) is old
+
+
+def test_an_opening_without_a_share_says_why_this_one_stands_there():
+    f = share([quarter(e, 2.0) for e in ENDS])
+    ask = "const w=Wd();" + next(t.strip() for t in (Path(stock.__file__).parents[3] / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8").split("\n") if "No share was named" in t) + ";return w.intro"
+    assert page(f, "const U=new URLSearchParams('');" + ask).startswith("No share was named, so here stands the one in first place today.") and "No share" not in page(f, "const U=new URLSearchParams('stock=AAA');" + ask + "??''")

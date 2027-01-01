@@ -143,7 +143,7 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
     ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average"]}, "For Sai Life the average is <b>\u20b91,899</b>"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average", "high"]}, "fails both"),
-    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has 101: the first check it can pass is at the end of February"),
+    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 trading days. This share has 101: the first check it can pass is at the end of February"),
     ({"on": False, "lists": []}, "<b>does not hold it, and cannot buy it:</b>"),
 ])
 def test_the_rule_line_in_each_state(k, has):
@@ -161,7 +161,7 @@ def test_the_rule_line_in_each_state(k, has):
     ({}, "h1a", "0.9% below its highest close."),
     ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
     ({"price__ever": "day"}, "h1a", "0.9% below its one-year high."),
-    ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. It stands 0.9% below its one-year high."),
+    ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. Sai Life stands 0.9% below its one-year high."),
     ({"price__ever": "day"}, "s1", "Its one-year high, \u20b92,250.60, was on 24 December 2026. Its highest close ever is not certain, as our records do not agree on it."),
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "h1a", "At its one-year high."),
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "s1", "Its highest close ever is not certain, as our records do not agree on it."),
@@ -326,7 +326,7 @@ def test_the_notes_stand_by_their_day_and_only_the_last_six(ground, monkeypatch)
 def test_a_check_that_failed_opens_its_fold_and_six_months_is_a_choice():
     """Rows 37 and 48 of the approved table: the shortest view is back, and a day without a price is not left behind a closed fold."""
     whole, holes = said(missing=0)[0], said(missing=2)[0]
-    assert not whole["amiss"] and holes["amiss"] and "2 sessions without a price" in holes["checks"]
+    assert not whole["amiss"] and holes["amiss"] and "2 trading days without a price" in holes["checks"]
     page = (ROOT / "static/newlook/pages/stock/page.html").read_text(encoding="utf-8")
     assert [v for v in ("183", "365", "1096", "1826", "all") if f'name="span" value="{v}"' in page] == ["183", "365", "1096", "1826", "all"]
     assert "$('#ages').open=!!w.amiss" in (ROOT / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8")

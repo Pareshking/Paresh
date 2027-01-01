@@ -78,6 +78,9 @@ def fine(v: float) -> str:
 
 
 def crore(v: float) -> str:
+    """Under ten lakh rupees it is said in lakh, as on the Dashboard: "0.0 Cr" would say nothing at all."""
+    if 0 < v < .1:
+        return f"{RS}{max(1, round(v * 100))}\u00a0lakh"
     return rup(v, 1 if v < 10 else 0) + CR
 
 
@@ -131,7 +134,7 @@ def days(a: list[str]) -> str:
 
 
 def kind_of_day(larger: int) -> str:
-    return "a calm day" if larger < 20 else "an ordinary day" if larger < 80 else "a large move" if larger < 97 else "a very large move"
+    return "a calm day" if larger < 20 else "nothing unusual" if larger < 80 else "a large move" if larger < 97 else "a very large move"
 
 
 def middle_of(sector: str | None, what: str) -> str:
@@ -153,6 +156,7 @@ def words(f: SimpleNamespace) -> tuple[dict, dict | None]:
                "sec1": f.sector.lower() if f.sector else None, "codes": f.codes, "notes": f.notes, "lasts": "", "back": "", "backhead": "", "divi": "", "small": "", "bank": None, "lend": "", "s3": "",
                "s8b": "", "h8b": "", "roc": "", "rochead": "", "rdhead": "", "cashhead": "", "lendhead": "", "t1": "", "band": "", "h2": "", "s2": "", "h6": "", "s6": ""}
     _price(w, f, n)
+    w["intro"] = f"{w['intro']} No advice: shares can lose you money.".strip()
     rules = _rule(w, f, n)
     _place(w, f)
     _earns(w, f)
@@ -222,8 +226,15 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
-        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ((f"It never closed higher{' in a year' if doubt else since_}.") if high else f"It stands {below} below its {name}{late}.")
+        deep = y[2] > 0 and dn >= 30                            # both halves of it in the large letters: the fall alone would stand in small ones (Ratnaveer, Cupid)
+        if deep:
+            w["k1"] += f", {below} below its {'one-year high' if doubt else 'high'}"
+        # "it" would be the index named just before; and the year of a share that missed its days begins earlier than the one every other page tells
+        whose, then = n if y[3] is not None else "It", pd.Timestamp(y[1])
+        early = len(f.d["per"]) > 0 and (pd.Timestamp(p["last"]) - pd.DateOffset(years=1) - then).days > 1 and getattr(f, "missed", False)
+        w["l1"] = (f"{f'Since {day(then, True)}, its nearest price of a year ago, the' if early else 'The'} Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ("" if deep else (f"{whose} never closed higher{' in a year' if doubt else since_}.") if high else f"{whose} stands {below} below its {name}{late}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
+        w["l1"] = w["l1"].strip()
         w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}{late}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
@@ -240,7 +251,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["k1"] = ("Level" if abs(ls) < .5 else ("Up " if ls > 0 else "Down ") + pc(ls)) + (" " + since if f.whole_life else f" since {month(p['from'])}")
         w["l1"] = f"On {day(p['from'], True)}, at {price(f.d['c0'])}." + (f" The market: {fine(f.d['mk'])} in the same time." if f.d["mk"] is not None else "")
         w["h1a"] = w["k1"] + (f" in {month(p['from'])}." if f.whole_life else ".")
-        w["s1"] = (f"At its {name}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 sessions; it has {p['sessions']}." if p["sessions"] < 160 else "")
+        w["s1"] = (f"At its {name}." if high else whole + f"on {day(top[1])}{begin if ever else ''}.") + unsure + (f" The 200-day average begins after 160 trading days; it has {p['sessions']}." if p["sessions"] < 160 else "")
         m = f.d["per"][-1] if f.d["per"] else None
         w["h3"] = "" if m is None or m[2] is None else f"In {'a month' if m[0] == 1 else number(m[0]) + ' months'} it {moved(m[2])}" + (f", {beside(m[2], m[3], 'the market')}." if m[3] is not None else ".")
         w["s3"] = "The longer periods begin once it has traded so long." if m is not None and f.whole_life else ""
@@ -370,7 +381,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}. The rule{' for the Nifty Total Market' if one['k'] == 'tm' else LIST[one['k']].format(n=one['of'])} does not hold it" + \
             (f" and buys it at the close of {day(f.fill)}." if at_check == "buy" else ".")
     elif too_new:
-        w["rule"] = sold + _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
+        w["rule"] = sold + _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 trading days. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
     else:
         fails = f.fails
         l5, l20 = f"<b>{line(r['e50'])}</b>" if r["e50"] else "not known yet", f"<b>{line(r['high'])}</b>" if r["high"] else "not known yet"
@@ -399,8 +410,8 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     elif f.left:
         sell = [[f"No longer {LEFT[f.left[0]['k']]}", "\u2013", _goes(f.left[0], f)]]
     dh = (1 - c / (r["high"] / .8)) * 100 if r["high"] else None
-    buy = [["Above its 50-day average", line(r["e50"]) if r["e50"] else "\u2013", "it has too few sessions" if not r["e50"] else ("passes, " if "average" not in f.fails else "fails, ") + away(r["e50"])],
-           ["Within 20% of its one-year high", "\u2013", f"needs 126 sessions, it has {p['sessions']}"] if dh is None or too_new else
+    buy = [["Above its 50-day average", line(r["e50"]) if r["e50"] else "\u2013", "it has too few trading days" if not r["e50"] else ("passes, " if "average" not in f.fails else "fails, ") + away(r["e50"])],
+           ["Within 20% of its one-year high", "\u2013", f"needs 126 trading days, it has {p['sessions']}"] if dh is None or too_new else
            ["Within 20% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
         w["nobook"] = "It was sold at this close, so none of the three selling rules looks at it any more." if f.sold else "It is not held, so none of the three selling rules looks at it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling rules are not shown."
@@ -411,17 +422,17 @@ def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, s
     """(the line of the closed fold, the sentence in it) of "What did the price do after each result?". `rd`: figures/stock.told_of; `hours`: the
     file with the hours is here."""
     if not hours:
-        return f"{NOT_YET}.", "It needs the hour each result became known. The file with those hours is not here, so we cannot say which session answered it."
+        return f"{NOT_YET}.", "It needs the hour each result became known. The file with those hours is not here, so we cannot say which trading day answered it."
     if not rd:
-        return "We do not have it.", "We found no announcement of its results with an hour, or no price for the session after it."
+        return "We do not have it.", "We found no announcement of its results with an hour, or no price for the trading day after it."
     n, moves = len(rd), sorted(abs(r[3]) for r in rd)
     up = sum(r[3] > 0 for r in rd)
     if n < 3:
-        return f"{cap(number(n))} result{'s' if n != 1 else ''} so far.", f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {cap(number(n))} say{'s' if n == 1 else ''} nothing of a habit."
+        return f"{cap(number(n))} result{'s' if n != 1 else ''} so far.", f"Each bar is the trading day that could answer a result: the same day when it came before 15:30, else the next one. {cap(number(n))} say{'s' if n == 1 else ''} nothing of a habit."
     middle = moves[n // 2] if n % 2 else (moves[n // 2 - 1] + moves[n // 2]) / 2
     rose = "Each time the price rose." if up == n else "The price never rose." if not up else f"The price rose {number(up)} time{'s' if up != 1 else ''} in {number(n)}."
     return (f"The middle move is {pc(middle, 1)}" + (f", on an ordinary day {pc(ordinary, 1)}." if ordinary else "."),
-            f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
+            f"Each bar is the trading day that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
 
 
 def _next_result(told, due, today, asked=None) -> str:
@@ -503,19 +514,19 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         return
     one, sec, k = f.lists[0], f.d["sec"], f.lists[0]["k"]
     in_sec = f"{nth(sec[2])} of {sec[1]} in {f.sector.lower()}, where {'none passes' if not sec[3] else '1 passes' if sec[3] == 1 else str(sec[3]) + ' pass'}" if f.sector else "we do not have its sector"
-    by_all = f"{nth(one['place'])} {OF[k].format(n=one['of'])}"
+    by_all = f"{nth(one['place'])} {OF[k].format(n=format(one['of'], ','))}"
     week = f.d["week"]
     if one["among"]:
         out = sum(1 for r in week if r[1] is None or r[1] > one["buffer"])
         w["h5"] = f"{nth(one['among'])} of those that pass both filters and the held ones the rule keeps." if f.fails or one["among"] > one["pass"] else \
             f"{nth(one['among'])} of the {one['pass']} that pass both filters." if one["pass"] > 1 else "The only one that passes both filters."
-        w["s5"] = cap(in_sec) + "." + (f" In {out} of {len(week)} weeks it stood outside {one['buffer']} or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand outside {one['buffer']}." if len(week) > 1 else "")
+        w["s5"] = cap(in_sec) + "." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood below {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand below {nth(one['buffer'])} place." if len(week) > 1 else "")
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return
     if f.price["sessions"] < 126:
         w["h5"] = "It has a place, but cannot pass yet." if one["place"] else "It has no place yet."
-        w["s5"] = (f"{by_all} by the score of the {number(len(f.d['per']))} period{'s' if len(f.d['per']) != 1 else ''} it has; {in_sec}. " if one["place"] else "") + f"To pass, a share needs a one-year high of at least 126 sessions; it has {f.price['sessions']}."
+        w["s5"] = (f"{by_all} by the score of the {number(len(f.d['per']))} period{'s' if len(f.d['per']) != 1 else ''} it has; {in_sec}. " if one["place"] else "") + f"To pass, a share needs a one-year high of at least 126 trading days; it has {f.price['sessions']}."
         return
     last = next((r for r in reversed(week) if r[1] is not None), None)
     ago = None if last is None else round((pd.Timestamp(f.day) - pd.Timestamp(last[0])).days / 7)
@@ -582,7 +593,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         if w["lender"]:
             w["l2"], w["s6"] = w["l2"] + " " + w.pop("l2x"), w["s6"] + " " + w.pop("s6x")
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
-    w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared." + line_by_line(q, w["lender"])
+    w["agwhat"] = ("The whole group." if d["group"] else "The company alone." + (" The whole group\u2019s accounts of that quarter are filed too; we do not count them here." if getattr(f, "group_too", False) else "")) + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared." + line_by_line(q, w["lender"])
     w["rdhead"], w["rdnot"] = after_results(d["rd"], d["ordinary"][0] if d["ordinary"] else None, f.hours)
     w["q8"] = f.earn.get("q8") if f.earn else None
     if not w["lender"]:
@@ -763,7 +774,7 @@ def _came(w: dict, f: SimpleNamespace, m: dict) -> None:       # noqa: C901, PLR
         w["h9"] = f"{first}. {cap(bought)}."
         rest, need = came - spent, (spent + (m["interest"] if costly else 0)) / came if not used else None
         also = " and its interest" if costly else ""
-        w["k4"] = "More goes out than in" if used or spent >= 2 * came else "It spent more than came in" if spent > 1.02 * came else "Too little came in for its interest" if costly and need > 1.02 else \
+        w["k4"] = "Its business used money up" if used and came <= -.5 and spent <= -.5 else "More goes out than in" if used or spent >= 2 * came else "It spent more than came in" if spent > 1.02 * came else "Too little came in for its interest" if costly and need > 1.02 else \
             f"It needs all of it for itself{also}" if need > .95 else "It needs nothing for itself" if spent < .5 and not costly else "It needs very little for itself" if need < .075 else f"It needs {part_of(need)} for itself{also}"
         say = []
         if not used and 1.02 * came < spent < 2 * came:
@@ -984,11 +995,11 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
 
 
 def _no_usual_day(f: SimpleNamespace) -> str:
-    """Why nothing is said of a usual day: that is the middle of the last 20 sessions, and needs ten in which it was traded (lib/shares.usual_day)."""
+    """Why nothing is said of a usual day: that is the middle of the last 20 trading days, and needs ten in which it was traded (lib/shares.usual_day)."""
     if f.traded is None:
         return "What is traded on a day: we do not have it." if f.lists or f.young or f.unread else "What is traded on a day: we have it for the shares of our three lists."
-    n = "no session" if not f.traded else f"{number(f.traded)} session{'s' if f.traded != 1 else ''}"
-    return f"What is traded on a usual day needs ten sessions with a trade; it has had {n}{'' if f.young else ' in the last twenty'}."
+    n = "no trading day" if not f.traded else f"{number(f.traded)} trading day{'s' if f.traded != 1 else ''}"
+    return f"What is traded on a usual day needs ten trading days with a trade; it has had {n}{'' if f.young else ' in the last twenty'}."
 
 
 def _at_limit(x: dict, side: str) -> str:
@@ -1017,8 +1028,8 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
         # a share at its lowest allowed price may find no buyer, whatever a usual day brings: of such a one, and while nobody knows it, nothing is promised
         head = "Hardly: " if use < 1 else "Only slowly: " if use < 5 else "Not on every day: " if low else "" if unknown else "It can be sold: "
         fresh = f.new and before is not None and before > 2 * use
-        w["h12"] = head + use_ + (f", a year ago {inr(before, 0 if before >= 10 else 1)}." if before is not None and not f.new else f", in its first month {inr(before, 0 if before >= 10 else 1)}." if fresh else ".")
-        w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else f"The middle of its {n} sessions so far." if (n := (getattr(f, "price", None) or {}).get("sessions", 20)) < 20 else "The middle of the last 20 sessions."
+        w["h12"] = head + use_ + (f", a year ago {crore(before) if min(use, before) < .1 else inr(before, 0 if before >= 10 else 1)}." if before is not None and not f.new else f", in its first month {inr(before, 0 if before >= 10 else 1)}." if fresh else ".")
+        w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else f"The middle of its {n} trading days so far." if (n := (getattr(f, "price", None) or {}).get("sessions", 20)) < 20 else "The middle of the last 20 trading days."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
         if unknown:
@@ -1043,6 +1054,6 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
         return
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
-    w["checks"] = (f"{p['sessions']} sessions" if since else "A close on every session of twelve months" if not miss else "Twelve months") + (f"; {miss} session{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
+    w["checks"] = (f"{p['sessions']} trading days" if since else "A close on every trading day of twelve months" if not miss else "Twelve months") + (f"; {miss} trading day{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
         (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
         (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

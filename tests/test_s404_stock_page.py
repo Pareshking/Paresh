@@ -178,7 +178,7 @@ def test_from_when_a_result_counts_is_what_the_line_does():
     f = lambda q: share(q, times=times) | {"PAID": {"AAA": {}}, "MIDDLE": {}}  # noqa: E731
     line = lambda q: page(f(q), "times();return PIC['c-times'].how")  # noqa: E731
     told = [quarter(e, 2.5, a="2026-11-01") for e in ENDS]
-    assert line(told).endswith(" A result counts from the first session after it became known.")
+    assert line(told).endswith(" A result counts from the first trading day after it became known.")
     assert line([*told[:-1], told[-1] | {"a": None}]).endswith("became known; where we do not have that day, from the last day allowed for it.")
     assert "we do not have the day each was filed" not in PAGE
 
