@@ -448,3 +448,18 @@ def test_the_index_s_own_change_stands_where_its_companies_are_not_known():
     index, px = pd.Series([100.0, 110.0], index=[DAYS[0], DAY]), pd.DataFrame({"AAA": 1.0}, index=DAYS)
     got = dashboard.three_ways(px, set(), index, DAYS[0], DAY)
     assert got["index_pct"] == 10 and got["middle_share_pct"] is None and got["beat_the_index"] is None
+
+
+def test_portfolio_does_not_draw_an_index_on_after_its_last_close():
+    """The index ended on 7 December: "Thu 31 Dec 2026, live: +2.7% the list, +9.2% Nifty Total Market"; it was +6.5%."""
+    piece = "const " + cut("portfolio", "carried=(L,", ";\n/* =") + ";const out=carried(L)"
+    rows = [["a", 100, None, 100], ["b", 101, 103, None], ["c", 102, None, 105], ["d", 103, 109, None], ["e", 104, None, None]]
+    assert said(piece, [{"L": rows}])[0] == [["a", 100, 100, 100], ["b", 101, 103, 100], ["c", 102, 103, 105], ["d", 103, 109, None], ["e", 104, None, None]]
+
+
+def test_portfolio_names_the_live_days_it_can_compare():
+    piece = "const num=v=>v;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
+    asked = [{"F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
+    assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
+    fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
+    assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
