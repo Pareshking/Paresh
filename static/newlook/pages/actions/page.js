@@ -70,7 +70,7 @@ const intro=()=>{const k=PLAN.ins.length,n=PLAN.out.length,c=PLAN.come.length,re
 /* a list of which half the shares or more are hardly traded says so before it names them */
 const thinLine=()=>L.thin?`<p class="intro"><b>These shares trade little:</b> ${L.thin[0]===L.thin[1]?`each of the ${L.thin[1]}`:`${L.thin[0]} of the ${L.thin[1]}`} less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.</p>`:'';
 /* the sum from which whole shares make equal parts, from the closes of the day */
-const up1=v=>{const l=v/1e5;return l>=100?'₹'+Math.ceil(l/10)/10+' Cr':'₹'+(l<10?Math.ceil(l*10)/10:Math.ceil(l))+' lakh'},wholeLine=()=>L.whole?`In whole shares 20 equal parts take ${up1(L.whole.all)} or more: one share of ${fn(L.whole.s)} costs ${rs(L.whole.p)}, and with less it cannot be held. From about ${up1(L.whole.even)} every part comes within a tenth of its size. Counted at the closes of ${longDay(NOW)}.`:'';
+const up1=v=>{const l=v/1e5;return l>=100?'₹'+Math.ceil(l/10)/10+' Cr':'₹'+(l<10?Math.ceil(l*10)/10:Math.ceil(l))+' lakh'},wholeLine=()=>L.whole?`In whole shares 20 equal parts take ${up1(L.whole.all)} or more: one share of ${fn(L.whole.s)} costs ${rs(L.whole.p)}, and with less it cannot be held. From about ${up1(L.whole.even)} no part falls more than a tenth short of its equal share. Counted at the closes of ${longDay(NOW)}.`:'';
 const roomShown=()=>!CHECK;
 /* the day's closes have not come: said before anything that speaks of tonight */
 const OVER=overdue(NOW,F.calendar.dates,SHUT,FIGURES._busy),lateBox=()=>OVER?`<div class="box">${ico('care')}<div><p>${OVER}</p></div></div>`:'';
