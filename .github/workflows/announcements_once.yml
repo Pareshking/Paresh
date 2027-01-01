@@ -2,7 +2,7 @@ name: NSE announcements since 2006, once to R2 (S397)
 
 # The hour at which a result became known. One read of the exchange's list of announcements, five days at a time, two seconds apart, one request at a
 # time (about 1,530 requests, 100 minutes), the end at the first refusal that lasts. No commit, no price, no live site: the file goes to R2
-# (events/nse_announcements), private. User, 1 Jan 2027: what needs GitHub may run there, and "save in R2 if possible so reusage will be easy".
+# (events/nse_announcements), and for 7 days beside the run, where anyone may take them: they are NSE's public filings. User, 1 Jan 2027: what needs GitHub may run there, and "save in R2 if possible so reusage will be easy".
 # To be taken out with the first merge.
 on:
   push:

@@ -14,6 +14,7 @@ from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, systems, version
+from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
 
@@ -316,17 +317,17 @@ def make(site: Any, first: bool = False) -> dict:
     d = {
         "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]), "emptied": tm.emptied,
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
+        "young": past_prices.under_a_year(past_prices.daily(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], [], "2019-01-01")[0], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
         "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,
         "three": {"ranked": len(set.union(*ranked.values())), "only": len(ranked["nifty_1000"] - ranked["total_market"] - ranked["smaller_companies"])} if len(ranked) == 3 else None,
         "usual3": [middle(traded.get(k)) for k in everybody.LISTS],
         "dots": None if not dots else {"filled": round(dots[0]["of_100"]), "under": [m["under"] for m in dots], "months": dots[0]["months"],
-                                       "years": [round(v) for v in _ends([v for m in dots for y, v in m["years"].items() if y > int(guide_counts.FIRST[:4])])],
-                                       "from": min(y for y in dots[0]["years"] if y > int(guide_counts.FIRST[:4])), "to": max(dots[0]["years"]), "since": guide_counts.SINCE,
+                                       **by_year(dots), "since": guide_counts.SINCE,
                                        "fell": round(dots[0]["fell"]), "fell_all": round(dots[0]["fell_all"])},
         "usual": None if not moves else {"week": round(moves["others"]), "top": round(moves["top"]), "mid": round(moves["mid"], -1), "this": None},
-        "empty": past.get("hard") or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
+        "empty": past.get("hard") or None, "idle": past_prices.in_cash() or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
                                                       "year": year[1:] if year else None, "y": year[0] if year else None},
         "sold": sold(tm), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
         "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"),
@@ -348,6 +349,14 @@ def stuck_before(day: pd.Timestamp) -> list[int] | None:
     from src.newlook.figures.market import STUDY_OLD
     s = price_limits.study()
     return [s["one_price"], s["moved"]] if s and pd.Timestamp(s["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
+
+
+def by_year(dots: list[dict]) -> dict:
+    """Of 100 of the best how many did better in the worst and in the best year, and from which to which year. The first year begins in November, and the
+    running one counts from its eleventh month on, as on Market: neither is a year yet."""
+    last = pd.Period(guide_counts.SINCE, "M") + dots[0]["months"] - 1           # the last month counted
+    years = range(int(guide_counts.FIRST[:4]) + 1, last.year + (last.month >= mf.YEAR_COUNTS))
+    return {"years": [round(v) for v in _ends([m["years"][y] for m in dots for y in years])], "from": years[0], "to": years[-1]}
 
 
 def _ends(v: list[float]) -> list[float]:

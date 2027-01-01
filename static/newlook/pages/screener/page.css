@@ -5,7 +5,7 @@
 .tx.in{min-block-size:0;padding:0;font-size:inherit;color:var(--ink)}
 .dk{display:inline-block;flex:none;inline-size:.7rem;block-size:.7rem;border-radius:50%;background:var(--mkt);margin-block-start:.35rem}.dk.y{background:var(--yours)}.dk.i{background:var(--ink)}
 .sp{font-style:normal;color:var(--ink2)}
-.scr .kinds .ic{margin-block-start:.15rem}
+.scr .kinds .ic{margin-block-start:.15rem}.scr .kinds .dk{margin-inline:.2rem}
 .scr .seg small{font-size:var(--f-min);font-weight:var(--w-text);margin-inline-start:.4rem}
 .ic.up{rotate:180deg}
 

@@ -56,12 +56,12 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 
 ## 4. Who holds it?
 
-**Decided 1 January 2027, 07:50 IST:** the user chose way B below ("Yes for above"): the founders, the parent company by name, the Government, a fund, each where the exchange's file says so; "the main owners" stays for the rest. S400.
+**Decided 1 January 2027, 07:50 IST:** the user chose way B below ("Yes for above"): the founders, the parent company by name, the Government, a fund, each where the exchange's file says so; "the main owners" stays for the rest. Built as S400, rules O10 to O18 under the table.
 
 | # | Rule | What it says | Example |
 |---|---|---|---|
-| O1 | Those the company files as "promoters". They may be founders, a parent company, a fund or the State, and no file here says which; until one does they are "the main owners", a word true of all. From 10 of 100; under that "the owners it names in its filings". One word in the code (`OWNERS`) and in the picture. **The user decides** (three ways below). | "The main owners hold 75 of 100 shares" | ABB (its parent); Zee (4 of 100) |
-| O1b | Of a public sector bank it is known: the State. | "The Government holds …" | Canara Bank |
+| O1 | Those the company files as "promoters". They may be founders, a parent company, a fund or the State: O10 to O18 say which. Where the company's own filing does not, they are "the main owners", a word true of all. From 10 of 100; under that "the owners it names in its filings". | "The main owners hold 53 of 100 shares" | Titan; Zee (4 of 100) |
+| O1b | Of a public sector bank it is known, filing or not: the State. | "The Government of India holds …" | Canara Bank |
 | O2 | Against the quarter end a year before; under half a share of 100 is "as a year ago". Both parts get a decimal where they would read the same. | "a year ago 51" | Ratnaveer |
 | O3 | A smaller part, without the number of shares: not called a sale. | "That alone is no sign of a sale: new shares make their part smaller too." | Gland, Vedanta |
 | O4 | With the number of shares (S389): more, as many or fewer shares, and the part. "As many" is within 1%, or within what a hundredth of a per cent can hide of a small part. | "as many shares as a year ago, but a smaller part" | India Cements |
@@ -72,6 +72,30 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 | O8 | Listed for less than a year: the first count, or the oldest one by its month. | "This is the first count we have" | Manipal |
 | O9 | "All others" is a hundred less the three; never a figure of the page. | the picture's last part | all |
 
+### What kind of owner: the company's own filing (S400)
+
+Every quarter a company files who its "promoters" are, by name, part and kind, and who stands behind a holding company or a trust (its "significant
+beneficial owners"). `scripts/build_owner_kinds.py` reads the newest filing by these rules and keeps one line a company
+(`data/reference/nse/owner_kinds.csv`); `src/newlook/lib/stock_words.py` `_main` has the words. "All" is the part of all promoters together.
+
+| # | Rule | What it says | Example |
+|---|---|---|---|
+| O10 | **The Government**: over two thirds of all is filed as the Central or a State Government's; or the filing calls the company a public sector one and no people stand in it. India or the state by the line's own words. | "The Government of India holds", "The Government of Tamil Nadu holds" | NTPC, State Bank of India; Tamil Nadu Newsprint |
+| O10b | The same through another company: only where the filing says public sector. Which government is read from that company's own filing. Else the other company is a parent like any (O12). | "The Government of India, through Oil & Natural Gas Corporation, holds" | Hindustan Petroleum; not SBI Cards: "Its parent company, State Bank of India" |
+| O11 | **"Founders" and "the founding family" are never read from the filing, nor from the company's name**: neither says who founded anything, and a family may buy a company and give it its name. Said only where a document of the company says it, listed with its sentence in `known_owners.md` and in `KNOWN` (`src/loaders/owner_kinds.py`). Else O13 to O14b. | "The founding family holds" | Muthoot Finance, Dixon; not Poonawalla Fincorp, which was Magma until the family bought it |
+| O12 | **A parent company, by its name**: one company (or companies of one name) holds over half of all, and is listed, or nobody of the file's people stands behind it and people hold at most a third of all. "Parent" where it holds 50 of 100 shares of the company or more, companies of its name counted in; with fewer "its main owner". | "Its parent company, Unilever, holds"; "Its main owner, Tata Sons, holds" | Hindustan Unilever; TMPV (43 of 100) |
+| O12b | A listed company is named even where a family stands behind it. | "Its parent company, Grasim Industries, and others with it hold" | UltraTech |
+| O12c | The name as the exchange writes it, without "Limited", "PLC" or "AG", unless it would then read like the company itself. Of two foreign companies of a group the one that bears the company's name. | "Siemens AG", "Kennametal Inc" | Siemens, Kennametal India |
+| O13 | **A family**: people hold over 60 of 100 parts of all (or half, and no other holder a third of theirs), and one name is borne by two thirds of what they hold, or most of it lies in trusts called a family's. A holding company or trust with people behind it is theirs; so is an unlisted company of India filed beside them, or one that bears their name; one abroad only with people of India, or promoters, behind it. Words such as Kumar, Singh or Devi are no family's name. | "The family that controls it holds" | Dixon (trusts), Reliance (holding companies), Poonawalla Fincorp |
+| O14 | People of several names, or none that two share. | "The persons who control it hold" | Asian Paints before O11; Silver Touch |
+| O14b | One person, and nobody of his name filed with him. | "The person who controls it holds" | Sun TV |
+| O15 | Somebody abroad named behind a company abroad heads a parent company; he is not "the family". | "Its parent company, Elantas GmbH" | Elantas Beck India |
+| O16 | A trust nobody is named behind. A fund, only from a document (`KNOWN`). | "A trust, …, holds"; "A fund of Blackstone holds" | –; Mphasis |
+| O17 | The named one holds under 95 of 100 parts of what all promoters hold: the others are in the sentence, because the count is of all. | "… and others with it hold" | Chennai Petroleum (a company of Iran holds 15) |
+| O18 | None of these: two kinds side by side, or several companies with no one over half. | "The main owners hold" | Titan (Tamil Nadu and the Tatas), Petronet LNG (four state companies), Juniper Hotels |
+
+Private people are never named on the page, and their names are not in the file. A count older than 15 months says nothing.
+
 ## 5. Its own older years
 
 | # | Rule | Example |
@@ -81,10 +105,10 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 | Y4 | No profit a share of a year with fewer shares than a fiftieth of today's: the business stood in an empty company until its owners got their shares. | SKF India Industrial (121,310 rupees a share in 2025), Vedanta Aluminium |
 | Y3 | Profit without other income by the site's one rule (`price_to_profit.without_other_income`). Of whole crores, so a small company's per cent is rough: under ₹20 Cr of profit none is given (S364). | MBAPL |
 
-## 6. The word for the owners: proposals (O1)
+## 6. The word for the owners: the three ways put to the user (O1)
 
-| | Word | True of | What it needs |
+| | Word | True of | What it needed |
 |---|---|---|---|
-| A (now) | "the main owners" everywhere, "the Government" for the 12 public sector banks | every company with 10 of 100 or more | nothing |
-| B (advised) | "the founders" for people, "its parent company" with its name, "the Government", "a fund", each only where it is known | each | the exchange's shareholding file of each company (its first table lists promoters by kind: people, State, bodies, foreign): about 1,500 files once, an hour at the job's pace, then the few that change each quarter |
+| A (until S400) | "the main owners" everywhere, "the Government" for the 12 public sector banks | every company with 10 of 100 or more | nothing |
+| **B (chosen 1 January 2027)** | "the founders" for people, "its parent company" with its name, "the Government", "a fund", each only where it is known | each | the exchange's shareholding file of each company |
 | C | "the promoters", as filed, explained once in the Guide | every company | nothing; a word many beginners do not know |

@@ -84,7 +84,7 @@ def seven(index: pd.Series, breadth: pd.DataFrame, nsdl: pd.DataFrame | None, he
         rows["above10"] = {"was": [number(v, 4) for v in [mq.ten_month_today(index, d) for d in list(di.trail_dates(day).values())[:2]] + [ten]], "there": int(ten > 0),
                            "lower": number(di.percentile_of(past, ten)[0], 4), "of": "month ends", "since": past.index[0].year, "to": None if at == day else iso(at)}
     rows["few200"] = reading(breadth["above_200"], day, lambda s: s.iloc[-1] <= st.THIN_SHARE)
-    if health is not None and "qualified" in health and len(pass_now) == 3:
+    if health is not None and "qualified" in health and health["qualified"].notna().any() and len(pass_now) == 3:
         q = pd.Series(pd.to_numeric(health["qualified"], errors="coerce").to_numpy() * 100, index=pd.to_datetime(health["date"])).dropna().sort_index()
         cut["pass"] = number(st.qualify_cut(q), 4)
         now = list(pass_now.values())

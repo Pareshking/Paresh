@@ -15,7 +15,7 @@ import pandas as pd
 from src.core import datasets, disk_memo
 from src.core.config import INDICES_LOCAL
 from src.core.logger import logger
-from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, pieces, price_to_profit, profits, version
+from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, past_prices, pieces, price_to_profit, profits, version
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.everybody import ORDER
 from src.newlook.lib.kept import Kept
@@ -371,7 +371,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
         "ages": {"looked": None if looked is None else str(looked)[:10], "quarter": iso(quarter), "results": int(q[(q["quarter_end"] == quarter) & q["symbol"].isin(tm.ranking["Symbol"])]["symbol"].nunique()),
                  "base": iso(price_to_profit.BASE)},
         "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm), "codes": shares.code_changes,
-        "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": int((began > day - pd.DateOffset(years=1)).sum()), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
+        "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
                   "market": iso(all_.index.index[0]), "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
                   "m500": index_history("nifty_500").get("baseline", {}).get("date")},
         "stuck": stuck, "check_day": [iso(x) for x in next_rebalance(day)],

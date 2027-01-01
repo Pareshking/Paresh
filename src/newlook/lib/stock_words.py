@@ -294,6 +294,10 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["norules"] = "The list it may be on could not be read just now, so its rules are not shown."
         w["rulehead"] = "Not known just now."
         return None
+    if not f.lists and f.young:
+        w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it yet:</b> {_young(f.young)}"
+        w["norules"], w["rulehead"] = "The rules look only at shares with a place; it has none yet.", "None looks at it yet."
+        return None
     if not f.lists:
         w["rule"] = (sold + "It cannot buy it again:" if sold else f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b>") + f" it buys only from its three lists, and {n} is on none of them."
         w["norules"], w["rulehead"] = "The rules look only at the shares of our three lists; it is on none.", "None looks at it."
@@ -383,10 +387,22 @@ def _next_result(told, due, today) -> str:
     return f"{day(told)}, announced" if told else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
+def _young(y: list) -> str:
+    """[the list, the closes so far, the day it gets a place where that is known]: a member of a list too young to be ranked in it."""
+    from src.engine.momentum import MIN_OBSERVATIONS
+    k, n, on = y
+    have = f"has {n} close{'' if n == 1 else 's'}; a place needs {MIN_OBSERVATIONS}" + (f", on {day(on, True)}" if on else "") if n else "we have no price of it yet"
+    return f"it is {LEFT[k]}, but {have}."
+
+
 def _place(w: dict, f: SimpleNamespace) -> None:
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["h5"], w["s5"] = "Its place is not known just now.", "The list it may be on could not be read. Its price here is its own."
         w["notranked"], w["madehead"] = "The list it may be on could not be read just now.", "Not known just now."
+        return
+    if not f.lists and f.young:
+        w["h5"], w["s5"] = "It has no place yet: it is too young for one.", cap(_young(f.young))
+        w["notranked"], w["madehead"] = f"It has no score and no rank yet: {_young(f.young)}", "Not ranked yet."
         return
     if not f.lists:
         out = " We rank only shares on a list, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
@@ -744,31 +760,53 @@ def _size(v: float, was: float) -> tuple[str, str]:
     return ("as large a part as", "as large a one") if abs(v - was) < 1 else ("a larger part than", "a larger one") if v > was else ("a smaller part than", "a smaller one")
 
 
-# Those the company files as "promoters". Founders in many a company; in others the parent (ABB), a fund (Sagility) or the State, and no file here
-# says which. Until one does, a word that is true of them all (the user decides: docs/archive/S359_COMPANIES/rules.md, O1).
+# Those the company files as "promoters". What they are, a family, a parent company or the State, its own filing says (loaders/owner_kinds.py, S400;
+# docs/archive/S359_COMPANIES/rules.md, O1 and O10 to O17). Where it does not, a word that is true of them all.
 OWNERS = "main owners"
 SMALL = 10              # under so many of 100 they are no main owners: Axis Bank's, Zee's
+ALONE = .95             # the named one holds so much of what all promoters hold: the others are not worth a word
+# the kind, or what else is known of it -> (who, whether it is one, those beside it, the picture's word: a narrow screen has room for "Foreign holders")
+PEOPLE = {"founders": ("Its founders", False, " and others with them", "Founders"), "founding": ("The founding family", True, " and others with it", "The family"),
+          "founding families": ("The founding families", False, " and others with them", "The families"), "family": ("The family that controls it", True, ", and others with it,", "The family"),
+          "persons": ("The persons who control it", False, ", and others with them,", "Main owners"), "person": ("The person who controls it", True, ", and others with them,", "Main owner")}
+COMPANIES = {"parent": ("Its parent company", "Its parent"), "owner": ("Its main owner", "Main owner"), "fund": ("A fund of", "Main owner"), "trust": ("A trust", "Main owner")}
 
 
-def _main(f: SimpleNamespace, part: float) -> tuple[str, bool]:
-    """(who, whether it is one): the owner of a public sector bank is known, it is the State."""
-    return ("The Government", True) if f.state else (f"The {OWNERS}" if part >= SMALL else "The owners it names in its filings", False)
+def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
+    """(who, whether it is one, the picture's word): as the filing names them. The owner of a public sector bank is known without it, it is the State."""
+    o = getattr(f, "whose", None) or {}
+    kind, name = o.get("kind"), escape(o.get("name") or "", quote=False)
+    alone = (o.get("part") or 0) >= ALONE * (o.get("all") or 100)
+    if kind == "government":
+        through = f", through {escape(o['through'], quote=False)}," if o.get("through") else ""
+        return "The Government" + (f" of {name}" if name else "") + through + ("" if alone else " and others with it"), alone, "Government"
+    if f.state:
+        return "The Government", True, "Government"
+    if part < SMALL:
+        return "The owners it names in its filings", False, cap(OWNERS)
+    if kind in COMPANIES and name:
+        what, label = COMPANIES[kind]
+        who = f"{what} {name}" if kind == "fund" else f"{what}, {name},"
+        return who + ("" if alone else " and others with it"), alone, label if alone or kind == "parent" else cap(OWNERS)
+    if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
+        return f"The {OWNERS}", False, cap(OWNERS)
+    who, one, others, label = known
+    return who + ("" if alone else others), one and alone, label if alone or label != "Main owner" else cap(OWNERS)
 
 
 def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - with founders and without, with the number of shares and without
     x = f.company["owners"] if f.company else None
     if x is None:
         w["h11"], w["agown"] = ("We do not have who holds it.", "We do not have it") if f.stored else ("Who holds it is not here yet.", NOT_YET)
-        w["s11"] = "Its owners do not stand among the tables we read of it." if f.stored else "Founders, foreign holders and Indian funds: the company files their shares every quarter, and this site does not read them yet."
+        w["s11"] = "Its owners do not stand among the tables we read of it." if f.stored else "Main owners, foreign holders and Indian funds: the company files their shares every quarter, and this site does not read them yet."
         w["_who"] = "Who holds it: we do not have it." if f.stored else "Who holds it is not here yet."
         return
     (p1, fo1, in1, _), on = x["now"]["of"], x["now"]["on"]
     p0, fo0, in0 = x["was"]["of"][:3] if x["was"] else (None, None, None)
     ago = "a year ago" if x["year"] else f"in {month(x['was']['on'])}" if x["was"] else None
     say, many = [], f.many
-    w["owners"] = "Government" if f.state else cap(OWNERS)
+    who, one, w["owners"] = _main(f, p1 or 0)
     if p1:
-        who, one = _main(f, p1)
         who += " holds" if one else " hold"
         head = f"{who} {_of100(p1, p0)} of 100 shares"
         if p0 is None:

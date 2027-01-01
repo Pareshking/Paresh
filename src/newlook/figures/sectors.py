@@ -92,7 +92,8 @@ def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp
             continue
         first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
         old = first <= base[12]
-        since = (s.reindex(days).ffill(limit=LATE) / (s[base[12]] if old else s.iloc[0]) - 1) * 100
+        each = s.reindex(s.index.union(days)).ffill(limit=LATE)[days]          # a day without a close, the first one too, keeps the last before it
+        since = (each / (s[:base[12]].iloc[-1] if old else s.iloc[0]) - 1) * 100
         out[k] = [ic.plain_name(ix.names.get(k, k)), iso(first), *(to_show(ic.change(s, d, day), 3) if d >= first else None for d in base.values()), to_show((s[day] / year.max() - 1) * 100, 3) if old else None,
                   to_show((s[day] / s.iloc[0] - 1) * 100, 3), role == "headline", plain(sector), plain(industry.get(k)), ic.line(since.to_numpy())]
     return out

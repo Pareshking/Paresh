@@ -92,13 +92,17 @@ const QUEUE=(()=>{
 })();
 /* the letters of a reading line, by its size: how wide a word is, asked once for each word */
 const LETTERS={};
+/* a picture whose ground is not its part's (dark in a light part, or the other way) says so: g.lies = [[tone, from, to], ...] in px of the picture, with the tones of tabs(); what is written under it lies on the last. tabs() watches these strips as it does the parts, so that the phone's tabs are never light on the dark */
+let LIES=()=>{};
+const lies=(box,a)=>{const S=[...box.querySelectorAll('.lies')];a.forEach(([t,y0,y1],i)=>{const e=S[i]||el('i','lies');e.dataset.tone=t;e.style.top=y0.toFixed(1)+'px';e.style.height=(y1-y0).toFixed(1)+'px';if(!S[i]){e.setAttribute('aria-hidden','true');box.append(e)}LIES(e)});
+  const u=box.parentNode.querySelector(':scope>.under');if(u&&a.length){u.dataset.tone=a.at(-1)[0];LIES(u)}};
 function frame(host,o){
   host.replaceChildren();
   let rd=null;if(o.n){rd=el('p','rd num');rd.setAttribute('aria-hidden','true');host.append(rd)}
   const box=el('div','plot');host.append(box);
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label',o.label);box.append(svg);
   let g=null,rng=null,keep=null,drawn=false,last=0;
-  const paint=(w=Math.floor(box.clientWidth))=>{if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;o.painted?.(svg,g,w);
+  const paint=(w=Math.floor(box.clientWidth))=>{if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;if(g.lies)lies(box,g.lies);o.painted?.(svg,g,w);
     if(rng){if(o.near)Object.assign(rng.style,{left:0,width:'100%',top:(g.top||0)+'px',height:((g.bot||g.h)-(g.top||0))+'px'});
       else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:a+'px',width:Math.max(1,b-a)+'px',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
   if(o.n){
@@ -250,8 +254,10 @@ function tabs(more=[]){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{const on=a.hash==='#'+e.target.dataset.stop;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -54% 0px'});
   spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
   /* the tabs and the slim bar take the colour of the part they lie on */
-  const parts=[...$$('.zone'),$('.foot')].filter(Boolean),tone=e=>e.matches('.deep')?'deep':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1';
-  [[$('.stops'),'-96% 0px -3% 0px'],[$('#bar'),'-3% 0px -96% 0px']].forEach(([bar,m])=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.dataset.on=tone(e.target)}),{rootMargin:m});parts.forEach(p=>o.observe(p))});
+  const parts=[...$$('.zone,.zone~:is(aside,figure),:is(aside,figure):has(~.zone)'),$('.foot')].filter(Boolean),tone=e=>e.dataset.tone||(e.matches('.deep')?'deep':e.matches('.s2')?'z2':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1');
+  const eyes=[[$('.stops'),'-96% 0px -3% 0px'],[$('#bar'),'-3% 0px -96% 0px']].map(([bar,m])=>{const on=new Set,o=new IntersectionObserver(es=>{es.forEach(({target:t,isIntersecting:i})=>{on.delete(t);if(i)on.add(t);else if(!t.isConnected)o.unobserve(t)});const a=[...on],e=a.filter(t=>t.matches('.lies,.under')).pop()||a.pop();if(e)bar.dataset.on=tone(e)},{rootMargin:m});parts.forEach(p=>o.observe(p));return o});
+  /* a picture with a ground of its own (lies) counts before the part it stands in */
+  LIES=e=>eyes.forEach(o=>o.observe(e));$$('.lies,.under[data-tone]').forEach(LIES);
   /* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
   addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0])},{passive:true});
 }

@@ -2,7 +2,7 @@ name: The companies' result files at NSE, once to R2 (S398)
 
 # Every line of the quarterly results as companies file them (about 9,500 files of 1,538 companies since March 2025), 1.5 seconds apart, one request
 # at a time, in two parts one after the other, the end at the third refusal in a row. No commit, no price, no live site: the lines go to R2
-# (fundamentals/nse_result_files), private. User, 1 Jan 2027: what needs GitHub may run there, and "save in R2 if possible so reusage will be easy".
+# (fundamentals/nse_result_files), and for 7 days beside the run, where anyone may take them: they are NSE's public filings. User, 1 Jan 2027: what needs GitHub may run there, and "save in R2 if possible so reusage will be easy".
 # To be taken out with the first merge.
 on:
   push:

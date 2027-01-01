@@ -66,7 +66,6 @@
 .morez{padding-block:var(--s8)}.fold3{margin-block-start:var(--s5)}.fold3>h3{font-size:var(--f-note);color:var(--ink2);font-weight:var(--w-text);margin-block-end:.4rem}.fold3 .say+.say{margin-block-start:var(--s2)}
 .wds{display:grid;gap:0 var(--cgap);margin-block-start:var(--s4)}.wd{border-block-start:1px solid var(--hair);padding-block:.55rem .6rem;scroll-margin-block-start:7rem}.wd h3{font-size:var(--f-lead);line-height:1.3;font-weight:var(--w-name)}.wd p{line-height:1.4}.wd p span{color:var(--ink2)}
 .wd:focus{outline:0}.wd:target,.fold3>:target,.wd.here,.qr.here{background:var(--soft)}
-#kinds li>.kdot{margin-inline-end:.875rem}#kinds li>span:first-child{padding-inline-start:2.575rem;text-indent:-2.575rem}#kinds .key{margin-inline-end:calc(2.575rem - 1.1em)} /* the words of every mark begin on one line */
 .kdot.bl{background:var(--mkt)}.kdot.no{background:none;border:2px solid color-mix(in srgb,var(--mkt) 42%,var(--ink2))}
 @media (min-width:64em){
   .tenbox{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start}.open1{border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:1.6rem 1.7rem 1.4rem;min-block-size:39rem}

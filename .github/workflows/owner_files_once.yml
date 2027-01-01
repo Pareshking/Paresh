@@ -1,7 +1,7 @@
 name: Who owns each company, once from NSE to R2 (S400)
 
 # The newest ownership filing of about 1,500 companies, every line of it, 1.5 seconds apart, one request at a time, the end at the third refusal in a
-# row (about an hour). No commit, no price, no live site: the lines go to R2 (fundamentals/nse_owner_files), private. User, 1 Jan 2027: "Yes for
+# row (about an hour). No commit, no price, no live site: the lines go to R2 (fundamentals/nse_owner_files), and for 7 days beside the run, where anyone may take them: they are NSE's public filings. User, 1 Jan 2027: "Yes for
 # above" to "download the NSE files to name each kind of owner?". It shares the other one-time NSE read's group, so it waits until that has ended and
 # the exchange is never asked by two at once. To be taken out with the first merge.
 on:

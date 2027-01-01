@@ -67,6 +67,17 @@ async function parts(p) {
     return [...new Set(said)];
   });
 }
+// The phone's tabs wear the colour of what lies under them (S356): also over a picture with a ground of its own (`lies`, theme.js), coming from above
+// and from below.
+const grounds = p => p.evaluate(async () => {
+  const bar = document.querySelector('.stops'), said = new Set(); if (!bar) return [];
+  for (const [n, e] of [...document.querySelectorAll('#nl .lies')].entries()) for (const from of [-900, 900]) {
+    const r = e.getBoundingClientRect(), y = r.top + scrollY + r.height / 2 - innerHeight * .965; if (r.height < 20) continue;
+    for (const top of [y + from, y]) { scrollTo({ top, behavior: 'instant' }); await new Promise(f => requestAnimationFrame(() => setTimeout(f, 120))); }
+    if (Math.abs(scrollY - y) < 2 && bar.dataset.on !== e.dataset.tone) said.add(`the tabs wear "${bar.dataset.on}" over the ${e.dataset.tone} ground of #${e.closest('figure')?.id} (strip ${n}, from ${from < 0 ? 'above' : 'below'})`);
+  }
+  scrollTo({ top: 0, behavior: 'instant' }); return [...said];
+});
 const done = async () => { await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0); };
 for (const width of [390, 1280]) {
   const p = await open(width), r = await folds(p); r.said.forEach(t => fault(`${width}: ${t}`));
@@ -81,10 +92,16 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   if (r.wide > 0) fault(`${width} ${scheme}: scrolls sideways by ${r.wide} px`);
   if (width < 768 && r.tabs !== null && r.tabs < 140) fault(`${width}: only ${Math.round(r.tabs)} px beside the tabs, the cloud's banner needs 140`);
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
+  if (scheme === 'light' && width === 390) for (const t of await grounds(p)) fault(`${width}: ${t}`);
   if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of await parts(p)) fault(`${width}: ${t}`);
   await p.context().close();
 }
 { // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place
+  // Firefox brings a reader back by itself as well, and softly (html{scroll-behavior:smooth}): on a slow machine its way and the page's own jump
+  // add up, 4 to 759 px too far, once in ten runs (1 Jan 2027: dashboard, data, market, indices, sectors). Here every browser does so, each time,
+  // as long as the page leaves it to the browser. The wish to be left alone belongs to an address, and Safari forgets it with every tap on a tab: so the
+  // address he rests on here begins without it in every browser.
+  const softly = () => addEventListener('popstate', () => { if (history.scrollRestoration === 'manual') return; let n = 0; const t = setInterval(() => { scrollBy({ top: 12, behavior: 'instant' }); if (++n > 40) clearInterval(t); }, 40); }, { capture: true, once: true });
   const p = await open(390), other = await p.evaluate(n => [...document.querySelectorAll('#menu a')].map(a => a.getAttribute('href')).find(h => { const w = h === './' ? 'dashboard' : h; return w !== n && window.__newlook.S.set.pages[w]; }), name);
   // A first visit may show a first part; what follows is about the whole page. The rest, and newer figures, come under a reader who stands somewhere.
   await p.waitForFunction(() => document.querySelector('#ld-line').hidden, undefined, { timeout: 120000 }).catch(() => fault('two minutes on, the rest of the page has not come'));
@@ -94,7 +111,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     const end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2 || scrollY < 2);
     if (off === null || (Math.abs(off) > 2 && !end)) fault(`the tab ${hash} lands ${off} px off its part`);
   }
-  await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(500);
+  await p.evaluate(() => { history.scrollRestoration = 'auto'; scrollTo({ top: 1500, behavior: 'instant' }); }); await p.waitForTimeout(500);
   await p.evaluate(() => { window.__n = []; window.__d = performance.getEntriesByName('newlook-drawn').length; new MutationObserver(m => { for (const x of m) if (window.__n.length < 4) { const e = x.target.nodeType === 1 ? x.target : x.target.parentElement; window.__n.push(`${e?.closest('[id]')?.id || ''} ${e?.className?.baseVal ?? e?.className ?? ''}: ${(e?.textContent || '').trim().slice(0, 50)}`); } }).observe(document.querySelector('#nl'), { subtree: true, childList: true, characterData: true }); const { S } = window.__newlook, at = location.href;
     history.replaceState(history.state, '', location.pathname + location.search); S.telling = true;      // Streamlit runs nothing for an address with a part
     dispatchEvent(new PopStateEvent('popstate', { state: history.state })); S.telling = false; history.replaceState(history.state, '', at); });
@@ -108,7 +125,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   await p.waitForTimeout(1500); const [is, at1] = await stands(); if (is !== was || Math.abs(at1 - at0) > 2) fault(`newer figures moved the reader: "${was}" at ${at0} px, now "${is}" at ${at1} px`);
   if (other) {
     const y = await p.evaluate(() => scrollY), [part, top] = await stands(); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
-    await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 });
+    await p.waitForTimeout(3000); await p.evaluate(softly); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 });
     await p.waitForFunction(() => !window.__newlook.S.stay, undefined, { timeout: 15000 }); await p.waitForTimeout(500);      // the page puts him there again while it still grows, three seconds long: read after that (Firefox on a busy machine was 6 and 69 px off before)
     const z = await p.evaluate(() => scrollY), [now, at] = await stands();      // the same words at the same height, or at least the same height of the page
     if (Math.abs(z - y) > 2 && (now !== part || Math.abs(at - top) > 2)) fault(`away and Back: at ${z} px instead of ${y}, "${now}" instead of "${part}"`);
