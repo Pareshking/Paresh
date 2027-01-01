@@ -1,0 +1,190 @@
+diff --git a/src/newlook/figures/actions.py b/src/newlook/figures/actions.py
+index a2ff6291..0ebcec85 100644
+--- a/src/newlook/figures/actions.py
++++ b/src/newlook/figures/actions.py
+@@ -205,8 +205,7 @@ def everyone(y: System, full) -> list[list]:
+ def make(site: Any) -> dict:
+     from src.engine.track_record import live_config_at
+     from src.loaders import price_limits
+-    from src.newlook.lib import systems
+-    from src.ui.indices_data import frames
++    from src.newlook.lib import everybody, systems
+ 
+     read = systems.all_of(site)
+     tm = read["total_market"]
+@@ -215,10 +214,7 @@ def make(site: Any) -> dict:
+         raise ValueError("no list could be read")
+     lead = tm or there[0]
+     day = lead.as_of
+-    held = frames()
+-    if held is None:
+-        raise ValueError("the index closes could not be read")
+-    closes = held.until(day).close
++    closes = everybody.indices(day).close
+     lists: dict[str, dict | None] = {}
+     limits = price_limits.AtLimit(day)
+     for k, y in read.items():
+diff --git a/src/newlook/figures/dashboard.py b/src/newlook/figures/dashboard.py
+index 6d6c01f5..40bd13c3 100644
+--- a/src/newlook/figures/dashboard.py
++++ b/src/newlook/figures/dashboard.py
+@@ -169,7 +169,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
+     from src.engine.systems import membership_for
+     from src.loaders import benchmark_indices, benchmark_store, former_members, other_prices, price_limits
+     from src.loaders.nse_classification import fetch_sector_map
+-    from src.ui.indices_data import frames
++    from src.newlook.lib import everybody
+ 
+     read = systems.all_of(site, *(systems.FIRST if first else ()))
+     lists = {k: y for k, y in read.items() if y is not None}
+@@ -177,10 +177,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
+     day = tm.as_of
+     for k in [k for k, y in lists.items() if y.as_of != day]:       # not compared across days: the page says the list is not here
+         logger.warning("New look: the %s list has prices to %s, the page to %s; it is left out.", k, bf.iso(lists.pop(k).as_of), bf.iso(day))
+-    held = frames()
+-    if held is None:
+-        raise ValueError("the index closes could not be read")
+-    index = held.until(day)
++    index = everybody.indices(day)
+     market = index.close[MARKET].dropna()
+     broad = mf.the_500(benchmark_store.read()["nifty500"].dropna()[:day], index.close["nifty_500"].dropna() if "nifty_500" in index.close else market[:0])      # empty without the file
+     history, h500 = membership_for(tm.system) or {}, index_history("nifty_500") or {}
+@@ -260,7 +257,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
+         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)
+     gap500 = mf.below_highs(long, m500, broad)["values"]["gap_one_day_in"] if m500 is not None and len(broad) else None
+     pe = index.pe[MARKET].dropna()
+-    priced = pe.index[-1] == day
++    priced = len(pe) > 0 and pe.index[-1] == day
+     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
+     lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
+                                   fetch_sector_map()) if history else ([], pd.DataFrame())
+@@ -278,7 +275,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
+         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
+         "above200": mf.usual(b_tm.get("above_200", pd.Series(dtype=float))), "lows": mf.usual(b_tm.get("hl252_lows", pd.Series(dtype=float)), 0),
+         "breadth_to": bf.iso(b_tm.index[-1]) if len(b_tm) else None,
+-        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)},
++        "pe": mf.by_weeks(pe), "pev": {**mf.usual(pe, 1), "to": bf.iso(pe.index[-1]), "known": bool(priced)} if len(pe) else None,
+         "fear": fear.figures(other_prices.series("vix", day), benchmark_store.read()["nifty50"], day), "slice": slices.figures(bf.last_close(wide, day).get(slices.COMPANY), day),
+         "ways12": three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
+         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
+diff --git a/src/newlook/figures/portfolio.py b/src/newlook/figures/portfolio.py
+index b06cb6c0..4c2f20c7 100644
+--- a/src/newlook/figures/portfolio.py
++++ b/src/newlook/figures/portfolio.py
+@@ -255,16 +255,12 @@ def make(site: Any) -> dict:
+     from src.engine.track_record import RECORD_CONFIG
+     from src.loaders import former_members, founders, price_limits
+     from src.loaders.nse_classification import fetch_sector_map
+-    from src.newlook.lib import systems
+-    from src.ui.indices_data import frames
++    from src.newlook.lib import everybody, systems
+ 
+     read = systems.all_of(site)
+     tm = read["total_market"]
+     day = tm.as_of
+-    held_ = frames()
+-    if held_ is None:
+-        raise ValueError("the index closes could not be read")
+-    index = held_.until(day)
++    index = everybody.indices(day)
+     market = index.close[MARKET].dropna()
+     mom, n500 = (index.close[k].dropna() if k in index.close else pd.Series(dtype=float) for k in ("nifty500_momentum_50", "nifty_500"))
+     history = membership_for(tm.system)
+diff --git a/src/newlook/figures/stock.py b/src/newlook/figures/stock.py
+index b8f7ef56..4b4baf6e 100644
+--- a/src/newlook/figures/stock.py
++++ b/src/newlook/figures/stock.py
+@@ -120,9 +120,8 @@ def ground(site: Any) -> Ground:
+     by = pd.Series({s: sector[s] for s in table.index if s in main})
+     middle = {k: shown(price_to_profit.middle(table.loc[g.index])) if len(g) >= 8 else None for k, g in by.groupby(by)}
+     pay, to = paid.payments(day, lambda s: e.shares.new_code.get(s, s))
+-    from src.ui.indices_data import frames
+-    held = frames()
+-    broad = held.until(day).close["nifty_500"].dropna() if held is not None else pd.Series(dtype=float)
++    closes = everybody.indices(day).close
++    broad = closes["nifty_500"].dropna() if "nifty_500" in closes else pd.Series(dtype=float)
+     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
+     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
+                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
+diff --git a/src/newlook/lib/everybody.py b/src/newlook/lib/everybody.py
+index aba36a61..c104b325 100644
+--- a/src/newlook/lib/everybody.py
++++ b/src/newlook/lib/everybody.py
+@@ -13,6 +13,7 @@ from src.newlook.lib import changes, listed, past_prices, systems, version
+ from src.newlook.lib.book_figures import iso, number
+ 
+ MARKET = "nifty_total_market"
++FIRST = pd.Timestamp("2012-02-21")                            # of NSE's index file
+ YEARS = 4                       # of trading days the pages look back at the most; the index began in October 2021
+ LISTS = ("total_market", "nifty_1000", "smaller_companies")
+ ORDER = ("total_market", "smaller_companies", "nifty_1000")      # whose place a share shows that stands in two of them
+@@ -21,6 +22,37 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "corporate_act
+          "reference/nse/isin_history.csv", "closes_beside.csv")
+ 
+ 
++# The indices our lists stand beside, and their names in the files the site keeps of a few indices alone (benchmark_indices.csv). The closes are the same.
++ALONE = {"nifty_total_market": "nifty_total_market", "nifty_microcap_250": "microcap250", "nifty500_momentum_50": "nifty500_mom50"}
++
++
++def indices(day: pd.Timestamp):
++    """NSE's indices to `day` (the site's copy: src/ui/indices_data.py, `frames`). When its older part or its last weeks are not here, the closes of the
++    indices our lists stand beside come from the files the site keeps of those alone; what one of them costs for a profit is then not told, and no
++    other index has a close there."""
++    from dataclasses import replace
++
++    from src.loaders import benchmark_indices, benchmark_store, total_market
++    from src.newlook.lib.market_figures import SINCE
++    from src.ui.indices_data import frames
++    held = frames()
++    if held is not None:
++        held = held.until(day)
++        if len(held.close) and held.close.index[0] <= SINCE and held.close.index[-1] >= day:
++            return held
++    have = {k: benchmark_indices.series(v) for k, v in ALONE.items()} | {MARKET: total_market.total_market(), "nifty_500": benchmark_store.read().get("nifty500", pd.Series(dtype=float))}
++    have = pd.DataFrame({k: s.dropna() for k, s in have.items() if len(s)})
++    have = have[(have.index >= FIRST) & (have.index <= day)]
++    if held is None:
++        if have.empty:
++            raise ValueError("the index closes could not be read")
++        from src.engine.indices_page import Frames
++        held = Frames(*(pd.DataFrame(index=pd.DatetimeIndex([]), columns=have.columns, dtype=float) for _ in range(4)))
++    logger.warning("New look: NSE's index file holds %s; the closes of %s come from the files of those alone.", f"{iso(held.close.index[0])} to {iso(held.close.index[-1])}" if len(held.close) else "no day", ", ".join(have.columns))
++    short = not len(held.close) or held.close.index[0] > SINCE
++    return replace(held, close=held.close.combine_first(have), **({"pe": held.pe[:0]} if short else {}))
++
++
+ @dataclass
+ class Everybody:
+     lists: dict[str, systems.System | None]
+@@ -89,7 +121,6 @@ def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes, ch
+ def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, systems.System | None], pd.Timestamp, pd.DatetimeIndex, pd.Series]:
+     """(the three lists, None for one that is not here or stands on another day; the day of the prices; the market's trading days to
+     it; the market's index). `first`: only the Nifty Total Market's list."""
+-    from src.ui.indices_data import frames
+     lists = {k: None for k in LISTS} | systems.all_of(site, *(systems.FIRST if first else ()))
+     tm = lists["total_market"]
+     if tm is None:
+@@ -98,10 +129,7 @@ def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, sys
+     for k in [k for k, y in lists.items() if y is not None and y.as_of != day]:
+         logger.warning("New look: the %s list has prices to %s, %s to %s; its shares stand without a place.", k, iso(lists[k].as_of), page, iso(day))
+         lists[k] = None
+-    held = frames()
+-    if held is None:
+-        raise ValueError("the index closes could not be read")
+-    index = held.until(day).close[MARKET].dropna()
++    index = indices(day).close[MARKET].dropna()
+     return lists, day, trading_days(index.index[index.index <= day], tm.prices.index, day), index
+ 
+ 
+diff --git a/static/newlook/pages/dashboard/page.js b/static/newlook/pages/dashboard/page.js
+index 1d249f31..6304fb0a 100644
+--- a/static/newlook/pages/dashboard/page.js
++++ b/static/newlook/pages/dashboard/page.js
+@@ -600,6 +600,7 @@ function ways(v,L){
+ }
+ /* ---------- price against profit: said once, here ---------- */
+ function pe(v){
++  $('#c-pe').hidden=!D.pev;if(!D.pev){put('peShort','Not here yet.');put('peSay',`${LATER}what the ${MKT} costs for a year\u2019s profit.`);return}/* the older part of the index file is missing: nothing is usual */
+   const E=D.pev,gap=v.noMkt||!E.known,P=D.pe,pn=P.length,p1=x=>x.toFixed(1),now=E.now,use=E.usual,lo8=p1(E.lo),hi8=p1(E.hi),yr=(dt(D.as_of)-dt(E.since))/31556952e3,Y=Math.floor(yr),long=yr-Y<.35?`just over ${num(Y)} years`:yr-Y>.75?`almost ${num(Y+1)} years`:`about ${num(Y)} and a half years`;
+   put('peShort',gap?`Today ${NA}; usual ${p1(use)}.`:`${p1(now)} times; usual ${p1(use)}.`);
+   put('peSay',gap?'Today\u2019s figure needs the index\u2019s close, which is missing.':`The ${MKT} costs <b>${f1('pe',p1(now))} times</b> its yearly profit; the usual figure is ${p1(use)}. It was ${(q=>q<1?'almost never lower':q>99?'almost always lower':'lower')(Math.round(E.lower_on_pct_of_days))} than ${v.late?'this':'now'}${(q=>q<1||q>99?'':` on ${q}% of days`)(Math.round(E.lower_on_pct_of_days))} since October 2021. The index began then, so nothing earlier can be compared: this covers ${long}. ${p1(now)===p1(use)?'Usual is not the same as cheap or dear.':now<use?'Below usual is not the same as cheap.':'Above usual is not the same as dear.'}`);

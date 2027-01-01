@@ -1,3 +1,4 @@
+beb5cde8 S408: without the list of holidays or the industries of former members a list is told as not read
 d8266187 S408: Portfolio draws no index on after its last close, and says which live days it can compare
 aab7edfa S408: the Dashboard stands without the closes of the Nifty 500 since 1999; a share's next results day is not told as not announced without a calendar
 b0ad1af6 S408: merge the other six pages' mends (b5/m1)
@@ -9,4 +10,3 @@ a097054f S408: the market's change is not counted to an index close of weeks ago
 a64cb58a S408: Portfolio stands without the prices of the shares that left the 750; a share's page says when its limit is not known
 21134a49 S408: Market tells no first day of results from an old calendar
 a718c06c S408: the Guide counts nothing of past months without the lists of members
-5c853302 S408: Data says what it cannot know: who was in the index, what each share paid, the steps our rule took out
