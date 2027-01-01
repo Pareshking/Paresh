@@ -92,3 +92,20 @@ def asked() -> str:
     chosen = pages.intended_page_script_hash
     path = pages.get_pages().get(chosen, {}).get("url_pathname", "") if chosen else pages.intended_page_name
     return named(path or "", st.query_params.to_dict())
+
+
+def lost() -> tuple[str, str] | None:
+    """(the address that is no page of the site, the page it means), None for every other address. /Screener means the Screener; of /screner
+    nobody knows, and the run goes on as the Dashboard's: Streamlit would show a box of its own over today's Dashboard, with other figures (S415)."""
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+    from src.newlook import route
+
+    manager = get_script_run_ctx().pages_manager
+    path = "" if manager.intended_page_script_hash else manager.intended_page_name or ""
+    there = {u for u, _ in (*route.PAGES, *route.MOVED)}
+    if not path or path in there:
+        return None
+    meant = path.lower() if path.lower() in there else ""
+    manager.set_script_intent("", meant)
+    return path, meant

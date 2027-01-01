@@ -123,10 +123,10 @@ const pick=v=>{if(v==='tm')delete document.documentElement.dataset.list;else doc
 const from=(id,i)=>{const r=$('#'+id+' input[type=range]');if(r)r.value=i};
 /* the picture of a younger list */
 const younger=L=>{if(!Y(L))return;const YM=(Y(L)?Y(L).months:[]).filter(r=>r[2]!=null&&r[3]!=null),d0=Y(L)&&dt(Y(L).start).getUTCDate(),MNAME=(r,i)=>i||d0===1?MN(r[0])+(r[1]==='running'?' to the '+ord(dt(END).getUTCDate()):''):MN(r[0])+', from the '+ord(d0);draw('c-'+L,()=>rows('c-'+L,{rows:YM.map((r,i)=>({n:MNAME(r,i),k:'L',v:[[r[2],'y','the list'],[r[3],'m',INDEXED(L,Y(L))?'the index':'the market']]})),nw:178,home:0,label:'The live months: '+YM.map((r,i)=>`${MNAME(r,i)}: the list ${sg(r[2])}, the ${OWN[L](r[0])} ${sg(r[3])}`).join('; ')+'.',how:'one row is one live month. Orange: the list. Blue: the index. Left of the line: a loss.',table:{head:['Month','The list',INDEXED(L,Y(L))?'The index':'The market','Nifty 500'],rows:YM.map((r,i)=>[MNAME(r,i),sg(r[2]),sg(r[3]),sg(r[5])])},read:'Read the live months'}));from('c-'+L,0);};
-const choose=then=>$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{pick(i.value);scrollTo({top:0,behavior:'instant'});then()},'Now showing another portfolio')));
+const choose=then=>$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{listKeep(i.value);pick(i.value);scrollTo({top:0,behavior:'instant'});then()},'Now showing another portfolio')));
 /* no share in the Total Market list, or it could not be read: its place says so, and the buttons lead to the two others (S411) */
 if(F.none){$('main').innerHTML=`<section id="result" class="zone z1 tab-a" tabindex="-1" aria-label="The result">${ALONE()}${young('small')}${young('n1000')}</section>`;$$('#kinds,#ages,#tabs,#stops').forEach(e=>e.remove());$('.asof').textContent='Prices to the close of '+day(END,{wd:1,y:1});
-  const shown=()=>{if(list()!=='tm')younger(list())},asked=listAsked();if(asked&&asked!=='tm')pick(asked);shown();header();choose(shown);phone.addEventListener('change',shown);return}
+  const shown=()=>{if(list()!=='tm')younger(list())},asked=listFirst();if(asked!=='tm')pick(asked);shown();header();choose(shown);phone.addEventListener('change',shown);return}
 /* ---------- sums the sentences need ---------- */
 const sum=(a,f=r=>r)=>a.reduce((s,r)=>s+f(r),0),by=(a,k,v)=>{const m=new Map;a.forEach(r=>m.set(k(r),(m.get(k(r))||0)+v(r)));return[...m].sort((x,y)=>y[1]-x[1])};
 const WHO=F.who?F.who.shares:[],WOLD=F.who_old?F.who_old.shares:[],HELDP=sum(WHO.filter(r=>r[3]),r=>r[2]),GONEP=sum(WHO.filter(r=>!r[3]),r=>r[2]),NH=WHO.filter(r=>r[3]).length,NG=WHO.length-NH,SECP=by(WHO,r=>r[1],r=>r[2]);
@@ -589,7 +589,7 @@ addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))setTimeout(open
 addEventListener('hashchange',openIt);
 /* come from another page to a part far down, with motion switched off: the browser jumps before the pictures stand, so once they do, to its place again; not on the way back, where the browser knows the place. With motion on the browser glides there and follows what grows on the way; a second jump into that glide ends 370 to 2,300 px past the part (31 December) */
 if(calm.matches&&location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate')addEventListener('load',()=>setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}),80));
-{const l=listAsked();if(l&&l!=='tm')pick(l)}
+{const l=listFirst();if(l!=='tm')pick(l)}
 const fold=folds();fold();QUEUE.do($('#t-months'),()=>draw('t-months',tables));draw('get-months',files);render();header();
 choose(render);
 phone.addEventListener('change',()=>{fold();render()});document.fonts.ready.then(()=>{$('#c-strip')?._paint?.()});

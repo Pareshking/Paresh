@@ -20,6 +20,10 @@ const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
 /* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
 const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
+/* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
+   with: the list of the address; where the address says nothing the kept one, which it then says; else Total Market, which every link to a part of a page or a choice means */
+const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);if(k==='tm')u.searchParams.delete('list');else u.searchParams.set('list',listWord(k));try{history.replaceState(history.state,'',u)}catch{}};
+const listFirst=()=>{let k=listAsked();if(!k&&!location.search&&!location.hash){try{k=listAsked(localStorage.getItem('list'))}catch{}if(k)listKeep(k)}return k||'tm'};
 /* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
 const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
   let[i,f='']=s.split('.');if(f.length>p){const up=f[p]>'4';f=f.slice(0,p);if(up){const n=(+(i+f)+1+'').padStart(p+1,'0');i=n.slice(0,n.length-p);f=p?n.slice(-p):''}}else f=f.padEnd(p,'0');

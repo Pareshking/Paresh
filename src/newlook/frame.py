@@ -81,7 +81,7 @@ def begin(mark: str = "") -> Look | None:
     run here (route.py).
 
     `mark`: what the owner's browser is to keep, in the switch's "owner" position."""
-    have = pages.built()
+    have, lost = pages.built(), pages.lost()
     page = have.get(pages.asked())
     if page is None or st.query_params.get(TODAY_PARAM) == "today":
         st.session_state[_TODAY] = True
@@ -96,7 +96,7 @@ def begin(mark: str = "") -> Look | None:
         "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "files": pages.files(p)}
                   for n, p in have.items()},
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
-        "moved": pages.MOVED, "part": pages.PART,
+        "moved": pages.MOVED, "part": pages.PART, **({"lost": lost} if lost else {}),
     })
     look = Look(page)
     look.early()

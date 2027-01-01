@@ -343,13 +343,13 @@ const nothing=()=>`<section id="tonight" class="zone z1 tab-a" aria-labelledby="
 let fold=()=>{};
 function show(v){take(v);SUM=L?.value?Math.round(L.value):1e6;const ok=!!L?.state;$('main').innerHTML=ok?front()+yoursPart()+movesPart()+lookPart():nothing();$('#stops').hidden=!ok;$$('input[name=list]').forEach(i=>i.checked=i.value===v);if(v==='tm')delete document.documentElement.dataset.list;else document.documentElement.dataset.list=v;document.title='Actions: '+LISTS[v][1];document.body.classList.toggle('few0',!TM);
   const t=$('#stops b');if(t)t.textContent=CHECK?'Orders':AFTER?'Done':'Plan';foot();if(!ok)return;part('#plan',planBox);part('#t-all',tables);part('#queue',queue);if(L.since)part('#since',since);part('#mine',own);fold=folds();fold();render();$('#twenty').addEventListener('toggle',()=>model())}
-const first=listAsked()||'tm';part('#none',load);show(first);header();holds('.bench,.ask,.orders');slimBar();
+const first=listFirst();part('#none',load);show(first);header();holds('.bench,.ask,.orders');slimBar();
 /* the tabs follow the parts that stand on the page: anew for each list */
 const follow=()=>{if(L?.state)tabs()};follow();
 /* how much of the bar stays on the phone's screen: the answer to a touch stands under it */
 {const h=()=>$('main').style.setProperty('--slimh',Math.max(0,$('#bar').offsetHeight-$('#site').offsetHeight)+'px');QUEUE.do($('#bar'),()=>{h();new ResizeObserver(h).observe($('#bar'))})}
 phone.addEventListener('change',()=>{fold();render()});
-$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{show(i.value);follow();scrollTo({top:0,behavior:'instant'})},'Now showing another list')));
+$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>change(()=>{listKeep(i.value);show(i.value);follow();scrollTo({top:0,behavior:'instant'})},'Now showing another list')));
 /* a link to a fold opens it, on the page and from outside */
 const goTo=h=>{const t=h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));if(!t)return;for(let d=t.matches('details')?t:t.closest('details');d;d=d.parentElement.closest('details'))d.open=true};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)goTo(a.hash)});goTo(location.hash);

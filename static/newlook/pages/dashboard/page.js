@@ -852,14 +852,15 @@ function render(){
   $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
   results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
 }
-/* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one read last */
+/* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one chosen last, on any page */
+listFirst();
 const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000'}[k]));
 {const k=named(P0.get('list'))||named(P0.get('sys'))||named(store.get('list'));if(k){cur=k;$(`input[name=list][value=${k}]`).checked=true}}
 /* what is folded on the phone stands open on a larger screen. One heading, two places: above the fall on the phone, under it on the computer */
 const wideNow=folds(w=>$(w?'#slot-wide':'#slot-phone').append($('#fall-words')));
 holds('.fall,#res,#know,#rows,#c-usual,#c-ways,.hero>div');
 wideNow();render();header();
-$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;store.set('list',cur);beadAt=null;change(render,`Now showing the ${LISTS[cur].mid||LISTS[cur].name} list`)}));
+$$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;listKeep(listAsked(cur));beadAt=null;change(render,`Now showing the ${LISTS[cur].mid||LISTS[cur].name} list`)}));
 $$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true)}));
 $$('input[name=order]').forEach(i=>i.addEventListener('change',()=>{order=i.value;rows(cur,LISTS[cur],true);$('#say').textContent=order==='room'?'Rows in order of least room':'Rows in order of the change this month'}));
 $('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top,row1=()=>$('#rows .row[data-s]').getBoundingClientRect().top,r0=row1();if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);/* opened, the choice of order appears above the rows: the rows stay where they were. Shut, the button does */quiet=performance.now()+300;scrollBy({top:all20?row1()-r0:b.getBoundingClientRect().top-t,behavior:'instant'})});

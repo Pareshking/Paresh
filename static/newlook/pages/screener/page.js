@@ -685,6 +685,7 @@ function read(q){
    Of each entry: key, the choice without the open row; open; kind: 'step', 'card', 'sheet', 'jump'; y, where the reader stood */
 history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
+listFirst();
 /* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
 let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
 const write=(o,push)=>{if(push)LATER=null;history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER?location.href:query()||location.pathname)};
@@ -805,7 +806,7 @@ $('#th').addEventListener('focusin',e=>{const h=e.target.closest('[data-sort]');
 $('#th').addEventListener('focusout',()=>{if(C[popFor])unpop()});
 addEventListener('scroll',()=>{if(popFor&&performance.now()>quiet)unpop()},{passive:true});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.name==='list'){setList(t.value);go(LISTS[t.value].n+': ')}
+  if(t.name==='list'){listKeep(t.value);setList(t.value);go(LISTS[t.value].n+': ')}
   else if(t.name==='cols'){S.cols=t.value;const y=$('#sets').getBoundingClientRect().top;const c=cols();unpop();table();save();document.body.dataset.cols=S.cols;$('#say').textContent=c.map(k=>C[k].h).join(', ')}
   else if(t.name==='map'){S.map=t.value;drawMap(1);save();$('#say').textContent='Now showing '+MAP[S.map].t}
   else if(t.dataset.hold){const s=t.dataset.hold;t.checked?mine.add(s):mine.delete(s);keepMine(M.asof);$(`#bd tr.r[data-s="${CSS.escape(s)}"]`)?.classList.toggle('my',t.checked);if(MAPPED)$('#c-map')._paint();fbar();$('#say').textContent=t.checked?'Ticked: it is ringed on the map and stands in “My shares”':'Tick taken away'}

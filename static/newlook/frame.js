@@ -176,6 +176,7 @@ function more(d) {
 /* ---------- show a page, draw it, draw it again ---------- */
 const dayOf = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 async function show(page, key) {
+  if (S.lost?.push(key) > 2 && S.lost[1] !== key) S.lost = null;      // the line on a wrong address stands until the reader goes on
   S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, stay: null, search: location.search, shape: shapeFor(page)}); stop();
   try {
     const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
@@ -205,6 +206,7 @@ function draw() {
   else if (f.busy) {tell(f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`);
     S.timers.push(setTimeout(tell, 60000, `${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
   else $('#ld-line').hidden = true;
+  if (S.lost) {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; tell(`${p.outerHTML} This is the Dashboard; the menu at the top leads to the others.`)}
   back ? back() : land(); if (!S.queue) {step('whole'); keepShape()}
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
@@ -323,6 +325,12 @@ function frame(c) {
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
   const part = d.part?.[word(here())]; if (part && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + part);       // an old address whose page is now a part of another
+  /* an address that is no page (S415): the page it means (/Screener), else the Dashboard, with a line that says so. Streamlit may have put the Dashboard's address there before this runs */
+  if (d.lost) {
+    const [was, to] = d.lost, now = word(here()), first = S.was !== was; S.was = was;
+    if (!to && (now === was || first && !now)) S.lost = [was];
+    if (now === was) {history.replaceState(history.state, '', folder(location.pathname) + to + (to ? location.search + location.hash : '')); bar()}
+  }
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
