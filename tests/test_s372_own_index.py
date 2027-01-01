@@ -125,13 +125,12 @@ def test_actions_since_the_last_change(nse, monkeypatch, day, change, ix, joined
 
 def _actions(monkeypatch, closes, day, change):
     from src.loaders import price_limits
-    from src.newlook.lib import systems
-    from src.ui import indices_data
+    from src.newlook.lib import everybody, systems
     px = pd.DataFrame({"A": 1.0, "B": 2.0}, index=closes.index[closes.index >= T("2026-11-02")])
     y = NS(as_of=day, book=pd.DataFrame({"Symbol": ["A"]}), ranking=pd.DataFrame({"Symbol": ["A"], "Company Name": ["A Ltd"]}), deep=px, emptied=None,
            rules=NS(buffer_n=90, high_pct=.8, exit_ema=200), series=NS(equity=pd.Series(1.0, index=px.index)))
     monkeypatch.setattr(systems, "all_of", lambda site: dict.fromkeys(systems.LISTS, y))
-    monkeypatch.setattr(indices_data, "frames", lambda: NS(until=lambda d: NS(close=closes[:d])))
+    monkeypatch.setattr(everybody, "indices", lambda d: NS(close=closes[:d]))
     monkeypatch.setattr(price_limits, "AtLimit", lambda *a: None)
     monkeypatch.setattr(actions, "one_list", lambda y, index: {"state": "early", "since": actions.since({"day": change, "left": [["A"]], "came": [["B"]]}, px, index, day),
                                                                **{k: [] for k in ("stay", "out", "come", "wait", "climbed", "fell", "able", "evenings")}, "last": None})
