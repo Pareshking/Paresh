@@ -22,7 +22,7 @@ before and looks for itself. Who reads such a run: the catch-up takes it as a su
 the watchdog as a slot that fired; the alert scan reads past it (alert_green_scan.stopped), as it has no warning to judge by.
 
 Usage:
-  fetch_done.py --job screener|daily --repo OWNER/NAME --store PATH [--event schedule] [--attempt 1]
+  fetch_done.py --job screener|daily --repo OWNER/NAME --published FOLDER [--event schedule] [--attempt 1]
 Prints the reason, and "run=yes" or "run=no" (to $GITHUB_OUTPUT too). It starts nothing and writes no data file.
 """
 from __future__ import annotations
@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 WORKFLOW = {"screener": "screener_sync.yml", "daily": "daily_sync.yml"}
 LOOKS = ("schedule", "workflow_run")     # the runs nobody asked for; any other event is somebody's wish
+STORE = "screener_prices.parquet"        # the published store, by its name on the release
 SLOT = time(13, 7)                       # screener_sync.yml's cron, UTC: which day's slot a late run belongs to
 MONTH_END = 3
 RANKED = ("ind_niftytotalmarket_list.csv", "ind_nifty1000_list.csv", "ind_nanocap_list.csv")
@@ -138,10 +139,10 @@ def last_success(repo: str, workflow: str) -> datetime | None:
     return parse_instant(rows[0].get("run_started_at") or rows[0].get("created_at")) if rows else None
 
 
-def published_at(repo: str, asset: str = "screener_prices.parquet") -> datetime | None:
+def published_at(repo: str) -> datetime | None:
     from src.core.market_time import parse_instant
     for a in _read(f"repos/{repo}/releases/tags/data-latest").get("assets", []):
-        if a["name"] == asset:
+        if a["name"] == STORE:
             return parse_instant(a["updated_at"])
     return None
 
@@ -168,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--job", required=True, choices=sorted(WORKFLOW))
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
-    ap.add_argument("--store", type=Path, required=True, help="the published Screener store")
+    ap.add_argument("--published", type=Path, required=True, help="the folder the published store was downloaded to")
     ap.add_argument("--event", default="schedule")
     ap.add_argument("--attempt", type=int, default=1)
     a = ap.parse_args(argv)
@@ -176,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         run, why = True, "somebody asked for this run"
     else:
         try:
-            run, why = look(a.job, a.repo, a.store)
+            run, why = look(a.job, a.repo, a.published / STORE)
         except Exception as exc:  # noqa: BLE001  (a look that fails must never cost a night its fetch)
             run, why = True, f"could not tell ({type(exc).__name__}: {exc})"
     said = f"{'Runs' if run else 'Stopped'}: {why}"

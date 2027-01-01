@@ -95,7 +95,7 @@ jobs:
         run: |
           mkdir -p /tmp/published
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir /tmp/published --pattern screener_prices.parquet || true
-          python scripts/fetch_done.py --job daily --store /tmp/published/screener_prices.parquet \
+          python scripts/fetch_done.py --job daily --published /tmp/published \
             --event "$GITHUB_EVENT_NAME" --attempt "$GITHUB_RUN_ATTEMPT"
 
   sync:
