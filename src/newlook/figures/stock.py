@@ -523,7 +523,9 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         a, b = out[x["each"].index(was)], out[-1]
         if abs(b / a - 1) >= .01 and abs(was["of"][0] - x["now"]["of"][0]) <= .02:     # of two days that are compared one file is of another day (SMS Pharma), or everybody got shares
             return None
-    return out
+    # the last count beside today's number by NSE's own market value: a share just listed has only its last balance sheet, before its owners got more (Encube: 1 crore for 30)
+    now = float(getattr(g.inputs, "shares_now", {}).get(s) or 0)
+    return None if now > 0 and not .8 <= out[-1] / now <= 1.25 else out
 
 
 def _of_todays_shares(y: list[dict], shares_now: float | None) -> list[dict]:

@@ -122,7 +122,7 @@ def test_the_shares_a_company_came_to_the_exchange_with_count_from_its_first_day
     """Atomberg, listed on 18 December 2026: 59,957 shares to March, 54.87 crore seen on the 30th; its owners of the 18th each held "0.00 crore"."""
     from src.loaders import share_counts
     held = [(T("2026-03-31"), 59957 / 1e7), (T("2026-12-30"), 54.8723634)]
-    g = NS(all=NS(day=DAY), inputs=inputs(results([USUAL]), counts={"AAA": share_counts.from_listing(held, T("2026-12-18")), "LATE": held}))
+    g = NS(all=NS(day=DAY), inputs=inputs(results([USUAL]), shares=54.9, counts={"AAA": share_counts.from_listing(held, T("2026-12-18")), "LATE": held}))
     assert stock._owners_of(g, "AAA", owners("2026-12-18")) == [54.8723634]
     assert stock._owners_of(g, "LATE", owners("2026-12-18")) is None        # no day of a listing: the owners are said of each 100
     assert share_counts.from_listing(held, None) == held and share_counts.from_listing(held, pd.NaT) == held
@@ -274,3 +274,11 @@ def test_a_quarter_of_one_whole_crore_whose_signs_cannot_both_be_true_stands_as_
     lost, clear, fine = (quarters([USUAL] * 7 + [r])[-1] for r in ((1.0, 2.68, 2.0, 0.61), (7.0, 20.0, 9.0, 0.61), (1.25, 2.68, 2.0, 0.61)))
     assert lost["x"] == pytest.approx(-1.01, abs=.01) and lost["asfiled"] and lost["eps"] == 0.61
     assert not clear["asfiled"] and not fine["asfiled"]                                 # a larger profit, or one told to a hundredth of a crore, gives the number of shares
+
+
+@pytest.mark.parametrize(("today", "is_"), [(30.49, None), (1.2, [1.013]), (1.0, [1.013]), (.6, None), (None, [1.013])])
+def test_a_number_of_shares_far_from_todays_is_not_written(today, is_):
+    """Encube, listed on 10 December 2026: 1.013 crore shares by its balance sheet of March, 30.49 by NSE's market value; the page drew "0.72 crore" for its
+    main owners. Twelve pages, eleven of them just listed. Without a market value the count stands."""
+    g = NS(all=NS(day=DAY), inputs=inputs(results([USUAL]), shares=today, counts={"AAA": [(T("2026-03-31"), 1.013)]}))
+    assert stock._owners_of(g, "AAA", owners("2026-12-10")) == is_
