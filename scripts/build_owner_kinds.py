@@ -41,9 +41,10 @@ DAYS, MOVED = 100, .1       # the list asked for each night goes back so far, ov
 LINES = {"NameOfTheCompany", "WhetherTheListedEntityIsPublicSectorUndertaking", "NameOfTheShareholder", "ShareholdingAsAPercentageOfTotalNumberOfShares", "CategoryOfOtherIndianShareholders",
          "CategoryOfOtherForeignShareholders", "NameOfSignificantBeneficialOwners", "NameOfRegisteredOwner", "NationalityOfSignificantBeneficialOwners"}
 # the promoters' tables of the file -> what stands in them
-TABLES = {"IndividualsOrHUF": "person", "NonResidentIndividualsOrForeignIndividuals": "person", "CentralGovernmentOrStateGovernments": "state", "OthersIndianShareholders": "indian",
+TABLES = {"IndividualsOrHUF": "person", "NonResidentIndividualsOrForeignIndividuals": "person", "CentralGovernmentOrStateGovernments": "state", "OthersIndianShareholders": "indian", "IndianFinancialInstitutionsOrBanks": "indian",
           "OtherForeignShareholders": "foreign", "ForeignPortfolioInvestor": "foreign"}
 LEGAL = re.compile(r"\b(private|pvt|limited|ltd|llp|inc|incorporated|corp|plc|p|l|the|company|co|and)\b")
+BUSINESS = re.compile(r"\b(limited|ltd|corporation|corpn|company|co|industries|bank|tidco|nigam)\b", re.I)
 COMPANY = re.compile(r"\b(limited|ltd|pvt|private|llp|inc|plc|corporation|corp|gmbh|ag|bv|nv|sa|trust|holdings?|company|investments?|partners|fund|lp|llc|government|president)\b", re.I)
 PEOPLE = re.compile(r"\b(family|huf|h u f|karta|partner(s|ship)?|firm|relatives?)\b", re.I)
 # words of a person's name that say nothing of his family
@@ -107,9 +108,9 @@ def family(people: list[tuple[str, float]], trusts: bool = False) -> tuple[str, 
     return ("family", "") if trusts else ("persons", "") if several and not (held and max(v for _, v in each.values()) >= .9 * held) else ("person", "")
 
 
-def kind_of(f: dict, listed: dict[str, str], changed: set[str] = frozenset()) -> dict:
-    """{kind, name, through, part, why} of one filing (`read`). listed: {plain(name): name} of the companies of the exchange; changed: plain names of
-    companies that had another name once. The word founders is not in the file: see docs/archive/S359_COMPANIES/rules.md, O10."""
+def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None = None) -> dict:
+    """{kind, name, through, part, why} of one filing (`read`). listed: {plain(name): name} of the companies of the exchange; former: {plain(name):
+    the names a company had before}. The word founders is not in the file: see docs/archive/S359_COMPANIES/rules.md, O10."""
     out = {"kind": "unknown", "name": "", "through": "", "part": None, "why": ""}
     who, total = f["who"], f["all"]
     if total < .005:
@@ -138,29 +139,37 @@ def kind_of(f: dict, listed: dict[str, str], changed: set[str] = frozenset()) ->
             here = companies
         here.append(x | {"behind": sorted({" ".join(b["person"].split()) for b in mine})})
     of = {k: sum(x["part"] for x in v) for k, v in (("people", people), ("companies", companies), ("state", state), ("trusts", trusts))}
-    if of["state"] > total / 2:
-        top = state[0]
-        return out | {"kind": "government", "name": government(top["name"]), "part": top["part"], "why": "the Government among the promoters"}
     first = companies[0] if companies else None
-    if first and f["public_sector"] and of["companies"] > total / 2 and of["people"] < total / 10:
-        return out | {"kind": "government", "through": tidy(first["name"], listed, f["company"]), "part": first["part"], "why": "filed as a public sector company"}
+    if of["state"] > total / 2 or (f["public_sector"] and of["people"] < total / 10 and (state or first)):
+        itself = [x for x in state if not BUSINESS.search(x["name"])]           # "Indian Oil Corporation" stands in the Government's table of Chennai Petroleum
+        top = itself[0] if itself else None
+        through = "" if top and of["state"] > 0 else tidy((state or companies)[0]["name"], listed, f["company"])
+        return out | {"kind": "government", "name": government(top["name"]) if top else "", "through": through, "part": round(of["state"] or first["part"], 2),
+                      "why": "the Government among the promoters" if of["state"] > total / 2 else "filed as a public sector company"}
     persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
     is_listed = first is not None and plain(first["name"]) in listed
+    namesake = next((x for x in companies if x["part"] >= 1 and f["company"] and _first(x["name"]) == _first(f["company"])), None)
+    if namesake and first and not is_listed and _first(first["name"]) != _first(f["company"]):
+        first = namesake | {"part": first["part"]}              # Kennametal Inc holds 24 of Kennametal India, its Swiss company 51: the name a reader knows
     if first and (is_listed or of["people"] <= total / 3) and first["part"] > total / 2 and (is_listed or not (x_people(people) and first["where"] == "indian")):
         return out | {"kind": "parent", "name": tidy(first["name"], listed, f["company"]), "part": first["part"], "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
-    group = [x for x in companies if first and x["name"].lower().split()[0] == first["name"].lower().split()[0]]
+    group = [x for x in companies if first and _first(x["name"]) == _first(first["name"])]
     if first and of["people"] <= total / 3 and sum(x["part"] for x in group) > total / 2 and not (x_people(people) and first["where"] == "indian"):
         return out | {"kind": "parent", "name": tidy(first["name"], listed, f["company"]), "part": first["part"], "why": "companies of one name"}
     theirs = of["people"] + sum(x["part"] for x in companies if x["where"] == "indian" and plain(x["name"]) not in listed) * bool(x_people(people)) + of["trusts"] * bool(people)
     if persons and theirs > 2 / 3 * total:
         kind, word = family(persons, any(re.search(r"\bfamily\b.*\btrust\b", x["name"], re.I) for x in people))
-        founding = kind == "family" and len(word) > 3 and word in re.sub(r"['\u2019]s\b|[.,()]", " ", f["company"].lower()).split() and plain(f["company"]) not in changed
+        founding = kind == "family" and len(word) > 3 and word in re.sub(r"['\u2019]s\b|[.,()]", " ", f["company"].lower()).split() and all(word in w.lower() for w in (former or {}).get(plain(f["company"]), ()))
         kind = "persons" if kind == "person" and of["people"] <= total / 2 else kind         # who stands behind the companies beside him, the file does not say
         why = "people" if of["people"] - by_file > total / 2 else "people behind its companies or trusts" if of["people"] > total / 2 else "people, and companies filed with them"
         return out | {"kind": kind, "name": "founding" if founding else "", "part": round(theirs, 2), "why": why}
     if of["trusts"] > total / 2:
         return out | {"kind": "trust", "name": tidy(trusts[0]["name"], listed, f["company"]), "part": trusts[0]["part"], "why": "a trust, nobody named behind it"}
     return out | {"why": "no one kind holds most of it"}
+
+
+def _first(name: str) -> str:
+    return (plain(name).split() or [""])[0]
 
 
 def x_people(people: list[dict]) -> bool:
@@ -176,23 +185,23 @@ def government(name: str) -> str:
 
 FORMS = {"ag": "AG", "aktiengesellschaft": "AG", "gmbh": "GmbH", "se": "SE", "plc": "PLC", "inc": "Inc", "inc.": "Inc", "incorporated": "Inc", "corp": "Corp", "corp.": "Corp", "bv": "B.V.", "nv": "N.V.", "sa": "S.A.",
          "ab": "AB", "as": "A/S", "asa": "ASA", "oyj": "Oyj", "oy": "Oy", "kg": "KG", "spa": "S.p.A.", "sas": "S.A.S.", "llc": "LLC", "lp": "L.P.", "kgaa": "KGaA", "co": "Co", "co.": "Co"}
-HERE = re.compile(r"[\s,.(]*\b(private|pvt|limited|ltd|lt|pte|llp)\b[\s.)]*$", re.I)
+HERE = {"private": "Private", "pvt": "Private", "limited": "Limited", "ltd": "Limited", "lt": "Limited", "pte": "Pte", "llp": "LLP"}
 
 
 def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
     """A company's name as a page prints it: as the exchange writes it where it is listed, capitals in ordinary letters, without its legal form, unless it
     would then read like the name of the company it owns (`own`): "Unilever" of Hindustan Unilever, "Siemens AG" of Siemens."""
     from src.newlook.lib import names
-    name = listed.get(plain(name), name)
-    name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", name, flags=re.I).strip()
-    name = names._calm(name)
-    while (cut := HERE.sub("", name)) != name and len(cut) > 2:
-        name = cut
-    name = re.sub(r"\b([BNS])[. ]\s?([VA])\.?$", r"\1\2", name)
-    words = re.sub(r"\bA/S$", "AS", name).split()
+    name = " ".join(listed.get(plain(name), name).split())
+    name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", name, flags=re.I).strip(" .,")
+    calm = names._calm(name)
+    if calm != name:            # "COLGATE-PALMOLIVE" has two capitals
+        calm = re.sub(r"(?<=[a-z]-)[a-z]", lambda m: m[0].upper(), calm)
+    words = re.sub(r"\bA/S$", "AS", re.sub(r"\b([BNS])[. ]\s?([VA])$", r"\1\2", calm)).split()
     form = []
-    while len(words) > 1 and words[-1].strip("(),").lower() in FORMS:
-        form.insert(0, FORMS[words.pop().strip("(),").lower()])
+    while len(words) > 1 and (w := words[-1].strip("(),.").lower()) in FORMS | HERE:
+        form.insert(0, (FORMS | HERE)[w])
+        words.pop()
     words = ["Sri" if w == "SRI" else "The" if w == "THE" else w for w in words]
     bare = " ".join(words).strip(" .,-")
     return f"{bare} {' '.join(form)}" if form and plain(own).startswith(plain(bare)) else bare
@@ -200,16 +209,19 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
 
 # ── the file ──────────────────────────────────────────────────────────────────
 
-def known() -> tuple[dict[str, str], set[str]]:
-    """({plain name: name} of every company the exchange lists, the plain names of those that had another one once)."""
+def known() -> tuple[dict[str, str], dict[str, set[str]]]:
+    """({plain name: name} of every company the exchange lists, {plain name: the names it had before})."""
     now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["NAME OF COMPANY"])["NAME OF COMPANY"]
-    was = pd.read_csv(RENAMED, skipinitialspace=True, usecols=["NEW NAME OF THE COMPANY"])["NEW NAME OF THE COMPANY"].dropna()
-    return {plain(n): " ".join(str(n).split()) for n in now}, {plain(n) for n in was}
+    former: dict[str, set[str]] = {}
+    for _, g in pd.read_csv(RENAMED, skipinitialspace=True).dropna(how="any").groupby("SYMBOL"):
+        for new in set(g["NEW NAME OF THE COMPANY"]):
+            former.setdefault(plain(new), set()).update(g["OLD NAME OF THE COMPANY"])
+    return {plain(n): " ".join(str(n).split()) for n in now}, former
 
 
-def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str], changed: set[str]) -> dict:
+def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str], former: dict[str, set[str]]) -> dict:
     f = read(lines)
-    return {"ticker": symbol, **kind_of(f, listed, changed), "all": round(f["all"], 2), "day": day, "filed": str(filed)[:10]}
+    return {"ticker": symbol, **kind_of(f, listed, former), "all": round(f["all"], 2), "day": day, "filed": str(filed)[:10]}
 
 
 def whose_state(d: pd.DataFrame, listed: dict[str, str]) -> pd.DataFrame:
@@ -218,7 +230,7 @@ def whose_state(d: pd.DataFrame, listed: dict[str, str]) -> pd.DataFrame:
     code = {tidy(n, listed): s for s, n in zip(codes["SYMBOL"], codes["NAME OF COMPANY"], strict=True)}
     of = d[(d["kind"] == "government") & (d["through"] == "")].set_index("ticker")["name"].to_dict()
     need = (d["kind"] == "government") & (d["through"] != "")
-    d.loc[need, "name"] = [of.get(code.get(t, ""), "") for t in d.loc[need, "through"]]
+    d.loc[need, "name"] = [n or of.get(code.get(t, ""), "") for n, t in zip(d.loc[need, "name"], d.loc[need, "through"], strict=True)]
     return d
 
 
@@ -236,14 +248,14 @@ def write(new: list[dict], out: Path) -> pd.DataFrame:
 def build(files: list[Path], out: Path) -> int:
     """From the filings read once (columns as in scripts/collect_owner_files.py), one company after the other."""
     import pyarrow.parquet as pq
-    listed, changed = known()
+    listed, former = known()
     got: dict[tuple, list] = {}
     for p in files:
         for b in pq.ParquetFile(p).iter_batches(columns=["symbol", "quarter", "sent", "line", "start", "end", "part", "value"], batch_size=200_000):
             for s, q, sent, *line in zip(*(b.column(i).to_pylist() for i in range(8)), strict=True):
                 if line[0] in LINES:
                     got.setdefault((s, q, sent or ""), []).append(tuple(line))
-    rows = [row(s, q, sent, lines, listed, changed) for (s, q, sent), lines in sorted(got.items())]
+    rows = [row(s, q, sent, lines, listed, former) for (s, q, sent), lines in sorted(got.items())]
     d = write(rows, out)
     print(f"{len(rows):,} filings; {len(d):,} companies: {d['kind'].value_counts().to_dict()}")
     return 0
@@ -299,10 +311,10 @@ def renew(out: Path, most: int) -> int:
         old = held[~held["ticker"].isin(filed) & held["ticker"].isin(who) & (pd.to_datetime(held["day"]) < today - pd.Timedelta(days=DAYS + 30))]["ticker"].tolist()
         if left > 0 and old:
             files.read_bse(cache, old[:min(left, 10)], 1.5)
-        listed, changed = known()
+        listed, former = known()
         import gzip
         new = [json.loads(gzip.decompress(p.read_bytes())) for p in sorted(cache.glob("*.json.gz"))]
-    rows = [row(d["symbol"], d["quarter"], d["sent"], [tuple(x) for x in d["lines"]], listed, changed) for d in new]
+    rows = [row(d["symbol"], d["quarter"], d["sent"], [tuple(x) for x in d["lines"]], listed, former) for d in new]
     before = held.set_index("ticker")
     for x in rows:
         was = before.loc[x["ticker"]] if x["ticker"] in before.index else None
