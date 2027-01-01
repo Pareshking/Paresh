@@ -32,7 +32,7 @@ NOT_HELD = ()              # S389: whether the strongest shares inside each size
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
-         "qualified_now.json")
+         "qualified_now.json", "reference/nse/index_weights.csv")
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -363,8 +363,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if record is not None and record >= mf.SINCE else None
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
-    money = bf.market_money(closes)
-    out["weights"] = None if money is None else {n: bf.whole_numbers(money)[k] for n, k in (("Nifty 50", "Nifty 50"), ("250 micro", "250 micro"))}
+    money, sheet = bf.market_money(closes), bf.weighed(market.index[-1])
+    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in ("Nifty 50", "250 micro")}, "on": iso(sheet[0]) if sheet else None}
     past = _past(px, masks, broad, reach) if reach is not None else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
