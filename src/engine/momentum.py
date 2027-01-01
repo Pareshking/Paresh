@@ -354,8 +354,6 @@ class MomentumEngine:
             ath_series(), ath_date_series(), self.corporate_actions
         )
         window_ath = high_src.max()
-        from src.loaders import closes_beside
-        counted = closes_beside.carried(high_src.index[-1], high_src)
         if not snapshot_ath.empty:
             ath = pd.concat(
                 [snapshot_ath.reindex(window_ath.index), window_ath], axis=1
@@ -364,6 +362,8 @@ class MomentumEngine:
         else:
             ath = window_ath
             ath_source = "in_memory_window"
+        pct_ath = ((latest_close - ath) / ath.replace(0, np.nan)) * 100
+        at_ath_s = pct_ath.map(lambda x: x >= -ATH_NEAR_PCT if pd.notna(x) else False)
         peak_dates = ath_date_series()
         if not peak_dates.empty:
             _pd_d = peak_dates.to_dict()
@@ -373,15 +373,6 @@ class MomentumEngine:
             )
         else:
             ath_date_str = pd.Series("", index=latest_close.index)
-        ath_source = pd.Series(ath_source, index=latest_close.index)
-        if counted is not None and len(counted):
-            # One figure and one day for every page (S368): the count of every close since 1997, carried on with the closes since. It stands
-            # over the two above, lower ones too: both keep prices from before a part was split off (ITC: 480.47, not 490.03).
-            ath = counted["high"].reindex(ath.index).fillna(ath)
-            ath_date_str.update(counted["day"].dt.strftime("%Y-%m-%d"))
-            ath_source.update("counted" + counted["why"].map(lambda w: f":{w}" if w else ""))
-        pct_ath = ((latest_close - ath) / ath.replace(0, np.nan)) * 100
-        at_ath_s = pct_ath.map(lambda x: x >= -ATH_NEAR_PCT if pd.notna(x) else False)
 
         # Period returns and Sharpes from cached period_metrics
         as_of_metrics = latest_as_of_date(pd.DatetimeIndex(self.prices.index))
