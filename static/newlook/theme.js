@@ -26,7 +26,7 @@ const hashId=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{re
 const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
 /* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
    with: the list of the address; where the address says nothing the kept one, which it then says; else Total Market, which every link to a part of a page or a choice means */
-const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);u.searchParams.delete('sys');if(k==='tm')u.searchParams.delete('list');else u.searchParams.set('list',listWord(k));try{history.replaceState(history.state,'',u)}catch{}};
+const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);u.searchParams.delete('sys');if(k==='tm')u.searchParams.delete('list');else u.searchParams.set('list',listWord(k));try{history.replaceState(history.state,'',u);const f=window.__newlook;if(f)f.S.search=location.search/* the page is drawn with it already: a tap on a tab draws nothing again */}catch{}};
 const listFirst=()=>{let k=listAsked();if(!k&&!location.search&&!location.hash){try{k=listAsked(localStorage.getItem('list'))}catch{}if(k)listKeep(k)}return k||'tm'};
 /* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
 const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
@@ -37,7 +37,7 @@ const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const cr=v=>'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const ico=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
 const phone=matchMedia('(max-width:47.99em)');
 /* a list that holds no share at all, as at the end of October 2008: e is emptied() of src/newlook/lib/book_figures.py. The same words on Dashboard, Actions and Portfolio */
@@ -162,6 +162,12 @@ function frame(host,o){
     /* the letters came later: the room is measured once more, with them */
     if(keep)QUEUE.letters(host,m=>host.contains(rd)?keep(m):null,()=>host.contains(rd)&&read())}},read);
 }
+/* a tall picture on a phone: when the line of figures above it has left the screen, a touch brings that line to the upper edge, over the picture; nothing else moves. It goes back when
+   the touched place leaves the screen or something else is touched (S422: fourteen pictures of 578 to 854 px were read blind) */
+const barFoot=()=>Math.max(0,$('#bar')?.getBoundingClientRect().bottom||0),nearRd=h=>{$('.rd',h).style.insetBlockStart=barFoot()+'px'};
+addEventListener('pointerdown',e=>{const h=e.target.closest?.('figure.viz');$$('.rd-far').forEach(q=>q.closest('figure')!==h&&q.classList.remove('rd-far'));const r=h&&phone.matches&&e.target.closest('.plot')&&$('.rd:not(.held)',h);if(!r||r.parentElement!==h)return;
+  if(r.classList.contains('rd-far')||r.getBoundingClientRect().top<barFoot()){r.classList.add('rd-far');nearRd(h)}},{capture:true,passive:true});
+addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figure'),c=$('.cur',h)?.getBoundingClientRect();if(!c||!c.height||c.bottom<q.getBoundingClientRect().bottom||c.top>innerHeight)q.classList.remove('rd-far');else nearRd(h)}),{passive:true});
 let uid=0;
 function under(host,o){
   if(!o.how&&!o.cap&&!o.table&&!o.turns)return;
@@ -205,18 +211,21 @@ const toShare=c=>'stock?stock='+encodeURIComponent(c);
 const shareLink=(c,name,small='',more='')=>`<a class="nl" href="${toShare(c)}" ${more}><span>${name}</span>${small?`<small>${small}</small>`:''}</a>`;
 /* signs a page may not have in its own drawer: a file to take along (never the arrow down, which means "further down this page"), the glass of a field */
 {const S={'i-file':'<symbol id="i-file" viewBox="0 0 20 20"><path d="M4.5 2.4h7l4 4.2v11h-11Z M11.3 2.6v4.2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.4 10.6h5.2M7.4 13.8h5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>','i-find':'<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>'},d=$('symbol')?.parentNode;if(d)for(const k in S)if(!document.getElementById(k))d.insertAdjacentHTML('beforeend',S[k])}
+/* the words of a picture of many shares, for who listens: the first three, and where the others are read; two thousand letters in one breath help nobody */
+const firstOf=(A,n=3)=>A.slice(0,n).join('; ')+(A.length>n?`. All ${A.length}, one by one, with the slider.`:'.');
 /* ---------- a field that finds a share while one types ----------
    seekBox(id, what it is for, words in the empty field) gives the markup; seek(host,{find,pick,none,miss}) wakes it.
    find(letters only, as typed) gives rows {k: code, html}; pick(row, input); none(as typed) the words when nothing fits; miss(as typed), if wanted, when one leaves or presses Enter with nothing found.
    finder([[code, name], …]) is a find() for a page's own shares: the exact code or name first, then what begins with the word, then a later word of a name */
-const seekBox=(id,label,hint='Name or code')=>`<div class="seek" id="${id}"><label class="vh" for="${id}-q">${label}</label>${ico('find').replace('<svg','<svg aria-hidden="true"')}<input id="${id}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${hint}"><div class="hits" id="${id}-l" role="listbox" aria-label="Shares found" hidden></div></div>`;
+const seekBox=(id,label,hint='Name or code')=>`<div class="seek" id="${id}"><label class="vh" for="${id}-q">${label}</label>${ico('find')}<input id="${id}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${hint}"><div class="hits" id="${id}-l" role="listbox" aria-label="Shares found" hidden></div></div>`;
 const finder=(all,row=(c,n)=>`<b>${n}</b> <small>${c}</small>`)=>{const L=t=>t.toLowerCase().replace(/&amp;|&/g,'and').replace(/[^a-z0-9]/g,''),W=t=>t.toLowerCase().replace(/&amp;|&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(),R=all.map(([c,n])=>({k:c,html:row(c,n),c:L(c),n:L(n),w:' '+W(n)}));
   return(q,raw)=>{const w=W(raw),O=new Set();[r=>r.c===q,r=>r.n===q,r=>r.c.startsWith(q)||r.n.startsWith(q),r=>r.w.includes(' '+w)].forEach(f=>R.forEach(r=>f(r)&&O.add(r)));return[...O]}};
 function seek(host,o){
-  const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[];
+  const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[],later;
+  /* what was found is said as well, once the typing rests: a list that appears is silent */const tell=n=>{clearTimeout(later);later=setTimeout(()=>{const s=$('#say');if(s&&!hits.hidden)s.textContent=n?n+' found':hits.textContent},500)};
   const shut=()=>{hits.hidden=true;inp.setAttribute('aria-expanded',false)};
   /* a word in another script has no letter we know: it is said, not met with silence */const other=()=>!bare(inp.value)&&/\p{L}/u.test(inp.value);
-  const show=()=>{const q=bare(inp.value),odd=other(),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q&&!odd;inp.setAttribute('aria-expanded',!!q||odd);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:odd?'<p>Nothing found. Names and codes are here in English letters only.</p>':''};
+  const show=()=>{const q=bare(inp.value),odd=other(),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q&&!odd;inp.setAttribute('aria-expanded',!!q||odd);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:odd?'<p>Nothing found. Names and codes are here in English letters only.</p>':'';tell(all.length)};
   const go=i=>{const r=rows[i];if(!r)return;shut();o.pick(r,inp)};
   const mark=()=>{$$('button',hits).forEach((b,i)=>b.setAttribute('aria-selected',i===on));on<0?inp.removeAttribute('aria-activedescendant'):inp.setAttribute('aria-activedescendant',hits.id+on)};
   inp.addEventListener('input',show);inp.addEventListener('focus',()=>inp.value&&show());
@@ -233,6 +242,8 @@ function header(){
   const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;
   /* a link of the menu to a part of this page: the menu does not stay over it */
   menu.addEventListener('click',e=>{if(e.target.closest('a')&&menu.matches(':popover-open'))menu.hidePopover()});
+  /* nor over what the Tab key reaches after its last link */
+  menu.addEventListener('focusout',e=>{const to=e.relatedTarget;if(to&&!menu.contains(to)&&!to.matches('.menu-btn')&&menu.matches(':popover-open'))menu.hidePopover()});
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}

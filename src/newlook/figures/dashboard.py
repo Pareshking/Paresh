@@ -52,7 +52,8 @@ def figures(site: Any) -> dict:
 # ── the calendar ──────────────────────────────────────────────────────────────
 
 def calendar(day: pd.Timestamp) -> dict:
-    """The next check and the close the list is bought at, the ones after, and the days the exchange is shut."""
+    """The next check and the close the list is bought at, the ones after, and the days the exchange is shut, from the first of `day`'s month on:
+    the page counts the month's trading days with them."""
     from src.engine.rebalance_calendar import next_rebalance
     from src.loaders.nse_calendar import not_a_session
     dates, d = [], day
@@ -60,7 +61,7 @@ def calendar(day: pd.Timestamp) -> dict:
         check, fill = next_rebalance(d)
         dates.append([bf.iso(check), bf.iso(fill)])
         d = pd.Timestamp(fill) + pd.Timedelta(days=1)
-    shut = [d for d in pd.date_range(day, day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
+    shut = [d for d in pd.date_range(day.replace(day=1), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
     held = price_to_profit._held(lambda: pd.read_csv(ROOT / "data" / "reference" / "nse" / "holidays.csv", parse_dates=["date"]).set_index("date")["description"],
                                  "holidays.csv", "only the holidays of a fixed date are known", {})
     return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d) or not_a_session(d.date()) or "Market closed")] for d in shut],

@@ -153,6 +153,16 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   else up.forEach((t, i) => { const z = figures(down[i]); figures(t).forEach((f, j) => {
     if (f !== z[j] && exact.get(f) !== z[j] && !/^\u20B9[\d,.]+$/.test(f) && !(f.split('.')[1]?.length > 3)) fault(`rounded once: ${f} or ${z[j]}? The figure sent ends in a five: send it with to_show() or number(\u2026, 4). "${t.slice(0, 60)}" after "${up.slice(Math.max(0, i - 2), i).join(' / ').slice(-60)}"`); }); });
 }
+if (name === 'backtest') { // a test of the reader's own runs to its result: on 1 January 2027 none did for an evening, and no other check here presses Apply
+  const p = await open(1280); await p.evaluate(() => { location.assign(location.pathname + '?test=1~set_bestmix'); }); await p.waitForTimeout(1500);
+  await p.waitForFunction(() => performance.getEntriesByName('newlook-whole').length > 0 && document.querySelector('#o-go')?.offsetWidth, undefined, { timeout: 120000 });
+  await p.click('#o-go'); 
+  await p.waitForFunction(() => document.querySelector('#o-go').dataset.o !== 'stop', undefined, { timeout: 300000 }).catch(() => {});
+  const [end, got] = await p.evaluate(() => [['#o-state', '#o-res'].map(q => document.querySelector(q).innerText.replace(/\s+/g, ' ').slice(0, 150)).join(' / '), /save|my/.test(document.querySelector('#o-go').dataset.o) && !!document.querySelector('#o-save')]);
+  console.log(`own test: ${end}`);
+  if (!got && !/prices are not loaded|cannot run now/.test(end)) fault(`a test of the reader's own gave no result: "${end}"`);
+  await p.context().close();
+}
 if (folder) {
   const all = [];
   for (const width of [360, 390, 768, 1024, 1280, 1440]) {

@@ -281,7 +281,7 @@ function steps(v,k,L){
   frame($('#c-steps'),{n,near:true,read:'Read the steps one by one',rest:{h:`${v.Mo}, in ${num(N)} share${N===1?'':'s'}`,r:[['',sg(tot),'in all']]},
     label:`How each of the ${N} shares moved the list in ${v.M}, in points. ${R.map((r,i)=>`${i<N?co(r[0]).z:nm(i)} ${pp(r[1])}`).join('; ')}. In all ${sg(tot)}.`,
     tip:i=>({h:nm(i),r:[['',pp(R[i][1]),'points'],['',sg(+R[i][3].toFixed(1)),'so far']]}),
-    how:'each step is one share, best first. Pale steps take away. The last line is the month\u2019s result.',
+    how:'each step is one share, best first, in points of the month\u2019s result. Pale steps take away. The last line is the month\u2019s result.',
     table:{head:['Step','Points added','Running total'],rows:R.map((r,i)=>[nm(i),pp(r[1]),pp(r[3])])},
     draw(w,g){const sm=w<560,h=sm?336:404,l=sm?g+24:34,r=sm?g+50:66,t=sm?16:20,b=sm?40:48,cw=(w-l-r)/n,hi=Math.max(...R.map(q=>Math.max(q[2],q[3]))),lo=Math.min(0,...R.map(q=>Math.min(q[2],q[3]))),pad=.25,y=q=>t+(h-t-b)*(hi+pad-q)/(hi-lo+2*pad),x=i=>l+cw*i;
       let s='';/* a month of \u221237% had 38 lines, one on the other */const by=[1,2,5,10,20].find(k=>(hi-lo)/k<=14)||50;for(let q=Math.ceil(lo/by)*by;q<=hi;q+=by){const L=q===0?'0':(q>0?'+':'\u2212')+Math.abs(q);s+=sm?H(0,w,y(q),q?'grid':'base')+T(g,y(q)-4,L,'num'):H(l,w-r,y(q),q?'grid':'base')+T(l-6,y(q)+5,L,'num','end')}
@@ -297,7 +297,7 @@ function steps(v,k,L){
       const topY=best.map(q=>y(q[3])+14);for(let i=topY.length-2;i>=0;i--)topY[i]=Math.max(topY[i],topY[i+1]+17);best.forEach((q,i)=>s+=N<3?T(x(i)+cw/2,y(Math.max(q[2],q[3]))-6,fin(q),'n','middle',fs)/* one or two wide steps: the name on its own */:T(x(i)+cw+(sm?4:6),topY[i],fin(q),'n','start',fs));
       /* a lower name that would run into an upper one (narrow phones) steps under it */
       const wide=q=>(co(q[0]).z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);/* from the highest of the upper names down: a name that steps under one may meet the next */[2,1,0].filter(j=>j<best.length).forEach(j=>{const q=R[j],B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
-      let last=-99;[N-3,N-2,N-1].filter(i=>i>2)/* named above already */.forEach(i=>{last=Math.max(low(i),last+17);s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
+      let last=-99;[N-3,N-2,N-1].filter(i=>i>2)/* named above already */.forEach(i=>{last=Math.max(low(i),last+17);if(last-12<y(0)&&last+3>y(0))last=y(0)+15;/* never across the line of zero */s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
       const e=y(tot),ex=w-(sm?g:0);s+=`<line x1="${x(n-1)}" x2="${w-r+(sm?2:3)}" y1="${e.toFixed(1)}" y2="${e.toFixed(1)}" style="stroke:var(--yours);stroke-width:3.5"/>`+T(ex,e+6,sg(tot),'v num','end',`style="font-size:var(${sm?'--pic-fig':'--picx-19'});${HALO(5)}"`)+T(ex,e-(sm?14:17),'the month','','end',fs);
       const tail=n-N,said=[R.some(q=>q[0]==='SOLD')?'shares sold':'',R.some(q=>q[0]==='COSTS')?'costs':''].filter(Boolean).join(', then ');if(tail&&h-b-e<34)s+=`<line x1="${x(N+tail/2).toFixed(1)}" x2="${x(N+tail/2).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
       s+=T(sm?ex:x(N)+cw*tail/2,h-b-e<34?h-5:e+(sm?26:27),said,'',sm?'end':'middle',fs)+'<g class="cur"></g>';
@@ -866,7 +866,7 @@ const wideNow=folds(w=>$(w?'#slot-wide':'#slot-phone').append($('#fall-words')))
 holds('.fall,#res,#know,#rows,#c-usual,#c-ways,.hero>div');
 wideNow();render();header();
 $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;listKeep(listAsked(cur));beadAt=null;change(render,`Now showing the ${LISTS[cur].mid||LISTS[cur].name} list`)}));
-$$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true)}));
+$$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true);$('#say').textContent=ask==='sell'?'The picture shows how easy each share is to sell':'The picture shows how each share did'}));
 $$('input[name=order]').forEach(i=>i.addEventListener('change',()=>{order=i.value;rows(cur,LISTS[cur],true);$('#say').textContent=order==='room'?'Rows in order of least room':'Rows in order of the change this month'}));
 $('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top,row1=()=>$('#rows .row[data-s]').getBoundingClientRect().top,r0=row1();if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);/* opened, the choice of order appears above the rows: the rows stay where they were. Shut, the button does */quiet=performance.now()+300;scrollBy({top:all20?row1()-r0:b.getBoundingClientRect().top-t,behavior:'instant'})});
 phone.addEventListener('change',()=>{wideNow();render()});
