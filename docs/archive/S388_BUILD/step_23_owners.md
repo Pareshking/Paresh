@@ -1,6 +1,6 @@
 # Step 23: what kind of owner each company has (S400)
 
-State of 1 January 2027, 11:20 IST: the rule, the loader, the words and the nightly step stand; **332 of about 1,900 companies are filled** (the 260 largest
+State of 1 January 2027, 11:10 IST: the rule, the loader, the words and the nightly step stand; **332 of about 1,900 companies are filled** (the 260 largest
 or so, and 65 that file at BSE only). The rest says "the main owners" as before. NSE's files (run 53076537566) had not come.
 
 ## Weak points first
@@ -64,6 +64,12 @@ year; at most 60 a night, ten of them at BSE. Nothing else to do by hand; a new 
 
 390 and 1280 px, whole, no error, nothing cut: State Bank of India, Hindustan Unilever, Dixon, TCS, Poonawalla Fincorp, ITC (and Hindustan Petroleum at 1280).
 
+## Tests
+
+The whole folder after the merge with the building branch (1 January, 11:06 IST): 7,631 passed, 3 skipped, and six of `tests/test_nse_prices.py` without their file:
+they read the published NSE closes, which `scripts/fetch_nse_closes.py` fetches. On GitHub that runs first, and all six pass there (run 53091311352).
+The guard of the new look (`test_s388_newlook_frame`) found that the nightly script leaned on the pages for its names; both now ask `src/core/company_names.py`.
+
 ## Not done yet
 
-The whole test folder to its end (1 January, 10:55 IST: 4,854 passed and one list mended, stopped by hand at about 57 of 100; the NSE closes are not kept on this machine, so six tests of them cannot run); `build` on all filings, with the largest unknown and the joint holders looked at again.
+`build` on all filings, with the largest unknown and the joint holders looked at again; the founders' sentences of the other large companies; the documents for weak point 5.
