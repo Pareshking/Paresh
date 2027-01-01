@@ -1,0 +1,8 @@
+import sys,pickle;from pathlib import Path;sys.path.insert(0,'.')
+import extra as x
+x.V={'live':{},'stop 15% + wait 90 days':{'stop':.15,'wait':92},'trail 20% + wait 90 days':{'trail':.20,'wait':92},'trail 20% + no buying below 200-day market':{'trail':.20,'market':True},
+'stop 15% + trail 20% (tighter wins)':{'stop':.15},'trail 10%':{'trail':.10},'stop 5% below cost':{'stop':.05},'place only (no average, no high)':{'sell_ema':0,'sell_in':.99},'no place rule, average and high only':{'keep':999},
+'sell 200-day off + trail 25%':{'sell_ema':0,'sell_in':.99,'trail':.25},'all out below 200-day + trail 20%':{'out':True,'trail':.2},'swing 10% own best mix':{'z':'z5'}}
+x.V.pop('stop 15% + trail 20% (tighter wins)');x.V.pop('swing 10% own best mix')
+if __name__=='__main__':
+    k=int(sys.argv[2]);pickle.dump({(n,k,t):x.one(n,k,t) for n in x.V for t in (1.,2.)},open(x.F/f'extra.{k}.pkl','wb'))

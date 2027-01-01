@@ -1,0 +1,53 @@
+import sys,os,re,pickle,numpy as np,pandas as pd,warnings;warnings.filterwarnings('ignore')
+S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path.insert(0,S+'s343eng');os.chdir(S+'s343eng')
+from src.loaders import backtest_sizes as bs
+b=np.load(S+'mc6/base.npz',allow_pickle=True);q=np.load(S+'mc6/day0.npz');dt=pd.DatetimeIndex(b['dates']);cols=[str(x) for x in b['cols']];ix={c:i for i,c in enumerate(cols)}
+px=pd.DataFrame(b['raw'].astype('float64'),index=dt,columns=cols);ra=bs.actual_ratio(px);caps=bs.market_caps(px,ra);r=ra.reindex(index=dt,columns=cols).ffill().bfill().to_numpy();p=px.ffill().to_numpy()
+act=p*r;alt=p/r
+print('actual price checks (TCS 2010-06-01 ~745-770; RELIANCE 2010-06-01 ~1010):',[(c,round(act[dt.searchsorted(pd.Timestamp('2010-06-01')),ix[c]],1),round(alt[dt.searchsorted(pd.Timestamp('2010-06-01')),ix[c]],1)) for c in('TCS','RELIANCE') if c in ix])
+a=pd.read_pickle(S+'build/final3/actions.pkl');a=a[a.kind.astype(str).str.contains('div',case=False)|a.purpose.astype(str).str.contains(r'\bDIV|dividend',case=False)].copy()
+def amt(s,fv):
+    s=str(s).upper().replace(',','');T=0;hit=False
+    for m in re.finditer(r'(?:RS\.?|RE\.?|₹)\s*-?\s*([0-9]*\.?[0-9]+)|([0-9]*\.?[0-9]+)\s*%',s):
+        pre=s[:m.start()];k=max(pre.rfind(x) for x in('DIV','BONUS','SPLIT','SPLT','RIGHT','RHT','PREM'))
+        if k>=0 and not pre[k:].startswith('DIV') and not re.search(r'SPL(?:\.|\s)*DIV|DIV',s[max(0,k):m.start()]):continue
+        if m[1]:T+=float(m[1]);hit=True
+        elif fv and np.isfinite(fv):T+=float(m[2])*fv/100;hit=True
+    return T if hit else np.nan
+a['am']=[x if x==x and x else amt(s,f) for x,s,f in zip(a.amount,a.purpose,a.face_value)]
+print('NSE dividend rows',len(a),'no amount',a.am.isna().sum());print(a[a.am.isna()].purpose.astype(str).str[:50].value_counts().head(8).to_dict())
+a=a[a.am.notna()].drop_duplicates(['symbol','ex_date','am']).groupby(['symbol','ex_date']).am.sum().reset_index()
+o=pd.read_csv(S+'onefile_new/price_actions.csv');dv=o[o.kind.str.contains('dividend')&o.taken_out];ren={}
+for x,y in zip(o.ticker_then,o.ticker):ren.setdefault(str(x),str(y))
+import json
+try:
+    M=json.load(open('data/nse_prices/notes.json')).get('renames',{});print('renames',len(M))
+except Exception as e:M={};print(e)
+Y=np.zeros(p.shape);SRC=np.zeros(p.shape,np.int8);un=0
+done={(ix[t],dt.searchsorted(pd.Timestamp(d))) for t,d in zip(dv.ticker.astype(str),dv.session.fillna(dv.ex_date)) if t in ix}
+def put(j,d,y,src):
+    t=dt.searchsorted(pd.Timestamp(d))
+    if t>=len(dt) or t==0 or not(0<y<.35):return
+    if any((j,t+k) in done for k in range(-4,5)):return
+    if SRC[max(t-4,0):t+5,j].any() and not(src==1 and SRC[t,j]==0 and not SRC[max(t-4,0):t+5,j].any()):return
+    Y[t,j]=y;SRC[t,j]=src
+miss=set()
+for s,d,m in a.itertuples(index=False):
+    s=str(s);j=ix.get(s,ix.get(ren.get(s,''),ix.get(str(M.get(s,'')) if isinstance(M,dict) else '')))
+    if j is None:miss.add(s);continue
+    t=dt.searchsorted(pd.Timestamp(d))
+    if 0<t<len(dt):put(j,d,m/act[t-1,j] if act[t-1,j]>0 else 0,1)
+print('NSE symbols not among the members',len(miss))
+z=pd.read_csv(S+'s342/sites/sites_dividends_1998_2009.csv');z=z[(z.ex<'2008-01-15')]
+z['y']=z.pamt.where(z.pamt>0,z.pmax)
+for c,d,y in zip(z.co.astype(str),z.ex,z.y):
+    j=ix.get(c,ix.get(ren.get(c,'')))
+    if j is not None and y==y:put(j,d,y,2)
+np.savez_compressed(S+'dd/divs.npz',Y=Y,SRC=SRC)
+# check: the index's own dividend return, by market value, against NSE's total-return index
+tri=pickle.load(open(S+'render/series.pkl','rb'))['tri'];n=pd.read_csv('/home/user/Paresh/data/benchmarks.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
+at=q['at'];C=caps.reindex(index=dt,columns=cols).to_numpy();out=[]
+for m in range(len(at)-1):
+    x=np.where(q['mem'][m],C[at[m]],np.nan);ok=np.isfinite(x);w=x[ok]/x[ok].sum();y=Y[at[m]+1:at[m+1]+1][:,ok].sum(0);g=dt[at[m]],dt[at[m+1]]
+    out.append((g[1].year,(w*y).sum()*100,100*((tri.asof(g[1])/tri.asof(g[0]))/(n.asof(g[1])/n.asof(g[0]))-1),100*np.mean(y),(y>0).sum(),ok.sum()))
+o=pd.DataFrame(out,columns='year ours nse equal paid n'.split());z=o.groupby('year').agg(dict(ours='sum',nse='sum',equal='sum',paid='sum',n='mean')).round(2);z['share']=(z.ours/z.nse).round(2);print(z.to_string())

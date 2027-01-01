@@ -1,0 +1,49 @@
+import sys,json,os,time,random,subprocess;sys.path.insert(0,'/home/user/Paresh')
+import requests,pandas as pd
+from src.core.http_headers import BSE_API
+S='/tmp/claude-0/s/193589310734/scratchpad/';G=S+'s342/gaps/'
+H={**BSE_API,'Accept':'application/pdf,*/*'}
+s=requests.Session();s.headers.update(H)
+m=dict(json.load(open(S+'bse/map.json')))
+lo,hi=int(sys.argv[1]),int(sys.argv[2])
+z=pd.read_pickle(G+'todo.pkl');z=z[(z['min']<60)&z.y.between(lo,hi)].sort_values('rk')
+order=list(dict.fromkeys(z.company));need=z.groupby('company').y.apply(set).to_dict()
+done=set();t0=time.time()
+def have(c,y):return any(os.path.exists(p) for p in(G+f'txt/{c}_{y}.txt',S+f'bse/txt/{c}_{y}.txt'))
+while len(done)<len(order) and time.time()-t0<3*3600:
+    prog=0
+    for k in order:
+        if k in done:continue
+        cs=m.get(k,[])
+        if not all(os.path.exists(G+f'rep/{h}.json') for h in cs):continue
+        L={}
+        for h in cs:
+            for r in json.load(open(G+f'rep/{h}.json')).get('Table',[]):
+                if r['PDFDownload']:L.setdefault(int(r['Year']),[]).append((h,r['PDFDownload']))
+        want=[]
+        cov=set()
+        for y in sorted(need[k],reverse=True):
+            if y in cov:continue
+            for a in((y,y+1) if y not in need[k] or y-1 in need[k] else (y+1,y)):
+                if a in L:want.append(a);cov|={a,a-1};break
+        u=[y for y in(2009,2008,2010,2007) if y in L][:1]
+        if u and u[0] not in want:want+=u
+        for y in want:
+            for h,l in L[y][:2]:
+                if have(h,y):continue
+                f=G+f'pdf/{h}_{y}.pdf'
+                time.sleep(random.uniform(1.8,2.8))
+                try:r=s.get(l,timeout=120)
+                except requests.RequestException as e:print('ERR',k,y,e,flush=True);continue
+                if r.status_code in(401,403,429):print('STOP',r.status_code,l,flush=True);sys.exit()
+                if r.content[:4]!=b'%PDF':print('notpdf',k,h,y,r.status_code,l,flush=True);continue
+                open(f,'wb').write(r.content);o=G+f'txt/{h}_{y}.txt'
+                subprocess.run(['pdftotext','-layout',f,o],stderr=subprocess.DEVNULL,timeout=120)
+                n=os.path.getsize(o) if os.path.exists(o) else 0
+                if n>40000:os.remove(f)
+                print(k,h,y,len(r.content)//1024,n//1024,flush=True)
+        done.add(k);prog=1
+        if not want:print('NOREP',k,cs,sorted(L),flush=True)
+        break
+    if not prog:time.sleep(10)
+print('END',len(done),len(order))

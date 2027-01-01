@@ -1,0 +1,16 @@
+import sys,json,gzip,os,glob,time,random;sys.path.insert(0,'/home/user/Paresh')
+import requests,pandas as pd
+from scripts.bse_api import fetch
+from src.core.http_headers import BSE_API
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/gaps/rep/'
+m=dict(json.load(open(S+'bse/map.json')))
+z=pd.read_pickle(S+'s342/gaps/todo.pkl');z=z[z['min']<60]
+z=z.assign(p=~z.y.between(2002,2004)).sort_values(['p','rk'])
+s=requests.Session();s.headers.update(BSE_API)
+for k in dict.fromkeys(z.company):
+    for h in m.get(k,[]):
+        f=O+h+'.json'
+        if os.path.exists(f):continue
+        g=S+'bse/rep/'+h+'.gz'
+        b=gzip.open(g).read() if os.path.exists(g) else fetch(s,'reports',code=h)
+        open(f,'wb').write(b);print(k,h,len(json.loads(b).get('Table',[])),flush=True)

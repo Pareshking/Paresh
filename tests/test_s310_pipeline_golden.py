@@ -23,7 +23,7 @@ import pytest
 from src.engine import pipeline
 
 # (output hash, PIPELINE_VERSION). Updated only together with the version: see _what_to_do below.
-GOLDEN = ("8fec6178123cd2e1", "v4_calendar_periods_3f2c1726")
+GOLDEN = ("8fec6178123cd2e1", "v4_calendar_periods_a60fc77f")
 
 WEIGHTS = (0.1, 0.3, 0.3, 0.2, 0.1)   # typed, not DEFAULT_LOOKBACK_WEIGHTS: the weights are a contract term of their own
 FLOATS = ("Score", "1M Return", "3M Return", "6M Return", "9M Return", "12M Return")

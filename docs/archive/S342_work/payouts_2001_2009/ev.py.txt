@@ -1,0 +1,37 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s342/gaps')
+from lib import *
+z=pd.read_pickle(G+'todo.pkl')
+def files(k):
+    o={}
+    for h in m.get(k,[]):
+        for d in(S+'bse/txt/',G+'txt/'):
+            for p in glob.glob(d+h+'_*.txt'):o[(int(p[-8:-4]),h)]=p
+    return dict(sorted(o.items()))
+sq=lambda s:re.sub(r'\s+',' ',s)
+KEY=re.compile(r'(?:recommend|declar|regret|inabilit|not? propos|conserv|plough|skip|unable|express)[^.]{0,220}dividend|dividend[^.]{0,160}(?:recommend|declar|not been|has not|have not|nil\b|considered|not propose)|no dividend',re.I)
+def show(k,maxp=6,yrs=None):
+    q=z[(z.company==k)&z.y.between(2001,2009)]
+    print(f"\n######## {k} {m.get(k)} gaps:",' '.join(f'{a}:{b:g}' for a,b in zip(q.y,q['min'])),'rk',q.rk.min())
+    print('ET',[(str(a.date()),t,p) for a,_,t,p,_ in ET.get(k,[]) if a.year<=2010][::-1])
+    for (y,h),p in files(k).items():
+        if (y<2001 and not yrs) or (yrs and y not in yrs):continue
+        t=open(p,errors='replace').read();f=sq(t);print(f'--- {y} {h} len{len(t)//1000}k')
+        seen=[]
+        for x in KEY.finditer(f):
+            if any(abs(x.start()-s)<250 for s in seen):continue
+            w=f[max(0,x.start()-90):x.end()+110]
+            if re.search(r'policy|associate|income|rights and|entitle|preference|right to receive|borne|bank to|received',w[60:-60],re.I) and len(seen)>1:continue
+            seen.append(x.start());print('  D:',w[:430])
+            if len(seen)>=maxp:break
+        n=0
+        for l in t.split('\n'):
+            if re.search(r'(propos|interim|final|equity|total|unclaim|unpaid|un-claimed|on).{0,12}dividend|dividend.{0,25}(tax|equity|paid|per share|%)',l,re.I) and len(re.findall(r'\d',l))>=2 and len(sq(l))<170:
+                print('  L:',sq(l)[:160]);n+=1
+                if n>9:break
+        for x in re.finditer(r'(unclaimed|unpaid|un-paid)',f,re.I):
+            w=f[x.start():x.start()+900]
+            if len(re.findall(r'(?:19|20)\d\d',w))>=6 and re.search('declar|due|transfer|date',w,re.I):
+                print('  U:',w[:800]);break
+ET=et()
+if __name__=='__main__':
+    for k in sys.argv[1:]:show(k)

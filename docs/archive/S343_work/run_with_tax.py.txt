@@ -1,0 +1,36 @@
+import sys,logging,warnings,os;W,ED,LD,key,start=sys.argv[1:6];import json;opt=json.loads(sys.argv[7]) if len(sys.argv)>7 else {};bps=float(opt.pop('bps',30.));os.chdir(W);sys.path[:0]=[W];logging.disable(30);warnings.filterwarnings('ignore')
+import inspect,pandas as pd
+from src.engine import backtest_page as bp,index_universe as iu,rebalance_calendar as rc,early_history as eh
+from src.engine.backtester import run_backtest
+L=pd.read_parquet(LD+'/nse_long_close.parquet').astype('float32');L.index=pd.DatetimeIndex(L.index);D=bp.DEFAULT_CONFIG
+B=pd.read_csv('data/benchmarks.csv',parse_dates=['date']).set_index('date').nifty500.dropna();kw={}
+if start=='early':
+    E=pd.read_parquet(ED+'/nse_early_close.parquet').astype('float32');E.index=pd.DatetimeIndex(E.index)
+    J,_=eh.join_close(E,L);el=eh.lists();m=eh.join_membership(key,iu.index_history(key),el);cols=sorted(c for c in iu.ever_members(m) if c in J)
+    sec,_=bp.industry_map(cols,bp.index_file_industries());sec=eh.sectors(el,cols,sec);P=inspect.signature(eh.period_rules).parameters
+    px,ok,_=eh.period_rules(J[cols],None,stop_value=.5,**{k:el[k] for k in('paid','nothing') if k in P});s=eh.first_month(m);kw=dict(cost_from=eh.cost_schedule(bps),_buy_gate=ok)
+else:
+    m=iu.index_history(key);cols=sorted(c for c in iu.ever_members(m) if c in L);px=L[cols];sec,_=bp.industry_map(cols,bp.index_file_industries());s=pd.Period('2010-01','M')
+e=pd.Period('2026-11','M');a=px.index[px.index>=(e+1).start_time];p=px.loc[:a[0]] if len(a) else px
+import src.engine.backtester as bt, numpy as np
+from src.engine import after_tax as at
+fn=bt.run_backtest
+while hasattr(fn,'__wrapped__'): fn=fn.__wrapped__
+st=s.start_time; R=[at.Replay(st,taxed=t,cost=0.) for t in (False,True)]
+sch=[(pd.Timestamp(d),c) for d,c in (kw.get('cost_from') or (('1990-01-01',bps),))]
+FL=[]
+def fill(d,p,w):
+    FL.append((d,p[w[w>0].index].copy(),w[w>0].copy()))
+    c=[c for x,c in sch if x<=d][-1]
+    for q_ in R: q_.cost=at.one_way_cost(c); q_.rebalance(d,p,w)
+bt._drift_holdings,bt._step_portfolio_allocation=at.fill_hooks(bt._drift_holdings,bt._step_portfolio_allocation,fill)
+kw_all=eval("dict("+"_k=key+start,_p=p,_benchmark_close=B,stock_cap=D['stock_cap'],sector_cap=D['sector_cap'],sector_map=sec,_membership=m,backtest_months=(e-s).n+1,stateful_history=True,history_start=s.start_time,_actions=[],top_n=D['top_n'],rebal_freq=21,config_weights=D['config_weights'],cost_bps=bps,buffer_n=D['buffer_n'],ema_period=D['ema_period'],exit_ema_period=D.get('exit_ema_period'),high_pct=D['high_pct'],fill_rule_from=rc.THROUGHOUT,members_only_scoring_from=rc.THROUGHOUT,hold_cap=D['hold_cap'],buy_size=.05,weight_reset_months=(3,9),**kw)"[:-1]+")"); kw_all.update({k:tuple(v) if isinstance(v,list) else v for k,v in opt.items()})
+kk=kw_all.pop('_k'); pp=kw_all.pop('_p'); r=fn(kk,pp,**kw_all)
+q=pd.Series(r['equity_curve']).dropna();y=(q.index[-1]-q.index[0]).days/365.25
+
+import pickle
+end=at.valuation_day(p,r,R); F=p.ffill().loc[end]; tx=[x.finish(end,F) for x in R]
+yy=(end-q.index[0]).days/365.25; cg=lambda v:100*((v/at.CAPITAL)**(1/yy)-1)
+T=pd.DataFrame(r['closed_trades']); pickle.dump(dict(fills=FL,lastpx=F,q=q,T=T,tax=tx,stats=r.get('stats'),opt=opt,bps=bps,replay={d:v for d,v in R[1].curve.items()}),open(sys.argv[6],'wb'))
+_n=sorted({x for f in FL for x in f[2].index}); _d=[f[0] for f in FL]; _a=p[_n].ffill().loc[_d]; pickle.dump({x:_a[x] for x in _n},open(os.path.dirname(sys.argv[6])+'/allpx.pkl','wb')) if sys.argv[6].endswith('base.pkl') else None
+print(key,opt,bps,'a year %.2f fall %.1f trades %d | replay before tax %.2f after tax %.2f (sold at end %.2f)'%(100*((q.iloc[-1]/q.iloc[0])**(1/y)-1),100*(q/q.cummax()-1).min(),len(T),cg(tx[0]['value']),cg(tx[1]['value']),cg(tx[1]['after_liquidation'])),flush=True)

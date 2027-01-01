@@ -1,0 +1,46 @@
+import pandas as pd,json,re,csv,glob,gzip,os,sys
+from collections import defaultdict
+sys.path.insert(0,'/home/user/Paresh');S='/tmp/claude-0/s/193589310734/scratchpad/'
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','symbol','date','close'] )
+P['y']=P.date.dt.year
+nx=defaultdict(set)
+for x in csv.reader(open(S+'ext/symbolchange.csv',encoding='latin1')):
+    if len(x)>=3:nx[x[1].strip()].add(x[2].strip());nx[x[2].strip()].add(x[1].strip())
+tick={c:set(s)|{c} for c,s in P.groupby('company').symbol.unique().items()}
+for c,s in tick.items():
+    q=list(s)
+    while q:
+        for z in nx.get(q.pop(),()):
+            if z not in s:s.add(z);q.append(z)
+inv=defaultdict(set)
+for c,s in tick.items():
+    for z in s:inv[z].add(c)
+R=defaultdict(set)   # (co,year)->sources
+def put(sym,d,src):
+    if pd.isna(d):return
+    for c in inv.get(sym,()):R[(c,d.year)].add(src)
+t=pd.read_pickle(S+'work/tl_rows.pkl');t=t[t[3].str.contains('Dividend Amount',na=False)];t['d']=pd.to_datetime(t[4],format='%d %b %Y',errors='coerce')
+for a,d in zip(t[0],t.d):put(a,d,'TL')
+dt=r'\d\d/\d\d/\d{4}'
+et=set()
+for l in open(S+'ext/et/div.jsonl'):
+    r=json.loads(l);T=r['t'].split('Nifty 50 Stocks')[0].split('|');et.add(r['c'])
+    for i,x in enumerate(T[:-2]):
+        if re.fullmatch(dt,x) and re.match('Final|Interim|Special|Nil',T[i+1]):R[(r['c'],int(x[-4:]))].add('ET')
+N=pd.read_csv('nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date']);N=N[N.subject.str.contains('DIV|DVD',case=False,na=False)]
+for a,d in zip(N.symbol,N.ex_date):put(a,d,'NSE')
+m={int(c):k for k,h in json.load(open(S+'bse/map.json')) for c in h}
+B=pd.read_pickle(S+'bse/ca.pkl');B=B[B.Purpose.str.contains('ividend',na=False)]
+for a,d in zip(B.scrip_code.astype(int).map(m),B.d):
+    if isinstance(a,str):R[(a,d.year)].add('BSE')
+for f in glob.glob(S+'bse/act/*.gz'):
+    k=m.get(int(os.path.basename(f)[:-3]))
+    for r in json.loads(gzip.open(f).read()).get('Table2',[]) if k else []:
+        if 'ividend' in (r['purpose'] or ''):
+            z=re.findall(r'\d{4}',(r['Ex_date'] or '')+' '+(r['BCRD'] or ''))
+            if z:R[(k,int(z[-1]))].add('BSEco')
+g=P.groupby(['company','y']).close.agg(['min','size']).reset_index();g=g[g['size']>=60]
+g['src']=[len(R.get((c,y),())) for c,y in zip(g.company,g.y)];g['et']=g.company.isin(et)
+Z=g[g.src==0]
+print(pd.DataFrame({'traded':g.groupby('y').size(),'one source+':g[g.src>0].groupby('y').size(),'two+':g[g.src>1].groupby('y').size(),'none':Z.groupby('y').size(),'none, low<60':Z[Z['min']<60].groupby('y').size(),'none, low<60, no ET table':Z[(Z['min']<60)&~Z.et].groupby('y').size()}).fillna(0).astype(int).to_string())
+g.to_pickle(S+'s342/cover.pkl');pd.to_pickle(dict(R),S+'s342/sources.pkl');pd.to_pickle(tick,S+'s342/tick.pkl');print('ET tables',len(et),'BSE-coded',len(set(m.values())))

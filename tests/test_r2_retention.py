@@ -79,6 +79,7 @@ def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
     assert len(screener.delete_keys) == 3 * len(dropped)
     assert set(plans) == {"prices/screener", "bse/daily",
                           "prices/nse_long_close", "prices/nse_long_value", "prices/nse_long_report",
+                          "prices/nse_history_close", "prices/nse_history_value",   # S342
                           "snapshots/daily_history",                            # S304 B, 13 Dec 2026
                           "prices/own_test_tables",                             # S395
                           "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_combined",

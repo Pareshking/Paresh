@@ -1,0 +1,23 @@
+import sys,requests,time,random,json,os,pandas as pd
+sys.path.insert(0,'/home/user/Paresh')
+from src.core.http_headers import BSE_API
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+a=pd.read_csv(S+'s342/falls_dropped.csv');b=pd.read_csv(S+'s342/falls_left.csv')
+a=a[a.part=='2008-2026'].sort_values('lead',key=lambda x:x!='random');b=b[b.part=='2008-2026'];b['lead']='falls_left'
+F=pd.concat([a,b],ignore_index=True);F.to_pickle(O+'F.pkl')
+mp=pd.read_pickle(O+'bsemap2.pkl');s=requests.Session();s.headers.update(BSE_API)
+for r in F.itertuples():
+    d=pd.Timestamp(r.date);k=sorted(mp.get(r.co,[]))
+    for c in k:
+        f=O+f'ann/{r.co}_{r.date}_{c}.json'
+        if os.path.exists(f): continue
+        time.sleep(random.uniform(2,3))
+        p=dict(pageno=1,strCat=-1,strPrevDate=(d-pd.Timedelta(days=max(4,r.gap+2))).strftime('%Y%m%d'),strScrip=c,strSearch='P',strToDate=(d+pd.Timedelta(days=1)).strftime('%Y%m%d'),strType='C',subcategory=-1)
+        for t in range(3):
+            try: x=s.get('https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w',params=p,timeout=60);break
+            except requests.RequestException as e: x=None;time.sleep(5)
+        if x is None: print('noans',f);continue
+        if x.status_code in(401,403,429): sys.exit(f'refused {x.status_code}')
+        if x.status_code!=200: print(x.status_code,f,flush=True);continue
+        open(f,'wb').write(x.content)
+print('done')

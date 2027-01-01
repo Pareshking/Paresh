@@ -1,9 +1,46 @@
-"""F94 (27 Dec 2026): faults found by checking every committed table the pages read. The three on all-time highs and on the
-actions kept for every listed stock come with the live ranking's half (S342, part 6)."""
+"""F94 (27 Dec 2026): faults found by checking every committed table the pages read."""
 import json
 from datetime import date
 
 import pandas as pd
+import pytest
+
+from src.loaders.ath_loader import build_ath_snapshot
+
+
+def _store(sym, close):
+    frame = pd.DataFrame({(sym, "Close"): close})
+    frame.columns = pd.MultiIndex.from_tuples(frame.columns)
+    return frame
+
+
+def test_a_high_older_than_the_store_is_the_all_time_high_on_the_stores_own_level():
+    # UNIONBANK: Rs 218.85 of 20 Nov 2026 stood as its all-time high; NSE closed at 417.90 on 26 Oct 2010 (BSE 417.20).
+    new = pd.bdate_range("2016-09-23", periods=80)
+    old = pd.bdate_range("2010-10-01", periods=60)
+    store = _store("U", pd.Series(range(100, 180), index=new, dtype=float))
+    nse = pd.DataFrame({"U": pd.concat([pd.Series(400.0, index=old), 2.0 * pd.Series(range(100, 180), index=new)])})
+    nse.loc[old[20], "U"] = 836.0                          # NSE's file sits at twice the store's level
+    row = build_ath_snapshot(["U"], store, nse).iloc[0]
+    assert row["ATH"] == pytest.approx(418.0) and row["ATHDate"] == str(old[20].date())
+    # 1997 to 2009 joins the 2008 file and, through it, the store.
+    first = pd.bdate_range("2009-06-01", periods=40)
+    early = pd.DataFrame({"U": pd.concat([pd.Series(500.0, index=first), pd.Series(40.0, index=old[:3])])})
+    early.loc[first[7], "U"] = 900.0                       # at a tenth of the 2008 file's level
+    row = build_ath_snapshot(["U"], store, nse, early).iloc[0]
+    assert row["ATH"] == pytest.approx(4500.0) and row["ATHDate"] == str(first[7].date())
+
+
+def test_a_later_high_and_a_stock_with_no_shared_session_are_left_alone():
+    new = pd.bdate_range("2016-09-23", periods=80)
+    old = pd.bdate_range("2010-10-01", periods=60)
+    store = _store("U", pd.Series(range(100, 180), index=new, dtype=float))
+    lower = pd.DataFrame({"U": pd.concat([pd.Series(50.0, index=old), pd.Series(range(100, 180), index=new, dtype=float)])})
+    assert build_ath_snapshot(["U"], store, lower).iloc[0]["ATH"] == 179.0
+    apart = pd.DataFrame({"U": pd.Series(900.0, index=old)})
+    assert build_ath_snapshot(["U"], store, apart).iloc[0]["ATH"] == 179.0
+
+
 def test_an_index_contract_nse_adds_is_not_a_stock():
     from scripts.sync_fo_symbols import parse
     text = ("UNDERLYING ,SYMBOL ,DEC-26 ,\nNIFTY 50 ,NIFTY ,65 ,\nNIFTY FPI 150 ,NIFTYFPI ,1100 ,\n"
@@ -48,6 +85,16 @@ def test_the_stock_page_reads_the_announced_list_and_old_tickers(monkeypatch, tm
         sv._nse_action_list_read.clear()
     assert set(acts["symbol"]) == {"NEW", "B"} and first == pd.Timestamp("2026-07-02")
     assert float(acts.set_index("symbol").at["B", "price_factor"]) == 0.25
+
+
+def test_the_action_file_keeps_every_listed_stocks_actions():
+    import inspect
+
+    from scripts import sync_nse_prices as sp
+    band = set(pd.read_csv("data/indices/ind_ultra_nano_band.csv")["Symbol"])
+    nano = set(pd.read_csv("data/indices/ind_nanocap_list.csv")["Symbol"])
+    assert band | nano | sp.nifty_1000_symbols() == sp.listed_symbols()
+    assert "listed_symbols()" in inspect.getsource(sp.refresh_actions)
 
 
 def test_a_consolidated_table_one_quarter_behind_its_deadline_gives_way(tmp_path):

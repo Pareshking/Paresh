@@ -1,0 +1,22 @@
+# after luck and report: every figure of the preview that came from the study
+import json,pickle,glob,numpy as np,pandas as pd,subprocess,sys,os
+S='/tmp/claude-0/s/193589310734/scratchpad';R=S+'/render/'
+subprocess.run([sys.executable,'export.py','.'],check=True)
+SIM=json.load(open(R+'sim.json'))
+for i in range(4):SIM|=json.load(open(f'pairs.{i}.json'))
+json.dump(SIM,open(R+'sim.json','w'));open(R+'sim.js','w').write('window.SIM='+json.dumps(SIM,separators=(',',':'))+';')
+subprocess.run([sys.executable,'expsets.py'],check=True,stdout=subprocess.DEVNULL)
+SIM=json.loads(open(R+'sim.js').read().split('=',1)[1].rstrip().rstrip(';'));SIM['set: calmest 20']['v']='worse';open(R+'sim.js','w').write('window.SIM='+json.dumps(SIM,separators=(',',':'))+';')
+old=json.loads(open(R+'sim.bak.js').read().split('=',1)[1].rstrip().rstrip(';'));print('missing',set(old)-set(SIM),len(SIM))
+L={}
+for f in glob.glob('luck*.pkl'):L|=pickle.load(open(f,'rb'))
+g=lambda n:np.array([v['a'] for k,v in L.items() if k[0]==n and 'a' in v]);rf,rn,rs=g('random, the live filters'),g('random, no filters'),g('random sales')
+h=lambda a:np.histogram(a,bins=np.arange(4,31,.5))[0].tolist()
+t=pd.concat([pd.read_csv('table.csv',index_col=0)[['a year','lead 1999-2009','lead 2010-2026','verdict']],*[pd.read_csv(p,index_col=0)[['a','lead_e','lead_l','v']].set_axis(['a year','lead 1999-2009','lead 2010-2026','verdict'],axis=1) for p in('extra.csv','e2/extra.csv')]]);t=t[~t.index.duplicated()]
+D=json.loads(open(R+'data.js').read().split('=',1)[1].rstrip().rstrip(';'));names=[x[0] for x in D['tries']];print('tries',len(names),[n for n in names if n not in t.index][:5])
+D['tries']=[[n,*(round(float(x),1) for x in t.loc[n].iloc[:3]),t.loc[n].iloc[3]] for n in names]
+D.update(rf=h(rf),rn=h(rn),rs=h(rs));open(R+'data.js','w').write('window.DATA='+json.dumps(D,separators=(',',':'))+';')
+print('counts',len(rf),len(rn),len(rs),'filters mid/best',np.median(rf).round(1),rf.max().round(1),'none',np.median(rn).round(1),rn.max().round(1),'sales',np.median(rs).round(1),rs.max().round(1),'live',SIM['live']['a'],'fall',SIM['live']['fall'])
+dy={k[1]:round(v['a'],1) for k,v in L.items() if k[0]=='day'};print(dy,min(dy.values()),max(dy.values()))
+print('top right',sum(1 for x in D['tries'] if x[2]>0 and x[3]>0),'passes',[x[0] for x in D['tries'] if x[4]=='passes'])
+for n in('stocks: 5','stocks: 10','stocks: 15','stocks: 30','sell: no average','keep to place: 999','sell: any distance from high'):print(n,t.loc[n].tolist())

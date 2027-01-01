@@ -1,0 +1,11 @@
+import pandas as pd,numpy as np,re,sys
+sys.path.insert(0,'/home/user/Paresh')
+from src.loaders.nse_bundle import dividend_amount,classify_purpose
+O='/tmp/claude-0/s/193589310734/scratchpad/s342/since2008/'
+D=pd.read_pickle(O+'nse_all.pkl');m=pd.read_pickle(O+'sym2col.pkl');D=D[D.symbol.isin(m)]
+D['k']=D.text.map(lambda t:classify_purpose(t)['kind'])
+v=D[D.k=='dividend']; v['a']=v.text.map(dividend_amount)
+print('pct',v.text.str.contains('%').sum()); print(v[v.text.str.contains('%')].groupby('src').size()); 
+print(v[v.text.str.contains('%')][['symbol','ex','text','fv','a','src']].to_string()[:9000])
+z=v[(v.a==0)&~v.text.str.contains('%')];print('noamt',len(z),z.src.value_counts().to_dict());print(z.text.str.replace(r'[\d\.]+','#',regex=True).value_counts().head(60).to_string())
+print(D[D.text.str.contains('CAPITAL RED|DEBENT|NCRPS|PREFER|RETURN OF CAP')][['symbol','ex','text','src']].to_string())

@@ -1,0 +1,28 @@
+import pandas as pd,glob,os,gzip,io,concurrent.futures as F
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+def rows(f):
+    b=pd.read_csv(f,index_col=False,encoding='utf-8-sig',dtype=str); b.columns=[c.strip() for c in b.columns]; c=int(os.path.basename(f).split('_')[0].split('.')[0])
+    o=pd.DataFrame({'date':pd.to_datetime(b['Date'],format='%d-%B-%Y'),'code':c,'open':b['Open Price'],'high':b['High Price'],'low':b['Low Price'],'close':b['Close Price'],'volume':b['No.of Shares'],'trades':b['No. of Trades'],'value':b['Total Turnover (Rs.)'],'delivered':b['Deliverable Quantity']})
+    for x in o.columns[2:]: o[x]=pd.to_numeric(o[x],errors='coerce')
+    first=o.drop_duplicates('date').set_index('date'); n=o.date.nunique(); two=o[o.duplicated('date',keep=False)&o.date.between('1997-07-01','2026-12-31')]
+    best=o.assign(v=o.volume.fillna(0)).sort_values(['date','v'],kind='stable').drop_duplicates('date',keep='last').drop(columns='v')
+    b2=best.set_index('date'); ds=two.date.unique(); ch=(b2.close.reindex(ds)/first.close.reindex(ds)-1)
+    return best,(c,len(ds),int((ch!=0).sum()),int((ch.abs()>.05).sum()),str(min(ds))[:10] if len(ds) else None,str(max(ds))[:10] if len(ds) else None)
+if __name__=='__main__':
+    fs=[f for f in glob.glob(S+'bse/px/*.gz') if os.path.getsize(f)>60]
+    with F.ProcessPoolExecutor(3) as x: R=list(x.map(rows,fs,chunksize=20))
+    q=pd.DataFrame([r[1] for r in R],columns='code two close_changes over5 a z'.split()); print(len(q),q[['two','close_changes','over5']].sum().to_dict(),'codes',(q.two>0).sum(),q.a.min(),q.z.max())
+    d=pd.concat([r[0] for r in R],ignore_index=True); d.to_parquet(S+'yh/bse_busier.parquet',index=False); print(len(d)); h=pd.read_parquet(S+'arc/bse_history.parquet',columns=['code','date']); print('rows in the old table',len(h),'dates lost',len(h.merge(d[['code','date']],how='left',indicator=True).query("_merge=='left_only'")))
+    t=pd.concat([r[0].assign(y=r[0].date.dt.year) for r in R[:1]])
+"""BSE's daily table again: of two rows on one date the one with more shares, eight codes added, Jindal Photo's code corrected (S342)."""
+import sys,glob,os,pandas as pd
+S='/tmp/claude-0/s/193589310734/scratchpad/'; sys.path.insert(0,S+'yh')
+from dup2 import rows
+h=pd.read_parquet(S+'arc/bse_history.parquet'); ty=h.dtypes.to_dict(); own=h[['company','code']].drop_duplicates().set_index('code').company.astype(str).to_dict()
+own[532624]=''; own[500226]='CONSOFINVT JINDALFOTO'
+new={500147:'FLATPROD',500327:'PEACOCKIND',524170:'SQUAREDBIO',500066:'BLOWPLAST',514221:'SHREEKRPOL',500131:'ELGITYRE',531362:'ISMTLTD',500758:'SPIC'}
+d=pd.read_parquet(S+'yh/bse_busier.parquet'); d=pd.concat([d]+[rows(S+f'yh/bp5/{k}_prices.csv')[0] for k in new if k not in set(d.code)]); print('already held, no company named:',{k:own.get(k) for k in new if k in own}); own.update(new)
+d.insert(0,'company',d.code.map(own)); d=d[h.columns].sort_values(['code','date'],kind='stable')
+for c,t in ty.items():
+    if c!='company': d[c]=d[c].astype(t)
+d['company']=d.company.astype('category'); assert not d.duplicated(['code','date']).any(); d.to_parquet(S+'yh/bse_history_v3.parquet',index=False,compression='zstd',compression_level=6); print(len(h),len(d))

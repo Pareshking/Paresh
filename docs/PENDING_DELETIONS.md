@@ -11,6 +11,8 @@ never go. What was deleted, when and why (to 24 Dec 2026) is in
 | `scripts/owner_cleanup.py` and `owner_cleanup.yml` (T02-015): the one-tap clean-up a phone can run | 2 files | Keep: a cloud session cannot delete a branch, a tag or an R2 object, and it was used again on 24 Dec |
 | 16 research scripts nothing runs (audit of 23 Dec, `archive/AUDIT_2026-12-23/U14_research.md` §4) | 2,086 lines | Keep: most are the evidence behind a decision, and they cost no run time |
 | Old versions of the app pack on R2 (`app/pack`, audit U07-07) | about 2 GB a year | Keep the last 30 days once the launch is over. The bucket held 2.24 GB of the free 10 GB on 24 Dec |
+| Old full copies of the index store on R2 (`indices/nse_close_all`): each night saves the whole history again, 12 MB | 30 copies, 352 MB on 28 Dec; about 3 GB a year | A rule after the freeze: the newest 7 and each month's last. The user, 28 Dec: "You can delete anything from R2 also, if required". Not required yet: 3.96 GB of the free 10 |
+| The price files before 2010 of 26 December and the morning of 27 December on R2 (`prices/nse_early_*`) | about 122 MB | After part 3 of the January merge is live and checked; until then they are the way back |
 
 Dated: the old `screener_ultra_nano.parquet` asset goes on 6 Jan, after the freeze check (owner, 6 Dec; HANDOVER's dated checks).
 

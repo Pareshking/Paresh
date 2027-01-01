@@ -59,6 +59,12 @@ def test_the_line_that_traded_is_used_not_eq_first(bp):
     assert bp.busiest_line(d, {"SHRENUJ": "SHRENUJ"})["close"].tolist() == [17.15]
 
 
+def test_from_july_to_december_2001_the_be_line_is_the_share(bp):
+    """Two lines while SEBI moved shares to rolling settlement: BE first in those months only (S342)."""
+    d = _prices([(day, "SAELTD", s, c, v) for day in ("2001-06-29", "2001-07-02", "2001-12-28", "2001-12-31") for s, c, v in (("BE", 6.0, 10), ("EQ", 5.0, 900))])
+    assert bp.busiest_line(d, {"SAELTD": "SAELTD"})["close"].tolist() == [5.0, 6.0, 6.0, 5.0]
+
+
 def test_a_new_ticker_continues_the_series_and_a_long_gap_is_marked(bp):
     d = _prices([("2002-01-01", "OLD", "EQ", 100.0, 5), ("2002-01-02", "NEW", "EQ", 50.0, 5), ("2003-01-02", "NEW", "EQ", 60.0, 5)])
     p = bp.busiest_line(d, {"OLD": "NEW", "NEW": "NEW"})
@@ -111,17 +117,28 @@ def test_actions_found_in_the_economic_times_tables_are_in(bp):
               ("1999-02-10", "KELVINATOR"): (32.95, 1, 1, 12), ("1999-10-13", "SPICFINE"): (143.85, 1, 2, 45)}
     for k, (last, new, old, price) in rights.items():
         assert held[k] == pytest.approx((old * last + new * price) / (old + new) / last, abs=3e-4), k
-    other = {("1999-03-03", "NIIT"): 2 / 3, ("1999-05-26", "IDBI"): 36.5 / 41, ("1999-11-17", "ABB"): 392.45 / 463.6,
+    other = {("1999-03-03", "NIIT"): 2 / 3, ("1999-11-17", "ABB"): 392.45 / 463.6,
              ("2002-10-11", "PENTACOMMU"): 10 / 12, ("2009-07-31", "ADLABSFILM"): 343.65 / (343.65 + 137.7)}
     for k, f in other.items():
         assert held[k] == pytest.approx(f, abs=1e-4), k
 
 
 def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
-    """F83: (last close - payout) / last close, on the day the price fell by it."""
+    """S342: ex-date close / (that close + payout), the one formula of every year; the payout is a tenth of the close before (F83)."""
     held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
-    for k, (last, paid) in {("2001-05-23", "IDBI"): (27.95, 4.5), ("2001-09-05", "VSNL"): (273.9, 50), ("2002-08-07", "TNPETRO"): (24, 2.5)}.items():
-        assert paid / last >= 0.1 and held[k] == pytest.approx((last - paid) / last, abs=1e-4), k
+    paid_on = {("2001-05-23", "IDBI"): (27.95, 24.95, 4.5), ("2001-09-05", "VSNL"): (273.9, 212.4, 50),
+               ("2004-05-17", "KRONECOMM"): (115.85, 75.05, 26), ("2003-05-23", "ATLASCOPCO"): (318.75, 261.45, 34),
+               ("2001-07-09", "GODREJINDS"): (17.95, 14.9, 3), ("1998-06-17", "MAX"): (212.8, 116.45, 100)}
+    for k, (last, close, paid) in paid_on.items():
+        assert paid / last >= 0.1 and held[k] == pytest.approx(close / (close + paid), abs=1e-4), k
+    # 9.84%, 9.99% and 9.97% of the close before: under the line
+    assert not {("2000-04-12", "TNPETRO"), ("2000-04-13", "COROMNFERT"), ("2001-08-28", "KIRLOSOIL")} & set(held)
+
+
+def test_a_share_of_a_listed_company_handed_out_is_worth_its_close(bp):
+    """EID Parry gave one Coromandel share (182.00 that day) for three: ex-date close / (that close + a third of 182)."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    assert held[("2003-12-26", "EIDPARRY")] == pytest.approx(239.55 / (239.55 + 182 / 3), abs=1e-4)
 
 
 def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):

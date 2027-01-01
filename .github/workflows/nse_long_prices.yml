@@ -43,6 +43,16 @@ name: NSE long price file (backtests from 2010)
 # history to R2 (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and
 # publish it"): scripts/build_daily_history.py, on the file just published. It
 # only warns: the app builds that history itself when the copy is missing.
+# Beside the closes, every build writes nse_long_ohlcv.parquet (S338; owner, 27 Dec 2026: "If not we should have it"): the
+# same adjusted closes with the day's open, high, low and volume. Its reader is another site of the owner's, which
+# reads the release each morning; no page here loads it and it has no R2 copy. It has its own guard and its own upload, so a
+# fault in it never holds up the closes. It needs the opens in the raw pack, which the first full re-read after S338
+# (a Saturday, or full=yes) puts there from R2's nse/prices_daily; nothing new is asked of NSE.
+# Last, the one price file (S342 A): this build's closes and the fixed file of the years before 2010 (nse_early_close/value.parquet,
+# nse_early_prices.yml) in one, 1 Aug 1997 to date on today's basis (scripts/build_price_history.py), and the traded value the same way.
+# Reader: the Backtest page through src/loaders/price_history.py, when the app's secrets say UMIYA_ONE_PRICE_FILE=1; off by default, and the
+# page then reads the old files as before. nse_history_report.json is for a person. It is built after the closes are
+# out, with its own guard and upload, so a fault in it holds nothing up. Nothing old is deleted.
 on:
   # After the daily sync's night run (the one chained after the Screener sync):
   # NSE's session is on R2 by then and the membership record it reads is updated.
@@ -193,6 +203,24 @@ jobs:
             python scripts/check_long_publish.py --new data_cache/nse_long --old published --require-bse
           else
             python scripts/check_long_publish.py --new data_cache/nse_long --old published
+          fi
+      # S338: the adjusted open, high, low and volume. Only a release that answers without the file is "nothing published yet".
+      - name: Check the adjusted open-to-volume file
+        id: ohlcv
+        if: ${{ !cancelled() && steps.size.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p published_ohlcv
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx nse_long_ohlcv.parquet; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_ohlcv --pattern nse_long_ohlcv.parquet
+            python scripts/check_long_publish.py --ohlcv --new data_cache/nse_long --old published_ohlcv
+          else
+            python scripts/check_long_publish.py --ohlcv --new data_cache/nse_long --old published_ohlcv --first-build
           fi
       # The audits (docs/PRICE_PIPELINE.md, "Audit"): the new file against every
       # reference on the release, against Screener point by point, and NSE's raw
@@ -366,6 +394,13 @@ jobs:
           fi
           # shellcheck disable=SC2086
           gh release upload data-latest $FILES --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish the adjusted open-to-volume file (S338)
+        id: ohlcv_release
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && steps.ohlcv.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload data-latest data_cache/nse_long/nse_long_ohlcv.parquet --repo "$GITHUB_REPOSITORY" --clobber
       # The same three files to R2 (S142, owner 17 Nov 2026: "Yes weekly"), which
       # src/loaders/nse_long.py reads first. Value and report go first and the
       # closes last: the app resolves the closes' current build and takes the
@@ -449,6 +484,63 @@ jobs:
         run: |
           echo "::error::Breadth did not build: data/breadth_history.csv, signal_tests.json and qualified_now.json keep the previous night's."
           exit 1
+      # S338: a build by night only warns (what chains on it needs its success); Saturday's and a manual one fail, so it is seen.
+      # S342 A: the closes and values of 1997 to date in one file each, beside the old ones.
+      - name: Build the one price file, 1997 to date
+        id: history
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p early published_history
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir early \
+            --pattern nse_early_close.parquet --pattern nse_early_value.parquet
+          python scripts/build_price_history.py --long data_cache/nse_long --early early
+          # Only a release that answers without the file is "nothing published yet".
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx nse_history_close.parquet; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_history --pattern 'nse_history_*.parquet'
+            python scripts/check_long_publish.py --history --new data_cache/nse_long --old published_history
+          else
+            python scripts/check_long_publish.py --history --new data_cache/nse_long --old published_history --first-build
+          fi
+      # The value first and the closes last, as the long file's: the page resolves the closes and takes their partner.
+      - name: Publish the one price file (S342)
+        id: history_release
+        if: ${{ !cancelled() && steps.history.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIPELINE: r2-price-history-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for f in nse_history_value.parquet nse_history_report.json nse_history_close.parquet; do
+            gh release upload data-latest "data_cache/nse_long/$f" --repo "$GITHUB_REPOSITORY" --clobber
+          done
+          for kind in value close; do
+            python scripts/r2_publish.py \
+              --path "data_cache/nse_long/nse_history_${kind}.parquet" \
+              --dataset "prices/nse_history_${kind}" \
+              --source nse_long_build \
+              --key-root "archive/prices/nse_history_${kind}" \
+              --pipeline-version "$PIPELINE" \
+              --release-tag data-latest \
+              --release-asset "nse_history_${kind}.parquet" \
+              --skip-if-published
+          done
+      - name: Say when the one price file was not published
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && (steps.history.outcome != 'success' || steps.history_release.outcome != 'success') }}
+        run: |
+          echo "::warning::nse_history_close/value.parquet were not published: the last ones stay, a session behind the long file."
+          if [ "$NIGHTLY" != "yes" ]; then exit 1; fi
+      - name: Say when the adjusted open-to-volume file was not published
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && (steps.ohlcv.outcome != 'success' || steps.ohlcv_release.outcome != 'success') }}
+        run: |
+          echo "::warning::nse_long_ohlcv.parquet was not published: the release keeps the last one, and the closes are a session ahead of it."
+          if [ "$NIGHTLY" != "yes" ]; then exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always() && env.NIGHTLY != 'yes'
         with:
@@ -456,6 +548,8 @@ jobs:
           path: |
             data_cache/nse_long/
             !data_cache/nse_long/nse_raw_pack.parquet
+            !data_cache/nse_long/nse_long_ohlcv.parquet
+            !data_cache/nse_long/nse_history_*.parquet
             audit/
           if-no-files-found: ignore
           retention-days: 14

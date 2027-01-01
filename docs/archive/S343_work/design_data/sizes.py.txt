@@ -1,0 +1,7 @@
+import sys,os;os.chdir('/tmp/claude-0/s/193589310734/scratchpad/s343eng');sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343eng');import numpy as np,pandas as pd,warnings;warnings.filterwarnings('ignore')
+from src.loaders import backtest_sizes as bs
+S='/tmp/claude-0/s/193589310734/scratchpad/';b=np.load(S+'mc6/base.npz');q=np.load(S+'mc6/day0.npz');px=pd.DataFrame(b['raw'].astype('float64'),index=pd.DatetimeIndex(b['dates']),columns=b['cols'])
+r=bs.actual_ratio(px);c=bs.market_caps(px,r).to_numpy()[q['at']];g=np.zeros(c.shape,np.int8)
+for m in range(len(c)):
+    x=np.where(q['mem'][m],c[m],np.nan);k=pd.Series(x).rank(ascending=False).to_numpy();g[m]=np.where(k<=100,1,np.where(k<=250,2,np.where(k>250,3,0)))
+np.save(S+'dd/size.npy',g);print('members with a size',100*(g[q['mem']]>0).mean())

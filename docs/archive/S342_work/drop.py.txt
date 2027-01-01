@@ -1,0 +1,28 @@
+import pandas as pd,numpy as np,sys,logging
+logging.disable(30);sys.path.insert(0,'/home/user/Paresh')
+from src.engine import early_history as eh,index_universe as iu
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+u=pd.read_pickle(S+'s342/falls2.pkl');left=pd.read_pickle(S+'s342/falls_left.pkl')
+f2=u[(u['last']<=-.06)&(u.prev>=5)&(u.cr>=.01)];d=f2.drop(left.index).copy();print('dropped',len(d))
+E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet').astype('float32');E.index=pd.DatetimeIndex(E.index)
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype('float32');L.index=pd.DatetimeIndex(L.index)
+J,_=eh.join_close(E,L);J=J.ffill(limit=20)
+h=eh.join_membership('nifty_500',iu.index_history('nifty_500'),eh.lists())
+ch=[(pd.Timestamp(h['baseline']['date']),h['baseline'].get('symbols'),None)];cur=set(h['baseline']['symbols']);T=[(pd.Timestamp(h['baseline']['date']),set(cur))]
+for c in h['changes']:
+    cur=(cur-set(c.get('removed') or []))|set(c.get('added') or []);T.append((pd.Timestamp(c['date']),set(cur)))
+def mem(day):
+    m=None
+    for a,b in T:
+        if a<=day:m=b
+        else:break
+    return m or set()
+R=[]
+for r in d.itertuples():
+    m=[c for c in mem(r.date) if c in J];i=J.index.searchsorted(r.date)-1
+    if r.co not in m or i<252: R.append(np.nan);continue
+    x=J[m];z=sum(((x.iloc[i]/x.iloc[i-k]-1)/x.iloc[i-k:i].pct_change(fill_method=None).std()).rank(pct=True) for k in(63,126,252))
+    R.append(z.rank(ascending=False).get(r.co,np.nan))
+d['rank']=R;print('in Nifty 500',d['rank'].notna().sum(),'rank<=120',(d['rank']<=120).sum())
+near=d[d['rank']<=120].assign(lead='near top 90');ran=d.drop(near.index).sample(30,random_state=342).assign(lead='random')
+near.to_pickle(S+'s342/near.pkl');X=pd.concat([near,ran]).sort_values('date');X.to_csv(S+'s342/falls_dropped.csv',index=False);print(X.groupby(['part','lead']).size())

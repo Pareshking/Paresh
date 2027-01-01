@@ -1,0 +1,35 @@
+import sys,pickle,numpy as np,pandas as pd;S='/tmp/claude-0/s/193589310734/scratchpad/'
+K=(0,3,6,9,12);R=('January','December','Best');rng=np.random.default_rng(7);MO=('none','strict wait','strict next','mild wait','mild next')
+def boot(y,L=6,B=4000):
+    n=len(y);a=np.empty((B,n),int);s=rng.integers(0,n,B)
+    for t in range(n):
+        a[:,t]=s;w=rng.random(B)<1/L;s=np.where(w,rng.integers(0,n,B),(s+1)%n)
+    return y[a].mean(1)
+def an(x):return 100*(np.exp(12*x.mean())-1)
+def main(w,H):
+    O={r:pickle.load(open(S+f'lim/out.{w}.{r}.pkl','rb')) for r in R}
+    for r in R:
+        o=O[r];print(f'\n== {w} {r} rule. Average of five review days; [site\'s own day]')
+        for m in MO:
+            c=[f"{np.mean([o[m,k]['a'] for k in K]):.1f} [{o[m,0]['a']:.1f}] tax {np.mean([o[m,k]['at'] for k in K]):.1f} [{o[m,0]['at']:.1f}]",'fall %.1f'%np.mean([min(o[m,k]['fall']) for k in K])]
+            for h in H:
+                a=sum(o[m,k]['m'].loc[slice(*h)] for k in K)/5;b=sum(o['none',k]['m'].loc[slice(*h)] for k in K)/5
+                c.append(f"{h[0][:4]}-{h[1][:4]}: {an(a):.1f}"+('' if m=='none' else f" ({an(a)-an(b):+.1f}, lower in {100*(boot((a-b).to_numpy())<0).mean():.0f}%)"))
+            print(f'{m:12}',' | '.join(c))
+        for q in('strict','mild'):
+            c=[]
+            for h in H:
+                y=sum(o[q+' next',k]['mt'].loc[slice(*h)]-o[q+' wait',k]['mt'].loc[slice(*h)] for k in K)/5;c.append(f"{1200*y.mean():+.1f} ahead in {100*(boot(y.to_numpy())>0).mean():.0f}%")
+            print(' next against wait, after tax,',q,c)
+    print('\nleads after tax (live January rule less the other), by period')
+    for m in MO:
+        print(f'{m:12}',{x:[f"{1200*np.mean([(O['January'][m,k]['mt']-O[x][m,k]['mt']).loc[slice(*h)].mean() for k in K]):+.1f}" for h in H] for x in('December','Best')})
+    for m in('strict wait','mild wait'):
+        print('\nevents',m)
+        for r in R:
+            o=O[r];n=sum(o[m,k]['nb'] for k in K);s=sum(o[m,k]['ns'] for k in K);E=pd.DataFrame([(k,)+e for k in K for e in o[m,k]['ev']],columns=['k','kind','m','t','j','d','c','w'])
+            t=E.groupby('kind').agg(n=('c','size'),mean=('c','mean'),med=('c','median'),worst=('c','min'),top=('c','max'),days=('d',lambda x:(x-E.loc[x.index,'t']).mean()),maxd=('d',lambda x:(x-E.loc[x.index,'t']).max()))
+            for c in('mean','med','worst','top'):t[c]=(100*t[c]).round(1)
+            print(r,'purchases',n,'sales',s,'locked purchases %.1f%% sales %.1f%%'%(100*E.kind.isin(['buy','never bought']).sum()/n,100*E.kind.isin(['sale','never sold']).sum()/s));print(t.round(1).to_string())
+if __name__=='__main__':
+    w=sys.argv[1];main(w,{'mc6':(('1999-08','2009-12'),('2010-01','2026-11')),'m750':(('2021-12','2024-06'),('2024-07','2026-11'))}.get(w,(('2024-03','2025-06'),('2025-07','2026-11'))))

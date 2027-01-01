@@ -172,7 +172,7 @@ NAMED = {
     ".github/workflows/nse_early_prices.yml": ['"$name.parquet"'],
     ".github/workflows/bse_daily.yml": ["bse_daily.parquet"],
     ".github/workflows/daily_sync.yml": ['"rankings_${SYS}.parquet"', "rankings.parquet"],
-    ".github/workflows/nse_long_prices.yml": ['"nse_long_${kind}.parquet"'],
+    ".github/workflows/nse_long_prices.yml": ['"nse_long_${kind}.parquet"', '"nse_history_${kind}.parquet"'],
     ".github/workflows/screener_sync.yml": ["screener_prices.parquet"],
     ".github/workflows/r2_publish_release_asset.yml": ['"$ASSET"'],
 }

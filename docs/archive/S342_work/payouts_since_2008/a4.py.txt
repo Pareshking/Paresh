@@ -1,0 +1,29 @@
+import pandas as pd,numpy as np,json,re
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+n=json.load(open('/home/user/Paresh/data/nse_prices/notes.json'))
+for c in n['corrections']:
+    if re.search('divid|payout|preference|capital|distribut',c['evidence'],re.I): print(c['symbol'],c['before'],c['factor'],c['evidence'][:260])
+print('----\nBSE rows of codes not mapped')
+mp=pd.read_pickle(S+'audit_live/bsemap.pkl');cs={int(x) for v in mp.values() for x in v}
+B=pd.read_pickle(O+'bsediv.pkl');B=B[(B.d>='2008-01-01')]
+ls=pd.concat([pd.DataFrame(json.load(open(S+f'bse/list_{k}.json'))) for k in('Active','Delisted','Suspended')]).drop_duplicates('SCRIP_CD');ls['code']=ls.SCRIP_CD.astype(int)
+print(len(ls)); isin=ls.set_index('code').ISIN_NUMBER.to_dict()
+D=pd.read_pickle(O+'nse_all.pkl');m=pd.read_pickle(O+'sym2col.pkl')
+q=D[(D.src=='NSE list')&D.symbol.isin(m)]
+i7={}
+for s,i in zip(q['symbol'],q['isin']):
+    if isinstance(i,str) and len(i)==12: i7.setdefault(i[:9],set()).update(m[s])
+try:
+    e=pd.read_csv('/home/user/Paresh/data/reference/nse/isin_history.csv');print(e.columns.tolist())
+    for s,i in zip(e['symbol'],e['isin']):
+        if s in m: i7.setdefault(str(i)[:9],set()).update(m[s])
+except Exception as x: print(x)
+u=sorted(set(B.code)-cs);hit=[(c,isin.get(c),i7[isin[c][:9]]) for c in u if isinstance(isin.get(c),str) and isin[c][:9] in i7]
+print(len(u),'unmapped BSE codes with payouts; isin says ours:',len(hit))
+for c,i,k in hit: print(c,i,k,mp.get(list(k)[0]),B[B.code==c][['d','Purpose']].astype(str).agg(' '.join,axis=1).tolist()[:4])
+e=[k for k,v in mp.items() if not v]
+byi={}
+for c,i in isin.items():
+    if isinstance(i,str): byi.setdefault(i[:9],[]).append(c)
+for k in e:
+    g=[a for a,v in i7.items() if k in v]; print('unmatched',k,g,[ (c,ls[ls.code==c].Scrip_Name.iloc[0]) for a in g for c in byi.get(a,[])])

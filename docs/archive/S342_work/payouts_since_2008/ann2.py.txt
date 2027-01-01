@@ -1,0 +1,15 @@
+import sys,requests,time,random,json,os,re,pandas as pd,subprocess
+sys.path.insert(0,'/home/user/Paresh')
+from src.core.http_headers import BSE_API
+O='/tmp/claude-0/s/193589310734/scratchpad/s342/since2008/'
+while subprocess.run(['pgrep','-f','since2008/ann.py'],capture_output=True).stdout: time.sleep(5)
+mp=pd.read_pickle(O+'bsemap2.pkl');s=requests.Session();s.headers.update(BSE_API)
+for c,a,b in [('IGL','20200301','20200410'),('PEL','20200301','20200410'),('GODREJCP','20210115','20210225'),('GODREJCP','20200501','20200605'),('GRINFRA','20221025','20221130'),('HINDZINC','20210801','20210915')]:
+    for pg in (1,2):
+        time.sleep(random.uniform(2,3));k=mp[c][0]
+        x=s.get('https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w',params=dict(pageno=pg,strCat=-1,strPrevDate=a,strScrip=k,strSearch='P',strToDate=b,strType='C',subcategory=-1),timeout=60)
+        if x.status_code!=200: print('status',x.status_code);sys.exit()
+        for t in x.json().get('Table') or []:
+            z=(t['NEWSSUB'] or '')+' | '+re.sub(r'<.*?>|\s+',' ',t['HEADLINE'] or '')+' '+re.sub(r'<.*?>|\s+',' ',t['MORE'] or '')
+            if re.search('divid|record date|board meeting',z,re.I): print(c,t['NEWS_DT'][:16],z[:600],'PDF',t['ATTACHMENTNAME'],flush=True)
+print('done')

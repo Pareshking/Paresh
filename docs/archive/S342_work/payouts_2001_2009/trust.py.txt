@@ -1,0 +1,14 @@
+# is the ET table a fair witness for company k in year y? rows on both sides, near
+from lib import *
+E=et()
+def ok(k,y):
+    if k not in E:return 'no table'
+    ys=sorted({a.year for a,*_ in E[k]})
+    if not ys:return 'empty'
+    b=[a for a in ys if a<y];c=[a for a in ys if a>y]
+    if b and c:return 'both'
+    if c:return f'starts {c[0]}'
+    return f'ends {b[-1]}' if b else 'none'
+if __name__=='__main__':
+    z=pd.read_pickle(G+'todo.pkl');q=z[(z['min']<60)]
+    q=q.assign(t=[ok(k,y).split()[0] for k,y in zip(q.company,q.y)]);print(pd.crosstab(q.y,q.t))

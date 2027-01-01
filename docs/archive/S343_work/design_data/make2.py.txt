@@ -1,0 +1,90 @@
+import sys,os,json,pickle;sys.path[:0]=['/tmp/claude-0/s/193589310734/scratchpad/dd','/home/user/Paresh'];os.chdir('/home/user/Paresh')
+import lx,numpy as np,pandas as pd
+S=lx.S;mr,D=lx.mr,lx.D;A=lx.L.A;OUT='docs/archive/S343_work/design_data/';dt=D.dates;c=[str(x) for x in D.cols];FF=D.ff
+n=pd.read_csv('data/benchmarks.csv',parse_dates=['date']).set_index('date').nifty500.dropna();tri=pickle.load(open(S+'render/series.pkl','rb'))['tri']
+def dump(name,o):
+    s=json.dumps(o,separators=(',',':'),default=lambda x:x.item() if hasattr(x,'item') else str(x),allow_nan=False);open(OUT+name,'w').write(s);print(name,len(s)//1024,'KB')
+yrs=lambda s:(s.index[-1]-s.index[0]).days/365.25;yr=lambda s:100*((s.iloc[-1]/s.iloc[0])**(1/yrs(s))-1);R=lambda x,k=1:None if x is None or not np.isfinite(x) else round(float(x),k)
+dd=lambda s:100*(s/s.cummax()-1)
+def fall(s):
+    x=dd(s);lo=x.idxmin();pk=s[:lo].idxmax();z=s[lo:];b=z[z>=s[pk]];return dict(pct=R(x.min()),peak=str(pk.date()),low=str(lo.date()),back=str(b.index[0].date()) if len(b) else None)
+wk=lambda s:[R(v,2) for v in (100*s/s.iloc[0]).resample('W-FRI').last().dropna()];wf=lambda s:[R(v) for v in dd(s).resample('W-FRI').min().dropna()]
+at=D.day(0)['at'];first=lambda d:int(np.argmax(dt[at]>=pd.Timestamp(d)));START={'from_1999':0,'from_2003':first('2002-12-25'),'from_2010':first('2009-12-25')}
+YD=np.load(S+'dd/divs.npz')['Y'];up=np.cumprod(1/(1-YD),axis=0);FD=FF*up
+# 1 dividends, 2 tax on the index
+o={}
+for lab,f0 in START.items():
+    f={};q=lx.go({},facts=f,first=f0);t=A.taxed(f,q,1.);D.ff=FD;qd=lx.go({},first=f0);D.ff=FF
+    nb=n.reindex(q.index).ffill();tr=tri.reindex(q.index).ffill();x=dict(rule=R(yr(q)),rule_after_tax=R(yr(t)),nifty500=R(yr(nb)),nifty500_with_dividends=R(yr(tr)))
+    for k,s in(('nifty500',nb),('nifty500_with_dividends',tr)):
+        g=s.iloc[-1]/s.iloc[0]*(1-.0015)/(1.0015);x[k+'_after_tax_sold_at_the_end']=R(100*((g-.13*max(g-1,0))**(1/yrs(s))-1))
+    x['rule_with_dividends']=R(yr(qd));x['dividends_complete']=lab!='from_1999'
+    if lab!='from_1999':x['weeks']=[str(i.date()) for i in q.resample('W-FRI').last().dropna().index];x['rule_with_dividends_weekly']=wk(qd);x['nifty500_with_dividends_weekly']=wk(tr)
+    o[lab]=x;print(lab,{k:v for k,v in x.items() if not isinstance(v,list)})
+dump('7_dividends_and_index_tax.json',o)
+# 3 what each purchase gave the book
+f={};q=lx.go({},facts=f);line=q.reindex(dt).to_numpy();H=f['hold'];TR_=[(j,b,e,g,0) for j,b,e,g in f['trades']]+[(j,b,e,g,1) for j,b,e,g in f['open']]
+by={}
+for i,x in enumerate(TR_):by.setdefault(x[0],[]).append((x[1],x[2],i))
+pt=np.zeros(len(TR_));rs=np.zeros(len(TR_));w0=np.zeros(len(TR_));last={}
+for i,h in enumerate(H):last[h[0]]=i       # several entries on one day: the last stands
+K=sorted(last.values())
+for a_,i in enumerate(K):
+    t,b,cash,ac=H[i];e=H[K[a_+1]][0] if a_+1<len(K) else D.end;js=np.array(list(b),int)
+    if not len(js):continue
+    u=np.array([b[j] for j in js]);dv=np.diff(FF[t:e+1][:,js],axis=0)*u;lv=line[t:e];lv=np.where(np.isfinite(lv),lv,ac);p_=(dv/lv[:,None]).sum(0);r_=dv.sum(0)
+    for j,p1,r1,u1 in zip(js,p_,r_,u):
+        z=[x for x in by[int(j)] if x[0]<=t<x[1] or (x[0]<=t and x[1]>=e)]
+        k=z[-1][2];pt[k]+=p1;rs[k]+=r1
+        if TR_[k][1]==t:w0[k]=u1*FF[t,j]/ac
+print('sum of points',pt.sum(),'log growth',np.log(line[D.end]/line[H[0][0]]),'rupees',100*rs.sum(),'book',100*(line[D.end]-line[H[0][0]]),'no weight',(w0==0).sum())
+B=[(c[j],str(dt[b].date()),None if op else str(dt[e].date()),R(100*g),R(100*w,2),R(100*p1,2),R(100*r1,1)) for (j,b,e,g,op),w,p1,r1 in zip(TR_,w0,pt,rs)];rk=np.argsort(-pt)
+def flat(ks):
+    X=FF.copy()
+    for k in ks:
+        j,b,e,_,_=TR_[k];s=X[b,j]/X[e,j];X[b:e+1,j]=X[b,j];X[e+1:,j]*=s
+    return X
+no=[]
+for m in(0,1,5,10,20,50):
+    ks=rk[:m];D.ff=flat(ks);a=lx.go({});D.ff=FF;bar=sorted({TR_[k][0] for k in ks});z=lx.go({'bar':bar} if bar else {});kw=np.argsort(pt)[:m];D.ff=flat(kw);y=lx.go({});D.ff=FF
+    no.append(dict(best=m,those_purchases_made_nothing=R(yr(a)),those_shares_never_bought=R(yr(z)),worst_purchases_made_nothing=R(yr(y)),shares=[c[j] for j in bar]));print(no[-1])
+P=pd.Series(100*pt);dump('8_purchases_and_the_book.json',dict(columns=['share','bought','sold','share_result_pct','weight_at_purchase_pct','points_given_to_the_book','rupees_per_100_put_in_at_the_start'],purchases=[B[k] for k in np.argsort([x[1] for x in TR_])],top=[B[k] for k in rk[:15]],bottom=[B[k] for k in rk[::-1][:15]],without=no,shares_of_the_gain=dict(sum_of_gains=R(P[P>0].sum()),sum_of_losses=R(P[P<0].sum()),best_10_pct_of_purchases=R(P.nlargest(len(P)//10).sum()))))
+print(*[B[k] for k in rk[:8]],*[B[k] for k in rk[::-1][:4]],sep='\n')
+# 4 the whole list held equally, and a fund
+Q=D.day(0)['mem'];eq={}
+def equal(F,times=1.):
+    v=1.;L=np.full(len(dt),np.nan);w=None
+    for m in range(len(at)-1):
+        t,e=at[m]+1,(at[m+1]+1 if m+2<len(at)+0 else D.end);e=min(e,D.end)
+        if t>=D.end:break
+        js=np.where(Q[m]&np.isfinite(FF[t])&np.isfinite(D.raw[at[m]]))[0];g=np.zeros(FF.shape[1]);g[js]=1/len(js);v*=1-(np.abs(g-(w if w is not None else 0)).sum()/2)*D.cost[t]*times;X=F[t:e+1][:,js]/F[t,js];y=np.nanmean(X,1);L[t:e+1]=v*y;v=L[e];w=np.zeros(FF.shape[1]);w[js]=X[-1]/np.nansum(X[-1])
+    return pd.Series(L,dt).dropna()
+ex={}
+for lab,f0 in START.items():
+    r={}
+    for nm,F,tm in(('before_costs',FF,0.),('after_costs',FF,1.),('after_costs_with_dividends',FD,1.)):
+        s=equal(F,tm);s=s[s.index>=dt[at[f0]+1]];r[nm]=R(yr(s));
+        if nm=='after_costs':r['worst_fall']=fall(s);r['weekly']=wk(s);r['weeks_from']=str(s.index[0].date())
+    if lab=='from_1999':r['with_dividends_note']='dividends before 2003 are mostly missing'
+    ex[lab]=r;print(lab,{k:v for k,v in r.items() if k!='weekly'})
+fu={}
+for i,nm in((147625,'direct plan'),(147626,'regular plan')):
+    J=json.load(open(S+f'nav/{i}.json'));s=pd.Series({pd.Timestamp(x['date'][6:]+'-'+x['date'][3:5]+'-'+x['date'][:2]):float(x['nav']) for x in J['data']}).sort_index();s=s[s>0][:'2026-11-30'];k=lambda z:z.reindex(z.index.union(s.index)).ffill().reindex(s.index)
+    fu[nm]=dict(name=J['meta']['scheme_name'],first=str(s.index[0].date()),last=str(s.index[-1].date()),fund=R(yr(s)),nifty500_with_dividends=R(yr(k(tri))),nifty500=R(yr(k(n))),rule=R(yr(k(q))),rule_after_tax_whole_run=None,weeks_from=str(s.index[0].date()),weekly=wk(s));fu[nm].pop('rule_after_tax_whole_run');print({a:b for a,b in fu[nm].items() if a!='weekly'})
+dump('9_equal_list_and_fund.json',dict(equal=ex,fund=fu))
+# 5 month-end lists
+Hd=[H[i] for i in K];ht=np.array([h[0] for h in Hd]);me=pd.Series(np.arange(len(dt)),dt).groupby(dt.to_period('M')).last();L=[]
+for per,t in me.items():
+    i=np.searchsorted(ht,t,'right')-1
+    if i<0 or t>D.end:continue
+    b=Hd[i][1];v={j:u*FF[t,j] for j,u in b.items()};tot=sum(v.values())+Hd[i][2];L.append([str(dt[t].date()),R(100*Hd[i][2]/tot),[[c[j],R(100*x/tot)] for j,x in sorted(v.items(),key=lambda z:-z[1])]])
+    if np.isfinite(line[t]):assert abs(tot/line[t]-1)<(.03 if t==ht[i] else 1e-6),(per,tot,line[t])
+dump('10_month_end_lists.json',dict(columns=['day','money_pct','shares_and_weights_pct'],months=L));print(len(L),L[0],L[-1],pd.Series([len(x[2]) for x in L]).describe().to_dict())
+# 6 the rules followed until December 2026
+u={}
+for lab in('from_1999','from_2010'):
+    f_={};a=lx.go(lx.SETS['Until December 2026'],facts=f_,first=START[lab]);t=A.taxed(f_,a,1.);u[lab]=dict(weeks=[str(i.date()) for i in a.resample('W-FRI').last().dropna().index],rule=wk(a),rule_after_tax=wk(t),fall_rule=wf(a),fall_after_tax=wf(t),a_year=dict(rule=R(yr(a)),rule_after_tax=R(yr(t))),worst_fall=dict(rule=fall(a),rule_after_tax=fall(t)),sales=len(f_['trades']));print(lab,u[lab]['a_year'],u[lab]['worst_fall'])
+dump('11_rules_until_december.json',u)
+# 7 counts
+asks=[(t_,int(x[0])) for _,t_,L_ in f['in'] for x in L_];got={(b,j) for j,b,*_ in TR_};E=f['ev'];miss=[(str(dt[t_].date()),c[j],[x[0] for x in E if x[2]==t_ and x[3]==j]) for t_,j in asks if (t_,j) not in got and not any(x[2]==t_ and x[3]==j and (x[4],j) in got for x in E)]
+print('asks',len(asks),f['n_b'],'purchases',len(TR_),'asked, never bought:',miss)

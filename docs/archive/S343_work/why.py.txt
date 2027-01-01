@@ -1,0 +1,25 @@
+import sys;sys.path.insert(0,'.')
+import inspect,numpy as np,pandas as pd,pickle
+P='/home/user/Paresh/scripts/research/monte_carlo_rules.py'
+import extra as x
+src=x.src;a='            sold_n.append(len(gone))\n';assert src.count(a)==1
+src=src.replace(a,a+'''            if facts is not None:
+                for j in gone:
+                    hi=bool(p[j] < high[j]*(1-v["sell_in"])) if p[j]>0 else False
+                    av=bool(v["sell_ema"] and p[j] < e(v["sell_ema"])[j]) if p[j]>0 else False
+                    why="no longer in the index" if not q["mem"][m][j] else "high+average" if hi and av else "high only" if hi else ("average only" if av and not able[j] else ("place" if able[j] and place[j]>=v["keep"] else ("sector limit" if able[j] else "other")))
+                    fut=[ff[min(t+n_,D.end),j]/ff[t,j]-1 for n_ in (63,126)]
+                    facts.setdefault("why",[]).append((D.dates[t],why,ff[t,j]/paid[j]-1,(t-born[j])/21,*fut))
+                facts.setdefault("npass",[]).append((D.dates[t],int(able.sum()),int(ok.sum()),max([place.get(j,-1) for j in book] or [-1])))
+''')
+import types;w=types.ModuleType('w');w.__file__=P;exec(compile(src,'w','exec'),w.__dict__);w.D=x.D
+pd.set_option('display.width',200)
+K=(0,3,6,9,12)
+for n,v in {'LIVE (200-day, 90)':{},'LIVE + skip 5':{'z':'z5'},'OLD (50-day, 40)':{'keep':40,'sell_ema':50}}.items():
+    W=[];N=[];T=0
+    for k in K:
+        f={};w.simulate(v,k=k,facts=f);W+=f['why'];N+=f['npass']
+    W=pd.DataFrame(W,columns=['d','why','gain','months','f3','f6']);N=pd.DataFrame(N,columns=['d','kept','buyable','worst'])
+    for lab,s in(('1999-2009',W.d<'2010'),('2010-2026',W.d>='2010')):
+        g=W[s].groupby('why');o=pd.DataFrame({'share%':100*g.size()/s.sum(),'a year':g.size()/5/(10.5 if lab[0]=='1' else 16.9),'median gain%':100*g.gain.median(),'won%':100*g.gain.apply(lambda z:(z>0).mean()),'months held':g.months.median(),'after 6m %':100*g.f6.mean()}).round(1)
+        M=N[(N.d<'2010') if lab[0]=='1' else (N.d>='2010')];print('\n',n,lab,'\n',o.sort_values('share%',ascending=False).to_string());print('shares passing to keep: median',M.kept.median(),'months under the place limit %.0f%%'%(100*(M.kept<=v.get('keep',90)).mean()))

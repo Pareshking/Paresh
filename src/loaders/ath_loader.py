@@ -140,8 +140,35 @@ def ath_date_series(path: str | None = None) -> pd.Series:
     return df.set_index("Symbol")["ATHDate"]
 
 
+JUNCTION_CLOSES = 5      # the first closes two files share, whose median ratio puts the older file on the newer one's level
+
+
+def older_peaks(closes: pd.DataFrame, older: pd.DataFrame | None) -> pd.DataFrame:
+    """Each stock's highest close in `older` before `closes` starts, on `closes`' own level (F94):
+    columns peak, date and the ratio that put it there.
+
+    Screener's store opens in September 2016, so a high before it was not in it: the site called Rs 120.91 of July 2024
+    MMTC's all-time closing high, 90% under its close of 18 January 2010. The older file has its own adjustment, so it is
+    joined by ratio: the median over the first JUNCTION_CLOSES sessions both hold. A stock that shares no session within
+    its first 60 closes, or has no older close, gets no row: its high stays that of the newer file."""
+    rows = {}
+    if older is not None and not older.empty and not closes.empty:
+        older = older.set_axis(pd.DatetimeIndex(older.index), axis=0)
+        for sym in closes.columns.intersection(older.columns):
+            mine = closes[sym].dropna()
+            theirs = older[sym].dropna().astype("float64")
+            before = theirs[theirs.index < mine.index[0]] if len(mine) else theirs.iloc[:0]
+            shared = mine.index[:60].intersection(theirs.index)[:JUNCTION_CLOSES]
+            if before.empty or not len(shared):
+                continue
+            ratio = float((mine[shared] / theirs[shared]).median())
+            if ratio > 0:
+                rows[sym] = (float(before.max()) * ratio, before.idxmax(), ratio)
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["peak", "date", "ratio"])
+
+
 def build_ath_snapshot(symbols: list[str], store: pd.DataFrame | None = None,
-                       nse_daily: pd.DataFrame | None = None) -> pd.DataFrame:
+                       nse_daily: pd.DataFrame | None = None, nse_early: pd.DataFrame | None = None) -> pd.DataFrame:
     """Per-symbol all-time highs from Screener's whole close history.
 
     Run by the daily sync job on GitHub Actions, never by the app.
@@ -150,8 +177,8 @@ def build_ath_snapshot(symbols: list[str], store: pd.DataFrame | None = None,
     Screener's closes (split and bonus adjusted, not dividends), so the high
     is taken from the same series: a high on any other basis would put a stock
     that split 1:5 at ~80% below a high it never had. Screener carries closes
-    only, so this is a closing high, over as far back as the store reaches
-    (about ten years; weekly through 2023-24).
+    only, so this is a closing high. The store reaches back to September 2016
+    (weekly through 2023-24); before it the high is read from NSE's own closes.
 
     `store` is the Screener store (columns (symbol, field)); None fetches the
     published one. `nse_daily` is NSE's long daily file (src/loaders/nse_long.py):
@@ -159,7 +186,9 @@ def build_ath_snapshot(symbols: list[str], store: pd.DataFrame | None = None,
     closes (price_source.daily_history, S193 B), so a high set between two
     weekly closes is found. RELIANCE's read Rs 1,597 on 12 Jul 2024 from the
     weekly closes; NSE's daily high is Rs 1,600.90 on 8 Jul 2024. Every
-    Screener close is kept, so the basis is still Screener's.
+    Screener close is kept, so the basis is still Screener's. The same file's years
+    before the store (2008 on), and `nse_early`'s before those (src/loaders/nse_early.py,
+    1997 to 2009), give the highs older than the store, by ratio at the join (older_peaks).
     """
     empty = pd.DataFrame(columns=["Symbol", "ATH", "ATHDate", "AsOf"])
     if store is None:  # pragma: no cover - exercised only against the network
@@ -176,6 +205,7 @@ def build_ath_snapshot(symbols: list[str], store: pd.DataFrame | None = None,
     closes = closes[wanted].apply(pd.to_numeric, errors="coerce")
     if closes.empty:
         return empty
+    raw = closes
     if nse_daily is not None and not nse_daily.empty:
         from src.loaders.price_source import daily_history
 
@@ -187,6 +217,17 @@ def build_ath_snapshot(symbols: list[str], store: pd.DataFrame | None = None,
     if ath.empty:
         return empty
     peak_date = closes[ath.index].idxmax()
+    older = older_peaks(raw, nse_daily)
+    if len(older) and nse_early is not None:
+        # 1997 to 2009 joins the 2008 file, and through its ratio the store.
+        first = older_peaks(nse_daily[[c for c in nse_daily.columns if c in older.index]], nse_early)
+        for sym, row in first.iterrows():
+            peak = row["peak"] * older.at[sym, "ratio"]
+            if peak > older.at[sym, "peak"]:
+                older.loc[sym, ["peak", "date"]] = [peak, row["date"]]
+    for sym, row in older.iterrows():
+        if row["peak"] > ath.get(sym, float("inf")):
+            ath[sym], peak_date[sym] = float(row["peak"]), row["date"]
     index = pd.DatetimeIndex(closes.index)
     logger.info("All-time highs from Screener: %d symbols, %d sessions, %s to %s",
                 len(ath), len(index), index[0].date(), index[-1].date())

@@ -1,0 +1,20 @@
+import sys,pickle,json,importlib.util;S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path.insert(0,S+'onefile')
+import pandas as pd,numpy as np,time
+from src.loaders import price_actions as pa
+from pathlib import Path
+sp=importlib.util.spec_from_file_location('bpx',S+'onefile/nse_index_rebuild/pre2010/build_prices.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);key=m.chains()
+d,then,notes,c=pickle.load(open(S+'onefile_work/detail.pkl','rb'));t=time.time()
+full=pd.read_parquet(S+'early_vls/out/nse_early_full.parquet',columns=['company','date','close','factor'])
+E=pa.early_rows(pd.read_csv(S+'onefile/nse_index_rebuild/pre2010/actions.csv',parse_dates=['date']),full,key,d['repeats'])
+dem=pd.read_csv(S+'onefile/data/reference/known_demergers.csv',parse_dates=['ex_date'])
+L=pa.long_rows(d,then,notes,dem,c.columns)
+c.index=pd.DatetimeIndex(c.index).as_unit('ns');raw=d['raw'];raw.index=c.index
+T=pa.merge(E,L,{k:c[k].first_valid_index() for k in c.columns})
+H=pd.read_parquet(S+'onefile_work/new/nse_history_close.parquet').astype(float);H.index=pd.DatetimeIndex(H.index).as_unit('ns')
+R=raw.copy()
+for o,n in d['repeats'].items(): R[o]=raw[n]
+er=full.pivot(index='date',columns='company',values='close');er.index=pd.DatetimeIndex(er.index).as_unit('ns')
+R=R.reindex(index=H.index,columns=H.columns);R=R.where(R.notna(),er.reindex(index=H.index,columns=H.columns))
+U=pa.unnamed(T,H,R,d['repeats']);T.to_csv(S+'onefile_work/price_actions.csv',index=False);U.to_csv(S+'onefile_work/unnamed.csv',index=False)
+print(round(time.time()-t,1),'rows',len(T),'taken out',int(T.taken_out.sum()));print(T.groupby(['file','decision']).size());print(T[T.taken_out].groupby(['file','kind']).size().to_string())
+print('unnamed',len(U),U.ticker.nunique());pd.set_option('display.width',200);print(U.head(60).to_string())

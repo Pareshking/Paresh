@@ -1,0 +1,29 @@
+import pandas as pd,numpy as np
+S='/tmp/claude-0/s/193589310734/scratchpad/';OUT=[]
+def scan(P,mk,label):   # P: company,date,open,close(raw),adj factor f ; already-explained = factor step
+    for c,g in P.groupby('company',sort=False):
+        g=g.sort_values('date');cl=g.close.values;op=g.open.values;f=g.f.values;d=g.date.values
+        if len(g)<2: continue
+        m=mk.reindex(g.date).values
+        r=cl[1:]/cl[:-1]-1;o=np.where(op[1:]>0,op[1:]/cl[:-1]-1,np.nan);gap=(d[1:]-d[:-1]).astype('timedelta64[D]').astype(int)
+        st=np.abs(f[:-1]/f[1:]-1)>.004
+        xo=o-m[1:];xc=r-m[1:]
+        for i in np.where((xo<=-.08)&(xc<=-.08))[0]: OUT.append((label,c,d[i+1],gap[i],cl[i],o[i],r[i],m[i+1],st[i]))
+E=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','date','high','close','factor','adj_close']).rename(columns={'factor':'f','high':'open'})
+E=E[E.close>0];mk=E.sort_values(['company','date']).assign(r=lambda x:x.groupby('company').adj_close.pct_change(fill_method=None)).groupby('date').r.median();scan(E[E.date<'2008-01-01'],mk,'1997-2007')
+R=pd.read_parquet(S+'new_rel/nse_raw_pack.parquet');print(R.columns.tolist())
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet');L.index=pd.DatetimeIndex(L.index)
+R=R[R.series.isin(['EQ','BE','BZ','SM','ST'])];R['date']=pd.to_datetime(R.date).astype('datetime64[ns]');R=R.sort_values('series',key=lambda s:s.ne('EQ')).drop_duplicates(['symbol','date'])
+import json;rep=json.load(open(S+'reh/nse_long_report.json'));land=rep['renames_landed'];
+def to(s):
+    v=land.get(s,s);v=v.get('to',v.get('new_symbol')) if isinstance(v,dict) else v;return v if v in L else s
+print(list(land.items())[:2]);R['company']=R.symbol.map({s:to(s) for s in R.symbol.unique()});R=R[R.company.isin(L.columns)&(R.close>0)]
+A=L.stack().rename('adj').reset_index();A.columns=['date','company','adj'];A['date']=A.date.astype('datetime64[ns]');R=R.merge(A,on=['date','company']);R['f']=R.adj/R.close
+R['open']=R['high']
+print('opens',R.open.notna().mean())
+mk=L.pct_change(fill_method=None).median(axis=1)
+if R.open.notna().mean()<.5: R['open']=R.close
+scan(R[['company','date','open','close','f']],mk,'2008-2026')
+O=pd.DataFrame(OUT,columns='part co date gap prev open close mkt explained'.split());O['y']=O.date.dt.year;O.to_pickle(S+'s342/falls.pkl')
+print(O.groupby(['part','explained']).size());u=O[~O.explained];print('unexplained',len(u),'gap<=7d',(u.gap<=7).sum());print(u.groupby('y').size().to_dict())
+for t in(.10,.12,.15,.2,.3):print(t,((u.open-u.mkt<=-t)&(u.close-u.mkt<=-t)).sum(),end='; ')

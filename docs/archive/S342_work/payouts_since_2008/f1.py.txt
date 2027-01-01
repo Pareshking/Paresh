@@ -1,0 +1,21 @@
+import pandas as pd,json,glob,re,html
+O='/tmp/claude-0/s/193589310734/scratchpad/s342/since2008/'
+F=pd.read_pickle(O+'F2.pkl')
+RES=re.compile(r'(financial result|unaudited|audited result|quarterly result|results? for|limited review|earning)',re.I)
+A=[]
+for r in F.itertuples():
+    d=pd.Timestamp(r.date);prev=d-pd.Timedelta(days=int(r.gap));L=[];got=False
+    for f in glob.glob(O+f'ann/{r.co}_{r.date}_*.json'):
+        got=True
+        try: t=json.load(open(f)).get('Table') or []
+        except Exception: t=[]
+        for x in t: L.append((pd.Timestamp(x['NEWS_DT']),x['CATEGORYNAME'] or '',(x['NEWSSUB'] or ''),re.sub(r'<.*?>|\s+',' ',x['HEADLINE'] or '')))
+    L.sort(); win=[x for x in L if prev+pd.Timedelta(hours=9)<=x[0]<=d+pd.Timedelta(hours=16)]
+    res=[x for x in win if (x[1].strip()=='Result' or RES.search(x[2]+' '+x[3][:200])) and not re.search('newspaper|intimation|to be held|scheduled|transcript|call|meet -',x[2]+x[3][:120],re.I)]
+    A.append((got,res,win))
+F['got'],F['res'],F['win']=zip(*A);F.to_pickle(O+'F3.pkl')
+print(F.got.sum(),'results',(F.res.str.len()>0).sum())
+for r in F[(F.res.str.len()==0)&(F.lead!='random')].itertuples():
+    print('##',r.co,r.date,r.lead[:4],'%.3f'%r.close,'g%d'%r.gap,'' if r.got else 'NOFILE',r.on_day[:80])
+    for x in r.win[:7]: 
+        if not re.search('Trading Window|Loss of Share|Duplicate|Newspaper|Certificate',x[2]): print('    ',str(x[0])[:16],x[2][:80],'|',x[3][:130])

@@ -1,0 +1,9 @@
+import sys;S='/tmp/claude-0/s/193589310734/scratchpad';sys.argv=['x',S+'/mc6'];sys.path.insert(0,S+'/mc6')
+import extra as x,numpy as np,time
+mr=x.mr;t0=time.time()
+for keep in(60,90):
+    f={};q=mr.simulate({'keep':keep},facts=f);me=(mr.a_year(q),mr.fall(q));R=[]
+    for i in range(500):
+        y=mr.simulate({'keep':keep},rng=np.random.default_rng(i),counts=(f['sold'],{}));R.append((mr.a_year(y),mr.fall(y)))
+        if time.time()-t0>(40 if keep==60 else 80):break
+    R=np.array(R);print(keep,'rule',np.round(me,1),'random',len(R),np.percentile(R[:,0],[5,50,95,100]).round(1),'beaten by',(R[:,0]>=me[0]).sum(),'median fall',np.median(R[:,1]).round(1),'random with shallower fall %d%%'%(100*(R[:,1]>me[1]).mean()))

@@ -271,6 +271,21 @@ def test_a_rights_issue_at_or_above_the_market_changes_nothing():
     assert v["verdict"].tolist() == ["not in the money"]
 
 
+def test_a_rights_issue_larger_than_the_floor_counts_only_when_the_price_fell_with_it():
+    """TIL, 28:10 at Rs 10, ex 26 Mar 2024: x0.276 by the terms, x0.282 in NSE's price (F98)."""
+    def run(after):
+        close = _closes(TIL=[560.0, 557.6, after])
+        acts = pd.DataFrame({"symbol": ["TIL"], "kind": ["rights"], "ex_date": [close.index[2]],
+                             "price_factor": [np.nan], "purpose": ["Rights 28:10 @ Premium Rs 0/-"],
+                             "face_value": [10.0]})
+        f, v = na.action_factors(close, acts)
+        return f.at[close.index[2], "TIL"], v["verdict"].tolist()
+
+    factor, verdict = run(157.15)
+    assert np.isclose(factor, na.rights_factor(557.6, 10.0, 28, 10)) and verdict == ["rights"]
+    assert run(555.0) == (1.0, ["not in the money"])
+
+
 def test_a_rights_issue_without_an_issue_price_is_listed_not_guessed():
     close = _closes(ABC=[100.0, 101.0, 80.0])
     acts = pd.DataFrame({"symbol": ["ABC"], "kind": ["rights"], "ex_date": [close.index[2]],
@@ -313,6 +328,27 @@ def test_a_large_dividend_is_taken_out_of_the_price_before_it():
     adj = close["PFIZER"] * na.factor_after(f)["PFIZER"]
     assert np.isclose(adj.iloc[2] / adj.iloc[1] - 1, (1283.30 + 360) / 1711.25 - 1)
     assert v["verdict"].tolist() == ["large dividend"]
+
+
+def test_one_payout_under_two_dates_is_taken_out_once():
+    """S342: FMGOETZE's Rs 94 of 4 Sep 2026 is also listed on 9 Apr 2026, day and month exchanged. Were the price to
+    fall on both days, only the larger fall is the payout's; two equal payouts of other dates both count."""
+    idx = pd.bdate_range("2026-04-07", "2026-09-08")
+    s = pd.Series(600.0, index=idx)
+    ghost, real = pd.Timestamp("2026-04-09"), pd.Timestamp("2026-09-04")
+    s[s.index >= ghost] = 540.0
+    s[s.index >= real] = 440.0
+    text = "Interim Dividend - Rs 94 Per Share"
+    acts = pd.concat([_dividend("FMGOETZE", ghost, text), _dividend("FMGOETZE", real, text)])
+    f, v = na.action_factors(s.to_frame("FMGOETZE"), acts)
+    assert v["verdict"].tolist() == ["duplicate", "large dividend"]
+    assert f.at[ghost, "FMGOETZE"] == 1.0 and np.isclose(f.at[real, "FMGOETZE"], 440 / 534)
+    other = pd.Timestamp("2026-04-20")
+    s = pd.Series(600.0, index=idx)
+    s[s.index >= other] = 540.0
+    s[s.index >= real] = 440.0
+    acts = pd.concat([_dividend("ABC", other, text), _dividend("ABC", real, text)])
+    assert na.action_factors(s.to_frame("ABC"), acts)[1]["verdict"].tolist() == ["large dividend"] * 2
 
 
 def test_every_amount_in_a_dividend_text_is_added():

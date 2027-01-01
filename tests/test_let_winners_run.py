@@ -223,6 +223,16 @@ def test_actions_buy_weight_is_buy_size_of_the_account_at_the_last_reset():
     assert fixed_buy_weight(None, (3, 9), 0.05) is None
 
 
+def test_a_buy_there_was_no_cash_for_is_bought_the_next_time():
+    """The cash left after the kept names is 0 or about 1e-17, by the rounding of their sum. The buy it paid for is no holding
+    in either case: at 1e-17 it was one, and stayed at nothing for as long as it ranked (S342)."""
+    from src.engine.backtester import _fixed_buys
+
+    book = _target(["A", "B", "EMPTY"])
+    bought = {left: _fixed_buys(book, pd.Series({"A": 0.5, "B": 0.4, "EMPTY": left}), ["A", "B", "EMPTY"], 0.60, 0.05)["EMPTY"] for left in (0.0, 1e-17)}
+    assert bought == {0.0: 0.05, 1e-17: 0.05}
+
+
 def test_the_plan_uses_fixed_buys_between_resets():
     from src.engine.actions import plan_rebalance
     standing = pd.Series({"A": 0.30, "B": 0.03, "SOLD": 0.67})

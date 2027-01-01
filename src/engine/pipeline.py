@@ -68,6 +68,8 @@ def _settings_digest() -> str:
     from src.core.config import (
         HIGH_52W_MIN_OBSERVATIONS,
         MOMENTUM_MONTHS,
+        RANKING_DEMERGERS_AS_NSE,
+        RANKING_TAKES_OUT_PAYOUTS,
         SCREENER_WEEKLY_NSE_FILL,
     )
     from src.engine.backtester import EMA_MIN_PRINTS
@@ -104,6 +106,7 @@ def _settings_digest() -> str:
         f"gap_flag_pct:{GAP_FLAG_PCT}",
         f"volume:{VOLUME_SPIKE}:{VOLUME_WINDOW}:{VOLUME_LOW}",
         f"carry:{MAX_CARRIED_SYMBOLS}:{CARRY_MAX_AGE}:{MAX_UNRANKED_TAIL}",
+        f"payouts_out:{RANKING_TAKES_OUT_PAYOUTS}:demergers_as_nse:{RANKING_DEMERGERS_AS_NSE}",   # S331
     ]
     # The price frame itself changes with the weekly fill (TODO S23), and the
     # price fingerprint would see that; the setting is named here as well so a

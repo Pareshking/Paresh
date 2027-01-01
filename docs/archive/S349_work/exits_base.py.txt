@@ -1,0 +1,134 @@
+import sys,types,pickle,time
+from pathlib import Path
+import numpy as np,pandas as pd
+sys.path.insert(0,'/home/user/Paresh/scripts/research')
+P=Path('/home/user/Paresh/scripts/research/monte_carlo_rules.py');src=P.read_text()
+def rep(a,b):
+    global src
+    assert src.count(a)==1,(a,src.count(a));src=src.replace(a,b)
+rep('            able = ok | (held & (stay | old_ok))\n','''            if v.get("sincehigh"):
+                stay = good.copy()
+                if v["sell_ema"]:
+                    stay &= p > e(v["sell_ema"])
+                for j in book:
+                    stay[j] &= p[j] >= .8 * np.nanmax(D.raw[born[j]: i + 1, j])
+            able = ok | (held & (stay | old_ok))
+''')
+rep('''                kept = [j for j in now if place.get(j, 10 ** 6) < v["keep"] and fits(j)][:n]''','''                if v.get("ex"):
+                    keepers = v["ex"](types_ns(m=m, i=i, t=t, at=at, book=book, place=place, rank=rank, ok=ok, s=s, p=p, born=born, paid=paid, q=q, n=n, st=st, high=high, able=able))
+                else:
+                    keepers = {j for j in book if place.get(j, 10 ** 6) < v["keep"]}
+                kept = [j for j in now if j in keepers and j in place and fits(j)][:n]''')
+rep('            room = n - len(kept)\n','            for j in list(st["half"]):\n                if j not in kept:\n                    st["half"].discard(j); st["new"].discard(j)\n            room = n - len(kept) + len(st["half"]) // 2\n')
+rep('                w = dict(goal)\n                half.clear()\n','                w = {j: x / (2 if j in st["half"] and j in st["bad"] else 1) for j, x in goal.items()}\n                st["half"] &= st["bad"]\n                half.clear()\n')
+rep('                w = {j: min(before[j], cap) for j in kept}\n','                w = {j: min(before[j], cap) / (2 if j in st["new"] else 1) for j in kept}\n')
+rep('            for j in gone:\n                leave(j, t)\n','            if facts is not None:\n                facts.setdefault("rev", []).append((m, t, [(j, place.get(j, -1), born[j], paid[j], bool(stay[j] | old_ok[j]), bool(good[j])) for j in gone], list(new), {j: place.get(j, -1) for j in kept}, int(able.sum())))\n            for j in gone:\n                leave(j, t)\n')
+rep('            cash = acct2 - acct2 * sum(w.values())\n','            cash = acct2 - acct2 * sum(w.values())\n            if facts is not None:\n                facts.setdefault("hold", []).append((t, dict(book), cash, acct2))\n')
+rep('    trades: list = []\n','    trades: list = []\n    st = {"half": set(), "new": set(), "bad": set(), "fail": {}}\n')
+mr=types.ModuleType('mrx');mr.__file__=str(P);sys.modules['mrx']=mr;mr.types_ns=types.SimpleNamespace;exec(compile(src,'mrx','exec'),mr.__dict__)
+BASE='/tmp/claude-0/s/193589310734/scratchpad/'
+def load(w='mc6'):
+    global D
+    D=mr.D=mr.Data(Path(BASE+w));return D
+K=90
+def good(c): return {j for j in c.book if c.place.get(j,10**6)<K}
+def fails(c,lim=K): # pass the hard rules, fail on place; worst first
+    return sorted([j for j in c.book if j in c.place and c.place[j]>=lim],key=lambda j:-c.place[j])
+def limit(k): return lambda c:{j for j in c.book if c.place.get(j,10**6)<k}
+def unless(f):
+    return lambda c: good(c)|{j for j in fails(c) if f(c,j)}
+def twice(c):
+    F=fails(c);old=c.st['fail'];c.st['fail']={j:1 for j in F};return good(c)|{j for j in F if j not in old}
+def swap(gap,lim=K):
+    def f(c):
+        F=fails(c,lim);g={j for j in c.book if j in c.place and c.place[j]<lim};hard=c.n-len(g)-len(F)
+        cand=[int(j) for j in c.rank if int(j) not in c.book and c.ok[j]][max(hard,0):];k=0;keep=set(g)
+        for j in F:
+            if k<len(cand) and c.s[cand[k]]-c.s[j]>=gap:k+=1
+            else:keep.add(j)
+        return keep
+    return f
+def halfsale(c):
+    F=set(fails(c));h=c.st['half'];c.st['bad']=set(F);c.st['new']=F-h;out=F&h
+    keep=good(c)|(F-h);c.st['half']=(h|F)-out;return keep
+def share(x): return lambda c:{j for j in c.book if c.place.get(j,10**6)<max(20,x*c.able.sum())}
+def three(c): return good(c)|set(fails(c)[3:])
+def days(c,j): return (D.dates[c.t]-D.dates[c.born[j]]).days
+def ab(e): return lambda c,j:c.p[j]>c.q[f'ema{e}'][c.m][j]
+def beat(c,j):
+    a=max(c.i-63,0);return D.ff[c.i,j]/D.ff[a,j]>D.bench[c.i]/D.bench[a]
+def med(c,j): return c.s[j]>=np.nanmedian(np.where(c.q['mem'][c.m],c.s,np.nan))
+def fwd(j,t,h): return D.ff[min(t+h,D.end),j]/D.ff[t,j]-1
+def c1(c):
+    F=fails(c);g=good(c);cand=[int(j) for j in c.rank if int(j) not in c.book and c.ok[j]][:max(c.n-len(g),1)]
+    r=np.mean([fwd(j,c.t,63) for j in cand]) if cand else 0
+    return g|{j for j in F if fwd(j,c.t,63)>r}
+def c2(c):
+    H=[j for j in c.book if j in c.place];cand=[int(j) for j in c.rank if int(j) not in c.book and c.ok[j]];k=c.n-len(H);keep=set()
+    for j in sorted(H,key=lambda j:fwd(j,c.t,21)):
+        if k<len(cand) and fwd(cand[k],c.t,21)>fwd(j,c.t,21):k+=1
+        else:keep.add(j)
+    return keep
+V={'baseline':{},
+'1 place 60':{'keep':60},'1 place 120':{'keep':120},'1 place 150':{'keep':150},'1 place 200':{'keep':200},
+'2 two reviews past 90':{'ex':twice},'3 swap gap 0.5':{'ex':swap(.5)},'3 swap gap 1.0':{'ex':swap(1.)},
+'4 unless above 50-day':{'ex':unless(ab(50))},'4 unless above 200-day':{'ex':unless(ab(200))},'5 unless beat index 3m':{'ex':unless(beat)},
+'6 not in first 3m':{'ex':unless(lambda c,j:c.t-c.born[j]<63)},'6 not in first 6m':{'ex':unless(lambda c,j:c.t-c.born[j]<126)},
+'7 wait 10 to 12m':{'ex':unless(lambda c,j:304<=days(c,j)<=365)},'8 half then rest':{'ex':halfsale},
+'9 worst half':{'ex':share(.5)},'9 worst third':{'ex':share(2/3)},'10 at most 3':{'ex':three},
+'11 score below zero':{'ex':unless(lambda c,j:c.s[j]>=0)},'11 score below median':{'ex':unless(med)},
+'12 high since purchase':{'sincehigh':True},'12 25% below high':{'sell_in':.25},
+'O1 quarterly':{'ex':lambda c:good(c)|(set() if D.month[c.i] in(3,6,9,12) else set(fails(c)))},
+'O2 winners wait 12m':{'ex':unless(lambda c,j:D.ff[c.i,j]>c.paid[j] and days(c,j)<=365)},
+'O3 gap 1.0, no place':{'ex':swap(1.,20)},
+'O4 unless within 5% of high':{'ex':unless(lambda c,j:c.p[j]>=.95*c.high[j])},
+'O5 lower of 90 and 2/3':{'ex':lambda c:{j for j in c.book if c.place.get(j,10**6)<min(90,max(20,2/3*c.able.sum()))}},
+'ref no place':{'keep':10**5},'ref ceiling place':{'ex':c1},'ref ceiling all':{'ex':c2}}
+def taxed(f,line,times):
+    """after-tax monthly log returns of the account"""
+    ds=line.index;lots={};S=L=0.;cs=cl=0.;fac=1.;tax_at={};last=None
+    # units in the untaxed account; a tax cut scales the whole path by fac, so gains are worked per unit of the untaxed account times fac
+    def settle(value):
+        nonlocal S,L,cs,cl
+        s=S+cs;l=L+cl;cs=cl=0.;S=L=0.
+        if l<0: cl=l;l=0.
+        if s<0:
+            u=min(l,-s);l-=u;s+=u;cs=s;s=0.
+        return (.208*s+.13*l)/value
+    def sell(j,u,px,t):
+        nonlocal S,L
+        q=lots[j]
+        while u>1e-15 and q:
+            a=min(u,q[0][0]);g=a*(px-q[0][1])
+            if (D.dates[t]-D.dates[q[0][2]]).days>365:L+=g*fac
+            else:S+=g*fac
+            q[0][0]-=a;u-=a
+            if q[0][0]<=1e-15:q.pop(0)
+    prev={};fy=None
+    for t,b,cash,acct in f['hold']:
+        d=D.dates[t];y=d.year+(d.month>=4);c=D.cost[t]*times/2
+        if fy is not None and y!=fy:
+            cut=max(settle(acct*fac),0)
+            for j in list(prev): # the cut is raised by selling that part of each holding: gains count next year
+                sell(j,prev[j]*cut,D.ff[t,j]*(1-c),t)
+            for j in lots:
+                for q in lots[j]:q[0]/= (1-cut)
+            fac*=1-cut;tax_at[t]=1-cut
+        fy=y
+        for j in set(prev)|set(b):
+            u=b.get(j,0)-prev.get(j,0);px=D.ff[t,j]
+            if u<0:sell(j,-u,px*(1-c),t)
+            elif u>0:lots.setdefault(j,[]).append([u,px*(1+c),t])
+        prev=b
+    T=D.end
+    for j in prev:sell(j,prev[j],D.ff[T,j]*(1-D.cost[T]*times/2),T)
+    tax_at[T]=1-max(settle(line.iloc[-1]*fac),0)
+    g=pd.Series(1.,index=ds)
+    for t,x in tax_at.items():g.loc[D.dates[t]]*=x
+    return line*g.cumprod()
+def one(n,k,times=1.,extra=None,full=False):
+    f={};line=mr.simulate({**V[n],**(extra or {})},k=k,times=times,facts=f);tx=taxed(f,line,times)
+    fl=lambda x:(mr.fall(x[:'2009-12-31']),mr.fall(x['2009-12-31':]))
+    o=dict(m=mr.monthly(line),mt=mr.monthly(tx),fall=fl(line),fallt=fl(tx),sold=np.array(f['sold']),a=mr.a_year(line),at=mr.a_year(tx))
+    if full:o['f']=f;o['line']=line
+    return o

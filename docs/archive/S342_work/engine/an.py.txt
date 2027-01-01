@@ -1,0 +1,22 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343')
+from h import *
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+from src.loaders import nse_prices as npx,nse_value
+rep=nse_long.load(with_value=False)[2];L=LONG()
+p=pd.read_parquet(S+'new_rel/nse_raw_pack.parquet',columns=['date','symbol','series','mkt','close','volume','value'])
+print(p.mkt.value_counts().to_dict(),p.series.value_counts().head(8).to_dict(),p.duplicated(['date','symbol']).sum(),p.date.max())
+w=p.drop_duplicates(['date','symbol'],keep='last').pivot(index='date',columns='symbol',values='close')
+w.index=pd.DatetimeIndex(w.index)
+j=npx.join_landed(w,rep['renames_landed']);print(j.shape,len(set(L)-set(j)),sorted(set(L)-set(j))[:20])
+j=j.reindex(index=L.index,columns=L.columns)
+r=(j/L).to_numpy();
+fin=np.isfinite(r);print('adj w/o raw',int((L.notna()&j.isna()).sum().sum()),'raw w/o adj',int((L.isna()&j.notna()).sum().sum()))
+lastr={c:r[fin[:,k],k][-1] if fin[:,k].any() else np.nan for k,c in enumerate(L)}
+s=pd.Series(lastr);print('last factor !=1',s[(s-1).abs()>1e-3].round(4).to_dict())
+j.to_pickle(S+'s343/act_long.pkl')
+v=(p.value/1).where(p.value>0);d=(p.value/(p.close*p.volume)).replace([np.inf,-np.inf],np.nan).groupby(p.date).median();sc=nse_value.is_scaled(d)
+tot=p.groupby('date').value.sum();tot[sc]/=nse_value.MIRROR_SCALE;tot/=1e7
+print(tot.groupby(tot.index.year).mean().round(0).to_dict());e=nse_early.value()
+print(e['ALL'].groupby(e.index.year).mean().round(0).to_dict())
+c=pd.concat([e['ALL'],tot],axis=1,keys='ab').dropna();print((c.b/c.a).describe())
+tot.to_pickle(S+'s343/tot.pkl')

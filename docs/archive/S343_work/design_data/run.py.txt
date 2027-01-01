@@ -1,0 +1,16 @@
+import sys,pickle;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/dd');p=int(sys.argv[1]);what=sys.argv[2]
+import lx,numpy as np,time;mr=lx.mr;S=lx.S;t0=time.time();o={}
+if what=='all':
+    N=[('live',{})]*(p==0)+list(lx.V.items())[p::4]
+    for n,v in N:
+        for k in(0,3,6,9,12):
+            for t in(1.,2.):
+                f={};q=lx.go(v,k,times=t,facts=f);o[n,k,t]=dict(m=mr.monthly(q),a=mr.a_year(q),falls=(mr.fall(q[:'2009-12-31']),mr.fall(q['2009-12-31':]),mr.fall(q)),names=f['names'],cash=1-np.mean(f['invested']),sales=len(f['trades']))
+else:
+    f={};lx.go({},facts=f);free={'buy_ema':0,'buy_in':.99,'sell_ema':0,'sell_in':.99};turn=np.mean(f['sold'])/20
+    for s in range(p,1000,4):
+        for n,v,kw in(('filters',{},dict(order='random',drop=turn)),('none',free,dict(order='random',drop=turn)),('sales',{},dict(counts=(f['sold'],{})))):
+            if n=='sales' and s>=500:continue
+            q=lx.go(v,rng=np.random.default_rng(1000+s),**kw);o[n,s]=(mr.a_year(q),mr.fall(q))
+        if time.time()-t0>540:print('cut at',s);break
+pickle.dump(o,open(S+f'dd/{what}.{p}.pkl','wb'));print(what,p,len(o),round(time.time()-t0),flush=True)

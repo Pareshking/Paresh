@@ -1,0 +1,21 @@
+"""cause.py N dust|value"""
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/onefile')
+import scripts.research.price_history_proof as p, pandas as pd, numpy as np, inspect
+from src.engine import backtester as bt
+from src.loaders import price_history as ph
+S='/tmp/claude-0/s/193589310734/scratchpad/';p.files(S+'onefile_work/long_head',S+'early_vls/out',S+'onefile_work/new')
+n,how=int(sys.argv[1]),sys.argv[2]
+def two():
+    o=[]
+    for new in (False,True): p.way(new);o.append(p.run(*p.settings(**p.VARIED[n-1])))
+    return o
+if how=='dust':
+    src=inspect.getsource(bt._fixed_buys).replace('np.array([x > 0 for x in stands])','np.array([x > 1e-9 for x in stands])');exec(src,bt.__dict__)
+    (a,_),(b,_)=two();print(n,'with a holding under 1e-9 of the book read as none:',{k:v for k,v in p.compare(a,b).items() if k!='first_different'})
+else:
+    (a,ha),(b,hb)=two();d=pd.Timestamp('2009-12-30');f=p.VARIED[n-1]['floor'];x,y=ha['traded_value'].loc[d],hb['traded_value'].loc[d];on=[c for c in x.index if (x[c]<f or pd.isna(x[c])) and y[c]>=f]
+    print(n,'over the floor only with BSE',len(on));B=lambda r:set(pd.DataFrame(r['closed_trades']).query("`Entry Date`=='31 Dec 2009'").Symbol)
+    print('bought old only',B(a)-B(b),'new only',B(b)-B(a),{c:(round(float(x[c]),2),round(float(y[c]),2)) for c in (B(a)^B(b))})
+    A,C=pd.DataFrame(a['closed_trades']),pd.DataFrame(b['closed_trades']);K=['Symbol','Entry Date','Exit Date'];s=lambda t:set(map(tuple,t[K].values));print('only old',sorted(s(A)-s(C)));print('only new',sorted(s(C)-s(A)))
+    ph.load_value=lambda *z,**k:p.nse_long.load_value.__wrapped__() if hasattr(p.nse_long.load_value,'__wrapped__') else p.nse_long.load_value()
+    p.way(True);r,_=p.run(*p.settings(**p.VARIED[n-1]));c=p.compare(a,r);print('with NSE alone in 2009:',c['only_old'],c['only_new'],c['equity_gap'])

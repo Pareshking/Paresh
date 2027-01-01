@@ -1,0 +1,35 @@
+import pandas as pd,numpy as np
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+X=pd.read_pickle(O+'X.pkl')
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype(float);P=pd.read_parquet(S+'new_rel/nse_long_close.parquet').astype(float);R=pd.read_pickle(S+'audit_live/rawp.pkl').astype(float)[L.columns];BC=pd.read_pickle(S+'audit_live/bsec.pkl').astype(float)[L.columns]
+for x in(L,P,R,BC): x.index=pd.DatetimeIndex(x.index).astype('datetime64[ns]')
+R2=R.where(~(L.notna()&R.isna()),BC)
+# manual amounts for paper payouts
+X.loc[(X.c=='BRITANNIA')&(X.ex=='2010-03-08'),'amt']=170.
+X.loc[(X.c=='BRITANNIA')&(X.ex=='2019-08-22'),'amt']=30.; X.loc[(X.c=='BRITANNIA')&(X.ex=='2021-05-25')&X.text.str.contains('DEB'),'amt']=29.
+X.loc[(X.c=='NTPC')&(X.ex=='2015-03-20'),'amt']=12.5
+X.loc[(X.c=='ZEEL')&(X.ex=='2014-03-03'),'amt']=21.
+X.loc[X.text.str.contains('BONUS NCRPS ?1:116'),'amt']=1160.
+X.loc[X.text.str.contains(' DVR ?:'),'amt']=0
+raw=pd.read_parquet(S+'new_rel/nse_raw_pack.parquet',columns=['date','symbol','close','series']);raw['date']=pd.to_datetime(raw.date);src=pd.read_pickle(S+'audit_live/src.pkl')
+rows=[]
+for (c,ex),g in X.groupby(['c','ex']):
+    s=R2[c].dropna();i=s.index.searchsorted(ex)
+    if not 0<i<len(s): continue
+    n=g[g.src!='BSE'].drop_duplicates('text');b=g[g.src=='BSE'].drop_duplicates('text')
+    paper=n[n.text.str.contains('NCRPS|PREFERENCE SH')&(n.src=='NSE list')]
+    a=max(n.amt.max() if len(n) else 0,b.amt.sum(),paper.amt.sum())
+    p,q=s.index[i-1],s.index[i];y=a/s.iloc[i-1]
+    if y<.09: continue
+    rows.append(dict(c=c,ex=ex,sd=q,pd=p,a=a,prev=s.iloc[i-1],close=s.iloc[i],y=y,fL=L.at[p,c]/s.iloc[i-1]*s.iloc[i]/L.at[q,c],fP=P.at[p,c]/s.iloc[i-1]*s.iloc[i]/P.at[q,c] if P[c].notna()[[p,q]].all() else np.nan,bprev=BC.at[p,c],bclose=BC.at[q,c],face=g.fv.dropna().iloc[0] if g.fv.notna().any() else np.nan,
+      nse=' / '.join(sorted(set(n[n.src=='NSE list'].text))),nsed=' / '.join(sorted(set(n[n.src=='NSE daily'].text))),bse=' / '.join(sorted(set(b.text)))))
+V=pd.DataFrame(rows)
+def then(c,p):
+    q=raw[(raw.date==p)&raw.symbol.isin(set(src[c])|{c})]; return q.symbol.iloc[0] if len(q) else c
+V['then']=[then(c,p) for c,p in zip(V.c,V.pd)]
+last={c:L[c].last_valid_index() for c in L}
+V['last']=V.c.map(last)
+V['now']=[ (lambda k: raw[(raw.symbol.isin(set(src[c])|{c}))&(raw.date==last[c])].symbol) (0).tolist() for c in V.c]; V['now']=[x[0] if x else c for x,c in zip(V.now,V.c)]
+V['cols']=V.groupby(['then','sd']).c.transform(lambda x:'+'.join(sorted(set(x))))
+V=V.drop_duplicates(['then','sd']);V.to_pickle(O+'V.pkl')
+print(len(V));print(V.assign(y=V.y.round(5),exp=(V.close/(V.close+V.a)).round(4))[['then','now','cols','sd','a','face','prev','bprev','y','close','exp','fL','fP']].round(4).sort_values('sd').to_string())

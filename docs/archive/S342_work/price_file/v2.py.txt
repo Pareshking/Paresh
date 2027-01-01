@@ -1,0 +1,25 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/onefile')
+import scripts.research.price_history_proof as p, pandas as pd, numpy as np, pickle
+S='/tmp/claude-0/s/193589310734/scratchpad/';p.files(S+'onefile_work/long_head',S+'early_vls/out',S+'onefile_work/new')
+out=[]
+for new in (False,True):
+    p.way(new);r,h=p.run(*p.settings(**p.VARIED[int(sys.argv[1])-1]));out.append((r,h['close']))
+(a,ca),(b,cb)=out
+d=(cb[ca.columns]/ca-1).abs();d.index=ca.index;m=d.max();print('price differs',m[m>1e-6].to_dict());print('cells one-sided',int((ca.isna()!=cb[ca.columns].isna()).to_numpy().sum()))
+x,y=pd.Series(a['equity_curve']),pd.Series(b['equity_curve']);g=(y/x-1);ch=(g-g.shift()).abs();print(ch.nlargest(12))
+print([k for k in a]);
+ta,tb=p.trades(a),p.trades(b)
+for c in ta.columns:
+    if pd.api.types.is_float_dtype(ta[c]):
+        q=(ta[c]-tb[c]).abs()>1e-3*ta[c].abs().clip(lower=1e-9)
+        if q.any(): i=q[q].index[:6];print(c,int(q.sum()));print(pd.concat([ta.loc[i,['Symbol','Entry Date','Exit Date',c]],tb.loc[i,c].rename('new')],axis=1).to_string())
+for k in ('trade_records','trade_log','period_records'):
+    if k in a:
+        A,B=pd.DataFrame(a[k]),pd.DataFrame(b[k]);print(k,A.columns.tolist());z=A.astype(str).ne(B.astype(str)).any(axis=1);print(pd.concat([A[z].head(8),B[z].head(8)]).to_string())
+print('-----')
+A,B=pd.DataFrame(a['tradebook']),pd.DataFrame(b['tradebook']);print(A.columns.tolist(),len(A),len(B))
+z=pd.Series(False,index=A.index)
+for c in A.columns:
+    if pd.api.types.is_float_dtype(A[c]): z|=(A[c]-B[c]).abs()>1e-3*A[c].abs().clip(lower=1e-6)
+    elif c not in ('Reason / Signal',): z|=A[c].astype(str)!=B[c].astype(str)
+print(int(z.sum()));q=z[z].index[:50];print(A.loc[q].to_string()[:7000]);print(B.loc[q].to_string()[:7000])

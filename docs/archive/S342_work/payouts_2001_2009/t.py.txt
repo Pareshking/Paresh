@@ -1,0 +1,9 @@
+import sys,json;sys.path.insert(0,'/home/user/Paresh')
+import requests,time
+from src.core.http_headers import BSE_API
+s=requests.Session();s.headers.update(BSE_API)
+for p,q in [('AnnSubCategoryGetData/w',dict(pageno=1,strCat='-1',strPrevDate='20020101',strScrip='500458',strSearch='P',strToDate='20041231',strType='C',subcategory='-1')),
+ ('AnnGetData/w',dict(pageno=1,strCat='-1',strPrevDate='20020101',strScrip='500510',strSearch='P',strToDate='20041231',strType='C')),
+ ('AnnSubCategoryGetData/w',dict(pageno=1,strCat='-1',strPrevDate='20020101',strScrip='500510',strSearch='P',strToDate='20041231',strType='C',subcategory='-1')),
+ ('AnnSubCategoryGetData/w',dict(pageno=1,strCat='-1',strPrevDate='20040501',strScrip='',strSearch='P',strToDate='20040510',strType='C',subcategory='-1'))]:
+    r=s.get('https://api.bseindia.com/BseIndiaAPI/api/'+p,params=q,timeout=60);print(p,q['strScrip'],r.status_code,len(r.text),r.text[:900]);time.sleep(3)

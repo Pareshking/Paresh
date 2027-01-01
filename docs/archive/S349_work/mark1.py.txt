@@ -1,0 +1,26 @@
+import numpy as np,pandas as pd,glob,re,sys
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+F={}
+for f in glob.glob(S+'lim/bands/sec_list_*.csv'):
+    x=pd.read_csv(f,skipinitialspace=True);x.columns=[c.strip() for c in x];d=pd.to_datetime(re.search(r'list_(\d{8})',f)[1],format='%d%m%Y');F[d]=x.assign(Symbol=x.Symbol.str.strip(),Series=x.Series.str.strip(),b=pd.to_numeric(x.Band,errors='coerce').fillna(0)).drop_duplicates(['Symbol','Series']).set_index(['Symbol','Series']).b
+c=pd.read_parquet(S+'ohlcv/cm_all.parquet');c=c[c.series.isin(['EQ','BE','BZ'])&(c.volume>0)&(c.date>='2019-12-20')].sort_values(['symbol','date'])
+days=np.sort(c.date.unique());pv=dict(zip(days[1:],days[:-1]))
+c['pc']=c.groupby('symbol').close.shift();c=c[(c.prev_close/c.close).between(.5,2)]
+def look(shift):
+    o=[]
+    for d,g in c.groupby('date'):
+        k=pv.get(np.datetime64(d)) if shift else d
+        if k is None or pd.Timestamp(k) not in F: continue
+        b=F[pd.Timestamp(k)];o.append(g.assign(b=b.reindex(pd.MultiIndex.from_arrays([g.symbol,g.series])).to_numpy()))
+    return pd.concat(o)
+for sh in(0,1):
+    x=look(sh);x=x[x.b>0];r=(x.close/x.prev_close-1).abs()*100;print('list of',['the day itself','the day before'][sh],'days',x.date.nunique(),'rows',len(x),'moves beyond band+0.3:',int((r>x.b+.3).sum()),'of closes at 4.8%+:',int((r>4.8).sum()))
+print('--- shares whose band changed between two listed days in a row')
+P=c.copy();o=[]
+for d,g in P.groupby('date'):
+    k=pv.get(np.datetime64(d));
+    if k is None or pd.Timestamp(k) not in F or d not in F: continue
+    ix=pd.MultiIndex.from_arrays([g.symbol,g.series]);o.append(g.assign(b0=F[pd.Timestamp(k)].reindex(ix).to_numpy(),b1=F[d].reindex(ix).to_numpy()))
+q=pd.concat(o);q=q[(q.b0>0)&(q.b1>0)&(q.b0!=q.b1)];r=(q.close/q.prev_close-1).abs()*100
+for n in('b0','b1'):print(n,'changed',len(q),'move beyond',int((r>q[n]+.3).sum()),'close at it',int(((r-q[n]).abs()<.12).sum()))
+print(q.assign(r=r)[r>q.b1+.3][['date','symbol','b0','b1','r']].head(8).to_string());print(q.assign(r=r)[r>q.b0+.3][['date','symbol','b0','b1','r']].head(8).to_string())

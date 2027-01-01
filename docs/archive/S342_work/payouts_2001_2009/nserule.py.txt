@@ -1,0 +1,33 @@
+from win import *
+import numpy as np
+td=np.array(sorted(P[P.exchange=='NSE'].date.unique()),dtype='datetime64[D]')
+def nse_ex(bc):
+    bc=pd.Timestamp(bc);i=int(np.searchsorted(td,np.datetime64(bc,'D')))
+    if bc<pd.Timestamp('2001-07-11'):
+        d=bc-pd.Timedelta(days=22 if bc<pd.Timestamp('2000-08-14') else 13)
+        while d.day_of_week!=2:d-=pd.Timedelta(days=1)
+        return d
+    n=8 if bc<pd.Timestamp('2002-04-01') else 3 if bc<pd.Timestamp('2003-04-01') else 2
+    return pd.Timestamp(td[i-n])
+if __name__=='__main__':
+    inv={c:k for k,h in json.load(open(S+'bse/map.json')) for c in h};L=[]
+    B=pd.read_pickle(S+'bse/ca.pkl');B=B[B.Purpose.str.contains('ividend',na=False)&(B.d<'2005')]
+    for r in B.itertuples():
+        a=re.search(r'([\d.]+)\s*$',r.Purpose);k=inv.get(str(r.scrip_code))
+        if a and k:
+            b=r.BCRD_FROM if r.BCRD_FROM and r.BCRD_FROM.strip() else r.RD_Date
+            b=pd.to_datetime(b,errors='coerce')
+            if b==b and b is not None:L.append((k,b,float(a[1]),'ca'))
+    for f in glob.glob(S+'bse/act/*.gz'):
+        k=inv.get(os.path.basename(f)[:-3])
+        for r in json.loads(gzip.open(f).read()).get('Table2',[]):
+            dd=re.findall(r'\d\d/\d\d/\d{4}',r['BCRD'] or '')
+            if k and 'ividend' in (r['purpose'] or '') and dd and float(r['Details'] or 0)>0:L.append((k,pd.to_datetime(dd[0],format='%d/%m/%Y'),float(r['Details']),'act'))
+    Gp={k:v.sort_values('date').reset_index(drop=True) for k,v in P.groupby('company')};seen=set()
+    for k,b,a,s in sorted(L,key=lambda x:x[1]):
+        if not pd.Timestamp('2000-01-01')<=b<pd.Timestamp('2005-01-01') or (k,b,a) in seen or k not in Gp:continue
+        seen.add((k,b,a));e=nse_ex(b);v=Gp[k];i=int(np.searchsorted(v.date.values,np.datetime64(e)))
+        if i<1 or i>=len(v):continue
+        s_=v.factor.values[max(0,i-25):i+25];st=abs(s_[:-1]/s_[1:]-1).max() if len(s_)>1 else 0
+        y=a/v.close[i-1]
+        if y>=.092 and st<.02:print(k,'BC',b.date(),'NSEex',e.date(),a,'prev',v.close[i-1],f'{y:.4f}',s,'|',win(k,e,6,4))

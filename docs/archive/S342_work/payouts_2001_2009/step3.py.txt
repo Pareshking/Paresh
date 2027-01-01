@@ -1,0 +1,8 @@
+from fv import *
+O=pd.read_pickle(G+'etrows.pkl');O['ex']=pd.to_datetime(O.ex)
+f=[fv(k,d) for k,d in zip(O.co,O.ex)];O['fv']=[x[0] for x in f];O['fh']=[x[1] for x in f]
+O['amt']=O.pct*O.fv/100;O['y']=O.amt/O.prev
+g=O[O.y>=.085];print(O.fh.value_counts().to_dict(),len(g),(g.step>.02).sum())
+pd.set_option('display.width',230)
+print(g[g.step<.02].drop(columns=['y10','ymax']).sort_values(['ex']).to_string())
+O.to_pickle(G+'etrows2.pkl')
