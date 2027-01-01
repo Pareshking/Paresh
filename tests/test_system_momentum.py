@@ -48,7 +48,9 @@ def test_a_short_record_leaves_the_long_windows_empty_and_says_so():
 
 def test_the_750s_record_is_its_own_members_from_2021():
     rec = pd.read_csv(sm.path("750"))
-    assert rec["month"].iloc[0] == "2021-12"             # Nifty Total Market recorded from 29 Oct 2021
+    # Nifty Total Market recorded from 29 Oct 2021, that month's last session: it forms November (S310 F9, first written on 1 Jan 2027; the
+    # file began with December before)
+    assert rec["month"].iloc[0] == "2021-11"
     assert rec["n"].min() >= 700                        # the 750, not the Nifty 500
     assert np.isfinite(rec[["top", "ew"]].to_numpy()).all()
 

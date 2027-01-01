@@ -144,3 +144,11 @@ def test_a_retired_workflows_commits_keep_its_name():
     assert "weekly_full_sync" not in dd.BOT_SUBJECTS.values()
     log = "github-actions[bot]|chore(data): weekly full sync findings [skip ci]\n"
     assert dd.history_writer("data/indices_sync_meta.json", log) == "the retired weekly_full_sync (1 commits)"
+
+
+def test_a_column_with_several_days_in_one_cell_does_not_stop_the_dictionary():
+    """results_days.csv, first written on 1 January 2027: "2026-01-24 2026-05-22 ..." was read as times of several zones and the program stopped."""
+    import pandas as pd
+    table = pd.DataFrame({"symbol": ["A", "B"], "days": ["2026-01-24 2026-05-22 2026-07-31 2026-10-28", "2026-02-05 2026-05-27 2026-08-13 2026-10-29"]})
+    assert dd.span_of(table, ["symbol", "days"]) == ""
+    assert dd.span_of(table.assign(date=["2026-01-24", "2026-05-22"]), ["symbol", "days", "date"]) == "`date` 2026-01-24 to 2026-05-22"
