@@ -146,3 +146,48 @@ def test_a_light_figure_is_never_wider_than_its_bar(w, by):
     for t, b in _light(got):
         assert width(t["t"], 24 if "bg" in t["class"] else 16) <= b["w"] - 2, t["t"]
     assert all(t["x"] + width(t["t"]) / 2 <= w for t in got["texts"] if t["text-anchor"] == "middle" and t["t"].startswith("\u20b9"))
+
+
+# ── 8, 10, 11 and the small ones: words ───────────────────────────────────────
+
+def test_from_when_a_result_counts_is_what_the_line_does():
+    """The day each result became known is read since S397 (data/results_told.csv); only where it is missing does the last lawful day count."""
+    times = [[f"2026-{m:02d}-{d:02d}", 20] for m in range(6, 13) for d in range(1, 29)]
+    f = lambda q: share(q, times=times) | {"PAID": {"AAA": {}}, "MIDDLE": {}}  # noqa: E731
+    line = lambda q: page(f(q), "times();return PIC['c-times'].how")  # noqa: E731
+    told = [quarter(e, 2.5, a="2026-11-01") for e in ENDS]
+    assert line(told).endswith(" A result counts from the first session after it became known.")
+    assert line([*told[:-1], told[-1] | {"a": None}]).endswith("became known; where we do not have that day, from the last day allowed for it.")
+    assert "we do not have the day each was filed" not in PAGE
+
+
+def test_a_results_day_is_offered_only_where_its_result_opens():
+    px = [[i, 50 + i % 9, None, None, None, 5] for i in range(300)]
+    f = lambda q: share(q, px=px, d0="2026-03-01", ath=[58, "2026-03-09"], hi=[58, "2026-03-09"], first="2026-12-20", rd=[["2026-06", "2026-08-01 14:00", "2026-08-01", 2.0]])  # noqa: E731
+    how = lambda q: page(f(q), "life();return PIC['c-life'].turns[0]")  # noqa: E731
+    assert " Yellow: results days; touch one, then open it." in how([quarter(ENDS[-2], 2.5)])
+    none = how([])
+    assert " Yellow: results days." in none and "open it" not in none
+
+
+@pytest.mark.parametrize("sector", [None, "not given"])
+def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
+    bars = [["1 month", "2026-11-30", 5.0, -3.0, 1.0], ["3 months", "2026-09-30", 9.0, -4.0, 2.0]]
+    f = share([quarter(ENDS[-1], 2.0)], bars=bars)
+    f["W"]["AAA"] |= {"sector": sector and "the middle share of " + sector, "sec1": sector, "codes": ["AAA", sector and "Not given", "on none of our lists"]}
+    got = page(f, "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
+    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["From", "This share", "Nifty Total Market"]
+    assert "not given" not in json.dumps(got).lower() and "grey" not in got[0]["how"]
+    known = page(share([quarter(ENDS[-1], 2.0)], bars=bars), "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
+    assert "All of chemicals, on the Screener" in known[1] and len([b for b in known[0]["bars"] if b["class"] == "sect"]) == 2
+
+
+def test_the_small_words():
+    """"The year to TTM", "one years of its results", "1 times"."""
+    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": True, "like": True} for e in ("TTM",)]
+    how = page(share([quarter(e, 2.5) for e in ENDS[-5:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how")
+    assert "TTM" not in how and "The last bar looks as if a one-off is in it" in how and "e have one year of its results." in how
+    assert page(share([quarter(e, 2.5) for e in ENDS[-3:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how").startswith("full is the business") is True
+    assert page(share([quarter(e, 2.5) for e in ENDS[-3:]]), "return[SPAN_()]") == ["three quarters"]
+    t = [[f"2026-12-{d:02d}", 1.2] for d in range(1, 29)]
+    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit"
