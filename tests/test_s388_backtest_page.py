@@ -308,7 +308,7 @@ def test_a_figure_is_sent_with_more_decimals_than_the_page_shows():
         assert len(got) > 2 and sum(abs(100 * v - round(100 * v)) > 1e-6 for v in got) >= .8 * len(got), name
 
 
-def own_words(whole: dict, ask: str) -> list:
+def own_words(whole: dict, ask: str, more: str = "") -> list:
     """What the page's own test says, asked in its own script: its settings, sets and sentences, without a browser."""
     if NODE is None:
         pytest.skip("node is not here")
@@ -318,7 +318,7 @@ def own_words(whole: dict, ask: str) -> list:
     figures = {"DATA": made["DATA"], "OWN": whole["own"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((STUB, words, f"const FIGURES = {json.dumps(figures)};", SCRIPT[:SCRIPT.index("/* THE PICTURES.")], cut("const LINK={", "const setName="), re.search(r"^const setName=.*$", SCRIPT, flags=re.M)[0],
                     cut("const side=n=>", "/* a change that takes the place of a line of the rule"), cut("const OWN=FIGURES.OWN", "/* ============ 3. KEPT"),
-                    "const ST = {d: {set: null, ch: {}}};", cut("/* three of them say something", "function paint()"), cut("function headline(R)", "/* what one run tells beside"), f"console.log(JSON.stringify({ask}))"))
+                    "const ST = {d: {set: null, ch: {}}};", cut("/* some of them say something", "function paint()"), cut("function headline(R)", "/* what one run tells beside"), more, f"console.log(JSON.stringify({ask}))"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads(done.stdout.strip().splitlines()[-1])
