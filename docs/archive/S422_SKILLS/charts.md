@@ -1,6 +1,6 @@
 # Charts of the twelve new pages: finds (1 January 2027, evening)
 
-State, 2 January 2027, 02:30 IST. **Mended by account A, baa21058 and 2d3c925b:** C1, C2, C5, C6, C10, C14, C17 (the first picture), C21, C22 (in the shared files, for every page: tried on 33 tall pictures), C23, C24, C25.
+State, 2 January 2027, 02:24 IST. **Mended by account A, baa21058 and 2d3c925b:** C1, C2, C5, C6, C10, C14, C17 (the first picture), C21, C22 (in the shared files, for every page: tried on 33 tall pictures), C23, C24, C25.
 **For account B, on its eight pages:** C3 (weight 1, Guide), C4, C7, C8, C9, C11, C12, C13, C15, C16, C18, C19, C20.
 
 Read on the test server, 1280 px and 390 px, every fold opened, every chart as a picture, every chart touched (390 px) or pointed at (1280 px) at five places.

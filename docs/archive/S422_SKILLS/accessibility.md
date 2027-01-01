@@ -1,6 +1,6 @@
 # Accessibility of the twelve new pages: finds (measured 1 January 2027, evening, server 8612)
 
-State, 2 January 2027, 02:30 IST. **Mended by account A, 2d3c925b:** X1, X3 (Actions), X4, X5, X6, X7 (Dashboard), X8 (the shared part), X9, X12, X13, X14, X15 (the shared field), X16 (Actions, Portfolio,
+State, 2 January 2027, 02:24 IST. **Mended by account A, 2d3c925b:** X1, X3 (Actions), X4, X5, X6, X7 (Dashboard), X8 (the shared part), X9, X12, X13, X14, X15 (the shared field), X16 (Actions, Portfolio,
 Dashboard), X18, X21, X22, X23, X25 (the names of tables, Actions' empty head). Each was tried in a browser.
 **For account B, on its eight pages:** X2 (weight 1), X3 (Sectors), X7 (Screener), X8 (what still sticks out on Market, Data, Screener, Watchlist, Sectors at 260 px), X10, X11, X15 (the Screener's own field), X16 (Stock, Watchlist,
 Guide), X17, X19, X20, X24, X25 (Market's four empty heads, Stock's five landmarks, the Screener's headline).
