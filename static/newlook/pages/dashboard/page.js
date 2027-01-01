@@ -644,9 +644,9 @@ function hang(v,k,L){
   const own=[...L.h].sort((a,b)=>b.hi-a.hi);
   frame($('#c-dots'),{n:N,near:true,read:'Read the list\u2019s shares one by one',rest:{h:'How far each share is below its own one-year high',r:[]},
     label:`Each dot is one share, hung by how far it is below its own one-year high. ${MKT}: ${BANDS.map((b,i)=>`${b[0]} ${cnt[i]}`).join('; ')}. The list: ${own.map(h=>`${h.z} ${un(h.hi,0)}`).join('; ')}.`,
-    tip:i=>({h:own[i].n,r:[['var(--yours)',own[i].hi===0?'at its high':un(own[i].hi),own[i].hi===0?'':'below its high','sq']]}),
+    tip:i=>({h:own[i].n,r:[['var(--yours)',own[i].hi>=-.1?'at its high':un(own[i].hi),own[i].hi>=-.1?'':'below its high','sq']]}),
     how:'one dot is one share. The further down it hangs, the further it is below its own one-year high. Each number counts the shares between two lines.',
-    table:{head:['Below its one-year high','Shares of the '+MKT,'The list\u2019s shares'],rows:BANDS.map((b,i)=>[b[0],String(cnt[i]),own.filter(h=>i===0?h.hi===0:-h.hi>0&&-h.hi>=b[1]&&-h.hi<(i===8?1e3:b[2])).map(h=>h.z).join(', ')||NA])},
+    table:{head:['Below its one-year high','Shares of the '+MKT,'The list\u2019s shares'],rows:BANDS.map((b,i)=>[b[0],String(cnt[i]),own.filter(h=>i===0?h.hi>=-.1:h.hi<-.1&&-h.hi>=b[1]&&-h.hi<(i===8?1e3:b[2])).map(h=>h.z).join(', ')||NA])},
     draw(w){
       const S=depthScale(w,L),{p,k:kk,step:st,per,x0,wide,sm,g,cols,heap:M}=S,r=Math.min(p,kk*st)/2-Math.max(.6,p*.06),rh=kk*st,y0=wide?p+34:sm?rh+44:p+26,y=q=>y0+q*kk,h=y(62.5)+12;let s='';Object.assign($('#c-dots').dataset,{per,k:kk});
       /* the ruler: the same steps run on into the fall below */
