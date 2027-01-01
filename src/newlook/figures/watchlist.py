@@ -314,7 +314,7 @@ def make(site: Any, first: bool = False) -> dict:
     from src.loaders import price_limits, results_days
     all_ = everybody.read(site, "the Watchlist", first)
     lists, day, sessions, index, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.index, all_.shares, all_.changed, all_.printed
-    ranked, beside, waiting, names, tm = all_.ranked, all_.beside, all_.waiting, all_.names, lists["total_market"]
+    ranked, waiting, names, tm = all_.ranked, all_.waiting, all_.names, lists["total_market"]
     plan, rules = plans(lists)
     coming, reach = ahead(day, changed[changed["status"] == "due"])
     limits, known_to = price_limits.AtLimit(day, sessions), changes.known_to(day)
@@ -326,7 +326,7 @@ def make(site: Any, first: bool = False) -> dict:
              "limit": lambda s: at_lowest(limits, shares.new_code.get(s, s))}
     rows: dict[str, Any] = dict(ranked_rows(lists, ranked, sessions, index, facts))
     if not first:
-        rows |= everybody.beside_rows(shares, beside, sessions, waiting)
+        rows |= everybody.beside_rows(shares, everybody.unranked(all_), sessions, waiting)
     everybody.send_on(rows, names, printed)
 
     days, weeks = days_kept(sessions)

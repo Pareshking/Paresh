@@ -218,3 +218,41 @@ def test_the_order_by_places_gained_shows_the_gain() -> None:
     cell = page[page.index("  before:r=>(r.before"):].split(",p1:")[0].strip().removeprefix("before:")
     got = said(f"const out=({cell})(r);", [{"r": {"before": 621, "gain": 408}, "S": {"sort": "before"}}, {"r": {"before": 621, "gain": -3}, "S": {"sort": "before"}}, {"r": {"before": 621, "gain": 408}, "S": {"sort": "place"}}], "const NA='-',nk=String;")
     assert got == ['621<small class="then">up 408</small>', '621<small class="then">down 3</small>', "621"]
+
+
+# ── Watchlist, weight 2 and 3 ─────────────────────────────────────────────────
+
+def test_a_listed_share_too_young_for_a_place_has_its_close_on_watchlist_and_data() -> None:
+    """S415, A054: Gujarat Victory Forgings "is listed; its prices are not here yet", while its own page told its close of the same day."""
+    from src.newlook.lib import everybody
+    days = pd.bdate_range("2026-12-14", "2027-01-01")
+    of = NS(others={"YOUNG": "Young", "ELSE": "Elsewhere"}, nse=pd.DataFrame({"first": [days[0], days[0]], "series": ["EQ", "EQ"]}, index=["YOUNG", "ELSE"]))
+    ranked = pd.DataFrame({"OLD": 5.0, "YOUNG": [100.0] * (len(days) - 1) + [110.0]}, index=days)
+    all_ = NS(shares=of, ranked=ranked, beside=pd.DataFrame({"ELSE": 7.0}, index=days), day=days[-1])
+    rows = everybody.beside_rows(of, everybody.unranked(all_), days, {})
+    assert rows == {"YOUNG": {"close": 110.0, "w": 10.0}, "ELSE": {"close": 7.0, "w": 0.0}}
+
+
+def test_how_many_did_better_is_said_as_one_says_it() -> None:
+    """S415, A112: "1 of your 1 did better than the market", "None of your 2 moved"."""
+    from tests.test_s388_second_reader import cut
+    piece = cut("watchlist", "const didBetter=", "function words()")
+    cases = [(1, 1, True), (0, 1, True), (1, 1, False), (2, 2, True), (0, 2, True), (5, 5, True), (0, 5, False), (3, 5, True)]
+    got = said(piece + "const out=didBetter(b,n,all);", [{"b": b, "n": n, "all": a} for b, n, a in cases], "const num=n=>({2:'two',5:'five'}[n]||n);")
+    assert [g.removesuffix(" than the market") for g in got] == [
+        "Your share did better", "Your share did not do better", "The one that can be compared did better", "Both did better", "Neither of your two did better",
+        "All five did better", "None of the five did better", "3 of your 5 did better"]
+
+
+def test_a_number_of_the_other_exchange_is_named_and_an_exact_code_in_small_letters_is_taken() -> None:
+    """S415, A092, B90: of "NOSUCHCO, TCS, 500325" only TCS was told; `itc` was "two companies"."""
+    from tests.test_s388_second_reader import cut
+    piece = cut("watchlist", "const isFig=", "/* one name: {c} a share") + cut("watchlist", "const ends=ws=>", "const NOTK=")
+    before = """const wordsOf=t=>t.toLowerCase().trim(),plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,''),HEADS=new Set(['qty']),SKIP=new Set(['nse']),CODES=new Map([['tcs',{k:'TCS'}],['infy',{k:'INFY'}]]);
+const what=t=>CODES.has(plain(t))?{c:CODES.get(plain(t)).k}:null;"""
+    got = said(piece + "const r=read(v);const out=[r.add.map(a=>a.c),r.bad];", [{"v": v} for v in ("NOSUCHCO, TCS, 500325", "TCS\n500209", "TCS, 10, 1500.5", "TCS, 532540, 10\nINFY, 500209, 5")], before)
+    assert got == [[["TCS"], ["500325", "NOSUCHCO"]], [["TCS"], ["500209"]], [["TCS"], []], [["TCS", "INFY"], []]]
+    own = cut("watchlist", "function what(t)", "/* the shares half a name may mean")
+    more = before.split("\nconst what")[0].replace("[['tcs',{k:'TCS'}]", "[['itc',{k:'ITC'}],['tcs',{k:'TCS'}]") + """const tidy1=s=>({s,ltd:false}),canon=plain,heads=()=>false,askOf=()=>['ITC','ITCHOTELS'],T2={},NAMES={nick:[]},
+WHOLE=new Map([['itc',{k:['ITC']}]]),IDX=[['ITC','itc','itc','itc']],NAMEOF=[['ITC','itc','itc','itc'],['ITCHOTELS','itchotels','itchotels','itc hotels']];"""
+    assert said(own + "const out=what(t);", [{"t": "itc"}, {"t": "ITC"}, {"t": "Itc"}], more) == [{"c": "ITC"}, {"c": "ITC"}, {"ask": ["ITC", "ITCHOTELS"]}]
