@@ -134,3 +134,13 @@ def test_a_search_of_the_changes_without_a_hit_says_so(whole):
     none, stop, sector, every = own_words(whole, "(() => {const K = D.chg;" + tab + "return ['zzz', 'stop', 'sector', ''].map(q => {tab(q); return said['#t-tries']})})()")
     assert "No change by that word." in none and "<th" not in none
     assert all("<th scope=\"row\">" in s and "No change by that word" not in s for s in (stop, sector, every))      # the two words it proposes do find something
+
+
+# ── a choice no file can serve ────────────────────────────────────────────────
+
+def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
+    """"The next day's open" stood among the choices, and a reader waited for a run that cannot be made: no file of opening prices reaches the
+    site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
+    from src.engine.owntest import files
+    said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
+    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested yet" in said[0]) and said[1] == ""

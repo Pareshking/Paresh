@@ -894,7 +894,7 @@ const SX=[
 {id:'thin',g:'cost',n:'Dearer for shares little traded',w:'The gap between buying and selling price is wider there.',d:'off',o:onOff('On'),c:()=>'dearer for shares little traded',k:'liquidity slippage spread impact'},
 {id:'early',g:'cost',n:'Costs of the time before 2010',w:'3% to 2000, 1.2% to September 2004, 1% to 2009.',d:'on',o:[['on','On'],['off','Off: today’s cost in every year',null,'It flatters the early years']],c:()=>'today’s cost before 2010 too',k:'fees old costs'},
 {id:'fail',g:'cost',n:'A share that failed before 2010',w:'Its last price is often not known. Half is our guess, named as such.',d:'50',o:[['50','Sold at half its last price']],own:[Nr('at',PCT+' of its last price',0,100)],c:v=>`failed shares sold at ${v}%`,k:'delisted bankrupt survivorship'},
-{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before.',d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
+{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before. The next day’s open cannot be tested yet: the file of opening prices is still to be made.',d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
 ];
 const SB=Object.fromEntries(SX.map(s=>[s.id,s]));
 /* the twelve ready sets: what each changes, where a setting can say it; '=' where the set has its own way and no setting says it exactly */
@@ -952,6 +952,7 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
   if(pl!=='='&&pl!=='auto'&&+pl<n)q('place',`It would sell what it has just bought: ${PL1(n,'share')} ${n===1?'is':'are'} bought, and all below ${ord(+pl)} place are sold.`);
   if(r&&rk&&!B.length&&val(d,'rsi')!=='L55'&&r[1]<=rk[0])q('rsi',`It would sell what it has just bought: bought at an RSI of at most ${r[1]}, sold below ${rk[0]}.`);
   const g=val(d,'large'),k=val(d,'list');if(g==='n50'&&k==='n50'||g==='n100'&&['n50','n100','next50'].includes(k))q('large',`No share is left: the list is the ${LIST[k][0]}, and “The largest companies” takes the Nifty ${g.slice(1)} out.`);
+  if(val(d,'fill')==='open')q('fill','The next day’s open cannot be tested yet: the file of opening prices is still to be made.');/* S425 */
   return B}
 /* what the reader should know before the figures */
 function notes(d,r){const N=[],[i0,i1]=range(d),L=listOf(d),v=k=>val(d,k);
