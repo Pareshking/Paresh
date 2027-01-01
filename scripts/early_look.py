@@ -7,7 +7,8 @@ Run by the price step of `.github/workflows/screener_catchup.yml`, before it ask
 the run's summary and one line `EARLY_LOOK {json}` in the log, which is what a week of watching reads.
 
 While market_time.EARLY_SETTLE_FROM is None it only watches: it looks in every catch-up from 16:30 IST to midnight, says what
-the rule would have decided, and prints no proof. It costs NSE two files and Screener at most 30 requests, one a second or so.
+the rule would have decided, and prints no proof. From 22:30 IST it reads NSE's file only, to see whether it was written again:
+the evening's walk of Screener is about to start then. It costs NSE two files and Screener at most 30 requests, one a second or so.
 It writes no data, and a failure of any kind reads as "not settled": the session then settles at 22:30 as before.
 
 Usage:
@@ -128,6 +129,8 @@ def look(now: datetime, held: date | None, *, read=None, ask=None, root: Path = 
     names = listed(root)
     seen = {"nse_written": nse.written and nse.written.astimezone(mt.INDIA_TZ).isoformat(), "nse_mark": mark,
             "nse_problem": es.file_problem(nse, names, now)}
+    if mt.session_is_downloadable(day, now=now):
+        return None, "after 22:30: NSE's file only, to compare its mark with the evening's earlier looks", seen
     ids = sl.load_ids(str(root / "data" / "screener_company_ids.json"))
     shown = (ask or ask_screener)(es.draw(day, nse, names, futures(root)), ids)
     seen |= {"shares": sorted(shown), "shares_problem": es.shares_problem(nse, shown)}
