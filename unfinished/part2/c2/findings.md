@@ -19,3 +19,40 @@
 | 15 | src/newlook/frame.py 117-126 (`_pack`) | `_PACKED` is shared by all readers without a lock: between "is it there" and `move_to_end` another reader can push that entry out, and the KeyError ends in "could not be read just now". Needs over 24 different figures in use (stock pages) and two runs in the same instant. | `t7.py` F: 16 threads, 40 figures, the shortest thread switch: 2 KeyErrors in 24,000. None forced at the usual switch. | Nobody else's page matters. | 2 | keep the bytes in a local name and wrap the store in a lock |
 | 16 | src/newlook/lib/studies.py 193 (`led_again`), called at figures/dashboard.py 284 | With none of the nine sector indices in the table `year` has no row and `year.index[-1]` raises IndexError, which takes the whole Dashboard with it. `everybody.indices` has a way for that case (only the indices of our own files), so the page is meant to stand without them. Needs both `nse_indices_history.parquet` and `nse_indices_recent.csv` to be away; with only the first away the Dashboard draws. | `t11.py`; and on a server of my own copy with both files away: IndexError from studies.py 193 through dashboard.py 284 in the log, the reader gets "Prices could not be read just now. These are the last good figures". | That one sentence is left out (`None`), the page stands. | 2 | `if not have or year.empty: return None` before line 193 |
 | 17 | src/newlook/lib/record.py 111-122 (`months`), and `quarters` through it | A record whose first list was bought at a month's LAST close (the rule from January 2027) gets a row for that month: "not recorded yet", no figure for the list, 0.0 for the indices (from and to are the same day), and a quarter of its own with None and 0.0. `book_figures.months` begins rightly with the next month. No list of today is in that state; each new or restarted record will be, for good. | `t13.py`: bought at the close of 31 December 2026, day 1 January 2027: a row "2026-12" and a row "2026Q4". | The record begins with the first month it has a day in. | 2 | after line 117: `if a == b: continue` |
+| 18 | src/newlook/lib/everybody.py 243-245 (`names`), used by figures/guide.py 365 | `read` keeps the table of names only when all three lists are here; `names` keeps whatever `read` gave. When one list could not be made in that run, the Guide's table without that list's shares stays under the good name until new prices or files come, also after the list is there again. | `t14.py`: `read` giving a table with a list missing, then the whole one, under one version: the first table both times. (That a list is missing was set by hand, not forced on the site.) | The same guard as in `read`. | 2 | in `names`: pass `keep=` False when a list is missing, or let `read` alone do the keeping and `names` only look there first |
+
+No find of weight 1: for each of the 18 the state of today's files was looked at, and no reader meets one of them on the site as it stands (2 is the nearest: its figures moved today by the calendar, but the sentence names what was counted).
+
+## Not sure
+
+Read in the code, not proved by running, or the effect is not clear:
+
+- index_past.py `how_bad`: the running year counts among "of N years" from its first session, so on 1 January N goes up by one with a year of one day.
+- earned.py `SPLIT` and earnings_review's `EX_TATA` hold the same three quarters twice. The same today; can drift apart.
+- market_figures.py `by_trading_day` with a Sunday session: Friday's trades, reported on Monday, go to the Sunday, which can be another month.
+- beside_shares.py `figures`: gold's closes after `day` seem to come into "under" and "to" when gold's file is newer than the prices.
+- night.py `_fetch`: sets `refused` before the file is put in its place and opened, so a passing disk error seems to refuse a good file until the next one comes.
+- signs.py `seven`: `np.isfinite(None)` would raise if the share that passes is NaN.
+- limit_trades.py counts deals on or after the start as live, while record.py `trades` calls a purchase AT the start "bought in a worked-out month".
+- index_past.`how_bad` with one close (division by zero), market_figures.`below_highs` with no readable member, studies.`beaten_down` and `jumpy` on under a year, signs.`foreign_by_21_days` with one row, and index_past.`waits`/`ten_falls`, market_figures.`day_you_invest`, index_counts.`falls`, sector_counts.`deepest` on an empty series all raise (`t10.py`). The callers I read ask `len(...)` first for the empty ones, so I did not count them.
+
+Leads outside my files, seen in passing, NOT checked:
+
+- static/newlook/frame.js 334: an older unpack may overwrite newer figures.
+- .github/workflows/app_pack.yml 68: two `night` jobs at once; the older may overwrite the newer.
+- src/loaders/closes_beside.py 83: the tolerance for a split looks tight for low prices.
+- scripts/build_owner_kinds.py 134 and 358: an empty `behind`; a timeout of the second exchange loses the night's filings.
+- figures/sectors.py 331 and figures/indices.py 306: kept under keys without `version.long_file()`.
+- static/newlook/pages/actions/page.js 267: a symbol cell of a reader's own holdings file seems to go into innerHTML without escaping.
+
+## Code that nobody calls
+
+- `MICRO`, src/newlook/lib/book_figures.py: only tests/test_s388_rows.py uses it. Nothing else found in the 36 lib files, frame.py, route.py, pages.py (`unused2.py`, over src, scripts, tests, app.py).
+
+## Reached
+
+- Read whole: the 36 lib files of the list, frame.py, route.py, pages.py (of company.py, paid.py and profits.py very long lines were cut in what I read: at 400, 400 and 330 characters). Beside them, in part: disk_memo, nse_long, screener_cache, nse_calendar, rebalance_calendar, app_pack.yml, app.py, figures/dashboard.py, figures/market.py.
+- Run: `t1.py` to `t14.py` here. Dates tried: 31 December 2026, 1, 28 and 29 January, 15 February, 31 May and 30 June 2027, 3 January and 29 February 2028. Those after 1 January 2027 by giving the day to the functions, with today's files behind them. company.`of`, site_inputs, earned and growth ran on them without an exception; changes.`table` on 31 December and 1 January; lifting.`start` right over both turns of the year.
+- Right as far as tried: record.`live_start`, `line`, `standing`, `results` on a list's first live day; the clock is read only in version.py (and owner_tools.py), in Indian time.
+- On my own server (8652) only the Dashboard, twice: without the indices' history file (draws, no error) and without both index files (find 16).
+- NOT reached: profits, price_to_profit, paid and company were run for exceptions only, their figures not counted by a second way; the night's file against the real store; two readers at once in real browsers (the races are forced in Python, not seen on a page); a really full disk (an unwritable folder stood for it); the calendar of 2028, which NSE has not given yet; whole pages on a day other than today.

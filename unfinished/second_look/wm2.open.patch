@@ -1,31 +1,62 @@
+diff --git a/src/newlook/figures/stock.py b/src/newlook/figures/stock.py
+index 55a13b9d..178e2a94 100644
+--- a/src/newlook/figures/stock.py
++++ b/src/newlook/figures/stock.py
+@@ -923,7 +923,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
+     levels = [v for c in ("NSE_Basic_Industry", "NSE_Industry") if (v := g.fine.get(c, {}).get(s))]
+     f = stock_words.SimpleNamespace(
+         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
+-        d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
++        d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, each=exact["each"] if exact is not None and isinstance(exact.get("each"), dict) else {}, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
+         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands, at_limit=_at_limit(g, w["code"], p) if len(p) else None,
+         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later, filed=filed if filed and later[0] == filed["e"] else None, missed=missed, group_too=bool(q) and not about["group"] and group_filed(g, {s, w["code"]}, day_end),
+diff --git a/src/newlook/lib/price_to_profit.py b/src/newlook/lib/price_to_profit.py
+index 4bedfeac..d649f886 100644
+--- a/src/newlook/lib/price_to_profit.py
++++ b/src/newlook/lib/price_to_profit.py
+@@ -336,6 +336,7 @@ class _One:
+             return None
+         c = per(core)
+         o["business_a_share"] = c
++        o["each"] = {f"{r.quarter_end:%Y-%m-%d}": k - v / q for r, k, v, q in zip(z, e, gone(core), n)}          # what `c` adds up: the stock page tells by it why its charts come to another figure
+         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
+                     once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
+                     shares=(earned - sum(gone(core))) / now if _good(now) else c)
 diff --git a/src/newlook/lib/stock_words.py b/src/newlook/lib/stock_words.py
-index 513baf5d..e273ff6b 100644
+index 513baf5d..46991174 100644
 --- a/src/newlook/lib/stock_words.py
 +++ b/src/newlook/lib/stock_words.py
-@@ -636,6 +636,22 @@ def other_part(e: dict) -> str:
+@@ -636,6 +636,28 @@ def other_part(e: dict) -> str:
      return f"; {e['other']}% of that profit is other income" + (f", {e['other_was']}" if e.get("other_was") else "")
  
  
 +def two_counts(f: SimpleNamespace, t: float | None) -> str:
-+    """The one sentence of a share with a tax under 0 or over 60 of 100 in its last four quarters, where the
-+    times of today's price (`t`, price_to_profit) and the profit a share its charts draw (25 of 100 counted there) come to two figures (Madhya Bharat: 50 and 62); "" where both read the same."""
-+    q = f.d["q"][-4:]
-+    odd = [r["e"] for r in q if r["asfiled"] == "tax" and not r.get("odd")]
-+    if t is None or not odd or len(q) < 4 or any(r["ex"] is None for r in q):
++    """The one sentence of a share whose times of today's price (`t`, by price_to_profit: each quarter's part in `f.each`) and whose profit a share in the charts of this page
++    come to two figures. A tax under 0 or over 60 of 100 is the one cause (Madhya Bharat: 50 and 62; gone by itself once both count it alike), a tax of 35 to 60 or the part of
++    outside owners the other (Raymond Lifestyle: 470 and 239). "" where both read the same."""
++    q, each = f.d["q"][-4:], getattr(f, "each", None) or {}
++    if t is None or len(q) < 4 or any(r["ex"] is None or r["e"] not in each for r in q):
 +        return ""
-+    year = sum(r["ex"] for r in q)
-+    by_chart = f.price["close"] / year if year > 0 else None
-+    if by_chart is not None and times(by_chart) == times(t):
++    close, year = f.price["close"], sum(r["ex"] for r in q)
++    told = lambda profit: times(close / profit) if profit > 0 else "a loss"  # noqa: E731
++    by_chart = told(year)
++    if by_chart == times(t):
 +        return ""
-+    said = [quarter(e) + ("" if e[:4] == after[:4] else " " + e[:4]) for e, after in zip(odd, [*odd[1:], "    "])]
-+    return f" The {times(t)} above count the tax of {and_(said) if len(odd) < 3 else number(len(odd)) + ' of these quarters'} as it was; with 25 of 100, as in the charts of its profit, " + \
-+        (f"it would be {times(by_chart)}." if by_chart is not None else "these four quarters made a loss.")
++    it = f"it would be {by_chart}" if year > 0 else "these four quarters made a loss"
++    odd = [r for r in q if r["asfiled"] == "tax" and not r.get("odd")]
++    if odd and told(sum(each.values()) + sum(r["ex"] - each[r["e"]] for r in odd)) != times(t):
++        ends = [r["e"] for r in odd]
++        said = [quarter(e) + ("" if e[:4] == after[:4] else " " + e[:4]) for e, after in zip(ends, [*ends[1:], "    "])]
++        return f" The {times(t)} above count the tax of {and_(said) if len(ends) < 3 else number(len(ends)) + ' of these quarters'} as it was; by the charts of its profit, which count 25 of 100 there, {it}."
++    return f" By the charts of its profit {it}: the two take other income out in slightly different ways, in its tax and in what of it belongs to outside owners." \
++        if year <= 0 or abs(close / year / t - 1) > .01 else ""
 +
 +
  def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
      e, x = f.earn, f.paid
      mid = f.d.get("mid")
-@@ -672,6 +688,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
+@@ -672,6 +694,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
              why = CMP[x["why"]]
              w["l3"] = (("" if lender else "Without other income. ") + (about or f"Not compared with a year ago: {why}.")).strip()
              w["h8"], w["s8"] = f"It costs {times(t)} a year\u2019s profit.", f"Not compared with a year ago: {why}."

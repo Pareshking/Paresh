@@ -593,7 +593,7 @@ for s in need:
         cols[s], source[s] = a, 'screener'
 pd.DataFrame(cols, index=fdays).astype('float32').to_parquet(D / 'former_member_prices.parquet')
 m = json.loads((DATA / 'former_member_prices.json').read_text())
-m.update(fetched_on=iso(DAY), by_source=pd.Series(source).value_counts().to_dict(), symbols=len(cols), first_session=iso(fdays[0]), last_session=iso(DAY), nse_not_carried=[], unavailable=sorted(set(need) - set(cols)))
+m.update(fetched_on=iso(DAY), by_source=pd.Series(source).value_counts().to_dict(), symbols=len(cols), first_session=iso(fdays[0]), last_session=iso(DAY), nse_not_carried=[], nse_tail_kept=sorted(s for s, c in cols.items() if c.last_valid_index() < DAY), unavailable=sorted(set(need) - set(cols)))
 (D / 'former_member_prices.json').write_text(json.dumps(m, indent=1))
 say('former_member_prices.parquet, .json', "members up to DAY that had left by DAY, from the exchange's long file", n=len(cols), without=' '.join(sorted(set(need) - set(cols))[:12]))
 
@@ -766,5 +766,11 @@ for p in sorted(D.rglob('*')):
     if newest:
         late[str(p.relative_to(D))] = f'{len(newest)} days, to {max(newest)}'
 say('CHECK', 'files of data/ with a day after DAY', late=late)
+# the 750's timeline is made from the git history of its list: one commit of the evening of DAY
+import os, subprocess  # noqa: E402, E401
+
+env = {**os.environ, 'GIT_AUTHOR_DATE': f'{iso(DAY)}T17:30:00+05:30', 'GIT_COMMITTER_DATE': f'{iso(DAY)}T17:30:00+05:30', 'GIT_CONFIG_GLOBAL': '/dev/null'}
+for cmd in (['init', '-q', '-b', 'main'], ['add', 'data/indices', 'data/membership_history.json'], ['-c', 'user.name=past', '-c', 'user.email=past', 'commit', '-q', '-m', f'the lists of {iso(DAY)}']):
+    subprocess.run(['git', *cmd], cwd=OUT, env=env, check=True)
 (OUT / 'cut_report.json').write_text(json.dumps({'day': iso(DAY), 'seconds': round(time.time() - T0), 'renamed_since': len(RENAME), 'files': REPORT}, indent=1, default=str))
 print(f'done in {time.time() - T0:.0f} s')

@@ -10,14 +10,7 @@ for s in syms:
     q,y,a=M.quarters_of(g,s)
     if a['lender'] or not q: continue
     t=T.at[s,'without']; t=None if t is None or t!=t else float(t)
-    f=NS(d={'q':M.as_filed(q)},price={'close':float(g.px[s].dropna().iloc[-1])})
+    f=NS(d={'q':M.as_filed(q)},price={'close':float(g.px[s].dropna().iloc[-1])},each=T.at[s,'each'] if isinstance(T.at[s,'each'],dict) else {})
     x=W.two_counts(f,t)
     if x: n+=1; print(s,x)
 print(n)
-print('-- no times on top, the chart has a profit')
-for s in syms:
-    q,y,a=M.quarters_of(g,s)
-    if a['lender'] or len(q)<4 or not any(r['asfiled']=='tax' for r in q[-4:]): continue
-    t=T.at[s,'without']
-    if t is None or t!=t:
-        e=[r['ex'] for r in q[-4:]]; print(s,T.at[s,'why_without'],'|',T.at[s,'why_filed'],'|',None if None in e else round(sum(e),3))

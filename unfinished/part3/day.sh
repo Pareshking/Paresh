@@ -30,7 +30,7 @@ cut) off site; off files; rm -rf $K; : > $O/times.log
   cd $C; fake $PY -c "import sys; sys.path.insert(0, '.'); import scripts.build_closes_beside as b; b.LEAST['lately'] = 200; sys.exit(b.main(['--pack', 'pack.parquet', '--long', 'serve/nse_long_close.parquet', '--early', 'serve/nse_early_close.parquet']))" > $O/builders.log 2>&1; took "closes beside" $?
   fake $PY scripts/build_price_limits.py --pack pack.parquet --long serve/nse_long_close.parquet --no-fetch >> $O/builders.log 2>&1; took "price limits" $?
   rm -f $C/pack.parquet;;
-night) files_on; cd $C; rm -rf $K; mkdir -p $K
+night) files_on; cd $C; rm -rf $K $O/stocks.txt; mkdir -p $K
   fake $PY - > $O/night.log 2>&1 <<PYEND
 import sys; sys.path.insert(0, '.')
 from pathlib import Path

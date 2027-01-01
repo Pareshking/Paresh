@@ -1,20 +1,40 @@
-import json,pandas as pd,glob,re,numpy as np
-A='/tmp/claude-0/s/023438141657/scratchpad/audit2'
-C=pd.read_csv(A+'/site/data/reference/screener_companies.csv',low_memory=False); print(C.part.unique())
-cal=pd.read_csv(A+'/site/data/results_calendar.csv'); pk=pd.read_parquet(A+'/files/nse_actions_pack.parquet'); pk['ex']=pd.to_datetime(pk.ex_date); pk['day']=pd.to_datetime(pk.date)
-T=lambda s: re.sub('<[^>]+>','',s or '')
-for f in sorted(glob.glob(A+'/h4/t/*.json')+glob.glob(A+'/h4/t2/*.json')):
-    j=json.load(open(f)); t=j.get('co')
-    if not j.get('DATA') or not j['DATA'].get(t): continue
-    D=j['DATA'][t];W=j['W'][t]
-    print('##',t,'|',T(W.get('k5')),'|',T(W.get('l5')),'|',T(W.get('h11')),'|',T(W.get('s11')))
-    o=C[(C.symbol==t)&(C.part=='owners')].sort_values('period_end')
-    if len(o): 
-        a=o.iloc[-1]; b=o[o.period_end<=str(pd.Timestamp(a.period_end)-pd.DateOffset(days=350))[:10]]; b=b.iloc[-1] if len(b) else None
-        print('   file',a.period_end,a.founders,a.foreign,a.funds,a.government,a.holders,'| year ago',None if b is None else (b.period_end,b.founders,b.foreign,b.funds,b.government), '| page last',(D.get('own') or [None])[-1])
-    c=C[(C.symbol==t)&(C.part=='accounts')&(C.months==12)].sort_values('period_end').tail(3)
-    if len(c) : print('   cash file',[(x.period_end[:7],x.cash_operating,None if pd.isna(x.cash_free) or pd.isna(x.cash_operating) else x.cash_operating-x.cash_free,x.cash_financing) for x in c.itertuples()],'| page',(D.get('cash') or [])[-3:],'|',T(W.get('h9')),'|',T(W.get('s9')))
-    x=pk[(pk.symbol==t)&pk.purpose.str.contains('DIV',na=False)&(pk.day>='2025-12-20')].drop_duplicates('purpose')
-    print('   DIV page:',T(W.get('divi')),'| file:',[(str(r.day.date()),str(r.ex.date()),r.purpose) for r in x.itertuples()])
-    k=cal[(cal.symbol==t)&(cal.date>='2026-12-28')]
-    print('   NEXT page:',W.get('when'),'| file:',k[['date','purpose','results']].values.tolist()[:3])
+import sys,os,logging
+C=os.getcwd(); sys.path.insert(0,C); logging.disable(50)
+from scripts import newlook_night as N
+from src.newlook.lib import night, price_to_profit as P, profits
+from src.newlook.figures import stock as M
+import pandas as pd, numpy as np
+night._archive=lambda:None
+g=M._whole_ground(N._site()); X=g.inputs
+d=pd.read_csv('/tmp/claude-0/s/023438141657/scratchpad/audit2/h4/dec.csv'); d=d[~d.odd&(d.tot.abs()>.01)&(d.own.abs()>=d[['tax','round']].abs().max(axis=1))]
+orig=P.of_one_share
+def lines(rows,core,mode):
+    told=[r for r in rows if P._good(P._outside(r))]
+    own,whole=sum(r.f_owners for r in told),sum(r.f_net for r in told)
+    gg=min(1.0,max(own/whole,.5)) if whole>0 and own>0 else .75
+    return gg,own,whole,len(told)
+out=[]
+for s in d.s:
+    r=X.quarters[X.quarters.symbol==s].tail(13); r=P.with_parts(r.copy(),X); rows=list(r.itertuples())
+    t=P.table([s],X).loc[s]; fac=(t['last'] or {}).get('factor',1.0)
+    told=[q for q in rows if P._good(P._outside(q))]; now=P._now(X,s)
+    gg,own,whole,nt=lines(rows,None,0); many=[q.f_owners/q.eps for q in told if abs(q.eps)>=1]
+    four=rows[-4:]; cap={}
+    ob=P._borne
+    def bo(z,e,g_): cap['g']=g_; return ob(z,e,g_)
+    P._borne=bo; P.table([s],X); P._borne=ob; gt=cap.get('g')
+    nn=[(round(q.f_owners/q.eps,2) if P._good(P._outside(q)) and q.eps else None) for q in four]
+    use=[(None if not P._good(P._outside(q)) else q.f_owners/q.eps if abs(q.eps)>=1 or not many and q.eps else P._median(many) if many else None) for q in four]
+    cnt=[P._count_of(X,s,q.quarter_end,now)/fac for q in four]
+    # chart with the times' share count
+    def total(gx,ns):
+        b=ob(rows,rows,gx)[0][-4:]; v=0
+        for q,n,bb in zip(four,ns,b):
+            if n is None or not P._good(P._outside(q)): return np.nan
+            v+=q.eps-((q.f_net-q.core-q.w_once)*gx+bb)/n
+        return v/fac
+    a=total(gg,use); cn=total(gg,cnt); cg=total(gt,use) if gt else np.nan; cb=total(gt,cnt) if gt else np.nan
+    nofil=sum(not P._good(P._outside(q)) for q in four)
+    b=t['business_a_share']; ch=float(d[d.s==s].chart.iloc[0])
+    out.append((s,round(ch/b-1,3),round(a/b-1,3),round(cn/b-1,3),round(cg/b-1,3),round(cb/b-1,3),round(gt,3) if gt else None,round(gg,3),nofil,[round(u,1) if u else None for u in use],[round(c,1) for c in cnt],[q.eps for q in four]))
+for o in out: print(o)
