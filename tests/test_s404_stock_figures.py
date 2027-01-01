@@ -251,3 +251,18 @@ def test_without_the_exchanges_list_of_shares_the_screener_can_count_it(tmp_path
     monkeypatch.setattr(listed, "NSE", tmp_path)
     nse = listed.Listed.nse.func(NS())
     assert len(nse) == 0 and nse.index.str.contains("-RE").sum() == 0
+
+
+def _year(net, x, eps, ex):
+    days = ("2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31")
+    return stock.years_of([{"e": e, "sales": 100.0, "net": a, "x": b, "eps": c, "ex": d, "asfiled": False} for e, a, b, c, d in zip(days, net, x, eps, ex, strict=True)], False)[-1]
+
+
+def test_a_year_of_quarters_over_different_numbers_of_shares_keeps_the_sign_of_its_crores():
+    # a loss of 7.5 crore over the many shares after an issue, a profit of 6.25 over the few before it: added up, the year "earned" 31 paise a share
+    got = _year([0.0, 0.0, 4.0, -114.0], [0.0, 0.0, 6.25, -7.5], [0.08, 0.02, 1.6, -30.25], [0.08, 0.02, 2.2, -1.99])
+    assert got["x"] == pytest.approx(-1.25, abs=.001) and got["ex"] == pytest.approx(-28.55 * 1.25 / 110, abs=.0001)
+    usual = _year([10.0, 10.0, 10.0, 10.0], [8.0, 8.0, 8.0, 8.0], [1.0, 1.0, 1.0, 1.0], [.8, .8, .8, .8])
+    assert usual["ex"] == pytest.approx(3.2)                                            # nothing to mend: the four added up
+    owners = _year([2.0, 0.0, 0.0, 0.0], [136.0, 0.0, 0.0, 0.0], [-41.7, 0.0, 0.0, 0.0], [-3.98, 0.0, 0.0, 0.0])
+    assert owners["ex"] == pytest.approx(-3.98)                                         # the group earned, its owners lost: two signs as filed
