@@ -230,11 +230,13 @@ BOOKS = (
     "pd.DataFrame(rows).to_csv(out, index=False)\n"
 )
 # The signal night's plan for the 750, as Actions gathers it (src/ui/views/actions_page.gather), run inside a sandbox: the
-# record's book, model_plan, the ranking in serve/. Argument: the JSON to write.
+# record's book, model_plan, the ranking in serve/ with app.py's exit average. Argument: the JSON to write.
 PLAN = (
     "import json, sys\n"
     "import pandas as pd\n"
     "from src.engine.corporate_actions import adjust_ohlc, load_events\n"
+    "from src.engine.exit_watch import with_exit_average\n"
+    "from src.engine.model_record import average_closes\n"
     "from src.loaders import price_source as ps\n"
     "from src.loaders.price_loader import fetch_benchmark_history\n"
     "from src.loaders.ranking_store import asset_name, read_snapshot\n"
@@ -247,6 +249,7 @@ PLAN = (
     "adjusted, applied = adjust_ohlc({'close': deep}, load_events())\n"
     "deep = adjusted['close'] if applied else deep\n"
     "bench = fetch_benchmark_history(period='5y')\n"
+    "rank = with_exit_average(rank, average_closes(deep, '750'))\n"
     "check, fill = next_rebalance(deep.index.max())\n"
     "book, record = current_book(deep, bench, '750')\n"
     "plan = model_plan(book, record, rank, deep, bench, '750', check)\n"
@@ -927,6 +930,9 @@ def late_list(sandbox: Path, cache: Path, url: str, signal: str, effective: str 
                          "change can reach this book")
     eve = max(d for d in ahead if d < day)
     evenings = [d for d in ahead if d <= max(last, day)]
+    long_dir = sandbox / "serve"
+    if not (long_dir / LONG_FILES[0]).exists():
+        raise SystemExit("the record reads NSE's long file: run `prepare` with --long")
 
     work = cache.resolve() / "late_list"
     shutil.rmtree(work, ignore_errors=True)
@@ -1001,7 +1007,7 @@ def late_list(sandbox: Path, cache: Path, url: str, signal: str, effective: str 
             if when == evenings[-1]:
                 with contextlib.redirect_stdout(io.StringIO()):
                     prepare(sandbox, sandbox / "serve" / "screener_prices.parquet", sandbox / "data" / "nse_prices" / "closes.parquet",
-                            f"{when:%Y-%m-%d}", sigma)
+                            f"{when:%Y-%m-%d}", sigma, long_dir)
             tonight = changed if when > eve or (when == eve and not late) else served
             for k, rel in files.items():
                 (sandbox / rel).write_bytes(tonight[k].encode("utf-8"))
