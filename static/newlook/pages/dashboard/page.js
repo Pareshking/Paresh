@@ -694,7 +694,7 @@ function marketFall(k,L,left,mine_){
       if(P!=null){
         s+=T(sm?w-g:w-6,y(-P)-8,sm?`the rule at worst: ${un(P,0)} down`:`The rule at its worst, worked out: ${un(P,0)} down`,'v','end',`style="font-size:var(${sm?'--pic-name':'--picx-17'})"`);
         /* the fall in rupees, said inside the fall */
-        const L3=sm?['At the worst point,','\u20B91 lakh would have',`been about ${rs(left)}.`]:['At the worst point,',`\u20B91 lakh would have been about ${rs(left)}.`],fz=sm?16:Math.min(42,w/29),y3=sm?y(-21.5)+10:y(-29.2)-3.1*kk-fz*.82;
+        const L3=sm?['At the worst point,','\u20B91 lakh would have',`been about ${rs(left)}.`]:['At the worst point,',`\u20B91 lakh would have been about ${rs(left)}.`],fz=sm?16:Math.min(42,w/29),y3=sm?y(-21.5)+(w<340?18:10):y(-29.2)-3.1*kk-fz*.82;
         L3.forEach((t,q)=>s+=T(g,sm?y3+q*20:y3+(q?.31*10*kk+fz*.82:.24*10*kk),t,'v','start',`style="font-size:${sm?'var(--pic-fig)':q?fz.toFixed(1)+'px':'var(--picx-20)'};${q&&!sm?'font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.01em;':''}paint-order:stroke;stroke:var(--z4);stroke-width:7px;stroke-linejoin:round"`))}
       if(Lv.length>1){const vx=xs(G.from),ly=sm?-25:-27;s+=VL(vx,0,y(ly),`stroke:var(--ink);stroke-width:1.5`)+(sm?T(w-5,y(ly)+16,'live','v','end','style="font-size:var(--pic-name)"'):T(w,y(ly)+20,'Live record,','v','end','style="font-size:var(--pic-name)"')+T(w,y(ly)+38,'from '+day(G.from),'','end'))}
       s+='</g><g class="cur"></g>';

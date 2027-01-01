@@ -141,7 +141,8 @@
 .near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
 .near1 u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
 .near1 span{padding-block-start:.12em}
-.twotab{display:grid;gap:0 4rem}@media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.twotab{display:grid;gap:var(--s4) 4rem}[data-t=made]>*+*{margin-block-start:var(--s4)}[data-t=rules]>.say+*{margin-block-start:var(--s4)}
+@media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:24em){.twotab thead th{white-space:normal;vertical-align:bottom}}
 /* a phone gets the same parts closer together */
 @media (max-width:47.99em){#own .part,#profit .part,#paid .part,#owners .part{margin-block-start:var(--s7)}#own .part:first-child,#profit .part:first-child,#paid .part:first-child,#owners .part:first-child{margin-block-start:0}}

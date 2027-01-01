@@ -308,7 +308,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .menu-btn{display:inline-flex;align-items:center;gap:.5rem;min-block-size:2.75rem;padding:.2rem .8rem 0 0;border:0;background:none;font-weight:var(--w-name);cursor:pointer;anchor-name:--menu-btn}
 .menu a{display:flex;align-items:center;min-block-size:2.75rem;padding:.2rem .7rem 0;text-decoration:none;white-space:nowrap;color:var(--ink2);border-radius:var(--rx-48)}
 .menu a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.3em;text-decoration-color:var(--hair)}
-.menu a[aria-current=page]{color:var(--ink);font-weight:var(--w-strong);text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px;text-underline-offset:.35em}
+.menu a[aria-current]{color:var(--ink);font-weight:var(--w-strong);text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px;text-underline-offset:.35em}
 .menu[popover]{position:fixed;inset:auto;inset-block-start:3.2rem;inset-inline-start:var(--gut);inline-size:min(20rem,100dvw - 2*var(--gut));max-block-size:calc(100dvh - 8rem);overflow:auto;margin:0;padding:.5rem;border:1.5px solid var(--ink);border-radius:var(--r-panel);background:var(--z1);color:var(--ink)}
 @supports (top:anchor(bottom)){.menu[popover]{position-anchor:--menu-btn;inset-block-start:anchor(bottom);inset-inline-start:anchor(left)}}
 .menu[popover]:popover-open{display:grid;grid-template-columns:1fr 1fr}
