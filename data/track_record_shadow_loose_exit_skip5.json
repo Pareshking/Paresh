@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "inception": "2026-12",
+  "benchmark": "^CRSLDX",
+  "months": {
+    "2026-12": {
+      "strategy": -0.029938,
+      "benchmark": -0.024989,
+      "alpha": -0.004949,
+      "origin": "recorded",
+      "universe": "point_in_time",
+      "finalized_on": "2027-01-01",
+      "config": "0a0c81ddb5c4",
+      "data_as_of": "2027-01-01",
+      "freeze_revision": "f793d07f03acf6a4797edb39124883924d51f7aebf0383370d7e6de3fb778c76",
+      "screener_store_sha256": "ac3c40a268562ea93c03692003543675d3ac516ffe966bcad77c0b9dcc21e7b6"
+    }
+  },
+  "price_basis": "screener_primary"
+}
