@@ -255,8 +255,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
                 edge.setdefault(k, {})[s] = round(float(e), 4)
         out[s] = b
-    was = profits.year_before(end)
-    grew = _a_year_before(q, was, main)
+    grew = {} if end is None else _a_year_before(q, profits.year_before(end), main)
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}

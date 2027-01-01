@@ -32,7 +32,7 @@ def _has_rows(path: str | Path) -> bool:
         return False
 
 
-def _without_nse() -> bool:
+def without_nse() -> bool:
     """Is one of the three files missing, or without a row, that the record's prices are made of (src/loaders/nse_prices.py, `load`)?"""
     from pyarrow import parquet
 
@@ -85,7 +85,7 @@ class System:
             lack = ledger_path(self.system).name
         for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
             lack = lack or (None if here else path.name)
-        if not lack and _without_nse():
+        if not lack and without_nse():
             lack = "NSE's closes, or the splits and dividends beside them, for its worked-out months"
         if lack:
             logger.warning("New look: the shares and the record of the %s list are not told: %s not here.", self.system, lack)

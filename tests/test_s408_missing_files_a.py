@@ -380,7 +380,7 @@ def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", 
     monkeypatch.setattr(track_record, "load_ledger", lambda *a, **k: {"months": months})
     monkeypatch.setattr(engine, "membership_for", lambda s: members)
     if nse:
-        monkeypatch.setattr(systems, "_without_nse", lambda: False)
+        monkeypatch.setattr(systems, "without_nse", lambda: False)
     return systems.System(engine.SYSTEM_750 if system == "750" else engine.SYSTEM_1000, pd.DataFrame(), pd.DataFrame({"A": 1.0}, index=pd.bdate_range("2026-10-01", as_of)), None, None)
 
 
@@ -502,6 +502,23 @@ def test_a_list_without_nses_closes_or_the_splits_beside_them_is_not_read(monkey
     table.to_parquet(tmp_path / "actions.parquet")
     monkeypatch.setattr(nse_prices, "closes_path", lambda *a: None)
     assert "closes" in asked()
+
+
+# ── screener_quarters.csv: the results of the companies ───────────────────────────────────────────
+
+def test_the_screener_and_the_dashboard_stand_without_the_results(tmp_path):
+    """Without reference/screener_quarters.csv the Screener stopped (no quarter to count to) and the Dashboard drew nothing below its prices. "No result yet"
+    would be told of companies that have reported."""
+    from src.newlook.lib import profits, shares
+    q = profits.read(tmp_path)
+    assert not len(q) and profits.quarter_of(q, DAY) is None
+    x = price_to_profit.Inputs(day=DAY, quarters=q, price=pd.Series({"AAA": 100.0}), shares_now=pd.Series(dtype=float), sector=pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
+    got = shares.earned(["AAA"], q, None, x, set())["AAA"]
+    assert got["profit"] is None and got["profit_why"] == "not here yet" and got["q8"] is None and got["one_quarter"] is False
+    piece = ("const LATER='Not here yet: ',$=()=>({}),sure=put;" + cut("dashboard", "function back(k,L){", "  put('backHead',`") + "}\nback('total_market',"
+             "{h:[{}],back:{},dear:{},no_results:1,of:1});const out=[T_.backHead,T_.backOne,T_.sure5];")
+    head, one, sure = said(piece, [{"D": {"ages": {"quarter": None}}}], PUT)[0]
+    assert head == "What these companies earned is not here yet." and "0 of" not in head + one and not sure
 
 
 # ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────

@@ -150,8 +150,12 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     q = q[q["symbol"].isin(symbols)].copy()
     q["core"] = profits.without_other_income(q)
     q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
-    was = profits.year_before(end)
-    ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
+    if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
+        end = was = pd.NaT
+        ends = []
+    else:
+        was = profits.year_before(end)
+        ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
     by = {s: g.drop_duplicates("quarter_end", keep="last").set_index("quarter_end") for s, g in q.groupby("symbol")}
     times = price_to_profit.table(symbols, inputs)
     apart = price_to_profit.growth_a_share(symbols, inputs)
@@ -164,7 +168,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         growth = _grew(x1, x0)
         b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
              "rough": bool(growth is not None and x0 < SMALL_PROFIT), "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
-             "profit_why": None if growth is not None else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago"}
+             "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago"}
         # the profit as filed, where it tells the other way round
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
@@ -172,10 +176,10 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         b |= _a_share(growth, n1, n0, e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end)
         b |= _kept_of_sales(g, ends, s in finance)
         v = [at("core", d) for d in ends]
-        b["q8"] = None if any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
+        b["q8"] = None if not v or any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
         four = [at("net_profit", d) for d in ends[-4:]]
-        b["one_quarter"] = bool(None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
+        b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
     return out
 

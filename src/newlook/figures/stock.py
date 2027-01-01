@@ -120,6 +120,9 @@ def ground(site: Any) -> Ground:
     by = pd.Series({s: sector[s] for s in table.index if s in main})
     middle = {k: shown(price_to_profit.middle(table.loc[g.index])) if len(g) >= 8 else None for k, g in by.groupby(by)}
     pay, to = paid.payments(day, lambda s: e.shares.new_code.get(s, s))
+    if systems.without_nse():           # NSE's list of the last weeks alone is not a year
+        logger.warning("New look: the dividends of a year are not told on the stock page: NSE's monthly list is not here.")
+        pay = pay[:0]
     closes = everybody.indices(day).close
     broad = closes["nifty_500"].dropna() if "nifty_500" in closes else pd.Series(dtype=float)
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
