@@ -669,12 +669,15 @@ def _on_100(w: dict, c: dict) -> None:
     if e:
         at = f"in {'the year' if e['months'] == 12 else str(e['months']) + ' months'} to {month(e['to'])}"
         v = f"{RS}{int(abs(e['of']) + .5)}"
+        b = e["all_in"]
+        odd = "" if b is None else f"one-off {'gains' if b > 0 else 'costs'} left out"      # the same year, a few lines up, with them: a loss beside an earning
+        tail, short = (f", {odd}; with them it {'earned' if b > 0 else 'lost'} {cr(b)}.", f", {odd}.") if odd else (".", ".")
         if e["of"] <= -.5:
-            w["roc"], w["rochead"] = f"<b>It lost {v} on each {RS}100 {at},</b> before interest and tax.", f"It lost {v} {at}."
+            w["roc"], w["rochead"] = f"<b>It lost {v} on each {RS}100 {at},</b> before interest and tax{tail}", f"It lost {v} {at}{short}"
         else:
             v = v if e["of"] >= .5 else "Nothing"
-            w["roc"] = f"<b>{v} {at},</b> before interest and tax." + (" New money lowers it until it works." if e["raised"] else "")
-            w["rochead"] = f"{v} {at}."
+            w["roc"] = f"<b>{v} {at},</b> before interest and tax{tail}" + (" New money lowers it until it works." if e["raised"] else "")
+            w["rochead"] = f"{v} {at}{short}"
     elif w["roc"]:
         w["rochead"], w["roc"] = "We do not have it.", "What it owns and owes does not stand among the accounts we read of it for a whole year."
 
