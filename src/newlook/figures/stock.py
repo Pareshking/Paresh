@@ -730,15 +730,17 @@ def group_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> bool:
 
 def newest_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> dict | None:
     """The company's newest quarter in its own filings where our quarters do not have it (`end`: the last of ours): its profit and its sales, and those of the
-    same quarter a year before, in \u20b9 crore. Our quarters are written later than the filings, and of some companies not at all (TCI Express)."""
+    same quarter a year before, in \u20b9 crore. Our quarters are written later than the filings, and of some companies not at all (TCI Express). A filing
+    that does not say whether its figures are the quarter's or the year's so far (`days`) tells nothing here."""
     if g.filed is None:
         return None
-    t = g.filed[g.filed["symbol"].isin(codes)]
-    t = t[t["quarter_end"] > end]
+    its = g.filed[g.filed["symbol"].isin(codes)]
+    its = its[its["days"].isna()] if "days" in its else its
+    t = its[its["quarter_end"] > end]
     if t.empty:
         return None
     r = t.sort_values(["quarter_end", "filed"]).iloc[-1]
-    b = g.filed[g.filed["symbol"].isin(codes) & (g.filed["quarter_end"] == r["quarter_end"] - pd.DateOffset(years=1))]
+    b = its[its["quarter_end"] == r["quarter_end"] - pd.DateOffset(years=1)]
     b = b.assign(other=b["group"] != r["group"]).sort_values("other", kind="stable")          # the company alone now, its whole group then (Jai Balaji): said with it
     was = b.iloc[0] if len(b) else None
     return {"e": iso(r["quarter_end"]), "at": str(r["filed"])[:10], "group": bool(r["group"]), "net": float(r["net"]), "sales": float(r["sales"]),

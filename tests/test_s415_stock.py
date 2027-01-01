@@ -149,6 +149,9 @@ def test_the_newest_quarter_the_company_filed_is_found_where_ours_end_before_it(
     assert (x["e"], x["at"], x["net"], x["net0"], x["then"], x["group"]) == ("2026-09-30", "2026-11-05", 77.22, 26.48, "the whole group", False)
     assert stock.newest_filed(g, {"AAA"}, T("2026-09-30")) is None and stock.newest_filed(g, {"CCC"}, T("2026-06-30")) is None and stock.newest_filed(NS(filed=None), {"AAA"}, T("2025-09-30")) is None
     assert stock.newest_filed(g, {"BBB"}, T("2026-06-30"))["then"] is None
+    unsaid = JAI.assign(days=[None, None, 182, None, None])         # nobody knows whether those of September are the quarter's
+    assert stock.newest_filed(NS(filed=unsaid), {"AAA"}, T("2025-09-30"))["e"] == "2026-06-30" and stock.newest_filed(NS(filed=unsaid), {"AAA"}, T("2026-06-30")) is None
+    assert stock.newest_filed(NS(filed=JAI.assign(days=[None] * 3 + [182, None])), {"BBB"}, T("2026-06-30"))["net0"] is None
 
 
 def test_an_older_quarter_is_told_with_its_year_and_the_newer_one_as_filed():

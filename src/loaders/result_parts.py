@@ -12,6 +12,8 @@ say so (`agree`); some hold the half year under the quarter's name, and some of 
     lent, held    of the sales of a company that files as a financial one: interest on what it lent; dividends and gains in price of what it holds
     interest, dividend, paper    of `other`, from the cash flow of a half year and a year, so counted since 1 April and in those filings alone:
              interest earned, dividends, gains in the price of what it holds (`paper`; a loss is negative)
+    days     empty: the figures are the quarter's. A number: the filing has one column alone and it is longer than a quarter, so many days; of 129
+             such filings 112 held the year so far. They may be used where our own quarter says which it is (`agree`), and are never shown by themselves
 """
 from __future__ import annotations
 
@@ -36,14 +38,15 @@ FLOWS = {"interest": "AdjustmentsForInterestIncome", "dividend": "AdjustmentsFor
 LENT, HELD = "InterestEarned", {"DividendIncome": 1, "NetGainOnFairValueChanges": 1, "NetLossOnFairValueChanges": -1}
 PARTS, SINCE_APRIL, LIVES = [*LINES], [*FLOWS], ["lent", "held"]
 FIGURES = PARTS + LIVES + SINCE_APRIL
-COLUMNS = ["symbol", "quarter_end", "group", "filed", *FIGURES]
+COLUMNS = ["symbol", "quarter_end", "group", "filed", *FIGURES, "days"]
 NAMES = {*(n for names in LINES.values() for n in names), *FLOWS.values(), LENT, *HELD}
 
 
 def parts(lines: pd.DataFrame) -> pd.DataFrame:
     """One row per company and quarter of `lines` (scripts/collect_result_files.py); of a quarter filed twice the later, the group's before the company's
     own. The quarter is the span of 80 to 100 days that ends on its date; where a filing gives the quarter a wrong first day, its first column (always
-    the quarter) is taken. An insurer's filing has none of these lines: its row is empty, so that it is not asked for again."""
+    the quarter) is taken. With one column alone that is longer nobody can say whether it is the quarter or the year so far: `days` keeps its length.
+    An insurer's filing has none of these lines: its row is empty, so that it is not asked for again."""
     d = lines[lines["line"].isin(NAMES) & (lines["part"] == "") & (lines["end"] == lines["quarter"]) & (lines["start"] != "")].copy()
     d["value"] = pd.to_numeric(d["value"], errors="coerce") / CRORE
     d = d.dropna(subset=["value"])
@@ -51,7 +54,9 @@ def parts(lines: pd.DataFrame) -> pd.DataFrame:
     flow = first(d)
     days = (pd.to_datetime(d["end"]) - pd.to_datetime(d["start"])).dt.days
     d["right"] = days.between(80, 100)
-    quarter = first(d[d["right"] | ~d["file"].isin(d.loc[d["right"], "file"])])
+    unsaid = ~d["file"].isin(d.loc[d["right"], "file"])
+    quarter = first(d[d["right"] | unsaid])
+    profit = d.assign(days=days)[unsaid & d["line"].isin(LINES["net"])].groupby("file")["days"].agg(["size", "first"])
 
     out = pd.DataFrame({ours: quarter[list(names)].bfill(axis=1).iloc[:, 0] for ours, names in LINES.items()})
     out["lent"], out["held"] = quarter[LENT], sum(quarter[n].fillna(0) * k for n, k in HELD.items()).where(quarter[list(HELD)].notna().any(axis=1))
@@ -59,6 +64,7 @@ def parts(lines: pd.DataFrame) -> pd.DataFrame:
         out[ours] = -flow[name] if ours == "paper" else flow[name].abs()
     one = lines.drop_duplicates("file").set_index("file")
     out = one[["symbol", "group"]].join(out)
+    out["days"] = profit.loc[(profit["size"] == 1) & (profit["first"] > 100), "first"].reindex(out.index)
     out["quarter_end"], out["filed"] = pd.to_datetime(one["quarter"]), pd.to_datetime(one["sent"], errors="coerce").dt.strftime("%Y-%m-%d %H:%M")
     out.loc[out[["sales", "net", "pbt"]].isna().any(axis=1), FIGURES] = np.nan
     out[FIGURES] = out[FIGURES].round(4) + 0.0
@@ -68,11 +74,15 @@ def parts(lines: pd.DataFrame) -> pd.DataFrame:
 def latest(rows: pd.DataFrame) -> pd.DataFrame:
     """One row per company and quarter: the group's before the company's own, of two the later one. A later one that tells the quarter nowhere, its dates
     being wrong (CG Power, March 2025, sent again with April to September 2024 on it), leaves the figures of the one before; its time stands, so that it is
-    not asked for again."""
+    not asked for again. So does one whose only column is longer than a quarter (`days`), where the one before had the quarter (J&K Bank, September 2026:
+    sent again two minutes later with April to September alone)."""
     d = rows.sort_values(["symbol", "quarter_end", "group", "filed"], na_position="first", kind="stable").reset_index(drop=True)
-    told = d[["sales", "net", "pbt"]].notna().any(axis=1)
-    source = d.index.to_series().where(told).groupby([d["symbol"], d["quarter_end"], d["group"]]).ffill().dropna().astype(int)
-    d.loc[source.index, FIGURES] = d.loc[source, FIGURES].to_numpy()
+    d["days"] = pd.to_numeric(d["days"], errors="coerce") if "days" in d else np.nan          # the file as it was before 2 January 2027 has no such column
+    told, whose = d[["sales", "net", "pbt"]].notna().any(axis=1), [d["symbol"], d["quarter_end"], d["group"]]
+    sure = told & d["days"].isna()
+    told &= sure | ~sure.groupby(whose).cummax()
+    source = d.index.to_series().where(told).groupby(whose).ffill().dropna().astype(int)
+    d.loc[source.index, [*FIGURES, "days"]] = d.loc[source, [*FIGURES, "days"]].to_numpy()
     return d.drop_duplicates(["symbol", "quarter_end"], keep="last").reset_index(drop=True)[COLUMNS]
 
 
