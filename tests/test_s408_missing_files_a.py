@@ -393,6 +393,24 @@ def test_a_list_without_its_record_or_its_members_is_not_read(monkeypatch, log):
     assert a_list(monkeypatch, {}, there, "2027-01-20", "1000").unread == "track_record_1000.json"
 
 
+def test_a_list_without_the_holidays_or_the_industries_is_not_read(monkeypatch, tmp_path, log):
+    """Without holidays.csv the engine held the list of 1 December on the evening of the 31st (34 of 40 names of the smaller list were others); without
+    nse_tv_classification.csv the Dashboard, Actions, Portfolio and the Watchlist stopped."""
+    from src.core import config
+    from src.loaders import nse_calendar
+    there, of_it = {"baseline": {}}, {"2026-10": {}}
+    with monkeypatch.context() as m:
+        m.setattr(nse_calendar, "_lists", lambda: ({}, set(), set()))
+        assert a_list(m, of_it, there).unread == "holidays.csv" and len(log) == 1
+    f = tmp_path / "nse_tv_classification.csv"
+    monkeypatch.setattr(config, "TV_CLASSIFICATION_FILE", str(f))
+    assert a_list(monkeypatch, of_it, there).unread == f.name                                  # missing
+    f.write_text("Symbol,TV_Sector,TV_Industry\n")
+    assert a_list(monkeypatch, of_it, there).unread == f.name                                  # empty
+    f.write_text("Symbol,TV_Sector,TV_Industry\nAAA,Finance,Regional Banks\n")
+    assert a_list(monkeypatch, of_it, there).unread is None
+
+
 def test_no_page_shows_the_shares_of_a_list_that_is_not_read(monkeypatch):
     class Unread:
         system, unread, ranking, rules = "750", "track_record.json", pd.DataFrame({"Symbol": ["AAA"]}), NS(buffer_n=90, high_pct=.8, exit_ema=50)
