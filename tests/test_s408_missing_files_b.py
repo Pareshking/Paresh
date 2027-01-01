@@ -463,17 +463,18 @@ def test_the_guide_counts_no_young_share_without_the_exchanges_long_file(monkeyp
     assert guide.young(held, days[-1]) is None
 
 
-@pytest.mark.parametrize("held", [True, False])
-def test_the_guide_counts_no_sale_on_other_prices(held):
-    """The trades are worked out on the exchange's own closes; without them 27 of 64 had risen, not 24."""
+@pytest.mark.parametrize("sure", [True, False])
+def test_the_guide_counts_no_sale_of_other_trades(sure):
+    """The trades are worked out on the exchange's own closes, the lists of members and the kept months. Without the closes 27 of 64 had risen, not 24; without the
+    lists 29 of 67; without the kept months "live, 37 of 88"."""
     from types import SimpleNamespace as NS
 
     from src.newlook.figures import guide
     closed = pd.DataFrame({"Status": "Closed", "Entry Date": ["01 Jul 2026", "01 Oct 2026"], "Exit Date": ["31 Jul 2026", "30 Nov 2026"], "Return %": [5.0, -2.0]})
-    book = pd.DataFrame({"Action": "BUY", "Period Start": ["2026-07-01", "2026-10-01"]})
+    book = pd.DataFrame({"Action": "BUY", "Period Start": ["2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01"]})
     y = NS(ledger={"months": {"2026-07": {"origin": "recounted"}}}, record={"closed_trades": closed, "tradebook": book}, series=NS(table=pd.DataFrame({"Return since Entry %": [1.0, -1.0]})))
-    s = guide.sold(y, held)
-    assert [s[k] for k in ("w", "live", "mixed")] == ([[1, 1], [0, 1], [0, 0]] if held else [None] * 3) and s["up"] == 1 and s["within_a_year"]
+    s = guide.sold(y, sure)
+    assert [s[k] for k in ("w", "live", "mixed")] == ([[1, 1], [0, 1], [0, 0]] if sure else [None] * 3) and bool(s["check"]) == sure and s["up"] == 1 and s["within_a_year"]
 
 
 def test_data_asks_the_exchanges_file_which_steps_were_real():
@@ -502,3 +503,20 @@ def test_the_script_of_sectors_stands_without_the_falls_of_its_indices():
     from tests.test_s388_second_reader import cut, said
     first = cut("sectors", "OLDEST=", ",nextDay=")
     assert said(f"const {first},out=OLDEST===undefined?'':OLDEST", [{"HELD": {"falls": {}}}, {"HELD": {"falls": {"Nifty 500": {"start": "2012-02-01"}}}}]) == ["", "2012-02-01"]
+
+
+def test_the_guide_tells_no_live_record_without_the_kept_months(monkeypatch, caplog):
+    """It counted "live since 1 December" and 2.6% lost, for 30 September and 2.7% gained."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import guide
+    monkeypatch.setattr(guide.bf, "line", lambda *_: [["2026-09-30", 100, 100, 100]])
+    assert guide.live_line(NS(ledger={"months": {"2026-09": {"origin": "recounted"}, "2026-10": {"origin": "recorded"}}}), None) and not caplog.text
+    assert guide.live_line(NS(ledger={}), None) == [] and "kept months" in caplog.text
+
+
+def test_the_guide_counts_the_listed_shares_only_with_the_exchanges_list():
+    """Without it the 1,467 ranked ones were "every share"."""
+    from src.newlook.figures import guide
+    ranked = {"a": {"X"}, "b": {"X", "Y"}, "c": {"Z"}}
+    assert guide.every_listed([["V", "Vee"]], ranked) == 4 and guide.every_listed([], ranked) is None and guide.every_listed([["V", "Vee"]], {"a": {"X"}}) is None
