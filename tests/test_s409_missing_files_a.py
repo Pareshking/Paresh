@@ -21,9 +21,14 @@ DAYS = pd.bdate_range("2026-10-01", DAY)
 
 @pytest.fixture
 def log(monkeypatch) -> list[str]:
-    """The lines of the log: every part that goes without its file says so once."""
+    """The lines of the log: every part that goes without its file says so once. Not the one of NSE's closes, which a machine without
+    R2 and the release writes of its own copy; no test here takes that file away."""
     told: list[str] = []
-    monkeypatch.setattr(price_to_profit.logger, "warning", lambda text, *a, **k: told.append(text % a if a else text))
+
+    def line(text: str, *a, **k) -> None:
+        if not text.startswith("NSE closes"):
+            told.append(text % a if a else text)
+    monkeypatch.setattr(price_to_profit.logger, "warning", line)
     return told
 
 
