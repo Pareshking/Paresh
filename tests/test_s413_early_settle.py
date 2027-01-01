@@ -447,7 +447,7 @@ def test_the_store_says_when_its_session_settled_until_the_next_write(tmp_path):
     assert walk.settled_early(str(p)) is None and walk.settled_early(str(tmp_path / "none")) is None
 
 
-def test_the_catch_up_takes_the_proof_from_the_look_or_from_the_store(on, monkeypatch, tmp_path, capsys):
+def test_the_catch_up_takes_the_proof_from_the_look(on, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(mt, "ist_now", lambda: ist(20, 37))
     args = ["screener_catchup.py", "--store-published", ist(19, 38).isoformat(), "--daily-success", ist(19, 45).isoformat()]
 
