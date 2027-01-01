@@ -24,6 +24,9 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
                       (nightly=yes, #741), which publishes nothing while held.
      When NSE's holiday list does not cover the year, every weekday counts as a session (a holiday then
      reads as a session late) and from 15 Dec an issue asks for next year's list (5. below).
+     A writer marked `evening` (the results calendar) is started too when its last good run began before the session
+     settled, though its file has the day's date (S362, user, 29 Dec 2026: "in one go it update everything"): what
+     GitHub fetched in the morning is last evening's slot, and the dates told since would wait for the next one.
   3. The app pack (`app_pack.yml`, what the site serves from R2) is dispatched when a file it carries was
      committed after its last successful run started and nothing else was dispatched (each writer's run
      starts it when it finishes: a run this job dispatched does so as its last step, S300).
@@ -167,9 +170,11 @@ def covered_by_price_step(price_action: str) -> set[str]:
 
 
 def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, covered: set[str],
-         retry: bool = False) -> list[Action]:
+         retry: bool = False, settled: datetime | None = None) -> list[Action]:
     """One action per writer with a file behind, upstream writers first (pure: no I/O). retry: a press of
-    Configuration's "Sync everything behind" (S249) starts again a job the night found "not published"."""
+    Configuration's "Sync everything behind" (S249) starts again a job the night found "not published".
+    settled: when the newest session's files were settled; an `evening` writer whose last good run began before it
+    is started once more (S362). Its late slot on GitHub stays, for what is told after that."""
     covered = set(covered)
     for w, state in runs.items():
         if state.busy:
@@ -207,6 +212,12 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
                       "behind after a green run, retried: its source keeps no history")
             actions.append(Action(w, "dispatch", reason, files))
             covered |= downstream(w)
+    for w, writer in ds.WRITERS.items():
+        ran = runs.get(w, RunState()).last_success
+        if (writer.evening and settled is not None and w not in behind and w not in covered
+                and (ran is None or ran < settled)):
+            actions.append(Action(w, "dispatch", "no run of it has succeeded since the session settled: what was told this "
+                                                 "evening is not in yet (S362)", ()))
     return actions
 
 
@@ -357,7 +368,7 @@ def main(argv: list[str] | None = None) -> int:
     if not a.repo:
         ap.error("give --repo or set GITHUB_REPOSITORY")
 
-    from screener_catchup import target_session
+    from screener_catchup import settled_at, target_session
     from src.core.market_time import ist_now
 
     now = ist_now()
@@ -367,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     writers = {f.dataset.writer for f in findings if f.behind} | set(ds.WRITERS)
     runs = {w: run_state(a.repo, w) for w in sorted(writers)}
     actions = plan(findings, runs, held=long_file_held(a.repo), covered=covered_by_price_step(a.price_action),
-                   retry=a.retry == "true")
+                   retry=a.retry == "true", settled=settled_at(target) if target else None)
     dispatched = any(x.verb == "dispatch" for x in actions) or a.price_action in ("screener", "daily")
     pack = pack_action(last_pack_commit(root), run_state(a.repo, APP_PACK), dispatched)
     if pack is not None:
