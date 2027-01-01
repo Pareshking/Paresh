@@ -634,3 +634,9 @@ def test_sectors_says_the_exchange_keeps_no_index_only_when_it_has_its_list():
     piece = cut("sectors", "const ixWords=", "const a=ix[5]") + "};const out=['sector','industry'].map(l=>ixWords({},null,0,l).includes('keeps no index'))"
     row = ["Bank", "2012-02-21", 1, 1, 1, 1, 1, 1, True, "Financial Services"]
     assert said(piece, [{"HELD": {"ix": {}}}, {"HELD": {"ix": {"nifty_bank": [*row, None]}}}, {"HELD": {"ix": {"nifty_bank": [*row, "Banks"]}}}]) == [[False, False], [True, False], [True, True]]
+
+
+def test_indices_counts_no_record_without_the_day_of_the_markets_top():
+    from tests.test_s388_second_reader import cut, said
+    of = cut("indices", "{if(!B0){put('records'", "const k=REC") + "}"
+    assert said(f"(()=>{of})();const out=T_.records||''", [{"B0": None}, {"B0": "2024-09-26"}], PUT) == ["Which indices have set a record since the market’s top is not here yet.", ""]
