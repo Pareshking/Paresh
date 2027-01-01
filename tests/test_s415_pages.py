@@ -314,9 +314,27 @@ def test_an_open_ended_step_is_written_with_its_percent_sign_in_place() -> None:
 
 # ── Data, weight 2 and 3 ──────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("factor, told", [(25 / 42, "25 became 42"), (.6, "3 became 5"), (20 / 21, "20 became 21"), (.05, "1 became 20"), (1 / 1.5, "1 became 1.5"), (10.0, "10 became 1"), (2 / 7, "1 became 3.5"), (.7431, "")])
+@pytest.mark.parametrize("factor, told", [(25 / 42, "25 became 42"), (.6, "3 became 5"), (20 / 21, "20 became 21"), (.05, "1 became 20"), (1 / 1.5, "1 became 1.5"), (10.0, "10 became 1"), (2 / 7, "1 became 3.5"), (.9731, "")])
 def test_free_shares_are_told_in_their_own_terms(factor, told):
     """S415, B67: Ujaas Energy gave 17 free shares for 25; Data said "3 became 5", which would have been a day of +4.2%, not +5.0%."""
     from src.newlook.lib import changes
     got = changes.words("bonus", factor)
     assert got == told
+
+
+def test_the_screener_does_not_compare_a_quarter_with_an_odd_tax():
+    """A056: Greaves Cotton paid a tax of 87 of 100 and a year before of 77: the stock page says "not compared", the Screener said 71.8% less."""
+    import pandas as pd
+
+    from src.newlook.figures import screener
+    now, was = pd.Timestamp("2026-09-30"), pd.Timestamp("2025-09-30")
+    rows = [(s, d, n, t, k) for s, k, a, b in (("ODD", "Sales", (-30., 87), (6., 24)), ("WAS", "Sales", (40., 25), (20., -11)), ("EVEN", "Sales", (40., 60), (20., 0)), ("BANK", "Revenue", (40., 87), (20., 77)),
+                                                ("LOSS", "Sales", (-9., -4), (20., 25)), ("WITHOUT", "Sales", (9., 70), (20., 25))) for d, (n, t) in ((now, a), (was, b))]
+    q = pd.DataFrame(rows, columns=["symbol", "quarter_end", "net_profit", "tax_pct", "sales_label"])
+    whole = {"profit": 50.0, "profit_why": None, "share": 40.0, "share_why": None, "bore": None, "np1": None, "np0": None, "exact": {"sales": 1.0, "profit": 50.0}}
+    money = {s: dict(whole) for s in ("ODD", "WAS", "EVEN", "BANK")} | {"LOSS": whole | {"profit": None, "profit_why": "loss now"}, "WITHOUT": whole | {"profit": None, "profit_why": "loss now", "np1": 9, "np0": 20}}
+    screener.not_compared(money, q, now)
+    assert {s: m["profit_why"] for s, m in money.items()} == {"ODD": "not compared", "WAS": "not compared", "EVEN": None, "BANK": None, "LOSS": "loss now", "WITHOUT": "not compared"}
+    assert money["ODD"] == whole | {"profit": None, "profit_why": "not compared", "share": None, "share_why": "not compared", "np1": -30, "np0": 6, "exact": {"sales": 1.0, "profit": None}}
+    assert money["EVEN"] == whole
+    screener.not_compared(money, q, None)

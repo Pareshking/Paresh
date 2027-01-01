@@ -46,6 +46,9 @@ OPEN = ("s", "n", "sec", "size", "c1", "c3", "c6", "c12", "ahead1", "ahead6", "a
         "stuck", "mix", "dd", "d50", "d200", "room", "full", "lender", "ind", "yn", "then", "pday", "bore", "np1", "np0", "past")
 
 
+ODD_TAX = "not compared"
+
+
 def _version() -> str:
     return version.of("screener", FILES)
 
@@ -209,6 +212,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     short = {s: names.sector(sector.get(s)) for s in of}
     inputs = price_to_profit.site_inputs(day, last_close(px, day), px)
     money = shares.earned([s for s in of], q, end, inputs, {s for s in of if short[s] == "Finance"})
+    not_compared(money, q, end)
     held = fetch_levels_map()
     levels = {s: [v for c in ("NSE_Industry", "NSE_Basic_Industry") if (v := held.get(c, {}).get(s))] for s in of}
     fine = sorted({v for vs in levels.values() for v in vs})
@@ -263,6 +267,26 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+
+
+def not_compared(money: dict[str, dict], q: pd.DataFrame, end: pd.Timestamp | None) -> None:
+    """Takes out of `money` (shares.earned) the growth of a profit whose quarter, or the one a year before, bore a tax under 0 or over 60 of 100: the
+    one profit rule counts the usual 25 for it, so what is left is no profit to compare. The stock page says "not compared" of the same quarters.
+    A loss as filed stays one. Beside it stand the two profits as filed."""
+    if end is None:
+        return
+    two = q[q["quarter_end"].isin([end, profits.year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
+    rate = two["tax_pct"] / 100
+    if "f_net" in two:
+        rate = profits.filing_lines(two)["rate"].fillna(rate)
+    odd = two[rate.notna() & ~rate.between(*profits.SOUND)]
+    for s in odd["symbol"].unique():
+        m = money.get(s)
+        if m is None or not (m["profit_why"] is None or (m["np1"] is not None and m["profit_why"] in ("loss now", "loss a year ago"))):
+            continue
+        filed = two[two["symbol"] == s].drop_duplicates("quarter_end", keep="last").set_index("quarter_end")["net_profit"]
+        m |= {"profit": None, "profit_why": ODD_TAX, "share": None, "share_why": ODD_TAX, "bore": None, "np1": shown(filed.get(end)), "np0": shown(filed.get(profits.year_before(end))),
+              "exact": m["exact"] | {"profit": None}}
 
 
 def quarters_of(row: dict[str, dict]) -> list[list]:
