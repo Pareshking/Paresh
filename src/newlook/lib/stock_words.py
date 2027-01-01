@@ -766,7 +766,7 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
     alone = (o.get("part") or 0) >= ALONE * (o.get("all") or 100)
     if kind == "government":
         through = f", through {escape(o['through'], quote=False)}," if o.get("through") else ""
-        return "The Government" + (f" of {name}" if name else "") + through + ("" if alone else " and others with it"), alone, "Government"
+        return "The Government" + (f" of {name}" if name else "") + through + ("" if alone else " and others with it"), alone, "Government" if alone else cap(OWNERS)
     if f.state:
         return "The Government", True, "Government"
     if part < SMALL:
@@ -774,7 +774,7 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
     if kind in COMPANIES and name:
         what, label = COMPANIES[kind]
         who = f"{what} {name}" if kind == "fund" else f"{what}, {name},"
-        return who + ("" if alone else " and others with it"), alone, label if alone or kind == "parent" else cap(OWNERS)
+        return who + ("" if alone else " and others with it"), alone, label if alone else cap(OWNERS)
     if kind == "together" and name:
         each = [escape(n, quote=False) for n in o["name"].split("; ")]          # before the "&amp;", which has the same mark
         who = f"{cap(each[0])} and {each[1]}" if len(each) == 2 else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
@@ -782,7 +782,7 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
     if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
         return f"The {OWNERS}", False, cap(OWNERS)
     who, one, others, label = known
-    return who + ("" if alone else others), one and alone, label if alone or label != "Main owner" else cap(OWNERS)
+    return who + ("" if alone else others), one and alone, label if alone else cap(OWNERS)
 
 
 def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - with founders and without, with the number of shares and without
