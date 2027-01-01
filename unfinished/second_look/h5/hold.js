@@ -1,0 +1,4 @@
+const L=require('./lib.js');(async()=>{for(const W of [1440,390]){const o=await L.open('/backtest',W);const {g,f}=o;
+for(const l of ['March 2000','October 2008','March 2020','off','March 2020','March 2000','off','Let go']){const r=await f.evaluate(l=>{const e=[...document.querySelectorAll('#line button')].find(b=>b.innerText.replace(/\s+/g," ").trim().startsWith(l));if(!e)return 'no button';e.click();return 'ok '+e.getAttribute('aria-pressed')},l);await g.waitForTimeout(900);
+console.log(W,l,r,await f.evaluate(()=>[...document.querySelectorAll('#line *')].filter(e=>!e.children.length&&/Week to|Let go|From July 1999 to/.test(e.textContent)&&e.getBoundingClientRect().height>0).map(e=>e.textContent.trim().slice(0,120)).join(' | ')+' # pressed: '+[...document.querySelectorAll('#line button[aria-pressed=true]')].map(b=>b.innerText).join()))}
+await o.b.close()}})();

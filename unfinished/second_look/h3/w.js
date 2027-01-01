@@ -1,0 +1,10 @@
+await frame.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await page.waitForTimeout(500);
+const click=async t=>{const h=await frame.evaluateHandle(t=>[...document.querySelectorAll('button,label')].find(b=>b.innerText.trim()===t),t);await h.asElement().click();await page.waitForTimeout(500)};
+const sec=()=>frame.evaluate(()=>{const d=[...document.querySelectorAll('details')].find(d=>/months counted otherwise/.test(d.innerText));const t=d.innerText.replace(/\n+/g,' / ');return t.slice(0,1500)});
+const head=()=>frame.evaluate(()=>document.querySelector('h1').innerText.replace(/\s+/g,' ')+' | '+document.querySelector('thead').innerText.replace(/\s+/g,' ').slice(0,200)+' | '+document.querySelector('#chosen').innerText.replace(/\s+/g,' ')+' | '+location.search+' | '+[...document.querySelectorAll('tr.r')].slice(0,20).map(r=>r.dataset.s).join());
+await click('All equal');log('EQ',await sec());await click('Use this order here');log(await head());
+await frame.click('#fa-place');await page.waitForTimeout(200);log(await frame.evaluate(()=>document.querySelector('.fb').innerText.replace(/\n+/g,' / ')));
+const r=await frame.$('tr.r[data-s="DIVISLAB"] td.k-close');await r.click();await page.waitForTimeout(600);log(await frame.evaluate(()=>document.querySelector('tr.r[data-s="DIVISLAB"]').nextElementSibling.innerText.replace(/\n+/g,' / ').slice(0,900)));
+await page.reload();await page.waitForTimeout(4500);log('reload',await head().catch(e=>String(e).slice(0,200)));
+await frame.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await page.waitForTimeout(500);
+await click('Only 12 months');log('12m',(await sec()).slice(0,900));await click('Back to the site’s own');log(await head());

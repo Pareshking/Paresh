@@ -1,0 +1,5 @@
+const P='/tmp/claude-0/s/023438141657/scratchpad/audit2/h3/';
+const st=()=>frame.evaluate(()=>{const b=document.querySelector('header.bar');const t=[...b.querySelectorAll('*')].filter(e=>e.children.length===0&&e.innerText?.trim()&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<60).slice(0,6);return JSON.stringify({y:scrollY,cls:b.className,bg:getComputedStyle(b).backgroundColor,t:t.map(e=>[e.innerText.slice(0,14),getComputedStyle(e).color]),svg:[...b.querySelectorAll('svg')].slice(0,1).map(e=>getComputedStyle(e).color)})});
+await page.waitForTimeout(1500);log('top',await st());await page.screenshot({path:P+'bar0.png'});
+for(const y of [1000,1100,1000,900,800]){await frame.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(500)}log('up in dark',await st());await page.screenshot({path:P+'bar1.png'});
+await frame.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(800);log('back at top',await st());await page.screenshot({path:P+'bar2.png'});

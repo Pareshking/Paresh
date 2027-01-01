@@ -1,0 +1,1 @@
+const L=require('./lib2.js');(async()=>{const {b,g,f}=await L.open('/sectors',1440,true);await f.locator('label').filter({hasText:/^\s*Largest\s*$/}).first().click();await g.waitForTimeout(700);await f.locator('#listbox').screenshot({path:__dirname+'/m_list_1440.png'});await b.close()})()

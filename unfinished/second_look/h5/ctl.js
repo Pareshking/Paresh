@@ -1,0 +1,2 @@
+const r=await frame.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,summary,[role=slider],[role=tab],[role=button],[tabindex]')].map(e=>{const b=e.getBoundingClientRect();return [e.tagName,e.type||'',e.id||'',(e.className+'').slice(0,30),(e.getAttribute('aria-label')||e.innerText||e.value||'').replace(/\s+/g,' ').slice(0,60),e.getAttribute('href')||'',e.min||'',e.max||'',e.step||'',Math.round(b.width)+'x'+Math.round(b.height)].join('|')}));
+log(r.length);log(r.join('\n'));

@@ -1,0 +1,4 @@
+const L=require('./lib.js');(async()=>{const o=await L.open('/backtest',1440);const {g,f}=o;
+for(const [m,y] of [['January',2000],['February',1999],['May',1999],['June',1999],['December',2026],['November',2026],['August',2008],['March',2020],['December',2024]]){await f.evaluate(([m,y])=>{const a=document.querySelector('#sm'),b=document.querySelector('#sy');for(const [e,t] of [[b,y],[a,m]]){e.value=[...e.options].find(o=>o.text==t).value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}},[m,y]);await g.waitForTimeout(350);
+console.log(m,y,await f.evaluate(()=>{const sec=document.querySelector('#sm').closest('section').innerText.replace(/\s+/g,' ');const i=sec.indexOf('2024 2025 2026');return sec.slice(i+15,i+420)}))}
+await o.b.close()})();

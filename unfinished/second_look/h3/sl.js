@@ -1,0 +1,6 @@
+const B=page.url().split('/screener')[0];
+for(const a of ['/guide','/data']){await page.goto(B+a,{waitUntil:'domcontentloaded'});await page.waitForTimeout(3300);let f=null;for(const x of page.frames()){try{if(await x.evaluate(()=>document.querySelectorAll('input[type=range]').length>0))f=x}catch{}}
+ await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+ const n=await f.evaluate(()=>document.querySelectorAll('input[type=range]').length);
+ for(let i=0;i<n;i++){const rd=()=>f.evaluate(i=>{const e=document.querySelectorAll('input[type=range]')[i];const p=e.closest('section,figure,div.fig,.fig')||e.parentElement;return [e.value,e.min,e.max,e.getAttribute('aria-valuetext')||'',p.innerText.replace(/\s+/g,' ').slice(0,170)]},i);
+  log(a,i,JSON.stringify(await rd()));const h=(await f.$$('input[type=range]'))[i];try{await h.focus();await h.press('End');await page.waitForTimeout(250);log('  End ',JSON.stringify(await rd()).slice(0,330));await h.press('Home');await page.waitForTimeout(250);log('  Home',JSON.stringify(await rd()).slice(0,330));for(let k=0;k<5;k++)await h.press('ArrowRight');await page.waitForTimeout(250);log('  +5  ',JSON.stringify(await rd()).slice(0,330))}catch(e){log('  err',String(e).slice(0,120))}}}

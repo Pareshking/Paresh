@@ -1,0 +1,1 @@
+const d=await frame.evaluate(()=>{const s=[...document.querySelectorAll('summary')].find(e=>/All 165 changes in one picture/.test(e.innerText));s.parentElement.open=true;const svg=s.parentElement.querySelector('svg');return [svg?svg.querySelectorAll('circle').length:0,s.parentElement.innerText.slice(0,900)]});log(d[0]);log(d[1]);

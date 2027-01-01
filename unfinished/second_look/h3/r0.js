@@ -1,0 +1,3 @@
+const B=page.url().split('/screener')[0];
+for(const s of ['INDPRUD','VIDHIING','BENARAS','ARYAMAN','AQYLON','AGIIL']){const l=s==='AGIIL'?'nifty1000':'small';await page.goto(B+'/screener?list='+l+'&open='+s,{waitUntil:'domcontentloaded'});await page.waitForTimeout(3300);
+ for(const x of page.frames()){try{const t=await x.evaluate(()=>{const o=document.querySelector('tr.r[aria-expanded=true],tr.open,tr.on');const a=document.body.innerText;return a});const i=t.indexOf('Traded a day\n₹');const j=t.search(/Stuck since|lowest allowed price/);if(t.length>1000)log(s,i>0?t.slice(i,i+120).replace(/\n/g,' | '):'-','##',j>0?t.slice(Math.max(0,j-60),j+160).replace(/\n/g,' | '):'-')}catch{}}}

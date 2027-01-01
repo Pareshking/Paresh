@@ -1,0 +1,3 @@
+const L=require('./lib.js');(async()=>{const {b,g,f}=await L.open('/sectors',390,false);
+await f.locator('details.it > summary').first().tap();await g.waitForTimeout(1500);
+console.log(JSON.stringify(await f.evaluate(()=>{const d=document.querySelector('details.it');const w=[...d.querySelectorAll('*')].filter(s=>s.scrollWidth>s.clientWidth+20&&s.clientWidth>200);return [d.open,w.map(s=>{const o=getComputedStyle(s).overflowX;const c=[...s.querySelectorAll('*')].find(e=>/^Sun Pharma/.test(e.innerText||''));const x=c?.getBoundingClientRect().x;s.scrollLeft=500;return [s.tagName+'.'+s.className,o,s.scrollWidth,s.clientWidth,c?.innerText.slice(0,20),Math.round(c?.getBoundingClientRect().x-x)]})]})));await b.close()})()

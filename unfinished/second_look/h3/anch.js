@@ -1,0 +1,3 @@
+const B=page.url().split('/screener')[0];
+for(const a of ['/actions#tonight','/actions?list=small#tonight','/screener#find','/data#split','/market#mine','/portfolio#four','/market#stuck','/portfolio#trades','/indices#quarters','/market#wait','/watchlist#mine','/data#half','/configuration','/guide#words']){await page.goto('about:blank');await page.goto(B+a,{waitUntil:'domcontentloaded'});await page.waitForTimeout(3600);
+ for(const x of page.frames()){try{const r=await x.evaluate(h=>{if(document.body.innerText.length<900)return null;const e=h&&document.getElementById(h);return [!!e,e?Math.round(e.getBoundingClientRect().top):null,scrollY,document.title,e?e.innerText.replace(/\s+/g,' ').slice(0,70):'']},a.split('#')[1]||'');if(r)log(a,JSON.stringify(r))}catch{}}}

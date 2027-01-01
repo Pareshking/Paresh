@@ -1,0 +1,3 @@
+const L=require('./lib.js');(async()=>{const {b,g,f}=await L.open('/sectors',1440);const click=async v=>{await f.evaluate(v=>{const i=[...document.querySelectorAll('input[type=radio]')].find(x=>x.value===v);(i.labels[0]||i).click()},v);await g.waitForTimeout(500)};
+const dump=async t=>{const o=await f.evaluate(()=>{const r=document.querySelector('input[value=strong]').closest('section');const a=r.innerText.replace(/\n\s*\n+/g,'\n').split('\n');return a.join(' / ')});const i=o.indexOf('List by');console.log('==',t,o.slice(i,i+5200))};
+await click('industry');await dump('ind strong');await click('fell');await dump('ind fell');await click('sector');await click('most');await dump('sec most');await click('one');await dump('sec one');await b.close()})()

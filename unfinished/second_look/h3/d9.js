@@ -1,0 +1,5 @@
+log(await frame.evaluate(()=>[...document.querySelectorAll('main input,main button')].map(x=>x.tagName+'#'+x.id+'|'+(x.placeholder||x.innerText||x.type).replace(/\n/g,' ').slice(0,40)).join(' ; ')));
+const id=await frame.evaluate(()=>[...document.querySelectorAll('main input')].find(x=>/Name or code/i.test(x.placeholder||'')||x.type==='search'||x.type==='text')?.id);log('input',id);
+for(const q of ['TATAMOTORS','VEDL','HINDWAREAP','FOOBAR','ELCIDIN','PTC','KAPSTON','JAGRAN','CAMLINFINE','HEG','KOTHARIPET','RATNAVEER','MILKYMIST']){
+ await frame.fill('#'+id,'');await frame.type('#'+id,q,{delay:15});await page.waitForTimeout(400);const sug=await frame.evaluate(id=>document.querySelector('#'+id).closest('div').parentElement.innerText.replace(/\n/g,' ').slice(0,160),id);await page.keyboard.press('Enter');await page.waitForTimeout(1100);
+ const t=await frame.evaluate(()=>{const m=document.querySelector('main').innerText.replace(/\n{2,}/g,'\n');const i=m.indexOf('Check one share');const j=m.indexOf('Nine of the last ten');return m.slice(i,j)});log('\n=== '+q,page.url().slice(21),'\n'+t.slice(0,1400));}

@@ -1,0 +1,6 @@
+await frame.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true)); await page.waitForTimeout(400);
+for(const id of ['get-months','get-trades','get-lists']){const r=await frame.evaluate(async id=>{const a=document.getElementById(id);const t=await (await fetch(a.href)).text();return [a.download,t.split('\n').length,t.slice(0,700),'...',t.slice(-500)].join('\n')},id);log('==',id,r)}
+// sort
+const col=async i=>frame.evaluate(i=>{const t=[...document.querySelectorAll('table')].find(x=>x.innerText.includes('Gain since 31 Dec'));return [...t.tBodies[0].rows].map(r=>r.cells[0].innerText.trim().slice(0,10)+':'+r.cells[i].innerText.trim()).join(' ')},i);
+const heads=await frame.evaluate(()=>{const t=[...document.querySelectorAll('table')].find(x=>x.innerText.includes('Gain since 31 Dec'));return [...t.tHead.rows[t.tHead.rows.length-1].cells].map(c=>c.innerText.trim())}); log(heads.join('|'));
+for(const i of [0,2,4,8,10,12,14,18,19]){await frame.evaluate(i=>{const t=[...document.querySelectorAll('table')].find(x=>x.innerText.includes('Gain since 31 Dec'));t.tHead.rows[t.tHead.rows.length-1].cells[i].querySelector('button').click()},i);await page.waitForTimeout(150);log(i,heads[i],await col(i))}

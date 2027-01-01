@@ -1,0 +1,2 @@
+log(await page.evaluate(()=>{const o=window.__newlook;const d=(x,n)=>{if(x===null||typeof x!=='object')return typeof x+':'+String(x).slice(0,80);if(n>2)return Array.isArray(x)?'[..'+x.length+']':'{..}';if(Array.isArray(x))return '['+x.length+': '+x.slice(0,2).map(y=>d(y,n+1)).join(',')+']';return '{'+Object.keys(x).slice(0,60).map(k=>k+'='+d(x[k],n+1)).join('; ')+'}'};return d(o,0)}));
+page.on('response',r=>{if(r.status()>=400)log(r.status(),r.url())});await page.reload();await page.waitForTimeout(6000);

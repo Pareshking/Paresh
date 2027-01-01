@@ -1,0 +1,3 @@
+const L=require('./lib.js');(async()=>{const o=await L.open('/watchlist');const {g}=o;let f;
+for(const p of ['/watchlist','/stock?stock=DIVISLAB','/screener','/actions']){f=await o.go(p);console.log(p,JSON.stringify(await f.evaluate(()=>[...document.querySelectorAll('button,input,select')].filter(e=>/watch|hold|held|star|my |mine|add|put/i.test([e.innerText,e.getAttribute('aria-label'),e.title,e.className,e.name,e.placeholder,(e.closest('label')||{}).innerText].join(' '))).map(e=>[e.tagName,e.type,e.className,e.name,e.value.slice(0,20),(e.getAttribute('aria-label')||e.innerText||e.placeholder||'').slice(0,50)]).slice(0,14))))}
+await o.b.close()})();

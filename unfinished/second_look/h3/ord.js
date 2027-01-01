@@ -1,0 +1,3 @@
+await (await frame.$('h1 [data-g=order]')).click();await page.waitForTimeout(900);
+log(await frame.evaluate(()=>{const s=document.querySelector('.sheet')||document.querySelector('[class*=sheet]');const sc=[s,...s.querySelectorAll('*')].find(e=>e.scrollHeight>e.clientHeight+50&&/auto|scroll/.test(getComputedStyle(e).overflowY));return JSON.stringify({top:sc?.scrollTop,h:sc?.scrollHeight,heads:[...s.querySelectorAll('h2,h3,h4,.sh')].map(e=>e.innerText.slice(0,30)+'@'+Math.round(e.getBoundingClientRect().top))})}));
+await page.screenshot({path:'/tmp/claude-0/s/023438141657/scratchpad/audit2/h3/ord390.png'});

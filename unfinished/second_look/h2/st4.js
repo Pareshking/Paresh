@@ -1,0 +1,5 @@
+const L=require('./lib.js');(async()=>{const {b,g,f}=await L.open('/sectors',390,false);
+const s=f.locator('details.it > summary').first();await s.tap();await g.waitForTimeout(1200);
+const q=f.locator('details.it').first().locator('button,summary,a');for(let i=0;i<await q.count();i++)console.log(i,(await q.nth(i).innerText()).replace(/\s+/g,' ').slice(0,60),await q.nth(i).isVisible());
+for(let i=1;i<await q.count();i++){const t=await q.nth(i).innerText();if(/^All 67/i.test(t)){await q.nth(i).tap().catch(()=>0);await g.waitForTimeout(1200);break}}
+console.log(JSON.stringify(await f.evaluate(()=>[...document.querySelectorAll('details.it')[0].querySelectorAll('table')].map(t=>{let s=t;while(s&&s.scrollWidth<=s.clientWidth+4)s=s.parentElement;const c=t.querySelector('tbody tr:nth-child(3) > *');if(!c||!s)return [t.innerText.slice(0,40)];const x=c.getBoundingClientRect().x;s.scrollLeft=500;return [s.tagName+'.'+s.className,s.scrollWidth,s.clientWidth,c.innerText.slice(0,25).replace(/\n/g," "),Math.round(c.getBoundingClientRect().x-x)]}))));await b.close()})()

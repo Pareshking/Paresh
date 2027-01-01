@@ -1,0 +1,3 @@
+// open 'More on' cards on dashboard
+const names=['Sigma Advanced Systems','Shyam Metalics and Energy','Anand Rathi Wealth','Glenmark Pharmaceuticals'];
+for(const n of names){ const b=frame.locator('button[aria-label="More on '+n+'"]').first(); log(n,await b.count()); try{await b.click({timeout:3000,force:true});}catch(e){await frame.evaluate(n=>document.querySelector('button[aria-label="More on '+n+'"]').click(),n)} await page.waitForTimeout(400); log(await frame.evaluate(n=>{const b=document.querySelector('button[aria-label="More on '+n+'"]');const r=b.closest('li,tr,[role=row],article,div.row')||b.parentElement;return b.getAttribute('aria-expanded')+' | '+r.innerText.replace(/\n+/g,' ~ ').slice(0,900)},n)); }

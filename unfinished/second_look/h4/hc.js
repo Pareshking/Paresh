@@ -1,0 +1,2 @@
+const d=await page.evaluate(()=>{const n=window.__newlook;const walk=(o,p,dep,out)=>{if(dep>3||!o||typeof o!=='object')return out;for(const k of Object.keys(o).slice(0,40)){const v=o[k];out.push(p+'.'+k+':'+(Array.isArray(v)?'['+v.length+']':typeof v)+' '+(v&&typeof v!=='object'?String(v).slice(0,50):''));if(v&&typeof v==='object'&&!Array.isArray(v)&&dep<2)walk(v,p+'.'+k,dep+1,out)}return out};return n?walk(n.S?.at?.data||n,'',0,[]).slice(0,90):Object.keys(window).filter(k=>/new|data|D$/i.test(k))});
+log(d.join('\n'));

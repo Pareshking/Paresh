@@ -1,0 +1,5 @@
+const L=require('./lib.js');(async()=>{const o=await L.open('/backtest',390);const {g,f}=o;const bad=[];g.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+await f.evaluate(()=>{const e=document.querySelector('#find2');e.value='zzz';e.dispatchEvent(new Event('input',{bubbles:true}))});await g.waitForTimeout(600);console.log(await f.evaluate(()=>{const e=document.querySelector('#find2').closest('details');return e.innerText.replace(/\s+/g,' ').slice(0,700)}));
+// start picture follows pickers? 
+console.log(await f.evaluate(()=>{const a=document.querySelector('#sm'),b=document.querySelector('#sy');b.value='2008';b.dispatchEvent(new Event('change',{bubbles:true}));a.value='8';a.dispatchEvent(new Event('change',{bubbles:true}));const t=a.closest('section').innerText.replace(/\s+/g,' ');const i=t.indexOf('would have been below');return t.slice(i,i+260)}));
+await o.go('/');console.log(bad);await o.b.close()})();

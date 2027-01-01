@@ -1,0 +1,9 @@
+const L=require('./lib.js');(async()=>{const o=await L.open('/backtest?tests=W1siVGVuIHNoYXJlcyIsIjF-c2hhcmVzXzEwIl0sWyJQbGFjZSAxODAiLCIxfnBsYWNlXzE4MCJdXQ',1440);const {g,f}=o;
+const bar=()=>f.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' ').slice(-130));
+const ap=()=>f.evaluate(()=>{const b=[...document.querySelectorAll('#sheet button')].filter(b=>/^(Apply|Run)/.test(b.innerText.trim()));return b.map(b=>b.innerText.trim()+':'+b.disabled).join()});
+for(const i of [0,1]){await f.evaluate(()=>document.querySelector('#sheet input[value=my]').click());await g.waitForTimeout(400);await f.evaluate(i=>document.querySelector('#o-my').querySelectorAll('button')[i*4].click(),i);await g.waitForTimeout(1500);console.log('open',i,await ap(),'|',await bar(),'|',(await f.evaluate(()=>(document.querySelector('#o-res')?.innerText||'').replace(/\s+/g,' ').slice(0,200))),await g.evaluate(()=>location.search));
+await g.waitForTimeout(12000);console.log('   after 12 s',await ap(),(await f.evaluate(()=>(document.querySelector('#o-res')?.innerText||'').replace(/\s+/g,' ').slice(0,160))));
+await f.evaluate(()=>{const b=[...document.querySelectorAll('#sheet button')].find(b=>/^Apply/.test(b.innerText.trim()));b&&!b.disabled&&b.click()});await g.waitForTimeout(12000);console.log('   after apply',(await f.evaluate(()=>(document.querySelector('#o-res')?.innerText||'').replace(/\s+/g,' ').slice(0,160))))}
+await f.evaluate(()=>document.querySelector('#sheet input[value=my]').click());await g.waitForTimeout(400);
+for(const i of [0,1]){await f.locator('#o-my input[type=checkbox]').nth(i).check({force:true});await g.waitForTimeout(700)}
+console.log('SIDE',(await f.evaluate(()=>document.querySelector('#o-my').innerText.replace(/\s+/g,' '))).slice(-480));await o.b.close()})();

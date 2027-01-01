@@ -1,0 +1,4 @@
+const L=require('./lib.js');(async()=>{for(const W of [1440,390]){const o=await L.open('/sectors',W);const {g,f}=o;const s=()=>f.evaluate(()=>[...document.querySelectorAll('input[type=radio]:checked')].map(i=>(i.closest('label')||{}).innerText?.trim()).join(','));
+for(const k of ['#i-pharmaceuticals-biotechnology','#i-oil','#i-retailing']){await f.evaluate(()=>{const r=document.querySelector('input[name=lv][value=sector]');r.click()});await g.waitForTimeout(700);await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await g.waitForTimeout(500);
+await f.evaluate(k=>document.querySelector(`a[href="${k}"]`).click(),k);await g.waitForTimeout(1500);console.log(W,k,await s(),await g.evaluate(()=>location.hash),await f.evaluate(k=>{const e=document.getElementById(k.slice(1));return e?[Math.round(e.getBoundingClientRect().top),e.open,e.innerText.replace(/\s+/g,' ').slice(0,80)]:'no target'},k))}
+await o.b.close()}})();

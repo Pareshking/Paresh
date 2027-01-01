@@ -1,0 +1,1 @@
+const L=require('./lib.js');(async()=>{for(const w of [1440,390]){const {b,g,f}=await L.open('/sectors',w);await f.evaluate(()=>{const i=document.querySelector('input[value=one]');(i.labels[0]||i).click();i.scrollIntoView({block:'start'});scrollBy(0,-60)});await g.waitForTimeout(900);await g.screenshot({path:__dirname+`/largest_${w}.png`});await b.close()}})()

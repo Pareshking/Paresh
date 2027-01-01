@@ -1,0 +1,17 @@
+const B='http://127.0.0.1:8623';
+const M=()=>page.evaluate(()=>document.querySelector('main').innerText.replace(/\n{2,}/g,'\n'));
+const go=async u=>{await page.goto(B+u,{waitUntil:'domcontentloaded'});for(let i=0;i<50;i++){await page.waitForTimeout(250);if((await page.evaluate(()=>document.body.innerText.length))>1500)break}await page.waitForTimeout(1200)};
+await page.click('#paste');await page.fill('#pasted','ITC, DIVISLAB, SHYAMMETL, CUPID, HDFCBANK, RATNAVEER, PTC, HEG, SCPL, MONARCH');await page.click('#addall');await page.waitForTimeout(1500);
+log((await M()).slice(0,1800));
+const hold=await page.$$('label:has-text("I hold it") input, input[type=checkbox]');log('boxes',hold.length);
+const labs=await page.$$('label:has-text("I hold it")');for(const i of [1,2,6])if(labs[i])await labs[i].click();await page.waitForTimeout(300);
+await page.click('button[data-keep]');await page.waitForTimeout(800);let t=await M();log('KEPT',t.slice(t.indexOf('shares\nI hold it')-40,t.indexOf('Your list works')));
+const due=t.indexOf('Your list works');log('DUE',t.slice(due,due+2200));
+await go('/watchlist');t=await M();log('RELOAD',t.slice(t.indexOf('Watchlist\nY'),t.indexOf('Watchlist\nY')+900));
+log('LS',await page.evaluate(()=>JSON.stringify(localStorage).slice(0,900)));
+await go('/screener?mine=1');log('SCR',await page.evaluate(()=>document.querySelector('h1').innerText.replace(/\s+/g,' ')+' '+document.querySelector('th.cnt').innerText+[...document.querySelectorAll('tr.r')].map(r=>r.innerText.replace(/\s+/g,' ')).join('\n')));
+await go('/screener?list=small&mine=1');log('SCR small',await page.evaluate(()=>document.querySelector('h1').innerText.replace(/\s+/g,' ')+' '+[...document.querySelectorAll('tr.r')].map(r=>r.innerText.replace(/\s+/g,' ')).join('\n')));
+await go('/stock?stock=DIVISLAB');t=await page.evaluate(()=>document.body.innerText);log('STOCK',t.split('\n').filter(x=>/your list|watchlist|hold/i.test(x)).slice(0,10).join(' // '));
+await go('/actions');t=await page.evaluate(()=>document.body.innerText);log('ACT',t.split('\n').filter(x=>/you hold|your share|watchlist/i.test(x)).slice(0,14).join(' // '));
+await go('/');t=await page.evaluate(()=>document.body.innerText);log('DASH',t.split('\n').filter(x=>/you hold|your |watchlist/i.test(x)).slice(0,14).join(' // '));
+await go('/watchlist');for(let i=0;i<12;i++){const b=await page.$('button:has-text("Take off")');if(!b)break;await b.click();await page.waitForTimeout(250)}t=await M();log('OFF',t.slice(t.indexOf('Watchlist\n'),t.indexOf('Watchlist\n')+900));log('LS',await page.evaluate(()=>JSON.stringify(localStorage).slice(0,500)));await go('/watchlist');t=await M();log('OFF reload',t.slice(t.indexOf('Watchlist\n'),t.indexOf('Watchlist\n')+900));

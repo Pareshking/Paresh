@@ -1,0 +1,6 @@
+const L=require('./lib.js');(async()=>{const o=await L.open('/',390);const {g}=o;
+for(const p of ['/','/actions','/screener','/portfolio','/market','/indices','/sectors','/watchlist','/backtest','/data','/guide','/stock?stock=DIVISLAB']){const f=await o.go(p);await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await g.waitForTimeout(900);
+console.log(p,JSON.stringify(await f.evaluate(()=>{let n=0,min=99,mt='',h={},svgmin=99,right=0,scrollers=[];for(const e of document.querySelectorAll('body *')){const b=e.getBoundingClientRect();if(b.width<2||b.height<2)continue;n++;right=Math.max(right,b.right);if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){let fs=parseFloat(getComputedStyle(e).fontSize);if(e.ownerSVGElement){const m=e.getScreenCTM();fs*=Math.hypot(m.a,m.b);svgmin=Math.min(svgmin,fs)}h[fs.toFixed(1)]=(h[fs.toFixed(1)]||0)+1;if(fs<min){min=fs;mt=e.textContent.trim().slice(0,30)}}
+if(/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollWidth>e.clientWidth+2)scrollers.push((e.className+'').slice(0,20)+' '+e.scrollWidth+'>'+e.clientWidth)}
+return {n,min,mt,svgmin,right:Math.round(right),scrollers:scrollers.slice(0,6),nscr:scrollers.length,sizes:Object.keys(h).sort((a,b)=>a-b).slice(0,5),body:document.body.scrollWidth}})))}
+await o.b.close()})();

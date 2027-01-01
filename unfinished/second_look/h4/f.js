@@ -1,0 +1,1 @@
+for(const x of page.frames()){log(x.url().slice(0,120));try{log(await x.evaluate(()=>[Object.keys(window).slice(-25).join(','),[...document.scripts].map(s=>(s.src||'inline')+':'+s.text.length+':'+s.type).join(' | ')]))}catch(e){log(String(e))}}

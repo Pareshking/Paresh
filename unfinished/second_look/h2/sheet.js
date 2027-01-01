@@ -1,0 +1,3 @@
+// full page at width w, folds closed or opened, cut in columns
+const L=require('./lib.js'),{execSync}=require('child_process');const [,,p,w,dk,open]=process.argv;(async()=>{const {b,g,f}=await L.open('/'+p,+w,dk==='1');if(open==='1')for(let i=0;i<4;i++){await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await g.waitForTimeout(700)}
+const H=await f.evaluate(()=>Math.max(document.documentElement.scrollHeight,document.body.scrollHeight));console.log('H',H);await g.setViewportSize({width:+w,height:Math.min(H,16000)});await g.waitForTimeout(1500);await g.screenshot({path:__dirname+`/full_${p}_${w}${dk==='1'?'n':''}${open==='1'?'o':''}.png`});await b.close()})()

@@ -1,0 +1,2 @@
+log(await frame.evaluate(()=>{const n=window.__newlook;return typeof n+' '+JSON.stringify(Object.keys(n||{})).slice(0,800)}));
+log(await frame.evaluate(()=>{const o={};for(const e of document.querySelectorAll('button,select,input,a,summary,[role]')){const k=e.tagName+'|'+(e.id||'')+'|'+(e.className+'').slice(0,40)+'|'+Object.keys(e.dataset).map(d=>d+'='+e.dataset[d]).join(',').slice(0,70)+'|'+(e.getAttribute('href')||'').slice(0,50)+'|'+(e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,50);o[k]=1}return Object.keys(o).slice(0,330).join('\n')}));

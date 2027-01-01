@@ -1,0 +1,2 @@
+const u=()=>page.url();
+for (const t of ['Nifty 1000','Smaller','Total Market']){ await frame.evaluate(t=>{const r=[...document.querySelectorAll('input[type=radio]')].find(x=>(x.closest('label')||document.querySelector('label[for="'+x.id+'"]')||x.parentElement).innerText.includes(t));r.click()},t);await page.waitForTimeout(1500);log(t,u(),await frame.evaluate(()=>document.querySelector('h1')?.innerText+' | '+[...document.querySelectorAll('h1,h2')].map(x=>x.innerText).filter(Boolean).slice(0,3).join(' / ')));}

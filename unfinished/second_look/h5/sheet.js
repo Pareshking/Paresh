@@ -1,0 +1,9 @@
+const L=require('./lib.js');const W=+process.argv[2]||1440;(async()=>{const o=await L.open('/backtest',W);const {g}=o;let f=o.f;
+const vis=()=>f.evaluate(()=>{const s=document.querySelector('#sheet');if(!s)return 'no sheet';const b=s.getBoundingClientRect();const open=s.open||getComputedStyle(s).display!=='none'&&b.height>50;return open?'OPEN '+s.innerText.replace(/\s+/g,' ').slice(0,260):'closed'});
+const url=()=>g.evaluate(()=>location.pathname+location.search+location.hash);
+const btn=async(sel,re)=>f.evaluate(([sel,re])=>{const b=[...document.querySelectorAll(sel)].find(b=>new RegExp(re).test(b.innerText.replace(/\s+/g,' ').trim()));if(!b)return 'NONE';b.click();return b.innerText.replace(/\s+/g,' ').slice(0,40)},[sel,re]);
+for(const re of ['20 shares','1 to 12 months','place 90','every month','0.3%','Your own test','Twelve ready sets','My tests']){console.log('RULE',re,await btn('#rule button','^'+re));await g.waitForTimeout(900);const focus=await f.evaluate(()=>{const a=[...document.querySelectorAll('#sheet details[open]>summary')].map(e=>e.innerText.replace(/\s+/g,' ').slice(0,40));return a.slice(0,6)});console.log('   ',await vis(),'|| open folds:',focus.join(' ; '),'|',await url());console.log('   close',await btn('#sheet button','Close'));await g.waitForTimeout(600);console.log('   ',(await vis()).slice(0,40),await url())}
+// escape + back
+await btn('#rule button','^Your own test');await g.waitForTimeout(700);await g.keyboard.press('Escape');await g.waitForTimeout(500);console.log('ESC',(await vis()).slice(0,30));
+await btn('#rule button','^Your own test');await g.waitForTimeout(700);console.log('before back',await url());await g.goBack().catch(e=>console.log(String(e)));await g.waitForTimeout(1500);console.log('BACK',await url());f=await o.find();console.log(f?(await vis()).slice(0,40):'page gone');
+await o.b.close()})();

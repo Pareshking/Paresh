@@ -1,0 +1,67 @@
+diff --git a/src/newlook/lib/price_to_profit.py b/src/newlook/lib/price_to_profit.py
+index 4bedfeac..b48d6e86 100644
+--- a/src/newlook/lib/price_to_profit.py
++++ b/src/newlook/lib/price_to_profit.py
+@@ -362,7 +362,8 @@ class _One:
+ 
+     @staticmethod
+     def _business(z: list, everything: list) -> tuple[list[float], ...]:
+-        """Each quarter's profit without other income, its second way when that one is as near, and the usual-tax way."""
++        """Each quarter's profit without other income, its second way when that one is as near, and the usual-tax way. Of a quarter with an odd tax (`rule`,
++        from `table`) the profit is the one rule's (profits.odd_rows), and the count with the tax as it was is the second way."""
+         ways = {r.quarter_end: _two_ways(r) for r in everything}
+         taxed = [_tax(r) for r in everything]
+         rate = [v for b, v in taxed if b > 0]
+@@ -386,6 +387,10 @@ class _One:
+                     core, other = (b, a) if abs(b - usual) <= abs(a - usual) else (a, b)
+                     if abs(other - usual) >= 2 * abs(core - usual) and (y is None or abs(core - y) <= abs(other - y)):
+                         other = core
++            if (rule := getattr(r, "rule", None)) is not None and _good(rule):      # a tax under 0 or over 60 in 100: the one rule's count, as in the pictures of the stock page (Madhya Bharat, March 2026)
++                other = rule if core == other == b != a else a
++                rows.append((rule, rule, rule, a) if even else (rule, min(rule, other), max(rule, other), rule))
++                continue
+             rows.append((core, min(core, other), max(core, other), b if even and not always else core))
+         return tuple([float(v) for v in c] for c in zip(*rows))
+ 
+@@ -398,6 +403,9 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
+     want = list(dict.fromkeys(symbols))
+     by: dict[str, list] = {}
+     rows = x.quarters[x.quarters["symbol"].isin(want)]
++    if (odd := profits.odd_rows(rows)).any():
++        each = profits.counted(rows, odd)
++        rows = rows.assign(rule=each["core"].where(each["told"], each["ours"]).where(odd))
+     if "f_net" in rows:
+         rows = rows.join(profits.filing_lines(rows).add_prefix("w_")).assign(f_owners=owners_part(rows, x))
+     for r in rows.itertuples(index=False):
+diff --git a/src/newlook/lib/profits.py b/src/newlook/lib/profits.py
+index 070d35b0..a1ad8c9f 100644
+--- a/src/newlook/lib/profits.py
++++ b/src/newlook/lib/profits.py
+@@ -162,17 +162,22 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
+     return None
+ 
+ 
++def odd_rows(q: pd.DataFrame) -> pd.Series:
++    """Which rows of `q` (read) had a tax under 0 or over 60 of 100, finance left out: for those the one profit rule counts the usual 25."""
++    rate = q["tax_pct"] / 100
++    if "f_net" in q:
++        rate = filing_lines(q)["rate"].fillna(rate)
++    return ~q["sales_label"].astype(str).str.lower().str.startswith("revenue") & rate.notna() & ~rate.between(*SOUND)
++
++
+ def odd_tax(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
+     """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, finance left out: the one profit rule
+     counts the usual 25 for it, so what is left is a fair part of a year's profit but no profit to compare. Of such a company no page gives a per cent
+     (Stock, Screener, Dashboard: "not compared"); the middle of many keeps it."""
+     if end is None:
+         return q.iloc[:0]
+-    two = q[q["quarter_end"].isin([end, year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
+-    rate = two["tax_pct"] / 100
+-    if "f_net" in two:
+-        rate = filing_lines(two)["rate"].fillna(rate)
+-    return two[rate.notna() & ~rate.between(*SOUND)]
++    two = q[q["quarter_end"].isin([end, year_before(end)])]
++    return two[odd_rows(two)]
+ 
+ 
+ def growth(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
