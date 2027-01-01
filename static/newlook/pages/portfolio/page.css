@@ -147,7 +147,7 @@ th:first-child>.sort{justify-content:flex-start}
   .card dl.two{grid-column:2;grid-row:1;margin:0;gap:0 .8rem;align-items:start;flex-wrap:nowrap}
   .card .two dd{font-size:var(--f-h3)}.card.live .two dd{font-size:var(--f-fig)}.card .two dd,.card .two dt{text-align:end}
   .card .two dt{font-size:var(--f-min)}.card .mo,.card .how span{font-size:var(--f-small)}.card .mo{line-height:1.28;margin-block-start:.1rem}
-  .now{margin-block-start:.3rem;padding-block-start:.25rem;line-height:1.2;gap:0 .4rem}.now dt{font-size:var(--f-min)}.now dd{font-size:var(--f-plain)}.now dd b{margin-inline-end:.3rem}
+  .now{margin-block-start:.3rem;padding-block-start:.25rem;line-height:1.2;gap:0 .4rem;grid-template-columns:auto auto min-content}.now dt{font-size:var(--f-min)}.now dd{font-size:var(--f-plain)}.now dd b{margin-inline-end:.3rem}
   .line-now{font-size:var(--f-small)}
   #c-strip{margin-block-start:.6rem}.cards+.viz{margin-block-start:.6rem}
   .card .how b{font-size:var(--f-plain)}.card.before .two div+div dt{white-space:normal;inline-size:5.6rem}

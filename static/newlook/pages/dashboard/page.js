@@ -368,7 +368,7 @@ function trail(p,to){
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`;
 }
 function rows(k,L,travel){
-  const Q=L.rules,LIMIT={price:Q.price,average:Q.price,place:Q.place},TO={price:`to the ${Q.price}% line`,average:'to its lower average',place:`places to ${Q.place}th`},PD=L.place_days.map(d=>d?day(d):NA),bought='since '+day(L.month.bought);
+  const Q=L.rules,LIMIT={price:Q.price,average:Q.price,place:Q.place},TO={price:`to the ${Q.price}%\u00a0line`,average:'to its lower average',place:`places to ${Q.place}th`},PD=L.place_days.map(d=>d?day(d):NA),bought='since '+day(L.month.bought);
   const host=$('#rows'),was=travel&&!calm.matches?new Map($$('.row[data-s]',host).map(r=>[r.dataset.s,r.offsetTop])):null;host.replaceChildren();
   const hd=el('div','row hd');hd.setAttribute('role','row');
   [['Mine','c-tick'],['Share','c-name'],['Room before the nearest rule','c-room'],['','c-places'],[`Dashed: ${Q.place}th`,'c-trail'],['This month','c-move'],['Part of the list','c-w r'],['Traded a day','c-t r']].forEach(([t,c])=>{const d=el('div',c,t);d.setAttribute('role','columnheader');hd.append(d)});

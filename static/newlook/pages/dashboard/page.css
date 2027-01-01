@@ -124,7 +124,7 @@
 @media (max-width:22.4em){.res.two-digit{font-stretch:78%}.res.two-digit thead th{font-size:var(--f-min)}.res.two-digit th[scope=row]{max-inline-size:4.4rem}}
 
 /* ---------- the list: the 20 rows ---------- */
-.row{display:grid;grid-template-columns:2rem minmax(0,1.42fr) minmax(0,1.38fr) 8.6rem 5.25rem minmax(0,1.2fr) 3.6rem 4.6rem;column-gap:clamp(.8rem,1.5vw,1.6rem);align-items:center;padding-block:.35rem .25rem;border-block-start:1px solid var(--hair)}
+.row{display:grid;grid-template-columns:2rem minmax(0,1.42fr) minmax(0,1.54fr) 9.4rem 5.25rem minmax(0,1.04fr) 3.6rem 4.6rem;column-gap:clamp(.8rem,1.5vw,1.6rem);align-items:center;padding-block:.35rem .25rem;border-block-start:1px solid var(--hair)}
 .row.hd{border:0;font-size:var(--f-small);color:var(--ink2);padding-block:0 .35rem;align-items:end;line-height:1.2}
 @media (hover:hover){.row:not(.hd):hover{background:var(--soft)}}
 .row .nm{line-height:1.22;font-weight:var(--w-name)}
@@ -154,7 +154,7 @@
 .c-w small,.c-t small{display:none}.c-t small.on{display:block;font-size:var(--f-min);line-height:1.1;color:var(--ink2)}.c-t .thin{font-weight:var(--w-h1)}
 #all20{display:none}
 @media (min-width:64em) and (max-width:74.99em){
-  .row{grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1.5fr) 8.2rem minmax(0,1fr) 3.4rem 4.6rem}.row .c-trail{display:none}
+  .row{grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1.5fr) 9.3rem minmax(0,.94fr) 3.4rem 4.6rem}.row .c-trail{display:none}
 }
 @media (max-width:63.99em){
   .row{grid-template-columns:2rem minmax(0,1fr) auto;gap:.1rem var(--s2);padding-block:.6rem .5rem}
