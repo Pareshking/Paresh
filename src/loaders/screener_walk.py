@@ -11,7 +11,8 @@ A second record of the same kind (S413): when the store's newest session was set
 (NSE's file of the day, src/core/early_settle.py). Whoever reads the store later the same night, or the long file's nightly
 build, then knows that the session in it is settled and since when. A session settled at 22:30 has no record.
 
-Kept apart from screener_loader, which needs `requests`: the catch-up job installs pandas and pyarrow only.
+Kept apart from screener_loader, which needs `requests`: the looks before a fetch (scripts/fetch_done.py) install pandas and
+pyarrow only.
 """
 from __future__ import annotations
 
