@@ -34,6 +34,25 @@ AGREE = 0.005                       # the three-source vote's rule: moves within
 DUE, WAITING, OK, CHECK = "due", "waiting", "ok", "check"
 
 
+NSE_RECENT = LOG_PATH.parent / "reference" / "nse" / "corporate_actions_recent.json"
+
+
+def announced_list(path: Path = NSE_RECENT) -> pd.DataFrame:
+    """NSE's announced actions, DAYS_BACK to DAYS_AHEAD of this morning, in actions.parquet's columns.
+
+    Raises OSError or ValueError when it cannot be read: each caller says so in its own words."""
+    from src.loaders.nse_bundle import classify_purpose
+
+    rows = json.loads(Path(_pack(path)).read_text(encoding="utf-8"))
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        info = classify_purpose(str(r.get("subject", "")))
+        out.append({"symbol": str(r.get("symbol", "")).strip().upper(), "series": r.get("series"),
+                    "kind": info["kind"], "ex_date": pd.to_datetime(r.get("exDate"), format="%d-%b-%Y", errors="coerce"),
+                    "purpose": str(r.get("subject", "")), "price_factor": info["price_factor"]})
+    return pd.DataFrame(out, columns=["symbol", "series", "kind", "ex_date", "purpose", "price_factor"])
+
+
 def _step(s: pd.Series | None, ex: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp] | None:
     """(the last session before `ex`, the first on or after it) with a close of ours, or None without both."""
     if s is None:

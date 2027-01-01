@@ -33,3 +33,9 @@ def test_a_refusal_ends_the_run():
     with pytest.raises(SystemExit):
         bse_api.fetch(s, "reports", pause=(0, 0), code="500004")
     assert len(s.asked) == 1
+
+
+def test_every_change_of_name_is_one_call():
+    s = _Session(200, b'{"Table":[]}')
+    bse_api.fetch(s, "names", pause=(0, 0))
+    assert s.asked[0][0].endswith("GetNameChanges_ng/w")

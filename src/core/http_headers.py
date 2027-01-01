@@ -54,5 +54,11 @@ BSE: Final[dict[str, str]] = browser(BSE_REFERER)
 BSE_API: Final[dict[str, str]] = {**browser("https://www.bseindia.com/", "application/json, text/plain, */*"),
                                   "Origin": "https://www.bseindia.com", "Sec-Fetch-Site": "same-site",
                                   "User-Agent": BROWSER_UA.replace("Chrome/140", "Chrome/153")}
+# niftyindices.com's own data calls, as its history page makes them (27 Dec 2026; "cannot be reached" was a plain request).
+NIFTY_INDICES_API: Final[dict[str, str]] = {**browser("https://www.niftyindices.com/reports/historical-data",
+                                                      "application/json, text/javascript, */*; q=0.01"),
+                                            "Origin": "https://www.niftyindices.com", "Sec-Fetch-Site": "same-origin",
+                                            "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                                            "User-Agent": BROWSER_UA.replace("Chrome/140", "Chrome/153")}
 SCREENER: Final[dict[str, str]] = browser()
 GENERIC: Final[dict[str, str]] = browser()                         # NSDL, TradingView, Google Fonts

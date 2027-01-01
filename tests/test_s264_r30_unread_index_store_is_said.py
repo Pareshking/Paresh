@@ -30,6 +30,7 @@ def _page(monkeypatch, frames):
     from src.ui.views.dashboard_home_view import html_of
 
     monkeypatch.setattr("src.ui.indices_data.frames", frames)
+    monkeypatch.setattr("src.loaders.index_total_return.over", lambda *a: None)      # else the measured lead takes its line
     res, bench = _fake_run()
     idx = res["equity_curve"].index
     h = {"key": "nifty_500", "name": "Nifty 500", "close": pd.DataFrame({"A": np.ones(len(idx))}, index=idx),

@@ -169,14 +169,21 @@ def _market() -> pd.Series | None:
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def _nse_action_list_read() -> tuple[pd.DataFrame, pd.Timestamp | None]:
+    from src.engine.action_checks import announced_list
+    from src.loaders.nse_identity import auto_renames
     from src.loaders.nse_prices import DIR
-    a = sl.named_actions(pd.read_parquet(DIR / "actions.parquet"))
+    # The two-year file is refreshed once a month: on 24 Dec 2026 it ended on 11 Dec, and BOSCHLTD, ex a split and a
+    # 3:1 bonus the day before, read "No split, bonus, rights issue or demerger" (F94). NSE's announced list is this
+    # morning's. An action filed under a stock's old ticker (GUJGASLTD, now GUJENERGY) is named under today's.
+    a = sl.named_actions(pd.concat([pd.read_parquet(DIR / "actions.parquet"), announced_list()], ignore_index=True))
+    a = a.assign(symbol=a["symbol"].astype(str).replace({old: r["new_symbol"] for old, r in auto_renames().items()}))
     first = pd.to_datetime(a["ex_date"], errors="coerce").min() if "ex_date" in a else None
     return a, (None if first is None or pd.isna(first) else pd.Timestamp(first))
 
 
 def _nse_action_list() -> tuple[pd.DataFrame | None, pd.Timestamp | None]:
-    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet) and its first date, both over
+    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet, then the announced list,
+    data/reference/nse/corporate_actions_recent.json, for the days since) and its first date, both over
     the kinds the page names (dividends left out, S277). (None, None) when it cannot be read: logged, not cached, and
     the page says it could not be read (S309 F26: it ticked "No split, bonus, rights issue or demerger")."""
     try:
@@ -717,7 +724,7 @@ def render_stock_view(
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()
-    dc = sl.data_checks(row, as_of, None if actions_df is None else sl.nse_actions(actions_df, sym), actions_from)
+    dc = sl.data_checks(row, as_of, None if actions_df is None else sl.nse_actions(actions_df, sym, as_of), actions_from)
     from src.engine.earnings_review import company
     emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
           + data_html(dc) + [f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
