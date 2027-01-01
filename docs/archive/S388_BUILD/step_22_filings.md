@@ -21,8 +21,8 @@ Both halves of the filings are in: 9,474 results of 1,456 companies, January 202
   of S406 has to take the later ones in.
 - L&T, Balaji Telefilms and Uniparts, January to March 2025: NSE lists a later version and has no file for it (404). The first stands.
 - Of the 116 companies with a quarter or more of other income the kind is said for 62. "A gain on paper" only where the cash flow names it.
-- Twelve stock pages had times of profit and have none now, as "not clear" or a loss: Bannari Amman, BlueStone, Edelweiss, Hikal, Inox Green, Jaiprakash Power,
-  Navneet, Puravankara, Ramco Systems, Ravindra Energy, WeWork, Symphony (its loss). Eleven have them for the first time, Tata Power and NTPC among them.
+- Eleven stock pages had times of profit and have none now, as "not clear" or a loss: Bannari Amman, BlueStone, Edelweiss, Hikal, Inox Green, Jaiprakash Power,
+  Navneet, Puravankara, Ramco Systems, WeWork, Symphony (its loss). Eleven have them for the first time, Tata Power and NTPC among them.
 - Sigachi has four filings, and no quarter in our file: its page has years alone. The filings are not read where our file has no quarters.
 
 ## What is in
@@ -73,6 +73,10 @@ Ferrous, KPL, Maharashtra Scooters, Pashupati, SEIL, Sika, TCI Express, and nine
 | Sectors, the largest: Construction Materials, Consumer Goods, Capital Goods | 44.0, 41.7, 46.1 | 40.2, 40.2, 47.7 |
 | Guide, the list's times | 83 | 80 |
 
+Why so little moves on Market and Dashboard: of 745 companies of the 750 the growth of 90 moves by over 5 points, 42 up and 48 down. Dashboard's middle times of the
+list fall with two shares that stand near the middle: Greaves 91 to 84, Sona Comstar 95 to 91. Its largest moves in growth are Greaves (−22 to −32%), Glenmark (−64 to
+−77) and PVR Inox (189 to 201). Smaller companies: 62 to 64 on the same eight; on the seven that are not small 53 to 53 (the last table).
+
 March's fall for the Nifty 50 is NTPC and Power Grid: a tax credit they hand on to their customers had counted as profit.
 
 The ten largest changes in times of profit:
@@ -91,9 +95,11 @@ The ten largest changes in times of profit:
 | IRCON | 53 | 42 | 20 part-held; 368 of other income, not 413 |
 
 ## All stock pages, and S404
-All 2,686 stock pages, old against new, made before S404 and the line on Rane Holdings joined (again after it: still to be read): none left out; times of profit
-in both 1,010, of which 118 moved by over 5%; the year without other income moved by over 3% for 281 of 1,531. Largest outside the 750: Rane Holdings 8 to 31, Delta
-Corp 94 to 41, Universal Cables and Vindhya Telelinks 39 to 19, Rustomjee 72 to 36.
+Made again on 1 January with the later versions in, S400 and S404 joined, against 0cdc0c21 (the branch before S398). Every page: what is in the table above and the
+Sectors' medians; Portfolio, Actions, Watchlist and Data differ in nothing. All 2,686 stock pages: none left out, none with an error; times of profit in both 1,010, of
+which 118 moved by over 5%; the year without other income moved by over 3% for 281 of 1,531. Largest outside the 750: Rane Holdings 8 to 31, Delta Corp 94 to 41,
+Universal Cables and Vindhya Telelinks 39 to 19, Rustomjee 72 to 36. The picture of
+what is paid, now and a year before, is there for 23 more and gone for 13 (672 in both).
 
 After account B's mends (S404) joined: what one share earned comes from the filing; where there is none, by S404's number of shares; what stands as filed is the filed
 figure everywhere.
