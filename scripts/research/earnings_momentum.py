@@ -291,6 +291,191 @@ def step_engine(g: Ground, prices: str, out: Path) -> None:
     (out / "engine.pkl").write_bytes(pickle.dumps(res))
 
 
+# ── a quick account for the random filters, the engine's own steps on arrays ─────────────────────────────────────────
+class Quick:
+    """The live rule month by month: scores, the buying and the keeping rule are worked out once (the engine's own functions), then a filter is one
+    pass over the months. `check` holds it to the engine, month end by month end."""
+
+    def __init__(self, g: Ground, s: dict, h: dict, signals: list[int] | None = None):
+        from src.engine import backtester as bt
+        from src.engine import backtest_page as bp
+        from src.engine.calendar_momentum import anchor_frame, daily_log_returns
+        px = h["close"]
+        self.cols = list(px.columns)
+        self.at = {c: j for j, c in enumerate(self.cols)}
+        ff, lr, anchor = px.ffill(), daily_log_returns(px), anchor_frame(px)
+        e50, e200 = px.ewm(span=s["ema_period"]).mean(), px.ewm(span=s["exit_ema_period"]).mean()
+        self.ff = ff.to_numpy()
+        self.signals = signals or g.signals
+        self.end = int(px.index.searchsorted(LAST, side="right")) - 1
+        w = np.array(s["weights"]) / sum(s["weights"])
+        d = bp.DEFAULT_CONFIG
+        self.n, self.keep, self.cost, self.cap = s["top_n"], s["buffer_n"], s["cost_bps"] / 1e4, d["hold_cap"]
+        self.size, self.reset, self.sector_cap = d["buy_size"], tuple(d["weight_reset_months"]), d["sector_cap"]
+        self.slots = bt.sector_slots(s["top_n"], d["stock_cap"], d["sector_cap"])
+        same = sorted(set(bt.SAME_COMPANY.values()))
+        self.company = np.array([1 + same.index(bt.SAME_COMPANY[c]) if c in bt.SAME_COMPANY else 0 for c in self.cols])
+        before = sorted((pd.Timestamp(k), {**h["sector_map"], **v}) for k, v in (h.get("sector_before") or {}).items())
+        self.months, memo = [], {}
+        warm = bt._warmup_cutoff_rows(px, bt.EMA_MIN_PRINTS)
+        for i in self.signals:
+            day = px.index[i]
+            member = bt._index_mask(h["membership"], px.columns, rc.member_day(day, rc.THROUGHOUT), memo).to_numpy()
+            gap = bt.gap_log_returns(px) if day >= pd.Timestamp(bt.GAP_RETURNS_FROM) else None
+            z = bt._signal_scores(px, lr, i, bt.MOMENTUM_WINDOWS, list(w), anchor=anchor, metric="sharpe", members=pd.Series(member, index=px.columns),
+                                  on=day, members_from=rc.THROUGHOUT, gap_ret=gap, gap_from=bt.GAP_RETURNS_FROM).to_numpy()
+            p, high = px.iloc[i].to_numpy(), bt._rolling_high_at(px, i).to_numpy()
+            a50, a200 = (np.where((day < pd.Timestamp(bt.EMA_WARMUP_FROM)) | (warm <= i), e.iloc[i].to_numpy(), np.nan) for e in (e50, e200))
+            with np.errstate(invalid="ignore"):
+                near = (p >= high * s["high_pct"]) & (p > 0)
+                buy, hold = near & (p > a50), near & (p > a200)
+            order = pd.Series(z, index=px.columns)[member & np.isfinite(z)].sort_values(ascending=False)
+            order = np.array([self.at[c] for c in order.index])
+            labels = next((m for since, m in before if day < since), h["sector_map"])
+            number: dict[str, int] = {}
+            sector = np.array([number.setdefault(labels.get(c, "Other"), len(number)) for c in self.cols])
+            self.months.append((i, day.month, order, buy, hold, sector))
+
+    def run(self, out: list[set[str]] | None = None, mode: str = "both", detail: list | None = None) -> np.ndarray:
+        """The account at each fill and at the end (1.0 at the first fill), after costs. `out`: the shares dropped each month; `mode` "entry": a
+        share held may stay."""
+        value, track = 1.0, [1.0]
+        held, weight, filled = np.array([], dtype=int), np.array([]), None
+        acct = base = 1.0
+        for k, (i, month, order, buy, hold, sector) in enumerate(self.months):
+            is_held = np.zeros(len(self.cols), bool)
+            is_held[held] = True
+            ok = buy | (hold & is_held)
+            if out is not None:
+                gone = np.zeros(len(self.cols), bool)
+                gone[[self.at[c] for c in out[k] if c in self.at]] = True
+                ok = ok & ~(gone if mode == "both" else gone & ~is_held)
+            ranked = order[ok[order]]
+            used, firms, book = {}, set(), []
+
+            def fits(j, used=used, firms=firms, sector=sector):
+                if self.company[j] and self.company[j] in firms:
+                    return False
+                if used.get(sector[j], 0) >= self.slots:
+                    return False
+                used[sector[j]] = used.get(sector[j], 0) + 1
+                if self.company[j]:
+                    firms.add(self.company[j])
+                return True
+            for j in ranked[: self.keep]:
+                if len(book) < self.n and is_held[j] and fits(j):
+                    book.append(j)
+            kept = set(book)
+            for j in ranked:
+                if len(book) >= self.n:
+                    break
+                if j not in kept and fits(j):
+                    book.append(j)
+            book = np.array(book, dtype=int)
+            f = i + 1
+            # the old book as it stands at this fill
+            stand = np.zeros(len(self.cols))
+            if filled is not None:
+                if len(held):
+                    grown = weight * self._growth(held, filled, f)
+                    cash = max(1.0 - weight.sum(), 0.0)
+                    acct *= (cash + grown.sum()) / (cash + weight.sum())
+                    stand[held] = grown / (grown.sum() + cash)
+            w = np.full(len(book), 1.0 / self.n)
+            if month in self.reset or filled is None:
+                base = acct
+            if month not in self.reset and len(book):
+                was = stand[book] * is_held[book]
+                old = was > 0
+                w = np.where(old, np.minimum(was, self.cap), 0.0)
+                by = np.bincount(sector[book], weights=w)
+                for q in np.flatnonzero(by > self.sector_cap):
+                    w[sector[book] == q] *= self.sector_cap / by[q]
+                new = np.flatnonzero(~old)
+                if len(new):
+                    each = min(self.size * base / acct, max(1.0 - w.sum(), 0.0) / len(new), self.cap)
+                    for q in new:
+                        w[q] = max(min(each, self.sector_cap - w[sector[book] == sector[book[q]]].sum()), 0.0)
+            full = np.zeros(len(self.cols))
+            full[book] = w
+            turn = np.abs(full - stand).sum() / 2
+            drag = turn * self.cost
+            acct *= 1 - drag
+            stop = self.months[k + 1][0] + 1 if k + 1 < len(self.months) else self.end
+            cash = max(1.0 - w.sum(), 0.0)
+            if len(book):
+                one, end = (cash + (w * self._growth(book, f, t)).sum() for t in (f + 1, stop))
+                total = cash + w.sum()
+                value *= (one / total - drag) * (end / one)
+            else:
+                value *= 1 - drag
+            track.append(value)
+            if detail is not None:
+                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held))))
+            held, weight, filled = book, w, f
+        return np.array(track)
+
+    def _growth(self, j, a: int, b: int) -> np.ndarray:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            x = self.ff[b, j] / self.ff[a, j]
+        return np.where(np.isfinite(x) & (x > 0), x, 1.0)
+
+    def curve(self, track: np.ndarray, days: pd.DatetimeIndex) -> pd.Series:
+        return pd.Series(track, index=days[[m[0] + 1 for m in self.months] + [self.end]])
+
+
+def month_figures(c: pd.Series) -> dict:
+    """`figures` of an account known at month ends (no deepest fall)."""
+    f = figures(c)
+    f.pop("fall")
+    return f
+
+
+def quick(g: Ground, prices: str, out: Path) -> tuple[Quick, dict]:
+    s, h = page_inputs(prices, "nifty_500", "2010-01")
+    q = Quick(g, s, h)
+    res, m = pickle.loads((out / "engine.pkl").read_bytes()), pickle.loads((out / "months.pkl").read_bytes())
+    for name, drop in (("live", None), ("filter", m["drop"])):
+        mine = q.curve(q.run(drop), g.days)
+        site = pd.Series(res[name]["equity_curve"]).dropna()
+        site.index = pd.DatetimeIndex(site.index)
+        gap = float((mine / site.reindex(mine.index) - 1).abs().max())
+        print(f"quick account against the site's engine, {name}: widest gap at {len(mine)} month ends {gap:.1e}", flush=True)
+        if not gap < 1e-9:
+            raise SystemExit("the quick account is not the engine: stop")
+    return q, m
+
+
+DRAWS, SEED = 1000, 360
+
+
+def step_random(g: Ground, prices: str, out: Path) -> None:
+    q, m = quick(g, prices, out)
+    months = Months.__new__(Months)
+    months.rows = m["rows"]
+    firms = {c: n for n, c in enumerate(sorted(set(g.events["co"])))}
+    line = pd.factorize(pd.Series([firms[c] for c in g.events["co"]]).astype(str) + "|" + g.events["quarter"].astype(str))[0]
+    rng, got, fresh = np.random.default_rng(SEED), [], []
+    for k in range(DRAWS):
+        number = rng.random(len(g.events))[line]
+        got.append(month_figures(q.curve(q.run(months.dropped(lambda ev, mv, n, number=number: number[ev])), g.days)))
+        if k < 200:          # looked at: a half drawn afresh each month
+            fresh.append(month_figures(q.curve(q.run(months.dropped(lambda ev, mv, n: rng.random(len(ev)))), g.days)))
+        if k % 100 == 99:
+            print(k + 1, "drawn", flush=True)
+            (out / "random.pkl").write_bytes(pickle.dumps({"kept": got, "fresh": fresh}))
+    place(q, m, g, got, "random halves")
+    place(q, m, g, fresh, "random halves, drawn afresh each month")
+
+
+def place(q: Quick, m: dict, g: Ground, got: list[dict], name: str) -> None:
+    mine = month_figures(q.curve(q.run(m["drop"]), g.days))
+    for part in ("2010-18", "2019-26", "all", "worst"):
+        v = np.array([x[part] for x in got])
+        print(f"{name}, {part}: filter {mine[part]:.2f}, beats {int((v < mine[part]).sum())} of {len(v)}; random middle {np.median(v):.2f}, "
+              f"5th {np.quantile(v, .05):.2f}, 95th {np.quantile(v, .95):.2f}, best {v.max():.2f}", flush=True)
+
+
 
 def main() -> None:
     ann, prices, out, step = sys.argv[1:5]
@@ -302,6 +487,8 @@ def main() -> None:
         hand(g, ann)
     elif step == "engine":
         step_engine(g, prices, Path(out))
+    elif step == "random":
+        step_random(g, prices, Path(out))
     else:
         raise SystemExit(f"no step {step}")
 
