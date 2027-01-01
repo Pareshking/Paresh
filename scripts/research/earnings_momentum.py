@@ -14,6 +14,7 @@ OUT: a scratch folder for what the steps hand to each other.
 from __future__ import annotations
 
 import logging
+import pickle
 import re
 import sys
 import warnings
@@ -158,6 +159,138 @@ def hand(g: Ground, ann_file: str) -> None:
         f = filed[(filed["symbol"] == e.symbol) & (filed["quarter"] == e.quarter)]
         print("   data file:", [f"{x:%d %b %Y %H:%M}" for x in f["filed"]])
 
+# ── the move, the halves ─────────────────────────────────────────────────────────────────────────────────────────────
+def index_closes(days: pd.DatetimeIndex) -> np.ndarray:
+    d = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
+    return d.reindex(d.index.union(days)).ffill().reindex(days).to_numpy()
+
+
+def moves(g: Ground, after: int = AFTER):
+    """A function (share, row of the result's session) -> its move against the Nifty 500; None where a close is missing."""
+    px, n5 = g.px.to_numpy(), index_closes(g.days)
+    col = {c: j for j, c in enumerate(g.cols)}
+
+    def move(s: str, r: int) -> float | None:
+        a, b = r - BEFORE, r + after
+        if a < STALE_BASE or b >= len(px):
+            return None
+        p = px[:, col[s]]
+        first = [k for k in range(a, a - STALE_BASE - 1, -1) if np.isfinite(p[k])]
+        second = [k for k in range(b, r - 1, -1) if np.isfinite(p[k])]
+        if not first or not second:
+            return None
+        return float(p[second[0]] / p[first[0]] - n5[second[0]] / n5[first[0]])
+    return move
+
+
+class Months:
+    """For each rank day: the members, the event behind each (its row in `events`, -1 for none) and its move."""
+
+    def __init__(self, g: Ground, after: int = AFTER):
+        move, known = moves(g, after), {}
+        self.rows = []
+        for i in g.signals:
+            m = g.members(i)
+            ev, mv = np.full(len(m), -1), np.full(len(m), np.nan)
+            for k, s in enumerate(m):
+                e = g.latest(s, i)
+                if e is None:
+                    continue
+                key = (s, e.name)
+                if key not in known:
+                    known[key] = move(s, int(e["r"]))
+                if known[key] is not None:
+                    ev[k], mv[k] = e.name, known[key]
+            self.rows.append((i, m, ev, mv))
+
+    def dropped(self, value) -> list[set[str]]:
+        """The lower half, rounded down, of each month's members with a counting move by `value(ev, mv, month number)`; ties by ticker (the
+        members stand in that order and the sort is stable)."""
+        out = []
+        for n, (_i, m, ev, mv) in enumerate(self.rows):
+            has = np.flatnonzero(ev >= 0)
+            v = value(ev[has], mv[has], n)
+            low = has[np.argsort(v, kind="stable")[: len(has) // 2]]
+            out.append({m[k] for k in low})
+        return out
+
+
+# ── the site's own engine ────────────────────────────────────────────────────────────────────────────────────────────
+def page_inputs(prices: str, key: str, start: str, end: str | None = None):
+    """The Backtest page's own inputs for a list, read from the folder's price file."""
+    from src.engine import backtest_page as bp
+    from src.loaders import nse_long
+    from src.ui.views import backtest_view as bv
+
+    def fetch(name, *_a, **_k):
+        p = Path(prices) / name
+        return p if p.exists() else None
+    nse_long._fetch = fetch
+    nse_long._from_r2 = lambda name, *_a, **_k: (fetch(name), None)
+    d = bp.DEFAULT_CONFIG
+    s = {"top_n": d["top_n"], "rebal_freq": d["rebal_freq"], "weight_method": d["weight_method"], "buffer_n": d["buffer_n"], "cost_bps": d["cost_bps"],
+         "ema_period": d["ema_period"], "high_pct": d["high_pct"], "ath_pct": None, "exit_ema_period": d.get("exit_ema_period"),
+         "exit_high_pct": d.get("exit_high_pct"), "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe",
+         "weights": tuple(d["config_weights"]), "rule": bp.DEFAULT_RULE, "score_skip": int(d.get("score_skip") or 0),
+         "no_buy_index": d.get("no_buy_index"), "hold_cap": d["hold_cap"]}
+    bounds = bv._history_bounds()
+    choice = {"index": key, "start": pd.Period(start, "M"), "end": pd.Period(end, "M") if end else bounds["months"][-1], "floor": 0.0}
+    return s, bv._history_inputs(pd.DataFrame(), choice, bounds)
+
+
+def engine(s: dict, h: dict, tag: str = "", **extra) -> dict:
+    """One run of `run_backtest` as the Backtest page calls it; `extra`: a gate."""
+    from src.engine import backtest_page as bp
+    from src.ui.views import backtest_view as bv
+    n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
+    d = bp.DEFAULT_CONFIG
+    return bv._run(s, {**h, "close_fingerprint": h["close_fingerprint"] + tag}, n5, d["stock_cap"], d["sector_cap"], extra=extra)
+
+
+def gate(h: dict, rows, out: list[set[str]]) -> pd.DataFrame:
+    """The shares that stay, as the engine's `extra_gate`: one True/False row a rank day. The ranks after the last month counted (the page's
+    current book, in no figure here) pass everyone."""
+    days = h["close"].index
+    f = pd.DataFrame(True, index=days[[i for i in rc.signal_positions(days, 0, rc.THROUGHOUT) if i >= rows[0][0]]], columns=h["close"].columns)
+    for (i, *_), drop in zip(rows, out, strict=True):
+        f.loc[h["close"].index[i], sorted(drop & set(f.columns))] = False
+    return f
+
+
+def figures(curve: pd.Series) -> dict:
+    """% a year in each stretch and over all years, each calendar year, the worst one and the deepest fall."""
+    from src.engine import backtest_page as bp
+    from src.engine.metrics import max_drawdown
+    c = curve.dropna()
+    c.index = pd.DatetimeIndex(c.index)
+    ends = c.groupby(c.index.year).last()
+    years = (ends / ends.shift(1) - 1).dropna()
+    cut = c.index[c.index.searchsorted(SPLIT, side="right") - 1]
+    return {"2010-18": 100 * bp.a_year(c.loc[:cut]), "2019-26": 100 * bp.a_year(c.loc[cut:]), "all": 100 * bp.a_year(c),
+            "years": (100 * years).to_dict(), "worst": 100 * years.min(), "worst year": int(years.idxmin()), "fall": 100 * max_drawdown(c)}
+
+
+def show(name: str, f: dict) -> None:
+    print(f"{name:42s} 2010-18 {f['2010-18']:6.2f}  2019-26 {f['2019-26']:6.2f}  all {f['all']:6.2f}  worst year {f['worst']:6.2f} ({f['worst year']})"
+          + (f"  deepest fall {f['fall']:6.2f}" if "fall" in f else ""), flush=True)
+
+
+def step_engine(g: Ground, prices: str, out: Path) -> None:
+    s, h = page_inputs(prices, "nifty_500", "2010-01")
+    res = {"live": engine(s, h)}
+    f = figures(pd.Series(res["live"]["equity_curve"]))
+    show("live rule", f)
+    if abs(f["all"] - 24.6) > 0.1 or abs(f["fall"] + 33.0) > 0.1:
+        raise SystemExit("the live rule does not give its known 24.6% a year and a fall of 33.0%: stop")
+    assert h["close"].index.equals(g.days), "the engine and the filter count sessions differently"
+    m = Months(g)
+    drop = m.dropped(lambda ev, mv, n: mv)
+    (out / "months.pkl").write_bytes(pickle.dumps({"rows": m.rows, "drop": drop}))
+    res["filter"] = engine(s, h, "|weaker half out", extra_gate=gate(h, m.rows, drop), extra_gate_mode="both")
+    show("weaker half dropped", figures(pd.Series(res["filter"]["equity_curve"])))
+    (out / "engine.pkl").write_bytes(pickle.dumps(res))
+
+
 
 def main() -> None:
     ann, prices, out, step = sys.argv[1:5]
@@ -167,6 +300,8 @@ def main() -> None:
         coverage(g)
     elif step == "hand":
         hand(g, ann)
+    elif step == "engine":
+        step_engine(g, prices, Path(out))
     else:
         raise SystemExit(f"no step {step}")
 
