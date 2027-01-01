@@ -26,8 +26,8 @@
   /* the phone's tabs: one step from the part they lie on */
   --day-t1:#E6F0EE;--day-t2:#DAE8E5;--day-t3:#C9DCD8;--day-t4:#0D3E47;
   --night-t1:#132B2F;--night-t2:#17343A;--night-t3:#1C3F45;--night-t4:#0B2C32;
-  /* yellow: something is due. The same by day and by night, so its words have their own ink */
-  --fill:#FFB320;--fill-pale:#FFF4DC;--onfill:#0C2529;--onfill-hair:rgb(12 37 41/.3);
+  /* yellow: something is due. Bright by day and by night, so its words have their own ink; by night lighter, to stand apart from the night's orange */
+  --day-fill:#FFB320;--night-fill:#FFD65C;--fill:var(--day-fill);--fill-pale:#FFF4DC;--onfill:#0C2529;--onfill-hair:rgb(12 37 41/.3);
 }
 /* the names a page uses. By day */
 :root{
@@ -57,7 +57,7 @@
   --tint1:.38;--tint2:.32;--pale:.45;--focus:var(--night-ink);
   --t1:var(--night-t1);--t2:var(--night-t2);--t3:var(--night-t3);--t4:var(--night-t4);
   --page-ink:var(--night-ink);--page-ink2:var(--night-ink2);--page-hair:var(--night-hair);--page-yours:var(--night-yours);--page-mkt:var(--night-mkt);
-  color-scheme:dark;
+  --fill:var(--night-fill);color-scheme:dark;
 }}
 
 /* ==== 3. TYPE, SPACE, CORNERS, MOTION ==== */
