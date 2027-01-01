@@ -245,7 +245,7 @@ function seen(most) {
 }
 const stand = (y, was) => () => {
   const es = $$(PARTS), now = new Map(signs(es).map((s, i) => [s, es[i]])), k = was.find(([s]) => now.get(s)?.getBoundingClientRect().height > 1);
-  jump({top: y}); if (k) scrollBy({top: now.get(k[0]).getBoundingClientRect().top - k[1], behavior: 'instant'})};
+  jump({top: y}); if (k) jump({top: scrollY + now.get(k[0]).getBoundingClientRect().top - k[1]})};
 function place() {
   if (!S.stay || S.hands) mark();      // for the page's own script: with a height kept it does not go to the part the address names
   const to = S.stay && !S.hands ? S.stay : stand(scrollY, seen(30));
@@ -313,6 +313,8 @@ function frame(c) {
     /* the app's own <main> stands round the page's: for keys and screen readers there is one, the page's */
     S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
+    /* where the reader stood is the frame's work (land, stay). The browser would bring him there as well: Firefox softly, so that its way and the jump here added up */
+    S.own = history.scrollRestoration; history.scrollRestoration = 'manual';
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
     addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
@@ -322,7 +324,7 @@ function frame(c) {
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
 }
-function leave() {if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
+function leave() {history.scrollRestoration = S.own; if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
 async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
   if (had && had.v === head.v && had.sorry === head.sorry && had.busy === head.busy) return;
