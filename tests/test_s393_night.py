@@ -520,7 +520,8 @@ def test_a_missing_file_has_a_name_of_its_own(named):
 
 
 def test_every_list_in_the_name_is_there():
-    assert [f for f in (*version.LISTS, *version.APART) if not (ROOT / "data" / f).is_file()] == []
+    """highest_close.json is written by the long file's job, the first time after the launch; without it the name says so and the pages fall back (S368)."""
+    assert {f for f in (*version.LISTS, *version.APART) if not (ROOT / "data" / f).is_file()} <= {"highest_close.json"}
 
 
 def test_the_long_file_is_named_without_being_read(monkeypatch, tmp_path):
