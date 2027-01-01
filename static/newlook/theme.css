@@ -197,6 +197,7 @@ i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
 .box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem;margin-block-start:var(--s4);padding:.8rem 1rem .65rem;border:2px solid var(--ink);border-radius:var(--r-box);background:color-mix(in srgb,var(--fill) 24%,var(--bg));max-inline-size:62rem;font-size:var(--fx-180);line-height:1.4}
 .box .ic{inline-size:1.5rem;block-size:1.5rem;margin-block-start:.05em}
 .box p+p{margin-block-start:.45rem;padding-block-start:.45rem;border-block-start:1px solid var(--hair)}
+main .lead-band .box:has(+.kick){margin-block:0 var(--s3)}      /* the warning above a page's name (theme.js, lateTop) */
 .lead-band.lit .box{background:var(--fill-pale);color:var(--onfill)}
 @media (max-width:47.99em){
   .box{font-size:var(--f-plain);line-height:1.33;margin-block-start:.6rem;padding:.55rem .65rem .4rem;gap:.55rem}
