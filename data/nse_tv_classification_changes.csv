@@ -91,3 +91,4 @@ date,Symbol,old_sector,old_industry,new_sector,new_industry
 2026-12-30,XTRANET,,,Technology Services,Information Technology Services
 2026-12-30,SDE,,,Producer Manufacturing,Aerospace &amp; Defense
 2026-12-31,SDE,Producer Manufacturing,Aerospace &amp; Defense,Consumer Durables,Motor Vehicles
+2027-01-01,SDE,Consumer Durables,Motor Vehicles,Commercial Services,Miscellaneous Commercial Services

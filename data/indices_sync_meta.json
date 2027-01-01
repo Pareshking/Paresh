@@ -1,46 +1,46 @@
 {
-  "last_synced": "31 Dec 2026, 21:31",
-  "timestamp": "2026-12-31T21:31:25.235548+00:00",
+  "last_synced": "01 Jan 2027, 12:56",
+  "timestamp": "2027-01-01T12:56:51.351921+00:00",
   "total_stocks": 751,
   "indices": {
     "NIFTY 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-31T21:31:22.704890+00:00"
+      "time": "2027-01-01T12:56:49.307129+00:00"
     },
     "NIFTY NEXT 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-31T21:31:23.046963+00:00"
+      "time": "2027-01-01T12:56:49.638890+00:00"
     },
     "NIFTY MIDCAP 150": {
       "count": 150,
       "status": "Updated",
-      "time": "2026-12-31T21:31:23.494877+00:00"
+      "time": "2027-01-01T12:56:49.970986+00:00"
     },
     "NIFTY SMALLCAP 250": {
       "count": 250,
       "status": "Updated",
-      "time": "2026-12-31T21:31:23.955143+00:00"
+      "time": "2027-01-01T12:56:50.275593+00:00"
     },
     "NIFTY MICROCAP 250": {
       "count": 251,
       "status": "Updated",
-      "time": "2026-12-31T21:31:24.330046+00:00"
+      "time": "2027-01-01T12:56:50.710470+00:00"
     }
   },
-  "last_attempt": "31 Dec 2026, 21:31",
-  "last_attempt_timestamp": "2026-12-31T21:31:25.235548+00:00",
+  "last_attempt": "01 Jan 2027, 12:56",
+  "last_attempt_timestamp": "2027-01-01T12:56:51.351921+00:00",
   "last_attempt_fetched": 5,
   "last_attempt_errors": {},
   "last_attempt_ok": true,
   "local_csv_fetched": {
-    "NIFTY 50": "2026-12-31T21:31:25.236392+00:00",
-    "NIFTY NEXT 50": "2026-12-31T21:31:25.239491+00:00",
-    "NIFTY MIDCAP 150": "2026-12-31T21:31:25.242487+00:00",
-    "NIFTY SMALLCAP 250": "2026-12-31T21:31:25.249407+00:00",
-    "NIFTY MICROCAP 250": "2026-12-31T21:31:25.260321+00:00",
-    "NIFTY TOTAL MARKET": "2026-12-31T21:31:25.618239+00:00"
+    "NIFTY 50": "2027-01-01T12:56:51.352921+00:00",
+    "NIFTY NEXT 50": "2027-01-01T12:56:51.356132+00:00",
+    "NIFTY MIDCAP 150": "2027-01-01T12:56:51.359210+00:00",
+    "NIFTY SMALLCAP 250": "2027-01-01T12:56:51.366408+00:00",
+    "NIFTY MICROCAP 250": "2027-01-01T12:56:51.377889+00:00",
+    "NIFTY TOTAL MARKET": "2027-01-01T12:56:51.784995+00:00"
   },
   "last_attempt_recorded_errors": {}
 }

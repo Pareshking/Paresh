@@ -114,6 +114,18 @@
       "data_as_of": "2026-12-01",
       "freeze_revision": "509742b31d75b5736e2c56ad3fe9a80713b320b424527b37055ab2ac4c79927c",
       "screener_store_sha256": "10b2d269018456be1ed3bf4d9e5be48625610777c5d1c880365519f3f9ac9c37"
+    },
+    "2026-12": {
+      "strategy": -0.011099,
+      "benchmark": -0.030626,
+      "alpha": 0.019527,
+      "origin": "recorded",
+      "universe": "point_in_time",
+      "finalized_on": "2027-01-01",
+      "config": "5970eb248f0e",
+      "data_as_of": "2027-01-01",
+      "freeze_revision": "0b5feb55b752cae93e3e60613a6d03adf34e2b8ec533eb0abf250549c5d1b6ac",
+      "screener_store_sha256": "ac3c40a268562ea93c03692003543675d3ac516ffe966bcad77c0b9dcc21e7b6"
     }
   },
   "rebuilds": [

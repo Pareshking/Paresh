@@ -150,3 +150,20 @@ date,kind,name,weight
 2026-11-02,size,Nano Cap,0.0
 2026-11-02,size,Ultra Nano Cap,0.0
 2026-11-02,size,Other,0.0
+2026-12-01,industry,Healthcare,21.19
+2026-12-01,industry,Automobile and Auto Components,15.25
+2026-12-01,industry,Capital Goods,14.02
+2026-12-01,industry,Fast Moving Consumer Goods,10.46
+2026-12-01,industry,Textiles,10.01
+2026-12-01,industry,Financial Services,9.57
+2026-12-01,industry,Media Entertainment & Publication,4.99
+2026-12-01,industry,Consumer Services,4.85
+2026-12-01,industry,Services,4.84
+2026-12-01,industry,Chemicals,4.82
+2026-12-01,size,Small,56.32
+2026-12-01,size,Micro,28.53
+2026-12-01,size,Large,10.25
+2026-12-01,size,Mid,4.9
+2026-12-01,size,Nano Cap,0.0
+2026-12-01,size,Ultra Nano Cap,0.0
+2026-12-01,size,Other,0.0
