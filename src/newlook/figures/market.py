@@ -174,6 +174,16 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
 
 
+def by_sector(change: pd.Series, groups: dict[str, str]) -> list[list]:
+    """sp.middles(); nothing while the sector of more than one company in fifty is not known (without nse_classification.csv): those that left the index
+    would be missing, and the rest be told as all."""
+    unknown = sum(s not in groups for s in change.index)
+    if unknown > len(change) / 50:
+        logger.warning("New look, Market: the sector of %d of %d companies is not known; the sectors are not told.", unknown, len(change))
+        return []
+    return sp.middles(change, groups)
+
+
 def inside_sizes(table: pd.DataFrame | None, day: pd.Timestamp) -> dict | None:
     """In how many of 100 months the strongest fifth of each size beat the average share of that size: {"rows": [[size, of 100, months, since]],
     "to": month, "new": how many of the 100 strongest shares of the Nifty 500 change in a usual month}. None without the monthly file, or when it ends more than two months ago."""
@@ -434,7 +444,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # sectors, by the site's own list of today
     groups = fetch_sector_map()
-    ind = sp.middles(twelve, groups)
+    ind = by_sector(twelve, groups)
     earn = earning(q, histories[MARKET], px, record, day)
     sums = earn.pop("core") if earn else None
     in_first = [s for s in members[12] if ind and groups.get(s) == ind[0][0]]

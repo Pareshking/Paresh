@@ -197,6 +197,29 @@ def test_market_says_who_was_in_the_index_is_not_known(world):
     assert day.startswith("On 31 December the Nifty Total Market ")
 
 
+def test_market_says_the_day_of_a_count_of_shares_that_is_late(world, monkeypatch):
+    """With the breadth file of 24 December the count "has not been back at 55 since: 54 trading days so far", and was "now lower than on 75 of 100 days"."""
+    counted = pd.DataFrame({"above_200": 60.0, "above_50": 50.0}, index=DAYS[:DAYS.get_loc("2026-12-24") + 1])
+    counted.loc["2024-01-02":"2024-02-01", "above_200"] = counted.loc["2026-10-08":, "above_200"] = 35.0
+    monkeypatch.setattr("src.engine.pit_breadth.load", lambda *_: counted)
+    spell, signs = words_of_market(market(world), "breadthSpell", "sevenSigns")
+    assert "has not been back at 55 since: 56 trading days to 24 December. In" in spell and "so far" not in spell
+    assert "now" in signs and signs.count("on 24 December ") == 2, signs
+
+
+def test_market_without_the_file_of_the_strongest_still_tells_the_deep_falls(world):
+    answer, deep = words_of_market(market(world), "strongAnswer", "smallHead")
+    assert answer == "Not here yet: the monthly file of the strongest shares." and re.match(r"In the fall of \d{4} smaller companies fell deeper", deep)
+
+
+def test_market_tells_no_sector_while_that_of_many_companies_is_not_known(world):
+    """Without nse_classification.csv 62 of the 750 of a year ago have no sector: "healthcare 19% (64 companies a year ago)" where there were 73."""
+    world.groups = {s: g for s, g in world.groups.items() if s >= "C010"}
+    d = market(world)
+    assert d["sectors"]["rows"] == [] and d["leads"] is None
+    assert words_of_market(d, "sectorAnswer") == ["Not here yet: the sectors."]
+
+
 # ── the list of the indices' names and groups ─────────────────────────────────
 
 def test_without_the_list_of_groups_the_closes_of_the_indices_stand(monkeypatch, tmp_path, caplog):
