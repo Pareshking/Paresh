@@ -67,6 +67,16 @@ def by_company(symbols: Iterable[str] | None = None, until=None, **paths) -> dic
     return {s: list(zip(g["date"], g["shares"] / CRORE, strict=True)) for s, g in r.groupby("symbol", sort=False)}
 
 
+FEWER = 50      # under this part of its next number, a company had not yet made the shares it came to the exchange with
+
+
+def from_listing(held: list[tuple[pd.Timestamp, float]], first) -> list[tuple[pd.Timestamp, float]]:
+    """The numbers of a company that came to the exchange on `first`. Before that a large company may have a few thousand shares; a new number is dated by
+    the evening it was first seen, which can be weeks after the listing (Atomberg: 59,957 shares to March 2026, 54.87 crore seen on 30 December, listed on
+    the 18th). It came with them, so they count from its first day."""
+    return [(pd.Timestamp(first), n) if i and held[i - 1][0] < first < d and held[i - 1][1] < n / FEWER else (d, n) for i, (d, n) in enumerate(held)] if first == first and first is not None else held
+
+
 def on(held: list[tuple[pd.Timestamp, float]] | None, day) -> float | None:
     """The number of shares on `day`, in crore; None before the first one held."""
     n = [x for d, x in held or () if d <= pd.Timestamp(day)]
@@ -85,7 +95,7 @@ def more(held: list[tuple[pd.Timestamp, float]] | None, day, since, steps: Itera
 
 
 def by_quarter(held: list[tuple[pd.Timestamp, float]] | None, day, steps: Iterable[tuple[pd.Timestamp, float]] = (), quarters: int = 9) -> list[tuple[pd.Timestamp, float]]:
-    """[(a quarter's end, shares in crore)] of the last quarters before `day`, all in today's shares; the quarters before the first number held are left out."""
+    """[(a quarter's end, shares in crore)] of the last quarters before `day`, all in today's shares; the quarters before the first number held are left out, and those before the company had the shares it came to the exchange with."""
     ends = pd.date_range(end=pd.Timestamp(day), periods=quarters, freq="QE")
     out = []
     for end in ends:
@@ -94,4 +104,4 @@ def by_quarter(held: list[tuple[pd.Timestamp, float]] | None, day, steps: Iterab
             for ex, k in steps:
                 n *= k if end < ex <= pd.Timestamp(day) else 1
             out.append((end, n))
-    return out
+    return [(end, n) for end, n in out if n >= out[-1][1] / FEWER]

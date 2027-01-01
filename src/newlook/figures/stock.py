@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import pairwise
 from typing import Any
 
@@ -376,13 +377,14 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     q["core"] = q["net_profit"] if lender else profits.without_other_income(q)
     usual, out = q["other_income"].median(), []
     year = q["net_profit"].rolling(4, min_periods=4).sum()
+    over = price_to_profit.spread_over(s, g.inputs, q["quarter_end"].tolist(), q["net_profit"].tolist(), (q["eps"] / factor).tolist())
     for i, r in enumerate(q.itertuples()):
         near = [v for v in year.iloc[i:i + 4] if v == v]            # the years this quarter is a part of
         odd = not lender and bool(near) and min(near) > 0 and r.net_profit > .5 * min(near) and (r.other_income - usual) > .25 * min(near)
         eps = None if r.eps != r.eps else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
         x = r.core
-        share = None if eps is None or not r.net_profit else eps * x / r.net_profit
+        share = price_to_profit.business_a_share(eps, r.net_profit, x, over[i])
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0,
                     "asfiled": bool(lender or not _comparable(r.tax_pct) or r.other_income != r.other_income), "eps": num(eps, 2), "ex": num(share, 5), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3),
                     "mx": None if lender or not sales else shown(x / sales * 100, 3), "op": None if lender else shown(r.operating_profit, 2), "pbt": shown(r.pbt, 2)})
@@ -436,7 +438,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
     left = [d for d, k in _parted(g, s) if k < price_to_profit.SPLIT]
     if left:
         tail = tail[tail["period_end"] > left[-1] - pd.DateOffset(months=12)]
-    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income)
+    own = company.years(tail, about["lender"], about["factor"], profits.without_other_income, partial(price_to_profit.spread_over, s, g.inputs))
     if end.month != 3 and own:
         q_end = about.get("end")
         y = own + [r for r in y if r["e"] == "TTM" and q_end is not None and q_end > end]
@@ -452,7 +454,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
 
 
 LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
-FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+FEWER = share_counts.FEWER              # a year with fewer shares than this part of today's is of a company before it had its owners
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
@@ -468,6 +470,8 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    if min(out) < held[-1][1] / FEWER:                  # of a company before it had the shares its owners hold: no number of theirs
+        return None
     for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
         leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
         if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):
