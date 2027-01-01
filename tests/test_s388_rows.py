@@ -130,6 +130,15 @@ def test_the_part_that_is_other_income_is_rounded_as_every_figure_is():
 
 # ── S369, 9 and 3 ─────────────────────────────────────────────────────────────
 
+def test_the_two_shares_of_tata_motors_are_told_apart_on_every_page_and_in_every_picture():
+    """S374. The Sectors page printed "Tata Motors" for the trucks and "Tata Motors Passenger Vehicles" for the cars; a picture's short
+    name was "Tmpv". The names now stand in the one table of names, which every page reads."""
+    named = {"TMPV": "Tata Motors Passenger Vehicles Limited", "TMCV": "Tata Motors Limited", "TATASTEEL": "Tata Steel Limited"}
+    full = {s: names.full(s, n) for s, n in named.items()}
+    assert full == {"TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "TATASTEEL": "Tata Steel"}
+    assert names.shorts(full) == {"TMPV": "Tata (cars)", "TMCV": "Tata (trucks)", "TATASTEEL": "Tata Steel"}
+
+
 def test_a_sector_spelled_two_ways_is_one_sector():
     for a, b in (("Oil Gas & Consumable Fuels", "Oil, Gas & Consumable Fuels"), ("Media Entertainment & Publication", "Media, Entertainment & Publication")):
         assert names.sector(a) == names.sector(b) != a

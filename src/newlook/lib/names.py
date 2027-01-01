@@ -13,6 +13,8 @@ NAMES = {
     "PVRINOX": "PVR Inox", "ORIENTHOT": "Oriental Hotels", "RPEL": "Raghav Productivity Enhancers",
     "SETL": "Standard Engineering Technology", "SKYGOLD": "Sky Gold and Diamonds", "CORONA": "Corona Remedies",
     "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
+    # where the exchange's name would leave two shares alike, or one nobody knows it by (S374)
+    "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware",
 }
 # Short names a reader knows better than the first word of the full one.
 SHORT = {
@@ -28,6 +30,7 @@ SHORT = {
     "PINELABS": "Pine Labs", "ANUP": "Anup Eng.", "ARCIL": "Arcil", "GRAUWEIL": "Grauer & Weil",
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
+    "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)",
     "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
