@@ -22,7 +22,7 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
 1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose). Twelve new pages are built on real figures behind `NEW_LOOK`, which is off (S388). Read
    [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md): what stands, how it was checked, "Next round" = the work left. Backtest alone is a patch there
    (`zcat` it into `git apply` on this branch; tried on 1 Jan) and needs `claude/vibrant-shannon-i0iq0d`.
-2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. Nothing merges before the 3 January 10:05
+2. **Rules:** [`PAGE_MOVES.md`](PAGE_MOVES.md), "The build". All twelve go live on one day, aim Saturday 9 January 11:50 IST, on the user's go only. **List closed on 1 Jan** (user: "we have enough things", live early once all is tested): before the go only S356, S366, S378, S393, S398 (with S363, S364), S400-S402; a new idea gets a number and waits. An earlier day, 5 January, is asked. Nothing merges before the 3 January 10:05
    check; ranks, prices, record, engine and data jobs wait for the read of 5 January.
 3. **The launch of 1 January is complete** (31 Dec, 23:57 IST: prices and January's books live, all 48 trades equal NSE's closes, Production QA 53016320666 green; three separate checks). December's freeze: first try in the night of 1 to 2 January.
    **Order of work now:** the "Next round" list; S351's corrections ready for 7 January; memory of two pages beside an own test; the live site's own speed with the switch on "owner" before the 8 January table.
