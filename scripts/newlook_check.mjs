@@ -55,7 +55,7 @@ async function parts(p) {
     // Spans a page styles on purpose (Market: the evening's lines stand one under another; the words beside a big figure); a chip's word, which
     // the theme draws as the button itself.
     const meant = ['dayline', 'deepOn'];
-    const said = [...document.querySelector('#nl').innerText.matchAll(/.{0,60}(?:part is missing|picture is not drawn|\bundefined\b|\bNaN\b|\[object|\bInfinity\b).{0,40}/g)].map(m => `a part says "${m[0]}"`);
+    const said = [...document.querySelector('#nl').innerText.matchAll(/.{0,60}(?:part is missing|picture is not drawn|\bundefined\b|\bNaN\b|\[object|\bInfinity\b|\$\{).{0,40}/g)].map(m => `a part says "${m[0]}"`);
     for (const e of document.querySelectorAll('#nl :not(summary) > span[data-t]:not([class])')) {
       if (!e.innerText.trim() || meant.includes(e.dataset.t) || e.closest('.chips label')) continue;
       const a = getComputedStyle(e), z = getComputedStyle(e.parentElement);
