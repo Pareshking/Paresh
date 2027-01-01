@@ -550,10 +550,12 @@ def compare(g: Ground, s: str, p: pd.Series, q: list[dict], now: float | None, l
     return {"why": why[0]}
 
 
-def times_by_day(g: Ground, p: pd.Series, q: list[dict], now: float) -> list[list]:
-    """[day, the price in times of the last four quarters' profit a share]. A quarter counts from the last lawful day of filing (price_to_profit._due): we do
-    not have the day each was filed."""
-    day, due = g.all.day, [price_to_profit._due(pd.Timestamp(r["e"])) for r in q]
+def times_by_day(g: Ground, p: pd.Series, q: list[dict], now: float, codes: set[str] = frozenset()) -> list[list]:
+    """[day, the price in times of the last four quarters' profit a share]. A quarter counts from the session that answered its results, or, where we do not
+    have that hour, from the last lawful day of filing (price_to_profit._due): counted from there alone, the line jumped on its last day, which takes the newest."""
+    day, t = g.all.day, g.told[g.told["symbol"].isin(codes)]
+    known = dict(zip(t["quarter"], results_told.answered(t["told"], p.index)))
+    due = [min(d for d in (price_to_profit._due(end), known.get(end)) if d == d and d is not None) for end in (pd.Timestamp(r["e"]) for r in q)]
     out = []
     for d in p.index[p.index > day - pd.DateOffset(months=14)]:
         w = [r for r, at in zip(q, due) if at <= d][-4:]
@@ -623,15 +625,24 @@ def sells_below(p: pd.Series, e2: pd.Series, e5: pd.Series) -> pd.Series:
     return high.where(~(low > high), low)
 
 
-def meetings(g: Ground, s: str, end: pd.Timestamp | None) -> tuple[str | None, str | None]:
-    """(the day of the board meeting that passed the last results, the day announced for the next ones)."""
+def meetings(g: Ground, codes: set[str], end: pd.Timestamp | None) -> tuple[str | None, str | None]:
+    """(the day the results of the quarter that ended on `end` were told, the day announced for the next ones). The first is the exchange's own hour for that
+    quarter; without it the board meeting of the calendar, and only one before the next quarter's end: a later one passed later results."""
     from src.engine import results_calendar
-    cal = results_calendar.load()
-    if cal is None or end is None:
+    if end is None:
         return None, None
-    c = cal[(cal["symbol"] == s) & (cal["results"].astype(int) == 1)]["date"]
-    was, nxt = c[(c <= g.all.day) & (c > end)], c[c > g.all.day]
-    return iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
+    t = g.told[g.told["symbol"].isin(codes) & (g.told["quarter"] == end)]["told"]
+    cal = results_calendar.load()
+    c = cal[cal["symbol"].isin(codes) & (cal["results"].astype(int) == 1)]["date"] if cal is not None else pd.Series(dtype="datetime64[ns]")
+    was, nxt = c[(c <= g.all.day) & (c > end) & (c <= end + pd.offsets.QuarterEnd(1))], c[c > g.all.day]
+    return iso(t.min()) if len(t) else iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
+
+
+def too_young(g: Ground, s: str) -> list | None:
+    """[the list, its closes so far, the day of the close that gives it a place] of a member of one of our lists without enough closes for a place."""
+    k = next((k for k, y in g.have.items() if s in y.prices.columns), None)
+    found = [w for w in screener.wait({k: g.have[k]}, g.of, g.px[[s]]) if w[0] == s] if k and s not in g.of else []
+    return [SHORT[k], *found[0][1:]] if found else None
 
 
 def told_of(g: Ground, s: str, p: pd.Series) -> list[list]:
@@ -740,11 +751,12 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         for r in d["q"]:
             r["a"] = hours.get(r["e"][:7], "")[:10] or None
         if now is not None and not any(r.get("odd") or (r["asfiled"] and not about["lender"]) for r in q[-9:]) and paid_.get("why") != "owners" and paid_.get("t"):
-            d["times"] = times_by_day(g, p, q, now)
+            d["times"] = times_by_day(g, p, q, now, {s, w["code"]})
     if ranked:
         _placed(g, s, at, d)
     day_end = pd.Timestamp(q[-1]["e"]) if q else None
-    rep, nxt = meetings(g, w["code"], day_end)
+    rep, nxt = meetings(g, {s, w["code"]}, day_end)
+    young = None if ranked or w["kind"] == "gone" else too_young(g, s)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:
         _at_check(ty[next(n for n, v in SHORT.items() if v == x["k"])], s, x, fill is not None)
@@ -772,9 +784,9 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
-        notes=notes_of(g, s, w, p, whole) if len(p) else [],
+        notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else
-               {"gone": "no longer listed"}.get(w["kind"], "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
+               {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
     words, rules = stock_words.words(f)
     third = g.studies.get("twice") if at["lists"] and at["lists"][0]["k"] == "tm" else None
     lists = {x["k"]: [x["pass"], x["of"]] for x in at["lists"]}

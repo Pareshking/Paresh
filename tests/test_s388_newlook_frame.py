@@ -457,3 +457,11 @@ def test_only_a_page_that_means_it_has_a_part_beside_its_figures():
         for f in ast.parse(path.read_text(encoding="utf-8")).body:
             if isinstance(f, ast.FunctionDef) and f.name == "beside":
                 assert not f.args.args and not f.args.posonlyargs, f"{path.name}: beside() is the frame's word and is called with nothing; give the helper another name"
+
+
+def test_only_the_frame_brings_a_reader_back_to_his_place():
+    """Firefox brought him there as well, softly, and its way was added to the frame's own jump: 4 to 759 px too far, on five pages, once in ten
+    runs of the browsers' check (1 January 2027). newlook_check.mjs plays Firefox's part in every browser."""
+    js = (STATIC / "frame.js").read_text(encoding="utf-8")
+    assert "history.scrollRestoration = 'manual'" in js and "function leave() {history.scrollRestoration = S.own;" in js
+    assert "scrollBy(" not in js, "a move counted from where the browser is on its way adds up with that way; jump() to a height instead"

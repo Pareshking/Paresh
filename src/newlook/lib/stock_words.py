@@ -293,6 +293,10 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["norules"] = "The list it may be on could not be read just now, so its rules are not shown."
         w["rulehead"] = "Not known just now."
         return None
+    if not f.lists and f.young:
+        w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it yet:</b> {_young(f.young)}"
+        w["norules"], w["rulehead"] = "The rules look only at shares with a place; it has none yet.", "None looks at it yet."
+        return None
     if not f.lists:
         w["rule"] = (sold + "It cannot buy it again:" if sold else f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b>") + f" it buys only from its three lists, and {n} is on none of them."
         w["norules"], w["rulehead"] = "The rules look only at the shares of our three lists; it is on none.", "None looks at it."
@@ -382,10 +386,22 @@ def _next_result(told, due, today) -> str:
     return f"{day(told)}, announced" if told else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
+def _young(y: list) -> str:
+    """[the list, the closes so far, the day it gets a place where that is known]: a member of a list too young to be ranked in it."""
+    from src.engine.momentum import MIN_OBSERVATIONS
+    k, n, on = y
+    have = f"has {n} close{'' if n == 1 else 's'}; a place needs {MIN_OBSERVATIONS}" + (f", on {day(on, True)}" if on else "") if n else "we have no price of it yet"
+    return f"it is {LEFT[k]}, but {have}."
+
+
 def _place(w: dict, f: SimpleNamespace) -> None:
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["h5"], w["s5"] = "Its place is not known just now.", "The list it may be on could not be read. Its price here is its own."
         w["notranked"], w["madehead"] = "The list it may be on could not be read just now.", "Not known just now."
+        return
+    if not f.lists and f.young:
+        w["h5"], w["s5"] = "It has no place yet: it is too young for one.", cap(_young(f.young))
+        w["notranked"], w["madehead"] = f"It has no score and no rank yet: {_young(f.young)}", "Not ranked yet."
         return
     if not f.lists:
         out = " We rank only shares on a list, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")

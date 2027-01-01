@@ -33,6 +33,8 @@ def test_a_company_has_one_name_everywhere():
     assert names.full("X", "Divi's Laboratories Ltd.") == "Divi\u2019s Laboratories"
     assert names.full("X", "CRAFTSMAN AUTOMATION LIMITED") == "Craftsman Automation" and names.full("X", None) == "X"
     assert names.full("SIGMAADV", "anything") == "Sigma Advanced Systems"
+    letters = {"A": "M. K. Jewels", "B": "P N Gadgil Jewellers", "C": "J.K. Cement", "D": "M & B Engineering", "E": "Mrs. Bectors Food Specialities", "F": "V.S.T Tillers Tractors", "G": "BLS International Services", "H": "W P I L", "I": "ITC"}
+    assert list(names.shorts(letters).values()) == ["M. K. Jewels", "P N Gadgil", "J.K. Cement", "D", "Mrs. Bectors", "V.S.T Tillers", "G", "W P I L", "ITC"]          # D and G: too long for a picture, so the code
     short = names.shorts({"A": "Kovai Medical Center", "B": "Kovai Mills", "C": "India Cements", "D": "Glenmark Pharmaceuticals"})
     assert short == {"A": "Kovai Medical", "B": "Kovai Mills", "C": "India Cements", "D": "Glenmark"}
     assert names.sector("Fast Moving Consumer Goods") == "Everyday goods" and names.sector("A new one") == "A new one"

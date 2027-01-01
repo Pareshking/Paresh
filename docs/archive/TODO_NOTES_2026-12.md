@@ -698,6 +698,9 @@ after the glossary audit (#631); Streamlit Cloud runs Python 3.14.10 and already
 
 ## Rows shortened 1 January
 
+- As it stood: | S209 | `requirements.txt` fully pinned by `uv pip compile --universal --python-version 3.14` from a hand-edited `requirements.in` with ranges and reasons (`pyarrow==24.0.0` while Streamlit Cloud forces <25) | Command in its header; Dependabot still opens bumps; after deploy, Production QA green and the boot log replaces no package | [ ] Compiled 23 Nov (#645); pyarrow back to 24.0.0; Dependabot secrets work (24 Dec, #883). Open, January: #883's workflow pins and a `--universal` recompile; then Production QA and boot log. [notes](archive/TODO_NOTES_2026-12.md#s209) |
+- As it stood: | S263 | Full audit of everything (owner, 1 Dec 2026: "make everything perfectly OK, no faults ... full audit of everything ... clean repo with only usable code"; never the ranking or buy/sell rules). Owner, 2 Dec 2026: every live book stays 20 stocks ("Keep 20") | (A) unused code out, (B) workflows' last 14 days green, (C) no past figure from today's state, (D) no live page fault | [~] A to D done, 2 Dec. Open: B2 kept by benchmark (no market-hours guard); Nano, Combined, 1000 replays not measured on the one sector map. [notes](archive/TODO_NOTES_2026-12.md#s263) |
+
 As they stood:
 
 | S246 | A dropped nightly index run is caught up the same night (1 Dec 2026: the 30 Nov `nse_indices.yml` slot started 14.5 h late; Sectors and Indices went stale) | `screener_catchup.yml` dispatches `nse_indices.yml` only when `data/nse_indices_recent.csv` is behind the newest settled session and no index run is queued. Done when one night's step ends "none" and a missed night's dispatches the job, run IDs here | [~] Merged in #733 (31438c8); its index step is now part of S248's general one. [notes](archive/TODO_NOTES_2026-12.md#s246) |
