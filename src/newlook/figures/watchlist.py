@@ -269,7 +269,8 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
             month = pd.to_numeric(r.get("Rank (-1M)"), errors="coerce")
             out[s] = [young, close, line["% 200 EMA"], line["% 50 EMA"], _num(high), iso(here.idxmax()), group, int(r["Rank"]), int(before.get(s, 0)),
                       0 if pd.isna(month) else int(month), of_1000.get(s, 0) if group == 1 else 0, facts["plan"].get(s, 0), facts["limit"](s), facts["delivery"].get(s, 0),
-                      facts["coming"].get(s, 0), 0, facts["last_year"].get(s, 0), packed.closes(filled[:, i]), band[s], old, among.get(s, 0)]
+                      facts["coming"].get(s, 0), 0, facts["last_year"].get(s, 0), packed.closes(filled[:, i]), band[s], old, among.get(s, 0),
+                      0 if close is not None else iso(p.index[-1])]          # the day of its last close: the line of closes above is filled
     return out
 
 

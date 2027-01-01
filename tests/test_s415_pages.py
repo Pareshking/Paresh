@@ -146,3 +146,17 @@ def test_a_running_month_of_indian_money_says_that_it_counts_fewer_of_them():
                "let out;const put=(k,v)=>{out=v};")
     assert got[0].startswith("<b>In December the Indian figure counts banks, insurers and mutual funds only.</b>") and got[1:] == ["", ""]
     assert 'data-t="indianKind"' in script("market", "html") and "in part</small>" in script("market")
+
+
+def test_a_share_without_a_close_today_names_the_day_of_its_own_last_one(monkeypatch):
+    """EL CID Investments, traded on few days: "the last on 31 December", while its own page and the Screener said 30 December."""
+    from src.newlook.figures import watchlist
+    days = pd.bdate_range("2025-10-01", "2027-01-01")
+    closes = pd.DataFrame({"RARE": [100.0 if i < len(days) - 2 and i % 3 == (len(days) - 3) % 3 else None for i in range(len(days))], "DAILY": 50.0}, index=days)
+    monkeypatch.setattr(watchlist, "week_ago", lambda y, d: {})
+    monkeypatch.setattr(watchlist, "among_passing", lambda y: {})
+    have = NS(ranking=pd.DataFrame({"Symbol": ["RARE", "DAILY"], "CMP": [100.0, 50.0], "Rank": [1, 2]}))
+    none = {"first": {}, "plan": {}, "limit": lambda s: 0, "delivery": {}, "coming": {}, "last_year": {}}
+    got = watchlist.ranked_rows({"total_market": have}, closes, days, pd.Series(100.0, index=days), none)
+    assert got["RARE"][1] is None and got["RARE"][21] == "2026-12-30" and got["DAILY"][21] == 0
+    assert "z.last=a[21]||D.days[i]" in script("watchlist")
