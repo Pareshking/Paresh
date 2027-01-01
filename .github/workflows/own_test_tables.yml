@@ -52,6 +52,9 @@ jobs:
           get bse --pattern bse_daily.parquet
           get early --pattern nse_early_close.parquet --pattern nse_early_full.parquet --pattern nse_early_raw.parquet
           get site --pattern nse_long_close.parquet
+          # S413: as the nightly build, so that both read the same sessions; without the store today's session settles at 22:30 IST.
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --output settled.parquet --clobber \
+            || echo "No published Screener store could be read: today's session settles at 22:30 IST."
           # Only a release that answers without the file is "nothing published yet".
           mkdir -p published_own_test
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
@@ -62,7 +65,7 @@ jobs:
           ls -lh pack bse early site published_own_test
       - name: Build the long file, for this run only
         run: |
-          python scripts/build_nse_long_prices.py --since 2008-01-01 --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet
+          python scripts/build_nse_long_prices.py --since 2008-01-01 --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet --settled-store settled.parquet
           ls -lh data_cache/nse_long
       - name: The days at a price limit
         run: |
