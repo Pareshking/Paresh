@@ -25,6 +25,7 @@ function hunter(rows,X){
 /* ---------- the rules, once. Everything the page says about them is built from these ---------- */
 const RULE={buy:20,keep:DATA.meta.rule.keep,high:DATA.meta.rule.high,near:5,places:20,sector:40};   // near: "close to a line", per cent (S369, item 3: the user has not yet confirmed)
 const M=DATA.meta,R$='\u20B9',MI='\u2212',nk=v=>inIN(Math.round(v)),low=s=>/^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+listFirst();                                                               // before the address is read: it writes the list kept in this browser into it
 const HASH=location.hash,Q=new URLSearchParams(location.search);
 /* what is missing goes, nothing stands empty or as a nought: a list whose shares cannot be read, the results, what past years say is usual. (The places are always there: the site ranks anew when no published order is.) */
 const NOBOOK=k=>M.nobook.includes(k),PART=!M.quarter,ST=M.study;
@@ -693,7 +694,6 @@ function read(q){
    Of each entry: key, the choice without the open row; open; kind: 'step', 'card', 'sheet', 'jump'; y, where the reader stood */
 history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
-listFirst();
 /* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
 let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
 const write=(o,push)=>{if(push)LATER=null;history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER?location.href:query()||location.pathname)};

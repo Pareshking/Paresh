@@ -343,7 +343,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if not all(histories.values()):
         logger.warning("New look, Market: who was in the indices is not known (membership_history.json): nothing is counted over their companies.")
     own = former_members.with_former_members(tm.deep, histories[MARKET])
-    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01")
+    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01", filed=True)
     masks = {k: member_mask(h, px.index[px.index >= pd.Timestamp(h["baseline"]["date"])] if h else px.index, [c for c in px.columns if c in ever_members(h)])
              for k, h in histories.items()}
     today, sessions = masks[MARKET].iloc[-1], px.index
@@ -374,7 +374,11 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # how many shares rise
     b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
+    above, can = sp.above_average(px)
+    recent = px[day - pd.DateOffset(months=27):][[c for c in px.columns if c in today.index[today]]]
+    hi, lo, _ = mq._hl_flags(recent) if len(recent.columns) else (recent, recent, None)
     b_tm, b_500 = (sp.to_day(sp.unrounded(f, px, masks[k]), px, masks[k], day) for f, k in ((b_tm, MARKET), (b_500, BROAD)))
+    px = past_prices.on_ours(px, own)           # the counts above are the file's; the changes of the shares from here on are those of every page
     line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
@@ -408,7 +412,6 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
     # sizes
-    above, can = sp.above_average(px)
     level = {k: until(closes.get(k), day) for _, k in SIZES}
     quarter = profits.quarter_of(q, day)
     start = None if quarter is None else mf.on_or_before(sessions, quarter)
@@ -459,8 +462,6 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     sums = earn.pop("core") if earn else None
     in_first = [s for s in members[12] if ind and groups.get(s) == ind[0][0]]
     out["leads"] = leading_sector(ind, closes, pe, sums, quarter, in_first if ind and ind[0][0] not in NARROWER else members[12], ago[12], day)
-    recent = px[day - pd.DateOffset(months=27):][[c for c in px.columns if c in today.index[today]]]
-    hi, lo, _ = mq._hl_flags(recent) if len(recent.columns) else (recent, recent, None)
     fresh = sp.lately_new(hi, lo, list(today.index[today]), groups) if len(recent.columns) else {}
     out["sectors"] = {"rows": [[names.sector(k), m, n] for k, m, n in ind], "fresh": {names.sector(k): v for k, v in fresh.items()}}
     out["earning"] = earn

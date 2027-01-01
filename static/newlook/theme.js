@@ -18,6 +18,8 @@ const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+bigNum(
 const un=(v,p=1)=>v==null?NA:bigNum(v,p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
+/* the list of smaller companies chose from others until December 2026: 11 of the 17 sold on 31 December left for that alone (S415) */
+const SMALLPOOL='Until December 2026 this list chose from companies worth ₹2,000 crore or more outside the 750; since the check of 30 December from those worth ₹1,000 crore or more outside the Nifty 1000.';
 /* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
 const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
 /* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts

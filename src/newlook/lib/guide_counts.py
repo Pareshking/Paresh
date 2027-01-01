@@ -77,7 +77,7 @@ def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
     key = disk_memo.digest("guide", version.long_file(), version.stamp(version.held("membership_history.json")), disk_memo.code_fingerprint())
 
     def count() -> dict:
-        long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2007-01-01")
+        long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2007-01-01", filed=True)
         if reach is None:
             return {}
         long = long[:reach]

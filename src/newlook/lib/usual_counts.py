@@ -93,7 +93,7 @@ def asked(tm) -> dict | None:
         history = membership_for(tm.system)
         if not history:                 # of no past month is it known who was in the index
             return {}
-        long, reach = past_prices.daily(former_members.with_former_members(tm.deep, history), ever_members(history), "2020-06-01")
+        long, reach = past_prices.daily(former_members.with_former_members(tm.deep, history), ever_members(history), "2020-06-01", filed=True)
         if reach is None:
             return {}
         long = long[:reach]

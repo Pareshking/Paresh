@@ -191,10 +191,14 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     # prices that reach back: NSE's long file, then the site's own closes
     wide = _wide(lists)
     own = former_members.with_former_members(tm.deep, history)
-    long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2008-01-01")
+    long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2008-01-01", filed=True)
     m_mask = member_mask(history, long.index[long.index >= mf.SINCE], [c for c in long.columns if c in ever_members(history)])
     if not history:                     # today's companies are those of the list; who was in on another day is not known
         m_mask = pd.DataFrame(True, index=long.index[-1:], columns=[s for s in tm.ranking["Symbol"] if s in long.columns])
+    b_tm = breadth("total_market")
+    b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
+    b_tm = sp.to_day(sp.unrounded(b_tm, long, m_mask), long, m_mask, day) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
+    long = past_prices.on_ours(long, own)       # the shares' changes, lists and highs: by the closes of every page
 
     # profits: the last quarter beside the same one a year before, and what a share costs for a year's profit
     q = profits.read()
@@ -250,9 +254,6 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         out[k] = made
 
     # the market
-    b_tm = breadth("total_market")
-    b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
-    b_tm = sp.to_day(sp.unrounded(b_tm, long, m_mask), long, m_mask, day) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
     depth = mf.below_highs(long, m_mask, market) if reach and history else mf.below_highs(long, m_mask.tail(1), market)
     if not (reach and history):       # without the long file or the lists of members today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)

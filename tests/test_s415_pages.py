@@ -132,9 +132,8 @@ def test_the_last_year_of_sectors_is_counted_from_the_closes_the_table_shows():
     long = pd.DataFrame({"PAID": [177.0 if d < paid else 130.0 for d in days], "SPLIT": 100.0, "GONE": 45.0, "HOLE": 10.0, "LONG": 7.0}, index=days)[:days[-2]]
     got = past_prices.join(long, own, seam)
     assert got.index.equals(days) and list(got.loc[days[-200]][["PAID", "SPLIT", "GONE", "LONG"]]) == [200.0, 50.0, 90.0, 7.0]
-    assert got["PAID"].iloc[0] == 200.0 and got["SPLIT"].eq(50.0).all() and got["HOLE"].notna().all() and got["PAID"].iloc[-1] == 130.0
-    assert past_prices.join(long, own)["PAID"].iloc[0] == 177.0                                                    # the other pages as before
-    assert "pd.DateOffset(months=OURS)" in (pages.STATIC.parents[1] / "src/newlook/figures/sectors.py").read_text(encoding="utf-8")
+    assert got["PAID"].iloc[0] == pytest.approx(200.0) and got["SPLIT"].eq(50.0).all() and got["HOLE"].notna().all() and got["PAID"].iloc[-1] == 130.0
+    assert past_prices.join(long, own)["PAID"].iloc[0] == 177.0                                                    # the counts of the long file as before
 
 
 # ── Market ────────────────────────────────────────────────────────────────────

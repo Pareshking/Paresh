@@ -18,6 +18,7 @@ from src.core.logger import logger
 from src.newlook.lib.book_figures import to_show
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
+MONTHS = 14                 # of the site's own closes, by which the places are counted: every span to a year, and some weeks before
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
 TESTED = FILE.with_name("backtest_page.json")       # the new Backtest page's own figures; there once that page is
 OLD = 45                # days the weekly file may end before the site's last evening
@@ -136,18 +137,10 @@ def join(long: pd.DataFrame | None, own: pd.DataFrame, ours: pd.Timestamp | None
     """The long file's closes, then `own` after its last day. The two may stand on different splits, so each company's old part is
     put on `own`'s basis at the last day both have; a company the long file lacks keeps its own column.
 
-    `ours`: from the day after this one `own` counts already, and the long file stands only where `own` has no close. The long file takes a very large
-    dividend out of the older prices and the site's own closes, by which the places are counted, do not: PTC India fell 17.6% in six months by the
-    one and 27.0% by the other (S415)."""
+    `ours`: from the day after this one the closes of `own` stand for themselves (`on_ours`)."""
     if long is None or long.empty:
         return one_block(own)
     long = long[long.index <= own.index[-1]].astype("float64")
-    if ours is not None and len(before := long[:ours]) and long.index[-1] > before.index[-1]:
-        both = [c for c in long.columns if c in own.columns]
-        gaps = long[long.index > before.index[-1]].copy()
-        gaps[both] *= (own[both].reindex(long.index) / long[both]).where(lambda r: r > 0).ffill().bfill().fillna(1.0).loc[gaps.index]
-        out = join(before, own)
-        return one_block(out.reindex(out.index.union(gaps.index)).fillna(gaps))
     after = own[own.index > long.index[-1]]
     both = [c for c in own.columns if c in long.columns]
     a, b = long[both], own[both].reindex(long.index)
@@ -156,16 +149,41 @@ def join(long: pd.DataFrame | None, own: pd.DataFrame, ours: pd.Timestamp | None
     old = long.copy()
     old[both] = a * scale
     extra = own[[c for c in own.columns if c not in long.columns]].reindex(long.index)
-    return one_block(pd.concat([pd.concat([old, extra], axis=1), after.reindex(columns=[*old.columns, *extra.columns])]))
+    out = one_block(pd.concat([pd.concat([old, extra], axis=1), after.reindex(columns=[*old.columns, *extra.columns])]))
+    return out if ours is None else on_ours(out, own, ours)
 
 
-def daily(own: pd.DataFrame, wanted, since: str, ours: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+def on_ours(joined: pd.DataFrame, own: pd.DataFrame, ours: pd.Timestamp | None = None) -> pd.DataFrame:
+    """`joined` (`join`) with the site's own closes from the day after `ours` on, by itself MONTHS before the last one; changed in place. The long file takes a
+    very large dividend out of the older prices, and the site's own closes, by which the places are counted, do not: PTC India fell 17.6% in six
+    months by the one and 27.0% by the other, and the middle power company 12.3% in a year on Market and 16.5% on Sectors (S415). So every span to a
+    year is counted from these on all pages. Where the site has no close the joined one stands, on the site's basis; so do all older ones. A share
+    begins with its first day in `joined`, as before: our own may hold closes of the other exchange from before it came to the NSE (`under_a_year`)."""
+    ours = own.index[-1] - pd.DateOffset(months=MONTHS) if ours is None else ours
+    both = [c for c in joined.columns if c in own.columns]
+    near = joined.loc[joined.index > ours - pd.DateOffset(months=2), both]
+    there = near.notna().cummax() | joined.loc[joined.index <= near.index[0], both].notna().any()
+    mine = own[both].reindex(near.index).where(there)
+    by = (mine / near).where(lambda r: r > 0).ffill().bfill().fillna(1.0)
+    first = near.index > ours
+    if not first.any():
+        return joined
+    before = by[~first].iloc[-1] if (~first).any() else by.iloc[0]
+    moved = before.index[(before - 1).abs() > 1e-9]
+    if len(moved):
+        joined.loc[joined.index <= ours, moved] *= before[moved]
+    joined.loc[joined.index > ours, both] = mine[first].fillna((near * by)[first])
+    return joined
+
+
+def daily(own: pd.DataFrame, wanted, since: str, filed: bool = False) -> tuple[pd.DataFrame, pd.Timestamp | None]:
     """(daily closes of `wanted` since `since`, the long file's last day). Without the long file, None and the site's own closes alone,
-    which are daily for about the last year. `ours`: as in `join`."""
+    which are daily for about the last year. `filed`: the long file's closes to its last day, as the counts of data/breadth_history.csv and the
+    questions of past prices are made from them; else the last MONTHS are the site's own (`on_ours`)."""
     from src.loaders import nse_long
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
-    return join(long, own, ours), None if long is None or long.empty else min(long.index[-1], own.index[-1])
+    return join(long, own, None if filed else own.index[-1] - pd.DateOffset(months=MONTHS)), None if long is None or long.empty else min(long.index[-1], own.index[-1])
 
 
 def trades_as_recorded(history: dict | None) -> bool:

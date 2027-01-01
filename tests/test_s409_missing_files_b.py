@@ -391,7 +391,7 @@ def past_of_the_guide(monkeypatch, tmp_path, history: dict, h500: dict) -> dict:
     monkeypatch.setattr(disk_memo, "get", lambda name, key, build, **_: build())
     monkeypatch.setattr(version, "held", lambda name: tmp_path / name)
     monkeypatch.setattr(version, "long_file", lambda: "1")
-    monkeypatch.setattr(past_prices, "daily", lambda *_: (own, days[-1]))
+    monkeypatch.setattr(past_prices, "daily", lambda *_, **__: (own, days[-1]))
     return guide_counts.asked(own, history, h500)
 
 

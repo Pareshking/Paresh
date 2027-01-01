@@ -54,16 +54,33 @@ def before(day: pd.Timestamp | None = None) -> dict | None:
     return past_prices.counted("record_rule", day)
 
 
-def practice() -> dict:
-    """The practice books, as today's Portfolio has them (S243): those with a finished month beside this list over the same months, and
-    the ones that wait for their first."""
+def practice(equity: pd.Series | None = None) -> dict:
+    """The practice books, as today's Portfolio has them (S243): those with a finished month beside this list over the same days, and
+    the ones that wait for their first. `equity`: this list's own value day by day. A practice book begins with its first purchase, until December
+    2026 at the close of a month's first session, while this list's months run from the close before: "Near its high" stood half a point behind
+    over two different spans and level over one (S415)."""
     from src.ui.views.portfolio_page import shadows
     try:
         rows, waiting = shadows()
     except Exception:  # noqa: BLE001 - the practice books cost their own table, not the page
         logger.exception("Portfolio: the practice books could not be read.")
         return {"rows": None, "waiting": []}
-    return {"rows": [[r[0], r[1], r[2], r[3], *(number(v) for v in r[4:7])] for r in rows], "waiting": waiting}
+    out = []
+    for name, note, months, since, mine, theirs, lead in rows:
+        if mine is not None and equity is not None and len(equity):
+            theirs = beside_practice(equity, pd.Period(since, "M"), months)
+            lead = None if theirs is None else mine - theirs
+        out.append([name, note, months, since, number(mine), number(theirs), number(lead)])
+    return {"rows": out, "waiting": waiting}
+
+
+def beside_practice(equity: pd.Series, first: pd.Period, months: int) -> float | None:
+    """What this list made, in per cent, from the first purchase of a practice book that began in `first` to the end of its last finished month."""
+    from src.engine.rebalance_calendar import last_session_fill
+    days = equity.index
+    bought = days[days.to_period("M") < first][-1:] if last_session_fill(first) else days[days.to_period("M") >= first][:1]
+    end = days[days.to_period("M") <= first + months - 1][-1:]
+    return None if not len(bought) or not len(end) or end[0] <= bought[0] else float(equity[end[0]] / equity[bought[0]] - 1) * 100
 
 
 def versions(ledger: dict) -> dict | None:
@@ -299,7 +316,7 @@ def make(site: Any) -> dict:
     check, fill = next_rebalance(day)
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
-        "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
+        "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice(None if tm.unread or not len(tm.book) else tm.series.equity)}
     if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
         # the page says so, and keeps the way to the two other lists (S411)
         others = young_lists(read, day, index, volume)
@@ -388,7 +405,10 @@ def make(site: Any) -> dict:
     out["limited"] = limit_trades.limited(limits, [h["s"] for h in held])
     out["stuck"] = [h["s"] for h in held if limits.run(h["s"], "L", True)]
     out["lists"] = record.lists(tm, start)
-    out["lines"] = [[iso(r["Period Start"]), r["Symbol"], re.sub(r"[^A-Za-z]*\(.*|[^A-Za-z]", "", str(r["Action"])).capitalize(), number(r["Price"], 2),
+    # a share kept in the last list stands in the record with today's close; the file gives the close of the day in its row, as in every older list (S415)
+    last = tm.record["tradebook"]["Period Start"].max()
+    then = lambda r: float(px[:pd.Timestamp(last)][r["Symbol"]].iloc[-1]) if r["Period Start"] == last and "HOLD" in str(r["Action"]) and r["Symbol"] in px else r["Price"]  # noqa: E731
+    out["lines"] = [[iso(r["Period Start"]), r["Symbol"], re.sub(r"[^A-Za-z]*\(.*|[^A-Za-z]", "", str(r["Action"])).capitalize(), number(then(r), 2),
                      number(r["Weight %"], 2), str(r["Reason / Signal"])] for r in tm.record["tradebook"].to_dict("records")]
     now = tm.series.table.set_index("Symbol")["Weight %"]
     traded = {k: bf.traded_a_day(list(now.index), px, volume("total_market"), k) for k in (20, 60)}
