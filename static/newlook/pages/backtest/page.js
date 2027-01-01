@@ -1112,13 +1112,13 @@ const BUSY=6e3,poll=R=>{clearTimeout(clock);clock=setTimeout(()=>{if(ST.run!==R)
 function sorry(h,t,b=AGAIN){clearTimeout(clock);if(ST.run?.cmp)ST.bad=h+' '+t;else ST.note={c:'warn1',h,t,b};ST.run=null;stat();foot();pair();say2(h+' '+t)}
 addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==R.id)return;R.heard=performance.now();R.told=true;const held=!!R.busy;R.busy=!!m.busy;if(held!==R.busy&&(m.state==='run'||m.state==='wait')){foot();say2(R.busy?'The site is busy. Your test starts as soon as there is room.':'Your test runs now.')}
   if(m.state==='wait'||m.state==='run'){const was=R.ahead;Object.assign(R,{ahead:m.state==="wait"?m.ahead:0,usual:m.usual,part:m.part});stat();if(!!was!==!!R.ahead){foot();pair()}if(was&&!R.ahead&&!R.busy)say2('Running. Usually about '+secs(R.usual)+'.');return}
-  clearTimeout(clock);if(m.state==='done'){ST.run=null;hold(R.d,m.result);return R.cmp?both(true):finish(R.d,m.result)}
+  clearTimeout(clock);if(m.state==='done'){ST.run=null;hold(R.d,m.result);if(!R.cmp){finish(R.d,m.result);return pair()}if(R.cmp===ticked())return both(true);tried(R.d);stat();foot();return pair()}
   if(m.state==='cannot')return sorry('This cannot run.',m.words,'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
   if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?cap(m.words)+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
   sorry('The test broke off.','It gave no result. Your changes are kept.')});
 function apply(){const d=cl(ST.d),B=bads(d);ST.note=null;view('res');if(B.length){stat();foot();say2('This cannot run. '+B[0][1]);return}
   $('#o-res').scrollTop=0;start(d)}
-function start(d,cmp){const R=ST.run={d,cmp,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahead:0,usual:0,part:0,at:performance.now(),heard:performance.now()};stat();foot();say2('Running.');send(R,'run');poll(R)}
+function start(d,cmp){if(ST.run)send(ST.run,'stop');const R=ST.run={d,cmp,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahead:0,usual:0,part:0,at:performance.now(),heard:performance.now()};stat();foot();say2('Running.');send(R,'run');poll(R)}
 function finish(d,got){const R=solve(d,got);seen();if(counts(R)&&!BOX.c.includes(R.all))BOX.c.push(R.all);keep();ST.done={d,R,nth:BOX.c.indexOf(R.all)+1||BOX.c.length,old:''};const sv=BOX.t.find(x=>x.r===pack(d));if(sv)ST.done.old=`<b>You saved it on ${day(sv.on,{y:1})} as “${esc(sv.n)}”,</b> with prices to ${monOf(+sv.to)}${sv.f&&R.you?.y!=null?(sv.f[0]===R.you.y?': the figures are the same':`: ${f1(sv.f[0])}% a year then, ${f1(R.you.y)}% now`):''}.`;
   addr(pack(d));ownResult();paint();pair();$('#o-res').scrollTop=0;say2(headline(R).join(' '))}
 /* what the reader has tried in the sentence of the page counts too */
@@ -1145,15 +1145,18 @@ function mineList(){const h=$('#o-my'),T1=BOX.t;ST.cmp=ST.cmp.filter(i=>i<T1.len
 `}
 /* two saved tests, over the months both cover, each begun in the first of them, as in a result of its own. One without figures says so, and is run from here: the reader's own press, one after the other */
 const mates=()=>{const q=ST.cmp.map(i=>({n:BOX.t[i].n,d:unpack(BOX.t[i].r).d})),r=q.map(x=>range(x.d)),a=Math.max(...r.map(x=>x[0])),b=Math.min(...r.map(x=>x[1]));return{a,b,q:q.map(x=>({...x,c:over2(x.d,a,b)}))}};
+/* the two that are ticked, by their rules: a run for a pair goes on only while the same two stand there */
+const ticked=()=>ST.cmp.map(i=>BOX.t[i].r).join('|');
 const pair=()=>{const h=$('.ocmp',SH);if(h&&ST.cmp.length===2)h.innerHTML=SIDE+cmpTable()};
 function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These two share less than a year, so they cannot stand side by side.</p>';
   const S=q.map(x=>known(x.c)),no=q.filter((x,i)=>!S[i]).map(x=>`“${esc(x.n)}”`);
-  if(no.length)return ST.run?.cmp?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
+  if(no.length)return ST.run?.cmp===ticked()?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:ST.run?'<p class="fine">Another test of yours is still running. When it is done, these can run.</p>':`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
   let us=S.map(R=>R.you||R.live);if(!us.every(u=>u.y5!=null))us=us.map(({y5,fall5,...u})=>u);
   return`<p class="fine">${monOf(a+1)} to ${monOf(b)}, the same months for all.</p>${table({...(S.find(R=>R.got)||S[0]),a,b},us,q.map(x=>x.n))}<p class="fine">Which of two looks better can be luck too. What it could do stands under each result.</p>`}
+const tried=d=>{const R=solve(d);if(counts(R)&&!BOX.c.includes(R.all)){BOX.c.push(R.all);keep()}};
 /* the next of the two that has no figures. A test that came with a link and is run here first is one more that the reader has tried */
-function both(ran){const{q}=mates(),x=q.find(x=>!known(x.c));if(ran){q.filter(x=>x!==q.find(y=>!known(y.c))&&known(x.c)).forEach(x=>{const R=solve(x.d);if(counts(R)&&!BOX.c.includes(R.all))BOX.c.push(R.all)});keep()}
-  ST.bad='';const B=x?bads(x.c):[];if(B.length)ST.bad='This cannot run. '+B[0][1];else if(x)return start(x.c,true),pair();stat();foot();pair();if(ran&&!x)say2('The two stand side by side.')}
+function both(ran){const{q}=mates(),x=q.find(x=>!known(x.c));if(!ran&&ST.run)return;if(ran)q.filter(x=>x!==q.find(y=>!known(y.c))&&known(x.c)).forEach(x=>tried(x.d));
+  ST.bad='';const B=x?bads(x.c):[];if(B.length)ST.bad='This cannot run. '+B[0][1];else if(x)return start(x.c,ticked()),pair();stat();foot();pair();if(ran&&!x)say2('The two stand side by side.')}
 /* a link that brings tests back */
 function bring(t){let L;try{L=JSON.parse(b64.d(t))}catch{L=null}if(!Array.isArray(L))return ST.note={c:'warn1',h:'This link could not be read.',t:'It may have been cut when it was sent. Copy it again.'};let n=0,g=0;
   L.slice(0,200).forEach(([nm,r])=>{if(typeof nm!=='string'||typeof r!=='string'||r.length>1500||/[<>"'&\s]/.test(r))return;/* rules have no such signs: what has is no test of ours */if(unpack(r).gone.length)g++;if(BOX.t.some(x=>x.r===r&&low(x.n)===low(nm)))return;BOX.t.push({n:BOX.t.some(x=>low(x.n)===low(nm))?free(nm.slice(0,44)):nm.slice(0,48),r,on:TODAYS(),to:String(LAST),f:null});n++});keep();
@@ -1163,11 +1166,11 @@ function byLink(t){const{d,gone}=unpack(t);ST.d=d;const n=chipsOf(d).length;if(g
 
 /* ============ 8. HANDS ============ */
 const edit=fn=>{fn();ST.note=null;paint()};
-const setV=(id,v)=>{const d=ST.d,b=over(d)[id]??SB[id].d;if(v===b)delete d.ch[id];else d.ch[id]=v;if(id==='list'&&v==='n500'&&d.ch.shares==='20')delete d.ch.shares};
+const setV=(id,v)=>{const d=ST.d,b=over(d)[id]??SB[id].d;if(v===b)delete d.ch[id];else d.ch[id]=v;if(id==='list'&&v==='n500'&&d.ch.shares===String(was0(d)))delete d.ch.shares};
 SH.addEventListener('change',e=>{const i=e.target,m=/^o-(.+)$/.exec(i.name||'');
   if(i.name==='oview'){view(i.value);if(i.value==='my')mineList();return}
   if(i.name==='o-ready')return edit(()=>ST.d={set:i.value==='live'?null:i.value,ch:{}});
-  if(i.dataset.cmp){const k=+i.dataset.cmp,y=$('#o-my').scrollTop;ST.cmp=i.checked?[...ST.cmp,k].slice(-2):ST.cmp.filter(q=>q!==k);mineList();$('#o-my').scrollTop=y;$(`[data-cmp="${k}"]`,SH)?.focus({preventScroll:true});return}
+  if(i.dataset.cmp){ST.bad='';const k=+i.dataset.cmp,y=$('#o-my').scrollTop;ST.cmp=i.checked?[...ST.cmp,k].slice(-2):ST.cmp.filter(q=>q!==k);mineList();$('#o-my').scrollTop=y;$(`[data-cmp="${k}"]`,SH)?.focus({preventScroll:true});return}
   if(i.dataset.mon){const s=i.dataset.mon.split(':')[0],k=(+$(`[data-mon="${s}:y"]`,SH).value-1999)*12+ +$(`[data-mon="${s}:m"]`,SH).value-5-(s==='from'?1:0);return edit(()=>setV(s,String(Math.max(s==='from'?0:1,Math.min(LAST,k)))))}
   if(m&&SB[m[1]]){const s=SB[m[1]];if(i.value[0]!=='*')edit(()=>setV(s.id,i.value));else if(s.month)i.closest('.oo').querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));else{own1(s,+i.value.slice(1));$(`[data-own^="${s.id}:${i.value.slice(1)}:"]`,SH)?.focus({preventScroll:true})}}});
 /* numbers typed by the reader are taken as they are typed */
@@ -1193,7 +1196,7 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='open'){const u=unpack(BOX.t[i].r);if(u.gone.length){byLink(BOX.t[i].r);view('res');paint()}else{ST.d=u.d;paint();apply()}}
   else if(a==='copy1'||a==='copyall'){const all=a==='copyall',l=all?linkAll():linkOf(b.dataset.r),ok=await copy(l),s=li||all?$('#o-mysay'):$('#o-savesay');s.innerHTML=!ok?`Copy it from here: <span class="ourl">${esc(l)}</span>`:all?`<b>Copied: one link with ${num(BOX.t.length)} test${BOX.t.length===1?'':'s'}.</b> Keep it in a note or a mail to yourself; opened anywhere, it brings them all back.`:'<b>Its link is copied.</b> It opens the same rules on another device.';b.focus({preventScroll:true});say2(s.textContent)}
   else if(a==='name'||a==='del'||a==='no'){const hi=li.getBoundingClientRect().height;ST.ask=a==='no'?null:{i,k:a};mineList();if(a!=='no')$(`[data-i="${i}"]`,SH).style.minBlockSize=hi+'px';if(a==='name'){$('#o-ren').focus();$('#o-ren').select()}else $(`[data-i="${i}"] [data-o=${a==='del'?'no':'open'}]`,SH).focus({preventScroll:true})}
-  else if(a==='del2'){const n=BOX.t[i].n;BOX.t.splice(i,1);ST.cmp=[];ST.ask=null;keep();mineList();save();foot();$('#o-my').focus({preventScroll:true});say2(`${n} is deleted.`)}});
+  else if(a==='del2'){const n=BOX.t[i].n;BOX.t.splice(i,1);ST.cmp=[];ST.bad='';ST.ask=null;keep();mineList();save();foot();$('#o-my').focus({preventScroll:true});say2(`${n} is deleted.`)}});
 /* the page behind keeps its place: what does not scroll in the sheet does not scroll the page either */
 ['wheel','touchmove'].forEach(t=>SH.addEventListener(t,e=>{if(!e.target.closest('.op,.ochips'))e.preventDefault()},{passive:false}));
 /* Back closes the sheet and stays on the page, and Forward opens it again: opened by hand, the sheet is a step of its own in the browser's history, as on the Screener. The `key` in both entries tells frame.js that they are one page. However it is closed, that step is taken back, so no Back is left that does nothing. Opened by an address (?test=), there is no page before it, and Back leaves as it did */
