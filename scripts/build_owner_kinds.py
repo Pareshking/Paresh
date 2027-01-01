@@ -9,7 +9,7 @@ who stand behind it. The rules are in docs/archive/S359_COMPANIES/rules.md, sect
 
 One row a company: ticker, kind, name, part, all, day, filed, why.
   kind    government, parent, owner (a company with less than half), family, persons, person, trust, none (it names no promoter), unknown
-  name    of a parent: the company; of a government: "India" or the state; of a family: "founding" where the company has borne its name since it listed
+  name    of a parent: the company; of a government: "India" or the state; of a family or people: nothing, no private person is named
   through a state's holding through another company: that company
   part    what the named one holds in its own name, in % of all shares; all: what all promoters hold; day: the count is of this day; filed: sent
   why     what in the file said so, for a second reader
@@ -36,7 +36,6 @@ sys.path.insert(0, str(ROOT))
 from src.loaders import owner_kinds  # noqa: E402
 
 EQUITY = ROOT / "data" / "reference" / "nse" / "equity_l.csv"
-RENAMED = ROOT / "data" / "reference" / "nse" / "namechange.csv"
 BSE_MOST = 10
 DAYS, MOVED = 100, .1       # the list asked for each night goes back so far, over a whole quarter: what one night leaves the next one takes; in % of all shares
 LINES = {"NameOfTheCompany", "WhetherTheListedEntityIsPublicSectorUndertaking", "NameOfTheShareholder", "ShareholdingAsAPercentageOfTotalNumberOfShares", "CategoryOfOtherIndianShareholders",
@@ -89,8 +88,8 @@ def _part(of: dict, hundred: int = 100) -> float:
         return 0.0
 
 
-def family(people: list[tuple[str, float]], company: str = "", trusts: bool = False) -> tuple[str, bool]:
-    """(family, person or persons; whether the company bears their name).
+def family(people: list[tuple[str, float]], trusts: bool = False) -> str:
+    """family, person or persons.
 
     people: (name, what he holds). A family is one name borne by those who hold two thirds of it, or a trust called the family's own (`trusts`). A name
     stands in any order ("VACHANI KAMAL"), so a word counts wherever it stands, unless it is one of COMMON; a line may name several ("Mukesh Ambani
@@ -103,18 +102,16 @@ def family(people: list[tuple[str, float]], company: str = "", trusts: bool = Fa
         each.setdefault(same, [words, 0.0])[1] += v
     held = sum(v for _, v in each.values())
     shared = {w: sum(v for ws, v in each.values() if w in ws) for w, n in Counter(w for ws, _ in each.values() for w in ws).items() if n > 1}
-    called = re.sub(r"['\u2019]s\b|[^a-z ]", " ", company.lower()).split()
-    bears = any(len(w) > 3 and w in called and v >= held / 5 for w, v in shared.items())
     several = len(each) > 1 or any(re.search(r",| and | & ", n) for n, _ in people)
     top = max((v for _, v in each.values()), default=0.0)
     if trusts or any(v > 2 / 3 * held if held else True for v in shared.values()):
-        return "family", bears
-    return "person" if not several or (held and top >= .95 * held) else "persons", bears
+        return "family"
+    return "person" if not several or (held and top >= .95 * held) else "persons"
 
 
-def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None = None) -> dict:
-    """{kind, name, through, part, why} of one filing (`read`). listed: {plain(name): name} of the companies of the exchange; former: {plain(name):
-    the names a company had before}. The word founders is not in the file: see docs/archive/S359_COMPANIES/rules.md, O11."""
+def kind_of(f: dict, listed: dict[str, str]) -> dict:
+    """{kind, name, through, part, why} of one filing (`read`). listed: {plain(name): name} of the companies of the exchange. Who founded a company
+    is not in the file, and its name does not say it: see docs/archive/S359_COMPANIES/rules.md, O11."""
     out = {"kind": "unknown", "name": "", "through": "", "part": None, "why": ""}
     who, total, own = f["who"], f["all"], f["company"]
     if total < .005:
@@ -142,7 +139,7 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
                           "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
     if people:
         persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
-        kind, bears = family(persons, own, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", " ".join([x["name"], *x["behind"]]), re.I)) > of["people"] / 2)
+        kind = family(persons, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", " ".join([x["name"], *x["behind"]]), re.I)) > of["people"] / 2)
         words = {w for n, _ in persons for w in re.findall(r"[a-z]{4,}", n.lower())} - COMMON
         # companies filed beside people are theirs where they are not listed, or bear their name; of one abroad nothing says so
         beside = [x for x in companies if (x["where"] == "indian" and plain(x["name"]) not in listed) or _first(x["name"]) in words] if stand else []
@@ -150,8 +147,7 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
         other = max((x["part"] for x in [*companies, *state] if x not in beside), default=0.0)
         if theirs > .6 * total or (theirs >= total / 2 and other <= theirs / 3):
             kind = "persons" if kind == "person" and of["people"] <= total / 2 else kind         # who stands behind the companies beside him, the file does not say
-            founding = bears and all(any(w in old.lower() for w in words if w in own.lower()) for old in (former or {}).get(plain(own), ()))
-            return out | {"kind": kind, "name": "founding" if founding else "", "part": round(theirs, 2), "why": "people, or people behind its companies and trusts" if of["people"] > total / 2 else "people, and companies filed with them"}
+            return out | {"kind": kind, "part": round(theirs, 2), "why": "people, or people behind its companies and trusts" if of["people"] > total / 2 else "people, and companies filed with them"}
     if of["trusts"] > total / 2:
         return out | {"kind": "trust", "name": tidy(trusts[0]["name"], listed, own), "part": trusts[0]["part"], "why": "a trust, nobody named behind it"}
     return out | {"why": "no one kind holds most of it"}
@@ -228,20 +224,16 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
 
 # ── the file ──────────────────────────────────────────────────────────────────
 
-def known() -> tuple[dict[str, str], dict[str, set[str]]]:
-    """({plain name: name} of every company the exchange lists, {plain name: the names it had before})."""
+def known() -> dict[str, str]:
+    """{plain name: name} of every company the exchange lists."""
     from src.newlook.lib import names
     now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"], keep_default_na=False)
-    former: dict[str, set[str]] = {}
-    for _, g in pd.read_csv(RENAMED, skipinitialspace=True).dropna(how="any").groupby("SYMBOL"):
-        for new in set(g["NEW NAME OF THE COMPANY"]):
-            former.setdefault(plain(new), set()).update(g["OLD NAME OF THE COMPANY"])
-    return {plain(n): names.full(s, n) for s, n in zip(now["SYMBOL"], now["NAME OF COMPANY"], strict=True)}, former
+    return {plain(n): names.full(s, n) for s, n in zip(now["SYMBOL"], now["NAME OF COMPANY"], strict=True)}
 
 
-def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str], former: dict[str, set[str]]) -> dict:
+def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str]) -> dict:
     f = read(lines)
-    return {"ticker": symbol, **kind_of(f, listed, former), "all": round(f["all"], 2), "day": day, "filed": str(filed)[:10]}
+    return {"ticker": symbol, **kind_of(f, listed), "all": round(f["all"], 2), "day": day, "filed": str(filed)[:10]}
 
 
 def whose_state(d: pd.DataFrame, listed: dict[str, str]) -> pd.DataFrame:
@@ -259,7 +251,7 @@ def write(new: list[dict], out: Path) -> pd.DataFrame:
     old = owner_kinds.rows(out)
     parts = [x for x in (old, pd.DataFrame(new, columns=owner_kinds.COLUMNS)) if len(x)]
     d = pd.concat(parts, ignore_index=True).drop_duplicates("ticker", keep="last").sort_values("ticker")
-    d = whose_state(d.fillna({"name": "", "through": ""}), known()[0])
+    d = whose_state(d.fillna({"name": "", "through": ""}), known())
     d["part"], d["all"] = d["part"].astype(float).round(2), d["all"].astype(float).round(2)
     d.to_csv(out, index=False, lineterminator="\n")
     return d
@@ -268,14 +260,14 @@ def write(new: list[dict], out: Path) -> pd.DataFrame:
 def build(files: list[Path], out: Path) -> int:
     """From the filings read once (columns as in scripts/collect_owner_files.py), one company after the other."""
     import pyarrow.parquet as pq
-    listed, former = known()
+    listed = known()
     got: dict[tuple, list] = {}
     for p in files:
         for b in pq.ParquetFile(p).iter_batches(columns=["symbol", "quarter", "sent", "line", "start", "end", "part", "value"], batch_size=200_000):
             for s, q, sent, *line in zip(*(b.column(i).to_pylist() for i in range(8)), strict=True):
                 if line[0] in LINES:
                     got.setdefault((s, q, sent or ""), []).append(tuple(line))
-    rows = [row(s, q, sent, lines, listed, former) for (s, q, sent), lines in sorted(got.items())]
+    rows = [row(s, q, sent, lines, listed) for (s, q, sent), lines in sorted(got.items())]
     d = write(rows, out)
     print(f"{len(rows):,} filings; {len(d):,} companies: {d['kind'].value_counts().to_dict()}")
     return 0
@@ -332,10 +324,10 @@ def renew(out: Path, most: int) -> int:
         if left > 0 and old:
             k = today.toordinal() * BSE_MOST % len(old)                # another ten each night: one that files no more must not hold up the rest
             files.read_bse(cache, old[k:] + old[:k], 1.5, held.set_index("ticker")["day"].to_dict(), min(left, BSE_MOST))
-        listed, former = known()
+        listed = known()
         import gzip
         new = [json.loads(gzip.decompress(p.read_bytes())) for p in sorted(cache.glob("*.json.gz"))]
-    rows = [row(d["symbol"], d["quarter"], d["sent"], [tuple(x) for x in d["lines"]], listed, former) for d in new]
+    rows = [row(d["symbol"], d["quarter"], d["sent"], [tuple(x) for x in d["lines"]], listed) for d in new]
     before = held.set_index("ticker")
     for x in rows:
         was = before.loc[x["ticker"]] if x["ticker"] in before.index else None

@@ -31,8 +31,8 @@ def filing(*who, company="Velvet Mills Limited", psu=False, behind=(), total=Non
     return [*out, ("ShareholdingAsAPercentageOfTotalNumberOfShares", "", "", "ShareholdingOfPromoterAndPromoterGroupMember", str(all_ / 100))]
 
 
-def kind(*who, former=None, **k) -> tuple[str, str]:
-    r = b.kind_of(b.read(filing(*who, **k)), LISTED, former)
+def kind(*who, **k) -> tuple[str, str]:
+    r = b.kind_of(b.read(filing(*who, **k)), LISTED)
     return r["kind"], r["name"] or r["through"]
 
 
@@ -49,7 +49,6 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((("state", "President of India", 45), ("india", "Zeta Insurance Limited", 49, BODY)), {"psu": True}, ("government", "India")),
     ((("state", "President of India", 0), ("india", "BHARAT POWER CORPORATION LIMITED", 55, BODY)), {"psu": True}, ("government", "India")),
     ((("abroad", "Meturit AG", 51, BODY), ("abroad", "Velvet Inc", 24, BODY)), {"company": "Velvet India Limited"}, ("parent", "Velvet Inc")),                       # the name a reader knows, not that of its holding company
-    ((ONE, TWO), {"company": "Velu Mills Limited", "former": {"velu mills": {"Velu Textiles Limited"}}}, ("family", "founding")),
     ((("abroad", "WIDGETS PLC", 50, BODY), ("abroad", "Widgets Overseas BV", 12, BODY)), {}, ("parent", "Widgets")),
     ((("abroad", "VELVET MILLS AG", 75, BODY),), {}, ("parent", "Velvet Mills AG")),                                                        # else it would read like the company itself
     ((("india", "Zeta Sons Private Limited", 72, BODY),), {}, ("parent", "Zeta Sons")),
@@ -61,11 +60,11 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((("india", "Alpha Industries Limited", 57, BODY), ("person", "Ravi Velu", 2)), {}, ("parent", "Alpha Industries")),            # listed: by its name, whoever owns it
     ((("india", "PSV FAMILY TRUST", 30, TRUST), ("person", "Ravi Velu", 4)), {}, ("family", "")),
     ((("india", "Zeta Foundation Trust", 30, TRUST),), {}, ("trust", "Zeta Foundation Trust")),
-    ((ONE, TWO), {}, ("family", "")), ((ONE, TWO), {"company": "Velu Mills Limited"}, ("family", "founding")),
-    ((ONE, TWO), {"company": "Velu Mills Limited", "former": {"velu mills": {"Kappa Textiles Limited"}}}, ("family", "")),                                       # it had another name before: whose, no file says
+    ((ONE, TWO), {}, ("family", "")),
+    ((ONE, TWO), {"company": "Velu Mills Limited"}, ("family", "")),            # its name does not say that they founded it: a family may buy and rename
     ((ONE, OTHER), {}, ("persons", "")), ((ONE,), {}, ("person", "")),
     ((("person", "Jasbir Singh", 20), ("person", "Daljit Singh", 18)), {}, ("persons", "")),                                          # a name of millions is no family
-    ((("india", "Velu Seeds Private Limited", 27, BODY), ("india", "Velu Grains Limited", 23, BODY), ("person", "Ravi Velu", 1), ("person", "Meena Velu", 1)), {"company": "Velu Mills Limited"}, ("family", "founding")),
+    ((("india", "Velu Seeds Private Limited", 27, BODY), ("india", "Velu Grains Limited", 23, BODY), ("person", "Ravi Velu", 1), ("person", "Meena Velu", 1)), {"company": "Velu Mills Limited"}, ("family", "")),
     ((("abroad", "Two Seas Limited", 39, BODY), ONE, TWO), {}, ("unknown", "")),                                                      # two kinds, neither with most of it
     ((("india", "Oil One Limited", 12.5, BODY), ("india", "Gas Two Limited", 12.5, BODY), ("india", "Coal Three Limited", 12.5, BODY)), {}, ("unknown", "")),
     ((), {}, ("none", "")),
@@ -94,7 +93,7 @@ def test_who_stands_behind_a_holder_is_found_under_another_spelling(holder, file
 
 
 def test_no_private_name_and_no_lead_to_one_is_kept():
-    r = b.row("AAA", "2026-09-30", "2026-10-14 10:00", filing(ONE, TWO), LISTED, {})
+    r = b.row("AAA", "2026-09-30", "2026-10-14 10:00", filing(ONE, TWO), LISTED)
     assert set(r) == set(owner_kinds.COLUMNS) and not any(w in str(r).lower() for w in ("velu", "ravi", "meena"))
 
 
@@ -135,9 +134,9 @@ def test_a_public_sector_bank_keeps_its_owner_without_a_filing():
 
 def test_the_file_goes_there_and_back_and_an_old_count_says_nothing(tmp_path):
     out = tmp_path / "kinds.csv"
-    rows = [b.row(s, day, "2026-10-14", filing(("india", "Zeta Sons Private Limited", 72, BODY)), LISTED, {}) for s, day in (("AAA", "2026-09-30"), ("NA", "2025-06-30"))]
+    rows = [b.row(s, day, "2026-10-14", filing(("india", "Zeta Sons Private Limited", 72, BODY)), LISTED) for s, day in (("AAA", "2026-09-30"), ("NA", "2025-06-30"))]
     b.write(rows, out)
-    b.write([b.row("AAA", "2026-12-31", "2027-01-14", filing(ONE, TWO), LISTED, {})], out)
+    b.write([b.row("AAA", "2026-12-31", "2027-01-14", filing(ONE, TWO), LISTED)], out)
     got = owner_kinds.rows(out).set_index("ticker")
     assert got.loc["AAA", "kind"] == "family" and got.loc["NA", "name"] == "Zeta Sons"
     assert set(owner_kinds.read(out, pd.Timestamp("2027-01-20"))) == {"AAA"} and not owner_kinds.read(tmp_path / "none.csv", pd.Timestamp("2027-01-20"))
@@ -167,7 +166,7 @@ def test_a_night_reads_the_changed_filing_and_keeps_the_rest(tmp_path, monkeypat
     from scripts import collect_owner_files as files
     from src.core import nse_web
     out = tmp_path / "kinds.csv"
-    b.write([b.row(s, "2026-09-30", "2026-10-14", filing(ONE, TWO), LISTED, {}) for s in ("AAA", "BBB")], out)
+    b.write([b.row(s, "2026-09-30", "2026-10-14", filing(ONE, TWO), LISTED) for s in ("AAA", "BBB")], out)
     lines = filing(("state", "President of India", 51))
     contexts = {x[3] for x in lines}
     xml = '<x xmlns:i="i">' + "".join(f'<context id="c{i}"><period><startDate>2026-10-01</startDate><endDate>2026-12-31</endDate></period>' + (f"<scenario><i:explicitMember>i:{at}</i:explicitMember></scenario>" if at else "") + "</context>" for i, at in enumerate(sorted(contexts)))
