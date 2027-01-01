@@ -1,12 +1,12 @@
+5fe3305e S415: four rare faults in what the pages share
+8bce3242 Speed report: the right clock time
+72443bd0 Where things stand on Backtest and Portfolio after tonight's mends (shapes)
+fc9d42ed A daily own test holds 430 MB less, same results; a choice without a file says so; every other choice was run once
+823867d4 The line above a wide table waits for the next frame (Safari said "ResizeObserver loop"); one test follows the new line
+078fdf13 Merge branch 'speed' into mend
+cc47df94 A first opening with nothing prepared: Screener, Guide and stock page in a third of the time; no figure changes
+92bccaa6 Design critique: seven finds mended on four pages and in the shared files; its list for the other eight
+0b52d57e Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into mend
+2343e26f The hour of the two lists
 3f664067 Screener: the keyboard stays on the share it found; Guide: the year of the two averages begins where its high is counted and shows that day
 832a1795 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
-009fb1e8 The lists of accessibility and charts, with what is mended and what is left
-2d3c925b Accessibility and charts: the shared files and four pages mended; on a phone the figures of a tall chart stay in sight
-0963088b New pages, nine more rare faults: rows that cannot be written travel with the figures, and no part is left on a full disk; nobody waits for another's download; a first part is not the last good figures; an empty list of actions; starts five years old; Market's whole figures without a made-up decimal
-c7d3879d New pages, six rare faults: a record that begins at a month's last close stops no page and has no row for that month; figures are kept only under the name their prices had; an empty long count is asked again; the names turn at 8 on the 1st; no sector index, no fault
-d088090e Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into mend
-baa21058 Seven finds of the code review on four pages and the frame, and Backtest's own test shows its result again
-2441b9f0 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
-e4487feb Watchlist's paste box loses no name; lists a browser kept in another form stop no page; Market's start of this month is "too new to say"; four wordings on Screener, Watchlist and Guide
-43e0b6d1 Stock page: whole rupees told apart without a second rounding; the test of Actions' order follows its new words
-f20a884b The questions for the user in one table of both accounts
