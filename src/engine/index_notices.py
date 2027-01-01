@@ -144,34 +144,38 @@ def apply(symbols: Iterable[str], notices: Iterable[dict[str, Any]]) -> tuple[se
     return out, {s: why[s] for s in sorted(out ^ start)}
 
 
-def _changes() -> pd.DataFrame:
-    from src.loaders.nse_identity import symbol_changes
-
-    return symbol_changes()
+Changes = list[tuple[str, str, date]]       # (old code, new code, the day), NSE's list of ticker changes, oldest first
 
 
-def _later_codes(symbol: str, since: date, changes: pd.DataFrame) -> list[str]:
+def _rows(changes: pd.DataFrame | Changes | None) -> Changes:
+    if isinstance(changes, list):
+        return changes
+    if changes is None:
+        from src.loaders.nse_identity import symbol_changes
+
+        changes = symbol_changes()
+    return [(str(r.old), str(r.new), r.date.date()) for r in changes.itertuples(index=False)]
+
+
+def _later_codes(symbol: str, since: date, changes: Changes) -> list[str]:
     """The codes `symbol` has had since `since`, in order, by NSE's list of ticker changes."""
-    out, seen, code, day = [], {symbol}, symbol, pd.Timestamp(since)
-    while True:
-        hit = changes[(changes["old"] == code) & (changes["date"] >= day) & ~changes["new"].isin(seen)]
-        if hit.empty:
-            return out
-        code, day = str(hit.iloc[0]["new"]), hit.iloc[0]["date"]
+    out, seen, code, day = [], {symbol}, symbol, since
+    while hit := next(((new, d) for old, new, d in changes if old == code and d >= day and new not in seen), None):
+        code, day = hit
         seen.add(code)
         out.append(code)
+    return out
 
 
-def in_codes_of(symbols: Iterable[str], notice: dict[str, Any], changes: pd.DataFrame) -> dict[str, Any]:
+def in_codes_of(symbols: Iterable[str], notice: dict[str, Any], changes: pd.DataFrame | Changes | None) -> dict[str, Any]:
     """`notice` with each company under the code the list `symbols` has it by: NSE can change a ticker between the notice
     and its day, and the list file can be early or late with the new one. A code no change explains stays as written."""
-    held = set(symbols)
+    held, changes = set(symbols), _rows(changes)
     issued = date.fromisoformat(notice.get("issued") or notice["effective"])
     near = issued - timedelta(days=RENAME_LOOKBACK_DAYS)
 
     def before(symbol):
-        old = changes[(changes["new"] == symbol) & (changes["date"] >= pd.Timestamp(near))]["old"]
-        return [s for s in old if s != symbol]
+        return [old for old, new, d in changes if new == symbol and d >= near and old != symbol]
 
     def out_code(s):
         for code in [s, *_later_codes(s, near, changes), *before(s)]:
@@ -190,13 +194,13 @@ def in_codes_of(symbols: Iterable[str], notice: dict[str, Any], changes: pd.Data
             "included": [in_code(s) for s in notice.get("included") or []]}
 
 
-def follow(symbols: Iterable[str], notices: Iterable[dict[str, Any]], changes: pd.DataFrame | None = None
-           ) -> tuple[set[str], dict[str, dict[str, Any]]]:
+def follow(symbols: Iterable[str], notices: Iterable[dict[str, Any]],
+           changes: pd.DataFrame | Changes | None = None) -> tuple[set[str], dict[str, dict[str, Any]]]:
     """`apply`, each notice read in the codes the list has its companies by (`in_codes_of`)."""
     notices = list(notices)
     if not notices:
         return apply(symbols, [])
-    changes = _changes() if changes is None else changes
+    changes = _rows(changes)
     now, read = {str(s).strip().upper() for s in symbols}, []
     for n in notices:
         n = in_codes_of(now, n, changes)
@@ -211,7 +215,7 @@ def part_lists(notices: Iterable[dict[str, Any]], changes: pd.DataFrame | None =
     make up the Total Market ("parts"). Their own files are recorded as NSE serves them; the sum rule compares them so
     (index_rules.judge, `after`)."""
     notices = list(notices)
-    changes = _changes() if changes is None and notices else changes
+    changes = _rows(changes) if notices else []
 
     def after(key, symbols):
         boxes = [(n, n if key == TOTAL_MARKET else (n.get("parts") or {}).get(key)) for n in notices]
