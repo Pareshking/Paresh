@@ -173,7 +173,7 @@ def test_the_owners_part_goes_to_the_owner_alone(monkeypatch):
     assert "own" not in data.figures(NS())["D"]
     monkeypatch.setattr(config_view, "owner_mode", lambda: True)
     out = data.figures(NS())
-    assert out["_own"] and len(out["D"]["own"]["server"]) == 3 and len(out["D"]["own"]["why"]) == len(data.file_rows()) == 26
+    assert out["_own"] and len(out["D"]["own"]["server"]) == 3 and len(out["D"]["own"]["why"]) == len(data.file_rows()) == 27
 
 
 def test_the_files_and_their_rules_are_those_of_todays_page():
