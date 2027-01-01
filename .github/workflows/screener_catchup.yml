@@ -21,6 +21,11 @@ name: Price sync catch-up (if the nightly run was missed)
 # is safe, and from the 02:07 IST slot an issue (label scheduled-failure) names any file still behind.
 # Read by: nobody but this run; it writes no file, only dispatches and issues.
 #
+# S413 (1 Jan 2027): today's session may settle before 22:30 IST, once NSE's own file of the day is complete and Screener
+# shows NSE's close. scripts/early_look.py looks, here, before the decision; its proof goes to the Screener sync as the
+# input `early`. Switched off (market_time.EARLY_SETTLE_FROM is None), so for now it only says in this run's summary what
+# it would have decided. A look adds about 40 s to a run between 16:30 and 22:30 IST, a few seconds after that.
+#
 # Times (S252; docs/archive/S252_SCHEDULE_DELAYS_2026-12-01.md). GitHub starts this repository's scheduled runs
 # hours late (2-8 Dec: median 5-8 h, worst 12-14 h). Until 9 Dec this ran twice a night (23:07 and 02:07 IST);
 # both often started after 07:00 IST. Now every 3 hours, so the slot that matters is whichever starts first after
@@ -84,7 +89,7 @@ jobs:
           # full installs restore, and they would download everything again.
           cache-dependency-path: .github/workflows/screener_catchup.yml
       - name: Install what the check reads
-        run: pip install pandas==3.1.2 pyarrow==24.0.0
+        run: pip install pandas==3.1.2 pyarrow==24.0.0 requests==2.34.2   # requests: early_look.py asks NSE and Screener
       - name: Decide and act
         id: price
         run: |
@@ -119,13 +124,18 @@ jobs:
           # walk Screener stopped partway is walked again until two of them started after it settled.
           walks=$(gh run list --repo "$REPO" --workflow screener_sync.yml --status completed -L 8 --json startedAt,conclusion \
                     -q '.[] | select(.conclusion != "cancelled" and .conclusion != "skipped") | .startedAt' || true)
+          # S413: has today's session settled before 22:30 IST? Empty: no, or switched off, or the look failed. A walk is
+          # made on such a proof once an evening: its runs are named "(early)". When they cannot be listed, no proof.
+          early=$(timeout 240 python scripts/early_look.py --store /tmp/published/screener_prices.parquet || true)
+          early_walks=$(gh run list --repo "$REPO" --workflow screener_sync.yml -L 8 --json startedAt,displayTitle \
+                          -q '.[] | select(.displayTitle | endswith("(early)")) | .startedAt') || early=""
           action=$(python scripts/screener_catchup.py --store /tmp/published/screener_prices.parquet \
                      --store-published "$published" --daily-success "$daily" --screener-success "$screener" \
-                     --refused "$refused" --walks "$walks")
+                     --refused "$refused" --walks "$walks" --early "$early" --early-walks "$early_walks")
           echo "Decision: $action"
           echo "action=$action" >> "$GITHUB_OUTPUT"
           case "$action" in
-            screener) gh workflow run screener_sync.yml --repo "$REPO" --ref main ;;
+            screener) gh workflow run screener_sync.yml --repo "$REPO" --ref main ${early:+-f early="$early"} ;;
             daily)    gh workflow run daily_sync.yml --repo "$REPO" --ref main ;;
             none)     ;;
             *)        echo "::error::unexpected decision '$action'"; exit 1 ;;

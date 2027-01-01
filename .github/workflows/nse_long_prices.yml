@@ -135,13 +135,22 @@ jobs:
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern bse_daily.parquet --dir bse \
             || echo "::warning::bse_daily.parquet could not be downloaded: NSE-only gaps stay empty this build, and a nightly build publishes nothing"
           ls -lh bse
+      # S413: on an evening whose session settled before 22:30 IST the published store says so; without the store, or its
+      # word, today's session is read from 22:30 on, as before.
+      - name: The published Screener store, which says whether today's session settled early
+        if: env.NIGHTLY == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --output settled.parquet --clobber \
+            || echo "No published Screener store could be read: today's session settles at 22:30 IST."
       - name: Build
         env:
           IN_SINCE: ${{ inputs.since || '2008-01-01' }}
         run: |
           # A missing pack (first run, full=yes, or a scheduled build) reads every session.
           echo "Full re-read: ${FULL}"
-          python scripts/build_nse_long_prices.py --since "$IN_SINCE" --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet
+          python scripts/build_nse_long_prices.py --since "$IN_SINCE" --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet --settled-store settled.parquet
           ls -lh data_cache/nse_long
           {
             echo "## NSE long price file"
