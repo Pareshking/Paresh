@@ -8,6 +8,7 @@ Not here yet, and why: NOT_HELD. The page says so in the place of each.
 """
 from __future__ import annotations
 
+import functools
 import re
 from typing import Any
 
@@ -237,9 +238,29 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
     return {**beside.words(start), "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
-            "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": len(set(now.index) & set(tm.book["Symbol"])),
+            "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100)}
+
+
+def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
+    """Both of them by name; None for one that could not be read or stops before the page's day."""
+    tm, out = read["total_market"], {}
+    market = index.close[MARKET].dropna()
+    mom, n500 = beside_all(index)
+    for k in YOUNG:
+        y = read[k]
+        fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
+        if y is not None and not fits:
+            logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
+        out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+    return out
+
+
+def beside_all(index: Any) -> tuple[pd.Series, pd.Series]:
+    """The Momentum 50 and the Nifty 500, empty where the index file lacks them."""
+    mom, n500 = (index.close[k].dropna() if k in index.close else pd.Series(dtype=float) for k in ("nifty500_momentum_50", "nifty_500"))
+    return mom, n500
 
 
 # ── everything ────────────────────────────────────────────────────────────────
@@ -262,7 +283,8 @@ def make(site: Any) -> dict:
     day = tm.as_of
     index = everybody.indices(day)
     market = index.close[MARKET].dropna()
-    mom, n500 = (index.close[k].dropna() if k in index.close else pd.Series(dtype=float) for k in ("nifty500_momentum_50", "nifty_500"))
+    mom, n500 = beside_all(index)
+    volume = functools.cache(lambda k: dashboard._volume(read[k], {n: z for n, z in read.items() if z is not None}))
     history = membership_for(tm.system)
     ranked = pd.concat([y.ranking for y in read.values() if y is not None]).drop_duplicates("Symbol")
     book = listed.Listed(ranked.set_index("Symbol")["Company Name"], day)
@@ -277,7 +299,12 @@ def make(site: Any) -> dict:
         "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice()}
     if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
-        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": {}, "none": True, **bf.emptied(tm, yardstick.of("total_market", index.close, day))}}
+        # the page says so, and keeps the way to the two other lists (S411)
+        others = young_lists(read, day, index, volume)
+        every_name = {h["s"]: full(h["s"]) for y in others.values() if y for h in y["shares"]}
+        short = names.shorts(every_name)
+        return {"as_of": iso(day), "F": {**out, "rule": {}, "young": others, "names": {s: [n, short[s]] for s, n in sorted(every_name.items())}, "none": True,
+                                         **bf.emptied(tm, yardstick.of("total_market", index.close, day))}}
 
     # the record: worked out, then live
     start, first = bf.live_start(tm)[0], record.begun(tm)
@@ -361,13 +388,12 @@ def make(site: Any) -> dict:
     out["lists"] = record.lists(tm, start)
     out["lines"] = [[iso(r["Period Start"]), r["Symbol"], re.sub(r"[^A-Za-z]*\(.*|[^A-Za-z]", "", str(r["Action"])).capitalize(), number(r["Price"], 2),
                      number(r["Weight %"], 2), str(r["Reason / Signal"])] for r in tm.record["tradebook"].to_dict("records")]
-    volume = {k: dashboard._volume(y, {n: z for n, z in read.items() if z is not None}) for k, y in read.items() if y is not None}
     now = tm.series.table.set_index("Symbol")["Weight %"]
-    traded = {k: bf.traded_a_day(list(now.index), px, volume["total_market"], k) for k in (20, 60)}
-    carry = {k: record.one_day(now, px, volume["total_market"], day, k) for k in (20, 60)}
+    traded = {k: bf.traded_a_day(list(now.index), px, volume("total_market"), k) for k in (20, 60)}
+    carry = {k: record.one_day(now, px, volume("total_market"), day, k) for k in (20, 60)}
     every = []
     for d, w in bf.periods(tm):
-        c = record.one_day(w, px, volume["total_market"], d, 20)
+        c = record.one_day(w, px, volume("total_market"), d, 20)
         every.append([iso(d), number(min(c.values()), 0) if len(c) >= len(w) - 1 and c else None])
     out["carry"] = {"now": [to_show(min(carry[k].values()), 1) if carry[k] else None for k in (20, 60)], "lists": every,
                     "thin": min(([s, traded[20][s], traded[60].get(s)] for s in now.index if traded[20].get(s) is not None), key=lambda r: r[1] / now[r[0]], default=None)}
@@ -375,13 +401,7 @@ def make(site: Any) -> dict:
     out["alone"] = None if a is None else [["old", number(a), number(old[-1][1] - 100)], ["live", number(b), number(own)]]
 
     # the young lists, and the lists side by side since all of them are live
-    out["young"] = {}
-    for k in YOUNG:
-        y = read[k]
-        fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
-        if y is not None and not fits:
-            logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out["young"][k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume[k]) if fits else None
+    out["young"] = young_lists(read, day, index, volume)
     out["side"] = beside_index(read, day, market, out)
     every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
     short = names.shorts(every_name)

@@ -107,3 +107,24 @@ def test_the_years_before_are_said_to_be_missing_until_the_file_has_them(monkeyp
 def test_the_page_joins_nothing_across_the_start_of_the_live_record():
     js = (PAGE / "page.js").read_text(encoding="utf-8")
     assert "nothing is added up across" in js and not re.search(r"per year|p\.a\.|annuali", js)          # no yearly rate before October 2027
+
+
+@pytest.mark.parametrize("how", ["sold", "unread", "held"])
+def test_in_a_month_without_a_share_the_two_other_lists_are_told(monkeypatch, how):
+    """S411: the page lost its way to them when the Total Market list held nothing."""
+    day = DAYS[-1]
+    held = pd.DataFrame({"Symbol": ["A"]})
+    tm = NS(as_of=day, unread="a file" if how == "unread" else None, book=held if how == "held" else held.iloc[:0])
+    other = NS(as_of=day, unread=None, book=held, emptied=None, record={"live_meta": {"fill_date": day}})
+    index = NS(close={portfolio.MARKET: pd.Series(1.0, index=DAYS)})
+    monkeypatch.setattr(portfolio, "young", lambda y, beside, market, mom, n500, tm, volume: {"volume": volume, "mom": len(mom)})
+    monkeypatch.setattr(portfolio.yardstick, "of", lambda *a: None)
+    told = portfolio.young_lists({"total_market": tm, "smaller_companies": other, "nifty_1000": None}, day, index, lambda k: k)
+    assert told == {"smaller_companies": {"volume": "smaller_companies", "mom": 0}, "nifty_1000": None}
+
+
+def test_the_page_keeps_its_three_buttons_when_another_list_is_there():
+    js = (PAGE / "page.js").read_text(encoding="utf-8")
+    stops = [line for line in js.split("\n") if line.startswith("if(F.none")]
+    assert len(stops) == 2 and "some(Boolean)" in stops[0] and "'.pick,#kinds" in stops[0]                    # no list at all: nothing to choose from
+    assert ".pick" not in stops[1] and "young('small')" in stops[1] and "young('n1000')" in stops[1]
