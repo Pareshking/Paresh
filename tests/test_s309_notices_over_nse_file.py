@@ -173,7 +173,10 @@ def test_a_notice_is_due_at_the_close_before_it_takes_effect(tmp_path):
 
 def test_a_notice_due_after_a_weekend_applies_from_the_friday_close():
     friday = {"effective": "2027-01-04", "included": ["X"], "excluded": []}          # Monday 4 Jan 2027
-    assert ix.due([friday], "2027-01-01") == [friday] and ix.due([friday], "2026-12-31") == []
+    assert ix.due([friday], "2027-01-01") == [friday] and ix.due([friday], "2026-12-29") == []
+    # 30 Dec was the signal: from it the list is the January book's, ranked on the record's list of Friday the 1st, which
+    # takes in a change for the Monday that evening (S330).
+    assert ix.due([friday], "2026-12-30") == [friday]
 
 
 def test_applying_a_notice_nse_s_file_already_carries_changes_nothing():
@@ -284,7 +287,7 @@ def test_a_name_with_a_later_recorded_change_is_not_dated_back_to_an_old_notice(
 
 def test_the_other_indices_are_recorded_as_before(tmp_path, monkeypatch):
     umh = _script()
-    assert set(umh.NOTICES) == {"nifty_1000"}
+    assert set(umh.NOTICES) == {"nifty_1000", "nifty_total_market"}         # the 750's since S330
 
 
 # --- the readers that run before the night's download, and the anchor check ---------------------------------------

@@ -191,6 +191,18 @@ jobs:
           PYTHONPATH: .
         run: python scripts/build_benchmark_indices.py --update || echo "::warning::Benchmark indices update failed; the committed file is used."
 
+      # NSE's notices of changes to the Nifty Total Market and the Nifty 1000, read again before tonight's lists are used:
+      # the Ultra Nano list below, then the history step inside sync_data.py. The morning run (nse_reference_sync.yml) has
+      # read all but the day's own, and NSE has given one day's notice (ind_prs12102026.pdf: 12 Oct 2026, effective the
+      # 13th). Read by src/engine/index_notices.py. A failure leaves the ledgers as the morning wrote them (S330).
+      - name: Read NSE's index notices of the day
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
+          python scripts/nifty1000_notices.py || echo "::warning::NSE's notices for the Nifty 1000 were not read tonight; the ledger of this morning is used."
+          python scripts/total_market_notices.py || echo "::warning::NSE's notices for the Nifty Total Market were not read tonight; the ledger of this morning is used."
+
       # The extra universe (every stock of ₹2,000 Cr or more outside the 750,
       # src/engine/extra_universe.py): rebuilt from NSE's market-cap file
       # only when a new month-end session is in R2, else a no-op. Written to
