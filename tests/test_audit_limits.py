@@ -28,6 +28,7 @@ LONG = {
         "ss_levels": {"days_within_2pct": 0.9806, **COMPARED["ss"]},
         "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
         "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
+        "breaks_unexplained": {"yahoo": 176, "eod2": 2, "source_b": 149, "ss": 0, "marketlens": 3, "tejhq": 21},
         "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 2},
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
                    {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
@@ -156,7 +157,8 @@ def test_a_value_that_is_not_a_number_breaks_its_limit():
 def test_a_reference_that_was_not_compared_fails_though_it_shows_no_breaks():
     # S264 C10-012 (b): a reference missing from breaks_by read as 0 breaks, and TejHQ and
     # MarketLens have no share limit, so nothing showed their comparison had run.
-    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT)
+    # TejHQ's own limit is on the breaks no dividend explains (S247).
+    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT) | {"tejhq"}
     docs = copy.deepcopy(LONG)
     docs["summary.json"]["breaks"] = [b for b in docs["summary.json"]["breaks"] if b["ref"] != "tejhq"]
     del docs["summary.json"]["tejhq_levels"]
