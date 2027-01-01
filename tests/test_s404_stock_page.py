@@ -293,4 +293,4 @@ def test_every_line_of_the_price_picture_lies_in_it(over, col):
 def test_a_long_word_of_the_money_list_wraps_on_the_narrowest_phone():
     """TITAN at 320 px: "Traded on a usual day" and its rupees stood in one line, and the page slid sideways by 14 px."""
     css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
-    assert ".when dt{color:var(--ink2);white-space:nowrap}" in css and "@media (max-width:22.4em){.when dt{white-space:normal}}" in css
+    assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:22.5em){.when dt{white-space:nowrap}}" in css
