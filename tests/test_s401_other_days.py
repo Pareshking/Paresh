@@ -131,3 +131,10 @@ def test_on_a_weekend_the_closes_of_friday_are_not_todays():
     day = "const DAYEND=" + cut("portfolio", "const DAYEND=", ";\n").split("=", 1)[1] + ";const out=DAYEND.replace(/\\u00a0/g,' ');"
     assert said("const NIGHTOF=()=>same;" + day, [dict(END="2027-01-29", same=True), dict(END="2027-01-29", same=False)]) == ["today’s close", "the close of 29 January"]
     assert not re.search(r"bought at today’s close|kept at today’s close|The check of today", folio)
+
+
+def test_a_result_of_the_last_close_has_its_day_not_today():
+    """A stock page is made at night and read through the weekend: a result of Friday was "Reported today" on Sunday."""
+    from tests.test_s404_stock_figures import said as stock
+    assert stock(reported="2026-12-29")["when"][0] == ["Reported", "29 December, 1 day ago"]
+    assert stock(reported="2026-12-30")["when"][0] == ["Reported", "30 December, the day of these prices"]
