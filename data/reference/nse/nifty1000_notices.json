@@ -452,6 +452,17 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-31",
+      "notice": "ind_prs31122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. January 05, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs31122026.pdf",
+      "sha256": "c0dc1875ab212840bc7ebbc138faef480355c0694f3c547d0e9a55bf686da2fc",
+      "effective": "2027-01-05",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ],
   "parser": 3
