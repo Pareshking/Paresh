@@ -152,7 +152,7 @@ const C={
   times:{h:'Price in years of profit',th:'Price',q:'in years of<br>profit, <bdi class="ln3">as filed</bdi>',u:()=>'in years of profit, as filed',d:1,w:['fewest times of profit first','most times of profit first'],x:()=>`The price of a share over what it earned for its owners in ${M.four}, as filed: other income (interest, investments, one-off gains) counted. A share’s own page leaves it out; the opened row here has both. “One-off”: without other income it made a loss, so its figure stands in the opened row alone. “Not clear”: many new shares came within the year. Fewer is not better: see the flag.`},
   traded:{h:'Traded a day',q:R$+' Cr a day',p:'Traded',u:()=>`20 trading days, ${R$} Cr`,d:-1,w:['most traded first','least traded first'],x:()=>`₹ Cr changing hands on a usual day: the middle one of 20 trading days to ${longDay(M.asof)}.`},
   close:{h:'Price '+R$,u:()=>day(M.asof),d:-1,w:['highest price first','lowest price first'],x:()=>'The closing price of one share. It says nothing about the size of the company.'},
-  pp:{h:'Place among',q:'those that pass',u:()=>`those that pass, of ${placesN()}`,d:1,w:['by place among those that pass','by place among those that pass, backwards'],x:()=>`Its place among the shares that pass the rule’s filters.${L.held?` A share on the list keeps a place while it stands within ${RULE.high}% of its high and above one of its two averages: ${keepN()} ${pl(keepN(),'does','do')} so without passing.`:''} A share that fails a filter has none.`},
+  pp:{h:'Place among',q:'those that pass',u:()=>`those that pass${L.held&&keepN()?' or are held':''}, of ${placesN()}`,d:1,w:['by place among those that pass','by place among those that pass, backwards'],x:()=>`Its place among the shares that pass the rule’s filters.${L.held?` A share on the list keeps a place while it stands within ${RULE.high}% of its high and above one of its two averages: ${keepN()} ${pl(keepN(),'does','do')} so without passing.`:''} A share that fails a filter has none.`},
   p1:{get h(){return sitey()?'Site’s, a month ago':'A month ago'},p:'Before',q:day(M.month),u:()=>`of ${nk(L.N)}, ${day(M.month)}`,key:'before',d:1,w:['by place a month ago','by place a month ago, backwards'],x:()=>`Its place among all ${nk(L.N)} on ${longDay(M.month)}. ${ACTS}`},
   p3:{get h(){return sitey()?'Site’s, 3 months ago':'3 months ago'},u:()=>`of ${nk(L.N)}, ${day(M.three)}`,d:1,w:['by place three months ago','by place three months ago, backwards'],x:()=>`Its place among all ${nk(L.N)} on ${longDay(M.three)}.`},
   d50:{h:'To its 50-day',p:'To 50-day',u:()=>'average, %',d:-1,w:['furthest above its 50-day average first','furthest below its 50-day average first'],x:()=>'The close against its average of about 50 days, recent days counting more. Below it, the rule does not buy.'},
@@ -662,7 +662,7 @@ const keep=()=>{let old=null;BEFORE=store.get('wish')||'';try{old=JSON.parse(BEF
 const LATE=!FIGURES._busy&&Date.now()>Date.parse(M.next+'T09:00:00+05:30')+864e5;
 function kept(){
   let w=null;try{w=JSON.parse(store.get('wish')||'null')}catch{}
-  if(!w?.s||w.w&&!periods())return null;const st=read(new URLSearchParams(w.q)),l=listOf(st.list),own=w.w?new Map(orderBy(w.w,l).map(([r],i)=>[r.s,i+1])):null,now=l.rows.filter(r=>fits({...r,place:own?own.get(r.s):r.site},st.f)).map(r=>r.s),a=new Set(w.s),b=new Set(now);
+  if(!Array.isArray(w?.s)||typeof w.q!=='string'||!w.on||w.w&&!periods())return null;const st=read(new URLSearchParams(w.q)),l=listOf(st.list),own=w.w?new Map(orderBy(w.w,l).map(([r],i)=>[r.s,i+1])):null,now=l.rows.filter(r=>fits({...r,place:own?own.get(r.s):r.site},st.f)).map(r=>r.s),a=new Set(w.s),b=new Set(now);
   return{...w,st,n:now.length,fresh:new Set(now.filter(s=>!a.has(s))),gone:w.s.filter(s=>!b.has(s)),words:words(st),show:0};
 }
 function notices(){
@@ -684,11 +684,13 @@ const OLDSIZE={'50 largest':'Nifty 50','middle 150':'Midcap 150','small 250':'Sm
 const LONG={'automobile and auto components':'Automobiles','fast moving consumer goods':'Everyday goods','consumer durables':'Household goods','realty':'Property','information technology':'Technology','financial services':'Finance','capital goods':'Capital goods','consumer services':'Consumer services','metals & mining':'Metals and mining','oil, gas & consumable fuels':'Oil and gas','oil gas & consumable fuels':'Oil and gas','telecommunication':'Telecom','construction materials':'Building materials','media, entertainment & publication':'Media','media entertainment & publication':'Media','forest materials':'Forest products'};
 /* what the address asks for and is no choice here: told above the list until the reader makes a choice of his own */
 let LOST=[];
+/* the names of a choice, commas between; a name that holds a comma itself ("Gems, Jewellery And Watches") is taken whole */
+function namesIn(v,known){const out=[];let r=v.trim();while(r){const t=r.toLowerCase(),n=known.filter(x=>t===x||t.startsWith(x+',')).sort((a,b)=>b.length-a.length)[0],l=n?n.length:(t+',').indexOf(',');out.push(r.slice(0,l).trim());r=r.slice(l+1).trim()}return out}
 function read(q){
   const st={list:DATA.lists[listAsked(q.get('list')||q.get('sys'))]?listAsked(q.get('list')||q.get('sys')):'tm',f:{},lost:q.get('list')&&!listAsked(q.get('list'))?[q.get('list')]:[]},l=listOf(st.list),bare={size:l.sizes,sector:l.secs.map(s=>s[0]),industry:DATA.fine,mine:['1'],mix:l.full?['1']:[],held:['1'],busy:['1'],since:['new']};
   const opt={place:['20','50','100','200','300'],moved:['new','left'],high:['2','5','10','20','10-20','o20'],fresh:['high','low'],ahead:M.ix[1]==null?[]:['1','6','12'],sales:['10','20','50','d'],profit:['10','20','50','d'],times:[...BANDS.map(b=>b[0]),'none'],traded:['5','10','30','100'],rule:['pass','fail','high','average'],marks:['without','only'],...bare};
   ['c1','c3','c6','c12'].forEach(k=>opt[k]=['u10','u25','u50','u100','d']);
-  KS.forEach(k=>{const v=q.get(k);if(!v)return;const whole=k==='sector'&&LONG[v.toLowerCase()]||k==='industry'&&DATA.fine.find(x=>x.toLowerCase()===v.toLowerCase()),a=(whole?[whole]:v.split(',')).map(x=>k==='size'?OLDSIZE[x.trim().toLowerCase()]||x:x).map(x=>LONG[x.trim().toLowerCase()]&&k==='sector'?LONG[x.trim().toLowerCase()]:opt[k].find(o=>o.toLowerCase()===x.trim().toLowerCase())||void st.lost.push(x.trim())).filter(Boolean);if(a.length)st.f[k]=K[k].many?[...new Set(a)]:[a[0]]});
+  KS.forEach(k=>{const v=q.get(k);if(!v)return;const a=namesIn(v,[...opt[k].map(o=>o.toLowerCase()),...k==='sector'?Object.keys(LONG):[]]).map(x=>k==='size'?OLDSIZE[x.trim().toLowerCase()]||x:x).map(x=>LONG[x.trim().toLowerCase()]&&k==='sector'?LONG[x.trim().toLowerCase()]:opt[k].find(o=>o.toLowerCase()===x.trim().toLowerCase())||void st.lost.push(x.trim())).filter(Boolean);if(a.length)st.f[k]=K[k].many?[...new Set(a)]:[a[0]]});
   return st;
 }
 /* Back undoes the last choice. Every choice is a step of its own in the browser's history: a filter, an order, a list, a set of columns, a card opened, a jump to a part of the page; on the phone all that was
@@ -699,7 +701,7 @@ history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
 /* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
 let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
-const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER?location.href:query()||location.pathname)};
+const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER||LOST.length?location.href:query()||location.pathname)};
 const stepOff=()=>{SIL=1;history.back()},stood=()=>history.replaceState({...now(),y:Y0},'');
 /* where the reader stood when he chose: before anything is drawn anew, and the page perhaps shorter */
 let Y0=0;QUEUE.do($('#bar'),()=>{Y0=scrollY});['click','change','submit','keydown'].forEach(t=>addEventListener(t,()=>{Y0=scrollY},true));
@@ -724,7 +726,7 @@ addEventListener('popstate',()=>{
 function shut(){const s=S.open;if(!s)return;toggle(s);const t=$(`#bd tr.r[data-s="${CSS.escape(s)}"]`);if(!t)return;const y=t.getBoundingClientRect().top,top=(parseFloat(getComputedStyle($('#th th')).top)||0)+$('#th').offsetHeight+6;if(y<top){quiet=performance.now()+300;scrollBy({top:y-top,behavior:'instant'})}}
 /* everything the address holds, into the state; what is missing today is asked for no more, whatever the address says */
 function fromAddress(q){
-  const st=read(q),o=q.get('order')||'',k=o.replace(/-back$/,'');LOST=st.lost.filter(Boolean);S.list=st.list;S.f=st.f;L=listOf(S.list);S.sort='place';S.dir=1;
+  const st=read(q),o=q.get('order')||'',k=o.replace(/-back$/,'');/* until the list asked for has come nothing can be called missing: this runs again then */LOST=LATER?[]:st.lost.filter(Boolean);S.list=st.list;S.f=st.f;L=listOf(S.list);S.sort='place';S.dir=1;
   if(C[k]&&(k!=='mix'||L.full)){S.sort=k;S.dir=/-back$/.test(o)?-C[k].d:C[k].d}else if(has('mix'))S.sort='mix';
   S.cols=Object.keys(COLW).find(k=>COLW[k]===q.get('columns'))||'over';S.map=MAP[q.get('map')]?q.get('map'):'size';S.view=q.get('view')==='map'?'map':'table';const op=q.get('open')?.toUpperCase();S.open=op&&L.by.has(op)?op:null;
   if(PART){['sales','profit','times'].forEach(k=>{S.f[k]=[]});if(/^(sales|profit|times|share|keeps)$/.test(S.sort)){S.sort='place';S.dir=1}if(S.cols==='grow')S.cols='over'}

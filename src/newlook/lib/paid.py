@@ -75,6 +75,19 @@ def one_amount(texts: list[str], amounts: list[float]) -> float | None:
     return said[0]
 
 
+def against_today(paid: pd.DataFrame, changes: pd.DataFrame, day: pd.Timestamp) -> tuple[float, float] | None:
+    """(the rupees of a year as they stand against today's price, those of them paid before a part of the company left it, as they were paid). A payment of
+    the larger company counts by the part of its price that was left, as its older prices do (Vedanta: 11 rupees of March 2026, when a share cost 649; 271 after
+    the split-off of April). None where no part left it after a payment, or how much of the price was left is not known."""
+    c = changes[(changes["date"] > day - pd.DateOffset(years=1)) & (changes["date"] <= day) & (changes["status"] == "ok")]
+    left = c[c["kind"] == "demerger"]
+    before = paid[[any(t > d for t in left["date"]) for d in paid["date"]]] if len(left) else paid[:0]
+    if before.empty or left["factor"].isna().any():
+        return None
+    then = lambda d, kinds: float(np.prod([f for t, k, f in zip(c["date"], c["kind"], c["factor"]) if t > d and k in kinds and f == f]))  # noqa: E731
+    return float(sum(r * then(d, (*COUNT, "demerger")) for d, r in zip(paid["date"], paid["rupees"]))), float(sum(r * then(d, COUNT) for d, r in zip(before["date"], before["rupees"])))
+
+
 def year(code: str, paid: pd.DataFrame, closes: pd.Series, changes: pd.DataFrame, printed: pd.Series | None, day: pd.Timestamp, two: bool) -> list:
     """[rupees a share in shares of today, the year with them in %, without, the reason no figure is given, the rupees as they were paid where
     that is another sum]. `closes`: ours; `printed`: the exchange's; `changes`: this share's in that year (lib/changes.py)."""

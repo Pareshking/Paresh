@@ -7,7 +7,8 @@
 const S = {set: null, root: null, body: null, page: '', key: '', drawn: '', search: '', html: '', run: null, life: null, kept: new Map(), parts: new Map(), timers: [], stale: false, telling: false};
 const $ = (s, r = S.root) => r.querySelector(s), $$ = (s, r = S.root) => [...r.querySelectorAll(s)];
 const store = {get(k) {try {return localStorage.getItem(k)} catch {return null}}, set(k, v) {try {localStorage.setItem(k, v)} catch {}}};
-const list = (k, d) => {try {const v = JSON.parse(store.get(k) || 'null'); return Array.isArray(v) ? v : d} catch {return d}};
+/* a list the browser kept: what has not the form of a line (a name, or an object) is left out, so one odd piece does not stop a page */
+const list = (k, d) => {try {const v = JSON.parse(store.get(k) || 'null'); return Array.isArray(v) ? v.filter(x => typeof (k === 'watch' ? x?.c : x) === 'string') : d} catch {return d}};
 const jump = o => scrollTo({behavior: 'instant', ...o});
 /* the steps of a visit, for the tools that measure it: newlook-frame, -header, -figures, -drawn (the page's script has ended), -whole (its last picture is drawn) */
 const step = name => performance.mark('newlook-' + name);

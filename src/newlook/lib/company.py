@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.newlook.lib import price_to_profit
+from src.newlook.lib import price_to_profit, profits
 from src.newlook.lib.shares import num, shown
 
 FILE = "reference/screener_companies.csv"
@@ -187,9 +187,8 @@ def years(rows: pd.DataFrame, lender: bool, factor: float, without, over=partial
         sales = r.sales + (r.other_income if lender and _ok(r.other_income) else 0)
         eps = r.eps / factor if _ok(r.eps) else None
         odd = not lender and r.net_profit > 0 and r.other_income - usual > .25 * r.net_profit
-        comparable = _ok(r.tax_pct) and 0 <= r.tax_pct <= 60 and _ok(r.other_income)
         one = {"e": name(r.quarter_end), "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "eps": num(eps, 2), "ex": num(price_to_profit.business_a_share(eps, r.net_profit, x, n), 5),
-               "lend": None, "ok": True, "asfiled": bool(lender or not comparable), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3), "mx": None if lender or not sales else shown(x / sales * 100, 3)}
+               "lend": None, "ok": True, "asfiled": True if lender else profits.as_filed(r.tax_pct, r.other_income, r.pbt), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3), "mx": None if lender or not sales else shown(x / sales * 100, 3)}
         out.append(one | ({"odd": True, "like": True} if odd else {}))
     return out
 

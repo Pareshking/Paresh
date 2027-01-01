@@ -162,6 +162,14 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
     return None
 
 
+def as_filed(tax, other, before) -> bool | str:
+    """Whether a quarter or a year (its tax in 100, other income, profit before tax) has no profit of its business to be compared: "tax" where the tax was under
+    0 or over 60 of 100 and the rule counted the usual 25, True where a line it needs is missing and only the filed profit is known."""
+    if not all(v is not None and v == v for v in (tax, other)):
+        return True
+    return False if SOUND[0] <= tax / 100 <= SOUND[1] else "tax" if before is not None and before == before else True
+
+
 def odd_tax(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
     """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, finance left out: the one profit rule
     counts the usual 25 for it, so what is left is a fair part of a year's profit but no profit to compare. Of such a company no page gives a per cent
