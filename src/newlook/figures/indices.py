@@ -249,8 +249,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         low = under.idxmin()
         ten["days"] = {"fall": number(under.min() * 100, 0), "from": iso(late[:low].idxmax()), "to": iso(low)}
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None)
-    after = days_all[days_all > record] if record is not None else []
-    out["records"] = {"base": iso(record), "after": iso(after[0]) if len(after) else iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
+    out["records"] = {"base": iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
     held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
     out["weights"] = {n: [number(w["finance"], 0), number(w["ten"], 0), iso(w["on"])] for n, w in held_in.items() if w and day - w["on"] <= pd.Timedelta(days=WEIGHTS_OLD)}

@@ -13,9 +13,9 @@ from tests.test_s388_second_reader import cut, said
 T = pd.Timestamp
 
 
-def sentence(first: str, asked: list[dict], last: str = ",\n ()=>") -> list[str]:
+def sentence(first: str, asked: list[dict]) -> list[str]:
     """What one of the page's sentences reads for each day `asked`."""
-    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, last) + ")();const out=T;", asked, cut("indices", "const ofLists=", "\n"))
+    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, ")},\n") + ")})();const out=T;", asked, "const " + cut("indices", "full=s=>", ",months=") + ";" + cut("indices", "const ofLists=", "\n"))
 
 
 def test_a_week_with_a_holiday_goes_back_to_the_same_weekday():
@@ -51,3 +51,14 @@ def test_a_count_next_to_fifty_is_about_half():
         "One year decides too much. In 2024, about half of the lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
         "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 about half did.",
         "One year decides too much. In 2024, 53 of 100 lists drawn by chance beat the Nifty 500. In 2025 almost none did."]
+
+
+def test_records_are_counted_from_the_day_of_the_markets_top():
+    """The market's top was 26 September 2024; an index whose own came on the 27th has set one since. The day comes from the figures."""
+    top, rest = "2024-09-26", ["2024-09-27", "2024-09-27", "2026-12-30", "2024-09-26", "2024-09-23"]
+    row = lambda k, d: dict(k=k, rec=d, c=1.0)  # noqa: E731
+    day = dict(B0=top, B1="2024-09-27", MKT="m", BY={"m": 1}, AGO1="2026-11-30", Y0="2026")
+    got = sentence("()=>{const k=REC.filter(", [day | dict(REC=[row("m", top), *(row(f"i{i}", d) for i, d in enumerate(rest))]), day | dict(REC=[row("m", top), row("i", rest[-1])])])
+    assert [t.split("</b>")[0].replace("\xa0", " ") for t in got] == ["<b>3 of 6 indices have set a record since the market’s top of 26 September 2024", "<b>None of 2 indices have set a record since the market’s top of 26 September 2024"]
+    bands = said("const " + cut("indices", "band=r=>", ",MC=") + ";const out=D.map(d=>band({rec:d}));", [day | dict(D=rest)])
+    assert bands == [[2, 2, 0, 3, 3]]           # the picture's four bands by the same day
