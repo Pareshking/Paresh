@@ -296,7 +296,7 @@ function steps(v,k,L){
       const fs=`style="${HALO()}"`,fin=q=>co(q[0]).z+` <tspan style="font-weight:650;fill:var(--ink)">${pp(q[1])}</tspan>`;
       const topY=best.map(q=>y(q[3])+14);for(let i=topY.length-2;i>=0;i--)topY[i]=Math.max(topY[i],topY[i+1]+17);best.forEach((q,i)=>s+=N<3?T(x(i)+cw/2,y(Math.max(q[2],q[3]))-6,fin(q),'n','middle',fs)/* one or two wide steps: the name on its own */:T(x(i)+cw+(sm?4:6),topY[i],fin(q),'n','start',fs));
       /* a lower name that would run into an upper one (narrow phones) steps under it */
-      const wide=q=>(co(q[0]).z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);R.slice(0,3).forEach((q,j)=>{const B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
+      const wide=q=>(co(q[0]).z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);/* from the highest of the upper names down: a name that steps under one may meet the next */[2,1,0].filter(j=>j<best.length).forEach(j=>{const q=R[j],B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
       let last=-99;[N-3,N-2,N-1].filter(i=>i>2)/* named above already */.forEach(i=>{last=Math.max(low(i),last+17);s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
       const e=y(tot),ex=w-(sm?g:0);s+=`<line x1="${x(n-1)}" x2="${w-r+(sm?2:3)}" y1="${e.toFixed(1)}" y2="${e.toFixed(1)}" style="stroke:var(--yours);stroke-width:3.5"/>`+T(ex,e+6,sg(tot),'v num','end',`style="font-size:var(${sm?'--pic-fig':'--picx-19'});${HALO(5)}"`)+T(ex,e-(sm?14:17),'the month','','end',fs);
       const tail=n-N,said=[R.some(q=>q[0]==='SOLD')?'shares sold':'',R.some(q=>q[0]==='COSTS')?'costs':''].filter(Boolean).join(', then ');if(tail&&h-b-e<34)s+=`<line x1="${x(N+tail/2).toFixed(1)}" x2="${x(N+tail/2).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
@@ -673,7 +673,7 @@ function hang(v,k,L){
         s+=`<rect x="${(ix-z).toFixed(1)}" y="${(iy-z).toFixed(1)}" width="${2*z}" height="${2*z}" transform="rotate(45 ${ix.toFixed(1)} ${iy.toFixed(1)})" style="fill:var(--ink)"/>`+(wide?T(ix+17,iy+5,'the index','n'):sm?T(ix-11,iy+5,'index','n','end',`style="${HALO(3)}"`):'')}
       s+='<g class="cur"></g>';
       return{h,svg:s,pts,top:0,bot:h,S,y,end,cur:i=>`<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${(r+3).toFixed(1)}" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}},
-    painted(svg,g){const b=$('#bargain'),box=svg.parentNode;b.classList.toggle('in',g.S.wide);if(g.S.wide){b.style.left=(g.end(g.S.per*8)+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
+    painted(svg,g){const b=$('#bargain'),box=svg.parentNode;b.classList.toggle('in',g.S.wide);if(g.S.wide){/* beside the longest row it stands next to */const M=g.S.heap;b.style.left=(Math.max(...Object.keys(M).filter(j=>+j>=g.S.per*8-1).map(j=>g.end(+j)),g.end(g.S.per*8))+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
 }
 
 /* ================= the fall: the pale page hangs into the dark in the shape of the market's own fall, on the scale of the dots above.

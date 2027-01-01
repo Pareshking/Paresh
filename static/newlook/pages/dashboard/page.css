@@ -93,6 +93,8 @@
 .res small{display:block;font-size:var(--fx-145);font-weight:var(--w-text);color:var(--ink2)}
 .res .s{inline-size:40%;padding-inline-start:1.5rem}
 .res .under-row{display:none}
+/* two columns with little room: the strip under its row, as on the phone */
+@media (min-width:48em) and (max-width:84em){.res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .6rem}.res tbody tr:not(.under-row)>*{padding-block-end:.15rem}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:var(--fx-145);color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
 .res+.read{margin-block-start:.6rem}
