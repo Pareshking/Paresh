@@ -1,0 +1,193 @@
+"""S404: what the stock page draws and says for the shares that are not like most: a quarter that stands as filed, a deep loss, a year without sales,
+a figure wider than its bar. The page's own script (static/newlook/pages/stock/page.js) is run in node over made-up shares, and its pictures are
+measured: where a bar ends, where a word stands."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+NEW = Path(__file__).resolve().parents[1] / "static" / "newlook"
+NODE = shutil.which("node")
+THEME, PAGE = (NEW / "theme.js").read_text(encoding="utf-8"), (NEW / "pages" / "stock" / "page.js").read_text(encoding="utf-8")
+WORDS = THEME[:THEME.index("/* ---------- chart frame")]
+DRAWS = THEME[THEME.index("/* ---------- drawing: small pieces of SVG"):THEME.index("/* the shares the reader ticked")]
+HALO = next(t for t in THEME.splitlines() if t.startswith("const HALO="))
+ALL = PAGE[:PAGE.index("HOLD='figure.viz")]                 # every function of the page, before the first of them is called
+
+# A page without a browser: every element there is, none of them drawn; a picture is caught on its way to frame() (theme.js).
+BROWSER = r"""
+const PIC={},SEEN=new Map,stub=s=>{const e={id:/^#[\w-]+$/.test(s)?s.slice(1):'',dataset:{},children:[],childNodes:[],clientWidth:220,hidden:false,style:{setProperty(){},removeProperty(){}},
+  classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(k,v){e[k]=v},getAttribute:k=>e[k]??'x',closest:q=>at(s+'<'+q),querySelector:q=>at(s+' '+q),querySelectorAll:()=>[],
+  getBoundingClientRect:()=>({left:0,right:0,top:0,width:0,height:0}),getClientRects:()=>[]};for(const k of ['append','prepend','after','before','remove','replaceChildren','removeAttribute','addEventListener','insertAdjacentHTML'])e[k]=()=>{};
+  e.toggleAttribute=(k,v)=>{e[k]=!!v};Object.defineProperty(e,'parentElement',{get:()=>at(s+'<')});return e},at=s=>SEEN.get(s)??SEEN.set(s,stub(s)).get(s);
+const document={querySelector:at,querySelectorAll:s=>[at(s)],createElement:at,getElementById:i=>at('#'+i)},matchMedia=()=>({matches:false,addEventListener(){}}),location={search:'',href:'http://x.y/stock'},history={},
+  getComputedStyle=()=>({paddingLeft:'50',paddingRight:'50',paddingTop:'0',paddingBottom:'0'}),QUEUE={do(){},later(){}},frame=(h,o)=>{PIC[h.id]=o};
+const told=n=>at(`[data-t="${n}"]`).innerHTML??'';
+/* every word and bar of a picture, where it stands */
+const seen=(id,w,g=0)=>{const o=PIC[id],d=o.draw(w,g),a=t=>Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
+  return{w,h:d.h,texts:[...d.svg.matchAll(/<text ([^>]*)>([^<]*)</g)].map(([,t,s])=>({...a(t),x:+a(t).x,y:+a(t).y,t:s})),
+    bars:[...d.svg.matchAll(/<rect ([^>]*)\/>/g)].map(([,t])=>{const q=a(t);return{...q,x:+q.x,y:+q.y,w:+q.width,h:+q.height}}),svg:d.svg,tip:[...Array(o.n).keys()].map(o.tip),table:o.table,how:o.how??o.turns,cap:o.cap}};
+"""
+
+
+def page(figures: dict, ask: str):
+    """What `ask`, run behind the page's own functions, returns."""
+    if NODE is None:
+        pytest.skip("node is not installed")
+    js = f"{BROWSER}\nconst FIGURES={json.dumps(figures)};\n{{{WORDS}\n{DRAWS}\n{HALO}\n{{{ALL}\nconsole.log(JSON.stringify((()=>{{{ask}}})()))}}}}"
+    done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr[-1200:]
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def quarter(e: str, eps: float, ex: float | None = None, **k) -> dict:
+    """A quarter with a profit a share as filed and one of its business; ten shares to the rupee crore."""
+    ex = eps if ex is None else ex
+    return {"e": e, "a": None, "sales": 1000, "net": eps * 10, "x": ex * 10, "oi": round((eps - ex) * 10, 2), "asfiled": False, "eps": eps, "ex": ex, "m": eps, "mx": ex, "op": 200, "pbt": eps * 13} | k
+
+
+ENDS = [f"{y}-{d}" for y in (2024, 2025, 2026) for d in ("03-31", "06-30", "09-30", "12-31")][2:11]           # nine quarters, to September 2026
+
+
+def share(q: list[dict], years: list[dict] = (), lender: bool = False, **data) -> dict:
+    d = {"d0": "2024-01-01", "px": [], "per": [], "bars": [], "week": [], "stuck": [], "cash": [], "own": [], "rd": [], "mv": [], "q": q, "y": list(years), "tr": [], "times": [], "first": None, "ath": None, "hi": None}
+    return {"as_of": "2026-12-31", "co": "AAA", "code": "AAA", "kind": "ranked", "due": None, "DATA": {"AAA": d | data}, "META": {"ttm": "September 2026", "new_rules": True},
+            "W": {"AAA": {"lender": lender, "full": "A made-up share", "sector": "its sector", "sec1": "chemicals", "notes": [], "codes": ["AAA", "chemicals", "500"], "when": [], "k2": ""}}}
+
+
+def width(t: str, size: float = 16) -> float:
+    """A word in the site's letters, as measured in the browser on 1 January 2027: a figure of 16 px is 9.63 px wide, a large one of 24 px 12.35."""
+    of = {16: (9.63, 5.79, 3.67, 8.3), 24: (12.35, 7.7, 4.9, 10.42)}[size]
+    return sum(of[2] if c in ".," else of[1] if c == "1" else of[0] if c.isdigit() else of[3] for c in t)
+
+
+FILED = [quarter(e, 2.5, 2.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], -3.97, .45, asfiled=True)]
+
+
+# ── 1. a quarter that stands as filed ─────────────────────────────────────────
+
+def test_a_quarter_as_filed_has_one_figure_in_the_picture_the_reading_and_the_table():
+    """DELTACORP, July to September 2026: filed -3.97 a share, and the page wrote 0.45 and called it as filed."""
+    got = page(share(FILED), "what='share';by='q';pairs();return seen('c-quarters',1200)")
+    assert got["tip"][-1]["r"][0][1:3] == ["\u2212\u20b93.97", "as filed; not compared"] and len(got["tip"][-1]["r"]) == 1
+    words = [t["t"] for t in got["texts"]]
+    assert "\u2212\u20b93.97" in words and "\u20b90.45" not in words
+    row = dict(zip(got["table"]["head"], got["table"]["rows"][0]))
+    assert (row["Profit from the business"], row["Other income less one-off costs"], row["Profit as filed"], row["A share, as filed"]) == ("\u221240", "\u2013", "\u221240", "\u2212\u20b93.97")
+    assert got["table"]["rows"][1][5:9] == ["20", "0%", "5", "25"]                         # a quarter like any other keeps both
+    for k in ("net", "m"):
+        assert page(share(FILED), f"what='{k}';by='q';pairs();return seen('c-quarters',1200).tip.at(-1).r[0][1]").startswith("\u2212")
+
+
+def test_the_five_steps_and_the_small_picture_hold_filed_beside_filed():
+    got = page(share(FILED), "stepsC();return seen('c-steps',1200)")
+    last, before = (next(r for r in got["table"]["rows"] if r[0] == n) for n in ("For each share", "After tax"))
+    assert last[1:3] == ["\u20b92.50", "\u2212\u20b93.97"] and before[1:3] == ["25", "\u221240"]
+    assert [r[1] for r in got["tip"][-1]["r"]] == ["a loss of \u20b93.97", "\u20b92.50", "not compared"]
+    other = [quarter(e, 2.5, 2.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 3.5, .45, asfiled=True)]
+    small = page(share(other) | {"PAID": {}, "MONEY": {}}, "minis();return at('#m2').innerHTML")
+    assert ">3.50<" in small and ">2.50<" in small and ">0.45<" not in small and ">2.00<" not in small
+
+
+# ── 2, 4. a loss, and a year without sales ────────────────────────────────────
+
+@pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16)])
+@pytest.mark.parametrize("what", ["share", "net", "m"])
+def test_a_loss_stays_in_the_picture_over_the_years(w, g, what):
+    got = page(share(FILED), f"what='{what}';by='q';pairs();return seen('c-quarters',{w},{g})")
+    floor = min(t["y"] for t in got["texts"] if re.fullmatch("\u2019\\d\\d", t["t"])) - 12
+    assert all(b["y"] + b["h"] <= floor and b["y"] >= 0 for b in got["bars"]), (floor, got["h"])
+
+
+def test_a_year_without_sales_is_drawn():
+    """TRIVENIPT: sales of nothing in its only year, and the picture was not drawn at all."""
+    y = [{"e": "Mar 2026", "sales": 0, "net": -1, "x": -1, "eps": -.1, "ex": -.1, "m": None, "mx": None, "lend": None, "ok": True, "asfiled": False}]
+    got = page(share([quarter(ENDS[-1], -.1, sales=0, m=None, mx=None)], y), "what='sales';by='y';pairs();return seen('c-quarters',1200)")
+    assert "NaN" not in got["svg"] and got["bars"] and "\u20b90" in [t["t"] for t in got["texts"]]
+
+
+# ── 3. the longest line, against the market ───────────────────────────────────
+
+def test_the_high_of_the_longest_line_against_the_market_has_its_word():
+    """GVPIL: its highest close is older than the market's index, and the picture said "of these undefined"."""
+    n = 400
+    px = [[i * 7, 100 if i == 60 else 70 if i == 380 else 50 + i / 40, None, None, None if i < 200 else 1000 + i, 5] for i in range(n)]
+    f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2019-05-10", ath=[100, "2020-07-03"], hi=[70, "2026-12-01"], first="2026-12-25")
+    got = page(f, "span='all';over='market';life();return seen('c-life',1280).texts.map(t=>t.t)")
+    assert any(t.startswith("of these years, ") for t in got) and not any("undefined" in t for t in got)
+
+
+# ── 13, 14. a figure in its bar ───────────────────────────────────────────────
+
+def _light(got: dict) -> list[tuple[dict, dict]]:
+    """Every light figure of the picture with the bar it stands in."""
+    return [(t, next(b for b in got["bars"] if b["x"] <= t["x"] <= b["x"] + b["w"] and b["y"] <= t["y"] - 5 <= b["y"] + b["h"])) for t in got["texts"] if "inv" in t["class"]]
+
+
+def test_no_light_figure_on_dots():
+    """ABREL, AMBER: the last quarter holds a one-off, its bar is dotted, and its figure stood on the dots in white."""
+    odd = [quarter(e, 20.) for e in ENDS[:-1]] + [quarter(ENDS[-1], 76.86, asfiled=True, odd=True, like=True)]
+    got = page(share(odd), "what='share';by='q';pairs();return seen('c-quarters',1200)")
+    assert next(t for t in got["texts"] if t["t"] == "\u20b976.86")["class"] == "v" and not any(b["class"] == "hat" for _, b in _light(got))
+
+
+@pytest.mark.parametrize("w", [620, 760, 900, 1200])
+@pytest.mark.parametrize("by", ["q", "y"])
+def test_a_light_figure_is_never_wider_than_its_bar(w, by):
+    """MRF: 1,549.41 rupees a share in large figures on a bar of 81 px. At the edge of the picture a figure keeps inside it."""
+    q = [quarter(e, 1549.41, 1349.41) for e in ENDS]
+    y = [{"e": f"Mar {n}", "sales": 999999, "net": 99999, "x": 88888, "eps": 1549.41, "ex": 1349.41, "m": 9, "mx": 8, "lend": None, "asfiled": False} for n in range(2013, 2027)]
+    got = page(share(q, y), f"what='share';by='{by}';pairs();return seen('c-quarters',{w})")
+    for t, b in _light(got):
+        assert width(t["t"], 24 if "bg" in t["class"] else 16) <= b["w"] - 2, t["t"]
+    assert all(t["x"] + width(t["t"]) / 2 <= w for t in got["texts"] if t["text-anchor"] == "middle" and t["t"].startswith("\u20b9"))
+
+
+# ── 8, 10, 11 and the small ones: words ───────────────────────────────────────
+
+def test_from_when_a_result_counts_is_what_the_line_does():
+    """The day each result became known is read since S397 (data/results_told.csv); only where it is missing does the last lawful day count."""
+    times = [[f"2026-{m:02d}-{d:02d}", 20] for m in range(6, 13) for d in range(1, 29)]
+    f = lambda q: share(q, times=times) | {"PAID": {"AAA": {}}, "MIDDLE": {}}  # noqa: E731
+    line = lambda q: page(f(q), "times();return PIC['c-times'].how")  # noqa: E731
+    told = [quarter(e, 2.5, a="2026-11-01") for e in ENDS]
+    assert line(told).endswith(" A result counts from the first session after it became known.")
+    assert line([*told[:-1], told[-1] | {"a": None}]).endswith("became known; where we do not have that day, from the last day allowed for it.")
+    assert "we do not have the day each was filed" not in PAGE
+
+
+def test_a_results_day_is_offered_only_where_its_result_opens():
+    px = [[i, 50 + i % 9, None, None, None, 5] for i in range(300)]
+    f = lambda q: share(q, px=px, d0="2026-03-01", ath=[58, "2026-03-09"], hi=[58, "2026-03-09"], first="2026-12-20", rd=[["2026-06", "2026-08-01 14:00", "2026-08-01", 2.0]])  # noqa: E731
+    how = lambda q: page(f(q), "life();return PIC['c-life'].turns[0]")  # noqa: E731
+    assert " Yellow: results days; touch one, then open it." in how([quarter(ENDS[-2], 2.5)])
+    none = how([])
+    assert " Yellow: results days." in none and "open it" not in none
+
+
+@pytest.mark.parametrize("sector", [None, "not given"])
+def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
+    bars = [["1 month", "2026-11-30", 5.0, -3.0, 1.0], ["3 months", "2026-09-30", 9.0, -4.0, 2.0]]
+    f = share([quarter(ENDS[-1], 2.0)], bars=bars)
+    f["W"]["AAA"] |= {"sector": sector and "the middle share of " + sector, "sec1": sector, "codes": ["AAA", sector and "Not given", "on none of our lists"]}
+    got = page(f, "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
+    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["From", "This share", "Nifty Total Market"]
+    assert "not given" not in json.dumps(got).lower() and "grey" not in got[0]["how"]
+    known = page(share([quarter(ENDS[-1], 2.0)], bars=bars), "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
+    assert "All of chemicals, on the Screener" in known[1] and len([b for b in known[0]["bars"] if b["class"] == "sect"]) == 2
+
+
+def test_the_small_words():
+    """"The year to TTM", "one years of its results", "1 times"."""
+    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": True, "like": True} for e in ("TTM",)]
+    how = page(share([quarter(e, 2.5) for e in ENDS[-5:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how")
+    assert "TTM" not in how and "The last bar looks as if a one-off is in it" in how and "e have one year of its results." in how
+    assert page(share([quarter(e, 2.5) for e in ENDS[-3:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how").startswith("full is the business") is True
+    assert page(share([quarter(e, 2.5) for e in ENDS[-3:]]), "return[SPAN_()]") == ["three quarters"]
+    t = [[f"2026-12-{d:02d}", 1.2] for d in range(1, 29)]
+    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit"
