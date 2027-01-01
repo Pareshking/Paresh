@@ -163,7 +163,7 @@ function say(){
   only('chg-h',`The ten changes that looked best before 2010 ${ch.ten/10>rt+.2?'did better than most afterwards.':ch.ten/10<rt-.2?'did worse than most afterwards.':'did no better afterwards.'}`);
   only('chg-1',`Since 2010, ${ch.ten?num(ch.ten):'none'} of the ten were ahead of the rule; of the other ${ch.rest[1]}, ${ch.rest[0]} were. ${ch.low[0]===ch.low[1]?`The ${ch.low[1]===20?'twenty':ch.low[1]} that looked worst stayed among the worst.`:`Of the ${ch.low[1]} that looked worst, ${ch.low[0]} stayed among the worst.`}`);
   only('chg-2',`<b>Such tests warn of what to leave alone;</b> they do not find what is better. ${ch.market>1?`${cap(num(ch.market))} of the ten are one idea: step aside when the market falls. `:''}The ${ch.n} resemble one another, and ${ch.two} of them change two rules at once.`);
-  only('tries-s',`${ch.n} changes, ${ch.two} of them of two rules at once: ${ch.worse} were worse, of ${ch.cannot} we cannot tell, ${ch.pass||'none'} ${ch.pass>1?'were':'was'} better on paper.`);
+  only('tries-s',`${ch.n} changes, ${ch.two} of them of two rules at once: ${ch.worse} were worse, of ${ch.cannot} we cannot tell, ${ch.pass||'none'} ${ch.pass>1?'were':'was'} better by more than luck.`);
   only('tries-1',`Under “Before 2010” and “Since 2010”: in how many of 100 reshuffled pasts the change came out ahead. ${ch.pass?'':'That none was better does not prove the rule right: small improvements cannot be seen in '+YRS+' years, and the rule was chosen on the same years. '}A table of all ten thousand tries: not held yet.`);
   only('tries-2',`${V.t5?`Luck alone would usually lift the best of ${(Math.round(V.t5.sets/1000)*1000).toLocaleString('en-IN')} worthless rules like ours to about ${p0(V.t5.usual)} a year since 2010, seldom over ${p0(V.t5.seldom)}`:`How far luck alone lifts the best of many worthless rules: ${NOTHERE}`}; this rule made ${f1(J.own10[1])}%, the years since 2010 of the run from 1999. Other kinds of rules were tried too.`);
   put('ruleq',OLD?'The rule until December 2026, in words':'The rule, in words');
@@ -175,7 +175,7 @@ function say(){
   $$('.ofs').forEach(e=>e.textContent=OLD?' (rules from January 2027)':'');
   $$('[data-only="jan"]').forEach(e=>{let t=$(':scope>.ofjan,:scope>summary .ofjan',e);if(!t){if(e.matches('details')){t=el('em','ofjan');$('summary',e).append(t)}else{t=el('p','ofjan');e.prepend(t)}t.textContent=e.matches('details')?'Rules from January 2027':'Rules from January 2027. Not counted yet for the rules until December 2026.'}t.hidden=!OLD});
 }
-const NINE={'2000-02-21':'2000-01','2006-05-10':'2006','2008-01-04':'2008','2010-11-05':'2011','2015-03-03':'2015-16','2018-01-23':'2018-19','2020-01-17':'2020','2021-10-18':'2022','2024-09-26':'2024-25'};
+const NINE={'2000-02-21':'2000-01','2006-05-10':'2006','2008-01-04':'2008','2010-11-05':'2011','2010-11-09':'2011','2015-03-03':'2015-16','2018-01-23':'2018-19','2018-08-31':'2018','2020-01-17':'2020','2021-10-18':'2022','2024-09-26':'2024-25'};
 let AFTER=false; // the long line before or after tax
 
 /* THE PICTURES. A day once held stays held in every picture below: tf() is the theme's frame() for a picture with dates */
