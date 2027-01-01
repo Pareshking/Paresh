@@ -210,6 +210,19 @@ def test_a_calendar_that_cannot_be_read_is_not_here(tmp_path, log):
     assert results_calendar.load(tmp_path / "c.csv") is None and len(log) == 1
 
 
+def test_the_watchlist_tells_of_which_day_its_calendar_is():
+    """With a calendar of 23 December it said "Nothing is announced for your shares" on the 31st, and "as announced so far"."""
+    frame = "const has=()=>['ABC'],priced=()=>1,parts=c=>[c],ROWS={ABC:[1]},OTH={},sh=()=>({name:'Abc',next:[],lastq:''}),back=x=>x,frame=()=>0,phone={matches:0},wday=d=>d,$=()=>({}),NOCAL=!D.cal.meet,MARK=0;"
+    line = cut("watchlist", "OLD=[D.cal.old", ";")
+    cals = [{"meet": "2027-02-14", "list": "2027-01-21"}, {"meet": "2027-02-14", "list": "2027-01-21", "old": "2026-12-23"}, {"meet": "2027-02-14", "list": "2027-01-14", "listed": "2026-12-24"}, {"meet": "2027-02-14"}]
+    got = said(f"const {line};" + cut("watchlist", "function dates(){", "  const day0=D.to,N=ago(day0,end)") + f"}}\ndates();const out=[T_.dueh,T_.duen].map(t=>t{PLAIN});", [dict(D=dict(to="2026-12-31", last_year=1, cal=c)) for c in cals], PUT + frame)
+    assert [h for h, _ in got] == ["Nothing is announced for your shares.", "Nothing was announced for your shares by 23 December.", "Nothing was announced for your shares by 24 December.", "No meeting is announced for your shares."]
+    assert [n for _, n in got] == ["The calendar reaches 14 February for meetings and 21 January for dividends, splits and other ex-dates, as announced so far.",
+                                   "The calendar reaches 14 February for meetings announced by 23 December and 21 January for dividends, splits and other ex-dates, as announced so far.",
+                                   "The calendar reaches 14 February for meetings and 14 January for dividends, splits and other ex-dates, as announced by 24 December.",
+                                   "The calendar reaches 14 February for meetings, as announced so far; dividends, splits and other ex-dates could not be read."]
+
+
 # ── the index's file: the trading days ────────────────────────────────────────
 
 def test_the_trading_days_of_a_late_or_short_file_of_the_index(monkeypatch, log):

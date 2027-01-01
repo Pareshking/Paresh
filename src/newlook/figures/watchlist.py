@@ -195,7 +195,11 @@ def ahead(day: pd.Timestamp, still_due: pd.DataFrame) -> tuple[dict[str, list], 
                 paid = dividend_amount(text)
                 out.setdefault(r["symbol"], set()).add((iso(d), f"dividend of \u20b9{paid:g}" if paid and paid > 0 else "dividend"))
         far = meta["files"]["corporate_actions_recent.json"]["days_ahead"]
-        reach["list"] = iso(pd.Timestamp(meta["fetched_at_utc"]).tz_localize(None).normalize() + pd.Timedelta(days=far))
+        on = pd.Timestamp(meta["fetched_at_utc"]).tz_localize(None).normalize()
+        reach["list"] = iso(on + pd.Timedelta(days=far))
+        if on < day - changes.LATE:         # what was announced since is not in it
+            reach["listed"] = iso(on)
+            logger.warning("New look: NSE's list of coming actions (corporate_actions_recent.json) is of %s; the Watchlist says so.", on.date())
     except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("New look: NSE's list of coming actions not read (%s): no dividend is announced on the Watchlist.", type(exc).__name__)
     return {s: [list(e) for e in sorted(v)] for s, v in out.items()}, reach
