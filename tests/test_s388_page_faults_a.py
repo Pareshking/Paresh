@@ -56,3 +56,22 @@ def test_the_week_of_new_highs_is_called_what_is_counted():
     assert got[1][0] == "As many highs as lows in the last seven days." and got[2][0] == "The count of the seven days to 31 December has not arrived."
     assert got[2][1].startswith("The count of the seven days to 31 December has not arrived. In the seven to 30 December more of")
     assert "ive trading days" not in cut("market", "safe('c-net'", "safe('c-hilo'")
+
+
+# ── who has reported ──────────────────────────────────────────────────────────
+
+def test_a_company_without_a_year_before_has_reported_too():
+    from src.newlook.figures.indices import spoken_quarter
+    who = {f"S{i:02d}" for i in range(50)}
+    core = pd.DataFrame(100.0, index=pd.to_datetime(["2025-12-31", "2026-09-30", "2026-12-31"]), columns=sorted(who))
+    core.loc["2026-12-31"] = 120.0
+    core.loc["2026-12-31", ["S00", "S01", "S02", "S03"]] = np.nan          # 46 have reported
+    core.loc["2025-12-31", ["S10", "S11", "S12"]] = np.nan                 # three of them are younger than a year
+    sales = core * 10
+    got = spoken_quarter(core, sales, who, T("2026-09-30"))
+    assert got == {"quarter": "2026-12-31", "n": 46, "of": 50, "middle": 20}
+    assert spoken_quarter(core.drop(columns="S49"), sales, who, T("2026-09-30"))["n"] == 45
+    only = core.copy()
+    only.loc["2026-12-31", [c for c in only if c != "S10"]] = np.nan        # the first to report has no quarter of the year before
+    assert spoken_quarter(only, sales, who, T("2026-09-30")) == {"quarter": "2026-12-31", "n": 1, "of": 50, "middle": None}
+    assert spoken_quarter(core[:"2026-09-30"], sales, who, T("2026-09-30")) is None
