@@ -71,14 +71,15 @@ def _page(dates: list[str], kind: str) -> str:
 
 def test_the_builder_judges_a_stopped_table_against_the_newest_quarter_it_is_given(tmp_path):
     # A company whose consolidated table stops at Mar 2025 and whose standalone one runs to Sep 2026. Against
-    # Sep 2026 (the builder's quarter_ends(today) on 5 Dec 2026) the consolidated table stopped more than a year
-    # before: standalone. Against Sep 2025 it had not: consolidated. The research script's QUARTER_ENDS has no say.
+    # Sep 2026 (the builder's filed_quarter(today) on 5 Dec 2026) the consolidated table had stopped: standalone.
+    # Against Mar 2025, the last it holds, it had not: consolidated (F94; until then it had to end a year before).
+    # The research script's QUARTER_ENDS has no say.
     builder = _load("se_c07_026d", BUILDER)
     (tmp_path / "manifest.json").write_text('{"X": {"status": 200}}', encoding="utf-8")
     (tmp_path / "X__consolidated.html").write_text(_page(["2024-03-31", "2025-03-31"], "consolidated"), encoding="utf-8")
     (tmp_path / "X__standalone.html").write_text(_page(["2025-09-30", "2026-09-30"], "standalone"), encoding="utf-8")
     rows = builder.page_rows(str(tmp_path), "2026-12-05", "2024-01-01", "2026-09-30")
     assert {(r["quarter_end"], r["basis"]) for r in rows} == {("2025-09-30", "standalone"), ("2026-09-30", "standalone")}
-    rows = builder.page_rows(str(tmp_path), "2026-12-05", "2024-01-01", "2025-09-30")
+    rows = builder.page_rows(str(tmp_path), "2026-12-05", "2024-01-01", "2025-03-31")
     assert {(r["quarter_end"], r["basis"]) for r in rows} == {("2024-03-31", "consolidated"),
                                                                ("2025-03-31", "consolidated")}

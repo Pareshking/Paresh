@@ -6,7 +6,7 @@ The policy as it stands (2 Dec 2026), one table below for each row:
   last KEEP_DAILY (7) + month-ends    prices/screener                 RETAINED_DATASETS
   newest 2, no month-ends             prices/nse_long_close, _value,  KEEP_LATEST_ONLY
                                       _report; snapshots/daily_history
-  newest 1 (protected, thinned)       bse/daily                       PROTECTED_KEEP_NEWEST
+  newest 3 (protected, thinned)       bse/daily                       PROTECTED_KEEP_NEWEST
   every date, superseded revisions    snapshots/rankings,             PROTECTED_SUPERSEDED_ONLY
   within a date dropped               _nano, _combined, _1000
   none: deleted whole                 the Yahoo datasets (owner,      RETIRED_DATASETS
@@ -169,11 +169,13 @@ PROTECTED_DATASETS: tuple[str, ...] = (
 # the whole table (2008 to that day, ~330 MB, one a month), so an older copy
 # only repeats the newest (owner, 13 Oct 2026, TODO S52: "keep the newest two";
 # 17 Nov 2026, S141: one -- the table is rebuilt from BSE's own bhavcopies by
-# scripts/bse_bhavcopy.py, so a bad newest copy is re-made, not restored).
+# scripts/bse_bhavcopy.py, so a bad newest copy is re-made, not restored; 28 Dec
+# 2026: three -- "Yes, keep three BSE copies with safety check, none for NSE":
+# making it again asks BSE for every session since 2008).
 # market_caps/nse_history, once thinned here too, is retired (RETIRED_BY_OWNER); its
 # builder went on 2 Dec 2026 (S264 C10-027).
 PROTECTED_KEEP_NEWEST: dict[str, tuple[str, int]] = {
-    "bse/daily": ("archive/bse/daily", 1),
+    "bse/daily": ("archive/bse/daily", 3),
 }
 MIN_PROTECTED_COPIES = 1
 

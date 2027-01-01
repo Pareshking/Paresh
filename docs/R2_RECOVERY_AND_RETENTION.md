@@ -65,7 +65,7 @@ _Current list (17 Nov 2026, `scripts/r2_retention.py`):_
   S304 B, 13 Dec 2026) keeps its newest 2 dates, as the long file it is built from. The app reads only the
   newest, and builds the history itself when that copy is missing, so no deletion here can change a page.
 - Protected but thinned (`PROTECTED_KEEP_NEWEST`), each copy being the whole
-  table: `bse/daily` keeps its newest copy, `market_caps/nse_history` its newest
+  table: `bse/daily` keeps its newest three (user, 28 Dec 2026; one before that), `market_caps/nse_history` its newest
   two. (The 2026-09-18 revision was kept for the R2 acceptance until 17 Nov,
   when that check moved to the newest revision.)
 - Protected, every date kept (`PROTECTED_SUPERSEDED_ONLY`): `snapshots/rankings`,

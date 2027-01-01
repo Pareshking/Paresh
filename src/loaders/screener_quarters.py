@@ -179,12 +179,14 @@ def read_page(cache: str, sym: str, kind: str) -> Quarters | None:
 
 
 def stale(q: Quarters | None, newest: str) -> bool:
-    """A consolidated table that ends more than a year before `newest`, the newest quarter end read: the company
-    stopped consolidating (TATAELXSI's ends in Mar 2015, 3MINDIA's in Jun 2024) and reports standalone only.
-    The builder passes the last of quarter_ends(today), the research script the last of its QUARTER_ENDS."""
+    """A consolidated table that ends before `newest`, the newest quarter end every company has had to file: the company
+    stopped consolidating (TATAELXSI's ends in Mar 2015, HATSUN's in Dec 2025) and reports standalone only. company_data
+    then takes the standalone table when it runs later. Until 27 Dec 2026 the table had to end a year before: 13 stocks'
+    results stood one to four quarters behind their own standalone page (F94). The builder passes
+    screener_earnings.filed_quarter(today), the research script the last of its QUARTER_ENDS."""
     if q is None or not q.rows:
         return False
-    return max(q.rows) < year_before(newest)
+    return max(q.rows) < newest
 
 
 def company_data(cache: str, manifest: dict, newest: str) -> tuple[dict[str, Quarters], dict[str, str]]:

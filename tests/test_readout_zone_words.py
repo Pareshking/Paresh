@@ -31,4 +31,8 @@ def test_the_zone_words_are_short_enough_for_one_line_at_412px():
 def test_both_readout_holders_measure_again_once_the_web_fonts_load():
     """A first fit in the fallback font must not hold its height after IBM Plex arrives (S222)."""
     js = (SRC.parents[3] / "static" / "dash_charts.js").read_text(encoding="utf-8")
-    assert js.count("addEventListener('loadingdone'") == 2      # interact() and rowsInteract()
+    on, starts = "addEventListener('loadingdone'", ("function interact(", "function rowsInteract(", "const lower = ")
+    parts = {name: js[js.index(name):].split("\n}", 1)[0] for name in starts[:2]}                      # each function to its own closing brace
+    parts[starts[2]] = js[js.index(starts[2]):].split("window.DashCharts", 1)[0]                       # the frame that gives the height back
+    assert {name: part.count(on) for name, part in parts.items()} == dict.fromkeys(starts, 1)
+    assert js.count(on) == 3
