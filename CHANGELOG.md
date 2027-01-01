@@ -7,6 +7,7 @@
 - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
 - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
 - The Backtest opens on the newest live rules by itself when they change (S334).
+- The first page after the server starts no longer waits for NSE: our own copy of the market values is used when it is of the same day, and NSE is waited for six seconds at most (S418).
 - **Corrections on today's pages** (owner, 29 and 30 Dec; S351, S379, S380). No rank, record or book changes.
   - Dashboard: the record's two tiles say which months were worked out later; the count of signals "to a stronger month" and "Better months for momentum next" are gone; the typical stock counts the members of a year ago; foreign money is counted by trading day; the strip on every page says "Within 20% of 52W high".
   - Actions and Watchlist: a missing board-meeting file is said, not shown as "none announced". Actions: what swaps have added keeps the worked-out and live months apart and leaves the first list out; the line under the buys says what the sells free, what the buys take and that the rest is cash.
