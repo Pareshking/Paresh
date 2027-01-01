@@ -15,6 +15,9 @@ NAMES = {
     "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
     # where the exchange's name would leave two shares alike, or one nobody knows it by (S374)
     "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware",
+    # the exchange's own list has a wrong letter, or leaves half a word
+    "ZENSARTECH": "Zensar Technologies", "PANORAMA": "Panorama Studios International", "GENESYS": "Genesys International", "TRIVENI": "Triveni Engineering & Industries",
+    "ITDC": "India Tourism Development Corporation",
 }
 # Short names a reader knows better than the first word of the full one.
 SHORT = {
@@ -31,7 +34,7 @@ SHORT = {
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
     "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)",
-    "SUNPHARMA": "Sun Pharma", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
+    "SUNPHARMA": "Sun Pharma", "GRINFRA": "GR Infra", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
 SECTORS = {
@@ -48,6 +51,8 @@ COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "
           "tourism", "life", "global", "first", "asian", "bombay", "tata", "bajaj", "adani", "jk", "gujarat", "madhya", "anand", "bliss"}
 LONGEST = 16
 SMALL = {"and", "of", "the", "for", "in", "&"}
+# "M. K.", "P N", "J.K.", "M & B", "Mrs.": letters before a name are no name ("ITC", "BLS" in capitals are one)
+INITIAL = re.compile(r"(?:\w\.)*\w\.?|Mrs?\.|Dr\.|&")
 
 
 def _calm(name: str) -> str:
@@ -84,7 +89,7 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
             out[s] = SHORT[s]
             continue
         n = 1 if len(w) == 1 or (w[0].lower() not in COMMON and len(w[0]) > 3) else 2
-        while n < len(w) and (w[n - 1].lower() in SMALL or begins[" ".join(w[:n]).lower()] > 1):
+        while n < len(w) and (w[n - 1].lower() in SMALL or all(INITIAL.fullmatch(x) for x in w[:n]) or begins[" ".join(w[:n]).lower()] > 1):
             n += 1
         out[s] = " ".join(w[:n]).rstrip(",")
         if len(out[s]) > LONGEST:      # still too long for a picture: the exchange's code, which is one word and unique
