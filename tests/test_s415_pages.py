@@ -180,3 +180,19 @@ def test_a_share_in_two_lists_is_told_so_that_the_sums_come_out():
     a = js.index("${(b=>b>0?")
     assert said("const out=`" + js[a:js.index("`);", a)] + "`;", [{"D": {"of": [750, n, 1000], "sizes": [750, 468, 251]}} for n in (468, 469)]) == [
         "", " One more of the smaller ones stands in the Nifty Total Market as well and is counted there."]
+
+
+def test_enter_on_a_word_the_guide_does_not_know_stays_and_a_name_of_two_companies_asks():
+    """"zzqqx" and Enter opened "The sum, for those who check it"; "tata motors" and Enter opened one of the two, another one on another page."""
+    piece = cut("guide", "const bare=t=>", "FQ=FOLD").rstrip(",") + ";" + cut("guide", "const BOTH=v=>", "\n") + "const out=[BOTH(bare(w)),bare(w)];"
+    two = {"two": [{"name": "Tata Motors", "typed": "TATAMOTORS", "into": ["TMPV", "TMCV"]}]}
+    assert said(piece, [{"NAMES": two, "w": w} for w in ("Tata Motors", "tatamotors", "ITC")]) == [[["TMPV", "TMCV"], "tata motors"], [["TMPV", "TMCV"], "tatamotors"], [[], "itc"]]
+    js = script("guide")
+    assert "UNSURE=none||r.some(o=>o.ask)" in js and js.index("!UNSURE||") < js.index("seek($('#ask')") and "“${safe(raw)}” is not in the Guide" in js
+
+
+def test_the_guide_says_what_its_sentences_rest_on():
+    """Money traded: of the shares held, not of the whole list; sold within a year: the record's shares, not every one the rule ever sold."""
+    js = script("guide")
+    assert "the middle one of the shares held in the first list changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
+    assert "Every share the rule has sold" not in js and "On equal days" not in js
