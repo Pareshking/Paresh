@@ -37,7 +37,7 @@ Both halves of the filings are in: 9,474 results of 1,456 companies, January 202
 | Grasim, Greaves | as filed 41; 85 to 88 | 40.5; 83.9 |
 | 30 by lot (seed 398, of 650 without lenders), counted again from the raw lines | 26 within 3% | **29**; the old rule 23. AXISCADES: it filed January to March with a business it later sold (sales 273), our file has that quarter as told again without it (109) |
 | Five small companies read on 1 January | growth as filed | Ratnaveer 38.3 (filing 38.5), Nucleus −42.2 (−42.2); SBC, Wakefit, Hind Rectifiers "too small": no filing of one of their two quarters fits ours |
-| The filing adds up | | pbt − tax + part-held + sold + regulator = net in all 4,068 quarters of the first half |
+| The filing adds up | | pbt − tax + part-held + sold + regulator = net in all 7,303 quarters used (lenders left out) |
 | No rank, list or price moves | | Read by `profits.py` alone, and that by the new pages alone. Portfolio and Actions: not one figure differs |
 
 The 30 share their arithmetic with the rule, not its code; where a year is counted at once instead of by quarters, 25 agree (odd taxes).
