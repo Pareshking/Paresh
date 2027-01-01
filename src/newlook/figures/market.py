@@ -33,6 +33,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_histo
          "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
          "qualified_now.json", "reference/nse/index_weights.csv")
+CALENDAR_OLD = 5            # days the calendar of results may be behind
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
@@ -288,10 +289,14 @@ QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d
 
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
     """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
-    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on."""
+    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on. None when the
+    calendar was asked for more than CALENDAR_OLD days ago: an earlier day may have been announced since."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
+        return None
+    if (on := rc.fetched_on()) is not None and on < day - pd.Timedelta(days=CALENDAR_OLD):
+        logger.warning("New look, Market: the calendar of results (results_calendar.csv) is of %s; the first day is not told.", on.date())
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
     cal = cal[(cal["results"] == 1) & (cal["date"] > end)]

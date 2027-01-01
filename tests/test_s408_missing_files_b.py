@@ -221,6 +221,22 @@ def test_market_tells_no_sector_while_that_of_many_companies_is_not_known(world)
     assert words_of_market(d, "sectorAnswer") == ["Not here yet: the sectors."]
 
 
+def test_market_tells_no_first_day_of_results_from_an_old_calendar(monkeypatch):
+    """The calendar of 23 December told 11 January 2027 where 6 January had been announced since."""
+    from src.engine import results_calendar
+    from src.newlook.figures import market as page
+    monkeypatch.setattr(results_calendar, "load", lambda *_: pd.DataFrame({"symbol": ["AAA"], "date": [pd.Timestamp("2027-01-11")], "results": [1], "detail": ["quarter ended December 31, 2026"]}))
+    for asked_on, told in (("2026-12-30", "2027-01-11"), ("2026-12-23", None)):
+        monkeypatch.setattr(results_calendar, "fetched_on", lambda *_, on=asked_on: pd.Timestamp(on))
+        assert page.results_ahead(DAY, pd.Timestamp("2026-09-30")) == told
+
+
+def test_market_leaves_out_how_long_a_share_was_stuck_when_the_study_has_it_not(world, monkeypatch):
+    from src.loaders import price_limits
+    monkeypatch.setattr(price_limits, "study", lambda *_: {"one_price": 27, "moved": 61, "to": "2026-12-25", "from": "2016-04-01", "n": 3720, "spells": {}, "worst_day": {}})
+    assert words_of_market(market(world), "stuckLasted") == [""]
+
+
 # ── the list of the indices' names and groups ─────────────────────────────────
 
 def test_without_the_list_of_groups_the_closes_of_the_indices_stand(monkeypatch, tmp_path, caplog):
