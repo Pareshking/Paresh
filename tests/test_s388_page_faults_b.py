@@ -63,6 +63,28 @@ def test_growth_that_is_not_known_is_not_drawn_at_nought():
     assert [r[0] for r in rows] == ["BBB", "AAA", "LOSS", "DARK"] and [r[2] for r in rows] == ["40"] * 4 and rows[2][1] == rows[3][1] == "\u2013"
 
 
+def test_a_share_without_a_per_cent_is_not_told_as_a_loss():
+    """S399: Sigma Advanced Systems earned 44.56 crore in the quarter to September 2026 and nothing a year before; the page said it lost money in both."""
+    dark = dict(g=None, dr="no figure")
+    sigma, shukra, fredun = _share("SIGMA", xq=44.56, xa=0.0, **dark), _share("SHUKRA", xq=15.24, xa=.5, **dark), _share("FREDUN", xq=19, xa=10, **dark)
+    after_loss, turned = _share("TRIVENI", xq=73.28, xa=-28.5, **dark), _share("TURNED", xq=-5, xa=12, **dark)
+
+    def notes(*more: dict) -> str:
+        held = [_share("AAA"), _share("BBB"), *more]
+        L = {"h": held, "of": 750, "from": 750, "no_results": 0, "dear": {"list_middle": None, "range_middle": 30}, "growers": None,
+             "back": {"cost_less_than_middle_of_range": 0, "earned_more_of_20": 2, "cost_over_100_times": 0, "middle_growth_of_list_pct": None}}
+        return said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=T_.backNot;", [dict(L=L)], PICTURE)[0].replace("\u00a0", " ")
+
+    assert notes(sigma) == "Sigma earned \u20b945 Cr against almost nothing a year ago, other income left out: from so little we count no per cent, so it is not drawn."
+    assert notes(shukra, fredun) == ("Shukra earned \u20b915 Cr against almost nothing and Fredun earned \u20b919 Cr against \u20b910 Cr a year ago, other income left out: "
+                                     "from so little we count no per cent, so they are not drawn.")
+    assert notes(after_loss) == "Triveni earned \u20b973 Cr against a loss of \u20b929 Cr a year ago, other income left out: from a loss we count no per cent, so it is not drawn."
+    assert "from so little or a loss we count no per cent, so they are not drawn." in notes(sigma, after_loss)
+    assert notes(turned).startswith("Turned lost \u20b95 Cr after earning \u20b912 Cr a year ago, ")
+    both = notes(sigma, _share("LOSS", xq=-5, xa=-9, **dark))
+    assert "Sigma earned" in both and "Loss lost money in the quarter and in the same one a year ago" in both and "Sigma lost" not in both
+
+
 def _steps(*moves: float) -> dict:
     at, rows = 0.0, []
     for s, v in zip(["AAA", "BBB", "CCC", "DDD", "EEE"][:len(moves)] + ["COSTS"], [*moves, -0.1]):

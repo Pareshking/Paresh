@@ -245,7 +245,7 @@ const drawn=(r,k)=>{const v=val(r,k);return r.asfiled?[v[1],v[1]]:v};
 const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
 const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];
 /* settled.json P7: whole per cents; S364: below LEAST none from whole crores */
-const growth=(a,b,base,min)=>b==null||a==null?null:b<=0?(a>0?'from a loss':'still a loss'):a<0?'to a loss':base<min?null:(a/b-1)*100>200?'over 3 times':wp((a/b-1)*100);
+const growth=(a,b,base,min)=>b==null||a==null?null:b===0?(a>0?'from nothing':a<0?'to a loss':null):b<0?(a>0?'from a loss':'still a loss'):a<0?'to a loss':base<min?null:(a/b-1)*100>200?'over 3 times':wp((a/b-1)*100);
 /* "Mar 2026" in full, and what the company's years are called: most end in March, some in December or September */
 const S12=MON.map(m=>m.slice(0,3)),long3=e=>{const i=S12.indexOf(e.slice(0,3));return i<0?e:MON[i]+e.slice(3)},YEARS=()=>{const m=new Set(D().y.filter(r=>r.e!=='TTM').map(r=>r.e.slice(0,3)));return m.size===1?'years to '+long3([...m][0]):'its own years'};
 let pairIdx=new Map();
@@ -448,7 +448,7 @@ function test(){
 function twoProfits(){
   const w=Wd(),b0=D().q.at(-1);if(w.lender||!b0)return null;const a=qOf(twin(b0.e)),b=fit(b0,a),Q=Q3(b.e)[0],r=(v,p=1)=>v<0?`a loss of ${inr(-v,2)}`:p?inr(v,2):v.toFixed(2),bad=nc(b)?b:a&&nc(a)?a:null,s6=t=>[t,w.s6x].filter(Boolean).join(' ');
   if(!a||a.eps==null||bad)return{h6:`Profit a share as filed: ${r(b.eps)}${a?.eps==null?'':` after ${r(a.eps,0)}`}.`,s6:s6(bad?`${Q} against a year before. Not compared: in ${qn(bad.e)} ${ncWhy(bad)}.`:`${Q}. We do not have the quarter a year before.`),l2:`Profit a share, ${Q}, as filed: ${r(b.eps)}.`};
-  const say=(x,y)=>{const g=(y/x-1)*100,n=Math.round(Math.abs(g));return x<=0?[y>0?`from a loss to ${r(y)}`:`still ${r(y)}`]:y<=0?[`${r(y)} after ${r(x)}`]:Math.abs(g)<2?['about the same']:!sure(a,b)&&a.x<LEAST?[`${g>0?'up':'down'} from ${r(x)} to ${r(y,0)}`]:g>200?['over 3 times as much']:[`${n}% ${g>0?'more':'less'}`,`${n}%`]},
+  const say=(x,y)=>{const g=(y/x-1)*100,n=Math.round(Math.abs(g));return x<=0?[y>0?`from ${x<0?'a loss':'nothing'} to ${r(y)}`:x<0?`still ${r(y)}`:r(y)]:y<=0?[`${r(y)} after ${r(x)}`]:Math.abs(g)<2?['about the same']:!sure(a,b)&&a.x<LEAST?[`${g>0?'up':'down'} from ${r(x)} to ${r(y,0)}`]:g>200?['over 3 times as much']:[`${n}% ${g>0?'more':'less'}`,`${n}%`]},
     m=say(a.ex,b.ex),f=say(a.eps,b.eps),same='about the same',two=m[0]===same&&f[0]===same?'about the same, without other income and as filed':`${m[0]} without other income, ${f[0]===same?'as filed '+same:(m[1]&&f[1]&&m[0].split(' ')[1]===f[0].split(' ')[1]?f[1]:f[0])+' as filed'}`;
   /* the rupees under it, where the heading has not said both of them */
   const F_=/₹/.test(f[0])&&a.eps>0?'':`as filed ${r(b.eps)} after ${r(a.eps,0)}`,M_=/₹/.test(m[0])&&a.ex>0?'':`without other income ${r(b.ex,F_?0:1)} after ${r(a.ex,0)}`,told=F_||M_?cap([F_,M_].filter(Boolean).join(', '))+'.':'';
