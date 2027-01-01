@@ -1,3 +1,4 @@
+7c3cbf5f Actions: only a symbol of the exchange is taken from a holdings file, and what was left out is told
 65968985 Merge branch 'b5/s415-h5' into b5/s415
 76165220 New pages, second look: the reader's own test on Backtest says what the engine behind it runs, and Back closes its sheet
 74744e54 Second look: three tests follow the mends; a share's first day is found without a running peak
@@ -9,4 +10,3 @@ e0c7df8a Data and Guide: two tables fit a phone, two links lead to what they pro
 b581a3d2 New pages, second look: a large dividend is told where it counts as a fall, companies that left the exchange on Portfolio and stock pages, dates of unranked shares on the Watchlist, the old rules in full
 08ff8357 New pages, second look: trades at a limit of shares that left the list, places passed over, two limits in one row, names in place of codes
 91c40514 New pages, second look: one source of closes, the kept list on the Screener, and eight sentences and counts
-9a9ed0ef Backtest: three of the nine falls run from the index's own high to its own low; a better year on paper is not denied

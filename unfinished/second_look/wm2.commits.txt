@@ -1,3 +1,4 @@
+3854abef New pages: no company is called by the name of a sector or a thing (HCG, ACGL, Angel One, Vodafone Idea and others)
 164a6ff8 Stock page, second look: free shares and splits told by their announced terms, two of one day in two lines, and the factor of a split-off as it is drawn
 fbeeb066 Stock page, second look: a quarter or a year with an odd tax is drawn by the one profit rule, and no split is denied of a share our list leaves out
 8af4df8f Stock page, second look: how far to the line, eight closes of an older share, dividends from before a split-off, shares that left, and the day a price was first reached
@@ -9,4 +10,3 @@ a36b91f8 S422: 24 hours for both accounts, in five parts; S412 done
 38e5db4c names: the plain words are a fixed set, not a store that grows
 0b370fc0 Merge claude/a-mend (ef9166d5): the search field's words, the list of sessions in the night's version
 ef9166d5 A word in another script is answered in every field of theme.js (S415, B126); the menu's link has a name of its own
-ca8bf961 Dashboard: a quarter with an odd tax is not compared, by the one rule of Stock and Screener (A056)
