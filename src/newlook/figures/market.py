@@ -30,7 +30,7 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
-         "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
+         "results_calendar.csv", "results_calendar_meta.json", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
          "qualified_now.json", "reference/nse/index_weights.csv")
 CALENDAR_OLD = 5            # days the calendar of results may be behind

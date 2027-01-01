@@ -136,8 +136,10 @@ def test_a_list_of_actions_without_a_row_is_no_list_without_splits(tmp_path, inp
     assert inputs().unknown == "not clear: the list of splits is not here" and len(log) == 1
 
 
-def test_a_split_of_the_last_days_is_not_told_as_many_new_shares(tmp_path, inputs, log):
+def test_a_split_of_the_last_days_is_not_told_as_many_new_shares(tmp_path, inputs, log, monkeypatch):
     """corporate_actions_log.json missing: the Screener said of Bosch (1 became 20 on 23 December) that "many new shares came within the year"."""
+    from src.loaders import nse_prices
+    monkeypatch.setattr(nse_prices, "closes_path", lambda: None)        # not this machine's own copy: from 1 January it ends after the day asked for
     assert not inputs().unread
     for checked in ("2026-12-28", "2026-12-23", None):          # the check names the days to come too: one a few days old still knows this one
         (tmp_path / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"checked": checked, "rows": []}} if checked else {}), encoding="utf-8")
