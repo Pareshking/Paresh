@@ -98,4 +98,4 @@ def asked(tm) -> dict | None:
             return {}
         long = long[:reach]
         return count(past_prices.one_block(long[[c for c in long.columns if c in ever_members(history)]]), history)
-    return disk_memo.get("newlook_usual", key, made, slot="usual") or None
+    return version.counted("newlook_usual", key, made, slot="usual") or None

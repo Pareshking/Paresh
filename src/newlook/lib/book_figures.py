@@ -390,7 +390,7 @@ def sizes(y: System, closes: pd.DataFrame, history: dict, money: dict[str, float
     lacking = [s for _, w in held[-len(spans) - 1:] for s in w.index if s not in px.columns and s in kept.columns]
     px = pd.concat([px, kept[list(dict.fromkeys(lacking))].reindex(px.index)], axis=1) if lacking else px
     before = [(d, w) for d, w in held if d <= start]
-    if spans and spans[0][0] > start and before:      # the list held when the record began, as its prices had moved it by then
+    if before and (not spans or spans[0][0] > start):      # the list held when the record began, as its prices had moved it by then; alone until the next purchase
         day, w = before[-1]
         w = w * (1 + _moves(px, w.index, day, start))
         spans.insert(0, (start, w / w.sum()))
