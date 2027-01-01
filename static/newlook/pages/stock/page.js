@@ -215,11 +215,11 @@ function stepsC(){
       return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(g+.5,i*rh+.5,w-2*g-1,rh-4)}}});
 }
 function rdays(host){
-  const a=D().rd.slice(-8),o=D().ordinary?.[0]??+(D().mv.map(r=>Math.abs(r[1])).sort((p,q)=>p-q)[D().mv.length>>1]).toFixed(1),n=a.length,wd=r=>r[0]+'-30';
+  const a=D().rd.slice(-8),mv=D().mv.map(r=>Math.abs(r[1])).sort((p,q)=>p-q),o=D().ordinary?.[0]??(mv.length?+mv[mv.length>>1].toFixed(1):null)/* a share of under 60 sessions has no ordinary day */,n=a.length,wd=r=>r[0]+'-30';
   frame(host,{n,near:true,read:'Read the last results days',label:'The move of the session after each of the last results',rest:{h:'After '+qs(wd(a[n-1])),r:[['var(--ink)',tp1(a[n-1][3]),'in its price, '+day(a[n-1][2],{y:1}),'bx']]},
     tip:i=>({h:'After '+qs(wd(a[i])),r:[['var(--ink)',tp1(a[i][3]),'in its price, '+day(a[i][2],{y:1}),'bx']]}),
-    cap:`the change of the price in the session after each result. The band: ${o}% up or down; half of its days move less.`,table:{head:['Result','Session','Its price'],rows:a.slice().reverse().map(r=>[qs(wd(r)),day(r[2],{y:1}),tp1(r[3])])},
-    draw(w,g){const h=w<600?230:270,top=26,v=a.map(r=>r[3]),mx=Math.max(o,...v),mi=Math.min(-o,...v),z_=v[n-1],bot=h-44-(z_<0&&top+(mx-z_)/(mx-mi)*(h-44-top)>h-54?16:0),y=k=>top+(mx-k)/(mx-mi)*(bot-top),L=g,Rr=w-g,gw=(Rr-L)/n,bw=Math.min(54,gw*.6);let s=rc(L,y(o),Rr-L,y(-o)-y(o),'pale edged'),pts=[];
+    cap:'the change of the price in the session after each result.'+(o==null?'':` The band: ${o}% up or down; half of its days move less.`),table:{head:['Result','Session','Its price'],rows:a.slice().reverse().map(r=>[qs(wd(r)),day(r[2],{y:1}),tp1(r[3])])},
+    draw(w,g){const h=w<600?230:270,top=26,v=a.map(r=>r[3]),mx=Math.max(o,...v),mi=Math.min(-o,...v),z_=v[n-1],bot=h-44-(z_<0&&top+(mx-z_)/(mx-mi)*(h-44-top)>h-54?16:0),y=k=>top+(mx-k)/(mx-mi||1)*(bot-top),L=g,Rr=w-g,gw=(Rr-L)/n,bw=Math.min(54,gw*.6);let s=o==null?'':rc(L,y(o),Rr-L,y(-o)-y(o),'pale edged'),pts=[];
       a.forEach((r,i)=>{const c=L+gw*(i+.5),A=y(Math.max(0,r[3])),B=y(Math.min(0,r[3]));s+=rc(c-bw/2,A,bw,Math.max(1.5,B-A),i===n-1?'now':'was');pts.push([c,(top+bot)/2]);s+=T(c,h-22,S3(r[2]),'','middle');if(!i||r[2].slice(0,4)!==a[i-1][2].slice(0,4))s+=T(c,h-5,r[2].slice(0,4),'n','middle')});
       const zz=a[n-1];s+=H(L,Rr,y(0),'base')+`<g class="note">${T(Math.min(pts[n-1][0],Rr-24),zz[3]<0?y(zz[3])+17:y(zz[3])-8,tp1(zz[3]),'v','middle')}</g>`;
       return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>pick(L+gw*i+1,top-16,gw-2,bot-top+26)}}});
@@ -239,6 +239,7 @@ function pairs(){
   const d=D(),wh=WHAT(),k=what,isQ=by==='q',src=isQ?d.q.slice(-12):d.y,p=wh[k][1],fm=v=>v==null?NA:k==='sales'||k==='net'?inrs(v):inrs(v,p),all=isQ?d.q:d.y,prev=(r,n)=>{const o=all[all.indexOf(r)-n];return isQ&&o&&(dt(r.e)-dt(o.e))/864e5>95?null:o},bank=Wd().lender;
   put('what',wh[k][0]+(isQ?'':', '+YEARS()));
   const rows=src.filter(r=>val(r,k)[0]!=null),N=rows.length;pairIdx=new Map(rows.map((r,i)=>[r.e,i]));
+  if(!N){$('#c-quarters').innerHTML=`<p class="fine">We do not have it ${isQ?'by quarter':'by year'}.</p>`;return}
   const cmp=(r,n)=>{const o=n===4?all.find(q=>q.e.slice(5)===r.e.slice(5)&&+q.e.slice(0,4)===r.e.slice(0,4)-1):prev(r,n);if(!o||r.e==='TTM'||(k!=='sales'||bank)&&(r.odd||o.odd)||k!=='sales'&&(nc(r)||nc(o)))return null;const a=val(r,k)[0],b=val(o,k)[0];if(a==null||b==null)return null;if(k==='m')return Math.abs(a-b)<.05?'the same':(a>=b?'+':'\u2212')+R+Math.abs(a-b).toFixed(1);return growth(a,b,k==='sales'?1e9:o.x,isQ?20:40)};
   const nm=r=>isQ?qn(r.e):r.e==='TTM'?TTM:'Year to '+long3(r.e);
   const tipOf=i=>{const r=rows[i],[a,b]=val(r,k),x=[['var(--ink)',fm(a),k==='sales'?(bank?'of income':'of sales'):r.odd?'as filed, with a one-off; not compared':nc(r)?'as filed; not compared':r.asfiled?'as filed':'from the business',r.odd&&k!=='sales'?'hx':'bx']];if(r.odd&&k!=='sales')x[0][0]=HAT;if(k!=='sales'&&!r.asfiled)x.push([HAT,fm(b-a),OI,'hx'],['',fm(b),'as filed']);const g=cmp(r,isQ?4:1),h=isQ?cmp(r,1):null;if(g)x.push(['',g,isQ?'on a year before':'on the year before']);if(h)x.push(['',h,'on the quarter before']);return{h:nm(r),r:x}};
@@ -466,7 +467,7 @@ function render(){
   put('falls',d.per.length?`<div><dt>Its deepest fall<small>in ${num(d.per.at(-1)[0])} months</small></dt><dd>${un(d.per.at(-1)[7],0)}</dd></div><div><dt>The middle share’s<small>${d.first_day?'of those on the list then':'of today’s '+LISTW()}</small></dt><dd>${un(d.per.at(-1)[9],0)}</dd></div>`.replace(/<div><dt>The middle.*/,q=>d.per.at(-1)[9]==null?'':q):'');
   put('tosector',`The sector, ${w.sec1}: Sectors ${ico('right')}`);wayOut();
   put('when',w.when.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));put('bank',w.bank?w.bank.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):'');
-  put('salesword',w.lender?'Income':'Sales');$('#mchip').hidden=!!w.lender;if(w.lender&&what==='m'){what='share';$('[name=what][value=share]').checked=true}
+  put('salesword',w.lender?'Income':'Sales');{const rs=$$('[name=what]'),has=k=>!(w.lender&&k==='m')&&[...d.q,...d.y].some(r=>val(r,k)[0]!=null);rs.forEach(r=>r.closest('label').hidden=!has(r.value));/* a choice without a single figure is not offered */if(!has(what)){const r=rs.find(r=>has(r.value));if(r){what=r.value;r.checked=true}}}
   $('#byset').hidden=!d.y.length;if(!d.y.length)by='q';
   $('#backfold').hidden=!w.back;$('#rdfold').hidden=!d.q.length;$('#c-rd').hidden=!d.rd.length;$('#rocfold').hidden=!w.roc;
   for(const [k,v] of [['agres',w.res],['agwhat',w.agwhat],['agcash',w.agcash],['agown',w.agown],['checks',w.checks]])put(k,v||'We do not have it');
