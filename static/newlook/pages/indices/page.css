@@ -75,6 +75,10 @@
 .ll button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;min-block-size:2.75rem;padding:0;text-align:inherit}
 .ll thead th{position:sticky;inset-block-start:0;background:var(--bg);z-index:2;color:var(--ink2);line-height:1.15;white-space:normal;vertical-align:bottom;border-block-end:1.5px solid var(--ink)}
 .ll thead i{font-style:normal;display:inline-block;inline-size:.9em;text-align:center}
+/* every heading ends over its figures, on one line with the others; the arrow of the sorting stands in the gap before it */
+.ll thead button{display:inline-flex;align-items:flex-end;padding-block-end:.35rem}.ll thead th:not(:first-child) i{order:-1;margin-inline-start:-.9em}
+@media (max-width:47.99em){.ll thead button{flex-direction:column;justify-content:flex-end}.ll thead th:first-child button{align-items:flex-start}.ll thead th i{order:-1;margin-inline-start:0!important}} /* no room beside the word: above it */
+.why .say+.fine{margin-block-start:var(--s2)}
 .ll thead th[aria-sort$=scending]{color:var(--ink);font-weight:var(--w-strong)}
 .ll th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1}.ll thead th:first-child{z-index:3}
 .ll tbody th{font-weight:var(--w-name)}.ll tr.r{cursor:pointer}.ll tr.r:hover th{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
@@ -135,3 +139,6 @@
 
 /* the last tab says less where the bar has no room for it */
 .w360{font-style:normal}@media (max-width:22.4em){.w360{display:none}}
+
+/* the dark part begins as far below its edge as on the other pages */
+#better{padding-block-start:calc(var(--s4) + var(--s7))}
