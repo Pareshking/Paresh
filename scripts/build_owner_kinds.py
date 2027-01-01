@@ -50,7 +50,7 @@ COMPANY = re.compile(r"\b(limited|ltd|pvt|private|llp|inc|plc|corporation|corp|g
 PEOPLE = re.compile(r"\b(family|huf|h u f|karta|partner(s|ship)?|firm|relatives?)\b", re.I)
 # words of a person's name that say nothing of his family
 COMMON = set(re.findall("[a-z]+", """kumar kumari singh kaur devi lal bhai ben shri smt shrimati mrs miss master late karta huf trust trustee trustees family private limited behalf ram rani bai
-beneficiary benefit partner partners firm jointly with holding holdings through its and the prasad chandra nath rao raj dev das mohan krishna estate legal heirs minor guardian bin dua"""))
+beneficiary benefit partner partners firm jointly with holding holdings through its and the prasad chandra nath rao raj dev das mohan krishna shree sree lakshmi laxmi ganesh balaji durga siva shiva rama sai hari estate legal heirs minor guardian bin dua"""))
 STATES = {x.lower(): x for x in ("Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka",
           "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
           "Uttarakhand", "West Bengal", "Delhi", "Puducherry", "Ladakh")} | {"tamilnadu": "Tamil Nadu", "jammu & kashmir": "Jammu and Kashmir", "orissa": "Odisha"}
@@ -96,9 +96,11 @@ def family(people: list[tuple[str, float]], company: str = "", trusts: bool = Fa
     stands in any order ("VACHANI KAMAL"), so a word counts wherever it stands, unless it is one of COMMON; a line may name several ("Mukesh Ambani
     Nita Ambani"). Relatives are filed with a promoter even where they hold nothing, so one person is one whose name nobody beside him bears."""
     each: dict[str, list] = {}
-    for n, v in people:
-        one = each.setdefault(plain(n), [[w for w in re.findall(r"[a-z]{3,}", n.lower()) if w not in COMMON], 0.0])
-        one[1] += v
+    for n, v in sorted(people, key=lambda x: -len(x[0])):
+        words = [w for w in re.findall(r"[a-z]{3,}", n.lower()) if w not in COMMON]
+        name = re.sub(r"\b(mr|mrs|ms|miss|smt|shri|sri|dr|late|master|mast)\b ?", "", plain(n))
+        same = next((k for k, (ws, _) in each.items() if len(set(words)) > 1 and set(words) <= set(ws)), name)          # one person, written twice
+        each.setdefault(same, [words, 0.0])[1] += v
     held = sum(v for _, v in each.values())
     shared = {w: sum(v for ws, v in each.values() if w in ws) for w, n in Counter(w for ws, _ in each.values() for w in ws).items() if n > 1}
     called = re.sub(r"['\u2019]s\b|[^a-z ]", " ", company.lower()).split()
@@ -131,13 +133,12 @@ def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None 
     if first:
         is_listed = plain(first["name"]) in listed
         same = sum(x["part"] for x in companies if _first(x["name"]) == _first(first["name"]))
-        side = sum(x["part"] for x in companies if x["where"] == first["where"] and (x is first or plain(x["name"]) not in listed)) if first["where"] == "foreign" else same
         theirs = any(_first(first["name"]) in n.lower().split() for x in people for n in (x["behind"] or [x["name"]] * (x["where"] == "person")))          # Godrej Seeds and Godrej Industries, beside people named Godrej
-        if max(first["part"], 0 if theirs else same) > total / 2 and (is_listed or (of["people"] <= total / 3 and not theirs)):
+        if max(first["part"], 0 if theirs or of["people"] > total / 20 else same) > total / 2 and (is_listed or (of["people"] <= total / 3 and not theirs)):
             named = next((x for x in companies if x["part"] >= 1 and x["where"] == "foreign" and _first(x["name"]) == _first(own)), None)
             if not is_listed and _first(own) not in plain(first["name"]).split() and named:
                 first = named                       # Kennametal Inc holds 24 of Kennametal India, its Swiss company 51: the name a reader knows
-            return out | {"kind": "parent" if max(side, same) >= 50 else "owner", "name": tidy(first["name"], listed, own), "part": round(same, 2),
+            return out | {"kind": "parent" if same >= 50 else "owner", "name": tidy(first["name"], listed, own), "part": round(same, 2),
                           "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
     if people:
         persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
