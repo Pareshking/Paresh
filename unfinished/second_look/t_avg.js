@@ -1,0 +1,1 @@
+await page.waitForTimeout(1500);log(JSON.stringify(await frame.evaluate(()=>{const f=document.querySelector('#c-avg');const r=[...f.querySelectorAll('tbody tr')].map(t=>t.innerText.replace(/\s+/g,' '));return [f.innerText.slice(0,260).replace(/\n/g,'|'),r.length,r.slice(-3)]})))
