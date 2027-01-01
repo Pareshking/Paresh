@@ -36,7 +36,7 @@ SHORT = {
     "PINELABS": "Pine Labs", "ANUP": "Anup Eng.", "ARCIL": "Arcil", "GRAUWEIL": "Grauer & Weil",
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
-    "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)",
+    "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)", "FACT": "FACT", "FIBE": "Fibe",
     "SUNPHARMA": "Sun Pharma", "GRINFRA": "GR Infra", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
@@ -54,6 +54,8 @@ COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "
           "tourism", "life", "global", "first", "asian", "bombay", "tata", "bajaj", "adani", "jk", "gujarat", "madhya", "anand", "bliss"}
 LONGEST = 16
 # "M. K.", "P N", "J.K.", "M & B", "Mrs.": letters before a name are no name ("ITC", "BLS" in capitals are one)
+# "21st" alone names nothing
+COUNTED = re.compile(r"\d+(?:st|nd|rd|th)", re.IGNORECASE)
 INITIAL = re.compile(r"(?:\w\.)*\w\.?|Mrs?\.|Dr\.|&")
 
 
@@ -79,12 +81,18 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
             out[s] = SHORT[s]
             continue
         n = 1 if len(w) == 1 or (w[0].lower() not in COMMON and len(w[0]) > 3) else 2
-        while n < len(w) and (w[n - 1].lower() in SMALL or all(INITIAL.fullmatch(x) for x in w[:n]) or begins[" ".join(w[:n]).lower()] > 1):
+        while n < len(w) and (w[n - 1].lower() in SMALL or COUNTED.fullmatch(w[n - 1]) or all(INITIAL.fullmatch(x) for x in w[:n]) or begins[" ".join(w[:n]).lower()] > 1):
             n += 1
         out[s] = " ".join(w[:n]).rstrip(",")
         if len(out[s]) > LONGEST:      # still too long for a picture: the exchange's code, which is one word and unique
             out[s] = s.capitalize() if len(s) > 4 else s
     return out
+
+
+def sector_or_none(nse) -> str | None:
+    """The sector in the pages' short name, None where none is given: "not given" is no sector to rank in or to open."""
+    name = sector(nse)
+    return None if name == "Not given" else name
 
 
 def sector(nse) -> str:

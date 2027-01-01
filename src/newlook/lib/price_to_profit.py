@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core.logger import logger
 from src.newlook.lib import profits
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -49,6 +50,7 @@ class Inputs:
     parted: dict = field(default_factory=dict)  # symbol: [(day a part was split off, the part of the price that was left)]
     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
     filed_at: dict = field(default_factory=dict)  # (symbol, quarter end): when the exchange had the result
+    unknown: str | None = None                  # why nothing can be counted for any company
 
     def __post_init__(self):
         self.kinds = {r.Index: r for r in self.sector.itertuples()}
@@ -127,6 +129,8 @@ class _One:
 
     def _count(self, rows) -> str | None:       # noqa: C901, PLR0911, PLR0912, PLR0915 - one recipe, read from top to bottom
         o, x, s, day = self.out, self.x, self.s, self.x.day
+        if x.unknown:
+            return x.unknown
         if not rows:
             return "no results in our file"
         shut = day + pd.Timedelta(hours=15, minutes=30)     # results after the close of the day do not count
@@ -347,11 +351,24 @@ def middle(rows: pd.DataFrame) -> float | None:
     return float(v.median()) if len(v) else None
 
 
+def _held(read, what: str, costs: str, without):
+    """What `read` gives of a file the night writes; `without` when it is not here or cannot be read, and a line in the log that says what it costs."""
+    try:
+        return read()
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("New look: %s could not be read (%s): %s.", what, type(exc).__name__, costs)
+        return without
+
+
+def _actions(root: Path) -> pd.DataFrame:
+    acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"])
+    return acts.assign(ex_date=pd.to_datetime(acts["ex_date"]))
+
+
 def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     """Splits, free shares and consolidations as NSE announced them: {symbol: [(ex-date, how many shares one became)]}."""
     out: dict[str, dict] = {}
-    acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet")
-    acts["ex_date"] = pd.to_datetime(acts["ex_date"])
+    acts = _actions(root)
     acts = acts[acts["kind"].isin(["split", "bonus", "consolidation"]) & acts["price_factor"].notna()]
     acts = acts.sort_values(["symbol", "kind", "ex_date"], kind="stable").drop_duplicates(["symbol", "ex_date", "kind"])
     by = acts.groupby(["symbol", "kind"])       # one split that two of the exchange's lists date a few days apart is one (AJMERA, 14 and 15 January 2026)
@@ -359,7 +376,8 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     for (s, d), g in acts[~again].groupby(["symbol", "ex_date"]):
         out.setdefault(s, {})[d] = float(1 / g["price_factor"].prod())
     from src.loaders import app_pack
-    log = json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8"))
+    log = _held(lambda: json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8")), "corporate_actions_log.json",
+                "a split of the last days counts once the exchange's own list has it", {})
     for r in log.get("announced", {}).get("rows", []):
         d = pd.Timestamp(r["ex_date"])
         if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and r.get("status") == "ok" and r.get("factor") and \
@@ -373,7 +391,7 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
     adjusted closes (`closes`) and NSE's printed ones. {symbol: [(day, part left)]}; 0 where it cannot be read."""
     from src.loaders import nse_prices
 
-    acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date"])
+    acts = _actions(root)
     acts = acts[(acts["kind"] == "demerger") & (acts["ex_date"] > day - pd.Timedelta(days=430)) & (acts["ex_date"] <= day)]
     path, out = nse_prices.closes_path(), {}
     have = [] if closes is None or path is None else [s for s in acts["symbol"].unique() if s in closes.columns]
@@ -387,17 +405,23 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
 
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
-    `closes`: the adjusted daily closes, for parts split off."""
+    `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
+    number of shares no file has is counted by its profit a share; without the days of listing a young company as an old one; without the list of splits
+    nobody knows which profit a share is of another number of shares, so no price is set against a profit (`unknown`)."""
     from src.core.config import CRORE, REPO_MCAP_FILE
     from src.loaders import app_pack, share_counts
 
-    caps = pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"]
+    day = pd.Timestamp(day)
+    caps = _held(lambda: pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"], "nse_market_caps.csv",
+                 "a company whose number of shares is not held is counted by its profit a share", pd.Series(dtype=float))
     kinds = pd.read_csv(root / "data" / "reference" / "nse_classification.csv").drop_duplicates("Symbol").set_index("Symbol")
-    eq = pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True)
+    eq = _held(lambda: pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True)[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
+               "no company's day of listing is known", pd.DataFrame(columns=["SYMBOL", "DATE OF LISTING"]))
     listed = dict(zip(eq["SYMBOL"], pd.to_datetime(eq["DATE OF LISTING"], format="%d-%b-%Y", errors="coerce")))
+    steps, parted = _held(lambda: (split_steps(day, root), parted_off(day, closes, root)), "nse_prices/actions.parquet", "no price is set against a profit", (None, None))
     prices = pd.to_numeric(prices, errors="coerce")
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
-    return Inputs(day=pd.Timestamp(day), quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
-                  listed={s: d for s, d in listed.items() if d == d}, steps=split_steps(pd.Timestamp(day), root), parted=parted_off(pd.Timestamp(day), closes, root),
+                  listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})

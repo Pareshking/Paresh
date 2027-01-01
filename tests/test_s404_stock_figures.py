@@ -137,3 +137,96 @@ def test_the_sites_inputs_know_the_listing(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REPO_MCAP_FILE", str(tmp_path / "data" / "nse_market_caps.csv"))
     x = price_to_profit.site_inputs(DAY, pd.Series({"AAA": 100.0, "NEWCO": 50.0}), None, tmp_path)
     assert x.counts["NEWCO"] == [(T("2026-03-31"), .006), (T("2026-12-18"), 54.0)] and x.listed["NEWCO"] == T("2026-12-18")
+
+
+# ── words that were not true of a share on a list ─────────────────────────────
+
+def said(**k) -> dict:
+    from src.newlook.lib import stock_words
+    from tests.test_s388_stock import share
+    return stock_words.words(share(**k))[0]
+
+
+def test_a_share_on_a_list_without_quarters_is_not_told_that_we_read_those_of_our_lists():
+    """3B Blackbio, one of 253: on a list, its years are here and its quarters are not."""
+    w = said(d__q=[], d__y=[{"e": "Mar 2025"}, {"e": "Mar 2026"}], earn=None, hundred=None)
+    assert (w["k2"], w["l2"], w["h6"]) == ("No quarters here", "We have its yearly accounts, not its quarters.", "We have its years, not its quarters.")
+    assert w["res"] == "Years to Mar 2026; we do not have its quarters" and w["l3"] == "We do not have its quarters." and w["agesum"].endswith(", no quarters.")
+    assert "on our lists" not in str(w) and "We have no results" not in str(w)
+    none = said(d__q=[], earn=None, hundred=None)
+    assert none["l2"] == "We have none of it yet." and "on our lists" not in none["l2"]
+    assert said(d__q=[], earn=None, hundred=None, lists=[])["l2"] == "We read the results of the shares on our lists."
+
+
+def test_a_usual_day_of_trading_says_what_it_needs():
+    """Ujin Pharma, listed a week ago, and Elcid Investments, which hardly trades: both on a list of ours."""
+    young = said(d__use=[None, None], lists=[], young=["small", 5, "2027-03-24"], traded=5)
+    assert young["s12"] == "What is traded on a usual day needs ten sessions with a trade; it has had five sessions."
+    assert said(d__use=[None, None], traded=2)["l5"].startswith("What is traded on a usual day needs ten sessions with a trade; it has had two sessions in the last twenty.")
+    assert said(d__use=[None, None], lists=[], traded=None)["s12"].endswith("for the shares of our three lists.")
+    assert said(d__use=[None, None], traded=None)["s12"] == "What is traded on a day: we do not have it."
+
+
+def test_a_sector_nobody_gave_is_no_sector():
+    """458 shares: "All of not given, on the Screener"."""
+    from src.newlook.lib import names, stock_words
+    assert names.sector_or_none(None) is None and names.sector_or_none(float("nan")) is None and names.sector_or_none("Realty") == "Property"
+    w = said(sector=None, d__sec=[None] * 4)
+    assert w["sec1"] is None and w["sector"] == "the middle share of its sector" and "None" not in str({k: v for k, v in w.items() if k != "sec1" and v is not None})
+    assert "not given" not in str(w).lower() and stock_words.middle_of("Power", "company") == "the middle power company"
+
+
+def test_a_hole_in_our_file_is_not_laid_on_the_company():
+    """FACT: our last quarter is December 2025, and it has reported three since; "was due by 30 May; we do not have it"."""
+    w = said(later=["2026-09-30", "2026-11-13"], reported="2026-01-28", due=T("2027-02-14"))
+    assert w["when"] == [["Reported", "13 November, the quarter to September 2026; we do not have its figures"], ["Next result", "by 14 February; not announced"]]
+    assert said(who={"kind": "gone"}, lists=[], on=False, due=T("2026-05-30"), reported="2025-11-13")["when"] == [["Reported", "13 November 2025, 412 days ago"]]
+    assert said(due=None)["when"][1] == ["Next result", "we do not have its day"]
+
+
+def test_the_newest_report_is_found_by_its_hour():
+    told = pd.DataFrame({"symbol": ["AAA"] * 3 + ["BBB"], "quarter": [T("2025-12-31"), T("2026-06-30"), T("2026-09-30"), T("2026-09-30")],
+                         "told": [T("2026-01-28 14:42"), T("2026-08-14 15:07"), T("2026-11-13 13:30"), T("2026-10-29 16:21")]})
+    g = NS(told=told)
+    assert stock.told_since(g, {"AAA"}, T("2025-12-31")) == ["2026-09-30", "2026-11-13"]
+    assert stock.told_since(g, {"BBB"}, T("2026-09-30")) is None and stock.told_since(g, {"AAA"}, None) is None
+
+
+# ── a file the night did not bring ────────────────────────────────────────────
+
+LOST = {"nse_market_caps.csv": "data/nse_market_caps.csv", "equity_l.csv": "data/reference/nse/equity_l.csv", "corporate_actions_log.json": "data/corporate_actions_log.json",
+        "nse_prices/actions.parquet": "data/nse_prices/actions.parquet"}
+
+
+@pytest.mark.parametrize("name", LOST)
+@pytest.mark.parametrize("broken", [False, True])
+def test_a_missing_file_costs_its_own_part_and_says_so(tmp_path, monkeypatch, name, broken):
+    """Each stopped Dashboard and Screener as a whole."""
+    from src.core import config
+    site(tmp_path)
+    monkeypatch.setattr(config, "REPO_MCAP_FILE", str(tmp_path / "data" / "nse_market_caps.csv"))
+    whole = price_to_profit.site_inputs(DAY, prices := pd.Series({"AAA": 100.0, "NEWCO": 50.0}), None, tmp_path)
+    (tmp_path / LOST[name]).unlink()
+    if broken:
+        (tmp_path / LOST[name]).write_text("<html>503</html>", encoding="utf-8")
+    told: list[str] = []
+    monkeypatch.setattr(price_to_profit.logger, "warning", lambda text, *a: told.append(text % a))
+    x = price_to_profit.site_inputs(DAY, prices, None, tmp_path)
+    assert len(told) == 1 and name in told[0]
+    t = price_to_profit.table(["AAA"], x).loc["AAA"]
+    if name.endswith("actions.parquet"):        # which profit a share is of another number of shares is not known: no times at all, rather than some wrong ones
+        assert t["filed"] is None and t["why_filed"] == t["why_without"] == "not clear: the list of splits is not here"
+        assert price_to_profit.middle(price_to_profit.table(["AAA"], x)) is None
+    else:
+        assert t["filed"] == price_to_profit.table(["AAA"], whole).loc["AAA", "filed"] == pytest.approx(10.0)
+    assert (x.listed == {}) is (name == "equity_l.csv") and (x.steps == whole.steps) is not name.endswith("actions.parquet")
+    assert x.shares_now.isna().all() == (name == "nse_market_caps.csv")
+
+
+def test_small_words():
+    """"1 times", "0 times", "412 days ago" without its year, and names that name nobody."""
+    from src.newlook.lib import names, stock_words
+    assert [stock_words.times(v) for v in (.02, .44, 1.04, 1.5, 2.4, 131.2)] == ["less than 0.1 times", "0.4 times", "1.0 times", "2 times", "2 times", "131 times"]
+    assert said(reported="2026-11-05")["when"][0] == ["Reported", "5 November, 55 days ago"] and said(reported="2025-11-13")["when"][0] == ["Reported", "13 November 2025, 412 days ago"]
+    short = names.shorts({"21STCENMGM": "21st Century Management Services", "FACT": "Fertilisers and Chemicals Travancore", "FIBE": "Social Worth Technologies", "63MOONS": "63 Moons Technologies"})
+    assert short == {"21STCENMGM": "21st Century", "FACT": "FACT", "FIBE": "Fibe", "63MOONS": "63 Moons"}
