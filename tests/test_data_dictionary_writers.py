@@ -101,6 +101,14 @@ def test_a_boundary_the_clone_no_longer_holds_is_skipped(monkeypatch, tmp_path):
         dd.history_covers_window.cache_clear()
 
 
+def test_a_cell_with_several_days_gives_the_first_and_the_last_of_all():
+    """results_days.csv, written first on 1 January 2027, holds a company's days in one cell; the script stopped on it ("Mixed timezones")."""
+    import pandas as pd
+
+    df = pd.DataFrame({"symbol": ["A", "B"], "days": ["2026-01-24 2026-05-22 2026-07-31 2026-10-28", "2026-02-03 2026-05-18 2026-08-04 2026-11-03"]})
+    assert dd.span_of(df, list(df.columns)) == "`days` 2026-01-24 to 2026-11-03"
+
+
 def test_every_committed_data_file_has_a_row_and_every_row_a_file():
     """S264 C11-013 (owner, 4 Dec 2026: "Test: every file listed"): the dictionary missed the three record
     files committed on 2 Dec because nothing reran it. Row counts and dates may age between reruns; the list

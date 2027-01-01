@@ -14,17 +14,17 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/at_limit_study.json` | 9 keys | from, to, shares, one_price, one_price_days, moved, moved_days, worst_day, spells |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/backtest_page.json` | 39 keys | about, w, line, tax, depth, years, months, me, ixme, near, starts, roll ... |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/backtest_reference.json` | 10 keys | long_last_session, built, settings, rows, window, review_days, from_2012, total_market_universe, after_tax, check |  | backtest_reference |
-| `data/benchmark_indices.csv` | 19,783 | date, index, close, source | `date` 2012-02-21 to 2026-12-31 | daily_sync (33 commits); also 2 by pull request |
-| `data/benchmarks.csv` | 6,860 | date, nifty500, nifty50, source | `date` 1999-06-07 to 2026-12-31 | daily_sync (59 commits); also 1 by pull request |
-| `data/book_exposure.csv` | 151 | date, kind, name, weight | `date` 2026-01-01 to 2026-11-02 | monthly_track_record |
+| `data/benchmark_indices.csv` | 19,794 | date, index, close, source | `date` 2012-02-21 to 2027-01-01 | daily_sync (34 commits); also 2 by pull request |
+| `data/benchmarks.csv` | 6,861 | date, nifty500, nifty50, source | `date` 1999-06-07 to 2027-01-01 | daily_sync (59 commits); also 1 by pull request |
+| `data/book_exposure.csv` | 168 | date, kind, name, weight | `date` 2026-01-01 to 2026-12-01 | monthly_track_record |
 | `data/breadth_history.csv` | 5,501 | date, universe, above_200, above_50, net_new_highs, beat_share, beat_gap, ema_10, ema_20, ema_50, ema_100, ema_200, sma_10, sma_20 ... (+12) | `date` 2009-12-31 to 2026-12-31 | nse_long_prices |
 | `data/corporate_actions_log.json` | 5 keys | schema_version, threshold, events, last_checked, announced |  | screener_sync |
 | `data/fear_bonds_cash.csv` | 4,081 | date, vix, bonds, cash | `date` 2010-07-19 to 2026-12-31 | nse_indices |
 | `data/fii_dii_flows.csv` | 70 | date, category, buy, sell, net, fetched_at | `date` 2026-11-06 to 2026-12-31 | fii_dii |
 | `data/former_member_prices.json` | 10 keys | fetched_on, source, by_source, nse_not_carried, nse_tail_kept, symbols, first_session, last_session, unavailable, note |  | monthly_track_record |
-| `data/former_member_prices.parquet` | 559 | wide: 448 columns (3MINDIA, 63MOONS, AARTIDRUGS, ...) | `index` 2024-09-30 to 2026-12-31 | monthly_track_record |
+| `data/former_member_prices.parquet` | 560 | wide: 448 columns (3MINDIA, 63MOONS, AARTIDRUGS, ...) | `index` 2024-09-30 to 2027-01-01 | monthly_track_record |
 | `data/gold.csv` | 4,779 | date, close | `date` 2008-01-01 to 2026-12-31 | pull requests only (1 in 60 days; kept by hand) |
-| `data/indices/ind_nanocap_list.csv` | 511 | Company Name, Industry, Symbol, Series, ISIN Code, MarketCapCr |  | daily_sync (4 commits) |
+| `data/indices/ind_nanocap_list.csv` | 511 | Company Name, Industry, Symbol, Series, ISIN Code, MarketCapCr |  | daily_sync (5 commits) |
 | `data/indices/ind_nifty1000_list.csv` | 1,000 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (4 commits) |
 | `data/indices/ind_nifty500list.csv` | 500 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (3 commits); also 1 by pull request |
 | `data/indices/ind_nifty50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | not changed in 60 days (daily_sync stage all of `data/`) |
@@ -33,43 +33,44 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/indices/ind_niftynext50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (1 commits) |
 | `data/indices/ind_niftysmallcap250list.csv` | 250 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (4 commits) |
 | `data/indices/ind_niftytotalmarket_list.csv` | 751 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (11 commits) |
-| `data/indices/ind_ultra_nano_band.csv` | 605 | Symbol, Series, MarketCapCr, State, AsOf |  | daily_sync (21 commits) |
+| `data/indices/ind_ultra_nano_band.csv` | 606 | Symbol, Series, MarketCapCr, State, AsOf |  | daily_sync (22 commits) |
 | `data/indices_sync_meta.json` | 11 keys | last_synced, timestamp, total_stocks, indices, last_attempt, last_attempt_timestamp, last_attempt_fetched, last_attempt_errors, last_attempt_ok, local_csv_fetched, last_attempt_recorded_errors |  | daily_sync (144 commits), the retired weekly_full_sync (3 commits); also 1 by pull request |
 | `data/membership_history.freeze.json` | 5 keys | frozen_through, sha256, indices, changelog, note |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/membership_history.json` | 10 keys | schema_version, indices, index, baseline, changes, aliases, caveats, symbol_changes, adjustments_applied, held_back |  | daily_sync (10 commits); also 3 by pull request |
 | `data/membership_notices.json` | 7 keys | index, source, note, known_unexplained, symbol_aliases, notices, placeholder_notices |  | pull requests only (1 in 60 days; kept by hand) |
-| `data/momentum_health.csv` | 202 | month, date, top, bottom, spread, n, qualified, ew, top50, d2, portfolio, nifty500 | `month` 2010-02-01 to 2026-11-01 | momentum_health |
-| `data/momentum_health_750.csv` | 60 | month, date, top, bottom, spread, n, qualified, ew | `month` 2021-12-01 to 2026-11-01 | momentum_health |
+| `data/momentum_health.csv` | 203 | month, date, top, bottom, spread, n, qualified, ew, top50, d2, portfolio, nifty500 | `month` 2010-02-01 to 2026-12-01 | momentum_health |
+| `data/momentum_health_1000.csv` | 2 | month, date, top, bottom, spread, n, qualified, ew | `month` 2026-11-01 to 2026-12-01 | momentum_health |
+| `data/momentum_health_750.csv` | 62 | month, date, top, bottom, spread, n, qualified, ew | `month` 2021-11-01 to 2026-12-01 | momentum_health |
 | `data/momentum_health_latest.json` | 3 keys | date, qualified, n |  | momentum_health |
-| `data/momentum_health_nano.csv` | 2 | month, date, top, bottom, spread, n, qualified, ew | `month` 2026-10-01 to 2026-11-01 | momentum_health |
+| `data/momentum_health_nano.csv` | 4 | month, date, top, bottom, spread, n, qualified, ew | `month` 2026-09-01 to 2026-12-01 | momentum_health |
 | `data/nanocap_membership.json` | 4 keys | schema_version, name, floor_cr, months |  | daily_sync (2 commits) |
-| `data/nsdl_fpi_daily.csv` | 2,658 | date, exchange_buy, exchange_sell, exchange_net, primary_net, equity_net, equity_net_usd_mn, source | `date` 2016-01-01 to 2026-12-31 | nsdl_fpi |
-| `data/nse_all_time_highs.csv` | 750 | Symbol, ATH, ATHDate, AsOf | `ATHDate` 2017-02-23 to 2026-12-31 | daily_sync (46 commits) |
+| `data/nsdl_fpi_daily.csv` | 2,659 | date, exchange_buy, exchange_sell, exchange_net, primary_net, equity_net, equity_net_usd_mn, source | `date` 2016-01-01 to 2027-01-01 | nsdl_fpi |
+| `data/nse_all_time_highs.csv` | 750 | Symbol, ATH, ATHDate, AsOf | `ATHDate` 2017-02-23 to 2027-01-01 | daily_sync (47 commits) |
 | `data/nse_dii.csv` | 141 | kind, period, buy, sell, net, scope |  | fii_dii |
 | `data/nse_fo_symbols.json` | 3 keys | as_of, source, symbols |  | daily_sync (60 commits) |
 | `data/nse_indices_history.parquet` | 246,779 | date, key, close, pe, pb, div_yield, derived | `date` 2012-02-21 to 2026-12-07 | nse_indices |
-| `data/nse_indices_recent.csv` | 2,499 | date, key, close, pe, pb, div_yield, derived | `date` 2026-12-08 to 2026-12-31 | nse_indices |
-| `data/nse_market_caps.csv` | 1,511 | Symbol, MarketCap, AsOf, Source |  | daily_sync (43 commits) |
-| `data/nse_prices/actions.parquet` | 6,036 | symbol, series, kind, ex_date, purpose, price_factor, face_value | `ex_date` 2024-10-04 to 2026-12-11 | monthly_track_record, nse_closes_restore, nse_prices_backfill |
+| `data/nse_indices_recent.csv` | 2,646 | date, key, close, pe, pb, div_yield, derived | `date` 2026-12-08 to 2027-01-01 | nse_indices |
+| `data/nse_market_caps.csv` | 1,511 | Symbol, MarketCap, AsOf, Source |  | daily_sync (44 commits) |
+| `data/nse_prices/actions.parquet` | 6,051 | symbol, series, kind, ex_date, purpose, price_factor, face_value | `ex_date` 2024-10-04 to 2027-01-11 | monthly_track_record, nse_closes_restore, nse_prices_backfill |
 | `data/nse_prices/full_extra.parquet` | 7 | date, mkt, series, symbol, security, prev_close, open, high, low, close, value, volume, trades, corp_ind ... (+3) | `date` 2022-01-10 to 2025-03-28 | pull requests only (1 in 60 days; kept by hand) |
 | `data/nse_prices/notes.json` | 4 keys | source, renames, corrections, special_sessions |  | monthly_track_record |
-| `data/nse_total_market.csv` | 1,293 | date, close | `date` 2021-10-14 to 2026-12-31 | daily_sync (28 commits); also 3 by pull request |
-| `data/nse_trading_days.json` | 6 keys | closed_days, closed_days_source, note, schema_version, source, trading_days |  | daily_sync (42 commits) |
-| `data/nse_tv_classification.csv` | 2,501 | Symbol, TV_Sector, TV_Industry |  | daily_sync (10 commits) |
-| `data/nse_tv_classification_changes.csv` | 92 | date, Symbol, old_sector, old_industry, new_sector, new_industry | `date` 2026-12-24 to 2026-12-31 | daily_sync (3 commits) |
+| `data/nse_total_market.csv` | 1,294 | date, close | `date` 2021-10-14 to 2027-01-01 | daily_sync (29 commits); also 3 by pull request |
+| `data/nse_trading_days.json` | 6 keys | closed_days, closed_days_source, note, schema_version, source, trading_days |  | daily_sync (43 commits) |
+| `data/nse_tv_classification.csv` | 2,501 | Symbol, TV_Sector, TV_Industry |  | daily_sync (11 commits) |
+| `data/nse_tv_classification_changes.csv` | 93 | date, Symbol, old_sector, old_industry, new_sector, new_industry | `date` 2026-12-24 to 2027-01-01 | daily_sync (4 commits) |
 | `data/price_limits.json` | 2 keys | as_of, shares |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/qualified_now.json` | 2 keys | as_of, nifty500 |  | nse_long_prices |
-| `data/record_books.json` | 5 keys | 1000, 750, combined, nano, shadow |  | monthly_track_record |
+| `data/record_books.json` | 10 keys | 1000, 750, combined, nano, shadow, shadow_breadth_long, shadow_high90, shadow_loose_exit, shadow_loose_exit_skip5, shadow_skip5 |  | monthly_track_record |
 | `data/reference/early_lists.json` | 5 keys | about, indices, sectors, paid, nothing |  | pull requests only (2 in 60 days; kept by hand) |
-| `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
+| `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |
-| `data/reference/nse/anchor_checks.jsonl` | 653 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on, lags_notices | `date_utc` 2026-10-02 to 2026-12-31 | nse_reference_sync |
-| `data/reference/nse/corporate_actions_recent.json` | 75 items |  |  | nse_reference_sync |
-| `data/reference/nse/equity_l.csv` | 2,670 | SYMBOL, NAME OF COMPANY,  SERIES,  DATE OF LISTING,  PAID UP VALUE,  MARKET LOT,  ISIN NUMBER,  FACE VALUE | ` DATE OF LISTING` 1995-02-08 to 2027-01-01 | nse_reference_sync |
+| `data/reference/nse/anchor_checks.jsonl` | 669 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on, lags_notices | `date_utc` 2026-10-02 to 2027-01-01 | nse_reference_sync |
+| `data/reference/nse/corporate_actions_recent.json` | 74 items |  |  | nse_reference_sync |
+| `data/reference/nse/equity_l.csv` | 2,669 | SYMBOL, NAME OF COMPANY,  SERIES,  DATE OF LISTING,  PAID UP VALUE,  MARKET LOT,  ISIN NUMBER,  FACE VALUE | ` DATE OF LISTING` 1995-02-08 to 2027-01-01 | nse_reference_sync |
 | `data/reference/nse/founders.csv` | 8 | ticker, date, promoter_pct, filed | `date` 2026-12-18 to 2026-12-27 | nse_reference_sync |
 | `data/reference/nse/holidays.csv` | 57 | date, description, special_session, source | `date` 2025-01-26 to 2027-12-25 | nse_reference_sync |
-| `data/reference/nse/index_total_return.csv` | 6,860 | date, nifty_500, nifty_50, nifty_100, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, nifty_total_market | `date` 1999-06-01 to 2026-12-24 | nse_reference_sync |
+| `data/reference/nse/index_total_return.csv` | 6,865 | date, nifty_500, nifty_50, nifty_100, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, nifty_total_market | `date` 1999-06-01 to 2027-01-01 | nse_reference_sync |
 | `data/reference/nse/index_weights.csv` | 85 | date, index, kind, name, weight | `date` 2026-12-31 to 2026-12-31 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
@@ -78,7 +79,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
 | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
 | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
-| `data/reference/nse_classification.csv` | 2,491 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
+| `data/reference/nse_classification.csv` | 2,492 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
 | `data/reference/nse_earnings_review.csv` | 138 | quarter, index, measure, value_pct, source, issue, published, pdf_url, page, quote, cross_check |  | pull requests only (2 in 60 days; kept by hand) |
 | `data/reference/nse_finer_index_stocks.csv` | 12 | index_key, level, labels, noun, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_aliases.csv` | 61 | name_raw, key, evidence |  | pull requests only (2 in 60 days; kept by hand) |
@@ -96,30 +97,30 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_extra.parquet` | 250 | BIRET, EMBASSY, JSLL, SGMART, SHILCTECH, TIMEX, PICCADIL | `index` 2024-10-01 to 2025-10-01 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_nano.parquet` | 582 | wide: 895 columns (3BBLACKBIO, 3MINDIA, 5PAISA, ...) | `index` 2024-10-01 to 2026-12-24 | daily_sync (6 commits) |
-| `data/results_calendar.csv` | 1,954 | symbol, date, purpose, results, detail, source | `date` 2026-11-02 to 2027-02-26 | results_calendar |
+| `data/results_calendar.csv` | 1,961 | symbol, date, purpose, results, detail, source | `date` 2026-11-02 to 2027-02-26 | results_calendar |
 | `data/results_calendar_meta.json` | 5 keys | fetched_on, rows, announced, held, sources |  | results_calendar |
 | `data/results_day_study.json` | 9 keys | from, to, results, more_than_pct, moved_results_day, moved_other_day, ahead_results_day, ahead_other_day, seasons |  | by hand (`scripts/build_results_day_study.py`, S389) |
+| `data/results_days.csv` | 2,467 | symbol, days | `days` 2025-11-27 to 2027-01-01 | results_calendar |
 | `data/results_told.csv` | 61,381 | symbol, quarter, told |  | results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027 |
 | `data/screener_company_ids.json` | 2 keys | source, ids |  | screener_sync |
 | `data/screener_pending_history.json` | 2 keys | note, symbols |  | screener_sync |
 | `data/share_changes.csv` | 716 | date, symbol, shares, before | `date` 2026-12-30 to 2026-12-30 | pull requests only (1 in 60 days; kept by hand) |
 | `data/signal_tests.json` | 3 keys | average, through, tests |  | nse_long_prices |
+| `data/strong_by_size.csv` | 132 | month, nifty_50, nifty_next_50, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, new_of_100 | `month` 2016-01-01 to 2026-12-01 | momentum_health |
 | `data/track_record.json` | 6 keys | schema_version, inception, benchmark, months, rebuilds, price_basis |  | monthly_track_record |
 | `data/track_record_1000.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_combined.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_nano.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_shadow.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_breadth_long.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_high90.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_loose_exit.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_loose_exit_skip5.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_skip5.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/closes_beside.csv` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
 | `data/highest_close.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
 | `data/index_funds.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
-| `data/results_days.csv` | not yet written |  |  | results_calendar, first in its run after S389 is merged |
 | `data/rule_on_past_prices.json` | not yet written |  |  | backtest_reference, first in its run after S389 is merged |
-| `data/strong_by_size.csv` | not yet written |  |  | momentum_health, first in its run after S389 is merged |
 | `data/track_record_shadow_best_mix.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
-| `data/track_record_shadow_breadth_long.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
-| `data/track_record_shadow_high90.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
 | `data/track_record_shadow_long20.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
-| `data/track_record_shadow_loose_exit.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
-| `data/track_record_shadow_loose_exit_skip5.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
 | `data/track_record_shadow_mid25.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
-| `data/track_record_shadow_skip5.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |

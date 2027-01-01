@@ -162,7 +162,14 @@ def span_of(df: pd.DataFrame, cols: list[str]) -> str:
             continue
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            d = pd.to_datetime(values, errors="coerce").dropna()
+            # Several days in one cell (results_days.csv): pandas finds no date in it, or stops at the second as at a time zone.
+            try:
+                d = pd.to_datetime(values, errors="coerce").dropna()
+            except ValueError:
+                d = []
+            if not len(d):
+                days = values.astype(str).str.findall(r"\b\d{4}-\d\d-\d\d\b").explode()
+                d = pd.to_datetime(days, errors="coerce").dropna()
         if len(d):
             return f"`{name}` {d.min():%Y-%m-%d} to {d.max():%Y-%m-%d}"
     return ""
