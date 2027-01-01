@@ -179,9 +179,9 @@ def main() -> int:
                                                        "space-separated")
     a = ap.parse_args()
     from src.loaders.nse_calendar import covers
-    from src.loaders.screener_walk import cut_short_session, settled_early
+    from src.loaders.screener_walk import cut_short_session
 
-    early = _when(a.early) or settled_early(a.store)
+    early = _when(a.early)
     target = target_session(weekdays_if_unknown=True, early=early)
     action, why = decide(target, store_last_session(a.store), _when(a.store_published), _when(a.daily_success),
                          screener_success=_when(a.screener_success),
