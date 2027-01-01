@@ -238,9 +238,9 @@ def test_each_call_stages_first_and_names_what_it_pushes():
         text = (WORKFLOWS / f"{name}.yml").read_text()
         steps = _steps_calling(text)
         # S389: its files have a step of their own, which may fail. S359: the earnings files are in before the read of every company
-        # begins, so that it cannot hold them back. S397: the hour each result became known, a third file of the results calendar's job.
+        # begins, so that it cannot hold them back. S397: the hour each result became known, a third file of the results calendar's job. S398: the parts of each profit, a fourth.
         two = ("backtest_reference", "momentum_health", "nse_indices", "nse_long_prices", "screener_earnings")
-        assert len(steps) == (3 if name == "results_calendar" else 2 if name in two else 1), name
+        assert len(steps) == (4 if name == "results_calendar" else 2 if name in two else 1), name
         for step in steps:
             call = step[step.index("scripts/commit_and_push.sh"):]
             assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name

@@ -30,7 +30,7 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
-         "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv",
+         "results_calendar.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
          "qualified_now.json", "reference/nse/index_weights.csv")
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
@@ -116,25 +116,25 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
     if end is None:
         return None
     ends = [pd.Timestamp(d) for d in sorted(q["quarter_end"].unique()) if pd.Timestamp(d) <= end]
-    core = q.assign(core=profits.without_other_income(q)).pivot(index="quarter_end", columns="symbol", values="core").sort_index()
+    core = profits.wide(q)
     rows = []
     for d in ends:
         was = profits.year_before(d)
         if was not in core.index or d not in core.index:
             continue
-        who = [s for s in earned.counted((members_on(history, d, canonical=True) or set()) - mf.NOT_ADDED, d) if s in core.columns]
-        a, b = core.loc[d, who], core.loc[was, who]
+        who = [s for s in earned.counted((members_on(history, d, canonical=True) or set()) - mf.NOT_ADDED, d) if s in core.core.columns]
+        a, b = (x[who] for x in core.alike(d, was))
         both = a.notna() & b.notna()
         if both.sum() < 100:
             continue
         rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 0), int(both.sum())])
-    twelve = core.rolling(4, min_periods=4).sum()
+    twelve = core.four()
     base = max((d for d in twelve.index if d - pd.Timedelta(days=45) <= since), default=None)     # the quarter that ended with the record
     fifths = None
     if base is not None and end > base and base in twelve.index:
         who = members_on(history, since, canonical=True) or set()
         moved = sp.moved(prices, who, since, day)
-        a, b = twelve.loc[base].reindex(moved.index), twelve.loc[end].reindex(moved.index)
+        b, a = (x.reindex(moved.index) for x in twelve.alike(end, base))
         ok = (a > 0) & b.notna()
         if ok.sum() >= 200:
             group = pd.qcut((b / a - 1)[ok], 5, labels=False)
@@ -142,7 +142,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
     return {"rows": rows[-9:], "quarter": iso(end), "fifths": fifths, "core": twelve} if rows else None
 
 
-def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twelve: pd.DataFrame | None, end: pd.Timestamp | None, members, ago, day) -> dict | None:
+def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twelve: profits.Counted | None, end: pd.Timestamp | None, members, ago, day) -> dict | None:
     """The sector whose middle share rose most: its index over twelve months, the profit behind it, and what the middle company of it earned."""
     from src.engine.sectors_page import headline_of, sector_map
     if not ind:
@@ -160,9 +160,8 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
     middle = None
     if twelve is not None and end is not None and profits.year_before(end) in twelve.index:
         c = pd.read_csv(version.held("reference/nse_classification.csv")).drop_duplicates("Symbol").set_index("Symbol") if kind else None
-        who = [s for s in members if s in twelve.columns and (c is None or (s in c.index and c.at[s, "Industry"] == kind))] if kind else \
-            [s for s in members if s in twelve.columns]
-        x, y = twelve.loc[end, who], twelve.loc[profits.year_before(end), who]
+        who = [s for s in members if s in twelve.ours.columns and (c is None or (s in c.index and c.at[s, "Industry"] == kind))]
+        x, y = (v[who] for v in twelve.alike(end, profits.year_before(end)))
         g = ((x / y - 1) * 100)[(y > 0) & x.notna()]
         middle = number(g.median(), 0) if len(g) >= 10 else None
     return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],

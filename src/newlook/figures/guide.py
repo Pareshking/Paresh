@@ -21,7 +21,7 @@ from src.newlook.lib.kept import Kept
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: what the rule did on past prices is counted by the Sunday job (scripts/build_rule_past.py)
 FILES = (*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "backtest_reference.json", "rule_on_past_prices.json", "backtest_page.json",
-         "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "benchmark_indices.csv", "reference/screener_quarters.csv",
+         "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "benchmark_indices.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "at_limit_study.json", "share_changes.csv")
 WINDOWS = ("1M", "3M", "6M", "9M", "12M")
 AVERAGES = "ITC"                            # the share the two averages are drawn of, as long as it is ranked
@@ -302,7 +302,7 @@ def make(site: Any, first: bool = False) -> dict:
     held = [s for s in tm.book["Symbol"] if s in tm.ranking["Symbol"].values]
 
     q = profits.read()
-    growth = profits.growth(q, profits.quarter_of(q, day))["growth"]
+    growth = profits.growth(q, profits.quarter_of(q, day))["about"]
     inputs = price_to_profit.site_inputs(day, closes, tm.deep)
     times = price_to_profit.table(held, inputs)
     growth = growth.reindex(held).to_dict() | price_to_profit.growth_a_share(held, inputs)

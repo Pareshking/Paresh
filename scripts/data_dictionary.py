@@ -125,7 +125,8 @@ TOLD = {"data/reference/screener_companies.csv": _TABLES, "data/reference/screen
         "data/reference/nse/results_filed.parquet": "read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389)",
         "data/reference/nse/owner_kinds.csv": "nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027",
         "data/results_day_study.json": _STUDY,
-        "data/results_told.csv": "results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027"}
+        "data/results_told.csv": "results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027",
+        "data/reference/nse_result_parts.csv": "results_calendar (`scripts/collect_result_parts.py`, S398); the years behind once, 1 Jan 2027"}
 
 
 def writer_of(path: str, table: dict[str, list[str]]) -> str:

@@ -31,7 +31,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json", "rule_on_past_prices.json", "backtest_page.json",
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
-         "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
          "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv", "reference/nse/index_weights.csv")
 
 
@@ -203,7 +203,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     by_share = price_to_profit.growth_a_share(list(full), inputs)
     for s, v in by_share.items():
         if s in growth.index:
-            growth.loc[s, "growth"] = v
+            growth.loc[s, ["growth", "about"]] = v
 
     store = benchmark_indices.read()
     momentum = {k: benchmark_indices.series(k, frame=store)[:day] for k in bf.MOMENTUM}
@@ -308,7 +308,7 @@ def twins(lists: dict[str, systems.System]) -> dict | None:
 def _growers(times: pd.DataFrame, growth: pd.DataFrame, range_: list[str]) -> dict | None:
     """What the fastest-growing fifth of the range costs for a year's profit, and the others: companies with a profit a year ago."""
     cost = price_to_profit.first_count(times).reindex(range_).dropna()
-    g = growth["growth"].reindex(cost.index).dropna()
+    g = growth["about"].reindex(cost.index).dropna()
     if len(g) < 50:
         return None
     fifth = -(-g.rank(method="first", pct=True) * 5 // 1)

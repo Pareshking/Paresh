@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from src.newlook.lib.company import COSTLY
+from src.newlook.lib.shares import TELL
 from src.ui.formats import ordinal as nth
 
 RS, CR = "\u20b9", "\u00a0Cr"
@@ -456,6 +457,15 @@ def _place(w: dict, f: SimpleNamespace) -> None:
 
 # ── its results ───────────────────────────────────────────────────────────────
 
+def line_by_line(q: list[dict], lender: bool) -> str:
+    """For which quarters its own filings are counted line by line (S398); nothing of a lender, or once it is all of them."""
+    since = [r for r in q if r["e"] >= "2025-03-31"]
+    n = sum(bool(r.get("told")) for r in since)
+    if lender or n == len(since):
+        return ""
+    return f" Line by line from its own filings: {n or 'none'} of its {len(since)} quarter{'s' if len(since) != 1 else ''} since January 2025; in the others one-offs and companies held in part stand in its other income."
+
+
 def _earns(w: dict, f: SimpleNamespace) -> None:
     q, d = f.d["q"], f.d
     w["when"] = []
@@ -494,7 +504,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         if what != "results":           # the results stand in the line above
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
-    w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared."
+    w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared." + line_by_line(q, w["lender"])
     w["rdhead"], w["rdnot"] = after_results(d["rd"], d["ordinary"][0] if d["ordinary"] else None, f.hours)
     if not w["lender"]:
         w["rochead"], w["roc"] = f"{NOT_YET}.", "It needs what the company owns and owes at the end of each year. This site does not read those tables yet."
@@ -503,8 +513,11 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
 # ── what is paid ──────────────────────────────────────────────────────────────
 
 def other_part(e: dict) -> str:
-    """How much of the year's profit is other income, from a quarter up (S363): the Screener's card says it from the same line on."""
-    return f"; {e['other']}% of that profit is other income" if (e.get("other") or 0) >= 25 else ""
+    """How much of the year's profit is other income, from a quarter up, and what most of it was where the filings tell (S363): the Screener's card says it
+    from the same line on."""
+    if (e.get("other") or 0) < TELL:
+        return ""
+    return f"; {e['other']}% of that profit is other income" + (f", {e['other_was']}" if e.get("other_was") else "")
 
 
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
