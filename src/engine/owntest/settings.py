@@ -289,6 +289,10 @@ class Test:
 
 
 _NUMBER = r"(\d+(?:\.\d+)?)"
+# The numbers of a reader's own that count days, months, shares or places, by the letter before them: whole ones only. (page.js, whole())
+WHOLE = {("shares", ""), ("buyavg", ""), ("place", ""), ("keepavg", ""), ("review", "d"), ("sector", "s"), ("rsidays", ""), ("base", ""), ("sectors", ""), ("skip", ""), ("buybacks", ""),
+         ("nogain", ""), ("hold", ""), ("wait", ""), ("day", ""), ("day", "c"), ("start", ""), ("favg", ""), ("even", "")}
+WHOLE_OF_TWO = {"cross": (0, 1), "rise": (1,)}
 
 
 def own_number(s: Setting, value: str) -> tuple[int, tuple[float, ...]] | None:
@@ -327,12 +331,16 @@ def _check(s: Setting, value: str) -> None:
         for n, lo, hi, which in zip(x, form[1], form[2], ("first", "second"), strict=True):
             if not lo <= n <= hi:
                 raise CannotRun(s.id, f"The {which} number can go from {lo} to {hi}.")
+        if any(x[i] % 1 for i in WHOLE_OF_TWO[s.id]):
+            raise CannotRun(s.id, "This setting needs whole numbers.")
         if s.id == "cross" and x[0] >= x[1]:
             raise CannotRun(s.id, "The short line must be shorter than the long one.")
         return
     lo, hi = form[1], form[2]
     if any(not lo <= n <= hi for n in x):
         raise CannotRun(s.id, f"This number can go from {lo:,} to {hi:,}.")
+    if (s.id, form[0]) in WHOLE and x[0] % 1:
+        raise CannotRun(s.id, f"This needs a whole number from {lo:,} to {hi:,}.")
     if form[0] == "two" and x[0] >= x[1]:
         raise CannotRun(s.id, f"No share can pass: {x[0]:g} is not below {x[1]:g}.")
 
