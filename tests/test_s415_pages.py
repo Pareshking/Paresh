@@ -310,3 +310,13 @@ def test_an_open_ended_step_is_written_with_its_percent_sign_in_place() -> None:
     """S415, A127: "70 or more% below"."""
     from tests.test_s388_second_reader import cut
     assert said(cut("market", "const pct1=", "function lines(id,o){") + "const out=pct1(t);", [{"t": "70 or more"}, {"t": "20 to 30"}]) == ["70% or more", "20 to 30%"]
+
+
+# ── Data, weight 2 and 3 ──────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("factor, told", [(25 / 42, "25 became 42"), (.6, "3 became 5"), (20 / 21, "20 became 21"), (.05, "1 became 20"), (1 / 1.5, "1 became 1.5"), (10.0, "10 became 1"), (2 / 7, "1 became 3.5"), (.7431, "")])
+def test_free_shares_are_told_in_their_own_terms(factor, told):
+    """S415, B67: Ujaas Energy gave 17 free shares for 25; Data said "3 became 5", which would have been a day of +4.2%, not +5.0%."""
+    from src.newlook.lib import changes
+    got = changes.words("bonus", factor)
+    assert got == told
