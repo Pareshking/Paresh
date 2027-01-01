@@ -1,4 +1,4 @@
-"""S396 (S383; Configuration rows 20 to 23): the owner's two buttons on Data. A browser can send any message, so the server asks each time whether this
+"""S396 (S383; Configuration rows 20 to 24): the owner's three buttons on Data. A browser can send any message, so the server asks each time whether this
 visitor has the owner's key. No list is fetched and no file is cleared here: both are made up."""
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from types import SimpleNamespace as NS
 import pytest
 import streamlit as st
 
+from src.core import sync_all
 from src.newlook import frame
 from src.newlook.figures import data
 from src.newlook.lib import owner_tools as ot
@@ -21,7 +22,7 @@ PAGE = ROOT / "static" / "newlook" / "pages" / "data"
 @pytest.fixture
 def site(monkeypatch):
     """The server with its outside effects counted: who is the owner, what was done, what was sent."""
-    s = NS(owner=True, done=[], sent=[], state={}, sync={"last_attempt_ok": True, "total_stocks": 751})
+    s = NS(owner=True, done=[], sent=[], state={}, sync={"last_attempt_ok": True, "total_stocks": 751}, key="made-up-start-key", jobs=(True, "Each job ..."))
     monkeypatch.setattr(cv, "owner_mode", lambda: s.owner)
     monkeypatch.setattr(cv, "_last_global_refresh", [float("-inf")])
     monkeypatch.setattr(st, "session_state", s.state)
@@ -29,6 +30,9 @@ def site(monkeypatch):
     monkeypatch.setattr(st.cache_resource, "clear", lambda: s.done.append("resource"))
     monkeypatch.setattr("src.core.disk_memo.clear", lambda *names: s.done.append(names))
     monkeypatch.setattr("src.loaders.indices_loader.sync_official_nse_indices", lambda force=True: s.done.append("sync") or s.sync)
+    monkeypatch.setattr(sync_all, "_last", [float("-inf")])
+    monkeypatch.setattr(sync_all, "key_of_app", lambda: s.key)
+    monkeypatch.setattr(sync_all, "start", lambda key, repo: s.done.append(("start", repo)) or s.jobs)
     monkeypatch.setattr(frame, "_send", lambda kind, what: s.sent.append((kind, what["test"])))
 
     def says(do, n="1"):
@@ -41,6 +45,7 @@ def site(monkeypatch):
 
 def test_nobody_else_gets_an_answer_whatever_he_sends(site):
     site.owner = False
+    assert ot.TOOLS == ("lists", "all", "clear")
     for do in (*ot.TOOLS, "state", "owner", None):
         site.says(do)
     ot.answer()
@@ -75,7 +80,9 @@ def test_a_run_again_does_not_press_again_and_the_result_stays(site):
     cv._last_global_refresh[0] = float("-inf")
     again = site.says("lists", "7")
     assert site.done.count("sync") == 1 and again["said"]["how"] == "done" and again["again"] is None and again["rest"] == 0
-    assert site.says("state", "8")["said"]["how"] == "done" and site.done.count("sync") == 1       # the page only asks how things stand
+    asked = site.says("state", "8")
+    assert asked["said"]["how"] == "done" and site.done.count("sync") == 1       # the page only asks how things stand
+    assert asked["ask"] == "8" and asked["n"] == "7"                             # and the answer differs from the last one, or it would not be sent
 
 
 def test_what_did_not_come_is_said(site, caplog):
@@ -132,4 +139,22 @@ def test_the_page_has_no_way_to_press_by_its_address():
     part = js[js.index("function tools(){"):js.index("/* ---- the rest, looked up")]
     assert "location" not in part and "QS" not in part and "if(D.own){$('#owner').hidden=false;tools()" in js
     assert 'id="tools"' in html and 'id="ondisk"' in html and "the owner" not in html[html.index('id="ondisk"'):html.index('id="failed"')]
-    assert "Sync everything" not in part and 'href="configuration"' in html       # the third button stays on Configuration
+    assert "Sync everything behind" in part
+
+
+def test_the_nightly_jobs_are_started_once_and_rest_ten_minutes_of_their_own(site):
+    got = site.says("all", "1")
+    assert got["said"]["how"] == "done" and got["said"]["see"].startswith("https://github.com/") and got["all"]["key"] is True and 590 < got["all"]["rest"] <= 601
+    assert got["rest"] == 0 and site.says("lists", "2")["said"]["how"] == "done"            # the other two do not wait for it
+    assert site.says("all", "3")["said"]["how"] == "wait" and len([d for d in site.done if d[0] == "start"]) == 1
+
+
+def test_a_start_that_fails_says_why_and_shows_no_key(site, monkeypatch):
+    for jobs, how in (((False, "GitHub refused (403: Resource not accessible). The token lacks"), {"how": "refused", "code": 403}), ((False, "GitHub could not be reached (ConnectionError)."), {"how": "offline"})):
+        site.jobs = jobs
+        monkeypatch.setattr(sync_all, "_last", [float("-inf")])
+        said = site.says("all", how["how"])["said"]
+        assert {k: v for k, v in said.items() if k in ("how", "code")} == how and "made-up-start-key" not in json.dumps(site.sent)
+    site.key = ""
+    monkeypatch.setattr(sync_all, "_last", [float("-inf")])
+    assert site.says("all", "9")["said"]["how"] == "nokey" and site.sent[-1][1]["all"] == {"key": False, "again": None, "rest": 0}

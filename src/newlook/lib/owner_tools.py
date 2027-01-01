@@ -1,16 +1,20 @@
-"""The owner's two buttons on Data (S383; Configuration rows 20 to 23): read the exchange's lists of companies again, and clear the site's cached files.
+"""The owner's three buttons on Data (S383; Configuration rows 20 to 24): read the exchange's lists of companies again, start the nightly jobs whose files
+are behind, and clear the site's cached files.
 
 A press is a message of a browser, and a browser can send any message. So the server asks its own question first, on every run of the page:
 has this visitor come with the owner's key (config_view.owner_mode, the check of the buttons on Configuration)? For anybody else this module
-mounts nothing, sends nothing and does nothing, whatever the message says. Of the message only the name of one of the two buttons and its
+mounts nothing, sends nothing and does nothing, whatever the message says. Of the message only the name of one of the three buttons and its
 number are read. What goes back is the state of the buttons: nothing of the key, which is not kept, sent or logged here.
 
-A press does what the same button on Configuration does, and the two pages share its rest of 15 minutes (config_view._claim_global_refresh)."""
+A press does what the same button on Configuration does, and the two pages share its rest: 15 minutes for
+the lists and the cached files together (config_view._claim_global_refresh), ten for the nightly jobs (src/core/sync_all.py). The start key of those
+jobs is read there and goes to the job service only."""
 from __future__ import annotations
 
 import csv
 import datetime as dt
 import json
+import re
 import time
 from typing import Any
 
@@ -19,7 +23,7 @@ import streamlit as st
 from src.core.logger import logger
 from src.core.market_time import INDIA_TZ
 
-TOOLS = ("lists", "clear")
+TOOLS = ("lists", "all", "clear")
 _SAID = "_newlook_owner_said"       # this visit's last press: {"do", "how", "at", ...}; it stays until the next one
 _HEARD = "_newlook_owner_heard"     # its number, so that a run again does not do it again
 
@@ -57,9 +61,28 @@ def _clear() -> dict:
     return {"how": "done"}
 
 
+def _all() -> dict:
+    """The nightly check, started once: it starts what is behind. What the service says is not passed on word for word: its number is enough."""
+    from src.core import sync_all
+    from src.core.config import PRICE_SNAPSHOT_REPO
+    key = sync_all.key_of_app()
+    if not key:
+        return {"how": "nokey"}
+    if sync_all.claim():
+        return {"how": "wait"}
+    ok, said = sync_all.start(key, PRICE_SNAPSHOT_REPO)
+    if ok:
+        return {"how": "done", "see": sync_all.RUNS_URL.format(repo=PRICE_SNAPSHOT_REPO)}
+    logger.warning("New look: the nightly check could not be started: %s", said)
+    code = re.search(r"refused \((\d{3})", said)
+    return {"how": "refused", "code": int(code.group(1))} if code else {"how": "offline"}
+
+
 def press(do: str) -> dict:
     """What came of the press of one button. Only after owner_mode() has said yes (`answer`)."""
     from src.ui.views import config_view as cv
+    if do == "all":
+        return {"do": do, **_all(), "at": _clock()}
     if cv._claim_global_refresh():
         return {"do": do, "how": "wait", "at": _clock()}
     try:
@@ -81,10 +104,14 @@ def answer() -> None:
     if do in TOOLS and st.session_state.get(_HEARD) != n:
         st.session_state[_HEARD] = n                    # both are kept before anything is sent: a second message may end this run there
         st.session_state[_SAID] = press(do)
-    rest = _rest()
+    from src.core import sync_all
+    # "ask" is the number of the message answered: without it the answer to "how do things stand?" would be the one sent before the page listened,
+    # and Streamlit sends nothing twice
+    rest, other = _rest(), sync_all.rest()
     try:
-        frame._send("test", {"test": {"owner": 1, "n": st.session_state.get(_HEARD), "said": st.session_state.get(_SAID), "again": _clock(rest + 59) if rest else None,
-                                      "rest": int(rest) + 1 if rest else 0}})
+        frame._send("test", {"test": {"owner": 1, "ask": n, "n": st.session_state.get(_HEARD), "said": st.session_state.get(_SAID), "again": _clock(rest + 59) if rest else None,
+                                      "rest": int(rest) + 1 if rest else 0,
+                                      "all": {"key": bool(sync_all.key_of_app()), "again": _clock(other + 59) if other else None, "rest": int(other) + 1 if other else 0}}})
     except st.errors.StreamlitDuplicateElementKey:      # the page asked for its figures twice in this run: the state is sent already
         return
 

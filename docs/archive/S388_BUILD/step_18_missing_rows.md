@@ -8,8 +8,9 @@ The list is step_17_row_check.md. Pages: Market, Screener, Watchlist, Guide, Ind
 - **The owner's button "Sync the lists now" was never pressed against the real exchange.** Its download was replaced by a made-up one in all tries.
 - **"Clear cached files" does what Configuration's button does, no more.** The figures of the new pages are kept under the names of their files; while
   no file changes, those stay, so after a press a new page shows the same figures. If the button is to make them anew too, that is a decision.
-- **The third tool of the drawing, "Sync everything behind", is not built.** It was not in the order. The link to Configuration stays for it, so
-  Configuration must stay reachable.
+- **The third tool of the drawing, "Sync everything behind", was added the same morning** (07:00 IST) by the coordinating session: a question first, its
+  own rest of ten minutes, and words for no start key, refused and unreachable. It was never pressed against the real job service: only its states were
+  played. In the same step the buttons learned how things stand when the page opens (they had shown themselves ready until the first press).
 - **One figure already on the page changed.** Indices had counted Rajesh Exports in the sales of an index; the owner decided on 25 November to leave it
   out. It is out again, on Market too (see "Found on the way"). Owner to know.
 - **The value of the market is today's**, also beside what foreigners did over 12 months, and their figure covers smaller companies too. Said on the page.
@@ -34,7 +35,7 @@ The list is step_17_row_check.md. Pages: Market, Screener, Watchlist, Guide, Ind
 | Watchlist 16 | Opened row | "Among those that pass: 85th", or which of the two checks fails |
 | Indices 48 | Guide, new question "How are the indices counted?" | Level, price to profit, what companies earned, without finance. Linked from Indices |
 | Configuration 20, 21 | Data, "The lists on disk", open to every reader | Six lists: rows, size, time read, placeholders, and why a list can hold more rows than its name |
-| Configuration 22, 23 | Data, the owner's part | Two buttons with a question before, a line while it works, the result, the hour of the next press |
+| Configuration 22, 23 | Data, the owner's part | Two buttons (and the third, see above) with a question before, a line while it works, the result, the hour of the next press |
 
 Also: "none in 100" instead of "0 in 100" (Market); no button to none and "The one new high" (Screener); a list that sold all its shares is no longer
 called unreadable (Screener and Stock). A new check in scripts/newlook_check.mjs opens every fold of a page and finds an empty one: two faults on the
