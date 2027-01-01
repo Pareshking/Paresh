@@ -27,6 +27,7 @@ from src.newlook.lib.kept import Kept
 
 MARKET, BROAD = "nifty_total_market", "nifty_500"
 TEN_INDICES = ["nifty_auto", "nifty_fmcg", "nifty_it", "nifty_metal", "nifty_pharma", "nifty_realty", "nifty_media", "nifty_energy", "nifty_psu_bank", "nifty_financial_services"]
+OURS = 14                   # months of the site's own closes, by which the places and the table of companies are counted: all spans of the page to a year, and the ten days before
 LATE = 5                    # trading days an index may be behind the shares
 VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
@@ -185,6 +186,15 @@ def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict
 
 # ── everything ────────────────────────────────────────────────────────────────
 
+def also_known(company: dict[str, str], day: pd.Timestamp) -> dict[str, list]:
+    """The other names and codes of these companies, from the one table of names (lib/listed.py), for the search: as on Screener, Watchlist, Data and Guide."""
+    from src.newlook.lib import listed
+    t = listed.Listed(pd.Series(company, dtype=object), day).table([])
+    on = [*t["on"], *([w["name"], s] for w in t["two"] for s in w["into"])]
+    oc = [*t["oc"].items(), *([w["typed"], s] for w in t["two"] for s in w["into"]), *([new, old] for old, new in t["nc"].items())]
+    return {k: [[n, s] for n, s in v if s in company] for k, v in {"nick": t["nick"], "full": t["full"], "on": on, "oc": oc}.items()}
+
+
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
@@ -203,7 +213,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if not histories[MARKET]:
         logger.warning("New look, Sectors: who was in the market on earlier days is not known (membership_history.json): only today's companies are told.")
     own = former_members.with_former_members(tm.deep, histories[MARKET])
-    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01")
+    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01", day - pd.DateOffset(months=OURS))
     sessions, groups = px.index, groups_of()
     ago = {m: mf.on_or_before(sessions, day - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}
     r = tm.ranking.drop_duplicates("Symbol")
@@ -267,7 +277,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["sh"] = share_rows(r)
     listed = _held("reference/nse/equity_l.csv", ["SYMBOL", "NAME OF COMPANY"], dtype=str, skipinitialspace=True)      # a company that left the list keeps its name
     company = dict(zip(listed["SYMBOL"], listed["NAME OF COMPANY"])) | dict(zip(r["Symbol"], r["Company Name"]))
-    out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named)}
+    out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named, key=lambda s: (-value.get(s, 0) if value.get(s, 0) == value.get(s, 0) else 0, s))}         # the larger first: so the search offers them
+    out["find"] = also_known({s: company.get(s) for s in out["names"]}, day)
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
     out["twenty"] = on_the_list(tm)

@@ -183,6 +183,12 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
 
 # ── the rows of shares no list ranks ──────────────────────────────────────────
 
+def unranked(all_: Everybody) -> pd.DataFrame:
+    """The closes of every listed share without a place: those the lists leave out, and those a list holds the prices of and that are too young for a place."""
+    young = [s for s in all_.shares.others if s in all_.ranked.columns and s not in all_.beside.columns]
+    return all_.beside if not young else pd.concat([all_.beside, all_.ranked.loc[all_.day - listed.GONE:, young]], axis=1).sort_index()
+
+
 WIDEST = .205           # the exchange's widest limit of a day: a larger step in a price we cannot check is no change of the week
 
 

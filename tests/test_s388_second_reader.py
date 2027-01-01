@@ -258,7 +258,7 @@ def test_points_better_or_worse_are_counted_in_words_that_fit():
 def test_a_count_of_companies_is_said_once_when_it_did_not_change():
     piece = "const out=[" + cut("sectors", "o.b50[1]===o.b50[0]?`", "],['Place of its middle share'") + "].join(' ');"
     got = said(piece, [dict(o=dict(b50=b)) for b in ([1, 1], [0, 0], [4, 4], [1, 3], [5, 0])])
-    assert got == ["1 company, as a month ago", "none as a month ago", "4 companies, as a month ago", "3 to 1 company", "0 to 5 companies"]
+    assert got == ["1 company, as a month ago", "none of its companies, as a month ago", "4 companies, as a month ago", "3 to 1 company", "0 to 5 companies"]
 
 
 # ── more than tenfold ─────────────────────────────────────────────────────────

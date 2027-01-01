@@ -363,7 +363,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
                                 0 if s in here else iso(all_.ranked[s].last_valid_index()), int(s in here and s in seen)] for s in ours.columns}
     for r in rows.values():
         r[1] = number(r[1], 2)
-    rows |= everybody.beside_rows(shares, all_.beside, sessions, all_.waiting)
+    rows |= everybody.beside_rows(shares, everybody.unranked(all_), sessions, all_.waiting)
     everybody.send_on(rows, all_.names, printed)
 
     log = load_announced()

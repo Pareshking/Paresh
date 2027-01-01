@@ -35,17 +35,18 @@ def plain_name(n: str) -> str:
 
 
 def line(values) -> list:
-    """[lowest, highest, two signs a value]; two blanks where there is none: a line of a picture as text (line() in the page)."""
+    """[lowest, highest, two signs a value, the last value itself]; two blanks where there is none: a line of a picture as text (line() in the page).
+    The last one stands beside the picture in figures, so it is kept whole: two signs made \u22126.9 of it where the table said \u22127.0 (S415)."""
     v = np.asarray(values, dtype=float)
     if not np.isfinite(v).any():
-        return [0, 0, "  " * len(v)]
+        return [0, 0, "  " * len(v), None]
     lo, hi = float(np.nanmin(v)), float(np.nanmax(v))
     k = (hi - lo) or 1
     out = []
     for x in v:
         n = -1 if not np.isfinite(x) else int(round((x - lo) / k * 8099))
         out.append("  " if n < 0 else SIGNS[n // 90] + SIGNS[n % 90])
-    return [round(lo, 4), round(hi, 4), "".join(out)]
+    return [round(lo, 4), round(hi, 4), "".join(out), round(float(v[-1]), 6) if np.isfinite(v[-1]) else None]
 
 
 def past_year(s: pd.Series, day: pd.Timestamp) -> pd.Series:
@@ -296,7 +297,7 @@ def best_then_next(close: pd.DataFrame, names: dict, keys: list[str], against: s
         if len(a) < top:
             continue
         led = list(a.sort_values().index[-top:][::-1])
-        out.append({"led": y, "indices": len(a), "five": [names.get(k, k) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
+        out.append({"led": y, "indices": len(a), "five": [plain_name(names.get(k, k)) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
                     "next_year": number(r.loc[y + 1, led].mean() * 100), "market_next": number(r.at[y + 1, against] * 100)})
     return out
 
