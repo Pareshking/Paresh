@@ -215,7 +215,7 @@ main .lead-band .box:has(+.kick){margin-block:0 var(--s3)}      /* the warning a
 .out.end{margin-block-start:var(--s6)}
 /* a share's name, wherever it stands, leads to its own page: <a class="nl" href="stock.html?s=CODE">Name</a> (shareLink(code,name) in theme.js). 44 px high without making its row higher: it reaches into the cell's own padding.
    A second line stands inside it as <small>. Its underline is thin, so that a column of names stays quiet */
-.nl{display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;min-block-size:2.75rem;min-inline-size:2.75rem;margin-block:-.45rem;color:inherit;font-weight:var(--w-name);line-height:1.2;text-decoration:none;max-inline-size:100%;vertical-align:middle}
+.nl{display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;min-block-size:2.75rem;min-inline-size:2.75rem;margin-block:-.45rem;padding-block:.35rem; /* a name of two lines keeps off the rows' rules; one line is as high as before */color:inherit;font-weight:var(--w-name);line-height:1.2;text-decoration:none;max-inline-size:100%;vertical-align:middle}
 .nl>span,.nl>b,.nl:not(:has(>*)){text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink2);text-underline-offset:.22em}
 .nl:hover>span,.nl:hover>b,.nl:hover:not(:has(>*)){text-decoration-thickness:1.5px;text-decoration-color:currentColor}
 .nl small{font-size:var(--f-small);font-weight:var(--w-text);line-height:1.25;color:var(--ink2)}
@@ -486,7 +486,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .ftop{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5) var(--cgap)}
 .foot .h3{font-size:var(--f-lead)}
 .ages{inline-size:100%;border-collapse:collapse;font-size:var(--f-plain)}
-.ages th,.ages td{text-align:start;font-weight:var(--w-text);padding:.42rem 0 .3rem;border-block-end:1px solid var(--hair);vertical-align:top;line-height:1.3}
+.ages th,.ages td{text-wrap:pretty;text-align:start;font-weight:var(--w-text);padding:.42rem 0 .3rem;border-block-end:1px solid var(--hair);vertical-align:top;line-height:1.3}
 .ages th{color:var(--ink2);padding-inline-end:1rem;inline-size:46%}
 .kinds{display:grid;gap:.5rem}.kinds li{display:flex;gap:.7rem;line-height:1.35;color:var(--ink2)}.kinds .ln{margin-block-start:.4rem}.kinds b{color:var(--ink)}
 .kd{flex:none;inline-size:.85rem;block-size:.85rem;border-radius:50%;margin:.25rem .5rem 0;background:linear-gradient(90deg,var(--yours) 50%,var(--mkt) 50%)}

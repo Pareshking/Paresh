@@ -222,7 +222,7 @@ const doubts=()=>`
     </div>
     <div class="part" id="sell">
       <p class="q asked">How much money could the list carry?</p>
-      <h2 class="big2">${CRW?`About ₹${CRW} Cr could be sold in one day.${THIN&&CR[0]*2<mid(CL.map(r=>r[1])||[0])||THIN?' One thin share decides.':''}`:'What is traded in its shares could not be read just now.'}</h2>
+      <h2 class="big2">${HEAD(CRW?`About ₹${CRW} Cr could be sold in one day.${THIN&&CR[0]*2<mid(CL.map(r=>r[1])||[0])||THIN?' One thin share decides.':''}`:'What is traded in its shares could not be read just now.')}</h2>
       ${CRW?one(`That is with no more than a tenth of a usual day’s trading. ₹100 Cr would take ${D100} days.`):''}
       ${THIN?say(`The thin one is ${brief(THIN[0])}: ${(()=>{const v=[THIN[1],THIN[2]].filter(x=>x!=null).map(x=>x<10?x.toFixed(1).replace(/\.0$/,''):String(Math.round(x))),u=[...new Set(v)];return`about ₹${u.sort((a,b)=>a-b).join(' to ')} Cr a day`})()}.`):''}
       ${CL.length?certain('How sure?',wide('The tenth is a rule of thumb, and trading dries up in a bad week. ')+`At the ${num(CL.length)} lists since ${MN(CL[0][0])} ${YR4(CL[0][0])} the same sum gave between ₹${Math.min(...CL.map(r=>r[1]))} and ${Math.max(...CL.map(r=>r[1]))} Cr.`):''}
@@ -287,8 +287,8 @@ function strip(id,D,label){const few=false;
       const wear=(k,t)=>k===0&&B?`<g class="night">${t}</g>`:`<g>${t}</g>`;
       /* from each card its frame runs down to its own stretch of the strip */
       if(fun){const box=$('#'+id).getBoundingClientRect(),cs=['before','work','live'].map(c=>$('.card.'+c,$('#'+id).closest('.wrap')).getBoundingClientRect());
-        cs.forEach((r,k)=>{const e=1,f=w/box.width,a=(r.left-box.left)*f,b=(r.right-box.left)*f,[c,d]=pn[k],A=`M${a+e} -1C${a+e} ${fun*.6} ${c+e} ${fun*.4} ${c+e} ${top+1}`,B=`${d-e} ${top+1}C${d-e} ${fun*.4} ${b-e} ${fun*.6} ${b-e} -1`;
-          s+=k===0&&B?wear(0,`<path class="panel" d="M${a} -1C${a} ${fun*.6} ${c} ${fun*.4} ${c} ${top+1}L${d} ${top+1}C${d} ${fun*.4} ${b} ${fun*.6} ${b} -1Z"/>`):`<path class="rimline${k===2?'':' d'}" d="${A}M${B}"/>`})}
+        cs.forEach((r,k)=>{const e=1,f=w/box.width,a=(r.left-box.left)*f,b=(r.right-box.left)*f,[c,d]=pn[k],A=`M${a+e} -1C${a+e} ${fun*.6} ${c+e} ${fun*.4} ${c+e} ${top+1}`,Z=`${d-e} ${top+1}C${d-e} ${fun*.4} ${b-e} ${fun*.6} ${b-e} -1`;
+          s+=k===0&&B?wear(0,`<path class="panel" d="M${a} -1C${a} ${fun*.6} ${c} ${fun*.4} ${c} ${top+1}L${d} ${top+1}C${d} ${fun*.4} ${b} ${fun*.6} ${b} -1Z"/>`):`<path class="rimline${k===2?'':' d'}" d="${A}M${Z}"/>`})}
       pn.forEach(([a,b],k)=>{const i0=[0,50,59][k],i1=[50,59,59+nl][k],W=b-a;let t='';
         if(k===0&&B)t+=`<rect class="panel" x="${a.toFixed(1)}" y="${top}" width="${W.toFixed(1)}" height="${bot-top}"${fun?'':' rx="3"'}/>`;
         else t+=`<path class="rimline${k===2?'':' d'}" d="${fun?`M${a+1} ${top}V${bot-1}H${b-1}V${top}`:`M${a+1} ${top+1}V${bot-1}H${b-1}V${top+1}Z`}"/>`;
@@ -317,7 +317,7 @@ function who(){
     draw(w,g){const q=inks(),sm=w<560,rh=sm?18:20,head=34,pts=[];let s=q.defs;
       const col=(L,x0,W,y0,title,big)=>{const nw=sm?146:142,lab=38,lo=lo_(-1.25,R.map(r=>r[2])),hi=hi_(2.25,R.map(r=>r[2])),x=v=>x0+nw+lab*.72+(v-lo)/(hi-lo)*(W-nw-lab*1.62);
         s+=T(x0,y0+20,big,'v xl')+T(x0+big.length*12.6,y0+20,title,'n fig','start','style="font-size:var(--pic-name)"')+H(x0,x0+W,y0+head-5);
-        L.forEach((r,i)=>{const y=y0+head+i*rh,v=r[2],z=Math.abs(v)<.005;s+=T(x0,y+rh*.72,v<0&&!z&&x(v)-46-x0<nm(r[0]).length*(sm?6.7:7)?brief(r[0]):nm(r[0]),'nm')+(z?'':q.b(Math.min(x(0),x(v)),y+3,Math.abs(x(v)-x(0)),rh-6.5,'y','L'))+T(v<0?x(v)-5:x(v)+5,y+rh*.72,z?'0':sp(v,2),'num n',v<0?'end':'start');pts.push([x0+W/2,y+rh/2,x0,W])});
+        L.forEach((r,i)=>{const y=y0+head+i*rh,v=r[2],z=Math.abs(v)<.005;s+=T(x0,y+rh*.72,v<0&&!z&&x(v)-46-x0<nm(r[0]).length*(sm?6.7:7)?brief(r[0]):nm(r[0]),'nm')+(z?'':q.b(Math.min(x(0),x(v)),y+3,Math.abs(x(v)-x(0)),rh-6.5,'y','L'))+T(v<0&&!z?x(v)-5:x(v)+5,y+rh*.72,z?'0':sp(v,2),'num n',v<0&&!z?'end':'start');pts.push([x0+W/2,y+rh/2,x0,W])});
         s+=VL(x(0),y0+head-2,y0+head+L.length*rh,'stroke:var(--ink);stroke-width:1.25');return y0+head+L.length*rh};
       const HT=`points from the ${nh} it holds`,GT=`points from the ${R.length-nh} it has sold`;let h;if(sm){const y1=col(G[0],g,w-2*g,0,HT,sp(TOT[0]));h=col(G[1],g,w-2*g,y1+20,GT,sp(TOT[1]))}
       else{const c=(w-44)/2;h=Math.max(col(G[0],0,c,0,HT,sp(TOT[0])),col(G[1],c+44,c,0,GT,sp(TOT[1])))}
@@ -440,7 +440,7 @@ function mix(){
   fr('c-char',{n,near:true,read:'Read list by list',label:'Six sectors, list by list, in % of the money',tip:i=>({h:LM(i),r:[...A].map(r=>[r[0],r[i+1]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v],j)=>[j?null:YO,Math.round(v)+'%',k,i<NOUT?'hat':'ful'])}),
     how:'one column is one list, a full column 40% of the money. Hatched: worked out. Full: live. The other sectors are under Figures.',table:{head:['Sector',...LS.map(m=>m.slice(0,3)),ED],rows:A.map(r=>[r[0],...r.slice(1).map(v=>v?Math.round(v)+'%':'0')])},
     draw(w,g){const q=inks(),sm=w<560,nw=sm?g+122:160,gap=sm?8:10,rh=46,cw=(w-nw-g-gap)/n,X=i=>nw+cw*i+(NOUT&&i>=NOUT?gap:0),top=6;let s=q.defs;
-      const mxc=hi_(40,R.flatMap(r=>r.slice(1,n+1)));R.forEach((r,k)=>{const y0=top+(k+1)*rh;s+=H(g,w-g,y0,'base')+T(g,y0-7,r[0],'nm');for(let i=0;i<n;i++){const v=r[i+1],h=v/mxc*(rh-17);if(v)s+=q.b(X(i)+1.5,y0-h,cw-3,h,'y',i<NOUT?'A':'L')+((w<350?i===r.slice(1,n+1).indexOf(Math.max(...r.slice(1,n+1)))||i===n-1&&v>=20:v>=20||!sm)?T(X(i)+cw/2,y0-h-3,String(Math.round(v)),'num'+(v>=20?' n':''),'middle'):'')}});
+      const mxc=hi_(40,R.flatMap(r=>r.slice(1,n+1)));R.forEach((r,k)=>{const y0=top+(k+1)*rh;s+=H(g,w-g,y0,'base')+T(g,y0-7,r[0],'nm');for(let i=0;i<n;i++){const v=r[i+1],h=v/mxc*(rh-17);if(v)s+=q.b(X(i)+1.5,y0-h,cw-3,h,'y',i<NOUT?'A':'L')+((w<350?i===r.slice(1,n+1).indexOf(Math.max(...r.slice(1,n+1)))||i===n-1&&v>=20:v>=20||!sm)?T(X(i)+cw/2,y0-h-3,String(Math.round(v)),'num'+(v>=20?' n':''),'middle',cw<20?NARROW:''):'')}});
       const h=top+R.length*rh+22;LS.forEach((m,i)=>s+=T(X(i)+cw/2,h-5,sm||n>14?m[0]:m.slice(0,3),'ax','middle'));return{h,svg:s+CUR,top:0,bot:h,pts:LS.map((m,i)=>[X(i)+cw/2,h/2]),cur:i=>rim(X(i),top,cw,h-top-20)}}});
 }
 /* ================= 4. January to September, then live: two lines each, from zero, never one ================= */
@@ -486,8 +486,9 @@ function below(){
     tip:i=>{const d=D[i],v=lw(d);return{h:day(d[0],{wd:1})+(i<na?', worked out':', live'),r:[[YO,z(v),'the list',i<na?'dash':''],[MK,z(d[2]),'the market','thin'],[I2,z(d[3]),'Momentum 50','thin']]}},
     how:'0% is the highest close so far, counted from '+longDay(F.first)+' in the left piece, from '+longDay(LIVE0)+' in the right one. Dashed: worked out. Solid: live.',
     draw(w,g){const sm=w<620,h=sm?230:270,l=sm?0:48,G=sm?12:26,pd=8,U=(w-l-G-4*pd)/(n-2),x=i=>i<na?l+pd+U*i:l+3*pd+U*(na-1)+G+U*(i-na),t=28,b=26,y=v=>t+(h-t-b)*(-v)/hi_(15.5,D.map(r=>.6-lo_(r[1],r[2]))),xa=[l,x(na-1)+pd],xb=[x(na)-pd,w-1];let s='';
-      [0,-5,-10].forEach(v=>s+=H(xa[0],xa[1],y(v),v?'grid':'base')+H(xb[0],xb[1],y(v),v?'grid':'base')+(sm?(v?T(6,y(v)-4,sg(v,0),'ax num'):''):T(l-8,y(v)+5,v?sg(v,0):'0%','ax num','end')));
+      [0,-5,-10].forEach(v=>s+=H(xa[0],xa[1],y(v),v?'grid':'base')+H(xb[0],xb[1],y(v),v?'grid':'base')+(sm?'':T(l-8,y(v)+5,v?sg(v,0):'0%','ax num','end')));
       const P=(k,a,z)=>D.slice(a,z).map((r,i)=>[x(a+i),y(r[k])]),R_=' replay sm';s+=trace(P(2,0,na),'mkt')+trace(P(1,0,na),'yours'+R_)+trace(P(2,na,n),'mkt')+trace(P(1,na,n),'yours');
+      if(sm)[-5,-10].forEach(v=>s+=T(6,y(v)-4,sg(v,0),'ax num','start',`style="${HALO(4)}"`)); /* on a phone the steps stand in the picture: above the lines, with a rim of ground */
       s+=T(xa[0]+(sm?8:0),17,OUTS+', worked out','n')+T(xb[0]+2,17,'Live','n','start','style="font-weight:600"')+T(xa[0]+8,h-6,day(A[0][0]),'ax')+T(xa[1],h-6,day(A.at(-1)[0]),'ax','end')+T(xb[1]-(sm?6:0),h-6,ED,'ax','end');
       return{h,svg:s+CUR,pts:D.map((r,i)=>[x(i),h/2]),top:0,bot:h,cur:i=>VL(x(i),t,h-b)+tip(x(i),y(D[i][2]),MK)+tip(x(i),y(D[i][1]),YO)}}});
 }
