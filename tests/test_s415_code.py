@@ -1,12 +1,16 @@
 """S415, part 2: the code of the new pages read by someone who did not write it (2 January 2027)."""
 from __future__ import annotations
 
+import inspect
+import shutil
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
 
-from src.newlook.lib import book_figures, kept, record, studies, version
+from src.newlook import frame
+from src.newlook.lib import book_figures, index_past, kept, paid, pieces, record, studies, version
 from tests.test_s388_second_reader import PAGES, cut, said
 
 
@@ -154,3 +158,39 @@ def test_the_names_turn_in_the_morning_of_the_first_not_at_midnight(monkeypatch)
 
 def test_without_the_sector_indices_one_sentence_is_left_out():
     assert studies.led_again(pd.DataFrame({"nifty_500": [1., 2.]}, index=DAYS[:2])) is None
+
+
+def test_rows_that_cannot_be_written_travel_with_the_figures_and_leave_nothing_behind(tmp_path, monkeypatch):
+    """A full disk: four pages showed no row, each visit counted the page again, and each try left a folder that nobody swept."""
+    monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path / "memo"))
+    monkeypatch.setattr(kept.night, "take", lambda *a, **k: None)
+    monkeypatch.setattr(kept.night, "last", lambda *a, **k: None)
+    monkeypatch.setattr(kept.night, "files", lambda *a, **k: None)
+    monkeypatch.setattr(pieces, "_made", lambda: tmp_path / "made")
+    k, made = kept.Kept("try_rows", lambda: "A"), []
+    make = lambda: made.append(1) or {"as_of": "2027-01-01", "_each": pieces.each("try", {"TCS": [1]})}  # noqa: E731
+    assert pieces.figures(k, make)["_each"]["at"] and len(made) == 1
+    shutil.rmtree(tmp_path / "made")
+    monkeypatch.setattr(Path, "rename", lambda *a: (_ for _ in ()).throw(OSError("no space left")))
+    for _ in range(3):
+        assert pieces.figures(k, make)["_each"]["rows"] == {"TCS": [1]}
+    assert len(made) == 2 and list((tmp_path / "made").iterdir()) == []
+
+
+def test_an_empty_list_of_actions_does_not_reach_to_today(tmp_path, monkeypatch):
+    (tmp_path / "recent.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(version, "held", lambda name: tmp_path / "recent.json")
+    from src.loaders import nse_prices
+    monkeypatch.setattr(nse_prices, "load", lambda: {"actions": pd.DataFrame({"kind": ["dividend"], "symbol": ["ITC"], "ex_date": ["2026-11-30"], "purpose": ["Dividend - Rs 2 Per Share"]})})
+    assert paid.payments(pd.Timestamp("2027-01-01"), lambda s: s)[1] == pd.Timestamp("2026-11-30")
+
+
+def test_a_starting_month_is_told_as_usual_when_it_is_five_years_old():
+    """Twelve starts of four years came in on the first session of a year."""
+    days = pd.bdate_range("2012-01-02", "2027-01-01")
+    close = pd.Series(range(100, 100 + len(days)), index=days, dtype=float)
+    assert index_past.by_start(close)["usual"]["to"] == "2021-12-31"
+
+
+def test_a_first_part_is_not_kept_as_the_last_good_figures():
+    assert 'if busy != "part" and not page.asks' in inspect.getsource(frame.mount)

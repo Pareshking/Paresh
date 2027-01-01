@@ -234,7 +234,7 @@ def kept_for(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, year
                 seen.append(((r < 0).mean() * 100, r.median(), i))
         if seen:
             x = np.median(np.array(seen), axis=0)
-            out.append({"years": y, "below": number(x[0], 0), "middle": number(x[1], 0), "index": number(x[2], 0), "starts": len(seen)})
+            out.append({"years": y, "below": number(x[0], 0), "middle": number(x[1], 4), "index": number(x[2], 4), "starts": len(seen)})
     return out
 
 

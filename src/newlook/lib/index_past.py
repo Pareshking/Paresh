@@ -135,7 +135,7 @@ def by_start(close: pd.Series) -> dict:
         under = np.flatnonzero(v[i:] < v[i])
         months = months_between(s.index[i], s.index[i + under[-1]]) if len(under) else 0.0
         rows.append([iso(s.index[i]), to_show(min(0, (v[i:].min() / v[i] - 1) * 100), 1) + 0.0, months, to_show((v[-1] / v[i] - 1) * 100, 1), int(v[-1] < v[i])])
-    old = [r for r in rows if pd.Timestamp(r[0]) <= pd.Timestamp(s.index[-1].year - 5, 12, 31)]
+    old = [r for r in rows if pd.Timestamp(r[0]) <= s.index[-1] - pd.DateOffset(years=5)]
     return {"rows": rows[:-1], "usual": None if len(old) < 60 else {
         "worst": number(np.median([r[1] for r in old]), 0), "under_20_pct": number(np.mean([r[1] <= -20 for r in old]) * 100, 0),
         "months": number(np.median([r[2] for r in old]), 0), "starts": len(old), "to": old[-1][0]}}

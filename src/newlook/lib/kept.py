@@ -99,7 +99,7 @@ class Kept:
         """(the newest figures, whether they are of what the site holds now); None when there are none yet."""
         key, held = self._began(), self._last()
         if held is None or held[0] != key:          # with something to show R2 is asked after it stands (`newer`)
-            held = self._by_night(key, ask=held is None) or self._of_last_night(held) or held
+            held = self._by_night(key, ask=held is None, hold=held is None) or self._of_last_night(held) or held
         return None if held is None else (held[1]["data"], held[0] == key)
 
     def newer(self) -> str:
@@ -132,6 +132,12 @@ class Kept:
         if sure():
             self.made[self.name] = held
         return held
+
+    def instead(self, data: dict) -> dict:
+        """`data` in place of the newest figures, here in memory: the same figures in another form (lib/pieces.py)."""
+        if (held := self._last()) is not None:
+            self.made[self.name] = (held[0], {**held[1], "data": data})
+        return data
 
     def files_again(self) -> None:
         """The files the figures held here name, put in place again when they are the night's (lib/pieces.py)."""

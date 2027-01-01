@@ -128,7 +128,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         both = a.notna() & b.notna()
         if both.sum() < 100:
             continue
-        rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 0), int(both.sum())])
+        rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 4), int(both.sum())])
     twelve = core.four()
     base = None if since is None else max((d for d in twelve.index if d - pd.Timedelta(days=45) <= since), default=None)     # the quarter that ended with the record
     fifths = None
@@ -139,7 +139,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         ok = (a > 0) & b.notna()
         if ok.sum() >= 200:
             group = pd.qcut((b / a - 1)[ok], 5, labels=False)
-            fifths = {"rows": [number(v, 0) for v in moved[ok].groupby(group).median()], "of": int(ok.sum())}
+            fifths = {"rows": [number(v, 4) for v in moved[ok].groupby(group).median()], "of": int(ok.sum())}
     return {"rows": rows[-9:], "quarter": iso(end), "fifths": fifths, "core": twelve} if rows else None
 
 
