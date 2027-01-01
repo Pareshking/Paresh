@@ -67,3 +67,15 @@ def test_the_search_of_sectors_knows_former_names_as_the_screener_does(monkeypat
     find = hunters[1] + "const out=hunter([['ETERNAL','Eternal'],['SBIN','State Bank of India']],X)(typed).map(h=>[h.k,h.was?.o??null]);"
     assert said(find, [{"X": got, "typed": w} for w in ("zomato", "SBI", "eternal", "nothing")]) == [[["ETERNAL", "Zomato"]], [["SBIN", None]], [["ETERNAL", None]], []]
     assert "look1=hunter(" in script("sectors")
+
+
+# ── Indices ───────────────────────────────────────────────────────────────────
+
+def test_the_last_value_of_a_picture_is_the_one_of_the_table():
+    """Quality 30: \u22127.0 in the table and \u22126.9 beside the picture, the same index and day."""
+    from src.newlook.lib import index_counts as ic
+    kept = ic.line([0.0, 5.123, -11.4, -6.950123])
+    assert kept[3] == -6.950123 and ic.line([1.0, float("nan")])[3] is None and ic.line([float("nan")])[3] is None
+    for page in ("indices", "sectors"):
+        piece = "const AB=" + repr(ic.SIGNS) + ";" + cut(page, "const line=([lo,hi,s", "\n") + ";const out=line(kept).at(-1);"
+        assert said(piece, [{"kept": kept}, {"kept": [*kept[:3], None]}])[0] == -6.950123

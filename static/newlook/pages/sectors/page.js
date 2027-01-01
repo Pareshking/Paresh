@@ -14,7 +14,7 @@ const lev=v=>Math.abs(v)<.1?'level':p1(v,'%'),inr=(v,d=0)=>inIN(v,d);
 const X=(a,b,x0,x1)=>v=>x0+(v-a)/(b-a)*(x1-x0);
 /* a line kept as text by data.py: two letters a value, two spaces a gap */
 const AB=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!'"\\<&'.includes(c)).slice(0,90).join('');
-const line=([lo,hi,s])=>{const k=(hi-lo)||1,o=[];for(let i=0;i<s.length;i+=2)o.push(s[i]===' '?null:lo+(AB.indexOf(s[i])*90+AB.indexOf(s[i+1]))/8099*k);return o};
+const line=([lo,hi,s,last])=>{const k=(hi-lo)||1,o=[];for(let i=0;i<s.length;i+=2)o.push(s[i]===' '?null:lo+(AB.indexOf(s[i])*90+AB.indexOf(s[i+1]))/8099*k);if(last!=null)o[o.length-1]=last;return o};
 /* a line with gaps, as one path */
 const gapPath=(pts)=>{let d='',on=0;pts.forEach(p=>{if(p[1]==null||Number.isNaN(p[1])){on=0;return}d+=(on?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);on=1});return d};
 const stroke=(d,c,w=2,x='')=>`<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linejoin:round;stroke-linecap:round;${x}"/>`;

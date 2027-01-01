@@ -21,7 +21,7 @@ def _daily(values, start="2021-04-01"):
 
 
 def test_a_line_of_letters_reads_back_and_keeps_its_gaps():
-    lo, hi, s = ic.line([10, np.nan, 20, 15])
+    lo, hi, s, last = ic.line([10, np.nan, 20, 15])
     back = [None if s[i] == " " else lo + (SIGNS.index(s[i]) * 90 + SIGNS.index(s[i + 1])) / 8099 * (hi - lo) for i in range(0, len(s), 2)]
     assert back[1] is None and back[0] == 10 and back[2] == 20 and back[3] == pytest.approx(15, abs=.01)
 
