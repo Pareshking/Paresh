@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
+from src.engine import track_record
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
@@ -45,6 +46,21 @@ def past_checks(day: pd.Timestamp) -> dict | None:
     """How early plans held at past checks, what little room meant, a missed check, a late one: the Total Market list's rule on past prices."""
     held, way = past_prices.counted("checks", day), past_prices.counted("on_past_prices", day) or {}
     return held and {**{k: v for k, v in held.items() if k != "change"}, "usual": held["change"]["usual"], "usual_old": way.get("change_old")}
+
+
+def passed_over(p: Any, sector: Any, cfg: dict) -> dict | None:
+    """The places before the last of the five that wait whose shares pass both filters and still do not wait, because their sector is full:
+    {"p": places, "i": that sector, "n": its shares in the list after the trades, "of", "cap": % of the money}. None where no such place is, or more
+    than one sector is meant."""
+    from src.engine.backtester import sector_slots
+    wait, book = p.next_in_line[:5], [*p.holds, *p.buys]
+    last = max((int(p.qrank[s]) for s in wait if pd.notna(p.qrank.get(s))), default=0)
+    left = [(int(k), s) for s, k in p.qrank.items() if pd.notna(k) and k < last and s not in {*wait, *book, *p.sells}]
+    full = {sector(s) for _, s in left}
+    n = sum(sector(s) in full for s in book)
+    if len(full) != 1 or n < sector_slots(int(cfg["top_n"]), float(cfg["stock_cap"]), float(cfg["sector_cap"])):
+        return None
+    return {"p": sorted(k for k, _ in left), "i": full.pop(), "n": n, "of": len(book), "cap": round(float(cfg["sector_cap"]) * 100)}
 
 
 # ── a past evening ────────────────────────────────────────────────────────────
@@ -162,6 +178,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     gone = [{"s": s, "p": place(s), "why": why_leaves(a.loc[s] if s in a.index else pd.Series(dtype=object), p.off_list.get(s), p.rules), "i": sector(s), "d": iso(on.get(s))} for s in p.sells]
     come = [{"s": s, "p": place(s), "m": then(month, s), "b": pct(s, "% High"), "m3": pct(s, "3M Return", 100), "m6": pct(s, "6M Return", 100), "i": sector(s)} for s in p.buys]
     wait = [{"s": s, "p": place(s), "m": then(month, s), "b": pct(s, "% High")} for s in p.next_in_line[:5]]
+    over = passed_over(p, sector, track_record.live_config_at(p.check))
 
     # the orders, as today's page has them: at today's closes, in whole shares, for the list's own size
     price = today._price(y.ranking)
@@ -186,7 +203,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     own = [*p.holds, *p.buys] if state == "check" else list(y.book["Symbol"])
     return {"whole": bf.whole_shares(price.reindex(own)), "thin": bf.hardly_traded(bf.traded_a_day(own, y.deep, dashboard._volume(y, {k: z for k, z in read.items() if z is not None}))),
             "state": state, "check": iso(p.check), "fill": iso(p.fill), "sessions": int(p.sessions), "off": len(p.off_list), "unsure": bool(p.holiday_note), "bought": iso(fill),
-            "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
+            "stay": stay, "out": gone, "come": come, "wait": wait, "over": over, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
             "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,

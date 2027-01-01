@@ -326,7 +326,8 @@ def twins(lists: dict[str, systems.System]) -> dict | None:
     a, b = lists["total_market"], lists["nifty_1000"]
     start = max(bf.live_start(a)[0], bf.live_start(b)[0])
     x, z = (y.series.equity[start:].pct_change().dropna() for y in (a, b))
-    return {"shared": len(set(a.book["Symbol"]) & set(b.book["Symbol"])), "link": bf.number(x.corr(z), 2), "since": bf.iso(start)}
+    made = [bf.number((y.series.equity.iloc[-1] / y.series.equity[:start].iloc[-1] - 1) * 100) for y in (a, b)]
+    return {"shared": len(set(a.book["Symbol"]) & set(b.book["Symbol"])), "link": bf.number(x.corr(z), 2), "since": bf.iso(start), "made": made}
 
 
 def _growers(times: pd.DataFrame, growth: pd.DataFrame, range_: list[str]) -> dict | None:

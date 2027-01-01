@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 T = pd.Timestamp
@@ -23,3 +24,87 @@ def test_each_of_the_nine_falls_runs_from_the_indexs_own_high_to_its_own_low():
 def test_a_change_that_made_more_on_paper_is_not_denied():
     page = (ROOT / "static" / "newlook" / "pages" / "backtest" / "page.js").read_text(encoding="utf-8")
     assert "better by more than luck" in page and "'was'} better on paper" not in page        # 38 of the 165 made more a year on paper
+
+
+# ── one source of closes ──────────────────────────────────────────────────────
+
+def test_a_very_large_dividend_counts_the_same_on_every_page():
+    """The middle power company: -12.3% in a year on Market, -16.5% on Sectors. The long file takes PTC India's dividend out of its older closes, the
+    site's own, by which the places are counted, do not. A share that came from the other exchange still begins with its first day on the NSE."""
+    from src.newlook.lib import past_prices
+    days = pd.bdate_range("2024-01-01", "2026-12-31")
+    paid, came = days[-100], days[-60]
+    own = pd.DataFrame({"PAID": [200.0 if d < paid else 130.0 for d in days], "CAME": 10.0}, index=days)
+    long = pd.DataFrame({"PAID": [177.0 if d < paid else 130.0 for d in days], "CAME": [10.0 if d >= came else None for d in days]}, index=days)
+    got = past_prices.on_ours(past_prices.join(long, own), own)
+    assert got["PAID"].iloc[-200] == 200.0 and got["PAID"].iloc[0] == pytest.approx(200.0)
+    assert got["CAME"].first_valid_index() == came and past_prices.under_a_year(got, days[-1]) == 1
+    for page in ("market", "dashboard"):
+        assert "past_prices.on_ours(" in (ROOT / "src" / "newlook" / "figures" / f"{page}.py").read_text(encoding="utf-8")
+
+
+# ── Screener ──────────────────────────────────────────────────────────────────
+
+def test_the_screener_reads_the_kept_list_before_its_address():
+    """Smaller companies chosen on Actions, the menu opened the Screener with Total Market."""
+    page = (ROOT / "static" / "newlook" / "pages" / "screener" / "page.js").read_text(encoding="utf-8")
+    assert page.index("listFirst();") < page.index("new URLSearchParams(location.search)") and page.count("listFirst()") == 1
+
+
+# ── Portfolio ─────────────────────────────────────────────────────────────────
+
+def test_a_practice_portfolio_and_the_list_are_counted_over_the_same_days():
+    """Bought at the close of 1 December; this list's December runs from 30 November: "-0.5 points" where the two stood level."""
+    from src.newlook.figures import portfolio
+    days = pd.bdate_range("2026-10-01", "2027-02-26")
+    worth = pd.Series(100.0, index=days)
+    worth[T("2026-12-01"):] = 110.0
+    worth[T("2026-12-31"):] = 99.0
+    worth[T("2027-01-29"):] = 198.0
+    of = lambda first, n: portfolio.beside_practice(worth, pd.Period(first, "M"), n)  # noqa: E731
+    assert of("2026-12", 1) == pytest.approx(-10.0) and of("2026-12", 2) == pytest.approx(80.0)
+    assert of("2027-01", 1) == pytest.approx(100.0)          # from January 2027 a list is bought at the last close of the month before
+    assert of("2026-09", 1) is None
+
+
+def test_the_file_of_lists_gives_the_close_of_the_day_in_its_row():
+    src = (ROOT / "src" / "newlook" / "figures" / "portfolio.py").read_text(encoding="utf-8")
+    assert 'number(then(r), 2)' in src and '"HOLD" in str(r["Action"])' in src
+
+
+# ── Actions ───────────────────────────────────────────────────────────────────
+
+def test_a_sale_at_a_price_limit_counts_though_the_share_has_left_the_companies():
+    """Four of the smaller list's eight were left out: their shares were no longer among the closes of today's companies."""
+    from types import SimpleNamespace as NS
+    from unittest import mock
+
+    from src.newlook.lib import limit_trades, record
+    days = pd.bdate_range("2026-12-28", "2027-01-01")
+    y = NS(series=NS(equity=pd.Series(100.0, index=days)))
+    limits = NS(known=True, held=set(days), on=lambda s, d: ("L", False) if d == days[2] else None)
+    trades = [["GONE", "2026-12-28", "2026-12-30"]]
+    gone = pd.DataFrame({"GONE": [10.0, 9, 8, 7, 6]}, index=days)
+    with mock.patch.object(record, "frame", lambda _: gone), mock.patch.object(limit_trades, "periods", lambda _: [(days[0], pd.Series({"GONE": 1.0}))]):
+        got = limit_trades.count(y, trades, days[0], limits, pd.DataFrame({"HERE": 1.0}, index=days))
+    assert [r[:3] for r in got["at"]] == [["GONE", "2026-12-30", "sell"]] and got["at"][0][4:6] == [8.0, 7.0]
+
+
+def test_places_passed_over_for_their_sector_are_told():
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import actions
+    care = [f"H{i}" for i in range(8)]
+    rest = [f"R{i}" for i in range(12)]
+    names_ = [*care, *rest, "X1", "H8", "X2"]
+    p = NS(next_in_line=["X1", "X2"], holds=[*care, *rest], buys=[], sells=[], qrank=pd.Series(range(1, len(names_) + 1), index=names_))
+    sector = lambda s: "Healthcare" if s[0] == "H" else s  # noqa: E731
+    cfg = {"top_n": 20, "stock_cap": .05, "sector_cap": .4}
+    assert actions.passed_over(p, sector, cfg) == {"p": [22], "i": "Healthcare", "n": 8, "of": 20, "cap": 40}
+    p.holds = [*care[:7], *rest]
+    assert actions.passed_over(p, sector, cfg) is None
+
+
+def test_a_long_name_is_shortened_before_its_code_stands_for_it():
+    from src.newlook.lib import names
+    assert names.shorts({"APLLTD": "Alembic Pharmaceuticals", "ALEMBICLTD": "Alembic"})["APLLTD"] == "Alembic Pharma"

@@ -247,7 +247,7 @@ function results(v,k,L){
 /* what is particular to this list: a part of its own, only for the two lists that have one */
 function know(k,L){
   const n1=k==='nifty_1000'&&D.twins,F=L.fell,h=F&&L.by[F.s],sc=k==='smaller_companies'&&h&&h.c<=-15;$('#p-know').hidden=!n1&&!sc;
-  if(n1){const n=D.twins.shared,N=L.h.length;put('knowHead',n>=N/2?'It is nearly the Total Market list.':`It shares ${shares(n)} with the Total Market list.`);put('knowOne',`They share <b>${n} of ${N}</b> shares${D.twins.link>=.8?` and have moved together since ${MON[+D.twins.since.slice(5,7)-1]}. Following both does not spread the risk.`:'.'}`);
+  if(n1){const n=D.twins.shared,N=L.h.length;put('knowHead',n>=N/2?'It is nearly the Total Market list.':`It shares ${shares(n)} with the Total Market list.`);put('knowOne',`They share <b>${n} of ${N}</b> shares${D.twins.link>=.8?` and mostly rise and fall on the same days: following both does not spread the risk.`:'.'}${D.twins.made?.every(v=>v!=null)?` Since ${day(D.twins.since)} the Total Market list made ${sg(D.twins.made[0])}, this one ${sg(D.twins.made[1])}.`:''}`);
     $('#know').innerHTML=`<div class="twins" role="img" aria-label="${n} of ${N} shares are in both lists">${'<i></i>'.repeat(n)}${'<i class="no"></i>'.repeat(N-n)}</div>${capt('filled: in both lists. Open: only in this one.')}`}
   if(sc){/* the falling closes in a row at the end, when they are most of it; else the move since it was bought or the month's start */
     let i=F.days.length-1;while(i>0&&F.days[i][2]<0)i--;const run=F.days.length-1-i,dn=run>1?100*(F.days.at(-1)[1]/F.days[i][1]-1):0;
@@ -401,7 +401,9 @@ function rows(k,L,travel){
     cell('c-move num',`<span class="mv" aria-hidden="true"><i class="${h.c<0?'dn':''}" style="left:${(h.c<0?z-wd:z).toFixed(1)}%;width:${wd.toFixed(1)}%"></i><u style="left:${z.toFixed(1)}%"></u></span><b>${f1('move_'+h.s,sg(h.c))}</b><small${h.nw?' class="nw"':''}> ${h.nw?bought:'this month'}</small>`);
     cell('c-w r num',`<small>${h.i} \u00B7 weight\u00a0</small>${un(h.w)}`);
     cell('c-t r num',flag?`<b class="thin">${cr(h.tl)}</b><small class="on"><span class="tr"> traded</span> on ${day(D.as_of)}</small>`:h.t==null?NA:`${h.t<30?`<b class="thin">${cr(h.t)}</b>`:cr(h.t)}<small> traded a day</small>`);
-    if(off)cell('c-note',h.off+'.');
+    /* the nearest rule is the one with least of its own room; the fall to the price line is told too where one bad day reaches it */
+    const fall=h.hi==null?null:(1-(1-Q.price/100)/(1+h.hi/100))*100,also=!out&&!off&&h.rule!=='price'&&fall>0&&fall<3;
+    if(off)cell('c-note',h.off+'.');else if(also)cell('c-note',`A fall of ${un(fall)} also brings it past the ${Q.price}%\u00a0line.`);
     host.append(r);
     if(was?.has(h.s)){const d=was.get(h.s)-r.offsetTop;if(d)r._d=d}
   });

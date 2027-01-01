@@ -43,6 +43,7 @@ SHORT = {
     "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
     "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
     "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)", "FACT": "FACT", "FIBE": "Fibe",
+    "MAHABANK": "Bank of Mah.", "IRCTC": "IRCTC", "GICRE": "GIC Re", "ABCAPITAL": "Birla Capital", "FINPIPE": "Finolex Inds", "SWSOLAR": "Sterling Wilson",
     "SUNPHARMA": "Sun Pharma", "GRINFRA": "GR Infra", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
 }
 # NSE's 22 sectors in the short names every page uses.
@@ -63,6 +64,8 @@ COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "
 # have the room of a picture, else they stand alone.
 PLAIN = frozenset(["action", "advanced", "agro", "alpine", "amines", "assam", "associated", "atlanta", "atlas", "automobile", "banaras", "bengal", "best", "brand", "bright", "california", "cambridge", "captain", "career", "chennai", "choice", "city", "coal", "coastal", "cochin", "coffee", "comfort", "commercial", "competent", "computer", "container", "control", "coral", "cords", "crystal", "data", "delphi", "diamines", "diffusion", "diligent", "dish", "dredging", "dynamic", "east", "eastern", "easy", "empire", "energy", "engineers", "entertainment", "essen", "excel", "foods", "frontier", "galaxy", "garden", "generic", "glass", "globus", "golden", "grand", "gulf", "happiest", "happy", "heads", "health", "healthcare", "hemisphere", "heritage", "highway", "hind", "hisar", "home", "horizon", "hybrid", "impex", "info", "insecticides", "insolation", "intense", "investment", "kanpur", "karur", "knowledge", "laser", "latent", "lemon", "liberty", "lords", "loyal", "madras", "magadh", "maharashtra", "majestic", "makers", "mangalore", "mask", "master", "media", "metro", "milestone", "milky", "modern", "music", "mysore", "natural", "network", "next", "noida", "north", "northern", "odyssey", "onward", "optimus", "oracle", "orbit", "orchid", "orissa", "pace", "pacific", "page", "panama", "paramount", "park", "peninsula", "permanent", "platinum", "plaza", "popular", "prince", "prism", "prudential", "purple", "quadrant", "quality", "quick", "radiant", "rail", "regency", "renaissance", "responsive", "restaurant", "robust", "royal", "saint", "saurashtra", "scan", "shoppers", "signet", "silver", "solar", "southern", "summit", "superior", "swiss", "synergy", "tamil", "tamilnad", "tasty", "team", "techno", "tiger", "time", "tokyo", "transformers", "transport", "travel", "tree", "tube", "universal", "updater", "urban", "valor", "vibrant", "vintage", "vinyl", "virtual", "waterways", "western", "wonder", "worth"])
 LONGEST = 16
+# A last word that is often shortened, before the exchange's code stands for the name: nobody finds "Aplltd" among twenty names (Alembic Pharmaceuticals)
+BRIEF = (("Pharmaceuticals", "Pharma"), ("Infrastructure", "Infra"), ("Enterprises", "Ent."), ("Constructions", "Constr."), ("Foodworks", "Food"), ("Developments", "Dev."))
 # "M. K.", "P N", "J.K.", "M & B", "Mrs.": letters before a name are no name ("ITC", "BLS" in capitals are one)
 # "21st" alone names nothing
 COUNTED = re.compile(r"\d+(?:st|nd|rd|th)", re.IGNORECASE)
@@ -128,6 +131,8 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
             k = next((k for k in range(2, len(w) + 1) if w[k - 1].lower() not in SMALL and not INITIAL.fullmatch(w[k - 1])), 1)
             n = k if len(" ".join(w[:k])) <= LONGEST else 1
         out[s] = " ".join(w[:n]).rstrip(",")
+        for long, brief in BRIEF if len(out[s]) > LONGEST else ():
+            out[s] = out[s].replace(long, brief)
         if len(out[s]) > LONGEST:      # still too long for a picture: the exchange's code, which is one word and unique
             out[s] = s.capitalize() if len(s) > 4 else s
     return out
