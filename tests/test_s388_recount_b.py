@@ -78,7 +78,7 @@ def test_the_parts_of_the_market_are_the_index_companys_own_where_its_sheet_has_
     # the page names the day the weights are of; the pages that show a part are made again when a sheet comes
     line = cut("market", "put('weights'", "\n")
     w = {"Nifty 50": 54, "250 micro": 4, "on": "2026-12-31"}
-    out = said("let out;const put=(k,v)=>{out=v},R$='₹';" + line, [dict(D={"weights": w | x}, END=e, day0=d) for x, e, d in
+    out = said("let out;const ixLate=false,put=(k,v)=>{out=v},R$='₹';" + line, [dict(D={"weights": w | x}, END=e, day0=d) for x, e, d in
                (({}, "2026-12-31", "31 December"), ({}, "2027-01-26", "26 January"), ({"on": None}, "2027-01-26", "26 January"))])
     said_ = "Of ₹100 in the 750, as the index weighs them, ₹54 is the Nifty 50, ₹4 the 250 micro companies "
     assert [v.replace("\u00a0", " ") for v in out] == [said_ + "(31 December).", said_ + "(weights of 31 December, carried on with the indices to 26 January).", said_ + "(26 January)."]
@@ -98,7 +98,7 @@ def test_a_share_cut_to_two_decimals_is_not_rounded_a_second_time():
     assert got["above_200"][-30:].tolist() == pytest.approx([345 / 742 * 100] * 30) and (got["above_50"] == 50).all() and (got["other"] == 1).all()
 
     line = cut("market", "put('changedLine'", "\n")
-    page = lambda f: said("let out;const w0=v=>nf(Math.abs(v)),put=(k,v)=>{out=v};" + line, [dict(a200=mf.usual(f["above_200"]), cLate=False, day0="", B={}, then={  # noqa: E731
+    page = lambda f: said("let out;const w0=v=>nf(Math.abs(v)),is1=()=>'are',put=(k,v)=>{out=v};" + line, [dict(a200=mf.usual(f["above_200"]), cLate=False, day0="", B={}, then={  # noqa: E731
         "month": market.at(f["above_200"], d[-1]), "year": market.at(f["above_200"], d[-1])})], "const nf=v=>String(Math.round(v));")[0]
     assert page(file) == "Of 100 shares 47 are above their 200-day average; a month ago it was 47, a year ago 47."
     assert page(got) == "Of 100 shares 46 are above their 200-day average; a month ago it was 46, a year ago 46."

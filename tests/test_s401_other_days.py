@@ -237,3 +237,30 @@ def test_no_page_shows_the_name_of_a_figure_in_place_of_the_figure():
     files = [*sorted(PAGES.glob("*/page.js")), PAGES.parent / "theme.js"]
     assert len(files) > 10
     assert {f.parent.name: _unfilled(f.read_text(encoding="utf-8")) for f in files if _unfilled(f.read_text(encoding="utf-8"))} == {}
+
+
+def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_its_own():
+    """Monday 4 January 2027 with the index files of Friday. Portfolio wrote "–" for the market in every table, and under its pictures "Mon 4 Jan 2027, live +6.6% Nifty Total Market"."""
+    live = [["2027-01-01", 102, 106.6, 103], ["2027-01-04", 101.9, None, 102]]
+    first = "const NA='–',V=v=>v.toFixed(1);" + cut("portfolio", "const g0=(L,k)", ",A=g0(") + ";const D=g0(live,'L'),out=[D[1][2],W(D[1],2),W(D[1],1),W(D[0],2)];"
+    assert [round(v, 1) if isinstance(v, float) else v for v in said(first, [dict(live=live)])[0]] == [6.6, "–", "1.9", "6.6"]
+    second = "const NA='–',z=v=>v.toFixed(1);" + cut("portfolio", "const fillup=L=>", ",A=fillup(") + ";const D=fillup(deep),out=[z0(D[1],2),z0(D[1],3),z0(D[0],2)];"
+    assert said(second, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [["–", "-6.5", "-2.9"]]
+    code = (PAGES / "portfolio" / "page.js").read_text(encoding="utf-8")
+    assert "W(D[n-1],2),IX" in code and "W(d,2),IX" in code and "z0(d,2),'the market'" in code
+    assert "carried on with the indices to `:''}${ixLate?longDay(ixTo):day0}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
+
+
+def test_after_a_crash_the_pages_still_measure_well():
+    """26 February 2027, a made-up fall of 37% with three shares left. Portfolio: "Divi's is nearest: a fall of 18.0%"; Actions: ITC, 6.9%, to its averages.
+    Dashboard: "on about 1 day in 1", and a picture with 38 lines one on the other."""
+    near = "const PAST=[]," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
+    held = [dict(s="DIVISLAB", hi=-2.4, rule="high", room=18.0), dict(s="ITC", hi=-.2, rule="average", room=6.9)]
+    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below both its averages"], ["DIVISLAB", "18.0", "to the 20% line"]]
+    often = "const " + cut("dashboard", "often=k=>", ",wide=") + ";const out=[1,2].map(often);"
+    assert said(often, [{}]) == [["most days", "about 1 day in 2"]]
+    steps = cut("dashboard", "const by=[1,2,5", "const L=") + "got.push(q)}const out=got;"
+    many, usual = said(steps, [dict(lo=-37.1, hi=.4, got=[]), dict(lo=-2.2, hi=3.1, got=[])])
+    assert many == [-35, -30, -25, -20, -15, -10, -5, 0] and usual == [-2, -1, 0, 1, 2, 3]
+    one = "const nf=v=>String(Math.round(v)),t=0," + cut("market", "w0=v=>", "went=")[:-1] + ";const out=[0,1,1.4,2,38].map(v=>`${w0(v)} ${is1(v)}`);"
+    assert said(one, [{}]) == [["0 are", "1 is", "1 is", "2 are", "38 are"]]
