@@ -1311,13 +1311,16 @@ def history_spec(trades: pd.DataFrame, tb: pd.DataFrame | None, rebal: list) -> 
              # None, not int(NaN), which stopped the Trade history and the Systems section (S310 F16).
              None if pd.isna(r["Exit rank"]) else int(r["Exit rank"]), num(r["Return %"]),
              None if pd.isna(r["Days held"]) else int(r["Days held"]),
-             re.sub(r" \(< \d+ EMA\)", "", str(r["Exit rule"])), r["Status"]] for _, r in trades.iterrows()]
+             re.sub(r" \(< \d+ EMA\)", "", str(r["Exit rule"])), r["Status"]] for r in trades.to_dict("records")]
     lines = []
     if isinstance(tb, pd.DataFrame) and len(tb):
-        for _, r in tb.iloc[::-1].iterrows():
-            a = str(r["Action"])
-            start = pd.to_datetime(str(r["Period"]).split("→")[0].strip(), errors="coerce")
-            lines.append([f"{start:%b %Y}" if pd.notna(start) else "", "BUY" if "BUY" in a else "SELL" if "SELL" in a else "HOLD",
+        months: dict[str, str] = {}       # a run's period is on every line of it: its month is read once (S343)
+        for r in tb.iloc[::-1].to_dict("records"):
+            a, period = str(r["Action"]), str(r["Period"])
+            if period not in months:
+                start = pd.to_datetime(period.split("→")[0].strip(), errors="coerce")
+                months[period] = f"{start:%b %Y}" if pd.notna(start) else ""
+            lines.append([months[period], "BUY" if "BUY" in a else "SELL" if "SELL" in a else "HOLD",
                           str(r["Symbol"]), num(r.get("Price")), num(r.get("Weight %")), str(r.get("Reason / Signal", ""))])
     return {"trades": rows, "lines": lines, "rebal": [[f"{d:%b}", b, sl, k, f"{d:%-d %b %Y}"] for d, b, sl, k in rebal],
             "views": [["trades", "Trades", "Trades, entry to exit: all, winners, losers or open"],

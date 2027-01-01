@@ -1,0 +1,91 @@
+name: The days at a price limit, alone (Backtest's own test)
+
+# The file a reader's own test on the new Backtest page reads beside the closes (S395, src/loaders/own_test_tables.py), made by hand and by
+# itself. Every build of the long price file makes it as its last step (nse_long_prices.yml); this run is for the day the page goes live, before
+# the first such build, and for a file that was lost. It builds the long file as the night does, from the release's packs and the sessions R2 has
+# since, keeps it here, and publishes the one table of 0.5 MB and nothing else, only with publish=yes. Without that it is a trial: all is made
+# and checked, nothing is written. It stops when its closes are not the ones the site reads.
+# About seven minutes, 10 GB.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Put the table on the release and R2 (yes/no; no: a trial that writes nothing)"
+        default: "no"
+
+permissions:
+  contents: write
+
+# The long file's own group: the two packs and the closes do not change under this run.
+concurrency:
+  group: nse-long-prices
+  cancel-in-progress: false
+
+env:
+  APP_PACK_OFF: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONPATH: .
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PUBLISH: ${{ inputs.publish == 'yes' && 'yes' || 'no' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: The packs, BSE's table, the years before 2010 and the closes the site reads
+        run: |
+          set -euo pipefail
+          get() { gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir "$@"; }
+          get pack --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet
+          get bse --pattern bse_daily.parquet
+          get early --pattern nse_early_close.parquet --pattern nse_early_full.parquet --pattern nse_early_raw.parquet
+          get site --pattern nse_long_close.parquet
+          # Only a release that answers without the file is "nothing published yet".
+          mkdir -p published_own_test
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx own_test_tables.parquet; then
+            get published_own_test --pattern own_test_tables.parquet
+          fi
+          ls -lh pack bse early site published_own_test
+      - name: Build the long file, for this run only
+        run: |
+          python scripts/build_nse_long_prices.py --since 2008-01-01 --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet
+          ls -lh data_cache/nse_long
+      - name: The days at a price limit
+        run: |
+          set -euo pipefail
+          python scripts/build_own_test_tables.py --early-close early/nse_early_close.parquet \
+            --early-full early/nse_early_full.parquet --early-raw early/nse_early_raw.parquet \
+            --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_own_test \
+            --site site/nse_long_close.parquet | tee table.txt
+          sha256sum data_cache/nse_long/own_test_tables.parquet | tee -a table.txt
+          { echo "## The days at a price limit (publish: $PUBLISH)"; echo '```'; tail -n 2 table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the table, only when asked
+        if: env.PUBLISH == 'yes'
+        env:
+          PIPELINE: r2-own-test-tables-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh release upload data-latest data_cache/nse_long/own_test_tables.parquet --repo "$GITHUB_REPOSITORY" --clobber
+          python scripts/r2_publish.py \
+            --path data_cache/nse_long/own_test_tables.parquet \
+            --dataset prices/own_test_tables \
+            --source nse_long_build \
+            --key-root archive/prices/own_test_tables \
+            --pipeline-version "$PIPELINE" \
+            --release-tag data-latest \
+            --release-asset own_test_tables.parquet \
+            --skip-if-published

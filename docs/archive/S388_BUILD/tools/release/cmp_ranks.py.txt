@@ -1,0 +1,18 @@
+"""cmp_ranks.py A B: every name, every column of the four ranking tables"""
+import sys, pandas as pd, numpy as np, pyarrow.parquet as pq, json
+a,b=sys.argv[1:3]; bad=0
+for n in ('rankings','rankings_1000','rankings_nano','rankings_combined'):
+    x,y=(pd.read_parquet(f'{d}/{n}.parquet') for d in (a,b))
+    key='Symbol'; 
+    if key not in x.columns: x,y=x.reset_index(),y.reset_index()
+    same_order=x[key].tolist()==y[key].tolist(); names=set(x[key])==set(y[key])
+    X,Y=x.set_index(key),y.set_index(key); cols=[c for c in X.columns if c in Y.columns]; idx=X.index.intersection(Y.index); diff={}
+    for c in cols:
+        p,q=X.loc[idx,c],Y.loc[idx,c]
+        d=~((p==q)|(p.isna()&q.isna()))
+        if d.any():
+            num=pd.api.types.is_numeric_dtype(p); diff[c]=(int(d.sum()), float((pd.to_numeric(p,errors='coerce')-pd.to_numeric(q,errors='coerce')).abs().max()) if num else list(idx[d][:5]))
+    only=(set(X.columns)^set(Y.columns)); 
+    print(f"{n}: {len(x)} and {len(y)} names, same names {names}, same order {same_order}, columns {len(cols)}, only in one {sorted(only)}, columns that differ: {diff or 'none'}")
+    bad|=not(names and same_order and not diff and not only)
+print('EQUAL' if not bad else 'NOT EQUAL')

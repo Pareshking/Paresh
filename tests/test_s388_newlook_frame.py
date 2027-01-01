@@ -243,7 +243,7 @@ def test_every_page_folder_is_whole():
 @pytest.mark.parametrize("path, query, page", [
     ("", {}, "dashboard"), ("market", {}, "market"), ("breadth", {}, "market"), ("track-record", {}, "portfolio"),
     ("screener", {"stock": "ITC"}, "stock"), ("stock", {"stock": "ITC"}, "stock"), ("", {"stock": "ITC"}, "stock"),
-    ("configuration", {}, "configuration")])
+    ("configuration", {}, "screener"), ("no-such-page", {}, "no-such-page")])
 def test_which_page_an_address_means(path, query, page):
     from src.newlook import pages
 
@@ -259,6 +259,19 @@ def test_every_moved_address_of_app_py_has_its_new_page():
     for path in said["_MOVED"]:
         if path != "stock":
             assert pages.named(path, {}) == said["_MOVED_TO"].get(path, "Actions").lower(), path
+
+
+def test_configuration_has_left_the_menu_and_its_old_address_opens_the_fold_on_the_screener(frame):
+    """S366, the user's decision of 30 December: a fold on the Screener takes its question, and the old address leads there."""
+    from src.newlook import pages
+
+    assert pages.named("configuration", {}) == "screener" and pages.named("configuration", {"stock": "ITC"}) == "stock"
+    frame.begin()
+    sent = frame.sent[0][1]
+    assert sent["part"] == {"configuration": "f-order"} and "configuration" not in [m[0] for m in sent["menu"]] and sent["moved"]["configuration"] == "screener"
+    text = {p: "".join((STATIC / "pages" / p / f"page.{k}").read_text(encoding="utf-8") for k in ("html", "js")) for p in ("screener", "backtest")}
+    assert '<details class="qa fold" id="f-order">' in text["screener"]
+    assert 'href="backtest#rule"' in text["screener"] and 'id="rule"' in text["backtest"]       # where its rules and limits went
 
 
 def test_a_page_not_built_and_one_asked_for_in_todays_form_stay_todays(frame, monkeypatch):

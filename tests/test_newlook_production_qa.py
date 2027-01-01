@@ -34,6 +34,6 @@ def test_the_date_of_the_prices_is_read_off_the_header():
 
 def test_the_deep_links_asked_for_name_parts_the_pages_have():
     for page, part in qa.DEEP_LINKS:
-        folder = qa.ROOT / "static" / "newlook" / "pages" / page
+        folder = qa.ROOT / "static" / "newlook" / "pages" / {"configuration": "screener"}.get(page, page)
         text = (folder / "page.html").read_text(encoding="utf-8") + (folder / "page.js").read_text(encoding="utf-8")
         assert f'id="{part}"' in text or f"ask('{part}'" in text or f"fig('{part}'" in text, f"{page}#{part}"
