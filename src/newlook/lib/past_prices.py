@@ -21,6 +21,7 @@ FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
 WEEKLY = FILE.with_name("rule_on_past_prices.json")
 TESTED = FILE.with_name("backtest_page.json")       # the new Backtest page's own figures; there once that page is
 OLD = 45                # days the weekly file may end before the site's last evening
+A_FIFTH = 20            # % of the money in cash from which a month end is told
 RESULTS_DAY = FILE.with_name("results_day_study.json")
 # Three studies are counted on the server since 2010 or 2012 instead of 1998 (studies.py: bad_months, best_two, led_again).
 
@@ -60,6 +61,25 @@ def tested_since_1999(path: Path = TESTED) -> dict | None:
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the fall since 1999 could not be read (%s); the Sunday job's stands.", path.name, type(exc).__name__)
         return None
+
+
+def in_cash(path: Path = TESTED) -> list[list]:
+    """[[month, % of the money in cash at its end]]: each time a fifth or more of the rule's money lay idle since July 1999, its fullest month.
+    Counted from the Backtest page's own month ends (Nifty 500), with that page's line of a fifth (S378). [] without its file."""
+    try:
+        spells, before = [], False
+        for day, idle, _ in _held(path)["lists"]:
+            if now := round(idle, 1) >= A_FIFTH:
+                if not before:
+                    spells.append([])
+                spells[-1].append((idle, day[:7]))
+            before = now
+        return [[month, to_show(idle)] for idle, month in map(max, spells)]
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("%s: the money in cash could not be read (%s); the Guide says how few shares passed.", path.name, type(exc).__name__)
+        return []
 
 
 def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:

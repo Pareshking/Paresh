@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -185,6 +186,22 @@ def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog
     for page in ("guide", "dashboard"):
         assert "at_once" in (PAGES / page / "page.js").read_text(encoding="utf-8")
         assert "backtest_page.json" in {"guide": guide, "dashboard": dashboard}[page].FILES
+
+
+def test_the_money_in_cash_is_counted_from_the_backtest_pages_month_ends(held, caplog):
+    """S378, approved 30 December 2026: "89% in October 2008" and 47% in March 2020, each time's fullest month, by that page's own line of a fifth."""
+    file = held / "backtest_page.json"
+    assert past_prices.in_cash(file) == [] and not caplog.text
+    ends = [("2005-02-28", 11.42), ("2008-08-29", 10.914), ("2008-09-30", 25.0), ("2008-10-31", 89.2434), ("2008-11-28", 70.1779), ("2009-05-29", 15.3299),
+            ("2020-03-31", 47.1742), ("2020-04-30", .2)]
+    file.write_text(json.dumps({"lists": [[d, c, []] for d, c in ends]}))
+    assert past_prices.in_cash(file) == [["2008-10", 89.24], ["2020-03", 47.17]]
+    file.write_text(json.dumps({"lists": [["2009-05-29", 19.94, []], ["2009-06-30", 19.96, []]]}))
+    assert past_prices.in_cash(file) == [["2009-06", 19.96]]
+    file.write_text("{}")
+    assert past_prices.in_cash(file) == [] and "money in cash" in caplog.text
+    words = (PAGES / "guide" / "page.js").read_text(encoding="utf-8")
+    assert "D.idle" in words and "of the money lay in cash" in words and not re.search(r"\b(89|47)%", words)
 
 
 def test_actions_and_portfolio_take_their_parts(held):
