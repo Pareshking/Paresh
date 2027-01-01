@@ -45,7 +45,7 @@ const sn=(v,p=1)=>v==null?NA:(v>0?'+':'')+nf(v,p);
 /* rupees: lakh crore from one lakh crore up */
 const rs=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)>=99999?(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr':Math.round(Math.abs(v)).toLocaleString('en-IN')+'\u00a0Cr');
 const lk=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr';
-const nm='style="font-size:var(--pic-name);font-weight:600;fill:var(--ink)"',col=c=>`style="font-size:var(--pic-name);font-weight:600;fill:${TC[c]}"`,big=c=>`style="fill:${TC[c]}"`;
+const nm='style="font-size:var(--pic-name);font-weight:600;fill:var(--ink)"',col=c=>`style="font-size:var(--pic-name);font-weight:600;fill:${TC[c]};${HL}"`,big=c=>`style="fill:${TC[c]};${HL}"`; /* words beside a line keep a rim of the ground: a scale line never runs through them */
 const apart=(a,d)=>{a.sort((p,q)=>p.y-q.y);for(let k=0;k<40;k++)for(let i=1;i<a.length;i++){const o=d-(a[i].y-a[i-1].y);if(o>0){a[i-1].y-=o/2;a[i].y+=o/2}}return a};
 /* the pieces of a dated line, broken where there is no figure */
 const pieces=(R,k,x,y)=>{const out=[];let c=[];R.forEach((r,i)=>{if(r[k]==null){if(c.length>1)out.push(c);c=[]}else c.push([x(i),y(r[k])])});if(c.length>1)out.push(c);return out};
@@ -64,7 +64,7 @@ function lines(id,o){
       s+=dates(t0,t1,x,h,w);if(o.fill)pieces(R,o.fill.k,xi,y).forEach(p=>s+=area(p,y(o.fill.to),o.fill.c,o.fill.p));
       o.s.forEach(q=>{const p=pieces(R,q.k,xi,y);p.forEach(a=>s+=draw(a,q.c,q.w));if(p.length)s+=tip(...p.at(-1).at(-1),C[q.c])});
       if(r>30){const two=o.s.some(q=>q.e),E=apart(o.s.filter(q=>q.n).map(q=>({q,y:pieces(R,q.k,xi,y).at(-1).at(-1)[1]})),two?38:19);
-        const top=Math.min(...E.map(e=>e.y-(two?10:0))),low=Math.max(...E.map(e=>e.y+(two?18:4)));const mv=top<10?10-top:low>h-30?h-30-low:0,on=z=>sm?z.replace('style="',`style="${HL};`):z;
+        const top=Math.min(...E.map(e=>e.y-(two?10:0))),low=Math.max(...E.map(e=>e.y+(two?18:4)));const mv=top<16?16-top:low>h-30?h-30-low:0,on=z=>sm?z.replace('style="',`style="${HL};`):z;
         E.forEach(({q,y:Y})=>{Y+=mv;s+=q.e?T(w-r+9,Y-2,q.e,'v num','start',on(big(q.c)))+T(w-r+9,Y+15,sm?(q.ns||q.n):q.n,'n','start',on(col(q.c))):T(w-r+9,Y+5,sm?(q.ns||q.n):q.n,'n','start',on(col(q.c)))})}
       s+=o.front?o.front(x,y,{w,h,t,b,l,r,sm,g}):'';
       return{h,svg:s+'<g class="cur"></g>',top:0,bot:h,pts:R.map((q,i)=>[xi(i),h/2]),cur:i=>VL(xi(i),t,h-b)+o.s.map(q=>R[i][q.k]==null?'':tip(xi(i),y(R[i][q.k]),C[q.c])).join('')}}});
@@ -206,9 +206,9 @@ function money(){
     draw(w,g){const sm=w<560,k=sm?62:74,l=g+(sm?0:44),r=g+(sm?26:8),cw=(w-l-r)/n,bw=Math.min(20,cw*.7),x=i=>l+cw*(i+.5),F=R.map(q=>(q[3]||0)/1e5),I=R.map(q=>(q[4]||0)/1e5),/* room above and below each line: more when a month needs it */u1=Math.max(1.75,Math.max(...F)+.13),d1=Math.max(1.2,.08-Math.min(...F)),u2=Math.max(1.4,Math.max(...I)+.1),d2=Math.max(.65,.08-Math.min(...I)),y1=24+u1*k,y2=y1+d1*k+30+u2*k,h=y2+d2*k+26;let s='';
       [[y1,3,'Foreign investors',[1,-1]],[y2,4,'Indian institutions',[1]]].forEach(([y0,c,nmm,tk])=>{tk.forEach(v=>s+=H(sm?0:l,sm?w:w-r,y0-v*k)+(sm?ax(w-g,y0-v*k-4,(v>0?'+':'\u2212')+'1','end'):ax(l-8,y0-v*k+5,(v>0?'+':'\u2212')+'1','end')));s+=H(sm?0:l,sm?w:w-r,y0,'base');
         R.forEach((q,i)=>{if(q[c]==null)return;const v=q[c]/1e5;s+=`<rect class="mark" x="${(x(i)-bw/2).toFixed(1)}" y="${Math.min(y0,y0-v*k).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5,Math.abs(v*k)).toFixed(1)}" rx="2" style="fill:var(--ink)"/>`});
-        s+=T(l,y0-(c===3?u1:u2)*k+4,nmm,'v')});
+        s+=T(l,y0-(c===3?u1:u2)*k+4,nmm,'v','start',`style="${HL}"`)});
       /* the last whole month carries its two figures, each at the end of its own bar */s+=T(x(j)-bw/2-6,y1-F[j]*k+(F[j]<0?4:14),sn(F[j],2)+' in '+MON[+R[j][0].slice(5,7)-1],'v num','end')+T(x(j)-bw/2-6,y2-I[j]*k+(I[j]<0?4:14),sn(I[j],2),'v num','end');
-      R.forEach((q,i)=>{if(q[0].slice(5)==='01')s+=VL(x(i)-cw/2,y1-1.3*k,h-22,'stroke:var(--hair)')+ax(x(i)-cw/2+4,h-6,q[0].slice(0,4))});s+=ax(l,h-6,sm?mon(R[0][0]).slice(0,3):mon(R[0][0]))+ax(w-r+(sm?12:0),h-6,mon(R[n-1][0]).slice(0,3),'end');
+      R.forEach((q,i)=>{if(q[0].slice(5)==='01')s=VL(x(i)-cw/2,y1-1.3*k,h-22,'stroke:var(--hair)')+s+ax(x(i)-cw/2+4,h-6,q[0].slice(0,4))});s+=ax(l,h-6,sm?mon(R[0][0]).slice(0,3):mon(R[0][0]))+ax(w-r+(sm?12:0),h-6,mon(R[n-1][0]).slice(0,3),'end');
       return{h,svg:s+CUR,pts:R.map((q,i)=>[x(i),h/2]),top:0,bot:h,cur:i=>rim(x(i)-cw/2,y1-(u1-.03)*k,cw,h-24-(y1-(u1-.03)*k))}}});
 }
 /* ================= SHARES ================= */
@@ -227,7 +227,7 @@ function breadth(){
       /* the band ends with the line: the words at its end stand on the page's own ground, readable by night */s+=box(sm?0:l,yb(A.hi),w-r-(sm?0:l),yb(A.lo)-yb(A.hi),'fill:color-mix(in srgb,var(--ink2) 20%,transparent)');
       tk.forEach(v=>s+=sm?H(0,w,ya(v))+ax(g,ya(v)-4,nf(v)):H(l,w-r,ya(v))+ax(l-8,ya(v)+5,nf(v),'end'));[0,50,100].forEach(v=>s+=sm?H(0,w,yb(v),v?'grid':'base')+(v<100?ax(g,yb(v)-4,v):''):H(l,w-r,yb(v),v?'grid':'base')+ax(l-8,yb(v)+5,v,'end'));
       s+=H(l,w-r,yb(A.usual),'base')+dates(t0,t1,x,h,w);const d=D.base?tm(D.base):0,rec=R.find(q=>q[0]>=D.base)||R.at(-1);
-      if(d>t0){const p=x(d);s+=VL(p,y0-2,y3+h2,'stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3')+T(p+6,per==='all'?y3-7:yb(rec[2])-6,nf(rec[2]),'v num','start',`style="${HL}"`)+T(p+(long?-6:6),sm?31:13,'record day','n',per==='all'?'end':'start')}
+      if(d>t0){const p=x(d);const dot='stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3';/* not through the second picture's heading */s+=VL(p,y0-2,y3-26,dot)+VL(p,y3-5,y3+h2,dot)+T(p+6,per==='all'?y3-7:yb(rec[2])-6,nf(rec[2]),'v num','start',`style="${HL}"`)+T(p+(long?-6:6),sm?31:13,'record day','n',per==='all'?'end':'start')}
       const P=R.map((q,i)=>[x(X[i]),ya(q[1])]),Q=R.map((q,i)=>[x(X[i]),yb(q[2])]),wd=n>600?1.5:2;s+=draw(P,'m',wd)+draw(Q,'m',wd)+tip(...P.at(-1),MK)+tip(...Q.at(-1),MK);
       const E=apart([{y:Q.at(-1)[1],a:nf(R[n-1][2]),b:late?day(R[n-1][0]):'now',c:'m'},{y:yb(A.usual),a:nf(A.usual),b:'usual',c:'a'}],36);E.forEach(e=>s+=T(w-r+9,e.y+1,e.a,'v num','start',big(e.c))+T(w-r+9,e.y+16,e.b,'n','start',col(e.c)));
       return{h,svg:s+CUR,top:0,bot:h,pts:P.map(p=>[p[0],h/2]),cur:i=>VL(P[i][0],y0,y3+h2)+tip(...P[i],MK)+tip(...Q[i],MK)}}});
@@ -340,7 +340,7 @@ function small(){
   frame($('#c-stuck'),{...U?{n:2,near:true,rest:read(0),tip:read,read:'Read the two kinds one by one'}:{},label:U?`Of 100 days at the lowest allowed price: after one price all day ${U.one_price} shares were free the next day, where the share still moved ${U.moved}.`:'Of 100 days at the lowest allowed price, how many shares were free the next day: not here yet',
     cap:U?'one square is one of 100 times that a share closed at its lowest allowed price, since April 2016. Filled: free the next day. Open: still at the limit.':'one square would be one of 100 times that a share closed at its lowest allowed price.',
     draw(w,g){const sm=w<560,nx=sm?20:25,W=w-2*g,p=Math.min(26,W/nx),q=p-3,hh=100/nx*p,row=hh+(sm?46:52);let s='';
-      K.forEach((k,j)=>{const y=j*row+18;s+=bold(g,y,k[0])+T(g+nx*p-3,y,U?`${k[1]} free the next day`:'not here yet',U?'v num':'n','end');for(let i=0;i<100;i++){const X=g+(i%nx)*p+1,Y=y+12+Math.floor(i/nx)*p;s+=box(X,Y,q-2,q-2,U&&i<k[1]?full:open)}});
+      K.forEach((k,j)=>{const y=j*row+18;s+=bold(g,y,k[0])+T(g+nx*p-3,y,U?k[1]+(w<372?' free':' free the next day'):'not here yet',U?'v num':'n','end');for(let i=0;i<100;i++){const X=g+(i%nx)*p+1,Y=y+12+Math.floor(i/nx)*p;s+=box(X,Y,q-2,q-2,U&&i<k[1]?full:open)}});
       return{h:2*row-14,svg:s+(U?CUR:''),top:0,bot:2*row-14,...U?{pts:K.map((k,j)=>[w/2,j*row+30+hh/2]),cur:i=>rim(g-3,i*row+26,nx*p+3,hh+1)}:{}}}})});
 }
 /* the strongest fifth of the 750 less the average of all, month by month; the grey ground: where eight months in ten lie */
@@ -542,7 +542,7 @@ const I500=d=>{const a=IXR.find(r=>r[0]>=d);return a?(IXR.at(-1)[1]/a[1]-1)*100:
 /* who bought, who sold */
 function money_(){
   const F=D.flow;if(!F){['moneyHead','flowSince'].forEach(k=>put(k,LATER+'the figures of who bought and who sold.'));return}
-  const L=F.last,n=F.now,R=F.record,lm=mName(L.month),side=v=>v<0?'sold':'bought',sig=v=>v>0?'+':v<0?'\u2212':'',f=v=>sig(v)+lakh(v),fs=v=>sig(v)+crs(v),from=myr(R.from+'-01'),to=myr(L.month+'-01'),e=v=>(v<0?'\u2212':'+')+Math.abs(hund(v)).toLocaleString('en-IN'),nd=longDay(F.to),nm=mName(n.month),nowName=n.whole?nm:`${nm}, to the ${ord(dt(F.to).getUTCDate())}`;
+  const L=F.last,n=F.now,R=F.record,lm=mName(L.month),side=v=>v<0?'sold':'bought',sig=v=>v>0?'+\u2060':v<0?'\u2212\u2060':'',f=v=>sig(v)+lakh(v),fs=v=>sig(v)+crs(v),from=myr(R.from+'-01'),to=myr(L.month+'-01'),e=v=>(v<0?'\u2212':'+')+Math.abs(hund(v)).toLocaleString('en-IN'),nd=longDay(F.to),nm=mName(n.month),nowName=n.whole?nm:`${nm}, to the ${ord(dt(F.to).getUTCDate())}`;
   const same=n.month===L.month,swapped=L.foreign*R.foreign<0&&L.indian*R.indian<0;
   put('moneyHead',`${R.foreign<0===R.indian<0?`Since the record both foreigners and Indian institutions ${side(R.indian)}.`:`Since the record foreigners ${side(R.foreign)} and Indian institutions ${side(R.indian)}.`} In ${lm} ${swapped?'they swapped':L.foreign*L.indian>0?`both ${side(L.indian)}`:R.foreign*R.indian>0?`foreigners ${side(L.foreign)} and Indian institutions ${side(L.indian)}`:'they did so again'}.`);
   put('moneySay',`From ${from} to ${to} foreign investors ${R.foreign<0?'sold':'bought'} ${crs(R.foreign)} more than they ${R.foreign<0?'bought':'sold'}. Indian institutions ${R.indian<0?'took out':'put in'} ${R$}${(Math.abs(R.indian)/1e5).toFixed(1)}\u00a0lakh\u00a0Cr.`);
@@ -577,7 +577,7 @@ function sizes_(day0){
   put('usualAnswer',w.beat_the_index_pct==null?gone('index’s close',D.to.market):`${w.beat_the_index_pct} of 100 shares beat the index over the last 12 months${bu==null?'':`; ${bu} is usual`}.`);
   put('usualSay',w.index_pct==null?'':`Over the last 12 months the ${TMN} ${went(w.index_pct)}, its middle share ${Math.sign(w.index_pct)===Math.sign(w.middle_share_pct)?un(w.middle_share_pct):went(w.middle_share_pct)}.${bu==null?'':` A middle share behind the index is the usual case: since October 2021, ${bu} of 100 beat it.`}`);
   const V=(D.kept_for||[]).find(r=>r.years===5);put('fiveYears',V?`Held for five years, in the middle case of ${V.starts} starting quarters since 2010, ${V.below>=30&&V.below<=36?'a third':`${V.below} of 100`} of the Nifty 500’s shares were below their buying price; the middle share ${V.middle<0?'lost':'gained'} ${un(V.middle,0)}, the index ${un(V.index,0)}.`:'');
-  put('windowTable',tbl('',[`To ${full(END)}`,'Nifty <br class="slim">Total <br class="slim">Market','Average share','Middle share','Beat the index<span class="slim">, of 100</span>'],[1,3,6,12].map(m=>{const q=W[m];return row(`${m} month${m>1?'s':''}<small>from ${m===12?full(q.since):longDay(q.since)}</small>`,sg(q.index_pct),sg(q.average_share_pct),sg(q.middle_share_pct),q.beat_the_index_pct==null?NA:`${q.beat_the_index_pct}<span class="wide"> of 100</span>`)})));
+  put('windowTable',tbl('',[`To ${full(END).replace(/\u00a0/g,' ')}`,'Nifty <br class="slim">Total <br class="slim">Market','Average share','Middle share','Beat the index<span class="slim">, of 100</span>'],[1,3,6,12].map(m=>{const q=W[m];return row(`${m} month${m>1?'s':''}<small>from ${(m===12?full(q.since):longDay(q.since)).replace(/\u00a0/g,' ')}</small>`,sg(q.index_pct),sg(q.average_share_pct),sg(q.middle_share_pct),q.beat_the_index_pct==null?NA:`${q.beat_the_index_pct}<span class="wide"> of 100</span>`)})));
   /* large companies since the quarter's end */
   const Z=D.sizes,s0=Z.since,n5=s0.find(r=>r[0]==='Nifty 50'),fr=Z.from&&longDay(Z.from),known=s0.filter(r=>r[1]!=null&&r[2]!=null);
   if(n5&&n5[1]!=null&&n5[2]!=null){const top=s0.every(r=>r[1]<=n5[1])&&n5[1]>0,q=n5[2]/n5[1],others=known.filter(r=>r!==n5&&r[2]>r[1]).length,no=known.length-1,down=s0.every(r=>r[1]!=null&&r[1]<0),grew=known.filter(r=>r[2]>0).length;
@@ -604,7 +604,7 @@ function sizes_(day0){
   /* the strongest fifth of the 750, month by month */
   const F5=D.fifth,by=(v,p)=>Math.abs(v)<.05?'no better or worse':`${Math.abs(v).toFixed(1)}${p?' points':''} ${v<0?'worse':'better'}`,bw=v=>Math.abs(v)<.05?'as well as':by(v,1)+' than';if(!F5){put('fifthAnswer',LATER+'the monthly file of the strongest fifth.');put('fifthSure','')}else{
     const z=F5.rows.at(-1),zm=MON[+z[0].slice(5)-1],W=F5.windows,mm=MON[+F5.month.slice(5)-1];
-    put('fifthAnswer',`In ${zm}${F5.part?', to the '+ord(dt(END).getUTCDate())+',':''} it did ${bw(z[1])} the average share. Eight months in ten: ${lead(F5.lo)} to ${lead(F5.hi)}.`);
+    put('fifthAnswer',`In ${zm}${F5.part?', to the '+ord(dt(END).getUTCDate())+',':''} it did ${bw(z[1])} the average share. Eight months in ten: ${lead(F5.lo)}\u00a0to\u00a0${lead(F5.hi)}.`);
     put('fifthHow',`At each month end the 750 are ranked by how strongly and steadily they rose. The strongest fifth is held to the next month end, beside the average of all 750. Since ${myr(F5.rows[0][0]+'-01')} it did better in ${F5.led} of ${F5.of} months; the middle month gave ${lead(F5.usual)} points.`);
     put('fifthLately',`Over the 12 months to ${mm} it did ${by(W[12],1)}, over the last three of them ${by(W[3])}, in ${mm} alone ${by(W[1])}.`);
     put('fifthSure',`<b>How sure?</b> Only ${num(Math.floor(F5.of/12))} years, before costs. One month in five lies outside the grey, so one month says little.${F5.late?` ${LATER}${zm===mm?'the month after '+mm:''}.`:''}`)}

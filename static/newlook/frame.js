@@ -146,7 +146,7 @@ function fault(e) {console.error(e); S.life?.end(); none('<b>This page could not
 
 /* ---------- the header ---------- */
 function menu() {
-  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : ''}>${t}</a></li>`).join('');
+  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${t}</a></li>`).join('');
   if (m && m.innerHTML !== html) m.innerHTML = html;
 }
 /* its form (the menu in a row, or behind a button) is settled by the theme before the page's script runs, so that it does not change when the page comes */

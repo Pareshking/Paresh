@@ -162,6 +162,7 @@ th:first-child>.sort{justify-content:flex-start}
 @media (max-width:22.4em){.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now dt,.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.18rem}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
 .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
+@media (max-width:24.3em){.twenty .mini :is(td,thead th){font-stretch:84%;padding-inline-start:.25rem}} /* a phone of 360: five columns stood 13 px past the edge */
 @media (max-width:22.4em){.twenty .mini{font-size:var(--f-min)}.twenty .mini thead th{font-size:var(--f-min);max-inline-size:3.6rem}.twenty .mini th,.twenty .mini td{padding-inline-start:.2rem}}
 @media (max-width:47.99em){.words>.slim{display:block}}
 #c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td){padding-inline:.35rem}
@@ -175,4 +176,13 @@ th:first-child>.sort{justify-content:flex-start}
 /* On a phone the column of names is wide enough for a long name in two lines. */
 @media (max-width:47.99em){.wide-t th[scope=row]{min-inline-size:9.8rem;max-inline-size:10.4rem}
   .wide-t th[scope=row]>.nl{font-size:var(--f-small)}
-  #t-practice th[scope=row]{inline-size:55%;font-size:var(--f-small)}}
+  #t-practice th[scope=row]{inline-size:55%;font-size:var(--f-small)}
+  /* months are short: a narrow first column leaves a piece of the next one in sight, the sign that the table goes on */
+  #t-months th[scope=row]{min-inline-size:6.4rem;max-inline-size:8.2rem}
+  #t-months th[scope=row]:has(>.sw){padding-inline-start:1.45em;text-indent:-1.45em}#t-months th[scope=row]>.sw{text-indent:0}}
+/* the number of months and the first month are two figures: closer they read as one date */
+#t-practice :is(th,td):nth-child(3){padding-inline-start:1.1rem}
+@media (min-width:48em){#t-practice th[scope=row]{white-space:nowrap}}
+@media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}}
+/* the last column ends where the tables above it end */
+#t-lists :is(th,td):last-child{padding-inline-end:0}

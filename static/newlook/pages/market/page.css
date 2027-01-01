@@ -30,6 +30,8 @@
 /* the signs: what each told, and for the seven about strong shares where it stands now. The phone has no room for a fifth column: what it told stands under the name */
 .seven th[scope=row]{inline-size:42%}.seven :is(th[scope=row],td){vertical-align:top}.seven .hd th{font-weight:var(--w-text);color:var(--ink2);font-size:var(--f-small);white-space:normal;vertical-align:bottom}.seven .hd th:first-child{padding-inline-start:0}.seven .told2{display:none}
 .seven tr:not(.grp,.hd) td:not(.t){white-space:normal}
+@media (max-width:47.9375em){.seven th[scope=row]{inline-size:49%}
+  /* a link of two lines: the arrow follows its last word */#highs .out a{display:inline-block;padding-block:.55rem;line-height:1.4}#highs .out .ic{display:inline;vertical-align:-.2em}}
 .money td{vertical-align:top}.money small span{white-space:nowrap}.money th[scope=row]{font-weight:var(--w-name)}
 /* the first screen: what changes every evening, then three cases (sample 3) */
 .about{color:var(--ink2)}

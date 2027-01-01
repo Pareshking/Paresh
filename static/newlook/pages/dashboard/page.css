@@ -128,7 +128,7 @@
 .row.hd{border:0;font-size:var(--f-small);color:var(--ink2);padding-block:0 .35rem;align-items:end;line-height:1.2}
 @media (hover:hover){.row:not(.hd):hover{background:var(--soft)}}
 .row .nm{line-height:1.22;font-weight:var(--w-name)}
-/* a row is lower than a table's: the link of its name reaches exactly to the next row's, not over it */.row .nl{margin-block:-.3rem}
+/* a row is lower than a table's: the link of its name reaches exactly to the next row's, not over it */.row .nl{margin-block:-.3rem;padding-block:0}
 .row .nm small{display:block;font-size:var(--fx-145);font-weight:var(--w-text);color:var(--ink2);line-height:1.3}.row .nm small b{font-weight:var(--w-strong);color:var(--ink)}
 .r{text-align:end}
 .c-places{display:grid;grid-template-columns:repeat(3,1fr);text-align:end}

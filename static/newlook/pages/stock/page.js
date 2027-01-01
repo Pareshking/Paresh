@@ -183,7 +183,7 @@ function hundred(){
       /* the names stand in the dark, over their part */
       const lab=(x,a,v,n,t='start')=>T(x,a,R+v,'bg',t)+T(x,a+20,n,'',t);
       s+=lab(ph?16:pad,ph?28:36,V[0],ph?'running costs':'materials, people, power and all other running costs');
-      if(ph||V[2]*U_<40||V[1]*U_<140){const mid=(X[1]+X[2])/2,in_=V[1]>7,tx=Math.min(X[2]+4,k4-24);s+=T(in_?mid:tx-10,28,R+V[1],'v',in_?'middle':'end')+T(tx-10,48,w<340?'wear, interest':'machine wear, interest','','end')+T(tx,28,R+V[2],'v')+T(tx,48,'tax','')}
+      if(ph||V[2]*U_<40||V[1]*U_<140){const mid=(X[1]+X[2])/2,in_=V[1]>7,tx=Math.min(X[2]+4,k4-24);s+=T(in_?mid:tx-10,28,R+V[1],'v',in_?'middle':'end')+T(tx-10,48,w<364?'wear, interest':'machine wear, interest','','end')+T(tx,28,R+V[2],'v')+T(tx,48,'tax','')}
       else{const a1=(X[1]+X[2])/2,a2=(X[2]+k3)/2;s+=T(a1,36,R+V[1],'bg','middle')+T(a1,56,'machine wear, interest','','middle')+T(a2,36,R+V[2],'bg','middle')+T(a2,56,'tax','','middle')}
       const m=k3+1.5+cw/2;if(ph){s+=cw>46?T(m,end-44,R+V[3],'bg','middle')+T(m,end-25,cw>110?'stays with it':'stays','nm','middle'):`<g class="dawn">${T(k3-8,end-44,R+V[3],'bg','end')}${T(k3-8,end-25,'stays with its business','nm','end')}</g>`}
       else s+=cw>170?T(k3+18,end-66,R+V[3],'huge')+T(k3+18,end-41,'stays with its business','hd')+T(k3+18,end-19,'of each \u20B9100 it sells',''):`<g class="dawn">${T(k3-14,end-66,R+V[3],'huge','end')}${T(k3-14,end-41,'stays with its business','hd','end')}${T(k3-14,end-19,'of each \u20B9100 it sells','','end')}</g>`;
@@ -340,7 +340,7 @@ function money(){
       return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(L,i*rh+26,x(a[i][1])-L,bh)}}});
 }
 function cash(){
-  const c=D().cash,N=c.length;$('#cashfold').hidden=!N;if(!N)return;const half=r=>r[0].startsWith('half'),nm=r=>half(r)?'Half-year to '+r[0].slice(5):cap(r[0].replace(/[A-Z][a-z]{2} \d{4}$/,long3)),ends=[...new Set(c.filter(r=>!half(r)).map(r=>r[0].slice(0,-5)))],tp=r=>({h:nm(r),r:[['var(--ink)',inrs(r[1]||0),'Cr came in','bx'],...(r[2]==null?[]:[['var(--ink)',inrs(r[2]),'Cr into buildings, machines','bx ox']]),...(r[3]==null?[]:[['',inr(Math.abs(r[3])),'Cr '+(r[3]<0?'went to':'came from')+' lenders and owners']])]});
+  const c=D().cash,N=c.length;$('#cashfold').hidden=!N;if(!N)return;const half=r=>r[0].startsWith('half'),nm=r=>half(r)?'Half-year to '+r[0].slice(5):cap(r[0].replace(/[A-Z][a-z]{2} \d{4}$/,long3)),ends=[...new Set(c.filter(r=>!half(r)).map(r=>r[0].slice(0,-5)))],tp=r=>({h:nm(r),r:[['var(--ink)',inrs(r[1]||0)+CRO,'came in','bx'],...(r[2]==null?[]:[['var(--ink)',inrs(r[2])+CRO,'into buildings, machines','bx ox']]),...(r[3]==null?[]:[['',inr(Math.abs(r[3]))+CRO,(r[3]<0?'went to':'came from')+' lenders and owners']])]});
   frame($('#c-cash'),{n:N,near:true,rest:tp(c.filter(r=>!half(r)).at(-1)),tip:i=>tp(c[i]),read:'Read year by year',label:'Money in from the business and money spent on buildings and machines, year by year',how:'full came in from the business, outlined went into buildings and machines.'+(half(c[N-1])?' The last pair is half a year.':''),
     table:{head:['\u20B9 Cr','Came in','Into buildings, machines','From (+) or to (\u2212) lenders and owners'],rows:c.slice().reverse().map(r=>[nm(r),n0(r[1]||0),r[2]==null?NA:n0(r[2]),r[3]==null?NA:n0(r[3])])},
     draw(w,g){const ph=w<600,h=ph?250:310,top=14,bot=h-44,L=g,Rr=w-g,v=c.flatMap(r=>[r[1]||0,r[2]||0]),mx=Math.max(1,...v),mi=Math.min(0,...v),y=k=>top+(mx-k)/(mx-mi)*(bot-top),gw=(Rr-L)/N,bw=Math.min(40,gw*.36);let s='';const pts=[];
@@ -471,7 +471,7 @@ function render(){
   $('#backfold').hidden=!w.back;$('#rdfold').hidden=!d.q.length;$('#c-rd').hidden=!d.rd.length;$('#rocfold').hidden=!w.roc;
   for(const [k,v] of [['agres',w.res],['agwhat',w.agwhat],['agcash',w.agcash],['agown',w.agown],['checks',w.checks]])put(k,v||'We do not have it');
   /* a check that failed is not left behind a closed fold */
-  $('#ages').open=!!w.amiss;
+  $('#ages').open=!!w.amiss||!phone.matches; /* the computer has no line to open it by: there it always stands open */
   /* how far back: only what the share has */
   const age=(dt(AS_OF)-dt(d.d0||AS_OF))/864e5;$$('[name=span]').forEach(r=>{const v=r.value;r.parentElement.hidden=v!=='all'&&+v>age-20});if(span!=='all'&&+span>age-20)span='all';$$('[name=span]').forEach(r=>r.checked=r.value===span);
   /* without the picture of ₹100 the second question begins in the light */
