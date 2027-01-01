@@ -256,10 +256,9 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
                 edge.setdefault(k, {})[s] = round(float(e), 4)
         out[s] = b
-    was = profits.year_before(end)
-    grew = _a_year_before(q, was, main)
-    told = main & set(q.loc[q["quarter_end"] == end, "symbol"])      # whose own filings are counted line by line: said until it is all of them
-    n, of_all = result_parts.known(told, end)
+    grew = {} if end is None else _a_year_before(q, profits.year_before(end), main)
+    told = set() if end is None else main & set(q.loc[q["quarter_end"] == end, "symbol"])      # whose own filings are counted line by line: said until it is all of them
+    n, of_all = result_parts.known(told, end) if told else (0, 0)
     filed = {"filed": [n, of_all]} if n < of_all else {}
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)

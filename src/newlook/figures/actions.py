@@ -205,8 +205,7 @@ def everyone(y: System, full) -> list[list]:
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
     from src.loaders import price_limits
-    from src.newlook.lib import systems
-    from src.ui.indices_data import frames
+    from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
     tm = read["total_market"]
@@ -215,10 +214,7 @@ def make(site: Any) -> dict:
         raise ValueError("no list could be read")
     lead = tm or there[0]
     day = lead.as_of
-    held = frames()
-    if held is None:
-        raise ValueError("the index closes could not be read")
-    closes = held.until(day).close
+    closes = everybody.indices(day).close
     lists: dict[str, dict | None] = {}
     limits = price_limits.AtLimit(day)
     for k, y in read.items():
@@ -226,7 +222,7 @@ def make(site: Any) -> dict:
             logger.warning("Actions: the list %s is left out (%s).", k, "not read" if y is None else f"prices to {iso(y.as_of)}")
             lists[k] = None
             continue
-        if y.unread:
+        if getattr(y, "unread", None):
             lists[k] = None
             continue
         try:
@@ -243,7 +239,7 @@ def make(site: Any) -> dict:
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
             lists[k] = None
-    if all(v is None for v in lists.values()) and not any(y.unread for y in there):
+    if all(v is None for v in lists.values()) and not any(getattr(y, "unread", None) for y in there):
         raise ValueError("no list could be planned")
     ranked = pd.concat([y.ranking for y in there]).drop_duplicates("Symbol")
     book, known = listed.Listed(ranked.set_index("Symbol")["Company Name"], day), {}
