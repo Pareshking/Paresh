@@ -632,3 +632,15 @@ def test_a_page_that_counts_price_to_profit_names_the_changed_numbers_of_shares(
     assert {"guide", "screener", "sectors", "indices", "dashboard", "stock"} <= set(pages)
     for page in pages:
         assert "share_changes.csv" in importlib.import_module(f"src.newlook.figures.{page}").FILES, page
+
+
+def test_a_page_that_reads_the_results_calendar_names_the_day_it_was_read():
+    """On 1 January 2027 a trial of the night on that day's data left Market and Indices out for results_calendar_meta.json, and the Screener for
+    nse_trading_days.json: the first visitor would have waited for all three."""
+    import importlib
+    named = {p: set(importlib.import_module(f"src.newlook.figures.{p}").FILES) for p in (*script.PAGES, script.STOCK)}
+    with_calendar = {p for p, files in named.items() if "results_calendar.csv" in files}
+    assert {"market", "indices", "dashboard", "watchlist", "stock"} <= with_calendar
+    for page in with_calendar:
+        assert "results_calendar_meta.json" in named[page], page
+    assert "nse_trading_days.json" in named["screener"]
