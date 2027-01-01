@@ -1,0 +1,20 @@
+import json,statistics as st,sys
+R=[r for f in sys.argv[1:] for r in json.load(open(f))]
+T=['plain','new','old']
+def cell(x,k,s=1000,d=1):
+    v=[r[k]/s for r in x if r.get(k) is not None]
+    return f"{st.median(v):.{d}f} ({min(v):.{d}f}-{max(v):.{d}f})" if v else '-'
+keys=dict.fromkeys((r['dev'],r['net']) for r in R)
+for k,s,d in (('words',1000,2),('say',1000,2),('whole',1000,2)):
+    print('##',k)
+    for dev,net in keys:
+        for v in ('first','second'):
+            g={t:[r for r in R if (r['dev'],r['net'],r['visit'],r['t'])==(dev,net,v,t) and not r['err']] for t in T}
+            print(f"{dev:22}{net:6}{v:7}",*(f"{cell(g[t],k,s,d):>24}" for t in T),[len(g[t]) for t in T])
+print('## MB with websocket, requests, cpu, rss')
+for dev,net in keys:
+    for v in ('first','second'):
+        g={t:[r for r in R if (r['dev'],r['net'],r['visit'],r['t'])==(dev,net,v,t) and not r['err']] for t in T}
+        for r in R: r['all']=r['mb']+r['ws']
+        print(f"{dev:22}{net:6}{v:7}",*(f"{cell(g[t],'all',1,3)} {cell(g[t],'req',1,0)} {cell(g[t],'cpu',1,2)} {cell(g[t],'rss',1,0)} |" for t in T))
+print('errors',[(r['t'],r['dev'],r['net'],r['err']) for r in R if r['err']])
