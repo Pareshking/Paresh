@@ -27,7 +27,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 12 | S393: seconds and memory on the live site | 8 Jan | A | [ ] |
 | 13 | S399: the Saturday job with its mend; 5paisa shows a table | 20:10 | A | [ ] |
 | 14 | S227, the sector switch, the holes in NSE's closes, `momentum_health`, recovery audit (A3) | 4 Jan | L, A | [ ] |
-| 15 | One table of questions for the user, each with a recommendation: row 9; S390's money for shares 21 and 22 (counted 1 January, `claude/b-locked-shares`; advice: as Backtest does, from February; that a purchase at the upper limit waits too is the user's word of 31 December); S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares | 7 Jan | A, B | [ ] |
+| 15 | One table of questions for the user, each with a recommendation: row 9; S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares | 7 Jan | A, B | [ ] |
 
 ## 3. Once the pages are on for everybody and clean: one pull request a group, Saturday night or Sunday
 
@@ -39,6 +39,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [ ] |
 | 20 | S330 and S413 built; S330's merge needs the user's yes | 11 Jan | B | [ ] |
 | 21 | S339, S411, S394's trial, S360's test | 6 to 15 Jan | B | [ ] |
+| 22 | S390 by the user's rule of 1 January, 18:00 IST (a buy waits for its sale, never over 20): figures, then built; starts with February's book | after 10 Jan | B | [ ] |
 
 ## 4. What cannot be moved, and why
 
