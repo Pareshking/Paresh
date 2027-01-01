@@ -256,3 +256,17 @@ const what=t=>CODES.has(plain(t))?{c:CODES.get(plain(t)).k}:null;"""
     more = before.split("\nconst what")[0].replace("[['tcs',{k:'TCS'}]", "[['itc',{k:'ITC'}],['tcs',{k:'TCS'}]") + """const tidy1=s=>({s,ltd:false}),canon=plain,heads=()=>false,askOf=()=>['ITC','ITCHOTELS'],T2={},NAMES={nick:[]},
 WHOLE=new Map([['itc',{k:['ITC']}]]),IDX=[['ITC','itc','itc','itc']],NAMEOF=[['ITC','itc','itc','itc'],['ITCHOTELS','itchotels','itchotels','itc hotels']];"""
     assert said(own + "const out=what(t);", [{"t": "itc"}, {"t": "ITC"}, {"t": "Itc"}], more) == [{"c": "ITC"}, {"c": "ITC"}, {"ask": ["ITC", "ITCHOTELS"]}]
+
+
+# ── Sectors, weight 2 and 3 ───────────────────────────────────────────────────
+
+def test_what_the_middle_company_costs_is_said_in_whole_sentences() -> None:
+    """S415, A040: "weak: 47 to 66" and "unsure its middle company: somewhere from 50 to 231 times"."""
+    from tests.test_s388_second_reader import cut
+    piece = cut("sectors", "const priced=o=>", "function openRow(")
+    got = said(piece + "const out=priced({pe});", [{"pe": [53.2, 47.1, 65.8]}, {"pe": [90, 50, 231]}, {"pe": [90, 50, None]}])
+    end = " Sectors always differ: a low figure alone does not mean cheap."
+    assert got == [
+        ["Price for a year’s profit", "about 53 times", "for its middle company, without other income. We count few companies, so it may be anywhere from 47 to 66 times." + end],
+        ["Price for a year’s profit", "not sure", "We count few companies, so it may be anywhere from 50 to 231 times for its middle company, without other income." + end],
+        ["Price for a year’s profit", "not sure", "We count few companies, so it may be anywhere from 50 times up for its middle company, without other income." + end]]
