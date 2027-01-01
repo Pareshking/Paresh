@@ -22,7 +22,7 @@ from src.core.logger import logger
 from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
-from src.loaders import price_limits, results_told, share_counts
+from src.loaders import owner_kinds, price_limits, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
 from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
@@ -86,6 +86,7 @@ class Ground:
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
     sold: dict[str, list] = field(default_factory=dict)         # a share sold at this very close -> [the list, its size, why] (`sold_now`)
     companies: pd.DataFrame | None = None                       # yearly accounts and owners (lib/company.py); None while the job has not written them
+    whose: dict[str, dict] = field(default_factory=dict)        # a share's code -> the kind of its owner, as filed (loaders/owner_kinds.py)
     told: pd.DataFrame = field(default_factory=lambda: results_told.NONE)       # the hour each result became known (loaders/results_told.py)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
@@ -121,7 +122,7 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  sold_now(have, day), company.read(version.held(company.FILE)), results_told.read(day))
+                  sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day))
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -780,7 +781,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
-        company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+        company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,
@@ -887,7 +888,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 # ── kept for the day ──────────────────────────────────────────────────────────
 
 FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_calendar_meta.json", "nse_indices_history.parquet",
-                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE)))
+                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE, owner_kinds.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()
