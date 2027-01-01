@@ -8,7 +8,7 @@ The file names each "promoter", his part and his kind (people, the Government, a
 who stand behind it. The rules are in docs/archive/S359_COMPANIES/rules.md, section 4; `kind_of` is all of them. No private person's name is kept.
 
 One row a company: ticker, kind, name, part, all, day, filed, why.
-  kind    government, parent, family, persons, person, trust, none (it names no promoter), unknown
+  kind    government, parent, owner (a company with less than half), family, persons, person, trust, none (it names no promoter), unknown
   name    of a parent: the company; of a government: "India" or the state; of a family: "founding" where the company has borne its name since it listed
   through a state's holding through another company: that company
   part    what the named one holds in its own name, in % of all shares; all: what all promoters hold; day: the count is of this day; filed: sent
@@ -56,8 +56,9 @@ STATES = {x.lower(): x for x in ("Andhra Pradesh", "Arunachal Pradesh", "Assam",
 
 
 def plain(name: str) -> str:
-    """A name to compare by: small letters, no marks, no legal form."""
-    return " ".join(LEGAL.sub(" ", re.sub(r"[^a-z0-9 ]+", " ", str(name).lower().replace("&", " and "))).split())
+    """A name to compare by: small letters, no marks, no legal form, not what it was called before."""
+    name = re.sub(r"\((formerly|erstwhile|previously|earlier)\b.*$", "", str(name).lower())
+    return " ".join(LEGAL.sub(" ", re.sub(r"[^a-z0-9 ]+", " ", name.replace("&", " and "))).split())
 
 
 def read(lines: list[tuple]) -> dict:
@@ -86,95 +87,102 @@ def _part(of: dict) -> float:
         return 0.0
 
 
-def family(people: list[tuple[str, float]], trusts: bool = False) -> tuple[str, str]:
-    """("family", the word they share) where one family's name is borne by those who hold most of it, else ("persons" or "person", "").
+def family(people: list[tuple[str, float]], company: str = "", trusts: bool = False) -> tuple[str, bool]:
+    """(family, person or persons; whether the company bears their name).
 
-    people: (name, what he holds). A name stands in any order ("VACHANI KAMAL"), so a word counts wherever it stands, unless it is one of COMMON; a line
-    may name several ("Mukesh Ambani Nita Ambani"). trusts: a trust among the holders is called the family's own."""
+    people: (name, what he holds). A family is one name borne by those who hold two thirds of it, or a trust called the family's own (`trusts`). A name
+    stands in any order ("VACHANI KAMAL"), so a word counts wherever it stands, unless it is one of COMMON; a line may name several ("Mukesh Ambani
+    Nita Ambani"). Relatives are filed with a promoter even where they hold nothing, so one person is one whose name nobody beside him bears."""
     each: dict[str, list] = {}
     for n, v in people:
         one = each.setdefault(plain(n), [[w for w in re.findall(r"[a-z]{3,}", n.lower()) if w not in COMMON], 0.0])
         one[1] += v
-    if not each:
-        return "persons", ""
     held = sum(v for _, v in each.values())
-    for w, n in Counter(w for ws, _ in each.values() for w in ws).most_common():
-        if n < 2:
-            break
-        its = sum(v for ws, v in each.values() if w in ws)
-        if its > 2 / 3 * held if held else n > len(each) / 2:
-            return "family", w
+    shared = {w: sum(v for ws, v in each.values() if w in ws) for w, n in Counter(w for ws, _ in each.values() for w in ws).items() if n > 1}
+    called = re.sub(r"['\u2019]s\b|[^a-z ]", " ", company.lower()).split()
+    bears = any(len(w) > 3 and w in called and v >= held / 5 for w, v in shared.items())
     several = len(each) > 1 or any(re.search(r",| and | & ", n) for n, _ in people)
-    return ("family", "") if trusts else ("persons", "") if several and not (held and max(v for _, v in each.values()) >= .9 * held) else ("person", "")
+    top = max((v for _, v in each.values()), default=0.0)
+    if trusts or any(v > 2 / 3 * held if held else True for v in shared.values()):
+        return "family", bears
+    return "person" if not several or (held and top >= .95 * held) else "persons", bears
 
 
 def kind_of(f: dict, listed: dict[str, str], former: dict[str, set[str]] | None = None) -> dict:
     """{kind, name, through, part, why} of one filing (`read`). listed: {plain(name): name} of the companies of the exchange; former: {plain(name):
-    the names a company had before}. The word founders is not in the file: see docs/archive/S359_COMPANIES/rules.md, O10."""
+    the names a company had before}. The word founders is not in the file: see docs/archive/S359_COMPANIES/rules.md, O11."""
     out = {"kind": "unknown", "name": "", "through": "", "part": None, "why": ""}
-    who, total = f["who"], f["all"]
+    who, total, own = f["who"], f["all"], f["company"]
     if total < .005:
         return out | {"kind": "none", "why": "no promoter holds a share" if who else "no promoter named"}
+    people, companies, state, trusts = _sorted(f, listed)
+    of = {k: sum(x["part"] for x in v) for k, v in (("people", people), ("companies", companies), ("state", state), ("trusts", trusts))}
+    # the Government: by its own line, or behind a company where the file says it is a public sector company
+    if of["state"] > 2 / 3 * total or (f["public_sector"] and of["people"] < total / 10 and (state or companies)):
+        itself = [x for x in state if not BUSINESS.search(x["name"])]           # "Indian Oil Corporation" stands in the Government's table of Chennai Petroleum
+        behind = [x for x in [*state, *companies] if x not in itself and x["part"] > 0]
+        direct = sum(x["part"] for x in itself)
+        return out | {"kind": "government", "name": next((n for x in itself if (n := government(x["name"]))), ""), "through": tidy(behind[0]["name"], listed, own) if behind and not direct else "",
+                      "part": round(direct or behind[0]["part"], 2), "why": "the Government among the promoters" if of["state"] > 2 / 3 * total else "filed as a public sector company"}
+    first = companies[0] if companies else None
+    stand = any(x["part"] > 0 or x["behind"] for x in people)                   # people stand beside the companies, with shares of their own or behind a holder
+    if first:
+        is_listed = plain(first["name"]) in listed
+        same = sum(x["part"] for x in companies if _first(x["name"]) == _first(first["name"]))
+        side = sum(x["part"] for x in companies if x["where"] == first["where"] and (x is first or plain(x["name"]) not in listed)) if first["where"] == "foreign" else same
+        theirs = any(_first(first["name"]) in x["name"].lower().split() for x in people)          # Godrej Seeds and Godrej Industries, beside people named Godrej
+        if max(first["part"], 0 if theirs else same) > total / 2 and (is_listed or of["people"] <= total / 3):
+            named = next((x for x in companies if x["part"] >= 1 and x["where"] == "foreign" and _first(x["name"]) == _first(own)), None)
+            if not is_listed and _first(own) not in plain(first["name"]).split() and named:
+                first = named                       # Kennametal Inc holds 24 of Kennametal India, its Swiss company 51: the name a reader knows
+            return out | {"kind": "parent" if max(side, same) >= 50 else "owner", "name": tidy(first["name"], listed, own), "part": round(same, 2),
+                          "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
+    if people:
+        persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
+        kind, bears = family(persons, own, sum(x["part"] for x in people if re.search(r"\bfamily\b.*\btrust\b", x["name"], re.I)) > of["people"] / 2)
+        words = {w for n, _ in persons for w in re.findall(r"[a-z]{4,}", n.lower())} - COMMON
+        # companies filed beside people are theirs where they are not listed, or bear their name; of one abroad nothing says so
+        beside = [x for x in companies if (x["where"] == "indian" and plain(x["name"]) not in listed) or _first(x["name"]) in words] if stand else []
+        theirs = of["people"] + sum(x["part"] for x in beside) + of["trusts"]
+        other = max((x["part"] for x in [*companies, *state] if x not in beside), default=0.0)
+        if theirs > .6 * total or (theirs >= total / 2 and other <= theirs / 3):
+            kind = "persons" if kind == "person" and of["people"] <= total / 2 else kind         # who stands behind the companies beside him, the file does not say
+            founding = bears and all(any(w in old.lower() for w in words if w in own.lower()) for old in (former or {}).get(plain(own), ()))
+            return out | {"kind": kind, "name": "founding" if founding else "", "part": round(theirs, 2), "why": "people, or people behind its companies and trusts" if of["people"] > total / 2 else "people, and companies filed with them"}
+    if of["trusts"] > total / 2:
+        return out | {"kind": "trust", "name": tidy(trusts[0]["name"], listed, own), "part": trusts[0]["part"], "why": "a trust, nobody named behind it"}
+    return out | {"why": "no one kind holds most of it"}
+
+
+def _sorted(f: dict, listed: dict[str, str]) -> tuple[list[dict], ...]:
+    """The promoters as (people, companies, state, trusts), the largest first. A company or a trust the file names people behind stands with the people,
+    `behind` has their names: people from India, or who are promoters too; somebody abroad heads a parent company abroad. A listed company stands as itself."""
     behind: dict[str, list[dict]] = {}
     for b in f["behind"]:
         if not COMPANY.search(b["person"]):
             behind.setdefault(plain(b["owner"]), []).append(b)
-    names = {plain(x["name"]) for x in who if x["where"] == "person"}
-    people, companies, state, trusts, by_file = [], [], [], [], 0.0
-    for x in who:
-        n, here = plain(x["name"]), None
-        some = behind.get(n) or next((v for k, v in behind.items() if k and len(k) > 8 and (k in n or n in k)), [])
-        mine = [b for b in some if b["indian"] or plain(b["person"]) in names]
+    names = {plain(x["name"]) for x in f["who"] if x["where"] == "person"}
+    people, companies, state, trusts = [], [], [], []
+    for x in f["who"]:
+        n = plain(x["name"])
+        some = behind.get(n) or next((v for k, v in behind.items() if len(k) > 8 and (k in n or n in k)), [])
+        mine = sorted({" ".join(b["person"].split()) for b in some if b["indian"] or plain(b["person"]) in names})
         if x["where"] == "state" or re.search(r"president of india|governor of|^government of|^govt", x["name"], re.I):
             here = state
         elif x["where"] == "person" or "Director" in x["kind"]:
             here = people if not COMPANY.search(x["name"]) or PEOPLE.search(x["name"]) else companies
         elif n in listed and "trust" not in n:
-            here = companies
-        elif mine or PEOPLE.search(x["name"]) or x["kind"] == "Partnership Firms":
-            here, by_file = people, by_file + x["part"]
-        elif x["kind"] == "Trusts" or re.search(r"\btrust\b", x["name"], re.I):
-            here = trusts
+            here, mine = companies, []
+        elif mine or PEOPLE.search(x["name"]) or (x["kind"] == "Partnership Firms" and not re.search(r"\bllp\b", x["name"], re.I)):
+            here = people
         else:
-            here = companies
-        here.append(x | {"behind": sorted({" ".join(b["person"].split()) for b in mine})})
-    of = {k: sum(x["part"] for x in v) for k, v in (("people", people), ("companies", companies), ("state", state), ("trusts", trusts))}
-    first = companies[0] if companies else None
-    if of["state"] > total / 2 or (f["public_sector"] and of["people"] < total / 10 and (state or first)):
-        itself = [x for x in state if not BUSINESS.search(x["name"])]           # "Indian Oil Corporation" stands in the Government's table of Chennai Petroleum
-        top = itself[0] if itself else None
-        through = "" if top and of["state"] > 0 else tidy((state or companies)[0]["name"], listed, f["company"])
-        return out | {"kind": "government", "name": government(top["name"]) if top else "", "through": through, "part": round(of["state"] or first["part"], 2),
-                      "why": "the Government among the promoters" if of["state"] > total / 2 else "filed as a public sector company"}
-    persons = [(b, x["part"] / len(x["behind"])) for x in people for b in x["behind"]] + [(x["name"], x["part"]) for x in people if not x["behind"]]
-    is_listed = first is not None and plain(first["name"]) in listed
-    namesake = next((x for x in companies if x["part"] >= 1 and f["company"] and _first(x["name"]) == _first(f["company"])), None)
-    if namesake and first and not is_listed and _first(first["name"]) != _first(f["company"]):
-        first = namesake | {"part": first["part"]}              # Kennametal Inc holds 24 of Kennametal India, its Swiss company 51: the name a reader knows
-    if first and (is_listed or of["people"] <= total / 3) and first["part"] > total / 2 and (is_listed or not (x_people(people) and first["where"] == "indian")):
-        return out | {"kind": "parent", "name": tidy(first["name"], listed, f["company"]), "part": first["part"], "why": "a listed company" if is_listed else f"a company {'abroad' if first['where'] == 'foreign' else 'in India'}, nobody named behind it"}
-    group = [x for x in companies if first and _first(x["name"]) == _first(first["name"])]
-    if first and of["people"] <= total / 3 and sum(x["part"] for x in group) > total / 2 and not (x_people(people) and first["where"] == "indian"):
-        return out | {"kind": "parent", "name": tidy(first["name"], listed, f["company"]), "part": first["part"], "why": "companies of one name"}
-    theirs = of["people"] + sum(x["part"] for x in companies if x["where"] == "indian" and plain(x["name"]) not in listed) * bool(x_people(people)) + of["trusts"] * bool(people)
-    if persons and theirs > 2 / 3 * total:
-        kind, word = family(persons, any(re.search(r"\bfamily\b.*\btrust\b", x["name"], re.I) for x in people))
-        founding = kind == "family" and len(word) > 3 and word in re.sub(r"['\u2019]s\b|[.,()]", " ", f["company"].lower()).split() and all(word in w.lower() for w in (former or {}).get(plain(f["company"]), ()))
-        kind = "persons" if kind == "person" and of["people"] <= total / 2 else kind         # who stands behind the companies beside him, the file does not say
-        why = "people" if of["people"] - by_file > total / 2 else "people behind its companies or trusts" if of["people"] > total / 2 else "people, and companies filed with them"
-        return out | {"kind": kind, "name": "founding" if founding else "", "part": round(theirs, 2), "why": why}
-    if of["trusts"] > total / 2:
-        return out | {"kind": "trust", "name": tidy(trusts[0]["name"], listed, f["company"]), "part": trusts[0]["part"], "why": "a trust, nobody named behind it"}
-    return out | {"why": "no one kind holds most of it"}
+            here = trusts if x["kind"] == "Trusts" or re.search(r"\btrust\b", x["name"], re.I) else companies
+        here.append(x | {"behind": mine})
+    return people, companies, state, trusts
 
 
 def _first(name: str) -> str:
     return (plain(name).split() or [""])[0]
-
-
-def x_people(people: list[dict]) -> bool:
-    """Whether people stand among the promoters with a share of their own, or behind a holder."""
-    return any(x["part"] > 0 or x["behind"] for x in people)
 
 
 def government(name: str) -> str:
@@ -194,6 +202,7 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
     from src.newlook.lib import names
     name = " ".join(listed.get(plain(name), name).split())
     name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", name, flags=re.I).strip(" .,")
+    name = re.sub(r"(\b(ltd|limited|plc)\b\.?),? *\(?U\.? ?K\.?\)?$", r"\1", name, flags=re.I)
     calm = names._calm(name)
     if calm != name:            # "COLGATE-PALMOLIVE" has two capitals
         calm = re.sub(r"(?<=[a-z]-)[a-z]", lambda m: m[0].upper(), calm)

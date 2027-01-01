@@ -50,7 +50,8 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((("abroad", "WIDGETS PLC", 50, BODY), ("abroad", "Widgets Overseas BV", 12, BODY)), {}, ("parent", "Widgets")),
     ((("abroad", "VELVET MILLS AG", 75, BODY),), {}, ("parent", "Velvet Mills AG")),                                                        # else it would read like the company itself
     ((("india", "Zeta Sons Private Limited", 72, BODY),), {}, ("parent", "Zeta Sons")),
-    ((("india", "Zeta Sons Private Limited", 50, BODY), ONE), {}, ("persons", "")),                                                  # people stand beside it: theirs
+    ((("india", "Zeta Sons Private Limited", 50, BODY), ONE), {}, ("parent", "Zeta Sons")),                                          # people beside it, a name behind it the file does not have
+    ((("india", "Zeta Sons Private Limited", 30, BODY), ONE, OTHER), {}, ("persons", "")),                                           # people hold as much, and it is filed with them
     ((("india", "Zeta Sons Private Limited", 50, BODY),), {"behind": [("Ravi Velu", "ZETA SONS PVT. LTD.", True), ("Meena Velu", "Zeta Sons Private Limited", True)]}, ("family", "")),
     ((("abroad", "Zeta Holdings Ltd", 50, BODY),), {"behind": [("John Doe", "Zeta Holdings Ltd", False)]}, ("parent", "Zeta Holdings")),     # somebody abroad heads a parent abroad
     ((("abroad", "Zeta Holdings Ltd", 50, BODY),), {"behind": [("Ravi Velu", "Zeta Holdings Ltd", True)]}, ("person", "")),
@@ -61,6 +62,7 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((ONE, TWO), {"company": "Velu Mills Limited", "former": {"velu mills": {"Kappa Textiles Limited"}}}, ("family", "")),                                       # it had another name before: whose, no file says
     ((ONE, OTHER), {}, ("persons", "")), ((ONE,), {}, ("person", "")),
     ((("person", "Jasbir Singh", 20), ("person", "Daljit Singh", 18)), {}, ("persons", "")),                                          # a name of millions is no family
+    ((("india", "Velu Seeds Private Limited", 27, BODY), ("india", "Velu Grains Limited", 23, BODY), ("person", "Ravi Velu", 1), ("person", "Meena Velu", 1)), {"company": "Velu Mills Limited"}, ("family", "founding")),
     ((("abroad", "Two Seas Limited", 39, BODY), ONE, TWO), {}, ("unknown", "")),                                                      # two kinds, neither with most of it
     ((("india", "Oil One Limited", 12.5, BODY), ("india", "Gas Two Limited", 12.5, BODY), ("india", "Coal Three Limited", 12.5, BODY)), {}, ("unknown", "")),
     ((), {}, ("none", "")),

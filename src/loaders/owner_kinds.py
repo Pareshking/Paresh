@@ -15,7 +15,7 @@ from src.core.logger import logger
 
 FILE = "reference/nse/owner_kinds.csv"
 COLUMNS = ["ticker", "kind", "name", "through", "part", "all", "day", "filed", "why"]
-KINDS = ("government", "parent", "family", "persons", "person", "trust", "none", "unknown")
+KINDS = ("government", "parent", "owner", "family", "persons", "person", "trust", "none", "unknown")
 OLD = pd.DateOffset(months=15)          # a count older than this says nothing of today's owner
 
 
