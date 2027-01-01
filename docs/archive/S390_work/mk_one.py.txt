@@ -1,0 +1,141 @@
+"""account1.py: the Backtest's own account with the user's rule of 1 January 2027 (one buy for one finished sale), made from account.py by named
+changes, each of which must be found once. Without a `Way` it is the engine as it is."""
+import os
+S = os.environ["S390_DIR"] + "/"
+P = S + "w390_work/site/src/engine/owntest/"
+s = open(P + "account.py").read()
+def sub(old, new):
+    global s
+    assert s.count(old) == 1, (s.count(old), old[:80])
+    s = s.replace(old, new)
+sub("class _Run:\n", '''@dataclass(frozen=True)
+class Way:
+    """One buy for one finished sale. `plan`: the waiting buy stays the share of the plan unless it stands under a selling rule that day, is at its upper
+    limit or has no trade (reading 1); False: always the next of that day's list (reading 2). `late`: that day's list is made of the closes so many
+    sessions before the purchase (1: the evening before, as the record signals; 0: the day's own close). `shut` False: a buy at its upper limit is made all
+    the same (only to see what each half of the rule costs)."""
+    plan: bool = True
+    late: int = 1
+    shut: bool = True
+
+
+@dataclass(slots=True)
+class Slot:
+    """A buy that waits: "sale" for a locked share to be sold, "limit" for its own upper limit to open, "free" when its turn had come and nothing could be bought."""
+    share: int
+    part: float
+    waits_for: str
+    asked: int
+    place: int
+    since: int
+    price: float
+
+
+class _Run:
+    way = None
+''')
+sub("        self.sells: dict[int, float] = {}                   # sales waiting, and the price they were due at\n",
+    "        self.sells: dict[int, float] = {}                   # sales waiting, and the price they were due at\n        self.slots: list[Slot] = []\n        self.notes: list[dict] = []\n        self.nights: list[dict] = []\n        self.plain, self.out = 0.0, set()\n")
+# the evening of the review
+a = s.index("        for j in new:\n            if w.get(j, 0.0) > 0 and self.high(t, j):")
+s = s[:a] + '''        if self.way is not None:
+            return self.one_for_one(i, t, w, before, new, gone, place)
+''' + s[a:]
+sub("    def review(self, m: int) -> None:\n", '''    def one_for_one(self, i: int, t: int, w: dict[int, float], before: dict[int, float], new: list[int], gone: list[int], place: dict[int, int]) -> set[int]:
+        ask = [j for j in new if w.get(j, 0.0) > 0]
+        self.plain, self.out = max([w[j] for j in ask], default=0.0), set(gone)
+        slot = lambda j, why: Slot(j, w.pop(j), why, i, place.get(j, 0), t, float(self.price[t, j]))      # noqa: E731
+        k = len(self.sells)
+        self.slots = [slot(j, "sale") for j in (ask[-k:] if k else [])] + [slot(j, "limit") for j in ask if j in w and self.way.shut and self.high(t, j)]
+        self.slots.sort(key=lambda b: b.place)
+        over = sum(w.values()) + sum(before[j] for j in self.sells) - 1
+        cut = 0.0
+        if over > 1e-12:                                             # the locked shares hold more money than the waiting buys leave: every purchase of the evening gets less, in step
+            more = {j: w[j] - before.get(j, 0.0) for j in w if w[j] > before.get(j, 0.0)}
+            f = cut = min(1.0, over / max(sum(more.values()), 1e-12))
+            for j, x in more.items():
+                w[j] -= x * f
+        self.nights.append(dict(fill=t, stuck=k, buys=len(ask), waits=sum(b.waits_for == "sale" for b in self.slots), shut=sum(b.waits_for == "limit" for b in self.slots),
+                                part=sum(before[j] for j in self.sells), cut=cut))
+        w |= {j: before[j] for j in self.sells}
+        return {j for j in w if j in before and self.low(t, j)}
+
+    def turn(self, d: int, done: int) -> None:
+        """Who is bought today: one waiting buy for each sale finished today, in rank order, and those whose own limit has opened."""
+        p, r, way = self.p, self.r, self.way
+        free = [b for b in self.slots if b.waits_for == "sale"][:done]
+        for b in free:
+            b.waits_for = "free"
+        ready = [b for b in self.slots if b.waits_for == "free" or (b.waits_for == "limit" and p.traded[d, b.share] and not self.high(d, b.share))]
+        if not ready:
+            return
+        i = d - way.late
+        F = readings(p, r, np.array([i]), [p.dates[i]])
+        held = {*self.units}
+        shut = lambda j: not p.traded[d, j] or self.high(d, j)      # noqa: E731
+        ok = F.may[0].copy()
+        ok[list(held | self.out)] = False
+        line = [int(j) for j in np.flatnonzero(ok)]
+        line = [line[k] for k in ranked(F.score[0][line])] if line else []
+        planned = {b.share for b in self.slots}
+        room = lambda: self._room(held)      # noqa: E731
+        for b in ready:
+            why, j = "", b.share
+            if way.plan:
+                who = F.may[0].copy()
+                who[list(held)] = F.stays[0][list(held)]
+                who[j] = bool(F.stays[0, j])
+                rank = 1 + int((who & (F.score[0] > F.score[0, j])).sum())
+                why = "rule" if not F.stays[0, j] or rank > r.place else "limit" if shut(j) else ""
+            if why or not way.plan:
+                j = next((k for k in line if k not in held and not shut(k) and not (way.plan and k in planned) and room().takes(k)), None)
+            if j is None:
+                continue
+            left = [x for x in self.slots if x.waits_for in ("free", "limit")]
+            cap = r.sector_cap - sum(u * p.ff[d, k] for k, u in self.units.items() if self.code[k] == self.code[j]) / self.value if r.sector_cap else 1.0
+            x = max(min(b.part if j == b.share else self.plain, max(self.cash, 0.0) / len(left), cap * self.value), 0.0)
+            self.slots.remove(b)
+            self.notes.append(dict(fill=b.since, done=d, sessions=d - b.since, plan=b.share, share=j, why=why or ("" if j == b.share else "list"), same=j == b.share, in_plan=j in planned,
+                                   part=x / self.value, full=x / max(b.part, 1e-12), kind=b.waits_for, move=float(p.ff[d, b.share] / p.ff[b.since, b.share] - 1)))
+            if x <= 1e-9:
+                continue
+            self.opened(j, b.asked, d, b.place, 0.0, x / self.value, "sale")
+            got = x * (1 - self.half_cost(d, j)) / float(self.price[d, j])
+            self.units[j] = got
+            self.cash -= x
+            held.add(j)
+            if self.ledger is not None:
+                self.ledger.move(j, sum(z[0] for z in self.ledger.lots.get(j, [])) + got * self.scale, float(self.price[d, j]), p.dates[d], self.half_cost(d, j))
+
+    def _room(self, held: set[int]) -> "_Room":
+        out = _Room(self.p, self.code, self.r.sector_slots)
+        for j in held:
+            out.takes(j)
+        return out
+
+    def review(self, m: int) -> None:
+''')
+sub("        self.sells, self.buys = {}, []\n", '''        self.sells, self.buys = {}, []
+        for b in self.slots:
+            self.notes.append(dict(fill=b.since, done=None, sessions=t - b.since, plan=b.share, share=None, why="next review", same=False, in_plan=False, part=0.0, full=0.0, kind=b.waits_for,
+                                   move=float(price[t, b.share] / b.price - 1)))
+        self.slots = []
+''')
+sub("dealt = bool(cutting or self.sells or self.buys) and", "dealt = bool(cutting or self.sells or self.buys or self.slots) and")
+sub("            for b in list(self.buys):\n                if self.p.traded[d, b.share] and not self.high", '''            if self.slots:
+                self.turn(d, before[1] - len(self.sells))
+                assert len(self.units) <= self.r.shares, (d, len(self.units))
+            for b in list(self.buys):
+                if self.p.traded[d, b.share] and not self.high''')
+sub("- {b.share for b in self.buys} if self.printed is None else set()", "- {b.share for b in self.buys} - {b.share for b in self.slots} if self.printed is None else set()")
+# a sale in the days between makes the book another one even when a purchase fills its place
+sub("        return before != (0, len(self.sells), len(self.buys)) or held != len(self.units)", "        return before != (0, len(self.sells), len(self.buys)) or held != len(self.units) or bool(self.notes and self.notes[-1][\"done\"] == d)")
+sub('''def run(p: Panel, r: Rules, *,''', '''def run1(p: Panel, r: Rules, way: Way | None, **kw) -> tuple[Account, "_Run"]:
+    x = _Run(p, r, None, kw.get("tax", True), 1.0, kw.get("books", False), False, None, NET)
+    x.way = way
+    return x.go(None), x
+
+
+def run(p: Panel, r: Rules, *,''')
+open(P + "account1.py", "w").write(s)
+print("made")

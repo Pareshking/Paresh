@@ -1,0 +1,26 @@
+"""What the Backtest's present waiting rule (S349) does on the evenings with a locked sale, beside the new one."""
+import sys, os
+S = os.environ["S390_DIR"] + "/"
+sys.path.insert(0, S + "w390_work/site"); os.environ["BACKTEST_PAGE_FILES"] = S + "bt_work/files"
+from dataclasses import replace
+from src.engine.owntest import files, settings, account1 as a1
+import numpy as np, pandas as pd
+for key, text in (("nifty_500", "1"), ("nifty_total_market", "1~list_n750~shares_20~place_90")):
+    p = files.panel(key)
+    for backs in ((0,), range(10)):
+        t = dict(evenings=0, part=0, whole=0, k=0, none=0, more=0, fewer=0, equal=0, over20=0, early=0, most=0)
+        for b in backs:
+            r = replace(settings.read(text).rules, day_back=b); a, x = a1.run1(p, r, None, books=True); at = {}
+            for q in a.books: at.setdefault(q[0], q)
+            for q in a.reviews:
+                if not q["waiting"]: continue
+                j = [k for k in q["asked"] if not p.lock[q["fill"], k] > 0]; held = at[q["fill"]][1]
+                part = sum(k in held for k in j); t["evenings"] += 1; t["part"] += part > 0; t["whole"] += len(j) - part; t["k"] += len(q["waiting"]); t["none"] += not j
+                w = len(j) - part; t["more"] += w > len(q["waiting"]); t["fewer"] += w < len(q["waiting"]); t["equal"] += w == len(q["waiting"])
+            t["most"] = max(t["most"], max(len(q[1]) for q in a.books)); rev = {q["fill"] for q in a.reviews}
+            t["over20"] += sum(len(at[q["fill"]][1]) > 20 for q in a.reviews)
+        print(key, len(backs), t)
+d = pd.read_csv("out/one_rows.csv"); d = d[d.lock == "close"]
+for l, q in d.groupby("list"):
+    z = q.pivot(index="back", columns="way", values="a_year")
+    for a, b in (("R1", "R2"), ("R1", "S349"), ("R1, sales only", "off")): print(l, a, "less", b, (z[a] - z[b]).round(2).tolist(), "mean", round((z[a] - z[b]).mean(), 2), "ahead in", int((z[a] > z[b]).sum()))
