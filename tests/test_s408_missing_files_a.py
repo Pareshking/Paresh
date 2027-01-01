@@ -229,3 +229,22 @@ def test_the_pages_hand_on_what_is_old():
     text = lambda m: open(m.__file__, encoding="utf-8").read()  # noqa: E731
     from src.newlook.figures import actions, stock
     assert all("old_calendar(" in text(m) for m in (dashboard, actions, watchlist, stock)) and all("known_to(" in text(m) for m in (watchlist, price_to_profit)) and "checked_to(" in text(stock)
+
+
+# ── nse_market_caps.csv: what a company is worth, and on which day ────────────
+
+def test_the_value_of_a_company_is_told_with_its_own_day(tmp_path, monkeypatch, log):
+    """A week old, the Screener said of every value "the closing price times all shares, on 31 December", and a share's page "the whole company costs"."""
+    from src.newlook.lib import shares, version
+    path = tmp_path / "caps.csv"
+    monkeypatch.setattr(version, "held", lambda name: path)
+    heading = "Symbol,MarketCap,AsOf,Source\n"
+    for rows, want in (("AAA,1,2026-12-31,x\nBBB,1,2026-12-31,x\n", {}), ("AAA,1,2026-12-31,x\nBBB,1,2026-12-19,x\n", {"BBB": "2026-12-19"}),
+                       ("AAA,1,2026-12-23,x\n", {"AAA": "2026-12-23", "": "2026-12-23"}), ("", None)):
+        path.write_text(heading + rows, encoding="utf-8")
+        assert shares.worth_on(DAY) == want
+    path.unlink()
+    assert shares.worth_on(DAY) is None and len(log) == 1
+    got = said("const C={" + cut("screener", "  value:{h:'Worth'", "\n") + "};const out=C.value.x().replace(/\\u00a0/g,' ');", [dict(M=dict(asof="2026-12-31", **more)) for more in ({}, {"worth_on": "2026-12-23"}, {"worth_on": 0})],
+               "const R$='Rs';")
+    assert got == [f"The closing price times all shares, {when}, in Cr of rupees." for when in ("on 31 December", "on 23 December", "as we last had it; the day\u2019s values are not here yet")]

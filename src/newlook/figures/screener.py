@@ -466,6 +466,7 @@ def make(site: Any, first: bool = False) -> dict:
         "trusts": sum(s not in sh.nse.index for s in main), "nowhere": len(sh.others) - sum(w[0] in sh.others for w in young), "wait": len(young), "old": {k: len({n for n in all_.names["oc"].values() if n in {q[0] for q in v}}) for k, v in order.items()},
         "small": made, "madeon": made["on"], "limits": int(limits.known), "equal": {k: others_by_equal_months(z) for k, z in terms.items()}, "grew": told["grew"], "tq": quarters_of(row), "nc": {o: n for o, n in sh.new_code.items() if o in row}, "rule": {"keep": int(r.buffer_n), "high": round((1 - r.high_pct) * 100), "averages": 2 if r.exit_ema != 50 else 1, "until": None},
         "nobook": [SHORT[k] for k, y in have.items() if book_of(y) is None], "away": moved_away(have), "sold": iso(sold), "part": int(first),
+        **({} if (worth := shares.worth_on(day)) is not None and "" not in worth else {"worth_on": worth[""] if worth else 0}),
     }
     card = [f for f in next(iter(row.values())) if f not in OPEN and f not in ("more", "one_quarter", "score")]
     each: dict[str, Any] = {s: [b[f] for f in card] for s, b in row.items()}

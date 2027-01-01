@@ -154,7 +154,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     kind = f.who["kind"]
     field = f" NSE files it under {escape(f.field)}." if f.field else ""
     was = f" Until {day(f.was[2], year=True)} its code was {escape(f.was[0])}" + (f" and its name {escape(f.was[1], quote=False)}" if f.was[1] else "") + "; its older prices and results are counted here." if f.was else ""
-    worth = f" The whole company costs <b>{rup(f.d['cap'])}{CR}.</b>" if f.d.get("cap") else ""
+    then = getattr(f, "worth_on", None)
+    worth = f" The whole company cost{'' if then else 's'} <b>{rup(f.d['cap'])}{CR}</b>{f' on {day(then)}' if then else ''}.".replace("</b>.", ".</b>") if f.d.get("cap") else ""
     if p is None:
         gone = kind == "gone"
         w["h1"] = f"{em}: <span>{'it is no longer listed on the NSE.' if gone else 'we have no price of it.'}</span>"

@@ -94,6 +94,7 @@ class Ground:
     asked: str | None = None            # the day of a calendar of board meetings that is not of these days
     splits_to: str | None = None        # the day to which splits are checked, when that is before today
     unsplit: bool = False               # nobody knows of a split
+    worth: dict | None = field(default_factory=dict)            # the day a company's value is of, where it is not today's (shares.worth_on)
 
 
 def ground(site: Any) -> Ground:
@@ -127,7 +128,7 @@ def ground(site: Any) -> Ground:
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.read(day), asked=changes.old_calendar(day),
-                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None)
+                  splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, worth=shares.worth_on(day))
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -748,7 +749,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         now = float(exact["filed"] if about["lender"] or e["times_kind"] else exact["without"])
     paid_ = compare(g, s, p, q, now, about["lender"] or bool(e and e["times_kind"])) if q else {}
     d: dict[str, Any] = {"d0": iso(p.index[0]) if len(p) else None, "px": [], "per": [], "bars": [], "week": [], "stuck": [], "cash": [], "own": [], "rd": [], "mv": [], "parts": None,
-                         "q": as_filed(q), "y": as_filed(y), "tr": [], "times": [], "five": [], "other": [], "of": None, "place": None, "score": None, "sec": at["sec"], "cap": at["value"], **{k: about[k] for k in ("group", "row")},
+                         "q": as_filed(q), "y": as_filed(y), "tr": [], "times": [], "five": [], "other": [], "of": None, "place": None, "score": None, "sec": at["sec"], "cap": at["value"] if g.worth is not None else None, **{k: about[k] for k in ("group", "row")},
                          "mid": g.middle.get(sec), "limited": None, "hi": None, "ath": None, "first": None, "use": [None, None]}
     MONEY = []
     if c and c["money"] and trade is None:
@@ -803,7 +804,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
-        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later,
+        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later,
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None),
         notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,

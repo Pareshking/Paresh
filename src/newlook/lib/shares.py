@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import CRORE
+from src.core.logger import logger
 from src.engine import metrics
 from src.loaders import share_counts
 from src.newlook.lib import price_to_profit, profits
@@ -27,6 +28,21 @@ OUTSIDE = "Outside the 750"
 PLAIN = {price_to_profit.OUTSIDE: "outside owners hold a part of it, and its results do not say who gets the other income",
          price_to_profit.ODD_TAX: "an odd tax or a one-off, and its results do not say which", price_to_profit.MANY: "many new shares came within the year",
          "hardly any profit is left": "hardly any profit is left", "hardly any profit or loss": "hardly any profit is left"}
+
+
+def worth_on(day: pd.Timestamp) -> dict[str, str] | None:
+    """{share: the day its company's value is of}, of those that are not of `day` itself, "" for the newest of all; None when the night's file of values is not
+    here: the values are then those of the last list, of no day we could name."""
+    from src.newlook.lib import version
+    try:
+        on = pd.read_csv(version.held("nse_market_caps.csv"), usecols=["Symbol", "AsOf"], dtype=str).dropna().drop_duplicates("Symbol").set_index("Symbol")["AsOf"].str[:10]
+        newest = on.max() if len(on) else None
+    except (OSError, ValueError) as exc:
+        newest = None
+        logger.warning("New look: nse_market_caps.csv could not be read (%s): the companies' values are those of the last list.", type(exc).__name__)
+    if newest is None:
+        return None
+    return {**on[on < iso(day)].to_dict(), **({"": newest} if newest < iso(day) else {})}
 
 
 def num(v, digits: int = 1) -> float | int | None:
