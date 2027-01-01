@@ -230,3 +230,12 @@ def test_small_words():
     assert said(reported="2026-11-05")["when"][0] == ["Reported", "5 November, 55 days ago"] and said(reported="2025-11-13")["when"][0] == ["Reported", "13 November 2025, 412 days ago"]
     short = names.shorts({"21STCENMGM": "21st Century Management Services", "FACT": "Fertilisers and Chemicals Travancore", "FIBE": "Social Worth Technologies", "63MOONS": "63 Moons Technologies"})
     assert short == {"21STCENMGM": "21st Century", "FACT": "FACT", "FIBE": "Fibe", "63MOONS": "63 Moons"}
+
+
+def test_two_quarters_in_a_row_with_one_number_of_shares_have_it():
+    """BPL Pharma: 2.4 crore shares in its last two years, a fifth of that in those before."""
+    rows = [(10.0, 0.0, 13.0, 20.0)] * 5 + [(-44.0, 10.0, -59.0, -18.33), (-27.0, 9.0, -36.0, -11.88)]
+    over = price_to_profit.spread_over("AAA", None, list(ENDS[-7:]), [r[0] for r in rows], [r[3] for r in rows])
+    assert over[-2:] == pytest.approx([44 / 18.33, 27 / 11.88])
+    assert price_to_profit.business_a_share(0.0, 44.0, 38.4, 30.7) == pytest.approx(38.4 / 30.7)        # 0.00 beside 44 crore is a gap in the file
+    assert price_to_profit.business_a_share(0.0, 1.0, -33.75, 288.0) == pytest.approx(-34.75 / 288)

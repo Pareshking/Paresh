@@ -1,3 +1,4 @@
+8aa56eec S404: two quarters in a row with one number of shares have it; 0.00 beside 44 crore is a gap in the file
 2852870b S404: the words for a share without quarters stand where no other branch writes
 50366fa3 S404: a file the night did not bring costs its own part of the pages; three names and a few small words
 b27dd796 WIP: a missing nightly file costs its own part; short names; times under 1.5
@@ -9,4 +10,3 @@ ddb9c349 WIP: group 5, a share's profit of the business by the number of shares
 6070bf39 Join account A's branch at b1b025af (S388, S400)
 b1b025af S400: the kind of owner for 332 companies joins the new pages
 712bed5b Merge commit '56060282' into claude/amazing-hopper-kwcpmz
-ce61070e S356 and S378 done, S401: what is left of the look at every page

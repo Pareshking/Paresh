@@ -319,7 +319,8 @@ def spread_over(s: str, x: Inputs | None, ends: list, net: list, eps: list) -> l
         near = [own[k] for k in sorted((k for k in sure if k != i), key=lambda k, i=i: abs(k - i))[:5]]
         usual = max(_median(near), shares_on(s, ends[i], x) or 0) if near else None
         others = [v for v in (usual, now) if v and v > 0]
-        out.append(n if n is not None and (not others or any(not _far(n, v) for v in others)) else others[0] if others else None)
+        beside = [own[k] for k in (i - 1, i + 1) if k in sure]      # two in a row with the same number: then it is one, whatever it was in other years
+        out.append(n if n is not None and (not others or any(not _far(n, v) for v in (*others, *beside))) else others[0] if others else None)
     return out
 
 
@@ -334,6 +335,8 @@ def business_a_share(eps: float | None, net: float, x: float, over: float | None
         return eps
     if eps * net > 0 and abs(x) <= abs(net):
         return eps * x / net
+    if eps == 0 and over and abs(net) / over >= .5:
+        return x / over                 # 0.00 beside 44 crore is a gap in the file, no profit a share (Sigachi, the year to March 2023)
     return eps - (net - x) / over if over else None
 
 

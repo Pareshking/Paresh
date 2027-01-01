@@ -152,3 +152,37 @@ no sector limit            27.254 -65.85 2001-09-17 since 2010 23.467 before 33.
 FINDING: page says "no figure with dividends starts in 1999" but same card prints index "with dividends 14.7% [since 1999]".
 ## ITEM 6 own: TRI file ends 24 Dec 2026: 14.69 to there, 14.68 stretched by price to 31 Dec; page 14.6793; since 2010 11.71 (page 11.7164): agree.
 ## ITEM 3 by reading: every number of "What to expect" stands in S386_ODDS/page_text.md and README table ("What will be printed"): agree. Checking the "why less than half" figures on data next (bt_work/odds.py).
+## ITEM 3 own figures: lead Jan 2022-Nov 2026 8.25 (page text 8.2 ok), Jul 2024-Nov 2026 -0.07 ("nothing", ok); but to 31 Dec 2026, the page's own date: 8.95 and +1.5. Momentum indices to 30 Nov: +0.50, -0.07, -6.01: agree with text (+0.5,-0.1,-6.0); to 31 Dec +0.3,-0.2,-6.7.
+M30 last three years 2.58 / 6.76, since 25 Aug 2020 15.06/15.43: agree.
+## ITEM 2: the page's waits: 35 purchases + 25 sales; on my own lock table (raw bars, bands by era) all 60 due days are limit days of the right side; 7 more purchases waited for money. NSE's archive answers (200) for 2000, 2015. Rows for ten share-days: bt_work/nse, bhav.txt
+- NSE archive rows, 11 share-days of the page's waits (GLOBALTELE, SATYAMCOMP 31 Mar 2000; VIKASWSP 29 Feb 2000; ABANLLOYD 31 Jul 2001; GODAVRFERT 30 Jun 2003; STCINDIA 31 Oct 2007; AKRUTI 31 Mar 2009; CASTEXTECH 30 Sep 2015; IBVENTURES 28 Sep 2018; SUZLON 30 Jun 2020; ATGL 28 Feb 2023; STLTECH 30 Sep 2026): all closed at the limit (8%, 5%, -4.1..-5%). 8 one price all day; 4 (GTL, Satyam, Vikas, Godavari) traded at other prices too, only closed at it (Satyam 903,809 shares 4507.85-4812).
+## ITEM 4 own runs beside own.tries (col 2 = own day a year): bt_work/three.txt
+30 shares                  28.191 -57.048 2001-09-17 since 2010 24.281 before 34.78 closed 1872 waited 36 29
+     page own.tries [26.1647, 27.1979, -64.0402, 3, 68, -1.0139, 29.0, -0.0159, 50.0, 'cannot tell']
+sell below 50-day          25.169 -65.017 2001-09-17 since 2010 19.286 before 35.309 closed 1986 waited 37 26
+     page own.tries [24.2355, 25.0812, -69.422, 3, 72, -1.5436, 14.0, -2.177, 0.0, 'cannot tell']
+within 10% of high         26.365 -57.571 2001-09-17 since 2010 22.469 before 32.933 closed 1319 waited 27 22
+     page own.tries [25.923, 26.4147, -62.1882, 4, 48, -1.2889, 17.0, -0.1775, 33.0, 'cannot tell']
+keep to place 40           25.166 -66.053 2001-09-17 since 2010 21.091 before 32.055 closed 2265 waited 49 24
+     page own.tries [24.4594, 24.7322, -68.1634, 3, 82, -1.1006, 25.0, -2.1585, 0.0, 'cannot tell']
+months 6-12                28.193 -60.424 2001-09-17 since 2010 23.167 before 36.763 closed 1192 waited 21 23
+     page own.tries [26.409, 28.3586, -66.2896, 2, 43, -0.3699, 44.0, -0.0599, 48.0, 'cannot tell']
+10 shares                  24.625 -67.413 2001-12-27 since 2010 18.959 before 34.371 closed 949 waited 24 16
+     page own.tries [23.9544, 24.5852, -73.9626, 3, 35, -1.2561, 33.0, -2.7046, 2.0, 'cannot tell']
+no lock before 2002        26.961 -63.874 2001-09-17 since 2010 22.63 before 34.295 closed 1452 waited 28 19
+     page own.tries None
+no lock since 2002         27.718 -65.822 2001-09-17 since 2010 23.685 before 34.525 closed 1451 waited 8 7
+     page own.tries None
+live 27.1313 [('Live rules', 27.1313, 23.0462, -66.6144, 23.2984), ('Until December 2026', 23.9408, 19.5579, -65.5071, 19.7683), ('Best mix (practice)', 29.8144, 25.4257, -60.4834, 25.9064), ('Middle exit', 26.359, 21.9185, -65.1693, 22.3727), ('30 shares by the 200-day average', 26.9387, 22.7246, -62.8955, 24.043), ('Close to the one-year high', 23.9509, 19.5472, -54.1779, 19.3784), ('Until December 2026, last week left out', 25.4375, 20.8479, -61.5802, 20.8647), ('Live rules, last week left out', 27.4812, 23.1719, -60.2934, 22.9714), ('Low-volatility momentum', 30.8083, 26.6596, -53.2408, 23.95), ('Plain return, 12 months', 21.9114, 19.0046, -78.6873, 19.5416), ('Calmest 20 shares', 13.5528, 11.9352, -46.231, 11.6315), ('Like a momentum index', 26.4899, 22.662, -74.2293, 23.0365)]
+## ITEM 1 after tax, own (page Jan 23.05, since 2010 19.80, deepest 71.0; Dec 19.56, 16.02):
+jan before 26.662 22.63
+   all costs off the gain (np.float64(22.924), np.float64(-69.226), '2001-09-17') since 2010 19.377
+   costs without the securities tax (np.float64(22.828), np.float64(-69.248), '2001-09-17') since 2010 19.271
+   costs not off the gain (np.float64(22.57), np.float64(-69.556), '2001-09-17') since 2010 19.177
+   law, all sold at the end (np.float64(22.617), np.float64(-69.248), '2001-09-17') since 2010 18.94
+dec before 24.607 20.125
+   all costs off the gain (np.float64(20.459), np.float64(-68.73), '2001-09-17') since 2010 16.531
+   costs without the securities tax (np.float64(20.282), np.float64(-68.758), '2001-09-17') since 2010 16.33
+   costs not off the gain (np.float64(19.879), np.float64(-69.144), '2001-09-17') since 2010 16.172
+   law, all sold at the end (np.float64(20.145), np.float64(-68.758), '2001-09-17') since 2010 16.117
+- builder wrapper mk.py gave files/own_test_tables.parquet (to 24 Dec 2026; locks 199,955). next: run page engine own test 3 settings
