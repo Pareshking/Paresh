@@ -11,10 +11,12 @@ What the figures are, and what they are not:
 """
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 import pandas as pd
 
+from src.newlook.lib import price_to_profit
 from src.newlook.lib.shares import num, shown
 
 FILE = "reference/screener_companies.csv"
@@ -27,6 +29,8 @@ RAISED = .1                         # new money of a year, of all money in the b
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 # Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit
 PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)"}
+GROUPS = {"Holding Company", "Investment Company"}      # the exchange's word for them, whatever they live on
+BROKERS = {"CHOICEIN"}              # of those, one that lives on its customers as a broker; its filing has no line that says so
 
 
 def read(path: Path | None = None) -> pd.DataFrame | None:
@@ -38,10 +42,16 @@ def read(path: Path | None = None) -> pd.DataFrame | None:
     return t.sort_values(["symbol", "part", "period_end"]).set_index("symbol")
 
 
-def trade(own: str | None, basic: str | None) -> str | None:
+def trade(own: str | None, basic: str | None, handles: bool = False) -> str | None:
     """What makes the question of its money another one: "a lender", "an insurer", "a holding company" (price_to_profit), "passes" where its
-    customers' money goes through its accounts; None for every other company."""
-    return own or ("passes" if basic in PASSES else None)
+    customers' money goes through its accounts (of a so-called holding company only if it `handles` it); None for every other."""
+    return own or ("passes" if basic in PASSES or handles and basic in GROUPS else None)
+
+
+def handles(s: str, q: pd.DataFrame) -> bool:
+    """Whether a part of its money is its customers', by its last quarters (profits.read): a tenth of its sales is interest on loans (JM Financial,
+    Edelweiss, Religare), or it is a broker. Rane Holdings, which makes parts of cars, is asked about its money like every maker."""
+    return s in BROKERS or "f_lent" in q and q["f_lent"].sum() >= .1 * q["f_sales"].sum() > 0
 
 
 def name(end: pd.Timestamp) -> str:
@@ -161,21 +171,22 @@ def earned(rows: pd.DataFrame, day: pd.Timestamp) -> dict | None:
 
 # ── the years of the picture ──────────────────────────────────────────────────
 
-def years(rows: pd.DataFrame, lender: bool, factor: float, without) -> list[dict]:
+def years(rows: pd.DataFrame, lender: bool, factor: float, without, over=partial(price_to_profit.spread_over, "", None)) -> list[dict]:
     """The company's own years, oldest first, in the form of figures/stock.py `years_of`: from its yearly table. `without`: the site's one rule for the
-    profit without other income. A year of another length is left out."""
+    profit without other income; `over`: price_to_profit.spread_over of this company. A year of another length is left out."""
     rows = rows[(rows["months"] == 12) & rows["net_profit"].notna() & rows["sales"].notna()]
     if rows.empty:
         return []
     q = rows.reset_index().rename(columns={"period_end": "quarter_end"}).assign(sales_label="Revenue" if lender else "Sales")
     core = q["net_profit"] if lender else without(q)
     usual, out = q["other_income"].median(), []
-    for r, x in zip(q.itertuples(), core, strict=True):
+    many = over(q["quarter_end"].tolist(), q["net_profit"].tolist(), (q["eps"] / factor).tolist())
+    for r, x, n in zip(q.itertuples(), core, many, strict=True):
         sales = r.sales + (r.other_income if lender and _ok(r.other_income) else 0)
         eps = r.eps / factor if _ok(r.eps) else None
         odd = not lender and r.net_profit > 0 and r.other_income - usual > .25 * r.net_profit
         comparable = _ok(r.tax_pct) and 0 <= r.tax_pct <= 60 and _ok(r.other_income)
-        one = {"e": name(r.quarter_end), "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "eps": num(eps, 2), "ex": num(eps * x / r.net_profit, 5) if eps is not None and r.net_profit else None,
+        one = {"e": name(r.quarter_end), "sales": shown(sales, 2), "net": shown(r.net_profit, 2), "x": shown(x, 2), "eps": num(eps, 2), "ex": num(price_to_profit.business_a_share(eps, r.net_profit, x, n), 5),
                "lend": None, "ok": True, "asfiled": bool(lender or not comparable), "m": None if lender or not sales else shown(r.net_profit / sales * 100, 3), "mx": None if lender or not sales else shown(x / sales * 100, 3)}
         out.append(one | ({"odd": True, "like": True} if odd else {}))
     return out

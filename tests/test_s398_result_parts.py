@@ -22,7 +22,31 @@ WHOLE = dict(sales=900, other=12, once=-8, assoc=0, regul=0, gone=0, pbt=100, ta
 def test_the_quarter_is_taken_and_not_the_half_year_beside_it():
     rows = _lines(1, Q2, "2026-04-01", **{k: 2 * v for k, v in WHOLE.items()}) + _lines(1, Q2, "2026-07-01", **WHOLE)
     p = rp.parts(pd.DataFrame(rows)).iloc[0]
-    assert (p["sales"], p["once"], p["net"], p["owners"], p["kind"], p["filed"]) == (900, -8, 75, 70, "INDAS", "2026-10-30")
+    assert (p["sales"], p["once"], p["net"], p["owners"], p["filed"]) == (900, -8, 75, 70, "2026-10-30 19:00")
+
+
+def test_of_a_quarter_filed_twice_the_later_counts_and_the_groups_before_the_companys_own():
+    def at(sent, file, **more):
+        return [{**r, "sent": sent} for r in _lines(file, Q2, "2026-07-01", **{**WHOLE, **more})]
+    first, later = at("2026-10-30 19:00:00", 7, net=75), at("2026-11-02 10:00:00", 3, net=76)
+    assert rp.parts(pd.DataFrame(later + first))["net"].tolist() == [76]
+    own = [{**r, "group": False} for r in at("2026-11-09 10:00:00", 9, net=40)]
+    assert rp.parts(pd.DataFrame(first + own))["net"].tolist() == [75]
+
+
+def test_an_insurers_filing_leaves_an_empty_row_that_is_not_read(tmp_path):
+    lines = pd.DataFrame(_lines(1, Q2, "2026-07-01", **WHOLE) + _lines(2, Q2, "2026-07-01", symbol="LIFE", other=3))
+    p = rp.parts(lines)
+    assert p["symbol"].tolist() == ["AAA", "LIFE"] and p.loc[1, rp.PARTS].isna().all()
+    p.to_csv(tmp_path / "x.csv", index=False)
+    assert rp.read(tmp_path / "x.csv")["symbol"].tolist() == ["AAA"] and rp.read(tmp_path / "none.csv") is None
+
+
+def test_what_other_income_was_comes_from_the_cash_flow_since_april():
+    flow = [{**_lines(1, Q2, "2026-04-01", sales=0)[0], "line": n, "value": str(v * 1e7)} for n, v in
+            {"AdjustmentsForInterestIncome": 15, "AdjustmentsForDividendIncome": -1, "AdjustmentsForFairValueGainsLosses": -575}.items()]
+    p = rp.parts(pd.DataFrame(_lines(1, Q2, "2026-07-01", **WHOLE) + flow)).iloc[0]
+    assert p[rp.SINCE_APRIL].tolist() == [15, 1, 575] and p["sales"] == 900         # a gain in price is taken off the cash flow: written with a minus
 
 
 def test_a_breakdown_is_no_total():
@@ -104,3 +128,57 @@ def test_a_lender_stays_as_filed_and_without_a_filing_nothing_changes():
     q = _ours(other_income=40., tax_pct=25.)
     assert profits.without_other_income(q.assign(sales_label="Revenue").join(lines)).tolist() == [75]
     assert profits.without_other_income(q).tolist() == [45] == profits.without_other_income(q.join(lines * float("nan"))).tolist()
+
+
+# ---- the script (scripts/collect_result_parts.py) ----
+def _filed(symbol, sent, group="Consolidated", quarter="30-SEP-2026"):
+    return {"symbol": symbol, "qe_Date": quarter, "consolidated": group, "broadcast_Date": sent, "xbrl": f"https://x/{symbol}_{sent[:2]}.xml", "type": "Integrated Filing- Financials"}
+
+
+def _held(**r):
+    return pd.DataFrame([{**dict.fromkeys(rp.COLUMNS), "symbol": "AAA", "quarter_end": pd.Timestamp(Q2), "group": True, "filed": "2026-10-30 19:00", **r}])
+
+
+def test_only_what_is_new_is_asked_for():
+    from scripts import collect_result_parts as c
+    who = ["AAA", "BBB"]
+    there = _filed("AAA", "30-Oct-2026 19:00:12")
+    ask = lambda rows, held: [(r["symbol"], r["sent"][:10]) for r in c.unread(rows, held, who)]  # noqa: E731
+    assert ask([there], _held()) == []
+    assert ask([there, _filed("AAA", "02-Nov-2026 10:00:00")], _held()) == [("AAA", "2026-11-02")]
+    assert ask([there], _held(group=False, filed="2026-11-09 10:00")) == [("AAA", "2026-10-30")]
+    assert ask([there, _filed("BBB", "31-Oct-2026 10:00:00"), _filed("CCC", "31-Oct-2026 10:00:00")], _held()) == [("BBB", "2026-10-31")]
+
+
+def test_the_night_adds_what_came_and_no_answer_changes_nothing(monkeypatch):
+    import gzip
+    import json
+
+    from scripts import collect_result_parts as c
+    from scripts.collect_results_calendar import CalendarError
+    monkeypatch.setattr(c, "COMPANIES", c.QUARTERS)
+
+    def refused():
+        raise CalendarError("HTTP 403")
+    held = _held(sales=1., net=1., pbt=1.)
+    assert c.lately(held, 1, ask=refused, get=None) is None
+
+    def get(todo, to):
+        for r in todo:
+            rows = [(x["line"], x["start"], x["end"], "", x["value"]) for x in _lines(1, Q2, "2026-07-01", **WHOLE)]
+            (to / "one.json.gz").write_bytes(gzip.compress(json.dumps({**{k: r[k] for k in ("symbol", "quarter", "group", "sent")}, "file": "one", "lines": rows}).encode()))
+    new = c.lately(held, 1, ask=lambda: [_filed("TCS", "30-Oct-2026 19:00:12")], get=get)
+    assert new["symbol"].tolist() == ["AAA", "TCS"] and new.loc[1, "once"] == -8 and new.loc[0, "filed"] == "2026-10-30 19:00"
+    assert c.lately(held, 1, ask=lambda: [_filed("TCS", "30-Oct-2026 19:00:12")], get=lambda todo, to: None) is None
+
+
+def test_a_page_of_the_list_without_a_total_does_not_end_it(monkeypatch):
+    """1 January 2027: the second page said 0 in all; the list of 31,832 filings ended at 10,000."""
+    from scripts import collect_result_files as files
+    from scripts import collect_results_calendar as cal
+    pages = iter([{"data": [1] * 2, "totalCount": 5}, {"data": [2] * 2, "totalCount": 0}, {"data": [3], "totalCount": 5}])
+    monkeypatch.setattr(files, "SIZE", 2)
+    monkeypatch.setattr(files.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cal, "_get_json", lambda *a: next(pages))
+    monkeypatch.setattr(cal, "_url", lambda s, p: p)
+    assert files.listing(None) == [1, 1, 2, 2, 3]

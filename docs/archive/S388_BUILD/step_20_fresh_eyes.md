@@ -49,3 +49,17 @@ How: beside its drawing, every fold opened, every choice pressed once, a program
 ## Not looked at
 - A day with trades, late prices, an empty list: only the evening of 31 December. Backtest: not on this branch.
 - Real Firefox, Safari or a phone: only Chromium is here. "Away and Back" is green in all three engines on GitHub (run 53094018754, d27289a7).
+
+## Other days than 31 December (S401, branch s401-days)
+
+Made-up closes in a sandbox of its own, the night's writers run on them, the page's clock set to the hour. Tests: `tests/test_s401_other_days.py`, each fails on the code before it.
+
+| Day | Read | Mended |
+|---|---|---|
+| Mon 4 Jan, evening | 13 pages; `newlook_check` no fault but the stock page at 320 px | "since 1 January" without its year; selling rules "decide for the first time" in the past; "It is usual" under a loss; "-0.0 points"; +27% beside 28% (cut, not rounded); a bar narrower than nought |
+| Mon 4 Jan, 23:59, Monday's closes missing | Dashboard, Actions, Portfolio, Market, Screener, Indices | "Fri 1 Jan, tonight", "If decided tonight"; "45.01 of the 750 shares"; random lists without the day they end; stock page 320 px wide |
+| Sat 2 and Sun 3 Jan, evening (go-live) | all but Backtest and the stock page; Watchlist empty and with eight shares | Friday's closes called "today" (`NIGHTOF` in theme.js: today's until six the next morning); "-1.0% in the year, 0.0% deepest fall" on Indices |
+
+The night (`newlook_night.py`): with the five practice ledgers of 1 January all ten pages and 3,213 shares are made; with the nine of 1 February all ten pages. Before the mend Portfolio was left out.
+
+Left: Saturday's Backtest and stock page; `newlook_check` on Saturday; Tuesday morning and a day late; 28 and 29 January; missing, old and empty files; an empty list (sandboxes for the last three are made). Without `nse_market_caps.csv` Screener, Guide and Dashboard are not made: the last figures stand.

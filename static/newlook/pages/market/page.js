@@ -390,7 +390,7 @@ function render(){today();safe('c-wait',wait);profits();safe('c-flow',money);saf
 
 /* ================= THE WORDS. Each sentence once, with its form for up, down, level, none, one, more and not here ================= */
 const R$='\u20B9',myr=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),mName=s=>MON[+s.slice(5,7)-1],when=s=>s.slice(0,4)===END.slice(0,4)?longDay(s):full(s);
-const w0=v=>nf(Math.abs(v)),went=(v,p=1)=>Math.abs(v)<.5*10**-p?'did not move':(v<0?'fell ':'rose ')+un(v,p),plural=(n,a,b=a+'s')=>num(n)+' '+(n===1?a:b),lead=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1);
+const w0=v=>nf(Math.abs(v)),went=(v,p=1)=>Math.abs(v)<.5*10**-p?'did not move':(v<0?'fell ':'rose ')+un(v,p),plural=(n,a,b=a+'s')=>num(n)+' '+(n===1?a:b),lead=v=>{const t=Math.abs(v).toFixed(1);return(t==='0.0'?'':v>0?'+':'\u2212')+t};
 const lakh=v=>R$+(Math.abs(v)/1e5).toFixed(Math.abs(v)>=1e6?1:2)+'\u00a0lakh\u00a0Cr',hund=v=>Math.round(v/100)*100,crs=v=>Math.abs(v)>=99950?lakh(v):R$+Math.abs(hund(v)).toLocaleString('en-IN')+'\u00a0Cr',lk2=v=>(v<0?'\u2212':'+')+(Math.abs(v)/1e5).toFixed(2);
 /* a share of a hundred as one would say it: [about one in four, three in four] */
 const inWords=p=>p>=22&&p<=28?['about one share in four','three in four']:p>=18&&p<22?['about one share in five','four in five']:p>28&&p<=36?['about one share in three','two in three']:p>=47&&p<=53?['about half the shares','half']:null;

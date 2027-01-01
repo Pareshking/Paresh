@@ -36,6 +36,8 @@ const phone=matchMedia('(max-width:47.99em)');
 /* closes that are overdue: a trading day's are due by nine the next morning, Indian time. '' while they are in time, else the Dashboard's own warning. dates: [the check,
    the close it buys at], the next one first; shut: the holidays; busy: newer figures are on their way */
 const NOWIN=()=>new Date(Date.now()+198e5).toISOString().slice(0,16),isPast=(d,now=NOWIN())=>now>=d+'T15:30';
+/* is it still the evening of these closes, or the night after, until six? Only then are they "today's" and is it "tonight"; on a weekend or the next morning the day is named */
+const NIGHTOF=(d,now=NOWIN())=>iso(new Date(+dt(now)-(now.slice(11)<'06:00'?864e5:0)))===d;
 const overdue=(last,dates,shut,busy,now=NOWIN())=>{const to=+dt(now)-(now.slice(11)>='09:00'?1:2)*864e5,off=new Set(shut);let late=false;
   for(let t=+dt(last)+864e5;t<=to;t+=864e5)if(new Date(t).getUTCDay()%6&&!off.has(iso(new Date(t))))late=true;if(busy||!late)return'';
   const[W,B]=dates.find(s=>s[1]>last)||[];return`<b>Everything below is from ${day(last,{wd:1})}.</b> ${B&&isPast(B,now)?`A new list was due to be bought on ${day(B,{wd:1})}; this is still the old one.`:B===now.slice(0,10)?'A new list is due to be bought at today\u2019s close. We cannot show it until the prices arrive.':W&&isPast(W,now)?`The next check was due at the close of ${day(W,{wd:1})}. We cannot show it until the prices arrive.`:'We cannot say what has happened since.'}`};

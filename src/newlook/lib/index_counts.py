@@ -294,14 +294,15 @@ def best_then_next(close: pd.DataFrame, names: dict, keys: list[str], against: s
 
 
 def size_years(close: pd.DataFrame, sizes, day: pd.Timestamp, first: int = 2017) -> dict[str, dict]:
-    """For each size and calendar year: the change, and the deepest fall from a high to a later low inside the year."""
+    """For each size and calendar year: the change, and the deepest fall from a high to a later low inside the year, which opens at the last close
+    before it, as in index_past.by_year: on the first session of a year that lost 1% the fall is 1%, not nought."""
     out = {}
     for name, k in sizes:
         s, years = (close[k].dropna() if k in close else pd.Series(dtype=float)), {}
         for y in range(first, day.year + 1):
             z, was = s[f"{y}-01-01":f"{y}-12-31"], s[:f"{y - 1}-12-31"]
             if len(z) and len(was) and was.index[-1].year == y - 1:
-                years[str(y)] = [number((z.iloc[-1] / was.iloc[-1] - 1) * 100, 6), number(drawdown(z).min() * 100, 6)]
+                years[str(y)] = [number((z.iloc[-1] / was.iloc[-1] - 1) * 100, 6), number(drawdown(pd.concat([was.iloc[-1:], z])).min() * 100, 6)]
         out[name] = years
     return out
 

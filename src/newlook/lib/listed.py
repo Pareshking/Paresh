@@ -51,7 +51,7 @@ class Listed:
             raw = pd.read_csv(NSE / "equity_l.csv", dtype=str)
         except (OSError, ValueError) as exc:
             logger.warning("New look: NSE's list of shares not read (%s): only ranked shares are known.", type(exc).__name__)
-            return pd.DataFrame(columns=["name", "series", "first"])
+            return pd.DataFrame(columns=["name", "series", "first"], index=pd.Index([], dtype=str))
         raw.columns = [c.strip() for c in raw.columns]
         out = pd.DataFrame({"name": raw["NAME OF COMPANY"].map(_text), "series": raw["SERIES"].str.strip(),
                             "first": pd.to_datetime(raw["DATE OF LISTING"].str.strip(), format="%d-%b-%Y", errors="coerce")})

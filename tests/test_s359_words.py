@@ -2,6 +2,8 @@
 companies that do not exist."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pandas as pd
 import pytest
 
@@ -212,16 +214,16 @@ def test_its_own_years_stand_in_the_measure_of_todays_shares():
 
 def test_the_years_of_the_picture_begin_after_a_part_left_and_the_lenders_part_is_not_asked_of_every_trade(monkeypatch):
     from src.newlook.figures import stock
-    left = []
+    left, ground = [], SimpleNamespace(inputs=None)           # no file of share counts here
     monkeypatch.setattr(stock, "_parted", lambda g, s: left)
     about = {"lender": False, "factor": 1.0, "own": None, "end": 3, "group": True}
     y = [{"e": "Mar 2026", "net": 72}, {"e": "TTM", "net": 80}]
     c = of(*[year(e) for e in MARCH], twelve())
-    got = stock._own_years(None, "AAA", y, about, c, None)
+    got = stock._own_years(ground, "AAA", y, about, c, None)
     assert [r["e"] for r in got] == ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026", "TTM"] and [r["lend"] for r in got] == [4, 4, 4, 4, 4, 10]
-    assert all(r.get("lend") is None for r in stock._own_years(None, "AAA", y, about, c, "passes"))      # what a broker pays its customers' lenders is its trade
+    assert all(r.get("lend") is None for r in stock._own_years(ground, "AAA", y, about, c, "passes"))      # what a broker pays its customers' lenders is its trade
     left.append((pd.Timestamp("2025-06-01"), .5))
-    assert [r["e"] for r in stock._own_years(None, "AAA", y, about, c, None)] == ["Mar 2025", "Mar 2026", "TTM"]
+    assert [r["e"] for r in stock._own_years(ground, "AAA", y, about, c, None)] == ["Mar 2025", "Mar 2026", "TTM"]
 
 
 def test_without_a_file_the_page_says_so(tmp_path):
@@ -276,5 +278,5 @@ def test_a_bank_without_quarters_is_still_a_bank():
 
     from src.newlook.figures import stock
     kinds = pd.DataFrame({"Sector": ["Financial Services", "Healthcare"], "Industry": ["Insurance", "Pharma"], "Basic_Industry": ["Life Insurance", "Pharmaceuticals"]}, index=["LIFE", "PILL"])
-    g = NS(inputs=NS(sector=kinds))
+    g = NS(inputs=NS(sector=kinds), quarters=pd.DataFrame(columns=["symbol"]))
     assert [stock.own_business(g, *a) for a in (("LIFE", "Sales"), ("PILL", "Sales"), ("NEW", "Revenue"), ("NEW", "Sales"))] == ["an insurer", None, "a lender", None]
