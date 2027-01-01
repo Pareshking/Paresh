@@ -1,8 +1,8 @@
+5d5ff425 S330: the to-do list, the handover and the list of open points stay with the session that keeps them
+f7c9d366 S330: one page on how the 750's list follows NSE's notices, the night of 28 January and what was checked
+bcea7924 S330: findings, changelog, to-do and the test of the rehearsal's case (part)
+3e426b59 S330: the membership documents say how the 750's list follows NSE's notices (part)
+710267ba S330: the rehearsal's late-list case runs: with the notice the same three sells and buys both ways, without it a trade differs (part)
 75db9593 S330: the rehearsal gets a case in which NSE's Total Market file changes after the signal night (part, not yet run)
 c7b9cb12 S330: a placeholder is only what NSE includes at zero price; the code look-ups are quick; the tests pass (part)
 4491d055 S330: the notices are read each morning and evening, with the ledger's first version and the tests (part)
-577d6df5 S330: the 750's list follows NSE's notices, in the nightly step, the sum rule and the page's own download (part)
-e1b9b575 S368: the highs' file may be missing before its first run; the last close is taken, not filled
-b082f164 S368: closes that stop before the count are no split; the Data page trusts the count
-55c82419 S368: one all-time high and one day of it on every page, old and new
-a09bdaf6 Join account A's final version of 1 January

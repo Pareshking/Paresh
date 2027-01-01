@@ -1,0 +1,168 @@
+
+1. PETRONET, quarter to 30 Sep 2012: told 19 Oct 2012 13:12, counts on 19 Oct 2012 (Results Update, Quarter ended, 30-SEP-2012 (Standalone))
+   19 Oct 13:12 | Results Update, Quarter ended, 30-SEP-2012 (S | Petronet LNG Limited has informed the Exchange regarding the standalone Results for the quarter ended on 30-SEP-2012 as follows: Net Sales of Rs. 748789 lacs for the quarter ending on 30-SEP
+   19 Oct 13:13 | Financial Result Updates | Petronet LNG Limited has submitted to the Exchange the Standalone Financial Results for the period ended September 30,2012.
+   data file: []
+
+2. ABB, quarter to 30 Sep 2013: told 06 Nov 2013 12:11, counts on 06 Nov 2013 (Financial Result Updates)
+   06 Nov 12:11 | Financial Result Updates | ABB India Limited has submitted to the exchange the standalone financial results for the period ended 30-sep-2013.
+   06 Nov 12:16 | Press Release | ABB India Limited has informed the Exchange regarding a press release dated November 06, 2013, titled "ABB India Limited announces Q3 results".
+   data file: []
+
+3. HINDPETRO, quarter to 31 Dec 2011: told 09 Feb 2012 16:07, counts on 10 Feb 2012 (Financial Result Updates)
+   09 Feb 16:07 | Financial Result Updates | Hindustan Petroleum Corporation Limited has submitted to the Exchange the Standalone Financial Results along with Limited Review Report for the period ended December 31,2011.
+   09 Feb 16:11 | Results Update, Quarter ended, 31-DEC-2011 (S | Hindustan Petroleum Corporation Limited has informed the Exchange regarding the standalone Results for the quarter ended on 31-DEC-2011 as follows: Net Sales of Rs. 4791737 lacs for quarter 
+   data file: []
+
+4. SUPREMEINF, quarter to 30 Jun 2015: told 24 Aug 2015 09:45, counts on 24 Aug 2015 (Financial Result Updates)
+   14 Aug 18:08 | Trading Window | Supreme Infrastructure India Limited has informed the Exchange that closure of trading window is extended up to August 23, 2015 on account of postponement of Board Meeting to be held on Augu
+   24 Aug 09:45 | Financial Result Updates | Supreme Infrastructure India Limited has submitted to the exchange the standalone financial results along with the Limited Review Report for the period ended 30-Jun-2015.
+   data file: []
+
+5. PFC, quarter to 31 Dec 2012: told 30 Jan 2013 15:48, counts on 31 Jan 2013 (Financial Result Updates)
+   30 Jan 15:48 | Financial Result Updates | Power Finance Corporation Limited has submitted to the Exchange the Standalone Financial Results along with the Limited Review Report for the period ended December 31,2012.
+   30 Jan 15:59 | Results Update, Quarter ended, 31-DEC-2012 (S | Power Finance Corporation Limited has informed the Exchange regarding the standalone Results for the quarter ended on 31-DEC-2012 as follows: Net Sales of Rs. 446489 lacs for the quarter end
+   30 Jan 19:08 | Dividend | Power Finance Corporation Limited has informed the Exchange that the Board of Directors of the Company at its meeting held on January 30, 2013 have declared and approved the payment of inter
+   data file: []
+
+6. NILKAMAL, quarter to 30 Jun 2012: told 03 Aug 2012 18:28, counts on 06 Aug 2012 (Financial Result Updates)
+   03 Aug 18:28 | Financial Result Updates | Nilkamal Limited has submitted to the Exchange the Standalone Financial Results along with the Limited Review Report for the period ended June 30,2012.
+   03 Aug 19:37 | Press Release | Nilkamal Limited has informed the Exchange regarding a press release dated August 03, 2012 titled "Q1 FY 13 Financial Highlights".
+   data file: []
+
+7. CONCOR, quarter to 30 Sep 2016: told 15 Nov 2016 18:04, counts on 16 Nov 2016 (Financial Result Updates)
+   09 Nov 16:37 | Analysts/Institutional Investor Meet/Con. Cal | Container Corporation Of India Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   10 Nov 17:27 | Analysts/Institutional Investor Meet/Con. Cal | Container Corporation Of India Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   11 Nov 13:28 | Analysts/Institutional Investor Meet/Con. Cal | Container Corporation Of India Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   15 Nov 16:35 | Analysts/Institutional Investor Meet/Con. Cal | Container Corporation Of India Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   15 Nov 16:39 | Analysts/Institutional Investor Meet/Con. Cal | Container Corporation Of India Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   15 Nov 18:04 | Financial Result Updates | Container Corporation Of India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2016.
+   data file: []
+
+8. BAJAJ-AUTO, quarter to 31 Dec 2010: told 19 Jan 2011 13:20, counts on 19 Jan 2011 (Financial Result Updates)
+   19 Jan 13:20 | Financial Result Updates | Bajaj Auto Limited has submitted to the Exchange the Standalone Financial Results for the period ended December 31,2010.
+   19 Jan 13:24 | Results Update, Quarter ended, 31-DEC-2010 (S | Bajaj Auto Limited has informed the Exchange regarding the standalone Results for the quarter ended on 31-DEC-2010 as follows: Net Sales of Rs. 402818 lacs for quarter ending on 31-DEC-2010 
+   19 Jan 13:36 | Press Release | Bajaj Auto Limited has informed the Exchange regarding a press release dated January 19, 2011 on unaudited financial results of the company for the financial year ended December 31, 2010, ti
+   data file: []
+
+9. SUPREMEIND, quarter to 30 Jun 2011: told 25 Jul 2011 14:11, counts on 25 Jul 2011 (Financial Result Updates)
+   25 Jul 13:50 | Dividend | Supreme Industries Limited has informed the Exchange that the Board of Directors of the Company at its meeting held on July 25, 2011 has recommended Final Dividend @ 150% i.e. Rs.3/- (Rupees
+   25 Jul 14:11 | Financial Result Updates | Supreme Industries Limited has submitted to the Exchange the Standalone and Consolidated Financial Results for the period ended June 30,2011.
+   data file: []
+
+10. MOTHERSON, quarter to 30 Jun 2010: told 10 Aug 2010 10:27, counts on 10 Aug 2010 (Results Update, Quarter ended, 30-JUN-2010 (Consolidated))
+   10 Aug 10:27 | Results Update, Quarter ended, 30-JUN-2010 (C | Motherson Sumi Systems Limited has informed the Exchange regarding the consolidated Results for the quarter ended on 30-JUN-2010 as follows: Net Sales of Rs. 185863 lacs for quarter ending o
+   10 Aug 10:27 | Results Update, Quarter ended, 30-JUN-2010 (S | Motherson Sumi Systems Limited has informed the Exchange regarding the standalone Results for the quarter ended on 30-JUN-2010 as follows: Net Sales of Rs. 54249 lacs for quarter ending on 3
+   data file: []
+
+11. AAVAS, quarter to 30 Jun 2023: told 03 Aug 2023 14:31, counts on 03 Aug 2023 (data/results_told.csv)
+   03 Aug 14:29 | Outcome of Board Meeting | Aavas Financiers Limited has informed the Exchange regarding Outcome of Board Meeting held on August 03, 2023.
+   03 Aug 14:31 | Financial Result Updates | Aavas Financiers Limited has submitted to the Exchange, the financial results for the period ended June 30, 2023.
+   03 Aug 16:15 | Updates | Aavas Financiers Limited has informed the Exchange regarding 'Intimation under regulation 30 of SEBI LODR Regulations, 2015'.
+   03 Aug 16:29 | Press Release | Aavas Financiers Limited has informed the Exchange regarding a press release dated August 03, 2023, titled "Investor Release on the Financial and Operational Performance of the Company for Q
+   03 Aug 16:45 | Investor Presentation | Aavas Financiers Limited has informed the Exchange about Investor Presentation
+   03 Aug 17:34 | Analysts/Institutional Investor Meet/Con. Cal | Aavas Financiers Limited has informed the Exchange about Schedule of investor Call to be held on August 08, 2023.
+   04 Aug 15:08 | Copy of Newspaper Publication | Aavas Financiers Limited has informed the Exchange about Copy of Newspaper Publication of Unaudited Standalone and Consolidated Financial Results of the Company for the Quarter ended June 30
+   04 Aug 18:52 | Analysts/Institutional Investor Meet/Con. Cal | Aavas Financiers Limited has informed the Exchange about Link of Recording of Earnings Conference Call for the Quarter ended June 30, 2023
+   data file: ['03 Aug 2023 17:58']
+
+12. LTTS, quarter to 31 Mar 2024: told 25 Apr 2024 16:34, counts on 26 Apr 2024 (data/results_told.csv)
+   25 Apr 14:38 | ESOP/ESOS/ESPS | L&T Technology Services Limited has informed the Exchange regarding Allotment of 4700 Shares.
+   25 Apr 14:46 | ESOP/ESOS/ESPS | L&T Technology Services Limited has informed the Exchange regarding Grant of 51600 Options.
+   25 Apr 16:25 | Dividend | L&T Technology Services Limited has informed the Exchange that Board of Directors at its meeting held on April 25, 2024, recommended Final Dividend of 33 per equity share.
+   25 Apr 16:28 | Press Release | L&T Technology Services Limited has informed the Exchange regarding a press release dated April 25, 2024, titled "Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Re
+   25 Apr 16:32 | Updates | L&T Technology Services Limited has informed the Exchange regarding ' Mr. A.M. Naik (DIN:00001514), Founder Chairman of the Company, who is liable to retire by rotation at the ensuing Annual
+   25 Apr 16:34 | Financial Result Updates | L&T Technology Services Limited has submitted to the Exchange, the financial results for the period ended March 31, 2024.
+   25 Apr 17:01 | Investor Presentation | L&T Technology Services Limited has informed the Exchange about Investor Presentation
+   25 Apr 17:03 | Dividend Updates | L&T Technology Services Limited has informed the Exchange about Dividend Updates
+   25 Apr 17:10 | Updates | L&T Technology Services Limited has informed the Exchange regarding 'Appointment of Secretarial Auditor'.
+   25 Apr 17:43 | Press Release | L&T Technology Services Limited has informed the Exchange regarding a press release dated April 25, 2024, titled L&T Technology Services Unveils Strategic Reorganization .
+   25 Apr 18:29 | ESOP/ESOS/ESPS | Revised Filing - L&T Technology Services Limited has informed the Exchange regarding Grant of 51400 Options.
+   25 Apr 22:00 | Analysts/Institutional Investor Meet/Con. Cal | L&T Technology Services Limited has informed the Exchange about Link of Recording
+   26 Apr 15:10 | Copy of Newspaper Publication | L&T Technology Services Limited has informed the Exchange about Copy of Newspaper Publication
+   data file: ['26 Apr 2024 15:22']
+
+13. LALPATHLAB, quarter to 30 Jun 2019: told 13 Aug 2019 14:58, counts on 13 Aug 2019 (data/results_told.csv)
+   05 Aug 16:42 | Analysts/Institutional Investor Meet/Con. Cal | Dr. Lal Path Labs Ltd. has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   12 Aug 19:43 | Shareholders meeting | Dr. Lal Path Labs Ltd. has informed the Exchange regarding Proceedings of Annual General Meeting held on August 12, 2019
+   13 Aug 13:05 | Shareholders meeting | Dr. Lal Path Labs Ltd. has submitted the Exchange a copy Srutinizers report of Annual General Meeting held on August 12, 2019. Further, the company has informed the Exchange regarding voting
+   13 Aug 14:58 | Financial Result Updates | Dr. Lal Path Labs Ltd. has submitted to the Exchange, the financial results for the period ended June 30, 2019.
+   13 Aug 15:09 | Investor Presentation | Dr. Lal Path Labs Ltd. has informed the Exchange regarding Investor Presentation
+   13 Aug 15:15 | Press Release | Dr. Lal Path Labs Ltd. has informed the Exchange regarding a press release dated August 13, 2019, titled "Press Release for Unaudited Financial Results (Standalone and Consolidated)for the Q
+   13 Aug 18:53 | ESOP/ESOS/ESPS | Dr. Lal Path Labs Ltd. has informed the Exchange regarding Grant of 213841 Options.
+   data file: ['13 Aug 2019 15:51']
+
+14. ATGL, quarter to 31 Dec 2021: told 02 Feb 2022 18:13, counts on 03 Feb 2022 (data/results_told.csv)
+   29 Jan 17:25 | Updates | Adani Total Gas Limited has informed the Exchange regarding 'Letters of Intent (LoI) for development of City Gas DistributionNetwork under 11th CGD Bidding Round'.
+   31 Jan 14:21 | Press Release | Adani Total Gas Limited has informed the Exchange regarding a press release dated January 31, 2022, titled "Adani Total Gas Ltd to invest Rs 20,000 Cr in CGD sector in the next eight years".
+   02 Feb 18:13 | Financial Result Updates | Adani Total Gas Limited has submitted to the Exchange, the financial results for the period ended December 31, 2021.
+   data file: ['03 Feb 2022 13:13']
+
+15. ZENSARTECH, quarter to 31 Mar 2020: told 14 May 2020 20:49, counts on 15 May 2020 (data/results_told.csv)
+   08 May 19:38 | Analysts/Institutional Investor Meet/Con. Cal | Zensar Technologies Limited has informed the Exchange regarding Analysts/Institutional Investor Meet/Con. Call Updates
+   13 May 17:04 | Updates | Zensar Technologies Limited has informed the Exchange regarding 'Submission of newspaper notice for transfer of equity shares to IEPF'.
+   14 May 20:43 | Outcome of Board Meeting | Zensar Technologies Limited has informed the Exchange regarding Board meeting held on May 14, 2020.
+   14 May 20:49 | Financial Result Updates | Zensar Technologies Limited has submitted to the Exchange, the financial results for the period ended March 31, 2020.
+   14 May 21:04 | Press Release | Zensar Technologies Limited has informed the Exchange regarding a press release dated May 14, 2020, titled "Zensar reports 5.8% YoY growth in revenue for FY20Digital Business growth at 21.9%
+   14 May 21:10 | Investor Presentation | Zensar Technologies Limited has informed the Exchange regarding Investor Presentation
+   15 May 09:10 | Book Closure | Zensar Technologies Limited has informed the Exchange that the Company has fixed Book Closure from July 29, 2020 to August 5, 2020 for the purpose of Annual General Meeting
+   data file: ['15 May 2020 14:42']
+
+16. NIACL, quarter to 31 Dec 2021: told 11 Feb 2022 19:45, counts on 14 Feb 2022 (data/results_told.csv)
+   02 Feb 16:33 | Trading Window | The New India Assurance Company Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015
+   03 Feb 15:57 | Copy of Newspaper Publication | The New India Assurance Company Limited has informed the Exchange about Copy of Newspaper Publication
+   11 Feb 19:41 | Outcome of Board Meeting | The New India Assurance Company Limited has informed the Exchange regarding Board meeting held on February 11, 2022.
+   11 Feb 19:43 | Outcome of Board Meeting | The New India Assurance Company Limited has informed the Exchange regarding Outcome of Board Meeting held on February 11, 2022.
+   11 Feb 19:45 | Financial Result Updates | The New India Assurance Company Limited has submitted to the Exchange, the financial results for the period ended December 31, 2021.
+   11 Feb 19:49 | Change in Management | The New India Assurance Company Limited has informed the Exchange about change in Management
+   11 Feb 20:37 | Corrigendum | The New India Assurance Company Limited has informed the Exchange regarding Corrigendum to Other revision in Outcome of Board meeting
+   11 Feb 20:38 | Outcome of Board Meeting | The New India Assurance Company Limited has informed the Exchange regarding Outcome of Board Meeting held on February 11, 2022.
+   data file: []
+
+17. RAIN, quarter to 31 Mar 2022: told 04 May 2022 18:54, counts on 05 May 2022 (data/results_told.csv)
+   25 Apr 12:05 | Loss of share certificate | Rain Industries Limited has informed the Exchange about Loss of share certificate
+   04 May 18:54 | Financial Result Updates | Rain Industries Limited has submitted to the Exchange, the financial results for the period ended March 31, 2022.
+   04 May 19:00 | Outcome of Board Meeting | Rain Industries Limited has informed the Exchange about Board Meeting held on 04-May-2022 to consider financial statements for the period ended March 2022
+   04 May 19:07 | Outcome of Board Meeting | Rain Industries Limited has informed the Exchange about Board Meeting held on 04-May-2022 to consider financial statements for the period ended March 2022
+   04 May 19:10 | Press Release | Rain Industries Limited has informed the Exchange about press release dated 04-May-2022 titled Financial Results
+   04 May 19:26 | Investor Presentation | Rain Industries Limited has informed the Exchange about Investor Presentation
+   05 May 10:03 | General updates | Rain Industries Limited has informed the Exchange about Management Presentation on Unaudited Financial Results (Standalone, Consolidated and Segment) for the first quarter ended on March 31,
+   05 May 15:39 | Newspaper Advertisements | Rain Industries Limited has informed the Exchange about Newspaper Advertisements for publication of Un-Audited Financial Results for the First Quarter ended March 31, 2022.
+   06 May 06:17 | General updates | Rain Industries Limited has informed the Exchange about Management Commentary on Unaudited Financial Results
+   06 May 18:15 | Annual General Meeting | Rain Industries Limited has informed the Exchange about Voting results, Scrutinizer report and Proceedings of Annual General Meeting held on 06-May-2022
+   data file: ['04 May 2022 20:12']
+
+18. RAYMOND, quarter to 31 Dec 2022: told 01 Feb 2023 15:09, counts on 01 Feb 2023 (data/results_told.csv)
+   23 Jan 17:53 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   23 Jan 18:02 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   27 Jan 18:13 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   30 Jan 18:55 | Analysts/Institutional Investor Meet/Con. Cal | Raymond Limited has informed the Exchange about Schedule of meet
+   30 Jan 19:08 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   01 Feb 15:09 | Financial Result Updates | Raymond Limited has submitted to the Exchange, the financial results for the period ended December 31, 2022.
+   01 Feb 15:14 | Outcome of Board Meeting | Raymond Limited has informed the Exchange regarding Board meeting held on February 01, 2023.
+   01 Feb 15:22 | Press Release | Raymond Limited has informed the Exchange regarding a press release dated February 01, 2023, titled "Raymond records highest ever revenues in a quarter".
+   01 Feb 15:49 | Updates | Raymond Limited has informed the Exchange regarding 'Further to our letter dated February 1, 2023 bearing serial no. RL/SE/22-23/185 we wish to inform you that the meeting of the Board of Di
+   01 Feb 21:46 | Investor Presentation | Raymond Limited has informed the Exchange about Investor Presentation
+   02 Feb 14:58 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   02 Feb 16:57 | Loss of Share Certificates | Raymond Limited has informed the Exchange about Loss of Share Certificates
+   02 Feb 17:55 | Copy of Newspaper Publication | Raymond Limited has informed the Exchange about Copy of Newspaper Publication
+   02 Feb 20:09 | Analysts/Institutional Investor Meet/Con. Cal | Raymond Limited has informed the Exchange about Link of Recording
+   data file: ['01 Feb 2023 16:36']
+
+19. VOLTAS, quarter to 30 Jun 2021: told 06 Aug 2021 12:05, counts on 06 Aug 2021 (data/results_told.csv)
+   30 Jul 22:16 | Shareholders meeting | Voltas Limited has informed the Exchange regarding Notice of Annual General Meeting to be held on August 27, 2021
+   03 Aug 22:09 | Updates | Voltas Limited has informed the Exchange regarding 'We give the names of the Persons authorised for the purpose of determining materiality of events or information and making disclosures to 
+   03 Aug 22:11 | Copy of Newspaper Publication | Voltas Limited has informed the Exchange about Copy of Newspaper Publication informing that the 67th Annual General Meeting of the Company will be held on Friday, 27th August, 2021 at 3.00 p
+   06 Aug 12:05 | Financial Result Updates | Voltas Limited has submitted to the Exchange, the financial results for the period ended June 30, 2021.
+   06 Aug 19:52 | Analysts/Institutional Investor Meet/Con. Cal | Voltas Limited has informed the Exchange about Analysts/Institutional Investor Meet/Con. Call Updates
+   data file: ['06 Aug 2021 19:24']
+
+20. PRAJIND, quarter to 30 Jun 2021: told 11 Aug 2021 15:18, counts on 11 Aug 2021 (data/results_told.csv)
+   10 Aug 18:29 | Analysts/Institutional Investor Meet/Con. Cal | Praj Industries Limited has informed the Exchange about Analysts/Institutional Investor Meet/Con. Call Updates
+   11 Aug 15:18 | Financial Result Updates | Praj Industries Limited has submitted to the Exchange, the financial results for the period ended June 30, 2021.
+   11 Aug 15:46 | ESOP/ESOS/ESPS | Praj Industries Limited has informed the Exchange regarding Allotment of 53850 Shares.
+   11 Aug 16:47 | Press Release | Praj Industries Limited has informed the Exchange regarding a press release dated August 11, 2021, titled "Press Release regarding Un-audited Financial Results for the quarter ended 30th Jun
+   11 Aug 18:18 | Press Release | Praj Industries Limited has informed the Exchange regarding a press release dated August 11, 2021, titled "Presentation regarding Un-audited Financial Results for the quarter ended 30.06.202
+   12 Aug 12:13 | Updates | Praj Industries Limited has informed the Exchange regarding 'Voting Results of 35th Annual General Meeting held on 11th August, 2021.'.
+   12 Aug 20:45 | Updates | Praj Industries Limited has informed the Exchange regarding 'Voting Results for 35th Annual General Meeting.'.
+   data file: ['11 Aug 2021 15:25']

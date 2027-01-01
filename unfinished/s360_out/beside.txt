@@ -1,0 +1,34 @@
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+live rule                                  2010-18  20.56  2019-26  29.43  all  24.63  worst year -15.71 (2018)
+weaker half dropped (the test)             2010-18  22.52  2019-26  26.52  all  24.37  worst year -10.60 (2018)
+weaker half not bought, a holding stays    2010-18  21.72  2019-26  34.26  all  27.44  worst year -16.09 (2018)
+move to the close of the result's session  2010-18  23.18  2019-26  27.51  all  25.18  worst year  -9.75 (2011)
+stronger half dropped                      2010-18  14.92  2019-26  17.12  all  15.95  worst year -19.07 (2011)
+Nifty 100 alone                            2010-18  22.57  2019-26  32.74  all  27.23  worst year -14.79 (2018)
+the other 400 alone                        2010-18  20.26  2019-26  27.98  all  23.81  worst year -10.30 (2018)
+live rule: bought a year 49, sold 48, turned over a year 233%, shares held 20.0, months with fewer than 20: 1
+filter: bought a year 61, sold 60, turned over a year 291%, shares held 19.9, months with fewer than 20: 1
+of the live rule's holdings, in the weaker half, of 100: 26.7
+holdings in common, of 20: 13.2
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/023438141657/scratchpad/w360/scripts/research/earnings_momentum.py", line 600, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/s/023438141657/scratchpad/w360/scripts/research/earnings_momentum.py", line 594, in main
+    step_beside(ann, g, prices, Path(out))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/023438141657/scratchpad/w360/scripts/research/earnings_momentum.py", line 528, in step_beside
+    rho.append(pd.Series(mv[has]).corr(pd.Series([-place[mem[k]] for k in has]), method="spearman"))
+               ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/023438141657/scratchpad/venv/lib/python3.14/site-packages/pandas/core/series.py", line 3101, in corr
+    result = nanops.nancorr(
+        this_values, other_values, method=method, min_periods=min_periods
+    )
+  File "/tmp/claude-0/s/023438141657/scratchpad/venv/lib/python3.14/site-packages/pandas/core/nanops.py", line 91, in _f
+    return f(*args, **kwargs)
+  File "/tmp/claude-0/s/023438141657/scratchpad/venv/lib/python3.14/site-packages/pandas/core/nanops.py", line 2025, in nancorr
+    f = get_corr_func(method)
+  File "/tmp/claude-0/s/023438141657/scratchpad/venv/lib/python3.14/site-packages/pandas/core/nanops.py", line 2040, in get_corr_func
+    from scipy.stats import spearmanr
+ModuleNotFoundError: No module named 'scipy'

@@ -1,0 +1,73 @@
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+100 drawn
+200 drawn
+300 drawn
+400 drawn
+500 drawn
+600 drawn
+700 drawn
+800 drawn
+900 drawn
+1000 drawn
+random halves, 2010-18: filter 22.52, beats 848 of 1000; random middle 20.26, 5th 16.85, 95th 23.70, best 27.36
+random halves, 2019-26: filter 26.52, beats 903 of 1000; random middle 22.98, 5th 18.70, 95th 27.39, best 30.78
+random halves, all: filter 24.37, beats 957 of 1000; random middle 21.50, 5th 18.72, 95th 24.30, best 26.48
+random halves, worst: filter -10.60, beats 912 of 1000; random middle -16.03, 5th -22.99, 95th -9.69, best -5.48
+random halves, drawn afresh each month, 2010-18: filter 22.52, beats 192 of 200; random middle 19.28, 5th 15.16, 95th 22.35, best 25.39
+random halves, drawn afresh each month, 2019-26: filter 26.52, beats 195 of 200; random middle 20.61, 5th 17.24, 95th 25.72, best 28.18
+random halves, drawn afresh each month, all: filter 24.37, beats 199 of 200; random middle 19.83, 5th 17.46, 95th 22.91, best 25.78
+random halves, drawn afresh each month, worst: filter -10.60, beats 197 of 200; random middle -18.02, 5th -23.90, 95th -12.03, best -8.24
+random halves, buying only, 2010-18: filter 21.72, beats 298 of 1000; random middle 22.66, 5th 19.56, 95th 25.53, best 28.66
+random halves, buying only, 2019-26: filter 34.26, beats 999 of 1000; random middle 26.87, 5th 23.05, 95th 30.83, best 36.02
+random halves, buying only, all: filter 27.44, beats 981 of 1000; random middle 24.62, 5th 22.19, 95th 26.86, best 30.29
+random halves, buying only, worst: filter -16.09, beats 373 of 1000; random middle -15.11, 5th -21.22, 95th -9.80, best -6.88
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+live rule                                  2010-18  20.56  2019-26  29.43  all  24.63  worst year -15.71 (2018)
+weaker half dropped (the test)             2010-18  22.52  2019-26  26.52  all  24.37  worst year -10.60 (2018)
+weaker half not bought, a holding stays    2010-18  21.72  2019-26  34.26  all  27.44  worst year -16.09 (2018)
+move to the close of the result's session  2010-18  23.18  2019-26  27.51  all  25.18  worst year  -9.75 (2011)
+stronger half dropped                      2010-18  14.92  2019-26  17.12  all  15.95  worst year -19.07 (2011)
+Nifty 100 alone                            2010-18  22.57  2019-26  32.74  all  27.23  worst year -14.79 (2018)
+the other 400 alone                        2010-18  20.26  2019-26  27.98  all  23.81  worst year -10.30 (2018)
+live rule: bought a year 49, sold 48, turned over a year 233%, shares held 20.0, months with fewer than 20: 1
+filter: bought a year 61, sold 60, turned over a year 291%, shares held 19.9, months with fewer than 20: 1
+of the live rule's holdings, in the weaker half, of 100: 26.7
+holdings in common, of 20: 13.2
+rank agreement of the move and the live score: 0.31 a month on average
+stronger half less weaker half, % the next month, 2010-18: {'all': '0.55 (t 4.0)', 'buyable': '0.69 (t 3.8)'}
+stronger half less weaker half, % the next month, 2019-26: {'all': '0.44 (t 3.1)', 'buyable': '0.84 (t 3.8)'}
+after tax, sold at the end: live rule {'before': 24.63, 'after': 20.77}
+after tax, sold at the end: filter {'before': 24.37, 'after': 20.2}
+after tax, sold at the end: filter, buying only {'before': 27.44, 'after': 23.45}
+review 0 sessions earlier, live rule       2010-18  20.56  2019-26  29.43  all  24.63  worst year -15.71 (2018)  deepest fall -33.05
+review 0 sessions earlier, filter          2010-18  22.52  2019-26  26.52  all  24.37  worst year -10.60 (2018)  deepest fall -35.28
+review 0 sessions earlier, filter, buying only 2010-18  21.72  2019-26  34.26  all  27.44  worst year -16.09 (2018)  deepest fall -35.20
+review 4 sessions earlier, live rule       2010-18  24.51  2019-26  28.46  all  26.34  worst year -20.50 (2025)  deepest fall -34.20
+review 4 sessions earlier, filter          2010-18  26.30  2019-26  24.36  all  25.39  worst year -11.65 (2025)  deepest fall -34.19
+review 4 sessions earlier, filter, buying only 2010-18  26.06  2019-26  28.50  all  27.19  worst year -16.75 (2025)  deepest fall -34.72
+review 8 sessions earlier, live rule       2010-18  20.64  2019-26  27.01  all  23.58  worst year -17.35 (2025)  deepest fall -32.00
+review 8 sessions earlier, filter          2010-18  26.05  2019-26  22.55  all  24.40  worst year -12.69 (2025)  deepest fall -30.26
+review 8 sessions earlier, filter, buying only 2010-18  21.28  2019-26  29.94  all  25.26  worst year -16.80 (2018)  deepest fall -28.52
+review 12 sessions earlier, live rule      2010-18  23.54  2019-26  26.31  all  24.83  worst year -17.77 (2025)  deepest fall -31.87
+review 12 sessions earlier, filter         2010-18  26.65  2019-26  26.39  all  26.53  worst year -10.94 (2025)  deepest fall -29.39
+review 12 sessions earlier, filter, buying only 2010-18  24.45  2019-26  27.62  all  25.92  worst year -10.85 (2025)  deepest fall -31.33
+review 16 sessions earlier, live rule      2010-18  19.04  2019-26  26.05  all  22.27  worst year -16.96 (2025)  deepest fall -35.74
+review 16 sessions earlier, filter         2010-18  23.94  2019-26  23.29  all  23.63  worst year -15.97 (2025)  deepest fall -37.67
+review 16 sessions earlier, filter, buying only 2010-18  20.91  2019-26  24.31  all  22.49  worst year -17.95 (2025)  deepest fall -37.52
+nifty_total_market from 2021-11, live rule: 23.80 a year, {2022: 4, 2023: 75, 2024: 25, 2025: -23, 2026: 38}
+nifty_total_market from 2021-11, filter: 28.47 a year, {2022: 10, 2023: 77, 2024: 25, 2025: -17, 2026: 40}
+nifty_total_market from 2021-11, filter, buying only: 31.65 a year, {2022: 9, 2023: 98, 2024: 29, 2025: -19, 2026: 45}
+nifty_midcap_150 from 2016-04, live rule: 21.87 a year, {2017: 54, 2018: -9, 2019: 17, 2020: 17, 2021: 65, 2022: 16, 2023: 45, 2024: 38, 2025: -8, 2026: 2}
+nifty_midcap_150 from 2016-04, filter: 22.87 a year, {2017: 63, 2018: -7, 2019: 15, 2020: 17, 2021: 74, 2022: 6, 2023: 52, 2024: 30, 2025: -2, 2026: 3}
+nifty_midcap_150 from 2016-04, filter, buying only: 21.04 a year, {2017: 45, 2018: -17, 2019: 15, 2020: 19, 2021: 67, 2022: 14, 2023: 52, 2024: 41, 2025: -2, 2026: -3}
+nifty_smallcap_250 from 2016-04, live rule: 28.89 a year, {2017: 75, 2018: -7, 2019: 13, 2020: 40, 2021: 116, 2022: 4, 2023: 53, 2024: 24, 2025: -12, 2026: 34}
+nifty_smallcap_250 from 2016-04, filter: 24.49 a year, {2017: 61, 2018: -7, 2019: 9, 2020: 36, 2021: 104, 2022: 14, 2023: 33, 2024: 25, 2025: -13, 2026: 17}
+nifty_smallcap_250 from 2016-04, filter, buying only: 29.15 a year, {2017: 73, 2018: -6, 2019: 13, 2020: 35, 2021: 116, 2022: 1, 2023: 55, 2024: 31, 2025: -14, 2026: 29}
+nifty_microcap_250 from 2021-10, live rule: 36.88 a year, {2022: 11, 2023: 104, 2024: 48, 2025: -7, 2026: 50}
+nifty_microcap_250 from 2021-10, filter: 28.84 a year, {2022: 18, 2023: 107, 2024: 37, 2025: -18, 2026: 26}
+nifty_microcap_250 from 2021-10, filter, buying only: 31.01 a year, {2022: 9, 2023: 91, 2024: 47, 2025: -9, 2026: 36}
+nifty_100 from 2010-01, live rule: 12.66 a year, {2010: 28, 2011: -25, 2012: 23, 2013: 18, 2014: 33, 2015: 9, 2016: -4, 2017: 36, 2018: -3, 2019: 17, 2020: 15, 2021: 30, 2022: 4, 2023: 34, 2024: 30, 2025: -3, 2026: -3}
+nifty_100 from 2010-01, filter: 12.13 a year, {2010: 34, 2011: -23, 2012: 25, 2013: 6, 2014: 30, 2015: 13, 2016: 1, 2017: 35, 2018: -4, 2019: 13, 2020: 7, 2021: 41, 2022: -1, 2023: 30, 2024: 26, 2025: 2, 2026: -5}
+nifty_100 from 2010-01, filter, buying only: 12.52 a year, {2010: 31, 2011: -26, 2012: 26, 2013: 13, 2014: 35, 2015: 9, 2016: -4, 2017: 39, 2018: -6, 2019: 19, 2020: 15, 2021: 32, 2022: -1, 2023: 33, 2024: 27, 2025: 3, 2026: -7}

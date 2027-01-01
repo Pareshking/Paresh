@@ -1,0 +1,24 @@
+quick account against the site's engine, live: widest gap at 204 month ends 1.2e-14
+quick account against the site's engine, filter: widest gap at 204 month ends 3.1e-15
+100 drawn
+200 drawn
+300 drawn
+400 drawn
+500 drawn
+600 drawn
+700 drawn
+800 drawn
+900 drawn
+1000 drawn
+random halves, 2010-18: filter 22.52, beats 848 of 1000; random middle 20.26, 5th 16.85, 95th 23.70, best 27.36
+random halves, 2019-26: filter 26.52, beats 903 of 1000; random middle 22.98, 5th 18.70, 95th 27.39, best 30.78
+random halves, all: filter 24.37, beats 957 of 1000; random middle 21.50, 5th 18.72, 95th 24.30, best 26.48
+random halves, worst: filter -10.60, beats 912 of 1000; random middle -16.03, 5th -22.99, 95th -9.69, best -5.48
+random halves, drawn afresh each month, 2010-18: filter 22.52, beats 192 of 200; random middle 19.28, 5th 15.16, 95th 22.35, best 25.39
+random halves, drawn afresh each month, 2019-26: filter 26.52, beats 195 of 200; random middle 20.61, 5th 17.24, 95th 25.72, best 28.18
+random halves, drawn afresh each month, all: filter 24.37, beats 199 of 200; random middle 19.83, 5th 17.46, 95th 22.91, best 25.78
+random halves, drawn afresh each month, worst: filter -10.60, beats 197 of 200; random middle -18.02, 5th -23.90, 95th -12.03, best -8.24
+
+real	1m4.593s
+user	1m3.032s
+sys	0m1.958s
