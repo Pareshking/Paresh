@@ -299,6 +299,8 @@ def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp)
     if long is None or long.empty:
         long = px.iloc[:, :0]
     long = long[:day]
+    late = px[px.index > long.index[-1]] if len(long) else px.iloc[:0]                          # the exchange's long file is a day or more behind on most evenings
+    long = pd.concat([long, late.reindex(columns=long.columns).dropna(how="all")])
     nothing = {"ev": None, "evd": None, "evw": "day", "ath": None}
     out: dict[str, dict] = {}
     for s, high, on, below, source in zip(whole["Symbol"], whole["ATH"], whole["ATH Date"], whole.get("% ATH", whole["ATH"]), whole.get("ATH Source", whole["ATH"])):
