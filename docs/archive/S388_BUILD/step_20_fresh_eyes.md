@@ -48,4 +48,4 @@ How: beside its drawing, every fold opened, every choice pressed once, a program
 
 ## Not looked at
 - A day with trades, late prices, an empty list: only the evening of 31 December. Backtest: not on this branch.
-- Real Firefox, Safari or a phone: only Chromium is here. Safari's part in "Away and Back" is read from GitHub's run 53092253456 and played; the next run has to prove it.
+- Real Firefox, Safari or a phone: only Chromium is here. "Away and Back" is green in all three engines on GitHub (run 53094018754, d27289a7).
