@@ -271,7 +271,7 @@ def test_after_a_crash_the_pages_still_measure_well():
 
 def test_portfolio_without_a_list_names_the_day_of_its_prices_and_has_no_steps_to_parts_that_are_not_there():
     """26 February 2027, no share left: "Prices to the close of" and nothing behind it, over four words that led nowhere."""
-    piece = "const at={},gone=[];(()=>{" + cut("portfolio", "if(F.none){", "\nconst B=F.before") + "})();const out=[at['.asof']?.textContent??null,gone[0]];"
+    piece = "const at={},gone=[];(()=>{" + cut("portfolio", "const ALONE=", "\nconst B=F.before") + "})();const out=[at['.asof']?.textContent??null,gone[0]];"
     stubs = "const $=k=>at[k]??={},$$=k=>(gone.push(k),[]),day=d=>d,header=()=>{},INCASH=()=>'';"
     have, without = said(piece.replace("const at={},gone=[];", "const at={},gone=[]," + stubs[6:]), [dict(F=dict(none=True, as_of="2027-02-26")), dict(F=dict(none=True))])
     assert have == ["Prices to the close of 2027-02-26", ".pick,#kinds,#ages,#tabs,#stops"] and without == [None, ".pick,#kinds,#ages,#tabs,#stops,.asof"]
