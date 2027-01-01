@@ -117,7 +117,7 @@ def test_none_and_one_that_waited_are_said_in_words(whole):
 
 def test_the_falls_of_the_index_are_named_as_picked_with_their_size(whole):
     said = sentences(whole)
-    assert said["own-t"] == "Its own eleven falls of 20% or more, and nine of the index that we picked, of 11% to 68%"
+    assert said["own-t"] == "Its own eleven falls of 20% or more, and nine of the index that we picked, of 16% to 68%"
     assert said["guide37"].startswith("We picked these nine; the index had others of 10% and more.")
 
 
