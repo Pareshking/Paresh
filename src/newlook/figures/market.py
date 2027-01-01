@@ -80,9 +80,10 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     own = pd.Series(own["net"].to_numpy(float), index=pd.PeriodIndex(own["period"], freq="M")).sort_index()
     days = dii[dii["kind"] == "day"]
     days = pd.Series(days["net"].to_numpy(float), index=pd.to_datetime(days["period"])).sort_index()[:sessions[-1]]
-    now = m.index[-1]
     whole = [p for p in m.index if p in own.index]                  # months both have
-    last = whole[-1]
+    if not whole:
+        return None
+    now, last = m.index[-1], whole[-1]
     total = lambda s, ps: to_show(float(s.reindex(ps).sum()), 0)  # noqa: E731
     row = lambda ps: {"foreign": total(m["equity_net"], ps), "exchange": total(m["exchange_net"], ps), "new": total(m["primary_net"], ps), "indian": total(own, ps)}  # noqa: E731
     twelve = [p for p in whole if p > last - 12]
@@ -266,14 +267,22 @@ def shut(day: pd.Timestamp) -> list[str]:
     return [iso(d) for d in pd.date_range(day, day + pd.Timedelta(days=60)) if d.weekday() < 5 and not_a_session(d.date())]
 
 
+# "... for the quarter and nine months ended December 31, 2026": the month and, where the notice is not cut before it, the year
+QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d{1,2}(?:st|nd|rd|th)?\b)?(?:\W+(20\d\d))?"
+
+
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past."""
+    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
+    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
-    ahead = cal[(cal["results"] == 1) & (cal["date"] > end + pd.Timedelta(days=9))]["date"]
+    cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
+    named = cal.get("detail", pd.Series("", index=cal.index)).astype(str).str.extract(QUARTER_NAMED)
+    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year)))
+    ahead = cal[own | (named[0].isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 
@@ -483,8 +492,13 @@ def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, l
 
 
 def _read(name: str) -> pd.DataFrame | None:
+    """None too when the file holds its heading and no row: the part of the page that reads it says that its figures are not here yet."""
     try:
-        return pd.read_csv(version.held(name))
+        held = pd.read_csv(version.held(name))
     except (OSError, ValueError) as exc:
         logger.warning("New look, Market: %s not read (%s).", name, type(exc).__name__)
         return None
+    if held.empty:
+        logger.warning("New look, Market: %s holds no row.", name)
+        return None
+    return held

@@ -122,10 +122,13 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
 
 
 def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Timestamp) -> dict | None:
-    """The quarter still coming in: how many of the list have reported, and what the middle one of them earned."""
+    """The quarter still coming in: how many of the list have reported, those with no such quarter a year before too, and what the middle one of the
+    others earned."""
     end = quarter + pd.offsets.QuarterEnd(1)
-    g = earned.grown(core, sales, who, end) if end in core.index else None
-    return None if g is None else {"quarter": iso(end), "n": g["n"], "of": len(who), "middle": number(g["middle"], 0)}
+    if end not in core.index:
+        return None
+    g = earned.grown(core, sales, who, end)
+    return {"quarter": iso(end), "n": int(core.loc[end].reindex(list(who)).notna().sum()), "of": len(who), "middle": None if g is None else number(g["middle"], 0)}
 
 
 def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict, start: pd.Timestamp, day: pd.Timestamp) -> dict | None:
