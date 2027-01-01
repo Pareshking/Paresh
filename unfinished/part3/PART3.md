@@ -50,6 +50,8 @@ One part alone: `./day.sh DAY PORT night`, `figs`, `check`, `site`, `stop`. For 
 
 **Time and room for one day** (four cores shared with others): cut 25 s, two builders 10 s, night's writers 90 to 100 s, figures 220 s (alone) to 440 s (beside others), checks 5 s: **6 to 10 minutes**; words and pictures 6 to 9 minutes more, overlap 4. Disk: copy 97 to 114 MB, cache 111 to 137 MB, figures 2 MB, pictures 55 MB: **about 0.3 GB while it runs, 2 MB after `drop`** when no pictures were taken. The running site holds about 0.65 GB of memory; the writers' and the figures' peak was not measured.
 
+`firstresult.py` counts how often find 32 would have stood on a page; it needs no day.
+
 **What to read in `out_DAY/`:** `figs.log` (a page that says FAIL), `later.txt` (every date after DAY + 1, by file and place), `count2.txt` and `check3.txt` (own count from the exchange's rows beside the Market page; `**` marks a difference), `storecheck.txt`, `lastclose.txt`, `large.txt`, `look/`, `overlap.txt`. `./txt.sh DAY PAGE` prints a page's words in few lines, `sheet.py DAY` puts the pictures side by side, `warn.sh DAY PORT PAGE` says why a picture is not drawn, `onefig.sh DAY PAGE` gives the whole traceback of one page.
 
 **What has to be so, and why**
@@ -66,6 +68,6 @@ One part alone: `./day.sh DAY PORT night`, `figs`, `check`, `site`, `stop`. For 
 **What stands in, or is missing, and must not be taken for a fault**
 - Prices stand on today's basis of splits (55 of 1,554 shares in 2026, 231 of 1,276 in 2024): Screener, stock page, Watchlist and Portfolio print Reliance at half, Vedanta at 36% of the price of that day. So Data says "19 of the closes are not the one in the exchange's own file".
 - Nifty 1000 and the smaller list are today's members with a price on DAY: 1,000 and 414 in 2026, 942 and 234 in 2024, survivors all.
-- **Dashboard, Actions and Portfolio are one sentence each before January 2026** ("There is no paper list yet"); **Guide fails before January 2026** (find 1), **Data fails before 23 July 2024** (find 19): expect two FAILs, no more.
+- **Dashboard, Actions and Portfolio are one sentence each before January 2026** ("There is no paper list yet"); **Guide fails before January 2026** (find 1), **Data fails before 23 July 2024** (find 19): expect two FAILs, no more. These empty pages cost 93 s each in `words.sh` and `overlap.sh` (look.js waits for 1,200 letters): for a day before January 2026 set `PAGES` for the overlap, e.g. `PAGES="market:market screener:screener indices:indices sectors:sectors watchlist:watchlist stock_X:?stock=X" ./overlap.sh DAY 8660`. Portfolio and the stock page then say that the list 'could not be read' (find 28).
 - Before the record of a day there are no announced results dates, no provisional flows, no index weights, no owners' filings, no price limits of that day (today's bands), no sector labels of that day.
 - The weekly studies know the future, as agreed: `dashboard.data.rule`, `.jolt`; `portfolio.F.before`; `actions.F.past`; `guide.D.falls`, `.rule`, `.split`. `later.txt` lists them on every day: 77 and 88 lines that are no find. Anything else in it is one.
