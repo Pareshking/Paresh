@@ -185,3 +185,24 @@ def test_a_calendar_that_cannot_be_read_is_not_here(tmp_path, log):
     from src.engine import results_calendar
     (tmp_path / "c.csv").write_text("", encoding="utf-8")       # an empty file stopped every page that reads it
     assert results_calendar.load(tmp_path / "c.csv") is None and len(log) == 1
+
+
+# ── the index's file: the trading days ────────────────────────────────────────
+
+def test_the_trading_days_of_a_late_or_short_file_of_the_index(monkeypatch, log):
+    """nse_indices_recent.csv a week old: a share stuck for seven days running was told as stuck for one, and the week began elsewhere."""
+    from src.loaders import benchmark_store
+    days = pd.bdate_range("2022-01-03", DAY)
+    monkeypatch.setattr(benchmark_store, "read", lambda: pd.DataFrame({"nifty50": 1.0}, index=pd.bdate_range("2020-01-01", DAY)))
+    assert everybody.trading_days(days, days, DAY).equals(days) and not log
+    assert everybody.trading_days(days[:-6], days, DAY).equals(days) and len(log) == 1
+    short = everybody.trading_days(days[-20:], days, DAY)
+    assert short[0] == T("2020-01-01") and short[-1] == DAY and short.is_unique and len(log) == 2
+    assert everybody.trading_days(days[:0], days[-300:], DAY)[-300:].equals(days[-300:])
+
+
+def test_the_pages_hand_on_what_is_old():
+    """Each page asks for the day of its calendar and of its list of splits."""
+    text = lambda m: open(m.__file__, encoding="utf-8").read()  # noqa: E731
+    from src.newlook.figures import actions, stock
+    assert all("old_calendar(" in text(m) for m in (dashboard, actions, watchlist, stock)) and all("known_to(" in text(m) for m in (watchlist, stock, price_to_profit))
