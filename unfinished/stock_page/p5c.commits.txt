@@ -1,3 +1,6 @@
+d8dfb8ef S408: the closes of NSE's indices stand without the list of their names and groups
+8eeed1e7 S408: Market stands without the lists of members, the closes since 1999 or the long part of the index file
+3c42aff4 S408: without the companies' results no quarter is known, and no page stops for it
 a16244f4 S405, S406, S407: three jobs on the saved NSE files, a number each
 cb9f7261 S405: nothing more is deleted until the new pages are live and clean for three days (user, 1 January)
 a69e3fd9 S405: the ownership download is deleted; the result filings hold such numbers too
@@ -7,6 +10,3 @@ de601b8e S404: a year of quarters over different numbers of shares keeps the sig
 1fc0b977 Stock page: a figure of a hundred rupees keeps its large letters, a word of the weeks clear of another (S404)
 75facef5 S401: "tonight" only in the evening of those closes; 45 shares, not 45.01; the day to which random lists count
 7b25cd61 S388: the texts for the day the new pages are shown to everybody
-b2175e82 S401: Portfolio's figures are named by every practice portfolio's file, not by the first alone
-92729dff S401: the words of 31 December, mended for the first days of January
-82ae05f1 The stock page's fifteen kinds of fault mended by account B join (S404)
