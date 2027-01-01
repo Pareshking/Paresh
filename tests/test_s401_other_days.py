@@ -264,3 +264,14 @@ def test_after_a_crash_the_pages_still_measure_well():
     assert many == [-35, -30, -25, -20, -15, -10, -5, 0] and usual == [-2, -1, 0, 1, 2, 3]
     one = "const nf=v=>String(Math.round(v)),t=0," + cut("market", "w0=v=>", "went=")[:-1] + ";const out=[0,1,1.4,2,38].map(v=>`${w0(v)} ${is1(v)}`);"
     assert said(one, [{}]) == [["0 are", "1 is", "1 is", "2 are", "38 are"]]
+
+
+def test_portfolio_without_a_list_names_the_day_of_its_prices_and_has_no_steps_to_parts_that_are_not_there():
+    """26 February 2027, no share left: "Prices to the close of" and nothing behind it, over four words that led nowhere."""
+    piece = "const at={},gone=[];(()=>{" + cut("portfolio", "if(F.none){", "\nconst B=F.before") + "})();const out=[at['.asof']?.textContent??null,gone[0]];"
+    stubs = "const $=k=>at[k]??={},$$=k=>(gone.push(k),[]),day=d=>d,header=()=>{},INCASH=()=>'';"
+    have, without = said(piece.replace("const at={},gone=[];", "const at={},gone=[]," + stubs[6:]), [dict(F=dict(none=True, as_of="2027-02-26")), dict(F=dict(none=True))])
+    assert have == ["Prices to the close of 2027-02-26", ".pick,#kinds,#tabs,#stops"] and without == [None, ".pick,#kinds,#tabs,#stops,.asof"]
+
+    sold = "const out=`" + cut("guide", "${HO.length+D.left.length?", "${LIVE&&") + "`.trim();"
+    assert said(sold, [dict(HO=h, D=dict(left=[]), SO=dict(up=u)) for h, u in (([], 0), ([1, 2, 3], 1))]) == ["It holds none now.", "Of the 3 it holds, 1 is up."]
