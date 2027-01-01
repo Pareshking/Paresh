@@ -23,7 +23,8 @@ About 1,160 pages of smaller shares have no table of owners at all; they say "We
 
 A family 789, a parent company 197, several persons 170, a main owner with less than half 134, the Government 84, no promoter 48, one person 36, owners side by side 31, nobody with a large part 11, a fund 4,
 unknown 16. Of the people's companies 66 are their founders' by a document. All names of parents and owners were read by eye once: one held its trustees' names
-(Ajmera) and is now a family; seven were spelled better.
+(Ajmera) and is now a family; seven were spelled better. All promoters' part in the filings stands within 0.6 of 100 of the page's own table for 1,516 of 1,519 companies; the
+other three are JSW Steel and Nibe (a later count) and Avalon Technologies (40.35 filed, 38.35 in our table, same day: not looked into).
 
 ## The companies checked against a document
 
