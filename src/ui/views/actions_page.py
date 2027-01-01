@@ -740,6 +740,18 @@ def board_file_missing() -> bool:
     return cal is None or not len(cal)
 
 
+def _asked_to(root) -> pd.Timestamp | None:
+    """The last day NSE's list of coming actions was asked for; None where the note beside it does not say (S415)."""
+    import json
+    from pathlib import Path
+    try:
+        note = json.loads(Path(_pack(root / "data" / "reference" / "nse" / "MANIFEST.json")).read_text())
+        on = pd.Timestamp(note["fetched_at_utc"]).tz_localize(None).normalize()
+        return on + pd.Timedelta(days=int(note["files"]["corporate_actions_recent.json"]["days_ahead"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def events_before_fill(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
     """Board meetings (NSE's calendar) and ex-dates (NSE's corporate actions) from tomorrow to the fill."""
     import json
@@ -763,7 +775,8 @@ def events_before_fill(symbols: list, sells: set, buys: set, as_of: pd.Timestamp
         ca["ex"] = pd.to_datetime(ca["exDate"], format="%d-%b-%Y", errors="coerce")
         hit = ca[ca["symbol"].isin(symbols) & (ca["ex"] >= lo) & (ca["ex"] <= hi)]
         out += [(d, sym, role(sym), str(sub)) for sym, d, sub in zip(hit["symbol"], hit["ex"], hit["subject"])]
-        ca_last, ca_read = ca["ex"].max(), True
+        # the day it was asked for, not the last ex-date in it: past that nothing was announced, which is no gap (S415)
+        ca_last, ca_read = max((d for d in (ca["ex"].max(), _asked_to(root)) if pd.notna(d)), default=None), True
     except (OSError, ValueError, KeyError):
         ca_last, ca_read = None, False
     return sorted(out), events_note(cal_last, ca_last, hi, ca_read)

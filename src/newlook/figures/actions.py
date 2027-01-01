@@ -123,7 +123,7 @@ def changed(now: pd.Series, after: pd.Series) -> list[list]:
     return [[k, number(r["a"]), number(r["b"])] for k, r in both.assign(m=(both["b"] - both["a"]).abs()).sort_values("m", ascending=False).iterrows()]
 
 
-def one_list(y: System, index: pd.Series) -> dict:
+def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dict:
     from src.engine.dashboard_insights import on_or_before, trail_dates
     from src.engine.exit_watch import qualified_ranks
     from src.engine.rank_history import snapshots
@@ -182,7 +182,10 @@ def one_list(y: System, index: pd.Series) -> dict:
     last = traded(y, frame, pd.Timestamp(days[-1])) if days else None
     moved = next((s for s in (since(traded(y, frame, pd.Timestamp(d)), frame, index, y.as_of) for d in reversed(days[-2:])) if s), None)
     marked = lambda c: int(y.ranking[c].fillna("").astype(str).str.strip().isin(["", "No", "0", "nan", "False"]).eq(False).sum()) if c in y.ranking else 0  # noqa: E731
-    return {"state": state, "check": iso(p.check), "fill": iso(p.fill), "sessions": int(p.sessions), "off": len(p.off_list), "unsure": bool(p.holiday_note), "bought": iso(fill),
+    # the list as it stands, on a check evening as it will: from which sum it can be held in whole shares, and whether its shares trade at all
+    own = [*p.holds, *p.buys] if state == "check" else list(y.book["Symbol"])
+    return {"whole": bf.whole_shares(price.reindex(own)), "thin": bf.hardly_traded(bf.traded_a_day(own, y.deep, dashboard._volume(y, {k: z for k, z in read.items() if z is not None}))),
+            "state": state, "check": iso(p.check), "fill": iso(p.fill), "sessions": int(p.sessions), "off": len(p.off_list), "unsure": bool(p.holiday_note), "bought": iso(fill),
             "stay": stay, "out": gone, "come": come, "wait": wait, "days": [iso(d) for d in ago], "evenings": evenings(y, px, snap, past, p.check),
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
@@ -202,9 +205,25 @@ def everyone(y: System, full) -> list[list]:
     return [[s, full(s), None if pd.isna(k) else int(k), int(b), number(h)] for s, k, b, h in zip(r["Symbol"].astype(str), rank, bits, high)]
 
 
+def other_lists(read: dict[str, System | None], full) -> dict[str, list]:
+    """{symbol: [name, list, its place there, of how many]} of the shares the two other lists rank and the 750 do not hold, as the Watchlist
+    says their place: a reader's own share of theirs has a name here too."""
+    from src.newlook.lib import everybody
+    tm = read.get("total_market")
+    mine, out = set(tm.ranking["Symbol"]) if tm is not None else set(), {}
+    for k in everybody.ORDER[1:]:
+        y = read.get(k)
+        r = y.ranking.drop_duplicates("Symbol") if y is not None else pd.DataFrame(columns=["Symbol", "Rank"])
+        for s, rank in zip(r["Symbol"].astype(str), pd.to_numeric(r["Rank"], errors="coerce")):
+            if s not in mine and s not in out and pd.notna(rank):
+                out[s] = [full(s), k, int(rank), len(r)]
+    return out
+
+
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
     from src.loaders import price_limits
+    from src.engine.exit_watch import HIGH_SESSIONS
     from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
@@ -226,13 +245,13 @@ def make(site: Any) -> dict:
             lists[k] = None
             continue
         try:
-            beside = yardstick.of(k, closes, day)          # each list beside its own index (S372)
-            lists[k] = one_list(y, beside.levels)
-            lists[k].update(beside.words(pd.Timestamp(lists[k]["since"]["days"][0][0] if lists[k].get("since") else day), "ix"))      # of the picture since a change
-            if beside.levels.index[-1] < day:
+            index = yardstick.of(k, closes, day)          # each list beside its own index (S372)
+            lists[k] = one_list(y, index.levels, read)
+            lists[k].update(index.words(pd.Timestamp(lists[k]["since"]["days"][0][0] if lists[k].get("since") else day), "ix"))      # of the picture since a change
+            if index.levels.index[-1] < day:
                 lists[k]["ixlate"] = True
             if not len(y.book):
-                lists[k].update(bf.emptied(y, beside))
+                lists[k].update(bf.emptied(y, index))
                 continue
             begun = bf.live_start(y)[0]
             lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)
@@ -255,6 +274,8 @@ def make(site: Any) -> dict:
         seen |= {x[0] for g in ("left", "came") for x in (v["last"] or {}).get(g, [])} | {s for e in v["evenings"] for g in ("out", "in") for s in e[g] or []}
         seen |= {x[0] for g in ("left", "came") for x in (v["since"] or {}).get(g, [])} | {x[0] for x in (v.get("at_limit") or {}).get("at", [])}
     named = {s: full(s) for s in seen}
+    ours = {r[0] for r in every}
+    was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
-    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema},
-                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}
+    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS},
+                                     "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

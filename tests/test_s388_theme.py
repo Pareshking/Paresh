@@ -48,7 +48,7 @@ def css_faults(css: str) -> list[str]:
         for what, value in said:
             if re.search(f"{HEX}|{MADE}", value) or re.search(NAMED, re.sub(r"var\([^)]*\)|\"[^\"]*\"|'[^']*'", "", value), re.I):
                 bad.append(f"colour: {name} {{{what}:{value}}}")
-            if what == "font-size" and not re.fullmatch(r"inherit|[\d.]+em|var\(--(?:fx?|picx?)-[\w-]+\)", value):   # em: a sign, by the word beside it
+            if what == "font-size" and not re.fullmatch(r"inherit|var\(--(?:fx?|picx?)-[\w-]+\)", value):   # no em either: .8 of a small word is smaller than the smallest (S354)
                 bad.append(f"size of letters: {name} {{{what}:{value}}}")
             if what == "font" and value != "inherit":
                 bad.append(f"size of letters: {name} {{{what}:{value}}}")
@@ -76,7 +76,7 @@ def script_faults(js: str) -> list[str]:
 def test_the_reading_itself_finds_what_it_must():
     wrong = [".a{color:#123456}", ".a{color:#FFF}", ".a{background:linear-gradient(red,var(--ink))}", ".a{border:1px solid rgb(1 2 3/.4)}",
              ".a{font-size:1rem}", ".a{font-size:14px}", ".a{font:400 1rem/1.5 Anek}", "@media (max-width:22.4em){.a{font-size:.8rem}}",
-             ".a{font-size:clamp(1rem,2vw,3rem)}"]
+             ".a{font-size:clamp(1rem,2vw,3rem)}", ".a{font-size:.8em}", ".a{font-size:1.1em}"]
     assert all(css_faults(c) for c in wrong), [c for c in wrong if not css_faults(c)]
     right = ".a #add{color:var(--ink);font-size:var(--f-min);background:color-mix(in srgb,var(--fill) 24%,transparent)} .b{font-size:inherit;fill:none;white-space:nowrap}"
     assert css_faults(right) == []
