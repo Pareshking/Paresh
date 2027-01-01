@@ -16,3 +16,15 @@ def test_the_newest_count_is_read_and_of_two_versions_the_later():
 def test_tax_numbers_are_not_kept():
     xml = XML.replace(b"</x:xbrl>", b'<in:PermanentAccountNumberOfShareholder contextRef="I">******</in:PermanentAccountNumberOfShareholder><in:PANOfRegisteredOwner contextRef="I">A</in:PANOfRegisteredOwner></x:xbrl>')
     assert [x[0] for x in c.lines(xml)] == ["OtherIncome", "Equity", "SegmentRevenue"]
+
+
+def test_bse_codes_go_by_the_shares_number_and_none_by_an_empty_one():
+    listed = [{"SCRIP_CD": "1", "ISIN_NUMBER": "", "scrip_id": "ODD"}, {"SCRIP_CD": "2", "ISIN_NUMBER": "INE2", "scrip_id": "TWOLTD"}, {"SCRIP_CD": "3", "ISIN_NUMBER": "INE3", "scrip_id": "THREE"}]
+    assert c.bse_codes(listed, ["TWO", "THREE", "GONE"], {"TWO": "INE2"}) == {"TWO": "2", "THREE": "3"}
+
+
+def test_bse_newest_count_of_a_quarter_or_of_a_day_and_the_later_version():
+    def row(qtr, sent, file, again=None):
+        return {"qtr": qtr, "filing_date_time": sent, "revised_date_time": again, "XbrlFile": file}
+    got = c.bse_newest("A", {"Table": [row("September 2026", "2026-10-14T16:19:49.543", "a.xml"), row("23 Dec 2026", "2026-12-31T18:47:00", "b.xml"), row("23 Dec 2026", "2026-12-31T18:40:00", "c.xml", "2027-01-02T09:00:00"), row("December 2026", "2027-01-10T10:00:00", "")]})
+    assert (got["quarter"], got["sent"], got["url"].rpartition("/")[2]) == ("2026-12-23", "2027-01-02 09:00:00", "c.xml") and c.bse_newest("A", {"Table": []}) is None

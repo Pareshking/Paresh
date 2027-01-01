@@ -16,6 +16,12 @@ from src.core.logger import logger
 FILE = "reference/nse/owner_kinds.csv"
 COLUMNS = ["ticker", "kind", "name", "through", "part", "all", "day", "filed", "why"]
 KINDS = ("government", "parent", "owner", "family", "persons", "person", "trust", "none", "unknown")
+FOUNDERS, FAMILY, FAMILIES = "founders", "founding", "founding families"
+PEOPLE = ("family", "persons", "person")
+# What the filing does not say and a document of the company does: code -> (the name the filing gives, or "" for people; kind; the name to show).
+# Each with its sentence, document and page in docs/archive/S359_COMPANIES/known_owners.md. It counts only while the filing names the same owner.
+KNOWN: dict[str, tuple[str, str, str]] = {
+}
 OLD = pd.DateOffset(months=15)          # a count older than this says nothing of today's owner
 
 
@@ -38,4 +44,11 @@ def read(path: Path, day: pd.Timestamp) -> dict[str, dict]:
     d = rows(path)
     at = pd.to_datetime(d["day"], format="%Y-%m-%d", errors="coerce")
     d = d[(at >= day - OLD) & (at <= day)]
-    return {r["ticker"]: r for r in d.to_dict("records")}
+    return {r["ticker"]: _known(r) for r in d.to_dict("records")}
+
+
+def _known(r: dict) -> dict:
+    seen, kind, name = KNOWN.get(r["ticker"], (None, "", ""))
+    if seen is None or (r["kind"] not in PEOPLE if seen == "" else r["name"] != seen):
+        return r
+    return r | {"kind": kind or r["kind"], "name": name}

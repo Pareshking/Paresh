@@ -76,7 +76,8 @@ def bse_newest(symbol: str, answer: dict) -> dict | None:
     return {"symbol": symbol, "quarter": f"{day:%Y-%m-%d}", "group": False, "sent": sent, "url": BSE_FILE + file}
 
 
-def read_bse(cache: Path, who: list[str], minutes: float) -> int:
+def read_bse(cache: Path, who: list[str], minutes: float, have: dict[str, str] | None = None, most: int | None = None) -> int:
+    """have: {code: the day of the count we hold}, a count no newer is not opened; most: so many companies are asked, of those BSE lists today."""
     import requests
 
     from scripts.bse_api import API, BSE_API, STOP
@@ -90,16 +91,16 @@ def read_bse(cache: Path, who: list[str], minutes: float) -> int:
         return 2
     codes = bse_codes(r.json(), who, dict(zip(eq["SYMBOL"], eq["ISIN NUMBER"], strict=True)))
     todo, end = [], time.monotonic() + 30 * minutes
-    for x in codes:
+    for x in list(codes)[:most]:
         time.sleep(random.uniform(2, 3))
         r = s.get(API + BSE_LIST, params={"scripcode": codes[x], "qtrid": ""}, timeout=90)
         if r.status_code in STOP or time.monotonic() > end:
             print(f"::warning::BSE: stopped at {x} (HTTP {r.status_code})")
             break
-        if r.status_code == 200 and (one := bse_newest(x, r.json())):
+        if r.status_code == 200 and (one := bse_newest(x, r.json())) and one["quarter"] > (have or {}).get(x, ""):
             todo.append(one)
     there = {r["symbol"] for r in todo}
-    print(f"BSE has a filing of {len(there)} of {len(who)} companies; not listed there now: {[x for x in who if x not in codes]}; listed, no filing: {[x for x in codes if x not in there]}", flush=True)
+    print(f"BSE has a {'newer ' if have else ''}filing of {len(there)} of {len(who)} companies; not listed there now: {[x for x in who if x not in codes]}; listed, no filing: {[x for x in codes if x not in there]}", flush=True)
     return files.fetch(s, todo, cache, minutes / 2, lines)
 
 

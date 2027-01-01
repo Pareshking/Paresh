@@ -2,6 +2,8 @@
 do not exist. The rules: docs/archive/S359_COMPANIES/rules.md, O10 to O17, each with its opposite."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -9,6 +11,7 @@ from scripts import build_owner_kinds as b
 from src.loaders import owner_kinds
 from tests.test_s359_words import LAST, NOW, holds, words
 
+ROOT = Path(__file__).resolve().parents[1]
 LISTED = {b.plain(n): n for n in ("Alpha Industries Limited", "Bharat Power Corporation Limited", "Velvet Mills Limited")}
 TABLE = {"person": "IndividualsOrHUF", "state": "CentralGovernmentOrStateGovernments", "india": "OthersIndianShareholders", "abroad": "OtherForeignShareholders"}
 
@@ -128,7 +131,44 @@ def test_the_file_goes_there_and_back_and_an_old_count_says_nothing(tmp_path):
     assert set(owner_kinds.read(out, pd.Timestamp("2027-01-20"))) == {"AAA"} and not owner_kinds.read(tmp_path / "none.csv", pd.Timestamp("2027-01-20"))
 
 
+def test_what_a_document_says_counts_while_the_filing_names_the_same_owner(monkeypatch):
+    monkeypatch.setattr(owner_kinds, "KNOWN", {"AAA": ("", "", "founders"), "BBB": ("BCP Topco", "fund", "Zeta Capital")})
+    say = lambda t, k, n: [owner_kinds._known({"ticker": t, "kind": k, "name": n})[x] for x in ("kind", "name")]  # noqa: E731
+    assert say("AAA", "family", "") == ["family", "founders"] and say("AAA", "parent", "Zeta Sons") == ["parent", "Zeta Sons"]
+    assert say("BBB", "owner", "BCP Topco") == ["fund", "Zeta Capital"] and say("BBB", "owner", "Other") == ["owner", "Other"] and say("CCC", "person", "") == ["person", ""]
+
+
+def test_each_known_owner_has_its_sentence_in_the_record():
+    text = (ROOT / "docs" / "archive" / "S359_COMPANIES" / "known_owners.md").read_text(encoding="utf-8")
+    assert all(f"| {t} |" in text for t in owner_kinds.KNOWN)
+    assert all(kind in ("", *owner_kinds.KINDS, "fund") and (seen or name in (owner_kinds.FOUNDERS, owner_kinds.FAMILY, owner_kinds.FAMILIES, "")) for seen, kind, name in owner_kinds.KNOWN.values())
+
+
 def test_only_what_says_something_new_is_opened():
     held = pd.DataFrame([{"ticker": s, "all": a, "day": d} for s, a, d in (("SAME", 50.0, "2026-09-30"), ("SOLD", 50.0, "2026-09-30"), ("OLD", 50.0, "2025-12-31"), ("LATER", 50.0, "2027-01-05"))])
     filed = [{"symbol": s, "date": "31-DEC-2026", "broadcastDate": "14-JAN-2027 10:00:00", "xbrl": f"https://n/{s}.xml", "pr_and_prgrp": p} for s, p in (("SAME", "50.04"), ("SOLD", "41"), ("OLD", "50"), ("LATER", "30"), ("NEW", "60"), ("NOT_OURS", "60"))]
     assert [r["symbol"] for r in b.due(filed, held, ["SAME", "SOLD", "OLD", "LATER", "NEW"], pd.Timestamp("2027-01-15"))] == ["NEW", "SOLD", "OLD"]
+
+
+def test_a_night_reads_the_changed_filing_and_keeps_the_rest(tmp_path, monkeypatch):
+    from scripts import collect_owner_files as files
+    from src.core import nse_web
+    out = tmp_path / "kinds.csv"
+    b.write([b.row(s, "2026-09-30", "2026-10-14", filing(ONE, TWO), LISTED, {}) for s in ("AAA", "BBB")], out)
+    lines = filing(("state", "President of India", 51))
+    contexts = {x[3] for x in lines}
+    xml = '<x xmlns:i="i">' + "".join(f'<context id="c{i}"><period><startDate>2026-10-01</startDate><endDate>2026-12-31</endDate></period>' + (f"<scenario><i:explicitMember>i:{at}</i:explicitMember></scenario>" if at else "") + "</context>" for i, at in enumerate(sorted(contexts)))
+    xml += "".join(f'<i:{x[0]} contextRef="c{sorted(contexts).index(x[3])}">{x[4]}</i:{x[0]}>' for x in lines) + "</x>"
+
+    class Site:
+        def get(self, url, **_):
+            listed = [{"symbol": s, "date": "31-DEC-2026", "broadcastDate": "14-JAN-2027 10:00:00", "xbrl": f"https://n/{s}.xml", "pr_and_prgrp": p} for s, p in (("AAA", "51"), ("BBB", "35"))]
+            return type("R", (), {"status_code": 200, "content": xml.encode(), "json": lambda _: listed})()
+    monkeypatch.setattr(nse_web, "session_for", lambda _: (Site(), "https://n"))
+    monkeypatch.setattr(files.files, "companies", lambda: ["AAA", "BBB"])
+    monkeypatch.setattr(files.files, "PAUSE", 0)
+    monkeypatch.setattr(files, "read_bse", lambda *_: pytest.fail("NSE has both"))
+    monkeypatch.setattr("src.core.market_time.ist_today", lambda: pd.Timestamp("2027-01-15").date())
+    assert b.renew(out, 60) == 0
+    got = owner_kinds.rows(out).set_index("ticker")
+    assert got.loc["AAA", ["kind", "name", "day", "filed"]].tolist() == ["government", "India", "2026-12-31", "2027-01-14"] and got.loc["BBB", "kind"] == "family"

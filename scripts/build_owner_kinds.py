@@ -37,6 +37,7 @@ from src.loaders import owner_kinds  # noqa: E402
 
 EQUITY = ROOT / "data" / "reference" / "nse" / "equity_l.csv"
 RENAMED = ROOT / "data" / "reference" / "nse" / "namechange.csv"
+BSE_MOST = 10
 DAYS, MOVED = 100, .1       # the list asked for each night goes back so far, over a whole quarter: what one night leaves the next one takes; in % of all shares
 LINES = {"NameOfTheCompany", "WhetherTheListedEntityIsPublicSectorUndertaking", "NameOfTheShareholder", "ShareholdingAsAPercentageOfTotalNumberOfShares", "CategoryOfOtherIndianShareholders",
          "CategoryOfOtherForeignShareholders", "NameOfSignificantBeneficialOwners", "NameOfRegisteredOwner", "NationalityOfSignificantBeneficialOwners"}
@@ -319,7 +320,8 @@ def renew(out: Path, most: int) -> int:
         filed = {str(f.get("symbol")).strip() for f in filings}
         old = held[~held["ticker"].isin(filed) & held["ticker"].isin(who) & (pd.to_datetime(held["day"]) < today - pd.Timedelta(days=DAYS + 30))]["ticker"].tolist()
         if left > 0 and old:
-            files.read_bse(cache, old[:min(left, 10)], 1.5)
+            k = today.toordinal() * BSE_MOST % len(old)                # another ten each night: one that files no more must not hold up the rest
+            files.read_bse(cache, old[k:] + old[:k], 1.5, held.set_index("ticker")["day"].to_dict(), min(left, BSE_MOST))
         listed, former = known()
         import gzip
         new = [json.loads(gzip.decompress(p.read_bytes())) for p in sorted(cache.glob("*.json.gz"))]
