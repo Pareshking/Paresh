@@ -288,8 +288,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
 
 
 def a_day(crore) -> float | int | None:
-    """What is traded a day, ₹ crore. Under ten lakh to the lakh, which the page then says: "0.0" would say that nothing is."""
-    return max(.01, round(float(crore), 2)) if crore is not None and 0 < crore < .1 else shown(crore)
+    """What is traded a day, ₹ crore. Under ten lakh as it is, and the page says it in lakh: "0.0" would say that nothing is."""
+    return num(crore, 4) if crore is not None and 0 < crore < .1 else shown(crore)
 
 
 def not_compared(money: dict[str, dict], q: pd.DataFrame, end: pd.Timestamp | None) -> None:

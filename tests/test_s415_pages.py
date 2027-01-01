@@ -343,9 +343,9 @@ def test_the_screener_does_not_compare_a_quarter_with_an_odd_tax():
 def test_a_share_little_traded_is_told_in_lakh():
     """A052: three lakh rupees a day stood as 0.0, which says that nothing is traded."""
     from src.newlook.figures import screener
-    assert [screener.a_day(v) for v in (None, 0, .0304, .004, .096, .1, 2.34, 80.2)] == [None, 0, .03, .01, .1, .1, 2.3, 80.2]
+    assert [screener.a_day(v) for v in (None, 0, .0304, .004, .096, .1, 2.34, 80.2)] == [None, 0, .0304, .004, .096, .1, 2.3, 80.2]
     piece = cut("screener", "inLakh=v=>", "price=v=>").rstrip().rstrip(",")
-    assert said("const " + piece + ";const out=[.03,.01,.1,2.3,0].map(crores);", [{}], "const R$='Rs ',NA='-',amt=v=>v.toFixed(1);") == [["Rs 3\u00a0lakh", "Rs 1\u00a0lakh", "Rs 0.1 Cr", "Rs 2.3 Cr", "Rs 0.0 Cr"]]
+    assert said("const " + piece + ";const out=[.0304,.004,.1,2.3,0].map(crores);", [{}], "const R$='Rs ',NA='-',amt=v=>v.toFixed(1);") == [["Rs 3\u00a0lakh", "Rs 1\u00a0lakh", "Rs 0.1 Cr", "Rs 2.3 Cr", "Rs 0.0 Cr"]]
 
 
 def test_a_share_that_missed_a_day_is_set_against_the_market_of_its_own_days():

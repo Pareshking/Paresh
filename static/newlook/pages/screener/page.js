@@ -61,7 +61,7 @@ const mid=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);const n=a.length;return n?
 /* ---------- figures as the table writes them: no unit, the head names it ---------- */
 const pm=v=>{if(v==null)return NA;const a=Math.abs(v),t=a>=99.95?nk(a):a.toFixed(1);return(a<.05?'':v>0?'+':MI)+t},pmp=v=>v==null?NA:pm(v)+'%';
 /* under ten lakh rupees a sum is said in lakh: "0.0" would say nothing at all */
-const amt=v=>v==null?NA:v<9.95?v.toFixed(1):nk(v),inLakh=v=>v>0&&v<.1,lakh=v=>Math.round(v*100)+'\u00A0lakh',crores=v=>R$+(inLakh(v)?lakh(v):amt(v)+' Cr'),price=v=>v==null?NA:v>=1000?nk(v):v.toFixed(v<100?2:1),rupee=v=>R$+(v>=100?nk(v):v.toFixed(2)),exact=v=>R$+inIN(v,2);
+const amt=v=>v==null?NA:v<9.95?v.toFixed(1):nk(v),inLakh=v=>v>0&&v<.1,lakh=v=>Math.max(1,Math.round(v*100))+'\u00A0lakh',crores=v=>R$+(inLakh(v)?lakh(v):amt(v)+' Cr'),price=v=>v==null?NA:v>=1000?nk(v):v.toFixed(v<100?2:1),rupee=v=>R$+(v>=100?nk(v):v.toFixed(2)),exact=v=>R$+inIN(v,2);
 const tms=v=>v>200?'over 200':v>=9.95?nk(v):v.toFixed(1),d1=v=>Math.abs(v).toFixed(1),pl=(n,a,b)=>n===1?a:b;
 /* the two filters are decided by the rule itself, not by the rounded figure: 20.02% below the high is out, and is then printed with both its places (S11) */
 const over20=r=>r.below!=null&&r.fails.includes('high'),in20=r=>r.below!=null&&!r.fails.includes('high'),under50=r=>r.fails.includes('average');
