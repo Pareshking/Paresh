@@ -32,12 +32,18 @@ URL = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
 OUT = Path(__file__).resolve().parents[1] / "data" / "nse_fo_symbols.json"
 MIN_SYMBOLS = 100  # NSE lists ~200 stock underlyings; fewer means a bad download
 INDEX_SYMBOLS = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50"}
+# The file lists the index contracts first and the stocks under this heading. A contract NSE adds is an index by its
+# place, not by a name kept here: NIFTYFPI (Nifty FPI 150) was read as a stock in December 2026 (F94).
+STOCKS_HEADING = "INDIVIDUAL SECURITIES"
 
 
 def parse(text: str) -> list[str]:
-    """Stock symbols from the market-lot CSV, header and index rows dropped."""
+    """Stock symbols from the market-lot CSV: the rows under the stocks' heading, or, in a file without it, every row
+    but the header and the known indices."""
+    rows = list(csv.reader(io.StringIO(text)))
+    start = next((i + 1 for i, row in enumerate(rows) if row and STOCKS_HEADING in row[0].upper()), 0)
     out = set()
-    for row in csv.reader(io.StringIO(text)):
+    for row in rows[start:]:
         if len(row) < 2:
             continue
         symbol = row[1].strip().upper()

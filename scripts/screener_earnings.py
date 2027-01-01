@@ -499,13 +499,14 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
         stored = stored.assign(quarter_end=pd.to_datetime(stored["quarter_end"]).dt.strftime("%Y-%m-%d"))
     ends = quarter_ends(date.today())
     since = ends[0]
-    new = page_rows(cache, today, since, ends[-1])
+    filed = filed_quarter(date.today())
+    new = page_rows(cache, today, since, filed)
     # Keep the universe's stocks: the site's own lists and the index members (a test of the universe function's
     # __name__ that stood here was always true, S264 C12-035).
     keep = set(universe())
     new = [r for r in new if r["symbol"] in keep]
     if not new:
-        return _nothing_new(cache, since, ends[-1], keep)
+        return _nothing_new(cache, since, filed, keep)
     quarters = merge(stored, new, today)
     restated = quarters[quarters["superseded_on"].astype(str) == today]
     print(f"restated this run: {len(restated)} company-quarter(s)" + (" (" + ", ".join(
@@ -544,6 +545,16 @@ def due_quarter(today: date) -> tuple[str, date]:
     return qe, end + pd.Timedelta(days=60 if end.month == 3 else 45)
 
 
+def filed_quarter(today: date) -> str:
+    """The newest quarter end whose filing deadline has passed: every company's results for it are due in. A consolidated
+    table without it has stopped (screener_quarters.stale); before the deadline it may only be late."""
+    qe, deadline = due_quarter(today)
+    return qe if today > deadline else quarter_ends(today, years=1)[-2]
+
+
+LATE_REREAD_DAYS = 28       # rule (5): a page still without a quarter past its deadline is read once in four weeks
+
+
 # Rule (3) waits this long after the quarter ends (S310 P6, audit U12-02): no company files in its first days, and by
 # then most have announced their results meeting, which rule (2) follows.
 NO_CALENDAR_WAIT_DAYS = 21
@@ -561,11 +572,14 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
         meeting announced for a later date, or one from the quarter before, read as "no calendar", so from the
         first Saturday of January almost every page was read each week);
     (4) once a quarter, the first run after the filing deadline, if we last read it before then: restated quarters
-        and late filers are caught.
+        and late filers are caught;
+    (5) it lacks a quarter whose deadline has passed (filed_quarter): once in LATE_REREAD_DAYS, for a company that files late or whose
+        results moved to its other table (F94; about 20 listed stocks, so HATSUN no longer waits three months for rule (4)).
     Otherwise it is skipped: it already has the due quarter, or it has no results to give yet. Given up: a company
     that files without appearing in NSE's calendar in the first three weeks is read a week or two later; (4) still
     reads every page."""
     qe, deadline = due_quarter(today)
+    filed = filed_quarter(today)
     last, latest = {}, {}
     if stored is not None and len(stored):
         g = stored.groupby("symbol")
@@ -580,7 +594,7 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
             meetings.setdefault(str(sym), []).append(str(d))
         after_qe = set(results.loc[results["date"].astype(str) > qe, "symbol"].astype(str))
     window_opens = date.fromisoformat(qe) + timedelta(days=NO_CALENDAR_WAIT_DAYS)
-    out, why = [], {"new": 0, "results announced": 0, "window, no calendar": 0, "quarterly refresh": 0, "skipped": 0,
+    out, why = [], {"new": 0, "results announced": 0, "window, no calendar": 0, "quarterly refresh": 0, "late, read again": 0, "skipped": 0,
                 "delisted, nothing held": 0}
     for sym in candidates:
         seen = last.get(sym)
@@ -595,6 +609,9 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
             reason = "results announced"
         elif latest.get(sym, "") < qe and sym not in after_qe and window_opens <= today <= deadline:
             reason = "window, no calendar"
+        elif (latest.get(sym, "") < filed and (listed is None or sym in listed)
+              and today >= date.fromisoformat(seen[:10]) + timedelta(days=LATE_REREAD_DAYS)):
+            reason = "late, read again"
         else:
             why["skipped"] += 1
             continue
@@ -686,7 +703,7 @@ def main(argv=None) -> int:
             print(f"due quarter {due_quarter(date.today())[0]}, deadline {due_quarter(date.today())[1]}: "
                   f"{len(chosen)} of {len(symbols)} pages to read; " + ", ".join(f"{k} {v}" for k, v in why.items()))
             symbols = chosen
-        fetch(args.cache, max(args.pause, 1.5), args.limit, symbols, names(), ends[-1])
+        fetch(args.cache, max(args.pause, 1.5), args.limit, symbols, names(), filed_quarter(date.today()))
         if args.limit:
             return 0
         got = read_manifest(args.cache)

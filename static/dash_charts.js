@@ -702,6 +702,19 @@ R.btgrowth = (card, s) => {
     if (Date.now() - t0 < 60000 && (!found || Date.now() - found < 4000)) setTimeout(go, 250); };
   go(); } catch (e) { /* a frame of another origin: nothing to do */ } })();
 
+/* A frame that was drawn taller for a moment gives the height back. Streamlit sizes the frame by its document's scrollHeight, which is
+   never less than the frame itself, so a frame could only grow: drawn in a narrower column while the page was still being laid out, in
+   the fallback letters, or before the phone was turned, it kept an empty band under the drawing (39 px under the book by industry at
+   412 px, V1 runs 53095073223 and 53097058940). It tells Streamlit its own height after a change of width and once the letters are in;
+   not after a reading, which would move the page under the pointer. */
+const lower = () => { const d = document.documentElement, h = Math.ceil(Math.max(d.getBoundingClientRect().height, document.body.scrollHeight));
+  if (window.parent !== window && h > 0 && h < window.innerHeight) window.parent.postMessage({type: 'streamlit:iframe:setSize', width: Math.ceil(d.scrollWidth), height: h}, '*'); };
+(function(){ if (!window.addEventListener || !document.documentElement) return;   // no page around it: a test's own window
+  let w = window.innerWidth; const soon = () => setTimeout(lower, 60);   // after the charts have drawn themselves again
+  window.addEventListener('load', soon);
+  window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; soon(); } });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', soon); })();
+
 window.DashCharts = {render(kind, spec) { R[kind](document.getElementById('c'), spec); }};
 
 })();

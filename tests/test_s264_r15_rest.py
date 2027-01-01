@@ -26,6 +26,7 @@ def _run(monkeypatch, dy: pd.Series, default: bool):
 
     Store.dy = {"nifty_500": dy}
     monkeypatch.setattr(bv, "_store", lambda: Store())
+    monkeypatch.setattr(bv.total_return, "over", lambda *a: None)      # the estimate stands in for the measured index
     close = pd.DataFrame({"A": np.ones(len(idx))}, index=idx)
     h = {"key": "nifty_500", "name": "Nifty 500", "close": close, "start": pd.Period("2010-01", "M"),
          "end": pd.Period("2013-04", "M"), "first": pd.Period("2010-01", "M"), "latest": pd.Period("2013-04", "M"),

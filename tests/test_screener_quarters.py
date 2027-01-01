@@ -101,7 +101,7 @@ def test_tata_motors_left_out_of_q2_and_q3_fy26():
 
 def test_a_consolidated_table_that_stopped_gives_way_to_the_standalone_one(tmp_path):
     # TATAELXSI, 25 Nov 2026: its consolidated table ends in Mar 2015; its results are on the standalone page.
-    # The rule is src/loaders/screener_quarters.py's (S264 C07-026), against the newest quarter end read.
+    # The rule is src/loaders/screener_quarters.py's (S264 C07-026), against the newest quarter end past its deadline (F94).
     from src.loaders.screener_quarters import company_data, stale
 
     def page(dates):

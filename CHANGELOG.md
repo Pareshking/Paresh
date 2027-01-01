@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02
+- **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
+- Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
+- Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
+
 ## 2026-12-27
 - Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
 - Backtest before 2010: VLS Finance's bonus of May 2000 is two shares for one, as its annual report says, not one for one. Backtest results are unchanged (S331).

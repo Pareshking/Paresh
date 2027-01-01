@@ -361,19 +361,20 @@ def test_a_large_plan_is_not_applied_by_a_capped_run(monkeypatch):
     assert len(a.deleted) == count
 
 
-def test_bse_daily_keeps_only_its_newest_monthly_copy():
-    # Owner, 13 Oct 2026 (S52): newest two; 17 Nov 2026 (S141): newest one. Each
-    # copy is the whole table, rebuilt from BSE's bhavcopies if the newest is bad.
+def test_bse_daily_keeps_its_newest_three_monthly_copies():
+    # Owner, 13 Oct 2026 (S52): newest two; 17 Nov 2026 (S141): newest one;
+    # 28 Dec 2026: newest three. Each copy is the whole table.
     a = FakeArchive()
-    months = ["2026-11-02", "2026-12-01", "2027-01-04"]
+    months = ["2026-11-02", "2026-12-01", "2027-01-04", "2027-02-05"]
     for i, d in enumerate(months):
         publish(a, "bse/daily", "archive/bse/daily", d, 9000 + i)
     plan = {p.dataset: p for p in rr.make_plan(a)}["bse/daily"]
-    assert plan.keep == months[-1:] and plan.drop == months[:-1]
-    assert plan.delete_keys and not [k for k in plan.delete_keys if "2027-01-04" in k]
-    # With one copy nothing is deleted.
+    assert plan.keep == months[-3:] and plan.drop == months[:-3]
+    assert plan.delete_keys and all(months[0] in k or "9000" in k or not any(m in k for m in months) for k in plan.delete_keys)
+    # With three copies nothing is deleted.
     b = FakeArchive()
-    publish(b, "bse/daily", "archive/bse/daily", months[0], 9100)
+    for i, d in enumerate(months[:3]):
+        publish(b, "bse/daily", "archive/bse/daily", d, 9100 + i)
     assert not {p.dataset: p for p in rr.make_plan(b)}["bse/daily"].delete_keys
 
 
@@ -437,7 +438,7 @@ def test_a_pinned_date_survives_thinning(monkeypatch):
     for i, d in enumerate(SEP):
         publish(a, "bse/daily", "archive/bse/daily", d, 7000 + i)
     plan = {p.dataset: p for p in rr.make_plan(a)}["bse/daily"]
-    assert set(plan.keep) == {SEP[0], SEP[-1]}
+    assert set(plan.keep) == {SEP[0], *SEP[-3:]} and plan.drop
 
 
 def test_the_long_nse_file_keeps_its_newest_two_builds_and_nothing_else_of_it():
