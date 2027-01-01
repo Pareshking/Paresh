@@ -1,0 +1,5 @@
+# the days' sandboxes: clock by faketime, data from a local folder, no keys
+export Q=/tmp/claude-0/s/737984279691/scratchpad X=/tmp/claude-0/s/737984279691/scratchpad/b19/x
+. $Q/venv/bin/activate
+export PYTHONDONTWRITEBYTECODE=1 NODE_PATH=$(npm root -g) OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NO_FAKE_STAT=1 INDICES_LOCAL_MAX_AGE_S=100000000
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_ENDPOINT GITHUB_TOKEN GH_TOKEN
