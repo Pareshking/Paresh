@@ -31,6 +31,8 @@ CMP = {"parted": "a part of it left the company since", "loss": "it made a loss 
        "quarter": "one quarter made most of a year\u2019s profit", "small": "its profit was too small then", "price": "it had no price then", "missing": "we do not have all of those quarters",
        "owners": "outside owners hold a part of it, and the results of then do not say how much was theirs"}
 NOT_YET = "Not here yet"
+# the files we read give the owners' profit over all shares; the company's own figure counts the shares it had on average (Dixon: 67.44 for our 56.18); page.js says the same
+OURS = "A share\u2019s profit as filed is our count, the owners\u2019 profit over all its shares; the company\u2019s own figure can be another."
 
 
 # ── figures in words ──────────────────────────────────────────────────────────
@@ -208,14 +210,21 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     below = pc(dn, 1 if dn < 1 or dn > 99 else 0)
     begin = f"; our prices begin in {month(ever)}" if ever and not doubt else ""
     since_ = "" if doubt else " since it was listed" if life else f" since {month(ever)}" if ever else ""
+    late = since_ if ever and not doubt and not life and pd.Timestamp(ever) > pd.Timestamp(f.day) - pd.DateOffset(years=5) else ""        # years are missing before it: the high may have been then (Automobile Corporation of Goa)
     unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else \
         " That is by our own measure of a part split off, a rights issue or a large payout since." if step and not high else ""
+    # a part that left the company since: older closes are lowered by what the price fell that day, which is our measure of it and not the exchange's
+    left = [pd.Timestamp(d) for d in getattr(f, "parted", None) or [] if pd.Timestamp(d) > pd.Timestamp(p["from"])]
+    far, yearly = bool(left) and not high and left[-1] > pd.Timestamp(top[1]), bool(left) and 12 in per and left[-1] > pd.Timestamp(per[12][1])
+    if far or yearly:
+        unsure = (unsure if doubt else "") + f" A part of it became a company of its own in {month(left[-1])}. Older prices are lowered for that by our own measure, so " + \
+            ("neither the change of the year nor the distance from that high is" if far and yearly else "the change of the year is not" if yearly else "the distance from that high is not") + " exact."
     if 12 in per:
         y = per[12]
         w["k1"] = up_down(y[2])
-        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ((f"It never closed higher{' in a year' if doubt else since_}.") if high else f"It stands {below} below its {name}.")
+        w["l1"] = (f"The Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ((f"It never closed higher{' in a year' if doubt else since_}.") if high else f"It stands {below} below its {name}{late}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
-        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"Its price was first this high in {month(p['first'])}." if long_ago else f"{below} below its {name}{late}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"The price was first this high in {month(p['first'])}." if old and not high else "")
         w["s1"] = (w["s1"].strip() + unsure).strip() if unsure else w["s1"]
@@ -275,7 +284,7 @@ def _held(x: dict, day_: str) -> str:
     if x["since"] == day_:
         return _t(x) + f"<b>bought it at the close of {day(day_)}</b>" + (f", at {entry(x['bought'][0])}. " if x.get("bought") else ". ")
     return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
-        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}. " if gain is not None else ". ")
+        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought in a month that was worked out afterwards. " if x.get("afterwards") else ". ")
 
 
 def _too(x: dict, day_: str, one: dict) -> str:
@@ -423,14 +432,51 @@ def _next_result(told, due, today, asked=None) -> str:
     return f"{day(told)}, announced" if told else "we do not have its day" if due is None else f"by {day(due)}; not announced{f' by {day(asked)}' if asked else ''}" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
 
 
+def _sum(v: float) -> str:
+    return ("a profit of " if v >= 0 else "a loss of ") + crore(abs(v))
+
+
+def _as_filed(x: dict) -> str:
+    """The profit of its newest quarter in its own filings, and that of a year before."""
+    now, was = x["net"], x["net0"]
+    return f"{quarter(x['e'])} {x['e'][:4]}: {_sum(now)}" + ("" if was is None else f" after {crore(was) if min(now, was) >= 0 else 'one of ' + crore(-was) if max(now, was) < 0 else _sum(was)} a year before{', of ' + x['then'] + ' then' if x.get('then') else ''}") + "."
+
+
+def _on_sales(x: dict, group: bool) -> str:
+    return f"As filed{'' if x['group'] or not group else ', for the company alone'}, on sales of {crore(x['sales'])}" + (f" after {crore(x['sales0'])}." if x["sales0"] else ".")
+
+
+def _when(w: dict, f: SimpleNamespace, rep: str | None) -> None:
+    """The days of its results: the last ones, the next, and what else is announced."""
+    if rep:
+        days = (pd.Timestamp(f.day) - pd.Timestamp(rep)).days
+        w["when"].append(["Reported", f"{day(rep)}, the day of these prices" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
+    else:
+        w["when"].append(["Reported", "we do not have the day"])
+    if f.later:         # it has reported since; the hole is in our file, not with the company
+        w["when"][0][1] = f"{day(f.later[1], f.later[1][:4] != f.day[:4])}, the quarter to {month(f.later[0])}; " + ("of its figures we have profit and sales alone" if getattr(f, "filed", None) else "we do not have its figures")
+    if f.who["kind"] != "gone":
+        w["when"].append(["Next result", _next_result(f.next_result, f.due, f.day, getattr(f, "asked", None))])
+    for at, what in f.ahead:
+        if what != "results":           # the results stand in the line above
+            w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
+
+
 def _no_quarters(w: dict, f: SimpleNamespace) -> None:
-    """Of a company without one quarter here: its yearly accounts may be, and being on a list of ours does not mean that we have its quarters."""
-    y, on = f.d["y"], f.lists or f.young
+    """Of a company without one quarter here: its yearly accounts may be, and being on a list of ours does not mean that we have its quarters. Its newest
+    quarter may stand in its own filing all the same."""
+    y, on, x = f.d["y"], f.lists or f.young, getattr(f, "filed", None)
+    if f.later or f.next_result:
+        _when(w, f, None)
     w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of the shares on our lists.",
              h6="We have no results of it.", s6="Sales, profit and what stays of each \u20b9100 stand here once we read them.", res="We do not have it", agwhat="Nothing: we have no results of it")
     if y:
         w.update(k2="No quarters here", l2="We have its yearly accounts, not its quarters.", h6="We have its years, not its quarters.", s6="What stays of each \u20b9100 it sells stands here once we have its last four quarters.",
                  res=f"Years to {y[-1]['e']}; we do not have its quarters", agwhat="Its yearly accounts, of " + ("the whole group." if f.d["group"] else "the company alone."))
+    if x:
+        w.update(k2=f"{'A profit of' if x['net'] >= 0 else 'A loss of'} {crore(abs(x['net']))} in the last quarter", l2=_as_filed(x) + (" We have its years, not its other quarters." if y else ""), h6=_as_filed(x),
+                 s6=_on_sales(x, f.d["group"]) + f" Its other quarters are not counted here, so what stays of each {RS}100 it sells and the times of a year\u2019s profit are missing.",
+                 res=f"Quarter to {day(x['e'], True)}, reported {day(x['at'], True)}, as filed: profit and sales alone")
 
 
 def _young(y: list) -> str:
@@ -502,38 +548,43 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         return
     b, a = q[-1], next((r for r in q if r["e"] == str(int(q[-1]["e"][:4]) - 1) + q[-1]["e"][4:]), None)
     end = b["e"]
-    ttm = month(end)
+    ttm, its = month(end), quarter(end) + (f" {end[:4]}" if f.later else "")
     h = f.hundred
     if w["lender"]:
         g = None if a is None or not a["eps"] or not b["eps"] or a["eps"] <= 0 else (b["eps"] / a["eps"] - 1) * 100
         said = "from a loss" if a and a["eps"] is not None and a["eps"] <= 0 < (b["eps"] or 0) else "about the same" if g is not None and abs(g) < 2 else "a loss" if (b["eps"] or 0) <= 0 else None
         w["k2"] = (cap(said) if said else f"{pc(g)} {'more' if g > 0 else 'less'}") + (" for each share" if said != "a loss" else " in the last quarter") if g is not None or said else f"{price(b['eps'])} for each share" if b["eps"] else "Not comparable"
-        w["l2"] = f"{quarter(end)}" + (" against a year before" if a else "") + f", as filed: {price(b['eps']) if b['eps'] is not None else 'not known'}" + (f" after {'' if a['eps'] >= 0 else chr(0x2212)}{inr(a['eps'], 2)}." if a and a["eps"] is not None else ".")
-        w["h6"] = f"{quarter(end)}: profit for each share " + ("up " + pc(g) if g is not None and g >= 2 and not said else "down " + pc(g) if g is not None and g <= -2 and not said else said or f"{price(b['eps'])}" if b["eps"] is not None else "is not known") + "."
-        w["s6"] = ("On a year before, as filed. " if a else "As filed. ") + "Other income is part of a lender\u2019s business, so it stays in."
+        w["l2"] = its + (" against a year before" if a else "") + f", as filed: {price(b['eps']) if b['eps'] is not None else 'not known'}" + (f" after {'' if a['eps'] >= 0 else chr(0x2212)}{inr(a['eps'], 2)}." if a and a["eps"] is not None else ".")
+        w["h6"] = f"{its}: profit for each share " + ("up " + pc(g) if g is not None and g >= 2 and not said else "down " + pc(g) if g is not None and g <= -2 and not said else said or f"{price(b['eps'])}" if b["eps"] is not None else "is not known") + "."
+        w["s6"] = ("On a year before, as filed. " if a else "As filed. ") + "Other income is part of a lender\u2019s business, so it stays in. " + OURS
     elif h:
         keep = h[0][3]
         w["k2"] = f"Loses {RS}{round(-keep)} on each {RS}100 it sells" if keep <= -.5 else f"Loses less than {RS}1 on each {RS}100 it sells" if keep < 0 else f"Keeps less than {RS}1 of each {RS}100 it sells" if keep < .5 else f"Keeps {RS}{round(keep)} of each {RS}100 it sells"
         w["h2"] = f"In a year its business {'loses' if keep < 0 else 'keeps'} {RS + str(round(abs(keep))) if abs(keep) >= .5 else 'less than ' + RS + '1'} {'on' if keep < 0 else 'of'} each {RS}100 it sells."
+        if keep >= .5 and h[0][0] >= 100:       # its running costs alone are more than its sales (Reliance Infrastructure)
+            w["k2"] = "A profit, but not from its sales"
+            w["h2"] = f"In a year it keeps {RS}{round(keep)} of each {RS}100 it sells, but not from what it sells: its running costs alone took {RS}{round(h[0][0])}."
         w["s2"] = f"After all costs and tax, twelve months to {ttm}." + (f" The middle one of the {f.main}, lenders left out, keeps {RS}{f.keeps}." if f.keeps is not None else "")
+        odd = sum(bool(r["asfiled"] and not r.get("odd")) for r in q[-4:])
+        if odd:         # what the one profit rule did with them (profits.py)
+            filed = h[0][3] + h[1]
+            w["taxed"] = f"In {number(odd)} of these four quarters its tax was under 0 or over 60 of 100; we count 25 of 100 there. As filed, with other income, it {'keeps' if filed >= 0 else 'loses'} " + \
+                (f"{RS}{round(abs(filed))}" if abs(filed) >= .5 else f"less than {RS}1") + f" {'of' if filed >= 0 else 'on'} each {RS}100."
     else:
         w["k2"] = f"{cap(number(len(q)))} quarter{'s' if len(q) != 1 else ''} of results" if len(q) < 4 else "The last quarter"
-    rep, nxt = f.reported, f.next_result
-    if rep:
-        days = (pd.Timestamp(f.day) - pd.Timestamp(rep)).days
-        w["when"].append(["Reported", f"{day(rep)}, the day of these prices" if days == 0 else f"{day(rep, rep[:4] != f.day[:4])}, {days} day{'s' if days != 1 else ''} ago"])
-    else:
-        w["when"].append(["Reported", "we do not have the day"])
-    if f.later:         # it has reported since; the hole is in our file, not with the company
-        w["when"][0][1] = f"{day(f.later[1], f.later[1][:4] != f.day[:4])}, the quarter to {month(f.later[0])}; we do not have its figures"
-    if f.who["kind"] != "gone":
-        w["when"].append(["Next result", _next_result(nxt, f.due, f.day, getattr(f, "asked", None))])
-    for at, what in f.ahead:
-        if what != "results":           # the results stand in the line above
-            w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
+    rep = f.reported
+    _when(w, f, rep)
+    w["older"] = bool(f.later)          # the page names the year of the quarter, and says what is filed since
+    if f.later:
+        x = getattr(f, "filed", None)
+        w["l2x"] = f"Newer results are filed. {_as_filed(x)}" if x else f"Newer results are filed, to {month(f.later[0])}; we do not have them."
+        w["s6x"] = f"<b>Newer results are filed.</b> {_as_filed(x)} {_on_sales(x, d['group'])} All else here counts to {ttm}." if x else f"<b>Newer results are filed, to {month(f.later[0])}.</b> We do not have them: all here counts to {ttm}."
+        if w["lender"]:
+            w["l2"], w["s6"] = w["l2"] + " " + w.pop("l2x"), w["s6"] + " " + w.pop("s6x")
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
     w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared." + line_by_line(q, w["lender"])
     w["rdhead"], w["rdnot"] = after_results(d["rd"], d["ordinary"][0] if d["ordinary"] else None, f.hours)
+    w["q8"] = f.earn.get("q8") if f.earn else None
     if not w["lender"]:
         w["rochead"], w["roc"] = f"{NOT_YET}.", "It needs what the company owns and owes at the end of each year. This site does not read those tables yet."
 
@@ -867,6 +918,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
     say, many = [], f.many
     who, one, w["owners"] = _main(f, p1 or 0)
     if p1:
+        whom = "" if who.startswith(("The Government", f"The {OWNERS}", "The owners it")) else who.rstrip(",")
         who += " holds" if one else " hold"
         head = f"{who} {_of100(p1, p0)} of 100 shares"
         if p0 is None:
@@ -877,6 +929,8 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
         else:
             head += f", {ago} {_of100(p0, p1)}." if p0 else f", {ago} none."
         w["_who"], theirs = head, head
+        # the one who owns it today may have bought it within the year: those who held it then were others (JSW Dulux, Evonik); so the change is told of "its main owners"
+        today = f"Today {'that is' if one else 'those are'} {whom[:1].lower() + whom[1:]}."
         if many and p0:
             n1, n0 = many[-1] * p1 / 100, many[x["each"].index(x["was"])] * p0 / 100
             less = p1 - p0 <= -.5
@@ -885,8 +939,14 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
                 head = f"{who} as many shares as {ago}" + (", but a smaller part." if less else ".")
             elif n1 > n0:
                 head = f"{who} more shares than {ago}" + (", but a smaller part." if less else ".")
+                if whom and (getattr(f, "whose", None) or {}).get("kind") in COMPANIES:
+                    head = f"Its {OWNERS} hold more shares than {ago}" + (", but a smaller part." if less else ".")
+                    say.append(today)
             else:
                 head = f"{who} fewer shares than {ago}."
+                if whom:
+                    head = f"Its {OWNERS} hold fewer shares than {ago}."
+                    say.append(today)
             w["_who"] = head
             k = 2 if many[-1] <= 100 else 0
             two = lambda v: inr(int(v * 10 ** k + .5 + 1e-9) / 10 ** k, k)  # noqa: E731 - a half goes up, as in the picture beside it
@@ -958,7 +1018,7 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
         head = "Hardly: " if use < 1 else "Only slowly: " if use < 5 else "Not on every day: " if low else "" if unknown else "It can be sold: "
         fresh = f.new and before is not None and before > 2 * use
         w["h12"] = head + use_ + (f", a year ago {inr(before, 0 if before >= 10 else 1)}." if before is not None and not f.new else f", in its first month {inr(before, 0 if before >= 10 else 1)}." if fresh else ".")
-        w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
+        w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else f"The middle of its {n} sessions so far." if (n := (getattr(f, "price", None) or {}).get("sessions", 20)) < 20 else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
         if unknown:

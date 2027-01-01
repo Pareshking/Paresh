@@ -191,7 +191,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, len(ends))]
         b["q8"] = None if not v or any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
-        b["other_was"] = KIND.get(what_it_was(g, ends[-4:])) if (b["other"] or 0) >= TELL else None
+        b["other_was"] = (ODD if not lender and odd_taxes(g, ends[-4:]) else KIND.get(what_it_was(g, ends[-4:]))) if (b["other"] or 0) >= TELL else None
         four = [at("net_profit", d) for d in ends[-4:]]
         b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
@@ -200,6 +200,19 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
 
 KIND = {"once": "mostly a one-time gain", "gone": "mostly from a business sold or split off", "paper": "mostly a gain on paper: what it holds rose in price",
         "invest": "mostly interest and investments"}
+
+
+ODD = "part of it an unusual tax, for which 25 of 100 is counted"
+
+
+def odd_taxes(g: pd.DataFrame, ends: list[pd.Timestamp]) -> int:
+    """In how many of the quarters `ends` the tax was under 0 or over 60 of 100: the one profit rule counts the usual 25 for them, so what it leaves out
+    of the profit is then not other income alone (Patanjali, Ambuja Cements)."""
+    z = g.reindex(ends)
+    rate = z["tax_pct"] / 100
+    if "w_rate" in z:
+        rate = z["w_rate"].where(z["told"].eq(True) & z["w_rate"].notna(), rate)
+    return int((rate.notna() & ~rate.between(*profits.SOUND)).sum())
 
 
 def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
