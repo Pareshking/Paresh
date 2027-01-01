@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -358,3 +359,15 @@ def test_two_years_that_all_went_to_lenders_have_room_for_both_figures():
     y = [{"e": f"Mar {n}", "sales": 1, "net": 1, "x": 1, "eps": 1, "ex": 1, "m": 1, "mx": 1, "asfiled": False, "lend": v} for n, v in zip(range(2017, 2027), (20, 20, 20, 30, 20, 10, 9, 8, 763, 120))]
     got = page(share([quarter(ENDS[-1], 2.0)], y), "lend();return seen('c-lend',390,16)")
     assert min(b[3] for b in _boxes(got)) >= -1 and {"\u20b9763", "\u20b9120"} <= {b[0] for b in _boxes(got)}
+
+
+@pytest.mark.parametrize("w", [320, 390])
+@pytest.mark.parametrize("at", [20, 90, 125, 150, 180, 215, 240])
+def test_the_words_at_the_highest_close_are_read_whole_on_a_phone(w, at):
+    """102 pages at 320 px: "22 Sep 2026, the all-time high" ran out over the edge. PRAKASH: the average's words stood over the upper edge."""
+    px = [[i, 1800 - 3 * abs(i - at), 1700, 1790 - 2 * abs(i - at), 100, 5] for i in range(250)]
+    top = str(date(2026, 4, 26) + timedelta(days=at))
+    f = share([quarter(ENDS[-1], 2.0)], px=px, d0="2026-04-26", ath=[1800, top], hi=[1800, top], first="2026-12-25")
+    got = page(f, f"span='365';over='none';life();return seen('c-life',{w})")
+    said = [b for b in _boxes(got) if "highest close" in b[0] or "all-time high" in b[0] or "average" in b[0]]
+    assert len(said) >= 2 and all(b[1] >= -1 and b[2] <= w + 1 and b[3] >= -2 for b in said), said
