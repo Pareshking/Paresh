@@ -78,7 +78,8 @@ participation on Market (called Breadth until 21 Nov), and the book's own moment
   - Median fall within a year, 2013–2025: large −11.5%, mid −15.2%, small −23.2%.
 - **Not checked.**
   - Indices other than the Nifty 50 and Nifty 500 against a second source (niftyindices.com refuses this machine).
-  - Total return. NSE's TRI is unreachable from here and from GitHub's runners.
+  - Total return. NSE's TRI is unreachable from here and from GitHub's runners. (Not so since 27 Dec 2026: niftyindices.com answers its own page's
+    full headers, from here; `scripts/sync_index_total_return.py`, used by the Backtest only so far.)
   - Launch dates against NSE's press releases, except Nifty200 Momentum 30.
 
 ## Decided (owner, 21 Nov 2026: "yes with your recommendation")

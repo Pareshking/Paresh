@@ -82,6 +82,10 @@ def test_sundarmhld_to_rubicon_is_explained_not_a_handover():
     assert "INE506V01022" in why and "TSFINV" in why
     eq = (Path(__file__).resolve().parents[1] / "data" / "reference" / "nse" / "equity_l.csv").read_text()
     assert "RUBICON,Rubicon Research Limited,EQ,16-OCT-2025" in eq
+    # S346: SMT, a new listing on the day ICICIPRULI became ICICILIFE.
+    why = mod.EXPLAINED[("ICICIPRULI", "SMT")]
+    assert "INE356Y01018" in why and "ICICILIFE" in why
+    assert "SMT,Sahajanand Medical Technologies Limited,EQ,23-OCT-2026" in eq
 
 
 # ── S129 (c): Screener id twins and renames filed as an exit and an entry ────

@@ -65,21 +65,14 @@ def announced_actions(path: Path = NSE_RECENT) -> pd.DataFrame | None:
     The committed actions.parquet follows the two-year file and can end days before tonight's
     ex-dates (11 Dec when BOSCHLTD went ex on 23 Dec, S310 L10); this list is current to the morning.
     """
-    from src.loaders.nse_bundle import classify_purpose
+    from src.engine.action_checks import announced_list
 
     try:
-        rows = json.loads(path.read_text(encoding="utf-8"))
+        return announced_list(path)
     except (OSError, ValueError) as exc:
         print(f"::warning::no NSE announced-action list at {path} ({type(exc).__name__}): "
               "a split or bonus announced since the action file's last day is matched by ratio alone")
         return None
-    out = []
-    for r in rows if isinstance(rows, list) else []:
-        info = classify_purpose(str(r.get("subject", "")))
-        out.append({"symbol": str(r.get("symbol", "")).strip().upper(), "series": r.get("series"),
-                    "kind": info["kind"], "ex_date": pd.to_datetime(r.get("exDate"), format="%d-%b-%Y", errors="coerce"),
-                    "purpose": str(r.get("subject", "")), "price_factor": info["price_factor"]})
-    return pd.DataFrame(out, columns=["symbol", "series", "kind", "ex_date", "purpose", "price_factor"])
 
 
 def nse_actions(path: Path = NSE_ACTIONS, recent: Path = NSE_RECENT) -> pd.DataFrame | None:

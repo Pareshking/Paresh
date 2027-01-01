@@ -885,13 +885,16 @@ def named_actions(actions: pd.DataFrame | None) -> pd.DataFrame | None:
     return actions[actions["kind"].astype(str).isin(NAMED_KINDS)]
 
 
-def nse_actions(actions: pd.DataFrame | None, sym: str) -> list[Action]:
+def nse_actions(actions: pd.DataFrame | None, sym: str, as_of: pd.Timestamp | None = None) -> list[Action]:
     """The stock's splits, bonuses, consolidations, rights issues and demergers in NSE's own action list
-    (`data/nse_prices/actions.parquet`), one per action (the EQ row before the BE one). Dividends are left out."""
+    (`data/nse_prices/actions.parquet` and the announced list), one per action (the EQ row before the BE one).
+    Dividends are left out, and so is an ex-date after `as_of`: no price has been rescaled for it yet."""
     actions = named_actions(actions)
     if actions is None or actions.empty or "symbol" not in actions.columns:
         return []
     a = actions[actions["symbol"].astype(str) == sym].copy()
+    if as_of is not None:
+        a = a[pd.to_datetime(a["ex_date"], errors="coerce") <= pd.Timestamp(as_of)]
     if a.empty:
         return []
     a["_s"] = (a.get("series", pd.Series("EQ", index=a.index)).astype(str) != "EQ").astype(int)

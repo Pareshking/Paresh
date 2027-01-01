@@ -1,6 +1,7 @@
 """BSE's own API: a company's daily prices and volume, dividends and annual reports, delisted companies included.
 
     python scripts/bse_api.py codes --status Delisted --out codes.json
+    python scripts/bse_api.py names --out names.json            # every change of name since the 1990s, with its code
     python scripts/bse_api.py prices  500004 --out folder      # daily since 1991; volume since 1996
     python scripts/bse_api.py actions 500004 --out folder      # a company that is gone: all since 1998; else the last five
     python scripts/bse_api.py reports 500004 --out folder      # links to its annual reports, many from 1997
@@ -30,6 +31,8 @@ def request(kind: str, code: str = "", status: str = "Active", start: str = "01/
     """The address and parameters BSE's page uses for `kind`; dates are DD/MM/YYYY."""
     if kind == "codes":
         return "ListofScripData/w", {"Group": "", "Scripcode": "", "industry": "", "segment": "Equity", "status": status}
+    if kind == "names":
+        return "GetNameChanges_ng/w", {"year": "", "String": "", "Isnew": ""}
     if kind == "prices":
         return "StockPriceCSVDownload/w", {"pageType": "0", "rbType": "D", "Scode": code, "FDates": start,
                                            "TDates": end or time.strftime("%d/%m/%Y"), "Seg": "C"}
@@ -55,7 +58,7 @@ def fetch(session: requests.Session, kind: str, pause=(2.0, 3.0), **kw) -> bytes
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("kind", choices=("codes", "prices", "actions", "reports"))
+    p.add_argument("kind", choices=("codes", "names", "prices", "actions", "reports"))
     p.add_argument("codes", nargs="*")
     p.add_argument("--status", default="Active", choices=("Active", "Delisted", "Suspended"))
     p.add_argument("--out", required=True)
@@ -63,8 +66,8 @@ def main() -> None:
     s = requests.Session()
     s.headers.update(BSE_API)
     out = Path(a.out)
-    if a.kind == "codes":
-        out.write_bytes(fetch(s, "codes", status=a.status))
+    if a.kind in ("codes", "names"):
+        out.write_bytes(fetch(s, a.kind, status=a.status))
         return
     out.mkdir(parents=True, exist_ok=True)
     for code in a.codes:
