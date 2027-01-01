@@ -227,4 +227,6 @@ def test_portfolio_says_which_index():
              + "const out=[IXY(y),ixw,line,OWN.n1000('2026-12'),OWN.n1000('2027-01')];")
     new, old = said(piece, [dict(y=dict(ON), id="n1000"), dict(y=dict(OLD), id="n1000")])
     assert new == ["Its index", "its index", LINE + " NSE launched that index only on 12 November 2026.", "Nifty Total Market", "Nifty 1000"]
+    late = said("const END='2027-01-06';const out=`" + cut("portfolio", "${y.b==null?` The ${y.index}", "</p>") + "`;", [dict(y=ON | dict(b=b)) for b in (None, 3.1)])
+    assert late == [" The Nifty 1000\u2019s close of 6\u00a0January has not come.", ""]
     assert old == ["Nifty Total Market", "the market", "NSE\u2019s own Nifty 1000 index was launched only on 12 November 2026.", "Nifty Total Market", "Nifty Total Market"]

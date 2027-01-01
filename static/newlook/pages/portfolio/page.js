@@ -83,7 +83,7 @@ const young=id=>{const y=Y(id),name=YN[id];if(!y)return`<div class="lead-band on
     <p class="about slim"><b>On paper, no real money.</b> 20 shares, picked once a month by the same rule. After ${F.cost}% to buy and sell, before tax, no dividends on either side.</p>
     <div class="start"><div class="left">
       <article class="card live"><p class="how"><b>${SW('live')}Live</b> <span>${wide('since it was first bought, on')}${slim('first bought on')} ${longDay(y.start)}</span></p>${two(y.a,'The list',y.b,IXY(y))}
-        <p class="mo">${each}</p></article>
+        <p class="mo">${each}${y.b==null?` The ${y.index}’s close of ${longDay(END)} has not come.`:''}</p></article>
       <p class="oldrule"><b>${OLDMADE?'Earned by the old rules for selling, in force until December 2026.':'To December 2026, earned by the old rules for selling.'}</b> ${id==='small'?'That index is the nearest there is: these companies are smaller still.':y.joined?y.joined[2]+' NSE launched that index only on 12 November 2026.':'NSE’s own Nifty 1000 index was launched only on 12 November 2026.'}</p>
       ${fig('c-'+id)}
       <p class="none"><b>Nothing before that:</b> only the Total Market list has worked-out months.</p></div>
