@@ -120,6 +120,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/closes_beside.csv` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
 | `data/highest_close.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
 | `data/index_funds.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+| `data/reference/nse/total_market_notices.json` | not yet written |  |  | nse_reference_sync and daily_sync, first in their run after S330 is merged |
 | `data/rule_on_past_prices.json` | not yet written |  |  | backtest_reference, first in its run after S389 is merged |
 | `data/track_record_shadow_best_mix.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
 | `data/track_record_shadow_long20.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |

@@ -237,6 +237,7 @@ def due_files() -> dict[str, str]:
     for name, job in (("results_days.csv", "results_calendar"), ("closes_beside.csv", "nse_long_prices"), ("highest_close.json", "nse_long_prices"),
                       ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
         out[f"data/{name}"] = f"{job}, first in its run after S389 is merged"
+    out["data/reference/nse/total_market_notices.json"] = "nse_reference_sync and daily_sync, first in their run after S330 is merged"
     return out
 
 
