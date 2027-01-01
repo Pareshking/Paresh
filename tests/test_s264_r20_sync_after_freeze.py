@@ -227,7 +227,7 @@ def test_c10_026_a_nanocap_list_far_shorter_than_last_months_is_refused(tmp_path
     monkeypatch.setattr(r2, "R2Archive", lambda config: None)
     monkeypatch.setattr(reader, "R2DatasetReader", Reader)
     monkeypatch.setattr(bxu, "present_dates", lambda archive, dataset: [])
-    monkeypatch.setattr(bxu, "_total_market", lambda: set())
+    monkeypatch.setattr(bxu, "_total_market", lambda day=None: set())
     monkeypatch.setattr(bxu, "_classification", lambda: {})
     monkeypatch.setattr(bxu.xu, "membership_day", lambda dates, today: date(2026, 11, 30))
     # The made-up history is not judged by the machine's date (S309 L3, tested in test_s309_freeze_guards.py): from

@@ -23,7 +23,7 @@ def _steps(name: str) -> list[dict]:
     spec = yaml.safe_load(
         (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
     )
-    return spec["jobs"][next(iter(spec["jobs"]))]["steps"]
+    return next(job for name, job in spec["jobs"].items() if name != "look")["steps"]     # `look` only asks (S316)
 
 
 def test_daily_sync_has_r2_dual_publication_after_release():

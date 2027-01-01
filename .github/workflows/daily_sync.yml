@@ -69,9 +69,39 @@ env:
   APP_PACK_OFF: "1"
 
 jobs:
+  # S316: is there anything left to fetch? GitHub's own slot starts hours late, after the clock's run has done the night's
+  # work, and fetched it all again (six nights of six in December). scripts/fetch_done.py says what it asks; "no" skips the
+  # job below and the run ends green. Only for runs nobody asked for, and never at the price of a night: a look that
+  # fails or cannot tell lets the job run.
+  look:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: .github/workflows/screener_catchup.yml   # two of its packages, the same cache (S225 (9))
+      - run: pip install pandas==3.1.2 pyarrow==24.0.0
+      - name: Is there anything left to fetch? (S316)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/published
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir /tmp/published --pattern screener_prices.parquet || true
+          python scripts/fetch_done.py --job daily --published /tmp/published \
+            --event "$GITHUB_EVENT_NAME" --attempt "$GITHUB_RUN_ATTEMPT"
+
   sync:
+    needs: look
     # A failed Screener run published nothing new, so there is nothing to re-rank.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && needs.look.outputs.run != 'no' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -190,6 +220,18 @@ jobs:
         env:
           PYTHONPATH: .
         run: python scripts/build_benchmark_indices.py --update || echo "::warning::Benchmark indices update failed; the committed file is used."
+
+      # NSE's notices of changes to the Nifty Total Market and the Nifty 1000, read again before tonight's lists are used:
+      # the Ultra Nano list below, then the history step inside sync_data.py. The morning run (nse_reference_sync.yml) has
+      # read all but the day's own, and NSE has given one day's notice (ind_prs12102026.pdf: 12 Oct 2026, effective the
+      # 13th). Read by src/engine/index_notices.py. A failure leaves the ledgers as the morning wrote them (S330).
+      - name: Read NSE's index notices of the day
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
+          python scripts/nifty1000_notices.py || echo "::warning::NSE's notices for the Nifty 1000 were not read tonight; the ledger of this morning is used."
+          python scripts/total_market_notices.py || echo "::warning::NSE's notices for the Nifty Total Market were not read tonight; the ledger of this morning is used."
 
       # The extra universe (every stock of ₹2,000 Cr or more outside the 750,
       # src/engine/extra_universe.py): rebuilt from NSE's market-cap file

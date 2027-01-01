@@ -7,6 +7,10 @@ name: Screener daily price sync (overnight)
 # Screener serves daily bars for about a year and weekly beyond that, so a night
 # missed is a day of daily history that cannot be bought back later.
 
+# S413: a run started on a proof that today's session has settled before 22:30 IST says so in its name; the catch-up
+# counts them (one an evening).
+run-name: ${{ inputs.early && 'Screener daily price sync (early)' || github.workflow }}
+
 on:
   schedule:
     # 13:07 UTC = 18:37 IST nominally, every day (S252, owner 1 Dec 2026: "Check last one month update time and
@@ -21,11 +25,15 @@ on:
     #
     # The clock no longer guards the close, the code does: a bar is kept only once final (DOWNLOAD_SETTLES,
     # 22:30 IST; sync_screener._drop_unsettled), so a run GitHub starts on time, before 22:30, keeps every
-    # earlier session and leaves today's to screener_catchup.yml's 23:07 IST slot. After nse_collect's
+    # earlier session and leaves today's to screener_catchup.yml's 23:07 IST slot. Only a run started with `early`
+    # (S413) may keep today's sooner, and only when every close it fetched is NSE's. After nse_collect's
     # 12:41 UTC slot in the queue, which collects the day's NSE bundle the chained daily sync reads.
     #
     # A late run collects exactly what a punctual one would: the job re-requests a rolling year of closes. What
     # would matter is not running at all, which is why it runs daily and the catch-up looks behind it.
+    #
+    # S316: on a weeknight the clock's run (S307, 22:37 IST) has usually fetched the session before GitHub starts this
+    # slot. The job `look` then ends the run; the weekend slots always walk.
     #
     # Every day, not weekdays: the job re-requests a rolling year on each run,
     # so a weekend pass costs one cheap walk and repairs anything a blocked or
@@ -37,6 +45,10 @@ on:
         description: "Compare the whole stored history with Screener's 10-year weekly series tonight (normally every 7 days)"
         type: boolean
         default: false
+      early:
+        description: "Set by the catch-up (S413): when NSE wrote today's file, the proof that today's session has settled before 22:30 IST. Leave empty"
+        type: string
+        default: ""
 
 # NOT in the daily-sync group. The daily sync's night run is chained on this
 # job's success, so the two do not hold the same files at once. A Screener
@@ -55,7 +67,38 @@ env:
   APP_PACK_OFF: "1"
 
 jobs:
+  # S316: is there anything left to fetch? GitHub's own slot starts hours late, after the clock's run has done the night's
+  # work, and fetched it all again (six nights of six in December). scripts/fetch_done.py says what it asks; "no" skips the
+  # job below and the run ends green. Only for runs nobody asked for, and never at the price of a night: a look that
+  # fails or cannot tell lets the job run.
+  look:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: .github/workflows/screener_catchup.yml   # two of its packages, the same cache (S225 (9))
+      - run: pip install pandas==3.1.2 pyarrow==24.0.0
+      - name: Is there anything left to fetch? (S316)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/published
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir /tmp/published --pattern screener_prices.parquet || true
+          python scripts/fetch_done.py --job screener --published /tmp/published \
+            --event "$GITHUB_EVENT_NAME" --attempt "$GITHUB_RUN_ATTEMPT"
+
   screener:
+    needs: look
+    if: ${{ !cancelled() && needs.look.outputs.run != 'no' }}
     runs-on: ubuntu-latest
     # ~22 minutes measured for 750 symbols; with the extra universe (~420,
     # fetched after the 750) and the random jitter, ~40 minutes a night, and
@@ -149,6 +192,7 @@ jobs:
         env:
           PYTHONPATH: .
           SCREENER_DEEP_CHECK: ${{ inputs.deep_check && '1' || '' }}
+          SCREENER_EARLY: ${{ inputs.early }}   # S413: judged again at the start, and every close fetched against NSE's file
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

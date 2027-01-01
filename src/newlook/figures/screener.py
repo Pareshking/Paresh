@@ -284,35 +284,26 @@ def _a_year_before(q: pd.DataFrame, end: pd.Timestamp, main: set[str]) -> dict[s
 # ── everything ────────────────────────────────────────────────────────────────
 
 def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp) -> dict[str, dict]:
-    """{share: {"ev": the highest close our records agree on, "evd": its day, "evw": why it is not certain that this is the highest ever, "ath": how far
-    the close stands below it in %}}. `evw`: "2008-01", our closes begin then and it may have stood higher before; "day", our records do not agree, so
-    no figure either; None, it is certain.
+    """{share: {"ev": the highest close, "evd": its day, "evw": why it is not certain that this is the highest ever, "ath": how far the close stands below
+    it in %}}. `evw`: "2008-01", our closes begin then and it may have stood higher before; "step", it rests on our own measure of a part split off, a
+    rights issue or a large payout; "day", our records do not agree, so no figure either; None, it is certain.
 
-    A share of NSE's long file: from the weekly count of its closes since August 1997 (src/engine/highest_close.py), carried on with the closes since.
-    Another share, or all of them without that file: the site's list of highs and our closes must agree, and our closes must reach back to its first day
-    of trading, which is known only of shares listed since they begin (`px`, autumn 2016). The list itself waits for S368."""
-    from src.loaders import closes_beside, nse_long
+    From the one count every page shows (S368), which stands in the list itself (closes_beside.with_highs). A share it has not, or all of them without
+    its file: the site's list of highs and
+    our closes must agree, and our closes must reach back to its first day of trading, which is known only of shares listed since they begin (`px`,
+    autumn 2016)."""
+    from src.loaders import nse_long
     from src.newlook.lib import data_checks
     whole = pd.concat([y.ranking for y in lists.values() if y is not None]).drop_duplicates("Symbol")
     long = nse_long.load_columns(whole["Symbol"].tolist())
     if long is None or long.empty:
         long = px.iloc[:, :0]
     long = long[:day]
-    counted = closes_beside.highest(day)
     nothing = {"ev": None, "evd": None, "evw": "day", "ath": None}
     out: dict[str, dict] = {}
-    for s, close in zip(whole["Symbol"], whole["CMP"]) if counted else ():
-        if s in counted[1].index:
-            r, p = counted[1].loc[s], (long if s in long.columns else px)[s].dropna() if s in long.columns or s in px.columns else pd.Series(dtype=float)
-            top, on = float(r["high"]), r["day"]
-            now = p[:counted[0]]
-            if len(now) and now.index[-1] == counted[0]:            # a split since the file was written: today's number of shares
-                top *= float(now.iloc[-1]) / r["last"] if abs(now.iloc[-1] / r["last"] - 1) > data_checks.APART else 1
-            later = pd.concat([p[p.index > counted[0]], pd.Series([float(close)], index=[day])])
-            if later.max() > top:
-                top, on = float(later.max()), later.idxmax()
-            sure = r["sure"] or on > counted[0]
-            out[s] = {"ev": num(top, 2), "evd": iso(on), "evw": None if r["whole"] else iso(r["since"])[:7], "ath": num(min(0.0, close / top - 1) * 100)} if sure else nothing
+    for s, high, on, below, source in zip(whole["Symbol"], whole["ATH"], whole["ATH Date"], whole.get("% ATH", whole["ATH"]), whole.get("ATH Source", whole["ATH"])):
+        if str(source).startswith("counted"):
+            out[s] = {"ev": num(high, 2), "evd": on, "evw": source.partition(":")[2] or None, "ath": num(min(0.0, below))}
     rest = whole[~whole["Symbol"].isin(out)]
     out |= dict.fromkeys(data_checks.high_faults(rest, long)[0], nothing)
     for s, high, close in zip(rest["Symbol"], pd.to_numeric(rest["ATH"], errors="coerce"), rest["CMP"]):

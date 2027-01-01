@@ -29,6 +29,7 @@ from src.core.config import (
 )
 from src.core.logger import logger
 from src.core.tickers import is_tradeable_symbol
+from src.engine.extra_universe import UNCLASSIFIED
 from src.loaders.app_pack import resolve as _pack
 
 SYNC_META_FILE = os.path.join(REPO_DATA_DIR, "indices_sync_meta.json")
@@ -489,6 +490,12 @@ def _fetch_indices_impl(
             )
             if csv_text is not None:
                 is_live = True
+                # A reader's own download of the Total Market follows NSE's notices, as the nightly job's file does
+                # (S330). The job itself (prefer_local False) needs NSE's file as served: its history step applies them.
+                if prefer_local and idx_name == "NIFTY TOTAL MARKET":
+                    from src.core.market_time import ist_today
+                    from src.loaders.notice_lists import total_market_text
+                    csv_text = total_market_text(csv_text, ist_today())
                 FALLBACKS.pop(idx_name, None)   # a later load in the same run downloaded it
                 # Auto-persist fresh content to disk so local offline copy is never stale
                 local_path = INDICES_LOCAL.get(idx_name)
@@ -564,7 +571,7 @@ def _fetch_indices_impl(
                 if symbol not in stock_map:
                     stock_map[symbol] = {
                         "company_name": comp_name,
-                        "industry": str(row[ind_col]).strip(),
+                        "industry": str(row[ind_col]).strip() if pd.notna(row[ind_col]) else UNCLASSIFIED,
                         "indices": set(),
                     }
                 stock_map[symbol]["indices"].add(idx_name)

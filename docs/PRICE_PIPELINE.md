@@ -19,7 +19,15 @@ _Last updated: 24 Dec 2026 (S312)_
 `screener_sync.yml` (18:37 IST) -> `daily_sync.yml` (rankings, benchmark, membership) -> `nse_long_prices.yml`.
 
 - **A bar is kept only once the session settles, 22:30 IST.** `screener_catchup.yml` looks every 3 hours and dispatches only what is
-  behind (S221, S252). The outside clock (S307) asks for it at 22:37, 00:07 and 02:07 IST once deployed.
+  behind (S221, S252). The outside clock (S307) asks for it at 22:37, 00:07 and 02:07 IST.
+- **Earlier on a proof, switched off** (S413, [the rule and its risks](archive/S413_EARLY_PRICES_2027-01-01.md)): from 18:00 to 21:00 IST a session
+  settles once NSE's own file is complete and Screener shows NSE's close for 20 shares drawn by the date; the walk then checks every close it
+  fetched before it keeps one. The switch is `market_time.EARLY_SETTLE_FROM` (None: 22:30 for all). Until it is set the catch-up only writes in its
+  summary what it would have decided. Never early: a special session, a month's last three, and every other source (`scripts/data_catchup.py`).
+- **A fetch already done is not made again** (S316). GitHub's own slots start hours after the clock's run; each of the two jobs first looks
+  (`scripts/fetch_done.py`) and stops, green, with the session it found in its summary. It always runs when asked for, on weekend slots, for the
+  last three sessions of a month, for a newcomer on a ranked list, and when the look cannot tell. A newcomer only in the price band waits a night.
+- **The results dates join the evening** (S362): the first catch-up after 22:30 IST starts `results_calendar.yml` once; GitHub's late slot follows.
 - **Gated universe** (`sync_screener.gated_universe`): the 750, then the Nifty 1000's other 250. A member that had history and lost it
   stops the night (exit 3). A new member Screener cannot serve goes to `data/screener_pending_history.json`: everything else is published,
   then the run fails at its last step so an alert opens.

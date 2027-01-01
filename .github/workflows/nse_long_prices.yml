@@ -135,13 +135,22 @@ jobs:
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern bse_daily.parquet --dir bse \
             || echo "::warning::bse_daily.parquet could not be downloaded: NSE-only gaps stay empty this build, and a nightly build publishes nothing"
           ls -lh bse
+      # S413: on an evening whose session settled before 22:30 IST the published store says so; without the store, or its
+      # word, today's session is read from 22:30 on, as before.
+      - name: The published Screener store, which says whether today's session settled early
+        if: env.NIGHTLY == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --output settled.parquet --clobber \
+            || echo "No published Screener store could be read: today's session settles at 22:30 IST."
       - name: Build
         env:
           IN_SINCE: ${{ inputs.since || '2008-01-01' }}
         run: |
           # A missing pack (first run, full=yes, or a scheduled build) reads every session.
           echo "Full re-read: ${FULL}"
-          python scripts/build_nse_long_prices.py --since "$IN_SINCE" --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet
+          python scripts/build_nse_long_prices.py --since "$IN_SINCE" --out data_cache/nse_long --pack pack/nse_raw_pack.parquet --actions-pack pack/nse_actions_pack.parquet --bse bse/bse_daily.parquet --settled-store settled.parquet
           ls -lh data_cache/nse_long
           {
             echo "## NSE long price file"
@@ -202,14 +211,17 @@ jobs:
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs \
             --pattern ref_yahoo_close.parquet --pattern ref_eod2_close.parquet --pattern 'ref_*_close_verified.parquet' --pattern ref_ss_close.parquet --pattern ref_marketlens_close.parquet --pattern ref_tejhq_adjusted_close.parquet --pattern screener_max_history.parquet \
             --pattern ref_nse_action_list_api_2008_2026.zip
+          # SS as last Friday's run saved it (ss_sync.yml), not a copy: it ends where the new file does (S247).
+          # The copy of 1 October stays for verify_bse_fill.py below: its days are old ones, where the copy is enough.
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs/ss --pattern 'ss_prices_*.parquet'
           unzip -q -o -j refs/ref_nse_action_list_api_2008_2026.zip -d refs/actions
           # Source B asked not to be named in this public repository (S323): its file is found by its ending.
           mv refs/ref_*_close_verified.parquet refs/source_b_close.parquet
           python scripts/audit_long_prices.py --ours data_cache/nse_long/nse_long_close.parquet \
             --ref yahoo=refs/ref_yahoo_close.parquet --ref eod2=refs/ref_eod2_close.parquet \
-            --ref source_b=refs/source_b_close.parquet --ref ss=refs/ref_ss_close.parquet \
+            --ref source_b=refs/source_b_close.parquet --ref ss=refs/ss \
             --ref marketlens=refs/ref_marketlens_close.parquet --ref tejhq=refs/ref_tejhq_adjusted_close.parquet \
-            --no-confirm marketlens --no-confirm tejhq --out audit
+            --no-confirm marketlens --no-confirm tejhq --actions refs/actions --out audit
           python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
             --screener refs/screener_max_history.parquet --out audit
           # BSE's table (downloaded for the build) judges the symbol changes after June 2021 by BSE's ISINs.

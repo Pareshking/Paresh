@@ -96,7 +96,7 @@ def _wire_build(tmp_path, monkeypatch, *, day, n1000, caps, months=None):
     monkeypatch.setattr(r2, "R2Archive", lambda config: None)
     monkeypatch.setattr(reader, "R2DatasetReader", Reader)
     monkeypatch.setattr(bxu, "present_dates", lambda archive, dataset: [])
-    monkeypatch.setattr(bxu, "_total_market", lambda: {"TM750"})
+    monkeypatch.setattr(bxu, "_total_market", lambda day=None: {"TM750"})
     monkeypatch.setattr(bxu, "_classification", lambda: {})
     monkeypatch.setattr(bxu.xu, "membership_day", lambda dates, today: day)
     # The made-up history is not judged by the machine's date (S309 L3, tested in test_s309_freeze_guards.py): from

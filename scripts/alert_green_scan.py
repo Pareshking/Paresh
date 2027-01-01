@@ -141,6 +141,24 @@ def ran(run: dict) -> bool:
     return True
 
 
+# The workflows whose first job looks whether anything is left to fetch and may stop the run there (S316,
+# scripts/fetch_done.py). No such run has taken this long; the shortest real one took 228 seconds (December 2026).
+LOOKS_FIRST = ("Screener daily price sync (overnight)", "Daily NSE Momentum Data Sync")
+LOOKED_S = 300
+
+
+def stopped(repo: str, run: dict) -> bool:
+    """A green run that found nothing left to do and stopped after its look (S316).
+
+    It has no warning because it did nothing, so the scan reads past it: taken as the latest run, it would close the
+    warning of the run before it."""
+    took = _seconds(run)
+    if run.get("conclusion") != "success" or took is None or took >= LOOKED_S:
+        return False
+    jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")).get("jobs", [])
+    return any(j.get("conclusion") == "skipped" and j.get("name") != "look" for j in jobs)
+
+
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
     """Every green unattended main run of each watched name created at or after `since`, oldest first.
 
@@ -239,7 +257,8 @@ def _runs(repo: str, names: list[str]) -> list[dict]:
             continue
         got = json.loads(_gh("api", f"repos/{repo}/actions/workflows/{ids[name]}/runs"
                                     "?branch=main&status=completed&per_page=30"))
-        runs += got.get("workflow_runs", [])
+        rows = got.get("workflow_runs", [])
+        runs += [r for r in rows if not stopped(repo, r)] if name in LOOKS_FIRST else rows
     return runs
 
 

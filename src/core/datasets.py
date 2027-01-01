@@ -17,7 +17,8 @@ One list, read by two things:
 `tests/test_datasets.py` holds the list to `src/loaders/app_pack.FILES` (every file the pages read is
 here) and to the workflows (each writer exists and names the file or the script that writes it).
 
-Settle time: one for all, 22:30 IST (`scripts/screener_catchup.target_session`). Every daily source
+Settle time: one for all, 22:30 IST (`scripts/screener_catchup.target_session`); only the prices may settle earlier, on
+a proof of their own (S413, off: market_time.EARLY_SETTLE_FROM). Every daily source
 here posts its session before it (NSE's index closes about 19:40 IST, its FII/DII report about 20:00,
 NSDL's FPI report the same evening), so one time serves; a source that posts later would need
 `source_lag=1`.
@@ -43,6 +44,8 @@ class Writer:
     perishable: bool = False        # the source keeps no history: retried every slot while behind, even after a
                                     # green run (a retry costs a minute; waiting loses the session for good)
     inputs: tuple[tuple[str, str], ...] = ()   # workflow_dispatch inputs the catch-up passes
+    evening: bool = False           # asked again once the session has settled, though its file already has the day's
+                                    # date: GitHub starts last evening's slot in the morning (S362)
 
 
 @dataclass(frozen=True)
@@ -96,7 +99,7 @@ WRITERS: dict[str, Writer] = {
     "nse_indices.yml": Writer(True),
     "fii_dii.yml": Writer(True, perishable=True),   # NSE serves only its latest FII/DII report
     "nsdl_fpi.yml": Writer(True),   # no inputs: from the month of the file's last date, not Jan 2016 (48601598341)
-    "results_calendar.yml": Writer(True),
+    "results_calendar.yml": Writer(True, evening=True),   # companies tell their dates and results in the evening
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),
     "screener_earnings.yml": Writer(True),
@@ -183,6 +186,10 @@ DATASETS: tuple[Dataset, ...] = (
             "momentum_health.yml", "scripts/build_momentum_health.py", lag=1,
             page=True, readers="Dashboard",
             why="as Momentum’s record, for the Nifty 750; written on the 2nd to 6th"),
+    Dataset("data/momentum_health_1000.csv", "Momentum’s record, Nifty 1000", "month", MONTHLY,
+            "momentum_health.yml", "scripts/build_momentum_health.py", lag=1,
+            page=True, readers="Dashboard",
+            why="as Momentum’s record, for the Nifty 1000; written on the 2nd to 6th"),
     Dataset("data/momentum_health_nano.csv", "Momentum’s record, Nano Cap", "month", MONTHLY,
             "momentum_health.yml", "scripts/build_momentum_health.py", lag=1,
             page=True, readers="Dashboard",

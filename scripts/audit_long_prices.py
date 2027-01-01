@@ -24,7 +24,8 @@ flat. Three checks:
    when no reference covers it.
 
 A reference is wide (dates x symbols), or a (symbol, field) frame with a Close
-field. Nothing here reaches the network.
+field, or a folder that holds SS's store as the Friday job saves it (`store`).
+Nothing here reaches the network.
 
 --raw-pack is the build's raw-history pack (nse_raw_pack.parquet, written next
 to the long file, which is where it is looked for when not given). Our close
@@ -55,11 +56,26 @@ STEP = np.log(1.05)      # a break in the level against a reference
 SAME = np.log(1.05)      # a reference "moved the same way" within 5%
 FLAT = np.log(1.10)      # a reference that moved less than 10% did not see the move
 WINDOW = 10              # common days either side of a break
+STORE_SESSIONS = 1000    # SS's first page, held of every share
+DIVIDEND_FLOOR = 0.03    # dividends of this part of the last close or more are looked up for a break: STEP is 4.8% of it, less the day's noise
+DIVIDEND_DAYS = 5        # calendar days between a break and the ex-date that explains it
+DIVIDEND_MATCH = 0.015   # the break's step against the dividend's own
 ACTION_STEP = np.log(1.005)  # ours / NSE's raw close changing by more than 0.5%: an action applied that day
 
 
+def store(folder: Path) -> pd.DataFrame:
+    """SS's store (ss_prices_*.parquet, a row a share and day, in paise) as one table in rupees: its last STORE_SESSIONS sessions. The job renews it
+    every Friday and takes a share anew after a split, so this reference ends where the long file does, where a copy of it ages with every action
+    (the one of 1 October 2026 did). Every share has these sessions; older ones are held of some only, with split-offs SS never took out."""
+    files = sorted(folder.glob("*prices_*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"{folder}: no ss_prices_*.parquet")
+    rows = pd.concat([pd.read_parquet(f, columns=["date", "symbol", "close"]) for f in files], ignore_index=True)
+    return rows.assign(date=pd.to_datetime(rows["date"]), close=rows["close"] / 100).pivot(index="date", columns="symbol", values="close").iloc[-STORE_SESSIONS:]
+
+
 def closes(path: Path) -> pd.DataFrame:
-    frame = pd.read_parquet(path)
+    frame = store(path) if path.is_dir() else pd.read_parquet(path)
     if isinstance(frame.columns, pd.MultiIndex):
         frame = frame.xs("Close", axis=1, level=1)
     frame.index = pd.DatetimeIndex(frame.index).normalize()
@@ -171,6 +187,27 @@ def breaks(ours: pd.DataFrame, ref: pd.DataFrame, name: str) -> pd.DataFrame:
                                        "ref_move", "who"])
 
 
+def name_dividends(br: pd.DataFrame, paid: pd.DataFrame | None) -> pd.DataFrame:
+    """`breaks` with a column `dividend`: "Rs 6.75, 4.8%" where a dividend on NSE's own list explains the break, "" elsewhere (S247 (a), (d)).
+
+    A reference that takes dividends out of its past closes steps by 1 - dividend / last close on the ex-date, and our close, which keeps them
+    in, is the side that moved. So: a break on our side, within DIVIDEND_DAYS of an ex-date of `paid` (audit_raw_bars.large_dividends), whose
+    step is that dividend's within DIVIDEND_MATCH. The break is not an action we missed."""
+    out = br.assign(dividend="")
+    if paid is None or paid.empty or br.empty:
+        return out
+    by = {s: g for s, g in paid.assign(ex=pd.to_datetime(paid["ex_date"])).groupby("symbol")}
+    for i, r in br[br["who"] == "ours"].iterrows():
+        d = by.get(r["symbol"])
+        if d is None:
+            continue
+        near = d[((d["ex"] - pd.Timestamp(r["date"])).abs().dt.days <= DIVIDEND_DAYS) & ((1 - d["yield"]) - r["level_step"]).abs().le(DIVIDEND_MATCH)]
+        if len(near):
+            x = near.iloc[0]
+            out.at[i, "dividend"] = f"Rs {x['amount']:g}, {x['yield'] * 100:.1f}%"
+    return out
+
+
 def big_moves(ours: pd.DataFrame, refs: dict[str, pd.DataFrame],
               no_confirm: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Every move beyond 21% in ours, with what each reference did that day."""
@@ -234,6 +271,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--raw-pack", type=Path, default=None,
                     help="the build's nse_raw_pack.parquet (default: next to --ours, if there)")
+    ap.add_argument("--actions", type=Path, default=None,
+                    help="NSE's action list (audit_raw_bars.read_actions): a break that a dividend explains is then named")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -242,7 +281,7 @@ def main(argv=None) -> int:
     summary: dict = {"stocks": int(ours.shape[1]), "sessions": int(ours.shape[0]),
                      "first": str(ours.index[0].date()), "last": str(ours.index[-1].date())}
     raw_pack = args.raw_pack or args.ours.parent / "nse_raw_pack.parquet"
-    actions = None
+    actions = paid = None
     if raw_pack.exists():
         from src.loaders import nse_adjusted as na
 
@@ -250,6 +289,10 @@ def main(argv=None) -> int:
         raw = na.wide(pack.assign(date=pd.to_datetime(pack["date"])))["close"]
         raw.index = pd.DatetimeIndex(raw.index).normalize()
         actions = last_actions(ours, raw)
+        if args.actions is not None:
+            from audit_raw_bars import large_dividends, read_actions
+
+            paid = large_dividends(pack, read_actions(args.actions), set(ours.columns), DIVIDEND_FLOOR)
     summary["raw_pack"] = str(raw_pack) if actions is not None else None
 
     lv = []
@@ -260,6 +303,7 @@ def main(argv=None) -> int:
         days = int(good["days"].sum())
         summary[f"{name}_levels"] = {
             "stocks": int(len(good)), "common_days": days,
+            "days_behind": int((ours.index[-1] - ref.index[-1]).days),
             # No stock with 60+ common days: no share, written null (NaN is not valid JSON).
             "days_within_2pct": round(float((good["within_2pct"] * good["days"]).sum() / days), 4)
             if days else None,
@@ -272,8 +316,15 @@ def main(argv=None) -> int:
     pd.concat(lv).rename_axis("symbol").reset_index().to_csv(args.out / "levels.csv", index=False)
 
     br = pd.concat([breaks(ours, ref, n) for n, ref in refs.items()], ignore_index=True)
+    br = name_dividends(br, paid)
     br.to_csv(args.out / "breaks.csv", index=False)
     summary["breaks"] = br.groupby(["ref", "who"]).size().rename("n").reset_index().to_dict("records")
+    # The breaks on our side that no dividend explains, per reference, and the explained ones by name. None without
+    # NSE's list: then nothing was explained, and nothing may be read as clean.
+    told = br[br["dividend"] != ""]
+    left = br[(br["who"] == "ours") & (br["dividend"] == "")]["ref"].value_counts()
+    summary["breaks_unexplained"] = None if paid is None else {n: int(left.get(n, 0)) for n in refs}
+    summary["breaks_by_dividend"] = [f"{r.symbol} {r.date} ({r.ref}): {r.dividend}" for r in told.itertuples()]
 
     bm = big_moves(ours, refs, frozenset(args.no_confirm))
     if not bm.empty:

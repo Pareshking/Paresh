@@ -252,7 +252,9 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     year = p[day - pd.DateOffset(years=1):]
     traded = g.rupees[s] if s in g.rupees.columns else pd.Series(dtype=float)
     weekly = set(p.groupby(p.index.to_period("W")).tail(1).index)
-    since, ends = day - CLOSELY, {p.index[0], p.idxmax()}
+    ever = g.highs.get(s) or {}
+    top = [ever["ev"], ever["evd"]] if ever.get("ev") is not None else [num(p.max(), 2), iso(p.idxmax())]      # the one count every page shows (S368); it may be older than this line
+    since, ends = day - CLOSELY, {p.index[0], p.idxmax(), pd.Timestamp(top[1])}
     keep = [d for d in p.index if d > since or d in weekly or d in ends]
     first = next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
     of = lambda v, k=2: [num(x, k) for x in v.reindex(keep).tolist()]  # noqa: E731
@@ -260,7 +262,7 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": shown(today, 2),
             "ordinary": num(move.abs().median(), 1) if len(move) >= FRESH else None,
             "larger": None if today is None or len(move) < FRESH else int(round((move.abs() < abs(today)).mean() * 100)),
-            "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": [num(p.max(), 2), iso(p.idxmax())], "ever": g.highs.get(s, {}).get("evw"), "first": iso(first),
+            "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": top, "ever": ever.get("evw"), "first": iso(first),
             "e200": shown(e2.iloc[-1], 2), "e50": shown(e5.get(p.index[-1]), 2),
             "px": [list(x) for x in zip([(d - p.index[0]).days for d in keep], of(p), of(e2), of(e5), of(market, 1), of(traded), strict=True)]}
 

@@ -98,16 +98,25 @@ LONG_DISPUTED_UP = 0
 # day within 10 common days of it, so the same build counts fewer. Measured on the long file published 2 Dec
 # (12:36Z) against the release's references (2 Oct snapshots): Source B 445 -> 149, Yahoo 420 -> 176; the other four
 # and every level share unchanged. Left at 446 and 421, about 300 new breaks would have passed unseen.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "source_b": 149, "yahoo": 176, "ss": 0}
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "source_b": 149, "yahoo": 176, "ss": 0}
+# TejHQ takes dividends out of its closes and this file does not, so a count of all its breaks rose with every company that
+# paid one (211 -> 216 above), and ONGC's, on the 5% line, came and went. S247 (a), (d), 1 Jan 2027: 195 of the 216 are a
+# dividend on NSE's own list, by name in summary.json's breaks_by_dividend (MANGLMCEM 18 Jul 2013 Rs 6 and MPSLTD 22 Nov
+# 2012 Rs 5 among them, until then unchecked). The limit is on the 21 that none explains; measured on the file of 24 Dec 2026.
+LONG_BREAKS_TEJHQ_UNEXPLAINED = 21
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
-LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "source_b": 0.9162, "ss": 0.9806}
+# SS 0.9806 -> 0.9813 (S247, 1 Jan 2027): the reference is SS's own store, renewed every Friday, in place of the copy of 1 Oct
+# 2026, against which each new split, demerger or large dividend cost up to 0.1 points at once (0.9806 on 7 Oct, 0.9792 on the
+# file of 31 Dec, nothing wrong in it). Measured on that file, store to 24 Dec, last 1,000 sessions: 1,306 stocks, 0.9813, no
+# break on our side; every other count as with the copy. On the days both hold, the store is nearer for 12 stocks, further for none.
+LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "source_b": 0.9162, "ss": 0.9813}
 # S264 C10-012 (2 Dec 2026): each reference must show it was compared, or its break count of 0
 # and its share proved nothing (a reference sharing no stock wrote a NaN share; one left out of
 # the run wrote no breaks). Stocks with 60+ common days and those days, per reference, in run
 # 46574959032 (1 Dec 2026, the last audited build); a run below COMPARED_FLOOR of either fails.
 LONG_COMPARED = {"yahoo": (1198, 3_767_393), "eod2": (1205, 3_778_262), "source_b": (1088, 3_294_080),
-                 "ss": (1112, 986_414), "marketlens": (1414, 4_346_714), "tejhq": (1465, 3_943_951)}
+                 "ss": (1306, 1_163_949), "marketlens": (1414, 4_346_714), "tejhq": (1465, 3_943_951)}
 COMPARED_FLOOR = 0.9
 
 # audit_against_screener.py, screener_summary.json.
@@ -201,6 +210,7 @@ LONG_LIMITS = (
     Limit("summary.json", ("big_moves", "down disputed"), LONG_DISPUTED_DOWN),
     Limit("summary.json", ("big_moves", "up disputed"), LONG_DISPUTED_UP),
     *(Limit("summary.json", ("breaks_by", ref, "ours"), n) for ref, n in LONG_BREAKS_OURS.items()),
+    Limit("summary.json", ("breaks_unexplained", "tejhq"), LONG_BREAKS_TEJHQ_UNEXPLAINED),
     *(Limit("summary.json", (f"{ref}_levels", "days_within_2pct"), _share(s), "min")
       for ref, s in LONG_WITHIN_2PCT.items()),
     *(Limit("summary.json", (f"{ref}_levels", key), int(n * COMPARED_FLOOR), "min")
@@ -229,6 +239,12 @@ LONG_LIMITS = (
 LONG_WARNINGS = (
     Limit("screener_live_summary.json", ("level_shift_names_screener_moved",), SCREENER_LIVE_STEPS, "names"),
 )
+
+
+# SS's store is renewed every Friday and read on Saturday (S247). Older than this it has stopped, and would age as the copy did:
+# a warning, since the long file is not at fault. The share limit above still holds it.
+SS_DAYS_BEHIND = 21
+LONG_STALE = (Limit("summary.json", ("ss_levels", "days_behind"), SS_DAYS_BEHIND),)
 
 
 class Missing(KeyError):
@@ -337,6 +353,8 @@ def main(argv=None) -> int:
         for line in check(docs, [w for w in LONG_WARNINGS if w.file in docs]):
             print(f"::warning::long price file: a lasting step where Screener moved, not named in audit_limits.py "
                   f"(a payout or scheme the long file takes out? name it with its evidence): {line}")
+        for line in check(docs, [w for w in LONG_STALE if w.file in docs]):
+            print(f"::warning::long price file: SS's store has not been renewed for three weeks (see ss_sync.yml's Friday runs): {line}")
     broken = check(docs, limits)
     return report(broken, "long price file" if args.which == "long" else "NSE history")
 

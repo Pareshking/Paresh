@@ -226,7 +226,7 @@ def test_every_file_has_its_update_time_and_the_order_is_how_often_then_when():
     out = dv.section_files(lines)
     assert [out.index(h) for h in ("Every market day", "Every week", "Every month")] == sorted(
         out.index(h) for h in ("Every market day", "Every week", "Every month"))
-    assert len(re.findall(r"<tr><td", out)) == len(page) == 26
+    assert len(re.findall(r"<tr><td", out)) == len(page) == 27
 
 
 def test_the_title_claims_nothing_about_actions_before_a_check():

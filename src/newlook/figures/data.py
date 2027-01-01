@@ -1,7 +1,7 @@
 """The Data page's figures: can one trust the prices today? What came in, what was changed, what is wrong and how old each thing is.
 
 The closes are the ones the places are counted from; NSE's long daily file is held against them (lib/data_checks.py). The changed days are
-lib/changes.py's, the 26 files and their rules src/core/datasets.py's: the same source as today's Data and Configuration pages. Whether the
+lib/changes.py's, the 27 files and their rules src/core/datasets.py's: the same source as today's Data and Configuration pages. Whether the
 prices are late is said in the browser, by the hour of the reader, as the Dashboard does. A share's own days lie in pieces (lib/pieces.py).
 The owner's part goes to the owner alone (`_own`)."""
 from __future__ import annotations

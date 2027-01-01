@@ -25,9 +25,10 @@ LONG = {
         "yahoo_levels": {"days_within_2pct": 0.8938, **COMPARED["yahoo"]},
         "eod2_levels": {"days_within_2pct": 0.8774, **COMPARED["eod2"]},
         "source_b_levels": {"days_within_2pct": 0.9162, **COMPARED["source_b"]},
-        "ss_levels": {"days_within_2pct": 0.9806, **COMPARED["ss"]},
+        "ss_levels": {"days_within_2pct": 0.9813, "days_behind": 7, **COMPARED["ss"]},
         "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
         "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
+        "breaks_unexplained": {"yahoo": 176, "eod2": 2, "source_b": 149, "ss": 0, "marketlens": 3, "tejhq": 21},
         "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 2},
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
                    {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
@@ -156,7 +157,8 @@ def test_a_value_that_is_not_a_number_breaks_its_limit():
 def test_a_reference_that_was_not_compared_fails_though_it_shows_no_breaks():
     # S264 C10-012 (b): a reference missing from breaks_by read as 0 breaks, and TejHQ and
     # MarketLens have no share limit, so nothing showed their comparison had run.
-    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT)
+    # TejHQ's own limit is on the breaks no dividend explains (S247).
+    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT) | {"tejhq"}
     docs = copy.deepcopy(LONG)
     docs["summary.json"]["breaks"] = [b for b in docs["summary.json"]["breaks"] if b["ref"] != "tejhq"]
     del docs["summary.json"]["tejhq_levels"]
@@ -194,6 +196,56 @@ def test_a_reference_sharing_no_stock_fails_the_limits_end_to_end(tmp_path):
     broken = al.check(docs, al.LONG_LIMITS)
     assert [b.split(":")[1].strip() for b in broken] == [
         "yahoo_levels / days_within_2pct", "yahoo_levels / stocks", "yahoo_levels / common_days"]
+
+
+def _ss_store(folder, days, close, symbols=("AAA",)):
+    """SS's store as its job saves it: two files, a row a share and day, paise."""
+    folder.mkdir()
+    rows = pd.DataFrame([{"date": d.date().isoformat(), "symbol": s, "close": round(c * 100)} for s in symbols for d, c in zip(days, close)])
+    half = len(rows) // 2
+    rows[:half].to_parquet(folder / "ss_prices_2018.parquet", index=False)
+    rows[half:].to_parquet(folder / "ss_prices_2019.parquet", index=False)
+
+
+def test_a_folder_is_read_as_sss_store_in_rupees_its_last_sessions_only(tmp_path):
+    """S247: the weekly check reads the store the Friday job renews, not the copy of October."""
+    from scripts import audit_long_prices as alp
+
+    days = pd.bdate_range("2018-01-01", periods=alp.STORE_SESSIONS + 40)
+    close = [100 + i / 10 for i in range(len(days))]
+    _ss_store(tmp_path / "ss", days, close, ("AAA", "BBB"))
+    got = alp.closes(tmp_path / "ss")
+    assert list(got.columns) == ["AAA", "BBB"] and len(got) == alp.STORE_SESSIONS and got.index[-1] == days[-1]
+    assert got["BBB"].tolist() == pytest.approx(close[-alp.STORE_SESSIONS:])
+    (tmp_path / "none").mkdir()
+    with pytest.raises(FileNotFoundError):
+        alp.closes(tmp_path / "none")
+
+
+@pytest.mark.parametrize("late, warned", [(7, False), (30, True)])
+def test_a_store_that_stopped_is_a_warning_and_never_a_failure(tmp_path, capsys, late, warned):
+    from scripts import audit_long_prices as alp
+
+    days = pd.bdate_range("2025-01-01", periods=120)
+    close = [100 + i / 10 for i in range(len(days))]
+    pd.DataFrame({"AAA": close}, index=days).to_parquet(tmp_path / "ours.parquet")
+    kept = days[days <= days[-1] - pd.Timedelta(days=late)]
+    _ss_store(tmp_path / "ss", kept, close)
+    alp.main(["--ours", str(tmp_path / "ours.parquet"), "--ref", f"ss={tmp_path / 'ss'}", "--out", str(tmp_path / "audit")])
+    got = json.loads((tmp_path / "audit" / "summary.json").read_text())["ss_levels"]
+    assert got["days_behind"] == (days[-1] - kept[-1]).days and got["days_within_2pct"] == 1.0
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["ss_levels"]["days_behind"] = got["days_behind"]
+    for name, doc in docs.items():
+        (tmp_path / name).write_text(json.dumps(doc), encoding="utf-8")
+    assert al.main(["long", "--audit", str(tmp_path), "--report", str(tmp_path / "nse_long_report.json")]) == 0
+    assert ("SS's store has not been renewed" in capsys.readouterr().out) is warned
+
+
+def test_the_weekly_check_reads_the_living_store():
+    step = next(s for s in yaml.safe_load((WORKFLOWS / "nse_long_prices.yml").read_text(encoding="utf-8"))["jobs"].popitem()[1]["steps"] if s.get("id") == "audit")["run"]
+    audit_call = step[step.index("audit_long_prices.py"):step.index("audit_against_screener.py")]
+    assert "--ref ss=refs/ss " in audit_call and "--dir refs/ss --pattern 'ss_prices_*.parquet'" in step
 
 
 def test_every_limit_is_a_named_constant_with_its_baseline():

@@ -34,10 +34,13 @@ Pure functions; scripts/nse_compare.py does the I/O.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
 
-from src.loaders.price_source import PriceFrames
+if TYPE_CHECKING:       # at run time only as_price_frames needs it, and it brings R2's library, which the catch-up does not install
+    from src.loaders.price_source import PriceFrames
 
 # Prices read every series that is the company's ordinary share, ranked so a
 # day traded in more than one takes the main board's price (owner,
@@ -507,6 +510,8 @@ def as_price_frames(adjusted: dict[str, pd.DataFrame], symbols: list[str] | None
     intraday=False ranks on closes exactly as the Screener ranking does, so
     a comparison measures the prices, not the high/low basis.
     """
+    from src.loaders.price_source import PriceFrames
+
     cols = [s for s in (symbols or adjusted["close"].columns) if s in adjusted["close"].columns]
     close = adjusted["close"][cols]
     return PriceFrames(

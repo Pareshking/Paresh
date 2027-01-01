@@ -72,6 +72,15 @@ jobs:
           sudo apt-get install -y -qq poppler-utils >/dev/null
           python scripts/nifty1000_notices.py
 
+      # The same notices read for the Nifty Total Market, the 750 (S330), into data/reference/nse/total_market_notices.json:
+      # the nightly list follows them. It warns while there is time when a notice cannot be used. Read each evening too
+      # (daily_sync.yml). Runs when a step above failed: these notices are the ones a signal night needs.
+      - name: Read NSE's notices for the Nifty Total Market
+        if: ${{ !cancelled() }}
+        run: |
+          command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
+          python scripts/total_market_notices.py
+
       # S389: how much of an index lies in each sector and in its ten largest companies (three sheets, asked only while the
       # last month's are not held), and the founders' part of each company as filed since 23 December 2026 (one request).
       # Both write data/reference/nse/, committed below; a refusal is a warning and leaves the held files as they are.
