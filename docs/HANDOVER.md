@@ -15,15 +15,15 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (1 Jan 2027, 15:20 IST)
+## Start here (1 Jan 2027, 17:00 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
 1. **Everything is on `claude/amazing-hopper-kwcpmz`** (no pull request yet, on purpose): twelve new pages on real figures behind `NEW_LOOK`, which is off (S388). What stands and how it was
    checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). **What merges is the chain** `claude/a-release-r2`, `-r3`, `a-release` (small fixes, the new pages, the new Backtest page on
-   today's two price files), renewed from this branch; steps, checks and the way back: `archive/S388_BUILD/step_24_release.md` on `claude/a-release`.
+   today's two price files), **final: r2 `66fffb29`, r3 `a04f7924`, r4 `ac2f60f6`**, each green in V1, the whole in three browsers (run 53130687205); ranks, record and books equal to main's; steps, checks and the way back: `archive/S388_BUILD/step_24_release.md` on `claude/a-release`.
 2. **The plan** (user, 1 Jan: lock December "as a one time task"; "Tomorrow we can go live"): December locked by ONE start by hand on 1 Jan, 23:50 IST, when that day's closes are in; read in full; clean: merges from
-   2 Jan, 03:05 IST, one at a time, switch off; then the job that makes the days at a price limit ("your own test" reads it); about 11:30 the user alone sees the pages (`NEW_LOOK = "owner"`, a line in
+   2 Jan, 03:05 IST, one at a time, switch off; then the job that makes the days at a price limit ("your own test" reads it); five nightly jobs once by hand, **only with the user's yes, asked 1 Jan, 17:00** (without it "not here yet" on some pages until Sunday 17:30); about 11:30 the user alone sees the pages (`NEW_LOOK = "owner"`, a line in
    Streamlit's settings, the user's hand); six checks (`trig_012FipV6JruDLxhBBTev4Xd1`); **Saturday evening for everybody** if all pass, else Sunday evening, else the 5th. Monday's night is read with them on.
    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: the price file later with the live ranks, after old and new figures; it would stop the nightly build, #914). The list
    is closed (user: "we have enough things"): a new idea gets a number and waits.
