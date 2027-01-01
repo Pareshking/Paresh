@@ -323,10 +323,12 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .stops{display:flex}
 .stops a{text-decoration:none;display:grid;place-content:center;line-height:1.15;color:var(--ink2);position:relative;padding-block-start:.2rem;white-space:nowrap}
 .stops a b{font-weight:var(--w-name);color:inherit}
-.stops a::before{content:"";position:absolute;inset-inline:0;block-size:4px;background:transparent}
+.stops a::before,.stops a::after{content:"";position:absolute;inset-inline:0;block-size:4px;background:transparent}
 .stops a:hover,.stops a[aria-current=true]{color:var(--ink)}
 .stops a[aria-current=true] b{font-weight:var(--w-on)}
 .stops a[aria-current=true]::before{background:var(--gauge,var(--ink))}
+/* the whole line under the tab one is in, pale: what is read of the part fills it */
+.stops a[aria-current=true]::after{background:var(--gauge,var(--ink));opacity:.28}
 @media (min-width:75em){
   .bar{position:sticky;inset-block-start:calc(-1*var(--navh,0px))}
   html{scroll-padding-top:var(--bar)}
@@ -335,7 +337,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
   .site{border-block-end:1px solid var(--hair)}
   .stops{justify-content:flex-start;margin-inline-start:-1.25rem;align-self:stretch;gap:var(--s2)}
   .stops a{padding-inline:1.25rem;font-size:var(--fx-180)}
-  .stops a::before{inset-block-end:-1px}
+  .stops a::before,.stops a::after{inset-block-end:-1px;inset-inline:1.25rem}
   .asof{text-align:end}.asof b{display:block}
 }
 /* below that the tabs stand under the left thumb, at most four of them; the last 140 px on the right stay free for the frame the page is shown in */
@@ -346,8 +348,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
   .stops[data-on=z2]{background:var(--t2)}.stops[data-on=z3]{background:var(--t3)}
   .stops[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--focus:var(--night-ink);background:var(--t4)}
   .stops a{flex:auto;min-block-size:3.5rem;min-inline-size:2.75rem;outline-offset:-4px;padding-inline:.2rem}
-  .stops a::before{inset-block-start:-1px;block-size:3px;--gauge:var(--ink2)}
-  .stops a:last-child::before{border-start-end-radius:var(--rx-112)}
+  .stops a::before,.stops a::after{inset-block-start:-1px;block-size:3px;--gauge:var(--ink2)}
+  .stops a:last-child::before,.stops a:last-child::after{border-start-end-radius:var(--rx-112)}
   .bar-in{grid-template:"site asof" auto "pick pick" auto/minmax(0,1fr) auto;column-gap:var(--s5);padding-block-end:.5rem}
   .is-wide .bar-in{grid-template:"site site" auto "pick asof" auto/auto 1fr}
   .is-wide .asof{text-align:end}
