@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 1 Jan 2027, 20:02 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 2 Jan 2027, 02:05 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,20 +15,21 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (1 Jan 2027, 20:02 IST)
+## Start here (2 Jan 2027, 02:05 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
-1. **The twelve new pages are on `main` since 1 Jan, 19:58 IST, behind `NEW_LOOK`, which is off** (S388; #917, #918, #919; main `d63f9ad0`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md).
-   Way back: the switch to `off`; a whole merge by `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`). The working branch `claude/amazing-hopper-kwcpmz` starts anew from main; its history of the build is kept on `claude/a-hopper-1-jan`.
-2. **Moved forward, 1 Jan** (user: "Manually run price update", "start the lock again"). **Done:** that day's prices, 1,603 of 1,603 closes equal to NSE's; **December locked for all ten records, read clean by both accounts** (runs 53142851208
-   and 53146400866; Ultra Nano and Combined after #916). The three releases, switch off; the file of days at a price limit; the index with dividends, strongest by size, results days. **Next, in order:** `backtest_reference.yml`; the price history behind the 22:37 run on the new code; `repository_backup.yml` once;
-   then **S415: the same audit by both accounts, blind** ([seven checks](archive/S415_TWO_AUDITS_2027-01-01.md); user, 19:24 IST), everything found mended; the user on a phone (`NEW_LOOK = "owner"`, a line in Streamlit's settings, the user's hand);
-   six checks (`trig_012FipV6JruDLxhBBTev4Xd1`); **then everybody**: Saturday midday or evening, else Sunday evening, else the 5th.
-   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: the price file later with the live ranks, after old and new figures; it would stop the nightly build, #914). The list
-   is closed (user: "we have enough things"): a new idea gets a number and waits.
+1. **The twelve new pages are on `main` since 1 Jan, 19:58 IST, behind `NEW_LOOK`, which is off** (S388; #917, #918, #919). The same evening: night jobs and the 750's list by NSE's notices (#922), today's pages corrected (#923), the ranking
+   stored again after a lock (#924, main `8394ea2d`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). Way back: the switch to `off`; a whole merge by
+   `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`).
+2. **Now: 24 hours for both accounts, and one more day if needed** (S422; user, 2 Jan: "I will see finished version made using all the skills required even it takes one more day"). [The plan, part by part](archive/S422_24_HOURS_2027-01-02.md).
+   Work stands on `claude/a-mend` (A) and `claude/s415-mends` (B); each takes the other's in. Two merges, both with the switch off: the first after B's last mends, the second when every part is done.
+   **The user is shown nothing unfinished:** one message when all is ready, with the steps: `NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets (the user's hand), a look on a computer and a phone, finds mended, then `"on"`
+   (Sunday evening, or Tuesday 5 January if the work ends on Sunday night). The questions for the user go in that message as one table (S421).
+   **Done so far:** the audit's finds mended; the [figures beside NSE, BSE, NSDL and the filings](archive/S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; security step 1 (S424); the wording of A's pages.
+   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915).
 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
-   limits, the jobs with a fixed time. Helpers' unfinished work is pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400).
+   limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
 4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
    **Read once, kept on R2, never asked for again:** `fundamentals/screener_company_pages` (S359, 1,538 companies, `scripts/screener_pages_keep.py unpack`), `fundamentals/screener_companies`,
    `events/nse_announcements` (S397, 1.67 million since 2006), `fundamentals/nse_result_files` (S398), `fundamentals/nse_owner_files` (S400).
