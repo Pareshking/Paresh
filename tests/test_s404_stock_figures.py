@@ -212,6 +212,7 @@ def test_a_missing_file_costs_its_own_part_and_says_so(tmp_path, monkeypatch, na
     told: list[str] = []
     monkeypatch.setattr(price_to_profit.logger, "warning", lambda text, *a: told.append(text % a))
     x = price_to_profit.site_inputs(DAY, prices, None, tmp_path)
+    told = [m for m in told if m.startswith("New look:")]        # a machine without R2 also says how old its closes are
     assert len(told) == 1 and name in told[0]
     t = price_to_profit.table(["AAA"], x).loc["AAA"]
     if name.endswith("actions.parquet"):        # which profit a share is of another number of shares is not known: no times at all, rather than some wrong ones
