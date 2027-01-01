@@ -5,8 +5,9 @@
 // for a first visit, measured on the page itself; run that whenever the page's layout changed.
 // With --folds only this is tried, on the phone and on a computer: does every fold of the page hold something once it is open?
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { exactHalves } from './newlook_exact.mjs';
 // NEWLOOK_BROWSER: chromium (default), webkit (Safari's engine) or firefox; .github/workflows/newlook_browsers.yml runs all three.
 const engine = process.env.NEWLOOK_BROWSER || 'chromium', kit = createRequire(import.meta.url)('playwright')[engine];
 const [base, page, flag, folder] = process.argv.slice(2);
@@ -143,13 +144,14 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
     }, read = Response.prototype.json;
     Response.prototype.json = function () { return read.call(this).then(one); };
   };
+  const exact = exactHalves(readFileSync(new URL('../data/nse_indices_recent.csv', import.meta.url), 'utf8'));      // an index's own close on the border is not cut either
   const [up, down] = await Promise.all([1, -1].map(async by => {
     const p = await open(1280, 'light', [hair, by]); await p.evaluate(() => document.querySelectorAll('#nl details').forEach(d => { d.open = true; })); await p.waitForTimeout(1500);
     const t = await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector('#nl'), NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) out.push(w.currentNode.data.trim()); return out; });
     await p.context().close(); return t; })), figures = t => t.match(/\u20B9?[\d,]*\.?\d+(?: (?:Cr|lakh|crore))?/g) || [];
   if (up.length !== down.length) fault(`rounded once: ${up.length} texts with the figures a hair up, ${down.length} a hair down`);
   else up.forEach((t, i) => { const z = figures(down[i]); figures(t).forEach((f, j) => {
-    if (f !== z[j] && !/^\u20B9[\d,.]+$/.test(f) && !(f.split('.')[1]?.length > 3)) fault(`rounded once: ${f} or ${z[j]}? The figure sent ends in a five: send it with to_show() or number(\u2026, 4). "${t.slice(0, 60)}" after "${up.slice(Math.max(0, i - 2), i).join(' / ').slice(-60)}"`); }); });
+    if (f !== z[j] && exact.get(f) !== z[j] && !/^\u20B9[\d,.]+$/.test(f) && !(f.split('.')[1]?.length > 3)) fault(`rounded once: ${f} or ${z[j]}? The figure sent ends in a five: send it with to_show() or number(\u2026, 4). "${t.slice(0, 60)}" after "${up.slice(Math.max(0, i - 2), i).join(' / ').slice(-60)}"`); }); });
 }
 if (folder) {
   const all = [];

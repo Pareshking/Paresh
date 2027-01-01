@@ -2,8 +2,10 @@
 \u221232.152% was cut to \u221232.15 and then shown as \u221232.1%, or \u22122.496 cut to \u22122.5 and shown as \u22123%. What is sent must therefore never stand on the border of the
 screen's rounding: `number(v, 4)`, `to_show(v, d)` and `shares.shown(v, d)` keep it a hair to its own side."""
 import ast
+import json
 import math
 import random
+import subprocess
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -108,3 +110,15 @@ def test_a_figure_with_two_plain_decimals_is_a_price_or_is_printed_as_sent():
                  and (getattr(c.func, "id", None) or getattr(c.func, "attr", None)) in ("number", "num", "round") and isinstance(c.args[1], ast.Constant) and c.args[1].value in (2, 3)}
         new = found - set(AS_SENT.get(f.stem, []))
         assert not new, f"{f.name}: {sorted(new)} is sent with two or three decimals: when the page prints fewer it is rounded twice. Send it with number(v, 4) or to_show(v), or add it to AS_SENT"
+
+
+def test_an_index_close_on_the_border_is_the_whole_figure_and_nothing_else_is_let_through(tmp_path):
+    """The Nifty 50 ended 1 January 2027 at 25,275.50. "25,276" is right, yet the check in the browser told it as a figure cut twice."""
+    (tmp_path / "ask.mjs").write_text(
+        f"import {{ exactHalves }} from {json.dumps((ROOT.parents[1] / 'scripts' / 'newlook_exact.mjs').as_uri())};\n"
+        "console.log(JSON.stringify([...exactHalves(process.argv[2])]));\n", encoding="utf-8")
+    closes = "date,key,close,pe\n2027-01-01,a,25275.5000,20.6\n2027-01-01,b,123456.2500,\n2027-01-01,c,25275.4900,\n2027-01-01,d,12.3500,\n2027-01-01,e,999.5000,\n2027-01-01,f,,\n"
+    said = subprocess.run(["node", str(tmp_path / "ask.mjs"), closes], capture_output=True, text=True, check=True, timeout=60).stdout
+    assert json.loads(said) == [["25,276", "25,275"], ["1,23,456.3", "1,23,456.2"]]      # a close under 1,000 could be taken for a per cent: not let through
+    check = (ROOT.parents[1] / "scripts" / "newlook_check.mjs").read_text(encoding="utf-8")
+    assert "exact.get(f) !== z[j]" in check and "nse_indices_recent.csv" in check
