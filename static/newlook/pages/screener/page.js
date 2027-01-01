@@ -600,17 +600,21 @@ function orderBy(w,l=L){const z=zs(l),a=l.rows.map((r,i)=>{let s=0,t=0;w.forEach
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
 function own(){
   put('order0',`With all five periods equal, ${M.equal[L.k]===0?`the strongest ${RULE.buy} would be the same`:M.equal[L.k]===1?`one of the strongest ${RULE.buy} would be another`:`${M.equal[L.k]} of the strongest ${RULE.buy} would be others`}. Nothing you choose here changes the paper lists.`);
-  if(!periods()){put('order1','');return}
-  const site=same(TRY,SITE()),o=site?null:orderBy(TRY),b0=L.rows.slice().sort((a,b)=>a.site-b.site).slice(0,RULE.buy),b1=o?o.slice(0,RULE.buy).map(x=>x[0]):b0,out=b0.filter(r=>!b1.includes(r)),inn=b1.filter(r=>!b0.includes(r));
+  /* the site's own order needs nothing more, so the fold never opens empty; for any other the five periods are read first (months) */
+  const site=same(TRY,SITE()),reads=!site&&!periods(),o=site||reads?null:orderBy(TRY),b0=L.rows.slice().sort((a,b)=>a.site-b.site).slice(0,RULE.buy),b1=o?o.slice(0,RULE.buy).map(x=>x[0]):b0,out=b0.filter(r=>!b1.includes(r)),inn=b1.filter(r=>!b0.includes(r));
   const sum=TRY.reduce((a,b)=>a+b,0);
   put('order1',`<div><div class="chs" role="group" aria-label="Ready weights">${PRE.map(([t,w],i)=>`<button type="button" class="ch" aria-pressed="${same(TRY,w||SITE())}" data-pre="${i}">${t}</button>`).join('')}</div>
    <div class="stp num">${P5.map((m,i)=>`<div><span class="sb"><i style="--v:${TRY[i]}%"></i></span><b>${TRY[i]}</b><small>${m} ${pl(m,'month','months')}</small><span class="pmb"><button type="button" data-step="${i},-5" aria-label="${m} months: 5 less"${TRY[i]<5?' disabled':''}>${MI}</button><button type="button" data-step="${i},5" aria-label="${m} months: 5 more"${TRY[i]>95?' disabled':''}>+</button></span></div>`).join('')}</div>
    <p class="fine">Steps of 5, always 100 in all: what one period gains, the largest other gives.${sum!==100?'':''}</p></div>
    <div><ol class="tw" aria-label="The strongest ${RULE.buy} in the site’s own order">${b0.map((r,i)=>`<li${out.includes(r)?' class="o"':''}><small>${i+1}</small><i class="dk m"></i>${r.n}${out.includes(r)?'<span class="vh">, not among them in your order</span>':''}</li>`).join('')}</ol>
-   <p class="say own2">${site?`This is the order every page uses.`:inn.length?`<b>${inn.length} of the strongest ${RULE.buy} would be others:</b> ${orList(inn.map(r=>r.n))} instead of the open dots.`:`The same ${RULE.buy} shares, in another order.`}</p>
+   <p class="say own2">${reads?MISSED?'The five periods could not be read just now. Try it once more in a minute.':'The five periods of every share are being read.':site?`This is the order every page uses.`:inn.length?`<b>${inn.length} of the strongest ${RULE.buy} would be others:</b> ${orList(inn.map(r=>r.n))} instead of the open dots.`:`The same ${RULE.buy} shares, in another order.`}</p>
    <p class="fine">${ST?`<b>Is that a lot?</b> With nothing touched, a usual week changes ${num(ST.week)} of the strongest 20, a month ${num(ST.month)}${L.k==='tm'?'':' (counted on the 750; for this list not counted)'}. `:''}Which months count best, nobody can tell: on past prices all equal, or only 12 months, could not be told apart from the site’s own.</p>
-   <div class="acts2"><button type="button" class="btn solid" data-do="use"${S.w?same(TRY,S.w)?' disabled':'':site?' disabled':''}>Use this order here</button><button type="button" class="btn" data-do="site"${S.w?'':' disabled'}>Back to the site’s own</button></div><p class="fine">Your own order holds on this page alone and is kept in this browser. “4th of 750” means the same on every other page.</p></div>`);
+   <div class="acts2"><button type="button" class="btn solid" data-do="use"${reads||(S.w?same(TRY,S.w):site)?' disabled':''}>Use this order here</button><button type="button" class="btn" data-do="site"${S.w?'':' disabled'}>Back to the site’s own</button></div><p class="fine">Your own order holds on this page alone and is kept in this browser. “4th of 750” means the same on every other page.</p></div>`);
 }
+/* the five periods come when they are wanted: the fold is opened (by a touch, a link, the address), a weight is touched, a weighting was kept. Who touched a weight before they were here gets his answer when they are, in its place */
+let MISSED=0,ASKING=0;
+const months=()=>{if(periods()||ASKING)return;ASKING=1;MISSED=0;const w=FIGURES._take?.(['~months']),end=()=>{ASKING=0;if(!document.getElementById('bd'))return;MISSED=periods()?0:1;if(!same(TRY,SITE())){const f=document.activeElement?.closest?.('#f-order button'),k=f&&['pre','step','do'].find(k=>f.dataset[k]);steady('#f-order summary',own);if(k)refocus(document,`#f-order [data-${k}="${f.dataset[k]}"]`)}};w?w.then(end):end()};
+$('#f-order').addEventListener('toggle',e=>{if(e.target.open)months()});
 function useOrder(w){
   if(w&&!periods()){want(['~months'],()=>{if(!periods())return;TRY=[...w];useOrder(w);KEPT=kept();MAPPED=MAPPED?'x':MAPPED;notices();draw();own()});return}
   S.w=w&&!same(w,SITE())?[...w]:null;if(S.w){delete S.f.held;delete S.f.moved;if([...SITEONLY,'gain','room'].includes(S.sort)&&S.sort!=='before'){S.sort='place';S.dir=1}}$('#f-worth').hidden=!!S.w||!ST;foldMoved();store.set('order',S.w?S.w.join():'');
@@ -747,8 +751,8 @@ document.addEventListener('click',e=>{
   else if(d.hit)take(HITS[+d.hit]);
   else if(d.sheet)openSheet(d.sheet);
   else if(d.wish){const[k,v]=d.wish.split('=');clear();S.f[k]=[v];go();$('#list').scrollIntoView({block:'start',behavior:'instant'})}
-  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`)}
-  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`)}
+  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];months();steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`)}
+  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);months();steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`)}
   else if(d.do==='lists')jump('f-lists');
   else if(d.do==='mapfirst'){S.view=S.view==='map'?'table':'map';if(MAPPED===null)MAPPED=0;draw();if(DIRTY)drawMap(1);if(S.view==='map')$('#list').scrollIntoView({block:'start',behavior:'instant'});else $('#map').scrollIntoView({block:'start',behavior:'instant'});$('#mapfirst').focus({preventScroll:true});here();$('#say').textContent=S.view==='map'?'The map stands first now':'The table stands first now'}
   else if(d.do==='find'){$('#list').scrollIntoView({block:'start',behavior:'instant'});$('#find').focus({preventScroll:true})}
@@ -756,8 +760,8 @@ document.addEventListener('click',e=>{
   else if(d.do==='close')$('#sheet').close();else if(d.do==='shut')shut();
   else if(d.do==='file')file();else if(d.do==='keep')keep();
   else if(d.do==='link'){const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>tell('The link is copied: it opens this choice, at the newest prices.'),()=>tell('The address of this page opens this choice, at the newest prices: copy it from the top of the browser.'))}
-  else if(d.do==='use'){useOrder(TRY);S.sort='place';S.dir=1;MAPPED=MAPPED?'x':MAPPED;notices();steady('[data-do="use"]',()=>{draw();own()});tell('The list now stands in your own order.')}
-  else if(d.do==='site'){TRY=[...SITE()];useOrder(null);MAPPED=MAPPED?'x':MAPPED;notices();steady('[data-do="site"]',()=>{draw();own()});tell('Back to the site’s own order.')}
+  else if(d.do==='use'){steady('#f-order [data-do="use"]',()=>{useOrder(TRY);S.sort='place';S.dir=1;MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});refocus($('#f-order'),'[data-do="site"]');tell('The list now stands in your own order.')}
+  else if(d.do==='site'){const f=!!t.closest('#f-order');steady(f?'#f-order [data-do="site"]':'#rows',()=>{TRY=[...SITE()];useOrder(null);MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});if(f)refocus($('#f-order'),'[aria-pressed="true"]');tell('Back to the site’s own order.')}
   else if(d.do==='unlose'){const o=JSON.parse(WAS);if(o.list!==S.list)setList(o.list);S.f=o.f;S.sort=o.sort;S.dir=o.dir;go();tell('Your choice is back.')}
   else if(d.do==='unkeep'){store.set('wish',BEFORE);tell('The choice kept before is back.')}
   else if(d.do==='knew'){inOrder();apply(KEPT.st);S.f.since=['new'];KEPT.show=1;go()}
@@ -809,6 +813,8 @@ addEventListener('pagehide',()=>leave(S.open));
   if(PART)$('#sets [value=grow]').closest('label').hidden=true;
   KEPT=kept();
   const w=(store.get('order')||'').split(',').map(Number);if(w.length===5&&w.reduce((a,b)=>a+b,0)===100){TRY=w;useOrder(w)}
+  /* a choice kept in an order of his own, while the page stands in the site's: its line needs the five periods too */
+  else if(!KEPT&&/"w":\[/.test(store.get('wish')||''))want(['~months'],()=>{KEPT=kept();if(KEPT)still(notices)});
   const h=history.state;if(h?.shown)S.shown=h.shown;
   if(has('sector')&&!barQ.matches===false)S.group='sector';else{const g=KS.filter(has)[0];if(g&&g!=='size')S.group=K[g].g}
   put('asof',day(M.asof,{wd:1})+`<span class="wide"> ${M.asof.slice(0,4)}</span>`);if(LATE){const a=$('.asof a');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'))}
