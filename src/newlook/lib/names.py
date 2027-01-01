@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
 
 from src.core.company_names import SMALL, without_limited
 from src.core.company_names import calm as _calm  # noqa: F401  (lib/listed.py names the shares of one list by it)
+from src.core.logger import logger
+from src.newlook.lib import version
 
+OFFICIAL = ("reference/nse/equity_l.csv", "indices/ind_nanocap_list.csv", "indices/ind_nifty1000_list.csv")
 # Names the exchange prints in capitals, abbreviates or keeps after a change; every other name is the exchange's own without "Ltd."
 NAMES = {
     "SIGMAADV": "Sigma Advanced Systems", "SBC": "SBC Exports", "GCSL": "Gretex Corporate Services", "SHUKRAMED": "Shukra Medtech",
@@ -67,21 +69,40 @@ COUNTED = re.compile(r"\d+(?:st|nd|rd|th)", re.IGNORECASE)
 INITIAL = re.compile(r"(?:\w\.)*\w\.?|Mrs?\.|Dr\.|&")
 
 
+@lru_cache(maxsize=2)
+def _whole(_stamp: tuple) -> dict[str, str]:
+    """{code: the company's name in NSE's list of listed companies} of the shares outside the Nifty 1000: for these the site's list has the name of the day's file of
+    prices, which is cut after 25 letters and shortened ("Sunrakshakk Indus IND L", S415). NSE's index lists write their own companies' names whole."""
+    paths = [version.held(f) for f in OFFICIAL]
+    try:
+        every, small, large = (pd.read_csv(p, dtype=str, skipinitialspace=True) for p in paths)
+        own = dict(zip(every["SYMBOL"].str.strip(), every["NAME OF COMPANY"].str.strip()))
+        return {s: own[s] for s in set(small["Symbol"]) - set(large["Symbol"]) if s in own}
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("The companies' whole names could not be read (%s: %s); those of the day's file of prices stand.", type(exc).__name__, exc)
+        return {}
+
+
 def full(symbol: str, name) -> str:
     """The company's name without "Ltd.", with a typographic apostrophe; its code when no name is held."""
     if symbol in NAMES:
         return NAMES[symbol]
+    name = _whole(tuple(version.stamp(version.held(f)) for f in OFFICIAL)).get(symbol, name)
     return without_limited("" if name is None or name != name else str(name)) or symbol
 
 
-@lru_cache(maxsize=1)
-def listed() -> dict[str, str]:
-    """{code: the name} of every company on NSE's own list; empty where the list is not here."""
+@lru_cache(maxsize=2)
+def _listed(_stamp: tuple) -> dict[str, str]:
     try:
-        t = pd.read_csv(Path(__file__).resolve().parents[3] / "data" / "reference" / "nse" / "equity_l.csv", dtype=str, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"]).dropna()
-        return {s: full(s, n) for s, n in zip(t["SYMBOL"], t["NAME OF COMPANY"])}
+        t = pd.read_csv(version.held(OFFICIAL[0]), dtype=str, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"]).dropna()
+        return {s: NAMES.get(s) or without_limited(n) or s for s, n in zip(t["SYMBOL"].str.strip(), t["NAME OF COMPANY"])}
     except (OSError, ValueError):
         return {}
+
+
+def listed() -> dict[str, str]:
+    """{code: the name} of every company on NSE's own list; empty where the list is not here."""
+    return _listed(version.stamp(version.held(OFFICIAL[0])))
 
 
 def shorts(names: dict[str, str]) -> dict[str, str]:

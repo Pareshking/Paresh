@@ -188,6 +188,8 @@ const dot=(x,y,c,r=5)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r
 const tip=(x,y,c)=>`<rect x="${(x-2.5).toFixed(1)}" y="${(y-7).toFixed(1)}" width="5" height="14" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:2;paint-order:stroke"/>`;
 /* the shares the reader ticked, kept on this device under one name for the whole site; each is ringed wherever it is drawn */
 let mine=new Set(JSON.parse(store.get('mine')||'[]'));
+/* another tab changed them: taken over here, or the next tick would write this tab's older list over it (S415) */
+addEventListener('storage',e=>{if(e.key!=='mine'&&e.key!==null)return;let a=[];try{a=JSON.parse(store.get('mine')||'[]')}catch{}mine.clear();a.forEach(c=>mine.add(c));document.querySelectorAll('[data-mine]').forEach(c=>c.classList.toggle('on',mine.has(c.dataset.mine)));document.querySelectorAll('input[data-hold]').forEach(i=>i.checked=mine.has(i.dataset.hold))});
 const ring=(s,x,y,r)=>`<circle class="mine${mine.has(s)?' on':''}" data-mine="${s}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
 /* the one list of the reader's shares. mine: the codes he holds. The Watchlist keeps its own rows beside it ('watch': {c code, h held, d day it was put in}); a page that changes mine calls keepMine(day of the prices), and both are written, so that no page forgets what another was told */
 const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}if(!Array.isArray(w)){if(!mine.size)return;w=[]}
@@ -222,6 +224,8 @@ const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;strok
    one navigation list: in a row where it fits, behind a button where it does not */
 function header(){
   const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;
+  /* a link of the menu to a part of this page: the menu does not stay over it */
+  menu.addEventListener('click',e=>{if(e.target.closest('a')&&menu.matches(':popover-open'))menu.hidePopover()});
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}

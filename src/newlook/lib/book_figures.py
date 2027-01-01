@@ -163,6 +163,28 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     return {s: number(middle.get(s) / CRORE, 4) if s in middle.index else None for s in symbols}
 
 
+THIN = 10                # ₹ crore a day: below it a share is hard to buy or sell at the price that is printed
+
+
+def hardly_traded(traded: dict[str, float | None]) -> list[int] | None:
+    """[how many of a list's shares trade less than ₹10 crore on a usual day, of how many], when those are half of them or more; None when they are
+    fewer or nothing is known. A page says it near the top: what such a list made on paper few could have had."""
+    known = [v for v in traded.values() if v is not None]
+    n = sum(v < THIN for v in known)
+    return [n, len(known)] if known and 2 * n >= len(known) else None
+
+
+def whole_shares(prices: pd.Series, parts: int = 20) -> dict | None:
+    """The smallest sum with which each of these shares can be held in whole shares, when every one is to be an equal part: {s, p: the dearest and
+    its price, all: one share of it is a whole part, even: from here on every part comes within a tenth of its size}. What is left of a part is
+    less than one share; from nine shares in a part on it is never more than a tenth of it."""
+    known = pd.to_numeric(prices, errors="coerce").dropna()
+    if not len(known):
+        return None
+    s, p = known.idxmax(), float(known.max())
+    return {"s": s, "p": number(p, 4), "all": number(p * parts, 0), "even": number(p * parts * 9, 0)}
+
+
 def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
     """[close of, price, change on the day in %, ₹ crore traded] of a share's last sessions, oldest first."""
     px = close[symbol].dropna()
