@@ -190,3 +190,43 @@ def test_the_newest_report_is_found_by_its_hour():
     g = NS(told=told)
     assert stock.told_since(g, {"AAA"}, T("2025-12-31")) == ["2026-09-30", "2026-11-13"]
     assert stock.told_since(g, {"BBB"}, T("2026-09-30")) is None and stock.told_since(g, {"AAA"}, None) is None
+
+
+# ── a file the night did not bring ────────────────────────────────────────────
+
+LOST = {"nse_market_caps.csv": "data/nse_market_caps.csv", "equity_l.csv": "data/reference/nse/equity_l.csv", "corporate_actions_log.json": "data/corporate_actions_log.json",
+        "nse_prices/actions.parquet": "data/nse_prices/actions.parquet"}
+
+
+@pytest.mark.parametrize("name", LOST)
+@pytest.mark.parametrize("broken", [False, True])
+def test_a_missing_file_costs_its_own_part_and_says_so(tmp_path, monkeypatch, name, broken):
+    """Each stopped Dashboard and Screener as a whole."""
+    from src.core import config
+    site(tmp_path)
+    monkeypatch.setattr(config, "REPO_MCAP_FILE", str(tmp_path / "data" / "nse_market_caps.csv"))
+    whole = price_to_profit.site_inputs(DAY, prices := pd.Series({"AAA": 100.0, "NEWCO": 50.0}), None, tmp_path)
+    (tmp_path / LOST[name]).unlink()
+    if broken:
+        (tmp_path / LOST[name]).write_text("<html>503</html>", encoding="utf-8")
+    told: list[str] = []
+    monkeypatch.setattr(price_to_profit.logger, "warning", lambda text, *a: told.append(text % a))
+    x = price_to_profit.site_inputs(DAY, prices, None, tmp_path)
+    assert len(told) == 1 and name in told[0]
+    t = price_to_profit.table(["AAA"], x).loc["AAA"]
+    if name.endswith("actions.parquet"):        # which profit a share is of another number of shares is not known: no times at all, rather than some wrong ones
+        assert t["filed"] is None and t["why_filed"] == t["why_without"] == "not clear: the list of splits is not here"
+        assert price_to_profit.middle(price_to_profit.table(["AAA"], x)) is None
+    else:
+        assert t["filed"] == price_to_profit.table(["AAA"], whole).loc["AAA", "filed"] == pytest.approx(10.0)
+    assert (x.listed == {}) is (name == "equity_l.csv") and (x.steps == whole.steps) is not name.endswith("actions.parquet")
+    assert x.shares_now.isna().all() == (name == "nse_market_caps.csv")
+
+
+def test_small_words():
+    """"1 times", "0 times", "412 days ago" without its year, and names that name nobody."""
+    from src.newlook.lib import names, stock_words
+    assert [stock_words.times(v) for v in (.02, .44, 1.04, 1.5, 2.4, 131.2)] == ["less than 0.1 times", "0.4 times", "1.0 times", "2 times", "2 times", "131 times"]
+    assert said(reported="2026-11-05")["when"][0] == ["Reported", "5 November, 55 days ago"] and said(reported="2025-11-13")["when"][0] == ["Reported", "13 November 2025, 412 days ago"]
+    short = names.shorts({"21STCENMGM": "21st Century Management Services", "FACT": "Fertilisers and Chemicals Travancore", "FIBE": "Social Worth Technologies", "63MOONS": "63 Moons Technologies"})
+    assert short == {"21STCENMGM": "21st Century", "FACT": "FACT", "FIBE": "Fibe", "63MOONS": "63 Moons"}

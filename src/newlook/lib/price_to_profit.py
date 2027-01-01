@@ -421,7 +421,7 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     steps, parted = _held(lambda: (split_steps(day, root), parted_off(day, closes, root)), "nse_prices/actions.parquet", "no price is set against a profit", (None, None))
     prices = pd.to_numeric(prices, errors="coerce")
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
-    return Inputs(day=day, unknown=None if steps is not None else "the list of splits is not here", quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})
