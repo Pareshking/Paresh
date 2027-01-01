@@ -33,8 +33,11 @@ def words(kind: str, factor: float | None, code: str = "", day=None) -> str:
         return PARTS[code, str(day)[:10]]
     if kind not in ("split", "bonus", "consolidation") or factor is None or factor != factor or factor <= 0:
         return ""
+    off = lambda q: abs(float(q) * factor - 1)  # noqa: E731
     k = Fraction(1 / factor).limit_denominator(12)
-    if abs(float(k) * factor - 1) > .01:
+    if off(k) > .002 and off(whole := Fraction(1 / factor).limit_denominator(100)) < 2e-6:
+        k = whole           # 17 free shares for 25: 25 became 42, not the near 3 became 5 (S415)
+    if off(k) > .01:
         return ""
     if k.denominator == 2 and k > 1:
         return f"1 became {float(k):g}"

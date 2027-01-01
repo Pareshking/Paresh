@@ -123,7 +123,7 @@ def test_a_sector_index_without_a_close_a_year_before_is_set_beside_its_last_one
     out = sectors.sector_indices(NS(close=close, names={}), days[days >= base[12]], base, day)
     friday = close.at[T("2026-11-06"), "nifty_it"]
     assert out["nifty_it"][5] == pytest.approx((200 / friday - 1) * 100, abs=.002) and out["nifty_auto"][5] == pytest.approx((200 / close.at[base[12], "nifty_auto"] - 1) * 100, abs=.002)
-    lo, hi, signs = out["nifty_it"][11]
+    lo, hi, signs, _last = out["nifty_it"][11]
     assert " " not in signs and lo == 0 and hi == pytest.approx(out["nifty_it"][5], abs=.002)
     # an index younger than the day, or whose last close lies far before it, has no change
     s = close["nifty_it"].dropna()

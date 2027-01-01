@@ -220,4 +220,6 @@ def counts(x: dict, many: list | None) -> list[list]:
     for i, r in enumerate(x["each"]):
         n = 100 if many is None else many[i]
         out.append([name(r["on"]), shown(n, 3), *(None if v is None else shown(n * v / 100, 3) for v in r["of"]), r["holders"], *r["of"]])
+        if not pd.Timestamp(r["on"]).is_month_end:          # the count of a listing is of its own day (Gujarat Victory, 14 December)
+            out[-1].append(f"{pd.Timestamp(r['on']):%Y-%m-%d}")
     return out

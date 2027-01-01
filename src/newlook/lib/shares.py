@@ -149,7 +149,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     before, and why there is none; what it kept of its sales; its price in times of a year's profit, by the site's one count; in how many of the last
     eight quarters it earned more than a year before; how much of the year's profit is other income."""
     q = q[q["symbol"].isin(symbols)].copy()
-    q = q.join(profits.counted(q))
+    q = price_to_profit.with_parts(q, inputs)
     q["net"] = q["f_net"].fillna(q["net_profit"]) if "f_net" in q else q["net_profit"]
     q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
     if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
@@ -159,6 +159,9 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         was = profits.year_before(end)
         ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
     by = {s: g.drop_duplicates("quarter_end", keep="last").set_index("quarter_end") for s, g in q.groupby("symbol")}
+    each: dict[str, list] = {}
+    for r in q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"]).itertuples(index=False):
+        each.setdefault(r.symbol, []).append(r)
     times = price_to_profit.table(symbols, inputs)
     apart = price_to_profit.growth_a_share(symbols, inputs)
     out = {}
@@ -179,11 +182,16 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 < 0 < n0)):
             b["np1"], b["np0"] = shown(n1), shown(n0)
         b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end, small)
+        if b["share"] is not None and not lender:
+            two = (e0, e1) if isinstance(t["lender"], str) else _of_the_business(s, each[s], t, inputs, was, end)       # an insurer's or a holding company's stands as filed
+            b["share"], b["share_why"] = (shown((two[1] / two[0] - 1) * 100), None) if two and min(two) > 0 else (None, None if not two else "loss now" if two[1] <= 0 else "loss a year ago")
+            if b["bore"] and two:
+                b["bore"][2:] = [round(two[1], 4), round(two[0], 4)]
         b |= _kept_of_sales(g, ends, s in finance)
         v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, len(ends))]
         b["q8"] = None if not v or any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
-        b["other_was"] = KIND.get(what_it_was(g, ends[-4:])) if (b["other"] or 0) >= TELL else None
+        b["other_was"] = (ODD if not lender and odd_taxes(g, ends[-4:]) else KIND.get(what_it_was(g, ends[-4:]))) if (b["other"] or 0) >= TELL else None
         four = [at("net_profit", d) for d in ends[-4:]]
         b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
@@ -192,6 +200,19 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
 
 KIND = {"once": "mostly a one-time gain", "gone": "mostly from a business sold or split off", "paper": "mostly a gain on paper: what it holds rose in price",
         "invest": "mostly interest and investments"}
+
+
+ODD = "part of it an unusual tax, for which 25 of 100 is counted"
+
+
+def odd_taxes(g: pd.DataFrame, ends: list[pd.Timestamp]) -> int:
+    """In how many of the quarters `ends` the tax was under 0 or over 60 of 100: the one profit rule counts the usual 25 for them, so what it leaves out
+    of the profit is then not other income alone (Patanjali, Ambuja Cements)."""
+    z = g.reindex(ends)
+    rate = z["tax_pct"] / 100
+    if "w_rate" in z:
+        rate = z["w_rate"].where(z["told"].eq(True) & z["w_rate"].notna(), rate)
+    return int((rate.notna() & ~rate.between(*profits.SOUND)).sum())
 
 
 def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
@@ -221,6 +242,14 @@ def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
         if sums[k] >= .5 * all_:
             return k
     return "paper" if paper >= .5 * all_ else "invest" if paper + earned_ >= .5 * all_ else None
+
+
+def _of_the_business(s: str, rows: list, t: pd.Series, inputs: price_to_profit.Inputs, was, end) -> tuple[float, float] | None:
+    """What the business earned for one share in the quarter to `was` and in the one to `end`, by the count the stock page draws."""
+    last = t["last"] if isinstance(t["last"], dict) else {}
+    rows = rows[-price_to_profit.LAST:]
+    pairs = price_to_profit.each_quarters_share(s, rows, inputs, last.get("factor", 1.0), price_to_profit.UNREAD in f"{t['why_filed']}")
+    return price_to_profit.growth_of(dict(zip([r.quarter_end for r in rows], pairs, strict=True)), end, was)
 
 
 def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end, small: bool = False) -> dict:

@@ -84,6 +84,7 @@
   .chips.per{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem}.chips.per span{padding-inline:.3rem}
   /* the longest choice stands in two lines, in the height of the others */.chips.per label:last-child span{white-space:normal;text-align:center;line-height:1.1;text-wrap:balance}
 }
+@media (min-width:64em) and (max-width:79.99em){.money small span{display:block}.money th[scope=row]{min-inline-size:8.2rem}}
 @media (max-width:23.4em){.chips.per{grid-template-columns:1fr 1fr}.money td,.mini td small{white-space:normal}.mini th,.mini td{padding-inline-start:.25rem}.money th[scope=row]{inline-size:24%}}
 /* the middle share by size and by year: words beside the sizes, then words beside the years that choose them */
 @media (min-width:64em){

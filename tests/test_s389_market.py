@@ -43,7 +43,7 @@ def test_missing_and_old_prices():
 
 def test_the_page_still_says_what_is_not_here():
     js = (PAGE / "page.js").read_text(encoding="utf-8")
-    for words in ("the prices of gold and of bonds.", "how often it is free the next day.", "how many could not be sold on the worst day.", "How many closed at their lowest allowed price: not here yet."):
+    for words in ("the prices of gold and of bonds.", "how often it is free the next day.", "how many could not be sold on the worst day.", "We do not know how many closed at their lowest allowed price."):
         assert words in js
     node = shutil.which("node")
     assert node is None or subprocess.run([node, "--check", str(PAGE / "page.js")], capture_output=True).returncode == 0
