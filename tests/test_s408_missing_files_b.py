@@ -410,3 +410,95 @@ def test_the_guide_sets_no_two_indices_side_by_side_when_one_is_not_here():
     market = pd.Series(np.linspace(100, 200, len(days)), index=days)
     assert guide.two_indices(market, market)["from"] == 2022
     assert guide.two_indices(market, market[:0]) is None and guide.two_indices(market[:0], market) is None and guide.two_indices(market, market["2023-01-01":]) is None
+
+
+# ── the files of prices that are fetched each night ───────────────────────────
+
+def without_the_long_file(monkeypatch) -> None:
+    from src.loaders import nse_long
+    monkeypatch.setattr(nse_long, "load_columns", lambda *_, **__: None)
+
+
+def test_market_without_the_exchanges_long_file_counts_no_former_member(world, monkeypatch):
+    """A company that left the list has no price then: the page told "of 578 in the Nifty Total Market on 26 September 2024" and a middle fall of 15% for 21%."""
+    full = market(world)
+    without_the_long_file(monkeypatch)
+    d = market(world)
+    assert full["since_record"] and d["since_record"] is None and d["earning"]["rows"] and d["earning"]["fifths"] is None and d["index"] == full["index"] and d["mine"]
+
+
+def test_market_keeps_every_trading_day_when_its_own_prices_are_of_week_ends():
+    from src.newlook.figures import market as page
+    days = pd.bdate_range("2026-01-01", "2026-12-31")
+    weekly = days[(days.day_of_week == 4) | (days >= "2026-11-02")]
+    assert list(page.trading_days(weekly, days, None)) == list(days) and list(page.trading_days(weekly, days, days[-1])) == list(weekly)
+    assert page.trading_days(weekly, days[:-3], None)[-1] == days[-1]
+
+
+def test_sectors_sets_no_price_beside_the_profit_without_the_exchanges_long_file(files, monkeypatch):
+    full = sectors(files)
+    without_the_long_file(monkeypatch)
+    d = sectors(files)
+    assert full["pf"] and d["pf"] == {} and d["back"] == {} and d["record"] == full["record"] and d["g"]["sector"]["Healthcare"]["sp"]["6"]
+
+
+def test_sectors_says_price_and_profit_are_not_here():
+    """It said "prices rose in none"."""
+    from tests.test_s388_second_reader import cut, said
+    of = cut("sectors", "{const F=HELD.pf,R=Object.keys(F),less", ",\n /* the past */")
+    before = "const T_={},put=(k,t)=>{T_[k]=String(t).replace(/<[^>]*>/g,'').replace(/\\u00a0/g,' ')},mthOf=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),full=s=>longDay(s)+' '+s.slice(0,4);"
+    told = said(f"(()=>{of})();const out=T_", [{"HELD": {"pf": {}, "record": "2024-09-26", "dear": None, "quarters": None}}, {"HELD": {"pf": {}, "record": None}}], before)
+    assert told[0]["profh2"] == "Price and profit since September 2024: not here yet" and told[0]["record"] == "26 September 2024." and told[0]["fourq"] and told[1]["record"].endswith("not here yet.")
+    assert "put('rosein','');put('rosewho','');throw" in cut("sectors", "part('c-prof'", "const rose=")
+
+
+def test_the_guide_counts_no_young_share_without_the_exchanges_long_file(monkeypatch):
+    from src.loaders import nse_long
+    from src.newlook.figures import guide
+    days = pd.bdate_range("2024-01-01", "2026-12-31")
+    held = pd.DataFrame({"OLD": 1.0, "NEW": 1.0}, index=days)
+    monkeypatch.setattr(nse_long, "load_columns", lambda *_, **__: held.assign(NEW=held["NEW"].where(held.index >= "2026-04-20")))
+    assert guide.young(held, days[-1]) == 1
+    without_the_long_file(monkeypatch)
+    assert guide.young(held, days[-1]) is None
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_the_guide_counts_no_sale_on_other_prices(held):
+    """The trades are worked out on the exchange's own closes; without them 27 of 64 had risen, not 24."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import guide
+    closed = pd.DataFrame({"Status": "Closed", "Entry Date": ["01 Jul 2026", "01 Oct 2026"], "Exit Date": ["31 Jul 2026", "30 Nov 2026"], "Return %": [5.0, -2.0]})
+    book = pd.DataFrame({"Action": "BUY", "Period Start": ["2026-07-01", "2026-10-01"]})
+    y = NS(ledger={"months": {"2026-07": {"origin": "recounted"}}}, record={"closed_trades": closed, "tradebook": book}, series=NS(table=pd.DataFrame({"Return since Entry %": [1.0, -1.0]})))
+    s = guide.sold(y, held)
+    assert [s[k] for k in ("w", "live", "mixed")] == ([[1, 1], [0, 1], [0, 0]] if held else [None] * 3) and s["up"] == 1 and s["within_a_year"]
+
+
+def test_data_asks_the_exchanges_file_which_steps_were_real():
+    from src.newlook.lib import data_checks
+    marked, held = [{"date": "2026-12-30", "symbol": "AAA", "move": -.5, "kind": "split/bonus"}], pd.DataFrame({"AAA": [100.0, 50.0]}, index=pd.to_datetime(["2026-12-29", "2026-12-30"]))
+    assert data_checks.steps_taken_out(marked, held, {})[0][4] == 1 and data_checks.steps_taken_out(marked, held[:0], {})[0][4] is None
+
+
+def test_data_finds_no_fault_only_where_it_could_look():
+    """Without the exchange's own daily file the page said "No fault is known" over three faults that touch 195 shares."""
+    blind = {"div": [], "high": [], "tally": [[0, 0, 0, 0]] * 3, "two": [], "apart": None}
+    looked = {**blind, "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]]}
+    told = [data_page(same={"held": 0, "not": [], "to": None}, faults=f)["h1"] for f in (looked, blind)]
+    assert told[0].endswith("No fault is known in today’s figures.") and told[1].endswith("Faults could not be looked for.")
+
+
+def test_data_says_what_it_cannot_know_without_the_exchanges_file():
+    row = ["2026-11-20", "AAA", "", 0, 0, 0, 0, 0, "split", 0]
+    told = data_page(ch=[row], events=[["2026-09-11", "AAA", -50.1, 1, None]], began={"later": None, "year": None, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"})
+    assert told["allk"] == "Since November 2026; the older ones are not here yet." and "how many were real is not here yet" in told["stepk"] and "corrected" not in told["steps"]
+    assert "began after 2021" not in told["begin"] and "began after 2021" in data_page()["begin"]
+
+
+def test_the_script_of_sectors_stands_without_the_falls_of_its_indices():
+    """Its eighth line asked for the first day of the Nifty 500: without the index file nothing of the page was written."""
+    from tests.test_s388_second_reader import cut, said
+    first = cut("sectors", "OLDEST=", ",nextDay=")
+    assert said(f"const {first},out=OLDEST===undefined?'':OLDEST", [{"HELD": {"falls": {}}}, {"HELD": {"falls": {"Nifty 500": {"start": "2012-02-01"}}}}]) == ["", "2012-02-01"]

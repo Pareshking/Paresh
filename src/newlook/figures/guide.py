@@ -172,6 +172,12 @@ def pair(y: systems.System, co: list[list], wanted: tuple[str, str] = PAIR) -> d
     return {"d": [iso(d) for d in days], "a": part(two[0]), "b": part(two[1]), "info": [[s, year[s], place[s], number(swing(s), 2)] for s in two]}
 
 
+def young(prices: pd.DataFrame, day: pd.Timestamp) -> int | None:
+    """How many shares have less than a year of prices on the NSE. None without its long file: our own may begin with the other exchange's."""
+    closes, reach = past_prices.daily(prices, [], "2019-01-01")
+    return None if reach is None else past_prices.under_a_year(closes, day)
+
+
 def low_price(ranking: pd.DataFrame) -> dict:
     t = ranking.set_index("Symbol")
     if LOW not in t.index or not t.at[LOW, "Market Cap (Cr)"] > 0:
@@ -198,9 +204,9 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
 
 # ── the record ────────────────────────────────────────────────────────────────
 
-def sold(y: systems.System) -> dict:
+def sold(y: systems.System, closes: bool = True) -> dict:
     """Of the shares the list sold, how many had risen: bought and sold in months worked out afterwards, bought and sold live, bought
-    before and sold live; how many a check changed; whether each was sold within a year; how many it holds are up."""
+    before and sold live (None where NSE's own `closes` are not here); how many a check changed; whether each was sold within a year; how many it holds are up."""
     from src.engine.track_record import LATER_SIGNAL
     kept_months = y.ledger.get("months") or {}
     after = [m for m in sorted(kept_months) if kept_months[m].get("origin") != "recorded"]
@@ -216,7 +222,10 @@ def sold(y: systems.System) -> dict:
     late = pd.to_datetime(bought.index) > pd.Timestamp(LATER_SIGNAL)       # by the rules from January 2027, once there are six of them
     new = int(late.sum()) >= 6
     bought = bought[late if new else ~late]
-    return {"w": of(b <= live), "live": of(a > live), "mixed": of((a <= live) & (b > live)), "from": after[0] if after else None, "to": after[-1] if after else None,
+    rose = {"w": of(b <= live), "live": of(a > live), "mixed": of((a <= live) & (b > live))}
+    if not closes:            # the trades are worked out on other prices then, and a few stand on the other side of nought
+        rose = dict.fromkeys(rose)
+    return {**rose, "from": after[0] if after else None, "to": after[-1] if after else None,
             "within_a_year": bool(((b - a).dt.days <= 365).all()), "up": int((now > 0).sum()), "check": {"usual": number(bought.median(), 0), "of": len(bought), "from": iso(bought.index[0]), "to": iso(bought.index[-1]), "new": int(new)} if len(bought) > 2 else None}
 
 
@@ -283,7 +292,7 @@ def make(site: Any, first: bool = False) -> dict:
     """`first`: without the other two lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
     from src.engine.systems import membership_for
-    from src.loaders import benchmark_store, former_members
+    from src.loaders import benchmark_store, former_members, nse_prices
     from src.ui.lw_chart import LW_VERSION
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
@@ -319,7 +328,7 @@ def make(site: Any, first: bool = False) -> dict:
     d = {
         "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]), "emptied": tm.emptied,
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
-        "young": past_prices.under_a_year(past_prices.daily(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], [], "2019-01-01")[0], day),
+        "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
         "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,
@@ -331,7 +340,7 @@ def make(site: Any, first: bool = False) -> dict:
         "usual": None if not moves else {"week": round(moves["others"]), "top": round(moves["top"]), "mid": round(moves["mid"], -1), "this": None},
         "empty": past.get("hard") or None, "idle": past_prices.in_cash() or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
                                                       "year": year[1:] if year else None, "y": year[0] if year else None},
-        "sold": sold(tm), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
+        "sold": sold(tm, nse_prices.load() is not None), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
         "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"),
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual")},

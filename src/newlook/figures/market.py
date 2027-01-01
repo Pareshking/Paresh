@@ -175,6 +175,12 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
 
 
+def trading_days(held: pd.DatetimeIndex, index: pd.DatetimeIndex, reach: pd.Timestamp | None) -> pd.DatetimeIndex:
+    """The market's trading days. Without NSE's long file (`reach` None) the prices hold a day a week of the older years, and the trades reported on the others
+    would be lost: then they are those of the Nifty 500."""
+    return held if reach is not None else index[index < held[-1]].union(held)
+
+
 def by_sector(change: pd.Series, groups: dict[str, str]) -> list[list]:
     """sp.middles(); nothing while the sector of more than one company in fifty is not known (without nse_classification.csv): those that left the index
     would be missing, and the rest be told as all."""
@@ -390,7 +396,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     members = {m: masks[MARKET].columns[masks[MARKET].loc[d]] for m, d in ago.items()}
     twelve = sp.moved(px, members[12], ago[12], day)
     out["mine"] = sp.one_hundred(twelve)
-    out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if record is not None and record >= mf.SINCE else None
+    out["since_record"] = sp.spread(sp.moved(px, masks[MARKET].columns[masks[MARKET].loc[mf.on_or_before(sessions, record)]], record, day)) if reach is not None and record is not None and record >= mf.SINCE else None
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
     money, sheet = (bf.market_money(closes), bf.weighed(market.index[-1])) if len(market) else (None, None)
@@ -450,7 +456,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     # sectors, by the site's own list of today
     groups = fetch_sector_map()
     ind = by_sector(twelve, groups)
-    earn = earning(q, histories[MARKET], px, record, day)
+    earn = earning(q, histories[MARKET], px, record if reach is not None else None, day)
     sums = earn.pop("core") if earn else None
     in_first = [s for s in members[12] if ind and groups.get(s) == ind[0][0]]
     out["leads"] = leading_sector(ind, closes, pe, sums, quarter, in_first if ind and ind[0][0] not in NARROWER else members[12], ago[12], day)
@@ -463,7 +469,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # who bought, who sold
     nsdl, dii = (_read(n) for n in ("nsdl_fpi_daily.csv", "nse_dii.csv"))
-    fl = foreign(nsdl, dii, sessions, str((record.to_period("M") + 1) if record is not None else "2024-10"))
+    traded = trading_days(sessions, broad.index, reach)
+    fl = foreign(nsdl, dii, traded, str((record.to_period("M") + 1) if record is not None else "2024-10"))
     twenty = fl.pop("of") if fl else None
     if fl:
         fl["of_value"] = mf.of_the_value(caps, list(today.index[today]), fl)
@@ -488,7 +495,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if out["strong"]:
         out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)
     out["fifth"] = month_by_month(_read("momentum_health_750.csv"), px, masks[MARKET], day)
-    out["signs"] = signs.seven(broad, b_500, nsdl, health, signs.passing(px, histories[BROAD], day), sessions, day) if len(broad) else None
+    out["signs"] = signs.seven(broad, b_500, nsdl, health, signs.passing(px, histories[BROAD], day), traded, day) if len(broad) else None
     out["gaps"] = mf.without_a_close(tm.ranking)
     out["weather"] = mf.strong_by_weather(health, broad) if health is not None else None
     if out["quick"]:

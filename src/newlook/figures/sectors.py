@@ -278,7 +278,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None) if len(broad) else None
     out["record"], out["pf"], out["back"] = iso(record), {}, {}
     ends = [d for d in core4.index if record is not None and d <= record and core4.loc[d].notna().sum() > 100]
-    if quarter is not None and ends and record >= mf.SINCE:
+    if quarter is not None and ends and record >= mf.SINCE and reach is not None:        # without NSE's long file a former member has no price of that day
         base = max(ends)
         out["quarters"] = [iso(quarter), iso(base)]
         start = mf.on_or_before(sessions, record)

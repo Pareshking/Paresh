@@ -274,7 +274,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     from src.engine.action_checks import load_announced
     from src.engine.rebalance_calendar import next_rebalance
     from src.engine.systems import membership_for
-    from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, price_limits
+    from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, nse_prices, price_limits
     from src.newlook.figures import watchlist
     from src.loaders.nse_calendar import not_a_session
 
@@ -339,6 +339,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     strip = strips(ours, theirs, days, sessions[sessions >= ours.index[0]])
 
     pays, reach = paid.payments(day, lambda s: shares.today(s) or s)
+    if nse_prices.load() is None:
+        pays, reach = pays[:0], None            # NSE's list of the last weeks is not twelve months
     by, none = dict(iter(changed.groupby("code"))), changed.iloc[:0]
     exchanges_code = shares.new_code
     paid_of = {s: paid.year(s, g, all_.ranked[s], by.get(s, none), printed.get(s, printed.get(exchanges_code.get(s, ""))), day, s in two)
@@ -381,8 +383,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
                 "one": next(([s, *paid_of[s][:3]] for s in ("ITC", *ranking["Symbol"]) if s in paid_of and paid_of[s][1] is not None), None)},
         "ages": {"looked": None if looked is None else str(looked)[:10], "quarter": iso(quarter), "results": int(q[(q["quarter_end"] == quarter) & q["symbol"].isin(tm.ranking["Symbol"])]["symbol"].nunique()),
                  "base": iso(price_to_profit.BASE)},
-        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm), "codes": shares.code_changes,
-        "began": {"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
+        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm) if nse_prices.load() is not None else None, "codes": shares.code_changes,
+        "began": {**({"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day)} if len(exchange) else {"later": None, "year": None}), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
                   "market": iso(all_.index.index[0]) if len(all_.index) and all_.index.index[0] < mf.SINCE else None, "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
                   "m500": (index_history("nifty_500") or {}).get("baseline", {}).get("date")},
         "stuck": stuck, "check_day": [iso(x) for x in next_rebalance(day)],
