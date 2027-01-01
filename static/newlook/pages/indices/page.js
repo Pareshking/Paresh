@@ -335,7 +335,7 @@ const howMany=(a,n)=>a.length===n?`all ${num(n)}`:!a.length?`none of the ${num(n
 const SHORTS={'Oil Gas & Consumable Fuels':'oil','Metals & Mining':'metals','Financial Services':'finance','Information Technology':'technology','Capital Goods':'machines and equipment','Automobile and Auto Components':'cars'},secWord=s=>SHORTS[s]||(SEC[s]||s).toLowerCase();
 const upTo=()=>YEAREND?`${YEAR} is a whole year`:`${YEAR} to ${longDay(NOW)}`;
 const sayAll=[
- ()=>{put('asof',`${day(NOW,{wd:1})}<span class="wide"> ${YEAR}${LATE?`, ${LATE} trading day${LATE>1?'s':''} late`:''}</span>`);if(LATE){const a=$('#asof');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'))}},
+ ()=>{put('asof',`${day(NOW,{wd:1})}<span class="wide"> ${YEAR}${LATE?`, ${num(LATE)} trading day${LATE>1?'s':''} late`:''}</span>`);if(LATE){const a=$('#asof');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'))}},
  ()=>{const y=HELD.yields,p=n=>y[n]?.toFixed(1),a=p('Smallcap 250'),b=p('Microcap 250');put('paid',`dividends would add about ${p('Nifty 50')} points a year to the Nifty 50, ${a===b?a+' to the small sizes':`${a} to the Smallcap 250, ${b} to the Microcap 250`}`)},
  /* the first screen */
  ()=>{const m=SIX.find(s=>s.m).d.year!=null?SIX.find(s=>s.m):SIX[1],W=v=>went(v,'gained','lost'),o=SIX.filter(s=>s!==m&&s.d.year!=null),far=[...o].sort((a,b)=>Math.abs(b.d.year-m.d.year)-Math.abs(a.d.year-m.d.year))[0];

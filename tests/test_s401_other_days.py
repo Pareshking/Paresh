@@ -138,3 +138,30 @@ def test_a_result_of_the_last_close_has_its_day_not_today():
     from tests.test_s404_stock_figures import said as stock
     assert stock(reported="2026-12-29")["when"][0] == ["Reported", "29 December, 1 day ago"]
     assert stock(reported="2026-12-30")["when"][0] == ["Reported", "30 December, the day of these prices"]
+
+
+# ── late prices ───────────────────────────────────────────────────────────────
+
+def test_late_prices_are_counted_in_words_on_every_page():
+    """"1 trading day late" on Indices and Sectors, "one trading day late" on the others."""
+    for page in ("indices", "sectors"):
+        text = (PAGES / page / "page.js").read_text(encoding="utf-8")
+        assert "`, ${num(LATE)} trading day${LATE>1?'s':''} late`" in text, page
+
+
+# ── the evening of a check, and the day of the trades ─────────────────────────
+
+def test_a_change_made_by_the_new_rules_is_not_set_against_them():
+    """28 January 2027: "Two of the 20 changed on 31 Dec. Under the rules from January 2027 usually about five would have": they were made by them."""
+    piece = "const out=`" + cut("dashboard", "${WAY?`${C.on>=N[1]", "`);").split(":`${LATER}", maxsplit=1)[0] + ":''}`;"
+    stub = "const N=['2026-12-30','2026-12-31'],WAY={change:{usual:5,half:[3,6]}},between=([a,b])=>`between ${num(a)} and ${num(b)}`;"
+    assert said(piece, [dict(C={"on": "2026-12-01"}), dict(C={"on": "2026-12-31"})], stub) == [
+        "Under the rules from January 2027 usually about five would have, between three and six in half of all checks, on past prices.",
+        "Usually it is about five, between three and six in half of all checks, on past prices."]
+
+
+def test_a_list_that_did_not_move_did_not_rise():
+    """"An ordinary few days. The list rose 0.0%." """
+    piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1);" + cut("dashboard", "const lf=v.listFour==null", "const list=") + cut("dashboard", "const list=lf==null", ";\n") + ";const out=list;"
+    assert said(piece, [dict(v=dict(listFour=x, four_=-1.0)) for x in (0.02, -0.02, 0.3, -0.3)]) == [
+        "The list stood still", "The list stood still", "The list rose 0.3%", "The list fell 0.3%"]
