@@ -374,3 +374,26 @@ def test_an_opening_without_a_share_says_why_this_one_stands_there():
     f = share([quarter(e, 2.0) for e in ENDS])
     ask = "const w=Wd();" + next(t.strip() for t in (Path(stock.__file__).parents[3] / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8").split("\n") if "No share was named" in t) + ";return w.intro"
     assert page(f, "const U=new URLSearchParams('');" + ask).startswith("No share was named, so here stands the one in first place today.") and "No share" not in page(f, "const U=new URLSearchParams('stock=AAA');" + ask + "??''")
+
+
+def test_years_with_a_one_off_are_told_together():
+    """Greaves Cotton: "The year to March 2016, the year to March 2018 and the year to March 2023 looks as if a one-off is in it"."""
+    years = [{"e": f"Mar {n}", "sales": 1000, "net": 100, "x": 90, "eps": 10.0, "ex": 9.0, "m": 9, "mx": 8, "lend": None, "asfiled": False} | ({"odd": True, "like": True, "asfiled": True} if n in (2016, 2018, 2023) else {}) for n in range(2014, 2027)]
+    how = page(share([quarter(e, 2.0) for e in ENDS], years), "what='share';by='y';pairs();return PIC['c-quarters'].how")
+    assert "The years to March 2016, 2018 and 2023 look as if a one-off is in them, so nothing is compared with them." in how
+    one = page(share([quarter(e, 2.0) for e in ENDS], years[3:8]), "what='share';by='y';pairs();return PIC['c-quarters'].how")
+    assert "The year to March 2018 looks as if a one-off is in it, so nothing is compared with it." in one
+
+
+def test_one_figure_for_the_profit_a_share_above_and_in_the_picture():
+    """Sigma Advanced: "\u20b92.05 without other income" over a bar of \u20b92.02; the filing says 2.02."""
+    q = [quarter(e, 1.3, 1.25) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.02, alt={"ex": 2.05, "x": 20.5})]
+    assert "1.25 to 2.02 without other income" in page(share(q), "return twoProfits().h6")
+    large = [quarter(e, 13.0, 12.5, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 15.4, 15.2, x=905.0, alt={"ex": 15.21, "x": 905.5})]
+    assert "without other income 15.20 after 12.50" in page(share(large), "return twoProfits().s6")
+
+
+def test_the_largest_move_after_a_result_has_its_figure():
+    rd = [[f"{e[:7]}", f"{e} 16:00", d, v] for e, d, v in zip(ENDS[:8], ["2024-11-05", "2025-02-05", "2025-05-05", "2025-08-05", "2025-11-05", "2026-02-05", "2026-05-05", "2026-08-05"], [1.0, -2.0, 9.4, 1.5, -1.0, 2.0, -3.0, 2.5], strict=True)]
+    got = page(share([quarter(e, 2.0) for e in ENDS], rd=rd, ordinary=[1.3, .5, 20]), "rdays(at('#c-rd'));return seen('c-rd',520)")
+    assert {"+9.4%", "+2.5%"} <= {t["t"] for t in got["texts"]}
