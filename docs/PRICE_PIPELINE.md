@@ -27,6 +27,7 @@ _Last updated: 24 Dec 2026 (S312)_
 - **A fetch already done is not made again** (S316). GitHub's own slots start hours after the clock's run; each of the two jobs first looks
   (`scripts/fetch_done.py`) and stops, green, with the session it found in its summary. It always runs when asked for, on weekend slots, for the
   last three sessions of a month, for a newcomer on a ranked list, and when the look cannot tell. A newcomer only in the price band waits a night.
+  The ranking is made on NSE's closes too: when a month's lock publishes them after the night's ranking, the next look runs the daily sync (S419).
 - **The results dates join the evening** (S362): the first catch-up after 22:30 IST starts `results_calendar.yml` once; GitHub's late slot follows.
 - **Gated universe** (`sync_screener.gated_universe`): the 750, then the Nifty 1000's other 250. A member that had history and lost it
   stops the night (exit 3). A new member Screener cannot serve goes to `data/screener_pending_history.json`: everything else is published,

@@ -9,8 +9,10 @@ The catch-up looks before it fetches (scripts/screener_catchup.py); GitHub's own
             short, a Screener sync has succeeded since that session settled, and every stock of a ranked list has recent
             closes in it. A newcomer that is only in the wide price band waits for the next night's walk: nothing ranks it
             (new names came on 4 of 6 clock nights in December, on a ranked list on 3 nights in six weeks).
-  daily     nothing is left when the store holds that session, a daily sync that started after the store was published has
-            succeeded, and no dated file it writes is behind (scripts/data_catchup.check).
+  daily     nothing is left when the store holds that session, a daily sync that started after the store and NSE's closes
+            were published has succeeded, and no dated file it writes is behind (scripts/data_catchup.check). NSE's closes
+            count because the ranking is made on them too: the month's lock publishes them anew after the night's ranking,
+            and the app then refuses that ranking and works it out for every first visitor (1 Jan 2027: 26 to 40 s, S419).
 
 It always runs: a run a person, the catch-up or the clock started, or started again; the Screener sync's Saturday and Sunday
 slots (they repair what a weeknight left behind, S316's note); when the newest session is one of the last MONTH_END of its
@@ -44,6 +46,7 @@ from src.loaders.nse_calendar import sessions_left  # noqa: E402
 WORKFLOW = {"screener": "screener_sync.yml", "daily": "daily_sync.yml"}
 LOOKS = ("schedule", "workflow_run")     # the runs nobody asked for; any other event is somebody's wish
 STORE = "screener_prices.parquet"        # the published store, by its name on the release
+RANKED_ON = (STORE, "nse_closes.parquet")   # what the stored ranking is made on: published anew, it is made again (S419)
 SLOT = time(13, 7)                       # screener_sync.yml's cron, UTC: which day's slot a late run belongs to
 MONTH_END = 3
 RANKED = ("ind_niftytotalmarket_list.csv", "ind_nifty1000_list.csv", "ind_nanocap_list.csv")
@@ -94,7 +97,7 @@ def daily_left(target: date | None, store_last: date | None, published: datetime
     if store_last is None or store_last < target:
         return True, f"the store ends {store_last or 'nowhere'}; this run works from NSE's closes"
     if published is None or success is None or success < published:
-        return True, "no daily sync has succeeded since the store was published"
+        return True, "no daily sync has succeeded since the store was published, or NSE's closes were (S419)"
     if behind:
         return True, f"behind: {', '.join(behind)}"
     return False, (f"session {target} is in the store, the daily sync of {success:%d %b %H:%M} UTC ranked it, and none of its "
@@ -134,11 +137,11 @@ def last_success(repo: str, workflow: str) -> datetime | None:
 
 
 def published_at(repo: str) -> datetime | None:
+    """When the newer of the two files the ranking is made on was published; None when the store is not there."""
     from src.core.market_time import parse_instant
-    for a in _read(f"repos/{repo}/releases/tags/data-latest").get("assets", []):
-        if a["name"] == STORE:
-            return parse_instant(a["updated_at"])
-    return None
+    when = {a["name"]: parse_instant(a["updated_at"])
+            for a in _read(f"repos/{repo}/releases/tags/data-latest").get("assets", []) if a["name"] in RANKED_ON}
+    return max((t for t in when.values() if t), default=None) if when.get(STORE) else None
 
 
 def look(job: str, repo: str, store: Path, root: Path = ROOT, now: datetime | None = None) -> tuple[bool, str]:

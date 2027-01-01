@@ -266,3 +266,27 @@ def test_a_calendar_that_is_behind_is_started_once_not_twice(tmp_path):
     found = [dc.check(d, tmp_path, date(2026, 12, 29), date(2026, 12, 29))]
     actions = dc.plan(found, {}, held=False, covered=set(), settled=SETTLED)
     assert [(a.writer, a.verb, a.files) for a in actions] == [("results_calendar.yml", "dispatch", (d.file,))]
+
+
+def test_closes_published_after_the_ranking_let_the_daily_sync_run(monkeypatch):
+    """S419: 1 January 2027. The store came at 12:54 UTC, the daily sync ranked it at 12:54 to 12:59, and December's lock published
+    NSE's closes at 13:13: the app refused the ranking, and the look would have left it so until Monday night."""
+    at = {"screener_prices.parquet": "2027-01-01T12:54:36Z", "nse_closes.parquet": "2027-01-01T13:13:26Z", "rankings.parquet": "2027-01-01T12:57:34Z"}
+    monkeypatch.setattr(fd, "_read", lambda path: {"assets": [{"name": n, "updated_at": t} for n, t in at.items()]})
+    day, ranked = date(2027, 1, 1), datetime(2027, 1, 1, 12, 54, 52, tzinfo=UTC)
+    run, why = fd.daily_left(day, day, fd.published_at("o/n"), ranked, [], 9)
+    assert run and "NSE's closes" in why
+    at["nse_closes.parquet"] = "2026-12-01T13:00:00Z"          # an ordinary night: only the store is new
+    assert fd.published_at("o/n") == datetime(2027, 1, 1, 12, 54, 36, tzinfo=UTC)
+    assert not fd.daily_left(day, day, fd.published_at("o/n"), ranked, [], 9)[0]
+    del at["screener_prices.parquet"]                           # no store: cannot tell, as before
+    assert fd.published_at("o/n") is None
+
+
+def test_the_catch_up_reads_both_files_too_and_only_the_lock_publishes_the_closes():
+    """The same two files in the catch-up's own question; and no nightly job publishes the closes, or each look would start the next."""
+    text = (ROOT / ".github/workflows/screener_catchup.yml").read_text()
+    ask = text[text.index("published=$("):text.index("daily=$(")]
+    assert all(f'.name=="{n}"' in ask for n in fd.RANKED_ON) and "max" in ask
+    writers = {p.name for p in (ROOT / ".github/workflows").glob("*.yml") if "publish_nse_closes.sh" in p.read_text()}
+    assert writers == {"monthly_track_record.yml", "nse_closes_restore.yml", "nse_prices_backfill.yml"}

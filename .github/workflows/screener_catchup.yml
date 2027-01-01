@@ -11,7 +11,7 @@ name: Price sync catch-up (if the nightly run was missed)
 #     run walks again (S310 P3: a refusal lasts days, and each slot walked Screener for ~52 minutes)
 #   store current, but Screener stopped that walk partway (the store's file says so) -> the Screener sync again, until
 #     two syncs have run since the session settled (S311)
-#   store current, daily sync not since -> dispatch the daily sync
+#   store current, daily sync not since it (or NSE's closes, S419) was published -> dispatch the daily sync
 #   both current, or a Screener run already queued or running -> nothing; the run ends green
 # A run dispatched from here chains nothing (GitHub starts no workflow_run for a run its own token started), so
 # every writer starts what chains on it as its last step (S300, scripts/start_successors.sh); if the daily sync
@@ -103,8 +103,11 @@ jobs:
           fi
           mkdir -p /tmp/published
           gh release download data-latest --repo "$REPO" --dir /tmp/published --pattern screener_prices.parquet || true
+          # S419: the newer of the two files the stored ranking is made on. The month's lock publishes NSE's closes after
+          # the night's ranking; the app then refuses it, and a daily sync makes it again.
           published=$(gh release view data-latest --repo "$REPO" --json assets \
-                        -q '.assets[] | select(.name=="screener_prices.parquet") | .updatedAt' || true)
+                        -q '[.assets[] | select(.name=="screener_prices.parquet" or .name=="nse_closes.parquet") | .updatedAt]
+                            | max // ""' || true)
           daily=$(gh run list --repo "$REPO" --workflow daily_sync.yml --status success -L 1 --json updatedAt \
                     -q '.[0].updatedAt // ""' || true)
           # S248: with NSE's list short of the year, a sync already green since the weekday settled is not re-run.
