@@ -35,3 +35,14 @@ def test_no_page_reads_the_part_of_an_address_unguarded():
 def test_a_choice_the_screener_does_not_have_is_told():
     page = (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
     assert "||void st.lost.push(x.trim())" in page and "This link asks for ${and(" in page and "if(LOST.length){LOST=[];notices()}" in page
+
+
+def test_an_industry_with_a_comma_in_its_name_stays_one_choice():
+    """Two industries, one of them "Gems, Jewellery And Watches": the page's own address was split inside that name and the filter was lost."""
+    known = ["gems, jewellery and watches", "private sector bank", "gems"]
+    asked = ["Private Sector Bank,Gems, Jewellery And Watches", "gems, jewellery and watches", "Gems,Private Sector Bank", "Foo, Private Sector Bank", "20", ",,"]
+    page = (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
+    got = said("const out=namesIn(ASKED,KNOWN)", [{"ASKED": a, "KNOWN": known} for a in asked], before=cut("screener", "function namesIn", "function read(q){"))
+    assert got == [["Private Sector Bank", "Gems, Jewellery And Watches"], ["gems, jewellery and watches"], ["Gems", "Private Sector Bank"], ["Foo", "Private Sector Bank"], ["20"], ["", ""]]
+    # the notice stands until the reader chooses: the address is kept while it does, and nothing is called missing before the list asked for has come
+    assert "LATER||LOST.length?location.href" in page and "LOST=LATER?[]:st.lost" in page
