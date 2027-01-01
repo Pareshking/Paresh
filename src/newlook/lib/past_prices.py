@@ -156,3 +156,9 @@ def daily(own: pd.DataFrame, wanted, since: str) -> tuple[pd.DataFrame, pd.Times
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
     return join(long, own), None if long is None or long.empty else min(long.index[-1], own.index[-1])
+
+
+def under_a_year(closes: pd.DataFrame, day: pd.Timestamp) -> int:
+    """How many of these shares have less than a year of prices on the NSE. `closes`: what `daily` gives, which begins with a share's first day there; the
+    ranking may hold older ones of the other exchange (TIMEX, on the NSE since 20 April 2026)."""
+    return int((closes.apply(pd.Series.first_valid_index) > day - pd.DateOffset(years=1)).sum())

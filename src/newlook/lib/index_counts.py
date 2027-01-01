@@ -47,9 +47,10 @@ def line(values) -> list:
 
 
 def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
-    """Percent from the close of `start` to the close of `end`; None without either."""
-    a, b = s.get(start), s.get(end)
-    return None if a is None or b is None or a != a or b != b or not a else float((b / a - 1) * 100)
+    """Percent from the close of `start` to the close of `end`; None without either. On a special session (Sunday 8 November 2026) not every index has a
+    close: then its last one of the week before stands for `start`."""
+    before, b = s[start - pd.Timedelta(days=7):start].dropna(), s.get(end)
+    return None if before.empty or b is None or b != b or not before.iloc[-1] else float((b / before.iloc[-1] - 1) * 100)
 
 
 # ── the list ──────────────────────────────────────────────────────────────────
@@ -348,17 +349,20 @@ def records(close: pd.DataFrame, names: dict, keys: list[str], base: pd.Timestam
     return out
 
 
-def blind(prices: pd.DataFrame, members: dict[int, tuple[pd.Timestamp, pd.Timestamp, list[str]]], index: pd.Series, shares: int = 20, lists: int = 2000) -> dict[str, dict]:
+LISTS = 400_000         # drawn by chance for each year: ten other draws of as many say the same whole number, but for a year next to a half (2,000 said 48 to 51 of 2026)
+
+
+def blind(prices: pd.DataFrame, members: dict[int, tuple[pd.Timestamp, pd.Timestamp, list[str]]], index: pd.Series, shares: int = 20, lists: int = LISTS) -> dict[str, dict]:
     """For each year: of 100 lists of `shares` members drawn by chance, equal money, held for the year, how many beat the index. The draw of a year
-    is always the same. A company that is gone keeps its last price."""
-    from src.newlook.lib.share_past import moved
+    is always the same: where the true share lies next to a half (75.5 in 2010), no number of draws says which whole number it is, and the page
+    keeps to one of the two. A company that is gone keeps its last price."""
+    from src.newlook.lib.share_past import by_chance, moved
     out = {}
     for y, (a, b, who) in members.items():
         r = moved(prices, who, a, b).to_numpy()
         i = change(index.dropna(), index.dropna()[:a].index[-1], index.dropna()[:b].index[-1]) if len(index.dropna()[:a]) else None
         if len(r) < 5 * shares or i is None:
             continue
-        rng = np.random.default_rng(y)
-        s = np.array([rng.choice(r, shares, replace=False).mean() for _ in range(lists)])
+        s = by_chance(r, shares, lists, np.random.default_rng(y))
         out[str(y)] = {"lists_ahead_of_100": int(round((s > i).mean() * 100)), "market": number(i), "middle_list": number(float(np.median(s)))}
     return out

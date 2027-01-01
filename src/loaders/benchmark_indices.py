@@ -86,7 +86,7 @@ def series(key: str, path: Path = FILE, frame: pd.DataFrame | None = None) -> pd
     frame = read(path) if frame is None else frame
     rows = frame[frame["index"] == key]
     if rows.empty:
-        return pd.Series(dtype=float, name=key)
+        return pd.Series(dtype=float, name=key, index=pd.DatetimeIndex([]))       # by date as well: the pages cut it by days
     out = pd.Series(pd.to_numeric(rows["close"], errors="coerce").values,
                     index=pd.DatetimeIndex(rows["date"]).normalize(), name=key).dropna().sort_index()
     return out[~out.index.duplicated(keep="last")]

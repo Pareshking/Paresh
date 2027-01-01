@@ -18,6 +18,7 @@ from src.core import disk_memo
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
+from src.newlook.lib import share_past as sp
 from src.newlook.lib import fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
@@ -31,7 +32,7 @@ FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_ind
          "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
-         "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv")
+         "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv", "reference/nse/index_weights.csv")
 
 
 def _version() -> str:
@@ -124,12 +125,17 @@ def restated(y: systems.System) -> dict | None:
 # ── everything ────────────────────────────────────────────────────────────────
 
 def _read(path: str) -> pd.DataFrame | None:
+    """One nightly file; None when it is not here or holds its heading and no row."""
     from src.loaders import app_pack
     try:
-        return pd.read_csv(app_pack.resolve(ROOT / "data" / path))
+        held = pd.read_csv(app_pack.resolve(ROOT / "data" / path))
     except (OSError, ValueError) as exc:
         logger.warning("New look: %s not read (%s).", path, type(exc).__name__)
         return None
+    if held.empty:
+        logger.warning("New look: %s holds no row.", path)
+        return None
+    return held
 
 
 def _wide(lists: dict[str, systems.System]) -> pd.DataFrame:
@@ -243,6 +249,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     # the market
     b_tm = breadth("total_market")
     b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
+    b_tm = sp.unrounded(b_tm, long, m_mask) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
     depth = mf.below_highs(long, m_mask, market) if reach else mf.below_highs(long, m_mask.tail(1), market)
     if not reach:       # without the long file today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)

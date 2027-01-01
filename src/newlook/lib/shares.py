@@ -157,7 +157,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         b |= _kept_of_sales(g, ends, s in finance)
         v = [at("core", d) for d in ends]
         b["q8"] = None if any(x is None for x in v) else sum(v[i] > 0 and v[i] > v[i - 4] for i in range(4, 12))
-        b |= _in_times(t)
+        b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
         four = [at("net_profit", d) for d in ends[-4:]]
         b["one_quarter"] = bool(None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
