@@ -27,7 +27,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 12 | S393: seconds and memory on the live site | 8 Jan | A | [ ] |
 | 13 | S399: the Saturday job with its mend; 5paisa shows a table | 20:10 | A | [ ] |
 | 14 | S227, the sector switch, the holes in NSE's closes, `momentum_health`, recovery audit (A3) | 4 Jan | L, A | [ ] |
-| 15 | One table of questions for the user, each with a recommendation: row 9; S390's money for shares 21 and 22; S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares | 7 Jan | A, B | [ ] |
+| 15 | One table of questions for the user, each with a recommendation: row 9; S390's money for shares 21 and 22 (counted 1 January, `claude/b-locked-shares`; advice: as Backtest does, from February; that a purchase at the upper limit waits too is the user's word of 31 December); S369 items 3 and 8; S351 rows 22 and 23; the charts that no longer answer a touch (S357); S410's practice book; NSE's closes for 57 more small shares | 7 Jan | A, B | [ ] |
 
 ## 3. Once the pages are on for everybody and clean: one pull request a group, Saturday night or Sunday
 
