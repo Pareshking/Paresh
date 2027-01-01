@@ -11,11 +11,15 @@ Both halves of the filings are in: 9,474 results of 1,456 companies, January 202
   until the December results; on the stock page one quarter of the year before may still be ours.
 - **313 of 8,152 quarters are not used,** because filing and file do not tell the same quarter: government banks, Nestlé (the group against the company alone),
   Timken, Manorama, Ambuja and others; quarters told again later (Grasim, AXISCADES). There our file stands, as before.
+- **The times and the four quarters under them are two counts.** Where a quarter's tax is odd the times take the usual tax, the quarter's bar its own. Added up, the
+  four bars are over 2% off the year's profit behind the times for 124 of 919 companies, over 5% for 86. By the old rule it was 140 and 101: better, not gone.
 - **Our file has the company alone where a group files,** with another profit, for seven companies; one is in the 750: Vedanta Power, July to September,
   +51 Cr on our page, −340 Cr for the group. Found on the way, not touched.
 - A new filing counts only from the day our file holds that quarter too (Saturdays).
 - Of the 116 companies with a quarter or more of other income the kind is said for 62. "A gain on paper" only where the cash flow names it.
-- Edelweiss, BlueStone, WeWork, Puravankara and Jaiprakash Power had times of profit and now read "not clear".
+- Twelve stock pages had times of profit and have none now, as "not clear" or a loss: Bannari Amman, BlueStone, Edelweiss, Hikal, Inox Green, Jaiprakash Power,
+  Navneet, Puravankara, Ramco Systems, Ravindra Energy, WeWork, Symphony (its loss). Eleven have them for the first time, Tata Power and NTPC among them.
+- Sigachi has four filings, and no quarter in our file: its page has years alone. The filings are not read where our file has no quarters.
 
 ## What is in
 | Part | Where |
@@ -82,6 +86,21 @@ The ten largest changes in times of profit:
 | NHPC | 28 | 21 | 1,167, the regulator's entry |
 | IRCON | 53 | 42 | 20 part-held; 368 of other income, not 413 |
 
+## All stock pages, and S404
+All 2,686 stock pages, old against new, made before S404 and the line on Rane Holdings joined (again after it: still to be read): none left out; times of profit
+in both 1,010, of which 118 moved by over 5%; the year without other income moved by over 3% for 281 of 1,531. Largest outside the 750: Rane Holdings 8 to 31, Delta
+Corp 94 to 41, Universal Cables and Vindhya Telelinks 39 to 19, Rustomjee 72 to 36.
+
+After account B's mends (S404) joined: what one share earned comes from the filing; where there is none, by S404's number of shares; what stands as filed is the filed
+figure everywhere.
+
+| Share | What its page says now |
+|---|---|
+| Adani Green, October to December 2025 | −₹1.05 a share from the business, −₹0.25 as filed (by our file alone −₹1.62; before S404 +₹12.86) |
+| Delta Corp, July to September 2026 | ₹0.60 from the business, −₹3.97 as filed: the filing has the one-off of 137 Cr on its own line, so the quarter is compared again (−24%) |
+| Eternal, July to September 2026 | ₹0.13, as filed and not compared: its tax was over 60 of 100. Its business made a loss over the year, so no times |
+| Sigachi | years alone. To March 2023: ₹1.25 a share on 38 Cr, where our file has 0.00; to March 2026 −₹2.14, as filed |
+
 ## The small companies in a middle figure
 A company too small for a per cent of its own still counts in the middle of many, by whole crores, and none is left out. Left out, they would move the middle
 for that alone, for they grow fastest:
@@ -98,3 +117,8 @@ for that alone, for they grow fastest:
 With the first half of the filings alone the list of the Smaller companies went from 62 to 38: three of its eight were left out (37.7 by either rule on the other five).
 Is the roundness harmless? 262 small companies with exact filings: middle 41.4%; the same lines rounded to whole crores 43.6%. Of 20 drawn companies with six
 small ones the middle is off by less than 2 points in nine draws of ten; of 20 small ones by 2 usually, under 6 in nine of ten.
+
+## Not checked
+- The two steps in `results_calendar.yml` have not run on GitHub.
+- After S404 joined: the whole test folder and all pages again were still running when this was written.
+- The stock pages were looked at for Hindustan Unilever, Welspun Corp, Rane Holdings, Choice, Adani Green and Delta Corp, at 390 and 1280 px; the rest by their figures alone.
