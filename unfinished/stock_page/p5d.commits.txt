@@ -1,3 +1,5 @@
+1d0721ce S408: the Watchlist says of which day its list of dividends and splits to come is
+a939d788 S408: a company's value is told with its own day when it is not today's
 03aec0f3 S408: without the nightly check the splits are those of NSE's own list, told as not checked
 8681fe55 S408: the trading days come from the prices, and before them from the Nifty 50, where the index's file is late or short
 c7955482 S408: the pages say of which day an old calendar is, and from when on a split may be missing
@@ -8,5 +10,3 @@ a16244f4 S405, S406, S407: three jobs on the saved NSE files, a number each
 cb9f7261 S405: nothing more is deleted until the new pages are live and clean for three days (user, 1 January)
 a69e3fd9 S405: the ownership download is deleted; the result filings hold such numbers too
 b35e9b19 S405: tax numbers out of the saved ownership files, a row of its own
-de601b8e S404: a year of quarters over different numbers of shares keeps the sign of its crores (GMR Airports, Sundrop, Pine Labs)
-6ba8d758 S404: without the exchange's list of shares the Screener counts none, and without the list of splits no page says there was none
