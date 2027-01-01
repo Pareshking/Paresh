@@ -62,3 +62,18 @@ def test_records_are_counted_from_the_day_of_the_markets_top():
     assert [t.split("</b>")[0].replace("\xa0", " ") for t in got] == ["<b>3 of 6 indices have set a record since the market’s top of 26 September 2024", "<b>None of 2 indices have set a record since the market’s top of 26 September 2024"]
     bands = said("const " + cut("indices", "band=r=>", ",MC=") + ";const out=D.map(d=>band({rec:d}));", [day | dict(D=rest)])
     assert bands == [[2, 2, 0, 3, 3]]           # the picture's four bands by the same day
+
+
+def test_how_many_of_those_that_left_had_fallen():
+    """71 of 99, not "because they had fallen": the word follows the count, and the count comes with the figures."""
+    days = [dict(HELD=dict(left=dict(since="2025-12-31", left=99, stayed=651, mid=[-17.4, -8.0], after=[5, 15], fell=f))) for f in ([71, 99], [99, 99], [28, 99], [0, 99], [48, 96], [97, 97])]
+    piece = cut("indices", "part('left',", "\npart('counted'")
+    said_ = said("const at={},$=k=>at[k]??={},part=(k,f)=>f();" + piece + ";const out=[at['#leftsum'].textContent,at['#leftsay'].textContent];", days, cut("indices", "const p0=", "\n") + ";const " + cut("indices", "full=s=>", ",months=") + ";")
+    assert [s for s, _ in said_] == ["99 companies. Most of them had fallen, 71 of 99.", "99 companies. All of them had fallen.", "99 companies. Fewer than half of them had fallen, 28 of 99.",
+                                     "99 companies. None of them had fallen.", "99 companies. Half of the 96 whose prices we hold had fallen, 48 of 96.", "99 companies. All of the 97 whose prices we hold had fallen."]
+    assert said_[0][1].replace("\xa0", " ") == "Since 31 December 2025, 99 companies left the 750. Most of them had fallen, 71 of 99: their middle share −17%, that of the 651 that stayed −8%."
+
+    a, b = T("2025-12-31"), T("2026-12-31")
+    px = pd.DataFrame([[100.0] * 5, [80.0, 90.0, 100.0, 130.0, 105.0]], index=[a, b], columns=["DOWN", "LESS", "SAME", "UP", "STAYS"])
+    list_of = lambda who: {"baseline": {"date": "2025-12-01", "symbols": list(who)}}  # noqa: E731
+    assert indices.who_left(px, {"STAYS"}, list_of([*px.columns, "NOPRICE"]), list_of(px.columns), a, b)["fell"] == [2, 4]

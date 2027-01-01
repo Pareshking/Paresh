@@ -129,7 +129,7 @@ def spoken_quarter(core: pd.DataFrame, sales: pd.DataFrame, who, quarter: pd.Tim
 
 
 def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict, start: pd.Timestamp, day: pd.Timestamp) -> dict | None:
-    """Who left the list in twelve months and what their middle share did; and what those that leave the Nifty 500 do in the year after."""
+    """Who left the list in twelve months, how many of them had fallen (of those with a price) and what their middle share did; and what those that leave the Nifty 500 do in the year after."""
     from src.engine.membership import members_on
     was, today = members_on(history, start, canonical=True), now
     if not was or not today:
@@ -144,7 +144,7 @@ def who_left(prices: pd.DataFrame, now: dict, history: dict, broad_history: dict
             left, kept_ = sp.moved(prices, old - new, b, z), sp.moved(prices, old & new, b, z)
             if len(left) >= 10:
                 after.append(bool(left.median() > kept_.median()))
-    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "mid": [to_show(gone.median(), 1), to_show(stayed.median(), 1)],
+    return {"since": iso(start), "left": len(was - today), "stayed": len(was & today), "came": len(today - was), "fell": [int((gone < 0).sum()), len(gone)], "mid": [to_show(gone.median(), 1), to_show(stayed.median(), 1)],
             "after": [sum(after), len(after)]} if len(gone) and len(stayed) else None
 
 
