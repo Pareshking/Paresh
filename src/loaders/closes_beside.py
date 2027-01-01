@@ -73,7 +73,7 @@ def carried(until: pd.Timestamp, closes: pd.DataFrame, path: Path | None = None)
     parts = [held[1].iloc[:0].assign(why=None)]
     for to, h in held[1].loc[closes.columns.intersection(held[1].index)].groupby("to"):
         h, p = h.copy(), closes.loc[to - SOON:until, h.index]
-        k = p[:to].ffill().tail(1).T.iloc[:, 0].reindex(h.index) / h["last"] if len(p[:to]) else pd.Series(float("nan"), h.index)
+        k = p[:to].groupby(lambda _: 0).last().T.squeeze(axis=1).reindex(h.index) / h["last"] if len(p[:to]) else pd.Series(float("nan"), h.index)
         # A split since it was counted: today's number of shares. Without a close on the very day the two may be closes of two days, a fall or a rise
         # between them: then only the ratio of a split is taken for one.
         there = p.loc[to].notna() if to in p.index else pd.Series(False, h.index)
