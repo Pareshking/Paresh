@@ -6,6 +6,8 @@ name: New pages in three browsers
 # files. To be taken out when the old pages are.
 on:
   workflow_dispatch:
+  push:
+    branches: ['claude/a-release-look']
   pull_request:
     paths:
       - 'src/newlook/**'
