@@ -77,3 +77,21 @@ def test_the_years_of_the_accounts_are_counted_so_too():
                          "eps": [3.57] * 5 + [3.42], "operating_profit": 300.0, "symbol": "AAA"}).set_index("symbol")
     y = company.years(rows, False, 1.0, profits.without_other_income, partial(price_to_profit.spread_over, "AAA", inputs(results([USUAL]), 28.0)))
     assert y[-1]["x"] > 30 and y[-1]["ex"] == pytest.approx(3.42 + (y[-1]["x"] + 1) / 28.0, abs=.02) and y[0]["ex"] == 3.57
+
+
+# ── a split told twice ────────────────────────────────────────────────────────
+
+def files(root, actions: list[tuple], announced: list[dict] = ()) -> None:
+    import json
+    (root / "data" / "nse_prices").mkdir(parents=True)
+    pd.DataFrame(actions, columns=["symbol", "series", "kind", "ex_date", "price_factor"]).to_parquet(root / "data" / "nse_prices" / "actions.parquet")
+    (root / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"rows": list(announced)}}), encoding="utf-8")
+
+
+def test_a_split_that_two_lists_date_a_day_apart_is_one(tmp_path):
+    """Ajmera Realty: ten rupees to two, on 14 January 2026 in one list and on 15 January in the other; the page had 98.40 crore shares for 19.68."""
+    files(tmp_path, [("AAA", "EQ", "split", "2026-01-14", .2), ("AAA", "BE", "split", "2026-01-14", .2), ("AAA", "BE", "split", "2026-01-15", .2),
+                     ("TWO", "EQ", "split", "2026-02-02", .5), ("TWO", "EQ", "bonus", "2026-02-03", .5), ("FAR", "EQ", "bonus", "2025-03-03", .5), ("FAR", "EQ", "bonus", "2026-03-03", .5)])
+    steps = price_to_profit.split_steps(DAY, tmp_path)
+    assert steps["AAA"] == [(T("2026-01-14"), 5.0)]
+    assert len(steps["TWO"]) == 2 and len(steps["FAR"]) == 2        # a split and free shares, and free shares of two years, are two

@@ -353,7 +353,10 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet")
     acts["ex_date"] = pd.to_datetime(acts["ex_date"])
     acts = acts[acts["kind"].isin(["split", "bonus", "consolidation"]) & acts["price_factor"].notna()]
-    for (s, d), g in acts.drop_duplicates(["symbol", "ex_date", "kind"]).groupby(["symbol", "ex_date"]):
+    acts = acts.sort_values(["symbol", "kind", "ex_date"], kind="stable").drop_duplicates(["symbol", "ex_date", "kind"])
+    by = acts.groupby(["symbol", "kind"])       # one split that two of the exchange's lists date a few days apart is one (AJMERA, 14 and 15 January 2026)
+    again = by["ex_date"].diff().dt.days.lt(6) & by["price_factor"].diff().abs().lt(1e-6)
+    for (s, d), g in acts[~again].groupby(["symbol", "ex_date"]):
         out.setdefault(s, {})[d] = float(1 / g["price_factor"].prod())
     from src.loaders import app_pack
     log = json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8"))
