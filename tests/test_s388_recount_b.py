@@ -2,6 +2,7 @@
 for it."""
 from __future__ import annotations
 
+import inspect
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,8 @@ import pytest
 from src.loaders import index_weights
 from src.newlook.figures import dashboard, market, portfolio
 from src.newlook.lib import book_figures as bf
+from src.newlook.lib import market_figures as mf
+from src.newlook.lib import share_past as sp
 from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
@@ -79,3 +82,28 @@ def test_the_parts_of_the_market_are_the_index_companys_own_where_its_sheet_has_
     said_ = "Of ₹100 in the 750, as the index weighs them, ₹54 is the Nifty 50, ₹4 the 250 micro companies "
     assert [v.replace("\u00a0", " ") for v in out] == [said_ + "(31 December).", said_ + "(weights of 31 December, carried on with the indices to 26 January).", said_ + "(26 January)."]
     assert all("reference/nse/index_weights.csv" in page.FILES for page in (market, dashboard, portfolio))
+
+
+# ── of 100 shares, how many are above their average ───────────────────────────
+
+def test_a_share_cut_to_two_decimals_is_not_rounded_a_second_time():
+    """30 November 2026: 345 of 742 members stood above their 200-day average, 46.496 in 100. The nightly file has 46.50, and the page said 47."""
+    d = pd.bdate_range("2026-03-02", periods=200)
+    px = pd.DataFrame(100.0, index=d, columns=[f"S{i}" for i in range(760)])
+    px.iloc[:60, 742:750] = np.nan                                          # eight members too young for the average; ten shares are no members
+    members = pd.DataFrame(True, index=d[100:], columns=px.columns[:750])
+    file = pd.DataFrame({"above_200": 46.50, "above_50": round(375 / 750 * 100, 2), "other": 1.0}, index=d[150:])
+    got = sp.unrounded(file, px, members)
+    assert got["above_200"][-30:].tolist() == pytest.approx([345 / 742 * 100] * 30) and (got["above_50"] == 50).all() and (got["other"] == 1).all()
+
+    line = cut("market", "put('changedLine'", "\n")
+    page = lambda f: said("let out;const w0=v=>nf(Math.abs(v)),put=(k,v)=>{out=v};" + line, [dict(a200=mf.usual(f["above_200"]), cLate=False, day0="", B={}, then={  # noqa: E731
+        "month": market.at(f["above_200"], d[-1]), "year": market.at(f["above_200"], d[-1])})], "const nf=v=>String(Math.round(v));")[0]
+    assert page(file) == "Of 100 shares 47 are above their 200-day average; a month ago it was 47, a year ago 47."
+    assert page(got) == "Of 100 shares 46 are above their 200-day average; a month ago it was 46, a year ago 46."
+
+    # the file counted other shares than the closes here, or no close is here at all: its own figure stays
+    other = file.assign(above_200=46.57)
+    assert sp.unrounded(other, px, members)["above_200"].tolist() == other["above_200"].tolist()
+    assert sp.unrounded(file, px.iloc[:0], members.iloc[:0]).equals(file) and sp.unrounded(file.iloc[:0], px, members).empty
+    assert "sp.unrounded(b_tm, px, masks[MARKET]), sp.unrounded(b_500, px, masks[BROAD])" in inspect.getsource(market.make)
