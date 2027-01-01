@@ -1,0 +1,258 @@
+symbol,list,old_high,old_day,new_high,new_day,exchange,change_pct,below_old_pct,below_new_pct,reason,actions_since_old_day,not_certain
+WAAREERTL,750,2748.45,2024-04-26,2990.4,2024-05-07,BSE,8.8,-80.17,-81.77,before NSE: BSE close,,
+MMTC,750,120.91,2024-07-25,1348.43,2008-01-07,BSE,1015.23,-59.09,-96.33,before NSE: BSE close,,our closes begin in Jan 2008
+EDELWEISS,750,200.98,2018-05-29,187.45,2018-05-29,NSE,-6.73,-45.47,-41.53,demerger,demerger 2023-06-02 x0.5526,
+ABFRL,750,126.89,2022-11-01,119.65,2022-11-01,NSE,-5.71,-74.06,-72.49,demerger,demerger 2025-05-22 x0.3341,our own measure of an action since
+ITC,750,490.03,2024-09-26,480.47,2024-09-26,NSE,-1.95,-39.53,-38.33,demerger,demerger 2025-01-06 x0.9191,our own measure of an action since
+AARTIIND,750,1050.08,2021-10-18,1060.99,2021-10-18,NSE,1.04,-58.38,-58.81,demerger,demerger 2022-10-19 x0.9174,our own measure of an action since
+QUESS,750,600.98,2018-06-12,626.42,2018-06-12,NSE,4.23,-50.28,-52.3,demerger,demerger 2025-04-15 x0.4930,our own measure of an action since
+GMRAIRPORT,750,114.98,2026-07-07,119.47,2007-12-05,NSE,3.91,-20.16,-23.16,high before 2010 missing,,our own measure of an action since
+IFCI,750,102.51,2026-09-07,113.75,2007-12-14,NSE,10.96,-54.06,-58.6,high before 2010 missing,,
+DLF,750,948.25,2024-04-01,1207.5,2008-01-14,NSE,27.34,-16.88,-34.73,high before 2010 missing,,
+SAIL,750,206.06,2026-05-27,287.75,2007-12-12,NSE,39.64,-29.2,-49.3,high before 2010 missing,,
+RTNPOWER,750,20.1,2024-06-03,39.5,2009-10-30,NSE,96.52,-69.4,-84.43,high before 2010 missing,,
+HCC,750,46.94,2024-07-31,96.11,2008-01-02,NSE,104.76,-70.75,-85.71,high before 2010 missing,rights issue 2025-12-05 x0.8418,our own measure of an action since
+RELIGARE,750,309.45,2024-12-20,674.89,2008-01-03,NSE,118.09,-25.15,-65.68,high before 2010 missing,,our own measure of an action since
+EMBDL,750,266.15,2017-08-07,688.5,2008-01-07,NSE,158.69,-82.57,-93.26,high before 2010 missing,,our own measure of an action since
+IOB,750,79.65,2024-02-07,217.1,2008-01-07,NSE,172.57,-65.89,-87.49,high before 2010 missing,,
+RPOWER,750,71.27,2025-06-11,281.69,2008-02-25,NSE,295.24,-79.68,-94.86,high before 2010 missing,,
+NETWORK18,750,130.95,2024-01-11,598.53,2007-05-22,NSE,357.07,-83.12,-96.31,high before 2010 missing,,our own measure of an action since
+SUZLON,750,84.7,2024-09-16,417.43,2008-01-08,NSE,392.83,-63.64,-92.62,high before 2010 missing,,our own measure of an action since
+JPPOWER,750,27.23,2025-07-14,141.35,2008-01-07,NSE,419.1,-61.62,-92.61,high before 2010 missing,,
+CANBK,750,158.93,2026-02-25,162.29,2010-11-09,NSE,2.11,-24.2,-25.77,high of 2010 to 2016 missing,,our own measure of an action since
+SPARC,750,519.35,2018-01-15,539.98,2015-03-09,NSE,3.97,-70.11,-71.25,high of 2010 to 2016 missing,,our own measure of an action since
+GPPL,750,237.93,2024-08-13,255.6,2015-04-01,NSE,7.43,-32.5,-37.17,high of 2010 to 2016 missing,,
+PNB,750,213.6,2017-10-26,277.08,2010-11-09,NSE,29.72,-32.79,-48.19,high of 2010 to 2016 missing,,
+JUSTDIAL,750,1354.75,2024-08-21,1850.8,2014-08-05,NSE,36.62,-51.13,-64.23,high of 2010 to 2016 missing,,
+NMDC,750,96.04,2026-06-03,132.2,2010-01-19,NSE,37.65,-33.58,-51.75,high of 2010 to 2016 missing,,our own measure of an action since
+DBREALTY,750,245.49,2024-03-07,397.3,2010-03-09,NSE,61.84,-69.96,-81.44,high of 2010 to 2016 missing,demerger 2025-07-18 x0.8478,our own measure of an action since
+IDEA,750,72.25,2017-02-23,122.46,2015-04-16,NSE,69.5,-85.9,-91.68,high of 2010 to 2016 missing,rights issue 2019-03-29 x0.6040; correction on file 2019-03-29 x0.6024,our own measure of an action since
+CENTRALBK,750,120.9,2017-05-17,206.91,2010-11-08,NSE,71.14,-73.79,-84.68,high of 2010 to 2016 missing,,
+IDBI,750,116.01,2026-02-27,198.55,2010-11-10,NSE,71.15,-38.88,-64.29,high of 2010 to 2016 missing,,
+RENUKA,750,65.35,2022-10-10,122.43,2010-01-06,NSE,87.34,-73.88,-86.06,high of 2010 to 2016 missing,,
+UNIONBANK,750,218.85,2026-11-20,417.9,2010-10-26,NSE,90.95,-9.92,-52.82,high of 2010 to 2016 missing,,
+UCOBANK,750,68.4,2024-02-07,150.95,2010-11-22,NSE,120.69,-68.19,-85.58,high of 2010 to 2016 missing,,
+BANKINDIA,750,207.85,2017-11-17,575.75,2010-10-07,NSE,177.0,-22.93,-72.18,high of 2010 to 2016 missing,,
+PTC,750,244.0,2024-02-02,216.08,2024-02-02,NSE,-11.44,-46.55,-39.65,large dividend,large dividend 2026-08-10 x0.8856,our own measure of an action since
+HDBFS,750,849.45,2025-07-08,864.0,2025-07-03,NSE,1.71,-43.95,-44.89,one close a week held before,,
+RBA,750,189.45,2020-12-23,194.4,2020-12-16,NSE,2.61,-53.72,-54.9,one close a week held before,,
+TATATECH,750,1250.35,2023-12-13,1313.0,2023-11-30,NSE,5.01,-47.38,-49.89,one close a week held before,,
+RAYMONDLSL,750,2725.55,2024-09-06,2869.0,2024-09-05,NSE,5.26,-80.26,-81.25,one close a week held before,,
+BAJAJHFL,750,163.73,2024-09-20,181.5,2024-09-17,NSE,10.85,-52.75,-57.38,one close a week held before,,
+INDIGOPNTS,750,2704.85,2021-02-09,3117.15,2021-02-02,NSE,15.24,-60.44,-65.67,one close a week held before,,
+ARVINDFASN,750,778.63,2019-04-02,932.48,2019-03-25,NSE,19.76,-57.93,-64.87,rights issue,rights issue 2020-03-17 x0.9023; rights issue 2021-02-23 x0.9764,our own measure of an action since
+GENUSPOWER,750,457.26,2024-08-29,465.8,2024-08-29,NSE,1.87,-51.57,-52.46,"same day, old list at another level",,
+MOSCHIP,Nifty 1000 only,302.4,2024-07-05,309.25,2024-06-24,BSE,2.27,-51.14,-52.23,before NSE: BSE close,,our closes begin in Jan 2008
+GRMOVER,Nifty 1000 only,288.37,2022-01-21,301.05,2022-01-20,BSE,4.4,-73.22,-74.35,before NSE: BSE close,,our closes begin in Jan 2008
+ALOKINDS,Nifty 1000 only,53.0,2020-07-03,100.01,2008-01-01,BSE,88.7,-86.6,-92.9,before NSE: BSE close,,our own measure of an action since
+IBULLSLTD,Nifty 1000 only,654.63,2018-09-14,631.54,2018-09-10,NSE,-3.53,-96.14,-96.0,demerger,demerger 2022-09-01 x0.8405,our own measure of an action since
+BAJAJELEC,Nifty 1000 only,1372.79,2021-09-17,1426.19,2021-09-23,NSE,3.89,-81.94,-82.62,demerger,demerger 2023-09-14 x0.9311,our own measure of an action since
+VERANDA,Nifty 1000 only,45.83,2022-09-16,51.59,2022-09-13,NSE,12.58,-68.21,-71.76,demerger,demerger 2026-10-06 x0.1397,our own measure of an action since
+GVPIL,Nifty 1000 only,1055.2,2026-06-17,1085.95,2007-12-05,NSE,2.91,-51.28,-52.66,high before 2010 missing,,
+HINDOILEXP,Nifty 1000 only,285.8,2024-08-02,381.35,2009-09-09,NSE,33.43,-28.76,-46.61,high before 2010 missing,,
+PRAKASH,Nifty 1000 only,221.09,2024-08-30,303.45,2008-01-02,NSE,37.25,-58.98,-70.11,high before 2010 missing,,our own measure of an action since
+MOREPENLAB,Nifty 1000 only,146.97,2026-10-07,213.36,2000-02-11,NSE,45.17,-52.53,-67.3,high before 2010 missing,,
+MSPL,Nifty 1000 only,57.02,2024-09-27,86.0,2008-01-03,NSE,50.82,-52.16,-68.28,high before 2010 missing,,
+NITCO,Nifty 1000 only,160.95,2025-07-04,324.05,2007-11-14,NSE,101.34,-52.08,-76.2,high before 2010 missing,,
+BFUTILITIE,Nifty 1000 only,1112.2,2024-10-11,2529.59,2007-07-25,NSE,127.44,-64.23,-84.27,high before 2010 missing,,our own measure of an action since
+63MOONS,Nifty 1000 only,1100.5,2025-07-11,3013.1,2007-06-29,NSE,173.79,-25.46,-72.77,high before 2010 missing,,our closes begin in Jun 2004
+RAMCOSYS,Nifty 1000 only,886.15,2026-07-13,2903.35,2000-04-12,NSE,227.64,-40.05,-81.7,high before 2010 missing,,our own measure of an action since
+JAICORPLTD,Nifty 1000 only,404.7,2024-01-12,1387.85,2008-01-09,NSE,242.93,-81.12,-94.5,high before 2010 missing,,
+HUBTOWN,Nifty 1000 only,363.65,2025-08-29,2210.85,2009-03-19,NSE,507.96,-66.64,-94.51,high before 2010 missing,,
+PATELENG,Nifty 1000 only,69.12,2024-02-09,683.31,2008-01-04,NSE,888.58,-65.45,-96.51,high before 2010 missing,rights issue 2025-12-04 x0.9660,our closes begin in Feb 2004
+BAJAJHIND,Nifty 1000 only,43.33,2024-07-26,466.43,2006-04-24,NSE,976.45,-63.79,-96.64,high before 2010 missing,,
+SHK,Nifty 1000 only,327.3,2024-10-11,343.75,2016-09-01,NSE,5.03,-63.03,-64.8,high of 2010 to 2016 missing,,
+KIRIINDUS,Nifty 1000 only,726.55,2025-12-31,841.65,2010-02-03,NSE,15.84,-35.56,-44.37,high of 2010 to 2016 missing,,
+SATIN,Nifty 1000 only,555.57,2016-10-21,646.48,2016-07-27,NSE,16.36,-57.01,-63.06,high of 2010 to 2016 missing,rights issue 2020-08-04 x0.9367,our own measure of an action since
+JISLJALEQS,Nifty 1000 only,145.6,2018-01-25,259.64,2010-08-02,NSE,78.32,-84.9,-91.53,high of 2010 to 2016 missing,,our closes begin in Nov 2001
+JTEKTINDIA,Nifty 1000 only,214.67,2024-07-05,216.94,2024-07-01,NSE,1.06,-48.81,-49.34,one close a week held before,rights issue 2025-07-25 x0.9783,our own measure of an action since
+REPCOHOME,Nifty 1000 only,892.65,2017-06-16,902.15,2017-06-13,NSE,1.06,-64.34,-64.71,one close a week held before,,
+BBL,Nifty 1000 only,5439.85,2024-07-05,5502.4,2024-07-11,NSE,1.15,-47.8,-48.39,one close a week held before,,
+TATVA,Nifty 1000 only,2843.3,2021-11-04,2877.95,2021-11-02,NSE,1.22,-43.14,-43.82,one close a week held before,,
+POLYPLEX,Nifty 1000 only,2765.25,2022-04-13,2805.1,2022-04-11,NSE,1.44,-67.86,-68.32,one close a week held before,,
+NILKAMAL,Nifty 1000 only,2922.4,2021-08-06,2966.25,2021-08-04,NSE,1.5,-40.33,-41.22,one close a week held before,,
+DCXINDIA,Nifty 1000 only,437.1,2024-07-05,444.1,2024-07-04,NSE,1.6,-68.03,-68.53,one close a week held before,,
+ETHOSLTD,Nifty 1000 only,3267.81,2024-09-13,3325.0,2024-09-30,NSE,1.75,-19.71,-21.09,one close a week held before,rights issue 2025-06-12 x0.9659,our own measure of an action since
+DCAL,Nifty 1000 only,383.0,2018-01-25,390.05,2018-01-23,NSE,1.84,-74.45,-74.91,one close a week held before,,
+SOLARA,Nifty 1000 only,1637.51,2021-08-06,1668.79,2021-05-19,NSE,1.91,-54.98,-55.82,one close a week held before,rights issue 2024-05-15 x0.9215,our own measure of an action since
+BEPL,Nifty 1000 only,169.25,2024-08-23,172.5,2024-09-04,NSE,1.92,-40.04,-41.17,one close a week held before,,
+FUSION,Nifty 1000 only,637.12,2023-07-28,649.63,2023-08-01,NSE,1.96,-78.68,-79.09,one close a week held before,rights issue 2025-04-04 x0.9683,our own measure of an action since
+RTNINDIA,Nifty 1000 only,88.6,2024-02-02,90.35,2024-02-08,NSE,1.98,-74.99,-75.47,one close a week held before,,
+HIKAL,Nifty 1000 only,696.4,2021-08-13,710.35,2021-09-15,NSE,2.0,-67.57,-68.21,one close a week held before,,our closes begin in Feb 2000
+JINDWORLD,Nifty 1000 only,90.23,2023-01-06,92.1,2023-01-04,NSE,2.07,-66.2,-66.88,one close a week held before,,our closes begin in Nov 2010
+HPL,Nifty 1000 only,658.65,2024-08-23,672.55,2024-08-22,NSE,2.11,-59.47,-60.3,one close a week held before,,
+ORIENTELEC,Nifty 1000 only,384.0,2021-11-04,392.35,2021-11-08,NSE,2.17,-53.72,-54.71,one close a week held before,,
+DREDGECORP,Nifty 1000 only,1406.3,2024-07-05,1438.4,2024-07-16,NSE,2.28,-51.32,-52.41,one close a week held before,,our closes begin in Jan 2003
+SYMPHONY,Nifty 1000 only,2098.8,2018-01-12,2147.55,2018-01-11,NSE,2.32,-76.66,-77.19,one close a week held before,,our closes begin in Jun 2011
+NPST,Nifty 1000 only,3431.9,2024-09-06,3512.6,2024-08-27,NSE,2.35,-49.46,-50.62,one close a week held before,,
+ASHIANA,Nifty 1000 only,441.35,2024-06-14,452.05,2024-06-20,NSE,2.42,-22.88,-24.71,one close a week held before,,our closes begin in Jun 2011
+SIS,Nifty 1000 only,672.53,2018-05-18,689.45,2018-05-17,NSE,2.52,-49.24,-50.49,one close a week held before,,
+FDC,Nifty 1000 only,597.25,2024-09-13,612.65,2024-09-12,NSE,2.58,-41.5,-42.97,one close a week held before,,
+JINDALPOLY,Nifty 1000 only,1283.8,2022-02-11,1317.55,2022-02-10,NSE,2.63,-51.63,-52.87,one close a week held before,,
+SAKSOFT,Nifty 1000 only,305.48,2023-10-20,313.56,2023-10-19,NSE,2.65,-56.26,-57.38,one close a week held before,,
+BLSE,Nifty 1000 only,194.42,2026-12-21,199.73,2024-02-20,NSE,2.73,-5.88,-8.38,one close a week held before,,
+UTKARSHBNK,Nifty 1000 only,53.28,2024-01-12,54.76,2024-02-08,NSE,2.77,-82.6,-83.07,one close a week held before,rights issue 2025-10-14 x0.8489; correction on file 2025-10-14 x0.8490,our own measure of an action since
+ROSSARI,Nifty 1000 only,1527.45,2021-10-14,1571.5,2021-10-11,NSE,2.88,-71.87,-72.66,one close a week held before,,
+LUXIND,Nifty 1000 only,4413.55,2021-11-18,4546.1,2021-11-17,NSE,3.0,-73.04,-73.82,one close a week held before,,
+GULFOILLUB,Nifty 1000 only,1435.15,2024-09-20,1478.25,2024-09-02,NSE,3.0,-27.59,-29.7,one close a week held before,,
+VENKEYS,Nifty 1000 only,4438.3,2018-04-20,4574.9,2018-04-10,NSE,3.08,-70.14,-71.03,one close a week held before,,
+SERVOTECH,Nifty 1000 only,194.88,2024-10-11,201.58,2024-09-25,NSE,3.44,-72.67,-73.57,one close a week held before,,
+LANDMARK,Nifty 1000 only,834.3,2023-12-29,863.5,2023-12-18,NSE,3.5,-47.69,-49.46,one close a week held before,,
+CONFIPET,Nifty 1000 only,110.5,2024-02-23,114.6,2024-02-19,NSE,3.71,-52.2,-53.91,one close a week held before,,our closes begin in Jun 2019
+NOCIL,Nifty 1000 only,318.2,2024-08-02,330.55,2024-07-31,NSE,3.88,-61.28,-62.73,one close a week held before,,
+DELTACORP,Nifty 1000 only,373.1,2018-01-25,387.7,2018-01-23,NSE,3.91,-80.51,-81.25,one close a week held before,,
+HEMIPROP,Nifty 1000 only,242.0,2024-02-02,251.65,2024-02-05,NSE,3.99,-57.95,-59.56,one close a week held before,,
+MUTHOOTMF,Nifty 1000 only,255.81,2026-07-28,266.15,2023-12-26,NSE,4.04,-46.32,-48.41,one close a week held before,,
+MAHLOG,Nifty 1000 only,699.14,2021-08-27,729.71,2021-08-02,NSE,4.37,-52.68,-54.66,one close a week held before,rights issue 2025-07-23 x0.9126,our own measure of an action since
+BOMDYEING,Nifty 1000 only,300.55,2018-05-04,313.85,2018-05-08,NSE,4.43,-70.44,-71.7,one close a week held before,,
+RAYMONDREL,Nifty 1000 only,926.2,2025-07-04,969.2,2025-07-01,NSE,4.64,-43.09,-45.61,one close a week held before,,
+EASEMYTRIP,Nifty 1000 only,32.48,2022-11-25,34.2,2022-11-22,NSE,5.3,-83.56,-84.39,one close a week held before,,
+PRSMJOHNSN,Nifty 1000 only,219.54,2024-09-20,232.61,2024-09-11,NSE,5.95,-57.5,-59.89,one close a week held before,,
+SANGHVIMOV,Nifty 1000 only,676.05,2024-03-28,720.67,2024-05-15,NSE,6.6,-49.31,-52.45,one close a week held before,,
+EXICOM,Nifty 1000 only,467.95,2024-07-05,499.36,2024-07-02,NSE,6.71,-71.23,-73.04,one close a week held before,rights issue 2025-07-07 x0.9624,our own measure of an action since
+MUFIN,Nifty 1000 only,252.1,2024-02-09,269.3,2024-02-07,NSE,6.82,-52.63,-55.66,one close a week held before,,
+INDOCO,Nifty 1000 only,481.4,2021-09-17,519.65,2021-08-12,NSE,7.95,-46.08,-50.05,one close a week held before,,
+GMMPFAUDLR,Nifty 1000 only,2001.63,2020-08-21,2161.5,2020-08-11,NSE,7.99,-28.0,-33.32,one close a week held before,,our closes begin in Mar 2018
+RAMKY,Nifty 1000 only,907.75,2024-01-25,992.1,2024-02-01,NSE,9.29,-66.97,-69.78,one close a week held before,,
+MMWL,smaller,26.29,2023-09-08,28.36,2023-09-06,BSE,7.87,-49.71,-53.39,NSE gap: BSE close,,our closes begin in Jan 2008
+PAUSHAKLTD,smaller,1494.41,2022-04-13,1512.19,2022-04-11,BSE,1.19,-61.68,-62.13,before NSE: BSE close,,our own measure of an action since
+DISAQ,smaller,19930.2,2024-08-02,20180.9,2024-08-01,BSE,1.26,-44.95,-45.64,before NSE: BSE close,,our closes begin in Jan 2008
+MASTERTR,smaller,193.79,2024-08-23,196.9,2024-08-21,BSE,1.6,-58.04,-58.7,before NSE: BSE close,,our own measure of an action since
+DDEVPLSTIK,smaller,435.95,2024-07-26,444.7,2024-07-29,BSE,2.01,-50.59,-51.56,before NSE: BSE close,,
+BENGALASM,smaller,10172.6,2024-02-02,10377.45,2024-08-26,BSE,2.01,-50.78,-51.75,before NSE: BSE close,,
+NIBE,smaller,2138.5,2024-07-05,2190.4,2024-07-08,BSE,2.43,-50.21,-51.39,before NSE: BSE close,,
+TGVSL,smaller,172.25,2022-10-07,177.15,2022-09-21,BSE,2.84,-37.28,-39.01,before NSE: BSE close,,our closes begin in Jan 2008
+SINDHUTRAD,smaller,51.72,2022-02-18,54.3,2022-02-21,BSE,4.99,-66.34,-67.94,before NSE: BSE close,,our own measure of an action since
+TINNARUBR,smaller,1971.7,2024-06-28,2075.45,2024-06-27,BSE,5.26,-49.72,-52.24,before NSE: BSE close,,
+UGROCAP,smaller,323.32,2018-08-24,340.33,2018-08-23,BSE,5.26,-77.52,-78.65,before NSE: BSE close,rights issue 2025-06-05 x0.9798,our own measure of an action since
+BONDADA,smaller,696.35,2024-08-30,736.89,2024-08-27,BSE,5.82,-63.65,-65.65,before NSE: BSE close,,our own measure of an action since
+NGLFINE,smaller,3488.8,2021-08-06,3780.95,2021-08-04,BSE,8.37,-9.45,-16.45,before NSE: BSE close,,our closes begin in Jan 2008
+RIR,smaller,419.33,2024-09-27,464.64,2024-09-25,BSE,10.81,-69.83,-72.77,before NSE: BSE close,,our own measure of an action since
+GNRL,smaller,12.39,2026-11-11,17.52,2014-10-23,BSE,41.4,-13.08,-38.53,before NSE: BSE close,,our own measure of an action since
+ANDREWYU,smaller,63.51,2024-02-02,91.55,2010-01-19,BSE,44.15,-66.9,-77.04,before NSE: BSE close,,our closes begin in Jan 2008
+ITDC,smaller,869.4,2024-07-05,2174.1,2013-01-25,BSE,150.07,-29.41,-71.77,before NSE: BSE close,,
+CCAVENUE,smaller,477.38,2018-09-14,499.12,2018-09-17,NSE,4.55,-77.23,-78.22,correction on file,demerger 2020-12-10 x0.9707; demerger 2024-09-11 x0.9625; rights issue 2025-06-26 x0.8940; correction on file 2025-06-26 x0.8933,our own measure of an action since
+DHAMPURSUG,smaller,515.05,2022-04-22,479.31,2022-04-22,NSE,-6.94,-67.26,-64.81,demerger,demerger 2022-05-13 x0.8413,our own measure of an action since
+SKFINDIA,smaller,3228.13,2024-06-14,3131.57,2024-06-14,NSE,-2.99,-58.79,-57.52,demerger,demerger 2025-10-15 x0.4525,our own measure of an action since
+ALLCARGO,smaller,31.73,2022-11-25,33.0,2022-11-16,NSE,3.99,-74.41,-75.39,demerger,demerger 2023-04-18 x0.7899; demerger 2025-11-12 x0.3508,our own measure of an action since
+GUJENERGY,smaller,640.61,2021-08-13,681.38,2021-08-05,NSE,6.36,-64.94,-67.04,demerger,demerger 2026-07-02 x0.8825,our own measure of an action since
+JINDRILL,smaller,971.0,2025-02-07,993.1,2008-01-07,NSE,2.28,-49.11,-50.25,high before 2010 missing,,
+SIMPLEXINF,smaller,608.55,2018-01-12,690.95,2008-01-07,NSE,13.54,-60.27,-65.01,high before 2010 missing,,
+EKC,smaller,264.75,2022-01-07,375.5,2008-01-02,NSE,41.83,-65.68,-75.81,high before 2010 missing,,
+SPMLINFRA,smaller,307.97,2025-09-05,568.65,2008-01-04,NSE,84.64,-55.59,-75.95,high before 2010 missing,,
+BLKASHYAP,smaller,114.64,2024-08-23,219.63,2008-01-01,NSE,91.58,-60.75,-79.51,high before 2010 missing,,
+BGRENERGY,smaller,467.43,2025-10-24,903.55,2008-01-04,NSE,93.3,-42.59,-70.3,high before 2010 missing,,
+BALAJITELE,smaller,187.45,2017-07-21,374.9,2007-11-26,NSE,100.0,-52.45,-76.23,high before 2010 missing,,
+OMAXE,smaller,230.5,2017-12-29,470.75,2007-12-12,NSE,104.23,-65.82,-83.26,high before 2010 missing,,our own measure of an action since
+ASIANHOTNR,smaller,405.75,2026-09-08,867.05,2007-02-05,NSE,113.69,-23.65,-64.27,high before 2010 missing,,
+WALCHANNAG,smaller,417.8,2024-08-02,1148.35,2007-11-06,NSE,174.86,-61.31,-85.92,high before 2010 missing,,
+MTNL,smaller,97.08,2024-07-26,379.75,2000-02-11,NSE,291.17,-76.96,-94.11,high before 2010 missing,,
+RELINFRA,smaller,609.5,2017-05-12,2585.65,2008-01-07,NSE,324.22,-91.88,-98.09,high before 2010 missing,,
+JYOTISTRUC,smaller,35.84,2024-11-01,264.33,2007-12-10,NSE,637.49,-75.36,-96.66,high before 2010 missing,rights issue 2025-02-10 x0.8958,our own measure of an action since
+GTLINFRA,smaller,7.75,2017-07-28,101.85,2008-01-02,NSE,1214.19,-87.87,-99.08,high before 2010 missing,,
+UNITECH,smaller,18.0,2024-02-02,538.25,2008-01-02,NSE,2890.28,-78.61,-99.28,high before 2010 missing,,
+DBCORP,smaller,398.35,2016-10-14,416.1,2016-08-02,NSE,4.46,-66.18,-67.63,high of 2010 to 2016 missing,,
+PFS,smaller,58.45,2024-02-02,72.05,2015-01-15,NSE,23.27,-62.02,-69.19,high of 2010 to 2016 missing,,
+HATHWAY,smaller,48.95,2020-07-24,74.07,2014-12-02,NSE,51.32,-82.74,-88.59,high of 2010 to 2016 missing,,
+DEN,smaller,133.55,2018-01-12,239.9,2010-09-06,NSE,79.63,-82.7,-90.37,high of 2010 to 2016 missing,,
+IMAGICAA,smaller,105.4,2016-10-30,192.65,2015-04-06,NSE,82.78,-61.65,-79.02,high of 2010 to 2016 missing,,
+PSB,smaller,68.44,2024-07-26,129.5,2011-01-03,NSE,89.22,-72.56,-85.5,high of 2010 to 2016 missing,,
+DHANBANK,smaller,44.44,2026-12-02,169.81,2010-10-27,NSE,282.12,-16.31,-78.1,high of 2010 to 2016 missing,,our own measure of an action since
+AURUM,smaller,720.26,2020-12-11,260.7,2025-01-03,NSE,-63.8,-70.93,-19.68,large dividend,large dividend 2020-12-23 x0.0124; rights issue 2022-04-12 x0.7276,our own measure of an action since
+FMGOETZE,smaller,662.25,2020-01-10,558.29,2020-01-14,NSE,-15.7,-38.92,-27.55,large dividend,large dividend 2026-09-04 x0.8421,our own measure of an action since
+EXPLEOSOL,smaller,1744.35,2022-01-07,1598.09,2022-01-04,NSE,-8.38,-56.33,-52.33,large dividend,large dividend 2026-07-31 x0.8795,our own measure of an action since
+JAGRAN,smaller,197.4,2017-04-13,182.96,2016-10-20,NSE,-7.32,-68.27,-65.77,large dividend,large dividend 2026-06-05 x0.8698,our own measure of an action since
+KKCL,smaller,790.9,2023-11-24,798.9,2023-11-21,NSE,1.01,-55.18,-55.63,one close a week held before,,
+SANOFI,smaller,7351.45,2024-09-06,7426.55,2024-09-05,NSE,1.02,-56.06,-56.5,one close a week held before,,
+SOMANYCERA,smaller,942.3,2018-01-05,953.1,2018-01-04,NSE,1.15,-51.84,-52.38,one close a week held before,,
+BAYERCROP,smaller,6874.55,2024-08-02,6956.5,2024-07-31,NSE,1.19,-48.16,-48.77,one close a week held before,,our closes begin in Jan 2010
+DIAMONDYD,smaller,1401.95,2018-04-20,1419.0,2018-04-16,NSE,1.22,-16.82,-17.82,one close a week held before,,
+ARMANFIN,smaller,2609.7,2023-12-22,2641.45,2023-12-21,NSE,1.22,-46.09,-46.73,one close a week held before,,our closes begin in Jan 2008
+MEDIASSIST,smaller,684.5,2024-09-20,692.9,2024-09-16,NSE,1.23,-63.73,-64.17,one close a week held before,,
+HATSUN,smaller,1434.17,2021-10-08,1452.08,2021-10-18,NSE,1.25,-28.47,-29.35,one close a week held before,rights issue 2022-12-07 x0.9817,our own measure of an action since
+KALAMANDIR,smaller,298.75,2023-11-24,302.55,2023-12-04,NSE,1.27,-70.95,-71.32,one close a week held before,,
+AFSL,smaller,599.6,2024-08-23,607.35,2024-08-26,NSE,1.29,-66.47,-66.9,one close a week held before,,
+CAPITALSFB,smaller,449.5,2024-02-16,455.5,2024-02-15,NSE,1.33,-37.7,-38.52,one close a week held before,,
+MAXESTATES,smaller,675.15,2024-08-30,684.35,2024-08-26,NSE,1.36,-16.6,-17.72,one close a week held before,,
+LAOPALA,smaller,467.95,2023-07-14,474.55,2023-07-25,NSE,1.41,-68.91,-69.34,one close a week held before,,
+KOLTEPATIL,smaller,558.7,2024-04-12,566.95,2024-01-04,NSE,1.48,-30.85,-31.85,one close a week held before,,
+3MINDIA,smaller,39413.25,2024-08-02,40020.6,2024-07-09,NSE,1.54,-32.04,-33.07,one close a week held before,,
+VRLLOG,smaller,391.3,2023-12-15,397.5,2023-12-19,NSE,1.58,-20.67,-21.91,one close a week held before,,
+AHLUCONT,smaller,1470.6,2024-07-12,1495.7,2024-07-08,NSE,1.71,-66.59,-67.15,one close a week held before,,our closes begin in Dec 2009
+SHALBY,smaller,317.6,2023-11-24,323.05,2023-12-19,NSE,1.72,-60.78,-61.45,one close a week held before,,
+AMRUTANJAN,smaller,975.0,2021-11-04,992.05,2021-11-08,NSE,1.75,-44.71,-45.66,one close a week held before,,our closes begin in Nov 2009
+SAGCEM,smaller,302.81,2021-08-06,308.25,2021-08-17,NSE,1.8,-55.97,-56.75,one close a week held before,,
+ALICON,smaller,1485.7,2024-09-13,1513.35,2024-09-03,NSE,1.86,-26.25,-27.6,one close a week held before,,
+BOSCH-HCIL,smaller,3159.85,2020-03-06,3219.25,2020-03-05,NSE,1.88,-49.55,-50.48,one close a week held before,,
+SPANDANA,smaller,1269.76,2019-11-08,1293.63,2019-11-11,NSE,1.88,-88.77,-88.98,one close a week held before,rights issue 2025-07-24 x0.9510,our own measure of an action since
+INDIANHUME,smaller,571.9,2017-09-01,582.8,2017-08-31,NSE,1.91,-48.79,-49.75,one close a week held before,,
+GREENLAM,smaller,307.35,2024-06-21,313.33,2024-04-29,NSE,1.94,-24.79,-26.22,one close a week held before,,
+GIPCL,smaller,258.8,2024-06-21,263.84,2024-06-19,NSE,1.95,-46.09,-47.12,one close a week held before,,
+PARKHOTELS,smaller,222.6,2024-02-23,227.0,2024-02-22,NSE,1.98,-55.6,-56.46,one close a week held before,,
+SCILAL,smaller,101.26,2024-07-12,103.26,2024-07-30,NSE,1.98,-67.42,-68.05,one close a week held before,,
+KOPRAN,smaller,345.95,2024-09-13,352.85,2021-12-28,NSE,1.99,-26.61,-28.04,one close a week held before,,
+IFGLEXPOR,smaller,445.5,2023-12-08,454.6,2023-12-04,NSE,2.04,-65.74,-66.43,one close a week held before,,
+BIKAJI,smaller,959.05,2024-09-27,978.7,2024-09-23,NSE,2.05,-51.36,-52.33,one close a week held before,,
+NAVKARCORP,smaller,232.1,2017-05-12,236.9,2017-05-17,NSE,2.07,-67.12,-67.78,one close a week held before,,
+MOL,smaller,139.15,2022-07-22,142.05,2022-07-19,NSE,2.08,-66.09,-66.78,one close a week held before,,
+MAITHANALL,smaller,1519.95,2022-04-13,1551.7,2022-04-11,NSE,2.09,-48.35,-49.41,one close a week held before,,
+SULA,smaller,656.9,2024-01-25,670.85,2024-01-09,NSE,2.12,-81.27,-81.66,one close a week held before,,
+BLUEDART,smaller,9164.6,2022-10-07,9369.45,2022-10-04,NSE,2.24,-50.29,-51.38,one close a week held before,,
+TIIL,smaller,3805.5,2024-08-23,3891.55,2024-08-26,NSE,2.26,-30.14,-31.68,one close a week held before,,
+RGL,smaller,201.4,2022-02-04,206.03,2022-01-17,NSE,2.3,-36.36,-37.79,one close a week held before,,
+ATULAUTO,smaller,781.5,2024-07-05,799.7,2024-07-02,NSE,2.33,-52.69,-53.77,one close a week held before,,our closes begin in Jan 2008
+DLINKINDIA,smaller,685.1,2024-09-13,701.25,2024-09-17,NSE,2.36,-42.17,-43.5,one close a week held before,,
+GODIGIT,smaller,389.05,2024-09-06,398.4,2024-10-03,NSE,2.4,-35.91,-37.41,one close a week held before,,
+EXCELINDUS,smaller,1813.65,2018-09-14,1857.35,2018-09-17,NSE,2.41,-50.01,-51.19,one close a week held before,,
+SANSTAR,smaller,148.23,2024-09-13,151.87,2024-09-16,NSE,2.46,-37.93,-39.42,one close a week held before,,
+RAJRATAN,smaller,1291.6,2022-09-16,1323.8,2022-09-12,NSE,2.49,-69.29,-70.04,one close a week held before,,our closes begin in May 2020
+BHAGCHEM,smaller,417.1,2024-08-23,427.5,2024-08-27,NSE,2.49,-60.25,-61.22,one close a week held before,,our closes begin in Jan 2008
+ROTO,smaller,114.87,2024-07-05,117.74,2024-07-04,NSE,2.5,-35.2,-36.78,one close a week held before,,our closes begin in Jan 2008
+PARACABLES,smaller,111.65,2024-01-20,114.5,2024-01-29,NSE,2.55,-50.75,-51.97,one close a week held before,,
+INDOSTAR,smaller,588.3,2018-05-25,603.6,2018-05-23,NSE,2.6,-70.38,-71.13,one close a week held before,,
+OAL,smaller,1019.8,2021-09-17,1046.6,2021-09-14,NSE,2.63,-63.24,-64.18,one close a week held before,,our closes begin in Jul 2019
+AARTIDRUGS,smaller,984.4,2020-10-09,1011.85,2020-10-08,NSE,2.79,-48.46,-49.86,one close a week held before,,
+YUKEN,smaller,1493.25,2024-07-12,1537.05,2024-07-10,NSE,2.93,-28.69,-30.72,one close a week held before,,our closes begin in Jan 2008
+SESHAPAPER,smaller,384.45,2023-09-29,396.0,2023-09-13,NSE,3.0,-46.91,-48.46,one close a week held before,,
+MUKANDLTD,smaller,199.8,2024-02-02,205.9,2024-01-04,NSE,3.05,-35.35,-37.26,one close a week held before,,
+GATEWAY,smaller,116.15,2024-01-12,119.85,2024-01-10,NSE,3.19,-56.25,-57.61,one close a week held before,,
+MATRIMONY,smaller,1152.9,2021-07-30,1189.95,2021-02-25,NSE,3.21,-54.51,-55.93,one close a week held before,,
+GALAXYSURF,smaller,3404.45,2021-10-14,3515.35,2021-09-14,NSE,3.26,-39.4,-41.31,one close a week held before,,
+GEOJITFSL,smaller,148.73,2024-10-04,153.59,2024-09-04,NSE,3.27,-51.38,-52.92,one close a week held before,rights issue 2024-10-07 x0.9004,our own measure of an action since
+ACCELYA,smaller,1989.35,2024-02-16,2057.0,2024-02-15,NSE,3.4,-53.11,-54.65,one close a week held before,,
+ASTEC,smaller,2157.55,2022-11-04,2233.66,2022-10-20,NSE,3.53,-79.87,-80.55,one close a week held before,rights issue 2025-07-04 x0.9924,our own measure of an action since
+HEIDELBERG,smaller,265.7,2021-09-17,275.65,2021-09-16,NSE,3.74,-57.93,-59.45,one close a week held before,,
+TIL,smaller,403.84,2024-08-30,419.22,2024-08-28,NSE,3.81,-50.62,-52.43,one close a week held before,rights issue 2026-03-23 x0.9826,our own measure of an action since
+TASTYBITE,smaller,19622.5,2021-07-09,20398.4,2021-07-08,NSE,3.95,-50.42,-52.31,one close a week held before,,our closes begin in Mar 2017
+RAJRILTD,smaller,84.65,2023-03-03,88.0,2023-03-08,NSE,3.96,-73.11,-74.14,one close a week held before,,our own measure of an action since
+HARSHA,smaller,576.2,2024-06-21,599.45,2024-07-03,NSE,4.04,-8.25,-11.81,one close a week held before,,
+THEJO,smaller,3442.4,2024-07-05,3583.25,2024-07-04,NSE,4.09,-40.56,-42.9,one close a week held before,,
+DOLLAR,smaller,631.35,2022-01-14,657.25,2022-01-20,NSE,4.1,-64.11,-65.52,one close a week held before,,
+UTTAMSUGAR,smaller,501.7,2023-12-01,522.3,2023-11-29,NSE,4.11,-32.67,-35.32,one close a week held before,,
+DOLATALGO,smaller,175.1,2024-09-13,182.32,2024-09-10,NSE,4.12,-65.12,-66.5,one close a week held before,,our closes begin in Aug 2019
+DBOL,smaller,210.1,2022-12-02,219.45,2022-12-19,NSE,4.45,-27.16,-30.27,one close a week held before,,
+KCP,smaller,259.34,2024-07-26,271.31,2024-07-24,NSE,4.62,-45.99,-48.38,one close a week held before,,
+GPTHEALTH,smaller,191.8,2024-03-02,200.7,2024-02-29,NSE,4.64,-33.83,-36.77,one close a week held before,,
+WONDERLA,smaller,1031.45,2024-04-05,1080.05,2024-04-08,NSE,4.71,-53.16,-55.27,one close a week held before,,
+VINDHYATEL,smaller,3000.1,2024-07-26,3143.0,2024-07-30,NSE,4.76,-29.98,-33.17,one close a week held before,,
+MAHSEAMLES,smaller,1014.8,2023-12-08,1064.8,2023-12-05,NSE,4.93,-50.17,-52.51,one close a week held before,,
+ALLDIGI,smaller,1163.1,2024-06-14,1220.85,2024-07-01,NSE,4.97,-31.77,-35.0,one close a week held before,,
+SIGACHI,smaller,87.15,2024-02-23,91.5,2024-02-27,NSE,4.99,-69.4,-70.85,one close a week held before,,
+DOLPHIN,smaller,860.55,2024-05-18,903.55,2024-05-21,NSE,5.0,-36.25,-39.28,one close a week held before,,our closes begin in Jan 2008
+VEEDOL,smaller,3345.8,2021-07-09,3513.09,2021-07-12,NSE,5.0,-61.12,-62.98,one close a week held before,,
+EIHAHOTELS,smaller,468.85,2024-07-05,494.35,2024-08-12,NSE,5.44,-38.9,-42.06,one close a week held before,,our closes begin in Jan 2008
+TEAMLEASE,smaller,5008.05,2021-10-08,5280.75,2021-10-11,NSE,5.45,-81.88,-82.81,one close a week held before,,
+SHRIRAMPPS,smaller,137.08,2024-09-06,144.82,2024-09-05,NSE,5.65,-54.62,-57.04,one close a week held before,,
+TTKHLTCARE,smaller,1739.8,2024-09-13,1843.1,2024-09-09,NSE,5.94,-41.18,-44.48,one close a week held before,,our closes begin in Jan 2008
+IGPL,smaller,920.85,2021-10-08,975.85,2021-10-07,NSE,5.97,-50.76,-53.54,one close a week held before,,
+DVL,smaller,505.95,2024-09-20,537.1,2024-01-31,NSE,6.16,-43.14,-46.43,one close a week held before,,our closes begin in Jan 2008
+5PAISA,smaller,692.6,2024-01-05,736.05,2024-01-08,NSE,6.27,-53.37,-56.12,one close a week held before,,
+LAXMIDENTL,smaller,514.1,2025-01-24,550.55,2025-01-20,NSE,7.09,-62.05,-64.56,one close a week held before,,
+SHARDAMOTR,smaller,1357.6,2024-08-23,1462.72,2024-07-09,NSE,7.74,-18.42,-24.29,one close a week held before,,
+GOCLCORP,smaller,632.15,2018-01-12,682.1,2018-01-09,NSE,7.9,-53.45,-56.86,one close a week held before,,our closes begin in Nov 2007
+MASFIN,smaller,376.13,2020-02-14,410.07,2020-02-13,NSE,9.02,-38.41,-43.51,one close a week held before,,
+HGS,smaller,1661.3,2021-12-24,1817.3,2022-01-04,NSE,9.39,-81.57,-83.15,one close a week held before,,
+ESAFSFB,smaller,71.55,2024-01-12,78.65,2024-02-07,NSE,9.92,-41.58,-46.85,one close a week held before,,
+TCIEXG,smaller,2292.6,2021-12-10,2520.25,2021-12-22,NSE,9.93,-86.01,-87.28,one close a week held before,,
+UFBL,smaller,1624.15,2021-11-04,1913.1,2021-11-09,NSE,17.79,-68.34,-73.12,one close a week held before,,
+SIYSIL,smaller,1134.5,2025-01-17,1011.86,2024-12-16,NSE,-10.81,-56.74,-51.5,preference shares Rs 70 no list holds,preference shares Rs 70 no list holds 2026-08-21 x0.8919,our own measure of an action since
