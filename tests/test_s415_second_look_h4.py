@@ -189,3 +189,15 @@ def test_the_factor_told_is_the_one_the_line_is_drawn_with(monkeypatch):
     assert noted(monkeypatch, row(.351), ours, **g) == ["A part became a company of its own. Older prices count \u00d7 0.362."]
     assert noted(monkeypatch, row(.351), ours, all=NS(printed=pd.DataFrame())) == ["A part became a company of its own. Older prices count \u00d7 0.351."]
     assert noted(monkeypatch, row(.7), ours, **g)[0].endswith("\u00d7 0.700.")          # two ways of measuring one thing stand near each other; this is another
+
+
+# ── names that read as a whole sector (row 10) ────────────────────────────────
+
+def test_no_company_is_called_by_the_name_of_a_sector_or_a_thing():
+    """HCG: "Healthcare stands 19% below its highest close", beside the page of the sector of that name."""
+    from src.newlook.lib import names
+    full = {"HCG": "Healthcare Global Enterprises", "ACGL": "Automobile Corporation of Goa", "ANGELONE": "Angel One", "IDEA": "Vodafone Idea", "RELTD": "Ravindra Energy", "GERMAN": "German Green Steel and Power",
+            "WEALTH": "Wealth First Portfolio Managers", "CHOICEIN": "Choice International", "CONCOR": "Container Corporation of India", "ENERGYDEV": "Energy Development Company"}
+    got = names.shorts(full)
+    assert list(got.values()) == ["HCG", "ACGL", "Angel One", "Vodafone Idea", "Ravindra Energy", "German Green", "Wealth First", "Choice Intl.", "Concor", "Energy Dev."]
+    assert max(map(len, names.SHORT.values())) <= names.LONGEST
