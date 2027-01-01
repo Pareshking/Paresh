@@ -85,6 +85,10 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   await p.context().close();
 }
 { // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place
+  // Firefox brings a reader back by itself as well, and softly (html{scroll-behavior:smooth}): on a slow machine its way and the page's own jump
+  // add up, 4 to 759 px too far, once in ten runs (1 Jan 2027: dashboard, data, market, indices, sectors). Here every browser does so, each time,
+  // as long as the page leaves it to the browser.
+  const softly = () => addEventListener('popstate', () => { if (history.scrollRestoration === 'manual') return; let n = 0; const t = setInterval(() => { scrollBy({ top: 12, behavior: 'instant' }); if (++n > 40) clearInterval(t); }, 40); }, { capture: true, once: true });
   const p = await open(390), other = await p.evaluate(n => [...document.querySelectorAll('#menu a')].map(a => a.getAttribute('href')).find(h => { const w = h === './' ? 'dashboard' : h; return w !== n && window.__newlook.S.set.pages[w]; }), name);
   // A first visit may show a first part; what follows is about the whole page. The rest, and newer figures, come under a reader who stands somewhere.
   await p.waitForFunction(() => document.querySelector('#ld-line').hidden, undefined, { timeout: 120000 }).catch(() => fault('two minutes on, the rest of the page has not come'));
@@ -108,7 +112,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   await p.waitForTimeout(1500); const [is, at1] = await stands(); if (is !== was || Math.abs(at1 - at0) > 2) fault(`newer figures moved the reader: "${was}" at ${at0} px, now "${is}" at ${at1} px`);
   if (other) {
     const y = await p.evaluate(() => scrollY), [part, top] = await stands(); await p.evaluate(h => [...document.querySelectorAll('#menu a')].find(a => a.getAttribute('href') === h).click(), other);
-    await p.waitForTimeout(3000); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 });
+    await p.waitForTimeout(3000); await p.evaluate(softly); await p.goBack(); await p.waitForFunction(() => !document.querySelector('#nl').className, undefined, { timeout: 60000 });
     await p.waitForFunction(() => !window.__newlook.S.stay, undefined, { timeout: 15000 }); await p.waitForTimeout(500);      // the page puts him there again while it still grows, three seconds long: read after that (Firefox on a busy machine was 6 and 69 px off before)
     const z = await p.evaluate(() => scrollY), [now, at] = await stands();      // the same words at the same height, or at least the same height of the page
     if (Math.abs(z - y) > 2 && (now !== part || Math.abs(at - top) > 2)) fault(`away and Back: at ${z} px instead of ${y}, "${now}" instead of "${part}"`);
