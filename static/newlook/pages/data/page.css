@@ -76,7 +76,8 @@
 @media (max-width:47.99em){.four button{grid-template-columns:2.7rem minmax(0,1fr);gap:.1rem .5rem;padding:.65rem 0 .6rem}.four i{grid-row:1/3}.ten{gap:.2rem}.ten li{font-size:var(--f-plain);block-size:2.75rem}.ten small{font-stretch:80%}.ten small::first-letter{font-size:inherit}.acts#picks{flex-wrap:nowrap;gap:.35rem}#picks .mini{padding-inline:.4rem;font-size:var(--f-note);white-space:nowrap}.asked1{padding-block:var(--s5) var(--s2)}.steps b{font-size:var(--f-h4)}.steps li:last-child b{font-size:var(--f-h3)}.start{margin-block-start:var(--s3)}}
 @media (max-width:47.99em){#picks{gap:.4rem .3rem}#picks .mini{padding-inline:.55rem;font-stretch:88%;flex:1 1 auto}}
 @media (max-width:23.5em){.ten small{font-stretch:75%;letter-spacing:-.03em}#picks .mini{font-stretch:80%;padding-inline:.25rem}}
-#filetab td:last-child,#filetab th:last-child{text-align:start;white-space:normal;min-inline-size:15rem}
+#filetab :is(th,td){text-align:start;vertical-align:top;line-height:1.35}#filetab :is(th,td):first-child{white-space:normal;min-inline-size:8.5rem;max-inline-size:13rem}#filetab :is(th,td):last-child{white-space:normal;min-inline-size:12rem}
+#owner>h3{margin-block-start:var(--s6)}
 
 /* what is known to be wrong with the share one has asked about */
 .known1{margin-block-start:var(--s3);max-inline-size:62rem;line-height:1.45;padding:.7rem 1rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-box);background:color-mix(in srgb,var(--fill) 24%,var(--bg))}
@@ -89,13 +90,17 @@
 .under1:not([hidden]){padding-block:var(--s3) var(--s5)}.under1 .wrap{display:grid;gap:var(--s4)}.under1:not([hidden])+.sum{padding-block-start:0}#days10 .h4{margin-block-end:.55rem}
 @media (max-width:47.99em){#c-cliff>.rd>b:first-child{flex:none;inline-size:auto}.asked1.asked1{padding-block-start:var(--s4)}.now1{font-size:var(--f-body)}}
 
-#filetab small{display:block;color:var(--ink2);font-size:var(--f-small);white-space:normal;min-inline-size:14rem}
+#filetab small{display:block;color:var(--ink2);font-size:var(--f-small);white-space:normal;min-inline-size:14rem;max-inline-size:17rem}
 
 /* S383: the owner's two buttons, and the lists on disk */
-#tools{display:grid;gap:var(--s4)}.tool{display:grid;gap:.6rem 1.5rem;border-block-start:1px solid var(--ink);padding-block-start:var(--s3);grid-template-columns:minmax(0,1fr) auto;align-items:start}.tool .fine{margin-block-start:.25rem}.tout{grid-column:1/-1}.tout:empty{display:none}
+#tools{display:grid;gap:var(--s4)}.tool{display:grid;gap:.6rem 1.5rem;border-block-start:1px solid var(--ink);padding-block-start:var(--s3);grid-template-columns:minmax(0,1fr) auto;align-items:start}.tool .fine{margin-block-start:.25rem}.tout{grid-column:1/-1;max-inline-size:62rem;border-radius:var(--r-box)}.tout:empty{display:none}
 #tools .mini.go{background:var(--ink);color:var(--bg)}#tools .mini:disabled{background:transparent;color:var(--ink2);border:1.5px dashed var(--ink2);cursor:default}
 .tnote{max-inline-size:62rem;line-height:1.45;padding:.7rem 1rem;border-radius:var(--r-box);border:1.5px solid var(--ink)}.tnote.warn{background:color-mix(in srgb,var(--fill) 24%,var(--bg))}.tnote.plain{border-style:dashed}
-.tsure{border:2px solid var(--ink);border-radius:var(--r-box);padding:.8rem 1rem;max-inline-size:62rem}.tsure .acts{margin-block-start:.7rem}.tsure .mini{min-inline-size:4.5rem}.trun{max-inline-size:62rem}
+.tsure{border:2px solid var(--ink);border-radius:var(--r-box);padding:.8rem 1rem;max-inline-size:62rem}.tsure .acts{margin-block-start:.7rem}.tsure .mini{min-inline-size:4.5rem}.trun{max-inline-size:62rem;padding:.5rem .7rem}
 .rail{display:block;block-size:6px;margin-block-start:.6rem;border-radius:3px;background:linear-gradient(90deg,transparent,var(--ink) 50%,transparent) 0 0/40% 100% no-repeat,color-mix(in srgb,var(--ink) 14%,var(--bg));animation:rail 1.6s linear infinite}@keyframes rail{from{background-position:-70% 0,0 0}to{background-position:170% 0,0 0}}@media (prefers-reduced-motion:reduce){.rail{animation:none}}
-.disk thead td{text-align:start;font-weight:inherit;color:var(--ink2)}.disk small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text);white-space:normal}.disk th,.disk td{vertical-align:top}.disk .late1{background:var(--fill);color:var(--onfill)}#disktab .fine,#ownlists .fine{margin-block-start:.7rem}
+.disk thead td{padding-inline-start:0;text-align:start;font-weight:inherit;color:var(--ink2)}.disk small{display:block;color:var(--ink2);font-size:var(--f-small);font-weight:var(--w-text);white-space:normal}.disk th,.disk td{vertical-align:top}.disk .late1{background:var(--fill);color:var(--onfill)}#disktab .fine,#ownlists .fine{margin-block-start:.7rem}
 @media (max-width:47.99em){.tool{grid-template-columns:minmax(0,1fr)}.tool .do .mini{inline-size:100%}#owner{padding:var(--s3)}.disk :is(th,td){padding-inline:.25rem}.disk :is(th,td):first-child{padding-inline-start:0}.disk :is(th,td):last-child{padding-inline-end:0;white-space:nowrap}}
+/* the two long tables: words begin at the left; on a phone a long name takes two lines, so the next columns stand in sight */
+#alltab :is(th,td):nth-child(3),#steptab :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5)){text-align:start}#steptab :is(th,td):nth-child(n+4){white-space:normal;min-inline-size:6.6rem}#steptab :is(th,td):nth-child(2){white-space:normal;max-inline-size:11rem}#filetab :is(th,td):nth-child(2){white-space:normal;min-inline-size:6rem}
+@media (max-width:47.99em){#alltab :is(th,td):first-child,#steptab :is(th,td):nth-child(2){white-space:normal;min-inline-size:7.6rem;max-inline-size:7.6rem}#alltab :is(th,td):nth-child(3){white-space:normal;min-inline-size:6.7rem}#alltab :is(th,td),#steptab :is(th,td){padding-inline:.45rem}}
+@media (max-width:22.4em){#stilltab :is(td,thead th){padding-inline-start:.3rem}#stilltab thead th{white-space:normal}}

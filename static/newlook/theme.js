@@ -49,7 +49,7 @@ const touch=matchMedia('(hover:none)').matches,POINT=touch?'Touch':'Point at';
 const EX='<span class="ex">Example</span>';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 /* a heading's lines: the short first word of a sentence goes with what follows it, the short last one with what stands before it; neither is left alone */
-const HEAD=h=>String(h??'').replace(/([.?!:](?:<\/\w+>)*\s(?:<\w+[^>]*>)*[A-Z]\w{0,4}) /g,'$1\u00a0').replace(/ (\w{1,4}[.?!])(?=[\s<]|$)/g,'\u00a0$1');
+const HEAD=h=>String(h??'').replace(/([.?!:](?:<\/\w+>)*\s(?:<\w+[^>]*>)*[A-Z]\w{0,4}) /g,'$1\u00a0').replace(/ (\w{1,4}[.?!])(?=(?:<\/\w+>|\s)*$)/,'\u00a0$1');
 const put=(n,h)=>$$(`[data-t="${n}"]`).forEach(e=>{const H=e.closest('h1,h2,h3');e.innerHTML=h;if(H&&h){const a=H.offsetHeight;e.innerHTML=HEAD(h);if(H.offsetHeight>a+2)e.innerHTML=h/* not at the price of one more line */}e.toggleAttribute('hidden',!h)});
 const EASE='cubic-bezier(.3,.1,.2,1)'; // the same as --ease in theme.css, for marks that a script moves
 
