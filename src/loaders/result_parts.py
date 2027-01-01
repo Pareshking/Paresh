@@ -27,7 +27,7 @@ LINES = {       # ours: the filing's names, the first that is there
     "gone": ("ProfitLossFromDiscontinuedOperationsAfterTax",), "pbt": ("ProfitBeforeTax", "ProfitLossFromOrdinaryActivitiesBeforeTax"), "tax": ("TaxExpense",),
     "net": ("ProfitLossForPeriod", "ProfitLossForThePeriod"), "owners": ("ProfitOrLossAttributableToOwnersOfParent", "ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates"),
 }
-PARTS = list(LINES)
+PARTS = [*LINES]
 COLUMNS = ["symbol", "quarter_end", "kind", "group", "filed", *PARTS]
 
 

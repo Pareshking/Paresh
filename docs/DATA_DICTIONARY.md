@@ -95,6 +95,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/results_calendar.csv` | 1,954 | symbol, date, purpose, results, detail, source | `date` 2026-11-02 to 2027-02-26 | results_calendar |
 | `data/results_calendar_meta.json` | 5 keys | fetched_on, rows, announced, held, sources |  | results_calendar |
 | `data/results_day_study.json` | 9 keys | from, to, results, more_than_pct, moved_results_day, moved_other_day, ahead_results_day, ahead_other_day, seasons |  | by hand (`scripts/build_results_day_study.py`, S389) |
+| `data/results_told.csv` | 61,381 | symbol, quarter, told |  | results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027 |
 | `data/screener_company_ids.json` | 2 keys | source, ids |  | screener_sync |
 | `data/screener_pending_history.json` | 2 keys | note, symbols |  | screener_sync |
 | `data/share_changes.csv` | 716 | date, symbol, shares, before | `date` 2026-12-30 to 2026-12-30 | pull requests only (1 in 60 days; kept by hand) |

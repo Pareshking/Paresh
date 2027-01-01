@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from src.loaders import results_told  # noqa: E402
 
 OUT, SINCE = ROOT / "data" / "results_told.csv", pd.Timestamp("2018-12-31")
+FILED, CALENDAR = ROOT / "data" / "reference" / "nse" / "results_filed.parquet", ROOT / "data" / "results_calendar.csv"
 LEAST, MOST_BACK = 3, 120          # days asked for again each night; the longest gap a night makes good (the pack of the years behind serves beyond)
 
 
@@ -38,7 +39,24 @@ def unpacked(path: Path) -> pd.DataFrame:
     return pd.DataFrame({"symbol": d["symbol"], "quarter": pd.PeriodIndex(d["quarter"], freq="M").end_time.normalize(), "told": pd.to_datetime(d["told"], format="%Y-%m-%d %H:%M")})
 
 
-def lately(held: pd.DataFrame, today: date, ask=None, wait: float = 2.0) -> pd.DataFrame | None:
+def meetings(path: Path | None = None) -> pd.DataFrame:
+    """symbol, day: the board meetings called to pass results (data/results_calendar.csv, the step before this one in the job)."""
+    path = path or CALENDAR
+    if not path.exists():
+        return pd.DataFrame({"symbol": pd.Series(dtype=object), "day": pd.Series(dtype="datetime64[ns]")})
+    d = pd.read_csv(path, keep_default_na=False, dtype=str)
+    d = d[d["results"] == "1"]
+    return pd.DataFrame({"symbol": d["symbol"], "day": pd.to_datetime(d["date"], format="%Y-%m-%d")})
+
+
+def behind(said: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
+    """The years behind: by the announcements alone, and by the exchange's list of filed results, which says what a bare outcome was about (between
+    July and November 2022 two in three companies wrote nothing more). The first hour of the two stands."""
+    sure = results_told.news_hours(filed[filed["quarter"] >= SINCE], said).dropna(subset=["news"])
+    return pd.concat([results_told.by_quarter(said), sure[["symbol", "quarter", "news"]].rename(columns={"news": "told"})], ignore_index=True)
+
+
+def lately(held: pd.DataFrame, today: date, ask=None, wait: float = 2.0, met: pd.DataFrame | None = None) -> pd.DataFrame | None:
     """`held` with the results told since; None when a window did not answer."""
     from scripts import collect_announcements as ca
     from scripts.collect_results_calendar import CalendarError
@@ -57,7 +75,7 @@ def lately(held: pd.DataFrame, today: date, ask=None, wait: float = 2.0) -> pd.D
             print(f"::warning::results told: {a:%d %b %Y} to {b:%d %b %Y} did not answer ({exc}); asked for again tomorrow")
             return None
         time.sleep(wait)
-    new = results_told.by_quarter(ca.frame(rows))
+    new = results_told.by_quarter(ca.frame(rows), met)
     return pd.concat([held, new], ignore_index=True)
 
 
@@ -68,14 +86,14 @@ def main() -> int:
     a = ap.parse_args()
     if a.all:
         d = pd.read_parquet(a.all, columns=["symbol", "at", "type", "text"])
-        rows = results_told.by_quarter(d[d["at"] > SINCE])
+        rows = behind(d[d["at"] > SINCE], pd.read_parquet(FILED, columns=["symbol", "quarter", "filed"]))
     else:
         from src.core.market_time import ist_today
         if not a.out.exists():
             print("::warning::results told: no file yet; its years behind are built once with --all")
             return 0
         held = unpacked(a.out)
-        rows = lately(held, ist_today())
+        rows = lately(held, ist_today(), met=meetings())
         if rows is None:
             return 0
         print(f"{len(packed(rows)) - len(held)} results told since {held['told'].max():%d %b %Y}")

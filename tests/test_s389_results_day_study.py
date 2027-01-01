@@ -3,7 +3,8 @@ import json
 
 import pandas as pd
 
-from scripts.build_results_day_study import OUT, answered, news_hours, study
+from scripts.build_results_day_study import OUT, answered, study
+from src.loaders.results_told import news_hours
 from src.newlook.lib import past_prices
 
 DAYS = pd.DatetimeIndex(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-05", "2024-01-08"])
@@ -50,5 +51,5 @@ def test_the_page_says_the_years_and_nothing_without_the_file(tmp_path):
     held = json.loads(OUT.read_text(encoding="utf-8"))
     told = past_prices.results_day()
     assert held["results"] > 10_000 and told["since"] == 2019 and told["to"] == held["to"]
-    assert 15 < told["moved"] < 20 and told["other"] < 5            # as counted twice in December 2026: 17 and 3 of 100
+    assert 17.5 < told["moved"] < 21.5 and told["other"] < 5            # 19 and 3 of 100 by the hour the news came (S397); by the data files' hour it was 17
     assert past_prices.results_day(tmp_path / "missing.json") is None

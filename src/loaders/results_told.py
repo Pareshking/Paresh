@@ -18,10 +18,11 @@ from src.core.logger import logger
 FILE = Path(__file__).resolve().parents[2] / "data" / "results_told.csv"
 NONE = pd.DataFrame({"symbol": pd.Series(dtype=object), "quarter": pd.Series(dtype="datetime64[ns]"), "told": pd.Series(dtype="datetime64[ns]")})
 CLOSED = pd.Timedelta(hours=15, minutes=30)         # news from then on is answered by the next session
+APART = pd.Timedelta(hours=1)                       # a bare "Outcome of Board Meeting" this long before the clear words was the news itself
 STALE = pd.Timedelta(days=75)                       # results come in every month of the year: a file without one for longer has stopped
 
 # an announcement of the results themselves, and the ones that only speak of them
-TOLD = r"financial results?|results? update|audited results?|results? for the (?:quarter|period|half|nine|year)"
+TOLD = r"financial results?|financial statements?|results? update|audited results?|results? for the (?:quarter|period|half|nine|year)|\bq[1-4]\b.{0,12}results?"
 KINDS = r"^(?:outcome of board meeting|financial results? updates?|results\b.*|standalone results.*|consolidated results.*|publish.*results.*|press release.*|updates|general updates|investor presentation)$"
 ABOUT = (r"newspaper|machine.?readable|trading window|reference to|will be held|scheduled|conference call|earnings call|clarif|non.?submission|delay|postpone|"
          r"resched|cancel|corrigend|revised|rectif|xbrl|recording|transcript")
@@ -44,16 +45,42 @@ def told(said: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
-def by_quarter(said: pd.DataFrame) -> pd.DataFrame:
+def first(d: pd.DataFrame, by: list[str]) -> pd.DataFrame:
+    """Of each result's announcements (`by`, at, plain) the one that told it: the first clear one, or a board meeting's bare outcome an hour or more
+    before it, or the bare one where nothing clear came. Measured on 413 results whose two hours fall on either side of a close: with an hour between
+    them the larger move followed the bare one (a median of 2.6% against 1.8%), with less than an hour it followed the clear one (1.8% against 2.8%)."""
+    d = d.sort_values("at").drop_duplicates(by + ["plain"])
+    clear = d[~d["plain"]].set_index(by)["at"]
+    until = pd.Series(pd.MultiIndex.from_frame(d[by]).map(clear) if len(by) > 1 else d[by[0]].map(clear), index=d.index)
+    return d[~d["plain"] | until.isna() | (d["at"] + APART <= until)].drop_duplicates(by)
+
+
+def by_quarter(said: pd.DataFrame, met: pd.DataFrame | None = None) -> pd.DataFrame:
     """symbol, quarter (its last day), told: the first announcement of each quarter's results. One that names no period is of the last quarter that had
-    ended; one that names the end of a quarter a year or more behind is a repair and is left out."""
+    ended; one that names the end of a quarter a year or more behind is a repair and is left out. `met` (symbol, day): the board meetings called to
+    pass results; a bare outcome counts on such a day and the day after it, and on no other."""
     d = told(said)
-    d = d[~d["plain"]]
+    day = pd.MultiIndex.from_arrays([d["symbol"], d["at"].dt.normalize()])
+    held = pd.MultiIndex.from_frame(met[["symbol", "day"]]) if met is not None and len(met) else pd.MultiIndex.from_arrays([[], []])
+    d = d[~d["plain"] | day.isin(held) | pd.MultiIndex.from_arrays([d["symbol"], d["at"].dt.normalize() - pd.Timedelta(days=1)]).isin(held)]
     last = (d["at"] - pd.Timedelta(days=1)).dt.to_period("Q").dt.start_time - pd.Timedelta(days=1)
     d["quarter"] = d["of"].where(d["of"].notna() & d["of"].dt.is_quarter_end, last)
     d = d[(d["at"] > d["quarter"]) & (d["at"] - d["quarter"] < pd.Timedelta(days=365))]
-    d = d.sort_values("at").drop_duplicates(["symbol", "quarter"])
+    d = first(d, ["symbol", "quarter"])
     return d[["symbol", "quarter", "at"]].rename(columns={"at": "told"}).sort_values(["symbol", "quarter"]).reset_index(drop=True)
+
+
+def news_hours(filed: pd.DataFrame, said: pd.DataFrame) -> pd.DataFrame:
+    """`filed` (symbol, quarter, filed: the exchange's list of data files) with the hour its results became known (`news`): the announcement of them, or
+    the data file where that came before it; nothing where the list has no announcement of them up to three days after the file. A board meeting's
+    outcome without a word on results counts only on the day before the data file or that day."""
+    f = filed.reset_index(drop=True).copy()
+    f["n"] = f.index
+    m = f.merge(told(said), on="symbol")
+    m = m[(m["at"] > m["quarter"] + pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(days=3)) & (m["of"].isna() | (m["of"] == m["quarter"]))]
+    m = m[~m["plain"] | (m["filed"].dt.normalize() - m["at"].dt.normalize() <= pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(minutes=10))]
+    at = f["n"].map(first(m, ["n"]).set_index("n")["at"])
+    return f.assign(news=at.where(~(at > f["filed"]), f["filed"])).drop(columns="n")
 
 
 def answered(at: pd.Series, days: pd.DatetimeIndex) -> pd.Series:

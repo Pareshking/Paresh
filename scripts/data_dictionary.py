@@ -123,7 +123,8 @@ _TABLES = "screener_earnings; the first filling by pull request, from the pages 
 _STUDY = "by hand (`scripts/build_results_day_study.py`, S389)"
 TOLD = {"data/reference/screener_companies.csv": _TABLES, "data/reference/screener_companies_read.json": _TABLES,
         "data/reference/nse/results_filed.parquet": "read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389)",
-        "data/results_day_study.json": _STUDY}
+        "data/results_day_study.json": _STUDY,
+        "data/results_told.csv": "results_calendar (`scripts/collect_results_told.py`, S397); the years behind by hand, 1 Jan 2027"}
 
 
 def writer_of(path: str, table: dict[str, list[str]]) -> str:

@@ -33,20 +33,6 @@ FILED = ROOT / "data" / "reference" / "nse" / "results_filed.parquet"
 FIRST, BROAD, BIG = pd.Timestamp("2019-03-31"), "nifty_500", .05
 
 
-def news_hours(filed: pd.DataFrame, said: pd.DataFrame) -> pd.DataFrame:
-    """`filed` with the hour its results became known (`news`): the first announcement of them, or the data file where that came before it; nothing where
-    the list has no announcement of them up to three days after the file. A board meeting's outcome without a word on results counts only on the day
-    before the data file or that day, and only where nothing clearer came."""
-    f = filed.reset_index(drop=True).copy()
-    f["n"] = f.index
-    m = f.merge(results_told.told(said), on="symbol")
-    m = m[(m["at"] > m["quarter"] + pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(days=3)) & (m["of"].isna() | (m["of"] == m["quarter"]))]
-    m = m[~m["plain"] | (m["filed"].dt.normalize() - m["at"].dt.normalize() <= pd.Timedelta(days=1)) & (m["at"] <= m["filed"] + pd.Timedelta(minutes=10))]
-    first = m.sort_values(["plain", "at"]).drop_duplicates("n").set_index("n")["at"]
-    at = f["n"].map(first)
-    return f.assign(news=at.where(~(at > f["filed"]), f["filed"])).drop(columns="n")
-
-
 def answered(filed: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
     """Each filing with the session that answers it (`on`); those before the first or after the last session are left out."""
     return filed.assign(on=results_told.answered(filed["filed"], days)).dropna(subset=["on"])
@@ -92,7 +78,7 @@ def main() -> int:
     said = pd.read_parquet(a.said, columns=["symbol", "at", "type", "text"])
     for d in (filed, said):
         d["symbol"] = d["symbol"].where(d["symbol"].isin(close.columns), d["symbol"].map(now))
-    filed = news_hours(filed.dropna(subset=["symbol"]), said.dropna(subset=["symbol"]))
+    filed = results_told.news_hours(filed.dropna(subset=["symbol"]), said.dropna(subset=["symbol"]))
     late = (filed["filed"] - filed["news"]) > pd.Timedelta(hours=1)
     print(f"{len(filed)} results of these companies, {int(filed['news'].isna().sum())} without an announcement, {100 * late.mean():.0f} in 100 known an hour or more before the data file")
     filed = filed.drop(columns="filed").rename(columns={"news": "filed"}).dropna(subset=["filed"])
