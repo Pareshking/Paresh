@@ -1,0 +1,799 @@
+{
+  "index": "Nifty Total Market",
+  "source": "https://www.niftyindices.com/press-release",
+  "since": "2026-10-01",
+  "parser": 1,
+  "notices": [
+    {
+      "issued": "2026-10-01",
+      "notice": "ind_prs01102026.pdf",
+      "title": "Inclusions in Nifty IPO w.e.f. October 07, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs01102026.pdf",
+      "sha256": "44fdf6b1de8fd095205de7351e3ed7a2ff1abb44f9a78d823800a396434b0a8e",
+      "effective": "2026-10-07",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-05",
+      "notice": "ind_prs05102026.pdf",
+      "title": "Inclusions in Nifty IPO w.e.f. October 08, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs05102026.pdf",
+      "sha256": "b1bef591d7391821e10d676b33c14ebb87e74d2593b5feb166f92e712640e89e",
+      "effective": "2026-10-08",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-06",
+      "notice": "ind_prs06102026.pdf",
+      "title": "Inclusions in Nifty IPO w.e.f. October 09, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs06102026.pdf",
+      "sha256": "cb8c7bdceae5c91f06a9a1e7fa6d2dab98c2a70c3c96828c818cf4097a93288c",
+      "effective": "2026-10-09",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-07",
+      "notice": "ind_prs07102026.pdf",
+      "title": "Inclusion in Nifty IPO w.e.f. October 12, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs07102026.pdf",
+      "sha256": "89474039d97cf9f9faad7d742af00953f5efe0420fc05386d5c39f4d0cf98d64",
+      "effective": "2026-10-12",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-09",
+      "notice": "ind_prs09102026.pdf",
+      "title": "Inclusions in Nifty IPO w.e.f. October 14, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs09102026.pdf",
+      "sha256": "57e849efa071b59965381d2d0584984dfec93df2a1983cdb915e5820b4d4c021",
+      "effective": "2026-10-14",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-12",
+      "notice": "ind_prs12102026.pdf",
+      "title": "Replacement in indices w.e.f. October 13, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs12102026.pdf",
+      "sha256": "f411086de08347483e848f28ae46df01b8359d37d1a69ccec1bfe452e34bd7ab",
+      "effective": "2026-10-13",
+      "mentions": true,
+      "included": [
+        "PFIZER"
+      ],
+      "excluded": [
+        "CCAVENUE"
+      ],
+      "parts": {
+        "nifty_microcap_250": {
+          "included": [
+            "PFIZER"
+          ],
+          "excluded": [
+            "CCAVENUE"
+          ]
+        }
+      },
+      "kind": "table"
+    },
+    {
+      "issued": "2026-10-13",
+      "notice": "ind_prs13102026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. October 16, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs13102026.pdf",
+      "sha256": "ed6e45a3167086cdf8b1beba7b622c9daa6543d6bf69b0b80a747607b15bbd99",
+      "effective": "2026-10-16",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-14",
+      "notice": "ind_prs14102026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. October 19, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs14102026.pdf",
+      "sha256": "2886b248730387ebc984da444a3b47c4545e8b239fb60fcdfdecb5b0ef04337d",
+      "effective": "2026-10-19",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-22",
+      "notice": "ind_prs22102026.pdf",
+      "title": "Inclusion in Nifty IPO w.e.f. October 27, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs22102026.pdf",
+      "sha256": "8c51e723a820faba8503d5ab57b09c7c0d1084528a63d595e69beda01997dff5",
+      "effective": "2026-10-27",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-23",
+      "notice": "ind_prs23102026.pdf",
+      "title": "Inclusion in Nifty IPO w.e.f. October 28, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23102026.pdf",
+      "sha256": "41340288573af091ce1dad550f815f5cdc279f9e9eb77ec1b5ff951c17a455d7",
+      "effective": "2026-10-28",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-23",
+      "notice": "ind_prs23102026_1.pdf",
+      "title": "Replacements in indices w.e.f. October 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23102026_1.pdf",
+      "sha256": "f022888aa3f9ae5ff774ccdfbfe54127963f761fe9109ff7e95bd8a017bfcda5",
+      "effective": "2026-10-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-23",
+      "notice": "ind_prs23102026_2.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. October 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23102026_2.pdf",
+      "sha256": "0e16278c5c73380a7141f4b1d565421b1a54d22cbc3a85985389fa6a31561b5d",
+      "effective": "2026-10-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-26",
+      "notice": "ind_prs26102026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. October 29, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs26102026.pdf",
+      "sha256": "61fe83e63703ceb71330c7dd6f71bf015fc8870fa2d357df56f21d02dbb876d0",
+      "effective": "2026-10-29",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-27",
+      "notice": "ind_prs27102026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. October 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs27102026.pdf",
+      "sha256": "db6ca832bf3f151fbf2344abd620394f14ec2425aa759d3c53c51d3dce2a65e6",
+      "effective": "2026-10-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-28",
+      "notice": "ind_prs28102026.pdf",
+      "title": "Exclusion of Triveni Power Transmission Ltd. from Nifty Indices w.e.f. October 30 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs28102026.pdf",
+      "sha256": "29789a009632b450493552204772d2d7b846eb66a40e9e509a1ccecb3d56f9a7",
+      "effective": "2026-10-30",
+      "mentions": true,
+      "included": [],
+      "excluded": [
+        "TRIVENIPT"
+      ],
+      "parts": {
+        "nifty_microcap_250": {
+          "included": [],
+          "excluded": [
+            "TRIVENIPT"
+          ]
+        }
+      },
+      "kind": "index list"
+    },
+    {
+      "issued": "2026-10-29",
+      "notice": "ind_prs29102026.pdf",
+      "title": "Exclusion from Nifty SME Emerge index w.e.f. November 05, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs29102026.pdf",
+      "sha256": "1c6001cbe76bab487e38031694df481c93ff6b66195454d2c12dac2939b4e6bd",
+      "effective": "2026-11-05",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-10-29",
+      "notice": "ind_prs29102026_1.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. November 03, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs29102026_1.pdf",
+      "sha256": "b63931311b4d6b6be440003405f73473c61b150a10e664049f565d6ea437edfc",
+      "effective": "2026-11-03",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-03",
+      "notice": "ind_prs03112026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. November 06, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03112026.pdf",
+      "sha256": "312510833ef1bdbc8315017349f56f04981ad384c4613123cd31dba2635dca70",
+      "effective": "2026-11-06",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-03",
+      "notice": "ind_prs03112026_1.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. November 06, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03112026_1.pdf",
+      "sha256": "ab66d9838397054a9b096107e1e62673f073c378130b8b5f59e95319829608a2",
+      "effective": "2026-11-06",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-04",
+      "notice": "ind_prs04112026.pdf",
+      "title": "Exclusion from Nifty SME Emerge index w.e.f. November 06, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs04112026.pdf",
+      "sha256": "d934255d9504cb26d63ac0052de011b742831c06a02f962097ec8cf40bb2468c",
+      "effective": "2026-11-06",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-04",
+      "notice": "ind_prs04112026_1.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. November 08, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs04112026_1.pdf",
+      "sha256": "ae650b6ea792c6345863c84a72f2ddc381ce486eed1801501d313e8b5ab56b97",
+      "effective": "2026-11-08",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-05",
+      "notice": "ind_prs05112026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. November 09, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs05112026.pdf",
+      "sha256": "b08e3bfe3e24a933ce94081b1a156757909e2d4725e6a31134ab7719a34b2256",
+      "effective": "2026-11-09",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-09",
+      "notice": "ind_prs09112026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. November 13, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs09112026.pdf",
+      "sha256": "9ab84d43fbb2845a855a4956c173dd4e6deaa1eff1ec662cbd7a793bac745b8d",
+      "effective": "2026-11-13",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-12",
+      "notice": "ind_prs12112026.pdf",
+      "title": "NSE Indices launches Nifty 1000 & Nifty1000 Equal Weight Index",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs12112026.pdf",
+      "sha256": "ca84ac3410440aa83ce419e678629a9e96e93cd994a9a358eb3036b126f6f6e8",
+      "effective": null,
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-12",
+      "notice": "ind_prs12112026_1.pdf",
+      "title": "Exclusion of IGL Spirits Ltd. w.e.f. November 16, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs12112026_1.pdf",
+      "sha256": "001da35d9f3fe8d18bdefcbb040da65cc06e8e75ce24e48bc1df3aa14839f090",
+      "effective": "2026-11-16",
+      "mentions": true,
+      "included": [],
+      "excluded": [
+        "IGLSPIRITS"
+      ],
+      "parts": {
+        "nifty_microcap_250": {
+          "included": [],
+          "excluded": [
+            "IGLSPIRITS"
+          ]
+        }
+      },
+      "kind": "index list"
+    },
+    {
+      "issued": "2026-11-13",
+      "notice": "ind_prs13112026.pdf",
+      "title": "Exclusion of Ennature Bio Pharma Ltd. w.e.f. November 17, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs13112026.pdf",
+      "sha256": "fbc852d27041b5fa7f84e309630ded92e3c134af893ad0db852ec3155e2ef835",
+      "effective": "2026-11-17",
+      "mentions": true,
+      "included": [],
+      "excluded": [
+        "ENNATURE"
+      ],
+      "parts": {
+        "nifty_microcap_250": {
+          "included": [],
+          "excluded": [
+            "ENNATURE"
+          ]
+        }
+      },
+      "kind": "index list"
+    },
+    {
+      "issued": "2026-11-18",
+      "notice": "ind_prs18112026.pdf",
+      "title": "Exclusions from Nifty SME Emerge index w.e.f. November 26, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs18112026.pdf",
+      "sha256": "4d7525f1dfd083af88fdbef4c35b58852f157d92a421528e2d81682b33fba726",
+      "effective": "2026-11-26",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-18",
+      "notice": "ind_prs18112026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs18112026_1.pdf",
+      "sha256": "90a0c5c189764995b1a78bc338a06a7ab0e798cfdb15c55ce4ca016a30a5ca27",
+      "effective": "2026-11-19",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-20",
+      "notice": "ind_prs20112026.pdf",
+      "title": "Replacement in indices w.e.f. November 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs20112026.pdf",
+      "sha256": "1bed624855deb826e6f096fa77f38a592dbcf2a3d4efa85a6655d528f21346b0",
+      "effective": "2026-11-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-20",
+      "notice": "ind_prs20112026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. November 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs20112026_1.pdf",
+      "sha256": "9ee626f87edede4255e4ae943da1abf81a33d9cffa97712c20c7ccc674147b72",
+      "effective": "2026-11-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-23",
+      "notice": "ind_prs23112026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. November 27, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23112026.pdf",
+      "sha256": "55713a6aa8e2485146cda45a1caaa29666f45af8365c0b73def6d20e3835cbf1",
+      "effective": "2026-11-27",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-25",
+      "notice": "ind_prs25112026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f.November 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs25112026.pdf",
+      "sha256": "442a0d892ec62d29d7044e2de7f1699e4a9c28cda4058346c541129aa9b206f4",
+      "effective": "2026-11-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-27",
+      "notice": "ind_prs27112026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 02, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs27112026.pdf",
+      "sha256": "d741cb45cc0a6c2aca8a75dd28c0d6a7a3b2f611d9c7a382f9d7f1dac1ba5af3",
+      "effective": "2026-12-02",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-11-30",
+      "notice": "ind_prs30112026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 03, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30112026.pdf",
+      "sha256": "4fc3c17373979b3e973123eb6f85259827672393ec7afbec55f8f90d4ebda6c4",
+      "effective": "2026-12-03",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-01",
+      "notice": "ind_prs01122026.pdf",
+      "title": "Replacements in Nifty India FPI 150 index w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs01122026.pdf",
+      "sha256": "dcf1747bb74f05783b494e8be5c3fbb3f88f0aab4a38b81d3b6a3c9baa018ec8",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-03",
+      "notice": "ind_prs03122026.pdf",
+      "title": "Exclusion of HEG Ltd. (formerly known as HEG Graphite Ltd.) w.e.f. December 07, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03122026.pdf",
+      "sha256": "a27e7bd65117500ab2f0fd7fc6487a5711c09b5a880a61e64208065b6e6298ad",
+      "effective": "2026-12-07",
+      "mentions": true,
+      "included": [],
+      "excluded": [
+        "HEGRAPHITE"
+      ],
+      "parts": {
+        "nifty_smallcap_250": {
+          "included": [],
+          "excluded": [
+            "HEGRAPHITE"
+          ]
+        },
+        "nifty_500": {
+          "included": [],
+          "excluded": [
+            "HEGRAPHITE"
+          ]
+        }
+      },
+      "kind": "index list"
+    },
+    {
+      "issued": "2026-12-03",
+      "notice": "ind_prs03122026_1.pdf",
+      "title": "Replacement in indices w.e.f. December 11, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03122026_1.pdf",
+      "sha256": "4ec67e1abdc7df8cab4b321a3ed310b2045d4210fdd6e0f2e0a104d91ba47c63",
+      "effective": "2026-12-11",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-04",
+      "notice": "ind_prs04122026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 09, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs04122026.pdf",
+      "sha256": "31c22d90eb1cf8468d4ec9acb0e527375b7f35a5353693996aa1c8081b0257da",
+      "effective": "2026-12-09",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-07",
+      "notice": "ind_prs07122026.pdf",
+      "title": "Maturity of Nifty Fixed Income indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs07122026.pdf",
+      "sha256": "8f19f1eb071ea261e409b18dc29719b2a93a21e9d04a49eba1fb35a925a9ccc4",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-07",
+      "notice": "ind_prs07122026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 10, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs07122026_1.pdf",
+      "sha256": "e1dc5c0eaa5d9202c9a0a5e60b7c249f6a2b63fb33a7f652496a88ff0b2005ca",
+      "effective": "2026-12-10",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-09",
+      "notice": "ind_prs09122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 14, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs09122026.pdf",
+      "sha256": "85fcb22234ed2fcda6199bdcb20c76c24761e219418a59f4f97617faf3a78e2e",
+      "effective": "2026-12-14",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-10",
+      "notice": "ind_prs10122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 15, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs10122026.pdf",
+      "sha256": "b7d83bc461f46bf7d9f8476be201a80eb27568f0d48fa81ad4e93f9cf7127a69",
+      "effective": "2026-12-15",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-10",
+      "notice": "ind_prs10122026_1.pdf",
+      "title": "Exclusion from Nifty SME Emerge index w.e.f. December 17, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs10122026_1.pdf",
+      "sha256": "7362fc728bb761b65a717913f286eda968ccf9ff7c47973129615c1b6ffbe527",
+      "effective": "2026-12-17",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026.pdf",
+      "title": "Revision in criteria and replacements in indices",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026.pdf",
+      "sha256": "f141d7ebf8c253c9d20029e583b0ab22928ffbc482166abe6409d6747480e222",
+      "effective": "2026-12-31",
+      "mentions": true,
+      "included": [
+        "DHOOTTRANS",
+        "MILKYMIST"
+      ],
+      "excluded": [
+        "HEGAM",
+        "INDIAGLYCO"
+      ],
+      "parts": {
+        "nifty_smallcap_250": {
+          "included": [
+            "DHOOTTRANS"
+          ],
+          "excluded": [
+            "HEGAM"
+          ]
+        },
+        "nifty_500": {
+          "included": [
+            "DHOOTTRANS"
+          ],
+          "excluded": [
+            "HEGAM"
+          ]
+        },
+        "nifty_microcap_250": {
+          "included": [
+            "MILKYMIST"
+          ],
+          "excluded": [
+            "INDIAGLYCO"
+          ]
+        }
+      },
+      "kind": "table"
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 18, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026_1.pdf",
+      "sha256": "08bf98c7a0c87458757d13d71717a00f51f8c6036a92c99d912d892d204dd218",
+      "effective": "2026-12-18",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026_2.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 16, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026_2.pdf",
+      "sha256": "065636c7673a2ec4b7691bc61273e047675cdff8df6ac096a54075103e88de6e",
+      "effective": "2026-12-16",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-14",
+      "notice": "ind_prs14122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 17, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs14122026.pdf",
+      "sha256": "04330ba4e7963dde41d083ae70e4b05fa0d69ae648e4e4861eeb8bc23273480f",
+      "effective": "2026-12-17",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-15",
+      "notice": "ind_prs15122026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 18, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs15122026.pdf",
+      "sha256": "0d2be20c10c72a3b1feaf7a9d561dd8204ec20c3f467e6fe9509d4c72e3d4da7",
+      "effective": "2026-12-18",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-16",
+      "notice": "ind_prs16122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 21, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs16122026.pdf",
+      "sha256": "bb6736aa9da0cf08006e91c13d72940dbcbc1efbf24431e1f0d14fefbf88740b",
+      "effective": "2026-12-21",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-17",
+      "notice": "ind_prs17122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 22, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs17122026.pdf",
+      "sha256": "a48776c2440a97ccd62f80735a9c263d5c2f296319b28845c15cc6cb376b6235",
+      "effective": "2026-12-22",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-18",
+      "notice": "ind_prs18122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 23, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs18122026.pdf",
+      "sha256": "827cce5cd2ef3f91c5d17b423c56302fc959a673c6f69fe6746caa1f80318d96",
+      "effective": "2026-12-23",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-21",
+      "notice": "ind_prs21122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 24, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs21122026.pdf",
+      "sha256": "35a414f21e10f9e2de8f62754626d06fe5c81c2e0517bbb34fbe2465145ef657",
+      "effective": "2026-12-24",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-22",
+      "notice": "ind_prs22122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 28, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs22122026.pdf",
+      "sha256": "bd4e53476eba2a09084245cc2fd541bdaac3b666c868fa0f4c57d6dc8c24a0aa",
+      "effective": "2026-12-28",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-23",
+      "notice": "ind_prs23122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23122026.pdf",
+      "sha256": "04b073bdf89e8b444d92840f5b1dc8a0ebefb835275ff7b247f858e216b58ac7",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-23",
+      "notice": "ind_prs23122026_1.pdf",
+      "title": "Replacements in indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23122026_1.pdf",
+      "sha256": "9555e8b3113ebe5c17e31fc677b37d401511587391e412c8843b4f1eeaddb7cd",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-24",
+      "notice": "ind_prs24122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs24122026.pdf",
+      "sha256": "1510ec90191639bb7c2b2a044c2d54605d689120c717b9a64311a3eb18a86ec3",
+      "effective": "2026-12-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-24",
+      "notice": "ind_prs24122026_1.pdf",
+      "title": "Inclusions in Nifty IPO w.e.f. December 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs24122026_1.pdf",
+      "sha256": "94f5b92b42032b0b775001ebd31d544312ed5866580ab99d13d719f2943abbee",
+      "effective": "2026-12-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-28",
+      "notice": "ind_prs28122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 31,2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs28122026.pdf",
+      "sha256": "c71b20b169ea5fa8a79eadcbeceb93b7d2f8f111b45c1e4ed83aa8ea28dbce79",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-28",
+      "notice": "ind_prs28122026_1.pdf",
+      "title": "Replacements in Nifty IPO w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs28122026_1.pdf",
+      "sha256": "6370a0ee81934a4d3835f13adab4fe47e71d5fa77780f375b48750f63c82c7cf",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-29",
+      "notice": "ind_prs29122026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. January 01, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs29122026.pdf",
+      "sha256": "f8ea93b5a78dfd7fbe870d94e4487f86a09032c9810abcf23afe1783b4220279",
+      "effective": "2027-01-01",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-30",
+      "notice": "ind_prs30122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. January 04, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30122026.pdf",
+      "sha256": "b4f7883a34b8386cdc3a5f8352166cf81bde72cae1e0bd283c18c18b3c53004e",
+      "effective": "2027-01-04",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-30",
+      "notice": "ind_prs30122026_1.pdf",
+      "title": "Exclusion from Nifty SME Emerge w.e.f. January 01, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30122026_1.pdf",
+      "sha256": "263f0323f09822cd65d6d676c66d2904f4c22b2ecc34cab9ab2e4ca08d679dad",
+      "effective": "2027-01-01",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-31",
+      "notice": "ind_prs31122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. January 05, 2027",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs31122026.pdf",
+      "sha256": "c0dc1875ab212840bc7ebbc138faef480355c0694f3c547d0e9a55bf686da2fc",
+      "effective": "2027-01-05",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    }
+  ]
+}
