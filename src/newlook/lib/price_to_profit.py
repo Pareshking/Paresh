@@ -295,6 +295,44 @@ def growth_a_share(symbols, x: Inputs) -> dict[str, float]:
     return out
 
 
+# ── the profit of the business for one share ──────────────────────────────────
+
+def shares_on(s: str, day: pd.Timestamp, x: Inputs | None) -> float | None:
+    """The number of its shares on a day, in crore of today's shares; None where no file has it."""
+    held = [(d, n) for d, n in x.counts.get(s, ()) if d <= day] if x else []
+    return held[-1][1] * float(np.prod([k for d, k in x.steps.get(s, ()) if held[-1][0] < d <= x.day] or [1.0])) if held else None
+
+
+def spread_over(s: str, x: Inputs | None, ends: list, net: list, eps: list) -> list[float | None]:
+    """Over how many shares (crore, today's) the whole group's profit of each quarter or year is spread: its profit over its profit a share, more than the
+    number of shares where outside owners hold a part of its companies. A profit near nought, or one of which they got more than all, gives no such
+    number: then it is the middle one of the five nearest, and no less than the shares there were. None where no file has those either."""
+    own = [p / e if _good(p) and _good(e) and p * e > 0 else None for p, e in zip(net, eps, strict=True)]
+    sure = [i for i, n in enumerate(own) if n is not None and (abs(net[i]) >= 5 or float(net[i]) % 1)]      # of a few whole crores it is a guess
+    now = (shares_on(s, x.day, x) or float(x.shares_now.get(s, np.nan))) if x else np.nan
+    out: list[float | None] = []
+    for i, n in enumerate(own):
+        near = [own[k] for k in sorted((k for k in sure if k != i), key=lambda k, i=i: abs(k - i))[:5]]
+        usual = max(_median(near), shares_on(s, ends[i], x) or 0) if near else None
+        others = [v for v in (usual, now) if v and v > 0]
+        out.append(n if n is not None and (not others or any(not _far(n, v) for v in others)) else others[0] if others else None)
+    return out
+
+
+def business_a_share(eps: float | None, net: float, x: float, over: float | None) -> float | None:
+    """What one share earned without other income, where the whole profit was `net` crore, `x` without other income, and `eps` rupees a share: the same
+    part of both while the business is a part of the profit. Where it is more than that, or the profit and the profit a share have two signs, such a part
+    is blown up or turned round (Adani Green, December 2025: \u22120.25 rupees a share, 5 crore in all, the business \u2212257: 12.86): there what is taken out
+    goes by the number of shares it is spread over. None where nobody knows that number."""
+    if eps is None or not _good(net) or not _good(x):
+        return None
+    if x == net:
+        return eps
+    if eps * net > 0 and abs(x) <= abs(net):
+        return eps * x / net
+    return eps - (net - x) / over if over else None
+
+
 def first_count(rows: pd.DataFrame) -> pd.Series:
     """For the middle of a list: a loss is the dearest (infinite); one that is not clear keeps its first count."""
     why = rows["why_without"].astype(str)
