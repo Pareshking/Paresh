@@ -88,6 +88,28 @@ def test_a_split_after_the_profit_was_read_is_counted_in(symbol):
     assert got.at[symbol, "filed"] == pytest.approx(close / (sum(eps) / became), rel=.01) == pytest.approx(times, abs=.4)
 
 
+# ── S369, 2: a low tax bill that lifts the profit ─────────────────────────────
+
+def test_itcs_quarter_of_the_split_off_hotels_is_marked_and_nothing_is_compared_with_it():
+    """January to March 2025: 8% tax and ₹15,391 crore of other income, as the company filed it (crore rupees). The quarter is marked; the
+    quarters round it are not; the profit before tax goes to the page beside the profit after it."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import stock
+    rows = [("2024-03-31", 17038, 6302, 868, 6774, 23, 5191, 4.10), ("2024-06-30", 17778, 6545, 771, 6903, 25, 5177, 4.08), ("2024-09-30", 19990, 6552, 690, 6811, 26, 5054, 3.99),
+            ("2024-12-31", 18790, 6362, 803, 6740, 26, 5013, 3.94), ("2025-03-31", 18765, 6519, 15391, 21489, 8, 19808, 15.76), ("2025-06-30", 21495, 6816, 751, 7128, 25, 5343, 4.19),
+            ("2025-09-30", 19502, 6695, 739, 6979, 26, 5187, 4.09), ("2025-12-31", 20047, 6883, 322, 6754, 26, 5018, 3.94), ("2026-03-31", 17825, 6924, 700, 7173, 24, 5470, 4.30),
+            ("2026-06-30", 19114, 5181, 1148, 5861, 23, 4509, 3.51), ("2026-09-30", 20269, 5645, 579, 5695, 26, 4229, 3.33)]
+    q = pd.DataFrame(rows, columns=["quarter_end", "sales", "operating_profit", "other_income", "pbt", "tax_pct", "net_profit", "eps"])
+    q = q.assign(quarter_end=pd.to_datetime(q["quarter_end"]), symbol="ITC", basis="consolidated", sales_label="Sales", fetched=T("2026-11-25")).astype(dict.fromkeys(q.columns[1:], float))
+    kinds = pd.DataFrame({"Sector": "x", "Industry": "x", "Basic_Industry": "x"}, index=["ITC"])
+    g = NS(quarters=q, inputs=price_to_profit.Inputs(day=T("2026-12-31"), quarters=q, price=pd.Series({"ITC": 300.0}), shares_now=pd.Series({"ITC": 1250.0}), sector=kinds, steps={}))
+    sent, years, _ = stock.quarters_of(g, "ITC")
+    assert [r["e"] for r in sent if r.get("odd")] == ["2025-03-31"]
+    assert [r["pbt"] for r in sent] == list(q["pbt"])
+    assert "looks as if a one-off is in it" in cut("stock", "if(o1.length)out.push(", "\n")
+
+
 # ── S373: one average of 200 days ─────────────────────────────────────────────
 
 def _year_of(closes: pd.Series):
