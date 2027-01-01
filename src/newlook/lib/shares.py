@@ -168,15 +168,15 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         way = lambda a, b, at=at: "core" if at("told", a) and at("told", b) else "ours"  # noqa: E731 - two quarters by one way of counting
         n1, n0, e1, e0 = (at(c, d) for c in ("net_profit", "eps") for d in (end, was))
         (x1, x0), exact = (at(way(end, was), d) for d in (end, was)), bool(at("exact", end) and at("exact", was))
-        small = x0 is not None and 0 < x0 < profits.SMALL and not exact          # whole crores give no per cent of it (S364)
+        small = x0 is not None and 0 <= x0 < profits.SMALL and not exact         # whole crores give no per cent of it (S364); nought is no loss
         lender = bool(g["lender"].iloc[-1]) if g is not None and len(g) else False
         growth = None if small else _grew(x1, x0)
         b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
              "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
-             "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago" if x0 <= 0 else "too small"}
+             "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago" if x0 < 0 else "too small"}
         # the profit as filed, where it tells the other way round
         b["np1"] = b["np0"] = None
-        if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
+        if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 < 0 < n0)):
             b["np1"], b["np0"] = shown(n1), shown(n0)
         b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end, small)
         b |= _kept_of_sales(g, ends, s in finance)
@@ -230,7 +230,7 @@ def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end, smal
     if growth is None and apart is None and not small or e1 is None or e0 is None:
         return out
     if e1 <= 0 or e0 <= 0:
-        return out | {"share_why": "loss now" if e1 <= 0 else "loss a year ago"}
+        return out | {"share_why": "loss now" if e1 <= 0 else "loss a year ago" if e0 < 0 else None}
     listed = inputs.listed.get(s)
     # how many more shares, by the numbers held (S389); of a company listed since, the number before was of another make
     held = None if listed is not None and listed > was else share_counts.more(getattr(inputs, "counts", {}).get(s), end, was, inputs.steps.get(s, ()))
