@@ -1,4 +1,4 @@
-"""S408: the new pages Market, Indices, Sectors, Guide and Data with a file that is missing, a week old or empty. A page may say less, never something wrong,
+"""S409: the new pages Market, Indices, Sectors, Guide and Data with a file that is missing, a week old or empty. A page may say less, never something wrong,
 and it never stops. Each test takes one file away from made-up data."""
 from __future__ import annotations
 
@@ -530,3 +530,137 @@ def test_nothing_is_counted_of_trades_worked_out_without_the_closes_or_the_lists
     assert past_prices.trades_as_recorded({"baseline": {}}) and not past_prices.trades_as_recorded(None)
     monkeypatch.setattr(nse_prices, "load", lambda *_: None)
     assert not past_prices.trades_as_recorded({"baseline": {}})
+
+
+# ── what Indices says then ────────────────────────────────────────────────────
+
+PUT = "const T_={},put=(k,t)=>{T_[k]=String(t).replace(/<[^>]*>/g,'').replace(/\\u00a0/g,' ')},mthOf=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),full=s=>longDay(s)+' '+s.slice(0,4);"
+
+
+def test_indices_tells_no_fall_and_no_rule_since_2000_without_the_closes_since_1999():
+    """"Since 2000, crashes included, it is about 0% for the Nifty 500" stood there, for 15%."""
+    from tests.test_s388_second_reader import cut, said
+    fall = cut("indices", "{const F=HELD.fall,z=", ",\n ()=>{const T=HELD.ten")
+    ten = cut("indices", "{const T=HELD.ten;", ",\n ()=>{put('agesline'")
+    held = {"last_whole": 2026, "yrs": {"Nifty 500": {}}, "fall": {"same": {"Nifty 50": -11, "Smallcap 250": -15, "Microcap 250": -17}, "since_2000": None}, "ten": None}
+    told = said(f"(()=>{fall})();(()=>{ten})();const out=T_", [{"HELD": held}, {"HELD": {**held, "fall": {**held["fall"], "since_2000": -15.2}}}], PUT)
+    assert told[0]["usual"].endswith("17% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it is about 15% for the Nifty 500.")
+    assert told[0]["tenline"] == "what the average of ten months gave is not here yet."
+
+
+def test_indices_names_market_only_beside_what_it_tells_of_a_years_profit():
+    """"One quarter, our count. (Market)." stood there."""
+    from tests.test_s388_second_reader import PAGES, cut, said
+    piece = cut("indices", "{const GR={'-1':", "\n")
+    before = PUT + "const E=[{}],document={querySelectorAll:()=>E},YEAR='2026',NOW='2026-12-31',side=v=>Math.sign(v),ofOne=(w,v)=>w[side(v)];"
+    told = said(f"{piece};const out=E[0].innerHTML", [{"HELD": {"yp": [None, None], "records": {"base": None}}}, {"HELD": {"yp": [10.0, 22.0], "records": {"base": "2024-09-26"}}}], before)
+    assert told[0] == "" and told[1].endswith('in the 27 months since September 2024 (<a href="market#profit">Market</a>).')
+    assert (PAGES / "indices" / "page.html").read_text(encoding="utf-8").count('One quarter, our count. <span class="yp"></span></p>') == 2
+
+
+@pytest.mark.parametrize("counted, told", [(120, True), (110, False)])
+def test_indices_tells_what_the_middle_company_costs_only_when_nearly_all_are_counted(monkeypatch, caplog, counted, told):
+    """Without the companies' trades 76 of 750 were left out, most of them dear or at a loss: 36 times for 38."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import indices as page
+    names = [f"C{i:03d}" for i in range(120)]
+    cost = pd.Series(np.linspace(10, 60, 120), index=names).where(np.arange(120) < counted)
+    rows = pd.DataFrame({"business_a_share": 100 / cost, "price": 100.0, "why_without": ""}, index=names)
+    monkeypatch.setattr(page, "last_close", lambda *_: pd.Series(100.0, index=names))
+    monkeypatch.setattr(page.price_to_profit, "site_inputs", lambda *_: NS(shares_now=pd.Series(1e6, index=names), price=pd.Series(100.0, index=names)))
+    monkeypatch.setattr(page.price_to_profit, "table", lambda *_: rows)
+    monkeypatch.setattr(page.price_to_profit, "first_count", lambda *_: cost)
+    monkeypatch.setattr(page.price_to_profit, "middle", lambda *_: 35.0)
+    got = page.middle_cost(NS(deep=pd.DataFrame(1.0, index=DAYS[-2:], columns=names)), set(names), DAY)
+    assert (got is not None) == told and ("not told" in caplog.text) == (not told) and (not told or got["n"] == 120)
+
+
+# ── Sectors: the companies that left ──────────────────────────────────────────
+
+def test_sectors_tells_no_year_while_the_sector_of_those_that_left_is_not_known(files, caplog):
+    """Without nse_classification.csv healthcare had risen 9.3% in six months, for 10.8%, over 690 companies for 749."""
+    for s in list(files.groups)[:10]:
+        del files.groups[s]
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["sp"]["6"] is None and d["tells"] is None and d["pf"] == {} and d["g"]["sector"]["Healthcare"]["up"][0][1] == 140
+    assert "the sector of 10 of 150" in caplog.text
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_sectors_tells_no_change_by_value_while_the_value_of_those_that_left_is_not_known(files, monkeypatch, held):
+    """Without nse_market_caps.csv 15 of 18 sectors had done better by value than their middle company, for 13."""
+    from src.newlook.lib import systems
+    tm = systems.all_of()["total_market"]
+    tm.ranking = tm.ranking[10:]
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": tm})
+    if not held:
+        (files.tmp / "nse_market_caps.csv").unlink()
+    big = sectors(files)["g"]["sector"]["Healthcare"]["big"]
+    assert big[1] is not None and (big[2] is not None) == held and (big[4] is not None) == held
+
+
+def test_the_script_of_sectors_stands_when_nobody_knows_who_was_in_a_sector():
+    """Its list of sectors was sorted by a lead that is not known without membership_history.json: the page stopped at its head."""
+    from tests.test_s388_second_reader import cut, said
+    piece = cut("sectors", "const ranked=l=>", "/* whole points") + cut("sectors", "const K=ranked", "/* without the lists") + cut("sectors", "const LEADS=", "if(!LEADS)")
+    one = lambda lead: {"sector": {k: {"n": 20, "sp": {"6": None if lead is None else [v, v]}} for k, v in (("A", 1), ("B", lead))}, "industry": {}}  # noqa: E731
+    assert said(piece + "const out=[K,LEADS]", [{"G": one(None)}, {"G": one(5)}]) == [[["A", "B"], False], [["B", "A"], True]]
+
+
+def test_sectors_tells_nothing_of_indices_it_does_not_have():
+    """Without the long part of the index file: "The exchange's sector indices since –", "None began later", "0 of the exchange's 0 sector indices"."""
+    from tests.test_s388_second_reader import cut, said
+    of = cut("sectors", "{const M=HELD.months,m=MON[+M.at(-1)", ",\n ()=>{put('agesline'")
+    before = PUT + "const MONTHEND=true,P={textContent:''},$=()=>({closest:()=>P});"
+    held = {"months": ["2025-12-31", "2026-12-31"], "falls": {}}
+    assert said(f"(()=>{of})();const out=[P.textContent,T_.later4]", [{"HELD": held}, {"HELD": {**held, "falls": {"Media": {"start": "2013-01-01"}}}}], before) == [["Not here yet.", "None"], ["", "One"]]
+    young = cut("sectors", "const nI=", "\n")
+    assert said(f"{young};const out=T_.young", [{"Y": [], "HELD": {"ix": {}}}, {"Y": [1], "HELD": {"ix": {"a": 1, "b": 2}}}], PUT) == [
+        "The exchange’s sector indices are not here yet. What “lead”, “breadth” and “place” mean here.", "1 of the exchange’s 2 sector indices are younger than twelve months. What “lead”, “breadth” and “place” mean here."]
+
+
+def test_an_index_without_its_name_is_read_by_its_key():
+    """Without nse_index_groups.csv a list of Sectors named "nifty_capital_goods"."""
+    from src.newlook.lib.index_counts import plain_name
+    assert [plain_name(k) for k in ("nifty_capital_goods", "nifty_it", "nifty500_healthcare", "nifty_healthcare_index", "nifty_financial_services_25_50")] == [
+        "Capital Goods", "IT", "Nifty 500 Healthcare", "Healthcare", "Financial Services 25 50"]
+    assert plain_name("Nifty 50") == "Nifty 50" and plain_name("NIFTY500 Value 50") == "Nifty 500 Value 50"
+
+
+def test_sectors_says_the_exchange_keeps_no_index_only_when_it_has_its_list():
+    """Without nse_sector_index_map.csv, or the finer list for the industries, each opened row said "The exchange keeps no index of just these companies"."""
+    from tests.test_s388_second_reader import cut, said
+    piece = cut("sectors", "const ixWords=", "const a=ix[5]") + "};const out=['sector','industry'].map(l=>ixWords({},null,0,l).includes('keeps no index'))"
+    row = ["Bank", "2012-02-21", 1, 1, 1, 1, 1, 1, True, "Financial Services"]
+    assert said(piece, [{"HELD": {"ix": {}}}, {"HELD": {"ix": {"nifty_bank": [*row, None]}}}, {"HELD": {"ix": {"nifty_bank": [*row, "Banks"]}}}]) == [[False, False], [True, False], [True, True]]
+
+
+def test_indices_counts_no_record_without_the_day_of_the_markets_top():
+    from tests.test_s388_second_reader import cut, said
+    of = cut("indices", "{const k=REC.filter(", "},\n") + "}"
+    rest = {"REC": [{"k": "m", "rec": "2024-09-27", "c": 1.0}], "BY": {}, "MKT": "m"}
+    told = said(f"(()=>{of})();const out=T_.records", [{"B0": None, **rest}, {"B0": "2024-09-26", **rest}], PUT)
+    assert told[0] == "Which indices have set a record since the market’s top is not here yet." and told[1].startswith("All of 1 indices have set a record since the market’s top of 26 September 2024")
+
+
+def test_sectors_stands_when_the_list_cannot_be_made(files, monkeypatch, caplog):
+    """Without nse_tv_classification.csv the list's own sectors are not known, and the page stopped for a mark beside twenty shares."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import sectors as page
+    from src.newlook.lib import systems
+    assert len(sectors(files)["twenty"]) == 20
+
+    class NoList(NS):
+        @property
+        def book(self):
+            raise FileNotFoundError("nse_tv_classification.csv")
+    tm = systems.all_of(None, "total_market")["total_market"]
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": NoList(**{k: v for k, v in vars(tm).items() if k != "book"})})
+    assert sectors(files)["twenty"] is None and "the list could not be made" in caplog.text
+    assert page.on_the_list(tm) == [f"C{i:03d}" for i in range(20)]
+    from tests.test_s388_second_reader import cut, said
+    row = "const out=" + cut("sectors", "!HELD.twenty?", "]])}<p class")
+    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["whether it is on the list is not here yet"]
+    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is on the list, on paper", ""]

@@ -321,7 +321,8 @@ def middle_cost(tm: Any, members: set[str], day: pd.Timestamp) -> dict | None:
     cost = price_to_profit.first_count(rows).dropna()
     caps = pd.to_numeric(x.shares_now, errors="coerce") * x.price
     both = cost.index.intersection(caps.dropna().index)
-    if len(both) < 100:
+    if len(both) < max(100, .95 * len(rows)):        # most of those left out cost much or lose money: the middle of the rest would be too low
+        logger.warning("New look, Indices: what %d of %d companies cost is not known; the middle one is not told.", len(rows) - len(both), len(rows))
         return None
     z = cost[both].to_numpy(float)
     paid = pd.to_numeric(rows["business_a_share"], errors="coerce").reindex(both) / pd.to_numeric(rows["price"], errors="coerce").reindex(both)

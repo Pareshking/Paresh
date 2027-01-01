@@ -55,11 +55,29 @@ def plain(raw) -> str | None:
     return raw.replace(",", "").strip() if isinstance(raw, str) and raw.strip() else None
 
 
+def nearly_all(members: Any, known: Any, what: str) -> bool:
+    """Whether `what` is known of all but one in fifty of the companies of a year ago. Without nse_classification.csv or nse_market_caps.csv it is not known
+    of those that left the index, and the rest would be told as all."""
+    unknown = len(set(members) - set(known))
+    if unknown * 50 > len(members):
+        logger.warning("New look, Sectors: %s of %d of %d companies of a year ago is not known; what hangs on it is not told.", what, unknown, len(members))
+    return unknown * 50 <= len(members)
+
+
 def groups_of() -> dict[str, dict[str, str]]:
     """{"sector" | "industry": {share: its group}}: the site's one map of sectors, and the finer industry of the same list."""
     from src.loaders.nse_classification import fetch_sector_map
     c = _held("reference/nse_classification.csv", ["Symbol", "Industry"]).drop_duplicates("Symbol").set_index("Symbol")
     return {"sector": {s: plain(v) for s, v in fetch_sector_map().items() if plain(v)}, "industry": {s: plain(v) for s, v in c["Industry"].items() if plain(v)}}
+
+
+def on_the_list(tm: systems.System) -> list[str] | None:
+    """The shares of the list; None, and a line in the log, when it could not be made (without nse_tv_classification.csv): the page marks them only."""
+    try:
+        return sorted(tm.book["Symbol"])
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("New look, Sectors: the list could not be made (%s); its shares are not marked.", type(exc).__name__)
+        return None
 
 
 def _held(name: str, columns: list[str], **how) -> pd.DataFrame:
@@ -190,6 +208,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     ago = {m: mf.on_or_before(sessions, day - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}
     r = tm.ranking.drop_duplicates("Symbol")
     rank = r.set_index("Symbol")
+    if histories[MARKET] and not nearly_all(members_on(histories[MARKET], ago[12], canonical=True), groups["sector"], "the sector"):
+        histories = dict.fromkeys(histories, {})         # the sectors of today's companies alone are told
     tm_on = lambda d: members_on(histories[MARKET], d, canonical=True) or (set(rank.index) if d == day and not histories[MARKET] else set())  # noqa: E731
     today = sorted(tm_on(day) & set(px.columns))
 
@@ -228,6 +248,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         return value.reindex(change.index) * filled.loc[d].reindex(change.index) / last.reindex(change.index)
     in_year = sp.moved(px, tm_on(y0), y0, y1)
     then_worth, month_worth = worth(y0, in_year), worth(ago[1], moved[1])
+    if not nearly_all(in_year.index, then_worth.dropna().index, "the value"):
+        then_worth = then_worth[:0].reindex(in_year.index)
     for lv, of in groups.items():
         for name, o in g[lv].items():
             here = value.reindex([s for s in today if of.get(s) == name]).dropna().sort_values(ascending=False)
@@ -248,7 +270,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named)}
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
-    out["twenty"] = sorted(tm.book["Symbol"])
+    out["twenty"] = on_the_list(tm)
     out["deal"] = {}
     for lv in groups:
         big = [o["sp"]["6"] for o in g[lv].values() if o["n"] >= sc.RANKED and o["sp"]["6"]]
