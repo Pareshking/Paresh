@@ -1,0 +1,48 @@
+"""python data_paid.py : what each ranked share paid in the last twelve months, and its change over them with the payments and without. Writes D.paid into data_data.json (data_data.py calls it too).
+Four traps, each avoided here: the file of events names nearly every payment twice, in two spellings (one a day is taken, and the two must agree); a payment before a split or a gift of shares is
+counted in shares of today (Bosch: 270 before 1 became 20 is 13.50); a very large dividend that is already out of our prices is put back before it is counted (PTC, Federal-Mogul Goetze); and a
+share whose year cannot be counted safely gets a reason instead of a figure: part split off after a payment, two price files that differ, less than a year of prices, two amounts in the notices, our price not the exchange's.
+Per share: [rupees a share, with, without, reason, lump] ; reason '' or one of off, two, young, amount, price ; lump: the rupees as paid, where a split came after"""
+import json,os,re,numpy as np,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__)); S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; A,L=pd.Timestamp('2025-12-24'),pd.Timestamp('2026-12-24')
+def rupees(p):
+    'the rupees of one line. A trust names the whole first and then its parts: only the whole counts'
+    t=p.lower().replace(',',''); v=[float(x) for x in re.findall(r'\d*\.?\d+',t)] if p==p.upper() else [float(x) for x in re.findall(r'(?:r[se]\.?|-)\s*(\d*\.?\d+)',t)]
+    return v[0] if t.startswith(('distribution','dist')) else sum(v)
+def paid(D1,say=print):
+    oc=json.load(open(H+'/data_names.json'))['oc']; co=[c[0] for c in D1['co']]; have=set(co); key=lambda s:s if s in have else oc.get(s,s)
+    e=pd.read_parquet(D+'events/corporate_actions.parquet',columns=['symbol','kind','ex_date','purpose']); e.ex_date=pd.to_datetime(e.ex_date); known=e.ex_date.max(); assert e.ex_date.min()<A
+    e=e[(e.kind=='dividend')&(e.ex_date>A)&(e.ex_date<=L)].copy(); e['s']=e.symbol.map(key); e=e[e.s.isin(have)]; pay={}; odd=set(); lines=len(e)
+    for (s,d),g in e.groupby(['s','ex_date']):
+        two=[sum(rupees(p) for p in q) for q in ([p for p in g.purpose.unique() if p!=p.upper()],[p for p in g.purpose.unique() if p==p.upper()]) if q]
+        up=[rupees(p) for p in g.purpose.unique() if p==p.upper()]
+        if len(two)==2 and abs(two[0]-two[1])>.006 and any(abs(two[0]-x)>.006 for x in up): say('two spellings differ',s,d.date(),two,list(g.purpose.unique())); odd.add(s)
+        if two[0]<=0: say('no amount',s,d.date(),list(g.purpose.unique())); odd.add(s)
+        pay.setdefault(s,[]).append((d,two[0]))
+    ch={}
+    for c in D1['ch']:
+        if A<pd.Timestamp(c[0])<=L: ch.setdefault(c[1],[]).append((pd.Timestamp(c[0]),c[9],c[8]))
+    need=[s for s in pay]; cols=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); cols.index=pd.to_datetime(cols.index); C=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1); C.index=pd.to_datetime(C.index)
+    raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','value'],filters=[('date','>=',pd.Timestamp('2025-12-10')),('date','<=',A)]); raw=raw[~raw.series.isin(['BL','IL','GS','GB','T0'])]; raw['s']=raw.symbol.map(key); raw=raw.sort_values('value').drop_duplicates(['date','s'],keep='last').set_index(['s','date']).close
+    two=set(D1['faults']['two']); out={}; why={}
+    for s in need:
+        p=(cols[s] if s in cols else C[s] if s in C else pd.Series(dtype=float,index=pd.DatetimeIndex([]))).dropna().astype(float); H1=sorted(ch.get(s,[])); f=lambda d,k:float(np.prod([x for t,q,x in H1 if t>d and q in k]))
+        COUNT=('split','bonus','consolidation'); r=''; same=[t for t,q,_ in H1 for d,_a in pay[s] if t==d and q in COUNT]
+        amt=sum(a*f(d,COUNT) for d,a in pay[s]); lump=sum(a for d,a in pay[s]); w=wo=None; b=p[:A]
+        if s in odd or same: r='amount'
+        elif any(t>d and q=='demerger' for t,q,_ in H1 for d,_a in pay[s]): r='off'
+        elif s in two: r='two'
+        elif not len(b) or (A-b.index[-1]).days>7: r='young'
+        elif p.index[-1]!=L: r='price'
+        else:
+            p0=b.iloc[-1]; q0=raw[s][b.index[-1]] if (s,b.index[-1]) in raw.index else None; every=float(np.prod([x for _,_,x in H1]))
+            if q0 is None or abs(q0*every/p0-1)>.012: r='price'; say('our price is not the exchange’s',s,q0,every,p0)
+            else:
+                p0=p0/float(np.prod([x for _,q,x in H1 if q=='dividend'])); wo=(p.iloc[-1]/p0-1)*100; w=((p.iloc[-1]+sum(a*f(d,COUNT+('rights',)) for d,a in pay[s]))/p0-1)*100
+        if r=='amount': amt=None
+        why[r]=why.get(r,0)+1; out[s]=[None if amt is None else round(amt,4),None if w is None else round(float(w),3),None if wo is None else round(float(wo),3),r,round(lump,4) if abs(lump-(amt or lump))>.004 else 0]
+    big=set(co[:D1['ranked750']]); X=pd.DataFrame([(s,v[1]-v[2],v[1],v[2]) for s,v in out.items() if v[1] is not None and s in big],columns=['s','d','w','wo'])
+    say('payments',lines,'lines,',sum(map(len,pay.values())),'payments,',len(pay),'shares; of the 750',len(big&set(pay)),'paid,',len(X),'counted: middle',round(X.d.median(),2),'points, under one',int((X.d<1).sum()),', over three',int((X.d>3).sum()),', a fall becomes a gain',int(((X.wo<0)&(X.w>=0)).sum())); say('reasons',why,{s:v for s,v in out.items() if v[3] in('off','two','price','amount')})
+    say({s:out.get(s) for s in ('ITC','BOSCHLTD','PTC','FMGOETZE')}); return dict(known=str(known.date()),s=out)
+if __name__=='__main__':
+    D1=json.load(open(H+'/data_data.json')); D1['paid']=paid(D1); t=json.dumps(D1,ensure_ascii=False,separators=(',',':'),allow_nan=False); open(H+'/data_data.json','w').write(t); print(len(t)//1024,'KB')

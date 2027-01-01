@@ -8,6 +8,8 @@ data_cache/
 !data/reference/weekly_fill_extra.parquet
 !data/reference/weekly_fill_nano.parquet
 !data/nse_indices_history.parquet
+!data/at_limit_history.parquet
+!data/reference/nse/results_filed.parquet
 !nse_index_rebuild/archive/share_readings.parquet
 user_watchlist.json
 
@@ -28,6 +30,7 @@ build/
 develop-eggs/
 eggs/
 lib/
+!src/newlook/lib/
 lib64/
 parts/
 sdist/
@@ -106,3 +109,6 @@ data/nse_prices/closes.parquet
 # A file a script writes beside its target and then renames into place (S264 R20): a run cut off between
 # the two leaves it, and the sync commits data/ after its steps.
 *.tmp
+
+# Figures the new pages keep in files of their own, made by the app as it runs (src/newlook/lib/pieces.py).
+static/newlook/made/

@@ -1,0 +1,62 @@
+"""then.json for check_figures.js, for the fourth repair: counted again without data.py or data_r4.py, in another way and, for the prices, from the other file (the long one, adjusted_close_2008_on; the short one only for shares it does not hold)."""
+import json, numpy as np, pandas as pd
+B='/tmp/claude-0/s/737984279691/scratchpad/studio/'; DAY=pd.Timestamp('2026-12-24'); OLD=pd.Timestamp('2026-11-23')
+S=sorted({r['s'] for f in('rows','rows_1000','rows_405') for r in json.load(open(B+f'scr_step6/{f}.json'))})
+A=pd.read_parquet(B+'data/prices/adjusted_close_2008_on.parquet').loc['2023-01-01':DAY]; A=A.loc[:,~A.columns.duplicated()]
+C=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1).loc[:DAY]
+IX=pd.read_csv(B+'data/indices/total_market_daily.csv',parse_dates=['date']).set_index('date')['close'].loc[:OLD]
+RAW=pd.read_parquet(B+'data/prices/raw_daily_2010_on.parquet',columns=['date','mkt','symbol','value'],filters=[('date','>=',pd.Timestamp('2025-11-20')),('date','<=',DAY),('symbol','in',S+['BAJAJNIV'])]); RAW=RAW[RAW.mkt=='N']; RAW.loc[RAW.symbol=='BAJAJNIV','symbol']='MAHSCOOTER'
+SESS=set(C.index); RAW=RAW[RAW.date.isin(SESS)]   # the raw file repeats the day before on holidays
+days=np.array(sorted(RAW.date.unique())); val={s:g.groupby('date')['value'].sum()/1e7 for s,g in RAW.groupby('symbol')}
+ixr={m:IX.iloc[-1]/IX.loc[:OLD-pd.DateOffset(months=m)].iloc[-1]-1 for m in(1,6,12)}
+V=pd.read_parquet(B+'work/profit_rule/profit_v2b.parquet'); Q=pd.read_csv(B+'data/companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end'],keep='last').set_index(['symbol','quarter_end']); lab=Q.reset_index().sort_values('quarter_end').groupby('symbol').sales_label.last().astype(str).str.lower().str.startswith('revenue')
+out={}; short=[]; late=[]; other=[]; lend=[0,0]
+for s in S:
+    src=A if s in A and A[s].loc['2026-10-01':].notna().sum()>40 and abs(A[s].dropna().iloc[-1]/C[s].dropna().iloc[-1]-1)<.002 else C
+    # the long file begins later for some (their years before stand only in the short one); and the site's ranking leaves large dividends in the price (DATA_FINDINGS F54, F80), the long file takes them out: there the ranking's own file counts
+    if src is A:
+        y=C[s].dropna().loc[OLD-pd.DateOffset(months=12,days=12):]; h=(y/A[s].reindex(y.index)).dropna()
+        if len(h)<len(y): src=C; late.append(s)
+        elif (h-1).abs().max()>.005: src=C; other.append(s)
+    if src is C: short.append(s)
+    x=src[s].dropna().astype(float); o={'since':None,'fit':None}
+    a=x.loc[:OLD]
+    if len(a) and a.index[-1]==OLD: o['since']=round(float(x.iloc[-1]/a.iloc[-1]-1)*100,3)
+    if len(C[s].dropna().loc[:OLD])>=63 and len(a) and (OLD-a.index[-1]).days<=10:
+        p=a.iloc[-1]; f=[]
+        # the 50-day average by its own sum: weights (1-2/51)^age over every close of the short file (the site's window), ages counted in sessions
+        c=C[s].loc[:OLD].to_numpy(float); w=(1-2/51)**np.arange(len(c)-1,-1,-1.); k=np.isfinite(c); avg=(w[k]*c[k]).sum()/w[k].sum(); up=C[s].loc[:OLD].dropna().iloc[-1]>avg
+        near=None
+        if len(C[s].dropna().loc[:OLD])>=126:
+            top=a[a.index>=OLD-pd.DateOffset(years=1)].max(); d=(1-p/top)*100; near=d<=20
+            f+=[f'high{v}' for v in(2,5,10) if d<=v]+(['high20'] if near else ['higho20'])+(['high10-20'] if near and d>=10 else [])
+            last20=C.loc[:OLD].index[-20:]
+            for d1 in last20:
+                if d1 not in a.index: continue
+                y=a.loc[:d1].iloc[-252:]
+                if a[d1]>=y.max()*.999 and 'freshhigh' not in f: f.append('freshhigh')
+                if a[d1]<=y.min()*1.001 and 'freshlow' not in f: f.append('freshlow')
+            if not near: f.append('rulehigh')
+        f.append('rulepass' if near and up else 'rulefail')
+        if not up: f.append('ruleaverage')
+        for m,vs in((1,(10,25)),(3,(10,25)),(6,(25,50,100)),(12,(25,50,100))):
+            q=a[a.index<=OLD-pd.DateOffset(months=m)]
+            if not len(q): continue
+            g=p/q.iloc[-1]-1; f+=[f'c{m}u{v}' for v in vs if g>=v/100]+([f'c{m}d'] if g<0 else [])
+            if m!=3 and g>ixr[m]: f.append(f'ahead{m}')
+        t=val.get(s,pd.Series(dtype=float)); w20=days[days<=np.datetime64(OLD)][-20:]; mid=np.nanmedian([t.get(pd.Timestamp(d),np.nan) for d in w20]) if any(pd.Timestamp(d) in t.index for d in w20) else 0
+        f+=[f'traded{v}' for v in(5,10,30,100) if mid>=v]; o['fit']=sorted(f)
+    # eight quarters
+    qe=pd.date_range('2023-12-31',periods=12,freq='QE'); z=[V[s].get(q,np.nan) if s in V else np.nan for q in qe]
+    if bool(lab.get(s,False)):
+        z2=[Q.net_profit.get((s,q),np.nan) for q in qe]; lend[0]+=1; lend[1]+=not np.allclose(z,z2,equal_nan=True); z=z2
+    o['q8']=None if any(v!=v for v in z) else int(sum(b>0 and b>a_ for a_,b in zip(z[:8],z[4:])))
+    # the quietest twenty sessions in a row that ended within the year; a day without a line is nought
+    t=val.get(s); q=[]
+    if t is not None:
+        dl=[d for d in days if d>=np.datetime64(t.index.min()) and d>np.datetime64(DAY-pd.DateOffset(years=1))]; v=np.array([t.get(pd.Timestamp(d),0.) for d in dl])
+        q=[np.median(v[i-19:i+1]) for i in range(19,len(v))]
+    o['quiet']=round(float(min(q)),3) if len(q) else None; o['whole']=bool(t is not None and t.index.min()<=pd.Timestamp('2025-12-30'))
+    out[s]=o
+tm=[r['s'] for r in json.load(open(B+'scr_step6/rows.json'))]; q=[out[s]['q8'] for s in tm if out[s]['q8'] is not None]
+json.dump(out,open(B+'work/screener_page/tmp/then.json','w')); print('shares',len(out),'from the short file',len(short),'of them begun later in the long one',len(late),'priced otherwise there',other,'| lenders',lend[0],'as filed differs from the profit file',lend[1],'| quarters counted',len(q),'too few',len(tm)-len(q),'middle',float(np.median(q)),'| no line on the last day',[s for s in S if s not in val or DAY not in val[s].index])

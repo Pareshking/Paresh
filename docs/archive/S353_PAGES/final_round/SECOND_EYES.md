@@ -1,0 +1,12 @@
+# The mended pages read again, by eyes that mended nothing (S371, step 7, last reading before the build)
+
+Two readers found 46 faults on twelve drawn pages; three builders mended them. **The question: is each one really mended, and did a repair break or blunt something?** You are a statistician who also reads as a stranger would. Papers in `/tmp/claude-0/s/737984279691/scratchpad/studio/s371/round/`: `together_figures.md`, `together_look.md` (the faults), `MEND_TOGETHER.md` (what was decided), `one_profit.md` (one count of price to profit), `mend_A.md`, `mend_C.md`, later `mend_B.md` (what was done).
+
+Pages under `/tmp/claude-0/s/737984279691/scratchpad/studio/work/`: **first** `fin_dashboard/dashboard.html`, `fin_portfolio/portfolio.html`, `fin_actions/actions.html`, `fin_market/market.html`, `fin_indices/indices.html`, `fin_sectors/sectors.html`, `backtest_page/backtest_whole.html`. The versions before: each folder's `tmp/*_before_mend.html`. The other five (Screener, Stock, Watchlist, Data, Guide) are still being mended: you are told when they are ready; end your work after the seven.
+
+1. By program: every visible sentence, label and figure that differs between before and after, per page, folds open, at 390 and 1280, all lists (`work/mend_c/words.js` does it for one page: write your own if it hides something). Read each pair in its place on the page. For each: true? clear to a lay reader? said the same as on the other pages? anything with a meaning lost (a figure, a doubt, a "since when", an owner-approved sentence)? Recount at least 25 changed figures yourself from the data, the ones a reader would act on first; among them the list's 93 and the market's 38, Portfolio's 1 October, Market's 32 and 68, Momentum 30's 16.1 and 16.2.
+2. Every row of the two fault tables for these pages: mended, half, not, or made worse. Look at the picture, not at the note.
+3. The way through once more, on the served drawings (`file://`): a share's name on each page, the closing links, the parts they promise, the shared list from Watchlist to Actions, "Clear it".
+4. First screens at 390 and 1280, day and night, beside the versions before: calmer or busier?
+
+Faults only, sorted by harm, with page, exact words, the right words and the smallest repair; name what is a question for the owner. Edit no page. Scripts in `work/second_eyes/`; one browser at a time; commands under a minute; no git, no web, no other agents. Report `second_eyes.md` in the round folder, 6 KB at most, saved early. Final answer in at most eight lines, worst first.

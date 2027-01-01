@@ -203,8 +203,8 @@ EXPLAINED: dict[tuple[str, str], str] = {
     ("ICICIPRULI", "SMT"): (
         "two different companies, not a rename or demerger. SMT is Sahajanand Medical "
         "Technologies Ltd, a new listing on 23 Oct 2026 (ISIN INE356Y01018, NSE equity_l.csv); "
-        "ICICIPRULI (ISIN INE726G01019) became ICICILIFE the same day (NSE symbolchange), "
-        "already joined. Found 28 Dec 2026."),
+        "ICICIPRULI (ISIN INE726G01019) became ICICILIFE, ICICI Life Insurance, the same day "
+        "(NSE symbolchange, same ISIN), already joined. Found 31 Dec 2026."),
 }
 
 

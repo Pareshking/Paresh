@@ -1,0 +1,19 @@
+"""Figures for the reader's own test, copied from the step 2 files and from nowhere else -> own_test.json"""
+import json,os
+H=os.path.dirname(os.path.abspath(__file__));B=os.path.join(H,'../../bt_step2/data2/')
+rd=lambda n:json.load(open(B+n))
+f5,f6,f4,f1,f7=rd('5_sets_tries_luck.json'),rd('6_settings.json'),rd('4_rolling_and_days.json'),rd('1_growth.json'),rd('7_dividends_and_index_tax.json')
+sets=[dict(n=s['name'],y=s['a_year'],t=s['after_tax'],fall=s['worst_fall']['pct'],low=s['worst_fall']['low'],b=s['before_2010'],s=s['since_2010'],ts=s['after_tax_since_2010'],tr=s['trades_a_year'],lb=s.get('lead_before_2010'),ob=s.get('ahead_in_100_histories_before_2010'),ls=s.get('lead_since_2010'),os=s.get('ahead_in_100_histories_since_2010'),v=s['verdict'],me=s['month_ends']) for s in f5['sets']]
+tries={t['change']:[t['a_year'],t['site_day'],t['worst_fall'],t['cash'],t['trades_a_year'],t['lead_before_2010'],t['ahead_in_100_histories_before_2010'],t['lead_since_2010'],t['ahead_in_100_histories_since_2010'],t['verdict']] for t in f5['tries']}
+days=[[d['sessions_earlier'],d['a_year'],d['after_tax'],d['worst_fall'],d['since_2010']] for d in f4['review_days']]
+g=f1['from_1999']
+def find(o,p=''):
+    if isinstance(o,dict):
+        for k,v in o.items(): yield from find(v,p+'/'+k)
+    elif isinstance(o,(int,float,str)): yield p,o
+tax=[(p,v) for p,v in find(f7) if 'tax' in p.lower()]
+if __name__=='__main__':
+    print(tax[:14])
+out=dict(sets=sets,tries=tries,costs=f6['costs'],locked=f6['locked'],days=days,base5=f5['base']['a_year'],ix=dict(y=g['a_year']['nifty500'],fall=g['worst_fall']['nifty500']['pct'],rs=g['rs100']['nifty500']),both=f5['count']['both_periods_ahead'],n=f5['count']['changes_run_here_with_waiting'],passes=len(f5['count']['passes']),luck={k:[v['middle'],v['best'],v['tries']] for k,v in f5['luck'].items()})
+T=dict(find(f7));K='/nifty500_after_tax_sold_at_the_end';out['ix'].update(t=T['/from_1999'+K],ts=T['/from_2010'+K]);out['fall5']=round(sum(d[3] for d in days if d[0] in(0,3,6,9,12))/5,1)
+json.dump(out,open(H+'/own_test.json','w'),separators=(',',':'));print(os.path.getsize(H+'/own_test.json'),min(d[1] for d in days),max(d[1] for d in days),sets[0]['me'][-1],out['ix'],out['luck'])

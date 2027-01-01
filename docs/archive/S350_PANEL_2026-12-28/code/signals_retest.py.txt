@@ -1,0 +1,35 @@
+import sys; sys.path.insert(0,'/home/user/Paresh')
+import pandas as pd, numpy as np, logging
+logging.disable(50)
+from src.engine import signal_tests as st, market_questions as mq
+sp=pd.read_csv('data/momentum_health.csv')
+bench=pd.read_csv('data/benchmarks.csv',parse_dates=['date']).set_index('date')['nifty500'].astype(float).dropna()
+fpi=pd.read_csv('data/nsdl_fpi_daily.csv',parse_dates=['date']).set_index('date')['equity_net'].dropna()
+br=pd.read_csv('data/breadth_history.csv',parse_dates=['date']); br=br[br.universe=='nifty500'].set_index('date')
+thr=pd.Period(sp.month.iloc[-1],'M')
+base=st.all_tests(sp,bench,fpi,br,thr)
+print('site rebuilt:',{k:(v['on'],v['off'],v['passed']) for k,v in base['tests'].items()})
+me=lambda s: st.month_end_values(s,thr)
+ema,ten,fh=me(mq._ema_gap_series(bench)),me(mq._ten_month_series(bench)),me(mq._from_high_series(bench))
+q=pd.Series(sp.qualified.values,index=pd.PeriodIndex(sp.month,freq='M')-1).dropna()
+fm=fpi.groupby(fpi.index.to_period('M')).sum(); fm=fm[fm.index<=thr]
+a200,a50=me(br.above_200),me(br.above_50)
+S={'trend_fast':(ema>0,1),'trend_slow':(ten>0,1),'fpi':(fm>=fm.quantile(.75),1),'qualify':(q<=st.qualify_cut(q),-1),'breadth_thin':(a200<=40,-1),'jump':((a50-a50.shift(1))>=15,1)}
+idx=pd.PeriodIndex(sp.month,freq='M')
+leads={'top100-N500 (site)':sp.top-sp.nifty500,'top100-all equal wt':sp.top-sp.ew,'top100-bottom100':sp.top-sp.bottom,'all equal wt-N500 (size only)':sp.ew-sp.nifty500}
+rng=np.random.default_rng(1)
+for ln,l in leads.items():
+    lead=pd.Series(l.values,index=idx).dropna(); print('\n',ln)
+    for k,(s,sg) in S.items():
+        d=pd.DataFrame({'on':s.astype(bool)}); d['next']=[lead.get(p+1,np.nan) for p in d.index]; d=d.dropna(); d=d[d.index>=st.START]
+        on,x=d.on.values.astype(bool),d.next.values; mid=len(d)//2
+        def stat(on):
+            f=lambda a,b:(b[a].mean()-b[~a].mean()) if a.any() and (~a).any() else np.nan
+            return sg*f(on,x),sg*f(on[:mid],x[:mid]),sg*f(on[mid:],x[mid:])
+        D,h1,h2=stat(on); se=np.sqrt(x[on].var(ddof=1)/on.sum()+x[~on].var(ddof=1)/(~on).sum())
+        # luck: circular shifts keep spells
+        ps=[stat(np.roll(on,k)) for k in range(6,len(on)-6)]
+        ge=np.mean([p[0]>=D for p in ps]); passr=np.mean([p[0]>=1 and p[1]>0 and p[2]>0 for p in ps])
+        print(f'{k:13s} edge {D:+.2f} halves {h1:+.2f} {h2:+.2f} t {D/se:+.1f}  pass {D>=1 and h1>0 and h2>0}  luck as big {ge:.0%}  luck passes {passr:.0%}  n {on.sum()}/{len(on)}')
+D=pd.DataFrame({k:(~v[0].astype(bool) if v[1]==1 and k.startswith('trend') else v[0].astype(bool)) for k,v in S.items()}).dropna().astype(bool); D=D[D.index>=st.START]
+print(D.corr().round(2))

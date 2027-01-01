@@ -148,7 +148,9 @@ def test_every_percent_column_the_engine_names_declares_its_unit():
 
     root = Path(__file__).resolve().parents[1]
     names = set()
-    for path in [*root.joinpath("src").rglob("*.py"), root / "app.py"]:
+    # The parser of the company pages names the site's rows ("ROCE %"), not columns of ours (S359).
+    theirs = root / "src" / "loaders" / "screener_company.py"
+    for path in [p for p in root.joinpath("src").rglob("*.py") if p != theirs] + [root / "app.py"]:
         names |= set(re.findall(r'"([A-Za-z][A-Za-z0-9 ()/&.\-]{0,40} %)"', path.read_text(encoding="utf-8")))
     labels_only = {"Day %"}          # a column-config label, not a column name
     missing = sorted(n for n in names - labels_only if percent_unit(n) is None)

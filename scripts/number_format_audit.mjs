@@ -14,7 +14,8 @@
 //          is not one), and a sign on a figure that reads zero ("−0.0%", "+0.0 pts")
 //   5      a missing value written "nan", "None", "NaN", "N/A" or "-" alone, or "—" alone in a table cell (the rule is "–")
 //   6      a second word for one thing (see SYNONYMS)
-//   7      no footer "Data to <date> · <source>"
+//   7      no footer "Data to <date> · <source>". A page of the new look (S388) has no such line: its header says
+//          "Prices to the close of <date>" ("Close of" on a phone) instead, and no source is named anywhere
 //   9      a figure that ends before the page's session without a stated rule (S164; _page_dates.mjs, read at 1400 px
 //          only: the dates do not change with the width)
 // Not checkable from the text and so not checked: the explicit + on a change (rule 4), that a missing value's
@@ -29,6 +30,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { readPageText, savePageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
+import { pageName, withoutListWords } from './_newlook.mjs';
 
 const args = process.argv.slice(2);
 const report = args.includes('--report');
@@ -56,6 +58,18 @@ const RULES = {
   '5 missing as nan/None': t => t.match(/(?:^|\t)(?:nan|NaN|None|null|N\/A|n\/a|-)(?=\t|$)|\bnan%/gm),   // a bare value, not the English word
   '6 synonym': t => t.match(/\b\d+ ?DMA\b|\bDMA\b|\bppts?\b|\bpercentage points\b|(?<!Nifty )\bTotal Market\b|\b(?:50|200)[- ]day (?:EMA|moving average)\b/g),
 };
+// A page of the new look (S388): forms its approved drawing has (docs/archive/S353_PAGES), each with its reason.
+const PAISE = /₹\s?[\d,]*\d\.\d+(?!\d)/g;       // a share's price as the exchange gives it, as today's pages and the drawing
+const DRAWN = {
+  '': [/₹\s?\d[\d,]*\.\d\s?(?:Cr|lakh)\b/g],                      // crores and lakhs: a unit, not paise
+  portfolio: [PAISE], watchlist: [PAISE],                              // prices paid and closes, share by share
+  data: [PAISE, /(?:recorded at|worked out again,)\s[+−-]?\d+\.\d\d%/g],   // a recorded month and its correction, as frozen
+  guide: [PAISE, /about 0\.22% goes/g],                                // prices; the taxes' share of the 0.3%
+  actions: [/an equal part,\s3\.\d\d%|newcomer gets\s\d\.\d\d%/g],         // the part of the money an order is made from
+  indices: [/[+−-]?\d+\.\d\d\s?%/g],                                     // dividend yields
+};
+const drawnForms = (url, t) => [...DRAWN[''], ...(DRAWN[pageName(url)] || [])].reduce((a, re) => a.replace(re, ''), t)
+  .replace(new RegExp(`\\b\\d{1,2}\\s${LONG} 20\\d\\d\\b`, 'g'), '');          // "30 December 2026" in a sentence
 const SIZES = [412, 1400];
 
 const b = await chromium.launch();
@@ -71,6 +85,7 @@ for (const { url, width, read } of reads) {
   let t = read.raw;
   const emCells = read.emCells;
   for (const re of ALLOWED) t = t.replace(re, '');
+  if (read.newlook) t = drawnForms(url, withoutListWords(t.replace(/\xa0/g, ' ')));
   const found = {};
   for (const [rule, fn] of Object.entries(RULES)) {
     const m = [...new Set(fn(t) || [])];
@@ -78,7 +93,9 @@ for (const { url, width, read } of reads) {
   }
   if (emCells) found['5 "—" in a table cell'] = [`${emCells} cell(s)`];
   // The Guide holds no data, so it has no data date (rule 7 is for pages that show data).
-  if (!/\/guide\b/.test(url) && !new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`).test(t)) found['7 footer'] = ['no "Data to <date> · <source>"'];
+  const dated = read.newlook ? new RegExp(`(?:Prices to the close of|Close of)\\s(?:[A-Z][a-z]{2}\\s)?\\d{1,2}\\s${MON}(?:\\s20\\d\\d)?`)
+    : new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`);
+  if (!/\/guide\b/.test(url) && !dated.test(t)) found['7 footer'] = [read.newlook ? 'no "Prices to the close of <date>"' : 'no "Data to <date> · <source>"'];
   if (/Screener and NSE|Data from: |Ranked from: /.test(t)) found['7 source named'] = ['a vendor or internal source named (owner, 20-21 Nov: no source names)'];
   let dates = null;
   if (width === 1400) {

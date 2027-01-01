@@ -1,0 +1,10 @@
+# python wait.py: claim P36 of approved.json (vote of 31 December 2026, V8): how long a better rule can stay behind.
+# The lead of the rule over the Nifty Total Market, month by month from November 2021 to the last finished month (P2), swings by so many points. A rule that is truly better by so much a year is behind after some months whenever the swings of those months are larger than its lead: the part of the bell curve under zero. As a second look the real months are drawn 40,000 times, their own mean taken out and the true lead put in.
+import json,os,numpy as np
+from math import erf,sqrt
+H=os.path.dirname(os.path.abspath(__file__));f=os.path.join(H,'approved.json');d=json.load(open(f));P2=next(c for c in d['claims'] if c['id']=='P2')['series'];rows=lambda n:next(s for s in P2 if s['name']==n)['rows']
+v=np.array([r[3] for r in rows('months_before')]+[r[3] for r in rows('months_2026') if not r[4].startswith('running')],float);s=v.std(ddof=1);BETTER=5
+N=lambda z:.5*(1+erf(z/sqrt(2)));rng=np.random.default_rng(36);out={}
+for years in(1,5):
+    m=12*years;bell=N(-BETTER/12*m/(s*sqrt(m)))*100;drawn=(rng.choice(v-v.mean(),(40000,m)).sum(1)+BETTER/12*m<0).mean()*100;assert abs(bell-drawn)<1.5,(bell,drawn);out[years]=round(bell,1)
+d['claims']=[c for c in d['claims'] if c['id']!='P36']+[dict(id='P36',sentence='A rule truly 5 points a year better is still behind after one year in 4 of 10 cases, after five in 1 of 4; wait.py.',figures=dict(better_by=BETTER,months=len(v),swing_a_month=round(float(s),2),behind_after_one_year=out[1],behind_after_five=out[5]))];json.dump(d,open(f,'w'),ensure_ascii=False);print(len(v),round(s,2),out)

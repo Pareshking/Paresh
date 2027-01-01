@@ -1,0 +1,35 @@
+"""The names a reader may type, for the Screener's search. Same sources and rules as small_pages/src/names.py (Watchlist, Data, Guide), so that both can be one file later: the exchange's legal names, its lists of
+changed names and changed symbols (data/reference/nse), the site's own renames, short names people use. data.py calls names_of(); names.js reads what it returns."""
+import json,re,pandas as pd
+REPO='/home/user/Paresh/'
+UP={'GVK','AI','BLW','CNC','CMS','DCB','DCM','DCW','DLF','EID','ESAB','ESDS','FDC','GE','GHCL','GMR','GTPL','HBL','HCL','HDFC','HEG','HFCL','HMT','HPL','IDBI','IDFC','IFB','IFCI','IIFL','INOX','IOL','IRB','IRCTC','ISGEC','ITC','ITD','JBM','JK','JM','JSW','JTL','KEC','KEI','KNR','KPIT','KPI','KRBL','KSB','LG','LIC','LTM','MMTC','MOIL','MPS','MRF','MSTC','MTAR','NBCC','NCC','NDTV','NESCO','NHPC','NIIT','NLC','NMDC','NOCIL','NRB','NTPC','ONGC','PB','PC','PCBL','PDS','PG','PI','PNB','PNC','PSP','PTC','PVR','RBL','REC','RHI','RITES','RPG','SBI','SCI','SIS','SJVN','SKF','SML','SRF','STL','SMS','TBO','TCI','TCPL','TD','TTK','TVS','UCO','UGRO','UPL','UTI','VA','VIP','VST','VRL','WPIL','XPRO','ZF','REIT','EIH','GNA','GRM','GPT','ACC','ABB','BLS','BSE','CCL','CESC','CSB','CARE','ICRA','ADF','ALT','AXISCADES','II','III','HSIL','SPR','OCL','ICI'}
+def tidy(n):
+    n=re.sub(r'\s+',' ',str(n)).strip()
+    while True:
+        m=re.sub(r"[ ,]+(ltd|limited|l|lim|limi|limit|limite)\.?$",'',n,flags=re.I).strip()
+        if m==n: break
+        n=m
+    n=re.sub(r'^the ','',n,flags=re.I); w0=n.split()
+    n=' '.join(w.upper() if w.upper() in UP and w!=w.lower() else w for w in w0)
+    if sum(c.isupper() for c in n)>.75*max(1,sum(c.isalpha() for c in n)) and len(n)>4: n=' '.join(w if w.strip('().,') in UP or re.search(r'\d',w) or (len(w)<=2 and w not in('OF','IN')) or '&' in w or re.fullmatch(r'(\w\.)+',w) else w.lower() if w in('AND','OF','IN','THE') else re.sub(r'(^|[-(])([a-z])',lambda m:m[1]+m[2].upper(),w.lower()) for w in n.split())
+    return n.replace("'",'’')
+plain=lambda t:re.sub(r'[^a-z0-9]','',t.lower().replace('&','and'))
+NICK=[['L&T','LT'],['L and T','LT'],['HUL','HINDUNILVR'],['SBI','SBIN'],['TCS','TCS'],['Airtel','BHARTIARTL'],['Maruti','MARUTI'],['BOB','BANKBARODA'],['LIC','LICI'],['LIC of India','LICI'],['RIL','RELIANCE'],['M&M','M&M'],['Vi','IDEA'],['Zomato','ETERNAL'],['OYO','PRISMOYO'],['Jio','JPL'],['HAL','HAL'],['BHEL','BHEL'],['DMart','DMART'],['Nykaa','NYKAA'],['Paytm','PAYTM'],['PolicyBazaar','POLICYBZR'],['Mazagoan Dock Shipbuilders','MAZDOCK'],['Mazagaon Dock','MAZDOCK'],['Zensar Technolgies','ZENSARTECH']]
+def names_of(ours,others,legal):
+    """ours: symbol -> the name the page prints, for the ranked; others: the same for the shares without a place; legal: the exchange's own full names"""
+    ALL={**others,**ours}; rd=lambda f,c:pd.read_csv(REPO+'data/reference/nse/'+f,encoding='latin1',header=0,names=c,dtype=str).apply(lambda x:x.str.strip()); when=lambda d:pd.to_datetime(d,format='%d-%b-%Y',errors='coerce')
+    q=rd('symbolchange.csv',list('nowd')); q['dd']=when(q.d); q=q[q.dd.notna()|q.w.notna()].sort_values('dd',na_position='first'); M={r.o:(r.w,r.dd) for r in q.itertuples()}
+    for k,v in json.load(open(REPO+'data/nse_prices/notes.json'))['renames'].items(): M.setdefault(k,(v['new_symbol'],pd.NaT))
+    M['GUJGASLTD']=('GUJENERGY',pd.Timestamp('2026-07-01'))
+    # the site still ranks Bajaj Nivesh under its old symbol: the new one leads to it
+    M['BAJAJNIV']=('MAHSCOOTER',pd.NaT); M.pop('MAHSCOOTER',None)
+    def last(k,seen=()): return k if k in ALL else last(M[k][0],seen+(k,)) if k in M and k not in seen else None
+    iso=lambda d:None if pd.isna(d) else str(d)[:10]
+    oc=[[o,last(o),iso(M[o][1])] for o in M if o not in ALL and last(o)]
+    n=rd('namechange.csv',['s','o','w','d']); n['dd']=when(n.d); n['k']=n.s.map(last); n=n[n.k.notna()&~n.o.str.contains(r'\bMF\b|ETF|PLAN',regex=True)].sort_values('dd',ascending=False); on=[]; seen=set()
+    for r in n.itertuples():
+        o=tidy(r.o)
+        if (plain(o),r.k) in seen or plain(o)==plain(ALL[r.k]): continue
+        seen.add((plain(o),r.k)); on.append([o,r.k,iso(r.dd)])
+    full=[[tidy(legal[s]),s] for s in ALL if s in legal and plain(tidy(legal[s]))!=plain(ALL[s])]
+    return dict(nick=[x for x in NICK if x[1] in ALL],full=full,on=on,oc=oc)

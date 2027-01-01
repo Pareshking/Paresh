@@ -1,0 +1,25 @@
+"""Best mix's list at the close of 24 December 2026 by the site's own code (engine/best_mix.pick), written into the Screener's rows;
+and the marks the statistician's open points asked for. Run from the repository's root."""
+import sys, json; sys.path.insert(0,'.')
+import pandas as pd
+from src.engine import best_mix
+from src.engine.index_universe import index_history
+from src.engine.model_record import record_cap
+B='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+r=pd.read_parquet(B+'data/rankings/total_market_750.parquet')
+p=pd.read_parquet(B+'data/prices/recent_adjusted_close.parquet'); p=p.xs('Close',axis=1,level=1) if p.columns.nlevels>1 else p
+p=p[[s for s in r.Symbol if s in p.columns]].loc[:'2026-12-24']; print('shares',p.shape, 'days since Jul 2025', len(p.loc['2025-07-01':]))
+cap=record_cap(p.columns,'750')[0]
+m=best_mix.pick(p,r,index_history(best_mix.BOOK.config['no_buy_index']),cap)
+print(m.why, len(m.rank), m.bought)
+rows=json.load(open(B+'scr_step4/rows.json')); X=pd.read_parquet(B+'work/profit_rule/profit_v2b.parquet'); Q=pd.to_datetime(['2025-12-31','2026-03-31','2026-06-30','2026-09-30'])
+n=0
+for x in rows:
+    s=x['s']; x['mix']=int(m.rank[s]) if s in m.rank.index else None; x['mix_buy']=s in m.bought
+    v=X.loc[Q,s] if s in X.columns else None
+    x['loss_without_other']=bool(v is not None and v.notna().all() and v.sum()<=0 and x['times'] is not None); n+=x['loss_without_other']
+    for k in ('vs1','vs6','vs12'): x['ahead'+k[2:]]=None if x[k] is None else (x[k]>0 or (x[k]==0 and str(x[k])[0]!='-'))
+print('loss without other',n,[sum(bool(x['ahead'+k]) for x in rows) for k in ('1','6','12')])
+json.dump(rows,open(B+'scr_step5/rows.json','w'),allow_nan=False,ensure_ascii=False,separators=(',',':'))
+T={x['s']:x for x in rows}
+for s in m.bought: print(T[s]['mix'],T[s]['n'],T[s]['place'],T[s]['size'],T[s]['sec'])

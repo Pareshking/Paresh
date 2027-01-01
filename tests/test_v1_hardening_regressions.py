@@ -68,6 +68,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/actions.py": 1,              # the book valued on each holding's last print
     "src/engine/after_tax.py": 1,            # each holding's last price at the end of the replay
     "src/engine/backtest_page.py": 1,        # a series put on the chart's dates
+    "src/engine/limit_study.py": 1,          # a year on, a share that stopped trading at its last close, ten sessions at most (S389)
+    "src/newlook/lib/beside_shares.py": 1,   # the yearly dividend yield as last printed, for an estimate of dividends (S389)
     "src/engine/backtest_rules.py": 2,       # a sold stock at its last print, as the book valued it; the index on the
                                              # days of the two curves compared (S329)
     "src/engine/backtester.py": 2,           # holdings on their last print; the benchmark on the price calendar
@@ -85,10 +87,36 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
                                              # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
+    "src/engine/rule_past.py": 8,            # past prices, counted once a week (S389): a series on another's days; a share a past list held at its
+                                             # last close, as the engine values it (six); a past evening's shares, five sessions back at most, as track_record's
     "src/engine/system_momentum.py": 1,      # the month-to-date tile's rule, as momentum_health's
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
+    "src/loaders/result_parts.py": 1,        # not a price: which filing of one quarter holds the figures, when a later one names no quarter
+    "src/newlook/figures/actions.py": 1,     # the index on the shares' days
+    "src/newlook/figures/data.py": 1,        # a share's close before today's, five sessions back at most
+    "src/newlook/figures/guide.py": 2,       # a line of a picture on the days it is drawn; the shares of one day at their last close
+    "src/newlook/figures/screener.py": 3,    # a past evening's place in the filters, at each share's last close (two; one that has not traded for ten
+                                             # days is left out); a day's move across two sessions without a trade at most
+    "src/newlook/figures/stock.py": 1,       # the middle share of a period: a member of its first day at its last close, also when it has left
+    "src/newlook/figures/watchlist.py": 1,   # a line of a picture on the ends of its weeks
+    "src/newlook/lib/data_checks.py": 3,     # two files on one day of a year ago, seven days back at most (two); past prices: a company that left
+    "src/newlook/lib/guide_counts.py": 1,    # past prices: a company that left keeps its last price for that month
+    "src/newlook/lib/book_figures.py": 2,    # a holding, and a member of the range, at its last close (the second: ten sessions)
+    "src/newlook/lib/index_counts.py": 1,    # an index's published yield on the days between two figures of it
+    "src/newlook/lib/market_figures.py": 2,  # a member of the year's first day at its last close, also when it has left
+    "src/newlook/lib/past_prices.py": 2,     # a scaling ratio between the days two price files both have
+    "src/newlook/lib/record.py": 2,          # the index on the record's days, empty after its own last close; a share the record held at its last close
+    "src/newlook/lib/shares.py": 2,          # a day's move across two sessions without a trade at most; a line of a picture, five sessions at most
+    "src/newlook/lib/stock_past.py": 2,      # past prices: a share's close a year before, ten sessions back at most; a company that left keeps its last price
+    "src/newlook/lib/systems.py": 1,         # the index beside a list that is in cash, on the days after the last sale
+    "src/newlook/lib/usual_counts.py": 1,    # past prices: a company that left keeps its last price for that month
+    "src/newlook/figures/sectors.py": 4,     # past prices: a company that left (two); an index of the exchange a few days behind (two, five days at most)
+    "src/newlook/lib/sector_counts.py": 3,   # past prices: a company that left keeps its last price; the last ten sessions; an index's last close of a year
+    "src/newlook/lib/share_past.py": 4,      # past prices: a company that left keeps its last price (two); the last ten sessions; one day's own last print
+    "src/newlook/lib/studies.py": 3,         # past prices: a company that left keeps its last price; the index on the shares' days;
+                                             # a sector index's last close of a year
     "src/ui/stock_chart.py": 1,              # an overlay on the chart's dates
     "src/ui/views/dashboard_home_view.py": 1,    # a breadth line on the chart's dates
     "src/ui/views/market_questions_view.py": 2,  # chart series on one index

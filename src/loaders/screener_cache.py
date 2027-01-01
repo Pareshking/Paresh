@@ -26,6 +26,15 @@ def configured() -> tuple[pd.DataFrame | None, str]:
     return result if result is not None else (None, "none")
 
 
+def revision() -> str:
+    """The revision `configured` would answer with, without the store: on R2 its pointer is read and the file is not (S391)."""
+    from r2.consumers import r2_streamlit
+
+    if r2_streamlit.enabled():
+        return _current_pin(r2_streamlit.configuration_key()).revision_sha256
+    return configured()[1]
+
+
 def fetch_screener_store(source_key: str):
     """(store, revision) for ``source_key``: the R2 pin when R2 is on, else HTTPS.
 

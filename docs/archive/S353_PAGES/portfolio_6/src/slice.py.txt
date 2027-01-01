@@ -1,0 +1,8 @@
+import sys
+from PIL import Image
+Image.MAX_IMAGE_PIXELS=None
+f,out,n,cols,w,a,b=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),int(sys.argv[6]),int(sys.argv[7])
+I=Image.open(f).convert('RGB');h=I.height//n+1;P=[I.crop((0,i*h,I.width,min(I.height,(i+1)*h))) for i in range(a,b)];s=w/I.width;H=int(h*s)
+rows=(len(P)+cols-1)//cols;A=Image.new('RGB',(cols*(w+10),rows*(H+10)),(120,120,120))
+for k,p in enumerate(P):A.paste(p.resize((w,int(p.height*s))),(k%cols*(w+10),k//cols*(H+10)))
+A.save(out)

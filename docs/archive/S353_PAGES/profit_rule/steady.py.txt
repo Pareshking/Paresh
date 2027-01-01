@@ -1,0 +1,12 @@
+import pandas as pd,numpy as np
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+un=[s for s in pd.read_parquet(D+'rankings/total_market_750.parquet').Symbol]; z=q[q.symbol.isin(un)&~q.sales_label.astype(str).str.lower().str.startswith('revenue')].sort_values('quarter_end')
+g=z.groupby('symbol'); l8=g.tail(8); c=l8.groupby('symbol').agg(n=('other_income','count'),med=('other_income','median'),mn=('other_income','min'),mx=('other_income','max'),neg=('other_income',lambda s:(s<0).sum()))
+c=c[c.n==8]; steady=(c.mn>0)&(c.mx<=2*c.med); jump=(c.mx>3*c.med)|(c.neg>0); print('companies',len(c),'steady (never negative, never over twice its usual)',steady.sum(),round(steady.mean()*100),'one quarter over three times the usual or a loss',jump.sum(),round(jump.mean()*100))
+l4=g.tail(4).groupby('symbol').agg(n=('net_profit','count'),np_=('net_profit','sum'),x=('x','sum'),oi=('other_income','sum')); l4=l4[(l4.n==4)&(l4.np_>0)]; sh=1-l4.x/l4.np_
+print('yearly profit positive',len(l4),'middle share of profit from other income %',round(sh.median()*100,1),'over a quarter',(sh>.25).sum(),'over half',(sh>.5).sum(),'one-off loss hides profit (x over 25% above)',(sh<-.25).sum())
+print('steady of those over a quarter',steady.reindex(sh[sh>.25].index).sum())
+for s in('ITC','INFY','TCS','HINDUNILVR','MARUTI','BAJAJ-AUTO','COALINDIA'):
+    if s in l4.index: print(s,'share of yearly profit',round(sh[s]*100),'quarters',l8[l8.symbol==s].other_income.tolist())
+h=pd.read_csv(D+'portfolios/holdings_december_2026.csv'); print(h.columns.tolist()[:6]); 

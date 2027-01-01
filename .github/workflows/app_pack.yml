@@ -5,6 +5,11 @@ name: App pack (R2)
 # jobs below still commit their files; after each one finishes, this job builds the pack from
 # main, publishes it when its bytes changed, and checks every file in R2's copy against main.
 # A mismatch fails the run (scheduled_failure_alert.yml). Read by: every page.
+#
+# S393, 31 Dec 2026: the job `night` after it makes the new pages' figures from the same state and
+# puts them in R2 (snapshots/newlook/, two files, each written over). Read by: the new pages
+# (src/newlook/lib/night.py), which make the figures themselves when these are missing or of
+# something else. It runs after the pack is out, on a machine of its own, and may fail.
 on:
   workflow_run:
     workflows:
@@ -32,12 +37,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: r2-publish-app_pack
-  cancel-in-progress: false
-
 jobs:
   pack:
+    # On the job, not the workflow: the next pack must not wait for `night`.
+    concurrency:
+      group: r2-publish-app_pack
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -59,3 +64,31 @@ jobs:
         run: pip install -r requirements.txt
       - name: Publish the pack when changed, then check it against main
         run: python scripts/app_pack.py
+
+  night:
+    needs: pack
+    # A failure is told as a warning (scripts/alert_green_scan.py), it does not turn the pack's run red.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      # The store by its pointer in R2, as the live site reads it: the figures are found by its revision.
+      R2_STREAMLIT_READER_ENABLED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Make the new pages' figures and put them in R2
+        run: python scripts/newlook_night.py --publish --jobs 3

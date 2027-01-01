@@ -1,0 +1,290 @@
+Skip to content
+
+Paresh Patel
+
+Dashboard
+
+Actions
+
+Screener
+
+Portfolio
+
+Market
+
+Indices
+
+Sectors
+
+Watchlist
+
+Backtest
+
+Configuration
+
+Data
+
+Guide
+
+Prices · closes of 28 Dec
+●
+Nifty Total Market 2.3% above its 200D EMA
+Nifty Total Market
+13,333
+Universe
+750
+Above 50D EMA
+263 (35%)
+Near 52W high
+325 (43%)
+
+Market · end of day, 24 Dec 2026
+
+Is Nifty Total Market rising, and are most stocks rising with it?
+
+37% of the 750 closed above their 200D EMA, a reading lower than on 82% of days since Oct 2021: participation is very narrow. Nifty Total Market is in a strong uptrend.
+
+Are most stocks taking part?
+Is Nifty Total Market in an uptrend?
+Today's charts
+
+ABOVE THEIR 200D EMA
+
+37%
+
+of the 750, 28 Dec 2026
+
+Below its usual range of 43% to 74%, the middle half of days since Oct 2021. The highest was 92%, in September 2023; the lowest 10%, in March 2025. Down from 40% a year ago.
+
+The share of the ranked stocks closing above their own 200D EMA, each trading day; the shaded band is the middle half of those days.
+
+The Nifty 500 since 2009: 39% are above their 200D EMA, a reading lower than on 75% of days
+
+The share of the Nifty 500's members on each day closing above their own 200D EMA, leavers counted while they were members. Inside its usual range of 39% to 75%, the middle half of days since Dec 2009. The highest was 97%, in June 2021; the lowest 2%, in March 2020. Down from 45% a year ago.
+
+Are most stocks taking part?
+
+Very narrow
+
+37% of the ranked stocks are above their 200D EMA, and 45% beat Nifty Total Market over 12 months.
+
+Very narrow
+About usual
+Very broad
+
+● Today · ○ A month ago · dashed ring: 12 months ago
+
+What has changed
+The answer a month ago: about usual.
+Net new 52W highs this week, share of stocks: +2.7 a month ago, −6.7 now, now narrow.
+Stocks above their 50D EMA: 47% a month ago, 35% now, now narrow.
+Stocks above their 200D EMA: 45% a month ago, 37% now, now narrow.
+What would change the answer
+No single measure moving one step would change the answer; it would take two or more.
+The evidence
+
+Stocks above their 200D EMA
+
+Primary. 60% or more is broad, 40% or less is narrow
+
+37% Narrow
+
+18th percentile since Oct 2021 · 12 months ago 40%
+
+Stocks ahead of Nifty Total Market over 12 months
+
+Primary. 55% or more is broad, 45% or less is narrow
+
+45% Narrow
+
+33rd percentile since Oct 2022 · 12 months ago 33%
+
+Stocks above their 50D EMA
+
+60% or more is broad, 40% or less is narrow
+
+35% Narrow
+
+26th percentile since Oct 2021 · 12 months ago 37%
+
+Net new 52W highs this week, share of stocks
+
++5 or more is broad, −5 or less is narrow
+
+−6.7 Narrow
+
+15th percentile since Oct 2021 · 12 months ago +2.3
+
+Median stock less Nifty Total Market, 12M
+
++3 points or more is broad, −3 or less is narrow
+
+−3.7 Narrow
+
+37th percentile since Oct 2022 · 12 months ago −12.1
+
+Each measure votes by its cut-offs; primary measures count twice. Each small line is the measure's record in the price history the site holds; the shaded band is its middle half, the dot today. The verdict is at an end when the weighted vote is 0.6 or more either way, leaning at 0.25.
+
+Show the table
+
+Behind the answer
+
+Over 12 months, Nifty Total Market fell 0.1%, and the share of stocks above their 200D EMA went from 40% to 37%.
+
+The index above, the share of the ranked stocks above their own 200D EMA below, on one time axis. When the index rises while the lower line falls, fewer stocks are carrying it. Members of each date, leavers included.
+
+Net new 52-week highs this week: −6.7% of stocks, against +2.3% 12 months ago.
+
+Each week, the stocks that made a new 52-week high in the seven days to its last session less those that made a new low, each counted once, as a share of the stocks that could make one, on daily closes throughout. Above zero, more stocks are making highs.
+
+Shaded: the usual range since Oct 2021, −1.8 to +11.7 (the middle half of all weeks).
+
+On 28 Dec, 11 of the 736 that could closed at a new 52W high and 46 at a new 52W low
+
+4.2 lows for each high: a net of −4.8% of the stocks, lower than on 88% of sessions since Aug 2017. One session wide, the weekly bars’ rule: a stock counts when its close is within 0.1% of its 52-week high or low, once it has most of a year of prices. Today’s 750 throughout, leavers not counted.
+
+Is Nifty Total Market in an uptrend?
+
+Strong uptrend
+
+7 of 8 measures say up, 1 says down.
+
+Strong downtrend
+No clear trend
+Strong uptrend
+
+● Today · ○ A month ago · dashed ring: 12 months ago
+
+What has changed
+The answer a month ago: strong uptrend.
+Nifty Microcap 250 against its 10-month average: +4.2 a month ago, +1.7 now.
+Nifty Midcap 150 against its 10-month average: +2.1 a month ago, +0.6 now.
+Nifty Total Market against its 200D EMA: +3.7 a month ago, +2.3 now.
+What would change the answer
+No single measure moving one step would change the answer; it would take two or more.
+The evidence
+
+Nifty Total Market against its 10-month average
+
+Primary. Today's close against the last ten monthly closes; above is up, below is down. At the 30 Nov month-end it read +7.2.
+
++3.8 Up
+
+49th percentile since Mar 2000 · 12 months ago +3.8
+
+Nifty Total Market against its 200D EMA
+
+Primary. Above is up, below is down
+
++2.3 Up
+
+39th percentile since Jan 2000 · 12 months ago +3.4
+
+Nifty Total Market from its 52W high
+
+Within 5% is up, 15% or more below is down
+
+−2.9 Up
+
+64th percentile since Mar 2000 · 12 months ago −0.6
+
+Nifty 50 against its 10-month average
+
+Today's close against the last ten monthly closes; above is up, below is down. At the 30 Nov month-end it read +9.3.
+
++5.6 Up
+
+62nd percentile since Nov 2012 · 12 months ago +4.6
+
+Nifty Midcap 150 against its 10-month average
+
+Today's close against the last ten monthly closes; above is up, below is down. At the 30 Nov month-end it read +4.1.
+
++0.6 Up
+
+28th percentile since Jan 2017 · 12 months ago +5.0
+
+Nifty Smallcap 250 against its 10-month average
+
+Today's close against the last ten monthly closes; above is up, below is down. At the 30 Nov month-end it read +5.3.
+
++3.7 Up
+
+46th percentile since Jan 2017 · 12 months ago +0.2
+
+Nifty Microcap 250 against its 10-month average
+
+Today's close against the last ten monthly closes; above is up, below is down. At the 30 Nov month-end it read +5.0.
+
++1.7 Up
+
+28th percentile since Feb 2022 · 12 months ago −1.4
+
+Stocks above their 200D EMA
+
+60% or more is up, 40% or less is down
+
+38% Down
+
+18th percentile since Oct 2021 · 12 months ago 41%
+
+Each measure votes by its cut-offs; primary measures count twice. Each small line is the measure's record in the price history the site holds; the shaded band is its middle half, the dot today. The verdict is at an end when the weighted vote is 0.6 or more either way, leaning at 0.25.
+
+Show the table
+By size
+Index	Against its 10-month average	Against its 200D EMA	From its 52W high
+A month ago	Now	A month ago	Now	A month ago	Now
+Nifty Total Market	+4.8	+3.8	+3.7	+2.3	−1.4	−2.9
+Nifty 50	+6.3	+5.6	+5.3	+3.6	−3.7	−4.0
+Nifty Midcap 150	+2.1	+0.6	+1.5	−0.1	−4.2	−5.3
+Nifty Smallcap 250	+3.8	+3.7	+1.8	+2.2	−4.7	−3.5
+Nifty Microcap 250	+4.2	+1.7	+1.4	0.0	−7.1	−8.1
+
+The 10-month columns read the close on each day against the average of the last ten monthly closes, the month in progress counted at that close, as a monthly chart draws it; at a month-end it is the classic month-end reading. Figures are per cent of the index's level.
+
+Nifty Total Market from 14 Oct 2021, when NSE launched it. Before that it is the Nifty 500, scaled to meet it on that day, so the trend’s ranges reach back to 1999. NSE publishes no Nifty Total Market closes before its launch.
+
+Behind the answer
+
+Nifty Total Market is 3.8% above its 10-month average on 24 Dec. At the 30 Nov month-end it was 7.2% above.
+
+Monthly closes against the average of the last ten, December at today's close. Above the average the 10-month rule reads up; the classic rule reads only month-ends. Three years; price only.
+
+Over 12 months, Nifty Microcap 250 did best against Nifty Total Market, 9.7% above its line; Nifty 50 did worst, 2.9% below it
+
+Each size index divided by Nifty Total Market, set to 100 at the start 12 months ago (the dashed line); above 100 it has done better. Price only.
+
+Today counts the stocks ranked today. Every earlier reading counts the stocks in Nifty Total Market on that date, including those that have since left it, from NSE’s first recorded list (29 Oct 2021). In a test of 20 Nov 2026, counting today’s members back in time made the past look about 5 points broader than it was.
+
+Today's charts
+tune
+
+Chart settings
+
+expand_more
+
+On 28 Dec, 35% of the stocks are above their 50D EMA and 37% above their 200D; 11 made a new 52W high and 48 a new low.
+
+Participation
+Above each EMA
+
+Shaded: the usual range of the 200D EMA share, the middle half of days since Oct 2021, 43% to 74%.
+
+New highs against new lows
+
+Most new 52W highs in the period: 71 on 7 May 2026; most new lows: 272 on 23 Mar 2026.
+
+Stocks making new highs and lows
+Last 20 sessions
+
+In the last 20 sessions, 138 stocks made a new 52W high and 116 a new low (615 and 544 times; a stock can make several).
+
+All
+
+Highs
+
+Lows
+
+Data to 28 Dec 2026 · NSE. 750 stocks ranked; 0 with a price gap, 0 with a short history.
+
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.

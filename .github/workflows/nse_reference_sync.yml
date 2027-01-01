@@ -72,6 +72,26 @@ jobs:
           sudo apt-get install -y -qq poppler-utils >/dev/null
           python scripts/nifty1000_notices.py
 
+      # S389: how much of an index lies in each sector and in its ten largest companies (three sheets, asked only while the
+      # last month's are not held), and the founders' part of each company as filed since 23 December 2026 (one request).
+      # Both write data/reference/nse/, committed below; a refusal is a warning and leaves the held files as they are.
+      - name: Index weights at the month's end, and the founders' part (S389)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python scripts/collect_index_weights.py || echo "::warning::not every sheet of index weights was read"
+          python scripts/collect_founders_part.py || echo "::warning::the founders' parts could not be renewed"
+
+      # S400: what the promoters of each company are (a family, a parent company, the Government). The list of filings is one request; a filing is
+      # opened only where the promoters' part has changed since ours, where the company is new, or after a year: at most 60 a night, about two
+      # minutes, most of them in the weeks after a quarter's end. Writes data/reference/nse/owner_kinds.csv, committed below.
+      - name: What kind of owner each company has (S400)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/build_owner_kinds.py renew --most 60 || echo "::warning::the kinds of owners could not be renewed"
+
       - name: Commit and push the snapshot
         if: ${{ !cancelled() }}
         run: |

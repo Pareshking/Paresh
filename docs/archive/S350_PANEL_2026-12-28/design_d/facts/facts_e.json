@@ -1,0 +1,559 @@
+{
+ "prepared": "2026-12-29",
+ "prices_to": "2026-12-24",
+ "prepared_by": "second statistician, for the repair of page N",
+ "read_me": [
+  "Same form as facts_d.json. Where the two differ, this file wins.",
+  "All moves are per cent. Nothing here is a forecast."
+ ],
+ "facts": [
+  {
+   "id": "list_by_size_same_start",
+   "title": "The giants rose; the list holds mostly small companies",
+   "sentence": "Since 30 September the 50 largest companies rose 12% and the small-company index was flat. The list's own small-company shares, over half its money, rose about 10%.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "since": "2026-09-30",
+     "small_index_pct": 0.4,
+     "list_before_costs_pct": 7.6,
+     "live_record_after_october_and_november_costs_pct": 7.1,
+     "live_record_after_costs_pct": 7.0,
+     "first_day_estimate_pct": -0.4,
+     "first_day_live_record_pct": -0.7,
+     "list_small_group_possible_range_pct": [
+      9.0,
+      10.4
+     ],
+     "list_micro_group_possible_range_pct": [
+      -4.0,
+      -3.0
+     ]
+    },
+    "nifty_1000": {
+     "since": "2026-11-02",
+     "list_before_costs_pct": 7.3,
+     "sentence": "Since 2 November the 50 largest companies rose 8% and the small-company index 5%. The list's own small-company shares, over a third of its money now, rose 12%."
+    },
+    "smaller_companies": {
+     "since": "2026-10-01",
+     "sentence": "Since 1 October the 50 largest companies rose 13% and the micro-company index fell 5%. This list's 20 shares are smaller still, so no size index covers them.",
+     "note": "Draw no list side. The index side is in the series smaller_companies_index_side."
+    }
+   },
+   "answers": {
+    "can_the_list_side_start_on_30_september": "Not exactly. The 20 shares held on 30 September are known by name (13 kept, 7 sold on 1 October) and all are priced, but how much money stood in each is in no file. I assumed equal money on 1 September, moved by prices since. That touches one day only, 1 October: from that day's close every weight is known.",
+    "how_far_can_the_assumption_be_wrong": "With money per share anywhere from 2.5% to 10%, the small-company row lies between +9.0% and +10.4% and the micro row between -4.0% and -3.0%. The three single-share rows do not depend on it. So say 'about 10%' in the sentence; the bars may carry one decimal.",
+    "micro_companies": "From 30 September: the list's own -3.5%, the micro index -6.2%, -1.7 points. The figures on the page (-3.4%, -5.0%, -1.6 points) are right from 1 October. Nifty 1000 from 2 November: +3.2%, +1.6%, +0.8 points, unchanged.",
+    "do_the_points_add_up": "The rows add up to 7.6% before costs. The live record is 7.1% after the costs of 1 October and 2 November, about 7.4% before them. The 0.3 left over all falls on 1 October (-0.4% by my estimate, -0.7% in the record; costs explain 0.1), the day whose weights are not kept. From the close of 1 October the parts match the record: 8.0% before costs; after November's costs 7.9%, and the record has 7.9%. Nifty 1000: 7.3% before costs, parts equal the whole."
+   },
+   "uncertainty": "Closing prices, before costs. The first day of the list side is an estimate. Under three months: too short to call it skill. A group with one share is that share, not a size group.",
+   "source_files": [
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "lists/index_membership_history.json",
+    "indices/all_nse_indices_history.parquet",
+    "indices/all_nse_indices_recent.csv",
+    "rankings/total_market_750.parquet"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct",
+      "list_shares_now",
+      "list_money_pct_at_1_dec",
+      "list_money_pct_average",
+      "list_own_shares_move_pct",
+      "points_added_to_list",
+      "single_share"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       11.8,
+       1,
+       4.7,
+       1.3,
+       -1.9,
+       -0.1,
+       "Kotak Mahindra Bank, held since 1 December"
+      ],
+      [
+       "next 50",
+       17.2,
+       2.7,
+       1,
+       5.6,
+       5.2,
+       39.1,
+       1.8,
+       "Divi's Laboratories"
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       2.0,
+       1,
+       4.9,
+       5.0,
+       47.3,
+       2.1,
+       "Laurus Labs"
+      ],
+      [
+       "250 small",
+       11.4,
+       0.4,
+       11,
+       56.3,
+       53.6,
+       9.8,
+       5.5,
+       null
+      ],
+      [
+       "250 micro",
+       4.4,
+       -6.2,
+       6,
+       28.5,
+       35.0,
+       -3.5,
+       -1.7,
+       null
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct",
+      "list_shares_now",
+      "list_money_pct_at_1_dec",
+      "list_money_pct_average",
+      "list_own_shares_move_pct",
+      "points_added_to_list",
+      "single_share"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       7.8,
+       0,
+       0.0,
+       0.0,
+       null,
+       0.0,
+       null
+      ],
+      [
+       "next 50",
+       17.2,
+       3.8,
+       1,
+       5.6,
+       5.3,
+       30.0,
+       1.5,
+       "Divi's Laboratories"
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       4.6,
+       1,
+       5.0,
+       5.0,
+       24.2,
+       1.2,
+       "Laurus Labs"
+      ],
+      [
+       "250 small",
+       11.4,
+       5.2,
+       7,
+       36.0,
+       32.7,
+       12.5,
+       3.7,
+       null
+      ],
+      [
+       "250 micro",
+       4.4,
+       1.6,
+       5,
+       23.7,
+       24.4,
+       3.2,
+       0.8,
+       null
+      ],
+      [
+       "smaller still",
+       null,
+       null,
+       6,
+       29.7,
+       32.7,
+       -0.8,
+       0.1,
+       null
+      ]
+     ]
+    },
+    "smaller_companies_index_side": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       12.7
+      ],
+      [
+       "next 50",
+       17.2,
+       3.8
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       3.0
+      ],
+      [
+       "250 small",
+       11.4,
+       1.6
+      ],
+      [
+       "250 micro",
+       4.4,
+       -5.0
+      ]
+     ]
+    },
+    "total_market_exact_from_1_october": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct",
+      "list_shares_now",
+      "list_money_pct_at_1_dec",
+      "list_money_pct_average",
+      "list_own_shares_move_pct",
+      "points_added_to_list",
+      "single_share"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       12.7,
+       1,
+       4.7,
+       1.3,
+       -1.9,
+       -0.1,
+       "Kotak Mahindra Bank, held since 1 December"
+      ],
+      [
+       "next 50",
+       17.2,
+       3.8,
+       1,
+       5.6,
+       5.2,
+       39.8,
+       1.8,
+       "Divi's Laboratories"
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       3.0,
+       1,
+       4.9,
+       5.0,
+       47.0,
+       2.1,
+       "Laurus Labs"
+      ],
+      [
+       "250 small",
+       11.4,
+       1.6,
+       11,
+       56.3,
+       53.5,
+       10.3,
+       5.9,
+       null
+      ],
+      [
+       "250 micro",
+       4.4,
+       -5.0,
+       6,
+       28.5,
+       35.1,
+       -3.4,
+       -1.6,
+       null
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Replaces list_by_size_live for the starts. Both sides of Total Market now start on 30 September, like the rest of the page. Small print under the list side: 'The first day, 1 October, is estimated: the money in each share before that day's trades was not kept.' If you do not want an estimate on the page, use total_market_exact_from_1_october for BOTH sides and write 'since 1 October'; never one side from each. Kotak Mahindra Bank has been held only since 1 December: its bar is not a move since 30 September, so keep that beside the bar. Do not print the total of the points."
+  },
+  {
+   "id": "market_ways_same_start",
+   "title": "The index is not the usual share",
+   "sentence": "Since 30 September the Nifty 500 rose 7.2%. The average share was flat (+0.1%), the middle share fell 1.7%, and 31% of the shares beat the index.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "since": "2026-09-30",
+     "column_heading": "Since 30 Sep",
+     "nifty_500_pct": 7.2,
+     "average_share_pct": 0.1,
+     "middle_share_pct": -1.7,
+     "beat_the_index_pct": 31,
+     "beat_the_index": 157,
+     "of": 500
+    },
+    "nifty_1000": {
+     "since": "2026-11-02",
+     "column_heading": "Since 2 Nov",
+     "nifty_500_pct": 6.4,
+     "average_share_pct": 3.7,
+     "middle_share_pct": 2.2,
+     "beat_the_index_pct": 38,
+     "beat_the_index": 190,
+     "of": 500,
+     "sentence": "Since 2 November the Nifty 500 rose 6.4%, the average share 3.7% and the middle share 2.2%. 38% of the shares beat the index."
+    },
+    "smaller_companies": {
+     "since": "2026-10-01",
+     "column_heading": "Since 1 Oct",
+     "nifty_500_pct": 8.3,
+     "average_share_pct": 1.4,
+     "middle_share_pct": -0.4,
+     "beat_the_index_pct": 30,
+     "beat_the_index": 152,
+     "of": 500,
+     "sentence": "Since 1 October the Nifty 500 rose 8.3%, the average share 1.4%. The middle share fell 0.4%, and 30% of the shares beat the index."
+    }
+   },
+   "uncertainty": "All 500 shares of the Nifty 500 on the starting day, counted to 24 December, dividends left out. A second price file gives the same to the first decimal, except the middle share since 1 October (-0.5% there, one share missing). The 12-month column keeps its own start, 24 December 2025.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/recent_adjusted_close.parquet",
+    "lists/index_membership_history.json",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "today",
+   "series": {
+    "total_market": {
+     "columns": [
+      "line",
+      "Since 30 Sep",
+      "12 months"
+     ],
+     "rows": [
+      [
+       "The Nifty 500",
+       7.2,
+       -0.8
+      ],
+      [
+       "The average share",
+       0.1,
+       0.2
+      ],
+      [
+       "The middle share",
+       -1.7,
+       -9.1
+      ],
+      [
+       "Shares that beat the index, %",
+       31,
+       40
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "line",
+      "Since 2 Nov",
+      "12 months"
+     ],
+     "rows": [
+      [
+       "The Nifty 500",
+       6.4,
+       -0.8
+      ],
+      [
+       "The average share",
+       3.7,
+       0.2
+      ],
+      [
+       "The middle share",
+       2.2,
+       -9.1
+      ],
+      [
+       "Shares that beat the index, %",
+       38,
+       40
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "line",
+      "Since 1 Oct",
+      "12 months"
+     ],
+     "rows": [
+      [
+       "The Nifty 500",
+       8.3,
+       -0.8
+      ],
+      [
+       "The average share",
+       1.4,
+       0.2
+      ],
+      [
+       "The middle share",
+       -0.4,
+       -9.1
+      ],
+      [
+       "Shares that beat the index, %",
+       30,
+       40
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Change the column heading from '3 months' to the one given for each list. The +4.9% was counted from 24 September. From 2 November the average (+3.7%) and the middle share (+2.2%) both rose: any sentence such as 'the usual share fell' is false on the Nifty 1000 list."
+  },
+  {
+   "id": "new_lows_site_count",
+   "title": "New one-year lows, counted as the site counts them",
+   "sentence": "No. More shares than usual are weak while the index is calm and near its record, but even the rarest of these five comes about one day in ten.",
+   "as_of": "2026-12-24",
+   "values": {
+    "today": 47,
+    "of": 750,
+    "usual": 6,
+    "one_day_in_ten_below": 0,
+    "one_day_in_ten_above": 45,
+    "days_as_many_or_more": 122,
+    "days": 1279,
+    "days_as_many_or_more_pct": 9.5,
+    "since": "2021-10-29",
+    "as_share_of_the_shares_counted_pct": 6.3
+   },
+   "answers": {
+    "coordinators_figures": "All confirmed from the file: 47 of 750, usual 6, 0 to 45, 122 of 1,279 days = 9.5%.",
+    "at_least_one_day_in": "9.5% is one day in 10.5, so 'at least one day in ten' is just wrong and 'one day in nine' is overruled. Write 'about one day in ten', or 'at least one day in eleven' if the words 'at least' must stay."
+   },
+   "uncertainty": "Usual = the middle day of 1,279 since 29 October 2021. Such days come in runs: 47 of the 122 were in 2026, 4 in 2024. A share counts when it is within 0.1% of its low (as told to me, not checked in the site's code); closes alone give 40 to 43.",
+   "source_files": [
+    "/home/user/Paresh/data/breadth_history.csv"
+   ],
+   "kind": "today",
+   "series": {
+    "five": {
+     "columns": [
+      "measure",
+      "today",
+      "usual",
+      "unit",
+      "one_day_in_ten_below",
+      "one_day_in_ten_above",
+      "since",
+      "days_this_far_or_further_pct",
+      "of"
+     ],
+     "rows": [
+      [
+       "Middle share below its one-year high",
+       21,
+       18,
+       "%",
+       8,
+       29,
+       "January 2010",
+       35,
+       "Nifty 500"
+      ],
+      [
+       "Shares above their 200-day average",
+       39,
+       55,
+       "%",
+       26,
+       85,
+       "January 2010",
+       25,
+       "Nifty 500"
+      ],
+      [
+       "New one-year lows",
+       47,
+       6,
+       "shares",
+       0,
+       45,
+       "October 2021",
+       10,
+       "the 750 of the Total Market"
+      ],
+      [
+       "Price in times of yearly profit",
+       22,
+       24,
+       "times",
+       22,
+       27,
+       "April 2021",
+       16,
+       "Nifty 500"
+      ],
+      [
+       "Fear index",
+       12.7,
+       16.2,
+       "",
+       12.0,
+       24.1,
+       "July 2010",
+       15,
+       "Nifty 50 options"
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Overrules the new-lows row and the sentence of today_against_usual (43, 0 to 43, 11%, November 2021, one day in nine). Today's mark (47) now stands just outside the end of the line (45). Change every place that prints 43, on all three lists and all example days."
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+# The last small mends (S371, step 7, closing)
+
+A fresh reader checked the mended drawings: `/tmp/claude-0/s/737984279691/scratchpad/studio/s371/round/second_eyes.md`, faults 1 to 14. Mend them, nothing else. Pages under `/tmp/claude-0/s/737984279691/scratchpad/studio/work/`: `fin_dashboard`, `fin_portfolio`, `fin_actions`, `fin_market`, `fin_indices`, `fin_sectors`, `backtest_page` (whole file by `src/whole.sh`; the parts in `parts_s385`, `parts_s386`); for the last two rows `fin_stock`, `screener_page`. How each is built and checked: `mend_A.md`, `mend_B.md`, `mend_C.md` in the round folder and the page's `src/`. The theme file stays as it is (version 2, identical everywhere).
+
+Decided: 
+- 1 pass the list on in every link that has one. 2 delete the line, and look why it was put in; every part must be reached from outside, with and without motion (S369 item 13). 3 as proposed.
+- 4 draw Greaves at −22% (by `one_profit.py`'s way, both quarters without other income) and say "as filed −81%" in its note; look whether another of the list's 20 shares has the same fault, name it, mend it the same way; the headline must stay true.
+- 5 one date for the page: 30 November 2026, each index against its own: count the three yourself (`studio/data/indices`, `/home/user/Paresh/data/nse_indices_history.parquet`) and write: "of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026" with your figures. The same sentence goes into `/tmp/claude-0/s/737984279691/scratchpad/studio/work/parts_s386/expect.html`; its check reads `/home/user/Paresh/docs/archive/S386_ODDS/page_text.md`: do not edit that file, give the coordinator the sentence, and let that one line differ in the check until then.
+- 6, 7 as proposed (short on the phone). 8: "earned by the old rules for selling, in force until December 2026"; "New rules for selling, from January 2027"; Backtest's switch stays. 9 as proposed, with "Undo" that brings back ticks, counts and prices; the way to it by keyboard too. 10 as proposed. 11 three lines at 1280. 12, 13, 14 as proposed.
+- Stock page and Screener: the middle of everyday goods is "about 40 times", not 41 (a thin middle). Screener: the set of columns "The test's rules" is called "The rules".
+
+Then the checks of the pages you touched (figures, jump_page, press, theme_check, contrast of what changed by day and night, 320, 390, 1280), only what your change can reach; slow full runs once at the end. Before and after pictures of 1, 6, 7, 9, 11 looked at. One browser at a time, commands under a minute, stop only what you started; no git, no web, no other agents. Work fast and small: about 30 minutes.
+
+Report `last_mends.md` in the round folder (3 KB): row, done, words now. Final answer in at most six lines, weak points first.

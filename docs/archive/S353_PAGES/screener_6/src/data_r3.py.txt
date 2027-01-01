@@ -1,0 +1,85 @@
+# run by data.py, after the rows: what the page's experts asked for on 30 December (REPAIR3.md). Reads base, R, D, P, raw files; writes into base
+E1,E0=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30')
+QA=pd.read_csv(B+'data/companies/quarterly_results.csv',parse_dates=['quarter_end']).drop_duplicates(['symbol','quarter_end'],keep='last'); QI=QA.set_index(['symbol','quarter_end']); XV=pd.read_parquet(B+'work/profit_rule/profit_v2b.parquet')
+LAB=QA.sort_values('quarter_end').drop_duplicates('symbol',keep='last').set_index('symbol')['sales_label'].astype(str).str.lower()
+q_=lambda s,c,k:(lambda v:None if v is None or pd.isna(v) else float(v))(QI[c].get((s,k))); x_=lambda s,k:(lambda v:None if v is None or pd.isna(v) else float(v))(XV[s].get(k) if s in XV else None)
+SC=pd.read_csv(B+'data/companies/share_counts_since_1998.csv',parse_dates=['from']).sort_values('from'); SCG={s:g for s,g in SC.groupby('ticker')}
+F0=raw0=pd.read_parquet(B+'data/prices/raw_daily_2010_on.parquet',columns=['date','mkt','series','symbol','close','value'],filters=[('date','>=',pd.Timestamp('2025-12-24')),('date','<=',DAY)]); raw0=raw0[raw0.mkt=='N']
+b4=[pd.Timestamp(x) for x in('2024-12-31','2025-03-31','2025-06-30','2025-09-30')]
+opp=[];odd=[];lend=0
+for s,b in base.items():
+    # a lender: its first line is revenue, not sales; its profit is taken as filed (fund manager 1)
+    if not b.get('lender') and not b['full'] and str(LAB.get(s,'')).startswith('revenue'): b['lender']=True
+    lend+=bool(b.get('lender'))
+    # the profit as filed, where it tells the other way round (fund manager 2)
+    a1,a0,v1,v0=q_(s,'net_profit',E1),q_(s,'net_profit',E0),x_(s,E1),x_(s,E0); b['np1']=b['np0']=None
+    if None not in(a1,a0,v1,v0) and not b.get('lender'):
+        if b['profit'] is not None and (b['profit']>0)!=(a1>a0): b['np1'],b['np0']=num(a1,1),num(a0,1); opp.append(s)
+        elif b['profit'] is None and ((v1<=0<a1) or (v0<=0<a0)): b['np1'],b['np0']=num(a1,1),num(a0,1)
+    # a share's part of the profit (strategist 1): a loss is no per cent; shares given free or split are taken out; where that is not certain, no figure
+    b['share_why']=None
+    if b['full'] and b.get('share') is not None:
+        e1,e0=q_(s,'eps',E1),q_(s,'eps',E0)
+        if e1 is not None and e1<=0: b['share']=None; b['share_why']='loss now'
+        elif e0 is not None and e0<=0: b['share']=None; b['share_why']='loss a year ago'
+        elif None not in(a1,a0,e1,e0) and a1 and a0:
+            imp=(a1/e1)/(a0/e0); known=s in P and pd.notna(P[s].loc[:E0].iloc[-1]) if s in P else False
+            if (not known and abs(imp-1)>.3) or imp<.7:
+                g=SCG.get(s); then=g[g['from']<=E0+pd.Timedelta(days=5)] if g is not None else None; k=None
+                if then is not None and len(then):
+                    n0,n1=float(then.shares.iloc[-1]),float(g[g['from']<=E1+pd.Timedelta(days=5)].shares.iloc[-1]); k=n1/n0; daily=then.source.iloc[-1]=='nse_daily'
+                    if abs(k-round(k))<1e-4 and round(k)>1: k=1.0; daily=True      # so many times exactly: every old share became as many new ones
+                    if not daily: k=None
+                was=b['share']; b['share']=None if k is None else num(((v1/v0)/k-1)*100)
+                if b['share'] is None: b['share_why']='not comparable'
+                odd.append((s,was,b['share'],round(imp,2)))
+    # what it kept a year before, without a one-time gain: one quarter made over half of that year's profit, and other income far above its usual level over a quarter of it (strategist 2; his rule, k.py)
+    b['kbx']=None
+    if b.get('keeps_before') is not None:
+        n4=[q_(s,'net_profit',k) for k in b4]; o4=[q_(s,'other_income',k) for k in b4]; s4=[q_(s,'sales',k) for k in b4]
+        if None not in n4 and None not in o4 and None not in s4 and sum(n4)>0 and sum(s4)>0:
+            gain=max(o4)-float(np.median(o4))
+            if max(n4)>.5*sum(n4) and gain>.25*sum(n4): b['kbx']=num((sum(n4)-gain)/sum(s4)*100)
+    b['tiny']=None
+    if b.get('keeps') is not None and s in QA.symbol.values: b['_s4']=sum(q_(s,'sales',k) or 0 for k in [pd.Timestamp(x) for x in('2025-12-31','2026-03-31','2026-06-30','2026-09-30')])
+print('lenders',lend,'as filed the other way',len(opp),opp[:9],'shares recounted',odd,'loss a share',[s for s,b in base.items() if b['share_why']],'one-time gain the year before',sum(b['kbx'] is not None for b in base.values()))
+# hardly any sales: a few crore in the year; what it kept of them says nothing (fund manager 6)
+for b in base.values(): b['tiny']=bool(b.get('_s4') is not None and b['_s4']<100) or None
+print('kept more than all',[(s,b['keeps'],b['keeps_before'],b.get('_s4')) for s,b in base.items() if max(abs(b.get('keeps') or 0),abs(b.get('keeps_before') or 0))>100])
+# renamed on 8 December: its worth and its money stood on the old symbol (data expert 3)
+g=SCG['BAJAJNIV'] if 'BAJAJNIV' in SCG else SCG['MAHSCOOTER']; b=base['MAHSCOOTER']; was=(b['value'],b['traded']); m=raw0[raw0.symbol.isin(['MAHSCOOTER','BAJAJNIV'])&(raw0.date.isin(P.index[-20:]))]
+b['value']=int(round(b['close']*float(g.shares.iloc[-1])/1e7)); b['traded']=num(m.groupby('date')['value'].sum().median()/1e7); print('Bajaj Nivesh: worth, money',was,'->',b['value'],b['traded'],len(m))
+# days without a trade: once a week for months (data expert 6)
+SES=pd.Index(sorted(raw0.date.unique())); GAPS={}
+def once(g):
+    n,N,a,z,start=g; a,z=pd.Timestamp(a),pd.Timestamp(z); late=z.day>=24; end=(z+pd.offsets.MonthBegin(1)).strftime('%B') if late else f"{z.day} {z.strftime('%B')}"
+    return f"traded once a week {'' if start else f'''from {a.day} {a.strftime('%B')} '''}{'until' if late or start else 'to'} {end}: on {f'{round(n/N*10)} days in 10' if n/N>=.2 else f'{n} of {N} sessions'} the price before stands"
+for s,b in base.items():
+    b['gap']=None
+    if (b['filled'] or 0)<4: continue
+    x=raw0[raw0.symbol==s].date; f=x.min(); a=[d for d in SES if d>=f]; miss=[d for d in a if d not in set(x)]
+    if len(miss)>=10: b['gap']=[len(miss),len(a),str(miss[0])[:10],str(miss[-1])[:10],int(miss[0]<=SES[6])]; b['marks'].append(once(b['gap'])); GAPS[s]=b['gap']
+print('traded once a week',GAPS)
+# the steps of the filters are counted on unrounded figures (data scientist 7): only where rounding would tip a share over a step
+STEPS={'below':(-2,-5,-10),'c1':(0,10,25),'c3':(0,10,25),'c6':(0,25,50,100),'c12':(0,25,50,100),'sales':(0,10,20,50),'profit':(0,10,20,50),'traded':(5,10,30,100)}
+gr_=lambda a,b:None if a is None or b is None or b<=0 or a<=0 else (a/b-1)*100
+V20=pd.read_parquet(B+'data/prices/traded_value_2008_on.parquet').loc[:DAY].tail(20).median(); RV=raw0[raw0.date.isin(SES[-20:])].groupby(['date','symbol'])['value'].sum().unstack().median()/1e7
+def exact_of(s,k):
+    d=next(D[z] for z in D if s in D[z].index).loc[s]
+    if k=='below': v=float(d['% High'])
+    elif k[0]=='c': v=float(d[f'{k[1:]}M Return'])*100
+    elif k=='sales': v=gr_(q_(s,'sales',E1),q_(s,'sales',E0))
+    elif k=='profit': v=gr_(x_(s,E1),x_(s,E0))
+    else: v=V20.get(s); v=RV.get(s) if v is None or pd.isna(v) else v
+    return None if v is None or pd.isna(v) else float(v)
+EDGE={};far=[]
+for s,b in base.items():
+    for k,st in STEPS.items():
+        v=b[k]; 
+        if v is None: continue
+        e=exact_of(s,k)
+        if e is None or abs(e-v)>.0501+(.05*(k in('sales','profit')) if False else 0): 
+            if s!='MAHSCOOTER': far.append((s,k,v,None if e is None else round(e,3)))
+            continue
+        if any((v>=t)!=(e>=t) or (v<0)!=(e<0 and round(e,6)!=0) for t in st): EDGE.setdefault(k,{})[s]=round(e,4)
+print('rounding tips over a step',{k:len(v) for k,v in EDGE.items()},'not the figure of the rows',len(far),far[:12])

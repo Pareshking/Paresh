@@ -1,0 +1,81 @@
+# ---- body
+s=open('mk_body.py').read()
+def r(a,b):
+    global s; assert a in s,a[:90]; s=s.replace(a,b,1)
+r('<div class="ruled" id="ruled"><p data-t="rule"></p><p class="out">','<div class="ruled" id="ruled"><p data-t="rule"></p><p class="near1" data-t="room"></p><p class="out">')
+r('We hold no news, no orders, no pledged shares, and do not know why it moved.','We have no data on news, orders or pledged shares, and do not know why it moved.')
+r('<tr><th scope="row">Money in and out</th>','<tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th>')
+open('mk_body.py','w').write(s)
+# ---- css
+c=open('stock.css').read()
+c+='''/* the room before the nearest rule: the Dashboard's bar, under the rule line */
+.near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty,.say:empty{display:none}
+.near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
+.near1 u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
+.near1 span{padding-block-start:.12em}
+.twotab{display:grid;gap:0 4rem}@media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+'''
+open('stock.css','w').write(c)
+# ---- words
+w=open('words.js').read()
+def q(a,b,n=1):
+    global w; assert w.count(a)>=1,a[:100]; w=w.replace(a,b,n) if n else w.replace(a,b)
+SAI,ITC,RAT,KOT,YOU=[w.index(k) for k in ("SAILIFE:{name","ITC:{name","RATNAVEER:{name","KOTAKBANK:{name","YOUNG:{name")]
+def f(co,key,new):
+    """replace one field of one company"""
+    global w; import re
+    i=w.index(co+":{name"); j=re.compile(r"(?<=[ ,{])"+key+r":").search(w,i); a=j.end(); k=a; ins=False
+    while True:                                     # to the comma that ends the field
+        ch=w[k]
+        if ch=="'" : ins=not ins
+        elif not ins and ch==',' : break
+        elif not ins and ch=='}' : break
+        k+=1
+    w=w[:a]+new+w[k:]
+E2="under both its averages, of 200 and 50 days"
+f('SAILIFE','rule',"'<b>The test has held it since 2 November,</b> from '+R+'1,542: +46%. At its check on 30 December it sells below <b>'+R+'1,800</b> (20% under its one-year high), below <b>'+R+'1,467</b> ("+E2+"), or past <b>90th</b> of those that pass; now 4th of 212.'")
+f('SAILIFE','k4',"'More went into plant than came in'")
+f('SAILIFE','h1a',"'At its highest since it was listed.'"); f('SAILIFE','s1',"'Listed on 18 December 2024: the price covers two years.'")
+f('SAILIFE','h3',"'Up 150% in a year. The market fell 1%.'"); f('SAILIFE','s3',"''")
+f('SAILIFE','h5',"'4th of the 210 that pass the test’s buying rules.'")
+f('SAILIFE','h2',"'In a year its business keeps '+R+'15 of each '+R+'100 it sells.'"); f('SAILIFE','s2',"'After all costs and tax, twelve months to September 2026. A typical company (not a lender) keeps '+R+'8.'")
+f('SAILIFE','h6',"'July to September: 30% more for each share.'"); f('SAILIFE','s6',"'Against a year before, without other income. As filed '+R+'4.63, up 15% from 4.01.'")
+f('SAILIFE','h8',"'Over a year it earns 39% more. The rest is a higher price for that profit.'"); f('SAILIFE','s8',"'For each share, four quarters to September against the four before.'")
+f('SAILIFE','h8b',"'The middle healthcare company costs 51 times a year’s profit.'"); f('SAILIFE','s8b',"''")
+f('SAILIFE','s9',"'Three years to March 2026. It spent more on plant than came in; a company that is building can.'")
+q("the 7 holds little of that interest yet.","the '+R+'7 has little of the new loans’ interest yet.")
+q("41 in 100 traded less than half of it a year later.","41 in 100 traded less than half as much a year later.")
+f('ITC','l1',"'The Nifty 500 fell 1%. Its price was first this high in June 2017.'")
+f('ITC','h1a',"'Its price was first this high in June 2017.'")
+f('ITC','h3',"'In a year ITC fell 27%, its sector 11%, the market 1%.'"); f('ITC','s3',"''")
+f('ITC','h5',"'It has no place: it does not pass the test’s buying rules.'"); f('ITC','s5',"'On none of 54 weekly closes did it pass both, so there is no place to draw.'")
+f('ITC','h2',"'In a year its business keeps '+R+'22 of each '+R+'100 it sells.'"); f('ITC','s2',"'After all costs and tax, twelve months to September 2026, without the excise duty it passes on. A typical company (not a lender) keeps '+R+'8.'")
+f('ITC','h6',"'July to September: 18% less for each share.'"); f('ITC','s6',"'Against a year before, without other income. As filed '+R+'3.32, down 19% from 4.09.'")
+f('ITC','h8',"'Over two years it earns 7% less. The rest is a lower price for that profit.'"); f('ITC','s8',"'One year cannot be compared: the year before holds a <span class=\"nb\">one-off</span> gain.'")
+f('ITC','h8b',"'The middle company of everyday goods costs 37 times a year’s profit.'"); f('ITC','s8b',"''")
+q("on a usual day before 141. <a href=\"#traded\">","against '+R+'141 crore on a usual day before the fall. <a href=\"#traded\">")
+f('RATNAVEER','rule',"'<b>The test of 405 smaller companies has held it since 2 November,</b> from '+R+'379.20: −22% on paper. '+R+'296.45 is below <b>'+R+'412:</b> at its 30 December check the test sells it. While the price is stuck, a sale may not go through.'")
+f('RATNAVEER','l5',"'changed hands on 24 December, against 141 on a usual day before the fall.'")
+f('RATNAVEER','h1a',"'It fell 42% in three sessions, and is stuck there.'"); f('RATNAVEER','s1',"'Its price was first this high on 31 August 2026.'")
+f('RATNAVEER','h3',"'Up 93% in a year, on paper: the price is stuck.'"); f('RATNAVEER','s3',"'The middle smaller share of capital goods, of today’s list: +25%. The market fell 1%.'")
+q("sector:'the middle smaller share of capital goods'","sector:'the middle smaller share of capital goods, today’s list'")
+f('RATNAVEER','h5',"'3rd a week ago, now not among those that pass.'"); f('RATNAVEER','s5',"'Those are the smaller companies that pass the test’s buying rules.'")
+f('RATNAVEER','h2',"'In a year its business keeps '+R+'5 of each '+R+'100 it sells.'"); f('RATNAVEER','s2',"'After all costs and tax, twelve months to September 2026. A typical company (not a lender) keeps '+R+'8.'")
+f('RATNAVEER','h6',"'July to September: more profit, but for each share about the same.'")
+q("In the last of these years the business itself lost 48.","In the last of these years the business itself used up 48 crore of cash.")
+f('RATNAVEER','h11',"'The founders hold more shares than a year ago, but a smaller part.'"); f('RATNAVEER','s11',"'3.25 crore, a year ago 2.69. As many as before the new shares of August, so their part went from 45.5 to 38.7%.'")
+f('RATNAVEER','h12',"R+'6.7 crore was traded on 24 December, against 141 on a usual day before the fall.'"); f('RATNAVEER','s12',"'It changed hands at one price all day.'")
+f('KOTAKBANK','rule',"'<b>The test has held it since 1 December,</b> from '+R+'519.70: −2%. At its check on 30 December it sells below <b>'+R+'438</b> ("+E2+"), below <b>'+R+'424</b> (20% under its one-year high), or past <b>90th</b> of those that pass; now 31st of 212.'")
+f('KOTAKBANK','h1a',"'4% below its highest close.'"); f('KOTAKBANK','h3',"'Up 18% in a year. The market fell 1%.'"); f('KOTAKBANK','s3',"''")
+f('KOTAKBANK','h5',"'31st of the 210 that pass the test’s buying rules.'"); f('KOTAKBANK','s5',"'2nd of 117 in finance, where 27 pass. In 42 of 54 weeks it stood outside 90 or did not pass.'")
+f('KOTAKBANK','h6',"'July to September: profit for each share up 26% on a year before.'"); f('KOTAKBANK','s6',"'As filed. Other income is part of a bank’s business, so it stays in.'")
+q("['The next session','+2.4%']","['The next session','+2.4%, the market +0.9%']")
+f('KOTAKBANK','h8',"'Over a year it earns 16% more, and the price rose 18%.'"); f('KOTAKBANK','s8',"'Nearly all of the rise is profit.'")
+f('KOTAKBANK','h8b',"'In two years 16 to 25 times a year’s profit was paid.'"); f('KOTAKBANK','s8b',"''")
+f('YOUNG','k2',"'26% more for each share'")
+f('YOUNG','s5',"'A place needs 63 sessions of prices; this share has 45.'"); f('YOUNG','s3',"'The longer periods begin once it has traded so long.'")
+f('YOUNG','h6',"'July to September: profit for each share up 26% on a year before.'"); f('YOUNG','s6',"'Without other income. As filed '+R+'2.21 after 1.71.'")
+q("Until then this part is empty by design, not by fault.","Until then nothing is filed.")
+import re
+q("['Below its 200-day average',R+'1,467'","['Below both averages, of 200 and 50 days',R+'1,467'"); q("['Below its 200-day average','about '+R+'290'","['Below both averages, of 200 and 50 days','about '+R+'290'"); q("['Below its 200-day average',R+'438'","['Below both averages, of 200 and 50 days',R+'438'")
+open('words.js','w').write(w)

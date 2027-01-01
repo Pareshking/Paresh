@@ -1,0 +1,7 @@
+import pathlib
+W=pathlib.Path(__file__).resolve().parents[2];L=W/'parts_s383/load'
+css=(L/'load.css').read_text();js=(L/'load.js').read_text()
+for out,src,name,what in [('dashboard','fin_dashboard/dashboard.html','Dashboard','Reading the closing prices and the list.'),('stock','fin_stock/stock.html','Stock','Reading this share’s prices and accounts.'),('backtest','backtest_page/backtest.html','Backtest','Reading past prices and running the rule on them.')]:
+    h=(W/src).read_text();i=h.rindex('</body>')
+    h=h[:i]+f"<style>{css}</style><script>window.LD_PAGE={{name:'{name}',what:'{what}'}};\n{js}</script>"+h[i:]
+    (L/f'{out}.html').write_text(h)

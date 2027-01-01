@@ -1,0 +1,8 @@
+import pandas as pd,numpy as np
+h=pd.concat([pd.read_parquet('data/nse_indices_history.parquet'),pd.read_csv('data/nse_indices_recent.csv')]); h['date']=pd.to_datetime(h['date'])
+P=h.drop_duplicates(['date','key'],keep='last').pivot(index='date',columns='key',values='close')
+parts=['nifty_50','nifty_next_50','nifty_midcap_150','nifty_smallcap_250','nifty_microcap_250']
+for a,b in (('2026-10-01','2026-12-24'),('2026-11-05','2026-12-24'),('2026-12-01','2026-12-24'),('2026-12-01','2026-12-30')):
+    for y,ps in (('nifty_total_market',parts),('nifty_500',parts[:4])):
+        X=P.loc[a:b,ps+[y]].dropna(); A=X[ps].values; t=X[y].values; w=np.linalg.lstsq(A,t,rcond=None)[0]; L=X.iloc[-1]; sh=w*L[ps].values/L[y]*100
+        e=(A@w/t-1)*1e4; print(a,b,len(X),y,dict(zip([p[6:] for p in ps],sh.round(2))),'sum',sh.sum().round(2),'max err bp %.2f'%abs(e).max())
