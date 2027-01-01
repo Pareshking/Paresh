@@ -33,3 +33,11 @@
 | Of 100 members | 65 | 99 | 100 | 98 to 99 | 95.9 | 99.0 |
 
 To October 2010 the exchange's list held the results of about 60 of 100 members; from December 2010 nearly all. Enough for the test. Most often without one: MCX, Abbott India, Bayer CropScience and Nestlé India, which told NSE little or nothing for years; they keep their places.
+
+## 2. The result (PART: figures in, text and last checks to come)
+
+**No improvement: it does not pass.** % a year after costs, Nifty 500. Live rule 20.6 in 2010-18 and 29.4 in 2019-26 (24.6 over all, its known figure); weaker half dropped 22.5 and **26.5** (24.4).
+(a) fails: ahead in the first stretch, behind in the second. (b) fails: beats 903 of 1,000 in 2019-26, where 950 were asked (848 in 2010-18, 957 over all years). (c) holds: worst year -10.6 against -15.7, both 2018.
+
+**Said openly:** "dropped" was read, before the run, as neither bought nor kept. The same halves kept from buying only, looked at and not the test: 21.7 and 34.3 (27.4). That form would have met all three lines on the site's own day.
+In 2010-18 it beats only 298 of 1,000 random halves, and over five review days its lead is 1.3 a year, not 2.8. The verdict is not changed for it.
