@@ -407,7 +407,10 @@ def years_of(q: list[dict], lender: bool) -> list[dict]:
             return None
         total = lambda k: None if any(r[k] is None for r in w) else sum(r[k] for r in w)  # noqa: E731
         sales, net, x = total("sales"), total("net"), total("x")
-        o = {"e": name, "sales": shown(sales, 2), "net": shown(net, 2), "x": shown(x, 2), "eps": num(total("eps"), 2), "ex": num(total("ex"), 5), "lend": None, "ok": True, "asfiled": lender,
+        eps, ex = total("eps"), total("ex")
+        if None not in (eps, ex, net, x) and ex * x < 0 < eps * net:      # quarters over different numbers of shares do not add up: Sundrop, to March 2025, lost 1.25 crore and "earned" 31 paise a share
+            ex = eps * x / net
+        o = {"e": name, "sales": shown(sales, 2), "net": shown(net, 2), "x": shown(x, 2), "eps": num(eps, 2), "ex": num(ex, 5), "lend": None, "ok": True, "asfiled": lender,
              "m": None if lender or not sales else shown(net / sales * 100, 3), "mx": None if lender or not sales else shown(x / sales * 100, 3)}
         return o | ({"odd": True, "like": True} if any(r.get("odd") for r in w) else {})
     if not q:
