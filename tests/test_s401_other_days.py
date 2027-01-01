@@ -54,3 +54,13 @@ def test_a_picture_that_has_no_room_draws_no_bar_narrower_than_nought():
     piece = "let PIC;const Y=[['a quarter',25],['half',50],['all',100]].map(([t,p])=>({t,p,lost:p/2})),$=()=>0,frame=(b,o)=>{PIC=o},T=()=>'';" + \
         cut("dashboard", "frame($('#c-save')", "\n}\n") + "const out=PIC.draw(106,0).svg;"
     assert 'width="-' not in said(piece, [{}])[0]
+
+
+# ── the night ─────────────────────────────────────────────────────────────────
+
+def test_every_practice_portfolio_is_in_the_name_of_portfolios_figures():
+    """Their files are written when the first month is recorded: five on 1 January 2027, three on 1 February. A file the page reads and does not
+    name makes the night leave the whole page out (scripts/newlook_night.py), and the site makes it itself."""
+    from src.engine.track_record import SHADOWS
+    from src.newlook.figures import portfolio
+    assert len(SHADOWS) >= 9 and {s.ledger_path.name for s in SHADOWS.values()} <= set(portfolio.FILES)
