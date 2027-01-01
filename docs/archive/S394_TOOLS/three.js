@@ -1,0 +1,11 @@
+/* old figures: what Market says later; then Dashboard, Guide, Watchlist, Screener as plain files beside the app: version, words, picture */
+const {chromium}=require('/opt/node-tools/node_modules/playwright');(async()=>{const b=await chromium.launch();
+const lines=async clock=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Asia/Kolkata'}),p=await c.newPage();await p.clock.setFixedTime(new Date(clock));await p.goto('http://127.0.0.1:8602/');await p.waitForFunction(()=>window.__newlook?.S.drawn,undefined,{timeout:20000});await p.waitForTimeout(800);const t=await p.evaluate(()=>document.querySelector('#nl').innerText.split('\n').map(s=>s.trim()).filter(Boolean));await c.close();return t};
+const a=await lines('2027-01-01T08:00:00+05:30');for(const d of['2027-01-02T12:00:00+05:30','2027-01-05T12:00:00+05:30']){const z=await lines(d);console.log(d,'new lines:',z.filter(x=>!a.includes(x)).slice(0,4))}
+for(const[n,port,path]of[['dashboard',8604,''],['guide',8605,'guide'],['watchlist',8606,'watchlist'],['screener',8607,'screener']]){const got=[];
+ for(const u of['http://127.0.0.1:8601/'+path,`http://127.0.0.1:${port}/`]){const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),p=await c.newPage();
+  await c.addInitScript(()=>{if(!localStorage.getItem('mine')){localStorage.setItem('mine','["ITC","TCS"]');localStorage.setItem('watch','[{"c":"ITC","h":true,"d":"2026-12-01"},{"c":"TCS","h":true,"d":"2026-12-01"},{"c":"SBIN","h":false,"d":"2026-12-01"}]')}});
+  await p.goto(u);await p.waitForFunction(()=>{const S=window.__newlook?.S,f=S?.kept.get(S.drawn);return f&&!f.busy&&performance.getEntriesByName('newlook-whole').length},undefined,{timeout:150000});await p.waitForTimeout(6000);
+  got.push([await p.evaluate(()=>[...window.__newlook.S.kept.values()][0].v),await p.evaluate(()=>document.querySelector('#nl').innerText),await p.screenshot({fullPage:true})]);await c.close()}
+ const[x,y]=got;let i=0;while(i<x[1].length&&x[1][i]===y[1][i])i++;console.log(n,'same version',x[0]===y[0],'same words',x[1]===y[1],x[1].length,'same picture',x[2].equals(y[2]),x[1]===y[1]?'':JSON.stringify([x[1].slice(i-40,i+80),y[1].slice(i-40,i+80)]))}
+await b.close()})()
