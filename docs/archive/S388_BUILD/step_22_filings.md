@@ -1,6 +1,7 @@
 # The parts of each quarter's profit as the companies filed them (S398, S363, S364), 1 January 2027
 
-Both halves of the filings are in: 9,474 results of 1,456 companies, January 2025 to September 2026 (GitHub run 53065940162).
+Both halves of the filings are in: 9,474 results of 1,456 companies, January 2025 to September 2026 (GitHub run 53065940162),
+858 of them in a later version read on 1 January (below).
 
 ## Weak points first
 - **Whose the other income is no filing prints.** It is shared by the owners' part of the whole profit. Greaves comes to 84 times; its notes say 85 to 88.
@@ -16,6 +17,9 @@ Both halves of the filings are in: 9,474 results of 1,456 companies, January 202
 - **Our file has the company alone where a group files,** with another profit, for seven companies; one is in the 750: Vedanta Power, July to September,
   +51 Cr on our page, −340 Cr for the group. Found on the way, not touched.
 - A new filing counts only from the day our file holds that quarter too (Saturdays).
+- **R2 `fundamentals/nse_result_files` still holds the first versions** of those 858. Making our file again from it alone would bring them back: the cleaned copy
+  of S406 has to take the later ones in.
+- L&T, Balaji Telefilms and Uniparts, January to March 2025: NSE lists a later version and has no file for it (404). The first stands.
 - Of the 116 companies with a quarter or more of other income the kind is said for 62. "A gain on paper" only where the cash flow names it.
 - Twelve stock pages had times of profit and have none now, as "not clear" or a loss: Bannari Amman, BlueStone, Edelweiss, Hikal, Inox Green, Jaiprakash Power,
   Navneet, Puravankara, Ramco Systems, Ravindra Energy, WeWork, Symphony (its loss). Eleven have them for the first time, Tata Power and NTPC among them.
@@ -25,7 +29,7 @@ Both halves of the filings are in: 9,474 results of 1,456 companies, January 202
 | Part | Where |
 |---|---|
 | The file, its reader, its maker | `data/reference/nse_result_parts.csv`, `src/loaders/result_parts.py`, `scripts/collect_result_parts.py` |
-| The night that carries it on | two steps in `results_calendar.yml`; one question for the list, then only what is new; no answer leaves the file as it was. Tried against NSE with two filings: the same rows as from GitHub. The workflow itself has not run |
+| The night that carries it on | two steps in `results_calendar.yml`; one question for the list, then only what is new; no answer leaves the file as it was. Both steps ran on GitHub on 1 January (run 53119661180, by a file since taken out; nothing written to main): 177 filings in six minutes, the twelve taken out came back the same, the commit went through |
 | The rule | `profits.py`, `price_to_profit.py`: one-offs out, their tax back only where the tax shows it; part-held companies and regulators' entries in; the owners' part |
 | A wrong owners' line | One filing in fifty has another figure there (Kirloskar Brothers, PI Industries). The profit a share times the shares finds it |
 | S364 | No per cent where a year ago was under ₹30 Cr and only whole crores are known: "too small", 10 of the 750; "about" is gone |
@@ -118,7 +122,21 @@ With the first half of the filings alone the list of the Smaller companies went 
 Is the roundness harmless? 262 small companies with exact filings: middle 41.4%; the same lines rounded to whole crores 43.6%. Of 20 drawn companies with six
 small ones the middle is off by less than 2 points in nine draws of ten; of 20 small ones by 2 usually, under 6 in nine of ten.
 
+## Later versions of a filing
+A company that sends a result again gets no broadcast time from NSE, and the one-time read, started before the script knew that, took the first version. The trial of
+the night showed it. Of two versions the later counts now, and a test holds it. Where its dates are wrong (CG Power, Venky's, March 2025) the figures of the first stay.
+
+| | |
+|---|---|
+| Results with a later version | 858 of 9,474; 223 with other figures, about 125 of them for a half-year in the quarter's column, which the rule already took apart |
+| In use with the first version | 675; 155 with other figures, 62 of them in the 750 |
+| Quarters in use | 7,839, now 7,856: 21 new, 4 gone (Ajmera, Innova Captab, Rajesh Exports, Ravindra Energy: filed again after our file's figures) |
+| Times of profit in the 750 | none moves by 1% (Coromandel 41.05 to 41.01); the middle 37.4 |
+| Times outside it | Orchid Pharma 134 to 288 (its first version had sales of 238 Cr, the later 368, as ours); Ravindra Energy 74, had none |
+| Growth in the 750, September 2026 | WABAG 30 to 55%; KMEW 34 to 37; CG Power 47 to 48; Share India 12 to 11; the middle 22.9 |
+| June 2026 | Balaji Amines 143 to 149%; the middle 21.1 |
+| March 2026 | Coromandel −42 to −28% (its first version was a hundred times too small); Asahi India 47 to 48; the middle 20.6 |
+| Growth outside it, March 2026 | Orchid Pharma 118 to −1%; Ethos −29, Park Hotels −47, Vadilal 157, had none |
+
 ## Not checked
-- The two steps in `results_calendar.yml` have not run on GitHub.
-- After S404 joined: the whole test folder and all pages again were still running when this was written.
 - The stock pages were looked at for Hindustan Unilever, Welspun Corp, Rane Holdings, Choice, Adani Green and Delta Corp, at 390 and 1280 px; the rest by their figures alone.
