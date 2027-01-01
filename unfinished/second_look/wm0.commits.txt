@@ -1,3 +1,5 @@
+86c50fcb Merge branch 'b5/s422-wm3' into b5/s415
+23deff77 S422: Market, Indices and Sectors, the agreed rows of the four lists
 5fe3305e S415: four rare faults in what the pages share
 8bce3242 Speed report: the right clock time
 72443bd0 Where things stand on Backtest and Portfolio after tonight's mends (shapes)
@@ -8,5 +10,3 @@ cc47df94 A first opening with nothing prepared: Screener, Guide and stock page i
 92bccaa6 Design critique: seven finds mended on four pages and in the shared files; its list for the other eight
 0b52d57e Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into mend
 2343e26f The hour of the two lists
-3f664067 Screener: the keyboard stays on the share it found; Guide: the year of the two averages begins where its high is counted and shows that day
-832a1795 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415

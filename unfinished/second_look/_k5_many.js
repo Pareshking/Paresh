@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),fs=require('fs');const [,,B,OUT,W,N,...co
 for(const code of codes){const c=await b.newContext({viewport:{width:w,height:w<600?844:900},deviceScaleFactor:1,isMobile:w<600,hasTouch:w<600,colorScheme:N==='night'?'dark':'light'}),g=await c.newPage(),errs=[];
 g.on('pageerror',e=>errs.push(String(e).slice(0,200)));g.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text().slice(0,160))});
 await g.goto(B+'/stock?stock='+encodeURIComponent(code),{waitUntil:'domcontentloaded'});let f=null;
-for(let i=0;i<480&&!f;i++){await g.waitForTimeout(250);for(const x of g.frames()){try{if(await x.evaluate(()=>!!document.querySelector('#h1')?.textContent))f=x}catch{}}}
+let still=0;for(let i=0;i<480&&still<6;i++){await g.waitForTimeout(250);let n=null;for(const x of g.frames()){try{if(await x.evaluate(()=>!!document.querySelector('#h1')?.innerText&&!!document.querySelector('#c-life svg, #ruled.none')))n=x}catch{}}still=n&&n===f?still+1:0;f=n}
 await g.waitForTimeout(1200);if(!f){console.log(code,'NOT DRAWN');await c.close();continue}
 await f.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await g.waitForTimeout(700);
 for(let y=0;y<12000;y+=700){await f.evaluate(y=>scrollTo(0,y),y);await g.evaluate(y=>{const s=window.__s||(window.__s=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+40&&/auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a,b)=>b.scrollHeight-a.scrollHeight)[0]);if(s)s.scrollTop=y},y);await g.waitForTimeout(25)}
