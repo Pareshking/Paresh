@@ -47,7 +47,21 @@ KNOWN: dict[str, tuple[str, str, str]] = {
     "GVT&D": ("Grid Equipments", "parent", "GE Vernova"), "BOSCHLTD": ("Robert Bosch Internationale Beteiligungen", "parent", "Robert Bosch GmbH"),
     "BRITANNIA": ("Associated Biscuits International", "parent", "Associated Biscuits International"),
     "FORTIS": ("Northern TK Venture", "owner", "IHH Healthcare"), "MPHASIS": ("BCP Topco IX", "fund", "Blackstone"),
-    "AMBUJACEM": ("Holderind Investments", "family", ""),
+    "AMBUJACEM": ("Holderind Investments", "family", ""), "M&M": (PEOPLE_, "", FAMILY), "DIVISLAB": (PEOPLE_, "", FAMILY),
+    "GRASIM": (PEOPLE_, "", FAMILY), "HINDALCO": (PEOPLE_, "", FAMILY), "INDIGO": (PEOPLE_, "", FAMILY), "MOTHERSON": (PEOPLE_, "", FAMILY),
+    "LAURUSLABS": (PEOPLE_, "", FAMILY), "VBL": (PEOPLE_, "", FAMILY), "MARICO": (PEOPLE_, "", FAMILY), "AUROPHARMA": (PEOPLE_, "", FAMILIES),
+    "POLYCAB": (PEOPLE_, "", FAMILY), "VEDL": (PEOPLE_, "", FAMILY), "VAML": (PEOPLE_, "", FAMILY), "JSWENERGY": (PEOPLE_, "", FAMILY),
+    "APLLTD": ("unknown", "family", FAMILY), "VTL": ("unknown", "family", FAMILY), "RTNPOWER": ("unknown", "family", FAMILY),
+    "UBL": ("unknown", "parent+", "Heineken"), "NETWORK18": ("unknown", "parent", "Reliance Industries"),
+    "GRINDWELL": ("unknown", "parent+", "Saint-Gobain"), "ORIENTHOT": ("unknown", "owner+", "The Indian Hotels Company"),
+    "BIRLACORPN": ("unknown", "owner", "the MP Birla Group"), "LUMAXIND": ("unknown", "together", "the founding family; Stanley Electric"),
+    "ASAHIINDIA": ("unknown", "together", "the Labroo family; AGC; Maruti Suzuki"),
+    "DREDGECORP": ("Visakhapatnam Port Authority; Deendayal Port Authority; Jawaharlal Nehru Port Authority; Paradip Port Authority", "government", "India<four of its ports"),
+    "HONAUT": ("HAIL Mauritius", "parent", "Honeywell International"), "CRISIL": ("S and P India L L C", "parent", "S&P Global"),
+    "CIEINDIA": ("Participaciones Internacionales Autometal, DOS S.L", "parent", "CIE Automotive S.A."),
+    "VSTIND": ("The Raleigh Investment Company", "owner", "British American Tobacco"),
+    "THELEELA": ("Project Ballet Bangalore Holdings (Difc)", "fund", "Brookfield"), "IGIL": ("BCP Asia II Topco", "fund", "Blackstone"),
+    "EUREKAFORB": ("Lunolux", "fund", "Advent International"),
 }
 OLD = pd.DateOffset(months=15)          # a count older than this says nothing of today's owner
 
@@ -79,4 +93,5 @@ def _known(r: dict) -> dict:
     filed = PEOPLE_ if r["kind"] in PEOPLE else r["name"] or r["kind"]
     if seen != filed:
         return r
-    return r | {"kind": kind.rstrip("+") or r["kind"], "name": name} | ({"part": r["all"]} if kind and not kind.endswith("+") else {})
+    name, _, through = name.partition("<")          # the Government, and what it holds it through
+    return r | {"kind": kind.rstrip("+") or r["kind"], "name": name} | ({"through": through} if through else {}) | ({"part": r["all"]} if kind and not kind.endswith("+") else {})

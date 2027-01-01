@@ -777,7 +777,8 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
         return who + ("" if alone else " and others with it"), alone, label if alone else cap(OWNERS)
     if kind == "together" and name:
         each = [escape(n, quote=False) for n in o["name"].split("; ")]          # before the "&amp;", which has the same mark
-        who = f"{cap(each[0])} and {each[1]}" if len(each) == 2 else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
+        by_name = len(each) == 2 or any(n.startswith(("the ", "a ")) for n in each)         # three, and one of them a family: they are no "three companies"
+        who = f"{cap(', '.join(each[:-1]))} and {each[-1]}" if by_name else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
         return f"{who} together", False, cap(OWNERS)
     if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
         return f"The {OWNERS}", False, cap(OWNERS)
