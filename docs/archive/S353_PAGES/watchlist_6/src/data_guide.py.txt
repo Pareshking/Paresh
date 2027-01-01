@@ -1,0 +1,72 @@
+"""data_guide.json: everything the Guide prints. Sources: studio/data (rankings of 24 December, prices, lists, holidays), the approved file of 29 December (ap), the site's own rules
+(src/engine and src/core/config.py, read, not copied). Counted here and held against the approved figure: the 750 scores from the five windows, 210 that pass, who of the 20 stays, averages, the pair."""
+import json,os,re,sys,numpy as np,pandas as pd; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import names,count_goon
+DEEP=json.load(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/bt_statistician/approved.json'))['GUIDE']['figures']; assert [round(x[0]) for x in DEEP]==[37,67] and '7 March 2000 to 17 September 2001' in DEEP[1][2] and '9 July 2024 to 23 March 2026' in DEEP[0][2]   # both falls or neither (user, 30 December)
+BM=count_goon.by_month(20,-1); print('by months',BM); assert round(BM['mean'])==54
+B3=[BM]+[count_goon.by_month(20,-k) for k in (2,3)]; UN=[b['under'] for b in B3]; YR=[v[1] for b in B3 for v in b['years']]; print('months under half, ranked on the last evening, one and two earlier',UN,'by year',min(YR),max(YR)); assert all(.28<u/BM['months']<.4 for u in UN) and round(sum(UN)/3/BM['months']*3)==1   # "about one month of three" must hold for all three evenings
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; D=S+'data/'; REPO='/home/user/Paresh/'
+ap=json.load(open(S+'four_step4/four_pages_3_statistician_approved.json')); SER=ap['series']; A={a['id']:a for a in ap['approved']}
+LAST=pd.Timestamp('2026-12-24'); f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)+0.0; iso=lambda d:str(pd.Timestamp(d).date())
+T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol').sort_values('Rank'); N1=pd.read_parquet(D+'rankings/nifty_1000.parquet').set_index('Symbol'); SM=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol')
+HB=pd.read_csv(D+'portfolios/holdings_december_2026.csv'); HELD={k:set(g.symbol) for k,g in HB.groupby('portfolio')}; H=HELD['total_market']; assert len(H)==20
+W={'1M':10,'3M':30,'6M':30,'9M':20,'12M':10}; Z={}
+for w in W:
+    s=T[w+' Sharpe'].astype(float); m,sd=s.mean(),s.std(ddof=0); c=s.clip(m-3*sd,m+3*sd); Z[w]=((c-c.mean())/c.std(ddof=0)).clip(-3,3)
+Z=pd.DataFrame(Z); ws=pd.Series(W); sc=(Z*ws).sum(axis=1)/(Z.notna()*ws).sum(axis=1); assert (sc-T.Score).abs().max()<1e-9 and (sc.rank(ascending=False)==T.Rank).all(); print('750 scores rebuilt from the five windows, largest difference',(sc-T.Score).abs().max())
+B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype(float); B.index=pd.to_datetime(B.index); B=B[:LAST]
+E=lambda s,n:B[s].dropna().ewm(span=n).mean()
+p50=T['Above 50 EMA'].astype(bool); near=T['Near 52W High'].astype(bool); ok=p50&near; assert ok.sum()==A['G5']['figures']['pass']
+lo200={s:float(B[s].dropna().iloc[-1]/E(s,200).iloc[-1]-1)*100 if s in B else None for s in T.index}
+over200=pd.Series({s:(v is not None and v>=0) for s,v in lo200.items()});
+keep=(ok|pd.Series({s:s in H and near[s] and (p50[s] or over200[s]) for s in T.index})); q=T[keep].Rank.rank().astype(int); stay={s:bool(keep[s] and q[s]<=90) for s in H}; print('of the 20 inside every line',sum(stay.values()),'lowest place',max(q[s] for s in H if s in q))
+nm=names.nm
+co=[]
+for s,r in T.iterrows():
+    co.append([s,nm(s),f(r['% High'],1),f(r['% 50 EMA'],1),(1 if p50[s] else 0)|(2 if near[s] else 0)|(4 if s in H else 0),[None if r[w+' Return']!=r[w+' Return'] else round(r[w+' Return']*100) for w in W],[f(r[w+' Sharpe'],2) for w in W],[f(Z.loc[s,w],2) for w in W],f(r.Score,3)])
+hold=[[s,nm(s),int(q.get(s,0)),f(T.loc[s,'% High'],1),f(max((B[s].dropna().iloc[-1]/E(s,n).iloc[-1]-1)*100 for n in (50,200)),1),1 if stay[s] else 0] for s in sorted(H,key=lambda s:T.Rank[s])]
+q14=[s for s in T.index if ok[s]]; x14=q14[13]; print('14th of those that pass',x14,x14 in H)
+# the next check: ranked at the last close but one of the month, bought at the last
+hol=pd.read_csv(D+'events/holidays.csv'); hc=[c for c in hol.columns if 'date' in c.lower()][0]; hs=set(pd.to_datetime(hol[hc]).dt.date.astype(str))
+def ses(y,m): return [d for d in pd.date_range(f'{y}-{m:02d}-01',pd.Timestamp(y,m,1)+pd.offsets.MonthEnd(0)) if d.weekday()<5 and iso(d) not in hs]
+nx=[]; y,m=LAST.year,LAST.month
+while len(nx)<3:
+    a=ses(y,m)[-2:]
+    if a[0]>LAST: nx.append([iso(a[0]),iso(a[1])])
+    m+=1; y,m=(y+1,1) if m>12 else (y,m)
+print('next checks',nx)
+def ln(s,days=370,step=3):
+    p=B[s].dropna(); i=p.index[p.index>=LAST-pd.Timedelta(days=days)]; k=list(i[::-1][::step][::-1]); return [iso(d) for d in k],[f(p[d]) for d in k],k
+d0,v0,k0=ln('ITC'); itc=dict(d=d0,p=v0,a50=[f(E('ITC',50)[d]) for d in k0],a200=[f(E('ITC',200)[d]) for d in k0],close=f(B.ITC.dropna().iloc[-1]),high=SER['itc_marks']['high'],highd=SER['itc_marks']['high_date'],gap200=f((B.ITC.dropna().iloc[-1]/E('ITC',200).iloc[-1]-1)*100,1),gaph=f(T.loc['ITC','% High'],1)); print('ITC',itc['close'],itc['a50'][-1],itc['a200'][-1],itc['gap200'],itc['gaph'],SER['itc_marks'])
+assert abs(itc['a50'][-1]-SER['itc_marks']['avg_50'])<.06 and abs(itc['a200'][-1]-SER['itc_marks']['avg_200'])<.06
+pr=SER['pair']; LF=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet',columns=['QPOWER','AUROPHARMA']).astype(float); LF.index=pd.to_datetime(LF.index); LF=LF[:LAST]   # both lines end on the day of the two figures beside them, 24 December
+y1=LF.index[LF.index<=LAST-pd.DateOffset(years=1)][-1]; wk1=pd.Series(LF.index,index=pd.PeriodIndex(LF.index,freq='W-FRI')).groupby(level=0).last(); pd1=sorted({y1}|{d for d in wk1 if d>y1}|{LAST}); pr1={s:[round(float(v),1) for v in LF[s].reindex(pd1)/LF[s][y1]*100] for s in LF}
+assert abs(pr1['QPOWER'][-1]-233)<=1 and abs(pr1['AUROPHARMA'][-1]-159)<=1,(pr1['QPOWER'][-1],pr1['AUROPHARMA'][-1]); print('the pair',pd1[0].date(),pd1[-1].date(),pr1['QPOWER'][-1],pr1['AUROPHARMA'][-1])
+pair=dict(d=[str(d.date()) for d in pd1],a=pr1['QPOWER'],b=pr1['AUROPHARMA'],info=[['QPOWER','Quality Power',133,int(T.Rank['QPOWER']),3.51],['AUROPHARMA','Aurobindo Pharma',59,int(T.Rank['AUROPHARMA']),1.69]])
+for c,_,g,pl,_2 in pair['info']: assert round(T.loc[c,'12M Return']*100)==g
+only1=set(N1.index)-set(T.index)-set(SM.index); assert len(only1)==54 and len(set(N1.index)|set(T.index)|set(SM.index))==1209
+assert not H&{'BOSCHLTD','TECHM','CHOICEIN','INTERARCH','SPAL','SBCL','KAPSTON'}   # no share of the list was split since 25 November
+ONE=pd.read_pickle(S+'work/one_profit/all_24dec.pkl').loc[sorted(H)]; PX=[round(float(ONE[k].where(ONE[k].notna(),ONE['why_'+k].map(lambda w:np.inf if str(w).startswith('loss') else np.nan)).median())) for k in ('without','filed')]; print('the list, price in times of profit, without other income and as filed (one count, S387)',PX,'of',len(ONE),'not clear',int(ONE.why_without.fillna('').str.startswith('not clear').sum()))
+two=len(H&HELD['nifty_1000']); assert two==14 and not H&HELD['smaller_companies']
+big={'50 largest':'N50','next 50':'NN50','150 middle-sized':'MID150','250 small':'SMALL250','250 micro':'MICRO250'}; sz=[[k,v] for k,v in SER['sizes'].items()]
+for k,v in big.items():
+    m1=T[T.Indices.astype(str).str.contains(r'\b'+v+r'\b')]['Market Cap (Cr)']; print(k,len(m1),round(m1.median()),SER['sizes'][k])
+vi=SER['vodafone_idea']; low=dict(p0=vi['2018-12']['price'],s0=vi['2018-12']['crore_shares'],p1=vi['now']['price'],s1=vi['now']['crore_shares'])
+# the market is the Nifty Total Market (user, 30 December): the record of the Total Market list beside it, counted from its closes
+TMI=pd.read_csv(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date')['close']; ig=lambda a,b:(TMI[:b].iloc[-1]/TMI[:a].iloc[-1]-1)*100
+live=f(ig('2026-09-30','2026-12-24'),1); y25=f(ig('2024-12-31','2025-12-31'),1); four=f(ig('2021-12-31','2025-12-31'),1); print('Nifty Total Market: live',live,'2025',y25,'2022 to 2025',four); assert (live,y25,round(four))==(6.6,6.0,61)
+# rupees that change hands on a usual day (the middle of the last 20 trading days), for the middle share of each list
+tv=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','value'],filters=[('date','>=',pd.Timestamp('2026-11-20')),('series','in',['EQ','BE','BZ'])]).groupby(['date','symbol']).value.sum().unstack().tail(20)/1e7
+usual3=[round(float(tv.reindex(columns=sorted(HELD[k])).median().median())) for k in ('total_market','nifty_1000','smaller_companies')]; print('traded on a usual day, the middle share of each list',usual3)
+# bought in a worked-out month and sold live: the list of every sale on the finished Portfolio page
+ph=open(S+'work/portfolio_page/portfolio.html',encoding='utf8').read(); mx=[float(x) for x in re.findall(r'\["[^"]+","[^"]+","\d{4}-\d\d-\d\d","\d{4}-\d\d-\d\d",[\d.]+,[\d.]+,(-?[\d.]+),\d+,"[^"]*","bought in a worked-out month, sold live"\]',ph)]; mixed=[sum(v>0 for v in mx),len(mx)]; print('bought before, sold live',mixed); assert mixed==[10,15]
+# HDFC Bank's two places: of all, and as the rule counts (those that pass, and the held ones it keeps); up to which place the two agree
+allp={s:i+1 for i,s in enumerate(T.index)}; rule_p=q.sort_values(); hp=int(q['HDFCBANK']); upto=next(i for i,s in enumerate(T.index) if not (s in q and q[s]==i+1)); print('HDFC Bank',allp['HDFCBANK'],'of all,',hp,'as the rule counts; the same up to',upto); assert (allp['HDFCBANK'],hp,upto)==(128,121,96)
+cfg=open(REPO+'src/core/config.py').read(); rx=lambda n:float(re.search(r'^'+n+r'[^=\n]*= *([\d._]+)',cfg,re.M).group(1))
+rule=dict(n=20,line=90,high=20,sector=round(rx('DEFAULT_SECTOR_CAP')*100),cost=rx('DEFAULT_TRANSACTION_COST_BPS')/100,fixed=rx('STATUTORY_COST_BPS')/100,parts=list(W.values()),top=15,each=5,since='2026-12-30',old=dict(line=40,last='2026-12-01'),minrank=63,minhigh=126)
+lw=re.search(r'^LW_VERSION = "([^"]+)"',open(REPO+'src/ui/lw_chart.py').read(),re.M).group(1)
+out=dict(to=iso(LAST),co=co,hold=hold,x14=x14,next=nx,itc=itc,pair=pair,sizes=sz,low=low,rule=rule,lw=lw,two=two,smaller=len(SM),
+  dots={**SER['dots_54'],'months':BM['months'],'under':UN,'years':[min(YR),max(YR),BM['years'][0][0],BM['years'][-1][0]]},empty=[['October 2008',89,'nine tenths'],['March 2020',47,'about half']],three=dict(ranked=1209,only=54),falls=dict(new=A['S8b']['figures']['new'],old=A['S8b']['figures']['old'],start='2024-07',low='2026-03',ostart='2024-10',oback='2026-10',pair=[[-DEEP[1][0],'July 1999','Nifty 500','2000-03','2001-09'],[-DEEP[0][0],'October 2021','Nifty Total Market','2024-07','2026-03']]),
+  record=dict(live=[7.0,live],since='2026-09-30',year=[-27.9,y25],y=2025),usual=dict(week=6,this=3,check=5,top=A['G2']['figures']['by_start']['1-20'] if 'G2' in A else 4,mid=50),
+  itcdiv=SER['itc_dividend'],bosch=dict(a=54735,b=3270,k=20,own=19.5),before={'ntm':four,'n500':A['G18']['figures']['n500']},sold=dict(w=[24,64],live=[2,7],mixed=mixed,up=16),usual3=usual3,fell=dict(a='2026-10-07',b='2026-10-23',n=19,cash=.1,least=47),profit=[72,*PX],twice=dict(upto=upto,name='HDFC Bank',a=allp['HDFCBANK'],b=hp),tax=20.8)
+s=json.dumps(out,ensure_ascii=False,separators=(',',':'),allow_nan=False); open('data_guide.json','w').write(s); print(len(s)//1024,'KB')

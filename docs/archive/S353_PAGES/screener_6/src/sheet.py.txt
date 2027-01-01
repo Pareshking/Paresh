@@ -1,0 +1,6 @@
+# python sheet.py out n across name...: several pictures of ../shots on one sheet in ../tmp, to look at
+import sys
+from PIL import Image
+o,w,k,*n=sys.argv[1:];w=int(w);k=int(k);a=[Image.open(f'../shots/{x}.png').convert('RGB') for x in n];a=[m.resize((w,m.height*w//m.width)) for m in a];h=max(m.height for m in a);r=-(-len(a)//k);S=Image.new('RGB',(k*(w+12),r*(h+12)),'red')
+for i,m in enumerate(a): S.paste(m,((i%k)*(w+12),(i//k)*(h+12)))
+S.save(f'../tmp/{o}.png')

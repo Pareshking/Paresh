@@ -1,0 +1,156 @@
+{
+ "source": "b6_months.json, 329 months 1999-07 to 2026-11",
+ "pairs": {
+  "since July 1999": {
+   "months": 329,
+   "rule": 27.1,
+   "nifty500": 13.2
+  },
+  "since January 2000": {
+   "months": 323,
+   "rule": 24.1,
+   "nifty500": 11.8
+  },
+  "last three years": {
+   "months": 36,
+   "rule": 12.0,
+   "nifty500": 10.7
+  }
+ },
+ "2000 to 2009": {
+  "months": 120,
+  "rule": 25.3,
+  "nifty500": 13.6
+ },
+ "since 2010": {
+  "months": 203,
+  "rule": 23.4,
+  "nifty500": 10.8
+ },
+ "worst_month": [
+  "2001-03",
+  -27.8
+ ],
+ "longest_losing_run": {
+  "from": "2000-03",
+  "to": "2000-10",
+  "months": 8,
+  "sum": -42.7
+ },
+ "times_the_index": {
+  "all": 23.8,
+  "without_30_best_months_of_lead": 1.5,
+  "without_30_worst": 264.0
+ },
+ "gave_up_after_months_behind": {
+  "6": {
+   "from": "2000-01",
+   "gave_up": 18.6,
+   "stayed": 24.1,
+   "nifty500": 11.8,
+   "switches": 60
+  },
+  "12": {
+   "from": "2000-07",
+   "gave_up": 20.0,
+   "stayed": 25.1,
+   "nifty500": 12.5,
+   "switches": 34
+  },
+  "24": {
+   "from": "2001-07",
+   "gave_up": 24.1,
+   "stayed": 28.2,
+   "nifty500": 14.8,
+   "switches": 30
+  },
+  "36": {
+   "from": "2002-07",
+   "gave_up": 27.6,
+   "stayed": 28.7,
+   "nifty500": 15.2,
+   "switches": 12
+  }
+ },
+ "lead_a_year_by_year_of_start_average": {
+  "1999": 13.3,
+  "2000": 12.3,
+  "2001": 13.2,
+  "2002": 13.9,
+  "2003": 14.4,
+  "2004": 14.9,
+  "2005": 14.2,
+  "2006": 12.6,
+  "2007": 12.1,
+  "2008": 11.4,
+  "2009": 12.5,
+  "2010": 12.1,
+  "2011": 11.6,
+  "2012": 11.4,
+  "2013": 12.7,
+  "2014": 12.0,
+  "2015": 10.8,
+  "2016": 12.1,
+  "2017": 13.4,
+  "2018": 13.4,
+  "2019": 16.4,
+  "2020": 15.5,
+  "2021": 12.7,
+  "2022": 8.4,
+  "2023": 6.1,
+  "2024": 0.8,
+  "2025": 15.1
+ },
+ "months_ahead": {
+  "all": [
+   203,
+   329
+  ],
+  "last_36": [
+   19,
+   36
+  ]
+ },
+ "momentum30": {
+  "since August 2020": [
+   16.9,
+   16.5
+  ],
+  "last three years": [
+   7.2,
+   10.7
+  ],
+  "note": "NSE's own Nifty200 Momentum 30 against the Nifty 500, % a year, counted by the quant from NSE's index file on 30 December; typed here"
+ },
+ "same_rules_same_start_end_2009": {
+  "page before": 24.6,
+  "here": 23.5,
+  "nifty500": 10.8,
+  "use": "23.4 is the later part of the long run and stands everywhere; 23.5 is a run started fresh at the end of 2009 and stands only in the sentence about 24.6",
+  "why": "a share locked at its price limit now waits (user, 28 December)"
+ },
+ "dividends_since_2010": [
+  24.8,
+  12.0
+ ],
+ "costs": {
+  "since 2010": [
+   23.4,
+   21.4
+  ],
+  "words": "about 2 points a year less since 2010"
+ },
+ "sales_by_line": {
+  "place alone": 675,
+  "20% below the high": 448,
+  "both": 213,
+  "200-day average": 79,
+  "left the index": 30,
+  "all": 1445
+ },
+ "years": "7 of 26 whole years behind the Nifty 500 (two part years left out)",
+ "buying_day_ruler": [
+  25.7,
+  28.3
+ ]
+}

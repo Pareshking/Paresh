@@ -215,7 +215,7 @@ def file_dates(session, root: str | None = None) -> list[dict]:
     return rows
 
 
-def _sync_time_ist(iso, text) -> datetime | None:
+def sync_time_ist(iso, text) -> datetime | None:
     """A sync stamp in IST, or None when there is none.
 
     The writer (indices_loader.sync_official_nse_indices) stores UTC with the zone written since S264 C01-020;
@@ -247,12 +247,12 @@ def system_options(nano_list: bool, n1000: bool, today=None) -> list[str]:
 
 def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> None:
     sync_ok = sync_meta.get("last_attempt_ok")
-    attempt_at = _sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
+    attempt_at = sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
     last_attempt = None if attempt_at is None else f"{_fmt.date(attempt_at)}, {attempt_at:%H:%M} IST"
     attempt_fetched = sync_meta.get("last_attempt_fetched")
     attempt_errors = sync_meta.get("last_attempt_errors") or {}
 
-    synced_at = _sync_time_ist(sync_meta.get("timestamp"), sync_meta.get("last_synced"))
+    synced_at = sync_time_ist(sync_meta.get("timestamp"), sync_meta.get("last_synced"))
     # "2 Dec 2026" at "20:03 IST": the site writes "7 Nov 2026", not the stored "07 Nov 2026" (F5).
     sync_day = "Never synced" if synced_at is None else _fmt.date(synced_at)
     sync_time = "" if synced_at is None else f"{synced_at:%H:%M} IST"

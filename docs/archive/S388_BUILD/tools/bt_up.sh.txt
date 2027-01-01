@@ -1,0 +1,8 @@
+#!/bin/bash
+# up.sh [on|off|owner] : my server on 8670, its own process id kept in srv.pid
+S=SCRATCH; . $S/venv/bin/activate; cd $S/build3
+export PYTHONDONTWRITEBYTECODE=1 UMIYA_ONE_PRICE_FILE=${ONE:-1} UMIYA_DATA_DIR=$S/b3data/bt/cache APP_DISK_MEMO_DIR=$S/b3data/bt/memo NEW_LOOK=${1:-on}
+export BACKTEST_PAGE_FILES=$S/b3data/${2:+bt/}${2:-files}
+setsid nohup python -m streamlit run app.py --server.port 8670 --server.address 127.0.0.1 --server.fileWatcherType none --browser.gatherUsageStats false --server.headless true > $S/b3data/bt/srv.log 2>&1 < /dev/null &
+echo $! > $S/b3data/bt/srv.pid
+for i in $(seq 40); do sleep 1; [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8670/_stcore/health)" = 200 ] && break; done; cat $S/b3data/bt/srv.pid

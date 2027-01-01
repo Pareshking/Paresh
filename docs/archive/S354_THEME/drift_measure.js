@@ -1,0 +1,14 @@
+const {chromium}=require('playwright'),fs=require('fs');const A=__dirname+'/../';
+const P={dashboard:'S350_PANEL_2026-12-28/design_d/dashboard.html',market:'S353_PAGES/market_6/market.html',portfolio:'S353_PAGES/portfolio_6/portfolio.html',actions:'S353_PAGES/actions_6/actions.html',indices:'S353_PAGES/indices_6/indices.html',sectors:'S353_PAGES/sectors_6/sectors.html'};
+const f=()=>{const v=e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true})&&e.getBoundingClientRect().width>1;let words=0,svgw=0;const own={};const w=document.createTreeWalker(document.querySelector('main')||document.body,4);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(!t)continue;const e=n.parentElement;if(['SCRIPT','STYLE','TITLE','DESC'].includes(e.tagName)||!v(e))continue;const k=t.split(/\s+/).length;if(e.closest('svg'))svgw+=k;else words+=k;const s=parseFloat(getComputedStyle(e).fontSize).toFixed(1);if(!e.closest('svg'))own[s]=(own[s]||0)+k}
+const Hm=(document.querySelector('main')||document.body).getBoundingClientRect().height;
+const pics=[...document.querySelectorAll('figure,.viz')].filter(v).map(e=>e.getBoundingClientRect()).filter(r=>r.width>250&&r.height>60);
+const longest=Math.max(...[...document.querySelectorAll('main p')].filter(v).map(p=>p.innerText.trim().split(/\s+/).length));
+const q=s=>[...document.querySelectorAll(s)].filter(v);
+const h2=q('h2');const ask=h2.filter(h=>h.previousElementSibling&&v(h.previousElementSibling)&&h.previousElementSibling.innerText.trim().endsWith('?')).length;
+const bleed=[...document.querySelectorAll('svg')].filter(v).map(e=>e.getBoundingClientRect()).filter(r=>r.width>1300&&r.height>150).length;
+const first=pics.filter(r=>r.height>120).sort((a,b)=>a.top-b.top)[0];
+const lead=q('main p').find(p=>parseFloat(getComputedStyle(p).fontSize)>=17.4);
+const btn=q('main button'),b=btn.map(e=>e.getBoundingClientRect().height);
+return{main:Math.round(Hm),words,svgw,own,pics:pics.length,wide:pics.filter(r=>r.width>1150).length,bleed,longest,h2:h2.length,ask,first:first&&Math.round(first.top),lead:lead&&lead.innerText.split(/\s+/).length,minbtn:Math.min(...b),h1top:Math.round(document.querySelector('h1').getBoundingClientRect().top),gap:q('.zone').map(z=>getComputedStyle(z.querySelector('.part')||z).paddingTop),end:q('main a').filter(a=>/→|next/i.test(a.innerText)||a.closest('.end,.next')).length,over:document.documentElement.scrollWidth-innerWidth}};
+(async()=>{const b=await chromium.launch();const R={};await Promise.all(Object.entries(P).flatMap(([n,p])=>[['c',1440,900],['p',390,844]].map(async([t,w,h])=>{const c=await b.newContext({viewport:{width:w,height:h},isMobile:w<999,hasTouch:w<999,reducedMotion:'reduce'});const g=await c.newPage();await g.goto('file://'+A+p);await g.waitForTimeout(1200);(R[n]??={})[t]=await g.evaluate(f);await c.close()})));fs.writeFileSync('m2.json',JSON.stringify(R));await b.close()})()

@@ -1,0 +1,9 @@
+import sys,glob
+from PIL import Image
+# sheet.py <computer|phone> <first> <count> <cols> <width> <out>
+k,a,n,c,w,o=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),sys.argv[6]
+f=sorted(x for x in glob.glob('../shots/'+k+'_[0-9]*.png'))[a-1:a-1+n]
+im=[Image.open(x).convert('RGB') for x in f];im=[i.resize((w,int(i.height*w/i.width)),Image.LANCZOS) for i in im];h=im[0].height
+s=Image.new('RGB',(c*(w+12),-(-len(im)//c)*(h+12)),'#777')
+for j,i in enumerate(im):s.paste(i,((j%c)*(w+12),(j//c)*(h+12)))
+s.save(o)

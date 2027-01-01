@@ -1,0 +1,90 @@
+<div data-body="no-pick" hidden></div>
+<a class="skip" href="#list">Skip to the first part</a><p id="say" class="vh" role="status"></p>
+<header class="bar" id="bar"><div class="bar-in"><nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Sectors</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="#list" aria-current="page">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
+<nav class="stops" id="stops" aria-label="Parts of this page"><a href="#list" aria-current="true"><b>Today</b></a><a href="#share"><b>My share</b></a><a href="#profit"><b>Profit</b></a><a href="#past"><b>Past</b></a></nav><p class="asof"><a href="#ages" id="asof"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b data-t="asof"></b></a></p></div></header>
+<main><section id="list" class="zone z1 tab-a" tabindex="-1" aria-labelledby="h1">
+ <div class="lead-band"><div class="wrap">
+  <p class="kick"><b>Sectors</b></p>
+  <h1 id="h1" data-src="S1"><span data-t="h1"></span></h1>
+  <p class="intro oneline"><span data-t="counted"></span>, by the middle company of each. Prices without dividends. Our list of 20 is on paper, no real money.</p>
+  <p class="intro" data-src="S1"><span data-t="coin"></span> <b data-t="first"></b> <span data-t="both"></span></p>
+ </div></div>
+ <div class="wrap" id="first">
+  <div class="mapb" id="map" data-src="S1 S2">
+   <div class="mapw"><h2 class="big2">Ahead or behind, and how many of its companies are above their average: now and on <span data-t="m1"></span>.</h2>
+    <div class="choose"><label for="pick">Pick a sector</label><select id="pick"></select></div>
+    <div class="turns" id="told"></div>
+    <p class="say one2"><span data-t="down"></span> <span data-t="rose"></span> <span class="wide" data-t="more"></span></p></div>
+   <figure id="c-map" class="viz"></figure>
+   <p class="say under2" data-t="good"></p>
+  </div>
+  <div class="listb" id="listbox">
+   <div class="lhead"><h2 class="h4" id="hl">Which is strong, and is it most of its companies?</h2>
+    <fieldset class="chips" id="lv"><legend class="vh">List by</legend><label><input type="radio" name="lv" value="sector" checked><span>Sectors</span></label><label><input type="radio" name="lv" value="industry"><span>Industries</span></label></fieldset></div>
+   <div class="ask2"><fieldset class="chips four" id="q"><legend class="vh">What the list shows and is sorted by</legend><label><input type="radio" name="q" value="strong" checked><span>Strength</span></label><label><input type="radio" name="q" value="most"><span>Breadth</span></label><label><input type="radio" name="q" value="one"><span>Largest</span></label><label><input type="radio" name="q" value="fell"><span>Fell 15%</span></label></fieldset>
+    <div class="fine turns" id="qsay"></div></div>
+   <div class="lh num" id="lh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="lt"></span><span class="fh2"></span><span></span></div>
+   <div id="rows" data-src="S1 S2 S3 S4"></div>
+   <p class="sure" id="order" hidden></p>
+   <p class="fine foot1"><b>Also ahead last month:</b> ahead of the middle one of all 750 over six months and over the last month too, by one full point or more in each, before rounding. <span data-t="lasted"></span> <span class="wide">The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades keeps its last price. </span><a href="portfolio#sectors">The sectors of the 20 on our list: Portfolio</a></p>
+  </div>
+ <div class="part" id="giant" data-src="S3"><p class="q asked">A whole sector, or one company?</p><h2 class="big2" data-t="giant"></h2>
+  <p class="say one" data-t="bigs"></p>
+  <figure id="c-one" class="viz pic"></figure>
+  <p class="say wide" data-t="alike"></p>
+  <p class="fine"><span data-t="span"></span>, prices without dividends.<span class="wide"> A sector here is the full market value of its companies, each a member on <span data-t="y0"></span>; it is not the exchange’s index.</span></p></div>
+ <details class="qa" id="lift" hidden><summary><b>Who did the lifting since <span data-t="liftfrom"></span>?</b><span data-t="liftsum"></span></summary><div>
+  <p class="say" data-t="liftmid"></p><figure id="c-lift" class="viz"></figure>
+  <p class="fine">Points of the Nifty Total Market from <span data-t="liftspan"></span>, by our own weights, not the exchange’s: <span data-t="liftsay"></span>. A company counts with the part its main owners do not hold.</p></div></details>
+ <p class="say" id="nolift" hidden><b>Who did the lifting since the quarter’s end?</b> <span class="later">Not here yet:</span> the index counts only the shares the main owners do not hold, and that part of each company could not be read.</p>
+ </div>
+</section>
+<aside class="stop" aria-label="End of the first part"><div class="wrap"><p><b>That is where the sectors stand.</b></p><a class="on-link" href="#share">Is it my share? <svg class="ic"><use href="#i-down"/></svg></a></div></aside>
+<section id="share" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h2"><div class="wrap">
+ <div class="part full" id="mine" data-src="S4"><p class="q asked">Is it my share, or its sector?</p><h2 id="h2" class="big2"><span data-t="mineh2"></span></h2>
+  <p class="say one"><span data-t="mineline"></span></p>
+  <div class="pic stack"><div class="choose own"><label for="own-q">My share</label><div id="ownbox"></div></div>
+   <p class="fine ownsay" id="ownsay" role="status"></p>
+   <div class="dial"><output id="mv" for="mr">−15%</output><input id="mr" type="range" min="-60" max="60" step="1" value="-15" aria-label="My share’s change over the year, in percent"><span></span><span class="fine">Or move it to a change over the last twelve months.</span></div>
+   <figure id="c-share" class="viz"></figure>
+   <p class="sure"><b>How sure?</b> <span data-t="explains"></span> of the differences between the shares: <span data-t="n12"></span> companies over one year, luck taken out.<span class="wide"> In the years since 2011 it was between 3 and 24 of 100, usually 14.</span></p></div></div>
+</div></section>
+<section id="profit" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h3"><div class="wrap">
+ <div class="part" id="earn" data-src="S9 S12"><p class="q asked">Do profits explain it?</p><h2 id="h3" class="big2"><span data-t="profh2"></span><span data-t="rosein"></span>.</h2>
+  <p class="say one">Counted from the record of <span data-t="record"></span> <span data-t="rosewho"></span></p>
+  <figure id="c-prof" class="viz pic"></figure>
+  <p class="say" data-t="year"></p>
+  <p class="fine">The Nifty Total Market on the record day.<span class="wide"> Price: the middle one of all its companies in the sector.</span> Profit: the middle one of those with a profit then<span class="wide">, <span data-t="fourq"></span></span>, without other income and after tax<span class="wide">; banks and lenders as reported<span data-t="toofew"></span></span>.</p></div>
+</div></section>
+<section id="past" class="zone deep tab-d" tabindex="-1" aria-labelledby="h4"><div class="wrap">
+ <div class="part" id="last" data-src="S5"><p class="q asked">Does a lead last?</p><h2 id="h4" class="big2"><span data-t="lasth2"></span></h2>
+  <p class="say one">The three leading sectors of six months against the three weakest, over the six months that followed.</p>
+  <figure id="c-last" class="viz pic"></figure>
+  <p class="sure"><b>How sure?</b> <span data-t="parts"></span> <span data-t="starts"></span> <span data-t="tossed"></span></p></div>
+ <details class="qa" id="months"><summary><b>Month by month</b><span>Each sector against the middle one of all 750, <span data-t="monthsay"></span>.</span></summary><div><figure id="c-mon" class="viz"></figure>
+  <p class="fine">The middle company of each sector less the middle one of all 750, with the members of each month’s first day. The months are not added up: adding months is not a year.</p></div></details>
+ <details class="qa" id="falls" data-src="S7"><summary><b>Falls: how deep, how long?</b><span data-t="fallsum"></span></summary><div>
+  <div class="two"><div class="group"><h3 class="h4">The deepest fall and the longest wait for a new high</h3><p class="fine">The exchange’s sector indices since <span data-t="filefirst"></span>; the crash of 2008 is not in it. <span data-t="later4"></span> began later and stand apart, each with its first month: they have not seen the earlier falls.</p><figure id="c-deep" class="viz"></figure></div>
+  <div class="stack2"><div class="group" data-src="S11"><h3 class="h4">Down 40%: what came next</h3><p class="fine" data-t="forty"></p><figure id="c-forty" class="viz"></figure></div>
+  <div class="group" data-src="S8"><h3 class="h4">Which held up when the market fell?</h3><p class="fine" data-t="held"></p><figure id="c-held" class="viz"></figure></div></div></div>
+  <p class="fine">Past falls only, no advice. Banks, private and state-owned banks overlap. A wait still open can grow longer.</p></div></details>
+ <details class="qa" id="how"><summary><b>How to read this page, and what is too young</b><span data-t="young"></span></summary><div>
+  <div class="two"><div class="group"><h3 class="h4">Sector indices younger than twelve months</h3><div id="youngt"></div><p class="fine">Their past from before the first day was worked out afterwards and is not shown.</p></div>
+  <div class="group"><h3 class="h4">How it is counted</h3><dl class="fx"><div><dt>Strength, or lead</dt><dd>The change of a sector’s middle company less the change of the middle one of all 750, in points.</dd></div><div><dt>Middle company</dt><dd>Half of the companies did better, half worse. One giant cannot pull it.</dd></div><div><dt>Breadth</dt><dd>Companies above their own 200-day average; recent days count more. <span data-t="left160"></span> with fewer than 160 closes are left out.</dd></div><div><dt>Fewer than ten companies</dt><dd>Shown, but not ranked: one company moves the middle.</dd></div><div><dt>Place</dt><dd>Among all 750 by the rule’s score, which adds up steady rises over 1 to 12 months.</dd></div><div><dt>Sector, industry</dt><dd>The exchange’s own list, by today’s label.</dd></div></dl></div>
+  <div class="group onph"><h3 class="h4">More on each picture</h3><dl class="fx"><div><dt>The list</dt><dd>The number under a name is today’s. Six months and a year count the companies that were in the list on the first day, so nobody who left it is forgotten. A share that no longer trades keeps its last price.</dd></div><div><dt>The map</dt><dd data-t="more"></dd></div><div><dt>A whole sector</dt><dd>The full market value of its companies, each a member on <span data-t="y0"></span>; it is not the exchange’s index. <span data-t="alike"></span></dd></div><div><dt>My share</dt><dd>In the years since 2011 the sector explained between 3 and 24 of 100, usually 14.</dd></div><div><dt>Profits</dt><dd>Price: the middle one of all companies of the sector. Profit: <span data-t="fourq"></span>; banks and lenders as reported. Where companies with a loss then would move the middle by more than ten points, or fewer than ten had a profit, the count stands.<span data-t="toofew2"></span></dd></div></dl></div></div></div></details>
+ <p class="sure last"><b>What this page cannot answer:</b> why a sector moved. Orders, selling prices and government rules are not in our files.</p>
+ <p class="out end"><a href="indices#all">Every index, with its price to profit: Indices <svg class="ic"><use href="#i-right"/></svg></a><a href="market">How the whole market does: Market <svg class="ic"><use href="#i-right"/></svg></a></p>
+</div></section>
+</main><footer class="foot"><div class="wrap"><div class="ftop"><details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="agesline"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><div data-t="ages"></div></div></details>
+<details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Blue is the market or an index, orange a share on the list.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds"><li><span><i class="key mkt"></i><b>Blue:</b> the market (the Nifty Total Market; before October 2021 the Nifty 500) or an index; paler: an index beside the market</span></li><li><span><i class="key" style="background:var(--ink)"></i><b>In the letters’ colour:</b> a sector, a company, the middle company of a sector; paler: the second of two, or many beside the one you pick</span></li><li><span><i class="key" style="background:var(--ink2);opacity:.45"></i><b>Grey band:</b> the usual range</span></li><li><span><i class="key hollow"></i><b>Hollow:</b> the second of two, named under each picture</span></li><li><span><i class="on20"></i> <b>Orange dot:</b> a share on the list, on paper, no real money</span></li><li><svg class="ln"><use href="#k-replay"/></svg><span><b>Dashed or hatched:</b> worked out afterwards on past prices; nobody held it</span></li></ul></div></details></div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>

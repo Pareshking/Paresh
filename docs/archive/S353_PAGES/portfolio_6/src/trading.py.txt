@@ -1,0 +1,41 @@
+# python trading.py: trading.json, what the exchange's daily file says of the shares the page speaks of. Read by build.js and recount.py.
+#   limited: a share held of which every trade must be delivered (series BE or BZ), and since which day
+#   stuck:   a share held that stood at one price all day, the lowest allowed, on the page's day
+#   live:    the live trades of the Total Market list; how many were done on a day on which the share closed at its limit, against us (bought at the highest price allowed that day, sold at the lowest); at how many of these it stood there all day (high = low); and what doing those one session later would have cost, in points of the result since 30 September
+import json,os,csv,pandas as pd
+H=os.path.dirname(os.path.abspath(__file__));D=os.path.join(H,'../../../data/')
+A={c['id']:c for c in json.load(open(os.path.join(H,'approved.json')))['claims']};END=pd.Timestamp(next(s for s in A['P24']['series'] if s['name']=='live_by_day')['rows'][-1][0]);S30=pd.Timestamp('2026-09-30')
+T=[r for r in csv.DictReader(open(D+'portfolios/detail/trades.csv')) if r['portfolio']=='total_market'];BOOK={r['symbol']:r['portfolio'] for r in csv.DictReader(open(D+'portfolios/holdings_december_2026.csv'))}
+import re
+COST=float(re.search(r'assumed cost of ([\d.]+)% for a purchase and its later sale together',open(D+'portfolios/detail/README.md').read())[1])
+held={r['Symbol'] for r in T if r['Status']=='Open'};names=sorted({r['Symbol'] for r in T}|set(BOOK))
+R=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',filters=[('symbol','in',names),('date','>=',pd.Timestamp('2025-12-01'))]);R['date']=pd.to_datetime(R.date);R=R[(R.date<=END)&R.series.isin(['EQ','BE','BZ'])].sort_values(['symbol','date'])
+R['move']=(R.close/R.prev_close-1)*100;R['stop']=(R.high==R.low)&(pd.concat([(R.move.abs()-k).abs() for k in(2,5,10,20)],axis=1).min(axis=1)<.06);
+edge=pd.concat([(R.move.abs()-k).abs() for k in(2,5,10,20)],axis=1).min(axis=1)<.06;R['shut']=edge&(((R.move>0)&(R.close==R.high))|((R.move<0)&(R.close==R.low)));G=dict(list(R.groupby('symbol')))
+def limited(s):
+    g=G[s];k=g.series.isin(['BE','BZ']).tolist()
+    if g.date.iloc[-1]!=END or not k[-1]:return None
+    i=len(k)
+    while i and k[i-1]:i-=1
+    return str(g.date.iloc[i].date())
+def last_stuck(s):x=G[s].iloc[-1];return bool(x.date==END and x['stop'] and x.move<0)
+# the live trades. The value of the list by day carries a loss of 2 November on to the last day
+v=pd.read_csv(D+'portfolios/detail/daily_value.csv',parse_dates=['date']);v=v[v.portfolio=='total_market'].set_index('date');V,I=v.value_after_costs,v.nifty_total_market;E=lambda a:V[END]/V[a]
+deals=[(r['Symbol'],pd.Timestamp(r['Entry date']),'buy',r) for r in T if pd.Timestamp(r['Entry date'])>=S30]+[(r['Symbol'],pd.Timestamp(r['Exit date']),'sell',r) for r in T if r['Exit date'] and pd.Timestamp(r['Exit date'])>=S30]
+at=[];cost=0
+W={(r['Symbol'],r['Period Start']):float(r['Weight %'])/100 for r in csv.DictReader(open(D+'portfolios/detail/rebalance_lines.csv')) if r['portfolio']=='total_market' and 'SELL' not in r['Action']}
+for s,d,side,r in deals:
+    g=G[s].set_index('date')
+    if not g['shut'][d] or (g.move[d]>0)!=(side=='buy'):continue   # at the upper limit nobody who wants to buy can be sure of a seller, at the lower no seller of a buyer
+    n=g[g.index>d].iloc[0];p=g.close[d];assert not n['stop'],(s,d,'still at its limit a session later')   # then the next one off the limit
+    if side=='buy':
+        z=pd.Timestamp(r['Exit date']) if r['Exit date'] else END;q=float(r['Exit price']);w=W[s,str(d.date())];c=w*(q/n.close-q/p)*V[d]*(E(z))   # held to z with money of day d
+    else:
+        a=max(k[1] for k in W if k[0]==s and k[1]<str(d.date()));a_=pd.Timestamp(a);w=W[s,a]*p/g.close[a_];c=w*(n.close/p-1)*V[a_]*E(d)
+    c=c/V[S30]*100;cost+=c;at.append(dict(all_day=bool(g['stop'][d]),symbol=s,day=str(d.date()),side=side,price=round(float(p),2),next_day=str(n.name.date()),next_price=round(float(n.close),2),move=round(float(n.close/p-1)*100,2),points=round(float(c),3)))
+own,ix=[(q[END]/q[S30]-1)*100 for q in(V,I)]
+out=dict(day=str(END.date()),limited={s:l for s in sorted(held|set(BOOK)) for l in [limited(s)] if l},stuck=[s for s in sorted(held|set(BOOK)) if last_stuck(s)],live=dict(trades=len(deals),at_the_limit=at,cost=round(float(cost),2),lead=round(float(own-ix),2)))
+json.dump(out,open(os.path.join(H,'trading.json'),'w'))
+# into approved.json as claim P35, for the check of the figures
+f=os.path.join(H,'approved.json');d=json.load(open(f));d['claims']=[c for c in d['claims'] if c['id']!='P35']+[dict(id='P35',sentence='Live trades at the exchange’s close, and those at which the share closed at its limit or stood there all day; trading.py.',figures=dict(cost_to_buy_and_sell=COST,live_trades=len(deals),closed_at_the_limit=len(at),there_all_day=sum(a['all_day'] for a in at),one_session_later=round(cost,2),lead=out['live']['lead'],points=[a['points'] for a in at],limited_since=list(out['limited'].values())))];json.dump(d,open(f,'w'),ensure_ascii=False)
+print(json.dumps(out,indent=1))

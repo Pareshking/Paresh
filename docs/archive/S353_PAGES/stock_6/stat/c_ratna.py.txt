@@ -1,0 +1,14 @@
+import pandas as pd
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','high','low','volume','value'],filters=[('symbol','in',['SAILIFE','RATNAVEER'])]); raw['date']=pd.to_datetime(raw.date)
+h=pd.read_csv(D+'events/holidays.csv'); print(h[h.date.str[:4]=='2026'][['date','description','special_session']].to_string())
+V=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); V.index=pd.to_datetime(V.index); ses=V.index[V.notna().sum(axis=1)>200]
+s=raw[raw.symbol=='SAILIFE'].set_index('date').sort_index(); print(s['2025-12-23':'2025-12-27']); print(s['2026-01-23':'2026-01-28'])
+r=raw[raw.symbol=='RATNAVEER'].sort_values('date').set_index('date'); print(r.series.value_counts()); r=r['2025-12-01':]
+print('Ratnaveer rows',len(r),'sessions',len(ses[ses>='2025-12-01']),'rows off session',[str(d.date()) for d in r.index.difference(ses)],'sessions without row',[str(d.date()) for d in ses[ses>='2025-12-01'].difference(r.index)])
+w=r[r.index.isin(ses)].value/1e7; a=(r.value/1e7)
+print('month: real sessions / all rows'); 
+A=w.groupby(w.index.to_period('M')).median(); C=a.groupby(a.index.to_period('M')).median()
+for k in A.index: print('  ',k,round(A[k],1),round(C[k],1),'n',int((w.index.to_period('M')==k).sum()))
+print('20 sessions to 21, 22 Dec',round(w[:'2026-12-21'].tail(20).median(),2),round(w[:'2026-12-22'].tail(20).median(),2), 'June 2026',w['2026-05-20':'2026-06-05'].round(1).to_dict())
+print(r['2026-12-18':])

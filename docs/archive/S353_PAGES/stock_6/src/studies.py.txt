@@ -1,0 +1,36 @@
+"""python3 studies.py : studies.json, what became of shares in two states, for the sentences V4 and V7 (vote of 31 December 2026). Counted again only when a year is complete; data.py takes the figures over.
+twice   Nifty 500 members of each quarter end since 2010 whose close stood more than 100% over that of a year before: of 100, how many stood higher a year later, and how many once fell 30% or more from a high they made after that day; beside them all other members of the same days, each day counted as often as it has such shares
+back    Nifty 500 members of each month end since January 2010 whose close stood 20 to 30% below the highest of the year before: of 100, how many closed at that high again within a year, and within three; beside them, of all members of the same day, how many rose by as much within the year
+Closes adjusted for splits, bonuses, rights and split-offs; a company that is gone keeps its last price; members of the day, changed codes followed."""
+import json,numpy as np,pandas as pd,rules as RU
+P=pd.read_parquet(RU.D+'prices/adjusted_close_2008_on.parquet').astype(float); P=P[P.notna().sum(axis=1)>200]; F=P.ffill(); L=RU.LAST; Y=pd.DateOffset
+H=json.load(open(RU.D+'lists/index_membership_history.json')); H5=H['indices']['nifty_500']; AL={k:v['new_symbol'] for k,v in H['aliases'].items()}; BACK={}
+for o,g in RU._CH.items():
+    for _,n in g: BACK.setdefault(n,o)
+def code(s,day):
+    for k in (s,RU.new_code(s,pd.Timestamp(day)-pd.Timedelta(days=1)),AL.get(s),RU.new_code(AL.get(s,s)),BACK.get(s)):
+        if k in P.columns: return k
+def list500(day):
+    m=set(H5['baseline']['symbols'])
+    for c in sorted(H5['changes'],key=lambda c:c['date']):
+        if c['date']<=day: m-=set(c['removed']); m|=set(c['added'])
+    return sorted({k for k in (code(s,day) for s in m) if k})
+on=lambda d:P.index[P.index<=d][-1]
+ends=[g.iloc[-1] for _,g in P['2010-01-01':].index.to_series().groupby(P['2010-01-01':].index.to_period('M'))]; ends=[d for d in ends if d+Y(years=1)<=L+pd.Timedelta(days=4)]
+def twice():
+    A=[]
+    for d in ends:
+        if d.month%3: continue
+        m=list500(str(d.date())); p=P.loc[d,m]; past=p/P.loc[on(d-Y(years=1)),m]-1; w=F.loc[d:min(d+Y(years=1),L),m]; r=pd.DataFrame(dict(d=d,past=past,up=w.iloc[-1]>p,fell=(w/w.cummax()-1).min()<=-.3))[past.notna()]; A.append(r)
+    A=pd.concat(A); g=A.past>1; o={}
+    for k in ('up','fell'):
+        n=A[g].groupby('d').size(); rest=A[~g].groupby('d')[k].mean().reindex(n.index); every=A.groupby('d')[k].mean().reindex(n.index); o[k]=[float(A[g][k].mean()*100),float((rest*n).sum()/n.sum()*100),float((every*n).sum()/n.sum()*100)]
+    return dict(up=o['up'],fell=o['fell'],cases=int(g.sum()),days=int(A.d.nunique()),since=2010,to=str(ends[-1].date()))
+def back():
+    n1=[]; n3=[]; al=[]; G=0
+    for d in ends:
+        m=list500(str(d.date())); w=P.loc[on(d-Y(years=1)):d,m]; m=[s for s in m if w[s].notna().sum()>=200 and w[s].iloc[-1]==w[s].iloc[-1]]; p=P.loc[d,m]; h=w[m].max(); dd=p/h-1; f=F.loc[d:min(d+Y(years=1),L),m].iloc[1:].max()/p; k=dd.index[(dd<=-.2)&(dd>-.3)]; G+=len(k)
+        n1+=list(f[k]>=h[k]/p[k]-1e-12); u=np.sort(f.values); al+=[1-np.searchsorted(u,h[s]/p[s]-1e-12)/len(u) for s in k]
+        if d+Y(years=3)<=L+pd.Timedelta(days=4): n3+=list(F.loc[d:d+Y(years=3),k].iloc[1:].max()>=h[k]-1e-12)
+    return dict(back=[float(np.mean(n1)*100),float(np.mean(al)*100),float(np.mean(n3)*100)],cases=G,since=2010,to=str(ends[-1].date()))
+if __name__=='__main__': o=dict(twice=twice(),back=back()); json.dump(o,open('studies.json','w'),indent=1); print(json.dumps(o))

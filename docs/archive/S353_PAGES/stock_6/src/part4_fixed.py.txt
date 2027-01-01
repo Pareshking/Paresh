@@ -1,0 +1,22 @@
+"""python3 part4_fixed.py : ../part4_shown_750_fixed.csv, the settled list of part 4 (times of a year's profit) with every per-share figure in today's shares.
+The settled steps are run again as they stand (stock_step5/work/p12, p2, p37, fin), twice: unchanged (must give the settled list to the last digit) and with two rules mended in p12:
+1 the profit a share is divided by the split or bonus that came after the results were read; 2 the count of shares a year ago takes the same steps (the exchange's list ends on 11 December: Bosch, one into 20 on 23 December, looked like 1,900% new shares)."""
+import subprocess,os,shutil,sys,pandas as pd,numpy as np
+W='/tmp/claude-0/s/737984279691/scratchpad/studio/stock_step5/work/'; H=os.path.dirname(os.path.abspath(__file__)); OLD=W+'../series/part4_shown_750.csv'
+def run(name,fix):
+    d=f'{H}/tmp/p4/{name}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d); shutil.copy(W+'base.py',d)
+    for f in ('p12','p2','p37'):
+        t=open(W+f+'.py').read()
+        if fix and f=='p12':
+            for a,b in ((" return float(np.prod(fac[(fac.symbol==s)&(fac.ex_date>d)].price_factor.tolist() or [1.]))"," return float(np.prod([1/k for x,k in RU.steps(s,pd.Timestamp(d))] or [1.]))"),("o=dict(sym=s,sector","SF=RU.share_factor(s,q[q.symbol==s]); o=dict(split_since=SF,sym=s,sector"),("e[d]*v[d]/n[d]","e[d]/SF*v[d]/n[d]"),("float(e.sum())","float(e.sum())/SF")): assert t.count(a)==1,a; t=t.replace(a,b)
+            t=f"import sys; sys.path.insert(0,{H!r}); import rules as RU\n"+t
+        open(f'{d}/{f}.py','w').write(t); r=subprocess.run([sys.executable,f+'.py'],cwd=d,capture_output=True,text=True); open(f'{d}/{f}.log','w').write(r.stdout+r.stderr); assert not r.returncode,r.stderr[-900:]
+    P=pd.read_pickle(d+'/p37.pkl'); yb=P.vb; ok1=(P.w1=='')&(yb>=40); ok2=~ok1&(P.w2=='')&(P.vc>=40); none=~ok1&~ok2; rsn=P.w1.where(P.w1!='','base under 40 crore')[none]   # the last lines of fin.py
+    return P.assign(shown=np.where(ok1,'one year',np.where(ok2,'two years','not shown')),reason=rsn)[['shown','reason','ea','eb','ec','p0','p1','p2']].round(3)
+o=pd.read_csv(OLD,index_col=0); a=run('old',0); a.to_csv(H+'/tmp/p4/old.csv'); a=pd.read_csv(H+'/tmp/p4/old.csv',index_col=0)
+print('unchanged steps give the settled list:',a.equals(o),'' if a.equals(o) else a.compare(o).shape)
+b=run('new',1); b.to_csv(H+'/../part4_shown_750_fixed.csv'); b=pd.read_csv(H+'/../part4_shown_750_fixed.csv',index_col=0)
+num=lambda x:x.fillna(-9e9); dif=(num(a.select_dtypes('number'))!=num(b.select_dtypes('number'))).any(axis=1)|(a.shown!=b.shown)|(a.reason.fillna('')!=b.reason.fillna(''))
+print('lines',len(b),'changed',int(dif.sum()))
+for s in b.index[dif]: print(s,'was',a.loc[s].tolist(),'times',round(a.p0[s]/a.ea[s],1),'\n   now',b.loc[s].tolist(),'times',round(b.p0[s]/b.ea[s],1),'a year ago',round(b.p1[s]/b.eb[s],1))
+print(b.shown.value_counts().to_dict(),'was',a.shown.value_counts().to_dict())

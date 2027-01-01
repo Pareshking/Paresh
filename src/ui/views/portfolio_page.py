@@ -1368,7 +1368,7 @@ def section_systems(p: Page) -> list:
     gone = [(n, sub) for n, sub, *_ in p.systems[1:-1] if sub.startswith(ENDED)]
     gone_line = "".join(f"{n} {sub}: its figures run to then, a shorter window than the others'. " for n, sub in gone)
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
-    shadow, waiting = _shadows()
+    shadow, waiting = shadows()
     return pf_sec([pf_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
                        "compared over the same window"),
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">{_fmt.month_tile(p.as_of)}</th>'
@@ -1403,7 +1403,7 @@ def shadow_rows(live: dict, ledgers: dict) -> tuple[list[tuple], list[str]]:
     return rows, waiting
 
 
-def _shadows() -> tuple[list[tuple], list[str]]:
+def shadows() -> tuple[list[tuple], list[str]]:
     from src.engine.track_record import LEDGER_PATH, SHADOWS, load_ledger
 
     def read(path, start=None) -> dict:

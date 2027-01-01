@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-import { settle } from './_settle.mjs';   // waits until the run is over, as the Backtest needs (21 Nov 2026)
+import { settle, appFrame } from './_settle.mjs';
+import { unfold } from './_newlook.mjs';   // waits until the run is over, as the Backtest needs (21 Nov 2026)
 import { parseRows, seen } from './_requirements.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docText = readFileSync(resolve(root, process.argv[3] || 'docs/DASHBOARD_REQUIREMENTS.md'), 'utf8');
@@ -39,8 +40,9 @@ async function read(p) {
 async function open(width) {
   const p = await b.newPage({ viewport: { width, height: 900 } });
   await p.goto(target);
-  await p.waitForSelector('.site, .dh, [data-testid="stMainBlockContainer"] h1', { timeout: 180000 }).catch(() => {});
+  await p.waitForSelector('.site, .dh, #nl, [data-testid="stMainBlockContainer"] h1', { timeout: 180000 }).catch(() => {});
   await settle(p);
+  await unfold(await appFrame(p));     // a page of the new look (S388): its folds and "Figures" tables
   return p;
 }
 const p = await open(1280);

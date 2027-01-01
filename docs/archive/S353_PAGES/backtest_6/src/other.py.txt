@@ -1,0 +1,37 @@
+# other.py : the page on other data. Six copies of the page with other facts; prints the sentences that must turn with them (read them), and stops if one copy breaks
+import subprocess,json,sys,os
+src=open('../backtest.html').read();i=src.index('const DATA=')+11;j=src.index('};\n',i)+1;load=lambda:json.loads(src[i:j].replace('<\\/','</'))
+def behind(D):
+    r=D['R']['jan'];r['pairs']=[[11.0,13.2],[9.0,11.8],[6.0,10.7]];r['times']=[.6,.1,8];r['gave']['stayed'],r['gave']['gave_up']=10.1,11.9;r['near'][0],r['near'][1]=-.8,-.7;r['near'][4],r['near'][5]=-.9,.4;r['near'][6]=1;r['bl']['first half']=[12,13.4];r['bl']['second half']=[10,13.1];r['m12']=[-3,1.9];r['ahead']=[150,329,12];r['tax']=9.0
+def deep(D):
+    for r in D['R'].values():r['deep'].update(pct=81.4,whole=None,months=None);r['worst']=['2001-03',-12.0];r['spells']=0;r['lastfall'].update(whole=None);r['st'].update(late=[0,146],long=[3,76],spells=[0,0],behind=0);r['waits']=[];r['own']=r['own'][:1]
+def nocash(D):
+    J=D['J'];J['cash']['runs']=[];J['ch'].update(ten=0,market=0)
+    for r in D['lists']:r[1]=min(r[1],9.0)
+def nores(D):
+    for s in D['sets']:
+        if s['name'] in('Middle exit','Until December 2026'):[s.pop(k,None) for k in('y','me','years','ob','os','lb','ls')]
+    D['chg']=[c for c in D['chg'] if c[0] not in('stocks: 10','months: 6')]
+def passes(D):
+    for c in D['chg']:
+        if c[0] in('stocks: 10','buy: above 100-day'):c[1],c[2],c[3],c[7],c[8]=2.4,1.9,'passes',96,93
+    D['J']['ch']['pass']=2
+def later(D):D['F']['last']='2027-01-29';D['w'][-1]='2027-01-29';D['months'].append(['2027-01',1.0,2.0,3.0]);D['years'].append([2027,1,1.0,2.0,3.0,0,-2.0,3.1,-1.0]);D['lists'].append(['2027-01-29',*D['lists'][-1][1:]])
+# the third repair, and the vote: one fall of more than half and three of the index, a lead that does not hang on thirty months, five buying days ahead, luck in picking, a lead after tax, an unlucky day, no try that stayed ahead
+def third(D):
+    r=D['R']['jan'];r['own']=[q if q[3]>-50 or q[0]<'2001' else q[:3]+[-44.0]+q[4:] for q in r['own']];r['three5']=13.0;r['times']=[24.1,9.0,264];r['deeptax']=75.2
+    D['F']['ixfall']['own'][1][3]=-51.2;D['F']['ix30']=1.4;D['luck']['filters']['ahead_of_the_rules']=37;D['J']['ch']['rest'][0]=70;D['J']['even']=22;D['J']['usual']=31.0
+    for s in D['sets']:
+        if s['name']=='Middle exit':s['y5']=29.0
+    if 'alarm' in r:r['alarm'].update(now=-1.4,limit=-.93,runs=[['2025-04','2026-08'],['2026-11','2026-11']]);D['R']['old']['alarm'].update(runs=[],now=3.1);D['J']['vote'].update(t3=[95,100],t1={'crore':[35,4],'grown':0});D['J']['vote']['t2'][0]=36
+K=['kick','lakh','few-h','luck-1','self-h','lock-s','lock-0','lock-1','groups-0','yard-2','tries-2','alarm','years-1','sells','last-wide','last-long','two-years','h1','deep','fall-h','fall-1','often','own-t','nine-s','cash-s','cash-1','years-h','still-h','still-1','still-2','still-3','few','gave','sell-s','sell-2','otherdays','near-s','near-1','halves-s','start-h','start-1','spells','roll-1','tax-h','chg-h','chg-1','chg-2','dots-t','tries-s','found-t','luck-h','m30-h']
+base=open('../tmp/dump.json').read()
+for n in sys.argv[1:] or ['behind','deep','nocash','nores','passes','later','third']:
+    D=load();globals()[n](D);os.path.exists('../tmp/dump.json') and os.remove('../tmp/dump.json');open('../tmp/other.html','w').write(src[:i]+json.dumps(D,ensure_ascii=False).replace('</','<\\/')+src[j:])
+    r=subprocess.run(['node','dump.js','../tmp/other.html'],capture_output=True,text=True);d=json.load(open('../tmp/dump.json')) if os.path.exists('../tmp/dump.json') else (open('../tmp/dump.json','w').write(base),sys.exit('the copy '+n+' breaks: '+r.stdout[-300:]+r.stderr[-600:]));ok=json.loads(base);open('../tmp/dump.json','w').write(base);print('\n#####',n,r.stdout.strip()[-120:],r.stderr[-400:])
+    for k in K:
+        if d['jan']['slots'].get(k)!=ok['jan']['slots'].get(k):print('  ',k,'::',d['jan']['slots'].get(k))
+        if n in('deep','third') and d['old']['slots'].get(k)!=ok['old']['slots'].get(k):print('   old',k,'::',d['old']['slots'].get(k))
+    if d['jan']['five3']!=ok['jan']['five3']:print('   five days ::',d['jan']['five3'])
+    for k in ('stocks: 10','months: 6','set: Middle exit','set: Until December 2026'):
+        if d['tool'].get(k)!=ok['tool'].get(k):print('   TOOL',k,'::',(d['tool'].get(k) or '-')[:420])

@@ -15,6 +15,7 @@ from src.storage.r2 import R2Archive, R2Config
 ENV_FLAG = "R2_STREAMLIT_READER_ENABLED"
 DATASET_ENV = "R2_STREAMLIT_DATASET"
 DEFAULT_DATASET = "prices/screener"
+PUBLISHED: dict[str, str] = {}          # a revision -> when it was published, of those this process has asked for (S393)
 
 
 def enabled() -> bool:
@@ -47,7 +48,9 @@ def current_screener_pin() -> R2ResearchPin:
     if not enabled():
         raise RuntimeError(f"{ENV_FLAG} is disabled")
     reader = R2DatasetReader(R2Archive(R2Config.from_env()))
-    return pin_from_ref(reader.resolve_current(configured_dataset()))
+    ref = reader.resolve_current(configured_dataset())
+    PUBLISHED[ref.revision_sha256] = str((ref.manifest or {}).get("created_at") or "")
+    return pin_from_ref(ref)
 
 
 def read_screener_revision(pin: R2ResearchPin):

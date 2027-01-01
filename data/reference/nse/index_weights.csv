@@ -1,0 +1,86 @@
+date,index,kind,name,weight
+2026-12-31,nifty_50,sector,Financial Services,39.4
+2026-12-31,nifty_50,sector,"Oil, Gas & Consumable Fuels",8.53
+2026-12-31,nifty_50,sector,Information Technology,7.76
+2026-12-31,nifty_50,sector,Automobile and Auto Components,6.49
+2026-12-31,nifty_50,sector,Fast Moving Consumer Goods,5.43
+2026-12-31,nifty_50,sector,Telecommunication,5.09
+2026-12-31,nifty_50,sector,Healthcare,4.95
+2026-12-31,nifty_50,sector,Construction,4.19
+2026-12-31,nifty_50,sector,Metals & Mining,3.96
+2026-12-31,nifty_50,sector,Consumer Services,3.55
+2026-12-31,nifty_50,sector,Consumer Durables,2.62
+2026-12-31,nifty_50,sector,Power,2.34
+2026-12-31,nifty_50,sector,Services,2.28
+2026-12-31,nifty_50,sector,Construction Materials,2.17
+2026-12-31,nifty_50,sector,Capital Goods,1.24
+2026-12-31,nifty_50,company,HDFC Bank Ltd.,11.1
+2026-12-31,nifty_50,company,ICICI Bank Ltd.,9.94
+2026-12-31,nifty_50,company,Reliance Industries Ltd.,7.02
+2026-12-31,nifty_50,company,Bharti Airtel Ltd.,5.09
+2026-12-31,nifty_50,company,Larsen & Toubro Ltd.,4.19
+2026-12-31,nifty_50,company,State Bank of India,3.82
+2026-12-31,nifty_50,company,Axis Bank Ltd.,3.44
+2026-12-31,nifty_50,company,Kotak Mahindra Bank Ltd.,3.28
+2026-12-31,nifty_50,company,Infosys Ltd.,3.27
+2026-12-31,nifty_50,company,Bajaj Finance Ltd.,2.7
+2026-12-31,nifty_500,sector,Financial Services,32.27
+2026-12-31,nifty_500,sector,Healthcare,8.06
+2026-12-31,nifty_500,sector,Automobile and Auto Components,7.51
+2026-12-31,nifty_500,sector,Capital Goods,6.53
+2026-12-31,nifty_500,sector,"Oil, Gas & Consumable Fuels",6.43
+2026-12-31,nifty_500,sector,Information Technology,6.4
+2026-12-31,nifty_500,sector,Fast Moving Consumer Goods,5.12
+2026-12-31,nifty_500,sector,Consumer Services,4.48
+2026-12-31,nifty_500,sector,Metals & Mining,3.77
+2026-12-31,nifty_500,sector,Telecommunication,3.59
+2026-12-31,nifty_500,sector,Power,3.03
+2026-12-31,nifty_500,sector,Construction,2.74
+2026-12-31,nifty_500,sector,Consumer Durables,2.61
+2026-12-31,nifty_500,sector,Services,2.04
+2026-12-31,nifty_500,sector,Chemicals,1.85
+2026-12-31,nifty_500,sector,Construction Materials,1.74
+2026-12-31,nifty_500,sector,Realty,1.46
+2026-12-31,nifty_500,sector,Textiles,0.24
+2026-12-31,nifty_500,sector,"Media, Entertainment & Publication",0.12
+2026-12-31,nifty_500,sector,Diversified,0.02
+2026-12-31,nifty_500,company,HDFC Bank Ltd.,6.28
+2026-12-31,nifty_500,company,ICICI Bank Ltd.,5.63
+2026-12-31,nifty_500,company,Reliance Industries Ltd.,3.97
+2026-12-31,nifty_500,company,Bharti Airtel Ltd.,2.88
+2026-12-31,nifty_500,company,Larsen & Toubro Ltd.,2.37
+2026-12-31,nifty_500,company,State Bank of India,2.16
+2026-12-31,nifty_500,company,Axis Bank Ltd.,1.95
+2026-12-31,nifty_500,company,Kotak Mahindra Bank Ltd.,1.86
+2026-12-31,nifty_500,company,Infosys Ltd.,1.85
+2026-12-31,nifty_500,company,Bajaj Finance Ltd.,1.53
+2026-12-31,nifty_total_market,sector,Financial Services,31.42
+2026-12-31,nifty_total_market,sector,Healthcare,8.24
+2026-12-31,nifty_total_market,sector,Automobile and Auto Components,7.44
+2026-12-31,nifty_total_market,sector,Capital Goods,7.12
+2026-12-31,nifty_total_market,sector,Information Technology,6.3
+2026-12-31,nifty_total_market,sector,"Oil, Gas & Consumable Fuels",6.17
+2026-12-31,nifty_total_market,sector,Fast Moving Consumer Goods,5.11
+2026-12-31,nifty_total_market,sector,Consumer Services,4.61
+2026-12-31,nifty_total_market,sector,Metals & Mining,3.69
+2026-12-31,nifty_total_market,sector,Telecommunication,3.45
+2026-12-31,nifty_total_market,sector,Power,2.95
+2026-12-31,nifty_total_market,sector,Consumer Durables,2.85
+2026-12-31,nifty_total_market,sector,Construction,2.73
+2026-12-31,nifty_total_market,sector,Services,2.13
+2026-12-31,nifty_total_market,sector,Chemicals,1.99
+2026-12-31,nifty_total_market,sector,Construction Materials,1.68
+2026-12-31,nifty_total_market,sector,Realty,1.45
+2026-12-31,nifty_total_market,sector,Textiles,0.38
+2026-12-31,nifty_total_market,sector,"Media, Entertainment & Publication",0.19
+2026-12-31,nifty_total_market,sector,Utilities,0.06
+2026-12-31,nifty_total_market,company,HDFC Bank Ltd.,6.03
+2026-12-31,nifty_total_market,company,ICICI Bank Ltd.,5.4
+2026-12-31,nifty_total_market,company,Reliance Industries Ltd.,3.81
+2026-12-31,nifty_total_market,company,Bharti Airtel Ltd.,2.77
+2026-12-31,nifty_total_market,company,Larsen & Toubro Ltd.,2.28
+2026-12-31,nifty_total_market,company,State Bank of India,2.08
+2026-12-31,nifty_total_market,company,Axis Bank Ltd.,1.87
+2026-12-31,nifty_total_market,company,Kotak Mahindra Bank Ltd.,1.78
+2026-12-31,nifty_total_market,company,Infosys Ltd.,1.78
+2026-12-31,nifty_total_market,company,Bajaj Finance Ltd.,1.47

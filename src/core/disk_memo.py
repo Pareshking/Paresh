@@ -178,6 +178,19 @@ def get(name: str, key: str, build: Callable[[], Any], keep: Callable[[], bool] 
     return value
 
 
+def newest(name: str, slot: str) -> tuple[str, Any] | None:
+    """(key, result) of the newest copy kept in a slot, whatever its key; None when there is none. For a page that shows its last
+    figures, under their date, while the new ones are built (src/newlook/lib/kept.py)."""
+    try:
+        path = max(_dir(name).glob(f"{_slot_tag(slot)}-*.pkl"), key=_mtime, default=None)
+        if path is not None:
+            with path.open("rb") as fh:
+                return pickle.load(fh)
+    except Exception as exc:  # noqa: BLE001
+        logger.info("Disk memo %s unreadable (%s).", name, type(exc).__name__)
+    return None
+
+
 def clear(*names: str) -> int:
     """Remove the kept results of `names`; the number removed. Never raises (Configuration's "Clear cached
     files" promises the prices are loaded again, S304 A)."""

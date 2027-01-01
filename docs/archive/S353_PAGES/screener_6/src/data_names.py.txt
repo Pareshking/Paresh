@@ -1,0 +1,27 @@
+# run by data.py: why a share has no place here, and the names one may type (data expert 1 to 4)
+def session(d): return d.weekday()<5 and str(d)[:10] not in HOL
+def after(n):
+    d=DAY
+    while n>0:
+        d+=pd.Timedelta(days=1); n-=session(d)
+    return str(d)[:10]
+RS=pd.Index(sorted(raw0.date.unique())); LIST_DAY='2026-11-30'
+# too young: the day of its 63rd close, only where it closed on every session since its first
+for w in wait:
+    x=raw0[raw0.symbol==w[0]].date; every=len(x) and set(RS[RS>=x.min()])==set(x); w.append(after(63-w[2]) if every and len(set(x))==w[2] else None)
+print('a place on',[(w[0],w[2],w[3]) for w in wait])
+RN={'HEGRAPHITE':'HEG (graphite)'}; caps={}
+c_=raw0[~raw0.series.isin(['BL','IL','T0'])].sort_values('value').drop_duplicates(['symbol','date'],keep='last').pivot(index='date',columns='symbol',values='close')
+nowhere=[];kinds={}
+for s in listed.index:
+    if s in ranked or s in WAIT or s=='BAJAJNIV' or '-RE' in s: continue     # Bajaj Nivesh is ranked under its old symbol; a right is not a share
+    n=RN.get(s,short(listed.at[s,'NAME OF COMPANY'])); d=LISTED[s]
+    g=SCG.get(s); sh=float(g.shares.iloc[-1]) if g is not None else None; pr=[float(v) for v in(c_[s].loc[:LIST_DAY].dropna().tail(1).tolist() if s in c_ else [])+(c_[s].dropna().tail(1).tolist() if s in c_ else [])]
+    big=sh is None or not pr or max(pr)*sh/1e7>=1700      # the sentence on the size is printed only where it is surely true
+    k=[str(d)[:10]] if str(d)[:10]>LIST_DAY else [1] if big else []; nowhere.append([s,n]+k); kinds['new' if k and k!=[1] else 'size not said' if k else 'small']=kinds.get('new' if k and k!=[1] else 'size not said' if k else 'small',0)+1
+print('listed',len(listed),'nowhere',len(nowhere),kinds)
+legal={s:v for s,v in EQ['NAME OF COMPANY'].items() if isinstance(v,str)}; legal['MAHSCOOTER']='Bajaj Nivesh Limited'
+NAMES=names_of({s:b['n'] for s,b in base.items()},{**{w[0]:w[1] for w in wait},**{w[0]:w[1] for w in nowhere}},legal)
+for o in(['TATAMOTORS','TMPV','2025-10-24'],['TATAMOTORS','TMCV','2025-10-24']):
+    if o not in NAMES['oc']: NAMES['oc'].append(o)
+OLDN=len({w for o,w,_ in NAMES['oc'] if w in D['tm'].index}); print('names',{k:len(v) for k,v in NAMES.items()},'of the 750 once had another symbol',OLDN,'| of all ranked',len({w for o,w,_ in NAMES['oc'] if w in ranked}))

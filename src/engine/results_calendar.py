@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
+
+from src.core.logger import logger
 from src.loaders.app_pack import resolve as _pack
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +33,11 @@ class BookCalendar:
 def load(path: Path = CALENDAR_FILE) -> pd.DataFrame | None:
     if not Path(path).exists():
         return None
-    d = pd.read_csv(_pack(path))
+    try:
+        d = pd.read_csv(_pack(path))
+    except (OSError, ValueError) as exc:           # no heading, cut short
+        logger.warning("%s could not be read (%s); the pages say so.", Path(path).name, type(exc).__name__)
+        return None
     if d.empty or not {"symbol", "date", "purpose", "results"} <= set(d.columns):
         return None
     d["date"] = pd.to_datetime(d["date"], errors="coerce")

@@ -1,0 +1,2 @@
+. SCRATCH/mkt5/env.sh; use 30; cd /home/user/Paresh; export NEW_LOOK=on
+exec python -m streamlit run app.py --server.port 8655 --server.address 127.0.0.1 --server.fileWatcherType none --browser.gatherUsageStats false --server.headless true

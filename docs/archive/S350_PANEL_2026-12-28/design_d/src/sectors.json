@@ -1,0 +1,27 @@
+{
+ "sector": "Capital Goods",
+ "list_pct": 30.3,
+ "range_pct": 19.7,
+ "of_each_share": {
+  "SBC": "Textiles",
+  "GCSL": "Financial Services",
+  "SETL": "Capital Goods",
+  "SHUKRAMED": "Healthcare",
+  "KRISHANA": "Chemicals",
+  "AEROPLANE": "Fast Moving Consumer Goods",
+  "TFCILTD": "Financial Services",
+  "BLISSGVS": "Healthcare",
+  "KABRAEXTRU": "Capital Goods",
+  "NITINSPIN": "Textiles",
+  "SSWL": "Automobile and Auto Components",
+  "RPEL": "Capital Goods",
+  "ALIVUS": "Healthcare",
+  "ORIENTHOT": "Consumer Services",
+  "HMAAGRO": "Fast Moving Consumer Goods",
+  "SPECTRUM": "Capital Goods",
+  "FILATEX": "Textiles",
+  "RAYMOND": "Capital Goods",
+  "KDDL": "Consumer Durables",
+  "RATNAVEER": "Capital Goods"
+ }
+}

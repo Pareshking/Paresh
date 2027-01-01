@@ -302,3 +302,13 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.live_data)
         if r2:
             item.add_marker(pytest.mark.r2)
+
+
+@pytest.fixture
+def warnings_heard():
+    """Logging as it is on the site: a research script that another test has loaded turns warnings off for the whole process (S389)."""
+    import logging
+    was = logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    yield
+    logging.disable(was)

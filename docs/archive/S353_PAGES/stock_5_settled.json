@@ -1,0 +1,502 @@
+{
+ "read_me": [
+  "Statistician, 30 December 2026. Closes of 24 December 2026, profit to September 2026. Seven points settled before the stock page is drawn. Reasons: settled.md. Paths of series are relative to stock_step5/; empty = no figure, leave a gap.",
+  "REPLACES in work/stock_stat3b/approved.json: S8 whole (29%, 66 and 127 times, middle 47; ITC -8%, 27 and 20); in S7 the line \"of ₹100 of sales 16, 25, 6 are left\" (now 15, 22, 5); in S6 the caution on a year before stays.",
+  "Everything called profit here is the one profit rule (net profit without other income, after tax; banks and lenders as filed). \"Other income\" in our file also holds one-off costs and gains and a part-owned company's share of profit: all of it is taken out.",
+  "FOR THE USER: \"133 times\" differs from the Screener's 127, which stays as filed by his decision of 29 December. See point 1."
+ ],
+ "points": [
+  {
+   "id": "P1",
+   "point": "Earns more, and the higher price for it",
+   "rule": "Part 4 counts four quarters of profit without other income, for each share. Change in price = change in that profit x change in what is paid for each rupee of it. The times beside it are price / the same profit. Part 3 is one quarter, same rule. Every figure names its period.",
+   "figures": {
+    "SAILIFE": {
+     "over": "one year",
+     "price": [
+      900.7,
+      2250.6,
+      149.9
+     ],
+     "four_quarters_per_share": [
+      12.15,
+      16.9,
+      39
+     ],
+     "times": [
+      74.1,
+      133.2
+     ],
+     "times_change_pct": 80,
+     "check": "1.391 x 1.797 = 2.499",
+     "range_from_whole_crores_pct": [
+      38,
+      41
+     ]
+    },
+    "ITC": {
+     "over": "two years",
+     "price": [
+      439.75,
+      296.5,
+      -32.6
+     ],
+     "four_quarters_per_share": [
+      14.54,
+      13.45,
+      -7
+     ],
+     "times": [
+      30.2,
+      22.0
+     ],
+     "times_change_pct": -27,
+     "check": "0.925 x 0.729 = 0.674"
+    },
+    "RATNAVEER": {
+     "over": null
+    },
+    "middle_times_same_measure": {
+     "healthcare": 50.9,
+     "healthcare_companies": 65,
+     "everyday_goods": 37.2,
+     "all_of_the_750_with_a_profit": 35.7
+    },
+    "with_other_income_as_on_the_Screener": {
+     "SAILIFE": 126.8,
+     "ITC": 19.7,
+     "healthcare": 46.6,
+     "all": 30.5
+    },
+    "one_quarter_part_3_per_share": {
+     "SAILIFE": {
+      "a_year_before": 3.46,
+      "now": 4.49,
+      "change_pct": 30,
+      "from_our_rounded_file_pct": 29,
+      "with_other_income_pct": 15
+     },
+     "ITC": {
+      "a_year_before": 3.66,
+      "now": 2.98,
+      "change_pct": -18
+     },
+     "RATNAVEER": {
+      "a_year_before": 2.61,
+      "now": 2.58,
+      "change_pct": null,
+      "total_cr": [
+       13.9,
+       19.2
+      ],
+      "with_other_income_pct": 11
+     }
+    }
+   },
+   "sentences": {
+    "SAILIFE": "In a year the price rose 150%. Its business earns 39% more for each share; the rest is a higher price for each rupee of that profit: 133 times a year's profit, a year ago 74. The middle healthcare company: 51.",
+    "ITC": "In two years the price fell 33%. Its business earns 7% less for each share; the rest is a lower price for each rupee of that profit: 22 times a year's profit, two years ago 30. One year cannot be compared: the year before holds a one-off gain.",
+    "RATNAVEER": "Not shown: the price is stuck, and 58% more shares came within a year.",
+    "SMALL_LINE": "Profit without other income (interest on deposits, one-off gains). With it, Sai Life costs 127 times, as on the Screener.",
+    "PART_3_RATNAVEER": "Without other income: ₹2.58 a share, a year before 2.61, about the same. Total ₹19 crore after 14, spread over more shares."
+   },
+   "series": "series/times_paid_without_other_income_daily.csv (Sai Life from 7 November 2025, ITC from 2 August 2024; replaces times_of_profit_daily.csv in part 4)",
+   "caution": "If the user wants one number on both pages: the Screener column moves to the same measure in January, or part 4 shows 127 alone without \"a year ago\" and without the split. Never +39% beside 66 and 127: they do not multiply to the change in price. Sai Life's quarter is 29.7% from the filings: print 30, not the samples' 29. A company with much money in the bank looks dearer by this measure: its other income is left out, its money is in the price. ITC, May 2025 to May 2026: up to 6% too low, through the tax on the gain."
+  },
+  {
+   "id": "P2",
+   "point": "When part 4 is not shown",
+   "rule": "Shown when both years have a profit without other income of at least ₹40 crore; no quarter holds over half of a year (unless the same quarter does in both years); the tax on other income, taken at the quarter's own rate or at 25%, moves neither year by over 5%; and no more than a tenth of the shares or of the company was added or split off. If one year fails and two years pass, two years are compared and the sentence says so. Never while the share is stuck.",
+   "figures": {
+    "of": 750,
+    "shown_over_one_year": 509,
+    "shown_over_two_years": 25,
+    "not_shown": 216,
+    "not_shown_because": {
+     "a year without a profit": 74,
+     "one quarter over half of a year": 38,
+     "a one-off and its tax": 36,
+     "over 10% new shares": 31,
+     "fewer than eight quarters": 22,
+     "no price a year ago": 7,
+     "over 10% of it split off": 6,
+     "profit a year ago under ₹40 crore": 2
+    },
+    "not_shown_but_times_now_can_stand": 153,
+    "loss_in_the_last_four_quarters": 52,
+    "other_income_over_a_quarter_of_a_years_profit_before_tax": {
+     "of_the_750": 251,
+     "shown_over_one_year": 125,
+     "over_two_years": 13,
+     "not_shown": 113
+    },
+    "growth_as_filed_is_off_by_over_10_points": "154 of 511",
+    "split_off_in_pct_of_the_price": {
+     "ITC hotels": 8.1,
+     "Hindustan Unilever": 5.0
+    },
+    "of_the_509": {
+     "price_fell": 290,
+     "of_these_earn_more": 205,
+     "price_rose": 219,
+     "of_these_earn_less": 23
+    }
+   },
+   "sentences": {
+    "ITC_two_years": "One year cannot be compared: the year before holds a one-off gain. So two years.",
+    "instead_with_a_profit": "The price is {n} times a year's profit. Whether more is paid than a year ago cannot be said: {reason}.",
+    "instead_with_a_loss": "It made a loss in the last four quarters, so there are no times of profit.",
+    "reasons": {
+     "a year without a profit": "it made a loss in the year before",
+     "one quarter over half of a year": "one quarter brought more than half of a year's profit",
+     "a one-off and its tax": "a one-off sits in one of the two years",
+     "over 10% new shares": "{n}% new shares came",
+     "fewer than eight quarters": "we hold fewer than eight quarters",
+     "no price a year ago": "it was not traded here a year ago",
+     "over 10% of it split off": "a part of the company was split off",
+     "profit a year ago under ₹40 crore": "last year's profit is too small to compare with"
+    }
+   },
+   "series": "series/part4_shown_750.csv (every share: one year, two years or not shown, and why)",
+   "caution": "The rule finds ITC's two years by itself; nothing is taken by hand. ITC's older profit still holds the hotels (8% of the price when they left), so its fall of 7% is a little too large. Compare no \"of these earn more\" with Market: that is counted on members of a year ago. The earlier 530 of 750 rested on profit as filed."
+  },
+  {
+   "id": "P3",
+   "point": "What it keeps of ₹100 it sells",
+   "rule": "Profit without other income of four quarters / sales of the same quarters, whole rupees. It is the plain part of part 3's bars; the stripes stand on top and are not in it. The picture \"where ₹100 of its sales go\" then adds up to exactly 100; other income stands beside it, not in it. Not for the 117 financial companies.",
+   "figures": {
+    "keeps": {
+     "SAILIFE": 15.1,
+     "ITC": 22.2,
+     "RATNAVEER": 5.1
+    },
+    "with_other_income": {
+     "SAILIFE": 15.8,
+     "ITC": 24.9,
+     "RATNAVEER": 6.2
+    },
+    "parts_of_100": {
+     "SAILIFE": {
+      "running_costs": 70.5,
+      "wear_and_interest": 9.3,
+      "tax": 5.1,
+      "keeps": 15.1,
+      "beside_other_income": 0.8
+     },
+     "ITC": {
+      "running_costs": 68.1,
+      "wear_and_interest": 2.5,
+      "tax": 7.2,
+      "keeps": 22.2,
+      "beside_other_income": 2.7
+     },
+     "RATNAVEER": {
+      "running_costs": 89.7,
+      "wear_and_interest": 4.5,
+      "tax": 0.8,
+      "keeps": 5.1,
+      "beside_other_income": 1.2
+     }
+    },
+    "quarters": {
+     "SAILIFE": [
+      18.0,
+      15.3,
+      12.6,
+      14.4
+     ],
+     "ITC": [
+      23.8,
+      27.7,
+      19.0,
+      18.8
+     ],
+     "RATNAVEER": [
+      6.3,
+      4.5,
+      4.7,
+      4.9
+     ]
+    },
+    "all_non_financial": {
+     "companies": 623,
+     "middle_keeps": 8,
+     "middle_with_other_income": 10,
+     "another_whole_rupee_with_other_income": 486,
+     "three_rupees_or_more_apart": 149,
+     "keep_nothing": 50
+    },
+    "filing_check_SAILIFE": {
+     "keeps": 15.1,
+     "with": 15.9
+    }
+   },
+   "sentences": {
+    "SAILIFE": "Of each ₹100 it sells, its business keeps ₹15 after all costs and tax.",
+    "ITC": "Of each ₹100 it sells, its business keeps ₹22 after all costs and tax.",
+    "RATNAVEER": "Of each ₹100 it sells, its business keeps ₹5 after all costs and tax.",
+    "TOUCH": "Other income, such as interest on deposits, adds another ₹1.",
+    "WHEN_LOSS": "It loses ₹{n} on each ₹100 it sells.",
+    "UNDER_ONE": "Of each ₹100 it sells, less than ₹1 is left."
+   },
+   "series": null,
+   "caution": "Say \"its business keeps\", never \"keeps\" alone. Round the parts so that they make 100 (the largest remainder gets the rupee). ITC's sales are without the excise duty it passes on. Touch: Sai Life 1, ITC 3, Ratnaveer 1."
+  },
+  {
+   "id": "P4",
+   "point": "The rule line",
+   "rule": "Held: since when, from what price, the gain; three selling lines on the day's close; the place in the test's own count; the next check. Not held: the buying condition that fails, with its line. No selling lines for a share that is not held. Three rules sell (record of tests section 2, src/engine/exit_watch.py, stock_lines.rules): over 20% under the one-year high; below the 200-day average AND below the 50-day average, so the line is the lower of the two; past 90th of those that pass. A share that leaves its list is sold too.",
+   "figures": {
+    "SAILIFE": {
+     "held_since": "2026-11-02",
+     "bought_at": 1542.3,
+     "close": 2250.6,
+     "gain_pct": 45.9,
+     "line_20_under_high": [
+      1800.48,
+      20.0
+     ],
+     "average_200_day": [
+      1467.2,
+      34.8
+     ],
+     "average_50_day": [
+      1856.85,
+      17.5
+     ],
+     "place": 4,
+     "of_those_that_pass": 212,
+     "of_these_can_be_bought": 210,
+     "kept_to": 90,
+     "next_check": "2026-12-30"
+    },
+    "ITC": {
+     "held": false,
+     "close": 296.5,
+     "one_year_high": [
+      406.6,
+      "2025-12-24"
+     ],
+     "buying_line_20_under_high": 325.28,
+     "has_to_rise_pct": 9.7,
+     "average_50_day": 291.8,
+     "passes_50_day": true,
+     "fails": "more than 20% under its one-year high",
+     "average_200_day": 297.76
+    },
+    "RATNAVEER": {
+     "list": "405 smaller companies",
+     "held_since": "2026-11-02",
+     "bought_at": 379.2,
+     "close": 296.45,
+     "gain_pct": -21.8,
+     "one_year_high": [
+      514.55,
+      "2026-12-21"
+     ],
+     "line_20_under_high": 411.64,
+     "average_200_day": [
+      290,
+      "289.6 to 291.3 by the price file"
+     ],
+     "average_50_day": 404.34,
+     "passes": false,
+     "of_those_that_pass": 100,
+     "place_of_405": 90
+    },
+    "the_20_held": {
+     "nearest_line_20_under_high": 18,
+     "nearest_line_average": 2
+    },
+    "all_750": {
+     "held": 20,
+     "pass_not_held": 192,
+     "of_these_among_the_best_20": 8,
+     "fail_50_day_only": 112,
+     "fail_high_only": 41,
+     "fail_both": 385,
+     "too_new_for_a_one_year_high": 0
+    }
+   },
+   "sentences": {
+    "SAILIFE": "The test has held it since 2 November, from ₹1,542: +46%. At its check on 30 December it sells below ₹1,800 (20% under the one-year high), below ₹1,467 (the 200-day average), or past 90th of those that pass; now 4th of 212.",
+    "ITC": "The test does not hold it. It buys the 20 best of those above their 50-day average and within 20% of their one-year high. For ITC that high sets a line of ₹325; it closed at ₹296.50.",
+    "RATNAVEER": "The test of 405 smaller companies has held it since 2 November, from ₹379.20: -22% on paper. At its check on 30 December it sells what closes over 20% under the one-year high, here below ₹412. The close was ₹296.45, and stuck.",
+    "PASSES_NOT_HELD": "The test does not hold it. It passes, {n}th of 212; the test buys only the 20 best, at its next check on 30 December.",
+    "FAILS_BOTH": "The test does not hold it. It buys only above the 50-day average, here ₹{a}, and within 20% of the one-year high, here from ₹{b}; it closed at ₹{c}."
+   },
+   "series": null,
+   "caution": "The two lines are of 24 December: the average moves each day, the high can move up. A place can be lost without any fall. A line is looked at once a month: a sale can come far below it. One count everywhere: those that can be bought and the held ones the rule keeps (212). ITC's 200-day average is 296 to 298 by the price file used: say \"at the line\", never above or below, when a share is within 1% of it. The older votes' \"two lines sell\" is wrong. Ratnaveer: a paper sale at a stuck price could not have been made."
+  },
+  {
+   "id": "P5",
+   "point": "Its place over a year, among those that pass",
+   "rule": "It can be counted for the past: every Friday (or the last session of the week), all members of the Total Market on that day, today's score and today's two buying conditions. A week it does not pass is a gap with its reason. Line at 90 on this count only.",
+   "figures": {
+    "weeks": 54,
+    "SAILIFE": {
+     "passes": 47,
+     "gaps": 7,
+     "inside_90": 34,
+     "now": 4,
+     "not_passing": "16 January to 6 February and 9 to 23 October 2026, each time below its 50-day average"
+    },
+    "ITC": {
+     "passes": 0
+    },
+    "RATNAVEER": {
+     "weeks": 17,
+     "from": "2026-09-04",
+     "passes": 16,
+     "places": "3 to 29",
+     "now": "does not pass"
+    },
+    "those_that_pass": {
+     "fewest": 58,
+     "most": 391
+    },
+    "check_against_places_the_test_held": {
+     "cases": 240,
+     "check_days": 12,
+     "exact_pct": 55,
+     "within_2_pct": 96,
+     "worst": 7,
+     "places_compared": "1 to 40"
+    },
+    "check_today_750": {
+     "over_40th_worst": 6,
+     "within_1_pct": 98
+    }
+   },
+   "sentences": {
+    "SAILIFE": "Among those that pass, it stood 4th on 24 December, and outside 90 or not among them in 20 of 54 weeks.",
+    "ITC": "On none of 54 weekly closes did it pass both buying conditions, so it has no place to draw.",
+    "RATNAVEER": "Among the smaller companies that pass: 3rd on 18 December, a week later not among them. The price is stuck.",
+    "TOUCH": "Counted afterwards with today's rule; near the places the test held at the time: within 2 in 96 of 100 cases, 7 at most."
+   },
+   "series": {
+    "SAILIFE_ITC": "series/place_among_passing_weekly.csv",
+    "RATNAVEER": "series/place_RATNAVEER_weekly.csv",
+    "check": "work/held_vs_rebuilt.csv"
+   },
+   "caution": "Until the list of 1 December the test kept to 40th, not 90th: write \"today's line\". The count of those that pass goes from 58 to 391: 45th of 81 is not 45th of 304. Places past 40th could be checked only for today. Ratnaveer: lists of its smaller companies are held only since September; before that a place would use today's list and flatter it. Today's page prints 74th for 29 June and 25th for 29 September: it counts today's 750 back; with the members of those days it is 64th and 16th."
+  },
+  {
+   "id": "P6",
+   "point": "Dividends of twelve months",
+   "rule": "All cash paid for a share with a day of entitlement after 24 December 2025 and up to 24 December 2026, special ones counted and named, in today's shares (split and bonus after the payment taken into account), / today's close. Same day in two lists of the exchange counts once. Printed when above 2%. No per cent when a part of over 10% was split off since a payment (India Glycols, Vedanta). A trust of buildings pays out \"distributions\", partly its own capital: that word.",
+   "figures": {
+    "ITC": {
+     "rs": 14.5,
+     "pct": 4.9,
+     "paid": [
+      [
+       "2026-02-04",
+       6.5
+      ],
+      [
+       "2026-05-27",
+       8.0
+      ]
+     ]
+    },
+    "SAILIFE": {
+     "rs": null
+    },
+    "RATNAVEER": {
+     "rs": null
+    },
+    "of_750": {
+     "paid": 570,
+     "none_known": 180,
+     "above_2_pct": 107,
+     "of_these_trusts": 3,
+     "above_2_only_by_a_special_one": 3,
+     "middle_of_the_payers_pct": 0.67
+    },
+    "checked_by_hand": [
+     [
+      "ITC",
+      "6.50 + 8 = 14.50"
+     ],
+     [
+      "HCL Technologies",
+      "12 + 24 + 12 + 12 = 60"
+     ],
+     [
+      "Tata Consultancy",
+      "11 + 46 special + 31 + 12 + 12 = 112"
+     ],
+     [
+      "Tech Mahindra",
+      "36 and 15 before one share became two = 18 + 7.50 = 25.50"
+     ],
+     [
+      "Bosch",
+      "270 before the bonus and split of 23 December, factor 0.05 = 13.50, 0.5%"
+     ]
+    ],
+    "two_lists_agree": "705 of 707 paydays"
+   },
+   "sentences": {
+    "ITC": "It paid ₹14.50 a share in twelve months, 4.9% of today's price.",
+    "SAILIFE": "It has paid no dividend that we know of; our list begins in October 2024.",
+    "RATNAVEER": "It has paid no dividend that we know of; our list begins in October 2024.",
+    "WITH_A_SPECIAL_ONE": "It paid ₹{a} a share in twelve months, {p}% of today's price; ₹{s} of it was a special one."
+   },
+   "series": "series/dividends_12_months_750.csv",
+   "caution": "The votes said 111. The file read as it stands gives 110, with Bosch at 9.3% (it is 0.5%), India Glycols and Vedanta: 107 without them. The file of dividends ends on 11 December, that of splits too: the step of 23 December stands only in the log of announced actions, so the page must read both. Between 12 and 24 December a payment may be missing (a year ago 3 of the 750 paid in those days). In twelve months, not \"a year\": the next payment is not promised. Trent, 12 June: one list says 4, the other 4 and 6; open."
+  },
+  {
+   "id": "P7",
+   "point": "Per cents out of whole crores",
+   "rule": "Whole per cents only, and only when the year-ago profit was at least ₹20 crore in a quarter (₹40 crore in twelve months); below that the two amounts stand in rupees.",
+   "figures": {
+    "of_750": {
+     "per_cent_printed": 627,
+     "lose_it": 46,
+     "no_profit_a_year_ago": 76,
+     "of_these_now_a_profit": 24,
+     "not_held": 1
+    },
+    "of_405_smaller": {
+     "per_cent_printed": 216,
+     "lose_it": 127,
+     "no_profit_a_year_ago": 59,
+     "not_held": 3
+    },
+    "of_the_627": {
+     "now_a_loss": 13,
+     "over_plus_200": 29
+    },
+    "error_in_points_from_rounding": {
+     "year_ago_10_cr": {
+      "half": 3.9,
+      "one_in_twenty_over": 11.5
+     },
+     "20_cr": {
+      "half": 2.0,
+      "one_in_twenty_over": 5.7
+     },
+     "50_cr": {
+      "half": 0.8,
+      "one_in_twenty_over": 2.3
+     },
+     "100_cr": {
+      "half": 0.4,
+      "one_in_twenty_over": 1.1
+     }
+    },
+    "check_by_profit_a_share": "52 companies at ₹20 to 30 crore: half within 1.4 points, 6 in 100 over 5; 15 to 20 crore: 29 in 100 over 5"
+   },
+   "sentences": {
+    "UNDER_20_CRORE": "₹19 crore, a year before 14.",
+    "FROM_A_LOSS": "A profit of ₹{a} crore, a year before a loss.",
+    "TO_A_LOSS": "A loss of ₹{a} crore, a year before a profit of {b}.",
+    "OVER_200": "More than three times as much as a year before."
+   },
+   "series": null,
+   "caution": "Half of the per cents printed at ₹20 crore are still 2 points off. Exact crores (S364) take the first reason away, not the second: out of a very small profit any per cent is large. Profit a share as filed is known to the paisa and may carry a whole per cent at any size."
+  }
+ ]
+}

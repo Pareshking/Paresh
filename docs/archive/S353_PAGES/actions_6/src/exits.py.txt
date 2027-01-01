@@ -1,0 +1,61 @@
+# python exits.py: three counts for this page (vote of 31 December 2026, V1 and V9; the fourth trade). Writes exits.json; build.js and check_figures.js read it. Run after a month's trades, before build.js (some ten seconds).
+# below    how far below its one-year high a share is when the 20% line sends it out: at each check (the evening before a month's last session, since November 2021) the 90 best that pass both filters; those that are more than 20% below their high at the next check. The middle one, and how many of 100 are 30% or more below.
+# limited  of the shares of the index in limited trading (series BE or BZ: every trade delivered), on how many of 100 days one closed at a price limit (the day's highest or lowest price, and the last step of the price before a move of 2, 5, 10 or 20%), and on how many of 100 otherwise; and of the trades the rule would have made in such shares at those checks, how many met one price all day at the limit against it.
+# live     the live trades of the model's 20 since 1 October 2026: at which the share closed at the limit against us (bought at the most it may cost that day, sold at the least), and at which of these it stood there all day.
+import json,os,csv,numpy as np,pandas as pd
+from datetime import datetime
+H=os.path.dirname(os.path.abspath(__file__));D=os.path.join(H,'../../../data/');T=pd.Timestamp;END=T('2026-12-24');A0=T('2021-11-01')
+J=json.load(open(D+'lists/index_membership_history.json'));I=J['indices']['nifty_total_market'];AL={k:(v['new_symbol'] if isinstance(v,dict) else v) for k,v in J.get('aliases',{}).items()}
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet').astype('float64');P.index=pd.to_datetime(P.index);P=P[:END];P=P[P.notna().sum(axis=1)>200];Q=P['2019-06-01':]
+# a changed code: the list of the exchange, followed both ways, so that a member of 2022 finds its prices under the code of today
+nx={};[nx.setdefault(r[1].strip(),r[2].strip()) for r in sorted(list(csv.reader(open('/home/user/Paresh/data/reference/nse/symbolchange.csv',encoding='latin-1')))[1:],key=lambda r:datetime.strptime(r[3].strip().title(),'%d-%b-%Y'))];nx={**nx,**AL};bk={};[bk.setdefault(v,k) for k,v in nx.items()]
+def chain(s):
+    o=[s]
+    for way in(nx,bk):
+        x=s
+        while x in way and way[x] not in o:x=way[x];o.append(x)
+    return o
+where={}
+def col(s):
+    if s not in where:where[s]=next((x for x in chain(s) if x in Q.columns),None)
+    return where[s]
+STEPS=[(str(I['baseline']['date']),set(I['baseline']['symbols']))]
+for c in sorted(I['changes'],key=lambda c:c['date']):STEPS.append((c['date'],(STEPS[-1][1]-set(c.get('removed',[])))|set(c.get('added',[]))))
+def members(d):
+    d=str(d)[:10];return [s for a,s in STEPS if a<=d][-1] if STEPS[0][0]<=d else STEPS[0][1]
+HI=Q.rolling(252,min_periods=126).max();DD=Q/HI-1;E5,E2=[Q.ewm(span=n,min_periods=30,adjust=True).mean() for n in(50,200)];LR=np.log(Q).diff()
+def ranked(d):
+    """the site's score on the day: return over risk for 1, 3, 6, 9 and 12 months, held at three swings, weighed 10, 30, 30, 20, 10; best first"""
+    m=sorted({c for c in map(col,members(d)) if c and Q.at[d,c]==Q.at[d,c]});z=w=0;b=Q.index.get_loc(d)
+    for k,wt in((1,.1),(3,.3),(6,.3),(9,.2),(12,.1)):
+        a=Q.index.searchsorted(d-pd.DateOffset(months=k),side='right')-1;x=LR.iloc[a+1:b+1][m];n=x.notna().sum();s=x.sum()/(x.std()*np.sqrt(n));s[n<.9*(b-a)]=np.nan
+        s=s.clip(s.mean()-3*s.std(),s.mean()+3*s.std());q=((s-s.mean())/s.std()).clip(-3,3);z=z+q.fillna(0)*wt;w=w+q.notna()*wt
+    return (z/w)[w>0].sort_values(ascending=False)
+checks=[g.iloc[-2] for _,g in pd.Series(Q[A0:'2026-11-30'].index,index=Q[A0:'2026-11-30'].index).groupby(lambda d:(d.year,d.month))]
+passing=lambda sc,d:[s for s in sc.index if DD.at[d,s]>=-.2 and Q.at[d,s]>E5.at[d,s]]
+SC={d:ranked(d) for d in checks};OK={d:passing(SC[d],d) for d in checks}
+gone=np.array([-DD.at[b,s]*100 for a,b in zip(checks,checks[1:]) for s in OK[a][:90] if DD.at[b,s]<-.2])
+# the rule replayed: 20 places, the lines of 30 December 2026; the day after a check is the day of its trades
+deals=[];held=[]
+for d in checks:
+    t=Q.index[Q.index.get_loc(d)+1];sc,ok=SC[d],OK[d];place={s:int((sc[ok]>sc[s]).sum())+1 for s in held if s in sc.index}
+    out=[s for s in held if s not in place or place[s]>90 or not DD.at[d,s]>=-.2 or Q.at[d,s]<min(E5.at[d,s],E2.at[d,s])];held=[s for s in held if s not in out];new=[s for s in ok[:20] if s not in held][:20-len(held)];held+=new;deals+=[(t,s,-1) for s in out]+[(t,s,1) for s in new]
+R=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','prev_close','high','low','value'],filters=[('date','>=',A0),('date','<=',END),('series','in',['EQ','BE','BZ'])]);R['date']=pd.to_datetime(R.date);R=R.sort_values('value').drop_duplicates(['date','symbol'],keep='last')
+R=R.sort_values(['symbol','date'],kind='stable').reset_index(drop=True);mv=R.close-R.prev_close;R['lim']=R.series!='EQ';R['one']=R.high==R.low;R['way']=np.sign(mv)
+# the step in which a price moves, by the share's last close of the month before: 5 paise for all; from 10 June 2024 1 paisa under 250 rupees; from 15 April 2025 also 10 paise above 1,000, 50 above 5,000, 1 rupee above 10,000, 5 above 20,000 (seen in the prices themselves). A limit is rounded to the step towards the close before. By per cent alone the cheapest shares are missed: under 20 rupees one step is more than a quarter of a per cent
+mo=R.date.dt.to_period('M');me=R.groupby([R.symbol,mo]).close.last().groupby('symbol').shift(1);b=me.reindex(pd.MultiIndex.from_arrays([R.symbol,mo])).to_numpy();b=np.where(np.isnan(b),R.prev_close,b);new,old=R.date>='2025-04-15',R.date<'2024-06-10'
+R['step']=np.select([old,b<=250,~new,b<=1000,b<=5000,b<=10000,b<=20000],[.05,.01,.05,.05,.1,.5,1.],5.);R['at']=False
+for k in(.02,.05,.1,.2):
+    up=R.prev_close*(1+k)-R.close;dn=R.close-R.prev_close*(1-k);R['at']|=(up.between(-.0051,R.step-1e-4)&(R.close==R.high)&(mv>0))|(dn.between(-.0051,R.step-1e-4)&(R.close==R.low)&(mv<0))
+# the members of the first session of each month, under every code they have had
+N=[];
+for _,g in R.groupby([R.date.dt.year,R.date.dt.month]):N.append(g[g.symbol.isin({x for s in members(g.date.min()) for x in chain(s)})])
+N=pd.concat(N);l,o=N[N.lim],N[~N.lim];K=R.set_index(['date','symbol']);S=[]
+for t,s,way in deals:
+    r=next((K.loc[(t,x)] for x in chain(s) if (t,x) in K.index),None)
+    if r is not None and r.lim:S.append(bool(r.one and r['at'] and r.way==way))
+t=pd.read_csv(D+'portfolios/detail/trades.csv');t=t[t.portfolio=='total_market'];TR=[(T(d),s,way) for c,way in(('Entry date',1),('Exit date',-1)) for s,d in zip(t.Symbol,t[c]) if isinstance(d,str) and T(d)>=T('2026-10-01')];AT=[]
+for d,s,way in sorted(TR):
+    r=K.loc[(d,s)]
+    if r['at'] and r.way==way:AT.append(dict(symbol=s,day=str(d.date()),side='bought' if way>0 else 'sold',all_day=bool(r.one)))
+out=dict(live=dict(trades=len(TR),since='1 October 2026',closed_at_the_limit=len(AT),there_all_day=sum(a['all_day'] for a in AT),which=AT),below=dict(checks=len(checks),since='November 2021',cases=len(gone),middle=round(float(np.median(gone)),1),of_100_at_30_or_more=round(float((gone>=30).mean()*100),1)),limited=dict(since='November 2021',days=len(l),of_100_at_a_limit=round(float(l['at'].mean()*100),1),otherwise_of_100=round(float(o['at'].mean()*100),2),trades=len(deals),trades_in_limited=len(S),stuck=int(sum(S))));json.dump(out,open(os.path.join(H,'exits.json'),'w'));print(out)

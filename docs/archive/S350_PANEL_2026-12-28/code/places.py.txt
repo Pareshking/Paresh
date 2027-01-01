@@ -1,0 +1,21 @@
+import sys; sys.path.insert(0,'/home/user/Paresh')
+import logging; logging.disable(50)
+import pandas as pd, numpy as np, json
+from src.engine.rank_history import snapshots
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'
+px=pd.read_parquet(D+'prices/recent_adjusted_close.parquet').xs('Close',axis=1,level=1); px.columns=pd.Index([str(c) for c in px.columns]); px.index=pd.to_datetime(px.index); px=px.sort_index(); print(px.shape)
+H=pd.read_csv(D+'portfolios/holdings_december_2026.csv'); print(H.columns.tolist(), H.portfolio.unique())
+F={'total_market':'total_market_750','nifty_1000':'nifty_1000','smaller_companies':'smaller_companies'}
+J=json.load(open(D+'../work/statistician/approved_facts.json')); f=J['facts']; f=f if isinstance(f,list) else list(f.values()); sc=[x for x in f if x['id']=='selling_check'][0]['series']
+dates=[pd.Timestamp(d) for d in ('2026-09-24','2026-11-23','2026-12-24')]
+out={}
+for k,fn in F.items():
+    r=pd.read_parquet(D+f'rankings/{fn}.parquet'); syms=[s for s in r.Symbol if s in px.columns]; miss=set(r.Symbol)-set(syms)
+    sn=snapshots(px[syms],dates); t=sn.pivot_table(index='symbol',columns='date',values='rank',aggfunc='first')
+    rows=[]; c=sc[k]['columns']; bad=0
+    for row in sc[k]['rows']:
+        s=row[c.index('symbol')]; now=row[c.index('place_among_passing')]; g=lambda d:(int(t.loc[s,d]) if s in t.index and d in t.columns and pd.notna(t.loc[s,d]) else None)
+        a,b,n=g(dates[0]),g(dates[1]),g(dates[2]); rows.append([s,a,b,now]); 
+        if n is not None and now is not None and abs(n-now)>2: bad+=1; print(k,s,'mine',n,'site',now)
+    out[k]=rows; print(k,len(rows),'missing prices',len(miss),'differ now',bad); print(rows)
+json.dump(out,open(D+'../work/coordinator/places.json','w'))

@@ -1,0 +1,11 @@
+import sys
+from PIL import Image
+Image.MAX_IMAGE_PIXELS=None
+# view.py <png> <scale> <slice height px in output> <columns> <first slice>
+f,sc,h,cols,start=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5])
+im=Image.open(f).convert('RGB');im=im.resize((int(im.width*sc),int(im.height*sc)),Image.LANCZOS)
+out=Image.new('RGB',(cols*(im.width+16),h),'#888')
+for i in range(cols):
+    y=(start+i)*h
+    if y<im.height: out.paste(im.crop((0,y,im.width,min(im.height,y+h))),(i*(im.width+16),0))
+out.save(sys.argv[6]);print(im.size,'slices',-(-im.height//h))

@@ -1,0 +1,26 @@
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+odd=~rev&q.other_income.notna()&q.tax_pct.notna()&~q.tax_pct.between(0,60)&q.pbt.notna()
+q['plain']=np.where(odd,q.net_profit-q.other_income*.75,q.x); q['mend']=np.where(odd,(q.pbt-q.other_income)*.75,q.x)
+q=q.sort_values(['symbol','quarter_end']); q['odd']=odd.reindex(q.index)
+usual={}
+for s,g in q.groupby('symbol'):
+    ok=g[~g.odd]
+    for i,r in g[g.odd].iterrows():
+        near=ok[(ok.quarter_end-r.quarter_end).abs()<=pd.Timedelta(days=740)]; usual[i]=near.x.median() if near.x.notna().sum()>=3 else np.nan
+q['usual']=pd.Series(usual)
+a,b=(q.plain-q.usual).abs(),(q.mend-q.usual).abs()
+q['v3']=np.where(q.odd&q.usual.notna(),np.where(a<b,q.plain,q.mend),q.mend)
+if __name__=='__main__':
+    o=q[q.odd]; print('odd',len(o),'plain chosen',int((o.v3==o.plain).sum()))
+    T=['NTPC','POWERGRID','NHPC','LICI','RAYMOND','ADANIGREEN','GRASIM','NLCINDIA','SUZLON','EMBDL','ADANIPOWER','AMBUJACEM','ACC','SWANCORP','SWANDEF','VERANDA','TMPV','BHARTIARTL']
+    x=o[o.symbol.isin(T)&(o.quarter_end>='2025-03-31')]; print(x[['symbol','quarter_end','net_profit','pbt','tax_pct','plain','mend','usual','v3']].to_string(index=False,float_format=lambda v:f'{v:.0f}'))
+    P2=pd.read_parquet(S+'work/profit_rule/profit_v2.parquet'); V=q.pivot(index='quarter_end',columns='symbol',values='v3'); V.to_parquet(S+'work/profit_rule/profit_v3.parquet')
+    for key in('nifty_500','nifty_total_market','nifty_50'):
+        M=pd.read_parquet(W+f'mem_{key}.parquet')
+        for qe in P.index[4:]:
+            row=M.loc[:qe].iloc[-1]; mem=[c for c in row.index[row] if c in V.columns]
+            def g(T):
+                A,B=T.loc[qe].reindex(mem),T.loc[qe-pd.DateOffset(years=1)+pd.offsets.MonthEnd(0)].reindex(mem); k=A.notna()&B.notna(); A,B=A[k],B[k]; r=(A/B-1)[B>0]*100; return round((A>B).mean()*100,1),round(r.median(),1),round((A.sum()/B.sum()-1)*100,1)
+            print(key,qe.date(),'v2',g(P2),'v3',g(V))
