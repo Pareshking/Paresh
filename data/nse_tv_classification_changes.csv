@@ -92,3 +92,9 @@ date,Symbol,old_sector,old_industry,new_sector,new_industry
 2026-12-30,SDE,,,Producer Manufacturing,Aerospace &amp; Defense
 2026-12-31,SDE,Producer Manufacturing,Aerospace &amp; Defense,Consumer Durables,Motor Vehicles
 2027-01-01,SDE,Consumer Durables,Motor Vehicles,Commercial Services,Miscellaneous Commercial Services
+2027-01-01,COCKERILL,,,Non-Energy Minerals,Steel
+2027-01-01,DECNGOLD,,,Non-Energy Minerals,Precious Metals
+2027-01-01,KPL,,,Health Technology,Pharmaceuticals: Major
+2027-01-01,SEIL,,,Commercial Services,Miscellaneous Commercial Services
+2027-01-01,SIKA,,,Electronic Technology,Aerospace & Defense
+2027-01-01,WELSPLSOL,,,Non-Energy Minerals,Steel

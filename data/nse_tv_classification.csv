@@ -459,6 +459,7 @@ CNL,Distribution Services,Electronics Distributors
 COALINDIA,Energy Minerals,Coal
 COASTCORP,Transportation,Marine Shipping
 COCHINSHIP,Producer Manufacturing,Trucks/Construction/Farm Machinery
+COCKERILL,Non-Energy Minerals,Steel
 COFFEEDAY,Consumer Services,Restaurants
 COFORGE,Technology Services,Information Technology Services
 COHANCE,Health Technology,Pharmaceuticals: Major
@@ -529,6 +530,7 @@ DCW,Process Industries,Chemicals: Specialty
 DCXINDIA,Producer Manufacturing,Electrical Products
 DDEVPLSTIK,Process Industries,Chemicals: Major Diversified
 DECCANCE,Non-Energy Minerals,Construction Materials
+DECNGOLD,Non-Energy Minerals,Precious Metals
 DEEDEV,Producer Manufacturing,Industrial Machinery
 DEEPA,Consumer Durables,Other Consumer Specialties
 DEEPAKFERT,Process Industries,Chemicals: Agricultural
@@ -1232,6 +1234,7 @@ KPEL,Utilities,Alternative Power Generation
 KPIGREEN,Utilities,Alternative Power Generation
 KPIL,Industrial Services,Engineering & Construction
 KPITTECH,Technology Services,Packaged Software
+KPL,Health Technology,Pharmaceuticals: Major
 KPRMILL,Consumer Non-Durables,Apparel/Footwear
 KRBL,Process Industries,Agricultural Commodities/Milling
 KREBSBIO,Health Technology,Pharmaceuticals: Major
@@ -1953,6 +1956,7 @@ SDREAMS,Consumer Non-Durables,Apparel/Footwear
 SEAMECLTD,Industrial Services,Oilfield Services/Equipment
 SECMARK,Technology Services,Information Technology Services
 SEDEMAC,Producer Manufacturing,Auto Parts: OEM
+SEIL,Commercial Services,Miscellaneous Commercial Services
 SEJALLTD,Process Industries,Industrial Specialties
 SELMC,Process Industries,Textiles
 SENCO,Consumer Durables,Other Consumer Specialties
@@ -2026,6 +2030,7 @@ SIGMA,Technology Services,Packaged Software
 SIGMAADV,Technology Services,Information Technology Services
 SIGNATURE,Finance,Real Estate Development
 SIGNPOST,Commercial Services,Advertising/Marketing Services
+SIKA,Electronic Technology,Aerospace & Defense
 SIKKO,Process Industries,Chemicals: Agricultural
 SIL,Process Industries,Chemicals: Specialty
 SILGO,Consumer Durables,Other Consumer Specialties
@@ -2451,6 +2456,7 @@ WEL,Electronic Technology,Electronic Equipment/Instruments
 WELCORP,Producer Manufacturing,Industrial Machinery
 WELENT,Industrial Services,Engineering & Construction
 WELINV,Finance,Investment Banks/Brokers
+WELSPLSOL,Non-Energy Minerals,Steel
 WELSPUNLIV,Consumer Non-Durables,Consumer Sundries
 WENDT,Producer Manufacturing,Industrial Machinery
 WESTLIFE,Consumer Services,Restaurants
