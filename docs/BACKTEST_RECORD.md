@@ -336,6 +336,7 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
 | Residual score and 14 published signals (trend clarity, seasonality, smooth climbs and others) | None passes. Same-month seasonality came nearest: +0.1 and +1.0 in the two eras, with a deeper fall |
 | RSI, Bollinger, Supertrend, Stochastic, ADX, moving-average crosses, 27 indicators and 60 settings tuned for momentum | None. High RSI required: the higher the bar, the lower the return (23.6 to 17.3) |
 | Distance from the high, to buy or to sell (10, 20, 25, 30%) | Flat |
+| All-time high in place of the one-year high, both within 20%, to buy and to keep (S410, 1 Jan 2027) | Nifty 500: +1.7 a year since 1999, +1.0 since 2010 (t 1.0, 0.7), ahead on all five review days and after tax: not proven. Behind on five of six other lists; Microcap 250 -11.0, behind in all five years (t -2.8), and those 250 are in our live 750. One-year high kept |
 | Price stops at 15% | -2.0 to -2.8 |
 | Selling the day a rule breaks | -1.1 to -2.0 with cash until the review. With the place filled at once: +0.2 on N, +5.0 on T in one test, nothing in the full one; a lead, not closed |
 | Weekly, two-weekly, quarterly | Weekly +0.4 (t 0.7), quarterly slightly worse |
