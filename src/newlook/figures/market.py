@@ -266,14 +266,22 @@ def shut(day: pd.Timestamp) -> list[str]:
     return [iso(d) for d in pd.date_range(day, day + pd.Timedelta(days=60)) if d.weekday() < 5 and not_a_session(d.date())]
 
 
+# "... for the quarter and nine months ended December 31, 2026": the month and, where the notice is not cut before it, the year
+QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d{1,2}(?:st|nd|rd|th)?\b)?(?:\W+(20\d\d))?"
+
+
 def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past."""
+    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
+    the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on."""
     from src.engine import results_calendar as rc
     cal = rc.load()
     if cal is None or quarter is None:
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
-    ahead = cal[(cal["results"] == 1) & (cal["date"] > end + pd.Timedelta(days=9))]["date"]
+    cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
+    named = cal.get("detail", pd.Series("", index=cal.index)).astype(str).str.extract(QUARTER_NAMED)
+    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year)))
+    ahead = cal[own | (named[0].isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 
