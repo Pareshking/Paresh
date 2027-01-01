@@ -130,7 +130,7 @@ def test_back_closes_the_sheet_and_stays_on_the_page(whole):
 # ── a search without a hit ────────────────────────────────────────────────────
 
 def test_a_search_of_the_changes_without_a_hit_says_so(whole):
-    tab = SCRIPT[SCRIPT.index("const tab=q=>"):SCRIPT.index("tab('');$('#find2')")]
+    tab = SCRIPT[SCRIPT.index("const tab=q=>"):SCRIPT.index("tab('');sideways(")]
     none, stop, sector, every = own_words(whole, "(() => {const K = D.chg;" + tab + "return ['zzz', 'stop', 'sector', ''].map(q => {tab(q); return said['#t-tries']})})()")
     assert "No change by that word." in none and "<th" not in none
     assert all("<th scope=\"row\">" in s and "No change by that word" not in s for s in (stop, sector, every))      # the two words it proposes do find something
