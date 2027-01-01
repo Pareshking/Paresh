@@ -623,6 +623,18 @@
     "rule_now": 0,
     "rows": [
       {
+        "symbol": "MONARCH",
+        "ex_date": "2027-01-11",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+        ],
+        "factor": 0.2,
+        "status": "due"
+      },
+      {
         "symbol": "STYLAMIND",
         "ex_date": "2027-01-08",
         "kinds": [
@@ -632,6 +644,18 @@
           "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share"
         ],
         "factor": 0.2,
+        "status": "due"
+      },
+      {
+        "symbol": "SCPL",
+        "ex_date": "2027-01-07",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+        ],
+        "factor": 0.5,
         "status": "due"
       },
       {
