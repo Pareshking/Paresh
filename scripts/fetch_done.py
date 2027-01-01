@@ -64,9 +64,10 @@ def _always(target: date | None) -> str:
 
 
 def screener_left(now: datetime, target: date | None, store_last: date | None, cut_short: date | None,
-                  success: datetime | None, missing: list[str], ranked: int = 0) -> tuple[bool, str]:
+                  success: datetime | None, missing: list[str], ranked: int = 0,
+                  early: datetime | None = None) -> tuple[bool, str]:
     """(fetch?, why). `success`: when the newest successful Screener sync started. `missing`: ranked stocks to fetch, of
-    the `ranked` on the lists."""
+    the `ranked` on the lists. `early`: when the store's session was settled before 22:30 IST, if it was (S413)."""
     from screener_catchup import settled_at
     if always := _always(target):
         return True, always
@@ -76,7 +77,7 @@ def screener_left(now: datetime, target: date | None, store_last: date | None, c
         return True, f"the store ends {store_last or 'nowhere'}; {target} is due"
     if cut_short == target:
         return True, f"Screener stopped the walk for {target} partway (S311)"
-    if success is None or success < settled_at(target):
+    if success is None or success < settled_at(target, early):
         return True, f"no Screener sync that started after {target} settled has succeeded"
     if missing:
         return True, f"{len(missing)} stock(s) of a ranked list without recent closes: {', '.join(missing[:8])}"
@@ -144,13 +145,13 @@ def look(job: str, repo: str, store: Path, root: Path = ROOT, now: datetime | No
     from screener_catchup import store_last_session, target_session
 
     from src.core.market_time import ist_now
-    from src.loaders.screener_walk import cut_short_session
-    now = now or ist_now()
-    target = target_session(now, weekdays_if_unknown=True)
+    from src.loaders.screener_walk import cut_short_session, settled_early
+    now, early = now or ist_now(), settled_early(str(store))
+    target = target_session(now, weekdays_if_unknown=True, early=early)
     last, success = store_last_session(str(store)), last_success(repo, WORKFLOW[job])
     if job == "screener":
         missing = ranked_missing(store, root / "data" / "indices") if last else ([], 0)
-        return screener_left(now, target, last, cut_short_session(str(store)), success, *missing)
+        return screener_left(now, target, last, cut_short_session(str(store)), success, *missing, early=early)
     import data_catchup as dc
 
     from src.core import datasets as ds
