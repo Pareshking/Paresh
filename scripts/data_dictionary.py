@@ -162,7 +162,10 @@ def span_of(df: pd.DataFrame, cols: list[str]) -> str:
             continue
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            d = pd.to_datetime(values, errors="coerce").dropna()
+            try:
+                d = pd.to_datetime(values, errors="coerce").dropna()
+            except ValueError:      # several days in one cell ("2026-01-24 2026-05-22", results_days.csv): no span to tell
+                continue
         if len(d):
             return f"`{name}` {d.min():%Y-%m-%d} to {d.max():%Y-%m-%d}"
     return ""
