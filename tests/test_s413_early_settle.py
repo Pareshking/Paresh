@@ -280,6 +280,16 @@ def test_a_new_share_must_be_right_on_its_first_day():
     assert _problem(before={"S003": np.nan}) == ""
 
 
+def test_a_share_that_did_not_trade_the_session_before_is_judged_on_its_last_close():
+    """NSE's previous close is that of the share's last trade too, and no day without one is given a price."""
+    c, v = _walked(close={"S003": 999.0}, before={"S003": np.nan})
+    older = c.iloc[[0]].set_axis(pd.DatetimeIndex([BEFORE - timedelta(days=3)]))
+    for last, said in ((102.0, "1 closes are not NSE's"), (51.0, "")):          # NSE's previous close is 102
+        older["S003"] = last
+        why = es.walk_problem(_nse(), pd.concat([older, c]), v, set(SHARES))
+        assert why.startswith(said) and bool(why) is bool(said)
+
+
 def test_closes_missing_and_volumes_short_are_counted():
     assert _problem(close=dict.fromkeys(SHARES[:3], np.nan)) == ""
     assert "4 of 300 shares NSE traded have no close" in _problem(close=dict.fromkeys(SHARES[:4], np.nan))
