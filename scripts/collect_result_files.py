@@ -92,11 +92,15 @@ def read(cache: Path, part: str, minutes: float) -> int:
     from src.core import nse_web
     cache.mkdir(parents=True, exist_ok=True)
     k, n = (int(x) for x in part.split("/"))
-    end = time.monotonic() + 60 * minutes
     s, s.nse_base = nse_web.session_for(PAGE)
     todo = wanted(listing(s), companies())
     size = -(-len(todo) // n)
-    todo = todo[(k - 1) * size:k * size]
+    return fetch(s, todo[(k - 1) * size:k * size], cache, minutes)
+
+
+def fetch(s, todo: list[dict], cache: Path, minutes: float, lines=lines) -> int:
+    """Each filing of `todo` (symbol, quarter, group, sent, url) as lines into the cache; what is there is not asked for again."""
+    end = time.monotonic() + 60 * minutes
     refused, missing = 0, []
     for i, r in enumerate(todo):
         file = r["url"].rpartition("/")[2]
@@ -125,7 +129,7 @@ def read(cache: Path, part: str, minutes: float) -> int:
         kept.write_bytes(gzip.compress(json.dumps({**{x: r[x] for x in ("symbol", "quarter", "group", "sent")}, "file": file, "lines": got}, ensure_ascii=False).encode("utf-8")))
         if i % 200 == 0:
             print(f"{i:,} of {len(todo):,}: {r['symbol']} {r['quarter']}, {len(got)} lines", flush=True)
-    print(f"part {part}: {len(todo):,} filings asked for, {len(missing)} did not come: {missing[:20]}")
+    print(f"{len(todo):,} filings asked for, {len(missing)} did not come: {missing[:20]}")
     return 0
 
 

@@ -56,6 +56,8 @@ accounts call it fixed assets: brands (Tilaknagar's, 3,533 Cr in 2026), software
 
 ## 4. Who holds it?
 
+**Decided 1 January 2027, 07:50 IST:** the user chose way B below ("Yes for above"): the founders, the parent company by name, the Government, a fund, each where the exchange's file says so; "the main owners" stays for the rest. S400.
+
 | # | Rule | What it says | Example |
 |---|---|---|---|
 | O1 | Those the company files as "promoters". They may be founders, a parent company, a fund or the State, and no file here says which; until one does they are "the main owners", a word true of all. From 10 of 100; under that "the owners it names in its filings". One word in the code (`OWNERS`) and in the picture. **The user decides** (three ways below). | "The main owners hold 75 of 100 shares" | ABB (its parent); Zee (4 of 100) |

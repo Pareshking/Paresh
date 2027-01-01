@@ -1,0 +1,57 @@
+name: Who owns each company, once from NSE to R2 (S400)
+
+# The newest ownership filing of about 1,500 companies, every line of it, 1.5 seconds apart, one request at a time, the end at the third refusal in a
+# row (about an hour). No commit, no price, no live site: the lines go to R2 (fundamentals/nse_owner_files), private. User, 1 Jan 2027: "Yes for
+# above" to "download the NSE files to name each kind of owner?". It shares the other one-time NSE read's group, so it waits until that has ended and
+# the exchange is never asked by two at once. To be taken out with the first merge.
+on:
+  push:
+    branches: ['claude/amazing-hopper-kwcpmz']
+    paths: ['.github/owner_files_once.start']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nse-result-files
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      PYTHONPATH: .
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: The files, one at a time
+        id: read
+        run: python scripts/collect_owner_files.py read --cache "$RUNNER_TEMP/files" --minutes 170
+      - name: What came, also when it stopped early
+        if: always()
+        run: python scripts/collect_owner_files.py join --cache "$RUNNER_TEMP/files" --out nse_owner_files.parquet
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nse-owner-files
+          path: nse_owner_files.parquet
+          retention-days: 7
+      - name: To R2
+        if: always() && hashFiles('nse_owner_files.parquet') != ''
+        run: |
+          python scripts/r2_publish.py \
+            --path nse_owner_files.parquet \
+            --dataset fundamentals/nse_owner_files \
+            --source nse_shareholding_filings \
+            --key-root archive/fundamentals/nse_owner_files \
+            --pipeline-version "nse_owner_files_v1"
