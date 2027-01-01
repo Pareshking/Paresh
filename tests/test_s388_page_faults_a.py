@@ -2,8 +2,12 @@
 built on. One test per fault, each on figures made for it."""
 from __future__ import annotations
 
+import inspect
 
+import numpy as np
 import pandas as pd
+
+from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
 
@@ -30,3 +34,25 @@ def test_the_first_results_are_of_the_quarter_their_notice_names(monkeypatch):
     assert _ahead(monkeypatch, *late, *other) == "2027-01-11"
     assert _ahead(monkeypatch, *late, ("2027-01-20", "for the year ended December 31, 2025"), ("2027-01-25", None)) == "2027-01-25"
     assert _ahead(monkeypatch, *late) is None
+
+
+# ── new highs and new lows of a week ──────────────────────────────────────────
+
+def test_the_week_of_new_highs_is_called_what_is_counted():
+    """Seven days by the calendar: four trading days at the end of December 2026. A high five trading days back is not among them."""
+    from src.engine import market_questions as mq
+    days = pd.bdate_range("2025-01-01", "2026-12-31").drop(T("2026-12-25"))
+    px = pd.DataFrame({f"S{i}": np.linspace(100, 200, len(days)) for i in range(10)}, index=days)
+    px.iloc[-4:] = 180.0
+    assert days[-5] == T("2026-12-24") and mq._net_new_highs(px).iloc[-1] == 0 and mq._net_new_highs(px[:-1]).iloc[-1] == 100
+    assert inspect.signature(mq._net_new_highs_from).parameters["window"].default == "7D"
+    piece = cut("market", "if(HL){const v=HL.week", "\n  else put('highsAnswer'")
+    hl = dict(week=-10.4, to="2026-12-31", week_usual=4, most_highs=["2023-12-04", 150], most_lows=["2025-02-28", 400])
+    got = said(piece + "\nconst out=[P.highsAnswer,P.highsWeek];", [dict(HL=h, hLate=late, day0="31 December", since="since October 2021") for h, late in
+                                                                   ((hl, False), (hl | dict(week=0), False), (hl | dict(to="2026-12-30"), True))], "const P={},full=s=>s,put=(k,t)=>{P[k]=t};")
+    got = [[q.replace("\u00a0", " ") for q in g] for g in got]
+    assert got[0][0] == "New lows: 10.4 more of 100 shares in the last seven days."
+    assert got[0][1].startswith("In the last seven days, to 31 December, more of the 750 made a one-year low than a high: 10.4 in 100, net.")
+    assert got[1][0] == "As many highs as lows in the last seven days." and got[2][0] == "The count of the seven days to 31 December has not arrived."
+    assert got[2][1].startswith("The count of the seven days to 31 December has not arrived. In the seven to 30 December more of")
+    assert "ive trading days" not in cut("market", "safe('c-net'", "safe('c-hilo'")
