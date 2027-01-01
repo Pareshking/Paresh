@@ -390,9 +390,9 @@ function owners(){
       o.forEach((r,i)=>{let a=0;const X=cx(i);K.forEach(k=>{const v=r[k[0]]||0;s+=rc(X-bw/2,y(a+v)+1,bw,Math.max(0,y(a)-y(a+v)-2),CL[k[0]]);if(i===N-1)lab.push([y(a+v/2),k[1],v]);a+=v});pts.push([X,(top+bot)/2]);if(!ph||i%2===(N-1)%2)s+=T(Math.max(X,14),h-23,r[0].slice(0,3),i===N-1?'n':'','middle');if(r[0].startsWith('Mar')||(!i&&!(o[1]&&o[1][0].startsWith('Mar'))))s+=T(Math.max(X,18),h-5,r[0].slice(4),'n','middle')});
       if(U100)s+=T(cx(N-1),y(100)-9,'100','','middle');else s+=(N>1?T(Math.max(cx(0),ph?22:26),y(o[0][1])-9,n0(o[0][1],big?0:2),'','middle'):'');
       for(let q=0;q<30;q++)for(let i=1;i<lab.length;i++){const d=lab[i-1][0]-lab[i][0];if(d<44){lab[i-1][0]+=(44-d)/2;lab[i][0]-=(44-d)/2}}
-      const ov=Math.max(0,...lab.map(l=>l[0]+14-bot)),xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach(l=>{s+=T(xl,l[0]-ov-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]-ov+(ph?16:20),P2(l[2])+(U100?' of 100':' crore'),ph?'v':'bg')});
+      const ov=Math.max(0,...lab.map(l=>l[0]+14-bot)),xl=cx(N-1)+bw/2+(ph?8:18);lab.forEach((l,i)=>{l[0]=Math.max(l[0]-ov,18+44*(lab.length-1-i))/* three small parts over a large one: the top word stays in the picture */});lab.forEach(l=>{s+=T(xl,l[0]-3,ph&&l[1].startsWith('Indian')?'Indian funds':l[1],'nm')+T(xl,l[0]+(ph?16:20),P2(l[2])+(U100?' of 100':' crore'),ph?'v':'bg')});
       /* all shares, over the last column; to its left where the name beside the column stands as high */
-      if(!U100){const t=n0(o[N-1][1],big?0:2),Y=y(o[N-1][1])-9;s+=T(cx(N-1)-(lab.at(-1)[0]-ov-15<Y?Math.max(0,cx(N-1)+wide(t)/2-xl+2):0),Y,t,'v','middle')}
+      if(!U100){const t=n0(o[N-1][1],big?0:2),Y=y(o[N-1][1])-9;s+=T(cx(N-1)-(lab.at(-1)[0]-15<Y?Math.max(0,cx(N-1)+wide(t)/2-xl+2):0),Y,t,'v','middle')}
       s+=H(0,w,bot,'base');return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>mark(cx(i)-bw/2,y(o[i][1]),bw,bot-y(o[i][1]))}}});
 }
 function traded(){

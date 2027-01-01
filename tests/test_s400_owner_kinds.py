@@ -62,6 +62,8 @@ ONE, TWO, OTHER = ("person", "RAO RAVI VELU", 20), ("person", "Meena Velu", 15),
     ((("india", "Alpha Industries Limited", 57, BODY), ("person", "Ravi Velu", 2)), {}, ("parent", "Alpha Industries")),            # listed: by its name, whoever owns it
     ((("india", "PSV FAMILY TRUST", 30, TRUST), ("person", "Ravi Velu", 4)), {}, ("family", "")),
     ((("india", "Zeta Foundation Trust", 30, TRUST),), {}, ("trust", "Zeta Foundation Trust")),
+    ((("person", "ZETA TRUST represented by Ravi Velu, Meena Velu, Trustee", 54), ONE), {"behind": [("Ravi Velu", "ZETA TRUST", True), ("Meena Velu", "ZETA TRUST", True)]}, ("family", "")),        # a trust filed among the persons
+    ((("person", "ZETA TRUST represented by Ravi Velu, Trustee", 54),), {}, ("trust", "Zeta Trust")),                                # and its trustee is not named on a page
     ((ONE, TWO), {}, ("family", "")),
     ((ONE, TWO), {"company": "Velu Mills Limited"}, ("family", "")),            # its name does not say that they founded it: a family may buy and rename
     ((ONE, OTHER), {}, ("persons", "")), ((ONE,), {}, ("person", "")),
@@ -82,7 +84,9 @@ def test_the_filing_says_what_kind_the_owner_is(who, k, is_):
 
 
 @pytest.mark.parametrize(("name", "own", "is_"), [
-    ("TATA SONS PRIVATE LIMITED", "", "Tata Sons"), ("John Cockerill SA (formerly Cockerill Maintenance SA)", "X", "John Cockerill"), ("SRI ABC MEDICAL CARE (INDIA) PVT. LTD.", "", "Sri ABC Medical Care (India)"),
+    ("TATA SONS PRIVATE LIMITED", "", "Tata Sons"), ("E.I.D.PARRY (INDIA) Limited", "", "E.I.D. Parry (India)"), ("SBFC Holdings PTE.LTD", "", "SBFC Holdings"), ("SKF Vertevo AB (Earstwhile SKF Interim AB)", "SKF India Limited", "SKF Vertevo"),
+    ("GULF OIL INTERNATIONAL LIMITED", "", "Gulf Oil International"), ("KUBOTA CORPORATION, Japan", "", "Kubota Corporation"), ("Zeta Welfare Trust (through its trustee Ravi Velu)", "", "Zeta Welfare Trust"), ("Zeta Trust, acting through its trustees A and B", "", "Zeta Trust"), ("Trustee Services Limited", "", "Trustee Services"),
+    ("John Cockerill SA (formerly Cockerill Maintenance SA)", "X", "John Cockerill"), ("SRI ABC MEDICAL CARE (INDIA) PVT. LTD.", "", "Sri ABC Medical Care (India)"),
     ("Siemens Aktiengesellschaft", "Siemens Limited", "Siemens AG"), ("Sagility B.V.", "Sagility Limited", "Sagility B.V."), ("CASTROL LIMITED", "Castrol India Limited", "Castrol Limited"), ("COLGATE-PALMOLIVE COMPANY", "", "Colgate-Palmolive Company"), ("UNILEVER PLC", "Hindustan Unilever Limited", "Unilever"), ("velvet mills ltd", "", "Velvet Mills")])
 def test_a_name_reads_as_on_a_page(name, own, is_):
     assert b.tidy(name, LISTED, own) == is_
@@ -128,6 +132,7 @@ def whose(kind, name="", through="", part=50.0, all_=50.0) -> dict:
     (whose("person"), 43.0, "The person who controls it holds 43", "Main owner"), (whose("trust", "Zeta Trust"), 43.0, "A trust, Zeta Trust, holds 43", "Main owner"),
     (whose("together", "the Government of Tamil Nadu; Zeta Sons"), 53.0, "The Government of Tamil Nadu and Zeta Sons together hold 53 of 100 shares", "Main owners"),
     (whose("together", "Two Seas; a family"), 53.0, "Two Seas and a family together hold 53", "Main owners"), (whose("together", "A; B & C; D; E"), 50.0, "Four companies together hold 50", "Main owners"),
+    (whose("together", "the Velu family; A; B & C"), 53.0, "The Velu family, A and B &amp; C together hold 53", "Main owners"),         # not "three companies"
     (whose("together", "B & C; D"), 50.0, "B &amp; C and D together hold 50", "Main owners"),
     (whose("unknown"), 43.0, "The main owners hold 43", "Main owners"), (None, 43.0, "The main owners hold 43", "Main owners"),
     (whose("parent", "Zeta Sons"), 4.0, "The owners it names in its filings hold 4 of 100", "Named owners"),
@@ -169,6 +174,9 @@ def test_what_a_document_says_counts_while_the_filing_names_the_same_owner(monke
     assert owner_kinds._known({"ticker": "BBB", "kind": "owner", "name": "BCP Topco", "part": 1.0, "all": 2.0})["part"] == 2.0
     monkeypatch.setitem(owner_kinds.KNOWN, "EEE", ("Alpha", "parent+", "Alpha"))
     assert {k: v for k, v in owner_kinds._known({"ticker": "EEE", "kind": "owner", "name": "Alpha", "part": 1.0, "all": 2.0}).items() if k != "ticker"} == {"kind": "parent", "name": "Alpha", "part": 1.0, "all": 2.0}
+    monkeypatch.setitem(owner_kinds.KNOWN, "FFF", ("Port One; Port Two", "government", "India<two of its ports"))
+    got = owner_kinds._known({"ticker": "FFF", "kind": "together", "name": "Port One; Port Two", "through": "", "part": 1.0, "all": 2.0})
+    assert [got[x] for x in ("kind", "name", "through", "part")] == ["government", "India", "two of its ports", 2.0]
     assert say("DDD", "unknown", "") == ["parent", "Zeta"] and say("DDD", "none", "") == ["none", ""]
 
 
