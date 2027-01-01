@@ -10,7 +10,9 @@ and records the result with the date, one JSON line per index per run. Run daily
 shows agreement on many separate days. A difference is recorded and printed as a warning (a notice effective today may
 not be in the history yet); a failed fetch fails the run. For an index whose history follows NSE's notices over its file
 (NOTICES, S309 L0), a difference the due notices account for exactly is recorded as "lags_notices" and not warned on:
-NSE's file has not caught up with its own notice, and the history is right to follow the notice.
+NSE's file has not caught up with its own notice, and the history is right to follow the notice. A Total Market notice
+both hosts carry is marked so in its ledger ("in_nse_file", the day first seen): GRACE_DAYS after it takes effect NSE's
+file rules again (S330, index_notices.spent). Here, as these are NSE's files as served; the nightly's has the notices in it.
 """
 from __future__ import annotations
 
@@ -45,7 +47,8 @@ from src.engine import index_notices  # noqa: E402
 from src.engine.membership import coverage, members_on  # noqa: E402
 
 # Indices whose history follows NSE's notices over NSE's file (scripts/update_membership_history.NOTICES).
-NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER}
+NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER,
+           index_notices.TOTAL_MARKET: index_notices.TOTAL_MARKET_LEDGER}
 
 
 class AnchorError(RuntimeError):
@@ -95,10 +98,29 @@ def compare(history: dict, index: str, lists: dict[str, set[str]], notices: list
         rec[f"only_history_vs_{host}"] = sorted(mine - syms)
     rec["agrees"] = all(not rec[f"only_{h}"] and not rec[f"only_history_vs_{h}"] for h in lists)
     if not rec["agrees"] and notices:
-        explained = [index_notices.apply(syms, notices) for syms in lists.values()]
+        explained = [index_notices.follow(syms, notices) for syms in lists.values()]
         if all({s for s in now if is_tradeable_symbol(s)} == mine for now, _ in explained):
             rec["lags_notices"] = sorted({n["notice"] for _, moved in explained for n in moved.values()})
     return rec
+
+
+def mark_carried(path: Path, lists: dict[str, set[str]], today: str) -> list[str]:
+    """Write "in_nse_file": `today` on each of the ledger's notices that every host's list now carries whole: who it
+    brings in is there, who it takes out is not. The notices marked tonight; a mark is never moved."""
+    try:
+        ledger = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    marked = []
+    for n in ledger.get("notices", []):
+        if n.get("in_nse_file") or n.get("hold") or not n.get("effective") or not (n.get("included") or n.get("excluded")):
+            continue
+        if lists and all(not index_notices.follow(syms, [n])[1] for syms in lists.values()):
+            n["in_nse_file"] = today
+            marked.append(n["notice"])
+    if marked:
+        Path(path).write_text(json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return marked
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -119,6 +141,9 @@ def main(argv: list[str] | None = None) -> int:
             if NOT_ON.get(index):
                 rec["not_published_on"] = list(NOT_ON[index])
             records.append(rec)
+            if index == index_notices.TOTAL_MARKET and not args.dry_run:
+                for notice in mark_carried(NOTICES[index], lists, today):
+                    print(f"{index}: NSE's published lists carry {notice}")
     except AnchorError as exc:
         print(f"::error::Anchor check could not fetch a list: {exc}")
         return 1
