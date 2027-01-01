@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -228,3 +229,29 @@ def test_a_week_with_no_new_quarter_names_its_pages_and_is_not_a_failure(monkeyp
     assert "GONE: no quarters table (HTTP 404)" in out and "OUTSIDE: not in the universe" in out
     monkeypatch.setattr(se, "company_data", lambda cache, m, newest: ({}, {"GONE": "no quarters table (HTTP 404)"}))
     assert se._nothing_new("cache", "2025-06-30", "2026-09-30", keep) == 1
+
+
+@pytest.mark.parametrize(("today", "first"), [
+    (date(2026, 12, 26), "2023-09-30"), (date(2027, 1, 2), "2023-09-30"), (date(2027, 2, 13), "2023-09-30"), (date(2027, 2, 20), "2023-12-31"),
+    (date(2027, 4, 1), "2023-12-31"), (date(2027, 6, 5), "2024-03-31")])
+def test_the_pages_copy_keeps_the_quarter_of_three_years_before_the_last_one_all_have_reported(monkeypatch, tmp_path, today, first):
+    """S399: on the first Saturday of January the December quarter is over and nobody has reported it. Counted back from there the file lost September 2023
+    of every company, and the Sectors page all its profits."""
+    se = _script()
+
+    class Day(date):
+        @classmethod
+        def today(cls):
+            return cls(today.year, today.month, today.day)
+    monkeypatch.setattr(se, "date", Day)
+    monkeypatch.setattr(se, "earnings", lambda now: (pd.DataFrame({"quarter": [], "complete": []}), []))
+    row = lambda s, e, d: {"symbol": s, "quarter_end": e, "basis": "consolidated", "sales_label": "Sales", "sales": 9., "net_profit": 2., "other_income": 0., "tax_pct": 25., "operating_profit": 3.,  # noqa: E731
+                           "pbt": 3., "eps": 1., "fetched": d}
+    ends = [f"{y}-{d}" for y in (2023, 2024, 2025, 2026) for d in ("03-31", "06-30", "09-30", "12-31")][:-1]
+    held = tmp_path / "quarters.csv"
+    pd.DataFrame([row("OLD", e, "2026-11-14") for e in ends]).to_csv(held, index=False)
+    asked = []
+    monkeypatch.setattr(se, "page_rows", lambda cache, fetched, since, newest: asked.append(since) or [row("NEW", "2026-09-30", fetched)])
+    assert se.build("cache", str(held), str(tmp_path / "earnings.csv"), universe=lambda: ["OLD", "NEW"]) == 0
+    now = pd.read_csv(held)
+    assert asked == [first] and now.loc[now["symbol"] == "OLD", "quarter_end"].min() == first and set(now["symbol"]) == {"OLD", "NEW"}
