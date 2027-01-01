@@ -84,8 +84,22 @@ def test_the_years_of_the_accounts_are_counted_so_too():
 def files(root, actions: list[tuple], announced: list[dict] = ()) -> None:
     import json
     (root / "data" / "nse_prices").mkdir(parents=True)
-    pd.DataFrame(actions, columns=["symbol", "series", "kind", "ex_date", "price_factor"]).to_parquet(root / "data" / "nse_prices" / "actions.parquet")
+    pd.DataFrame(actions, columns=["symbol", "series", "kind", "ex_date", "price_factor"]).astype({"ex_date": "datetime64[ns]"}).to_parquet(root / "data" / "nse_prices" / "actions.parquet")
     (root / "data" / "corporate_actions_log.json").write_text(json.dumps({"announced": {"rows": list(announced)}}), encoding="utf-8")
+
+
+def site(root) -> None:
+    """The files of site_inputs, with two companies in them: AAA, and NEWCO, listed on 18 December 2026."""
+    files(root, [("AAA", "EQ", "split", "2026-01-14", .2)])
+    (root / "data" / "reference" / "nse").mkdir(parents=True)
+    (root / "nse_index_rebuild" / "shares").mkdir(parents=True)
+    put = lambda path, text: (root / path).write_text(text, encoding="utf-8")  # noqa: E731
+    put("data/nse_market_caps.csv", "Symbol,MarketCap\nAAA,160000000000\nNEWCO,27000000000\n")
+    put("data/reference/nse_classification.csv", "Symbol,Sector,Industry,Basic_Industry\nAAA,Power,Power,Power\n")
+    put("data/reference/nse/equity_l.csv", "SYMBOL,NAME OF COMPANY, SERIES, DATE OF LISTING\nAAA,Aaa Limited,EQ,03-JAN-2005\nNEWCO,Newco Limited,EQ,18-DEC-2026\n")
+    put("nse_index_rebuild/shares/counts.csv", "ticker,from,shares,not_before,source\nNEWCO,2026-03-31,60000,2026-03-31,yearly_table\n")
+    put("data/share_changes.csv", "date,symbol,shares,before\n2026-12-30,NEWCO,540000000,\n")
+    results([USUAL] * 8).to_csv(root / "data" / "reference" / "screener_quarters.csv", index=False)
 
 
 def test_a_split_that_two_lists_date_a_day_apart_is_one(tmp_path):
@@ -95,3 +109,31 @@ def test_a_split_that_two_lists_date_a_day_apart_is_one(tmp_path):
     steps = price_to_profit.split_steps(DAY, tmp_path)
     assert steps["AAA"] == [(T("2026-01-14"), 5.0)]
     assert len(steps["TWO"]) == 2 and len(steps["FAR"]) == 2        # a split and free shares, and free shares of two years, are two
+
+
+# ── the number of shares from before a listing ────────────────────────────────
+
+def owners(on: str, **more) -> dict:
+    row = {"on": T(on), "of": [25.93, 34.44, 29.97, 9.66], "holders": 98868, "government": None}
+    return {"each": [row], "now": row, "was": None, "year": False} | more
+
+
+def test_the_shares_a_company_came_to_the_exchange_with_count_from_its_first_day(tmp_path):
+    """Atomberg, listed on 18 December 2026: 59,957 shares to March, 54.87 crore seen on the 30th; its owners of the 18th each held "0.00 crore"."""
+    from src.loaders import share_counts
+    held = [(T("2026-03-31"), 59957 / 1e7), (T("2026-12-30"), 54.8723634)]
+    g = NS(all=NS(day=DAY), inputs=inputs(results([USUAL]), counts={"AAA": share_counts.from_listing(held, T("2026-12-18")), "LATE": held}))
+    assert stock._owners_of(g, "AAA", owners("2026-12-18")) == [54.8723634]
+    assert stock._owners_of(g, "LATE", owners("2026-12-18")) is None        # no day of a listing: the owners are said of each 100
+    assert share_counts.from_listing(held, None) == held and share_counts.from_listing(held, pd.NaT) == held
+    usual = [(T("2020-03-31"), 10.0), (T("2026-12-30"), 40.0)]
+    assert share_counts.from_listing(usual, T("2026-12-18")) == usual       # four times as many is a large issue, and has its own day
+    assert [n for _, n in share_counts.by_quarter(held, DAY)] == [54.8723634]
+
+
+def test_the_sites_inputs_know_the_listing(tmp_path, monkeypatch):
+    from src.core import config
+    site(tmp_path)
+    monkeypatch.setattr(config, "REPO_MCAP_FILE", str(tmp_path / "data" / "nse_market_caps.csv"))
+    x = price_to_profit.site_inputs(DAY, pd.Series({"AAA": 100.0, "NEWCO": 50.0}), None, tmp_path)
+    assert x.counts["NEWCO"] == [(T("2026-03-31"), .006), (T("2026-12-18"), 54.0)] and x.listed["NEWCO"] == T("2026-12-18")

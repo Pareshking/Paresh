@@ -454,7 +454,7 @@ def _own_years(g: Ground, s: str, y: list[dict], about: dict, c: dict | None, tr
 
 
 LEAP = 1.3                              # all shares grew by so much from one quarter to the next: a split, free shares or a large issue
-FEWER = 50                              # a year with fewer shares than this part of today's is of a company before it had its owners
+FEWER = share_counts.FEWER              # a year with fewer shares than this part of today's is of a company before it had its owners
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
@@ -470,6 +470,8 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
+    if min(out) < held[-1][1] / FEWER:                  # of a company before it had the shares its owners hold: no number of theirs
+        return None
     for (a, b), (r, t) in zip(pairwise(out), pairwise(x["each"]), strict=True):
         leap = max(a, b) / min(a, b) if min(a, b) > 0 else np.inf
         if leap >= LEAP * LEAP * LEAP or leap >= LEAP and all(abs((u or 0) - (v or 0)) < 1 for u, v in zip(r["of"], t["of"], strict=True)):

@@ -396,7 +396,8 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     eq = pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True)
     listed = dict(zip(eq["SYMBOL"], pd.to_datetime(eq["DATE OF LISTING"], format="%d-%b-%Y", errors="coerce")))
     prices = pd.to_numeric(prices, errors="coerce")
+    counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
     return Inputs(day=pd.Timestamp(day), quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=split_steps(pd.Timestamp(day), root), parted=parted_off(pd.Timestamp(day), closes, root),
-                  counts=share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv"))
+                  counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})
