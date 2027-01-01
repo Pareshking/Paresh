@@ -288,7 +288,8 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
 
 
 WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "outside": "whose the other income is, the results do not say",
-                 "odd": "an odd tax or a one-off", "many": "many new shares within the year", "split off": "a part of the company was split off within the year"}
+                 "odd": "an odd tax or a one-off", "many": "many new shares within the year", "split off": "a part of the company was split off within the year",
+                 "newest splits": "the newest splits are not here yet", "its trade": "whether other income is its trade is not known just now"}
 
 
 def _announced_by() -> str | None:

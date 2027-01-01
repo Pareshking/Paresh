@@ -7,9 +7,13 @@ A code that changed since stands under today's.
 from __future__ import annotations
 
 from fractions import Fraction
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
+
+from src.core.logger import logger
+from src.engine.corporate_actions import LOG_PATH
 
 TAKEN = {"applied", "date swapped", "small, applied", "rights", "demerger", "large dividend"}      # taken out of our prices
 BESIDE = {"not in the money", "no move"}                                                          # announced, and the price hardly moved by it
@@ -17,6 +21,7 @@ FIRST = ("consolidation", "split", "bonus", "demerger", "scheme", "rights", "div
 COLS = ["code", "date", "kind", "factor", "printed", "ours", "before", "after", "status"]
 PARTS = {("VEDL", "2026-04-30"): "four parts split off"}      # a split-off of more than one company; every other is one
 OLD_NOTICE = pd.Timedelta(days=6)       # the exchange can date one action twice, some days apart
+LATE = pd.Timedelta(days=5)             # the nightly check names the changes of the days to come too: one a few days old still knows this one
 
 
 def words(kind: str, factor: float | None, code: str = "", day=None) -> str:
@@ -55,6 +60,40 @@ def listed() -> bool:
         return len(pd.read_parquet(nse_prices.DIR / "actions.parquet", columns=["symbol"])) > 0
     except (OSError, ValueError):
         return False
+
+
+def checked(log: Path = LOG_PATH) -> pd.Timestamp | None:
+    """The day of the last nightly check of announced changes; None when its file is not here or holds no check."""
+    from src.engine.action_checks import load_announced
+    on = pd.to_datetime(load_announced(log).get("checked"), errors="coerce")
+    return None if pd.isna(on) else on.tz_localize(None).normalize()
+
+
+def known_to(day: pd.Timestamp, log: Path = LOG_PATH) -> pd.Timestamp | None:
+    """The day to which every change is known: `day` while the nightly check is here; else the day NSE's printed closes end or the day of an old check,
+    whichever is later, and None without either. The pages say from when on a change may be missing."""
+    on = checked(log)
+    if on is not None and on >= day - LATE:
+        return day
+    from src.loaders import nse_prices
+    path = nse_prices.closes_path()
+    try:
+        days = pd.read_parquet(path, columns=[]).index if path is not None and listed() else []
+    except (OSError, ValueError):
+        days = []
+    last = max((d for d in (on, pd.Timestamp(days[-1]) if len(days) else None) if d is not None), default=None)
+    return day if last is not None and last > day else last
+
+
+def old_calendar(day: pd.Timestamp) -> str | None:
+    """The day the calendar of board meetings was asked for, when that is more than a few days before `day`: what was announced since is not in it. None
+    while it is of these days, and where its day is not known."""
+    from src.engine.results_calendar import fetched_on
+    on = fetched_on()
+    if on is None or on >= day - LATE:
+        return None
+    logger.warning("New look: the calendar of board meetings (results_calendar.csv) is of %s; the pages say so.", on.date())
+    return f"{on:%Y-%m-%d}"
 
 
 def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -102,6 +141,9 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(every change NSE's list and closes hold and the nightly check adds, those still to come too, newest first; NSE's printed closes)."""
     from src.engine.action_checks import load_announced
     from src.loaders import nse_prices
+    if (on := checked()) is None or on < day - LATE:
+        logger.warning("New look: the nightly check of announced changes (corporate_actions_log.json) is %s: a change of the last days may be missing.",
+                       "not here" if on is None else f"of {on.date()}")
     held = nse_prices.load()
     if held is not None:
         held["closes"] = held["closes"][:day]
