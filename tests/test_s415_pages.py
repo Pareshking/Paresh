@@ -291,3 +291,22 @@ def test_the_best_five_bear_the_names_of_the_table() -> None:
     close = pd.DataFrame({k: [100.0, 110 + i, 120 + i, 130 + i] for i, k in enumerate("abcdef")}, index=days)
     got = ic.best_then_next(close, {"f": "Nifty India Corporate Group Index - Mahindra Group"}, list("abcdef"), "a", 3)
     assert got and "Mahindra Group" in got[0]["five"]
+
+
+# ── Market, weight 2 and 3 ────────────────────────────────────────────────────
+
+def test_the_money_of_a_usual_day_is_the_middle_day_as_on_every_other_page() -> None:
+    """S415, A072: Market told the average of the days (₹52 Cr) where the Screener tells the middle one (₹31 Cr) of the same shares."""
+    from src.newlook.lib import book_figures, share_past
+    days = pd.bdate_range("2026-11-02", periods=30)
+    close = pd.DataFrame({"A": 100.0, "B": 100.0, "C": 100.0}, index=days)
+    volume = pd.DataFrame({"A": 1e6, "B": 2e6, "C": 9e6}, index=days)
+    volume.iloc[-3:] *= 50                       # three large days must not weigh in it
+    got = share_past.traded(close, volume, ["A", "B", "C"])
+    assert got == 20 and book_figures.traded_a_day(["B"], close, volume)["B"] == 20
+
+
+def test_an_open_ended_step_is_written_with_its_percent_sign_in_place() -> None:
+    """S415, A127: "70 or more% below"."""
+    from tests.test_s388_second_reader import cut
+    assert said(cut("market", "const pct1=", "function lines(id,o){") + "const out=pct1(t);", [{"t": "70 or more"}, {"t": "20 to 30"}]) == ["70% or more", "20 to 30%"]
