@@ -299,8 +299,8 @@ def make(site: Any) -> dict:
                last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))
 
     # its shares: what each brought, what it holds
-    points, fee = record.brought(tm, px, start, day)
-    points_old, fee_old = record.brought(tm, px, first, start) if old else (pd.DataFrame(), 0.0)
+    new, before_ = record.brought(tm, px, start, day), record.brought(tm, px, first, start) if old else None
+    (points, fee), (points_old, fee_old) = new or (pd.DataFrame(), 0.0), before_ or (pd.DataFrame(), 0.0)
     industry = {**{s: names.sector(i) for s, i in zip(ranked["Symbol"], ranked["Industry"])}}
     more = record_sector_map(list(points.columns.union(points_old.columns)), tm.system)
     sector = lambda s: industry.get(s) or names.sector(more.get(s))  # noqa: E731
@@ -308,8 +308,8 @@ def make(site: Any) -> dict:
     each = lambda p: [[s, sector(s), number(v, 6), int(s in on)] for s, v in p.iloc[-1].sort_values(ascending=False).items()]  # noqa: E731
     own = float(live[-1][1]) - 100
     out["who"] = {"shares": each(points), "costs": number(-fee, 4), "own": number(own, 4), "rest": number(own - float(points.iloc[-1].sum()) + fee, 4),
-                  "to": gap, "part": {s: number(v, 6) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]}
-    out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if old else None
+                  "to": gap, "part": {s: number(v, 6) for s, v in points[:gap].iloc[-1].items()}, "gap": [number(next(r[k] for r in live if r[0] == gap) - 100) for k in (1, 2)]} if new else None
+    out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if before_ else None
     held, out["placedays"] = holdings(tm, px, start, sessions, history)
     meta = tm.record["live_meta"]
     out.update(held=held, fill=iso(meta["fill_date"]), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
@@ -318,6 +318,9 @@ def make(site: Any) -> dict:
     pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
     lists = {k: y for k, y in read.items() if y is not None and y.as_of == day}
     prices = former_members.with_former_members(dashboard._wide(lists), history)      # those that left the 750 since the day a count begins are in it
+    if gone := len(pool(start) - set(prices.columns)):
+        logger.warning("Portfolio: no price of %d members of %s that have left since (former_member_prices.parquet); the average share is without them.", gone, iso(start))
+        out["gone_out"] = gone
     ex = exposures(tm, history)
     out["made_of"] = made_of(tm, ex, held, history)
     money = bf.market_money(index.close)

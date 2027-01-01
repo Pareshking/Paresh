@@ -805,7 +805,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
-        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later,
+        first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later,
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None),
         notes=notes_of(g, s, w, p, whole) if len(p) else [], young=young,

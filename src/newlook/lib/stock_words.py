@@ -902,6 +902,8 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
         w["s12"] = "Trading is heaviest in the first days after a listing, and then falls." if fresh else "The middle of the last 20 sessions."
         if before is not None and not f.new and use >= 4 * before:
             w["s12"] = f"That can go back: its trading grew {number(round(use / before)) + 'fold' if round(use / before) <= 12 else 'more than twelvefold'} in a year."
+        if getattr(f, "no_limits", False):          # a share at its lowest allowed price cannot be sold, whatever a usual day brings
+            w["s12"] += f" <b>Not here yet:</b> whether it closed at its lowest allowed price on {day(f.day)}, where nobody can be sure to sell."
     if f.stuck:
         v, u = f.stuck["traded"], f.stuck["usual"]
         w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")

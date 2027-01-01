@@ -290,3 +290,23 @@ def test_the_number_of_shares_is_a_value_over_the_close_of_its_own_day(tmp_path,
     path.write_text("Symbol,MarketCap,AsOf\nAAA,160000000000,2026-12-23\n", encoding="utf-8")         # 100 rupees then, 80 now
     assert made(pd.DataFrame({"AAA": [100.0, 80.0]}, index=pd.DatetimeIndex(["2026-12-23", "2026-12-31"]))) == 160.0
     assert pd.isna(made(None)) and pd.isna(made(pd.DataFrame({"AAA": [80.0]}, index=pd.DatetimeIndex(["2026-12-31"]))))
+
+
+# ── former_member_prices.parquet: the shares that left the 750 ────────────────
+
+def test_what_each_share_brought_needs_a_price_of_every_one(monkeypatch, log):
+    """former_member_prices.parquet missing stopped Portfolio (KeyError: JBCHEPHARM, sold in August and off the index since)."""
+    from src.newlook.lib import record
+    y = NS(record={"live_meta": {}})
+    monkeypatch.setattr(record.bf, "periods", lambda y: [(T("2026-10-01"), pd.Series({"AAA": .5, "GONE": .5})), (T("2026-11-02"), pd.Series({"AAA": 1.0}))])
+    px = pd.DataFrame({"AAA": 100.0 + pd.RangeIndex(len(DAYS)), "GONE": 100.0}, index=DAYS)
+    points, fee = record.brought(y, px, T("2026-10-01"), DAY)
+    assert set(points.columns) == {"AAA", "GONE"} and fee == 0 and not log
+    assert record.brought(y, px[["AAA"]], T("2026-10-01"), DAY) is None and len(log) == 1 and "GONE" in log[0]
+    assert set(record.brought(y, px[["AAA"]], T("2026-11-02"), DAY)[0].columns) == {"AAA"}          # a later part that never held it stands
+
+
+def test_without_the_limits_a_share_is_not_simply_told_as_one_that_can_be_sold():
+    """Shreeji stood at its lowest allowed price all of 31 December; without the limits its page said "It can be sold: 113 Cr is traded on a usual day"."""
+    made = lambda **more: (stock_words._sold(w := {"_who": "", "s12": ""}, NS(d={"use": [113.0, 46.0]}, new=False, stuck=None, day="2026-12-31", young=False, traded=20, limited=False, **more)), w["s12"])[1]  # noqa: E731
+    assert "Not here yet" not in made() and made(no_limits=True).endswith("whether it closed at its lowest allowed price on 31 December, where nobody can be sure to sell.")
