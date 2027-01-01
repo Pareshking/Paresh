@@ -1,43 +1,10 @@
 {
- "fetched_at_utc": "2027-01-01T10:15:53+00:00",
+ "fetched_at_utc": "2027-01-01T14:24:29+00:00",
  "new": {
   "symbolchange.csv": [],
   "namechange.csv": [],
   "equity_l.csv": [],
-  "corporate_actions": [
-   {
-    "bcEndDate": "-",
-    "bcStartDate": "-",
-    "caBroadcastDate": null,
-    "comp": "Sheetal Cool Products Limited",
-    "exDate": "07-Jan-2027",
-    "faceVal": "10",
-    "ind": "-",
-    "isin": "INE501Y01019",
-    "ndEndDate": "-",
-    "ndStartDate": "-",
-    "recDate": "07-Jan-2027",
-    "series": "EQ",
-    "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share",
-    "symbol": "SCPL"
-   },
-   {
-    "bcEndDate": "-",
-    "bcStartDate": "-",
-    "caBroadcastDate": null,
-    "comp": "Monarch Networth Capital Limited",
-    "exDate": "11-Jan-2027",
-    "faceVal": "10",
-    "ind": "-",
-    "isin": "INE903D01011",
-    "ndEndDate": "-",
-    "ndStartDate": "-",
-    "recDate": "11-Jan-2027",
-    "series": "EQ",
-    "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
-    "symbol": "MONARCH"
-   }
-  ]
+  "corporate_actions": []
  },
  "touching_members": {}
 }
