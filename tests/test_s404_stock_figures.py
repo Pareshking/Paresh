@@ -239,3 +239,15 @@ def test_two_quarters_in_a_row_with_one_number_of_shares_have_it():
     assert over[-2:] == pytest.approx([44 / 18.33, 27 / 11.88])
     assert price_to_profit.business_a_share(0.0, 44.0, 38.4, 30.7) == pytest.approx(38.4 / 30.7)        # 0.00 beside 44 crore is a gap in the file
     assert price_to_profit.business_a_share(0.0, 1.0, -33.75, 288.0) == pytest.approx(-34.75 / 288)
+
+
+def test_without_the_list_of_splits_no_page_says_there_was_none():
+    assert said(taken=None)["checks"].endswith("; the list of splits is not here") and said(taken="")["checks"].endswith("; no split or new shares to adjust for")
+
+
+def test_without_the_exchanges_list_of_shares_the_screener_can_count_it(tmp_path, monkeypatch):
+    """Its index had no letters, and the Screener stopped at the count of the listed."""
+    from src.newlook.lib import listed
+    monkeypatch.setattr(listed, "NSE", tmp_path)
+    nse = listed.Listed.nse.func(NS())
+    assert len(nse) == 0 and nse.index.str.contains("-RE").sum() == 0
