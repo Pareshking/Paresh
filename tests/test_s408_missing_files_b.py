@@ -530,3 +530,47 @@ def test_nothing_is_counted_of_trades_worked_out_without_the_closes_or_the_lists
     assert past_prices.trades_as_recorded({"baseline": {}}) and not past_prices.trades_as_recorded(None)
     monkeypatch.setattr(nse_prices, "load", lambda *_: None)
     assert not past_prices.trades_as_recorded({"baseline": {}})
+
+
+# ── what Indices says then ────────────────────────────────────────────────────
+
+PUT = "const T_={},put=(k,t)=>{T_[k]=String(t).replace(/<[^>]*>/g,'').replace(/\\u00a0/g,' ')},mthOf=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),full=s=>longDay(s)+' '+s.slice(0,4);"
+
+
+def test_indices_tells_no_fall_and_no_rule_since_2000_without_the_closes_since_1999():
+    """"Since 2000, crashes included, it is about 0% for the Nifty 500" stood there, for 15%."""
+    from tests.test_s388_second_reader import cut, said
+    fall = cut("indices", "{const F=HELD.fall,z=", ",\n ()=>{const T=HELD.ten")
+    ten = cut("indices", "{const T=HELD.ten;", ",\n ()=>{put('agesline'")
+    held = {"last_whole": 2026, "yrs": {"Nifty 500": {}}, "fall": {"same": {"Nifty 50": -11, "Smallcap 250": -15, "Microcap 250": -17}, "since_2000": None}, "ten": None}
+    told = said(f"(()=>{fall})();(()=>{ten})();const out=T_", [{"HELD": held}, {"HELD": {**held, "fall": {**held["fall"], "since_2000": -15.2}}}], PUT)
+    assert told[0]["usual"].endswith("17% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it is about 15% for the Nifty 500.")
+    assert told[0]["tenline"] == "what the average of ten months gave is not here yet."
+
+
+def test_indices_names_market_only_beside_what_it_tells_of_a_years_profit():
+    """"One quarter, our count. (Market)." stood there."""
+    from tests.test_s388_second_reader import PAGES, cut, said
+    piece = cut("indices", "{const GR={'-1':", "\n")
+    before = PUT + "const E=[{}],document={querySelectorAll:()=>E},YEAR='2026',NOW='2026-12-31',side=v=>Math.sign(v),ofOne=(w,v)=>w[side(v)];"
+    told = said(f"{piece};const out=E[0].innerHTML", [{"HELD": {"yp": [None, None], "records": {"base": None}}}, {"HELD": {"yp": [10.0, 22.0], "records": {"base": "2024-09-26"}}}], before)
+    assert told[0] == "" and told[1].endswith('in the 27 months since September 2024 (<a href="market#profit">Market</a>).')
+    assert (PAGES / "indices" / "page.html").read_text(encoding="utf-8").count('One quarter, our count. <span class="yp"></span></p>') == 2
+
+
+@pytest.mark.parametrize("counted, told", [(120, True), (110, False)])
+def test_indices_tells_what_the_middle_company_costs_only_when_nearly_all_are_counted(monkeypatch, caplog, counted, told):
+    """Without the companies' trades 76 of 750 were left out, most of them dear or at a loss: 36 times for 38."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import indices as page
+    names = [f"C{i:03d}" for i in range(120)]
+    cost = pd.Series(np.linspace(10, 60, 120), index=names).where(np.arange(120) < counted)
+    rows = pd.DataFrame({"business_a_share": 100 / cost, "price": 100.0, "why_without": ""}, index=names)
+    monkeypatch.setattr(page, "last_close", lambda *_: pd.Series(100.0, index=names))
+    monkeypatch.setattr(page.price_to_profit, "site_inputs", lambda *_: NS(shares_now=pd.Series(1e6, index=names), price=pd.Series(100.0, index=names)))
+    monkeypatch.setattr(page.price_to_profit, "table", lambda *_: rows)
+    monkeypatch.setattr(page.price_to_profit, "first_count", lambda *_: cost)
+    monkeypatch.setattr(page.price_to_profit, "middle", lambda *_: 35.0)
+    got = page.middle_cost(NS(deep=pd.DataFrame(1.0, index=DAYS[-2:], columns=names)), set(names), DAY)
+    assert (got is not None) == told and ("not told" in caplog.text) == (not told) and (not told or got["n"] == 120)
