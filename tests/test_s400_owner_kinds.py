@@ -127,9 +127,10 @@ def whose(kind, name="", through="", part=50.0, all_=50.0) -> dict:
     (whose("persons"), 43.0, "The persons who control it hold 43", "Main owners"),
     (whose("person"), 43.0, "The person who controls it holds 43", "Main owner"), (whose("trust", "Zeta Trust"), 43.0, "A trust, Zeta Trust, holds 43", "Main owner"),
     (whose("together", "the Government of Tamil Nadu; Zeta Sons"), 53.0, "The Government of Tamil Nadu and Zeta Sons together hold 53 of 100 shares", "Main owners"),
-    (whose("together", "Two Seas; a family"), 53.0, "Two Seas and a family together hold 53", "Main owners"), (whose("together", "A; B; C; D"), 50.0, "Four companies together hold 50", "Main owners"),
+    (whose("together", "Two Seas; a family"), 53.0, "Two Seas and a family together hold 53", "Main owners"), (whose("together", "A; B & C; D; E"), 50.0, "Four companies together hold 50", "Main owners"),
+    (whose("together", "B & C; D"), 50.0, "B &amp; C and D together hold 50", "Main owners"),
     (whose("unknown"), 43.0, "The main owners hold 43", "Main owners"), (None, 43.0, "The main owners hold 43", "Main owners"),
-    (whose("parent", "Zeta Sons"), 4.0, "The owners it names in its filings hold 4 of 100", "Main owners"),
+    (whose("parent", "Zeta Sons"), 4.0, "The owners it names in its filings hold 4 of 100", "Named owners"),
 ])
 def test_the_page_names_the_kind_and_else_the_main_owners(w, founders, head, label):
     got = words(holds(LAST, founders=founders), holds(NOW, founders=founders), whose=w)

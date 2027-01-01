@@ -770,13 +770,13 @@ def _main(f: SimpleNamespace, part: float) -> tuple[str, bool, str]:
     if f.state:
         return "The Government", True, "Government"
     if part < SMALL:
-        return "The owners it names in its filings", False, cap(OWNERS)
+        return "The owners it names in its filings", False, "Named owners"
     if kind in COMPANIES and name:
         what, label = COMPANIES[kind]
         who = f"{what} {name}" if kind == "fund" else f"{what}, {name},"
         return who + ("" if alone else " and others with it"), alone, label if alone or kind == "parent" else cap(OWNERS)
     if kind == "together" and name:
-        each = name.split("; ")
+        each = [escape(n, quote=False) for n in o["name"].split("; ")]          # before the "&amp;", which has the same mark
         who = f"{cap(each[0])} and {each[1]}" if len(each) == 2 else f"{('Three', 'Four', 'Five')[len(each) - 3]} companies"
         return f"{who} together", False, cap(OWNERS)
     if (known := PEOPLE.get(name if name in PEOPLE else kind)) is None:
