@@ -1,3 +1,4 @@
+8665af44 S404: without the exchange's list of shares the Screener counts none, and without the list of splits no page says there was none
 8aa56eec S404: two quarters in a row with one number of shares have it; 0.00 beside 44 crore is a gap in the file
 2852870b S404: the words for a share without quarters stand where no other branch writes
 50366fa3 S404: a file the night did not bring costs its own part of the pages; three names and a few small words
@@ -9,4 +10,3 @@ c53ed10e S404: a split that two of the exchange's lists date a day apart counts 
 ddb9c349 WIP: group 5, a share's profit of the business by the number of shares
 6070bf39 Join account A's branch at b1b025af (S388, S400)
 b1b025af S400: the kind of owner for 332 companies joins the new pages
-712bed5b Merge commit '56060282' into claude/amazing-hopper-kwcpmz
