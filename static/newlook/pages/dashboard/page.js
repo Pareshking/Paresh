@@ -420,10 +420,10 @@ function dates(v,k,L){
   const out=[],to=SCHED.find(s=>!gone(s[0],v.now)&&s!==v.next)?.[0]||'9';
   SCHED.forEach(([r,b])=>{if(out.length>1||gone(b,v.now))return;
     out.push(gone(r,v.now)?[b,v.late||r>v.asOf?'Trades of the new list due':'The new list is bought',1]:[r,`${out.length?'The check after, trades':'Next check, trades'} ${day(b)}`,1])});
-  const res=L.results.filter(([d,s])=>L.by[s]&&!gone(d,v.now));res.slice(0,8).forEach(([d,s])=>out.push([d,`${L.by[s].n} results`]));
+  const res=(L.results||[]).filter(([d,s])=>L.by[s]&&!gone(d,v.now));res.slice(0,8).forEach(([d,s])=>out.push([d,`${L.by[s].n} results`]));
   D.calendar.shut.forEach(([d,name])=>{if(d<=to&&!gone(d,v.now))out.push([d,`Market holiday, ${name}`])});
   $('#dates').innerHTML=out.sort((a,b)=>a[0]<b[0]?-1:1).map(r=>`<li${r[2]?' class="l"':''}><b>${day(r[0],{wd:1})}</b><span>${r[1]}</span></li>`).join('');
-  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:res.length?'No other share on the list has named a results date.':'We know of no results date ahead for this list.'} ${LATER}how much more a share moves on its results day than on an ordinary one.`);
+  put('datesNote',`${res.length>8?`${num(res.length-8)} more shares of the list have named a results date; all are on Actions.`:res.length?'No other share on the list has named a results date.':L.results?'We know of no results date ahead for this list.':LATER+'the dates of the next results of these shares.'} ${LATER}how much more a share moves on its results day than on an ordinary one.`);
 }
 
 /* ---------- what stands behind the 20 prices ---------- */

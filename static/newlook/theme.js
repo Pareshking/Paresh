@@ -13,7 +13,7 @@ const longDay=s=>dt(s).getUTCDate()+'\u00a0'+MON[dt(s).getUTCMonth()];
 const wday=s=>WD[dt(s).getUTCDay()];
 const NA='\u2013';
 /* a share can rise more than tenfold: from a thousand per cent on the figure has its comma */
-const bigNum=(v,p)=>{const a=Math.abs(v);return a<1000?a.toFixed(p):a.toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})};
+const bigNum=(v,p)=>{const a=Math.abs(v);return +a.toFixed(p)<1000?a.toFixed(p):a.toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})};
 const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+bigNum(v,p)+'%';
 const un=(v,p=1)=>v==null?NA:bigNum(v,p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);

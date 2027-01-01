@@ -67,12 +67,12 @@ def calendar(day: pd.Timestamp) -> dict:
             "new_rules": [bf.iso(NEW_RULES), bf.iso(next_rebalance(NEW_RULES)[1])]}
 
 
-def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list]:
-    """[date, symbol] of the results meetings the holdings have announced, from `day` on."""
+def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list] | None:
+    """[date, symbol] of the results meetings the holdings have announced, from `day` on; None without the calendar: not known is not "none"."""
     from src.engine import results_calendar as rc
     held = rc.for_book(rc.load(), symbols, [], day, ahead_days=60)
     if held is None:
-        return []
+        return None
     met = held.upcoming[held.upcoming["results"] == 1].drop_duplicates("symbol")
     return [[bf.iso(d), s] for d, s in zip(met["date"], met["symbol"])]
 

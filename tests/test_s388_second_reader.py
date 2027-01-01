@@ -13,6 +13,8 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
+from src.newlook.lib import stock_words
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "static" / "newlook" / "pages"
 NODE = shutil.which("node")
@@ -115,7 +117,6 @@ def test_a_result_whose_last_day_has_passed_is_not_still_to_come():
 # ── a place, a split, a reason ────────────────────────────────────────────────
 
 def _placed(among: int, passing: int, fails=()) -> str:
-    from src.newlook.lib import stock_words
     w: dict = {}
     one = {"k": "tm", "among": among, "pass": passing, "place": 1, "of": 750, "buffer": 90}
     stock_words._place(w, NS(lists=[one], unread=[], who={"kind": "share"}, d={"sec": ["Healthcare", 67, 1, 1], "week": [], "per": [], "q": None},
@@ -162,6 +163,66 @@ def test_the_months_are_named_when_not_all_are_listed():
     H = "Behind the market in November, ahead in December and January; ahead so far in February."
     got = said(piece, [dict(H=H, L=dict(start=s), D=dict(as_of="2027-02-01"), done=[0] * 3, part={"k": 1}, over=False) for s in ("2026-09-30", "2026-11-02")])
     assert got == ["The last three months: behind the market in November, ahead in December and January; ahead so far in February.", H]
+
+
+# ── a list that holds no share ────────────────────────────────────────────────
+
+def test_a_list_that_sold_all_its_shares_has_not_just_begun():
+    from src.newlook.lib.systems import System
+    trades = pd.DataFrame({"Action": ["BUY", "SELL", "SELL", "SELL"], "Period Start": [T("2026-12-31"), T("2026-12-31"), T("2027-01-29"), T("2027-01-29")]})
+    none, some = pd.DataFrame({"Symbol": []}), pd.DataFrame({"Symbol": ["A"]})
+    at = lambda book, **record: System.emptied.func(NS(book=book, record=record))  # noqa: E731
+    assert at(none, tradebook=trades, live_meta={"fill_date": "x"}) == {"day": "2027-01-29", "sold": 2}
+    assert at(some, tradebook=trades, live_meta={"fill_date": "x"}) is None and at(none) is None
+    e = dict(day="2027-01-29", since="2026-09-30", a=-44.2)
+    got = said("const out=INCASH(e);", [dict(e=dict(e, sold=20, b=-43.8)), dict(e=dict(e, sold=1, b=None))])
+    plain = [g.replace("\u00a0", " ") for g in got]
+    assert "its last 20 shares were sold" in plain[0] and plain[0].endswith("Since 30 September it lost 44.2%; the market lost 43.8%.")
+    assert "its last share was sold" in plain[1] and plain[1].endswith("it lost 44.2%.")
+
+
+def test_no_symbols_make_an_empty_table_with_its_columns():
+    from src.newlook.lib import price_to_profit as pp
+    empty = pp.table([], NS(quarters=pd.DataFrame({"symbol": ["A"]}), day=T("2027-02-01")))
+    assert empty.empty and list(empty.columns) == list(pp.COLUMNS) and {"filed", "without", "quarter"} <= set(empty.columns)
+
+
+# ── a close or a file that has not arrived ────────────────────────────────────
+
+def test_a_holding_without_the_days_close_is_not_called_past_a_place():
+    from src.engine.exit_watch import no_close_reason, rules_at
+    from src.newlook.lib import book_figures
+    row = pd.Series({"why": no_close_reason(T("2027-01-04")), "room places": None, "vs 52W high %": -1.6})
+    assert book_figures.nearest(row, rules_at(T("2027-01-28"))) == ("close", None)
+    piece = cut("portfolio", "const crossed=", ";\n") + ";const out=crossed(h);"
+    assert said(piece, [dict(F={"rules": {"place": 90, "price": 20}}, END="2027-01-04", h=dict(st="sell", hi=-1.6, o=[27, 26, None], rule="close"))],
+                "const flat=v=>Math.abs(v).toFixed(1);") == ["without a close of 4\u00a0January"]
+    f = lambda last, kind="ranked": NS(price={"last": last}, day="2027-01-04", who={"kind": kind})  # noqa: E731
+    assert [stock_words._mute(f(d)) for d in ("2027-01-01", "2027-01-04")] == [True, False] and not stock_words._mute(f("2020-01-01", "gone"))
+
+
+def test_dates_that_did_not_arrive_are_not_none_announced(monkeypatch):
+    from src.engine import results_calendar
+    from src.newlook.figures import dashboard
+    monkeypatch.setattr(results_calendar, "load", lambda *a: None)
+    assert dashboard.results_ahead(T("2027-01-04"), ["A"]) is None
+    monkeypatch.setattr(results_calendar, "load", lambda *a: pd.DataFrame({"symbol": ["B"], "date": [T("2027-01-20")], "purpose": ["Financial Results"], "results": [1]}))
+    assert dashboard.results_ahead(T("2027-01-04"), ["A"]) == []
+
+
+def test_an_index_a_day_late_has_no_change_to_the_day_of_its_parts():
+    from src.newlook.lib import lifting
+    days = pd.DatetimeIndex(["2026-12-30", "2026-12-31", "2027-01-01"])
+    t = pd.DataFrame({"sector": ["X"], "then": [1.0], "now": [1.1], "worth": [1.0], "outside": [1.0], "weight": [100.0], "change": [10.0], "points": [10.0]}, index=["A"])
+    whole, late = (lifting.figures(t, pd.Series([100.0, 105.0, 110.0], index=days)[:end], days[0], days[2]) for end in (days[2], days[1]))
+    assert whole["sum"] == [10.0, 10.0] and late["sum"] == [10.0, None]
+
+
+# ── more than tenfold ─────────────────────────────────────────────────────────
+
+def test_a_thousand_per_cent_has_its_comma():
+    assert said("const out=[sg(v),un(v)];", [dict(v=1358.66), dict(v=-999.96), dict(v=12.34)]) == [["+1,358.7%", "1,358.7%"], ["\u22121,000.0%", "1,000.0%"], ["+12.3%", "12.3%"]]
+    assert stock_words.sg(1358.66, 1) == "+1,358.7%"
 
 
 # ── names ─────────────────────────────────────────────────────────────────────
