@@ -1,8 +1,8 @@
+1d974042 Main of 19:16 IST joined: December locked, the announced-list test mended
+a1d33885 chore(track-record): freeze closed month(s) [skip ci]
+f0f382d1 S185, S272: December of Ultra Nano and Combined frozen with SHUKRAMED at its real close (#916)
 93a26705 Three kept pages name every file they read, and a split test no longer leans on this machine's closes
 11f7a2ce Main's data of 1 January joined
 c5a9ba49 S413: today's prices may settle before 22:30 IST on a proof; built, tested and switched off
 58ac1a25 chore(data): NSE indices, latest sessions [skip ci]
 3674bebe S413 part: the walk's check looks up a share's own last close, and fills no day without a trade
-068033dd chore(track-record): freeze closed month(s) [skip ci]
-759a8bb3 chore(data): automated daily NSE index & classification sync [skip ci]
-3f8ab284 chore(data): NSDL FPI daily [skip ci]

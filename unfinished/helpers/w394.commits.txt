@@ -1,3 +1,4 @@
+ef309d03 S394: the trial of one page as plain files is read: 1.9 seconds instead of 19 or 29 on a slow line at phone width
 dcd33556 S394: the trial's page, part: three rounds of times, the comparison, the tools
 dfa0bb74 S394: tests of the plain page's script (part)
 4cf90da0 S394: a script that writes one new page as a folder of plain files (part)
@@ -5,4 +6,3 @@ e1b9b575 S368: the highs' file may be missing before its first run; the last clo
 b082f164 S368: closes that stop before the count are no split; the Data page trusts the count
 55c82419 S368: one all-time high and one day of it on every page, old and new
 a09bdaf6 Join account A's final version of 1 January
-bed20c66 S368: the highs join the list where every page takes it, not in the ranking engine (part)
