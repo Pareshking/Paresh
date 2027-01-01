@@ -1,12 +1,12 @@
+d8266187 S408: Portfolio draws no index on after its last close, and says which live days it can compare
+aab7edfa S408: the Dashboard stands without the closes of the Nifty 500 since 1999; a share's next results day is not told as not announced without a calendar
+b0ad1af6 S408: merge the other six pages' mends (b5/m1)
+45ecd198 S408: a list whose record or whose members are not here is told as not read, and no page stops for it
+86dd3cbf S408: the Guide and Data count nothing of trades worked out without NSE's closes or the lists of members
+2b7e46db S408: the Guide tells no live record without its kept months, and no number of listed shares without the exchange's list
+3a67a514 S408: no count of former companies, faults or sales without the exchange's own files of prices
 a097054f S408: the market's change is not counted to an index close of weeks ago; the Screener tells no floor it has not read
 a64cb58a S408: Portfolio stands without the prices of the shares that left the 750; a share's page says when its limit is not known
-53d6316e S408: the number of shares is a company's value over the close of the value's own day
-9fea538f S408: a dividend and a profit a share are of today's shares, or not told, while a split is not checked
-1d0721ce S408: the Watchlist says of which day its list of dividends and splits to come is
-a939d788 S408: a company's value is told with its own day when it is not today's
-03aec0f3 S408: without the nightly check the splits are those of NSE's own list, told as not checked
-8681fe55 S408: the trading days come from the prices, and before them from the Nifty 50, where the index's file is late or short
-c7955482 S408: the pages say of which day an old calendar is, and from when on a split may be missing
-7073ef0c S408: a list of splits that is not here or old is no list without splits; an insurer needs the list of trades
-566bb2e8 S408: the next checks stand without the list of holidays
-bae7ff69 S408: limits without the closes at them are not none of them; a day of a count that is not here is no count
+21134a49 S408: Market tells no first day of results from an old calendar
+a718c06c S408: the Guide counts nothing of past months without the lists of members
+5c853302 S408: Data says what it cannot know: who was in the index, what each share paid, the steps our rule took out
