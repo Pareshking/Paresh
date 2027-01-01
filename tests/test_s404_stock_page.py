@@ -97,6 +97,17 @@ def test_the_five_steps_and_the_small_picture_hold_filed_beside_filed():
 
 # ── 2, 4. a loss, and a year without sales ────────────────────────────────────
 
+@pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16), (320, 16)])
+@pytest.mark.parametrize("tall", [1, -1])
+def test_the_figure_of_a_cut_bar_lies_in_the_picture(w, g, tall):
+    """S399: Bengal & Assam Company, 2,622.08 rupees a share in October to December 2023, the first bar of all: half of the rupee sign lay past the edge of a phone."""
+    q = [quarter(e, 200.0) for e in ENDS]
+    q[tall] = quarter(ENDS[tall], 2622.08)
+    got = page(share(q, lender=True), f"what='share';by='q';pairs();return seen('c-quarters',{w},{g})")
+    it = next(x for x in got["texts"] if x["t"] == "\u20b92,622.08")
+    assert it["text-anchor"] == "middle" and it["x"] - width(it["t"]) / 2 >= 0 and it["x"] + width(it["t"]) / 2 <= w
+
+
 @pytest.mark.parametrize(("w", "g"), [(1200, 0), (390, 16)])
 @pytest.mark.parametrize("what", ["share", "net", "m"])
 def test_a_loss_stays_in_the_picture_over_the_years(w, g, what):
