@@ -212,6 +212,18 @@ def week_ago(y: systems.System, day: pd.Timestamp) -> pd.Series:
     return score.dropna().rank(ascending=False, method="first").astype(int)
 
 
+def among_passing(y: systems.System) -> dict[str, int]:
+    """Each share's place among those that pass the filters, as the Screener counts it (src/engine/exit_watch.py): a share on the list keeps its place until
+    the rule's own selling line. A share that does not pass is not in it."""
+    from src.engine.exit_watch import qualified_ranks
+    try:
+        held = set() if getattr(y, "emptied", None) else set(y.book["Symbol"])
+    except Exception:  # noqa: BLE001 - the places stand without the list
+        logger.exception("New look: the %s list's shares could not be read for the Watchlist.", y.system)
+        held = set()
+    return {s: int(n) for s, n in qualified_ranks(y.ranking.drop_duplicates("Symbol"), held=held, rules=y.rules).items()}
+
+
 def _num(v, digits: int = 2) -> float | None:
     v = pd.to_numeric(v, errors="coerce")
     return None if pd.isna(v) else round(float(v), digits) + 0.0
@@ -233,7 +245,7 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
         y = lists.get(name)
         if y is None:
             continue
-        before = week_ago(y, seven)
+        before, among = week_ago(y, seven), among_passing(y)
         for r in y.ranking.drop_duplicates("Symbol").to_dict("records"):
             s = r["Symbol"]
             if s in out or s not in closes.columns:
@@ -248,12 +260,12 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
                                               int(listed_on is not None and pd.notna(listed_on) and (first - listed_on).days > 10)]
             close = _num(p.iloc[-1]) if p.index[-1] == day else None
             high, soon = here.max(), p[day + pd.Timedelta(days=15) - pd.DateOffset(years=1):]
-            old = [_num(soon.max())] if (day - here.idxmax()).days >= 350 and len(soon) else []
+            old = _num(soon.max()) if (day - here.idxmax()).days >= 350 and len(soon) else 0
             line = {c: None if pd.isna(r.get(c)) else to_show(float(r["CMP"]) / (1 + float(r[c]) / 100)) for c in ("% 200 EMA", "% 50 EMA")}
             month = pd.to_numeric(r.get("Rank (-1M)"), errors="coerce")
             out[s] = [young, close, line["% 200 EMA"], line["% 50 EMA"], _num(high), iso(here.idxmax()), group, int(r["Rank"]), int(before.get(s, 0)),
                       0 if pd.isna(month) else int(month), of_1000.get(s, 0) if group == 1 else 0, facts["plan"].get(s, 0), facts["limit"](s), facts["delivery"].get(s, 0),
-                      facts["coming"].get(s, 0), 0, facts["last_year"].get(s, 0), packed.closes(filled[:, i]), band[s], *old]
+                      facts["coming"].get(s, 0), 0, facts["last_year"].get(s, 0), packed.closes(filled[:, i]), band[s], old, among.get(s, 0)]
     return out
 
 

@@ -14,7 +14,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.lib import everybody, listed, names, pieces, price_to_profit, profits, shares, systems, usual_counts, version
+from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.shares import num, shown
@@ -63,9 +63,10 @@ def figures(site: Any) -> dict:
 # ── one list ──────────────────────────────────────────────────────────────────
 
 def book_of(y: systems.System) -> pd.DataFrame | None:
-    """The shares the list holds; None when they cannot be read, and the page says so."""
+    """The shares the list holds, none when it has sold them all (`emptied`); None when they cannot be read, and the page says so."""
     try:
-        return y.book if len(y.book) else None
+        book = y.book
+        return book if len(book) else book.reindex(columns=book.columns.union(["Symbol", "Entry Date"])) if y.emptied else None
     except Exception:  # noqa: BLE001 - the Screener's own figures stand without it
         logger.exception("New look: the %s list's shares could not be read.", y.system)
         return None
@@ -95,6 +96,27 @@ def in_order(y: systems.System) -> list[list]:
     whole = lambda v: None if pd.isna(v) else int(v)  # noqa: E731
     return [[t["Symbol"], int(t["Rank"]), whole(t.get("Rank (-1M)")), whole(t.get("Rank (-3M)")), whole(among.get(t["Symbol"])), int(t["Symbol"] in held),
              num(t["Score"], 4), iso(since.get(t["Symbol"]))] for t in r.to_dict("records")]
+
+
+def passed_before(y: systems.System) -> dict[str, list[int | None]]:
+    """{share: its place among those that passed the filters one, two, three and six months ago}, None where it did not pass: for the file. The days and
+    the places are those of the file before (ranking_view.qualified_trail, by dashboard_insights.rank_trails)."""
+    from src.engine.dashboard_insights import long_trail_dates, on_or_before
+    from src.engine.rank_history import snapshots
+    px = past_prices.one_block(y.prices[[s for s in y.ranking["Symbol"] if s in y.prices.columns]].sort_index())
+    days = [on_or_before(px.index, d) for k, d in long_trail_dates(px.index[-1]).items() if k != "now"][::-1]
+    there = [d for d in days if d is not None]
+    if not there:
+        return {}
+    at = snapshots(px, there).pivot(index="symbol", columns="date", values="rank").reindex(columns=pd.DatetimeIndex(days))
+    return {s: [None if pd.isna(v) else int(v) for v in r] for s, r in zip(at.index, at.to_numpy())}
+
+
+def old_prices(last: str | None, missing: Any) -> list[str]:
+    """The marks of a share whose prices are not all there. `last`: the day of its last close, when that is older than the day of all others; `missing`:
+    how many of its closes of twelve months are not there, in %: a mark from the step of src/engine/momentum.py on."""
+    from src.engine.momentum import GAP_FLAG_PCT
+    return ([f"last close {last}"] if last else []) + (["many closes are missing"] if pd.notna(missing) and float(missing) > GAP_FLAG_PCT else [])
 
 
 def lines(t: dict, rules) -> tuple[float | None, str | None]:
@@ -223,8 +245,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
             b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other")} | {"loss_without_other": False, "rough": False}
-        b["marks"] = shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day), split_off=min(gone) if gone else None,
-                                  delivery=s in delivery, full=full)
+        b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
+                                                                         split_off=min(gone) if gone else None, delivery=s in delivery, full=full)
         for k, steps in EDGES.items():
             v, e = b[k], exact[k]
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
@@ -407,10 +429,14 @@ def make(site: Any, first: bool = False) -> dict:
         if n:
             b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": num(rupees[s].get(day), 2) if s in rupees else None}
     order = {SHORT[k]: [q for q in in_order(y) if q[0] in row] for k, y in have.items()}
-    for k, y in have.items():                   # the places two and six months ago, in each list its own: for the file
+    for k, y in have.items():                   # the places two and six months ago, and those among the shares that passed: in each list its own, for the file
         for s, *ago in zip(y.ranking["Symbol"], *(y.ranking.get(f"Rank (-{m}M)", pd.Series(float("nan"), index=y.ranking.index)) for m in (2, 6))):
             if s in row:
                 row[s].setdefault("ago", {})[SHORT[k]] = [None if pd.isna(v) else int(v) for v in ago]
+        before = passed_before(y)
+        for s in y.ranking["Symbol"]:
+            if s in row:
+                row[s]["ago"][SHORT[k]] += before.get(s, [None] * 4)
     main = [q[0] for q in order["tm"]]
     terms = {SHORT[k]: by_month(y) for k, y in have.items()}
     eight = pd.Series([row[s]["q8"] for s in main], dtype=float).dropna()

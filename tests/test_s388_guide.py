@@ -136,7 +136,7 @@ def test_what_the_guide_does_not_have_has_a_file_and_a_writer():
 # ── the page ──────────────────────────────────────────────────────────────────
 
 ANCHORS = """advice place rise goon in leave when record deep tax made sum more words rules formula averages new places2 cash three others price low costs sell
-    sizes profit loss before2021 who charts stuck pass onlist live workedout delivery splitoff deepest ayear"""
+    sizes profit loss counting points before2021 who charts stuck pass onlist live workedout delivery splitoff deepest ayear"""
 
 
 def test_every_part_another_page_links_to_is_there():

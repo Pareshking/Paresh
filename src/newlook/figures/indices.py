@@ -270,6 +270,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             who = members_on(histories[k], d, canonical=True) if histories[k] else None
             if not who and histories[k] and d == ends[-1]:      # a list younger than the quarter: its members of today, for this quarter only
                 who = members_on(histories[k], day, canonical=True)
+            who = who and who - mf.NOT_ADDED
             for part, cut in (("all", who), ("ex", None if who is None else {s for s in who if kind.get(s) != "Financial Services"})):
                 g = earned.grown(core, sales, cut, d) if cut else None
                 rows[part].append(None if g is None or g["n"] < .8 * len(cut) else [g["sum"], g["middle"], g["sold"], g["sold_middle"], g["n"], len(cut), g["more"]])

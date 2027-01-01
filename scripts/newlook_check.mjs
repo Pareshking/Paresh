@@ -3,13 +3,14 @@
 //   node scripts/newlook_check.mjs http://127.0.0.1:8501 market [--shapes static/newlook/pages/market]
 // Says what is wrong and ends with 1 when anything is. With --shapes it also writes shapes.json, the page's grey places
 // for a first visit, measured on the page itself; run that whenever the page's layout changed.
+// With --folds only this is tried, on the phone and on a computer: does every fold of the page hold something once it is open?
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // NEWLOOK_BROWSER: chromium (default), webkit (Safari's engine) or firefox; .github/workflows/newlook_browsers.yml runs all three.
 const engine = process.env.NEWLOOK_BROWSER || 'chromium', kit = createRequire(import.meta.url)('playwright')[engine];
 const [base, page, flag, folder] = process.argv.slice(2);
-if (!base || !page || (flag && flag !== '--shapes')) { console.error('usage: newlook_check.mjs <site> <page?query> [--shapes <folder>]'); process.exit(2); }
+if (!base || !page || (flag && !['--shapes', '--folds'].includes(flag))) { console.error('usage: newlook_check.mjs <site> <page?query> [--shapes <folder> | --folds]'); process.exit(2); }
 const url = base.replace(/\/$/, '') + '/' + (page === 'dashboard' ? '' : page), name = page.split('?')[0];
 const b = await kit.launch(), bad = [], fault = t => { bad.push(t); console.log('FAULT ' + t); };
 async function open(width, scheme = 'light', first = null) {
@@ -24,6 +25,26 @@ async function open(width, scheme = 'light', first = null) {
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
   const said = await p.evaluate(() => document.querySelector('#ld-line.bad')?.innerText || ''); if (said) fault(`${width} ${scheme}: the page says "${said.replace(/\s+/g, ' ')}"`);
   return p;
+}
+// Every fold opened, and those inside them: one that holds nothing but its own headline (S396: "What if the months counted otherwise?" of the
+// Screener opened empty, because what it shows was never asked for). What a fold asks for when it is opened has four seconds to come. A heading that
+// only repeats the fold's line on a wide screen is no content.
+async function folds(p) {
+  await p.waitForFunction(() => document.querySelector('#ld-line').hidden, undefined, { timeout: 120000 }).catch(() => fault('two minutes on, the rest of the page has not come'));
+  return p.evaluate(async () => {
+    const holds = d => [...d.children].some(c => {
+      if (c.tagName === 'SUMMARY') return false;
+      const q = c.cloneNode(true); q.querySelectorAll('.deskhead').forEach(e => e.remove());
+      return !!q.textContent.trim() || [...c.querySelectorAll('svg,img,canvas,input,select')].some(e => e.getBoundingClientRect().height > 1); });
+    const line = d => d.querySelector('summary')?.innerText.replace(/\s+/g, ' ').trim().slice(0, 70) || d.id, tried = new Set(), empty = [];
+    for (let turn = 0; turn < 6; turn++) {
+      const now = [...document.querySelectorAll('#nl details')].filter(d => !tried.has(d)); if (!now.length) break;
+      now.forEach(d => { tried.add(d); d.open = true; });
+      for (let i = 0; i < 40 && now.some(d => d.isConnected && !holds(d)); i++) await new Promise(r => setTimeout(r, 100));
+      empty.push(...now.filter(d => d.isConnected && d.getClientRects().length && !holds(d)).map(d => `the fold "${line(d)}"${d.id ? ` (#${d.id})` : ''} opens empty`));
+    }
+    return { tried: tried.size, said: [...new Set(empty)] };
+  });
 }
 // Every fold opened: a part that says it is not drawn or shows a word no reader should see, and a wrapper of words
 // (span[data-t], which must look like what holds it) that a page's rule for `span` has caught.
@@ -46,6 +67,12 @@ async function parts(p) {
     return [...new Set(said)];
   });
 }
+const done = async () => { await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0); };
+for (const width of [390, 1280]) {
+  const p = await open(width), r = await folds(p); r.said.forEach(t => fault(`${width}: ${t}`));
+  console.log(`${width}: ${r.tried} folds opened`); await p.context().close();
+}
+if (flag === '--folds') await done();
 for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark']) {
   const p = await open(width, scheme), r = await p.evaluate(() => {
     const t = document.querySelector('.stops')?.getBoundingClientRect();
@@ -115,4 +142,4 @@ if (folder) {
   }
   writeFileSync(join(folder, 'shapes.json'), JSON.stringify(all)); console.log('shapes.json: ' + all.map(s => `${s.w} px ${s.r.length} places`).join(', '));
 }
-await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0);
+await done();

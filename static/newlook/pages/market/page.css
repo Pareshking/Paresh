@@ -27,6 +27,9 @@
 .mini thead tr>:first-child{padding-inline-start:0}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
 .two2 th[scope=row]{inline-size:52%}
+/* the signs: what each told, and for the seven about strong shares where it stands now. The phone has no room for a fifth column: what it told stands under the name */
+.seven th[scope=row]{inline-size:42%}.seven :is(th[scope=row],td){vertical-align:top}.seven .hd th{font-weight:var(--w-text);color:var(--ink2);font-size:var(--f-small);white-space:normal;vertical-align:bottom}.seven .hd th:first-child{padding-inline-start:0}.seven .told2{display:none}
+.seven tr:not(.grp,.hd) td:not(.t){white-space:normal}
 .money td{vertical-align:top}.money small span{white-space:nowrap}.money th[scope=row]{font-weight:var(--w-name)}
 /* the first screen: what changes every evening, then three cases (sample 3) */
 .about{color:var(--ink2)}
@@ -66,6 +69,7 @@
   .foot-col{gap:0}
   .from-here{margin-block-start:.9rem}
   .mini th,.mini td{padding-inline-start:.4rem}.mini td.t,.mini th.t{padding-inline-start:.7rem}
+  .seven .told{display:none}.seven .told2{display:block;color:var(--ink)}
   .money small span{display:block}.money th[scope=row]{inline-size:26%}
   .what{flex-wrap:wrap;gap:0 .5rem}
   .evening>span{display:block}.evening>span+span{margin-block-start:.3rem}

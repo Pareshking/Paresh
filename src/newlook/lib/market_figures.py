@@ -10,6 +10,9 @@ from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
 
+# Left out of what the companies of an index earned and sold, on Market and Indices (the owner's decision of 25 November 2026, kept with its reason in
+# scripts/screener_earnings.py, LEFT_OUT): its reported sales were 38% to 48% of the whole Nifty Microcap 250's in 2025 and alone set that figure.
+NOT_ADDED = frozenset({"RAJESHEXPO"})
 SINCE = pd.Timestamp("2021-10-29")          # the first day the site has the members of the Nifty Total Market for
 WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 # The four words for a fall and where each begins, in percent.
@@ -205,6 +208,24 @@ def foreign_money(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict | None
                                                      "largest_selling": bool(last == month["equity_net"][:now - 1].min() and last < 0)}}
 
 
+def of_the_value(caps: pd.Series, members: list[str], flow: dict | None) -> dict | None:
+    """What foreign investors bought or sold beside what the members of the index are worth, ₹ crore: {"worth": of all of them together, "now", "twelve":
+    of every ₹1,000 of it how many rupees, in the running month and in the twelve whole ones}. None when one in fifty has no value."""
+    worth = caps[~caps.index.duplicated()].reindex(members)
+    if flow is None or not len(members) or worth.isna().mean() > .02:
+        return None
+    all_ = float(worth.sum()) / 1e7
+    return {"worth": to_show(all_, 0), "of": int(worth.notna().sum()), "now": number(flow["now"]["foreign"] / all_ * 1000, 4), "twelve": number(flow["twelve"]["foreign"] / all_ * 1000, 4)}
+
+
+def without_a_close(ranking: pd.DataFrame) -> dict:
+    """{"old": how many shares have no close of the day and stand at their last one, "gap": of how many more than one close in ten of the last twelve
+    months is missing}: the marks of the ranking itself (src/engine/momentum.py), as today's pages count them."""
+    from src.engine.momentum import CARRIED_MARK, GAP_FLAG_PCT
+    return {"old": int(ranking["Data Gap"].astype(str).str.contains(CARRIED_MARK, regex=False).sum()),
+            "gap": int((pd.to_numeric(ranking["FFill %"], errors="coerce") > GAP_FLAG_PCT).sum()), "of": len(ranking)}
+
+
 # ── strong shares, lately and by the market's weather ─────────────────────────
 
 YEAR_COUNTS = 11            # months: the first year of the file, 2010, has eleven
@@ -239,6 +260,31 @@ def strong_lately(health: pd.DataFrame) -> dict | None:
             "behind": [[str(p), number(v)] for p, v in behind.items()],
             "longest": None if longest is None else {"from_": str(longest[0]), "to": str(longest[1]), "months": longest[2], "deepest_pct": number(longest[3], 0)},
             "now_pct": number(behind.iloc[-1], 0)}
+
+
+def strongest_fifth(record: pd.DataFrame | None, so_far: float | None, day: pd.Timestamp) -> dict | None:
+    """The strongest fifth of the Nifty Total Market's shares less the average of all of them, in points, month by month since December 2021: the
+    site's own monthly file (src/engine/system_momentum.py: chosen at each month's end among the members of that day), and `so_far`, the month after
+    its last one. {"rows": [[month, lead]], "part": the last row is of a month that is not over, "lo", "hi": eight whole months in ten lie between
+    them, "usual": the middle one, "led": in how many of the whole months it led, "of", "windows": {months: lead}}."""
+    from src.engine.rebalance_calendar import closes_month
+    if record is None or not {"month", "top", "ew"} <= set(record):
+        return None
+    m = record.dropna(subset=["top", "ew"]).copy()
+    m.index = pd.PeriodIndex(m["month"], freq="M")
+    m = m.sort_index()
+    now = day.to_period("M")
+    if len(m) < 24 or (now - m.index[-1]).n > 2:
+        return None
+    lead = (m["top"] - m["ew"]).astype(float)
+    late = now > m.index[-1]
+    joins = so_far is not None and (now - m.index[-1]).n == 1
+    part = joins and not closes_month(day)
+    rows = [[str(p), number(v, 4)] for p, v in lead.items()] + ([[str(now), number(so_far, 4)]] if joins else [])
+    of = pd.Series([float(v) for v in lead] + ([float(so_far)] if joins and not part else []))
+    grow = lambda s: float(np.prod(1 + s.astype(float) / 100)) * 100  # noqa: E731
+    return {"rows": rows, "part": bool(part), "late": bool(late and not joins), "month": str(m.index[-1]), "lo": number(of.quantile(.1), 4), "hi": number(of.quantile(.9), 4),
+            "usual": number(of.median(), 4), "led": int((of > 0).sum()), "of": len(of), "windows": {n: number(grow(m["top"].iloc[-n:]) - grow(m["ew"].iloc[-n:]), 4) for n in (12, 3, 1)}}
 
 
 def strong_by_weather(health: pd.DataFrame, index: pd.Series) -> dict | None:
