@@ -400,10 +400,6 @@ TAKEN = {"split": "the split", "bonus": "the free shares", "consolidation": "the
 OLD_CHANGES = ("split", "bonus", "consolidation", "demerger", "rights", "scheme")
 
 
-def _comparable(tax) -> bool:
-    return tax is not None and tax == tax and 0 <= tax <= 60
-
-
 def own_business(g: Ground, s: str, label: str) -> str | None:
     q = g.quarters[g.quarters["symbol"] == s].tail(4)
     rows = q.join(profits.filing_lines(q).add_prefix("w_")).itertuples() if "f_net" in q else ()
@@ -412,7 +408,7 @@ def own_business(g: Ground, s: str, label: str) -> str | None:
 
 def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     """(the last thirteen quarters, the years, {factor, lender, grp, row}): each quarter as filed and without other income, whether it can be compared
-    (`asfiled`: its tax says nothing; `odd`: it looks as if a one-off is in it), profit a share in today's shares.
+    (`asfiled`: "tax" where its tax was under 0 or over 60 of 100 and the one profit rule counted 25, True where its business cannot be told at all; `odd`: it looks as if a one-off is in it), profit a share in today's shares.
 
     `told`: counted from the company's own filing, where a one-off stands on its own line; `alt` is the same quarter by our file alone, to stand beside
     one without a filing (profits.alike). `exact`: finer than whole crores, so that a small profit too has a per cent (S364)."""
@@ -435,17 +431,17 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         eps = None if r.eps != r.eps or unsplit else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
 
-        def without(x, comparable: bool, share, net=net, eps=eps, sales=sales) -> dict:
+        def without(x, mark, share, net=net, eps=eps, sales=sales) -> dict:
             if share and share * x < 0 < eps * net and abs(net) < 5 and not net % 1:
-                comparable = False          # of a profit of one whole crore the number of shares is a guess (Sundrop, March 2024): as filed
-            return {"x": shown(x, 2), "ex": num(share, 5), "mx": None if lender or not sales else shown(x / sales * 100, 3), "asfiled": bool(lender or not comparable)}
-        ours = _comparable(r.tax_pct) and r.other_income == r.other_income
+                mark = True                 # of a profit of one whole crore the number of shares is a guess (Sundrop, March 2024): as filed
+            return {"x": shown(x, 2), "ex": num(share, 5), "mx": None if lender or not sales else shown(x / sales * 100, 3), "asfiled": True if lender else mark}
+        ours = profits.as_filed(r.tax_pct, r.other_income, r.pbt)
         out.append({"e": iso(r.quarter_end), "a": None, "sales": shown(sales, 2), "net": shown(net, 2), "oi": 0 if lender else shown(r.other_income, 2) or 0, "eps": num(eps, 2),
                     "m": None if lender or not sales else shown(net / sales * 100, 3), "op": None if lender else shown(r.operating_profit, 2), "pbt": shown(r.pbt, 2),
                     **without(net if lender else r.ours, ours, eps if lender else a_share[i][0]), **({"exact": 1} if r.exact else {})})
         sure = {"odd": True, "like": True} if odd else {}
         if r.told and not lender:           # what stands before tax without other income: one-offs out, companies held in part and regulators' entries in
-            out[-1] |= {"told": 1, "alt": {k: out[-1][k] for k in ("x", "ex", "mx", "asfiled")} | sure, **without(r.core, profits.SOUND[0] <= r.w_rate <= profits.SOUND[1], a_share[i][1]),
+            out[-1] |= {"told": 1, "alt": {k: out[-1][k] for k in ("x", "ex", "mx", "asfiled")} | sure, **without(r.core, False if profits.SOUND[0] <= r.w_rate <= profits.SOUND[1] else "tax", a_share[i][1]),
                         "oi": shown(r.pbt - (r.w_before - r.w_other + (r.f_assoc if r.f_assoc == r.f_assoc else 0)), 2)}
         else:
             out[-1] |= sure
@@ -930,7 +926,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later, filed=filed if filed and later[0] == filed["e"] else None, missed=missed, group_too=bool(q) and not about["group"] and group_filed(g, {s, w["code"]}, day_end),
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
-        missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None),
+        missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None), unlisted=s not in g.all.printed.columns,
         notes=notes_of(g, s, w, p, whole, pd.Timestamp(first) if whole else None, stock_words.came_over(whole, pr)) if len(p) else [], young=young, traded_since=first if first is not None and pd.notna(first) and len(p) and first < p.index[0] else None,
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else
                {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])

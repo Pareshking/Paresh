@@ -1083,5 +1083,5 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} trading days" if since else "A close on every trading day of twelve months" if not miss else "Twelve months") + (f"; {miss} trading day{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
-        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; no split or new shares to adjust for") + \
+        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; our list of splits and new shares leaves it out" if getattr(f, "unlisted", False) else "; no split or new shares to adjust for") + \
         (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

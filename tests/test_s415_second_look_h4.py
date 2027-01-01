@@ -118,3 +118,36 @@ def test_a_share_that_came_from_another_exchange_was_not_listed_that_day():
     g = NS(all=NS(changed=pd.DataFrame(columns=["code", "date", "kind", "factor", "status"])))
     told = [stock.notes_of(g, "EFCIL", {"was": None, "code": "EFCIL"}, p, True, None, c)[0][2] for c in (True, False)]
     assert told == ["It came to the NSE, first close \u20b9100 in today\u2019s shares.", "Listed, first close \u20b9100 in today\u2019s shares."]
+
+
+# ── a share the exchange's list of ours leaves out (row 6) ────────────────────
+
+def test_no_split_is_denied_of_a_share_our_list_leaves_out():
+    """BN Agrochem split its shares in ten in November 2026, and its page said "no split or new shares to adjust for": our list does not hold it. So for 1,110 shares."""
+    assert said(taken="", unlisted=True)[0]["checks"].endswith("; our list of splits and new shares leaves it out")
+    assert said(taken="", unlisted=False)[0]["checks"].endswith("; no split or new shares to adjust for") and "the split of March" in said(taken="the split of March 2026", unlisted=True)[0]["checks"]
+
+
+# ── a quarter with an odd tax (row 7) ─────────────────────────────────────────
+
+@pytest.mark.parametrize(("tax", "other", "before", "is_"), [(25, 1, 9, False), (0, 1, 9, False), (60, 1, 9, False), (-5, 1, 9, "tax"), (71, 0, 9, "tax"), (71, 1, None, True), (None, 1, 9, True), (25, None, 9, True), (float("nan"), 1, 9, True)])
+def test_what_stands_as_filed_says_why(tax, other, before, is_):
+    from src.newlook.lib import profits
+    assert profits.as_filed(tax, other, before) is is_ or profits.as_filed(tax, other, before) == is_
+
+
+TAXED = [quarter(e, 1.0, .9) for e in ENDS[:-3]] + [quarter(ENDS[-3], 1.36, .37, asfiled="tax"), quarter(ENDS[-2], 1.0, .9), quarter(ENDS[-1], -3.97, .45, asfiled="tax")]
+
+
+def test_a_quarter_with_an_odd_tax_is_drawn_as_the_year_counts_it():
+    """Madhya Bharat Agro Products, January to March 2026: 0.37 rupees in the year and in the times, and a full dark bar of 1.36 by quarter under "full is the business"."""
+    got = page(share(TAXED), "what='share';by='q';pairs();return seen('c-quarters',1200)")
+    at = len(TAXED) - 3
+    assert [r[1:3] for r in got["tip"][at]["r"]] == [["\u20b90.37", "from the business, with 25% for tax; not compared"], ["\u20b90.99", "other income, one-off costs and the odd tax"], ["\u20b91.36", "as filed"]]
+    assert "January to March 2026 and July to September 2026 had a tax under 0 or over 60 of 100: the full part counts 25 of 100 there, and nothing is compared with them." in got["how"] and "the costs or the tax were larger" in got["how"]
+    row = dict(zip(got["table"]["head"], got["table"]["rows"][2]))
+    assert (row["Profit from the business"], row["Other income less one-off costs"], row["Profit as filed"], row["On a year before"]) == ("4", "10", "14", "not compared")
+    one = page(share(TAXED[:-1]), "what='share';by='q';pairs();return PIC['c-quarters'].how")
+    assert "January to March 2026 had a tax under 0 or over 60 of 100: the full part counts 25 of 100 there, and nothing is compared with it." in one
+    told = page(share([quarter(e, 1.0, .9) for e in ENDS[:-1]] + [quarter(ENDS[-1], 1.0, .9, asfiled=True)]), "what='share';by='q';pairs();return PIC['c-quarters'].how")
+    assert told.endswith("July to September 2026 stands as filed: what the business alone made cannot be told, so nothing is compared with it.")
