@@ -150,16 +150,17 @@ def test_market_without_the_list_of_the_sectors_indices(world, monkeypatch):
 
 # ── what the pages say then ───────────────────────────────────────────────────
 
-ANY = "const ANY=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='length'?0:ANY,apply:()=>ANY,set:()=>true}),document=ANY,matchMedia=()=>({matches:false});"
-OWN = """const $=()=>ANY,$$=()=>[],el=()=>ANY,ico=()=>'',phone=matchMedia(),SEEN=[],QUEUE=ANY,HALO=()=>'',put=(k,t)=>{T_[k]=t},console={warn(){},error(w,e){throw e}};"""
+ANY = "const ANY=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='length'?0:ANY,apply:()=>ANY,set:()=>true}),document=ANY,location={search:'',hash:''},addEventListener=()=>{},history=ANY,matchMedia=()=>({matches:false});"
+OWN = """const $=()=>ANY,$$=()=>[],el=()=>ANY,ico=()=>'',phone=matchMedia(),SEEN=[],QUEUE=ANY,seek=ANY,frame=ANY,HALO=()=>'',put=(k,t)=>{T_[k]=t},console={warn(){},error(w,e){throw e}};"""
 
 
-def written(page: str, figures: dict, last: str, run: str) -> dict[str, str]:
-    """{place: what the page's own script writes there, without its marks}. `last`: where the part of the script with the words ends; `run`: what starts them."""
+def written(page: str, figures: dict, last: str, run: str, first: str = "const D=FIGURES.data") -> dict[str, str]:
+    """{place: what the page's own script writes there, without its marks}. `first`, `last`: where the part of the script with the words begins and ends;
+    `run`: what starts them."""
     from tests.test_s388_second_reader import NODE, WORDS, cut
     if NODE is None:
         pytest.skip("node is not installed")
-    script = f"const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, 'const D=FIGURES.data', last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
+    script = f"const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, first, last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
     done = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     told = {k: re.sub(r"<[^>]*>", "", str(v)).replace("\u00a0", " ") for k, v in json.loads(done.stdout).items()}
@@ -322,3 +323,41 @@ def test_sectors_without_the_closes_since_1999(files):
     files.nifty500 = files.nifty500[:0]
     d = sectors(files)
     assert d["g"]["sector"]["Healthcare"]["sp"]["6"] and d["record"] is None and d["pf"] == {}
+
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+
+def data_page(**other) -> dict[str, str]:
+    """What the Data page's folds and its table of ages say, of made-up figures with `other` in their place."""
+    names = {"n": [["AAA", "Alpha"], ["BBB", "Beta"]], "l": [], **dict.fromkeys(("two", "gone", "full", "nick", "on"), []), **dict.fromkeys(("oc", "nc", "now"), {})}
+    d = {"to": "2026-12-31", "sizes": [2, 0, 0], "in": 2, "missing": [], "hol": [], "part": 0, "of": [2, 0, 0], "last10": ["2026-12-30", "2026-12-31"], "co": [["AAA", 1, 0, 10.0], ["BBB", 2, 0, 20.0]],
+         "same": {"held": 2, "not": [], "to": "2026-12-31"}, "ch": [], "share_days": 1000, "rows": [], "checked": "2026-12-31", "events": [["2026-09-11", "AAA", -50.1, 1, 0]], "rule_now": 0, "since97": 0,
+         "examples": [["AAA", ""]], "faults": {"div": [], "high": [], "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]], "two": [], "apart": None}, "held": [], "shown": {}, "older": ["AAA", "2013-04-09", None],
+         "files": [["NSE index closes", "daily", "Each evening", 0, "2026-12-31", "Market"]], "lists": {"n": 2, "at": "2027-01-01T03:01", "failed": None, "out": []},
+         "pay": {"n": 1, "over3": 0, "to": "2026-12-31", "one": ["AAA", 14.5, -22.9, -26.5]}, "ages": {"looked": "2026-12-31", "quarter": "2026-09-30", "results": 2, "base": "2026-09-30"},
+         "history": {"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 263, "members": 500, "lines": {"d": [], "m": [], "t": [], "rates": [10, 15, 12]}},
+         "elsewhere": [0, []], "halves": [], "again": None, "codes": 0, "stuck": [], "began": {"later": 1, "year": 0, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"}, **other}
+    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", "const D=FIGURES.D")
+
+
+def test_data_with_all_its_files():
+    told = data_page()
+    assert told["steps"].startswith("None is needed now. 1 looked like a split") and "1 of the 2 paid in 12 months" in told["div"] and "begins on 14 October 2021." in told["begin"]
+    assert told["failedw"].startswith("Today’s members are in it") and "Only 263 of today’s 500 traded then." in told["failedn"]
+
+
+def test_data_says_what_it_cannot_know():
+    told = data_page(events=None, pay={"n": 0, "over3": 0, "to": None, "one": None}, ages={"looked": None, "quarter": None, "results": 0, "base": "2026-09-30"},
+                     began={"later": 1, "year": 0, "n500": None, "market": None, "m750": None, "m1000": None, "m500": None},
+                     history={"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 0, "members": 0, "lines": None})
+    assert told["steps"] == "The steps it took out are not here yet." and told["div"].endswith("What each share paid is not here yet.") and "0 of" not in told["div"]
+    assert told["begink"] == "Single shares from 1 January 2008."
+    assert told["begin"].startswith("When the Nifty Total Market, the market on every page, begins is not here yet. Who was in the index in earlier years is not here yet.")
+    assert told["failedw"] == "" and "0 of" not in told["failedn"]
+
+
+def test_data_stands_without_the_list_of_steps(tmp_path, caplog):
+    from src.newlook.figures import data
+    assert data.steps_marked(str(tmp_path / "corporate_actions_log.json")) is None and "not read" in caplog.text
+    (tmp_path / "log.json").write_text('{"events": {"a": {"symbol": "AAA"}}}')
+    assert data.steps_marked(str(tmp_path / "log.json")) == [{"symbol": "AAA"}]
