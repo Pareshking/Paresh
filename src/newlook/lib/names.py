@@ -90,6 +90,6 @@ def shorts(names: dict[str, str]) -> dict[str, str]:
 
 
 def sector(nse) -> str:
-    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name."""
+    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name. NSE's files write "Oil, Gas" and "Oil Gas": one sector."""
     text = "" if nse is None or nse != nse else str(nse).strip()
-    return SECTORS.get(text, text or "Not given")
+    return SECTORS.get(" ".join(text.replace(",", " ").split()), text or "Not given")
