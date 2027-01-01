@@ -269,3 +269,18 @@ def test_the_file_has_the_places_among_those_that_passed_before(monkeypatch):
     for s in px.columns:
         assert got.get(s, [None] * 4) == [before[f"{m}m"].get(s) for m in (1, 2, 3, 6)], s
     assert "Place of those that passed ${t} ago" in script("screener") and "r.ago[L.k]?.[2+i]" in script("screener")
+
+
+def test_the_indices_are_added_up_as_the_owner_decided_and_the_guide_says_how():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("screener_earnings", ROOT / "scripts" / "screener_earnings.py")
+    made = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(made)
+    assert set(made.LEFT_OUT) == mf.NOT_ADDED
+    for page in ("market", "indices"):
+        assert "- mf.NOT_ADDED" in (ROOT / "src" / "newlook" / "figures" / f"{page}.py").read_text(encoding="utf-8"), page
+    guide, indices = script("guide"), (PAGES / "indices" / "page.html").read_text(encoding="utf-8")
+    answer = guide[guide.index("['counting','How are the indices counted?'"):guide.index("['before2021',")]
+    for words in ("dividends are not in it", "On 31 March 2021", "Tata Motors", "Rajesh Exports", "Without finance", "#points"):
+        assert words in answer, words
+    assert 'href="guide#counting"' in indices and "Rajesh Exports" in indices and "counting:'" in guide

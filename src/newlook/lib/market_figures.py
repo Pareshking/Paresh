@@ -10,6 +10,9 @@ from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
 
+# Left out of what the companies of an index earned and sold, on Market and Indices (the owner's decision of 25 November 2026, kept with its reason in
+# scripts/screener_earnings.py, LEFT_OUT): its reported sales were 38% to 48% of the whole Nifty Microcap 250's in 2025 and alone set that figure.
+NOT_ADDED = frozenset({"RAJESHEXPO"})
 SINCE = pd.Timestamp("2021-10-29")          # the first day the site has the members of the Nifty Total Market for
 WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 # The four words for a fall and where each begins, in percent.

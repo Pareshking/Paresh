@@ -121,7 +121,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         was = profits.year_before(d)
         if was not in core.index or d not in core.index:
             continue
-        who = [s for s in earned.counted(members_on(history, d, canonical=True) or (), d) if s in core.columns]
+        who = [s for s in earned.counted((members_on(history, d, canonical=True) or set()) - mf.NOT_ADDED, d) if s in core.columns]
         a, b = core.loc[d, who], core.loc[was, who]
         both = a.notna() & b.notna()
         if both.sum() < 100:
