@@ -404,7 +404,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
     gap = sp.gap_by_day(px, masks[BROAD], broad) if reach is not None and len(broad) else pd.DataFrame()
-    out["gap"] = {"to": iso(gap.index[-1]), "usual": number(gap["gap"].median()), "rows": [[iso(d), to_show(g["middle"], 1), to_show(g["index"], 1), number(g["gap"])] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
+    out["gap"] = {"to": iso(gap.index[-1]), "usual": to_show(gap["gap"].median(), 2), "rows": [[iso(d), to_show(g["middle"], 1), to_show(g["index"], 1), to_show(g["gap"], 2)] for d, g in gap.loc[ip.thinned(gap["gap"]).index].iterrows()],
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
     # sizes
