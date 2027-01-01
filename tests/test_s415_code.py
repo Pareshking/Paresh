@@ -1,6 +1,17 @@
 """S415, part 2: the code of the new pages read by someone who did not write it (2 January 2027)."""
 from __future__ import annotations
 
+import inspect
+import shutil
+from datetime import datetime
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+
+from src.newlook import frame
+from src.newlook.figures import guide
+from src.newlook.lib import book_figures, index_past, kept, paid, pieces, record, studies, version
 from tests.test_s388_second_reader import PAGES, cut, said
 
 
@@ -68,3 +79,137 @@ def test_what_a_browser_kept_in_another_form_does_not_stop_a_page():
     for name in ("theme.js", "pages/stock/page.js"):
         assert "JSON.parse(store.get('mine')" not in (PAGES.parent / name).read_text(encoding="utf-8") and "JSON.parse(store.get('watch')" not in (PAGES.parent / name).read_text(encoding="utf-8")
     assert "typeof w.q!=='string'||!w.on" in (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
+
+
+# ── a record that begins at a month's last close, as each new one does from January 2027 ──────
+
+DAYS = pd.DatetimeIndex(["2026-11-02", "2026-11-30", "2026-12-01", "2026-12-31", "2027-01-01"])
+
+
+def _list(months: dict, closes: pd.DataFrame, held: list, equity: pd.Series) -> SimpleNamespace:
+    book = pd.DataFrame(held, columns=["Period Start", "Symbol", "Action", "Weight %"])
+    names = sorted(set(book["Symbol"]))
+    return SimpleNamespace(system="x", as_of=closes.index[-1], ledger={"months": months}, deep=closes, record={"tradebook": book},
+                           series=SimpleNamespace(equity=equity, marks=closes, table=pd.DataFrame({"Symbol": names, "Weight %": [100 / len(names)] * len(names), "Entry Date": ["2026-12-01"] * len(names)})))
+
+
+def test_the_list_held_when_a_record_begins_is_counted_until_the_next_purchase():
+    """With worked-out months before it, `sizes` had no list at all and stopped the whole Dashboard for about a month."""
+    px = pd.DataFrame({"A": [10, 11, 12, 13, 14.], "B": [20, 21, 22, 23, 24.]}, index=DAYS)
+    y = _list({"2026-12": {"origin": "backfill", "strategy": .01}, "2027-01": {"origin": "recorded"}}, px,
+              [["2026-12-01", "A", "BUY", 50.], ["2026-12-01", "B", "BUY", 50.], ["2026-12-31", "A", "HOLD", 50.], ["2026-12-31", "B", "HOLD", 50.]], pd.Series([1, 1, 1, 1.1, 1.2], index=DAYS))
+    flat = pd.DataFrame({k: [1.] * 5 for _, k in book_figures.SIZES}, index=DAYS)
+    got = book_figures.sizes(y, flat, {"indices": {}}, None, {})
+    assert got["since"] == "2026-12-31"
+    smaller = next(r for r in got["rows"] if r["n"] == book_figures.SMALLER)
+    assert smaller["p"] is None or abs(smaller["p"] - 50 * (14 / 13 + 24 / 23 - 2)) < .01
+
+
+def test_a_record_has_no_row_for_the_month_it_was_only_bought_in():
+    px = pd.DataFrame({"A": [11, 12, 13.]}, index=DAYS[[1, 3, 4]])
+    index = pd.Series([100, 101, 102.], index=px.index)
+    y = _list({}, px[1:], [["2026-12-31", "A", "BUY", 100.]], pd.Series([1, 1.01], index=px.index[1:]))
+    assert [r["m"] for r in record.months(y, index, index, index)] == ["2027-01"]
+    y.as_of = px.index[1]                       # on the evening it is bought that row is all there is
+    assert [r["m"] for r in record.months(y, index, index, index)] == ["2026-12"]
+
+
+# ── what is kept, and under which name ────────────────────────────────────────
+
+def test_a_long_count_that_found_nothing_is_asked_again(tmp_path, monkeypatch):
+    """The long file was named and its bytes did not come: the Guide, the Screener and the stock page stood without their studies for a week."""
+    monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path))
+    answers, asked = [{}, {"back": 1}, {"back": 2}], []
+
+    def count() -> dict:
+        asked.append(1)
+        return answers[len(asked) - 1]
+    assert [version.counted("newlook_try", "k", count, "try") for _ in range(4)] == [{}, {"back": 1}, {"back": 1}, {"back": 1}] and len(asked) == 2
+
+
+def test_figures_of_last_evening_are_not_kept_under_tonights_name(tmp_path, monkeypatch):
+    """New data came in the seconds between app.py's prices and the page's figures: every later reader had last evening's as the newest."""
+    monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path))
+    monkeypatch.setattr(kept.night, "take", lambda *a, **k: None)
+    monkeypatch.setattr(kept.night, "last", lambda *a, **k: None)
+    data = {"name": "A", "close": 1}
+    k = kept.Kept("try_s415", lambda: data["name"])
+    k.ready()                                           # a run begins, and app.py reads the prices of A
+    close, data["name"], data["close"] = data["close"], "B", 2
+    assert k.figures(lambda: {"close": close}) == {"close": 1} and k.ready() is None
+    assert k.figures(lambda: {"close": data["close"]}) == {"close": 2} and k.ready() == ({"close": 2}, True)
+
+    def turned() -> dict:                               # and when it comes while they are made
+        data["name"] = "D"
+        return {"close": 3}
+    data["name"] = "C"
+    k.ready()
+    assert k.figures(turned) == {"close": 3} and k.ready() == ({"close": 2}, False)
+
+
+def test_the_names_turn_in_the_morning_of_the_first_not_at_midnight(monkeypatch):
+    from src.core import market_time
+    at = lambda *t: monkeypatch.setattr(market_time, "ist_now", lambda: datetime(*t))  # noqa: E731
+    said_ = []
+    for t in ((2027, 1, 31, 23, 59), (2027, 2, 1, 0, 1), (2027, 2, 1, 7, 59), (2027, 2, 1, 8, 1), (2027, 2, 28, 20, 0)):
+        at(*t)
+        said_.append(version.month())
+    assert said_ == ["2027-01", "2027-01", "2027-01", "2027-02", "2027-02"]
+
+
+def test_without_the_sector_indices_one_sentence_is_left_out():
+    assert studies.led_again(pd.DataFrame({"nifty_500": [1., 2.]}, index=DAYS[:2])) is None
+
+
+def test_rows_that_cannot_be_written_travel_with_the_figures_and_leave_nothing_behind(tmp_path, monkeypatch):
+    """A full disk: four pages showed no row, each visit counted the page again, and each try left a folder that nobody swept."""
+    monkeypatch.setenv("APP_DISK_MEMO_DIR", str(tmp_path / "memo"))
+    monkeypatch.setattr(kept.night, "take", lambda *a, **k: None)
+    monkeypatch.setattr(kept.night, "last", lambda *a, **k: None)
+    monkeypatch.setattr(kept.night, "files", lambda *a, **k: None)
+    monkeypatch.setattr(pieces, "_made", lambda: tmp_path / "made")
+    k, made = kept.Kept("try_rows", lambda: "A"), []
+    make = lambda: made.append(1) or {"as_of": "2027-01-01", "_each": pieces.each("try", {"TCS": [1]})}  # noqa: E731
+    assert pieces.figures(k, make)["_each"]["at"] and len(made) == 1
+    shutil.rmtree(tmp_path / "made")
+    monkeypatch.setattr(Path, "rename", lambda *a: (_ for _ in ()).throw(OSError("no space left")))
+    for _ in range(3):
+        assert pieces.figures(k, make)["_each"]["rows"] == {"TCS": [1]}
+    assert len(made) == 2 and list((tmp_path / "made").iterdir()) == []
+
+
+def test_an_empty_list_of_actions_does_not_reach_to_today(tmp_path, monkeypatch):
+    (tmp_path / "recent.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(version, "held", lambda name: tmp_path / "recent.json")
+    from src.loaders import nse_prices
+    monkeypatch.setattr(nse_prices, "load", lambda: {"actions": pd.DataFrame({"kind": ["dividend"], "symbol": ["ITC"], "ex_date": ["2026-11-30"], "purpose": ["Dividend - Rs 2 Per Share"]})})
+    assert paid.payments(pd.Timestamp("2027-01-01"), lambda s: s)[1] == pd.Timestamp("2026-11-30")
+
+
+def test_a_starting_month_is_told_as_usual_when_it_is_five_years_old():
+    """Twelve starts of four years came in on the first session of a year."""
+    days = pd.bdate_range("2012-01-02", "2027-01-01")
+    close = pd.Series(range(100, 100 + len(days)), index=days, dtype=float)
+    assert index_past.by_start(close)["usual"]["to"] == "2021-12-31"
+
+
+def test_a_first_part_is_not_kept_as_the_last_good_figures():
+    assert 'if busy != "part" and not page.asks' in inspect.getsource(frame.mount)
+
+
+# ── from the lists of the keyboard and of the charts (docs/archive/S422_SKILLS) ────────────────
+
+def test_who_stands_on_a_row_stays_on_it_when_the_rows_are_drawn_anew():
+    """After a search the figures of the opened share came later, all rows were drawn again, and the next Tab went to the first row, 16,000 px above."""
+    page = (PAGES / "screener" / "page.js").read_text(encoding="utf-8")
+    table = page[page.index("function table(){"):page.index("after(n,show);")]
+    assert table.index("document.activeElement") < table.index("$('#bd').innerHTML") < table.index("roving(on);refocus(")
+
+
+def test_the_guides_year_begins_where_the_high_is_counted_and_shows_its_day():
+    """The close began at 400.60 on 30 December, far above the line "one-year high 363.85", and the day of the high, every third being drawn, was left out."""
+    from src.engine.calendar_momentum import year_window_start
+    source = inspect.getsource(guide)
+    assert "year = days[max(0, year_window_start(days, len(days) - 1)):]" in source and ".union([p[year].idxmax()])" in source
+    days = pd.bdate_range("2025-11-03", "2027-01-01")
+    assert days[year_window_start(days, len(days) - 1)] == pd.Timestamp("2026-01-01")

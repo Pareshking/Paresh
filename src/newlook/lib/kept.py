@@ -74,6 +74,7 @@ HERE, COMING = "here", "coming"         # what Kept.newer says
 class Kept:
     def __init__(self, page: str, name: Callable[[], str]):
         self.page, self.name, self.version, self.form = page, f"newlook_{page}", name, form()
+        self.run = threading.local()                # .began: the name the figures had when this run began, before app.py read its prices
         self.made: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_made", {})
         self.parts: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_parts", {})
         self.lock = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault(page, threading.Lock())
@@ -81,6 +82,11 @@ class Kept:
     def _key(self) -> str:
         """What the figures are made from and the code that makes them: figures kept under a key are never of another form."""
         return disk_memo.digest(self.version(), self.form)
+
+    def _began(self) -> str:
+        """The name at the beginning of a run; app.py reads its prices after it."""
+        self.run.began = key = self._key()
+        return key
 
     def _last(self) -> tuple[str, dict] | None:
         """(key, {form, data}) of the newest figures of this page."""
@@ -91,15 +97,15 @@ class Kept:
 
     def ready(self) -> tuple[dict, bool] | None:
         """(the newest figures, whether they are of what the site holds now); None when there are none yet."""
-        key, held = self._key(), self._last()
+        key, held = self._began(), self._last()
         if held is None or held[0] != key:          # with something to show R2 is asked after it stands (`newer`)
-            held = self._by_night(key, ask=held is None) or self._of_last_night(held) or held
+            held = self._by_night(key, ask=held is None, hold=held is None) or self._of_last_night(held) or held
         return None if held is None else (held[1]["data"], held[0] == key)
 
     def newer(self) -> str:
         """Asked when the last figures stand on the screen: HERE when the night's for what the site holds now have come (`ready` has them then),
         COMING when they can still be on their way, so that nothing is to be made here (lib/night.py), "" when the site is to make them."""
-        key, held = self._key(), self._last()
+        key, held = self._began(), self._last()
         if held is not None and held[0] == key:
             return HERE
         waits = held is not None and held[1].get("code") == code() and night.coming(self.page, key)
@@ -120,9 +126,18 @@ class Kept:
         metrics.note(self.name, "of the night")       # read from outside, on the live site: whether the nightly job serves
         return self._keep(key, lambda: data)
 
-    def _keep(self, key: str, make: Callable[[], dict]) -> tuple[str, dict]:
-        held = self.made[self.name] = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "code": code(), "data": make()}, slot=SLOT))
+    def _keep(self, key: str, make: Callable[[], dict], sure: Callable[[], bool] = lambda: True) -> tuple[str, dict]:
+        """`sure`, asked when they are made: whether they are of what `key` names. If not, this reader has them and nobody after him."""
+        held = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "code": code(), "data": make()}, keep=sure, slot=SLOT))
+        if sure():
+            self.made[self.name] = held
         return held
+
+    def instead(self, data: dict) -> dict:
+        """`data` in place of the newest figures, here in memory: the same figures in another form (lib/pieces.py)."""
+        if (held := self._last()) is not None:
+            self.made[self.name] = (held[0], {**held[1], "data": data})
+        return data
 
     def files_again(self) -> None:
         """The files the figures held here name, put in place again when they are the night's (lib/pieces.py)."""
@@ -133,6 +148,8 @@ class Kept:
         """The figures of what the site holds now. Two readers at once wait for one count, they do not make two. `first`: a part that is
         made sooner, for `show` to put before a reader who has nothing yet; the second reader gets it while he waits."""
         key, seen = self._key(), show is None
+        # new data came between app.py's prices and here: last evening's would be kept under tonight's name, and every later reader told they are the newest
+        same = getattr(self.run, "began", key) == key
 
         def part() -> None:
             nonlocal seen
@@ -148,7 +165,7 @@ class Kept:
             if held is None or held[0] != key:
                 held = self._by_night(key)
             if held is None:
-                work = Apart(lambda: self._make(key, make, first if not seen else None), self.lock.release)
+                work = Apart(lambda: self._make(key, make, first if not seen else None, lambda: same and self._key() == key), self.lock.release)
         finally:
             if work is None:
                 self.lock.release()
@@ -158,11 +175,11 @@ class Kept:
             held = work.result()
         return held[1]["data"]
 
-    def _make(self, key: str, make: Callable[[], dict], first: Callable[[], dict] | None) -> tuple[str, dict]:
+    def _make(self, key: str, make: Callable[[], dict], first: Callable[[], dict] | None, sure: Callable[[], bool]) -> tuple[str, dict]:
         with compute_gate.turn(f"New look: the figures of {self.page}"):
             if first is not None:
                 self.parts[self.name] = (key, first())
-            held = self._keep(key, make)
+            held = self._keep(key, make, sure)
         self.parts.pop(self.name, None)
         metrics.note(self.name, "made here")
         logger.info("New look: the figures of %s are made.", self.name)

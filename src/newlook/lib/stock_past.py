@@ -84,7 +84,7 @@ def studies() -> dict:
         come = share_past.come_back(x, m)
         three = next((r[2] for r in come["rows"] if r[0].startswith("20 to")), None)
         return {"back": [come["back"], come["rose_as_much"], three], "twice": doubled(x, m), "since": 2010}
-    return disk_memo.get("newlook_stock_studies", key, made, slot="stock_studies") or {}
+    return version.counted("newlook_stock_studies", key, made, slot="stock_studies")
 
 
 def doubled(x: pd.DataFrame, members: pd.DataFrame) -> dict | None:

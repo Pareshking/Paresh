@@ -43,6 +43,8 @@ def payments(day: pd.Timestamp, code_of) -> tuple[pd.DataFrame, pd.Timestamp | N
         reach.append(pd.to_datetime(store["actions"]["ex_date"]).max())
     try:
         rows = json.loads(held("reference/nse/corporate_actions_recent.json").read_text(encoding="utf-8"))
+        if not rows:
+            raise ValueError("no row in it")       # an empty list does not reach to today
         new = pd.DataFrame([(r["symbol"], r["exDate"], r["subject"]) for r in rows], columns=["code", "date", "text"])
         new["date"] = pd.to_datetime(new["date"], format="%d-%b-%Y", errors="coerce")
         reach.append(min(day, new["date"].max()))

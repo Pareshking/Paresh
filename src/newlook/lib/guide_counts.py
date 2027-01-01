@@ -91,4 +91,4 @@ def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
                 p = past_prices.one_block(p.tail(600).dropna(axis=1, how="all"))
                 out["hard"].append([month, passed(snapshots(p, [p.index[-1]], membership=h500), [p.index[-1]])[0]])
         return out
-    return disk_memo.get("newlook_guide", key, count, slot="guide")
+    return version.counted("newlook_guide", key, count, slot="guide")

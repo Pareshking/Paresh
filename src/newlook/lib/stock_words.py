@@ -119,7 +119,7 @@ def beside(a: float, b: float, name: str) -> str:
 
 
 def up_down(v: float, since: str = " in a year") -> str:
-    return "Level with a year ago" if abs(v) < .5 and since == " in a year" else ("Up " if v > 0 else "Down ") + pc(v) + since
+    return "Level with a year ago" if abs(v) <= .5 and since == " in a year" else ("Up " if v > 0 else "Down ") + pc(v) + since
 
 
 def and_(a: list[str]) -> str:
