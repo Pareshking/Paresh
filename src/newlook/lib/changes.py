@@ -48,6 +48,15 @@ def _one(rows: pd.DataFrame) -> dict[str, Any]:
     return {"kind": kind, "factor": factor, "move": float(rows["move"].iloc[0])}
 
 
+def listed() -> bool:
+    """Whether NSE's own list of changes is here, with a row in it: without it nobody knows that a share did not change."""
+    from src.loaders import nse_prices
+    try:
+        return len(pd.read_parquet(nse_prices.DIR / "actions.parquet", columns=["symbol"])) > 0
+    except (OSError, ValueError):
+        return False
+
+
 def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(changes, NSE's printed closes under today's codes) from what nse_prices.load() holds."""
     from src.loaders import nse_adjusted as na
@@ -82,7 +91,7 @@ def announced(rows: list[dict], after: pd.Timestamp, known: pd.DataFrame | None 
     out = []
     for r in rows:
         day = pd.Timestamp(r.get("session") or r["ex_date"])
-        if day <= after and (known is None or ((known["code"] == r["symbol"]) & ((known["date"] - day).abs() <= OLD_NOTICE)).any()):
+        if day <= after and (known is None or len(known) and ((known["code"] == r["symbol"]) & ((known["date"] - day).abs() <= OLD_NOTICE)).any()):
             continue
         factor = r.get("factor") or r.get("taken_out")
         out.append([r["symbol"], day, first(r["kinds"]), factor, r.get("printed"), r.get("ours"), None, None, r["status"]])
