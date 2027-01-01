@@ -294,3 +294,14 @@ def test_a_long_word_of_the_money_list_wraps_on_the_narrowest_phone():
     """TITAN at 320 px: "Traded on a usual day" and its rupees stood in one line, and the page slid sideways by 14 px."""
     css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
     assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:22.5em){.when dt{white-space:nowrap}}" in css
+
+
+@pytest.mark.parametrize("w", [1280, 768, 390, 320])
+@pytest.mark.parametrize("last", [[94.7, .3, .2, 4.8], [99.0, None, .1, .9], [2.0, 1.0, 1.5, 95.5]])
+def test_the_names_beside_the_owners_stay_in_the_picture(w, last):
+    """IDBI, KIOCL, PSB: three small parts over a large one pushed "All others" out over the upper edge; the other way round they stand on the ground."""
+    own = [[f"{m} {n}", 1075.0, *[None if v is None else v * 10.75 for v in last], 500000, *last] for n in (2025, 2026) for m in ("Mar", "Jun", "Sep", "Dec")]
+    got = page(share([quarter(ENDS[-1], 2.0)], own=own, counted=True), f"owners();return seen('c-own',{w})")
+    _apart(got)
+    boxes = _boxes(got)
+    assert min(b[3] for b in boxes) >= 0 and max(b[4] for b in boxes) <= got["h"] + 1 and "All others" in [b[0] for b in boxes]
