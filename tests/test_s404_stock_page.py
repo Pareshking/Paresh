@@ -336,11 +336,14 @@ def test_a_phone_s_label_of_a_high_stays_on_its_screen_and_our_first_close_is_no
 
 
 def test_two_long_comparisons_stand_side_by_side_on_the_narrowest_phone():
-    """54 pages at 320 px: "over 3 times" lay on "from a loss" under the quarter beside it."""
-    q = [quarter(e, v) for e, v in zip(ENDS[-8:], (-2.0, -2.0, -2.0, -2.0, 4.0, 4.0, 4.0, 4.0))]
-    for w, small in ((320, 4), (390, 0)):
-        svg = page(share(q), f"what='share';by='q';pairs();return seen('c-quarters',{w},16)")["svg"]
-        assert svg.count(">from a loss<") == 4 and svg.count('style="font-size:13px">from a loss<') == small, w
+    """54 pages at 320 px: "over 3 times" lay on "from a loss" under the quarter beside it. The smaller letters are the theme's own; the touch keeps the full words."""
+    small = 'style="font-size:var(--pic-word)">'
+    for before, now, full, tight in ((-2.0, 4.0, "from a loss", "from a loss"), (20.0, 90.0, "over 3 times", "over 3\u00d7")):
+        q = [quarter(e, v) for e, v in zip(ENDS[-8:], [before] * 4 + [now] * 4)]
+        for w, words in ((320, small + tight), (390, ">" + full)):
+            got = page(share(q), f"what='share';by='q';pairs();return seen('c-quarters',{w},16)")
+            assert got["svg"].count(words + "<") == 4 and (w == 320 or small not in got["svg"]), (w, full)
+            assert full in str(got["tip"])
 
 
 def test_a_fall_in_a_month_is_written_inside_the_narrowest_phone():
