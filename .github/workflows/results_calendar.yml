@@ -68,6 +68,24 @@ jobs:
           bash scripts/commit_and_push.sh -m "chore(data): the days results came [skip ci]" \
             --what "the days results came" data/results_days.csv
 
+      # S397: the hour each result became known, for the stock page's "What did the price do after each result?". The exchange's
+      # announcements of the last days, one to three requests; no answer leaves the file as it was, and the next night asks for
+      # the days missed too. The years behind were read once (R2 events/nse_announcements).
+      - name: The hour results became known (S397)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python scripts/collect_results_told.py
+
+      - name: Commit the hour results became known
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          if [ ! -f data/results_told.csv ]; then echo "nothing was written"; exit 0; fi
+          git add data/results_told.csv
+          bash scripts/commit_and_push.sh -m "chore(data): the hour results became known [skip ci]" \
+            --what "the hour results became known" data/results_told.csv
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.

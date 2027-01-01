@@ -360,6 +360,23 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
+def after_results(rd: list, ordinary: float | None, hours: bool) -> tuple[str, str]:
+    """(the line of the closed fold, the sentence in it) of "What did the price do after each result?". `rd`: figures/stock.told_of; `hours`: the
+    file with the hours is here."""
+    if not hours:
+        return f"{NOT_YET}.", "It needs the hour each result became known. The file with those hours is not here, so we cannot say which session answered it."
+    if not rd:
+        return "We do not have it.", "We found no announcement of its results with an hour, or no price for the session after it."
+    n, moves = len(rd), sorted(abs(r[3]) for r in rd)
+    up = sum(r[3] > 0 for r in rd)
+    if n < 3:
+        return f"{cap(number(n))} result{'s' if n != 1 else ''} so far.", f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {cap(number(n))} say{'s' if n == 1 else ''} nothing of a habit."
+    middle = moves[n // 2] if n % 2 else (moves[n // 2 - 1] + moves[n // 2]) / 2
+    rose = "Each time the price rose." if up == n else "The price never rose." if not up else f"The price rose {number(up)} time{'s' if up != 1 else ''} in {number(n)}."
+    return (f"The middle move is {pc(middle, 1)}" + (f", on an ordinary day {pc(ordinary, 1)}." if ordinary else "."),
+            f"Each bar is the session that could answer a result: the same day when it came before 15:30, else the next one. {rose} {cap(number(n))} results are few, and other news came on those days too.")
+
+
 def _next_result(told, due, today) -> str:
     """When the next result comes: the day the company named, the last day the rules leave it, or that this day has passed."""
     return f"{day(told)}, announced" if told else f"by {day(due)}; not announced" if pd.Timestamp(due) >= pd.Timestamp(today) else f"was due by {day(due)}; we do not have it"
@@ -441,8 +458,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
             w["when"].append([cap(what) + (" a share" if RS in what else ""), day(at) + (", for those who own it before" if "dividend" in what else "")])
     w["res"] = f"Quarter to {day(end, True)}" + (f", reported {day(rep, True)}" if rep else "; we do not have the day of the report")
     w["agwhat"] = ("The whole group." if d["group"] else "The company alone.") + " \u201c\u2013\u201d: we do not have it; \u201cone-off\u201d: not compared."
-    w["rdhead"] = f"{NOT_YET}."
-    w["rdnot"] = "It needs the day and the hour each result was filed. We have the day since November 2026 only, and not the hour, so we cannot say which session answered it."
+    w["rdhead"], w["rdnot"] = after_results(d["rd"], d["ordinary"][0] if d["ordinary"] else None, f.hours)
     if not w["lender"]:
         w["rochead"], w["roc"] = f"{NOT_YET}.", "It needs what the company owns and owes at the end of each year. This site does not read those tables yet."
 

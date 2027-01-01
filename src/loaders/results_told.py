@@ -16,6 +16,7 @@ import pandas as pd
 from src.core.logger import logger
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "results_told.csv"
+NONE = pd.DataFrame({"symbol": pd.Series(dtype=object), "quarter": pd.Series(dtype="datetime64[ns]"), "told": pd.Series(dtype="datetime64[ns]")})
 CLOSED = pd.Timedelta(hours=15, minutes=30)         # news from then on is answered by the next session
 STALE = pd.Timedelta(days=75)                       # results come in every month of the year: a file without one for longer has stopped
 
@@ -68,18 +69,18 @@ def read(until: pd.Timestamp, path: Path | None = None) -> pd.DataFrame:
     """symbol (today's), quarter (its last day), told, oldest first; empty when the file is missing, unreadable or has stopped."""
     from src.loaders import app_pack
     from src.loaders.nse_identity import auto_renames
-    path, none = path or FILE, pd.DataFrame({"symbol": pd.Series(dtype=object), "quarter": pd.Series(dtype="datetime64[ns]"), "told": pd.Series(dtype="datetime64[ns]")})
+    path = path or FILE
     try:
         d = pd.read_csv(app_pack.resolve(path), keep_default_na=False, dtype=str)
         d = pd.DataFrame({"symbol": d["symbol"], "quarter": pd.PeriodIndex(d["quarter"], freq="M").end_time.normalize(), "told": pd.to_datetime(d["told"], format="%Y-%m-%d %H:%M")})
     except FileNotFoundError:
-        return none
+        return NONE
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("%s could not be read (%s); the page says so.", Path(path).name, type(exc).__name__)
-        return none
+        return NONE
     d = d[d["told"].dt.normalize() <= until]
     if d.empty or d["told"].max() < until - STALE:
-        return none
+        return NONE
     new = {old: v["new_symbol"] for old, v in auto_renames(set(d["symbol"])).items()}
     d["symbol"] = d["symbol"].map(lambda s: new.get(s, s))
     return d.sort_values(["symbol", "quarter", "told"]).drop_duplicates(["symbol", "quarter"]).reset_index(drop=True)

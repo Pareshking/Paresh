@@ -92,7 +92,7 @@ def test_no_share_to_tell_apart_is_no_fault():
 
 
 def test_what_the_site_does_not_hold_is_named_with_the_file_it_needs():
-    assert set(stock.NOT_HELD) == {"half", "bank", "reported", "parts", "makes"}
+    assert set(stock.NOT_HELD) == {"half", "bank", "parts", "makes"}
     assert all("MB" in need or "file" in need or "filed" in need or "by hand" in need for need, _ in stock.NOT_HELD.values()) and all("DATA." in shape or "W." in shape for _, shape in stock.NOT_HELD.values())
 
 
@@ -102,7 +102,7 @@ def share(**k):
     """What figures/stock.py hands to the words for a share held since 2 November, at 2,230 with a high of 2,250."""
     lists = [{"k": "tm", "of": 750, "place": 2, "among": 2, "pass": 200, "held": True, "known": True, "since": "2026-11-02", "bought": [1542.0, 44.6], "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}]
     q = [{"e": e, "eps": x, "ex": x - .1, "asfiled": False} for e, x in (("2025-09-30", 4.0), ("2025-12-31", 4.5), ("2026-03-31", 4.7), ("2026-06-30", 3.4), ("2026-09-30", 4.6))]
-    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
+    d = {"cap": 47364, "per": [[1, "2026-11-30", 22.0, -3.9], [12, "2025-12-30", 145.0, -.6]], "c0": 764.65, "ch": 191.6, "mk": 1.9, "sec": ["Healthcare", 67, 2, 41], "q": q, "rd": [], "ordinary": [1.3, -.45, 15], "row": 5, "group": True, "mid": 51.5, "use": [192.6, 20.6],
          "week": [["2026-12-18", 95, 203, ""], ["2026-12-24", None, 201, "over 20% under its high"], ["2026-12-30", 2, 200, ""]]}
     price = {"close": 2230.0, "last": "2026-12-30", "from": "2024-12-18", "first": "2026-12-24", "top": [2250.6, "2026-12-24"], "hi": [2250.6, "2026-12-24"], "ordinary": 1.3, "move": -.45, "larger": 15, "sessions": 502}
     earn = {"lender": False, "times": 126.1, "timesx": 132.0, "times_kind": None, "times_wo": None, "times_why": None, "loss_without_other": False}
@@ -110,7 +110,7 @@ def share(**k):
     f = NS(name="Sai Life", full="Sai Life Sciences", who={"kind": "ranked"}, day="2026-12-30", on=True, new=False, whole_life=True, price=price, lists=lists, sector="Healthcare", d=d, pay=None, earn=earn, paid=paid,
            check=pd.Timestamp("2027-01-28"), fill=pd.Timestamp("2026-12-31"), decided=True, fails=[], hundred=[[71, 9, 5, 15], []], field="Pharmaceuticals", was=None, studies={}, still=[60, 14], keeps=8, main=750, limited=False, stuck=None, stands=None,
            first_check=None, reported="2026-11-05", next_result=None, due=pd.Timestamp("2027-02-14"), missing=0, taken="", notes=[], codes=[], left=[], sold=[], unread=[], ahead=[],
-           company=None, trade=None, state=False, stored=False, many=None, parted=[])
+           company=None, trade=None, state=False, stored=False, many=None, parted=[], hours=False)
     for name, v in k.items():
         at, _, key = name.partition("__")
         if key:
@@ -248,6 +248,25 @@ def test_every_place_for_a_sentence_is_filled():
     asked = set(re.findall(r'data-t="(\w+)"', html))
     assert not {n for n in asked - names if f"put('{n}'" not in js and f"['{n}'," not in js}
     assert not names - asked - {"twice"}
+
+
+def test_what_the_price_did_after_each_result():
+    rd = [["2026-03", "2026-05-05 14:10", "2026-05-05", 4.0], ["2026-06", "2026-08-04 18:00", "2026-08-05", -2.0], ["2026-09", "2026-11-05 23:21", "2026-11-06", 6.0]]
+    w = said(hours=True, d__rd=rd)[0]
+    assert w["rdhead"] == "The middle move is 4.0%, on an ordinary day 1.3%." and "The price rose two times in three." in w["rdnot"]
+    assert said(hours=True)[0]["rdhead"] == "We do not have it." and said(hours=True, d__rd=rd[:1])[0]["rdhead"] == "One result so far."
+
+
+def test_each_result_stands_at_the_session_that_answered_it(ground):
+    p, days = ground.px["AAA"], pd.DatetimeIndex(DAYS)
+    ground.all.sessions = days
+    ground.lines = stock.Later(lambda k: pd.DataFrame())
+    a, b = days[-40], days[-5]
+    ground.told = pd.DataFrame({"symbol": ["AAA", "AAA", "SIDE"], "quarter": pd.to_datetime(["2026-06-30", "2026-09-30", "2026-09-30"]),
+                                "told": [a + pd.Timedelta(hours=14), b + pd.Timedelta(hours=18), b]})
+    got = stock.told_of(ground, "AAA", p)
+    assert [r[0] for r in got] == ["2026-06", "2026-09"] and [r[2] for r in got] == [str(a.date()), str(days[-4].date())]
+    assert got[1][3] == round((p[days[-4]] / p[b] - 1) * 100, 2) and stock.told_of(ground, "OLDB", p) == []
 
 
 def test_a_name_from_outside_is_made_safe_and_what_is_not_held_says_so():

@@ -22,7 +22,7 @@ from src.core.logger import logger
 from src.engine import compute_gate
 from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
-from src.loaders import price_limits, share_counts
+from src.loaders import price_limits, results_told, share_counts
 from src.newlook.figures import screener, watchlist
 from src.newlook.lib import company, everybody, kept as keeping, names, night, paid, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
@@ -41,8 +41,6 @@ NOT_HELD = {
              'DATA.cash: one more row, the last, ["half-year April to September 2026", came in, into buildings and machines, from (+) or to (-) lenders and owners, True]'),
     "bank": ("money in the bank and in short investments at the end of each half year: filed with the results, not on that page; no job writes it",
              'W.bank: ["In the bank, 30 September", "\u20b9 312 Cr"] in the place of "we do not have it" (stock_words._money)'),
-    "reported": ("the hour each result was filed, thirteen quarters: 0.4 MB; no job writes it (data/results_calendar.csv has the days of the meetings since November 2026 only)",
-                 'DATA.rd: [["2026-09", "2026-11-05 23:21", the session that answered it "2026-11-06", its change in %]], oldest first; DATA.q[i].a: the day it was filed. W: rdhead, rdnot'),
     "parts": ("sales and profit of the parts of a business (ITC's cigarettes): by hand for each company; not planned",
               "DATA.parts: [{part: [sales, profit before tax and interest]} of the last year, the same of the last quarter], in \u20b9 crore"),
     "makes": ("one plain sentence on what the company does: about 1,200 of them, by hand or drafted once and read; no file",
@@ -88,6 +86,7 @@ class Ground:
     moved: dict[str, dict]              # list -> months -> the middle share since the first day of the period (`middles`)
     sold: dict[str, list] = field(default_factory=dict)         # a share sold at this very close -> [the list, its size, why] (`sold_now`)
     companies: pd.DataFrame | None = None                       # yearly accounts and owners (lib/company.py); None while the job has not written them
+    told: pd.DataFrame = field(default_factory=lambda: results_told.NONE)       # the hour each result became known (loaders/results_told.py)
     weeks: dict[str, dict] = field(default_factory=dict)        # list -> stock_past.weekly, read when a share asks for it
     studies: dict = field(default_factory=dict)
 
@@ -122,7 +121,7 @@ def ground(site: Any) -> Ground:
     return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], sector, e)),
-                  sold_now(have, day), company.read(version.held(company.FILE)))
+                  sold_now(have, day), company.read(version.held(company.FILE)), results_told.read(day))
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -639,6 +638,20 @@ def meetings(g: Ground, s: str, end: pd.Timestamp | None) -> tuple[str | None, s
     return iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
 
 
+def told_of(g: Ground, s: str, p: pd.Series) -> list[list]:
+    """The last eight results with the hour they became known: [quarter "2026-09", "2026-10-29 14:42", the session that answered, the change of the
+    close in it, %], oldest first. A session the share did not trade in, or one after a week without a close, is left out."""
+    t = g.told[g.told["symbol"] == s]
+    if t.empty or not len(p):
+        return []
+    days = pd.DatetimeIndex(g.all.sessions)
+    days, daily = days[days <= g.all.day], p[daily_from(p):]
+    move, gap = (daily.pct_change() * 100), daily.index.to_series().diff().dt.days
+    on = results_told.answered(t["told"], days)
+    return [[f"{q:%Y-%m}", f"{at:%Y-%m-%d %H:%M}", iso(d), num(move[d], 2)] for q, at, d in zip(t["quarter"], t["told"], on)
+            if d == d and d in move.index and move[d] == move[d] and gap[d] <= 7][-8:]
+
+
 def next_check(day: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp | None]:
     """(the next check, the day the lists made at the check of `day` are bought): the second only when the check was made at these very closes."""
     from src.engine.rebalance_calendar import next_rebalance
@@ -726,6 +739,10 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         if len(p) < FEW:                # two or three closes are no line yet
             d["px"] = []
         d["tr"], d["use"] = usual_months(g, s, new)
+        d["rd"] = told_of(g, s, p)
+        hours = {r[0]: r[1] for r in d["rd"]}
+        for r in d["q"]:
+            r["a"] = hours.get(r["e"][:7], "")[:10] or None
         if now is not None and not any(r.get("odd") or (r["asfiled"] and not about["lender"]) for r in q[-9:]) and paid_.get("why") != "owners" and paid_.get("t"):
             d["times"] = times_by_day(g, p, q, now)
     if ranked:
@@ -756,7 +773,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands,
-        company=c, trade=trade, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
+        company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, ahead=g.ahead.get(w["code"], []), due=price_to_profit._due(day_end + pd.offsets.QuarterEnd(1)) if q else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]),
         notes=notes_of(g, s, w, p, whole) if len(p) else [],
@@ -863,7 +880,7 @@ def _planned(y: systems.System, s: str) -> str | None:
 # ── kept for the day ──────────────────────────────────────────────────────────
 
 FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_calendar_meta.json", "nse_indices_history.parquet",
-                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", company.FILE)))
+                                                   "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", company.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
 _LOCK = threading.Lock()
