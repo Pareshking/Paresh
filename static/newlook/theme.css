@@ -475,7 +475,10 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .scroll table{border-collapse:collapse;inline-size:100%;font-variant-numeric:tabular-nums}
 .scroll th,.scroll td{text-align:end;padding:.35rem .7rem;border-block-end:1px solid var(--hair);white-space:nowrap}
 .scroll th:first-child,.scroll td:first-child{text-align:start}
-.scroll thead th{position:sticky;inset-block-start:0;background:var(--bg);font-weight:var(--w-name)}
+.scroll thead :is(th,td){position:sticky;inset-block-start:0;background:var(--bg);font-weight:var(--w-name);z-index:2}
+/* pushed sideways, the names stay: a figure without its name says nothing. On a phone a long name takes two lines, so that it leaves room for the figures; short ones (theme.js, folded) stay on one */
+.scroll tr>:first-child:where(:not([colspan])){position:sticky;inset-inline-start:0;background:var(--bg);z-index:1}.scroll thead tr>:first-child:where(:not([colspan])){z-index:3}
+@media (max-width:47.99em){.scroll tr>:first-child:where(:not([colspan])){white-space:normal;max-inline-size:9.5rem;line-height:1.2}.scroll.short tbody tr>:first-child{white-space:nowrap}}
 /* facts: a name, a small line, one figure */
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--cgap);margin-block-start:var(--s5)}
 .facts div{display:flex;justify-content:space-between;gap:1rem;padding-block:.6rem .4rem;border-block-start:1px solid var(--hair);line-height:1.3}

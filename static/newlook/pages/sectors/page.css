@@ -139,7 +139,7 @@
 .se>summary{padding-block:.42rem .3rem}
 .se .nm small em{white-space:nowrap;font-style:normal;color:var(--ink);font-weight:var(--w-name)}.se .nm small em::before{content:"·";margin-inline:.3em}
 .se .nm b{font-size:var(--f-body)}
-.sy{line-height:1.3;font-size:var(--f-plain);text-wrap:pretty}.sy span{color:var(--ink2)}
+.sy{line-height:1.3;font-size:var(--f-plain);text-wrap:pretty}.sy span{color:var(--ink2)}.sy i{font-style:normal}.sy .sn{display:none}@media (max-width:79.99em){.sy .fn{display:none}.sy .sn{display:inline}} /* a long company name, and its short one where the column is narrow */
 .fg{text-align:end;font-size:var(--f-h4);font-weight:var(--w-h2);line-height:1.1;white-space:nowrap}
 .fg small{display:block;font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);line-height:1.15}.fg i{font-style:normal;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}
 .few .nm b{font-weight:var(--w-quiet)}.few .pc{opacity:.55}
