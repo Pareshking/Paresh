@@ -73,7 +73,7 @@ const soonDay=(s,v)=>{const n=(dt(s)-dt(v.now))/864e5;return n<7&&n>0?wday(s):da
 const age=(a,b)=>{const m=(dt(b)-dt(a))/2629746e3;return m<2?'under two months':m<12?`${num(Math.round(m))} months`:`${num(Math.floor(m/12))} year${m<24?'':'s'}`},span=(a,b)=>cap(age(a,b))+' is';
 /* a share that hardly trades any more: on the last day less than a fifth of its usual day */
 const dry=h=>h.tl!=null&&h.t!=null&&h.tl<h.t/5;
-const lower=(h,L)=>un(h.hi,Math.round(-h.hi)===L.rules.price?1:0),past=(h,L)=>h.st==='off'?h.off:h.rule==='place'?`${ord(h.p[2])} place; the limit is ${L.rules.place}th`:h.rule==='price'?`${lower(h,L)} below its one-year high; the limit is ${L.rules.price}%`:'Below both its averages';
+const lower=(h,L)=>un(h.hi,Math.round(-h.hi)===L.rules.price?1:0),past=(h,L)=>h.st==='off'?h.off:h.rule==='close'?`No close of ${day(D.as_of)}`:h.rule==='place'?`${ord(h.p[2])} place; the limit is ${L.rules.place}th`:h.rule==='price'?`${lower(h,L)} below its one-year high; the limit is ${L.rules.price}%`:'Below both its averages';
 /* who leaves and who joins, by name. Many for one reason stand in one line; of many who join, the first six have a line each */
 function swap(L){
   const li=(a,b)=>`<li><b>${a}</b><span>${b}</span></li>`,off=new Map(),own=L.leaving.filter(g=>g.off?(off.set(g.off,[...(off.get(g.off)||[]),g]),0):1),J=L.joining,first=J.length>7?6:J.length,pl=g=>g.p==null?'':ord(g.p);
@@ -106,11 +106,12 @@ function hero(v,k,L){
   if(v.gap)box.push(L.ix.own?`<b>One file has not arrived:</b> the index closes of ${date}. Wherever one is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`:`<b>One figure has not arrived:</b> the ${L.ix.n}\u2019s close of ${date}. Wherever it is needed you will see \u201c${NA}\u201d, and we compare nothing with it.`);
   if(v.noMonth)box.push(`<b>One figure has not arrived:</b> what the list made in ${v.M}. Wherever it is needed you will see \u201c${NA}\u201d. The other figures stand.`);
   if(fw&&fw.rank>=2)box.push(`<b>${fw.say.split('. ')[0]}.</b> ${fw.say.split('. ').slice(1).join('. ')}`);
-  const bad=L.h.filter(h=>h.st==='sell'),off=L.h.filter(h=>h.st==='off'),stuck=[...bad,...off].filter(dry);
+  const bad=L.h.filter(h=>h.st==='sell'&&h.rule!=='close'),mute=L.h.filter(h=>h.st==='sell'&&h.rule==='close'),off=L.h.filter(h=>h.st==='off'),stuck=[...bad,...off].filter(dry);
   if(stuck.length)box.push(`<b>${and(stuck.map(h=>h.z))} may be hard to sell.</b> On ${date} ${stuck.length>1?'they traded ':''}${and(stuck.map(h=>cr(h.tl)))}${stuck.length>1?'':' of it changed hands'}, against ${and(stuck.map(h=>cr(h.t)))} on a usual day.`);
-  if((bad.length||off.length)&&(v.phase==='between'||v.phase==='late')){
+  if((bad.length||off.length||mute.length)&&(v.phase==='between'||v.phase==='late')){
     const dec=v.phase==='late'?'':v.wait?`The close of ${day(W)} decides, and its prices are not here yet.`:`${soonDay(W,v)===day(W)?'The close of '+day(W):soonDay(W,v)+'\u2019s close'} decides.`;
-    if(bad.length)box.push(`<b>${cap(shares(bad.length))} meet${bad.length===1?'s':''} a selling rule:</b> ${and(bad.map(h=>h.z))}. ${off.length?'':dec}`);
+    if(bad.length)box.push(`<b>${cap(shares(bad.length))} meet${bad.length===1?'s':''} a selling rule:</b> ${and(bad.map(h=>h.z))}. ${off.length||mute.length?'':dec}`);
+    if(mute.length)box.push(`<b>${cap(shares(mute.length))} ${mute.length===1?'has':'have'} no close of ${date}:</b> ${and(mute.map(h=>h.z))}. A share without a close on the day of the check is sold. ${off.length?'':dec}`);
     if(off.length)box.push(`<b>${cap(shares(off.length))} ${off.length===1?'is':'are'} no longer on the list ${off.length===1?'it was':'they were'} picked from:</b> ${and(off.map(h=>h.z))}. ${dec}`)}
   $('#warn').innerHTML=box.length?`<div class="box">${ico('care')}<div>${box.map(t=>`<p>${t}</p>`).join('')}</div></div>`:'';
   /* two warnings on the first screen: on the phone the explanations give way, so that the four days stay in sight */
@@ -386,7 +387,7 @@ function rows(k,L,travel){
     const two=`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,nm=cell('c-name nm',phone.matches?two:`<a class="nl" href="${toShare(h.s)}">${two}</a>`,'rowheader');
     const op=el('button','opn');op.type='button';op.setAttribute('aria-expanded','false');op.setAttribute('aria-label',`More on ${h.n}`);op.innerHTML=ico('chev');nm.prepend(op);op.addEventListener('click',()=>op.setAttribute('aria-expanded',r.classList.toggle('open')));
     const out=h.st==='sell',off=h.st==='off';
-    cell('c-room',out||off||h.room==null?`<div class="lol past">${out||off?ico('care'):''}<span>${off?'<b>Off the list</b> it was picked from':!out?'Not known':h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit ${Q.place}th`:h.rule==='price'?`<b>${lower(h,L)}</b> below its high; limit ${Q.price}%`:'Below both its averages'}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
+    cell('c-room',out||off||h.room==null?`<div class="lol past">${out||off?ico('care'):''}<span>${off?'<b>Off the list</b> it was picked from':!out?'Not known':h.rule==='close'?`<b>No close</b> of ${day(D.as_of)}`:h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit ${Q.place}th`:h.rule==='price'?`<b>${lower(h,L)}</b> below its high; limit ${Q.price}%`:'Below both its averages'}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
       :`<div class="lol" style="--w:${Math.min(1,h.room/LIMIT[h.rule]).toFixed(3)}"><i></i><u></u><span><b>${h.rule==='place'?h.room:un(h.room)}</b> ${TO[h.rule]}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`);
     cell('c-places num',h.p.map((q,j)=>{const t=q==null?`<abbr title="Did not pass the filters that day">${NA}</abbr>`:q;const d=`<small>${j?'':'place on '}${PD[j]}</small>`;return j<2?`<span>${d}${t}</span>`:`<b>${d}${t}</b>`}).join(''));
     const tr=cell('c-trail',trail(h.p,Q.place));tr.setAttribute('aria-hidden','true');

@@ -12,8 +12,10 @@ const day=(s,o={})=>{const d=dt(s);return (o.wd?WD[d.getUTCDay()].slice(0,3)+' '
 const longDay=s=>dt(s).getUTCDate()+'\u00a0'+MON[dt(s).getUTCMonth()];
 const wday=s=>WD[dt(s).getUTCDay()];
 const NA='\u2013';
-const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+Math.abs(v).toFixed(p)+'%';
-const un=(v,p=1)=>v==null?NA:Math.abs(v).toFixed(p)+'%';
+/* a share can rise more than tenfold: from a thousand per cent on the figure has its comma */
+const bigNum=(v,p)=>{const a=Math.abs(v);return a<1000?a.toFixed(p):a.toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})};
+const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+bigNum(v,p)+'%';
+const un=(v,p=1)=>v==null?NA:bigNum(v,p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
 /* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */

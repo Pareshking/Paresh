@@ -127,7 +127,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
         if y is None:
             continue
         rules = {"place": int(y.rules.buffer_n), "below_high": round((1 - y.rules.high_pct) * 100), "averages": 2 if y.rules.exit_ema != 50 else 1}
-        if y.emptied:       # it holds no share
+        if getattr(y, "emptied", None):       # it holds no share
             continue
         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
         off = dict(y.plan.off_list or {})

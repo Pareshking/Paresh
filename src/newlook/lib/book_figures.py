@@ -172,8 +172,11 @@ RULES = {"rank buffer": "place", "\u221220% line": "price"}     # exit_watch.nea
 
 
 def nearest(row, rules) -> tuple[str | None, float | None]:
-    """The selling rule with the least room and that room, as exit_watch.nearest_rule words it."""
+    """The selling rule with the least room and that room, as exit_watch.nearest_rule words it. A share without a close on the day is
+    sold for that, whatever its last price says: "close", without a room."""
     from src.engine.exit_watch import nearest_rule
+    if "without a close" in str(row.get("why")):
+        return "close", None
     said = nearest_rule(row, rules)
     if not said:
         return None, None
