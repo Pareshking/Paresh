@@ -131,7 +131,7 @@ def test_only_a_newcomer_to_a_ranked_list_is_missing(tmp_path):
 def _github(monkeypatch, success, published):
     def read(path):
         if "/releases/" in path:
-            return {"assets": [{"name": "screener_prices.parquet", "updated_at": published}]}
+            return {"assets": [{"name": fd.STORE, "updated_at": published}]}
         return {"workflow_runs": [{"run_started_at": success}] if success else []}
     monkeypatch.setattr(fd, "_read", read)
 
@@ -151,12 +151,12 @@ def test_the_look_end_to_end(tmp_path, monkeypatch):
 @pytest.mark.parametrize("job", ["screener", "daily"])
 @pytest.mark.parametrize("store", ["missing", "broken"])
 def test_a_store_that_cannot_be_read_lets_the_run_go_on(tmp_path, monkeypatch, capsys, job, store):
-    path = tmp_path / "s.parquet"
+    path = tmp_path / fd.STORE
     if store == "broken":
         path.write_bytes(b"half a download")
     _github(monkeypatch, "2026-12-21T20:25:45Z", "2026-12-21T21:20:00Z")
     monkeypatch.setattr("src.core.market_time.ist_now", lambda: LATE.astimezone(INDIA_TZ))
-    assert fd.main(["--job", job, "--repo", "o/r", "--store", str(path), "--event", "schedule"]) == 0
+    assert fd.main(["--job", job, "--repo", "o/r", "--published", str(tmp_path), "--event", "schedule"]) == 0
     said = capsys.readouterr().out
     assert "run=yes" in said and "the store ends nowhere" in said
 
@@ -166,7 +166,7 @@ def test_who_asked_is_never_refused_and_a_failed_look_runs(tmp_path, monkeypatch
     monkeypatch.setenv("GITHUB_OUTPUT", str(out))
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     monkeypatch.setattr(fd, "look", lambda *a, **k: (False, "done"))
-    args = ["--job", "screener", "--repo", "o/r", "--store", str(tmp_path / "none.parquet")]
+    args = ["--job", "screener", "--repo", "o/r", "--published", str(tmp_path)]
     assert fd.main([*args, "--event", "schedule"]) == 0
     assert fd.main([*args, "--event", "workflow_run"]) == 0
     assert fd.main([*args, "--event", "workflow_dispatch"]) == 0
