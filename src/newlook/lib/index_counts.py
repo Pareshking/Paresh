@@ -348,13 +348,13 @@ def records(close: pd.DataFrame, names: dict, keys: list[str], base: pd.Timestam
     return out
 
 
-LISTS = 200_000         # drawn by chance for each year: ten other draws of as many say the same whole number (2,000 said 48 to 51 of 2026)
+LISTS = 400_000         # drawn by chance for each year: ten other draws of as many say the same whole number, but for a year next to a half (2,000 said 48 to 51 of 2026)
 
 
 def blind(prices: pd.DataFrame, members: dict[int, tuple[pd.Timestamp, pd.Timestamp, list[str]]], index: pd.Series, shares: int = 20, lists: int = LISTS) -> dict[str, dict]:
     """For each year: of 100 lists of `shares` members drawn by chance, equal money, held for the year, how many beat the index. The draw of a year
-    is always the same: where the true share lies within a tenth of a half (75.5 in 2010), no number of draws says which whole number it is, and the
-    page keeps to one of the two. A company that is gone keeps its last price."""
+    is always the same: where the true share lies next to a half (75.5 in 2010), no number of draws says which whole number it is, and the page
+    keeps to one of the two. A company that is gone keeps its last price."""
     from src.newlook.lib.share_past import by_chance, moved
     out = {}
     for y, (a, b, who) in members.items():
