@@ -1,6 +1,7 @@
 """S368: one all-time high and one day of it for every page, from one count; no rank, list or record rests on it."""
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,7 @@ from scripts import build_closes_beside as job
 from src.engine import highest_close as hc
 from src.loaders import closes_beside as cb
 from src.newlook.figures import screener
+from src.newlook.lib import systems, version
 from src.ui import stock_lines
 
 T = pd.Timestamp
@@ -89,7 +91,7 @@ def ranked(px: pd.DataFrame) -> pd.DataFrame:
     from src.engine import momentum
     info = pd.DataFrame({"Symbol": list(px), "Industry": ["IT"] * px.shape[1]})
     calc = momentum.MomentumEngine(px, high_df=px, low_df=px, close_df=px, volume_df=pd.DataFrame(1e5, index=px.index, columns=px.columns))
-    return calc.get_rankings(info, pd.Series(dtype=float), close_prices_df=px).set_index("Symbol", drop=False)
+    return cb.with_highs(calc.get_rankings(info, pd.Series(dtype=float), close_prices_df=px), px).set_index("Symbol", drop=False)
 
 
 def many() -> pd.DataFrame:
@@ -106,6 +108,7 @@ def test_no_rank_moves_whatever_the_highs_are(week, tmp_path, monkeypatch):
         week({s: row(float(px[s].max()) * times, "2007-12-05", last=float(px[s][TO]), sure=i % 2 == 0) for i, s in enumerate(px)})
         after = ranked(px)
         assert (after["ATH Source"].str.startswith("counted")).all() and (times == 1 or (after["% ATH"] < before["% ATH"] + 1e-9).all())
+        assert list(after.columns) == list(before.columns)
         same = [c for c in before.columns if c not in ("ATH", "% ATH", "At ATH", "ATH Source", "ATH Date")]
         pd.testing.assert_frame_equal(after[same], before[same])
 
@@ -128,6 +131,14 @@ def test_today_s_table_and_the_screener_show_one_figure(week, monkeypatch):
         assert got[s]["ath"] == pytest.approx(t.at[s, "% ATH"], abs=.06) and (got[s]["evw"] or "") == t.at[s, "ATH Source"].partition(":")[2]
     assert t.at["S1", "ATH"] < px["S1"][:TO].max() or t.at["S1", "ATH"] == round(px["S1"][px.index > TO].max(), 2)      # a lower count stands over a price from before a part was split off
     assert t.at["S4", "ATH Source"] != "counted" and t.at["S4", "ATH"] >= px["S4"].max() - 1e-9
+
+
+def test_every_page_takes_its_list_through_it():
+    """Today's pages in app.py, the new ones in systems.prepared: after the published table is accepted, so that one made before the count is no matter."""
+    app, new = (Path(job.ROOT) / "app.py").read_text(encoding="utf-8"), inspect.getsource(systems.prepared)
+    assert app.index("rank_df = with_highs(rank_df, ") > app.index('rank_df = data["rank_df"]') and "with_highs(" in new
+    assert "highest_close.json" in version.LISTS                                            # a page kept from before a new count is made again
+    assert "closes_beside" not in (Path(job.ROOT) / "src" / "engine" / "momentum.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(("source", "says"), [

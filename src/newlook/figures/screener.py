@@ -288,21 +288,22 @@ def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp)
     it in %}}. `evw`: "2008-01", our closes begin then and it may have stood higher before; "step", it rests on our own measure of a part split off, a
     rights issue or a large payout; "day", our records do not agree, so no figure either; None, it is certain.
 
-    From the one count every page shows (S368): closes_beside.carried. A share it has not, or all of them without its file: the site's list of highs and
+    From the one count every page shows (S368), which stands in the list itself (closes_beside.with_highs). A share it has not, or all of them without
+    its file: the site's list of highs and
     our closes must agree, and our closes must reach back to its first day of trading, which is known only of shares listed since they begin (`px`,
     autumn 2016)."""
-    from src.loaders import closes_beside, nse_long
+    from src.loaders import nse_long
     from src.newlook.lib import data_checks
     whole = pd.concat([y.ranking for y in lists.values() if y is not None]).drop_duplicates("Symbol")
     long = nse_long.load_columns(whole["Symbol"].tolist())
     if long is None or long.empty:
         long = px.iloc[:, :0]
     long = long[:day]
-    counted = closes_beside.carried(day, px[[s for s in whole["Symbol"] if s in px.columns]])
     nothing = {"ev": None, "evd": None, "evw": "day", "ath": None}
-    close_of = pd.to_numeric(whole.set_index("Symbol")["CMP"], errors="coerce")
-    out: dict[str, dict] = {} if counted is None else {s: {"ev": num(r.high, 2), "evd": iso(r.day), "evw": r.why, "ath": num(min(0.0, close_of[s] / r.high - 1) * 100)}
-                                                       for s, r in zip(counted.index, counted.itertuples())}
+    out: dict[str, dict] = {}
+    for s, high, on, below, source in zip(whole["Symbol"], whole["ATH"], whole["ATH Date"], whole.get("% ATH", whole["ATH"]), whole.get("ATH Source", whole["ATH"])):
+        if str(source).startswith("counted"):
+            out[s] = {"ev": num(high, 2), "evd": on, "evw": source.partition(":")[2] or None, "ath": num(min(0.0, below))}
     rest = whole[~whole["Symbol"].isin(out)]
     out |= dict.fromkeys(data_checks.high_faults(rest, long)[0], nothing)
     for s, high, close in zip(rest["Symbol"], pd.to_numeric(rest["ATH"], errors="coerce"), rest["CMP"]):

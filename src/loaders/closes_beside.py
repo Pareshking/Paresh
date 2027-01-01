@@ -98,11 +98,11 @@ def with_highs(ranking: pd.DataFrame, closes: pd.DataFrame | None, path: Path | 
     got = carried(closes.index[-1], closes[closes.columns.intersection(ranking["Symbol"])], path)
     if got is None or got.empty:
         return ranking
+    from src.engine.momentum import ATH_NEAR_PCT
     got, out = got.reindex(ranking["Symbol"]).set_axis(ranking.index), ranking.copy(deep=False)
     has = got["high"].notna()
     below = (pd.to_numeric(out["CMP"], errors="coerce") / got["high"] - 1) * 100
     for c, v in (("ATH", got["high"]), ("% ATH", below), ("At ATH", below >= -ATH_NEAR_PCT), ("ATH Date", got["day"].dt.strftime("%Y-%m-%d")),
                  ("ATH Source", "counted" + got["why"].map(lambda w: f":{w}" if isinstance(w, str) else ""))):
-        if c in out.columns:
-            out[c] = v.where(has, out[c])
+        out[c] = v.where(has, out[c] if c in out.columns else None)
     return out

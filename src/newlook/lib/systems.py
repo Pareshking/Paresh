@@ -168,11 +168,12 @@ def in_cash(y: System):
 
 
 def prepared(ranking: pd.DataFrame, prices: pd.DataFrame, deep: pd.DataFrame, system: str) -> pd.DataFrame:
-    """A published ranking as app.py makes it ready for a page: the average a holding is kept above, and the sector the
-    plan caps by."""
+    """A published ranking as app.py makes it ready for a page: the average a holding is kept above, the one all-time
+    high, and the sector the plan caps by."""
     from src.engine.actions import system_industry
     from src.engine.exit_watch import with_exit_average
     from src.engine.model_record import average_closes, nse_cap_since
+    from src.loaders.closes_beside import with_highs
     from src.loaders.nse_classification import fetch_sector_map
     from src.loaders.tv_loader import load_tv_classification
     from src.ui.formats import session_of, to_session
@@ -181,7 +182,8 @@ def prepared(ranking: pd.DataFrame, prices: pd.DataFrame, deep: pd.DataFrame, sy
     ranking = ranking.copy(deep=False)
     for ours, theirs in (("TV_Sector", ""), ("TV_Industry", ranking.get("Industry", ""))):
         ranking[ours] = ranking["Symbol"].map(lambda s, c=ours: tv.get(s, {}).get(c, "")) if tv else theirs
-    ranking = with_exit_average(ranking, to_session(average_closes(deep, system), session_of(prices)))
+    session = session_of(prices)
+    ranking = with_highs(with_exit_average(ranking, to_session(average_closes(deep, system), session)), to_session(prices, session))
     if system in (SYSTEM_NANO, SYSTEM_COMBINED):
         since, nse = nse_cap_since(system), None
         if since is not None and len(prices) and prices.index.max() >= since:
