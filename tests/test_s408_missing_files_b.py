@@ -606,3 +606,15 @@ def test_the_script_of_sectors_stands_when_nobody_knows_who_was_in_a_sector():
     piece = cut("sectors", "const ranked=l=>", "/* whole points") + cut("sectors", "const K=ranked", "/* without the lists") + cut("sectors", "const LEADS=", "if(!LEADS)")
     one = lambda lead: {"sector": {k: {"n": 20, "sp": {"6": None if lead is None else [v, v]}} for k, v in (("A", 1), ("B", lead))}, "industry": {}}  # noqa: E731
     assert said(piece + "const out=[K,LEADS]", [{"G": one(None)}, {"G": one(5)}]) == [[["A", "B"], False], [["B", "A"], True]]
+
+
+def test_sectors_tells_nothing_of_indices_it_does_not_have():
+    """Without the long part of the index file: "The exchange's sector indices since –", "None began later", "0 of the exchange's 0 sector indices"."""
+    from tests.test_s388_second_reader import cut, said
+    of = cut("sectors", "{const M=HELD.months", ",\n ()=>{put('agesline'")
+    before = PUT + "const MONTHEND=true,P={textContent:''},$=()=>({closest:()=>P});"
+    held = {"months": ["2025-12-31", "2026-12-31"], "falls": {}}
+    assert said(f"(()=>{of})();const out=[P.textContent,T_.later4]", [{"HELD": held}, {"HELD": {**held, "falls": {"Media": {"start": "2013-01-01"}}}}], before) == [["Not here yet.", "None"], ["", "One"]]
+    young = cut("sectors", "const nI=", "\n")
+    assert said(f"{young};const out=T_.young", [{"Y": [], "HELD": {"ix": {}}}, {"Y": [1], "HELD": {"ix": {"a": 1, "b": 2}}}], PUT) == [
+        "The exchange’s sector indices are not here yet. What “lead”, “breadth” and “place” mean here.", "1 of the exchange’s 2 sector indices are younger than twelve months. What “lead”, “breadth” and “place” mean here."]
