@@ -752,7 +752,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     own = about["own"] or own_business(g, s, c["years"]["sales_label"].iloc[-1] if c and len(c["years"]) else "")
     if not q and c and len(c["years"]):
         about |= {"own": own, "lender": own is not None, "group": str(c["years"]["basis"].iloc[-1]).startswith("consol")}
-    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s), any(r.get("told") for r in q[-4:]))
+    trade = company.trade(own, g.fine.get("NSE_Basic_Industry", {}).get(s), company.handles(s, g.quarters[g.quarters["symbol"] == s].tail(4)))
     count = g.inputs.counts.get(s)
     y = _of_todays_shares(_own_years(g, s, y, about, c, trade), at["value"] / float(p.iloc[-1]) if at["value"] and len(p) else count[-1][1] if count else None)
     many = _owners_of(g, s, c["owners"]) if c and c["owners"] else None

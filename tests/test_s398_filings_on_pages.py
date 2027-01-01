@@ -109,7 +109,8 @@ def test_a_company_that_lives_on_its_customers_is_no_holding_company():
     g = NS(quarters=quarters(lent=50.), inputs=inputs(quarters(lent=50.), kinds))
     assert stock.own_business(g, "AAA", "Sales") is None
     from src.newlook.lib import company
-    assert company.trade(None, "Holding Company", filed=True) == "passes" and company.trade(None, "Holding Company") is None and company.trade("a holding company", "Holding Company") == "a holding company"
+    assert company.trade(None, "Holding Company", handles=True) == "passes" and company.trade(None, "Holding Company") is None and company.trade("a holding company", "Holding Company") == "a holding company"
+    assert company.handles("AAA", quarters(lent=150.)) and not company.handles("AAA", quarters(lent=50.)) and not company.handles("AAA", quarters(told=0)) and company.handles("CHOICEIN", quarters())
 
 
 # ---- what other income was (S363) ----

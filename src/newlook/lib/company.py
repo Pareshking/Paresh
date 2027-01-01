@@ -27,7 +27,8 @@ RAISED = .1                         # new money of a year, of all money in the b
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 # Whose money in and out is not asked about, and why (stock_words.TRADE): beside the lenders, insurers and holding companies of price_to_profit
 PASSES = {"Stockbroking & Allied", "Exchange and Data Platform", "Depositories, Clearing Houses and Other Intermediaries", "Financial Technology (Fintech)"}
-GROUPS = {"Holding Company", "Investment Company"}      # the exchange's word for them; where their filings say that they live on customers, a group of brokers
+GROUPS = {"Holding Company", "Investment Company"}      # the exchange's word for them, whatever they live on
+BROKERS = {"CHOICEIN"}              # of those, one that lives on its customers as a broker; its filing has no line that says so
 
 
 def read(path: Path | None = None) -> pd.DataFrame | None:
@@ -39,10 +40,16 @@ def read(path: Path | None = None) -> pd.DataFrame | None:
     return t.sort_values(["symbol", "part", "period_end"]).set_index("symbol")
 
 
-def trade(own: str | None, basic: str | None, filed: bool = False) -> str | None:
+def trade(own: str | None, basic: str | None, handles: bool = False) -> str | None:
     """What makes the question of its money another one: "a lender", "an insurer", "a holding company" (price_to_profit), "passes" where its
-    customers' money goes through its accounts (of a so-called holding company where its filings are at hand, `filed`: Choice); None for every other."""
-    return own or ("passes" if basic in PASSES or filed and basic in GROUPS else None)
+    customers' money goes through its accounts (of a so-called holding company only if it `handles` it); None for every other."""
+    return own or ("passes" if basic in PASSES or handles and basic in GROUPS else None)
+
+
+def handles(s: str, q: pd.DataFrame) -> bool:
+    """Whether a part of its money is its customers', by its last quarters (profits.read): a tenth of its sales is interest on loans (JM Financial,
+    Edelweiss, Religare), or it is a broker. Rane Holdings, which makes parts of cars, is asked about its money like every maker."""
+    return s in BROKERS or "f_lent" in q and q["f_lent"].sum() >= .1 * q["f_sales"].sum() > 0
 
 
 def name(end: pd.Timestamp) -> str:
