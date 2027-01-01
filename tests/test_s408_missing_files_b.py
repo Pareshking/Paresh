@@ -611,7 +611,7 @@ def test_the_script_of_sectors_stands_when_nobody_knows_who_was_in_a_sector():
 def test_sectors_tells_nothing_of_indices_it_does_not_have():
     """Without the long part of the index file: "The exchange's sector indices since –", "None began later", "0 of the exchange's 0 sector indices"."""
     from tests.test_s388_second_reader import cut, said
-    of = cut("sectors", "{const M=HELD.months", ",\n ()=>{put('agesline'")
+    of = cut("sectors", "{const M=HELD.months,m=MON[+M.at(-1)", ",\n ()=>{put('agesline'")
     before = PUT + "const MONTHEND=true,P={textContent:''},$=()=>({closest:()=>P});"
     held = {"months": ["2025-12-31", "2026-12-31"], "falls": {}}
     assert said(f"(()=>{of})();const out=[P.textContent,T_.later4]", [{"HELD": held}, {"HELD": {**held, "falls": {"Media": {"start": "2013-01-01"}}}}], before) == [["Not here yet.", "None"], ["", "One"]]
