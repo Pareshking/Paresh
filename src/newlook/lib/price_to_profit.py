@@ -417,6 +417,18 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
     return out
 
 
+def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | None, day: pd.Timestamp) -> pd.Series:
+    """How many shares each company has: its value over the close of the same day. A value of a week ago over today's close gave a share that fell by 15%
+    "18% more shares in a year". Without a close of that day: not known."""
+    c = caps.reindex(prices.index)
+    on = pd.to_datetime(c["AsOf"], errors="coerce") if "AsOf" in c else pd.Series(pd.NaT, index=c.index)
+    close = prices.astype(float).copy()
+    for d, g in on[on < day].groupby(on):
+        then = closes[:d].tail(1) if closes is not None else pd.DataFrame()
+        close[g.index] = then.iloc[0].reindex(g.index) if len(then) else np.nan
+    return pd.to_numeric(c["MarketCap"], errors="coerce") / close
+
+
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
@@ -426,8 +438,8 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     from src.loaders import app_pack, share_counts
 
     day = pd.Timestamp(day)
-    caps = _held(lambda: _rows(pd.read_csv(app_pack.resolve(REPO_MCAP_FILE))).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"], "nse_market_caps.csv",
-                 "a company whose number of shares is not held is counted by its profit a share", pd.Series(dtype=float))
+    caps = _held(lambda: _rows(pd.read_csv(app_pack.resolve(REPO_MCAP_FILE))).drop_duplicates("Symbol").set_index("Symbol"), "nse_market_caps.csv",
+                 "a company whose number of shares is not held is counted by its profit a share", pd.DataFrame(columns=["MarketCap", "AsOf"]))
     kinds = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse_classification.csv")).drop_duplicates("Symbol").set_index("Symbol"), "nse_classification.csv",
                   "an insurer or a holding company is not told from a company that lives on other income", pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
     eq = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True))[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
@@ -438,6 +450,6 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
     return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
                   unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
-                  price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
+                  price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})

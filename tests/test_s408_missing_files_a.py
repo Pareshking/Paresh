@@ -279,3 +279,14 @@ def test_the_value_of_a_company_is_told_with_its_own_day(tmp_path, monkeypatch, 
     got = said("const C={" + cut("screener", "  value:{h:'Worth'", "\n") + "};const out=C.value.x().replace(/\\u00a0/g,' ');", [dict(M=dict(asof="2026-12-31", **more)) for more in ({}, {"worth_on": "2026-12-23"}, {"worth_on": 0})],
                "const R$='Rs';")
     assert got == [f"The closing price times all shares, {when}, in Cr of rupees." for when in ("on 31 December", "on 23 December", "as we last had it; the day\u2019s values are not here yet")]
+
+
+def test_the_number_of_shares_is_a_value_over_the_close_of_its_own_day(tmp_path, inputs):
+    """With the values a week old over the closes of today, five of the 32 companies with "over 10% more shares than a year ago" were lost and others stood in."""
+    path = tmp_path / "data" / "nse_market_caps.csv"
+    made = lambda closes: price_to_profit.site_inputs(DAY, pd.Series({"AAA": 80.0}), closes, tmp_path).shares_now["AAA"]  # noqa: E731
+    path.write_text("Symbol,MarketCap,AsOf\nAAA,128000000000,2026-12-31\n", encoding="utf-8")
+    assert made(None) == 160.0
+    path.write_text("Symbol,MarketCap,AsOf\nAAA,160000000000,2026-12-23\n", encoding="utf-8")         # 100 rupees then, 80 now
+    assert made(pd.DataFrame({"AAA": [100.0, 80.0]}, index=pd.DatetimeIndex(["2026-12-23", "2026-12-31"]))) == 160.0
+    assert pd.isna(made(None)) and pd.isna(made(pd.DataFrame({"AAA": [80.0]}, index=pd.DatetimeIndex(["2026-12-31"]))))
