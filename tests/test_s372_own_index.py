@@ -128,7 +128,7 @@ def _actions(monkeypatch, closes, day, change):
     from src.newlook.lib import systems
     from src.ui import indices_data
     px = pd.DataFrame({"A": 1.0, "B": 2.0}, index=closes.index[closes.index >= T("2026-11-02")])
-    y = NS(as_of=day, book=pd.DataFrame({"Symbol": ["A"]}), ranking=pd.DataFrame({"Symbol": ["A"], "Company Name": ["A Ltd"]}), deep=px, emptied=None,
+    y = NS(as_of=day, book=pd.DataFrame({"Symbol": ["A"]}), ranking=pd.DataFrame({"Symbol": ["A"], "Company Name": ["A Ltd"]}), deep=px, emptied=None, unread=False,
            rules=NS(buffer_n=90, high_pct=.8, exit_ema=200), series=NS(equity=pd.Series(1.0, index=px.index)))
     monkeypatch.setattr(systems, "all_of", lambda site: dict.fromkeys(systems.LISTS, y))
     monkeypatch.setattr(indices_data, "frames", lambda: NS(until=lambda d: NS(close=closes[:d])))

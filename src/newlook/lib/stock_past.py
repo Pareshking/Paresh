@@ -41,6 +41,8 @@ def weekly(y: Any) -> dict:
 
     def made() -> dict:
         history = membership_for(y.system)
+        if not history:                 # its place then is not told among the companies of today
+            return {"days": [], "of": [], "place": {}}
         x = daily(y, y.as_of - pd.DateOffset(years=3))
         days = week_ends(x.index, first_month(history))
         r = snapshots(x, days, membership=history)

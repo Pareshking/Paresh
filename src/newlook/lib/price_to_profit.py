@@ -17,7 +17,6 @@ stood at 92 times on 24 December 2026 against 93 by the full count, and the midd
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -25,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.lib import profits
+from src.newlook.lib import changes, profits
 
 ROOT = Path(__file__).resolve().parents[3]
 FAR = 1.5           # a second way this many times away: not clear
@@ -39,6 +38,8 @@ OUTSIDE = "outside owners: whose the other income is, the file does not say"
 WHOSE_ONCE = "outside owners: who bore the one-offs, the file does not say"
 ODD_TAX = "an odd tax or a one-off: the file does not say which"
 MANY = "many new shares within the year"
+UNREAD = "the newest splits are not here yet"         # said for MANY while the nightly check of announced splits is missing: it may be one of them
+NO_TRADE = "whether other income is its trade is not known just now"       # without the file of trades: an insurer, or a company that lives on one-offs?
 WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "once_least": WHOSE_ONCE, "once_most": WHOSE_ONCE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
 
 
@@ -55,6 +56,8 @@ class Inputs:
     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
     filed_at: dict = field(default_factory=dict)  # (symbol, quarter end): when the exchange had the result
     unknown: str | None = None                  # why nothing can be counted for any company
+    unread: bool = False                        # the splits of the last days may be missing
+    sorted: bool = True                         # False: the file that says which company is an insurer or a holding company is not here
 
     def __post_init__(self):
         self.kinds = {r.Index: r for r in self.sector.itertuples()}
@@ -321,7 +324,7 @@ class _One:
         if filed <= 0:
             o["why_filed"] = "loss"
         elif _good(now) and _far(earned / now, filed):
-            o["why_filed"] = f"not clear: {MANY}"
+            o["why_filed"] = f"not clear: {UNREAD if x.unread else MANY}"
         else:
             o["filed"] = o["price"] / filed
         if kind:
@@ -336,6 +339,10 @@ class _One:
         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
                     once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
                     shares=(earned - sum(gone(core))) / now if _good(now) else c)
+        why = WHY | {"shares": UNREAD} if x.unread else WHY
+        if not x.sorted and filed > 0 and c < .5 * filed:
+            o["why_without"], o["business_a_share"] = f"not clear: {NO_TRADE}", None
+            return None
         whole = any(p.is_integer() and float(r.other_income).is_integer() for p, r in zip(profit, z))
         slack = (4 * 0.5 * (1 - USUAL) if whole else 0.03) * g / (sum(n) / 4)
         if c <= 0:
@@ -343,12 +350,12 @@ class _One:
             if c > -slack:
                 o["why_without"] = "not clear: hardly any profit or loss"
             elif filed > 0 and max(ways.values()) > 0.1 * filed:
-                o["why_without"] = "not clear: " + WHY[max(ways, key=ways.get)]
+                o["why_without"] = "not clear: " + why[max(ways, key=ways.get)]
             return None
         if c < max(3 * slack, 0.1 * filed):
             o["why_without"] = "not clear: hardly any profit is left"
         elif _far(min(c, *ways.values()), max(c, *ways.values())):
-            o["why_without"] = "not clear: " + WHY[max(ways, key=lambda k: abs(np.log(max(ways[k], 1e-9) / c)))]
+            o["why_without"] = "not clear: " + why[max(ways, key=lambda k: abs(np.log(max(ways[k], 1e-9) / c)))]
         else:
             o["without"] = o["price"] / c
         return None
@@ -485,8 +492,15 @@ def _held(read, what: str, costs: str, without):
         return without
 
 
+def _rows(table: pd.DataFrame) -> pd.DataFrame:
+    """The table itself; one without a row is a file that is not here, not one that says "none"."""
+    if table.empty:
+        raise ValueError("no row in it")
+    return table
+
+
 def _actions(root: Path) -> pd.DataFrame:
-    acts = pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"])
+    acts = _rows(pd.read_parquet(root / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"]))
     return acts.assign(ex_date=pd.to_datetime(acts["ex_date"]))
 
 
@@ -500,12 +514,9 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
     again = by["ex_date"].diff().dt.days.lt(6) & by["price_factor"].diff().abs().lt(1e-6)
     for (s, d), g in acts[~again].groupby(["symbol", "ex_date"]):
         out.setdefault(s, {})[d] = float(1 / g["price_factor"].prod())
-    from src.loaders import app_pack
-    log = _held(lambda: json.loads(Path(app_pack.resolve(root / "data" / "corporate_actions_log.json")).read_text(encoding="utf-8")), "corporate_actions_log.json",
-                "a split of the last days counts once the exchange's own list has it", {})
-    for r in log.get("announced", {}).get("rows", []):
+    for r in changes.rows_of(day, root):        # a close after the day is one of the new shares, whether our older ones are mended or not
         d = pd.Timestamp(r["ex_date"])
-        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and r.get("status") == "ok" and r.get("factor") and \
+        if set(r["kinds"]) <= {"split", "bonus", "consolidation"} and (r.get("status") == "ok" or r.get("by") == "exchange") and r.get("factor") and \
                 not any(abs((d - k).days) < 6 for k in out.get(r["symbol"], ())):
             out.setdefault(r["symbol"], {})[d] = 1 / r["factor"]
     return {s: sorted((d, k) for d, k in v.items() if d <= day) for s, v in out.items()}
@@ -528,6 +539,18 @@ def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT
     return out
 
 
+def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | None, day: pd.Timestamp) -> pd.Series:
+    """How many shares each company has: its value over the close of the same day. A value of a week ago over today's close gave a share that fell by 15%
+    "18% more shares in a year". Without a close of that day: not known."""
+    c = caps.reindex(prices.index)
+    on = pd.to_datetime(c["AsOf"], errors="coerce") if "AsOf" in c else pd.Series(pd.NaT, index=c.index)
+    close = prices.astype(float).copy()
+    for d, g in on[on < day].groupby(on):
+        then = closes[:d].tail(1) if closes is not None else pd.DataFrame()
+        close[g.index] = then.iloc[0].reindex(g.index) if len(then) else np.nan
+    return pd.to_numeric(c["MarketCap"], errors="coerce") / close
+
+
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
@@ -537,16 +560,18 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     from src.loaders import app_pack, share_counts
 
     day = pd.Timestamp(day)
-    caps = _held(lambda: pd.read_csv(app_pack.resolve(REPO_MCAP_FILE)).drop_duplicates("Symbol").set_index("Symbol")["MarketCap"], "nse_market_caps.csv",
-                 "a company whose number of shares is not held is counted by its profit a share", pd.Series(dtype=float))
-    kinds = pd.read_csv(root / "data" / "reference" / "nse_classification.csv").drop_duplicates("Symbol").set_index("Symbol")
-    eq = _held(lambda: pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True)[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
+    caps = _held(lambda: _rows(pd.read_csv(app_pack.resolve(REPO_MCAP_FILE))).drop_duplicates("Symbol").set_index("Symbol"), "nse_market_caps.csv",
+                 "a company whose number of shares is not held is counted by its profit a share", pd.DataFrame(columns=["MarketCap", "AsOf"]))
+    kinds = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse_classification.csv")).drop_duplicates("Symbol").set_index("Symbol"), "nse_classification.csv",
+                  "an insurer or a holding company is not told from a company that lives on other income", pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]))
+    eq = _held(lambda: _rows(pd.read_csv(root / "data" / "reference" / "nse" / "equity_l.csv", skipinitialspace=True))[["SYMBOL", "DATE OF LISTING"]], "equity_l.csv",
                "no company's day of listing is known", pd.DataFrame(columns=["SYMBOL", "DATE OF LISTING"]))
     listed = dict(zip(eq["SYMBOL"], pd.to_datetime(eq["DATE OF LISTING"], format="%d-%b-%Y", errors="coerce")))
     steps, parted = _held(lambda: (split_steps(day, root), parted_off(day, closes, root)), "nse_prices/actions.parquet", "no price is set against a profit", (None, None))
     prices = pd.to_numeric(prices, errors="coerce")
     counts = share_counts.by_company(prices.index, day, by_hand=root / "nse_index_rebuild" / "shares" / "counts.csv", changes=root / "data" / "share_changes.csv")
-    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
-                  price=prices, shares_now=caps.reindex(prices.index) / prices / CRORE, sector=kinds,
+    return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
+                  unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+                  price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
                   listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})

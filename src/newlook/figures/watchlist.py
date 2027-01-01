@@ -128,7 +128,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
         if y is None:
             continue
         rules = {"place": int(y.rules.buffer_n), "below_high": round((1 - y.rules.high_pct) * 100), "averages": 2 if y.rules.exit_ema != 50 else 1}
-        if getattr(y, "emptied", None):       # it holds no share
+        if getattr(y, "unread", None) or getattr(y, "emptied", None):       # what it holds is not known, or it holds no share
             continue
         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
         off = dict(y.plan.off_list or {})
@@ -176,7 +176,7 @@ def ahead(day: pd.Timestamp, still_due: pd.DataFrame) -> tuple[dict[str, list], 
     from src.engine import results_calendar as rc
     from src.loaders.nse_bundle import dividend_amount
     out: dict[str, set] = {}
-    cal, reach = rc.load(), {"read": iso(rc.fetched_on())}
+    cal, reach = rc.load(), {"read": iso(rc.fetched_on())} | ({"old": old} if (old := changes.old_calendar(day)) else {})
     if cal is not None:
         c = cal[cal["date"] > day].sort_values(["date", "results"], ascending=[True, False]).drop_duplicates(["symbol", "date"])
         for s, d, r in c[["symbol", "date", "results"]].itertuples(index=False):
@@ -195,7 +195,11 @@ def ahead(day: pd.Timestamp, still_due: pd.DataFrame) -> tuple[dict[str, list], 
                 paid = dividend_amount(text)
                 out.setdefault(r["symbol"], set()).add((iso(d), f"dividend of \u20b9{paid:g}" if paid and paid > 0 else "dividend"))
         far = meta["files"]["corporate_actions_recent.json"]["days_ahead"]
-        reach["list"] = iso(pd.Timestamp(meta["fetched_at_utc"]).tz_localize(None).normalize() + pd.Timedelta(days=far))
+        on = pd.Timestamp(meta["fetched_at_utc"]).tz_localize(None).normalize()
+        reach["list"] = iso(on + pd.Timedelta(days=far))
+        if on < day - changes.LATE:         # what was announced since is not in it
+            reach["listed"] = iso(on)
+            logger.warning("New look: NSE's list of coming actions (corporate_actions_recent.json) is of %s; the Watchlist says so.", on.date())
     except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("New look: NSE's list of coming actions not read (%s): no dividend is announced on the Watchlist.", type(exc).__name__)
     return {s: [list(e) for e in sorted(v)] for s, v in out.items()}, reach
@@ -217,7 +221,7 @@ def among_passing(y: systems.System) -> dict[str, int]:
     the rule's own selling line. A share that does not pass is not in it."""
     from src.engine.exit_watch import qualified_ranks
     try:
-        held = set() if getattr(y, "emptied", None) else set(y.book["Symbol"])
+        held = set() if getattr(y, "unread", None) or getattr(y, "emptied", None) else set(y.book["Symbol"])
     except Exception:  # noqa: BLE001 - the places stand without the list
         logger.exception("New look: the %s list's shares could not be read for the Watchlist.", y.system)
         held = set()
@@ -269,6 +273,13 @@ def ranked_rows(lists: dict[str, systems.System | None], closes: pd.DataFrame, s
     return out
 
 
+def market_closes(index: pd.Series, days: list, sessions: pd.DatetimeIndex) -> list[float]:
+    """The market's index at each of `days`. A file that ends one session before the last day stands with its day told; of one that ends sooner, a
+    day it does not reach has none: the close of weeks ago would make the market stand still."""
+    late = int((sessions > index.index[-1]).sum()) > 1
+    return [float("nan") if late and x > index.index[-1] else float(index.asof(x)) for x in days]
+
+
 def ahead_of_the_market(tm: Any, index: pd.Series, day: pd.Timestamp) -> int | None:
     """Of 100 shares that stood in the Nifty Total Market a year ago, how many did better than it since. The Dashboard's own count, on the same
     prices: today's shares would flatter it, because those that fell out are not among them (S403)."""
@@ -276,7 +287,7 @@ def ahead_of_the_market(tm: Any, index: pd.Series, day: pd.Timestamp) -> int | N
     from src.engine.systems import membership_for
     from src.loaders import former_members
     from src.newlook.lib import market_figures
-    history, back = membership_for(tm.system), index.index[index.index <= day - pd.DateOffset(years=1)]
+    history, back = membership_for(tm.system) or {}, index.index[index.index <= day - pd.DateOffset(years=1)]
     members = members_on(history, back[-1], canonical=True) if len(back) else None
     if not members:
         return None
@@ -305,7 +316,7 @@ def make(site: Any, first: bool = False) -> dict:
     ranked, beside, waiting, names, tm = all_.ranked, all_.beside, all_.waiting, all_.names, lists["total_market"]
     plan, rules = plans(lists)
     coming, reach = ahead(day, changed[changed["status"] == "due"])
-    limits = price_limits.AtLimit(day, sessions)
+    limits, known_to = price_limits.AtLimit(day, sessions), changes.known_to(day)
     delivery = {s: (limits.shares.get(s) or {}).get("delivery_since") or 1 for s in shares.nse.index[shares.nse["series"].isin(listed.FOR_DELIVERY)]}       # since when, where that is known
     back = {n: o for o, n in shares.new_code.items()}           # a file by the exchange's new code, a price still by the old one
     listed_on = {back.get(s, s): d for s, d in shares.nse["first"].items()}
@@ -323,12 +334,13 @@ def make(site: Any, first: bool = False) -> dict:
     check, fill = (pd.Timestamp(d) for d in next_rebalance(day))
     young = [s for s in shares.ranked.index if s in ranked.columns and (p := ranked[s].first_valid_index()) is not None and p > day - pd.DateOffset(years=2, days=-7)]
     d = {
-        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(index.asof(x)) for x in days], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
+        "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(v) for v in market_closes(index, days, sessions)], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
         "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
-        "lists": [int(lists[k] is not None) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
-        "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None), default=0),
+        "lists": [int(lists[k] is not None and not lists[k].unread) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
+        "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None and not y.unread), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
-        "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day),
-        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed()), "part": int(first),
+        "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day) if (sessions > index.index[-1]).sum() <= 1 else None,
+        "quiet": quiet(ranked[[s for s in tm.ranking["Symbol"] if s in ranked.columns]]), "limit": int(limits.known) or None, "last_year": int(bool(came)), "acts": int(changes.listed() and known_to is not None), "part": int(first),
+        **({} if known_to in (None, day) else {"acts_to": iso(known_to)}),
     }
     return {"as_of": iso(day), "due": dashboard.calendar(day), "D": d, "_with": {"NAMES": pieces.table("names", names)}, "_each": pieces.each("watchlist", rows)}
