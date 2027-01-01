@@ -15,6 +15,7 @@ import pandas as pd
 from src.core import datasets, disk_memo
 from src.core.config import INDICES_LOCAL
 from src.core.logger import logger
+from src.newlook import pages
 from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, past_prices, pieces, price_to_profit, profits, version
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number
@@ -75,6 +76,16 @@ def owners() -> dict:
 
 # ── the files ─────────────────────────────────────────────────────────────────
 
+def read_by(file: str, told: str) -> str:
+    """The pages that read a file of data/, from what each new page says it reads (its FILES), so that the page a late file touches is the one a reader finds it on
+    (S415: the institutions' file was put down to the Dashboard, which has no figure of it; Market has). `told` is today's pages' word for it
+    (core/datasets.py): it stands for what every page reads; "" for a file that today's Dashboard alone reads."""
+    from importlib import import_module
+    titles = {n: p.title for n, p in pages.built().items()}
+    have = [titles[p] for p in (*pages.MENU, "stock") if p in titles and p != "data" and file in getattr(import_module(f"src.newlook.figures.{p}"), "FILES", ())]
+    return told if told.startswith("Every page") or file in version.LISTS else ", ".join(have) or ("" if told == "Dashboard" else told)
+
+
 def file_rows() -> list[list]:
     """[name, daily, weekly or monthly, when it is brought up to date, how late it may be, its last date, who reads it], in the order the jobs run."""
     from src.loaders.nse_prices import closes_path
@@ -84,7 +95,7 @@ def file_rows() -> list[list]:
         if not path.exists() and d.file.endswith("nse_prices/closes.parquet"):
             path = closes_path() or path        # not in the repository: the published copy is what the pages read
         last = datasets.read_date(str(path), d.how, str(version.held(d.frozen_into.removeprefix("data/"))) if d.frozen_into else None)
-        out.append([d.name, d.kind, datasets.updates(d), d.lag, iso(last), d.readers])
+        out.append([d.name, d.kind, datasets.updates(d), d.lag, iso(last), read_by(d.file.removeprefix("data/"), d.readers)])
     return out
 
 

@@ -659,7 +659,7 @@ def notes_of(g: Ground, s: str, w: dict, p: pd.Series, whole: bool) -> list[list
                 what = f"{'A split' if kind == 'split' else 'Free shares'}: one share became {stock_words.number(round(many)) if abs(many - round(many)) < .02 else f'{many:.2f}'}"
             out.append([d, what + (f". Older prices count \u00d7 {factor:.3f}." if factor and factor == factor else ".")])
     if w["was"]:
-        out.append([iso(w["was"][2]), f"A new code: before it {w['was'][0]}" + (f", {w['was'][1]}" if w["was"][1] else "") + "."])
+        out.append([iso(w["was"][3]), f"A new code: before it {w['was'][0]}" + (f", {w['was'][1]}" if w["was"][1] and w["was"][1] != w["was"][0] else "") + "."])
     out = sorted(out)[-6:]
     return [[d, stock_words.day(d, True), t] for d, t in out]
 

@@ -122,7 +122,7 @@ def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp
         s = ix.close[k].dropna() if k in ix.close else pd.Series(dtype=float)
         if s.empty or s.index[-1] != day:
             continue
-        first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
+        first, year = s.index[0], ic.past_year(s, day)
         old = first <= base[12]
         each = s.reindex(s.index.union(days)).ffill(limit=LATE)[days]          # a day without a close, the first one too, keeps the last before it
         since = (each / (s[:base[12]].iloc[-1] if old else s.iloc[0]) - 1) * 100

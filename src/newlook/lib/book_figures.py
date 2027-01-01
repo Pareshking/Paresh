@@ -472,7 +472,7 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
                  "easy_to_sell": {"under_30_crore_a_day": sum(v < 30 for v in under), "under_10_crore_a_day": sum(v < 10 for v in under)}
                  if under else None},
         "back": {"earned_more_of_20": int((grown["now"] > grown["was"]).sum()), "cost_over_100_times": int((sure > 100).sum()),
-                 "cost_less_than_middle_of_range": None if middle_range is None else int((sure < middle_range).sum()),
+                 "costs_known": int(sure.notna().sum()), "cost_less_than_middle_of_range": None if middle_range is None else int((sure < middle_range).sum()),
                  "middle_growth_of_list_pct": number(grown["about"].median(), 0), "middle_growth_of_range_pct": number(all_grown["about"].median(), 0)},
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),

@@ -48,6 +48,12 @@ def line(values) -> list:
     return [round(lo, 4), round(hi, 4), "".join(out)]
 
 
+def past_year(s: pd.Series, day: pd.Timestamp) -> pd.Series:
+    """The closes of the year to `day`, from the last one on or before the same date a year back: the day the year's change is counted from, as for the shares
+    (calendar_momentum.year_window_start). Without it a change of −11.8% stood beside −11.5% from the one-year high (1 January 2027, S415)."""
+    return s[s.index[max(int(s.index.searchsorted(day - pd.DateOffset(years=1), side="right")) - 1, 0)]:day] if len(s) else s
+
+
 def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
     """Percent from the close of `start` to the close of `end`; None without either. On a special session (Sunday 8 November 2026) not every index has a
     close: then its last one of the week before stands for `start`."""
@@ -67,7 +73,7 @@ def every(close: pd.DataFrame, pe: pd.DataFrame, pb: pd.DataFrame, dy: pd.DataFr
         s = close[k].dropna()
         if groups.get(k) not in KINDS or s.empty:
             continue
-        first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
+        first, year = s.index[0], past_year(s, day)
         moved = [number(change(s, d, day), 6) if d is not None and d >= first else None for d in base.values()]
         high = change(year, year.idxmax(), day) if first <= base[12] and len(year) else None
         out.append([k, plain_name(names.get(k, k)), KINDS[groups[k]], iso(first), *(to_show(f[k].get(day)) if k in f else None for f in (pe, pb, dy)), number(high, 6), *moved,

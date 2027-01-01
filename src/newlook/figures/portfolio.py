@@ -225,14 +225,15 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
     w = pd.Series(dtype=float) if y.emptied else bf.periods(y)[-1][1]
     seen = y.assessed.set_index("Symbol") if len(w) else pd.DataFrame()
-    held = []
+    held, off = [], dict(y.plan.off_list or {}) if y.plan is not None else {}
     for s in w.index:
         a, b = float(px[:fill][s].iloc[-1]), float(px[s].iloc[-1])
         raw = y.series.marks if y.series.marks is not None and s in y.series.marks else y.deep
         last = raw[s].last_valid_index() if s in raw else None
         high = seen["vs 52W high %"].get(s) if s in seen.index else None
         held.append({"s": s, "w": number(w[s] * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
-                     "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last)})
+                     "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last),
+                     **({"st": seen["status"].get(s), "rule": bf.nearest(seen.loc[s], y.rules)[0], "pl": number(seen["Qualified rank"].get(s), 0)} if s in seen.index else {}), "off": off.get(s)})
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
@@ -240,7 +241,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
-            "line": round((1 - y.rules.high_pct) * 100)}
+            "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n}
 
 
 def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:

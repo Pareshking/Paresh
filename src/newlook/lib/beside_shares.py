@@ -54,5 +54,5 @@ def figures(broad: pd.Series, dividend_yield: pd.Series | None, record, day: pd.
     return {"record": {k: None if record is None else to_show(change(s, record, day), 1) for k, s in of.items()},
             "monthly": {k: v["now"] if v and not late[k] else None for k, v in three.items()},
             "years": rows, "with_dividends": None if whole is None or not rows else by_first_year({"index": whole, "gold": gold}, day)[0][2],
-            "under": [to_show((gold.iloc[-1] / gold.max() - 1) * 100, 1), iso(gold.idxmax())],
+            "under": [to_show((gold.iloc[-1] / gold.max() - 1) * 100, 1), iso(gold.idxmax())], "to": iso(gold.index[-1]),
             "twelve": [number(change(gold, d - pd.DateOffset(years=1), d)) for d in months]}

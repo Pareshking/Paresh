@@ -493,7 +493,7 @@ def _earns(w: dict, f: SimpleNamespace) -> None:
         g = None if a is None or not a["eps"] or not b["eps"] or a["eps"] <= 0 else (b["eps"] / a["eps"] - 1) * 100
         said = "from a loss" if a and a["eps"] is not None and a["eps"] <= 0 < (b["eps"] or 0) else "about the same" if g is not None and abs(g) < 2 else "a loss" if (b["eps"] or 0) <= 0 else None
         w["k2"] = (cap(said) if said else f"{pc(g)} {'more' if g > 0 else 'less'}") + (" for each share" if said != "a loss" else " in the last quarter") if g is not None or said else f"{price(b['eps'])} for each share" if b["eps"] else "Not comparable"
-        w["l2"] = f"{quarter(end)}" + (" against a year before" if a else "") + f", as filed: {price(b['eps']) if b['eps'] is not None else 'not known'}" + (f" after {inr(a['eps'], 2)}." if a and a["eps"] is not None else ".")
+        w["l2"] = f"{quarter(end)}" + (" against a year before" if a else "") + f", as filed: {price(b['eps']) if b['eps'] is not None else 'not known'}" + (f" after {MINUS if a['eps'] < 0 else ''}{inr(a['eps'], 2)}." if a and a["eps"] is not None else ".")
         w["h6"] = f"{quarter(end)}: profit for each share " + ("up " + pc(g) if g is not None and g >= 2 and not said else "down " + pc(g) if g is not None and g <= -2 and not said else said or f"{price(b['eps'])}" if b["eps"] is not None else "is not known") + "."
         w["s6"] = ("On a year before, as filed. " if a else "As filed. ") + "Other income is part of a lender\u2019s business, so it stays in."
     elif h:

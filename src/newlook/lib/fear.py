@@ -25,4 +25,4 @@ def figures(vix: pd.Series, nifty50: pd.Series, day: pd.Timestamp) -> dict | Non
     past = v.reindex(ahead.index).dropna()
     near = past[(past / v.iloc[-1] - 1).abs() <= NEAR]
     held = (ahead[near.index] <= near / np.sqrt(12)).mean() if len(near) >= 100 else None
-    return {**mf.usual(v, 1), "range_pct": number(v.iloc[-1] / np.sqrt(12), 0), "held_of_10": None if held is None else int(round(held * 10)), "held_days": len(near)}
+    return {**mf.usual(v, 1), "to": v.index[-1].date().isoformat(), "range_pct": number(v.iloc[-1] / np.sqrt(12), 0), "held_of_10": None if held is None else int(round(held * 10)), "held_days": len(near)}
