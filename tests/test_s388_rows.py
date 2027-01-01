@@ -2,12 +2,13 @@
 (S369, 3), the six shares whose profit was read before a split (S369, 1), a sector spelled two ways (S369, 9)."""
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from src.newlook.figures import actions, dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import names, price_to_profit
+from src.newlook.lib import names, past_prices, price_to_profit, shares, stock_words
 from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
@@ -85,6 +86,46 @@ def test_a_split_after_the_profit_was_read_is_counted_in(symbol):
     got = price_to_profit.table([symbol], price_to_profit.Inputs(day=T("2026-12-31"), quarters=q, price=pd.Series({symbol: close}), shares_now=pd.Series({symbol: value / close}),
                                                                  sector=kinds, steps={symbol: [(T(ex), float(became))]}))
     assert got.at[symbol, "filed"] == pytest.approx(close / (sum(eps) / became), rel=.01) == pytest.approx(times, abs=.4)
+
+
+# ── S373: one average of 200 days ─────────────────────────────────────────────
+
+def _year_of(closes: pd.Series):
+    from types import SimpleNamespace as NS
+    ranking = pd.DataFrame({"Symbol": ["ITC"], "Market Cap (Cr)": [1.0], "Horizons Scored": [5], "CMP": [float(closes.iloc[-1])], "52W High": [float(closes.max())],
+                            "% 50 EMA": [1.0], "% 200 EMA": [-.3], "% High": [-2.0]})
+    return NS(ranking=ranking, deep=closes.to_frame("ITC"), as_of=closes.index[-1], system="750")
+
+
+def test_the_guides_line_of_200_days_ends_where_the_rules_own_average_stands(monkeypatch):
+    """ITC, 31 December 2026: the picture's line stood at 297.70, the sentence under it said 0.3% under (297.25)."""
+    from src.engine import exit_watch, model_record
+    from src.newlook.figures import guide
+    days = pd.bdate_range("2021-01-01", "2026-12-31")
+    closes = pd.Series(300 + 60 * np.sin(np.arange(len(days)) / 90), index=days)
+    record = closes["2024-09-30":] * np.where(np.arange(len(closes["2024-09-30":])) % 5, 1.0, 1.004)         # the record's file differs a little from the long one
+    monkeypatch.setattr(past_prices, "daily", lambda own, wanted, since: (closes.to_frame("ITC"), None))
+    monkeypatch.setattr(model_record, "average_closes", lambda deep, system: record.to_frame("ITC"))
+    got = guide.averages(_year_of(closes))
+    rule = exit_watch.with_exit_average(pd.DataFrame({"Symbol": ["ITC"], "CMP": [float(closes.iloc[-1])]}), record.to_frame("ITC"))["% 200 EMA"].iloc[0]
+    assert (got["close"] / got["a200"][-1] - 1) * 100 == pytest.approx(rule, abs=.01) and None not in got["a200"]
+
+
+# ── S363: how much of a profit is other income ───────────────────────────────
+
+def test_other_income_is_named_from_a_quarter_up_on_the_stock_page_as_on_the_screener():
+    from tests.test_s388_stock import said as stock
+    says = lambda n: stock(earn__other=n)[0]["small"]  # noqa: E731
+    assert "as on the Screener; 39% of that profit is other income." in says(39) and "; 25% of that profit" in says(25)
+    assert all("of that profit" not in says(n) and "as on the Screener." in says(n) for n in (24, 5, None))
+    assert stock_words.other_part({"other": -12}) == ""
+    assert "r.other>=25?`as filed. ${r.other}% of this profit is other income`" in cut("screener", "D('Times a year", ")].join('')")
+
+
+def test_the_part_that_is_other_income_is_rounded_as_every_figure_is():
+    """Hindustan Unilever, four quarters to September 2026: 4,187 of 15,073 crore, 27.8 in 100."""
+    row = pd.Series({"why_filed": None, "why_without": None, "lender": None, "profit_a_share": 100.0, "business_a_share": 72.22, "filed": 33.1, "without": 45.9})
+    assert shares._in_times(row)["other"] == 28
 
 
 # ── S369, 9 and 3 ─────────────────────────────────────────────────────────────

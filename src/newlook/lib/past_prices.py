@@ -83,6 +83,19 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
     return out
 
 
+def average_200(closes: pd.Series, record: pd.Series | None) -> pd.Series:
+    """The average of 200 days as every page prints it: the record's own, which the rule sells by (S373). `record`: the closes it is counted on. They
+    begin at the end of September 2024, so until the average has forgotten its first day (400 sessions) the one over all `closes` stands."""
+    of = lambda x: x.ewm(span=200, min_periods=160).mean()  # noqa: E731
+    if record is None:
+        return of(closes)
+    own = of(record)
+    if len(record) and record.index[0] > closes.index[0] + pd.Timedelta(days=10):
+        at = record.index[400 if len(record) > 400 else min(160, len(record) - 1)]
+        own = pd.concat([of(closes)[:at - pd.Timedelta(days=1)], own[at:]])
+    return own
+
+
 def results_day(path: Path = RESULTS_DAY) -> dict | None:
     """How many of 100 shares moved more than 5% against the Nifty 500 on the session that answered their results, and on any other; the years."""
     try:
