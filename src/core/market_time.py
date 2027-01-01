@@ -215,8 +215,31 @@ def session_is_complete(day: date, *, now: datetime | None = None) -> bool:
 DOWNLOAD_SETTLES = time(22, 30)
 
 
-def session_is_downloadable(day: date, *, now: datetime | None = None) -> bool:
-    """Is ``day``'s daily bar worth requesting from the vendor yet?
+# ── The same evening, earlier (S413, 1 Jan 2027) ─────────────────────────────
+#
+# The first session that may settle before DOWNLOAD_SETTLES, or None: 22:30 IST for every session, as before S413.
+# This is the whole switch: with None every proof is ignored, one already written in the published store included.
+# A session then settles as soon as it is proven: NSE's own file of the day is out and complete, and Screener shows
+# NSE's official close (src/core/early_settle.py has the rule and its limits, scripts/early_look.py reads the two
+# sites). Off until a week of evenings has been watched: docs/archive/S413_EARLY_PRICES_2027-01-01.md.
+EARLY_SETTLE_FROM: date | None = None
+
+
+def proven_settled(day: date, early: datetime | None, *, now: datetime | None = None) -> bool:
+    """Has ``day``'s session been proven settled before 22:30? ``early`` is the proof: when NSE wrote that day's file."""
+    if EARLY_SETTLE_FROM is None or early is None or day < EARLY_SETTLE_FROM:
+        return False
+    at = _ist(early)
+    return at.date() == day and at <= _ist(now)
+
+
+def session_is_downloadable(day: date, *, now: datetime | None = None, early: datetime | None = None) -> bool:
+    """Is ``day``'s session settled: is its daily bar worth requesting from the vendor, and keeping?
+
+    The one answer for every place that asks (the catch-up, the Screener sync, the look before a fetch, the long
+    file's nightly build, the month-end list). Today's is settled from DOWNLOAD_SETTLES on, or earlier when ``early``
+    proves it (proven_settled). A caller that must wait for 22:30 whatever was proven passes no ``early``: the
+    month-end list does (scripts/build_extra_universe.due_signal_day).
 
     Stricter than :func:`session_is_complete`, and for a different caller. That
     one guards how a row already in hand may be DESCRIBED; this one guards
@@ -228,7 +251,7 @@ def session_is_downloadable(day: date, *, now: datetime | None = None) -> bool:
         return False
     if day < today:
         return True
-    return reference.time() >= DOWNLOAD_SETTLES
+    return reference.time() >= DOWNLOAD_SETTLES or proven_settled(day, early, now=reference)
 
 
 # ── When the published prices should reach a session ────────────────────────

@@ -12,6 +12,7 @@ API); a day marked "muhurat" there is a holiday with an evening session.
 
 from __future__ import annotations
 
+import calendar
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -79,6 +80,14 @@ def sessions(start, end) -> list[pd.Timestamp]:
     not sessions: a holiday there costs one failed request."""
     days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(), freq="D")
     return [d for d in days if not not_a_session(d)]
+
+
+def sessions_left(day: date) -> int:
+    """Sessions of `day`'s month after it, by NSE's list (a year it does not cover: weekdays). Read by the look before a
+    fetch (scripts/fetch_done.py) and the early settle (src/core/early_settle.py): both leave a month's last sessions alone."""
+    last = calendar.monthrange(day.year, day.month)[1]
+    later = (day.replace(day=n) for n in range(day.day + 1, last + 1))
+    return sum(1 for d in later if d.weekday() < 5 and not not_a_session(d))
 
 
 def announced_sessions() -> list[date]:
