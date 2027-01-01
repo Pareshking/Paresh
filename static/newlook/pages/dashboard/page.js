@@ -580,14 +580,14 @@ function lift(k,L){
       R.forEach((r,i)=>{const y0=t+i*rh,y=y0+(sm?22:0);
         s+=H(sm?0:g,sm?w:w-g,y0-(sm?6:9))+T(g,sm?y0+13:y+(twin*bh+(twin-1)*bg)/2+(r.c==null?5:-3),name(r),'n','start','style="font-size:var(--pic-fig);font-weight:var(--w-name)"');
         if(r.c!=null)s+=sm?T(w-g,y0+13,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num','end'):T(g,y+(twin*bh+(twin-1)*bg)/2+15,r.c?`${r.c} of the ${L.h.length}`:`none of the ${L.h.length}`,'num');
-        const pair=(j,m,mvv,c,ct,single,whole)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:var(${sm?'--pic-word':'--pic-name'});font-weight:var(--w-strong);fill:${ct}"`;
+        const pair=(j,m,mvv,c,ct,single)=>{const Y=y+j*(bh+bg),B=Y+bh-2,tx=`style="font-size:var(${sm?'--pic-word':'--pic-name'});font-weight:var(--w-strong);fill:${ct}"`;
           if(m)s+=`<rect x="${a0.toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,xm(m)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`;
-          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':whole!=null?whole+'%':m?un(m,0):'0%','num','start',tx);
+          s+=T(a0+(m?xm(m)+6:0),B,m==null?'no index':m?un(m):'0%','num','start',tx);
           if(single)s+=T(b0,B,`${single.n} ${sg(mvv)}${single.held?(sm?', ':' ')+single.held:''}`,'num','start',tx);
           else if(mvv!=null){const X=mvv*u;s+=`<rect x="${(X<0?z+X:z).toFixed(1)}" y="${Y.toFixed(1)}" width="${Math.max(1.5,Math.abs(X)).toFixed(1)}" height="${bh}" style="fill:${c}"/>`+T(X<0?z+X-6:z+X+6,B,sg(mvv),'num',X<0?'end':'start',tx)}
           if(!single)s+=VL(z,Y-1.5,Y+bh+1.5,'stroke:var(--ink);stroke-width:1.25')};
         let j=0;if(!sc)pair(j++,r.now,r.own,'var(--yours)','var(--yours-t)',r.own==null?null:one(r));
-        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)',null,r.p)});
+        pair(j,r.m,r.i,'var(--mkt)','var(--mkt-t)',null)});
       return{h:t+R.length*rh-(sm?6:10),svg:s}}});
 }
 function ways(v,L){

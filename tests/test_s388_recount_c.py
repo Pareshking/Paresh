@@ -54,3 +54,45 @@ def test_a_list_is_counted_from_its_own_trades_and_not_from_the_older_file(monke
             prices = pd.DataFrame(index=pd.bdate_range("2025-12-01", "2026-02-02"))
     got = portfolio.exposures(Y, {}).set_index("date")["weight"].to_dict()
     assert got == {pd.Timestamp("2025-12-01"): 5.0, pd.Timestamp("2026-01-01"): 15.0, pd.Timestamp("2026-02-01"): 20.0}
+
+
+def test_the_watchlist_counts_the_shares_of_a_year_ago_as_the_dashboard_does(monkeypatch):
+    """Of 100 shares that beat the market in twelve months: the members of that day, those that fell out since among them, and not today's list."""
+    from src.engine import membership, systems
+    from src.loaders import former_members
+    from src.newlook.figures import watchlist
+    d = pd.bdate_range("2025-11-03", "2026-12-31")
+    path = lambda end: np.linspace(100, end, len(d))  # noqa: E731
+    px = pd.DataFrame({"UP": path(150), "FLAT": path(100), "GONE": path(40), "OUT": path(60), "NEW": path(300)}, index=d)
+    index, day = pd.Series(path(110), index=d), d[-1]
+    asked = []
+    monkeypatch.setattr(systems, "membership_for", lambda system: {})
+    monkeypatch.setattr(membership, "members_on", lambda history, on, canonical=False: asked.append(on) or {"UP", "FLAT", "GONE", "OUT"})
+    monkeypatch.setattr(former_members, "with_former_members", lambda deep, history: deep)
+    monkeypatch.setattr(watchlist.past_prices, "daily", lambda own, wanted, since: (own[since:], day))
+    tm = type("Y", (), {"system": "x", "deep": px})()
+    assert watchlist.ahead_of_the_market(tm, index, day) == 25              # UP alone of the four; NEW joined since and is not asked
+    assert asked == [pd.Timestamp("2025-12-31")]
+    year = mf.three_ways(px, {"UP", "FLAT", "GONE", "OUT"}, index, asked[0], day)
+    assert year["beat_the_index_pct"] == 25                                 # the Dashboard's figure
+    assert watchlist.ahead_of_the_market(tm, index[-100:], day) is None      # an index that does not reach back: the page says nothing
+
+
+def test_the_picture_of_sizes_shows_the_tables_own_figure():
+    """10.44% stood as 11% in the picture, beside 10.4% in the table: whole numbers that must add up to 100 gave it the point left over."""
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "dashboard" / "page.js").read_text(encoding="utf-8")
+    draw = page[page.index("const pair=(j,m,mvv"):page.index("return{h:t+R.length*rh")]
+    assert "m?un(m):'0%'" in draw and "r.p" not in draw and "un(m,0)" not in draw
+
+
+def test_dashboard_and_screener_take_one_high_for_one_share():
+    """SRF stood 20.03% below its high on one page and 19.93% on the other, and ten young shares were on one page only."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine.calendar_momentum import rolling_year
+    px, _, _ = _a_year()
+    day = px.index[-1]
+    here = (px / rolling_year(px, HIGH_52W_MIN_OBSERVATIONS).max() - 1).iloc[-1]
+    there = (px.iloc[-1] / px[day - pd.DateOffset(years=1):].max() - 1).where(px.notna().sum() >= HIGH_52W_MIN_OBSERVATIONS)     # figures/screener.py, fitted
+    pd.testing.assert_series_equal(here, there, check_names=False)
+    assert here["OLD_TOP"] == 0 and here["LISTED"] == pytest.approx(-.3) and np.isnan(here["NEW"])
