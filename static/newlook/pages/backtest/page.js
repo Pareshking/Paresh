@@ -999,7 +999,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 /* the last setting and its result stay for this tab, so that a reload or a visit to another page loses nothing; the watchlist's draft is kept the same way */
 const TAB={k:'backtest-own-test',get(){try{const q=JSON.parse(sessionStorage.getItem(this.k)||'null');return q?.last===F.last?q:null}catch{return null}},set(){try{sessionStorage.setItem(this.k,JSON.stringify({last:F.last,d:pack(ST.d),run:!!ST.run&&!ST.run.cmp,done:ST.done?.R.got?{d:pack(ST.done.d),got:ST.done.R.got,nth:ST.done.nth}:null}))}catch{}},
   back(){const q=this.get(),L=new URLSearchParams(location.search).get('test');if(!q)return false;if(q.done){const d=unpack(q.done.d).d;hold(d,q.done.got);ST.done={d,R:solve(d,q.done.got),nth:q.done.nth,old:''}}if(L&&q.done?.d!==L){ST.done=null;return false}
-    ST.d=unpack(L||q.d).d;if(q.run&&!L)ST.note={c:'warn1',h:'The test was cut off when you left the page.',t:'It gave no result. Your changes are kept: press Apply.'};return true}};
+    /* from here the address names no test, or the last finished one: what was changed after it is in q.d */ST.d=unpack(q.d).d;if(q.run)ST.note={c:'warn1',h:'The test was cut off when you left the page.',t:'It gave no result. Your changes are kept: press Apply.'};return true}};
 
 /* ============ 4. THE SHEET ============ */
 const SH=$('#sheet'),ST={d:{set:null,ch:{}},done:null,run:null,note:null,view:'set',cmp:[],ask:null,from:'',taken:''},big1=matchMedia('(min-width:64em)');
@@ -1112,7 +1112,7 @@ const BUSY=6e3,poll=R=>{clearTimeout(clock);clock=setTimeout(()=>{if(ST.run!==R)
 function sorry(h,t,b=AGAIN){clearTimeout(clock);if(ST.run?.cmp)ST.bad=h+' '+t;else ST.note={c:'warn1',h,t,b};ST.run=null;stat();foot();pair();say2(h+' '+t)}
 addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==R.id)return;R.heard=performance.now();R.told=true;const held=!!R.busy;R.busy=!!m.busy;if(held!==R.busy&&(m.state==='run'||m.state==='wait')){foot();say2(R.busy?'The site is busy. Your test starts as soon as there is room.':'Your test runs now.')}
   if(m.state==='wait'||m.state==='run'){const was=R.ahead;Object.assign(R,{ahead:m.state==="wait"?m.ahead:0,usual:m.usual,part:m.part});stat();if(!!was!==!!R.ahead){foot();pair()}if(was&&!R.ahead&&!R.busy)say2('Running. Usually about '+secs(R.usual)+'.');return}
-  clearTimeout(clock);if(m.state==='done'){ST.run=null;hold(R.d,m.result);if(!R.cmp){finish(R.d,m.result);return pair()}if(R.cmp===ticked())return both(true);tried(R.d);stat();foot();return pair()}
+  clearTimeout(clock);if(m.state==='done'){ST.run=null;hold(R.d,m.result);if(!R.cmp){finish(R.d,m.result);return pair()}if(R.cmp===ticked())return both(true);oneMore(R.d);stat();foot();return pair()}
   if(m.state==='cannot')return sorry('This cannot run.',m.words,'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
   if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?cap(m.words)+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
   sorry('The test broke off.','It gave no result. Your changes are kept.')});
@@ -1153,9 +1153,10 @@ function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These 
   if(no.length)return ST.run?.cmp===ticked()?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:ST.run?'<p class="fine">Another test of yours is still running. When it is done, these can run.</p>':`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
   let us=S.map(R=>R.you||R.live);if(!us.every(u=>u.y5!=null))us=us.map(({y5,fall5,...u})=>u);
   return`<p class="fine">${monOf(a+1)} to ${monOf(b)}, the same months for all.</p>${table({...(S.find(R=>R.got)||S[0]),a,b},us,q.map(x=>x.n))}<p class="fine">Which of two looks better can be luck too. What it could do stands under each result.</p>`}
-const tried=d=>{const R=solve(d);if(counts(R)&&!BOX.c.includes(R.all)){BOX.c.push(R.all);keep()}};
+/* not `tried`: that is the list of the page's own changes, which seen() reads here (S422: under one name no test showed its result) */
+const oneMore=d=>{const R=solve(d);if(counts(R)&&!BOX.c.includes(R.all)){BOX.c.push(R.all);keep()}};
 /* the next of the two that has no figures. A test that came with a link and is run here first is one more that the reader has tried */
-function both(ran){const{q}=mates(),x=q.find(x=>!known(x.c));if(!ran&&ST.run)return;if(ran)q.filter(x=>x!==q.find(y=>!known(y.c))&&known(x.c)).forEach(x=>tried(x.d));
+function both(ran){const{q}=mates(),x=q.find(x=>!known(x.c));if(!ran&&ST.run)return;if(ran)q.filter(x=>x!==q.find(y=>!known(y.c))&&known(x.c)).forEach(x=>oneMore(x.d));
   ST.bad='';const B=x?bads(x.c):[];if(B.length)ST.bad='This cannot run. '+B[0][1];else if(x)return start(x.c,ticked()),pair();stat();foot();pair();if(ran&&!x)say2('The two stand side by side.')}
 /* a link that brings tests back */
 function bring(t){let L;try{L=JSON.parse(b64.d(t))}catch{L=null}if(!Array.isArray(L))return ST.note={c:'warn1',h:'This link could not be read.',t:'It may have been cut when it was sent. Copy it again.'};let n=0,g=0;

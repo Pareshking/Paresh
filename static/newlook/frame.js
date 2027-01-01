@@ -16,6 +16,7 @@ const here = () => new URL(location.href);
 
 /* ---------- which page an address means: the same rule as pages.named ---------- */
 const word = u => u.pathname.split('/').pop();
+const plain = w => {try {return decodeURIComponent(w)} catch {return w}};      // as the server reads it: a space, a letter of another script
 const pageOf = u => {const w = u.searchParams.get('stock') ? 'stock' : S.set.moved[word(u)] ?? word(u); return w};
 const keyOf = (u, page = pageOf(u)) => [page, ...(S.set.pages[page]?.asks || []).map(k => u.searchParams.getAll(k).at(-1) || '')].join('|');        // named twice: the last one counts, as on the server
 const folder = p => p.replace(/[^/]*$/, '');
@@ -203,11 +204,12 @@ function draw() {
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
   if (bad) return;
   menu(); S.drawn = S.key; say('Ready'); step('drawn');
-  if (f.sorry) tell(`<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
-  else if (f.busy) {tell(f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`);
-    S.timers.push(setTimeout(tell, 60000, `${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
+  const nopage = () => {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; return p.outerHTML + ' '}, no = S.lost ? nopage() : '';      // said before what else there is to say, never in its place
+  if (f.sorry) tell(`${no}<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
+  else if (f.busy) {tell(no + (f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`));
+    S.timers.push(setTimeout(tell, 60000, `${no}${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
+  else if (no) tell(`${no}The menu at the top leads to the others.`);
   else $('#ld-line').hidden = true;
-  if (S.lost) {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; tell(`${p.outerHTML} The menu at the top leads to the others.`)}
   back ? back() : land(); if (!S.queue) {step('whole'); keepShape()}
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
@@ -325,13 +327,13 @@ function frame(c) {
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
   }
-  const part = d.part?.[word(here())]; if (part && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + part);       // an old address whose page is now a part of another
   /* an address that is no page (S415): the page it means (/Screener), else the Dashboard, with a line that says so. Streamlit may have put the Dashboard's address there before this runs */
   if (d.lost) {
-    const [was, to] = d.lost, now = word(here()), first = S.was !== was; S.was = was;
+    const [was, to] = d.lost, now = plain(word(here())), first = S.was !== was; S.was = was;
     if (!to && (now === was || first && !now)) S.lost = [was];
     if (now === was) {history.replaceState(history.state, '', folder(location.pathname) + to + (to ? location.search + location.hash : '')); bar()}
   }
+  const part = d.part?.[word(here())]; if (part && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + part);       // an old address whose page is now a part of another
   const u = here(), page = d.pages[pageOf(u)] ? pageOf(u) : d.page, key = keyOf(u, page);
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
