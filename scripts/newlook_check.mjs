@@ -67,6 +67,17 @@ async function parts(p) {
     return [...new Set(said)];
   });
 }
+// The phone's tabs wear the colour of what lies under them (S356): also over a picture with a ground of its own (`lies`, theme.js), coming from above
+// and from below.
+const grounds = p => p.evaluate(async () => {
+  const bar = document.querySelector('.stops'), said = new Set(); if (!bar) return [];
+  for (const [n, e] of [...document.querySelectorAll('#nl .lies')].entries()) for (const from of [-900, 900]) {
+    const r = e.getBoundingClientRect(), y = r.top + scrollY + r.height / 2 - innerHeight * .965; if (r.height < 20) continue;
+    for (const top of [y + from, y]) { scrollTo({ top, behavior: 'instant' }); await new Promise(f => requestAnimationFrame(() => setTimeout(f, 120))); }
+    if (Math.abs(scrollY - y) < 2 && bar.dataset.on !== e.dataset.tone) said.add(`the tabs wear "${bar.dataset.on}" over the ${e.dataset.tone} ground of #${e.closest('figure')?.id} (strip ${n}, from ${from < 0 ? 'above' : 'below'})`);
+  }
+  scrollTo({ top: 0, behavior: 'instant' }); return [...said];
+});
 const done = async () => { await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0); };
 for (const width of [390, 1280]) {
   const p = await open(width), r = await folds(p); r.said.forEach(t => fault(`${width}: ${t}`));
@@ -81,6 +92,7 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   if (r.wide > 0) fault(`${width} ${scheme}: scrolls sideways by ${r.wide} px`);
   if (width < 768 && r.tabs !== null && r.tabs < 140) fault(`${width}: only ${Math.round(r.tabs)} px beside the tabs, the cloud's banner needs 140`);
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
+  if (scheme === 'light' && width === 390) for (const t of await grounds(p)) fault(`${width}: ${t}`);
   if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of await parts(p)) fault(`${width}: ${t}`);
   await p.context().close();
 }

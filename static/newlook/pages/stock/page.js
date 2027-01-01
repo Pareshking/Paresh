@@ -111,7 +111,8 @@ function life(){
       av.forEach(v=>{const yy=y(v)+5;if(!R_.some(q=>yy>q[0]-4&&yy-12<q[1]+2))s+=T(ph?w-8:w-pad,yy,inr(v),'','end')});
       /* the highest close of the picture, and the highest ever where that lies outside */
       s+=hiL;
-      return{h,svg:s+'<g class="cur"></g>',x,top:0,bot:h,cur:i=>{let b=null;P.forEach((p,k)=>{if(res.has(p.t)&&Math.abs(x(k)-x(i))<14&&(b==null||Math.abs(k-i)<Math.abs(b-i)))b=k});if(b!=null)openRes(res.get(P[b].t)[0]+'-30');
+      /* from where the dark is the larger part of what lies under the phone's tabs, at the left */const half=gy.filter((v,i)=>x(i)<250).sort((a,b)=>a-b);
+      return{h,svg:s+'<g class="cur"></g>',x,top:0,bot:h,lies:[['deep',half[half.length>>1]??fy,h]],cur:i=>{let b=null;P.forEach((p,k)=>{if(res.has(p.t)&&Math.abs(x(k)-x(i))<14&&(b==null||Math.abs(k-i)<Math.abs(b-i)))b=k});if(b!=null)openRes(res.get(P[b].t)[0]+'-30');
         return VL(x(i),0,gy[i])+`<g class="night">${VL(x(i),gy[i],bot)}${b!=null?rc(x(b)-3.5,bot-17,7,17,'due'):''}</g>`+(M?tip(x(i),MK[i][1],'var(--mkt)'):over==='fifty'&&P[i].f!=null?tip(x(i),y(P[i].f),'var(--ink)'):'')+tip(x(i),Y[i][1],C)}}}});
   $('#c-life .under').classList.add('night','darkink');
   /* the reading keeps the room of the longest one of all four choices: a press on the choices under the picture moves nothing */
@@ -188,7 +189,7 @@ function hundred(){
       const m=k3+1.5+cw/2;if(ph){s+=cw>46?T(m,end-44,R+V[3],'bg','middle')+T(m,end-25,cw>110?'stays with it':'stays','nm','middle'):`<g class="dawn">${T(k3-8,end-44,R+V[3],'bg','end')}${T(k3-8,end-25,'stays with its business','nm','end')}</g>`}
       else s+=cw>170?T(k3+18,end-66,R+V[3],'huge')+T(k3+18,end-41,'stays with its business','hd')+T(k3+18,end-19,'of each \u20B9100 it sells',''):`<g class="dawn">${T(k3-14,end-66,R+V[3],'huge','end')}${T(k3-14,end-41,'stays with its business','hd','end')}${T(k3-14,end-19,'of each \u20B9100 it sells','','end')}</g>`;
       const pts=[[V[0]*U_/2,b/2],[(X[1]+X[2])/2,b],[(X[2]+k3)/2,b],[m,h/2],[k4+5+oi*U_/2,end-40]];
-      return{h,svg:s+`<g class="cur"></g>`,pts,top:0,bot:h,cur:i=>i<3?rc(X[i]+2.5,b-7,V[i]*U_-5,7,'now'):i===3?`<rect x="${(k3+4).toFixed(1)}" y="${b}" width="${(cw-5).toFixed(1)}" height="${(end-b-4).toFixed(1)}" rx="3" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`:`<g class="dawn">${mark(k4+5,end-(ph?96:130),oi*U_,ph?94:128)}</g>`}}});
+      return{h,svg:s+`<g class="cur"></g>`,pts,top:0,bot:h,lies:[['deep',0,b+D_[0]*.45],['z1',b+D_[0]*.45,h]],cur:i=>i<3?rc(X[i]+2.5,b-7,V[i]*U_-5,7,'now'):i===3?`<rect x="${(k3+4).toFixed(1)}" y="${b}" width="${(cw-5).toFixed(1)}" height="${(end-b-4).toFixed(1)}" rx="3" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`:`<g class="dawn">${mark(k4+5,end-(ph?96:130),oi*U_,ph?94:128)}</g>`}}});
 }
 /* the last result against a year before, step by step. Small profits as amounts: in whole Cr no per cent is true */
 function stepsOf(){const b=D().q.at(-1),a=b&&qOf(twin(b.e));if(!a)return null;const g=(x,y)=>x>0&&y>0?(x/y-1)*100:null,bad=nc(b)?b:nc(a)?a:null;
