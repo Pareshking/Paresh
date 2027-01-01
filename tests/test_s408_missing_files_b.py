@@ -640,3 +640,25 @@ def test_indices_counts_no_record_without_the_day_of_the_markets_top():
     from tests.test_s388_second_reader import cut, said
     of = cut("indices", "{if(!B0){put('records'", "const k=REC") + "}"
     assert said(f"(()=>{of})();const out=T_.records||''", [{"B0": None}, {"B0": "2024-09-26"}], PUT) == ["Which indices have set a record since the market’s top is not here yet.", ""]
+
+
+def test_sectors_stands_when_the_list_cannot_be_made(files, monkeypatch, caplog):
+    """Without nse_tv_classification.csv the list's own sectors are not known, and the page stopped for a mark beside twenty shares."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import sectors as page
+    from src.newlook.lib import systems
+    assert len(sectors(files)["twenty"]) == 20
+
+    class NoList(NS):
+        @property
+        def book(self):
+            raise FileNotFoundError("nse_tv_classification.csv")
+    tm = systems.all_of(None, "total_market")["total_market"]
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": NoList(**{k: v for k, v in vars(tm).items() if k != "book"})})
+    assert sectors(files)["twenty"] is None and "the list could not be made" in caplog.text
+    assert page.on_the_list(tm) == [f"C{i:03d}" for i in range(20)]
+    from tests.test_s388_second_reader import cut, said
+    row = "const out=" + cut("sectors", "!HELD.twenty?", "]])}<p class")
+    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["whether it is on the list is not here yet"]
+    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is on the list, on paper", ""]

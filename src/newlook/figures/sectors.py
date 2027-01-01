@@ -71,6 +71,15 @@ def groups_of() -> dict[str, dict[str, str]]:
     return {"sector": {s: plain(v) for s, v in fetch_sector_map().items() if plain(v)}, "industry": {s: plain(v) for s, v in c["Industry"].items() if plain(v)}}
 
 
+def on_the_list(tm: systems.System) -> list[str] | None:
+    """The shares of the list; None, and a line in the log, when it could not be made (without nse_tv_classification.csv): the page marks them only."""
+    try:
+        return sorted(tm.book["Symbol"])
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("New look, Sectors: the list could not be made (%s); its shares are not marked.", type(exc).__name__)
+        return None
+
+
 def _held(name: str, columns: list[str], **how) -> pd.DataFrame:
     """A file of data/; without rows, and a line in the log, when it is not here or cannot be read: what it says is left out then."""
     try:
@@ -260,7 +269,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named)}
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
-    out["twenty"] = sorted(tm.book["Symbol"])
+    out["twenty"] = on_the_list(tm)
     out["deal"] = {}
     for lv in groups:
         big = [o["sp"]["6"] for o in g[lv].values() if o["n"] >= sc.RANKED and o["sp"]["6"]]
