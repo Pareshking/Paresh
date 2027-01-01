@@ -8,15 +8,15 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 
 | | What | Was | Who | Done |
 |---|---|---|---|---|
-| 1 | That day's prices, once by hand; every share's close compared with NSE's file | 22:37 | A | [ ] |
-| 2 | December locked, one start | 23:50 | A | [ ] |
-| 3 | The full read of the lock: S185, S272, S276, S278, S286, S160, S111, S188 (g) | 3 and 5 Jan | B, A | [ ] |
+| 1 | That day's prices, once by hand; every share's close compared with NSE's file | 22:37 | A | [x] 18:24: 1,603 of 1,603 |
+| 2 | December locked, one start | 23:50 | A | [x] 18:45 eight, 19:16 the other two (#916) |
+| 3 | The full read of the lock: S185, S272, S276, S278, S286, S160, S111, S188 (g) | 3 and 5 Jan | B, A | [x] clean: B 18:50 and 19:17; lead before 19:00 |
 | 4 | The practice books' first month | 3 Jan 09:43 | L | [ ] |
 | 5 | S358: the plan saved on 31 December against the trades booked | after 5 Jan | A | [ ] |
 | 6 | r2, r3, r4 merged, switch off; the file of a reader's own test | 2 Jan 03:05 | A, B reads | [ ] |
 | 7 | S412's five jobs | 2 Jan morning | A, B reads | [ ] |
 | 8 | S332: the repository's weekly copy, first run of its job (in place of the copy by hand of 4 Jan) | 3 or 4 Jan | A | [ ] |
-| 9 | S402, S375: old and new ranks, January's books and records with the single price file, on 1 January's closes: the table for the user | after the weekend | B | [ ] |
+| 9 | S402, S375: old and new ranks, January's books and records with the single price file, on 1 January's closes: the table for the user | after the weekend | B | [~] counted, B 18:54: nothing of weight moves; to the user |
 
 ## 2. Saturday 2 January
 
