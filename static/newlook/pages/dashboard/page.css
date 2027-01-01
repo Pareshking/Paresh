@@ -13,7 +13,7 @@
 .swap h2{font-size:var(--f-lead);font-weight:var(--w-strong);display:flex;align-items:center;gap:.6rem;padding-block-end:.35rem;border-block-end:2px solid var(--ink)}
 .swap li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.2rem 1rem;padding-block:.5rem .4rem;border-block-end:1px solid var(--hair);line-height:1.3}
 .swap li span{color:var(--ink2)}
-.hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr) minmax(17rem,20rem);gap:var(--s6) var(--s7);margin-block-start:clamp(.9rem,1.6vw,1.4rem)}
+.hero{display:grid;grid-template-columns:minmax(min-content,1.08fr) minmax(0,1fr) minmax(17rem,20rem);gap:var(--s6) var(--s7);margin-block-start:clamp(.9rem,1.6vw,1.4rem)}
 .hero-chart{grid-column:1/-1}
 .score{order:1}.four{order:2}.next4{order:3}.hero-chart{order:4}
 .score .sure{margin-block-start:.8rem}

@@ -89,7 +89,7 @@
   .lead-band.early{padding-block:.6rem .1rem}
   .when{margin-block:var(--s2) var(--s4);gap:var(--s3)}
   .duo{gap:var(--s3)}
-  .side-y{order:-1}.side-y .go{justify-self:stretch}
+  .side-y .go{justify-self:stretch}
   .sums{gap:.35rem}.sums label{flex:1 1 4.4rem}.sums label:first-child{flex:1 1 9rem}.sums span{padding-inline:.3rem;font-size:var(--f-note)}
   .sumbox{display:contents}.desk>.orders{order:1}.sumbox>.flow{order:2}.desk>.asks{order:3}.desk>.fine{order:4}
   .desk{gap:var(--s4)}

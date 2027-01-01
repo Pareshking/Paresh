@@ -167,7 +167,7 @@ h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(-
 }
 /* the head of a page: what it is about, the headline, one sentence. .lit: yellow, only on a day when something is due */
 .lead-band{padding-block:clamp(1.25rem,3.2vw,2.75rem) clamp(.6rem,1.2vw,1rem)}
-.lead-band.lit{background:var(--fill);color:var(--onfill);--ink:var(--onfill);--ink2:var(--onfill);--bg:var(--fill);--hair:var(--onfill-hair);padding-block-end:clamp(1rem,2vw,1.75rem)}
+.lead-band.lit{background:var(--fill);color:var(--onfill);--focus:var(--onfill);--ink:var(--onfill);--ink2:var(--onfill);--bg:var(--fill);--hair:var(--onfill-hair);padding-block-end:clamp(1rem,2vw,1.75rem)}
 .lead-band.lit .intro b{color:inherit}
 .kick{display:flex;align-items:center;gap:.7rem;font-size:var(--f-body);margin-block-end:.55rem;line-height:1.25}
 .intro{font-size:var(--f-lead);line-height:1.4;color:var(--ink2);margin-block-start:var(--s4)}
@@ -437,6 +437,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .rd span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
 .rd strong{color:var(--ink);font-weight:var(--w-strong)}
 .rd span:nth-of-type(1){min-inline-size:var(--w0,0px)}.rd span:nth-of-type(2){min-inline-size:var(--w1,0px)}.rd span:nth-of-type(3){min-inline-size:var(--w2,0px)}
+/* phone: the figures of a touched place far down a tall picture stand at the upper edge while it is on the screen (theme.js) */
+@media (max-width:47.99em){.rd-far{position:sticky;inset-block-start:0;z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--ink)}}
 .rd-all{position:absolute;inset-inline:0;visibility:hidden;pointer-events:none;block-size:0;overflow:hidden}
 /* its keys, drawn as the line itself is drawn: strong, .thin, .dash, .band (a line with ground under it), .sq (a dot) */
 .rd i{inline-size:1rem;block-size:.25rem;border-radius:1rem;flex:none}
@@ -509,4 +511,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 ::view-transition-group(*){animation-duration:var(--m-move)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 @media print{.stops,.stop,.figs{display:none}.bar{position:static}}
-@media (forced-colors:active){.key,.rd i,i.li,i.ix,i.mom,.kd,.chips input:checked+span{forced-color-adjust:none}}
+/* a picture keeps its own ground with its own colours: pale words of a dark part stood on white (S422) */
+@media (forced-colors:active){.key,.rd i,i.li,i.ix,i.mom,.kd,.chips input:checked+span,.seg input:checked+span{forced-color-adjust:none}.plot{forced-color-adjust:none;background:var(--bg)}}
+/* a phone with letters half as large again (260 px of them): what may not break on a usual phone may here */
+@media (max-width:19.9em){.seg{flex-wrap:wrap}.seg label>span,.rd span,.tag,.nb,.chips span,.btn{white-space:normal}}

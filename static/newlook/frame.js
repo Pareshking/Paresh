@@ -199,20 +199,34 @@ function draw() {
   if (back) S.body.innerHTML = S.html;
   if (!f.data) return none(`<b>${f.sorry}</b> Nothing saved is lost; load again in a minute.`);
   S.hold = !!back || history.state?.y != null;
-  const {key} = S; S.life?.end(); S.life = scope(() => {if (S.drawn === key) {step('whole'); keepShape()}}); S.root.className ? state('') : stop();      // the clock of the draw before too: "has not come yet" is not said once it has
+  const {key} = S; S.life?.end(); S.life = scope(() => {if (S.drawn === key) whole()}); S.root.className ? state('') : stop();      // the clock of the draw before too: "has not come yet" is not said once it has
   f.data._busy = !!f.busy;      // newer figures are on their way: a page does not call these late
   let bad = null; const failed = e => {if (!bad) {bad = e || Error('?'); fault(bad)}};
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
   if (bad) return;
-  menu(); S.drawn = S.key; say('Ready'); step('drawn');
+  menu(); S.drawn = S.key; say(document.title); step('drawn');
   const nopage = () => {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; return p.outerHTML + ' '}, no = S.lost ? nopage() : '';      // said before what else there is to say, never in its place
   if (f.sorry) tell(`${no}<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
   else if (f.busy) {tell(no + (f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`));
     S.timers.push(setTimeout(tell, 60000, `${no}${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
   else if (no) tell(`${no}The menu at the top leads to the others.`);
   else $('#ld-line').hidden = true;
-  back ? back() : land(); if (!S.queue) {step('whole'); keepShape()}
+  back ? back() : land(); if (!S.queue) whole();
+  arrive()
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
+}
+const whole = () => {step('whole'); names(); keepShape()};
+/* for who listens: a small sign beside words is no picture of its own, and a table without a name takes the heading it stands under (S422: sixty tables said "table") */
+function names() {
+  $$('svg:is(.ic,.ln):not([role],[aria-hidden])').forEach(s => s.setAttribute('aria-hidden', 'true')); const H = $$('main :is(h1,h2,h3,summary b)').reverse();
+  $$('main table:not([aria-label],[aria-labelledby])').forEach(t => {const h = !t.caption && H.find(h => h.compareDocumentPosition(t) & 4); if (!h) return;
+    const c = h.cloneNode(true); c.querySelectorAll('.slim').forEach(x => x.remove()); t.setAttribute('aria-label', c.textContent.trim().replace(/\s+/g, ' '))});
+}
+/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was */
+function arrive() {
+  if (S.came !== S.key) return; S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
+  const part = location.hash.length > 1 && $('main ' + CSS.escape(decodeURIComponent(location.hash.slice(1))).replace(/^/, '#'));
+  ((part && part.closest('[tabindex="-1"]')) || $('main section[tabindex="-1"]'))?.focus({preventScroll: true});
 }
 /* a page's own script goes to the part the address names each time it is drawn; when the frame knows where the reader stood (hold), that goes before,
    until he touches the page */
@@ -255,7 +269,7 @@ const stand = (y, was) => () => {
 function place() {
   if (!S.stay || S.hands) mark();      // for the page's own script: with a height kept it does not go to the part the address names
   const to = S.stay && !S.hands ? S.stay : stand(scrollY, seen(30));
-  const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea', e => e === document.activeElement);
+  const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea,section[tabindex]', e => e === document.activeElement);
   return () => {
     S.queue?.all();
     picks((i, on) => {if (i.checked !== on && (on || i.type !== 'radio')) {i.checked = on; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
@@ -290,7 +304,7 @@ function clicked(e) {
   if (u.hash && u.pathname === location.pathname && u.search === location.search) return void (S.drawn && stay(toPart(decodeURIComponent(u.hash.slice(1))), true));     // a part of this page: the browser's own work, held while the page grows
   e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1, from: S.page}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
-  show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
+  S.came = keyOf(u); show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
 }
 /* the same page and figures under another address (?list=): the page reads its choice from there */
 function again(hash) {if (location.search !== S.search && S.drawn) {S.search = location.search; S.drawn = ''; S.body.innerHTML = S.html; draw()} if (!hash) jump({top: 0}); else land()}
