@@ -141,7 +141,7 @@ def test_other_income_is_named_from_a_quarter_up_on_the_stock_page_as_on_the_scr
     assert "as on the Screener; 39% of that profit is other income." in says(39) and "; 25% of that profit" in says(25)
     assert all("of that profit" not in says(n) and "as on the Screener." in says(n) for n in (24, 5, None))
     assert stock_words.other_part({"other": -12}) == ""
-    assert "r.other>=25?`as filed. ${r.other}% of this profit is other income`" in cut("screener", "D('Times a year", ")].join('')")
+    assert "r.other>=25?`as filed. ${r.other}% of this profit is other income${r.other_was?', '+r.other_was:''}`" in cut("screener", "D('Times a year", ")].join('')")
 
 
 def test_the_part_that_is_other_income_is_rounded_as_every_figure_is():

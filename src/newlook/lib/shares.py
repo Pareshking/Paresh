@@ -158,7 +158,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 <= 0 < n0)):
             b["np1"], b["np0"] = shown(n1), shown(n0)
-        b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end)
+        b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end, small)
         b |= _kept_of_sales(g, ends, s in finance)
         v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, 12)]
         b["q8"] = None if any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
@@ -203,10 +203,11 @@ def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
     return "paper" if paper >= .5 * all_ else "invest" if paper + earned_ >= .5 * all_ else None
 
 
-def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end) -> dict:
-    """The same growth for each share, without other income: lower than the profit's where new shares were issued."""
+def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end, small: bool = False) -> dict:
+    """The same growth for each share, without other income: lower than the profit's where new shares were issued. `small`: the profit has no per cent, so
+    a share has none; how many more shares there are is told all the same."""
     out = {"share": None, "share_why": None, "bore": None, "more": None}
-    if growth is None and apart is None or e1 is None or e0 is None:
+    if growth is None and apart is None and not small or e1 is None or e0 is None:
         return out
     if e1 <= 0 or e0 <= 0:
         return out | {"share_why": "loss now" if e1 <= 0 else "loss a year ago"}
@@ -225,7 +226,7 @@ def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end) -> d
         return out | {"share_why": "not comparable"}
     # no numbers held: only where no outside owner holds a part, or his part would be counted as shares
     alone = abs((n1 / e1) / inputs.shares_now.get(s, np.nan) - 1) < .03
-    return out | {"share": shown(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
+    return out | {"share": None if small else shown(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
 
 
 def _kept_of_sales(g, ends, finance: bool) -> dict:

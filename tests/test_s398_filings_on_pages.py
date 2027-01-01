@@ -61,6 +61,9 @@ def test_no_per_cent_from_a_small_profit_in_whole_crores():
     row = lambda q: shares.earned(["AAA"], q, END, inputs(q), set())["AAA"]  # noqa: E731
     q = quarters(net=20., other=0., told=0)
     assert (row(q)["profit"], row(q)["profit_why"]) == (None, "too small") and row(quarters(net=20., other=0., told=8))["profit"] == 0
+    q.loc[11, "eps"] = 1.6                              # 12.5 crore shares where a year ago there were 10: told all the same
+    b = shares.earned(["AAA"], q, END, inputs(q, counts={"AAA": [(WAS, 10.), (END, 12.5)]}), set())["AAA"]
+    assert (b["share"], round(b["more"])) == (None, 25) and "25% more shares in a year" in shares.flags(b)
 
 
 # ---- price in times of profit ----
