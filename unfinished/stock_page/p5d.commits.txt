@@ -1,3 +1,7 @@
+a097054f S408: the market's change is not counted to an index close of weeks ago; the Screener tells no floor it has not read
+a64cb58a S408: Portfolio stands without the prices of the shares that left the 750; a share's page says when its limit is not known
+53d6316e S408: the number of shares is a company's value over the close of the value's own day
+9fea538f S408: a dividend and a profit a share are of today's shares, or not told, while a split is not checked
 1d0721ce S408: the Watchlist says of which day its list of dividends and splits to come is
 a939d788 S408: a company's value is told with its own day when it is not today's
 03aec0f3 S408: without the nightly check the splits are those of NSE's own list, told as not checked
@@ -6,7 +10,3 @@ c7955482 S408: the pages say of which day an old calendar is, and from when on a
 7073ef0c S408: a list of splits that is not here or old is no list without splits; an insurer needs the list of trades
 566bb2e8 S408: the next checks stand without the list of holidays
 bae7ff69 S408: limits without the closes at them are not none of them; a day of a count that is not here is no count
-a16244f4 S405, S406, S407: three jobs on the saved NSE files, a number each
-cb9f7261 S405: nothing more is deleted until the new pages are live and clean for three days (user, 1 January)
-a69e3fd9 S405: the ownership download is deleted; the result filings hold such numbers too
-b35e9b19 S405: tax numbers out of the saved ownership files, a row of its own
