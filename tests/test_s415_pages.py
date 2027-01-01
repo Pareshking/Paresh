@@ -79,3 +79,29 @@ def test_the_last_value_of_a_picture_is_the_one_of_the_table():
     for page in ("indices", "sectors"):
         piece = "const AB=" + repr(ic.SIGNS) + ";" + cut(page, "const line=([lo,hi,s", "\n") + ";const out=line(kept).at(-1);"
         assert said(piece, [{"kept": kept}, {"kept": [*kept[:3], None]}])[0] == -6.950123
+
+
+# ── Screener and Guide: one count of a usual week ─────────────────────────────
+
+def test_a_usual_week_is_the_same_on_screener_and_guide(monkeypatch):
+    """Guide: "a usual week changes five of the best 20"; Screener: "six". One counted every week, the other only the week after each month's end, here the wilder ones."""
+    import numpy as np
+
+    from src.engine import rank_history
+    from src.newlook.lib import guide_counts, usual_counts
+    days, codes = pd.bdate_range("2021-09-01", "2023-06-30"), [f"S{i}" for i in range(60)]
+    x = pd.DataFrame(100.0, index=days, columns=codes)
+    ends, weeks = guide_counts.days_of(days)
+    at, wild = {d: i for i, d in enumerate(days)}, {days[i] for d in ends[1] for i in range(days.get_loc(d) + 1, min(days.get_loc(d) + 6, len(days)))}
+
+    def snapshots(_x, asked, membership=None):
+        out = []
+        for d in asked:
+            turn = sum(1 for e in days[:at[d] + 1] if e in wild)            # the order turns only in the week after a month's end
+            score = np.roll(np.arange(60.0), turn)
+            out.append(pd.DataFrame({"date": d, "symbol": codes, "score": score, "in_index": True, "qualifies": True, "pct_of_high": 1.0}))
+        return pd.concat(out)
+    monkeypatch.setattr(rank_history, "snapshots", snapshots)
+    monkeypatch.setattr(usual_counts, "_new_ones", lambda *_: ([0], [0]))
+    guide = guide_counts.place_moves(snapshots(x, weeks), weeks)["others"]
+    assert usual_counts.count(x, {})["week"] == round(guide) < 5
