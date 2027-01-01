@@ -85,10 +85,10 @@ def test_a_sale_at_a_price_limit_counts_though_the_share_has_left_the_companies(
     y = NS(series=NS(equity=pd.Series(100.0, index=days)))
     limits = NS(known=True, held=set(days), on=lambda s, d: ("L", False) if d == days[2] else None)
     trades = [["GONE", "2026-12-28", "2026-12-30"]]
-    gone = pd.DataFrame({"GONE": [10.0, 9, 8, 7, 6]}, index=days)
-    with mock.patch.object(record, "frame", lambda _: gone), mock.patch.object(limit_trades, "periods", lambda _: [(days[0], pd.Series({"GONE": 1.0}))]):
+    gone = pd.DataFrame({"GONE": [10.0, 9, 8, None, 6]}, index=days)        # the day after the sale nobody dealt in it
+    with mock.patch.object(record, "frame", lambda _, filled=True: gone.ffill() if filled else gone), mock.patch.object(limit_trades, "periods", lambda _: [(days[0], pd.Series({"GONE": 1.0}))]):
         got = limit_trades.count(y, trades, days[0], limits, pd.DataFrame({"HERE": 1.0}, index=days))
-    assert [r[:3] for r in got["at"]] == [["GONE", "2026-12-30", "sell"]] and got["at"][0][4:6] == [8.0, 7.0]
+    assert [r[:3] for r in got["at"]] == [["GONE", "2026-12-30", "sell"]] and got["at"][0][4:6] == [8.0, 6.0]
 
 
 def test_places_passed_over_for_their_sector_are_told():
