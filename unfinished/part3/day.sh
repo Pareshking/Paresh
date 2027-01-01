@@ -38,7 +38,8 @@ import scripts.rehearse_january as r
 steps = r.night_steps; r.night_steps = lambda m, ref=None: steps(m, None)      # the Backtest's file is left as it is
 sys.exit(r.night(Path('$C'), Path('$K'), '$U'))
 PYEND
-  took night $?; cp $K/night_*.log $O/ 2>/dev/null; grep FAILED $O/night.log;;
+  took night $?; find $C/data $C/serve $K -type f -exec touch -h -d "$DAY 23:30" {} +        # the Data page shows when a file was written
+  cp $K/night_*.log $O/ 2>/dev/null; grep FAILED $O/night.log;;
 figs) files_on; cd $C; rm -f $O/*.json; [ -f $O/stocks.txt ] || fake $PY $P/three.py $C $K $DAY > $O/stocks.txt; cat $O/stocks.txt
   fake $PY $S/join/figs.py . $O screener guide market dashboard data sectors portfolio actions watchlist indices $(awk '{print "stock:"$1}' $O/stocks.txt) > $O/figs.log 2>&1; took figures $?; cut -c1-300 $O/figs.log;;
 check) cd $C; for x in later count2 storecheck; do [ -f $P/$x.py ] && { nice $PY $P/$x.py $DAY > $O/$x.txt 2>&1; echo "$x: $(tail -1 $O/$x.txt | cut -c1-300)"; }; done; took checks 0;;

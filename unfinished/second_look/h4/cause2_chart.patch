@@ -1,0 +1,16 @@
+--- a/src/newlook/lib/price_to_profit.py
++++ b/src/newlook/lib/price_to_profit.py
+@@ -125,10 +125,12 @@
+     told = [r for r in rows if _good(_outside(r))]
+     own, whole = sum(r.f_owners for r in told), sum(r.f_net for r in told)
+     g = min(1.0, max(own / whole, 0.5)) if whole > 0 and own > 0 else 0.75
++    if sum(abs(r.f_owners - r.f_net) for r in told) <= .04 * sum(abs(r.f_net) for r in told):
++        g = 1.0             # nobody outside holds a part, also where the quarters together were a loss (Delta Corp)
+     many = [r.f_owners / r.eps for r in told if abs(r.eps) >= 1]
+     out: list[float | None] = []
+     for r, x, borne in zip(rows, core, _borne(rows, rows, g)[0] if told else [0.0] * len(rows), strict=True):
+-        n = None if not _good(_outside(r)) else r.f_owners / r.eps if abs(r.eps) >= 1 or not many and r.eps else _median(many) if many else None
++        n = None if not _good(_outside(r)) else r.f_owners / r.eps if abs(r.eps) >= .2 or not many and r.eps else _median(many) if many else None
+         out.append(r.eps - ((r.f_net - x - r.w_once) * g + borne) / n if n else None)
+     return out
+ 

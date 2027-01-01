@@ -1,6 +1,6 @@
 """later.py DAY: every day, month or year after the morning after DAY that stands in a figure file (out_DAY/*.json), by page and key.
 Allowed and counted apart: days still to come that were known (holidays, results told ahead, ex-dates told ahead) are shown with their key, to be judged by eye."""
-import json, re, sys, pandas as pd
+import gzip, json, re, sys, pandas as pd
 from pathlib import Path
 DAY = pd.Timestamp(sys.argv[1]); O = Path('/tmp/claude-0/s/023438141657/scratchpad/past') / f'out_{sys.argv[1]}'; NEXT = DAY + pd.Timedelta(days=1)
 M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(); mon = '(?:' + '|'.join(M) + ')[a-z]*'
@@ -28,6 +28,12 @@ def walk(x, key, page):
 def hit(d, key, page, x):
     if d > NEXT: found.setdefault((page, key), []).append((d, x))
 for p in sorted(O.glob('*.json')): walk(json.loads(p.read_text()), '', p.stem)
+made = O.parent / sys.argv[1] / 'static/newlook/made'; (O / 'made.txt').write_text('\n'.join(str(p.relative_to(made)) for p in made.rglob('*')) if made.exists() else '')
+for p in sorted(made.rglob('*')) if made.exists() else []:          # the large parts a page fetches for itself
+    if p.is_file():
+        b = p.read_bytes(); b = gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b
+        try: walk(json.loads(b), '', 'made:' + p.parent.name.split('-')[0] + '/' + re.sub('[0-9A-Z&]{2,}', '*', p.stem)[:12])
+        except ValueError: walk(b.decode('utf8', 'replace'), '', 'made:' + p.parent.name + '/' + p.name)
 for (page, key), v in found.items():
     d = [a for a, _ in v]; s = str(max(v, key=lambda a: a[0])[1]); i = s.find(str(max(d).year)); print(f'{page:18s} {key[:90]:90s} {len(v):4d}  {min(d):%Y-%m-%d}..{max(d):%Y-%m-%d}  {s[max(0, i - 110):i + 60]!r}')
 print(f'{len(found)} places in {len(list(O.glob("*.json")))} files hold a day after {NEXT:%Y-%m-%d}')

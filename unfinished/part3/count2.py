@@ -23,10 +23,10 @@ for name, t in (('750', h['indices']['nifty_total_market']), ('500', h['indices'
     if name == '750':
         print('  rises:', ', '.join(f'{k} {v * 100:+.2f}' for k, v in r.nlargest(8).items())); print('  falls:', ', '.join(f'{k} {v * 100:+.2f}' for k, v in r.nsmallest(8).items()))
         k = pd.cut(r * 100, [-101, -10, -5, -2, 0, 2, 5, 10, 1000]).value_counts().sort_index(); print('  by size:', {str(a): int(b) for a, b in k.items()})
-i = pd.read_parquet(D + 'nse_indices_history.parquet'); j = pd.read_csv(D + 'nse_indices_recent.csv'); i['date'] = pd.to_datetime(i['date']); j['date'] = pd.to_datetime(j['date']); i = pd.concat([i, j[i.columns]])
-i = i[i['date'] <= DAY].sort_values('date'); nm = next(c for c in i.columns if c in ('index', 'name', 'index_name')); print('\nindex file columns', list(i.columns))
+i = pd.read_parquet(D + 'nse_indices_history.parquet'); j = pd.read_csv(D + 'nse_indices_recent.csv'); i['date'] = pd.to_datetime(i['date']); j['date'] = pd.to_datetime(j['date']); i = pd.concat([i, j[i.columns]]); v = pd.read_csv(D + 'fear_bonds_cash.csv', parse_dates=['date']); i = pd.concat([i, pd.DataFrame({'date': v['date'], 'key': 'india_vix', 'close': v['vix']})])
+i = i[i['date'] <= DAY].sort_values('date'); print()
 for n in ('Nifty 50', 'Nifty 500', 'Nifty Total Market', 'Nifty Next 50', 'Nifty Midcap 150', 'Nifty Smallcap 250', 'Nifty Microcap 250', 'Nifty Bank', 'India VIX'):
-    x = i[i[nm].str.lower() == n.lower()].set_index('date')['close']
+    x = i[i['key'] == n.lower().replace(' ', '_')].set_index('date')['close']
     if len(x) > 1: z = x.pct_change(fill_method=None); w = z[z.index < DAY]; b = w[w <= z.iloc[-1]] if z.iloc[-1] < 0 else w[w >= z.iloc[-1]]; print(f'  {n}: {x.iloc[-1]:.2f}, before {x.iloc[-2]:.2f} ({x.index[-2].date()}), {z.iloc[-1] * 100:+.2f}%; as large last {b.index[-1].date() if len(b) else "never"} since {x.index[0].date()}')
 # turnover of the 750 and the whole exchange, from the raw rows
 import pyarrow.parquet as pq

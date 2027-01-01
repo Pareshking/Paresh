@@ -225,6 +225,22 @@ days = SESS[SESS >= DAILY]
 index = sc.index[sc.index <= DAY].union(days)
 index = index[index.isin(SESS) | (index < DAILY)]
 newc, newv = sc.reindex(index), sv.reindex(index)
+from src.loaders import nse_bundle  # noqa: E402
+
+# The pack was stored with day and month exchanged in many rows; the site mends them on reading (nse_bundle.repair_swapped_dates). What its window
+# of 120 days cannot tell is told here by the exchange's yearly list (data/nse_prices/actions.parquet), then by the last day the row was still listed.
+acts = nse_bundle.repair_swapped_dates(acts)
+acts['ex_date'], acts['date'] = pd.to_datetime(acts['ex_date']), pd.to_datetime(acts['date'])
+true_days = pd.read_parquet(DATA / 'nse_prices/actions.parquet')
+true_days = set(zip(true_days['symbol'], true_days['kind'], pd.to_datetime(true_days['ex_date'])))
+odd = acts[(acts['date'] > pd.Timestamp('2023-01-01')) & (acts['ex_date'].dt.day <= 12) & (acts['ex_date'].dt.day != acts['ex_date'].dt.month)]
+last_listed = odd.groupby(['symbol', 'purpose', 'ex_date'])['date'].transform('max')
+turned = pd.to_datetime({'year': odd['ex_date'].dt.year, 'month': odd['ex_date'].dt.day, 'day': odd['ex_date'].dt.month})
+in_list = [(a, k, d) in true_days for a, k, d in zip(odd['symbol'], odd['kind'], odd['ex_date'])]
+turned_in_list = [(a, k, d) in true_days for a, k, d in zip(odd['symbol'], odd['kind'], turned)]
+fix = ~np.array(in_list) & (np.array(turned_in_list) | ((odd['ex_date'] - last_listed).dt.days > 25).to_numpy() & ((turned - last_listed).dt.days.between(-3, 5)).to_numpy())
+acts.loc[odd.index[fix], 'ex_date'] = turned[fix]
+say('nse_actions_pack.parquet', 'dates with day and month exchanged, turned back beyond what the site mends itself', rows=int(fix.sum()))
 split_days = acts[acts['kind'].isin(['split', 'bonus', 'consolidation', 'demerger', 'rights'])].assign(symbol=lambda a: a['symbol'].map(code_of)).groupby('symbol')['ex_date'].agg(lambda x: sorted(set(pd.to_datetime(x))))
 filled = jumps = guess = 0
 unfilled = []
