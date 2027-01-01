@@ -574,3 +574,35 @@ def test_indices_tells_what_the_middle_company_costs_only_when_nearly_all_are_co
     monkeypatch.setattr(page.price_to_profit, "middle", lambda *_: 35.0)
     got = page.middle_cost(NS(deep=pd.DataFrame(1.0, index=DAYS[-2:], columns=names)), set(names), DAY)
     assert (got is not None) == told and ("not told" in caplog.text) == (not told) and (not told or got["n"] == 120)
+
+
+# ── Sectors: the companies that left ──────────────────────────────────────────
+
+def test_sectors_tells_no_year_while_the_sector_of_those_that_left_is_not_known(files, caplog):
+    """Without nse_classification.csv healthcare had risen 9.3% in six months, for 10.8%, over 690 companies for 749."""
+    for s in list(files.groups)[:10]:
+        del files.groups[s]
+    d = sectors(files)
+    assert d["g"]["sector"]["Healthcare"]["sp"]["6"] is None and d["tells"] is None and d["pf"] == {} and d["g"]["sector"]["Healthcare"]["up"][0][1] == 140
+    assert "the sector of 10 of 150" in caplog.text
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_sectors_tells_no_change_by_value_while_the_value_of_those_that_left_is_not_known(files, monkeypatch, held):
+    """Without nse_market_caps.csv 15 of 18 sectors had done better by value than their middle company, for 13."""
+    from src.newlook.lib import systems
+    tm = systems.all_of()["total_market"]
+    tm.ranking = tm.ranking[10:]
+    monkeypatch.setattr(systems, "all_of", lambda *_: {"total_market": tm})
+    if not held:
+        (files.tmp / "nse_market_caps.csv").unlink()
+    big = sectors(files)["g"]["sector"]["Healthcare"]["big"]
+    assert big[1] is not None and (big[2] is not None) == held and (big[4] is not None) == held
+
+
+def test_the_script_of_sectors_stands_when_nobody_knows_who_was_in_a_sector():
+    """Its list of sectors was sorted by a lead that is not known without membership_history.json: the page stopped at its head."""
+    from tests.test_s388_second_reader import cut, said
+    piece = cut("sectors", "const ranked=l=>", "/* whole points") + cut("sectors", "const K=ranked", "/* without the lists") + cut("sectors", "const LEADS=", "if(!LEADS)")
+    one = lambda lead: {"sector": {k: {"n": 20, "sp": {"6": None if lead is None else [v, v]}} for k, v in (("A", 1), ("B", lead))}, "industry": {}}  # noqa: E731
+    assert said(piece + "const out=[K,LEADS]", [{"G": one(None)}, {"G": one(5)}]) == [[["A", "B"], False], [["B", "A"], True]]
