@@ -333,3 +333,25 @@ def test_a_phone_s_label_of_a_high_stays_on_its_screen_and_our_first_close_is_no
         got = [t["t"].replace("\xa0", " ") for t in page(f, f"span='all';life();return seen('c-life',{width}).texts")]
         assert label in got if label else not any("highest close" in t for t in got)          # EMBDL: 816.30 for 688.50
         assert sum("first" in t for t in got) == first, (ath, width, got)
+
+
+def test_two_long_comparisons_stand_side_by_side_on_the_narrowest_phone():
+    """54 pages at 320 px: "over 3 times" lay on "from a loss" under the quarter beside it."""
+    q = [quarter(e, v) for e, v in zip(ENDS[-8:], (-2.0, -2.0, -2.0, -2.0, 4.0, 4.0, 4.0, 4.0))]
+    for w, small in ((320, 4), (390, 0)):
+        svg = page(share(q), f"what='share';by='q';pairs();return seen('c-quarters',{w},16)")["svg"]
+        assert svg.count(">from a loss<") == 4 and svg.count('style="font-size:13px">from a loss<') == small, w
+
+
+def test_a_fall_in_a_month_is_written_inside_the_narrowest_phone():
+    """40 pages at 320 px: the minus of the first figure stood left of the screen."""
+    got = page(share([quarter(ENDS[-1], 2.0)], bars=[["1 month", "2026-11-30", -.7, -.9, .4], ["3 months", "2026-09-30", 5.0, 2.0, 1.0], ["6 months", "2026-06-30", 5.0, 2.0, 1.0], ["12 months", "2025-12-31", 5.0, 2.0, 1.0]]),
+               "three();return seen('c-three',320,0)")
+    assert min(b[1] for b in _boxes(got)) >= 0
+
+
+def test_two_years_that_all_went_to_lenders_have_room_for_both_figures():
+    """INDOCO, UFBL on a phone: of two figures over full columns the upper one stood outside the picture."""
+    y = [{"e": f"Mar {n}", "sales": 1, "net": 1, "x": 1, "eps": 1, "ex": 1, "m": 1, "mx": 1, "asfiled": False, "lend": v} for n, v in zip(range(2017, 2027), (20, 20, 20, 30, 20, 10, 9, 8, 763, 120))]
+    got = page(share([quarter(ENDS[-1], 2.0)], y), "lend();return seen('c-lend',390,16)")
+    assert min(b[3] for b in _boxes(got)) >= -1 and {"\u20b9763", "\u20b9120"} <= {b[0] for b in _boxes(got)}
