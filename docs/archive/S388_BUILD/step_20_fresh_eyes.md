@@ -1,6 +1,6 @@
 # The new pages with fresh eyes, beside the approved drawings (S388), 1 January 2027
 
-**Pages done:** Dashboard, Market, Stock page (SAILIFE, ITC), Screener, Portfolio, Actions, Sectors, Indices. **Pages left:** Watchlist, Data, Guide; the night look of all; the last run of all tests.
+**Pages done:** Dashboard, Market, Stock page (SAILIFE, ITC), Screener, Portfolio, Actions, Sectors, Indices, Watchlist (empty, and with seven shares). **Pages left:** Data, Guide; the night look of all; the last run of all tests.
 How: each page at 390 and 1280 px beside its drawing, every fold opened, every choice pressed once, a program that looks for words over words, dots and lines at 320 to 1920 px.
 
 ## Mended, worst first
@@ -19,6 +19,8 @@ How: each page at 390 and 1280 px beside its drawing, every fold opened, every c
 - **Sectors, Indices: the dark part began 17 px under its edge, every other part 73 to 90 px** (as drawn, but no other page does so): it has the room the dark parts of the other pages have.
 - **Sectors, Indices, the sortable tables:** the headings stood at two heights, the sorted one with its arrow on a line under it. All end on one line over their figures.
 - **Indices, phone:** the headline took a fourth line because of the heading rule below; the rule now never costs a line. In "Quarter by quarter" two paragraphs had no space between them.
+- **Watchlist:** the "0" of the scale lay on the blue edge when the market stood near 0; it stands beside it. The orange dot of a share on our list fell alone on a line of its own. Upright lines went through the names in the calendar.
+- **"What the marks mean", every page:** a second line stands under the words, not under the mark.
 - **Names of two lines, every table:** the last line stood on the row's rule. One line in `theme.css` (`.nl`).
 - **Headings everywhere:** a sentence's first short word no longer ends a line ("... swapped. In / November"), a short last word no longer stands alone. One line in `theme.js` (`HEAD`).
 
@@ -29,6 +31,7 @@ How: each page at 390 and 1280 px beside its drawing, every fold opened, every c
 - Portfolio, "And the sectors it does not hold?": its columns have no headings (as drawn): "6.2%" under "17 companies" is not explained there. A row of headings as in the fold above would do it.
 - Actions, "All columns": sorted by the room to the nearest line, but the first column shows the room to the 20% line, so 18.7% stands between 14.7% and 15.5%. It looks like a mistake on a phone, where only that column is seen.
 - Indices: on 31 December the Nifty 50 costs "20.7 times" in the part itself and "20.6 times" in "The whole record since 2012" (20.65, rounded two ways). Momentum 30 is "−23.9%" under its best lead in one picture, "−23.8%" in the next.
+- Watchlist, the calendar: with one date known among seven shares it draws seven rows of which six are empty. It fills when last year's days of results are held; until then the empty rows say nothing.
 
 ## Not looked at
 - A day with trades, late prices, an empty list: only the evening of 31 December.
