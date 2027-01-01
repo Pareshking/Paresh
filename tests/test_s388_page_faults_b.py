@@ -236,5 +236,5 @@ def test_no_list_of_changes_is_no_stop_and_not_none_of_yours_changed(tmp_path, m
     assert known == [False, False, True] and "listed()" in open(watchlist.__file__, encoding="utf-8").read()
     got = said(cut("watchlist", "function splitWords(){", "\n") + f"\nsplitWords();const out=T_.split{PLAIN};", [dict(D=dict(changed=[], acts=a)) for a in (0, 1)],
                PUT + "const has=()=>['ABC'],parts=c=>[c],ROWS={ABC:[1]},sh=()=>({name:'Abc'}),list=['ABC'];")
-    assert got == [" Not here yet: which of yours changed their number of shares in twelve months. The exchange\u2019s list of these changes could not be read.",
+    assert got == [" We do not know today which of yours changed their number of shares in twelve months.",
                    "In twelve months none of yours changed its number of shares."]
