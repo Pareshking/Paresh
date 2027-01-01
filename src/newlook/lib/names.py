@@ -1,0 +1,101 @@
+"""How the new pages name a company, a sector and a size of company. One place, so every page says the same."""
+from __future__ import annotations
+
+import re
+
+from src.core.company_names import SMALL, without_limited
+from src.core.company_names import calm as _calm  # noqa: F401  (lib/listed.py names the shares of one list by it)
+
+# Names the exchange prints in capitals, abbreviates or keeps after a change; every other name is the exchange's own without "Ltd."
+NAMES = {
+    "SIGMAADV": "Sigma Advanced Systems", "SBC": "SBC Exports", "GCSL": "Gretex Corporate Services", "SHUKRAMED": "Shukra Medtech",
+    "AEROPLANE": "Amir Chand Jagdish Kumar Exports", "KABRAEXTRU": "Kabra Extrusion", "ALIVUS": "Alivus Life Sciences",
+    "HMAAGRO": "HMA Agro Industries", "SPECTRUM": "Spectrum Electrical Industries", "RATNAVEER": "Ratnaveer Precision Engineering",
+    "WELSPUNLIV": "Welspun Living", "SONACOMS": "Sona BLW Precision Forgings", "THELEELA": "Leela Palaces Hotels & Resorts",
+    "MBAPL": "Madhya Bharat Agro Products", "ABDL": "Allied Blenders and Distillers", "TFCILTD": "Tourism Finance Corporation of India",
+    "PVRINOX": "PVR Inox", "ORIENTHOT": "Oriental Hotels", "RPEL": "Raghav Productivity Enhancers",
+    "SETL": "Standard Engineering Technology", "SKYGOLD": "Sky Gold and Diamonds", "CORONA": "Corona Remedies",
+    "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
+    # where the exchange's name would leave two shares alike, or one nobody knows it by (S374)
+    "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware",
+    # the exchange's own list has a wrong letter, or leaves half a word
+    "ZENSARTECH": "Zensar Technologies", "PANORAMA": "Panorama Studios International", "GENESYS": "Genesys International", "TRIVENI": "Triveni Engineering & Industries",
+    "ITDC": "India Tourism Development Corporation",
+}
+# Short names a reader knows better than the first word of the full one.
+SHORT = {
+    "DIVISLAB": "Divi\u2019s", "SONACOMS": "Sona BLW", "THELEELA": "Leela", "SHYAMMETL": "Shyam Metalics", "SSWL": "Steel Strips",
+    "SETL": "Standard Eng.", "PVRINOX": "PVR Inox", "HDFCBANK": "HDFC Bank", "HDFCLIFE": "HDFC Life", "HDFCAMC": "HDFC AMC",
+    "ICICIBANK": "ICICI Bank", "ICICIGI": "ICICI Lombard", "ICICIPRULI": "ICICI Pru Life", "SBIN": "SBI", "SBILIFE": "SBI Life",
+    "SBICARD": "SBI Cards", "WELSPUNLIV": "Welspun", "PGIL": "Pearl Global", "KPL": "Kwality Pharma", "AEROPLANE": "Amir Chand",
+    "ORIENTHOT": "Oriental Hotels", "ANANDRATHI": "Anand Rathi", "NITINSPIN": "Nitin Spinners", "M&M": "Mahindra", "LT": "L&T", "BAJAJ-AUTO": "Bajaj Auto", "LICI": "LIC", "INFY": "Infosys", "ITC": "ITC",
+    "MCX": "MCX", "GESHIP": "Great Eastern", "DIACABS": "Diamond Power", "NATIONALUM": "Nalco", "HINDCOPPER": "Hindustan Copper",
+    "JBCHEPHARM": "JB Chemicals", "KMCSHIL": "KMC Speciality", "RRKABEL": "RR Kabel", "AUBANK": "AU Bank", "UNIONBANK": "Union Bank",
+    "FEDERALBNK": "Federal Bank", "CANBK": "Canara Bank", "KTKBANK": "Karnataka Bank", "TECHM": "Tech Mahindra",
+    "ASHOKLEY": "Ashok Leyland", "BHARATFORG": "Bharat Forge", "M&MFIN": "Mahindra Finance",
+    "PINELABS": "Pine Labs", "ANUP": "Anup Eng.", "ARCIL": "Arcil", "GRAUWEIL": "Grauer & Weil",
+    "BBOX": "Black Box", "ICIL": "Indo Count", "FINEORG": "Fine Organic", "PFOCUS": "Prime Focus", "FORCEMOT": "Force Motors",
+    "WSTCSTPAPR": "West Coast Paper", "EMIL": "Electronics Mart",
+    "TMPV": "Tata (cars)", "TMCV": "Tata (trucks)", "FACT": "FACT", "FIBE": "Fibe",
+    "SUNPHARMA": "Sun Pharma", "GRINFRA": "GR Infra", "TCS": "TCS", "HINDUNILVR": "Hind. Unilever",
+}
+# NSE's 22 sectors in the short names every page uses.
+SECTORS = {
+    "Healthcare": "Healthcare", "Automobile and Auto Components": "Automobiles", "Consumer Services": "Consumer services",
+    "Realty": "Property", "Textiles": "Textiles", "Oil Gas & Consumable Fuels": "Oil and gas", "Services": "Services",
+    "Information Technology": "Technology", "Fast Moving Consumer Goods": "Everyday goods", "Consumer Durables": "Household goods",
+    "Financial Services": "Finance", "Capital Goods": "Capital goods", "Chemicals": "Chemicals", "Telecommunication": "Telecom",
+    "Power": "Power", "Metals & Mining": "Metals and mining", "Construction Materials": "Building materials",
+    "Construction": "Construction", "Media Entertainment & Publication": "Media", "Forest Materials": "Forest products",
+    "Diversified": "Diversified", "Utilities": "Utilities",
+}
+# First words too common to stand alone, whether or not another company of the lists begins with them.
+COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "general", "standard", "united", "allied", "steel",
+          "tourism", "life", "global", "first", "asian", "bombay", "tata", "bajaj", "adani", "jk", "gujarat", "madhya", "anand", "bliss"}
+LONGEST = 16
+# "M. K.", "P N", "J.K.", "M & B", "Mrs.": letters before a name are no name ("ITC", "BLS" in capitals are one)
+# "21st" alone names nothing
+COUNTED = re.compile(r"\d+(?:st|nd|rd|th)", re.IGNORECASE)
+INITIAL = re.compile(r"(?:\w\.)*\w\.?|Mrs?\.|Dr\.|&")
+
+
+def full(symbol: str, name) -> str:
+    """The company's name without "Ltd.", with a typographic apostrophe; its code when no name is held."""
+    if symbol in NAMES:
+        return NAMES[symbol]
+    return without_limited("" if name is None or name != name else str(name)) or symbol
+
+
+def shorts(names: dict[str, str]) -> dict[str, str]:
+    """{symbol: a short name for a picture}: the first words of the full name that no other company in `names` begins with, two at
+    least when the first is a common one, never cut inside a word; the exchange's code when that is too long."""
+    words = {s: n.split() for s, n in names.items()}
+    begins: dict[str, int] = {}
+    for w in words.values():
+        for n in range(1, len(w) + 1):
+            key = " ".join(w[:n]).lower()
+            begins[key] = begins.get(key, 0) + 1
+    out = {}
+    for s, w in words.items():
+        if s in SHORT:
+            out[s] = SHORT[s]
+            continue
+        n = 1 if len(w) == 1 or (w[0].lower() not in COMMON and len(w[0]) > 3) else 2
+        while n < len(w) and (w[n - 1].lower() in SMALL or COUNTED.fullmatch(w[n - 1]) or all(INITIAL.fullmatch(x) for x in w[:n]) or begins[" ".join(w[:n]).lower()] > 1):
+            n += 1
+        out[s] = " ".join(w[:n]).rstrip(",")
+        if len(out[s]) > LONGEST:      # still too long for a picture: the exchange's code, which is one word and unique
+            out[s] = s.capitalize() if len(s) > 4 else s
+    return out
+
+
+def sector_or_none(nse) -> str | None:
+    """The sector in the pages' short name, None where none is given: "not given" is no sector to rank in or to open."""
+    name = sector(nse)
+    return None if name == "Not given" else name
+
+
+def sector(nse) -> str:
+    """NSE's sector in the pages' short name; a sector we do not know keeps NSE's name. NSE's files write "Oil, Gas" and "Oil Gas": one sector."""
+    text = "" if nse is None or nse != nse else str(nse).strip()
+    return SECTORS.get(" ".join(text.replace(",", " ").split()), text or "Not given")

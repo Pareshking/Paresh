@@ -1,0 +1,39 @@
+import json,math,random
+import numpy as np
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/bt_step2/data2/'
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/work/bt_statistician/'
+p=json.load(open(D+'2_periods.json')); m=p['months']; lab=[x[0] for x in m]
+r=np.array([x[1] for x in m])/100; b=np.array([x[3] for x in m])/100
+rng=np.random.default_rng(1)
+def sh(x): return x.mean()/x.std(ddof=1)*12**.5
+def cagr(x): return np.prod(1+x)**(12/len(x))-1
+def boot(x,y,f,B=4000,L=12):
+    n=len(x);o=[]
+    for _ in range(B):
+        i=[]
+        while len(i)<n:
+            s=rng.integers(n); i+= [(s+k)%n for k in range(L)]
+        i=np.array(i[:n]); o.append(f(x[i],y[i]))
+    return np.array(o)
+for st in ['1999-07','2010-01']:
+    k=lab.index(st); x,y=r[k:],b[k:]; T=len(x)/12
+    a,c=sh(x),sh(y); se=lambda s:math.sqrt((1+s*s/2)/T)
+    d=boot(x,y,lambda u,v:sh(u)-sh(v))
+    print(st,'months',len(x),'sharpe0',round(a,2),'+-',round(se(a),2),'index',round(c,2),'+-',round(se(c),2),'naive se diff',round(math.hypot(se(a),se(c)),2),'paired diff',round(a-c,2),'se',round(d.std(),2),'share>0',(d>0).mean())
+    h=(x>y); print('  ahead',h.sum(),len(h),round(h.mean()*100,1),'se',round(50/len(h)**.5,1),'mean lead when ahead',round((x-y)[h].mean()*100,2),'when behind',round((x-y)[~h].mean()*100,2),'median',round(np.median(x-y)*100,2),'up',(x>0).sum(),(y>0).sum())
+    # autocorr of hits
+    hh=h-h.mean(); print('  ac1 hits',round((hh[1:]*hh[:-1]).mean()/hh.var(),2),'boot se hits',round(boot(x,y,lambda u,v:(u>v).mean()*100,2000).std(),1))
+print('last 36 ahead',(r[-36:]>b[-36:]).sum(),'last 60',(r[-60:]>b[-60:]).sum(), 'worst stretch 36:',min((r[i:i+36]>b[i:i+36]).sum() for i in range(len(r)-35)),max((r[i:i+36]>b[i:i+36]).sum() for i in range(len(r)-35)))
+dd=r-b; print('3y band', round(1.96*dd.std()*12**.5/3**.5*100,1), 'last36 own', round(1.96*dd[-36:].std()*12**.5/3**.5*100,1))
+# gap by start
+print('gap by start:')
+for st in ['1999-07','2000-01','2005-01','2008-01','2010-01','2012-01','2013-01','2015-01','2016-12','2018-01','2019-01','2020-01','2021-01','2021-12','2022-12','2023-12','2024-07','2025-01','2025-12']:
+    k=lab.index(st); x,y=r[k:],b[k:]; f=cagr if len(x)>=12 else (lambda z:np.prod(1+z)-1)
+    print(st,round(f(x)*100,1),round(f(y)*100,1),round((f(x)-f(y))*100,1),end=' | ')
+print()
+for w in (12,36,60):
+  for st in ['1999-07','2010-01']:
+    k=lab.index(st); x=[(np.prod(1+r[i:i+w])**(12/w)-1)*100 for i in range(k,len(r)-w+1)]; y=[(np.prod(1+b[i:i+w])**(12/w)-1)*100 for i in range(k,len(r)-w+1)]
+    x,y=np.array(x),np.array(y); print(w,st,len(x),'worst',x.min().round(1),lab[k+x.argmin()],'med',np.median(x).round(1),'made money',(x>0).mean().round(3)*100,'ahead',(x>y).mean().round(3)*100,(x<=y).sum(),'idx worst',y.min().round(1))
+t=json.load(open(D+'3_trades.json')); print({k:(v if not isinstance(v,list) or len(v)<40 else len(v)) for k,v in t.items() if k!='rows'}); 
+rows=t.get('rows') or t.get('trades'); print(rows[0]); 

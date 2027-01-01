@@ -1,0 +1,27 @@
+"""Own count: caps, places in sector, passes, moves, usual day's money, results days, Kotak's sector, periods."""
+import pandas as pd,numpy as np,json
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/';D=S+'data/'
+L=pd.Timestamp('2026-12-24')
+T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol'); M=pd.read_parquet(D+'rankings/smaller_companies.parquet').set_index('Symbol')
+print([c for c in T.columns])
+CL=pd.read_csv(D+'lists/classification.csv').set_index('Symbol')
+p=lambda t:(t['Above 50 EMA']==True)&(t['Near 52W High']==True)
+print('pass',p(T).sum(),p(M).sum())
+for s,t in [('SAILIFE',T),('ITC',T),('KOTAKBANK',T),('RATNAVEER',M)]:
+    r=t.loc[s]; ind='Industry' if 'Industry' in t else None
+    sec=t.Industry; g=t[sec==sec[s]].sort_values('Rank'); sc=CL.Sector.reindex(t.index); g2=t[sc==sc[s]].sort_values('Rank')
+    print(s,'cap',round(r['Market Cap (Cr)'],1),'rank',r.Rank,'score',round(r.Score,3),'sector',sec[s],len(g),list(g.index).index(s)+1,int(p(g).sum()),'| by classification',sc[s],len(g2),list(g2.index).index(s)+1,int(p(g2).sum()), 'ATH',r['ATH'],r['% ATH'],r['ATH Source'], [r[k] for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)']])
+    print('   first of its sector:',[(k,int(g.Rank[k])) for k in g.index[:3]])
+B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet'); B.index=pd.to_datetime(B.index);V.index=pd.to_datetime(V.index)
+raw=pd.read_parquet(D+'prices/raw_daily_2010_on.parquet',columns=['date','symbol','series','close','high','low','value'],filters=[('symbol','in',['SAILIFE','ITC','RATNAVEER','KOTAKBANK'])]); raw['date']=pd.to_datetime(raw.date)
+N=pd.read_csv(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date').nifty500.dropna()
+for s in ['SAILIFE','ITC','RATNAVEER','KOTAKBANK']:
+    v=raw[raw.symbol==s].groupby('date').value.sum()/1e7
+    m=v['2025-12-01':].groupby(v['2025-12-01':].index.to_period('M')).median().round(1)
+    print(s,'20 to 24 Dec',round(v[:L].tail(20).median(),1),'20 to 21 Dec',round(v[:'2026-12-21'].tail(20).median(),1),'20 to 24 Dec 2025',round(v[:'2025-12-24'].tail(20).median(),1)); print('   months',{str(k):float(x) for k,x in m.items()}); print('   days',v.tail(4).round(1).to_dict())
+    if s!='RATNAVEER':
+        q=B[s].dropna(); mv=(q.pct_change()*100).tail(250); a=mv.abs(); print('   ordinary',round(a.median(),2),'last',round(mv.iloc[-1],2),'larger than',round((a<a.iloc[-1]).mean()*100)); e=q.ewm(span=200,adjust=True).mean(); e5=q.ewm(span=50).mean(); print('   ema200 adj T/F',round(e.iloc[-1],2),round(q.ewm(span=200,adjust=False).mean().iloc[-1],2),'ema50',round(e5.iloc[-1],2),'1y high',q[L-pd.DateOffset(days=365):].max(),q[L-pd.DateOffset(days=365):].idxmax().date(),'all high',q.max(),q.idxmax().date())
+F=pd.read_parquet(D+'extra/results_filings.parquet'); k=F[F.symbol=='KOTAKBANK'].sort_values('quarter_end'); print(k.tail(9).to_string())
+b=pd.read_csv(D+'events/board_meetings.csv'); print(b[(b.symbol=='KOTAKBANK')&(b.results==1)].to_string())
+q=B['KOTAKBANK'].dropna(); c=q.pct_change()*100; n=N.pct_change()*100
+for d in ['2025-01-20','2025-05-02','2025-05-05','2025-05-06','2025-05-07','2025-07-28','2025-10-27','2026-01-27','2026-05-04','2026-07-20','2026-10-26']: print(d,round(c[pd.Timestamp(d)],2),'nifty500',round(n[pd.Timestamp(d)],2))

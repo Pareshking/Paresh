@@ -1,0 +1,13 @@
+import pandas as pd,json,numpy as np
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'
+exec(open(S+'work/profit_rule/count.py').read().split("out={}")[0])
+d=json.load(open('/home/user/Paresh/docs/archive/S350_PANEL_2026-12-28/design_d/facts/facts_d.json')); F=d['facts'][3]
+a,b=pd.Timestamp('2026-09-30'),pd.Timestamp('2025-09-30')
+U={'total_market':'total_market_750','nifty_1000':'nifty_1000','smaller_companies':'smaller_companies'}
+for k,s in F['series'].items():
+    sy=[r[0] for r in s['rows']]; R=pd.read_parquet(D+f'rankings/{U[k]}.parquet'); un=[x for x in R.Symbol if x in P.columns]
+    out=[]
+    for T,n in((P,'with'),(X,'without')):
+        A,B=T.loc[a].reindex(sy),T.loc[b].reindex(sy); g=((A/B-1)*100).where(B>0); g2=g.where(B>0,np.where(A>B,1e9,-1e9)); ua,ub=T.loc[a].reindex(un),T.loc[b].reindex(un); ug=((ua/ub-1)*100)[ub>0]
+        print(k,n,'earned more',int((A>B).sum()),'of',int((A.notna()&B.notna()).sum()),'middle',round(g2.median(),1),'pos only',round(g.median(),1),'range',round(ug.median(),1)); out.append(g.round(0))
+    z=pd.DataFrame({'with':out[0],'without':out[1],'np_ago':P.loc[b].reindex(sy),'np_now':P.loc[a].reindex(sy),'x_ago':X.loc[b].reindex(sy).round(0),'x_now':X.loc[a].reindex(sy).round(0)}); print(z.to_string())

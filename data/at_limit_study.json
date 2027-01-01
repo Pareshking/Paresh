@@ -1,0 +1,29 @@
+{
+ "from": "2016-04-01",
+ "to": "2026-12-31",
+ "shares": 3720,
+ "one_price": 27,
+ "one_price_days": 30003,
+ "moved": 61,
+ "moved_days": 57847,
+ "worst_day": {
+  "on": "2020-03-23",
+  "of_100": {
+   "Nifty 100": 5,
+   "150 middle-sized": 15,
+   "250 small": 24
+  }
+ },
+ "spells": {
+  "n": 2028,
+  "companies": 356,
+  "one": 65,
+  "two": 18,
+  "three_four": 10,
+  "five": 6,
+  "year_after": -4,
+  "usual_after": -1,
+  "year_companies": 121,
+  "year_cases": 320
+ }
+}

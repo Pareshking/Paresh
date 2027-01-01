@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample page: one of every shared part</title>
+<meta name="description" content="One of every shared part of the site. Every figure on it is made up.">
+<meta name="theme-color" content="%%day-z1%%" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="%%night-z1%%" media="(prefers-color-scheme: dark)">
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#lines">Skip to the first part</a>
+<p id="say" class="vh" role="status"></p>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <nav class="site" id="site" aria-label="Site">
+      <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Sample</button>
+      <ul id="menu" class="menu" popover="auto">
+        <li><a href="#lines" aria-current="page">Sample</a></li><li><a href="#lines">Dashboard</a></li><li><a href="#lines">Actions</a></li><li><a href="#lines">Screener</a></li><li><a href="#lines">Portfolio</a></li><li><a href="#lines">Market</a></li><li><a href="#lines">Indices</a></li><li><a href="#lines">Sectors</a></li><li><a href="#lines">Watchlist</a></li><li><a href="#lines">Backtest</a></li><li><a href="#lines">Configuration</a></li><li><a href="#lines">Data</a></li><li><a href="#lines">Guide</a></li>
+      </ul>
+    </nav>
+    <fieldset class="pick"><legend class="vh">Which sample to show</legend>
+      <div class="seg">
+        <label><input type="radio" name="pick" value="0" checked><span>First <span class="wide">sample</span></span></label>
+        <label><input type="radio" name="pick" value="1"><span>Second <span class="wide">sample</span></span></label>
+        <label><input type="radio" name="pick" value="2"><span>Third <span class="wide">sample</span></span></label>
+      </div>
+    </fieldset>
+    <!-- at most four tabs; the first link is .tab-a's, the second .tab-b's, and so on -->
+    <nav class="stops" id="stops" aria-label="Parts of this page">
+      <a href="#lines" aria-current="true"><b>Lines</b></a>
+      <a href="#bars"><b>Bars</b></a>
+      <a href="#ask"><b>Ask</b></a>
+      <a href="#dark"><b>Dark</b></a>
+    </nav>
+    <p class="asof"><a href="#ages"><span class="wide">Prices to the close of </span><span class="slim">Close of </span><b>a sample day</b></a></p>
+  </div>
+</header>
+
+<main>
+<!-- ============ first ground: the head of the page, a chart with two lines ============ -->
+<section id="lines" class="zone z1 tab-a" tabindex="-1" aria-labelledby="h1">
+  <div class="lead-band" id="band"><div class="wrap">
+    <p class="kick"><b>Sample page</b> <span class="ex">Example</span></p>
+    <h1 id="h1">Every figure here is <em class="date">made up.</em></h1>
+    <div class="box"><svg class="ic"><use href="#i-care"/></svg><div><p><b>These are samples, not prices.</b> The page shows one of every shared part, drawn from the theme alone.</p></div></div>
+    <p class="intro">A new page starts as a copy of this one. The parts, their names and their rules are in THEME.md. The third sample shows this head in yellow, as on a day when something is due.</p>
+    <p class="out"><a href="#bars">A link that leads on <svg class="ic"><use href="#i-right"/></svg></a></p>
+  </div></div>
+  <div class="wrap">
+    <div class="part">
+      <h2 class="big2">A heading says what the picture shows.</h2>
+      <p class="from">Since when it counts, where that matters</p>
+      <p class="say one" data-t="lineOne"></p>
+      <figure id="c-lines" class="viz pic"></figure>
+      <p class="sure"><b>How sure?</b> A doubt that stays in sight has this one form.</p>
+      <details class="rest"><summary>What is left out of the sentence above</summary><div class="more">
+        <p class="say">The rest of a part is folded on the phone, under one line that says what it holds. On a larger screen it stands open.</p>
+        <p class="fine">A note is smaller, in the second ink. <b>Its first words may be strong.</b></p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<aside class="stop" aria-label="End of the first part">
+  <div class="wrap"><p><b>That is the first part.</b> You can stop here.</p><a class="on-link" href="#bars">Bars and a table <svg class="ic"><use href="#i-down"/></svg></a></div>
+</aside>
+
+<!-- ============ second ground: bars, a table, facts ============ -->
+<section id="bars" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h-bars">
+  <div class="wrap">
+    <div class="part">
+      <h2 id="h-bars" class="big2">Bars answer to a finger too.</h2>
+      <p class="say one">Touch a month, or press the arrow keys: its figures stand in the line above the picture, and nothing moves.</p>
+      <figure id="c-bars" class="viz pic"></figure>
+    </div>
+    <div class="part">
+      <h2 class="big2">A table, and two facts</h2>
+      <p class="say one"><i class="key yours"></i>Orange is always the list, <i class="key mkt"></i>blue always the market.</p>
+      <details class="look"><summary><b>Something looked up</b> <span>Its answer stands in the line itself.</span></summary><div class="more">
+        <h2 class="h3 deskhead">Something looked up</h2>
+        <p class="say">On the phone only the line with its answer is seen; the heading above takes its place on a larger screen.</p>
+      </div></details>
+      <div class="pic">
+        <table class="tbl num"><thead><tr><td></td><th scope="col"><i class="key yours"></i>The list</th><th scope="col"><i class="key mkt"></i>Nifty 500</th></tr></thead><tbody id="table"></tbody></table>
+        <p class="read">A minus is a real minus sign, never a hyphen. On a scale a bar <i class="li"></i> is the list, a diamond <i class="ix"></i> the market, a thin line <i class="mom"></i> something to compare with.</p>
+        <dl class="facts"><div><dt>A fact<small>and when it was so</small></dt><dd>12.3%</dd></div><div><dt>Another fact<small>with its small line</small></dt><dd>4 of 20</dd></div></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ third ground: questions put to a picture, a tick, a button, something looked up ============ -->
+<section id="ask" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h-ask">
+  <div class="wrap">
+    <p class="real"><b>Example day.</b> This line says from where on the figures are the real ones.</p>
+    <div class="part full">
+      <h2 id="h-ask" class="big">One dot is one share.</h2>
+      <p class="say one">Chips put a question to one picture; the choice in the header is followed by the whole page.</p>
+      <div class="pic stack">
+        <fieldset class="chips"><legend class="vh">What to ask of the sample shares</legend>
+          <label><input type="radio" name="ask" value="0" checked><span>First question</span></label>
+          <label><input type="radio" name="ask" value="1"><span>Second question</span></label>
+        </fieldset>
+        <div class="turns say" id="answer" role="status"></div>
+        <figure id="c-dots" class="viz"></figure>
+        <label class="tick"><input type="checkbox" id="hold" aria-label="I hold Sample share 5"><span></span><em>I hold Sample share 5</em></label>
+        <p class="fine">Tick the box: that share is ringed in the picture. A ring always means a share the reader ticked.</p>
+        <p><button class="btn" id="more" type="button">A button</button></p>
+      </div>
+      <details class="rest"><summary>A quiet heading over one figure</summary><div class="more"><h3 class="q">A quiet heading <span class="ex">Example</span></h3><p class="say">For a figure that needs a name but no headline.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the dark part: replays and warnings about the long run ============ -->
+<section id="dark" class="zone deep tab-d" tabindex="-1" aria-labelledby="h-dark">
+  <div class="wrap">
+    <div class="part">
+      <h2 id="h-dark" class="big2">The dark part wears the night colours by day too.</h2>
+      <p class="say one">A replay is dashed, always, and says so above the picture.</p>
+      <div class="pic">
+        <p class="replay-tag"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Replay, not a real record</span> Sample figures</p>
+        <figure id="c-replay" class="viz"></figure>
+      </div>
+      <details class="rest"><summary>A table in the dark part</summary><div class="more"><table class="tbl num"><thead><tr><td></td><th scope="col">Filled</th><th scope="col">Open</th></tr></thead><tbody><tr><th scope="row">First row</th><td>12</td><td>8</td></tr><tr><th scope="row">Second row</th><td>7</td><td>13</td></tr></tbody></table></div></details>
+      <p class="out"><a href="#lines">Back to the first part <svg class="ic"><use href="#i-right"/></svg></a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="ftop">
+      <details class="look" id="ages"><summary><b>How old each figure is</b> <span>Sample figures have no date.</span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th scope="row">Prices, the list, the index</th><td>Made up for this page</td></tr><tr><th scope="row">Company profits</th><td>None are shown</td></tr></tbody></table></div></details>
+      <details class="look" id="kinds"><summary><b>How each kind of result is drawn</b> <span>Solid: live. Dashed: replay.</span></summary><div class="more"><h2 class="h3 deskhead">How each kind of result is drawn</h2>
+      <ul class="kinds">
+        <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the list was published</span></li>
+        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Worked out afterwards,</b> from the prices of the time</span></li>
+        <li><svg class="ln"><use href="#k-replay"/></svg><span><b>Replay:</b> today’s rule on old prices, chosen knowing how they ended</span></li>
+        <li><i class="kd"></i><span>A round dot is always <b>one share.</b> Orange: in the list. Blue: in the market.</span></li>
+        <li><i class="kd ring"></i><span>A ring marks a share <b>you ticked.</b></span></li>
+      </ul></div></details>
+    </div>
+    <p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<noscript><p>This page draws its figures with JavaScript. Please turn it on.</p></noscript>
+<script>/*JS*/</script>
+</body>
+</html>

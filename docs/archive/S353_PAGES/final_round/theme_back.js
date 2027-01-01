@@ -1,0 +1,6 @@
+// node theme_back.js /ABS/page.html [390,1280] : touches the second tab, reads on by 500 px, follows a link inside the page, goes Back: is the reader where he was? Prints the heights; ends with 1 if not
+const {chromium}=require('playwright'),path=require('path');const F=path.resolve(process.argv[2]),W=(process.argv[3]||'390,1280').split(',').map(Number);
+(async()=>{const b=await chromium.launch();let bad=0;for(const w of W){const ph=w<700,c=await b.newContext({viewport:{width:w,height:ph?844:900},isMobile:ph,hasTouch:ph,reducedMotion:'reduce'}),p=await c.newPage();await p.goto('file://'+F);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+ const y=()=>p.evaluate(()=>Math.round(scrollY)),press=h=>p.evaluate(h=>h.click(),h);const tab=(await p.$$('.stops a[href^="#"]'))[1];if(!tab){console.log(w,'no tabs');continue}await press(tab);await p.waitForTimeout(700);await p.evaluate(()=>scrollBy({top:500,behavior:'instant'}));await p.waitForTimeout(300);
+ const at=await y(),to=(await p.$$('.stops a[href^="#"]')).at(-1);await press(to);await p.waitForTimeout(800);const there=await y();await p.goBack();await p.waitForTimeout(900);const back=await y(),ok=Math.abs(back-at)<3;bad+=!ok;console.log(w,path.basename(F),'read at',at,'link to',there,'back at',back,ok?'right':'LOST');await c.close()}
+await b.close();process.exit(bad?1:0)})();

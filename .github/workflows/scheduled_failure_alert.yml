@@ -41,6 +41,7 @@ on:
       - R2 retention
       - R2 recovery audit
       - R2 session continuity audit
+      - Repository copy to R2 (weekly)
       - Results calendar (nightly)
       - Schedule watchdog (daily)
       - SS price sync (gentle)

@@ -1,0 +1,5687 @@
+{
+ "prepared": "2026-12-29",
+ "prices_to": "2026-12-24",
+ "prepared_by": "second statistician, for design D",
+ "read_me": [
+  "Rulings come first and overrule every older figure, facts_v2.json included.",
+  "Adds to approved_facts.json and approved_facts_round2.json; ids do not repeat. source_files are relative to data/.",
+  "Percent and points as printed; series are ready to plot."
+ ],
+ "rulings": [
+  {
+   "id": "a_this_month",
+   "question": "This month: +3.0% or +2.6%?",
+   "ruling": "Every \"this month\" or \"December so far\" counts from the close of 30 November, after costs: list +3.0%, Nifty 500 −3.0%. A share bought on 1 December counts from that purchase.",
+   "reason": "Only then do the months multiply to the live result: −4.3%, +8.5% and +3.0% make +7.0%.",
+   "also": "After costs everywhere, so since the start it is +7.0%, not +7.1% (before December's costs) and not +6.9%. The recorded months charge 0.15% on each side of a trade, checked on November for all three lists; +6.9% charged it twice.",
+   "use": {
+    "total_market": {
+     "list_since_start_pct": 7.0,
+     "nifty_500_since_start_pct": 7.2,
+     "list_december_pct": 3.0,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -1.1,
+     "high_on": "2026-12-18",
+     "worst_fall_pct": -12.6,
+     "worst_on": "2026-10-23",
+     "widest_gap_points": -9.2,
+     "widest_gap_on": "2026-11-25"
+    },
+    "nifty_1000": {
+     "list_since_start_pct": 7.0,
+     "nifty_500_since_start_pct": 6.4,
+     "list_december_pct": -1.1,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -2.7,
+     "high_on": "2026-12-09",
+     "worst_fall_pct": -3.3,
+     "worst_on": "2026-12-22",
+     "widest_gap_points": -4.4,
+     "widest_gap_on": "2026-11-25"
+    },
+    "smaller_companies": {
+     "list_since_start_pct": -7.1,
+     "nifty_500_since_start_pct": 8.3,
+     "list_december_pct": 0.4,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -10.4,
+     "high_on": "2026-10-07",
+     "worst_fall_pct": -13.1,
+     "worst_on": "2026-11-25",
+     "widest_gap_points": -20.0,
+     "widest_gap_on": "2026-11-26"
+    }
+   },
+   "not_used": [
+    "+2.6% / −2.4% (from 1 December)",
+    "+7.1%",
+    "+6.9%"
+   ]
+  },
+  {
+   "id": "b_how_often",
+   "question": "Four-day falls or weeks?",
+   "ruling": "Falls over four trading days, each fall counted once: 2% or more about 13 times a year.",
+   "reason": "It works every evening; a week is complete only on a Friday, and holidays shorten it.",
+   "not_used": [
+    "about 8 weeks a year",
+    "69 against 76 after a bad week"
+   ]
+  },
+  {
+   "id": "c_foreign_money",
+   "question": "Which foreign buying figure?",
+   "ruling": "By trading day: bought ₹20,500 crore net from 1 to 24 December; sold ₹1.24 lakh crore net in January to November; November (₹1.62 lakh crore) was the largest month since 2016.",
+   "reason": "The figure stands beside December's prices, so it must cover the same days.",
+   "evidence": "The depository's page says its reports cover trades \"on and up to the previous trading day(s)\". Its daily figures match the exchange's provisional ones of the day before (link 0.98), not of the same day (0.50). Its own table names months by reporting day: \"December ** 30616 … up to 28 Dec 2026\", \"November 156489\" (read 28 December 2026).",
+   "site_figure": "₹31,958 crore is the depository's December as reported to 24 December: trades of 30 November (₹10,146 crore) to 23 December. The sum is right and follows the depository's convention. The words \"bought so far in December\" are wrong for it; \"reported in December\" is right. It also leaves out 24 December (−₹1,342 crore).",
+   "use": {
+    "december_crore": 20470,
+    "january_to_november_crore": -123943,
+    "november_crore": 162177,
+    "december_rank_of_132_months": 22,
+    "net_selling_months_of_11": 7
+   },
+   "depository_months": {
+    "december_reported_to_24_dec": 31958,
+    "december_reported_to_28_dec": 30616,
+    "january_to_november": -138656,
+    "november": 156489
+   }
+  },
+  {
+   "id": "d_level_ahead_behind",
+   "question": "Words for the gap",
+   "ruling": "From the printed figures, everywhere: level = within 1 point; ahead or behind = more than 1, up to 10; far ahead or far behind = more than 10.",
+   "reason": "In replays 1 three-month gap in 10 was within 1 point, and 1 in 5 was beyond 10.",
+   "today": {
+    "total_market": "level (7.0 against 7.2)",
+    "nifty_1000": "level (7.0 against 6.4)",
+    "smaller_companies": "far behind (−7.1 against +8.3)"
+   },
+   "limit": "The words describe; they never judge the rule."
+  },
+  {
+   "id": "e_place",
+   "question": "Shyam Metalics: 57 or 58?",
+   "ruling": "58, and 52 for Allied Blenders: the site's own function.",
+   "reason": "The sale on list day is decided by that count. It includes a held share above its 200-day average even when it is below its 50-day one: here Sigma, which the older count left out.",
+   "not_used": [
+    57,
+    51
+   ]
+  },
+  {
+   "id": "f_below_its_high",
+   "question": "−1.1% or −1.6%?",
+   "ruling": "−1.1%, the live list. The replay prints no figure after 30 September.",
+   "reason": "From 30 September there is a real record; the replay for the same days is a different set of trades.",
+   "use": {
+    "total_market": -1.1,
+    "nifty_1000": -2.7,
+    "smaller_companies": -10.4
+   },
+   "not_used": [
+    "−1.6%"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "id": "live_after_costs",
+   "title": "The live record, after costs",
+   "sentence": "Since 30 September the Total Market list is up 7.0% and the Nifty 500 7.2%: level.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "list_since_start_pct": 7.0,
+     "nifty_500_since_start_pct": 7.2,
+     "list_december_pct": 3.0,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -1.1,
+     "high_on": "2026-12-18",
+     "worst_fall_pct": -12.6,
+     "worst_on": "2026-10-23",
+     "widest_gap_points": -9.2,
+     "widest_gap_on": "2026-11-25"
+    },
+    "nifty_1000": {
+     "list_since_start_pct": 7.0,
+     "nifty_500_since_start_pct": 6.4,
+     "list_december_pct": -1.1,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -2.7,
+     "high_on": "2026-12-09",
+     "worst_fall_pct": -3.3,
+     "worst_on": "2026-12-22",
+     "widest_gap_points": -4.4,
+     "widest_gap_on": "2026-11-25"
+    },
+    "smaller_companies": {
+     "list_since_start_pct": -7.1,
+     "nifty_500_since_start_pct": 8.3,
+     "list_december_pct": 0.4,
+     "nifty_500_december_pct": -3.0,
+     "list_below_its_high_pct": -10.4,
+     "high_on": "2026-10-07",
+     "worst_fall_pct": -13.1,
+     "worst_on": "2026-11-25",
+     "widest_gap_points": -20.0,
+     "widest_gap_on": "2026-11-26"
+    }
+   },
+   "uncertainty": "Paper portfolios, before tax. October and November are the recorded months; December uses closing prices less the usual 0.15% on each side of a trade.",
+   "source_files": [
+    "portfolios/record_total_market.json",
+    "portfolios/record_nifty_1000.json",
+    "portfolios/record_smaller_companies.json",
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "date",
+      "list",
+      "nifty_500"
+     ],
+     "rows": [
+      [
+       "2026-09-30",
+       100.0,
+       100.0
+      ],
+      [
+       "2026-10-01",
+       99.29,
+       99.03
+      ],
+      [
+       "2026-10-05",
+       99.76,
+       99.54
+      ],
+      [
+       "2026-10-06",
+       102.78,
+       100.59
+      ],
+      [
+       "2026-10-07",
+       104.18,
+       99.94
+      ],
+      [
+       "2026-10-08",
+       101.61,
+       97.93
+      ],
+      [
+       "2026-10-09",
+       102.35,
+       99.07
+      ],
+      [
+       "2026-10-12",
+       103.64,
+       98.87
+      ],
+      [
+       "2026-10-13",
+       102.68,
+       100.08
+      ],
+      [
+       "2026-10-14",
+       101.96,
+       99.85
+      ],
+      [
+       "2026-10-15",
+       98.82,
+       100.49
+      ],
+      [
+       "2026-10-16",
+       99.18,
+       100.9
+      ],
+      [
+       "2026-10-19",
+       97.53,
+       99.86
+      ],
+      [
+       "2026-10-21",
+       94.87,
+       98.94
+      ],
+      [
+       "2026-10-22",
+       93.29,
+       98.3
+      ],
+      [
+       "2026-10-23",
+       91.03,
+       97.08
+      ],
+      [
+       "2026-10-26",
+       93.1,
+       97.9
+      ],
+      [
+       "2026-10-27",
+       96.0,
+       98.47
+      ],
+      [
+       "2026-10-28",
+       95.67,
+       98.44
+      ],
+      [
+       "2026-10-29",
+       96.46,
+       99.41
+      ],
+      [
+       "2026-10-30",
+       95.75,
+       99.2
+      ],
+      [
+       "2026-11-02",
+       95.39,
+       100.77
+      ],
+      [
+       "2026-11-03",
+       95.9,
+       102.03
+      ],
+      [
+       "2026-11-04",
+       97.39,
+       103.16
+      ],
+      [
+       "2026-11-05",
+       97.98,
+       105.22
+      ],
+      [
+       "2026-11-06",
+       97.92,
+       106.27
+      ],
+      [
+       "2026-11-08",
+       99.32,
+       106.42
+      ],
+      [
+       "2026-11-09",
+       100.17,
+       106.77
+      ],
+      [
+       "2026-11-11",
+       100.82,
+       107.73
+      ],
+      [
+       "2026-11-12",
+       102.47,
+       108.13
+      ],
+      [
+       "2026-11-13",
+       102.83,
+       107.53
+      ],
+      [
+       "2026-11-16",
+       100.84,
+       107.61
+      ],
+      [
+       "2026-11-17",
+       100.99,
+       107.93
+      ],
+      [
+       "2026-11-18",
+       100.64,
+       107.06
+      ],
+      [
+       "2026-11-19",
+       101.14,
+       108.27
+      ],
+      [
+       "2026-11-20",
+       101.29,
+       109.14
+      ],
+      [
+       "2026-11-23",
+       100.62,
+       107.59
+      ],
+      [
+       "2026-11-25",
+       99.68,
+       108.85
+      ],
+      [
+       "2026-11-26",
+       100.34,
+       109.13
+      ],
+      [
+       "2026-11-27",
+       101.64,
+       108.51
+      ],
+      [
+       "2026-11-30",
+       103.86,
+       110.5
+      ],
+      [
+       "2026-12-01",
+       104.28,
+       109.86
+      ],
+      [
+       "2026-12-02",
+       104.79,
+       108.98
+      ],
+      [
+       "2026-12-03",
+       104.87,
+       108.96
+      ],
+      [
+       "2026-12-04",
+       104.92,
+       109.03
+      ],
+      [
+       "2026-12-07",
+       106.19,
+       109.81
+      ],
+      [
+       "2026-12-08",
+       106.09,
+       110.04
+      ],
+      [
+       "2026-12-09",
+       106.87,
+       110.13
+      ],
+      [
+       "2026-12-10",
+       106.37,
+       109.24
+      ],
+      [
+       "2026-12-11",
+       106.21,
+       109.76
+      ],
+      [
+       "2026-12-14",
+       106.05,
+       109.75
+      ],
+      [
+       "2026-12-15",
+       106.25,
+       109.64
+      ],
+      [
+       "2026-12-16",
+       105.9,
+       108.74
+      ],
+      [
+       "2026-12-17",
+       107.93,
+       108.87
+      ],
+      [
+       "2026-12-18",
+       108.2,
+       109.29
+      ],
+      [
+       "2026-12-21",
+       107.28,
+       108.36
+      ],
+      [
+       "2026-12-22",
+       106.03,
+       107.78
+      ],
+      [
+       "2026-12-23",
+       107.27,
+       108.18
+      ],
+      [
+       "2026-12-24",
+       107.02,
+       107.21
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "date",
+      "list",
+      "nifty_500"
+     ],
+     "rows": [
+      [
+       "2026-11-02",
+       99.85,
+       100.0
+      ],
+      [
+       "2026-11-03",
+       100.94,
+       101.25
+      ],
+      [
+       "2026-11-04",
+       102.36,
+       102.37
+      ],
+      [
+       "2026-11-05",
+       102.33,
+       104.42
+      ],
+      [
+       "2026-11-06",
+       101.61,
+       105.47
+      ],
+      [
+       "2026-11-08",
+       103.01,
+       105.61
+      ],
+      [
+       "2026-11-09",
+       103.72,
+       105.96
+      ],
+      [
+       "2026-11-11",
+       103.75,
+       106.91
+      ],
+      [
+       "2026-11-12",
+       105.73,
+       107.3
+      ],
+      [
+       "2026-11-13",
+       106.14,
+       106.71
+      ],
+      [
+       "2026-11-16",
+       105.29,
+       106.79
+      ],
+      [
+       "2026-11-17",
+       105.89,
+       107.11
+      ],
+      [
+       "2026-11-18",
+       105.65,
+       106.24
+      ],
+      [
+       "2026-11-19",
+       105.74,
+       107.44
+      ],
+      [
+       "2026-11-20",
+       105.5,
+       108.31
+      ],
+      [
+       "2026-11-23",
+       104.63,
+       106.77
+      ],
+      [
+       "2026-11-25",
+       103.63,
+       108.02
+      ],
+      [
+       "2026-11-26",
+       103.96,
+       108.3
+      ],
+      [
+       "2026-11-27",
+       105.64,
+       107.68
+      ],
+      [
+       "2026-11-30",
+       108.18,
+       109.66
+      ],
+      [
+       "2026-12-01",
+       108.1,
+       109.03
+      ],
+      [
+       "2026-12-02",
+       108.28,
+       108.15
+      ],
+      [
+       "2026-12-03",
+       108.36,
+       108.13
+      ],
+      [
+       "2026-12-04",
+       108.01,
+       108.2
+      ],
+      [
+       "2026-12-07",
+       109.38,
+       108.97
+      ],
+      [
+       "2026-12-08",
+       109.21,
+       109.2
+      ],
+      [
+       "2026-12-09",
+       110.0,
+       109.29
+      ],
+      [
+       "2026-12-10",
+       109.08,
+       108.41
+      ],
+      [
+       "2026-12-11",
+       108.37,
+       108.93
+      ],
+      [
+       "2026-12-14",
+       107.53,
+       108.91
+      ],
+      [
+       "2026-12-15",
+       107.93,
+       108.81
+      ],
+      [
+       "2026-12-16",
+       106.88,
+       107.91
+      ],
+      [
+       "2026-12-17",
+       109.06,
+       108.04
+      ],
+      [
+       "2026-12-18",
+       109.15,
+       108.46
+      ],
+      [
+       "2026-12-21",
+       107.59,
+       107.53
+      ],
+      [
+       "2026-12-22",
+       106.34,
+       106.96
+      ],
+      [
+       "2026-12-23",
+       107.0,
+       107.36
+      ],
+      [
+       "2026-12-24",
+       107.05,
+       106.4
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "date",
+      "list",
+      "nifty_500"
+     ],
+     "rows": [
+      [
+       "2026-10-01",
+       100.92,
+       100.0
+      ],
+      [
+       "2026-10-05",
+       101.27,
+       100.52
+      ],
+      [
+       "2026-10-06",
+       103.4,
+       101.58
+      ],
+      [
+       "2026-10-07",
+       103.73,
+       100.92
+      ],
+      [
+       "2026-10-08",
+       99.92,
+       98.89
+      ],
+      [
+       "2026-10-09",
+       99.29,
+       100.04
+      ],
+      [
+       "2026-10-12",
+       100.17,
+       99.84
+      ],
+      [
+       "2026-10-13",
+       100.41,
+       101.06
+      ],
+      [
+       "2026-10-14",
+       102.57,
+       100.82
+      ],
+      [
+       "2026-10-15",
+       100.26,
+       101.48
+      ],
+      [
+       "2026-10-16",
+       100.1,
+       101.89
+      ],
+      [
+       "2026-10-19",
+       97.47,
+       100.84
+      ],
+      [
+       "2026-10-21",
+       94.11,
+       99.91
+      ],
+      [
+       "2026-10-22",
+       92.79,
+       99.26
+      ],
+      [
+       "2026-10-23",
+       91.6,
+       98.03
+      ],
+      [
+       "2026-10-26",
+       93.19,
+       98.86
+      ],
+      [
+       "2026-10-27",
+       95.42,
+       99.44
+      ],
+      [
+       "2026-10-28",
+       95.76,
+       99.4
+      ],
+      [
+       "2026-10-29",
+       97.4,
+       100.38
+      ],
+      [
+       "2026-10-30",
+       94.28,
+       100.17
+      ],
+      [
+       "2026-11-02",
+       93.72,
+       101.76
+      ],
+      [
+       "2026-11-03",
+       94.99,
+       103.03
+      ],
+      [
+       "2026-11-04",
+       96.04,
+       104.17
+      ],
+      [
+       "2026-11-05",
+       95.37,
+       106.25
+      ],
+      [
+       "2026-11-06",
+       92.89,
+       107.32
+      ],
+      [
+       "2026-11-08",
+       94.27,
+       107.46
+      ],
+      [
+       "2026-11-09",
+       93.42,
+       107.82
+      ],
+      [
+       "2026-11-11",
+       93.03,
+       108.79
+      ],
+      [
+       "2026-11-12",
+       93.88,
+       109.19
+      ],
+      [
+       "2026-11-13",
+       93.96,
+       108.58
+      ],
+      [
+       "2026-11-16",
+       93.4,
+       108.67
+      ],
+      [
+       "2026-11-17",
+       92.82,
+       108.99
+      ],
+      [
+       "2026-11-18",
+       92.98,
+       108.11
+      ],
+      [
+       "2026-11-19",
+       92.39,
+       109.33
+      ],
+      [
+       "2026-11-20",
+       91.39,
+       110.21
+      ],
+      [
+       "2026-11-23",
+       90.96,
+       108.65
+      ],
+      [
+       "2026-11-25",
+       90.15,
+       109.92
+      ],
+      [
+       "2026-11-26",
+       90.18,
+       110.2
+      ],
+      [
+       "2026-11-27",
+       90.91,
+       109.57
+      ],
+      [
+       "2026-11-30",
+       92.53,
+       111.58
+      ],
+      [
+       "2026-12-01",
+       93.38,
+       110.94
+      ],
+      [
+       "2026-12-02",
+       92.59,
+       110.05
+      ],
+      [
+       "2026-12-03",
+       93.4,
+       110.03
+      ],
+      [
+       "2026-12-04",
+       93.71,
+       110.1
+      ],
+      [
+       "2026-12-07",
+       95.01,
+       110.88
+      ],
+      [
+       "2026-12-08",
+       94.95,
+       111.12
+      ],
+      [
+       "2026-12-09",
+       95.65,
+       111.21
+      ],
+      [
+       "2026-12-10",
+       95.11,
+       110.31
+      ],
+      [
+       "2026-12-11",
+       95.05,
+       110.84
+      ],
+      [
+       "2026-12-14",
+       95.22,
+       110.82
+      ],
+      [
+       "2026-12-15",
+       95.82,
+       110.72
+      ],
+      [
+       "2026-12-16",
+       95.07,
+       109.81
+      ],
+      [
+       "2026-12-17",
+       96.26,
+       109.94
+      ],
+      [
+       "2026-12-18",
+       97.45,
+       110.36
+      ],
+      [
+       "2026-12-21",
+       97.35,
+       109.42
+      ],
+      [
+       "2026-12-22",
+       93.14,
+       108.84
+      ],
+      [
+       "2026-12-23",
+       93.35,
+       109.24
+      ],
+      [
+       "2026-12-24",
+       92.91,
+       108.26
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Use this series for the live chart. It equals the earlier one to 30 November. Start = 100: 30 September; Nifty 1000: 2 November; smaller: 1 October. Smaller companies' October record is 0.9 points better than its own shares explain: unexplained, keep the earlier note."
+  },
+  {
+   "id": "today_against_usual",
+   "title": "Is today unusual?",
+   "sentence": "No. More shares than usual are weak while the index is calm and near its record, but each of these five comes at least one day in nine.",
+   "as_of": "2026-12-24",
+   "values": {
+    "rarest": "new one-year lows, 11% of days"
+   },
+   "uncertainty": "Usual = the middle day since the start shown. The starts differ; price to profit covers under six years. It describes today and says nothing about tomorrow.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "market/breadth_daily.csv",
+    "indices/all_nse_indices_history.parquet",
+    "indices/all_nse_indices_recent.csv",
+    "extra/india_vix_daily.csv"
+   ],
+   "kind": "today",
+   "series": {
+    "five": {
+     "columns": [
+      "measure",
+      "today",
+      "usual",
+      "unit",
+      "one_day_in_ten_below",
+      "one_day_in_ten_above",
+      "since",
+      "days_this_far_or_further_pct",
+      "of"
+     ],
+     "rows": [
+      [
+       "Middle share below its one-year high",
+       21,
+       18,
+       "%",
+       8,
+       29,
+       "January 2010",
+       35,
+       "Nifty 500"
+      ],
+      [
+       "Shares above their 200-day average",
+       39,
+       55,
+       "%",
+       26,
+       85,
+       "January 2010",
+       25,
+       "Nifty 500"
+      ],
+      [
+       "New one-year lows",
+       43,
+       6,
+       "shares",
+       0,
+       43,
+       "November 2021",
+       11,
+       "the 750 of the Total Market"
+      ],
+      [
+       "Price in times of yearly profit",
+       22,
+       24,
+       "times",
+       22,
+       27,
+       "April 2021",
+       16,
+       "Nifty 500"
+      ],
+      [
+       "Fear index",
+       12.7,
+       16.2,
+       "",
+       12.0,
+       24.1,
+       "July 2010",
+       15,
+       "Nifty 50 options"
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Same strip on all three lists. Draw each line from its \"in ten\" low to its \"in ten\" high, a mark for today and one for usual. Print the starting year on every line. Never: a total, a score, \"warning\", \"cheap\", or \"calm, so safe\" (before the last eight falls of 10% the fear index stood between 12 and 17)."
+  },
+  {
+   "id": "december_in_steps",
+   "title": "Three shares made most of December's gain",
+   "sentence": "Sai Life Sciences, Laurus Labs and Pearl Global added 2.6 of December's 3.0 points. Everything else together added 0.5.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "total": 3.0,
+     "best_three": 2.57,
+     "the_rest": 0.47
+    },
+    "nifty_1000": {
+     "total": -1.1,
+     "best_three": 1.44,
+     "worst_three": -1.81,
+     "sentence": "Raymond, Filatex and Tourism Finance took 1.8 points; the list lost about 1. Everything else added 0.8."
+    },
+    "smaller_companies": {
+     "total": 0.4,
+     "best_one": 2.3,
+     "the_rest": -1.89,
+     "sentence": "One share, Standard Engineering, added 2.3 points. Without it the list would have lost about 1.9; it gained 0.4."
+    },
+    "usual": {
+     "months_with_a_gain_of_2_to_4_pct": 42,
+     "best_three_made_pct_of_it": 89
+    }
+   },
+   "uncertainty": "Exact, from closing prices. It is also usual: in 42 past months with a gain of 2% to 4% (replay), the best three of 20 made about nine tenths of it. So it is no sign of skill, or of luck.",
+   "source_files": [
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "portfolios/record_total_market.json",
+    "portfolios/record_nifty_1000.json",
+    "portfolios/record_smaller_companies.json",
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "symbol",
+      "name",
+      "points",
+      "from",
+      "to"
+     ],
+     "rows": [
+      [
+       "SAILIFE",
+       "Sai Life Sciences Ltd.",
+       1.26,
+       0.0,
+       1.26
+      ],
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       0.67,
+       1.26,
+       1.93
+      ],
+      [
+       "PGIL",
+       "Pearl Global Industries Ltd.",
+       0.64,
+       1.93,
+       2.57
+      ],
+      [
+       "SANSERA",
+       "Sansera Engineering Ltd.",
+       0.58,
+       2.57,
+       3.15
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       0.41,
+       3.15,
+       3.56
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       0.36,
+       3.56,
+       3.91
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       0.28,
+       3.91,
+       4.19
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       0.25,
+       4.19,
+       4.44
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       0.2,
+       4.44,
+       4.64
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       0.08,
+       4.64,
+       4.72
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       0.08,
+       4.72,
+       4.8
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       -0.0,
+       4.8,
+       4.8
+      ],
+      [
+       "PVRINOX",
+       "PVR INOX Ltd.",
+       -0.08,
+       4.8,
+       4.71
+      ],
+      [
+       "KOTAKBANK",
+       "Kotak Mahindra Bank Ltd.",
+       -0.09,
+       4.71,
+       4.63
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       -0.13,
+       4.63,
+       4.5
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       -0.16,
+       4.5,
+       4.34
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       -0.2,
+       4.34,
+       4.14
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       -0.35,
+       4.14,
+       3.79
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       -0.38,
+       3.79,
+       3.41
+      ],
+      [
+       "SHYAMMETL",
+       "Shyam Metalics and Energy Ltd.",
+       -0.45,
+       3.41,
+       2.97
+      ],
+      [
+       "SOLD",
+       "6 shares sold on 1 December, their last day",
+       0.16,
+       2.97,
+       3.13
+      ],
+      [
+       "COSTS",
+       "Trading costs of 1 December",
+       -0.09,
+       3.13,
+       3.04
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "symbol",
+      "name",
+      "points",
+      "from",
+      "to"
+     ],
+     "rows": [
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       0.67,
+       0.0,
+       0.67
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       0.41,
+       0.67,
+       1.08
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       0.36,
+       1.08,
+       1.44
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       0.28,
+       1.44,
+       1.72
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       0.25,
+       1.72,
+       1.97
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       0.2,
+       1.97,
+       2.17
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       0.13,
+       2.17,
+       2.3
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       0.08,
+       2.3,
+       2.39
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       0.08,
+       2.39,
+       2.47
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       -0.09,
+       2.47,
+       2.38
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       -0.13,
+       2.38,
+       2.25
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       -0.16,
+       2.25,
+       2.09
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       -0.2,
+       2.09,
+       1.89
+      ],
+      [
+       "KPL",
+       "Kwality Pharmaceuticals Ltd.",
+       -0.23,
+       1.89,
+       1.66
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       -0.28,
+       1.66,
+       1.38
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       -0.34,
+       1.38,
+       1.04
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       -0.38,
+       1.04,
+       0.66
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       -0.39,
+       0.66,
+       0.27
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       -0.62,
+       0.27,
+       -0.36
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       -0.8,
+       -0.36,
+       -1.16
+      ],
+      [
+       "SOLD",
+       "5 shares sold on 1 December, their last day",
+       0.17,
+       -1.16,
+       -0.99
+      ],
+      [
+       "COSTS",
+       "Trading costs of 1 December",
+       -0.07,
+       -0.99,
+       -1.06
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "symbol",
+      "name",
+      "points",
+      "from",
+      "to"
+     ],
+     "rows": [
+      [
+       "SETL",
+       "Standard Engineering Technology Ltd.",
+       2.3,
+       0.0,
+       2.3
+      ],
+      [
+       "SBC",
+       "SBC EXPORTS LIMITED",
+       0.71,
+       2.3,
+       3.01
+      ],
+      [
+       "BLISSGVS",
+       "Bliss GVS Pharma Ltd.",
+       0.67,
+       3.01,
+       3.68
+      ],
+      [
+       "AEROPLANE",
+       "AMIR CHAND JAG KUM (E) L",
+       0.5,
+       3.68,
+       4.18
+      ],
+      [
+       "KABRAEXTRU",
+       "KABRAEXTRUSION",
+       0.43,
+       4.18,
+       4.61
+      ],
+      [
+       "ALIVUS",
+       "ALIVUS LIFE SCIENCES LTD",
+       0.23,
+       4.61,
+       4.84
+      ],
+      [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       0.18,
+       4.84,
+       5.02
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       0.15,
+       5.02,
+       5.17
+      ],
+      [
+       "NITINSPIN",
+       "Nitin Spinners Ltd.",
+       0.12,
+       5.17,
+       5.29
+      ],
+      [
+       "GCSL",
+       "GRETEX CORPORATE SERVICES",
+       0.12,
+       5.29,
+       5.41
+      ],
+      [
+       "RPEL",
+       "Raghav Productivity Enhancers Ltd.",
+       -0.01,
+       5.41,
+       5.4
+      ],
+      [
+       "ORIENTHOT",
+       "Oriental Hotels Ltd.",
+       -0.24,
+       5.4,
+       5.16
+      ],
+      [
+       "HMAAGRO",
+       "HMA AGRO INDUSTRIES LTD",
+       -0.28,
+       5.16,
+       4.88
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       -0.31,
+       4.88,
+       4.57
+      ],
+      [
+       "KDDL",
+       "KDDL Ltd.",
+       -0.4,
+       4.57,
+       4.17
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       -0.43,
+       4.17,
+       3.74
+      ],
+      [
+       "SPECTRUM",
+       "SPECTRUM ELECTRIC IND LTD",
+       -0.51,
+       3.74,
+       3.23
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       -0.58,
+       3.23,
+       2.65
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       -0.87,
+       2.65,
+       1.78
+      ],
+      [
+       "RATNAVEER",
+       "RATNAVEER PRECISION ENG L",
+       -1.22,
+       1.78,
+       0.56
+      ],
+      [
+       "SOLD",
+       "7 shares sold on 1 December, their last day",
+       -0.06,
+       0.56,
+       0.5
+      ],
+      [
+       "COSTS",
+       "Trading costs of 1 December",
+       -0.09,
+       0.5,
+       0.41
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "From the close of 30 November. 20 steps, then the shares sold on 1 December (their last day), then costs; \"from\" and \"to\" are ready to draw and end on the month's figure. Print the \"usual\" sentence beside it. Heading computed: name the fewest shares (up to three) that made 80% of the result; if none, \"Many shares made this month's result\". Never \"without these three you would have lost\"."
+  },
+  {
+   "id": "behind_the_20_prices",
+   "title": "What stands behind the 20 prices",
+   "sentence": "17 of the 20 earned more than a year ago, other income left out; the middle one 72% more, against 22% in the market.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "earned_more_of_20": 17,
+     "cost_over_100_times": 6,
+     "cost_less_than_middle_of_range": 3,
+     "middle_of_range_times": 31,
+     "middle_growth_of_list_pct": 72,
+     "middle_growth_of_range_pct": 22,
+     "list_middle_times": 87
+    },
+    "nifty_1000": {
+     "earned_more_of_20": 17,
+     "cost_over_100_times": 6,
+     "cost_less_than_middle_of_range": 2,
+     "middle_of_range_times": 29,
+     "middle_growth_of_list_pct": 83,
+     "middle_growth_of_range_pct": 23,
+     "list_middle_times": 81
+    },
+    "smaller_companies": {
+     "earned_more_of_20": 19,
+     "cost_over_100_times": 4,
+     "cost_less_than_middle_of_range": 5,
+     "middle_of_range_times": 26,
+     "middle_growth_of_list_pct": 61,
+     "middle_growth_of_range_pct": 31,
+     "list_middle_times": 47
+    },
+    "other_sentences": {
+     "nifty_1000": "17 of 20 earned more than a year ago. Six cost over 100 times yearly profit; two cost less than the middle share of the 1,000, 29.",
+     "smaller_companies": "19 of 20 earned more than a year ago. Four cost over 100 times yearly profit; five cost less than the middle share of the 405 smaller companies, 26."
+    }
+   },
+   "uncertainty": "Growth is one quarter (July to September) against the same quarter a year ago: one good quarter is not a trend. Price to profit uses the last four quarters.",
+   "source_files": [
+    "companies/quarterly_results.csv",
+    "portfolios/holdings_december_2026.csv",
+    "rankings/total_market_750.parquet",
+    "rankings/nifty_1000.parquet",
+    "rankings/smaller_companies.parquet"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "symbol",
+      "company",
+      "across_profit_vs_year_ago_pct",
+      "draw",
+      "up_price_to_yearly_profit",
+      "note",
+      "profit_year_ago_rs_crore",
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
+     ],
+     "rows": [
+      [
+       "SAILIFE",
+       "Sai Life Sciences Ltd.",
+       31,
+       "dot",
+       126.8,
+       null,
+       84.0,
+       98.0,
+       72.8,
+       95.0
+      ],
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       144,
+       "dot",
+       117.6,
+       null,
+       194.0,
+       436.0,
+       174.6,
+       426.4
+      ],
+      [
+       "PGIL",
+       "Pearl Global Industries Ltd.",
+       83,
+       "dot",
+       44.0,
+       null,
+       72.0,
+       126.0,
+       64.7,
+       118.6
+      ],
+      [
+       "SANSERA",
+       "Sansera Engineering Ltd.",
+       61,
+       "dot",
+       87.4,
+       null,
+       71.0,
+       109.0,
+       62.0,
+       100.1
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       null,
+       "no figure",
+       null,
+       "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago.",
+       -154.1,
+       1.5,
+       -195.9,
+       -61.2
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       83,
+       "dot",
+       102.1,
+       null,
+       689.0,
+       1127.0,
+       578.8,
+       1056.5
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       24,
+       "dot",
+       81.2,
+       null,
+       170.0,
+       223.0,
+       154.2,
+       191.5
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       59,
+       "dot",
+       53.8,
+       null,
+       75.0,
+       95.0,
+       56.6,
+       89.8
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       -81,
+       "dot",
+       109.5,
+       "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
+       6.0,
+       -30.0,
+       15.0,
+       4.5
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       -21,
+       "dot",
+       99.4,
+       null,
+       43.0,
+       37.0,
+       39.4,
+       31.0
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       -15,
+       "dot",
+       90.5,
+       null,
+       100.0,
+       89.0,
+       92.6,
+       79.1
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       166,
+       "dot",
+       42.4,
+       null,
+       30.0,
+       78.0,
+       28.7,
+       76.5
+      ],
+      [
+       "PVRINOX",
+       "PVR INOX Ltd.",
+       189,
+       "dot",
+       26.4,
+       null,
+       106.0,
+       263.0,
+       82.3,
+       237.5
+      ],
+      [
+       "KOTAKBANK",
+       "Kotak Mahindra Bank Ltd.",
+       26,
+       "dot",
+       23.6,
+       null,
+       4468.0,
+       5645.0,
+       4468.0,
+       5645.0
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       12,
+       "dot",
+       103.9,
+       null,
+       63.0,
+       69.0,
+       59.2,
+       66.2
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       89,
+       "dot",
+       44.9,
+       null,
+       184.0,
+       291.0,
+       129.4,
+       244.8
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       104,
+       "dot",
+       321.7,
+       null,
+       24.0,
+       56.0,
+       19.5,
+       39.8
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       null,
+       "edge",
+       88.1,
+       "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data.",
+       4.0,
+       49.0,
+       0.0,
+       44.6
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       null,
+       "edge",
+       58.4,
+       "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage.",
+       15.0,
+       170.0,
+       5.7,
+       151.2
+      ],
+      [
+       "SHYAMMETL",
+       "Shyam Metalics and Energy Ltd.",
+       133,
+       "dot",
+       25.9,
+       null,
+       260.0,
+       511.0,
+       208.2,
+       484.5
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "symbol",
+      "company",
+      "across_profit_vs_year_ago_pct",
+      "draw",
+      "up_price_to_yearly_profit",
+      "note",
+      "profit_year_ago_rs_crore",
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
+     ],
+     "rows": [
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       144,
+       "dot",
+       117.6,
+       null,
+       194.0,
+       436.0,
+       174.6,
+       426.4
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       null,
+       "no figure",
+       null,
+       "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago.",
+       -154.1,
+       1.5,
+       -195.9,
+       -61.2
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       83,
+       "dot",
+       102.1,
+       null,
+       689.0,
+       1127.0,
+       578.8,
+       1056.5
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       24,
+       "dot",
+       81.2,
+       null,
+       170.0,
+       223.0,
+       154.2,
+       191.5
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       59,
+       "dot",
+       53.8,
+       null,
+       75.0,
+       95.0,
+       56.6,
+       89.8
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       -81,
+       "dot",
+       109.5,
+       "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed.",
+       6.0,
+       -30.0,
+       15.0,
+       4.5
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       134,
+       "dot",
+       31.7,
+       null,
+       33.0,
+       78.0,
+       31.4,
+       73.5
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       -21,
+       "dot",
+       99.4,
+       null,
+       43.0,
+       37.0,
+       39.4,
+       31.0
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       -15,
+       "dot",
+       90.5,
+       null,
+       100.0,
+       89.0,
+       92.6,
+       79.1
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       166,
+       "dot",
+       42.4,
+       null,
+       30.0,
+       78.0,
+       28.7,
+       76.5
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       12,
+       "dot",
+       103.9,
+       null,
+       63.0,
+       69.0,
+       59.2,
+       66.2
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       89,
+       "dot",
+       44.9,
+       null,
+       184.0,
+       291.0,
+       129.4,
+       244.8
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       104,
+       "dot",
+       321.7,
+       null,
+       24.0,
+       56.0,
+       19.5,
+       39.8
+      ],
+      [
+       "KPL",
+       "Kwality Pharmaceuticals Ltd.",
+       114,
+       "dot",
+       43.1,
+       null,
+       14.0,
+       29.0,
+       13.2,
+       28.3
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       230,
+       "dot",
+       25.4,
+       null,
+       36.0,
+       117.0,
+       35.3,
+       116.2
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       null,
+       "edge",
+       88.1,
+       "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data.",
+       4.0,
+       49.0,
+       0.0,
+       44.6
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       null,
+       "edge",
+       58.4,
+       "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage.",
+       15.0,
+       170.0,
+       5.7,
+       151.2
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       34,
+       "dot",
+       45.6,
+       null,
+       29.0,
+       39.0,
+       29.0,
+       39.0
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       6,
+       "dot",
+       23.0,
+       null,
+       48.0,
+       53.0,
+       44.2,
+       47.0
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       null,
+       "edge",
+       150.2,
+       "As filed the profit rose from 14 to 32 crore; the quarter a year ago held a one-off loss of 131 crore and a tax credit. Without both: a small loss then, a profit now.",
+       14.0,
+       32.0,
+       -12.8,
+       10.2
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "symbol",
+      "company",
+      "across_profit_vs_year_ago_pct",
+      "draw",
+      "up_price_to_yearly_profit",
+      "note",
+      "profit_year_ago_rs_crore",
+      "profit_latest_quarter_rs_crore",
+      "without_other_income_year_ago_rs_crore",
+      "without_other_income_latest_rs_crore"
+     ],
+     "rows": [
+      [
+       "SETL",
+       "Standard Engineering Technology Ltd.",
+       72,
+       "dot",
+       121.9,
+       null,
+       20.0,
+       28.0,
+       16.3,
+       28.0
+      ],
+      [
+       "SBC",
+       "SBC EXPORTS LIMITED",
+       44,
+       "dot",
+       98.0,
+       null,
+       8.0,
+       11.0,
+       5.1,
+       7.3
+      ],
+      [
+       "BLISSGVS",
+       "Bliss GVS Pharma Ltd.",
+       102,
+       "dot",
+       49.2,
+       null,
+       29.0,
+       53.0,
+       23.4,
+       47.3
+      ],
+      [
+       "AEROPLANE",
+       "AMIR CHAND JAG KUM (E) L",
+       31,
+       "dot",
+       19.3,
+       null,
+       33.0,
+       41.0,
+       30.7,
+       40.2
+      ],
+      [
+       "KABRAEXTRU",
+       "KABRAEXTRUSION",
+       null,
+       "edge",
+       650.1,
+       "Year-ago profit was tiny (₹0.33 crore): draw at the right edge, \"from almost nothing\", no percentage.",
+       0.3,
+       4.0,
+       -1.3,
+       2.0
+      ],
+      [
+       "ALIVUS",
+       "ALIVUS LIFE SCIENCES LTD",
+       53,
+       "dot",
+       27.5,
+       null,
+       130.0,
+       197.0,
+       118.8,
+       182.0
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       134,
+       "dot",
+       31.7,
+       null,
+       33.0,
+       78.0,
+       31.4,
+       73.5
+      ],
+      [
+       "NITINSPIN",
+       "Nitin Spinners Ltd.",
+       155,
+       "dot",
+       15.6,
+       null,
+       35.0,
+       89.0,
+       34.3,
+       87.5
+      ],
+      [
+       "GCSL",
+       "GRETEX CORPORATE SERVICES",
+       -69,
+       "dot",
+       99.2,
+       "Profit per share fell more, 56%.",
+       12.9,
+       7.2,
+       20.9,
+       6.4
+      ],
+      [
+       "RPEL",
+       "Raghav Productivity Enhancers Ltd.",
+       61,
+       "dot",
+       130.0,
+       null,
+       14.0,
+       22.0,
+       13.2,
+       21.2
+      ],
+      [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       null,
+       "edge",
+       91.8,
+       "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage.",
+       2.0,
+       16.0,
+       -1.5,
+       15.2
+      ],
+      [
+       "ORIENTHOT",
+       "Oriental Hotels Ltd.",
+       84,
+       "dot",
+       46.3,
+       null,
+       8.0,
+       8.6,
+       4.7,
+       8.7
+      ],
+      [
+       "HMAAGRO",
+       "HMA AGRO INDUSTRIES LTD",
+       24,
+       "dot",
+       8.4,
+       null,
+       90.0,
+       105.0,
+       62.3,
+       77.3
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       230,
+       "dot",
+       25.4,
+       null,
+       36.0,
+       117.0,
+       35.3,
+       116.2
+      ],
+      [
+       "KDDL",
+       "KDDL Ltd.",
+       62,
+       "dot",
+       47.6,
+       null,
+       33.0,
+       48.0,
+       23.2,
+       37.6
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       34,
+       "dot",
+       45.6,
+       null,
+       29.0,
+       39.0,
+       29.0,
+       39.0
+      ],
+      [
+       "SPECTRUM",
+       "SPECTRUM ELECTRIC IND LTD",
+       155,
+       "dot",
+       92.1,
+       null,
+       8.0,
+       18.0,
+       6.6,
+       16.8
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       6,
+       "dot",
+       23.0,
+       null,
+       48.0,
+       53.0,
+       44.2,
+       47.0
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       null,
+       "edge",
+       150.2,
+       "As filed the profit rose from 14 to 32 crore; the quarter a year ago held a one-off loss of 131 crore and a tax credit. Without both: a small loss then, a profit now.",
+       14.0,
+       32.0,
+       -12.8,
+       10.2
+      ],
+      [
+       "RATNAVEER",
+       "RATNAVEER PRECISION ENG L",
+       40,
+       "dot",
+       28.6,
+       "Many new shares were issued: profit per share rose far less (F101 in docs/DATA_FINDINGS.md).",
+       15.0,
+       24.0,
+       13.5,
+       18.8
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Ballot 2 said 16 and five: it is 17 (Ather went from a loss to a small profit) and six (Greaves is 110). draw: dot = plot; edge = right edge, \"from almost nothing\", no percentage; no figure = Ather, list it beside the chart. Up axis on a ratio scale (10, 20, 50, 100, 200, 500). Prices and profits per share are on one split basis. Never: \"growth justifies the price\", \"too expensive\", or that costly shares will fall.",
+   "rule": "Growth: net profit without other income, after tax; banks and lenders as reported (user, 29 December 2026). The last two columns; profit as filed stands before them."
+  },
+  {
+   "id": "deep_fall_in_rupees",
+   "title": "The deep fall in rupees",
+   "sentence": "₹1 lakh would have become about ₹64,000 at the worst point; in the Nifty 500, over the same days, about ₹87,000.",
+   "as_of": "2026-12-24",
+   "values": {
+    "list_rs": 64000,
+    "nifty_500_rs": 87000,
+    "fall_pct": -35.6,
+    "index_fall_pct": -13,
+    "part_of_all_savings_lost": [
+     {
+      "in_the_list": "a quarter",
+      "lost_pct": 9
+     },
+     {
+      "in_the_list": "half",
+      "lost_pct": 18
+     },
+     {
+      "in_the_list": "all",
+      "lost_pct": 36
+     }
+    ],
+    "rise_needed_to_get_back_pct": 55,
+    "worst_so_far_live_rs": {
+     "total_market": 87400,
+     "nifty_1000": 96700,
+     "smaller_companies": 86900
+    }
+   },
+   "uncertainty": "Arithmetic on a replay of the Total Market rule, 15 October 2024 to 23 March 2026, not a real record. Another replay fell 38%, versions of the rule 27% to 40%. A worse fall is possible. The other two lists have no replay.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet"
+   ],
+   "kind": "warning",
+   "note_for_designers": "On the other two lists say \"a replay of the Total Market rule\". The savings figures assume the rest of the money neither rose nor fell: print that. Never tell the reader how much to put in, never \"the most you can lose\"."
+  },
+  {
+   "id": "is_level_unusual",
+   "title": "Is \"level after three months\" unusual?",
+   "sentence": "No. In the replay half of all three-month gaps between the rule and the index were within 5 points, as today's is. The gap said nothing about the year that followed.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "gap_today": -0.2,
+     "months": 3,
+     "within_5_points": 100,
+     "of": 201
+    },
+    "nifty_1000": {
+     "gap_today": 0.6,
+     "months": 2,
+     "within_5_points": 115,
+     "of": 199,
+     "sentence": "No. In the replay more than half of all two-month gaps were within 5 points, as today's is."
+    },
+    "smaller_companies": {
+     "gap_today": -15.4,
+     "months": 3,
+     "of": 201,
+     "sentence": "Being 15 points behind after three months never happened in 201 gaps of the replay; the worst was 12. But that replay is of larger companies, so it is no fair test of this list."
+    }
+   },
+   "uncertainty": "Months overlap: about 67 separate three-month spans since 2010. A replay knows how things ended, so it leans to the good side.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "warning",
+   "series": {
+    "three_month_gaps": {
+     "columns": [
+      "from_points",
+      "to_points",
+      "periods"
+     ],
+     "rows": [
+      [
+       -20,
+       -15,
+       0
+      ],
+      [
+       -15,
+       -10,
+       4
+      ],
+      [
+       -10,
+       -5,
+       18
+      ],
+      [
+       -5,
+       0,
+       51
+      ],
+      [
+       0,
+       5,
+       49
+      ],
+      [
+       5,
+       10,
+       41
+      ],
+      [
+       10,
+       15,
+       27
+      ],
+      [
+       15,
+       20,
+       5
+      ],
+      [
+       20,
+       25,
+       6
+      ],
+      [
+       25,
+       30,
+       0
+      ]
+     ]
+    },
+    "two_month_gaps": {
+     "columns": [
+      "from_points",
+      "to_points",
+      "periods"
+     ],
+     "rows": [
+      [
+       -20,
+       -15,
+       0
+      ],
+      [
+       -15,
+       -10,
+       3
+      ],
+      [
+       -10,
+       -5,
+       21
+      ],
+      [
+       -5,
+       0,
+       57
+      ],
+      [
+       0,
+       5,
+       58
+      ],
+      [
+       5,
+       10,
+       44
+      ],
+      [
+       10,
+       15,
+       11
+      ],
+      [
+       15,
+       20,
+       4
+      ],
+      [
+       20,
+       25,
+       0
+      ],
+      [
+       25,
+       30,
+       1
+      ],
+      [
+       30,
+       35,
+       0
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Mark today with a line. Do not say \"in the fullest column\": 51 against 49 depends on where the columns are cut. Label it a replay. Never \"so the rule is on track\"."
+  },
+  {
+   "id": "one_ruler_of_depth",
+   "title": "How far down is far?",
+   "sentence": "The list is 1% below its high. Its worst live fall was 13%; in the replay it was 36%.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "now": -1.1,
+     "worst": -12.6
+    },
+    "nifty_1000": {
+     "now": -2.7,
+     "worst": -3.3
+    },
+    "smaller_companies": {
+     "now": -10.4,
+     "worst": -13.1
+    }
+   },
+   "uncertainty": "Three different highs are used: a portfolio's own, the index's record, a share's one-year high. Each mark must say which.",
+   "source_files": [
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "indices/nifty500_nifty50_1999_on.csv",
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "kind": "warning",
+   "series": {
+    "total_market": {
+     "columns": [
+      "mark",
+      "pct",
+      "measured_from"
+     ],
+     "rows": [
+      [
+       "The list now",
+       -1.1,
+       "its own high, live"
+      ],
+      [
+       "Nifty 500 now",
+       -3.4,
+       "its record of September 2024"
+      ],
+      [
+       "The list's worst live fall",
+       -12.6,
+       "its own high, live, on 23 October"
+      ],
+      [
+       "A share is sold here, on list day",
+       -20,
+       "the share's one-year high"
+      ],
+      [
+       "Middle share of the Nifty 500",
+       -21,
+       "the share's one-year high"
+      ],
+      [
+       "The replay at its worst",
+       -36,
+       "the replay's own high, March 2026"
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "mark",
+      "pct",
+      "measured_from"
+     ],
+     "rows": [
+      [
+       "The list now",
+       -2.7,
+       "its own high, live"
+      ],
+      [
+       "Nifty 500 now",
+       -3.4,
+       "its record of September 2024"
+      ],
+      [
+       "The list's worst live fall",
+       -3.3,
+       "its own high, live, on 22 December"
+      ],
+      [
+       "A share is sold here, on list day",
+       -20,
+       "the share's one-year high"
+      ],
+      [
+       "Middle share of the Nifty 500",
+       -21,
+       "the share's one-year high"
+      ],
+      [
+       "The replay at its worst",
+       -36,
+       "the replay's own high, March 2026"
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "mark",
+      "pct",
+      "measured_from"
+     ],
+     "rows": [
+      [
+       "The list now",
+       -10.4,
+       "its own high, live"
+      ],
+      [
+       "Nifty 500 now",
+       -3.4,
+       "its record of September 2024"
+      ],
+      [
+       "The list's worst live fall",
+       -13.1,
+       "its own high, live, on 25 November"
+      ],
+      [
+       "A share is sold here, on list day",
+       -20,
+       "the share's one-year high"
+      ],
+      [
+       "Middle share of the Nifty 500",
+       -21,
+       "the share's one-year high"
+      ],
+      [
+       "The replay at its worst",
+       -36,
+       "the replay's own high, March 2026"
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "The −20% line is for single shares: no rule sells the list at −20%. Say so, or a reader will think there is a stop."
+  },
+  {
+   "id": "leaders_month_by_month",
+   "title": "The leaders keep changing",
+   "sentence": "A year ago 19 of the 50 strongest shares were financial companies. In April 24 were capital goods. Today 14 are healthcare.",
+   "as_of": "2026-12-24",
+   "values": {
+    "year_ago": {
+     "Financial Services": 19,
+     "Capital Goods": 4,
+     "Healthcare": 1
+    },
+    "april": {
+     "Financial Services": 5,
+     "Capital Goods": 24,
+     "Healthcare": 4
+    },
+    "now": {
+     "Financial Services": 3,
+     "Capital Goods": 6,
+     "Healthcare": 14
+    },
+    "best_sector_led_again": {
+     "times": 2,
+     "of_years": 28,
+     "by_chance": 1.5
+    }
+   },
+   "uncertainty": "Places worked out with today's ranking recipe; a second way of measuring shows the same change. No guide to what leads next: in 28 years the year's best sector led again twice, as chance gives.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "lists/classification.csv",
+    "rankings/total_market_750.parquet"
+   ],
+   "kind": "today",
+   "series": {
+    "of_50": {
+     "columns": [
+      "date",
+      "financial",
+      "capital_goods",
+      "healthcare",
+      "all_others"
+     ],
+     "rows": [
+      [
+       "2025-12-24",
+       19,
+       4,
+       1,
+       26
+      ],
+      [
+       "2025-12-31",
+       20,
+       3,
+       1,
+       26
+      ],
+      [
+       "2026-01-30",
+       20,
+       6,
+       1,
+       23
+      ],
+      [
+       "2026-02-27",
+       12,
+       10,
+       5,
+       23
+      ],
+      [
+       "2026-03-30",
+       8,
+       9,
+       10,
+       23
+      ],
+      [
+       "2026-04-30",
+       5,
+       24,
+       4,
+       17
+      ],
+      [
+       "2026-05-29",
+       3,
+       21,
+       7,
+       19
+      ],
+      [
+       "2026-06-30",
+       4,
+       18,
+       8,
+       20
+      ],
+      [
+       "2026-07-31",
+       3,
+       10,
+       15,
+       22
+      ],
+      [
+       "2026-08-31",
+       3,
+       11,
+       13,
+       23
+      ],
+      [
+       "2026-09-30",
+       3,
+       15,
+       9,
+       23
+      ],
+      [
+       "2026-10-30",
+       3,
+       12,
+       9,
+       26
+      ],
+      [
+       "2026-11-30",
+       6,
+       7,
+       8,
+       29
+      ],
+      [
+       "2026-12-24",
+       3,
+       6,
+       14,
+       27
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Three pictures of 50 beads (year ago, April, now) or the 14 dates as bands. The last sentence of the uncertainty is printed on the page, not hidden. Never \"healthcare is taking over\" as a forecast."
+  },
+  {
+   "id": "twenty_beads_three_questions",
+   "title": "The 20 shares, three questions",
+   "sentence": "11 of the 20 are up this month and 14 did better than the Nifty 500.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "how_did_they_do": {
+      "up": 11,
+      "down": 9,
+      "beat_the_index": 14,
+      "list_pct": 3.0,
+      "nifty_500_pct": -3.0
+     },
+     "easy_to_sell": {
+      "under_30_crore_a_day": 4,
+      "under_10_crore_a_day": 1,
+      "stuck_since_1_december": [
+       "SIGMAADV"
+      ]
+     },
+     "expensive": {
+      "middle_of_list": 87,
+      "middle_of_range": 31,
+      "over_100": 6
+     }
+    },
+    "nifty_1000": {
+     "how_did_they_do": {
+      "up": 9,
+      "down": 11,
+      "beat_the_index": 10,
+      "list_pct": -1.1,
+      "nifty_500_pct": -3.0
+     },
+     "easy_to_sell": {
+      "under_30_crore_a_day": 6,
+      "under_10_crore_a_day": 1,
+      "stuck_since_1_december": [
+       "SIGMAADV",
+       "RAYMOND"
+      ]
+     },
+     "expensive": {
+      "middle_of_list": 81,
+      "middle_of_range": 29,
+      "over_100": 6
+     }
+    },
+    "smaller_companies": {
+     "how_did_they_do": {
+      "up": 10,
+      "down": 10,
+      "beat_the_index": 11,
+      "list_pct": 0.4,
+      "nifty_500_pct": -3.0
+     },
+     "easy_to_sell": {
+      "under_30_crore_a_day": 12,
+      "under_10_crore_a_day": 5,
+      "stuck_since_1_december": [
+       "KABRAEXTRU",
+       "SHUKRAMED",
+       "RAYMOND",
+       "RATNAVEER"
+      ]
+     },
+     "expensive": {
+      "middle_of_list": 47,
+      "middle_of_range": 26,
+      "over_100": 4
+     }
+    },
+    "other_sentences": {
+     "nifty_1000": "9 of the 20 are up this month and 10 did better than the Nifty 500.",
+     "smaller_companies": "10 of the 20 are up this month and 11 did better than the Nifty 500."
+    }
+   },
+   "uncertainty": "Closing prices. Each share counts from the close of 30 November, or from its purchase on 1 December if it is new, and is compared with the index over the same days. Money traded: the middle of the last 20 days.",
+   "source_files": [
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "companies/quarterly_results.csv",
+    "prices/raw_daily_2010_on.parquet"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "symbol",
+      "company",
+      "move_pct",
+      "bought_1_december",
+      "points_added",
+      "traded_a_day_rs_crore",
+      "days_stuck_since_1_december",
+      "price_to_yearly_profit",
+      "profit_vs_year_ago_pct",
+      "note"
+     ],
+     "rows": [
+      [
+       "SAILIFE",
+       "Sai Life Sciences Ltd.",
+       23.1,
+       false,
+       1.26,
+       157.2,
+       0,
+       126.8,
+       17,
+       null
+      ],
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       13.3,
+       false,
+       0.67,
+       555.8,
+       0,
+       117.6,
+       125,
+       null
+      ],
+      [
+       "PGIL",
+       "Pearl Global Industries Ltd.",
+       13.6,
+       true,
+       0.64,
+       28.7,
+       0,
+       44.0,
+       75,
+       null
+      ],
+      [
+       "SANSERA",
+       "Sansera Engineering Ltd.",
+       10.7,
+       false,
+       0.58,
+       97.2,
+       0,
+       87.4,
+       54,
+       null
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       7.9,
+       false,
+       0.41,
+       246.4,
+       0,
+       null,
+       null,
+       "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago."
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       6.3,
+       false,
+       0.36,
+       651.2,
+       0,
+       102.1,
+       64,
+       null
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       6.0,
+       false,
+       0.28,
+       144.8,
+       0,
+       81.2,
+       31,
+       null
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       5.1,
+       false,
+       0.25,
+       37.0,
+       0,
+       53.8,
+       27,
+       null
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       4.3,
+       true,
+       0.2,
+       145.3,
+       0,
+       109.5,
+       -81,
+       "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed."
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       1.7,
+       false,
+       0.08,
+       85.6,
+       0,
+       99.4,
+       -14,
+       null
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       1.6,
+       false,
+       0.08,
+       58.2,
+       0,
+       90.5,
+       -11,
+       null
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       -0.1,
+       false,
+       -0.0,
+       9.7,
+       0,
+       42.4,
+       160,
+       null
+      ],
+      [
+       "PVRINOX",
+       "PVR INOX Ltd.",
+       -1.7,
+       false,
+       -0.08,
+       97.4,
+       0,
+       26.4,
+       148,
+       null
+      ],
+      [
+       "KOTAKBANK",
+       "Kotak Mahindra Bank Ltd.",
+       -1.9,
+       true,
+       -0.09,
+       734.9,
+       0,
+       23.6,
+       26,
+       null
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       -2.8,
+       true,
+       -0.13,
+       39.6,
+       0,
+       103.9,
+       10,
+       null
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       -3.1,
+       false,
+       -0.16,
+       87.1,
+       0,
+       44.9,
+       58,
+       null
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       -3.5,
+       false,
+       -0.2,
+       571.5,
+       0,
+       321.7,
+       133,
+       null
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       -7.5,
+       true,
+       -0.35,
+       14.0,
+       1,
+       88.1,
+       null,
+       "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data."
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       -6.9,
+       false,
+       -0.38,
+       74.2,
+       0,
+       58.4,
+       null,
+       "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage."
+      ],
+      [
+       "SHYAMMETL",
+       "Shyam Metalics and Energy Ltd.",
+       -9.5,
+       true,
+       -0.45,
+       27.9,
+       0,
+       25.9,
+       97,
+       null
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "symbol",
+      "company",
+      "move_pct",
+      "bought_1_december",
+      "points_added",
+      "traded_a_day_rs_crore",
+      "days_stuck_since_1_december",
+      "price_to_yearly_profit",
+      "profit_vs_year_ago_pct",
+      "note"
+     ],
+     "rows": [
+      [
+       "LAURUSLABS",
+       "Laurus Labs Ltd.",
+       13.3,
+       false,
+       0.67,
+       555.8,
+       0,
+       117.6,
+       125,
+       null
+      ],
+      [
+       "ATHERENERG",
+       "Ather Energy Ltd.",
+       7.9,
+       false,
+       0.41,
+       246.4,
+       0,
+       null,
+       null,
+       "Loss over the last four quarters, so no price-to-profit figure. Latest quarter: a profit of ₹1.5 crore after a loss of ₹154 crore a year ago."
+      ],
+      [
+       "DIVISLAB",
+       "Divi's Laboratories Ltd.",
+       6.3,
+       false,
+       0.36,
+       651.2,
+       0,
+       102.1,
+       64,
+       null
+      ],
+      [
+       "SONACOMS",
+       "Sona BLW Precision Forgings Ltd.",
+       6.0,
+       false,
+       0.28,
+       144.8,
+       0,
+       81.2,
+       31,
+       null
+      ],
+      [
+       "THELEELA",
+       "Leela Palaces Hotels & Resorts Ltd.",
+       5.1,
+       false,
+       0.25,
+       37.0,
+       0,
+       53.8,
+       27,
+       null
+      ],
+      [
+       "GREAVESCOT",
+       "Greaves Cotton Ltd.",
+       4.3,
+       true,
+       0.2,
+       145.3,
+       0,
+       109.5,
+       -81,
+       "Two figures: net profit of the group is a loss of ₹30 crore, profit per share is ₹0.21 against ₹1.12. Drawn at −81%, per share, as price to profit uses it too. The gap is probably the part owned by outside partners; not confirmed."
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       2.8,
+       false,
+       0.13,
+       16.8,
+       0,
+       31.7,
+       136,
+       null
+      ],
+      [
+       "SHREEJISPG",
+       "Shreeji Shipping Global Ltd.",
+       1.7,
+       false,
+       0.08,
+       85.6,
+       0,
+       99.4,
+       -14,
+       null
+      ],
+      [
+       "ANANDRATHI",
+       "Anand Rathi Wealth Ltd.",
+       1.6,
+       false,
+       0.08,
+       58.2,
+       0,
+       90.5,
+       -11,
+       null
+      ],
+      [
+       "MBAPL",
+       "Madhya Bharat Agro Products Ltd.",
+       -1.9,
+       true,
+       -0.09,
+       9.7,
+       0,
+       42.4,
+       160,
+       null
+      ],
+      [
+       "ABDL",
+       "Allied Blenders and Distillers Ltd.",
+       -2.8,
+       true,
+       -0.13,
+       39.6,
+       0,
+       103.9,
+       10,
+       null
+      ],
+      [
+       "GLAND",
+       "Gland Pharma Ltd.",
+       -3.1,
+       false,
+       -0.16,
+       87.1,
+       0,
+       44.9,
+       58,
+       null
+      ],
+      [
+       "CUPID",
+       "Cupid Ltd.",
+       -3.5,
+       false,
+       -0.2,
+       571.5,
+       0,
+       321.7,
+       133,
+       null
+      ],
+      [
+       "KPL",
+       "Kwality Pharmaceuticals Ltd.",
+       -4.2,
+       false,
+       -0.23,
+       10.4,
+       0,
+       43.1,
+       107,
+       null
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       -5.9,
+       false,
+       -0.28,
+       27.7,
+       0,
+       25.4,
+       225,
+       null
+      ],
+      [
+       "SIGMAADV",
+       "SIGMA ADVANCED SYSTEMS LTD.",
+       -7.5,
+       true,
+       -0.34,
+       14.0,
+       1,
+       88.1,
+       null,
+       "Year-ago profit was tiny (₹4 crore): draw at the right edge, \"from almost nothing\", no percentage. Sales went from ₹18 crore to ₹417 crore: hardly the same business; the reason is not in our data."
+      ],
+      [
+       "WELSPUNLIV",
+       "Welspun Living Ltd.",
+       -6.9,
+       false,
+       -0.38,
+       74.2,
+       0,
+       58.4,
+       null,
+       "Year-ago profit was tiny (₹15 crore): draw at the right edge, \"from almost nothing\", no percentage."
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       -7.7,
+       false,
+       -0.39,
+       148.1,
+       0,
+       45.6,
+       34,
+       null
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       -13.5,
+       true,
+       -0.62,
+       26.4,
+       0,
+       23.0,
+       10,
+       null
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       -15.2,
+       false,
+       -0.8,
+       48.1,
+       3,
+       150.2,
+       129,
+       null
+      ]
+     ]
+    },
+    "smaller_companies": {
+     "columns": [
+      "symbol",
+      "company",
+      "move_pct",
+      "bought_1_december",
+      "points_added",
+      "traded_a_day_rs_crore",
+      "days_stuck_since_1_december",
+      "price_to_yearly_profit",
+      "profit_vs_year_ago_pct",
+      "note"
+     ],
+     "rows": [
+      [
+       "SETL",
+       "Standard Engineering Technology Ltd.",
+       48.4,
+       false,
+       2.3,
+       30.3,
+       0,
+       121.9,
+       40,
+       null
+      ],
+      [
+       "SBC",
+       "SBC EXPORTS LIMITED",
+       13.2,
+       false,
+       0.71,
+       91.9,
+       0,
+       98.0,
+       38,
+       null
+      ],
+      [
+       "BLISSGVS",
+       "Bliss GVS Pharma Ltd.",
+       12.3,
+       false,
+       0.67,
+       7.2,
+       0,
+       49.2,
+       83,
+       null
+      ],
+      [
+       "AEROPLANE",
+       "AMIR CHAND JAG KUM (E) L",
+       11.6,
+       true,
+       0.5,
+       30.9,
+       0,
+       19.3,
+       24,
+       null
+      ],
+      [
+       "KABRAEXTRU",
+       "KABRAEXTRUSION",
+       8.0,
+       false,
+       0.43,
+       3.1,
+       1,
+       650.1,
+       null,
+       "Year-ago profit was tiny (₹0.33 crore): draw at the right edge, \"from almost nothing\", no percentage."
+      ],
+      [
+       "ALIVUS",
+       "ALIVUS LIFE SCIENCES LTD",
+       4.6,
+       false,
+       0.23,
+       29.5,
+       0,
+       27.5,
+       52,
+       null
+      ],
+      [
+       "SHUKRAMED",
+       "SHUKRA MEDTECH LIMITED",
+       2.9,
+       false,
+       0.18,
+       153.9,
+       1,
+       91.8,
+       null,
+       "Year-ago profit was tiny (₹2 crore): draw at the right edge, \"from almost nothing\", no percentage."
+      ],
+      [
+       "KRISHANA",
+       "Krishana Phoschem Ltd.",
+       2.8,
+       false,
+       0.15,
+       16.8,
+       0,
+       31.7,
+       136,
+       null
+      ],
+      [
+       "NITINSPIN",
+       "Nitin Spinners Ltd.",
+       2.2,
+       false,
+       0.12,
+       6.7,
+       0,
+       15.6,
+       154,
+       null
+      ],
+      [
+       "GCSL",
+       "GRETEX CORPORATE SERVICES",
+       2.8,
+       true,
+       0.12,
+       31.3,
+       0,
+       99.2,
+       -45,
+       "Profit per share fell more, 56%."
+      ],
+      [
+       "RPEL",
+       "Raghav Productivity Enhancers Ltd.",
+       -0.3,
+       true,
+       -0.01,
+       17.7,
+       0,
+       130.0,
+       57,
+       null
+      ],
+      [
+       "ORIENTHOT",
+       "Oriental Hotels Ltd.",
+       -5.5,
+       true,
+       -0.24,
+       3.0,
+       0,
+       46.3,
+       8,
+       null
+      ],
+      [
+       "HMAAGRO",
+       "HMA AGRO INDUSTRIES LTD",
+       -6.5,
+       true,
+       -0.28,
+       18.1,
+       0,
+       8.4,
+       17,
+       null
+      ],
+      [
+       "SSWL",
+       "Steel Strips Wheels Ltd.",
+       -5.9,
+       false,
+       -0.31,
+       27.7,
+       0,
+       25.4,
+       225,
+       null
+      ],
+      [
+       "KDDL",
+       "KDDL Ltd.",
+       -9.4,
+       true,
+       -0.4,
+       17.8,
+       0,
+       47.6,
+       45,
+       null
+      ],
+      [
+       "TFCILTD",
+       "Tourism Finance Corporation of India Ltd.",
+       -7.7,
+       false,
+       -0.43,
+       148.1,
+       0,
+       45.6,
+       34,
+       null
+      ],
+      [
+       "SPECTRUM",
+       "SPECTRUM ELECTRIC IND LTD",
+       -10.5,
+       false,
+       -0.51,
+       2.8,
+       0,
+       92.1,
+       125,
+       null
+      ],
+      [
+       "FILATEX",
+       "Filatex India Ltd.",
+       -13.5,
+       true,
+       -0.58,
+       26.4,
+       0,
+       23.0,
+       10,
+       null
+      ],
+      [
+       "RAYMOND",
+       "Raymond Ltd.",
+       -15.2,
+       false,
+       -0.87,
+       48.1,
+       3,
+       150.2,
+       129,
+       null
+      ],
+      [
+       "RATNAVEER",
+       "RATNAVEER PRECISION ENG L",
+       -23.6,
+       false,
+       -1.22,
+       126.8,
+       3,
+       28.6,
+       60,
+       "Profit up 60%, profit per share flat: more shares were issued."
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "One table a list; the same beads move along move_pct, traded_a_day_rs_crore (ratio scale, line at 30) or price_to_yearly_profit (ratio scale, line at the middle of the range). Expensive: Ather has no figure, park it at the side. Easy to sell: \"Thin trading hurts on bad days, when everyone sells.\" Ratnaveer closed at its lowest allowed price on 22, 23 and 24 December."
+  },
+  {
+   "id": "four_day_falls",
+   "title": "How bad is this fall?",
+   "sentence": "The Nifty 500 fell 1.9% in four trading days. That is ordinary: a fall of 2% or more comes about 13 times a year.",
+   "as_of": "2026-12-24",
+   "values": {
+    "today_pct": -1.9,
+    "label": "ordinary",
+    "times_a_year": {
+     "2% or more": 13,
+     "3% or more": 7,
+     "5% or more": 2
+    },
+    "seven_pct_or_more_since_2010": 6,
+    "labels": [
+     {
+      "label": "ordinary",
+      "below_pct": 3
+     },
+     {
+      "label": "bad",
+      "from_pct": 3,
+      "below_pct": 5
+     },
+     {
+      "label": "rare",
+      "from_pct": 5,
+      "below_pct": 7
+     },
+     {
+      "label": "extreme",
+      "from_pct": 7
+     }
+    ]
+   },
+   "uncertainty": "Since 2010, a calmer time than the ten years before, when such falls came about 20 times a year. Falls come in bunches.",
+   "source_files": [
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "today",
+   "series": {
+    "four_day_changes_since_2010": {
+     "columns": [
+      "from_pct",
+      "to_pct",
+      "days",
+      "label"
+     ],
+     "rows": [
+      [
+       -17,
+       -16,
+       1,
+       "extreme"
+      ],
+      [
+       -16,
+       -15,
+       1,
+       "extreme"
+      ],
+      [
+       -15,
+       -14,
+       1,
+       "extreme"
+      ],
+      [
+       -14,
+       -13,
+       1,
+       "extreme"
+      ],
+      [
+       -13,
+       -12,
+       1,
+       "extreme"
+      ],
+      [
+       -12,
+       -11,
+       1,
+       "extreme"
+      ],
+      [
+       -11,
+       -10,
+       0,
+       "extreme"
+      ],
+      [
+       -10,
+       -9,
+       2,
+       "extreme"
+      ],
+      [
+       -9,
+       -8,
+       1,
+       "extreme"
+      ],
+      [
+       -8,
+       -7,
+       5,
+       "extreme"
+      ],
+      [
+       -7,
+       -6,
+       10,
+       "rare"
+      ],
+      [
+       -6,
+       -5,
+       28,
+       "rare"
+      ],
+      [
+       -5,
+       -4,
+       69,
+       "bad"
+      ],
+      [
+       -4,
+       -3,
+       142,
+       "bad"
+      ],
+      [
+       -3,
+       -2,
+       286,
+       "ordinary"
+      ],
+      [
+       -2,
+       -1,
+       517,
+       "ordinary"
+      ],
+      [
+       -1,
+       0,
+       762,
+       "ordinary"
+      ],
+      [
+       0,
+       1,
+       918,
+       "rise"
+      ],
+      [
+       1,
+       2,
+       789,
+       "rise"
+      ],
+      [
+       2,
+       3,
+       413,
+       "rise"
+      ],
+      [
+       3,
+       4,
+       152,
+       "rise"
+      ],
+      [
+       4,
+       5,
+       72,
+       "rise"
+      ],
+      [
+       5,
+       6,
+       17,
+       "rise"
+      ],
+      [
+       6,
+       7,
+       13,
+       "rise"
+      ],
+      [
+       7,
+       8,
+       5,
+       "rise"
+      ],
+      [
+       8,
+       9,
+       2,
+       "rise"
+      ],
+      [
+       9,
+       10,
+       1,
+       "rise"
+      ],
+      [
+       10,
+       11,
+       2,
+       "rise"
+      ],
+      [
+       11,
+       12,
+       0,
+       "rise"
+      ],
+      [
+       12,
+       13,
+       1,
+       "rise"
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "The columns count days by the change over the four trading days ending on them, so neighbours overlap: print times_a_year from the text, never from the columns. Other sentences for bad, rare and extreme: how_bad_is_this_fall. Replaces the weekly picture and \"eight a year\"."
+  },
+  {
+   "id": "after_a_four_day_fall",
+   "title": "A bad few days tell you little about the next year",
+   "sentence": "Since 2000, a year after a fall of 3% or more in four trading days the Nifty 500 was higher about 3 times in 4. So it was after any other day.",
+   "as_of": "2026-12-24",
+   "values": {
+    "after_fall_pct": 74,
+    "falls": 257,
+    "after_any_day_pct": 76,
+    "gap_nine_in_ten_between_points": [
+     -9.0,
+     6.0
+    ],
+    "by_period": [
+     {
+      "years": "2000-2009",
+      "after_fall": 68,
+      "after_any": 75
+     },
+     {
+      "years": "2010-2025",
+      "after_fall": 83,
+      "after_any": 76
+     }
+    ]
+   },
+   "uncertainty": "Only 26 calendar years. Counted by weeks it was 69 against 76, counted by these falls 74 against 76: both are within luck. It was worse in 2000-2009 and better since. No signal to buy or to sell.",
+   "source_files": [
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "history",
+   "note_for_designers": "Replaces after_a_bad_week, so the page has one kind of fall. Words only, once on the page. No beads."
+  },
+  {
+   "id": "list_is_expensive_each_list",
+   "title": "You pay more for these companies",
+   "sentence": "The middle share of the Total Market list costs 87 times its yearly profit; the middle share of the 750 it is chosen from costs 31.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "list_middle": 87,
+     "range_middle": 31,
+     "range_companies": 705,
+     "holdings_counted": 19
+    },
+    "nifty_1000": {
+     "list_middle": 81,
+     "range_middle": 29,
+     "range_companies": 922,
+     "holdings_counted": 19
+    },
+    "smaller_companies": {
+     "list_middle": 47,
+     "range_middle": 26,
+     "range_companies": 336,
+     "holdings_counted": 20
+    },
+    "other_sentences": {
+     "nifty_1000": "The middle share of the Nifty 1000 list costs 81 times its yearly profit; the middle share of the 1,000 costs 29.",
+     "smaller_companies": "The middle share of the smaller-companies list costs 47 times its yearly profit; the middle share of the 405 it is chosen from costs 26."
+    }
+   },
+   "uncertainty": "Companies with a loss are left out (Ather). Results of about one smaller company in nine are missing. Fast growers usually cost more; a high price leaves more room to fall if profits slip.",
+   "source_files": [
+    "companies/quarterly_results.csv",
+    "rankings/total_market_750.parquet",
+    "rankings/nifty_1000.parquet",
+    "rankings/smaller_companies.parquet",
+    "portfolios/holdings_december_2026.csv"
+   ],
+   "kind": "portfolio",
+   "note_for_designers": "Each list against its own range, not all against 31."
+  },
+  {
+   "id": "recovered_index_picture",
+   "title": "A recovered index is not recovered shares",
+   "sentence": "When the index is back at its old high, usually only 40 shares in 100 are. In May 2014, back at the 2008 peak, it was 33.",
+   "as_of": "2026-12-24",
+   "values": {
+    "usual_of_100": 40,
+    "in_may_2014_of_100": 33,
+    "recoveries": 15,
+    "under_half_in": 10,
+    "today_above_their_september_2024_price_of_100": 34
+   },
+   "uncertainty": "Plain history: 15 recoveries. Shares that vanished keep their last price; leaving them out changes the figures by 1 to 7 points. Before 2010 the 500 most traded shares stand in for the index.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/adjusted_close_1996_2009.parquet",
+    "prices/traded_value_1996_2009.parquet",
+    "lists/index_membership_history.json",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "history",
+   "series": {
+    "recoveries": {
+     "columns": [
+      "index_peak",
+      "index_fell_pct",
+      "index_back_on",
+      "shares_back_pct",
+      "middle_share_pct"
+     ],
+     "rows": [
+      [
+       "1999-10-14",
+       -17.5,
+       "1999-12-10",
+       31.0,
+       -11.0
+      ],
+      [
+       "2000-02-21",
+       -68.0,
+       "2004-12-14",
+       60.0,
+       33.0
+      ],
+      [
+       "2005-03-08",
+       -10.8,
+       "2005-06-24",
+       55.0,
+       2.0
+      ],
+      [
+       "2005-10-04",
+       -13.1,
+       "2005-11-28",
+       36.0,
+       -3.0
+      ],
+      [
+       "2006-05-10",
+       -32.6,
+       "2006-11-13",
+       31.0,
+       -8.0
+      ],
+      [
+       "2007-02-07",
+       -15.3,
+       "2007-05-17",
+       40.0,
+       -4.0
+      ],
+      [
+       "2007-07-23",
+       -11.8,
+       "2007-09-19",
+       54.0,
+       1.0
+      ],
+      [
+       "2008-01-04",
+       -64.3,
+       "2014-05-13",
+       33.0,
+       -45.0
+      ],
+      [
+       "2015-03-03",
+       -20.8,
+       "2016-08-05",
+       47.0,
+       -3.0
+      ],
+      [
+       "2016-09-08",
+       -12.0,
+       "2017-02-20",
+       53.0,
+       1.0
+      ],
+      [
+       "2018-01-23",
+       -10.9,
+       "2018-08-27",
+       26.0,
+       -16.0
+      ],
+      [
+       "2018-08-31",
+       -15.8,
+       "2020-01-13",
+       31.0,
+       -20.0
+      ],
+      [
+       "2020-01-17",
+       -38.3,
+       "2020-11-09",
+       39.0,
+       -9.0
+      ],
+      [
+       "2021-10-18",
+       -18.5,
+       "2022-11-30",
+       41.0,
+       -7.0
+      ],
+      [
+       "2022-12-01",
+       -11.2,
+       "2023-06-07",
+       55.0,
+       2.0
+      ],
+      [
+       "2024-09-26",
+       -18.8,
+       null,
+       34.0,
+       -16.0
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "The last row (September 2024) has not recovered: the index is 3% below that peak and 34 in 100 shares are above their price of that day. Draw it apart, never as a 16th recovery."
+  },
+  {
+   "id": "foreign_money_by_trading_day",
+   "title": "What foreign investors did",
+   "sentence": "From 1 to 24 December foreign investors bought Indian shares worth ₹20,500 crore, net. From January to November they sold ₹1.24 lakh crore, net, although November was their largest buying month since 2016.",
+   "as_of": "2026-12-24",
+   "values": {
+    "december_crore": 20470,
+    "january_to_november_crore": -123943,
+    "november_crore": 162177,
+    "december_rank_of_132_months": 22,
+    "net_selling_months_of_11": 7
+   },
+   "uncertainty": "Depository figures, new issues included, moved back one trading day because they are reported a day late. The depository's own table, by reporting day, says ₹30,616 crore for December to the 28th.",
+   "source_files": [
+    "flows/foreign_daily_2016_on.csv",
+    "flows/foreign_and_domestic_recent.csv"
+   ],
+   "kind": "today",
+   "series": {
+    "months": {
+     "columns": [
+      "month",
+      "net_by_trading_day_rs_crore",
+      "depository_month_rs_crore"
+     ],
+     "rows": [
+      [
+       "2025-12",
+       -23690,
+       -22611
+      ],
+      [
+       "2026-01",
+       -31393,
+       -35962
+      ],
+      [
+       "2026-02",
+       17147,
+       22615
+      ],
+      [
+       "2026-03",
+       -112307,
+       -117775
+      ],
+      [
+       "2026-04",
+       -68872,
+       -60847
+      ],
+      [
+       "2026-05",
+       -46889,
+       -32963
+      ],
+      [
+       "2026-06",
+       -29172,
+       -49340
+      ],
+      [
+       "2026-07",
+       23332,
+       20200
+      ],
+      [
+       "2026-08",
+       22847,
+       29631
+      ],
+      [
+       "2026-09",
+       -39660,
+       -35861
+      ],
+      [
+       "2026-10",
+       -21153,
+       -34843
+      ],
+      [
+       "2026-11",
+       162177,
+       156489
+      ],
+      [
+       "2026-12",
+       20470,
+       30616
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Plot the trading-day column; the other is for checking. December is a part month: say so. Beside it foreign_buying_no_guide. Never \"since records began\": our file starts in 2016."
+  },
+  {
+   "id": "list_by_size_live",
+   "title": "The giants rose; the list holds mostly small companies",
+   "sentence": "Since 1 October the 50 largest companies rose 13% and the small-company index 2%. The list's own small-company shares, over half its money, rose 10%.",
+   "as_of": "2026-12-24",
+   "values": {
+    "total_market": {
+     "since": "2026-10-01",
+     "list_before_costs_pct": 8.0,
+     "same_money_in_size_indices_pct": -0.7,
+     "nifty_500_pct": 8.3
+    },
+    "nifty_1000": {
+     "since": "2026-11-02",
+     "list_before_costs_pct": 7.3,
+     "same_money_in_size_indices_pct": 2.3,
+     "nifty_500_pct": 6.4
+    },
+    "smaller_companies": {
+     "since": "2026-10-01",
+     "note": "All 20 shares are smaller than the 750 largest companies, so no size index covers them: draw no list side, print the sentence."
+    }
+   },
+   "uncertainty": "Exact on closing prices, before costs; the parts add up to the live record. Under three months: too short to call it skill. A group with one share is that share, not a size group.",
+   "source_files": [
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "prices/recent_adjusted_close.parquet",
+    "lists/index_membership_history.json",
+    "indices/all_nse_indices_history.parquet",
+    "indices/all_nse_indices_recent.csv",
+    "rankings/total_market_750.parquet"
+   ],
+   "kind": "portfolio",
+   "series": {
+    "total_market": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct",
+      "list_shares_now",
+      "list_money_pct_at_1_dec",
+      "list_money_pct_average",
+      "list_own_shares_move_pct",
+      "points_added_to_list",
+      "single_share"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       12.7,
+       1,
+       4.7,
+       1.3,
+       -1.9,
+       -0.1,
+       "Kotak Mahindra Bank, held since 1 December"
+      ],
+      [
+       "next 50",
+       17.2,
+       3.8,
+       1,
+       5.6,
+       5.2,
+       39.8,
+       1.8,
+       "Divi's Laboratories"
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       3.0,
+       1,
+       4.9,
+       5.0,
+       47.0,
+       2.1,
+       "Laurus Labs"
+      ],
+      [
+       "250 small",
+       11.4,
+       1.6,
+       11,
+       56.3,
+       53.5,
+       10.3,
+       5.9,
+       null
+      ],
+      [
+       "250 micro",
+       4.4,
+       -5.0,
+       6,
+       28.5,
+       35.1,
+       -3.4,
+       -1.6,
+       null
+      ]
+     ]
+    },
+    "nifty_1000": {
+     "columns": [
+      "size",
+      "market_money_pct_24_dec",
+      "size_index_move_pct",
+      "list_shares_now",
+      "list_money_pct_at_1_dec",
+      "list_money_pct_average",
+      "list_own_shares_move_pct",
+      "points_added_to_list",
+      "single_share"
+     ],
+     "rows": [
+      [
+       "50 largest",
+       44.8,
+       7.8,
+       0,
+       0.0,
+       0.0,
+       null,
+       0.0,
+       null
+      ],
+      [
+       "next 50",
+       17.2,
+       3.8,
+       1,
+       5.6,
+       5.3,
+       30.0,
+       1.5,
+       "Divi's Laboratories"
+      ],
+      [
+       "150 middle-sized",
+       22.3,
+       4.6,
+       1,
+       5.0,
+       5.0,
+       24.2,
+       1.2,
+       "Laurus Labs"
+      ],
+      [
+       "250 small",
+       11.4,
+       5.2,
+       7,
+       36.0,
+       32.7,
+       12.5,
+       3.7,
+       null
+      ],
+      [
+       "250 micro",
+       4.4,
+       1.6,
+       5,
+       23.7,
+       24.4,
+       3.2,
+       0.8,
+       null
+      ],
+      [
+       "smaller still",
+       null,
+       null,
+       6,
+       29.7,
+       32.7,
+       -0.8,
+       0.1,
+       null
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "For the thick-and-long bars. Bar length on the list side is list_own_shares_move_pct, never the size index. Name the single share beside its bar. Both sides start on the list's first purchase day (1 October; Nifty 1000: 2 November). Do not use three-month moves of the shares held now (+29%): they were picked because they had risen. BEFORE COSTS and from the first purchase, so its total (8.0%) is not the page's live figure: do not print the total."
+  },
+  {
+   "id": "price_and_profit_three_years",
+   "title": "Profits grew faster than prices",
+   "sentence": "In three years the Nifty 500 rose 24% and the profit behind it 35%. You pay 22 times yearly profit; three years ago it was 24.",
+   "as_of": "2026-12-24",
+   "values": {
+    "start": "2023-12-22",
+    "price_pct": 24.2,
+    "profit_pct": 35.0,
+    "pe_then": 24.0,
+    "pe_now": 22.1,
+    "pe_usual_since_april_2021": 23.8,
+    "other_starts": [
+     {
+      "start": "2021-12-24",
+      "price_pct": 61.4,
+      "profit_pct": 80.5
+     },
+     {
+      "start": "2022-12-23",
+      "price_pct": 57.3,
+      "profit_pct": 57.3
+     },
+     {
+      "start": "2024-12-24",
+      "price_pct": 5.6,
+      "profit_pct": 21.6
+     }
+    ],
+    "starts_where_profit_rose_more_pct": 85,
+    "company_filings_june_2024_to_september_2026": {
+     "middle_company_pct": 23,
+     "total_pct": 24,
+     "companies": 461
+    }
+   },
+   "uncertainty": "The size of the gap depends on the first day: from December 2022 there is none. Profit rose more than price from 85% of all first days since April 2021. Company filings we hold confirm only the last two and a quarter years. It does not say what prices will do.",
+   "source_files": [
+    "indices/all_nse_indices_history.parquet",
+    "indices/all_nse_indices_recent.csv",
+    "companies/quarterly_results.csv",
+    "lists/index_membership_history.json"
+   ],
+   "kind": "today",
+   "series": {
+    "both_100_three_years_ago": {
+     "columns": [
+      "date",
+      "price",
+      "profit",
+      "price_to_yearly_profit"
+     ],
+     "rows": [
+      [
+       "2023-12-22",
+       100.0,
+       100.0,
+       24.0
+      ],
+      [
+       "2023-12-29",
+       102.0,
+       100.0,
+       24.5
+      ],
+      [
+       "2024-01-05",
+       102.8,
+       100.0,
+       24.7
+      ],
+      [
+       "2024-01-12",
+       103.6,
+       100.0,
+       24.9
+      ],
+      [
+       "2024-01-19",
+       102.9,
+       100.9,
+       24.5
+      ],
+      [
+       "2024-01-25",
+       101.8,
+       101.9,
+       24.0
+      ],
+      [
+       "2024-02-02",
+       104.5,
+       103.6,
+       24.2
+      ],
+      [
+       "2024-02-09",
+       104.8,
+       103.7,
+       24.3
+      ],
+      [
+       "2024-02-16",
+       105.8,
+       104.1,
+       24.4
+      ],
+      [
+       "2024-02-23",
+       106.6,
+       104.1,
+       24.6
+      ],
+      [
+       "2024-03-01",
+       106.8,
+       103.9,
+       24.7
+      ],
+      [
+       "2024-03-07",
+       107.2,
+       104.0,
+       24.8
+      ],
+      [
+       "2024-03-15",
+       104.0,
+       104.0,
+       24.0
+      ],
+      [
+       "2024-03-22",
+       104.9,
+       103.9,
+       24.2
+      ],
+      [
+       "2024-03-28",
+       106.3,
+       103.2,
+       24.7
+      ],
+      [
+       "2024-04-05",
+       108.7,
+       103.2,
+       25.3
+      ],
+      [
+       "2024-04-12",
+       108.9,
+       103.2,
+       25.3
+      ],
+      [
+       "2024-04-19",
+       107.0,
+       103.3,
+       24.9
+      ],
+      [
+       "2024-04-26",
+       109.4,
+       106.3,
+       24.7
+      ],
+      [
+       "2024-05-03",
+       110.0,
+       106.9,
+       24.7
+      ],
+      [
+       "2024-05-10",
+       107.4,
+       107.5,
+       24.0
+      ],
+      [
+       "2024-05-17",
+       110.5,
+       108.8,
+       24.4
+      ],
+      [
+       "2024-05-24",
+       112.7,
+       109.3,
+       24.8
+      ],
+      [
+       "2024-05-31",
+       110.8,
+       108.7,
+       24.5
+      ],
+      [
+       "2024-06-07",
+       114.2,
+       108.6,
+       25.3
+      ],
+      [
+       "2024-06-14",
+       116.6,
+       108.6,
+       25.8
+      ],
+      [
+       "2024-06-21",
+       116.7,
+       108.6,
+       25.8
+      ],
+      [
+       "2024-06-28",
+       118.4,
+       108.4,
+       26.2
+      ],
+      [
+       "2024-07-05",
+       120.6,
+       108.4,
+       26.7
+      ],
+      [
+       "2024-07-12",
+       121.2,
+       108.4,
+       26.8
+      ],
+      [
+       "2024-07-19",
+       119.9,
+       108.5,
+       26.5
+      ],
+      [
+       "2024-07-26",
+       122.2,
+       109.4,
+       26.8
+      ],
+      [
+       "2024-08-02",
+       122.1,
+       109.4,
+       26.8
+      ],
+      [
+       "2024-08-09",
+       120.3,
+       109.9,
+       26.3
+      ],
+      [
+       "2024-08-16",
+       121.0,
+       110.5,
+       26.3
+      ],
+      [
+       "2024-08-23",
+       122.9,
+       110.5,
+       26.7
+      ],
+      [
+       "2024-08-30",
+       124.6,
+       110.0,
+       27.2
+      ],
+      [
+       "2024-09-06",
+       123.2,
+       110.0,
+       26.9
+      ],
+      [
+       "2024-09-13",
+       125.6,
+       110.0,
+       27.4
+      ],
+      [
+       "2024-09-20",
+       127.0,
+       110.1,
+       27.7
+      ],
+      [
+       "2024-09-27",
+       128.5,
+       110.1,
+       28.0
+      ],
+      [
+       "2024-10-04",
+       123.5,
+       109.7,
+       27.0
+      ],
+      [
+       "2024-10-11",
+       123.9,
+       109.7,
+       27.1
+      ],
+      [
+       "2024-10-18",
+       123.0,
+       109.7,
+       26.9
+      ],
+      [
+       "2024-10-25",
+       118.1,
+       110.6,
+       25.6
+      ],
+      [
+       "2024-11-01",
+       119.8,
+       109.7,
+       26.2
+      ],
+      [
+       "2024-11-08",
+       118.8,
+       110.6,
+       25.8
+      ],
+      [
+       "2024-11-14",
+       115.3,
+       111.3,
+       24.9
+      ],
+      [
+       "2024-11-22",
+       116.6,
+       111.0,
+       25.2
+      ],
+      [
+       "2024-11-29",
+       119.1,
+       111.0,
+       25.8
+      ],
+      [
+       "2024-12-06",
+       122.3,
+       111.0,
+       26.5
+      ],
+      [
+       "2024-12-13",
+       122.6,
+       111.0,
+       26.5
+      ],
+      [
+       "2024-12-20",
+       117.1,
+       111.0,
+       25.4
+      ],
+      [
+       "2024-12-27",
+       117.8,
+       111.0,
+       25.5
+      ],
+      [
+       "2025-01-03",
+       119.2,
+       110.4,
+       25.9
+      ],
+      [
+       "2025-01-10",
+       114.4,
+       110.4,
+       24.9
+      ],
+      [
+       "2025-01-17",
+       113.8,
+       110.3,
+       24.8
+      ],
+      [
+       "2025-01-24",
+       111.9,
+       111.0,
+       24.2
+      ],
+      [
+       "2025-01-31",
+       113.3,
+       112.1,
+       24.3
+      ],
+      [
+       "2025-02-07",
+       113.6,
+       112.8,
+       24.2
+      ],
+      [
+       "2025-02-14",
+       108.3,
+       114.5,
+       22.7
+      ],
+      [
+       "2025-02-21",
+       108.6,
+       114.7,
+       22.7
+      ],
+      [
+       "2025-02-28",
+       104.3,
+       114.8,
+       21.8
+      ],
+      [
+       "2025-03-07",
+       107.3,
+       114.7,
+       22.5
+      ],
+      [
+       "2025-03-13",
+       105.9,
+       114.7,
+       22.2
+      ],
+      [
+       "2025-03-21",
+       111.6,
+       114.7,
+       23.4
+      ],
+      [
+       "2025-03-28",
+       112.0,
+       114.3,
+       23.5
+      ],
+      [
+       "2025-04-04",
+       109.2,
+       114.3,
+       23.0
+      ],
+      [
+       "2025-04-11",
+       108.9,
+       114.2,
+       22.9
+      ],
+      [
+       "2025-04-17",
+       113.8,
+       114.2,
+       23.9
+      ],
+      [
+       "2025-04-25",
+       114.7,
+       114.8,
+       24.0
+      ],
+      [
+       "2025-05-02",
+       115.5,
+       115.3,
+       24.1
+      ],
+      [
+       "2025-05-09",
+       113.8,
+       115.9,
+       23.6
+      ],
+      [
+       "2025-05-16",
+       120.0,
+       116.7,
+       24.7
+      ],
+      [
+       "2025-05-23",
+       119.6,
+       116.8,
+       24.6
+      ],
+      [
+       "2025-05-30",
+       119.7,
+       116.9,
+       24.6
+      ],
+      [
+       "2025-06-06",
+       121.6,
+       117.5,
+       24.8
+      ],
+      [
+       "2025-06-13",
+       120.2,
+       117.5,
+       24.6
+      ],
+      [
+       "2025-06-20",
+       120.9,
+       117.5,
+       24.7
+      ],
+      [
+       "2025-06-27",
+       124.0,
+       117.7,
+       25.3
+      ],
+      [
+       "2025-07-04",
+       123.7,
+       117.5,
+       25.3
+      ],
+      [
+       "2025-07-11",
+       122.2,
+       117.5,
+       25.0
+      ],
+      [
+       "2025-07-18",
+       122.1,
+       117.5,
+       25.0
+      ],
+      [
+       "2025-07-25",
+       120.8,
+       119.2,
+       24.3
+      ],
+      [
+       "2025-08-01",
+       119.0,
+       119.1,
+       24.0
+      ],
+      [
+       "2025-08-08",
+       117.8,
+       119.6,
+       23.7
+      ],
+      [
+       "2025-08-14",
+       119.0,
+       120.0,
+       23.8
+      ],
+      [
+       "2025-08-22",
+       120.7,
+       120.5,
+       24.0
+      ],
+      [
+       "2025-08-29",
+       117.9,
+       120.5,
+       23.5
+      ],
+      [
+       "2025-09-05",
+       119.8,
+       120.5,
+       23.9
+      ],
+      [
+       "2025-09-12",
+       121.7,
+       120.5,
+       24.2
+      ],
+      [
+       "2025-09-19",
+       123.3,
+       120.5,
+       24.6
+      ],
+      [
+       "2025-09-26",
+       119.2,
+       121.5,
+       23.6
+      ],
+      [
+       "2025-10-03",
+       120.9,
+       120.4,
+       24.1
+      ],
+      [
+       "2025-10-10",
+       122.5,
+       120.4,
+       24.4
+      ],
+      [
+       "2025-10-17",
+       123.8,
+       120.3,
+       24.7
+      ],
+      [
+       "2025-10-24",
+       124.3,
+       120.8,
+       24.7
+      ],
+      [
+       "2025-10-31",
+       124.4,
+       121.5,
+       24.6
+      ],
+      [
+       "2025-11-07",
+       123.4,
+       123.1,
+       24.1
+      ],
+      [
+       "2025-11-14",
+       125.1,
+       123.4,
+       24.4
+      ],
+      [
+       "2025-11-21",
+       124.9,
+       123.4,
+       24.3
+      ],
+      [
+       "2025-11-28",
+       125.6,
+       123.4,
+       24.4
+      ],
+      [
+       "2025-12-05",
+       125.1,
+       123.4,
+       24.4
+      ],
+      [
+       "2025-12-12",
+       124.5,
+       123.4,
+       24.2
+      ],
+      [
+       "2025-12-19",
+       124.3,
+       123.5,
+       24.2
+      ],
+      [
+       "2025-12-26",
+       124.8,
+       123.5,
+       24.3
+      ],
+      [
+       "2026-01-02",
+       126.5,
+       123.0,
+       24.7
+      ],
+      [
+       "2026-01-09",
+       123.2,
+       123.1,
+       24.0
+      ],
+      [
+       "2026-01-16",
+       123.3,
+       123.0,
+       24.1
+      ],
+      [
+       "2026-01-23",
+       119.2,
+       123.8,
+       23.1
+      ],
+      [
+       "2026-01-30",
+       121.1,
+       123.9,
+       23.5
+      ],
+      [
+       "2026-02-06",
+       123.0,
+       124.4,
+       23.7
+      ],
+      [
+       "2026-02-13",
+       122.3,
+       124.5,
+       23.6
+      ],
+      [
+       "2026-02-20",
+       122.8,
+       124.2,
+       23.7
+      ],
+      [
+       "2026-02-27",
+       121.6,
+       124.3,
+       23.5
+      ],
+      [
+       "2026-03-06",
+       118.0,
+       124.2,
+       22.8
+      ],
+      [
+       "2026-03-13",
+       112.3,
+       124.3,
+       21.7
+      ],
+      [
+       "2026-03-20",
+       111.9,
+       124.2,
+       21.6
+      ],
+      [
+       "2026-03-27",
+       110.3,
+       124.3,
+       21.3
+      ],
+      [
+       "2026-04-02",
+       109.9,
+       121.9,
+       21.7
+      ],
+      [
+       "2026-04-10",
+       117.3,
+       121.8,
+       23.1
+      ],
+      [
+       "2026-04-17",
+       120.0,
+       121.9,
+       23.6
+      ],
+      [
+       "2026-04-24",
+       118.4,
+       122.5,
+       23.2
+      ],
+      [
+       "2026-04-30",
+       119.0,
+       123.1,
+       23.2
+      ],
+      [
+       "2026-05-08",
+       121.3,
+       124.0,
+       23.5
+      ],
+      [
+       "2026-05-15",
+       118.2,
+       124.3,
+       22.8
+      ],
+      [
+       "2026-05-22",
+       118.9,
+       128.1,
+       22.3
+      ],
+      [
+       "2026-05-29",
+       118.9,
+       127.2,
+       22.4
+      ],
+      [
+       "2026-06-05",
+       117.9,
+       127.0,
+       22.3
+      ],
+      [
+       "2026-06-12",
+       118.6,
+       127.1,
+       22.4
+      ],
+      [
+       "2026-06-19",
+       121.5,
+       127.2,
+       22.9
+      ],
+      [
+       "2026-06-25",
+       121.3,
+       127.8,
+       22.8
+      ],
+      [
+       "2026-07-03",
+       122.3,
+       127.6,
+       23.0
+      ],
+      [
+       "2026-07-10",
+       122.5,
+       127.6,
+       23.1
+      ],
+      [
+       "2026-07-17",
+       122.5,
+       127.7,
+       23.0
+      ],
+      [
+       "2026-07-24",
+       120.3,
+       127.5,
+       22.6
+      ],
+      [
+       "2026-07-31",
+       123.1,
+       128.1,
+       23.1
+      ],
+      [
+       "2026-08-07",
+       124.4,
+       128.8,
+       23.2
+      ],
+      [
+       "2026-08-14",
+       123.8,
+       129.7,
+       22.9
+      ],
+      [
+       "2026-08-21",
+       123.5,
+       129.8,
+       22.9
+      ],
+      [
+       "2026-08-28",
+       123.5,
+       129.7,
+       22.9
+      ],
+      [
+       "2026-09-04",
+       122.0,
+       130.1,
+       22.5
+      ],
+      [
+       "2026-09-11",
+       120.0,
+       130.1,
+       22.2
+      ],
+      [
+       "2026-09-18",
+       119.9,
+       130.1,
+       22.1
+      ],
+      [
+       "2026-09-25",
+       118.6,
+       130.1,
+       21.9
+      ],
+      [
+       "2026-10-01",
+       114.7,
+       127.8,
+       21.6
+      ],
+      [
+       "2026-10-09",
+       114.8,
+       127.9,
+       21.6
+      ],
+      [
+       "2026-10-16",
+       116.9,
+       128.2,
+       21.9
+      ],
+      [
+       "2026-10-23",
+       112.5,
+       129.6,
+       20.8
+      ],
+      [
+       "2026-10-30",
+       114.9,
+       131.4,
+       21.0
+      ],
+      [
+       "2026-11-06",
+       123.1,
+       133.6,
+       22.1
+      ],
+      [
+       "2026-11-13",
+       124.6,
+       134.8,
+       22.2
+      ],
+      [
+       "2026-11-20",
+       126.4,
+       135.0,
+       22.5
+      ],
+      [
+       "2026-11-27",
+       125.7,
+       135.0,
+       22.4
+      ],
+      [
+       "2026-12-04",
+       126.3,
+       134.9,
+       22.5
+      ],
+      [
+       "2026-12-11",
+       127.1,
+       135.0,
+       22.6
+      ],
+      [
+       "2026-12-18",
+       126.6,
+       135.0,
+       22.5
+      ],
+      [
+       "2026-12-24",
+       124.2,
+       135.0,
+       22.1
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Rule for the start, so nobody picks it: the last Friday close at least three years back, moving forward every week. It happens to be a day at the usual price level, not a peak. Heading computed: \"faster than\" only if profit leads by 5 points or more, otherwise \"about as fast as\" or \"slower than\". Never \"Prices stood still\". Do not start before April 2021: the exchange changed its profit count then."
+  },
+  {
+   "id": "deep_fall_points",
+   "title": "The points for the deep-fall picture",
+   "sentence": "On its worst day, 23 March 2026, the replayed rule was 36% below its high of 15 October 2024. The live list has been at most 12.6% below its high, on 23 October.",
+   "as_of": "2026-12-24",
+   "values": {
+    "replay_low": {
+     "date": "2026-03-23",
+     "pct": -35.6
+    },
+    "replay_low_on_week_ends_pct": -34.2,
+    "index_change_between_those_two_dates_pct": -13,
+    "index_below_its_own_record_that_day_pct": -15.6,
+    "index_worst_below_its_record": {
+     "date": "2025-02-28",
+     "pct": -18.8
+    },
+    "live_low": {
+     "date": "2026-10-23",
+     "pct": -12.6
+    },
+    "live_now_pct": -1.1
+   },
+   "uncertainty": "Live: exact, under the old selling rule. Replay: hindsight; other versions fell 27% to 40%. Live depth is measured from the live record's own high, which starts on 30 September.",
+   "source_files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "portfolios/holdings_by_month.json",
+    "portfolios/holdings_december_2026.csv",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "kind": "warning",
+   "series": {
+    "live_below_high_weekly": {
+     "columns": [
+      "date",
+      "live_list_pct",
+      "nifty_500_pct"
+     ],
+     "rows": [
+      [
+       "2026-10-01",
+       -0.7,
+       -10.8
+      ],
+      [
+       "2026-10-09",
+       -1.8,
+       -10.7
+      ],
+      [
+       "2026-10-16",
+       -4.8,
+       -9.1
+      ],
+      [
+       "2026-10-23",
+       -12.6,
+       -12.5
+      ],
+      [
+       "2026-10-30",
+       -8.1,
+       -10.6
+      ],
+      [
+       "2026-11-06",
+       -6.0,
+       -4.2
+      ],
+      [
+       "2026-11-13",
+       -1.3,
+       -3.1
+      ],
+      [
+       "2026-11-20",
+       -2.8,
+       -1.7
+      ],
+      [
+       "2026-11-27",
+       -2.4,
+       -2.2
+      ],
+      [
+       "2026-12-04",
+       0.0,
+       -1.8
+      ],
+      [
+       "2026-12-11",
+       -0.6,
+       -1.1
+      ],
+      [
+       "2026-12-18",
+       0.0,
+       -1.5
+      ],
+      [
+       "2026-12-24",
+       -1.1,
+       -3.4
+      ]
+     ]
+    }
+   },
+   "note_for_designers": "Goes with expect_a_deep_fall. End the dashed replay line on 30 September; draw the live line solid from there. Put the 36% label on the daily low, or print 34%."
+  },
+  {
+   "id": "live_months_done",
+   "title": "Too early to call it skill or luck",
+   "sentence": "Two live months are finished and a third is running. It takes about 62, or five years, to tell skill from luck.",
+   "as_of": "2026-12-24",
+   "values": {
+    "finished": 2,
+    "running": 1,
+    "needed": 62,
+    "needed_my_recount": 65,
+    "under_the_new_selling_rule": 0,
+    "nifty_1000": {
+     "finished": 1,
+     "running": 1
+    },
+    "smaller_companies": {
+     "finished": 2,
+     "running": 1
+    }
+   },
+   "uncertainty": "62 and 65 come from two separate replays, which are kinder than real life, so it may take longer. All live months so far used the old selling rule.",
+   "source_files": [
+    "portfolios/record_total_market.json",
+    "portfolios/record_nifty_1000.json",
+    "portfolios/record_smaller_companies.json",
+    "prices/adjusted_close_2008_on.parquet"
+   ],
+   "kind": "warning",
+   "note_for_designers": "Beads: two filled, one half filled, the rest empty. Computed each month end."
+  }
+ ]
+}

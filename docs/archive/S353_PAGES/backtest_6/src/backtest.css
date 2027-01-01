@@ -1,0 +1,199 @@
+/* THE BACKTEST PAGE: only what this page alone needs. Colours, sizes and shared parts: theme.css. A striped bar is the rule, worked out afterwards */
+.bt,.bt .deep{--stripe:repeating-linear-gradient(115deg,var(--yours) 0 5px,color-mix(in srgb,var(--yours) 45%,var(--bg)) 5px 8px)}
+.h4{font-size:var(--f-h4);font-weight:var(--w-strong);line-height:1.2;margin-block-end:.3rem}.gap{margin-block-start:var(--s5)}
+.lk{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-align:start}
+.stops a.go b{border:1.5px solid var(--ink);border-radius:var(--r-pill);padding:.42rem 1.1rem .25rem;color:var(--ink)}.stops a.go:hover b{background:var(--soft)}
+.stops a.go::before{background:transparent!important}
+.bt .seg label>span .wide{margin-inline-start:0}
+/* the space round a part is the theme's (88, phone 56). Two parts on one ground: the second begins where the first ends */
+.bt .padt{padding-block:var(--s8)}.bt .endz{padding-block-start:var(--s8)}.bt .samez{padding-block-start:0}
+.bt .rd{align-content:flex-start}.mk2{margin-block-start:.6rem;flex:none}
+.bt .kick{align-items:baseline}@media (min-width:75em){.bt .kick{white-space:nowrap}}
+/* ---- the head: words left, three pairs of figures right ---- */
+.bt .headz{padding-block-end:0}.bt .lead-band{display:grid;gap:var(--s4) var(--cgap);padding-block-end:var(--s5)}
+h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoration-style:dashed;text-decoration-thickness:.07em}
+.bt .headz .intro{max-inline-size:44rem}
+.pairbox{align-self:end;min-inline-size:0}#pairs{border-collapse:collapse;inline-size:100%}
+#pairs caption{text-align:start;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);padding-block-end:.2rem}
+#pairs thead th{text-align:start;font-weight:var(--w-name);font-size:var(--f-small);color:var(--ink2);padding-block-end:.1rem}
+#pairs tbody th{text-align:start;font-weight:var(--w-name);line-height:1.15;padding-inline-end:1rem;inline-size:36%}#pairs tbody th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
+#pairs td{inline-size:32%;padding-inline-end:1rem}#pairs tbody tr>*{border-block-start:1px solid var(--hair);padding-block:.5rem .4rem}
+#pairs td b{display:block;font-size:var(--f-h2);line-height:1;font-weight:var(--w-big);font-stretch:90%}
+#pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--stripe)}#pairs td i.m{background:var(--mkt)}#pairs tfoot td{padding:0;font-size:var(--f-small);line-height:1.35;color:var(--ink2)}#pairs tfoot td b{display:inline;line-height:inherit;font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}
+/* ---- the long line: dark, from edge to edge ---- */
+.bt .hero{padding-block:var(--s4) var(--s6)}
+.hero .viz{margin-inline:0;position:relative}
+.hero .viz>.rd,.hero .viz>.under{max-inline-size:90rem;margin-inline:auto;padding-inline:var(--gut)}
+.hero .viz>.rd{padding-inline-end:calc(var(--gut) + 15rem)}
+.taxsw{position:absolute;inset-block-start:-.3rem;inset-inline-end:max(var(--gut),calc((100% - 90rem)/2 + var(--gut)));z-index:3}
+.taxsw .seg label>span{min-block-size:2.25rem}
+.holdrow{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;margin-block-start:var(--s3);color:var(--ink2)}.holdrow b{color:var(--ink)}
+.hb{display:flex;flex-wrap:wrap;gap:.45rem}.hb button{min-block-size:2.75rem;padding:.2rem .95rem .05rem;border:1.5px solid var(--edge,var(--ink2));border-radius:var(--r-pill);background:none;cursor:pointer;color:var(--ink);font-weight:var(--w-quiet)}.hb button:hover{background:var(--soft)}.hb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hb .off{visibility:hidden}
+.under3{display:grid;gap:var(--s4) var(--cgap);margin-block-start:var(--s5)}
+/* ---- the rule as a sentence; beside it what it gave and took, or the answer ---- */
+.rulegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s6) var(--cgap)}
+.saycol{position:relative;min-inline-size:0}
+.wish{font-size:var(--f-big);line-height:1.12;font-stretch:88%;font-weight:var(--w-big);letter-spacing:-.016em;margin-block-start:.35rem}
+.wish .q2{font-size:var(--f-h3);font-weight:var(--w-text);letter-spacing:0;color:var(--ink2)}
+.w{position:relative;border:0;background:none;padding:0;font:inherit;font-stretch:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--yours);text-decoration-thickness:.085em;text-underline-offset:.13em;text-decoration-skip-ink:none;white-space:nowrap}
+.w::after{content:"";position:absolute;inset:-.6rem -.2rem}
+.w:hover,.w[aria-expanded=true]{color:var(--yours-t)}.w[aria-expanded=true]{background:color-mix(in srgb,var(--yours) 14%,var(--bg));border-radius:var(--r-small)}
+.w.new{background:var(--ink);color:var(--bg);padding-inline:.18em;border-radius:var(--r-small)}
+.sell-h{margin-block-start:var(--s4);font-size:var(--f-lead);font-weight:var(--w-name)}
+.sells{margin-block-start:.2rem;font-size:var(--f-lead);line-height:1.4}.sells li{padding-inline-start:1.5rem;position:relative;padding-block:.35rem}.sells li::before{content:"";position:absolute;inset-inline-start:0;inset-block-start:.82em;inline-size:.8rem;block-size:3px;background:var(--yours);border-radius:var(--r-mark)}
+.sells .w,.second .w{font-weight:var(--w-name);text-decoration-thickness:2px;text-underline-offset:.22em}
+.second{margin-block-start:var(--s3);color:var(--ink2);max-inline-size:36rem}.second .w{color:var(--ink)}.second .w.new{color:var(--bg)}.second b{color:var(--ink)}
+.strip{margin-block-start:var(--s4);min-block-size:3.75rem}
+#setpic:not(:empty){margin-block-start:var(--s4)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-block-start:var(--s4)}.acts .btn{inline-size:auto}
+.choose{position:absolute;inset-inline:-.75rem;z-index:6;background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:.7rem 1rem .8rem;box-shadow:0 .5rem 1.6rem var(--hair)}
+.choose .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-block-end:.4rem}.choose .top b{font-size:var(--f-h4)}.choose .fine{margin-block-start:.6rem}
+.xb{border:0;background:none;inline-size:2.75rem;block-size:2.75rem;display:grid;place-items:center;cursor:pointer;margin:-.4rem -.6rem -.4rem 0;border-radius:var(--r-small)}.xb:hover{background:var(--soft)}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opt{min-block-size:2.75rem;min-inline-size:3.1rem;border:1.5px solid var(--ink2);border-radius:var(--r-pill);background:none;padding:.2rem .95rem .05rem;cursor:pointer;font-weight:var(--w-quiet)}.opt small{font-size:var(--f-min);color:var(--ink2);margin-inline-start:.3rem}
+.opt:hover{background:var(--soft)}.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:var(--w-strong)}.opt[aria-pressed=true] small{color:inherit}
+.slot{min-inline-size:0;outline:none;display:grid;align-content:stretch}#gain,.asis{display:flex;flex-direction:column}#gain[hidden],.asis:empty{display:none}#gain dl,.asis dl{flex:var(--n,3) 1 auto;display:flex;flex-direction:column}#gain .gr,.asis .gr{flex:1 1 auto;align-content:center}
+/* the rule itself under an answer without figures: it begins with a line of its own */
+.asis:not(:empty){border-block-start:1px solid var(--hair);padding-block-start:var(--s3)}.asis .gr:last-child{border-block-end:0}
+/* pairs of bars: what it gave, what it took */
+.keys{display:flex;gap:1.2rem;color:var(--ink2);font-size:var(--f-note)}
+.gh{font-size:var(--f-h4);margin-block:var(--s4) .1rem;border-block-end:2px solid var(--ink);padding-block-end:.25rem}.gh small{font-weight:var(--w-text);font-size:var(--f-note);color:var(--ink2)}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:.1rem 1.2rem;align-items:center;padding-block:.5rem .38rem;border-block-end:1px solid var(--hair)}
+.gr dt{font-weight:var(--w-name);line-height:1.2}.gr dt small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
+.gr dd{display:grid;gap:.18rem}.gr dd span{display:flex;align-items:center;gap:.5rem;line-height:1}.gr dd i{block-size:1rem;border-radius:var(--r-mark);background:var(--stripe);flex:none}.gr dd .m i{background:var(--mkt);block-size:.6rem}.gr dd b{padding-block-start:.18em;white-space:nowrap}.gr dd .m b{font-weight:var(--w-text);font-size:var(--f-note)}
+/* the answer: words first */
+.chg span{min-inline-size:0;overflow-wrap:anywhere}.chg{display:flex;align-items:center;justify-content:space-between;gap:.3rem 1rem;line-height:1.3;border-block-end:1px solid var(--hair);padding-block-end:.55rem}.chg s{color:var(--ink2);text-decoration-thickness:1px}
+.back{min-block-size:2.75rem;padding-inline:1.1rem;gap:.45rem;flex:none;inline-size:auto}
+.verd{font-size:var(--f-hero);line-height:1;font-weight:var(--w-h1);font-stretch:86%;letter-spacing:-.02em;margin-block-start:var(--s4)}
+#answer .why{font-size:var(--f-lead);line-height:1.4;margin-block-start:.35rem;max-inline-size:40rem}
+.oh{margin-block-start:var(--s4);font-size:var(--f-note);color:var(--ink2)}
+.odds2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem var(--s5);margin-block-start:.35rem}
+.odd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .6rem;align-items:end;align-content:start}.odd .nm{font-weight:var(--w-name);line-height:1.2}.odd .of{font-size:var(--f-fig);line-height:1}.odd .of small{font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}
+.meter{grid-column:1/-1;position:relative;block-size:1.2rem;background:var(--soft);border-radius:var(--r-mark);margin-block:.3rem}.meter i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:calc(var(--n)*1%);background:var(--ink);opacity:.8;border-radius:var(--r-mark)}.meter::after{content:"";position:absolute;inset-inline-start:90%;inset-block:-.3rem;inline-size:2.5px;background:var(--ink)}
+.odd .nt{grid-column:1/-1;font-size:var(--f-note);color:var(--ink2);line-height:1.35}.odd .nt b{color:var(--ink)}
+.clear{margin-block-start:.3rem}.clear summary{display:inline-flex;align-items:center;min-block-size:2.75rem;cursor:pointer;font-size:var(--f-note);text-decoration:underline;text-decoration-color:var(--ink2);text-underline-offset:.25em;list-style:none}.clear summary::-webkit-details-marker{display:none}
+#answer .viz{margin-inline:0}#answer .viz>.rd,#answer .viz>.under{padding-inline:0}
+.facts2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s5);margin-block:var(--s3)}.facts2 div{border-block-start:1px solid var(--hair);padding-block:.45rem .3rem;line-height:1.25}.facts2 dt{font-size:var(--f-note);color:var(--ink2)}.facts2 dd{font-size:var(--f-h4);font-weight:var(--w-strong)}.facts2 dd small{font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}
+#f-chg .say{max-inline-size:none}.facts2 .year2{grid-column:1/-1}.facts2 .own{line-height:1.3}
+.nth{margin-block:var(--s4) .5rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;align-items:center;inline-size:100%;min-block-size:2.9rem;padding-block:.45rem .3rem;border:0;border-block-end:1px solid var(--hair);background:none;text-align:start;cursor:pointer;line-height:1.3}.row:hover{background:var(--soft)}.row small{color:var(--ink2);font-size:var(--f-note)}
+.alone{border-block-start:1px solid var(--hair);margin-block:.35rem var(--s4)}.alone small{font-weight:var(--w-name);color:var(--ink)}
+/* ---- parts ---- */
+@media (min-width:64em){
+  .bt .part:not(.full){grid-template-rows:repeat(7,auto) 1fr}
+  .bt .part.full.wh{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.bt .part.full>.hd{grid-row:1/3}.bt .part.full>.hd~.one{align-self:end}
+  .bt .part.flip{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.bt .part.flip>*{grid-column:2}.bt .part.flip>.pic{grid-column:1}
+  .bt .lead-band{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.bt h1 span:first-child{display:block}.bt h1{font-size:var(--f-big)}/* three lines: the first sentence whole on the first */
+  .under3{grid-template-columns:1fr 1fr}.bt .part.full>.sure{grid-column:2;grid-row:2}
+  .opentab .scroll{max-block-size:none;overflow:visible;border:0;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--cgap);align-items:start;margin-block-start:var(--s4)}.opentab .scroll table{table-layout:fixed}.opentab .scroll th{white-space:normal}.opentab .scroll :is(th,td){line-height:1.25;padding-inline:.35rem}.opentab .scroll :is(th,td):first-child{inline-size:25%;padding-inline-start:0}
+  .rulegrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+}
+.hd{min-inline-size:0}.hd .q{margin-block-end:.5rem}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--cgap);margin-block-start:var(--s5)}.three.two2{grid-template-columns:1fr 1fr}
+.three>div{border-block-start:1px solid var(--hair);padding-block-start:.7rem}
+.wide2{margin-block-start:var(--s5);max-inline-size:60rem}
+.folds+.part{margin-block-start:var(--s8)}
+.pairup{display:grid;grid-template-columns:1fr 1fr;gap:var(--s6) var(--cgap);margin-block-start:var(--s7)}.pairup>div{border-block-start:2px solid var(--ink);padding-block-start:.8rem;min-inline-size:0}.pairup .h3{margin-block:.3rem .8rem}.pairup .fine{margin-block-start:.4rem}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5) var(--cgap)}
+/* folds: their answer stands in the line; closed on every screen */
+.folds{margin-block-start:var(--s6);border-block-start:1px solid var(--hair)}
+.bt .qa{border-block-end:1px solid var(--hair)}
+.bt .qa>div{display:grid;gap:var(--s5) var(--cgap);padding-block:var(--s3) var(--s6);align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.bt .qa>div>*{min-inline-size:0}.bt .qa>div.half{grid-template-columns:1fr 1fr}.bt .qa>div.one1{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+/* a line among the folds that leads to another page: it stands as they do, with an arrow instead of the hook */
+.onward{border-block-end:1px solid var(--hair)}.onward a{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem var(--cgap);align-items:center;align-content:center;min-block-size:3.75rem;padding-block:.65rem .55rem;line-height:1.3;text-decoration:none}.onward b{font-size:var(--f-body);line-height:1.25;text-wrap:balance}@media (min-width:64em){.onward a{grid-template-columns:var(--split)}.onward b{font-size:var(--f-lead)}}.onward a>span{display:inline-flex;align-items:center;gap:.45rem;font-weight:var(--w-name);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.25em;text-decoration-color:var(--ink2)}.onward a:hover>span{text-decoration-color:currentColor}
+/* fields, search, lists */
+.calc{line-height:1.6}.field{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:var(--r-box);padding:.15rem .7rem 0;min-block-size:2.75rem;font-weight:var(--w-strong);background:var(--bg);margin-inline-end:.3rem}
+.field input{inline-size:7.5rem;border:0;background:none;font-weight:inherit;padding-inline-start:.2rem;outline-offset:6px}
+.field.sel{padding:0;margin-inline-end:.4rem}.field select{font:inherit;color:inherit;background:var(--bg);border:0;min-block-size:2.75rem;padding:.15rem .5rem 0;border-radius:var(--r-box)}
+.ist{border:1.5px solid var(--hair);border-radius:var(--r-panel);padding:.8rem 1rem .7rem}#istart{margin-block-start:.4rem;line-height:1.4;min-block-size:4.2em}
+.tools{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;align-items:center}.tools .find{flex:1 1 18rem}
+.find{position:relative;color:var(--ink2);max-inline-size:26rem}.find>.ic{position:absolute;inset-inline-start:.85rem;inset-block-start:.9rem;pointer-events:none}
+.find input{inline-size:100%;min-block-size:2.875rem;border:1.5px solid var(--ink);border-radius:var(--r-box);background:var(--bg);color:var(--ink);padding:.25rem .8rem 0 2.5rem;-webkit-appearance:none;appearance:none}.find input::placeholder{color:var(--ink2);opacity:1}
+.scroll.tall{max-block-size:30rem}#gch{flex-wrap:wrap}#gch label{flex:none}
+#t-tries th{white-space:normal}
+.lst{columns:4;column-gap:var(--s6)}.lst li{display:flex;justify-content:space-between;gap:.7rem;border-block-end:1px solid var(--hair);padding-block:.4rem .3rem;break-inside:avoid;line-height:1.25}
+.gbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 4.2rem 4.6rem;gap:0 1rem;align-items:center;border-block-start:1px solid var(--hair);min-block-size:2.5rem;line-height:1.2}.gbar small{color:var(--ink2);font-size:var(--f-small)}.gbar>span:nth-child(n+3){text-align:end;font-weight:var(--w-strong)}.gbar.h{color:var(--ink2);border:0}.gbar.h>span{font-weight:var(--w-text)!important;font-size:var(--f-small)}
+.gbar .t{position:relative;block-size:.9rem;background:var(--soft)}.gbar .t i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--stripe)}.gbar:not(.h) .t::after{content:"";position:absolute;inset-inline-start:50%;inset-block:-.25rem;inline-size:1.5px;background:var(--ink)}
+.found{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--cgap)}.ten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4) var(--cgap)}
+.gaps>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;align-content:start;align-items:baseline}.gaps p{grid-column:1/-1}
+.tenl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--cgap);margin-block-start:var(--s5)}.tenl li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.6rem .45rem;line-height:1.3}
+.gaps .vw,.tenl .vw{font-weight:var(--w-name);font-size:var(--f-note);white-space:nowrap}
+.found>div,.ten>div{border-block-start:1px solid var(--hair);padding-block-start:.6rem}.found h3,.ten h3{font-size:var(--f-lead);line-height:1.25}.found p,.ten p{line-height:1.4}.found .vw,.ten .vw{font-weight:var(--w-name)}.found p:not(.vw),.ten p:not(.vw){color:var(--ink2)}
+.blind{list-style:disc;padding-inline-start:1.2rem;display:grid;gap:.4rem;max-inline-size:50rem}
+/* a part that is not counted for the other rules says so itself, the moment they are chosen */
+.ofjan{font-style:normal;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);line-height:1.3;border:1.5px dashed var(--ink2);border-radius:var(--r-box);padding:.4rem .8rem .25rem;inline-size:fit-content}p.ofjan{margin-block-end:var(--s4)}.bt .ofjan+.part{margin-block-start:0}
+.qa>summary .ofjan{grid-column:1;font-size:var(--f-small);padding:.15rem .5rem .05rem;margin-block-start:.2rem}
+.ofjan[hidden],.onemore[hidden]{display:none}.onebox{display:flow-root}
+.deepline{margin-block-start:.55rem;font-size:var(--f-note);line-height:1.35;color:var(--ink2);text-wrap:pretty}.deepline b{color:var(--ink)}
+/* the held day's answer stands where the invitation stood: both keep the room of the longer one */
+.hq{display:grid;flex:1 1 22rem;min-inline-size:0;line-height:1.35}.hq>span{grid-area:1/1;align-self:center}.hq .off{visibility:hidden}
+.w s,.sells s,.second s{color:var(--ink2);text-decoration-thickness:1.5px}.sells li>b{font-weight:var(--w-strong)}
+.onemore{margin-block-start:var(--s3);line-height:1.4;padding-inline-start:.9rem;border-inline-start:4px solid var(--yours)}
+/* the answer's own fold is a line of its own */
+.by5{margin-block-start:.2rem}
+.lab{position:absolute;visibility:hidden;block-size:1px;overflow:hidden;contain:layout paint style}
+/* the room of the longest wording of each line (tool.js, room) */
+.named #h-rule,.named #second{min-block-size:0!important}
+#tothis:disabled{text-decoration:none;font-weight:var(--w-text);color:var(--ink2);cursor:default}
+/* ---- the sheet of rules ---- */
+.sheet{margin:0 0 0 auto;inline-size:min(36rem,100vw);max-inline-size:none;block-size:100dvh;max-block-size:none;border:0;border-inline-start:1.5px solid var(--ink);background:var(--z1);color:var(--ink);padding:0;overflow:hidden}
+.sheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.sheet::backdrop{background:color-mix(in srgb,var(--z4) 55%,transparent)}
+.shead{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:center;padding:1rem 1.25rem .9rem;border-block-end:1px solid var(--hair)}.shead .find{grid-column:1/-1;max-inline-size:none}
+.sbody{overflow:auto;padding:.7rem 1.25rem 5rem;overscroll-behavior:contain}.sbody>.fine:first-child{margin-block-end:.5rem}
+.grpd{border-block-end:1px solid var(--hair)}.grpd>summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-block-size:3.2rem;cursor:pointer;list-style:none;font-weight:var(--w-strong);font-size:var(--f-lead);line-height:1.2}.grpd>summary::-webkit-details-marker{display:none}.grpd>summary small{font-weight:var(--w-text);color:var(--ink2);font-size:var(--f-note);white-space:nowrap}
+.setg{padding-block:.55rem .7rem;border-block-start:1px solid var(--hair)}.setg p{line-height:1.35}.setg p>span{color:var(--ink2)}.setg p>span::before{content:"· "}.setg .fine{margin-block:.1rem .2rem}
+.setg .row{padding-inline-start:.8rem;min-block-size:2.75rem}.setg .row:last-child{border-block-end:0}
+/* ---- pictures' own marks: the rule's line as thick as the list's elsewhere, 3.5 and on the phone 3 ---- */
+.plot .orange{fill:none;stroke:var(--yours);stroke-width:3.5;stroke-linejoin:round}.plot .orange.old{stroke-width:1.75}.plot .orange.under0{stroke-opacity:.32;stroke-width:1.5}
+.plot .blue{fill:none;stroke:var(--mkt);stroke-width:2.25;stroke-linejoin:round}
+.plot text.big1{font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--ink)}
+.plot text.oy{fill:var(--yours-t);font-weight:var(--w-name);font-size:var(--pic-name)}.plot text.bm{fill:var(--mkt-t);font-weight:var(--w-name);font-size:var(--pic-name)}.plot text.st{fill:var(--ink);font-weight:var(--w-name);font-size:var(--pic-name)}
+.plot .open1{fill:none;stroke:var(--ink2);stroke-width:1.25;stroke-dasharray:5 4}
+.plot.live .kept{visibility:hidden}
+.key.grey{background:var(--ink2)}.key.inkk{background:var(--ink)}
+.rd i.str{inline-size:.9rem;block-size:.7rem;border-radius:var(--r-mark);background:var(--stripe)!important}.rd i.bx{inline-size:.8rem;block-size:.7rem;border-radius:var(--r-mark)}
+.bt .tbl thead th:first-child{text-align:start;padding-inline-start:0}
+@media (max-width:74.99em){.stops a.go b{padding:.4rem .6rem .2rem}.tenl{grid-template-columns:1fr 1fr}}
+@media (max-width:63.99em){.three,.three.two2,.cols3,.found,.ten,.tenl{grid-template-columns:minmax(0,1fr)}.pairup,.bt .qa>div,.bt .qa>div.half{grid-template-columns:minmax(0,1fr)}.lst{columns:2}}
+@media (max-width:47.99em){
+  .bt .lead-band{padding-block-end:.7rem;gap:.55rem}
+  #pairs tbody th small:not(.stay){display:none}#pairs tbody th{inline-size:38%;padding-inline-end:.5rem}#pairs tbody tr>*{padding-block:.3rem .25rem}#pairs caption{padding-block-end:0}.deepline{margin-block-start:.3rem;font-size:var(--f-small)}#pairs td b{font-size:var(--f-fig)}#pairs td{padding-inline-end:.6rem}
+  .bt .hero{padding-block:.5rem var(--s6)}.hero .viz>.rd{padding-inline-end:var(--gut)}
+  .taxsw{position:static;padding-inline:var(--gut);margin-block-start:.6rem}.taxsw .seg label>span{min-block-size:2.75rem}
+  .hb button{padding-inline:.75rem}
+  .wish{font-size:var(--f-h2)}.sells,.sell-h{font-size:var(--f-body)}.acts{flex-wrap:nowrap}.acts .btn{flex:1;padding-inline:.5rem;white-space:nowrap}.choose{inset-inline:-.4rem}
+  .odds2{column-gap:1rem}.gr{gap:.1rem .8rem;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);padding-block:.4rem .3rem}.gr dt{font-size:var(--f-note)}
+  .three,.under3{gap:var(--s4);margin-block-start:var(--s4)}
+  .bt .qa>div{padding-block-end:var(--s5);gap:var(--s4)}
+  .pairup{margin-block-start:var(--s7)}
+  .lst{columns:1}
+  .gbar{grid-template-columns:minmax(0,1fr) 3.4rem 4rem;gap:.1rem .7rem;padding-block:.4rem}.gbar .t{grid-column:1/-1;grid-row:2;margin-block-end:.25rem}.gbar.h .t{display:none}
+  .bt .tbl thead th{white-space:normal}
+  .plot .orange:not(.old,.under0){stroke-width:3}
+  .sheet{block-size:calc(100dvh - 3.5rem);margin-block-start:3.5rem;border-inline-start:0;border-block-start:1.5px solid var(--ink)}
+}
+@media (forced-colors:active){.meter i,.gr dd i,.gbar .t i,#pairs td i{forced-color-adjust:none}}
+.row span small{display:block}
+#answer>.viz{margin-block-start:var(--s4)}
+.say .lk{display:inline;min-block-size:0;padding-block:.65rem}
+.late{background:var(--fill);color:var(--onfill);padding:.1rem .4rem 0;border-radius:var(--r-small)}.asof .late{display:block}#ages .late{color:var(--onfill);white-space:nowrap}
+.sells .w::after,.second .w::after{inset-block:-.95rem}
+@media (max-width:22.4em){.bt .seg label>span{font-size:var(--f-min);font-stretch:86%;padding-inline:.15rem}#bch,#pch{flex-wrap:wrap}#bch label,#pch label{flex:auto}.acts .btn{font-size:var(--f-note);padding-inline:.3rem}}
+@media (max-width:47.99em){.odd .nm{grid-column:1/-1}.odd .of{grid-column:1/-1}}
+
+/* while a choice is open on the phone its box needs the whole screen: the bar at the foot steps aside */
+@media (max-width:63.99em){.rulegrid{grid-template-rows:auto 1fr}}
+@media (max-width:47.99em){.choosing .stops{visibility:hidden}.qa>summary .ofjan{grid-column:1}.hq{flex:1 1 100%}.onemore{font-size:var(--f-note)}
+  #answer .why{font-size:var(--f-body)}.verd{margin-block-start:var(--s3)}#answer .oh{margin-block-start:var(--s3)}.facts2{margin-block:var(--s2)}.nth{margin-block:var(--s3) .4rem}#answer>.viz{margin-block-start:var(--s3)}
+  #t-all th:nth-child(1),#t-all td:nth-child(1){white-space:normal;min-inline-size:8.5rem;max-inline-size:10.5rem}}
+#t-all th small,#t-all td small{display:block}#t-all .why{font-size:inherit}
+/* the sales most wrong and most right: no name and no heading is cut */
+#t-all.why th,#t-all.why td{white-space:normal}#t-all.why tbody th small{font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.3}
+@media (max-width:63.99em){#t-all.why th:first-child{min-inline-size:0;max-inline-size:none;inline-size:58%}#t-all.why th,#t-all.why td{padding-inline:.35rem}#t-all.why th:first-child{padding-inline-start:0}}
+/* up to 384 pixels the four words of the bar need its whole width, so the last one is underlined instead of ringed */
+@media (max-width:24em){.stops a.go b{border:0;padding:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em}}
+/* its line in the sentence's own words; the two small folds of an answer */
+.by5 summary span{line-height:1.35}
+@media (max-width:47.99em){#bch{flex-wrap:wrap}}
+@media (min-width:64em){.qa>summary .ofjan{grid-row:2}}

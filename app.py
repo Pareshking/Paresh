@@ -175,6 +175,7 @@ with app_import_guard():
     )
     from src.core.logger import logger
     from src.core.market_time import ist_today
+    from src.core import new_look
 
     from src.engine import pipeline
     from src.engine.corporate_actions import adjust_ohlc, load_events
@@ -215,7 +216,7 @@ with app_import_guard():
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
     from src.ui.views.market_view import render_market_view
-    from src.ui.views.config_view import DEFAULT_INDICES, render_config_view
+    from src.ui.views.config_view import DEFAULT_INDICES, owner_mode, render_config_view
     from src.ui.views.data_view import render_data_view
     from src.ui.views.guide_view import render_guide_view
     from src.ui.views.indices_view import render_indices_view
@@ -319,12 +320,18 @@ except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own
 if _code_reloaded:
     logger.info("Reloaded app code changed on disk: %s", ", ".join(_code_reloaded))
 
+# The new look (S388): None unless the switch, this visitor and this page all say so. A new page brings its own CSS.
+_look = new_look.begin(owner_mode)
+_say_error = _look.failed if _look else st.error
+
 # Inject Pure Paper White Design System
-inject_custom_css()
+if not _look:
+    inject_custom_css()
 # Editorial type on every page (owner, 7 Nov: prototype seen, "continue").
 from src.ui.page_kit import editorial_style as _editorial_style  # noqa: E402
 from src.ui.page_kit import safe_json  # noqa: E402  (S138: the hidden metrics div)
-_editorial_style()
+if not _look:
+    _editorial_style()
 
 # Seed freshness dates from committed repo files so the ribbon always has
 # something to show even before the loaders run (or on warm-cache reruns
@@ -1277,7 +1284,7 @@ def _emit_startup_metrics(outcome: str) -> None:
 
 
 if not data:
-    st.error("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; reload in a minute.")
+    _say_error("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; reload in a minute.")
     kit.disclaimer()
     _emit_startup_metrics("data_init_error" if _load_error else "data_init_failed")
     st.stop()
@@ -1318,8 +1325,8 @@ if rank_df.empty:
     metrics.note("ranking_diagnostics", diag)
     # The engine's counts go to the log and the startup metrics, not to the reader (S193 E).
     logger.error("The ranking is empty: %s", diag)
-    st.error("No stock could be ranked from the prices loaded just now, so no page can be shown. "
-             "The published ranking and the model book are unchanged; reload in a few minutes.")
+    _say_error("No stock could be ranked from the prices loaded just now, so no page can be shown. "
+               "The published ranking and the model book are unchanged; reload in a few minutes.")
     kit.disclaimer()
     _emit_startup_metrics("empty_ranking")
     st.stop()
@@ -1627,6 +1634,8 @@ _nav = st.navigation(_PAGES + [_moved_page(p) for p in _MOVED], position="hidden
 # Each page names itself in the browser tab ("Actions · Paresh Patel");
 # every tab read "Paresh Patel" (pre-launch audit, WCAG 2.4.2).
 _page_name = getattr(_nav, "title", None)   # a test stubs Page without one
+if _look and _look.page.name == "stock":     # the new stock page names its share, as today's does, not "Stock link"
+    _page_name = str(st.query_params.get("stock", "")).strip().upper()[:20] or "Stock"
 st.set_page_config(page_title=f"{_page_name} · Paresh Patel" if _page_name else "Paresh Patel")
 
 # The stock page is a route of the Screener (?stock=SYMBOL). Links to it are
@@ -1635,7 +1644,7 @@ st.set_page_config(page_title=f"{_page_name} · Paresh Patel" if _page_name else
 # the click reloaded Sectors. Send any stock request to the Screener.
 # The Screener is not the first page since the Dashboard became home, so it is
 # found by name (only when a stock is asked for, as before).
-if st.query_params.get("stock"):
+if st.query_params.get("stock") and not _look:       # the new stock page has an address of its own
     _screener_page = next(p for p in _PAGES if p.title == "Screener")
     if _nav.title != _screener_page.title:
         st.switch_page(_screener_page, query_params={"stock": st.query_params["stock"],
@@ -1647,32 +1656,40 @@ total_stocks = len(rank_df)
 above_ema = count_above_ema(rank_df)
 pct_above_ema = (above_ema / total_stocks * 100) if total_stocks > 0 else 0.0
 
-render_header_kpi_bar(
-    regime=regime_data,
-    total_stocks=total_stocks,
-    above_ema=above_ema,
-    pct_above_ema=pct_above_ema,
-    near_high=count_above_ema(rank_df, "Near 52W High"),
-    nav_pages=_PAGES,
-    active_page=_nav,
-    show_market=getattr(_nav, "title", "") != "Dashboard",
-    # The selected system's members, for the line naming those it cannot rank (S296).
-    members=data["idx_info"]["Symbol"].tolist() if data.get("idx_info") is not None else None,
-    rank_df=rank_df,
-    # The ranking's frame, so a member with years of prices and no recent close is not called too new (S309 F23).
-    prices=adj_close,
-)
+if not _look:       # a new page has a header of its own, and reads the reader's list in the browser
+    render_header_kpi_bar(
+        regime=regime_data,
+        total_stocks=total_stocks,
+        above_ema=above_ema,
+        pct_above_ema=pct_above_ema,
+        near_high=count_above_ema(rank_df, "Near 52W High"),
+        nav_pages=_PAGES,
+        active_page=_nav,
+        show_market=getattr(_nav, "title", "") != "Dashboard",
+        # The selected system's members, for the line naming those it cannot rank (S296).
+        members=data["idx_info"]["Symbol"].tolist() if data.get("idx_info") is not None else None,
+        rank_df=rank_df,
+        # The ranking's frame, so a member with years of prices and no recent close is not called too new (S309 F23).
+        prices=adj_close,
+    )
 
-# The reader's watchlist lives in their browser; bring it into the session
-# before any page reads it (src/ui/watchlist_store.py).
-watchlist_store.sync()
+    # The reader's watchlist lives in their browser; bring it into the session
+    # before any page reads it (src/ui/watchlist_store.py).
+    watchlist_store.sync()
 # On paresh.streamlit.app, one Back press per step and an address bar that
 # follows the page (S236 F16, src/ui/host_history.py).
 host_history.mount()
 
 
-_nav.run()
-kit.disclaimer()   # under every page (owner, 24 Dec 2026; S328)
+if _look:
+    # What a new page's figures are made from (src/newlook/figures): this run's frames, and functions for what few need.
+    _look.draw(ranking=rank_df, prices=adj_close, deep_prices=deep_adj_close, high=high_prices, low=low_prices,
+               volume=volume_data, regime=regime_data, system=system, weights=weights, loaded=data,
+               nse_ranking=_nse_display, daily_prices=_daily_history, book=_screener_book,
+               other_rankings=_other_rankings, benchmark=lambda: fetch_benchmark_history(period="5y"))
+else:
+    _nav.run()
+    kit.disclaimer()   # under every page (owner, 24 Dec 2026; S328)
 # Which page took the process to its peak: the log line memory_checkpoint
 # writes when the peak climbs 50 MB names this label.
 metrics.memory_checkpoint(f"page:{_nav.url_path or 'dashboard'}")

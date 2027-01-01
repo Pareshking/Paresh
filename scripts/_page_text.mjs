@@ -3,7 +3,8 @@
 // glossary audit reads it back (--cache DIR) instead of loading each page a second time.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { settle } from './_settle.mjs';
+import { settle, appFrame } from './_settle.mjs';
+import { unfold } from './_newlook.mjs';
 
 // The page's text in every frame, collapsed sections opened. Two copies:
 //   raw       document text as shown (the number audit's input);
@@ -21,7 +22,9 @@ export async function readPageText(browser, url, width) {
   await p.goto(url);
   await p.waitForSelector('.site, .dh, [data-testid="stMainBlockContainer"] h1', { timeout: 180000 }).catch(() => {});
   await settle(p);                 // Streamlit's run over, fonts in, frames still (S205)
+  const newlook = await unfold(await appFrame(p));
   const read = await readFrames(p.frames(), ms => p.waitForTimeout(ms));
+  if (newlook) read.newlook = true;
   await p.close();
   return read;
 }

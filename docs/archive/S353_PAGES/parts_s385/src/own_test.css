@@ -1,0 +1,81 @@
+/* ============ A TEST OF ONE'S OWN (S385): the sheet as a small workbench. Settings, result, my tests; its foot always holds the changes and Apply ============ */
+.btn.go{background:var(--ink);color:var(--bg)}@media (hover:hover){.btn.go:hover:not(:disabled){background:var(--ink2)}}.btn.go:disabled,.btn.go:disabled:hover{background:none;color:var(--ink2);border-color:var(--hair);cursor:default}
+.key.inkk{background:var(--ink)}
+.sheet.own[open]{display:grid;grid-template:"h" auto "p" minmax(0,1fr) "f" auto/minmax(0,1fr)}
+.own .ohead{grid-area:h;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:center;padding:.8rem 1.25rem .7rem;border-block-end:1px solid var(--hair)}
+.own .ohead .seg{grid-column:1/-1}.own .seg label>span{min-block-size:2.75rem}.own .seg label{flex:1 1 0}.ocount{white-space:pre}
+.own .op{grid-area:p;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;padding:.9rem 1.25rem 2.5rem;min-inline-size:0;outline-offset:-3px;scrollbar-gutter:stable}
+.own[data-v=set] .op:not(.oset),.own[data-v=res] .op:not(.ores),.own[data-v=my] .op:not(.omy){display:none}
+/* the page behind stands still while the sheet is open, and does not grow wider by its scroll bar */
+html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
+/* room under the last setting, so that shutting it does not pull it down */
+.own .oset{padding-block-end:min(50vh,24rem)}
+/* the foot: the same height in every state */
+.ofoot{grid-area:f;display:grid;grid-template:"s b" 2.75rem "c g" 3rem/minmax(0,1fr) auto;gap:.1rem .8rem;align-items:center;padding:.3rem 1.25rem .8rem;border-block-start:1.5px solid var(--ink);background:var(--z2)}
+.ostate{grid-area:s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.ostate.wait1 b::before{content:"";display:inline-block;inline-size:.6rem;block-size:.6rem;border-radius:50%;background:var(--fill);border:1.5px solid var(--ink);margin-inline-end:.45rem}
+.oback{grid-area:b;font-size:var(--f-note)}.oback:disabled{visibility:hidden}
+.ochips{grid-area:c;display:flex;gap:.45rem;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;align-items:center;min-inline-size:0;padding:4px 10px;margin:-4px -10px;-webkit-mask:linear-gradient(90deg,transparent,var(--ink) 10px calc(100% - 10px),transparent);mask:linear-gradient(90deg,transparent,var(--ink) 10px calc(100% - 10px),transparent)}.ochips::-webkit-scrollbar{display:none}
+.ochip{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-block-size:2.75rem;padding:.15rem .75rem 0 1rem;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-weight:var(--w-name);white-space:nowrap;cursor:pointer}.ochip .ic{inline-size:.8rem;block-size:.8rem;margin-block-start:-.15rem}@media (hover:hover){.ochip:not(.bad):hover{background:var(--ink2)}}
+.ochip.bad{background:var(--fill);color:var(--onfill)}
+#o-go{grid-area:g;inline-size:7.5rem;padding-inline:.5rem}
+/* ---- settings ---- */
+.oset .find{max-inline-size:none}.ofound{margin-block:.55rem .3rem}
+.ogrp{border-block-end:1px solid var(--hair)}.ogrp>summary,.oset1>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem}.ogrp>summary::-webkit-details-marker,.oset1>summary::-webkit-details-marker{display:none}
+.ogrp>summary{min-block-size:3.3rem;font-weight:var(--w-strong);font-size:var(--f-lead);line-height:1.2}.ogrp>summary small{margin-inline-start:auto;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2);white-space:nowrap}.ogrp>summary small b{color:var(--ink)}
+.ogrp>summary::after,.oset1>summary::after{content:"";flex:none;inline-size:.5rem;block-size:.5rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem;margin-inline-end:.25rem}.ogrp[open]>summary::after,.oset1[open]>summary::after{rotate:225deg;translate:0 .1rem}
+.ogrp>.fine{margin-block-end:.4rem}
+.oset1{border-block-start:1px solid var(--hair)}/* room for two lines from the start: a longer choice moves nothing */
+.oset1>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%) auto;gap:.7rem;min-block-size:3.65rem;padding-block:.35rem .25rem;line-height:1.2}.oset1>summary b{font-weight:var(--w-name)}.oset1>summary span{justify-self:end;text-align:end;color:var(--ink2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.oset1>summary:hover b,.ogrp>summary:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em;text-decoration-color:var(--ink2)}
+.oset1.chg1>summary span{background:var(--ink);color:var(--bg);font-weight:var(--w-name);padding:.15rem .6rem 0;border-radius:var(--r-box)}.oset1.bad>summary span{background:var(--fill);color:var(--onfill)}
+.oset1[open]{background:var(--soft);margin-inline:-.75rem;padding-inline:.75rem;border-radius:var(--r-box)}
+.oin{padding-block:.1rem .7rem}.ohd{display:flex;justify-content:space-between;font-size:var(--f-small);color:var(--ink2);margin-block:.5rem .1rem}
+.oo{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.1rem .7rem;align-items:center;min-block-size:2.9rem;padding-block:.4rem .3rem;border-block-start:1px solid var(--hair);line-height:1.25;position:relative}label.oo{cursor:pointer}@media (hover:hover){label.oo:hover{background:var(--soft)}}
+.oo>input{appearance:none;-webkit-appearance:none;inline-size:1.3rem;block-size:1.3rem;border:1.5px solid var(--ink2);border-radius:50%;background:var(--bg);cursor:pointer;margin:0}.oo>input:checked{border-color:var(--ink);border-width:.42rem}
+.oo.own>input{align-self:start;margin-block-start:.5rem}
+.ol{min-inline-size:0;display:grid;gap:.05rem}.ol b{font-weight:var(--w-name)}.ol small{font-size:var(--f-small);color:var(--ink2);line-height:1.3}.oo>input:checked~.ol b{font-weight:var(--w-strong)}.of{font-weight:var(--w-name);text-align:end}
+.oo.own .ol{gap:.3rem;padding-block-start:.45rem}.oo.own small[data-say]{min-block-size:2.6em}.ol small.no{color:var(--onfill);background:var(--fill);padding:.15rem .5rem .05rem;border-radius:var(--r-small)}
+.ofield{display:flex;flex-wrap:wrap;gap:.3rem .45rem;align-items:center}.own .field{margin:0;min-block-size:2.75rem}.own .field input{inline-size:auto;min-inline-size:0;min-block-size:2.5rem}.ofield .field{padding-inline:.6rem}.ofield .field.sel{padding:0}
+.o5{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.4rem,1fr));gap:.4rem}.o5 .field{flex-wrap:wrap;padding:.3rem .45rem 0;gap:0}.o5 .field small{flex:0 0 100%;text-align:start;font-size:var(--f-min);font-weight:var(--w-text);white-space:nowrap}.own .o5 .field input{inline-size:2.4rem;min-block-size:1.7rem;padding:0;outline-offset:1px}
+/* ---- result ---- */
+.ostat{min-block-size:6.6rem;padding:.65rem .9rem .5rem;border:1.5px solid var(--ink2);border-radius:var(--r-box);line-height:1.35;display:grid;align-content:center;gap:.3rem}.ostat:has(.warn1){background:var(--fill);color:var(--onfill);border-color:var(--fill);--ink:var(--onfill);--ink2:var(--onfill)}
+.ostat .on-link{justify-self:start;margin-block:-.35rem}
+.orun{display:grid;gap:.35rem;font-size:var(--f-note)}.orun i{display:block;block-size:.4rem;border-radius:var(--r-mark);background:linear-gradient(var(--ink),var(--ink)) 0 0/0% 100% no-repeat var(--soft)}.orun.on i{animation:orun var(--t) linear forwards}@keyframes orun{to{background-size:100% 100%}}
+.kick2{margin-block-start:var(--s4);color:var(--ink2);line-height:1.3}.own .verd{margin-block-start:.3rem}.own .why{font-size:var(--f-lead);line-height:1.4;margin-block-start:.35rem;max-inline-size:40rem}
+.onotes{display:grid;gap:.5rem;margin-block-start:.8rem}.onote{border-inline-start:4px solid var(--fill);padding-inline-start:.8rem;line-height:1.4;max-inline-size:44rem}
+.otab{inline-size:100%;border-collapse:collapse;margin-block-start:var(--s4)}.otab th,.otab td{text-align:start;font-weight:var(--w-text);padding-block:.5rem .38rem;line-height:1.2;vertical-align:baseline}.otab thead th{padding-inline-end:.6rem;font-size:var(--f-note);color:var(--ink2);font-weight:var(--w-name);overflow-wrap:anywhere}.otab tbody tr{border-block-start:1px solid var(--hair)}.otab tbody th{padding-inline-end:1rem}.otab td{font-size:var(--f-h4);inline-size:19%;white-space:nowrap}.otab .you{font-weight:var(--w-big)}
+.oabs{font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);border:1.5px dashed var(--ink2);border-radius:var(--r-small);padding:.1rem .35rem 0;white-space:nowrap}.oabsn{margin-block-start:.6rem}
+.own .viz{margin-inline:0}.own .viz>.rd,.own .viz>.under{padding-inline:0}.plot .oink{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.own .sure{margin-block-start:.4rem}.own .odds2{max-inline-size:44rem}
+.osave{margin-block-start:var(--s5);padding:.9rem 1rem .6rem;border:1.5px solid var(--ink);border-radius:var(--r-panel)}
+.oform{display:flex;gap:.6rem;margin-block-start:.4rem;flex:1;min-inline-size:0}.oform .field{flex:1;min-inline-size:0}.own .oform .field input{inline-size:100%}.oform .btn{inline-size:auto;min-block-size:2.75rem;padding-inline:1.1rem}
+.osay{min-block-size:4.4em;margin-block-start:.5rem;max-inline-size:none}.osay{color:var(--ink)}.osay button{margin-inline-end:1.2rem}.ourl{user-select:all;-webkit-user-select:all;color:var(--ink);overflow-wrap:anywhere;font-size:var(--f-min)}
+.osave .osay{min-block-size:0}.osave .osay:empty{display:none}
+.oacts{display:flex;flex-wrap:wrap;gap:0 1.3rem;align-items:center;min-block-size:2.75rem}.oask{line-height:1.3}
+.oend{margin-block-start:var(--s5)}
+/* ---- my tests ---- */
+.omine{border-block-start:1px solid var(--hair)}.omine li{border-block-end:1px solid var(--hair);padding-block:.5rem .2rem}.om1{display:grid;grid-template-columns:2.75rem minmax(0,1fr);gap:0 .4rem;align-items:center;min-block-size:3.4rem}.omine .oacts{padding-inline-start:3.15rem}
+.own .tick{display:grid;inline-size:2.75rem;gap:0;margin-inline-start:-.6rem}.own .tick input:disabled{cursor:default}.own .tick input:disabled+span{opacity:.35}
+.onm{line-height:1.3;min-inline-size:0}.onm b{display:block;font-size:var(--f-lead)}.onm small{font-size:var(--f-small);color:var(--ink2)}
+.oall,.ocmp{margin-block-start:var(--s5)}.oall .btn{inline-size:auto}.onone p{margin-block-start:.4rem;max-inline-size:36rem}.omy>.onote{margin-block-end:var(--s4)}
+.odraw{margin-block-start:var(--s6);border:1.5px dashed var(--ink2);border-radius:var(--r-box);padding-inline:.9rem}.odraw summary{min-block-size:2.75rem;display:flex;align-items:center;cursor:pointer;color:var(--ink2)}.odraw div{display:flex;flex-wrap:wrap;gap:.5rem;padding-block-end:.9rem}
+@media (min-width:64em){
+  .sheet.own{inline-size:min(80rem,calc(100vw - 3rem))}
+  .sheet.own[open]{grid-template:"h h" auto "l p" minmax(0,1fr) "f f" auto/27rem minmax(0,1fr)}
+  .own .ohead{grid-template-columns:27rem auto minmax(0,1fr);padding-inline:1.5rem;gap:0}.own .ohead .seg{grid-column:2;grid-row:1}.own .ohead .xb{grid-column:3;justify-self:end;margin:0}.own .onlyph{display:none}.own .seg label>span{min-inline-size:8rem}
+  .own .oset{grid-area:l;display:block!important;border-inline-end:1px solid var(--hair);padding-inline:1.5rem 1.25rem}.own .ores,.own .omy{padding:1.1rem 2rem 3rem}
+  .ores>*,.omy>*{max-inline-size:46rem}
+  .ofoot{grid-template:"s c b g" 3rem/auto minmax(0,1fr) auto auto;gap:0 1.2rem;padding:.7rem 1.5rem}.ostat{min-block-size:5.4rem}
+}
+@media (max-width:47.99em){
+  .own .ohead,.ofoot,.own .op{padding-inline:1rem}.own .oset1[open]{margin-inline:-.6rem;padding-inline:.6rem}
+  .own .verd{font-size:var(--f-h2)}
+  .otab,.otab thead,.otab tbody{display:block}.otab tr{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:0 .5rem}.otab thead td{display:none}.otab tbody th{grid-column:1/-1;padding-block:.45rem 0;font-size:var(--f-note);color:var(--ink2)}.otab td{inline-size:auto;padding-block:.1rem .3rem}.otab[style*="--k:4"] td{font-size:var(--f-body)}
+  .acts{flex-wrap:wrap!important}.acts .btn.go{flex:1 1 100%!important}
+  .oall .btn{inline-size:100%}.oacts{gap:0 1.05rem}.omine .oacts{padding-inline-start:2.6rem}
+}
+@media (min-width:64em) and (max-width:74.99em){.ostat{min-block-size:6.6rem}}
+@media (max-width:23.9em){.ostat{min-block-size:7.9rem}}
+@media (max-width:22.4em){.ostat{min-block-size:9.3rem}.own .oo{column-gap:.5rem}.oacts{gap:0 .8rem}}
+@media (prefers-reduced-motion:reduce){.orun.on i{animation:none;background-size:50% 100%}}
+@media (forced-colors:active){.oo>input:checked{border-color:Highlight}.ochip{border:1px solid}}

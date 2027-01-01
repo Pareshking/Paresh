@@ -1,0 +1,70 @@
+"""python3 try_other.py : tmp/try.html, other real shares through the page's own rules (rules.py and stock.js). Their headings are ITC's or Sai Life's and wrong for them; only what the code counts and says is tried.
+?co=TECHM (bonus after the results) NLCINDIA (tax under 0) SWIGGY (losses) BOSCHLTD (one into 20) YOUNG9 (a real share under 12 months of prices) LOSTPLACE and NOPLACE (Sai Life weeks without a place) K434 (Kotak, close of 434) K90 (Kotak, 95th)"""
+import pandas as pd,numpy as np,json,re,sys,rules as RU
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'
+f=lambda v,k=2:None if v is None or v!=v else round(float(v),k)
+B=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet');V=pd.read_parquet(D+'prices/traded_value_2008_on.parquet')
+TM=pd.read_csv(D+'indices/total_market_daily.csv',parse_dates=['date']).set_index('date').close;T=pd.read_parquet(D+'rankings/total_market_750.parquet').set_index('Symbol')
+Q=pd.read_csv(D+'companies/quarterly_results.csv').drop_duplicates(['symbol','quarter_end']);FL=pd.read_parquet(D+'extra/results_filings.parquet');PH=pd.read_csv(D+'companies/promoter_holding.csv');SH=pd.read_csv(D+'companies/share_counts_since_1998.csv')
+L=pd.Timestamp('2026-12-24');ps=lambda t:(t['Above 50 EMA']==True)&(t['Near 52W High']==True);OLD=json.load(open('/tmp/claude-0/s/737984279691/scratchpad/studio/work/fin_stock/src/data.json'))
+def one(s,held):
+    p=B[s].dropna()[pd.Timestamp('2021-10-14'):];v=V[s];e2=B[s].dropna().ewm(span=200,min_periods=160).mean();e5=B[s].dropna().ewm(span=50,min_periods=30).mean();h1=p.rolling('365D').max()*.8;m2=np.minimum(e2,e5).reindex(h1.index);sl=h1.where(~(m2>h1),m2)
+    px=[[(d-p.index[0]).days,f(p[d]),f(e2[d]),f(e5[d]),f(TM.get(d),1),f(v.get(d))]+([f(sl[d])] if held else []) for d in p.index if d in TM.index]
+    r=T.loc[s];per=[]
+    for m in [1,3,6,9,12]:
+        if r[f'{m}M Return']!=r[f'{m}M Return']: continue   # not so old
+        a=p[:L-pd.DateOffset(months=m)].index[-1];ch=r[f'{m}M Return']*100;n=(TM.iloc[-1]/TM[:a].iloc[-1]-1)*100;per.append([m,str(a.date()),f(ch,3),f(n,3),f(ch-n),int((T[f'{m}M Return']>r[f'{m}M Return']).sum())+1,f(r[f'{m}M Sharpe']),f(r[f'Max DD {m}M']),f(T[f'{m}M Return'].median()*100),f(T[f'Max DD {m}M'].median())])
+    q=Q[Q.symbol==s].sort_values('quarter_end').tail(12);an=FL[FL.symbol==s].drop_duplicates('quarter_end',keep='last').set_index('quarter_end').announced;ql=[]
+    fx=RU.share_factor(s,q);print(s,'shares now for one of the results file',fx,'steps',RU.steps(s,pd.Timestamp('2026-09-30')))
+    for w in q.itertuples():
+        x,ok=RU.quarter(w);x=f(x);e0=None if w.eps!=w.eps else w.eps/fx;a=an.get(w.quarter_end);ql.append(dict(e=w.quarter_end,a=None if a is None else str(a)[:16],sales=w.sales,net=w.net_profit,x=x,oi=w.other_income,asfiled=not ok,eps=f(e0),ex=None if e0 is None or not w.net_profit else round(e0*x/w.net_profit,5),m=f(w.net_profit/w.sales*100,4),mx=f(x/w.sales*100,4),op=w.operating_profit,pbt=w.pbt))
+    yr=lambda n,w:dict(e=n,sales=sum(k['sales'] for k in w),net=sum(k['net'] for k in w),x=sum(k['x'] for k in w),eps=None if any(k['eps'] is None for k in w) else sum(k['eps'] for k in w),ex=None if any(k['ex'] is None for k in w) else sum(k['ex'] for k in w),m=sum(k['net'] for k in w)/sum(k['sales'] for k in w)*100,mx=sum(k['x'] for k in w)/sum(k['sales'] for k in w)*100,lend=None,ok=True)
+    y=[yr('Mar 2025',ql[2:6]),yr('Mar 2026',ql[6:10]),yr('TTM',ql[8:12])] if len(ql)>=12 else []
+    mv=(p.pct_change()*100).tail(250);g=T[T.Industry==r.Industry].sort_values('Rank');hi=p.idxmax();yy=p[L-pd.DateOffset(days=365):]
+    rd=[]
+    for k in ql:
+        if k['a']:
+            a=pd.Timestamp(k['a']);nx=p.index[p.index>(a if a.hour>=15 and a.minute>=30 or a.hour>15 else a.normalize()-pd.Timedelta(days=1))]
+            if len(nx):rd.append([k['e'][:7],k['a'],str(nx[0].date()),f((p[nx[0]]/p[:nx[0]].iloc[-2]-1)*100)])
+    ph=PH[PH.ticker==s].set_index('date').promoter_pct;own=[]
+    for e in ['2025-09-30','2025-12-31','2026-03-31','2026-06-30','2026-09-30']:
+        c=ph[:e];c=float(c.iloc[-1]) if len(c) else 0.;z=SH[(SH.ticker==s)&(SH['from']<=e)]
+        if not len(z): continue
+        n=float(z.shares.iloc[-1])/1e7;own.append([pd.Timestamp(e).strftime('%b %Y'),n,round(n*c/100,3),None,None,round(n*(1-c/100),3),None,c,None,None,100-c])
+    tp=[]
+    for d in p['2025-11-15':].index:
+        k=[z for z in ql if z['a'] and z['a'][:10]<str(d.date())][-4:]
+        if len(k)==4 and None not in [z['ex'] for z in k]:tp.append([str(d.date()),f(p[d]/sum(z['ex'] for z in k),3)])
+    tt=v.dropna()['2025-12-01':];tr=[[str(m),f(x.median(),1)] for m,x in tt.groupby(tt.index.to_period('M'))]
+    bars=[[n,x[1],x[2],f(g[f'{m}M Return'].median()*100,1),x[3]] for m,n in [(1,'1 month'),(3,'3 months'),(6,'6 months'),(12,'12 months')] for x in per if x[0]==m]
+    wk=[w[:] for w in OLD['SAILIFE']['week']];out=not bool(ps(T)[s])
+    if out:
+        for w in wk[-3:]:w[1]=None;w[3]='below its 50-day average'
+    if len(ql)<8 or len(p[:'2025-12-24'])==0 or min(sum(k['ex'] or 0 for k in ql[-4:]),sum(k['ex'] or 0 for k in ql[-8:-4]))<=0: noP=True
+    else: noP=False
+    tt4=ql[-4:];S=sum(k['sales'] for k in tt4);op=sum(k['op'] for k in tt4);bx=sum(k['pbt']-k['oi'] for k in tt4);X=sum(k['x'] for k in tt4)
+    H=[[f((S-op)/S*100,1),f((op-bx)/S*100,1),f((bx-X)/S*100,1),f(X/S*100,1)],f((sum(k['net'] for k in tt4)-X)/S*100,1),round(S)]
+    P=None
+    if not noP:
+        a0=p[:'2025-12-24'].iloc[-1];E0=sum(k['ex'] for k in ql[-8:-4]);E1=sum(k['ex'] for k in ql[-4:]);print('   times',round(a0/E0,1),'to',round(p.iloc[-1]/E1,1))
+        P=dict(when='a year',ago='a year ago',p=[f(a0),f(p.iloc[-1])],e=[f(E0),f(E1)],t=[round(a0/E0),round(p.iloc[-1]/E1)],g=[round((p.iloc[-1]/a0-1)*100),round((E1/E0-1)*100),round((p.iloc[-1]/E1)/(a0/E0)*100-100)])
+    return dict(d0=str(p.index[0].date()),px=px,first=str(p[p>=p.iloc[-1]-1e-6].index[0].date()),ath=[f(p.max()),str(hi.date())],hi=[f(yy.max()),str(yy.idxmax().date())],line20=f(.8*yy.max()),e200=f(e2.iloc[-1]),e50=f(e5.iloc[-1]),cap=round(r['Market Cap (Cr)']),per=per,of=750,place=int(r.Rank),score=f(r.Score),sec=[r.Industry,len(g),list(g.index).index(s)+1,int(ps(g).sum())],five=[None if r[k]!=r[k] else int(r[k]) for k in ['Rank (-6M)','Rank (-3M)','Rank (-2M)','Rank (-1M)','Rank']],other=[],q=ql,y=y,cash=[],own=own,rd=rd,mv=[[str(a.date()),f(b)] for a,b in mv.items()],tr=tr,bars=bars,parts=None,stuck=[],times=tp,week=wk,ordinary=[f(mv.abs().median(),1),f(mv.iloc[-1],1),50]),H,P
+O={};HU={};PA={}
+y9=[s for s in T.index[T['12M Return'].isna()&T['6M Return'].notna()] if s in B.columns and (Q.symbol==s).sum()>=5][:1] or list(T.index[T['12M Return'].isna()])[:1];print('under 12 months:',int(T['12M Return'].isna().sum()),'taken',y9)
+for s,h in [('TECHM',False),('NLCINDIA',False),('SWIGGY',False),('BOSCHLTD',False),(y9[0],False)]:
+    O[s],HU[s],PA[s]=one(s,h);print(s,'100:',HU[s],'paid',PA[s],'periods',[x[0] for x in O[s]['per']])
+O['YOUNG9']=O.pop(y9[0]);HU['YOUNG9']=HU.pop(y9[0]);PA['YOUNG9']=PA.pop(y9[0])
+cp=lambda s:json.loads(json.dumps(OLD[s]))
+k=cp('KOTAKBANK');k['px'][-1][1]=434.;k['px'][-1][6]=436.;O['K434']=k
+k=cp('KOTAKBANK');k['week'][-1][1]=95;O['K90']=k
+a=cp('SAILIFE')
+for w in a['week'][-6:]: w[1]=None;w[3]='below its 50-day average'
+O['LOSTPLACE']=a
+a=cp('SAILIFE')
+for w in a['week']: w[1]=None;w[3]='below its 50-day average'
+a['five']=[None]*4+[4];O['NOPLACE']=a
+html=open('../stock.html').read();key='const U=new URLSearchParams';j=lambda o:json.dumps(o,ensure_ascii=False)
+js='Object.assign(DATA,'+j(O)+');';nm=dict(TECHM='Tech Mahindra',NLCINDIA='NLC India',SWIGGY='Swiggy',BOSCHLTD='Bosch',YOUNG9=y9[0])
+for s in nm: js+=f"W.{s}={{...W.ITC,name:'{nm[s]}',full:'{nm[s]}',notes:[],k2:'',h2:'',s6:'Sentence of its own.'}};HUNDRED.{s}={j(HU[s])};RULES.{s}=RULES.ITC;"+(f"PAID.{s}={j(PA[s])};" if PA[s] else '')
+js+="W.K434=W.K90=W.KOTAKBANK;RULES.K434=RULES.K90=RULES.KOTAKBANK;PAID.K434=PAID.K90=PAID.KOTAKBANK;W.LOSTPLACE=W.NOPLACE=W.SAILIFE;RULES.LOSTPLACE=RULES.NOPLACE=RULES.SAILIFE;HUNDRED.LOSTPLACE=HUNDRED.NOPLACE=HUNDRED.SAILIFE;"
+assert html.count(key)==1;open('tmp/try.html','w').write(html.replace(key,js+key))

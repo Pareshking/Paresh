@@ -40,12 +40,15 @@ def _swap(key: str, gone: str, new: str) -> set[str]:
 def test_every_change_on_file_is_accepted():
     dates = sorted({c["date"] for e in HISTORY.values() for c in e["changes"]})
     refused, judged = [], 0
+    # As the night judges it: a name NSE's own notice has taken out of the Nifty 1000 may still stand in the Total Market
+    # file for a night (INDIAGLYCO, out from 31 Dec 2026, recorded on the 30th).
+    left_by = _script().names_out_by_notice
     for day in dates:
         current = {k: members_at(e, day) for k, e in HISTORY.items() if e["baseline"]["date"] <= day}
         previous = {k: members_at({**e, "changes": [c for c in e["changes"] if c["date"] < day]}, day)
                     for k, e in HISTORY.items() if e["baseline"]["date"] < day}
         judged += sum(any(c["date"] == day for c in e["changes"]) for e in HISTORY.values())
-        refused += [(day, k, why) for k, why in ir.judge(current, previous, renames=_renames()).items()]
+        refused += [(day, k, why) for k, why in ir.judge(current, previous, renames=_renames(), left=left_by(day)).items()]
     assert refused == []
     assert judged == sum(len(e["changes"]) for e in HISTORY.values()) >= 400
 

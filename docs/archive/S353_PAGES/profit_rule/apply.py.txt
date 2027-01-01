@@ -1,0 +1,33 @@
+"""Puts the one-rule figures (net profit without other income) into the approved facts of Market: S2, R14, R2d, R15."""
+import pandas as pd,json,shutil,os
+exec(open('profit_rule/count.py').read().split("out={}")[0])
+o=~rev&q.other_income.notna()&q.tax_pct.notna()&~q.tax_pct.between(0,60)&q.pbt.notna(); q.loc[o,'x']=(q.pbt-q.other_income)[o]*.75; X=q.pivot(index='quarter_end',columns='symbol',values='x')
+rows=[]
+for qe in P.index[4:]:
+    r=[]
+    for key in('nifty_500','nifty_total_market'):
+        M=pd.read_parquet(W+f'mem_{key}.parquet'); row=M.loc[:qe].iloc[-1]; mem=[c for c in row.index[row]]; o=look(X,key,qe,mem); r+=[float(o['up']),float(o['med_pos'])]
+    rows.append((str(qe.date()),r))
+fifths=[-38.4,-26.9,-16.3,0.8,10.5]; RULE='Profit without other income, after tax (banks and lenders as reported; a tax rate outside 0 to 60%: profit before tax without other income, less 25%): the one rule of the site, user 29 December.'
+M50=pd.read_parquet(W+'mem_nifty_50.parquet'); row=M50.loc[:'2026-09-30'].iloc[-1]; n50=look(X,'n',P.index[-1],[c for c in row.index[row]])
+last=rows[-1][1]; M5=pd.read_parquet(W+'mem_nifty_500.parquet'); r5=M5.loc[:'2026-09-30'].iloc[-1]; t={k:float(v) for k,v in look(X,'n',P.index[-1],[c for c in r5.index[r5]]).items()}; print(rows,n50)
+def fix(c):
+    i=c['id']
+    if i in('S2','R14'):
+        for s in c.get('series',[]):
+            if s['name']=='by_quarter':
+                for a,(d,b) in zip(s['rows'],rows): assert a[0]==d; a[1],a[2],a[4],a[5]=b[0],b[1],b[2],b[3]
+    if i=='S2':
+        c['sentence']="Of the Nifty 500's companies, 76 in 100 earned more last quarter than a year ago; the middle one earned 21% more."
+        c['figures'].update(up_share=last[0],middle_500=last[1],middle_750=last[3],middle_50=float(n50['med_pos']),total=t['total'],total_without_one=t['total_wo']); c['caution']='Name the list. Never lead with the total. '+RULE
+    if i=='R14':
+        c['sentence']=c['sentence'].replace('74 of 100','76 of 100'); c['figures']['by_quarter']=[b[0] for d,b in rows]; c['caution']='Same claim as S2: print once. '+RULE
+    if i=='R2d':
+        c['sentence']=c['sentence'].replace('gained 5%','gained 11%'); c['figures'].update(fifths=fifths,earned_more_cost_less=44); c['caution']+=' '+RULE
+        for s in c.get('series',[]):
+            for a,v in zip(s['rows'],fifths): a[1]=v
+    if i=='R15': c['sentence']=c['sentence'].replace('earned 15% more','earned 18% more'); c['figures'].update(middle_profit=17.6,earned_more=62); c['caution']+=' Middle company: '+RULE
+def on(p,get,ind=1):
+    if not os.path.exists(p+'.before_rule'): shutil.copy(p,p+'.before_rule')
+    d=json.load(open(p+'.before_rule')); [fix(c) for c in get(d)]; json.dump(d,open(p,'w'),ensure_ascii=False,indent=ind)
+on(S+'market_step4/facts_market.json',lambda d:d['claims']+d['parts'],None if open(S+'market_step4/facts_market.json').read().count('\n')<5 else 1); on(W+'approved.json',lambda d:d)

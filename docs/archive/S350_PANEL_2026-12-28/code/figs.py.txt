@@ -1,0 +1,20 @@
+import pandas as pd, numpy as np, json, sys
+sys.path.insert(0,'/tmp/claude-0/s/737984279691/scratchpad/studio/work/statistician2/scripts')
+from lib2 import members, D
+m=pd.read_csv(D+'indices/momentum_and_broad_indices.csv',parse_dates=['date']).pivot_table(index='date',columns='index',values='close').sort_index()
+n=pd.read_csv(D+'indices/nifty500_nifty50_1999_on.csv',parse_dates=['date']).set_index('date')
+m['nifty500']=n.nifty500
+r=lambda a,b='2026-12-24':((m.loc[:b].ffill().iloc[-1]/m.loc[:a].ffill().iloc[-1]-1)*100).round(2)
+print(pd.DataFrame({'Dec from 30 Nov':r('2026-11-30'),'from 1 Dec':r('2026-12-01'),'Nov':r('2026-10-30','2026-11-30'),'Oct':r('2026-09-30','2026-10-30'),'since 30 Sep':r('2026-09-30'),'3m':r('2026-09-24'),'12m':r('2025-12-24')}).to_string())
+P=pd.read_parquet(D+'prices/adjusted_close_2008_on.parquet'); P.index=pd.to_datetime(P.index); P=P.sort_index()
+for key in ('total_market','nifty_500','nifty500','nifty_total_market'):
+    try: members(key,'2026-12-24')
+    except KeyError: continue
+    ix=m.nifty_total_market if 'total' in key else m.nifty500
+    for lab,a in (('1m','2026-11-24'),('3m','2026-09-24'),('6m','2026-06-24'),('12m','2025-12-24')):
+        for nm,when in (('members then',a),('members today','2026-12-24')):
+            mem=[s for s in members(key,when) if s in P.columns]; A=P.loc[:a,mem].ffill(limit=5).iloc[-1]; last=P.loc[:'2026-12-24',mem].ffill().iloc[-1]; x=(last/A-1).dropna()*100
+            i=(ix.loc[:'2026-12-24'].dropna().iloc[-1]/ix.loc[:a].dropna().iloc[-1]-1)*100
+            print(key,lab,nm,len(mem),len(x),'index %.1f avg %.1f middle %.1f beat %.0f%%'%(i,x.mean(),x.median(),(x>i).mean()*100))
+f=pd.read_csv('data/nsdl_fpi_daily.csv',parse_dates=['date']).set_index('date').equity_net.dropna(); g=f.groupby(f.index.to_period('M')).sum()
+print('fpi last day',f.index[-1],'Dec',g.iloc[-1],'rank',int((g>g.iloc[-1]).sum()+1),'of',len(g),'11 months before',g.iloc[-12:-1].sum(),'neg months',(g.iloc[-12:-1]<0).sum()); print(g.tail(4))

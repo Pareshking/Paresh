@@ -1,0 +1,4920 @@
+{
+ "read_me": [
+  "Statistician, 29 December 2026. Prices to the close of 24 December 2026, profit to September 2026. No dividends unless the entry says so. Only what is listed here may be printed; reasons in verdicts.md.",
+  "SCREENER, never: \"cheap\", \"dear\", \"bargain\", \"record\"; what a filter would have earned; an average of past years over today's 750; the 54 without the 51; a sector name from the ranking files (healthcare is 68, not 67); index size groups and market value in one row; a price in times of profit while a split-off part is still in the four quarters; a row that is marked without the reason on touch.",
+  "STOCK PAGE, never: a fair price, a forecast, \"sell\"; that most sellers cannot sell (we hold no order book: write what was traded); a multiple, a place or a one-year change of a stuck share without the word \"stuck\"; the month after of other stuck shares in the band or without its 40 cases and the 6 that stood higher; a sector's middle share made from today's members (+27% and -6%: it is +21% and -11%); \"an ordinary day\" for ITC on 24 December; \"record\" without its start; the names of the six other shares that fell alike; a cause for a move (a filing the evening before is a date).",
+  "SHARED WITH THE OTHER PAGES: 14 highs and 47 lows, 31 of 68 in healthcare (Market); traded a day of Sai Life Rs 157 crore (Dashboard); healthcare +22 and +8 points (Portfolio, Sectors); middle of the 750 -9% in 12 months (Market); 40, 71, 23, 56 (Market).",
+  "ONE MEASURE EACH, both pages: ordinary day = middle move of the last 250 sessions; traded a day = middle of the last 20 sessions; times of profit = price over the owners' profit of the last four quarters for each of today's shares; stuck = one price all day at the lowest allowed step.",
+  "Paths are relative to work/scr_statistician/ (series/, table_750.csv) and to data/ (files). In tables empty = no figure: leave a gap."
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "screener",
+   "sentence": "Small and micro companies in healthcare: 44 of the 750, 14 of them in the best 100.",
+   "figures": {
+    "filter_counts": {
+     "all": 750,
+     "best_100": 100,
+     "best_200": 200,
+     "within_20pct": 326,
+     "within_10pct": 174,
+     "traded_10cr": 607,
+     "traded_30cr": 386,
+     "new_high": 137,
+     "new_low": 112,
+     "day_at_most_1": 156,
+     "day_at_most_1_5": 599,
+     "best100_within20": 100,
+     "best100_within10": 93,
+     "healthcare": 68,
+     "healthcare_small_micro": 44,
+     "healthcare_small_micro_best100": 14
+    },
+    "ahead_of_nifty500": {
+     "one_month": 301,
+     "six_months": 264,
+     "twelve_months": "331 of 733",
+     "all_three": 148,
+     "all_three_in_best_100": 89
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "rankings/total_market_750.parquet",
+    "lists/classification.csv",
+    "lists/index_membership_history.json",
+    "prices/traded_value_2008_on.parquet"
+   ],
+   "history_start": "none",
+   "caution": "Sectors only from classification.csv; sizes are the index groups. Every count is worked out from table_750.csv.",
+   "series": {
+    "table_file": "table_750.csv",
+    "columns": [
+     "symbol",
+     "company",
+     "sector",
+     "size",
+     "place",
+     "place_a_month_ago",
+     "change_6m_pct",
+     "below_one_year_high_pct",
+     "ordinary_day_pct",
+     "traded_a_day_cr",
+     "profit_per_share_against_a_year_ago_pct",
+     "growth_note",
+     "price_in_times_of_profit",
+     "no_figure_because",
+     "marks",
+     "change_1m_pct",
+     "change_12m_pct",
+     "against_n500_1m",
+     "against_n500_6m",
+     "against_n500_12m",
+     "new_high_20_sessions",
+     "new_low_20_sessions",
+     "close",
+     "market_value_cr",
+     "listed",
+     "last_quarter",
+     "delivery_only",
+     "stuck_today",
+     "property_trust"
+    ],
+    "columns_phone": [
+     "company with sector and marks",
+     "place",
+     "change_6m_pct",
+     "below_one_year_high_pct"
+    ],
+    "columns_computer": [
+     "company",
+     "place with place_a_month_ago",
+     "change_6m_pct",
+     "below_one_year_high_pct",
+     "size",
+     "ordinary_day_pct",
+     "traded_a_day_cr",
+     "profit_per_share_against_a_year_ago_pct",
+     "price_in_times_of_profit"
+    ]
+   }
+  },
+  {
+   "id": "C2",
+   "page": "screener",
+   "sentence": "137 of the 750 made a new one-year high in the last 20 sessions, 112 a new one-year low, none both. Usual is about 130 and 55.",
+   "figures": {
+    "highs": 137,
+    "lows": 112,
+    "both": 0,
+    "usual_highs": 130,
+    "usual_lows": 55,
+    "eight_days_in_ten_highs": [
+     52,
+     340
+    ],
+    "eight_days_in_ten_lows": [
+     10,
+     213
+    ],
+    "on_24_december": {
+     "highs": 14,
+     "lows": 47
+    },
+    "of_the_best_100": {
+     "highs": 89,
+     "lows": 0
+    },
+    "highs_still_within_2pct": 45,
+    "highs_now_10pct_or_more_below": 13,
+    "by_sector": [
+     {
+      "sector": "Healthcare",
+      "high": 31,
+      "low": 0,
+      "companies": 68
+     },
+     {
+      "sector": "Capital Goods",
+      "high": 20,
+      "low": 19,
+      "companies": 121
+     },
+     {
+      "sector": "Financial Services",
+      "high": 17,
+      "low": 16,
+      "companies": 117
+     },
+     {
+      "sector": "Automobile and Auto Components",
+      "high": 17,
+      "low": 4,
+      "companies": 49
+     },
+     {
+      "sector": "Consumer Services",
+      "high": 9,
+      "low": 7,
+      "companies": 43
+     },
+     {
+      "sector": "Chemicals",
+      "high": 7,
+      "low": 8,
+      "companies": 43
+     },
+     {
+      "sector": "Textiles",
+      "high": 6,
+      "low": 1,
+      "companies": 12
+     },
+     {
+      "sector": "Services",
+      "high": 6,
+      "low": 4,
+      "companies": 23
+     },
+     {
+      "sector": "Fast Moving Consumer Goods",
+      "high": 5,
+      "low": 4,
+      "companies": 43
+     },
+     {
+      "sector": "Information Technology",
+      "high": 5,
+      "low": 7,
+      "companies": 40
+     },
+     {
+      "sector": "Oil, Gas & Consumable Fuels",
+      "high": 4,
+      "low": 3,
+      "companies": 19
+     },
+     {
+      "sector": "Realty",
+      "high": 4,
+      "low": 2,
+      "companies": 20
+     },
+     {
+      "sector": "Consumer Durables",
+      "high": 3,
+      "low": 4,
+      "companies": 40
+     },
+     {
+      "sector": "Metals & Mining",
+      "high": 1,
+      "low": 7,
+      "companies": 27
+     },
+     {
+      "sector": "Media, Entertainment & Publication",
+      "high": 1,
+      "low": 2,
+      "companies": 8
+     },
+     {
+      "sector": "Construction",
+      "high": 1,
+      "low": 8,
+      "companies": 24
+     },
+     {
+      "sector": "Power",
+      "high": 0,
+      "low": 8,
+      "companies": 23
+     },
+     {
+      "sector": "Telecommunication",
+      "high": 0,
+      "low": 2,
+      "companies": 12
+     },
+     {
+      "sector": "Construction Materials",
+      "high": 0,
+      "low": 5,
+      "companies": 12
+     },
+     {
+      "sector": "Utilities",
+      "high": 0,
+      "low": 1,
+      "companies": 4
+     },
+     {
+      "sector": "Diversified",
+      "high": 0,
+      "low": 0,
+      "companies": 1
+     },
+     {
+      "sector": "Forest Materials",
+      "high": 0,
+      "low": 0,
+      "companies": 1
+     }
+    ]
+   },
+   "date": "2026-11-27 to 2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "rankings/total_market_750.parquet",
+    "lists/classification.csv",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "usual: November 2021, members of each day",
+   "caution": "Within 0.1% of the highest or lowest close of 252 sessions. \"Since listed\" where since_listed_only is true. The word is one-year, never record.",
+   "series": {
+    "table_file": "series/new_highs_lows_20_sessions.csv",
+    "rows": [
+     {
+      "kind": "high",
+      "symbol": "DIVISLAB",
+      "company": "Divi's Laboratories Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-24",
+      "place_now": 1,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "LAURUSLABS",
+      "company": "Laurus Labs Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-24",
+      "place_now": 2,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SAILIFE",
+      "company": "Sai Life Sciences Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-24",
+      "place_now": 4,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ACUTAAS",
+      "company": "Acutaas Chemicals Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-24",
+      "place_now": 24,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AETHER",
+      "company": "Aether Industries Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-24",
+      "place_now": 28,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "KMEW",
+      "company": "Knowledge Marine & Engineering Works Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-24",
+      "place_now": 34,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AEGISLOG",
+      "company": "Aegis Logistics Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-24",
+      "place_now": 48,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "LUMAXTECH",
+      "company": "Lumax Auto Technologies Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-24",
+      "place_now": 51,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "COHANCE",
+      "company": "Cohance Lifesciences Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-24",
+      "place_now": 53,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "STARHEALTH",
+      "company": "Star Health and Allied Insurance Company Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-24",
+      "place_now": 63,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SHAILY",
+      "company": "Shaily Engineering Plastics Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-24",
+      "place_now": 65,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ASTRAMICRO",
+      "company": "Astra Microwave Products Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 66,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BELRISE",
+      "company": "Belrise Industries Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-24",
+      "place_now": 91,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ENGINERSIN",
+      "company": "Engineers India Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-24",
+      "place_now": 103,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GLENMARK",
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-23",
+      "place_now": 9,
+      "since_that_close_pct": -1.1,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AKUMS",
+      "company": "Akums Drugs and Pharmaceuticals Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-23",
+      "place_now": 14,
+      "since_that_close_pct": -0.3164,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "FORCEMOT",
+      "company": "Force Motors Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-23",
+      "place_now": 16,
+      "since_that_close_pct": -0.7298,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CYIENT",
+      "company": "Cyient Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-23",
+      "place_now": 19,
+      "since_that_close_pct": -3.21,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "HONASA",
+      "company": "Honasa Consumer Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-23",
+      "place_now": 30,
+      "since_that_close_pct": -0.1735,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "INOXINDIA",
+      "company": "INOX India Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-23",
+      "place_now": 37,
+      "since_that_close_pct": -1.5,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "INDGN",
+      "company": "Indegene Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-23",
+      "place_now": 42,
+      "since_that_close_pct": -2.55,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BOSCHLTD",
+      "company": "Bosch Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-23",
+      "place_now": 60,
+      "since_that_close_pct": -11.31,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "DYNAMATECH",
+      "company": "Dynamatic Technologies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-23",
+      "place_now": 76,
+      "since_that_close_pct": -2.26,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "URBANCO",
+      "company": "Urban Company Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-23",
+      "place_now": 88,
+      "since_that_close_pct": -2.96,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CENTUM",
+      "company": "Centum Electronics Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-23",
+      "place_now": 90,
+      "since_that_close_pct": -1.88,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AEGISVOPAK",
+      "company": "Aegis Vopak Terminals Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-23",
+      "place_now": 92,
+      "since_that_close_pct": -0.3438,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MANKIND",
+      "company": "Mankind Pharma Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-23",
+      "place_now": 94,
+      "since_that_close_pct": -1.06,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "POLYMED",
+      "company": "Poly Medicure Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-23",
+      "place_now": 99,
+      "since_that_close_pct": -1.55,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CHALET",
+      "company": "Chalet Hotels Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-23",
+      "place_now": 140,
+      "since_that_close_pct": -1.24,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PPLPHARMA",
+      "company": "Piramal Pharma Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-22",
+      "place_now": 22,
+      "since_that_close_pct": -0.8409,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "UNIMECH",
+      "company": "Unimech Aerospace and Manufacturing Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 38,
+      "since_that_close_pct": -2.53,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AUROPHARMA",
+      "company": "Aurobindo Pharma Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-22",
+      "place_now": 39,
+      "since_that_close_pct": -1.71,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "LTTS",
+      "company": "L&T Technology Services Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-22",
+      "place_now": 49,
+      "since_that_close_pct": -3.52,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SEDEMAC",
+      "company": "SEDEMAC Mechatronics Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-22",
+      "place_now": 57,
+      "since_that_close_pct": -3.27,
+      "since_listed_only": true
+     },
+     {
+      "kind": "high",
+      "symbol": "PARAS",
+      "company": "Paras Defence and Space Technologies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 72,
+      "since_that_close_pct": -3.96,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "DATAPATTNS",
+      "company": "Data Patterns (India) Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 114,
+      "since_that_close_pct": -0.8425,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SHREEJISPG",
+      "company": "Shreeji Shipping Global Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-21",
+      "place_now": 3,
+      "since_that_close_pct": -2.13,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ATHERENERG",
+      "company": "Ather Energy Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-21",
+      "place_now": 7,
+      "since_that_close_pct": -2.01,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PGIL",
+      "company": "Pearl Global Industries Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-21",
+      "place_now": 11,
+      "since_that_close_pct": -1.77,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "HAL",
+      "company": "Hindustan Aeronautics Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-21",
+      "place_now": 25,
+      "since_that_close_pct": -1.47,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PRIVISCL",
+      "company": "Privi Speciality Chemicals Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-21",
+      "place_now": 79,
+      "since_that_close_pct": -1.55,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GOKEX",
+      "company": "Gokaldas Exports Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-21",
+      "place_now": 102,
+      "since_that_close_pct": -1.72,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "METROPOLIS",
+      "company": "Metropolis Healthcare Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-21",
+      "place_now": 110,
+      "since_that_close_pct": -4.68,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ANURAS",
+      "company": "Anupam Rasayan India Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-21",
+      "place_now": 198,
+      "since_that_close_pct": -7.59,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ANANDRATHI",
+      "company": "Anand Rathi Wealth Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-18",
+      "place_now": 6,
+      "since_that_close_pct": -2.36,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "NAVINFLUOR",
+      "company": "Navin Fluorine International Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-18",
+      "place_now": 8,
+      "since_that_close_pct": -0.7031,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "THELEELA",
+      "company": "Leela Palaces Hotels & Resorts Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-18",
+      "place_now": 12,
+      "since_that_close_pct": -5.98,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "RUBICON",
+      "company": "Rubicon Research Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 17,
+      "since_that_close_pct": -4.21,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ICIL",
+      "company": "Indo Count Industries Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-18",
+      "place_now": 20,
+      "since_that_close_pct": -3.68,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "RKFORGE",
+      "company": "Ramkrishna Forgings Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-18",
+      "place_now": 36,
+      "since_that_close_pct": -5.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AARTIPHARM",
+      "company": "Aarti Pharmalabs Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 40,
+      "since_that_close_pct": -1.97,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MOTILALOFS",
+      "company": "Motilal Oswal Financial Services Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-18",
+      "place_now": 43,
+      "since_that_close_pct": -2.07,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "COFORGE",
+      "company": "Coforge Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-18",
+      "place_now": 46,
+      "since_that_close_pct": -6.44,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "KALYANKJIL",
+      "company": "Kalyan Jewellers India Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-18",
+      "place_now": 47,
+      "since_that_close_pct": -1.17,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "NYKAA",
+      "company": "FSN E-Commerce Ventures Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-18",
+      "place_now": 62,
+      "since_that_close_pct": -2.4,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GROWW",
+      "company": "Billionbrains Garage Ventures Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-18",
+      "place_now": 64,
+      "since_that_close_pct": -2.56,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SHADOWFAX",
+      "company": "Shadowfax Technologies Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-18",
+      "place_now": 67,
+      "since_that_close_pct": -5.82,
+      "since_listed_only": true
+     },
+     {
+      "kind": "high",
+      "symbol": "MINDACORP",
+      "company": "Minda Corporation Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-18",
+      "place_now": 68,
+      "since_that_close_pct": -1.63,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SUNPHARMA",
+      "company": "Sun Pharmaceutical Industries Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 69,
+      "since_that_close_pct": -1.86,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ZYDUSLIFE",
+      "company": "Zydus Lifesciences Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 75,
+      "since_that_close_pct": -2.17,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MARICO",
+      "company": "Marico Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-18",
+      "place_now": 89,
+      "since_that_close_pct": -2.26,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ACE",
+      "company": "Action Construction Equipment Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-18",
+      "place_now": 98,
+      "since_that_close_pct": -4.18,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "JUBLPHARMA",
+      "company": "Jubilant Pharmova Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 101,
+      "since_that_close_pct": -1.07,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ASTERDM",
+      "company": "Aster DM Quality Care Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 109,
+      "since_that_close_pct": -0.5625,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MEDANTA",
+      "company": "Global Health Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 115,
+      "since_that_close_pct": -2.04,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CIPLA",
+      "company": "Cipla Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 118,
+      "since_that_close_pct": -3.33,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "POONAWALLA",
+      "company": "Poonawalla Fincorp Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-18",
+      "place_now": 120,
+      "since_that_close_pct": -1.84,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "TORNTPHARM",
+      "company": "Torrent Pharmaceuticals Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 122,
+      "since_that_close_pct": -2.83,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "APOLLOHOSP",
+      "company": "Apollo Hospitals Enterprise Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 124,
+      "since_that_close_pct": -1.77,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "KPRMILL",
+      "company": "K.P.R. Mill Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-18",
+      "place_now": 146,
+      "since_that_close_pct": -2.15,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GRAPHITE",
+      "company": "Graphite India Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-18",
+      "place_now": 190,
+      "since_that_close_pct": -9.77,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "NH",
+      "company": "Narayana Hrudayalaya Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-18",
+      "place_now": 229,
+      "since_that_close_pct": -7.03,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SONACOMS",
+      "company": "Sona BLW Precision Forgings Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-17",
+      "place_now": 13,
+      "since_that_close_pct": -3.09,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GREAVESCOT",
+      "company": "Greaves Cotton Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-17",
+      "place_now": 15,
+      "since_that_close_pct": -2.33,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ETERNAL",
+      "company": "Eternal Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-17",
+      "place_now": 18,
+      "since_that_close_pct": -1.26,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "DIACABS",
+      "company": "Diamond Power Infrastructure Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-17",
+      "place_now": 27,
+      "since_that_close_pct": -5.33,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PVRINOX",
+      "company": "PVR INOX Ltd.",
+      "sector": "Media, Entertainment & Publication",
+      "last_date": "2026-12-17",
+      "place_now": 33,
+      "since_that_close_pct": -7.04,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "WELSPUNLIV",
+      "company": "Welspun Living Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-17",
+      "place_now": 45,
+      "since_that_close_pct": -8.69,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ITCHOTELS",
+      "company": "ITC Hotels Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-17",
+      "place_now": 117,
+      "since_that_close_pct": -4.42,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SANSERA",
+      "company": "Sansera Engineering Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-15",
+      "place_now": 10,
+      "since_that_close_pct": -0.3676,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "DLF",
+      "company": "DLF Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-12-15",
+      "place_now": 78,
+      "since_that_close_pct": -3.83,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "EICHERMOT",
+      "company": "Eicher Motors Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-15",
+      "place_now": 121,
+      "since_that_close_pct": -1.48,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "UNOMINDA",
+      "company": "UNO Minda Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-15",
+      "place_now": 163,
+      "since_that_close_pct": -8.03,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PETRONET",
+      "company": "Petronet LNG Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-14",
+      "place_now": 74,
+      "since_that_close_pct": -2.31,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ANGELONE",
+      "company": "Angel One Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-14",
+      "place_now": 86,
+      "since_that_close_pct": -7.48,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "360ONE",
+      "company": "360 ONE WAM Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-14",
+      "place_now": 133,
+      "since_that_close_pct": -3.99,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CRAFTSMAN",
+      "company": "Craftsman Automation Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-11",
+      "place_now": 21,
+      "since_that_close_pct": -2.56,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "FLUOROCHEM",
+      "company": "Gujarat Fluorochemicals Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-11",
+      "place_now": 23,
+      "since_that_close_pct": -2.09,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "INDHOTEL",
+      "company": "Indian Hotels Co. Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-11",
+      "place_now": 56,
+      "since_that_close_pct": -4.37,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "AXISBANK",
+      "company": "Axis Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-11",
+      "place_now": 142,
+      "since_that_close_pct": -5.06,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GAIL",
+      "company": "GAIL (India) Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-11",
+      "place_now": 196,
+      "since_that_close_pct": -10.47,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MAHABANK",
+      "company": "Bank of Maharashtra",
+      "sector": "Financial Services",
+      "last_date": "2026-12-11",
+      "place_now": 208,
+      "since_that_close_pct": -17.42,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "INDIGO",
+      "company": "InterGlobe Aviation Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-11",
+      "place_now": 209,
+      "since_that_close_pct": -8.93,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BANCOINDIA",
+      "company": "Banco Products (India) Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-11",
+      "place_now": 214,
+      "since_that_close_pct": -13.8,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CUPID",
+      "company": "Cupid Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-10",
+      "place_now": 5,
+      "since_that_close_pct": -13.77,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "NEOGEN",
+      "company": "NEOGEN CHEMICALS LTD.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-10",
+      "place_now": 107,
+      "since_that_close_pct": -15.45,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BBOX",
+      "company": "Black Box Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-10",
+      "place_now": 113,
+      "since_that_close_pct": -9.25,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ZENTEC",
+      "company": "Zen Technologies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-10",
+      "place_now": 143,
+      "since_that_close_pct": -7.08,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SUDEEPPHRM",
+      "company": "Sudeep Pharma Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-09",
+      "place_now": 29,
+      "since_that_close_pct": -7.66,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "CPPLUS",
+      "company": "Aditya Infotech Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-09",
+      "place_now": 54,
+      "since_that_close_pct": -2.97,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MCX",
+      "company": "Multi Commodity Exchange of India Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-09",
+      "place_now": 70,
+      "since_that_close_pct": -4.99,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "JYOTICNC",
+      "company": "Jyoti CNC Automation Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-09",
+      "place_now": 108,
+      "since_that_close_pct": -2.83,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "TECHM",
+      "company": "Tech Mahindra Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-09",
+      "place_now": 125,
+      "since_that_close_pct": -7.44,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "LALPATHLAB",
+      "company": "Dr. Lal Path Labs Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-09",
+      "place_now": 148,
+      "since_that_close_pct": -5.12,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BANKINDIA",
+      "company": "Bank of India",
+      "sector": "Financial Services",
+      "last_date": "2026-12-09",
+      "place_now": 165,
+      "since_that_close_pct": -10.67,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "JSWSTEEL",
+      "company": "JSW Steel Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-09",
+      "place_now": 192,
+      "since_that_close_pct": -3.62,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GESHIP",
+      "company": "Great Eastern Shipping Co. Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-09",
+      "place_now": 220,
+      "since_that_close_pct": -9.85,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MEESHO",
+      "company": "Meesho Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-08",
+      "place_now": 73,
+      "since_that_close_pct": -3.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ASAHIINDIA",
+      "company": "Asahi India Glass Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-08",
+      "place_now": 83,
+      "since_that_close_pct": -7.8,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BEML",
+      "company": "BEML Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-08",
+      "place_now": 95,
+      "since_that_close_pct": -3.4,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "QPOWER",
+      "company": "QUALITY POWER ELECTRICAL EQUIPMENTS Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-08",
+      "place_now": 96,
+      "since_that_close_pct": -3.44,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "VIJAYA",
+      "company": "Vijaya Diagnostic Centre Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-08",
+      "place_now": 100,
+      "since_that_close_pct": -1.92,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "DRREDDY",
+      "company": "Dr. Reddy's Laboratories Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-08",
+      "place_now": 222,
+      "since_that_close_pct": -8.11,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ANTHEM",
+      "company": "Anthem Biosciences Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-07",
+      "place_now": 35,
+      "since_that_close_pct": -3.03,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "TIMEX",
+      "company": "Timex Group India Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-07",
+      "place_now": 105,
+      "since_that_close_pct": -11.52,
+      "since_listed_only": true
+     },
+     {
+      "kind": "high",
+      "symbol": "PDSL",
+      "company": "PDS Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-07",
+      "place_now": 112,
+      "since_that_close_pct": -9.29,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "WOCKPHARMA",
+      "company": "Wockhardt Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-07",
+      "place_now": 134,
+      "since_that_close_pct": -8.68,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "KOTAKBANK",
+      "company": "Kotak Mahindra Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-04",
+      "place_now": 31,
+      "since_that_close_pct": -3.76,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "IGIL",
+      "company": "International Gemological Institute Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-04",
+      "place_now": 61,
+      "since_that_close_pct": -7.02,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PTCIL",
+      "company": "PTC Industries Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-04",
+      "place_now": 84,
+      "since_that_close_pct": -7.82,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ABDL",
+      "company": "Allied Blenders and Distillers Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-03",
+      "place_now": 52,
+      "since_that_close_pct": -5.57,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MBAPL",
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-02",
+      "place_now": 26,
+      "since_that_close_pct": -3.33,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "HEGAM",
+      "company": "HEG Advanced Materials Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-02",
+      "place_now": 81,
+      "since_that_close_pct": -14.23,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "TRENT",
+      "company": "Trent Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-02",
+      "place_now": 152,
+      "since_that_close_pct": -6.93,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "GLAND",
+      "company": "Gland Pharma Ltd.",
+      "sector": "Healthcare",
+      "last_date": "2026-12-01",
+      "place_now": 32,
+      "since_that_close_pct": -4.13,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "SHYAMMETL",
+      "company": "Shyam Metalics and Energy Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-01",
+      "place_now": 58,
+      "since_that_close_pct": -9.51,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "BAJAJHLDNG",
+      "company": "Bajaj Holdings & Investment Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-01",
+      "place_now": 211,
+      "since_that_close_pct": -10.06,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ICICIBANK",
+      "company": "ICICI Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-11-30",
+      "place_now": 59,
+      "since_that_close_pct": -3.27,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PHOENIXLTD",
+      "company": "Phoenix Mills Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-11-30",
+      "place_now": 87,
+      "since_that_close_pct": -1.49,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "TVSMOTOR",
+      "company": "TVS Motor Company Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-11-30",
+      "place_now": 161,
+      "since_that_close_pct": -8.1,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "MOTHERSON",
+      "company": "Samvardhana Motherson International Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-11-30",
+      "place_now": 170,
+      "since_that_close_pct": -5.16,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "PRESTIGE",
+      "company": "Prestige Estates Projects Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-11-30",
+      "place_now": 174,
+      "since_that_close_pct": -12.48,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "FEDERALBNK",
+      "company": "Federal Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-11-30",
+      "place_now": 181,
+      "since_that_close_pct": -9.67,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "RADICO",
+      "company": "Radico Khaitan Ltd",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-11-30",
+      "place_now": 189,
+      "since_that_close_pct": -11.93,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "ABCAPITAL",
+      "company": "Aditya Birla Capital Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-11-30",
+      "place_now": 217,
+      "since_that_close_pct": -5.92,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "IDFCFIRSTB",
+      "company": "IDFC First Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-11-30",
+      "place_now": 292,
+      "since_that_close_pct": -9.94,
+      "since_listed_only": false
+     },
+     {
+      "kind": "high",
+      "symbol": "OBEROIRLTY",
+      "company": "Oberoi Realty Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-11-30",
+      "place_now": 296,
+      "since_that_close_pct": -11.38,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ROUTE",
+      "company": "Route Mobile Ltd.",
+      "sector": "Telecommunication",
+      "last_date": "2026-12-24",
+      "place_now": 565,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "HAPPSTMNDS",
+      "company": "Happiest Minds Technologies Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-24",
+      "place_now": 584,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TATASTEEL",
+      "company": "Tata Steel Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-24",
+      "place_now": 616,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "GMRP&UI",
+      "company": "GMR Power and Urban Infra Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-24",
+      "place_now": 618,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "BATAINDIA",
+      "company": "Bata India Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-24",
+      "place_now": 630,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PAGEIND",
+      "company": "Page Industries Ltd.",
+      "sector": "Textiles",
+      "last_date": "2026-12-24",
+      "place_now": 640,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "DBL",
+      "company": "Dilip Buildcon Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-24",
+      "place_now": 641,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SUPREMEIND",
+      "company": "Supreme Industries Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 642,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CMRGREEN",
+      "company": "CMR Green Technologies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 651,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": true
+     },
+     {
+      "kind": "low",
+      "symbol": "TMPV",
+      "company": "Tata Motors Passenger Vehicles Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-24",
+      "place_now": 652,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TEGA",
+      "company": "Tega Industries Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 662,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "WAAREERTL",
+      "company": "Waaree Renewable Technologies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 667,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TRANSRAILL",
+      "company": "Transrail Lighting Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 668,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AURIONPRO",
+      "company": "Aurionpro Solution Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-24",
+      "place_now": 669,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "INTELLECT",
+      "company": "Intellect Design Arena Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-24",
+      "place_now": 670,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "IRCTC",
+      "company": "Indian Railway Catering And Tourism Corporation Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-24",
+      "place_now": 672,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "COCHINSHIP",
+      "company": "Cochin Shipyard Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 675,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TATAPOWER",
+      "company": "Tata Power Co. Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-24",
+      "place_now": 676,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "KEI",
+      "company": "KEI Industries Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 677,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "NTPCGREEN",
+      "company": "NTPC Green Energy Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-24",
+      "place_now": 681,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "NEWGEN",
+      "company": "Newgen Software Technologies Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-24",
+      "place_now": 685,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AWL",
+      "company": "AWL Agri Business Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-24",
+      "place_now": 686,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "IRB",
+      "company": "IRB Infrastructure Developers Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-24",
+      "place_now": 688,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "M&MFIN",
+      "company": "Mahindra & Mahindra Financial Services Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-24",
+      "place_now": 690,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VOGL",
+      "company": "Vedanta Oil and Gas Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-24",
+      "place_now": 693,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": true
+     },
+     {
+      "kind": "low",
+      "symbol": "ZEEL",
+      "company": "Zee Entertainment Enterprises Ltd.",
+      "sector": "Media, Entertainment & Publication",
+      "last_date": "2026-12-24",
+      "place_now": 695,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ASTRAL",
+      "company": "Astral Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 700,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "V2RETAIL",
+      "company": "V2 Retail Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-24",
+      "place_now": 706,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "BORORENEW",
+      "company": "Borosil Renewables Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 707,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "FINPIPE",
+      "company": "Finolex Industries Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 713,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VISL",
+      "company": "Vedanta Iron and Steel Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-24",
+      "place_now": 716,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": true
+     },
+     {
+      "kind": "low",
+      "symbol": "ELECTCAST",
+      "company": "Electrosteel Castings Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 718,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TIINDIA",
+      "company": "Tube Investments of India Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-24",
+      "place_now": 720,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AFCONS",
+      "company": "Afcons Infrastructure Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-24",
+      "place_now": 722,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "RAMCOCEM",
+      "company": "The Ramco Cements Ltd.",
+      "sector": "Construction Materials",
+      "last_date": "2026-12-24",
+      "place_now": 729,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "INDIACEM",
+      "company": "India Cements Ltd.",
+      "sector": "Construction Materials",
+      "last_date": "2026-12-24",
+      "place_now": 731,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "DALBHARAT",
+      "company": "Dalmia Bharat Ltd.",
+      "sector": "Construction Materials",
+      "last_date": "2026-12-24",
+      "place_now": 733,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ARVINDFASN",
+      "company": "Arvind Fashions Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-24",
+      "place_now": 736,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "LATENTVIEW",
+      "company": "Latent View Analytics Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-24",
+      "place_now": 737,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "RPOWER",
+      "company": "Reliance Power Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-24",
+      "place_now": 738,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "HDBFS",
+      "company": "HDB Financial Services Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-24",
+      "place_now": 739,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "WAAREEENER",
+      "company": "Waaree Energies Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 740,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CREDITACC",
+      "company": "CreditAccess Grameen Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-24",
+      "place_now": 743,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "JPPOWER",
+      "company": "Jaiprakash Power Ventures Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-24",
+      "place_now": 746,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VIPIND",
+      "company": "V.I.P. Industries Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-24",
+      "place_now": 747,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SUZLON",
+      "company": "Suzlon Energy Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-24",
+      "place_now": 748,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ABFRL",
+      "company": "Aditya Birla Fashion and Retail Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-24",
+      "place_now": 750,
+      "since_that_close_pct": 0.0,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "BSOFT",
+      "company": "Birlasoft Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-23",
+      "place_now": 533,
+      "since_that_close_pct": 0.5497,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "MMTC",
+      "company": "MMTC Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-23",
+      "place_now": 579,
+      "since_that_close_pct": 6.25,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ZFCVINDIA",
+      "company": "ZF Commercial Vehicle Control Systems India Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-23",
+      "place_now": 657,
+      "since_that_close_pct": 1.07,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CLEAN",
+      "company": "Clean Science and Technology Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-23",
+      "place_now": 661,
+      "since_that_close_pct": 2.99,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SHARDACROP",
+      "company": "Sharda Cropchem Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-23",
+      "place_now": 673,
+      "since_that_close_pct": 0.2003,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "GSFC",
+      "company": "Gujarat State Fertilizers & Chemicals Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-23",
+      "place_now": 678,
+      "since_that_close_pct": 1.05,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PATANJALI",
+      "company": "Patanjali Foods Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-23",
+      "place_now": 697,
+      "since_that_close_pct": 0.2529,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "INDIAMART",
+      "company": "Indiamart Intermesh Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-23",
+      "place_now": 714,
+      "since_that_close_pct": 0.8157,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CHAMBLFERT",
+      "company": "Chambal Fertilizers & Chemicals Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-23",
+      "place_now": 741,
+      "since_that_close_pct": 0.4343,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "UJJIVANSFB",
+      "company": "Ujjivan Small Finance Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 451,
+      "since_that_close_pct": 6.27,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "MANAPPURAM",
+      "company": "Manappuram Finance Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 527,
+      "since_that_close_pct": 8.79,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "KAYNES",
+      "company": "Kaynes Technology India Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 553,
+      "since_that_close_pct": 4.68,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SENCO",
+      "company": "Senco Gold Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-22",
+      "place_now": 560,
+      "since_that_close_pct": 2.65,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "HOMEFIRST",
+      "company": "Home First Finance Company India Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 569,
+      "since_that_close_pct": 6.95,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VAML",
+      "company": "Vedanta Aluminium Metal Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-22",
+      "place_now": 574,
+      "since_that_close_pct": 1.74,
+      "since_listed_only": true
+     },
+     {
+      "kind": "low",
+      "symbol": "NETWORK18",
+      "company": "Network18 Media & Investments Ltd.",
+      "sector": "Media, Entertainment & Publication",
+      "last_date": "2026-12-22",
+      "place_now": 593,
+      "since_that_close_pct": 7.87,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TTML",
+      "company": "Tata Teleservices (Maharashtra) Ltd.",
+      "sector": "Telecommunication",
+      "last_date": "2026-12-22",
+      "place_now": 598,
+      "since_that_close_pct": 0.238,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "JBMA",
+      "company": "JBM Auto Ltd.",
+      "sector": "Automobile and Auto Components",
+      "last_date": "2026-12-22",
+      "place_now": 602,
+      "since_that_close_pct": 17.07,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ESCORTS",
+      "company": "Escorts Kubota Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 603,
+      "since_that_close_pct": 2.57,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "RECLTD",
+      "company": "REC Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 611,
+      "since_that_close_pct": 0.5389,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "JIOFIN",
+      "company": "Jio Financial Services Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 621,
+      "since_that_close_pct": 0.6542,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "IOB",
+      "company": "Indian Overseas Bank",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 644,
+      "since_that_close_pct": 1.5,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "GODFRYPHLP",
+      "company": "Godfrey Phillips India Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-22",
+      "place_now": 647,
+      "since_that_close_pct": 0.3775,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SANDUMA",
+      "company": "Sandur Manganese & Iron Ores Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-22",
+      "place_now": 649,
+      "since_that_close_pct": 2.85,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "DBREALTY",
+      "company": "VALOR ESTATE Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-12-22",
+      "place_now": 654,
+      "since_that_close_pct": 1.18,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PFC",
+      "company": "Power Finance Corporation Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 682,
+      "since_that_close_pct": 0.7603,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "KNRCON",
+      "company": "KNR Constructions Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-22",
+      "place_now": 699,
+      "since_that_close_pct": 1.19,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AMBUJACEM",
+      "company": "Ambuja Cements Ltd.",
+      "sector": "Construction Materials",
+      "last_date": "2026-12-22",
+      "place_now": 701,
+      "since_that_close_pct": 1.3,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "NCC",
+      "company": "NCC Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-22",
+      "place_now": 702,
+      "since_that_close_pct": 1.43,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PICCADIL",
+      "company": "Piccadily Agro Industries Ltd.",
+      "sector": "Fast Moving Consumer Goods",
+      "last_date": "2026-12-22",
+      "place_now": 710,
+      "since_that_close_pct": 2.01,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "NMDC",
+      "company": "NMDC Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-22",
+      "place_now": 715,
+      "since_that_close_pct": 0.1538,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SHAKTIPUMP",
+      "company": "Shakti Pumps (India) Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 719,
+      "since_that_close_pct": 3.83,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ATUL",
+      "company": "Atul Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-22",
+      "place_now": 721,
+      "since_that_close_pct": 0.2382,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AIAENG",
+      "company": "AIA Engineering Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 723,
+      "since_that_close_pct": 0.3347,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "APTUS",
+      "company": "Aptus Value Housing Finance India Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-22",
+      "place_now": 727,
+      "since_that_close_pct": 6.28,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ACC",
+      "company": "ACC Ltd.",
+      "sector": "Construction Materials",
+      "last_date": "2026-12-22",
+      "place_now": 730,
+      "since_that_close_pct": 1.87,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "KSB",
+      "company": "KSB Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-22",
+      "place_now": 734,
+      "since_that_close_pct": 0.3309,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "HGINFRA",
+      "company": "H.G. Infra Engineering Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-22",
+      "place_now": 745,
+      "since_that_close_pct": 0.9786,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PIIND",
+      "company": "PI Industries Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-22",
+      "place_now": 749,
+      "since_that_close_pct": 0.6299,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AADHARHFC",
+      "company": "Aadhar Housing Finance Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-21",
+      "place_now": 607,
+      "since_that_close_pct": 2.12,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CSBBANK",
+      "company": "CSB Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-21",
+      "place_now": 622,
+      "since_that_close_pct": 5.9,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "BHARATCOAL",
+      "company": "Bharat Coking Coal Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-21",
+      "place_now": 650,
+      "since_that_close_pct": 0.9207,
+      "since_listed_only": true
+     },
+     {
+      "kind": "low",
+      "symbol": "EQUITASBNK",
+      "company": "Equitas Small Finance Bank Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-21",
+      "place_now": 684,
+      "since_that_close_pct": 7.36,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ANANTRAJ",
+      "company": "Anant Raj Ltd.",
+      "sector": "Realty",
+      "last_date": "2026-12-21",
+      "place_now": 698,
+      "since_that_close_pct": 1.65,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "INOXWIND",
+      "company": "Inox Wind Ltd.",
+      "sector": "Capital Goods",
+      "last_date": "2026-12-21",
+      "place_now": 711,
+      "since_that_close_pct": 9.27,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "FIVESTAR",
+      "company": "Five-Star Business Finance Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-21",
+      "place_now": 717,
+      "since_that_close_pct": 2.86,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "TORNTPOWER",
+      "company": "Torrent Power Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-17",
+      "place_now": 580,
+      "since_that_close_pct": 1.17,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "NLCINDIA",
+      "company": "NLC India Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-17",
+      "place_now": 628,
+      "since_that_close_pct": 1.69,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CMSINFO",
+      "company": "CMS Info Systems Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-17",
+      "place_now": 674,
+      "since_that_close_pct": 3.31,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ONGC",
+      "company": "Oil & Natural Gas Corporation Ltd.",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "last_date": "2026-12-16",
+      "place_now": 601,
+      "since_that_close_pct": 0.9463,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PTC",
+      "company": "PTC India Ltd.",
+      "sector": "Power",
+      "last_date": "2026-12-16",
+      "place_now": 671,
+      "since_that_close_pct": 0.312,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VMM",
+      "company": "Vishal Mega Mart Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-16",
+      "place_now": 691,
+      "since_that_close_pct": 5.32,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "RALLIS",
+      "company": "Rallis India Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-16",
+      "place_now": 712,
+      "since_that_close_pct": 1.17,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "MAPMYINDIA",
+      "company": "C.E. Info Systems Ltd.",
+      "sector": "Information Technology",
+      "last_date": "2026-12-15",
+      "place_now": 468,
+      "since_that_close_pct": 11.01,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "CONCOR",
+      "company": "Container Corporation of India Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-15",
+      "place_now": 629,
+      "since_that_close_pct": 0.2004,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "ASHAPURMIN",
+      "company": "Ashapura Minechem Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-15",
+      "place_now": 632,
+      "since_that_close_pct": 12.11,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "IONEXCHANG",
+      "company": "Ion Exchange (India) Ltd.",
+      "sector": "Utilities",
+      "last_date": "2026-12-15",
+      "place_now": 742,
+      "since_that_close_pct": 4.79,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "IMFA",
+      "company": "Indian Metals & Ferro Alloys Ltd.",
+      "sector": "Metals & Mining",
+      "last_date": "2026-12-14",
+      "place_now": 732,
+      "since_that_close_pct": 0.7737,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SWIGGY",
+      "company": "Swiggy Ltd.",
+      "sector": "Consumer Services",
+      "last_date": "2026-12-08",
+      "place_now": 517,
+      "since_that_close_pct": 17.88,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "AAVAS",
+      "company": "Aavas Financiers Ltd.",
+      "sector": "Financial Services",
+      "last_date": "2026-12-08",
+      "place_now": 566,
+      "since_that_close_pct": 6.1,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "VAIBHAVGBL",
+      "company": "Vaibhav Global Ltd.",
+      "sector": "Consumer Durables",
+      "last_date": "2026-12-08",
+      "place_now": 664,
+      "since_that_close_pct": 5.25,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "BLACKBUCK",
+      "company": "Blackbuck Ltd.",
+      "sector": "Services",
+      "last_date": "2026-12-07",
+      "place_now": 464,
+      "since_that_close_pct": 4.7,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "PNCINFRA",
+      "company": "PNC Infratech Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-07",
+      "place_now": 680,
+      "since_that_close_pct": 3.28,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "KEC",
+      "company": "Kec International Ltd.",
+      "sector": "Construction",
+      "last_date": "2026-12-07",
+      "place_now": 726,
+      "since_that_close_pct": 9.2,
+      "since_listed_only": false
+     },
+     {
+      "kind": "low",
+      "symbol": "SWANCORP",
+      "company": "Swan Corp Ltd.",
+      "sector": "Chemicals",
+      "last_date": "2026-12-03",
+      "place_now": 505,
+      "since_that_close_pct": 18.05,
+      "since_listed_only": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3",
+   "page": "screener",
+   "sentence": "Shares that had made a new one-year low did about one point worse than the average share in the month after; about half of them rose all the same. After a new high the difference is too small to tell.",
+   "figures": {
+    "next_month_points_after_low": {
+     "nifty500_since_2010": -0.97,
+     "the750_since_nov_2021": -1.05
+    },
+    "after_high": {
+     "nifty500_since_2010": 0.5,
+     "the750_since_nov_2021": 0.4
+    },
+    "rose_of_100": {
+     "500": [
+      54,
+      51,
+      51
+     ],
+     "750": [
+      53,
+      54,
+      50
+     ]
+    },
+    "months": {
+     "nifty500": 202,
+     "the750": 61
+    },
+    "halves_nifty500_low": [
+     -1.59,
+     -0.33
+    ]
+   },
+   "date": "month ends to November 2026",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "January 2010 (500), November 2021 (750)",
+   "caution": "Fades in the 500 since 2018. No advice."
+  },
+  {
+   "id": "C4",
+   "page": "screener",
+   "sentence": "Of the best 100, 54 in 100 rose the next month, of all shares 51. After a month 60 of the 100 are still among the best 100, after a year 14.",
+   "figures": {
+    "rose_next_month": {
+     "nifty500_since_2010": {
+      "best_100": 54,
+      "all": 51,
+      "months": 202
+     },
+     "the750_since_nov_2021": {
+      "best_100": 53,
+      "all": 50,
+      "months": 61
+     }
+    },
+    "still_in_best_100": {
+     "after_1_month": 60,
+     "after_3": 37,
+     "after_6": 22,
+     "after_12": 14
+    }
+   },
+   "date": "month ends to November 2026",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json",
+    "rankings/total_market_750.parquet"
+   ],
+   "history_start": "January 2010 (500), November 2021 (750)",
+   "caution": "Always both numbers. No cost, no tax.",
+   "series": {
+    "usual_moves": [
+     {
+      "place": "1-20",
+      "usual_move_1_session": 3.0,
+      "usual_move_5_sessions": 6.0,
+      "usual_move_a_month": 20.0,
+      "one_in_five_moves_more_than_5_sessions": 15.0,
+      "one_in_five_moves_more_than_a_month": 68.0
+     },
+     {
+      "place": "21-50",
+      "usual_move_1_session": 7.0,
+      "usual_move_5_sessions": 15.0,
+      "usual_move_a_month": 34.0,
+      "one_in_five_moves_more_than_5_sessions": 35.0,
+      "one_in_five_moves_more_than_a_month": 107.0
+     },
+     {
+      "place": "51-100",
+      "usual_move_1_session": 12.0,
+      "usual_move_5_sessions": 26.0,
+      "usual_move_a_month": 54.0,
+      "one_in_five_moves_more_than_5_sessions": 54.0,
+      "one_in_five_moves_more_than_a_month": 138.0
+     },
+     {
+      "place": "101-300",
+      "usual_move_1_session": 22.0,
+      "usual_move_5_sessions": 47.0,
+      "usual_move_a_month": 89.0,
+      "one_in_five_moves_more_than_5_sessions": 93.0,
+      "one_in_five_moves_more_than_a_month": 179.0
+     },
+     {
+      "place": "301-500",
+      "usual_move_1_session": 27.0,
+      "usual_move_5_sessions": 58.0,
+      "usual_move_a_month": 110.0,
+      "one_in_five_moves_more_than_5_sessions": 112.0,
+      "one_in_five_moves_more_than_a_month": 199.0
+     },
+     {
+      "place": "501-750",
+      "usual_move_1_session": 15.0,
+      "usual_move_5_sessions": 32.0,
+      "usual_move_a_month": 69.0,
+      "one_in_five_moves_more_than_5_sessions": 77.0,
+      "one_in_five_moves_more_than_a_month": 166.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5",
+   "page": "screener",
+   "sentence": "22 of the best 100 are in healthcare, 21 in capital goods. 70 are small or micro companies, 19 middle-sized, 11 among the 100 largest.",
+   "figures": {
+    "best_100_by_sector": {
+     "Healthcare": 22,
+     "Capital Goods": 21,
+     "Automobile and Auto Components": 12,
+     "Financial Services": 10,
+     "Consumer Services": 7,
+     "Chemicals": 5,
+     "Services": 4,
+     "Fast Moving Consumer Goods": 4,
+     "Textiles": 3,
+     "Information Technology": 3,
+     "Consumer Durables": 3,
+     "Oil, Gas & Consumable Fuels": 3,
+     "Realty": 2,
+     "Media, Entertainment & Publication": 1
+    },
+    "all_750_by_sector": {
+     "Capital Goods": 121,
+     "Financial Services": 117,
+     "Healthcare": 68,
+     "Automobile and Auto Components": 49,
+     "Fast Moving Consumer Goods": 43,
+     "Chemicals": 43,
+     "Consumer Services": 43,
+     "Information Technology": 40,
+     "Consumer Durables": 40,
+     "Metals & Mining": 27,
+     "Construction": 24,
+     "Services": 23,
+     "Power": 23,
+     "Realty": 20,
+     "Oil, Gas & Consumable Fuels": 19,
+     "Textiles": 12,
+     "Telecommunication": 12,
+     "Construction Materials": 12,
+     "Media, Entertainment & Publication": 8,
+     "Utilities": 4,
+     "Diversified": 1,
+     "Forest Materials": 1
+    },
+    "best_100_by_size": {
+     "Small 250": 43,
+     "Micro 250": 27,
+     "Middle 150": 19,
+     "Next 50": 6,
+     "50 largest": 5
+    },
+    "all_750_by_size": {
+     "Micro 250": 250,
+     "Small 250": 250,
+     "Middle 150": 150,
+     "Next 50": 50,
+     "50 largest": 50
+    },
+    "large": [
+     {
+      "company": "Divi's Laboratories Ltd.",
+      "place": 1
+     },
+     {
+      "company": "Eternal Ltd.",
+      "place": 18
+     },
+     {
+      "company": "Hindustan Aeronautics Ltd.",
+      "place": 25
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "place": 31
+     },
+     {
+      "company": "ICICI Bank Ltd.",
+      "place": 59
+     },
+     {
+      "company": "Bosch Ltd.",
+      "place": 60
+     },
+     {
+      "company": "Sun Pharmaceutical Industries Ltd.",
+      "place": 69
+     },
+     {
+      "company": "BSE Ltd.",
+      "place": 71
+     },
+     {
+      "company": "Zydus Lifesciences Ltd.",
+      "place": 75
+     },
+     {
+      "company": "DLF Ltd.",
+      "place": 78
+     },
+     {
+      "company": "Punjab National Bank",
+      "place": 82
+     }
+    ]
+   },
+   "date": "2026-12-24",
+   "files": [
+    "rankings/total_market_750.parquet",
+    "lists/classification.csv"
+   ],
+   "history_start": "none",
+   "caution": "Index groups, not market value."
+  },
+  {
+   "id": "C6",
+   "page": "screener",
+   "sentence": "13 of the best 100 cost under 31 times a year's profit, the middle of all. Of the 130 under 15 times, 52 are banks and other financials; 49 of the 750 have no figure.",
+   "figures": {
+    "middle_all": 30.8,
+    "middle_best_100": 63.1,
+    "no_figure": {
+     "loss": 33,
+     "fewer_than_four_quarters": 10,
+     "part_split_off": 6
+    }
+   },
+   "date": "2026-12-24, profit to September 2026",
+   "files": [
+    "companies/quarterly_results.csv",
+    "companies/share_counts_since_1998.csv",
+    "events/corporate_actions.parquet",
+    "events/corporate_actions_log.json",
+    "rankings/total_market_750.parquet"
+   ],
+   "history_start": "none",
+   "caution": "Never \"cheap\" or \"dear\". The reason stands where the figure is missing.",
+   "series": {
+    "rows": [
+     {
+      "company": "Force Motors Ltd.",
+      "symbol": "FORCEMOT",
+      "place": 16,
+      "sector": "Automobile and Auto Components",
+      "price_in_times_of_profit": 29.2,
+      "profit_per_share_against_a_year_ago_pct": -16.0,
+      "marks": null
+     },
+     {
+      "company": "Kotak Mahindra Bank Ltd.",
+      "symbol": "KOTAKBANK",
+      "place": 31,
+      "sector": "Financial Services",
+      "price_in_times_of_profit": 23.6,
+      "profit_per_share_against_a_year_ago_pct": 26.0,
+      "marks": null
+     },
+     {
+      "company": "PVR INOX Ltd.",
+      "symbol": "PVRINOX",
+      "place": 33,
+      "sector": "Media, Entertainment & Publication",
+      "price_in_times_of_profit": 26.4,
+      "profit_per_share_against_a_year_ago_pct": 149.0,
+      "marks": null
+     },
+     {
+      "company": "Aurobindo Pharma Ltd.",
+      "symbol": "AUROPHARMA",
+      "place": 39,
+      "sector": "Healthcare",
+      "price_in_times_of_profit": 27.9,
+      "profit_per_share_against_a_year_ago_pct": 34.0,
+      "marks": null
+     },
+     {
+      "company": "Motilal Oswal Financial Services Ltd.",
+      "symbol": "MOTILALOFS",
+      "place": 43,
+      "sector": "Financial Services",
+      "price_in_times_of_profit": 28.8,
+      "profit_per_share_against_a_year_ago_pct": 197.0,
+      "marks": null
+     },
+     {
+      "company": "Shyam Metalics and Energy Ltd.",
+      "symbol": "SHYAMMETL",
+      "place": 58,
+      "sector": "Capital Goods",
+      "price_in_times_of_profit": 25.9,
+      "profit_per_share_against_a_year_ago_pct": 88.0,
+      "marks": null
+     },
+     {
+      "company": "ICICI Bank Ltd.",
+      "symbol": "ICICIBANK",
+      "place": 59,
+      "sector": "Financial Services",
+      "price_in_times_of_profit": 19.8,
+      "profit_per_share_against_a_year_ago_pct": 22.0,
+      "marks": null
+     },
+     {
+      "company": "International Gemological Institute Ltd.",
+      "symbol": "IGIL",
+      "place": 61,
+      "sector": "Services",
+      "price_in_times_of_profit": 30.2,
+      "profit_per_share_against_a_year_ago_pct": 43.0,
+      "marks": null
+     },
+     {
+      "company": "Petronet LNG Ltd.",
+      "symbol": "PETRONET",
+      "place": 74,
+      "sector": "Oil, Gas & Consumable Fuels",
+      "price_in_times_of_profit": 11.0,
+      "profit_per_share_against_a_year_ago_pct": 51.0,
+      "marks": null
+     },
+     {
+      "company": "Punjab National Bank",
+      "symbol": "PNB",
+      "place": 82,
+      "sector": "Financial Services",
+      "price_in_times_of_profit": 7.2,
+      "profit_per_share_against_a_year_ago_pct": 15.0,
+      "marks": null
+     },
+     {
+      "company": "Angel One Ltd.",
+      "symbol": "ANGELONE",
+      "place": 86,
+      "sector": "Financial Services",
+      "price_in_times_of_profit": 29.6,
+      "profit_per_share_against_a_year_ago_pct": 57.0,
+      "marks": null
+     },
+     {
+      "company": "Welspun Corp Ltd.",
+      "symbol": "WELCORP",
+      "place": 97,
+      "sector": "Capital Goods",
+      "price_in_times_of_profit": 25.5,
+      "profit_per_share_against_a_year_ago_pct": 13.0,
+      "marks": null
+     },
+     {
+      "company": "Action Construction Equipment Ltd.",
+      "symbol": "ACE",
+      "place": 98,
+      "sector": "Capital Goods",
+      "price_in_times_of_profit": 30.8,
+      "profit_per_share_against_a_year_ago_pct": 82.0,
+      "marks": null
+     }
+    ],
+    "cloud": "table_750.csv: place against price_in_times_of_profit"
+   }
+  },
+  {
+   "id": "C7",
+   "page": "screener",
+   "sentence": "183 of the 750 carry a mark that touches one of their figures.",
+   "figures": {
+    "rows": 183,
+    "one_quarter_over_half": 79,
+    "over_half_from_outside_the_business": 59,
+    "over_10pct_new_shares": 45,
+    "part_split_off": 6,
+    "loss": 33,
+    "fewer_than_four_quarters": 10,
+    "place_from_fewer_periods": 17,
+    "delivery_only": [
+     "SIGMAADV",
+     "OMNI",
+     "STLTECH"
+    ],
+    "stuck_of_the_750": 0,
+    "stuck_smaller_companies": [
+     "RATNAVEER",
+     "AGIIL",
+     "HUBTOWN"
+    ]
+   },
+   "date": "2026-12-24",
+   "files": [
+    "companies/quarterly_results.csv",
+    "prices/raw_daily_2010_on.parquet",
+    "rankings/total_market_750.parquet"
+   ],
+   "history_start": "none",
+   "caution": "The three property trusts (Bagmane, Embassy, BIRET) are not ordinary shares: named in table_750.csv."
+  },
+  {
+   "id": "C8",
+   "page": "screener",
+   "sentence": "We tried 612 filters on past prices. The ten best of any two years led the average share by 16 points a year; in the next two years less than half of that was left.",
+   "figures": {
+    "ten_best": {
+     "chosen_years": 16.2,
+     "next_two_years": 7.1,
+     "filters": 612,
+     "stretches": 7
+    },
+    "with_up_to_three_conditions": {
+     "filters": 2112,
+     "chosen_years": 20.1,
+     "next_two_years": 8.2
+    }
+   },
+   "date": "December 2010 to November 2026",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/traded_value_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "December 2010, seven separate two-year stretches",
+   "caution": "No result of a reader's own filter is ever shown.",
+   "series": [
+    {
+     "from_december_of": 2010,
+     "ten_best_in_chosen_years": 19.52,
+     "same_ten_next_two_years": 7.0,
+     "best_one_chosen": 25.29,
+     "best_one_next": 5.6,
+     "months": 24
+    },
+    {
+     "from_december_of": 2012,
+     "ten_best_in_chosen_years": 16.59,
+     "same_ten_next_two_years": 9.38,
+     "best_one_chosen": 18.3,
+     "best_one_next": 10.3,
+     "months": 24
+    },
+    {
+     "from_december_of": 2014,
+     "ten_best_in_chosen_years": 12.36,
+     "same_ten_next_two_years": 6.19,
+     "best_one_chosen": 16.6,
+     "best_one_next": 10.21,
+     "months": 24
+    },
+    {
+     "from_december_of": 2016,
+     "ten_best_in_chosen_years": 14.56,
+     "same_ten_next_two_years": 4.2,
+     "best_one_chosen": 16.15,
+     "best_one_next": 7.88,
+     "months": 24
+    },
+    {
+     "from_december_of": 2018,
+     "ten_best_in_chosen_years": 15.12,
+     "same_ten_next_two_years": 9.38,
+     "best_one_chosen": 20.9,
+     "best_one_next": 5.13,
+     "months": 24
+    },
+    {
+     "from_december_of": 2020,
+     "ten_best_in_chosen_years": 18.55,
+     "same_ten_next_two_years": 10.14,
+     "best_one_chosen": 21.46,
+     "best_one_next": 6.89,
+     "months": 24
+    },
+    {
+     "from_december_of": 2022,
+     "ten_best_in_chosen_years": 16.72,
+     "same_ten_next_two_years": 3.08,
+     "best_one_chosen": 18.17,
+     "best_one_next": 3.64,
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "C9",
+   "page": "screener",
+   "sentence": "2,676 companies are listed on the NSE: 750 stand here, 405 among the smaller companies, about 50 only in the Nifty 1000 list, 1,471 in none of our lists.",
+   "figures": {
+    "listed": 2676,
+    "here": 750,
+    "smaller": 405,
+    "nowhere": 1471,
+    "renamed_since_2010": 57
+   },
+   "date": "2026-12-24",
+   "files": [
+    "lists/listed_equities.csv",
+    "rankings/*.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "none",
+   "caution": ""
+  },
+  {
+   "id": "C10",
+   "page": "screener",
+   "sentence": "How much a share trades and how much it moves on an ordinary day stay much the same for a year; its place and its past change do not. Of the calmest fifth 8 in 100 lost 30% or more in the next year, of the jumpiest 26.",
+   "figures": {
+    "order_kept_a_year_later": {
+     "traded_a_day": 0.86,
+     "ordinary_day": 0.7,
+     "distance_from_high": 0.26,
+     "change_12m": 0.14,
+     "place": 0.11,
+     "change_6m": 0.09,
+     "change_1m": 0.0
+    },
+    "lost_30pct_or_more_next_year": {
+     "fifth_1": 8.0,
+     "fifth_2": 11.0,
+     "fifth_3": 12.0,
+     "fifth_4": 18.0,
+     "fifth_5": 26.0
+    }
+   },
+   "date": "24 December of each year, 2010 to 2025, next year counted",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/traded_value_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "December 2010, 16 separate years",
+   "caution": "Ordinary day = middle move of the last 250 sessions. Price in times of profit and profit growth are not in this test (13 quarters only)."
+  },
+  {
+   "id": "C11",
+   "page": "screener",
+   "sentence": "Traded a day: the middle of the last 20 trading days. Below its one-year high: against the highest close of 252 trading days. Profit for each share: July to September against a year ago.",
+   "figures": {
+    "one_year_highs_24_dec": 14,
+    "highest_close_ever_held": 12,
+    "flag_within_5pct": 74,
+    "under_10_crore_a_day": 143,
+    "growth_known_for": 697,
+    "growth_middle": 20
+   },
+   "date": "2026-12-24",
+   "files": [
+    "prices/traded_value_2008_on.parquet",
+    "prices/adjusted_close_2008_on.parquet",
+    "companies/quarterly_results.csv"
+   ],
+   "history_start": "none",
+   "caution": "Column heads. \"Record\" does not appear on the Screener."
+  },
+  {
+   "id": "C12",
+   "page": "screener",
+   "sentence": "Today's 750 shares rose 68% in three years on average; the 750 that stood here three years ago 27%.",
+   "figures": {
+    "three_years": {
+     "today": 68,
+     "then": 27,
+     "middle_today": 22,
+     "middle_then": 3,
+     "left_since": 190
+    },
+    "one_year": {
+     "today": 8,
+     "then": 2
+    },
+    "five_years": {
+     "today": 252,
+     "then": 119
+    }
+   },
+   "date": "2023-12-22 to 2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "five years",
+   "caution": "No average of past years over today's list anywhere on the page. Shares that stopped trading count at their last price."
+  },
+  {
+   "id": "T1",
+   "page": "stock",
+   "sentence": "In 40 earlier cases (39 other shares, since 2010) a share was stuck two days running after losing a quarter or more in three sessions. In 33 it was stuck again the next day. A month later the middle one stood 38% lower; 6 of the 40 stood higher.",
+   "figures": {
+    "lost_25_or_more_in_three_sessions": {
+     "cases": 40,
+     "shares": 39,
+     "months": 34,
+     "stuck_again_next_day": 82.5,
+     "month_later_middle": -37.71,
+     "quarter_worse_than": -61.61,
+     "quarter_better_than": -18.7,
+     "higher_of_100": 15.0,
+     "higher_cases": 6,
+     "to_june_2018": {
+      "cases": 20,
+      "middle": -37.65,
+      "higher": 4
+     },
+     "since_july_2018": {
+      "cases": 20,
+      "middle": -38.19,
+      "higher": 2
+     }
+    },
+    "lost_under_15": {
+     "cases": 284,
+     "shares": 178,
+     "months": 105,
+     "stuck_again_next_day": 56.69,
+     "month_later_middle": -13.87,
+     "quarter_worse_than": -27.25,
+     "quarter_better_than": 1.94,
+     "higher_of_100": 27.82,
+     "higher_cases": 79,
+     "to_june_2018": {
+      "cases": 55,
+      "middle": -14.69,
+      "higher": 12
+     },
+     "since_july_2018": {
+      "cases": 229,
+      "middle": -13.49,
+      "higher": 67
+     }
+    },
+    "all_cases": {
+     "cases": 337,
+     "shares": 204,
+     "months": 121,
+     "stuck_again_next_day": 60.53,
+     "month_later_middle": -16.04,
+     "quarter_worse_than": -32.45,
+     "quarter_better_than": 0.3179,
+     "higher_of_100": 25.52,
+     "higher_cases": 86,
+     "to_june_2018": {
+      "cases": 78,
+      "middle": -20.83,
+      "higher": 16
+     },
+     "since_july_2018": {
+      "cases": 259,
+      "middle": -14.94,
+      "higher": 70
+     }
+    }
+   },
+   "date": "2010-01 to 2026-12-24",
+   "files": [
+    "prices/raw_daily_2010_on.parquet",
+    "prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "January 2010",
+   "caution": "Folded, not in the band. Past cases of other companies, never a forecast. Choose the row by the share's own fall in three sessions: under 15% the second row, 25% or more the first; between (13 cases) only the row of all. Not beside Market's 66 of 100 (first day, other shares, other rule).",
+   "series": {
+    "rows": {
+     "lost_25_or_more_in_three_sessions": {
+      "cases": 40,
+      "shares": 39,
+      "months": 34,
+      "stuck_again_next_day": 82.5,
+      "month_later_middle": -37.71,
+      "quarter_worse_than": -61.61,
+      "quarter_better_than": -18.7,
+      "higher_of_100": 15.0,
+      "higher_cases": 6,
+      "to_june_2018": {
+       "cases": 20,
+       "middle": -37.65,
+       "higher": 4
+      },
+      "since_july_2018": {
+       "cases": 20,
+       "middle": -38.19,
+       "higher": 2
+      }
+     },
+     "lost_under_15": {
+      "cases": 284,
+      "shares": 178,
+      "months": 105,
+      "stuck_again_next_day": 56.69,
+      "month_later_middle": -13.87,
+      "quarter_worse_than": -27.25,
+      "quarter_better_than": 1.94,
+      "higher_of_100": 27.82,
+      "higher_cases": 79,
+      "to_june_2018": {
+       "cases": 55,
+       "middle": -14.69,
+       "higher": 12
+      },
+      "since_july_2018": {
+       "cases": 229,
+       "middle": -13.49,
+       "higher": 67
+      }
+     },
+     "all_cases": {
+      "cases": 337,
+      "shares": 204,
+      "months": 121,
+      "stuck_again_next_day": 60.53,
+      "month_later_middle": -16.04,
+      "quarter_worse_than": -32.45,
+      "quarter_better_than": 0.3179,
+      "higher_of_100": 25.52,
+      "higher_cases": 86,
+      "to_june_2018": {
+       "cases": 78,
+       "middle": -20.83,
+       "higher": 16
+      },
+      "since_july_2018": {
+       "cases": 259,
+       "middle": -14.94,
+       "higher": 70
+      }
+     }
+    },
+    "cases_file": "series/stuck_cases_25_or_more.csv"
+   }
+  },
+  {
+   "id": "T2",
+   "page": "stock",
+   "sentence": "Stuck at its lowest allowed price since 23 December: all day one price. ₹6.7 crore changed hands on the 24th, on a usual day before ₹141 crore. Six other small companies fell by the same three steps on the same days. We hold no news and do not know why.",
+   "figures": {
+    "before": 514.55,
+    "closes": {
+     "d22": 411.65,
+     "d23": 329.35,
+     "d24": 296.45
+    },
+    "fall_three_sessions": -42.4,
+    "steps": [
+     -20,
+     -20,
+     -10
+    ],
+    "traded_24_dec_cr": 6.7,
+    "usual_before_cr": 141,
+    "same_steps": [
+     "RATNAVEER",
+     "AGIIL",
+     "HUBTOWN",
+     "MARSONS",
+     "MOTISONS",
+     "COMSYN",
+     "SUNSHINE"
+    ]
+   },
+   "date": "2026-12-21 to 2026-12-24",
+   "files": [
+    "prices/raw_daily_2010_on.parquet"
+   ],
+   "history_start": "none",
+   "caution": "Only while it applies. Names of the others are for us, not for the page.",
+   "series": {
+    "series": "series/price_RATNAVEER.csv"
+   }
+  },
+  {
+   "id": "T3",
+   "page": "stock",
+   "sentence": "Sai Life: listed 18 December 2024, so every figure covers two years. ITC: hotels split off on 6 January 2025, older prices restated; ₹14.50 of dividends are not in the -27% (with them about -23.5%); no promoter. Ratnaveer: 58% more shares than in September 2025; figures of the company alone, not of a group; one of 405 smaller companies.",
+   "figures": {
+    "ITC_with_dividends": -23.5,
+    "RATNAVEER_shares_crore": {
+     "sep_2025": 5.3,
+     "dec_2025": 6.58,
+     "sep_2026": 8.39
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "lists/listed_equities.csv",
+    "events/corporate_actions.parquet",
+    "companies/share_counts_since_1998.csv",
+    "companies/quarterly_results.csv",
+    "companies/promoter_holding.csv"
+   ],
+   "history_start": "none",
+   "caution": "Only the notes that apply."
+  },
+  {
+   "id": "T4",
+   "page": "stock",
+   "sentence": "In 12 months Sai Life rose 150%, the middle healthcare share 21%, while the Nifty 500 fell 1%. The market explains 10 of 100 of its daily ups and downs; 20 for the usual share.",
+   "figures": {
+    "twelve_months": {
+     "period": "12 months",
+     "first_day": "2025-12-24",
+     "nifty_500": -0.8,
+     "middle_of_the_750": -9.0,
+     "SAILIFE": 149.9,
+     "healthcare_middle": 21.0,
+     "healthcare_n": 73,
+     "ITC": -27.1,
+     "consumer_goods_middle": -11.3,
+     "consumer_goods_n": 44,
+     "RATNAVEER": 93.5,
+     "capital_goods_middle_750": 2.9,
+     "capital_goods_middle_of_the_405_today": 24.9
+    },
+    "explained_by_market_of_100": {
+     "SAILIFE": 10,
+     "ITC": 18,
+     "RATNAVEER": 8,
+     "usual_share": 20
+    }
+   },
+   "date": "2025-12-24 to 2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/raw_daily_2010_on.parquet",
+    "lists/index_membership_history.json",
+    "lists/classification.csv",
+    "indices/nifty500_nifty50_1999_on.csv"
+   ],
+   "history_start": "periods of 1, 3, 6, 12 months",
+   "caution": "Sector = members of the first day of each period. No dividends.",
+   "series": [
+    {
+     "period": "1 month",
+     "first_day": "2026-11-23",
+     "nifty_500": -0.4,
+     "middle_of_the_750": -2.5,
+     "SAILIFE": 24.4,
+     "healthcare_middle": 5.8,
+     "healthcare_n": 68,
+     "ITC": -1.5,
+     "consumer_goods_middle": -3.2,
+     "consumer_goods_n": 43,
+     "RATNAVEER": -26.5,
+     "capital_goods_middle_750": -0.8,
+     "capital_goods_middle_of_the_405_today": 0.2
+    },
+    {
+     "period": "3 months",
+     "first_day": "2026-09-24",
+     "nifty_500": 4.9,
+     "middle_of_the_750": -6.0,
+     "SAILIFE": 41.1,
+     "healthcare_middle": 5.3,
+     "healthcare_n": 71,
+     "ITC": 10.6,
+     "consumer_goods_middle": -4.2,
+     "consumer_goods_n": 45,
+     "RATNAVEER": -8.5,
+     "capital_goods_middle_750": -11.0,
+     "capital_goods_middle_of_the_405_today": -6.9
+    },
+    {
+     "period": "6 months",
+     "first_day": "2026-06-24",
+     "nifty_500": 2.3,
+     "middle_of_the_750": -8.4,
+     "SAILIFE": 86.8,
+     "healthcare_middle": 13.5,
+     "healthcare_n": 72,
+     "ITC": 2.1,
+     "consumer_goods_middle": -7.3,
+     "consumer_goods_n": 45,
+     "RATNAVEER": 63.2,
+     "capital_goods_middle_750": -12.6,
+     "capital_goods_middle_of_the_405_today": 0.9
+    },
+    {
+     "period": "12 months",
+     "first_day": "2025-12-24",
+     "nifty_500": -0.8,
+     "middle_of_the_750": -9.0,
+     "SAILIFE": 149.9,
+     "healthcare_middle": 21.0,
+     "healthcare_n": 73,
+     "ITC": -27.1,
+     "consumer_goods_middle": -11.3,
+     "consumer_goods_n": 44,
+     "RATNAVEER": 93.5,
+     "capital_goods_middle_750": 2.9,
+     "capital_goods_middle_of_the_405_today": 24.9
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "page": "stock",
+   "sentence": "If ITC stood still, its one-year change would go from -27% to -13% by 8 January and to about -8% by 25 January, because the fall of January 2026 leaves the count. It would stand 11% below its one-year high instead of 27%.",
+   "figures": {
+    "now": -27.1,
+    "on_8_january": -13.0,
+    "on_25_january": -8.3,
+    "below_high_now": -27.1,
+    "below_high_25_january": -10.8,
+    "applies_to": 62
+   },
+   "date": "2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "none",
+   "caution": "Arithmetic, no forecast. The base day is the last trading day on or before the same date a year earlier."
+  },
+  {
+   "id": "T6",
+   "page": "stock",
+   "sentence": "Sai Life stands at its highest close since it was listed on 18 December 2024; its worst fall was 19%. Two years are short: of 19 shares that had been about as calm in their first two years, the middle one later fell 53% from a high.",
+   "figures": {
+    "SAILIFE": {
+     "now": 0,
+     "worst": -18.6
+    },
+    "ITC": {
+     "now": -38.3,
+     "high": "2024-09-26",
+     "lowest_since": -46.9,
+     "lowest_on": "2026-10-08",
+     "before": {
+      "worst": -57.0,
+      "from_": "2017-07-03",
+      "low": "2020-03-16",
+      "back": "2022-09-21"
+     }
+    },
+    "RATNAVEER": {
+     "now": -42.4,
+     "high": "2026-12-21",
+     "before": {
+      "worst": -53.0,
+      "from_": "2024-11-26",
+      "low": "2025-04-07",
+      "back": "2026-08"
+     }
+    },
+    "young": {
+     "as_calm_22pct": 19,
+     "later_worst_middle": -53,
+     "all_young": 580,
+     "all_middle": -70
+    }
+   },
+   "date": "from January 2008 (ITC), the listing (Sai, Ratnaveer) to 2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/raw_daily_2010_on.parquet"
+   ],
+   "history_start": "ITC January 2008; Sai December 2024; Ratnaveer September 2023",
+   "caution": "Heading \"highest since\", with the start. Never \"record\" alone.",
+   "series": {
+    "files": [
+     "series/price_SAILIFE.csv",
+     "series/price_ITC.csv",
+     "series/price_RATNAVEER.csv"
+    ],
+    "column": "below_highest_close_since_start_pct"
+   }
+  },
+  {
+   "id": "T7",
+   "page": "stock",
+   "sentence": "Sai Life: +1.5% on 24 December, an ordinary day for it: its middle move is 1.3%. ITC: -2.4%, more than on 92 of 100 days; its middle move is 0.8%.",
+   "figures": {
+    "middle_move": {
+     "SAILIFE": 1.3,
+     "ITC": 0.8,
+     "RATNAVEER": 1.8,
+     "usual_of_the_750": 1.3
+    },
+    "on_24_december": {
+     "SAILIFE": 1.47,
+     "ITC": -2.44,
+     "RATNAVEER": -9.99
+    },
+    "larger_than_of_100": {
+     "SAILIFE": 55,
+     "ITC": 92,
+     "RATNAVEER": 96
+    },
+    "largest_in_a_year": {
+     "SAILIFE": {
+      "date": "2026-11-06",
+      "move": 12.0,
+      "after": "results filed 2026-11-05 23:21"
+     }
+    }
+   },
+   "date": "last 250 sessions",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "prices/raw_daily_2010_on.parquet",
+    "extra/results_filings.parquet"
+   ],
+   "history_start": "one year",
+   "caution": "That results came the evening before is a date, not a cause.",
+   "series": {
+    "file": "series/daily_moves_250.csv"
+   }
+  },
+  {
+   "id": "T8",
+   "page": "stock",
+   "sentence": "Profit for each share, July to September against a year ago: Sai Life +16%, ITC -19%, Ratnaveer -1%, though its total profit grew by about 60%: it issued new shares.",
+   "figures": {
+    "SAILIFE": [
+     4.0,
+     4.63,
+     16
+    ],
+    "ITC": [
+     4.09,
+     3.33,
+     -19
+    ],
+    "RATNAVEER": [
+     2.89,
+     2.87,
+     -1
+    ],
+    "RATNAVEER_total_profit_cr": [
+     15,
+     24
+    ]
+   },
+   "date": "quarters to September 2025 and 2026",
+   "files": [
+    "companies/quarterly_results.csv",
+    "companies/share_counts_since_1998.csv",
+    "extra/results_filings.parquet"
+   ],
+   "history_start": "13 quarters (Sai per share: 8)",
+   "caution": "Quarter with other income over half of the profit is marked odd.",
+   "series": {
+    "SAILIFE": [
+     {
+      "quarter_end": "2023-12-31",
+      "announced": null,
+      "basis": "consolidated",
+      "sales": 384.0,
+      "net_profit": 40.0,
+      "other_income": 11.0,
+      "pbt": 53.0,
+      "eps": null,
+      "shares": null,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-03-31",
+      "announced": null,
+      "basis": "consolidated",
+      "sales": 439.0,
+      "net_profit": 56.0,
+      "other_income": 3.0,
+      "pbt": 76.0,
+      "eps": null,
+      "shares": null,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-06-30",
+      "announced": null,
+      "basis": "consolidated",
+      "sales": 280.0,
+      "net_profit": -14.0,
+      "other_income": 8.0,
+      "pbt": -18.0,
+      "eps": null,
+      "shares": null,
+      "eps_against_a_year_ago_pct": null,
+      "odd": true
+     },
+     {
+      "quarter_end": "2024-09-30",
+      "announced": null,
+      "basis": "consolidated",
+      "sales": 396.0,
+      "net_profit": 42.0,
+      "other_income": 10.0,
+      "pbt": 55.0,
+      "eps": null,
+      "shares": null,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-12-31",
+      "announced": "2025-02-07 16:00:24",
+      "basis": "consolidated",
+      "sales": 440.0,
+      "net_profit": 54.0,
+      "other_income": 9.0,
+      "pbt": 72.0,
+      "eps": 2.59,
+      "shares": 207989529.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-03-31",
+      "announced": "2025-05-14 00:40:37",
+      "basis": "consolidated",
+      "sales": 580.0,
+      "net_profit": 88.0,
+      "other_income": 10.0,
+      "pbt": 119.0,
+      "eps": 4.24,
+      "shares": 207989529.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-06-30",
+      "announced": "2025-08-07 23:43:17",
+      "basis": "consolidated",
+      "sales": 496.0,
+      "net_profit": 60.0,
+      "other_income": 10.0,
+      "pbt": 81.0,
+      "eps": 2.9,
+      "shares": 208485899.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-09-30",
+      "announced": "2025-11-06 20:36:01",
+      "basis": "consolidated",
+      "sales": 537.0,
+      "net_profit": 84.0,
+      "other_income": 15.0,
+      "pbt": 112.0,
+      "eps": 4.0,
+      "shares": 209249292.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-12-31",
+      "announced": "2026-02-05 21:37:13",
+      "basis": "consolidated",
+      "sales": 556.0,
+      "net_profit": 100.0,
+      "other_income": 0.0,
+      "pbt": 134.0,
+      "eps": 4.75,
+      "shares": 210342083.0,
+      "eps_against_a_year_ago_pct": 83.4,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-03-31",
+      "announced": "2026-05-14 23:15:12",
+      "basis": "consolidated",
+      "sales": 602.0,
+      "net_profit": 104.0,
+      "other_income": 16.0,
+      "pbt": 139.0,
+      "eps": 4.92,
+      "shares": 211768134.0,
+      "eps_against_a_year_ago_pct": 16.04,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-06-30",
+      "announced": "2026-08-06 23:45:32",
+      "basis": "consolidated",
+      "sales": 554.0,
+      "net_profit": 73.0,
+      "other_income": 4.0,
+      "pbt": 98.0,
+      "eps": 3.45,
+      "shares": 212115515.0,
+      "eps_against_a_year_ago_pct": 18.97,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-09-30",
+      "announced": "2026-11-05 23:21:11",
+      "basis": "consolidated",
+      "sales": 659.0,
+      "net_profit": 98.0,
+      "other_income": 4.0,
+      "pbt": 131.0,
+      "eps": 4.63,
+      "shares": 212394216.0,
+      "eps_against_a_year_ago_pct": 15.75,
+      "odd": false
+     }
+    ],
+    "ITC": [
+     {
+      "quarter_end": "2023-09-30",
+      "announced": "2023-10-19 21:51:37",
+      "basis": "consolidated",
+      "sales": 17774.0,
+      "net_profit": 4965.0,
+      "other_income": 674.0,
+      "pbt": 6665.0,
+      "eps": 3.93,
+      "shares": 12470914522.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2023-12-31",
+      "announced": "2024-01-29 19:01:53",
+      "basis": "consolidated",
+      "sales": 17195.0,
+      "net_profit": 5407.0,
+      "other_income": 820.0,
+      "pbt": 6635.0,
+      "eps": 4.28,
+      "shares": 12470914522.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-03-31",
+      "announced": "2024-05-23 17:00:55",
+      "basis": "consolidated",
+      "sales": 17038.0,
+      "net_profit": 5191.0,
+      "other_income": 868.0,
+      "pbt": 6774.0,
+      "eps": 4.1,
+      "shares": 12470914522.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-06-30",
+      "announced": "2024-08-01 16:27:05",
+      "basis": "consolidated",
+      "sales": 17778.0,
+      "net_profit": 5177.0,
+      "other_income": 771.0,
+      "pbt": 6903.0,
+      "eps": 4.08,
+      "shares": 12470914522.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-09-30",
+      "announced": "2024-10-24 19:33:29",
+      "basis": "consolidated",
+      "sales": 19990.0,
+      "net_profit": 5054.0,
+      "other_income": 690.0,
+      "pbt": 6811.0,
+      "eps": 3.99,
+      "shares": 12507598702.0,
+      "eps_against_a_year_ago_pct": 1.53,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-12-31",
+      "announced": "2025-02-06 19:15:00",
+      "basis": "consolidated",
+      "sales": 18790.0,
+      "net_profit": 5013.0,
+      "other_income": 803.0,
+      "pbt": 6740.0,
+      "eps": 3.94,
+      "shares": 12507598702.0,
+      "eps_against_a_year_ago_pct": -7.94,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-03-31",
+      "announced": "2025-05-22 18:18:43",
+      "basis": "consolidated",
+      "sales": 18765.0,
+      "net_profit": 19808.0,
+      "other_income": 15391.0,
+      "pbt": 21489.0,
+      "eps": 15.76,
+      "shares": 12507598702.0,
+      "eps_against_a_year_ago_pct": 284.39,
+      "odd": true
+     },
+     {
+      "quarter_end": "2025-06-30",
+      "announced": "2025-08-01 17:43:07",
+      "basis": "consolidated",
+      "sales": 21495.0,
+      "net_profit": 5343.0,
+      "other_income": 751.0,
+      "pbt": 7128.0,
+      "eps": 4.19,
+      "shares": 12507598702.0,
+      "eps_against_a_year_ago_pct": 2.7,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-09-30",
+      "announced": "2025-10-30 18:06:34",
+      "basis": "consolidated",
+      "sales": 19502.0,
+      "net_profit": 5187.0,
+      "other_income": 739.0,
+      "pbt": 6979.0,
+      "eps": 4.09,
+      "shares": 12526662922.0,
+      "eps_against_a_year_ago_pct": 2.51,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-12-31",
+      "announced": "2026-01-29 18:52:05",
+      "basis": "consolidated",
+      "sales": 20047.0,
+      "net_profit": 5018.0,
+      "other_income": 322.0,
+      "pbt": 6754.0,
+      "eps": 3.94,
+      "shares": 12526662922.0,
+      "eps_against_a_year_ago_pct": 0.0,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-03-31",
+      "announced": "2026-05-21 18:32:13",
+      "basis": "consolidated",
+      "sales": 17825.0,
+      "net_profit": 5470.0,
+      "other_income": 700.0,
+      "pbt": 7173.0,
+      "eps": 4.3,
+      "shares": 12526662922.0,
+      "eps_against_a_year_ago_pct": -72.72,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-06-30",
+      "announced": "2026-07-31 17:23:35",
+      "basis": "consolidated",
+      "sales": 19114.0,
+      "net_profit": 4509.0,
+      "other_income": 1148.0,
+      "pbt": 5861.0,
+      "eps": 3.51,
+      "shares": 12526662922.0,
+      "eps_against_a_year_ago_pct": -16.23,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-09-30",
+      "announced": "2026-11-02 18:55:40",
+      "basis": "consolidated",
+      "sales": 20269.0,
+      "net_profit": 4229.0,
+      "other_income": 579.0,
+      "pbt": 5695.0,
+      "eps": 3.33,
+      "shares": 12526662922.0,
+      "eps_against_a_year_ago_pct": -18.58,
+      "odd": false
+     }
+    ],
+    "RATNAVEER": [
+     {
+      "quarter_end": "2023-09-30",
+      "announced": "2023-10-28 15:37:49",
+      "basis": "standalone",
+      "sales": 142.0,
+      "net_profit": 8.0,
+      "other_income": 1.0,
+      "pbt": 9.0,
+      "eps": 1.64,
+      "shares": 34699000.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2023-12-31",
+      "announced": "2024-01-31 16:32:08",
+      "basis": "standalone",
+      "sales": 193.0,
+      "net_profit": 9.0,
+      "other_income": 1.0,
+      "pbt": 13.0,
+      "eps": 1.9,
+      "shares": 48499040.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-03-31",
+      "announced": "2024-05-23 11:56:59",
+      "basis": "standalone",
+      "sales": 142.0,
+      "net_profit": 6.0,
+      "other_income": 5.0,
+      "pbt": 6.0,
+      "eps": 1.15,
+      "shares": 48499040.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": true
+     },
+     {
+      "quarter_end": "2024-06-30",
+      "announced": "2024-07-18 09:56:50",
+      "basis": "standalone",
+      "sales": 204.0,
+      "net_profit": 13.0,
+      "other_income": 1.0,
+      "pbt": 17.0,
+      "eps": 2.57,
+      "shares": 48499040.0,
+      "eps_against_a_year_ago_pct": null,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-09-30",
+      "announced": "2024-11-09 16:58:40",
+      "basis": "standalone",
+      "sales": 230.0,
+      "net_profit": 12.0,
+      "other_income": 1.0,
+      "pbt": 18.0,
+      "eps": 2.3,
+      "shares": 48499040.0,
+      "eps_against_a_year_ago_pct": 40.24,
+      "odd": false
+     },
+     {
+      "quarter_end": "2024-12-31",
+      "announced": "2025-01-28 18:27:58",
+      "basis": "standalone",
+      "sales": 255.0,
+      "net_profit": 11.0,
+      "other_income": 0.0,
+      "pbt": 13.0,
+      "eps": 2.12,
+      "shares": 53049389.0,
+      "eps_against_a_year_ago_pct": 11.58,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-03-31",
+      "announced": "2025-05-14 20:05:50",
+      "basis": "standalone",
+      "sales": 203.0,
+      "net_profit": 11.0,
+      "other_income": 2.0,
+      "pbt": 12.0,
+      "eps": 2.01,
+      "shares": 53049389.0,
+      "eps_against_a_year_ago_pct": 74.78,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-06-30",
+      "announced": "2025-07-28 18:14:04",
+      "basis": "standalone",
+      "sales": 265.0,
+      "net_profit": 15.0,
+      "other_income": 0.0,
+      "pbt": 18.0,
+      "eps": 2.8,
+      "shares": 53049389.0,
+      "eps_against_a_year_ago_pct": 8.95,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-09-30",
+      "announced": "2025-11-03 19:24:43",
+      "basis": "standalone",
+      "sales": 286.0,
+      "net_profit": 15.0,
+      "other_income": 2.0,
+      "pbt": 20.0,
+      "eps": 2.89,
+      "shares": 53049389.0,
+      "eps_against_a_year_ago_pct": 25.65,
+      "odd": false
+     },
+     {
+      "quarter_end": "2025-12-31",
+      "announced": "2026-01-31 18:44:35",
+      "basis": "standalone",
+      "sales": 269.0,
+      "net_profit": 17.0,
+      "other_income": 0.0,
+      "pbt": 17.0,
+      "eps": 2.48,
+      "shares": 65842491.0,
+      "eps_against_a_year_ago_pct": 16.98,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-03-31",
+      "announced": "2026-05-12 21:26:17",
+      "basis": "standalone",
+      "sales": 249.0,
+      "net_profit": 17.0,
+      "other_income": 7.0,
+      "pbt": 21.0,
+      "eps": 2.49,
+      "shares": 67870463.0,
+      "eps_against_a_year_ago_pct": 23.88,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-06-30",
+      "announced": "2026-07-24 17:39:08",
+      "basis": "standalone",
+      "sales": 315.0,
+      "net_profit": 18.0,
+      "other_income": 4.0,
+      "pbt": 22.0,
+      "eps": 2.54,
+      "shares": 67870463.0,
+      "eps_against_a_year_ago_pct": -9.29,
+      "odd": false
+     },
+     {
+      "quarter_end": "2026-09-30",
+      "announced": "2026-10-30 19:19:09",
+      "basis": "standalone",
+      "sales": 387.0,
+      "net_profit": 24.0,
+      "other_income": 6.0,
+      "pbt": 28.0,
+      "eps": 2.87,
+      "shares": 83926350.0,
+      "eps_against_a_year_ago_pct": -0.69,
+      "odd": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "T9",
+   "page": "stock",
+   "sentence": "Sai Life costs 127 times a year's profit, a year ago 66; the middle healthcare company 47, the middle of all 31. ITC 20; from May 2025 to May 2026 the figure was 10 to 16 only because of a one-off gain.",
+   "figures": {
+    "now": {
+     "SAILIFE": 126.8,
+     "ITC": 19.7,
+     "RATNAVEER": 33.4
+    },
+    "a_year_ago": {
+     "SAILIFE": 65.6,
+     "ITC": 14.5
+    },
+    "middle": {
+     "Healthcare": 46.6,
+     "consumer_goods": 33.5,
+     "capital_goods": 40.3,
+     "all_750": 30.8
+    }
+   },
+   "date": "2026-12-24, profit to September 2026",
+   "files": [
+    "companies/quarterly_results.csv",
+    "companies/share_counts_since_1998.csv",
+    "prices/adjusted_close_2008_on.parquet"
+   ],
+   "history_start": "Sai November 2025, ITC August 2024, Ratnaveer July 2024",
+   "caution": "Ratnaveer: worked out from a price that could not be had; hide while stuck.",
+   "series": {
+    "file": "series/times_of_profit_daily.csv",
+    "odd_span_ITC": [
+     "2025-05-23",
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "id": "T10",
+   "page": "stock",
+   "sentence": "Sai Life: 4th of 750, 3rd of 68 in healthcare. ITC: 262nd of 750, 11th of 43 in everyday goods, 27% below its one-year high, so outside the lines. Ratnaveer: 90th of 405, counted at a price at which hardly anyone could sell; each further 10% lower would cost it about 40 places.",
+   "figures": {
+    "SAILIFE": {
+     "place": 4,
+     "of": 750,
+     "sector_place": 3,
+     "sector_of": 68
+    },
+    "ITC": {
+     "place": 262,
+     "of": 750,
+     "sector_place": 11,
+     "sector_of": 43
+    },
+    "RATNAVEER": {
+     "place": 90,
+     "of": 405,
+     "sector_place": 26,
+     "sector_of": 83,
+     "a_month_ago": 8,
+     "places_lost": {
+      "ten_pct_lower": 39,
+      "thirteen": 48,
+      "thirtyfive": 124
+     }
+    }
+   },
+   "date": "2026-12-24",
+   "files": [
+    "rankings/total_market_750.parquet",
+    "rankings/smaller_companies.parquet",
+    "lists/classification.csv",
+    "prices/raw_daily_2010_on.parquet"
+   ],
+   "history_start": "one year",
+   "caution": "Always \"of 750\" or \"of 405\". No 90th line for a share of the 405 without saying it is that list's own line.",
+   "series": {
+    "line": "series/place_sai_itc.csv (my rebuild, members of each date; within a place or so of the held ranks)",
+    "held": "series/places_held.csv"
+   }
+  },
+  {
+   "id": "T11",
+   "page": "stock",
+   "sentence": "Sai Life trades ₹157 crore on a usual day, a year ago 19. Of shares whose trading had grown at least fourfold in a year, about 4 in 10 traded less than half of it a year later.",
+   "figures": {
+    "now_cr": {
+     "SAILIFE": 157,
+     "ITC": 378,
+     "RATNAVEER_before_the_fall": 141,
+     "RATNAVEER_24_dec": 6.7
+    },
+    "a_year_ago_cr": {
+     "SAILIFE": 19,
+     "ITC": 324,
+     "RATNAVEER": 17
+    },
+    "less_than_half_of_100": 41
+   },
+   "date": "2026-12-24",
+   "files": [
+    "prices/traded_value_2008_on.parquet",
+    "prices/raw_daily_2010_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "November 2021",
+   "caution": "Middle of the last 20 sessions. Folded.",
+   "series": [
+    {
+     "month": "2025-12",
+     "SAILIFE": 18.4,
+     "ITC": 324.0,
+     "RATNAVEER": 18.1
+    },
+    {
+     "month": "2026-01",
+     "SAILIFE": 32.0,
+     "ITC": 959.0,
+     "RATNAVEER": 13.7
+    },
+    {
+     "month": "2026-02",
+     "SAILIFE": 45.0,
+     "ITC": 439.1,
+     "RATNAVEER": 19.9
+    },
+    {
+     "month": "2026-03",
+     "SAILIFE": 62.0,
+     "ITC": 713.3,
+     "RATNAVEER": 8.2
+    },
+    {
+     "month": "2026-04",
+     "SAILIFE": 44.1,
+     "ITC": 532.4,
+     "RATNAVEER": 23.6
+    },
+    {
+     "month": "2026-05",
+     "SAILIFE": 68.3,
+     "ITC": 546.1,
+     "RATNAVEER": 37.5
+    },
+    {
+     "month": "2026-06",
+     "SAILIFE": 56.3,
+     "ITC": 366.6,
+     "RATNAVEER": 12.2
+    },
+    {
+     "month": "2026-07",
+     "SAILIFE": 40.2,
+     "ITC": 415.6,
+     "RATNAVEER": 16.9
+    },
+    {
+     "month": "2026-08",
+     "SAILIFE": 57.6,
+     "ITC": 350.2,
+     "RATNAVEER": 219.8
+    },
+    {
+     "month": "2026-09",
+     "SAILIFE": 84.0,
+     "ITC": 316.9,
+     "RATNAVEER": 180.2
+    },
+    {
+     "month": "2026-10",
+     "SAILIFE": 58.6,
+     "ITC": 478.1,
+     "RATNAVEER": 142.4
+    },
+    {
+     "month": "2026-11",
+     "SAILIFE": 104.6,
+     "ITC": 589.3,
+     "RATNAVEER": 96.2
+    },
+    {
+     "month": "2026-12",
+     "SAILIFE": 159.9,
+     "ITC": 375.5,
+     "RATNAVEER": 126.4
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "page": "stock",
+   "sentence": "Results: expected around 5 February, as last year; not announced. The session after its results Sai Life moved 4.5% in the middle case, up four times and down four (8 times in all).",
+   "figures": {
+    "last_year": {
+     "ITC": "2026-01-29",
+     "RATNAVEER": "2026-01-31",
+     "SAILIFE": "2026-02-05"
+    },
+    "middle_move": {
+     "SAILIFE": 4.5,
+     "ITC": 2.1,
+     "RATNAVEER": 4.8
+    },
+    "times": {
+     "SAILIFE": 8,
+     "ITC": 14,
+     "RATNAVEER": 14
+    }
+   },
+   "date": "filings to November 2026",
+   "files": [
+    "extra/results_filings.parquet",
+    "events/board_meetings.csv",
+    "prices/*"
+   ],
+   "history_start": "Sai February 2025; ITC and Ratnaveer since the quarter to June 2023",
+   "caution": "Up or down cannot be told.",
+   "series": {
+    "SAILIFE": [
+     {
+      "q": "2024-12",
+      "filed": "2025-02-07 16:00",
+      "session": "2025-02-10",
+      "move": -4.4,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2025-03",
+      "filed": "2025-05-14 00:40",
+      "session": "2025-05-14",
+      "move": 4.5,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2025-06",
+      "filed": "2025-08-07 23:43",
+      "session": "2025-08-08",
+      "move": 4.6,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2025-09",
+      "filed": "2025-11-06 20:36",
+      "session": "2025-11-07",
+      "move": -5.1,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2025-12",
+      "filed": "2026-02-05 21:37",
+      "session": "2026-02-06",
+      "move": 4.8,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2026-03",
+      "filed": "2026-05-14 23:15",
+      "session": "2026-05-15",
+      "move": -1.9,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2026-06",
+      "filed": "2026-08-06 23:45",
+      "session": "2026-08-07",
+      "move": -3.4,
+      "symbol": "SAILIFE"
+     },
+     {
+      "q": "2026-09",
+      "filed": "2026-11-05 23:21",
+      "session": "2026-11-06",
+      "move": 12.0,
+      "symbol": "SAILIFE"
+     }
+    ],
+    "ITC": [
+     {
+      "q": "2023-06",
+      "filed": "2023-08-14 19:30",
+      "session": "2023-08-16",
+      "move": 0.2,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2023-09",
+      "filed": "2023-10-19 21:51",
+      "session": "2023-10-20",
+      "move": -2.7,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2023-12",
+      "filed": "2024-01-29 19:01",
+      "session": "2024-01-30",
+      "move": -2.6,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2024-03",
+      "filed": "2024-05-23 17:00",
+      "session": "2024-05-24",
+      "move": -1.2,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2024-06",
+      "filed": "2024-08-01 16:27",
+      "session": "2024-08-02",
+      "move": -0.9,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2024-09",
+      "filed": "2024-10-24 19:33",
+      "session": "2024-10-25",
+      "move": 2.2,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2024-12",
+      "filed": "2025-02-06 19:15",
+      "session": "2025-02-07",
+      "move": -2.3,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2025-03",
+      "filed": "2025-05-22 18:18",
+      "session": "2025-05-23",
+      "move": 2.4,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2025-06",
+      "filed": "2025-08-01 17:43",
+      "session": "2025-08-04",
+      "move": 0.1,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2025-09",
+      "filed": "2025-10-30 18:06",
+      "session": "2025-10-31",
+      "move": 0.4,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2025-12",
+      "filed": "2026-01-29 18:52",
+      "session": "2026-01-30",
+      "move": 1.1,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2026-03",
+      "filed": "2026-05-21 18:32",
+      "session": "2026-05-22",
+      "move": -2.1,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2026-06",
+      "filed": "2026-07-31 17:23",
+      "session": "2026-08-03",
+      "move": 2.1,
+      "symbol": "ITC"
+     },
+     {
+      "q": "2026-09",
+      "filed": "2026-11-02 18:55",
+      "session": "2026-11-03",
+      "move": 2.8,
+      "symbol": "ITC"
+     }
+    ],
+    "RATNAVEER": [
+     {
+      "q": "2023-06",
+      "filed": "2023-09-25 15:58",
+      "session": "2023-09-26",
+      "move": -2.3,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2023-09",
+      "filed": "2023-10-28 15:37",
+      "session": "2023-10-30",
+      "move": 0.6,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2023-12",
+      "filed": "2024-01-31 16:32",
+      "session": "2024-02-01",
+      "move": 14.7,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2024-03",
+      "filed": "2024-05-23 11:56",
+      "session": "2024-05-23",
+      "move": -11.5,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2024-06",
+      "filed": "2024-07-18 09:56",
+      "session": "2024-07-18",
+      "move": 10.0,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2024-09",
+      "filed": "2024-11-09 16:58",
+      "session": "2024-11-11",
+      "move": -0.7,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2024-12",
+      "filed": "2025-01-28 18:27",
+      "session": "2025-01-29",
+      "move": -0.0,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2025-03",
+      "filed": "2025-05-14 20:05",
+      "session": "2025-05-15",
+      "move": 7.4,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2025-06",
+      "filed": "2025-07-28 18:14",
+      "session": "2025-07-29",
+      "move": 1.1,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2025-09",
+      "filed": "2025-11-03 19:24",
+      "session": "2025-11-04",
+      "move": -4.3,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2025-12",
+      "filed": "2026-01-31 18:44",
+      "session": "2026-02-01",
+      "move": -2.8,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2026-03",
+      "filed": "2026-05-12 21:26",
+      "session": "2026-05-13",
+      "move": 6.6,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2026-06",
+      "filed": "2026-07-24 17:39",
+      "session": "2026-07-27",
+      "move": 11.8,
+      "symbol": "RATNAVEER"
+     },
+     {
+      "q": "2026-09",
+      "filed": "2026-10-30 19:19",
+      "session": "2026-11-02",
+      "move": 5.3,
+      "symbol": "RATNAVEER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T13",
+   "page": "stock",
+   "sentence": "Ratnaveer's promoters held 45.5% in May and 38.7% in September: they kept their shares and took no part in the share issue of August. Sai Life's: 35.2% at the listing, 34.5% now, through new shares alone. ITC has no promoter.",
+   "figures": {
+    "RATNAVEER": [
+     45.49,
+     38.71
+    ],
+    "SAILIFE": [
+     35.24,
+     34.5
+    ]
+   },
+   "date": "to September 2026",
+   "files": [
+    "companies/promoter_holding.csv",
+    "companies/share_counts_since_1998.csv",
+    "events/corporate_actions.parquet"
+   ],
+   "history_start": "filings",
+   "caution": "",
+   "series": {
+    "RATNAVEER": [
+     {
+      "date": "2023-09-08",
+      "promoter_pct": 55.48
+     },
+     {
+      "date": "2024-08-20",
+      "promoter_pct": 50.72
+     },
+     {
+      "date": "2025-12-12",
+      "promoter_pct": 42.63
+     },
+     {
+      "date": "2026-03-31",
+      "promoter_pct": 42.74
+     },
+     {
+      "date": "2026-05-12",
+      "promoter_pct": 45.49
+     },
+     {
+      "date": "2026-09-10",
+      "promoter_pct": 38.71
+     }
+    ],
+    "SAILIFE": [
+     {
+      "date": "2024-12-16",
+      "promoter_pct": 35.24
+     },
+     {
+      "date": "2025-03-31",
+      "promoter_pct": 35.17
+     },
+     {
+      "date": "2025-06-30",
+      "promoter_pct": 35.15
+     },
+     {
+      "date": "2025-09-30",
+      "promoter_pct": 34.94
+     },
+     {
+      "date": "2025-12-31",
+      "promoter_pct": 34.7
+     },
+     {
+      "date": "2026-03-31",
+      "promoter_pct": 34.61
+     },
+     {
+      "date": "2026-06-30",
+      "promoter_pct": 34.53
+     },
+     {
+      "date": "2026-09-30",
+      "promoter_pct": 34.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "T14",
+   "page": "stock",
+   "sentence": "Of Nifty 500 shares 20 to 30% below their one-year high, 40 in 100 were back at it within a year and 71 within three; of those 30 to 50% below, 23 and 56.",
+   "figures": {
+    "below_20_30": [
+     40,
+     71
+    ],
+    "below_30_50": [
+     23,
+     56
+    ]
+   },
+   "date": "month ends to 2026-12-24",
+   "files": [
+    "prices/adjusted_close_2008_on.parquet",
+    "lists/index_membership_history.json"
+   ],
+   "history_start": "January 2010",
+   "caution": "Counted again here: 40, 71 and 24, 57; print Market's figures so that both pages agree. Only for shares of the 500, not for a stuck share."
+  }
+ ]
+}

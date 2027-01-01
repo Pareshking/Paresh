@@ -1,0 +1,49 @@
+/* What Watchlist, Data and Guide share and the theme has not. No colour and no size of its own: every value is a name of theme.css. Taken over from the page.css of Indices: the header without a choice, .qa, .fx, .it */
+.fam{--in:max(var(--gut),calc((100vw - 90rem)/2 + var(--gut)))}
+@media (min-width:75em){.fam .bar-in{grid-template:"site site" auto "stops asof" var(--bar)/minmax(0,1fr) auto}.fam .stops{justify-content:flex-start;margin-inline-start:-1.25rem}}
+@media (max-width:74.99em){.fam .bar-in{grid-template:"site asof" auto/minmax(0,1fr) auto;padding-block-end:0}.fam .is-wide .bar-in{grid-template:"site" auto "asof" auto/1fr}}
+.fam .lead-band h1{max-inline-size:20em}.fam .intro{max-inline-size:72rem}.fam .kick span{color:var(--ink2)}
+.h4,.in h3{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
+.nb{white-space:nowrap}
+/* the reading line: every reading in one place */
+.rds{display:grid}.rds>.rd{grid-area:1/1;visibility:hidden}.rds>.on{visibility:visible}
+.fam .rd{align-content:flex-start}
+.fam .hollow{inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--bg)!important;border:2.5px solid var(--ink)}
+/* a scene: one picture over the whole width, its words on the page's margin */
+.scene{margin-inline:0;position:relative}.fam .scene>.rds,.fam .scene>.rd,.fam .scene>.under,.fam .scene>.head,.fam .scene>#foot{padding-inline:var(--in)}
+.head{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end;justify-content:space-between;margin-block-end:var(--s3)}
+.head h2{font-size:var(--f-h3);line-height:1.15;font-weight:var(--w-strong)}.head p{color:var(--ink2);line-height:1.35}
+/* facts of one share */
+.fx>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 1rem;padding-block:.42rem .3rem;border-block-end:1px solid var(--hair);line-height:1.32}
+.fx>div:first-child{border-block-start:1px solid var(--hair)}.fx dt,.fx dd span{color:var(--ink2)}
+/* a question looked up: one line with its answer; its shape is the theme's, its borders and what is inside are ours */
+.fam .qa{border-block:1px solid var(--hair);scroll-margin-block-start:6rem}.fam .qa+.qa{border-block-start:0}.qas{margin-block-start:var(--s6)}
+.fam .qa>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3) var(--cgap);padding-block:var(--s2) var(--s5);min-inline-size:0}
+@media (min-width:64em){.fam .qa>div{margin-inline-start:var(--qa-in);margin-inline-end:1.1rem}.fam .qa>.whole{margin-inline:0}}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::after,.chev::after{content:"";justify-self:center;inline-size:.6rem;block-size:.6rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15rem}
+.it[open]>summary::after{rotate:225deg;translate:0 .15rem}
+.it{border-block-end:1px solid var(--hair)}
+.it>summary{display:grid;align-items:center;list-style:none;cursor:pointer;padding-block:.5rem .4rem}
+.it>summary:hover{background:var(--soft)}.it>summary:focus-visible{outline-offset:-3px}
+/* tags beside a name: open, or yellow where something waits or is stuck */
+.tg{display:inline-block;font-size:var(--f-min);line-height:1.2;font-weight:var(--w-strong);border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.12rem .4rem .02rem;white-space:nowrap;vertical-align:.06em;background:var(--bg);color:var(--ink)}
+.tg.due{background:var(--fill);color:var(--onfill);border-color:var(--onfill)}
+.sdot{display:inline-block;inline-size:.7rem;block-size:.7rem;border-radius:50%;background:var(--yours);margin-inline:.35rem .1rem;vertical-align:.02em;box-shadow:0 0 0 1.5px var(--bg)}
+.key.ink{background:var(--ink)}.key.grey{background:color-mix(in srgb,var(--ink) 20%,var(--bg))}.key.fill{background:var(--fill)}
+.kdot{flex:none;inline-size:.85rem;block-size:.85rem;border-radius:50%;margin:.25rem .15rem 0;background:var(--ink)}.kdot.or{background:var(--yours)}.kdot.o{background:none;border:2px solid var(--ink)}.kdot.held{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+/* buttons in a row; a field to type in; what it finds */
+.acts{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center}
+.mini{min-block-size:2.75rem;padding:.2rem 1.1rem 0;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--bg);color:var(--ink);font-weight:var(--w-name);cursor:pointer}.mini:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}.mini.strong{background:var(--ink);color:var(--bg)}
+.lk{border:0;background:none;min-block-size:2.75rem;padding:.2rem .1rem 0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink2);text-underline-offset:.25em;cursor:pointer}.lk:hover{text-decoration-color:currentColor}
+.fam textarea::placeholder{color:var(--ink2);opacity:1}
+.fam textarea{inline-size:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--r-box);font:inherit;min-block-size:5.5rem;padding:.6rem .9rem;resize:vertical;display:block}
+/* the last lines of a page */
+.last{margin-block-start:var(--s6)}
+.fam .deep .part:first-child{margin-block-start:var(--s6)}
+@media (max-width:63.99em){.scene{margin-inline:0}}
+@media (max-width:47.99em){
+  .fx>div{grid-template-columns:6.4rem minmax(0,1fr);gap:0 .7rem}.head{margin-block:.7rem var(--s2)}.head h2{font-size:var(--f-h4)}.head .chips{inline-size:100%}
+  .acts .mini{padding-inline:.8rem;flex:1 1 auto}.fam .lead-band{padding-block-start:.7rem}.fam .kick{gap:0 .6rem;flex-wrap:wrap}
+}
+.hush{position:fixed;inset:0 auto auto 0;visibility:hidden;white-space:nowrap;pointer-events:none}

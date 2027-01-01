@@ -245,7 +245,7 @@ def _now() -> datetime:
     """The sync stamps' clock: UTC, aware, so the zone is written with every stamp (S264 C01-020, C02-008).
 
     They were `datetime.now()` with no zone, which on GitHub's runners and the app's container is UTC: the
-    same instants, now saying so. Configuration shows them in IST (config_view._sync_time_ist), and the
+    same instants, now saying so. Configuration shows them in IST (config_view.sync_time_ist), and the
     "Latest" date (datasets.read_date) stays the UTC date it always read. The "03 Dec 2026, 20:45" texts
     keep their format, a UTC clock as before."""
     return datetime.now(UTC)

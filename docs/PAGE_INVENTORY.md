@@ -11,7 +11,7 @@ Owner, 28 Nov 2026:
 2. List every section and figure before and after the change.
 3. Name anything left out for the owner's decision (CLAUDE.md: a redesign removes nothing silently).
 
-A preview names the rows it covers. When a page changes, update its part file in the same PR.
+**What moves from page to page in the new look (S350, 29 Dec 2026): [PAGE_MOVES](PAGE_MOVES.md).** A preview names the rows it covers. When a page changes, update its part file in the same PR.
 
 ## Where the full tables are
 

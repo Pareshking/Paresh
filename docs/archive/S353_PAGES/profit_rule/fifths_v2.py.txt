@@ -1,0 +1,13 @@
+import pandas as pd,numpy as np
+S='/tmp/claude-0/s/737984279691/scratchpad/studio/'; W=S+'work/market_statistician/'
+p=pd.read_parquet(S+'data/prices/adjusted_close_2008_on.parquet'); M=pd.read_parquet(W+'mem_nifty_500.parquet'); row=M.loc[:'2024-09-26'].iloc[-1]; mem=list(row.index[row])
+r=(p.loc['2026-12-24']/p.loc['2024-09-26']-1)[mem]*100
+for name,f in (('WITH',W+'profit.parquet'),('V2',S+'work/profit_rule/profit_v2.parquet')):
+    q=pd.read_parquet(f); q.index=pd.to_datetime(q.index); T=q.rolling(4,min_periods=4).sum()
+    A=T.loc['2024-09-30'].reindex(mem);B=T.loc['2026-09-30'].reindex(mem); ok=(A>0)&B.notna()&r.notna(); g=(B/A-1)[ok]; k=pd.qcut(g,5,labels=False)
+    print(name,'n',ok.sum(),'fifths',r[ok].groupby(k).median().round(1).tolist(),'growth by fifth',(g.groupby(k).median()*100).round(0).tolist(),'earned more cost less',round(((g>0)&(r[ok]<0)).mean()*100),'middle growth',round(g.median()*100,1))
+D=S+'data/'; m=M.columns[M.loc['2025-12-24']]; cl=pd.read_csv(D+'lists/classification.csv').drop_duplicates('Symbol').set_index('Symbol')
+for name,f in (('WITH',W+'profit.parquet'),('V2',S+'work/profit_rule/profit_v2.parquet')):
+    q=pd.read_parquet(f); q.index=pd.to_datetime(q.index); T=q.rolling(4,min_periods=4).sum(); A,B=T.loc['2025-09-30'].reindex(m),T.loc['2026-09-30'].reindex(m); g=((B/A-1)*100).where(A>0)
+    for col,val in (('Sector','Healthcare'),('Industry','Pharmaceuticals & Biotechnology')):
+        s=[x for x in m if x in cl.index and str(cl.at[x,col])==val]; print(name,val,len(s),'middle',round(g[s].median(),1),'up',round((B[s]>A[s]).mean()*100))

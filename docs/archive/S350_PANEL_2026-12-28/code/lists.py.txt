@@ -1,0 +1,30 @@
+import json,pandas as pd,numpy as np
+D='/tmp/claude-0/s/737984279691/scratchpad/studio/data/'; W=D+'../work/'
+f=json.load(open(W+'statistician/approved_facts.json'))['facts']; f=f if isinstance(f,list) else list(f.values()); A={x['id']:x for x in f}
+def fr(s): return pd.DataFrame(s['rows'],columns=s['columns'])
+def walk(i,k,v):
+    if isinstance(v,dict) and 'rows' in v:
+        d=fr(v); 
+        if 'date' not in d.columns: return
+        d['date']=pd.to_datetime(d.date); d=d.set_index('date'); print(i,k,len(d),d.index[0].date(),d.index[-1].date())
+        for c in d.columns:
+            x=pd.to_numeric(d[c],errors='coerce').dropna()
+            if len(x)<5: continue
+            if abs(x.iloc[0])<50: x=1+x/100
+            dd=x/x.cummax()-1; lo=dd.idxmin(); pk=x[:lo].idxmax()
+            g=lambda a,b:(x[:b].iloc[-1]/x[:a].iloc[-1]-1)*100 if len(x[:a]) else np.nan
+            print('   ',c,'worst %.1f'%(dd.min()*100),pk.date(),lo.date(),'below high %.1f'%(dd.iloc[-1]*100),'high',x.idxmax().date(),'Oct %.1f Nov %.1f Dec %.1f since1Dec %.1f all %.1f'%(g('2026-09-30','2026-10-30'),g('2026-10-30','2026-11-30'),g('2026-11-30','2026-12-24'),g('2026-12-01','2026-12-24'),(x.iloc[-1]/x.iloc[0]-1)*100))
+    elif isinstance(v,dict):
+        for q,w in v.items(): walk(i,k+'/'+q,w)
+for i in ('list_live_vs_index','other_two_portfolios'): walk(i,'',A[i].get('series'))
+H=pd.read_csv(D+'portfolios/holdings_december_2026.csv')
+al=pd.read_parquet(D+'rankings/all_combined.parquet') 
+for p,file in (('total_market','total_market_750'),('nifty_1000','nifty_1000'),('smaller_companies','smaller_companies')):
+    r=pd.read_parquet(D+f'rankings/{file}.parquet').set_index('Symbol'); h=H[H.portfolio==p].copy(); w=h.weight_pct_at_1_dec*h.last_close/h.close_1_dec; h['w']=w/w.sum()*100
+    h['ind']=h.symbol.map(r.Industry); h['ix']=h.symbol.map(r.Indices)
+    print(p); print(h.groupby('ind').w.sum().sort_values(ascending=False).round(1).head(4).to_dict()); print(h.groupby('ix').w.sum().round(1).to_dict())
+    mc=pd.to_numeric(r['Market Cap (Cr)'],errors='coerce'); print('  sector share of its pool by value',(mc.groupby(r.Industry).sum()/mc.sum()*100).round(1).sort_values(ascending=False).head(12).to_dict()); print('  pool by size',(mc.groupby(r.Indices).sum()/mc.sum()*100).round(1).to_dict())
+m=pd.read_csv(D+'indices/momentum_and_broad_indices.csv',parse_dates=['date']).pivot_table(index='date',columns='index',values='close').sort_index()
+five=['nifty200_mom30','midcap150_mom50','nifty500_mom50','smallcap250_mq100','total_market_mq50']
+for a,b in (('2026-09-30','2026-10-30'),('2026-10-30','2026-11-30'),('2026-11-30','2026-12-24'),('2026-09-30','2026-12-24'),('2026-10-01','2026-12-24'),('2026-11-02','2026-12-24'),('2026-12-01','2026-12-24')):
+    x=((m.loc[b,five]/m.loc[a,five]-1)*100); print(a,b,'range %.2f to %.2f'%(x.min(),x.max()),x.round(2).to_dict())
