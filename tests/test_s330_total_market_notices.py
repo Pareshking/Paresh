@@ -229,7 +229,7 @@ def test_a_review_with_any_of_the_six_files_changed_is_not_held_and_gives_one_to
         tonight = {**{k: new[k] if changed else old[k] for k, changed in zip(tm.PARTS, mix)}, ix.TOTAL_MARKET: total}
         assert ir.judge(tonight, old, after=after, renames=codes) == {}, mix
         plain_held += bool(ir.judge(tonight, old, renames=codes))
-    assert plain_held > 50                                                       # without the notices the sums fail
+    assert plain_held in (62, 63)                                                       # without the notices the sums fail
 
 
 def test_a_wrong_part_is_still_held_with_a_notice_due():
@@ -468,3 +468,21 @@ def test_the_ledger_is_read_each_morning_and_before_the_evenings_lists():
     morning = [s.get("run", "") for s in steps("nse_reference_sync.yml", "sync")]
     assert next(i for i, r in enumerate(morning) if "total_market_notices.py" in r) < next(
         i for i, r in enumerate(morning) if "git add -A data/reference/nse/" in r)
+
+
+# --- the rehearsal's case -------------------------------------------------------------------------------------------
+
+def test_the_rehearsals_late_list_case_runs_the_nights_own_steps(tmp_path):
+    from scripts import rehearse_january as rj
+    labels = [s[0] for s in rj.night_steps(False)]
+    for chosen in (rj.LATE_FULL, rj.LATE_LIST_ONLY):
+        assert [x for x in labels if x in chosen] == list(chosen)               # the daily sync's order
+    compile(rj.PLAN, "plan", "exec")
+    text = "Company Name,Industry,Symbol,Series,ISIN Code\r\nA Ltd.,Power,AAA,EQ,X\r\nB Ltd.,Power,BBB,EQ,Y\r\n"
+    assert rj.swap_row(text, "AAA", "C Ltd.,Power,CCC,EQ,Z") == (
+        "Company Name,Industry,Symbol,Series,ISIN Code\r\nB Ltd.,Power,BBB,EQ,Y\r\nC Ltd.,Power,CCC,EQ,Z\r\n")
+    with pytest.raises(SystemExit):
+        rj.swap_row(text, "ABSENT", "C Ltd.,Power,CCC,EQ,Z")
+    days = pd.bdate_range("2026-01-01", periods=260)
+    close = pd.DataFrame({"UP": range(100, 360), "FLAT": 100.0, "NEW": [None] * 200 + [1.0] * 59 + [9.0], "IN": range(100, 620, 2)}, index=days)
+    assert rj.strongest_outside(close.astype(float), {"UP", "FLAT", "NEW"}) == "UP"     # NEW has no year of closes, IN is a member
