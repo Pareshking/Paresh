@@ -14,8 +14,8 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 | 4 | The practice books' first month | 3 Jan 09:43 | L | [ ] |
 | 5 | S358: the plan saved on 31 December against the trades booked | after 5 Jan | A | [x] 20:22: 24 sales, 24 purchases, all names equal |
 | 6 | r2, r3, r4 merged, switch off; the file of a reader's own test | 2 Jan 03:05 | A, B reads | [x] 19:28, 19:48, 19:58; each read clean |
-| 7 | S412's five jobs | 2 Jan morning | A, B reads | [~] four of five green 19:55 to 20:08; the price history behind the 22:37 run |
-| 8 | S332: the repository's weekly copy, first run of its job (in place of the copy by hand of 4 Jan) | 3 or 4 Jan | A | [~] first run stopped (pandas not installed), mended |
+| 7 | S412's five jobs | 2 Jan morning | A, B reads | [x] all five green; the price history 22:44 |
+| 8 | S332: the repository's weekly copy, first run of its job (in place of the copy by hand of 4 Jan) | 3 or 4 Jan | A | [x] second run green |
 | 9 | S402, S375: old and new ranks, January's books and records with the single price file, on 1 January's closes: the table for the user | after the weekend | B | [~] counted, B 18:54: nothing of weight moves; to the user |
 
 ## 2. Saturday 2 January
@@ -37,11 +37,11 @@ First 1 (pages: rows 16 and 21, S411), then 2 (night jobs: row 16, S413 off), bo
 
 | | What | Was | Who | Done |
 |---|---|---|---|---|
-| 16 | B's finished branches together: S316 and S362 (a fetch already done is skipped), S171, S247, S258, S368 (one all-time high), SS's living store | after 5 Jan | A joins | [~] pages part in tonight's first pull request, night jobs in the second |
-| 17 | #909 (S314: prices kept over a small change), after its open point: a wait with an end | 5 Jan 20:30 | A | [~] in the third pull request of 1 January |
-| 18 | S351 with S379, S380, S382, S384: the corrections of the old pages. They are the way back, so they should be right too | 7 Jan | A | [~] in the third pull request of 1 January |
-| 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [ ] |
-| 20 | S330 and S413 built; S330's merge needs the user's yes | 11 Jan | B | [~] the user's yes 1 Jan, 20:40; in with the night jobs; S413 off |
+| 16 | B's finished branches together: S316 and S362 (a fetch already done is skipped), S171, S247, S258, S368 (one all-time high), SS's living store | after 5 Jan | A joins | [x] #922, 20:58 |
+| 17 | #909 (S314: prices kept over a small change), after its open point: a wait with an end | 5 Jan 20:30 | A | [x] #923, 21:09 |
+| 18 | S351 with S379, S380, S382, S384: the corrections of the old pages. They are the way back, so they should be right too | 7 Jan | A | [x] #923, 21:09 |
+| 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [~] #883, #889 and #909 closed, what they held is in; #915 waits for three clean days |
+| 20 | S330 and S413 built; S330's merge needs the user's yes | 11 Jan | B | [x] S330 with the user's yes in #922; S413 in it, off |
 | 21 | S339, S411, S394's trial, S360's test | 6 to 15 Jan | B | [ ] |
 | 22 | S390 by the user's rule of 1 January, 18:00 IST (a buy waits for its sale, never over 20): figures, then built; starts with February's book | after 10 Jan | B | [ ] |
 
