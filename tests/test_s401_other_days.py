@@ -41,11 +41,13 @@ def test_a_month_of_loss_is_not_called_usual_by_the_months_of_gain():
     piece = cut("dashboard", "const leaves=", "\n") + "\n" + cut("dashboard", "function steps(v,k,L){", "/* ---------- the 20 as beads") + \
         f";steps({{M:'January',Mo:'January'}},'total_market',L);const out=[T_.stepHead,T_.stepUsual{PLAIN}];"
     stub = PICTURE.replace("D={ages:{}}", "D={asked:{}}") + "const WAY={step_usual:{months:33,best_three_pct:97}},bestThree=()=>'about all of it',LATER='';"
-    gain, loss, level = said(piece, [_steps(1.07, 0.68, 0.2, -0.1, -0.4), _steps(0.4, 0.2, 0.1, -0.5, -0.9), _steps(0.9, 0.2, 0.1, -0.3, -0.8)], stub)
+    gain, loss, level, first = said(piece, [dict(_steps(*v), DAYS=n) for v, n in (
+        ((1.07, 0.68, 0.2, -0.1, -0.4), 21), ((0.4, 0.2, 0.1, -0.5, -0.9), 21), ((0.9, 0.2, 0.1, -0.3, -0.8), 21), ((1.07, 0.68, 0.2, -0.1, -0.4), 1))], stub)
     of = " the 33 past months since 2010 with a gain of 2% to 4%, the best three of 20 made about all of it"
     assert "gain" in gain[0] and "It is usual: in" + of in gain[1]
     assert "lost" in loss[0] and "Gains are like that too: in" + of in loss[1] and "usual" not in loss[1]
     assert "cancelled out" in level[0] and ". In" + of in level[1]
+    assert "one day, not a pattern" in first[1] and "past months" not in first[1]      # a month of one trading day is not set beside whole months
 
 
 def test_nought_points_have_no_minus():
@@ -155,7 +157,7 @@ def test_a_change_made_by_the_new_rules_is_not_set_against_them():
     """28 January 2027: "Two of the 20 changed on 31 Dec. Under the rules from January 2027 usually about five would have": they were made by them."""
     piece = "const out=`" + cut("dashboard", "${WAY?`${C.on>=N[1]", "`);").split(":`${LATER}", maxsplit=1)[0] + ":''}`;"
     stub = "const N=['2026-12-30','2026-12-31'],WAY={change:{usual:5,half:[3,6]}},between=([a,b])=>`between ${num(a)} and ${num(b)}`;"
-    assert said(piece, [dict(C={"on": "2026-12-01"}), dict(C={"on": "2026-12-31"})], stub) == [
+    assert said(piece, [dict(C={"on": "2026-12-01"}, k="total_market"), dict(C={"on": "2026-12-31"}, k="total_market")], stub) == [
         "Under the rules from January 2027 usually about five would have, between three and six in half of all checks, on past prices.",
         "Usually it is about five, between three and six in half of all checks, on past prices."]
 
