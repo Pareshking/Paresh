@@ -353,8 +353,8 @@ def test_over_months_of_the_readers_own_the_headline_speaks_of_those(whole):
     odds = dict(lb=-1, ob=30, ls=-2, os=5, v="cannot tell")
     you, live = dict(y=20.2, t=16.0), dict(y=24.5, t=20.0)
     title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
-    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell." in why
-    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell."
+    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell for sure, but behind both times." in why
+    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell for sure, but behind both times."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
 
 
 def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):
