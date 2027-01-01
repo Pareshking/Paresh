@@ -377,6 +377,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
         return [], [], {"factor": 1.0, "lender": False, "group": False, "row": 0, "own": None, "end": None}
     last = price_to_profit.table([s], g.inputs).loc[s]
     factor = (last["last"] or {}).get("factor", 1.0) if isinstance(last["last"], dict) else 1.0
+    unsplit = price_to_profit.UNREAD in f"{last['why_filed']}"         # a split we do not have: nobody knows of how many shares today's price is
     own = last["lender"] if isinstance(last["lender"], str) else own_business(g, s, q["sales_label"].iloc[-1])      # the table is empty for a company whose last quarter is old
     lender = own is not None
     q["core"] = q["net_profit"] if lender else profits.without_other_income(q)
@@ -386,7 +387,7 @@ def quarters_of(g: Ground, s: str) -> tuple[list[dict], list[dict], dict]:
     for i, r in enumerate(q.itertuples()):
         near = [v for v in year.iloc[i:i + 4] if v == v]            # the years this quarter is a part of
         odd = not lender and bool(near) and min(near) > 0 and r.net_profit > .5 * min(near) and (r.other_income - usual) > .25 * min(near)
-        eps = None if r.eps != r.eps else r.eps / factor
+        eps = None if r.eps != r.eps or unsplit else r.eps / factor
         sales = r.sales + (r.other_income if lender and r.other_income == r.other_income else 0)
         x = r.core
         share = price_to_profit.business_a_share(eps, r.net_profit, x, over[i])

@@ -79,11 +79,14 @@ def year(code: str, paid: pd.DataFrame, closes: pd.Series, changes: pd.DataFrame
     """[rupees a share in shares of today, the year with them in %, without, the reason no figure is given, the rupees as they were paid where
     that is another sum]. `closes`: ours; `printed`: the exchange's; `changes`: this share's in that year (lib/changes.py)."""
     since = day - pd.DateOffset(years=1)
-    c = changes[(changes["date"] > since) & (changes["date"] <= day) & (changes["status"] == "ok")]
+    c = changes[(changes["date"] > since) & (changes["date"] <= day)]
+    due, c = c[(c["status"] == "waiting") & c["kind"].isin(COUNT)], c[c["status"] == "ok"]
     then = lambda d, kinds: float(np.prod([f for t, k, f in zip(c["date"], c["kind"], c["factor"]) if t > d and k in kinds and f == f]))  # noqa: E731
     lump = float(paid["rupees"].sum())
-    mine = float(sum(r * then(d, COUNT) for d, r in zip(paid["date"], paid["rupees"])))
-    same_day = set(paid["date"]) & set(c["date"][c["kind"].isin(COUNT)])
+    # a split that is not checked yet counts for the rupees, which are of today's shares; not for the change of a price that may not have it
+    late = lambda d: float(np.prod([f for t, f in zip(due["date"], pd.to_numeric(due["factor"])) if t > d]))  # noqa: E731
+    mine = float(sum(r * then(d, COUNT) * late(d) for d, r in zip(paid["date"], paid["rupees"])))
+    same_day = set(paid["date"]) & set(c["date"][c["kind"].isin(COUNT)]) or mine != mine
     p = closes[:day].dropna()
     before = p[:since]
     why, up, without = "", None, None

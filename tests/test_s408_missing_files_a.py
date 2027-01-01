@@ -192,6 +192,24 @@ def test_the_watchlist_says_from_when_on_a_change_may_be_missing():
     assert got[3] == got[2] + " Not here yet: changes after 4 December."
 
 
+def test_a_profit_a_share_of_another_number_of_shares_is_not_shown():
+    """Neither the check nor NSE's list here: Bosch earned 285 rupees a share on its page, at a price of 2,855."""
+    from src.newlook.figures import stock
+    q, new = results(400.0, 0.0, 533.0, 2.5), {"counts": {"AAA": [(T("2020-01-01"), 160.0), (T("2026-12-23"), 3200.0)]}}
+    for unread, want in ((False, 2.5), (True, None)):
+        x = price_to_profit.Inputs(day=DAY, quarters=q, price=pd.Series({"AAA": 100.0}), shares_now=pd.Series(dtype=float), sector=pd.DataFrame(columns=["Sector", "Industry", "Basic_Industry"]), unread=unread, **new)
+        assert {r[k] if r[k] is None else round(r[k], 3) for r in stock.quarters_of(NS(quarters=q, inputs=x), "AAA")[0] for k in ("eps", "ex")} == {want}
+
+
+def test_a_dividend_before_an_unchecked_split_is_told_in_shares_of_today():
+    """Bosch paid 270 rupees in August and split in December: 13.50 for a share of today, not "9.5% of today's price"."""
+    from src.newlook.lib import paid as dividends
+    px, sent = pd.Series(100.0, index=pd.bdate_range("2025-11-03", DAY)), pd.DataFrame({"date": [T("2026-08-04")], "rupees": [270.0], "odd": [False]})
+    made = lambda *row: dividends.year("BOS", sent, px, pd.DataFrame([row], columns=["date", "kind", "factor", "status"]), px, DAY, False)  # noqa: E731
+    assert made(T("2026-12-23"), "split", .05, "ok")[0] == made(T("2026-12-23"), "split", .05, "waiting")[0] == 13.5
+    assert made(T("2026-12-23"), "split", None, "waiting")[0] is None and made(T("2026-12-23"), "demerger", None, "waiting")[0] == 270.0
+
+
 # ── results_calendar.csv a week old ───────────────────────────────────────────
 
 def test_an_old_calendar_is_told_by_its_day(monkeypatch, log):
