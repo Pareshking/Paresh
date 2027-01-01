@@ -209,7 +209,7 @@ jobs:
             --ref yahoo=refs/ref_yahoo_close.parquet --ref eod2=refs/ref_eod2_close.parquet \
             --ref source_b=refs/source_b_close.parquet --ref ss=refs/ref_ss_close.parquet \
             --ref marketlens=refs/ref_marketlens_close.parquet --ref tejhq=refs/ref_tejhq_adjusted_close.parquet \
-            --no-confirm marketlens --no-confirm tejhq --out audit
+            --no-confirm marketlens --no-confirm tejhq --actions refs/actions --out audit
           python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
             --screener refs/screener_max_history.parquet --out audit
           # BSE's table (downloaded for the build) judges the symbol changes after June 2021 by BSE's ISINs.

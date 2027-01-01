@@ -369,6 +369,13 @@ def current_rows(quarters: pd.DataFrame) -> pd.DataFrame:
     return quarters[quarters["superseded_on"].isna()].drop(columns="superseded_on")
 
 
+def plain_zero(table: pd.DataFrame) -> pd.DataFrame:
+    """The same table with 0.0 where a cell holds -0.0: a source writes a small loss as "-0", and the file then carried
+    a minus on nothing (S171 (c): 189 cells on 1 Jan 2027). No other cell changes."""
+    number = table.select_dtypes("number").columns
+    return table.assign(**{c: table[c] + 0.0 for c in number if table[c].dtype.kind == "f"})
+
+
 def _values(quarters: pd.DataFrame) -> dict[tuple[str, str], dict]:
     out = {}
     for r in quarters.to_dict("records"):
@@ -542,12 +549,12 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
         write_store(quarters, store, today)
         print(f"wrote {store} ({os.path.getsize(store) / 1024:.0f} KB, every quarter kept)")
     # The pages' copy: the quarters the Stock page and the Indices build can use (13 back), not the whole history.
-    now = current_rows(quarters)
+    now = plain_zero(current_rows(quarters))
     now[now["quarter_end"] >= since].to_csv(quarters_csv, index=False, quoting=csv.QUOTE_MINIMAL)
     out, notes = earnings(now)
     out = publishable(out)
     out["as_of"] = str(now["fetched"].max())
-    out.to_csv(earnings_csv, index=False)
+    plain_zero(out).to_csv(earnings_csv, index=False)
     print(f"wrote {quarters_csv} ({len(now)} rows, {now['symbol'].nunique()} companies) and "
           f"{earnings_csv} ({len(out)} rows)")
     done = out["quarter"].unique().tolist()
