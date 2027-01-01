@@ -202,12 +202,15 @@ jobs:
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs \
             --pattern ref_yahoo_close.parquet --pattern ref_eod2_close.parquet --pattern 'ref_*_close_verified.parquet' --pattern ref_ss_close.parquet --pattern ref_marketlens_close.parquet --pattern ref_tejhq_adjusted_close.parquet --pattern screener_max_history.parquet \
             --pattern ref_nse_action_list_api_2008_2026.zip
+          # SS as last Friday's run saved it (ss_sync.yml), not a copy: it ends where the new file does (S247).
+          # The copy of 1 October stays for verify_bse_fill.py below: its days are old ones, where the copy is enough.
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs/ss --pattern 'ss_prices_*.parquet'
           unzip -q -o -j refs/ref_nse_action_list_api_2008_2026.zip -d refs/actions
           # Source B asked not to be named in this public repository (S323): its file is found by its ending.
           mv refs/ref_*_close_verified.parquet refs/source_b_close.parquet
           python scripts/audit_long_prices.py --ours data_cache/nse_long/nse_long_close.parquet \
             --ref yahoo=refs/ref_yahoo_close.parquet --ref eod2=refs/ref_eod2_close.parquet \
-            --ref source_b=refs/source_b_close.parquet --ref ss=refs/ref_ss_close.parquet \
+            --ref source_b=refs/source_b_close.parquet --ref ss=refs/ss \
             --ref marketlens=refs/ref_marketlens_close.parquet --ref tejhq=refs/ref_tejhq_adjusted_close.parquet \
             --no-confirm marketlens --no-confirm tejhq --actions refs/actions --out audit
           python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
