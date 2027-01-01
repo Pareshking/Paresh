@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import re
 
+from src.core.company_names import SMALL, without_limited
+from src.core.company_names import calm as _calm  # noqa: F401  (lib/listed.py names the shares of one list by it)
+
 # Names the exchange prints in capitals, abbreviates or keeps after a change; every other name is the exchange's own without "Ltd."
 NAMES = {
     "SIGMAADV": "Sigma Advanced Systems", "SBC": "SBC Exports", "GCSL": "Gretex Corporate Services", "SHUKRAMED": "Shukra Medtech",
@@ -50,28 +53,15 @@ SECTORS = {
 COMMON = {"the", "shree", "shri", "sri", "new", "indian", "india", "national", "general", "standard", "united", "allied", "steel",
           "tourism", "life", "global", "first", "asian", "bombay", "tata", "bajaj", "adani", "jk", "gujarat", "madhya", "anand", "bliss"}
 LONGEST = 16
-SMALL = {"and", "of", "the", "for", "in", "&"}
 # "M. K.", "P N", "J.K.", "M & B", "Mrs.": letters before a name are no name ("ITC", "BLS" in capitals are one)
 INITIAL = re.compile(r"(?:\w\.)*\w\.?|Mrs?\.|Dr\.|&")
-
-
-def _calm(name: str) -> str:
-    """A name printed all in capitals in ordinary letters; words of three letters or fewer and words without a vowel stay as they
-    are, they are initials ("KRN", "TVS"), and so do initials with points ("S.A.L.")."""
-    if name != name.upper() or not re.search(r"[A-Z]{5}", name):
-        return name
-    words = name.split()
-    return " ".join(w.lower() if i and w.lower() in SMALL else w if len(w) <= 3 or "." in w[:-1] or not re.search("[AEIOUY]", w)
-                    else re.sub("[a-z]", lambda m: m[0].upper(), w.lower(), count=1)      # "(INDIA)" is "(India)"
-                    for i, w in enumerate(words))
 
 
 def full(symbol: str, name) -> str:
     """The company's name without "Ltd.", with a typographic apostrophe; its code when no name is held."""
     if symbol in NAMES:
         return NAMES[symbol]
-    text = "" if name is None or name != name else str(name).strip()
-    return _calm(re.sub(r",?\s+(Ltd|Limited)\.?$", "", text, flags=re.I)).replace("'", "\u2019") or symbol
+    return without_limited("" if name is None or name != name else str(name)) or symbol
 
 
 def shorts(names: dict[str, str]) -> dict[str, str]:

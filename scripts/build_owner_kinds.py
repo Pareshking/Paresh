@@ -33,6 +33,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.core import company_names  # noqa: E402
 from src.loaders import owner_kinds  # noqa: E402
 
 EQUITY = ROOT / "data" / "reference" / "nse" / "equity_l.csv"
@@ -201,15 +202,14 @@ HERE = {"private": "Private", "pvt": "Private", "limited": "Limited", "ltd": "Li
 
 
 def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
-    """A company's name as a page prints it: that of our pages where it is listed, else capitals in ordinary letters, without its legal form, unless it
+    """A company's name as a page prints it: the exchange's own where it is listed, else capitals in ordinary letters, without its legal form, unless it
     would then be the name of the company it owns (`own`): "Unilever" of Hindustan Unilever, "Siemens AG" of Siemens, "Kennametal Inc" of Kennametal India."""
-    from src.newlook.lib import names
     if plain(name) in listed:
         return listed[plain(name)]
     name = re.sub(r"\s*\((formerly|erstwhile|previously|earlier|through)\b.*$", "", " ".join(name.split()), flags=re.I).strip(" .,")
     name = re.sub(r"\W*\bP\.? ?J\.? ?S\.? ?C\b\W*$", "", name)
     name = re.sub(r"(\b(ltd|limited|plc)\b\.?),? *\(?U\.? ?K\.?\)?$", r"\1", name, flags=re.I).replace(")", ") ")
-    calm = names._calm(name)
+    calm = company_names.calm(name)
     if calm != name:            # "COLGATE-PALMOLIVE" has two capitals
         calm = re.sub(r"(?<=[a-z]-)[a-z]", lambda m: m[0].upper(), calm)
     words = re.sub(r"\bA/S$", "AS", re.sub(r"\b([BNS])[. ]\s?([VA])$", r"\1\2", calm.strip())).split()
@@ -226,9 +226,8 @@ def tidy(name: str, listed: dict[str, str], own: str = "") -> str:
 
 def known() -> dict[str, str]:
     """{plain name: name} of every company the exchange lists."""
-    from src.newlook.lib import names
-    now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["SYMBOL", "NAME OF COMPANY"], keep_default_na=False)
-    return {plain(n): names.full(s, n) for s, n in zip(now["SYMBOL"], now["NAME OF COMPANY"], strict=True)}
+    now = pd.read_csv(EQUITY, skipinitialspace=True, usecols=["NAME OF COMPANY"], keep_default_na=False)
+    return {plain(n): company_names.without_limited(n) for n in now["NAME OF COMPANY"]}
 
 
 def row(symbol: str, day: str, filed: str, lines: list[tuple], listed: dict[str, str]) -> dict:
