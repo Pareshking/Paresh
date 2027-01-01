@@ -2,6 +2,8 @@
 
     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT early     no result is used before it was told; result days against other days
     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT years     year by year, the lead a month, the mean of five review days
+    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT turnover  do the random halves trade as often as the real one?
+    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT files     picks.csv, results_used.csv and account.csv, to count the figures again
     python scripts/research/earnings_momentum_checks.py ANN PRICES OUT bse       the ten older hand-checked days at BSE (ten requests, 2.5 seconds apart)
 """
 from __future__ import annotations
@@ -67,10 +69,57 @@ def years(out: Path) -> None:
     lead = curves["filter"] - curves["live"]
     for a, z in (("2010-01", "2018-12"), ("2019-01", "2026-11"), ("2010-01", "2026-11")):
         x = lead.loc[a:z]
-        print(f"{a} to {z}: lead a month {100 * x.mean():.2f}%, t {x.mean() / x.std() * np.sqrt(len(x)):.1f}, months ahead {100 * (x > 0).mean():.0f} of 100")
+        print(f"{a} to {z}: lead a month {100 * x.mean():.2f}%, t {x.mean() / x.std(ddof=0) * np.sqrt(len(x) - 1):.1f}, months ahead {100 * (x > 0).mean():.0f} of 100")
     days = [v for k, v in b.items() if k.startswith("review ")]
     for k in ("live rule", "filter", "filter, buying only"):
         print("mean of five review days,", k, {p: round(float(np.mean([d[k][p] for d in days])), 1) for p in ("2010-18", "2019-26", "all", "worst")})
+
+
+def turnover(g: em.Ground, prices: str, out: Path) -> None:
+    q, m = em.quick(g, prices, out)
+    months = em.Months.__new__(em.Months)
+    months.rows, rng = m["rows"], np.random.default_rng(1)
+
+    def busy(drop) -> tuple[float, float, float]:
+        d: list = []
+        q.run(drop, detail=d)
+        new = np.mean([len(a - b) / len(a) for a, b in zip(drop[1:], drop, strict=False)])
+        return 1200 * sum(x[2] for x in d) / len(d), 12 * sum(x[4] for x in d) / len(d), 100 * new
+    got = [busy(months.dropped(lambda ev, mv, n, x=rng.random(len(g.events)): x[ev])) for _ in range(60)]
+    for name, x in (("the real half", busy(m["drop"])), ("60 random halves, mean", np.mean(got, axis=0))):
+        print(f"{name}: turned over {x[0]:.0f}% a year, bought {x[1]:.0f} a year, new in the dropped half each month {x[2]:.0f} of 100")
+
+
+def files(g: em.Ground, prices: str, out: Path) -> None:
+    """picks.csv: a line a share and month of each book, with its weight after the purchase. results_used.csv: a line a member and month, with the
+    result that counted, the two closes its move is measured between, and whether the share left the list. account.csv: each book's value."""
+    q, m = em.quick(g, prices, out)
+    n5, px = em.index_closes(g.days), g.px.to_numpy()
+    col = {c: j for j, c in enumerate(g.cols)}
+    picks, value = [], {}
+    for name, drop, mode in (("live", None, "both"), ("test", m["drop"], "both"), ("buying only", m["drop"], "entry")):
+        d: list = []
+        value[name] = q.curve(q.run(drop, mode, d), g.days)
+        for i, names, turn, _s, _b, w in d:
+            picks += [(name, str(em.rc.book_month(g.days[i])), g.days[i], g.days[i + 1], s, round(float(x), 8), q.ff[i + 1, q.at[s]], round(turn, 8))
+                      for s, x in zip(names, w, strict=True)]
+    pd.DataFrame(picks, columns=["book", "month", "rank_day", "bought_at_close_of", "share", "weight", "close", "month_turnover"]).to_csv(out / "picks.csv", index=False)
+    pd.DataFrame(value).rename_axis("close_of").to_csv(out / "account.csv")
+    rows = []
+    for (i, mem, ev, mv), drop in zip(m["rows"], m["drop"], strict=True):
+        for s, e, v in zip(mem, ev, mv, strict=True):
+            line = [str(em.rc.book_month(g.days[i])), g.days[i], s]
+            if e < 0:
+                rows.append([*line, *[None] * 9, False])
+                continue
+            x, p = g.events.iloc[e], px[:, col[s]]
+            a = next(k for k in range(x["r"] - em.BEFORE, -1, -1) if np.isfinite(p[k]))
+            b = next(k for k in range(x["r"] + em.AFTER, -1, -1) if np.isfinite(p[k]))
+            rows.append([*line, x["quarter"], x["at"], g.days[x["r"]], g.days[a], p[a], g.days[b], p[b], n5[b] / n5[a] - 1, v, s in drop])
+    names = ["month", "rank_day", "share", "quarter_end", "told", "result_session", "first_close_of", "first_close", "second_close_of", "second_close",
+             "index_move", "move_against_index", "dropped"]
+    pd.DataFrame(rows, columns=names).to_csv(out / "results_used.csv", index=False)
+    print("written:", *(f"{out / f} ({len((out / f).read_bytes().splitlines()) - 1:,} lines)" for f in ("picks.csv", "results_used.csv", "account.csv")), sep="\n")
 
 
 def bse() -> None:
@@ -89,11 +138,16 @@ def bse() -> None:
 
 
 if __name__ == "__main__":
+    em.quiet()
     ann_file, price_folder, folder, step = sys.argv[1:5]
     if step == "early":
         early(em.Ground(ann_file, price_folder), Path(folder))
     elif step == "years":
         years(Path(folder))
+    elif step == "turnover":
+        turnover(em.Ground(ann_file, price_folder), price_folder, Path(folder))
+    elif step == "files":
+        files(em.Ground(ann_file, price_folder), price_folder, Path(folder))
     elif step == "bse":
         bse()
     else:

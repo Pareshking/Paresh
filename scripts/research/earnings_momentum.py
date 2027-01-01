@@ -25,8 +25,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-logging.disable(logging.ERROR)
-warnings.filterwarnings("ignore")
 
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine import rebalance_calendar as rc  # noqa: E402
@@ -257,6 +255,12 @@ def gate(h: dict, rows, out: list[set[str]]) -> pd.DataFrame:
     return f
 
 
+def stretches(c: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """The curve to the last close of 2018 and from that same close: the move into 2019 is in the second (S311)."""
+    cut = c.index[c.index.searchsorted(SPLIT, side="right") - 1]
+    return c.loc[:cut], c.loc[cut:]
+
+
 def figures(curve: pd.Series) -> dict:
     """% a year in each stretch and over all years, each calendar year, the worst one and the deepest fall."""
     from src.engine import backtest_page as bp
@@ -265,8 +269,8 @@ def figures(curve: pd.Series) -> dict:
     c.index = pd.DatetimeIndex(c.index)
     ends = c.groupby(c.index.year).last()
     years = (ends / ends.shift(1) - 1).dropna()
-    cut = c.index[c.index.searchsorted(SPLIT, side="right") - 1]
-    return {"2010-18": 100 * bp.a_year(c.loc[:cut]), "2019-26": 100 * bp.a_year(c.loc[cut:]), "all": 100 * bp.a_year(c),
+    first, second = stretches(c)
+    return {"2010-18": 100 * bp.a_year(first), "2019-26": 100 * bp.a_year(second), "all": 100 * bp.a_year(c),
             "years": (100 * years).to_dict(), "worst": 100 * years.min(), "worst year": int(years.idxmin()), "fall": 100 * max_drawdown(c)}
 
 
@@ -411,7 +415,7 @@ class Quick:
                 value *= 1 - drag
             track.append(value)
             if detail is not None:
-                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held))))
+                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held)), w.copy()))
             held, weight, filled = book, w, f
         return np.array(track)
 
@@ -545,7 +549,7 @@ def step_beside(ann: str, g: Ground, prices: str, out: Path) -> None:
     print(f"rank agreement of the move and the live score: {np.mean(rho):.2f} a month on average")
     for a, b, name in (("2009-12", "2018-11", "2010-18"), ("2018-12", "2026-12", "2019-26")):
         x = lead.loc[a:b]
-        print(f"stronger half less weaker half, % the next month, {name}:", {c: f"{100 * x[c].mean():.2f} (t {x[c].mean() / x[c].std() * np.sqrt(x[c].count()):.1f})" for c in x})
+        print(f"stronger half less weaker half, % the next month, {name}:", {c: f"{100 * x[c].mean():.2f} (t {x[c].mean() / x[c].std(ddof=0) * np.sqrt(x[c].count() - 1):.1f})" for c in x})
     # after tax, in the engine
     s, h = page_inputs(prices, "nifty_500", "2010-01")
     n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
@@ -586,7 +590,13 @@ def step_beside(ann: str, g: Ground, prices: str, out: Path) -> None:
     (out / "beside.pkl").write_bytes(pickle.dumps(keep))
 
 
+def quiet() -> None:
+    logging.disable(logging.ERROR)
+    warnings.filterwarnings("ignore")
+
+
 def main() -> None:
+    quiet()
     ann, prices, out, step = sys.argv[1:5]
     Path(out).mkdir(parents=True, exist_ok=True)
     g = Ground(ann, prices)
