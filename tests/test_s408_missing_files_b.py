@@ -618,3 +618,11 @@ def test_sectors_tells_nothing_of_indices_it_does_not_have():
     young = cut("sectors", "const nI=", "\n")
     assert said(f"{young};const out=T_.young", [{"Y": [], "HELD": {"ix": {}}}, {"Y": [1], "HELD": {"ix": {"a": 1, "b": 2}}}], PUT) == [
         "The exchange’s sector indices are not here yet. What “lead”, “breadth” and “place” mean here.", "1 of the exchange’s 2 sector indices are younger than twelve months. What “lead”, “breadth” and “place” mean here."]
+
+
+def test_an_index_without_its_name_is_read_by_its_key():
+    """Without nse_index_groups.csv a list of Sectors named "nifty_capital_goods"."""
+    from src.newlook.lib.index_counts import plain_name
+    assert [plain_name(k) for k in ("nifty_capital_goods", "nifty_it", "nifty500_healthcare", "nifty_healthcare_index", "nifty_financial_services_25_50")] == [
+        "Capital Goods", "IT", "Nifty 500 Healthcare", "Healthcare", "Financial Services 25 50"]
+    assert plain_name("Nifty 50") == "Nifty 50" and plain_name("NIFTY500 Value 50") == "Nifty 500 Value 50"
