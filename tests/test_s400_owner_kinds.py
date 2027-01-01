@@ -144,16 +144,17 @@ def test_the_file_goes_there_and_back_and_an_old_count_says_nothing(tmp_path):
 
 
 def test_what_a_document_says_counts_while_the_filing_names_the_same_owner(monkeypatch):
-    monkeypatch.setattr(owner_kinds, "KNOWN", {"AAA": ("", "", "founders"), "BBB": ("BCP Topco", "fund", "Zeta Capital")})
-    say = lambda t, k, n: [owner_kinds._known({"ticker": t, "kind": k, "name": n})[x] for x in ("kind", "name")]  # noqa: E731
+    monkeypatch.setattr(owner_kinds, "KNOWN", {"AAA": ("people", "", "founders"), "BBB": ("BCP Topco", "fund", "Zeta Capital"), "DDD": ("unknown", "parent", "Zeta")})
+    say = lambda t, k, n: [owner_kinds._known({"ticker": t, "kind": k, "name": n, "part": 1.0, "all": 2.0})[x] for x in ("kind", "name")]  # noqa: E731
     assert say("AAA", "family", "") == ["family", "founders"] and say("AAA", "parent", "Zeta Sons") == ["parent", "Zeta Sons"]
     assert say("BBB", "owner", "BCP Topco") == ["fund", "Zeta Capital"] and say("BBB", "owner", "Other") == ["owner", "Other"] and say("CCC", "person", "") == ["person", ""]
+    assert say("DDD", "unknown", "") == ["parent", "Zeta"] and say("DDD", "none", "") == ["none", ""]
 
 
 def test_each_known_owner_has_its_sentence_in_the_record():
     text = (ROOT / "docs" / "archive" / "S359_COMPANIES" / "known_owners.md").read_text(encoding="utf-8")
     assert all(f"| {t} |" in text for t in owner_kinds.KNOWN)
-    assert all(kind in ("", *owner_kinds.KINDS, "fund") and (seen or name in (owner_kinds.FOUNDERS, owner_kinds.FAMILY, owner_kinds.FAMILIES, "")) for seen, kind, name in owner_kinds.KNOWN.values())
+    assert all(kind in ("", *owner_kinds.KINDS, "fund") and (seen != "people" or name in (owner_kinds.FOUNDERS, owner_kinds.FAMILY, owner_kinds.FAMILIES)) for seen, kind, name in owner_kinds.KNOWN.values())
 
 
 def test_only_what_says_something_new_is_opened():

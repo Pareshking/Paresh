@@ -18,9 +18,25 @@ COLUMNS = ["ticker", "kind", "name", "through", "part", "all", "day", "filed", "
 KINDS = ("government", "parent", "owner", "family", "persons", "person", "trust", "none", "unknown")
 FOUNDERS, FAMILY, FAMILIES = "founders", "founding", "founding families"
 PEOPLE = ("family", "persons", "person")
-# What the filing does not say and a document of the company does: code -> (the name the filing gives, or "" for people; kind; the name to show).
+PEOPLE_ = "people"
+# What the filing does not say and a document of the company does: code -> (the name the filing gives, or that it gives people, or "unknown";
+# the kind, where another; the name to show).
 # Each with its sentence, document and page in docs/archive/S359_COMPANIES/known_owners.md. It counts only while the filing names the same owner.
 KNOWN: dict[str, tuple[str, str, str]] = {
+    "RELIANCE": (PEOPLE_, "", FAMILY), "SUNPHARMA": (PEOPLE_, "", FAMILY), "INFY": (PEOPLE_, "", FAMILIES), "ADANIPORTS": (PEOPLE_, "", FAMILY),
+    "HCLTECH": (PEOPLE_, "", FAMILY), "ASIANPAINT": (PEOPLE_, "", FAMILIES), "DMART": (PEOPLE_, "", FAMILY), "WIPRO": (PEOPLE_, "", FAMILY),
+    "SOLARINDS": (PEOPLE_, "", FAMILY), "PIDILITIND": (PEOPLE_, "", FAMILY), "APOLLOHOSP": (PEOPLE_, "", FAMILY), "ZYDUSLIFE": (PEOPLE_, "", FAMILY),
+    "MEESHO": (PEOPLE_, "", FOUNDERS), "LODHA": (PEOPLE_, "", FAMILY), "LENSKART": (PEOPLE_, "", FOUNDERS), "CIPLA": (PEOPLE_, "", FAMILY),
+    "MANKIND": (PEOPLE_, "", FAMILY), "DIXON": (PEOPLE_, "", FAMILY), "MUTHOOTFIN": (PEOPLE_, "", FAMILY), "HEROMOTOCO": (PEOPLE_, "", FAMILY),
+    "PERSISTENT": (PEOPLE_, "", FAMILY), "LUPIN": (PEOPLE_, "", FAMILY), "GLENMARK": (PEOPLE_, "", FAMILY), "MOTILALOFS": (PEOPLE_, "", FOUNDERS),
+    "AUBANK": (PEOPLE_, "", FAMILY), "NAUKRI": (PEOPLE_, "", FOUNDERS), "PRESTIGE": (PEOPLE_, "", FAMILY), "KALYANKJIL": (PEOPLE_, "", FAMILY),
+    "ALKEM": (PEOPLE_, "", FAMILIES), "HAVELLS": ("QRG Investments and Holdings", "family", FAMILY), "LALPATHLAB": (PEOPLE_, "", FAMILY),
+    "NESTLEIND": ("Nestle S.A.", "parent", "Nestlé"), "PFIZER": ("Pfizer East India", "parent", "Pfizer Inc"), "GLAXO": ("unknown", "parent", "GSK"),
+    "LINDEINDIA": ("The BOC Group", "parent", "Linde plc"), "UNITDSPR": ("Diageo Relay", "parent", "Diageo"),
+    "GVT&D": ("Grid Equipments", "parent", "GE Vernova"), "BOSCHLTD": ("Robert Bosch Internationale Beteiligungen", "parent", "Robert Bosch GmbH"),
+    "BRITANNIA": ("Associated Biscuits International", "parent", "Associated Biscuits International"),
+    "FORTIS": ("Northern TK Venture", "owner", "IHH Healthcare"), "MPHASIS": ("BCP Topco IX", "fund", "Blackstone"),
+    "AMBUJACEM": ("Holderind Investments", "family", ""),
 }
 OLD = pd.DateOffset(months=15)          # a count older than this says nothing of today's owner
 
@@ -48,7 +64,8 @@ def read(path: Path, day: pd.Timestamp) -> dict[str, dict]:
 
 
 def _known(r: dict) -> dict:
-    seen, kind, name = KNOWN.get(r["ticker"], (None, "", ""))
-    if seen is None or (r["kind"] not in PEOPLE if seen == "" else r["name"] != seen):
+    seen, kind, name = KNOWN.get(r["ticker"], ("", "", ""))
+    filed = PEOPLE_ if r["kind"] in PEOPLE else r["name"] or r["kind"]
+    if seen != filed:
         return r
-    return r | {"kind": kind or r["kind"], "name": name}
+    return r | {"kind": kind or r["kind"], "name": name} | ({"part": r["all"]} if kind else {})        # a holder named here stands for all beside him
