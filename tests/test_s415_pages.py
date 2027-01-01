@@ -8,6 +8,7 @@ import pytest
 
 from src.newlook import pages
 from src.newlook.figures import screener
+from tests.test_s388_second_reader import cut, said
 
 T = pd.Timestamp
 
@@ -29,3 +30,22 @@ def test_the_highest_close_ever_bears_the_newest_day_though_the_long_file_ends_a
     have = NS(ranking=pd.DataFrame({"Symbol": ["NEW"], "ATH": [max(100.0, last)], "ATH Date": [None], "% ATH": [0.0], "CMP": [last], "ATH Source": [None]}))
     got = screener.highest({"total_market": have}, close, sh, days[-1])["NEW"]
     assert (got["ev"], got["evd"]) == (max(100.0, last), day)
+
+
+# ── Watchlist ─────────────────────────────────────────────────────────────────
+
+def test_a_list_still_in_the_tab_and_a_share_kept_on_its_own_page_are_one_list():
+    """Three shares typed, then "Add to watchlist" on a fourth one's page: only the fourth stood there, the three were gone."""
+    before = """const box=v=>({getItem:k=>v[k]===undefined?null:JSON.stringify(v[k]),setItem(){},removeItem(){}}),localStorage=box(kept_),sessionStorage=box(tab_),mine=new Set(),keyOf=c=>c;"""
+    piece = cut("watchlist", "const KEY='watch'", "const FRESH=") + "const out=[list.map(x=>x.c).sort().join(),kept,dirty,note!==''];"
+    row = lambda c, **k: {"c": c, "h": False, "d": "2027-01-01", **k}  # noqa: E731
+    typed, one = {"watch-draft": {"b": [row("ITC"), row("TCS"), row("INFY", o=1)]}}, {"watch": [row("CDSL")]}
+    got = said(piece, [{"kept_": one, "tab_": typed}, {"kept_": one, "tab_": {}}, {"kept_": {}, "tab_": typed}, {"kept_": {"watch": [row("ITC"), row("TCS")]}, "tab_": typed}], before)
+    assert got == [["CDSL,ITC,TCS", True, False, True], ["CDSL", True, False, False], ["ITC,TCS", False, True, True], ["ITC,TCS", True, False, False]]
+    assert "if(JOINED.length)keepAll();draft.set(null)" in script("watchlist")
+
+
+def test_the_spoken_line_counts_the_shares_after_they_are_added():
+    """"0 added" was read aloud while the page said "Three shares added." """
+    js = script("watchlist")
+    assert "()=>cap(plural(n,'share'))+' added')" in js and "n+' added'" not in js
