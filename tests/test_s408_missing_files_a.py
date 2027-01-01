@@ -373,12 +373,14 @@ def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log)
 
 # ── track_record*.json, membership_history.json: whose record it is ───────────
 
-def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", system="750"):
+def a_list(monkeypatch, months: dict, members: dict | None, as_of="2026-12-31", system="750", nse=True):
     from src.engine import systems as engine
     from src.engine import track_record
     from src.newlook.lib import systems
     monkeypatch.setattr(track_record, "load_ledger", lambda *a, **k: {"months": months})
     monkeypatch.setattr(engine, "membership_for", lambda s: members)
+    if nse:
+        monkeypatch.setattr(systems, "_without_nse", lambda: False)
     return systems.System(engine.SYSTEM_750 if system == "750" else engine.SYSTEM_1000, pd.DataFrame(), pd.DataFrame({"A": 1.0}, index=pd.bdate_range("2026-10-01", as_of)), None, None)
 
 
@@ -481,6 +483,25 @@ def test_portfolio_names_the_live_days_it_can_compare():
     assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
     fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
     assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
+
+
+def test_a_list_without_nses_closes_or_the_splits_beside_them_is_not_read(monkeypatch, tmp_path):
+    """Without them 25 of the trades of January to September were of other shares: Portfolio said "the 22 it has sold" (21) and "41 of the 76 helped" (37 of 75)."""
+    from src.loaders import nse_prices
+    monkeypatch.setattr(nse_prices, "DIR", tmp_path)
+    monkeypatch.setattr(nse_prices, "closes_path", lambda *a: tmp_path / "closes.parquet")
+    asked = lambda: a_list(monkeypatch, {"2026-10": {}}, {"baseline": {}}, nse=False).unread  # noqa: E731
+    table = pd.DataFrame({"symbol": ["AAA"]})
+    (tmp_path / "notes.json").write_text("{}")
+    table.to_parquet(tmp_path / "closes.parquet")
+    assert "splits" in asked()                                          # actions.parquet missing
+    table.to_parquet(tmp_path / "actions.parquet")
+    assert asked() is None
+    table[:0].to_parquet(tmp_path / "actions.parquet")
+    assert "splits" in asked()                                          # empty
+    table.to_parquet(tmp_path / "actions.parquet")
+    monkeypatch.setattr(nse_prices, "closes_path", lambda *a: None)
+    assert "closes" in asked()
 
 
 # ── nse_indices_history.parquet, nse_indices_recent.csv: the closes of the indices ───────────────

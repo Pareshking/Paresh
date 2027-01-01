@@ -32,6 +32,18 @@ def _has_rows(path: str | Path) -> bool:
         return False
 
 
+def _without_nse() -> bool:
+    """Is one of the three files missing, or without a row, that the record's prices are made of (src/loaders/nse_prices.py, `load`)?"""
+    from pyarrow import parquet
+
+    from src.loaders import nse_prices
+    try:
+        closes, actions = nse_prices.closes_path(), nse_prices.DIR / "actions.parquet"
+        return closes is None or not (nse_prices.DIR / "notes.json").stat().st_size or min(parquet.read_metadata(f).num_rows for f in (closes, actions)) == 0
+    except (OSError, ValueError):
+        return True
+
+
 @dataclass
 class System:
     """One list's inputs, as app.py hands them to a page, and what the site's own functions make of them."""
@@ -62,7 +74,8 @@ class System:
         """The file without which this list's shares and its record are not known, None when all are here. The site's own functions go on without it: with no
         record of the finished months they begin a new one a month ago, with no lists of members they buy from today's companies, with no list of
         holidays they still hold last month's shares on the last day of a month. Those are the figures of another list, so a page asks here first and
-        says that the list could not be read. With no industries of the shares that left the index they stop."""
+        says that the list could not be read. With no industries of the shares that left the index they stop; without NSE's own closes they work the
+        months before the live ones out on other prices, and other shares are bought in them."""
         from src.core.config import TV_CLASSIFICATION_FILE
         from src.engine.systems import inception, ledger_path, membership_for
         from src.loaders import app_pack, nse_calendar
@@ -72,6 +85,8 @@ class System:
             lack = ledger_path(self.system).name
         for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
             lack = lack or (None if here else path.name)
+        if not lack and _without_nse():
+            lack = "NSE's closes, or the splits and dividends beside them, for its worked-out months"
         if lack:
             logger.warning("New look: the shares and the record of the %s list are not told: %s not here.", self.system, lack)
         return lack
