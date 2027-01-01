@@ -256,8 +256,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     was = profits.year_before(end)
     grew = _a_year_before(q, was, main)
     told = main & set(q.loc[q["quarter_end"] == end, "symbol"])      # whose own filings are counted line by line: said until it is all of them
-    n = result_parts.known(told, end)
-    filed = {"filed": [n, len(told)]} if n < len(told) else {}
+    n, of_all = result_parts.known(told, end)
+    filed = {"filed": [n, of_all]} if n < of_all else {}
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}

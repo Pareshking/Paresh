@@ -156,4 +156,5 @@ def test_the_pages_say_how_many_filings_are_counted_until_it_is_all_of_them(tmp_
     assert stock_words.line_by_line(told, False) == " Line by line from its own filings: 1 of its 2 quarters since January 2025; in the others one-offs and companies held in part stand in its other income."
     assert stock_words.line_by_line(told[:2], False) == "" == stock_words.line_by_line(told, True) and ": none of its 1 quarter" in stock_words.line_by_line(told[2:], False)
     (tmp_path / "p.csv").write_text("symbol,quarter_end\nAAA,2026-09-30\nLIFE,2026-09-30\nBBB,2026-06-30\n")
-    assert rp.known({"AAA", "LIFE", "BBB"}, END, tmp_path / "p.csv") == 2 and rp.known({"AAA"}, END, tmp_path / "none.csv") == 0
+    assert rp.known({"AAA", "LIFE", "BBB", "MCX"}, END, tmp_path / "p.csv") == (2, 3)          # MCX files with BSE alone
+    assert rp.known({"AAA"}, END, tmp_path / "none.csv") == (0, 1)

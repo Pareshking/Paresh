@@ -170,3 +170,15 @@ def test_the_night_adds_what_came_and_no_answer_changes_nothing(monkeypatch):
     new = c.lately(held, 1, ask=lambda: [_filed("TCS", "30-Oct-2026 19:00:12")], get=get)
     assert new["symbol"].tolist() == ["AAA", "TCS"] and new.loc[1, "once"] == -8 and new.loc[0, "filed"] == "2026-10-30 19:00"
     assert c.lately(held, 1, ask=lambda: [_filed("TCS", "30-Oct-2026 19:00:12")], get=lambda todo, to: None) is None
+
+
+def test_a_page_of_the_list_without_a_total_does_not_end_it(monkeypatch):
+    """1 January 2027: the second page said 0 in all; the list of 31,832 filings ended at 10,000."""
+    from scripts import collect_result_files as files
+    from scripts import collect_results_calendar as cal
+    pages = iter([{"data": [1] * 2, "totalCount": 5}, {"data": [2] * 2, "totalCount": 0}, {"data": [3], "totalCount": 5}])
+    monkeypatch.setattr(files, "SIZE", 2)
+    monkeypatch.setattr(files.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cal, "_get_json", lambda *a: next(pages))
+    monkeypatch.setattr(cal, "_url", lambda s, p: p)
+    assert files.listing(None) == [1, 1, 2, 2, 3]

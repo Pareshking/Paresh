@@ -111,9 +111,11 @@ def read(path: Path = FILE) -> pd.DataFrame | None:
     return pd.read_csv(path, parse_dates=["quarter_end"]).dropna(subset=["sales", "net", "pbt"]) if path.exists() else None
 
 
-def known(symbols, end: pd.Timestamp, path: Path = FILE) -> int:
-    """Of how many of these companies the filing of the quarter has been read, one without these lines (an insurer's) too."""
+def known(symbols, end: pd.Timestamp, path: Path = FILE) -> tuple[int, int]:
+    """(Of how many of these companies the filing of the quarter has been read, one without these lines, an insurer's, too; how many of them file with
+    NSE at all). The rest do so with BSE alone (Abbott India, MCX, Timex: NSE only permits their trading) or, as property trusts, on another form."""
     if not path.exists():
-        return 0
+        return 0, len(set(symbols))
     f = pd.read_csv(path, usecols=["symbol", "quarter_end"], parse_dates=["quarter_end"])
-    return len(set(symbols) & set(f.loc[f["quarter_end"] == end, "symbol"]))
+    of = set(symbols) & set(f["symbol"])
+    return len(of & set(f.loc[f["quarter_end"] == end, "symbol"])), len(of)

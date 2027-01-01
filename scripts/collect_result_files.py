@@ -78,12 +78,12 @@ def lines(xml: bytes) -> list[tuple[str, str, str, str, str]]:
 def listing(s, pages: int | None = None) -> list[dict]:
     """The exchange's list of filings, the newest first; `pages`: only so many of SIZE rows (one holds the last quarter and more)."""
     from scripts.collect_results_calendar import _get_json, _url
-    out, page = [], 1
+    out, page, total = [], 1, 0
     while True:
         got = _get_json(s, _url(s, PATH), {"index": "equities", "period_ended": "all", "type": KIND, "page": page, "size": SIZE})
-        out += got["data"]
-        print(f"list, page {page}: {len(out):,} of {got['totalCount']:,}", flush=True)
-        if len(got["data"]) < SIZE or len(out) >= got["totalCount"] or page == pages:
+        out, total = out + got["data"], max(total, got["totalCount"])      # a later page can come with a nought for the total
+        print(f"list, page {page}: {len(out):,} of {total:,}", flush=True)
+        if len(got["data"]) < SIZE or len(out) >= total or page == pages:
             return out
         page += 1
         time.sleep(3)
