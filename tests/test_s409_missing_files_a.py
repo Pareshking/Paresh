@@ -1,4 +1,4 @@
-"""S408: Dashboard, Actions, Screener, the stock page, Portfolio and Watchlist with a file that is missing, a week old or without a row. A page may say
+"""S409: Dashboard, Actions, Screener, the stock page, Portfolio and Watchlist with a file that is missing, a week old or without a row. A page may say
 less, never something wrong, and it never stops. Made-up shares and days; what stood on the real pages is named beside each."""
 from __future__ import annotations
 
