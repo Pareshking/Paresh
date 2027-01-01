@@ -176,7 +176,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53; no company page is asked for (S359, read on 1 January). Then a date for S394. Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
 | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
 | 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
-| 11 Jan 09:40 | S330: built 1 Jan (`claude/b-750-notices`); merge before 28 Jan with the user's yes (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
+| 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
 | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
 | 25 Jan 09:20 | A26: "Volume spike" after the monthly re-read (audit) | `trig_01FMtB6LY8t2Bef7a28vUeAW` |
