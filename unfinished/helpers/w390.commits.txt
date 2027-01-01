@@ -1,3 +1,4 @@
+7047a512 S390: what the locked shares of 31 December did on 1 January
 47205a0b S390: the to-do list stays with the session that keeps it
 873df97e S390: what "20 + 2" would do to the live record, counted; nothing live changed
 e1b9b575 S368: the highs' file may be missing before its first run; the last close is taken, not filled
@@ -5,4 +6,3 @@ b082f164 S368: closes that stop before the count are no split; the Data page tru
 55c82419 S368: one all-time high and one day of it on every page, old and new
 a09bdaf6 Join account A's final version of 1 January
 bed20c66 S368: the highs join the list where every page takes it, not in the ranking engine (part)
-f41d4439 S368: the new test runs on a documents-only change too
