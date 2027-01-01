@@ -60,3 +60,14 @@ def test_trades_at_a_limit_are_counted_when_every_day_of_them_is_here(tmp_path, 
     made = lambda a: limit_trades.count(y, trades, DAYS[0], a, px)  # noqa: E731
     assert made(limits(tmp_path, EACH, calendar=None))["trades"] == 3
     assert made(limits(tmp_path, [e for e in EACH if e[0] > "2026-11-10"], calendar=None)) is None and len(log) == 1
+
+
+# ── holidays.csv ──────────────────────────────────────────────────────────────
+
+def test_the_calendar_stands_without_the_list_of_holidays(tmp_path, monkeypatch, log):
+    """holidays.csv missing stopped Dashboard, Actions and every page that shows when the next check is."""
+    whole = dashboard.calendar(DAY)
+    monkeypatch.setattr(dashboard, "ROOT", tmp_path)
+    got = dashboard.calendar(DAY)
+    assert got["dates"] == whole["dates"] and [d for d, _ in got["shut"]] == [d for d, _ in whole["shut"]] and all(name for _, name in got["shut"])
+    assert len(log) == 1 and "holidays.csv" in log[0]

@@ -61,8 +61,9 @@ def calendar(day: pd.Timestamp) -> dict:
         dates.append([bf.iso(check), bf.iso(fill)])
         d = pd.Timestamp(fill) + pd.Timedelta(days=1)
     shut = [d for d in pd.date_range(day, day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
-    held = pd.read_csv(ROOT / "data" / "reference" / "nse" / "holidays.csv", parse_dates=["date"]).set_index("date")["description"]
-    return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d, "Market closed"))] for d in shut],
+    held = price_to_profit._held(lambda: pd.read_csv(ROOT / "data" / "reference" / "nse" / "holidays.csv", parse_dates=["date"]).set_index("date")["description"],
+                                 "holidays.csv", "only the holidays of a fixed date are known", {})
+    return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d) or not_a_session(d.date()) or "Market closed")] for d in shut],
             "new_rules": [bf.iso(NEW_RULES), bf.iso(next_rebalance(NEW_RULES)[1])]}
 
 
