@@ -129,8 +129,8 @@ def read(text: str, title: str = "") -> dict:
     if listed:
         placeholders = sorted(set(re.findall(r"\bDUMMY[A-Z0-9]+", text)))
         box, codes, why = companies(text)
-        if not box and placeholders:
-            out["placeholders"] = placeholders      # "shall be included at zero price": a demerger, no stock yet
+        if not box and placeholders and re.search(r"shall be included[^.]{0,40}at zero price", " ".join(text.split()), re.I):
+            out["placeholders"] = placeholders      # a demerger's announcement: no stock yet
             return out
         codes = sorted(c for c in codes if is_tradeable_symbol(c))
         out["parts"] = {k: {b: codes if b == box else [] for b in BOXES} for k in PARTS if k in listed}
