@@ -66,6 +66,9 @@
 .ll button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;min-block-size:2.75rem;padding:0;text-align:inherit}
 .ll thead th{position:sticky;inset-block-start:0;background:var(--bg);z-index:2;color:var(--ink2);line-height:1.15;white-space:normal;vertical-align:bottom;border-block-end:1.5px solid var(--ink)}
 .ll thead i{font-style:normal;display:inline-block;inline-size:.9em;text-align:center}
+/* every heading ends over its figures, on one line with the others; the arrow of the sorting stands in the gap before it */
+.ll thead button{display:inline-flex;align-items:flex-end;padding-block-end:.35rem}.ll thead th:not(:first-child) i{order:-1;margin-inline-start:-.9em}
+@media (max-width:47.99em){.ll thead button{flex-direction:column;justify-content:flex-end}.ll thead th:first-child button{align-items:flex-start}.ll thead th i{order:-1;margin-inline-start:0!important}} /* no room beside the word: above it */
 .ll thead th[aria-sort$=scending]{color:var(--ink);font-weight:var(--w-strong)}
 .ll th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1}.ll thead th:first-child{z-index:3}
 .ll tbody th{font-weight:var(--w-name)}.ll tr.r{cursor:pointer}.ll tr.r:hover th{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
@@ -154,7 +157,7 @@
 /* a share on the list: a round dot; the bar is the whole list */
 .on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
 .ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
-.ivc{margin-block-start:var(--s3)}
+.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
 .sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
 .se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
 .ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
@@ -195,3 +198,6 @@
 /* a word that picks its sector in the picture above it */
 .wordpick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;position:relative}.wordpick::after{content:"";position:absolute;inset:-.7rem 0}/* 44 px for a finger, inside a sentence */
 #order{margin-block-start:var(--s4)}
+
+/* the dark part begins as far below its edge as on the other pages */
+#past{padding-block-start:calc(var(--s4) + var(--s7))}

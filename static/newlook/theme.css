@@ -488,7 +488,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .ages{inline-size:100%;border-collapse:collapse;font-size:var(--f-plain)}
 .ages th,.ages td{text-wrap:pretty;text-align:start;font-weight:var(--w-text);padding:.42rem 0 .3rem;border-block-end:1px solid var(--hair);vertical-align:top;line-height:1.3}
 .ages th{color:var(--ink2);padding-inline-end:1rem;inline-size:46%}
-.kinds{display:grid;gap:.5rem}.kinds li{display:flex;gap:.7rem;line-height:1.35;color:var(--ink2)}.kinds .ln{margin-block-start:.4rem}.kinds b{color:var(--ink)}
+.kinds{display:grid;gap:.5rem}.kinds li{display:flex;gap:.7rem;line-height:1.35;color:var(--ink2)}.kinds .ln{margin-block-start:.4rem}.kinds b{color:var(--ink)}.kinds li>span:first-child:has(>.key:first-child){padding-inline-start:1.55em;text-indent:-1.55em} /* the second line stands under the words, not under the mark */
 .kd{flex:none;inline-size:.85rem;block-size:.85rem;border-radius:50%;margin:.25rem .5rem 0;background:linear-gradient(90deg,var(--yours) 50%,var(--mkt) 50%)}
 .kd.ring{background:var(--yours);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .legal{margin-block-start:var(--s5);max-inline-size:60rem}

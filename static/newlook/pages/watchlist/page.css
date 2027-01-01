@@ -59,6 +59,7 @@
 .lines>.ixl{inset-inline-start:calc(var(--x)*1%);inline-size:5px;margin-inline-start:-2.5px;background:var(--mkt)}
 .axis{position:relative;block-size:3.6rem;margin-inline:var(--tl) var(--tr);font-size:var(--f-small);line-height:1.2;z-index:1}
 .axis>span{position:absolute;white-space:nowrap;translate:-50% 0;inset-block-end:.3rem;inset-inline-start:calc(var(--x)*1%)}
+/* a step beside the market's edge: next to the blue line, not on it */.axis>.by{translate:.4rem 0}.axis>.fore{translate:calc(-100% - .4rem) 0}
 .axis>.nx{inset-block:.1rem auto;background:var(--mkt);color:var(--bg);font-weight:var(--w-strong);border-radius:var(--r-small);padding:.22rem .5rem .06rem}
 .axis>.lo,.axis>.hi{inset-block:.3rem auto;font-weight:var(--w-name)}.axis>.lo{translate:calc(-100% - 6.4rem) 0}.axis>.hi{translate:6.4rem 0}
 .rw{display:grid;grid-template-columns:calc(var(--tl) - var(--in) - 1rem) minmax(0,1fr) calc(var(--tr) - 3.6rem) 1.6rem;column-gap:1rem;align-items:center;inline-size:100%;min-block-size:3.9rem;padding:.3rem 0 .15rem var(--in);border:0;border-block-start:1px solid var(--hair);background:none;color:var(--ink);text-align:start;cursor:pointer;position:relative;z-index:1}
@@ -131,6 +132,7 @@
 .rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
 @media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
 /* on the phone what stands beside a name goes under it at the same edge when the line is full */
+@media (min-width:48em){.rw .nm{padding-block:.2rem .3rem}}
 @media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}
 /* on the narrowest phones a long remark beside a name may break */
 @media (max-width:22.4em){.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}
