@@ -345,6 +345,11 @@ def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     return {"ntm": of(market), "n500": of(broad), "from": first, "to": last, "first": iso(market.index[0])}
 
 
+def in_both(tm: systems.System, other: systems.System | None) -> int | None:
+    """How many shares two portfolios have in common; None while the shares of one are not known: "no share in common" was said of a list whose record could not be read (S446)."""
+    return None if other is None or tm.unread or other.unread else len(set(tm.book["Symbol"]) & set(other.book["Symbol"]))
+
+
 def make(site: Any, first: bool = False) -> dict:
     """`first`: without the other lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
@@ -388,9 +393,9 @@ def make(site: Any, first: bool = False) -> dict:
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
-        "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
+        "two": in_both(tm, n1000), "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,
-        "of500": len(n500.ranking) if n500 is not None else None, "two500": len(set(tm.book["Symbol"]) & set(n500.book["Symbol"])) if n500 is not None else None,
+        "of500": len(n500.ranking) if n500 is not None else None, "two500": in_both(tm, n500),
         "three": {"ranked": len(set.union(*ranked.values())), "only": len(ranked["nifty_1000"] - ranked["total_market"] - ranked["smaller_companies"]),
                   "both": len(ranked["total_market"] & ranked["smaller_companies"])} if ranked.keys() >= set(everybody.OWN_SHARES) else None,
         "usual3": [middle(traded.get(k)) for k in everybody.LISTS],
