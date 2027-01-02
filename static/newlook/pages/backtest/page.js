@@ -190,6 +190,11 @@ const solid=(pts,s='')=>`<path class="blue" ${s} d="${pathOf(pts)}"/>`;
 let sid=0;const stripe=()=>{const id='st'+(++sid);return[`url(#${id})`,`<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="7" height="7" style="fill:color-mix(in srgb,var(--yours) 45%,var(--bg))"/><rect width="4.4" height="7" style="fill:var(--yours)"/></pattern></defs>`]};
 const R=(x,y,w,h,c,more='')=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" style="fill:${c}" ${more}/>`;
 const yearsAt=(X,y,step,from=2000)=>{let s='';for(let v=from;v<=LASTY;v+=step)s+=T(X(ms(v+'-01-01')),y,v,'','middle');return s};
+/* FIVE PICTURES FOR TWO USES (S434): the fall, the years, the months, the last twelve months and the lead are drawn here for the page and, with other lines and over other months, for a reader's own test in the sheet.
+   Each takes q, its lines, and o, what frame() needs beside the drawing. q.ink: the line is the reader's own, in ink; else the rule's, orange and striped */
+const mine=(pts,q)=>q.ink?`<path class="oink" d="${pathOf(pts)}"/>`:dashed(pts).replace('class="orange"','class="orange" style="stroke-width:2.25"');
+/* every so many years have their figure: as many as have room */
+const stepOf=(n,p)=>n>20?p?10:5:n>9?p?5:2:n>5&&p?2:1,yearsOf=(X,y,q,p)=>{const k=stepOf((q.t1-q.t0)/864e5/365.25,p),y0=Math.ceil((new Date(q.t0-864e5).getUTCFullYear()+1)/k)*k;return yearsAt(X,y,k,q.sheet&&X(ms(y0+'-01-01'))<20?y0+k:y0)};
 /* ---------- the held day ---------- */
 let HELD=null;const timed=[];
 /* the week that contains the day: the first week's end on it or after it */
@@ -274,22 +279,25 @@ function marks(id,rows,o){
 /* ============ the falls, with the cash under them on the same years ============ */
 const cash=D.lists.map(r=>[r[0],r[1]]),cashAt=(()=>{let m=0;return D.w.map(d=>{while(m+1<cash.length&&cash[m+1][0]<=d)m++;return m})})();
 /* the cash is known only for the rules from January 2027: under the other set its strip stays empty and says so */
+/* how far under the last high: q.a the line, q.b the index, % at q.t; q.notes(N,p): words beside a fall; q.foot: a strip under it on the same years */
+const fallPic=(o,q)=>({...o,draw(w,g){const p=w<NAR,lo=q.lo??-72,x0=g+(p?0:44),x1=w-g-(p?42:0),H1=q.foot?p?236:310:p?190:230,top=20,X=lin(q.t0,q.t1,x0,x1),Y=lin(0,lo,top,H1),ch=p?42:50,cb=q.foot?H1+ch+30:H1+4,xi=i=>X(q.t[i]),at=[];let s='';for(let v=0;v>lo+3;v-=lo<-45?20:10)at.push(v||0);
+    at.forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+(p?'':T(x0-8,Y(v)+5,v?neg(v,0):'high','','end')));
+    const d0=q.a.map((v,i)=>[xi(i),Y(v)]),d2=q.b.map((v,i)=>[xi(i),Y(v)]);
+    s+=`<path d="M${x0} ${Y(0)}L${pathOf(d0).slice(1)}L${x1} ${Y(0)}Z" style="fill:${q.ink?INK:OR};fill-opacity:${q.ink?.13:.26}"/>`+solid(d2,'style="stroke-width:1.5"')+mine(d0,q);
+    if(p)at.slice(1).forEach(v=>s+=T(w-g,Y(v)+5,neg(v,0),'','end'));
+    const N=(d,v,t,u,an='start',dx=8)=>T(X(ms(d))+dx,Y(v),t,'st',an,hal())+(u?T(X(ms(d))+dx,Y(v)+17,u,'',an,hal()):'');
+    s+='<g class="note">'+(q.notes?.(N,p)||'')+'</g>'+(q.foot?.(X,w,p,x0,x1,cb,ch)||'');
+    return{h:cb+24,svg:s+yearsOf(X,cb+19,q,p)+'<g class="cur"></g>',x:xi,top,bot:cb,cur:i=>VL(xi(i),top,cb)+tip(xi(i),Y(q.b[i]),BL)+tip(xi(i),Y(q.a[i]),q.ink?INK:OR)}}});
 function theFall(){const a=D.depth[me()],n5=D.depth[2],dp=G.deep,lf=G.lastfall,peaks=[];cash.forEach(([d,v],i)=>{if(v>=20)(i&&cash[i-1][1]>=20?peaks.at(-1):(peaks.push([]),peaks.at(-1))).push([d,v])});const tops=peaks.map(q=>q.reduce((a,b)=>b[1]>a[1]?b:a)).sort((a,b)=>b[1]-a[1]).slice(0,2);
-tf('#c-fall',{n:W,day:i=>D.w[i],at:weekAt,read:'Read the depth week by week',label:'How far below the last high, each week since July 1999: the rule and the Nifty 500'+(OLD?'':'; under it the money in cash at each month end'),
+tf('#c-fall',fallPic({n:W,day:i=>D.w[i],at:weekAt,read:'Read the depth week by week',label:'How far below the last high, each week since July 1999: the rule and the Nifty 500'+(OLD?'':'; under it the money in cash at each month end'),
   tip:i=>({h:'The week to '+day(D.w[i],{y:1})+', its lowest close',r:[[OR,neg(a[i]),P()?'the rule':who(me()),'dash'],[BL,neg(n5[i]),'Nifty 500','thin'],[INK,OLD?NA:cash[cashAt[i]][1].toFixed(0)+'%','in cash'+(P()?'':' at the last month end')]]}),
   how:`0% is a new high; the deeper, the more was lost since. The lowest close of each week.${OLD?'':' Under it: money in cash.'}`,
   table:{head:['Fall','The rule','Nifty 500'],rows:[[`Deepest, ${dp.from.slice(0,4)} to ${dp.low.slice(0,4)}`,f1(dp.pct)+'%',f1(F.ixfall.pct)+'%'],['Falls of 20% or more',String(G.own.length),String(F.ixfall.own.length)],['Weeks of 100 at 20% or more below the high',String(G.meas[6][0]),String(G.meas[6][1])]]},
-  draw(w,g){const p=w<NAR,x0=g+(p?0:44),x1=w-g-(p?42:0),H1=p?236:310,top=20,X=lin(T0,T1,x0,x1),Y=lin(0,-72,top,H1),ch=p?42:50,cb=H1+ch+30,xi=i=>X(WD0[i]);let s='';
-    [0,-20,-40,-60].forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+(p?'':T(x0-8,Y(v)+5,v?neg(v,0):'high','','end')));
-    const d0=a.map((v,i)=>[xi(i),Y(v)]),d2=n5.map((v,i)=>[xi(i),Y(v)]);
-    s+=`<path d="M${x0} ${Y(0)}L${pathOf(d0).slice(1)}L${x1} ${Y(0)}Z" style="fill:var(--yours);fill-opacity:.26"/>`+solid(d2,'style="stroke-width:1.5"')+dashed(d0).replace('class="orange"','class="orange" style="stroke-width:2.25"');
-    if(p)[-20,-40,-60].forEach(v=>s+=T(w-g,Y(v)+5,neg(v,0),'','end'));
-    const N=(d,v,t,u,an='start',dx=8)=>T(X(ms(d))+dx,Y(v),t,'st',an,hal())+(u?T(X(ms(d))+dx,Y(v)+17,u,'',an,hal()):'');
-    s+='<g class="note">'+N(dp.low,-66,p0(dp.pct)+' lost',dp.whole?'whole in '+monL(dp.whole):'not whole yet')+(p?'':N(G.deep10[1],-Math.max(G.deep10[0],F.ix10[0])-3.7,p0(G.deep10[0])+' in '+G.deep10[1].slice(0,4),'the index '+p0(F.ix10[0]))+N(lf.low,-lf.pct-6,p0(lf.pct)+' to '+monL(lf.low),'','end',4))+'</g>';
-    s+=T(x0,cb-ch-5,OLD?'In cash: not counted yet for these rules':'In cash at each month’s end','st')+H(x0,x1,cb,'base');
+},{a,b:n5,t:WD0,t0:T0,t1:T1,
+  notes:(N,p)=>N(dp.low,-66,p0(dp.pct)+' lost',dp.whole?'whole in '+monL(dp.whole):'not whole yet')+(p?'':N(G.deep10[1],-Math.max(G.deep10[0],F.ix10[0])-3.7,p0(G.deep10[0])+' in '+G.deep10[1].slice(0,4),'the index '+p0(F.ix10[0]))+N(lf.low,-lf.pct-6,p0(lf.pct)+' to '+monL(lf.low),'','end',4)),
+  foot(X,w,p,x0,x1,cb,ch){let s=T(x0,cb-ch-5,OLD?'In cash: not counted yet for these rules':'In cash at each month’s end','st')+H(x0,x1,cb,'base');
     if(!OLD)cash.forEach(([d,v])=>{if(v>.5)s+=R(X(ms(d))-1.2,cb-v/100*ch,p?2:3,v/100*ch,INK)});
-    if(!OLD)tops.forEach(([d,v],i)=>{const m=p?MON[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4):monL(d);s+=i?(p?'':T(X(ms(d))+8,cb-19,p0(v)+' in '+m)):T(X(ms(d))+9,cb-ch+12,p0(v)+(p?w<370?'':', '+m:' in '+m))});
-    return{h:cb+24,svg:s+yearsAt(X,cb+19,p?10:5)+'<g class="cur"></g>',x:xi,top,bot:cb,cur:i=>VL(xi(i),top,cb)+tip(xi(i),Y(n5[i]),BL)+tip(xi(i),Y(a[i]),OR)}}})}
+    if(!OLD)tops.forEach(([d,v],i)=>{const m=p?MON[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4):monL(d);s+=i?(p?'':T(X(ms(d))+8,cb-19,p0(v)+' in '+m)):T(X(ms(d))+9,cb-ch+12,p0(v)+(p?w<370?'':', '+m:' in '+m))});return s}}))}
 $('#sum').addEventListener('input',e=>{const v=+e.target.value.split('.')[0].replace(/\D/g,'').slice(0,12);if(v)e.target.value=v.toLocaleString('en-IN');sum()});
 function sum(){const v=+$('#sum').value.replace(/\D/g,''),r=v*(1-G.deep.pct/100),q=Math.max(1,10**(Math.floor(Math.log10(r||1))-1)/2);put('sum',`at the high of ${monL(G.deep.from)} would have been about <b>${v?inr(Math.round(r/q)*q):NA}</b> at the low.`)}
 const span3=(a,b)=>day(a,{y:a.slice(0,4)!==b.slice(0,4)})+' to '+day(b,{y:1});
@@ -313,38 +321,44 @@ const WIDE=matchMedia('(min-width:64em)');
 function openYears(){const h=$('#c-years'),b=$('.figs',h),t=$('.scroll',h);h.classList.toggle('opentab',WIDE.matches);if(!WIDE.matches)return;
   b.hidden=true;t.hidden=false;t.tabIndex=-1;t.fill();const A=$('table',t),B=A.cloneNode(true),n=Math.ceil(A.tBodies[0].rows.length/2),keep=(T,a,z)=>T.tBodies[0].replaceChildren(...[...T.tBodies[0].rows].slice(a,z));keep(A,0,n);keep(B,n);t.append(B)}
 WIDE.addEventListener('change',()=>{theYears();if(HELD)hold(HELD)});
-function theYears(){const k=me()+2,Yr=D.years,beh=y=>y[k]<y[4]-.05&&part(y[0])===''; // a part year is not counted
-tf('#c-years',{n:Yr.length,day:i=>Yr[i][0]===LASTY?F.last:Yr[i][0]+'-12-31',at:d=>+d.slice(0,4)-Yr[0][0],read:'Read the years one by one',label:'Each calendar year from 1999 to '+LASTY+': the rule and the Nifty 500; the years in which the index did better stand on a tinted ground',
+/* the years as pairs of bars: q.Y [year, the line %, the index %, whether it has twelve months]; a part year is not counted as behind */
+const yearsPic=(o,q)=>({...o,draw(w,g){const Yr=q.Y,all=Yr.length<=12,beh=y=>!!y&&y[1]<y[2]-.05&&y[3],p=w<NAR,x0=g+(p?0:44),x1=w-g-(p?42:0),h=p?270:320,mx=Math.max(10,...Yr.map(y=>Math.max(y[1],y[2])))*1.04,lo=q.lo??-66,Y=lin(mx,lo,12,h),cw=(x1-x0)/Yr.length,sh=p||cw<34,xc=i=>x0+cw*(i+.5),bw=Math.min(17,Math.max(3,cw*.36)),[st,df]=stripe();let s=df;
+    Yr.forEach((y,i)=>{if(beh(y))s+=R(x0+cw*i,6,cw,h-4,BL,'fill-opacity=".17"')});
+    (mx>80||lo<-60?[100,50,0,-50]:[60,40,20,0,-20,-40]).filter(v=>v<=mx&&v>=lo).forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+T(p?w-g:x0-8,Y(v)+5,v?neg(v,0):'0','','end'));
+    Yr.forEach((y,i)=>{const b=(v,x,c)=>R(x,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))),c);s+=b(y[1],xc(i)-bw-.6,q.ink?INK:st)+b(y[2],xc(i)+.6,BL);
+      const n=beh(y);if(all||(sh?n&&!(beh(Yr[i-1])&&i):n||(y[0]%5===0&&!beh(Yr[i+1])&&!beh(Yr[i-1]))))s+=T(xc(i),h+20,sh?'’'+String(y[0]).slice(2)+(!all&&beh(Yr[i+1])?', ’'+String(y[0]+1).slice(2):''):y[0],n?'st':'','middle')});
+    return{h:h+28,svg:s+'<g class="cur"></g>',x:xc,top:6,bot:h+4,cur:i=>`<rect x="${(x0+cw*i).toFixed(1)}" y="6" width="${cw.toFixed(1)}" height="${h-4}" style="fill:none;stroke:var(--ink);stroke-width:1.75"/>`}}});
+function theYears(){const k=me()+2,Yr=D.years;
+tf('#c-years',yearsPic({n:Yr.length,day:i=>Yr[i][0]===LASTY?F.last:Yr[i][0]+'-12-31',at:d=>+d.slice(0,4)-Yr[0][0],read:'Read the years one by one',label:'Each calendar year from 1999 to '+LASTY+': the rule and the Nifty 500; the years in which the index did better stand on a tinted ground',
   tip:i=>{const y=Yr[i];return{h:y[0]+part(y[0]),r:[[OR,pc(y[k]),P()?'the rule':who(me()),'str'],[BL,pc(y[4]),'Nifty 500','bx'],[OR,pc(y[5-k]),who(1-me()),'dash thin']]}},
   how:`on a tinted ground the Nifty 500 did better.${partYears.length?` ${and(partYears)} ${partYears.length===1?'is a part year':'are part years'}, not counted.`:''}`,
   table:{head:['Year','The rule','Nifty 500','Gap, points',OTHERS(),'Nifty Total Market'],rows:Yr.map(y=>[y[0]+part(y[0]),pc(y[k]),pc(y[4]),pm(y[OLD?8:6]),pc(y[5-k]),y[7]==null?NA:pc(y[7])])},
-  draw(w,g){const p=w<NAR,x0=g+(p?0:44),x1=w-g-(p?42:0),h=p?270:320,mx=Math.max(...Yr.map(y=>Math.max(y[k],y[4])))*1.04,Y=lin(mx,-66,12,h),cw=(x1-x0)/Yr.length,sh=p||cw<34,xc=i=>x0+cw*(i+.5),bw=Math.min(17,Math.max(3,cw*.36)),[st,df]=stripe();let s=df;
-    Yr.forEach((y,i)=>{if(beh(y))s+=R(x0+cw*i,6,cw,h-4,BL,'fill-opacity=".17"')});
-    [100,50,0,-50].forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+T(p?w-g:x0-8,Y(v)+5,v?neg(v,0):'0','','end'));
-    Yr.forEach((y,i)=>{const b=(v,x,c)=>R(x,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))),c);s+=b(y[k],xc(i)-bw-.6,st)+b(y[4],xc(i)+.6,BL);
-      const n=beh(y);if(sh?n&&!(beh(Yr[i-1]||[0,0,9,9,0])&&i):n||(y[0]%5===0&&!beh(Yr[i+1])&&!beh(Yr[i-1])))s+=T(xc(i),h+20,sh?'’'+String(y[0]).slice(2)+(beh(Yr[i+1]||[0,0,9,9,0])?', ’'+String(y[0]+1).slice(2):''):y[0],n?'st':'','middle')});
-    return{h:h+28,svg:s+'<g class="cur"></g>',x:xc,top:6,bot:h+4,cur:i=>`<rect x="${(x0+cw*i).toFixed(1)}" y="6" width="${cw.toFixed(1)}" height="${h-4}" style="fill:none;stroke:var(--ink);stroke-width:1.75"/>`}}});openYears()}
+},{Y:Yr.map(y=>[y[0],y[k],y[4],part(y[0])===''])}));openYears()}
 const pm=v=>(Math.abs(v)<.05?'':v<0?'−':'+')+f1(Math.abs(v)),mEnd=m=>{const q=D.lists.find(r=>r[0].startsWith(m));return q?q[0]:m+'-28'};
 const ORD=Object.fromEntries(D.ord.map(r=>[r[0],r]));
+/* the months as squares: q.M [month, the line %, the index %]; the larger, the wider the gap */
+const monthsPic=(o,q)=>({...o,draw(w,g){const M=q.M,y0=+M[0][0].slice(0,4),y1=+M.at(-1)[0].slice(0,4),p=w<NAR,x0=g+44,cw=Math.min(50,(w-g-x0)/12),rh=p?19:20,pts=[];let s='';MON.forEach((m,i)=>s+=T(x0+cw*(i+.5),12,cw<34?m[0]:m.slice(0,3),'','middle'));
+    for(let y=y0;y<=y1;y++)s+=T(g,22+(y-y0)*rh+15,y,'');const NY=y1-y0+1;
+    M.forEach(([d,a,b])=>{const x=x0+cw*(+d.slice(5)-.5),y=22+(+d.slice(0,4)-y0)*rh+rh/2,r=clampf(1.6,Math.sqrt(Math.abs(a-b))*2.2,rh/2-.5);pts.push([x,y]);s+=R(x-r,y-r,2*r,2*r,a>=b?q.ink?INK:OR:BL)});
+    return{h:22+NY*rh+4,svg:s+'<g class="cur"></g>',pts,top:18,bot:22+NY*rh,x:i=>pts[i][0],cur:i=>`<rect x="${pts[i][0]-rh/2-1}" y="${pts[i][1]-rh/2-1}" width="${rh+2}" height="${rh+2}" style="fill:none;stroke:var(--ink);stroke-width:2.25"/>`}}});
 function theMonths(){const M=D.months,c1=OLD?2:1,at=d=>{const m=d.slice(0,7),i=M.findIndex(r=>r[0]===m);return i<0?0:i};
-tf('#c-mgrid',{n:M.length,near:true,day:i=>mEnd(M[i][0]),at,rest:{h:M.length+' months',r:[[OR,String(G.ahead[0]),'the rule did better','bx'],[BL,String(G.ahead[1]-G.ahead[0]),'the Nifty 500','bx'],['','','']]},read:'Read the months one by one',label:'Each month since July 1999: orange where the rule did better, blue where the Nifty 500 did',how:'the larger the square, the wider the gap between the two.',
+tf('#c-mgrid',monthsPic({n:M.length,near:true,day:i=>mEnd(M[i][0]),at,rest:{h:M.length+' months',r:[[OR,String(G.ahead[0]),'the rule did better','bx'],[BL,String(G.ahead[1]-G.ahead[0]),'the Nifty 500','bx'],['','','']]},read:'Read the months one by one',label:'Each month since July 1999: orange where the rule did better, blue where the Nifty 500 did',how:'the larger the square, the wider the gap between the two.',
   tip:i=>({h:monL(M[i][0]),r:[[OR,pc(M[i][c1]),'the rule','bx'],[BL,pc(M[i][3]),'Nifty 500','bx'],OLD?['','','']:['',i===M.length-1?NA:(ORD[M[i][0]]?.[2]??NA)+' and '+(ORD[M[i][0]]?.[3]??NA),'bought and sold at its end']]}),
-  draw(w,g){const p=w<NAR,x0=g+44,cw=Math.min(50,(w-g-x0)/12),rh=p?19:20,pts=[];let s='';MON.forEach((m,i)=>s+=T(x0+cw*(i+.5),12,cw<34?m[0]:m.slice(0,3),'','middle'));
-    for(let y=1999;y<=LASTY;y++)s+=T(g,22+(y-1999)*rh+15,y,'');const NY=LASTY-1998;
-    M.forEach(q=>{const d=q[0],a=q[c1],b=q[3],x=x0+cw*(+d.slice(5)-.5),y=22+(+d.slice(0,4)-1999)*rh+rh/2,r=clampf(1.6,Math.sqrt(Math.abs(a-b))*2.2,rh/2-.5);pts.push([x,y]);s+=R(x-r,y-r,2*r,2*r,a>=b?OR:BL)});
-    return{h:22+NY*rh+4,svg:s+'<g class="cur"></g>',pts,top:18,bot:22+NY*rh,x:i=>pts[i][0],cur:i=>`<rect x="${pts[i][0]-rh/2-1}" y="${pts[i][1]-rh/2-1}" width="${rh+2}" height="${rh+2}" style="fill:none;stroke:var(--ink);stroke-width:2.25"/>`}}})}
+},{M:M.map(r=>[r[0],r[c1],r[3]])}))}
 
 /* ============ the lead ============ */
-function theLead(){const A=D.lead[+OLD],B=D.leadb[+OLD],Q=G.waits,lo=Math.log10(Math.min(...A)*.92),hi=Math.log10(Math.max(...A)*1.2);
-tf('#c-lead',{n:W,day:i=>D.w[i],at:weekAt,read:'Read the lead week by week',label:'The rule divided by the Nifty 500 since July 1999; waits of more than a year without a new best lead are shaded',
+/* one line divided by another: q.A, 100 at the start; q.at the heights that are named; q.waits the shaded spells */
+const leadPic=(o,q)=>({...o,draw(w,g){const A=q.A,Q=q.waits||[],lo=Math.log10(Math.min(...A)*.92),hi=Math.log10(Math.max(...A)*(q.ink?1.08:1.2)),p=w<NAR,x0=g+(p?q.ink?56:40:62),x1=w-g-(p?4:8),h=q.ink?p?190:230:p?270:360,top=q.ink?10:28,X=lin(q.t0,q.t1,x0,x1),Y=v=>h-(Math.log10(v)-lo)/(hi-lo)*(h-top-6),xi=i=>X(q.t[i]),said=[];let s='',z='';
+    q.at.filter(r=>q.ink?Y(r[0])>top&&Y(r[0])<h-2&&said.every(y=>Math.abs(y-Y(r[0]))>22)&&said.push(Y(r[0])):Y(r[0])>38).forEach(([v,t])=>{s+=H(x0,x1,Y(v),v===100?'base':'grid');z+=p?T(g,Y(v)+5,t.replace(' times','×')):T(x0-10,Y(v)+5,t,'','end')});
+    Q.forEach((q,k)=>{const a=X(ms(q[0])),b=X(ms(q[1])),z=k===Q.length-1;s+=R(a,top-6,b-a,h-top+6,OR,`fill-opacity="${z?.3:.14}"`)+T((a+b)/2,top-12,q[2]+(p||b-a<62?'':' months'),z?'st':'','middle')});
+    const pts=A.map((v,i)=>[xi(i),Y(v)]);s+=(q.ink?mine(pts,q):dashed(pts))+yearsOf(X,h+19,q,p)+z;
+    return{h:h+26,svg:s+'<g class="cur"></g>',x:xi,top:top-6,bot:h,cur:i=>VL(xi(i),top-6,h)+tip(xi(i),Y(A[i]),q.ink?INK:OR)}}});
+function theLead(){const A=D.lead[+OLD],B=D.leadb[+OLD],Q=G.waits;
+tf('#c-lead',leadPic({n:W,day:i=>D.w[i],at:weekAt,read:'Read the lead week by week',label:'The rule divided by the Nifty 500 since July 1999; waits of more than a year without a new best lead are shaded',
   tip:i=>({h:day(D.w[i],{y:1}),r:[[OR,(A[i]/100<10?f1(A[i]/100):String(Math.round(A[i]/100)))+' times','the index','dash'],['',B[i]>-.05?'at its best':neg(B[i]),B[i]>-.05?'':'from the best lead']]}),
   how:'the line rises while the rule does better than the Nifty 500. Equal steps upwards are equal multiples. Shaded, with its months: more than a year without a new best lead.'+(Q.at(-1)?.[5]?' The last one has not ended.':''),
   table:{head:['Wait','Months','At the worst'],rows:Q.map(q=>[mon(q[0])+' to '+mon(q[1]),String(q[2]),neg(q[3])])},
-  draw(w,g){const p=w<NAR,x0=g+(p?40:62),x1=w-g-(p?4:8),h=p?270:360,top=28,X=lin(T0,T1,x0,x1),Y=v=>h-(Math.log10(v)-lo)/(hi-lo)*(h-top-6),xi=i=>X(WD0[i]);let s='',z='';
-    [[100,'level'],[200,'2 times'],[500,'5 times'],[1000,'10 times'],[2000,'20 times']].filter(q=>Y(q[0])>38).forEach(([v,t])=>{s+=H(x0,x1,Y(v),v===100?'base':'grid');z+=p?T(g,Y(v)+5,t.replace(' times','×')):T(x0-10,Y(v)+5,t,'','end')});
-    Q.forEach((q,k)=>{const a=X(ms(q[0])),b=X(ms(q[1])),z=k===Q.length-1;s+=R(a,top-6,b-a,h-top+6,OR,`fill-opacity="${z?.3:.14}"`)+T((a+b)/2,top-12,q[2]+(p||b-a<62?'':' months'),z?'st':'','middle')});
-    s+=dashed(A.map((v,i)=>[xi(i),Y(v)]))+yearsAt(X,h+19,p?10:5)+z;
-    return{h:h+26,svg:s+'<g class="cur"></g>',x:xi,top:top-6,bot:h,cur:i=>VL(xi(i),top-6,h)+tip(xi(i),Y(A[i]),OR)}}})}
+},{A,t:WD0,t0:T0,t1:T1,waits:Q,at:[[100,'level'],[200,'2 times'],[500,'5 times'],[1000,'10 times'],[2000,'20 times']]}))}
 function theNear(){const V=G.near,N=D.near.map((r,i)=>[r[0],r[1],G.gap[i],r[2]]);frame($('#c-near'),{n:N.length,near:true,rest:{h:N.length+' months',r:[['',pm(V[0])+' points','near the record, '+V[2]+' months'],['',pm(V[1])+' points','further below, '+V[3]+' months']]},read:'Read the months one by one',label:'By how much the rule did better each month, for months that began near the index record and for months that began further below',how:'one dot is one month: right of the line the rule did better. The upright marks are the averages. The dots overlap almost wholly.',
   tip:i=>({h:monL(N[i][0]),r:[['',pm(N[i][2])+' points','rule against index'],['',N[i][1]>-.05?'at its record':neg(N[i][1]),N[i][1]>-.05?'':'from its record at the start']]}),
   draw(w,g){const p=w<NAR,x0=g,x1=w-g,X=lin(-20,22,x0,x1),pts=[];let s=VL(X(0),20,200,'stroke:var(--ink2);stroke-width:1.25')+T(X(0)-8,14,p?'index better':'the index did better','bm','end')+T(X(0)+8,14,p?'rule better':'the rule did better','oy');
@@ -361,7 +375,7 @@ const tbl=(id,head,rows)=>{$(id).innerHTML=`<thead><tr>${head.map(h=>h?`<th scop
 function theTables(){
 tbl('#t-mkt',['Average month','The rule','Nifty 500'],['Index rose over 2%','Within 2%','Index fell over 2%'].map((t,i)=>[t+`<br><small>${G.mk[i][2]} months</small>`,pc(G.mk[i][0]),pc(G.mk[i][1])]));
 tbl('#t-roll',['After','The rule','Nifty 500'],['One year','Three years','Five years'].map((t,i)=>[t+`<br><small>of ${G.loss[i][2]} starts</small>`,String(G.loss[i][0]),String(G.loss[i][1])]));
-tbl('#t-meas',['June 1999 to '+monL(F.last),'The rule','Nifty 500'],[['How much it swings in a year',1],['Average return divided by swing; no interest taken off',2],['The same, by the swings downward only (Sortino, target 0)',2],['How far it moves when the Nifty 500 moves 1% (beta)',2],['Middle depth below the high',1],['Average depth below the high',1],['Weeks of 100 at 20% or more below the high',0]].map(([t,k],i)=>[t,...G.meas[i].map((v,c)=>i===3&&c?'1':k===1?v.toFixed(1)+'%':v.toFixed(k))]))}
+tbl('#t-meas',['June 1999 to '+monL(F.last),'The rule','Nifty 500'],[['How much it swings in a year',1],['Sharpe ratio: average return divided by swing, no interest taken off',2],['Sortino ratio: the same by the swings downward only, no interest taken off',2],['How far it moves when the Nifty 500 moves 1% (beta)',2],['Middle depth below the high',1],['Average depth below the high',1],['Weeks of 100 at 20% or more below the high',0]].map(([t,k],i)=>[t,...G.meas[i].map((v,c)=>i===3&&c?'1':k===1?v.toFixed(1)+'%':v.toFixed(k))]))}
 
 /* ============ the starts: months of waiting, up the rule, down the index ============ */
 const START0=D.starts,KNOWN=START0.findIndex(r=>r[0]>RJ.st.known);
@@ -384,9 +398,10 @@ const go=()=>{const k=sy.value+'-'+String(sm.value).padStart(2,'0'),i=START0.fin
   const m=v=>v?`<b>${v} ${v===1?'month':'months'}</b> later`:null;
   e.innerHTML=i<KNOWN?`${w1?`would have been below its start until ${m(w1)}`:'would never have been below its start at a month’s end'}; in the Nifty 500 ${w2?'until '+m(w2):'never'}.${f5[0]!=null?` Five years on: ${pc(f5[0])} a year, the Nifty 500 ${pc(f5[1])}.`:''}`:'is too short a time ago: not known yet.'};
 sy.onchange=sm.onchange=go;goStart=go}
-function theRoll(){const Z={ends:D.roll.ends,n500:D.roll.n500,rule:G.roll1},n=Z.ends.length;tf('#c-roll',{n,day:i=>mEnd(Z.ends[i]),at:d=>{const i=Z.ends.indexOf(d.slice(0,7));return i<0?0:i},read:'Read the last twelve months at each month’s end',label:'Change over the last twelve months, read at each month’s end since June 2000: rule and Nifty 500',tip:i=>({h:'Twelve months to '+mon(Z.ends[i]),r:[[OR,pc(Z.rule[i]),'the rule','dash'],[BL,pc(Z.n500[i]),'Nifty 500','thin']]}),how:'above the line a holder of twelve months had gained, below it lost.',
-  draw(w,g){const p=w<NAR,x0=g+(p?0:44),x1=w-g-(p?44:0),X=i=>x0+(x1-x0)*i/(n-1),Y=lin(Math.max(170,...Z.rule,...Z.n500),Math.min(-65,...Z.rule),8,220);let s='';[150,100,50,0,-50].forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+T(p?w-g:x0-8,Y(v)+5,neg(v,0),'','end'));Z.ends.forEach((e,i)=>{if(e.endsWith('-01')&&+e.slice(0,4)%(p?10:5)===0)s+=T(X(i),240,e.slice(0,4),'','middle')});
-    return{h:246,svg:s+solid(Z.n500.map((v,i)=>[X(i),Y(v)]),'style="stroke-width:1.5"')+dashed(Z.rule.map((v,i)=>[X(i),Y(v)])).replace('class="orange"','class="orange" style="stroke-width:2.25"')+'<g class="cur"></g>',x:X,top:8,bot:222,cur:i=>VL(X(i),8,222)+tip(X(i),Y(Z.n500[i]),BL)+tip(X(i),Y(Z.rule[i]),OR)}}})}
+/* the change over the last twelve months, read at each month's end: q.ends, q.a the line, q.b the index */
+const rollPic=(o,q)=>({...o,draw(w,g){const n=q.ends.length,p=w<NAR,x0=g+(p?0:44),x1=w-g-(p?44:0),X=i=>x0+(x1-x0)*i/(n-1),hi=Math.max(q.hi??170,...q.a,...q.b),lo=Math.min(q.lo??-65,...q.a,...(q.ink?q.b:[])),Y=lin(hi,lo,8,220),k=stepOf(n/12,p);let s='';(hi>90?[150,100,50,0,-50]:[80,60,40,20,0,-20,-40]).filter(v=>v<=hi&&v>=lo).forEach(v=>s+=H(x0,x1,Y(v),v?'grid':'base')+T(p?w-g:x0-8,Y(v)+5,neg(v,0),'','end'));q.ends.forEach((e,i)=>{if(e.endsWith('-01')&&+e.slice(0,4)%k===0)s+=T(X(i),240,e.slice(0,4),'','middle')});
+    return{h:246,svg:s+solid(q.b.map((v,i)=>[X(i),Y(v)]),'style="stroke-width:1.5"')+mine(q.a.map((v,i)=>[X(i),Y(v)]),q)+'<g class="cur"></g>',x:X,top:8,bot:222,cur:i=>VL(X(i),8,222)+tip(X(i),Y(q.b[i]),BL)+tip(X(i),Y(q.a[i]),q.ink?INK:OR)}}});
+function theRoll(){const Z={ends:D.roll.ends,n500:D.roll.n500,rule:G.roll1},n=Z.ends.length;tf('#c-roll',rollPic({n,day:i=>mEnd(Z.ends[i]),at:d=>{const i=Z.ends.indexOf(d.slice(0,7));return i<0?0:i},read:'Read the last twelve months at each month’s end',label:'Change over the last twelve months, read at each month’s end since June 2000: rule and Nifty 500',tip:i=>({h:'Twelve months to '+mon(Z.ends[i]),r:[[OR,pc(Z.rule[i]),'the rule','dash'],[BL,pc(Z.n500[i]),'Nifty 500','thin']]}),how:'above the line a holder of twelve months had gained, below it lost.'},{ends:Z.ends,a:Z.rule,b:Z.n500}))}
 function theByStart(){const B=G.by_start;frame($('#c-bystart'),{n:B.length,read:'Read the start years',label:'Lead of the rule on the Nifty 500 to '+monL(F.last)+' in points a year, average of the starts of each year',tip:i=>({h:'Starts of '+B[i][0],r:[[INK,Math.abs(B[i][1])<.05?'level':f1(Math.abs(B[i][1]))+' points',Math.abs(B[i][1])<.05?'':'a year '+(B[i][1]>0?'ahead':'behind')+', on average','bx']]}),how:'points a year between the rule and the Nifty 500, from a start in that year to '+monL(F.last)+', on average. The latest starts are short.'+(B.some(b=>b[1]<0)?' Under the line: behind.':''),table:{head:['Starts of','Points a year'],rows:B.map(b=>[String(b[0]),(b[1]<0?'−':'+')+f1(Math.abs(b[1]))])},
   draw(w,g){const x0=g+26,x1=w-g,cw=(x1-x0)/B.length,Y=lin(Math.max(18,...B.map(b=>b[1])),Math.min(0,...B.map(b=>b[1]))-.5,10,130),xc=i=>x0+cw*(i+.5);let s=[5,10,15].filter(v=>v<Math.max(...B.map(b=>b[1]))).map(v=>H(x0,x1,Y(v))+T(x0-7,Y(v)+5,v,'','end')).join('')+H(x0,x1,Y(0),'base');B.forEach(([y,v],i)=>s+=R(xc(i)-cw*.36,Math.min(Y(0),Y(v)),cw*.72,Math.max(1.5,Math.abs(Y(v)-Y(0))),I2)+(y%5===0?T(xc(i),152,y,'','middle'):''));return{h:158,svg:s+'<g class="cur"></g>',x:xc,top:8,bot:134,cur:i=>`<rect x="${x0+cw*i}" y="6" width="${cw}" height="130" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`}}})}
 
@@ -961,7 +976,7 @@ function notes(d,r){const N=[],[i0,i1]=range(d),L=listOf(d),v=k=>val(d,k);
   if(L[2]>+v('from'))N.push(`<b>${L[0]} starts in ${L[3]}, so the test does too.</b> All three columns count from there.`);
   if(brings(d))N.push(`<b>${heldN(d)} shares are held, not ${was0(d)}:</b> another list brings its own number.${d.set==='likeindex'?'':` To set only the lists side by side, choose ${was0(d)} at “How many shares”.`}`);
   if(i1-i0<60)N.push('<b>Under five years: too short to judge a rule.</b>');
-  if(r?.cash>=10)N.push(`<b>${r.full&&r.key==='monthjump=10;rsi=70-100'?'In 72 of 100 reviews fewer than 20 shares passed; on average':'On average'} ${p0(r.cash)} of the money stayed in cash.</b> ${r.cash>=20?'Much of this result is cash.':'Part of this result is cash.'}`);
+  if(r?.cash>=10)N.push(`<b>${r.full&&r.key==='monthjump=10;rsi=70-100'?'In 72 of 100 reviews fewer than 20 shares passed; on average':'On average'} ${p0(r.cash)} of the money stayed in cash.</b> ${r.cash>=20?'Much of this result is cash.':'Part of this result is cash.'}${r.got?.beside?.cash?` Today’s rule with as much in cash all the time: ${per(r.got.beside.cash.y)} a year, deepest fall ${fal(r.got.beside.cash.fall)}.`:''}`);
   if(v('keephigh')==='off'&&v('keepavg')==='off')N.push(`<b>Both rules that sell for the price are off.</b> When we tried that alone, the deepest fall was ${p0(OW.tries['place only (no average, no high)'][2])}.`);
   if([d.set,SETKEY[keyOf(d,false)]].some(s=>['bestmix','middle','thirty','nearhigh','week_december','week_live'].includes(s)))N.push('<b>Chosen after seeing these same years,</b> so its past result flatters it.');
   const idle=[['buybacks',v('stop')==='off'&&v('trail')==='off','a stop'],['left',v('amount')==='off','a starting amount'],['fidx',v('filter')==='off','“While the index is below its average”'],['favg',v('filter')==='off','“While the index is below its average”'],['rsidays',v('rsi')==='off'&&v('rsikeep')==='off','an RSI setting'],['everyears',v('ever')==='off'&&v('everkeep')==='off','a rule on the highest price ever'],['start',v('review')==='1'||v('review')[0]==='d','a review less often than every month'],['next',v('daily')==='off'&&v('stop')==='off'&&v('trail')==='off','a stop, or a sale the day after a rule breaks']].filter(([k,q])=>q&&v(k)!==SB[k].d);
@@ -970,15 +985,20 @@ function notes(d,r){const N=[],[i0,i1]=range(d),L=listOf(d),v=k=>val(d,k);
 function span(me,a,b){const x=me.slice(a,b+1).map(v=>v/me[a]);let top=0,f=0;x.forEach(v=>{top=Math.max(top,v);f=Math.min(f,v/top-1)});return{y:((x.at(-1))**(12/(b-a))-1)*100,l:x.at(-1),fall:f*100,x}}
 const yearsIn=(a,b)=>{const o=[];for(let y=2000;6+12*(y-1999)<=b;y++)if((D.whole||y!==LASTY)&&6+12*(y-2000)>=a)o.push(y);return o},yr=(me,y)=>me[6+12*(y-1999)]/me[6+12*(y-2000)]-1,aheadOf=(m,q,a,b)=>{const Y=yearsIn(a,b);return[Y.filter(y=>yr(m,y)>yr(q,y)).length,Y.length]};
 /* what the page says of a test before it is run, or of a saved one beside another: from our own runs, or nothing. What the server sends (S388) takes the place of the figures; the odds are ours */
+const sharpeOf=me=>{const r=me.slice(1).map((v,i)=>v/me[i]-1),m=r.reduce((a,b)=>a+b,0)/r.length,s=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length);return s>1e-9?m*12/(s*Math.sqrt(12)):null};
+/* the month 2000-01 as the place of its end in a line that starts with June 1999, and back; its last day as a time */
+const mIdx=s=>(+s.slice(0,4)-1999)*12+ +s.slice(5,7)-6,isoM=i=>{const m=5+i;return 1999+Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0')},endM=i=>Date.UTC(1999,6+i,0);
+/* a check on another day of the month begins some days sooner, in a month of its own: for a picture beside the others that month is left off */
+const since1=(me,from,a)=>{const k=from?a+1-mIdx(from):0;return k>0?me.slice(k).map(v=>v/me[k]):me};
 function solve(d,got=null){const [a,b]=range(d),full=!a&&b===LAST,k=keyOf(d,false),c10=a===126&&b===LAST,sid=SETKEY[k];
-  const col=(s,o={})=>{const q=span(s.me,a,b);return{y:full?s.y:q.y,t:full?s.t:c10?s.ts:null,fall:full?s.fall:q.fall,l:q.l,ah:aheadOf(s.me,IXM,a,b),tr:full?s.tr:null,me:q.x,...o}},ix=span(IXM,a,b);
-  const R={key:k,all:keyOf(d),a,b,full,live:col(LV),ix:{y:full?OW.ix.y:ix.y,t:full?OW.ix.t:c10?OW.ix.ts:null,fall:full?OW.ix.fall:ix.fall,l:ix.l,me:ix.x},you:null,kind:'none'};
+  const col=(s,o={})=>{const q=span(s.me,a,b);return{y:full?s.y:q.y,t:full?s.t:c10?s.ts:null,fall:full?s.fall:q.fall,l:q.l,ah:aheadOf(s.me,IXM,a,b),tr:full?s.tr:null,me:q.x,sh:sharpeOf(q.x),...o}},ix=span(IXM,a,b);
+  const R={key:k,all:keyOf(d),a,b,full,live:col(LV),ix:{y:full?OW.ix.y:ix.y,t:full?OW.ix.t:c10?OW.ix.ts:null,fall:full?OW.ix.fall:ix.fall,l:ix.l,me:ix.x,sh:sharpeOf(ix.x)},you:null,kind:'none'};
   const t=TESTED[k]&&OW.tries[TESTED[k]],s=sid&&sid!=='live'&&OS[sid],one=/^(cost|locked|day)=([^;]+)$/.exec(k);
   if(!k)R.kind='live';else if(s)Object.assign(R,{kind:'set',odds:s,n:s.n});else if(t)Object.assign(R,{kind:'try',try:TESTED[k],odds:{lb:t[5],ob:t[6],ls:t[7],os:t[8],v:t[9]},five:full?{y5:t[0],fall5:t[2]}:null});else if(one)R.kind=one[1];
   if(!got){if(s)R.you=col(s);return R}
-  const real=q=>({y:q.y,t:q.t,fall:q.fall.pct,l:q.l,ah:q.ah,tr:q.tr,me:q.me}),G1=got.yours,L1=got.live;
+  const real=q=>({y:q.y,t:q.t,fall:q.fall.pct,l:q.l,ah:q.ah,tr:q.tr,me:since1(q.me,q.st?.from,a),sh:q.st?.sharpe??sharpeOf(q.me)}),G1=got.yours,L1=got.live;
   /* a list that starts later, or a last month of the reader's own: the server says over which months it ran */
-  Object.assign(R,{you:{...real(G1),...R.five},cash:G1.cash,got,ix:{y:G1.ix.y,t:G1.ix.t,fall:G1.ix.fall.pct,l:G1.ix.l,me:G1.ix.me}});
+  Object.assign(R,{you:{...real(G1),...R.five},cash:G1.cash,got,ix:real(G1.ix)});
   if(L1)R.live=real(L1);else if(R.kind==='live')R.live=R.you;
   if(R.five)Object.assign(R.live=({...R.live}),{y5:OW.base5,fall5:OW.fall5});
   return R}
@@ -1063,14 +1083,15 @@ function stat(){const h=$('#o-stat'),d=ST.d,c=chipsOf(d),B=bads(d),R=ST.run,N=ST
   if(h._t!==t){h.innerHTML=t;h._t=t}}
 
 /* ============ 5. THE RESULT ============ */
-const ABS=NA,per=v=>v==null?ABS:f1(v)+'%',fal=v=>v==null?ABS:'−'+f1(Math.abs(v))+'%';
+const ABS=NA,per=v=>v==null?ABS:f1(v)+'%',fal=v=>v==null?ABS:'−'+f1(Math.abs(v))+'%',rat=v=>v==null?ABS:(v<0?'−':'')+(Math.round(Math.abs(v)*100+1e-7)/100).toFixed(2);
 /* beside one another, over the same months: the reader's own in ink, our list's rule in orange, the market in blue */
 function rowsOf(R,you){const L=R.live,X=R.ix,y5=you?.some(u=>u?.y5!=null),me=!R.full&&!R.got,A=[['A year, before tax',you?.map(u=>per(u?.y)),per(L.y),per(X.y)]];
   if(y5)A.push(['The same, on average over five buying days',you.map(u=>per(u?.y5)),per(OW.base5),NA]);
   A.push(['A year, after tax',you?.map(u=>per(u?.t)),per(L.t),per(X.t)]);
   if(you?.some(u=>u?.fall5!=null))A.push(['Deepest fall, average of five buying days',you.map(u=>fal(u?.fall5)),fal(OW.fall5),fal(X.fall)]);if(!you||you.some(u=>u?.fall!=null)||!y5)A.push([me?'Deepest fall, counted at month ends':'Deepest fall',you?.map(u=>fal(u?.fall)),fal(L.fall),fal(X.fall)]);
+  A.push(['Sharpe ratio, no interest taken off',you?.map(u=>rat(u?.sh)),rat(L.sh),rat(X.sh)]);
   A.push(['₹1 lakh became, before tax',you?.map(u=>u?.l!=null?money(u.l):ABS),money(L.l),money(X.l)],['Whole years ahead of the Nifty 500',you?.map(u=>u?.ah?`${u.ah[0]} of ${u.ah[1]}`:ABS),`${L.ah[0]} of ${L.ah[1]}`,NA],['Shares sold a year',you?.map(u=>u?.tr!=null?Math.round(u.tr):ABS),L.tr!=null?Math.round(L.tr):ABS,NA]);return A}
-function table(R,you,heads=['Yours']){const n=(you?.length||0)+2,A=rowsOf(R,you);
+function table(R,you,heads=['Yours'],A=rowsOf(R,you)){const n=(you?.length||0)+2;
   return`<table class="otab num" role="table" style="--k:${n}"><caption class="vh">Side by side, ${monOf(R.a+1)} to ${monOf(R.b)}</caption><thead role="rowgroup"><tr role="row"><td role="cell"></td>${you?heads.map(h=>`<th scope="col" role="columnheader"><i class="key inkk"></i>${esc(h)}</th>`).join(''):''}<th scope="col" role="columnheader"><i class="key yours"></i>Today’s rule<small>on past prices</small></th><th scope="col" role="columnheader"><i class="key mkt"></i>Nifty 500</th></tr></thead><tbody role="rowgroup">${A.map(([h,u,l,x])=>`<tr role="row"><th scope="row" role="rowheader">${h}</th>${u?u.map(v=>`<td role="cell" class="you">${v}</td>`).join(''):''}<td role="cell">${l}</td><td role="cell">${x}</td></tr>`).join('')}</tbody></table>`}
 /* the growth of one lakh, all lines from the same month */
 function grow(host,R,you){const L=[[R.ix.me,BL,'Nifty 500','blue','thin'],[R.live.me,OR,TODAY,'orange','dash'],...(you?[[you.me,INK,'yours','oink','']]:[])],n=R.live.me.length,hi=Math.max(...L.flatMap(l=>l[0]))*1.25,lo=Math.min(...L.flatMap(l=>l[0]))*.9;
@@ -1081,7 +1102,7 @@ function grow(host,R,you){const L=[[R.ix.me,BL,'Nifty 500','blue','thin'],[R.liv
      const y0=1999+Math.ceil((R.a-5)/12),step=n>200?10:n>90?5:2;for(let y=Math.ceil(y0/step)*step;y<=LASTY;y+=step){const i=6+12*(y-2000)-R.a;if(X(i)>x0+16&&X(i)<x1-16)q+=T(X(i),h-4,y,'','middle')}
      return{h,svg:q+L.map(l=>{const q=l[0].map((v,i)=>[X(i),Y(v)]);return l[1]===OR?dashed(q):`<path class="${l[3]}" d="${pathOf(q)}"/>`}).join('')+'<g class="cur"></g>',x:X,top:6,bot:h-22,cur:i=>VL(X(i),6,h-22)+L.map(l=>tip(X(i),Y(l[0][i]),l[1])).join('')}}})}
 const counts=R=>!['live','cost'].includes(R.kind);
-function luck(R,nth){if(R.kind==='live')return'';if(R.kind==='cost')return'<h3 class="h4 gap">Is it luck?</h3><p>No. The shares and the days are the same, only the cost is another. That is arithmetic, so it is not counted as a try.</p>';
+function luck(R,nth){if(R.kind==='live')return'';if(R.kind==='cost')return'<h3 class="h4 gap">Is the gap luck?</h3><p>No. The shares and the days are the same, only the cost is another. That is arithmetic, so it is not counted as a try.</p>';
   const Y=OW.days.map(d=>d[1]);return`<h3 class="h4 gap">What luck could do</h3><p class="sure"><b>This is change number ${nth} you have tried.</b> ${nth>1?'The more one tries, the better the best one looks, by luck alone':'Whoever tries enough finds one that shines, by luck alone'}: of our own ${OW.n} changes ${OW.passes?num(OW.passes):'none'} was better by more than luck. Another day for the review alone moved today’s rule${R.full?'':', from July 1999 on,'} between ${f1(Math.min(...Y))}% and ${f1(Math.max(...Y))}% a year.</p>`+(R.odds?`<p class="oh">${R.full?'The same months':'All months from July 1999 on'}, put together again by chance many times. It was ahead of today’s rule in</p><div class="odds2">${odd('Before 2010',R.odds.ob,R.odds.lb)}${odd('Since 2010',R.odds.os,R.odds.ls)}</div>${CLEAR}`:'')}
 function headline(R){if(R.kind==='live')return[cap(TODAY),`The rules from January 2027, ${R.full?'as they stand':'over the months you chose'}, worked out on past prices.`];
   if(R.odds&&(R.full||!R.you))return verdict(R.odds);
@@ -1089,21 +1110,79 @@ function headline(R){if(R.kind==='live')return[cap(TODAY),`The rules from Januar
   if(R.kind==='day')return['Only another day.',`${f1(R.you.y)}% a year instead of ${f1(R.live.y)}%, with the same rules. That gap is the luck of the day.`];
   if(R.kind==='locked')return[R.you.y>R.live.y?'Higher, on paper.':'Lower, on paper.',`${f1(R.you.y)}% a year instead of ${f1(R.live.y)}%. ${R.key.endsWith('any')?'But nobody could have made those trades: on such a day there is no one to sell to, or to buy from.':'A share at its limit only at the close could perhaps have been traded that day; daily prices do not show it.'}`];
   if(!R.you)return['Not run yet.','Press Apply.'];
-  const a=R.you.y,b=R.live.y,g=a-b,head=Math.abs(g)<.75?'About the same, on paper.':g>0?'Higher, on paper.':'Lower, on paper.';
+  const a=R.you.y,b=R.live.y,g=a-b,A=R.got?.beside?.all;
+  /* one of no test of ours, replayed by the server: the answer is how often it was ahead. Never “better”: that needs five buying days and double costs */
+  if(!R.odds&&A?.same)return['The same as today’s rule.',R.you.t!=null&&R.live.t!=null&&Math.abs(R.you.t-R.live.t)>=.05?`The same shares on the same days. Only what is left after tax differs: ${f1(R.you.t)}% a year instead of ${f1(R.live.t)}%.`:'What you changed touched no trade in these months.'];
+  if(!R.odds&&A)return[`Yours was ahead in ${A.ahead} of 100 reshuffled pasts: ${luckOf(A.ahead)}.`,`${f1(a)}% a year instead of ${f1(b)}%. `+(toss(A.ahead)?'So the two cannot be told apart.':near(A.ahead)||side(A.ahead)?A.ahead>50?'This mix was run once, on one buying day and at one cost. So it may still be luck.':pick():'Clear would be 90 or more, or 10 or fewer. So nobody can say how much of the gap is luck.')];
+  const head=Math.abs(g)<.75?'About the same, on paper.':g>0?'Higher, on paper.':'Lower, on paper.';
   /* one of our own changes over months of the reader's own: his months first, then what the whole time said */
   if(R.odds)return[head,`${f1(a)}% a year instead of ${f1(b)}% over these months. Our own test of it, from July 1999 and on five buying days, says: ${verdict(R.odds).join(' ')}`];
   return[head,`${f1(a)}% a year instead of ${f1(b)}%. This mix was run once, on one past and one buying day, so nobody can say how much of the gap is luck.`]}
+const toss=n=>n>=40&&n<=60,luckOf=n=>toss(n)?'a coin toss':grade(n);
 /* what one run tells beside the table: how it was held, what waited, whole shares */
 function after(R){const q=R.got?.yours;if(!q)return'';const w=q.waits,A=[`Held on average ${f1(q.n)} shares${q.few<q.n-2?`, at the fewest ${q.few}`:''}, a share for ${q.days??NA} days in the middle; ${q.won==null?NA:q.won} of 100 sales made money.`];
   if(w.known&&w.sales+w.purchases)A.push(`${cap(w.sales?num(w.sales):'no')} ${w.sales<2?'sale':'sales'} and ${w.purchases?num(w.purchases):'no'} ${w.purchases<2?'purchase':'purchases'} waited for a share that closed at its lowest or highest allowed price.`);
   if(q.amount)A.push(`<b>${inr(q.amount.start)} became ${inr(q.amount.end)}, after tax ${inr(q.amount.end_after_tax)}</b>, in whole shares${q.amount.too_dear?`; ${q.amount.too_dear.toLocaleString('en-IN')} times a share cost more than its part`:''}.`);
   return`<p class="fine">${A.join(' ')}</p>`}
-function ownResult(){const D0=ST.done,R=D0?.R||solve({set:null,ch:{}}),h=$('#o-body'),you=R.kind==='live'||!R.you?null:[R.you],[v,why]=headline(R),N=D0?[...(D0.old?[D0.old]:[]),...notes(D0.d,R)]:[],
+/* THE FOLDS OF A RESULT (S434): what the server says of a run beyond its figures (src/engine/owntest/measures.py), each under a question with its answer beside it. The pictures are the page's own, with other
+   lines: the reader's in ink, the index in blue. An answer from before S434 has none of it: then the old words and the growth picture stand */
+const OPENF=new Set,inSheet=(h,o)=>frame(h,{...o,draw:w=>o.draw(w,0)});/* in the sheet a picture keeps the margin of its words */
+/* how wide the gap could be: a bar from where 5 to where 95 of 100 reshuffled pasts lay, the past as it was as a dot, and no gap at all as an upright line. L: [against what, its key, ahead in N of 100, the gap, low, high] */
+function rangePic(h,L,more=''){const v=L.flatMap(r=>r.slice(3,6)),a=Math.min(0,...v),b=Math.max(0,...v),say=(r,k)=>`${k} ${r[0]}: ahead in ${r[2]} of 100, ${pm(r[3])} points a year, from ${pm(r[4])} to ${pm(r[5])}`;
+  inSheet(h,{label:L.map((r,i)=>say(r,i?'against':'Against')).join('; '),how:`points a year, ${L[0][6]||'yours less the other'}. The dot is the past as it was; the bar holds 90 of 100 reshuffled pasts.${more}`,
+   draw(w){const x0=46,x1=w-46,X=lin(a,b,x0,x1),rh=78,z=X(0);let s=`<path d="${L.map((_,i)=>`M${z.toFixed(1)} ${i*rh+24}V${i*rh+70}`).join('')}" style="stroke:var(--ink2);stroke-width:1.5"/>`;
+    L.forEach((r,i)=>{const y=i*rh,c=y+52,l=X(r[4]),u=X(r[5]),m=clampf(l+2,X(r[3]),u-2);
+      s+=T(0,y+16,`against ${r[0]}: ahead in ${r[2]} of 100`.replace(/^a/,'A'),'st','start',hal())+R(l,c-6,Math.max(4,u-l),12,INK,'rx="6" fill-opacity=".3"')+`<circle cx="${m.toFixed(1)}" cy="${c}" r="7.5" style="fill:var(--ink);stroke:var(--bg);stroke-width:2"/>`
+       +T(l-7,c+5,pm(r[4]),'','end',hal())+T(u+7,c+5,pm(r[5]),'','start',hal())+T(clampf(x0,m,x1),c-13,pm(r[3]),'n','middle',hal())});
+    const e=L.length*rh+18,an=z<w*.2?'start':z>w*.8?'end':'middle';return{h:e+6,svg:s+T(z,e,'no gap','st',an)+(z>96?T(0,e,'behind'):'')+(w-z>96?T(w,e,'ahead','','end'):'')}}})}
+const fold=(k,q,a,b)=>`<details class="qa" data-k="${k}"${OPENF.has(k)?' open':''}><summary><b>${q}</b><span>${a}</span></summary><div class="one1">${b}</div></details>`,pic1=k=>`<figure class="viz" id="o-p-${k}"></figure>`;
+const figs=(head,rows,cls='')=>`<table class="tbl num ${cls}"><thead><tr>${head.map(h=>h?`<th scope="col">${h}</th>`:'<td></td>').join('')}</tr></thead><tbody>${rows.map(r=>r.length===1?`<tr class="grp"><th scope="rowgroup" colspan="${head.length}">${r[0]}</th></tr>`:`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+/* of what was tried, the best looks good by luck alone: in how many of 100 it would look this good if none of n changes were truly better (each tried for itself) */
+const byLuck=(p,n)=>100*(1-Math.pow(1-p/100,n)),of100=v=>v<1?'fewer than 1':v>99?'more than 99':String(Math.round(v));
+const daysW=n=>n.toLocaleString('en-IN')+(n===1?' day':' days'),DL=s=>day(s,{y:1});
+/* [the folds, what draws each of them, the rows of the small picture], or null */
+function more(Q,nth){const g=Q.got;if(!g?.yours?.st||!g.live?.st||g.beside===undefined)return null;
+  const own=Q.kind!=='live',Y=g.yours,S=Y.st,L=g.live.st,X=Y.ix.st,B=g.beside,A=B?.all,I=Y.sure?.all,C=own?INK:OR,who=own?'yours':TODAY,me=(own?Q.you:Q.live).me,lm=Q.live.me,xm=Q.ix.me,a=Q.a,n=me.length-1,t=me.slice(1).map((_,i)=>endM(a+i+1)),q0={sheet:true,ink:own,t0:endM(a),t1:endM(Q.b)},key=own?'':'dash',vs=f=>own?`${f(S)}; today’s rule ${f(L)}, the Nifty 500 ${f(X)}`:`${f(S)}; the Nifty 500 ${f(X)}`;
+  const three=(h,f)=>[h,own?[f(S)]:null,f(L),f(X)],tab=A1=>table(Q,own?[1]:null,['Yours'],A1),F=[],P={};
+  /* 1. what it became */
+  F.push(fold('grow','What did ₹1 lakh become?',own?`${money(Q.you.l)}; today’s rule ${money(Q.live.l)}, the Nifty 500 ${money(Q.ix.l)}, before tax`:`${money(Q.live.l)}; the Nifty 500 ${money(Q.ix.l)}, before tax`,pic1('grow')));P.grow=h=>grow(h,Q,own?Q.you:null);
+  /* 2. how sure: each part of the years by itself, the ratio, what is left after the number of tries */
+  {const two=(D,t)=>D&&(D.before||D.since)&&!D.before?.same&&!D.since?.same?`<p class="oh">${t}</p><div class="odds2">${D.before?odd(Q.b<=126?'All months':'Before 2010',D.before.ahead,D.before.gap):''}${D.since?odd(a>=126?'All months':'Since 2010',D.since.ahead,D.since.gap):''}</div>`:'',real=A&&!A.same&&Q.kind!=='cost';
+   const ans=!I&&!A?'Too short to say: under five years':A?.same?`The same trades as ${TODAY}${I?`; ahead of the Nifty 500 in ${I.ahead} of 100 reshuffled pasts`:''}`:own&&real?`Ahead of today’s rule in ${A.ahead} of 100 reshuffled pasts, of the Nifty 500 in ${I.ahead}`:`Ahead of the Nifty 500 in ${I.ahead} of 100 reshuffled pasts`;
+   const k=real&&A.gap>0&&counts(Q)?byLuck(A.luck,nth):null,tries=k==null?'':`<p>${nth>1?`You have tried ${num(nth)} changes. Were none of them truly better than today’s rule, the best would still look as good as this one in ${of100(k)} of 100 such histories.`:`Were it truly no better than today’s rule, a lead like this one would still come by luck in ${of100(A.luck)} of 100.`}</p>`;
+   const ratio=I?`<p>Its Sharpe ratio was the higher one ${real?`in ${A.sharpe} of 100 against today’s rule and `:''}in ${I.sharpe} of 100 against the Nifty 500.</p>`:'';
+   F.push(fold('sure','How sure is it?',ans,(Q.odds||!real?'':two(B,'Ahead of today’s rule in'))+(own?luck(Q,nth).replace(CLEAR,''):'')+tries+two(Y.sure,'Ahead of the Nifty 500 in')+ratio+CLEAR))}
+  /* 3. the swings */
+  F.push(fold('ride','How rough was the ride?','Sharpe ratio '+vs(s=>rat(s.sharpe)),tab([three('Swing in a year',s=>per(s.swing)),three('Sharpe ratio',s=>rat(s.sharpe)),three('Sortino ratio',s=>rat(s.sortino)),
+    three(`Sharpe ratio after ${dot1(S.less[1])}% interest`,s=>rat(s.less[0])),three('Moves when the Nifty 500 moves 1% (beta)',s=>s===X?'1%':rat(s.beta)+'%')])+`<p class="fine">Sharpe ratio: the average return divided by the swing. Sortino ratio: the same by the swings downward only. The higher, the more return for the same swing. No interest is taken off; the ${dot1(S.less[1])}% a year in one row is an assumption.${Y.cash>=1&&own?` Money in cash does not swing: yours held ${p0(Y.cash)} in cash, today’s rule ${p0(g.live.cash)}.${B?.cash?` Today’s rule with as much in cash all the time made ${per(B.cash.y)} a year, and its deepest fall was ${fal(B.cash.fall)}.`:''}`:''}</p>`));
+  /* 4. held for years */
+  if(S.spans.length){const Z=S.spans,H3=Z.map(z=>z[0]===1?'1 year':z[0]+' years'),K=own?[['yours',S],['today’s rule',L],['Nifty 500',X]]:[['today’s rule',L],['Nifty 500',X]],row=(f,only)=>K.filter(([,s],i)=>!only||only(s,i)).map(([w,s])=>[cap(w),...Z.map((_,i)=>s.spans[i]?f(s.spans[i],s):NA)]),m=Z.find(z=>z[0]===3)||Z.at(-1);
+   F.push(fold('spans','Held for one, three or five years?',`${cap(num(m[0]))} ${m[0]===1?'year':'years'}: ${per(m[2])} a year in the middle, ${neg(+f1(m[3]))} at worst`,(me.length>13?'<h3 class="h4">The last twelve months, at each month’s end</h3>'+pic1('spans'):'')+figs(['% a year, from every month’s end',...H3],[['In the middle'],...row(z=>per0(z[2])),['At worst'],...row(z=>per0(z[3])),['At best'],...row(z=>per0(z[4])),['Starts that made money'],...row(z=>`${z[5]} of ${z[1]}`),['Starts ahead of the Nifty 500'],...row(z=>`${z[6]} of ${z[1]}`,s=>s!==X),...(own&&B?[['Starts ahead of today’s rule'],['Yours',...Z.map((_,i)=>B.spans[i]?`${B.spans[i][1]} of ${B.spans[i][2]}`:NA)]]:[])],'spans')+`<p class="fine">These stretches overlap: ${YM(n)} hold only ${num(Math.floor(n/12/m[0]))} ${m[0]===1?'single years':`stretches of ${num(m[0])} years`} that do not.</p>`));
+   P.spans=h=>{const r=chg(me,12),x=chg(xm,12),E=r.map((_,i)=>isoM(a+12+i));inSheet(h,rollPic({n:r.length,read:'Read the last twelve months at each month’s end',label:`Change over the last twelve months, read at each month’s end: ${who} and the Nifty 500`,tip:i=>({h:'Twelve months to '+mon(E[i]),r:[[C,pc(r[i]),who,key],[BL,pc(x[i]),'Nifty 500','thin']]}),how:'above the line a holder of twelve months had gained, below it lost.'},{...q0,ends:E,a:r,b:x,hi:20,lo:-10}))}}
+  /* 5. the falls */
+  {const low=S.low.slice(-n),xl=X.low.slice(-n),f=S.falls[0],end=f&&(f[2]?`whole again on ${DL(f[2])}`:'not whole yet');
+   F.push(fold('falls','How deep did it fall, and how long?',f?`${fal(f[3])} at the deepest, ${end}; below a high on ${Math.round(S.below.days)} of 100 days`:'It never closed below a high',pic1('falls')+(S.falls.length?`<h3 class="h4">${S.falls.length>1?`The ${num(S.falls.length)} deepest`:'The only one'}</h3>`+figs(['From the high to the lowest day','Lost','Days down','Days back up'],S.falls.map(r=>[`${DL(r[0])} to ${DL(r[1])}<br><small>${r[2]?'whole again on '+DL(r[2]):'not whole yet'}</small>`,fal(r[3]),r[4].toLocaleString('en-IN'),r[5]==null?NA:r[5].toLocaleString('en-IN')])):'')+'<h3 class="h4">Beside the others</h3>'+tab([three('Falls of 20% or more',s=>s.many),three('Longest time below a high',s=>s.long?daysW(s.long[2])+(s.long[1]?'':', not over'):NA),three('Days of 100 below a high',s=>Math.round(s.below.days)),three('Days of 100 at 20% or more below it',s=>Math.round(s.below.deep)),three('Depth in the middle',s=>fal(s.below.middle)),three('Depth on average',s=>fal(s.below.average)),three('Worst month',s=>`${neg(+f1(s.worst.month[1]))}<small>${mon(s.worst.month[0])}</small>`),...(S.worst.year?[three('Worst twelve months',s=>`${neg(+f1(s.worst.year[2]))}<small>to ${mon(s.worst.year[1])}</small>`)]:[])])));
+   P.falls=h=>inSheet(h,fallPic({n,read:'Read the depth month by month',label:`How far below the last high, at the lowest close of each month: ${who} and the Nifty 500`,tip:i=>({h:cap(mon(isoM(a+i+1))),r:[[C,neg(low[i]),who,key],[BL,neg(xl[i]),'Nifty 500','thin']]}),how:'0% is a new high; the deeper, the more was lost since. The lowest close of each month.'},{...q0,a:low,b:xl,t,lo:Math.min(-12,Math.min(...low,...xl)*1.1),notes:(N,p)=>f&&f[3]<-10?(late=>N(f[1],Math.min(...low)*1.04,p0(f[3])+' lost','',late?'end':'start',late?-8:8))(ms(f[1])>q0.t0+(q0.t1-q0.t0)*(p?.6:.8)):''}))}
+  /* 6. the years, 7. the months */
+  {const W1=S.years.map(([y,k,v],i)=>({y,v,l:L.years.find(r=>r[0]===y)?.[2],x:X.years.find(r=>r[0]===y)?.[2],whole:k===12&&(y!==LASTY||D.whole)})).filter(r=>r.x!=null&&r.y>=+isoM(a+1).slice(0,4)),H=W1.filter(r=>r.whole),up=(f,g)=>H.filter(r=>r[f]-r[g]>.05).length,nm=r=>r.y+(r.whole?'':', part');
+   F.push(fold('years','In which years was it ahead?',H.length?`Of ${num(H.length)} whole years ${num(up('v','x'))} ahead of the Nifty 500${own?`, ${num(up('v','l'))} ahead of today’s rule`:''}`:'No whole year in it',pic1('years')+figs(own?['% a year','Yours','Today’s rule','Nifty 500','Ahead of today’s rule by']:['% a year','Today’s rule','Nifty 500','Ahead by'],W1.map(r=>own?[nm(r),pv(r.v),pv(r.l),pv(r.x),r.l==null?NA:pm(r.v-r.l)]:[nm(r),pv(r.v),pv(r.x),pm(r.v-r.x)]),'yrs')+(own&&!A?.same?'<h3 class="h4">The lead on today’s rule</h3>'+pic1('lead'):'')));
+   P.years=h=>{inSheet(h,yearsPic({n:W1.length,read:'Read the years one by one',label:`Each calendar year: ${who} and the Nifty 500; the years in which the index did better stand on a tinted ground`,tip:i=>{const r=W1[i];return{h:r.y+(r.whole?'':', a part of the year'),r:[[C,pc(r.v),who,own?'bx':'str'],[BL,pc(r.x),'Nifty 500','bx'],...(own?[[OR,r.l==null?NA:pc(r.l),TODAY,'dash thin']]:[])]}},how:'on a tinted ground the Nifty 500 did better.'+(H.length<W1.length?' Part years are not counted.':'')},{ink:own,Y:W1.map(r=>[r.y,r.v,r.x,r.whole]),lo:Math.min(-12,Math.min(...W1.flatMap(r=>[r.v,r.x]))*1.1)}));
+     const h2=$('#o-p-lead');if(h2){const Z=me.map((v,i)=>100*v/lm[i]);inSheet(h2,leadPic({n:n+1,read:'Read the lead month by month',label:'Yours divided by today’s rule, 100 at the start',tip:i=>({h:i?'End of '+mon(isoM(a+i)):'The start',r:[[INK,Math.abs(Z[i]-100)<.05?'level':f1(Math.abs(Z[i]-100))+'%',Math.abs(Z[i]-100)<.05?'with today’s rule':(Z[i]>100?'more than':'less than')+' today’s rule','']]}),how:'the line rises while yours does better than today’s rule.'},{...q0,A:Z,t:[q0.t0,...t],at:[[100,'level'],[50,'−50%'],[200,'2 times'],[75,'−25%'],[150,'+50%'],[125,'+25%'],[90,'−10%'],[110,'+10%'],[500,'5 times'],[1000,'10 times'],[25,'−75%'],[95,'−5%'],[105,'+5%']]}))}}
+   const M=chg(me).map((v,i)=>[isoM(a+i+1),v,chg(xm)[i],chg(lm)[i]]),c=k=>M.filter(r=>r[1]-r[k]>.005).length;
+   F.push(fold('months','And in which months?',`Ahead of the Nifty 500 in ${c(2)} of ${n} months${own?`, of today’s rule in ${c(3)}`:''}`,pic1('months')));
+   P.months=h=>inSheet(h,monthsPic({n,near:true,read:'Read the months one by one',label:`Each month: a square in ${own?'the colour of the words':'orange'} where ${who} did better, in blue where the Nifty 500 did`,how:'the larger the square, the wider the gap between the two.',tip:i=>({h:monL(M[i][0]),r:[[C,pc(M[i][1]),who,'bx'],[BL,pc(M[i][2]),'Nifty 500','bx'],...(own?[[OR,pc(M[i][3]),TODAY,'bx']]:[])]})},{ink:own,M}))}
+  const R2=[];if(A&&!A.same&&Q.kind!=='cost')R2.push(['today’s rule','',A.ahead,A.gap,A.low,A.high]);if(I)R2.push(['the Nifty 500','',I.ahead,I.gap,I.low,I.high,own?'':'today’s rule less the index']);
+  return[F.join(''),P,R2]}
+const chg=(me,k=1)=>me.slice(k).map((v,i)=>(v/me[i]-1)*100),per0=v=>neg(+f1(v)),pv=v=>v==null?NA:sg(v,1).replace('%',''),YM=n=>n<24?n+' months':Math.floor(n/12)+' years';
+function ownResult(){const D0=ST.done,R=D0?.R||solve({set:null,ch:{}}),h=$('#o-body'),you=R.kind==='live'||!R.you?null:[R.you],[v,why]=headline(R),N=D0?[...(D0.old?[D0.old]:[]),...notes(D0.d,R)]:[],E=D0&&more(R,D0.nth),
   T0=you&&R.you?.t!=null&&R.live.t!=null&&(R.you.y-R.live.y)*(R.you.t-R.live.t)<0&&Math.min(Math.abs(R.you.y-R.live.y),Math.abs(R.you.t-R.live.t))>=.3?'<p class="onote"><b>Before tax and after tax do not agree.</b> The one that trades more pays more tax.</p>':'';
-  h.innerHTML=`<p class="kick2">${D0?esc(nameOf(D0.d)):'As it stands today'} · ${monOf(R.a+1)} to ${monOf(R.b)}</p><h3 class="verd">${v}</h3>${why?`<p class="why">${why}</p>`:''}${N.length||T0?`<div class="onotes">${N.map(t=>`<p class="onote">${t}</p>`).join('')}${T0}</div>`:''}
-${table(R,you)}${after(R)}<h3 class="h4 gap">What ₹1 lakh became</h3><figure class="viz" id="o-line"></figure>
-${D0?luck(R,D0.nth):''}${D0&&R.kind!=='live'?'<section class="osave" id="o-save" aria-label="Save this test"></section>':''}<p class="fine oend">On paper, no real money. The page behind this sheet does not change.</p>`;
-  grow($('#o-line'),R,R.you?.me?R.you:null);save()}
+  h.innerHTML=`<p class="kick2">${D0?esc(nameOf(D0.d)):'As it stands today'} · ${monOf(R.a+1)} to ${monOf(R.b)}</p><h3 class="verd">${v}</h3>${why?`<p class="why">${why}</p>`:''}${E?.[2].length?'<figure class="viz" id="o-range"></figure>':''}${N.length||T0?`<div class="onotes">${N.map(t=>`<p class="onote">${t}</p>`).join('')}${T0}</div>`:''}
+${table(R,you)}${after(R)}${E?`<div class="folds oneq">${E[0]}</div>`:`<h3 class="h4 gap">What ₹1 lakh became</h3><figure class="viz" id="o-line"></figure>
+${D0?luck(R,D0.nth):''}`}${D0&&R.kind!=='live'?'<section class="osave" id="o-save" aria-label="Save this test"></section>':''}<p class="fine oend">On paper, no real money. The page behind this sheet does not change.</p>`;
+  PICS=E?E[1]:{};if(E){if(E[2].length)rangePic($('#o-range'),E[2],R.odds&&R.full?' It is one run, on one buying day; the sentence above comes from five.':'');$$('details[open][data-k]',h).forEach(d=>drawF(d.dataset.k))}else grow($('#o-line'),R,R.you?.me?R.you:null);save()}
+let PICS={};
+SH.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.open){OPENF.add(k);drawF(k)}else OPENF.delete(k)},true);
+const drawF=k=>{const h=$('#o-p-'+k),f=PICS[k];if(h&&f){delete PICS[k];f(h)}};/* drawn when it is first opened */
 
 /* ============ 6. APPLY, WAIT, STOP ============ */
 SH.insertAdjacentHTML('beforeend','<p id="o-live" class="vh" role="status"></p>');

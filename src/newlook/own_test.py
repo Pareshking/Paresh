@@ -212,33 +212,57 @@ class Bench:
 
 
 def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
-    """The test and, over the same months, the live rules: what the page prints of both. It ends where the page's own figures end."""
-    from src.engine.owntest import files, panel, results, settings
+    """The test and, over the same months, the live rules: what the page prints of both. It ends where the page's own figures end.
+
+    The live rules are run on the same prices, also over all months (S434): what the page's file holds of them was counted another day, and a test
+    that changes no trade stood ten lakh beside them for it. A run is kept with the prices, and one takes a second."""
+    from src.engine.owntest import files, panel, settings
     t = settings.read(text)
     beat(0.0)
-    p = _panel(t.rules.list, held)
-    if t.rules.locked and p.lock is None:           # without the days at a price limit nothing would wait, and the gap to the live rules would be that
-        raise panel.Missing("the days a share stood at its price limit")
-    level = files.level("nifty_500")
-    beat(0.02)
     dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
-    whole = t.rules.first == 0 and "to" not in dates
     end = None if "to" in dates else pd.Timestamp(last)
-    yours = results.own_run(p, t, level, end=end, beat=lambda x: beat(0.02 + x * (0.96 if whole else 0.6)), rows=False)
-    out = {"text": t.text, "last": last, "yours": short(yours), "live": None}
-    if not whole:
-        # beside a shorter test the live rules are begun anew in the same month, on their own list
-        months = {**dates, "from": str(t.rules.first)}
-        key = (settings.write(months), last)
-        lives = held.setdefault("live", {})
+    live = settings.make({**dates, "from": str(t.rules.first)} if t.rules.first else dates)
+    key, lives = (live.text, last), held.setdefault("live", {})
+
+    def ran(test, a: float, b: float) -> tuple[dict, Any]:
+        p = _panel(test.rules.list, held)
+        if test.rules.locked and p.lock is None:    # without the days at a price limit nothing would wait, and the gap to the live rules would be that
+            raise panel.Missing("the days a share stood at its price limit")
+        level = files.level("nifty_500")
+        beat(a)
+        return counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
+
+    def today(a: float, b: float) -> None:
         if key not in lives:
-            q = _panel("nifty_500", held)
-            beat(0.65)
-            lives[key] = short(results.own_run(q, settings.make(months), level, end=end, beat=lambda x: beat(0.65 + x * 0.33), rows=False))
+            lives[key] = ran(live, a, b)
             while len(lives) > 24:
                 lives.pop(next(iter(lives)))
-        out["live"] = lives[key]
-    return out
+    same = t.text == live.text
+    # a list is read once: the one at hand, or the one the next test will want, stands last
+    if not same and t.rules.list != live.rules.list and held.get("list") != t.rules.list:
+        today(0.02, 0.3)
+    yours, line = ran(t, 0.35 if key in lives else 0.02, 0.96 if key in lives else 0.6) if not same or key not in lives else lives[key]
+    if same:
+        lives[key] = yours, line
+    today(0.62, 0.96)
+    beat(0.97)
+    return {"text": t.text, "last": last, "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
+
+
+def counted(p, test, level, end, beat) -> tuple[dict, Any]:
+    """(what the page prints of one run, its daily closes)."""
+    from src.engine.owntest import measures, results
+    o = results.own_run(p, test, level, end=end, beat=beat, rows=False, lines=True)
+    out = short(o)
+    out["st"], out["ix"]["st"] = measures.one(o["line"], o["index"]), measures.one(o["index"], o["index"])
+    out["sure"] = measures.beside(o["line"], o["index"])
+    return out, o["line"]
+
+
+def against(line, live, cash: float) -> dict:
+    """The test beside the live rules, and those with as much more of their money in cash as the test had (`cash`, points)."""
+    from src.engine.owntest import measures
+    return {**measures.beside(line, live), "cash": measures.with_cash(live, cash / 100) if cash > 0 else None}
 
 
 def _panel(key: str, held: dict[str, Any]) -> Any:
