@@ -9,7 +9,7 @@
 .bt .padt{padding-block:var(--s8)}.bt .endz{padding-block-start:var(--s8)}.bt .samez{padding-block-start:0}
 .bt .rd{align-content:flex-start}.mk2{margin-block-start:.6rem;flex:none}
 .bt .kick{align-items:baseline}@media (min-width:75em){.bt .kick{white-space:nowrap}}
-/* ---- the head: words left, three pairs of figures right ---- */
+/* ---- the head: words left, the first table right, the years on the 750 under the words ---- */
 .bt .headz{padding-block-end:0}.bt .lead-band{display:grid;gap:var(--s4) var(--cgap);padding-block-end:var(--s5)}
 h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoration-style:dashed;text-decoration-thickness:.07em}
 .bt .headz .intro{max-inline-size:44rem}
