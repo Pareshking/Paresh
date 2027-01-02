@@ -23,7 +23,7 @@ def test_the_distance_to_the_line_is_how_far_it_can_fall():
     """Anand Rathi: "14% above the line"; its close stood 16% above it, and a fall of 14% reaches it."""
     piece = cut("stock", "{const g=selling();put('room'", "$('#ruled .near1')") + "}"
     got = run(piece, [{"g_": {"gap": 13.6, "out": []}}, {"g_": {"gap": 0, "out": ["It left"]}}], "let out='';const selling=()=>g_,put=(k,t)=>{out=t},un=(v,d)=>v.toFixed(d)+'%';")
-    assert "<span>It can fall <b>14%</b> before it reaches its selling line. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
+    assert "<span>It can fall <b>14%</b> before it reaches its selling limit. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
 
 
 # ── a handful of closes of an older share (row 2) ─────────────────────────────

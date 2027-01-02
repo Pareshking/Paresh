@@ -481,7 +481,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
            [f"Within {R['high']}% of its one-year high", "\u2013", f"needs {R['minhigh']} trading days, it has {p['sessions']}"] if dh is None or too_new else
            [f"Within {R['high']}% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
-        w["nobook"] = "It was sold at this close, so none of the three selling lines counts for it any more." if f.sold else "It is not held, so none of the three selling lines counts for it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling lines are not shown."
+        w["nobook"] = "It was sold at this close, so none of the three selling limits counts for it any more." if f.sold else "It is not held, so none of the three selling limits counts for it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling limits are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
@@ -567,7 +567,7 @@ def _young(y: list) -> str:
 
 def ranked(x: dict) -> int:
     """How many shares the rule counts in the order its line at the 90th place belongs to: those that pass both filters, and those of the portfolio that are
-    past no other selling line (exit_watch.qualified_ranks). The Screener's first column counts all of them instead (S448: "38th" here, "36th" there)."""
+    past no other selling limit (exit_watch.qualified_ranks). The Screener's first column counts all of them instead (S448: "38th" here, "36th" there)."""
     return x.get("ranked") or max(x["pass"], x["among"] or 0)
 
 
@@ -594,7 +594,7 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         w["h5"] = f"{nth(one['among'])} of the {ranked(one)} shares the rule counts." if ranked(one) > 1 else "The only share the rule counts."
         more, all_ = ranked(one) - one["pass"], f"among all {one['of']:,} it is {nth(one['place'])}"
         w["s5"] = f"It counts the {one['pass']} that pass both filters" + (f", and {number(more)} more that the portfolio holds" + (": this share is one of them." if f.fails and more > 1 else ": this share." if f.fails else ".") if more > 0 else ".") + \
-            f" The selling line at {nth(one['buffer'])} is a place among these; {all_}. {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood below {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand below {nth(one['buffer'])} place." if len(week) > 1 else "")
+            f" The selling limit at {nth(one['buffer'])} is a place among these; {all_}. {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood below {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand below {nth(one['buffer'])} place." if len(week) > 1 else "")
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return
@@ -606,10 +606,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     ago = None if last is None else round((pd.Timestamp(f.day) - pd.Timestamp(last[0])).days / 7)
     if last is not None and ago <= 8:
         since = f"{nth(last[1])} {'a week' if ago <= 1 else number(ago) + ' weeks'} ago, "
-        w["h5"] = since + (f"now without a place: we have no price of {day(f.day)}." if _mute(f) else "now past a selling line." if one["held"] else "now not among those that pass.")
+        w["h5"] = since + (f"now without a place: we have no price of {day(f.day)}." if _mute(f) else "now past its selling limit." if one["held"] else "now not among those that pass.")
         w["s5"] = ("At its last price it passed both filters." if not f.fails else "At its last price it did not pass both filters.") if _mute(f) else "Those are the smaller companies that pass both filters." if k == "small" else "It does not pass both filters now."
     else:
-        w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "The rule does not count it: it is past a selling line." if one["held"] else "The rule does not count it: it does not pass both filters."
+        w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "The rule does not count it: it is past its selling limit." if one["held"] else "The rule does not count it: it does not pass both filters."
         w["s5"] = f"On none of {len(week)} weekly closes did it pass both, so there is no place to draw." if last is None and len(week) > 1 else f"It last passed both in {month(last[0])}." if last is not None else ""
     w["lasts"] = f"<b>{by_all}</b> by the same score; {in_sec}." + (f" We have this group only since {MONTHS[pd.Timestamp(week[0][0]).month - 1]}." if k == "small" and week else "")
 

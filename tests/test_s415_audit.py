@@ -107,7 +107,7 @@ def test_the_indices_count_months_as_market_does():
 def test_a_younger_list_names_a_share_past_the_last_place():
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,buffer:90,shares:S});",
                  [dict(F={"rules": {"place": 90, "price": 20}}, S=[dict(s="A", hi=-4.0, st="sell", rule="place", pl=100), dict(s="B", hi=-3.0, st="hold", rule="place", pl=8)])], "const brief=s=>s,list3=and;")
-    assert young == ["One is past a selling line of the rules from January 2027: A, 100th of those that pass both filters, below 90th place."]
+    assert young == ["One is past a selling limit of the rules from January 2027: A, 100th of those that pass both filters, below 90th place."]
 
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────

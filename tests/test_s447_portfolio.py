@@ -80,7 +80,7 @@ def test_a_sectors_lead_names_the_day_whose_750_it_is_counted_by():
 
 def test_a_share_held_keeps_its_place_by_every_other_selling_line_not_by_the_average_alone():
     assert "keeps its place while above" not in PAGE
-    assert "Place: among the shares that pass both filters that day, and those of the portfolio that are past no other selling line" in PAGE
+    assert "Place: among the shares that pass both filters that day, and those of the portfolio that are past no other selling limit" in PAGE
 
 
 # ── six: no number of the rule is typed ───────────────────────────────────────

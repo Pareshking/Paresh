@@ -63,3 +63,10 @@ def test_an_insurer_and_a_holding_company_count_as_filed():
     assert g.at["HDFCLIFE", "growth"] == pytest.approx(16.5, abs=.1)
     # a frame that does not come from the file is told by the heading of its sales, as before
     assert profits.as_reported(pd.DataFrame({"sales_label": ["Revenue", "Sales"]})).tolist() == [True, False]
+
+
+@pytest.mark.parametrize("page", ("screener", "guide", "watchlist", "dashboard", "actions", "portfolio"))
+def test_a_share_is_past_its_selling_limit(page):
+    """One thing had three names: "past its selling limit", "meets a selling rule", "past a selling line". A line is what a picture draws (the Stock page's)."""
+    found = re.findall(r".{0,60}(?:selling lines?|meets? a selling rule)\b.{0,40}", text(page))
+    assert not found, found

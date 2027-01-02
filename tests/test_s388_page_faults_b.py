@@ -163,8 +163,8 @@ def test_a_share_a_hair_past_the_line_is_told_by_that_line():
     assert got == ["20.04% below its one-year high", "20.0004% below its one-year high", "23.4% below its one-year high", "22.0% below its one-year high"]
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,shares:S.map(([s,hi])=>({s,hi}))});",
                  [dict(F=F, S=[["A", -20.04], ["B", -3]]), dict(F=F, S=[["A", -20.04], ["B", -22.8]]), dict(F=F, S=[["A", -20.0]])], flat + "const brief=s=>s,list3=and;")
-    assert young == ["One is past a selling line of the rules from January 2027: A, 20.04% below its one-year high.",
-                     "Two are past a selling line of the rules from January 2027: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling line of the rules from January 2027."]
+    assert young == ["One is past a selling limit of the rules from January 2027: A, 20.04% below its one-year high.",
+                     "Two are past a selling limit of the rules from January 2027: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling limit of the rules from January 2027."]
 
 
 def test_the_page_is_sent_the_depth_the_rule_compares(monkeypatch):

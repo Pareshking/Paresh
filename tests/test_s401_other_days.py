@@ -261,7 +261,7 @@ def test_after_a_crash_the_pages_still_measure_well():
     Dashboard: "on about 1 day in 1", and a picture with 38 lines one on the other."""
     near = "const PAST=[],UNDER='below its averages'," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
     held = [dict(s="DIVISLAB", hi=-2.4, rule="high", room=18.0), dict(s="ITC", hi=-.2, rule="average", room=6.9)]
-    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below its averages"], ["DIVISLAB", "18.0", "to the 20% line"]]
+    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below its averages"], ["DIVISLAB", "18.0", "to the 20% limit"]]
     often = "const " + cut("dashboard", "often=k=>", ",wide=") + ";const out=[1,2].map(often);"
     assert said(often, [{}]) == [["most days", "about 1 day in 2"]]
     steps = cut("dashboard", "const by=[1,2,5", "const L=") + "got.push(q)}const out=got;"
