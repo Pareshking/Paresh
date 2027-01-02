@@ -138,7 +138,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .named #h-rule,.named #second{min-block-size:0!important}
 #tothis:disabled{text-decoration:none;font-weight:var(--w-text);color:var(--ink2);cursor:default}
 /* ---- the sheet of rules ---- */
-.sheet{margin:0 0 0 auto;inline-size:min(36rem,100vw);max-inline-size:none;block-size:100dvh;max-block-size:none;border:0;border-inline-start:1.5px solid var(--ink);background:var(--z1);color:var(--ink);padding:0;overflow:hidden}
+.sheet{margin:0 0 0 auto;inline-size:min(36rem,100vw);max-inline-size:none;block-size:100dvh;max-block-size:none;border:0;border-inline-start:1.5px solid var(--ink);background:var(--z1);color:var(--ink);padding:0;overflow:hidden;overflow:clip} /* clip: a field in focus cannot push the whole sheet up and leave it empty below */
 .sheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.sheet::backdrop{background:color-mix(in srgb,var(--z4) 55%,transparent)}
 .shead{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:center;padding:1rem 1.25rem .9rem;border-block-end:1px solid var(--hair)}.shead .find{grid-column:1/-1;max-inline-size:none}
 .sbody{overflow:auto;padding:.7rem 1.25rem 5rem;overscroll-behavior:contain}.sbody>.fine:first-child{margin-block-end:.5rem}
