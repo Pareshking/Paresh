@@ -33,8 +33,9 @@ def _store() -> pd.DataFrame:
 
 
 def test_the_table_holds_the_14_withheld_days_each_twice_nses_print_with_its_source():
-    t = ni.replaced()
-    assert list(t["key"].unique()) == [KEY] and len(t) == 14
+    every = ni.replaced()
+    t = every[every["key"] == KEY]
+    assert len(t) == 14
     assert {f"{d:%Y-%m-%d}" for d in t["date"]} == set(NSE_PRINTED)
     for d, c in zip(t["date"], t["close"]):
         assert abs(c - 2 * NSE_PRINTED[f"{d:%Y-%m-%d}"]) <= 0.011, d
@@ -42,7 +43,21 @@ def test_the_table_holds_the_14_withheld_days_each_twice_nses_print_with_its_sou
     # Every committed row is on a withheld day: the loader would drop any other, so the raw file
     # is read too.
     raw = pd.read_csv(ni.REPLACED)
-    assert len(raw) == len(t)
+    assert len(raw) == len(every)
+
+
+def test_two_style_indices_printed_low_have_the_providers_closes():
+    """F113: Nifty100 Low Volatility 30 stood about 4% low in NSE's files for 141 sessions, Equal Weight 1.3% low for two."""
+    t = ni.replaced().groupby("key")["date"].agg(["min", "max", "size"])
+    assert [*map(str, (d.date() for d in t.loc["nifty100_low_volatility_30", ["min", "max"]])), t.loc["nifty100_low_volatility_30", "size"]] == ["2016-10-06", "2017-05-03", 141]
+    assert [*map(str, (d.date() for d in t.loc["nifty100_equal_weight", ["min", "max"]])), t.loc["nifty100_equal_weight", "size"]] == ["2015-05-29", "2015-06-01", 2]
+    c = ni.read_compact().pivot(index="date", columns="key", values="close")
+    low, all100 = c["nifty100_low_volatility_30"], c["nifty_100"]
+    assert low["2016-10-06"] == 6890.54 and low["2017-05-03"] == 7209.68 and low["2016-10-05"] == 6908.91 and low["2017-05-04"] == 7231.96
+    apart = (low.pct_change(fill_method=None) - all100.pct_change(fill_method=None)).loc["2016-10-01":"2017-05-31"].abs()
+    assert apart.max() < 0.015          # as printed: 3.8 and 4.2 points on the two days it changed over
+    year = lambda s: s.loc["2017"].dropna().iloc[-1] / s.loc["2016"].dropna().iloc[-1] - 1  # noqa: E731
+    assert round(100 * (year(low) - year(all100)), 1) == -2.9
 
 
 def test_the_apps_copy_carries_the_filled_closes_and_the_store_keeps_nses_prints():

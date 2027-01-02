@@ -125,7 +125,7 @@ def test_high_beta_at_half_its_level_is_left_out_of_the_apps_copy_but_kept_in_th
 
 def test_the_withheld_table_lists_high_beta_14_jul_to_1_aug_2014_with_evidence():
     w = ni.withheld()
-    assert list(w["key"]) == ["nifty_high_beta_50"]
+    assert list(w["key"]) == ["nifty_high_beta_50", "nifty100_low_volatility_30", "nifty100_equal_weight"]          # the last two: F113
     assert (w["first"].iloc[0], w["last"].iloc[0]) == (pd.Timestamp("2014-07-14"), pd.Timestamp("2014-08-01"))
     assert "1889.21" in w["evidence"].iloc[0] and "nifty_high_beta_50" in ni.stock_index_keys()
 
