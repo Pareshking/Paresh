@@ -327,7 +327,7 @@ def place(g: Ground, s: str) -> dict:
         u = y.ranking.set_index("Symbol").loc[s]
         room, line = screener.lines(u.to_dict(), y.rules)
         one = {"k": SHORT[k], "place": r[1], "of": len(y.ranking), "ago": [None if pd.isna(u.get(f"Rank (-{m}M)")) else int(u[f"Rank (-{m}M)"]) for m in (6, 3, 2, 1)],
-               "among": r[4], "pass": int((y.ranking["Above 50 EMA"].astype(bool) & y.ranking["Near 52W High"].astype(bool)).sum()), "held": r[5], "known": screener.book_of(y) is not None, "since": r[7], "score": r[6], "room": room, "line": line}
+               "among": r[4], "pass": int((y.ranking["Above 50 EMA"].astype(bool) & y.ranking["Near 52W High"].astype(bool)).sum()), "ranked": sum(v[4] is not None for v in g.order[SHORT[k]].values()), "held": r[5], "known": screener.book_of(y) is not None, "since": r[7], "score": r[6], "room": room, "line": line}
         if r[5]:
             b = y.series.table.set_index("Symbol").loc[s] if s in set(y.series.table["Symbol"]) else None
             if (live := screener.live(y)) and r[7] and str(r[7]) < live:         # bought before the record was kept day by day
@@ -1093,13 +1093,13 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
 def _placed(g: Ground, s: str, at: dict, d: dict) -> None:
     x = at["lists"][0]
     name = {"tm": "the Nifty Total Market", "n1000": "the Nifty 1000", "small": "the smaller companies"}
-    d |= {"of": x["of"], "place": x["place"], "score": x["score"], "five": [*x["ago"], x["place"]], "other": [[name[o["k"]], o["place"], o["of"]] for o in at["lists"][1:]], "pass": x["pass"], "list": x["k"]}
+    d |= {"of": x["of"], "place": x["place"], "score": x["score"], "five": [*x["ago"], x["place"]], "other": [[name[o["k"]], o["place"], o["of"]] for o in at["lists"][1:]], "pass": x["pass"], "ranked": x["ranked"], "list": x["k"]}
     w = _weeks(g, x["k"])
     row = w["place"].get(s)
     if row:
         d["week"] = [[a, v if v > 0 else None, n, "" if v > 0 else stock_past.WHY[-v - 1]] for a, v, n in zip(w["days"], row, w["of"])]
         if d["week"] and d["week"][-1][0] == iso(g.all.day):           # today's place is the list's own
-            d["week"][-1][1:3] = [x["among"], x["pass"]]
+            d["week"][-1][1:3] = [x["among"], x["ranked"]]
         while d["week"] and d["week"][0][3] in (stock_past.WHY[0], stock_past.WHY[1]) and len(d["week"]) > 2:      # before it stood in the list
             d["week"].pop(0)
 

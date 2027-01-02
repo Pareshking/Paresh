@@ -237,10 +237,10 @@ def test_the_profit_of_a_quarter_is_the_one_of_the_picture_and_the_compared_one_
         q = [quarter(e, was + 1, was, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], ex + 1, ex, x=905.0, told=1, alt={"ex": like, "x": 905.5})]
         return page(share(q), "what='share';by='q';const t=twoProfits();pairs();return [t.h6,t.s6,seen('c-quarters',1200).tip.at(-1).r]")
     h6, s6, tip = told(8.68, 8.76, 3.2)
-    assert "174% more without other income" in h6 and "without other income \u20b98.68; counted as the year before is, \u20b98.76 after \u20b93.20." in s6.replace("after 3.20", "after \u20b93.20")
+    assert "its own business 174% more; as filed" in h6 and "ts own business \u20b98.68; counted as the year before is, \u20b98.76 after \u20b93.20, as filed" in s6.replace("after 3.20", "after \u20b93.20")
     assert tip[0][1] == "\u20b98.68" and ["", "+174%", "on a year before, counted as that is, at \u20b98.76"] in tip
     h6, s6, tip = told(6.16, 4.03, 5.04)
-    assert "20% less without other income" in h6 and "without other income \u20b96.16; counted as the year before is, \u20b94.03 after 5.04." in s6
+    assert "its own business 20% less; as filed" in h6 and "ts own business \u20b96.16; counted as the year before is, \u20b94.03 after 5.04, as filed" in s6
     h6, s6, tip = told(4.404, 4.404, 3.2)
     assert "counted" not in s6 + str(tip)
     q = [quarter(e, 4.2, 3.2, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.68, 8.68, x=905.0, told=1, alt={"ex": 8.76, "x": 905.5})]

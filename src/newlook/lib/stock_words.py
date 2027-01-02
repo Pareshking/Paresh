@@ -6,6 +6,7 @@ A share's name comes from outside and is made safe for HTML; every other word is
 """
 from __future__ import annotations
 
+import re
 from html import escape
 from types import SimpleNamespace
 
@@ -370,12 +371,17 @@ def _name(x: dict) -> str:
     return "The rule" + (" for the Nifty Total Market" if x["k"] == "tm" else LIST[x["k"]].format(n=x["of"]))
 
 
+def in_short(why: str) -> str:
+    """The record's reason for a sale below the averages by the one that decides (S438), as on Portfolio."""
+    return re.sub(r"both its averages, of (\d+) and \d+ days|its (\d+)-day average and not above its \d+-day one", lambda m: f"its {m[1] or m[2]}-day average", why)
+
+
 def _sold_now(sold: list[dict], day_: str, held: bool = False) -> str:
     """That a list's rule sold it at this very close, and by which of its three rules, or because it had left the list. `why`: record.because's words;
     `held`: another list's rule holds it, and that was said first."""
     out, before = "", None
     for x in sold:
-        why = f"it is no longer {LEFT[x['k']]}" if x["why"].startswith("left ") else f"at its check it was {x['why']}"
+        why = f"it is no longer {LEFT[x['k']]}" if x["why"].startswith("left ") else f"at its check it was {in_short(x['why'])}"
         out += f"<b>{_name(x)}</b> {PAPER} <b>sold it at the close of {day(day_)}:</b> {why}. " if not out and not held else \
             f"{_name(x)} sold it{' too' if out else f' at the close of {day(day_)}'}{', for the same reason' if why == before else ': ' + why}. "
         before = why
@@ -433,7 +439,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         else:
             place = f"now {nth(one['among'])}" if one["among"] else f"now without a place, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold" if _mute(f) else "now not among them"
             tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
-                f", or past <b>{nth(one['buffer'])}</b> of those that pass; {place}."
+                f", or past <b>{nth(one['buffer'])}</b> of the {ranked(one)} shares it counts; {place}."
         more = [x for x in f.lists if x["held"] and x is not one]
         w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
             "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
@@ -455,7 +461,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         elif fails:
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
-            tail = f"{n} passes, {nth(one['among'])} of {one['pass']}{', counted with the shares of the portfolio that are past no other selling line' if one['among'] > one['pass'] else ''}; the next check is on {check}." if one["among"] else f"The next check is on {check}."
+            tail = f"{n} passes, {nth(one['among'])} of the {ranked(one)} shares the rule counts; the next check is on {check}." if one["among"] else f"The next check is on {check}."
         if not sold:
             sold = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ")
         elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
@@ -467,7 +473,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         rows = {"high": [f"Over {R['high']}% under its one-year high", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else f"crossed: the close is {pc((1 - c / v * .8) * 100)} under the high"],
                 "averages": [f"Below its {ave}-day average{keeps}", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else "crossed: the close is below it"]}
         sell = [[rows[k][0], line(v), rows[k][1](v)] for k, v in lines]
-        sell.append([f"Past {nth(one['buffer'])} of those that pass", nth(one["buffer"]), (f"no place: no price of {day(f.day)}" if _mute(f) else "not among them now") if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
+        sell.append([f"Past {nth(one['buffer'])} of those the rule counts", nth(one["buffer"]), (f"no place: no price of {day(f.day)}" if _mute(f) else "not among them now") if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
     elif f.left:
         sell = [[f"No longer {LEFT[f.left[0]['k']]}", "\u2013", _goes(f.left[0], f)]]
     dh = (1 - c / (r["high"] / .8)) * 100 if r["high"] else None
@@ -559,6 +565,12 @@ def _young(y: list) -> str:
     return f"it is {LEFT[k]}, but {have}."
 
 
+def ranked(x: dict) -> int:
+    """How many shares the rule counts in the order its line at the 90th place belongs to: those that pass both filters, and those of the portfolio that are
+    past no other selling line (exit_watch.qualified_ranks). The Screener's first column counts all of them instead (S448: "38th" here, "36th" there)."""
+    return x.get("ranked") or max(x["pass"], x["among"] or 0)
+
+
 def _place(w: dict, f: SimpleNamespace) -> None:
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["h5"], w["s5"] = "Its place is not known just now.", "The group of companies it may be in could not be read. Its price here is its own."
@@ -579,9 +591,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     week = f.d["week"]
     if one["among"]:
         out = sum(1 for r in week if r[1] is None or r[1] > one["buffer"])
-        w["h5"] = f"{nth(one['among'])} of those that pass both filters, and shares of the portfolio that are past no other selling line." if f.fails or one["among"] > one["pass"] else \
-            f"{nth(one['among'])} of the {one['pass']} that pass both filters." if one["pass"] > 1 else "The only one that passes both filters."
-        w["s5"] = cap(in_sec) + "." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood below {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand below {nth(one['buffer'])} place." if len(week) > 1 else "")
+        w["h5"] = f"{nth(one['among'])} of the {ranked(one)} shares the rule counts." if ranked(one) > 1 else "The only share the rule counts."
+        more, all_ = ranked(one) - one["pass"], f"among all {one['of']:,} it is {nth(one['place'])}"
+        w["s5"] = f"It counts the {one['pass']} that pass both filters" + (f", and {number(more)} more that the portfolio holds" + (": this share is one of them." if f.fails and more > 1 else ": this share." if f.fails else ".") if more > 0 else ".") + \
+            f" The selling line at {nth(one['buffer'])} is a place among these; {all_}. {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood below {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand below {nth(one['buffer'])} place." if len(week) > 1 else "")
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return
@@ -593,10 +606,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     ago = None if last is None else round((pd.Timestamp(f.day) - pd.Timestamp(last[0])).days / 7)
     if last is not None and ago <= 8:
         since = f"{nth(last[1])} {'a week' if ago <= 1 else number(ago) + ' weeks'} ago, "
-        w["h5"] = since + (f"now without a place: we have no price of {day(f.day)}." if _mute(f) else "now not among those that pass.")
+        w["h5"] = since + (f"now without a place: we have no price of {day(f.day)}." if _mute(f) else "now past a selling line." if one["held"] else "now not among those that pass.")
         w["s5"] = ("At its last price it passed both filters." if not f.fails else "At its last price it did not pass both filters.") if _mute(f) else "Those are the smaller companies that pass both filters." if k == "small" else "It does not pass both filters now."
     else:
-        w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "It has no place: it does not pass both filters."
+        w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "The rule does not count it: it is past a selling line." if one["held"] else "The rule does not count it: it does not pass both filters."
         w["s5"] = f"On none of {len(week)} weekly closes did it pass both, so there is no place to draw." if last is None and len(week) > 1 else f"It last passed both in {month(last[0])}." if last is not None else ""
     w["lasts"] = f"<b>{by_all}</b> by the same score; {in_sec}." + (f" We have this group only since {MONTHS[pd.Timestamp(week[0][0]).month - 1]}." if k == "small" and week else "")
 
@@ -1147,5 +1160,5 @@ def _ages(w: dict, f: SimpleNamespace) -> None:
     miss, since = f.missing, pd.Timestamp(p["from"]) > pd.Timestamp(f.day) - pd.DateOffset(years=1)
     w["amiss"] = miss > 0        # the page opens the fold
     w["checks"] = (f"{p['sessions']} trading days" if since else "A close on every trading day of twelve months" if not miss else "Twelve months") + (f"; {miss} trading day{'s' if miss != 1 else ''} without a price" if miss else ", none missing" if since else "") + \
-        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; our count of splits and new shares leaves it out" if getattr(f, "unlisted", False) else "; no split or new shares to adjust for") + \
+        (f"; {f.taken} taken into account" if f.taken else "; the list of splits is not here" if f.taken is None else "; our list of splits and new shares leaves it out" if getattr(f, "unlisted", False) else "; no split or new shares to adjust for") + \
         (f"; splits after {day(f.splits_to, True)} are not checked yet" if getattr(f, "splits_to", None) else "")

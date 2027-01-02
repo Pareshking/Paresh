@@ -10,7 +10,12 @@ import subprocess
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
 import pytest
+
+from src.newlook.lib import past_prices, rule_numbers
+
+RN = {**rule_numbers.rule_figures(pd.Timestamp("2026-12-31")), "drawn": past_prices.DRAWN}
 
 NEW = Path(__file__).resolve().parents[1] / "static" / "newlook"
 NODE = shutil.which("node")
@@ -40,7 +45,7 @@ def page(figures: dict, ask: str):
     """What `ask`, run behind the page's own functions, returns."""
     if NODE is None:
         pytest.skip("node is not installed")
-    js = f"{BROWSER}\nconst FIGURES={json.dumps(figures)};\n{{{WORDS}\n{DRAWS}\n{HALO}\n{{{ALL}\nconsole.log(JSON.stringify((()=>{{{ask}}})()))}}}}"
+    js = f"{BROWSER}\nconst FIGURES={json.dumps({"rn": RN, **figures})};\n{{{WORDS}\n{DRAWS}\n{HALO}\n{{{ALL}\nconsole.log(JSON.stringify((()=>{{{ask}}})()))}}}}"
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr[-1200:]
     return json.loads(done.stdout.strip().splitlines()[-1])
@@ -99,10 +104,10 @@ def test_nothing_a_year_ago_is_not_told_as_a_loss():
     """S399: Sigma Advanced Systems, July to September 2025: 0.57 a share as filed, all of it other income. The page said "from a loss"."""
     say = lambda was: page(share([quarter(e, .57, was) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.05)]), "return twoProfits()")  # noqa: E731
     got = say(0.0)
-    assert got["h6"].startswith("Profit a share: from nothing to \u20b92.05 without other income, ") and "a loss" not in json.dumps(got)
+    assert got["h6"].startswith("Profit a share: its own business from nothing to \u20b92.05; as filed ") and "a loss" not in json.dumps(got)
     each = page(share([quarter(ENDS[0], 1.0)]), "return [[2,0],[-2,0],[0,0],[2,-1],[-2,-1],[-2,1]].map(([a,b])=>growth(a,b,b,LEAST))")
     assert each == ["from nothing", "to a loss", None, "from a loss", "still a loss", "to a loss"]
-    assert say(-.3)["h6"].startswith("Profit a share: from a loss to \u20b92.05 without other income, ")
+    assert say(-.3)["h6"].startswith("Profit a share: its own business from a loss to \u20b92.05; as filed ")
 
 
 # ── 2, 4. a loss, and a year without sales ────────────────────────────────────

@@ -11,7 +11,7 @@ import pytest
 from src.newlook.lib import profits, rule_numbers
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("screener",)
+PAGES = ("screener", "stock")
 # "the list" in its plain sense: what the exchange or a file holds, what a reader pastes. A new one is added here with its reason, or written anew.
 PLAIN = ("exchange’s list", "exchange’s main list", "list of splits", "list of holidays", "list of companies", "main list")
 

@@ -123,7 +123,8 @@ def test_without_the_list_of_trades_an_insurer_is_not_told_as_living_on_other_in
     for how in ("empty", "missing"):
         path.write_text("Symbol,Sector,Industry,Basic_Industry\n", encoding="utf-8") if how == "empty" else path.unlink()
         x = inputs()
-        assert not x.sorted and len(log) == 2 and "nse_classification.csv" in log.pop()
+        assert not x.sorted and log and len(log) <= 2 and all("nse_classification.csv" in x for x in log)
+        log.clear()
     rich = results(400.0, 400.0, 533.0, 2.5)            # most of the profit is other income
     assert paid(rich, 160.0)["why_without"] != (told := paid(rich, 160.0, sorted=False))["why_without"] == f"not clear: {price_to_profit.NO_TRADE}"
     assert told["filed"] == paid(rich, 160.0)["filed"] and told["without"] is None

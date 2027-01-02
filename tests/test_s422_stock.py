@@ -64,7 +64,7 @@ def test_the_market_s_own_large_move_is_told_beside_the_share_s(monkeypatch):
     d = moved(monkeypatch, -6.78)
     assert d["market"] == [-6.78, 100]
     w, _ = said(price__market=d["market"], price__move=-7.9, price__larger=98)
-    assert w["h1"].endswith("<span>\u22127.9%, a very large move for it. The market fell 6.8%.</span>")
+    assert w["h1"].endswith("<span>\u22127.9%, a very large move for it, larger than on 98 of 100 days of the last year. The market fell 6.8%.</span>")
     assert said(price__market=[3.96, 99], price__move=.2, price__larger=9)[0]["h1"].endswith("a calm day for it. The market rose 4.0%.</span>")
     stuck = {"traded": 1.0, "usual": 9.0, "since": "2026-12-24", "free": None}
     assert said(price__market=[-6.78, 100], price__move=-5.0, at_limit={"now": "L", "L": [], "H": [], "of": 10, "run": {"L": False, "H": False}}, stuck=stuck)[0]["h1"].endswith("at its lowest allowed price all day. The market fell 6.8%.</span>")
@@ -109,7 +109,7 @@ def test_a_small_line_has_its_own_subject():
 def test_a_share_that_left_the_exchange_is_not_told_as_one_our_lists_leave_out():
     """JBCHEPHARM: "it buys only from its three lists, and JB Chemicals is on none of them"; it left the NSE, whoever lists it."""
     gone, other = (said(on=False, lists=[], who={"kind": k})[0]["rule"] for k in ("gone", "listed"))
-    assert gone.endswith("cannot buy it:</b> it is no longer traded on the NSE.") and other.endswith("it buys only from its three lists, and Sai Life is on none of them.")
+    assert gone.endswith("cannot buy it:</b> it is no longer traded on the NSE.") and other.endswith("it buys only from three groups of companies, and Sai Life is in none of them.")
 
 
 def test_a_loss_has_no_profit_to_set_a_price_against():
