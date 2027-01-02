@@ -124,4 +124,4 @@ Two readers who had not written the code went through the 306 finds of the trial
 | Dashboard against Actions, Sigma Advanced | a fall of 1.8% against 1.9% | 1.9: close 921.95, high 1,130.60. The Dashboard had counted from a rounded distance |
 | Dashboard, the deepest fall | "the deepest fall we know of is 66%" | 66% is one buying day; Backtest's other days go to 70% (`data/backtest_page.json`, J.days). Both are told |
 | Data, the faults | "they touch 9 shares" and "at least 9" | at least 9: not every share could be compared. All shares of the second fault are named |
-| Dashboard, the 50 strongest shares | years "up to November" | December is missing in the monthly file: its run of 1 January had prices to 31 December only. Expected with the next run (daily from 2 to 6 January); to be looked at after it |
+| Dashboard, the 50 strongest shares | years "up to November" | December was missing because the monthly file of 1 January had no close of the index for the 31st. Dashboard and Market now take it from the index's own closes, by the file's recipe: 26,150.55 to 25,309.90, −3.2%, the 50 strongest +1.4%. So 13 of 17 whole years |

@@ -278,7 +278,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     priced = len(pe) > 0 and pe.index[-1] == day
     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
     lead_days, best = mf.strongest(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history) if history else ([], None)
-    health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
+    health, nsdl = mf.with_the_index(_read("momentum_health.csv"), broad), _read("nsdl_fpi_daily.csv")      # as Market reads it
     rule = past_prices.rule_on_past_prices(day=day, way=True)
     if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
         rule["way"] = {**rule["way"], "low_index_pct": bf.number(_below(market, rule["way"]["fall"]["low"]))}

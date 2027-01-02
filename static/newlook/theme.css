@@ -447,7 +447,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .rd b{font-weight:var(--w-quiet)}
 .rd span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
 .rd strong{color:var(--ink);font-weight:var(--w-strong)}
-.rd span:nth-of-type(1){min-inline-size:var(--w0,0px)}.rd span:nth-of-type(2){min-inline-size:var(--w1,0px)}.rd span:nth-of-type(3){min-inline-size:var(--w2,0px)}
+.rd span:nth-of-type(1){min-inline-size:min(100%,var(--w0,0px))}.rd span:nth-of-type(2){min-inline-size:min(100%,var(--w1,0px))}.rd span:nth-of-type(3){min-inline-size:min(100%,var(--w2,0px))}
 /* phone: the figures of a touched place far down a tall picture stand at the upper edge while it is on the screen (theme.js) */
 @media (max-width:47.99em){.rd-far{position:sticky;inset-block-start:0;z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--ink)}}
 .rd-all{position:absolute;inset-inline:0;visibility:hidden;pointer-events:none;block-size:0;overflow:hidden}

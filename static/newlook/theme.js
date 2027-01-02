@@ -116,7 +116,7 @@ function frame(host,o){
   let g=null,rng=null,keep=null,drawn=false,last=0;
   const paint=(w=Math.floor(box.clientWidth))=>{if(w<120)return;/* on the phone a picture runs from edge to edge; its words keep the margin */g=o.draw(w,phone.matches&&host.classList.contains('viz')?16:0);svg.setAttribute('viewBox',`0 0 ${w} ${g.h}`);svg.setAttribute('height',g.h);svg.innerHTML=g.svg;if(g.lies)lies(box,g.lies);o.painted?.(svg,g,w);
     if(rng){if(o.near)Object.assign(rng.style,{left:0,width:'100%',top:(g.top||0)+'px',height:((g.bot||g.h)-(g.top||0))+'px'});
-      else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:a+'px',width:Math.max(1,b-a)+'px',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
+      else{const a=g.x(0),b=g.x(o.n-1);Object.assign(rng.style,{left:100*a/w+'%',width:100*Math.max(1,b-a)/w+'%',top:g.top+'px',height:(g.bot-g.top)+'px'})}}};
   if(o.n){
     const words=t=>t.h+': '+t.r.map(r=>r[2]+' '+r[1]).join(', ');
     const bits=t=>[el('b','',t.h),...t.r.map(([c,v,n,k])=>{const s=el('span');if(c){const m=el('i',k||'');m.style.background=c;s.append(m)}s.append(el('strong','',v),document.createTextNode(' '+n));return s})];
