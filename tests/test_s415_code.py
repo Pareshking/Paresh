@@ -267,3 +267,15 @@ def test_the_guides_year_begins_where_the_high_is_counted_and_shows_its_day():
     assert "year = days[max(0, year_window_start(days, len(days) - 1)):]" in source and ".union([p[year].idxmax()])" in source
     days = pd.bdate_range("2025-11-03", "2027-01-01")
     assert days[year_window_start(days, len(days) - 1)] == pd.Timestamp("2026-01-01")
+
+
+def test_a_list_that_could_not_be_read_has_no_shares_no_record_and_no_plan():
+    """The sectors file taken away on 2 January 2027: Guide and Data, which ask for the shares without asking `unread`, could not be drawn."""
+    from src.newlook.figures import guide
+    from src.newlook.lib import systems
+    y = systems.System.__new__(systems.System)
+    y.__dict__.update(unread="nse_tv_classification.csv", ledger={"months": {"2026-12": {"origin": "recorded"}}}, system="750")
+    assert len(y.book) == 0 and "Symbol" in y.book and y.record == {} and y.emptied is None
+    assert list(y.plan.buys) == [] and guide.holdings(y) == ([], []) and guide.live_line(y, None) == []
+    script = (Path(guide.__file__).parents[3] / "static/newlook/pages/guide/page.js").read_text(encoding="utf-8")
+    assert "D.unread?'Which shares the list holds could not be read just now.'" in script and "...D.unread?[]:[['on'" in script
