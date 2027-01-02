@@ -1,0 +1,20 @@
+/* Back, and a page's own way back, inside the host's outer page (S433): Screener, a share, its own link back, Back, the menu, Back three times.
+       node scripts/newlook_host.mjs 8700 http://127.0.0.1:8612 &   node scripts/newlook_back.mjs http://127.0.0.1:8700        (or the real host's address) */
+import {createRequire} from 'node:module';
+const {chromium,devices}=createRequire(import.meta.url)('playwright');(async()=>{const A=process.argv[2],b=await chromium.launch(),c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();let bad=0;
+const t0=Date.now(),say=(...a)=>console.log(((Date.now()-t0)/1000).toFixed(1),...a);p.on('pageerror',e=>say('ERR',e.message.slice(0,200)));
+const fr=()=>p.frames().find(f=>/\/~\/\+\//.test(f.url()))||p.mainFrame();
+const where=()=>fr().evaluate(()=>({path:location.pathname.replace('/~/+','')+location.search,h:[...document.querySelectorAll('h1')].map(x=>x.innerText.replace(/\n/g,' ').slice(0,50)).filter(Boolean).join('|'),y:Math.round(scrollY)})).catch(()=>({}));
+const ready=async w=>{for(let i=0;i<90;i++){const q=await where();if(q.h&&(!w||q.path===w||q.path.startsWith(w.replace("*",""))))return q;await p.waitForTimeout(500)}return where()};
+const see=async(w,want)=>{const q=await ready(want);await p.waitForTimeout(1500);const r=await where(),ok=r.path===want||want.endsWith('*')&&r.path?.startsWith(want.slice(0,-1)),top=new URL(p.url());if(!ok||top.pathname+top.search!==r.path)bad++;say(ok?'ok ':'BAD',w,'want',want,'got',r.path,'top',top.pathname+top.search,'y',r.y,'|',r.h);return r};
+const press=async sel=>{const L=fr().locator(sel),k=await L.evaluateAll(a=>a.findIndex(x=>x.offsetParent&&x.getBoundingClientRect().height>5));if(k<0){say('no',sel);bad++;return}await L.nth(k).evaluate(x=>x.scrollIntoView({block:'center'}));await p.waitForTimeout(700);await L.nth(k).tap();await p.waitForTimeout(1500)};
+const back=()=>p.evaluate(()=>history.back());
+await p.goto(A+'/screener',{waitUntil:'domcontentloaded',timeout:60000});await see('open','/screener');
+await press('a[href*="stock?stock="]');const s1=await see('Screener to a share','/stock*'.replace('*','?*'));
+await press('#backto');await see('its own way back','/screener');
+await press('a[href*="stock?stock="]');await see('a share again','/stock?*');await back();await see('Back','/screener');
+await press('a[href*="stock?stock="]');await see('a share','/stock?*');
+await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/market$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Market','/market');
+await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/sectors$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Sectors','/sectors');
+await back();await see('Back 1','/market');await back();await see('Back 2','/stock?*');await back();await see('Back 3','/screener');
+say(bad?'FAULTS '+bad:'all well');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)});
