@@ -73,14 +73,13 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/holidays.csv` | 57 | date, description, special_session, source | `date` 2025-01-26 to 2027-12-25 | nse_reference_sync |
 | `data/reference/nse/index_total_return.csv` | 6,865 | date, nifty_500, nifty_50, nifty_100, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, nifty_total_market | `date` 1999-06-01 to 2027-01-01 | nse_reference_sync |
 | `data/reference/nse/index_total_return_styles.csv` | 3,497 | date, nifty100_alpha_30, nifty100_enhanced_esg, nifty100_esg, nifty100_esg_sector_leaders, nifty100_liquid_15, nifty100_quality_30, nifty200_momentum_30, nifty200_quality_30, nifty500_value_50, nifty50_equal_weight, nifty50_value_20, nifty_alpha_50, nifty_alpha_low_volatility_30 ... (+11) | `date` 2012-11-19 to 2027-01-01 | nse_reference_sync |
-| `data/reference/nse/shares_filed.csv` | 8,018 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-27 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse/index_weights.csv` | 85 | date, index, kind, name, weight | `date` 2026-12-31 to 2026-12-31 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
 | `data/reference/nse/owner_kinds.csv` | 1,520 | ticker, kind, name, through, part, all, day, filed, why | `day` 2026-09-30 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
 | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
-| `data/reference/nse/shares_filed.csv` | 8,018 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-27 | read once, 3 Jan 2027, by `scripts/collect_filed_shares.py` from R2 and NSE (S461); each night by nse_reference_sync from 6 Jan |
+| `data/reference/nse/shares_filed.csv` | 8,083 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-29 | read once, 3 Jan 2027, by `scripts/collect_filed_shares.py` from R2, NSE and, for 65 companies, BSE (S461); each night by nse_reference_sync from 6 Jan |
 | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
 | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
 | `data/reference/nse_classification.csv` | 2,492 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
