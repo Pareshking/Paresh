@@ -1,0 +1,7 @@
+const L=require('./lib.js');(async()=>{const b=await L.chromium.launch();const x=await L.open(b,'backtest',390);await L.folds(x.f);const txt=()=>x.f.evaluate(()=>document.body.innerText.replace(/[ \t]+/g,' '));let t=await txt();
+const say=(w,a=60,z=200)=>{const i=t.indexOf(w);console.log('==',w,i<0?'NOT THERE':t.slice(Math.max(0,i-a),i+z).replace(/\n/g,' / '))};
+say('of them change two');say('of two rules at once');say('every share it held');say('Tax as on');say('Two counts to November');say('hardly traded');say('without a day of their own');say('last 126 days');
+await x.f.evaluate(()=>{[...document.querySelectorAll('button')].find(e=>/Your own test/.test(e.innerText)&&e.offsetParent).click()});await x.p.waitForTimeout(900);
+const r=await x.f.evaluate(()=>{const i=[...document.querySelectorAll('input[type=radio]')].find(e=>/total/i.test(e.value)||/Nifty Total Market/.test(e.closest('label')?.innerText||''));if(!i)return'no list radio';i.click();return i.name+' '+i.value});await x.p.waitForTimeout(600);console.log('list',r);
+console.log(await x.f.evaluate(()=>{const a=document.querySelector('[data-o="shares:auto"]');const o=[...document.querySelectorAll('[data-o^="shares:"]')].filter(e=>!e.hidden).map(e=>e.innerText.replace(/\s+/g,' '));return JSON.stringify(o)}));
+t=await txt();say('1 change',40,160);say('changes, not run',60,100);await x.p.screenshot({path:'pics/s448_own.png'});console.log(x.p.said);await b.close()})()
