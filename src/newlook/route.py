@@ -57,7 +57,8 @@ def _rest(look: Any) -> None:
     memory.release_freed_memory()
     metrics.note("script_outcome", "ok")
     metrics.note("script_run_completed_at_s", metrics.since_start())
-    st.markdown(f'<div id="umiya-startup-metrics" style="display:none">{safe_json(metrics.public_snapshot())}</div>', unsafe_allow_html=True)
+    # st.html, not st.markdown: its one hidden line would fetch 440 kB more of Streamlit's Markdown reader on a first visit (S422)
+    st.html(f'<div id="umiya-startup-metrics" style="display:none">{safe_json(metrics.public_snapshot())}</div>')
 
 
 def go(look: Any) -> Any:

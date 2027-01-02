@@ -44,9 +44,9 @@ def _check_clean(at: AppTest, stage: str) -> None:
 
 
 def _startup_facts(at: AppTest) -> dict:
-    for m in at.markdown:
-        if "umiya-startup-metrics" in m.value:
-            found = re.search(r">(\{.*\})<", m.value, re.S)
+    for said in [m.value for m in at.markdown] + [e.proto.body for e in _elements(at, "html")]:       # the new look writes it with st.html
+        if "umiya-startup-metrics" in said:
+            found = re.search(r">(\{.*\})<", said, re.S)
             if found:
                 return json.loads(found.group(1)).get("facts", {})
     _fail("startup metrics block missing")
