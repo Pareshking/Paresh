@@ -24,7 +24,9 @@ LIVE_WEIGHTS = (0.10, 0.30, 0.30, 0.20, 0.10)
 LISTS: dict[str, tuple[str, int, int]] = {
     "n500": ("nifty_500", 500, 0), "n50": ("nifty_50", 50, 0), "n100": ("nifty_100", 100, 7), "next50": ("nifty_next_50", 50, 7),
     "mid150": ("nifty_midcap_150", 150, 201), "small250": ("nifty_smallcap_250", 250, 201),
-    "micro250": ("nifty_microcap_250", 250, 267), "n750": ("nifty_total_market", 750, 268)}
+    "micro250": ("nifty_microcap_250", 250, 267), "n750": ("nifty_total_market", 750, 268),
+    "n1000": ("nifty_1000", 1000, 328)}         # NSE began it in November 2026 and names nobody of the days before 30 October: a test opens in November 2027 (S454)
+SHORTEST = 12                                   # months
 
 # Which months count, and how much: 1, 3, 6, 9 and 12.
 MONTHS: dict[str, tuple[float, ...]] = {
@@ -112,7 +114,7 @@ _ALL = [
     _s("next", "when", "off", "off on", says="The money of a sale between two reviews buys the next share at the same close."),
     # the market
     _s("filter", "mkt", "off", "off buy half all", [("c", 1, 99)], "While the index is under its average: buy nothing, half in cash, all in cash, or c and a part in cash."),
-    _s("fidx", "mkt", "n500", list(LISTS), says="Which index."),
+    _s("fidx", "mkt", "n500", [k for k in LISTS if k != "n1000"], says="Which index."),
     _s("favg", "mkt", "200", "200", [("", 10, 500)], "Which average of it."),
     _s("rough", "mkt", "off", "off 20", [("", 5, 60)], "The part in shares falls so that swings are at most this a year."),
     # the money
@@ -385,7 +387,7 @@ def _percent(text: str) -> float:
 def _numbers(v: Mapping[str, str], preset: str) -> dict:
     """The fields of Rules that `v` (every setting, its value) stands for."""
     size = LISTS[v["list"]][1]
-    shares = (20 if v["list"] == "n500" else max(5, round(size * .04))) if v["shares"] == "auto" else \
+    shares = (20 if v["list"] in ("n500", "n1000") else max(5, round(size * .04))) if v["shares"] == "auto" else \
         max(1, round(size * _percent(v["shares"][1:]))) if v["shares"][0] == "p" else int(float(v["shares"]))
     o = dict(list=LISTS[v["list"]][0], first=int(v["from"]), last=int(v["to"]) - 1 if v.get("to") else None, shares=shares,
              place=sold_below(shares) if v["place"] == "auto" else int(float(v["place"])))
@@ -489,12 +491,23 @@ def make(changes: Mapping[str, str] | None = None, preset: str = "live") -> Test
     return Test(preset, changes, rules, tuple(_does_nothing(v, changes)))
 
 
+TOO_SHORT = "The test needs at least twelve months."
+
+
+def long_enough(t: Test, last: pd.Timestamp) -> None:
+    """CannotRun when the months to `last`, the last day on file, are too few: the same bound as for a last month that was named (`_possible`)."""
+    through = (pd.Period(last, "M") - FIRST_BOOK).n
+    if (through if t.rules.last is None else min(through, t.rules.last)) - t.rules.first < SHORTEST - 1:
+        late = [k for k in LISTS if LISTS[k][0] == t.rules.list and LISTS[k][2] == t.rules.first]
+        raise CannotRun("list" if late else "from", f"{TOO_SHORT} This index’s list begins in {FIRST_BOOK + t.rules.first:%B %Y}." if late else TOO_SHORT)
+
+
 def _possible(v: Mapping[str, str], r: Rules, changes: Mapping[str, str]) -> None:
     if r.last is not None:
         if r.first >= r.last:
             raise CannotRun("from", "The first month comes after the last, or the index starts later than your last month.")
-        if r.last - r.first < 11:
-            raise CannotRun("from", "The test needs at least twelve months.")
+        if r.last - r.first < SHORTEST - 1:
+            raise CannotRun("from", TOO_SHORT)
     if r.place < r.shares:
         raise CannotRun("place", f"It would sell what it has just bought: {r.shares} shares are bought, and all below place {r.place} are sold.")
     if r.rsi_buy and r.rsi_keep and v["rsi"] != "L55" and r.rsi_buy[1] <= r.rsi_keep:
