@@ -1,0 +1,17 @@
+9b0c2c35 S172, step 2: the plan for the jobs that commit their data (no code)
+61473a54 Join the Nifty 500 pages, corrected prices in own tests, one tax rule and the evening's answers (S446, S456, S459)
+37a345e9 Merge remote-tracking branch 'origin/claude/b-own-test-prices' into a-sunday
+3694bc13 S459's row: built, old and new figures written
+4dca12c5 S459: one tax rule for the times of profit and the charts; Symphony's chart no longer invents outside owners
+6bb7ac7e Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+c3712aba The user's answers of 2 January, 20:57: eight questions and the Nifty 500 (S375, S390, S402, S339, S410, S446, S459)
+e8d57bf1 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+97e85583 The audit looks for large dividends after 9 October too; S141, S188, S212 closed, S247 and S163 brought up to date (S458)
+e2f312e4 S458 group 2: S247, S331, S141, S212, S163, S188 and S332 read and measured
+2c2edbe9 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+1fb2e4c0 To-do file: the clash of two versions settled (S456)
+4ecbe99a S456: the index file's name is written in one module
+b6e802f5 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+6b1240a3 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+5e80599c Merge branch 'b6/x_s456' into b6/b-own-test-prices
+eeea0565 S456: a reader's own test is counted again when a past price was corrected

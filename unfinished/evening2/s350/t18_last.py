@@ -1,0 +1,10 @@
+from base import *
+import pickle
+x=pickle.load(open(W+'spreads_new.pkl','rb')); print('index above its 200-day average, side note')
+# drift after results on the exchange's raw closes, never corrected: middle shares, so that a split or bonus cannot move the answer
+p=pd.read_parquet(NEW+'nse_raw_pack.parquet',columns=['date','mkt','series','symbol','close']); p=p[(p.mkt=='N')&p.series.isin(['EQ','BE'])]; p['symbol']=p.symbol.astype(str); p['date']=pd.to_datetime(p.date); q=pd.read_csv(S+'s360/out/results_used.csv',usecols=['share','quarter_end','told','result_session'],parse_dates=['quarter_end','told','result_session']).dropna().drop_duplicates(['share','quarter_end'])
+p=p[p.symbol.isin(set(q.share))].drop_duplicates(['date','symbol']); w=p.pivot(index='date',columns='symbol',values='close').astype(float); w=w.ffill(limit=5); A=w.to_numpy(); q=q[q.share.isin(w.columns)]; i=w.index.searchsorted(q.result_session); j=w.columns.get_indexer(q.share); k=(i>0)&(i+61<len(w)); q,i,j=q[k].copy(),i[k],j[k]; q['mv']=A[i,j]/A[i-1,j]-1; q['nx']=(A[i+61,j]/A[i+1,j]-1)*100; q=q[np.isfinite(q.mv)&np.isfinite(q.nx)&(q.mv.abs()<.3)]; g=q.groupby('quarter_end'); q=q[g.share.transform('size')>=100]; r=q.groupby('quarter_end').mv.rank(pct=True); o=q[r>.8].groupby('quarter_end').nx.median()-q[r<=.2].groupby('quarter_end').nx.median(); show('raw closes, middle share of the best less the worst fifth',o.index,o.to_numpy(),L=4); print('ahead in',(o>0).sum(),'of',len(o),'results',len(q))
+# the clearest p-values, by the size of the range, for the count of ideas
+import math
+for nm,m,l,h in (('drift',3.23,2.65,3.88),('crossed the average',-4.9,-7.6,-2.3),('founders cut',-8.5,-14.1,-3.6),('three healthiest',4.0,1.8,6.5),('worst sector',-12.3,-21.8,-3.4),('20 most traded',-4.4,-8.3,-.9),('fear index',2.95,.8,5.3),('ten giants',-3.6,-6.5,-.5),('growers',1.63,-.2,3.46),('three-year losers',-.42,-.83,0)):
+    z=abs(m)/((h-l)/3.92); pv=math.erfc(z/2**.5); print(f'{nm:24s} z {z:.1f} p {pv:.5f} x190 {min(1,pv*190):.3f} x40 {min(1,pv*40):.3f}')

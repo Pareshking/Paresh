@@ -1,3 +1,4 @@
+62939394 S390, pages: who waits after a check, and for which sale
 7f1afe7a feat(record): a new share is bought only for an old one really sold, on from February 2027's book (S390, the user's yes of 2 January)
 0e644ddb docs(record): S390 built and off: where it is, both tables, how it was checked, what comes before switching it on
 f01d2abb fix(record): the tables of S390 read a stored later evening too
