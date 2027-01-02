@@ -6,6 +6,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
+from src.engine.actions import off_list_reasons
 from src.newlook.figures import guide, screener, stock, watchlist
 from src.newlook.lib import everybody, stock_words, systems, version
 from tests.test_s388_small_pages import _list
@@ -59,3 +60,9 @@ def test_a_list_without_a_month_on_record_has_no_first_one():
     months = {"2026-11": {"origin": "backfill"}, "2026-12": {"origin": "backfill"}}
     assert screener.live(NS(ledger={"months": months})) is None
     assert screener.live(NS(ledger={"months": months | {"2027-02": {"origin": "recorded"}}})) == "2027-02-01"
+
+
+@pytest.mark.parametrize("system,name", [("500", "Nifty 500"), ("1000", "Nifty 1000")])
+def test_a_share_that_left_the_index_is_told_by_the_indexs_name(system, name):
+    """Watchlist prints the reason as it is: "not in the 500" names nothing."""
+    assert off_list_reasons(["X"], system, "2027-01-29", list_name=system) == {"X": f"not in the {name} from 29 Jan 2027"}
