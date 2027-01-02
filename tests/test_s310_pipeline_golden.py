@@ -23,7 +23,9 @@ import pytest
 from src.engine import pipeline
 
 # (output hash, PIPELINE_VERSION). Updated only together with the version: see _what_to_do below.
-GOLDEN = ("8fec6178123cd2e1", "v4_calendar_periods_3f2c1726")
+GOLDEN = ("8fec6178123cd2e1", "v4_calendar_periods_def316cb")
+# The same with config.RANKING_AS_BACKTEST off (S402): the version of every table published before it, so that switching back is a whole way back.
+WITHOUT_S402 = ("8fec6178123cd2e1", "v4_calendar_periods_3f2c1726")
 
 WEIGHTS = (0.1, 0.3, 0.3, 0.2, 0.1)   # typed, not DEFAULT_LOOKBACK_WEIGHTS: the weights are a contract term of their own
 FLOATS = ("Score", "1M Return", "3M Return", "6M Return", "9M Return", "12M Return")
@@ -122,8 +124,11 @@ def test_the_fixed_frame_ranks_to_the_stored_output_under_the_stored_version(mon
     # The version as production computes it: the weekly NSE fill on, its default, whatever this shell's
     # UMIYA_SCREENER_WEEKLY_FILL says (the setting is in the digest).
     monkeypatch.setattr(config, "SCREENER_WEEKLY_NSE_FILL", True)
+    monkeypatch.setattr(config, "RANKING_AS_BACKTEST", True)
     now = (output_hash(rank_df, as_of), pipeline.pipeline_version())
     assert now == GOLDEN, _what_to_do(now)
+    monkeypatch.setattr(config, "RANKING_AS_BACKTEST", False)
+    assert (now[0], pipeline.pipeline_version()) == WITHOUT_S402
 
 
 def test_the_frame_exercises_the_rules_the_hash_is_meant_to_see(monkeypatch):
