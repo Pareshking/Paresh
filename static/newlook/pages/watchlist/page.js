@@ -11,7 +11,7 @@ const area=(pts,y0,c,o)=>`<path d="${pathOf(pts)}L${pts.at(-1)[0].toFixed(1)} ${
 const link=(h,t)=>`<a href="${h}">${t} ${ico('right')}</a>`,out=(...a)=>`<p class="out">${a.join('')}</p>`;
 const stock=c=>toShare(c)+'&from='+document.body.className.replace(/.*pg-(\w+).*/,'$1');   // the Stock page leads back to where one came from
 const facts=rows=>`<dl class="fx num">${rows.filter(Boolean).map(([a,b,c])=>`<div><dt>${a}</dt><dd><b>${b}</b>${c?` <span>${c}</span>`:''}</dd></div>`).join('')}</dl>`;
-const table=(head,rows,c='',name='')=>`<table class="tbl num ${c}"${name?` aria-label="${name}"`:''}><thead><tr>${head.map((h,i)=>i?`<th scope="col">${h}</th>`:`<td>${h}</td>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+const table=(head,rows,c='',name='')=>`<div class="push"><table class="tbl num ${c}"${name?` aria-label="${name}"`:''}><thead><tr>${head.map((h,i)=>i?`<th scope="col">${h}</th>`:`<td>${h}</td>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* every reading of a picture stands in one place, one of them seen: the line never changes its height */
 const readings=(host,all)=>{host.className='rds num';host.setAttribute('aria-hidden','true');host.innerHTML=all.map(([k,h])=>`<p class="rd" data-r="${k}">${h}</p>`).join('');const show=k=>{const on=host.querySelector(`[data-r="${k}"]`)||host.firstChild;$$('p',host).forEach(p=>p.classList.toggle('on',p===on))};show(all[0][0]);return show};
 const bit=(c,v,n,k='')=>`<span>${c?`<i class="${k}" style="background:${c}"></i>`:''}<strong>${v}</strong> ${n}</span>`;

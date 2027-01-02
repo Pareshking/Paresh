@@ -160,7 +160,7 @@
 /* a share on the list: a round dot; the bar is the whole list */
 .on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
 /* names without the dot stand under those with it */.ten:has(.on20) th[scope=row]:not(:has(.on20)){padding-inline-start:1.02rem}.ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
-.mnow th[scope=row]{white-space:normal}.mnow+.fx>div:first-child{border-block-start:0}.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
+.mnow th[scope=row]{white-space:normal}.push:has(>.mnow)+.fx>div:first-child{border-block-start:0}.ivc{margin-block-start:var(--s3)}.push:has(>.ten)+.fine{margin-block-start:.5rem}
 .sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
 .se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
 .ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
@@ -220,3 +220,5 @@
 @media (max-width:47.99em){.chips.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;overflow:visible}.chips.four span{padding-inline:.5rem;text-align:center}} /* two and two: four in one row touched their own edges */
 /* a phone with letters twice as large: the list is cut at the edge of the screen (its map's ground is wider), and a lead of +19 read "+1". There the name gives way, and the page can be pushed sideways as every other */
 @media (max-width:19.9em){#list{overflow-x:visible}.lh,.se>summary{grid-template-columns:minmax(0,7.4rem) minmax(0,1fr) 3.7rem .7rem}.se .nm small em{white-space:normal}}
+/* tables are pushed inside their own boxes, not the page (S464) */
+@media (max-width:16em){.ixs{min-inline-size:17rem}.rd strong{white-space:normal;flex:initial}}

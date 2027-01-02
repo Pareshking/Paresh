@@ -87,3 +87,5 @@
 
 /* the arrow of a company found: in its line, not where the glass of the field stands */
 .fam .hits button .ic{position:static;display:inline-block;inline-size:1.1em;block-size:1.1em;margin-inline-start:.2em;vertical-align:-.18em}
+/* letters up to twice as large on a phone (S464): the three numbers stand under each other */
+@media (max-width:14.9em){.three3{grid-template-columns:minmax(0,1fr)}}

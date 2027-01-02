@@ -24,7 +24,7 @@
 .fx dt,.fx dd span{color:var(--ink2)}.fx .sub{display:block}
 .fx+.fine,.fx+.out{margin-block-start:var(--s3)}
 /* figures of two days or of several indices: what they have in common stands once, in the head (S437) */
-.nowago .was{color:var(--ink2);font-weight:var(--w-text)}.nowago thead td{text-align:start;padding-inline-start:0;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}.nowago+.fx>div:first-child{border-block-start:0}.six .nowago,.six .nowago+.fx{max-inline-size:44rem}
+.nowago .was{color:var(--ink2);font-weight:var(--w-text)}.nowago thead td{text-align:start;padding-inline-start:0;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}.push+.fx>div:first-child{border-block-start:0}.six .nowago,.six .push+.fx{max-inline-size:44rem}
 /* the colour of the letters by its looks: dark by day, white on a dark screen and in the dark part (S439) */
 .bynight{display:none}@media (prefers-color-scheme:dark){.byday{display:none}.bynight{display:inline}}.deep .byday{display:none}.deep .bynight{display:inline}
 /* ---- the first screen of Indices: six rows, and under them one picture over the whole width on its own ground ---- */
@@ -152,3 +152,4 @@
 #behind{border-block-end:0}
 /* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
 @media (max-width:16.9em){.sh,.six .it>summary{min-inline-size:22rem}}
+@media (max-width:16em){.yt{min-inline-size:19rem}#kind,#meas,#who,#what{flex-wrap:wrap}}

@@ -96,8 +96,9 @@ function shape() {
   const add = (b, box, deep) => {const x = Math.max(0, b.left), w = Math.min(W, b.right) - x, y = b.top + y0; if (w >= 3 && b.height >= 3 && y <= end) r.push([x, y, w, b.height].map(Math.round).concat((box ? 1 : 0) + (deep ? 2 : 0)))};
   const walk = e => {
     const b = e.getBoundingClientRect();
-    if (b.top + y0 > end || e.matches('.kick,.vh,[popover]') || !e.checkVisibility?.({opacityProperty: true, visibilityProperty: true})) return;
-    const s = getComputedStyle(e), deep = !!e.closest('.deep');
+    const s = getComputedStyle(e);      // a box that is not drawn itself (.push) still holds what is
+    if (b.top + y0 > end || e.matches('.kick,.vh,[popover]') || s.display !== 'contents' && !e.checkVisibility?.({opacityProperty: true, visibilityProperty: true})) return;
+    const deep = !!e.closest('.deep');
     if (/^(svg|img|canvas)$/i.test(e.tagName)) return add(b, b.width > 24 && b.height > 24, deep);
     if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) || b.height < innerHeight * .3 && (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) add(b, 1, deep);
     for (const n of e.childNodes) if (n.nodeType === 1) walk(n); else if (n.nodeType === 3 && n.textContent.trim()) {

@@ -108,3 +108,6 @@
 @media (max-width:40em){#stilltab thead th{inline-size:22%;padding-inline-start:.5rem}}
 /* letters at 150% on a phone leave 260 px: the table of the lists on disk keeps inside the screen (S422) */
 @media (max-width:19em){.disk :is(th,td){padding-inline:.15rem 0;font-stretch:78%;font-size:var(--f-min);white-space:normal}}
+/* letters up to twice as large on a phone (S464): ten days in two rows */
+@media (max-width:16em){.under1 .wrap{grid-template-columns:minmax(0,1fr)}.ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:14.9em){.steps li{grid-template-columns:minmax(0,1fr);gap:0}.steps li b{text-align:start}}

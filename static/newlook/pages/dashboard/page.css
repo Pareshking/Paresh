@@ -96,7 +96,7 @@
 @media (min-width:48em) and (max-width:84em){.res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .6rem}.res tbody tr:not(.under-row)>*{padding-block-end:.15rem}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:var(--fx-145);color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
-.res+.read,#res .read+.fine{margin-block-start:.6rem}
+.push+.read,#res .read+.fine{margin-block-start:.6rem}
 .strip{display:block;position:relative;block-size:1.75rem;background:linear-gradient(var(--hair),var(--hair)) 0 50%/100% 1px no-repeat}
 .strip i{position:absolute;inset-block-start:50%;translate:-50% -50%}
 .strip .zero{inline-size:1.5px;block-size:100%;background:var(--ink)}
@@ -110,7 +110,7 @@
 .stuck th,.stuck td{text-align:end;padding:.45rem 0 .3rem .6rem;border-block-end:1px solid var(--hair)}
 .stuck th:first-child,.stuck td:first-child{text-align:start;padding-inline-start:0}
 .stuck .s td{font-weight:var(--w-strong)}
-.stuck~.fine{margin-block-start:.4rem}
+.push:has(>.stuck)~.fine{margin-block-start:.4rem}
 @media (min-width:22.5em){.rg{white-space:nowrap}}
 @media (max-width:47.99em){
   .res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .7rem}
@@ -345,3 +345,7 @@
 
 /* what is drawn here keeps its colours where the reader has set his own */
 @media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.rule4 .at,.months i,.ut::before{forced-color-adjust:none}}
+/* letters up to twice as large on a phone (S464): the names of the first table take two lines, the four days stand two and two */
+@media (max-width:19.9em){.four{grid-template-columns:minmax(0,1fr)}.four .push{margin-inline:calc(-1*var(--gut))}.rule4{margin-inline:0}}
+@media (max-width:16.9em){.score th[scope=row]{white-space:normal}.days{grid-template-columns:repeat(2,minmax(0,1fr))}.lol.past span{white-space:normal}}
+@media (max-width:14.9em){.fourfig{grid-template-columns:auto}.fourfig b{margin-block-end:.3rem}.rule4{min-inline-size:23rem}.heat table{min-inline-size:18rem}.ut{block-size:6rem}.ut small{inset-block-start:4.55rem}}

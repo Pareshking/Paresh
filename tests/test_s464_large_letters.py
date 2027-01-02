@@ -5,11 +5,31 @@ An em in a media query is the browser's own letter: a phone of 390 px is 24.4em 
 use (320 px) is 20em, so that a rule below 19.9em touches nobody whose letters have the usual size."""
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
+
+import pytest
 
 from src.newlook import pages
 
+PAGES = sorted(p.name for p in (pages.STATIC / "pages").iterdir() if (p / "page.html").exists())
+NODE = shutil.which("node")
 THEME = (pages.STATIC / "theme.css").read_text(encoding="utf-8")
+FRAME = (pages.STATIC / "frame.js").read_text(encoding="utf-8")
+
+
+def _page(name: str, kind: str = "html") -> str:
+    return (pages.STATIC / f"pages/{name}/page.{kind}").read_text(encoding="utf-8")
+
+
+def _node(code: str):
+    if NODE is None:
+        pytest.skip("node is not installed")
+    done = subprocess.run([NODE, "-e", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-900:]
+    return json.loads(done.stdout)
 
 
 def _below(css: str, em: float) -> str:
@@ -35,3 +55,73 @@ def test_close_of_stands_over_its_day_and_not_on_the_name_of_the_page():
 def test_the_names_at_the_foot_stand_in_two_rows_with_large_letters():
     """Five names in one row ran into each other from 175% on. In two rows each keeps the height a finger needs."""
     assert ".stops{flex-wrap:wrap}.stops a{min-block-size:48px}" in _below(THEME, 19.5)
+
+
+# ---------- 2. a wide table is pushed by itself ----------
+def test_a_table_too_wide_is_pushed_in_its_own_box_and_not_the_page():
+    """Seven pages were pushed sideways for a table from 150% on, by 23 to 162 px: the words above and below it then ended outside the screen. A box that holds a
+    table alone is pushed; a table among words stands in a box of its own, which does not exist at the usual size."""
+    large = _below(THEME, 19.5)
+    assert re.search(r"^\.push\{display:contents\}$", THEME, re.M)
+    assert ".push{display:block" in large
+    box = re.search(r":is\(\.push,main :has\(>table:only-child\)\):not\(\.scroll\)\{([^}]*)\}", large)[1]
+    assert {"overflow-x:auto", "contain:inline-size", "position:relative"} <= set(box.split(";"))      # pushed; gives its width to no grid; keeps the words for the ear inside
+
+
+# tables that need no box: these hold on a screen of 12 letters by a rule of their own
+FITS = {"market": r'class="tbl num mini',       # letters drawn together below 19em
+        "backtest": r'class="otab num"',        # a grid of two to four figures below its name
+        "data": r'aria-label="\$\{name\}"'}     # put into boxes that are pushed at every width (.scroll)
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_every_table_stands_in_a_box_that_can_be_pushed(name):
+    """A new table among words must get its box, or the whole page is pushed again."""
+    bare = []
+    for kind in ("html", "js"):
+        text = _page(name, kind)
+        for m in re.finditer(r"<table\b[^>]*>", text):
+            end = text.find("</table>", m.end()) + len("</table>")
+            before, after = text[:m.start()], text[end:]
+            alone = re.search(r"<div\b[^<]*>\s*$", before) and after.lstrip().startswith("</div>") or re.search(r"innerHTML=`$|rows6=drawn_\?'':`$", before) and after[0] == "`"
+            months = name == "portfolio" and 'class="mg"' in m[0] and "host.innerHTML='<div class=\"push\">'+" in before[-900:]
+            if not (alone or months or 'class="ages"' in m[0] or name in FITS and re.search(FITS[name], m[0])):
+                bare.append(f"{kind} {text.count(chr(10), 0, m.start()) + 1}: {m[0]}")
+    assert not bare
+
+
+def test_how_old_each_figure_is_stands_under_its_name():
+    """The list at the foot of every page: name and day side by side were wider than the phone at 200%."""
+    assert ".ages,.ages :is(tbody,tr,th,td){display:block}" in _below(THEME, 12.2)
+
+
+def test_the_grey_places_while_a_page_loads_still_know_the_tables():
+    """A box that is not drawn itself counts as unseen in the browser (checkVisibility); what it holds is seen. Without this every table in such a box was missing
+    from the grey places of the next visit."""
+    shape = re.search(r"^function shape\(\) \{\n(?:  .*\n)+\}", FRAME, re.M)[0]
+    code = """
+const innerHeight=800,scrollY=0,width=()=>390;
+const el=(tag,display,box,kids=[])=>({nodeType:1,tagName:tag,display,childNodes:kids,children:kids,matches:()=>false,closest:()=>null,
+ checkVisibility(){return !/none|contents/.test(this.display)},getBoundingClientRect:()=>({left:box[0],top:box[1],width:box[2],height:box[3],right:box[0]+box[2],bottom:box[1]+box[3]})});
+const getComputedStyle=e=>({display:e.display,borderTopWidth:'0',borderLeftWidth:'0',backgroundColor:'rgba(0, 0, 0, 0)'});
+const pic=(y,d='inline')=>el('svg',d,[20,y,300,100]),none=[0,0,0,0];
+const main={children:[el('DIV','block',[0,0,390,600],[el('DIV','contents',none,[pic(50)]),el('DIV','none',none,[pic(200,'none')]),pic(350)])]};
+const $=s=>s==='main'?main:null,document={createRange:()=>({})};
+""" + shape + "\nconsole.log(JSON.stringify(shape().r))"
+    assert _node(code) == [[20, 50, 300, 100, 1], [20, 350, 300, 100, 1]]
+
+
+def test_the_sheet_of_one_s_own_test_keeps_its_button_in_sight():
+    """At 150% and more the button Apply ended outside the screen, and the last settings lay under the foot of the sheet, where no push brought them out."""
+    large = _below(_page("backtest", "css"), 16.25)
+    assert '"b g" auto/minmax(0,1fr) 5.6rem' in large and ".own .oset{padding-block-end:3rem}" in large
+
+
+@pytest.mark.parametrize("name,rule", [
+    ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
+    ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),
+    ("backtest", ".exten em,.exten>.exb{grid-column:1/-1}"), ("data", ".ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}"),
+    ("guide", ".three3{grid-template-columns:minmax(0,1fr)}")])
+def test_what_is_no_table_gives_way_by_itself(name, rule):
+    """Figures side by side, lists in columns and squares were as wide as the tables: they stand below each other or break."""
+    assert rule in _below(_page(name, "css"), 12.2)

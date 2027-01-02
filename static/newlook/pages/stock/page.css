@@ -107,7 +107,7 @@
 /* a question folded on every screen; its line carries the answer */
 .folds{margin-block-start:var(--s7);display:grid;gap:0 var(--cgap);align-items:start}
 .folds>.ask{border-block-start:1px solid var(--hair)}
-.folds:has(>.ask:not([hidden])){border-block-end:1px solid var(--hair)}.folds .tbl+h3{margin-block-start:var(--s5)}
+.folds:has(>.ask:not([hidden])){border-block-end:1px solid var(--hair)}.folds .push+h3{margin-block-start:var(--s5)}
 .folds .more{grid-template-columns:minmax(0,1fr);padding-block:var(--s2) var(--s5)}.folds .say{max-inline-size:46rem}
 .wide-t{overflow-x:auto}.folds h3{font-size:var(--f-body);margin-block:.6rem .1rem}
 .folds .tbl th:first-child{text-align:start;padding-inline-start:0}.folds .tbl td{font-weight:var(--w-text)}.folds .tbl td b{font-weight:var(--w-strong)}
@@ -136,7 +136,7 @@
 @media (max-width:22.4em){.codes{flex-wrap:wrap;white-space:normal}}
 #c-three .rd>span{white-space:normal}
 .crowd>.rd{padding-block-start:var(--s4)}
-.folds .tbl+p,.folds .wide-t+p,.folds .wide-t+div{margin-block-start:var(--s3)}
+.folds .push+p,.folds .wide-t+p,.folds .wide-t+div{margin-block-start:var(--s3)}
 @media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}}
 /* the room before the nearest rule: the Dashboard's bar, under the rule line */
 .near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty{display:none}

@@ -536,3 +536,12 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 @media (max-width:19.9em){.stops{flex-wrap:wrap}.stops a{min-block-size:48px}}
 /* "Close of" stands over its day, not on the page's name */
 @media (max-width:16em){.asof a{line-height:1.2;padding-block:.35rem}.asof .slim{display:block}}
+/* a table wider than the screen is pushed inside its own box; the page stays. A table among other words gets a box of its own: <div class="push"><table>...</div>, which is not there at any other width */
+.push{display:contents}
+@media (max-width:19.9em){.push{display:block;justify-self:stretch}:is(.push,main :has(>table:only-child)):not(.scroll){overflow-x:auto;contain:inline-size;position:relative;background:linear-gradient(270deg,var(--hair),transparent) 100% 0/0 100% no-repeat}
+  /* a shade at the right edge says that more lies there; it goes at the end (a browser that cannot tell draws none) */
+  @supports (animation-timeline:scroll()){:is(.push,main :has(>table:only-child)):not(.scroll){animation:more linear;animation-timeline:scroll(self inline)}@keyframes more{from,96%{background-size:1.25rem 100%}to{background-size:0 100%}}}
+  /* a picture in it keeps inside it: what reaches past its left edge cannot be pushed into sight */
+  .push .viz{margin-inline:0}.push .viz>:is(.rd,.under){padding-inline:0}}
+/* how old each figure is: the day under its name, where the two no longer stand side by side */
+@media (max-width:16em){.ages,.ages :is(tbody,tr,th,td){display:block}.ages th{inline-size:auto;border-block-end:0;padding-block-end:0}.ages td{padding-block-start:0}}

@@ -137,9 +137,9 @@ function hero(v,k,L){
     :[`The market is the ${L.ix.n}, 750 Indian companies: the larger one is, the more it counts.`,`The market: ${L.ix.n}, 750 companies.`];
   /* two figures of ten or more need more room: they stand a little smaller where there is little */
   $('#score').classList.toggle('two-digit',[v.now_,v.idx].some(x=>Math.abs(x)>=9.95));
-  $('#score').innerHTML=`<table class="num"><caption class="vh">The portfolio beside ${L.ix.a}, over the same days</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>Portfolio</th><th scope="col"><i class="key mkt"></i>${L.ix.h.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
+  $('#score').innerHTML=`<div class="push"><table class="num"><caption class="vh">The portfolio beside ${L.ix.a}, over the same days</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>Portfolio</th><th scope="col"><i class="key mkt"></i>${L.ix.h.replace(/ (?=\d)/,'<span class="b3"> </span>')}</th></tr></thead><tbody>
     <tr><th scope="row">Since ${monthFrom(L.start)||day(L.start)}<small>${step(L.start,monthFrom(L.start)?4:0).slice(0,4)}</small></th>${cell('list_since',v.now_)}${cell('idx_since',v.idx)}</tr>
-    ${/* on the first trading day of a month the month and the day are one and the same */DAYS===1&&!v.noMonth?small(`${v.Mo}<small>one day, ${day(v.asOf,{wd:1})}</small>`,cell('list_month',v.mon),cell('idx_month',v.monIdx)):small(v.Mo,cell('list_month',v.mon),cell('idx_month',v.monIdx))+small(`On ${day(v.asOf,{wd:1})} alone`,cell('list_day',v.dayList),cell('idx_day',v.dayIdx))}</tbody></table>
+    ${/* on the first trading day of a month the month and the day are one and the same */DAYS===1&&!v.noMonth?small(`${v.Mo}<small>one day, ${day(v.asOf,{wd:1})}</small>`,cell('list_month',v.mon),cell('idx_month',v.monIdx)):small(v.Mo,cell('list_month',v.mon),cell('idx_month',v.monIdx))+small(`On ${day(v.asOf,{wd:1})} alone`,cell('list_day',v.dayList),cell('idx_day',v.dayIdx))}</tbody></table></div>
     <p class="fine"><span class="wide">After trading costs, before tax${PASTLY}. ${what[0]}</span><span class="slim">After costs, before tax${PASTLY}. ${what[1]}</span></p>`;
   ruler(v,k,fw);
   const R=D.rule,E9=R.since_1999;
@@ -167,8 +167,8 @@ function ruler(v,k,fw){
   const mark=(x,c)=>x<0?'':`<i class="at ${c}" style="left:clamp(.7rem,${(x/9*100).toFixed(1)}%,100% - .7rem)"></i>`;
   $('#four').innerHTML=`<h2 class="q">${v.late?`Four trading days to ${day(v.asOf)}`:'The last four trading days'}</h2>
     <p class="fourfig num"><span><i class="key yours"></i>Portfolio <b>${f1('list_four',sg(lf))}</b></span><span><i class="key mkt"></i>${MKT} <b>${f1('idx_four',sg(i4))}</b></span></p>
-    <div class="rule4" role="img" aria-label="${i4==null?`The ${MKT}\u2019s fall cannot be placed: its close is missing.`:`Falls over four trading days: under 3% ordinary, 3 to 5% bad, 5 to 7% rare, 7% or more extreme. ${i4<0?`This one, ${un(i4)}, is ${zones.find(z=>-i4>=z[1]&&-i4<z[2]||z[1]===7)[0]}.`:'The market did not fall.'}`}${lf==null||lf>=0?'':` The portfolio\u2019s fall, ${un(lf)}, stands at ${zl}.`}">
-      ${mark(on,'mk')}${mark(at2,'yo')}${zones.map(z=>`<span class="${on>=z[1]&&on<z[2]?'in':''}" style="flex:${z[2]-z[1]}"><b>${z[0]}</b><small>${z[3]}</small></span>`).join('')}</div>
+    <div class="push"><div class="rule4" role="img" aria-label="${i4==null?`The ${MKT}\u2019s fall cannot be placed: its close is missing.`:`Falls over four trading days: under 3% ordinary, 3 to 5% bad, 5 to 7% rare, 7% or more extreme. ${i4<0?`This one, ${un(i4)}, is ${zones.find(z=>-i4>=z[1]&&-i4<z[2]||z[1]===7)[0]}.`:'The market did not fall.'}`}${lf==null||lf>=0?'':` The portfolio\u2019s fall, ${un(lf)}, stands at ${zl}.`}">
+      ${mark(on,'mk')}${mark(at2,'yo')}${zones.map(z=>`<span class="${on>=z[1]&&on<z[2]?'in':''}" style="flex:${z[2]-z[1]}"><b>${z[0]}</b><small>${z[3]}</small></span>`).join('')}</div></div>
     <p class="say">${[i4==null?'The index\u2019s close is missing.':word,list,tail].filter(Boolean).join(' ')}</p>`;
 }
 function liveChart(v,L){
@@ -242,8 +242,8 @@ function results(v,k,L){
   const mom=r=>r.r?`<span class="rg">${sg(r.r[0])===sg(r.r[1])?sg(r.r[1]):sg(r.r[0]).replace('%','')+' to '+sg(r.r[1])}</span><small class="wide">one: ${sg(r.m)}</small>`:NA;
   const key=(r,w)=>r.k==='since'?w+'_since':!r.done?w+'_month':null,cell=(r,w,x)=>key(r,w)?f1(key(r,w),sg(x)):sg(x);
   /* on the phone the strip stands under its row, the full width of the screen; on the computer beside it */
-  $('#res').innerHTML=`<table class="res num${res.some(r=>Math.max(Math.abs(r.a),Math.abs(r.b))>=9.95&&(L.ix.own||r.r&&Math.min(...r.r.map(Math.abs))>=9.95))?' two-digit':''}"><caption class="vh">The portfolio beside ${L.ix.a} and NSE\u2019s momentum indices</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>Portfolio</th><th scope="col"><i class="key mkt"></i>${L.ix.h}</th><th scope="col"><span class="wide">Five NSE momentum indices</span><span class="slim">5 momentum indices</span></th><td class="s" aria-hidden="true"></td></tr></thead><tbody>
-    ${res.map(r=>`<tr><th scope="row">${say(r)}</th><td><b>${cell(r,'list',r.a)}</b></td><td>${cell(r,'idx',r.b)}</td><td>${mom(r)}</td><td class="s" aria-hidden="true">${strip(r)}</td></tr><tr class="under-row" aria-hidden="true"><td colspan="4">${strip(r)}</td></tr>`).join('')}</tbody>${L.was.length?`<tfoot><tr><td colspan="5">Nifty 500, as recorded: ${L.was.map(q=>`${q[0]} ${sg(q[1])}`).join(', ')}.</td></tr></tfoot>`:''}</table>
+  $('#res').innerHTML=`<div class="push"><table class="res num${res.some(r=>Math.max(Math.abs(r.a),Math.abs(r.b))>=9.95&&(L.ix.own||r.r&&Math.min(...r.r.map(Math.abs))>=9.95))?' two-digit':''}"><caption class="vh">The portfolio beside ${L.ix.a} and NSE\u2019s momentum indices</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>Portfolio</th><th scope="col"><i class="key mkt"></i>${L.ix.h}</th><th scope="col"><span class="wide">Five NSE momentum indices</span><span class="slim">5 momentum indices</span></th><td class="s" aria-hidden="true"></td></tr></thead><tbody>
+    ${res.map(r=>`<tr><th scope="row">${say(r)}</th><td><b>${cell(r,'list',r.a)}</b></td><td>${cell(r,'idx',r.b)}</td><td>${mom(r)}</td><td class="s" aria-hidden="true">${strip(r)}</td></tr><tr class="under-row" aria-hidden="true"><td colspan="4">${strip(r)}</td></tr>`).join('')}</tbody>${L.was.length?`<tfoot><tr><td colspan="5">Nifty 500, as recorded: ${L.was.map(q=>`${q[0]} ${sg(q[1])}`).join(', ')}.</td></tr></tfoot>`:''}</table></div>
     ${capt(`right of the upright line is a gain. Orange: the portfolio. Blue: ${L.ix.own&&!L.ix.on?'the '+L.ix.s:L.ix.w}. Grey: the range of the five momentum indices; the dark tick is the Nifty 500 Momentum 50.${L.ix.on?' '+L.ix.on[2]:''}`)}
     ${v.gap?`<p class="fine">${L.ix.s} ${NA}: its close of ${day(v.asOf)} is missing.</p>`:v.noMonth?`<p class="fine">The portfolio ${NA}: its ${v.M} figure has not arrived.</p>`:''}${oddMonth(L)}`;
   const U=L.use,ixf=U.index_same_days_pct;
@@ -265,7 +265,7 @@ function know(k,L){
   if(sc){/* the falling closes in a row at the end, when they are most of it; else the move since it was bought or the month's start */
     let i=F.days.length-1;while(i>0&&F.days[i][2]<0)i--;const run=F.days.length-1-i,dn=run>1?100*(F.days.at(-1)[1]/F.days[i][1]-1):0;
     put('knowHead',dn<=-10?`How ${h.z} fell ${un(dn,0)} in ${num(run)} days`:`How ${h.z} fell ${un(F.c??h.c,0)} this month`);put('knowOne',dry(h)?`Trading shrank to ${cr(h.tl)} a day from ${cr(h.t)} on a usual day, so an order to sell may not go through.`:h.t==null?'':`On a usual day ${cr(h.t)} of it changes hands.`);
-    $('#know').innerHTML=`<table class="stuck num"><thead><tr><th scope="col">Close of</th><th scope="col">Price</th><th scope="col">Day</th><th scope="col">Traded</th></tr></thead><tbody>${F.days.map(r=>`<tr><td>${day(r[0])}</td><td>\u20B9${Math.round(r[1]).toLocaleString('en-IN')}</td><td>${sg(r[2])}</td><td>${r[3]==null?NA:cr(r[3])}</td></tr>`).join('')}</tbody></table>
+    $('#know').innerHTML=`<div class="push"><table class="stuck num"><thead><tr><th scope="col">Close of</th><th scope="col">Price</th><th scope="col">Day</th><th scope="col">Traded</th></tr></thead><tbody>${F.days.map(r=>`<tr><td>${day(r[0])}</td><td>\u20B9${Math.round(r[1]).toLocaleString('en-IN')}</td><td>${sg(r[2])}</td><td>${r[3]==null?NA:cr(r[3])}</td></tr>`).join('')}</tbody></table></div>
       ${capt(`the last ${num(F.days.length)} closes.`)}<p class="fine">${LATER}whether it stood all day at its lowest allowed price. That needs each day\u2019s highest and lowest price.</p>`}
 }
 
@@ -662,7 +662,7 @@ function ways(v,L){
   const gap=v.noMkt,a=L.ways,b=D.ways12,A=x=>gap?NA:x,pc=x=>x==null?NA:Math.round(x)+'%',W=[[MKT,A(f1('mkt_since',sg(a.index_pct))),A(sg(b.index_pct))],['The average share',sg(a.average_share_pct),sg(b.average_share_pct)],['The middle share',sg(a.middle_share_pct),sg(b.middle_share_pct)],['Shares that beat the index',A(pc(a.beat_the_index_pct)),A(pc(b.beat_the_index_pct))]];
   put('waysHead',gap||a.middle_share_pct==null?'What the usual share did':a.index_pct-a.middle_share_pct>1?'The index is not the usual share':a.middle_share_pct-a.index_pct>1?'The usual share did better than the index':'The usual share did about as well as the index');
   put('waysOne',gap||a.beat_the_index==null?'':`Since ${longDay(a.since)} <b>${a.beat_the_index} of its ${a.of} shares</b> did better than the index.`);
-  $('#c-ways').innerHTML=`<table class="ways tbl num"><thead><tr><td></td><th scope="col">Since ${dayY(a.since)}</th><th scope="col">1Y</th></tr></thead><tbody>${W.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+  $('#c-ways').innerHTML=`<div class="push"><table class="ways tbl num"><thead><tr><td></td><th scope="col">Since ${dayY(a.since)}</th><th scope="col">1Y</th></tr></thead><tbody>${W.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
     ${capt(`half of the shares did better than the middle one, half worse.${gap?` ${NA}: the index\u2019s close is missing.`:''}`)}`;
 }
 /* ---------- price against profit: said once, here ---------- */

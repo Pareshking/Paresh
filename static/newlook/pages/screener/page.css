@@ -171,7 +171,7 @@
 .kindsof .bl{grid-template-columns:19rem minmax(0,1fr) 2.4rem;padding-block:.15rem}
 .mvl{display:grid;gap:var(--s5) var(--cgap);margin-block-end:var(--s4)}.mvt{table-layout:fixed;inline-size:100%}.mvt th:first-child{text-align:start;padding-inline-start:0;inline-size:46%}.mvt thead th{vertical-align:bottom;white-space:normal;overflow-wrap:normal;word-break:normal}.mvt tbody th{font-weight:var(--w-name)}.mvt td{white-space:nowrap}
 .lt th small{display:block;color:var(--ink2);font-size:var(--f-small)}.lt th b{font-weight:var(--w-name)}.lt thead th{white-space:normal;vertical-align:bottom}.lt thead th:first-child,.mv thead th:first-child{text-align:start;padding-inline-start:0}
-.fold>div>:is(.lt,.mvl),.fold>div>:is(.lt,.mvl)~*{grid-column:1/-1}
+.fold>div>:is(.push,.mvl),.fold>div>:is(.push,.mvl)~*,.fold>div>.push>.lt{grid-column:1/-1}:where(.fold>div>.push>.lt){min-inline-size:0}
 .set{display:grid;gap:0 var(--cgap)}.set>div{border-block-start:1px solid var(--hair);padding-block:.55rem .5rem;line-height:1.4}.set dt{font-weight:var(--w-name)}.set dd{color:var(--ink2)}
 .nqf{max-inline-size:26rem}.nqa{min-block-size:8.5rem;padding-block-start:var(--s3);display:grid;gap:.5rem;align-content:start;line-height:1.4}
 .scr .last{margin-block-start:var(--s6)}
@@ -245,4 +245,8 @@
 /* a change with its span before it, kept on one line */
 .m1{white-space:nowrap;margin-inline-end:.45rem}.m1 i{font-style:normal;color:var(--ink2);font-weight:var(--w-text)}
 /* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
-@media (max-width:19.9em){.tb{min-inline-size:16.5rem}.mvt,.fold :is(.lt,.tw){min-inline-size:22rem}}
+@media (max-width:19.9em){.tb{min-inline-size:16.5rem}.mvt,.fold .lt{min-inline-size:22rem}.tw{columns:1}.chosen{position:relative}/* or the words for the ear in it push the page */}
+/* while the table of all shares fits, nothing is pushed, and its head stays in sight as one reads down (S464) */
+@media (min-width:18.6em) and (max-width:19.9em){#tbin{display:contents}}
+@media (max-width:16.9em){.hlh,.hlr>summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hlr>summary>span,.hlh span:first-child{grid-column:1/-1}.hlr i::before{inline-size:calc(var(--v)*.55)}}
+@media (max-width:18.59em){.tb thead th{inset-block-start:0}.tb thead tr.n5>*{inset-block-start:var(--hh)}}
