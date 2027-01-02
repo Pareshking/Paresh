@@ -260,8 +260,8 @@ function rdays(host){
 /* the pairs: each quarter beside its twins, or the years; other income dotted on top */
 let by='q',what='share';
 /* what is drawn and said of a quarter or a year: [the business's figure, the filed one]. What stands as filed (`asfiled`, figures/stock.py) has one figure, the filed one: what its business made of it cannot be told.
-   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years, and compared with nothing. The times of a year's profit on top do not do
-   so yet: price_to_profit counts such a tax as it was, and the words under "What is paid for it?" name both figures where they part (stock_words.two_counts) */
+   One whose tax was under 0 or over 60 of 100 ('tax') is counted with 25, here as in the years and in the times of a year's profit on top (S459), and compared with nothing. Where outside owners hold
+   a part of its companies the times and these pictures can still part: then the words under "What is paid for it?" name both figures (stock_words.two_counts) */
 const asf=r=>!!r.asfiled&&(r.asfiled!=='tax'||!!r.odd),drawn=(r,k)=>{const v=val(r,k);return asf(r)?[v[1],v[1]]:v};
 const WHAT=()=>({share:['Profit for each share, in rupees',2],net:['Whole profit, \u20B9 Cr',0],sales:[(Wd().lender?'Income':'Sales')+', \u20B9 Cr',0],m:['What its business keeps of each \u20B9100 it sells',1]});
 const val=(r,k)=>k==='share'?[r.ex,r.eps]:k==='net'?[r.x,r.net]:k==='sales'?[r.sales,r.sales]:[r.mx,r.m];
