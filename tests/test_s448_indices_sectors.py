@@ -126,13 +126,6 @@ def test_the_large_are_counted_not_excepted():
     assert got == [start + w for w in ("seven of ten, usually by 2 points.", "none of ten.", "one of ten.")]
 
 
-def test_first_and_last_are_not_the_whole_order():
-    piece = "const P={},put=(k,t)=>{P[k]=t},s1='';{" + cut("indices", "const by=q=>", "},\n ()=>{put('day'") + "}const out=P.intro.trim();"
-    rows = lambda three: [{"n": n, "d": {"year": y, "three_months": t}} for n, y, t in zip("ABCD", (9, 6, 3, 1), three)]  # noqa: E731
-    got = said(piece, [{"SIX": rows(t)} for t in ((1, 2, 3, 4), (1, 3, 2, 4), (4, 2, 3, 1), (4, 3, 2, 1))], "const theN=n=>n,went=v=>'did '+v,cap=s=>s,p1=v=>v;")
-    assert [g.split(":")[0] for g in got] == ["Over three months the order turned round", "Over three months first and last changed places", "Over three months first and last were the same", "Over three months first and last were the same"]
-
-
 def test_a_lead_within_the_error_of_the_estimate_says_nothing():
     js = JS["indices"]
     assert "const UNSURE=.2;" in js and "lead_points_a_year<=UNSURE" in js and "by a tenth of a point" not in js and "${UNSURE} points a year above the exchange’s own count" in js

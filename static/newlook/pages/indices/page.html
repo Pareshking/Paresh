@@ -11,10 +11,11 @@
  </div></div>
  <div class="wrap">
   <div class="six" data-src="I1"><h2 class="h4">Six sizes, change in price to <span data-t="day"></span><span class="onph inl">, percent</span></h2>
-    <p class="fine scales">Each column has its own scale; 1M: from <span data-t="d1"></span>.</p>
-    <div class="sh num" aria-hidden="true"><span></span><span>Day</span><span>Week</span><span>1M</span><span>3M</span><span>1Y</span><span></span></div>
+    <p class="fine scales">Press a row for its year. One scale for all bars.</p>
+    <div class="sh num" aria-hidden="true"><span></span><span>Day</span><span>Week</span><span>1M</span><span>3M</span><span>1Y</span><span class="wide">3Y a year</span><span class="wide">5Y a year</span><span class="wide">10Y a year</span><span></span></div>
     <div id="sizes"></div>
-    <p class="fine">Press a row for its year. <span id="ownmid"></span>Own a fund? Look for the index in its name.</p></div>
+    <div class="onph" id="spans"></div>
+    <p class="fine" data-t="spanfoot"></p></div>
  </div>
  <div class="wrap">
   <p class="say one habit" id="habit"></p>
@@ -39,7 +40,7 @@
   <p class="sure"><b>A description, no signal.</b> <span data-t="nosign"></span></p></div>
  <details class="qa wideq" id="all"><summary><b>Every index: <span data-t="n"></span></b><span>Find one by name, or sort them by any column. <span class="wide">Each row opens into its line and its first public day.</span></span></summary><div>
   <div class="box" id="gone" hidden><svg class="ic"><use href="#i-care"/></svg><div><p></p></div></div>
-  <p class="fine" data-src="I9" id="funds">How many of these indices have an exchange-traded fund was not counted today: the exchange’s list of funds has not come. Ordinary index funds, bought from a fund house, are never counted here.</p>
+  <p class="fine" data-src="I9" id="funds">Own a fund? Look for the index in its name. How many of these indices have an exchange-traded fund was not counted today: the exchange’s list of funds has not come. Ordinary index funds, bought from a fund house, are never counted here.</p>
   <div class="choose find"><label for="find">Find</label><input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Bank, Midcap, Quality"><span class="fine" id="found" role="status"></span></div>
   <div class="puts"><fieldset class="chips many" id="kind"><legend class="vh">Which kind</legend></fieldset><p class="fine onph">Swipe the table for nine columns.</p></div>
   <div class="long num" id="long" tabindex="0" role="region" aria-label="Every index"></div>
@@ -73,10 +74,10 @@
   <p class="fine"><b>How it is counted.</b> Growth on the same quarter a year before. The middle one: of the companies with a profit a year ago. The sum swings with a few companies; the middle one is steadier. Without other income: interest, investments and everything that came once are taken out after tax, line by line where we hold the company’s own filing for both quarters (since the quarter to March 2026); its part of companies it does not control stays in. Banks, other lenders, insurers and holding companies as reported. Where a quarter shows a tax credit or a tax above 60%, as at NTPC and Power Grid in March 2026, a tax of a quarter is taken instead. Both quarters are always counted the same way. Our own count from the companies’ results, with the members of each quarter’s end. Tata Motors (cars and trucks) is left out of three quarters that its split of October 2025 would distort; Rajesh Exports of all, because the sales it reports, over a third of the Microcap 250’s in 2025, would alone set that figure. A quarter shows once most have had to report<span data-t="next"></span>.</p><p class="out"><a href="guide#counting">How the indices are counted, in the Guide <svg class="ic"><use href="#i-right"/></svg></a></p></div></details>
 </div></section>
 <section id="better" class="zone deep tab-d" tabindex="-1" aria-labelledby="h4"><div class="wrap">
- <div class="part" id="clever" data-src="I4"><p class="q asked">Do style indices beat the plain one?</p><h2 id="h4" class="big2">Half of them did: 12 of 24.</h2>
+ <div class="part" id="clever" data-src="I4"><p class="q asked">Do style indices beat the plain one?</p><h2 id="h4" class="big2">How many of them did.</h2>
   <p class="say one">Each counted from its first public day, with dividends, against the Nifty 500: the Nifty Total Market began in October 2021. <span data-t="luck"></span></p>
   <div class="pic stack"><fieldset class="chips" id="half"><legend class="vh">How many</legend></fieldset><figure id="c-half" class="viz"></figure></div>
-  <p class="fine"><span class="wide"><span data-t="young1"></span></span>Indices that were closed are missing, which flatters the count. <span data-t="byprice"></span></p></div>
+  <p class="fine"><span class="wide"><span data-t="young1"></span></span>Indices that were closed are missing, which flatters the count.</p></div>
  <div class="part" id="best" data-src="I6"><p class="q asked">Last year’s best index: shall I follow it?</p><h2 class="big2"><span data-t="besth2"></span></h2>
   <p class="say one"><span data-t="bestline"></span></p>
   <figure id="c-best" class="viz pic"></figure>
