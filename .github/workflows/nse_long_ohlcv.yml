@@ -1,0 +1,117 @@
+name: NSE adjusted daily bars (open to volume)
+
+# nse_long_ohlcv.parquet on the release (S338; owner, 27 Dec 2026: "Is NSE long file have Open, Close, Low, High etc saved? If not we should
+# have it"; the user, 3 Jan 2027: a job of its own after the price job): the day's open, high, low and volume on the basis of the closes the
+# price job has just published, one row a stock and session, 2008 to date. Columns: src/loaders/nse_ohlcv.py. Reader: another site of the
+# owner's, each morning; no page of this app. It waits for nse_long_ohlcv_report.json, which goes up last.
+#
+# It makes the closes again from the rows the price job read, with that job's own functions and its own commit, and keeps the bars only if
+# every close comes out as published, to the last bit (scripts/check_long_ohlcv.py). Nothing else waits for it: when it fails, this one file
+# stays a day old, the closes and the pages are as they were, and scheduled_failure_alert.yml opens an issue.
+#
+# The price job's raw pack has no opens, so they are kept in a pack of this job's own (nse_open_pack.parquet on the release). The first run reads
+# every session from R2 for it (about seven minutes more); after that only what the raw pack gained on Saturday, and what was revised.
+#
+# The look at the start ends a run in seconds when the closes and the raw pack are those of the last file: a night of the price job that was held
+# back (nse_long_hold.json) or changed nothing, and the morning's second look. That look is for the evenings no run follows: GitHub
+# starts no workflow_run for a price job the catch-up started (S300), nor does this job follow one that put its closes out and ended red.
+on:
+  workflow_run:
+    workflows: ["NSE long price file (backtests from 2010)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '23 0 * * 2-6'    # 05:53 IST, Tuesday to Saturday: the evening before, if no run has made it yet
+  workflow_dispatch:
+    inputs:
+      opens:
+        description: "Read the open of every session from R2 again (yes/no)"
+        default: "no"
+
+permissions:
+  contents: write
+
+# A group of its own: in the price job's (nse-long-prices) a run waiting here could push a waiting price job out of the queue.
+concurrency:
+  group: nse-long-ohlcv
+  cancel-in-progress: false
+
+env:
+  # The price job's rule: read the checkout, not the last published pack (S264 X00-014).
+  APP_PACK_OFF: "1"
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: .
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # The commit the price job ran on: its rules, its list of stocks, its corrections. A change merged in between is in the next night's closes.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # By the release's own sha256 of each file. A release that does not answer stops the run.
+      - name: Is there anything new?
+        id: look
+        run: |
+          set -euo pipefail
+          mkdir -p last
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[] | [.name, .digest // "none"] | @tsv' > assets.tsv
+          if cut -f1 assets.tsv | grep -qx nse_long_ohlcv_report.json; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir last --pattern nse_long_ohlcv_report.json
+          fi
+          new=yes
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && python3 -I scripts/ohlcv_same.py assets.tsv last/nse_long_ohlcv_report.json; then new=no; fi
+          echo "new=$new" | tee -a "$GITHUB_OUTPUT"
+          if cut -f1 assets.tsv | grep -qx nse_open_pack.parquet; then echo "opens=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v7
+        if: steps.look.outputs.new == 'yes'
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - if: steps.look.outputs.new == 'yes'
+        run: pip install -r requirements.txt
+      - name: The published closes, the rows they were made from, BSE's table and the opens kept so far
+        if: steps.look.outputs.new == 'yes'
+        run: |
+          set -euo pipefail
+          get() { gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir "$@"; }
+          get site --pattern nse_long_close.parquet --pattern nse_long_report.json
+          get pack --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet
+          get bse --pattern bse_daily.parquet
+          if [ "${{ steps.look.outputs.opens }}" = "yes" ]; then get opens --pattern nse_open_pack.parquet; else echo "No opens kept yet: every session is read from R2."; fi
+          ls -lh site pack bse
+      - name: Build
+        if: steps.look.outputs.new == 'yes'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AGAIN: ${{ inputs.opens == 'yes' && '--again' || '' }}
+        run: |
+          # shellcheck disable=SC2086
+          python scripts/build_nse_long_ohlcv.py --site site --pack pack --bse bse/bse_daily.parquet --opens opens/nse_open_pack.parquet --out data_cache/nse_ohlcv $AGAIN
+      # Before the bars, and when the build stopped after reading too: what was read of R2 is not read twice.
+      - name: Keep the opens
+        if: ${{ !cancelled() && steps.look.outputs.new == 'yes' && hashFiles('data_cache/nse_ohlcv/nse_open_pack.parquet') != '' }}
+        run: gh release upload data-latest data_cache/nse_ohlcv/nse_open_pack.parquet --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Every close as it stands on the release now, or nothing goes out
+        if: steps.look.outputs.new == 'yes'
+        run: |
+          set -euo pipefail
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir fresh --pattern nse_long_close.parquet
+          python scripts/check_long_ohlcv.py --new data_cache/nse_ohlcv --site fresh --last last | tee check.txt
+          { echo "## Adjusted daily bars"; cat check.txt; } >> "$GITHUB_STEP_SUMMARY"
+      # The report last: who waits for its last_session finds the file beside it.
+      - name: Publish
+        if: steps.look.outputs.new == 'yes'
+        run: |
+          set -euo pipefail
+          gh release upload data-latest data_cache/nse_ohlcv/nse_long_ohlcv.parquet --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload data-latest data_cache/nse_ohlcv/nse_long_ohlcv_report.json --repo "$GITHUB_REPOSITORY" --clobber

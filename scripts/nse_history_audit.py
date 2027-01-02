@@ -63,11 +63,11 @@ def missing_weekdays(held: set[date], closed: set[date], start: date, end: date)
 RETRIES, RETRY_PAUSE_S = 3, 5
 
 
-def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.DataFrame:
-    """Every session's price rows (stock series only, the columns the audit needs)."""
+def read_history(reader, days: list[date], workers: int = 16, log=print, keep: list[str] = nh.KEEP) -> pd.DataFrame:
+    """Every session's price rows (stock series only, the columns the audit needs, or those of `keep`)."""
     def one(d):
         p = reader.read_parquet(reader.resolve_current(nh.R2_PRICES, as_of=d.isoformat()))
-        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP]
+        return p[p["series"].isin(na.PRICE_SERIES)][keep]
 
     frames, failed = [], []
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -97,7 +97,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
         failed = again
     if bad:
         log(f"  unreadable: {len(bad)} {bad[:5]}")
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=keep)
 
 
 REREAD_DAYS = 10   # the newest Bc days are read again each build: a late revision is picked up
