@@ -62,3 +62,12 @@ def test_a_part_of_one_list_is_hidden_on_the_other_three():
 def test_months_under_the_curve_have_room():
     """Twelve of them printed over each other at 390 px: one is named 46 px after the last at the earliest."""
     assert "x(i)-at>=46&&x(n-1)-x(i)>=46" in (pages.STATIC / "pages/dashboard/page.js").read_text(encoding="utf-8")
+
+
+def test_the_nifty_500_is_told_its_own_deepest_fall_and_its_own_past():
+    """Found by a second count: 15.1% from January to March 2026 stood nowhere beside +17.0%, the sheet said there were no figures before October, and the 66% since 1999,
+    which is this rule with these shares, was called the Total Market portfolio's."""
+    page, dash = ((pages.STATIC / f"pages/{p}/page.js").read_text(encoding="utf-8") for p in ("portfolio", "dashboard"))
+    assert "of ${num(E.length)} months.</b>${FELL(y.old.fall)}</p></article>" in page
+    assert "k==='n500'&&Y(k)?.old?[[monthsOf(Y(k).months.filter(r=>r[1]===OUTK).map(r=>r[0]))" in page
+    assert "${tm||k==='nifty_500'&&deeper" in dash and "deepest fall so far" not in dash

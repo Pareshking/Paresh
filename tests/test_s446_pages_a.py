@@ -69,10 +69,10 @@ def test_the_months_before_october_are_a_figure_of_their_own():
     months = {str(m): {"strategy": .01, "benchmark": .01, "origin": "backfill"} for m in pd.period_range("2026-01", "2026-12", freq="M")}
     y = NS(system=SYSTEM_500, deep=worth.to_frame("A"), as_of=days[-1], ledger={"months": months}, series=NS(equity=worth), record={"tradebook": pd.DataFrame([{"Period Start": days[0], "Symbol": "A", "Action": "BUY", "Weight %": 100.0, "Price": 1.0, "Reason / Signal": ""}])})
     assert bf.live_start(y) == (T("2026-09-30"), worth["2026-09-30"]) and portfolio.first_month(y) == "2026-10"
-    old = portfolio.before_it(y, worth * 2)["old"]
+    old = portfolio.before_it(y, worth * 2, worth)["old"]
     assert old["from"] == "2026-01-01" and old["a"] == old["b"] == bf.number((worth["2026-09-30"] - 1) * 100)
     young = a_list(SYSTEM_1000, "2027-01-15", first="2026-11-02", recorded=("2026-11", "2026-12"))
-    assert portfolio.before_it(young, worth) == {} and portfolio.first_month(young) == "2026-11"
+    assert portfolio.before_it(young, worth, worth) == {} and portfolio.first_month(young) == "2026-11"
 
 
 def test_the_other_lists_are_measured_as_before():

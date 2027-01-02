@@ -64,7 +64,7 @@ def read(page: str, name: str = "page.js") -> str:
 
 
 def test_no_page_counts_three_portfolios_or_groups():
-    for page, name in (("watchlist", "page.js"), ("watchlist", "page.html"), ("stock", "page.js"), ("stock", "page.html"), ("screener", "page.js"), ("guide", "page.js")):
+    for page, name in (("watchlist", "page.js"), ("watchlist", "page.html"), ("stock", "page.js"), ("stock", "page.html"), ("screener", "page.js"), ("screener", "page.html"), ("guide", "page.js")):
         assert not re.search(r"\b[Tt]hree (paper )?(portfolios|groups)\b", read(page, name)), (page, name)
 
 
@@ -76,13 +76,11 @@ def test_the_guide_tells_the_other_lists_usual_day_without_the_nifty_500():
         assert told in out and "null" not in out
 
 
-def test_portfolio_says_how_old_the_calculated_months_are():
-    """Below January to September 2026 the page said "No figures of this portfolio" of the time before the day's close."""
+def test_a_portfolio_that_could_not_be_read_has_no_day_in_the_sheet_of_ages():
     script = read("portfolio")
-    said = script[script.index("const BEFORE="):script.index("const kindsOf=")]
+    said = script[script.index("const agesOf="):script.index("const kindsOf=")]
     head = ("const OUTK='worked out',END='2027-01-15',monthsOf=a=>a[0]+' to '+a.at(-1),onDay=s=>s,YR4=s=>s.slice(0,4),REC=()=>[],longDay=s=>s,inYears=()=>'',"
-            "L={n500:{months:[['2026-01',OUTK],['2026-12',OUTK],['2027-01','running']]},small:{months:[['2027-01','running']]}},Y=k=>L[k];")
+            "L={n500:{old:{},months:[['2026-01',OUTK],['2026-12',OUTK],['2027-01','running']]},small:{months:[['2027-01','running']]}},Y=k=>L[k];")
     out = subprocess.run(["node", "-e", head + said + ";console.log(JSON.stringify(['n500','small','n1000'].map(agesOf)))"], capture_output=True, text=True, check=True).stdout
     n500, small, lost = json.loads(out)
-    assert n500[1:] == [["2026-01 to 2026-12", "Calculated from past prices"], ["Before that", "The same rule on past prices, on Backtest"]]
-    assert small[1:] == [["Before that", "No figures of this portfolio"]] and lost == [["This portfolio", "Could not be read just now"]]
+    assert n500[0][0] == small[0][0] == "Prices, holdings, result" and n500[1][0] == "2026-01 to 2026-12" and len(small) == 2 and lost == [["This portfolio", "Could not be read just now"]]

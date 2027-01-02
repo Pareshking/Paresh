@@ -204,7 +204,7 @@ const orderWords=()=>S.w&&S.sort==='place'?`${S.dir>0?'strongest':'weakest'} fir
 function headline(){
   /* its size is chosen for a box of a fixed height; after that the box may grow, for who sets the letters wider apart */$('#h1').classList.add('fit');
   const n=FIT.length,p=phrase(n),o=word('order',orderWords(),S.sort!=='place'||S.dir<0),e=$('#h1'),set=s=>e.innerHTML=s.replace(/<i class="wa"><\/i><\/span><\/(span|em)>([,.])/g,'<i class="wa"></i><i class="pt">$2</i></span></$1>'),/* these two lead to the words about the lists at the foot: no arrow, which stands only where a choice opens */lists=t=>`<span class="w" role="link" tabindex="0" data-do="lists">${t}</span>`,count=`<em class="mk w" role="link" tabindex="0" data-do="lists"><u>${nk(n)}</u></em>`;let h;
-  /* the number says which list: it opens what the three lists are */
+  /* the number says which list: it opens what the lists are */
   if(!wished())h=`All ${count} ${L.k==='small'?lists('smaller companies'):word('size','shares')}, ${o}.`;
   else h=`${n?count:'No'} ${p.join(', ').replace(/, ((?:<[^>]+>)*that )/,' $1')}${n>1?', '+o:''}.`;
   const full=()=>e.scrollHeight>e.clientHeight+3;set(h);for(const c of ['a','b','c','d']){e.dataset.fit=c;if(!full())break}
@@ -457,7 +457,7 @@ const UNKNOWN='We do not know this name. Try the company’s name or its NSE cod
 /* a share without a place: the reason, in full */
 const whyNot=k=>{const w=NM.NO.get(k);if(!w)return'';
   if(w.gone)return`not traded now: its last close was that of ${longDay(w.gone)}\u00a0${w.gone.slice(0,4)}.`;
-  if(w.wait!=null)return w.wait?`no place yet. It has ${w.wait} ${pl(w.wait,'close','closes')}; a place needs ${RN.minrank}${w.on?`: on ${longDay(w.on)}`:''}.`:'in one of our three groups of companies, but we have no price of it yet.';
+  if(w.wait!=null)return w.wait?`no place yet. It has ${w.wait} ${pl(w.wait,'close','closes')}; a place needs ${RN.minrank}${w.on?`: on ${longDay(w.on)}`:''}.`:'in one of our four groups of companies, but we have no price of it yet.';
   return w.on?`listed on ${longDay(w.on)}, after we last chose the smaller companies.`:`listed, but in none of our groups of companies. It is no member of the index, and ${M.madeon?`it was not among the smaller companies chosen on ${longDay(M.madeon)}`:'it is not among our smaller companies'}.`};
 /* `ASK`: the typed word belongs to two companies, so Enter alone opens neither */
 let HITS=[],cur=-1,ASK=false,SAYS=0;
@@ -602,7 +602,7 @@ function folds1(){
    <p class="sure"><b>What came after?</b> Shares with a new low did about one point worse than the average share in the month after; about half of them rose all the same. After a new high the difference is too small to tell. Counted once, on the 750, over the 61 months from November 2021 to November 2026.</p>
    ${freshBtns(h.length,l.length)}</div>`);
   const w100=n=>`<span class="w100" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i${i<n?'':' class="o"'}></i>`).join('')}</span>`;
-  /* these counts are made on the 750; the other two lists say so in the closed line already */
+  /* these counts are made on the 750; the other lists say so in the closed line already */
   const off=L.k==='tm'?'':' Counted on the 750, not on these companies.';
   $('#f-worth').hidden=!!S.w||!st;if(st)put('worth0',`Of the strongest 100, ${st.rose[0]} in 100 rose the next month; of all shares, ${st.rose[1]}. After a month ${st.still[0]} of the 100 are still there, after a year ${st.still[3]}.${off}`);
   if(st)put('worth1',`<div class="four">${['1M','3M','6M','1Y'].map((t,i)=>`<div>${w100(st.still[i])}<b>${st.still[i]}</b><small>after ${t}</small></div>`).join('')}</div>
@@ -823,7 +823,7 @@ document.addEventListener('click',e=>{
 /* a kept wish opens in the order it was kept in */
 /* where a share stands that no longer fits the kept choice: it may have left the list, or all of them */
 const goneNow=s=>{const t=ROWS['~names'],two=t?.two.find(q=>q.typed===s),as=BASE.has(s)?[]:two?two.into:t?.oc[s]?[t.oc[s]]:[],p=listOf(KEPT.st.list).by.get(s)?.place,o=NM?.NO.get(s);
-  return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer among these companies':o?.gone?'not traded now':as.length?'now traded as '+and(as):'now in none of our three groups'}</li>`};
+  return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer among these companies':o?.gone?'not traded now':as.length?'now traded as '+and(as):'now in none of our four groups'}</li>`};
 const inOrder=()=>{const w=KEPT.w||null;if(String(w)===String(S.w))return;if(KEPT.st.list!==S.list)setList(KEPT.st.list);TRY=[...(w||SITE())];useOrder(w);MAPPED=MAPPED?'x':MAPPED;own()};
 const apply=st=>{if(st.list!==S.list)setList(st.list);S.f=JSON.parse(JSON.stringify(st.f));S.sort='place';S.dir=1};
 const land=id=>{const d=document.getElementById(id);if(!d)return;if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView({block:'start',behavior:d.tagName==='DETAILS'?'instant':'auto'});($('summary',d)||d).focus({preventScroll:true});
