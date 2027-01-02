@@ -266,10 +266,12 @@ def summary(bars: pd.DataFrame) -> dict[str, Any]:
     """Counts for the build's report."""
     from_bse = bars["exchange"].eq(BSE).to_numpy()
     bad = {k: {"NSE": int((m & ~from_bse).sum()), "BSE": int((m & from_bse).sum())} for k, m in faults(bars).items()}
+    wrong = bars.loc[bars["high"] < bars["low"], ["ticker", "date"]].head(50)
     opens = 1 - pd.Series(bars["open"].isna().to_numpy()).groupby(bars["date"].dt.year.to_numpy()).mean()
     return {"rows": len(bars), "tickers": int(bars["ticker"].nunique()), "sessions": int(bars["date"].nunique()),
             "first_session": str(bars["date"].min().date()), "last_session": str(bars["date"].max().date()),
             "rows_from_bse": int(from_bse.sum()), "faults": bad,
+            "high_under_the_low": [f"{t} {d.date()}" for t, d in zip(wrong["ticker"], wrong["date"])],
             "rows_with_an_open_by_year": {int(y): round(float(v), 4) for y, v in opens.items()}}
 
 

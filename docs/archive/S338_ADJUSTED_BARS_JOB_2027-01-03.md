@@ -41,7 +41,7 @@ than Saturday's pack are read each night anyway, for their rows.
 5. **Take the whole file each time.** A new split or a corrected close changes a company's whole past.
 6. **1,539 names are 1,483 shares.** 56 are old tickers that the close file repeats. They are not written twice: `repeats` in the report gives the ticker their rows stand under.
 7. **`exchange` is BSE** on the 4,713 days NSE has no row for and BSE dealt; the whole bar is BSE's then. Where a share traded in two series on a day, the row is the one the close comes from.
-8. Dividends under 10% of the price are not taken out, as in the closes. `faults` counts bars printed wrong; none is mended.
+8. Dividends under 10% of the price are not taken out, as in the closes. `faults` counts bars printed wrong; none is mended. Those with a high under the low are named in `high_under_the_low`.
 9. Shares one of our indices has ever listed, not the whole exchange.
 
 ## When something is missing
@@ -56,6 +56,7 @@ than Saturday's pack are read each night anyway, for their rows.
 | A rule, a correction or a list changed between the closes and this run | After the price job: no matter, the commit is that job's. By hand or by the clock: refused until the next price job |
 | The closes are replaced while the file is made | The closes are downloaded again before the check: refused; the run that follows the newer price job makes it |
 | BSE's table or a pack cannot be downloaded | Red, the file before stays |
+| A bar has its high under its low | Up to ten go out as printed, named in the report. More, or one on the last session: refused |
 | The report cannot be uploaded after the file | Red. The report then tells an older sha256, so the other project waits, and the next look makes both again |
 
 A red run opens an issue by itself (`scheduled_failure_alert.yml`), and the next green one closes it.

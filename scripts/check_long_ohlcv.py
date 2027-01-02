@@ -7,7 +7,8 @@ It reads the file as it was written, not what the build held in memory, and comp
 minute (`--site`, downloaded again after the build). It refuses on:
   one close of nse_long_close.parquet, old tickers included, that is another in the file to the last bit, or not in it, or one too many;
   columns other than the promised ones, two rows of one stock and day, or rows out of order;
-  a year with an open on fewer than OPEN_SHARE of its rows, a high under the low, a factor or a raw close that is not above zero;
+  a year with an open on fewer than OPEN_SHARE of its rows, a factor or a raw close that is not above zero;
+  more than MISPRINTS rows with a high under the low, or one on the last session. A few stand as the exchange printed them, named in the report;
   a file smaller than the last one by more than SLACK (`--last`: the folder of nse_long_ohlcv_report.json; absent before the first file);
   a report that is not this file's.
 """
@@ -30,6 +31,7 @@ from src.loaders.nse_ohlcv import COLUMNS, OHLCV_FILE, REPORT_FILE  # noqa: E402
 
 CLOSE_FILE = "nse_long_close.parquet"
 OPEN_SHARE = 0.99
+MISPRINTS = 10               # none among the 4.5 million rows to 1 January 2027: many would be a fault of ours
 SLACK = 0.01                 # a few tickers may leave when a rename is joined
 
 
@@ -79,8 +81,9 @@ def problems(new: Path, site: Path, last: Path | None = None) -> list[str]:
     opens = bars["open"].notna().groupby(bars["date"].dt.year).mean()
     if len(short := opens[opens < OPEN_SHARE]):
         out.append(f"{len(short)} years have too few opens, the first {short.index[0]} with {short.iloc[0]:.1%} of its rows: start it with opens=yes")
-    if n := int((bars["high"] < bars["low"]).sum()):
-        out.append(f"{n} rows have a high under the low")
+    wrong = bars.loc[bars["high"] < bars["low"], ["ticker", "date"]]
+    if len(wrong) > MISPRINTS or wrong["date"].eq(bars["date"].max()).any():
+        out.append(f"{len(wrong)} rows have a high under the low, the newest {wrong['ticker'][wrong['date'].idxmax()]} {wrong['date'].max().date()}")
     if n := int((~(bars[["price_factor", "share_factor", "raw_close"]] > 0)).any(axis=1).sum()):
         out.append(f"{n} rows have a factor or a raw close that is not above zero")
     if (report["sha256"], report["rows"], report["last_session"]) != (sha256(path), len(bars), str(bars["date"].max().date())):

@@ -252,6 +252,22 @@ def test_the_guard_refuses_a_stock_nobody_published(night):
     assert "stocks the published closes do not have: SPLT" in guard.problems(night.new, night.site)[0]
 
 
+def test_a_few_misprinted_bars_go_out_named_and_many_or_one_of_tonight_do_not(night, monkeypatch):
+    def found(rows):
+        bars = night.bars.assign(low=night.bars["low"].mask(rows, night.bars["high"] * 2))
+        return bars, " / ".join(guard.problems(_written(night.tmp / "few", bars, night.repeats), night.site, night.new))
+    last = night.bars["date"].eq(night.bars["date"].max())
+    one = pd.Series(False, index=night.bars.index)
+    one[night.bars.index[~last][0]] = True
+    bars, said = found(one)
+    row = bars[one].iloc[0]
+    assert said == ""
+    assert no.summary(bars)["high_under_the_low"] == [f"{row['ticker']} {row['date'].date()}"]
+    assert "1 rows have a high under the low, the newest" in found(last & ~last.duplicated())[1]
+    monkeypatch.setattr(guard, "MISPRINTS", 0)
+    assert "1 rows have a high under the low" in found(one)[1]
+
+
 def test_the_guard_refuses_a_file_that_is_not_whole(night):
     def found(bars, repeats=night.repeats):
         return " / ".join(guard.problems(_written(night.tmp / "x", bars, repeats), night.site, night.new))
