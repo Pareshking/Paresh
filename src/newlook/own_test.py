@@ -95,7 +95,7 @@ class Bench:
                     rules = settings.read(text).rules
                     job.cold, job.slow = self.held.get("list") != rules.list, slow(rules)
                     if want and later(rules)[want] is None:
-                        raise settings.CannotRun("", "This is not counted for rules that look at the whole list on most evenings.")
+                        raise settings.CannotRun("", "This is not counted for rules that rank the whole index on most evenings.")
                 except settings.CannotRun as no:
                     job.state, job.words = "cannot", str(no)
                 if job.open and (told := self.kept.get((text, backtest.last_day(), want))) is not None:
@@ -234,18 +234,19 @@ def later(r) -> dict[str, int | None]:
 
 def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict:
     """One of PARTS, for the reader's rules and for today's rule, each over the months of the test. What today's rule gave is kept with the prices."""
-    from src.engine.owntest import files, parts, settings
+    from src.engine.owntest import parts, settings
     t = settings.read(text)
     beat(0.0)
     live, end = _today(t), None if "to" in t.changes else pd.Timestamp(last)
+    level, name = _index(t.rules)
     lives, out = held.setdefault("parts", {}), {}
 
     def count(test, a: float, b: float) -> dict:
         beat(a)
-        return getattr(parts, want)(_prices(test, held), test, files.level("nifty_500"), end, lambda x: beat(a + x * (b - a)))
+        return getattr(parts, want)(_prices(test, held), test, level, end, lambda x: beat(a + x * (b - a)))
 
     def today(a: float, b: float) -> None:
-        key = (want, live.text, last)
+        key = (want, live.text, last, name)
         if key not in lives:
             lives[key] = count(live, a, b)
             while len(lives) > 24:
@@ -263,6 +264,13 @@ def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict
     return {"part": want, **out, **parts.between(want, out.get("yours"), out["live"])}
 
 
+def _index(rules) -> tuple[Any, str | None]:
+    """(the closes of the index beside a test, its name when it is not the Nifty 500): for the 750 the Nifty Total Market, as on every page of the portfolio that picks from them."""
+    from src.engine.owntest import files
+    own = files.level(rules.list) if rules.list == "nifty_total_market" else None
+    return (files.level("nifty_500"), None) if own is None else (own, "Nifty Total Market")
+
+
 def _today(t) -> Any:
     """Today's rule over the months of a test, and no month before its list began."""
     from src.engine.owntest import settings
@@ -275,17 +283,16 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
 
     The live rules are run on the same prices, also over all months (S434): what the page's file holds of them was counted another day, and a test
     that changes no trade stood ten lakh beside them for it. A run is kept with the prices, and one takes a second."""
-    from src.engine.owntest import files, settings
+    from src.engine.owntest import settings
     t = settings.read(text)
     beat(0.0)
     dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
     end = None if "to" in dates else pd.Timestamp(last)
     live = _today(t)
-    key, lives = (live.text, last), held.setdefault("live", {})
+    key, lives = (live.text, last, t.rules.list == "nifty_total_market"), held.setdefault("live", {})
 
     def ran(test, a: float, b: float) -> tuple[dict, Any]:
-        p = _prices(test, held)
-        level = files.level("nifty_500")
+        p, level = _prices(test, held), _index(t.rules)[0]
         beat(a)
         return counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
 
@@ -303,7 +310,8 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
         lives[key] = yours, line
     today(0.62, 0.96)
     beat(0.97)
-    return {"text": t.text, "last": last, "more": later(t.rules), "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
+    name = _index(t.rules)[1]
+    return {"text": t.text, "last": last, "more": later(t.rules), **({"index": name} if name else {}), "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
 
 
 def counted(p, test, level, end, beat) -> tuple[dict, Any]:
