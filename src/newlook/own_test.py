@@ -30,7 +30,8 @@ PAGE_MB = 500           # what the making of a page takes beside them: with less
 MANY_RUNS = ("costs",)  # of PARTS: takes runs of its own, one after another
 USUAL_S = {False: 6, True: 15, "slow": 90}      # until this process has run one; True: its list's prices have to be read first; slow: `slow()`
 KEPT = 40               # results, about 15 KB each, and what was counted for an opened fold, packed
-PARTS = {"costs": 3}    # what is counted only when its fold is opened (src/engine/owntest/parts.py), and the seconds it takes when the prices are at hand
+PARTS = {"costs": 3, "trades": 1}       # what is counted only when its fold is opened (src/engine/owntest/parts.py), and the seconds it takes when the prices are at hand
+AT_HAND = ("trades",)   # of PARTS: the test leaves it with the prices, so it takes no second run unless another test came between
 WAITING = 6             # more readers than this are sent away with a sentence
 LONGEST = 1500          # signs of an address
 
@@ -60,7 +61,7 @@ class Job:
 
     @property
     def kind(self) -> bool | str:
-        return "slow" if self.slow else self.want or self.cold
+        return "slow" if self.slow and self.want not in AT_HAND else self.want or self.cold
 
     @property
     def open(self) -> bool:
@@ -130,7 +131,7 @@ class Bench:
     def usual(self, job: Job) -> int:
         """Seconds a test like this one takes: the middle of the last nine."""
         took = self.took[job.kind]
-        usual = PARTS.get(job.want) if job.want and not job.slow else USUAL_S[job.kind]
+        usual = PARTS[job.want] if job.kind == job.want else USUAL_S[job.kind]
         return max(1, round(sorted(took)[len(took) // 2])) if took else usual
 
     def _told(self, job: Job) -> dict:
@@ -229,17 +230,22 @@ def _open(kept: dict | bytes) -> dict:
 
 def later(r) -> dict[str, int | None]:
     """What else can be counted of a run when its fold is opened, and in about how many seconds; None: not for these rules, whose runs take a minute each."""
-    return {k: None if slow(r) and k in MANY_RUNS else USUAL_S["slow"] if slow(r) else s for k, s in PARTS.items()}
+    return {k: None if slow(r) and k in MANY_RUNS else USUAL_S["slow"] if slow(r) and k not in AT_HAND else s for k, s in PARTS.items()}
 
 
 def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict:
-    """One of PARTS, for the reader's rules and for today's rule, each over the months of the test. What today's rule gave is kept with the prices."""
+    """One of PARTS, for the reader's rules and for today's rule, each over the months of the test. What today's rule gave is kept with the prices.
+    The trades are those of the test alone: today's rule has its own list on the page."""
     from src.engine.owntest import parts, settings
     t = settings.read(text)
     beat(0.0)
     live, end = _today(t), None if "to" in t.changes else pd.Timestamp(last)
     level, name = _index(t.rules)
     lives, out = held.setdefault("parts", {}), {}
+    if want in AT_HAND:
+        text_, last_, got = held.get(want) or ("", "", None)
+        got = got if (text_, last_) == (t.text, last) else getattr(parts, want)(_prices(t, held), t, level, end, beat)
+        return {"part": want, **got, "names": called(got["codes"])}
 
     def count(test, a: float, b: float) -> dict:
         beat(a)
@@ -283,7 +289,7 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
 
     The live rules are run on the same prices, also over all months (S434): what the page's file holds of them was counted another day, and a test
     that changes no trade stood ten lakh beside them for it. A run is kept with the prices, and one takes a second."""
-    from src.engine.owntest import settings
+    from src.engine.owntest import parts, settings
     t = settings.read(text)
     beat(0.0)
     dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
@@ -294,7 +300,10 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
     def ran(test, a: float, b: float) -> tuple[dict, Any]:
         p, level = _prices(test, held), _index(t.rules)[0]
         beat(a)
-        return counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
+        out, line, account = counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
+        if test is t:
+            held["trades"] = t.text, last, parts.listed(p, t.rules, account)        # of the last test alone: its fold is opened next, if at all
+        return out, line
 
     def today(a: float, b: float) -> None:
         if key not in lives:
@@ -314,14 +323,14 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
     return {"text": t.text, "last": last, "more": later(t.rules), **({"index": name} if name else {}), "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
 
 
-def counted(p, test, level, end, beat) -> tuple[dict, Any]:
-    """(what the page prints of one run, its daily closes)."""
+def counted(p, test, level, end, beat) -> tuple[dict, Any, Any]:
+    """(what the page prints of one run, its daily closes, the run itself)."""
     from src.engine.owntest import measures, results
     o = results.own_run(p, test, level, end=end, beat=beat, rows=False, lines=True)
     out = short(o)
     out["st"], out["ix"]["st"] = measures.one(o["line"], o["index"]), measures.one(o["index"], o["index"])
     out["sure"] = measures.beside(o["line"], o["index"])
-    return out, o["line"]
+    return out, o["line"], o["account"]
 
 
 def against(line, live, cash: float) -> dict:
@@ -348,9 +357,16 @@ def _prices(test, held: dict[str, Any]) -> Any:
 
 
 def named(single: dict | None) -> dict | None:
-    """The best and the worst sales with the companies' names: as the page has them, which knows those that left the exchange too, else as the exchange lists them."""
+    """The best and the worst sales with the companies' names."""
     if not single:
         return single
+    who = [r[0] for k in ("best", "worst") for r in single[k]]
+    name = dict(zip(who, called(who), strict=True))
+    return {**single, **{k: [[name[r[0]], *r[1:]] for r in single[k]] for k in ("best", "worst")}}
+
+
+def called(codes: list[str]) -> list[str]:
+    """The companies' names: as the page has them, which knows those that left the exchange too, else as the exchange lists them."""
     from src.newlook.lib import names, version
     try:
         whole = json.loads(version.held("backtest_page.json").read_text(encoding="utf-8"))
@@ -359,8 +375,7 @@ def named(single: dict | None) -> dict | None:
         logger.warning("the names of the Backtest page could not be read (%s): the exchange's list alone", type(exc).__name__)
         known = {}
     now = names.listed()
-    name = lambda s: names.full(s, now[s]) if s in now else known.get(s, s)  # noqa: E731
-    return {**single, **{k: [[name(r[0]), *r[1:]] for r in single[k]] for k in ("best", "worst")}}
+    return [names.full(s, now[s]) if s in now else known.get(s, s) for s in codes]
 
 
 def short(o: dict) -> dict:
