@@ -112,7 +112,7 @@ def test_october_of_the_smaller_companies_says_what_was_left_out():
 
 def test_what_each_size_added_makes_the_whole():
     R = [dict(n="Nifty 50", m=54, now=4.8, pts=0.0), dict(n="next 50", m=12, now=6, pts=1.9), dict(n="150 middle-sized", m=19, now=8.5, pts=1.7), dict(n="250 small", m=10.5, now=55, pts=1.9), dict(n="250 micro", m=4, now=25, pts=-2.6)]
-    piece = (cut("dashboard", "const SIZE=", "\n") + "const T_={},put=(k,t)=>{T_[k]=t},few=R.slice(3),sum=80,of=14,sc=false,n1=false,V={now_:2.2};" + cut("dashboard", "const parts=R.filter", "const YS=") + f";const out=T_.liftOwn{PLAIN};")
+    piece = (cut("dashboard", "const SIZE=", "\n") + "const T_={},put=(k,t)=>{T_[k]=t},few=R.slice(3),sum=80,of=14,sc=false,n1=false,n5=false,V={now_:2.2};" + cut("dashboard", "const parts=R.filter", "const YS=") + f";const out=T_.liftOwn{PLAIN};")
     sizes = "80% of the portfolio’s money is in the Smallcap 250 and the Microcap 250, which are 14% of the market. What each size added, in points: the Nifty 50 0.0, the Next 50 +1.9, the Midcap 150 +1.7, the Smallcap 250 +1.9 and the Microcap 250 −2.6. "
     """The parts are rounded, +2.9 together; what Portfolio counts is the exact sum, and names what the costs and later corrections took."""
     assert said(piece, [dict(R=R, Z={"all": dict(shares=2.8061, costs=-.3449, rest=-.2431)}), dict(R=R, Z={"all": dict(shares=2.8061, costs=-.3449, rest=.0083)}), dict(R=R, Z={})]) == [
