@@ -95,6 +95,23 @@ instead of four decimals (today's rule too) and the monthly depth of the falls.
 
 Planted cases in the tests: two identical runs, a clearly better one, one like the rule, three years only, mostly cash, another list, only the cost, only the tax, an answer from before S434.
 
+## The five best months (item 7)
+
+Question: would the lead be there without its five best months? Counted with every result (`measures.few`), for yours on today's rule, yours on the index and today's rule on the index. Without a month means: in it
+the run made only what the other made. The months are chosen by the gap in points, as the squares of the months fold show it. The five worst stand beside them.
+
+That few months carry a lead is normal, so three yardsticks stand with it:
+- the index by itself: 13.1% a year since July 1999, 9.3% without its own five best months, 18.3% without its five worst;
+- today's rule on the index: 14.1 points, 11.2 without its five best;
+- of the reshuffled pasts in which the run was ahead, in how many of 100 the lead was gone without the five best months of that past.
+
+Looked at first over 34 settings: on the index the five best carry 2.5 to 4.5 points a year, on today's rule 0.4 to 3.2; of the 10 settings that were ahead of today's rule by 0.05 points or more, 6 were level with it or behind
+without five months. So "gone" alone would read like a fault of one setting; the yardsticks say that it is not.
+
+Under two years there is no such figure, under five no reshuffled pasts. Where only the cost is another, no month makes the gap, and the fold says so.
+Second way (`second_b.py`): from the month ends of the answer, by plain products and a loop of 4,000 pasts from another generator: three tests, 216 figures, none differs (32 of 100 against 33.1, 50 against 49.5,
+42 against 42.9). It adds 1.3 kB to an answer (23.8 to 25.1 kB, 1.1 of the 23.8 for the single sales) and no time that can be measured (0.98 s and 0.95 s).
+
 ## What is counted only when its fold is opened (items 5 to 9)
 
 `src/engine/owntest/parts.py` counts it, `own_test.part_of` runs it for the reader's rules and for today's rule, on the same bench, one after another and never beside a test. The first answer

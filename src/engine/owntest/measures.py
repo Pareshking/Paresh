@@ -2,6 +2,7 @@
 
     one(line, index)                 a line by itself: its swings, its spans of 1, 3 and 5 years, its falls, its worst months, its years
     replays(a, b)                    two lines over the same months: in how many of 100 put-together pasts the first was ahead, and by how much
+    few(a, b)                        what its five best and its five worst months carry of a lead
     beside(line, other)              the same whole, before 2010 and since, and in how many spans the first was ahead
     with_cash(line, part)            a line with so much of its money in cash on every day: the yardstick for a run that waited much
 
@@ -16,7 +17,7 @@ import pandas as pd
 
 from src.core.config import RISK_FREE_RATE
 from src.engine.metrics import drawdown
-from src.engine.owntest.counts import BEFORE, r1
+from src.engine.owntest.counts import BEFORE, pieces, r1
 from src.engine.owntest.results import a_year, calendar_years, day, monthly, pct
 
 SPANS = (1, 3, 5)               # years
@@ -26,6 +27,8 @@ PIECE = 12                      # months of one piece
 LEAST = 60                      # with fewer months the pieces are the whole past over and over, and a replay says nothing
 DEEPEST = 5                     # falls told one by one
 FALL = 20.0                     # a fall that counts, % (the page's own line)
+FEW = 5                         # the months taken out of a lead at each end
+FEW_OF = 24                     # with fewer months the five are a fifth of all
 
 
 # ── a line by itself ──────────────────────────────────────────────────────────
@@ -103,7 +106,14 @@ def one(line: pd.Series, index: pd.Series) -> dict:
     f, d = falls(line), 100 * drawdown(line)
     low = d.groupby(d.index.to_period("M")).min().reindex(m.index)
     return dict(**swings(m, x), spans=spans(m, x), falls=f[:DEEPEST], many=sum(r1(r[3]) <= -FALL for r in f), long=longest(f, day(line.index[-1])), below=below(line), worst=worst(m), low=[r1(v) for v in low],
-                years=[[y, n, got] for y, n, got, _ in calendar_years(m, x)], **{"from": str(m.index[0])})
+                years=[[y, n, got] for y, n, got, _ in calendar_years(m, x)], alone=alone(m), **{"from": str(m.index[0])})
+
+
+def alone(m: pd.Series) -> list | None:
+    """[% a year, without its own five best months, without its five worst], had it stood still in them: what few months carry of any line of shares, as the
+    yardstick for what they carry of a lead (`few`)."""
+    v = np.sort(m.to_numpy())
+    return None if len(v) < FEW_OF else [pct(100 * np.expm1(12 * s / len(v))) for s in (v.sum(), v[:-FEW].sum(), v[FEW:].sum())]
 
 
 # ── two lines over the same months ────────────────────────────────────────────
@@ -140,6 +150,37 @@ def replays(a, b, many: int = REPLAYS, seed: int = SEED) -> dict | None:
                 sharpe=round(100 * float((ratio(ra) > ratio(rb)).mean())), luck=round(100 * float((ga - gb - real >= real).mean()), 2))
 
 
+def few(a: pd.Series, b: pd.Series, many: int = 2000, seed: int = SEED) -> dict | None:
+    """What the five best months carry of a lead, and the five worst, so that it is told from both sides. a, b: log returns a month. Without a month means: in it
+    the first made only what the second made; so the second keeps its rate, and both keep all their months. Gives:
+    gap     by how many points a year the first was ahead
+    best, worst   the months in which it was furthest ahead, and furthest behind, in points: [month, the first %, the second %], the widest gap first. Only months with a gap
+            on that side: a run that was behind in two months has two
+    less    [points a year without the best, without the worst]
+    turned  how usual it is that so few carry it: of the put-together pasts (pieces of twelve months) in which the first was ahead as it was here, in how many of 100 it was not
+            without the five best of that past; for a run that was behind: in how many it was not behind without the five worst. None for fewer than five years
+    None when the months are too few; {"same": True} when the two are one and the same."""
+    x, y, n = a.to_numpy(float), b.to_numpy(float), len(a)
+    if n < FEW_OF:
+        return None
+    lead = x - y
+    if np.abs(lead).max() < 1e-9:
+        return {"same": True}
+    points = np.expm1(x) - np.expm1(y)
+    order = np.argsort(points, kind="stable")
+    best, worst = [int(i) for i in order[::-1][:FEW] if points[i] > 1e-9], [int(i) for i in order[:FEW] if points[i] < -1e-9]
+    grown, told = lambda s: 100 * np.expm1(12 * s / n), lambda i: [str(a.index[i]), pct(100 * np.expm1(x[i])), pct(100 * np.expm1(y[i]))]
+    less = lambda out: pct(grown(x.sum() - lead[out].sum()) - grown(y.sum()))
+    turned = None
+    if n >= LEAST:
+        side = 1 if lead.sum() > 0 else -1
+        past = side * lead[pieces(n, many, np.random.default_rng(seed), PIECE)]
+        whole = past.sum(1)
+        left = whole - np.partition(past, n - FEW, axis=1)[:, n - FEW:].sum(1)
+        turned = round(100 * float((left[whole > 0] <= 0).mean()))
+    return dict(gap=pct(grown(x.sum()) - grown(y.sum())), best=[told(i) for i in best], worst=[told(i) for i in worst], less=[less(best), less(worst)], turned=turned)
+
+
 def together(a: pd.Series, b: pd.Series) -> tuple[pd.Series, pd.Series]:
     """Two lines' months, those both have: a check on another day of the month can begin a month sooner."""
     both = a.index.intersection(b.index)
@@ -147,11 +188,12 @@ def together(a: pd.Series, b: pd.Series) -> tuple[pd.Series, pd.Series]:
 
 
 def beside(line: pd.Series, other: pd.Series) -> dict:
-    """One line against another: the replays of all months, of those before 2010 and of those since, and [years, in how many spans it was ahead, of how many]."""
+    """One line against another: the replays of all months, of those before 2010 and of those since, what few months carry of the gap, and [years, in how many spans it was
+    ahead, of how many]."""
     a, b = together(monthly(line), monthly(other))
     cut = pd.Period(BEFORE[1], "M")
     part = lambda who: (lambda d: d and {k: d[k] for k in ("same", "ahead", "gap") if k in d})(replays(a[who], b[who]))
-    return dict(all=replays(a, b), before=part(a.index <= cut), since=part(a.index > cut), spans=[[r[0], r[6], r[1]] for r in spans(a, b)])
+    return dict(all=replays(a, b), before=part(a.index <= cut), since=part(a.index > cut), few=few(a, b), spans=[[r[0], r[6], r[1]] for r in spans(a, b)])
 
 
 def with_cash(line: pd.Series, part: float) -> dict:
