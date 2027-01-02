@@ -46,6 +46,7 @@ def test_two_lists_of_one_month_carry_their_days():
 
 def test_the_random_lists_say_to_which_day_they_reach():
     """S441: and December, recorded since, is named with the day it joins the count."""
+    assert "Live${LUCKOUT.length?' to '+LD(B.live_to):''} it beat ${" in PAGE, "a heading on part of the live months says to which day"
     assert "are its first '+num(LUCKN)+' live months'" in PAGE and "on Sunday, ${longDay(SUNDAY)}, when the random portfolios are drawn again." in PAGE
 
 

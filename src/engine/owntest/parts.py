@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine import early_history as eh
+from src.engine.metrics import max_drawdown
 from src.engine.owntest import account as ac
 from src.engine.owntest.counts import sig
 from src.engine.owntest.results import a_year, a_year_months, beside, monthly, pct
@@ -153,7 +154,7 @@ def days(p, test, level: pd.Series, end=None, beat=None) -> dict:
             return {"none": "short"}
         ix = pct(a_year(beside(level, a.line))) if ix is None else ix
         y.append(pct(a_year(a.line)))
-        fall.append(pct(100 * float((a.line / a.line.cummax() - 1).min())))
+        fall.append(pct(100 * max_drawdown(a.line)))
     return dict(y=y, fall=fall, ix=ix)
 
 

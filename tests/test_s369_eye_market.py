@@ -118,3 +118,11 @@ def test_the_sentence_and_the_table_have_one_figure_and_a_sign_stays_with_it(wor
     say, table = words_of_market({**market(world), "flow": flow()}, "moneySay", "moneyTable")
     assert "sold \u20b93.89 lakh Cr" in plain(say) and "put in \u20b913.35 lakh Cr" in plain(say) and "+13.35" in plain(table) and "3.89" in table
     assert not re.search(r"(:mi\(v\)\)|'\+'|'\\u2212')\+('\\u20B9'|R\$)", JS), "a sign is joined to the rupee sign by signed()"
+
+
+def test_a_year_that_is_level_is_told_as_level(world):  # noqa: F811
+    """2012 was +0.2 points with the newest prices and \u22120.2 with the older ones: "8 of 17" and "7 of 17" hung on it."""
+    line = next(x for x in JS.splitlines() if "put('yearsCount'" in x)
+    above = next(x for x in JS.splitlines() if "const OV=overYears(PR)" in x)
+    assert "q[3]>=.5" in above and "q[3]<=-.5" in above and "q[3]>0)" not in above and "lev=n-b-wo" in above
+    assert "level in&nbsp;${lev}" in line and "worse in&nbsp;${wo}" in line
