@@ -231,7 +231,7 @@
 }
 @media (max-width:22.4em){.tb thead small,.st .then{font-stretch:75%}.nm a{font-stretch:80%}.st .lw a{font-stretch:75%;letter-spacing:-.01em}.tb thead tr>*{padding-inline-start:.15rem}.find input{padding-inline:2.1rem .3rem}.find>.ic{inset-inline-start:.6rem}.fa,.tb{font-stretch:90%}.tb thead button{font-size:var(--f-min);font-stretch:80%}.ways span{display:none}.f12{gap:0 .6rem}.scr .sets label>span,.scr #lists label>span{padding-inline:.15rem;font-stretch:88%}.bl{grid-template-columns:7rem minmax(0,1fr) 2rem;gap:.4rem}.scr #maps span{font-stretch:84%;padding-inline:.1rem}}
 @media (prefers-reduced-motion:no-preference){.told{transition:opacity .2s}.bar~main .tb thead th{transition:inset-block-start var(--m-bar) ease-out}}
-@media (max-width:47.99em){.scr .bar.away:not(:has(:focus-visible))~main{--top:0px!important}}
+@media (max-width:47.99em){.scr .bar.away~main{--top:0px!important}}.scr .bar:is(.full,:has(:is(.site,.pick,.asof) :focus-visible,.menu:popover-open))~main{--top:calc(var(--barh,0px) - 1px)!important}/* the head of the table stands under the whole bar when that comes back */
 @media print{.head .side,.fa,.fb,.after,.scr .stops{display:none}.tb thead th{position:static}}
 
 /* the ready choices stay in one row down to 1200 px: the line under them says that the list is on paper and needs its place */
