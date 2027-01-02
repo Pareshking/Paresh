@@ -1,4 +1,4 @@
-"""Actions' figures: for each of the three lists what the rules would change at the next check, what was decided on the evening of a check,
+"""Actions' figures: for each list what the rules would change at the next check, what was decided on the evening of a check,
 or what was traded on the evening after; the room the shares that stay have; who waits; what the last change did.
 
 The plan, the orders and the file for the broker are today's page's own (src/ui/views/actions_page.gather, sell_rows, buy_rows), called with
@@ -225,7 +225,7 @@ def everyone(y: System, full) -> list[list]:
 
 
 def other_lists(read: dict[str, System | None], full) -> dict[str, list]:
-    """{symbol: [name, list, its place there, of how many]} of the shares the two other lists rank and the 750 do not hold, as the Watchlist
+    """{symbol: [name, list, its place there, of how many]} of the shares the other lists rank and the 750 do not hold, as the Watchlist
     says their place: a reader's own share of theirs has a name here too."""
     from src.newlook.lib import everybody
     tm = read.get("total_market")

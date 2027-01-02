@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.core.config import CRORE
 from src.engine.dashboard_insights import first_fill, month_end_before
-from src.engine.extra_universe import SYSTEM_NANO
+from src.engine.extra_universe import RECORDED_FROM, SYSTEM_NANO
 from src.engine.membership import members_on
 from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
@@ -56,13 +56,21 @@ def iso(day) -> str | None:
 
 # ── the live record ───────────────────────────────────────────────────────────
 
+def record_from(y: System) -> str | None:
+    """The first month of this site's own record of a list, as "2026-10": the first that was written down as it happened, or the one a list with none yet begins
+    with. What January 2027 of the Nifty 500 is hangs on one word alone, extra_universe.RECORDED_FROM (S446). None: a list whose first month is the running one."""
+    months = y.ledger.get("months") or {}
+    return min((m for m in months if months[m].get("origin") == "recorded"), default=None) or RECORDED_FROM.get(getattr(y, "system", None))
+
+
 def live_start(y: System) -> tuple[pd.Timestamp, float]:
     """(the close the live record is measured from, the list's value there). A list with months before its first recorded one
-    starts at that month's first close; a young list at its first purchase, worth what was put in, so its first costs count."""
-    months = y.ledger.get("months") or {}
-    live = [m for m in sorted(months) if months[m].get("origin") == "recorded"]
-    eq = y.series.equity
-    first = pd.Period(live[0] if live else y.as_of.to_period("M"), "M")
+    starts at that month's first close; a young list at its first purchase, worth what was put in, so its first costs count. So does a list whose record
+    has not begun (the Nifty 500 until January 2027): all its months are of one kind, counted from past prices, and it is measured over all of them."""
+    months, eq, first = y.ledger.get("months") or {}, y.series.equity, record_from(y)
+    first, now = pd.Period(first or y.as_of.to_period("M"), "M"), y.as_of.to_period("M")
+    if first > now:
+        first = pd.Period(min(months), "M") if months else now
     base = month_end_before(eq.index, first.start_time)
     if any(m < str(first) for m in months) and base is not None:
         return pd.Timestamp(base), float(eq[base])
