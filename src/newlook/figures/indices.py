@@ -32,6 +32,7 @@ EARN = SIX | {"Nifty Next 50": "nifty_next_50", "Nifty 1000": "nifty_1000"}
 KNOWN = {"nifty_50": "Nifty 50", "nifty_next_50": "Nifty Next 50", "nifty_100": "Nifty 100", "nifty_200": "Nifty 200", BROAD: "Nifty 500", "nifty_midcap_150": "Nifty Midcap 150", "nifty_smallcap_250": "Nifty Smallcap 250",
          "nifty_microcap_250": "Nifty Microcap 250", MARKET: "Nifty Total Market", "nifty_1000": "Nifty 1000"}
 BY_YEAR = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), ("Nifty 500", BROAD), ("Midcap 150", "nifty_midcap_150"), ("Smallcap 250", "nifty_smallcap_250"), ("Microcap 250", "nifty_microcap_250"))
+LONG = (3, 5, 10)           # years over which each size's change a year is told
 OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousands of times: drawn at this edge
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
@@ -229,6 +230,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["funds"] = with_funds([r[0] for r in out["list"]], day)
     out["year"] = {k: ic.line(close[k].reindex(year).to_numpy()) for k in keys}
     out["six"], out["size"] = six_now(close, base, day)
+    from_ = {n: mf.on_or_before(days_all, day - pd.DateOffset(years=n)) for n in LONG}
+    out["long"] = {"from": {str(n): iso(d) for n, d in from_.items() if d is not None},
+                   "rate": {n: [number(ic.a_year(close[k].dropna(), from_[y], day, y), 6) if k in close else None for y in LONG] for n, k in SIX.items()}}
     out["yields"] = dividends_added(close, base[12], day)
 
     # what each costs in times of a year's profit, beside its own days

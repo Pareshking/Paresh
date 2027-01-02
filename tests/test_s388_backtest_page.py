@@ -178,13 +178,13 @@ def test_two_years_keeps_the_year_before_at_a_years_end(whole):
 def test_the_alarm_and_the_bad_starts_turn_with_their_figures(whole):
     r = whole["R"]["jan"]
     r["alarm"] = {"limit": -1.42, "now": 2.61, "runs": [["2025-05", "2026-07"]], "false": 30}
-    assert "and that lead is 2.8 points a year" in sentences(whole)["alarm"]
+    assert "It was behind by more than 1.6 points a year from May 2025 to July 2026; now it is 2.8 points ahead." in sentences(whole)["alarm"]
     r["alarm"]["now"] = .3
-    assert "but that lead is about nil" in sentences(whole)["alarm"]
+    assert "now it is about level." in sentences(whole)["alarm"]
     r["alarm"]["now"] = -1.2
-    assert "but the rule is 1.3 points a year behind; it rings at 1.6" in sentences(whole)["alarm"]
+    assert "now it is 1.3 points behind." in sentences(whole)["alarm"]
     r["alarm"]["now"] = -2.0
-    assert "It rings now." in sentences(whole)["alarm"]
+    assert ", and is now." in sentences(whole)["alarm"]
     for spells, words in (([6, 0], "six bad spells."), ([5, 1], "five bad spells and one single month."), ([1, 2], "one bad spell and two single months.")):
         r["st"]["spells"] = spells
         assert sentences(whole)["spells"].endswith(words)
@@ -299,9 +299,9 @@ def test_a_verdict_names_the_years_it_speaks_of():
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     said = json.loads(done.stdout.strip().splitlines()[-1])
-    assert said[0] == "No: behind before 2010 and since. In neither clearly. It may be luck." and said[1] == "No: behind before 2010 and since. Clearly only before 2010."
+    assert said[0] == "Cannot tell: a little behind before 2010 and since. Luck alone often makes a gap like this." and said[1] == "Cannot tell: a little behind before 2010 and since. Before 2010 clearly; since 2010 it may be luck."
     assert "Behind before 2010 and since: ahead in 10 or fewer of 100 each, before 2010 only just." in said[2]
-    assert said[4] == "Not shown: ahead before 2010 and since. It is just at the line since 2010. It must be clear in both. “Not shown” does not mean “equal”: falls and orders can differ a lot." and said[5].startswith("No: about level before 2010 and since.")
+    assert said[4] == "Cannot tell: a little ahead before 2010 and since. It is just at the line since 2010. Before 2010 it may be luck." and said[5].startswith("Cannot tell: about level before 2010 and since.")
     assert all("before 2010" in s and "part" not in s for s in said) and "both parts" not in SCRIPT.split("const RULE", 1)[0].split("function verdict", 1)[-1]
 
 
@@ -363,8 +363,8 @@ def test_over_months_of_the_readers_own_the_headline_speaks_of_those(whole):
     odds = dict(lb=-1, ob=30, ls=-2, os=5, v="cannot tell")
     you, live = dict(y=20.2, t=16.0), dict(y=24.5, t=20.0)
     title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
-    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "says: No: behind before 2010 and since. Clearly only since 2010." in why
-    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "No: behind before 2010 and since."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
+    assert title == "Lower, on paper." and why == "20.2% a year instead of 24.5% over these months. Our own test since July 1999, on five buying days: cannot tell, behind before 2010 and since. Since 2010 clearly; before 2010 it may be luck."
+    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell: behind before 2010 and since."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
 
 
 def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):

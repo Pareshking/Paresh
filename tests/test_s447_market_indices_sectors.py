@@ -45,7 +45,7 @@ def test_the_portfolio_is_called_a_paper_portfolio_once_and_first():
 def test_a_place_on_sectors_says_of_how_many():
     """Gland Pharma is 38th here, of all 750, and 36th on Actions, among those that pass both filters. The number comes from the figures."""
     js = JS["sectors"]
-    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'of '+ALL.n]" in js
+    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'Place of its middle share, of '+ALL.n" in js
     assert "of 750`" not in js and "'of 750'" not in js
 
 
@@ -59,4 +59,4 @@ def test_the_two_filters_are_told_with_the_rules_own_numbers():
 
 def test_what_a_study_found_says_since_when():
     assert "`Since ${a.first} a sector index ahead of the Nifty 500 in one year was ahead the next in ${n} of 100${toss?': no better than a coin toss':''}.`" in JS["sectors"]
-    assert "Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days" in JS["market"] and "`In ${D.flat.spans} stretches of twelve months since 2010, one to each month’s end, the Nifty 500 moved by less than 5%:" in JS["market"]
+    assert "Since 1999 the Nifty 500 showed a loss after a day in ${D.loss.day} of 100 cases" in JS["market"] and "`In ${D.flat.spans} stretches of twelve months since 2010, one to each month’s end, the Nifty 500 moved by less than 5%:" in JS["market"]

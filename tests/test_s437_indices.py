@@ -45,8 +45,8 @@ def test_without_finance_is_said_and_who_is_counted():
 # ── S437: two spans, two figures; a day that every row repeats stands once ────
 
 def test_the_heads_hold_the_spans_as_figures():
-    for s in ("<span>Day</span><span>Week</span><span>1M</span><span>3M</span><span>1Y</span>", "<em>1Y, ahead of the index it picks from</em>"):
-        assert s in HTML, s
+    for s in ("<span>Day</span><span>Week</span><span>1M</span><span>3M</span><span>1Y</span>", '<th scope="col">1Y</th><th scope="col">Against the one it picks from</th>'):
+        assert s in HTML + JS, s
     for s in ("['1Y',r=>r.m12,pc],['6M',r=>r.m6,pc],['3M',r=>r.m3,pc],['1M',r=>r.m1,pc]", "const M3=['1M','3M','1Y']", "head:['Index','1Y','3M','First public day'"):
         assert s in JS, s
     assert not re.search(r"\['\d+ months?'|<span>(?:Month|Year|3 mo)", JS + HTML)
@@ -119,8 +119,8 @@ def test_the_picture_of_the_price_starts_at_the_size_its_headline_names():
     use = {k: [1, 9, 5] for k in "abc"}
     size = lambda *pe: {"SIX": [{"n": n, "k": k} for n, k in zip(("Nifty 50", "Midcap 150", "Smallcap 250"), "abc")], "BY": {k: {"pe": p} for k, p in zip("abc", pe)}, "HELD": {"use": use}}  # noqa: E731
     got = said(piece, [size(4, 4, 6), size(6, 4, 6), size(6, 6, 6), size(None, None, None), size(4, 4, 4)], "const num=n=>({1:'one',2:'two',3:'three'})[n],cap=s=>s[0].toUpperCase()+s.slice(1);")
-    assert got == [[2, "Of the three sizes, only the Smallcap 250 costs more than on its middle day."], [1, "Of the three sizes, only the Midcap 150 costs less than on its middle day."],
-                   [0, "All three sizes cost more than on their middle day."], [0, "No price to profit has come in yet."], [0, "None of the three sizes costs more than on its middle day."]]
+    assert got == [[2, "Of the three sizes, only the Smallcap 250 is dearer than on most of its days."], [1, "Of the three sizes, only the Midcap 150 is cheaper than on most of its days."],
+                   [0, "All three sizes are dearer than on most of their days."], [0, "No price to profit has come in yet."], [0, "None of the three sizes is dearer than on most of its days."]]
 
 
 def test_the_marks_are_named_by_their_looks():
@@ -136,7 +136,7 @@ def test_a_picture_of_years_starts_at_the_last_finished_year():
     """On 1 January 2027 three pictures opened at 2027, a year of one trading day. The running year is told from July on, as in the sentences of this page (told_from)."""
     from src.newlook.figures.indices import told_from
     import pandas as pd
-    piece = "const dt=s=>new Date(s+'T00:00Z');" + cut("indices", "const YEAREND=", "\n/* the same six rows") + ";const out=TOLDYEAR;"
+    piece = "const dt=s=>new Date(s+'T00:00Z');" + cut("indices", "const YEAREND=", "\n/* the running year stands in no picture") + ";const out=TOLDYEAR;"
     days = ("2027-01-01", "2027-06-30", "2027-07-01", "2028-01-03")
     assert said(piece, [{"NOW": d, "YEAR": d[:4]} for d in days]) == [2026, 2026, 2027, 2027] == [told_from(pd.Timestamp(d)) for d in days]
     assert said(piece, [{"NOW": "2027-12-31", "YEAR": "2027"}]) == [2027]
@@ -145,7 +145,7 @@ def test_a_picture_of_years_starts_at_the_last_finished_year():
 
 def test_the_running_year_says_where_it_ends_and_the_best_of_last_year_why_they_are_missing():
     """"2027 to 1 January." stood in the text as half a sentence; and who looks for the five best of 2026 found a picture that ends with 2025."""
-    assert JS.count("${YEAR} is not over: it ends here on ${longDay(NOW)}.") == 2 and "put('runyear',YEAREND?'':`${YEAR} to " not in JS
+    assert JS.count("${YEAR} is not over: it ends here on ${longDay(NOW)}.") == 2 and "put('runyear',YEAREND||YOUNG?'':`${YEAR} is not over" in JS
     piece = "const out=" + cut("indices", "(R.at(-1).led<HELD", ",table:") + ";"
     got = said(piece, [{"R": [{"led": a}], "HELD": {"last_whole": b}} for a, b in ((2025, 2026), (2026, 2026))])
     assert got == [" The best five of 2026 are not here: the year after is not over.", ""]

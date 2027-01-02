@@ -93,6 +93,8 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
 .mini small{display:block;white-space:normal;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
+/* the falls, and both rules over the same years */
+.tt{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;align-self:start}.tt td small{white-space:nowrap}.tt td{font-size:var(--f-body)}.tt thead th{font-size:var(--f-small)}#t-same th[scope=row]{min-inline-size:4.6rem}@media (max-width:24.3em){#t-same :is(td,thead th:not(.first)){padding-inline-start:.3rem}#t-same small{font-stretch:84%}}
 .mini td.l,.when td:last-child{font-weight:var(--w-text)}.mini thead th.first{text-align:start;padding-inline-start:0}
 .wide-t{overflow-x:auto;overscroll-behavior-x:contain;border-block:1px solid var(--hair)}
 .wide-t table{border-collapse:separate;border-spacing:0;inline-size:max-content;min-inline-size:100%;line-height:1.25}
@@ -219,3 +221,13 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 #t-all thead th:nth-child(5){max-inline-size:8rem;min-inline-size:7.4rem}@media (min-width:48em){#t-all thead th:nth-child(5){max-inline-size:none}#t-all th:nth-child(5) .sort{max-inline-size:none;inline-size:10rem}}/* says what a place is counted in, and is no taller than its neighbours */
 @media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
 .asfigs{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:var(--w-name);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2)}
+/* a name in the picture of the shares opens the share's page: its link lies over it, above the slider */
+.toshare{position:absolute;z-index:3;block-size:28px;border-radius:4px}.toshare:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* the trades: what kind they are stands once above them, and the reason for a sale may take two lines */
+.wide-t .grp th{text-align:start;padding-inline-start:0;font-weight:var(--w-strong);padding-block:.6rem .15rem}.wide-t .grp span{position:sticky;inset-inline-start:0}
+#t-trades td:nth-child(8){white-space:normal;min-inline-size:11rem}
+/* the practice portfolios: under each, over the whole width, what it does otherwise */
+#t-practice tr:has(+.d)>*{border-block-end:0;padding-block-end:0}#t-practice .d td{text-align:start;font-weight:var(--w-text);white-space:normal;font-size:var(--f-small);line-height:1.3;color:var(--ink2);padding-block-start:0;padding-inline-start:0}
+#t-deep{margin-block-start:var(--s4)}
+@media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}
+#sectors .pic>.read{margin-block-end:.6rem}

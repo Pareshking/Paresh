@@ -489,8 +489,10 @@ def test_portfolio_names_the_live_days_it_can_compare():
     piece = "const num=v=>v,LD=s=>s;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
     asked = [{"LIVE0": "30 September", "F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
     assert said(piece, asked) == ["It was ahead on 20 of the 45 days since 30 September with a close of the index", "It was ahead on 20 of the 45 days since 30 September"]
-    fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
-    assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
+    fall = cut("portfolio", "const fallsHead=", "\nconst fellOf=") + ";const out=fallsHead().replace(/<[^>]+>/g,'')"
+    words = "const flat=v=>Math.abs(v).toFixed(1),pc=v=>(v<0?'\\u2212':'+')+flat(v)+'%',list3=a=>a.join(' and '),cap=t=>t[0].toUpperCase()+t.slice(1),num=n=>['none','one','two','three'][n];"
+    assert said(fall, [{"FL": {"a": -9, "b": None}, "FO": None, "B": None}, {"FL": {"a": -9, "b": -1}, "FO": {"a": -12, "b": .5}, "B": None}, {"FL": None, "FO": None, "B": None}], words) == [
+        "It fell 9.0%. What the market did is not here yet.", "Two deep falls: 9.0% and 12.0%. The market moved \u22121.0% and +0.5%.", "It has not fallen yet since it went live."]
 
 
 def test_a_list_without_nses_closes_or_the_splits_beside_them_is_not_read(monkeypatch, tmp_path):

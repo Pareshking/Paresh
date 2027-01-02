@@ -62,6 +62,12 @@ def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None
     return None if before.empty or b is None or b != b or not before.iloc[-1] else float((b / before.iloc[-1] - 1) * 100)
 
 
+def a_year(s: pd.Series, start: pd.Timestamp | None, end: pd.Timestamp, years: int) -> float | None:
+    """Percent a year from the close of `start` to the close of `end`, `years` years on; None for an index that was not public on `start` (S369, I1)."""
+    grown = None if start is None or s.empty or s.index[0] > start else change(s, start, end)
+    return None if grown is None else ((1 + grown / 100) ** (1 / years) - 1) * 100
+
+
 # ── the list ──────────────────────────────────────────────────────────────────
 
 KINDS = {"Broad market": "Size", "Strategy": "Style", "Theme": "Theme", "Sector": "Sector"}

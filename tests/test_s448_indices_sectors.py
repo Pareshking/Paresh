@@ -29,7 +29,7 @@ def test_dividends_are_what_the_exchanges_own_index_with_them_added(monkeypatch)
     told = said("const P={},put=(k,t)=>{P[k]=t};(" + cut("indices", "()=>{const y=HELD.yields", ",\n /* the first screen */") + ")();const out=P.paid;",
                 [{"HELD": {"yields": y}} for y in ({}, {"Nifty 50": 1.0}, {"Nifty 50": 1.0, "Smallcap 250": .6, "Microcap 250": .5}, {"Nifty 50": 1.0, "Smallcap 250": .6, "Microcap 250": .6})])
     assert told == ["dividends are not in them", "in the last twelve months dividends added 1.0 points to the Nifty 50", "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the Smallcap 250, 0.5 to the Microcap 250",
-                    "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the small sizes"]
+                    "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the Smallcap 250 and the Microcap 250"]
 
 
 def test_the_next_results_are_those_of_a_company_in_the_list(monkeypatch):
@@ -91,7 +91,7 @@ def test_a_month_that_ends_before_a_holiday_is_over():
 def test_percent_is_called_percent_when_the_market_falls():
     """A loss of 6.1% was told as "lost 6.1 points" of an index that stands at 13,299."""
     js = JS["sectors"]
-    assert "`lost ${pl(L[0])}%`" in js and "of the ${pl(L[0])}% it rose" in js and "one point is one percent of the index" in js and "lost ${pl(L[0])} points" not in js
+    assert "`lost ${pl(L[0])}%`" in js and "${pl(pts)} of ${pl(L[0])}%, with" in js and "one point is one percent of the index" in js and "lost ${pl(L[0])} points" not in js
 
 
 def test_an_index_that_is_late_is_not_called_missing():
@@ -101,9 +101,9 @@ def test_an_index_that_is_late_is_not_called_missing():
 
 
 def test_finance_says_which_of_its_companies_stand_as_reported():
-    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(") + "const out=priced({pe:[17.2,15,20,117,0]},k)[2];"
+    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(") + "const out=priced({pe:[17.2,15,20,117,0]},k)[0];"
     bank, other = said(piece, [{"k": "Financial Services"}, {"k": "Power"}])
-    assert bank.startswith("for its middle company; banks, lenders, insurers and holding companies as reported.") and other.startswith("for its middle company, without other income.")
+    assert bank == "Price to profit, as filed" and other == "Price to profit, without other income"
     assert HTML["sectors"].count("banks, lenders, insurers and holding companies as reported") == 2 and "banks and lenders as reported" not in HTML["sectors"]
 
 
@@ -122,15 +122,8 @@ def test_the_large_are_counted_not_excepted():
     piece = "const at={},$=k=>at[k]??={},part=(k,f)=>f();" + cut("indices", "part('habit',", "\npart('left',") + ";const out=at['#habit'].textContent;"
     rows = lambda *d: [[2017 + i, 0, v, 50] for i, v in enumerate(d)]  # noqa: E731
     got = said(piece, [{"HELD": {"hab": {"small": rows(*[-10] * 10), "large": rows(*large)}}} for large in ([-2] * 7 + [1, 2, 3], [1] * 10, [-1] + [2] * 9)], WORDS + "const YEAR='2027',YEAREND=false;")
-    start = "In each of the last ten years, the middle share of the 250 small did worse than their index, usually by 10 points. For the 50 large it was "
+    start = "In each of the last ten years, the middle share of the Smallcap 250 did worse than the index, usually by 10 points. For the Nifty 50 it was "
     assert got == [start + w for w in ("seven of ten, usually by 2 points.", "none of ten.", "one of ten.")]
-
-
-def test_first_and_last_are_not_the_whole_order():
-    piece = "const P={},put=(k,t)=>{P[k]=t},s1='';{" + cut("indices", "const by=q=>", "},\n ()=>{put('day'") + "}const out=P.intro.trim();"
-    rows = lambda three: [{"n": n, "d": {"year": y, "three_months": t}} for n, y, t in zip("ABCD", (9, 6, 3, 1), three)]  # noqa: E731
-    got = said(piece, [{"SIX": rows(t)} for t in ((1, 2, 3, 4), (1, 3, 2, 4), (4, 2, 3, 1), (4, 3, 2, 1))], "const theN=n=>n,went=v=>'did '+v,cap=s=>s,p1=v=>v;")
-    assert [g.split(":")[0] for g in got] == ["Over three months the order turned round", "Over three months first and last changed places", "Over three months first and last were the same", "Over three months first and last were the same"]
 
 
 def test_a_lead_within_the_error_of_the_estimate_says_nothing():

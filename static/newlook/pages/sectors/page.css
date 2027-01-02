@@ -160,7 +160,7 @@
 /* a share on the list: a round dot; the bar is the whole list */
 .on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
 /* names without the dot stand under those with it */.ten:has(.on20) th[scope=row]:not(:has(.on20)){padding-inline-start:1.02rem}.ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
-.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
+.mnow th[scope=row]{white-space:normal}.mnow+.fx>div:first-child{border-block-start:0}.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
 .sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
 .se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
 .ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
@@ -216,3 +216,5 @@
 /* the reading of "Is it my share" is a sentence (S438): it runs on like one, and its room is that of the longest */
 #c-share .rd{display:block;line-height:1.4;min-block-size:calc(2*1.4em + .35rem)!important}#c-share .rd b,#c-share .rd strong{color:var(--ink);font-weight:var(--w-strong)}#c-share .rd span{display:inline;white-space:normal}#c-share .rd strong:empty{display:none}
 @media (max-width:47.99em){#c-share .rd{min-block-size:calc(3*1.4em + .35rem)!important}}@media (min-width:64em){#c-share .rd{min-block-size:calc(1.4em + .35rem)!important}}@media (max-width:22.4em){#c-share .rd{min-block-size:calc(4*1.4em + .35rem)!important}}
+/* the two longer names of the four choices stand in two lines, in the height of the others: all four are seen on a phone (S2) */
+@media (max-width:47.99em){.chips.four{display:grid;grid-template-columns:repeat(4,auto);gap:.35rem;overflow:visible}.chips.four span{padding-inline:.3rem;text-align:center}.chips.four label:nth-child(4) span{min-width:4.3rem}.chips.four label:nth-child(n+3) span{white-space:normal;line-height:1.1;text-wrap:balance}}

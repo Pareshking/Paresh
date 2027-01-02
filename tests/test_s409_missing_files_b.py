@@ -188,7 +188,7 @@ def test_market_says_the_day_of_an_index_file_that_is_late(world):
     i = world.index
     world.index = type(i)(i.close[:"2026-12-07"], i.pe[:"2026-12-07"], i.pb, i.dy, {}, {})
     small, dear, day = words_of_market(market(world), "smallSay", "dearAnswer", "dayline")
-    assert small.startswith("Over the 12 months to 7 December the index of the 250 small companies did") and dear.startswith("On 7 December ")
+    assert small.startswith("Over the 12 months to 7 December the Smallcap 250 did") and dear.startswith("On 7 December ")
     assert day.endswith("The index’s own close has not arrived.")
 
 
@@ -547,7 +547,7 @@ def test_indices_tells_no_fall_and_no_rule_since_2000_without_the_closes_since_1
     ten = cut("indices", "{const T=HELD.ten;", ",\n ()=>{put('agesline'")
     held = {"last_whole": 2026, "yrs": {"Nifty 500": {}}, "fall": {"same": {"Nifty 50": -11, "Smallcap 250": -15, "Microcap 250": -17}, "since_2000": None}, "ten": None}
     told = said(f"(()=>{fall})();(()=>{ten})();const out=T_", [{"HELD": held}, {"HELD": {**held, "fall": {**held["fall"], "since_2000": -15.2}}}], PUT)
-    assert told[0]["usual"].endswith("17% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it was about 15% for the Nifty 500.")
+    assert told[0]["usual"].endswith("17.0% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it was about 15% for the Nifty 500.")
     assert told[0]["tenline"] == "what the average of ten months gave is not here yet."
 
 

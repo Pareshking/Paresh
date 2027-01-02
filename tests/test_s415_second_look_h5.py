@@ -103,7 +103,7 @@ def test_the_head_says_when_both_parts_point_one_way_and_one_clearly(whole):
     """"Cannot tell." stood over the calmest 20: ten points a year behind in both parts."""
     f = lambda lb, ob, ls, os: dict(lb=lb, ob=ob, ls=ls, os=os, v="cannot tell")
     heads = own_words(whole, json.dumps([f(-10.6, 14, -10.2, 0), f(1.2, 93, .6, 82), f(-5.9, 20, -2.4, 24), f(-.4, 41, 1.6, 97), f(-2.1, 11, -2.7, 0)]) + ".map(f => verdict(f)[0])")
-    assert heads == ["No: behind before 2010 and since.", "Not shown: ahead before 2010 and since.", "No: behind before 2010 and since.", "Not shown: behind before 2010, ahead since.", "No: behind before 2010 and since."]
+    assert heads == [f"Cannot tell: {s}." for s in ("behind before 2010 and since", "a little ahead before 2010 and since", "behind before 2010 and since", "behind before 2010, ahead since", "behind before 2010 and since")]
 
 
 # ── Back, from the sheet ──────────────────────────────────────────────────────

@@ -4,9 +4,9 @@ after that job's own file. A test on past prices, worked out afterwards, never t
 Every list, part and close comes from the site's engine (src/engine/backtester.run_backtest), run here as build_backtest_reference.py runs it;
 the counts are src/engine/rule_past.py's. The evening plans are the Actions page's own (ranked_on, plan_rebalance).
 
-  on_past_prices  the rule from January 2027 on the Nifty Total Market since November 2021: its way down and back by week, its waits behind the
+  on_past_prices  the rule from January 2027 on the Nifty Total Market since November 2021: its way down and back by week, what it made over the years of the older rules, its waits behind the
                   Nifty 500, how many shares a check changes, how many months tell skill from luck; and what the best three shares made of a month,
-                  on the Nifty 500 since 2010. Read by the Dashboard and the Guide.
+                  on the Nifty 500 since 2010. Read by the Dashboard, the Guide and the Portfolio.
   record_rule     the rule until December 2026, the record's own, on the years before the record: months, years, deepest fall, January's lists
                   left alone, 2,000 lists drawn by chance beside it. Read by the Portfolio and the Guide.
   checks          how an early plan held, what little room meant, a missed check, a late one. Read by Actions.
@@ -87,6 +87,7 @@ def by_the_records_rule(g: SimpleNamespace) -> dict:
 
 def on_past_prices(g: SimpleNamespace) -> dict:
     fall = rp.deepest(g.eq, g.market)
+    spans = [(f"{FIRST.year}-12-31", f"{RECORD - 1}-12-31"), (g.eq.index[0], min(g.eq.index[-1], pd.Timestamp(f"{RECORD}-12-31")))]      # the years of the older rules, to the last month made by them
     wide = weekly._run(g.close, bp.DEFAULT_INDEX, g.broad, bp.DEFAULT_START, weekly.LIVE_RULE, g.cost)
     lead, gap = rp.monthly_lead(g.eq, g.broad), rp.monthly_lead(g.eq, g.market)
     old = weekly._run(g.close, bp.TOTAL_MARKET, g.market, FIRST, {}, g.cost, **br.TO_DECEMBER_EXIT)
@@ -94,7 +95,7 @@ def on_past_prices(g: SimpleNamespace) -> dict:
     for early in br.REVIEW_DAYS[1:]:
         eq = weekly._curve(weekly._run(g.close, bp.TOTAL_MARKET, g.market, FIRST, weekly.LIVE_RULE, g.cost, early))
         days.append([early, rp.r1(rp.drawdown(eq).min() * 100)])
-    return {"fall": fall, "deep": rp.by_weeks(g.eq, "2021-12-01"), "back_on": fall["back"], "other_days": days, "waits": rp.waits(g.eq, g.broad)["rows"],
+    return {"fall": fall, "deep": rp.by_weeks(g.eq, "2021-12-01"), "back_on": fall["back"], "same_years": rp.over(g.eq, g.market, spans), "other_days": days, "waits": rp.waits(g.eq, g.broad)["rows"],
             "longest": rp.longest_by_weeks(g.eq, g.market), "longest_500": rp.longest_by_weeks(weekly._curve(wide), g.broad), "change": rp.changes(g.held),
             "change_old": rp.changes(rp.books(old))["usual"], "needed": rp.months_to_tell(lead),
             "gaps": [int((gap.abs() >= rp.WIDE).sum()), len(gap)],

@@ -57,6 +57,13 @@ def deepest(eq: pd.Series, index: pd.Series) -> dict:
             "short_now_pct": r1(-down.iloc[-1] * 100), "index_pct": r1((beside[low] / beside[high] - 1) * 100)}
 
 
+def over(eq: pd.Series, index: pd.Series, spans: Iterable[tuple]) -> list[list]:
+    """[from, to, what the curve made between the two closes, what the index did, in %] of each span."""
+    made = lambda s, a, b: r1((float(s[:b].iloc[-1]) / float(s[:a].iloc[-1]) - 1) * 100)       # noqa: E731
+    beside = on_days(index, eq.index)
+    return [[day(a), day(b), made(eq, a, b), made(beside, a, b)] for a, b in spans]
+
+
 def by_weeks(eq: pd.Series, since: str) -> list[list]:
     """How far the curve stood below its high at each week's last session, in %."""
     down = drawdown(eq) * 100

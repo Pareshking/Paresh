@@ -64,9 +64,9 @@ def test_a_gap_in_points_is_the_difference_of_two_rates():
 def test_the_answer_comes_first():
     d = '{set:null,ch:{shares:"10"}}'
     head, why = page(f"headline(solve({d}))")
-    assert head == "No: behind before 2010 and since." and why.startswith("Clearly only since 2010.")
-    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Not shown: ahead before 2010, behind since."),
-                       ("lb:1,ob:70,ls:2,os:95,v:''", "Not shown: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "No: about level before 2010 and since.")):
+    assert head == "Cannot tell: behind before 2010 and since." and why == "Since 2010 clearly; before 2010 it may be luck."
+    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Cannot tell: ahead before 2010, behind since."),
+                       ("lb:1,ob:70,ls:2,os:95,v:''", "Cannot tell: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "Cannot tell: about level before 2010 and since.")):
         assert page(f"verdict({{{case}}})")[0] == said
 
 
@@ -74,10 +74,10 @@ def test_the_last_fall_names_the_other_two_figures_of_it():
     whole = json.loads(json.dumps(WHOLE))
     whole["R"]["old"]["wider"] = {"n": 750, "fall": -41.04, "year": [2025, -27.9], "luck": [61, "2021-11"]}
     got = sentences(whole)["often"]
-    assert got.endswith("For the 750: Dashboard 37% by this rule, Portfolio 41.0% by the rules until December 2026.")
-    assert "For the 750: Dashboard 37% by the rules from January 2027, Portfolio 41.0% by these rules." in sentences(whole, True)["often"]
+    assert got.endswith("On the 750 shares, over fewer years: 37%, by the older rule 41.0%.")
+    assert "On the 750 shares, over fewer years: 37% by the newer rule, by this one 41.0%." in sentences(whole, True)["often"]
     whole["R"]["old"]["wider"]["fall"] = None
-    assert "Dashboard" not in sentences(whole)["often"]
+    assert "over fewer years" not in sentences(whole)["often"]
 
 
 def test_one_count_of_what_is_open_and_the_gravest_first():
@@ -89,8 +89,8 @@ def test_one_count_of_what_is_open_and_the_gravest_first():
 def test_the_same_rule_since_2010_says_why_there_is_more_than_one_figure():
     said = sentences(WHOLE)["fresh"]
     j = WHOLE["J"]
-    assert said.startswith(f"Begun anew at the end of 2009, the same rule on the Nifty 500 makes {j['fresh'][1]:.1f}% a year.") and f"Carried on from 1999 it made {j['own10'][1]:.1f}%" in said
-    assert said.endswith("gave 24.4 and 24.6%.")           # that the paper portfolio picks from 750 is told under the first table since S436
+    assert said.startswith("Why other figures stand on this page.") and f"Since 2010: {j['own10'][1]:.1f}% carried on from 1999, {j['fresh'][1]:.1f}% begun anew at the end of 2009." in said and f"{j['mean5']:.1f}% on the average of five days" in said
+    assert said.endswith("gave 24.4 and 24.6%. All before tax.")           # that the paper portfolio picks from 750 is told under the first table since S436
 
 
 def test_the_750_keep_twenty_shares_and_an_old_address_still_means_thirty():
