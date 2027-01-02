@@ -66,7 +66,7 @@ const nowRow=(L,m,[hi,dn],ix='market')=>{const cell=(t,a,b='')=>`<div><dt>${t}</
   return`<dl class="now num">${first?pair(DAY1,L[1],L[2]):(L?pair(longDay(END),L[1],L[2]):cell(longDay(END),NA))+pair(MN(m[0])+(m[1]==='running'?' so far':''),m[2],m[3])}${dn>-.05?cell('At its high','0.0%'):cell('Below its high',flat(dn)+'%',`<span>the high: ${DY(hi)}</span>`)}</dl>`};
 const now3=()=>{const v=LIVE.map(r=>r[1]),top=Math.max(...v);return nowRow(F.last.rows.at(-1),LAST,[LIVE.find(r=>r[1]===top)[0],(LIVE.at(-1)[1]/top-1)*100])};
 /* what the first count of the worked-out months said, in the Dashboard's words */
-const AGAIN=(v=>{const a=v&&sg(v.all[0],0),z=v&&sg(v.all.at(-1),0);const m=a&&upto(MN(v.from),MN(v.to)),went=` went from ${a} to ${z}.`;return a&&a!==z?' '+wide('Worked out again since: '+m+went)+slim('Counted again, '+short3(m)+went)/* one line on the phone, where three cards share a screen */:''})(F.versions);
+const AGAIN=(v=>{const a=v&&sg(v.all[0],0),z=v&&sg(v.all.at(-1),0);const m=a&&upto(MN(v.from),MN(v.to)),went=` went from ${a} to ${z}.`;return a&&a!==z?' '+wide('Worked out again since: '+m+went)+slim(`${short3(m)}: ${a} at first, now ${z}.`)/* one line on the phone, where three cards share a screen */:''})(F.versions);
 const NOWHERE=`The same rule on the prices from November 2021 to December 2025 is not on this site’s server yet.`;
 const first=()=>`
   <div class="lead-band only-tm"><div class="wrap">
