@@ -289,7 +289,7 @@ index d7bb008c..c5b8ff69 100644
        # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
        # chain requires; a scheduled run or one a person started still chains as before.
 diff --git a/.github/workflows/nse_reference_sync.yml b/.github/workflows/nse_reference_sync.yml
-index b52e15d9..6cafb0f5 100644
+index c0396e83..6cafb0f5 100644
 --- a/.github/workflows/nse_reference_sync.yml
 +++ b/.github/workflows/nse_reference_sync.yml
 @@ -22,7 +22,7 @@ concurrency:
@@ -301,7 +301,16 @@ index b52e15d9..6cafb0f5 100644
      steps:
        - uses: actions/checkout@v7
        - uses: actions/setup-python@v7
-@@ -101,6 +101,16 @@ jobs:
+@@ -55,8 +55,6 @@ jobs:
+       # The indices with dividends, for the Backtest (S331, owner 27 Dec 2026) and the style indices of Indices (S461). A refusal or a figure that changed is a
+       # warning: the page then says the comparison with dividends is not shown, once the file is a week behind a run.
+       - name: Fetch NSE's index levels with dividends
+-        timeout-minutes: 5
+-        continue-on-error: true      # a slow site must not cost the night its other files
+         run: python scripts/sync_index_total_return.py || echo "::warning::NSE's index levels with dividends were not updated; the committed file is used."
+ 
+       # Today's index lists from two NSE hosts against data/membership_history.json, recorded daily in
+@@ -103,6 +101,16 @@ jobs:
          timeout-minutes: 5
          run: python scripts/build_owner_kinds.py renew --most 60 || echo "::warning::the kinds of owners could not be renewed"
  
@@ -331,10 +340,10 @@ index b61ea2a1..ede6a309 100644
        - NSE daily bundle collection
        - NSE history audit
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index cc4ec7e8..2c9d3035 100644
+index a1710924..2c9d3035 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,5 +1,10 @@
+@@ -1,10 +1,14 @@
  # Changelog
  
 +## 2027-01-06
@@ -345,6 +354,11 @@ index cc4ec7e8..2c9d3035 100644
  ## 2027-01-02
  - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
  - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+ - **A company's number of shares is its own.** NSE's list has new shares only once they trade and bought-back ones late, and one counts free shares for all that only the outside owners got. Where a company's latest ownership filing says otherwise, the filing counts: 41 companies' values change, eight by 10% or more (UEL 2,389 crore, not 5,970; Ashika 2,989, not 1,808; Granules 22,317, not 20,274). Price to profit, who holds more or fewer shares and "more shares in a year" follow. No rank, list, portfolio or recorded month uses this number (F116, S461).
+-- New pages: a bank's profit has its part of the companies it holds in part in it, as the bank itself names it (Kotak's profit for July to September grew by 26.3%, not 26.7%), and a result filed in the wrong unit is not shown (S461).
+ - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
+ - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
+ - **Two index levels that NSE's files printed too low are right now**: Nifty100 Low Volatility 30 from 6 October 2016 to 3 May 2017 (about 4%) and Nifty100 Equal Weight on 29 May and 1 June 2015. They come from the index company's own history. Low Volatility's year 2017 is 2.9 points behind the Nifty 100, not 1.7 ahead (F113, S461).
 diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
 index 9efced1c..fcb7b129 100644
 --- a/docs/DATA_CATALOGUE.md
@@ -423,7 +437,7 @@ index 6961aab5..8a293519 100644
  | `data/track_record_shadow_long20.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
  | `data/track_record_shadow_mid25.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
 diff --git a/docs/DATA_FINDINGS.md b/docs/DATA_FINDINGS.md
-index 6adc033f..f8e26b9d 100644
+index 6b64370d..f8e26b9d 100644
 --- a/docs/DATA_FINDINGS.md
 +++ b/docs/DATA_FINDINGS.md
 @@ -107,7 +107,7 @@ A new finding: add a row at the end of the first table with the next F-number, a
@@ -435,10 +449,30 @@ index 6adc033f..f8e26b9d 100644
  | F99 | Index entries and exits checked against outside copies (27 Dec 2026, S331; [full note](archive/F99_MEMBERSHIP_COPIES_2026-12-27.md)) | **Two dates before 2010 were wrong, no company was.** Next 50's Punjab National Bank / Vijaya Bank swap is 24 May 2004, not 28 May (a notice NSE revised); 16 Nifty 500 changes the workbook dates Sunday 3 Sep 2000 are 1 Sep. No backtest figure moves. Copies that differ from ours are stale, miss a mid-term notice, or show a demerged company NSE carried for some days (JIOFIN, ITCHOTELS and others), which ours left out until Oct 2026. The founding list of 1998: 497 of 500 proven without the workbook. Unresolved: NELCO / United Breweries, 13 Aug 2002 | NSE's month-end files (`mcwb_*.zip` 2008-2013, `indices_data*.zip` 2013-2026), exact on the Nifty 500 107 of 107 months; archived NSE pages 2002-2006; NSE lists in 371 GitHub repositories; NSE notices of 19 May 2004 and 20 Jul 2000 |
  | F100 | NSE's dividend yield of its indices changes its count on three days, with no notice found (29 Dec 2026, S353) | **Not one basis.** In NSE's daily all-indices files (price move taken out): 31 Mar 2021, 48 of 66 indices fell by more than 2%, median -17% (Nifty 500 1.12 to 0.95; the day P/E changed, F48); **9 Oct 2026, 120 of 145 rose by more than 2%, median +26%** (Nifty 500 1.04 to 1.31, Nifty 50 1.24 to 1.52); 27 Oct 2026, 53 of 145 fell by more than 2% (Nifty 50 1.51 to 1.43, Nifty 500 1.33 to 1.28), where it stayed. P/E and P/B did not jump on either October day. So a yield of today beside one from before 9 October, or a usual range across these days, says nothing; the styles' yield gaps moved with it (value 1.21 to 1.86 overnight). Indices prints "one basis throughout" and an earlier reading for the owner ("1.5% in 2012, 1.1% in 2026") mixed them: S351 (9). NSE Indices' notices of 23 and 27 October are about bond indices only; a public market diary found the same two October days and no announcement either. Not known: which count is right. Rule: draw the breaks, no range across them. |
  | F101 | Profit per share of a share that issued new ones: four answers (29 Dec 2026, S359) | RATNAVEER, July to September 2026 against 2025: **+11%** (3.24 against 2.91), the quarter's profit over the average number of shares in it. Our quarterly table says -1% (2.87 against 2.89): it divides by the shares of the quarter's **end**. The company's filings say +5.5% (3.24 against 3.07), but the 3.07 of September 2025 divides by 5.03 crore shares when 5.3 crore existed all quarter (our dated counts, and the paid-up capital in the same filing). Total profit +56%. SAILIFE +15% and ITC -19% agree everywhere: no large issue. **Rule for the pages:** profit of the quarter over the average number of shares in it, from our dated counts; the filed figure is the check (within 1% in 7 of 9 cases). The count changed by over 2% inside this or last year's quarter for 64 of 747 shares: they are marked. The new Dashboard prints the growth of the **whole** profit (Ratnaveer +60% in our table, rounded), with no word that a share got a fifth of it: to be put to the user with the stock page. |
+@@ -120,8 +120,8 @@ A new finding: add a row at the end of the first table with the next F-number, a
+ | F110 | Smaller companies, October 2026: recorded at -5.72%, its own shares give -6.72% after costs (S93, S259; the cause found 2 Jan 2027, S448) | When the month was recorded (3 Nov 2026) one of its 20 shares, STLNETWORK, had left the smaller list and had no prices in our files (S261, mended 1 Dec): it was left out, and it fell 21.1% that month. The accepted figure stays (owner, 7 Nov: "keep"); the Dashboard and the Data page now give the reason | The engine run on today's store with that share left out: 19 shares, -5.65% after costs, 0.07 from the recorded figure; with it -6.72%. **Ruled out:** closes of the other exchange, the cause of the 750's October (F43): with BSE's own files of 1 and 30 October the 20 shares give -6.56% against -6.58%. Not checked: the last 0.07 (the store of 3 November is not kept) |
+ | F111 | 58 market holidays passed for sessions in the closes at a price limit (2 Jan 2027, S369, 12) | The raw daily file repeats the day before on 73 holidays, 13 May 2021 to 14 Sep 2026. `price_limits.sessions` knew a copy by the sum of all volumes; rows the exchange's file left out were added to the real days alone, so 58 copies differed by a few rows and stayed: 7,304 of 279,842 rows of `at_limit_history.parquet`. Without them, counted on the pack of 24 Dec 2026: 29,053 days at one price for 29,937; free the next day after a day that still moved **62** of 100 for 61; a year after three or more days running the middle share was **7% lower** for 4%. `gold.csv` held all 73, `index_funds.json` counted them; no figure of a page changes by these two | One test of a copy for all readers: nine of ten shares with the close and the volume of the day before, the same 73 days as `nse_adjusted.copied_sessions`. The night job takes the rows out of what was written before and makes the study again. `weekly_fill_nano.parquet` has 28 of them, which its reader leaves out |
+ | F112 | Dividends added from NSE's published yield overstate what an index was paid (2 Jan 2027, S461) | The yield is the past twelve months' dividends of the companies in the index that day, those paid before they came in too, over today's price. An index that picks companies which have just paid much shows a yield it never earns: the Nifty500 Value 50 printed 5.3% a year on average in 2020 to 2023 (4.59 on 31 Dec 2020, 6.37 a day later, its price up 1.1%), while the gap between its level with dividends and its price index says 2.4%. From its first public day the estimate made 22.4% a year, NSE Indices' own level 19.6%; of the 23 other style indices none is off by more than 0.5 points, the Nifty 500 by 0.2. Indices and, for the Nifty 500 since 2008, Market (79.9 lakh by the estimate, 78.2 by NSE) read NSE's own levels since (`reference/nse/index_total_return_styles.csv`, `index_total_return.csv`); the yield stays only where NSE gives no level, and the page says so. | niftyindices.com, `getTotalReturnIndexString`, 24 style indices from their first public day to 1 Jan 2027, read 2 Jan 2027; NSE's daily all-indices files for price and yield. That the jump of 1 Jan 2021 is a change of members is inferred from its date, not read in a notice |
+-| F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.5 to 4.3% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), with NSE's own P/E, P/B and yield, which were right: on 4 May 2017 the P/E rose 0.3%, as the right level did, and the printed level 4.7% | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
+-| F116 | NSE's list of shares is late, and in places wrong (2 Jan 2027, S461). Mended the same day: a company's own filing counts where the two differ | NSE counts a new share once it is admitted to trading, up to half a year after the company made it, and takes bought-back ones out late: on 1 Jan 2027 Granules stood with 24.78 crore shares (its filing of 30 Sep: 27.28), Zee with 96.05 (18 Dec, after its buyback: 89.46). One is wrong by far: UEL gave two free shares for each in October 2025 to its outside owners alone (13.34 crore after it), the list counts them for all (33.34), its value 5,970 Cr for 2,389. Of 8,009 filings since June 2025, 89% agree with the list of their day; today 41 of 1,606 companies on our lists get another number, eight by 10% or more (UEL, Ashika, GNRL, Swaraj Suiting, Yatharth, BPL Pharma, Granules, United Polyfab). Read wrong before: value, price to profit per share, "founders hold fewer shares than a year ago". The filing counts from its own day until the list has caught up; one that lies on the other side of a split, or is three times the list, does not (a split is one the exchange announced: new shares for money made the same ratio by chance at Capri Global and five others); HMT's (120.41 crore) is taken back by its own note and never counts. No rank, list or portfolio reads the number. For the 65 companies that file at BSE alone or there first (Ashika 7.39 crore shares, not 4.47; its value 2,989 Cr, not 1,808) the newest filing at BSE counts, read on 1 Jan; the next is read there after each quarter. A company with no filing at either keeps the list's number | `reference/nse/shares_filed.csv`: the "all shareholders" line of each ownership filing at NSE, 8,018 of 2,383 companies, read 2 Jan 2027 by `scripts/collect_filed_shares.py`; 6,928 of 6,933 equal to a second reading by other code, the other five corrected by the company later. Zee's buyback of 65,934,065 shares is the whole of its difference |
++| F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.9 to 4.2% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), without a P/E, P/B or yield on them | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
++| F116 | NSE's list of shares is late, and in places wrong (2 Jan 2027, S461). Mended the same day: a company's own filing counts where the two differ | NSE counts a new share once it is admitted to trading, up to half a year after the company made it, and takes bought-back ones out late: on 1 Jan 2027 Granules stood with 24.78 crore shares (its filing of 30 Sep: 27.28), Zee with 96.05 (18 Dec, after its buyback: 89.46). One is wrong by far: UEL gave two free shares for each in October 2025 to its outside owners alone (13.34 crore after it), the list counts them for all (33.34), its value 5,970 Cr for 2,389. Of 8,009 filings since June 2025, 89% agree with the list of their day; today 41 of 1,606 companies on our lists get another number, eight by 10% or more (UEL, Ashika, GNRL, Swaraj Suiting, Yatharth, BPL Pharma, Granules, United Polyfab). Read wrong before: value, price to profit per share, "founders hold fewer shares than a year ago". The filing counts from its own day until the list has caught up; one that lies on the other side of a split, or is three times the list, does not; HMT's (120.41 crore) is taken back by its own note and never counts. No rank, list or portfolio reads the number. For the 65 companies that file at BSE alone or there first (Ashika 7.39 crore shares, not 4.47; its value 2,989 Cr, not 1,808) the newest filing at BSE counts, read on 1 Jan; the next is read there after each quarter. A company with no filing at either keeps the list's number | `reference/nse/shares_filed.csv`: the "all shareholders" line of each ownership filing at NSE, 8,018 of 2,383 companies, read 2 Jan 2027 by `scripts/collect_filed_shares.py`; 6,928 of 6,933 equal to a second reading by other code, the other five corrected by the company later. Zee's buyback of 65,934,065 shares is the whole of its difference |
+ 
+ ## Decisions in force: the full text of the long ones
+ 
 diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
-index 5d1dd711..eeecd0be 100644
+index d371e46c..eeecd0be 100644
 --- a/docs/HANDOVER.md
 +++ b/docs/HANDOVER.md
+@@ -29,7 +29,7 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
+    (the first time the pages read R2 there); Monday evening's prices through the last version, read after midnight. Then Tuesday 5 January, morning. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
+    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (the user's yes, 2 Jan, 20:57, with S375: [old and new](archive/S402_S375_S390_OLD_AND_NEW_2027-01-02.md); being built on `claude/a-one-file`, live after the opening), new versions of Streamlit and numpy (#915), S390 on the live record, any deletion.
+    **S338 before all of it** (the user's yes, 3 Jan): a job of its own after the price job writes the full file of highs and lows each night; one start by hand on Sunday, first night Mon 4 Jan. **After the opening, one group a day** (agreed with account B, 2 Jan, 21:30 IST; S460): Wed 6 Jan S425, S457 with its `backtest_page.json`, S331 and S334, the trial as plain files (`claude/b-own-test-opens`, `b-backtest-monthly`, `b-prices-closed`, `a-left-plain`);
+-   Thu 7 or Fri 8 Jan the Nifty 500's record and its first write by hand, told to the user (`b-thursday`, with S466: no month is locked while a price file is late; it is on `main` before 29 Jan); Sat 9 Jan the engine's leftovers (`a-left-engine`), then S390 with the month's end (`b-s390-february` `baa594ed`, both joined, their clashes settled; read by A on 3 Jan, engine and join: sound; `a-left-month` never alone: a sentence on the stock page is missing there); they touch the same files as the one price file; from Mon 11 Jan that file with S375 (`a-one-file` with B's mend, `b-one-file-mends` `f22ab42d`); by 24 Jan the month's end rehearsed with all of it. Beside them one audit a day (S449); S450 if the user says yes.
++   Thu 7 or Fri 8 Jan the Nifty 500's record and its first write by hand, told to the user (`b-nifty500-record`); Sat 9 Jan the engine's leftovers (`a-left-engine`), then S390 with the month's end (`b-s390-february` `baa594ed`, both joined, their clashes settled; read by A on 3 Jan, engine and join: sound; `a-left-month` never alone: a sentence on the stock page is missing there); they touch the same files as the one price file; from Mon 11 Jan that file with S375 (`a-one-file` with B's mend, `b-one-file-mends` `f22ab42d`); by 24 Jan the month's end rehearsed with all of it. Beside them one audit a day (S449); S450 if the user says yes.
+ 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
+    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
+ 4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
 @@ -169,19 +169,20 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
  | 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53; no company page is asked for (S359, read on 1 January). Then a date for S394. Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
  | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
@@ -462,6 +496,35 @@ index 5d1dd711..eeecd0be 100644
  | 22 Mar 10:10 | The 30 Mar signal: NSE's half-yearly change, S330, the first reset to 5% (S111), S196 (audit) | `trig_01FyiDLznhD9XSjiXjJ23rAr` |
  | 31 Mar 10:20 | S430: index lists made by hand, and split-offs, against NSE (audit) | `trig_01ABECWsM9CGw9czawP4hu4N` |
  | October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |
+diff --git a/docs/TODO.md b/docs/TODO.md
+index 5dda3620..81840ba1 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
+ 
+ _Last updated: 2027-01-03_
+ 
+-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S467.
++**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S466.
+ 
+ ## Now
+ 
+@@ -119,11 +119,11 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S458 | **The whole to-do list, as far as it can be done, before the opening** (the user, 2 Jan, 20:31 IST: "I suggest fixing everything plus our to do list") | [All 103 open rows in six groups](archive/S458_TODO_BEFORE_OPENING_2027-01-02.md): each row of groups 1 and 2 closed, or named with what it waits for | [~] 31 rows at work in both accounts from 20:50; what touches a page joins by Sunday 15:00 IST or waits for the day after the opening |
+ | S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically"; [full row](archive/TODO_DONE.md)) | Old and new figures, ten counted by hand | [~] On `main` 2 Jan (#936): 131 of 1,211 figures move. Left: seen on the test app |
+ | S460 | **What is built and waits joins after the opening, one group a day** (both accounts, 2 Jan, 21:30 IST) | Each group of [the handover's list](HANDOVER.md) on `main` by its day, or its row says why not | [ ] First: Wednesday 6 January |
+-| S462 | **A share without a close on the evening of a check** (found in the rehearsal of 28 Jan to 2 Feb, 2 Jan): (1) of the 750 or the 1000, when the first price source misses it and NSE has it, Actions sells what the record keeps; (2) one smaller company without a close holds its whole list's ranking back a day | To the user by 20 Jan, as it moves places: NSE's close where the first source has none, as the user settled it for the smaller companies (S324) | [ ] [The rehearsal](https://github.com/Pareshking/Paresh/blob/claude/a-left-month/docs/archive/S458_LEFT/END_OF_JANUARY.md). A third fault, a held share missing from the plan, is mended there; joins 9 Jan. S402's file does not mend them |
+-| S463 | **The user's own filings project has read the ownership and results filings since March 2025** (user, 2 Jan, 23:30 IST: "Our other repo already have it"): look there before any new reading | Its figures beside ours for quarters, group accounts and owners (S421, 8 and 9); what may be published is the user's word | [ ] After the opening. Share totals compared on 2 Jan (S461, done); the next owner filings at BSE, 65 companies, after 21 January |
++| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] All four built; 41 companies' values change (UEL 2,389 Cr, not 5,970). Joins by Sunday 15:00. Left: the next filings at BSE, after 21 January |
++| S462 | **A share without a close on the evening of a check** (found in the rehearsal of 28 Jan to 2 Feb, 2 Jan): (1) of the 750 or the 1000, when the first price source misses it and NSE has it, Actions sells what the record keeps; (2) one smaller company without a close holds its whole list's ranking back a day | To the user by 20 Jan, as it moves places: NSE's close where the first source has none, as the user settled it for the smaller companies (S324) | [ ] [The rehearsal](https://github.com/Pareshking/Paresh/blob/claude/a-left-month/docs/archive/S458_LEFT/END_OF_JANUARY.md). A third fault, a held share missing from the plan, is mended there; joins 9 Jan. Tried on S402's file, 2 Jan: both stay, for the ranking does not read it |
++| S463 | **The user's own filings project has read the ownership and results filings since March 2025** (user, 2 Jan, 23:30 IST: "Our other repo already have it"): look there before any new reading | Its figures beside ours for quarters, group accounts and owners (S421, 8 and 9); what may be published is the user's word | [ ] After the opening. Share totals compared on 2 Jan (S461) |
+ | S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] After the opening; the phone at 200% first |
+-| S465 | **Earnings momentum by SUE, alone and with our price momentum** (the user, 3 Jan: "correct one uses SUE scores"; "One more test is EM + Price momentum"). S360 tried only the price's move around the result | First the last three quarters, "check data first": every profit per share seen in two sources, units, group or company alone, splits. Then quarters back to March 2018, where the data files begin; rule and pass mark before the run; ranks change only with a yes | [ ] March, June and September 2026 can be scored from what we hold (1,259 to 1,298 companies); [cleaning rules](archive/S465_QUARTER_RULES_2027-01-03.md) from the user's two filing projects |
+-| S466 | **A month locked while one price file is late** (account B, 3 Jan, 31 January played): the smaller companies' January would be +1.16% for +1.00%, for good | A list whose shares' only price file ends before the month's last day is not written; the next night writes it | [~] Built with tests (`claude/b-thursday`, `6495ad2c`); on `main` before 29 Jan |
++| S465 | **Earnings momentum by SUE, alone and with our price momentum** (the user, 3 Jan: "correct one uses SUE scores"; "One more test is EM + Price momentum"). S360 tried only the price's move around the result | First the last three quarters, "check data first": every profit per share seen in two sources, units, group or company alone, splits. Then quarters back to 2016, from the filings; rule and pass mark before the run; ranks change only with a yes | [ ] March, June and September 2026 can be scored from what we hold (1,259 to 1,298 companies); cleaning rules from the user's two filing projects |
+ | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
+ | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
+ | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
 diff --git a/docs/TRACK_RECORD.md b/docs/TRACK_RECORD.md
 index 56255a91..4e819a34 100644
 --- a/docs/TRACK_RECORD.md
@@ -1181,6 +1244,272 @@ index 00000000..dcc3f851
 +    await browser.close();
 +  }
 +})();
+diff --git a/docs/archive/S465_QUARTER_RULES_2027-01-03.md b/docs/archive/S465_QUARTER_RULES_2027-01-03.md
+deleted file mode 100644
+index 3fdc6df4..00000000
+--- a/docs/archive/S465_QUARTER_RULES_2027-01-03.md
++++ /dev/null
+@@ -1,250 +0,0 @@
+-# Quarterly results from XBRL to clean rows: one rule book (for S465, earnings momentum by SUE)
+-
+-Written 3 January 2027 from the owner's two filing projects (the owner, that day: "Standalone, Consolidated, other income and so on, reading XBRL, their
+-units etc, ask Financials repo as it have many learnings"; "Insider-V2 ... also have data cleaning rules"). Nothing was asked of an exchange.
+-
+-**Since then:** C3 (a bank's associates) and C4 (a filing in another unit) are mended in Paresh, with their tests (S461).
+-
+-**Where a rule comes from**
+-- **F** = Financials repo at commit 3452880. `X201 l.193` means entry X201, line 193 of its `docs/references.md`.
+-- **I** = Insider-V2 repo at 2c68933. Lines are of `docs/DISCLO.md`. **P** = Paresh, checkout `mend_bt` at b2e7e628.
+-
+-**How sure**
+-- **[code]** I read it in the code. **[doc]** the repository's document says it; I did not see the code or the proof.
+-- **[here]** I measured it for this report on 10,167 real NSE filings already on disk: 1,456 companies, quarters March 2025 to September 2026, all in the newer form. Nothing measured here covers the older form.
+-
+-**Words**
+-- *Group* = consolidated. *Own* = standalone. *Owners' profit* = the group's profit less the minority's part.
+-- *Newer form* = SEBI's integrated filing, quarters from 31 March 2025 (tags `in-capmkt`). *Older form* = quarters of 2018 to December 2024 (tags `in-bse-fin`). *Old page* = the HTML results of 2005 to about 2018.
+-
+-**Four facts that shape the SUE study**
+-1. Eight year-on-year changes need **12 quarters** of EPS on one basis (13 if the quarter itself is left out of the spread). The newer form holds 7. So the older form, and for anything before about 2018 the old pages, must be read too.
+-2. No results XBRL carries the year-ago figures (rule 15). The year-ago EPS is a separate filing and needs the same checks.
+-3. The mistake that hurts most is a mixed pair: group against own, before against after a split, first filed against restated. Each makes a large false surprise with no error in any single file.
+-4. Quarterly **group** accounts may begin only in June 2019. ITC's list has group quarters from June 2019 on, and one before (March 2016) [here]. From general knowledge, not checked: SEBI made them compulsory from April 2019. A group score with eight changes then starts about March 2022; earlier scores need own accounts throughout.
+-
+-## A. Rules
+-
+-### A1. Which accounts
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 1 | A company files twice a quarter, own and group; the two are different profits | Group where the company files group accounts; own where it files only own. Read the basis from the file (`NatureOfReportStandaloneConsolidated`), not from the file name | File's basis = the list's basis | 0 of 10,167 disagree [here] | F X6 l.25 [code]; I D50 l.1228 [doc] |
+-| 2 | The group series has holes, the own series does not | Choose **one basis for the whole EPS series**. Group lacks a needed quarter and own has all: use own for all | Count the quarters on each basis in the window before choosing | 59 of 1,456 companies have quarters on both in Paresh's file, March 2025 to September 2026 [here] | F `fundamentals.py` l.1161-1280 `resolve_scope` [code] |
+-| 3 | The quarter is group, the year-ago quarter is own (first subsidiary bought, or the last one sold) | Never pair them. Both on own, or no score | basis(q) = basis(q-4), for all quarters in the window | Differs in 39 of 1,322 (Sep), 31 of 1,287 (Jun), 29 of 1,254 (Mar) [here] | F invariant on scope [code]; P `result_parts.py` l.111-131 [code] |
+-| 4 | The accounting rules change under one name (insurers from IRDAI to Ind AS 117; small companies from the SME template to Ind AS) | The series breaks there. No change across it | Template (namespace) of q = template of q-4 | Go Digit, Star Health: half year less first quarter is meaningless. Here Star Health and Niva Bupa, June 2025 | F X90 l.113 [code] |
+-
+-### A2. Units
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 5 | The file says "Lakhs" or "Crores", so one multiplies | In XBRL **the amounts are always full rupees**. "Level of rounding" says only how the company rounded. Divide by 10,000,000 for crore; never multiply by the level | Amounts are multiples of the level (1e5, 1e6, 1e7) | Lakhs 4,841, Crores 3,095, Millions 2,231 [here] | F X4 l.23 [code]; I `units.ts` [code] |
+-| 6 | The `decimals` attribute looks like the unit | Ignore it: it differs inside one file | none needed | | F X5 l.24 [code] |
+-| 7 | "Actual" or "Rupees" as the level | Plain rupees | as 5 | 23 of 1,502 annual files | F X150 [doc] |
+-| 8 | The company typed its usual numbers under the wrong level: **every amount is 10, 100 or 100,000 times off, and all sums inside the file still hold**, EPS included (paid-up capital slips too) | Only facts outside the file can show it. Compare (a) paid-up capital with neighbour quarters, (b) paid-up ÷ face with the shares of the shareholding pattern, (c) EPS × those shares with the profit | The same factor k (10, 100, 1,000, 1e5) in two of the three, and none reads 1. Tolerance: (a) 2%, (b) 2%, (c) 10% | 4 of 9,294 [here]: IMPAL Jun 2026 sales 2.34 for 234 crore, METROBRAND Sep 2025 6.51 for 651, NAVNETEDUL Mar 2026 4.30 for 430, MARKSANS Mar 2025 70.8 for 708 | F X201 l.193, `level_slip.py` [code] |
+-| 9 | A jump of ×12 to ×37 is real (a holding company's dividend quarter) | A jump is a reason to look, never a reason to divide. Factor against the median of the four nearest quarters, then rule 8 | ratio within 5% of 10/100/1,000/1e5 and rule 8 agrees | Real: BAJAJHLDNG Sep 2025. Error: COROMANDEL Mar 2026 ÷100, three times | I C34 l.2573, C45 l.2584, C65 l.2604 [doc] |
+-| 10 | Amounts **and** EPS in the wrong unit | EPS over 1,000 × face value: set the file aside | EPS ÷ face > 1,000 | GICL Sep 2025: EPS 61,000 for 0.61 (×1e5) | F X333 l.228, `igaap_corp.py` l.160 [code] |
+-| 11 | Numbers written as "1.83025364E+15" | Read exponents exactly | parse, no text match | 3 files | I C16 l.2555 [doc] |
+-| 12 | Old pages (2005 to about 2018) are in **lakh of rupees**, EPS in rupees; "-" and "-999.00" mean missing | Read the unit line of the page ("Amount(Rs. in lakhs)"); multiply amounts only | Net profit ÷ (paid-up ÷ face) = EPS within 5% after scaling | ITC Dec 2005, 2010, 2014 pages read: EPS 1.43, 1.81, 3.30 [here] | three pages read [here]; neither repo reads them |
+-
+-### A3. Names of the lines
+-
+-The names are the same in the older and the newer form (I `results.ts` [code]). **Choose the table by the file's template, not by the company's sector.**
+-
+-| Family | Sales | Other income | One-offs (+ raises profit) | Before tax | Profit of the period | Owners' profit | EPS basic |
+-|---|---|---|---|---|---|---|---|
+-| Industrial and NBFC (Ind AS) | `RevenueFromOperations` | `OtherIncome` | `ExceptionalItemsBeforeTax` | `ProfitBeforeTax` (before one-offs: `ProfitBeforeExceptionalItemsAndTax`) | `ProfitLossForPeriod` | `ProfitOrLossAttributableToOwnersOfParent` | `BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations`; also `…FromContinuingOperations` |
+-| Bank | `InterestEarned` | `OtherIncome` | `ExceptionalItems`, `ExtraordinaryItems` | `ProfitLossFromOrdinaryActivitiesBeforeTax` | `ProfitLossForThePeriod` (**before** associates and minority) | `ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates` | `BasicEarningsPerShareAfterExtraordinaryItems` |
+-| Life insurer | `NetPremiumIncome` (all: `Income`) | `ShareholdersAccountOtherIncome` | none | `ProfitLossBeforeTax` | `ProfitLossAfterTaxAndExtraordinaryItems` | same | `BasicAndDilutedEPSAfterExtraordinaryItemsNetOfTaxExpenseForThePeriodNotToBeAnnualized` |
+-| General insurer | `PremiumEarned` (also `OperatingIncome`) | `ShareholdersAccountOtherIncome` | none | `ProfitOrLossBeforeTax` | `ProfitLossAfterTax` | same | as life insurer |
+-| Insurer on Ind AS 117 | `InsuranceRevenue` | | | `ProfitLossBeforeTax` | `ProfitLossForPeriod` | as industrial | as industrial |
+-| SME and older rules (not Ind AS) | `RevenueFromOperations` | `OtherIncome` | `ExceptionalItems`, `ExtraordinaryItems` | `ProfitBeforeTax` | `ProfitLossForPeriodBeforeMinorityInterest` | **`ProfitLossForThePeriod`** (after minority) | as bank |
+-
+-Diluted EPS: the same names with `Diluted`. Associates: `ShareOfProfitLossOfAssociatesAndJointVenturesAccountedForUsingEquityMethod`, bank `ShareOfProfitLossOfAssociates`. Discontinued: `ProfitLossFromDiscontinuedOperationsAfterTax`. Sources: F parsers `indas_corp`, `igaap_bank`, `irdai_insurance`, `igaap_corp` [code]; X58 l.81, X62-X64 l.85-87, X331 l.226.
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 13 | `ProfitLossForThePeriod` means "before minority" in the bank form and "after minority" in the SME form | Map per template. Short names of the old rules are allowed only in those templates, or when all sums hold | The sums of rule 20 | Main Board companies on the SME template: 13 filings (Aarti, KIMS, MRPL, L&T …), 12 filed again; L&T March 2025 never | F X89 l.111, X330 l.225; I `results.ts` `isOldGaap` [code] |
+-| 14 | An NBFC leaves `RevenueFromOperations` out | Sum its parts (interest, fees, dividends, rent, gains on fair value) | sum = `Income` - `OtherIncome`, within rounding | 717 of 10,167 are NBFC files [here] | F X55 [doc]; I `results.ts` l.79 [code] |
+-
+-### A4. The period
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 15 | One looks for last year's figures in the same file | They are not there. `PY_I` holds only last year's opening cash | | 0 of 74,571 files have them | I C55 l.2594 [doc]; F X2 l.21 [code]; agrees [here] |
+-| 16 | The file has the quarter and the year so far side by side | Take the column of **80 to 100 days that ends on the quarter's date** (usually `OneD`; `FourD` = year so far) | length of the column | No such column in 243 files, 2.4% (half year only 151) [here] | P `result_parts.py` l.56 [code] |
+-| 17 | The year-so-far column has the quarter's dates on it | A `FourD` with a quarter's dates is the year so far unless it equals the quarter | Compare with the earlier quarters' sum | 20,437 of the older files. Newer form: year column a copy of the quarter in 7 (TECHM, AJAXENGG, KWIL, AYE, CONFIPET Dec 2025; EMUDHRA Sep 2025) | I C29 l.2568 [doc]; F X173 l.191 [doc], [here] |
+-| 18 | The fourth quarter seems to need "year less nine months" | In the newer form the March file nearly always has its own three-month column: use it. Subtract only as a last way out, mark it, and only when year and nine months are on one basis | Subtracted = filed within max(rounding, 0.5%) | Present in about 2,850 of 2,950 March filings [here] | F X80 l.103, `fundamentals.py` l.561 [code]; I forbids subtraction: D169-D170 l.1347 |
+-| 19 | The quarters do not add up to the year so far | A difference means a restatement or a wrong column. Keep the quarters, mark the year | \|Σ quarters - year so far\| ≤ max(rounding, 0.5%) | Off in 114 of 5,004 (2.3%), over 20% in 40 [here]. F: 64 of 132 breaks were restatements, 5 errors | F X80, X202 l.194 [code] |
+-| 20 | A figure of another period, or a typing error, sits in the right column | Check the sums: income - costs = before one-offs; + one-offs = before tax; - tax (+ regulatory) = continuing; + discontinued + associates = profit; owners + minority = profit | each within half a rounding unit × number of terms; owners 3 units | **The sums can hold and still be wrong**: Muthoot Finance own, Sep 2026, carried last year's tax, profit 3,186 for 2,977 crore. Only its EPS (74.14, right) showed it. So rule 32 is always run too | F X9 l.28, X42 l.65, X94 l.117, `money.py` [code] |
+-| 21 | Wrong dates in the file (day and month swapped, last year's dates left in) | The list's quarter decides. Use the file's first column when it ends on that date, then rule 19 | declared end = column end = list's quarter | HDFCLIFE and ICICI Prudential Life Dec 2025 (10 January for 1 October); SIEMENS Mar 2025 and Dec 2025 | F X104 l.127; I C64 l.2603 [doc] |
+-| 22 | The file's content is another quarter altogether | No line ends on the quarter: no row. Look for an earlier version of the same quarter | count of profit lines ending on the quarter ≥ 1 | 5 [here]: SIEMENS Dec 2025, MMTC and AARTIDRUGS Jun 2025, CGPOWER and VENKEYS Mar 2025 | I C60 l.2599 [doc]; P `latest()` l.74 [code] |
+-| 23 | Half-year dates on a real quarter | Rename it to a quarter only if earlier filed quarters + it = the year so far | within ₹1 lakh | COFORGE Mar 2025 (3,410 crore) | I C62 l.2601 [doc] |
+-| 24 | The company changed its financial year (15 months; "fifth quarter") | A quarter is still three calendar months: compare by calendar. Use no year-so-far check there; a first period over 12 months is never added to anything | year-so-far column starts 1 April (or the company's own start) | SIEMENS, Oct 2024 to Mar 2026 | F X82 l.105, X87 l.112, X337 l.249 [doc] |
+-| 25 | A context is used but never defined in the file | Take the quarter; treat the year as missing | every `contextRef` exists | 2,812 March 2022 files | I C4 l.2543 [doc] |
+-
+-### A5. The owners' profit
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 26 | The owners' line says 0, or is left out, while there is a profit | 0 with a profit is "not filed". No minority: owners = the profit. Otherwise EPS × outside shares decides | owners + minority = profit | Of 8,161 group filings: 0 in 15.5%, left out in 13.5% [here]. NESTLEIND, APLAPOLLO Sep 2026 | I log 394 l.3208; F X48 l.71 [code] |
+-| 27 | The owners' line holds the total comprehensive income or the other comprehensive income | Same test; take the candidate that the EPS supports | candidate ÷ shares = EPS within 0.5% | = total comprehensive 156 (1.9%), = other 28 [here]. DELHIVERY Sep 2026, ADANIPORTS Mar 2026 | F X56 l.79, X84 l.107, X214 l.262 [code] |
+-| 28 | Owners and minority swapped, minority sign turned, minority = the whole profit | Same test; if nothing fits, leave owners empty and mark | as 26 | GLENMARK Mar 2026, ZYDUSLIFE Mar 2025; sign turned 9 [here] | F X85 l.108, X91 l.114, X95 l.118, X86 l.109 [code] |
+-| 29 | A bank's `ProfitLossForThePeriod` leaves the associates out | Owners = profit + associates - minority. For a group take that line | the sum, within rounding | Kotak Sep 2026: 5,634 and 5,645 crore | F X58 l.81 [code]; checked [here] |
+-
+-### A6. Profit per share
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 30 | EPS of a quarter looks annual, or needs dividing | It is **not annualised**. Never multiply by 4 | EPS × shares = owners' profit | | F X53 l.76 [code]; old pages say "not annualised" [here] |
+-| 31 | EPS is 0 although there is a profit | 0 is "not filed". Use owners' profit ÷ shares, mark as computed | EPS = 0 and profit ≥ ₹10 lakh | 23 of 9,919 [here]: BDL Sep 2025 0 → 5.89, BAJAJHFL Mar 2026 0 → 0.80, EXIDEIND Dec 2025 | F `quarterly.py` l.265 [code] |
+-| 32 | EPS typed wrong: double, half, sign lost, the year's figure in the quarter | Typed EPS is accepted only when owners' profit ÷ shares agrees. Shares from outside the file | same sign, and gap ≤ 5% or ≤ ₹0.50 (F). For SUE I suggest ≤ 5% or ≤ ₹0.05 | Sign against the profit in 35 of 9,684: SWIGGY Jun 2025 +5.04 on a loss of 1,197 crore, TATACHEM Dec 2025. Double: 3MINDIA Sep 2025, MANAPPURAM Mar 2026 [here] | F X53 l.76 [code] |
+-| 33 | Shares = paid-up capital ÷ face value, but these two lines are often wrong | Do not rest on them alone; take the shares from the shareholding pattern or the exchange | paid-up ÷ face = outside shares within 2% | Odd face value in 160 rows, 108 companies (KOTAKBANK 994.79, TITAN 0, RATNAVEER 6,567.97); paid-up ×1e5 in FIVESTAR, KAYNES, AVANTEL [here] | F X61 l.84, X188 l.257 [code] |
+-| 34 | A split or bonus halves the EPS | Bring all quarters to one share count: old EPS ÷ factor. The **filing date**, not the quarter's end, decides whether EPS is already on new shares; some filings still use the old count | EPS × outside shares before / after the event: which gives the profit? | Filed EPS ÷ today's EPS is 2 in 102, 5 in 53, 10 in 32 of 8,263 [here]. BLSE Sep 2026 already new; its refiled Mar 2025 still old | F X187 l.256, X211 l.259 [doc] |
+-| 35 | Rights issue: old EPS is not comparable, by a few per cent | Same way, with the bonus part of the rights (ex-rights value ÷ close before) | factor ≤ 1; issue at or above the market price: 1 | | F `docs/references.md` l.240-241 [doc] |
+-| 36 | Total EPS includes a sold business or a large one-time gain | Keep both EPS lines. For SUE use the continuing EPS where filed on both sides, or mark | continuing + discontinued = total | Discontinued not nought in 322 of 9,907, over 10% of profit in 107; one-offs over 10% in 1,145 [here]. TMPV Sep 2025: -17.5 continuing, 206.70 total | F X53 l.76 [code] |
+-
+-### A7. Versions, hour, identity
+-
+-| No | The trap | The rule | How to test | How often; example | Stands in |
+-|---|---|---|---|---|---|
+-| 37 | The company files the quarter again; the list and the page show the last | Keep **all** versions. The study uses, at each date, the newest version visible at that date | key = company, basis, quarter, hour sent | 693 of 9,474 quarters have two versions; EPS changed in 49, profit in 24 (half within 12 days). RATNAVEER Jun 2026 10.36 → 2.61; 3MINDIA 339.70 → 169.85; INDIQUBE -238.83 → -1.13 [here] | I C41 l.2580, D48 l.1226 [doc]; F `architecture.md` §6.3 [doc] |
+-| 38 | A corrected row in NSE's list has no broadcast time | Use `creation_Date` there; visible = the later of the two | hour never empty | On exactly the corrected rows | F X83 l.106; I C5 l.2544; P `collect_result_files.py` l.56 [code] |
+-| 39 | The time in the file's name | Never use it: a 12-hour clock without AM or PM | name time = broadcast, or 12 hours off | 7,552 of 7,646 | F X83 l.106 [doc] |
+-| 40 | The data file is hours or days later than the news | Hour known = **first announcement of the result**. After the close counts for the next session | told ≤ file's hour | Median 2 hours later; over a day in 727, over 30 days in 358 of 9,429 [here] | P `data/results_told.csv`, F107 [code] |
+-| 41 | The same bytes under several rows | One file can be several rows; count it once | hash of the file | Star Health, 5 rows | F X83 [doc] |
+-| 42 | The file names another company | Order: company whose list linked the file, its ISIN, last the symbol inside | symbol of list = symbol in file, else ISIN | COFORGE Dec 2025 says NUCLEUS; Gillette Jun 2025 gives P&G's ISIN. So neither ISIN nor symbol alone | I C61 l.2600; F X81, X88, X101 [doc] |
+-| 43 | Renamed companies lose their past | One permanent number per company with its old symbols and dates | quarters before and after the change join without a hole | 79 quarters of 9 companies (LTI, ADANITRANS, MOTHERSUMI) | I C59 l.2598 [doc] |
+-| 44 | Merger or demerger: the later filings restate, the earlier are never refiled as XBRL | No pair across the scheme's date: no score for the four quarters after it, and the broken changes stay out of the spread. Continuing EPS on both sides may stand in, marked | rule 19 fails or discontinued ≠ 0, and a scheme in the last 5 quarters | Tata Motors Sep 2025; GABRIEL, COHANCE, GUJENERGY changed later [here] | F X106 l.129, X108 [code] |
+-| 45 | A missing quarter is filled in | A hole stays a hole: no score, no interpolation, no subtraction without a mark | 12 quarters in a row by calendar | | I D170 l.1348; F `fundamentals.py` `ttm` [code] |
+-| 46 | Waiting for audited figures | Reviewed ("unaudited") quarters are the news. Keep the word, do not filter on it | | March files are often "audited" for the year only | F X46 l.69 [doc] |
+-
+-### A8. The container
+-
+-| No | The trap | The rule | Example | Stands in |
+-|---|---|---|---|---|
+-| 47 | BSE's results file is a web page with tags in it (inline XBRL); `scale`, `sign="-"` and Indian commas change the number | value = shown number × 10^scale, with the sign. "true/false" is the text shown, not the format's name. A "<" inside notes breaks the page | Same facts as NSE's XML where both were read; scale 7. NBFC files at BSE are plain XML | F X265 l.171, X280, X283, X285, X313, `ixbrl.py` [code] |
+-| 48 | Empty or cut files with answer "200" | Size > 0 and the last tag closed; ask again later | SOFTTECH Sep 2026: 0 bytes | F X322 [doc] |
+-| 49 | No XBRL, PDF only | Not a number until two separate readings agree and rule 20 holds. Otherwise missing | 333 of F's open findings need the PDF | F X107, `open_findings.md` [doc] |
+-| 50 | Companies that file at BSE alone are not in NSE's list | Ask BSE, or name them as not covered | Abbott, MCX, Bayer, Hawkins, Goodyear | F X166 l.159 [doc] |
+-
+-## B. The order of the checks
+-
+-| Step | Check | If it fails |
+-|---|---|---|
+-| 1 | File whole, not a copy of one already read (41, 48) | **Drop the file**, use the version before |
+-| 2 | Company (42, 43) | **Drop the row** until ISIN or the list settles it |
+-| 3 | Template known; right one for the company (13, 4) | Use the refiling on the right template; none: **drop the row** |
+-| 4 | Basis (1) | **Drop the row** if the file does not say |
+-| 5 | Quarter column present and dated right (16, 21, 22, 23) | Half year only: use the other basis if it has the quarter; else **drop the row**. Wrong quarter: version before, else **drop** |
+-| 6 | Unit (8, 10), against shares from outside | Two witnesses for one factor: correct and **mark**. One witness: **drop the row** |
+-| 7 | Sums of the profit statement (20) | EPS and owners' profit agree: **keep but mark**. They do not: **drop the row** |
+-| 8 | Owners' profit (26-29) | Settled by EPS × shares: keep. Not settled: owners empty, **keep but mark**; typed EPS only if step 9 holds another way |
+-| 9 | EPS against owners' profit ÷ shares (31-33) | Computed value in place of the typed one, **mark**. Neither sure: **drop the row** |
+-| 10 | Quarters against the year so far (19) | **Keep but mark** "restated"; factor of 2 or more: look by hand |
+-| 11 | Version and hour (37-40) | No hour: the announcement's; none of both: **drop the row** for a dated study |
+-| 12 | The pair q and q-4, then the whole window: basis, template, share count, structure (2-4, 34-36, 44, 45) | Group has holes and own is whole: **take own for the whole window**. Else **no score** |
+-
+-Three notes on the score itself (my suggestions, in neither repository):
+-- A spread near nought makes any change a giant. Ask for a floor (for example 1% of the price or ₹0.05) and fix it before the run.
+-- Count how many companies lose their score at each step, by size and year. A step that removes mostly small or failing companies bends the result.
+-- Look by hand at the 50 largest scores up and down before any test. Most unit, split and sign faults end up there.
+-
+-**Which version for the year-ago EPS?** The one visible on the day of the new result. That is a fair "what people knew", and it is what the files allow.
+-
+-## C. What Paresh's readers do otherwise today
+-
+-Read in the checkout `mend_bt` at b2e7e628 and run on the stored files. That checkout moved on while I worked; line numbers are of that commit.
+-
+-### Real
+-
+-**C1. Only the last version of a quarter is kept.** `scripts/collect_result_files.py` l.60 (`drop_duplicates … keep="last"`) and `src/loaders/result_parts.py` l.74-88 (`latest`).
+-- For the pages this is right. For SUE it is wrong: 693 quarters have an earlier version, the EPS changed in 49.
+-- The stored hour `filed` is the correction's hour. PRAJIND March 2026 shows 13 July 2026.
+-- Needed: collect every version for the study, apart from the page's file.
+-
+-**C2. No usable first-filed EPS is at hand.** `LINES` in `result_parts.py` l.30-36 has no EPS line, so `data/reference/nse_result_parts.csv` has none. The page's EPS comes from Screener, brought to today's shares and restated.
+-- Same basis, 8,263 quarters: filed and Screener's EPS are within 3% in 87.7%; most others are splits and bonuses.
+-- Profit differs by over 1% (and 1.25 crore) in 190 of 9,092.
+-- No wrong figure on a page follows. But SUE from Screener's EPS uses numbers nobody had that day. The EPS lines are in the raw lines file kept in R2.
+-
+-**C3. A bank's profit leaves out its associates.** `result_parts.py` l.35 takes `ProfitLossForThePeriod`; `src/newlook/lib/profits.py` l.155 puts it in place of our quarter's profit.
+-- Kotak Mahindra Bank, September 2026: page growth 26.72%, with associates 26.34%. Profit 5,634 against 5,645 crore, the company's own group figure.
+-- Axis 0.07 low, Federal 0.08 high, ICICI 0.01 low. All other lenders: 0.00. Small, but a wrong figure.
+-- Fix: for the bank form, profit = `ProfitLossForThePeriod` + `ShareOfProfitLossOfAssociates`.
+-
+-**C4. The newest filing is shown with no unit check.** `src/newlook/figures/stock.py` l.805-822 (`newest_filed`, used at l.955) gives profit and sales straight from the filing when our quarters do not have that quarter yet. `agree` (l.111) never sees it.
+-- I ran that function as if our quarters ended in March 2026: IMPAL answers "sales 2.34 after 196.69 crore"; the truth is 234. Likewise NAVNETEDUL March 2026: 4.30 after 433.78.
+-- **No page is wrong today**: only BFUTILITIE has such a filing, and it is sound. The window is open each season between a filing and Screener's update, and again a year later through the year-ago figure.
+-- Fix: hide the line, or ask for a second source, when sales are under 1/5 or over 5 times the year-ago or last quarter.
+-
+-**C5. Group or own is chosen for each quarter by itself.** `collect_result_files.py` l.60, `result_parts.py` l.88.
+-- The pages guard it (`agree` l.124-126; `newest_filed` says it in words). A SUE series built from the same file would pair group with own in 29 to 39 companies a quarter.
+-
+-### Looked at, no fault found
+-
+-| Point | Finding |
+-|---|---|
+-| Owners' line 0 or wrong | `price_to_profit.py` l.227 `owners_part` settles it by EPS × shares |
+-| Unit slips in counted quarters | `agree` refuses all four; our quarter stands |
+-| Half-year-only files | `days` and `quarters_alone` handle them (subtraction, but only when it then equals our quarter) |
+-| Hour of the result | First announcement: better than both other repositories |
+-| COFORGE filed as NUCLEUS | Right: the list's symbol is used |
+-| L&T March 2025, wrong template | Refused: 5,497 against our 6,156. In that template the same name is the owners' profit, not the group's (rule 13) |
+-| SME template's own name for a closed business is not mapped | 33 files, no harm seen |
+-| Insurers | None of their lines is read (79 files): their pages rest on Screener. SUE needs the names in A3 |
+-
+-**A lead, not proven:** LLOYDSENT December 2025, EPS on the page -0.06, filed 0.29, profit 37.9 crore. No PDF was looked at.
+-
+-## D. Open points, and where the two contradict each other
+-
+-**Open in Financials** (`docs/open_findings.md`, [doc]): 770 findings. 333 wait for a results PDF, 142 for an annual PDF, 130 for the next annual report. 197 year-so-far figures do not equal their quarters. 47 owners' splits unexplained. L&T March 2025 is in no readable quarterly file.
+-
+-**Open in Insider-V2** ([doc]): owners' profit of GLENMARK, SAIL, MEDANTA, MAZDOCK, AIIL for September 2026 (G16 l.443); insurers and MCX before March 2025 (G19 l.446); SIEMENS and CGPOWER March 2025.
+-
+-| Subject | Financials | Insider-V2 | What I would take |
+-|---|---|---|---|
+-| A quarter by subtraction | Allowed inside one year | Never (D169, D170) | Filed column first. Subtract only marked, and not for a first SUE |
+-| Proof that a jump is real | Inside the file nothing proves it; shares from outside needed (X201) | Profit ÷ (paid-up ÷ face) = EPS within 2% clears it (C65) | Financials. IMPAL June 2026 passes Insider's test and is 100 times off: 21.7 lakh ÷ (12.48 lakh ÷ 10) = 17.39 = its EPS |
+-| Tolerance of the sums | From the file's rounding | Fixed ₹1 lakh | From the rounding: a file in crores cannot hold to a lakh |
+-| Banks | Group | Own | Group for SUE, as for the others; own if the group series is short |
+-| Which version | The newest visible on the day | The newest | The newest visible on the day |
+-| EPS of 0.00 | "Not seen" (X53) | | It exists: 23 rows [here] |
+-| Owners' line 0 | "1 of 54" (X48) | 69 companies (log 394) | Common: 15.5% of group filings [here] |
+-| Insurers before 2025 | Older list with `index=insurance` (A7) | "Not available" | Try Financials' address first; I did not |
+-| NSE's list from GitHub's machines | Answers (A19) | Refused 7 of 7 (C54) | Test before planning |
+-| BSE | Results answer from GitHub with full browser headers (A16-A18) | Another BSE address refused, 403 (l.1377) | No real conflict: two addresses, two sets of headers |
+-
+-## E. How far back, where, how fast
+-
+-All [doc] except where marked. I asked no exchange.
+-
+-**NSE, newer form**: quarters from 31 March 2025.
+-- List: `https://www.nseindia.com/api/integrated-filing-results?index=equities&symbol=X&page=2`. 20 rows a page; page until `totalCount`; from/to dates are ignored (F A7 l.463). Paresh asks the same address with `period_ended=all`, `type` and `size=5000`: seven requests give the whole market [code].
+-- Write `M&M` as `M%26M`. NSE is moving to `nseindia.in`; the archive gives the same bytes on both (F A13 l.464, A19 l.475).
+-
+-**NSE, older form**: XBRL from 2018 to December 2024.
+-- List: `https://www.nseindia.com/api/corporates-financial-results?index=equities&period=Quarterly&symbol=X`; `index=insurance` for insurers.
+-- Insider-V2 saw INFY's list reach 2005, XBRL from about September 2018 (log 319 l.3135). It loaded files from April 2021 only. Financials reads nothing before March 2025 by decision.
+-- ITC's list, already on disk: 107 rows, June 2005 to December 2024. 50 link an XML file, the first for the quarter to **March 2018** (sent 8 June 2018), earlier than Insider's "about September 2018"; 56 have only an old page, 1 neither [here]. I did not open the 2018 files.
+-- **Trap:** old rows can carry the hour of later paperwork (ITC January to March 2016 says 4 October 2016), and the 2005 rows have none. Take the hour from the announcements where they reach.
+-
+-**Old pages**: `archives/financial_results/financial_res_<SYMBOL>_<number>.html`, 2005 to about 2018, in lakhs. Neither repository has a reader for them. Three ITC pages read here show three layouts.
+-
+-**BSE**: how far back was **not established** by either. Financials has files of March 2025 to September 2026 only.
+-- List: `https://api.bseindia.com/BseIndiaAPI/api/Corp_FinanceResult_ng_new/w?SCRIP_CD=<code>&FlagDur=6&HFQ=&ISUBGROUP_CODE=&segment=C`, also `FlagDur=7` (F X247 l.169).
+-- Files: `XBRLFILES/IFIndasDuplicateUploadDocument/…_IFIndAs.html` (inline) and `XBRLFILES/IFNBFCDuplicateUploadDocument/…_IFNBFC.xml` (plain).
+-- It asks for `Origin` and `Referer` of bseindia.com and a current Chrome's headers.
+-
+-| Host | Pace that was accepted | Source |
+-|---|---|---|
+-| NSE archive (files) | 12 a second, tested to 16. Insider: 8 side by side, 4,152 files, none refused | F X354 l.239; I D124 l.1302 |
+-| NSE list | 2 a second, 3 in flight: 900 of 900. Insider, from Cloudflare: 300-400 a minute, about 0.3% refused | F X354; I |
+-| BSE | one every 2 to 3 seconds: 40 of 40 | F X354 |
+-| Paresh today | one file every 1.5 seconds, stops at the third refusal | P `collect_result_files.py` l.35 [code] |
+-
+-## What was not checked
+-- No PDF was opened. "Wrong" above means: against the file's other lines, its other version, or Screener's figure.
+-- The older form was not measured here; its counts are Insider-V2's.
+-- Not read in Financials: `architecture.md` in full, the ratio catalogue, tag registry, `staging_clean.py`, `corp_actions.py`, hand corrections under `ops/live`. Not read as code in Insider-V2: `load.ts`, `basis.ts`.
+-- Screener's figures are not an independent witness: it reads the same filings. They show difference, not truth.
+diff --git a/docs/archive/TODO_DONE.md b/docs/archive/TODO_DONE.md
+index 8dfe2e16..c811a332 100644
+--- a/docs/archive/TODO_DONE.md
++++ b/docs/archive/TODO_DONE.md
+@@ -636,5 +636,4 @@ Moved from `docs/TODO.md` by the 14 Dec trim (S298); each row's full text before
+ | S455 | **A tab left open while the switch goes to "on"** (account B, 2 Jan, 18:26 IST: the new page hung on its loading picture until it was loaded again, 4 of 4 times on a server just started) | Tried on the version that opens, server just started: off, a page open, on, the next press draws the new page | [x] Mended 2 Jan (#935), a test for each way in; tried again on the version of #936 by account B, 21:42 IST: off to on, to owner and back to off, seven pages, nothing hangs |
+ | S453 | **"Live", "worked out", "old rules" leave all pages** (the user, 2 Jan, 18:01 to 18:08 IST: "not required in any pages, my family members will get confused ... Share preview here"); Backtest: "Why two tabs? Let's have single one"; "Add old rules in ready set" | 124 places seen on a phone: none left but one plain line on Portfolio (that the record begins in October 2026 and earlier months were calculated); a list of each figure that goes; Backtest shows today's rule only, the old one is a ready set by that name | [~, full row before the trim of 3 Jan] The user's yes to the preview 2 Jan, 18:20 IST; on `main` the same evening (#935, `tests/test_s453_*.py`). What left each page and where it still stands: [Backtest](archive/S453/BACKTEST.md), [Portfolio](archive/S453/PORTFOLIO.md), [the other nine](archive/S453/OTHER_PAGES.md). Left: the user's look on the test app |
+ | S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [full row before the trim of 3 Jan] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
+-| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan 2027, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [x] 3 Jan 2027, in Sunday's batch. Own counts from 8,083 filings at both exchanges: 41 companies' values change, UEL 2,389 Cr, not 5,970 (F116). A fresh reader then found seven more, all mended: new shares taken for a split (Capri Global and five more), receipts abroad, a value corrected twice on one evening, the lost price to profit of Low Volatility 30, banks without their associates (Kotak +26.3%, not +26.7%), a filing in another unit, a slow site costing the night its files. Seven faults for keys and screen readers mended, eleven left (S464) |
+ | S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | [full row before the trim of 3 Jan] **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; 2026 is calculated and written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)). Pages: in the merge of 2 Jan, night. Left: the first write; January locked with the others in February |
 diff --git a/nse_index_rebuild/highs_to_2026.csv b/nse_index_rebuild/highs_to_2026.csv
 index e1cb272c..4dabc338 100644
 --- a/nse_index_rebuild/highs_to_2026.csv
@@ -3114,6 +3443,70 @@ index 66bad539..c3835a49 100644
  
  
  def weekdays(since: date, until: date) -> list[date]:
+diff --git a/src/loaders/nse_indices.py b/src/loaders/nse_indices.py
+index bedbe51d..d6ae0715 100644
+--- a/src/loaders/nse_indices.py
++++ b/src/loaders/nse_indices.py
+@@ -130,7 +130,7 @@ def rekey(store: pd.DataFrame | None, aliases: dict[str, str] | None = None
+ 
+ 
+ def withheld(path: Path | None = None) -> pd.DataFrame:
+-    """key, first, last, evidence, ratios ("kept": P/E, P/B and yield of those days were right): rows the app's copy leaves out (S290)."""
++    """key, first, last, evidence: rows the app's copy leaves out (S290)."""
+     p = WITHHELD if path is None else path
+     if not p.exists():
+         return pd.DataFrame(columns=["key", "first", "last", "evidence"])
+@@ -165,28 +165,10 @@ def replaced(path: Path | None = None, withheld_path: Path | None = None) -> pd.
+     return t[inside].reset_index(drop=True)
+ 
+ 
+-RATIOS = ["pe", "pb", "div_yield"]
+-
+-
+-def _ratios_of(t: pd.DataFrame, printed: pd.DataFrame, withheld_path: Path | None) -> pd.DataFrame:
+-    """P/E, P/B and yield of the replaced days `t`, in its order: NSE's print where the withheld table says `ratios` kept, else empty. NSE counts them
+-    from the members, so a level printed wrong need not make them wrong: on 4 May 2017, the first right day of Low Volatility 30, its P/E rose 0.3%, as
+-    the right level did, and the printed level 4.7% (F113)."""
+-    w = withheld(withheld_path)
+-    w = w[w["ratios"].eq("kept")] if "ratios" in w.columns else w.iloc[0:0]
+-    had = t[["date", "key"]].merge(printed.reindex(columns=["date", "key", *RATIOS]), on=["date", "key"], how="left")[RATIOS].astype("float64")
+-    inside = np.zeros(len(t), dtype=bool)
+-    for r in w.itertuples():
+-        inside |= ((t["key"] == r.key) & t["date"].between(r.first, r.last)).to_numpy()
+-    had.loc[~inside] = np.nan
+-    return had.set_axis(t.index)
+-
+-
+-def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Path | None = None, printed: pd.DataFrame | None = None) -> pd.DataFrame:
++def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+     """`rows` (app-copy columns) with the replacement closes in place, for the keys `rows`
+     holds and inside each key's first and last day there (a series is never extended): any
+-    row on a replaced day is dropped and the replacement added, not derived, with the P/E,
+-    P/B and yield of `printed` (default `rows`) where those were right (`_ratios_of`).
++    row on a replaced day is dropped and the replacement added, close only, not derived.
+     Running it twice gives the same frame (a history frozen with the rows in it)."""
+     t = replaced(path, withheld_path)
+     if t.empty or rows.empty:
+@@ -198,7 +180,7 @@ def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Pa
+         return rows
+     pairs = pd.MultiIndex.from_frame(t[["date", "key"]])
+     keep = rows[~pd.MultiIndex.from_frame(rows[["date", "key"]]).isin(pairs)]
+-    add = t[["date", "key", "close"]].join(_ratios_of(t, rows if printed is None else printed, withheld_path)).assign(derived=False)
++    add = t[["date", "key", "close"]].assign(pe=np.nan, pb=np.nan, div_yield=np.nan, derived=False)
+     out = pd.concat([keep, add[[c for c in rows.columns if c in add.columns]]], ignore_index=True)
+     out["derived"] = out["derived"].astype(bool)
+     return out.sort_values(["date", "key"]).reset_index(drop=True)
+@@ -443,8 +425,8 @@ def compact(store: pd.DataFrame, keys: set[str] | None = None, withheld_path: Pa
+     if "derived" not in s.columns:
+         s = s.assign(derived=False)
+     lf = live_from(s)
+-    s = s[s["date"] >= s["key"].map(lf)]
+-    s = add_replaced(drop_withheld(s, withheld_path)[COMPACT_COLUMNS], replaced_path, withheld_path, printed=s)
++    s = drop_withheld(s[s["date"] >= s["key"].map(lf)], withheld_path)
++    s = add_replaced(s[COMPACT_COLUMNS], replaced_path, withheld_path)
+     return s[COMPACT_COLUMNS].sort_values(["date", "key"]).reset_index(drop=True)
+ 
+ 
 diff --git a/src/loaders/nse_long.py b/src/loaders/nse_long.py
 index 75577b92..9427a8d8 100644
 --- a/src/loaders/nse_long.py
@@ -3229,6 +3622,183 @@ index e917ca66..24a64454 100644
  def _ticker_of_today() -> dict[str, str]:
      """An old ticker -> the one the share counts are filed under, by the rule that filed them (nse_index_rebuild/shares/readings.py)."""
      from nse_index_rebuild.shares import market_cap
+diff --git a/src/loaders/result_parts.py b/src/loaders/result_parts.py
+index 0662f165..8d8c3808 100644
+--- a/src/loaders/result_parts.py
++++ b/src/loaders/result_parts.py
+@@ -128,14 +128,6 @@ def agree(quarters: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
+     return out.sort_index()
+ 
+ 
+-def with_associates(rows: pd.DataFrame) -> pd.DataFrame:
+-    """A bank's form gives its profit before its part of the companies it holds in part; every other form's has that part in it, and so has ours. Kotak's
+-    profit grew by 26.7% without it and by 26.3% as the bank says it (September 2026). A bank's form is the one whose sales are interest alone; its
+-    profit must be what is left of the one before tax, so that a form that has the part in already does not get it twice."""
+-    short = rows["sales"].eq(rows["lent"]) & rows["assoc"].fillna(0).ne(0) & (rows["pbt"] - rows["tax"] - rows["net"]).abs().lt(.05)
+-    return rows.assign(net=rows["net"].where(~short, (rows["net"] + rows["assoc"]).round(4)))
+-
+-
+ def read(path: Path = FILE) -> pd.DataFrame | None:
+     """The file without its empty rows; None when it is not there or holds nothing: then the one profit rule counts on our own file alone."""
+     if not path.exists():
+@@ -145,7 +137,7 @@ def read(path: Path = FILE) -> pd.DataFrame | None:
+     except (OSError, ValueError, KeyError) as exc:
+         logger.warning("The parts of the filed profits (%s) could not be read: %s.", path.name, type(exc).__name__)
+         return None
+-    return None if rows.empty else with_associates(rows) if {"lent", "assoc", "tax"} <= set(rows.columns) else rows
++    return None if rows.empty else rows
+ 
+ 
+ def known(symbols, end: pd.Timestamp, path: Path = FILE) -> tuple[int, int]:
+diff --git a/src/loaders/share_counts.py b/src/loaders/share_counts.py
+index 3fd99b33..b6391d9c 100644
+--- a/src/loaders/share_counts.py
++++ b/src/loaders/share_counts.py
+@@ -27,7 +27,6 @@ from src.core.config import CRORE
+ from src.core.logger import logger
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+-ACTIONS, ANNOUNCED = ROOT / "data" / "nse_prices" / "actions.parquet", ROOT / "data" / "corporate_actions_log.json"
+ BY_HAND = ROOT / "nse_index_rebuild" / "shares" / "counts.csv"
+ CHANGES = ROOT / "data" / "share_changes.csv"
+ FILED = ROOT / "data" / "reference" / "nse" / "shares_filed.csv"
+@@ -96,59 +95,33 @@ WRONG = 3           # a filing so many times the list, or so small a part of it,
+ NEAR = pd.Timedelta(days=45)        # a filing is sent within three weeks of the day it counts: so near may a split lie whose other side it gives
+ 
+ 
+-def split_days(actions: Path | None = None, announced: Path | None = None) -> dict[str, list[pd.Timestamp]] | None:
+-    """{symbol (today's code): the days on which one share became more or fewer, as the exchange announced them}; None when its list cannot be read."""
+-    from src.engine.action_checks import load_announced
+-    kinds = {"split", "bonus", "consolidation"}
+-    try:
+-        a = pd.read_parquet(actions or ACTIONS, columns=["symbol", "kind", "ex_date"])
+-    except (OSError, ValueError, KeyError) as exc:
+-        logger.warning("The list of splits could not be read (%s): a filing just after one is told by its number alone.", type(exc).__name__)
+-        return None
+-    a = a[a["kind"].isin(kinds)]
+-    rows_ = [(r["symbol"], r["ex_date"]) for r in load_announced(announced or ANNOUNCED).get("rows", []) if kinds & set(r.get("kinds") or ())]
+-    later, out = later_codes(), {}
+-    for s, d in [*zip(a["symbol"], a["ex_date"], strict=True), *rows_]:
+-        out.setdefault(later.get(s, s), []).append(pd.Timestamp(d))
+-    return out
+-
+-
+ def _split(a: float, b: float) -> bool:
+     """Whether `a` shares can have become of `b`, or the other way round, by a split or free shares alone: 2 for 1, 3 for 2, 11 for 10."""
+     k = max(a, b) / min(a, b)
+     return k > 1.09 and any(abs(k * q / round(k * q) - 1) < .001 for q in range(1, 11))
+ 
+ 
+-def _other_side(listed: list[tuple[pd.Timestamp, float]], day: pd.Timestamp, *numbers: float, splits: Iterable[pd.Timestamp] | None = None) -> bool:
++def _other_side(listed: list[tuple[pd.Timestamp, float]], day: pd.Timestamp, *numbers: float) -> bool:
+     """Whether a filing gives for `day` the number of the other side of a split: the old one just after it, or the new one just before. Beside that
+-    day's list it would read as half the shares, or as twice as many. `splits`: the days of the company's splits; only near one of them is it asked. New
+-    shares for money can make the same ratio by chance: Capri Global's 112.12 crore of 17 December 2026 are 7/6 of the list's 96.16, and its founders,
+-    who held as many as a year before, read as holding fewer. None: the days are not known."""
+-    if splits is not None and not any(abs(ex - day) <= NEAR for ex in splits):
+-        return False
++    day's list it would read as half the shares, or as twice as many."""
+     at = on(listed, day)
+     near = [n for i, (d, n) in enumerate(listed) if d <= day + NEAR and (i + 1 == len(listed) or listed[i + 1][0] > day - NEAR)] if at else ()
+     return any(_split(n, at) and abs(x / n - 1) <= SAME for n in near for x in numbers)
+ 
+ 
+-def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]],
+-          splits: Iterable[pd.Timestamp] | None = None) -> Iterable[tuple[pd.Timestamp, float, tuple[float, float, float] | None]]:
+-    """(day, what the exchange's list says, the company's own while they count and None while the list does: all shares, those fully paid, and the one of
+-    the two that the list goes by). A filing's fully paid shares leave out partly paid ones, and the list does too; they also leave out the shares behind
+-    receipts traded abroad (ICICI Bank: 16 of 100), and the list has those. What the list had when the two last agreed says which.
++def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> Iterable[tuple[pd.Timestamp, float, tuple[float, float] | None]]:
++    """(day, what the exchange's list says, the company's own (all shares, those fully paid) while they count and None while the list does).
+ 
+     The list takes over again when it reaches the company's number or goes past it, when it grows (more new shares) or is cut to a part (shares put
+     together), or when a later filing agrees with it. What it says on the way there, a part of the new shares admitted, is not the number of all."""
+     close = lambda a, b: abs(a / b - 1) <= SAME  # noqa: E731
+-    list_, own, all_ = None, None, False
+-    filed = [x for x in filed if not _other_side(listed, *x, splits=splits)]
++    list_, own = None, None
++    filed = [x for x in filed if not _other_side(listed, *x)]
+     for day, a_filing, n, paid in sorted([(d, 0, n, n) for d, n in listed] + [(d, 1, n, paid) for d, n, paid in filed]):
+         if a_filing:
+             if list_ is None:
+                 continue                      # a company the list has no number of: nothing to hold the filing against
+-            if close(n, list_) or close(paid, list_):
+-                all_ = abs(n - list_) <= abs(paid - list_)
+-            own = None if close(n, list_) or close(paid, list_) or not 1 / WRONG < n / list_ < WRONG else (n, paid, n if all_ else paid)
++            own = None if close(n, list_) or close(paid, list_) or not 1 / WRONG < n / list_ < WRONG else (n, paid)
+         else:
+             was, list_ = list_, n
+             if own is not None and was is not None and (close(n, own[0]) or close(n, own[1]) or (n > own[0]) != (was > own[0]) or n > max(was, own[0]) * (1 + SAME) or n < min(was, own[0]) * .7):
+@@ -156,10 +129,10 @@ def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timesta
+         yield day, list_, own
+ 
+ 
+-def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]], splits: Iterable[pd.Timestamp] | None = None) -> list[tuple[pd.Timestamp, float]]:
++def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> list[tuple[pd.Timestamp, float]]:
+     """One company's numbers, (from, shares): the exchange's list, and the company's own number from the day of a filing that differs from it."""
+     out: list[tuple[pd.Timestamp, float]] = []
+-    for day, list_, own in _both(listed, filed, splits):
++    for day, list_, own in _both(listed, filed):
+         now = list_ if own is None else own[0]
+         if not out or out[-1][1] != now:
+             if out and out[-1][0] == day:
+@@ -168,10 +141,6 @@ def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timest
+     return out
+ 
+ 
+-def _of(days: dict[str, list[pd.Timestamp]] | None, symbol: str) -> Iterable[pd.Timestamp] | None:
+-    return None if days is None else days.get(symbol, ())
+-
+-
+ def _by(rows_: pd.DataFrame, *columns: str) -> dict[str, list[tuple]]:
+     return {s: list(zip(g["date"], *(g[c] / CRORE for c in columns), strict=True)) for s, g in rows_.groupby("symbol", sort=False)}
+ 
+@@ -182,27 +151,21 @@ def totals(path: Path | None = FILED, **paths) -> dict[str, dict[pd.Timestamp, f
+     if f.empty:
+         return {}
+     r = rows(**paths)
+-    listed, days = _by(r[r["symbol"].isin(set(f["symbol"]))], "shares"), split_days()
+-    return {s: {d: n for d, n in x if not _other_side(listed.get(s, []), d, n, splits=_of(days, s))} for s, x in _by(f, "shares").items()}
++    listed = _by(r[r["symbol"].isin(set(f["symbol"]))], "shares")
++    return {s: {d: n for d, n in x if not _other_side(listed.get(s, []), d, n)} for s, x in _by(f, "shares").items()}
+ 
+ 
+-def beside_the_list(day, filed: Path | None = FILED, **paths) -> dict[str, tuple[float, float]]:
+-    """{symbol: (the exchange's number of shares on `day`, the company's own, counted as the exchange counts)}, in crore, of those where its own counts.
+-    The exchange's market value of a company is its price times the shares in the list."""
++def times_the_list(day, filed: Path | None = FILED, **paths) -> dict[str, float]:
++    """{symbol: how many times the exchange's number of shares the company's own is on `day`}, of those where its own counts. The exchange's market value
++    of a company is its price times the shares in the list; only fully paid ones are in it."""
+     f = filings(filed)
+     f = f[f["date"] <= pd.Timestamp(day)]
+     if f.empty:
+         return {}
+     own, r = _by(f, "shares", "paid"), rows(**paths)
+     r = r[r["symbol"].isin(own) & (r["date"] <= pd.Timestamp(day))]
+-    days = split_days()
+-    last = {s: list(_both(x, own[s], _of(days, s)))[-1] for s, x in _by(r, "shares").items()}
+-    return {s: (list_, theirs[2]) for s, (_, list_, theirs) in last.items() if theirs is not None and abs(theirs[2] / list_ - 1) > SAME}
+-
+-
+-def times_the_list(day, filed: Path | None = FILED, **paths) -> dict[str, float]:
+-    """{symbol: how many times the exchange's number of shares the company's own is on `day`}, of those where its own counts."""
+-    return {s: own / list_ for s, (list_, own) in beside_the_list(day, filed, **paths).items()}
++    last = {s: list(_both(x, own[s]))[-1] for s, x in _by(r, "shares").items()}
++    return {s: theirs[1] / list_ for s, (_, list_, theirs) in last.items() if theirs is not None and abs(theirs[1] / list_ - 1) > SAME}
+ 
+ 
+ def by_company(symbols: Iterable[str] | None = None, until=None, filed: Path | None = FILED, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
+@@ -212,8 +175,8 @@ def by_company(symbols: Iterable[str] | None = None, until=None, filed: Path | N
+         r, f = r[r["symbol"].isin(set(symbols))], f[f["symbol"].isin(set(symbols))]
+     if until is not None:
+         r, f = r[r["date"] <= pd.Timestamp(until)], f[f["date"] <= pd.Timestamp(until)]
+-    own, days = _by(f, "shares", "paid"), split_days()
+-    return {s: joined(x, own[s], _of(days, s)) if s in own else x for s, x in _by(r, "shares").items()}
++    own = _by(f, "shares", "paid")
++    return {s: joined(x, own[s]) if s in own else x for s, x in _by(r, "shares").items()}
+ 
+ 
+ FEWER = 50      # under this part of its next number, a company had not yet made the shares it came to the exchange with
 diff --git a/src/newlook/figures/backtest.py b/src/newlook/figures/backtest.py
 index 4272b51f..a1e1ea57 100644
 --- a/src/newlook/figures/backtest.py
@@ -3268,8 +3838,39 @@ index 4272b51f..a1e1ea57 100644
      return _LAST["page"][1]
  
  
+diff --git a/src/newlook/figures/stock.py b/src/newlook/figures/stock.py
+index b86344e7..33df87e7 100644
+--- a/src/newlook/figures/stock.py
++++ b/src/newlook/figures/stock.py
+@@ -802,24 +802,14 @@ def group_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> bool:
+     return t is not None and bool((t["symbol"].isin(codes) & (t["quarter_end"] == end) & t["group"].astype(bool)).any())
+ 
+ 
+-UNIT = 20       # sales so many times the company's usual, or so small a part of them, are in another unit: of 9,294 filings four were, each a hundredth
+-
+-
+-def in_the_usual_unit(its: pd.DataFrame) -> pd.DataFrame:
+-    """The filings of one company without those typed in another unit: India Motor Parts sent June 2026 with every figure a hundredth, so its sums agree
+-    and only its other quarters tell (sales of 2.34 crore after 196.69)."""
+-    usual = its.loc[its["sales"] > 0, "sales"].median()
+-    return its[~((its["sales"] > 0) & ((its["sales"] > UNIT * usual) | (its["sales"] * UNIT < usual)))]
+-
+-
+ def newest_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> dict | None:
+     """The company's newest quarter in its own filings where our quarters do not have it (`end`: the last of ours): its profit and its sales, and those of the
+     same quarter a year before, in \u20b9 crore. Our quarters are written later than the filings, and of some companies not at all (TCI Express). A filing
+-    that does not say whether its figures are the quarter's or the year's so far (`days`) tells nothing here, nor does one in another unit."""
++    that does not say whether its figures are the quarter's or the year's so far (`days`) tells nothing here."""
+     if g.filed is None:
+         return None
+     its = g.filed[g.filed["symbol"].isin(codes)]
+-    its = in_the_usual_unit(its[its["days"].isna()] if "days" in its else its)
++    its = its[its["days"].isna()] if "days" in its else its
+     t = its[its["quarter_end"] > end]
+     if t.empty:
+         return None
 diff --git a/src/newlook/lib/systems.py b/src/newlook/lib/systems.py
-index 7dd9ec11..ee1f1fdf 100644
+index 2cfb3b78..ee1f1fdf 100644
 --- a/src/newlook/lib/systems.py
 +++ b/src/newlook/lib/systems.py
 @@ -136,14 +136,16 @@ class System:
@@ -3291,6 +3892,29 @@ index 7dd9ec11..ee1f1fdf 100644
  
      @cached_property
      def series(self):
+@@ -294,19 +296,12 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
+ def own_values(ranking: pd.DataFrame, prices: pd.DataFrame | None) -> pd.DataFrame:
+     """The list with each company's value by its own number of shares where the exchange's list has not all of them yet: the exchange's value of Granules was
+     20,274 crore on 1 January 2027, on 24.78 crore shares; the company had filed 27.28 (S461). Nothing is ranked or chosen by it here: who is large enough
+-    for the list of smaller companies is settled before, by the exchange's value.
+-
+-    The market values come in the evening's first job, the list's new numbers of shares in a later one: on the evening the exchange takes up the missing
+-    shares, its value has them and our copy of its list does not yet. A value that is the close times the company's own number is right as it is."""
++    for the list of smaller companies is settled before, by the exchange's value."""
+     from src.loaders import share_counts
+     if prices is None or not len(prices) or not {"Symbol", "Market Cap (Cr)"} <= set(ranking.columns):
+         return ranking
+-    both = share_counts.beside_the_list(prices.index[-1])
+-    value, close = pd.to_numeric(ranking["Market Cap (Cr)"], errors="coerce"), ranking["Symbol"].map(prices.iloc[-1]).astype(float)
+-    own = ranking["Symbol"].map({s: n for s, (_, n) in both.items()}).astype(float)
+-    there = (value / close / own - 1).abs() <= share_counts.SAME
+-    times = (own / ranking["Symbol"].map({s: n for s, (n, _) in both.items()}).astype(float)).where(~there).fillna(1.0)
+-    return ranking if (times == 1).all() else ranking.assign(**{"Market Cap (Cr)": value * times})
++    times = ranking["Symbol"].map(share_counts.times_the_list(prices.index[-1])).astype(float).fillna(1.0)
++    return ranking if (times == 1).all() else ranking.assign(**{"Market Cap (Cr)": pd.to_numeric(ranking["Market Cap (Cr)"], errors="coerce") * times})
+ 
+ 
+ def _whole(y: Any) -> bool:
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
 index 09a19f99..3b159e1d 100644
 --- a/static/newlook/pages/backtest/page.js
@@ -3869,6 +4493,36 @@ index 9f964069..4f0bfed4 100644
                        "750 timeline", "the two Total Market timelines agree", "former-member prices",
                        "breadth, signal tests, qualified now"]
      # The daily sync's step 2b, before the 750's precompute as scripts/sync_data.py runs it (rehearsal 2, 24 Dec: without
+diff --git a/tests/test_s297_high_beta_filled.py b/tests/test_s297_high_beta_filled.py
+index def6605d..f84d563f 100644
+--- a/tests/test_s297_high_beta_filled.py
++++ b/tests/test_s297_high_beta_filled.py
+@@ -124,25 +124,3 @@ def test_the_nightly_run_does_not_name_the_filled_days_as_waiting_for_a_freeze(t
+     # compact() reads the committed groups table; High Beta is a stock index there.
+     assert KEY in ni.stock_index_keys()
+     assert ni.unfrozen_changes(store, history=h).empty
+-
+-
+-def test_a_level_printed_wrong_keeps_the_ratios_that_were_right():
+-    """Low Volatility 30 from October 2016 to May 2017: with the right closes the whole of its P/E, P/B and yield had gone from Indices for seven months.
+-    NSE counts them from the members; at the end of the misprint they moved as the right level did. High Beta's fortnight stays without them."""
+-    w = ni.withheld().set_index("key")["ratios"].fillna("").to_dict()
+-    assert w == {KEY: "", "nifty100_low_volatility_30": "kept", "nifty100_equal_weight": "kept"}
+-    h = ni.read_compact()
+-    g = h[h["key"] == "nifty100_low_volatility_30"].set_index("date").loc["2016-10-05":"2017-05-04"]
+-    assert len(g) == 143 and g[["pe", "pb", "div_yield"]].notna().all().all() and g["close"].pct_change().iloc[[1, -1]].abs().max() < .004
+-    assert g.at[pd.Timestamp("2017-05-03"), "close"] == 7209.68 and g.at[pd.Timestamp("2017-05-03"), "pe"] == 23.35
+-    assert h[(h["key"] == KEY) & h["date"].between("2014-07-14", "2014-08-01")]["pe"].isna().all()
+-    assert ni.add_replaced(h).equals(h)
+-
+-
+-def test_the_copy_made_from_the_store_has_them_too(tmp_path):
+-    """Else the night's check would name 143 changed rows every evening."""
+-    lv, days = "nifty100_low_volatility_30", pd.to_datetime(["2016-10-05", "2016-10-06", "2017-05-04"])
+-    store = pd.DataFrame({"date": days, "name": "x", "key": lv, "close": [6908.91, 6621.23, 7231.96], "pe": [24.75, 24.27, 23.42], "pb": 4.3, "div_yield": 1.5, "derived": False})
+-    c = ni.compact(store, {lv})
+-    held = c[c["date"] == days[1]].iloc[0]
+-    assert (held["close"], held["pe"], held["pb"], held["div_yield"]) == (6890.54, 24.27, 4.3, 1.5)
 diff --git a/tests/test_s309_freeze_guards.py b/tests/test_s309_freeze_guards.py
 index 9d2703a3..79125627 100644
 --- a/tests/test_s309_freeze_guards.py
@@ -4192,6 +4846,35 @@ index 66704c59..78f8d55c 100644
 +    make = backtest.make
 +    monkeypatch.setattr(backtest, "make", lambda w: make(w, opens=True))
 +    assert own_words(whole, ask) == ["Ranked on the evening before.", "", ""]
+diff --git a/tests/test_s415_stock.py b/tests/test_s415_stock.py
+index d1dde5a0..6e3206e6 100644
+--- a/tests/test_s415_stock.py
++++ b/tests/test_s415_stock.py
+@@ -415,24 +415,3 @@ def test_what_is_paid_has_its_small_picture_without_a_year_ago_too():
+     drawn = "minis();return at('#m3').innerHTML"
+     both = page(f, drawn)
+     assert both.count("<rect") == 2 and "the middle one" not in page(f | {"MIDDLE": {}}, drawn)
+-
+-
+-def test_a_filing_in_another_unit_is_not_shown_as_the_newest_quarter():
+-    """India Motor Parts, June 2026: sales of 2.34 crore for 234. In the results season such a figure would stand on the page until our quarters have it."""
+-    d = pd.DataFrame({"symbol": "IMPAL", "quarter_end": [T("2025-06-30"), T("2025-09-30"), T("2026-03-31"), T("2026-06-30")], "group": True, "filed": "2026-08-10 12:00",
+-                      "sales": [190., 201., 196.69, 2.34], "net": [20., 21., 20., .25], "pbt": 1., "days": None})
+-    assert stock.newest_filed(NS(filed=d), {"IMPAL"}, T("2026-03-31")) is None
+-    right = stock.newest_filed(NS(filed=d.assign(sales=[190., 201., 196.69, 234.])), {"IMPAL"}, T("2026-03-31"))
+-    assert right["sales"] == 234. and right["sales0"] == 190.
+-    assert stock.newest_filed(NS(filed=d.assign(sales=[1.9, 201., 196.69, 234.])), {"IMPAL"}, T("2026-03-31"))["net0"] is None        # nor set beside one of a year ago
+-
+-
+-def test_a_banks_profit_has_its_part_of_other_companies_in_it():
+-    """Kotak, September 2026: 5,634 crore in the bank's form, 5,645 with its associates, the figure it names; a year before 4,446 and 4,468. Growth 26.3%, not 26.7%."""
+-    from src.loaders import result_parts
+-    row = lambda **x: {"sales": 100., "lent": 100., "assoc": 11.31, "pbt": 7530.3, "tax": 1896.23, "net": 5634.07, **x}  # noqa: E731
+-    d = result_parts.with_associates(pd.DataFrame([row(), row(lent=40.), row(net=5645.38), row(assoc=None)]))
+-    assert d["net"].tolist() == [5645.38, 5634.07, 5645.38, 5634.07]            # a bank; no bank; a form that has them in; none to add
+-    k = result_parts.read()
+-    k = k[k["symbol"] == "KOTAKBANK"].set_index("quarter_end")["net"]
+-    assert round((k[T("2026-09-30")] / k[T("2025-09-30")] - 1) * 100, 1) == 26.3
 diff --git a/tests/test_s431_users_photos.py b/tests/test_s431_users_photos.py
 index 1ce35d81..07f4eba6 100644
 --- a/tests/test_s431_users_photos.py
@@ -4914,10 +5597,79 @@ index 00000000..7f0769ea
 +    allowed = {day: ds.months_allowed(d.lag, f"2027-02-{day:02d}") for day in (6, 7)}
 +    assert allowed == {6: 2, 7: 1}, "December's file is late from 7 February, a week after the Sunday it should have gone"
 diff --git a/tests/test_s461_own_counts.py b/tests/test_s461_own_counts.py
-index cab06e8f..3effbd5b 100644
+index 826daa9d..3effbd5b 100644
 --- a/tests/test_s461_own_counts.py
 +++ b/tests/test_s461_own_counts.py
-@@ -208,3 +208,10 @@ def test_whose_filings_between_are_worth_reading():
+@@ -65,9 +65,8 @@ def test_partly_paid_shares_are_no_difference_and_a_slip_counts_for_nothing():
+     ([("2026-01-01", 10.0), ("2026-04-01", 20.0)], "2026-09-30", 10.0, False),       # half the shares half a year after a split is something else
+     ([("2026-01-01", 18.08)], "2026-09-30", 29.89, False),                           # Ashika
+ ])
+-def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, says, of_a_split, files, monkeypatch):
++def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, says, of_a_split, files):
+     """Free shares on 29 September and a filing that still gave the old number: the company was worth half, and its founders held "fewer shares"."""
+-    monkeypatch.setattr(sc, "split_days", lambda: {"X": [T(listed[-1][0])]})
+     held = [(T(d), n) for d, n in listed]
+     assert sc.joined(held, [(T(day), says, says)]) == held if of_a_split else sc.on(sc.joined(held, [(T(day), says, says)]), day) == says
+     files["by_hand"].write_text("ticker,from,shares\n" + "".join(f"X,{d},{n * 1e7:.0f}\n" for d, n in listed), encoding="utf-8")
+@@ -76,37 +75,6 @@ def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, say
+     assert bool(sc.times_the_list("2027-01-01" if of_a_split else day, **files)) is not of_a_split
+ 
+ 
+-def test_new_shares_for_money_that_look_like_a_split_count(files, monkeypatch):
+-    """Capri Global: 112.124 crore filed for 17 December, 96.164 in the list. The ratio is 7/6 to a thousandth, so the filing was thrown away, and its
+-    founders read as holding fewer shares than a year ago (49.4 crore of 57.7); they hold as many. There was no split."""
+-    listed, filing = [(T("2025-06-30"), 96.164), (T("2026-12-30"), 112.226)], [(T("2026-12-17"), 112.124, 112.124)]
+-    assert sc._split(112.226, 96.164) and sc.on(sc.joined(listed, filing), "2026-12-20") == 96.164          # the days of splits not known: told by the ratio
+-    assert sc.on(sc.joined(listed, filing, splits=[]), "2026-12-20") == 112.124
+-    files["by_hand"].write_text("ticker,from,shares\n" + "".join(f"CGCL,{d:%Y-%m-%d},{n * 1e7:.0f}\n" for d, n in listed), encoding="utf-8")
+-    files["filed"].write_text("symbol,date,shares,paid,filed\nCGCL,2026-12-17,1121240000,1121240000,2026-12-24\n", encoding="utf-8")
+-    monkeypatch.setattr(sc, "split_days", lambda: {})
+-    assert sc.totals(files["filed"], by_hand=files["by_hand"], changes=files["changes"])["CGCL"] == {T("2026-12-17"): 112.124}
+-
+-
+-def test_the_days_of_splits_are_the_exchange_s(tmp_path):
+-    a = tmp_path / "actions.parquet"
+-    pd.DataFrame({"symbol": ["IRB", "IRB", "CGCL"], "kind": ["bonus", "dividend", "demerger"], "ex_date": ["2026-03-30", "2026-08-01", "2026-12-01"]}).to_parquet(a)
+-    log = tmp_path / "log.json"
+-    log.write_text('{"announced": {"rows": [{"symbol": "GNRL", "ex_date": "2026-11-05", "kinds": ["split"]}, {"symbol": "TCS", "ex_date": "2026-11-05", "kinds": ["rights"]}]}}', encoding="utf-8")
+-    assert sc.split_days(a, log) == {"IRB": [T("2026-03-30")], "GNRL": [T("2026-11-05")]}
+-    assert sc.split_days(tmp_path / "none.parquet", log) is None
+-    assert T("2026-03-30") in sc.split_days()["IRB"] and "CGCL" not in sc.split_days()
+-
+-
+-def test_shares_behind_receipts_abroad_are_in_the_exchange_s_value():
+-    """ICICI Bank: 16 of 100 of its shares stand behind receipts traded abroad. They are in the exchange's list and not among a filing's fully paid ones,
+-    so after a small issue its value would have been multiplied by 0.85 and not by 1.006."""
+-    def bank(*own):
+-        return list(sc._both([(T("2026-03-30"), 100.0)], list(own)))[-1][2]
+-    assert bank((T("2026-09-30"), 100.0, 84.0), (T("2026-12-20"), 100.6, 84.6)) == (100.6, 84.6, 100.6)
+-    assert bank((T("2026-09-30"), 104.0, 100.0), (T("2026-12-20"), 110.0, 106.0)) == (110.0, 106.0, 106.0)      # partly paid ones are not in the list
+-
+-
+ def test_by_company_and_the_value(files):
+     assert sc.by_company(**files)["GRANULES"][-1] == (T("2026-09-30"), 27.28)
+     assert set(sc.by_company(**files)) == {"GRANULES", "TCS"}
+@@ -134,17 +102,13 @@ def test_a_filing_whose_own_note_takes_it_back_counts_for_nothing(files):
+ 
+ def test_a_list_has_each_value_by_the_company_s_own_number(monkeypatch):
+     from src.newlook.lib import systems
+-    monkeypatch.setattr(sc, "beside_the_list", lambda day: {"GRANULES": (24.78, 27.258)})
++    monkeypatch.setattr(sc, "times_the_list", lambda day: {"GRANULES": 1.1})
+     r = pd.DataFrame({"Symbol": ["TCS", "GRANULES"], "Market Cap (Cr)": [1000.0, 20274.0], "Rank": [1, 2]})
+-    px = pd.DataFrame({"TCS": [1.0], "GRANULES": [20274 / 24.78]}, index=[T("2027-01-01")])
++    px = pd.DataFrame({"TCS": [1.0]}, index=[T("2027-01-01")])
+     got = systems.own_values(r, px)
+     assert got["Market Cap (Cr)"].tolist() == [1000.0, pytest.approx(22301.4)] and got["Rank"].tolist() == [1, 2]
+     assert r["Market Cap (Cr)"].tolist() == [1000.0, 20274.0]                      # app.py's own list is not written into: the earlier pages read it
+     assert systems.own_values(r, None) is r
+-    # the evening the exchange takes up the missing shares: its value has them, our copy of its list not yet
+-    that = r.assign(**{"Market Cap (Cr)": [1000.0, 27.258 * 20274 / 24.78]})
+-    assert systems.own_values(that, px) is that
+-    assert systems.own_values(r, px[["TCS"]])["Market Cap (Cr)"].tolist() == [1000.0, pytest.approx(22301.4)]          # no close of that day: as before
+ 
+ 
+ def _ground(**x):
+@@ -244,3 +208,10 @@ def test_whose_filings_between_are_worth_reading():
  def test_every_page_with_a_list_names_the_file():
      from src.newlook.lib import version
      assert {"reference/nse/shares_filed.csv", "share_changes.csv"} <= set(version.LISTS)
