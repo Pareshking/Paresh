@@ -1,5 +1,5 @@
 """S437 to S442 on the Screener and the Watchlist: a span or a day that every row shares stands once, as a figure, in the head; readings say what they
-count; the selling rule in the words of every page; words that send elsewhere are links; the mark of "I hold it" has its words. And S1 to S16 of 2 January 2027."""
+count; the selling rule in the words of every page; words that send elsewhere are links. And S1 to S16 of 2 January 2027."""
 from __future__ import annotations
 
 import re
@@ -24,9 +24,11 @@ def test_the_day_of_the_place_before_stands_once_in_the_head():
     assert "' on '+day(M.month)" not in SCR and "u:()=>UNDER?day(M.month)" in SCR and "${r.before??'new'}</small>`" in SCR
 
 
-def test_a_share_one_holds_has_its_own_mark_in_the_small_line_and_its_words_in_the_head():
-    assert "border-radius:50%;margin-inline-end:.35rem" not in CSS and ".tk{" in CSS
-    assert "you hold it</small>':''" in SCR and "phone.matches&&heldHere()" in SCR and "in the portfolio</small>" in SCR and "'you hold it, in a ring'" in SCR
+def test_the_ring_of_a_share_one_holds_stays_and_stands_beside_the_first_word_of_its_name():
+    """The owner, 2 Jan 2027, 10:14: the ring stays as it is. On the phone it stood alone on a line above a long name, whose box began below it."""
+    assert ".tb tr.my .nm a::before{content:\"\";display:inline-block;inline-size:.5rem" in CSS and not re.search(r"\.nm a\{[^}]*display:(inline-)?block", CSS) and ".nm .nl>span{" not in CSS
+    assert ".tk{" not in CSS and "you hold it</small>" not in SCR and "you hold it, in a ring" not in SCR
+    assert """${mine.has(r.s)?'<span class="vh">you hold it, </span>':''}""" in SCR          # a screen reader hears it
 
 
 def test_the_arrow_stands_inside_the_margin_and_the_flag_at_the_last_word():
