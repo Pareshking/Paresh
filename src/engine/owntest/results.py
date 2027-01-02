@@ -138,6 +138,24 @@ def trade_rows(p: Panel, a: ac.Account, lag: int = 1) -> list[list]:
     return sorted(rows, key=lambda r: (r[2] or "9999", r[1]), reverse=True)
 
 
+def single_sales(p: Panel, sold: list, top: int = 3) -> dict | None:
+    """What single sales made, of those that are over, before costs and tax: the average of those with a gain and of those with a loss, how long each was held
+    (calendar days, the middle one), the average gain without the single best one (Unitech's +4,966% alone adds 7 points to 1,447 sales), the gain for every rupee lost (each sale counts with the part of the account it was bought for), the best and the worst:
+    [share, %, bought, sold]. A sale at the price of its purchase is neither (S434; on the page of before, S239 item 8, and not in a reader's own result)."""
+    if not sold:
+        return None
+    made, part = np.array([t.result for t in sold]), np.array([t.size for t in sold])
+    days, up, down = np.array([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), made > 0, made < 0
+    lost = -float((made * part)[down].sum())
+    of = lambda pick, f, v, by=1: pct(by * f(v[pick])) if pick.any() else None
+    order = np.argsort(made, kind="stable")
+    row = lambda i: [p.cols[sold[i].share], pct(100 * made[i]), day(p.dates[sold[i].bought]), day(p.dates[sold[i].sold])]
+    return dict(n=len(sold), ups=int(up.sum()), downs=int(down.sum()), up=of(up, np.mean, made, 100), down=of(down, np.mean, made, 100), up_days=of(up, np.median, days), down_days=of(down, np.median, days),
+                up_less=pct(100 * float((made[up].sum() - made.max()) / (up.sum() - 1))) if up.sum() > 1 else None,     # without the one that made most
+                per_lost=pct(float((made * part)[up].sum()) / lost, 2) if lost > 0 else None,
+                best=[row(i) for i in order[::-1] if made[i] > 0][:top], worst=[row(i) for i in order if made[i] < 0][:top])
+
+
 def waits(a: ac.Account) -> dict:
     """The orders a price limit held up."""
     kinds = [w[0] for w in a.waits]
@@ -182,6 +200,7 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
         bought=len(a.trades), sold=len(sold), sold_a_year=pct(len(sold) / span), won=pct(100 * np.mean([t.result > 0 for t in sold]), 0) if sold else None,
         middle_result=pct(100 * np.median([t.result for t in sold])) if sold else None,
         days_held=pct(np.median([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), 0) if sold else None,
+        single=single_sales(p, sold),
         shares_held=pct(np.mean(held)), fewest_held=int(min(held)), cash=pct(100 * np.mean([q["cash"] for q in a.reviews])), waits=waits(a),
         why={k: sum(t.why == k for t in sold) for k in ac.WHY if any(t.why == k for t in sold)}, after_a_sale=by_rule(sales))
     if r.amount:

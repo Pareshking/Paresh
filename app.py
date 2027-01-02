@@ -1017,8 +1017,10 @@ def run_momentum_pipeline(
 
 
 def _system_universe(system: str, indices: list[str]) -> pd.DataFrame:
-    """The stocks a system ranks: the 750, Nano Cap, or both as one list."""
-    base = fetch_indices_data(indices) if system != SYSTEM_NANO else pd.DataFrame(columns=["Symbol"])
+    """The stocks a system ranks: the 750, Nano Cap, or both as one list. Nano Cap reads no "Indices to rank", but is the list
+    less today's 750, as the night's job takes it: with an empty base a share NSE had just taken into the 750 stood in both
+    (S451: DHOOTTRANS from 31 Dec 2026)."""
+    base = fetch_indices_data(indices if system != SYSTEM_NANO else list(DEFAULT_INDICES))
     return extra_loader.system_universe(system, base, extra_loader.extra_members(system))
 
 

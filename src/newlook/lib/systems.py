@@ -227,7 +227,7 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     from src.ui.views.config_view import DEFAULT_INDICES
 
     made_from = state()
-    base = pd.DataFrame(columns=["Symbol"]) if system == SYSTEM_NANO else fetch_indices_data(list(DEFAULT_INDICES))
+    base = fetch_indices_data(list(DEFAULT_INDICES))      # for the smaller companies too: who is in the 750 is not ranked among them (S451)
     members = extra.system_universe(system, base, extra.extra_members(system))
     symbols = members["Symbol"].unique().tolist()
     key = pipeline.symbols_fingerprint(symbols)

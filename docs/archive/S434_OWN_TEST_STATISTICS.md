@@ -121,3 +121,9 @@ average for 5 before, none after. The odds are untouched. Where a ready set is t
 single purchase gave are parts of the growth, and the picture says so.
 
 The 750 keep the 20 shares of the portfolio that picks from them, and beside them stands the Nifty Total Market; an address sent before names no number of shares there and still means 30.
+
+## What single sales made (2 January 2027, 15:40)
+The user asked at 15:31 whether the output is really ready. Beside today's old page it lacked four measures: the average gain, the average loss, the best and
+the worst sale. They are in the part "What did single sales make?" now, with the days held before a gain and a loss and the gain for each rupee lost.
+Checked: for today's rule the part gives the figures of `data/backtest_page.json`, counted by another program: 1,447 sales, 48 of 100 with a gain, +50.7%, −13.7%;
+without Unitech (+4,966%, November 2004 to July 2006) +43.7%. Best mix: 1,338 sales, 49, +54.2%, −14.1%.

@@ -347,13 +347,29 @@ def _prices(test, held: dict[str, Any]) -> Any:
     return p
 
 
+def named(single: dict | None) -> dict | None:
+    """The best and the worst sales with the companies' names: as the page has them, which knows those that left the exchange too, else as the exchange lists them."""
+    if not single:
+        return single
+    from src.newlook.lib import names, version
+    try:
+        whole = json.loads(version.held("backtest_page.json").read_text(encoding="utf-8"))
+        known = dict(zip(*(whole[k] for k in ("codes", "names")), strict=True))
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("the names of the Backtest page could not be read (%s): the exchange's list alone", type(exc).__name__)
+        known = {}
+    now = names.listed()
+    name = lambda s: names.full(s, now[s]) if s in now else known.get(s, s)  # noqa: E731
+    return {**single, **{k: [[name(r[0]), *r[1:]] for r in single[k]] for k in ("best", "worst")}}
+
+
 def short(o: dict) -> dict:
     """What the page prints of one run (results.own_run), in its own short names."""
     from src.engine.rebalance_calendar import closes_month
     done = closes_month(o["last"])          # a year is whole when its last session is in, as on the page
     whole = [y for y in o["years"] if y[1] == 12 and (done or str(y[0]) != o["last"][:4])]
     return {"y": o["a_year"], "t": o["after_tax"], "fall": o["fall"], "l": o["lakh"], "lt": o["lakh_after_tax"], "ah": [sum(y[2] > y[3] for y in whole), len(whole)], "tr": o["sold_a_year"], "me": o["month_ends"],
-            "cash": o["cash"], "n": o["shares_held"], "few": o["fewest_held"], "won": o["won"], "days": o["days_held"], "waits": o["waits"], "idle": o["idle"], "amount": o.get("amount"),
+            "cash": o["cash"], "n": o["shares_held"], "few": o["fewest_held"], "won": o["won"], "days": o["days_held"], "one": named(o.get("single")), "waits": o["waits"], "idle": o["idle"], "amount": o.get("amount"),
             "first": o["first"], "last": o["last"], "months": o["months"], "b10": o["before_2010"], "s10": o["since_2010"],
             "ix": {"y": o["index_a_year"], "t": o["index_after_tax"], "fall": o["index_fall"], "l": o["index_lakh"], "me": o["index_month_ends"]}}
 
