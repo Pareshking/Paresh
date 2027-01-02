@@ -50,7 +50,7 @@ def test_the_years_2022_to_2025_on_the_750_stand_near_the_top_and_turn_with_the_
     assert backtest.older_rules_on_the_750("2026-12-31")["four"] is None
     gone = whole(1, 2)
     gone["R"]["old"]["wider"]["four"] = None
-    assert "deep" not in sentences(gone) and sentences(gone)["fresh"].endswith("The paper portfolio picks from 750, not 500.")
+    assert "deep" not in sentences(gone) and sentences(gone)["fresh"].endswith("The Total Market portfolio picks from 750, not 500.")
 
 
 def test_the_ten_years_say_which_they_are_and_what_the_half_year_before_them_does():

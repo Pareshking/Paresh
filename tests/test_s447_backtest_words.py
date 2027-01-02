@@ -29,7 +29,7 @@ def test_no_word_of_before_stands_on_the_page():
 
 def test_the_portfolio_is_named_in_full_first():
     said = sentences(WHOLE)
-    assert "picks from 750" not in said["kick"] and "shares the paper portfolio picks from" in said["deep"] and "belongs to the portfolio" in said["guide37"]
+    assert "picks from 750" not in said["kick"] and "shares the Total Market portfolio picks from" in said["deep"] and "belongs to the portfolio" in said["guide37"]
 
 
 def test_the_rule_s_numbers_are_those_of_the_engine():
