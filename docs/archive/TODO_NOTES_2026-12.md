@@ -794,3 +794,9 @@ Documents brought in step with 2 January 2027: each row as it stood before it wa
 | S438 | **Every reading beside a picture says what it counts** (the user, 2 Jan, 09:11, Sectors, "Is it my share, or its sector?": "Healthcare, a share at −15% · 8 of 73 · companies of a year ago did worse · 11 of 100 ... not fully explained"). One sentence with its meaning: "8 of healthcare's 73 companies did worse than −15% over the past year, 11 in every 100: a share at −15% is among its weakest." | No figure in any reading of the twelve pages stands without its words; a reader with no help says what each means | Noted 2 Jan; account B from 09:50 |
 
 | S439 | **No name or mark stands out by a fixed rule** (the user, 2 Jan, 09:14, Sectors, prices and profits: "Why technology gets bold font ?"): the name is bold by its own name in the code, whatever one touches. And each remark of the user is a kind of fault: looked for on all twelve pages, closed together | Bold or framed is only the row chosen, or the one a word beside it explains; searched on all pages | Noted 2 Jan; account B from 09:50 |
+
+## Full rows shortened on 2 January 2027 (S431, S432)
+
+| S431 | **Nothing to press lies under Streamlit's own marks at the bottom right** (the user's photo, 2 Jan, 08:04: "Button hidden") | Both sheets' feet keep the corner free at 360, 390, 1024 and 1440 px; a check of all twelve pages, their sheets and their ends finds nothing to press there | Built 2 Jan (`claude/a-third`) |
+
+| S432 | **After tax, too, the last three years have their picture** (the user's photos, 2 Jan, 08:02: "One have view, other don't") | The box draws the three lines begun in December 2023, each week's worth after selling all and paying the tax; end figures equal the runs' own; the range of five buying days stays; nothing moves when the switch is pressed | Built 2 Jan (`claude/a-third`) |
