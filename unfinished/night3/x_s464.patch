@@ -12,19 +12,20 @@ index c0396e83..b52e15d9 100644
  
        # Today's index lists from two NSE hosts against data/membership_history.json, recorded daily in
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index a1710924..6e72ddf0 100644
+index 569d6053..6e72ddf0 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -3,8 +3,6 @@
+@@ -3,9 +3,6 @@
  ## 2027-01-02
  - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
  - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
 -- **A company's number of shares is its own.** NSE's list has new shares only once they trade and bought-back ones late, and one counts free shares for all that only the outside owners got. Where a company's latest ownership filing says otherwise, the filing counts: 41 companies' values change, eight by 10% or more (UEL 2,389 crore, not 5,970; Ashika 2,989, not 1,808; Granules 22,317, not 20,274). Price to profit, who holds more or fewer shares and "more shares in a year" follow. No rank, list, portfolio or recorded month uses this number (F116, S461).
 -- New pages: a bank's profit has its part of the companies it holds in part in it, as the bank itself names it (Kotak's profit for July to September grew by 26.3%, not 26.7%), and a result filed in the wrong unit is not shown (S461).
+-- New pages: five smaller companies' price to profit was too high, because their move to NSE's main board was read as a first listing. Swaraj Suiting costs 16 times its filed profit, not 18; also Virtuoso Optoelectronics, Onix Solar, Ceinsys and GNRL (S449).
  - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
  - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
  - **Two index levels that NSE's files printed too low are right now**: Nifty100 Low Volatility 30 from 6 October 2016 to 3 May 2017 (about 4%) and Nifty100 Equal Weight on 29 May and 1 June 2015. They come from the index company's own history. Low Volatility's year 2017 is 2.9 points behind the Nifty 100, not 1.7 ahead (F113, S461).
-@@ -13,6 +11,7 @@
+@@ -14,6 +11,7 @@
  - Stock page: the split of GNRL (5 November) and of Bnagrochem (16 November) and Evonile's rights issue (11 November) are named; the page said there was none. The list now keeps the actions of every share on our lists (S426).
  - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
  - New pages for readers with large letters, a keyboard or a screen reader: on a phone with letters at 150% to 200% the figures of Indices and Portfolio no longer lie on each other, and Sectors cuts none; the links "to the content" lead to the first part of the page; Back gives the keys back to the link the reader left by; a count in the Screener is read apart from its choice (S461).
@@ -65,14 +66,14 @@ index 9efced1c..f9c969d8 100644
  | `reference/nse/holidays.csv`, `special_sessions.csv` | NSE's published trading holidays (its holiday-master API; 2025 from its circular of 13 Dec 2024, added 11 Dec 2026; 2027 from its circular NSE/CMTR/78111 of 22 Dec 2026) and the weekend sessions it announced (Muhurat, Budget days, special Saturdays), for the calendar check `src/loaders/nse_calendar.py` | by hand / audit (3 Oct 2026); also the Actions session count (`nse_calendar.sessions`) |
  | `results_calendar.csv`, `results_calendar_meta.json` | NSE's board meetings: announced ahead (`api/event-calendar`, about four weeks) and held in the last 60 days (`api/corporate-board-meetings`); one row per company and day, `results` = 1 when the purpose includes financial results; the meta file holds the fetch date. Read by the Dashboard's "Coming up for the book" | `results_calendar` 16:23 daily (`scripts/collect_results_calendar.py`; refuses an empty or halved forward calendar) |
 diff --git a/docs/DATA_CORRECTNESS.md b/docs/DATA_CORRECTNESS.md
-index c94030b8..a996bea0 100644
+index 82306c22..a996bea0 100644
 --- a/docs/DATA_CORRECTNESS.md
 +++ b/docs/DATA_CORRECTNESS.md
 @@ -148,7 +148,7 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
    issues · F31 Screener "ours moved" level shifts · F32 Yahoo values demergers differently
  - F13, F14 closes and averages outside the day's range (T0 rows, lakh rounding) · F15 "fake" and "disputed" big moves ·
    F45 the nine moves with a human verdict · F46 a face-value cut flagged as a split
--- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017 · F116 NSE's list of shares lags new and bought-back shares by up to half a year and counts free shares of a part of the owners for all (UEL): a company's own filing counts where the two differ
+-- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F117 a company that only changed its exchange or board is no new listing · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017 · F116 NSE's list of shares lags new and bought-back shares by up to half a year and counts free shares of a part of the owners for all (UEL): a company's own filing counts where the two differ
 +- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017
    indices starting late · F50 Total Market closes on wrong dates (month-first dates)
  - F54 a large dividend left in Screener, taken out of the long file (FMGOETZE) · F8 dividends filed as INTDIV / SPLDIV
@@ -91,15 +92,16 @@ index 6961aab5..e9a824a9 100644
  | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
  | `data/reference/nse_classification.csv` | 2,492 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
 diff --git a/docs/DATA_FINDINGS.md b/docs/DATA_FINDINGS.md
-index 6b64370d..a5030c0c 100644
+index 333b10a0..a5030c0c 100644
 --- a/docs/DATA_FINDINGS.md
 +++ b/docs/DATA_FINDINGS.md
-@@ -120,8 +120,7 @@ A new finding: add a row at the end of the first table with the next F-number, a
+@@ -120,9 +120,7 @@ A new finding: add a row at the end of the first table with the next F-number, a
  | F110 | Smaller companies, October 2026: recorded at -5.72%, its own shares give -6.72% after costs (S93, S259; the cause found 2 Jan 2027, S448) | When the month was recorded (3 Nov 2026) one of its 20 shares, STLNETWORK, had left the smaller list and had no prices in our files (S261, mended 1 Dec): it was left out, and it fell 21.1% that month. The accepted figure stays (owner, 7 Nov: "keep"); the Dashboard and the Data page now give the reason | The engine run on today's store with that share left out: 19 shares, -5.65% after costs, 0.07 from the recorded figure; with it -6.72%. **Ruled out:** closes of the other exchange, the cause of the 750's October (F43): with BSE's own files of 1 and 30 October the 20 shares give -6.56% against -6.58%. Not checked: the last 0.07 (the store of 3 November is not kept) |
  | F111 | 58 market holidays passed for sessions in the closes at a price limit (2 Jan 2027, S369, 12) | The raw daily file repeats the day before on 73 holidays, 13 May 2021 to 14 Sep 2026. `price_limits.sessions` knew a copy by the sum of all volumes; rows the exchange's file left out were added to the real days alone, so 58 copies differed by a few rows and stayed: 7,304 of 279,842 rows of `at_limit_history.parquet`. Without them, counted on the pack of 24 Dec 2026: 29,053 days at one price for 29,937; free the next day after a day that still moved **62** of 100 for 61; a year after three or more days running the middle share was **7% lower** for 4%. `gold.csv` held all 73, `index_funds.json` counted them; no figure of a page changes by these two | One test of a copy for all readers: nine of ten shares with the close and the volume of the day before, the same 73 days as `nse_adjusted.copied_sessions`. The night job takes the rows out of what was written before and makes the study again. `weekly_fill_nano.parquet` has 28 of them, which its reader leaves out |
  | F112 | Dividends added from NSE's published yield overstate what an index was paid (2 Jan 2027, S461) | The yield is the past twelve months' dividends of the companies in the index that day, those paid before they came in too, over today's price. An index that picks companies which have just paid much shows a yield it never earns: the Nifty500 Value 50 printed 5.3% a year on average in 2020 to 2023 (4.59 on 31 Dec 2020, 6.37 a day later, its price up 1.1%), while the gap between its level with dividends and its price index says 2.4%. From its first public day the estimate made 22.4% a year, NSE Indices' own level 19.6%; of the 23 other style indices none is off by more than 0.5 points, the Nifty 500 by 0.2. Indices and, for the Nifty 500 since 2008, Market (79.9 lakh by the estimate, 78.2 by NSE) read NSE's own levels since (`reference/nse/index_total_return_styles.csv`, `index_total_return.csv`); the yield stays only where NSE gives no level, and the page says so. | niftyindices.com, `getTotalReturnIndexString`, 24 style indices from their first public day to 1 Jan 2027, read 2 Jan 2027; NSE's daily all-indices files for price and yield. That the jump of 1 Jan 2021 is a change of members is inferred from its date, not read in a notice |
 -| F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.5 to 4.3% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), with NSE's own P/E, P/B and yield, which were right: on 4 May 2017 the P/E rose 0.3%, as the right level did, and the printed level 4.7% | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
 -| F116 | NSE's list of shares is late, and in places wrong (2 Jan 2027, S461). Mended the same day: a company's own filing counts where the two differ | NSE counts a new share once it is admitted to trading, up to half a year after the company made it, and takes bought-back ones out late: on 1 Jan 2027 Granules stood with 24.78 crore shares (its filing of 30 Sep: 27.28), Zee with 96.05 (18 Dec, after its buyback: 89.46). One is wrong by far: UEL gave two free shares for each in October 2025 to its outside owners alone (13.34 crore after it), the list counts them for all (33.34), its value 5,970 Cr for 2,389. Of 8,009 filings since June 2025, 89% agree with the list of their day; today 41 of 1,606 companies on our lists get another number, eight by 10% or more (UEL, Ashika, GNRL, Swaraj Suiting, Yatharth, BPL Pharma, Granules, United Polyfab). Read wrong before: value, price to profit per share, "founders hold fewer shares than a year ago". The filing counts from its own day until the list has caught up; one that lies on the other side of a split, or is three times the list, does not (a split is one the exchange announced: new shares for money made the same ratio by chance at Capri Global and five others); HMT's (120.41 crore) is taken back by its own note and never counts. No rank, list or portfolio reads the number. For the 65 companies that file at BSE alone or there first (Ashika 7.39 crore shares, not 4.47; its value 2,989 Cr, not 1,808) the newest filing at BSE counts, read on 1 Jan; the next is read there after each quarter. A company with no filing at either keeps the list's number | `reference/nse/shares_filed.csv`: the "all shareholders" line of each ownership filing at NSE, 8,018 of 2,383 companies, read 2 Jan 2027 by `scripts/collect_filed_shares.py`; 6,928 of 6,933 equal to a second reading by other code, the other five corrected by the company later. Zee's buyback of 65,934,065 shares is the whole of its difference |
+-| F117 | Five companies' price to profit was 2 to 15 in 100 too high, because a move to the main board was read as a first listing (3 Jan 2027, S449). Mended the same day | The quarters before NSE's day of listing are spread over today's shares. That is right for a company nobody could buy before (Aeroplane, Amagi, Shadowfax and six more); Swaraj Suiting came from NSE's small platform (listed 13 Aug 2026, traded since 2022), Virtuoso Optoelectronics, Onix Solar, Ceinsys and GNRL from BSE. As filed: SWARAJ 18.1, now 15.8; VOEPL 72.7, now 64.3; ONIXSOLAR 18.7, now 17.9; CEINSYS 8.4, now 8.0; GNRL 84.8, now 82.8 | A company with an earlier close of ours is no new one (`price_to_profit.first_days`). About 90 companies have one; only these five had issued shares between the quarters. Found by one of 60 figures drawn by chance |
 +| F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.9 to 4.2% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), without a P/E, P/B or yield on them | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
  
  ## Decisions in force: the full text of the long ones
@@ -118,7 +120,7 @@ index d371e46c..5d1dd711 100644
     limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
  4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
 diff --git a/docs/TODO.md b/docs/TODO.md
-index 5dda3620..420e45eb 100644
+index 8f8fc906..420e45eb 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
@@ -155,6 +157,15 @@ index 5dda3620..420e45eb 100644
  | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
  | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
  | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
+@@ -131,7 +130,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [~] Built and measured 2 Jan, not published ([report](https://github.com/Pareshking/Paresh/blob/claude/a-left-plain/docs/archive/S458_LEFT/PLAIN_FILES.md)): Market, Guide and Dashboard the same as on the site; first words on a slow phone-sized window 1.7 s, not 18.9. Left: one reading on the user's phone after the opening (question 17), then the decision for ten pages |
+ | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | Last step of `nse_long_prices.yml`, alone by `own_test_tables.yml`; page and live test on the same files | [~] [How](archive/S388_BUILD/step_24_release.md); first night's step green (run 53205631290). Left: seen with the page |
+ | S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan) | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [~] [Built 1 Jan](archive/S388_BUILD/step_18_missing_rows.md), off |
+-| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day, the 200-day averages too: counted from all closes, two shares we do not hold stood on the other side on 1 Jan (BEL, Tata Consumer). Way back: two settings |
++| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
+ | S405 | **Ownership files on R2: the copy replaced by one without tax numbers** (told 1 Jan; 42 lines; run 53076537566) | Cleaned copy on R2, read back, 1,591,012 lines; then the old one deleted | [ ] Waits for three days live and clean (user, 1 Jan); check 5 Jan 19:07. GitHub's download deleted 1 Jan |
+ | S406 | **Result filings: the same** (told 1 Jan; 3 of 9,474 files, field `PANOfCounterParty`; run 53065940162) | Cleaned copy on R2, 9,474 files, **the later version of 858 in it**, read back; then the old one and the two GitHub downloads deleted | [ ] Waits as S405; the downloads end by themselves on 8 Jan |
+ | S408 | **Two accounts by one timetable, 1 to 4 January** (user, 1 Jan) | Every fixed job done by one and looked at by the other; no START later than 20 minutes after a reset | [~] [Board](https://github.com/Pareshking/Paresh/issues/914); ends Mon 4 Jan, midnight |
 diff --git a/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md b/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
 deleted file mode 100644
 index 54532a87..00000000
@@ -1653,6 +1664,42 @@ index b86344e7..33df87e7 100644
      t = its[its["quarter_end"] > end]
      if t.empty:
          return None
+diff --git a/src/newlook/lib/price_to_profit.py b/src/newlook/lib/price_to_profit.py
+index 733722ac..99a662b3 100644
+--- a/src/newlook/lib/price_to_profit.py
++++ b/src/newlook/lib/price_to_profit.py
+@@ -52,7 +52,7 @@ class Inputs:
+     price: pd.Series                            # the close of `day`, in today's shares
+     shares_now: pd.Series                       # in crore
+     sector: pd.DataFrame                        # index symbol: Sector, Industry, Basic_Industry
+-    listed: dict = field(default_factory=dict)  # symbol: the first day it could be bought (`first_days`)
++    listed: dict = field(default_factory=dict)  # symbol: its first day on NSE
+     steps: dict = field(default_factory=dict)   # symbol: [(ex-date, how many shares one became)], oldest first
+     parted: dict = field(default_factory=dict)  # symbol: [(day a part was split off, the part of the price that was left)]
+     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
+@@ -607,15 +607,6 @@ def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | Non
+     return pd.to_numeric(c["MarketCap"], errors="coerce") / close
+ 
+ 
+-def first_days(listed: dict, day: pd.Timestamp, closes: pd.DataFrame | None) -> dict:
+-    """{symbol: the first day it could be bought}: NSE's day of listing, or an earlier close. A company that came from NSE's platform for small companies or
+-    from BSE is no new one: what it earned before that day was earned on the shares of that time, as with any other company. Swaraj Suiting, on the main
+-    board since 13 August 2026, on the small one since March 2022, read as 18.1 times its filed profit; it is 15.8. Only the last 14 months matter here."""
+-    out = {s: d for s, d in listed.items() if d == d}
+-    young = [s for s, d in out.items() if day - pd.Timedelta(days=430) < d <= day and closes is not None and s in closes.columns]
+-    return out | {s: min(out[s], first) for s in young if (first := closes[s].first_valid_index()) is not None}
+-
+-
+ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
+     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
+     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
+@@ -639,5 +630,5 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
+     return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
+                   unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
+                   price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
+-                  listed=first_days(listed, day, closes), steps=steps or {}, parted=parted or {},
++                  listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
+                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})
 diff --git a/src/newlook/lib/systems.py b/src/newlook/lib/systems.py
 index 2cfb3b78..7dd9ec11 100644
 --- a/src/newlook/lib/systems.py
@@ -1697,7 +1744,7 @@ index 3a8d4238..b0c78292 100644
      if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) || b.height < innerHeight * .3 && (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) add(b, 1, deep);
      for (const n of e.childNodes) if (n.nodeType === 1) walk(n); else if (n.nodeType === 3 && n.textContent.trim()) {
 diff --git a/static/newlook/pages/actions/page.css b/static/newlook/pages/actions/page.css
-index 5db15022..fa75fcaa 100644
+index 5db15022..661af273 100644
 --- a/static/newlook/pages/actions/page.css
 +++ b/static/newlook/pages/actions/page.css
 @@ -142,3 +142,5 @@ body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}body:has(.bar
@@ -1705,7 +1752,7 @@ index 5db15022..fa75fcaa 100644
  /* the smallest phones: the sectors before and after, 3 px too wide at 320 (2 January 2027) */
  @media (max-width:22.4em){#t-book{font-stretch:88%}#t-book :is(th,td){padding-inline-start:.2rem}}
 +/* letters up to twice as large on a phone (S464): the word stands over its shares */
-+@media (max-width:14.9em){.plan div{grid-template-columns:minmax(0,1fr)}}
++@media (max-width:14.9em){.plan div{grid-template-columns:minmax(0,1fr)}.kick>b{white-space:normal}}
 diff --git a/static/newlook/pages/actions/page.js b/static/newlook/pages/actions/page.js
 index 18f749eb..dcd2c242 100644
 --- a/static/newlook/pages/actions/page.js
@@ -1765,7 +1812,7 @@ index 18f749eb..dcd2c242 100644
  
  /* ---------- 4. the model's plan, and the ones that stay in their three lines ---------- */
 diff --git a/static/newlook/pages/backtest/page.css b/static/newlook/pages/backtest/page.css
-index 0e1e4cb4..9bfb3d14 100644
+index 0e1e4cb4..0903a3fd 100644
 --- a/static/newlook/pages/backtest/page.css
 +++ b/static/newlook/pages/backtest/page.css
 @@ -331,3 +331,7 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
@@ -1773,7 +1820,7 @@ index 0e1e4cb4..9bfb3d14 100644
  /* the luckiest try is a ring in the picture, so it is a ring in its key */
  #c-luck .rd i.ring{background:none!important;box-shadow:inset 0 0 0 2.25px var(--ink)}
 +/* letters up to twice as large on a phone (S464): a word stands over its ten squares; the keys of a picture take two lines */
-+@media (max-width:16em){.exten{grid-template-columns:repeat(10,.8rem)}.exten em,.exten>.exb{grid-column:1/-1}.exkeys span{white-space:normal}.asof b{font-stretch:80%}}
++@media (max-width:16em){.exten{grid-template-columns:repeat(10,.8rem)}.exten em,.exten>.exb{grid-column:1/-1}.exkeys span,.wish .w{white-space:normal}.asof b{font-stretch:80%}}
 +/* the foot of the sheet of one's own test: the changes, what state they are in, and the button, one below the other. The room under the last setting was higher than the sheet and lay under the foot */
 +@media (max-width:16.9em){.own .oset{padding-block-end:3rem}.ofoot{grid-template:"c c" 2.9rem "s s" auto "b g" auto/minmax(0,1fr) 5.6rem;gap:.1rem .6rem}#o-go{inline-size:100%}.ochips{line-height:1.2}.ochips button{white-space:nowrap;flex:none;max-inline-size:none}.oback{max-inline-size:none;line-height:1.2}}
 diff --git a/static/newlook/pages/backtest/page.html b/static/newlook/pages/backtest/page.html
@@ -2085,10 +2132,10 @@ index ad208c86..7f033153 100644
     <p class="fine">${apart?`The two counts say different things: ${f[1]} fell less in ${sFl} since October 2021, in ${sLg} since ${lgd}. `:''}The years before its first public day were counted later and are not shown. Whether a style leads next, none of this tells.</p></div>`;
    const all=A.flat(),mn=Math.min(0,...all),mx=Math.max(0,...all);
 diff --git a/static/newlook/pages/portfolio/page.css b/static/newlook/pages/portfolio/page.css
-index 7c791c5a..11735441 100644
+index 7c791c5a..c6917c6c 100644
 --- a/static/newlook/pages/portfolio/page.css
 +++ b/static/newlook/pages/portfolio/page.css
-@@ -212,3 +212,7 @@
+@@ -212,3 +212,8 @@
  #sectors .pic>.read{margin-block-end:.6rem}
  /* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
  @media (max-width:16em){.mg,.pic .str,.shown .str{min-inline-size:21rem}}
@@ -2096,6 +2143,7 @@ index 7c791c5a..11735441 100644
 +@media (max-width:19.9em){.beneath{grid-template-columns:minmax(0,1fr)}.card dl.two,.card .now{flex-wrap:wrap}.pf :is(.inl,.nb,.kick>b){white-space:normal}}
 +@media (max-width:16.9em){.pic .str,.shown .str{min-inline-size:21rem}.tt td small{white-space:normal}.card .two :is(dd,dt){text-align:start}.kinds .hue{flex-wrap:wrap}.kinds .hue span{flex:1 1 60%}.kinds .hue span+.key{margin-inline-start:0}}
 +@media (max-width:16em){.pf #t-months{min-inline-size:15rem}}
++@media (max-width:11.9em){.can .facts dd{white-space:normal}}
 diff --git a/static/newlook/pages/portfolio/page.js b/static/newlook/pages/portfolio/page.js
 index 38fc1a83..dd16b31d 100644
 --- a/static/newlook/pages/portfolio/page.js
@@ -2157,7 +2205,7 @@ index 38fc1a83..dd16b31d 100644
    put('t-later',T4([LIK+'Portfolio',MKK+IX],F.starts.map(r=>[LD(r[0]),sg(r[1]),sg(r[2])]),'From the close of'));
    const SN={total_market:LIK+'This one',nifty_1000:'Nifty 1000',nifty_500:'Nifty 500',smaller_companies:'Smaller companies'};put('t-four',T4(['Since '+DY(F.side.from),cap(MONTH),'Finished months'],[...F.side.rows.map(r=>[SN[r[0]],sg(r[1]),sg(r[2]),r[3]]),[MKK+IX,sg(F.side.market[0]),sg(F.side.market[1]),'']]));
 diff --git a/static/newlook/pages/screener/page.css b/static/newlook/pages/screener/page.css
-index ccb78ade..d39ef00b 100644
+index ccb78ade..9ccff9c4 100644
 --- a/static/newlook/pages/screener/page.css
 +++ b/static/newlook/pages/screener/page.css
 @@ -171,7 +171,7 @@
@@ -2169,7 +2217,7 @@ index ccb78ade..d39ef00b 100644
  .set{display:grid;gap:0 var(--cgap)}.set>div{border-block-start:1px solid var(--hair);padding-block:.55rem .5rem;line-height:1.4}.set dt{font-weight:var(--w-name)}.set dd{color:var(--ink2)}
  .nqf{max-inline-size:26rem}.nqa{min-block-size:8.5rem;padding-block-start:var(--s3);display:grid;gap:.5rem;align-content:start;line-height:1.4}
  .scr .last{margin-block-start:var(--s6)}
-@@ -245,4 +245,8 @@
+@@ -245,4 +245,10 @@
  /* a change with its span before it, kept on one line */
  .m1{white-space:nowrap;margin-inline-end:.45rem}.m1 i{font-style:normal;color:var(--ink2);font-weight:var(--w-text)}
  /* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
@@ -2177,7 +2225,9 @@ index ccb78ade..d39ef00b 100644
 +@media (max-width:19.9em){.tb{min-inline-size:16.5rem}.mvt,.fold .lt{min-inline-size:22rem}.tw{columns:1}.chosen{position:relative}/* or the words for the ear in it push the page */}
 +/* while the table of all shares fits, nothing is pushed, and its head stays in sight as one reads down (S464) */
 +@media (min-width:18.6em) and (max-width:19.9em){#tbin{display:contents}}
-+@media (max-width:16.9em){.hlh,.hlr>summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hlr>summary>span,.hlh span:first-child{grid-column:1/-1}.hlr i::before{inline-size:calc(var(--v)*.55)}}
++/* the sheet of filters: its foot was wider than the phone and took the rest along; a long choice breaks */
++@media (max-width:19.9em){.sheet[open]{grid-template-columns:minmax(0,1fr)}.sheet .ch{white-space:normal;text-align:start}.shfoot .btn{min-inline-size:min(12rem,100%)}}
++@media (max-width:16.9em){.hlh,.hlr>summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hlr>summary>span,.hlh span:first-child{grid-column:1/-1}.hlr i::before{inline-size:calc(var(--v)*.55)}.morebtn{flex-wrap:wrap}.pmb,.pmb button{inline-size:100%}}
 +@media (max-width:18.59em){.tb thead th{inset-block-start:0}.tb thead tr.n5>*{inset-block-start:var(--hh)}}
 diff --git a/static/newlook/pages/screener/page.html b/static/newlook/pages/screener/page.html
 index a051424d..6f7d6b02 100644
@@ -2298,7 +2348,7 @@ index 6c141fb4..e9a5b412 100644
   b.innerHTML=few+`<div class="c2"><h3>A month ago and now</h3>${month}<h3 class="nx">${best.length<10?(one?'The place of its company':'The places of its companies'):'Its ten highest places'} of ${ALL.n}</h3>${ten}</div>
   <div class="c1">${o.ln?`<h3>Its lead over six months, week by week</h3><figure class="viz f-ln"></figure>`:''}${ph?'':year+spans}</div>
 diff --git a/static/newlook/pages/stock/page.css b/static/newlook/pages/stock/page.css
-index 139a3283..1733c78e 100644
+index 139a3283..b8b6f5a2 100644
 --- a/static/newlook/pages/stock/page.css
 +++ b/static/newlook/pages/stock/page.css
 @@ -107,7 +107,7 @@
@@ -2319,6 +2369,12 @@ index 139a3283..1733c78e 100644
  @media (min-width:64em){.folds{grid-template-columns:minmax(0,1fr)}}
  /* the room before the nearest rule: the Dashboard's bar, under the rule line */
  .near1{display:flex;align-items:center;gap:.5rem;margin-block:.55rem .1rem;line-height:1.2}.near1:empty{display:none}
+@@ -167,3 +167,5 @@
+ 
+ /* the smallest phones: the places of a year, 1 px too wide at 320 (2 January 2027) */
+ @media (max-width:22.4em){#wasplace{font-stretch:88%}}
++/* letters twice as large on a phone: a sum stands below its name where the two do not fit side by side (S464) */
++@media (max-width:16em){.when div{flex-wrap:wrap;gap:0 1rem}.when dd{margin-inline-start:auto}}
 diff --git a/static/newlook/pages/stock/page.js b/static/newlook/pages/stock/page.js
 index 9384b4e8..ef590047 100644
 --- a/static/newlook/pages/stock/page.js
@@ -2357,10 +2413,10 @@ index 3c18db8c..e51ae0ca 100644
  const readings=(host,all)=>{host.className='rds num';host.setAttribute('aria-hidden','true');host.innerHTML=all.map(([k,h])=>`<p class="rd" data-r="${k}">${h}</p>`).join('');const show=k=>{const on=host.querySelector(`[data-r="${k}"]`)||host.firstChild;$$('p',host).forEach(p=>p.classList.toggle('on',p===on))};show(all[0][0]);return show};
  const bit=(c,v,n,k='')=>`<span>${c?`<i class="${k}" style="background:${c}"></i>`:''}<strong>${v}</strong> ${n}</span>`;
 diff --git a/static/newlook/theme.css b/static/newlook/theme.css
-index 6bb80274..faa5139f 100644
+index 6bb80274..021a32ef 100644
 --- a/static/newlook/theme.css
 +++ b/static/newlook/theme.css
-@@ -531,3 +531,17 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
+@@ -531,3 +531,19 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
  /* a reading longer than the screen breaks in two; a shorter one still moves to the next line whole (S422) */
  @media (max-width:47.99em){.rd span{white-space:normal}}
  @media (max-width:19.9em){.seg{flex-wrap:wrap}.seg label>span,.nb,.chips span,.btn{white-space:normal}}
@@ -2369,6 +2425,8 @@ index 6bb80274..faa5139f 100644
 +@media (max-width:19.9em){.stops{flex-wrap:wrap}.stops a{min-block-size:48px}}
 +/* "Close of" stands over its day, not on the page's name */
 +@media (max-width:16em){.asof a{line-height:1.2;padding-block:.35rem}.asof .slim{display:block}}
++/* a phone of 360 px with letters at 200%: the day is a little smaller, and a reading breaks after its figure */
++@media (max-width:11.9em){.asof a{font-size:.8em}.rd span{flex-wrap:wrap}}
 +/* a table wider than the screen is pushed inside its own box; the page stays. A table among other words gets a box of its own: <div class="push"><table>...</div>, which is not there at any other width */
 +.push{display:contents}
 +@media (max-width:19.9em){.push{display:block;justify-self:stretch}:is(.push,main :has(>table:only-child)):not(.scroll){overflow-x:auto;contain:inline-size;position:relative;background:linear-gradient(270deg,var(--hair),transparent) 100% 0/0 100% no-repeat}
@@ -2408,6 +2466,32 @@ index def6605d..f84d563f 100644
 -    c = ni.compact(store, {lv})
 -    held = c[c["date"] == days[1]].iloc[0]
 -    assert (held["close"], held["pe"], held["pb"], held["div_yield"]) == (6890.54, 24.27, 4.3, 1.5)
+diff --git a/tests/test_s404_stock_figures.py b/tests/test_s404_stock_figures.py
+index b103d1a3..d380c042 100644
+--- a/tests/test_s404_stock_figures.py
++++ b/tests/test_s404_stock_figures.py
+@@ -139,21 +139,6 @@ def test_the_sites_inputs_know_the_listing(tmp_path, monkeypatch):
+     assert x.counts["NEWCO"] == [(T("2026-03-31"), .006), (T("2026-12-18"), 54.0)] and x.listed["NEWCO"] == T("2026-12-18")
+ 
+ 
+-def test_a_company_that_moved_to_the_main_board_is_no_new_one():
+-    """Swaraj Suiting came from NSE's small platform on 13 August 2026, traded there since 2022: 18.1 times its filed profit was 15.8. The quarters before a
+-    first listing are spread over today's shares, because what a company earned before it is bought on those; before a move nothing of the kind happened."""
+-    closes = pd.DataFrame({"AAA": 100.0, "NEWCO": 50.0, "OLD": 20.0}, index=pd.bdate_range("2024-09-30", DAY))
+-    closes.loc[:"2026-08-12", "NEWCO"] = float("nan")
+-    listed = {"AAA": T("2026-08-13"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02"), "NODAY": pd.NaT}
+-    days = price_to_profit.first_days(listed, DAY, closes)
+-    assert days == {"AAA": T("2024-09-30"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02")}
+-    assert price_to_profit.first_days(listed, DAY, None) == {k: v for k, v in listed.items() if k != "NODAY"}
+-    q = results([(120.0, 0.0, 160.0, 1.0)] * 3 + [(160.0, 0.0, 213.3, 1.0)])           # 120 crore shares, then 160
+-    of = lambda first: price_to_profit.table(["AAA"], inputs(q, listed={"AAA": first}))["filed"]["AAA"]  # noqa: E731
+-    assert of(days["AAA"]) == pytest.approx(25.0)
+-    assert of(days["NEWCO"]) == pytest.approx(100 / 3.25)
+-
+-
+ # ── words that were not true of a share on a list ─────────────────────────────
+ 
+ def said(**k) -> dict:
 diff --git a/tests/test_s415_stock.py b/tests/test_s415_stock.py
 index d1dde5a0..6e3206e6 100644
 --- a/tests/test_s415_stock.py
@@ -2548,10 +2632,10 @@ index 826daa9d..7432268d 100644
      """Three filings of June 2025 that the list names and that are not there ended the read at the same place each time, and the quarters before were never asked for."""
 diff --git a/tests/test_s464_large_letters.py b/tests/test_s464_large_letters.py
 new file mode 100644
-index 00000000..34cae36f
+index 00000000..2f30093a
 --- /dev/null
 +++ b/tests/test_s464_large_letters.py
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,211 @@
 +"""The new pages for who reads with large letters or by ear (S464): what the audit of 2 January 2027 found hard. Each was measured in a browser first, on a phone
 +390 px wide with the browser's letters at 125, 150, 175 and 200%.
 +
@@ -2604,6 +2688,11 @@ index 00000000..34cae36f
 +    """At 175% it lay on the name on five pages, at 200% on eleven, by 15 to 115 px: "Dashboard" and "Close of 1 Jan" could not be read."""
 +    assert ".asof .slim{display:block}" in _below(THEME, 12.2)
 +    assert ".asof .slim" not in re.sub(r"@media \(max-width:16em\)\{[^\n]*", "", THEME.split("(S464)")[1])      # at 125% both fit in one line
++
++
++def test_on_a_phone_of_360_px_the_day_is_a_little_smaller():
++    """With letters at 200% "Dashboard" and the day still met there by 17 px, and a reading such as "-0.57 lakh Cr Indian institutions" ended outside the screen."""
++    assert ".asof a{font-size:.8em}.rd span{flex-wrap:wrap}" in _below(THEME, 360 / 32) and ".asof a{font-size" not in _below(THEME, 390 / 32)
 +
 +
 +def test_the_names_at_the_foot_stand_in_two_rows_with_large_letters():
@@ -2671,11 +2760,19 @@ index 00000000..34cae36f
 +    assert '"b g" auto/minmax(0,1fr) 5.6rem' in large and ".own .oset{padding-block-end:3rem}" in large
 +
 +
++def test_the_sheet_of_filters_is_as_wide_as_the_phone():
++    """Screener on a phone at 150% and more: the button at the foot was wider than the phone and took the whole sheet along. Choices, their counts and "Clear all"
++    ended up to 247 px outside the screen, and the sheet cuts what does not fit."""
++    large = _below(_page("screener", "css"), 19.5)
++    assert ".sheet[open]{grid-template-columns:minmax(0,1fr)}.sheet .ch{white-space:normal;text-align:start}" in large and ".shfoot .btn{min-inline-size:min(12rem,100%)}" in large
++
++
 +@pytest.mark.parametrize("name,rule", [
 +    ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
 +    ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),
 +    ("backtest", ".exten em,.exten>.exb{grid-column:1/-1}"), ("data", ".ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}"),
-+    ("guide", ".three3{grid-template-columns:minmax(0,1fr)}")])
++    ("guide", ".three3{grid-template-columns:minmax(0,1fr)}"), ("stock", ".when div{flex-wrap:wrap;gap:0 1rem}"), ("screener", ".pmb,.pmb button{inline-size:100%}"),
++    ("actions", ".kick>b{white-space:normal}")])
 +def test_what_is_no_table_gives_way_by_itself(name, rule):
 +    """Figures side by side, lists in columns and squares were as wide as the tables: they stand below each other or break."""
 +    assert rule in _below(_page(name, "css"), 12.2)

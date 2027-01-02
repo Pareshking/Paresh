@@ -1,40 +1,3 @@
-diff --git a/CHANGELOG.md b/CHANGELOG.md
-index a1710924..569d6053 100644
---- a/CHANGELOG.md
-+++ b/CHANGELOG.md
-@@ -5,6 +5,7 @@
- - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
- - **A company's number of shares is its own.** NSE's list has new shares only once they trade and bought-back ones late, and one counts free shares for all that only the outside owners got. Where a company's latest ownership filing says otherwise, the filing counts: 41 companies' values change, eight by 10% or more (UEL 2,389 crore, not 5,970; Ashika 2,989, not 1,808; Granules 22,317, not 20,274). Price to profit, who holds more or fewer shares and "more shares in a year" follow. No rank, list, portfolio or recorded month uses this number (F116, S461).
- - New pages: a bank's profit has its part of the companies it holds in part in it, as the bank itself names it (Kotak's profit for July to September grew by 26.3%, not 26.7%), and a result filed in the wrong unit is not shown (S461).
-+- New pages: five smaller companies' price to profit was too high, because their move to NSE's main board was read as a first listing. Swaraj Suiting costs 16 times its filed profit, not 18; also Virtuoso Optoelectronics, Onix Solar, Ceinsys and GNRL (S449).
- - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
- - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
- - **Two index levels that NSE's files printed too low are right now**: Nifty100 Low Volatility 30 from 6 October 2016 to 3 May 2017 (about 4%) and Nifty100 Equal Weight on 29 May and 1 June 2015. They come from the index company's own history. Low Volatility's year 2017 is 2.9 points behind the Nifty 100, not 1.7 ahead (F113, S461).
-diff --git a/docs/DATA_CORRECTNESS.md b/docs/DATA_CORRECTNESS.md
-index c94030b8..82306c22 100644
---- a/docs/DATA_CORRECTNESS.md
-+++ b/docs/DATA_CORRECTNESS.md
-@@ -148,7 +148,7 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
-   issues · F31 Screener "ours moved" level shifts · F32 Yahoo values demergers differently
- - F13, F14 closes and averages outside the day's range (T0 rows, lakh rounding) · F15 "fake" and "disputed" big moves ·
-   F45 the nine moves with a human verdict · F46 a face-value cut flagged as a split
--- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017 · F116 NSE's list of shares lags new and bought-back shares by up to half a year and counts free shares of a part of the owners for all (UEL): a company's own filing counts where the two differ
-+- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F117 a company that only changed its exchange or board is no new listing · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017 · F116 NSE's list of shares lags new and bought-back shares by up to half a year and counts free shares of a part of the owners for all (UEL): a company's own filing counts where the two differ
-   indices starting late · F50 Total Market closes on wrong dates (month-first dates)
- - F54 a large dividend left in Screener, taken out of the long file (FMGOETZE) · F8 dividends filed as INTDIV / SPLDIV
- 
-diff --git a/docs/DATA_FINDINGS.md b/docs/DATA_FINDINGS.md
-index 6b64370d..333b10a0 100644
---- a/docs/DATA_FINDINGS.md
-+++ b/docs/DATA_FINDINGS.md
-@@ -122,6 +122,7 @@ A new finding: add a row at the end of the first table with the next F-number, a
- | F112 | Dividends added from NSE's published yield overstate what an index was paid (2 Jan 2027, S461) | The yield is the past twelve months' dividends of the companies in the index that day, those paid before they came in too, over today's price. An index that picks companies which have just paid much shows a yield it never earns: the Nifty500 Value 50 printed 5.3% a year on average in 2020 to 2023 (4.59 on 31 Dec 2020, 6.37 a day later, its price up 1.1%), while the gap between its level with dividends and its price index says 2.4%. From its first public day the estimate made 22.4% a year, NSE Indices' own level 19.6%; of the 23 other style indices none is off by more than 0.5 points, the Nifty 500 by 0.2. Indices and, for the Nifty 500 since 2008, Market (79.9 lakh by the estimate, 78.2 by NSE) read NSE's own levels since (`reference/nse/index_total_return_styles.csv`, `index_total_return.csv`); the yield stays only where NSE gives no level, and the page says so. | niftyindices.com, `getTotalReturnIndexString`, 24 style indices from their first public day to 1 Jan 2027, read 2 Jan 2027; NSE's daily all-indices files for price and yield. That the jump of 1 Jan 2021 is a change of members is inferred from its date, not read in a notice |
- | F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.5 to 4.3% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), with NSE's own P/E, P/B and yield, which were right: on 4 May 2017 the P/E rose 0.3%, as the right level did, and the printed level 4.7% | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
- | F116 | NSE's list of shares is late, and in places wrong (2 Jan 2027, S461). Mended the same day: a company's own filing counts where the two differ | NSE counts a new share once it is admitted to trading, up to half a year after the company made it, and takes bought-back ones out late: on 1 Jan 2027 Granules stood with 24.78 crore shares (its filing of 30 Sep: 27.28), Zee with 96.05 (18 Dec, after its buyback: 89.46). One is wrong by far: UEL gave two free shares for each in October 2025 to its outside owners alone (13.34 crore after it), the list counts them for all (33.34), its value 5,970 Cr for 2,389. Of 8,009 filings since June 2025, 89% agree with the list of their day; today 41 of 1,606 companies on our lists get another number, eight by 10% or more (UEL, Ashika, GNRL, Swaraj Suiting, Yatharth, BPL Pharma, Granules, United Polyfab). Read wrong before: value, price to profit per share, "founders hold fewer shares than a year ago". The filing counts from its own day until the list has caught up; one that lies on the other side of a split, or is three times the list, does not (a split is one the exchange announced: new shares for money made the same ratio by chance at Capri Global and five others); HMT's (120.41 crore) is taken back by its own note and never counts. No rank, list or portfolio reads the number. For the 65 companies that file at BSE alone or there first (Ashika 7.39 crore shares, not 4.47; its value 2,989 Cr, not 1,808) the newest filing at BSE counts, read on 1 Jan; the next is read there after each quarter. A company with no filing at either keeps the list's number | `reference/nse/shares_filed.csv`: the "all shareholders" line of each ownership filing at NSE, 8,018 of 2,383 companies, read 2 Jan 2027 by `scripts/collect_filed_shares.py`; 6,928 of 6,933 equal to a second reading by other code, the other five corrected by the company later. Zee's buyback of 65,934,065 shares is the whole of its difference |
-+| F117 | Five companies' price to profit was 2 to 15 in 100 too high, because a move to the main board was read as a first listing (3 Jan 2027, S449). Mended the same day | The quarters before NSE's day of listing are spread over today's shares. That is right for a company nobody could buy before (Aeroplane, Amagi, Shadowfax and six more); Swaraj Suiting came from NSE's small platform (listed 13 Aug 2026, traded since 2022), Virtuoso Optoelectronics, Onix Solar, Ceinsys and GNRL from BSE. As filed: SWARAJ 18.1, now 15.8; VOEPL 72.7, now 64.3; ONIXSOLAR 18.7, now 17.9; CEINSYS 8.4, now 8.0; GNRL 84.8, now 82.8 | A company with an earlier close of ours is no new one (`price_to_profit.first_days`). About 90 companies have one; only these five had issued shares between the quarters. Found by one of 60 figures drawn by chance |
- 
- ## Decisions in force: the full text of the long ones
- 
 diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
 index d371e46c..5d1dd711 100644
 --- a/docs/HANDOVER.md
@@ -49,7 +12,7 @@ index d371e46c..5d1dd711 100644
     limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
  4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
 diff --git a/docs/TODO.md b/docs/TODO.md
-index 5dda3620..7db7f024 100644
+index 8f8fc906..7db7f024 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
@@ -77,6 +40,15 @@ index 5dda3620..7db7f024 100644
  | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
  | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
  | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
+@@ -131,7 +131,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [~] Built and measured 2 Jan, not published ([report](https://github.com/Pareshking/Paresh/blob/claude/a-left-plain/docs/archive/S458_LEFT/PLAIN_FILES.md)): Market, Guide and Dashboard the same as on the site; first words on a slow phone-sized window 1.7 s, not 18.9. Left: one reading on the user's phone after the opening (question 17), then the decision for ten pages |
+ | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | Last step of `nse_long_prices.yml`, alone by `own_test_tables.yml`; page and live test on the same files | [~] [How](archive/S388_BUILD/step_24_release.md); first night's step green (run 53205631290). Left: seen with the page |
+ | S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan) | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [~] [Built 1 Jan](archive/S388_BUILD/step_18_missing_rows.md), off |
+-| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day, the 200-day averages too: counted from all closes, two shares we do not hold stood on the other side on 1 Jan (BEL, Tata Consumer). Way back: two settings |
++| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
+ | S405 | **Ownership files on R2: the copy replaced by one without tax numbers** (told 1 Jan; 42 lines; run 53076537566) | Cleaned copy on R2, read back, 1,591,012 lines; then the old one deleted | [ ] Waits for three days live and clean (user, 1 Jan); check 5 Jan 19:07. GitHub's download deleted 1 Jan |
+ | S406 | **Result filings: the same** (told 1 Jan; 3 of 9,474 files, field `PANOfCounterParty`; run 53065940162) | Cleaned copy on R2, 9,474 files, **the later version of 858 in it**, read back; then the old one and the two GitHub downloads deleted | [ ] Waits as S405; the downloads end by themselves on 8 Jan |
+ | S408 | **Two accounts by one timetable, 1 to 4 January** (user, 1 Jan) | Every fixed job done by one and looked at by the other; no START later than 20 minutes after a reset | [~] [Board](https://github.com/Pareshking/Paresh/issues/914); ends Mon 4 Jan, midnight |
 diff --git a/docs/archive/TODO_DONE.md b/docs/archive/TODO_DONE.md
 index 8dfe2e16..c811a332 100644
 --- a/docs/archive/TODO_DONE.md
@@ -87,65 +59,3 @@ index 8dfe2e16..c811a332 100644
  | S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [full row before the trim of 3 Jan] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
 -| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan 2027, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [x] 3 Jan 2027, in Sunday's batch. Own counts from 8,083 filings at both exchanges: 41 companies' values change, UEL 2,389 Cr, not 5,970 (F116). A fresh reader then found seven more, all mended: new shares taken for a split (Capri Global and five more), receipts abroad, a value corrected twice on one evening, the lost price to profit of Low Volatility 30, banks without their associates (Kotak +26.3%, not +26.7%), a filing in another unit, a slow site costing the night its files. Seven faults for keys and screen readers mended, eleven left (S464) |
  | S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | [full row before the trim of 3 Jan] **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; 2026 is calculated and written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)). Pages: in the merge of 2 Jan, night. Left: the first write; January locked with the others in February |
-diff --git a/src/newlook/lib/price_to_profit.py b/src/newlook/lib/price_to_profit.py
-index 99a662b3..733722ac 100644
---- a/src/newlook/lib/price_to_profit.py
-+++ b/src/newlook/lib/price_to_profit.py
-@@ -52,7 +52,7 @@ class Inputs:
-     price: pd.Series                            # the close of `day`, in today's shares
-     shares_now: pd.Series                       # in crore
-     sector: pd.DataFrame                        # index symbol: Sector, Industry, Basic_Industry
--    listed: dict = field(default_factory=dict)  # symbol: its first day on NSE
-+    listed: dict = field(default_factory=dict)  # symbol: the first day it could be bought (`first_days`)
-     steps: dict = field(default_factory=dict)   # symbol: [(ex-date, how many shares one became)], oldest first
-     parted: dict = field(default_factory=dict)  # symbol: [(day a part was split off, the part of the price that was left)]
-     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
-@@ -607,6 +607,15 @@ def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | Non
-     return pd.to_numeric(c["MarketCap"], errors="coerce") / close
- 
- 
-+def first_days(listed: dict, day: pd.Timestamp, closes: pd.DataFrame | None) -> dict:
-+    """{symbol: the first day it could be bought}: NSE's day of listing, or an earlier close. A company that came from NSE's platform for small companies or
-+    from BSE is no new one: what it earned before that day was earned on the shares of that time, as with any other company. Swaraj Suiting, on the main
-+    board since 13 August 2026, on the small one since March 2022, read as 18.1 times its filed profit; it is 15.8. Only the last 14 months matter here."""
-+    out = {s: d for s, d in listed.items() if d == d}
-+    young = [s for s, d in out.items() if day - pd.Timedelta(days=430) < d <= day and closes is not None and s in closes.columns]
-+    return out | {s: min(out[s], first) for s in young if (first := closes[s].first_valid_index()) is not None}
-+
-+
- def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
-     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
-     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
-@@ -630,5 +639,5 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
-     return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
-                   unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
-                   price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
--                  listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
-+                  listed=first_days(listed, day, closes), steps=steps or {}, parted=parted or {},
-                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})
-diff --git a/tests/test_s404_stock_figures.py b/tests/test_s404_stock_figures.py
-index d380c042..b103d1a3 100644
---- a/tests/test_s404_stock_figures.py
-+++ b/tests/test_s404_stock_figures.py
-@@ -139,6 +139,21 @@ def test_the_sites_inputs_know_the_listing(tmp_path, monkeypatch):
-     assert x.counts["NEWCO"] == [(T("2026-03-31"), .006), (T("2026-12-18"), 54.0)] and x.listed["NEWCO"] == T("2026-12-18")
- 
- 
-+def test_a_company_that_moved_to_the_main_board_is_no_new_one():
-+    """Swaraj Suiting came from NSE's small platform on 13 August 2026, traded there since 2022: 18.1 times its filed profit was 15.8. The quarters before a
-+    first listing are spread over today's shares, because what a company earned before it is bought on those; before a move nothing of the kind happened."""
-+    closes = pd.DataFrame({"AAA": 100.0, "NEWCO": 50.0, "OLD": 20.0}, index=pd.bdate_range("2024-09-30", DAY))
-+    closes.loc[:"2026-08-12", "NEWCO"] = float("nan")
-+    listed = {"AAA": T("2026-08-13"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02"), "NODAY": pd.NaT}
-+    days = price_to_profit.first_days(listed, DAY, closes)
-+    assert days == {"AAA": T("2024-09-30"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02")}
-+    assert price_to_profit.first_days(listed, DAY, None) == {k: v for k, v in listed.items() if k != "NODAY"}
-+    q = results([(120.0, 0.0, 160.0, 1.0)] * 3 + [(160.0, 0.0, 213.3, 1.0)])           # 120 crore shares, then 160
-+    of = lambda first: price_to_profit.table(["AAA"], inputs(q, listed={"AAA": first}))["filed"]["AAA"]  # noqa: E731
-+    assert of(days["AAA"]) == pytest.approx(25.0)
-+    assert of(days["NEWCO"]) == pytest.approx(100 / 3.25)
-+
-+
- # ── words that were not true of a share on a list ─────────────────────────────
- 
- def said(**k) -> dict:

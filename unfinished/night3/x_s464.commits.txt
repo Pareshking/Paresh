@@ -1,3 +1,5 @@
+90f55bbe Large letters on a phone: the last words that reached past the edge, with other shares and lists and on a phone of 360 px (S464)
+427b732f Large letters on a phone: the Screener's sheet of filters is as wide as the phone (S464)
 89105dfd Changelog and to-do: large letters on a phone, and what is said and where the keys go; three finds are left (S464)
 75f3cec5 The keys are not lost with the button they pressed: Backtest's "Clear the mark" and Screener's last choice (S464)
 c040cafb For the ear: what other weights change, what was held on a date and how many changes fit a word is said once (S464)
