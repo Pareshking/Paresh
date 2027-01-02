@@ -216,9 +216,10 @@ def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dic
     """{lists: their days, size: [100 largest, 150 middle, 250 small, 250 micro] of each and of today, sectors: [sector, part in each, today]}."""
     by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
     size, sector = by("size"), by("industry")
-    group = {g: {"Nifty 50": "Large", "Nifty Next 50": "Large", "150 middle-sized": "Mid", "250 small": "Small", "250 micro": "Micro"}.get(g, "Other") for g in {h["x"] for h in held}}
+    kind = {"nifty_50": "Large", "nifty_next_50": "Large", **{index: k for k, index in SIZE_INDEX.items()}}
+    group = {name: kind[index] for name, index in GROUPS}       # from the one list of names: written out here, a new name made "0% in small and micro companies"
     total = sum(h["w"] for h in held)
-    today = {k: sum(h["w"] for h in held if group[h["x"]] == k) / total * 100 for k in SIZE_INDEX}
+    today = {k: sum(h["w"] for h in held if group.get(h["x"]) == k) / total * 100 for k in SIZE_INDEX}
     now: dict[str, float] = {}
     for h in held:
         now[h["i"]] = now.get(h["i"], 0.0) + h["w"]
