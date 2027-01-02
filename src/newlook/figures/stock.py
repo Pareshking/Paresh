@@ -1129,7 +1129,8 @@ FILES = tuple(dict.fromkeys((*screener.FILES, "results_calendar.csv", "results_c
                                                    "reference/nse/corporate_actions_recent.json", "at_limit_study.json", "results_told.csv", "results_days.csv", company.FILE, owner_kinds.FILE)))
 FEW = 5                                 # so many closes make a line
 HELD = 60                               # shares whose figures stay in memory
-_LOCK = threading.Lock()
+_LOCK = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault("stock", threading.Lock())       # one ground is made at a time; the memory outlives an update, so the lock does
+_MADE = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault("stock made", threading.Lock())  # the ground and the pages made of it change together
 
 
 def _version() -> str:
@@ -1151,12 +1152,15 @@ def _asked() -> str:
 
 
 def _make(m: dict, code: str) -> dict:
-    if code not in m["made"]:
-        m["made"][code] = page(m["ground"], code)
-        while len(m["made"]) > HELD:
-            m["made"].popitem(last=False)
-    m["made"].move_to_end(code)
-    return m["made"][code]
+    """Under a lock of its own: who reads the last ground does not wait for the making of the next one, which holds `_LOCK` for half a minute."""
+    with _MADE:
+        g, made = m["ground"], m["made"]
+        if code not in made:
+            made[code] = page(g, code)
+            while len(made) > HELD:
+                made.popitem(last=False)
+        made.move_to_end(code)
+        return made[code]
 
 
 def kept() -> tuple[dict, bool] | None:
@@ -1185,9 +1189,12 @@ def newer() -> str:
 
 def _of_before(m: dict) -> dict | None:
     data = night.last_share(keeping.code(), _asked())
-    if data is None and m["ground"] is not None and m.get("code") == keeping.code():
-        with _LOCK:
-            data = _make(m, _asked() or largest(m["ground"])) if m["ground"] is not None else None
+    g = m["ground"]
+    if data is None and g is not None and m.get("form") == keeping.form():      # as lib/kept.py: the code of the new pages is the same, whatever else changed
+        try:
+            data = _make(m, _asked() or largest(g))
+        except Exception:  # noqa: BLE001 - only the head start is lost
+            logger.info("New look: the last figures of a share could not be shown.", exc_info=True)
     return data
 
 
@@ -1197,7 +1204,8 @@ def _by_night(m: dict, key: str, ask: bool = True, hold: bool = True) -> dict | 
         metrics.note("newlook_stock", "of the night")
     if data is not None and m["ground"] is not None and _LOCK.acquire(blocking=False):      # an earlier evening's: some 250 MB nobody needs now
         try:
-            m.update(key=None, ground=None, made=OrderedDict())
+            with _MADE:
+                m.update(key=None, ground=None, made=OrderedDict())
         finally:
             _LOCK.release()
     return data
@@ -1265,7 +1273,8 @@ def _first_share(site: Any, m: dict, key: str, code: str, early: list[dict] | No
         with once.together():
             g.studies = _studies(g)
             whole = whole and once.whole()
-        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict(), until=float("inf") if whole else time.monotonic() + keeping.stand_for("newlook_stock"))
+        with _MADE:
+            m.update(key=key, form=keeping.form(), ground=g, made=OrderedDict(), until=float("inf") if whole else time.monotonic() + keeping.stand_for("newlook_stock"))
         metrics.note("newlook_stock", "made here")
         logger.info("New look: the ground of the stock page is read.")
         return _make(m, code or largest(g))

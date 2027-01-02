@@ -205,6 +205,17 @@ def start_again() -> None:
     raise again
 
 
+def changed(modules: dict | None = None) -> bool:
+    """Whether the file of a loaded app module is another one now, or gone. Nothing is unloaded: for work of our own that is to end when a pull comes
+    (src/newlook/lib/ahead.py)."""
+    mods = sys.modules if modules is None else modules
+    for name, mod in list(mods.items()):
+        path = getattr(mod, "__file__", None) if _is_app_module(name) else None
+        if path and path in _SEEN and _stamp(path) != _SEEN[path]:
+            return True
+    return False
+
+
 def reload_if_changed(modules: dict | None = None) -> list[str]:
     """Unload every app module if any of their files changed; return those files.
 
