@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, systems, version
@@ -224,6 +225,7 @@ def among_passing(y: systems.System) -> dict[str, int]:
         held = set() if getattr(y, "unread", None) or getattr(y, "emptied", None) else set(y.book["Symbol"])
     except Exception:  # noqa: BLE001 - the places stand without the list
         logger.exception("New look: the %s list's shares could not be read for the Watchlist.", y.system)
+        once.amiss()
         held = set()
     return {s: int(n) for s, n in qualified_ranks(y.ranking.drop_duplicates("Symbol"), held=held, rules=y.rules).items()}
 

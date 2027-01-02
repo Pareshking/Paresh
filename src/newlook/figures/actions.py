@@ -12,6 +12,7 @@ from typing import Any
 
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.engine import track_record
 from src.engine.rule_past import ranked_on
@@ -79,6 +80,7 @@ def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Time
             out.append({"d": iso(d), "out": list(plan.sells), "in": list(plan.buys)})
         except Exception:  # noqa: BLE001 - an evening that cannot be worked out says so in the calendar
             logger.exception("Actions: the evening of %s could not be worked out.", d.date())
+            once.amiss()
             out.append({"d": iso(d), "out": None, "in": None})
     return out
 
@@ -274,6 +276,7 @@ def make(site: Any) -> dict:
             lists[k]["at_limit"] = limit_trades.count(y, record.trades(y, begun, y.series.equity.index), begun, limits, y.deep)
         except Exception:  # noqa: BLE001 - one list that cannot be planned costs that list, not the page
             logger.exception("Actions: the list %s could not be planned.", k)
+            once.amiss()
             lists[k] = None
     if all(v is None for v in lists.values()) and not any(getattr(y, "unread", None) for y in there):
         raise ValueError("no list could be planned")

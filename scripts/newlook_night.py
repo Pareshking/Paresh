@@ -120,6 +120,7 @@ def one(page: str, out: Path, share: int, of: int) -> None:
         about["unknown"] = {k: v for k, v in m.page(ground, "~").items() if k not in ("co", "typed", "code")}
         about["left_out"], every = [], m.codes(ground)
         about["codes"] = len(every)
+        about["whole"] = m._memory().get("until", float("inf")) == float("inf")
         with open(out / f"stock-{share}.lines", "w", encoding="utf-8") as fh:
             for code in every[share::of]:
                 try:
@@ -133,6 +134,7 @@ def one(page: str, out: Path, share: int, of: int) -> None:
         (out / f"{page}.json").write_bytes(frame.text(data))
         names = [*(data.get("_with") or {}).values(), (data.get("_each") or {}).get("at")]
         about["as_of"] = str(data.get("as_of") or "")
+        about["whole"] = m.KEPT.name not in m.KEPT.until            # False: a list or a book could not be read (S427)
         about["made"] = sorted({n.split("/made/")[1].split("/")[0] for n in names if isinstance(n, str) and "/made/" in n})
     about |= {"same": _name(page) == key, "unnamed": unnamed(OPENED, _named(page)), "seconds": round(time.perf_counter() - started, 1),
               "mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024}
@@ -177,6 +179,9 @@ def _make(page: str, work: Path, share: int = 0, of: int = 1) -> dict | None:
     print(f"{page}{f' {share + 1}/{of}' if of > 1 else ''}: {about['seconds']} s, {about['mb']} MB", flush=True)
     if about["unnamed"]:
         print(f"::error::{page} read files that are not in its name, so it is left out: {', '.join(about['unnamed'])}")
+        return None
+    if not about.get("whole", True):
+        print(f"::warning::{page}: something could not be read while it was being made; it is left out, and the site makes it itself")
         return None
     if not about["same"]:
         print(f"::warning::{page}: something new came in while it was being made; it is left out")

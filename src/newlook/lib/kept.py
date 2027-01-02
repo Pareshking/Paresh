@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from src.newlook.lib import night, version
 
 ROOT = Path(__file__).resolve().parents[3]
 SLOT = "page"
+AMISS_S = 300          # figures made while something could not be read stand this long, then they are made again
 
 
 def form(root: Path = ROOT) -> str:
@@ -77,6 +79,7 @@ class Kept:
         self.run = threading.local()                # .began: the name the figures had when this run began, before app.py read its prices
         self.made: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_made", {})
         self.parts: dict[str, tuple[str, dict]] = code_reload.PERSISTENT.setdefault("newlook_parts", {})
+        self.until: dict[str, float] = code_reload.PERSISTENT.setdefault("newlook_until", {})       # only of figures with something missing
         self.lock = code_reload.PERSISTENT.setdefault("newlook_locks", {}).setdefault(page, threading.Lock())
 
     def _key(self) -> str:
@@ -95,18 +98,22 @@ class Kept:
             self.made.setdefault(self.name, held)
         return held if held is not None and held[1].get("form") == self.form else None
 
+    def _stands(self, held: tuple[str, dict] | None, key: str) -> bool:
+        """Whether these are the figures of `key`, and not ones with something missing whose time is over."""
+        return held is not None and held[0] == key and time.monotonic() < self.until.get(self.name, float("inf"))
+
     def ready(self) -> tuple[dict, bool] | None:
         """(the newest figures, whether they are of what the site holds now); None when there are none yet."""
         key, held = self._began(), self._last()
-        if held is None or held[0] != key:          # with something to show R2 is asked after it stands (`newer`)
+        if not self._stands(held, key):             # with something to show R2 is asked after it stands (`newer`)
             held = self._by_night(key, ask=held is None, hold=held is None) or self._of_last_night(held) or held
-        return None if held is None else (held[1]["data"], held[0] == key)
+        return None if held is None else (held[1]["data"], self._stands(held, key))
 
     def newer(self) -> str:
         """Asked when the last figures stand on the screen: HERE when the night's for what the site holds now have come (`ready` has them then),
         COMING when they can still be on their way, so that nothing is to be made here (lib/night.py), "" when the site is to make them."""
         key, held = self._began(), self._last()
-        if held is not None and held[0] == key:
+        if self._stands(held, key):
             return HERE
         waits = held is not None and held[1].get("code") == code() and night.coming(self.page, key)
         if self._by_night(key, hold=not waits):
@@ -128,9 +135,12 @@ class Kept:
 
     def _keep(self, key: str, make: Callable[[], dict], sure: Callable[[], bool] = lambda: True) -> tuple[str, dict]:
         """`sure`, asked when they are made: whether they are of what `key` names. If not, this reader has them and nobody after him."""
-        held = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "code": code(), "data": make()}, keep=sure, slot=SLOT))
+        held = (key, disk_memo.get(self.name, key, lambda: {"form": self.form, "code": code(), "data": make()}, keep=lambda: once.whole() and sure(), slot=SLOT))
         if sure():
             self.made[self.name] = held
+            self.until.pop(self.name, None)
+            if not once.whole():            # in memory alone, and not for long: a list that could not be read for a moment is no fact of the day (S427)
+                self.until[self.name] = time.monotonic() + AMISS_S
         return held
 
     def instead(self, data: dict) -> dict:
@@ -162,7 +172,7 @@ class Kept:
         work = None
         try:
             held = self._last()
-            if held is None or held[0] != key:
+            if not self._stands(held, key):
                 held = self._by_night(key)
             if held is None:
                 work = Apart(lambda: self._make(key, make, first if not seen else None, lambda: same and self._key() == key), self.lock.release)

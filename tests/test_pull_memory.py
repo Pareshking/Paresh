@@ -143,7 +143,7 @@ def test_a_failing_clear_is_reported_and_does_not_stop_the_others():
 def test_app_drops_memos_before_modules_and_caches_after_the_imports():
     app = (ROOT / "app.py").read_text(encoding="utf-8")
     memo = app.index("clear_module_memos(sys.modules)")
-    pop = app.index("sys.modules.pop(_name, None)")
+    pop = app.index("if not _part_pull:\n            _empty_src()")
     imports = app.index("mark_loaded()  # the baseline")
     caches = app.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")
     assert memo < pop < imports < caches
@@ -175,7 +175,7 @@ def test_a_drop_stays_due_until_a_run_gets_past_its_last_yield_point():
 
     app = (ROOT / "app.py").read_text(encoding="utf-8")
     mark = app.index('setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")')
-    pop = app.index("sys.modules.pop(_name, None)")
+    pop = app.index("if not _part_pull:\n            _empty_src()")
     page_config = app.index("st.set_page_config(")
     baseline = app.index("mark_loaded()  # the baseline")
     take = app.index("_drop_due = vars(sys).pop(_DROP_DUE, None)")

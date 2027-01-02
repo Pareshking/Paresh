@@ -14,6 +14,7 @@ from typing import Any
 
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
@@ -64,6 +65,7 @@ def practice(equity: pd.Series | None = None) -> dict:
         rows, waiting = shadows()
     except Exception:  # noqa: BLE001 - the practice books cost their own table, not the page
         logger.exception("Portfolio: the practice books could not be read.")
+        once.amiss()
         return {"rows": None, "waiting": []}
     out = []
     for name, note, months, since, mine, theirs, lead in rows:
@@ -104,6 +106,7 @@ def restated(y: System) -> dict:
         done = changes.table(y.as_of)[0]
     except Exception:  # noqa: BLE001 - this one count is not worth the page
         logger.exception("Portfolio: the changes of shares could not be read.")
+        once.amiss()
         return {"prices": len(t), "restated": None}
     done = done[(done["status"] == "ok") & (done["date"] <= y.as_of) & done["factor"].notna() & ((done["factor"] - 1).abs() > 1e-6)]
     last = done.groupby("code")["date"].max()
@@ -402,6 +405,7 @@ def make(site: Any) -> dict:
             strong = number(everyone.reindex(best).mean())
         except Exception:  # noqa: BLE001
             logger.exception("Portfolio: the strongest shares of %s could not be ranked.", fell["from"])
+            once.amiss()
             strong = None
         then = [w for d, w in bf.periods(tm) if d <= a][-1]
         out["fall"] = {"all": number(everyone.mean()), "fell_pct": number((everyone < 0).mean() * 100, 0), "strong": strong}

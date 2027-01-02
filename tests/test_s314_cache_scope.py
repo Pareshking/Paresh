@@ -249,7 +249,7 @@ def test_app_py_never_lets_a_part_drop_replace_a_full_one():
     # Another pull, or the memory guard, turns a part drop still due into a full one.
     assert 'if _revision_pulled or getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):' in app
     head = app[:app.index("_code_reloaded = reload_if_changed()")]
-    assert re.search(r"if not _part_pull:\n\s+for _name in \[n for n in sys\.modules", head)
+    assert re.search(r"if not _part_pull:\n\s+_empty_src\(\)", head)
     # Refused, or a clear that failed: everything goes, under the full drop's name.
     drop = app[app.index("_why_all = _cache_scope.refused()"):]
     assert drop.index('_drop_due = "DROP_REVISION"') < drop.index("if not _part_dropped:") \
