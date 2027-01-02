@@ -19,7 +19,7 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, rule_numbers, slices, studies, systems, version, yardstick
+from src.newlook.lib import changes, fear, limit_trades, names, past_prices, price_to_profit, profits, rule_numbers, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -287,6 +287,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
         "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "lists": out,
+        "limited": limit_trades.limited(limits, sorted({h["s"] for one in out.values() for h in one.get("h", ())})),   # a portfolio still being read has none
         "index": mf.index_today(market, day), "bad": how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]) if len(broad) else None,
         "twins": twins(lists), "growers": growers,
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,

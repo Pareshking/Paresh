@@ -53,12 +53,13 @@ def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None
 def tested_since_1999(path: Path = TESTED) -> dict | None:
     """The fall since July 1999 as the Backtest page has it: {pct, from, low, back, since, to, at_once}, None without its file. It stands before the
     Sunday job's own count, so that no two pages tell two falls: that page lets a share that closed at its daily limit wait until it can be sold (S349),
-    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same."""
+    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same; `other_days`:
+    the smallest and the largest fall of the same rule bought on other days of the month."""
     try:
         whole = _held(path)
         deep, dealt = whole["R"]["jan"]["deep"], {q["setting"]: q["worst_fall"] for q in whole["locked"]}
         return {"pct": whole["own"]["sets"][0]["fall"], "from": deep["from"], "low": deep["low"], "back": deep["whole"], "since": min(q[1] for q in whole["buys"]),
-                "to": whole["F"]["last"], "at_once": dealt["trade anyway"]}
+                "to": whole["F"]["last"], "at_once": dealt["trade anyway"], "other_days": (whole.get("J") or {}).get("days")}
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:

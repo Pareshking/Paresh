@@ -189,7 +189,7 @@ def test_enter_on_a_word_the_guide_does_not_know_stays_and_a_name_of_two_compani
     two = {"two": [{"name": "Tata Motors", "typed": "TATAMOTORS", "into": ["TMPV", "TMCV"]}]}
     assert said(piece, [{"NAMES": two, "w": w} for w in ("Tata Motors", "tatamotors", "ITC")]) == [[["TMPV", "TMCV"], "tata motors"], [["TMPV", "TMCV"], "tatamotors"], [[], "itc"]]
     js = script("guide")
-    assert "UNSURE=none||r.some(o=>o.ask)" in js and js.index("!UNSURE||") < js.index("seek($('#ask')") and "“${safe(raw)}” is not in the Guide" in js
+    assert "UNSURE=none||other||r.some(o=>o.ask)" in js and js.index("!UNSURE||") < js.index("seek($('#ask')") and "“${safe(raw)}” is not in the Guide" in js
 
 
 def test_the_guide_says_what_its_sentences_rest_on():

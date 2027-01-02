@@ -112,3 +112,16 @@ Not counted again on these three pages: how often fallen shares come back, the f
 | The same | no difference by this reading is certain: each lead has an error of 0.3 to 0.6 points a month | by the spread of the months | the page leaves the last two without a verdict |
 | Dashboard and Backtest | a lead of 5 points a year stands clear of luck after about 65 years | 63.7, to the nearest five: 65 | equal |
 | Dashboard, "Is it a bargain?" | in 2007 and 2008 shares near their highs fell more often than those far below | **not counted again**: its source is the count of December 2026 (`docs/archive/S350_PANEL_2026-12-28/`) | open, S436 |
+
+## The finds of the trial, looked at again (2 January 2027, 11:55 to 13:00 IST; S436)
+
+Two readers who had not written the code went through the 306 finds of the trial on the joined state of 11:30: 94 mended, 70 half, 132 still there,
+8 kept on purpose, 2 not to be seen; none of weight 1. Mended from it on the seven pages of account A:
+
+| Where | What stood there | What is right, and how we know |
+|---|---|---|
+| Portfolio against Sectors, healthcare since 1 July | +19.9 against +19 | 19.25, counted from the price file with all 71 companies. Portfolio left out JB Chemicals, whose last price is of 16 July: a share's last price counts now however old (`average_share`) |
+| Dashboard against Actions, Sigma Advanced | a fall of 1.8% against 1.9% | 1.9: close 921.95, high 1,130.60. The Dashboard had counted from a rounded distance |
+| Dashboard, the deepest fall | "the deepest fall we know of is 66%" | 66% is one buying day; Backtest's other days go to 70% (`data/backtest_page.json`, J.days). Both are told |
+| Data, the faults | "they touch 9 shares" and "at least 9" | at least 9: not every share could be compared. All shares of the second fault are named |
+| Dashboard, the 50 strongest shares | years "up to November" | December is missing in the monthly file: its run of 1 January had prices to 31 December only. Expected with the next run (daily from 2 to 6 January); to be looked at after it |

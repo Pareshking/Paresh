@@ -198,6 +198,9 @@ def test_the_average_share_counts_the_members_of_the_first_day():
     px = pd.DataFrame({"A": [100, 110, 120.0], "B": [100, 90, np.nan], "JOINED": [np.nan, 10, 99]}, index=d)
     moved = bf.average_share(px, {"A", "B", "GONE"}, d[0], d[2])
     assert moved.round(6).to_dict() == {"A": 20.0, "B": -10.0}               # its last close stands in for a day without one
+    long = days("2026-06-01", 40)                                             # one that left the exchange: the last price it had, as Sectors counts it
+    gone = pd.DataFrame({"A": [100.0] * 39 + [110], "LEFT": [100.0] * 10 + [70] + [np.nan] * 29}, index=long)
+    assert bf.average_share(gone, {"A", "LEFT"}, long[0], long[-1]).round(6).to_dict() == {"A": 10.0, "LEFT": -30.0}
 
 
 def test_the_sizes_share_of_the_money_comes_out_of_the_index_levels():

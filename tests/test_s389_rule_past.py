@@ -179,7 +179,7 @@ def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog
     page = {"R": {"jan": {"deep": {"pct": 67.1399, "from": "2000-03-07", "low": "2001-09-17", "whole": "2005-01-03"}}}, "own": {"sets": [{"fall": -67.1399}]}, "F": {"last": "2026-12-31"},
             "locked": [{"setting": "trade anyway", "worst_fall": -64.4341}], "buys": [[0, "1999-07-30"], [1, "1999-06-30"]]}
     (held / "backtest_page.json").write_text(json.dumps(page))
-    assert told() == {**early, "pct": -67.1399, "low": "2001-09-17", "back": "2005-01-03", "to": "2026-12-31", "at_once": -64.4341}
+    assert told() == {**early, "pct": -67.1399, "low": "2001-09-17", "back": "2005-01-03", "to": "2026-12-31", "at_once": -64.4341, "other_days": None}
     (held / "rule_on_past_prices.json").unlink()
     assert told()["pct"] == -67.1399 and "again" not in told()
     (held / "backtest_page.json").write_text("{}")

@@ -119,7 +119,7 @@ def test_no_day_is_the_first_this_high_where_the_highest_close_is_older_than_the
     got = stock.price(NS(all=NS(day=day, index=p), rupees=pd.DataFrame(), highs={"AAA": ever}), "AAA", p)
     assert got["first"] == ("2012-03-01" if told else "2026-12-31")
     words = said(whole_life=False, day="2026-12-31", **{f"price__{k}": got[k] for k in ("close", "last", "from", "first", "top", "hi")})[0]
-    assert ("first" in words["h1a"] + words["s1"] or "It stood at this price in March 2012 already." in words["h1a"]) == told
+    assert ("first" in words["h1a"] + words["s1"] or "No higher than in March 2012, dividends not counted." in words["h1a"]) == told
     f = share([quarter(ENDS[-1], 2.0)], px=got["px"], d0=got["from"], ath=[*got["top"], None], hi=got["hi"], first=got["first"])
     drawn = " ".join(page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)"))
     assert ("first this high" in drawn) == told and "1 Jan 2008" not in drawn

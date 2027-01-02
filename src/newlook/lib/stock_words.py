@@ -272,7 +272,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["l1"] = (f"{f'Since {day(then, True)}, its nearest price of a year ago, the' if early else 'The'} Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ("" if deep else (f"{whose} never closed higher{' in a year' if doubt else since_}.") if high else f"{whose} stands {below} below its {best}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
         w["l1"] = w["l1"].strip()
-        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"It stood at this price in {month(p['first'])} already." if long_ago else f"{below} below its {best}."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"No higher than in {month(p['first'])}, dividends not counted." if long_ago else f"{below} below its {best}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"{now_} price was first reached in {month(p['first'])}." if old and not high else "")
         w["s1"] = (w["s1"].strip() + unsure).strip() if unsure else w["s1"]
@@ -842,7 +842,7 @@ def _bank(w: dict, f: SimpleNamespace, c: dict) -> None:
     on = c["loans"]
     if on:
         w["bank"] = [[f"Loans and leases, {day(on['on'])}" + (f" {on['on'].year}" if on["on"].year != pd.Timestamp(f.day).year else ""), cr(on["now"]) if on["now"] >= .5 else "none"],
-                     ["In the bank", "we do not have it"]] + ([["In investments", cr(on["investments"])]] if on["investments"] else [])
+                     ["In the bank", "not in our data"]] + ([["In investments", cr(on["investments"])]] if on["investments"] else [])
 
 
 def _on_100(w: dict, c: dict) -> None:
