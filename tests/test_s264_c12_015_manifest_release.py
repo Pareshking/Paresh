@@ -180,7 +180,7 @@ NAMED[".github/workflows/nse_long_prices.yml"].append("own_test_tables.parquet")
 NAMED[".github/workflows/own_test_tables.yml"] = ["own_test_tables.parquet"]
 # Callers whose file is no release asset when the manifest is written.
 UNNAMED = [
-    ".github/workflows/nse_indices.yml", ".github/workflows/screener_earnings.yml",
+    ".github/workflows/nse_indices.yml", ".github/workflows/screener_earnings.yml", ".github/workflows/screener_missing.yml",
     ".github/workflows/r2_observed_trading_sessions.yml", "scripts/publish_nse_closes.sh",
     "scripts/app_pack.py", "scripts/track_record_r2_copy.py", "src/engine/freeze_bundle.py",
     "scripts/import_nse_history.py", "scripts/nse_collect.py", "scripts/history_archive.py",
