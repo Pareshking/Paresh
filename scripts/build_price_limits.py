@@ -7,8 +7,10 @@
 Runs in nse_long_prices.yml after the long file: that job holds NSE's raw daily rows since 2008 (the pack), so the history costs no download. The
 first run writes data/at_limit_history.parquet from them (April 2016 to that day, once); every run then adds the newer sessions to data/at_limit.csv
 and writes data/price_limits.json anew; a company whose number of shares changed gets a row in data/share_changes.csv. For a session it asks the
-exchange for two files of the evening before (its list of securities, 1.3 MB, and its list of limits, 0.2 MB). Where one is refused, the session is worked out from prices and asked for again on the next nights (RETRY). Once a week
-it counts anew what became of stuck shares (src/engine/limit_study.py). 17 s without the downloads (31 December 2026).
+exchange for two files of the evening before (its list of securities, 1.3 MB, and its list of limits, 0.2 MB). Where one is refused or is not there,
+the session is worked out from prices and asked for again on the next nights (RETRY), and a warning says so. What the evening did not give stays in
+price_limits.json under the day of the list it is from (`limits_of`, `numbers_of`); `as_of` is the day of the prices alone (S430). Once a week it
+counts anew what became of stuck shares (src/engine/limit_study.py). 17 s without the downloads (31 December 2026).
 
 Read by: src/loaders/price_limits.py (Dashboard, Market, Screener, Stock, Portfolio, Actions, Watchlist, Data, Guide).
 """
@@ -64,6 +66,8 @@ class Evening:
             if not self.closed:
                 try:
                     body = self.ask(url.format(day))
+                    if body is None:
+                        print(f"::warning::price limits: {url.format(day).rsplit('/', 1)[-1]} is not there; what is held of it stays, under its own day")
                     got = None if body is None else read(body)
                     if got is not None and len(got) < least:
                         raise ValueError(f"only {len(got)} shares")
@@ -131,9 +135,12 @@ def build_state(raw: pd.DataFrame, day: pd.Timestamp, evening: Evening | None, o
     return out
 
 
-def write_state(path: Path, day: pd.Timestamp, shares: dict) -> None:
+def write_state(path: Path, day: pd.Timestamp, shares: dict, limits_of: pd.Timestamp | None, numbers_of: pd.Timestamp | None) -> None:
+    """`day`: the session of the prices, which tell each share's series. The limits and the numbers of shares come in lists of their own, and either can
+    be missing for an evening: each has the day of the list it is from, null where that is not known."""
     lines = ",\n".join(f"{json.dumps(s)}: {json.dumps(v)}" for s, v in shares.items())      # one line a share: a night changes a few
-    path.write_text(f'{{"as_of": "{day:%Y-%m-%d}",\n"shares": {{\n{lines}\n}}}}\n', encoding="utf-8")
+    of = ",\n".join(f'"{k}": {"null" if d is None else json.dumps(f"{d:%Y-%m-%d}")}' for k, d in (("as_of", day), ("limits_of", limits_of), ("numbers_of", numbers_of)))
+    path.write_text(f'{{{of},\n"shares": {{\n{lines}\n}}}}\n', encoding="utf-8")
 
 
 def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, companies: set[str]) -> int:
@@ -150,7 +157,7 @@ def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, compani
     if len(have) and (len(new) > len(now) / 2 or len(new) > 20 and not .5 < ratio < 2):
         print(f"::warning::numbers of shares: {len(new)} of {len(now)} changed at once; none is written")
         return 0
-    seen = f"{was['as_of']:%Y-%m-%d}" if was else ""
+    seen = f"{was.get('numbers_of') or was['as_of']:%Y-%m-%d}" if was else ""
     last = {s: v.get("shares") for s, v in was.get("shares", {}).items()}
     rows = pd.DataFrame([(f"{day:%Y-%m-%d}", s, n, seen if last.get(s) and s in held.index and abs(last[s] - held[s]) < 1 else "") for s, n in sorted(new.items())],
                         columns=share_counts.COLUMNS)
@@ -206,7 +213,9 @@ def main(argv: list[str] | None = None) -> int:
     if evening and evening.ranges(days[-1]) is not None:
         eq = pd.read_csv(ROOT / "data" / "reference" / "nse" / "equity_l.csv", usecols=["SYMBOL"])
         print(f"numbers of shares: {note_changes(a.out / 'share_changes.csv', days[-1], shares, old, set(eq['SYMBOL'].str.strip()))} changed")
-    write_state(now, days[-1], shares)
+    limits_of = days[-1] if evening and evening.bands(days[-1]) is not None else old.get("limits_of")
+    numbers_of = days[-1] if evening and evening.ranges(days[-1]) is not None else old.get("numbers_of")
+    write_state(now, days[-1], shares, limits_of, numbers_of)
     study(a.out / pl.STUDY.name, raw, pl.events(recent=recent, history=history), a.long, days[-1])
     print(f"PRICE_LIMITS last={days[-1]:%Y-%m-%d} recent={len(e)}")
     return 0

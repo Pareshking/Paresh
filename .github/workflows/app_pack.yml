@@ -25,13 +25,16 @@ on:
       - Screener earnings (weekly, Saturday)
       - Screener daily price sync (overnight)
       - NSE reference feeds sync
+      - NSE classification (monthly)
     types: [completed]
   push:
     branches: [main]
     # Any change of the code: the night's figures are found by the code that made them, so after a merge those held are of
     # no use and each page's first reader would wait while the site makes them itself (S428, 2 Jan 2027: 21 s on a copy).
+    # A merge that changes only data is the same to them (S430). The jobs' own commits start no push run.
     paths:
       - "src/**"
+      - "data/**"
       - "requirements.txt"
       - "src/loaders/app_pack.py"
       - "scripts/app_pack.py"
@@ -71,8 +74,14 @@ jobs:
 
   night:
     needs: pack
-    # A failure is told as a warning (scripts/alert_green_scan.py), it does not turn the pack's run red.
+    # A failure does not turn the pack's run red; the scan of green runs tells it (scripts/alert_green_scan.py, S430).
     continue-on-error: true
+    # One at a time (S430): on 1 January 2027 two ran at once and the older one's file, with fewer pages, took the newer one's place. The one that runs
+    # is not stopped. Of those that wait GitHub keeps the newest, which makes what every one before it would have made: each reads main and R2 as
+    # they are when it begins. The run of one it replaces ends "cancelled"; that it only waited is read from its jobs, and nobody is told of it.
+    concurrency:
+      group: newlook-night
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

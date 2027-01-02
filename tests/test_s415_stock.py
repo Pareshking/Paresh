@@ -28,10 +28,10 @@ def test_a_close_at_its_limit_is_known_from_the_limit_named_the_evening_before(b
     assert price_limits.by_close(before, close, band) == side
 
 
-def limits(events: list[tuple], as_of: str, known: bool = False, band: int | None = 5) -> NS:
+def limits(events: list[tuple], as_of: str, known: bool = False, band: int | None = 5, limits_of: str | None = "as the prices") -> NS:
     e = pd.DataFrame(events, columns=["date", "side", "all_day"]).assign(date=lambda x: pd.to_datetime(x["date"]))
     on = lambda code, d: next(((r.side, bool(r.all_day)) for r in e.itertuples() if r.date == d), None)  # noqa: E731
-    return NS(known=known, as_of=T(as_of), shares={"AAA": {"band": band}}, of=lambda code: e, on=on)
+    return NS(known=known, as_of=T(as_of), limits_of=T(as_of) if limits_of == "as the prices" else limits_of and T(limits_of), shares={"AAA": {"band": band}}, of=lambda code: e, on=on)
 
 
 def at(events, close: float, **k) -> dict:
@@ -48,6 +48,8 @@ def test_the_days_at_a_limit_of_the_last_ten_sessions():
     assert [d for d, _ in x["L"]] == ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"] and x["now"] == "L" and x["run"]["L"] and x["of"] == 10
     assert at(FALL, 97.0)["now"] == "" and len(at(FALL, 97.0)["L"]) == 7
     assert at(FALL, 95.0, as_of="2026-12-29")["now"] is None                     # the limits of another evening say nothing of the day
+    for named in ("2026-12-30", None):          # the evening's prices came and its list of limits did not (S430): not known, which is not "at neither"
+        assert at(FALL, 95.0, limits_of=named, band=None)["now"] is None and len(at(FALL, 95.0, limits_of=named, band=None)["L"]) == 7
     assert at([("2027-01-01", "H", 1)], 105.0, known=True, as_of="2027-01-01") == {"L": [], "H": [["2027-01-01", 1]], "of": 10, "run": {"L": False, "H": False}, "now": "H"}
 
 

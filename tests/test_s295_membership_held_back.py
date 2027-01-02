@@ -120,15 +120,17 @@ def test_the_committed_copy_is_read_from_git():
 
 
 def test_the_warning_the_green_scan_reads_names_the_counts(tmp_path, monkeypatch, capsys):
-    """S293 (b), S289 item 53: the run exits 0, and the green-run alert (scripts/alert_green_scan.py) lists a run's
-    warning annotations only, not its `::error::` lines; so the one warning carries the counts itself."""
+    """S293 (b), S289 item 53: the run exits 0, and the green-run alert (scripts/alert_green_scan.py) opens an issue for each
+    kind of `::warning::` and, since S430, of `::error::`; so the one warning carries the counts itself and no other line is one."""
     umh, hist, path = _setup(tmp_path, monkeypatch)
     _night(umh, monkeypatch, path, "2027-03-29", WIDE)
     capsys.readouterr()
     _night(umh, monkeypatch, path, "2027-03-30", WIDE)
-    warns = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("::warning::Membership NOT recorded")]
+    out = capsys.readouterr().out
+    warns = [ln for ln in out.splitlines() if ln.startswith("::warning::Membership NOT recorded")]
+    assert "::error::" not in out and "NOT RECORDED nifty_500" in out
     assert len(warns) == 1
     assert "nifty_500 +250 -0 of 500 (750 names, not 500 (to 502 in a demerger); held back since 2027-03-29)" in warns[0]
     assert "membership_accepted.json" in warns[0] and "::error::" not in warns[0]
     scan = (ROOT / "scripts" / "alert_green_scan.py").read_text()
-    assert 'r.get("annotation_level") == "warning"' in scan       # what the scan reads; widen this test if it changes
+    assert 'r.get("annotation_level") in ("warning", "failure")' in scan       # what the scan reads; widen this test if it changes

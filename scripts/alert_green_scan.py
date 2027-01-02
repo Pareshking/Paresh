@@ -9,7 +9,8 @@ workflow's `alert` job. What moved here is the other half:
 
   - a workflow whose latest unattended run succeeded gets its open
     "Scheduled workflow failing: <name>" issue commented and closed;
-  - a successful run that printed `::warning::` annotations has each KIND of
+  - a successful run that printed `::warning::` annotations, or `::error::` ones in a step
+    or a job that may fail without turning the run red (`continue-on-error`, S430), has each KIND of
     warning on an issue of its own, "Scheduled workflow warning: <name>: <text>"
     (S311; one issue per workflow before it: #541 has been open since 16 Nov with
     26 comments, because one of its kinds is always there). The issue's body says
@@ -159,6 +160,20 @@ def stopped(repo: str, run: dict) -> bool:
     return any(j.get("conclusion") == "skipped" and j.get("name") != "look" for j in jobs)
 
 
+def only_waited(repo: str, run: dict) -> bool:
+    """A cancelled run none of whose jobs was stopped at work: the one that was cancelled had been waiting its turn, and a newer run took its
+    place (S430: the app pack's `night`, one at a time). However long it waited it says nothing, as a run replaced in the queue does; `ran` tells
+    by the time alone and takes it for a timeout. The alert job's gate asks the same of GitHub."""
+    if run.get("conclusion") != "cancelled" or not unattended(run) or not ran(run):
+        return False
+    try:
+        jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")).get("jobs", [])
+    except (RuntimeError, ValueError) as exc:
+        print(f"could not read the jobs of run {run['id']}, so it counts as one that ran: {exc}")
+        return False
+    return not any(j.get("steps") and j.get("conclusion") not in ("success", "skipped") for j in jobs)
+
+
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
     """Every green unattended main run of each watched name created at or after `since`, oldest first.
 
@@ -258,7 +273,7 @@ def _runs(repo: str, names: list[str]) -> list[dict]:
         got = json.loads(_gh("api", f"repos/{repo}/actions/workflows/{ids[name]}/runs"
                                     "?branch=main&status=completed&per_page=30"))
         rows = got.get("workflow_runs", [])
-        runs += [r for r in rows if not stopped(repo, r)] if name in LOOKS_FIRST else rows
+        runs += [r for r in rows if not only_waited(repo, r) and not (name in LOOKS_FIRST and stopped(repo, r))]
     return runs
 
 
@@ -275,8 +290,36 @@ def _open_issue(repo: str, title: str) -> int | None:
 _UNREAD: set[int] = set()
 
 
+# All that GitHub notes of a step that stopped by an exception or an exit code: neither the step nor the reason.
+_STOPPED = re.compile(r"Process completed with exit code (\d+)\.?")
+
+
+def _stopped_steps(repo: str, job: dict) -> list[str]:
+    """The steps of a job that stopped and may (S430), each by its name, from the job's log. A step that said itself what was wrong (`::error::`,
+    `::warning::`) is not named again, unless an exception was printed too: of two scripts in a step one may say, the other break. GitHub's list of steps calls such a step a success, so its name is the one that was at work when the command began and when it ended."""
+    log = _gh("api", f"repos/{repo}/actions/jobs/{job['id']}/logs")
+    found, began, said, broke = [], "", False, False
+    for line in log.splitlines():
+        at, _, text = line.lstrip("\ufeff").partition(" ")
+        if text.startswith("##[group]Run "):
+            began, said, broke = at, False, False
+        elif text.startswith("Traceback (most recent call last)"):
+            broke = True
+        elif text.startswith(("##[error]", "##[warning]")):
+            code = _STOPPED.fullmatch(text.removeprefix("##[error]").strip())
+            if code is None:
+                said = True
+            elif broke or not said:
+                names = [s["name"] for s in job.get("steps") or [] if s.get("name") and (s.get("started_at") or "9")[:19] <= began[:19]
+                         and at[:19] <= (s.get("completed_at") or "9")[:19]]
+                found.append(f'The step "{" or ".join(names) or "?"}" stopped with exit code {code[1]} and did not turn the run red.')
+    return found
+
+
 @functools.cache      # the latest run is read twice, to report it and to close by it
 def _warnings(repo: str, run_id: int) -> list[str]:
+    """What a GREEN run noted as a warning or as a fault. A fault there is of a step or a job that may fail: it was dropped until S430, and a night job
+    that failed on 1 January 2027 (run 53151884494) was told to nobody. A red run is the alert job's alone: its faults are never asked for here."""
     jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"))
     found: set[str] = set()
     for job in jobs.get("jobs", []):
@@ -287,7 +330,16 @@ def _warnings(repo: str, run_id: int) -> list[str]:
             print(f"could not read annotations of job {job['id']}: {exc}")
             _UNREAD.add(int(run_id))
             continue
-        found |= {r["message"] for r in rows if r.get("annotation_level") == "warning" and r.get("message")}
+        said = {r["message"] for r in rows if r.get("annotation_level") in ("warning", "failure") and r.get("message")}
+        bare = {m for m in said if _STOPPED.fullmatch(m.strip())}
+        found |= said - bare
+        if bare:
+            try:
+                found |= set(_stopped_steps(repo, job))
+            except RuntimeError as exc:
+                print(f"could not read the log of job {job['id']}: {exc}")
+                _UNREAD.add(int(run_id))
+                found.add(f'A step of the job "{job.get("name")}" stopped and did not turn the run red; its log could not be read.')
     return sorted(found)
 
 
@@ -368,8 +420,8 @@ def _kind_issues(repo: str, name: str) -> dict[str, dict]:
 def _kind_body(name: str, key: str, texts: list[str], run: dict) -> str:
     """The issue's body: what the latest run with the kind said, and when. Replaced on each such run, so a kind that
     comes every night is one line that moves, not a comment a night."""
-    return (f"**{name}** finished GREEN with this warning. A warning does not fail the job on purpose; the step log "
-            f"says more.\n\nLast seen: {run['updated_at']} on `{run['head_sha'][:7]}`: {run['html_url']}\n\n"
+    return (f"**{name}** finished GREEN with this warning. A warning, or a step that may fail, does not fail the job on purpose; the "
+            f"step log says more.\n\nLast seen: {run['updated_at']} on `{run['head_sha'][:7]}`: {run['html_url']}\n\n"
             + "\n".join(f"- {w}" for w in texts)
             + f"\n\nThe scan closes this when the latest run is without it and it was last seen {QUIET_DAYS} days ago."
               f"\n<!-- warning-kind: {key} -->")
