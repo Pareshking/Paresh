@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import re
 import numpy as np
 import pandas as pd
 import pytest
@@ -157,7 +158,7 @@ def test_a_list_wholly_in_cash_says_both(nse):
 def test_no_page_has_an_index_table_of_its_own():
     for page in ("dashboard", "portfolio", "actions"):
         text = (ROOT / "src" / "newlook" / "figures" / f"{page}.py").read_text(encoding="utf-8")
-        assert "yardstick.of(" in text and '"nifty_1000": (' not in text and "INDEX[" not in text, page
+        assert "yardstick.of(" in text and '"nifty_1000": (' not in text and not re.search(r"\bINDEX\[", text), page          # SIZE_INDEX, the index of each size, is no yardstick
     assert portfolio.YOUNG == ("smaller_companies", "nifty_1000")
 
 
