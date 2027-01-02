@@ -106,7 +106,7 @@ CLAUDE.md first. In addition:
 Only what is open. The item numbers are the old list's (TODO rows cite them); the others are closed. Evidence for each: the
 archived handover, same number.
 
-**Before the January freeze:** nothing.
+**Before the January freeze** (December was saved on 1 Jan): nothing.
 
 **Built by rule or benchmark, owner to confirm** (reversing each is cheap)
 
@@ -154,7 +154,6 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 
 | IST | What | Task |
 |---|---|---|
-| 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
 | **Every hour at :45, day and night**, until the day after all twelve new pages are live | The launch and the freeze first, then S388 and S389; a dated check that did not come is done (user, 31 Dec: "a different dates trigger already set for 24x7 so we don't miss anything") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
 | **1 Jan, 00:15 to 12:15, every hour at :15** (with the :45 visit: each half hour) | S393, S392, the "Next round", S389; the last visit deletes the task (user, 31 Dec: "a half hourly schedule for next 12 hours to finish everything") (audit) | `trig_01PyJDn2cbXV1GzcjAjG1gtt` |
 | 1 Jan 23:50 | S185, S388: December locked, one start by hand, then the full read (user, 1 Jan) (audit) | `trig_01TnhFd62NHAty31wdyUrYYd` |
@@ -221,7 +220,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
   - Two Mondays (23 and 30 Nov) slipped 3-6 h more.
   - On 1 Dec, the `workflow_run` chain from a dispatched Screener sync to the daily sync did not fire once (a second
     catch-up, 46550715884, started the daily sync instead).
-- **Dependabot's #883 stays open and unmerged until after the 1-5 Jan freeze** (S209). Its secrets work; it is red on `test_s264_workflow_pins.py` alone: put the new `playwright`, `curl_cffi` and other versions in the workflow files too, and recompile with `--universal`. Every later pip request from Dependabot needs the same two steps.
+- **Dependabot (S209):** #883 is closed unmerged; its versions wait in #915 (after three clean days). Every pip request needs the same two steps: the new versions in the workflow files too (`test_s264_workflow_pins.py`), and a recompile with `--universal`.
 - **Production QA races a data-only commit that lands right after a merge** ("Unexpected served revision" or
   `deploy_correspondence: mismatch`). Re-run QA on main; it passes.
 - **Production QA's desktop Configuration probe once missed its panel** (run 47001669337, after #766, 3 Dec 00:14
