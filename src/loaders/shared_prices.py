@@ -85,6 +85,7 @@ def watched_files() -> dict[str, Path | None]:
     if config.RANKING_AS_BACKTEST:
         from src.loaders import nse_long
         out["nightly_report"] = nse_long.report_path()      # the steps since those closes end (nse_prices.middle_close)
+        out["nightly_report.revision"] = Path(nse_long.DATA_DIR) / f"{nse_long.REPORT_FILE}.revision"
     return out
 
 

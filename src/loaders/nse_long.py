@@ -436,8 +436,8 @@ def late_closes(close: pd.DataFrame, report: dict[str, Any]) -> dict[str, dict[s
 
 
 def report_path(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> Path | None:
-    """The build's report as published now, on disk; None when there is none."""
-    return _fetch(REPORT_FILE, base, Path(cache))
+    """The build's report as published now, on disk; None when there is none. Asked for at most every PUBLISHED_RECHECK_S while the copy here is that one."""
+    return _as_published(base, Path(cache), REPORT_FILE) or _fetch(REPORT_FILE, base, Path(cache))
 
 
 def late_steps(after: pd.Timestamp, shares, base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> dict[str, Any]:
