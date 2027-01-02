@@ -412,6 +412,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 
 /* ==== 12. PICTURES ==== */
 /* the frame, the words, the axes */
+/* a picture in a grid (an opened part) gets narrower with the screen: a phone that is turned (2 January 2027, Market at 345 to 375 px) */
+.viz{min-inline-size:0}
 .plot{position:relative;touch-action:pan-y}.plot .lies{position:absolute;inset-inline-start:0;inline-size:1px;visibility:hidden;pointer-events:none}
 .plot svg{inline-size:100%;overflow:visible}
 .plot text{font-family:var(--font);font-size:var(--pic-word);fill:var(--ink2)}

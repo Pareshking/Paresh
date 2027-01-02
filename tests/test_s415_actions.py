@@ -61,7 +61,7 @@ def test_a_share_of_another_list_has_its_name_and_its_place_there():
 
 def test_one_share_alone_is_not_one_of_one():
     got = said(cut("actions", "const oneOf=", "\n") + "\nconst out=[0,1,2,7,8,9].map(x=>oneOf({x}).replace(/<[^>]+>/g,'').replace(/\\u00a0/g,' '));", [dict(NOW="2027-01-01")])[0]
-    assert got == ["Inside all three lines", "Past a line", "Past two lines", "No answer yet: it is too young for a one-year high", "No close of 1 January", "Not ranked here: it is not among the 750"]
+    assert got == ["Inside all three limits", "Past a limit", "Past two limits", "No answer yet: it is too young for a one-year high", "No close of 1 January", "Not ranked here: it is not among the 750"]
 
 
 def since(left: float, came: float, index: float) -> list[str]:
@@ -87,13 +87,13 @@ def test_the_headline_does_not_make_two_shares_of_one():
 
 def test_the_words_say_what_a_place_counts():
     assert "A place counts only the shares that pass both filters" not in PAGE
-    assert "A place counts the shares that pass both filters, and those the list holds while they stand above their ${RULE.average}-day average." in PAGE
+    assert "A place here counts the shares that pass both filters, and shares of the portfolio that are past no other selling limit." in PAGE
 
 
 def test_the_step_of_the_order_file_speaks_of_the_paper_list_alone():
     """The foot of the page says: do not use them to buy, sell or hold any share. A step that tells the reader what to set in his account cannot stand over it."""
     step = re.search(r"<ol class=\"steps\">.*?</ol>", PAGE)[0]
-    assert "The order file</b> holds the paper list’s own lines" in step and "not a guide to trading" in step
+    assert "The order file</b> holds the paper portfolio’s own lines" in step and "not a guide to trading" in step
     assert not re.search(r"Set the|really held|come closest", step)
 
 
@@ -111,7 +111,7 @@ def test_the_reach_of_the_dates_is_the_day_the_list_was_asked_for(tmp_path, monk
 
 def test_the_sum_and_the_thin_trading_stand_on_the_page():
     lines = cut("actions", "const thinLine=", "const roomShown=")
-    got = said("const inn=0,fn=c=>'Craftsman',rs=v=>'₹'+Math.round(v).toLocaleString('en-IN');" + lines + ";const out=[thinLine(),wholeLine()].map(t=>t.replace(/<[^>]+>/g,'').replace(/\\u00a0/g,' '));",
+    got = said("const inn=0,RULE={thin:10},fn=c=>'Craftsman',rs=v=>'₹'+Math.round(v).toLocaleString('en-IN');" + lines + ";const out=[thinLine(),wholeLine()].map(t=>t.replace(/<[^>]+>/g,'').replace(/\\u00a0/g,' '));",
                [dict(NOW="2027-01-01", L={"thin": [13, 20], "whole": {"s": "C", "p": 13788.0, "all": 275760, "even": 2481840}}), dict(NOW="2027-01-01", L={"thin": None, "whole": None})])
     assert got == [["These shares trade little: 13 of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.",
                     "In whole shares 20 equal parts take ₹2.8 lakh or more: one share of Craftsman costs ₹13,788, and with less it cannot be held. From about ₹25 lakh no part falls more than a tenth short of its equal share. Counted at the closes of 1 January."], ["", ""]]

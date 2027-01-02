@@ -12,6 +12,7 @@ import pytest
 
 from src.newlook.figures import guide
 from src.newlook.lib import guide_counts as counts
+from src.newlook.lib import rule_numbers
 
 PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "guide"
 T = pd.Timestamp
@@ -72,8 +73,8 @@ def test_the_five_parts_add_up_to_the_published_score():
 
 def test_the_rules_are_the_ones_the_next_check_applies():
     for day in ("2026-12-24", "2026-12-30", "2027-03-01"):
-        now = guide.rule_figures(T(day))
-        assert (now["line"], now["keep"], now["buy"], now["high"], now["n"]) == (90, 200, 50, 20, 20) and now["old"] == {"line": 40}
+        now = rule_numbers.rule_figures(T(day))
+        assert (now["line"], now["keep"], now["buy"], now["high"], now["n"]) == (90, 200, 50, 20, 20) and now["old"] == {"line": 40, "keep": 50}
         assert sum(now["parts"]) == 100
     assert guide.checks(T("2026-12-30"))[:2] == [["2026-12-30", "2026-12-31"], ["2027-01-28", "2027-01-29"]]
 

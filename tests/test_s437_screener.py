@@ -38,13 +38,14 @@ def test_the_arrow_stands_inside_the_margin_and_the_flag_at_the_last_word():
 
 @pytest.mark.parametrize("page", [SCR, WATCH])
 def test_the_rule_that_sells_has_the_words_of_every_page(page):
-    assert "its 200-day average and not above its 50-day one" in page and not re.search(r"both (its|their) (50-day|averages)|below both", page)
+    """S438: the short rule; the one exception stands in the Guide, and beside a share only where it holds."""
+    assert re.search(r"below (its )?\$\{(D200|AVE200)\}", page) and not re.search(r"unless it is above|not above its 50-day|both (its|their) (50-day|averages)|below both", page)
 
 
 def test_readings_say_what_they_count():
     for words in ("is its worth", "times a year’s profit'],['',pmp", "profit against a year ago']]}", "sales against a year ago']", "'by size'"):
         assert words in SCR
-    assert "['',size1(r.size),'']" not in SCR and "in 100 did.`" not in WATCH and "From its 200-day average" in WATCH
+    assert "['',size1(r.size),'']" not in SCR and "in 100 did.`" not in WATCH and "`From its ${D200}`" in WATCH
 
 
 def test_words_that_send_elsewhere_are_links():

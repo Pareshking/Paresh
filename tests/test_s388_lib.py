@@ -11,7 +11,7 @@ import pytest
 
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib import at_hand, names, past_prices, price_to_profit, profits, studies, systems
 from src.newlook.lib.kept import Kept
 
 T = pd.Timestamp
@@ -432,7 +432,6 @@ def test_a_list_keeps_its_own_value_when_the_index_is_a_day_late():
 def test_a_readers_own_settings_never_reach_anothers_page(monkeypatch):
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS as W
     monkeypatch.setattr(systems, "load", lambda system, bench: f"the site's {system}")
-    monkeypatch.setattr(systems.st, "session_state", {})
     site = NS(system="750", weights=[w / sum(W) for w in W], ranking=1, deep_prices=2, volume=3, benchmark=lambda: 4)
     assert isinstance(systems.all_of(site)["total_market"], systems.System) and systems.all_of(site)["nifty_1000"] == "the site's 1000"
     assert list(systems.all_of(site, "total_market")) == ["total_market"]
@@ -442,6 +441,7 @@ def test_a_readers_own_settings_never_reach_anothers_page(monkeypatch):
     def broken(system, bench):
         raise OSError
     monkeypatch.setattr(systems, "load", broken)
+    at_hand.let_go()
     assert systems.all_of(site)["smaller_companies"] is None                # one list that cannot be read costs that list, not the page
 
 

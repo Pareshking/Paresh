@@ -26,7 +26,7 @@ def test_below_its_high_says_which_high(page):
     ("dashboard", ["since ${dayY(L.start)}`,r:", "'the portfolio, up to this step'", "'of the portfolio\\u2019s money'", "'profit against a year ago'", ", of the 50 strongest`", "'times a year\\u2019s profit'",
                    ", below its own record`", ", behind its best lead`"]),
     ("actions", ["'place tonight'", "', its place'", "'those that left'", "'those that came in'", "'Climbed in':'Fell out'"]),
-    ("guide", ["from 100 a year before`", "'from its 50-day average'", "'against the average of all'", "'200-day average'],[", "'rose in this time'"])])
+    ("guide", ["from 100 a year before`", "`from its ${RU.buy}-day average`", "'against the average of all'", "RU.keep+'-day average'],[", "'rose in this time'"])])
 def test_a_reading_says_what_it_counts(page, words):
     assert [w for w in words if w not in script(page)] == []
 
@@ -84,7 +84,7 @@ def test_the_guide_says_the_year_of_the_first_live_day():
     ("dashboard", ["'dates')}\">all are on Actions</a>"]),
     ("actions", [">The Screener’s place</a>", "<a href=\"watchlist#mine\">your watchlist</a>"]),
     ("guide", ['<a href="#note">The whole note</a>', '<a href="${PO}#months">Portfolio’s table</a>', '<a href="${PO}#four">on Portfolio</a>', '<a href="${DA}#split">Data shows it</a>',
-               '<a href="${SC}">the Screener’s column</a>', '<a href="${WL}#mine">copy your list</a>'])])
+               '<a href="${SC}">the Screener’s column</a>', '<a href="${WL}#mine">copy your watchlist</a>'])])
 def test_words_that_send_one_elsewhere_are_links(page, links):
     assert [w for w in links if w not in script(page)] == []
 
@@ -155,7 +155,7 @@ def test_what_is_typed_and_not_kept_is_said():
     js = script("actions")
     assert "if(f.u&&q===0){bad.push([p,`no shares; write how many, or only ${f.u.s}`]);return}" in js
     assert "w.textContent=bad?'Not kept: a price is a number over 0.':''" in js and "m.price=good?+v:null" in js
-    assert "${/your list is unchanged$/.test(BAD[0][1])?'.':'. Write the exchange’s symbol" in js
+    assert "${/what you hold is unchanged$/.test(BAD[0][1])?'.':'. Write the exchange’s symbol" in js
 
 
 def test_what_one_has_opened_stays_open():

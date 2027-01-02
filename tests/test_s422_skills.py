@@ -16,7 +16,7 @@ def test_a_pasted_list_says_what_it_leaves_out():
     got = read("ITC 10.5\n500\nITC 7")
     assert got["bad"] == [["ITC 10.5", "shares are counted whole; write ITC 10"], ["500", "a number without a share"]]
     many = read("\n".join(f"SHARE{i}" for i in range(203)))
-    assert len(many["ok"]) == 200 and many["bad"] == [["3 more, from SHARE200 on", "the list holds 200"]]
+    assert len(many["ok"]) == 200 and many["bad"] == [["3 more, from SHARE200 on", "no more than 200 are kept"]]
 
 
 def test_a_share_outside_the_750_given_up_elsewhere_does_not_come_back():
@@ -68,8 +68,8 @@ def test_the_average_line_is_told_as_the_test_uses_it():
 def test_small_untruths_of_four_pages_are_gone():
     page = {n: (PAGES / n / "page.js").read_text(encoding="utf-8") for n in ("dashboard", "actions", "portfolio", "backtest")}
     assert "soonDay(W,v)===day(W)" not in page["dashboard"]                 # "28 January" was compared with "28 Jan": the last line named a Thursday four weeks away
-    assert "nearest to a selling line" not in page["actions"]               # the order goes by the price alone, not by the place
-    assert "${TM?'':'on the Total Market list, '}usually about" in page["actions"]
+    assert "nearest to a selling limit" not in page["actions"]               # the order goes by the price alone, not by the place
+    assert "${TM?'':'in the Total Market portfolio, '}usually about" in page["actions"]
     assert "was made mostly by other companies" in page["portfolio"]
     assert "', the least it holds'" in page["backtest"] and "d.set==='likeindex'?''" in page["backtest"]
     assert "gapAt(SB.maxshare,v)?Math.max(partOf(d),5)" in page["backtest"]           # a word typed there read "at most NaN% in one"
@@ -80,8 +80,8 @@ def test_an_evening_on_which_nobody_leaves_speaks_of_no_trade():
     page = (PAGES / "dashboard" / "page.js").read_text(encoding="utf-8")
     intro, last = page[page.index("put('intro',same"):], page[page.index("put('next',"):]
     assert intro.startswith("put('intro',same&&v.phase!=='late'&&v.phase!=='between'?`The same shares stay until the next check")
-    assert last.index(":same?''") < last.index("The new list ${v.phase==='bought'?'was':'is'} bought")
-    assert page.index(":same&&v.phase!=='between'?`No share ") < page.index("'The new list is bought at today")
+    assert last.index(":same?''") < last.index("The portfolio ${v.phase==='bought'?'changed':'changes'} at")
+    assert page.index(":same&&v.phase!=='between'?`No share ") < page.index("'The portfolio changes at today")
 
 
 def test_actions_draws_without_the_total_market_list():

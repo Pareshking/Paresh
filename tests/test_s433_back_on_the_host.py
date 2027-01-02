@@ -130,6 +130,6 @@ def test_the_small_outer_page_keeps_the_rules_of_the_real_one():
 
 def test_the_stock_page_says_why_its_picture_is_orange_or_not():
     page = (ROOT / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8")
-    assert "orange, because it is on the paper list. " in page
-    assert "no selling line, because it is not on the paper list; a share on it is drawn in orange. " in page
+    assert "orange, because it is in the paper portfolio. " in page
+    assert "no selling line, because it is not in the paper portfolio; a share in it is drawn in orange. " in page
     assert page.count(":why+(w0.on?") == 3                         # the three pictures that have a selling line, or could have one

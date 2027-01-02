@@ -39,12 +39,12 @@
 .days .on,.days .on .d,.days .on .w,.days .on b{color:var(--onfill)}
 .days .on .w{font-weight:var(--w-name)}
 .four{display:grid;align-content:start;gap:.55rem}
-.fourfig{font-size:var(--f-body);color:var(--ink2)}.fourfig b{font-size:var(--fx-360);line-height:1.05;font-weight:var(--w-h2);font-stretch:90%;color:var(--ink);margin-inline-start:.35rem}
+.fourfig{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:1.6rem;font-size:var(--f-note);color:var(--ink2)}.fourfig b{display:block;font-size:var(--fx-360);line-height:1.05;font-weight:var(--w-h2);font-stretch:90%;color:var(--ink)}
 .rule4{display:flex;gap:2px;position:relative;padding-block-start:.9rem}
 .rule4 span{background:color-mix(in srgb,var(--mkt) var(--m,14%),var(--bg));padding:.4rem .1rem .25rem .4rem;line-height:1.15;font-size:var(--f-small);min-inline-size:0;color:var(--ink);border-block-start:3px solid var(--mkt)}
 .rule4 span:nth-of-type(2){--m:26%}.rule4 span:nth-of-type(3){--m:40%}.rule4 span:nth-of-type(4){--m:54%}
 .rule4 b{font-weight:var(--w-quiet);display:block;white-space:nowrap}.rule4 .in b{font-weight:var(--w-on)}.rule4 small{font-size:var(--f-min);color:var(--ink);white-space:nowrap}
-.rule4 .at{position:absolute;inset-block-start:0;inline-size:.85rem;block-size:.85rem;background:var(--ink);rotate:45deg;translate:-50% .12rem;border-radius:1px;z-index:1;box-shadow:0 0 0 2px var(--bg)}
+.rule4 .at{position:absolute;inset-block-start:0;inline-size:.85rem;block-size:.85rem;background:var(--ink);rotate:45deg;translate:-50% .12rem;border-radius:1px;z-index:1;box-shadow:0 0 0 2px var(--bg)}.rule4 .mk{background:var(--mkt)}.rule4 .yo{background:var(--yours)}
 .live-head{font-size:var(--fx-live);font-weight:var(--w-h2);font-stretch:92%;line-height:1.12;margin-block-end:.35rem}
 .live-tag{margin-block-start:.35rem;max-inline-size:none}
 @media (max-width:74.99em){
@@ -97,7 +97,7 @@
 @media (min-width:48em) and (max-width:84em){.res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .6rem}.res tbody tr:not(.under-row)>*{padding-block-end:.15rem}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:var(--fx-145);color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
-.res+.read{margin-block-start:.6rem}
+.res+.read,#res .read+.fine{margin-block-start:.6rem}
 .strip{display:block;position:relative;block-size:1.75rem;background:linear-gradient(var(--hair),var(--hair)) 0 50%/100% 1px no-repeat}
 .strip i{position:absolute;inset-block-start:50%;translate:-50% -50%}
 .strip .zero{inline-size:1.5px;block-size:100%;background:var(--ink)}
@@ -117,6 +117,7 @@
   .res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .7rem}
   .res th,.res td{padding:.6rem 0 .15rem .4rem;font-size:var(--f-body)}.res thead th{font-size:var(--fx-145);padding-block:0 .3rem}.res thead .key{display:block;margin:0 0 .3rem auto}.res thead th:not(:last-of-type){white-space:nowrap}
   .res th[scope=row]{max-inline-size:7rem}
+  @media (max-width:26em){.res :is(th,td):not(:first-child){padding-inline-start:.25rem}.stops a{padding-inline:.1rem}}/* "Portfolio" and "Holdings" are wider than "List" was */
   .under-row .strip{margin-inline:calc(-1*var(--gut));block-size:2rem}
   .twins{max-inline-size:none;gap:.6rem}
 }
@@ -344,4 +345,4 @@
 }
 
 /* what is drawn here keeps its colours where the reader has set his own */
-@media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.months i,.ut::before{forced-color-adjust:none}}
+@media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.rule4 .at,.months i,.ut::before{forced-color-adjust:none}}

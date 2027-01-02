@@ -66,7 +66,7 @@ def test_nothing_is_promised_while_the_limits_of_the_day_are_not_known():
     w, _ = said(d__use=[52.0, 28.0], at_limit=at([], 100.0, as_of="2026-12-24"), no_limits=True)
     assert w["h12"] == "\u20b952\u00a0Cr is traded on a usual day, a year ago 28." and "Not here yet" in w["s12"]
     w, _ = said(d__use=[52.0, 28.0], at_limit=at([], 100.0), no_limits=True)
-    assert w["h12"].startswith("It can be sold: ") and "Not here yet" not in w["s12"]
+    assert w["h12"].startswith("A small holding can be sold in a day: ") and "Not here yet" not in w["s12"]
 
 
 def test_at_the_highest_allowed_price_the_buyer_is_warned():
@@ -393,9 +393,9 @@ def test_years_with_a_one_off_are_told_together():
 def test_one_figure_for_the_profit_a_share_above_and_in_the_picture():
     """Sigma Advanced: "\u20b92.05 without other income" over a bar of \u20b92.02; the filing says 2.02."""
     q = [quarter(e, 1.3, 1.25) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.02, alt={"ex": 2.05, "x": 20.5})]
-    assert "1.25 to 2.02 without other income" in page(share(q), "return twoProfits().h6")
+    assert "1.25 to 2.02; as filed" in page(share(q), "return twoProfits().h6")
     large = [quarter(e, 13.0, 12.5, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 15.4, 15.2, x=905.0, alt={"ex": 15.21, "x": 905.5})]
-    assert "without other income 15.20 after 12.50" in page(share(large), "return twoProfits().s6")
+    assert "ts own business \u20b915.20 after 12.50" in page(share(large), "return twoProfits().s6")
 
 
 def test_the_largest_move_after_a_result_has_its_figure():

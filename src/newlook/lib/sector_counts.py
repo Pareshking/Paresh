@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.engine.metrics import drawdown
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.index_counts import falls as falls_of
@@ -38,6 +39,7 @@ class Moves:
 
 def lead(change: pd.Series, group: dict[str, str]) -> dict[str, list]:
     """{group: [points its middle company is ahead of the middle one of all, the middle one's own change, companies]}"""
+    once.step()
     of, middle = change.groupby(change.index.map(group)), change.median()
     return {g: [number(v.median() - middle, 4), number(v.median(), 4), len(v)] for g, v in of}
 

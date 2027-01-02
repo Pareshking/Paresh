@@ -52,15 +52,17 @@ def _share(s: str, **more) -> dict:
 
 
 def test_growth_that_is_not_known_is_not_drawn_at_nought():
+    """It stands in the grey strip at the right edge, with its name (S448: "Five cost over 100 times profit", and four dots stood above 100)."""
     held = [_share("AAA"), _share("BBB", g=-10), _share("LOSS", g=None, dr="no figure", xq=-5, xa=-9), _share("DARK", g=None, dr="no figure", xq=None, xa=None)]
     L = {"h": held, "of": 750, "from": 750, "no_results": 0, "dear": {"list_middle": None, "range_middle": 30}, "growers": None,
          "back": {"cost_less_than_middle_of_range": 0, "earned_more_of_20": 2, "cost_over_100_times": 0, "middle_growth_of_list_pct": None}}
-    dots, notes, rows = said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=[drawn.map(d=>d[0]),T_.backNot,PIC.table.rows.map(r=>r.slice(0,3))];",
+    dots, notes, rows = said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=[drawn,T_.backNot,PIC.table.rows.map(r=>r.slice(0,3))];",
                              [dict(L=L)], PICTURE)[0]
-    assert sorted(dots) == ["AAA", "BBB"]
-    assert "Loss lost money in the quarter and in the same one a year ago, other income left out, so there is no growth to draw and it is not drawn." in notes
-    assert "Of Dark we do not have both quarters, so it is not drawn." in notes
-    assert [r[0] for r in rows] == ["BBB", "AAA", "LOSS", "DARK"] and [r[2] for r in rows] == ["40"] * 4 and rows[2][1] == rows[3][1] == "\u2013"
+    at = dict(map(tuple, dots))
+    assert sorted(at) == ["AAA", "BBB", "DARK", "LOSS"] and min(at["DARK"], at["LOSS"]) > 800 > max(at["AAA"], at["BBB"])
+    assert "Loss lost money in the quarter and in the same one a year ago, other income left out, so there is no growth to tell and it stands in the grey strip." in notes
+    assert "Of Dark we do not have both quarters, so it stands in the grey strip." in notes
+    assert [r[0] for r in rows] == ["BBB", "AAA", "LOSS", "DARK"] and [r[2] for r in rows] == ["40"] * 4 and [r[1] for r in rows[2:]] == ["after a loss", "one of the quarters is not here"]
 
 
 def test_a_company_with_an_odd_tax_is_told_as_not_compared():
@@ -70,8 +72,8 @@ def test_a_company_with_an_odd_tax_is_told_as_not_compared():
          "back": {"cost_less_than_middle_of_range": 0, "earned_more_of_20": 2, "cost_over_100_times": 0, "middle_growth_of_list_pct": None}}
     dots, notes, rows = said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=[drawn.map(d=>d[0]),T_.backNot,PIC.table.rows.map(r=>r.slice(0,2))];",
                              [dict(L=L)], PICTURE)[0]
-    assert sorted(dots) == ["AAA", "BBB"] and rows[2] == ["GREAVES", "not compared"]
-    assert notes == "Greaves paid a tax under 0 or over 60 of 100 in the quarter or in the same one a year ago. Such profits are not compared, so it is not drawn."
+    assert sorted(dots) == ["AAA", "BBB", "GREAVES"] and rows[2] == ["GREAVES", "not compared: an odd tax"]
+    assert notes == "Greaves paid a tax under 0 or over 60 of 100 in the quarter or in the same one a year ago. Such profits are not compared, so it stands in the grey strip."
 
 
 def test_a_share_without_a_per_cent_is_not_told_as_a_loss():
@@ -86,11 +88,11 @@ def test_a_share_without_a_per_cent_is_not_told_as_a_loss():
              "back": {"cost_less_than_middle_of_range": 0, "earned_more_of_20": 2, "cost_over_100_times": 0, "middle_growth_of_list_pct": None}}
         return said(cut("dashboard", "function back(k,L){", "/* ---------- the leaders keep changing") + ";back('total_market',L);const out=T_.backNot;", [dict(L=L)], PICTURE)[0].replace("\u00a0", " ")
 
-    assert notes(sigma) == "Sigma earned \u20b945 Cr against almost nothing a year ago, other income left out: from so little we count no per cent, so it is not drawn."
+    assert notes(sigma) == "Sigma earned \u20b945 Cr against almost nothing a year ago, other income left out: from so little we count no per cent, so it stands in the grey strip."
     assert notes(shukra, fredun) == ("Shukra earned \u20b915 Cr against almost nothing and Fredun earned \u20b919 Cr against \u20b910 Cr a year ago, other income left out: "
-                                     "from so little we count no per cent, so they are not drawn.")
-    assert notes(after_loss) == "Triveni earned \u20b973 Cr against a loss of \u20b929 Cr a year ago, other income left out: from a loss we count no per cent, so it is not drawn."
-    assert "from so little or a loss we count no per cent, so they are not drawn." in notes(sigma, after_loss)
+                                     "from so little we count no per cent, so they stand in the grey strip.")
+    assert notes(after_loss) == "Triveni earned \u20b973 Cr against a loss of \u20b929 Cr a year ago, other income left out: from a loss we count no per cent, so it stands in the grey strip."
+    assert "from so little or a loss we count no per cent, so they stand in the grey strip." in notes(sigma, after_loss)
     assert notes(turned).startswith("Turned lost \u20b95 Cr after earning \u20b912 Cr a year ago, ")
     both = notes(sigma, _share("LOSS", xq=-5, xa=-9, **dark))
     assert "Sigma earned" in both and "Loss lost money in the quarter and in the same one a year ago" in both and "Sigma lost" not in both
@@ -110,8 +112,8 @@ def test_a_list_of_one_or_two_shares_has_its_steps():
     piece = cut("dashboard", "const leaves=", "\n") + "\n" + cut("dashboard", "function steps(v,k,L){", "/* ---------- the 20 as beads") + \
         f";steps({{M:'December',Mo:'December'}},'total_market',L);const out=[T_.stepHead,T_.stepOne{PLAIN},PIC.rest.h,(PIC.svg.match(/<text>[A-E][a-z]{{2}} /g)||[]).map(t=>t.slice(6,-1))];"
     one, two, three, five = said(piece, [_steps(1.07), _steps(1.07, 0.68), _steps(1.07, 0.68, 0.2), _steps(1.07, 0.68, 0.2, -0.1, -0.4)], PICTURE.replace("D={ages:{}}", "D={asked:{}}") + "const WAY=null,LATER='Not here yet: ',DAYS=21;")
-    assert one == ["One share added more than the month\u2019s whole gain.", "AAA added 1.1 points; the list gained 1.0.", "December, in one share", ["Aaa"]]
-    assert two == ["Two shares added more than the month\u2019s whole gain.", "AAA and BBB added 1.8 points; the list gained 1.6.", "December, in two shares", ["Aaa", "Bbb"]]
+    assert one == ["One share added more than the month\u2019s whole gain.", "AAA added 1.1 points; the portfolio gained 1.0.", "December, in one share", ["Aaa"]]
+    assert two == ["Two shares added more than the month\u2019s whole gain.", "AAA and BBB added 1.8 points; the portfolio gained 1.6.", "December, in two shares", ["Aaa", "Bbb"]]
     assert three[2:] == ["December, in three shares", ["Aaa", "Bbb", "Ccc"]]                                     # each name once
     assert sorted(five[3]) == ["Aaa", "Bbb", "Ccc", "Ddd", "Eee"]
 
@@ -147,8 +149,8 @@ const ROWS={'~names':{two:[{typed:'HEG',name:'HEG',into:['HEGAM','HEGRAPHITE']}]
     kept = lambda *g: dict(KEPT=dict(on="2026-07-01", st=dict(list="tm"), gone=list(g)))  # noqa: E731
     here, left = said(piece, [kept("INFY"), kept("INFY", "KABRA", "JBCHEPHARM", "FREDUN", "TCIEXP", "HEG", "ZZZ")], before)
     assert here == ["Gone since 1 July|Infosys: now 335th", []]                                                   # opens at once, as before
-    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer on the list|JB Chemicals: not traded now|Fredun: now in none of our lists"
-                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our lists", ["~names"]]
+    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer among these companies|JB Chemicals: not traded now|Fredun: now in none of our three groups"
+                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our three groups", ["~names"]]
 
 
 # ── Portfolio: a hair past the line, and no sector that can be counted ────────
@@ -161,8 +163,8 @@ def test_a_share_a_hair_past_the_line_is_told_by_that_line():
     assert got == ["20.04% below its one-year high", "20.0004% below its one-year high", "23.4% below its one-year high", "22.0% below its one-year high"]
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,shares:S.map(([s,hi])=>({s,hi}))});",
                  [dict(F=F, S=[["A", -20.04], ["B", -3]]), dict(F=F, S=[["A", -20.04], ["B", -22.8]]), dict(F=F, S=[["A", -20.0]])], flat + "const brief=s=>s,list3=and;")
-    assert young == ["One is past a selling line of the rules from January 2027: A, 20.04% below its one-year high.",
-                     "Two are past a selling line of the rules from January 2027: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling line of the rules from January 2027."]
+    assert young == ["One is past a selling limit of the rules from January 2027: A, 20.04% below its one-year high.",
+                     "Two are past a selling limit of the rules from January 2027: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling limit of the rules from January 2027."]
 
 
 def test_the_page_is_sent_the_depth_the_rule_compares(monkeypatch):

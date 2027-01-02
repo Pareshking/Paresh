@@ -157,7 +157,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     q = q[q["symbol"].isin(symbols)].copy()
     q = price_to_profit.with_parts(q, inputs)
     q["net"] = q["f_net"].fillna(q["net_profit"]) if "f_net" in q else q["net_profit"]
-    q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
+    q["lender"] = profits.as_reported(q)
     if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
         end = was = pd.NaT
         ends = []
