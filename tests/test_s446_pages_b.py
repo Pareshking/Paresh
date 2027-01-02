@@ -69,3 +69,12 @@ def test_a_place_in_it_is_told_after_the_first_ones(monkeypatch):
 def test_a_share_that_left_the_index_is_told_by_the_indexs_name(system, name):
     """Watchlist prints the reason as it is: "not in the 500" names nothing."""
     assert off_list_reasons(["X"], system, "2027-01-29", list_name=system) == {"X": f"not in the {name} from 29 Jan 2027"}
+
+
+def test_a_share_that_another_portfolio_holds_has_both_places_with_their_names():
+    """Bosch, held by the Nifty 500 portfolio alone: "61st of the 219 shares the rule counts" and, in the table of the selling limits, "49th"."""
+    tm, n500 = share().lists[0] | {"held": False, "among": 61, "ranked": 219}, {**share().lists[0], "k": "n500", "of": 500, "place": 50, "among": 49, "ranked": 164}
+    w, _ = said(lists=[tm, n500])
+    assert w["h5"] == "61st of the 219 shares the rule counts in the Nifty Total Market."
+    assert "<b>The Nifty 500 portfolio holds it:</b> there it is 49th of 164, and its selling limit is a place among those." in w["s5"]
+    assert "holds it:</b>" not in said(lists=[share().lists[0], n500])[0]["s5"]

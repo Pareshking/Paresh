@@ -600,6 +600,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         more, all_ = ranked(one) - one["pass"], f"among all {one['of']:,} it is {nth(one['place'])}"
         w["s5"] = f"It counts the {one['pass']} that pass both filters" + (f", and {number(more)} more that the portfolio holds" + (": this share is one of them." if f.fails and more > 1 else ": this share." if f.fails else ".") if more > 0 else ".") + \
             (f" The selling limit at {nth(one['buffer'])} is a place among these; {all_}." if ranked(one) > one["buffer"] else f" The selling limit at {nth(one['buffer'])} is a place among these, so it sells none now; {all_}.") + f" {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood past {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand past {nth(one['buffer'])} place." if len(week) > 1 else "")
+        holds = next((x for x in f.lists if x["held"]), None)
+        if holds and holds is not one and holds["among"] and k != "small":       # two places stood on one page, and no word said whose: 61st here, 49th in the table of the selling limits
+            w["h5"] = w["h5"].replace(" the rule counts.", f" the rule counts {LEFT[k]}.")
+            w["s5"] += f" <b>{ITS[holds['k']]} holds it:</b> there it is {nth(holds['among'])} of {ranked(holds)}, and its selling limit is a place among those."
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return

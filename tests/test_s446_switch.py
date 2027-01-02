@@ -71,3 +71,15 @@ def test_the_nifty_500_is_told_its_own_deepest_fall_and_its_own_past():
     assert "of ${num(E.length)} months.</b>${FELL(y.old.fall)}</p></article>" in page
     assert "k==='n500'&&Y(k)?.old?[[monthsOf(Y(k).months.filter(r=>r[1]===OUTK).map(r=>r[0]))" in page
     assert "${tm||k==='nifty_500'&&deeper" in dash and "deepest fall so far" not in dash
+
+
+def test_sentences_made_for_three_lists_are_true_of_four():
+    """Eleven sentences read by eye on 2 January: each was true of the older lists and false of, or silent on, the Nifty 500."""
+    js = {p: (pages.STATIC / f"pages/{p}/page.js").read_text(encoding="utf-8") for p in ("portfolio", "dashboard", "watchlist", "screener", "guide")}
+    assert "the falls of that one\\u2019s rule since 1999 are on Backtest" in js["dashboard"] and js["dashboard"].count("${tm?'':NOTYOURS}") == 2
+    assert "const fromClose=L.month&&(k==='total_market'||k==='nifty_500')" in js["dashboard"] and "L.ix.n!=='Nifty 1000'&&k!=='nifty_500'?'of larger companies'" in js["dashboard"]
+    assert "n5?/250 small/:" in js["dashboard"] and "L.k==='n500'?'':' or the Microcap 250'" in js["screener"]
+    assert "only the portfolios of the Total Market and the Nifty 500 have earlier months" in js["portfolio"] and "it sells by today\u2019s limits in every month" in js["portfolio"]
+    assert "in each of its four portfolios" in js["watchlist"] and "The four paper portfolios" in (pages.STATIC / "pages/watchlist/page.html").read_text(encoding="utf-8")
+    assert "Those of the Total Market and the Nifty 500 have" in js["guide"]
+    assert "@media (max-width:22.9em){.st tbody td:last-child{white-space:nowrap" in (pages.STATIC / "pages/screener/page.css").read_text(encoding="utf-8")
