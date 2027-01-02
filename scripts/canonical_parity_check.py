@@ -94,7 +94,7 @@ class RaisedWarnings:
 from src.core.config import (  # noqa: E402
     DEFAULT_LOOKBACK_WEIGHTS, RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
 )
-from src.engine import freeze_bundle, pipeline, rebalance_calendar, systems  # noqa: E402
+from src.engine import buy_after_sale, freeze_bundle, pipeline, rebalance_calendar, systems  # noqa: E402
 from src.engine.actions import plan_rebalance  # noqa: E402
 from src.engine.backtest_export import research_kwargs  # noqa: E402
 from src.engine.backtester import hold_cap_on, run_backtest  # noqa: E402
@@ -425,13 +425,16 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
     books = res.get("month_books") or {}
     labels = record_sector_map(sorted({s for bk in books.values() for s in bk["Symbol"]}))
     breaches = []
+    # A share that could not be sold, or not cut back (S390), stands beside the book the caps were applied to: it is no breach of theirs.
+    stuck = {x["month"]: {*x["locked"], *x["uncut"]} for x in res.get("waits") or []}
     for month, bk in books.items():
         w = pd.to_numeric(bk["Weight %"], errors="coerce").fillna(0.0)
-        by_ind = pd.Series(w.values, index=[labels.get(s, "Other") for s in bk["Symbol"]]).groupby(level=0).sum()
+        capped = ~bk["Symbol"].isin(stuck.get(month, ()))
+        by_ind = pd.Series(w.values, index=[labels.get(s, "Other") for s in bk["Symbol"]])[capped.values].groupby(level=0).sum()
         # From the 30 Nov 2026 signal kept holdings run to `hold_cap` (owner,
         # 8 Nov 2026); months before keep the 5% cap (track_record.config_for_month).
         stock_cap = config_for_month(TRACK_RECORD_CONFIG, month).get("hold_cap") or TRACK_RECORD_CONFIG["stock_cap"]
-        if (w.max() > stock_cap * 100 + TOL_PCT
+        if (w[capped].max() > stock_cap * 100 + TOL_PCT
                 or by_ind.max() > TRACK_RECORD_CONFIG["sector_cap"] * 100 + TOL_PCT
                 or w.sum() > 100 + TOL_PCT):
             breaches.append({"month": month, "max_stock": round(float(w.max()), 4),
@@ -459,6 +462,7 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
             "parity_research_default", basis, _benchmark_close=bench, sector_map=sec, **research_kwargs(),
             _membership=membership, backtest_months=months_to_cover(basis.index[-1], start),
             stateful_history=True, history_start=start.start_time, _actions=[],
+            _after_sale=buy_after_sale.for_run(RECORD_CONFIG, basis),      # None while the switch is off (S390)
         )
         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
         record("research_default", bool(rr["passed"]), counts=rr["counts"])
@@ -595,6 +599,12 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
         rank = _plan_labels(rank, system, ranked_on)
     prior = books[keys[-2]]["Symbol"].tolist()
     lb = res["live_book"].set_index("Symbol")
+    # Under "buy only after a sale" (S390) the plan is compared with the book the review chose, not with what the price limits let through of it:
+    # what was held before it, and its weights, as the run tells them.
+    review = next((x for x in reversed(res.get("waits") or []) if pd.Timestamp(x["signal"]) == signal), None)
+    if review is not None:
+        prior = list(review["before"])
+        lb = pd.DataFrame({"Weight %": {s: w * 100 for s, w in review["plan"].items()}})
     off = off_list_sells(prior, system, signal)
     ranked = rank[~rank["Symbol"].astype(str).isin(off)] if off else rank
     cfg, keep = live_config_at(signal), rules_at(signal)

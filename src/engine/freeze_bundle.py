@@ -25,6 +25,8 @@ input of the exact `run_backtest` call that struck the month, and its outputs.
                          checked later, not only its output
     no_buy_list.json     only for a book that reads one (S329, the practice book
                          "Best mix"): the dated list of the index it does not buy
+    after_sale.json      only for a run under "buy only after a sale" (S390, off): the
+                         closes at a price limit it read (run_backtest's `_after_sale`)
 
 The bundle is a zip with fixed timestamps and sorted members, filed on R2 under
 `record/freezes/<system>` for its month, as an immutable revision (protected in
@@ -60,7 +62,16 @@ DATASET_ROOT = "record/freezes"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # zip timestamps: the same inputs give the same bytes
 MEMBERS = ("frame.parquet", "benchmark.parquet", "membership.json", "screener_store.parquet")
 NO_BUY_LIST = "no_buy_list.json"   # beside MEMBERS, only where the run was given one
+AFTER_SALE, AFTER_SALE_VERSION = "after_sale.json", 5   # the same (S390); a bundle without it stays what version 4 is
 BOOK_COLUMNS = ["Period", "Period Start", "Action", "Symbol", "Price", "Weight %", "Return %"]
+# The day of the review a row belongs to, only on the rows of a later evening of it, when a locked sale finished (S390). Its book
+# month is the review's: the evening itself can fall in the half of a month in which a review buys the next month's book.
+REVIEW = "Review"
+
+
+def period_month(start, review=None) -> pd.Timestamp:
+    """The first day of the book month of the period from `start` (rebalance_calendar.fill_book), read from its review where it has one (S390)."""
+    return rebalance_calendar.fill_book(start if review is None or pd.isna(review) else review)
 
 
 def system_key(ledger_file: str | Path) -> str:
@@ -131,12 +142,15 @@ def month_book(tradebook: pd.DataFrame | None, month: str) -> list[dict[str, Any
     if before:
         keep.add(before[-1])
     month_start = first.normalize()
-    keep = {s for s in keep if rebalance_calendar.fill_book(s) <= month_start}
+    review = tb.groupby("Period Start")[REVIEW].first().to_dict() if REVIEW in tb.columns else {}
+    keep = {s for s in keep if period_month(s, review.get(s)) <= month_start}
     rows = tb[tb["Period Start"].isin(keep)]
-    cols = [c for c in BOOK_COLUMNS if c in rows.columns]
+    cols = [c for c in (*BOOK_COLUMNS, REVIEW) if c in rows.columns]
     out = rows[cols].sort_values(["Period Start", "Symbol", "Action"]).reset_index(drop=True)
     out["Period Start"] = out["Period Start"].dt.strftime("%Y-%m-%d")
-    return [_jsonable(r) for r in out.to_dict(orient="records")]
+    if REVIEW in out.columns:
+        out[REVIEW] = pd.to_datetime(out[REVIEW]).dt.strftime("%Y-%m-%d")
+    return [_jsonable({k: v for k, v in r.items() if k != REVIEW or isinstance(v, str)}) for r in out.to_dict(orient="records")]
 
 
 def holdings(book: list[dict[str, Any]]) -> dict[str, list[str]]:
@@ -171,12 +185,13 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
           actions: list, backtest_months: int, cfg: dict[str, Any], fingerprint: str,
           results: dict[str, float | None], book: list[dict[str, Any]],
           code_sha: str, sector_before: dict[str, dict[str, str]] | None = None,
-          no_buy_list: dict | None = None) -> bytes:
+          no_buy_list: dict | None = None, after_sale: dict | None = None) -> bytes:
     """The bundle's bytes. Deterministic: the same inputs give the same sha256.
 
     `sector_before`: the labels the cap read before each recorded TradingView change (run_backtest's
     argument, S264 C10-047), kept beside sector_map so the replay caps as the freeze did.
-    `no_buy_list`: run_backtest's `_no_buy_list` (S329), None for every book without that rule."""
+    `no_buy_list`: run_backtest's `_no_buy_list` (S329), None for every book without that rule; `after_sale`: its
+    `_after_sale` (S390), the same."""
     members = {
         "frame.parquet": _parquet_bytes(frame),
         "benchmark.parquet": _parquet_bytes(benchmark.rename("close").to_frame()),
@@ -185,9 +200,11 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
     }
     if no_buy_list is not None:
         members[NO_BUY_LIST] = json.dumps(no_buy_list, sort_keys=True, default=str).encode()
+    if after_sale is not None:
+        members[AFTER_SALE] = json.dumps(after_sale, sort_keys=True).encode()
     defaults = run_defaults(kwargs)
     meta = {
-        "bundle_version": BUNDLE_VERSION,
+        "bundle_version": BUNDLE_VERSION if after_sale is None else AFTER_SALE_VERSION,
         "system": system,
         "month": month,
         "as_of": pd.Timestamp(as_of).strftime("%Y-%m-%d"),
@@ -239,6 +256,7 @@ def read(data: bytes) -> dict[str, Any]:
         "membership": json.loads(raw["membership.json"]),
         "screener_store": raw["screener_store.parquet"],
         "no_buy_list": json.loads(raw[NO_BUY_LIST]) if NO_BUY_LIST in raw else None,
+        "after_sale": json.loads(raw[AFTER_SALE]) if AFTER_SALE in raw else None,
     }
 
 
@@ -311,8 +329,8 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
 
     meta = bundle["meta"]
     rb = meta["run_backtest"]
-    # The list is not in run_backtest's cache key (underscore-named), so its hash goes in with the frame's.
-    frame_sha = meta["members"]["frame.parquet"][:16] + meta["members"].get(NO_BUY_LIST, "")[:16]
+    # These two are not in run_backtest's cache key (underscore-named), so their hashes go in with the frame's.
+    frame_sha = "".join(meta["members"].get(name, "")[:16] for name in ("frame.parquet", NO_BUY_LIST, AFTER_SALE))
     result = run_backtest(
         f"freeze_replay_{meta['system']}_{meta['month']}_{frame_sha}",
         bundle["frame"],
@@ -325,6 +343,7 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
         _membership=bundle["membership"],
         _actions=rb["actions"],
         _no_buy_list=bundle.get("no_buy_list"),
+        _after_sale=bundle.get("after_sale"),
     )
     if result is None:
         raise RuntimeError("the bundle's backtest produced no result")
@@ -355,18 +374,24 @@ def held_books(result: dict[str, Any] | None) -> dict[str, dict[str, float]]:
     The books of the tradebook's periods (names bought or held), and the book formed at the last signal
     (`live_book`, with `live_meta`'s fill), which a freeze at a month's start has formed but not yet run a
     month on: the book the next month will be struck on (S185 phase 2: the gate compares it, owner 10 Dec 2026).
+    A book that changed again after its review (S390) counts as the review struck it: what the later evenings made of it
+    depends on how far the run's prices reach.
     """
     out: dict[str, dict[str, float]] = {}
     tb = (result or {}).get("tradebook")
     if tb is not None and len(tb) and {"Period Start", "Action", "Symbol", "Weight %"} <= set(tb.columns):
         tb = tb.assign(**{"Period Start": pd.to_datetime(tb["Period Start"])})
+        if REVIEW in tb.columns:
+            tb = tb[tb[REVIEW].isna()]
         held = tb[tb["Action"].astype(str).str.contains("BUY|HOLD")]
         for start, rows in held.groupby("Period Start"):
             out[f"{rebalance_calendar.fill_book(start):%Y-%m}"] = _named(rows["Symbol"], rows["Weight %"])
     live = (result or {}).get("live_book")
-    fill = ((result or {}).get("live_meta") or {}).get("fill_date")
+    meta = (result or {}).get("live_meta") or {}
+    fill = meta.get("review_fill", meta.get("fill_date"))
     if fill is not None and live is not None and len(live) and {"Symbol", "Weight %"} <= set(live.columns):
         out[f"{rebalance_calendar.fill_book(fill):%Y-%m}"] = _named(live["Symbol"], live["Weight %"])
+    out.update({w["month"]: dict(w["book"]) for w in (result or {}).get("waits") or []})
     return dict(sorted(out.items()))
 
 
@@ -524,6 +549,11 @@ def pins(system_books: dict[str, Any] | None,
             out.setdefault(start, book)
             seen_in.setdefault(start, month)
     return dict(sorted(out.items()))
+
+
+def later_evenings(system_books: dict[str, Any] | None) -> set[str]:
+    """The stored days on which a book changed between two reviews (S390). `pins` holds each as a book of its own, which is no month's book."""
+    return {str(row["Period Start"]) for entry in (system_books or {}).values() for row in (entry or {}).get("book") or [] if row.get(REVIEW)}
 
 
 def pins_digest(pinned: dict[str, dict[str, float]] | None) -> str:
