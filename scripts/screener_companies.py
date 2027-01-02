@@ -221,7 +221,7 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
     replaced = out[out["superseded_on"].astype(str) == day.isoformat()]
     print(f"{new['symbol'].nunique()} companies read, {out['symbol'].nunique()} held; {len(replaced)} row(s) of {replaced['symbol'].nunique()} changed since they were read last")
     company.write(out, store, day.isoformat())
-    show = company.for_pages(out)
+    show = company.for_pages(out[~out["symbol"].isin(weekly.not_for_the_pages(listed))])
     show.to_csv(csv, index=False, float_format="%.10g")
     print(f"wrote {store} ({len(out)} rows, {os.path.getsize(store) / 1024:.0f} KB) and {csv} ({len(show)} rows, {os.path.getsize(csv) / 1024:.0f} KB)")
     return 0

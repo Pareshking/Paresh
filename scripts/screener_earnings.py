@@ -206,23 +206,32 @@ def _save(cache: str, symbol: str, kind: str, text: str) -> None:
 
 REFUSED = "refused.txt"
 PERSON = re.compile(r"captcha|cf-chl|<title>\s*just a moment|unusual traffic|too many requests", re.I)
+LOGIN = re.compile(r"""<input[^>]*type=["']?password|<title>\s*(?:log ?in|sign ?in|register)\b""", re.I)     # S420: a page of the site that wants a name and a password
 
 
 def once(url: str, **kw) -> requests.Response:
     """requests.get for the read of every company (S359): the first refusal ends the run, without a second try. A refusal is
-    HTTP 403 or 429, or a page that asks for a person in the place of the company's."""
+    HTTP 403 or 429, or a page that asks for a person or for a login in the place of the company's."""
     resp = requests.get(url, **kw)
     if resp.status_code in (403, 429):
         raise Blocked(f"HTTP {resp.status_code} on {url}, not tried again")
     if 'id="top"' not in resp.text and PERSON.search(resp.text):
         raise Blocked(f"a page that asks for a person on {url}")
+    if 'id="top"' not in resp.text and (LOGIN.search(resp.text) or re.search(r"/(?:login|register)/", getattr(resp, "url", None) or "")):
+        raise Blocked(f"a page that asks for a login on {url}")
     return resp
 
 
-def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float, get=requests.get) -> tuple[str, requests.Response | None]:
-    """The consolidated page, found by symbol, then the id map's other ticker, then a name search."""
-    path = f"/company/{quote(symbol, safe='')}/consolidated/"
-    resp = _get(BASE + path, get, pause)
+def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float, get=requests.get, tries=()) -> tuple[str, requests.Response | None]:
+    """The consolidated page, found by symbol (or by `tries`, the codes the site may have it under, in order: S420), then the id map's other
+    ticker, then a name search."""
+    for n, code in enumerate(tries or [symbol]):
+        if n:
+            time.sleep(pause)
+        path = f"/company/{quote(code)}/consolidated/"
+        resp = _get(BASE + path, get, pause)
+        if resp is None or resp.status_code != 404:
+            break
     if resp is not None and resp.status_code == 404:
         twins = sorted(s for s, i in ids.items() if ids.get(symbol) and i == ids[symbol] and s != symbol)
         found = None
@@ -244,11 +253,12 @@ def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float
 
 
 def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str,
-          get=requests.get, minutes: float | None = None) -> str | None:
+          get=requests.get, minutes: float | None = None, pages: int | None = None, tries: dict[str, list[str]] | None = None) -> str | None:
     """Each of `symbols` not yet in the cache's manifest: its consolidated page, and its standalone page when the
     consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``; its accounts: ``stopped``). `labels`
     (symbol -> company name) is for the name search when the symbol finds no page. `get`: `once` for the read of every
-    company; `minutes`: no page is begun after so many. Answers why the site stopped the run, None when it did not."""
+    company; `minutes`: no page is begun after so many; `pages`: no company is begun after so many requests; `tries`: the codes a company's page
+    is asked for under, where its own is not the only one (S420). Answers why the site stopped the run, None when it did not."""
     os.makedirs(cache, exist_ok=True)
     if os.path.exists(os.path.join(cache, REFUSED)):
         os.remove(os.path.join(cache, REFUSED))
@@ -259,13 +269,21 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
     if limit:
         todo = todo[:limit]
     print(f"{len(todo)} to fetch, {len(manifest)} cached", flush=True)
-    began, refused = time.monotonic(), None
+    began, refused, asked = time.monotonic(), None, 0
+
+    def counted(url, **kw):
+        nonlocal asked
+        asked += 1
+        return get(url, **kw)
     try:
         for n, sym in enumerate(todo, 1):
             if minutes is not None and time.monotonic() - began > minutes * 60:
                 print(f"{minutes:g} minutes are over: {len(todo) - n + 1} company page(s) are left for the next run", flush=True)
                 break
-            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause, get)
+            if pages is not None and asked >= pages:
+                print(f"{asked} requests were made: {len(todo) - n + 1} companies are left for the next run", flush=True)
+                break
+            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause, counted, *([tries[sym]] if tries and sym in tries else []))
             entry = {"consolidated_url": BASE + path, "status": resp.status_code if resp is not None else None, "read": date.today().isoformat()}
             parsed = None
             if resp is not None and resp.status_code == 200:
@@ -275,7 +293,7 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
             if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest) or stopped(parse_company(resp.text).rows, newest)):
                 time.sleep(pause)
                 url = resp.url.replace("/consolidated/", "/")
-                alone = _get(url, get, pause)
+                alone = _get(url, counted, pause)
                 entry["standalone_url"] = url
                 entry["standalone_status"] = alone.status_code if alone is not None else None
                 if alone is not None and alone.status_code == 200:
@@ -445,6 +463,16 @@ def earnings(quarters: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
 
 
 R2_DATASET = "fundamentals/screener_quarters"   # the full history; the repo keeps the pages' copy only
+MISSING_CSV = os.path.join(ROOT, "data", "reference", "screener_missing.csv")      # S420: the companies read beyond the site's lists
+
+
+def not_for_the_pages(keep: set[str], path: str | None = None) -> set[str]:
+    """The companies scripts/screener_missing.py read into the stores that no list of the site has (`keep`): they stay out of the pages' two copies.
+    The new pages take the newest quarter that 6 of 10 companies of the file have (src/newlook/lib/profits.py quarter_of), and nobody reads these
+    companies again each quarter: with 1,100 of them in the file all pages would stand at the quarter they were read in. One that comes onto a list
+    is in `keep` and so in the copies, with all it has in the store."""
+    path = path or MISSING_CSV
+    return set(pd.read_csv(path, usecols=["code"], dtype=str, keep_default_na=False)["code"]) - set(keep) if os.path.exists(path) else set()
 
 
 def read_store(path: str | None, from_r2: bool, quarters_csv: str) -> pd.DataFrame | None:
@@ -552,6 +580,7 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
         print(f"wrote {store} ({os.path.getsize(store) / 1024:.0f} KB, every quarter kept)")
     # The pages' copy: the quarters the Stock page and the Indices build can use (13 back), not the whole history.
     now = plain_zero(current_rows(quarters))
+    now = now[~now["symbol"].isin(not_for_the_pages(keep))]
     now[now["quarter_end"] >= since].to_csv(quarters_csv, index=False, quoting=csv.QUOTE_MINIMAL)
     out, notes = earnings(now)
     out = publishable(out)

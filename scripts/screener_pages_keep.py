@@ -55,12 +55,12 @@ def pack(caches: list[str], out: str) -> int:
     return 0
 
 
-def from_r2(file: str) -> str:
+def from_r2(file: str, dataset: str = DATASET) -> str:
     from src.storage.r2 import R2Archive, R2Config
     from src.storage.reader import R2DatasetReader
     reader = R2DatasetReader(R2Archive(R2Config.from_env()))
     with open(file, "wb") as fh:
-        fh.write(reader.read_bytes(reader.resolve_current(DATASET)))
+        fh.write(reader.read_bytes(reader.resolve_current(dataset)))
     return file
 
 
