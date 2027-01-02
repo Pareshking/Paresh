@@ -88,8 +88,14 @@ class System:
         from src.loaders import app_pack, nse_calendar
         began = inception(self.system)
         lack = "the lists of its members" if membership_for(self.system) is None else None
-        if self.system not in COUNTED and not self.ledger.get("months") and self.as_of > began.end_time + FROZEN:
+        try:
+            kept = self._kept
+        except (OSError, ValueError) as exc:        # a record cut short, or another file under its name: this list's, not the page's (S446)
+            logger.warning("New look: the record of the %s list cannot be read: %s.", self.system, exc)
             lack = ledger_path(self.system).name
+        else:
+            if self.system not in COUNTED and not kept.get("months") and self.as_of > began.end_time + FROZEN:
+                lack = ledger_path(self.system).name
         for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
             lack = lack or (None if here else path.name)
         if not lack and without_nse():
@@ -114,11 +120,20 @@ class System:
         return self._book[1] or {}
 
     @cached_property
-    def ledger(self) -> dict:
+    def _kept(self) -> dict | None:
+        """The record as its file holds it; None for a list of COUNTED whose file is not here or holds no month yet."""
         from src.engine.systems import inception, ledger_path
         from src.engine.track_record import load_ledger
-        path, began = ledger_path(self.system), inception(self.system)
-        return load_ledger(path, began) if self.system not in COUNTED or path.exists() else self._counted(began)
+        path = ledger_path(self.system)
+        if self.system in COUNTED and not path.exists():
+            return None
+        held = load_ledger(path, inception(self.system))
+        return held if held.get("months") or self.system not in COUNTED else None
+
+    @cached_property
+    def ledger(self) -> dict:
+        from src.engine.systems import inception
+        return self._kept if self._kept is not None else self._counted(inception(self.system))
 
     def _counted(self, began: pd.Period) -> dict:
         """The finished months of a list whose record has not begun, from its own curve: what the monthly freeze would write for them (S446), in memory only."""

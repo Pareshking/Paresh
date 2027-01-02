@@ -320,7 +320,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
         "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "lists": out,
-        "limited": limit_trades.limited(limits, sorted({h["s"] for one in out.values() for h in one.get("h", ())})),   # a portfolio still being read has none
+        "limited": limit_trades.limited(limits, held_in(out)),
         "index": mf.index_today(market, day), "bad": how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]) if len(broad) else None,
         "twins": twins(lists), "growers": growers,
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
@@ -343,6 +343,11 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
 WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "outside": "whose the other income is, the results do not say",
                  "odd": "an odd tax or a one-off", "many": "many new shares within the year", "split off": "a part of the company was split off within the year",
                  "newest splits": "the newest splits are not here yet", "its trade": "whether other income is its trade is not known just now"}
+
+
+def held_in(out: dict[str, dict | None]) -> list[str]:
+    """Every share the portfolios of the page hold. One that could not be read is None, one still being read has no shares yet: the others stand (S446)."""
+    return sorted({h["s"] for one in out.values() if one for h in one.get("h", ())})
 
 
 def _announced_by() -> str | None:
