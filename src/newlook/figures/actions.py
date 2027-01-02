@@ -87,6 +87,11 @@ def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Time
 
 # ── the last change ───────────────────────────────────────────────────────────
 
+def in_order(why: str) -> str:
+    """The reason for a sale below both averages, in the order the rule is used (S438): the 200-day average first, the 50-day one as what would have kept it."""
+    return why.replace("below both its averages, of 200 and 50 days", "below its 200-day average and not above its 50-day one")
+
+
 def traded(y: System, px: pd.DataFrame, day: pd.Timestamp) -> dict:
     """The change of shares at a close, from the record's own trades: {day, left: [symbol, close, its part of the money before, because],
     came: [symbol, close, its part of the money]}."""
@@ -99,7 +104,7 @@ def traded(y: System, px: pd.DataFrame, day: pd.Timestamp) -> dict:
         d, w = before[-1]
         grown = w * (1 + bf._moves(px, w.index, d, day))
         part = grown / (grown.sum() + max(0.0, 1 - w.sum())) * 100
-    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 6), record.because(str(why))] for s, p, why in
+    return {"day": iso(day), "left": [[s, number(p, 2), number(part.get(s), 6), in_order(record.because(str(why)))] for s, p, why in
                                       g.loc[said.str.contains("SELL"), ["Symbol", "Price", "Reason / Signal"]].itertuples(index=False)],
             "came": [[s, number(p, 2), number(w, 6)] for s, p, w in g.loc[said.str.contains("BUY"), ["Symbol", "Price", "Weight %"]].itertuples(index=False)]}
 
@@ -126,7 +131,7 @@ def why_leaves(row: pd.Series, off: str | None, rules) -> str:
     if "close" in str(row.get("why")):
         return "no close on the day of the check"
     if not bool(row.get("EMA ok", True)):
-        return f"below both its averages, of {rules.exit_ema} and 50 days"
+        return f"below its {rules.exit_ema}-day average and not above its 50-day one"
     line, high = round((1 - rules.high_pct) * 100), row.get("vs 52W high %")
     if not bool(row.get("High ok", True)) and pd.notna(high):
         return f"{abs(number(high, 1 if abs(high) >= line + .05 else 2))}% below its one-year high"

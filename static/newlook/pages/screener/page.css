@@ -65,17 +65,19 @@
 .tb thead .by button{font-weight:var(--w-strong)}.tb thead button:hover span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}
 .tb thead button{position:relative}.ar{position:absolute;inset-block-start:-.05rem;inset-inline-end:.12rem;inline-size:.4rem;block-size:.4rem;border:solid var(--ink);border-width:2px 0 0 2px;rotate:45deg}.ar.d{rotate:225deg;inset-block-start:-.25rem}.lf .ar{inset-inline:.12rem auto}
 .tb tbody th{text-align:start;padding-inline-start:0}
-.nm{display:inline-block;position:relative;max-inline-size:100%}.nm a{line-height:1.18;padding-block-start:.1rem}.nm a>span{font-weight:var(--w-strong)}
+/* the whole of name and line under it leads to the share's page; the flag stands right behind the last word of the name, in the place its padding keeps, and never alone on a line */
+.nm{display:inline-block;position:relative;max-inline-size:100%;padding-block:.2rem;vertical-align:middle;line-height:1.18}.nm a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink2);text-underline-offset:.22em}.nm a:hover{text-decoration-thickness:1.5px;text-decoration-color:currentColor}.nm a::after{content:"";position:absolute;inset:-.2rem 0}.nm a>span{font-weight:var(--w-strong)}
 .tb tbody th small{display:block;font-size:var(--f-min);line-height:1.2;color:var(--ink2)}.tb tbody th small:empty{display:none}
 .onl{color:var(--yours-t);font-weight:var(--w-name);white-space:nowrap}.onl .dk{inline-size:.6rem;block-size:.6rem;margin:0 .3rem 0 0;vertical-align:.02em}
 .newtag{display:inline-block;line-height:1.05;margin-block-start:.2rem;border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.05rem .3rem 0;color:var(--ink);font-weight:var(--w-name)}
-.nm:has(.fl) .nl>span{padding-inline-end:1.75rem}.nm:has(.fl) .fl{inset-block:-.05rem auto}.nm .nl{margin-block:-.1rem;padding-block:0}.nm .nl>small{max-inline-size:100%}
-.fl{border:0;background:none;cursor:pointer;inline-size:1.9rem;block-size:1.9rem;display:inline-grid;place-items:center;color:var(--ink2);position:absolute;inset-inline-end:-.15rem;inset-block-end:-.35rem}.fl::after{content:"";position:absolute;inset:-.4rem -.35rem}.fl:hover{color:var(--ink)}.fl .ic{inline-size:.9rem;block-size:.9rem}
+.lwd{display:inline-block;padding-inline-end:1.7rem;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink2);text-underline-offset:.22em}.nm>small{max-inline-size:100%}
+.fl{border:0;background:none;cursor:pointer;inline-size:1.7rem;block-size:1.1rem;padding:0;margin-inline-start:-1.7rem;display:inline-grid;place-items:center;color:var(--ink2);position:relative;z-index:1;vertical-align:-.15em}.fl::after{content:"";position:absolute;inset:-.75rem -.5rem}.fl:hover{color:var(--ink)}.fl .ic{inline-size:.9rem;block-size:.9rem}
 .tb tr.r{cursor:pointer}.tb tr.r:hover>*{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}.tb tr.r:focus-visible{outline-offset:2px;position:relative;z-index:2}
 /* the open row and its card reach a little past the table on both sides, so their words stay in its columns */
 .tb{--bl:min(var(--gut),var(--s4));--hh:3rem}.tb thead th:first-child{box-shadow:calc(-1*var(--bl)) 0 0 var(--bg)}.tb thead th:last-child{box-shadow:var(--bl) 0 0 var(--bg)}
 .tb tr.op,.tb tr.card{--bg2:color-mix(in srgb,var(--ink) 5%,var(--bg));box-shadow:calc(-1*var(--bl)) 0 0 var(--bg2),var(--bl) 0 0 var(--bg2)}
 .tb tr.op>*{border-block-end-color:transparent}.tb tr.op>*,.tb tr.back>*{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+/* ringed: a share with "I hold it" ticked. The ring stands on the line of the name's first word, also when a long name takes two */
 .tb tr.my .nm a::before{content:"";display:inline-block;inline-size:.5rem;block-size:.5rem;border:2px solid var(--ink);border-radius:50%;margin-inline-end:.35rem}
 .tb td b{font-weight:var(--w-strong)}.tb td.by{font-weight:var(--w-name)}
 .tb td u{text-decoration:underline dotted;text-decoration-thickness:1.75px;text-underline-offset:.22em}
@@ -207,7 +209,9 @@
   
   .tb th,.tb td{padding-inline-start:.3rem}.tb thead button{font-size:var(--f-small);font-stretch:82%}.tb thead small{font-size:var(--f-min);font-stretch:80%}.tb th small .dk{inline-size:.55rem;block-size:.55rem;margin:0 .3rem 0 0;vertical-align:.02em}
   .tb tbody td,.tb tbody th{block-size:2.95rem}.tb tbody th{padding-block-end:.25rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.tb thead th{padding-block-end:.15rem}
-  .nm a{font-stretch:90%;line-height:1.12}.fl{inline-size:1.7rem}.tb tbody th small{font-stretch:90%}
+  .nm{line-height:1.12}.nm a{font-stretch:90%}
+  /* the arrow at the row's end stands inside the page's margin, as every other thing */
+  .tb tr.r>td:last-child,.tb thead tr>*:last-child,.n5 td:last-child{padding-inline-end:.85rem}.tb tr.r>td:last-child::after{inset-inline-end:.1rem}.tb tbody th small{font-stretch:90%}
   .lf+.lf,.tb .lf{padding-inline-start:.3rem}
   .ln-row p{padding:.4rem .6rem .3rem;font-size:var(--f-note)}
   .after .fine{margin:0}.morebtn .btn{flex:1}.acts.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5rem;margin-block-start:.4rem}
@@ -236,3 +240,5 @@
 .scr label.off{opacity:.45;pointer-events:none}
 /* letters at 150% on a phone leave 260 px: nothing makes the page wider than the screen (S422) */
 @media (max-width:19em){.out .tx,.say .tx{white-space:normal;text-align:start}.out{min-inline-size:0}.stp{gap:.3rem}.stp small{font-stretch:75%}.stp .sb{inline-size:100%;min-inline-size:0}}
+/* a change with its span before it, kept on one line */
+.m1{white-space:nowrap;margin-inline-end:.45rem}.m1 i{font-style:normal;color:var(--ink2);font-weight:var(--w-text)}

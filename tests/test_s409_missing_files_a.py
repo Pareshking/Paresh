@@ -360,7 +360,7 @@ def test_the_watchlist_says_that_the_market_is_not_here():
 
 
 def test_the_screener_says_that_the_market_is_not_here():
-    piece = "const MONTHS={1:'a month',6:'6 months',12:'a year'},O=(k,v,t)=>t,pmp=v=>v+'%',g={" + cut("screener", "t:'Ahead of the market'", "},\n") + "};const out=[g.o().flat(),g.n()]"
+    piece = "const SP={1:'1M',3:'3M',6:'6M',9:'9M',12:'1Y'},MONTHS={1:'a month',6:'6 months',12:'a year'},O=(k,v,t)=>t,pmp=v=>v+'%',g={" + cut("screener", "t:'Ahead of the market'", "},\n") + "};const out=[g.o().flat(),g.n()]"
     gone, here = said(piece, [{"M": {"ix": {"1": None, "6": None, "12": None}, "asof": "2026-12-31"}}, {"M": {"ix": {"1": 2, "6": 3, "12": 4}, "asof": "2026-12-31"}}])
     assert [gone[0], gone[1].replace("\u00a0", " ")] == [[], "Not here yet: the close of the Nifty Total Market on 31 December."]
     assert len(here[0]) == 3 and here[1].startswith("The market is the Nifty Total Market: 2% in a month")
