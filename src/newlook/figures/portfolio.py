@@ -41,8 +41,8 @@ FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "mom
     "book_exposure.csv", "reference/nse/symbolchange.csv", "price_limits.json", "at_limit.csv", "reference/nse/founders.csv",
     *(s.ledger_path.name for s in SHADOWS.values()))       # the practice portfolios: a file each, written when its first month is recorded
 OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MARKET), ("Nifty 500", "nifty_500"), ("Momentum 50", "nifty500_momentum_50"),
-          ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
-          ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", yardstick.MICRO))
+          ("Nifty Midcap 150", "nifty_midcap_150"), ("Nifty Smallcap 250", "nifty_smallcap_250"),
+          ("The 500, each counted the same", "nifty500_equal_weight"), ("Nifty Microcap 250", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
 GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), *((SIZE[n], "nifty_" + n.lower().replace(" ", "_")) for n in SIZE))     # one share's size, as its own page calls it
 YOUNG = ("smaller_companies", "nifty_1000")
@@ -328,7 +328,7 @@ def exposures(y: System, history: dict) -> pd.DataFrame:
 
 
 def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dict:
-    """{lists: their days, size: [100 largest, 150 middle, 250 small, 250 micro] of each and of today, sectors: [sector, part in each, today]}."""
+    """{lists: their days, size: [Nifty 100, Midcap 150, Smallcap 250, Microcap 250] of each and of today, sectors: [sector, part in each, today]}."""
     by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
     size, sector = by("size"), by("industry")
     kind = {"nifty_50": "Large", "nifty_next_50": "Large", **{index: k for k, index in SIZE_INDEX.items()}}
@@ -508,7 +508,7 @@ def make(site: Any) -> dict:
     ex = exposures(tm, history)
     out["made_of"] = made_of(tm, ex, held, history)
     money = bf.market_money(index.close)
-    out["small_market"] = None if money is None else number(money["250 small"] + money["250 micro"], 4)
+    out["small_market"] = None if money is None else number(sum(money[n] for n, k in bf.SIZES if k in (SIZE_INDEX["Small"], SIZE_INDEX["Micro"])), 4)       # by the index, not by a name that may change
     cap = pd.to_numeric(tm.ranking["Market Cap (Cr)"], errors="coerce")
     held_by = founders.on(day)                  # an index counts only what the founders do not hold; without that list the whole value of each company
     if len(held_by):

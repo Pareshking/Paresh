@@ -221,3 +221,12 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 #t-all thead th:nth-child(5){max-inline-size:8rem;min-inline-size:7.4rem}@media (min-width:48em){#t-all thead th:nth-child(5){max-inline-size:none}#t-all th:nth-child(5) .sort{max-inline-size:none;inline-size:10rem}}/* says what a place is counted in, and is no taller than its neighbours */
 @media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
 .asfigs{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:var(--w-name);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2)}
+/* a name in the picture of the shares opens the share's page: its link lies over it, above the slider */
+.toshare{position:absolute;z-index:3;block-size:28px;border-radius:4px}.toshare:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* the trades: what kind they are stands once above them, and the reason for a sale may take two lines */
+.wide-t .grp th{text-align:start;padding-inline-start:0;font-weight:var(--w-strong);padding-block:.6rem .15rem}.wide-t .grp span{position:sticky;inset-inline-start:0}
+#t-trades td:nth-child(8){white-space:normal;min-inline-size:11rem}
+/* the practice portfolios: under each, over the whole width, what it does otherwise */
+#t-practice tr:has(+.d)>*{border-block-end:0;padding-block-end:0}#t-practice .d td{text-align:start;font-weight:var(--w-text);white-space:normal;font-size:var(--f-small);line-height:1.3;color:var(--ink2);padding-block-start:0;padding-inline-start:0}
+#t-deep{margin-block-start:var(--s4)}
+@media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}

@@ -111,3 +111,76 @@ def test_the_heading_of_the_falls_tells_the_falls():
 def test_the_deepest_fall_since_1999_is_backtests_own():
     held, got = json.loads(past_prices.TESTED.read_text(encoding="utf-8")), portfolio.on_backtest()["deep"]
     assert got["pct"] == pytest.approx(held["own"]["sets"][0]["fall"], abs=.06) and got["low"] == held["R"]["jan"]["deep"]["low"] and got["since"] < "1999-08"
+
+
+def test_the_sizes_carry_the_names_of_the_exchange():
+    """A reader looked for the Smallcap 250 and read "250 small": NSE's name always stands, a plain word at most before it."""
+    import re
+
+    old = re.compile(r"150 middle|250 (?:small|micro)\b|100 largest")
+    for f in ("static/newlook/pages/portfolio/page.js", "static/newlook/pages/portfolio/page.html", "src/newlook/figures/portfolio.py"):
+        assert not old.findall((ROOT / f).read_text(encoding="utf-8")), f
+    assert {n for n, k in portfolio.OTHERS if k.endswith("250") or k.endswith("150")} == {"Nifty Midcap 150", "Nifty Smallcap 250", "Nifty Microcap 250"}
+
+
+def test_the_months_of_the_market_are_nobodys_reckoning():
+    """Under "The market" the months to September stood hatched and "worked out", though the exchange itself keeps that index."""
+    piece = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8").split("function monthly(){")[1].split("\n}\n")[0]
+    assert "ours=see!=='b'" in piece and "!ours?{...o,k:'B'}:o" in piece
+    for words in ("kinds=[['A'", "without a frame, are worked out too", "worked-out and ${num(BOTH.live)} live months", "${CHANGED}", "KIND[o.k]"):
+        before = piece.split(words)[0].rsplit("\n", 1)[-1] + piece.split(words)[1].split("\n")[0]
+        assert "ours" in before, words
+
+
+def test_each_name_in_the_picture_of_the_shares_opens_its_page():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    piece = js.split("function hold(){")[1].split("\n}\n")[0]
+    assert "data-share=" in piece and "a.href=toShare(r.k)" in piece and "': its own page'" in piece
+    assert ".toshare{position:absolute;z-index:3" in (ROOT / "static/newlook/pages/portfolio/page.css").read_text(encoding="utf-8")      # above the slider, which takes every press
+
+
+def test_the_kind_of_a_trade_stands_once_above_the_trades():
+    """Twenty rows ended in "still held", and the table was cut at 1440 px in just that column."""
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    piece = js.split("tb('t-trades',")[1].split("\n")[0]
+    assert "'Kind'" not in piece and "held:'Still held'" in piece and 'colspan="8"' in piece
+    assert "[null,V(d[3]),'Momentum 50']" in js and "[I2,V(d[3])" not in js and "[I2,z(d[3])" not in js      # no sign in the key for a line that is not drawn
+
+
+def test_each_practice_portfolio_says_what_it_does_otherwise():
+    """Under three portfolios nine more names stood, and nobody said what they are. A new one in the engine needs its line here."""
+    import re
+
+    from src.engine.track_record import SHADOWS
+
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    line = next(r for r in js.split("\n") if r.startswith("const PRDIFF={"))
+    told = dict(re.findall(r"(?:'([^']+)'|(?<=\{)\w+):'([^']+)'", line)) | {"Recommendation": re.search(r"\{Recommendation:'([^']+)'", line)[1]}
+    assert {s.name.removesuffix(" (shadow)") for s in SHADOWS.values()} <= set(told)
+    c = {k: s.config for k, s in SHADOWS.items()}
+    assert c["recommendation"]["ema_period"] == 200 and "200-day" in told["Recommendation"]
+    assert c["high90"]["high_pct"] == .9 and "10%" in told["Near-high 90%"] and SHADOWS["breadth_long"].breadth_rule == (.6, .5)
+    assert c["mid25"]["buffer_n"] == 75 and "75th" in told["Mid lookback, 25 names"] and c["long20"]["buffer_n"] == 60 and "60th" in told["Long lookback, 20 names"]
+    assert c["best_mix"]["no_buy_index"] == "nifty_100" and all(c[k]["score_skip"] == 5 for k in ("skip5", "loose_exit_skip5", "best_mix"))
+
+
+def test_the_smallest_sum_comes_before_the_crores():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    part = js.split('<div class="part" id="sell">')[1].split("</div>\n")[0]
+    assert part.index("lakh1(F.whole.all)") < part.index("Cr could be sold in one day") < part.index("wholeLine(F.whole)") < part.index("a usual day")
+
+
+def test_the_year_stands_once_above_its_rows():
+    """ "2026" broke every month over two lines, and "worked out" with one date stood nine times under each other."""
+    piece = "const OUTK='worked out',YR4=s=>s.slice(0,4),longDay=s=>s;" + cut("portfolio", "const byHead=", ";\n") + ";" + cut("portfolio", "const madeHead=", ";\n") + \
+        ";const out=byHead(L,madeHead,5,r=>r[0]+' ').replace(/<[^>]+>/g,'|').replace(/\\|+/g,'|');"
+    L = [["2026-08", "worked out", 0, "2026-10-01"], ["2026-09", "worked out", 0, "2026-10-01"], ["2026-10", "live", 0, "2026-11-03"], ["2027-01", "running", 0, None]]
+    assert said(piece, [dict(L=L)]) == ["|2026: worked out on 2026-10-01|2026-08 2026-09 |2026: live|2026-10 |2027: live|2027-01 "]
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    assert all(f"byHead({x}" in js for x in ("F.quarters,", "M0,", "F.made,")) and "'Month','Kind'" not in js
+
+
+def test_how_long_a_good_rule_can_be_behind_is_said_in_plain_words():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    assert "Even a rule 5 points a year better, before tax, is behind after one year ${P(N(1))}, after five ${P(N(5))}." in js and " cases, after five in " not in js
+    assert " in 10 random portfolios" not in js and "`beat about ${10*(Math.round(r[8]/10)||1)} of 100`" in js      # one way of counting in one column

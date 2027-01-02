@@ -87,7 +87,7 @@ def test_a_share_held_keeps_its_place_by_every_other_selling_line_not_by_the_ave
 
 def test_the_numbers_in_the_sentences_come_from_the_settings():
     assert RULES["floor"] == [2000, 1000] and RULES["thin"] == 10 and RULES["link"] == 90 and RULES["n1000"] == ["2026-11-12", "2026-11-16"]
-    script = re.sub(r"/\*.*?\*/", "", re.sub(r"const PRNAME=.*", "", PAGE), flags=re.S)        # the practice portfolios' names say their own rules
+    script = re.sub(r"/\*.*?\*/", "", re.sub(r"const PR(?:NAME|DIFF)=.*", "", PAGE), flags=re.S)        # the practice portfolios' names say their own rules
     for typed in (r"₹[12],000", r"1[26] November", r"October 2027", r"₹10 Cr", r"\b90 (trading )?days", r"\b20 shares", r"\b20 equal", r"to 5%", r"15%", r"\b40th place", r"200-day", r"50-day", r"\b0\.3%"):
         assert not re.search(typed, script), typed
 
