@@ -1,4 +1,4 @@
-"""The Screener's figures: a row for every share of the three lists, by which the page orders and filters in the reader's browser.
+"""The Screener's figures: a row for every share of the four lists, by which the page orders and filters in the reader's browser.
 
 The places, the filters and what the file holds are the site's published ranking; the place among those that pass is exit_watch.qualified_ranks,
 Best mix is ranking_view.best_mix_now: what today's Screener shows comes from the same functions.
@@ -62,7 +62,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the other two are read."""
+    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the others are read."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 

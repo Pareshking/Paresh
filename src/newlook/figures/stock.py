@@ -1,4 +1,4 @@
-"""The stock page's figures (S388): one share, whichever the site knows: a ranked one of the three lists, another share of the exchange, a new
+"""The stock page's figures (S388): one share, whichever the site knows: a ranked one of the four lists, another share of the exchange, a new
 listing, one whose code changed, one that is gone. The first page whose figures hang on the address (`asks` in its page.json).
 
 What all shares have in common is read once for a day's prices and kept in memory (`Ground`, about eight seconds); a share is then a matter of a
@@ -51,7 +51,7 @@ NOT_HELD = {
 
 
 class Later(dict):
-    """What is worked out for a list when the first share of it is asked for: the wait of a first visit is that of one list, not of three."""
+    """What is worked out for a list when the first share of it is asked for: the wait of a first visit is that of one list, not of all."""
 
     def __init__(self, make):
         super().__init__()
@@ -1094,7 +1094,7 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
 
 def _placed(g: Ground, s: str, at: dict, d: dict) -> None:
     x = at["lists"][0]
-    name = {"tm": "the Nifty Total Market", "n1000": "the Nifty 1000", "small": "the smaller companies"}
+    name = {"tm": "the Nifty Total Market", "n1000": "the Nifty 1000", "small": "the smaller companies", "n500": "the Nifty 500"}
     d |= {"of": x["of"], "place": x["place"], "score": x["score"], "five": [*x["ago"], x["place"]], "other": [[name[o["k"]], o["place"], o["of"]] for o in at["lists"][1:]], "pass": x["pass"], "ranked": x["ranked"], "list": x["k"]}
     w = _weeks(g, x["k"])
     row = w["place"].get(s)

@@ -1,4 +1,4 @@
-"""Every share the new pages can be asked about: the ranked ones of the three lists, the other listed ones, those that left, with their
+"""Every share the new pages can be asked about: the ranked ones of the four lists, the other listed ones, those that left, with their
 closes and their changes. Read once for Watchlist and Data; the table of names alone (`names`) serves the Guide too and is kept."""
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from src.newlook.lib.book_figures import iso, number
 MARKET = "nifty_total_market"
 FIRST = pd.Timestamp("2012-02-21")                            # of NSE's index file
 YEARS = 4                       # of trading days the pages look back at the most; the index began in October 2021
-LISTS = ("total_market", "nifty_1000", "nifty_500", "smaller_companies")
+LISTS = ("total_market", "nifty_1000", "smaller_companies", "nifty_500")      # the pages read some figures by their place here (Guide, Watchlist): a new list goes last
 ORDER = ("total_market", "smaller_companies", "nifty_1000", "nifty_500")      # whose place a share shows that stands in two of them; every share of the Nifty 500 stands in the first
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "corporate_actions_log.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/MANIFEST.json",
@@ -129,7 +129,7 @@ def closes(lists: dict[str, systems.System | None], day: pd.Timestamp, codes, ch
 
 
 def of_the_day(site: Any, page: str, first: bool = False) -> tuple[dict[str, systems.System | None], pd.Timestamp, pd.DatetimeIndex, pd.Series]:
-    """(the three lists, None for one that is not here or stands on another day; the day of the prices; the market's trading days to
+    """(the four lists, None for one that is not here or stands on another day; the day of the prices; the market's trading days to
     it; the market's index). `first`: only the Nifty Total Market's list."""
     lists = {k: None for k in LISTS} | systems.all_of(site, *(systems.FIRST if first else ()))
     tm = lists["total_market"]

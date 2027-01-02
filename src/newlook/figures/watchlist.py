@@ -45,7 +45,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the Nifty Total Market's shares before a reader who has no figures yet, while the other two lists
+    """`site.show`, when there is one, puts the Nifty Total Market's shares before a reader who has no figures yet, while the other lists
     and the closes of every other share are read (a new machine, or a change of this page's code)."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
