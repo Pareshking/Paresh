@@ -84,7 +84,7 @@ function swap(L){
     J.slice(0,first).map(g=>li(g.n,g.p==null?'':pl(g)+' place')).join('')+(J.length>first?li(`${J.length-first} more`,J.slice(first).map(g=>`${g.z} ${pl(g)}`).join(', ')):'')].map(t=>t||li('Nobody',''));
 }
 function hero(v,k,L){
-  const tm=k==='total_market',fw=v.none?null:fallWords(v),date=day(v.asOf),W=v.next[0],B=v.next[1],out=L.leaving?.length??0,come=L.joining?.length??0;
+  const tm=k==='total_market',fw=v.none?null:fallWords(v),date=day(v.asOf),W=v.next[0],B=v.next[1],out=L.leaving?.length??0,come=L.joining?.length??0,same=!out&&!come;
   /* no portfolio yet, or a list that could not be read: one sentence and two ways on, nothing else (inventory D51) */
   $$('[data-if="list"]').forEach(e=>e.hidden=!!v.none);$$('[data-if="nolist"]').forEach(e=>e.hidden=!v.none);$('#stops').hidden=!!v.none;$('.pick').hidden=KEYS.every(q=>LISTS[q].none&&!LISTS[q].lost);
   if(v.none){put('kick',L.lost?'Paper list: '+L.name:'Dashboard');$('#h1').textContent=L.reading?`The ${L.mid||L.name} list is being read.`:L.lost?`The ${L.mid||L.name} list could not be read just now.`:L.empty?`The ${L.mid||L.name} list holds no share now.`:'There is no paper list yet.';
@@ -96,11 +96,13 @@ function hero(v,k,L){
   $('#band').classList.toggle('lit',v.phase==='evening'||v.phase==='buying');
   $('#h1').innerHTML=HEAD(v.phase==='late'?`These prices are <em class="date">${num(v.late)} trading day${v.late>1?'s':''} late.</em>`
     :v.phase==='evening'?(out||come?`${v.now.slice(0,10)===W?'Tonight\u2019s':'The new'} list: ${leaves(out,come)}.`:'The new list is the old one: no share leaves.')
+    :same&&v.phase!=='between'?`No share ${v.phase==='buying'?'leaves the list at today\u2019s close':'left the list at '+(v.now.slice(0,10)===B?'today\u2019s close':'the close of '+day(B,{wd:1}))}.`
     :v.phase==='buying'?'The new list is bought at today\u2019s close.'
     :v.phase==='bought'?`The new list was bought at ${v.now.slice(0,10)===B?'today\u2019s close':'the close of '+day(B,{wd:1})}.`
     :`<span>The <em class="li">list</em> is ${v.idx==null?`${v.now_<0?'down':'up'} ${un(v.now_)} since ${longDay(L.start)}`:`${versus(v.now_,v.idx)} ${L.ix.own?'its <em class="mk">index</em>':'the <em class="mk">market</em>'}`}.</span> <span>No trades before ${soonDay(B,v)}.</span>`);
   const way=`<a href="${toList('actions',k,'tonight')}">Actions</a>`;
-  put('intro',v.phase==='evening'?`The list changes at the close of <b>${day(B,{wd:1})}</b>.${W===D.calendar.new_rules[0]?' It is the first one made by the rules from January 2027.':''}`
+  put('intro',same&&v.phase!=='late'&&v.phase!=='between'?`The same shares stay until the next check, on <b>${day((SCHED[SCHED.indexOf(v.next)+1]||v.next)[0],{wd:1})}</b>.`
+    :v.phase==='evening'?`The list changes at the close of <b>${day(B,{wd:1})}</b>.${W===D.calendar.new_rules[0]?' It is the first one made by the rules from January 2027.':''}`
     :v.phase==='buying'||v.phase==='bought'?`${cap(shares(out))} ${v.phase==='buying'?`leave${out===1?'s':''} and ${num(come)} join${come===1?'s':''}`:`left and ${num(come)} joined`}. The names are on ${way}.${v.phase==='bought'?' The figures below are still the old list\u2019s, from before it.':''}`
     :`<span class="wide">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20. <a class="how" href="guide#made">How the rule works, in the <span class="nb">Guide${ico('right')}</span></a> This page follows them on paper: no real money is in them. No advice: shares can lose you money.</span><span class="slim">Once a month a fixed rule ranks shares by how strongly and steadily they have risen, and picks 20: on paper, with no real money. No advice: shares can lose you money. <a class="how" href="guide#made">How the rule works, in the <span class="nb">Guide${ico('right')}</span></a></span>`);
   /* one box, most urgent line first */
@@ -140,11 +142,11 @@ function hero(v,k,L){
   put('next',v.phase==='late'?`<span class="wideonly">We do not know until the prices arrive. The check, when the rule ranks again, ${gone(W,v.now)?'was':'is'} due at the close of <b class="nb">${day(W,{wd:1})}</b>; it ${gone(B,v.now)?'was to buy and sell':'buys and sells'} at the close of <b class="nb">${day(B,{wd:1})}</b>.</span>`
     :v.wait?`The check was at the close of <b class="nb">${day(W,{wd:1})}</b>. Its prices are not here yet: they come late in the evening, or by nine the next morning. It buys and sells at the close of <b class="nb">${day(B,{wd:1})}</b>.`
     :v.phase==='between'?`<span class="wideonly">The next check, when the rule ranks again, is at the close of <b class="nb">${day(W,{wd:1})}</b>; it buys and sells at the close of <b class="nb">${day(B,{wd:1})}</b>.</span> ${out?'':`<span class="wide">On ${date}\u2019s prices <b>no share would leave</b>.</span><span class="slim">On ${date}\u2019s prices no share would leave.</span>`}`
-    :`<span class="wideonly">The new list ${v.phase==='bought'?'was':'is'} bought at the close of <b>${day(B,{wd:1})}</b>.${v.phase==='bought'?' Its first prices are not here yet.':''} The next check is on <b>${day((SCHED[SCHED.indexOf(v.next)+1]||v.next)[0],{wd:1})}</b>.</span>`);
+    :same?'':`<span class="wideonly">The new list ${v.phase==='bought'?'was':'is'} bought at the close of <b>${day(B,{wd:1})}</b>.${v.phase==='bought'?' Its first prices are not here yet.':''} The next check is on <b>${day((SCHED[SCHED.indexOf(v.next)+1]||v.next)[0],{wd:1})}</b>.</span>`);
   $('#days').innerHTML=v.days.map(d=>{const s=SCHED.find(x=>x.includes(d)),told=(L.results||[]).filter(([q,c])=>q===d&&L.by[c]).map(([,c])=>L.by[c].z),t=!s?told.length?`Results: ${told.length<3?and(told):num(told.length)+' shares'}`:'Nothing due':v.phase==='late'?(s[0]===d?(gone(d,v.now)?'The check was due':'The check is due'):gone(d,v.now)?'The trades were due':'Trades due at the close'):s[0]===d?'<span class="wide">Next check at the close</span><span class="slim">Next check: the rule ranks again</span>':v.phase==='between'?'<span class="wide">Trades at the close</span><span class="slim">It buys and sells at the close</span>':'New list bought at the close';
     return `<div${s?' class="on"':''}><span class="d">${WD[dt(d).getUTCDay()].slice(0,3)} <b>${dt(d).getUTCDate()}</b></span><span class="w">${t}</span></div>`}).join('');
   put('stop1',v.late?'<b>That is all we know</b> until new prices arrive.':'<b>That is today.</b> You can stop here.');
-  put('done',`<b>That is everything.</b> The next reason to open this page is ${v.phase==='late'||v.phase==='bought'||v.wait?'the arrival of new prices':v.phase==='between'?(soonDay(W,v)===day(W)?'the close of '+day(W):wday(W)+'\u2019s close'):'the close of '+day(B,{wd:1})}.`);
+  put('done',`<b>That is everything.</b> The next reason to open this page is ${v.phase==='late'||v.phase==='bought'||v.wait?'the arrival of new prices':v.phase==='between'?(soonDay(W,v)===longDay(W)?'the close of '+longDay(W):wday(W)+'\u2019s close'):'the close of '+day(B,{wd:1})}.`);
   liveChart(v,L);
 }
 /* how rare is this fall: four-day falls only, one count everywhere */

@@ -104,7 +104,8 @@ def rupees_traded(px: pd.DataFrame, volume: pd.DataFrame | None) -> pd.DataFrame
     if volume is None:
         return pd.DataFrame(index=px.index)
     have = [s for s in px.columns if s in volume.columns]
-    return (volume[have].reindex(px.index) * px[have] / CRORE).dropna(how="all")
+    days = px.index.intersection(volume.index[volume.notna().any(axis=1)])          # a session is one for the market: a halted share asked for alone has none of its own
+    return volume[have].reindex(days) * px.loc[days, have] / CRORE
 
 
 def usual_day(rupees: pd.DataFrame, sessions: int = LATELY) -> pd.Series:

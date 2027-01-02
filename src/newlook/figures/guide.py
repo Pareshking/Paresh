@@ -350,7 +350,7 @@ def make(site: Any, first: bool = False) -> dict:
     dots = past.get("next_month")
     moves = past.get("moves")
     d = {
-        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied,
+        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied, "begun": int(bool(tm.ledger.get("months"))),
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),

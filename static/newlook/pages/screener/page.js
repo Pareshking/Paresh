@@ -713,7 +713,7 @@ history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
 /* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
 let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
-const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER||LOST.length?location.href:query()||location.pathname)};
+const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown,list:S.list},'',LATER||LOST.length?location.href:query()||location.pathname)};
 const stepOff=()=>{SIL=1;history.back()},stood=()=>history.replaceState({...now(),y:Y0},'');
 /* where the reader stood when he chose: before anything is drawn anew, and the page perhaps shorter */
 let Y0=0;QUEUE.do($('#bar'),()=>{Y0=scrollY});['click','change','submit','keydown'].forEach(t=>addEventListener(t,()=>{Y0=scrollY},true));
@@ -795,7 +795,7 @@ document.addEventListener('click',e=>{
   else if(d.do==='clear'){clear();go();if(!inSheet)refocus(document,'#fa [aria-selected=true]')}
   else if(d.do==='close')$('#sheet').close();else if(d.do==='shut')shut();
   else if(d.do==='file')file();else if(d.do==='keep')keep();
-  else if(d.do==='link'){const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>tell('The link is copied: it opens this choice, at the newest prices.'),()=>tell('The address of this page opens this choice, at the newest prices: copy it from the top of the browser.'))}
+  else if(d.do==='link'){const a=new URL(location.href);if(!a.searchParams.has('list'))a.searchParams.set('list',listWord(S.list));const u=a.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>tell('The link is copied: it opens this choice, at the newest prices.'),()=>tell('The address of this page opens this choice, at the newest prices: copy it from the top of the browser.'))}
   else if(d.do==='use'){steady('#f-order [data-do="use"]',()=>{useOrder(TRY);S.sort='place';S.dir=1;MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});refocus($('#f-order'),'[data-do="site"]');tell('The list now stands in your own order.')}
   else if(d.do==='site'){const f=!!t.closest('#f-order');steady(f?'#f-order [data-do="site"]':'#rows',()=>{TRY=[...SITE()];useOrder(null);MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});if(f)refocus($('#f-order'),'[aria-pressed="true"]');tell('Back to the site’s own order.')}
   else if(d.do==='unlose'){const o=JSON.parse(WAS);if(o.list!==S.list)setList(o.list);S.f=o.f;S.sort=o.sort;S.dir=o.dir;go();tell('Your choice is back.')}
@@ -822,7 +822,7 @@ addEventListener('keydown',e=>{
   const w=e.target.closest?.('.w');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click();return}
   const tab=e.target.closest?.('#fa [role=tab]');if(tab&&/^Arrow(Left|Right)$|^Home$|^End$/.test(e.key)){e.preventDefault();const i=G.findIndex(g=>g.id===S.group),n=e.key==='Home'?0:e.key==='End'?G.length-1:(i+(e.key==='ArrowRight'?1:-1)+G.length)%G.length;S.group=G[n].id;fbar();$('#fa-'+S.group).focus({preventScroll:true});return}
   const r=e.target.closest?.('#bd tr.r');if(!r||e.target!==r)return;const all=$$('#bd tr.r'),i=all.indexOf(r),to=n=>{const x=all[Math.max(0,Math.min(all.length-1,n))];e.preventDefault();roving(x.dataset.s);x.focus({preventScroll:true});const b=x.getBoundingClientRect(),top=(parseFloat(getComputedStyle($('#th th')).top)||0)+$('#th').offsetHeight+6;if(b.top<top)scrollBy({top:b.top-top,behavior:'instant'});else if(b.bottom>innerHeight-70)scrollBy({top:b.bottom-innerHeight+70,behavior:'instant'})};
-  if(e.key==='ArrowDown')to(i+1);else if(e.key==='ArrowUp')to(i-1);else if(e.key==='Home')to(0);else if(e.key==='End')to(all.length-1);else if(e.key==='Enter'||e.key===' '||e.key===(r.getAttribute('aria-expanded')==='true'?'ArrowLeft':'ArrowRight')){e.preventDefault();toggle(r.dataset.s)}
+  if(e.key==='ArrowDown')to(i+1);else if(e.key==='ArrowUp')to(i-1);else if(e.key==='Home')to(0);else if(e.key==='End')to(all.length-1);else if(e.key==='Enter'||e.key===' '||!(e.altKey||e.ctrlKey||e.metaKey)&&e.key===(r.getAttribute('aria-expanded')==='true'?'ArrowLeft':'ArrowRight')){e.preventDefault();toggle(r.dataset.s)}
 });
 /* the mouse rests on a head: its explanation */
 let hov=0;$('#tb').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#th [data-sort]');clearTimeout(hov);if(h)hov=setTimeout(()=>h.isConnected&&pop(h,`<b>${C[h.dataset.sort].h}.</b> ${C[h.dataset.sort].x()}`,h.dataset.sort),280);else if(!e.target.closest('[data-flag]'))goes()});

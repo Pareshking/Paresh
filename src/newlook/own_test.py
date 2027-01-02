@@ -271,10 +271,12 @@ def bench() -> Bench:
 # ── the way from the page and back ────────────────────────────────────────────
 
 def answer(asked: Any, session: str) -> dict:
-    """What the browser's message gets: {do: run|look|stop, id, test}. Anything else gets nothing."""
+    """What the browser's message gets: {do: run|look|stop, id, test, off: the test this one takes the place of}. Anything else gets nothing."""
     if not isinstance(asked, dict) or not isinstance(asked.get("id"), str) or not isinstance(asked.get("test"), str):
         return {}
     id_ = f"{session}:{asked['id'][:40]}"
+    if isinstance(asked.get("off"), str):
+        bench().stop(f"{session}:{asked['off'][:40]}")
     told = bench().stop(id_) if asked.get("do") == "stop" else bench().ask(id_, asked["test"])
     return {**(told or {}), "id": asked["id"][:40], "n": asked.get("n") if isinstance(asked.get("n"), int) else 0}
 
