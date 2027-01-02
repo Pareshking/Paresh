@@ -210,3 +210,5 @@
 #t-deep{margin-block-start:var(--s4)}
 @media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}
 #sectors .pic>.read{margin-block-end:.6rem}
+/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
+@media (max-width:16em){.mg,.pic .str,.shown .str{min-inline-size:21rem}}

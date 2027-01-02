@@ -218,3 +218,5 @@
 @media (max-width:47.99em){#c-share .rd{min-block-size:calc(3*1.4em + .35rem)!important}}@media (min-width:64em){#c-share .rd{min-block-size:calc(1.4em + .35rem)!important}}@media (max-width:22.4em){#c-share .rd{min-block-size:calc(4*1.4em + .35rem)!important}}
 /* the two longer names of the four choices stand in two lines, in the height of the others: all four are seen on a phone (S2) */
 @media (max-width:47.99em){.chips.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;overflow:visible}.chips.four span{padding-inline:.5rem;text-align:center}} /* two and two: four in one row touched their own edges */
+/* a phone with letters twice as large: the list is cut at the edge of the screen (its map's ground is wider), and a lead of +19 read "+1". There the name gives way, and the page can be pushed sideways as every other */
+@media (max-width:19.9em){#list{overflow-x:visible}.lh,.se>summary{grid-template-columns:minmax(0,7.4rem) minmax(0,1fr) 3.7rem .7rem}.se .nm small em{white-space:normal}}

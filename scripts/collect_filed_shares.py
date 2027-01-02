@@ -2,6 +2,7 @@
 """How many shares each company says it has, from its ownership filings at NSE: data/reference/nse/shares_filed.csv (S461)
 
     python scripts/collect_filed_shares.py --kept nse_owner_files.parquet --since 2024-09-30 --out shares_filed.csv
+    python scripts/collect_filed_shares.py --kept bse.parquet --ask-nothing       # only what is in hand, into the file
     python scripts/collect_filed_shares.py                    # the filings of the last days, one by one, into the file (nightly)
 
 The number of shares on our pages comes from NSE's daily list, which has a new share only once it is admitted to trading. That can be half a year
@@ -11,6 +12,9 @@ said that its founders hold fewer shares than a year ago, when they hold more. A
 `--kept`: R2 `fundamentals/nse_owner_files`, the newest filing of each company (scripts/collect_owner_files.py). The filing of a year before is read
 of every company; those between and before, back to `--since`, only of a company whose number differs from NSE's list on one of the two days or moved
 in between. One request at a time, 1.5 seconds apart, the end at the third refusal in a row.
+
+`--ask-nothing`: for the companies that file with BSE alone, whose newest filings `collect_owner_files.py read-bse` and `join` have put in one file.
+On 1 January 2027 the list had 4.47 crore shares of Ashika, its filing at BSE 7.39.
 
 Columns: symbol, date (the day the filing counts), shares (all of them: each owner's part is of these), paid (those fully paid, the ones a market
 value counts), filed. Read by src/loaders/share_counts.py.
@@ -107,6 +111,11 @@ def read(s, todo: list[dict], minutes: float) -> tuple[pd.DataFrame, bool]:
         time.sleep(files.PAUSE)
         try:
             a = s.get(r["url"], timeout=90)
+            if a.status_code == 404:        # the list names it, the file is not there: no refusal, and a later run would stop at the same one
+                print(f"{r['symbol']} {r['quarter']}: no such file", flush=True)
+                continue
+            if a.status_code != 200:
+                print(f"{r['symbol']} {r['quarter']}: HTTP {a.status_code}", flush=True)
             got = files.lines(a.content) if a.status_code == 200 else None
         except (OSError, ET.ParseError) as exc:
             print(f"{r['symbol']} {r['quarter']}: {type(exc).__name__}", flush=True)
@@ -155,11 +164,17 @@ def main(argv: list[str] | None = None) -> int:
     from src.loaders import share_counts
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kept", type=Path)
+    ap.add_argument("--ask-nothing", action="store_true")
     ap.add_argument("--since", default="2024-09-30")
     ap.add_argument("--minutes", type=float, default=20)
     ap.add_argument("--most", type=int, default=400)
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
+    if a.ask_nothing:
+        had, new = pd.read_csv(a.out), kept(a.kept or ap.error("--ask-nothing needs --kept"))
+        write(d := tidy(pd.concat([had, new])), a.out)
+        print(f"shares as filed: {len(d) - len(had):,} filings more, of {d['symbol'].nunique() - had['symbol'].nunique():,} more companies")
+        return 0
     today = pd.Timestamp(ist_today())
     try:
         s, base = nse_web.session_for(owners.PAGE)
