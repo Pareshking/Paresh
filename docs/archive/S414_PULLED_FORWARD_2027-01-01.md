@@ -22,7 +22,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 
 | | What | Was | Who | Done |
 |---|---|---|---|---|
-| 10 | The first January night: NSE's closes for Ultra Nano (S324), did NSE's list move the book (S330), .in behind .com (S319), year labels | 2 Jan 08:20 | A | [ ] |
+| 10 | The first January night: NSE's closes for Ultra Nano (S324), did NSE's list move the book (S330), .in behind .com (S319), year labels | 2 Jan 08:20 | A | [[x] Read 2 Jan, 08:00. No list changed on 31 December or 1 January (the last change is 30 December's), `held_back` is empty. Ultra Nano: 604 shares served, one without a close (ELCIDIN, not dealt in at NSE). Year labels right on the live Portfolio ("2027, so far", "FY 2026-27, so far", "since 31 Dec 2026"). The Nifty 1000 list beside its own index, first real day: 13,313.80 / 12,554.75 x (1 − 0.096%) = +5.9%, the page says +5.9% (S372). UPHOT has its 31 December close (1,505.00, 34 shares at NSE) and did not trade on 1 January at NSE or BSE. One job failed: the results calendar's second run at 03:49 IST (NSE answered no list, three tries); its run at 22:38 had succeeded (issue #926) |
 | 11 | The user alone; six checks; everybody | 11:35, 18:00 | user, A | [ ] |
 | 12 | S393: seconds and memory on the live site | 8 Jan | A | [ ] |
 | 13 | S399: the Saturday job with its mend; 5paisa shows a table | 20:10 | A | [ ] |
