@@ -619,8 +619,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
             return None
         symbols = book["Symbol"].tolist()
         # `ledger`: the finished months of a list whose record has no file yet, as the page counted them (S446)
+        counted = {} if ledger is None else {"ledger": ledger}
+        plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check, **counted)
         ledger = load_ledger(ledger_path(system), inception(system)) if ledger is None else ledger
-        plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check, ledger)
         series = book_series(book, record, ledger, rank_df, adj_close, benchmark_close, MODEL_BOOK_CAPITAL)
         uninv = None
         if series is not None:
