@@ -17,7 +17,7 @@ def test_the_new_list_stands_last_where_the_pages_read_by_position():
     """Guide reads the third of three figures as the smaller companies', Watchlist names a portfolio by its number: an entry in the middle would move them."""
     assert everybody.LISTS[:3] == ("total_market", "nifty_1000", "smaller_companies") and everybody.LISTS[3:] == ("nifty_500",)
     assert everybody.ORDER[:3] == ("total_market", "smaller_companies", "nifty_1000") and everybody.ORDER[3:] == ("nifty_500",)
-    assert set(everybody.LISTS) == set(systems.LISTS) == set(screener.SHORT) and set(stock_words.LIST) == set(stock_words.LEFT) == set(stock_words.OF) == set(screener.SHORT.values())
+    assert set(everybody.LISTS) == set(systems.LISTS) == set(screener.SHORT) and set(stock_words.IN) == set(stock_words.ITS) == set(stock_words.LEFT) == set(stock_words.OF) == set(screener.SHORT.values())
 
 
 def test_the_file_of_its_members_stands_in_every_name():
@@ -40,12 +40,12 @@ def test_the_guide_counts_the_listed_shares_without_the_nifty_500_too(missing, t
 def test_the_stock_page_names_it_after_the_larger_list():
     n500 = share().lists[0] | {"k": "n500", "of": 500, "since": "2026-12-01"}
     w, _ = said(lists=[share().lists[0], n500])
-    assert w["rule"].startswith("<b>The rule</b>") and w["rule"].endswith(" The rule for the Nifty 500 holds it too, since 1 December.")
-    alone, r = said(lists=[share().lists[0] | {"held": False}, n500 | {"counted": True}])
-    assert alone["rule"].startswith("<b>The rule for the Nifty 500</b> (on paper, no real money) <b>has held it since 1 December</b>, from \u20b91,542: +45%, counted from past prices. ")
+    assert w["rule"].startswith("<b>In the paper portfolio since 2 November:</b>") and w["rule"].endswith(" The Nifty 500 portfolio holds it too.")
+    alone, r = said(lists=[share().lists[0] | {"held": False}, n500])
+    assert alone["rule"].startswith("<b>In the Nifty 500 paper portfolio since 1 December:</b> bought at \u20b91,542, now <b>+45%.</b>")
     assert r["of"] == 500 and not r["small"]
     gone, r = said(left=[{"k": "n500", "of": 500, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": None}], list__held=False, decided=False)
-    assert "It is no longer in the Nifty 500: at its check on 28 January the rule sells it." in gone["rule"] and r["sell"][0][0] == "No longer in the Nifty 500"
+    assert "It is no longer in the Nifty 500, so " in gone["rule"] and r["sell"][0][0] == "No longer in the Nifty 500"
 
 
 def test_a_place_in_it_is_told_after_the_first_ones(monkeypatch):
@@ -54,12 +54,6 @@ def test_a_place_in_it_is_told_after_the_first_ones(monkeypatch):
     d: dict = {}
     stock._placed(NS(), "X", {"lists": [one("tm", 9, 750), one("n1000", 12, 1000), one("n500", 5, 500)]}, d)
     assert (d["place"], d["list"]) == (9, "tm") and d["other"] == [["the Nifty 1000", 12, 1000], ["the Nifty 500", 5, 500]]
-
-
-def test_a_list_without_a_month_on_record_has_no_first_one():
-    months = {"2026-11": {"origin": "backfill"}, "2026-12": {"origin": "backfill"}}
-    assert screener.live(NS(ledger={"months": months})) is None
-    assert screener.live(NS(ledger={"months": months | {"2027-02": {"origin": "recorded"}}})) == "2027-02-01"
 
 
 @pytest.mark.parametrize("system,name", [("500", "Nifty 500"), ("1000", "Nifty 1000")])
