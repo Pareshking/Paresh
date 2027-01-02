@@ -1180,17 +1180,29 @@ function more(Q,nth){const g=Q.got;if(!g?.yours?.st||!g.live?.st||g.beside===und
    const M=chg(me).map((v,i)=>[isoM(a+i+1),v,chg(xm)[i],chg(lm)[i]]),c=k=>M.filter(r=>r[1]-r[k]>.005).length;
    F.push(fold('months','And in which months?',`Ahead of the Nifty 500 in ${c(2)} of ${n} months${own?`, of today’s rule in ${c(3)}`:''}`,pic1('months')));
    P.months=h=>inSheet(h,monthsPic({n,near:true,read:'Read the months one by one',label:`Each month: a square in ${own?'the colour of the words':'orange'} where ${who} did better, in blue where the Nifty 500 did`,how:'the larger the square, the wider the gap between the two.',tip:i=>({h:monL(M[i][0]),r:[[C,pc(M[i][1]),who,'bx'],[BL,pc(M[i][2]),'Nifty 500','bx'],...(own?[['',pc(M[i][3]),TODAY]]:[])]})},{ink:own,M}))}
+  /* 8. what is counted when its fold is opened: the answer names what this server can count, one of before that names nothing */
+  Object.keys(g.more||{}).forEach(k=>{if(LATER[k]){F.push(fold(k,LATER[k].q,...lateSay(k,Q)));const o=LATE.get(g.text+'|'+k)?.got;if(o&&LATER[k].p)P[k]=LATER[k].p(Q,o)}});
   const R2=[];if(A&&!A.same&&Q.kind!=='cost')R2.push(['today’s rule','',A.ahead,A.gap,A.low,A.high]);if(I)R2.push(['the Nifty 500','',I.ahead,I.gap,I.low,I.high,own?'':'today’s rule less the index']);
   return[F.join(''),P,R2]}
 const chg=(me,k=1)=>me.slice(k).map((v,i)=>(v/me[i]-1)*100),per0=v=>neg(+f1(v)),pv=v=>v==null?NA:sg(v,1).replace('%',''),YM=n=>n<24?n+' months':Math.floor(n/12)+' years';
+/* FOLDS THAT ARE COUNTED WHEN THEY ARE OPENED (src/engine/owntest/parts.py): the question `q`, its answer `a`, what stands in it `b`, and what draws its picture `p`. LATE: what came back, by test and fold */
+const LATE=new Map,LATER={},lateSay=(k,Q)=>{const g=LATE.get(Q.got.text+'|'+k),s=Q.got.more[k],o=LATER[k];return g?.got?[o.a(Q,g.got),o.b(Q,g.got)]:g?.no?['Not counted',`<p>${g.no}</p>${s==null?'':`<p><button class="lk on-link" type="button" data-late="${k}">Count it again</button></p>`}`]:s==null?['Not counted for these rules','<p>These rules look at the whole list on most evenings, so one run takes about a minute, and this takes several.</p>']:['Counted when you open it, in about '+secs(s),`<p class="late">Being counted${g?.ahead?`. ${cap(num(g.ahead))} ${g.ahead===1?'test is':'tests are'} before it`:', in about '+secs(s)}.</p>`]};
+LATER.costs={q:'What if a sale and its purchase cost more?',
+  a:(Q,{yours:Y,live:L})=>(Y||L).none||L.none?'What you set for costs acts only from January 2010':`At 1.0% together ${Y?`${per(Y.y[2])} a year; today’s rule ${per(L.y[2])}`:per(L.y[2])+' a year'}${Y?', ':'; '}the Nifty 500 ${per((Y||L).ix)}`,
+  b(Q,{yours:Y,live:L,end:E}){if(!E)return'<p>Before January 2010 a sale and its purchase cost 1% to 3% together, as it was then. Of these months too few lie after it to say more.</p>';
+    const M=Y||L,A=Q.got.beside?.[M.since&&Q.a<126?'since':'all'],it=Y?'It':cap(TODAY),its=Y?'Its':'The',at=c=>`when a sale and its purchase cost ${f1(c)}% together`,tell=([w,c],o)=>w==='ends'?`${its} lead on ${o} is gone ${at(c)}.`:w==='ahead'?`No cost up to 5% ends ${its.toLowerCase()} lead on ${o}.`:w==='behind'?`${it} is behind ${o} at every cost up to 5%.`:w==='starts'?`${it} is behind ${o} until a sale and its purchase cost ${f1(c)}% together, and ahead above that.`:`${it} makes the same as ${o} at every cost.`,
+     own=['cost','charges'].some(i=>Q.key.split(';').some(q=>q.startsWith(i+'='))),row=(h,f,x)=>[h,Y?[f(Y)]:null,f(L),x];
+    return`<p>${Y?`<b>${tell(E.live,TODAY)}</b> ${['ends','ahead'].includes(E.live[0])&&A&&!A.same&&A.ahead<90?`But that lead may be luck: it was there in ${A.ahead} of 100 reshuffled pasts. `:''}${tell(E.ix,'the Nifty 500')}`:`<b>${tell(E.ix,'the Nifty 500')}</b>`}</p><h3 class="h4">% a year${M.since?' since January 2010':''}, by what a sale and its purchase cost together</h3>`
+     +table(M.since?{...Q,a:Math.max(Q.a,126)}:Q,Y?[1]:null,['Yours'],[...['0.3','0.6','1.0'].map((c,i)=>row(`At ${c}%`,q=>per(q.y[i]),per(M.ix))),row('Sales a year',q=>f1(q.sales),NA),...(M.moved==null?[]:[row('Turnover a year',q=>p0(100*q.moved),NA)])])
+     +`<p class="fine">Before tax. ${cap(TODAY)} pays ${SB.cost.d}%; the index pays nothing here.${M.moved==null?' The shares little traded cost more, as you set.':' Turnover: how much of the whole money is sold and bought again.'}${M.since?' Before 2010 a sale and its purchase cost 1% to 3%, so those years are left out.':''}${own?' The cost you set yourself is put aside here.':''}</p>`}};
 function ownResult(){const D0=ST.done,R=D0?.R||solve({set:null,ch:{}}),h=$('#o-body'),you=R.kind==='live'||!R.you?null:[R.you],[v,why]=headline(R),N=D0?[...(D0.old?[D0.old]:[]),...notes(D0.d,R)]:[],E=D0&&more(R,D0.nth),
   T0=you&&R.you?.t!=null&&R.live.t!=null&&(R.you.y-R.live.y)*(R.you.t-R.live.t)<0&&Math.min(Math.abs(R.you.y-R.live.y),Math.abs(R.you.t-R.live.t))>=.3?'<p class="onote"><b>Before tax and after tax do not agree.</b> The one that trades more pays more tax.</p>':'';
   h.innerHTML=`<p class="kick2">${D0?esc(nameOf(D0.d)):'As it stands today'} · ${monOf(R.a+1)} to ${monOf(R.b)}</p><h3 class="verd">${v}</h3>${why?`<p class="why">${why}</p>`:''}${E?.[2].length?'<figure class="viz" id="o-range"></figure>':''}${N.length||T0?`<div class="onotes">${N.map(t=>`<p class="onote">${t}</p>`).join('')}${T0}</div>`:''}
 ${table(R,you)}${after(R)}${E?`<div class="folds oneq">${E[0]}</div>`:`<h3 class="h4 gap">What ₹1 lakh became</h3><figure class="viz" id="o-line"></figure>
 ${D0?luck(R,D0.nth):''}`}${D0&&chipsOf(D0.d).length?'<section class="osave" id="o-save" aria-label="Save this test"></section>':''}<p class="fine oend">On paper, no real money. The page behind this sheet does not change.</p>`;
-  PICS=E?E[1]:{};if(E){if(E[2].length)rangePic($('#o-range'),E[2],R.odds&&R.full?' It is one run, on one buying day; the sentence above comes from five.':'');$$('details[open][data-k]',h).forEach(d=>drawF(d.dataset.k))}else grow($('#o-line'),R,you?.[0].me?R.you:null);save()}
+  PICS=E?E[1]:{};if(E){if(E[2].length)rangePic($('#o-range'),E[2],R.odds&&R.full?' It is one run, on one buying day; the sentence above comes from five.':'');$$('details[open][data-k]',h).forEach(d=>{drawF(d.dataset.k);late(d.dataset.k)})}else grow($('#o-line'),R,you?.[0].me?R.you:null);save()}
 let PICS={};
-SH.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.open){OPENF.add(k);drawF(k)}else OPENF.delete(k)},true);
+SH.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.open){OPENF.add(k);drawF(k);late(k)}else OPENF.delete(k)},true);
 const drawF=k=>{const h=$('#o-p-'+k),f=PICS[k];if(h&&f){delete PICS[k];f(h)}};/* drawn when it is first opened */
 
 /* ============ 6. APPLY, WAIT, STOP ============ */
@@ -1210,10 +1222,25 @@ addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==
   if(m.state==='cannot')return sorry('This cannot run.',esc(m.words||''),'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
   if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?esc(cap(m.words))+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
   sorry('The test broke off.','It gave no result. Your changes are kept.')});
+/* what an opened fold asks for: one after another, and never beside a test, for of two messages in one moment only the last arrives. The fold's place in the line stays until its answer is in */
+const LQ=[];let LN=null,lclock=null;
+function late(k){const Q=ST.done?.R,s=Q?.got?.more?.[k];if(s==null||!LATER[k])return;const id=Q.got.text+'|'+k;if(LATE.get(id)?.got||LQ.includes(id))return;LATE.set(id,{});LQ.push(id);lateSee(k);lateStep()}
+function lateSee(k){const Q=ST.done?.R,d=$(`#o-body [data-k="${k}"]`);if(!d||!Q)return;const[a,b]=lateSay(k,Q),o=LATE.get(Q.got.text+'|'+k)?.got;$('summary span',d).innerHTML=a;$('.one1',d).innerHTML=b;if(o&&LATER[k].p){PICS[k]=LATER[k].p(Q,o);if(d.open)drawF(k)}}
+function lateStep(){clearTimeout(lclock);const t=ST.done?.R.got?.text,now=performance.now(),ask=(o,what,off)=>dispatchEvent(new CustomEvent('newlook-ask',{detail:{do:what,id:o.id,test:o.t,want:o.k,n:++TURN,...(off?{off}:{})}}));let off=null;
+  for(let i=LQ.length;i--;)if(LQ[i].split('|')[0]!==t){LATE.delete(LQ[i]);LQ.splice(i,1)}
+  if(LN&&(LN.t!==t||!SH.open)){off=LN;LN=null}if(!SH.open)return off&&ask(off,'stop');/* closed, the page asks no more; opened again, it goes on */
+  if(ST.run){lclock=setTimeout(lateStep,700);return}
+  if(LN&&now-LN.heard>(LN.told?20000:90000))return lateEnd({no:'The site does not answer.'});
+  if(LN)ask(LN,'look');else if(LQ.length){const[t1,k]=LQ[0].split('|');LN={t:t1,k,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),heard:now};ask(LN,'run',off?.id)}else if(off)ask(off,'stop');
+  if(LN)lclock=setTimeout(lateStep,700)}
+function lateEnd(x){const{t,k}=LN;LATE.set(t+'|'+k,x);LQ.splice(LQ.indexOf(t+'|'+k),1);LN=null;lateSee(k);say2(x.got?'Counted.':x.no);lateStep()}
+addEventListener('newlook-told',e=>{const m=e.detail;if(!LN||!m||m.id!==LN.id)return;LN.heard=performance.now();LN.told=true;
+  if(m.state==='wait'||m.state==='run'){const g=LATE.get(LN.t+'|'+LN.k),n=m.state==='wait'?m.ahead:0;if(g&&(g.ahead||0)!==n){g.ahead=n;lateSee(LN.k)}return}
+  lateEnd(m.state==='done'&&m.result?.part===LN.k?{got:m.result}:{no:m.state==='cannot'?esc(m.words||''):m.state==='full'?'Too many readers are waiting. Try again in a minute.':m.state==='prices'?'The prices are not loaded.':'The count broke off.'})});
 function apply(){const d=cl(ST.d),B=bads(d);ST.note=null;view('res');if(B.length){stat();foot();say2('This cannot run. '+B[0][1]);return}
   $('#o-res').scrollTop=0;start(d)}
 /* a test still running is stopped by the message that starts the new one: of two messages in one moment only the last arrives */
-function start(d,cmp){const R=ST.run={d,cmp,off:ST.run?.id,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahead:0,usual:0,part:0,at:performance.now(),heard:performance.now()};stat();foot();say2('Running.');send(R,'run');poll(R)}
+function start(d,cmp){const R=ST.run={d,cmp,off:ST.run?.id||LN?.id,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahead:0,usual:0,part:0,at:performance.now(),heard:performance.now()};LN=null;stat();foot();say2('Running.');send(R,'run');poll(R)}
 function finish(d,got){const R=solve(d,got);seen();if(counts(R)&&!BOX.c.includes(R.all))BOX.c.push(R.all);keep();ST.done={d,R,nth:BOX.c.indexOf(R.all)+1||BOX.c.length,old:''};const sv=BOX.t.find(x=>x.r===pack(d));if(sv)ST.done.old=`<b>You saved it on ${day(sv.on,{y:1})} as “${esc(sv.n)}”,</b> with prices to ${monOf(+sv.to)}${sv.f&&R.you?.y!=null?(sv.f[0]===R.you.y?': the figures are the same':`: ${f1(sv.f[0])}% a year then, ${f1(R.you.y)}% now`):''}.`;
   addr(pack(d));ownResult();paint();pair();$('#o-res').scrollTop=0;say2(headline(R).join(' '))}
 /* what the reader has tried in the sentence of the page counts too */
@@ -1280,7 +1307,7 @@ let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter
 function goto1(id){view('set');const r=$(`[data-id="${id}"]`,SH),p=$('#o-set');if($('#find').value){$('#find').value='';find('')}r.closest('.ogrp').open=true;r.open=true;p.scrollTop+=r.getBoundingClientRect().top-p.getBoundingClientRect().top-12;($('input:checked',r)||$('summary',r)).focus({preventScroll:true})}
 SH.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='o-form'){const n=$('#o-name').value.trim();if(!n)return save({n:'',t:'<b>A name is needed.</b>'});const k=BOX.t.findIndex(x=>low(x.n)===low(n));if(k>-1)return save({n,dup:BOX.t[k].n});put2(n)}
   else if(f.dataset.ren){const i=+f.dataset.ren,n=$('#o-ren').value.trim(),k=BOX.t.findIndex((x,j)=>j!==i&&low(x.n)===low(n));if(!n||k>-1){ST.ask={i,k:'name',v:n,t:n?`<b>You have a test called “${esc(BOX.t[k].n)}”.</b> Choose another.`:'<b>A name is needed.</b>'};mineList();$('#o-ren').focus()}else{BOX.t[i].n=n;ST.ask=null;keep();mineList();save();$(`[data-i="${i}"] [data-o=name]`,SH).focus();say2('Renamed.')}}});
-SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.o,li=b.closest('[data-i]'),i=li?+li.dataset.i:-1;
+SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.o,li=b.closest('[data-i]'),i=li?+li.dataset.i:-1;if(b.dataset.late)return late(b.dataset.late);
   if(b.dataset.off){const n=$$('.ochip',SH).indexOf(b);edit(()=>{const k=b.dataset.off,d=ST.d;if(k==='set')d.set=null;else setV(k,k==='shares'&&brings(d)?String(was0(d)):over(d)[k]??SB[k].d)});($$('.ochip',SH)[Math.max(0,n-1)]||$('#o-set')).focus({preventScroll:true});say2(chipsOf(ST.d).length?many(ST.d)+' left.':'Today’s rule, nothing changed.')}
   else if(b.dataset.goto)goto1(b.dataset.goto);
   else if(a==='apply')apply();else if(a==='stop'){if(ST.run&&performance.now()-ST.run.at<700)return;/* the second press of a double one on Apply: Stop stands in its place */clearTimeout(clock);const two=ST.run?.cmp;if(ST.run)send(ST.run,'stop');ST.run=null;if(two){ST.bad='Stopped.';stat();foot();pair();return say2('Stopped.')}ST.note={h:'Stopped.',t:`It gave no result. Your changes are kept; below are still ${ST.done?'your last results':'the results of today’s rule'}.`};stat();foot();say2('Stopped.')}
@@ -1303,7 +1330,7 @@ addEventListener('popstate',()=>{const up=stepped(),off=OFF;OFF=false;if(up){if(
 /* the page's own buttons lead here; a change standing in the sentence comes along */
 let brought='';
 sheet=function(kind,step=true){if(step)stepIn();const p=OLD?{set:'december',ch:{}}:ofPage(Z,SET,OTHER),k=pack(p);if(chipsOf(p).length&&(!chipsOf(ST.d).length||pack(ST.d)===brought)&&k!==brought){ST.d=p;brought=k;ST.note=null}
-  BOX=load();view(kind==='mine'?'my':['res','link'].includes(kind)||big1.matches?'res':'set');if(!SH.open){SH.showModal();if(kind==='link')$('#o-res').focus({preventScroll:true})}if(!$('#o-line svg'))ownResult();paint();mineList();if(ST.from){$('#o-my').insertAdjacentHTML('afterbegin',`<p class="onote">${ST.from}</p>`);ST.from=''}
+  BOX=load();view(kind==='mine'?'my':['res','link'].includes(kind)||big1.matches?'res':'set');if(!SH.open){SH.showModal();if(LQ.length)lateStep();if(kind==='link')$('#o-res').focus({preventScroll:true})}if(!$('#o-line svg'))ownResult();paint();mineList();if(ST.from){$('#o-my').insertAdjacentHTML('afterbegin',`<p class="onote">${ST.from}</p>`);ST.from=''}
   if(kind==='sets'){$('#o-sets').open=true;$('#o-set').scrollTop=0}};
 $('#acts').innerHTML='<button class="btn go" type="button" data-open="all">Your own test</button><button class="btn" type="button" data-open="sets">'+cap(num(RS.length))+' ready sets</button><button class="btn" type="button" data-open="mine">My tests</button>';
 big1.addEventListener('change',()=>view(ST.view));
