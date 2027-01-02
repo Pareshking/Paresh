@@ -18,6 +18,9 @@ one more entry in a table. The dangerous ones stand first. Tried on 2 January wi
 Files: `monthly_track_record.yml`, `update_track_record.py`, `systems.py`, `extra_universe.py`, `track_record_r2_copy.py` (else the ledger has no second copy),
 `replay_frozen_month.py` (words). The rule itself is one table for all systems (`RECORD_CONFIG`): nothing to change.
 
+**Answered by the user on 2 January, evening: January 2027 is live, as for the others** ("not by 29 Jan, but as others same date"). The advice
+below was the other way and is kept as it was written.
+
 **For the user:** what is January 2027 called? Its shares were fixed on 2 January, after their purchase. Recommended: 2026 and January "worked out",
 live from February's portfolio (decided on 28 January, bought on 29 January). For the other three January is live.
 

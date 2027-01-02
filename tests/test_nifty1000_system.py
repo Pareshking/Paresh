@@ -96,7 +96,7 @@ def test_the_nightly_jobs_carry_the_fourth_system(monkeypatch):
     daily = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text()
     monthly = (ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text()
     assert daily.count("for SYS in nano combined 1000 500; do") == 2      # release upload and R2 publish
-    assert "for SYSTEM in nano combined 1000 500; do" in monthly
+    assert "for SYSTEM in nano combined 1000; do" in monthly                # the Nifty 500 comes with its record branch (S446)
     # The precompute run with no --system ranks every system but the 750 (S264 T02-011: this grepped the source and
     # asserted `spec is not None`, which any existing path gives).
     pcs = importlib.import_module("scripts.precompute_systems")

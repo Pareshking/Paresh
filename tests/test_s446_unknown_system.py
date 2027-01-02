@@ -40,7 +40,7 @@ def test_the_nifty_500_ranks_its_own_500_and_no_page_offers_it():
 
 
 def test_a_month_before_a_system_was_live_is_worked_out_whenever_it_is_closed():
-    """December 2026 and January 2027 of the Nifty 500 would be "recorded" at their freeze; they were worked out."""
+    """December 2026 of the Nifty 500 would be "recorded" at its freeze; it was worked out. January is the first live month (the user, 2 Jan 2027)."""
     from src.engine import track_record as tr
     days = pd.bdate_range("2026-11-30", "2027-03-02")
     line = pd.Series(range(100, 100 + len(days)), index=days, dtype=float)
@@ -49,8 +49,8 @@ def test_a_month_before_a_system_was_live_is_worked_out_whenever_it_is_closed():
         return {k: m["origin"] for k, m in tr.finalize_months(ledger, line[:as_of], line[:as_of], "x", pd.Timestamp(as_of),
                                                               recorded_from=systems.recorded_from(system))[0]["months"].items()}
     assert origins(xu.SYSTEM_500, "2027-01-04") == {"2026-12": "backfill"}
-    assert origins(xu.SYSTEM_500, "2027-02-02") == {"2026-12": "backfill", "2027-01": "backfill"}
-    assert origins(xu.SYSTEM_500, "2027-03-02") == {"2026-12": "backfill", "2027-01": "backfill", "2027-02": "recorded"}
+    assert origins(xu.SYSTEM_500, "2027-02-02") == {"2026-12": "backfill", "2027-01": "recorded"}
+    assert origins(xu.SYSTEM_500, "2027-03-02")["2026-12"] == "backfill", "also when it is written later"
     for s in xu.SYSTEMS:
         assert systems.recorded_from(s) is None and origins(s, "2027-01-04") == {"2026-12": "recorded"}
 
@@ -114,4 +114,4 @@ def test_the_live_months_note_leaves_the_worked_out_months_out(monkeypatch):
     monkeypatch.setattr(mr, "record_frame", lambda *a, **k: (close, {}))
     monkeypatch.setattr(mr.former_members, "with_former_members", lambda frame, membership: frame)
     mr.record_run_uncached(close, pd.Series(100.0, index=days), "500")
-    assert asked["skip"] == [str(m) for m in pd.period_range("2026-01", "2027-01", freq="M")]
+    assert asked["skip"] == [str(m) for m in pd.period_range("2026-01", "2026-12", freq="M")], "January 2027 is live: a member without a close is named"

@@ -362,7 +362,7 @@ function area(){
       /* two prices, each in its own part where that has the room, else over it: never one over the other, never light words beside the dark */
       const then=cap(a.ago)+' '+W_[0][1],now=W_[0][2],tall=v=>bot-Y(v)>=62;
       if(grew){s+=tall(t0)?T(L+14,Y(t0)+30,cap(a.ago),'inv')+T(L+14,Y(t0)+56,W_[0][1],'bg inv'):T(L+14,Y(t0)-9,then,'inv');
-        if(Y(t0)-Y(t1)>=42)s+=T(L+14,Y(t1)+28,'Now','inv')+T(L+14,Y(t1)+54,now,'bg inv');else s+=T(X(e1),Y(t1)-9,'Now '+now,'v','end')}
+        if(Y(t0)-Y(t1)>=62)s+=T(L+14,Y(t1)+28,'Now','inv')+T(L+14,Y(t1)+54,now,'bg inv');else s+=T(X(e1),Y(t1)-9,'Now '+now,'v','end')}
       else{s+=Y(t1)-Y(t0)>=34?T(L+14,Y(t0)+26,then,'hd'):T(X(mw),Math.min(Y(t0),Y(t1))-9,then,'hd','end');
         if(!tall(t1))s+=T(L+14,Y(t1)-9,'Now '+now,'v');else if(X(e1)-L<wide(now,20.6)+20)s+=T(X(e1)+10,Y(t1)+30,'Now','v')+T(X(e1)+10,Y(t1)+56,now,'bg');else s+=T(L+14,Y(t1)+30,'Now','inv')+T(L+14,Y(t1)+56,now,'bg inv')}
       const cy=near?[Y(t0)+(t0<t1?16:-6),Y(t1)+(t0<t1?-2:14)]:[Y(t0)+5,Y(t1)+5];

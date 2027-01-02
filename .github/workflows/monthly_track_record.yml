@@ -160,9 +160,9 @@ jobs:
       # system is named for the last step, which fails the run (owner, 18 Dec 2026).
       # Nifty 1000 from November 2026 (S175); update_track_record refuses its
       # freeze while any member lacks a close on the signal date.
-      # The Nifty 500 from February 2027 (S446), last in the loop: its earlier months are worked out, never
-      # recorded (systems.recorded_from), and no page names it yet.
-      - name: Freeze Nano Cap, Combined, Nifty 1000 and Nifty 500
+      # The Nifty 500 is not in the loop yet (S446): its record begins by hand, after the user's yes, and comes
+      # with its stops from claude/b-nifty500-record (tests/test_s446_no_record_yet.py).
+      - name: Freeze Nano Cap, Combined and Nifty 1000
         env:
           PYTHONPATH: .
           # S185: each frozen month's evidence bundle is published to R2 before
@@ -173,7 +173,7 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
-          for SYSTEM in nano combined 1000 500; do
+          for SYSTEM in nano combined 1000; do
             python scripts/update_track_record.py --system "$SYSTEM" || {
               echo "::warning::$SYSTEM record freeze failed; the 750's record is unaffected."
               echo "$SYSTEM" >> "$RUNNER_TEMP/not_frozen.txt"
@@ -305,7 +305,7 @@ jobs:
       # as GitHub's own chain does. So canonical parity is skipped that night; the app pack still follows a
       # scheduled run (it chains on any result). The schedule's later days alert again while it stands. The
       # shadow records stay warnings: they are never traded.
-      - name: Fail the run if Nano Cap, Combined, the Nifty 1000 or the Nifty 500 did not freeze
+      - name: Fail the run if Nano Cap, Combined or the Nifty 1000 did not freeze
         run: |
           if [ -s "$RUNNER_TEMP/not_frozen.txt" ]; then
             echo "::error::Not frozen: $(paste -sd, "$RUNNER_TEMP/not_frozen.txt"). The 750's record and the ledger commit are unaffected; that system's lines in the freeze step say why."
