@@ -94,7 +94,9 @@ class System:
 
     @cached_property
     def _book(self) -> tuple[pd.DataFrame, dict]:
-        from src.ui.canonical_book import current_book
+        from src.ui.canonical_book import REQUIRED_BOOK_COLUMNS, current_book
+        if self.unread:         # no shares and no record rather than those of another list, or an error on a page that does not ask `unread` (Guide, Data)
+            return pd.DataFrame(columns=list(REQUIRED_BOOK_COLUMNS)), {}
         return current_book(self.deep, self._bench, self.system)
 
     @property
@@ -147,7 +149,7 @@ class System:
         from src.engine.actions import Plan
         from src.engine.rebalance_calendar import next_rebalance
         from src.ui.model_plan import model_plan
-        return Plan([], [], [], []) if self.emptied else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
+        return Plan([], [], [], []) if self.emptied or self.unread else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
                           next_rebalance(self.as_of)[0])
 
 
