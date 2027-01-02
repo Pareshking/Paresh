@@ -1,3 +1,7 @@
+958d2f9e A reader's own test: what its five best and five worst months carry of the lead (S434, item 7)
+f2cf26ef One result has one day on the stock page (S369, S448)
+1236a69b Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
+b3edd280 A reader's own result tells what single sales made; the smaller companies' list leaves out who is in the 750 (S434, S451)
 e55ab7a9 Index of findings: F111
 f7ca1e38 One test for late prices on every page; the copied holidays written down (S369, 7 and 12)
 2fe39149 Holidays that the raw daily file repeats count as no session: closes at a limit, gold, index funds (S369, 12)
