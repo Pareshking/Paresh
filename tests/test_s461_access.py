@@ -132,9 +132,10 @@ def test_no_figure_of_sectors_is_cut_when_the_letters_are_twice_as_large():
     assert "grid-template-columns:minmax(0,7.4rem)" in large and ".se .nm small em{white-space:normal}" in large      # the name gives way, not the figure
 
 
-@pytest.mark.parametrize("name,what", [("indices", ".sh,.six .it>summary"), ("portfolio", ".mg,.pic .str,.shown .str"), ("screener", ".tb"), ("screener", ".mvt,.fold :is(.lt,.tw)")])
-def test_figures_side_by_side_do_not_lie_on_each_other_when_the_letters_are_twice_as_large(name, what):
+@pytest.mark.parametrize("name,below,what", [("indices", "16.9em", ".sh,.six .it>summary"), ("portfolio", "16em", ".mg,.pic .str,.shown .str"), ("screener", "19.9em", ".tb"), ("screener", "19.9em", ".mvt,.fold :is(.lt,.tw)")])
+def test_figures_side_by_side_do_not_lie_on_each_other_when_the_letters_are_twice_as_large(name, below, what):
     """On a phone with letters at 200% the columns became narrower than their figures: the six sizes of the market on Indices could not be read at all, and in the
-    table of months on Portfolio the minus of a month lay under the month before it. They keep their room, and the page is pushed sideways."""
-    large = _page(name, "css").split("@media (max-width:19.9em){", 1)[1].split("\n")[0]
+    table of months on Portfolio the minus of a month lay under the month before it. They keep their room, and the page is pushed sideways.
+    Measured on a phone of 390 px: at 125% nothing touches on Indices and Portfolio, and there the page must stay as wide as the phone; figures begin to touch at 150% and 175%."""
+    large = _page(name, "css").split("@media (max-width:" + below + "){", 1)[1].split("\n")[0]
     assert re.search(re.escape(what) + r"\{min-inline-size:[\d.]+rem\}", large)

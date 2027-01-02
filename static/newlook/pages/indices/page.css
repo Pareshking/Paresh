@@ -151,4 +151,4 @@
 /* the closing line under the last fold has the rule (S422) */
 #behind{border-block-end:0}
 /* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
-@media (max-width:19.9em){.sh,.six .it>summary{min-inline-size:22rem}}
+@media (max-width:16.9em){.sh,.six .it>summary{min-inline-size:22rem}}
