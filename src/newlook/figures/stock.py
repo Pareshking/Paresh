@@ -8,6 +8,7 @@ and the Watchlist's (lib/shares.py, lib/price_to_profit.py, lib/paid.py), so tha
 from __future__ import annotations
 
 import threading
+import time
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 from functools import partial
@@ -835,6 +836,7 @@ def _weeks(g: Ground, k: str) -> dict:
             g.weeks[k] = stock_past.weekly(g.have[long])
         except Exception:  # noqa: BLE001 - the picture of the weeks is left out, the page stands
             logger.exception("New look: the weekly places of the %s list could not be counted.", long)
+            _amiss()
             g.weeks[k] = {"days": [], "of": [], "place": {}}
     return g.weeks[k]
 
@@ -1082,6 +1084,7 @@ def _planned(y: systems.System, s: str) -> str | None:
         return "sell" if s in set(y.plan.sells) else "buy" if s in set(y.plan.buys) else None
     except Exception:  # noqa: BLE001 - the sentence then speaks of the next check only
         logger.exception("New look: the plan of the %s list could not be read for the stock page.", y.system)
+        _amiss()
         return None
 
 
@@ -1125,7 +1128,7 @@ def kept() -> tuple[dict, bool] | None:
     """The share's figures before app.py has loaded anything: at once for every share while the ground of what the site holds is in memory, or
     when the nightly job made its pages of exactly what the site holds (lib/night.py). Else its page of the evening before, by the same code."""
     m, key = _memory(), _key()
-    if m["ground"] is not None and m["key"] == key:
+    if _stands(m, key):
         with _LOCK:
             return _make(m, _asked() or largest(m["ground"])), True
     for ask in (False, True):           # R2 is asked at once only when there is nothing to show meanwhile
@@ -1177,6 +1180,19 @@ def codes(g: Ground) -> list[str]:
                    *(r[0] for r in sh.gone({})), *g.all.beside.columns, *g.all.printed.columns})
 
 
+def _amiss() -> None:
+    """Something of the ground could not be read for a share: the whole ground is made again, in five minutes the first time."""
+    once.amiss()
+    m = _memory()
+    if m.get("until", float("inf")) == float("inf"):
+        m["until"] = time.monotonic() + keeping.stand_for("newlook_stock")
+
+
+def _stands(m: dict, key: str) -> bool:
+    """Whether the ground held is that of `key`, and not one made while something could not be read, whose time is over (lib/kept.py)."""
+    return m["ground"] is not None and m["key"] == key and time.monotonic() < m.get("until", float("inf"))
+
+
 def figures(site: Any) -> dict:
     """The asked share's figures of what the site holds now. A reader who has nothing yet sees the page without its three sentences on the past of all
     shares (`_studies`, six of its twenty seconds) under the line that the rest is on its way, and then the whole, as on the pages of lib/kept.py."""
@@ -1184,7 +1200,7 @@ def figures(site: Any) -> dict:
     work = None
     _LOCK.acquire()                     # two readers at once wait for one ground, they do not make two
     try:
-        if m["key"] == key and m["ground"] is not None:
+        if _stands(m, key):
             return _make(m, code or largest(m["ground"]))
         data = _by_night(m, key)
         if data is not None:
@@ -1210,8 +1226,11 @@ def _first_share(site: Any, m: dict, key: str, code: str, early: list[dict] | No
                     early.append(page(g, code or largest(g)))
                 except Exception:  # noqa: BLE001 - this share's page fails; the ground stands, and the next one's may not
                     logger.exception("New look: the stock page could not be shown before its studies.")
-        g.studies = _studies(g)
-        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict())
+            whole = once.whole()
+        with once.together():
+            g.studies = _studies(g)
+            whole = whole and once.whole()
+        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict(), until=float("inf") if whole else time.monotonic() + keeping.stand_for("newlook_stock"))
         metrics.note("newlook_stock", "made here")
         logger.info("New look: the ground of the stock page is read.")
         return _make(m, code or largest(g))
@@ -1227,4 +1246,5 @@ def _studies(g: Ground) -> dict:
         return out
     except Exception:  # noqa: BLE001 - three sentences less
         logger.exception("New look: the studies of the stock page could not be read.")
+        once.amiss()
         return {}

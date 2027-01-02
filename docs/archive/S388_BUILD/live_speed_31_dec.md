@@ -29,3 +29,28 @@ site: an estimate, not a measurement, and too close.
 once on the live site and its seconds and memory are read from the site's own start-up figures (`umiya-startup-metrics`). No slower than the table above, peak under 2,300 MB.
 
 Tools: `tools/t.js` (five pages, whole time), `tools/split.js` (where the seconds go).
+
+## On the real host, 2 January 2027 (S429)
+
+A second Streamlit app of the same code (`939432c4`), new look on, no key for R2: so no figures of the night, **the worst case**. Started 07:40 IST. Seconds from the address to the whole page, a new
+browser each time, in the host's own frame (about 8 of them are the host's):
+
+| Page | First reader, 1280 px | Next reader, 390 px |
+|---|---|---|
+| Dashboard | 10.1 | 9.8 |
+| **Actions** | **58.0** | 9.1 |
+| **Portfolio** | **62.0** | 8.8 |
+| Screener | 9.2 | 8.8 |
+| Stock (SAILIFE) | 21.3 | 9.0 |
+| Market | 17.3 | 8.9 |
+| Indices | 18.7 | 8.7 |
+| Sectors | 30.8 | 9.0 |
+| Watchlist | 13.3 | 8.8 |
+| Backtest | 9.7 | 9.6 |
+| Data | 9.0 | 8.6 |
+| Guide | 9.0 | 9.0 |
+
+- The same browser coming back: 2.7 s, three times.
+- A test of one's own on Backtest (30 shares, then 15; July 1999 to December 2026) while another check ran: 11.3 s, then 2.4 s.
+- No page error. **Not read there:** memory (only the app's owner sees it), and the same with the night's figures: on the live site with the switch on "owner".
+- So between a merge of code and the end of the job "night" the first reader of Actions or Portfolio waits a minute: why S428 starts that job after every merge.

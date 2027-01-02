@@ -356,7 +356,7 @@ function rows(id,o){
   const R=o.rows,V=R.flatMap(r=>r.v.map(q=>q[0])),lo=Math.min(0,...V),hi=Math.max(0,...V),f=o.f||sg,COL={y:'var(--yours-t)',m:'var(--mkt-t)',i:'var(--ink)'};
   const read=o.tip||(i=>{const r=R[i];return{h:r.full||r.n,r:r.v.map(z=>[{y:YO,m:MK,i:I2}[z[1]],f(z[0]),z[2],z[1]==='m'?'ful':KEY[r.k]+(z[1]==='i'&&r.k!=='L'?' i':'')])}});
   fr(id,{n:R.length,near:true,read:'Read row by row',rest:read(o.home||0),tip:read,label:o.label,how:o.how,cap:o.cap,table:o.table,
-    draw(w,g){const q=inks(),sm=w<560,nw=sm?0:o.nw||190,bh=sm?14:o.bh||16,L=g+nw,W=w-g,la=lo<0?56:0,lb=o.lb||60,x=v=>L+la+(v-lo)/((hi-lo)||1)*(W-L-la-lb);let s=q.defs,y=0;const pos=[];
+    draw(w,g){const q=inks(),sm=w<560,nw=sm?0:o.nw||190,bh=sm?14:o.bh||16,L=g+nw,W=w-g,la=lo<0?56:0,lb=hi>0?Math.max(60,o.lb||0):o.lb||60,/* a value over zero stands to the right of its bar */x=v=>L+la+(v-lo)/((hi-lo)||1)*(W-L-la-lb);let s=q.defs,y=0;const pos=[];
       R.forEach((r,i)=>{if(r.head){if(i)y+=o.headgap??16;s+=T(g,y+16,r.head,'n','start',NS15)+(r.hsub?T(sm?W:L,y+16,r.hsub,'',sm?'end':'start'):'');y+=25}
         const hd=sm?21:0,rh=hd+r.v.length*(bh+3)+(sm?12:14),mid=y+hd+(rh-hd)/2;s+=H(g,W,y,'grid')+T(g,sm?y+17:mid+5,r.n,'n','start',NS15);
         r.v.forEach((z,j)=>{const Y=y+hd+(sm?5:7.5)+j*(bh+3),a=x(Math.min(0,z[0])),len=Math.max(1.5,Math.abs(x(z[0])-x(0)));s+=q.b(a,Y,len,bh,z[1],z[1]==='m'?'L':r.k)+T(z[0]<0?a-6:a+len+6,Y+bh/2+5.5,f(z[0]),'num',z[0]<0?'end':'start',`style="font-size:var(--pic-name);font-weight:600;fill:${COL[z[1]]}"`)});
@@ -383,7 +383,8 @@ function few(){
     draw(w,g){const q=inks(),sm=w<560,u=sm?12:15,l=g,WW=w-2*g,up=(D,v)=>hi_(v,D.map(r=>r[1]+.2)),dn=(D,v)=>hi_(v,D.map(r=>.3-r[1])),p1=30,z1=nw?p1+up(W,11.6)*u:-16,p2=nw?z1+dn(W,2.2)*u+46:p1,z2=p2+up(L,2.4)*u,h=z2+dn(L,1.6)*u,pts=[];let s=q.defs;
       [...(nw?[[R.slice(0,nw),p1,z1,OUTS+', worked out',0]]:[]),[R.slice(nw),p2,z2,'Since '+longDay(LIVE0)+', live',nw]].forEach(([D,t,z,ti,o])=>{const cw=WW/D.length,bw=Math.max(1.6,Math.min(cw-(sm?1:3),18));s+=T(l,t-12,ti,'n','start',NS15)+`<rect class="softbox" x="${l-2}" y="${t-4}" width="${(5*cw+2).toFixed(1)}" height="${(z-t+10).toFixed(1)}"/>`;
         D.forEach((r,i)=>{const X=l+i*cw+(cw-bw)/2,v=r[1];s+=q.b(X,v>0?z-v*u:z,bw,Math.max(1,Math.abs(v)*u),'y',r[2]);pts[o+i]=[l+(i+.5)*cw,z,cw,t,v<0?z-v*u:z]});s+=H(l,l+WW,z,'base');
-        if(!o&&nw)D.slice(0,5).forEach((r,i)=>s+=T(l+Math.max(5*cw+14,90),t+16+i*19,(i+1)+'. '+nm(r[0][0])+' <tspan style="font-weight:650">'+sp(r[1],1)+'</tspan>','n'));else s+=T(l+5*cw+10,t+10,D.slice(0,5).map(r=>brief(r[0][0])).join(', '),'n')});
+        if(!o&&nw)D.slice(0,5).forEach((r,i)=>s+=T(l+Math.max(5*cw+14,90),t+16+i*19,(i+1)+'. '+nm(r[0][0])+' <tspan style="font-weight:650">'+sp(r[1],1)+'</tspan>','n'));else{/* as many of the five as the line has room for */
+          const N5=D.slice(0,5).map(r=>brief(r[0][0])),room=(WW-5*cw-10)/7.4;let k=5;while(k>1&&N5.slice(0,k).join(', ').length+(k<5?12:0)>room)k--;s+=T(l+5*cw+10,t+10,N5.slice(0,k).join(', ')+(k<5?` and ${num(5-k)} more`:''),'n')}});
       return{h,svg:s+CUR,top:0,bot:h,pts,cur:i=>rim(pts[i][0]-pts[i][2]/2-1,pts[i][3]-4,pts[i][2]+2,pts[i][4]-pts[i][3]+8)}}});
 }
 function turn(){
@@ -493,9 +494,11 @@ function year(){
       s+=T(xa[0]+(sm?8:12),sm?19:22,sm?OUTS:OUTS+', worked out in '+MN(F.made[0][3]),'n','start',NS15)+T(xb[0]+(sm?6:12),sm?19:22,'Live','n','start',NS15);
       s+=tip(x(na-1),y(D[na-1][1]),YO)+(D[n-1][2]==null?'':tip(x(n-1),y(D[n-1][2]),MK))+tip(x(n-1),y(D[n-1][1]),YO);
       /* on the narrowest phones under the line, wherever it runs above the figure */
-      const under=y(Math.min(...A.slice(-Math.ceil(64/U)).map(q=>q[1])))+20;s+=T(x(na-1)+4,w<350?under:y(ZA[1]-(sm?14.4:11.4)),V(ZA[1]),'y num fb','end')+T(x(na-1)+4,y(ZA[2])+(sm?20:24),V(ZA[2]),'b num fb','end');
-      const at0=Math.max(y(hi_(14,B1.map(q=>hi_(q[1],q[2])+4.1))),y(36)+70),uy=ZB[1]>=ZB[2];/* the higher of the two stands above */
-      s+=sm?T(xb[1]-6,at0-18,V(ZB[1]),'y num','end')+T(xb[1]-6,at0,V(ZB[2]),'b num','end'):T(x(n-1)+pd+8,y(ZB[1])+(uy?-5:15),V(ZB[1])+' list','y num')+T(x(n-1)+pd+8,y(ZB[2])+(uy?15:-5),V(ZB[2])+' market','b num');
+      const under=y(Math.min(...A.slice(-Math.ceil(64/U)).map(q=>q[1])))+20,
+        /* after a deep fall both stand at the foot: never on the dates, never on each other */
+        two=(p,q)=>{const F_=h-b-6;return p<=q?[Math.min(p,Math.min(q,F_)-18),Math.min(q,F_)]:[Math.min(p,F_),Math.min(q,Math.min(p,F_)-18)]},[a1,a2]=two(w<350?under:y(ZA[1]-(sm?14.4:11.4)),y(ZA[2])+(sm?20:24));s+=T(x(na-1)+4,a1,V(ZA[1]),'y num fb','end')+T(x(na-1)+4,a2,V(ZA[2]),'b num fb','end');
+      const at0=Math.min(h-b-6,Math.max(y(hi_(14,B1.map(q=>hi_(q[1],q[2])+4.1))),y(36)+70)),uy=ZB[1]>=ZB[2],[b1,b2]=two(y(ZB[1])+(uy?-5:15),y(ZB[2])+(uy?15:-5));/* the higher of the two stands above */
+      s+=sm?T(xb[1]-6,at0-18,V(ZB[1]),'y num','end')+T(xb[1]-6,at0,V(ZB[2]),'b num','end'):T(x(n-1)+pd+8,b1,V(ZB[1])+' list','y num')+T(x(n-1)+pd+8,b2,V(ZB[2])+' market','b num');
       s+=T(sm?8:x(0),h-5,day(A[0][0]),'ax')+T(x(na-1),h-5,day(ZA[0]),'ax','end')+(sm?'':T(x(na),h-5,day(LIVE0),'ax'))+T(xb[1]-(sm?6:0),h-5,ED,'ax','end');
       return{h,svg:s+CUR,pts:D.map((q,i)=>[x(i),h/2]),top:0,bot:h-b,cur:i=>VL(x(i),t,h-b)+(D[i][3]==null?'':tip(x(i),y(D[i][3]),I2))+(D[i][2]==null?'':tip(x(i),y(D[i][2]),MK))+tip(x(i),y(D[i][1]),YO)}}});
 }

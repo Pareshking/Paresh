@@ -14,6 +14,7 @@ from typing import Any
 
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
@@ -22,6 +23,7 @@ from src.newlook.lib import limit_trades, listed, names, past_prices, record, ve
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.book_figures import to_show
 from src.newlook.lib.record import grown, iso, number
+from src.newlook.lib.stock_words import SIZE
 from src.newlook.lib.systems import System
 
 MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
@@ -35,8 +37,7 @@ OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MA
           ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
           ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
-GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250"),
-          ("250 micro", "nifty_microcap_250"))
+GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), *((SIZE[n], "nifty_" + n.lower().replace(" ", "_")) for n in SIZE))     # one share's size, as its own page calls it
 YOUNG = ("smaller_companies", "nifty_1000")
 KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
 kept = KEPT.ready
@@ -64,6 +65,7 @@ def practice(equity: pd.Series | None = None) -> dict:
         rows, waiting = shadows()
     except Exception:  # noqa: BLE001 - the practice books cost their own table, not the page
         logger.exception("Portfolio: the practice books could not be read.")
+        once.amiss()
         return {"rows": None, "waiting": []}
     out = []
     for name, note, months, since, mine, theirs, lead in rows:
@@ -104,6 +106,7 @@ def restated(y: System) -> dict:
         done = changes.table(y.as_of)[0]
     except Exception:  # noqa: BLE001 - this one count is not worth the page
         logger.exception("Portfolio: the changes of shares could not be read.")
+        once.amiss()
         return {"prices": len(t), "restated": None}
     done = done[(done["status"] == "ok") & (done["date"] <= y.as_of) & done["factor"].notna() & ((done["factor"] - 1).abs() > 1e-6)]
     last = done.groupby("code")["date"].max()
@@ -216,9 +219,10 @@ def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dic
     """{lists: their days, size: [100 largest, 150 middle, 250 small, 250 micro] of each and of today, sectors: [sector, part in each, today]}."""
     by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
     size, sector = by("size"), by("industry")
-    group = {g: {"Nifty 50": "Large", "Nifty Next 50": "Large", "150 middle-sized": "Mid", "250 small": "Small", "250 micro": "Micro"}.get(g, "Other") for g in {h["x"] for h in held}}
+    kind = {"nifty_50": "Large", "nifty_next_50": "Large", **{index: k for k, index in SIZE_INDEX.items()}}
+    group = {name: kind[index] for name, index in GROUPS}       # from the one list of names: written out here, a new name made "0% in small and micro companies"
     total = sum(h["w"] for h in held)
-    today = {k: sum(h["w"] for h in held if group[h["x"]] == k) / total * 100 for k in SIZE_INDEX}
+    today = {k: sum(h["w"] for h in held if group.get(h["x"]) == k) / total * 100 for k in SIZE_INDEX}
     now: dict[str, float] = {}
     for h in held:
         now[h["i"]] = now.get(h["i"], 0.0) + h["w"]
@@ -401,6 +405,7 @@ def make(site: Any) -> dict:
             strong = number(everyone.reindex(best).mean())
         except Exception:  # noqa: BLE001
             logger.exception("Portfolio: the strongest shares of %s could not be ranked.", fell["from"])
+            once.amiss()
             strong = None
         then = [w for d, w in bf.periods(tm) if d <= a][-1]
         out["fall"] = {"all": number(everyone.mean()), "fell_pct": number((everyone < 0).mean() * 100, 0), "strong": strong}

@@ -299,10 +299,11 @@ function steps(v,k,L){
       const topY=best.map(q=>y(q[3])+14);for(let i=topY.length-2;i>=0;i--)topY[i]=Math.max(topY[i],topY[i+1]+17);best.forEach((q,i)=>s+=N<3?T(x(i)+cw/2,y(Math.max(q[2],q[3]))-6,fin(q),'n','middle',fs)/* one or two wide steps: the name on its own */:T(x(i)+cw+(sm?4:6),topY[i],fin(q),'n','start',fs));
       /* a lower name that would run into an upper one (narrow phones) steps under it */
       const wide=q=>(co(q[0]).z.length+6)*7.4,low=i=>{let Y=y(R[i][3])+(sm?0:-2);/* from the highest of the upper names down: a name that steps under one may meet the next */[2,1,0].filter(j=>j<best.length).forEach(j=>{const q=R[j],B=topY[j];if(Math.abs(Y-B)<16&&x(j)+cw+(sm?4:6)+wide(q)>x(i)-(sm?4:6)-wide(R[i]))Y=B+18});return Y};
-      let last=-99;[N-3,N-2,N-1].filter(i=>i>2)/* named above already */.forEach(i=>{last=Math.max(low(i),last+17);if(last-12<y(0)&&last+3>y(0))last=y(0)+15;/* never across the line of zero */s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
+      let last=-99,near=[];[N-3,N-2,N-1].filter(i=>i>2)/* named above already */.forEach(i=>{last=Math.max(low(i),last+17);if(last-12<y(0)&&last+3>y(0))last=y(0)+15;/* never across the line of zero */near.push([x(i)-4,last]);s+=T(x(i)-(sm?4:6),last,fin(R[i]),'n','end',fs)});
       const e=y(tot),ex=w-(sm?g:0);s+=`<line x1="${x(n-1)}" x2="${w-r+(sm?2:3)}" y1="${e.toFixed(1)}" y2="${e.toFixed(1)}" style="stroke:var(--yours);stroke-width:3.5"/>`+T(ex,e+6,sg(tot),'v num','end',`style="font-size:var(${sm?'--pic-fig':'--picx-19'});${HALO(5)}"`)+T(ex,e-(sm?14:17),'the month','','end',fs);
-      const tail=n-N,said=[R.some(q=>q[0]==='SOLD')?'shares sold':'',R.some(q=>q[0]==='COSTS')?'costs':''].filter(Boolean).join(', then ');if(tail&&h-b-e<34)s+=`<line x1="${x(N+tail/2).toFixed(1)}" x2="${x(N+tail/2).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
-      s+=T(sm?ex:x(N)+cw*tail/2,h-b-e<34?h-5:e+(sm?26:27),said,'',sm?'end':'middle',fs)+'<g class="cur"></g>';
+      const tail=n-N,said=[R.some(q=>q[0]==='SOLD')?'shares sold':'',R.some(q=>q[0]==='COSTS')?'costs':''].filter(Boolean).join(', then ');/* on a phone the words end at the edge and may run under the last name: then they step below it */
+      const under=sm&&near.reduce((Y,[X,N_])=>X>ex-said.length*7&&Math.abs(Y-N_)<16?N_+17:Y,e+26),low_=sm?under>h-b-4:h-b-e<34;if(tail&&low_)s+=`<line x1="${x(N+tail/2).toFixed(1)}" x2="${x(N+tail/2).toFixed(1)}" y1="${(e+9).toFixed(1)}" y2="${h-20}" style="stroke:var(--ink2);stroke-width:1"/>`;
+      s+=T(sm?ex:x(N)+cw*tail/2,low_?h-5:sm?under:e+27,said,'',sm?'end':'middle',fs)+'<g class="cur"></g>';
       return{h,svg:s,pts,top:0,bot:h-b+10,cur:i=>`<rect x="${x(i).toFixed(1)}" y="${(y(Math.max(R[i][2],R[i][3]))-3).toFixed(1)}" width="${cw.toFixed(1)}" height="${(Math.max(2,y(Math.min(R[i][2],R[i][3]))-y(Math.max(R[i][2],R[i][3])))+6).toFixed(1)}" rx="2" style="fill:none;stroke:var(--ink);stroke-width:2"/>`}}});
 }
 
@@ -357,7 +358,7 @@ function beads(v,k,L,travel){
       /* the lines to compare with are named at the top; the names of the shares stay below those words */
       const say=(X,t,c,side)=>(sm&&c?[t.slice(0,t.lastIndexOf(' ')),t.slice(t.lastIndexOf(' ')+1)]:[t]).map((q,i)=>T(X+(side<0?-6:6),14+i*16,q,'n',side<0?'end':'start',`style="font-weight:600;${c?'fill:'+c:''}"`)).join('');
       if(did){const a=v.gap?null:x(H0.index_pct),b=H0.list_pct==null?null:x(H0.list_pct),ord=a==null||b==null||a<=b;s+=(a==null?'':VL(a,3,base+3,'stroke:var(--mkt);stroke-width:2')+say(a,`${L.ix.s} ${sg(H0.index_pct)}`,'var(--mkt-t)',ord?-1:1))+(b==null?'':VL(b,3,base+3,'stroke:var(--yours);stroke-width:2')+say(b,`The list ${sg(H0.list_pct)}`,'var(--yours-t)',ord?1:-1))}
-      else s+=VL(x(30),3,base+3,'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4')+say(x(30),sm?'thin':'thinly traded','',-1)+(x(30)+150<w-g?say(x(30),'\u20B930 Cr a day or more','',1):['\u20B930 Cr','or more'].map((q,i)=>T(x(30)+6,14+i*16,q,'n','start','style="font-weight:600"')).join(''));
+      else s+=VL(x(30),3,base+3,'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4')+(x(30)-g<40?'':say(x(30),sm||x(30)-g<106?'thin':'thinly traded','',-1))+(x(30)+150<w-g?say(x(30),'\u20B930 Cr a day or more','',1):x(30)+66>w-g?'':['\u20B930 Cr','or more'].map((q,i)=>T(x(30)+6,14+i*16,q,'n','start','style="font-weight:600"')).join(''));
       const pts=new Map(),box=[];
       P.forEach(p=>{const cy=base-p.y-r,f=big(p.h)&&!jam(p.h);pts.set(p.h.s,[p.x,cy]);box.push([p.x-r-1,cy-r-1,p.x+r+1,cy+r+1]);s+=`<g class="bead" data-s="${p.h.s}">${ring(p.h.s,p.x,cy,r+(sm?2:3))}<circle cx="${p.x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${f?r:r-1.25}" style="${f?'fill:var(--yours)':'fill:var(--bg);stroke:var(--yours);stroke-width:2.5'}"/>${jam(p.h)?`<path class="x" d="M${(p.x-r*.4).toFixed(1)} ${(cy-r*.4).toFixed(1)}l${(r*.8).toFixed(1)} ${(r*.8).toFixed(1)}m0 ${(-r*.8).toFixed(1)}l${(-r*.8).toFixed(1)} ${(r*.8).toFixed(1)}"/>`:''}</g>`});
       const N=named(did);s+=place(N.map(o=>({x:pts.get(o.s)[0],y:pts.get(o.s)[1],r,t:o.z,must:true,own:P.findIndex(p=>p.h===o)})),box,{fs:14,up:true,x0:g,x1:w-g,y0:sm?34:20,y1:base+2});
@@ -655,7 +656,8 @@ function hang(v,k,L){
     draw(w){
       const S=depthScale(w,L),{p,k:kk,step:st,per,x0,wide,sm,g,cols,heap:M}=S,r=Math.min(p,kk*st)/2-Math.max(.6,p*.06),rh=kk*st,y0=wide?p+34:sm?rh+44:p+26,y=q=>y0+q*kk,h=y(62.5)+12;let s='';Object.assign($('#c-dots').dataset,{per,k:kk});
       /* the ruler: the same steps run on into the fall below */
-      for(let q=10;q<=60;q+=10)if(q!==20)s+=`<line x1="${wide?0:sm?0:x0-6}" x2="${w}" y1="${y(q).toFixed(1)}" y2="${y(q).toFixed(1)}" class="grid"/>`+(wide?T(-14,y(q)+5,`\u2212${q}%`,'num','end'):T(x0-7,y(q)+(sm?-3:4),`\u2212${q}%`,'num','end'));
+      const at=gap?null:-D.index.below_record_pct;/* on the phone the index stands on the ruler: a step it covers gives up its figure */
+      for(let q=10;q<=60;q+=10)if(q!==20)s+=`<line x1="${wide?0:sm?0:x0-6}" x2="${w}" y1="${y(q).toFixed(1)}" y2="${y(q).toFixed(1)}" class="grid"/>`+(wide?T(-14,y(q)+5,`\u2212${q}%`,'num','end'):sm&&at!=null&&Math.abs(y(at)+5-(y(q)-3))<15?'':T(x0-7,y(q)+(sm?-3:4),`\u2212${q}%`,'num','end'));
       s+=H(0,w,y0,'base');
       const c=(x,yy,f)=>`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r.toFixed(1)}" style="${f}"/>`,cyOf=j=>j<0?y0-rh/2-2:y((j+.5)*st),end=j=>x0+(M[j]||0)*p;
       /* every share in its own row: the ragged edge is the data */
@@ -847,7 +849,7 @@ function slices(){
 }
 function ages(v,L){
   const A=D.ages,y=s=>day(s,{y:1}),R=[['Prices, the list, the index',`Close of ${day(v.asOf,{wd:1,y:1})}${v.late?`, ${num(v.late)} trading day${v.late>1?'s':''} late`:''}`],['The shares of the list',`Bought or kept on ${y(L.changed.on)}`],['Company profits',A.quarter?`Quarter to ${y(A.quarter)}`:'Not here just now'],['Results dates',A.results_known?`As announced by ${y(A.results_known)}`:'Not known'],['Foreign money',D.foreign?`By trading day, to ${y(D.foreign.to)}`:'Not here just now'],['Live record',`Since ${y(L.start)}`],['The rules on past prices',D.rule.to?`From ${mY(D.rule.since)} to ${mY(D.rule.to)}, counted once a week`:'Not here just now'],['Past patterns','From 2000, 2010 or 2021, as each one says; counted once a week']];
-  put('ageShort',`Prices of ${day(v.asOf)}${v.late?', late':''}. Profits to ${day(A.quarter)}.`);
+  put('ageShort',`Prices of ${day(v.asOf)}${v.late?', late':''}. Profits ${A.quarter?'to '+day(A.quarter):'not here just now'}.`);
   $('#age').innerHTML=`<tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody>`;
 }
 

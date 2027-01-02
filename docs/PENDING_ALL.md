@@ -15,7 +15,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | Question | Suggested | Source |
 |---|---|---|---|
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
-| A3 | The later selling rule (below the 200-day average or past rank 90): **yes, live from the January 2027 book** (user, 25 Dec), all three systems | Rehearsed by 29 Dec, else the March reset. [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
+| ~~A3~~ | The later selling rule (below the 200-day average or past rank 90): **yes, live from the January 2027 book** (user, 25 Dec), all three systems **Decided and rehearsed (25 Dec).** | Rehearsed by 29 Dec, else the March reset. [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
 | ~~A7~~ | ~~Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2~~: **keep all three** (user, 28 Dec: "yes, go with your suggestions on all seven") | PENDING_DELETIONS |
 | ~~A10~~ | ~~An exact price fingerprint for the saved ranking~~: **left rounded** (user, 28 Dec: "yes, go with your suggestions on all seven") | S264 C05-029 |
@@ -25,7 +25,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | **Waits** for dated lists of who was in each (user, 28 Dec: "yes, go with your suggestions on all seven"). Do not ask again before they exist | 23 Dec audit lead; S175 |
 | A16 | The caution colour: from #B54708 to the amber #9E6300 | **Yes, with the new Backtest page** (user, 28 Dec: "yes, go with your suggestions on all seven"), seen in a preview first. Why: it stands further from the loss colour #A4441A (24 against 12 in CIELAB, to a normal eye). It is a little lighter, not darker as the user was first told: 4.95:1 on white against 5.43, both over the 4.5 needed. No gain for red-green colour blindness (10 and 10), so a word or a sign stays beside it | DASHBOARD, STOCK, PAGE_DESIGN §8 |
 | ~~A22~~ | ~~C11-007, drop the second Total Market collector~~: **keep it** (owner, 24 Dec: "keep it"). It reads NSE's one index figure a night for the "ahead of the market" readings; the index store was late on 5 of 19 sessions | S264, 24 Dec |
-| A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? The file has been on time by its effective day for every change since 30 Sep, but it changes overnight, and a signal night's run can come before it | Yes, in January, before the 28 Jan signal; on 31 Dec the two lists are compared by hand | S330 |
+| ~~A21~~ | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? The file has been on time by its effective day for every change since 30 Sep, but it changes overnight, and a signal night's run can come before it **The user's yes, 1 Jan; merged (#922, S330).** | Yes, in January, before the 28 Jan signal; on 31 Dec the two lists are compared by hand | S330 |
 
 | ~~A23~~ | ~~Whether a public page like this needs a SEBI registration~~: closed, the user is handling it (25 Dec: "Close this, I will take care of it"). Do not raise it again. The disclaimer stays on every page (S328) | S328 |
 | ~~A24~~ | ~~The practice book "Best mix"~~: **yes, from 1 January 2027**: the live score read 5 sessions early, selling later, nothing bought from the Nifty 100 (user, 24 and 25 Dec), with a Screener filter for the same rules (user, 24 Dec) | S329, in the January batch | S327 §9-10 |
@@ -47,12 +47,12 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 |---|---|---|---|
 | ~~B1~~ | 24 Dec | ~~The lead's review of rehearsal 2~~: pass (books identical, freeze 12 of 12, replays 10 of 10) | S278 |
 | ~~B3~~ | 24 Dec 22:52, 25 Dec 07:40 | ~~The outside clock's first night~~ **Worked: called 22:37 IST on 24 Dec, prices live 23:45.** | S307 |
-| B4 | 28 Dec 16:45 | Does the cache change show its speed-up live (none could be seen on 25 Dec) | S314 |
-| B6 | 29 Dec 09:13, checked 18:30 | A short confirmation of the full rehearsal, whose full set runs on 25 Dec on `dd638fe8` with the later selling rule (r8), and again for what merged after it; the lead checks it | S278 |
-| B7 | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD | S278; 23 Dec audit lead, measured 24 Dec |
-| B8 | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score | S318 |
-| B9 | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books | S278, S185 |
-| B10 | 31 Dec | If NSE closes at short notice that day: the rule is in HANDOVER (D4), but it was never rehearsed | S278 |
+| ~~B4~~ | 28 Dec 16:45 | Does the cache change show its speed-up live (none could be seen on 25 Dec) **Held by TODO S314.** | S314 |
+| ~~B6~~ | 29 Dec 09:13, checked 18:30 | A short confirmation of the full rehearsal, whose full set runs on 25 Dec on `dd638fe8` with the later selling rule (r8), and again for what merged after it; the lead checks it **Passed: TODO S278, done.** | S278 |
+| ~~B7~~ | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD **Passed: TODO S278, done.** | S278; 23 Dec audit lead, measured 24 Dec |
+| ~~B8~~ | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score **Passed: TODO S278, done.** | S318 |
+| ~~B9~~ | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books **Passed: TODO S278, done.** | S278, S185 |
+| ~~B10~~ | 31 Dec | If NSE closes at short notice that day: the rule is in HANDOVER (D4), but it was never rehearsed **Did not happen: NSE traded on 31 Dec.** | S278 |
 
 ## C. Being done now
 
@@ -64,17 +64,19 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 
 | # | What | Source |
 |---|---|---|
-| D1 | 1-5 Jan freeze, all systems. It also closes: December's stored books, the ⏸ and SHUKRAMED closes, the month change-over, skip 5's first month, the caption and parity of the reset rule | S278, S185, S272, S286, S160, S111, S188 (g) |
-| D2 | 1 Jan: the monthly R2 recovery audit green | A3 |
-| D3 | 2 Jan: the filled price holes re-verified (`--verify-r2`, `--rehearse-append` read 0; issue #874) | S276 |
-| D4 | 2 Jan: first month of the practice books; `momentum_health` writes its files | S303 F12 |
+| ~~D1~~ | 1-5 Jan freeze, all systems. It also closes: December's stored books, the ⏸ and SHUKRAMED closes, the month change-over, skip 5's first month, the caption and parity of the reset rule **Frozen and read clean on 1 Jan (S278). The reset caption and the March reset stay in S111; skip 5 in S160.** | S278, S185, S272, S286, S160, S111, S188 (g) |
+| ~~D2~~ | 1 Jan: the monthly R2 recovery audit green **Green 1 Jan, run 53134397822.** | A3 |
+| ~~D3~~ | 2 Jan: the filled price holes re-verified (`--verify-r2`, `--rehearse-append` read 0; issue #874) **Both read 0 on 2 Jan, run 53222016352; issue #874 is still open.** | S276 |
+| ~~D4~~ | 2 Jan: first month of the practice books; `momentum_health` writes its files **December frozen in the practice books and the momentum_health files committed, 1 Jan.** | S303 F12 |
 | D5 | 2-3 Jan: the monthly NSE history import. Its last scheduled run failed (3 Dec); a run on 7 Dec passed (issue #781) | new |
 | D6 | 4 Jan: the NSE sector switch and SHUKRAMED checked live; a date set for Tata Motors' Q3 | S226, S227, S171 |
-| D7 | 6 Jan: delete the old Ultra Nano price file; then build "skip a fetch already done" | S198, S316 |
+| D7 | The old Ultra Nano price file goes after three days live and clean, and after one more yes (S414 §4). Its own task is paused; 5 Jan, 19:07 asks | S198 |
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | 8 Feb (mid-Jan to mid-Feb): TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| ~~D11~~ | **Merged 25 Dec** (owner: the freeze starts on 31 Dec): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. After the 1-5 Jan freeze: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S325, S324, S264 C02-026, S295, S320, S322 |
+| D12 | 1 to 5 Feb: January's lock takes the figures made before it (S418, S419); the first year of risk on Portfolio (S188 (h)) and the stock page's own trades (S370). Read by the monthly check of 5 Feb | S418, S419, S188, S370 |
+| D13 | Monday 4 Jan, 10:41: a date, or a reason to stay without one, for S140, S172 step 2, S193, S197 (b), S212, S233, S259, S263, S264, S335, S350, S363, S381 | the to-do check of 2 Jan |
+| ~~D11~~ | **Merged 25 Dec** (owner: the freeze starts on 31 Dec): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. Dependabot's #883 is closed; its versions are in #915 (after three clean days), with the workflows' pins (S209) | S209, S325, S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
 
@@ -89,14 +91,14 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | E7 | 1 Feb | The Union Budget: new capital-gains or STT rates would need dated values in `after_tax.py` and the cost line | 25 Dec; monthly check of 5 Feb |
 | E8 | before 28 Oct 2027 | The November 2027 book fills on 29 Oct 2027, when NSE holds only the Diwali Muhurat evening session: buy at that close or on another day? The user decides | 25 Dec; monthly check of 5 Oct |
 | E9 | 30 Mar 2027 | One signal night holds NSE's half-yearly index change, S330 and the first reset to 5%: rehearsed the week before | S330, S111, S196; check of 22 Mar |
-| E10 | January, after the freeze | The weekly audit of the long price file reads a fixed list of NSE actions that ends on 9 Oct 2026, so it no longer checks payouts of 10% or more after that day. The file itself takes them from NSE's daily files, so no price is wrong because of it. Give the audit the daily files' rows for later days, or a new list; issue #898 stays open until then | 26 Dec, issue #898 |
+| E10 | January, after the freeze | The weekly audit of the long price file reads a fixed list of NSE actions that ends on 9 Oct 2026, so it no longer checks payouts of 10% or more after that day. The file itself takes them from NSE's daily files, so no price is wrong because of it. Give the audit the daily files' rows for later days, or a new list; issue #898 was closed on 29 Dec | 26 Dec, issue #898 |
 | E11 | January, with S332 | R2 held 2.39 GB on 26 Dec; the old prices (0.12), 374 company documents (1.31), report texts (0.23) and BSE's history (0.10) of #899 and #901 bring it to about 4.15 GB of the free 10. The daily inventory now warns at 8 GB and fails at 9 (user, 27 Dec: "Increase it to 8gb"; was 4 and 5). Left: read the real size and the month's growth; the retention could free 332 MB (deleting needs the user's yes) | 27 Dec |
 
 ## F. Work with no date, in the order suggested
 
 | # | What | Source |
 |---|---|---|
-| F1 | **User, 28 Dec: the new look comes from the data, by a panel of experts who have not seen the present or past site** (started that day, Dashboard first: data scientist, data expert, strategist, fund manager and statistician done, three rival designs shown; **the user liked A** (its first screen: must I act, how does the list stand). [Papers](archive/S350_PANEL_2026-12-28/README.md). The designer and the fund manager then marked today's Dashboard as a plain list, and after that saw the page. [The 39 items](archive/S350_PANEL_2026-12-28/comparison_39_items.md): **the user approved 29 Dec, 22 stay, 16 move, one goes**; nothing leaves before its new place is live. Version 2 is made, in repair; then **Design D, the best of A, B and C by the panel's vote, set against A** (user, 29 Dec: "I want beautiful, useful and more insightful, a page with correct statistics"; length does not matter). **Today's page to correct after 5 January: S351.** The build and the moves: S352, [PAGE_MOVES](PAGE_MOVES.md). The next pages, Market first: S353. More insights: S350). Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
+| F1 | **User, 28 Dec: the new look comes from the data, by a panel of experts who have not seen the present or past site** (started that day, Dashboard first: data scientist, data expert, strategist, fund manager and statistician done, three rival designs shown; **the user liked A** (its first screen: must I act, how does the list stand). [Papers](archive/S350_PANEL_2026-12-28/README.md). The designer and the fund manager then marked today's Dashboard as a plain list, and after that saw the page. [The 39 items](archive/S350_PANEL_2026-12-28/comparison_39_items.md): **the user approved 29 Dec, 22 stay, 16 move, one goes**; nothing leaves before its new place is live. Version 2 is made, in repair; then **Design D, the best of A, B and C by the panel's vote, set against A** (user, 29 Dec: "I want beautiful, useful and more insightful, a page with correct statistics"; length does not matter). **Today's page to correct after 5 January: S351.** The build and the moves: S352, [PAGE_MOVES](PAGE_MOVES.md). The next pages, Market first: S353. More insights: S350). All twelve new pages are on main since 1 Jan behind the switch `NEW_LOOK`, off (S388); Configuration leaves with them (S366). The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
 | F2 | Stop committing data files: every page reads R2 only (step 2), and the stock page's results file joins the pack. Then page load times again | S172, S233, S304, S178 |
 | F3 | Index lists from NSE's daily files, notices as the monthly check | S197 (b) |
 | F4 | Price-audit limits by name, not by count; two gaps still unchecked (MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012) | S247 |
@@ -142,6 +144,8 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 
 ## I. GitHub issues that only need closing
 
+**2 Jan:** all are closed but #874 and #781.
+
 Read 25 Dec. #874, #875, #876, #881, #882, #885, #887 and #781 close themselves after clean runs; none is a fault of ours still standing: #885, NSDL refused one
 call on 24 Dec after that day's figure was in; #887, NSE's file of 24 Dec first lacked 23 indices, all 147 are in since that night. #679's three workflows are green
 again, closed by hand 25 Dec.
@@ -152,14 +156,14 @@ again, closed by hand 25 Dec.
 
 | # | What the user asked | What was left | Now |
 |---|---|---|---|
-| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second worked from a session (27 min) and was refused from GitHub after 316 stocks; **no more speed tests until its owner answers** (user, 24 Dec: "Yes"), PR #886 waits |
-| J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
-| J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
-| J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
-| J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | **Closed (user, 24 Dec: "it was for your knowledge ... You can close it")** |
+| ~~J1~~ | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause **Held by TODO S326 (tests on 9 and 10 Jan).** | TODO S326: one stock a second worked from a session (27 min) and was refused from GitHub after 316 stocks; **no more speed tests until its owner answers** (user, 24 Dec: "Yes"), PR #886 waits |
+| ~~J2~~ | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
+| ~~J3~~ | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
+| ~~J4~~ | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
+| ~~J5~~ | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | **Closed (user, 24 Dec: "it was for your knowledge ... You can close it")** |
 | J6 | "lots of documents, merge it" | 46 live documents became 31. Still overlapping: GLOSSARY, FIGURE_INVENTORY and DATA_DICTIONARY; R2_ENGINEERING_LOOP, R2_RECOVERY and the R2 archive spec; this list and TODO | January, a second pass |
 | ~~J7~~ | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked | **Nothing to change for 2027:** its one special session is a Friday. A weekend session NSE announces later needs its day in `fii_dii.yml` |
-| J8 | "remove code freeze from documents" | Removed; merges were held again by the coordinating session, and that hold ended on 25 Dec (the owner: the freeze starts on 31 Dec) | HANDOVER |
+| ~~J8~~ | "remove code freeze from documents" | Removed; merges were held again by the coordinating session, and that hold ended on 25 Dec (the owner: the freeze starts on 31 Dec) | HANDOVER |
 
 ## Looked at and not pending
 

@@ -8,7 +8,7 @@ import pytest
 
 from src.newlook import pages
 from src.newlook.figures import screener
-from tests.test_s388_second_reader import cut, said
+from tests.test_s388_second_reader import PAGES, cut, said
 
 T = pd.Timestamp
 
@@ -34,15 +34,17 @@ def test_the_highest_close_ever_bears_the_newest_day_though_the_long_file_ends_a
 
 # ── Watchlist ─────────────────────────────────────────────────────────────────
 
-def test_a_list_still_in_the_tab_and_a_share_kept_on_its_own_page_are_one_list():
-    """Three shares typed, then "Add to watchlist" on a fourth one's page: only the fourth stood there, the three were gone."""
-    before = """const box=v=>({getItem:k=>v[k]===undefined?null:JSON.stringify(v[k]),setItem(){},removeItem(){}}),localStorage=box(kept_),sessionStorage=box(tab_),mine=new Set(),keyOf=c=>c;"""
-    piece = cut("watchlist", "const KEY='watch'", "const FRESH=") + "const out=[list.map(x=>x.c).sort().join(),kept,dirty,note!==''];"
+def test_a_list_is_kept_at_once_and_a_share_added_in_another_tab_stays_on_it():
+    """A share typed on the Watchlist waited for a button far below, one added on its own page was kept at once: one rule for both (S422, B89)."""
+    before = """let HELD=Object.fromEntries(Object.entries(kept_).map(([k,v])=>[k,JSON.stringify(v)])),quiet=0,mine=new Set();const store={get:k=>HELD[k]??null,set(k,v){if(!full_)HELD[k]=v}},
+      keyOf=c=>c,D={to:'2027-01-01'},all=()=>{},node={getBoundingClientRect:()=>({top:0})};"""
+    piece = cut("watchlist", "const KEY='watch'", ",note='';") + ",note='';" + cut("watchlist", "const keepAll=", "const c2=") + """
+      edit(node,()=>put1('ITC'));HELD.watch=JSON.stringify([...JSON.parse(HELD.watch||'[]'),...other_]);edit(node,()=>{put1('TCS',true);book.find(x=>x.c==='ITC').o=1});
+      const codes=a=>a.map(x=>x.c).sort().join(),out=[codes(list),codes(JSON.parse(full_?'[]':HELD.watch)),[...mine].sort().join(),KEEPS,firstSave];"""
     row = lambda c, **k: {"c": c, "h": False, "d": "2027-01-01", **k}  # noqa: E731
-    typed, one = {"watch-draft": {"b": [row("ITC"), row("TCS"), row("INFY", o=1)]}}, {"watch": [row("CDSL")]}
-    got = said(piece, [{"kept_": one, "tab_": typed}, {"kept_": one, "tab_": {}}, {"kept_": {}, "tab_": typed}, {"kept_": {"watch": [row("ITC"), row("TCS")]}, "tab_": typed}], before)
-    assert got == [["CDSL,ITC,TCS", True, False, True], ["CDSL", True, False, False], ["ITC,TCS", False, True, True], ["ITC,TCS", True, False, False]]
-    assert "if(JOINED.length)keepAll();draft.set(null)" in script("watchlist")
+    got = said(piece, [{"kept_": {}, "other_": [], "full_": 0}, {"kept_": {"watch": [row("CDSL")]}, "other_": [row("INFY", h=True)], "full_": 0}, {"kept_": {}, "other_": [], "full_": 1}], before)
+    assert got == [["TCS", "TCS", "TCS", True, True], ["CDSL,INFY,TCS", "CDSL,INFY,TCS", "INFY,TCS", True, False], ["TCS", "", "TCS", False, True]]
+    assert "Keep this list" not in script("watchlist", "html") + script("watchlist")
 
 
 def test_the_spoken_line_counts_the_shares_after_they_are_added():
@@ -365,3 +367,22 @@ def test_a_share_that_missed_a_day_is_set_against_the_market_of_its_own_days():
     assert got["LATE"][1] == (index["2026-12-30"] / index["2026-11-30"] - 1) * 100
     assert got["NEW"][1] != got["NEW"][1]
     assert screener.own_days(px[["ALL"]], index, day, (1, 3)) == {}
+
+
+def test_words_at_the_edge_of_a_picture_stay_inside():
+    """S423, a phone on 7 April 2025 and 4 June 2024: the year 2000 lost its first figure, "0: as on 18 Oct 2021" its first half, and two percentages met."""
+    got = said("const VL=()=>'',T=(x,y,t)=>{O.push([t,x]);return''},O=[];" + cut("market", "const years=(", "/* ---------- a chart with dates") + "years(Date.UTC(1999,9,1),Date.UTC(2025,3,7),t=>390*(t-Date.UTC(1999,9,1))/(Date.UTC(2025,3,7)-Date.UTC(1999,9,1)),300,390);const out=O;", [{}])[0]
+    assert got[0][0] == 2000 and got[0][1] == 18 and all(b[1] - a[1] >= 46 for a, b in zip(got, got[1:]))
+    pick = cut("indices", "[(s?'0: as on ':'0%: as on ')", ",'n',lf?'start':'end')")
+    got = said("const B0='2021-10-18',day=()=>'18 Oct 2021',x=()=>at,w=390;const out=" + pick + ";", [dict(s=True, lf=False, at=at) for at in (200, 120, 50)])
+    assert got == ["0: as on 18 Oct 2021", "0: 18 Oct 2021", "0"]
+    ticks = cut("indices", "M.forEach((t,i)=>{const end=", "}const P=O.map(")
+    got = said("let v='';const y=0,R=342,O=[],x=t=>50+t*gap,p0=t=>t+'%',T=(x,y,t,c,a)=>{O.push([t,a]);return''};" + ticks + ";const out=O.slice(-2);", [dict(M=[0, 50, 100, 150, 200, 250], gap=g) for g in (1.08, 1.45)])
+    assert got == [[["150%", "middle"], ["200%", "middle"]], [["200%", "middle"], ["250%", "end"]]]
+
+
+def test_a_table_that_opens_later_has_a_name():
+    """frame.js names a page's tables once, when it is drawn; those of Data come with a press."""
+    script = (PAGES / "data" / "page.js").read_text(encoding="utf-8")
+    assert "const K=(h,rows,name)=>`<table aria-label=\"${name}\">" in script and script.count("'All days on which our change is not the exchange’s')") == 1
+    assert all(t in script for t in ("'Large moves our rule marked as possible splits')", "'Shares at their lowest allowed price')", "'Our lists as they lie here now')", 'aria-label="The files, one by one"'))

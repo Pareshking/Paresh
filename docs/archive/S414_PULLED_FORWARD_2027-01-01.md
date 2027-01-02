@@ -22,7 +22,7 @@ User, 1 January 2027, 17:30 IST: "Lots of work was planned earlier after Decembe
 
 | | What | Was | Who | Done |
 |---|---|---|---|---|
-| 10 | The first January night: NSE's closes for Ultra Nano (S324), did NSE's list move the book (S330), .in behind .com (S319), year labels | 2 Jan 08:20 | A | [ ] |
+| 10 | The first January night: NSE's closes for Ultra Nano (S324), did NSE's list move the book (S330), .in behind .com (S319), year labels | 2 Jan 08:20 | A | [[x] Read 2 Jan, 08:00. No list changed on 31 December or 1 January (the last change is 30 December's), `held_back` is empty. Ultra Nano: 604 shares served, one without a close (ELCIDIN, not dealt in at NSE). Year labels right on the live Portfolio ("2027, so far", "FY 2026-27, so far", "since 31 Dec 2026"). The Nifty 1000 list beside its own index, first real day: 13,313.80 / 12,554.75 x (1 − 0.096%) = +5.9%, the page says +5.9% (S372). UPHOT has its 31 December close (1,505.00, 34 shares at NSE) and did not trade on 1 January at NSE or BSE. One job failed: the results calendar's second run at 03:49 IST (NSE answered no list, three tries); its run at 22:38 had succeeded (issue #926) |
 | 11 | The user alone; six checks; everybody | 11:35, 18:00 | user, A | [ ] |
 | 12 | S393: seconds and memory on the live site | 8 Jan | A | [ ] |
 | 13 | S399: the Saturday job with its mend; 5paisa shows a table | 20:10 | A | [ ] |
@@ -40,7 +40,7 @@ First 1 (pages: rows 16 and 21, S411), then 2 (night jobs: row 16, S413 off), bo
 | 16 | B's finished branches together: S316 and S362 (a fetch already done is skipped), S171, S247, S258, S368 (one all-time high), SS's living store | after 5 Jan | A joins | [x] #922, 20:58 |
 | 17 | #909 (S314: prices kept over a small change), after its open point: a wait with an end | 5 Jan 20:30 | A | [x] #923, 21:09 |
 | 18 | S351 with S379, S380, S382, S384: the corrections of the old pages. They are the way back, so they should be right too | 7 Jan | A | [x] #923, 21:09 |
-| 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [~] #883, #889 and #909 closed, what they held is in; #915 waits for three clean days |
+| 19 | S209 (#883, #889, #915: pinned versions), S319, E6, E10, E11, J6 (documents, second pass) | 7 Jan | B builds, A joins | [~] #909's change is in by #923; #883 and #889 closed; #883's versions wait in #915, for three clean days |
 | 20 | S330 and S413 built; S330's merge needs the user's yes | 11 Jan | B | [x] S330 with the user's yes in #922; S413 in it, off |
 | 21 | S339, S411, S394's trial, S360's test | 6 to 15 Jan | B | [ ] |
 | 22 | S390 by the user's rule of 1 January, 18:00 IST (a buy waits for its sale, never over 20): figures, then built; starts with February's book | after 10 Jan | B | [ ] |

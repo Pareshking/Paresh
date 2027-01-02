@@ -242,8 +242,8 @@ def sold(y: systems.System, sure: bool = True) -> dict:
 
 def live_line(y: systems.System, market: pd.Series) -> list[list]:
     """The list and the market day by day since it is live; [] without the kept months: this month would be taken for the first live one."""
-    if not any(m.get("origin") == "recorded" for m in (y.ledger.get("months") or {}).values()):
-        logger.warning("New look: the kept months of the record are not here; the Guide does not say how the list did since it is live.")
+    if getattr(y, "unread", None) or not any(m.get("origin") == "recorded" for m in (y.ledger.get("months") or {}).values()):
+        logger.warning("New look: the record or its kept months are not here; the Guide does not say how the list did since it is live.")
         return []
     return bf.line(y, market, market)
 
@@ -350,7 +350,7 @@ def make(site: Any, first: bool = False) -> dict:
     dots = past.get("next_month")
     moves = past.get("moves")
     d = {
-        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied, "begun": int(bool(tm.ledger.get("months"))),
+        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied, "unread": int(bool(tm.unread)), "begun": int(bool(tm.ledger.get("months"))),
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),

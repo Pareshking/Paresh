@@ -158,7 +158,7 @@ def test_the_rule_line_in_each_state(k, has):
     ({"price__last": "2026-12-24"}, "h1", 'We have no price of <em class="li">Sai Life</em> for 30 December. <span>Its last: \u20b92,230, on 24 December.</span>'),
     ({"price": None, "who": {"kind": "gone"}, "on": False, "lists": []}, "h1", "Sai Life: <span>it is no longer listed on the NSE.</span>"),
     ({"price": None, "who": {"kind": "listed"}, "on": False, "lists": []}, "h1", "Sai Life: <span>we have no price of it.</span>"),
-    ({}, "h1a", "0.9% below its highest close."),
+    ({}, "h1a", "0.9% below its highest close ever."),
     ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
     ({"price__ever": "day"}, "h1a", "0.9% below its one-year high."),
     ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. Sai Life stands 0.9% below its one-year high."),

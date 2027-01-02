@@ -138,8 +138,8 @@ def test_the_guides_line_of_200_days_ends_where_the_rules_own_average_stands(mon
 def test_other_income_is_named_from_a_quarter_up_on_the_stock_page_as_on_the_screener():
     from tests.test_s388_stock import said as stock
     says = lambda n: stock(earn__other=n)[0]["small"]  # noqa: E731
-    assert "as on the Screener; 39% of that profit is other income." in says(39) and "; 25% of that profit" in says(25)
-    assert all("of that profit" not in says(n) and "as on the Screener." in says(n) for n in (24, 5, None))
+    assert "its price to profit on the Screener; 39% of that profit is other income." in says(39) and "; 25% of that profit" in says(25)
+    assert all("of that profit" not in says(n) and "its price to profit on the Screener." in says(n) for n in (24, 5, None))
     assert stock_words.other_part({"other": -12}) == ""
     assert "r.other>=25?`as filed. ${r.other}% of this profit is other income${r.other_was?', '+r.other_was:''}`" in cut("screener", "D('Price to profit", ")].join('')")
 

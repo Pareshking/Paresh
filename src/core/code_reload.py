@@ -24,6 +24,7 @@ from __future__ import annotations
 import os
 import sys
 import threading
+import time
 from contextlib import contextmanager
 
 _PACKAGES = ("src", "r2")
@@ -81,6 +82,28 @@ def _is_app_module(name: str) -> bool:
     # imported across a pull; excluding it would leave newly added helpers
     # (notably app_import_guard) stale forever until a full process restart.
     return name in _PACKAGES or name.startswith(_PREFIXES)
+
+
+def drop(modules: dict | None = None, wait_s: float = 2.0) -> None:
+    """Empty src/ and r2/ out of sys.modules, so that the next import reads the code on disk. The one way to do it, for app.py too.
+
+    The lock keeps other runs out of app.py's imports, but a run that is past them loads what it needs as it goes, and a page's figures are made
+    in a thread of their own: a module taken away while it was being loaded there is `KeyError: 'src.engine.metrics'` for that reader (2 Jan
+    2027: the Nifty 1000 missing on the Screener, S427). So it waits until none is half loaded; those loads need no lock of ours and end by
+    themselves. After `wait_s` it goes on, as before."""
+    mods = sys.modules if modules is None else modules
+    with _LOCK:
+        _settle(mods, wait_s)
+        for name in [n for n in list(mods) if _is_app_module(n)]:
+            mods.pop(name, None)
+
+
+def _settle(mods: dict, wait_s: float = 2.0) -> None:
+    """Wait until no app module is half loaded in another run."""
+    until = time.monotonic() + wait_s
+    while time.monotonic() < until and any(getattr(getattr(m, "__spec__", None), "_initializing", False)
+                                           for n, m in list(mods.items()) if _is_app_module(n)):
+        time.sleep(.002)
 
 
 def _stamp(path: str) -> tuple[int, int] | None:
@@ -159,9 +182,27 @@ def main_script_is_old() -> bool:
 def rerun_if_main_script_is_old() -> None:
     """Start this run again when it began on an older app.py. The new run takes the new copy, so this happens once."""
     if main_script_is_old():
-        import streamlit as st
+        start_again()
 
+
+def start_again() -> None:
+    """Begin this run anew on the page it was asked for. For the lines before st.navigation: until then Streamlit counts every run as the main
+    page's, so its own st.rerun() took a reader who had opened /actions to the Dashboard, and in the new look he saw "Still loading" without end
+    (2 Jan 2027, S427). Falls back to st.rerun() when this Streamlit keeps the page elsewhere."""
+    import streamlit as st
+
+    try:
+        from streamlit.runtime.scriptrunner import RerunData, RerunException, get_script_run_ctx
+
+        ctx = get_script_run_ctx()
+        pages = ctx.pages_manager
+        again = RerunException(RerunData(query_string=ctx.query_string, page_script_hash=pages.intended_page_script_hash or "",
+                                         page_name=pages.intended_page_name or "", cached_message_hashes=ctx.cached_message_hashes,
+                                         context_info=ctx.context_info))
+    except Exception:  # noqa: BLE001 - another Streamlit: its own way
         st.rerun()
+        return
+    raise again
 
 
 def reload_if_changed(modules: dict | None = None) -> list[str]:
@@ -188,8 +229,7 @@ def reload_if_changed(modules: dict | None = None) -> list[str]:
             return []
         # All of them, not only the changed files: a changed module's
         # importers hold references to its old objects.
-        for name in [n for n in mods if _is_app_module(n)]:
-            mods.pop(name, None)
+        drop(mods)
         _SEEN.clear()  # re-recorded from the fresh imports on the next run
         return sorted(changed)
 
@@ -225,6 +265,7 @@ def guard_streamlit_evictions() -> bool:
 
     def flush_pending_evictions(self) -> None:
         with getattr(sys, _LOCK_NAME, _LOCK):
+            _settle(sys.modules)
             original(self)
 
     flush_pending_evictions._app_import_guarded = True  # type: ignore[attr-defined]

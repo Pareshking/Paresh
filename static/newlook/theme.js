@@ -23,7 +23,7 @@ const SMALLPOOL='Until December 2026 this list chose from companies worth ₹2,0
 /* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood, in any letters, and those of the site before (?sys=nano, 1000) */
 /* hashId(): the part of a page the address names, '' when it names none or cannot be read (a % that is no code stopped eight pages) */
 const hashId=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}};
-const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
+const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({__proto__:null,750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
 /* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
    with: the list of the address; where the address says nothing the one this entry of the history was seen with (Back: another list may have been chosen since, S422), then the kept one, which it then says;
    else Total Market, which every link to a part of a page or a choice means */
@@ -174,7 +174,7 @@ function under(host,o){
   if(!o.how&&!o.cap&&!o.table&&!o.turns)return;
   const u=el('div','under');if(o.turns){const t=el('div','turns');turns(t,o.turns,o.on);u.append(t)}
   if(o.how)u.innerHTML=howto(o.how);else if(o.cap)u.innerHTML=capt(o.cap);
-  if(o.table){const b=el('button','figs','Figures'),t=folded(o.table,o.label);t.id='fig'+(++uid);t.hidden=true;b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',t.id);b.setAttribute('aria-label','Figures behind this picture');
+  if(o.table){const b=el('button','figs','Figures'),t=folded(o.table,o.label);t.id='fig'+(++uid);t.hidden=true;b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',t.id);b.setAttribute('aria-label','Figures: '+o.label.split(/[.:]/)[0]);
     b.addEventListener('click',()=>{t.hidden=!t.hidden;b.setAttribute('aria-expanded',!t.hidden);if(!t.firstChild)t.fill()});u.append(b,t)}
   host.append(u);
 }

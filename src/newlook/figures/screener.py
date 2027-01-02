@@ -14,6 +14,7 @@ from typing import Any
 
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.loaders import result_parts
 from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, shares, systems, usual_counts, version
@@ -76,6 +77,7 @@ def book_of(y: systems.System) -> pd.DataFrame | None:
         return book if len(book) else book.reindex(columns=book.columns.union(["Symbol", "Entry Date"])) if y.emptied else None
     except Exception:  # noqa: BLE001 - the Screener's own figures stand without it
         logger.exception("New look: the %s list's shares could not be read.", y.system)
+        once.amiss()
         return None
 
 

@@ -336,9 +336,9 @@ def test_the_first_screen_says_that_it_is_no_advice():
 def test_a_rise_in_a_year_does_not_hide_a_deep_fall_from_the_high():
     """Ratnaveer: "Up 35% in a year" in large letters, and 60% below its high in small ones."""
     w = said(price__close=900.0, d__per=[[12, "2025-12-30", 28.6, -.6]])[0]
-    assert w["k1"] == "Up 29% in a year, 60% below its high" and "below its high" not in w["l1"]
+    assert w["k1"] == "Up 29% in a year, 60% below its highest ever" and "below its highest ever" not in w["l1"]
     near = said(price__close=2000.0)[0]
-    assert "below" not in near["k1"] and "Sai Life stands 11% below its high" in near["l1"] and "It stands" not in near["l1"]           # "it" was the index named just before
+    assert "below" not in near["k1"] and "Sai Life stands 11% below its highest close ever" in near["l1"] and "It stands" not in near["l1"]           # "it" was the index named just before
 
 
 def test_a_year_that_begins_earlier_than_the_markets_is_told_with_its_day():

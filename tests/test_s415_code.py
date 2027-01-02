@@ -267,3 +267,39 @@ def test_the_guides_year_begins_where_the_high_is_counted_and_shows_its_day():
     assert "year = days[max(0, year_window_start(days, len(days) - 1)):]" in source and ".union([p[year].idxmax()])" in source
     days = pd.bdate_range("2025-11-03", "2027-01-01")
     assert days[year_window_start(days, len(days) - 1)] == pd.Timestamp("2026-01-01")
+
+
+def test_a_list_that_could_not_be_read_has_no_shares_no_record_and_no_plan():
+    """The sectors file taken away on 2 January 2027: Guide and Data, which ask for the shares without asking `unread`, could not be drawn."""
+    from src.newlook.figures import guide
+    from src.newlook.lib import systems
+    y = systems.System.__new__(systems.System)
+    y.__dict__.update(unread="nse_tv_classification.csv", ledger={"months": {"2026-12": {"origin": "recorded"}}}, system="750")
+    assert len(y.book) == 0 and "Symbol" in y.book and y.record == {} and y.emptied is None
+    assert list(y.plan.buys) == [] and guide.holdings(y) == ([], []) and guide.live_line(y, None) == []
+    script = (Path(guide.__file__).parents[3] / "static/newlook/pages/guide/page.js").read_text(encoding="utf-8")
+    assert "D.unread?'Which shares the list holds could not be read just now.'" in script and "...D.unread?[]:[['on'" in script
+
+
+def test_a_change_whose_size_is_not_named_leaves_the_others_countable(monkeypatch):
+    """Three of 36 past days: an offer of new shares without a factor, checked and right, and the whole Data page could not be drawn (S423)."""
+    from src.loaders import nse_prices
+    from src.newlook.lib import changes, paid
+    day = pd.Timestamp("2026-09-24")
+    row = {"symbol": "ABC", "ex_date": "2026-09-22", "session": "2026-09-22", "kinds": ["rights"], "factor": None, "status": "ok"}
+    monkeypatch.setattr(nse_prices, "load", lambda: None)
+    monkeypatch.setattr(changes, "printed", lambda held: (pd.DataFrame(columns=changes.COLS), pd.DataFrame()))
+    monkeypatch.setattr(changes, "rows_of", lambda _day: [row])
+    got = changes.table(day)[0]
+    assert got["status"].tolist() == ["ok"] and got["factor"].isna().all() and got["factor"].dtype == float
+    days = pd.bdate_range("2025-09-01", day)
+    given = pd.DataFrame({"date": [pd.Timestamp("2026-08-03")], "rupees": [2.0], "odd": [False]})
+    paid.year("ABC", given, pd.Series(100.0, index=days), got, pd.Series(100.0, index=days), day, False)
+
+
+def test_the_money_of_today_is_counted_under_every_size_name_a_share_can_have():
+    """The names of the sizes changed in one place, and Portfolio said 0% in small and micro companies where the Dashboard said 80% (S423)."""
+    from src.newlook.figures import portfolio
+    ex = pd.DataFrame([[kind, pd.Timestamp("2026-12-31"), name, 100.0] for kind, name in (("size", "Small"), ("industry", "Finance"))], columns=["kind", "date", "name", "weight"])
+    held = [{"x": name, "w": w, "i": "Finance"} for (name, _), w in zip(portfolio.GROUPS, (5, 5, 10, 50, 20))] + [{"x": "Nifty 1000", "w": 10, "i": "Finance"}]
+    assert portfolio.made_of(None, ex, held, {})["size"][-1] == [10, 10, 50, 20]

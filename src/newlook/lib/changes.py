@@ -231,4 +231,5 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
     if len(more):
         more["status"] = more["status"].replace("due", "waiting").where(more["date"] <= day, "due")
     both = pd.concat([x for x in (rows, more) if len(x)]) if len(rows) or len(more) else rows
+    both = both.assign(factor=pd.to_numeric(both["factor"]))        # one change whose size nobody named made words of the whole column, and every page that counts with it fell
     return both.sort_values(["date", "code"], ascending=[False, True]).reset_index(drop=True), raw

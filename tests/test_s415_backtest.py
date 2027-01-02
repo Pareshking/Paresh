@@ -125,7 +125,7 @@ def test_no_reader_is_told_of_a_page_he_never_saw(whole):
     for old in (False, True):
         assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
-    assert "the same rule makes 23.4% a year" in sentences(whole)["fresh"] and "in which no share had to wait, gave 24.6%" in sentences(whole)["fresh"]
+    assert "the same rule makes 23.5% a year" in sentences(whole)["fresh"] and "in which no share had to wait, gave 24.6%" in sentences(whole)["fresh"]
 
 
 def test_a_listed_share_has_the_name_of_the_other_pages(whole):
