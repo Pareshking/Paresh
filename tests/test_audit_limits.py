@@ -28,18 +28,18 @@ LONG = {
         "ss_levels": {"days_within_2pct": 0.9813, "days_behind": 7, **COMPARED["ss"]},
         "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
         "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
-        "breaks_unexplained": {"yahoo": 176, "eod2": 2, "source_b": 149, "ss": 0, "marketlens": 3, "tejhq": 21},
-        "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 2},
+        "breaks_unexplained": {"yahoo": 175, "eod2": 7, "source_b": 152, "ss": 0, "marketlens": 16, "tejhq": 27},
+        "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 7},
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
-                   {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
+                   {"ref": "marketlens", "who": "ours", "n": 16}, {"ref": "ss", "who": "ss", "n": 45},
                    {"ref": "tejhq", "who": "ours", "n": 211}, {"ref": "tejhq", "who": "tejhq", "n": 207},
-                   {"ref": "source_b", "who": "ours", "n": 149}, {"ref": "source_b", "who": "source_b", "n": 786},
-                   {"ref": "yahoo", "who": "ours", "n": 176}, {"ref": "yahoo", "who": "yahoo", "n": 183}],
+                   {"ref": "source_b", "who": "ours", "n": 152}, {"ref": "source_b", "who": "source_b", "n": 786},
+                   {"ref": "yahoo", "who": "ours", "n": 175}, {"ref": "yahoo", "who": "yahoo", "n": 183}],
         "big_moves": {"down confirmed": 1211, "down disputed": 2, "down fake": 1, "down unverified": 545,
-                      "up confirmed": 245, "up fake": 1, "up unverified": 292},
+                      "up confirmed": 243, "up disputed": 1, "up fake": 2, "up unverified": 292},
     },
     "screener_summary.json": {"intervals_within_2pct": 0.9781, "level_shifts": 538,
-                              "level_shifts_ours_moved": 265},
+                              "level_shifts_ours_moved": 240},
     # S310: the same audit on the live store, files published 22 Dec 2026, since 2026-01-01.
     "screener_live_summary.json": {"symbols_compared": 1220, "intervals": 289631, "intervals_within_2pct": 1.0,
                                    "level_shifts": 4, "level_shifts_ours_moved": 0,
@@ -83,9 +83,9 @@ def test_todays_history_audit_passes():
 
 
 @pytest.mark.parametrize("file, path, worse", [
-    ("summary.json", ("big_moves", "up fake"), 2),
+    ("summary.json", ("big_moves", "up fake"), 3),
     ("summary.json", ("big_moves", "down disputed"), 3),
-    ("screener_summary.json", ("level_shifts_ours_moved",), 266),
+    ("screener_summary.json", ("level_shifts_ours_moved",), 241),
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
     ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
@@ -106,7 +106,7 @@ def test_a_new_break_where_ours_moved_fails_even_against_a_clean_reference():
     docs = copy.deepcopy(LONG)
     docs["summary.json"]["breaks"].append({"ref": "ss", "who": "ours", "n": 1})
     assert al.check(docs, al.LONG_LIMITS) == ["summary.json: breaks_by / ss / ours: 1 > 0 allowed"]
-    docs["summary.json"]["breaks"][1]["n"] = 3            # eod2, ours: 2 -> 3
+    docs["summary.json"]["breaks"][1]["n"] = 8            # eod2, ours: 7 -> 8
     assert len(al.check(docs, al.LONG_LIMITS)) == 2
 
 
@@ -119,9 +119,9 @@ def test_a_verdict_the_audit_did_not_write_counts_as_none():
 
 def test_shares_may_drift_by_the_tolerance_but_not_beyond():
     docs = copy.deepcopy(LONG)
-    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8938 - al.SHARE_TOLERANCE + 0.0001
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8882 - al.SHARE_TOLERANCE + 0.0001
     assert al.check(docs, al.LONG_LIMITS) == []
-    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8938 - al.SHARE_TOLERANCE - 0.0001
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8882 - al.SHARE_TOLERANCE - 0.0001
     broken = al.check(docs, al.LONG_LIMITS)
     assert len(broken) == 1 and "yahoo_levels" in broken[0] and "required" in broken[0]
     # TejHQ adjusts within an ISIN only: its share is not a limit.

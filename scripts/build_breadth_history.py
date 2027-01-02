@@ -123,8 +123,9 @@ def write_qualified(close: pd.DataFrame, history: dict) -> None:
 def main() -> int:
     got = nse_long.load(with_value=False)
     if got is None:
-        print("::warning::The long NSE file is unreachable; breadth_history.csv and signal_tests.json kept.")
-        return 0
+        # Not 0: on 2 Jan 2027 the run said "breadth unchanged" and nobody was told it had not been counted (S426).
+        print("::error::The long NSE file is unreachable; breadth_history.csv and signal_tests.json kept.")
+        return 1
     close = got[0].sort_index()
     full = json.loads((ROOT / "data" / "membership_history.json").read_text())
     bench = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"]
