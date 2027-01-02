@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 2 Jan 2027, 19:05 IST. **A new session starts at "Start here".**_
+_Last updated: 2 Jan 2027, 20:15 IST. **A new session starts at "Start here".**_
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,7 +15,7 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (2 Jan 2027, 19:05 IST)
+## Start here (2 Jan 2027, 20:15 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
@@ -23,9 +23,10 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    stored again after a lock (#924, main `8394ea2d`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). Way back: the switch to `off`; a whole merge by
    `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`, `12a6c8a5`).
 2. **Now: everything mended first, then one message "ready, please test"** (S422; user, 2 Jan, 11:01: "fix everything first and let me know so I can test it throughout"). The user is shown nothing unfinished.
-   Merged on 2 Jan with the switch off: #927 (`e9af7b7f`), #928, #929 (`88aec9d5`). #931 (`7406f9ed`, S431 to S448 and S451). **The user is testing since 17:08** on the test app (S429, branch `claude/a-mend`). Their finds stand on `claude/a-third`, the same commit, for the
-   fourth merge: S452 to S455. Then the Nifty 500 (S446, account B, before the opening). The message: the steps (`NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets, the user's own hand; a look on a computer and a phone; finds mended; then `"on"`), the
-   [questions in one table](archive/S421_QUESTIONS_2027-01-02.md), [what was taken out](archive/S448/TAKEN_OUT.md). Asked, no answer yet: the opening on Tuesday 5 January. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
+   Merged on 2 Jan with the switch off: #927 (`e9af7b7f`), #928, #929 (`88aec9d5`). #931 (`7406f9ed`, S431 to S448 and S451). **The user is testing since 17:08** on the test app (S429, branch `claude/a-mend`). Their finds of the evening (S452 to S455) are
+   on `main` too: #935, `8075cc76`, 19:59 IST. Then the Nifty 500 (S446, account B, before the opening). The message: the steps (`NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets, the user's own hand; a look on a computer and a phone; finds mended; then `"on"`), the
+   [questions in one table](archive/S421_QUESTIONS_2027-01-02.md), [what was taken out](archive/S448/TAKEN_OUT.md). **The opening: yes** (the user, 2 Jan, 20:21: "as soon as you finish everything"). "Everything" is: S446 merged and looked at; `"owner"` on the live site on Sunday evening
+   (the first time the pages read R2 there); Monday evening's prices through the last version, read after midnight. Then Tuesday 5 January, morning. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first; [they are ready](archive/S402_S375_S390_OLD_AND_NEW_2027-01-02.md), with S375 and S390), new versions of Streamlit and numpy (#915), S390 on the live record, any deletion.
    **After the opening:** seven audits, one a day (S449); the Nifty 500's monthly record rehearsed before 28 January (S446); S450.
 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
@@ -145,7 +146,6 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | IST | What | Task |
 |---|---|---|
 | **Every hour at :45, day and night**, until the day after all twelve new pages are live | The launch and the freeze first, then S388 and S389; a dated check that did not come is done (user, 31 Dec: "a different dates trigger already set for 24x7 so we don't miss anything") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
-| 2 Jan 20:10 | S399: did the Saturday job fill the 254 companies without quarterly results? Nothing by hand | `trig_01Gdc9VUpKKiRMSRmJbCqMiM` |
 | 3 Jan 09:30 | S278: the freeze, the practice books' first month and the merges since, read by a second session (lead) | `trig_01EPMpmtBm3kUJgmKYUgvs4m` |
 | 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
@@ -153,6 +153,8 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | **Every Monday, 10:41**, from 4 Jan | S348: the task tracker against every session, branch, issue and scheduled task, and every TODO number in it by program (30 Dec: 27 of them were not); late or unlisted items to the user (audit) | `trig_011jYyYtxyS2kCcoqv4MoK2C` |
 | **5th of every month, 18:47** | Last month frozen in every live and practice record; the monthly jobs; the next signal's morning check set. January: the whole 1-5 Jan freeze read (D1). February: the first month on the new selling rule, and the Budget's tax rates against `after_tax.py`. October: the 29 Oct 2027 fill is a Muhurat-only session, the user decides. December: NSE's 2028 holidays (audit) | `trig_01Az1WEjrQajDAYheJ7hPred` |
 | **Paused 2 Jan** (was 6 Jan 11:23) | S198: its text deletes the old `screener_ultra_nano.parquet` once the freeze read passed; the user's later word (1 Jan) is: nothing before three days live and clean. Its text can only be changed in the forensic session. The check of 5 Jan, 19:07 asks about this file too | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
+| 5 Jan 00:20 | S388: Monday's prices through the last version: night job, test app, figures of 4 January on all pages | `trig_01Haegh4iLf3vA7rTQFaxGHG` |
+| 5 Jan 07:30 | S388: if clean, the steps for the switch to `"on"` to the user | `trig_018Fo24HcePEjrLrehTB6ypV` |
 | 5 Jan 19:07 | S405, S406, S198: three days live and clean? Then ask once more, delete only after the yes (audit) | `trig_01MgH1yZT3SCCcuPwPZpLvuQ` |
 | 5 Jan 20:00 | S331: old and new ranks and January books on that day's prices, for the user ("Backtest") | `trig_016YehjsxvsnUR6RFVbFNTMS` |
 | 6 Jan 10:10 | S347: industry of all 2,438 companies against NSE, differences shown first ("Backtest") | `trig_014wCangbGxXcv96Gniu3q3A` |

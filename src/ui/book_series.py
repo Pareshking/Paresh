@@ -106,14 +106,15 @@ def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.Data
 
 
 def book_equity(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, prices: pd.DataFrame,
-                benchmark_close: pd.Series | None, system: str) -> pd.Series | None:
+                benchmark_close: pd.Series | None, system: str, ledger: dict | None = None) -> pd.Series | None:
     """The model book's daily value to today, for buy sizing (src/ui/model_plan.py); the record's own curve when
-    the system's ledger cannot be read. Moved from actions_view (S264 C06-021: the plan reached into a view)."""
+    the system's ledger cannot be read. Moved from actions_view (S264 C06-021: the plan reached into a view).
+    `ledger`: the finished months of a list whose record has no file yet (S446)."""
     from src.core.config import MODEL_BOOK_CAPITAL
     from src.engine.systems import inception, ledger_path
     from src.engine.track_record import load_ledger
     try:
-        ledger = load_ledger(ledger_path(system), inception(system))
+        ledger = load_ledger(ledger_path(system), inception(system)) if ledger is None else ledger
     except (ValueError, OSError):
         return (record or {}).get("equity_curve")
     series = book_series(book, record, ledger, rank_df, prices, benchmark_close, MODEL_BOOK_CAPITAL)

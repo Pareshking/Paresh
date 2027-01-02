@@ -372,10 +372,11 @@ def first_month(y: System) -> str:
     return str(bf.months(y)[-1]["month"])
 
 
-def before_it(y: System, index: pd.Series) -> dict:
+def before_it(y: System, index: pd.Series, mom: pd.Series) -> dict:
     """What a list and its index made from its first purchase to the start of its first figure, calculated from past prices (the Nifty 500, S446)."""
     eq, start, first = y.series.equity, bf.live_start(y)[0], record.begun(y)
-    return {"old": {"from": iso(first), "a": number((float(eq[start]) / float(eq.iloc[0]) - 1) * 100), "b": number(grown(index, first, start))}} if first < start else {}
+    return {"old": {"from": iso(first), "a": number((float(eq[start]) / float(eq.iloc[0]) - 1) * 100), "b": number(grown(index, first, start)),
+                    "fall": record.fall(record.days(y, index, mom, first, start), index)}} if first < start else {}
 
 
 def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
@@ -405,7 +406,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
             "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume)),
             "first": first_month(y),
-            **({"record_from": bf.record_from(y), "years": years(rows, None), **before_it(y, index)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
+            **({"record_from": bf.record_from(y), "years": years(rows, None), **before_it(y, index, mom)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
 
 
 def left_out(k: str, months: list[list]) -> dict | None:
@@ -424,7 +425,12 @@ def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
         fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        try:
+            out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        except (KeyError, IndexError, ValueError):          # a share it holds without a price in any file, its index not here: this list's fault, not the page's (S446)
+            logger.exception("Portfolio: the list %s is left out, its figures could not be made.", k)
+            once.amiss()
+            out[k] = None
         if out[k] and (f := left_out(k, out[k].get("months") or [])):
             out[k]["left_out"] = f
     return out

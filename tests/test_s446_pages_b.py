@@ -2,6 +2,11 @@
 no share to any page and changes no figure of the other three. Made-up shares."""
 from __future__ import annotations
 
+import importlib
+import json
+import re
+import subprocess
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -69,3 +74,55 @@ def test_a_place_in_it_is_told_after_the_first_ones(monkeypatch):
 def test_a_share_that_left_the_index_is_told_by_the_indexs_name(system, name):
     """Watchlist prints the reason as it is: "not in the 500" names nothing."""
     assert off_list_reasons(["X"], system, "2027-01-29", list_name=system) == {"X": f"not in the {name} from 29 Jan 2027"}
+
+
+def test_a_share_that_another_portfolio_holds_has_both_places_with_their_names():
+    """Bosch, held by the Nifty 500 portfolio alone: "61st of the 219 shares the rule counts" and, in the table of the selling limits, "49th"."""
+    tm, n500 = share().lists[0] | {"held": False, "among": 61, "ranked": 219}, {**share().lists[0], "k": "n500", "of": 500, "place": 50, "among": 49, "ranked": 164}
+    w, _ = said(lists=[tm, n500])
+    assert w["h5"] == "61st of the 219 shares the rule counts in the Nifty Total Market."
+    assert "<b>The Nifty 500 portfolio holds it:</b> there it is 49th of 164, and its selling limit is a place among those." in w["s5"]
+    assert "holds it:</b>" not in said(lists=[share().lists[0], n500])[0]["s5"]
+
+
+def _page(name):
+    return (Path(__file__).parents[1] / "static" / "newlook" / "pages" / name / "page.js").read_text(encoding="utf-8")
+
+
+def test_two_portfolios_with_two_reasons_each_say_their_own():
+    """Shyam Metalics, 1 January 2027: "124th of the shares the rule counts; 92nd of the shares the rule counts", and no word whose place each is."""
+    js = _page("watchlist")
+    each = re.search(r"each=a=>\{.*?\.join\('; '\)\}", js)[0]
+    code = ("const LISTS=['the Total Market','','','the Nifty 500'],cap=s=>s[0].toUpperCase()+s.slice(1),why=p=>[p[2]];const " + each
+            + ";console.log(JSON.stringify([each([[0,1,'124th'],[3,1,'92nd']]),each([[0,1,'below it'],[3,1,'below it']]),each([[3,1,'92nd']])]))")
+    told = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert told == ["In that of the Total Market: 124th; in that of the Nifty 500: 92nd", "Below it", "92nd"]
+
+
+def test_a_place_on_the_watchlist_stands_with_its_list_where_another_portfolio_holds_the_share():
+    """Bosch is 61st as the rule counts the 750 and 49th in the Nifty 500, whose portfolio holds it."""
+    js = _page("watchlist")
+    passing = re.search(r"^const passing=.*?\};?$", js, re.M | re.S)[0]
+    code = ("const D={rules:{below_high:20}},D50='50-day average',LISTS=['the Total Market','the Nifty 1000','smaller companies','the Nifty 500'],and=a=>a.join(' and '),"
+            "cap=s=>s,ord=n=>n+'th';" + passing + ";const z=(among,plan)=>passing({close:100,e50:90,among,grp:0,plan},5);"
+            "console.log(JSON.stringify([z(61,[[3,0,[],1,49]])[0],z(0,[[3,0,[],1,49]]),z(7,[[0,0,[],1,7]])[0]]))")
+    told = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert told[0] == "61th in the Total Market, 49th in the Nifty 500"
+    assert told[1] == ["49th in the Nifty 500;", "no place in the Total Market: it is too young to have a one-year high"]
+    assert told[2] == "7th;"
+
+
+def test_the_months_of_the_nifty_500_name_its_index_once():
+    js = _page("portfolio")
+    assert "...(L==='n500'?[]:['Nifty 500'])],rows:" in js and "...(L==='n500'?[]" in js.split("...(L==='n500'?[]:['Nifty 500'])],rows:")[1][:200]
+
+
+def test_the_dashboard_leads_to_the_purchases_only_where_they_are():
+    assert "$('#to-trades').hidden=!!LISTS[cur].sys" in _page("dashboard")
+
+
+@pytest.mark.parametrize("page", ["dashboard", "portfolio", "actions", "screener", "stock", "watchlist", "data", "guide"])
+def test_the_record_of_the_nifty_500_stands_in_every_name_before_it_exists(page):
+    """Its file comes with the first freeze of February. A page that reads it and does not name it is left out of the night's figures, and keeps the old ones."""
+    files = importlib.import_module(f"src.newlook.figures.{page}").FILES
+    assert {"track_record_1000.json", "track_record_500.json"} <= set(files)

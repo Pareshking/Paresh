@@ -369,6 +369,15 @@ def _too(x: dict, day_: str, one: dict) -> str:
     return f" {ITS[x['k']]} " + ("bought it too, at the same close" if one["since"] == day_ else f"bought it at the close of {day(day_)}")
 
 
+def _unsure(f: SimpleNamespace, one: dict) -> list[str]:
+    """The portfolios whose shares are not known just now and which may hold this one: of a share of the Nifty Total Market, that of the Nifty 1000 and that of the
+    Nifty 500. The page said "Not in the paper portfolio" of a share the Nifty 500 held, when that list could not be read (S446)."""
+    if all(x["k"] != "tm" for x in f.lists):
+        return []
+    read = {x["k"]: x["known"] for x in f.lists}
+    return [k for k in ("n1000", "n500") if k != one["k"] and not read.get(k, k not in getattr(f, "amiss", ()))]
+
+
 def in_short(why: str) -> str:
     """The record's reason for a sale below the averages by the one that decides (S438), as on Portfolio."""
     return re.sub(r"both its averages, of (\d+) and \d+ days|its (\d+)-day average and not above its \d+-day one", lambda m: f"its {m[1] or m[2]}-day average", why)
@@ -421,6 +430,8 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
     r, c, R = one["at"], p["close"], rule_of(f)
+    lost = [ITS[k].replace("The ", "the ", 1) for k in _unsure(f, one)]
+    its = "the paper portfolio of the Total Market" if lost and one["k"] == "tm" else IN[one["k"]]
     ave, keeps = average_line(r, c, R)
     lines = sorted([("high", r["high"]), ("averages", r["averages"])], key=lambda x: -(x[1] or 0))
     lines = [(k, v) for k, v in lines if v]
@@ -448,7 +459,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}. {ITS[one['k']]} does not hold it" + \
             (f" and buys it at the close of {day(f.fill)}." if at_check == "buy" else ".")
     elif too_new:
-        w["rule"] = sold + f"<b>{'It' if sold else f'Not in {IN[one["k"]]}, and it'} cannot be bought yet:</b> that takes a one-year high of at least {R['minhigh']} trading days, and this share has {p['sessions']}. The first check it can pass is at the end of {month(f.first_check)}."
+        w["rule"] = sold + f"<b>{'It' if sold else f'Not in {its}, and it'} cannot be bought yet:</b> that takes a one-year high of at least {R['minhigh']} trading days, and this share has {p['sessions']}. The first check it can pass is at the end of {month(f.first_check)}."
     else:
         fails = f.fails
         l5, l20 = f"<b>{line(r['e50'])}</b>" if r["e50"] else "not known yet", f"<b>{line(r['high'])}</b>" if r["high"] else "not known yet"
@@ -463,10 +474,12 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         else:
             tail = f"{n} passes and is {nth(one['among'])} of the {ranked(one)} shares counted; the next check is on {check}." if one["among"] else f"The next check is on {check}."
         if not sold:
-            sold = f"<b>Not in {IN[one['k']]}{' yet' if at_check == 'buy' else ''}.</b> " if one["known"] else f"<b>{cap(IN[one['k']])} could not be read just now,</b> so whether it holds this share is not known. "
+            sold = f"<b>Not in {its}{' yet' if at_check == 'buy' else ''}.</b> " if one["known"] else f"<b>{cap(IN[one['k']])} could not be read just now,</b> so whether it holds this share is not known. "
         elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
             sold += f"{ITS[one['k']]} does not hold it. "
         w["rule"] = sold + f"Free places go to the strongest shares above their {R['buy']}-day average and within {R['high']}% of their one-year high, at most {R['n'] * R['sector'] // 100} of the {R['n']} in one sector. " + tail
+    if lost:
+        w["rule"] = w["rule"].rstrip() + f" Whether {' or '.join(lost)} holds it{' too' if one['held'] or f.left else ''} is not known just now: {'it' if len(lost) == 1 else 'they'} could not be read."
     away = lambda v: f"{pc((c / v - 1) * 100, 1 if abs(c / v - 1) < .01 else 0)} {'above' if c > v else 'below'}"  # noqa: E731
     sell = None
     if one["held"]:
@@ -481,7 +494,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
            [f"Within {R['high']}% of its one-year high", "\u2013", f"needs {R['minhigh']} trading days, it has {p['sessions']}"] if dh is None or too_new else
            [f"Within {R['high']}% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
-        w["nobook"] = "It was sold at this close, so none of the three selling limits counts for it any more." if f.sold else "It is not held, so none of the three selling limits counts for it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling limits are not shown."
+        w["nobook"] = "It was sold at this close, so none of the three selling limits counts for it any more." if f.sold else "It is not held, so none of the three selling limits counts for it." if one["known"] and not lost else "The shares the rule holds could not be read just now, so its three selling limits are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
@@ -600,6 +613,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         more, all_ = ranked(one) - one["pass"], f"among all {one['of']:,} it is {nth(one['place'])}"
         w["s5"] = f"It counts the {one['pass']} that pass both filters" + (f", and {number(more)} more that the portfolio holds" + (": this share is one of them." if f.fails and more > 1 else ": this share." if f.fails else ".") if more > 0 else ".") + \
             (f" The selling limit at {nth(one['buffer'])} is a place among these; {all_}." if ranked(one) > one["buffer"] else f" The selling limit at {nth(one['buffer'])} is a place among these, so it sells none now; {all_}.") + f" {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood past {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand past {nth(one['buffer'])} place." if len(week) > 1 else "")
+        holds = next((x for x in f.lists if x["held"]), None)
+        if holds and holds is not one and holds["among"] and k != "small":       # two places stood on one page, and no word said whose: 61st here, 49th in the table of the selling limits
+            w["h5"] = w["h5"].replace(" the rule counts.", f" the rule counts {LEFT[k]}.")
+            w["s5"] += f" <b>{ITS[holds['k']]} holds it:</b> there it is {nth(holds['among'])} of {ranked(holds)}, and its selling limit is a place among those."
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return

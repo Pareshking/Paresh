@@ -220,6 +220,7 @@ def test_the_rebuild_keeps_the_tail_and_does_not_rebuild_for_it_again(monkeypatc
     monkeypatch.setattr(fmp, "symbols_needed", lambda h, cur: ["LEFT"])
     monkeypatch.setattr(fmp, "nifty_1000_former", lambda h, cur: [])
     monkeypatch.setattr(fmp, "nano_former", lambda cur: [])
+    monkeypatch.setattr(fmp, "nifty_500_former", lambda: [])
     monkeypatch.setattr(fmp, "MIN_SESSIONS", 1)
     rebuilt = committed.astype(float).copy()
     rebuilt.loc[rebuilt.index > idx[5], "LEFT"] = np.nan       # 120+ days on: Screener's series only

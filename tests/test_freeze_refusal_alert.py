@@ -12,8 +12,8 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "monthly_track_record.yml"
-SYSTEMS_STEP = "Freeze Nano Cap, Combined, Nifty 1000 and Nifty 500"
-LAST_STEP = "Fail the run if Nano Cap, Combined, the Nifty 1000 or the Nifty 500 did not freeze"
+SYSTEMS_STEP = "Freeze Nano Cap, Combined and Nifty 1000"
+LAST_STEP = "Fail the run if Nano Cap, Combined or the Nifty 1000 did not freeze"
 
 
 def _steps():
@@ -42,18 +42,18 @@ def _run(script, tmp_path, fail=""):
 
 def test_every_system_is_tried_and_the_last_step_names_those_not_frozen(tmp_path):
     systems, last = _step(SYSTEMS_STEP)["run"], _step(LAST_STEP)["run"]
-    # A refusal does not stop the loop: all four are asked, the newest last (S446), and the step itself stays green.
-    got = _run(systems, tmp_path, fail="nano 1000 500")
+    # A refusal does not stop the loop: all three are asked, and the step itself stays green.
+    got = _run(systems, tmp_path, fail="nano 1000")
     assert got.returncode == 0, got.stderr
-    assert (tmp_path / "runner_temp" / "asked.txt").read_text().split() == ["nano", "combined", "1000", "500"]
+    assert (tmp_path / "runner_temp" / "asked.txt").read_text().split() == ["nano", "combined", "1000"]
     assert "::warning::nano record freeze failed" in got.stdout
     assert "::warning::1000 record freeze failed" in got.stdout
     end = _run(last, tmp_path)
     assert end.returncode == 1
-    assert "::error::Not frozen: nano,1000,500." in end.stdout
+    assert "::error::Not frozen: nano,1000." in end.stdout
 
 
-def test_a_night_where_all_four_freeze_or_have_nothing_new_stays_green(tmp_path):
+def test_a_night_where_all_three_freeze_or_have_nothing_new_stays_green(tmp_path):
     # update_track_record exits 0 for "no new closed months; file untouched" (6 Dec's log), so a quiet day is green.
     assert _run(_step(SYSTEMS_STEP)["run"], tmp_path).returncode == 0
     end = _run(_step(LAST_STEP)["run"], tmp_path)
@@ -77,6 +77,6 @@ def test_the_alert_comes_after_the_commit_and_before_the_chain():
     assert "||" not in _step("Freeze newly closed months")["run"]
 
 
-def test_only_the_live_records_are_named_the_shadow_records_stay_warnings():
+def test_only_the_three_live_records_are_named_the_shadow_records_stay_warnings():
     writers = [s.get("name") for s in _steps() if "not_frozen.txt" in (s.get("run") or "")]
     assert writers == [SYSTEMS_STEP, LAST_STEP]

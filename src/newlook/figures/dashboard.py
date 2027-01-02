@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.core import disk_memo
+from src.core import disk_memo, once
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
@@ -28,7 +28,7 @@ MARKET = yardstick.MARKET
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
          "momentum_health.csv", "nsdl_fpi_daily.csv", "results_calendar.csv", "results_calendar_meta.json", "backtest_reference.json", "rule_on_past_prices.json", "backtest_page.json",
-         "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_nano.json",
+         "membership_history.json", "nanocap_membership.json", "track_record.json", "track_record_1000.json", "track_record_500.json", "track_record_nano.json",
          "record_books.json", "former_member_prices.parquet", "corporate_actions_log.json", "nse_market_caps.csv",
          "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse/equity_l.csv", "reference/nse/holidays.csv",
          "results_day_study.json", "fear_bonds_cash.csv", "price_limits.json", "at_limit.csv", "share_changes.csv", "reference/nse/index_weights.csv")
@@ -260,6 +260,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach and h500 else None
 
     limits = price_limits.AtLimit(day)
+    lists = with_index(lists, index.close)
     out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], yardstick.of(k, index.close, day))} if k in lists and not lists[k].unread else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if not y.unread and len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     held_any = {s for y in lists.values() for s in y.book["Symbol"]}
@@ -320,7 +321,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
         "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "lists": out,
-        "limited": limit_trades.limited(limits, sorted({h["s"] for one in out.values() for h in one.get("h", ())})),   # a portfolio still being read has none
+        "limited": limit_trades.limited(limits, held_in(out)),
         "index": mf.index_today(market, day), "bad": how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]) if len(broad) else None,
         "twins": twins(lists), "growers": growers,
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,
@@ -343,6 +344,20 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
 WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "outside": "whose the other income is, the results do not say",
                  "odd": "an odd tax or a one-off", "many": "many new shares within the year", "split off": "a part of the company was split off within the year",
                  "newest splits": "the newest splits are not here yet", "its trade": "whether other income is its trade is not known just now"}
+
+
+def with_index(lists: dict[str, Any], closes: pd.DataFrame) -> dict[str, Any]:
+    """The lists whose own index has a column of closes. One without is told as not read, as on Portfolio and Actions: it took the page down for every list (S446)."""
+    lack = [k for k in lists if not yardstick.there(k, closes)]
+    if lack:
+        logger.warning("Dashboard: no closes of the index beside %s; told as not read.", ", ".join(lack))
+        once.amiss()
+    return {k: y for k, y in lists.items() if k not in lack}
+
+
+def held_in(out: dict[str, dict | None]) -> list[str]:
+    """Every share the portfolios of the page hold. One that could not be read is None, one still being read has no shares yet: the others stand (S446)."""
+    return sorted({h["s"] for one in out.values() if one for h in one.get("h", ())})
 
 
 def _announced_by() -> str | None:

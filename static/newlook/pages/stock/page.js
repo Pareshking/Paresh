@@ -70,7 +70,7 @@ function life(){
   /* the picture begins just under the lowest price, not at \u20B90: said where that makes a fall look larger than it is (a share that rose tenfold in the picture begins near enough) */
   const cut=Math.min(...P.map(p=>p.c))>Math.max(...P.map(p=>p.c))*.1;
   /* why one share's picture is orange with a dark ground and another's is not (S435: the user asked) */
-  const why=w0.on?'orange, because it is in the paper portfolio. ':'no selling line, because it is not in the paper portfolio; a share in it is drawn in orange. ',up=q=>q.replace(/^./,c=>c.toUpperCase());
+  const why=w0.on?'orange, because it is in the paper portfolio. ':/not known just now/.test(w0.rule)?'no selling line, because we do not know just now whether a paper portfolio holds it; a share in one is drawn in orange. ':'no selling line, because it is not in the paper portfolio; a share in it is drawn in orange. ',up=q=>q.replace(/^./,c=>c.toUpperCase());
   const HOW={none:why+(w0.on?up(dark)+(end.e==null?' '+LATEAVE:` Thin line: the average of ${RN.keep} days, in which recent days count more.`):end.e==null?LATEAVE:`The thin line is the average price of ${RN.keep} days, in which recent days count more.`),fifty:why+(w0.on?up(dark)+' ':'')+`The thin line is the average price of ${RN.buy} days, in which recent days count more; the rule buys only above it.`,market:'blue is the '+IX+', set to the same start'+(old?': the Nifty Total Market began in October 2021.':'.')+(led?' Where the space between is blue, the market leads.':''),traded:why+(w0.on?up(dark)+' ':'')+'The pale bars at the foot are the rupees traded that day, cut off on the few busiest.'+(P[0].t<=d.tw?` Up to ${day(d.tw,{y:1})} each day has the average of its week: of those days we have the week\u2019s money only.`:'')},OV=Object.keys(HOW);
   frame($('#c-life'),{n:N,read:'Read the price day by day',label:`The price of ${w0.full}, ${longDay(P[0].t)} ${P[0].t.slice(0,4)} to ${longDay(end.t)} ${end.t.slice(0,4)}`,tip:tip_,
     turns:OV.map(k=>howto(HOW[k].replace(/^./,q=>q.toLowerCase())+(cut?' The scale starts above \u20B90, so a fall looks larger than it is.':'')+(any?` Yellow: results days${open1?'; touch one, then open it':''}.`:''))),on:OV.indexOf(over),
@@ -362,7 +362,7 @@ function area(){
       /* two prices, each in its own part where that has the room, else over it: never one over the other, never light words beside the dark */
       const then=cap(a.ago)+' '+W_[0][1],now=W_[0][2],tall=v=>bot-Y(v)>=62;
       if(grew){s+=tall(t0)?T(L+14,Y(t0)+30,cap(a.ago),'inv')+T(L+14,Y(t0)+56,W_[0][1],'bg inv'):T(L+14,Y(t0)-9,then,'inv');
-        if(Y(t0)-Y(t1)>=42)s+=T(L+14,Y(t1)+28,'Now','inv')+T(L+14,Y(t1)+54,now,'bg inv');else s+=T(X(e1),Y(t1)-9,'Now '+now,'v','end')}
+        if(Y(t0)-Y(t1)>=62)s+=T(L+14,Y(t1)+28,'Now','inv')+T(L+14,Y(t1)+54,now,'bg inv');else s+=T(X(e1),Y(t1)-9,'Now '+now,'v','end')}
       else{s+=Y(t1)-Y(t0)>=34?T(L+14,Y(t0)+26,then,'hd'):T(X(mw),Math.min(Y(t0),Y(t1))-9,then,'hd','end');
         if(!tall(t1))s+=T(L+14,Y(t1)-9,'Now '+now,'v');else if(X(e1)-L<wide(now,20.6)+20)s+=T(X(e1)+10,Y(t1)+30,'Now','v')+T(X(e1)+10,Y(t1)+56,now,'bg');else s+=T(L+14,Y(t1)+30,'Now','inv')+T(L+14,Y(t1)+56,now,'bg inv')}
       const cy=near?[Y(t0)+(t0<t1?16:-6),Y(t1)+(t0<t1?-2:14)]:[Y(t0)+5,Y(t1)+5];
@@ -481,7 +481,7 @@ function test(){
   if(!r){put('rules',`<p class="say">${Wd().norules}</p>`);put('rulehead',Wd().rulehead)}
   else{put('rules',(r.sell?tb('Any one of these sells',r.sell):`<p class="say">${Wd().nobook||'It is not held, so none of the three selling limits counts for it.'}</p>`)+tb('Both must hold before it is bought',r.buy)+`<p class="fine">The rule fills free places with the best of those that pass, at most ${Math.floor(RN.n*RN.sector/100)} of its ${RN.n} in one sector.${Wd().notranked||d.of==null?'':` ${r.pass||'None'} of the ${r.small?OF_(r.of)+' smaller companies':OF_(r.of)} pass${r.pass<2?'es':''}.`} Closing prices of ${longDay(END())}; the averages move each day. It looks once a month, next on ${r.next}${r.sell?', so a sale can come far below a selling limit':''}.</p>`);
   put('rulehead',r.sell?`${cap(num(r.sell.length))} that sell${r.sell.length===1?'s':''}, two that buy, each with its price.`:'Two that buy, each with its price.')}
-  if(Wd().notranked||d.of==null){put('made',`<p class="say">${Wd().notranked||'It is in none of our three groups of companies, so it has no score and no rank.'}</p>`);put('madehead',Wd().madehead||'Not ranked.');return}
+  if(Wd().notranked||d.of==null){put('made',`<p class="say">${Wd().notranked||'It is in none of our four groups of companies, so it has no score and no rank.'}</p>`);put('madehead',Wd().madehead||'Not ranked.');return}
   if(!d.per.length){put('made',`<p class="say">A place needs ${RN.minrank} trading days of prices; this share has ${d.px.length}.</p>`);put('madehead','Not made yet.');return}
   const n5=d.per.length,was=d.five.slice(0,4).map((v,i)=>v==null?null:[['6M','3M','2M','1M'][i],ord(v)]).filter(Boolean);
   put('madehead',`${ord(d.place)} ${OFALL()} by a score of ${n5===5?'five':'the '+num(n5)} periods${n5===5?'':' it has'}.`);
