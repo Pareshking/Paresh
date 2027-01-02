@@ -1144,7 +1144,7 @@ def _sold(w: dict, f: SimpleNamespace) -> None:
     if f.stuck:
         v, u = f.stuck["traded"], f.stuck["usual"]
         w["h12"] = "Hardly: it is stuck." if v is None else f"Hardly: {crore(v)} was traded on {day(f.day)}" + (f", against {crore(u)} on a usual day before." if u else ".")
-        w["s12"] = "It changed hands at one price all day, the lowest allowed." + (f" After such a day {f.stuck['free']} of 100 shares were free the next day." if f.stuck["free"] else "")
+        w["s12"] = "It changed hands at one price all day, the lowest allowed." + (f" After {f.stuck['free']} of 100 such days a share was free the next day." if f.stuck["free"] else "")
     if f.limited:
         w["s12"] += " <b>The exchange has limited its trading:</b> every trade must be delivered, so it cannot be bought and sold on the same day."
 
