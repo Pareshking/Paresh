@@ -91,7 +91,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
 .mini small{display:block;white-space:normal;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
-.mini td.l{font-weight:var(--w-text)}
+.mini td.l,.when td:last-child{font-weight:var(--w-text)}.mini thead th.first{text-align:start;padding-inline-start:0}
 .wide-t{overflow-x:auto;overscroll-behavior-x:contain;border-block:1px solid var(--hair)}
 .wide-t table{border-collapse:separate;border-spacing:0;inline-size:max-content;min-inline-size:100%;line-height:1.25}
 .wide-t th,.wide-t td{padding:.45rem .7rem .35rem;text-align:end;white-space:nowrap;border-block-end:1px solid var(--hair);font-weight:var(--w-text)}
