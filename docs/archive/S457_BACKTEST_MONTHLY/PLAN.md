@@ -92,9 +92,9 @@ the shares, says "Corrected prices explain it" and goes on. Without them it refu
 
 ## 5. Before 31 January, and the first run
 
-1. **The file counted once more before then** (`again`: yes, or by hand). The file of 2 January does not say with which prices it was counted. If one past month moves in January, the first run could not
-   tell why and would refuse. The recount of the rehearsal is such a file: it can be put in with this
-   job's pull request. Or start the job by hand with `again` yes on any day after the merge.
+1. **The file counted once more before then: done.** The first file of 2 January did not say with which prices it was counted; if one past month had moved in January, the first run could not have
+   told why and would have refused. The recount of the rehearsal goes in with this job, unchanged. Counted again on the joined code of 6 January's group it is the same in every figure; only the day, the
+   seconds and the mark of the program differ.
 2. A trial on GitHub, on any day: start the job by hand with `again` yes and `trial` yes. It counts and checks on GitHub's machine and changes nothing; the new file hangs on the run's page for 14 days.
 
 On 31 January, look for:
