@@ -54,7 +54,7 @@ def test_the_week_of_new_highs_is_called_what_is_counted():
     got = said(piece + "\nconst out=[P.highsAnswer,P.highsWeek];", [dict(HL=h, END="2026-12-31", day0="31 December", since="since October 2021") for h in
                                                                    (hl, hl | dict(week=0), hl | dict(weeks=hl["weeks"][:1]))], "const P={},full=s=>s,put=(k,t)=>{P[k]=t};")
     got = [[q.replace("\u00a0", " ") for q in g] for g in got]
-    assert got[0][0] == "New lows: 10.4 more of 100 shares in the last seven days."
+    assert got[0][0] == "More new lows than highs: by 10.4 of 100 shares in the last seven days."
     assert got[0][1].startswith("In the last seven days, to 31 December, more of the 750 made a one-year low than a high: 10.4 in 100, net.")
     assert got[1][0] == "As many highs as lows in the last seven days." and got[2][0] == "The count of the seven days to 31 December has not arrived."
     assert got[2][1].startswith("The count of the seven days to 31 December has not arrived. In the seven to 30 December more of")

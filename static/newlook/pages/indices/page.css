@@ -114,9 +114,9 @@
 @media (min-width:48em) and (max-width:63.99em){.fh,.st>summary{grid-template-columns:7rem minmax(0,1fr) minmax(0,1.5fr) 1.1rem;gap:0 var(--s4)}.fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem}}
 @media (max-width:47.99em){
   .onph{display:block}.onph.inl{display:inline;padding:0}.u{display:none}.six{margin-block-start:var(--s4)}.scene{padding-block:var(--s5) var(--s4);margin-block-start:var(--s5)}.scene .two{gap:var(--s2)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
-  .sh,.six .it>summary{grid-template-columns:minmax(5.85rem,2.35fr) repeat(2,minmax(0,1fr)) minmax(0,1.14fr) minmax(0,1.2fr) minmax(0,1fr) .7rem;gap:0 .25rem}
+  .sh,.six .it>summary{grid-template-columns:minmax(5.85rem,2.35fr) repeat(2,minmax(0,1fr)) minmax(0,1.14fr) minmax(0,1.2fr) minmax(0,1fr) .9rem;gap:0 .25rem}
   .sh{font-size:var(--f-min)}.nm small{font-size:var(--f-min)}.six .nm b{font-size:var(--f-plain);white-space:nowrap}
-  .six .it>summary::after{inline-size:.45rem;block-size:.45rem}
+  .six .it>summary::after{inline-size:.45rem;block-size:.45rem;justify-self:end;margin-inline-end:.1rem}
   .fh{display:none}.st>summary{grid-template-columns:minmax(0,1fr) 1.1rem;gap:.2rem .7rem}
   .st>summary>.nm{grid-area:1/1}.st>summary::after{grid-area:1/2}.st>summary>.pc,.st>summary>.fam{grid-column:1/-1}
   .fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem;gap:.3rem .5rem;font-size:var(--f-note)}.fam small{font-size:var(--f-min)}.fam b{font-size:var(--f-body)}
