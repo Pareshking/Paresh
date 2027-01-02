@@ -1,4 +1,4 @@
-# S448, the figures: what eight pages show, counted again from the data (2 January 2027, prices to 1 January)
+# S448, the figures: what eleven pages show, counted again from the data (2 January 2027, prices to 1 January)
 
 The user, 2 January, 11:03: "We don't need to compare page with drawing approved, but to check what page is showing vs data". Account A's pages. Counted by programs written for this, without the site's code;
 all rows of a table, not a sample. The sentences beside the code stand in the other files of this folder.
@@ -71,3 +71,37 @@ Nifty 1000 and Smaller companies on Portfolio beyond the shares held and their r
 Not counted again: the line of the Nifty 500 with the members of the time (about 11% a year) and with today's (about 21%): only the yearly rate from its first and last point; the 73 copied holidays; October's -4.02% (counted on the Portfolio above).
 
 **Smaller companies, October (-5.7% recorded, -6.6% by its own shares; the page said "we do not know why"):** STL Networks had no prices when the month was recorded and was left out (F110). First guess, closes of the other exchange: wrong, tested with BSE's files.
+
+# Account B's pages, counted by account A (11:50 to 12:00)
+
+## Sectors
+| What | Counted | Differ |
+|---|---|---|
+| Every sector and every industry: companies, middle company over 1, 3, 6, 12 months, lead, lead a month ago, companies in the best 50, middle place; value in the month and who lifted it | 1,240 | 0. Five looked different and were our count's: ICICI Prudential Life's new code, Maharashtra Scooters' large dividend |
+| All 750 shares, four spans | 3,000 | 0 |
+| Sector labels | 750 | 0 against NSE's own list |
+| Above the 200-day average, all 750 | 1 Jan, 1 Dec, 1 Oct | equal on the exchange's daily file (358 on 1 December); our first sum gave old weekly closes too much weight |
+
+## Indices
+| What | Counted | Differ |
+|---|---|---|
+| All 147 indices: 1, 3, 6, 12 months, from the one-year high and its day, price to profit, to book, dividend yield; the six sizes over five spans | 1,327 | 0 |
+| 78 of 104 set a record since 26 September 2024, 31 stand higher | 104 | 0 |
+| Usual price to profit of the six sizes (8 of 10 days since April 2021) | 6 | 0 |
+| 99 left the 750, 69 fallen, middle -20.9% against -7.6%; middle share of each size; the 250 small in each of ten years | 22 | 0 (small, 12 months: -11.7 against -11.6, one renamed share) |
+| Momentum 30 and Quality 30 below their best lead, deepest, days | 8 | 0 |
+
+## Market
+| What | Result |
+|---|---|
+| Below the record, the wait's lowest point, 405 rose and 340 fell, 20 highs and 20 lows, usual 23 and 6, most highs 153 on 31 July 2023 | equal; most lows 262 against 270 on 23 March 2026 (shares younger than 200 days are counted there) |
+| Above the 200-day and 50-day average: 750, Nifty 500, five sizes; now, a month and a year ago, at the top (82) | equal |
+| Since 26 September 2024: 32 of 100 at or above, middle -21%, 130 halved | equal on the exchange's closes |
+| 12 months: 26 of 100 fell further than 25%, 23 gained 20%, 40 beat the index, middle -10.4% | equal |
+| Price and profit of each size since 30 September; medicines +37.9% and -8.3%; 28.2 and 22.2 times; profit +22.2% | equal |
+| 2026: Nifty 100 +0.1%, the other 400 -11.8%, Nifty 50 from -23.2% to +18.7%, index of the small +5.9% while 60 of 100 fell | equal |
+| Three years of monthly saving +5.4%; deepest of 2026 -14.8%; middle share 21.3% below its high, index 3.2% | equal |
+| Foreign money by trading day: December 29,200, November 1.62 lakh, 12 months, since the record, since 2021, since 2016; Indian institutions | equal (by report day December is 39,000, as the page says) |
+
+Not counted again on these three pages: how often fallen shares come back, the five gaps, held for five years, the 100 strongest, sectors' price to profit and yearly profit, the years of style indices, the blind lists. These come from studies with files of their own.
+
