@@ -1,0 +1,96 @@
+# S434: a reader's own test gets its statistics (2 January 2027)
+
+The reader changes a setting on Backtest, presses Apply, and until now saw seven figures, one line and "nobody can say how much of the gap is luck".
+Now the Result answers how sure it is, how rough the ride was, how long falls lasted, and in which years and months it was ahead. Nothing live changed.
+
+## What the Result holds now
+
+1. One sentence that answers: "Yours was ahead in 22 of 100 reshuffled pasts: not clear." 90 or more, or 10 or fewer, is clear; 9 to 11 and 89 to 91 is "just at the
+   line"; 40 to 60 is "a coin toss". A single run is never called "better": that word needs five buying days and double costs (the page's own rule).
+2. One small picture: the gap in points a year against today's rule and against the Nifty 500, the past as it was (a dot), 90 of 100 reshuffled pasts (a bar), no gap (an
+   upright line).
+3. The short table, with one new row: the Sharpe ratio, no interest taken off.
+4. Seven folds; each heading is a question with its answer beside it: what ₹1 lakh became; how sure it is; how rough the ride was; held for one, three or five years; how deep
+   it fell and how long; in which years it was ahead; in which months.
+
+The pictures in the folds are the page's own (fallPic, yearsPic, monthsPic, rollPic, leadPic in page.js). They took their lines from the page; now they get them as an argument.
+The markup of all 112 pictures of the page (28 figures, both sets of rules, 390 and 1440 px) is the same as before, letter for letter but for one `.26` that reads `0.26`.
+
+The sentence says "reshuffled pasts" and not "replays": that is the page's word since S385 and its explanation stands there ("What are reshuffled pasts, and what is clear?");
+"replay" is already the site's word for the months worked out afterwards on Portfolio.
+
+## Where it is counted
+
+`src/engine/owntest/measures.py`, on the server, from the daily closes of the run. Definitions are those of the page (`counts.facts`, `counts.Verdicts`), so today's rule has one
+figure in both places. 10,000 pasts from pieces of 12 months, wrapped round, a fixed seed, the same pieces for both lines. With fewer than 60 months there is no replay: the pieces
+would be the whole past over and over.
+
+**One decision of the plan was changed.** The plan took the months of today's rule from `data/backtest_page.json` when all months are tested. `run_one` now always runs today's
+rule on the same prices as the test and keeps that run. Reason: find W2 of the press round. The two columns came from two programs and two days' prices, so a test that changed no
+trade stood beside a slightly different "today's rule". It costs up to half a second once per set of months, and 1 to 2 seconds where another list has to be read for it.
+
+## Seconds and size of one result, before and after
+
+Measured by `own_test.run_one` on this machine, other work running beside it, one after the other (the first one reads the prices).
+
+| Test | Before | After |
+|---|---|---|
+| 25 shares (reads the prices first) | 6.0 s, 6.4 kB | 7.4 s, 22.7 kB |
+| place 40, 20% below the highest price ever, 3 sectors, no average | 0.7 s, 6.5 kB | 0.8 s, 22.8 kB |
+| place 40, sold 20% below the highest price ever | 0.8 s, 6.4 kB | 1.0 s, 22.8 kB |
+| from January 2022 | 1.1 s, 3.3 kB | 1.1 s, 7.4 kB |
+| Nifty Midcap 150 (another list) | 4.6 s, 5.6 kB | 3.3 s, 11.4 kB |
+| 12 trading days earlier | 3.8 s, 6.5 kB | 5.9 s, 22.8 kB |
+| a review every 10 days | 7.3 s, 6.4 kB | 7.3 s, 22.7 kB |
+
+Packed (zlib), as it travels: 2.8 kB before, 8.7 kB after. The site keeps 40 results: 0.9 MB instead of 0.3 MB. Twelve of the new 16 kB are the month ends with seven figures
+instead of four decimals (today's rule too) and the monthly depth of the falls.
+
+## The statistics: whose they are, what they answer, built or refused
+
+| Statistic | The reader's question | Source | Built or refused, and why |
+|---|---|---|---|
+| Share of reshuffled pasts in which yours was ahead, whole years in one piece | Was it skill or luck? | The page's own (S385); block bootstrap as in Ledoit and Wolf 2008 | **Built**, against today's rule and against the index, before 2010 and since apart |
+| Range of the gap a year (5th to 95th of 100) | How far could the gap have gone the other way? | the same draw | **Built**, as the small picture |
+| How often the Sharpe ratio was the higher one | Was it better for its swings, or only higher? | Ledoit and Wolf 2008 test the difference of two Sharpe ratios by a time series bootstrap, because the older formula fails with heavy tails and months that hang together | **Built** in the plain form: "in 43 of 100". No studentized interval: a second range beside the first would be read as another verdict |
+| What is left after the number of tries: 1 − (1 − p)^N | I have tried twelve. What is the best of them worth? | Harvey and Liu 2015, equation 4; Arnott, Harvey and Markowitz 2019, "Keep Track of What Is Tried" | **Built**: "in up to K of 100". "Up to", because tries that are alike count as fewer (Harvey and Liu: correlation "effectively reduces the number of independent tests") |
+| Deflated Sharpe ratio | the same | Bailey and López de Prado 2014 | **Refused.** It needs the spread of the Sharpe ratios of all tries and the number of independent ones (their equations 1 and 2). A reader's browser keeps which mixes he tried, not their lines. Its result is one probability near 100, which reads like "right 97%", a phrase the owner removed on 30 December |
+| Haircut Sharpe ratio (Bonferroni, Holm, BHY) | By how much must I lower the ratio? | Harvey and Liu 2015; Harvey, Liu and Zhu 2016 (a new factor needs a t-statistic above 3.0) | **Refused** as a figure: three methods, three answers. Its idea is in the row above |
+| Probability of backtest overfitting (CSCV) | Would the best of my tries have stayed above the middle one? | Bailey, Borwein, López de Prado and Zhu 2017 | **Refused.** It needs the returns of every try side by side; a reader has run one, or a handful |
+| Sharpe ratio, no interest taken off | How much return for its swing? | The page's own; practice | **Built**, named on the page's table of measures too. No ± beside it (removed on 30 December) |
+| Sharpe ratio after 6.5% interest | And against a deposit? | `config.RISK_FREE_RATE` | **Built** as a second row and called an assumption: overnight rates are on file only since June 2016 |
+| Sortino ratio, swing in a year, beta | Does it swing down as much as up, and with the market? | The page's own | **Built** |
+| Held for 1, 3 and 5 years: middle, worst, best, made money, ahead | What would I have lived through? | Practice; Arnott and others warn of the few real samples | **Built**, as counts ("287", under "of 319, 295 and 271 starts"), with the line that only nine stretches of three years do not overlap |
+| Falls with dates, days down and back up, days below a high, worst month, worst 12 months | How long would I have waited? | Practice | **Built** |
+| Today's rule with as much in cash | Is the calm ride only cash? | Own | **Built**: a constant share in cash leaves the Sharpe ratio as it is and lowers the fall. Said in the note and in the fold when more than today's rule was in cash |
+| Spread over choices nobody reports ("nonstandard errors") | Would another tester have found the same? | Menkveld and others 2024: 164 teams, same data, same questions, large differences; Soebhag, Van Vliet and Verwijmeren 2024: for factor portfolios this spread is larger than the standard error | **Partly.** The Result already says how far another buying day alone moved today's rule (25.5% to 28.2% a year). The same test on other days comes as a button (item 9) |
+| Timing luck of the buying day | The same | Zarattini and Pagani 2025 (a monthly US momentum portfolio, 1991 to 2024): about 3.5 points a year between the best and the worst day | As above; our 2.7 points are of that size |
+| Decay after it is known | Will it last? | McLean and Pontiff 2016: 97 predictors lost 26% out of sample and 58% after publication | **Not new.** The page says "a little under half of the past lead stays". Not repeated per test: no figure of ours stands behind it for a single mix |
+| Another program would give another figure | Is the program right? | Yin and others 2026: the same strategies through five engines; mostly under 0.75 points, up to 3.7 with many orders | **Answered by the change above** (one program, one set of prices), and by the second counts below |
+| One grade from 0 to 100 | Just tell me | Santoni, Jouanne and Scullin 2026 (MinervaScore) | **Refused.** Its own authors found no relation to what came afterwards (rank correlation 0.013) |
+| Audit of the whole search on data without any signal | Could my search find "something" in noise? | Nikolopoulos 2026 | **Refused here**: hundreds of runs. The page shows our own version (random shares with the same filters) |
+| Sharpe ratio with serial dependence and skew | Is the ratio itself sure? | López de Prado, Lipton and Zoonekynd 2025/2026, "How to Use the Sharpe Ratio" | **Not used**: abstract only. The pieces of a year keep the months that hang together, and the heavy tails |
+
+### What was opened
+
+- Read in full text: Bailey and López de Prado, *The Deflated Sharpe Ratio* (2014, author's copy); López de Prado and Bailey, *The False Strategy Theorem* (2021); Bailey, Borwein, López de
+  Prado and Zhu, *The Probability of Backtest Overfitting* (author's copy); Harvey and Liu, *Backtesting* (2015); Arnott, Harvey and Markowitz, *A Backtesting Protocol in the Era of
+  Machine Learning* (2019); McLean and Pontiff (2016, the journal's text); O'Connor, on the power of tests of the Sharpe ratio (Econ Journal Watch, March 2024: with returns as they are such a
+  test seldom has the power to say "no difference", so "not clear" here never means "equal"); Yin and others (arXiv 2603.20319).
+  "Read" means: the passages used here were looked up in the text, not every page.
+- **Only the abstract could be opened:** Ledoit and Wolf 2008 (the university's server answered 503), Harvey, Liu and Zhu 2016 (403), Menkveld and others 2024 (503), Soebhag and others 2024,
+  Nikolopoulos 2026, Santoni and others 2026.
+- **Not opened at all:** López de Prado, Lipton and Zoonekynd (403; known from a search result), Zarattini and Pagani 2025 (known from a summary on Quantpedia), Walter, Weber and Weiss on
+  portfolio sorts (403).
+
+## Every figure by a second way
+
+- `tests/test_s434_measures.py`: planted lines; the swings and ratios by the `statistics` module, the spans by products of simple changes, the falls by a walk from day to day, the years and the
+  worst months by plain products, the replays by the page's own `counts.pieces` month by month (equal) and by a loop with another draw (within 3 of 100).
+- The swing, ratios and beta of today's rule from the months in `data/backtest_page.json` against the page's own table of measures: equal to two decimals.
+- Four real tests (the owner's own mix, 12 days earlier, Nifty Midcap 150, 25 shares): 548 to 1,210 figures each, once more by plain loops over the daily lines and 4,000 reshuffled pasts from
+  another generator; none differed. For the owner's mix: ahead in 22 (loop 23.4) of 100, range −7.0 to 2.6 (−6.9 to 2.6), Sharpe ratio higher in 43 (44.2).
+- Found on the way and mended: a check on another day of the month fills its first order in June 1999, so its line stood one month beside the others in the picture.
+- The two places differ in one thing: the page dates its falls by weeks (the low of March 2009 on the 13th), the Result by days (the 9th). The depths are the same.
+
+Planted cases in the tests: two identical runs, a clearly better one, one like the rule, three years only, mostly cash, another list, only the cost, only the tax, an answer from before S434.

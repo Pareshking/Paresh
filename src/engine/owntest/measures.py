@@ -78,9 +78,11 @@ def longest(f: list[list], end: str) -> list | None:
 
 
 def below(line: pd.Series) -> dict:
-    """Under its highest close so far: in how many of 100 days at all, and by 20% or more; the middle and the average depth %."""
+    """Under its highest close so far: on how many of 100 days; and by the lowest close of each week, as the page counts it: in how many of 100 weeks by 20% or more, the
+    middle and the average depth %."""
     d = 100 * drawdown(line)
-    return dict(days=pct(100 * float((d < -1e-9).mean())), deep=pct(100 * float((d <= -FALL).mean())), middle=pct(d.median()), average=pct(d.mean()))
+    w = d.resample("W-FRI").min().dropna()
+    return dict(days=pct(100 * float((d < -1e-9).mean())), deep=pct(100 * float((w.map(r1) <= -FALL).mean())), middle=pct(w.median()), average=pct(w.mean()))
 
 
 def worst(m: pd.Series) -> dict:
