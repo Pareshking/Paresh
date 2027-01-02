@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import importlib
 import os
 import sys
 from collections.abc import Callable
 from typing import Any
+from urllib.parse import urlencode
 
 import streamlit as st
 
@@ -26,6 +28,8 @@ NAME = "NEW_LOOK"
 OFF, OWNER, ON = "off", "owner", "on"
 COOKIE = "newlook"             # holds owner_mark(), never the key
 TODAY = "_newlook_today"       # in the session: it last drew one of today's pages, so a new one is loaded afresh
+EARLIER = ("look", "today")    # ?look=today: this tab shows the site in its earlier form (S452)
+_EARLIER = "new_look_earlier"  # the same in the session: a page chosen in the menu comes without an address of its own
 _SAID = "_paresh_new_look_said"   # on `sys`: the log line is written once a process, and again when the switch moves
 
 
@@ -55,6 +59,25 @@ def owner_mark() -> str:
     It opens nothing else; the owner's buttons ask for the key itself. "" when no key is set."""
     key = _secret("OWNER_KEY")
     return hmac.new(key.encode(), b"sees the new look", hashlib.sha256).hexdigest() if key else ""
+
+
+def asks_earlier() -> bool:
+    """Whether this tab asked for the earlier form, now or before; from then on every page of it comes so. Asked only while the switch is on."""
+    if st.query_params.get(EARLIER[0]) == EARLIER[1]:
+        st.session_state[_EARLIER] = True
+    return in_earlier()
+
+
+def in_earlier() -> bool:
+    return bool(st.session_state.get(_EARLIER))
+
+
+def say_earlier() -> None:
+    """One line over a page shown in its earlier form, with the way to the new one: the same address without ?look=."""
+    if in_earlier():
+        query = urlencode({k: v for k, v in st.query_params.to_dict().items() if k != EARLIER[0]})
+        st.html('<p class="pg-cap">This is the site in its earlier form. Its figures come in every evening, but its words are no longer '
+                f'mended: where the two differ, the new page is right. <a href="?{html.escape(query)}" target="_self">Open the new page →</a></p>')
 
 
 def _is_owner(owner_mode: Callable[[], bool]) -> bool:

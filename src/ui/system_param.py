@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 import streamlit as st
 
+from src.core import new_look
 from src.engine.extra_universe import SYSTEM_750, SYSTEMS
 
 PARAM = "sys"
@@ -42,7 +43,9 @@ def retired_choice() -> str:
 
 
 def sync_url(system: str) -> None:
-    """Write ?sys= for a non-default system, drop it for the default."""
+    """Write ?sys= for a non-default system, drop it for the default; ?look=today where the tab shows the earlier pages (S452)."""
+    if new_look.in_earlier() and st.query_params.get(new_look.EARLIER[0]) != new_look.EARLIER[1]:
+        st.query_params[new_look.EARLIER[0]] = new_look.EARLIER[1]
     want = None if system == SYSTEM_750 else system
     if st.query_params.get(PARAM) != want:
         if want is None:
@@ -53,9 +56,11 @@ def sync_url(system: str) -> None:
 
 def suffix(system: str | None = None) -> str:
     """"&sys=<system>" for a link, or "" for the default; by default the session's system, read through
-    current() so a value that is not a system never reaches a link."""
+    current() so a value that is not a system never reaches a link. With "&look=today" in a tab that shows the
+    site in its earlier form, or the next page would be a new one (S452)."""
     system = current() if system is None else system
-    return "" if system == SYSTEM_750 else f"&{PARAM}={quote(system, safe='')}"
+    return (("" if system == SYSTEM_750 else f"&{PARAM}={quote(system, safe='')}")
+            + ("&{}={}".format(*new_look.EARLIER) if new_look.in_earlier() else ""))
 
 
 def page_href(path: str) -> str:
@@ -77,9 +82,9 @@ def stock_href(sym: str) -> str:
 
 
 def url_params() -> dict[str, str]:
-    """{sys: ...} for a non-default system, else nothing."""
+    """{sys: ...} for a non-default system, else nothing; and {look: today} in the earlier form."""
     system = current()
-    return {} if system == SYSTEM_750 else {PARAM: system}
+    return ({} if system == SYSTEM_750 else {PARAM: system}) | (dict([new_look.EARLIER]) if new_look.in_earlier() else {})
 
 
 def keep_system_only() -> None:
