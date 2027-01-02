@@ -32,7 +32,7 @@ MISSED = ROOT / "nse_index_rebuild" / "live_price_corrections.csv"
 OTHER_HIGHS = ROOT / "data" / "nse_all_time_highs.csv"
 # The highs this count does not reach, counted once to 31 December 2026 (S368): how and from what, in the docs/archive file named in S368's row of TODO.
 KNOWN = ROOT / "nse_index_rebuild" / "highs_to_2026.csv"
-CORRECTED = (ROOT / "data" / "nse_prices" / "notes.json", MISSED, KNOWN)           # a change in one of these is counted the same night
+CORRECTED = (ROOT / "data" / "nse_prices" / "notes.json", ROOT / "data" / "reference" / "known_demergers.csv", MISSED, KNOWN)      # a change in one of these is counted the same night
 # NSE's own closes of November 1994 to July 1997 (nse_early_raw.parquet on the release, read once on 31 December 2026 for 256 shares) are higher than any since.
 BEFORE = ("NOCIL",)
 LEAST = {"lately": 800, "highest": 1_100}       # fewer shares than this is a fault in what was read, not news
