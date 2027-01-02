@@ -991,7 +991,7 @@ const OKEY='mt_backtest_tests_v1';let KEPT=true;
 const load=()=>{try{const q=JSON.parse(localStorage.getItem(OKEY)||'{}');return{v:1,t:(q.t||[]).filter(x=>x&&x.n&&x.r),c:q.c||[]}}catch{KEPT=false;return{v:1,t:[],c:[]}}},keep=()=>{try{localStorage.setItem(OKEY,JSON.stringify(BOX));KEPT=true}catch{KEPT=false}};
 let BOX=load();
 const pack=d=>['1',...(d.set&&d.set!=='live'?['set_'+d.set]:[]),...SX.filter(s=>d.ch[s.id]!=null).map(s=>s.id+'_'+d.ch[s.id])].join('~');
-function unpack(t){const d={set:null,ch:{}},gone=[];String(t).split('~').slice(1).forEach(q=>{const i=q.indexOf('_'),k=q.slice(0,i),v=q.slice(i+1);if(k==='set'){RB[v]?d.set=v:gone.push('the set “'+v+'”')}else if(SB[k]&&valid(SB[k],v))d.ch[k]=v;else gone.push(SB[k]?`“${SB[k].n}” at ${v}`:`“${k.replace(/[^\w ]/g,'')} ${v.replace(/[^\w.% -]/g,'')}”`)});return{d,gone}}
+function unpack(t){const d={set:null,ch:{}},gone=[];String(t).split('~').slice(1).forEach(q=>{const i=q.indexOf('_'),k=q.slice(0,i),v=q.slice(i+1);if(k==='set'){Object.keys(RB).includes(v)?d.set=v:gone.push('the set “'+v+'”')}else if(SB[k]&&valid(SB[k],v))d.ch[k]=v;else gone.push(SB[k]?`“${SB[k].n}” at ${v}`:`“${k.replace(/[^\w ]/g,'')} ${v.replace(/[^\w.% -]/g,'')}”`)});return{d,gone}}
 const b64={e:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),d:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
 const here=()=>location.href.split(/[?#]/)[0].replace('/~/+/','/'),linkOf=r=>here()+'?test='+r,linkAll=()=>here()+'?tests='+b64.e(JSON.stringify(BOX.t.map(x=>[x.n,x.r])));
 let AT='';/* the test in the address, '' when there is none */
@@ -1117,8 +1117,8 @@ function sorry(h,t,b=AGAIN){clearTimeout(clock);if(ST.run?.cmp)ST.bad=h+' '+t;el
 addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==R.id)return;R.heard=performance.now();R.told=true;const held=!!R.busy;R.busy=!!m.busy;if(held!==R.busy&&(m.state==='run'||m.state==='wait')){foot();say2(R.busy?'The site is busy. Your test starts as soon as there is room.':'Your test runs now.')}
   if(m.state==='wait'||m.state==='run'){const was=R.ahead;Object.assign(R,{ahead:m.state==="wait"?m.ahead:0,usual:m.usual,part:m.part});stat();if(!!was!==!!R.ahead){foot();pair()}if(was&&!R.ahead&&!R.busy)say2('Running. Usually about '+secs(R.usual)+'.');return}
   clearTimeout(clock);if(m.state==='done'){ST.run=null;hold(R.d,m.result);if(!R.cmp){finish(R.d,m.result);return pair()}if(R.cmp===ticked())return both(true);oneMore(R.d);stat();foot();return pair()}
-  if(m.state==='cannot')return sorry('This cannot run.',m.words,'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
-  if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?cap(m.words)+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
+  if(m.state==='cannot')return sorry('This cannot run.',esc(m.words||''),'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
+  if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?esc(cap(m.words))+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
   sorry('The test broke off.','It gave no result. Your changes are kept.')});
 function apply(){const d=cl(ST.d),B=bads(d);ST.note=null;view('res');if(B.length){stat();foot();say2('This cannot run. '+B[0][1]);return}
   $('#o-res').scrollTop=0;start(d)}
