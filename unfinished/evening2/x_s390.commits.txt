@@ -1,8 +1,32 @@
+0446a319 Merge main at 4cc8dca9 (the same files as #936's head)
+ab45cc19 Merge the version that opens (#936)
+b11348d6 S390: February's print of the rules in the test of S329, two words in the paper
+4cc8dca9 The Nifty 500 portfolio on the new pages, one tax rule, own tests after a corrected price, still behind their switch (S446, S456, S459) (#936)
+ffd90ffd docs: S390 on from February 2027: what changes for a reader, where it is, how it was checked, the way back
 287c35fc S390, pages: one name for the lowest allowed price, and the tests that cut a piece out of a page
 62939394 S390, pages: who waits after a check, and for which sale
+e92dfb4c Screener in Firefox on a small phone: the line across the table wraps again (S446)
+1a3c3cc6 The order of the merges after the opening (S460)
+e92504c8 S459's note: the middles as the Sectors page counts them
+61473a54 Join the Nifty 500 pages, corrected prices in own tests, one tax rule and the evening's answers (S446, S456, S459)
+37a345e9 Merge remote-tracking branch 'origin/claude/b-own-test-prices' into a-sunday
+3694bc13 S459's row: built, old and new figures written
+4dca12c5 S459: one tax rule for the times of profit and the charts; Symphony's chart no longer invents outside owners
+6bb7ac7e Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
 7f1afe7a feat(record): a new share is bought only for an old one really sold, on from February 2027's book (S390, the user's yes of 2 January)
 0e644ddb docs(record): S390 built and off: where it is, both tables, how it was checked, what comes before switching it on
 f01d2abb fix(record): the tables of S390 read a stored later evening too
 1e8b3023 feat(record): the two tables of S390 from the program's own record run (read only)
 7f175548 feat(record): the record's run, the freeze, its bundle and the month books know a book that changes between two reviews (S390, off)
 b8c8d8e0 feat(record): a new share is bought only for an old one really sold, built behind a switch that is off (S390)
+c3712aba The user's answers of 2 January, 20:57: eight questions and the Nifty 500 (S375, S390, S402, S339, S410, S446, S459)
+e8d57bf1 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+97e85583 The audit looks for large dividends after 9 October too; S141, S188, S212 closed, S247 and S163 brought up to date (S458)
+e2f312e4 S458 group 2: S247, S331, S141, S212, S163, S188 and S332 read and measured
+2c2edbe9 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+1fb2e4c0 To-do file: the clash of two versions settled (S456)
+4ecbe99a S456: the index file's name is written in one module
+b6e802f5 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+6b1240a3 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
+5e80599c Merge branch 'b6/x_s456' into b6/b-own-test-prices
+eeea0565 S456: a reader's own test is counted again when a past price was corrected
