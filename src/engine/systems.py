@@ -17,6 +17,8 @@ Membership is point in time for every system:
              December 2026
   Nifty 1000 NSE's constituents, data/membership_history.json indices.nifty_1000,
              reconstructed from 30 Oct 2026 until NSE's first list (S175)
+  Nifty 500  NSE's constituents, data/membership_history.json indices.nifty_500, from
+             31 Dec 2009 (S446; known to the programs, on no page yet)
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ from typing import Any
 import pandas as pd
 
 from src.engine.extra_universe import (
+    RECORDED_FROM,
+    SYSTEM_500,
     SYSTEM_750,
     SYSTEM_1000,
     SYSTEM_COMBINED,
@@ -54,6 +58,7 @@ LEDGERS = {
     SYSTEM_1000: DATA / "track_record_1000.json",
     SYSTEM_NANO: DATA / "track_record_nano.json",
     SYSTEM_COMBINED: DATA / "track_record_combined.json",
+    SYSTEM_500: DATA / "track_record_500.json",
 }
 
 
@@ -124,6 +129,13 @@ def inception(system: str) -> pd.Period:
             else pd.Period(SYSTEM_INCEPTION[system], freq="M"))
 
 
+def recorded_from(system: str) -> pd.Period | None:
+    """The first month a system was live; every earlier one is worked out, whenever it is frozen. None: no such date, the
+    month that has just closed is recorded as it happened (track_record.finalize_months)."""
+    month = RECORDED_FROM.get(known(system))
+    return None if month is None else pd.Period(month, freq="M")
+
+
 def nano_history(path: Path | str = NANO_HISTORY_PATH, *,
                  before_switch: bool = False) -> dict[str, Any] | None:
     """Nano Cap's month-end lists as a membership timeline, or None without any.
@@ -184,11 +196,11 @@ def membership_for(system: str) -> dict[str, Any] | None:
     h750 = load_history_or_none()
     if system == SYSTEM_750:
         return h750
-    if system == SYSTEM_1000:
-        # NSE's Nifty 1000, recorded from 30 Oct 2026 (S175). Imported here:
+    if system in (SYSTEM_1000, SYSTEM_500):
+        # NSE's Nifty 1000, recorded from 30 Oct 2026 (S175), and its Nifty 500. Imported here:
         # index_universe imports this module.
         from src.engine.index_universe import index_history
-        return index_history("nifty_1000", h750)
+        return index_history("nifty_1000" if system == SYSTEM_1000 else "nifty_500", h750)
     if system == SYSTEM_NANO:
         return nano_history()
     # Combined never takes an Ultra Nano Cap list: its December 2026 book is replayed, and its last rebalance

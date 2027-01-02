@@ -25,6 +25,36 @@ def test_an_unknown_key_is_an_error_wherever_a_system_is_chosen(key):
             ask(key)
 
 
+def test_the_nifty_500_ranks_its_own_500_and_no_page_offers_it():
+    """Known to the programs; what a page offers and an address may ask for stays the four (S446, part A)."""
+    assert (*xu.SYSTEMS, xu.SYSTEM_500) == xu.RUN and xu.SYSTEM_500 not in xu.SYSTEMS
+    own = xl.nifty_500_members()
+    assert len(own) == 500 and own["Symbol"].is_unique
+    base = pd.DataFrame({"Symbol": [*own["Symbol"], "OUTSIDE"], "Indices": "x"})
+    got = xl.system_universe(xu.SYSTEM_500, base, own)
+    assert list(got["Symbol"]) == list(own["Symbol"]) and list(got.columns) == list(base.columns)
+    assert xl.split_symbols(xu.SYSTEM_500, got) == (list(own["Symbol"]), [])
+    assert xl.system_universe(xu.SYSTEM_500, base, own.iloc[:0]).empty, "without NSE's list: none, never the 750"
+    dated = systems.members_on(systems.membership_for(xu.SYSTEM_500), pd.Timestamp("2027-01-01"), canonical=True)
+    assert dated == set(own["Symbol"])
+
+
+def test_a_month_before_a_system_was_live_is_worked_out_whenever_it_is_closed():
+    """December 2026 and January 2027 of the Nifty 500 would be "recorded" at their freeze; they were worked out."""
+    from src.engine import track_record as tr
+    days = pd.bdate_range("2026-11-30", "2027-03-02")
+    line = pd.Series(range(100, 100 + len(days)), index=days, dtype=float)
+    def origins(system, as_of):
+        ledger = {"months": {}, "inception": "2026-12"}
+        return {k: m["origin"] for k, m in tr.finalize_months(ledger, line[:as_of], line[:as_of], "x", pd.Timestamp(as_of),
+                                                              recorded_from=systems.recorded_from(system))[0]["months"].items()}
+    assert origins(xu.SYSTEM_500, "2027-01-04") == {"2026-12": "backfill"}
+    assert origins(xu.SYSTEM_500, "2027-02-02") == {"2026-12": "backfill", "2027-01": "backfill"}
+    assert origins(xu.SYSTEM_500, "2027-03-02") == {"2026-12": "backfill", "2027-01": "backfill", "2027-02": "recorded"}
+    for s in xu.SYSTEMS:
+        assert systems.recorded_from(s) is None and origins(s, "2027-01-04") == {"2026-12": "recorded"}
+
+
 def test_every_system_is_known_and_answers_as_before():
     """The four there are: each with the list the scripts chose for it by hand until now."""
     for s in xu.SYSTEMS:

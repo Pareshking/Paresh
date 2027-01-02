@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Every system's ledger (src/engine/systems.LEDGERS): the Nifty 1000's, first written at the 1-5 Dec 2026 freeze,
 # was left out (S236, site audit 28 Nov); until then the run warns that it is not in the checkout.
 LEDGER_FILES = ("data/track_record.json", "data/track_record_1000.json", "data/track_record_nano.json",
-                "data/track_record_combined.json")
+                "data/track_record_combined.json", "data/track_record_500.json")
 DATASET_ROOT = "record/ledger"
 
 

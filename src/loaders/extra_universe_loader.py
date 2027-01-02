@@ -26,6 +26,8 @@ from src.loaders.nse_identity import price_tickers
 LIST_PATH = os.path.join(REPO_DATA_DIR, "indices", "ind_nanocap_list.csv")
 # NSE's Nifty 1000 list, written by the daily sync (S175).
 NIFTY_1000_PATH = os.path.join(REPO_DATA_DIR, "indices", "ind_nifty1000_list.csv")
+# NSE's Nifty 500 list, one of the files the 750's own tags are read from (config.INDEX_FILES).
+NIFTY_500_PATH = os.path.join(REPO_DATA_DIR, "indices", "ind_nifty500list.csv")
 
 
 def members(path: str = LIST_PATH) -> pd.DataFrame:
@@ -72,6 +74,16 @@ def nifty_1000_members(path: str = NIFTY_1000_PATH) -> pd.DataFrame:
         "Industry": frame["Industry"].fillna(xu.UNCLASSIFIED).map(nse_industry).values,
         "Indices": xu.NANOCAP_250_SHORT,
     }).reset_index(drop=True)
+
+
+def nifty_500_members(path: str = NIFTY_500_PATH) -> pd.DataFrame:
+    """NSE's Nifty 500 list: which of the 750 the Nifty 500 ranks (S446). Their rows, tags and industries stay the 750's."""
+    if not os.path.exists(path):
+        return pd.DataFrame(columns=["Symbol"])
+    frame = pd.read_csv(_pack(path))
+    frame.columns = [str(c).strip() for c in frame.columns]
+    symbols = frame["Symbol"].astype(str).str.strip().str.upper()
+    return pd.DataFrame({"Symbol": symbols[symbols.map(is_tradeable_symbol)].drop_duplicates().values})
 
 
 _LABELS_750: dict[str, str] | None = None
@@ -142,9 +154,12 @@ def fetch_company_names() -> dict[str, str]:
 
 
 def extra_members(system: str) -> pd.DataFrame:
-    """The list a system adds to the 750: none, the ₹2,000 Cr list, or the Nifty 1000. An unknown key is an error (S446)."""
+    """The list a system adds to the 750: none, the ₹2,000 Cr list, or the Nifty 1000; for the Nifty 500 the part of it that
+    it ranks. An unknown key is an error (S446)."""
     if xu.known(system) == xu.SYSTEM_750:
         return pd.DataFrame(columns=["Symbol"])
+    if system == xu.SYSTEM_500:
+        return nifty_500_members()
     return fetch_nifty_1000_members() if system == xu.SYSTEM_1000 else fetch_members()
 
 
@@ -153,6 +168,8 @@ def added_list(system: str) -> pd.DataFrame:
     monthly freeze. They each chose the list with an "otherwise", which gave an unknown system the ₹2,000 Cr list (S446)."""
     if xu.known(system) == xu.SYSTEM_750:
         return pd.DataFrame(columns=["Symbol"])
+    if system == xu.SYSTEM_500:
+        return nifty_500_members()
     return nifty_1000_members() if system == xu.SYSTEM_1000 else members()
 
 
@@ -204,6 +221,11 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
         listed = set(extra["Symbol"].astype(str).str.strip().str.upper()) if len(extra) and "Symbol" in extra else set()
         core = base[base["Symbol"].astype(str).str.upper().isin(listed)] if listed else base
         return pd.concat([core, nanocap_250(base, extra)], ignore_index=True)
+    if system == xu.SYSTEM_500:
+        # The 750's own rows of NSE's 500 (S446). Without NSE's list there is no Nifty 500: an empty universe stops the
+        # night's ranking, where the 750 under its name would be believed.
+        listed = set(extra["Symbol"].astype(str).str.strip().str.upper()) if len(extra) and "Symbol" in extra else set()
+        return base[base["Symbol"].astype(str).str.upper().isin(listed)].reset_index(drop=True)
     nano = effective_nano(base, extra)
     if list_rule() == ULTRA_NANO:
         nano = outside_nifty_1000(nano)
