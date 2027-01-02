@@ -124,6 +124,16 @@ def _small_pull(pulled: bool) -> bool:
         return False
 
 
+def _empty_src() -> None:
+    """code_reload.drop: src/ and r2/ out of sys.modules, when no other run is halfway through loading one of them (S427). A pull that first brings
+    `drop` finds the old module loaded, without it: then the plain way."""
+    drop = getattr(_code_reload, "drop", None)
+    if drop is not None:
+        return drop()
+    for name in [n for n in list(sys.modules) if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
+        sys.modules.pop(name, None)
+
+
 _TRIED = "_import_tries"
 
 
@@ -143,10 +153,9 @@ def _import_window():
             raise
         st.session_state[_TRIED] = tried + 1
         with _import_lock:          # what was imported so far may be of the old code: all of it again
-            for name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
-                sys.modules.pop(name, None)
+            _empty_src()
         _time.sleep(1)
-        st.rerun()
+        getattr(_code_reload, "start_again", st.rerun)()        # on the page asked for; st.rerun() here would open the Dashboard
     st.session_state.pop(_TRIED, None)
 
 
@@ -192,8 +201,7 @@ with _import_window():
             logging.getLogger("nse_momentum").warning("Module memos not cleared", exc_info=True)
         # A pull of small data files changed no code, so the modules stay (S314); their memos went above.
         if not _part_pull:
-            for _name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
-                sys.modules.pop(_name, None)
+            _empty_src()
     _code_reloaded = reload_if_changed()
     
     # Core & Loaders

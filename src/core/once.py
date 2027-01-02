@@ -15,7 +15,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-_HERE = threading.local()
+from src.core import code_reload
+
+# On `sys` (code_reload.PERSISTENT), as what is being made outlives a pull: this module is loaded anew then, and what a making loads after it
+# would know nothing of what the making holds already, read all of it again, and tell nobody that something was missing (S427).
+_HERE = code_reload.PERSISTENT.setdefault("once", {}).setdefault("here", threading.local())
 
 
 @contextmanager
@@ -24,11 +28,23 @@ def together():
     if getattr(_HERE, "held", None) is not None:
         yield
         return
-    _HERE.held = {}
+    _HERE.held, _HERE.missing = {}, False
     try:
         yield
     finally:
         _HERE.held = None
+
+
+def amiss() -> None:
+    """Said where a making goes on without something that could not be read, a list or a book: what comes of it is not kept as if it were
+    whole (src/newlook/lib/kept.py). 2 January 2027: new code came while the Screener was being made, one list could not be read for a
+    moment, and every later reader was told so until the next prices (S427)."""
+    _HERE.missing = True
+
+
+def whole() -> bool:
+    """Whether nothing was missing so far in this making; outside one nothing is."""
+    return getattr(_HERE, "held", None) is None or not _HERE.missing
 
 
 def of(key: Hashable | None, make: Callable[[], Any]) -> Any:

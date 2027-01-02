@@ -253,9 +253,15 @@ def all_of(site: Any, *names: str) -> dict[str, System | None]:
         if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
             continue
-        try:
-            out[name] = once.of(("list", system), lambda system=system: load(system, benchmark))
-        except Exception:  # noqa: BLE001 - one list that cannot be read costs that list, not the page
-            logger.exception("New look: the %s list could not be read.", system)
-            out[name] = None
+        for again in (True, False):
+            try:
+                out[name] = once.of(("list", system), lambda system=system: load(system, benchmark))
+                break
+            except Exception as exc:  # noqa: BLE001 - one list that cannot be read costs that list, not the page
+                if again:           # another reader's run may just have emptied src/ for new code: the second time it is there (S427)
+                    logger.info("New look: the %s list is read once more (%s: %s).", system, type(exc).__name__, exc)
+                    continue
+                logger.exception("New look: the %s list could not be read.", system)
+                once.amiss()
+                out[name] = None
     return out
