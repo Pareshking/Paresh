@@ -8,7 +8,7 @@ import pytest
 
 from src.newlook import pages
 from src.newlook.figures import screener
-from tests.test_s388_second_reader import cut, said
+from tests.test_s388_second_reader import PAGES, cut, said
 
 T = pd.Timestamp
 
@@ -367,3 +367,22 @@ def test_a_share_that_missed_a_day_is_set_against_the_market_of_its_own_days():
     assert got["LATE"][1] == (index["2026-12-30"] / index["2026-11-30"] - 1) * 100
     assert got["NEW"][1] != got["NEW"][1]
     assert screener.own_days(px[["ALL"]], index, day, (1, 3)) == {}
+
+
+def test_words_at_the_edge_of_a_picture_stay_inside():
+    """S423, a phone on 7 April 2025 and 4 June 2024: the year 2000 lost its first figure, "0: as on 18 Oct 2021" its first half, and two percentages met."""
+    got = said("const VL=()=>'',T=(x,y,t)=>{O.push([t,x]);return''},O=[];" + cut("market", "const years=(", "/* ---------- a chart with dates") + "years(Date.UTC(1999,9,1),Date.UTC(2025,3,7),t=>390*(t-Date.UTC(1999,9,1))/(Date.UTC(2025,3,7)-Date.UTC(1999,9,1)),300,390);const out=O;", [{}])[0]
+    assert got[0][0] == 2000 and got[0][1] == 18 and all(b[1] - a[1] >= 46 for a, b in zip(got, got[1:]))
+    pick = cut("indices", "[(s?'0: as on ':'0%: as on ')", ",'n',lf?'start':'end')")
+    got = said("const B0='2021-10-18',day=()=>'18 Oct 2021',x=()=>at,w=390;const out=" + pick + ";", [dict(s=True, lf=False, at=at) for at in (200, 120, 50)])
+    assert got == ["0: as on 18 Oct 2021", "0: 18 Oct 2021", "0"]
+    ticks = cut("indices", "M.forEach((t,i)=>{const end=", "}const P=O.map(")
+    got = said("let v='';const y=0,R=342,O=[],x=t=>50+t*gap,p0=t=>t+'%',T=(x,y,t,c,a)=>{O.push([t,a]);return''};" + ticks + ";const out=O.slice(-2);", [dict(M=[0, 50, 100, 150, 200, 250], gap=g) for g in (1.08, 1.45)])
+    assert got == [[["150%", "middle"], ["200%", "middle"]], [["200%", "middle"], ["250%", "end"]]]
+
+
+def test_a_table_that_opens_later_has_a_name():
+    """frame.js names a page's tables once, when it is drawn; those of Data come with a press."""
+    script = (PAGES / "data" / "page.js").read_text(encoding="utf-8")
+    assert "const K=(h,rows,name)=>`<table aria-label=\"${name}\">" in script and script.count("'All days on which our change is not the exchange’s')") == 1
+    assert all(t in script for t in ("'Large moves our rule marked as possible splits')", "'Shares at their lowest allowed price')", "'Our lists as they lie here now')", 'aria-label="The files, one by one"'))
