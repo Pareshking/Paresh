@@ -42,3 +42,11 @@ All 10 of finds/backtest.md and all Backtest finds of counts_a (the page, "Your 
 
 ## READY step 4a: **ff59d7dc** (costs at 0.3, 0.6, 1.0% and the cost at which a lead ends)
 - New fold "What if a sale and its purchase cost more?", counted on opening (1.1 to 1.9 s); first answer 0.9 s and 22.7 kB, as before. New: src/engine/owntest/parts.py, tests/test_s434_parts.py (16).
+
+## READY words: **102121ff** (on top of 4a ff59d7dc and the merges 712f5d08 = 005749ea, 7a7e71ab = f9be915b)
+- S447: about 45 visible places changed, 0 left but the disclaimer; a test reads page.html and page.js (tests/test_s447_backtest_words.py, 10). Rule numbers from the engine (figures/backtest.rule_numbers, compared with live_config). Typed on purpose: names of ready sets and options of settings (a test holds them to the engine), dated findings.
+- Find 1, points: halves of a change were average months (log), the whole a difference of rates. Whole outside both halves: 22 of 165 changes before, 0 after; ready sets on five days 5 of 10, now 0. 10 shares: 1.3 and 2.7 are now 1.7 and 3.3, whole 2.8 (or 2.6 on our own day). "Best mix" +2.5 is our own day only, its halves the average of five: now said. Three-year alarm 1.9 is now 2.0. Odds untouched.
+- Find 3, the 750: 30 shares and "2 changes" before; now 20 and 1 change, beside the Nifty Total Market. 23.1% a year since November 2021, today's rule on the 500 22.7%, the index 9.4%; deepest fall 36.8%, the Dashboard's 37%. An address without a number still means 30. Nifty 50, 100, Midcap and the others keep the Nifty 500 beside them.
+- Finds 2, 4, 5: the 750 stand after the figure, which names the Nifty 500; "Five of ten points are open", chosen after looking first; 23.5, 23.3, 24.4 and 24.6% in one line with the reason.
+- Longer at 360 px than before: "fresh" by one line (+26 px), "often" by two (+51), both on order. nptests 2,463 pass.
+- Left for after 14:50: steps 4b (five best months), c, d, e. Nothing of them is begun.

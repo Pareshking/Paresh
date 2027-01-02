@@ -1,3 +1,4 @@
+102121ff Backtest: one word for one thing, numbers of the rule from the engine, and a gap in points that is one measure (S447)
 7a7e71ab Merge account A (f9be915b) into b6/b-own-stats
 712f5d08 Merge the joined branch of account B (005749ea) into b6/b-own-stats
 ff59d7dc Backtest, a reader's own test: what a dearer trade leaves, counted when its fold is opened (S434, item 6)

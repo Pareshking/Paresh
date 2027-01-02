@@ -3392,7 +3392,7 @@ index e327cebc..77fee45f 100644
      <li><svg class="ln" style="color:var(--yours)"><use href="#k-replay"/></svg><span><b>Orange, dashed or striped:</b> the rule chosen at the top, worked out afterwards. Thin: the other set of rules</span></li>
      <li><i class="key mkt mk2"></i><span><b>Blue:</b> the Nifty 500, as it was</span></li>
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
-index 2ddf0ddc..15d2a659 100644
+index 2ddf0ddc..44f995a3 100644
 --- a/static/newlook/pages/backtest/page.js
 +++ b/static/newlook/pages/backtest/page.js
 @@ -5,13 +5,17 @@ const DATA={...FIGURES.DATA,buys:FIGURES.BUYS,lists:FIGURES.LISTS,names:FIGURES.
@@ -4133,16 +4133,15 @@ index 2ddf0ddc..15d2a659 100644
        rows:EXY.map((y,i)=>OLD?[y,exsp(A[i]),String(EXBEAT[i])]:[y,String(EXNONE[i]),exsp(A[i]),String(EXALL[i])])},
      draw(w,g){const x0=g+30,x1=w-g-30,X=v=>x0+(v-40)/60*(x1-x0),TOP=24,ROW=56,bot=TOP+4*ROW,pts=[];
        let s='<defs><pattern id="exstripe" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(25)"><rect width="5" height="8" style="fill:var(--yours)"/><rect x="5" width="3" height="8" style="fill:color-mix(in srgb,var(--yours) 45%,var(--bg))"/></pattern></defs>';
-@@ -804,7 +824,7 @@ const OWN=FIGURES.OWN,ENDM=OWN.sets[0].me.length-1;
+@@ -804,6 +824,7 @@ const OWN=FIGURES.OWN,ENDM=OWN.sets[0].me.length-1;
  /* ============ A TEST OF ONE'S OWN (S385) ============
     1. THE SETTINGS: every one of the approved list. id; g group; n name; w what it means; d today's rule; o its choices [value, words, the name of our test, other words for what was found];
        own: numbers of the reader's own; c the words of its chip; k other words to find it by */
--const TODAY='today’s rule',LIST={n500:['Nifty 500',500,0,'July 1999'],n50:['Nifty 50',50,0,'July 1999'],n100:['Nifty 100',100,7,'February 2000'],next50:['Nifty Next 50',50,7,'February 2000'],mid150:['Nifty Midcap 150',150,201,'April 2016'],small250:['Nifty Smallcap 250',250,201,'April 2016'],micro250:['Nifty Microcap 250',250,267,'October 2021'],n750:['Nifty Total Market, 750 shares',750,268,'November 2021']};
-+const XN=R=>R?.got?.index||'Nifty 500',TODAY='today’s rule',LIST={n500:['Nifty 500',500,0,'July 1999'],n50:['Nifty 50',50,0,'July 1999'],n100:['Nifty 100',100,7,'February 2000'],next50:['Nifty Next 50',50,7,'February 2000'],mid150:['Nifty Midcap 150',150,201,'April 2016'],small250:['Nifty Smallcap 250',250,201,'April 2016'],micro250:['Nifty Microcap 250',250,267,'October 2021'],n750:['Nifty Total Market, 750 shares',750,268,'November 2021']};
++const XN=R=>R?.got?.index||'Nifty 500';/* the index beside a test: the server names it when it is another one */
+ const TODAY='today’s rule',LIST={n500:['Nifty 500',500,0,'July 1999'],n50:['Nifty 50',50,0,'July 1999'],n100:['Nifty 100',100,7,'February 2000'],next50:['Nifty Next 50',50,7,'February 2000'],mid150:['Nifty Midcap 150',150,201,'April 2016'],small250:['Nifty Smallcap 250',250,201,'April 2016'],micro250:['Nifty Microcap 250',250,267,'October 2021'],n750:['Nifty Total Market, 750 shares',750,268,'November 2021']};
  /* one number with words round it. p: a letter before the value, so that two kinds of number can stand in one setting */
  const Nr=(a,b,lo,hi,o={})=>({p:o.p||'',a,b,lo,hi,lab:o.lab||'Your own number',dec:o.dec,sm:o.sm,bad:o.bad,ph:o.ph||''});
- /* two numbers, from and to */
-@@ -819,20 +839,20 @@ const PL1=(v,w)=>`${v} ${w}${+v===1?'':'s'}`;
+@@ -819,20 +840,20 @@ const PL1=(v,w)=>`${v} ${w}${+v===1?'':'s'}`;
  const PCT='%',onOff=(t,nm,f)=>[['off','Off'],['on',t,nm,f]];
  const GR=[['now','Today’s rule'],['buy','Ask more before buying'],['out','Leave out'],['pick','How the strongest are found'],['sell','More reasons to sell'],['when','The day it looks and trades'],['mkt','When the whole market is weak'],['money','How the money is split'],['cost','Costs, tax and orders']];
  /* how many shares a list of `n` holds when the reader names no number: 4% of it, at least five (settings.py, _numbers) */
@@ -4167,7 +4166,7 @@ index 2ddf0ddc..15d2a659 100644
  {id:'sector',g:'now',n:'Most in one sector',w:'A sector is a line of business: banks, medicine, steel.',d:'40',o:[['40','40% of the money'],['s2','2 shares','at most 2 a sector'],['s4','4 shares','at most 4 a sector'],['s6','6 shares','at most 6 a sector'],['off','No limit']],own:[Nr('',PCT+' of the money',5,100),Nr('','shares',1,50,{p:'s',lab:'Your own number of shares'})],c:v=>v==='off'?'no sector limit':v[0]==='s'?`at most ${PL1(v.slice(1),'share')} a sector`:`at most ${v}% a sector`,k:'industry limit cap'},
  {id:'cost',g:'now',n:'Cost of a sale and its purchase',w:'Fees, the taxes on a trade, and the gap between buying and selling price. From 2010 on; before that the costs of the time.',d:'0.3',o:[['0.3','0.3%'],['0.1','0.1%',null,'More is left. Less than the charges the law sets, about 0.22%'],['0.5','0.5%',null,'Less is left; the shares stay the same'],['1.0','1.0%',null,'Less is left; the shares stay the same']],own:[Nr('',PCT,0,5,{dec:1})],c:v=>`costs ${v}%`,k:'fees brokerage charges slippage spread'},
  {id:'locked',g:'now',n:'A share that closed at its lowest or highest allowed price',w:'Its last price was the highest or lowest allowed that day, however much was dealt in before. One that only touched its limit is free.',d:'close',o:[['close','Waits'],['day','Waits only if stuck all day',null,'A little higher on paper'],['any','Trades anyway',null,'Higher on paper, but such a trade could not be made']],c:v=>v==='day'?'waits only if stuck all day':'shares at their limit trade anyway',k:'circuit limit locked order'},
-@@ -847,11 +867,11 @@ const SX=[
+@@ -847,11 +868,11 @@ const SX=[
  {id:'base',g:'buy',n:'A new high, then a rest, then up again',w:'A new high, some weeks of rest, then again above the 200-day average.',d:'off',o:[['off','Off']],own:[Nr('a rest of','weeks',2,52,{sm:'We tried 1,080 kinds of it on older prices; none passed'})],c:v=>`new high after ${v} weeks of rest`,k:'base breakout consolidation pattern'},
  {id:'half',g:'buy',n:'Bought in two steps',w:'Half now, half at the next review.',d:'off',o:onOff('On','buy: half now, half next review'),c:()=>'bought in two steps',k:'stagger tranche'},
  /* ---- leave out ---- */
@@ -4181,7 +4180,7 @@ index 2ddf0ddc..15d2a659 100644
  {id:'sectors',g:'out',n:'All but the strongest sectors',w:'By their rise over six months.',d:'off',o:[['off','Off'],['3','Only the 3 strongest','strongest 3 sectors, 6m'],['5','Only the 5 strongest','strongest 5 sectors, 6m'],['8','Only the 8 strongest','strongest 8 sectors, 6m']],own:[Nr('only the','strongest',1,20)],c:v=>v==='1'?'only the strongest sector':`only the ${v} strongest sectors`,k:'industry rotation'},
  {id:'large',g:'out',n:'The largest companies',w:'',d:'off',o:[['off','Off'],['n50','The Nifty 50'],['n100','The Nifty 100',null,'As in the ready set “Best mix”']],c:v=>`without the Nifty ${v.slice(1)}`,k:'large cap size nifty 50 100'},
  {id:'value',g:'out',n:'Company value, smallest and largest',w:'What the whole company is worth. ₹5,000 Cr meant more in 1999 than today.',d:'off',o:[['off','Any size']],own:[R2('₹','Cr',0,2500000,{m:'to ₹'})],c:v=>`worth ₹${v.replace('-',' to ')} Cr`,k:'market cap capitalisation size small large'},
-@@ -896,7 +916,7 @@ const SX=[
+@@ -896,7 +917,7 @@ const SX=[
  {id:'thin',g:'cost',n:'Dearer for shares little traded',w:'The gap between buying and selling price is wider there.',d:'off',o:onOff('On'),c:()=>'dearer for shares little traded',k:'liquidity slippage spread impact'},
  {id:'early',g:'cost',n:'Costs of the time before 2010',w:'3% to 2000, 1.2% to September 2004, 1% to 2009.',d:'on',o:[['on','On'],['off','Off: today’s cost in every year',null,'It flatters the early years']],c:()=>'today’s cost before 2010 too',k:'fees old costs'},
  {id:'fail',g:'cost',n:'A share that failed before 2010',w:'Its last price is often not known. Half is our guess, named as such.',d:'50',o:[['50','Sold at half its last price']],own:[Nr('at',PCT+' of its last price',0,100)],c:v=>`failed shares sold at ${v}%`,k:'delisted bankrupt survivorship'},
@@ -4190,7 +4189,7 @@ index 2ddf0ddc..15d2a659 100644
  ];
  const SB=Object.fromEntries(SX.map(s=>[s.id,s]));
  /* the twelve ready sets: what each changes, where a setting can say it; '=' where the set has its own way and no setting says it exactly */
-@@ -927,8 +947,10 @@ const heldN=(d,v=val(d,'shares'))=>{const L=listOf(d);return v==='auto'||gapAt(S
+@@ -927,8 +948,10 @@ const heldN=(d,v=val(d,'shares'))=>{const L=listOf(d);return v==='auto'||gapAt(S
  /* what a set changes. Thirty shares are bought at 5% of the money each, and the set like an index sells at a place of its own; with another number of shares both go back to the usual way, as on the server */
  function over(d){if(!d.set)return{};const o={...RB[d.set].o},n=d.ch.shares!=null,l=(d.ch.list||'n500')!=='n500';if(d.set==='thirty'&&n)delete o.maxshare;if(d.set==='likeindex'&&(n||l)){delete o.place;if(l)delete o.shares}return o}
  const val=(d,id)=>d.ch[id]??over(d)[id]??SB[id].d;
@@ -4202,7 +4201,7 @@ index 2ddf0ddc..15d2a659 100644
  const keyOf=(d,all=true)=>[...(d.set&&RB[d.set].own?['set='+d.set]:[]),...Object.entries(eff(d)).filter(([k])=>all||k!=='from'&&k!=='to').map(([k,v])=>k+'='+v)].join(';');
  const SETKEY={};RS.forEach(r=>SETKEY[r.own?'set='+r.id:Object.entries(r.o).sort().map(([k,v])=>k+'='+v).join(';')]=r.id);
  /* another list holds another number of shares unless the reader names one: a change of its own, told and counted as one. `was`: the number without the other list */
-@@ -953,32 +975,39 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
+@@ -953,32 +976,39 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
    if(L[2]>=i1)q('to',`${L[0]} starts in ${L[3]}, after your last month, ${monOf(i1)}.`);else if(i0>=i1)q('from',`The first month, ${monOf(i0+1)}, comes after the last, ${monOf(i1)}.`);else if(i1-i0<12)q('from','The test needs at least twelve months.');
    if(pl!=='='&&pl!=='auto'&&+pl<n)q('place',`It would sell what it has just bought: ${PL1(n,'share')} ${n===1?'is':'are'} bought, and all below ${ord(+pl)} place are sold.`);
    if(r&&rk&&!B.length&&val(d,'rsi')!=='L55'&&r[1]<=rk[0])q('rsi',`It would sell what it has just bought: bought at an RSI of at most ${r[1]}, sold below ${rk[0]}.`);
@@ -4256,7 +4255,7 @@ index 2ddf0ddc..15d2a659 100644
    if(L1)R.live=real(L1);else if(R.kind==='live')R.live=R.you;
    if(R.five)Object.assign(R.live=({...R.live}),{y5:OW.base5,fall5:OW.fall5});
    return R}
-@@ -990,10 +1019,11 @@ const GOT={},over2=(d,a,b)=>{const c=cl(d);if(a)c.ch.from=String(a);else delete
+@@ -990,10 +1020,11 @@ const GOT={},over2=(d,a,b)=>{const c=cl(d);if(a)c.ch.from=String(a);else delete
  /* ============ 3. KEPT IN THIS BROWSER, AND IN THE ADDRESS ============
     one text under one name, as src/ui/browser_store.py keeps the watchlist and the holdings: {v, t: the tests [name, rules, saved on, prices to, figures], c: the mixes tried} */
  const OKEY='mt_backtest_tests_v1';let KEPT=true;
@@ -4271,7 +4270,7 @@ index 2ddf0ddc..15d2a659 100644
  const b64={e:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),d:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
  const here=()=>location.href.split(/[?#]/)[0].replace('/~/+/','/'),linkOf=r=>here()+'?test='+r,linkAll=()=>here()+'?tests='+b64.e(JSON.stringify(BOX.t.map(x=>[x.n,x.r])));
  let AT='';/* the test in the address, '' when there is none */
-@@ -1018,11 +1048,11 @@ const inp=(s,i,j,o,ph)=>`<input inputmode="${o.dec?'decimal':'numeric'}" data-ow
+@@ -1018,11 +1049,11 @@ const inp=(s,i,j,o,ph)=>`<input inputmode="${o.dec?'decimal':'numeric'}" data-ow
  function ownRow(s,o,i){const f=o.w5?`<span class="o5">${['1','3','6','9','12'].map((t,j)=>`<label class="field"><small>${t}</small><input inputmode="numeric" size="3" data-own="${s.id}:${i}:${j}" placeholder="${o.ph[j]}" aria-label="Weight of ${t} month${t==='1'?'':'s'}" autocomplete="off"></label>`).join('')}</span>`:`<span class="ofield">${o.a?o.a+' ':''}<label class="field">${inp(s,i,0,o,o.two?o.ph[0]:o.ph)}</label>${o.two?` ${o.m} <label class="field">${inp(s,i,1,o,o.ph[1])}</label>`:''}${o.b==='%'?'%':o.b?' '+o.b:''}</span>`;
    return`<div class="oo own"><input type="radio" name="o-${s.id}" value="*${i}" aria-label="${s.n}: ${o.lab}" id="or-${s.id}-${i}"><span class="ol"><label for="or-${s.id}-${i}"><b>${o.lab}</b></label>${f}<small data-say="${s.id}:${i}">${o.sm||'Not among the 165 changes we tested'}</small></span><span class="of"></span></div>`}
  const monthRow=s=>{const Y=[];for(let y=1999;y<=LASTY;y++)Y.push(y);return`<div class="oo own"><input type="radio" name="o-${s.id}" value="*0" aria-label="${s.n}: a month of your own" id="or-${s.id}-0"><span class="ol"><label for="or-${s.id}-0"><b>A month of your own</b></label><span class="ofield"><span class="field sel"><select data-mon="${s.id}:m" aria-label="${s.n}: month">${MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></span><span class="field sel"><select data-mon="${s.id}:y" aria-label="${s.n}: year">${Y.map(y=>`<option>${y}</option>`).join('')}</select></span></span><small data-say="${s.id}:0"></small></span><span class="of"></span></div>`};
@@ -4285,7 +4284,7 @@ index 2ddf0ddc..15d2a659 100644
  ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp" data-g="${g}"${i?'':' open'}><summary><span>${i?'':'<i class="key yours"></i>'}${t}</span><small data-c="${g}">${L.length} settings</small></summary>${L.map(setRow).join('')}</details>`}).join('')}</section>
  <section class="op ores" id="o-res" aria-label="Result" tabindex="-1"><div class="ostat" id="o-stat" role="status"></div><div id="o-body"></div></section>
  <section class="op omy" id="o-my" aria-label="My tests" tabindex="-1"></section>
-@@ -1032,18 +1062,23 @@ ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp"
+@@ -1032,18 +1063,23 @@ ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp"
  /* some of them say something that hangs on another one: on the number of shares an equal part, the most a winner may be, and whether the three ways to split the money differ at all; on the average asked for buying, below which ones a share is sold */
  const dot1=v=>String(+f1(v)),partOf=d=>100/heldN(d),mostOf=d=>{const v=val(d,'maxshare');return v==='auto'||v==='='||gapAt(SB.maxshare,v)?Math.max(partOf(d),5):+v};
  const highAt=(d,k)=>{const v=val(d,k);return v==='off'?null:+v.split('-').at(-1)};
@@ -4311,7 +4310,7 @@ index 2ddf0ddc..15d2a659 100644
    GR.forEach(([g])=>{const n=SX.filter(s=>s.g===g),c=n.filter(s=>moved(d,s)).length;$(`[data-c="${g}"]`,SH).innerHTML=c?`<b>${c} changed</b>`:n.length+' settings'});
    $$('input[name="o-ready"]',SH).forEach(i=>i.checked=i.value===(d.set||'live')&&(d.set||!chipsOf(d).length));foot();stat()}
  const secs=n=>{const k=Math.max(1,Math.round(n));return k===1?'one second':k<75?k+' seconds':k<=120?'a minute or two':Math.round(k/60)+' minutes'};
-@@ -1063,47 +1098,120 @@ function stat(){const h=$('#o-stat'),d=ST.d,c=chipsOf(d),B=bads(d),R=ST.run,N=ST
+@@ -1063,47 +1099,120 @@ function stat(){const h=$('#o-stat'),d=ST.d,c=chipsOf(d),B=bads(d),R=ST.run,N=ST
    if(h._t!==t){h.innerHTML=t;h._t=t}}
  
  /* ============ 5. THE RESULT ============ */
@@ -4448,7 +4447,7 @@ index 2ddf0ddc..15d2a659 100644
  
  /* ============ 6. APPLY, WAIT, STOP ============ */
  SH.insertAdjacentHTML('beforeend','<p id="o-live" class="vh" role="status"></p>');
-@@ -1122,10 +1230,25 @@ addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==
+@@ -1122,10 +1231,25 @@ addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==
    if(m.state==='cannot')return sorry('This cannot run.',esc(m.words||''),'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
    if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?esc(cap(m.words))+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
    sorry('The test broke off.','It gave no result. Your changes are kept.')});
@@ -4475,7 +4474,7 @@ index 2ddf0ddc..15d2a659 100644
  function finish(d,got){const R=solve(d,got);seen();if(counts(R)&&!BOX.c.includes(R.all))BOX.c.push(R.all);keep();ST.done={d,R,nth:BOX.c.indexOf(R.all)+1||BOX.c.length,old:''};const sv=BOX.t.find(x=>x.r===pack(d));if(sv)ST.done.old=`<b>You saved it on ${day(sv.on,{y:1})} as “${esc(sv.n)}”,</b> with prices to ${monOf(+sv.to)}${sv.f&&R.you?.y!=null?(sv.f[0]===R.you.y?': the figures are the same':`: ${f1(sv.f[0])}% a year then, ${f1(R.you.y)}% now`):''}.`;
    addr(pack(d));ownResult();paint();pair();$('#o-res').scrollTop=0;say2(headline(R).join(' '))}
  /* what the reader has tried in the sentence of the page counts too */
-@@ -1159,7 +1282,7 @@ function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These
+@@ -1159,7 +1283,7 @@ function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These
    const S=q.map(x=>known(x.c)),no=q.filter((x,i)=>!S[i]).map(x=>`“${esc(x.n)}”`);
    if(no.length)return ST.run?.cmp===ticked()?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:ST.run?'<p class="fine">Another test of yours is still running. When it is done, these can run.</p>':`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
    let us=S.map(R=>R.you||R.live);if(!us.every(u=>u.y5!=null))us=us.map(({y5,fall5,...u})=>u);
@@ -4484,7 +4483,7 @@ index 2ddf0ddc..15d2a659 100644
  /* not `tried`: that is the list of the page's own changes, which seen() reads here (S422: under one name no test showed its result) */
  const oneMore=d=>{const R=solve(d);if(counts(R)&&!BOX.c.includes(R.all)){BOX.c.push(R.all);keep()}};
  /* the next of the two that has no figures. A test that came with a link and is run here first is one more that the reader has tried */
-@@ -1180,11 +1303,11 @@ SH.addEventListener('change',e=>{const i=e.target,m=/^o-(.+)$/.exec(i.name||'');
+@@ -1180,11 +1304,11 @@ SH.addEventListener('change',e=>{const i=e.target,m=/^o-(.+)$/.exec(i.name||'');
    if(i.name==='o-ready')return edit(()=>ST.d={set:i.value==='live'?null:i.value,ch:{}});
    if(i.dataset.cmp){ST.bad='';const k=+i.dataset.cmp,y=$('#o-my').scrollTop;ST.cmp=i.checked?[...ST.cmp,k].slice(-2):ST.cmp.filter(q=>q!==k);mineList();$('#o-my').scrollTop=y;$(`[data-cmp="${k}"]`,SH)?.focus({preventScroll:true});return}
    if(i.dataset.mon){const s=i.dataset.mon.split(':')[0],k=(+$(`[data-mon="${s}:y"]`,SH).value-1999)*12+ +$(`[data-mon="${s}:m"]`,SH).value-5-(s==='from'?1:0);return edit(()=>setV(s,String(Math.max(s==='from'?0:1,Math.min(LAST,k)))))}
@@ -4499,7 +4498,7 @@ index 2ddf0ddc..15d2a659 100644
  SH.addEventListener('input',e=>{const i=e.target;if(i.dataset.own){const[s,k]=i.dataset.own.split(':');own1(SB[s],+k)}else if(i.id==='find')find(i.value)});
  /* a search opens every group and shows what fits; an empty one puts the groups back as they were */
  let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter(Boolean),G2=$$('.ogrp',SH);if(q.length&&!was)was=G2.map(g=>g.open);let n=0;$$('.oset1',SH).forEach(r=>{r.hidden=q.length>0&&!q.every(w=>r.dataset.find.includes(w)||w.length>3&&r.dataset.find.includes(w.replace(/s$/,'')));if(!r.hidden)n++});
-@@ -1192,7 +1315,7 @@ let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter
+@@ -1192,7 +1316,7 @@ let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter
  function goto1(id){view('set');const r=$(`[data-id="${id}"]`,SH),p=$('#o-set');if($('#find').value){$('#find').value='';find('')}r.closest('.ogrp').open=true;r.open=true;p.scrollTop+=r.getBoundingClientRect().top-p.getBoundingClientRect().top-12;($('input:checked',r)||$('summary',r)).focus({preventScroll:true})}
  SH.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='o-form'){const n=$('#o-name').value.trim();if(!n)return save({n:'',t:'<b>A name is needed.</b>'});const k=BOX.t.findIndex(x=>low(x.n)===low(n));if(k>-1)return save({n,dup:BOX.t[k].n});put2(n)}
    else if(f.dataset.ren){const i=+f.dataset.ren,n=$('#o-ren').value.trim(),k=BOX.t.findIndex((x,j)=>j!==i&&low(x.n)===low(n));if(!n||k>-1){ST.ask={i,k:'name',v:n,t:n?`<b>You have a test called “${esc(BOX.t[k].n)}”.</b> Choose another.`:'<b>A name is needed.</b>'};mineList();$('#o-ren').focus()}else{BOX.t[i].n=n;ST.ask=null;keep();mineList();save();$(`[data-i="${i}"] [data-o=name]`,SH).focus();say2('Renamed.')}}});
@@ -4508,7 +4507,7 @@ index 2ddf0ddc..15d2a659 100644
    if(b.dataset.off){const n=$$('.ochip',SH).indexOf(b);edit(()=>{const k=b.dataset.off,d=ST.d;if(k==='set')d.set=null;else setV(k,k==='shares'&&brings(d)?String(was0(d)):over(d)[k]??SB[k].d)});($$('.ochip',SH)[Math.max(0,n-1)]||$('#o-set')).focus({preventScroll:true});say2(chipsOf(ST.d).length?many(ST.d)+' left.':'Today’s rule, nothing changed.')}
    else if(b.dataset.goto)goto1(b.dataset.goto);
    else if(a==='apply')apply();else if(a==='stop'){if(ST.run&&performance.now()-ST.run.at<700)return;/* the second press of a double one on Apply: Stop stands in its place */clearTimeout(clock);const two=ST.run?.cmp;if(ST.run)send(ST.run,'stop');ST.run=null;if(two){ST.bad='Stopped.';stat();foot();pair();return say2('Stopped.')}ST.note={h:'Stopped.',t:`It gave no result. Your changes are kept; below are still ${ST.done?'your last results':'the results of today’s rule'}.`};stat();foot();say2('Stopped.')}
-@@ -1202,7 +1325,7 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
+@@ -1202,7 +1326,7 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
    else if(a==='pair'){both();$('#o-my').focus({preventScroll:true})}
    else if(a==='repl'){const n=$('#o-name').value.trim();put2(n,BOX.t.findIndex(x=>low(x.n)===low(n)))}else if(a==='both')put2(free($('#o-name').value.trim()));
    else if(a==='open'){const u=unpack(BOX.t[i].r);if(u.gone.length){byLink(BOX.t[i].r);view('res');paint()}else{ST.d=u.d;paint();apply()}}
@@ -4517,7 +4516,7 @@ index 2ddf0ddc..15d2a659 100644
    else if(a==='name'||a==='del'||a==='no'){const hi=li.getBoundingClientRect().height;ST.ask=a==='no'?null:{i,k:a};mineList();if(a!=='no')$(`[data-i="${i}"]`,SH).style.minBlockSize=hi+'px';if(a==='name'){$('#o-ren').focus();$('#o-ren').select()}else $(`[data-i="${i}"] [data-o=${a==='del'?'no':'open'}]`,SH).focus({preventScroll:true})}
    else if(a==='del2'){const n=BOX.t[i].n;BOX.t.splice(i,1);ST.cmp=[];ST.bad='';ST.ask=null;keep();mineList();save();foot();$('#o-my').focus({preventScroll:true});say2(`${n} is deleted.`)}});
  /* the page behind keeps its place: what does not scroll in the sheet does not scroll the page either */
-@@ -1215,13 +1338,12 @@ addEventListener('popstate',()=>{const up=stepped(),off=OFF;OFF=false;if(up){if(
+@@ -1215,13 +1339,12 @@ addEventListener('popstate',()=>{const up=stepped(),off=OFF;OFF=false;if(up){if(
  /* the page's own buttons lead here; a change standing in the sentence comes along */
  let brought='';
  sheet=function(kind,step=true){if(step)stepIn();const p=OLD?{set:'december',ch:{}}:ofPage(Z,SET,OTHER),k=pack(p);if(chipsOf(p).length&&(!chipsOf(ST.d).length||pack(ST.d)===brought)&&k!==brought){ST.d=p;brought=k;ST.note=null}
@@ -8213,9 +8212,27 @@ index 70237de9..7acf4d9e 100644
  
  def test_data_with_all_its_files():
 diff --git a/tests/test_s415_backtest.py b/tests/test_s415_backtest.py
-index 440471b9..9d4b1eed 100644
+index 440471b9..ed659752 100644
 --- a/tests/test_s415_backtest.py
 +++ b/tests/test_s415_backtest.py
+@@ -43,7 +43,7 @@ def test_the_last_months_end_is_told_as_not_traded(whole):
+     assert whole["ord"][-1][:2] == ["2026-12", 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
+     for old in (False, True):
+         said = sentences(whole, old)
+-        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its list is the one of November 2026" in said["tail"]
++        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
+     whole["ord"][-1][1:4] = [5, 2, 3]                        # a file whose last month's end is traded says nothing
+     assert "tail" not in sentences(whole) or not sentences(whole)["tail"]
+ 
+@@ -125,7 +125,7 @@ def test_no_reader_is_told_of_a_page_he_never_saw(whole):
+     for old in (False, True):
+         assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
+     assert "page until December" not in HTML
+-    assert "the same rule makes 23.5% a year" in sentences(whole)["fresh"] and "in which no share had to wait, gave 24.6%" in sentences(whole)["fresh"]
++    assert "the same rule on the Nifty 500 makes 23.5% a year" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
+ 
+ 
+ def test_a_listed_share_has_the_name_of_the_other_pages(whole):
 @@ -157,13 +157,13 @@ def test_a_picture_is_read_by_keyboard_from_where_its_line_says():
  
  
@@ -8304,10 +8321,29 @@ index eb7b55d3..783d3e76 100644
  
  def test_the_names_of_a_wide_table_stay_when_it_is_pushed_sideways():
 diff --git a/tests/test_s415_second_look_h5.py b/tests/test_s415_second_look_h5.py
-index c8f2dad2..715f09d7 100644
+index c8f2dad2..39eee230 100644
 --- a/tests/test_s415_second_look_h5.py
 +++ b/tests/test_s415_second_look_h5.py
-@@ -143,4 +143,4 @@ def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
+@@ -80,6 +80,9 @@ def test_the_number_of_shares_another_list_brings_is_told_as_a_change(whole):
+     assert len(got) == len(st.LISTS) - 1
+     for k, chips, notes, option in got:
+         n = st.make({"list": k}, "live").rules.shares
++        if k == "n750":         # the 750 keep the twenty of the portfolio that picks from them (S447); the page names the number to the server
++            assert chips[1:] == [] and "held, not" not in notes and ", with 20 shares." in option
++            continue
+         assert n != 20 and chips[1:] == [f"{n} held, not 20"] and f"<b>{n} shares are held, not 20:</b>" in notes and f", with {n} shares." in option, k
+     chips = own_words(whole, mixes([{"list": "n750", "shares": "20"}, {"list": "n750", "shares": "25"}, {"shares": "25"}, {}]) + ".map(d => chipsOf(d).map(c => c[1]))")
+     assert [len(c) for c in chips] == [1, 2, 1, 0] and chips[1][1] == "25 shares"
+@@ -100,7 +103,7 @@ def test_the_head_says_when_both_parts_point_one_way_and_one_clearly(whole):
+     """"Cannot tell." stood over the calmest 20: ten points a year behind in both parts."""
+     f = lambda lb, ob, ls, os: dict(lb=lb, ob=ob, ls=ls, os=os, v="cannot tell")
+     heads = own_words(whole, json.dumps([f(-10.6, 14, -10.2, 0), f(1.2, 93, .6, 82), f(-5.9, 20, -2.4, 24), f(-.4, 41, 1.6, 97), f(-2.1, 11, -2.7, 0)]) + ".map(f => verdict(f)[0])")
+-    assert heads == ["Cannot tell for sure, but behind both times.", "Cannot tell for sure, but ahead both times.", "Cannot tell.", "Cannot tell.", "Cannot tell."]
++    assert heads == ["No: behind before 2010 and since.", "Not shown: ahead before 2010 and since.", "No: behind before 2010 and since.", "Not shown: behind before 2010, ahead since.", "No: behind before 2010 and since."]
+ 
+ 
+ # ── Back, from the sheet ──────────────────────────────────────────────────────
+@@ -143,4 +146,4 @@ def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
      site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
      from src.engine.owntest import files
      said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
@@ -10749,3 +10785,117 @@ index 00000000..80e27b2f
 +    tablet = css[css.index("@media (min-width:48em) and (max-width:63.99em){\n  .row{"):]
 +    tablet = tablet[:tablet.index("\n}")]
 +    assert "display:inline" not in tablet and ".row.hd>.c-move" not in tablet and ".row.hd>.c-t{" not in tablet      # "this month", "traded a day": in the head, not in the rows
+diff --git a/tests/test_s447_backtest_words.py b/tests/test_s447_backtest_words.py
+new file mode 100644
+index 00000000..0ec4ac79
+--- /dev/null
++++ b/tests/test_s447_backtest_words.py
+@@ -0,0 +1,108 @@
++"""S447 on the Backtest page: one word for one thing, the numbers of the rule from the engine, a gap in points that is one measure, and an answer that begins with the answer."""
++from __future__ import annotations
++
++import json
++import math
++import re
++
++import pytest
++
++from src.engine import track_record
++from src.engine.owntest import settings
++from src.newlook import own_test
++from src.newlook.figures import backtest
++from tests.test_s388_backtest_page import HTML, SCRIPT, WHOLE, sentences
++from tests.test_s434_backtest_finds import page
++from tests.test_s434_measures import BETTER
++from tests.test_s434_page import answer
++
++BARE = re.sub(r"(?m)// .*$", "", re.sub(r"/\*.*?\*/", "", SCRIPT, flags=re.S)).replace("'left the list':", "")      # no comment, and no key of the file
++
++
++def test_no_word_of_before_stands_on_the_page():
++    """The disclaimer stays as the user approved it; “a list” in its plain sense does not occur on this page."""
++    shown = re.sub(r"<!--.*?-->", "", HTML[:HTML.index("The ranks, the lists, the model book")] + HTML[HTML.index("past returns do not promise"):], flags=re.S)
++    old = r"\b(the|a|an|our own|own|whole|this|another|other|paper|January|month-end|last|three|wider|those|every|ready-made|of) (paper )?(lists?|book)\b|\bon the list|\boff the list|List of shares|>List<|'List'|your own list"
++    for name, text in (("html", shown), ("js", BARE)):
++        assert not [text[max(0, m.start() - 50):m.end() + 30] for m in re.finditer(old, text)], name
++
++
++def test_the_portfolio_is_named_in_full_first():
++    said = sentences(WHOLE)
++    assert "the paper portfolio picks from 750" in said["kick"] and "belongs to the portfolio" in said["guide37"]
++
++
++def test_the_rule_s_numbers_are_those_of_the_engine():
++    jan, live = backtest.rule_numbers("live"), track_record.newest_live_config()
++    assert (jan["shares"], jan["place"], jan["keepavg"], jan["buyavg"]) == (live["top_n"], live["buffer_n"], live["exit_ema_period"], live["ema_period"])
++    assert (jan["part"], jan["grow"], jan["sector"], tuple(jan["even"])) == (100 * live["stock_cap"], 100 * live["hold_cap"], 100 * live["sector_cap"], tuple(live["weight_reset_months"]))
++    assert backtest.rule_numbers("december")["place"] == 40 and jan["cost"] == .3 and jan["near"] == jan["far"] == 20
++    whole = json.loads(json.dumps(WHOLE))
++    had = backtest.rule_numbers
++    try:
++        backtest.rule_numbers = lambda preset: {**had(preset), "place": 91, "far": 21, "keepavg": 201, "part": 6, "sector": 41, "cost": .4}
++        said = sentences(whole)
++        rest = page("[$('#restlist').innerHTML,WAS,$('#sells').innerHTML,RUL]", whole=whole)
++    finally:
++        backtest.rule_numbers = had
++    assert "21% below the high" in said["groups-s"] and "below the 201-day" in said["groups-s"] and said["rest-s"].startswith("At most 6% in a share when bought, 41% in a sector.") and said["gap-cost"].startswith("Of the 0.4%")
++    assert "at most 6%" in rest[0] and "0.4% together" in rest[0] and "201-day" in rest[1]["sa"] and "past place 91" in rest[3]
++
++
++def test_a_gap_in_points_is_the_difference_of_two_rates():
++    """10 shares: 2.8 points less over all years, yet 1.3 and 2.7 less in its halves: those were average months. 22 of 165 changes had such halves, none has now."""
++    whole = backtest.in_points(WHOLE)
++    out = lambda own: [k for k, t in own["tries"].items() if not min(t[5], t[7]) - .05 <= t[0] - own["base5"] <= max(t[5], t[7]) + .05]
++    assert len(out(WHOLE["own"])) > 10 and out(whole["own"]) == []
++    live, t, raw = WHOLE["own"]["sets"][0], whole["own"]["tries"]["stocks: 10"], WHOLE["own"]["tries"]["stocks: 10"]
++    for k, rate in ((5, live["b"]), (7, live["s"])):
++        assert t[k] == pytest.approx(100 * ((1 + rate / 100) * math.exp(raw[k] / 100) - 1) - rate)
++    assert [c[3:] for c in whole["chg"]] == [c[3:] for c in WHOLE["chg"]] and backtest.in_points(whole) is whole
++    assert page("[C['stocks: 10'][1],OW.tries['stocks: 10'][5]]") == [t[5], t[5]]
++
++
++def test_the_answer_comes_first():
++    d = '{set:null,ch:{shares:"10"}}'
++    head, why = page(f"headline(solve({d}))")
++    assert head == "No: behind before 2010 and since." and why.startswith("Clearly only since 2010.")
++    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Not shown: ahead before 2010, behind since."),
++                       ("lb:1,ob:70,ls:2,os:95,v:''", "Not shown: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "No: about level before 2010 and since.")):
++        assert page(f"verdict({{{case}}})")[0] == said
++
++
++def test_the_last_fall_names_the_other_two_figures_of_it():
++    whole = json.loads(json.dumps(WHOLE))
++    whole["R"]["old"]["wider"] = {"n": 750, "fall": -41.04, "year": [2025, -27.9], "luck": [61, "2021-11"]}
++    got = sentences(whole)["often"]
++    assert got.endswith("For the 750: Dashboard 37% by this rule, Portfolio 41.0% by the rules until December 2026.")
++    assert "For the 750: Dashboard 37% by the rules from January 2027, Portfolio 41.0% by these rules." in sentences(whole, True)["often"]
++    whole["R"]["old"]["wider"]["fall"] = None
++    assert "Dashboard" not in sentences(whole)["often"]
++
++
++def test_one_count_of_what_is_open_and_the_gravest_first():
++    assert "${cap(num(b+c))} of ${num(TEN.length)} points are open" in SCRIPT
++    gaps = re.findall(r'data-ck="(.*?)"', HTML)
++    assert gaps[0] == "Rules chosen after looking" and len(gaps) == 3
++
++
++def test_the_same_rule_since_2010_says_why_there_is_more_than_one_figure():
++    said = sentences(WHOLE)["fresh"]
++    j = WHOLE["J"]
++    assert said.startswith(f"Begun anew at the end of 2009, the same rule on the Nifty 500 makes {j['fresh'][1]:.1f}% a year.") and f"Carried on from 1999 it made {j['own10'][1]:.1f}%" in said
++    assert "gave 24.4 and 24.6%." in said and said.endswith("The paper portfolio picks from 750, not 500.")
++
++
++def test_the_750_keep_twenty_shares_and_an_old_address_still_means_thirty():
++    got = page("""[heldN(A),brings(A),chipsOf(A).length,pack(A),pack(unpack(pack(A)).d),unpack('1~list_n750').d.ch.shares,keyOf({set:null,ch:{list:'n750',shares:'20'}}),heldN({set:null,ch:{list:'mid150'}})]""", "const A={set:null,ch:{list:'n750'}};")
++    assert got == [20, False, 1, "1~list_n750~shares_20", "1~list_n750~shares_20", "30", "list=n750", 6]
++    assert settings.read("1~list_n750~shares_20").rules.shares == 20 == settings.read("1~list_n750~shares_20").rules.place / 4.5 and settings.read("1~list_n750").rules.shares == 30
++
++
++def test_beside_the_750_stands_their_own_index(monkeypatch):
++    from src.engine.owntest import files
++    monkeypatch.setattr(files, "level", lambda name: name)
++    assert own_test._index(settings.read("1~list_n750~shares_20").rules) == ("nifty_total_market", "Nifty Total Market") and own_test._index(settings.read("1~list_mid150").rules) == ("nifty_500", None)
++    got = {**answer(BETTER), "index": "Nifty Total Market"}
++    say = page("[table(Q,[Q.you]),more(Q,1)[0],notes(Q0,Q).join(' ')]", f"const Q0={{set:null,ch:{{list:'n750'}}}},Q=solve(Q0,{json.dumps(got)});")
++    assert "Nifty 500" not in say[0] + re.sub("picks from the Nifty 500", "", say[1]) and "Nifty Total Market" in say[0] and "ahead of the Nifty Total Market" in say[1] and "The index beside it is the Nifty Total Market," in say[2]
