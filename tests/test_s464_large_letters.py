@@ -95,6 +95,12 @@ def test_every_table_stands_in_a_box_that_can_be_pushed(name):
     assert not bare
 
 
+def test_the_place_of_a_share_is_seen_before_the_table_is_pushed():
+    """Screener at 200%: a box that kept the margin of the page ended just before the column with the place, the one figure the page is about."""
+    large = _below(_page("screener", "css"), 18)
+    assert "#tbin{margin-inline-end:calc(-1*var(--gut))}" in large and "#tbin{margin-inline-end" not in _below(_page("screener", "css"), 19)
+
+
 def test_how_old_each_figure_is_stands_under_its_name():
     """The list at the foot of every page: name and day side by side were wider than the phone at 200%."""
     assert ".ages,.ages :is(tbody,tr,th,td){display:block}" in _below(THEME, 12.2)

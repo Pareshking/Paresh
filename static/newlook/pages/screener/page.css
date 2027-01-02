@@ -251,4 +251,5 @@
 /* the sheet of filters: its foot was wider than the phone and took the rest along; a long choice breaks */
 @media (max-width:19.9em){.sheet[open]{grid-template-columns:minmax(0,1fr)}.sheet .ch{white-space:normal;text-align:start}.shfoot .btn{min-inline-size:min(12rem,100%)}}
 @media (max-width:16.9em){.hlh,.hlr>summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hlr>summary>span,.hlh span:first-child{grid-column:1/-1}.hlr i::before{inline-size:calc(var(--v)*.55)}.morebtn{flex-wrap:wrap}.pmb,.pmb button{inline-size:100%}}
-@media (max-width:18.59em){.tb thead th{inset-block-start:0}.tb thead tr.n5>*{inset-block-start:var(--hh)}}
+/* the box reaches the edge of the phone, so that the place is seen before anything is pushed */
+@media (max-width:18.59em){#tbin{margin-inline-end:calc(-1*var(--gut))}.tb thead th{inset-block-start:0}.tb thead tr.n5>*{inset-block-start:var(--hh)}}
