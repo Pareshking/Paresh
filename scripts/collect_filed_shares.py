@@ -40,7 +40,10 @@ MOVED = .003                                # a difference that a page could sho
 
 def total(lines: list) -> tuple[float, float] | None:
     """(all shares, those fully paid) of one filing's lines; None when it does not say, or says two things."""
-    of = {line: value for line, _, _, part, value in lines if part == ALL and line in ("NumberOfShares", "NumberOfFullyPaidUpEquityShares")}
+    said = {(line, value) for line, _, _, part, value in lines if part == ALL and line in ("NumberOfShares", "NumberOfFullyPaidUpEquityShares")}
+    of = dict(said)
+    if len(of) < len(said):
+        return None
     try:
         n = float(of["NumberOfShares"])
         paid = float(of.get("NumberOfFullyPaidUpEquityShares") or n)
@@ -84,7 +87,14 @@ def of_day(filings: list[dict], day: str, who: set[str] | None = None) -> list[d
     on = f"{pd.Timestamp(day):%d-%b-%Y}".upper()
     these = [r for r in filings if str(r.get("date")).strip().upper() == on]
     names = list(dict.fromkeys(str(r.get("symbol")).strip() for r in these))
-    return owners.wanted(these, [n for n in names if who is None or n in who])
+    return owners.wanted(these, [n for n in names if who is None or n in who]) if these else []         # in the first days after a quarter nobody has filed yet
+
+
+def write(d: pd.DataFrame, path: Path) -> None:
+    """Beside the file, then in its place: a stopped run leaves no half of it."""
+    part = path.with_name(path.name + ".part")
+    d.to_csv(part, index=False, lineterminator="\n")
+    part.replace(path)
 
 
 def read(s, todo: list[dict], minutes: float) -> tuple[pd.DataFrame, bool]:
@@ -147,8 +157,10 @@ def main(argv: list[str] | None = None) -> int:
         if a.kept:
             d, first = kept(a.kept), pd.Timestamp(a.since)
             print(f"kept filings: {len(d):,} companies")
-            d.to_csv(a.out, index=False, lineterminator="\n")
             ago = pd.Timestamp(d["date"].mode()[0]) - pd.DateOffset(years=1) + pd.offsets.MonthEnd(0)
+            if a.out.exists():              # what an earlier run had read is not asked for again
+                d = tidy(pd.concat([pd.read_csv(a.out), d]))
+            write(d, a.out)
             ends = [e for e in pd.date_range(first, today, freq="QE") if e != ago]
             held = share_counts.by_company(filed=None)
             for e in [ago, *reversed(ends)]:
@@ -158,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{e:%Y-%m-%d}: {len(todo):,} filings to read", flush=True)
                 new, whole = read(s, todo, a.minutes)
                 d = tidy(pd.concat([d, new]))
-                d.to_csv(a.out, index=False, lineterminator="\n")
+                write(d, a.out)
                 if not whole:
                     return 1
             return 0
@@ -169,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         todo = [r for e in sorted(x for x in days if pd.notna(x)) for r in of_day(got, f"{e:%Y-%m-%d}") if (r["symbol"], r["quarter"], r["sent"][:10]) not in have]
         new, _ = read(s, todo[:a.most], a.minutes)
         if len(new):
-            tidy(pd.concat([d, new])).to_csv(a.out, index=False, lineterminator="\n")
+            write(tidy(pd.concat([d, new])), a.out)
         print(f"shares as filed: {len(new):,} filings of {len(todo):,} read")
         return 0
     except (RuntimeError, OSError, ValueError) as exc:

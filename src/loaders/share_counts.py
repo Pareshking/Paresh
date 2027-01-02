@@ -76,6 +76,8 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
         d = pd.read_csv(app_pack.resolve(path), usecols=["symbol", "date", "shares", "paid"], keep_default_na=False)
         d["date"] = pd.to_datetime(d["date"], format="%Y-%m-%d", errors="coerce")
         d["shares"], d["paid"] = pd.to_numeric(d["shares"], errors="coerce"), pd.to_numeric(d["paid"], errors="coerce")
+    except FileNotFoundError:
+        return none
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("shares_filed.csv: the companies' own numbers of shares could not be read (%s); the exchange's list counts alone.", type(exc).__name__)
         return none
@@ -85,31 +87,80 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
 
 SAME = .003         # two numbers of shares are one: a page shows no difference of this size
 WRONG = 3           # a filing so many times the list, or so small a part of it, is of another size of share or a slip: the list counts
+NEAR = pd.Timedelta(days=45)        # a filing is sent within three weeks of the day it counts: so near may a split lie whose other side it gives
 
 
-def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> list[tuple[pd.Timestamp, float]]:
-    """One company's numbers, (from, shares): the exchange's list, and the company's own number from the day of a filing that differs from it.
+def _split(a: float, b: float) -> bool:
+    """Whether `a` shares can have become of `b`, or the other way round, by a split or free shares alone: 2 for 1, 3 for 2, 11 for 10."""
+    k = max(a, b) / min(a, b)
+    return k > 1.09 and any(abs(k * q / round(k * q) - 1) < .001 for q in range(1, 11))
+
+
+def _other_side(listed: list[tuple[pd.Timestamp, float]], day: pd.Timestamp, *numbers: float) -> bool:
+    """Whether a filing gives for `day` the number of the other side of a split: the old one just after it, or the new one just before. Beside that
+    day's list it would read as half the shares, or as twice as many."""
+    at = on(listed, day)
+    near = [n for i, (d, n) in enumerate(listed) if d <= day + NEAR and (i + 1 == len(listed) or listed[i + 1][0] > day - NEAR)] if at else ()
+    return any(_split(n, at) and abs(x / n - 1) <= SAME for n in near for x in numbers)
+
+
+def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> Iterable[tuple[pd.Timestamp, float, tuple[float, float] | None]]:
+    """(day, what the exchange's list says, the company's own (all shares, those fully paid) while they count and None while the list does).
 
     The list takes over again when it reaches the company's number or goes past it, when it grows (more new shares) or is cut to a part (shares put
     together), or when a later filing agrees with it. What it says on the way there, a part of the new shares admitted, is not the number of all."""
     close = lambda a, b: abs(a / b - 1) <= SAME  # noqa: E731
-    out: list[tuple[pd.Timestamp, float]] = []
-    list_, own = None, None                   # what each of the two says; `own` only while it counts
-    for day, _, n, paid in sorted([(d, 0, n, n) for d, n in listed] + [(d, 1, n, paid) for d, n, paid in filed]):
-        if _:
+    list_, own = None, None
+    filed = [x for x in filed if not _other_side(listed, *x)]
+    for day, a_filing, n, paid in sorted([(d, 0, n, n) for d, n in listed] + [(d, 1, n, paid) for d, n, paid in filed]):
+        if a_filing:
             if list_ is None:
                 continue                      # a company the list has no number of: nothing to hold the filing against
-            own = None if close(n, list_) or close(paid, list_) or not 1 / WRONG < n / list_ < WRONG else n
+            own = None if close(n, list_) or close(paid, list_) or not 1 / WRONG < n / list_ < WRONG else (n, paid)
         else:
             was, list_ = list_, n
-            if own is not None and was is not None and (close(n, own) or (n > own) != (was > own) or n > max(was, own) * (1 + SAME) or n < min(was, own) * .7):
+            if own is not None and was is not None and (close(n, own[0]) or close(n, own[1]) or (n > own[0]) != (was > own[0]) or n > max(was, own[0]) * (1 + SAME) or n < min(was, own[0]) * .7):
                 own = None
-        now = list_ if own is None else own
+        yield day, list_, own
+
+
+def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> list[tuple[pd.Timestamp, float]]:
+    """One company's numbers, (from, shares): the exchange's list, and the company's own number from the day of a filing that differs from it."""
+    out: list[tuple[pd.Timestamp, float]] = []
+    for day, list_, own in _both(listed, filed):
+        now = list_ if own is None else own[0]
         if not out or out[-1][1] != now:
             if out and out[-1][0] == day:
                 out.pop()
             out.append((day, now))
     return out
+
+
+def _by(rows_: pd.DataFrame, *columns: str) -> dict[str, list[tuple]]:
+    return {s: list(zip(g["date"], *(g[c] / CRORE for c in columns), strict=True)) for s, g in rows_.groupby("symbol", sort=False)}
+
+
+def totals(path: Path | None = FILED, **paths) -> dict[str, dict[pd.Timestamp, float]]:
+    """{symbol: {the day a filing counts: all shares in it, in crore}}, in the shares of that day; without those of the other side of a split."""
+    f = filings(path)
+    if f.empty:
+        return {}
+    r = rows(**paths)
+    listed = _by(r[r["symbol"].isin(set(f["symbol"]))], "shares")
+    return {s: {d: n for d, n in x if not _other_side(listed.get(s, []), d, n)} for s, x in _by(f, "shares").items()}
+
+
+def times_the_list(day, filed: Path | None = FILED, **paths) -> dict[str, float]:
+    """{symbol: how many times the exchange's number of shares the company's own is on `day`}, of those where its own counts. The exchange's market value
+    of a company is its price times the shares in the list; only fully paid ones are in it."""
+    f = filings(filed)
+    f = f[f["date"] <= pd.Timestamp(day)]
+    if f.empty:
+        return {}
+    own, r = _by(f, "shares", "paid"), rows(**paths)
+    r = r[r["symbol"].isin(own) & (r["date"] <= pd.Timestamp(day))]
+    last = {s: list(_both(x, own[s]))[-1] for s, x in _by(r, "shares").items()}
+    return {s: theirs[1] / list_ for s, (_, list_, theirs) in last.items() if theirs is not None and abs(theirs[1] / list_ - 1) > SAME}
 
 
 def by_company(symbols: Iterable[str] | None = None, until=None, filed: Path | None = FILED, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
@@ -119,9 +170,8 @@ def by_company(symbols: Iterable[str] | None = None, until=None, filed: Path | N
         r, f = r[r["symbol"].isin(set(symbols))], f[f["symbol"].isin(set(symbols))]
     if until is not None:
         r, f = r[r["date"] <= pd.Timestamp(until)], f[f["date"] <= pd.Timestamp(until)]
-    own = {s: list(zip(g["date"], g["shares"] / CRORE, g["paid"] / CRORE, strict=True)) for s, g in f.groupby("symbol", sort=False)}
-    return {s: joined(list(zip(g["date"], g["shares"] / CRORE, strict=True)), own.get(s, [])) if s in own else list(zip(g["date"], g["shares"] / CRORE, strict=True))
-            for s, g in r.groupby("symbol", sort=False)}
+    own = _by(f, "shares", "paid")
+    return {s: joined(x, own[s]) if s in own else x for s, x in _by(r, "shares").items()}
 
 
 FEWER = 50      # under this part of its next number, a company had not yet made the shares it came to the exchange with
