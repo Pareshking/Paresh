@@ -15,6 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from src.core import once
+from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
 
@@ -228,6 +229,7 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
         price_fingerprint=pipeline.price_fingerprint(prices), price_source=frames.source,
         price_as_of=pipeline.ranking_as_of(prices), symbols_fingerprint=key, weights=weights, universe=sorted(symbols),
         applied_actions=applied))
+    metrics.note(f"newlook_list_{system}", "published" if fits else f"ranked here: {why}")      # read after a month's lock (S418, S430 row 11)
     if not fits:
         logger.info("New look: the %s list is ranked here (%s).", system, why)
         core, more = extra.split_symbols(system, members)

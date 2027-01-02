@@ -87,6 +87,7 @@
   /* space between things; space inside a thing is written where it is used */
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.25rem;--s7:3.5rem;--s8:5.5rem;
   --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem; /* the page's side margin; the height of the header that stays */
+  --mark:140px; /* the corner at the bottom right where the host lays its own marks over the page (137 x 46 px measured, 139 x 41 for the owner): nothing to press stands there */
   --split:minmax(0,1fr) minmax(0,1.75fr);--cgap:clamp(2.5rem,5vw,5rem); /* words beside a picture */
   /* corners: a mark, a small box, a box, a panel, a pill */
   --r-mark:2px;--r-small:.25rem;--r-box:.4rem;--r-panel:.6rem;--r-pill:2rem;--rx-32:.2rem;--rx-48:.3rem;--rx-72:.45rem;--rx-112:.7rem;
@@ -343,7 +344,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* below that the tabs stand under the left thumb, at most four of them; the last 140 px on the right stay free for the frame the page is shown in */
 @media (max-width:74.99em){
   html{scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
-  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - 140px,26rem);z-index:10;--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair);background:var(--t1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:var(--rx-112);padding-block-end:env(safe-area-inset-bottom);transition:background-color var(--m-tone)}
+  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - var(--mark),26rem);z-index:10;--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair);background:var(--t1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:var(--rx-112);padding-block-end:env(safe-area-inset-bottom);transition:background-color var(--m-tone)}
   /* the tabs take the colour of the part they lie on (data-on, set by theme.js): never a white bar on the dark page */
   .stops[data-on=z2]{background:var(--t2)}.stops[data-on=z3]{background:var(--t3)}
   .stops[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--focus:var(--night-ink);background:var(--t4)}

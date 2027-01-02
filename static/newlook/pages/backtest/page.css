@@ -242,10 +242,10 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 /* room under the last setting, so that shutting it does not pull it down */
 .own .oset{padding-block-end:min(50vh,24rem)}
-/* the foot: the same height in every state */
-.ofoot{grid-area:f;display:grid;grid-template:"s b" 2.75rem "c g" 3rem/minmax(0,1fr) auto;gap:.1rem .8rem;align-items:center;padding:.3rem 1.25rem .8rem;border-block-start:1.5px solid var(--ink);background:var(--z2)}
+/* the foot: the same height in every state. Its last row ends before the corner where the host's own marks lie over the page (--mark): nothing to press under them (S431) */
+.ofoot{grid-area:f;display:grid;grid-template:"c c g" 3.25rem "s b ." 2.75rem/minmax(0,max-content) 1fr 7.5rem;gap:.1rem .8rem;align-items:center;padding:.5rem 1.25rem .15rem;border-block-start:1.5px solid var(--ink);background:var(--z2)}
 .ostate{grid-area:s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.ostate.wait1 b::before{content:"";display:inline-block;inline-size:.6rem;block-size:.6rem;border-radius:50%;background:var(--fill);border:1.5px solid var(--ink);margin-inline-end:.45rem}
-.oback{grid-area:b;font-size:var(--f-note)}.oback:disabled{visibility:hidden}
+.oback{grid-area:b;justify-self:start;font-size:var(--f-note);white-space:nowrap}.oback:disabled{visibility:hidden}
 .ochips{grid-area:c;display:flex;gap:.45rem;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;align-items:center;min-inline-size:0;padding:4px 10px;margin:-4px -10px;-webkit-mask:linear-gradient(90deg,transparent,var(--ink) 10px calc(100% - 10px),transparent);mask:linear-gradient(90deg,transparent,var(--ink) 10px calc(100% - 10px),transparent)}.ochips::-webkit-scrollbar{display:none}
 .ochip{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-block-size:2.75rem;padding:.15rem .75rem 0 1rem;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-weight:var(--w-name);white-space:nowrap;cursor:pointer}.ochip .ic{inline-size:.8rem;block-size:.8rem;margin-block-start:-.15rem}@media (hover:hover){.ochip:not(.bad):hover{background:var(--ink2)}}
 .ochip.bad{background:var(--fill);color:var(--onfill)}
@@ -297,7 +297,7 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
   .own .ohead{grid-template-columns:27rem auto minmax(0,1fr);padding-inline:1.5rem;gap:0}.own .ohead .seg{grid-column:2;grid-row:1}.own .ohead .xb{grid-column:3;justify-self:end;margin:0}.own .onlyph{display:none}.own .seg label>span{min-inline-size:8rem}
   .own .oset{grid-area:l;display:block!important;border-inline-end:1px solid var(--hair);padding-inline:1.5rem 1.25rem}.own .ores,.own .omy{padding:1.1rem 2rem 3rem}
   .ores>*,.omy>*{max-inline-size:46rem}
-  .ofoot{grid-template:"s c b g" 3rem/auto minmax(0,1fr) auto auto;gap:0 1.2rem;padding:.7rem 1.5rem}.ostat{min-block-size:5.4rem}
+  .ofoot{grid-template:"s c b g" 3rem/auto minmax(0,1fr) auto auto;gap:0 1.2rem;padding:.7rem calc(var(--mark) + .75rem) .7rem 1.5rem}.ostat{min-block-size:5.4rem}
 }
 @media (max-width:47.99em){
   .own .ohead,.ofoot,.own .op{padding-inline:1rem}.own .oset1[open]{margin-inline:-.6rem;padding-inline:.6rem}
@@ -309,7 +309,7 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 }
 @media (min-width:64em) and (max-width:74.99em){.ostat{min-block-size:6.6rem}}
 @media (max-width:23.9em){.ostat{min-block-size:7.9rem}}
-@media (max-width:22.4em){.ostat{min-block-size:9.3rem}.own .oo{column-gap:.5rem}.oacts{gap:0 .8rem}}
+@media (max-width:22.4em){.ostat{min-block-size:9.3rem}.ostate{font-size:var(--f-min);line-height:1.1}.own .oo{column-gap:.5rem}.oacts{gap:0 .8rem}}
 @media (forced-colors:active){.oo>input:checked{border-color:Highlight}.ochip{border:1px solid}}
 .orun.going i{background-size:var(--p,0%) 100%;transition:background-size .9s linear}
 /* ---- the audit of 1 January 2027 (S415) ---- */

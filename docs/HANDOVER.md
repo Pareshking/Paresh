@@ -156,7 +156,6 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 |---|---|---|
 | **Every hour at :45, day and night**, until the day after all twelve new pages are live | The launch and the freeze first, then S388 and S389; a dated check that did not come is done (user, 31 Dec: "a different dates trigger already set for 24x7 so we don't miss anything") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
 | 2 Jan 11:35 | S422, S426, S428, S429: second merge, price build, night figures, test app: what stands still (audit) | `trig_012FipV6JruDLxhBBTev4Xd1` |
-| 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
 | 2 Jan 20:10 | S399: did the Saturday job fill the 254 companies without quarterly results? Nothing by hand | `trig_01Gdc9VUpKKiRMSRmJbCqMiM` |
 | 3 Jan 09:30 | S278: the freeze, the practice books' first month and the merges since, read by a second session (lead) | `trig_01EPMpmtBm3kUJgmKYUgvs4m` |
 | 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
@@ -189,7 +188,9 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 2 Feb 11:37 | S292: the first freeze of the B and E shadow books (may not have run by then: the check of the 5th reads it too) | `trig_01B69zmKKU8HjuZ1ZwxVj3jD` |
 | 8 Feb 10:10 | S171: a one-off in TMPV's or TMCV's Dec 2025 quarter? (audit) | `trig_01ByFrgYJqAmcRP3XivXSq9J` |
 | 19 Feb 10:10 | S212: the bundle of deleted branches ends on 25 Feb; the 26 Feb morning check is set (audit) | `trig_018hVyxRayJ1DgbxHrwfJ9jp` |
+| 8 Mar 10:20 | S430: Backtest's figures made again, before the page calls them late on 17 March (audit) | `trig_01AbFbkUS6y7kwgC6G6rE1KY` |
 | 22 Mar 10:10 | The 30 Mar signal: NSE's half-yearly change, S330, the first reset to 5% (S111), S196 (audit) | `trig_01FyiDLznhD9XSjiXjJ23rAr` |
+| 31 Mar 10:20 | S430: index lists made by hand, and split-offs, against NSE (audit) | `trig_01ABECWsM9CGw9czawP4hu4N` |
 | October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |
 | 7 Dec 2027 10:10 | S144, S160: the practice books after twelve months (audit) | `trig_01WfPgpWTgZwa94giS5uq76E` |
 
