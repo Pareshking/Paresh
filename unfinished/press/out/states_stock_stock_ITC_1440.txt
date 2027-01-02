@@ -1,0 +1,46 @@
+# stock?stock=ITC 1440: switches span (6 months / 1 year / 3 years / 5 years / All), over (Price / 50-day average / Against the market / Money traded), by (By quarter / By year), what (A share / Profit / Sales / Of ₹100)
+
+## span
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights 6 months 11957, 1 year 11957, 3 years 11957, 5 years 11957, All 11957
+
+## over
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Price 11957, 50-day average 11957, Against the market 11957, Money traded 11957
+
+## by
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights By quarter 11957, By year 11955
+
+## what
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights A share 11957, Profit 11957, Sales 11926, Of ₹100 11957
+
+## span x over
+  every part has the same picture, figures, caption, rows and controls in all 20 states
+  heights 6 months + Price 11957, 6 months + 50-day average 11957, 6 months + Against the market 11957, 6 months + Money traded 11957, 1 year + Price 11957, 1 year + 50-day average 11957, 1 year + Against the market 11957, 1 year + Money traded 11957, 3 years + Price 11957, 3 years + 50-day average 11957, 3 years + Against the market 11957, 3 years + Money traded 11957, 5 years + Price 11957, 5 years + 50-day average 11957, 5 years + Against the market 11957, 5 years + Money traded 11957, All + Price 1195
+
+## span x by
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights 6 months + By quarter 11957, 6 months + By year 11955, 1 year + By quarter 11957, 1 year + By year 11955, 3 years + By quarter 11957, 3 years + By year 11955, 5 years + By quarter 11957, 5 years + By year 11955, All + By quarter 11957, All + By year 11955
+
+## span x what
+  every part has the same picture, figures, caption, rows and controls in all 20 states
+  heights 6 months + A share 11957, 6 months + Profit 11957, 6 months + Sales 11926, 6 months + Of ₹100 11957, 1 year + A share 11957, 1 year + Profit 11957, 1 year + Sales 11926, 1 year + Of ₹100 11957, 3 years + A share 11957, 3 years + Profit 11957, 3 years + Sales 11926, 3 years + Of ₹100 11957, 5 years + A share 11957, 5 years + Profit 11957, 5 years + Sales 11926, 5 years + Of ₹100 11957, All + A share 11957, All + Profit 11957, All + Sales 11926, All + Of ₹100 11957
+
+## over x by
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights Price + By quarter 11957, Price + By year 11955, 50-day average + By quarter 11957, 50-day average + By year 11955, Against the market + By quarter 11957, Against the market + By year 11955, Money traded + By quarter 11957, Money traded + By year 11955
+
+## over x what
+  every part has the same picture, figures, caption, rows and controls in all 16 states
+  heights Price + A share 11957, Price + Profit 11957, Price + Sales 11926, Price + Of ₹100 11957, 50-day average + A share 11957, 50-day average + Profit 11957, 50-day average + Sales 11926, 50-day average + Of ₹100 11957, Against the market + A share 11957, Against the market + Profit 11957, Against the market + Sales 11926, Against the market + Of ₹100 11957, Money traded + A share 11957, Money traded + Profit 11957, Money traded + Sales 11926, Money traded + Of ₹100 11957
+
+## by x what
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights By quarter + A share 11957, By quarter + Profit 11957, By quarter + Sales 11926, By quarter + Of ₹100 11957, By year + A share 11955, By year + Profit 11955, By year + Sales 11926, By year + Of ₹100 11955
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 11957, dark 11957
+done

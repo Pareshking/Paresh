@@ -1,0 +1,71 @@
+# actions 1440: 84 controls in 36 kinds; height 9150
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller companies
+  KIND stops a . x4: Plan | Yours | Moves | More
+  KIND bar a . x1: Prices to the close of Fri
+  KIND tonight a . x1: Evening by evening
+  KIND c-room button .figs x1: Figures: Inside
+  KIND dates summary . x1: Company dates before the t
+  KIND dates a .nl x2: Anand Rathi Wealth stays | Kotak Mahindra Bank stays
+  KIND yours a .nl x2: Shyam Metalics and Energy  | Eternal 7th
+  KIND yours a .inl x1: Sigma Advanced Systems
+  KIND twenty summary . x1: The 19 that stay, and the 
+  KIND yours textarea:textarea . x1: One share a line: name or 
+  KIND yours button .btn x1: Put them beside the plan
+  KIND yours a . x1: Your list, on Watchlist
+  KIND prices summary . x1: Your buy prices Only kept 
+  KIND broker summary . x1: Read your broker’s holding
+  KIND c-in button .figs x1: Figures: Climbed into the 
+  KIND c-out button .figs x1: Figures: Fell out of the b
+  KIND moves a .nl x5: Eternal | Force Motors | Honasa Consumer | Rubicon Research
+  KIND c-last button .figs x1: Figures: Average change si
+  KIND all summary . x1: All columns The 19 that st
+  KIND all div .scroll x1: All columns of the shares 
+  KIND all a .nl x19: Sigma Advanced Systems tra | Welspun Living | PVR Inox | Laurus Labs
+  KIND acting summary . x1: How the list is traded, st
+  KIND amount summary . x1: How an amount is worked ou
+  KIND book summary . x1: The list’s sectors and siz
+  KIND new summary . x1: The rules for selling, fro
+  KIND qualified summary . x1: The shares that pass both 
+  KIND qualified a . x1: All of them, on the Screen
+  KIND qualified a .nl x10: Divi’s Laboratories | Glenmark Pharmaceuticals | Sona BLW Precision Forging | Laurus Labs
+  KIND early summary . x1: How an early plan held Sha
+  KIND missed summary . x1: If the list missed a check
+  KIND late summary . x1: If it traded one day late 
+  KIND atlimit summary . x1: Can it deal at the close? 
+  KIND lookup a . x1: What the list holds and wh
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio list "Nifty 1000": tonight: P2FTw→P2Fw; c-room: 476→456px; dates: Tw→w; yours: Pw→w; twenty: Pw→w; c-model: Pw→-; prices: w→-; broker: w→-; moves: 1848→1945px; c-in: 416→442px; c-out: 416→442px; lookup: Tw→w; all: Tw→w; acting: 353→61px || JUMP 45px ; page 9150→5031
+     NOT BACK after undoing: tonight: P2FTw→P2Fw; dates: Tw→w; yours: Pw→w; twenty: Pw→w; c-model: Pw→-; prices: 152→69px; broker: 205→68px; lookup: Tw→w
+003 bar input:radio list "Smaller companies": tonight: P2FTw→P2Fw; c-cal: 105→128px; c-room: 476→447px; dates: Tw→w; yours: Pw→w; twenty: Pw→w; c-model: Pw→-; prices: w→-; broker: w→-; moves: 1848→1896px; c-in: 416→364px; c-out: 416→364px; c-last: 348→385px; lookup: Tw→w || page 9150→4883
+     NOT BACK after undoing: tonight: P2FTw→P2Fw; dates: Tw→w; yours: Pw→w; twenty: Pw→w; c-model: Pw→-; prices: 152→69px; broker: 205→68px; lookup: Tw→w
+004 stops a "Plan": no part changed || JUMP -45px
+005 stops a "Yours": no part changed || JUMP -45px
+006 stops a "Moves": no part changed
+007 stops a "More": no part changed
+008 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+009 tonight a "Evening by evening": no part changed || JUMP -4493px
+010 c-room button "Figures: Inside": tonight: 1446→1764px; c-room: PFw→PFTw || JUMP 101px ; page 9150→9468
+011 dates summary "Company dates before the trades Two shares h": tonight: P2FTw→P2Fw; dates: Tw→w || page 9150→8936
+012 twenty summary "The 19 that stay, and the room to their sell": yours: Pw→w; twenty: Pw→w; c-model: Pw→- || page 9150→8936
+013 yours textarea:textarea "One share a line: name or symbol, then how m": no part changed
+014 yours button "Put them beside the plan": prices: 152→69px; broker: 205→68px
+     NOT BACK after undoing: prices: 152→69px; broker: 205→68px
+015 prices summary "Your buy prices Only kept beside your shares": prices: 152→69px
+016 broker summary "Read your broker’s holdings file Instead of ": broker: 205→68px
+017 c-in button "Figures: Climbed into the best 20": moves: 1848→2166px; c-in: PFw→PFTw || page 9150→9468
+018 c-out button "Figures: Fell out of the best 20": moves: 1848→2166px; c-out: PFw→PFTw || page 9150→9468
+019 c-last button "Figures: Average change since the trades of ": moves: 1848→2166px; c-last: PFw→PFTw || page 9150→9468
+020 all summary "All columns The 19 that stay: place now, one": lookup: 3965→3000px; all: Tw→w || page 9150→8185
+021 all div "All columns of the shares that stay": no part changed
+022 acting summary "How the list is traded, step by step Decided": lookup: 3965→3673px; acting: 353→61px || page 9150→8858
+023 amount summary "How an amount is worked out, and from which ": lookup: 3965→3667px; amount: 359→61px || page 9150→8853
+024 book summary "The list’s sectors and sizes after the trade": lookup: 3965→3715px; book: Tw→w || page 9150→8900
+025 new summary "The rules for selling, from January 2027 90t": lookup: 3965→3805px; new: 221→61px || page 9150→8991
+026 qualified summary "The shares that pass both filters 217 of 750": lookup: 3965→3448px; qualified: Tw→w || page 9150→8633
+027 early summary "How an early plan held Share for share the f": lookup: 3965→3715px; early: Tw→w || page 9150→8900
+028 missed summary "If the list missed a check No difference tha": lookup: 3965→3907px; missed: 119→61px || page 9150→9093
+029 late summary "If it traded one day late every time 1.8 poi": lookup: 3965→3882px; late: 144→61px || page 9150→9067
+030 atlimit summary "Can it deal at the close? Not always: at 5 o": lookup: 3965→3756px; atlimit: 270→61px || page 9150→8941
+pressed 30; done

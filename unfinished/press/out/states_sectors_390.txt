@@ -1,0 +1,126 @@
+# sectors 390: switches lv (Sectors / Industries), q (Strength / Breadth / Largest / Fell 15%)
+
+## lv
+  list: P21F21C0R+B9+ in Sectors  |  P3F3C0R0B9+ in Industries
+  s-healthcare: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-consumer-services: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-automobile-and-auto-components: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-textiles: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-oil-gas-consumable-fuels: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-information-technology: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-realty: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-services: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-fast-moving-consumer-goods: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-financial-services: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-consumer-durables: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-capital-goods: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-chemicals: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-metals-mining: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-power: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-construction-materials: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-telecommunication: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  s-construction: P1F1C0R+B9+ in Sectors  |  gone in Industries
+  i-pharmaceuticals-biotechnology: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-automobiles: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-leisure-services: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-healthcare-services: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-auto-components: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-textiles-apparels: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-aerospace-defense: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-it-services: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-capital-markets: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-banks: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-it-software: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-realty: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-chemicals-petrochemicals: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-consumer-durables: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-insurance: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-food-products: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-ferrous-metals: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-agricultural-food-other-products: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-finance: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-industrial-products: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-industrial-manufacturing: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-retailing: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-power: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-cement-cement-products: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-fertilizers-agrochemicals: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-electrical-equipment: gone in Sectors  |  P0F0C0R0B1 in Industries
+  i-construction: gone in Sectors  |  P0F0C0R0B1 in Industries
+  heights Sectors 53219, Industries 18041
+
+## q
+  list: P21F21C0R+B9+ in Strength, Breadth, Largest  |  P39F21C0R+B9+ in Fell 15%
+  s-healthcare: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-consumer-services: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-automobile-and-auto-components: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-textiles: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-oil-gas-consumable-fuels: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-information-technology: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-realty: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-services: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-fast-moving-consumer-goods: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-financial-services: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-consumer-durables: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-capital-goods: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-chemicals: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-metals-mining: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-power: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-construction-materials: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-telecommunication: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  s-construction: P1F1C0R+B9+ in Strength, Breadth, Largest  |  P2F1C0R+B9+ in Fell 15%
+  heights Strength 53219, Breadth 53047, Largest 52997, Fell 15% 53047
+
+## lv x q
+  list: P21F21C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P39F21C0R+B9+ in Sectors + Fell 15%  |  P3F3C0R0B9+ in Industries + Strength, Industries + Breadth, Industries + Largest  |  P30F3C0R0B9+ in Industries + Fell 15%
+  s-healthcare: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-consumer-services: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-automobile-and-auto-components: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-textiles: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-oil-gas-consumable-fuels: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-information-technology: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-realty: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-services: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-fast-moving-consumer-goods: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-financial-services: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-consumer-durables: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-capital-goods: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-chemicals: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-metals-mining: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-power: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-construction-materials: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-telecommunication: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  s-construction: P1F1C0R+B9+ in Sectors + Strength, Sectors + Breadth, Sectors + Largest  |  P2F1C0R+B9+ in Sectors + Fell 15%  |  gone in Industries + Strength, Industries + Breadth, Industries + Largest, Industries + Fell 15%
+  i-pharmaceuticals-biotechnology: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-automobiles: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-leisure-services: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-healthcare-services: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-auto-components: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-textiles-apparels: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-aerospace-defense: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-it-services: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-capital-markets: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-banks: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-it-software: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-realty: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-chemicals-petrochemicals: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-consumer-durables: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-insurance: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-food-products: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-ferrous-metals: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-agricultural-food-other-products: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-finance: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-industrial-products: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-industrial-manufacturing: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-retailing: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-power: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-cement-cement-products: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-fertilizers-agrochemicals: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-electrical-equipment: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  i-construction: gone in Sectors + Strength, Sectors + Breadth, Sectors + Largest, Sectors + Fell 15%  |  P0F0C0R0B1 in Industries + Strength, Industries + Breadth, Industries + Largest  |  P1F0C0R0B1 in Industries + Fell 15%
+  heights Sectors + Strength 53219, Sectors + Breadth 53047, Sectors + Largest 52997, Sectors + Fell 15% 53047, Industries + Strength 18041, Industries + Breadth 17762, Industries + Largest 17516, Industries + Fell 15% 17820
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 53219, dark 53219
+done

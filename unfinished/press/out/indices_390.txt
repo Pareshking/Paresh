@@ -1,0 +1,157 @@
+# indices 390: 252 controls in 58 kinds; height 32147
+  KIND - a .skip x1: Skip to the first part
+  KIND site button .menu-btn x1: Indices
+  KIND stops a . x4: Today | All | Price | Which one
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND today summary . x6: Nifty 50 large a day −0.1  | Nifty 500 large to small a | Total Market the market: 7 | Midcap 150 middle-sized a 
+  KIND today button .figs x6: Figures: Nifty 50 | Figures: Nifty 500 | Figures: Total Market | Figures: Midcap 150
+  KIND today a . x6: Is it dear? | Is it dear? | Is it dear? | Is it dear?
+  KIND left summary . x1: Who left the 750 in twelve
+  KIND records summary . x1: 78 of 104 indices have set
+  KIND c-map button .figs x1: Figures: 104 indices
+  KIND today summary . x4: Momentum the strongest ris | Quality high, steady profi | Value a low price for prof | Low volatility the smalles
+  KIND today button .figs x4: Figures: Momentum minus th | Figures: Quality minus the | Figures: Value minus the N | Figures: Low volatility mi
+  KIND behind summary . x1: How long can a good one st
+  KIND behind input:radio . x6: Momentum | Quality | Value | Low volatility
+  KIND c-lag button .figs x1: Figures: Nifty 200 Momentu
+  KIND c-wait button .figs x1: Figures: The longest wait 
+  KIND - a .on-link x1: Look up any index
+  KIND c-ends button .figs x1: Figures: The best three an
+  KIND list a . x1: see them
+  KIND all summary . x1: Every index: all 147 Find 
+  KIND all input:search . x1: Find
+  KIND all input:radio . x5: All 147 | Sizes 23 | Styles 48 | Themes 39
+  KIND all div .long x1: Every index
+  KIND all button . x10: Index | 12 months ↓ | 6 months | 3 months
+  KIND all button . x147: Pharma (medicines) | MidSmall Healthcare | Capital Markets | Nifty 500 Healthcare
+  KIND past summary . x1: Where does each stand agai
+  KIND c-yard button .figs x1: Figures: How far six indic
+  KIND c-dear button .figs x1: Figures: The place of six 
+  KIND price select:select-one . x1: Index
+  KIND c-one button .figs x1: Figures: Nifty 50
+  KIND counted summary . x1: How it is counted All comp
+  KIND whole summary . x1: The whole record since 201
+  KIND whole select:select-one . x1: Index
+  KIND whole input:radio . x3: Price to profit | Price to book | Yield
+  KIND c-whole button .figs x1: Figures: Nifty 50
+  KIND file summary . x1: Can I have the figures? On
+  KIND file button .mini x1: Save the file (CSV)
+  KIND c-profit button .figs x1: Figures: Growth of profit 
+  KIND quarters summary . x1: Quarter by quarter since S
+  KIND quarters select:select-one . x1: Index
+  KIND quarters input:radio . x2: Profit | Sales
+  KIND quarters input:radio . x2: All companies | Without finance
+  KIND c-quart button .figs x1: Figures: Total Market
+  KIND quarters a . x1: Market
+  KIND quarters a . x1: How the indices are counte
+  KIND better input:radio . x2: A short list | All 24
+  KIND c-half button .figs x1: Figures: Points a year ahe
+  KIND c-best button .figs x1: Figures: The five best sty
+  KIND years summary . x1: And the styles, year by ye
+  KIND c-cal button .figs x1: Figures: Points ahead of t
+  KIND c-blind button .figs x1: Figures: Of 100 lists of 2
+  KIND falls summary . x1: Each size, year by year Th
+  KIND falls div .scroll x1: Each size, year by year: f
+  KIND ten summary . x1: Does it help to leave when
+  KIND c-ten button .figs x1: Figures: Money since March
+  KIND better a . x2: How the whole market does: | Which sectors are strong: 
+  KIND ages summary . x1: How old each figure is Pri
+  KIND kinds summary . x1: What the marks mean Blue i
+001 stops a "Today": no part changed
+002 stops a "All": no part changed
+003 stops a "Price": no part changed
+004 stops a "Which one": no part changed
+005 bar a "Close of Fri 1 Jan": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+006 today summary "Nifty 50 large a day −0.1 a week 0.0 a month": today: P17F13w→P16F12w || page 32147→31187
+007 today button "Figures: Nifty 50": today: P17F13w→P17F13Tw || page 32147→32464
+008 today a "Is it dear?": no part changed || JUMP -19150px
+009 today summary "Nifty 500 large to small a day −0.1 a week −": today: P17F13w→P16F12w || page 32147→31187
+010 today button "Figures: Nifty 500": today: P17F13w→P17F13Tw || page 32147→32464
+011 today a "Is it dear?": no part changed || JUMP -10936px
+012 today summary "Total Market the market: 750 a day −0.1 a we": today: P17F13w→P16F12w || JUMP 886px ; page 32147→31313
+013 today button "Figures: Total Market": today: P17F13w→P17F13Tw || page 32147→32464
+014 today a "Is it dear?": no part changed || JUMP -10847px
+015 today summary "Midcap 150 middle-sized a day −0.2 a week −0": today: P17F13w→P16F12w || JUMP 960px ; page 32147→31313
+016 today button "Figures: Midcap 150": today: P17F13w→P17F13Tw || page 32147→32464
+017 today a "Is it dear?": price: 5551→5593px; whole: 819→861px; c-whole: 392→434px || JUMP -11664px ; page 32147→32189
+018 today summary "Smallcap 250 small a day +0.1 a week −1.3 a ": today: P17F13w→P16F12w || page 32147→31313
+019 today button "Figures: Smallcap 250": today: P17F13w→P17F13Tw || page 32147→32464
+020 today a "Is it dear?": price: 5551→5593px; whole: 819→861px; c-whole: 392→434px || JUMP -15480px ; page 32147→32189
+021 today summary "Microcap 250 very small a day +0.3 a week −1": today: P17F13w→P16F12w || page 32147→31313
+022 today button "Figures: Microcap 250": today: P17F13w→P17F13Tw || page 32147→32464
+023 today a "Is it dear?": price: 5551→5573px || JUMP -14593px ; page 32147→32169
+024 left summary "Who left the 750 in twelve months? 99 compan": today: 15463→15280px; left: 273→89px || page 32147→31963
+025 records summary "78 of 104 indices have set a record since th": today: P17F13w→P16F12w; records: PFw→w; c-map: PFw→- || page 32147→31288
+026 c-map button "Figures: 104 indices": today: P17F13w→P17F13Tw; records: PFw→PFTw; c-map: PFw→PFTw || page 32147→32464
+027 today summary "Momentum the strongest rise 1 month 3 months": today: P17F13w→P16F12w || page 32147→30992
+028 today button "Figures: Momentum minus the Nifty Total Mark": today: P17F13w→P17F13Tw || page 32147→32464
+029 today summary "Quality high, steady profit 1 month 3 months": today: P17F13w→P16F12w || page 32147→30969
+030 today button "Figures: Quality minus the Nifty Total Marke": today: P17F13w→P17F13Tw || page 32147→32464
+031 today summary "Value a low price for profit 1 month 3 month": today: P17F13w→P16F12w || page 32147→30925
+032 today button "Figures: Value minus the Nifty Total Market,": today: P17F13w→P17F13Tw || page 32147→32464
+033 today summary "Low volatility the smallest swings 1 month 3": today: P17F13w→P16F12w || page 32147→30969
+034 today button "Figures: Low volatility minus the Nifty Tota": today: P17F13w→P17F13Tw || page 32147→32464
+035 behind summary "How long can a good one stay behind? Years. ": today: P17F13w→P15F11w; behind: P2F2w→w; c-lag: PFw→-; c-wait: PFw→- || page 32147→30345
+036 behind input:radio lag "Momentum": no part changed
+037 behind input:radio lag "Quality": no part changed
+038 behind input:radio lag "Value": no part changed
+039 behind input:radio lag "Low volatility": no part changed
+040 behind input:radio lag "Alpha": no part changed
+041 behind input:radio lag "Equal weight": no part changed
+042 c-lag button "Figures: Nifty 200 Momentum 30 under its bes": today: P17F13w→P17F13Tw; behind: P2F2w→P2F2Tw; c-lag: PFw→PFTw || page 32147→32464
+043 c-wait button "Figures: The longest wait of 27 style indice": today: P17F13w→P17F13Tw; behind: P2F2w→P2F2Tw; c-wait: PFw→PFTw || page 32147→32464
+044  a "Look up any index": no part changed || JUMP -1209px ; EDGE long "−10.3%" 370..422
+045 c-ends button "Figures: The best three and the worst three ": list: 3660→3978px; c-ends: PFw→PFTw || page 32147→32464
+046 list a "see them": no part changed || JUMP -9626px
+047 all summary "Every index: all 147 Find one by name, or so": list: 3660→2453px; all: Tw→w || page 32147→30939
+048 all input:search "Find": all: Tw→w
+049 all input:radio kind "All 147": no part changed
+050 all input:radio kind "Sizes 23": no part changed
+051 all input:radio kind "Styles 48": no part changed
+052 all input:radio kind "Themes 39": no part changed
+053 all input:radio kind "Sectors 37": no part changed
+054 all div "Every index": list: P2F2Tw→P3F3Tw; all: Tw→PFTw
+     NOT BACK after undoing: list: P2F2Tw→P3F3Tw; all: Tw→PFTw
+055 all button "Index": no part changed || EDGE long "−10.3%" 370..422
+056 all button "From the high": no part changed || JUMP -15px
+057 all button "First day": no part changed || JUMP -5px ; EDGE long "−2.0%" -25..18 ; EDGE long "−0.8%" -25..18 ; EDGE long "−2.5%" -25..18 ; EDGE long "−2.6%" -25..18 ; EDGE long "−2.4%" -25..18 ; EDGE long "−2.6%" -25..18 ; EDGE long "+0.3%" -25..18 ; EDGE long "−2.1%" -25..18
+058 all button "Pharma (medicines)": list: P2F2Tw→P3F3Tw; all: Tw→PFTw
+059 all button "Non-Cyclical Consumer": list: P2F2Tw→P3F3Tw; all: Tw→PFTw || EDGE long "−3.6%" -25..18 ; EDGE long "+5.7%" -25..18 ; EDGE long "−3.5%" -25..18 ; EDGE long "−1.7%" -25..18 ; EDGE long "−2.9%" -25..18 ; EDGE long "−2.7%" -25..18 ; EDGE long "−2.2%" -25..18
+060 all button "Telecommunications": list: P2F2Tw→P3F3Tw; all: Tw→PFTw || EDGE long "−4.1%" -25..18 ; EDGE long "+2.3%" -25..18 ; EDGE long "−8.4%" -25..18 ; EDGE long "−7.3%" -25..18 ; EDGE long "−7.8%" -25..18 ; EDGE long "+1.6%" -25..18 ; EDGE long "−2.5%" -25..18 ; EDGE long "+0.3%" -25..18
+061 past summary "Where does each stand against its own past? ": list: P2F2Tw→PFTw; past: PFTw→w; c-yard: PFw→- || page 32147→30825
+062 c-yard button "Figures: How far six indices stand from thre": list: 3660→3978px; past: 1431→1749px; c-yard: PFw→PFTw || page 32147→32464
+063 c-dear button "Figures: The place of six indices among thei": price: P5F5w→P5F5Tw; c-dear: PFw→PFTw || page 32147→32464
+064 price select:select-one "Index": no part changed
+065 c-one button "Figures: Nifty 50": price: P5F5w→P5F5Tw; c-one: PFw→PFTw || page 32147→32464
+066 counted summary "How it is counted All companies added togeth": price: 5551→5322px; counted: 318→89px || page 32147→31918
+067 whole summary "The whole record since 2012 Price to profit,": price: P5F5w→P4F4w; whole: PFw→w; c-whole: PFw→- || page 32147→31416
+068 whole select:select-one "Index": no part changed
+069 whole input:radio meas "Price to profit": no part changed
+070 whole input:radio meas "Price to book": price: 5551→5503px; whole: 819→771px || page 32147→32099
+071 whole input:radio meas "Yield": price: 5551→5530px; whole: 819→798px; c-whole: 392→371px || page 32147→32126
+072 c-whole button "Figures: Nifty 50": price: P5F5w→P5F5Tw; whole: PFw→PFTw; c-whole: PFw→PFTw || page 32147→32464
+073 file summary "Can I have the figures? One file: 520 weeks ": price: 5551→5318px; file: 321→88px || page 32147→31914
+074 file button "Save the file (CSV)": price: 5551→5584px; file: 321→354px || page 32147→32180
+     NOT BACK after undoing: price: 5551→5584px; file: 321→354px
+075 c-profit button "Figures: Growth of profit without other inco": price: P5F5w→P5F5Tw; c-profit: PFw→PFTw || page 32147→32464
+076 quarters summary "Quarter by quarter since September 2024 Prof": price: P5F5w→P4F4w; quarters: PFw→w; c-quart: PFw→- || page 32147→30771
+077 quarters select:select-one "Index": no part changed
+078 quarters input:radio what "Profit": no part changed
+079 quarters input:radio what "Sales": no part changed
+080 quarters input:radio who "All companies": no part changed
+081 quarters input:radio who "Without finance": no part changed
+082 c-quart button "Figures: Total Market": price: P5F5w→P5F5Tw; quarters: PFw→PFTw; c-quart: PFw→PFTw || page 32147→32464
+083 better input:radio half "A short list": no part changed
+084 better input:radio half "All 24": better: 6141→6648px; c-half: 433→940px || page 32147→32654
+085 c-half button "Figures: Points a year ahead of the Nifty 50": better: 6141→6459px; c-half: PFw→PFTw || page 32147→32464
+086 c-best button "Figures: The five best styles, themes and se": better: 6141→6459px; c-best: PFw→PFTw || page 32147→32464
+087 years summary "And the styles, year by year? None led the i": better: P6F5Tw→P5F4Tw; years: PFw→w; c-cal: PFw→- || page 32147→31274
+088 c-cal button "Figures: Points ahead of the index each styl": better: 6141→6459px; years: PFw→PFTw; c-cal: PFw→PFTw || page 32147→32464
+089 c-blind button "Figures: Of 100 lists of 20 shares drawn by ": better: 6141→6459px; c-blind: PFw→PFTw || page 32147→32464
+090 falls summary "Each size, year by year The change of every ": better: P6F5Tw→P5F5w; falls: PTw→w; c-falls: Pw→- || page 32147→30894
+091 falls div "Each size, year by year: figures": no part changed
+092 ten summary "Does it help to leave when it falls below it": better: P6F5Tw→P5F4Tw; ten: PFw→w; c-ten: PFw→- || page 32147→31313
+093 c-ten button "Figures: Money since March 2000": better: 6141→6459px; ten: PFw→PFTw; c-ten: PFw→PFTw || page 32147→32464
+094 ages summary "How old each figure is Prices of 1 January 2": ages: Tw→w || page 32147→31807
+095 kinds summary "What the marks mean Blue is the market and i": kinds: 442→80px || JUMP 8px ; page 32147→31785
+pressed 95; done

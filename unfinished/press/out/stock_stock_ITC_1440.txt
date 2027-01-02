@@ -1,0 +1,107 @@
+# stock?stock=ITC 1440: 75 controls in 44 kinds; height 11957
+  AT REST OVER h1 549x7 "ITC closed at ₹297.25." | "+0.3%, nothing unusual for it."
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar a .on-link x1: Screener
+  KIND bar button .act x1: Add to your list
+  KIND bar button .act x1: More
+  KIND stops a . x4: Price | Profit | Money | Owners
+  KIND bar a . x1: Prices to the close of Fri
+  KIND share a . x1: The rules and their prices
+  KIND share a . x1: The plan, on Actions
+  KIND answers a . x5: 1How is it doing? Down 18% | 2What does it earn? Keeps  | 3What is paid for it? 22 t | 4Is the money there? Build
+  KIND share input:radio . x5: 6 months | 1 year | 3 years | 5 years
+  KIND c-life button .figs x1: Figures: The price of ITC,
+  KIND own input:radio . x4: Price | 50-day average | Against the market | Money traded
+  KIND own a .on-link x1: Open the result: Jul–Sep 2
+  KIND c-three button .figs x1: Figures: Share, sector and
+  KIND c-place button .figs x1: Figures: Its place among t
+  KIND own a . x1: All of everyday goods, on 
+  KIND rulefold summary . x1: The rules for it Two that 
+  KIND madefold summary . x1: How its place is made 230t
+  KIND nav a .on-link x2: The five answers | Next: What does it earn?
+  KIND c-hundred button .figs x1: Figures: Of each 100 rupee
+  KIND c-steps button .figs x1: Figures: July to September
+  KIND - input:radio . x2: By quarter | By year
+  KIND - input:radio . x3: A share | Profit | Sales
+  KIND - input:radio . x1: Of ₹100
+  KIND c-quarters button .figs x1: Figures: Profit for each s
+  KIND rdfold summary . x1: What did the price do afte
+  KIND c-rd button .figs x1: Figures: The move of the t
+  KIND rocfold summary . x1: What does it earn on each 
+  KIND nav a .on-link x2: The five answers | Next: What is paid for it?
+  KIND c-area button .figs x1: Figures: In two years the 
+  KIND c-times button .figs x1: Figures: How many times a 
+  KIND nav a .on-link x2: The five answers | Next: Is the money there?
+  KIND c-money button .figs x1: Figures: Money, three year
+  KIND cashfold summary . x1: Year by year Twelve years,
+  KIND c-cash button .figs x1: Figures: Money in from the
+  KIND lendfold summary . x1: What its lenders took of e
+  KIND c-lend button .figs x1: Figures: Of each 100 rupee
+  KIND nav a .on-link x2: The five answers | Next: Who holds it?
+  KIND c-own button .figs x1: Figures: Shares held by fo
+  KIND c-tr button .figs x1: Figures: Traded on a usual
+  KIND nav a .on-link x1: The five answers
+  KIND owners a . x1: The sector, everyday goods
+  KIND owners a . x1: All shares side by side: S
+001 bar button "Add to your list": no part changed
+002 bar button "More": moreof: -→w [opens moreof]
+     moreof holds 2: button x1 Copy a short link ; a x1 Its chart on Tradi
+003 moreof button "Copy a short link" in "More": no part changed
+004 stops a "Price": no part changed || JUMP -45px
+005 stops a "Profit": no part changed || JUMP -45px
+006 stops a "Money": no part changed
+007 stops a "Owners": no part changed
+008 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+009 share a "The rules and their prices": no part changed || JUMP -2612px
+010 answers a "1How is it doing? Down 18% in a year The Nif": no part changed || JUMP -597px
+011 answers a "2What does it earn? Keeps ₹23 of each ₹100 i": no part changed || JUMP -3147px
+012 answers a "3What is paid for it? 22 times a year’s prof": no part changed || JUMP -4389px
+013 answers a "4Is the money there? Buildings and machines ": no part changed || JUMP -5147px
+014 answers a "5Who holds it, can I sell? ₹351 Cr a day Tra": no part changed || JUMP -5656px
+015 share input:radio span "6 months": no part changed || JUMP 276px
+016 share input:radio span "1 year": no part changed
+017 share input:radio span "3 years": no part changed
+018 share input:radio span "5 years": no part changed
+019 share input:radio span "All": no part changed
+020 c-life button "Figures: The price of ITC, 1 January 2026 to": c-life: PFw→PFTw || page 11957→12275
+021 own input:radio over "Price": no part changed
+022 own input:radio over "50-day average": no part changed
+023 own input:radio over "Against the market": no part changed
+024 own input:radio over "Money traded": no part changed
+025 own a "Open the result: Jul–Sep 2026": no part changed || JUMP -3191px
+026 c-three button "Figures: Share, sector and market over one, ": own: 2242→2446px; c-three: PFw→PFTw || JUMP 28px ; page 11957→12161
+027 c-place button "Figures: Its place among the shares that pas": own: 2242→2559px; c-place: PFw→PFTw || page 11957→12275
+028 rulefold summary "The rules for it Two that buy, each with its": own: 2242→1982px; rulefold: Tw→w || page 11957→11698
+029 madefold summary "How its place is made 230th of all 750 by a ": own: 2242→1760px; madefold: Tw→w || page 11957→11475
+030 nav a "The five answers": no part changed || JUMP 2674px
+031 nav a "Next: What does it earn?": no part changed || JUMP -548px
+032 c-hundred button "Figures: Of each 100 rupees of sales": c-hundred: PFw→PFTw || page 11957→12199
+033 c-steps button "Figures: July to September 2026 against a ye": c-steps: PFw→PFTw || page 11957→12199
+034  input:radio by "By quarter": no part changed
+035  input:radio by "By year": no part changed || page 11957→11955
+036  input:radio what "A share": no part changed
+037  input:radio what "Profit": no part changed
+038  input:radio what "Sales": c-quarters: 571→540px || page 11957→11926
+039  input:radio what "Of ₹100": no part changed
+040 c-quarters button "Figures: Profit for each share, in rupees, q": c-quarters: PFw→PFTw || page 11957→12275
+041 rdfold summary "What did the price do after each result? The": rdfold: PFw→w; c-rd: PFw→- || page 11957→11489
+042 c-rd button "Figures: The move of the trading day after e": rdfold: PFw→PFTw; c-rd: PFw→PFTw || page 11957→12275
+043 rocfold summary "What does it earn on each ₹100 in the busine": rocfold: 119→61px || page 11957→11900
+044 nav a "The five answers": no part changed || JUMP 4349px
+045 nav a "Next: What is paid for it?": no part changed || JUMP -521px
+046 c-area button "Figures: In two years the price went from ₹4": paid: P2F2w→P2F2Tw; c-area: PFw→PFTw || page 11957→12124
+047 c-times button "Figures: How many times a year’s profit was ": paid: P2F2w→P2F2Tw; c-times: PFw→PFTw || page 11957→12275
+048 nav a "The five answers": no part changed || JUMP 4628px
+049 nav a "Next: Is the money there?": no part changed || JUMP -623px
+050 c-money button "Figures: Money, three years to March 2026": money: P3F3w→P3F3Tw; c-money: PFw→PFTw
+051 cashfold summary "Year by year Twelve years, to March 2026.": money: P3F3w→P2F2w; cashfold: PFw→w; c-cash: PFw→- || page 11957→11546
+052 c-cash button "Figures: Money in from the business and mone": money: P3F3w→P3F3Tw; cashfold: PFw→PFTw; c-cash: PFw→PFTw || page 11957→12275
+053 lendfold summary "What its lenders took of each ₹100 Less than": money: P3F3w→P2F2w; lendfold: PFw→w; c-lend: PFw→- || page 11957→11686
+054 c-lend button "Figures: Of each 100 rupees earned before in": money: P3F3w→P3F3Tw; lendfold: PFw→PFTw; c-lend: PFw→PFTw || page 11957→12275
+055 nav a "The five answers": no part changed || JUMP 5273px
+056 nav a "Next: Who holds it?": no part changed || JUMP -921px
+057 c-own button "Figures: Shares held by foreign holders, Ind": owners: P2F2w→P2F2Tw; c-own: PFw→PFTw || page 11957→12275
+058 c-tr button "Figures: Traded on a usual day of each month": owners: P2F2w→P2F2Tw; c-tr: PFw→PFTw || page 11957→12275
+059 nav a "The five answers": no part changed || JUMP 5942px
+pressed 59; done

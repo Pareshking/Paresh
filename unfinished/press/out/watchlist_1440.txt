@@ -1,0 +1,24 @@
+# watchlist 1440: 25 controls in 12 kinds; height 2726
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND stops a . x3: Shares | Your list | Due
+  KIND bar a . x1: Prices to the close of Fri
+  KIND mine input:text . x1: Add a share by name or cod
+  KIND mine button .mini x1: Paste a list
+  KIND mark summary . x1: Why 10%? Away for longer, 
+  KIND split summary . x1: Did a split fool me? No. S
+  KIND split a . x1: See it on Data
+  KIND name summary . x1: What if a name changes? Wh
+  KIND cannot summary . x1: What can this page not tel
+  KIND - a . x2: Is it only my share? Marke | Find another share: Screen
+001 stops a "Shares": no part changed
+002 stops a "Your list": no part changed || JUMP -45px
+003 stops a "Due": no part changed || JUMP -39px
+004 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+005 mine input:text "Add a share by name or code": no part changed || OVER tools 20x6 "ITCHOTELS" | "comes back with “Paste a list”. If you k"
+006 mine button "Paste a list": no part changed || JUMP -69px ; page 2726→2738
+007 mark summary "Why 10%? Away for longer, the mark is higher": mark: 336→62px || page 2738→2465
+008 split summary "Did a split fool me? No. Splits are taken ou": split: 187→61px || page 2738→2613
+009 name summary "What if a name changes? What you typed stays": name: 195→61px || page 2738→2604
+010 cannot summary "What can this page not tell me? Why it fell,": cannot: 144→61px || page 2738→2655
+pressed 10; done

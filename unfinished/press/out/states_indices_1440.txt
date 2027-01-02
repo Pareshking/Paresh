@@ -1,0 +1,86 @@
+# indices 1440: switches lag (Momentum / Quality / Value / Low volatility / Alpha / Equal weight), kind (All 147 / Sizes 23 / Styles 48 / Themes 39 / Sectors 37), meas (Price to profit / Price to book / Yield), what (Profit / Sales), who (All companies / Without finance), half (A short list / All 24)
+
+## lag
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Momentum 22787, Quality 22787, Value 22787, Low volatility 22787, Alpha 22787, Equal weight 22787
+
+## kind
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights All 147 22787, Sizes 23 22787, Styles 48 22787, Themes 39 22787, Sectors 37 22787
+
+## meas
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Price to profit 22787, Price to book 22736, Yield 22754
+
+## what
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Profit 22787, Sales 22787
+
+## who
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights All companies 22787, Without finance 22787
+
+## half
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights A short list 22787, All 24 23264
+
+## lag x meas
+  every part has the same picture, figures, caption, rows and controls in all 18 states
+  heights Momentum + Price to profit 22787, Momentum + Price to book 22736, Momentum + Yield 22754, Quality + Price to profit 22787, Quality + Price to book 22736, Quality + Yield 22754, Value + Price to profit 22787, Value + Price to book 22736, Value + Yield 22754, Low volatility + Price to profit 22787, Low volatility + Price to book 22736, Low volatility + Yield 22754, Alpha + Price to profit 22787, Alpha + Price to book 22736, Alpha + Yield 22754, Equal weight + Price to profit 22787, Equal weight + 
+
+## lag x what
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + Profit 22787, Momentum + Sales 22787, Quality + Profit 22787, Quality + Sales 22787, Value + Profit 22787, Value + Sales 22787, Low volatility + Profit 22787, Low volatility + Sales 22787, Alpha + Profit 22787, Alpha + Sales 22787, Equal weight + Profit 22787, Equal weight + Sales 22787
+
+## lag x who
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + All companies 22787, Momentum + Without finance 22787, Quality + All companies 22787, Quality + Without finance 22787, Value + All companies 22787, Value + Without finance 22787, Low volatility + All companies 22787, Low volatility + Without finance 22787, Alpha + All companies 22787, Alpha + Without finance 22787, Equal weight + All companies 22787, Equal weight + Without finance 22787
+
+## lag x half
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + A short list 22787, Momentum + All 24 23264, Quality + A short list 22787, Quality + All 24 23264, Value + A short list 22787, Value + All 24 23264, Low volatility + A short list 22787, Low volatility + All 24 23264, Alpha + A short list 22787, Alpha + All 24 23264, Equal weight + A short list 22787, Equal weight + All 24 23264
+
+## kind x meas
+  every part has the same picture, figures, caption, rows and controls in all 15 states
+  heights All 147 + Price to profit 22787, All 147 + Price to book 22736, All 147 + Yield 22754, Sizes 23 + Price to profit 22787, Sizes 23 + Price to book 22736, Sizes 23 + Yield 22754, Styles 48 + Price to profit 22787, Styles 48 + Price to book 22736, Styles 48 + Yield 22754, Themes 39 + Price to profit 22787, Themes 39 + Price to book 22736, Themes 39 + Yield 22754, Sectors 37 + Price to profit 22787, Sectors 37 + Price to book 22736, Sectors 37 + Yield 22754
+
+## kind x what
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + Profit 22787, All 147 + Sales 22787, Sizes 23 + Profit 22787, Sizes 23 + Sales 22787, Styles 48 + Profit 22787, Styles 48 + Sales 22787, Themes 39 + Profit 22787, Themes 39 + Sales 22787, Sectors 37 + Profit 22787, Sectors 37 + Sales 22787
+
+## kind x who
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + All companies 22787, All 147 + Without finance 22787, Sizes 23 + All companies 22787, Sizes 23 + Without finance 22787, Styles 48 + All companies 22787, Styles 48 + Without finance 22787, Themes 39 + All companies 22787, Themes 39 + Without finance 22787, Sectors 37 + All companies 22787, Sectors 37 + Without finance 22787
+
+## kind x half
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + A short list 22787, All 147 + All 24 23264, Sizes 23 + A short list 22787, Sizes 23 + All 24 23264, Styles 48 + A short list 22787, Styles 48 + All 24 23264, Themes 39 + A short list 22787, Themes 39 + All 24 23264, Sectors 37 + A short list 22787, Sectors 37 + All 24 23264
+
+## meas x what
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + Profit 22787, Price to profit + Sales 22787, Price to book + Profit 22736, Price to book + Sales 22736, Yield + Profit 22754, Yield + Sales 22754
+
+## meas x who
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + All companies 22787, Price to profit + Without finance 22787, Price to book + All companies 22736, Price to book + Without finance 22736, Yield + All companies 22754, Yield + Without finance 22754
+
+## meas x half
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + A short list 22787, Price to profit + All 24 23264, Price to book + A short list 22736, Price to book + All 24 23213, Yield + A short list 22754, Yield + All 24 23230
+
+## what x who
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Profit + All companies 22787, Profit + Without finance 22787, Sales + All companies 22787, Sales + Without finance 22787
+
+## what x half
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Profit + A short list 22787, Profit + All 24 23264, Sales + A short list 22787, Sales + All 24 23264
+
+## who x half
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights All companies + A short list 22787, All companies + All 24 23264, Without finance + A short list 22787, Without finance + All 24 23264
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 22787, dark 22787
+done

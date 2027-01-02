@@ -1,0 +1,273 @@
+# sectors 390: 355 controls in 120 kinds; height 53219
+  KIND - a .skip x1: Skip to the first part
+  KIND site button .menu-btn x1: Sectors
+  KIND stops a . x4: Today | My share | Profit | Past
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND list input:radio . x2: Sectors | Industries
+  KIND list input:radio . x4: Strength | Breadth | Largest | Fell 15%
+  KIND s-healthcare summary . x1: Healthcare 67 companies al
+  KIND s-healthcare a .nl x10: Divi’s Laboratories | Glenmark Pharmaceuticals | Laurus Labs | Sai Life Sciences
+  KIND s-healthcare button .figs x1: Figures: Healthcare
+  KIND s-healthcare summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s five indice
+  KIND s-healthcare button .shut x1: Close healthcare
+  KIND s-consumer-services summary . x1: Consumer services 43 compa
+  KIND s-consumer-services a .nl x10: Leela Palaces Hotels & Res | Eternal | Meesho | Indian Hotels Co.
+  KIND s-consumer-services button .figs x1: Figures: Consumer services
+  KIND s-consumer-services summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s two indices
+  KIND s-consumer-services button .shut x1: Close consumer services
+  KIND s-automobile-and-auto-components summary . x1: Automobiles 50 companies a
+  KIND s-automobile-and-auto-components a .nl x10: Sona BLW Precision Forging | Ather Energy | Sansera Engineering | Force Motors
+  KIND s-automobile-and-auto-components button .figs x1: Figures: Automobiles
+  KIND s-automobile-and-auto-components summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-automobile-and-auto-components button .shut x1: Close automobiles
+  KIND s-textiles summary . x1: Textiles 12 companies also
+  KIND s-textiles a .nl x10: Indo Count Industries | Pearl Global Industries | Welspun Living | Gokaldas Exports
+  KIND s-textiles button .figs x1: Figures: Textiles
+  KIND s-textiles summary . x3: Its middle company over tw | Over other spans | All 12: returns, falls, vo
+  KIND s-textiles button .shut x1: Close textiles
+  KIND s-oil-gas-consumable-fuels summary . x1: Oil and gas 19 companies +
+  KIND s-oil-gas-consumable-fuels a .nl x10: Aegis Logistics | Aegis Vopak Terminals | Petronet LNG | Indian Oil Corporation
+  KIND s-oil-gas-consumable-fuels button .figs x1: Figures: Oil and gas
+  KIND s-oil-gas-consumable-fuels summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s two indices
+  KIND s-oil-gas-consumable-fuels button .shut x1: Close oil and gas
+  KIND s-information-technology summary . x1: Technology 40 companies +5
+  KIND s-information-technology a .nl x10: Coforge | Cyient | L&T Technology Services | Persistent Systems
+  KIND s-information-technology button .figs x1: Figures: Technology
+  KIND s-information-technology summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s two indices
+  KIND s-information-technology button .shut x1: Close technology
+  KIND s-realty summary . x1: Property 20 companies +3 −
+  KIND s-realty a .nl x10: Phoenix Mills | DLF | Sunteck Realty | Lodha Developers
+  KIND s-realty button .figs x1: Figures: Property
+  KIND s-realty summary . x4: Its index and its companie | Over other spans | The exchange’s index for i | All 20: returns, falls, vo
+  KIND s-realty button .shut x1: Close property
+  KIND s-services summary . x1: Services 24 companies: por
+  KIND s-services a .nl x10: International Gemological  | Shadowfax Technologies | Knowledge Marine & Enginee | Shreeji Shipping Global
+  KIND s-services button .figs x1: Figures: Services
+  KIND s-services summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-services button .shut x1: Close services
+  KIND s-fast-moving-consumer-goods summary . x1: Everyday goods 43 companie
+  KIND s-fast-moving-consumer-goods a .nl x10: Honasa Consumer | Allied Blenders and Distil | Marico | Kwality Wall’s (India)
+  KIND s-fast-moving-consumer-goods button .figs x1: Figures: Everyday goods
+  KIND s-fast-moving-consumer-goods summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s two indices
+  KIND s-fast-moving-consumer-goods button .shut x1: Close everyday goods
+  KIND s-financial-services summary . x1: Finance 117 companies −2 −
+  KIND s-financial-services a .nl x10: Anand Rathi Wealth | Motilal Oswal Financial Se | Kotak Mahindra Bank | Billionbrains Garage Ventu
+  KIND s-financial-services button .figs x1: Figures: Finance
+  KIND s-financial-services summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s twelve indi
+  KIND s-financial-services button .shut x1: Close finance
+  KIND s-consumer-durables summary . x1: Household goods 40 compani
+  KIND s-consumer-durables a .nl x10: Kalyan Jewellers India | Shaily Engineering Plastic | Sky Gold and Diamonds | Timex Group India
+  KIND s-consumer-durables button .figs x1: Figures: Household goods
+  KIND s-consumer-durables summary . x4: Its index and its companie | Over other spans | The exchange’s index for i | All 40: returns, falls, vo
+  KIND s-consumer-durables button .shut x1: Close household goods
+  KIND s-capital-goods summary . x1: Capital goods 120 companie
+  KIND s-capital-goods a .nl x10: Greaves Cotton | Diamond Power Infrastructu | Aditya Infotech | Unimech Aerospace and Manu
+  KIND s-capital-goods button .figs x1: Figures: Capital goods
+  KIND s-capital-goods summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-capital-goods button .shut x1: Close capital goods
+  KIND s-chemicals summary . x1: Chemicals 44 companies −5 
+  KIND s-chemicals a .nl x10: Madhya Bharat Agro Product | Navin Fluorine Internation | Sudeep Pharma | Aether Industries
+  KIND s-chemicals button .figs x1: Figures: Chemicals
+  KIND s-chemicals summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-chemicals button .shut x1: Close chemicals
+  KIND s-metals-mining summary . x1: Metals and mining 27 compa
+  KIND s-metals-mining a .nl x10: SG Mart | JSW Steel | JAI Balaji Industries | Jindal Steel
+  KIND s-metals-mining button .figs x1: Figures: Metals and mining
+  KIND s-metals-mining summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-metals-mining button .shut x1: Close metals and mining
+  KIND s-power summary . x1: Power 23 companies −9 0
+  KIND s-power a .nl x10: Clean Max Enviro Energy So | ACME Solar Holdings | NHPC | Power Grid Corporation of 
+  KIND s-power button .figs x1: Figures: Power
+  KIND s-power summary . x4: Its index and its companie | Over other spans | The exchange’s index for i | All 23: returns, falls, vo
+  KIND s-power button .shut x1: Close power
+  KIND s-construction-materials summary . x1: Building materials 12 comp
+  KIND s-construction-materials a .nl x10: Grasim Industries | Nuvoco Vistas Corporation | JSW Cement | UltraTech Cement
+  KIND s-construction-materials button .figs x1: Figures: Building material
+  KIND s-construction-materials summary . x4: Its index and its companie | Over other spans | The exchange’s index for i | All 12: returns, falls, vo
+  KIND s-construction-materials button .shut x1: Close building materials
+  KIND s-telecommunication summary . x1: Telecom 12 companies −14 −
+  KIND s-telecommunication a .nl x10: Bharti Airtel | Sterlite Technologies | Bharti Hexacom | Tata Communications
+  KIND s-telecommunication button .figs x1: Figures: Telecom
+  KIND s-telecommunication summary . x5: Its index and its companie | Over other spans | Its finer kinds | The exchange’s index for i
+  KIND s-telecommunication button .shut x1: Close telecom
+  KIND s-construction summary . x1: Construction 23 companies 
+  KIND s-construction a .nl x10: Engineers India | Larsen & Toubro | Cemindia Projects | Ceigall India
+  KIND s-construction button .figs x1: Figures: Construction
+  KIND s-construction summary . x4: Its index and its companie | Over other spans | The exchange’s index for i | All 23: returns, falls, vo
+  KIND s-construction button .shut x1: Close construction
+  KIND list button .gap x1: Four more, not ranked: few
+  KIND list a . x1: The sectors of the 20 on o
+  KIND list select:select-one . x1: Pick a sector
+  KIND c-map button .figs x1: Figures: 18 sectors
+  KIND list button .wordpick x1: Metals and mining
+  KIND c-one button .figs x1: Figures: 18 sectors in 202
+  KIND lift summary . x1: Who did the lifting since 
+  KIND c-lift button .figs x1: Figures: Points each secto
+  KIND - a .on-link x1: Is it my share?
+  KIND share input:text . x1: My share
+  KIND share input:range . x1: My share’s change over the
+  KIND c-share button .figs x1: Figures: One dot is one co
+  KIND c-prof button .figs x1: Figures: Change of price a
+  KIND c-last button .figs x1: Figures: How often the thr
+  KIND months summary . x1: Month by month Each sector
+  KIND c-mon button .figs x1: Figures: Each sector in ea
+  KIND falls summary . x1: Falls: how deep, how long?
+  KIND c-deep button .figs x1: Figures: The deepest fall 
+  KIND c-forty button .figs x1: Figures: 16 times a sector
+  KIND c-held button .figs x1: Figures: In which of 14 fa
+  KIND how summary . x1: How to read this page, and
+  KIND past a . x2: Every index, with its pric | How the whole market does:
+  KIND ages summary . x1: How old each figure is Pri
+  KIND kinds summary . x1: What the marks mean Blue i
+001 stops a "Today": no part changed
+002 stops a "My share": no part changed
+003 stops a "Profit": no part changed
+004 stops a "Past": no part changed
+005 bar a "Close of Fri 1 Jan": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+006 list input:radio lv "Sectors": no part changed
+007 list input:radio lv "Industries": list: P21F21Tw→P3F3w; s-healthcare: PFTw→-; s-consumer-services: PFTw→-; s-automobile-and-auto-components: PFTw→-; s-textiles: PFTw→-; s-oil-gas-consumable-fuels: PFTw→-; s-information-technology: PFTw→-; s-realty: PFTw→-; s-services: PFTw→-; s-fast-moving-consumer-goods: PFTw→-; s-financial-services: PFTw→-; s-consumer-durables: PFTw→-; s-capital-goods: PFTw→-; s-chemicals: PFTw→- || page 53219→18041
+008 list input:radio q "Strength": no part changed
+009 list input:radio q "Breadth": list: 41713→41541px || page 53219→53047
+010 list input:radio q "Largest": list: 41713→41491px; s-services: 2146→2121px; s-capital-goods: 2124→2099px || page 53219→52997
+011 list input:radio q "Fell 15%": list: P21F21Tw→P39F21Tw; s-healthcare: PFTw→P2FTw; s-consumer-services: PFTw→P2FTw; s-automobile-and-auto-components: PFTw→P2FTw; s-textiles: PFTw→P2FTw; s-oil-gas-consumable-fuels: PFTw→P2FTw; s-information-technology: PFTw→P2FTw; s-realty: PFTw→P2FTw; s-services: PFTw→P2FTw; s-fast-moving-consumer-goods: PFTw→P2FTw; s-financial-services: PFTw→P2FTw; s-consumer-durables: PFTw→P2FTw; s-capital-goods: PFTw→P2FTw; s-chemicals: PFTw→P2FTw || page 53219→53047
+012 s-healthcare summary "Healthcare 67 companies also ahead last mont": list: P21F21Tw→P20F20Tw; s-healthcare: PFTw→w || page 53219→51199
+013 s-healthcare button "Figures: Healthcare": list: 41713→42030px; s-healthcare: 2083→2400px || page 53219→53536
+014 s-healthcare summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-healthcare: PFTw→P2F2Tw || page 53219→53716
+015 s-healthcare summary "Over other spans": list: 41713→41914px; s-healthcare: 2083→2284px || page 53219→53420
+016 s-healthcare summary "Its finer kinds": list: 41713→41996px; s-healthcare: 2083→2366px || page 53219→53502
+017 s-healthcare summary "The exchange’s five indices for it": list: 41713→42155px; s-healthcare: 2083→2525px || page 53219→53661
+018 s-healthcare summary "All 67: returns, falls, volume, filters Push": list: 41713→42515px; s-healthcare: 2083→2885px || page 53219→54021
+019 s-healthcare button "Close healthcare": list: P21F21Tw→P20F20Tw; s-healthcare: PFTw→w || CONTROL GONE ; page 53219→51199
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-healthcare: PFTw→w
+020 s-consumer-services summary "Consumer services 43 companies +14 +1": list: P21F21Tw→P20F20Tw; s-consumer-services: PFTw→s || page 53219→51205
+021 s-consumer-services button "Figures: Consumer services": list: 41713→42030px; s-consumer-services: 2068→2386px || page 53219→53536
+022 s-consumer-services summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-consumer-services: PFTw→P2F2Tw || page 53219→53852
+023 s-consumer-services summary "Over other spans": list: 41713→41914px; s-consumer-services: 2068→2270px || page 53219→53420
+024 s-consumer-services summary "Its finer kinds": list: 41713→42017px; s-consumer-services: 2068→2373px || page 53219→53524
+025 s-consumer-services summary "The exchange’s two indices for it": list: 41713→41980px; s-consumer-services: 2068→2335px || page 53219→53486
+026 s-consumer-services summary "All 43: returns, falls, volume, filters Push": list: 41713→42515px; s-consumer-services: 2068→2871px || page 53219→54021
+027 s-consumer-services button "Close consumer services": list: P21F21Tw→P20F20Tw; s-consumer-services: PFTw→s || CONTROL GONE ; page 53219→51205
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-consumer-services: PFTw→s
+028 s-automobile-and-auto-components summary "Automobiles 50 companies also ahead last mon": list: P21F21Tw→P20F20Tw; s-automobile-and-auto-components: PFTw→w || page 53219→51205
+029 s-automobile-and-auto-components button "Figures: Automobiles": list: 41713→42030px; s-automobile-and-auto-components: 2077→2394px || page 53219→53536
+030 s-automobile-and-auto-components summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-automobile-and-auto-components: PFTw→P2F2Tw || page 53219→53716
+031 s-automobile-and-auto-components summary "Over other spans": list: 41713→41914px; s-automobile-and-auto-components: 2077→2278px || page 53219→53420
+032 s-automobile-and-auto-components summary "Its finer kinds": list: 41713→41916px; s-automobile-and-auto-components: 2077→2280px || page 53219→53422
+033 s-automobile-and-auto-components summary "The exchange’s index for it": list: 41713→41921px; s-automobile-and-auto-components: 2077→2286px || page 53219→53428
+034 s-automobile-and-auto-components summary "All 50: returns, falls, volume, filters Push": list: 41713→42515px; s-automobile-and-auto-components: 2077→2880px || page 53219→54021 ; EDGE s-automobile-and-auto-components "+8.8%" 359..402 ; EDGE s-automobile-and-auto-components "+7.6%" 359..402 ; EDGE s-automobile-and-auto-components "+8.8%" 359..402 ; EDGE s-automobile-and-auto-components "+30.1%" 349..402 ; EDGE s-automobile-and-auto-components "+12.9%" 349..402 ; EDGE s-automobile-and-auto-components "+18.5%" 349..402 ; EDGE s-automobile-and-auto-components "+16.0%" 349..402 ; EDGE s-automobile-and-auto-components "+9.6%" 359..402
+035 s-automobile-and-auto-components button "Close automobiles": list: P21F21Tw→P20F20Tw; s-automobile-and-auto-components: PFTw→w || CONTROL GONE ; page 53219→51205
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-automobile-and-auto-components: PFTw→w
+036 s-textiles summary "Textiles 12 companies also ahead last month ": list: P21F21Tw→P20F20Tw; s-textiles: PFTw→w || page 53219→51322
+037 s-textiles button "Figures: Textiles": list: 41713→42030px; s-textiles: 1960→2277px || page 53219→53536
+038 s-textiles summary "Its middle company over twelve months": list: P21F21Tw→P22F22Tw; s-textiles: PFTw→P2F2Tw || page 53219→53674
+039 s-textiles summary "Over other spans": list: 41713→41914px; s-textiles: 1960→2161px || page 53219→53420
+040 s-textiles summary "All 12: returns, falls, volume, filters Push": list: 41713→42515px; s-textiles: 1960→2762px || page 53219→54021
+041 s-textiles button "Close textiles": list: P21F21Tw→P20F20Tw; s-textiles: PFTw→w || CONTROL GONE ; page 53219→51322
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-textiles: PFTw→w
+042 s-oil-gas-consumable-fuels summary "Oil and gas 19 companies +7 0": list: P21F21Tw→P20F20Tw; s-oil-gas-consumable-fuels: PFTw→s || page 53219→51174
+043 s-oil-gas-consumable-fuels button "Figures: Oil and gas": list: 41713→42030px; s-oil-gas-consumable-fuels: 2099→2417px || page 53219→53536
+044 s-oil-gas-consumable-fuels summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-oil-gas-consumable-fuels: PFTw→P2F2Tw || page 53219→53716
+045 s-oil-gas-consumable-fuels summary "Over other spans": list: 41713→41914px; s-oil-gas-consumable-fuels: 2099→2301px || page 53219→53420
+046 s-oil-gas-consumable-fuels summary "Its finer kinds": list: 41713→42034px; s-oil-gas-consumable-fuels: 2099→2421px || page 53219→53540
+047 s-oil-gas-consumable-fuels summary "The exchange’s two indices for it": list: 41713→41980px; s-oil-gas-consumable-fuels: 2099→2367px || page 53219→53486
+048 s-oil-gas-consumable-fuels summary "All 19: returns, falls, volume, filters Push": list: 41713→42515px; s-oil-gas-consumable-fuels: 2099→2902px || page 53219→54021
+049 s-oil-gas-consumable-fuels button "Close oil and gas": list: P21F21Tw→P20F20Tw; s-oil-gas-consumable-fuels: PFTw→s || CONTROL GONE ; page 53219→51174
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-oil-gas-consumable-fuels: PFTw→s
+050 s-information-technology summary "Technology 40 companies +5 −1": list: P21F21Tw→P20F20Tw; s-information-technology: PFTw→s || page 53219→51221
+051 s-information-technology button "Figures: Technology": list: 41713→42030px; s-information-technology: 2052→2370px || page 53219→53536
+052 s-information-technology summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-information-technology: PFTw→P2F2Tw || page 53219→53716
+053 s-information-technology summary "Over other spans": list: 41713→41914px; s-information-technology: 2052→2254px || page 53219→53420
+054 s-information-technology summary "Its finer kinds": list: 41713→41954px; s-information-technology: 2052→2293px || page 53219→53460
+055 s-information-technology summary "The exchange’s two indices for it": list: 41713→41980px; s-information-technology: 2052→2320px || page 53219→53486
+056 s-information-technology summary "All 40: returns, falls, volume, filters Push": list: 41713→42515px; s-information-technology: 2052→2855px || page 53219→54021
+057 s-information-technology button "Close technology": list: P21F21Tw→P20F20Tw; s-information-technology: PFTw→s || CONTROL GONE ; page 53219→51221
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-information-technology: PFTw→s
+058 s-realty summary "Property 20 companies +3 −3": list: P21F21Tw→P20F20Tw; s-realty: PFTw→s || page 53219→51229
+059 s-realty button "Figures: Property": list: 41713→42030px; s-realty: 2044→2362px || page 53219→53536
+060 s-realty summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-realty: PFTw→P2F2Tw || page 53219→53716
+061 s-realty summary "Over other spans": list: 41713→41914px; s-realty: 2044→2246px || page 53219→53420
+062 s-realty summary "The exchange’s index for it": list: 41713→41921px; s-realty: 2044→2253px || page 53219→53428
+063 s-realty summary "All 20: returns, falls, volume, filters Push": list: 41713→42515px; s-realty: 2044→2847px || page 53219→54021
+064 s-realty button "Close property": list: P21F21Tw→P20F20Tw; s-realty: PFTw→s || CONTROL GONE ; page 53219→51229
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-realty: PFTw→s
+065 s-services summary "Services 24 companies: ports, transport, bus": list: P21F21Tw→P20F20Tw; s-services: PFTw→w || page 53219→51152
+066 s-services button "Figures: Services": list: 41713→42030px; s-services: 2146→2463px || page 53219→53536
+067 s-services summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-services: PFTw→P2F2Tw || page 53219→53852
+068 s-services summary "Over other spans": list: 41713→41914px; s-services: 2146→2347px || page 53219→53420
+069 s-services summary "Its finer kinds": list: 41713→42054px; s-services: 2146→2487px || page 53219→53560
+070 s-services summary "The exchange’s index for it": list: 41713→41943px; s-services: 2146→2376px || page 53219→53449
+071 s-services summary "All 24: returns, falls, volume, filters Push": list: 41713→42515px; s-services: 2146→2948px || page 53219→54021
+072 s-services button "Close services": list: P21F21Tw→P20F20Tw; s-services: PFTw→w || CONTROL GONE ; page 53219→51152
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-services: PFTw→w
+073 s-fast-moving-consumer-goods summary "Everyday goods 43 companies +1 0": list: P21F21Tw→P20F20Tw; s-fast-moving-consumer-goods: PFTw→s || page 53219→51212
+074 s-fast-moving-consumer-goods button "Figures: Everyday goods": list: 41713→42030px; s-fast-moving-consumer-goods: 2061→2379px || page 53219→53536
+075 s-fast-moving-consumer-goods summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-fast-moving-consumer-goods: PFTw→P2F2Tw || page 53219→53716
+076 s-fast-moving-consumer-goods summary "Over other spans": list: 41713→41914px; s-fast-moving-consumer-goods: 2061→2262px || page 53219→53420
+077 s-fast-moving-consumer-goods summary "Its finer kinds": list: 41713→42229px; s-fast-moving-consumer-goods: 2061→2577px || page 53219→53735
+078 s-fast-moving-consumer-goods summary "The exchange’s two indices for it": list: 41713→41980px; s-fast-moving-consumer-goods: 2061→2328px || page 53219→53486
+079 s-fast-moving-consumer-goods summary "All 43: returns, falls, volume, filters Push": list: 41713→42515px; s-fast-moving-consumer-goods: 2061→2864px || page 53219→54021
+080 s-fast-moving-consumer-goods button "Close everyday goods": list: P21F21Tw→P20F20Tw; s-fast-moving-consumer-goods: PFTw→s || CONTROL GONE ; page 53219→51212
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-fast-moving-consumer-goods: PFTw→s
+081 s-financial-services summary "Finance 117 companies −2 −1": list: P21F21Tw→P20F20Tw; s-financial-services: PFTw→s || page 53219→51167
+082 s-financial-services button "Figures: Finance": list: 41713→42030px; s-financial-services: 2107→2424px || page 53219→53536
+083 s-financial-services summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-financial-services: PFTw→P2F2Tw || page 53219→53716
+084 s-financial-services summary "Over other spans": list: 41713→41914px; s-financial-services: 2107→2308px || page 53219→53420
+085 s-financial-services summary "Its finer kinds": list: 41713→42091px; s-financial-services: 2107→2485px || page 53219→53597
+086 s-financial-services summary "The exchange’s twelve indices for it": list: 41713→42585px; s-financial-services: 2107→2979px || page 53219→54091
+087 s-financial-services summary "All 117: returns, falls, volume, filters Pus": list: 41713→42515px; s-financial-services: 2107→2909px || page 53219→54021
+088 s-financial-services button "Close finance": list: P21F21Tw→P20F20Tw; s-financial-services: PFTw→s || CONTROL GONE ; page 53219→51167
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-financial-services: PFTw→s
+089 s-consumer-durables summary "Household goods 40 companies −2 −3": list: P21F21Tw→P20F20Tw; s-consumer-durables: PFTw→s || page 53219→51237
+090 s-consumer-durables button "Figures: Household goods": list: 41713→42030px; s-consumer-durables: 2036→2354px || page 53219→53536
+091 s-consumer-durables summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-consumer-durables: PFTw→P2F2Tw || page 53219→53716
+092 s-consumer-durables summary "Over other spans": list: 41713→41914px; s-consumer-durables: 2036→2238px || page 53219→53420
+093 s-consumer-durables summary "The exchange’s index for it": list: 41713→41921px; s-consumer-durables: 2036→2245px || page 53219→53428
+094 s-consumer-durables summary "All 40: returns, falls, volume, filters Push": list: 41713→42515px; s-consumer-durables: 2036→2839px || page 53219→54021
+095 s-consumer-durables button "Close household goods": list: P21F21Tw→P20F20Tw; s-consumer-durables: PFTw→s || CONTROL GONE ; page 53219→51237
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-consumer-durables: PFTw→s
+096 s-capital-goods summary "Capital goods 120 companies: machines, elect": list: P21F21Tw→P20F20Tw; s-capital-goods: PFTw→w || page 53219→51174
+097 s-capital-goods button "Figures: Capital goods": list: 41713→42030px; s-capital-goods: 2124→2442px || page 53219→53536
+098 s-capital-goods summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-capital-goods: PFTw→P2F2Tw || page 53219→53831
+099 s-capital-goods summary "Over other spans": list: 41713→41914px; s-capital-goods: 2124→2325px || page 53219→53420
+100 s-capital-goods summary "Its finer kinds": list: 41713→42156px; s-capital-goods: 2124→2567px || page 53219→53662
+101 s-capital-goods summary "The exchange’s index for it": list: 41713→41921px; s-capital-goods: 2124→2333px || page 53219→53428
+102 s-capital-goods summary "All 120: returns, falls, volume, filters Pus": list: 41713→42515px; s-capital-goods: 2124→2927px || page 53219→54021
+103 s-capital-goods button "Close capital goods": list: P21F21Tw→P20F20Tw; s-capital-goods: PFTw→w || CONTROL GONE ; page 53219→51174
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-capital-goods: PFTw→w
+104 s-chemicals summary "Chemicals 44 companies −5 0": list: P21F21Tw→P20F20Tw; s-chemicals: PFTw→s || page 53219→51167
+105 s-chemicals button "Figures: Chemicals": list: 41713→42030px; s-chemicals: 2107→2424px || page 53219→53536
+106 s-chemicals summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-chemicals: PFTw→P2F2Tw || page 53219→53716
+107 s-chemicals summary "Over other spans": list: 41713→41914px; s-chemicals: 2107→2308px || page 53219→53420
+108 s-chemicals summary "Its finer kinds": list: 41713→41881px; s-chemicals: 2107→2275px || page 53219→53387
+109 s-chemicals summary "The exchange’s index for it": list: 41713→41921px; s-chemicals: 2107→2315px || page 53219→53428
+110 s-chemicals summary "All 44: returns, falls, volume, filters Push": list: 41713→42515px; s-chemicals: 2107→2909px || page 53219→54021
+111 s-chemicals button "Close chemicals": list: P21F21Tw→P20F20Tw; s-chemicals: PFTw→s || CONTROL GONE ; page 53219→51167
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-chemicals: PFTw→s
+112 s-metals-mining summary "Metals and mining 27 companies −8 −2": list: P21F21Tw→P20F20Tw; s-metals-mining: PFTw→s || page 53219→51220
+113 s-metals-mining button "Figures: Metals and mining": list: 41713→42030px; s-metals-mining: 2054→2371px || page 53219→53536
+114 s-metals-mining summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-metals-mining: PFTw→P2F2Tw || page 53219→53716
+115 s-metals-mining summary "Over other spans": list: 41713→41914px; s-metals-mining: 2054→2255px || page 53219→53420
+116 s-metals-mining summary "Its finer kinds": list: 41713→42071px; s-metals-mining: 2054→2412px || page 53219→53577
+117 s-metals-mining summary "The exchange’s index for it": list: 41713→41921px; s-metals-mining: 2054→2262px || page 53219→53428
+118 s-metals-mining summary "All 27: returns, falls, volume, filters Push": list: 41713→42515px; s-metals-mining: 2054→2856px || page 53219→54021
+119 s-metals-mining button "Close metals and mining": list: P21F21Tw→P20F20Tw; s-metals-mining: PFTw→s || CONTROL GONE ; page 53219→51220
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-metals-mining: PFTw→s
+120 s-power summary "Power 23 companies −9 0": list: P21F21Tw→P20F20Tw; s-power: PFTw→s || page 53219→51250
+121 s-power button "Figures: Power": list: 41713→42030px; s-power: 2023→2341px || page 53219→53536
+122 s-power summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-power: PFTw→P2F2Tw || page 53219→53831
+123 s-power summary "Over other spans": list: 41713→41914px; s-power: 2023→2225px || page 53219→53420
+124 s-power summary "The exchange’s index for it": list: 41713→41921px; s-power: 2023→2232px || page 53219→53428
+125 s-power summary "All 23: returns, falls, volume, filters Push": list: 41713→42515px; s-power: 2023→2826px || page 53219→54021
+126 s-power button "Close power": list: P21F21Tw→P20F20Tw; s-power: PFTw→s || CONTROL GONE ; page 53219→51250
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-power: PFTw→s
+127 s-construction-materials summary "Building materials 12 companies −11 −5": list: P21F21Tw→P20F20Tw; s-construction-materials: PFTw→s || page 53219→51289
+128 s-construction-materials button "Figures: Building materials": list: 41713→42030px; s-construction-materials: 1984→2302px || page 53219→53536
+129 s-construction-materials summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-construction-materials: PFTw→P2F2Tw || page 53219→53831
+130 s-construction-materials summary "Over other spans": list: 41713→41914px; s-construction-materials: 1984→2185px || page 53219→53420
+131 s-construction-materials summary "The exchange’s index for it": list: 41713→41921px; s-construction-materials: 1984→2193px || page 53219→53428
+132 s-construction-materials summary "All 12: returns, falls, volume, filters Push": list: 41713→42515px; s-construction-materials: 1984→2787px || page 53219→54021
+133 s-construction-materials button "Close building materials": list: P21F21Tw→P20F20Tw; s-construction-materials: PFTw→s || CONTROL GONE ; page 53219→51289
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-construction-materials: PFTw→s
+134 s-telecommunication summary "Telecom 12 companies −14 −5": list: P21F21Tw→P20F20Tw; s-telecommunication: PFTw→s || page 53219→51257
+135 s-telecommunication button "Figures: Telecom": list: 41713→42030px; s-telecommunication: 2016→2334px || page 53219→53536
+136 s-telecommunication summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-telecommunication: PFTw→P2F2Tw || page 53219→53852

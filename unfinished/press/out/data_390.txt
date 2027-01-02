@@ -1,0 +1,70 @@
+# data 390: 39 controls in 32 kinds; height 11615
+  KIND - a .skip x1: Skip to the first part
+  KIND site button .menu-btn x1: Data
+  KIND stops a . x4: Check | Changes | Faults | Age
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND first a .plainlink x1: Two faults
+  KIND first input:text . x1: Name or code of a share
+  KIND first button .mini x3: Bosch | HDFC Bank | Tata Motors
+  KIND first button .mini x1: One at random
+  KIND c-cliff button .figs x1: Figures: Bosch
+  KIND paid summary . x1: And its dividends? Paid in
+  KIND c-late button .figs x1: Figures: Splits and the li
+  KIND all summary . x1: All 210 changed days Since
+  KIND all div .scroll x1: All changed days
+  KIND half summary . x1: A company was split in two
+  KIND steps summary . x1: What if a split reaches us
+  KIND steps div .scroll x1: Steps our own rule took ou
+  KIND known button . x2: 3 A very large dividend co | 6 After a split-off our tw
+  KIND c-dots button .figs x1: Figures: 1,469 shares as d
+  KIND dividends summary . x1: Are dividends in? Ordinary
+  KIND dividends a . x1: the first fault
+  KIND still summary . x1: A price that does not move
+  KIND lists summary . x1: Which companies are in it?
+  KIND ondisk summary . x1: The lists on disk Six list
+  KIND failed summary . x1: And the companies that are
+  KIND c-two button .figs x1: Figures: Equal parts of th
+  KIND begin summary . x1: Where does the history beg
+  KIND mistakes summary . x1: Which mistakes have you ma
+  KIND name summary . x1: My share is not found unde
+  KIND nothere summary . x1: What is not held at all? N
+  KIND - a . x2: What the prices say: Marke | What the words mean: Guide
+  KIND ages summary . x1: How old each figure is Pri
+  KIND kinds summary . x1: What the marks mean A dark
+001 stops a "Check": no part changed
+002 stops a "Changes": no part changed
+003 stops a "Faults": no part changed
+004 stops a "Age": no part changed
+005 bar a "Close of Fri 1 Jan": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+006 first a "Two faults": no part changed || JUMP -4495px
+007 first input:text "Name or code of a share": no part changed || OVER picks 22x17 "ITC" | "Bosch" ; OVER picks 4x16 "ITC" | "Bosch" ; OVER asked 36x15 "ITC Hotels" | "Bosch:" ; OVER asked 38x15 "ITC Hotels" | "₹2,880.00" ; OVER asked 33x15 "ITCHOTELS" | "₹2,880.00" ; OVER asked 34x15 "ITCHOTELS" | ", the exchange’s own close." ; OVER split 119x18 "Sundrop Brands" | "Bosch, 23 December 2026: one share becam" ; OVER split 160x17 "ITC Agro-tech is now Sundrop Brands" | "Bosch, 23 December 2026: one share becam"
+008 first button "Bosch": no part changed
+009 first button "HDFC Bank": no part changed || page 11615→11595
+010 first button "Tata Motors": no part changed || page 11595→11609
+011 first button "One at random": first: 511→462px; c-cliff: 469→426px || page 11609→11406
+     NOT BACK after undoing: first: 511→462px; c-cliff: 469→426px
+012 c-cliff button "Figures: Bosch": c-cliff: PFw→PFTw || page 11615→11933
+013 paid summary "And its dividends? Paid in twelve months, an": paid: 171→67px || page 11615→11511
+014 c-late button "Figures: Splits and the like in 45 days": lately: 2682→2999px; c-late: PFw→PFTw || page 11615→11933
+015 all summary "All 210 changed days Since October 2024; in ": lately: 2682→2289px; all: Tw→w || page 11615→11223
+016 all div "All changed days": no part changed
+017 half summary "A company was split in two. Where is the oth": lately: 2682→2412px; half: 401→132px || page 11615→11346
+018 steps summary "What if a split reaches us uncorrected? Sinc": lately: 2682→2193px; steps: Tw→w || page 11615→11126
+019 steps div "Steps our own rule took out": no part changed
+020 known button "3 A very large dividend counts as a fall PTC": no part changed
+021 known button "6 After a split-off our two price files diff": no part changed
+022 c-dots button "Figures: 1,469 shares as dots, 9 of them tou": known: PFw→PFTw; c-dots: PFw→PFTw || page 11615→11933
+023 dividends summary "Are dividends in? Ordinary dividends are in ": dividends: 262→89px || page 11615→11442
+024 dividends a "the first fault": no part changed || JUMP 1833px
+025 still summary "A price that does not move, or none at all? ": still: Tw→w || page 11615→10736
+026 lists summary "Which companies are in it? 750 of the 751 in": lists: 232→132px || page 11615→11515
+027 ondisk summary "The lists on disk Six lists of companies: ro": ondisk: Tw→w || page 11615→11098
+028 failed summary "And the companies that are gone? About 180 a": failed: PFw→w; c-two: PFw→- || page 11615→10858
+029 c-two button "Figures: Equal parts of the Nifty 500": failed: PFw→PFTw; c-two: PFw→PFTw || page 11615→11933
+030 begin summary "Where does the history begin? Single shares ": begin: 309→88px || page 11615→11394
+031 mistakes summary "Which mistakes have you made? October was re": mistakes: 261→88px || page 11615→11442
+032 name summary "My share is not found under its name The sea": name: 261→88px || page 11615→11442
+033 nothere summary "What is not held at all? No prices within th": nothere: 190→66px || page 11615→11491
+034 ages summary "How old each figure is Prices of 1 January 2": ages: Tw→w || page 11615→11362
+035 kinds summary "What the marks mean A dark ground, blue and ": kinds: 278→61px || JUMP 17px ; page 11615→11399
+pressed 35; done

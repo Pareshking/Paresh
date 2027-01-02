@@ -1,0 +1,252 @@
+# sectors 1440: 378 controls in 165 kinds; height 39379
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND stops a . x4: Today | My share | Profit | Past
+  KIND bar a . x1: Prices to the close of Fri
+  KIND list select:select-one . x1: Pick a sector
+  KIND c-map button .figs x1: Figures: 18 sectors
+  KIND list button .wordpick x1: Metals and mining
+  KIND list input:radio . x2: Sectors | Industries
+  KIND list input:radio . x4: Strength | Breadth | Largest | Fell 15%
+  KIND s-healthcare summary . x1: Healthcare 67 companies al
+  KIND s-healthcare a .nl x10: Divi’s Laboratories | Glenmark Pharmaceuticals | Laurus Labs | Sai Life Sciences
+  KIND s-healthcare button .figs x1: Figures: Healthcare
+  KIND s-healthcare button .figs x1: Figures: Healthcare, since
+  KIND s-healthcare a . x3: Medicines | Hospitals and labs | Medical equipment
+  KIND s-healthcare a . x1: Price to profit of each: I
+  KIND s-healthcare summary . x1: All 67: returns, falls, vo
+  KIND s-healthcare button .shut x1: Close healthcare
+  KIND s-consumer-services summary . x1: Consumer services 43 compa
+  KIND s-consumer-services a .nl x10: Leela Palaces Hotels & Res | Eternal | Meesho | Indian Hotels Co.
+  KIND s-consumer-services button .figs x1: Figures: Consumer services
+  KIND s-consumer-services button .figs x1: Figures: Consumer services
+  KIND s-consumer-services a . x3: Shops, online and off | Hotels, food, travel | Education
+  KIND s-consumer-services a . x1: Price to profit of each: I
+  KIND s-consumer-services summary . x1: All 43: returns, falls, vo
+  KIND s-consumer-services button .shut x1: Close consumer services
+  KIND s-automobile-and-auto-components summary . x1: Automobiles 50 companies a
+  KIND s-automobile-and-auto-components a .nl x10: Sona BLW Precision Forging | Ather Energy | Sansera Engineering | Force Motors
+  KIND s-automobile-and-auto-components button .figs x1: Figures: Automobiles
+  KIND s-automobile-and-auto-components button .figs x1: Figures: Automobiles, sinc
+  KIND s-automobile-and-auto-components a . x2: Car parts | Cars and motorcycles
+  KIND s-automobile-and-auto-components a . x1: Price to profit of each: I
+  KIND s-automobile-and-auto-components summary . x1: All 50: returns, falls, vo
+  KIND s-automobile-and-auto-components button .shut x1: Close automobiles
+  KIND s-textiles summary . x1: Textiles 12 companies also
+  KIND s-textiles a .nl x10: Indo Count Industries | Pearl Global Industries | Welspun Living | Gokaldas Exports
+  KIND s-textiles button .figs x1: Figures: Textiles
+  KIND s-textiles button .figs x1: Figures: Textiles, since 1
+  KIND s-textiles summary . x1: All 12: returns, falls, vo
+  KIND s-textiles button .shut x1: Close textiles
+  KIND s-oil-gas-consumable-fuels summary . x1: Oil and gas 19 companies −
+  KIND s-oil-gas-consumable-fuels a .nl x10: Aegis Logistics | Aegis Vopak Terminals | Petronet LNG | Indian Oil Corporation
+  KIND s-oil-gas-consumable-fuels button .figs x1: Figures: Oil and gas
+  KIND s-oil-gas-consumable-fuels button .figs x1: Figures: Oil and gas, sinc
+  KIND s-oil-gas-consumable-fuels a . x4: Refiners | Gas | Oil producers | Coal
+  KIND s-oil-gas-consumable-fuels a . x1: Price to profit of each: I
+  KIND s-oil-gas-consumable-fuels summary . x1: All 19: returns, falls, vo
+  KIND s-oil-gas-consumable-fuels button .shut x1: Close oil and gas
+  KIND s-information-technology summary . x1: Technology 40 companies −3
+  KIND s-information-technology a .nl x10: Coforge | Cyient | L&T Technology Services | Persistent Systems
+  KIND s-information-technology button .figs x1: Figures: Technology
+  KIND s-information-technology button .figs x1: Figures: Technology, since
+  KIND s-information-technology a . x3: Software | IT services | Computers
+  KIND s-information-technology a . x1: Price to profit of each: I
+  KIND s-information-technology summary . x1: All 40: returns, falls, vo
+  KIND s-information-technology button .shut x1: Close technology
+  KIND s-realty summary . x1: Property 20 companies −5.7
+  KIND s-realty a .nl x10: Phoenix Mills | DLF | Sunteck Realty | Lodha Developers
+  KIND s-realty button .figs x1: Figures: Property
+  KIND s-realty button .figs x1: Figures: Property, since 1
+  KIND s-realty a . x1: Price to profit of each: I
+  KIND s-realty summary . x1: All 20: returns, falls, vo
+  KIND s-realty button .shut x1: Close property
+  KIND s-services summary . x1: Services 24 companies: por
+  KIND s-services a .nl x10: International Gemological  | Shadowfax Technologies | Knowledge Marine & Enginee | Shreeji Shipping Global
+  KIND s-services button .figs x1: Figures: Services
+  KIND s-services button .figs x1: Figures: Services, since 1
+  KIND s-services a . x4: Transport | Business services | Ports and airports | Engineering services
+  KIND s-services a . x1: Price to profit of each: I
+  KIND s-services summary . x1: All 24: returns, falls, vo
+  KIND s-services button .shut x1: Close services
+  KIND s-fast-moving-consumer-goods summary . x1: Everyday goods 43 companie
+  KIND s-fast-moving-consumer-goods a .nl x10: Honasa Consumer | Allied Blenders and Distil | Marico | Kwality Wall’s (India)
+  KIND s-fast-moving-consumer-goods button .figs x1: Figures: Everyday goods
+  KIND s-fast-moving-consumer-goods button .figs x1: Figures: Everyday goods, s
+  KIND s-fast-moving-consumer-goods a . x7: Farm products | Packaged food | Personal care | Drinks
+  KIND s-fast-moving-consumer-goods a . x1: Price to profit of each: I
+  KIND s-fast-moving-consumer-goods summary . x1: All 43: returns, falls, vo
+  KIND s-fast-moving-consumer-goods button .shut x1: Close everyday goods
+  KIND s-financial-services summary . x1: Finance 117 companies −10.
+  KIND s-financial-services a .nl x10: Anand Rathi Wealth | Motilal Oswal Financial Se | Kotak Mahindra Bank | Billionbrains Garage Ventu
+  KIND s-financial-services button .figs x1: Figures: Finance
+  KIND s-financial-services button .figs x1: Figures: Finance, since 1 
+  KIND s-financial-services a . x5: Lenders | Banks | Brokers, exchanges, funds | Insurers
+  KIND s-financial-services a . x1: Price to profit of each: I
+  KIND s-financial-services summary . x1: All 117: returns, falls, v
+  KIND s-financial-services button .shut x1: Close finance
+  KIND s-consumer-durables summary . x1: Household goods 40 compani
+  KIND s-consumer-durables a .nl x10: Kalyan Jewellers India | Shaily Engineering Plastic | Sky Gold and Diamonds | Timex Group India
+  KIND s-consumer-durables button .figs x1: Figures: Household goods
+  KIND s-consumer-durables button .figs x1: Figures: Household goods, 
+  KIND s-consumer-durables a . x1: Price to profit of each: I
+  KIND s-consumer-durables summary . x1: All 40: returns, falls, vo
+  KIND s-consumer-durables button .shut x1: Close household goods
+  KIND s-capital-goods summary . x1: Capital goods 120 companie
+  KIND s-capital-goods a .nl x10: Greaves Cotton | Diamond Power Infrastructu | Aditya Infotech | Unimech Aerospace and Manu
+  KIND s-capital-goods button .figs x1: Figures: Capital goods
+  KIND s-capital-goods button .figs x1: Figures: Capital goods, si
+  KIND s-capital-goods a . x5: Industrial parts | Electrical equipment | Aircraft and defence | Machines
+  KIND s-capital-goods a . x1: Price to profit of each: I
+  KIND s-capital-goods summary . x1: All 120: returns, falls, v
+  KIND s-capital-goods button .shut x1: Close capital goods
+  KIND s-chemicals summary . x1: Chemicals 44 companies −14
+  KIND s-chemicals a .nl x10: Madhya Bharat Agro Product | Navin Fluorine Internation | Sudeep Pharma | Aether Industries
+  KIND s-chemicals button .figs x1: Figures: Chemicals
+  KIND s-chemicals button .figs x1: Figures: Chemicals, since 
+  KIND s-chemicals a . x2: Chemicals | Fertilisers, crop care
+  KIND s-chemicals a . x1: Price to profit of each: I
+  KIND s-chemicals summary . x1: All 44: returns, falls, vo
+  KIND s-chemicals button .shut x1: Close chemicals
+  KIND s-metals-mining summary . x1: Metals and mining 27 compa
+  KIND s-metals-mining a .nl x10: SG Mart | JSW Steel | JAI Balaji Industries | Jindal Steel
+  KIND s-metals-mining button .figs x1: Figures: Metals and mining
+  KIND s-metals-mining button .figs x1: Figures: Metals and mining
+  KIND s-metals-mining a . x5: Steel | Mining | Aluminium, copper, zinc | Metal traders
+  KIND s-metals-mining a . x1: Price to profit of each: I
+  KIND s-metals-mining summary . x1: All 27: returns, falls, vo
+  KIND s-metals-mining button .shut x1: Close metals and mining
+  KIND s-power summary . x1: Power 23 companies −17.9% 
+  KIND s-power a .nl x10: Clean Max Enviro Energy So | ACME Solar Holdings | NHPC | Power Grid Corporation of 
+  KIND s-power button .figs x1: Figures: Power
+  KIND s-power button .figs x1: Figures: Power, since 1 Ja
+  KIND s-power a . x1: Price to profit of each: I
+  KIND s-power summary . x1: All 23: returns, falls, vo
+  KIND s-power button .shut x1: Close power
+  KIND s-construction-materials summary . x1: Building materials 12 comp
+  KIND s-construction-materials a .nl x10: Grasim Industries | Nuvoco Vistas Corporation | JSW Cement | UltraTech Cement
+  KIND s-construction-materials button .figs x1: Figures: Building material
+  KIND s-construction-materials button .figs x1: Figures: Building material
+  KIND s-construction-materials a . x1: Price to profit of each: I
+  KIND s-construction-materials summary . x1: All 12: returns, falls, vo
+  KIND s-construction-materials button .shut x1: Close building materials
+  KIND s-telecommunication summary . x1: Telecom 12 companies −22.3
+  KIND s-telecommunication a .nl x10: Bharti Airtel | Sterlite Technologies | Bharti Hexacom | Tata Communications
+  KIND s-telecommunication button .figs x1: Figures: Telecom
+  KIND s-telecommunication button .figs x1: Figures: Telecom, since 1 
+  KIND s-telecommunication a . x2: Telecom services | Telecom equipment
+  KIND s-telecommunication a . x1: Price to profit of each: I
+  KIND s-telecommunication summary . x1: All 12: returns, falls, vo
+  KIND s-telecommunication button .shut x1: Close telecom
+  KIND s-construction summary . x1: Construction 23 companies 
+  KIND s-construction a .nl x10: Engineers India | Larsen & Toubro | Cemindia Projects | Ceigall India
+  KIND s-construction button .figs x1: Figures: Construction
+  KIND s-construction button .figs x1: Figures: Construction, sin
+  KIND s-construction a . x1: Price to profit of each: I
+  KIND s-construction summary . x1: All 23: returns, falls, vo
+  KIND s-construction button .shut x1: Close construction
+  KIND list button .gap x1: Four more, not ranked: few
+  KIND list a . x1: The sectors of the 20 on o
+  KIND c-one button .figs x1: Figures: 18 sectors in 202
+  KIND lift summary . x1: Who did the lifting since 
+  KIND c-lift button .figs x1: Figures: Points each secto
+  KIND - a .on-link x1: Is it my share?
+  KIND share input:text . x1: My share
+  KIND share input:range . x1: My share’s change over the
+  KIND c-share button .figs x1: Figures: One dot is one co
+  KIND c-prof button .figs x1: Figures: Change of price a
+  KIND c-last button .figs x1: Figures: How often the thr
+  KIND months summary . x1: Month by month Each sector
+  KIND c-mon button .figs x1: Figures: Each sector in ea
+  KIND falls summary . x1: Falls: how deep, how long?
+  KIND c-deep button .figs x1: Figures: The deepest fall 
+  KIND c-forty button .figs x1: Figures: 16 times a sector
+  KIND c-held button .figs x1: Figures: In which of 14 fa
+  KIND how summary . x1: How to read this page, and
+  KIND past a . x2: Every index, with its pric | How the whole market does:
+001 stops a "Today": no part changed
+002 stops a "My share": no part changed || JUMP -45px
+003 stops a "Profit": no part changed
+004 stops a "Past": no part changed
+005 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+006 list select:select-one "Pick a sector": no part changed
+007 c-map button "Figures: 18 sectors": list: 32756→33074px; c-map: PFw→PFTw || page 39379→39697
+008 list button "Metals and mining": no part changed
+009 list input:radio lv "Sectors": no part changed
+010 list input:radio lv "Industries": list: P39F39Tw→P3F3w; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || page 39379→12019
+011 list input:radio q "Strength": no part changed
+012 list input:radio q "Breadth": list: 32756→32672px || page 39379→39295
+013 list input:radio q "Largest": list: 32756→32690px || page 39379→39312
+014 list input:radio q "Fell 15%": list: P39F39Tw→P57F39Tw; s-healthcare: P2F2Tw→P3F2Tw; s-consumer-services: P2F2Tw→P3F2Tw; s-automobile-and-auto-components: P2F2Tw→P3F2Tw; s-textiles: P2F2Tw→P3F2Tw; s-oil-gas-consumable-fuels: P2F2Tw→P3F2Tw; s-information-technology: P2F2Tw→P3F2Tw; s-realty: P2F2Tw→P3F2Tw; s-services: P2F2Tw→P3F2Tw; s-fast-moving-consumer-goods: P2F2Tw→P3F2Tw; s-financial-services: P2F2Tw→P3F2Tw; s-consumer-durables: P2F2Tw→P3F2Tw; s-capital-goods: P2F2Tw→P3F2Tw; s-chemicals: P2F2Tw→P3F2Tw || page 39379→39295
+015 s-healthcare summary "Healthcare 67 companies also ahead last mont": list: P39F39Tw→P37F37Tw; s-healthcare: P2F2Tw→w || page 39379→37706
+016 s-healthcare button "Figures: Healthcare": list: 32756→33046px; s-healthcare: 1725→2015px || page 39379→39669
+017 s-healthcare button "Figures: Healthcare, since 1 January 2026": list: 32756→33046px; s-healthcare: 1725→2015px || page 39379→39669
+018 s-healthcare a "Medicines": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+019 s-healthcare a "Hospitals and labs": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+020 s-healthcare a "Medical equipment": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14116
+021 s-healthcare summary "All 67: returns, falls, volume, filters Sort": list: 32756→33556px; s-healthcare: 1725→2524px || page 39379→40178
+022 s-healthcare button "Close healthcare": list: P39F39Tw→P37F37Tw; s-healthcare: P2F2Tw→w || CONTROL GONE ; page 39379→37706
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-healthcare: P2F2Tw→w
+023 s-consumer-services summary "Consumer services 43 companies +5.2% in six ": list: P39F39Tw→P37F37Tw; s-consumer-services: P2F2Tw→w || page 39379→37822
+024 s-consumer-services button "Figures: Consumer services": list: 32756→33074px; s-consumer-services: 1610→1927px || page 39379→39697
+025 s-consumer-services button "Figures: Consumer services, since 1 January ": list: 32756→33074px; s-consumer-services: 1610→1927px || page 39379→39697
+026 s-consumer-services a "Shops, online and off": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13356
+027 s-consumer-services a "Hotels, food, travel": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+028 s-consumer-services a "Education": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14116
+029 s-consumer-services summary "All 43: returns, falls, volume, filters Sort": list: 32756→33556px; s-consumer-services: 1610→2409px || page 39379→40178
+030 s-consumer-services button "Close consumer services": list: P39F39Tw→P37F37Tw; s-consumer-services: P2F2Tw→w || CONTROL GONE ; page 39379→37822
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-consumer-services: P2F2Tw→w
+031 s-automobile-and-auto-components summary "Automobiles 50 companies also ahead last mon": list: P39F39Tw→P37F37Tw; s-automobile-and-auto-components: P2F2Tw→w || page 39379→37900
+032 s-automobile-and-auto-components button "Figures: Automobiles": list: 32756→33046px; s-automobile-and-auto-components: 1531→1821px || page 39379→39669
+033 s-automobile-and-auto-components button "Figures: Automobiles, since 1 January 2026": list: 32756→33046px; s-automobile-and-auto-components: 1531→1821px || page 39379→39669
+034 s-automobile-and-auto-components a "Car parts": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+035 s-automobile-and-auto-components a "Cars and motorcycles": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+036 s-automobile-and-auto-components summary "All 50: returns, falls, volume, filters Sort": list: 32756→33556px; s-automobile-and-auto-components: 1531→2331px || page 39379→40178
+037 s-automobile-and-auto-components button "Close automobiles": list: P39F39Tw→P37F37Tw; s-automobile-and-auto-components: P2F2Tw→w || CONTROL GONE ; page 39379→37900
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-automobile-and-auto-components: P2F2Tw→w
+038 s-textiles summary "Textiles 12 companies also ahead last month ": list: P39F39Tw→P37F37Tw; s-textiles: P2F2Tw→w || page 39379→38106
+039 s-textiles button "Figures: Textiles": list: 32756→33069px; s-textiles: 1325→1638px || page 39379→39691
+040 s-textiles button "Figures: Textiles, since 1 January 2026": list: 32756→33069px; s-textiles: 1325→1638px || page 39379→39691
+041 s-textiles summary "All 12: returns, falls, volume, filters Sort": list: 32756→33556px; s-textiles: 1325→2125px || page 39379→40178
+042 s-textiles button "Close textiles": list: P39F39Tw→P37F37Tw; s-textiles: P2F2Tw→w || CONTROL GONE ; page 39379→38106
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-textiles: P2F2Tw→w
+043 s-oil-gas-consumable-fuels summary "Oil and gas 19 companies −1.3% in six months": list: P39F39Tw→P37F37Tw; s-oil-gas-consumable-fuels: P2F2Tw→w || page 39379→37827
+044 s-oil-gas-consumable-fuels button "Figures: Oil and gas": list: 32756→33069px; s-oil-gas-consumable-fuels: 1604→1917px || page 39379→39691
+045 s-oil-gas-consumable-fuels button "Figures: Oil and gas, since 1 January 2026": list: 32756→33069px; s-oil-gas-consumable-fuels: 1604→1917px || page 39379→39691
+046 s-oil-gas-consumable-fuels a "Refiners": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14804
+047 s-oil-gas-consumable-fuels a "Gas": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14804
+048 s-oil-gas-consumable-fuels a "Oil producers": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14332
+049 s-oil-gas-consumable-fuels a "Coal": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14197
+050 s-oil-gas-consumable-fuels summary "All 19: returns, falls, volume, filters Sort": list: 32756→33556px; s-oil-gas-consumable-fuels: 1604→2404px || page 39379→40178
+051 s-oil-gas-consumable-fuels button "Close oil and gas": list: P39F39Tw→P37F37Tw; s-oil-gas-consumable-fuels: P2F2Tw→w || CONTROL GONE ; page 39379→37827
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-oil-gas-consumable-fuels: P2F2Tw→w
+052 s-information-technology summary "Technology 40 companies −3.3% in six months,": list: P39F39Tw→P37F37Tw; s-information-technology: P2F2Tw→w || page 39379→37909
+053 s-information-technology button "Figures: Technology": list: 32756→33066px; s-information-technology: 1523→1832px || page 39379→39688
+054 s-information-technology button "Figures: Technology, since 1 January 2026": list: 32756→33066px; s-information-technology: 1523→1832px || page 39379→39688
+055 s-information-technology a "Software": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+056 s-information-technology a "IT services": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+057 s-information-technology a "Computers": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14138
+058 s-information-technology summary "All 40: returns, falls, volume, filters Sort": list: 32756→33556px; s-information-technology: 1523→2322px || page 39379→40178
+059 s-information-technology button "Close technology": list: P39F39Tw→P37F37Tw; s-information-technology: P2F2Tw→w || CONTROL GONE ; page 39379→37909
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-information-technology: P2F2Tw→w
+060 s-realty summary "Property 20 companies −5.7% in six months, −": list: P39F39Tw→P37F37Tw; s-realty: P2F2Tw→w || page 39379→37943
+061 s-realty button "Figures: Property": list: 32756→33069px; s-realty: 1489→1801px || page 39379→39691
+062 s-realty button "Figures: Property, since 1 January 2026": list: 32756→33069px; s-realty: 1489→1801px || page 39379→39691
+063 s-realty summary "All 20: returns, falls, volume, filters Sort": list: 32756→33556px; s-realty: 1489→2288px || page 39379→40178
+064 s-realty button "Close property": list: P39F39Tw→P37F37Tw; s-realty: P2F2Tw→w || CONTROL GONE ; page 39379→37943
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-realty: P2F2Tw→w
+065 s-services summary "Services 24 companies: ports, transport, bus": list: P39F39Tw→P37F37Tw; s-services: P2F2Tw→w || page 39379→37785
+066 s-services button "Figures: Services": list: 32756→33074px; s-services: 1664→1982px || page 39379→39697
+067 s-services button "Figures: Services, since 1 January 2026": list: 32756→33074px; s-services: 1664→1982px || page 39379→39697
+068 s-services a "Transport": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14804
+069 s-services a "Business services": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14804
+070 s-services a "Ports and airports": list: P39F39Tw→P4F4Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14349
+071 s-services a "Engineering services": list: P39F39Tw→P3F3Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→14138
+072 s-services summary "All 24: returns, falls, volume, filters Sort": list: 32756→33556px; s-services: 1664→2464px || page 39379→40178
+073 s-services button "Close services": list: P39F39Tw→P37F37Tw; s-services: P2F2Tw→w || CONTROL GONE ; page 39379→37785
+     NOT BACK after undoing: list: P39F39Tw→P37F37Tw; s-services: P2F2Tw→w
+074 s-fast-moving-consumer-goods summary "Everyday goods 43 companies −8.2% in six mon": list: P39F39Tw→P37F37Tw; s-fast-moving-consumer-goods: P2F2Tw→w || page 39379→37695
+075 s-fast-moving-consumer-goods button "Figures: Everyday goods": list: 32756→33046px; s-fast-moving-consumer-goods: 1737→2027px || page 39379→39669
+076 s-fast-moving-consumer-goods button "Figures: Everyday goods, since 1 January 202": list: 32756→33046px; s-fast-moving-consumer-goods: 1737→2027px || page 39379→39669
+077 s-fast-moving-consumer-goods a "Farm products": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287
+078 s-fast-moving-consumer-goods a "Packaged food": list: P39F39Tw→P5F5Tw; s-healthcare: P2F2Tw→-; s-consumer-services: P2F2Tw→-; s-automobile-and-auto-components: P2F2Tw→-; s-textiles: P2F2Tw→-; s-oil-gas-consumable-fuels: P2F2Tw→-; s-information-technology: P2F2Tw→-; s-realty: P2F2Tw→-; s-services: P2F2Tw→-; s-fast-moving-consumer-goods: P2F2Tw→-; s-financial-services: P2F2Tw→-; s-consumer-durables: P2F2Tw→-; s-capital-goods: P2F2Tw→-; s-chemicals: P2F2Tw→- || CONTROL GONE ; page 39379→13287

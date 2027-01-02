@@ -1,0 +1,75 @@
+# actions 390: 76 controls in 38 kinds; height 13817
+  KIND - a .skip x1: Skip to the first part
+  KIND site button .menu-btn x1: Actions
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller
+  KIND stops a . x4: Plan | Yours | Moves | More
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND tonight a . x1: Evening by evening
+  KIND c-room button .figs x1: Figures: Inside
+  KIND dates summary . x1: Company dates before the t
+  KIND dates a .nl x2: Anand Rathi Wealth stays | Kotak Mahindra Bank stays
+  KIND yours textarea:textarea . x1: One share a line: name or 
+  KIND yours button .btn x1: Put them beside the plan
+  KIND yours a . x1: Your list, on Watchlist
+  KIND prices summary . x1: Your buy prices Only kept 
+  KIND broker summary . x1: Read your broker’s holding
+  KIND yours a .nl x2: Shyam Metalics and Energy  | Eternal 7th
+  KIND yours a .inl x1: Sigma Advanced Systems
+  KIND twenty summary . x1: The 19 that stay, and the 
+  KIND c-in button .figs x1: Figures: Climbed into the 
+  KIND c-out button .figs x1: Figures: Fell out of the b
+  KIND moves a .nl x5: Eternal | Force Motors | Honasa Consumer | Rubicon Research
+  KIND c-last button .figs x1: Figures: Average change si
+  KIND all summary . x1: All columns The 19 that st
+  KIND all div .scroll x1: All columns of the shares 
+  KIND all a .nl x19: Sigma Advanced Systems tra | Welspun Living | PVR Inox | Laurus Labs
+  KIND acting summary . x1: How the list is traded, st
+  KIND amount summary . x1: How an amount is worked ou
+  KIND book summary . x1: The list’s sectors and siz
+  KIND new summary . x1: The rules for selling, fro
+  KIND qualified summary . x1: The shares that pass both 
+  KIND qualified a . x1: All of them, on the Screen
+  KIND qualified a .nl x10: Divi’s Laboratories | Glenmark Pharmaceuticals | Sona BLW Precision Forging | Laurus Labs
+  KIND early summary . x1: How an early plan held Sha
+  KIND missed summary . x1: If the list missed a check
+  KIND late summary . x1: If it traded one day late 
+  KIND atlimit summary . x1: Can it deal at the close? 
+  KIND lookup a . x1: What the list holds and wh
+  KIND ages summary . x1: How old each figure is One
+  KIND kinds summary . x1: What the marks mean Orange
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio list "Nifty 1000": tonight: P2FTw→P2Fw; c-cal: 146→125px; dates: Tw→w; yours: Pw→w; prices: w→-; broker: w→-; twenty: Pw→w; c-model: Pw→-; moves: 2798→2986px; c-in: 459→485px; c-out: 438→464px; c-last: 359→380px; lookup: Tw→w; all: Tw→w || JUMP 44px ; page 13817→7114
+     NOT BACK after undoing: tonight: P2FTw→P2Fw; dates: Tw→w; yours: Pw→w; prices: 189→89px; broker: 243→88px; twenty: Pw→w; c-model: Pw→-; lookup: Tw→w
+003 bar input:radio list "Smaller": tonight: P2FTw→P2Fw; c-room: 1004→906px; dates: Tw→w; yours: Pw→w; prices: w→-; broker: w→-; twenty: Pw→w; c-model: Pw→-; moves: 2798→2914px; c-in: 459→407px; c-out: 438→386px; c-last: 359→380px; lookup: Tw→w; all: Tw→w || page 13817→6893
+     NOT BACK after undoing: tonight: P2FTw→P2Fw; dates: Tw→w; yours: Pw→w; prices: 189→89px; broker: 243→88px; twenty: Pw→w; c-model: Pw→-; lookup: Tw→w
+004 stops a "Plan": no part changed
+005 stops a "Yours": no part changed
+006 stops a "Moves": no part changed
+007 stops a "More": no part changed
+008 bar a "Close of Fri 1 Jan": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+009 tonight a "Evening by evening": no part changed || JUMP -6733px
+010 c-room button "Figures: Inside": tonight: 2163→2481px; c-room: PFw→PFTw || JUMP 471px ; page 13817→14135
+011 dates summary "Company dates before the trades Two shares h": tonight: P2FTw→P2Fw; dates: Tw→w || page 13817→13562
+012 yours textarea:textarea "One share a line: name or symbol, then how m": no part changed
+013 yours button "Put them beside the plan": yours: 2375→2180px; prices: 189→89px; broker: 243→88px || page 13817→13622
+     NOT BACK after undoing: yours: 2375→2180px; prices: 189→89px; broker: 243→88px
+014 prices summary "Your buy prices Only kept beside your shares": yours: 2375→2275px; prices: 189→89px || page 13817→13717
+015 broker summary "Read your broker’s holdings file Instead of ": yours: 2375→2220px; broker: 243→88px || page 13817→13662
+016 twenty summary "The 19 that stay, and the room to their sell": yours: Pw→w; twenty: Pw→w; c-model: Pw→- || page 13817→13104
+017 c-in button "Figures: Climbed into the best 20": moves: 2798→3116px; c-in: PFw→PFTw || page 13817→14135
+018 c-out button "Figures: Fell out of the best 20": moves: 2798→3116px; c-out: PFw→PFTw || page 13817→14135
+019 c-last button "Figures: Average change since the trades of ": moves: 2798→3116px; c-last: PFw→PFTw || page 13817→14135
+020 all summary "All columns The 19 that stay: place now, one": lookup: 5412→4181px; all: Tw→w || page 13817→12585
+021 all div "All columns of the shares that stay": no part changed
+022 acting summary "How the list is traded, step by step Decided": lookup: 5412→4920px; acting: 580→88px || page 13817→13325
+023 amount summary "How an amount is worked out, and from which ": lookup: 5412→5011px; amount: 534→132px || page 13817→13415
+024 book summary "The list’s sectors and sizes after the trade": lookup: 5412→5081px; book: Tw→w || page 13817→13486
+025 new summary "The rules for selling, from January 2027 90t": lookup: 5412→5191px; new: 309→88px || page 13817→13596
+026 qualified summary "The shares that pass both filters 217 of 750": lookup: 5412→4767px; qualified: Tw→w || page 13817→13172
+027 early summary "How an early plan held Share for share the f": lookup: 5412→4914px; early: Tw→w || page 13817→13319
+028 missed summary "If the list missed a check No difference tha": lookup: 5412→5336px; missed: 164→88px || page 13817→13741
+029 late summary "If it traded one day late every time 1.8 poi": lookup: 5412→5288px; late: 212→88px || page 13817→13693
+030 atlimit summary "Can it deal at the close? Not always: at 5 o": lookup: 5412→5143px; atlimit: 357→88px || page 13817→13548
+031 ages summary "How old each figure is One date for the whol": ages: Tw→w || page 13817→13514
+032 kinds summary "What the marks mean Orange: on the list. Blu": kinds: 224→61px || JUMP 18px ; page 13817→13654
+pressed 32; done

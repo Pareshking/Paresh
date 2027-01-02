@@ -1,0 +1,63 @@
+# dashboard 1440: 84 controls in 28 kinds; height 15611
+  AT REST OVER h1 110x7 "The" | "No trades before 29 January."
+  AT REST OVER h1 81x7 "list" | "No trades before 29 January."
+  AT REST OVER h1 361x7 "is behind the" | "No trades before 29 January."
+  AT REST OVER h1 194x7 "market" | "No trades before 29 January."
+  AT REST OVER h1 3x7 "." | "No trades before 29 January."
+  KIND - a .skip x1: Skip to today's answer
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller companies
+  KIND stops a . x3: Today | The list | The market
+  KIND bar a . x1: Prices to the close of Fri
+  KIND today a .how x1: How the rule works, in the
+  KIND today a . x1: fell 66% at worst since 19
+  KIND c-live button .figs x1: Figures: The list and the 
+  KIND - a .on-link x2: The list | The market
+  KIND c-steps button .figs x1: Figures: How each of the 2
+  KIND list input:radio . x2: Least room first | Change this month
+  KIND list input:checkbox . x20: I hold Shyam Metalics and  | I hold Sigma Advanced Syst | I hold Allied Blenders and | I hold Welspun Living
+  KIND list a .nl x20: Shyam Metalics and Energy  | Sigma Advanced Systems Cap | Allied Blenders and Distil | Welspun Living Textiles
+  KIND list input:radio . x2: Easy to sell? | How did they do?
+  KIND c-beads button .figs x1: Figures: Rupees traded on 
+  KIND list a . x1: Every change, share by sha
+  KIND list a . x1: The record, month by month
+  KIND c-back button .figs x1: Figures: Profit against a 
+  KIND c-lead button .figs x1: Figures: How many of the 5
+  KIND market a . x1: Market
+  KIND c-lift button .figs x1: Figures: Company sizes
+  KIND c-pe button .figs x1: Figures: Price of the Nift
+  KIND market a . x2: Foreign and Indian money,  | Every index, on Indices
+  KIND c-dots button .figs x1: Figures: Each dot is one s
+  KIND c-fall button .figs x1: Figures: How far below its
+  KIND c-waits button .figs x1: Figures: How far the 50 st
+  KIND - a . x1: How the rule was tested, o
+  KIND c-jumpy button .figs x1: Figures: The jumpiest
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio list "Nifty 1000": today: 1240→1263px; list: P20F4Tw→P19F4Tw; c-beads: 326→300px; market: 3795→3844px; c-lift: 531→556px || page 15611→15944 ; OVER h1 337x7 "is behind its" | "No trades before 29 January." ; OVER h1 147x7 "index" | "No trades before 29 January." ; OVER h1 14x7 "." | "No trades before 29 January."
+003 bar input:radio "Smaller companies": goes to /dashboard?list=small
+004 stops a "Today": no part changed || JUMP -45px
+005 stops a "The list": no part changed || JUMP -45px
+006 stops a "The market": no part changed
+007 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+008 today a "fell 66% at worst since 1999, 37% since 2021": no part changed || JUMP -6331px
+009 c-live button "Figures: The list and the Nifty Total Market": today: 1240→1558px; c-live: PFw→PFTw || JUMP 189px ; page 15611→15929
+010  a "The list": no part changed || JUMP -442px
+011 c-steps button "Figures: How each of the 20 shares moved the": list: 5525→5842px; c-steps: PFw→PFTw || page 15611→15929
+012 list input:radio order "Least room first": no part changed
+013 list input:radio order "Change this month": no part changed
+014 list input:checkbox "I hold Shyam Metalics and Energy": no part changed
+015 list input:checkbox "I hold Anand Rathi Wealth": no part changed
+016 list input:checkbox "I hold Sona BLW Precision Forgings": no part changed
+017 list input:radio ask "Easy to sell?": no part changed
+018 list input:radio ask "How did they do?": no part changed
+019 c-beads button "Figures: Rupees traded on a usual day": list: 5525→5842px; c-beads: PFw→PFTw || page 15611→15929
+020 c-back button "Figures: Profit against a year ago, and pric": list: 5525→5559px; c-back: PFw→PFTw || page 15611→15645
+021 c-lead button "Figures: How many of the 50 strongest shares": list: 5525→5842px; c-lead: PFw→PFTw || page 15611→15929
+022  a "The market": no part changed || JUMP -443px
+023 c-lift button "Figures: Company sizes": market: 3795→3865px; c-lift: PFw→PFTw || page 15611→15681
+024 c-pe button "Figures: Price of the Nifty Total Market in ": market: 3795→4113px; p-pe: PFw→PFTw; c-pe: PFw→PFTw || page 15611→15929
+025 c-dots button "Figures: Each dot is one share, hung by how ": market: 3795→4113px; c-dots: PFw→PFTw || page 15611→15929
+026 c-fall button "Figures: How far below its high each was, we": c-fall: PFw→PFTw || page 15611→15929
+027 c-waits button "Figures: How far the 50 strongest shares wer": c-waits: PFw→PFTw || page 15611→15929
+028 c-jumpy button "Figures: The jumpiest": c-jumpy: PFw→PFTw || page 15611→15678
+pressed 28; done

@@ -1,0 +1,105 @@
+# portfolio 1440: 212 controls in 52 kinds; height 19720
+  AT REST OVER h1 613x7 "4.1 points behind the market since it we" | "worked out afterwards"
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller companies
+  KIND stops a . x4: Result | Shares | Record | Doubts
+  KIND bar a . x1: Prices to the close of Fri
+  KIND result a . x1: See the 20
+  KIND c-strip button .figs x1: Figures: Month by month, t
+  KIND months summary . x1: Every month and quarter in
+  KIND months div .wide-t x1: Months and quarters
+  KIND made summary . x1: How was each month made? J
+  KIND made div .wide-t x1: How each month was made
+  KIND c-who button .figs x1: Figures: Points each share
+  KIND few summary . x1: Did a few shares make it? 
+  KIND c-few button .figs x1: Figures: One bar a share, 
+  KIND turn summary . x1: What put it behind, and ho
+  KIND c-turn button .figs x1: Figures: Healthcare
+  KIND others summary . x1: And against other indices?
+  KIND days summary . x1: How did it do this week, t
+  KIND c-days button .figs x1: Figures: The last 20 tradi
+  KIND four summary . x1: And the other two paper li
+  KIND - a .on-link x1: What it holds
+  KIND c-hold button .figs x1: Figures: The shares it hol
+  KIND shares a .inl x1: What the rule would change
+  KIND all summary . x1: All columns Value, distanc
+  KIND all div .wide-t x1: All columns of the shares 
+  KIND all button .sort x20: Share | Value | Below its one-year high | Above its 200-day average
+  KIND all a .nl x20: Sai Life Sciences | Divi’s Laboratories | Sansera Engineering | Ather Energy
+  KIND trades summary . x1: What did it buy and sell? 
+  KIND trades div .wide-t x1: Bought, sold and kept at e
+  KIND trades div .wide-t x1: Every trade
+  KIND trades a .nl x108: Glenmark Pharmaceuticals | Craftsman Automation | Sigma Advanced Systems | Shyam Metalics and Energy
+  KIND sectors summary . x1: Has each holding’s sector 
+  KIND notheld summary . x1: And the sectors it does no
+  KIND mix summary . x1: Was it always these sector
+  KIND c-size button .figs x1: Figures: Part of the money
+  KIND c-char button .figs x1: Figures: Six sectors, list
+  KIND together summary . x1: Do its shares fall togethe
+  KIND c-year button .figs x1: Figures: Two pictures side
+  KIND october summary . x1: Who fell how far from 7 Oc
+  KIND below summary . x1: How far below its high, da
+  KIND bumpy summary . x1: How bumpy is it? Its days 
+  KIND later summary . x1: What if I had started a mo
+  KIND c-years button .figs x1: Figures: 2022
+  KIND c-luck button .figs x1: Figures: 2022, 12 months
+  KIND check summary . x1: Can I check this? Every pr
+  KIND doubts a . x1: Months, a CSV file
+  KIND doubts a . x1: Trades, a CSV file
+  KIND doubts a . x1: Lists, a CSV file
+  KIND most summary . x1: Is it ahead in most months
+  KIND alone summary . x1: What if the list of Januar
+  KIND tax summary . x1: What does tax take? ₹20.80
+  KIND doubts a . x1: How the rule did in other 
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio list "Nifty 1000": result: P6F5Tw→PFTw; c-strip: PFw→-; c-n1000: -→PFw; months: Tw→-; made: Tw→-; c-who: PFw→-; few: PFw→-; c-few: PFw→-; turn: PFw→-; c-turn: PFw→-; others: Pw→-; c-others: Pw→-; days: PFTw→-; c-days: PFw→- || JUMP 45px ; page 19720→2321 ; OVER result 94x7 "4.6 points behind its index since it wen" | "live"
+003 bar input:radio "Smaller companies": goes to /portfolio?list=small
+004 stops a "Result": no part changed || JUMP -45px
+005 stops a "Shares": no part changed || JUMP -45px
+006 stops a "Record": no part changed
+007 stops a "Doubts": no part changed
+008 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+009 result a "See the 20": no part changed || JUMP -4248px
+010 c-strip button "Figures: Month by month, the list ahead of o": result: 6045→6362px; c-strip: PFw→PFTw || JUMP 25px ; page 19720→20038
+011 months summary "Every month and quarter in figures Quarters ": result: 6045→5307px; months: Tw→w || page 19720→18982
+012 months div "Months and quarters": no part changed
+013 made summary "How was each month made? January to Septembe": result: 6045→5520px; made: Tw→w || page 19720→19195
+014 made div "How each month was made": no part changed
+015 c-who button "Figures: Points each share added to the list": result: 6045→6362px; c-who: PFw→PFTw || page 19720→20038
+016 few summary "Did a few shares make it? January to Septemb": result: P6F5Tw→P5F4Tw; few: PFw→w; c-few: PFw→- || page 19720→19248
+017 c-few button "Figures: One bar a share, best first": result: 6045→6362px; few: PFw→PFTw; c-few: PFw→PFTw || page 19720→20038
+018 turn summary "What put it behind, and how much came back? ": result: P6F5Tw→P5F4Tw; turn: PFw→w; c-turn: PFw→- || page 19720→19052
+019 c-turn button "Figures: Healthcare": result: 6045→6362px; turn: PFw→PFTw; c-turn: PFw→PFTw || page 19720→20038
+020 others summary "And against other indices? A mix of indices ": result: P6F5Tw→P5F5Tw; others: Pw→w; c-others: Pw→- || page 19720→19195
+021 days summary "How did it do this week, this month? In the ": result: P6F5Tw→P5F4Tw; days: PFTw→w; c-days: PFw→- || page 19720→19155
+022 c-days button "Figures: The last 20 trading days": result: 6045→6362px; days: 626→944px; c-days: PFw→PFTw || page 19720→20038
+023 four summary "And the other two paper lists? Since the clo": result: 6045→5553px; four: Tw→w || page 19720→19229
+024  a "What it holds": no part changed || JUMP -443px
+025 c-hold button "Figures: The shares it holds, each from the ": shares: 6742→7060px; c-hold: PFw→PFTw || page 19720→20038
+026 all summary "All columns Value, distance to the selling l": shares: 6742→5587px; all: Tw→w || page 19720→18565
+027 all div "All columns of the shares held": no part changed
+028 all button "Share": no part changed
+029 all button "Price paid": no part changed
+030 all button "Place three months ago": no part changed
+031 trades summary "What did it buy and sell? Worked out, 24 of ": shares: 6742→5382px; trades: Tw→w || page 19720→18360
+032 trades div "Bought, sold and kept at each check": no part changed
+033 trades div "Every trade": no part changed
+034 sectors summary "Has each holding’s sector gained or lost? He": shares: 6742→5950px; sectors: 854→61px || page 19720→18928
+035 notheld summary "And the sectors it does not hold? Oil and ga": shares: 6742→6011px; notheld: 793→61px || page 19720→18988
+036 mix summary "Was it always these sectors, and this size? ": shares: P3F3Tw→PFTw; mix: P2F2w→w; c-size: PFw→-; c-char: PFw→- || page 19720→19006
+037 c-size button "Figures: Part of the money in small and micr": shares: 6742→7060px; mix: P2F2w→P2F2Tw; c-size: PFw→PFTw || page 19720→20038
+038 c-char button "Figures: Six sectors, list by list, in % of ": shares: 6742→7060px; mix: P2F2w→P2F2Tw; c-char: PFw→PFTw || page 19720→20038
+039 together summary "Do its shares fall together? On an ordinary ": shares: 6742→6535px; together: Tw→w || page 19720→19513
+040 c-year button "Figures: Two pictures side by side": record: 2759→3077px; c-year: PFw→PFTw || page 19720→20038
+041 october summary "Who fell how far from 7 October? The list 12": record: P4FTw→P3FTw; october: Pw→w; c-oct: Pw→- || page 19720→19459
+042 below summary "How far below its high, day by day? Now 5.5%": record: P4FTw→P3FTw; below: Pw→w; c-below: Pw→- || page 19720→19324
+043 bumpy summary "How bumpy is it? Its days swing about one an": record: 2759→2575px; bumpy: Tw→w || page 19720→19536
+044 later summary "What if I had started a month later? From 30": record: 2759→2579px; later: Tw→w || page 19720→19540
+045 c-years button "Figures: 2022": doubts: P5F2w→P5F2Tw; c-years: PFw→PFTw || page 19720→19924
+046 c-luck button "Figures: 2022, 12 months": doubts: P5F2w→P5F2Tw; c-luck: PFw→PFTw || page 19720→19964
+047 check summary "Can I check this? Every price at which it bo": doubts: P5F2w→P4F2w; check: Pw→w; c-exact: Pw→- || page 19720→19330
+048 most summary "Is it ahead in most months? From November 20": doubts: 3540→3466px; most: 138→64px || page 19720→19647
+049 alone summary "What if the list of January 2026 had been le": doubts: P5F2w→P4F2w; alone: Pw→w; c-alone: Pw→- || page 19720→19234
+050 tax summary "What does tax take? ₹20.80 of every ₹100 gai": doubts: 3540→3415px; tax: 186→61px || page 19720→19596
+pressed 50; done

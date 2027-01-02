@@ -1,0 +1,30 @@
+# screener 1440: switches list (Total Market 750 / Nifty 1000 / Smaller companies 469), cols (Overview / Returns / The rules / Growth), map (Size / Price and profit / Sales and profit)
+
+## list
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Total Market 750 12890, Nifty 1000 10610, Smaller companies 469 10229
+
+## cols
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Overview 10343, Returns 10377, The rules 10355, Growth 10343
+
+## map
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Size 10343, Price and profit 10418, Sales and profit 10342
+
+## list x cols
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Total Market 750 + Overview 10343, Total Market 750 + Returns 10377, Total Market 750 + The rules 10355, Total Market 750 + Growth 10343, Nifty 1000 + Overview 10610, Nifty 1000 + Returns 10643, Nifty 1000 + The rules 10621, Nifty 1000 + Growth 10610, Smaller companies 469 + Overview 10229, Smaller companies 469 + Returns 10250, Smaller companies 469 + The rules 10216, Smaller companies 469 + Growth 10216
+
+## list x map
+  every part has the same picture, figures, caption, rows and controls in all 9 states
+  heights Total Market 750 + Size 10343, Total Market 750 + Price and profit 10418, Total Market 750 + Sales and profit 10342, Nifty 1000 + Size 10610, Nifty 1000 + Price and profit 10598, Nifty 1000 + Sales and profit 10550, Smaller companies 469 + Size 10229, Smaller companies 469 + Price and profit 10229, Smaller companies 469 + Sales and profit 10228
+
+## cols x map
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Overview + Size 10343, Overview + Price and profit 10418, Overview + Sales and profit 10342, Returns + Size 10377, Returns + Price and profit 10452, Returns + Sales and profit 10376, The rules + Size 10355, The rules + Price and profit 10430, The rules + Sales and profit 10354, Growth + Size 10343, Growth + Price and profit 10418, Growth + Sales and profit 10342
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 10343, dark 12890
+done

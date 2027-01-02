@@ -1,16 +1,147 @@
-# screener 390: 10 controls in 6 kinds; height 2945
+# screener 390: 466 controls in 43 kinds; height 19988
   KIND - a .skip x1: Skip to the table
   KIND site button .menu-btn x1: Screener
   KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller
   KIND stops a . x3: List | Map | More
-  KIND ages summary . x1: How old each figure is
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND list em .mk x1: 750
+  KIND list span .w x2: shares, | strongest first.
+  KIND list input:search . x1: Find a share, a sector or 
+  KIND list button .btn x1: Filters
+  KIND list button .ch x2: The rule’s filters217 | New high127
+  KIND list button .ch x1: Ready choices
+  KIND list input:radio . x4: Overview | Returns | Rules | Growth
+  KIND rows button . x3: Place of 750 | From high one year, % mark | 6 months %
+  KIND rows tr .r x1: Divi’s Laboratories, 1st, 
+  KIND rows a .nl x50: Divi’s Laboratories on the | Glenmark Pharmaceuticals o | Sona BLW Precision Forging | Laurus Labs on the list, H
+  KIND rows button .fl x9: Eternal: read one of its f | Ather Energy: read one of  | Indo Count Industries: rea | Piramal Pharma: read one o
+  KIND rows button .btn x2: 50 more | All 750
+  KIND rows button .tx x3: Keep this choice | Save as a file | Copy the link : it opens t
+  KIND map input:radio . x3: Size | Price and profit | Sales and profit
+  KIND f-moved summary . x1: Who came into the stronges
+  KIND f-moved a . x44: Force Motors | Honasa Consumer | Piramal Pharma | Lumax Auto Technologies
+  KIND f-moved button .tx x2: Show these 22 in the table | Show these 22 in the table
+  KIND f-highs summary . x1: Who made a new high or a n
+  KIND f-highs summary . x20: Healthcare 1 30 | Automobiles 4 17 | Textiles 1 6 | Services 4 6
+  KIND f-highs a . x276: Divi’s Laboratories | Glenmark Pharmaceuticals | Laurus Labs | Sai Life Sciences
+  KIND f-highs button .tx x2: Show the 127 new highs in  | Show the 149 new lows
+  KIND f-worth summary . x1: What is a place worth, and
+  KIND f-made summary . x1: How is a place made? A sco
+  KIND f-made a . x1: What if the months counted
+  KIND f-order summary . x1: What if the months counted
+  KIND f-order button .ch x3: The site’s own | All equal | Only 12 months
+  KIND f-order button . x10: 1 month: 5 less | 1 month: 5 more | 3 months: 5 less | 3 months: 5 more
+  KIND f-order button .btn x1: Use this order here
+  KIND f-order button .btn x1: Back to the site’s own
+  KIND f-marks summary . x1: What does the flag beside 
+  KIND f-marks button .tx x1: Show the 570 without a fla
+  KIND f-lists summary . x1: What are the three lists, 
+  KIND f-absent summary . x1: My share is not here. Why?
+  KIND f-absent button .tx x1: Find a name
+  KIND more a . x1: What the rule would do: Ac
+  KIND more a . x1: Which sectors lead: Sector
+  KIND ages summary . x1: How old each figure is Pri
   KIND kinds summary . x1: What the marks mean Blue: 
 001 bar input:radio list "Total Market": no part changed
-002 bar input:radio "Nifty 1000": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. </div> intercepts pointer events[22m
-003 bar input:radio "Smaller": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+002 bar input:radio list "Nifty 1000": rows: 2880→2837px; map: 1008→1043px; more: 14227→10591px; f-moved: 2535→2849px; f-highs: 5464→1398px; f-worth: 837→859px; f-made: 675→701px; f-order: 1335→1357px; f-marks: 993→1038px || JUMP 9px ; page 19988→16342
+     NOT BACK after undoing: more: 14227→10228px; f-highs: 5464→1464px
+003 bar input:radio list "Smaller": rows: 2880→2972px; map: 1008→973px; more: 14227→10106px; f-moved: 2535→2618px; f-highs: 5464→1375px; f-worth: 837→859px; f-order: 1335→1362px; f-marks: 993→828px || page 19988→15923
+     NOT BACK after undoing: more: 14227→10228px; f-highs: 5464→1464px
 004 stops a "List": no part changed
 005 stops a "Map": no part changed
 006 stops a "More": no part changed
-007 ages summary "How old each figure is": ages: Tw→w || page 19988→19271
-008 kinds summary "What the marks mean Blue: the market’s share": kinds: 270→61px || JUMP 18px ; page 19988→19779
-pressed 8; done
+007 bar a "Close of Fri 1 Jan": no part changed || JUMP -99px
+008 list em "750": no part changed || JUMP 2304px
+009 list span "shares,": sheet: -→w; sh-ready: -→w; sh-size: -→w; sh-sector: -→w; sh-place: -→w; sh-high: -→w; sh-change: -→w; sh-ahead: -→w; sh-growth: -→w; sh-times: -→w; sh-traded: -→w; sh-rules: -→w; sh-order: -→w || JUMP 16180px [opens sheet]
+     sheet holds 106: button x1 Clear all ; button x1 Close ; button x6 Passes the rule’s /New high127/New low149 ; a x1 Who came into the  ; button x5 Nifty 5050/Next 5050/Middle-sized (Midc ; button x22 Capital goods120/Finance117/Healthcare67 ; button x7 Strongest 2020/Strongest 5050/Strongest 100100 ; a x1 New and left ; button x8 Within 2%49/Within 5%97/Within 10%170 ; button x14 +10%51/+25%3/down527 ; button x3 over 1 month302/over 6 months263/over 12 months324 ; button x8 +10% or more589/+20% or more375/+50% or more88 ; button x6 under 15131/15 to 30200/30 to 50175 ; button x5 ₹5 Cr or more706/₹10 Cr or more605/₹30 Cr or more393 ; button x7 Passes both217/Fails one or both5/More than 20% belo ; button x10 
+010 sheet button "Clear all" in "shares,": no part changed
+011 sheet button "Close" in "shares,": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+012 sh-ready button "Passes the rule’s filters217, usually 273" in "shares,": list: 289→370px; rows: 2880→2804px; map: 1008→939px; bet: -→w; sh-sector: 617→565px; betd: -→w || page 19988→20286
+013 sh-ready button "New high127" in "shares,": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || page 19988→20283
+014 sh-ready button "New low149" in "shares,": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || page 19988→20287
+015 sh-ready button "Sales and profit up 20%227" in "shares,": rows: 2880→2908px; map: 1008→939px; bet: -→w; sh-ready: 351→299px; sh-sector: 617→565px; betd: -→w || JUMP -52px ; page 19988→20312
+016 sh-ready button "Shares I hold0" in "shares,": list: 289→270px; rows: 2880→491px; map: 1008→904px; sh-ready: 351→308px; sh-sector: 617→565px; sh-times: 278→226px || JUMP -52px ; page 19988→17475
+017 sh-ready button "Best mix, practice176" in "shares,": list: 289→331px; rows: 2880→2802px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -52px ; page 19988→20250
+018 sh-ready a "Who came into the strongest 50, and who left" in "shares,": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+019 sh-size button "Nifty 5050" in "shares,": rows: 2880→2754px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -74px ; page 19988→20158
+020 sh-size button "Next 5050" in "shares,": rows: 2880→2781px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -74px ; page 19988→20185
+021 sh-size button "Middle-sized (Midcap 150)150" in "shares,": rows: 2880→2823px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20227
+022 sh-size button "Small (Smallcap 250)250" in "shares,": rows: 2880→2791px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20195
+023 sh-size button "Micro (Microcap 250)250" in "shares,": rows: 2880→3013px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20423
+024 sh-sector button "Capital goods120" in "shares,": rows: 2880→2899px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; betd: -→s || JUMP -74px ; page 19988→20271
+025 sh-sector button "Construction23" in "shares,": rows: 2880→1384px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-times: 278→226px; betd: -→s || JUMP -22px ; page 19988→18756
+026 sh-sector button "Forest products1" in "shares,": list: 289→270px; rows: 2880→187px; map: 1008→939px; sh-ready: 351→277px; sh-times: 278→226px || JUMP -74px ; page 19988→17206
+027 sh-place button "Strongest 2020" in "shares,": list: 289→350px; rows: 2880→1223px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18686
+028 sh-place button "Strongest 200200" in "shares,": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+029 sh-place button "Left the strongest 5022" in "shares,": rows: 2880→1412px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18816
+030 sh-place a "New and left" in "shares,": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+031 sh-high button "Within 2%49" in "shares,": list: 289→350px; rows: 2880→2727px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20195
+032 sh-high button "10 to 20% below150" in "shares,": list: 289→311px; rows: 2880→2902px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20326
+033 sh-high button "New low149" in "shares,": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20287
+034 sh-change button "+10%51" in "shares,": list: 289→350px; rows: 2880→2916px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20383
+035 sh-change button "+50%35" in "shares,": list: 289→350px; rows: 2880→2028px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→19490
+036 sh-change button "down412" in "shares,": list: 289→311px; rows: 2880→2845px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; betd: -→w || JUMP -74px ; page 19988→20268
+037 sh-ahead button "over 1 month302" in "shares,": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+038 sh-ahead button "over 6 months263" in "shares,": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20315
+039 sh-ahead button "over 12 months324" in "shares,": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20283
+040 sh-growth button "+10% or more589" in "shares,": rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20224
+041 sh-growth button "+10% or more409" in "shares,": rows: 2880→2837px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20246
+042 sh-growth button "down135" in "shares,": rows: 2880→2832px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20241
+043 sh-times button "under 15131" in "shares,": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20140
+044 sh-times button "15 to 30200" in "shares,": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20145
+045 sh-times button "30 to 50175" in "shares,": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20281
+046 sh-times button "50 to 100131" in "shares,": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20262
+047 sh-times button "over 10042" in "shares,": list: 289→270px; rows: 2880→2471px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→19859
+048 sh-times button "no figure71" in "shares,": list: 289→270px; rows: 2880→3030px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20417
+049 sh-traded button "₹5 Cr or more706" in "shares,": list: 289→311px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20255
+050 list span "strongest first.": sheet: -→w; sh-ready: -→w; sh-size: -→w; sh-sector: -→w; sh-place: -→w; sh-high: -→w; sh-change: -→w; sh-ahead: -→w; sh-growth: -→w; sh-times: -→w; sh-traded: -→w; sh-rules: -→w; sh-order: -→w [opens sheet]
+     sheet holds 106: button x1 Clear all ; button x1 Close ; button x6 Passes the rule’s /New high127/New low149 ; a x1 Who came into the  ; button x5 Nifty 5050/Next 5050/Middle-sized (Midc ; button x22 Capital goods120/Finance117/Healthcare67 ; button x7 Strongest 2020/Strongest 5050/Strongest 100100 ; a x1 New and left ; button x8 Within 2%49/Within 5%97/Within 10%170 ; button x14 +10%51/+25%3/down527 ; button x3 over 1 month302/over 6 months263/over 12 months324 ; button x8 +10% or more589/+20% or more375/+50% or more88 ; button x6 under 15131/15 to 30200/30 to 50175 ; button x5 ₹5 Cr or more706/₹10 Cr or more605/₹30 Cr or more393 ; button x7 Passes both217/Fails one or both5/More than 20% belo ; button x10 
+051 sheet button "Clear all" in "strongest first.": no part changed
+052 sheet button "Close" in "strongest first.": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+053 sh-ready button "Passes the rule’s filters217, usually 273" in "strongest first.": list: 289→370px; rows: 2880→2804px; map: 1008→939px; bet: -→w; sh-sector: 617→565px; betd: -→w || page 19988→20286
+054 sh-ready button "New high127" in "strongest first.": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || page 19988→20283
+055 sh-ready button "New low149" in "strongest first.": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || page 19988→20287
+056 sh-ready button "Sales and profit up 20%227" in "strongest first.": rows: 2880→2908px; map: 1008→939px; bet: -→w; sh-ready: 351→299px; sh-sector: 617→565px; betd: -→w || JUMP -52px ; page 19988→20312
+057 sh-ready button "Shares I hold0" in "strongest first.": list: 289→270px; rows: 2880→491px; map: 1008→904px; sh-ready: 351→308px; sh-sector: 617→565px; sh-times: 278→226px || JUMP -52px ; page 19988→17475
+058 sh-ready button "Best mix, practice176" in "strongest first.": list: 289→331px; rows: 2880→2802px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -52px ; page 19988→20250
+059 sh-ready a "Who came into the strongest 50, and who left" in "strongest first.": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+060 sh-size button "Nifty 5050" in "strongest first.": rows: 2880→2754px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -74px ; page 19988→20158
+061 sh-size button "Next 5050" in "strongest first.": rows: 2880→2781px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -74px ; page 19988→20185
+062 sh-size button "Middle-sized (Midcap 150)150" in "strongest first.": rows: 2880→2823px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20227
+063 sh-size button "Small (Smallcap 250)250" in "strongest first.": rows: 2880→2791px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20195
+064 sh-size button "Micro (Microcap 250)250" in "strongest first.": rows: 2880→3013px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20423
+065 sh-sector button "Capital goods120" in "strongest first.": rows: 2880→2899px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; betd: -→s || JUMP -74px ; page 19988→20271
+066 sh-sector button "Construction23" in "strongest first.": rows: 2880→1384px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-times: 278→226px; betd: -→s || JUMP -22px ; page 19988→18756
+067 sh-sector button "Forest products1" in "strongest first.": list: 289→270px; rows: 2880→187px; map: 1008→939px; sh-ready: 351→277px; sh-times: 278→226px || JUMP -74px ; page 19988→17206
+068 sh-place button "Strongest 2020" in "strongest first.": list: 289→350px; rows: 2880→1223px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18686
+069 sh-place button "Strongest 200200" in "strongest first.": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+070 sh-place button "Left the strongest 5022" in "strongest first.": rows: 2880→1412px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18816
+071 sh-place a "New and left" in "strongest first.": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+072 sh-high button "Within 2%49" in "strongest first.": list: 289→350px; rows: 2880→2727px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20195
+073 sh-high button "10 to 20% below150" in "strongest first.": list: 289→311px; rows: 2880→2902px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20326
+074 sh-high button "New low149" in "strongest first.": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20287
+075 sh-change button "+10%51" in "strongest first.": list: 289→350px; rows: 2880→2916px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20383
+076 sh-change button "+50%35" in "strongest first.": list: 289→350px; rows: 2880→2028px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→19490
+077 sh-change button "down412" in "strongest first.": list: 289→311px; rows: 2880→2845px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; betd: -→w || JUMP -74px ; page 19988→20268
+078 sh-ahead button "over 1 month302" in "strongest first.": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+079 sh-ahead button "over 6 months263" in "strongest first.": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20315
+080 sh-ahead button "over 12 months324" in "strongest first.": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20283
+081 sh-growth button "+10% or more589" in "strongest first.": rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20224
+082 sh-growth button "+10% or more409" in "strongest first.": rows: 2880→2837px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20246
+083 sh-growth button "down135" in "strongest first.": rows: 2880→2832px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20241
+084 sh-times button "under 15131" in "strongest first.": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20140
+085 sh-times button "15 to 30200" in "strongest first.": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20145
+086 sh-times button "30 to 50175" in "strongest first.": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20281
+087 sh-times button "50 to 100131" in "strongest first.": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20262
+088 sh-times button "over 10042" in "strongest first.": list: 289→270px; rows: 2880→2471px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→19859
+089 sh-times button "no figure71" in "strongest first.": list: 289→270px; rows: 2880→3030px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20417
+090 sh-traded button "₹5 Cr or more706" in "strongest first.": list: 289→311px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20255
+091 list input:search "Find a share, a sector or an industry": no part changed || OVER chosen 22x15 "ITC" | "The rule’s filters" ; OVER sets 70x17 "78th of 750" | "Overview"
+092 list button "Filters": sheet: -→w; sh-ready: -→w; sh-size: -→w; sh-sector: -→w; sh-place: -→w; sh-high: -→w; sh-change: -→w; sh-ahead: -→w; sh-growth: -→w; sh-times: -→w; sh-traded: -→w; sh-rules: -→w; sh-order: -→w [opens sheet]
+     sheet holds 106: button x1 Clear all ; button x1 Close ; button x6 Passes the rule’s /New high127/New low149 ; a x1 Who came into the  ; button x5 Nifty 5050/Next 5050/Middle-sized (Midc ; button x22 Capital goods120/Finance117/Healthcare67 ; button x7 Strongest 2020/Strongest 5050/Strongest 100100 ; a x1 New and left ; button x8 Within 2%49/Within 5%97/Within 10%170 ; button x14 +10%51/+25%3/down527 ; button x3 over 1 month302/over 6 months263/over 12 months324 ; button x8 +10% or more589/+20% or more375/+50% or more88 ; button x6 under 15131/15 to 30200/30 to 50175 ; button x5 ₹5 Cr or more706/₹10 Cr or more605/₹30 Cr or more393 ; button x7 Passes both217/Fails one or both5/More than 20% belo ; button x10 
+093 sheet button "Clear all" in "Filters": no part changed
+094 sheet button "Close" in "Filters": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+095 sh-ready button "Passes the rule’s filters217, usually 273" in "Filters": list: 289→370px; rows: 2880→2804px; map: 1008→939px; bet: -→w; sh-sector: 617→565px; betd: -→w || page 19988→20286
+096 sh-ready button "New high127" in "Filters": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || page 19988→20283
+097 sh-ready button "New low149" in "Filters": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || page 19988→20287
+098 sh-ready button "Sales and profit up 20%227" in "Filters": rows: 2880→2908px; map: 1008→939px; bet: -→w; sh-ready: 351→299px; sh-sector: 617→565px; betd: -→w || JUMP -52px ; page 19988→20312

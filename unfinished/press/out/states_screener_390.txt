@@ -20,3 +20,19 @@
   [Smaller + Returns] OVER bd 6x16 "Metals and mining" | "₹211.6"
   [Smaller + Returns] OVER bd 6x16 "Metals and mining" | "₹138.5"
   heights Total Market + Overview 15988, Total Market + Returns 16132, Total Market + Rules 15945, Total Market + Growth 15945, Nifty 1000 + Overview 16342, Nifty 1000 + Returns 16496, Nifty 1000 + Rules 16299, Nifty 1000 + Growth 16299, Smaller + Overview 15923, Smaller + Returns 16105, Smaller + Rules 15831, Smaller + Growth 15831
+
+## list x map
+  every part has the same picture, figures, caption, rows and controls in all 9 states
+  heights Total Market + Size 15988, Total Market + Price and profit 16013, Total Market + Sales and profit 15944, Nifty 1000 + Size 16342, Nifty 1000 + Price and profit 16308, Nifty 1000 + Sales and profit 16263, Smaller + Size 15923, Smaller + Price and profit 15923, Smaller + Sales and profit 15913
+
+## cols x map
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  [Returns + Size] OVER bd 7x16 "Consumer services" | "₹787.5"
+  [Returns + Price and profit] OVER bd 7x16 "Consumer services" | "₹787.5"
+  [Returns + Sales and profit] OVER bd 7x16 "Consumer services" | "₹787.5"
+  heights Overview + Size 15988, Overview + Price and profit 16013, Overview + Sales and profit 15944, Returns + Size 16132, Returns + Price and profit 16157, Returns + Sales and profit 16087, Rules + Size 15945, Rules + Price and profit 15970, Rules + Sales and profit 15900, Growth + Size 15945, Growth + Price and profit 15970, Growth + Sales and profit 15900
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 15988, dark 19988
+done

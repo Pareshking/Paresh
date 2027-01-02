@@ -1,0 +1,74 @@
+# market 1440: 56 controls in 32 kinds; height 21765
+  AT REST OVER h1 288x7 "Nifty 500’s" | "Only two waits since 1999 were longer."
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND stops a . x4: Today | Money | Shares | Years
+  KIND bar a . x1: Prices to the close of Fri
+  KIND today a . x3: Find your percentage | Find your savings | See every year
+  KIND c-wait button .figs x1: Figures: How far the Nifty
+  KIND c-profit button .figs x1: Figures: From 26 September
+  KIND today summary . x2: Are most companies earning | Are shares dear against th
+  KIND - a .on-link x1: Who bought, who sold
+  KIND c-flow button .figs x1: Figures: Net buying by mon
+  KIND shares input:radio . x6: 200-day average | 50-day average | 6 months | 12 months
+  KIND back summary . x1: Do fallen shares come back
+  KIND gap summary . x1: The index is far ahead of 
+  KIND c-gap button .figs x1: Figures: Gap between the N
+  KIND highs summary . x1: Do more shares make new hi
+  KIND highs a . x2: New highs of the last 20 t | New lows
+  KIND c-byyear button .figs x1: Figures behind these two p
+  KIND usual summary . x1: And from one month to five
+  KIND shares summary . x2: Which sizes led, and does  | Which sectors lead: by pro
+  KIND strong summary . x1: Do the 100 strongest share
+  KIND fifth summary . x1: And the strongest fifth of
+  KIND c-fifth button .figs x1: Figures: The strongest fif
+  KIND stuck summary . x1: And if my share is stuck? 
+  KIND c-kept button .figs x1: Figures: Starts that ended
+  KIND start summary . x1: How did it go from my own 
+  KIND years summary . x1: What became of the compani
+  KIND c-ten button .figs x1: Figures: Ten falls of the 
+  KIND f-four summary . x1: What follows a quick fall,
+  KIND gold summary . x1: Would gold or bonds have d
+  KIND signs summary . x1: Does any sign say what com
+  KIND years a . x2: Which index did best, and  | Which sectors are strong: 
+  KIND whose a . x1: How the figures are counte
+001 stops a "Today": no part changed
+002 stops a "Money": no part changed
+003 stops a "Shares": no part changed
+004 stops a "Years": no part changed
+005 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+006 today a "Find your percentage": no part changed || JUMP -4155px
+007 today a "Find your savings": no part changed || JUMP -10256px
+008 today a "See every year": no part changed || JUMP -12357px
+009 c-wait button "Figures: How far the Nifty 500 was below its": today: 3974→4254px; c-wait: PFw→PFTw || JUMP 76px ; page 21765→22044
+010 c-profit button "Figures: From 26 September 2024 to 1 January": today: 3974→4292px; c-profit: PFw→PFTw || page 21765→22083
+011 today summary "Are most companies earning more? 76 of 100 a": today: P8F2Tw→P6F2Tw; c-earn: Pw→-; c-fifths: Pw→- || page 21765→21164
+012 today summary "Are shares dear against their own past? Only": today: P8F2Tw→P7F2Tw; c-dear: Pw→- || page 21765→21257
+013  a "Who bought, who sold": no part changed || JUMP -442px
+014 c-flow button "Figures: Net buying by month since October 2": money: 1061→1295px; c-flow: PFw→PFTw || page 21765→22000
+015 shares input:radio avg "200-day average": no part changed
+016 shares input:radio avg "50-day average": no part changed
+017 shares input:radio per "6 months": no part changed
+018 shares input:radio per "12 months": no part changed
+019 shares input:radio per "3 years": no part changed
+020 shares input:radio per "Since the end of 2009": no part changed
+021 back summary "Do fallen shares come back? Of those 20 to 3": shares: P20F3Tw→P18F3Tw; back: P2w→w; c-come: Pw→-; c-back: Pw→- || page 21765→21046
+022 gap summary "The index is far ahead of its middle share. ": shares: P20F3Tw→P19F2Tw; gap: PFTw→w; c-gap: PFw→- || page 21765→21062
+023 c-gap button "Figures: Gap between the Nifty 500 and its m": shares: 10305→10623px; gap: 771→1088px; c-gap: PFw→PFTw || page 21765→22083
+024 highs summary "Do more shares make new highs or new lows? N": shares: P20F3Tw→P18F3Tw; highs: P2w→w; c-net: Pw→-; c-hilo: Pw→- || page 21765→21057
+025 c-byyear button "Figures behind these two pictures": shares: 10305→10982px; c-byyear: PFw→PFTw || page 21765→22441
+026 usual summary "And from one month to five years? 40 of 100 ": shares: P20F3Tw→P19F3Tw; usual: PTw→w; c-usual: Pw→- || page 21765→21227
+027 shares summary "Which sizes led, and does a lead last? Over ": shares: P20F3Tw→P19F3Tw; c-against: Pw→- || page 21765→21107
+028 shares summary "Which sectors lead: by profit or by price? M": shares: P20F3Tw→P18F3Tw; c-med: Pw→-; c-ind: Pw→- || page 21765→20898
+029 strong summary "Do the 100 strongest shares still lead? Work": shares: P20F3Tw→P19F3Tw; strong: PTw→w; c-strong: Pw→- || page 21765→20940
+030 fifth summary "And the strongest fifth of all 750, month by": shares: P20F3Tw→P19F2Tw; fifth: PFw→w; c-fifth: PFw→- || page 21765→21339
+031 c-fifth button "Figures: The strongest fifth of the 750 shar": shares: 10305→10623px; fifth: PFw→PFTw; c-fifth: PFw→PFTw || page 21765→22083
+032 stuck summary "And if my share is stuck? The next day 27 of": shares: P20F3Tw→P19F3Tw; stuck: Pw→w; c-stuck: Pw→- || page 21765→21341
+033 c-kept button "Figures: Starts that ended in a loss, of 100": years: 5535→5853px; c-kept: PFw→PFTw || page 21765→22083
+034 start summary "How did it go from my own starting month? Th": years: P7F2Tw→P6F2Tw; start: Pw→w; c-start: Pw→- || page 21765→21236
+035 years summary "What became of the companies of 2010? 39 of ": years: P7F2Tw→P6F2Tw; c-2010: Pw→- || page 21765→21544
+036 c-ten button "Figures: Ten falls of the Nifty 500 and how ": years: 5535→5853px; c-ten: PFw→PFTw || page 21765→22083
+037 f-four summary "What follows a quick fall, 3% in four tradin": years: 5535→5325px; f-four: Tw→w || page 21765→21555
+038 gold summary "Would gold or bonds have done better? Since ": years: P7F2Tw→P6F2Tw; gold: PTw→w; c-gold: Pw→- || page 21765→21190
+039 signs summary "Does any sign say what comes next? No. None ": years: 5535→4361px; signs: Tw→w || page 21765→20590
+pressed 39; done

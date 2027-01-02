@@ -1,0 +1,54 @@
+# portfolio 390: switches list (Total Market / Nifty 1000 / Smaller)
+
+## list
+  result: P6F5C3R+B9+ in Total Market  |  P1F1C1R+B9+ in Nifty 1000, Smaller
+  c-strip: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-small: - in Total Market, Nifty 1000  |  P1F1C0R0B1 in Smaller
+  c-n1000: - in Total Market, Smaller  |  P1F1C0R0B1 in Nifty 1000
+  months: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  made: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-who: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  few: P1F1C0R0B2 in Total Market  |  - in Nifty 1000, Smaller
+  c-few: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  turn: P1F1C0R0B2 in Total Market  |  - in Nifty 1000, Smaller
+  c-turn: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  others: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-others: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  days: P1F1C0R+B2 in Total Market  |  - in Nifty 1000, Smaller
+  c-days: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  four: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  shares: P3F3C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller
+  c-hold: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  all: P0F0C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller
+  trades: P0F0C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller
+  sectors: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  notheld: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  mix: P2F2C0R0B3 in Total Market  |  - in Nifty 1000, Smaller
+  c-size: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-char: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  together: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  record: P4F1C0R+B5 in Total Market  |  - in Nifty 1000, Smaller
+  c-year: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-falls: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  october: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-oct: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  below: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-below: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  bumpy: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  later: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller
+  doubts: P5F2C0R0B9+ in Total Market  |  - in Nifty 1000, Smaller
+  c-years: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-luck: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-sell: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  check: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-exact: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  most: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  alone: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  c-alone: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller
+  tax: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller
+  heights Total Market 28179, Nifty 1000 3797, Smaller 3990
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 28179, dark 28179
+done

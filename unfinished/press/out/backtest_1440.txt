@@ -92,3 +92,183 @@
 020 rule button "0.3%": CANNOT PRESS TimeoutError: elementHandle.click: Timeout 4000ms exceeded. </div> intercepts pointer events[22m
 021 rule button "Your own test": still: 4003→4031px; c-start: 406→434px; trust: 1925→1949px; f-ten: 883→907px; sheet: -→PTw; o-set: -→w; o-sets: -→w; o-res: -→PTw; o-line: -→Pw || page 24066→24120 [opens sheet]
      sheet holds 430: button x1 Close ; input:radio x2 Result/My tests ; input:search x1 Find a setting ; summary x1 Start from a ready ; input:radio x12 Rules from January/Rules until Decemb/Best mix without t ; summary x9 Today’s rule 14 se/Ask more before bu/Leave out 9 settin ; summary x67 List of shares Nif/First month July 1/Last month Decembe ; input:radio x8 Nifty 500 Today’s /Nifty 50 From July/Nifty 100 From Feb ; input:radio x4 July 1999 Today’s /January 2010/January 2020 ; input:radio x1 First month: a mon ; select:select-one x4 First month: month/First month: year/Last month: month ; input:radio x1 December 2026 Toda ; input:radio x1 Last month: a mont ; input:radio x7 20 Today’s rule 66/5 Worse, bef
+022 sheet button "Close" in "Your own test": still: 4031→4003px; c-start: 434→406px; trust: 1949→1925px; f-ten: 907→883px; sheet: PTw→-; o-set: w→-; o-sets: w→-; o-res: PTw→-; o-line: Pw→- || CONTROL GONE ; page 24120→24066 ; OVER h1 207x6 "Far ahead" | "The last three years: too close to call." ; OVER h1 180x6 "on paper" | "The last three years: too close to call." ; OVER h1 23x6 "since 1999." | "The last three years: too close to call."
+023 sheet input:radio oview "Result" in "Your own test": no part changed
+024 sheet input:radio oview "My tests" in "Your own test": sheet: PTw→w; o-res: PTw→-; o-line: Pw→-; o-my: -→w
+025 o-set input:search "Find a setting" in "Your own test": o-sets: w→-
+026 o-sets summary "Start from a ready set 12 sets" in "Your own test": o-sets: w→s
+027 o-sets input:radio o-ready "Rules from January 2027 Today’s rule, nothin" in "Your own test": no part changed
+028 o-sets input:radio o-ready "Rules until December 2026 sold past place 40" in "Your own test": no part changed
+029 o-sets input:radio o-ready "Best mix without the Nifty 100 and the last " in "Your own test": no part changed
+030 o-sets input:radio o-ready "Middle exit sold past place 60, or below its" in "Your own test": no part changed
+031 o-sets input:radio o-ready "30 shares by the 200-day average bought abov" in "Your own test": no part changed
+032 o-sets input:radio o-ready "Close to the one-year high bought and kept w" in "Your own test": no part changed
+033 o-sets input:radio o-ready "Until December 2026, last week left out the " in "Your own test": no part changed
+034 o-sets input:radio o-ready "From January 2027, last week left out the la" in "Your own test": no part changed
+035 o-sets input:radio o-ready "Low-volatility momentum only from the calmer" in "Your own test": no part changed
+036 o-sets input:radio o-ready "Plain return, 12 months the rise of twelve m" in "Your own test": no part changed
+037 o-sets input:radio o-ready "Calmest 20 the shares that swing least; no f" in "Your own test": no part changed
+038 o-sets input:radio o-ready "Like a momentum index close to NSE’s Momentu" in "Your own test": no part changed
+039 o-set summary "Today’s rule 14 settings" in "Your own test": no part changed
+040 o-set summary "More reasons to sell 10 settings" in "Your own test": no part changed
+041 o-set summary "Costs, tax and orders 8 settings" in "Your own test": no part changed
+042 o-set summary "List of shares Nifty 500" in "Your own test": no part changed
+043 o-set summary "Rise set against its swings on" in "Your own test": no part changed
+044 o-set summary "The price an order gets that day’s close" in "Your own test": no part changed
+045 o-set input:radio o-list "Nifty 500 Today’s rule" in "Your own test": no part changed
+046 o-set input:radio o-list "Nifty 50 From July 1999, with 5 shares. Not " in "Your own test": no part changed
+047 o-set input:radio o-list "Nifty 100 From February 2000, with 5 shares." in "Your own test": no part changed
+048 o-set input:radio o-list "Nifty Next 50 From February 2000, with 5 sha" in "Your own test": no part changed
+049 o-set input:radio o-list "Nifty Midcap 150 From April 2016, with 6 sha" in "Your own test": no part changed
+050 o-set input:radio o-list "Nifty Smallcap 250 From April 2016, with 10 " in "Your own test": no part changed
+051 o-set input:radio o-list "Nifty Microcap 250 From October 2021, with 1" in "Your own test": no part changed
+052 o-set input:radio o-list "Nifty Total Market, 750 shares From November" in "Your own test": no part changed
+053 o-set input:radio o-from "July 1999 Today’s rule" in "Your own test": no part changed
+054 o-set input:radio o-from "January 2010" in "Your own test": no part changed
+055 o-set input:radio o-from "January 2020" in "Your own test": no part changed
+056 o-set input:radio o-from "The last five years" in "Your own test": no part changed
+057 o-set input:radio o-from "First month: a month of your own" in "Your own test": no part changed
+058 o-set select:select-one "First month: month" in "Your own test": no part changed
+059 o-set select:select-one "First month: year" in "Your own test": no part changed
+060 o-set select:select-one "Last month: month" in "Your own test": no part changed
+061 o-set select:select-one "Last month: year" in "Your own test": no part changed
+062 rule button "Twelve ready sets": still: 4003→4031px; c-start: 406→434px; trust: 1925→1949px; f-ten: 883→907px; sheet: -→PTw; o-set: -→w; o-sets: -→w; o-res: -→PTw; o-line: -→Pw || page 24066→24120 [opens sheet]
+     sheet holds 430: button x1 Close ; input:radio x2 Result/My tests ; input:search x1 Find a setting ; summary x1 Start from a ready ; input:radio x12 Rules from January/Rules until Decemb/Best mix without t ; summary x9 Today’s rule 14 se/Ask more before bu/Leave out 9 settin ; summary x67 List of shares Nif/First month July 1/Last month Decembe ; input:radio x8 Nifty 500 Today’s /Nifty 50 From July/Nifty 100 From Feb ; input:radio x4 July 1999 Today’s /January 2010/January 2020 ; input:radio x1 First month: a mon ; select:select-one x4 First month: month/First month: year/Last month: month ; input:radio x1 December 2026 Toda ; input:radio x1 Last month: a mont ; input:radio x7 20 Today’s rule 66/5 Worse, bef
+063 sheet button "Close" in "Twelve ready sets": still: 4031→4003px; c-start: 434→406px; trust: 1949→1925px; f-ten: 907→883px; sheet: PTw→-; o-set: w→-; o-sets: w→-; o-res: PTw→-; o-line: Pw→- || CONTROL GONE ; page 24120→24066 ; OVER h1 207x6 "Far ahead" | "The last three years: too close to call." ; OVER h1 180x6 "on paper" | "The last three years: too close to call." ; OVER h1 23x6 "since 1999." | "The last three years: too close to call."
+064 sheet input:radio oview "Result" in "Twelve ready sets": no part changed
+065 sheet input:radio oview "My tests" in "Twelve ready sets": sheet: PTw→w; o-res: PTw→-; o-line: Pw→-; o-my: -→w
+066 o-set input:search "Find a setting" in "Twelve ready sets": o-sets: w→-
+067 o-sets summary "Start from a ready set 12 sets" in "Twelve ready sets": o-sets: w→s
+068 o-sets input:radio o-ready "Rules from January 2027 Today’s rule, nothin" in "Twelve ready sets": no part changed
+069 o-sets input:radio o-ready "Rules until December 2026 sold past place 40" in "Twelve ready sets": no part changed
+070 o-sets input:radio o-ready "Best mix without the Nifty 100 and the last " in "Twelve ready sets": no part changed
+071 o-sets input:radio o-ready "Middle exit sold past place 60, or below its" in "Twelve ready sets": no part changed
+072 o-sets input:radio o-ready "30 shares by the 200-day average bought abov" in "Twelve ready sets": no part changed
+073 o-sets input:radio o-ready "Close to the one-year high bought and kept w" in "Twelve ready sets": no part changed
+074 o-sets input:radio o-ready "Until December 2026, last week left out the " in "Twelve ready sets": no part changed
+075 o-sets input:radio o-ready "From January 2027, last week left out the la" in "Twelve ready sets": no part changed
+076 o-sets input:radio o-ready "Low-volatility momentum only from the calmer" in "Twelve ready sets": no part changed
+077 o-sets input:radio o-ready "Plain return, 12 months the rise of twelve m" in "Twelve ready sets": no part changed
+078 o-sets input:radio o-ready "Calmest 20 the shares that swing least; no f" in "Twelve ready sets": no part changed
+079 o-sets input:radio o-ready "Like a momentum index close to NSE’s Momentu" in "Twelve ready sets": no part changed
+080 o-set summary "Today’s rule 14 settings" in "Twelve ready sets": no part changed
+081 o-set summary "More reasons to sell 10 settings" in "Twelve ready sets": no part changed
+082 o-set summary "Costs, tax and orders 8 settings" in "Twelve ready sets": no part changed
+083 o-set summary "List of shares Nifty 500" in "Twelve ready sets": no part changed
+084 o-set summary "Rise set against its swings on" in "Twelve ready sets": no part changed
+085 o-set summary "The price an order gets that day’s close" in "Twelve ready sets": no part changed
+086 o-set input:radio o-list "Nifty 500 Today’s rule" in "Twelve ready sets": no part changed
+087 o-set input:radio o-list "Nifty 50 From July 1999, with 5 shares. Not " in "Twelve ready sets": no part changed
+088 o-set input:radio o-list "Nifty 100 From February 2000, with 5 shares." in "Twelve ready sets": no part changed
+089 o-set input:radio o-list "Nifty Next 50 From February 2000, with 5 sha" in "Twelve ready sets": no part changed
+090 o-set input:radio o-list "Nifty Midcap 150 From April 2016, with 6 sha" in "Twelve ready sets": no part changed
+091 o-set input:radio o-list "Nifty Smallcap 250 From April 2016, with 10 " in "Twelve ready sets": no part changed
+092 o-set input:radio o-list "Nifty Microcap 250 From October 2021, with 1" in "Twelve ready sets": no part changed
+093 o-set input:radio o-list "Nifty Total Market, 750 shares From November" in "Twelve ready sets": no part changed
+094 o-set input:radio o-from "July 1999 Today’s rule" in "Twelve ready sets": no part changed
+095 o-set input:radio o-from "January 2010" in "Twelve ready sets": no part changed
+096 o-set input:radio o-from "January 2020" in "Twelve ready sets": no part changed
+097 o-set input:radio o-from "The last five years" in "Twelve ready sets": no part changed
+098 o-set input:radio o-from "First month: a month of your own" in "Twelve ready sets": no part changed
+099 o-set select:select-one "First month: month" in "Twelve ready sets": no part changed
+100 o-set select:select-one "First month: year" in "Twelve ready sets": no part changed
+101 o-set select:select-one "Last month: month" in "Twelve ready sets": no part changed
+102 o-set select:select-one "Last month: year" in "Twelve ready sets": no part changed
+103 rule button "My tests": still: 4003→4031px; c-start: 406→434px; trust: 1925→1949px; f-ten: 883→907px; sheet: -→w; o-set: -→w; o-sets: -→w; o-my: -→w || page 24066→24120 [opens sheet]
+     sheet holds 430: button x1 Close ; input:radio x2 Result/My tests ; input:search x1 Find a setting ; summary x1 Start from a ready ; input:radio x12 Rules from January/Rules until Decemb/Best mix without t ; summary x9 Today’s rule 14 se/Ask more before bu/Leave out 9 settin ; summary x67 List of shares Nif/First month July 1/Last month Decembe ; input:radio x8 Nifty 500 Today’s /Nifty 50 From July/Nifty 100 From Feb ; input:radio x4 July 1999 Today’s /January 2010/January 2020 ; input:radio x1 First month: a mon ; select:select-one x4 First month: month/First month: year/Last month: month ; input:radio x1 December 2026 Toda ; input:radio x1 Last month: a mont ; input:radio x7 20 Today’s rule 66/5 Worse, bef
+104 sheet button "Close" in "My tests": still: 4031→4003px; c-start: 434→406px; trust: 1949→1925px; f-ten: 907→883px; sheet: w→-; o-set: w→-; o-sets: w→-; o-my: w→- || CONTROL GONE ; page 24120→24066 ; OVER h1 207x6 "Far ahead" | "The last three years: too close to call." ; OVER h1 180x6 "on paper" | "The last three years: too close to call." ; OVER h1 23x6 "since 1999." | "The last three years: too close to call."
+105 sheet input:radio oview "Result" in "My tests": sheet: w→PTw; o-res: -→PTw; o-line: -→Pw; o-my: w→-
+106 sheet input:radio oview "My tests" in "My tests": no part changed
+107 o-set input:search "Find a setting" in "My tests": o-sets: w→-
+108 o-sets summary "Start from a ready set 12 sets" in "My tests": o-sets: w→s
+109 o-sets input:radio o-ready "Rules from January 2027 Today’s rule, nothin" in "My tests": no part changed
+110 o-sets input:radio o-ready "Rules until December 2026 sold past place 40" in "My tests": no part changed
+111 o-sets input:radio o-ready "Best mix without the Nifty 100 and the last " in "My tests": no part changed
+112 o-sets input:radio o-ready "Middle exit sold past place 60, or below its" in "My tests": no part changed
+113 o-sets input:radio o-ready "30 shares by the 200-day average bought abov" in "My tests": no part changed
+114 o-sets input:radio o-ready "Close to the one-year high bought and kept w" in "My tests": no part changed
+115 o-sets input:radio o-ready "Until December 2026, last week left out the " in "My tests": no part changed
+116 o-sets input:radio o-ready "From January 2027, last week left out the la" in "My tests": no part changed
+117 o-sets input:radio o-ready "Low-volatility momentum only from the calmer" in "My tests": no part changed
+118 o-sets input:radio o-ready "Plain return, 12 months the rise of twelve m" in "My tests": no part changed
+119 o-sets input:radio o-ready "Calmest 20 the shares that swing least; no f" in "My tests": no part changed
+120 o-sets input:radio o-ready "Like a momentum index close to NSE’s Momentu" in "My tests": no part changed
+121 o-set summary "Today’s rule 14 settings" in "My tests": no part changed
+122 o-set summary "More reasons to sell 10 settings" in "My tests": no part changed
+123 o-set summary "Costs, tax and orders 8 settings" in "My tests": no part changed
+124 o-set summary "List of shares Nifty 500" in "My tests": no part changed
+125 o-set summary "Rise set against its swings on" in "My tests": no part changed
+126 o-set summary "The price an order gets that day’s close" in "My tests": no part changed
+127 o-set input:radio o-list "Nifty 500 Today’s rule" in "My tests": no part changed
+128 o-set input:radio o-list "Nifty 50 From July 1999, with 5 shares. Not " in "My tests": no part changed
+129 o-set input:radio o-list "Nifty 100 From February 2000, with 5 shares." in "My tests": no part changed
+130 o-set input:radio o-list "Nifty Next 50 From February 2000, with 5 sha" in "My tests": no part changed
+131 o-set input:radio o-list "Nifty Midcap 150 From April 2016, with 6 sha" in "My tests": no part changed
+132 o-set input:radio o-list "Nifty Smallcap 250 From April 2016, with 10 " in "My tests": no part changed
+133 o-set input:radio o-list "Nifty Microcap 250 From October 2021, with 1" in "My tests": no part changed
+134 o-set input:radio o-list "Nifty Total Market, 750 shares From November" in "My tests": no part changed
+135 o-set input:radio o-from "July 1999 Today’s rule" in "My tests": no part changed
+136 o-set input:radio o-from "January 2010" in "My tests": no part changed
+137 o-set input:radio o-from "January 2020" in "My tests": no part changed
+138 o-set input:radio o-from "The last five years" in "My tests": no part changed
+139 o-set input:radio o-from "First month: a month of your own" in "My tests": no part changed
+140 o-set select:select-one "First month: month" in "My tests": no part changed
+141 o-set select:select-one "First month: year" in "My tests": no part changed
+142 o-set select:select-one "Last month: month" in "My tests": no part changed
+143 o-set select:select-one "Last month: year" in "My tests": no part changed
+144 f-rest summary "The rest of the rule: limits, cost, calendar": rule: 1377→1052px; f-rest: 386→61px || page 24066→23740
+145 c-fall button "Figures: How far below the last high, each w": falls: 4207→4374px; c-fall: PFw→PFTw || page 24066→24232
+146 falls input:text "A sum in rupees": no part changed
+147 f-nine summary "Its own eleven falls of 20% or more, and nin": falls: P6FTw→P5FTw; f-nine: PTw→w; c-nine: Pw→- || page 24066→23461
+148 f-cash summary "Does it leave the market when it falls? No s": falls: P6FTw→P4FTw; f-cash: P2w→w; c-cash: Pw→-; c-spared: Pw→- || page 24066→23634
+149 f-months summary "And month by month? The rule did better in 2": falls: P6FTw→P5FTw; f-months: Pw→w; c-mgrid: Pw→- || page 24066→23374
+150 c-lead button "Figures: The rule divided by the Nifty 500 s": still: 4003→4245px; c-lead: PFw→PFTw || page 24066→24307
+151 f-near summary "When have strong shares led? In months that ": still: P8F4Tw→P7F4Tw; f-near: Pw→w; c-near: Pw→- || page 24066→23609
+152 f-halves summary "Did it hold in each part of the years? Befor": still: P8F4Tw→P7F4Tw; f-halves: PTw→w; c-halves: Pw→- || page 24066→23566
+153 f-cal summary "Is there a month that is always good? No pat": still: P8F4Tw→P7F3Tw; f-cal: PFw→w; c-cal: PFw→- || page 24066→23720
+154 c-cal button "Figures: Average change in each calendar mon": still: 4003→4321px; f-cal: PFw→PFTw; c-cal: PFw→PFTw || page 24066→24383
+155 f-meas summary "The usual measures of risk How much it swing": still: 4003→3664px; f-meas: Tw→w || page 24066→23726
+156 still select:select-one "Month": no part changed
+157 still select:select-one "Year": no part changed
+158 c-start button "Figures: For each start month from June 1999": still: 4003→4311px; c-start: PFw→PFTw || page 24066→24374
+159 f-roll summary "And after one, three and five years? After t": still: P8F4Tw→P5F3Tw; f-roll: P3FTw→w; c-roll: Pw→-; c-bystart: PFw→-; c-blocks: Pw→- || page 24066→23358
+160 c-bystart button "Figures: Lead of the rule on the Nifty 500 t": still: 4003→4282px; f-roll: 769→1047px; c-bystart: PFw→PFTw || page 24066→24344
+161 c-luck button "Figures: Three clouds of random tries": luck: PFw→PFTw; c-luck: PFw→PFTw || page 24066→24194
+162 self a "The long line after tax": no part changed || JUMP 8328px
+163 f-stair summary "When is there most to do? After the bad mont": self: P7w→P5w; f-stair: P2w→w; c-stair: Pw→-; c-cost: Pw→- || JUMP -317px ; page 24066→23665
+164 f-lock summary "Could these shares really be bought and sold": self: P7w→P6w; f-lock: Pw→w; c-lock: Pw→- || page 24066→23538
+165 f-yard summary "With dividends, or against other yardsticks?": self: P7w→P6w; f-yard: Pw→w; c-yard: Pw→- || page 24066→23703
+166 buys input:radio by "By its own result": no part changed
+167 buys input:radio by "By what it gave the list": no part changed
+168 buys button "Every purchase, as a file": no part changed
+169 buys button "Every month-end list, as a file": no part changed
+170 buys button "The rule, as a file": no part changed
+171 f-all summary "Every purchase, with a search 1,446 sold, 20": buys: P2Tw→P2w; f-all: Tw→w || page 24066→23376
+172 f-all input:search "Find a share": buys: 3230→2994px; f-all: 750→514px || page 24066→23829
+173 f-all input:radio sale "Newest first": no part changed
+174 f-all input:radio sale "Most wrong": buys: 3230→3192px; f-all: 750→712px || page 24066→24027
+175 f-all input:radio sale "Most right": buys: 3230→3192px; f-all: 750→712px || page 24066→24027
+176 f-all div "Purchases": no part changed
+177 f-groups summary "Which rule closed each purchase, and which k": buys: 3230→2754px; f-groups: 544→68px || page 24066→23590
+178 f-groups input:radio grp "Rule that sold": no part changed
+179 f-groups input:radio grp "Place": buys: 3230→3150px; f-groups: 544→464px || page 24066→23986
+180 f-groups input:radio grp "Size": buys: 3230→3150px; f-groups: 544→464px || page 24066→23986
+181 f-groups input:radio grp "Sector": buys: 3230→3630px; f-groups: 544→944px || page 24066→24466
+182 f-groups input:radio grp "From its high": buys: 3230→3190px; f-groups: 544→504px || page 24066→24026
+183 f-sell summary "Did selling help? It cannot be told. The sel": buys: P2Tw→PTw; f-sell: Pw→w; c-sell: Pw→- || page 24066→23684
+184 f-list summary "What was on the list on my date? Any of 331 ": buys: 3230→2831px; f-list: 460→61px || page 24066→23666
+185 f-list select:select-one "Month": buys: 3230→3191px; f-list: 460→420px || page 24066→24026
+186 f-list select:select-one "Year": buys: 3230→3191px; f-list: 460→420px || page 24066→24026
+187 f-chg summary "All 165 changes in one picture How each did ": before: P2Tw→PTw; f-chg: Pw→w; c-chg: Pw→- || page 24066→23409
+188 f-chg button "Point at a dot to try it in the sentence": CANNOT PRESS TimeoutError: elementHandle.click: Timeout 4000ms exceeded. 
+189 f-tries summary "Every change we show here, and its verdict 1": before: P2Tw→P2w; f-tries: Tw→w || page 24066→23248
+190 f-tries input:search "Find a change": before: 3003→2563px; f-tries: 882→442px || page 24066→23625
+191 f-tries div "Changes": no part changed
+192 f-found summary "What earlier tests found, the five that fail": before: 3003→2353px; f-found: 711→61px || page 24066→23416
+193 f-weights summary "Whose weights are these, and why not skip th": before: P2Tw→PTw; f-weights: Pw→w; c-w: Pw→- || page 24066→23705
+194 f-weights button "cannot tell": no part changed || JUMP 18338px
+195 f-weights button "cannot tell": no part changed || JUMP 18467px
+196 f-weights button "Cannot tell": no part changed || JUMP 18571px
+197 f-ten summary "How each was checked Five checked, three wea": trust: 1925→1103px; f-ten: 883→61px || page 24066→23244
+198 f-blind summary "What can this test not see? What comes next.": trust: 1925→1641px; f-blind: 345→61px || page 24066→23782
+pressed 198; done

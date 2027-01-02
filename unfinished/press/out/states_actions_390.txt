@@ -1,0 +1,10 @@
+# actions 390: switches list (Total Market / Nifty 1000 / Smaller)
+
+## list
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Total Market 2773, Nifty 1000 2773, Smaller 2773
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 2773, dark 2773
+done

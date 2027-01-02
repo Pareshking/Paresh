@@ -55,3 +55,95 @@
 001 bar input:radio list "Total Market 750": no part changed
 002 bar input:radio list "Nifty 1000": map: 1110→1169px; more: 8101→5762px; f-moved: 1142→1331px; f-highs: 3321→772px; f-order: 714→737px || page 12890→10610
      NOT BACK after undoing: more: 8101→5555px; f-highs: 3321→775px
+003 bar input:radio list "Smaller companies 469": more: 8101→5405px; f-moved: 1142→1215px; f-highs: 3321→740px; f-marks: 564→377px; ages: 495→517px; kinds: 495→517px || page 12890→10229
+     NOT BACK after undoing: more: 8101→5555px; f-highs: 3321→775px
+004 stops a "List": no part changed || JUMP -45px
+005 stops a "Map": no part changed || JUMP -45px
+006 stops a "More": no part changed
+007 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+008 list em "750": no part changed || JUMP 1154px
+009 list span "shares,": no part changed || JUMP 10836px
+010 list span "strongest first.": pop: -→w [opens pop]
+     pop holds 0: 
+011 list input:search "Find a share, a sector or an industry": no part changed || OVER list 22x15 "ITC" | "Keep this choice" ; OVER fa-times 16x13 "ITC Hotels" | "Price to profit" ; OVER fa-traded 18x13 "ITC Hotels" | "Traded a day" ; OVER fb 97x13 "Sundrop Brands" | "Best mix, practice" ; OVER fb 16x13 "Sundrop Brands" | "176" ; OVER fb 116x11 "was ITC Agro-tech: 417th of 469 in Small" | "The list: 20 shares by a rule. On paper," ; OVER fb 121x11 "was ITC Agro-tech: 417th of 469 in Small" | "Who came into the strongest 50, and who "
+012 list button "Keep this choice": no part changed
+013 list button "Save as a file": no part changed
+014 list button "Copy the link : it opens this choice, at the": no part changed
+015 list button "Ready choices": no part changed
+016 list button "Size": no part changed
+017 list button "Sector": no part changed
+018 list button "Place": no part changed
+019 list button "From its high": no part changed
+020 list button "Change": no part changed
+021 list button "Ahead of the market": no part changed
+022 list button "Growth": no part changed
+023 list button "Price to profit": no part changed
+024 list button "Traded a day": no part changed
+025 list button "Rules and flags": no part changed
+026 list button "Passes the rule’s filters217, usually 273": rows: 2393→2355px; bet: -→w || page 12890→13518
+027 list button "New high127": rows: 2393→2355px; bet: -→w || page 12890→13518
+028 list button "New low149": rows: 2393→2355px; bet: -→w || page 12890→13518
+029 list button "Sales and profit up 20%227": rows: 2393→2355px; bet: -→w || page 12890→13518
+030 list button "Shares I hold0" is not there any more
+031 list button "Best mix, practice176" is not there any more
+032 list a "Who came into the strongest 50, and who left" is not there any more
+033 list a "How it is made": no part changed || JUMP -9124px
+034 list input:radio cols "Overview": no part changed
+035 list input:radio cols "Returns": rows: 2393→2426px || page 12890→12923
+036 list input:radio cols "The rules": no part changed || page 12890→12901
+037 list input:radio cols "Growth": no part changed
+038 rows button "Price ₹ 1 Jan": rows: 2393→2355px; pop: -→w || page 12890→12852 [opens pop]
+     pop holds 0: 
+039 rows button "From its high one year, %": rows: 2393→2355px; pop: -→w || page 12890→12852 [opens pop]
+     pop holds 0: 
+040 rows button "Traded a day 20 trading days, ₹ Cr": rows: 2393→2355px; pop: -→w || page 12890→12852 [opens pop]
+     pop holds 0: 
+041 rows tr "Divi’s Laboratories, 1st, on the list": rows: Tw→PTw || page 12890→13508
+     NOT BACK after undoing: rows: Tw→PTw
+042 rows button "Eternal: read one of its figures with care. ": pop: -→w [opens pop]
+     pop holds 0: 
+043 rows button "Coforge: read one of its figures with care. ": pop: -→w [opens pop]
+     pop holds 0: 
+044 rows button "Urban Company: read one of its figures with ": pop: -→w [opens pop]
+     pop holds 0: 
+045 rows button "50 more": rows: 2393→4640px || JUMP 2248px ; page 12890→15137
+     NOT BACK after undoing: rows: 2393→6851px
+046 rows button "All 750": rows: 2393→33324px || CONTROL GONE ; page 12890→43821
+     NOT BACK after undoing: rows: 2393→33324px
+047 map input:radio map "Size": no part changed
+048 map input:radio map "Price and profit": map: 1110→1185px; c-map: 798→819px || JUMP 54px ; page 12890→12964
+049 map input:radio map "Sales and profit": no part changed || page 12890→12888
+050 map button "Put the map under the filters": no part changed || JUMP 165px ; page 12890→12834
+051 f-moved summary "Who came into the strongest 50, and who left": more: 8101→7021px; f-moved: Tw→w || page 12834→11754
+052 f-moved button "Show these 22 in the table": goes to /screener?moved=new&view=map
+053 f-moved button "Show these 22 in the table": rows: 2393→1070px; bet: -→w || JUMP 4062px ; page 12890→12279
+     NOT BACK after undoing: rows: 2393→1070px; bet: -→w
+054 f-highs summary "Who made a new high or a new low? 127 of the": more: 8101→4844px; f-highs: 3321→64px || page 12890→9633
+055 f-highs summary "Healthcare 1 30": more: 8101→7858px; f-highs: 3321→3079px || page 12890→12647
+056 f-highs summary "Everyday goods 5 3": more: 8101→8010px; f-highs: 3321→3231px || page 12890→12799
+057 f-highs summary "Power 11": more: 8101→8017px; f-highs: 3321→3237px || page 12890→12805
+058 f-highs button "Show the 127 new highs in the table": rows: 2393→2355px; bet: -→w || JUMP 5751px ; page 12890→13518
+     NOT BACK after undoing: rows: 2393→2355px; bet: -→w
+059 f-highs button "Show the 149 new lows": rows: 2393→2355px; bet: -→w || JUMP 5751px ; page 12890→13518
+     NOT BACK after undoing: rows: 2393→2355px; bet: -→w
+060 f-worth summary "What is a place worth, and how long does it ": more: 8101→7620px; f-worth: Tw→w || page 12890→12409
+061 f-made summary "How is a place made? A score of five periods": more: 8101→7729px; f-made: 433→61px || page 12890→12517
+062 f-made a "What if the months counted otherwise?": no part changed || JUMP -457px
+063 f-order summary "What if the months counted otherwise? With a": more: 8101→7451px; f-order: 714→64px || JUMP 367px ; page 12890→12240
+064 f-order button "The site’s own": no part changed
+065 f-order button "All equal": no part changed
+066 f-order button "Only 12 months": more: 8101→8126px; f-order: 714→740px || page 12890→12915
+     NOT BACK after undoing: more: 8101→8126px; f-order: 714→740px
+067 f-order button "1 month: 5 less": no part changed
+068 f-order button "6 months: 5 more": no part changed
+069 f-order button "12 months: 5 more": no part changed
+070 f-order button "Use this order here": rows: 2393→2355px; more: 8101→6390px; f-moved: Tw→-; f-worth: Tw→- || page 12890→11141
+     NOT BACK after undoing: rows: 2393→2355px; more: 8101→6390px; f-moved: Tw→-; f-worth: Tw→-
+071 f-order button "Back to the site’s own": CANNOT PRESS TimeoutError: elementHandle.click: Timeout 4000ms exceeded. 
+072 f-marks summary "What does the flag beside a name say? Read o": more: 8101→7601px; f-marks: 564→64px || page 12890→12390
+073 f-marks button "Show the 570 without a flag in the table": rows: 2393→2355px; bet: -→w || JUMP 10686px ; page 12890→13518
+     NOT BACK after undoing: rows: 2393→2355px; bet: -→w
+074 f-lists summary "What are the three lists, and what is set fo": more: 8101→7485px; f-lists: Tw→w || page 12890→12274
+075 f-absent summary "My share is not here. Why? 2,669 companies a": more: 8101→7894px; f-absent: 293→86px || page 12890→12683
+076 f-absent button "Find a name": no part changed || JUMP 11254px
+pressed 76; done

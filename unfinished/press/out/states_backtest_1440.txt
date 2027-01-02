@@ -23,3 +23,44 @@
 ## whose x tax
   rule: P1F0C0R0B9 in Rules from January 2027 + Before tax, Rules from January 2027 + After tax  |  P1F0C0R0B7 in Rules until December 2026 + Before tax, Rules until December 2026 + After tax
   heights Rules from January 2027 + Before tax 24066, Rules from January 2027 + After tax 24066, Rules until December 2026 + Before tax 24617, Rules until December 2026 + After tax 24617
+
+## whose x by
+  rule: P1F0C0R0B9 in Rules from January 2027 + By its own result, Rules from January 2027 + By what it gave the list  |  P1F0C0R0B7 in Rules until December 2026 + By its own result, Rules until December 2026 + By what it gave the list
+  heights Rules from January 2027 + By its own result 24067, Rules from January 2027 + By what it gave the list 24067, Rules until December 2026 + By its own result 24615, Rules until December 2026 + By what it gave the list 24615
+
+## whose x sale
+  rule: P1F0C0R0B9 in Rules from January 2027 + Newest first, Rules from January 2027 + Most wrong, Rules from January 2027 + Most right  |  P1F0C0R0B7 in Rules until December 2026 + Newest first, Rules until December 2026 + Most wrong, Rules until December 2026 + Most right
+  heights Rules from January 2027 + Newest first 24066, Rules from January 2027 + Most wrong 24027, Rules from January 2027 + Most right 24027, Rules until December 2026 + Newest first 24615, Rules until December 2026 + Most wrong 24577, Rules until December 2026 + Most right 24577
+
+## whose x grp
+  rule: P1F0C0R0B9 in Rules from January 2027 + Rule that sold, Rules from January 2027 + Place, Rules from January 2027 + Size, Rules from January 2027 + Sector, Rules from January 2027 + From its high  |  P1F0C0R0B7 in Rules until December 2026 + Rule that sold, Rules until December 2026 + Place, Rules until December 2026 + Size, Rules until December 2026 + Sector, Rules until December 2026 + From its high
+  heights Rules from January 2027 + Rule that sold 24066, Rules from January 2027 + Place 23986, Rules from January 2027 + Size 23986, Rules from January 2027 + Sector 24466, Rules from January 2027 + From its high 24026, Rules until December 2026 + Rule that sold 24615, Rules until December 2026 + Place 24535, Rules until December 2026 + Size 24535, Rules until December 2026 + Sector 25015, Rules until December 2026 + From its high 24575
+
+## tax x by
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Before tax + By its own result 24066, Before tax + By what it gave the list 24066, After tax + By its own result 24066, After tax + By what it gave the list 24066
+
+## tax x sale
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Before tax + Newest first 24066, Before tax + Most wrong 24027, Before tax + Most right 24027, After tax + Newest first 24066, After tax + Most wrong 24027, After tax + Most right 24027
+
+## tax x grp
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights Before tax + Rule that sold 24066, Before tax + Place 23986, Before tax + Size 23986, Before tax + Sector 24466, Before tax + From its high 24026, After tax + Rule that sold 24066, After tax + Place 23986, After tax + Size 23986, After tax + Sector 24466, After tax + From its high 24026
+
+## by x sale
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights By its own result + Newest first 24066, By its own result + Most wrong 24027, By its own result + Most right 24027, By what it gave the list + Newest first 24066, By what it gave the list + Most wrong 24027, By what it gave the list + Most right 24027
+
+## by x grp
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights By its own result + Rule that sold 24066, By its own result + Place 23986, By its own result + Size 23986, By its own result + Sector 24466, By its own result + From its high 24026, By what it gave the list + Rule that sold 24066, By what it gave the list + Place 23986, By what it gave the list + Size 23986, By what it gave the list + Sector 24466, By what it gave the list + From its high 24026
+
+## sale x grp
+  every part has the same picture, figures, caption, rows and controls in all 15 states
+  heights Newest first + Rule that sold 24066, Newest first + Place 23986, Newest first + Size 23986, Newest first + Sector 24466, Newest first + From its high 24026, Most wrong + Rule that sold 24027, Most wrong + Place 23947, Most wrong + Size 23947, Most wrong + Sector 24427, Most wrong + From its high 23987, Most right + Rule that sold 24027, Most right + Place 23947, Most right + Size 23947, Most right + Sector 24427, Most right + From its high 23987
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 24066, dark 24066
+done

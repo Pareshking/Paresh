@@ -1,0 +1,18 @@
+# dashboard 390: switches list (Total Market / Nifty 1000 / Smaller), ask (Easy to sell? / How did they do?)
+
+## list
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Total Market 24025, Nifty 1000 24489, Smaller 24061
+
+## ask
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Easy to sell? 24025, How did they do? 24025
+
+## list x ask
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Total Market + Easy to sell? 24025, Total Market + How did they do? 24025, Nifty 1000 + Easy to sell? 24489, Nifty 1000 + How did they do? 24489, Smaller + Easy to sell? 24061, Smaller + How did they do? 24061
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 24025, dark 24025
+done

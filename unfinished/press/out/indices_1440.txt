@@ -1,0 +1,74 @@
+# indices 1440: 260 controls in 56 kinds; height 22787
+  AT REST OVER h1 452x7 "Nifty Total Market" | "The Microcap 250 gained 7.7%."
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND stops a . x4: Today | All | Dear or cheap | Which one
+  KIND bar a . x1: Prices to the close of Fri
+  KIND today summary . x6: Nifty 50 large a day −0.1% | Nifty 500 large to small a | Total Market the market: 7 | Midcap 150 middle-sized a 
+  KIND today button .figs x6: Figures: Nifty 50 | Figures: Nifty 500 | Figures: Total Market | Figures: Midcap 150
+  KIND today a . x6: Is it dear? | Is it dear? | Is it dear? | Is it dear?
+  KIND left summary . x1: Who left the 750 in twelve
+  KIND records summary . x1: 78 of 104 indices have set
+  KIND c-map button .figs x1: Figures: 104 indices
+  KIND today summary . x4: Momentum the strongest ris | Quality high, steady profi | Value a low price for prof | Low volatility the smalles
+  KIND today button .figs x4: Figures: Momentum minus th | Figures: Quality minus the | Figures: Value minus the N | Figures: Low volatility mi
+  KIND behind summary . x1: How long can a good one st
+  KIND behind input:radio . x6: Momentum | Quality | Value | Low volatility
+  KIND c-lag button .figs x1: Figures: Nifty 200 Momentu
+  KIND c-wait button .figs x1: Figures: The longest wait 
+  KIND - a .on-link x1: Look up any index
+  KIND c-ends button .figs x1: Figures: The best three an
+  KIND list a . x1: see them
+  KIND all summary . x1: Every index: all 147 Find 
+  KIND all input:search . x1: Find
+  KIND all input:radio . x5: All 147 | Sizes 23 | Styles 48 | Themes 39
+  KIND all div .long x1: Every index
+  KIND all button . x10: Index | 12 months ↓ | 6 months | 3 months
+  KIND all button . x147: Pharma (medicines) | MidSmall Healthcare | Capital Markets | Nifty 500 Healthcare
+  KIND past summary . x1: Where does each stand agai
+  KIND c-yard button .figs x1: Figures: How far six indic
+  KIND c-dear button .figs x1: Figures: The place of six 
+  KIND price select:select-one . x1: Index
+  KIND c-one button .figs x1: Figures: Nifty 50
+  KIND counted summary . x1: How it is counted All comp
+  KIND whole summary . x1: The whole record since 201
+  KIND whole select:select-one . x1: Index
+  KIND whole input:radio . x3: Price to profit | Price to book | Yield
+  KIND c-whole button .figs x1: Figures: Nifty 50
+  KIND file summary . x1: Can I have the figures? On
+  KIND file button .mini x1: Save the file (CSV)
+  KIND c-profit button .figs x1: Figures: Growth of profit 
+  KIND price a . x1: Market
+  KIND quarters summary . x1: Quarter by quarter since S
+  KIND quarters select:select-one . x1: Index
+  KIND quarters input:radio . x2: Profit | Sales
+  KIND quarters input:radio . x2: All companies | Without finance
+  KIND c-quart button .figs x1: Figures: Total Market
+  KIND quarters a . x1: How the indices are counte
+  KIND better input:radio . x2: A short list | All 24
+  KIND c-half button .figs x1: Figures: Points a year ahe
+  KIND c-best button .figs x1: Figures: The five best sty
+  KIND years summary . x1: And the styles, year by ye
+  KIND c-cal button .figs x1: Figures: Points ahead of t
+  KIND c-blind button .figs x1: Figures: Of 100 lists of 2
+  KIND falls summary . x1: Each size, year by year Th
+  KIND falls div .scroll x1: Each size, year by year: f
+  KIND ten summary . x1: Does it help to leave when
+  KIND c-ten button .figs x1: Figures: Money since March
+  KIND better a . x2: How the whole market does: | Which sectors are strong: 
+001 stops a "Today": no part changed
+002 stops a "All": no part changed || JUMP -45px
+003 stops a "Dear or cheap": no part changed
+004 stops a "Which one": no part changed
+005 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+006 today summary "Nifty 50 large a day −0.1% a week 0.0% a mon": today: P17F13w→P16F12w || page 22787→21890
+007 today button "Figures: Nifty 50": today: P17F13w→P17F13Tw || page 22787→23105
+008 today a "Is it dear?": no part changed || JUMP -13038px
+009 today summary "Nifty 500 large to small a day −0.1% a week ": today: P17F13w→P16F12w || page 22787→21890
+010 today button "Figures: Nifty 500": today: P17F13w→P17F13Tw || page 22787→23105
+011 today a "Is it dear?": no part changed || JUMP -7599px
+012 today summary "Total Market the market: 750 a day −0.1% a w": today: P17F13w→P16F12w || JUMP 560px ; page 22787→21971
+013 today button "Figures: Total Market": today: P17F13w→P17F13Tw || page 22787→23105
+014 today a "Is it dear?": no part changed || JUMP -6763px
+015 today summary "Midcap 150 middle-sized a day −0.2% a week −": today: P17F13w→P16F12w || JUMP 75px ; page 22787→21971
+016 today button "Figures: Midcap 150": today: P17F13w→P17F13Tw || page 22787→23105

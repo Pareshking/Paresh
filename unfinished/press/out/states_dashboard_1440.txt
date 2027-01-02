@@ -1,0 +1,60 @@
+# dashboard 1440: switches list (Total Market / Nifty 1000 / Smaller companies), order (Least room first / Change this month), ask (Easy to sell? / How did they do?)
+
+## list
+  list: P20F4C0R+B9+ in Total Market  |  P19F4C0R+B9+ in Nifty 1000  |  P18F4C0R+B9+ in Smaller companies
+  [Nifty 1000] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Nifty 1000] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Nifty 1000] OVER h1 14x7 "." | "No trades before 29 January."
+  [Smaller companies] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Smaller companies] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Smaller companies] OVER h1 14x7 "." | "No trades before 29 January."
+  heights Total Market 15611, Nifty 1000 15944, Smaller companies 15556
+
+## order
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Least room first 15611, Change this month 15611
+
+## ask
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Easy to sell? 15611, How did they do? 15611
+
+## list x order
+  list: P20F4C0R+B9+ in Total Market + Least room first, Total Market + Change this month  |  P19F4C0R+B9+ in Nifty 1000 + Least room first, Nifty 1000 + Change this month  |  P18F4C0R+B9+ in Smaller companies + Least room first, Smaller companies + Change this month
+  [Nifty 1000 + Least room first] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Nifty 1000 + Least room first] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Nifty 1000 + Least room first] OVER h1 14x7 "." | "No trades before 29 January."
+  [Nifty 1000 + Change this month] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Nifty 1000 + Change this month] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Nifty 1000 + Change this month] OVER h1 14x7 "." | "No trades before 29 January."
+  [Smaller companies + Least room first] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Smaller companies + Least room first] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Smaller companies + Least room first] OVER h1 14x7 "." | "No trades before 29 January."
+  [Smaller companies + Change this month] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Smaller companies + Change this month] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Smaller companies + Change this month] OVER h1 14x7 "." | "No trades before 29 January."
+  heights Total Market + Least room first 15611, Total Market + Change this month 15611, Nifty 1000 + Least room first 15944, Nifty 1000 + Change this month 15944, Smaller companies + Least room first 15556, Smaller companies + Change this month 15556
+
+## list x ask
+  list: P20F4C0R+B9+ in Total Market + Easy to sell?, Total Market + How did they do?  |  P19F4C0R+B9+ in Nifty 1000 + Easy to sell?, Nifty 1000 + How did they do?  |  P18F4C0R+B9+ in Smaller companies + Easy to sell?, Smaller companies + How did they do?
+  [Nifty 1000 + Easy to sell?] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Nifty 1000 + Easy to sell?] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Nifty 1000 + Easy to sell?] OVER h1 14x7 "." | "No trades before 29 January."
+  [Nifty 1000 + How did they do?] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Nifty 1000 + How did they do?] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Nifty 1000 + How did they do?] OVER h1 14x7 "." | "No trades before 29 January."
+  [Smaller companies + Easy to sell?] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Smaller companies + Easy to sell?] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Smaller companies + Easy to sell?] OVER h1 14x7 "." | "No trades before 29 January."
+  [Smaller companies + How did they do?] OVER h1 337x7 "is behind its" | "No trades before 29 January."
+  [Smaller companies + How did they do?] OVER h1 147x7 "index" | "No trades before 29 January."
+  [Smaller companies + How did they do?] OVER h1 14x7 "." | "No trades before 29 January."
+  heights Total Market + Easy to sell? 15611, Total Market + How did they do? 15611, Nifty 1000 + Easy to sell? 15944, Nifty 1000 + How did they do? 15944, Smaller companies + Easy to sell? 15556, Smaller companies + How did they do? 15556
+
+## order x ask
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Least room first + Easy to sell? 15611, Least room first + How did they do? 15611, Change this month + Easy to sell? 15611, Change this month + How did they do? 15611
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 15611, dark 15611
+done

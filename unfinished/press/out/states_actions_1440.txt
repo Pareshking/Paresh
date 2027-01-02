@@ -1,0 +1,33 @@
+# actions 1440: switches list (Total Market / Nifty 1000 / Smaller companies)
+
+## list
+  tonight: P2F1C0R+B5 in Total Market  |  P2F1C0R0B2 in Nifty 1000, Smaller companies
+  dates: P0F0C0R+B3 in Total Market  |  P0F0C0R0B1 in Nifty 1000, Smaller companies
+  yours: P1F0C0R0B8 in Total Market  |  P0F0C0R0B7 in Nifty 1000  |  P0F0C0R0B5 in Smaller companies
+  twenty: P1F0C0R0B1 in Total Market  |  P0F0C0R0B1 in Nifty 1000, Smaller companies
+  c-model: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  prices: P0F0C0R0B1 in Total Market  |  gone in Nifty 1000, Smaller companies
+  broker: P0F0C0R0B1 in Total Market  |  gone in Nifty 1000, Smaller companies
+  moves: P3F3C0R+B8 in Total Market, Smaller companies  |  P3F3C0R+B9 in Nifty 1000
+  lookup: P0F0C0R+B9+ in Total Market  |  P0F0C0R0B8 in Nifty 1000, Smaller companies
+  all: P0F0C0R+B9+ in Total Market  |  P0F0C0R0B1 in Nifty 1000, Smaller companies
+  book: P0F0C0R+B1 in Total Market  |  P0F0C0R0B1 in Nifty 1000, Smaller companies
+  qualified: P0F0C0R+B9+ in Total Market  |  P0F0C0R0B1 in Nifty 1000, Smaller companies
+  early: P0F0C0R+B1 in Total Market  |  gone in Nifty 1000, Smaller companies
+  missed: P0F0C0R0B1 in Total Market  |  gone in Nifty 1000, Smaller companies
+  late: P0F0C0R0B1 in Total Market  |  gone in Nifty 1000, Smaller companies
+  heights Total Market 9150, Nifty 1000 5031, Smaller companies 4883
+
+## light x dark
+  tonight: P2F1C0R0B3 in light  |  P2F1C0R+B5 in dark
+  dates: P0F0C0R0B1 in light  |  P0F0C0R+B3 in dark
+  yours: P0F0C0R0B8 in light  |  P1F0C0R0B8 in dark
+  twenty: P0F0C0R0B1 in light  |  P1F0C0R0B1 in dark
+  c-model: - in light  |  P1F0C0R0B0 in dark
+  lookup: P0F0C0R0B9+ in light  |  P0F0C0R+B9+ in dark
+  all: P0F0C0R0B1 in light  |  P0F0C0R+B9+ in dark
+  book: P0F0C0R0B1 in light  |  P0F0C0R+B1 in dark
+  qualified: P0F0C0R0B1 in light  |  P0F0C0R+B9+ in dark
+  early: P0F0C0R0B1 in light  |  P0F0C0R+B1 in dark
+  heights light 5421, dark 9150
+done

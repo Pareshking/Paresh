@@ -1,0 +1,46 @@
+# stock?stock=ITC 390: switches span (6 months / 1 year / 3 years / 5 years / All), over (Price / 50-day / Market / Traded), by (By quarter / By year), what (A share / Profit / Sales / Of ₹100)
+
+## span
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights 6 months 14366, 1 year 14366, 3 years 14366, 5 years 14366, All 14366
+
+## over
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Price 14366, 50-day 14366, Market 14366, Traded 14366
+
+## by
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights By quarter 14366, By year 14364
+
+## what
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights A share 14366, Profit 14366, Sales 14258, Of ₹100 14366
+
+## span x over
+  every part has the same picture, figures, caption, rows and controls in all 20 states
+  heights 6 months + Price 14366, 6 months + 50-day 14366, 6 months + Market 14366, 6 months + Traded 14366, 1 year + Price 14366, 1 year + 50-day 14366, 1 year + Market 14366, 1 year + Traded 14366, 3 years + Price 14366, 3 years + 50-day 14366, 3 years + Market 14366, 3 years + Traded 14366, 5 years + Price 14366, 5 years + 50-day 14366, 5 years + Market 14366, 5 years + Traded 14366, All + Price 14366, All + 50-day 14366, All + Market 14366, All + Traded 14366
+
+## span x by
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights 6 months + By quarter 14366, 6 months + By year 14364, 1 year + By quarter 14366, 1 year + By year 14364, 3 years + By quarter 14366, 3 years + By year 14364, 5 years + By quarter 14366, 5 years + By year 14364, All + By quarter 14366, All + By year 14364
+
+## span x what
+  every part has the same picture, figures, caption, rows and controls in all 20 states
+  heights 6 months + A share 14366, 6 months + Profit 14366, 6 months + Sales 14258, 6 months + Of ₹100 14366, 1 year + A share 14366, 1 year + Profit 14366, 1 year + Sales 14258, 1 year + Of ₹100 14366, 3 years + A share 14366, 3 years + Profit 14366, 3 years + Sales 14258, 3 years + Of ₹100 14366, 5 years + A share 14366, 5 years + Profit 14366, 5 years + Sales 14258, 5 years + Of ₹100 14366, All + A share 14366, All + Profit 14366, All + Sales 14258, All + Of ₹100 14366
+
+## over x by
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights Price + By quarter 14366, Price + By year 14364, 50-day + By quarter 14366, 50-day + By year 14364, Market + By quarter 14366, Market + By year 14364, Traded + By quarter 14366, Traded + By year 14364
+
+## over x what
+  every part has the same picture, figures, caption, rows and controls in all 16 states
+  heights Price + A share 14366, Price + Profit 14366, Price + Sales 14258, Price + Of ₹100 14366, 50-day + A share 14366, 50-day + Profit 14366, 50-day + Sales 14258, 50-day + Of ₹100 14366, Market + A share 14366, Market + Profit 14366, Market + Sales 14258, Market + Of ₹100 14366, Traded + A share 14366, Traded + Profit 14366, Traded + Sales 14258, Traded + Of ₹100 14366
+
+## by x what
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights By quarter + A share 14366, By quarter + Profit 14366, By quarter + Sales 14258, By quarter + Of ₹100 14366, By year + A share 14364, By year + Profit 14364, By year + Sales 14237, By year + Of ₹100 14386
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 14366, dark 14366
+done

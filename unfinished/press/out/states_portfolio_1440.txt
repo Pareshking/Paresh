@@ -1,0 +1,56 @@
+# portfolio 1440: switches list (Total Market / Nifty 1000 / Smaller companies)
+
+## list
+  result: P6F5C3R+B9+ in Total Market  |  P1F1C1R+B9+ in Nifty 1000, Smaller companies
+  c-strip: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-small: - in Total Market, Nifty 1000  |  P1F1C0R0B1 in Smaller companies
+  c-n1000: - in Total Market, Smaller companies  |  P1F1C0R0B1 in Nifty 1000
+  months: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  made: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-who: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  few: P1F1C0R0B2 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-few: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  turn: P1F1C0R0B2 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-turn: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  others: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-others: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  days: P1F1C0R+B2 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-days: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  four: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  shares: P3F3C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller companies
+  c-hold: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  all: P0F0C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller companies
+  trades: P0F0C0R+B9+ in Total Market  |  - in Nifty 1000, Smaller companies
+  sectors: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  notheld: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  mix: P2F2C0R0B3 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-size: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-char: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  together: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  record: P4F1C0R+B5 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-year: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-falls: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  october: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-oct: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  below: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-below: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  bumpy: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  later: P0F0C0R+B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  doubts: P5F2C0R0B9+ in Total Market  |  - in Nifty 1000, Smaller companies
+  c-years: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-luck: P1F1C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-sell: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  check: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-exact: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  most: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  alone: P1F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  c-alone: P1F0C0R0B0 in Total Market  |  - in Nifty 1000, Smaller companies
+  tax: P0F0C0R0B1 in Total Market  |  - in Nifty 1000, Smaller companies
+  [Nifty 1000] OVER result 94x7 "4.6 points behind its index since it wen" | "live"
+  [Smaller companies] OVER result 94x7 "8.4 points behind its index since it wen" | "live"
+  heights Total Market 19720, Nifty 1000 2321, Smaller companies 2478
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 19720, dark 19720
+done

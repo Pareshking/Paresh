@@ -1,0 +1,18 @@
+# market 390: switches avg (200-day average / 50-day average), per (6 months / 12 months / 3 years / Since the end of 2009)
+
+## avg
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights 200-day average 36796, 50-day average 36796
+
+## per
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights 6 months 36796, 12 months 36796, 3 years 36796, Since the end of 2009 36796
+
+## avg x per
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights 200-day average + 6 months 36796, 200-day average + 12 months 36796, 200-day average + 3 years 36796, 200-day average + Since the end of 2009 36796, 50-day average + 6 months 36796, 50-day average + 12 months 36796, 50-day average + 3 years 36796, 50-day average + Since the end of 2009 36796
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 36796, dark 36796
+done

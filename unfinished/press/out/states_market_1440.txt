@@ -1,0 +1,18 @@
+# market 1440: switches avg (200-day average / 50-day average), per (6 months / 12 months / 3 years / Since the end of 2009)
+
+## avg
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights 200-day average 21765, 50-day average 21765
+
+## per
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights 6 months 21765, 12 months 21765, 3 years 21765, Since the end of 2009 21765
+
+## avg x per
+  every part has the same picture, figures, caption, rows and controls in all 8 states
+  heights 200-day average + 6 months 21765, 200-day average + 12 months 21765, 200-day average + 3 years 21765, 200-day average + Since the end of 2009 21765, 50-day average + 6 months 21765, 50-day average + 12 months 21765, 50-day average + 3 years 21765, 50-day average + Since the end of 2009 21765
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 21765, dark 21765
+done

@@ -1,0 +1,86 @@
+# indices 390: switches lag (Momentum / Quality / Value / Low volatility / Alpha / Equal weight), kind (All 147 / Sizes 23 / Styles 48 / Themes 39 / Sectors 37), meas (Price to profit / Price to book / Yield), what (Profit / Sales), who (All companies / Without finance), half (A short list / All 24)
+
+## lag
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Momentum 32147, Quality 32147, Value 32147, Low volatility 32147, Alpha 32147, Equal weight 32147
+
+## kind
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights All 147 32147, Sizes 23 32147, Styles 48 32147, Themes 39 32147, Sectors 37 32147
+
+## meas
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Price to profit 32147, Price to book 32099, Yield 32126
+
+## what
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Profit 32147, Sales 32147
+
+## who
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights All companies 32147, Without finance 32147
+
+## half
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights A short list 32147, All 24 32654
+
+## lag x meas
+  every part has the same picture, figures, caption, rows and controls in all 18 states
+  heights Momentum + Price to profit 32147, Momentum + Price to book 32099, Momentum + Yield 32126, Quality + Price to profit 32147, Quality + Price to book 32099, Quality + Yield 32126, Value + Price to profit 32147, Value + Price to book 32099, Value + Yield 32126, Low volatility + Price to profit 32147, Low volatility + Price to book 32099, Low volatility + Yield 32126, Alpha + Price to profit 32147, Alpha + Price to book 32099, Alpha + Yield 32126, Equal weight + Price to profit 32147, Equal weight + 
+
+## lag x what
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + Profit 32147, Momentum + Sales 32147, Quality + Profit 32147, Quality + Sales 32147, Value + Profit 32147, Value + Sales 32147, Low volatility + Profit 32147, Low volatility + Sales 32147, Alpha + Profit 32147, Alpha + Sales 32147, Equal weight + Profit 32147, Equal weight + Sales 32147
+
+## lag x who
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + All companies 32147, Momentum + Without finance 32147, Quality + All companies 32147, Quality + Without finance 32147, Value + All companies 32147, Value + Without finance 32147, Low volatility + All companies 32147, Low volatility + Without finance 32147, Alpha + All companies 32147, Alpha + Without finance 32147, Equal weight + All companies 32147, Equal weight + Without finance 32147
+
+## lag x half
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  heights Momentum + A short list 32147, Momentum + All 24 32654, Quality + A short list 32147, Quality + All 24 32654, Value + A short list 32147, Value + All 24 32654, Low volatility + A short list 32147, Low volatility + All 24 32654, Alpha + A short list 32147, Alpha + All 24 32654, Equal weight + A short list 32147, Equal weight + All 24 32654
+
+## kind x meas
+  every part has the same picture, figures, caption, rows and controls in all 15 states
+  heights All 147 + Price to profit 32147, All 147 + Price to book 32099, All 147 + Yield 32126, Sizes 23 + Price to profit 32147, Sizes 23 + Price to book 32099, Sizes 23 + Yield 32126, Styles 48 + Price to profit 32147, Styles 48 + Price to book 32099, Styles 48 + Yield 32126, Themes 39 + Price to profit 32147, Themes 39 + Price to book 32099, Themes 39 + Yield 32126, Sectors 37 + Price to profit 32147, Sectors 37 + Price to book 32099, Sectors 37 + Yield 32126
+
+## kind x what
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + Profit 32147, All 147 + Sales 32147, Sizes 23 + Profit 32147, Sizes 23 + Sales 32147, Styles 48 + Profit 32147, Styles 48 + Sales 32147, Themes 39 + Profit 32147, Themes 39 + Sales 32147, Sectors 37 + Profit 32147, Sectors 37 + Sales 32147
+
+## kind x who
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + All companies 32147, All 147 + Without finance 32147, Sizes 23 + All companies 32147, Sizes 23 + Without finance 32147, Styles 48 + All companies 32147, Styles 48 + Without finance 32147, Themes 39 + All companies 32147, Themes 39 + Without finance 32147, Sectors 37 + All companies 32147, Sectors 37 + Without finance 32147
+
+## kind x half
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights All 147 + A short list 32147, All 147 + All 24 32654, Sizes 23 + A short list 32147, Sizes 23 + All 24 32654, Styles 48 + A short list 32147, Styles 48 + All 24 32654, Themes 39 + A short list 32147, Themes 39 + All 24 32654, Sectors 37 + A short list 32147, Sectors 37 + All 24 32654
+
+## meas x what
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + Profit 32147, Price to profit + Sales 32147, Price to book + Profit 32099, Price to book + Sales 32099, Yield + Profit 32126, Yield + Sales 32126
+
+## meas x who
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + All companies 32147, Price to profit + Without finance 32147, Price to book + All companies 32099, Price to book + Without finance 32099, Yield + All companies 32126, Yield + Without finance 32126
+
+## meas x half
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Price to profit + A short list 32147, Price to profit + All 24 32654, Price to book + A short list 32099, Price to book + All 24 32606, Yield + A short list 32126, Yield + All 24 32633
+
+## what x who
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Profit + All companies 32147, Profit + Without finance 32147, Sales + All companies 32147, Sales + Without finance 32147
+
+## what x half
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Profit + A short list 32147, Profit + All 24 32654, Sales + A short list 32147, Sales + All 24 32654
+
+## who x half
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights All companies + A short list 32147, All companies + All 24 32654, Without finance + A short list 32147, Without finance + All 24 32654
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 32147, dark 32147
+done

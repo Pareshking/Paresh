@@ -1,0 +1,13 @@
+# watchlist 390: switches none
+
+## light x dark
+  first: - in light  |  P0F0C0R0B0 in dark
+  scene: - in light  |  P0F0C0R0B0 in dark
+  due: - in light  |  P0F0C0R0B0 in dark
+  mine: - in light  |  P0F0C0R0B2 in dark
+  mark: - in light  |  P0F0C0R0B1 in dark
+  split: - in light  |  P0F0C0R0B2 in dark
+  name: - in light  |  P0F0C0R0B1 in dark
+  cannot: - in light  |  P0F0C0R0B1 in dark
+  heights light 2831, dark 3369
+done

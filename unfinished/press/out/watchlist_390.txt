@@ -1,0 +1,28 @@
+# watchlist 390: 17 controls in 14 kinds; height 3369
+  KIND - a .skip x1: Skip to the first part
+  KIND site button .menu-btn x1: Watchlist
+  KIND stops a . x3: Shares | Your list | Due
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND mine input:text . x1: Add a share by name or cod
+  KIND mine button .mini x1: Paste a list
+  KIND mark summary . x1: Why 10%? Away for longer, 
+  KIND split summary . x1: Did a split fool me? No. S
+  KIND split a . x1: See it on Data
+  KIND name summary . x1: What if a name changes? Wh
+  KIND cannot summary . x1: What can this page not tel
+  KIND - a . x2: Is it only my share? Marke | Find another share: Screen
+  KIND ages summary . x1: How old each figure is Pri
+  KIND kinds summary . x1: What the marks mean Blue, 
+001 stops a "Shares": no part changed
+002 stops a "Your list": no part changed
+003 stops a "Due": no part changed
+004 bar a "Close of Fri 1 Jan": no part changed || JUMP -100px
+005 mine input:text "Add a share by name or code": no part changed || OVER tools 74x14 "ITC Hotels" | "A list you copied" ; OVER tools 16x13 "ITCHOTELS" | "A list you copied" ; OVER tools 52x13 "ITCHOTELS" | "comes back with “Paste a list”. If you k" ; OVER tools 119x17 "Sundrop Brands" | "comes back with “Paste a list”. If you k" ; OVER tools 128x16 "ITC Agro-tech is now Sundrop Brands" | "comes back with “Paste a list”. If you k"
+006 mine button "Paste a list": mine: 423→572px || page 3369→3519
+007 mark summary "Why 10%? Away for longer, the mark is higher": mark: 445→67px || page 3369→2992
+008 split summary "Did a split fool me? No. Splits are taken ou": split: 210→66px || page 3369→3225
+009 name summary "What if a name changes? What you typed stays": name: 239→66px || page 3369→3197
+010 cannot summary "What can this page not tell me?": cannot: w→s || page 3369→3269
+011 ages summary "How old each figure is Prices of 1 January 2": ages: Tw→w || page 3369→3083
+012 kinds summary "What the marks mean Blue, orange, grey and y": kinds: 400→61px || JUMP 17px ; page 3369→3030
+pressed 12; done
