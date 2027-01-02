@@ -1,4 +1,4 @@
-"""S446: the Nifty 500 on Dashboard, Actions and Portfolio. This site's record of it begins in February 2027; the months before are counted from past prices.
+"""S446: the Nifty 500 on Dashboard, Actions and Portfolio. This site's record of it begins in January 2027; the months before are counted from past prices.
 Prices and months are made up here."""
 from __future__ import annotations
 
@@ -34,32 +34,34 @@ def a_list(system: str, to: str, first: str = "2026-10-01", backfill: tuple = ()
 
 
 JANUARY = {"to": "2027-01-15", "backfill": ("2026-10", "2026-11", "2026-12")}
-FEBRUARY = {"to": "2027-02-10", "backfill": (*JANUARY["backfill"], "2027-01")}
+FEBRUARY = {"to": "2027-02-10", "backfill": JANUARY["backfill"], "recorded": ("2027-01",)}
 
 
 def test_its_first_figure_covers_the_months_since_october():
     y = a_list(SYSTEM_500, **JANUARY)
-    assert bf.record_from(y) == "2027-02" and bf.live_start(y) == (T("2026-10-01"), 1.0)
+    assert bf.record_from(y) == "2027-01" and bf.live_start(y) == (T("2026-10-01"), 1.0)
     told = bf.months(y)
     assert [str(m["month"]) for m in told] == ["2027-01", "2026-12", "2026-11", "2026-10"] and sum(m["finished"] for m in told) == 3
     since = bf.results(y, y.deep["B"], dict.fromkeys(bf.MOMENTUM, y.deep["B"]))[0]
     assert since["from"] == "2026-10-01" and since["a"] == bf.number((float(np.prod([1 + m["list"] / 100 for m in told])) - 1) * 100)        # the months, one after another
 
 
-def test_nothing_jumps_when_its_record_begins_in_february():
+def test_nothing_jumps_when_its_first_month_is_recorded():
     assert bf.live_start(a_list(SYSTEM_500, **FEBRUARY)) == (T("2026-10-01"), 1.0)
-    kept = a_list(SYSTEM_500, "2027-02-26", backfill=FEBRUARY["backfill"], recorded=("2027-02",))
-    assert bf.live_start(kept)[0] == T("2026-10-01") and bf.record_from(kept) == "2027-02"
+    kept = a_list(SYSTEM_500, "2027-02-26", backfill=FEBRUARY["backfill"], recorded=("2027-01", "2027-02"))
+    assert bf.live_start(kept)[0] == T("2026-10-01") and bf.record_from(kept) == "2027-01"
 
 
-def test_the_dashboard_says_until_when_its_months_come_from_past_prices():
-    assert bf.from_past(a_list(SYSTEM_500, **JANUARY)) == {"past": []} and bf.from_past(a_list(SYSTEM_500, **FEBRUARY)) == {"past": ["2027-01"]}
+def test_the_dashboard_says_until_when_its_months_come_from_past_prices(monkeypatch):
+    assert bf.from_past(a_list(SYSTEM_500, **JANUARY)) == bf.from_past(a_list(SYSTEM_500, **FEBRUARY)) == {"past": ["2026-12"]}
+    monkeypatch.setitem(RECORDED_FROM, SYSTEM_500, "2027-02")
+    assert bf.from_past(a_list(SYSTEM_500, **JANUARY)) == {"past": []}
     assert bf.from_past(a_list(SYSTEM_750, "2027-01-15", backfill=("2026-10",), recorded=("2026-11", "2026-12"))) == {}
 
 
 def test_one_word_settles_what_january_is(monkeypatch):
-    monkeypatch.setitem(RECORDED_FROM, SYSTEM_500, "2027-01")
-    assert bf.record_from(a_list(SYSTEM_500, **JANUARY)) == "2027-01"
+    monkeypatch.setitem(RECORDED_FROM, SYSTEM_500, "2027-02")
+    assert bf.record_from(a_list(SYSTEM_500, **JANUARY)) == "2027-02"
 
 
 def test_the_months_before_october_are_a_figure_of_their_own():
