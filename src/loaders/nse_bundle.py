@@ -388,22 +388,24 @@ _SPLIT = re.compile(r"SPLIT|SPLT|SUB[- ]?DIVISION|SUBDIVISION")
 _CONSOLIDATION = re.compile(r"CONSOLIDAT|CNSLDAT")
 # Preference shares issued as bonus: equity holders keep every share, so
 # the equity price has no bonus step (TVSMOTOR 2025-08-25 moved -0.3%).
-_BONUS_PREFERENCE = re.compile(r"BONUS\s*(?:NCRPS|PREF|RPS|NCPS|DEBENTURE)")
+_BONUS_PREFERENCE = re.compile(r"BONUS\s*(?:NCRPS|PREF|RPS|NCPS|DEB)")
 _KINDS = [
     ("split", _SPLIT),
     ("consolidation", _CONSOLIDATION),
     ("bonus_preference", _BONUS_PREFERENCE),
     ("bonus", re.compile(r"BONUS")),
-    ("demerger", re.compile(r"DEMERGER|SPIN[- ]?OFF")),
+    ("demerger", re.compile(r"DE-?MERGER|SPIN[- ]?OFF")),
     # NSE's yearly list files many demergers only as a scheme: ALEMBICLTD
     # 2011 (Alembic Pharma), TCI 2016, GRASIM 2017, CESC 2018. A scheme can
     # also be a merger or a capital change, so nse_adjusted prices one only
-    # where the stock fell enough that day (SCHEME_CAP).
-    ("scheme", re.compile(r"SCHEME\s+OF\s+ARR?ANGEMENT|COMPOSITE\s+SCHEME")),
+    # where the stock fell enough that day (SCHEME_CAP). "Sheme" is NSE's own (STLTECH 2016, S331).
+    ("scheme", re.compile(r"\bSC?HEME\s+OF\s+ARR?ANGEMENT|COMPOSITE\s+SC?HEME")),
     # NSE's 2008-2009 lists abbreviate: "Rhs 3:7@Prem Rs95" (HINDALCO), "Rht 9:20",
     # "Rhts Eq 2:5", "Right Issue 1:15" (TATASTLBSL 2013): 15 issues the word
-    # RIGHTS alone missed.
-    ("rights", re.compile(r"\bRIGHTS?\b|\bRH(?:TS|T|S)(?![A-Z])")),
+    # RIGHTS alone missed. "Rhgt 35:100@Prem Rs.34.50" (THOMASCOOK 2008) was one more (S331).
+    # The daily Bc file writes "RGHTS 2:7 @PRM RS 3496/-" (SMLMAH, 20 Nov 2026), "RGTS 277:630PRM" and "RIGHTS1:11", and
+    # until the yearly list is taken again it is the only word of a rights issue (S331).
+    ("rights", re.compile(r"\bRIGHTS?(?![A-Z])|\bR(?:H(?:TS|T|S|GTS?)|GH?TS?)(?![A-Z])")),
     ("buyback", re.compile(r"BUY[- ]?BACK")),
     # NSE's daily Bc file abbreviates: "INTDIV - RS 105 PER SH", "SPLDIV - RS 140 PER SH"
     # (2,850 and 50 rows in the actions pack), which \bDIV\b missed until 1 Dec 2026 (S253);
