@@ -130,3 +130,11 @@ def test_no_figure_of_sectors_is_cut_when_the_letters_are_twice_as_large():
     large = css.split("@media (max-width:19.9em){", 1)[1]       # no phone with letters of the usual size is as narrow as that
     assert large.startswith("#list{overflow-x:visible}") and css.index("#list{overflow-x:clip}") < css.index("@media (max-width:19.9em){")
     assert "grid-template-columns:minmax(0,7.4rem)" in large and ".se .nm small em{white-space:normal}" in large      # the name gives way, not the figure
+
+
+@pytest.mark.parametrize("name,what", [("indices", ".sh,.six .it>summary"), ("portfolio", ".mg,.pic .str,.shown .str"), ("screener", ".tb"), ("screener", ".mvt,.fold :is(.lt,.tw)")])
+def test_figures_side_by_side_do_not_lie_on_each_other_when_the_letters_are_twice_as_large(name, what):
+    """On a phone with letters at 200% the columns became narrower than their figures: the six sizes of the market on Indices could not be read at all, and in the
+    table of months on Portfolio the minus of a month lay under the month before it. They keep their room, and the page is pushed sideways."""
+    large = _page(name, "css").split("@media (max-width:19.9em){", 1)[1].split("\n")[0]
+    assert re.search(re.escape(what) + r"\{min-inline-size:[\d.]+rem\}", large)
