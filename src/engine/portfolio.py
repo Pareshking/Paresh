@@ -19,6 +19,19 @@ from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.core.logger import logger
 
 
+def industry_group(sector_map: dict[str, str] | None, symbol: str) -> str:
+    """The industry `symbol` counts towards under the industry limit.
+
+    One rule for everything that applies the limit: selection, the caps, the weights kept and bought, the reasons for
+    a sale, the plan on Actions and the map of every list (backtest_page.industry_map). A share that no list places
+    (not in the map, blank, NaN or "Other") is a group of its own (owner, 2 Dec 2026, S263 C-F3/F4): one shared
+    "Other" bound the limit on names that have nothing in common, and did so in some of these places only (S264 C04-002).
+    """
+    label = (sector_map or {}).get(symbol)
+    named = label is not None and label == label and str(label).strip() not in ("", "Other", "nan")
+    return label if named else f"Unlabelled · {symbol}"
+
+
 def apply_caps(
     weights: pd.Series,
     sector_map: dict[str, str] | None,
@@ -91,7 +104,7 @@ def apply_caps(
     sec_groups: dict[str, list[str]] = {}
     if sector_map:
         for sym in w.index:
-            sec_groups.setdefault(sector_map.get(sym, "Other"), []).append(sym)
+            sec_groups.setdefault(industry_group(sector_map, sym), []).append(sym)
     num_sec = max(len(sec_groups), 1)
 
     # Feasibility. Bumping each cap to its own floor is not enough: the two

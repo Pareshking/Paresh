@@ -32,7 +32,7 @@ from src.engine.calendar_momentum import (
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import changes_in_force, members_on
-from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
+from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, industry_group, inverse_volatility
 from src.engine.track_record import calendar_month_returns
 
 # MOMENTUM_WINDOWS are calendar months; warmup arithmetic needs trading sessions. Also the rebalance
@@ -340,8 +340,8 @@ def _select_holdings(
     With `max_per_sector` (the hard industry cap, owner 2026-10-02) no
     industry gets more than that many names: incumbents are retained best rank
     first, so an over-full industry keeps its strongest and sells the rest, and
-    the top-up skips a full industry for the next-ranked name. Unlabelled names
-    share the group "Other", as in portfolio.apply_caps.
+    the top-up skips a full industry for the next-ranked name. A name no list
+    places is a group of its own (portfolio.industry_group).
 
     A name already held keeps its slot while it ranks inside `effective_buffer`
     (wider than `top_n`), so a holding that drifts from #18 to #24 is not sold
@@ -366,7 +366,7 @@ def _select_holdings(
         if company is not None and company in companies:
             return False          # another share line of a company already held
         if limit is not None:
-            g = sector_map.get(s, "Other")
+            g = industry_group(sector_map, s)
             if used.get(g, 0) >= limit:
                 return False
             used[g] = used.get(g, 0) + 1
@@ -480,8 +480,8 @@ def _exit_reason(
         if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
             return f"Rank Dropped ({within}; other share line held)"
         if sector_map and max_per_sector:
-            industry = sector_map.get(symbol, "Other")
-            if sum(sector_map.get(s, "Other") == industry for s in new_book) >= max_per_sector:
+            industry = industry_group(sector_map, symbol)
+            if sum(industry_group(sector_map, s) == industry for s in new_book) >= max_per_sector:
                 return f"Rank Dropped ({within}; industry cap: {industry} full)"
         return f"Rank Dropped ({within}; book full)"
     if not above_ema.get(symbol, False):
@@ -531,8 +531,8 @@ def _rules_broken(
         if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
             return ("share_line",)
         if sector_map and max_per_sector:
-            group = sector_map.get(symbol, "Other")
-            if sum(sector_map.get(s, "Other") == group for s in new_book) >= max_per_sector:
+            group = industry_group(sector_map, symbol)
+            if sum(industry_group(sector_map, s) == group for s in new_book) >= max_per_sector:
                 return ("sector",)
         return ("full",)
     out: list[str] = []
@@ -805,7 +805,7 @@ def _let_winners_run(target: pd.Series, standing: pd.Series, prev_holdings,
     if not names:
         return target
     prev = set(prev_holdings or [])
-    ind = pd.Series({s: (sector_map or {}).get(s, f"_{s}") for s in names})
+    ind = pd.Series({s: industry_group(sector_map, s) for s in names})
     capped_ind = sector_map is not None and sector_cap is not None
     kept = [s for s in names if s in prev and float(standing.get(s, 0.0)) > 0]
     buys = [s for s in names if s not in kept]
@@ -857,7 +857,7 @@ def _fixed_buys(target: pd.Series, standing: pd.Series, prev_holdings, hold_cap:
     capped_ind = sector_map is not None and sector_cap is not None
     # Each name's industry as a number, a name without one alone in its own (arrays, not label lookups in 20-row
     # Series: S311, audit U02-07; the same bits, held by tests/test_s311_engine.py).
-    industries = {s: (sector_map or {}).get(s, f"_{s}") for s in names}
+    industries = {s: industry_group(sector_map, s) for s in names}
     number = {g: i for i, g in enumerate(dict.fromkeys(industries.values()))}
     ind = np.array([number[g] for g in industries.values()])
     v = np.where(kept, np.minimum(stands, hold_cap), 0.0)

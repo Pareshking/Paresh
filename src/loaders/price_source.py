@@ -78,6 +78,9 @@ class PriceFrames:
     notes: list[str] = field(default_factory=list)
     # What fill_weekly_from_nse did (None when it did not run).
     weekly_fill: dict | None = None
+    # Why Screener's weekly stretch was left weekly; empty when it was filled, holds no such stretch or is not to be.
+    # The nightly precompute prints it as a warning, which the scan of green runs puts on an issue (S193).
+    weekly_left: str = ""
     # NSE fill steps that raised and were skipped ("step: Error: message").
     # Empty when NSE behaved; the publish gate fails on anything here.
     middle_errors: list[str] = field(default_factory=list)
@@ -836,12 +839,15 @@ def keep_and_fill(chosen: PriceFrames, symbols,
             "First sessions before Screener's first price chained from NSE: "
             + ", ".join(f"{s} {n}" for s, n in sorted(listed.items()))]
     weekly = None
+    left = ""
     if weekly_fill and middle_close is not None and not middle_close.empty:
         try:
             close, weekly = splice_weekly(close, screener_only, middle_close)
         except Exception as exc:  # noqa: BLE001
             _middle_failed(chosen, "NSE weekly splice", exc)
             weekly = None
+    elif weekly_fill:
+        left = "NSE's closes could not be read"
     if weekly is not None:
         chosen.weekly_fill = weekly
         if weekly["cells"]:
@@ -852,8 +858,16 @@ def keep_and_fill(chosen: PriceFrames, symbols,
                 f"prices for {weekly['symbols']} stocks, {weekly['sessions_added']} sessions; "
                 f"{weekly['intervals_refused']} intervals kept weekly (NSE's move differed "
                 f"from Screener's by more than {WEEKLY_FILL_TOLERANCE:.0%})"]
-        elif weekly["skipped"]:
-            metrics.note("price_weekly_nse_skipped", weekly["skipped"])
+        left = weekly["skipped"]
+    # Said, never silent (S193): until now a skipped fill left a figure in the app's own log and no line anywhere a check
+    # reads, and every place of that list stood on a year scored partly on weekly moves. A raised splice is said above.
+    chosen.weekly_left = left
+    if left:
+        metrics.note("price_weekly_nse_skipped", left)
+        said = (f"Screener's weekly stretch was NOT filled with NSE's daily closes: {left}. Returns over 9 and 12 months "
+                "that reach into it are scored on weekly moves")
+        logger.warning("%s.", said)
+        chosen.notes = list(chosen.notes) + [said]
     chosen.adj_close = chosen.close = close
     chosen.volume = chosen.volume.reindex(index=close.index, columns=keep)
     if mid_cells or mid_added:

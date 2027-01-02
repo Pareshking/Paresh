@@ -187,6 +187,9 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
     # data while the contract still matches. Screener first, NSE for what it
     # lacks; no Yahoo (owner, 2026-10-02).
     src, frames, applied = ranking_source(symbols)
+    if src.weekly_left:
+        # Read by scripts/alert_green_scan.py, which opens an issue for it: the table is made all the same (S193).
+        print(f"::warning::Weekly fill skipped for {out_name or RANKINGS_SNAPSHOT_ASSET}: {src.weekly_left}")
     adj_close, close_p = frames["adj_close"], frames["close"]
     high_p = frames["high"] if src.intraday else None
     low_p = frames["low"] if src.intraday else None

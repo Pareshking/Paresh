@@ -11,12 +11,13 @@ from src.engine import rebalance_calendar as rc
 
 
 def _caps_as_it_was(weights, sector_map, *, sector_cap, stock_cap):
-    """portfolio.apply_caps' projection before S311 (hard caps, more than one name), on label-indexed Series."""
+    """portfolio.apply_caps' projection before S311 (hard caps, more than one name), on label-indexed Series. A name without
+    an industry stands alone here too since S458 (portfolio.industry_group); it was one shared "Other"."""
     w = weights.copy().fillna(0.0).astype(float)
     n = len(w)
     groups: dict[str, list[str]] = {}
     for sym in w.index:
-        groups.setdefault(sector_map.get(sym, "Other"), []).append(sym)
+        groups.setdefault(sector_map.get(sym, f"_{sym}"), []).append(sym)
     if float(w.sum()) <= 0:
         w = pd.Series(1.0 / n, index=w.index)
     excluded = w <= 0

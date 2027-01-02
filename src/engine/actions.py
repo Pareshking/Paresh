@@ -17,7 +17,7 @@ import pandas as pd
 from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine.backtester import _select_holdings, sector_slots
 from src.engine.exit_watch import BUY_EMA, Rules, qualified_ranks
-from src.engine.portfolio import apply_caps
+from src.engine.portfolio import apply_caps, industry_group
 
 
 @dataclass
@@ -110,13 +110,10 @@ def plan_rebalance(
     full_ranked = pd.Series(range(len(q), 0, -1), index=q.index, dtype=float)
     ranked = set(rank_df["Symbol"])
     known = [s for s in holdings if s in ranked]
-    # A stock with no industry (blank, NaN or "Other") is a group of its own, as the record's
-    # `backtest_page.industry_map` places it (owner, 2 Dec 2026, S263 C-F3/F4), so the plan
-    # buys what the record buys; one shared "Other" made the cap bind on them jointly here only
-    # (S264 C04-002). NaN is not an absent key, so it is mapped, not left to `.get` (C04-018).
-    sector_map = ({s: v if not pd.isna(v) and str(v).strip() not in ("", "Other") else f"Unlabelled · {s}"
-                   for s, v in rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"].items()}
-                  if "Industry" in rank_df.columns else {})
+    # A stock with no industry is a group of its own, as in the record, so the plan buys what the
+    # record buys (portfolio.industry_group; S264 C04-002, C04-018).
+    listed = rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"].to_dict() if "Industry" in rank_df.columns else {}
+    sector_map = {s: industry_group(listed, s) for s in listed}
     # The same hard industry limit the backtest's selection applies.
     slots = sector_slots(top_n, stock_cap, sector_cap) if sector_map else None
     new_book = _select_holdings(full_ranked, known, top_n, buffer_n,
@@ -125,10 +122,10 @@ def plan_rebalance(
     buys = [s for s in new_book if s not in known]
     holds = [s for s in known if s in new_book]
     in_book = set(new_book)
-    filled = Counter(sector_map.get(s, f"Unlabelled · {s}") for s in new_book)
+    filled = Counter(industry_group(sector_map, s) for s in new_book)
     can_buy = q.index if int(exit_ema) == BUY_EMA else set(qualified_ranks(rank_df).index)   # a holding ranked only to be kept is no buy
     nxt = [s for s in q.index if s not in in_book and s in can_buy
-           and (slots is None or filled[sector_map.get(s, f"Unlabelled · {s}")] < slots)][:spare]
+           and (slots is None or filled[industry_group(sector_map, s)] < slots)][:spare]
 
     weights = pd.Series(dtype=float)
     if new_book:

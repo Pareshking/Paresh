@@ -367,8 +367,14 @@ class MomentumEngine:
         peak_dates = ath_date_series()
         if not peak_dates.empty:
             _pd_d = peak_dates.to_dict()
+            # The day of the close that gave the high. The snapshot holds the 750 only, so every other list's high was
+            # the frame's own and had no day (all 468 smaller shares on 1 Jan 2027, S264); so has a high made since
+            # the snapshot, or one the snapshot holds from before a corporate action.
+            from_window = ~(snapshot_ath.reindex(window_ath.index) >= window_ath) & window_ath.notna()
+            own = high_src.loc[:, from_window].idxmax() if from_window.any() else pd.Series(dtype="datetime64[ns]")
             ath_date_str = pd.Series(
-                {s: str(_pd_d[s]) if pd.notna(_pd_d.get(s)) else "" for s in latest_close.index},
+                {s: str(own[s].date()) if s in own.index else str(_pd_d[s]) if pd.notna(_pd_d.get(s)) else ""
+                 for s in latest_close.index},
                 index=latest_close.index,
             )
         else:

@@ -21,6 +21,7 @@ import pandas as pd
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import a_year_rate, drawdown, max_drawdown
+from src.engine.portfolio import industry_group
 from src.engine.track_record import newest_live_config
 from src.loaders.app_pack import resolve as _pack
 
@@ -102,9 +103,9 @@ def industry_map(columns, current: dict[str, str], as_of=None) -> tuple[dict[str
     rest = [c for c in cols if c not in sec]
     # Today's labels make the call they always made; a day asks for the labels then (S264 C10-047).
     sec.update(former_members.industry_for(rest) if as_of is None else former_members.industry_for(rest, as_of=as_of))
-    unlabelled = [c for c in cols if sec.get(c, "Other") == "Other"]
-    sec.update({c: f"Unlabelled · {c}" for c in unlabelled})
-    return sec, len(unlabelled)
+    alone = {c: group for c in cols if (group := industry_group(sec, c)) != sec.get(c)}
+    sec.update(alone)
+    return sec, len(alone)
 
 
 def industry_history(columns, current: dict[str, str],

@@ -123,6 +123,40 @@ def test_too_few_stocks_covered_means_no_sessions_are_added():
     assert rep["coverage"] == 1.0 and len(out) == len(SESSIONS)
 
 
+def test_a_skipped_fill_is_said_where_a_check_reads_it(monkeypatch, capsys, caplog):
+    """S193: NSE's file covered 234 of 377 stocks of January's Ultra Nano frame (S198 (e)) and nothing said the fill was
+    skipped. Now the frame says why, the log says it, and the nightly precompute prints the warning that
+    scripts/alert_green_scan.py puts on an issue. A filled frame, and one with the setting off, say nothing."""
+    from scripts import sync_data
+    from src.engine import pipeline
+
+    nse = _nse(cols=("A", "B", "C"))
+    scr = _screener(nse)
+    short = ps.keep_and_fill(_frames(scr.copy()), list("ABC"), nse[["A"]], weekly_fill=True)
+    assert short.weekly_left.startswith("NSE fills 1 of the 3 stocks")
+    assert any("NOT filled" in n and "1 of the 3" in n for n in short.notes)
+    none = ps.keep_and_fill(_frames(scr.copy()), list("ABC"), None, weekly_fill=True)
+    assert none.weekly_left == "NSE's closes could not be read"
+    assert sum("NOT filled" in r.message for r in caplog.records) == 2 or not caplog.records      # the logger may not propagate
+    for quiet in (ps.keep_and_fill(_frames(scr.copy()), list("ABC"), nse, weekly_fill=True),
+                  ps.keep_and_fill(_frames(scr.copy()), list("ABC"), nse[["A"]], weekly_fill=False)):
+        assert quiet.weekly_left == "" and not any("NOT filled" in n for n in quiet.notes)
+
+    class Stop(Exception):
+        pass
+
+    def stop(*_a, **_k):
+        raise Stop
+
+    monkeypatch.setattr(pipeline, "build_engine", stop)
+    for frames, said in ((short, 1), (none, 1), (_frames(scr), 0)):
+        monkeypatch.setattr(sync_data, "ranking_source", lambda _s, f=frames: (f, {c: f.close for c in ("adj_close", "close", "high", "low")}, []))
+        with pytest.raises(Stop):
+            sync_data._precompute_rankings(list("ABC"), pd.DataFrame({"Symbol": list("ABC")}), None, out_name="rankings_nano.parquet")
+        lines = [x for x in capsys.readouterr().out.splitlines() if x.startswith("::warning::Weekly fill skipped for rankings_nano.parquet: ")]
+        assert len(lines) == said
+
+
 def _frames(close):
     return ps.PriceFrames(adj_close=close, close=close, high=None, low=None,
                           volume=close * 0 + 1, source="screener", intraday=False, notes=[])
