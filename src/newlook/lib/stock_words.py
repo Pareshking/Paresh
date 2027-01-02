@@ -248,6 +248,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     late = since_ if ever and not doubt and not life and pd.Timestamp(ever) > pd.Timestamp(f.day) - pd.DateOffset(years=5) else ""        # years are missing before it: the high may have been then (Automobile Corporation of Goa)
     if late:
         whole = f"Its {name}{late}, {price(top[0])}, was "
+    best = name + (late or ("" if doubt or ever else " ever"))      # beside the one-year high of the Screener and the lists: this one is of all its years
     now_ = "Today\u2019s" if today else "Its last"
     unsure = " Its highest close ever is not certain, as our records do not agree on it." if doubt else \
         " Older prices are lowered by our own estimate for a part split off, new shares offered or a large payout since." if step and not high else ""
@@ -262,14 +263,14 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["k1"] = up_down(y[2])
         deep = y[2] > 0 and dn >= 30                            # both halves of it in the large letters: the fall alone would stand in small ones (Ratnaveer, Cupid)
         if deep:
-            w["k1"] += f", {below} below its {'one-year high' if doubt else 'high'}"
+            w["k1"] += f", {below} below its {'one-year high' if doubt else 'high' if late or ever else 'highest ever'}"
         # "it" would be the index named just before; and the year of a share that missed its days begins earlier than the one every other page tells
         whose, then = n if y[3] is not None else "It", pd.Timestamp(y[1])
         early = len(f.d["per"]) > 0 and (pd.Timestamp(p["last"]) - pd.DateOffset(years=1) - then).days > 1 and getattr(f, "missed", False)
-        w["l1"] = (f"{f'Since {day(then, True)}, its nearest price of a year ago, the' if early else 'The'} Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ("" if deep else (f"{whose} never closed higher{' in a year' if doubt else since_}.") if high else f"{whose} stands {below} below its {name}{late}.")
+        w["l1"] = (f"{f'Since {day(then, True)}, its nearest price of a year ago, the' if early else 'The'} Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ("" if deep else (f"{whose} never closed higher{' in a year' if doubt else since_}.") if high else f"{whose} stands {below} below its {best}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
         w["l1"] = w["l1"].strip()
-        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"It stood at this price in {month(p['first'])} already." if long_ago else f"{below} below its {name}{late}."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"It stood at this price in {month(p['first'])} already." if long_ago else f"{below} below its {best}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"{now_} price was first reached in {month(p['first'])}." if old and not high else "")
         w["s1"] = (w["s1"].strip() + unsure).strip() if unsure else w["s1"]
@@ -714,7 +715,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
         w["s8"] += "" if lender else two_counts(f, t)
         w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {times(mid)}." if mid else f"Now {times(t)}."
         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and its price to profit is the same as on the Screener." if lender else \
-            OTHER + (f" With it, {n} costs {times(filed)}, as on the Screener{other_part(e)}." if filed is not None else "")
+            OTHER + (f" With it, {n} costs {times(filed)}, its price to profit on the Screener{other_part(e)}." if filed is not None else "")
         return
     why = e["times_wo"] if e["times_wo"] and not lender else str(e["times_why"] or "")
     if e["times_wo"] and not lender:

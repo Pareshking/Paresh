@@ -22,6 +22,7 @@ from src.newlook.lib import limit_trades, listed, names, past_prices, record, ve
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.book_figures import to_show
 from src.newlook.lib.record import grown, iso, number
+from src.newlook.lib.stock_words import SIZE
 from src.newlook.lib.systems import System
 
 MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
@@ -35,8 +36,7 @@ OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MA
           ("150 middle-sized companies", "nifty_midcap_150"), ("250 small companies", "nifty_smallcap_250"),
           ("The 500, each counted the same", "nifty500_equal_weight"), ("250 micro companies", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
-GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), ("150 middle-sized", "nifty_midcap_150"), ("250 small", "nifty_smallcap_250"),
-          ("250 micro", "nifty_microcap_250"))
+GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), *((SIZE[n], "nifty_" + n.lower().replace(" ", "_")) for n in SIZE))     # one share's size, as its own page calls it
 YOUNG = ("smaller_companies", "nifty_1000")
 KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
 kept = KEPT.ready

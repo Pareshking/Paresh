@@ -34,15 +34,17 @@ def test_the_highest_close_ever_bears_the_newest_day_though_the_long_file_ends_a
 
 # ── Watchlist ─────────────────────────────────────────────────────────────────
 
-def test_a_list_still_in_the_tab_and_a_share_kept_on_its_own_page_are_one_list():
-    """Three shares typed, then "Add to watchlist" on a fourth one's page: only the fourth stood there, the three were gone."""
-    before = """const box=v=>({getItem:k=>v[k]===undefined?null:JSON.stringify(v[k]),setItem(){},removeItem(){}}),localStorage=box(kept_),sessionStorage=box(tab_),mine=new Set(),keyOf=c=>c;"""
-    piece = cut("watchlist", "const KEY='watch'", "const FRESH=") + "const out=[list.map(x=>x.c).sort().join(),kept,dirty,note!==''];"
+def test_a_list_is_kept_at_once_and_a_share_added_in_another_tab_stays_on_it():
+    """A share typed on the Watchlist waited for a button far below, one added on its own page was kept at once: one rule for both (S422, B89)."""
+    before = """let HELD=Object.fromEntries(Object.entries(kept_).map(([k,v])=>[k,JSON.stringify(v)])),quiet=0,mine=new Set();const store={get:k=>HELD[k]??null,set(k,v){if(!full_)HELD[k]=v}},
+      keyOf=c=>c,D={to:'2027-01-01'},all=()=>{},node={getBoundingClientRect:()=>({top:0})};"""
+    piece = cut("watchlist", "const KEY='watch'", ",note='';") + ",note='';" + cut("watchlist", "const keepAll=", "const c2=") + """
+      edit(node,()=>put1('ITC'));HELD.watch=JSON.stringify([...JSON.parse(HELD.watch||'[]'),...other_]);edit(node,()=>{put1('TCS',true);book.find(x=>x.c==='ITC').o=1});
+      const codes=a=>a.map(x=>x.c).sort().join(),out=[codes(list),codes(JSON.parse(full_?'[]':HELD.watch)),[...mine].sort().join(),KEEPS,firstSave];"""
     row = lambda c, **k: {"c": c, "h": False, "d": "2027-01-01", **k}  # noqa: E731
-    typed, one = {"watch-draft": {"b": [row("ITC"), row("TCS"), row("INFY", o=1)]}}, {"watch": [row("CDSL")]}
-    got = said(piece, [{"kept_": one, "tab_": typed}, {"kept_": one, "tab_": {}}, {"kept_": {}, "tab_": typed}, {"kept_": {"watch": [row("ITC"), row("TCS")]}, "tab_": typed}], before)
-    assert got == [["CDSL,ITC,TCS", True, False, True], ["CDSL", True, False, False], ["ITC,TCS", False, True, True], ["ITC,TCS", True, False, False]]
-    assert "if(JOINED.length)keepAll();draft.set(null)" in script("watchlist")
+    got = said(piece, [{"kept_": {}, "other_": [], "full_": 0}, {"kept_": {"watch": [row("CDSL")]}, "other_": [row("INFY", h=True)], "full_": 0}, {"kept_": {}, "other_": [], "full_": 1}], before)
+    assert got == [["TCS", "TCS", "TCS", True, True], ["CDSL,INFY,TCS", "CDSL,INFY,TCS", "INFY,TCS", True, False], ["TCS", "", "TCS", False, True]]
+    assert "Keep this list" not in script("watchlist", "html") + script("watchlist")
 
 
 def test_the_spoken_line_counts_the_shares_after_they_are_added():

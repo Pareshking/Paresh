@@ -211,6 +211,7 @@ def test_the_whole_app_opens_a_ready_page_without_its_prices(monkeypatch):
         threading.setprofile(None)
     assert not at.exception and not at.error
     assert "load_all_data" not in lines and lines
-    told = [m.value for m in at.markdown if "umiya-startup-metrics" in m.value]
+    told = [e.proto.body for e in at.main if e.type == "html" and "umiya-startup-metrics" in e.proto.body]
+    assert not at.markdown          # each page would fetch the whole Markdown reader for it
     assert len(told) == 1 and json.loads(told[0].split(">", 1)[1].rsplit("<", 1)[0])["facts"]["script_outcome"] == "ok"
     assert sys.modules["src.newlook.figures.dashboard"] is dashboard
