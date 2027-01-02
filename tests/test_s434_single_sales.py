@@ -52,3 +52,8 @@ def test_the_result_has_its_part():
     assert "fold('single','What did single sales make?'" in PAGE and "if(O)F.push(fold('single'" in PAGE      # an answer of before has none of it
     for said in ("Average gain of those", "Average loss of the others", "before costs and tax", "Single cases, known only afterwards."):
         assert said in PAGE
+
+
+def test_half_a_day_is_no_figure_of_a_day():
+    """The middle of an even number of sales can lie between two days: "157.500001" stood in the table of today's rule."""
+    assert "dy=v=>v==null?NA:Math.round(v)" in PAGE and "s=>dy(s.up_days)" in PAGE and "s=>dy(s.down_days)" in PAGE and "_days??NA" not in PAGE

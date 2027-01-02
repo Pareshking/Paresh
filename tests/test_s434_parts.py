@@ -5,10 +5,11 @@ import json
 import time
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.engine.owntest import account as ac
-from src.engine.owntest import parts
+from src.engine.owntest import parts, results
 from src.engine.owntest import settings as st
 from src.newlook import own_test
 from tests.test_own_test_engine import FIRST, LAST, index, panel
@@ -86,6 +87,73 @@ def test_the_words_of_the_costs():
     assert a == "At 1.0% together 21.3% a year; the Nifty 500 10.5%" and "No cost up to 5% ends the lead on the Nifty 500." in b and "Yours" not in b
     a, b = words("costs", {"part": "costs", "yours": {"none": True}, "live": {"none": True}})
     assert a == "What you set for costs acts only from January 2010" and "too few" in b
+
+
+# ── every trade ───────────────────────────────────────────────────────────────
+
+def test_the_list_of_trades_gives_what_the_single_sales_gave():
+    """The list and the part "What did single sales make?" are two ways through the same run: their sums are one."""
+    p, t = panel(), made(early="off")
+    got, own = parts.trades(p, t), results.own_run(p, t, index())
+    one, sold, held = own["single"], [r for r in got["rows"] if r[2]], [r for r in got["rows"] if not r[2]]
+    up, down = [r for r in sold if r[3] > 0], [r for r in sold if r[3] < 0]
+    assert (len(sold), len(held)) == (own["sold"], own["bought"] - own["sold"]) and len(held) > 5 and len(sold) > 50
+    assert np.mean([r[3] for r in up]) == pytest.approx(one["up"], abs=.01) and np.mean([r[3] for r in down]) == pytest.approx(one["down"], abs=.01)
+    assert sum(r[3] * r[7] for r in up) / -sum(r[3] * r[7] for r in down) == pytest.approx(one["per_lost"], abs=.01)
+    assert {got["why"][k]: sum(r[5] == k for r in sold) for k in {r[5] for r in sold}} == own["why"]
+    assert [r[1] for r in got["rows"]] == sorted((r[1] for r in got["rows"]), reverse=True)
+
+
+def test_each_row_by_the_prices_themselves():
+    p, t = panel(), made(early="off")
+    got, prices = parts.trades(p, t), p.frame
+    rows = {(r[0], r[1], r[2]): r for r in results.trade_rows(p, ac.run(p, t.rules), p.lag(t.rules))}
+    day = lambda n: str((parts.DAY_0 + pd.Timedelta(days=n)).date()) if n else None
+    for r in got["rows"]:
+        code, was = got["codes"][r[0]], rows[got["codes"][r[0]], day(r[1]), day(r[2])]
+        assert r[8] == pytest.approx(prices.at[day(r[1]), code], rel=1e-5) and (r[4], r[6] or None, r[10], r[11]) == (was[4], was[7], was[8], was[9])
+        if r[2]:
+            assert r[9] == pytest.approx(prices.at[day(r[2]), code], rel=1e-5) and r[3] == pytest.approx(100 * (r[9] / r[8] - 1), abs=.01) and got["why"][r[5]] == was[6]
+
+
+def test_the_trades_of_the_last_test_are_at_hand_and_others_are_run(monkeypatch):
+    ran, held = [], {"list": "nifty_500", "panel": panel(), "trades": ("1~shares_30", "2023-08-31", {"codes": ["A"], "rows": []})}
+    monkeypatch.setattr(parts, "trades", lambda p, t, *a: ran.append(t.text) or {"codes": ["B"], "rows": []})
+    monkeypatch.setattr("src.engine.owntest.files.level", lambda *_: index())
+    monkeypatch.setattr(own_test, "called", lambda codes: [c + "!" for c in codes])
+    ask = lambda text, last="2023-08-31": own_test.part_of("trades", text, last, lambda *_: None, held)
+    assert ask("1~shares_30") == {"part": "trades", "codes": ["A"], "rows": [], "names": ["A!"]} and ran == []
+    assert ask("1~shares_25")["names"] == ["B!"] and ask("1~shares_30", "2023-09-29")["names"] == ["B!"] and ran == ["1~shares_25", "1~shares_30"]
+    assert own_test.later(st.read("1~review_d1").rules) == {"costs": None, "trades": 1}
+
+
+def test_a_test_leaves_its_trades_with_the_prices(monkeypatch):
+    monkeypatch.setattr("src.engine.owntest.files.level", lambda *_: index())
+    held, text = {"list": "nifty_500", "panel": panel()}, st.make({"from": str(FIRST), "to": str(LAST + 1), "place": "30"}).text
+    got = own_test.run_one(text, "2023-08-31", lambda *_: None, held)
+    assert held["trades"][:2] == (text, "2023-08-31") and len([r for r in held["trades"][2]["rows"] if r[2]]) == got["yours"]["one"]["n"]
+    assert got["more"]["trades"] == 1 and "rows" not in json.dumps(got)
+
+
+TRADES = {"part": "trades", "codes": ["AAA", "BBB"], "names": ["Alpha, \"A\"", "Beta <b>"], "why": ["both", "place"], "rule": {"place": 90, "far": 20.0, "average": 200},
+          "rows": [[1, 13150, 0, 4.0, 3, 0, 0, 5.0, 100.0, None, 0, 0], *[[0, 12000 - 30 * i, 12100 - 30 * i, 50.0 if i % 2 else -10.0, 7, i % 2, 120, 5.0, 10.0, 15.0, 0, 2] for i in range(60)]]}
+
+
+def test_the_words_of_the_trades():
+    a, b = words("trades", TRADES)
+    assert a == "60 sales and one still held, with a name to look for and a file".replace("one", "1")
+    assert "All 61 as a file" in b and "All sales together: 50 of 100 with a gain, +50.0% on average; −10.0% for those with a loss." in b and "before costs and tax" in b
+
+
+def test_the_list_is_short_grows_and_finds_a_name():
+    shown, more, label, grown, found, none, file = page(
+        "[A1,M1,M2,A2,A3,A4,tradeFile(O,'T')]", f"""const O={json.dumps(TRADES)},H1={{}},f=$('#o-tf'),m=$('#o-tmore'),rows=()=>H1.innerHTML.split('<tr>').length-2;f.value='';
+        LATER.trades.p({{}},O)(H1);const A1=H1.innerHTML,M1=m.hidden,M2=m.textContent;m.onclick();const A2=rows();f.value='BET';f.oninput();const A3=H1.innerHTML;f.value='zz';f.oninput();const A4=H1.innerHTML;""")
+    assert shown.count("<tr>") == 11 and shown.index("Beta &lt;b&gt;") < shown.index("Alpha") and "<td>held</td>" in shown and "Still held" not in shown and "20% below its high and below its 200-day average" in shown and "Past place 90" in shown
+    assert more is False and label == "Show 40 more of 51" and grown == 50
+    assert found.count("<tr>") == 2 and "1 found" in found and "No share of this test by that name." in none
+    assert file[0] == ["T"] and len(file) == 63 and len(file[1]) == len(file[2]) == 13 and file[2][6] == "held" and file[2][9] == ""
+    assert file[3][:3] == ['Alpha, "A"', "AAA", "2022-11-09"] and file[3][6:8] == ["2023-02-17", "20% below its high and below its 200-day average"]
 
 
 # ── on the bench, and the way there and back ──────────────────────────────────

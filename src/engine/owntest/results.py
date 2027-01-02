@@ -168,7 +168,7 @@ def waits(a: ac.Account) -> dict:
 
 def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows: bool = True, lines: bool = False) -> dict:
     """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each). `lines`: the daily closes of both under "line" and "index",
-    for owntest/measures; those two are no JSON."""
+    for owntest/measures, and the run itself under "account"; those three are no JSON."""
     r = test.rules
     tell = None if beat is None else (lambda part: beat(part / (2 if r.amount else 1)))
     p.beat = None if tell is None else (lambda: tell(0.0))      # the scoring of 6,900 reviews comes before the first of them is traded
@@ -208,5 +208,5 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
     if rows:
         out["trades"] = trade_rows(p, a, p.lag(r))
     if lines:
-        out |= dict(line=line, index=ix)
+        out |= dict(line=line, index=ix, account=a)
     return out

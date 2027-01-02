@@ -202,7 +202,7 @@ def site(monkeypatch):
     """run_one with planted lines in the place of the engine's: what it ran is written down."""
     from types import SimpleNamespace
 
-    from src.engine.owntest import files, results
+    from src.engine.owntest import files, parts, results
     from src.newlook import own_test
     lines, ran = {"1": (LIVE, 2.0), "1~shares_25": (BETTER, 14.0), "1~shares_30": (LIVE, 1.0), "1~list_mid150": (BETTER["2016-03-31":], 2.0), "1~from_201": (LIVE["2016-03-31":], 2.0)}, []
 
@@ -213,10 +213,11 @@ def site(monkeypatch):
                                   "index_after_tax")}
         ix = INDEX.reindex(x.index)
         return none | dict(a_year=1.0, lakh=1.0, index_a_year=1.0, index_lakh=1.0, fall={"pct": -1.0}, index_fall={"pct": -1.0}, last="2026-12-31", months=330, cash=cash, years=[], month_ends=ends(x),
-                           index_month_ends=ends(ix), line=x, index=ix)
+                           index_month_ends=ends(ix), line=x, index=ix, account=None)
     monkeypatch.setattr(files, "panel", lambda key: SimpleNamespace(lock=True))
     monkeypatch.setattr(files, "level", lambda name: INDEX)
     monkeypatch.setattr(results, "own_run", own_run)
+    monkeypatch.setattr(parts, "listed", lambda *_: {})
     held: dict = {}
     return SimpleNamespace(run=lambda text: own_test.run_one(text, "2026-12-31", lambda part: None, held), ran=ran)
 

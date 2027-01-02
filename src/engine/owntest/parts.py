@@ -2,6 +2,7 @@
 
     costs(p, test, level, end)       the same rules with every sale and its purchase at 0.3, 0.6 and 1.0% together
     ends(yours, other)               the cost at which a lead is gone
+    trades(p, test, level, end)      every purchase with its sale, for the list and the file
 
 What a fold needs is counted for the reader's rules and for today's rule by the same function; src/newlook/own_test.py runs both and keeps the answer. How each
 figure was checked a second time: docs/archive/S434_OWN_TEST_STATISTICS.md.
@@ -15,12 +16,14 @@ import pandas as pd
 
 from src.engine import early_history as eh
 from src.engine.owntest import account as ac
+from src.engine.owntest.counts import sig
 from src.engine.owntest.results import a_year, a_year_months, beside, monthly, pct
 
 COSTS = (0.003, 0.006, 0.010)       # a sale and its purchase together
 DEAREST = 0.05                      # the most a reader can set
 JOIN = eh.JOIN.strftime("%Y-%m")      # from this month the cost a reader sets acts; before it those of the time do
 LEVEL = 1e-4                        # a gap of less than a hundredth of a point a year is none
+DAY_0 = pd.Timestamp("1990-01-01")  # the days of a list of trades are counted from here
 
 
 # ── what each trade costs ─────────────────────────────────────────────────────
@@ -65,6 +68,29 @@ def ends(yours: list[float], other: list[float]) -> list:
     if first == "level" or turn > DEAREST:
         return [first]
     return ["ends" if first == "ahead" else "starts", pct(100 * turn, 2)]
+
+
+# ── every trade ───────────────────────────────────────────────────────────────
+
+def trades(p, test, level=None, end=None, beat=None) -> dict:
+    """Every purchase of a run with its sale (`listed`). The tax touches no trade, so it is left out."""
+    return listed(p, test.rules, ac.run(p, test.rules, end=end, tax=False, beat=beat))
+
+
+def listed(p, r, a: ac.Account) -> dict:
+    """The trades of a run, short, for 1,500 of them travel at once: {codes: the shares, why: the reasons for a sale (account.WHY), rule: the numbers those reasons name,
+    rows: the newest purchase first, each [share, bought, sold, result %, place when bought, reason, place when sold, part of the account when bought %, price paid, price got,
+    sessions the purchase waited, sessions the sale waited]}. share and reason are places in their lists, days are counted from DAY_0; of a share still held `sold` is 0, its
+    result that of the last day and its price none. The results are those of results.single_sales: from price to price, before costs and tax."""
+    lag, codes = p.lag(r), sorted({str(p.cols[x.share]) for x in a.trades})
+    at, why = {c: i for i, c in enumerate(codes)}, [k for k in ac.WHY if any(x.why == k for x in a.trades if x.sold is not None)]
+    when = lambda t: (p.dates[t] - DAY_0).days
+    rows = []
+    for x in sorted(a.trades, key=lambda x: (-x.bought, x.place)):
+        over = x.sold is not None
+        rows.append([at[str(p.cols[x.share])], when(x.bought), when(x.sold) if over else 0, pct(100 * x.result, 2), x.place, why.index(x.why) if over else 0, x.sold_place or 0, pct(100 * x.size, 2),
+                     sig(x.paid, 6), sig(x.price, 6) if over else None, max(x.bought - x.asked - lag, 0), max(x.sold - x.sale_asked - lag, 0) if over else 0])
+    return dict(codes=codes, why=why, rows=rows, rule=dict(place=r.place, far=pct(100 * r.keep_far, 1) if r.keep_far else None, average=r.keep_average))
 
 
 # ── what stands between the two ───────────────────────────────────────────────

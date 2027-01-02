@@ -122,11 +122,17 @@ minute: a fold that takes several runs says so and does not run.
 |---|---|---|
 | The first answer, prices at hand | 0.9 to 1.5 s, 22.7 kB | 0.8 to 0.9 s, 22.7 to 22.8 kB |
 | Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
+| The trades: when their fold is opened | – | 0.1 s (0.6 s when another test came between), 124 kB for 1,903 purchases, kept packed in 48 kB; 33 kB for 418 on the 750 |
 
 - **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
   before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
   (`second_a.py`): one run's line freed of each deal's cost by the turnover of its reviews and charged anew: four tests, equal within 0.03 points a year; and a real run at the cost named
   (10 shares against the index, 2.63%): a gap of 0.03 points a year, a hundredth of a per cent of cost. Turnover by the reviews' own figures: 1.92 for 1.9, 2.27 for 2.3.
+- **The trades** (item 5; beside "What did single sales make?"): every purchase with its sale, the newest first, ten at a time, a name to look for, and a file made in the browser with days,
+  places, prices, part of the money, reason and waits. They are the trades of the test itself: it leaves the list with the prices, so no second run is needed unless another test came between. Today's
+  rule is not sent beside it: its list stands on the page. Second way (`second_c.py`): the file as it was downloaded, each result from the two closes of the price files: 30 shares, 1,817 of 1,873 sales (the
+  other 56 run over January 2010 or had no trade that day), and all 388 on the 750: none differs. Its sums by pandas are those of the single sales: 48 of 100, +59.7%, −13.8%, ₹4.07 for each rupee lost,
+  184 and 89 days. Mended on the way: the middle days of today's rule stood as "157.500001".
 
 ## A gap in points is one measure (2 January 2027)
 
