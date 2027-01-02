@@ -95,6 +95,7 @@ class Panel:
         self._log = self._gap = self._anchor = None
         self._kept: OrderedDict[tuple, Any] = OrderedDict()
         self._room, self._keep = 0, keep
+        self.beat: Callable[[], None] | None = None                 # asks whether the reader is still there; may raise (results.own_run)
         self._masks: dict = {}
         self._long: dict[tuple, Any] = {}
         self.lock = None if tables is None else tables.lock_grid(self.dates, self.cols)
@@ -221,6 +222,8 @@ class Panel:
         out = np.full((len(WINDOWS), len(at), len(self.cols)), np.nan)
         ends = [max(int(i) - skip, 0) for i in at]
         for q, (i, j) in enumerate(zip(at, ends, strict=True)):
+            if self.beat is not None and q % 12 == 0:
+                self.beat()
             first = year_window_start(self.dates, j, months=max(WINDOWS) + 1)
             rows, w = slice(first, j + 1), np.flatnonzero(who[q])
             gap = self.dates[i].normalize() >= pd.Timestamp(GAP_RETURNS_FROM)

@@ -152,7 +152,11 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
     """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each)."""
     r = test.rules
     tell = None if beat is None else (lambda part: beat(part / (2 if r.amount else 1)))
-    a = ac.run(p, r, end=end, beat=tell)
+    p.beat = None if tell is None else (lambda: tell(0.0))      # the scoring of 6,900 reviews comes before the first of them is traded
+    try:
+        a = ac.run(p, r, end=end, beat=tell)
+    finally:
+        p.beat = None
     taxed = a.taxed
     if r.amount:        # whole shares: what the tax takes is not there to buy a share with, so its line is a run of its own
         taxed = ac.run(p, r, end=end, after_tax_money=True, beat=None if beat is None else (lambda part: beat(.5 + part / 2))).taxed

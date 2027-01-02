@@ -189,6 +189,28 @@ def test_a_run_can_be_stopped():
         rs.own_run(panel(), st.make({"from": str(FIRST), "to": str(LAST + 1)}), index(), beat=beat)
 
 
+def test_a_run_can_be_stopped_while_it_scores():
+    """A review every trading day scores 6,900 reviews first: for 97 seconds "Stop" was not heard, and the next reader waited."""
+    class Stop(Exception):
+        pass
+    calls = []
+
+    def beat(part):
+        calls.append(part)
+        if len(calls) > 2:
+            raise Stop
+    p = panel()
+    kept = dict(p._kept)
+    p._kept.clear()
+    try:
+        with pytest.raises(Stop):
+            rs.own_run(p, st.make({"from": str(FIRST), "to": str(LAST + 1)}), index(), beat=beat)
+        assert calls == [0.0, 0.0, 0.0] and p.beat is None and not any(k[0] == "z" for k in p._kept)
+    finally:
+        p._kept.clear()
+        p._kept.update(kept)
+
+
 def test_the_sales_that_waited_in_the_deepest_fall_are_told():
     """The review inside the fall whose waiting sales cost most, not the one with most sales; a wait outside the fall is none of its reasons."""
     days = pd.bdate_range("2000-03-01", periods=12)

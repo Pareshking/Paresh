@@ -73,3 +73,36 @@ def test_small_untruths_of_four_pages_are_gone():
     assert "was made mostly by other companies" in page["portfolio"]
     assert "', the least it holds'" in page["backtest"] and "d.set==='likeindex'?''" in page["backtest"]
     assert "gapAt(SB.maxshare,v)?Math.max(partOf(d),5)" in page["backtest"]           # a word typed there read "at most NaN% in one"
+
+
+def test_an_evening_on_which_nobody_leaves_speaks_of_no_trade():
+    """"The new list is the old one: no share leaves." stood above "The list changes at the close of Mon 4 Jan." """
+    page = (PAGES / "dashboard" / "page.js").read_text(encoding="utf-8")
+    intro, last = page[page.index("put('intro',same"):], page[page.index("put('next',"):]
+    assert intro.startswith("put('intro',same&&v.phase!=='late'&&v.phase!=='between'?`The same shares stay until the next check")
+    assert last.index(":same?''") < last.index("The new list ${v.phase==='bought'?'was':'is'} bought")
+    assert page.index(":same&&v.phase!=='between'?`No share ") < page.index("'The new list is bought at today")
+
+
+def test_actions_draws_without_the_total_market_list():
+    """Its own helper `holds` hid theme.js's: with that list unread the whole page failed, and nothing was held in its place when a choice changed."""
+    page = (PAGES / "actions" / "page.js").read_text(encoding="utf-8")
+    assert "const holds" not in page and page.count("holds('.bench,.ask,.orders')") == 1 and page.count("planHeld") == 2
+    assert said("let D='';const document={getElementById:x=>(D=x,null)};" + cut("actions", "const goTo=", "\n") + "\ngoTo(h);const out=D;", [dict(h="#%zz"), dict(h="#early"), dict(h="")]) == ["", "early", ""]
+
+
+def test_one_message_stops_the_old_test_and_starts_the_new(monkeypatch):
+    """Two messages in one moment: only the last arrived, and the reader waited behind a test of his own."""
+    from src.newlook import own_test
+    from tests.test_s388_own_test import Slow, until
+    b = own_test.Bench(Slow())
+    monkeypatch.setattr(own_test, "bench", lambda: b)
+    try:
+        until(b, "s:a", "1~shares_25", "run")
+        told = own_test.answer({"do": "run", "id": "b", "test": "1~shares_30", "off": "a", "n": 2}, "s")
+        assert b.jobs["s:a"].state == "stop" and told["ahead"] == 0
+        assert own_test.answer({"do": "run", "id": "c", "test": "1~stop_15", "off": "b"}, "another reader")["ahead"] == 1     # nobody stops another's
+    finally:
+        b.run.go.set()
+    page = (PAGES / "backtest" / "page.js").read_text(encoding="utf-8")
+    assert "off:ST.run?.id" in page and "was1=TAB.back()" in page and "soft ${" not in page
