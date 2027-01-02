@@ -66,7 +66,8 @@ def test_workflow_script_arguments_match_argparse(workflow, script, args):
     if cli is None:
         return
     flags, takes_positional = cli
-    tokens = [t.strip("'\"") for t in args.split()]
+    # words in quotes are one argument, as the shell reads them (--note "2026 worked out ...", S446)
+    tokens = [t.strip("'\"") for t in re.sub(r'"[^"]*"', lambda m: m[0].replace(" ", "_"), args).split()]
     used = {t.split("=", 1)[0] for t in tokens if t.startswith("--")}
     unknown = used - flags - {"--help"}
     assert not unknown, f"{workflow}: {script} has no option(s) {sorted(unknown)}"

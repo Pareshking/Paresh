@@ -177,7 +177,7 @@ def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did()
 
 def test_the_night_runs_the_daily_syncs_writers_in_order():
     labels = [s[0] for s in rj.night_steps(False)]
-    assert labels == ["nano list", "membership history", "precompute 750", "precompute nano, combined, 1000",
+    assert labels == ["nano list", "membership history", "precompute 750", "precompute nano, combined, 1000, 500",
                       "750 timeline", "the two Total Market timelines agree", "former-member prices",
                       "breadth, signal tests, qualified now"]
     # The daily sync's step 2b, before the 750's precompute as scripts/sync_data.py runs it (rehearsal 2, 24 Dec: without

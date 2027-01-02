@@ -65,6 +65,7 @@ from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read a
 from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
 from src.engine import freeze_bundle  # noqa: E402
+from src.engine import index_notices  # noqa: E402
 from src.engine import rebalance_calendar  # noqa: E402
 from src.loaders import former_members, nse_prices, price_source  # noqa: E402
 from src.loaders import extra_universe_loader as xl  # noqa: E402
@@ -388,6 +389,55 @@ def _gaps(adj_close, membership, start: pd.Period, months: int, frozen: set[str]
     return named, unpriced_members(adj_close, membership, start, months, skip=frozen | worked)
 
 
+def _no_evidence(system: str, ledger: dict, start: pd.Period, months: int, archive_dir: str | None) -> str | None:
+    """Why the next month of a system with a date in `systems.recorded_from` (the Nifty 500, S446) is not struck: nothing holds
+    the portfolio formed when it was decided. None for every other system, whose runs say "not compared" and go on.
+
+    Without this the scheduled job would start the Nifty 500's record by itself, or strike January 2027 on a portfolio formed
+    in February. The first write is one run by hand (--force --note, docs/archive/S446_NIFTY_500/REHEARSAL.md)."""
+    held = ledger.get("months") or {}
+    new = [str(start + k) for k in range(months) if str(start + k) not in held]
+    if systems.recorded_from(system) is None or not new:
+        return None
+    before = str(pd.Period(new[0], freq="M") - 1)
+    if before not in held:
+        return f"{before} is not in the record; its first write is made by hand, once, with --force --note"
+    if not held[before].get("freeze_revision"):
+        return f"{before} was written without its evidence file, so the portfolio formed then is not known"
+    if archive_dir and not (Path(archive_dir) / f"freeze_{system}_{before}.zip").exists():
+        return f"the evidence file of {before} is not in {archive_dir}, so the portfolio formed then is not known"
+    return None
+
+
+def _late_list(system: str, membership: dict | None, index: pd.DatetimeIndex, start: pd.Period, months: int,
+               frozen: set[str]) -> str | None:
+    """Why a live portfolio of the Nifty 500 may not be locked: NSE's list changed after the night that decided it, and no
+    notice on record says so. The portfolio shown that night and the one the record buys would be two (S446, PLAN.md 1.6).
+
+    Asked of each month to strike and of the one being formed. A change with its notice, or one that
+    data/reference/membership_accepted.json accepts by name, passes: the list was the same on both days, or a person looked."""
+    live = systems.recorded_from(system)
+    if live is None or not membership:
+        return None
+    from scripts.update_membership_history import accepted_change
+    dates = index_notices.change_dates(index_notices.load_for(index_notices.NIFTY_500, index_notices.TOTAL_MARKET_LEDGER))
+    for month in (start + k for k in range(months)):
+        signal = rebalance_calendar.signal_day(month - 1, index)
+        if month < live or str(month) in frozen or signal is None:
+            continue
+        day = rebalance_calendar.member_day(signal)
+        then, now = (membership_mod.members_on(membership, d, canonical=True) or set() for d in (signal, day))
+        def told(name: str, how: str, after=f"{signal:%Y-%m-%d}", to=f"{day:%Y-%m-%d}") -> bool:
+            return after < dates.get((name, how), "") <= to
+        added = sorted(s for s in now - then if not told(s, "added"))
+        removed = sorted(s for s in then - now if not told(s, "removed"))
+        if (added or removed) and not accepted_change(index_notices.NIFTY_500, added, removed):
+            return (f"NSE's list changed after the signal night of {signal:%d %b %Y} with no notice on record "
+                    f"({', '.join(added) or 'none'} in, {', '.join(removed) or 'none'} out), so the portfolio of {month:%B %Y} "
+                    "is not the one shown that night")
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--system", default=SYSTEM_750, choices=list(RUN))
@@ -584,6 +634,11 @@ def main() -> int:
               "NSE price update reads the last 14 days again, and the next scheduled freeze run tries again")
         return 1
 
+    unproven = None if args.force or book else _no_evidence(system, load_ledger(ledger_file, start), start, months, args.archive_dir)
+    if unproven:
+        print(f"✗ refusing to freeze the {SYSTEM_NAMES[system]}: {unproven}")
+        return 1
+
     # The Nifty 1000's ~250 extra members are still being priced (S175): a month is
     # frozen only when every member of its signal close has a close that day, so a
     # book is never formed from the part of the index we happen to hold.
@@ -592,7 +647,15 @@ def main() -> int:
         # Only the months this run will freeze: a past month already in the ledger is
         # the record, and a close lost from it later must not block every new month.
         frozen = set() if args.force else set(load_ledger(ledger_file, start).get("months") or {})
-        named, gaps = _gaps(adj_close, membership, start, months, frozen, systems.recorded_from(system))
+        # The Nifty 500's: also the portfolio this freeze forms and its evidence file locks, the month after the last one
+        # struck. Else a close missing on 28 January would be found on 1 March, when February is struck (S446).
+        forming = months + (system == SYSTEM_500 and any(str(start + k) not in frozen for k in range(months)))
+        if forming > months:
+            late = _late_list(system, membership, pd.DatetimeIndex(adj_close.index), start, forming, frozen)
+            if late:
+                print(f"✗ refusing to freeze the {SYSTEM_NAMES[system]}: {late}")
+                return 1
+        named, gaps = _gaps(adj_close, membership, start, forming, frozen, systems.recorded_from(system))
         for day, names in named.items():
             print(f"  ! {day}: {SYSTEM_NAMES[system]} worked out without {', '.join(names)}: no close that day")
         if gaps:

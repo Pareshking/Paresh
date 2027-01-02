@@ -358,6 +358,9 @@ while any member of its signal close has no close that day, so a book is never
 formed from the part of the index we hold prices for (58 members on 30 Oct, #594).
 Its ledger file does not exist until a freeze passes. The Nifty 500 waits the same way from its first recorded month;
 a worked-out month goes on and its gaps are named in the log (RELINFRA, traded on Mondays only, 30 Dec 2025 and 30 Jan 2026).
+It also waits when the portfolio being formed has a member without a close on its signal day, when NSE's list changed after the signal
+night with no notice on record, and when the month before has no evidence file; so its record never begins by itself. Its
+2026 is written once, by a run a person starts ([how, and the days](archive/S446_NIFTY_500/REHEARSAL.md)).
 
 `src/engine/systems.py` names the ledger, the inception and the point-in-time
 membership for each; `load_ledger(path, inception)` and `finalize_months` start
