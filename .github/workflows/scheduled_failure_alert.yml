@@ -27,6 +27,7 @@ on:
       - NSDL FPI daily (official FII history)
       - Momentum health (monthly)
       - Backtest reference (weekly)
+      - Backtest page figures (monthly)
       - Monthly Track Record Freeze
       - NSE daily bundle collection
       - NSE history audit

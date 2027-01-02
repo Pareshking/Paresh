@@ -11,7 +11,7 @@ page tells that this engine cannot run stands under `left_out` with the reason, 
 Keys (the drawing's own, so its scripts read this file as it stands): w, line, tax, depth, years, months, me, ixme, near, starts, roll,
 lead, leadb, nine (growth and falls); ord, groups, places, sell, buys, lists, case, names (trades); chg, steps, sets, costs, locked, luck
 (tries); F (the index and what is the same under both sets of rules), R (one set of rules: jan, old), J (the January rules alone).
-Beside them: about, own (what a reader's own test stands next to), sizes, on_past_prices (the fall of another list, which the Guide and the Dashboard tell), expect, left_out.
+Beside them: about (when, by which state of the code, on which prices; `inputs` tells the next count which of them are others by then), own (what a reader's own test stands next to), sizes, on_past_prices (the fall of another list, which the Guide and the Dashboard tell), expect, left_out.
 """
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.engine.owntest import files  # noqa: E402
+from scripts.backtest_page_month import counted_with  # noqa: E402
 from scripts.backtest_page_names import names as company_names  # noqa: E402
 from scripts.run_backtest_page_studies import DAYS  # noqa: E402
 from src.engine.owntest import account as ac  # noqa: E402
@@ -680,7 +681,8 @@ def main() -> int:
     folder = Path(a.studies)
     got = build(p, wide, read_lines(folder / "changes.jsonl"), read_lines(folder / "luck.jsonl"), to, a.end, broad)
     got = {"about": {"made": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"), "commit": commit(), "prices_to": got["F"]["last"], "prices_revision": p.revision,
-                     "engine": "src/engine/owntest", "tax_count": ac.NET, "seconds": round(time.time() - t0)}, **got}
+                     "engine": "src/engine/owntest", "tax_count": ac.NET, "seconds": round(time.time() - t0),
+                     "inputs": counted_with(p, got["F"]["last"])}, **got}
     text = json.dumps(got, ensure_ascii=False, separators=(",", ":"), allow_nan=False, default=lambda v: v.item() if hasattr(v, "item") else str(v))
     out = Path(a.out)
     out.write_text(text, encoding="utf-8")
