@@ -127,6 +127,8 @@ def of_one_share(rows: list, core: list[float]) -> list[float | None]:
     told = [r for r in rows if _good(_outside(r))]
     own, whole = sum(r.f_owners for r in told), sum(r.f_net for r in told)
     g = min(1.0, max(own / whole, 0.5)) if whole > 0 and own > 0 else 0.75
+    if sum(abs(r.f_net - r.f_owners) for r in told) <= 0.005 * sum(abs(r.f_net) for r in told):
+        g = 1.0         # nobody else holds a part, also where the quarters together made a loss (Symphony, a one-off of 209 crore in March 2026)
     many = [r.f_owners / r.eps for r in told if abs(r.eps) >= 1]
     out: list[float | None] = []
     for r, x, borne in zip(rows, core, _borne(rows, rows, g)[0] if told else [0.0] * len(rows), strict=True):
@@ -381,7 +383,9 @@ class _One:
 
     @staticmethod
     def _business(z: list, everything: list) -> tuple[list[float], ...]:
-        """Each quarter's profit without other income, its second way when that one is as near, and the usual-tax way."""
+        """Each quarter's profit without other income by the one rule of every page (profits.without_other_income: 25 of 100 where its tax was under 0 or over
+        60), for an odd tax its second way when that one is as near, and the usual-tax way. Until 2 Jan 2027 such a tax counted here as it was: Madhya
+        Bharat stood at 50 times above a chart that made 62, NTPC at 10.9 by a tax credit of March (S459; the user: "You decide logically")."""
         ways = {r.quarter_end: _two_ways(r) for r in everything}
         taxed = [_tax(r) for r in everything]
         rate = [v for b, v in taxed if b > 0]
@@ -391,20 +395,17 @@ class _One:
         four = [(b, v) for b, v in taxed[-4:] if _good(b)]
         total = sum(b for b, _ in four)
         year = sum((v if _good(v) else 25) / 100 * abs(b) for b, v in four) / total * 100 if total > 0 else None
-        even = year is not None and 0 <= year <= TOP                # odd quarters that even out over the year stand as they are
+        even = year is not None and 0 <= year <= TOP                # odd quarters that even out over the year
         rows = []
         for r in z:
             a, b, odd, _ = ways[r.quarter_end]
             core = other = a
-            if not even and (odd == "credit" or (odd == "high" and not always)):
+            if odd and _good(r.core):
+                core, other = r.core, a if abs(a - r.core) >= abs(b - r.core) else b
                 y = ways.get(profits.year_before(r.quarter_end))
                 y = y[0] if y and not y[2] else None                # the same quarter a year before, for a seasonal business
-                if usual is None:
-                    core, other = b, a
-                else:
-                    core, other = (b, a) if abs(b - usual) <= abs(a - usual) else (a, b)
-                    if abs(other - usual) >= 2 * abs(core - usual) and (y is None or abs(core - y) <= abs(other - y)):
-                        other = core
+                if usual is not None and abs(other - usual) >= 2 * abs(core - usual) and (y is None or abs(core - y) <= abs(other - y)):
+                    other = core
             rows.append((core, min(core, other), max(core, other), b if even and not always else core))
         return tuple([float(v) for v in c] for c in zip(*rows))
 
@@ -417,6 +418,7 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     want = list(dict.fromkeys(symbols))
     by: dict[str, list] = {}
     rows = x.quarters[x.quarters["symbol"].isin(want)]
+    rows = rows.assign(core=profits.without_other_income(rows)) if len(rows) else rows
     if "f_net" in rows:
         rows = rows.join(profits.filing_lines(rows).add_prefix("w_")).assign(f_owners=owners_part(rows, x))
     for r in rows.itertuples(index=False):

@@ -40,6 +40,23 @@ SYSTEM_COMBINED = "combined"
 # ?sys=nano links are unchanged, and is shown as "> ₹2,000 Cr" (it is every
 # stock of ₹2,000 Cr or more outside the 750, not NSE's nano caps).
 SYSTEMS = (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED)
+# Owner, 2 Jan 2027 (S446): the Nifty 500 as the next system, "like total market, 1000, smaller etc". The programs of the
+# night and of the month know it (RUN); SYSTEMS, what a page offers and an address may ask for, gets it with the pages.
+SYSTEM_500 = "500"
+RUN = (*SYSTEMS, SYSTEM_500)
+
+
+def known(system: str) -> str:
+    """`system` itself, or an error for a key that names none of RUN.
+
+    The functions that answer by system end in an "otherwise", and that is Combined or the 750: with the key "500" added
+    to the name tables alone, twelve months of Combined's companies came out under the Nifty 500's name, without an
+    error (S446). Each of them asks here first."""
+    if system not in RUN:
+        raise ValueError(f"no system has the key {system!r}; the systems are {', '.join(RUN)}")
+    return system
+
+
 # Nano's words under each list rule (the month entry's "rule" in data/nanocap_membership.json). Owner, 22-23 Nov
 # 2026: from the January 2027 book "N750, N1000, and Ultra Nano", every stock outside the 1000 "Ultra Nano Cap"
 # (S198). The ₹ figures are the two rules' floors; tests/test_s198e_pr3.py holds them to FLOOR_RUPEES and
@@ -87,10 +104,15 @@ class NanoWords(Mapping):
 
 
 SYSTEM_NAMES = NanoWords({SYSTEM_750: "Nifty 750", SYSTEM_1000: "Nifty 1000", SYSTEM_NANO: None,
-                          SYSTEM_COMBINED: "Combined"}, "name", SYSTEM_NANO)
+                          SYSTEM_COMBINED: "Combined", SYSTEM_500: "Nifty 500"}, "name", SYSTEM_NANO)
 UNIVERSE_SHORT = NanoWords({SYSTEM_750: "750", SYSTEM_1000: "1000", SYSTEM_NANO: None,
-                            SYSTEM_COMBINED: "combined universe"}, "short", SYSTEM_NANO)
-SYSTEM_INCEPTION = {SYSTEM_1000: "2026-11", SYSTEM_NANO: "2026-10", SYSTEM_COMBINED: "2026-10"}
+                            SYSTEM_COMBINED: "combined universe", SYSTEM_500: "500"}, "short", SYSTEM_NANO)
+SYSTEM_INCEPTION = {SYSTEM_1000: "2026-11", SYSTEM_NANO: "2026-10", SYSTEM_COMBINED: "2026-10", SYSTEM_500: "2026-01"}
+# The first month a system's record was kept as it happened, where that is later than what the rule of the month just closed
+# would say (track_record.finalize_months). The Nifty 500's begins with January 2027, bought at the close of 31 December as
+# the other lists' (the user, 2 Jan 2027: "not by 29 Jan, but as others same date"; its 20 shares stand in public since
+# 2 January, docs/archive/S446_NIFTY_500). Its months of 2026 are worked out, whenever they are written.
+RECORDED_FROM = {SYSTEM_500: "2027-01"}
 # The 250 the Nifty 1000 adds to the 750, as one group beside NSE's size tiers
 # (owner's name). Our own cut, not an index NSE publishes.
 # Owner, 23 Nov 2026: "Added 250 after nifty 750 from N1000 are Nano Cap, after 1000,

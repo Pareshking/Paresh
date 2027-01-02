@@ -1,5 +1,5 @@
 """Portfolio's figures: the whole record of the Total Market list, its live part and the part worked out afterwards never joined but in the
-total of 2026, which says so (`years`), and the two younger lists since their first purchase.
+total of 2026, which says so (`years`), and the three other lists since their first purchase.
 
 figures(site) reads what app.py loaded, the site's own ledgers, series, trades and exposures (src/newlook/lib/record.py, book_figures.py). A
 recorded month is printed as the ledger holds it. Kept as the Dashboard's figures are (lib/kept.py).
@@ -45,7 +45,7 @@ OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MA
           ("The 500, each counted the same", "nifty500_equal_weight"), ("Nifty Microcap 250", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
 GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), *((SIZE[n], "nifty_" + n.lower().replace(" ", "_")) for n in SIZE))     # one share's size, as its own page calls it
-YOUNG = ("smaller_companies", "nifty_1000")
+YOUNG = ("smaller_companies", "nifty_1000", "nifty_500")
 KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
 kept = KEPT.ready
 
@@ -358,13 +358,25 @@ def together(px: pd.DataFrame, prices: pd.DataFrame, members: set, syms: list[st
     return out
 
 
-# ── the two young lists ───────────────────────────────────────────────────────
+# ── the three other lists ───────────────────────────────────────────────────────
 
 def standing(y: System, index: pd.Series, start: pd.Timestamp) -> dict:
     """Where a list stands at the last close, beside its result since the start: {last: [the day, the list, its index] or None when no day has gone by yet,
     high: [the day of its highest close, how far below it]}."""
     day, worth = record.last_days(y, index, start, 1)["rows"], y.series.equity[start:]
     return {"last": day[-1][:3] if day else None, "high": [iso(worth.idxmax()), number(float(worth.iloc[-1] / worth.max() - 1) * 100, 4)] if len(worth) else None}
+
+
+def first_month(y: System) -> str:
+    """The first month of the span a list's first figure covers, as "2026-10"."""
+    return str(bf.months(y)[-1]["month"])
+
+
+def before_it(y: System, index: pd.Series, mom: pd.Series) -> dict:
+    """What a list and its index made from its first purchase to the start of its first figure, calculated from past prices (the Nifty 500, S446)."""
+    eq, start, first = y.series.equity, bf.live_start(y)[0], record.begun(y)
+    return {"old": {"from": iso(first), "a": number((float(eq[start]) / float(eq.iloc[0]) - 1) * 100), "b": number(grown(index, first, start)),
+                    "fall": record.fall(record.days(y, index, mom, first, start), index)}} if first < start else {}
 
 
 def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
@@ -386,12 +398,15 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
+    earlier = any(r["k"] == record.OUT for r in rows)
     return {**beside.words(start), "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
             **standing(y, index, start), "fall": record.fall(record.days(y, index, mom, start, y.as_of), index), "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
-            "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume))}
+            "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume)),
+            "first": first_month(y),
+            **({"record_from": bf.record_from(y), "years": years(rows, None), **before_it(y, index, mom)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
 
 
 def left_out(k: str, months: list[list]) -> dict | None:
@@ -401,7 +416,7 @@ def left_out(k: str, months: list[list]) -> dict | None:
 
 
 def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
-    """Both of them by name; None for one that could not be read or stops before the page's day."""
+    """Each of them by name; None for one that could not be read or stops before the page's day."""
     tm, out = read["total_market"], {}
     market = index.close[MARKET].dropna()
     mom, n500 = beside_all(index)
@@ -410,7 +425,12 @@ def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
         fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        try:
+            out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        except (KeyError, IndexError, ValueError):          # a share it holds without a price in any file, its index not here: this list's fault, not the page's (S446)
+            logger.exception("Portfolio: the list %s is left out, its figures could not be made.", k)
+            once.amiss()
+            out[k] = None
         if out[k] and (f := left_out(k, out[k].get("months") or [])):
             out[k]["left_out"] = f
     return out
@@ -459,7 +479,7 @@ def make(site: Any) -> dict:
         "elsewhere": on_backtest(),
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice(None if tm.unread or not len(tm.book) else tm.series.equity)}
     if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
-        # the page says so, and keeps the way to the two other lists (S411)
+        # the page says so, and keeps the way to the other lists (S411)
         others = young_lists(read, day, index, volume)
         every_name = {h["s"]: full(h["s"]) for y in others.values() if y for h in y["shares"]}
         short = names.shorts(every_name)
@@ -475,7 +495,7 @@ def make(site: Any) -> dict:
     sessions = tm.series.equity.index
     fell, fell_old = record.fall(live, market), record.fall(old, market) if old else None
     gap = max(((r[2] or r[1]) - r[1], r[0]) for r in live)[1]
-    out.update(start=iso(start), first=iso(first), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
+    out.update(start=iso(start), first=iso(first), record_from=bf.record_from(tm), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
                months=record.shown(rows), quarters=record.quarters(rows), years=years(rows, out["before"]), same=same_years(rows, out["before"], day), starts=record.starts(tm, market, start),
                made=made(tm, rows),
                falls={"live": fell, "old": fell_old}, worst={"live": record.worst(tm, market, start, day), "old": record.worst(tm, market, first, start) if old else None},
@@ -578,14 +598,14 @@ def make(site: Any) -> dict:
 
 
 def beside_index(read: dict, day: pd.Timestamp, market: pd.Series, out: dict) -> dict:
-    """The three lists over the same days, from the close by which all of them held shares: [list, since then, the month so far, finished
-    live months]; the market last."""
+    """The lists over the same days, from the close by which all of them held shares: [list, since then, the month so far, finished
+    months since the day its own result is counted from]; the market last."""
     here = {"total_market": read["total_market"], **{k: read[k] for k, v in out["young"].items() if v}}
-    start = max(bf.live_start(y)[0] for y in here.values())
+    start = max(record.begun(y) if k in YOUNG else bf.live_start(y)[0] for k, y in here.items())
     rows = []
     for k, y in here.items():
         eq, months = y.series.equity, out["months"] if k == "total_market" else out["young"][k]["months"]
-        done = [m for m in months if m[1] in (record.LIVE, record.WAITING)]
+        done = [m for m in months if m[1] != record.RUNNING and m[0] >= first_month(y)]
         rows.append([k, number((eq.iloc[-1] / eq[:start].iloc[-1] - 1) * 100), months[-1][2], len(done)])
     last = out["months"][-1]
     return {"from": iso(start), "rows": rows, "market": [number(grown(market, start, day)), last[3]], "same": out["young"]["nifty_1000"]["same"] if out["young"].get("nifty_1000") else None}

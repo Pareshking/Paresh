@@ -287,7 +287,7 @@ def test_a_name_with_a_later_recorded_change_is_not_dated_back_to_an_old_notice(
 
 def test_the_other_indices_are_recorded_as_before(tmp_path, monkeypatch):
     umh = _script()
-    assert set(umh.NOTICES) == {"nifty_1000", "nifty_total_market"}         # the 750's since S330
+    assert set(umh.NOTICES) == {"nifty_1000", "nifty_total_market", "nifty_500"}         # the 750's since S330, the 500's since S446
 
 
 # --- the readers that run before the night's download, and the anchor check ---------------------------------------

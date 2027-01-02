@@ -160,6 +160,8 @@ jobs:
       # system is named for the last step, which fails the run (owner, 18 Dec 2026).
       # Nifty 1000 from November 2026 (S175); update_track_record refuses its
       # freeze while any member lacks a close on the signal date.
+      # The Nifty 500 is not in the loop yet (S446): its record begins by hand, after the user's yes, and comes
+      # with its stops from claude/b-nifty500-record (tests/test_s446_no_record_yet.py).
       - name: Freeze Nano Cap, Combined and Nifty 1000
         env:
           PYTHONPATH: .

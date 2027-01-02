@@ -148,7 +148,7 @@ def test_a_bucket_scoped_key_says_the_account_total_is_unknown():
 def test_every_systems_ranking_is_held_to_a_daily_age():
     # S194 L5: the Nifty 1000's ranking (and the other systems') was published nightly but never checked.
     for d in ("snapshots/rankings", "snapshots/rankings_1000", "snapshots/rankings_nano",
-              "snapshots/rankings_combined"):
+              "snapshots/rankings_combined", "snapshots/rankings_500"):
         assert d in r2_inventory.DAILY_DATASETS
 
 

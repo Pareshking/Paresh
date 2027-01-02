@@ -114,6 +114,34 @@ def nano_former(current: list[str]) -> list[str]:
     return sorted(held - listed)
 
 
+def nifty_500_former() -> list[str]:
+    """Names NSE's Nifty 500 held from its record's first book that its list does not hold today (S446).
+
+    The pages price the Nifty 500 by the list of today, and many of those that left it are still in the 750: 33 of
+    58 since the record's first book. Such a share had no price there, so from the day NSE took it off to the next check its portfolio could not be
+    drawn. Lists before the record's first book are left out, as for Nano Cap. Empty without the list."""
+    from src.engine.extra_universe import SYSTEM_500
+    from src.engine.membership import members_on
+    from src.engine.systems import inception, membership_for
+    from src.loaders.extra_universe_loader import nifty_500_members
+
+    h = membership_for(SYSTEM_500)
+    try:
+        listed = set(nifty_500_members()["Symbol"])
+    except (OSError, ValueError, KeyError):
+        listed = set()
+    if not h or not listed:
+        return []
+    dates = [h["baseline"]["date"]] + [c["date"] for c in h.get("changes") or []]
+    start = str(inception(SYSTEM_500).start_time.date())
+    first = max([d for d in dates if d < start], default=dates[0])
+    held: set[str] = set()
+    for d in dates:
+        if d >= first:
+            held |= members_on(h, d, canonical=True) or set()
+    return sorted(held - listed)
+
+
 def nse_tail(symbols: list[str], since, until=None, read=None) -> pd.DataFrame | None:
     """NSE's closes for `symbols` from `since`, adjusted for the corporate actions in that window, or None.
 
@@ -303,7 +331,7 @@ def main() -> int:
     current = fetch_indices_data(args.indices)["Symbol"].unique().tolist()
     history = load_history()
     needed = sorted(set(symbols_needed(history, current)) | set(nifty_1000_former(history, current))
-                    | set(nano_former(current)))
+                    | set(nano_former(current)) | set(nifty_500_former()))
     print(f"{len(needed)} former members lack prices in the current {len(current)}-stock universe")
     old = load()
     if args.only_if_out_of_date:

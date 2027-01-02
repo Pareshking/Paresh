@@ -376,6 +376,10 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
   .bar[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft2);--focus:var(--night-ink);--bg:var(--t4);background:var(--t4);color:var(--ink)}
   /* its opened menu is a light sheet of the page, whatever the bar lies on */.bar[data-on=deep] .menu{--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair)}
 }
+/* four lists in the switch (S446): their whole names in one row, narrower on a small phone, in two rows with letters larger than usual */
+@media (max-width:47.99em){.pick .seg{flex-wrap:wrap}}
+@media (max-width:23.9em){.pick .seg label>span{font-stretch:88%;padding-inline:.22rem}}
+@media (max-width:22.4em){.pick .seg label>span{font-stretch:78%;padding-inline:.15rem}}
 @media (max-width:22.4em){.stops{font-size:var(--f-small);font-stretch:84%}.stops a{padding-inline:.1rem}}
 /* each tab fills as its part is read (tied to the scroll; a plain marker where the browser cannot). The part says which tab: .tab-a, .tab-b, .tab-c, .tab-d, in the order of the tabs */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (timeline-scope:--a){

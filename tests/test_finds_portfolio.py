@@ -2,6 +2,7 @@
 figures on their card, what was opened under a picture was shut after a look at another list, and the head of the wide table moved when one sorted by it."""
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace as NS
 
 import pandas as pd
@@ -35,7 +36,7 @@ def test_the_card_of_every_list_has_the_same_three_figures():
                        dict(first=True, L=["2027-01-04", -.5, -.1], m=["2027-01", "running", -.5, -.1], h=["2026-12-09", -7.9])], ROW)
     assert got == ["2027-01-04 -0.5% market - ; 01 so far +1.2% market -0.4% ; Below its high 7.9% the high: 2026-12-09 ;", "2027-01-04 - ; 12 +1.2% market -0.4% ; At its high 0.0% ;",
                    "the first day -0.5% market -0.1% ; Below its high 7.9% the high: 2026-12-09 ;"]          # the day and the month are one: once (S436)
-    assert "${y.high&&run?nowRow(y.last,run,y.high,INDEXED(id,y)?'index':'market'):''}</article>" in PAGE and "Every trade, and the files to check them with, are shown there alone too." in PAGE
+    assert "${y.high&&run?nowRow(y.last,run,y.high,INDEXED(id,y)?'index':'market'):''}</article>" in PAGE and re.search(r"Every trade, and the files to check them with, are shown for <a [^>]+>the Total Market portfolio</a> alone\.", PAGE)
 
 
 def test_the_younger_lists_rest_on_their_newest_month():

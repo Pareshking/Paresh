@@ -318,9 +318,10 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.r2)
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def warnings_heard():
-    """Logging as it is on the site: a research script that another test has loaded turns warnings off for the whole process (S389)."""
+    """Logging as it is on the site, for every test: a research script that another test has loaded turns warnings off for the whole process
+    (S389), and which tests share a process changes with each new one (S446: three that read the log failed on GitHub alone)."""
     import logging
     was = logging.root.manager.disable
     logging.disable(logging.NOTSET)

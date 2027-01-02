@@ -118,7 +118,9 @@ DASH = (pages.STATIC / "pages/dashboard/page.js").read_text(encoding="utf-8")
 def test_the_first_screen_names_the_deepest_fall_the_site_knows():
     """37% stood there alone; the Backtest page opens with 66% (S415, both audits)."""
     said_ = DASH[DASH.index("sure('sure1'"):DASH.index("put('next'", DASH.index("sure('sure1'"))]
-    assert "E9.pct" in said_ and said_.index("E9.pct,0)} at worst since") < said_.index("R.fell_pct,0)} since") and said_.index("This portfolio was never tested on past prices") < said_.index("E9.pct")
+    assert "E9.pct" in said_ and said_.index("E9.pct,0)} at worst since") < said_.index("R.fell_pct,0)} since") and said_.index("This portfolio was never tested on past prices") < said_.rindex("E9.pct")
+    ours = said_[said_.index("k==='nifty_500'&&E9?"):said_.index("This portfolio was never tested")]            # the Nifty 500's rule was tested, with these very shares (S446)
+    assert "with shares of the Nifty" in ours and "E9.pct,0)} at worst since" in ours and "R.fell_pct" not in ours
     assert "lost:Math.round(DP*p/100)" in DASH          # the savings are counted with the same fall
 
 

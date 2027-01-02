@@ -370,8 +370,8 @@ const asked = () => {const q = here().searchParams; return Object.fromEntries((S
 const bare = search => {const q = new URLSearchParams(search); S.plain?.forEach(([, n]) => q.delete(n)); if (q.get('list') === 'total') q.delete('list'); return q.toString()};
 function named(view) {
   const u = here(); let other = false; for (const [k, n] of S.plain || []) {const v = view[k] ?? null; if (u.searchParams.get(n) !== v) {other = true; v == null ? u.searchParams.delete(n) : u.searchParams.set(n, v)}}
-  /* a page with three lists: who gets the link may have another one kept in his browser */
-  const l = history.state?.list; if (other && l && !u.searchParams.has('list')) u.searchParams.set('list', {tm: 'total', n1000: 'nifty1000'}[l] || l);
+  /* a page with four lists: who gets the link may have another one kept in his browser */
+  const l = history.state?.list; if (other && l && !u.searchParams.has('list')) u.searchParams.set('list', {tm: 'total', n1000: 'nifty1000', n500: 'nifty500', nifty_500: 'nifty500'}[l] || l);
   return other ? u : null;
 }
 

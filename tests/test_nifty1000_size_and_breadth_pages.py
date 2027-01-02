@@ -112,8 +112,8 @@ def test_the_250_carry_the_owners_name_on_every_page():
 
 
 def test_every_system_has_a_universe_name():
-    from src.engine.extra_universe import SYSTEMS, UNIVERSE_SHORT
-    assert set(UNIVERSE_SHORT) == set(SYSTEMS) and UNIVERSE_SHORT["750"] == "750"
+    from src.engine.extra_universe import RUN, UNIVERSE_SHORT
+    assert set(UNIVERSE_SHORT) == set(RUN) and UNIVERSE_SHORT["750"] == "750"
 
 
 def test_portfolio_and_dashboard_name_the_systems_universe_not_the_750():
