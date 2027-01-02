@@ -1,12 +1,12 @@
+29085829 Past days read: a date that has passed, a sector before the word companies (S423)
+59bd71b8 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
+7a6b4b33 Market and Indices: two lines read on past days
+afc5321d Seven finds of the code review on account B's pages mended, each with its test; Backtest redraws in the next frame when a phone is turned (S422)
+7e3c4dea A new page's hidden line of timings is written with st.html: 440 kB less on a first visit (S422)
+0f4f46e4 A reading longer than a phone's screen breaks in two: Market and Indices slid sideways at 320 and 360 px; the check tries six widths (S422)
 f1277db5 One name for one thing: the highest close ever, a share's size, price to profit; the Watchlist keeps a share at once (S422)
+e2ffe4e3 The ranks' price store read whole against NSE: clean; the questions with the counts of 1 January (S426, S421)
+1fdb1c17 A price correction reaches the all-time highs the same night; the record says what is live (S426)
 5c018906 What a search says aloud leaves the helpful list uncounted; the test finds its file (S426, S422)
 87e71380 Merge remote-tracking branch 'origin/main' into mend
 36a79d4e Merge remote-tracking branch 'origin/claude/s415-mends' into mend
-9f1cd56c Genus Power's demerger of 6 Feb 2026 is taken out of the older prices; the action list keeps every listed stock (S426, F108)
-009f2ae5 Screener, Data and Stock keep inside a screen of 260 px: letters at 150% on a phone (S422)
-c673ca72 Merge branch 'b5/s422-wm4' into b5/s415
-3d041f70 Screener, Watchlist, Data and Guide: one name for one thing, room for every letter, and no figure missing (S422)
-952224fa Tabs name their page first; no second full stop after a name that ends with one (S422)
-1ccbec77 Merge branch 'b5/s422-wm5' into b5/s415
-b77b7b44 Stock page: the reviews' rows mended (S422), and the first results of a new listing are not called late
-55213454 Data is drawn without a counted record too (S423)
