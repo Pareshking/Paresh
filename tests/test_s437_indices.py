@@ -22,7 +22,7 @@ def quarters(cases: list[dict]) -> list:
     """What the picture of the quarters says for each choice: [the sentence on oil and metals is hidden, label, how to read it, reading of the last quarter, of the first]"""
     before = COLOURS + SMALL + """let got=null;const box={hidden:null},$=s=>s==='#quarters .why'?box:s,picks=(f,o,i)=>{got=o;start=i},frame=picks,phone={matches:true},qn=d=>d,NA='–',DARK='Dark';let start=null;const
     QE=['2026-06-30','2026-09-30'],E={'Total Market':{all:[[30,20,10,9,740,750],[31,22.9,22,20,743,750]],ex:[[30,20,10,9,620,632],[38,21,26,21,626,632]]},
-    'Nifty 1000':{all:[null,[32,23,22,21,989,1000]],ex:[null,[39,23,26,22,856,866]]}};""" + cut("indices", "const theN=", ",went=") + ";" + TELL
+    'Nifty 1000':{all:[null,[32,23,22,21,989,1000]],ex:[null,[39,23,26,22,856,866]]}},HELD={ern_since:{'Nifty 1000':'2026-10-30'}},full=d=>d;""" + cut("indices", "const theN=", ",went=") + ";" + TELL
     return said(cut("indices", "function drawQ()", "\nlate('c-quart'") + "\ndrawQ();const out=[box.hidden,got.label,got.how,tell(got.tip(1)),tell(got.tip(0))];", cases, before)
 
 
@@ -38,7 +38,7 @@ def test_without_finance_is_said_and_who_is_counted():
     assert a[3] == "2026-09-30, profit on a year before | +23% the middle company | +31% all added together | 743 of 750 companies counted"
     assert b[3] == "2026-09-30, sales on a year before | +21% the middle company | +26% all added together | 626 of 632 companies outside finance counted"
     assert "financial" not in a[1] and "without its financial companies" in b[1] and "left out of both" in b[2] and "left out" not in a[2]
-    assert "stay empty" not in a[2] and "We know which companies were in the Nifty 1000 for the last quarter only" in c[2] and c[4].endswith("we do not know which companies were in it then")
+    assert "stay empty" not in a[2] and "We know the companies of the Nifty 1000 only since 2026-10-30: the last quarter is counted with those of today, the others stay empty." in c[2] and c[4].endswith("we do not know which companies were in it then")
     assert "'Changed'" not in JS
 
 
@@ -195,11 +195,11 @@ def test_the_words_of_the_record_tell_only_of_changes_that_are_in_it():
     piece = draw + cut("indices", "const stepOf=", "function drawWhole()") + cut("indices", "function drawWhole()", "\nconst whole=") + "const pickd='k',HELD={rec:{k:{[meas]:rec}},pbuse:{k:use}};drawWhole();const s=F.o.draw?.(400,0).svg||'';const out=[F.o.label,F.o.how,W.textContent,(s.match(/\\|/g)||[]).length,(s.match(/\\{counted[^}]*|\\{and[^}]*/g)||[]).join()];"
     record = lambda month, n: [month, *np.linspace(2, 4, n).tolist()]  # noqa: E731
     old, young, none = (said(piece, [{"meas": "pe", "rec": r, "use": u}])[0] for r, u in ((record(0, 180), [2, 3, 2.5]), (record(120, 60), None), (None, None)))
-    assert old[0].endswith("since 2012") and "Upright line: the day the count changed. Thin: an older count." in old[1] and "days since the last change" in old[1] and old[2].startswith("On 31 March 2021") and old[3:] == [1, "{counted anew"]
+    assert old[0].endswith("since 2012") and "Upright lines: the days the count changed. Thin: an older count." in old[1] and "days since the last change" in old[1] and old[2].startswith("On 31 March 2021") and old[2].endswith("Compare only between two lines.") and old[3:] == [2, "{counted anew twice"]
     assert young[0].endswith("since 2022") and "counted in today’s way" in young[1] and "Thin" not in young[1] and young[2:] == ["", 0, ""]
     assert none[:3] == ["The exchange gives no price to profit for Waves.", "", ""]
     book, paid, late = (said(piece, [{"meas": m, "rec": r, "use": None}])[0] for m, r in (("pb", record(0, 180)), ("dy", record(0, 180)), ("dy", record(120, 60))))
-    assert book[2] == "The count changed on 2023-09-29 and 2024-09-23." and book[3:] == [2, "{counted anew twice"]
+    assert book[2] == "The count changed on 2023-09-29 and, for the indices of large companies and of finance, on 2024-09-23." and book[3:] == [2, "{counted anew twice"]
     assert paid[2].startswith("The count changed on 31 March 2021, on 9 October") and paid[3:] == [3, "{counted anew,{and twice in October 2026"]
     assert late[2].startswith("The count changed on 9 October and on 27 October 2026.") and late[3:] == [2, "{counted anew twice in October 2026"]
 
@@ -224,7 +224,7 @@ def test_the_saved_file_says_what_the_page_says():
 
 def test_all_six_sizes_have_the_line_on_finance_and_the_place_of_words_is_kept():
     """Second list I9, I10: the line stood for two of six sizes and no word said why; the picture of the price moved by a line at every choice."""
-    assert "'no figure','we hold the weights of the Nifty 50 and the Nifty 500 only'" in JS
+    assert "'no figure','we hold the weights of the Nifty 50, the Nifty 500 and the Nifty Total Market only'" in JS
     assert ".viz>.fine{padding-inline:var(--gut)}#got{flex-basis:100%;min-block-size:1.45em}" in CSS and "min-block-size:3.9rem" in CSS and "[null,'no usual range','before three years of days']" in JS
 
 
@@ -232,7 +232,7 @@ def test_no_sentence_is_right_only_for_the_day_it_was_written():
     """"That rests on two great falls" would be wrong after a third one; it stands only while the years since 2013 had a smaller one."""
     assert "two great falls" not in JS
     assert "The exchange changed how it counts each of them. Before April 2021" not in HTML            # it stood under records that are counted in one way
-    piece = "const out=`" + cut("indices", "${Math.round(f.stay_late)===", "By days the Nifty 500 fell") + "`;"
+    piece = "const out=`" + cut("indices", "${Math.round(f.stay_late)===", "By days the deepest since 2013") + "`;"
     got = said(piece, [{"f": {"stay": -61, "stay_late": v, "rule_late": -22}} for v in (-30, -61.2)], "const u=v=>Math.abs(Math.round(v))+'%';")
     assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]
 

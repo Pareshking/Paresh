@@ -76,7 +76,7 @@ def test_places_nobody_takes_are_counted_over_all_checks():
 def test_an_index_of_which_none_stands_lower():
     piece = "const out=`" + cut("indices", "${low.length?cap(num(low.length)):'None'}", " ${near.length===1") + "`;"
     assert said(piece, [dict(low=[], n=6), dict(low=[1], n=6), dict(low=[1, 2, 3], n=6)]) == [
-        "None of the six stands lower than a month ago.", "One of the six stands lower than a month ago.", "Three of the six stand lower than a month ago."]
+        "None of the six is further under its one-year high than a month ago.", "One of the six is further under its one-year high than a month ago.", "Three of the six are further under their one-year high than a month ago."]
 
 
 # ── a new year ────────────────────────────────────────────────────────────────

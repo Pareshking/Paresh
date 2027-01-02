@@ -37,7 +37,7 @@ OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousand
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_calendar_meta.json", "results_days.csv",
-         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "reference/nse/index_total_return.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -54,6 +54,22 @@ def figures(site: Any) -> dict:
 
 
 # ── parts ─────────────────────────────────────────────────────────────────────
+
+def dividends_added(close: pd.DataFrame, start: pd.Timestamp, day: pd.Timestamp) -> dict[str, float]:
+    """The points the dividends added to each size from `start` to `day`: the exchange's own index with dividends less the one of prices, over the same days.
+    A size without it is left out. (Until S448 this was the published yield, averaged over a year in which the exchange counted it in three ways.)"""
+    from src.loaders import index_total_return
+    paid = index_total_return.read()
+    out = {}
+    for n, k in SIX.items():
+        if k not in paid or k not in close:
+            continue
+        both = pd.concat([paid[k], close[k]], axis=1, keys=["with", "price"]).dropna()[start:day]
+        if len(both) and both.index[0] <= start + pd.Timedelta(days=7) and both.index[-1] >= day - pd.Timedelta(days=index_total_return.LATE_DAYS):
+            grown = (both.iloc[-1] / both.iloc[0] - 1) * 100
+            out[n] = number(grown["with"] - grown["price"])
+    return out
+
 
 def told_from(day: pd.Timestamp) -> int:
     """The last year a sentence counts: the running one from July on. A year of a few days says nothing about years."""
@@ -213,8 +229,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["funds"] = with_funds([r[0] for r in out["list"]], day)
     out["year"] = {k: ic.line(close[k].reindex(year).to_numpy()) for k in keys}
     out["six"], out["size"] = six_now(close, base, day)
-    spent = {n: ix.dy[k].dropna()[base[12]:].mean() for n, k in SIX.items() if k in ix.dy}
-    out["yields"] = {n: number(v) for n, v in spent.items()}
+    out["yields"] = dividends_added(close, base[12], day)
 
     # what each costs in times of a year's profit, beside its own days
     weeks, months = session_ends(days_all, "W-FRI"), session_ends(days_all, "ME")
@@ -259,7 +274,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None) if len(broad) else None
     out["records"] = {"base": iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
-    held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
+    held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", BROAD), ("Total Market", MARKET))}
     out["weights"] = {n: [number(w["finance"], 0), number(w["ten"], 0), iso(w["on"])] for n, w in held_in.items() if w and day - w["on"] <= pd.Timedelta(days=WEIGHTS_OLD)}
     out["yp"] = [number(ic.change(level, base[12], day), 4), number(ic.change(level, record, day), 4)] if len(level) and record is not None else [None, None]
 
@@ -273,6 +288,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     kind = fetch_sector_map()
     ends = [d for d in core.index if quarter is not None and d <= quarter and profits.year_before(d) in core.index][-9:]
     out["qend"], out["ern"] = [iso(d) for d in ends], {}
+    began = {n: pd.Timestamp(histories[k]["baseline"]["date"]) for n, k in EARN.items() if (histories[k].get("baseline") or {}).get("date")}
+    out["ern_since"] = {n: iso(d) for n, d in began.items() if ends and d > ends[-1]}        # lists younger than the quarter
     for n, k in EARN.items():
         rows = {"all": [], "ex": []}
         for d in ends:
@@ -288,7 +305,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     today = members_on(histories[MARKET], day, canonical=True) or set()
     out["why"] = earned.why(core, kind, members_on(histories[MARKET], ends[-1], canonical=True) or set(), ends[-1]) if ends and kind else None
     out["season"] = spoken_quarter(core, sales, today, quarter) if quarter is not None and today else None
-    out["results"] = results_ahead(day, quarter)
+    out["results"] = results_ahead(day, quarter, today)
     came = results_days.pace(results_days.read(day), today, quarter + pd.offsets.QuarterEnd(1)) if quarter is not None and today else None
     out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 

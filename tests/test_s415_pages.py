@@ -264,13 +264,13 @@ WHOLE=new Map([['itc',{k:['ITC']}]]),IDX=[['ITC','itc','itc','itc']],NAMEOF=[['I
 def test_what_the_middle_company_costs_is_said_in_whole_sentences() -> None:
     """S415, A040: "weak: 47 to 66" and "unsure its middle company: somewhere from 50 to 231 times"."""
     from tests.test_s388_second_reader import cut
-    piece = cut("sectors", "const priced=o=>", "function openRow(")
+    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(")
     got = said(piece + "const out=priced({pe});", [{"pe": [53.2, 47.1, 65.8]}, {"pe": [90, 50, 231]}, {"pe": [90, 50, None]}])
     end = " Sectors always differ: a low figure alone does not mean cheap."
     assert got == [
-        ["Price to profit", "about 53 times", "for its middle company, without other income. We count few companies, so it may be anywhere from 47 to 66 times." + end],
-        ["Price to profit", "not sure", "We count few companies, so it may be anywhere from 50 to 231 times for its middle company, without other income." + end],
-        ["Price to profit", "not sure", "We count few companies, so it may be anywhere from 50 times up for its middle company, without other income." + end]]
+        ["Price to profit", "about 53 times", "for its middle company, without other income. With other companies of the kind it would be at 47 to 66 times, nine times in ten." + end],
+        ["Price to profit", "not sure", "With other companies of the kind its middle company would be at 50 to 231 times, nine times in ten, without other income." + end],
+        ["Price to profit", "not sure", "With other companies of the kind its middle company would be at 50 times or more, nine times in ten, without other income." + end]]
 
 
 # ── Indices, weight 2 and 3 ───────────────────────────────────────────────────

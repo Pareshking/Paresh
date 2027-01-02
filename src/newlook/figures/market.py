@@ -314,10 +314,13 @@ def shut(day: pd.Timestamp) -> list[str]:
 
 # "... for the quarter and nine months ended December 31, 2026": the month and, where the notice is not cut before it, the year
 QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d{1,2}(?:st|nd|rd|th)?\b)?(?:\W+(20\d\d))?"
+# or by its number in the business year, which begins in April: "the Third quart"
+QUARTER_NUMBERED = r"(?i)\b(?:(first|second|third|fourth)\W+quart|q([1-4])\b)"
+NUMBERED = {"first": 6, "second": 9, "third": 12, "fourth": 3, "1": 6, "2": 9, "3": 12, "4": 3}
 
 
-def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
+def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None, who: Any = None) -> str | None:
+    """The first day for which a company (of `who`, when it is given) has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
     the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on. None when the
     calendar was asked for more than CALENDAR_OLD days ago: an earlier day may have been announced since."""
     from src.engine import results_calendar as rc
@@ -329,9 +332,12 @@ def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
     cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
-    named = cal.get("detail", pd.Series("", index=cal.index)).astype(str).str.extract(QUARTER_NAMED)
-    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year)))
-    ahead = cal[own | (named[0].isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
+    cal = cal if who is None else cal[cal["symbol"].isin(list(who))]
+    told = cal.get("detail", pd.Series("", index=cal.index)).astype(str)
+    named, nth = told.str.extract(QUARTER_NAMED), told.str.extract(QUARTER_NUMBERED)
+    nth = nth[0].fillna(nth[1]).str.lower().map(NUMBERED)
+    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year))) | named[0].isna() & (nth == end.month)
+    ahead = cal[own | (named[0].isna() & nth.isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 
@@ -498,7 +504,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     fresh = sp.lately_new(hi, lo, list(today.index[today]), groups) if len(recent.columns) else {}
     out["sectors"] = {"rows": [[names.sector(k), m, n] for k, m, n in ind], "fresh": {names.sector(k): v for k, v in fresh.items()}}
     out["earning"] = earn
-    out["results_next"] = results_ahead(day, quarter)
+    out["results_next"] = results_ahead(day, quarter, today.index[today])
 
     # who bought, who sold
     nsdl, dii = (_read(n) for n in ("nsdl_fpi_daily.csv", "nse_dii.csv"))

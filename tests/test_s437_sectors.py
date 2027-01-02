@@ -76,7 +76,7 @@ def test_one_of_hundreds_is_not_none_in_every_hundred():
 
 
 def test_who_is_counted_is_said_where_the_picture_is_explained():
-    assert "was in the Nifty Total Market on ${full(Y1)}: those that have left it since count too, with their last price" in JS and 'data-t="counted12"' in HTML
+    assert "was in the Nifty Total Market on ${full(Y1)}: those that have left it since count too; those that came later do not" in JS and 'data-t="counted12"' in HTML
 
 
 def test_no_figure_of_a_reading_is_without_words():

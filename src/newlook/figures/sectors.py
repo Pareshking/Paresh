@@ -113,6 +113,12 @@ def share_rows(r: pd.DataFrame) -> dict[str, list]:
     return out
 
 
+def part_of(value: pd.Series, one: str) -> float | None:
+    """How much of the value of a group is that of `one`, in %: on the day the values are of."""
+    w = value.dropna()
+    return number(w[one] / w.sum() * 100, 0) if one in w and w.sum() > 0 else None
+
+
 def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp], day: pd.Timestamp) -> dict[str, list]:
     """On `day`, the last one the indices reached (a line stands still for the days after it; the page says so). The exchange's index or indices of each sector: name, first day, change over 1, 3, 6, 12 months, from its high of a year, since its first day,
     whether it speaks for the whole sector, the sector, the industry it holds, and its year day by day."""
@@ -266,7 +272,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         for name, o in g[lv].items():
             here = value.reindex([s for s in today if of.get(s) == name]).dropna().sort_values(ascending=False)
             mine = [of.get(s) == name for s in in_year.index]
-            o["big"] = [here.index[0], number(here.iloc[0] / here.sum() * 100, 0), *sc.with_and_without(then_worth[mine], in_year[mine], here.index[0])] if len(here) else [o["yr"][0][1] if o["yr"] else "", None, None, None, None, 0]
+            o["big"] = [here.index[0], number(here.iloc[0] / here.sum() * 100, 0), *sc.with_and_without(then_worth[mine], in_year[mine], here.index[0]), part_of(then_worth[mine], here.index[0])] if len(here) else [o["yr"][0][1] if o["yr"] else "", None, None, None, None, 0, None]
             now = [of.get(s) == name for s in moved[1].index]
             o["mo"] = sc.lifted(month_worth[now], moved[1][now])
             q = rank.loc[[s for s in today if of.get(s) == name and s in rank.index]].sort_values("Rank")
@@ -303,6 +309,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         for name, line in path.T.groupby([of.get(s, "") for s in who]).median().iterrows():
             if name in g[lv] and len(g[lv][name]["yr"]) >= 5:
                 g[lv][name]["yl"] = ic.line(line.to_numpy())
+    known = _held("reference/nse_sector_index_map.csv", ["sector", "index_key", "role"])
+    out["ix_known"] = [plain(s) for s in known.loc[known["role"] == "headline", "sector"].unique()]         # so an index whose close is late is not called missing
     out["ix"] = sector_indices(ix, year, {m: mf.on_or_before(close.index, d) for m, d in ago.items()}, ixday)
     alike = 1 + filled.loc[year, who].pct_change(fill_method=None).iloc[1:].mean(axis=1)
     shut = min(day, ixday or day)          # both to the same day, when the index's own close has not come
@@ -353,7 +361,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             if len(w) > 30:
                 o["ln"], o["use"] = ic.line(v), [number(np.quantile(w, .1), 4), number(np.quantile(w, .9), 4)] if len(w) >= 100 else None
             o["mm"] = slow["mm"][lv].get(name) or [None] * len(slow["months"])
-    whole = day.year if day.month >= 7 else day.year - 1
+    whole = day.year - 1 if (day + pd.offsets.BDay(1)).year == day.year else day.year        # whole years only: half a year does not say how the year ended
     if BROAD not in close:
         return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out | {"again": None, "falls": {}, "held": None, "forty": None, "spells": None, "alone": {}, "g": g}}
     broad_ix = close[BROAD].dropna()

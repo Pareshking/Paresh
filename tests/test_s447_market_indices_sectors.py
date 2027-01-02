@@ -54,9 +54,9 @@ def test_the_two_filters_are_told_with_the_rules_own_numbers():
     source = (ROOT / "src" / "newlook" / "figures" / "sectors.py").read_text(encoding="utf-8")
     assert 'out["filters"] = [buys.exit_ema, round((1 - buys.high_pct) * 100)]' in source and Rules().exit_ema == BUY_EMA
     piece = "const out=`" + re.search(r"\$\{HELD\.filters\?.*?passes both filters\.", JS["sectors"]).group(0) + "`;"
-    assert said(piece, [{"HELD": {"filters": [60, 25]}}, {"HELD": {}}]) == ["Filters: above its 60-day average, and within 25% of its one-year high; the rule buys only what passes both filters.", "The rule buys only what passes both filters."]
+    assert said(piece, [{"HELD": {"filters": [60, 25]}}, {"HELD": {}}]) == ["Filters: above its 60-day average, and within 25% of its one-year high, the highest close of a year; the rule buys only what passes both filters.", "The rule buys only what passes both filters."]
 
 
 def test_what_a_study_found_says_since_when():
-    assert "`Since ${a.first} a sector index ahead in one year was ahead the next in ${n} of 100: no better than a coin toss.`" in JS["sectors"]
+    assert "`Since ${a.first} a sector index ahead of the Nifty 500 in one year was ahead the next in ${n} of 100${toss?': no better than a coin toss':''}.`" in JS["sectors"]
     assert "Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days" in JS["market"] and "`In ${D.flat.spans} stretches of twelve months since 2010, one to each month’s end, the Nifty 500 moved by less than 5%:" in JS["market"]
