@@ -102,6 +102,8 @@ WRITERS: dict[str, Writer] = {
     "results_calendar.yml": Writer(True, evening=True),   # companies tell their dates and results in the evening
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),
+    "backtest_page.yml": Writer(False, "it counts for 25 minutes, and what it refused once it would refuse every three hours: a person looks; "
+                                       "it tries again by itself each Sunday"),
     "screener_earnings.yml": Writer(True),
     "nse_reference_sync.yml": Writer(True),     # it runs each morning, so a file of it that is late is most often one its source has not put there
     # Started only as a nightly build (S247 (e), #741): it publishes nothing while nse_long_hold.json holds the
@@ -224,7 +226,7 @@ DATASETS: tuple[Dataset, ...] = (
     # pack. Each is written by a step that may fail without turning its job's run red, so a green run proves nothing of it:
     # its own date does (S430). While the market is open the catch-up starts no job for these alone (data_catchup.plan).
     # A file that grows only when something happens (a result, a filing) is allowed the longest quiet time seen, and a
-    # week more. data/backtest_page.json is not here: no job makes it.
+    # week more.
     Dataset("data/at_limit.csv", "Shares at a price limit", "date", DAILY, "nse_long_prices.yml",
             "scripts/build_price_limits.py", lag=1, readers="Dashboard, Actions, Portfolio, Screener, Watchlist",
             why="counted by each night’s build of NSE’s long price file"),
@@ -266,6 +268,10 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/rule_on_past_prices.json", "The rule on past prices", "built", WEEKLY, "backtest_reference.yml",
             "scripts/build_rule_past.py", lag=8, readers="Dashboard, Guide, Portfolio, Actions",
             why="built each Sunday after the Backtest reference"),
+    # Dated by its last week, which ends on its last day (S457).
+    Dataset("data/backtest_page.json", "The Backtest page’s figures", "w", MONTHLY, "backtest_page.yml",
+            "scripts/build_backtest_page_figures.py", lag=1, readers="Backtest, Dashboard, Guide, Portfolio",
+            why="a finished month, counted on the first Sunday after its last session, which is the 6th at the latest"),
     Dataset("data/strong_by_size.csv", "The strongest shares inside each size", "month", MONTHLY, "momentum_health.yml",
             "scripts/build_strong_by_size.py", lag=1, readers="Market",
             why="a finished month’s row, written on the 2nd to 6th"),

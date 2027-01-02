@@ -21,10 +21,12 @@ def words(text: str) -> str:
 
 
 def later(months: int) -> dict:
-    """The file of this page as it will stand so many months on: every line of months is longer, nothing else is another one."""
+    """The file of this page as it stands so many months after December 2026, whatever its own last month (S457): every line of months ends there,
+    nothing else is another one."""
     whole = copy.deepcopy(WHOLE)
+    n = [m[0] for m in whole["months"]].index("2026-12") + 2 + months           # the line begins a month before the first
     for s in whole["own"]["sets"]:
-        s["me"] = s["me"] + s["me"][-1:] * months
+        s["me"] = (s["me"] + s["me"][-1:] * months)[:n]
     return whole
 
 
@@ -90,7 +92,7 @@ ROW = "[setRow(SB.list),SB.list.o.map(o=>o[0]),SB.fidx.o.map(o=>o[0]),unpack('1~
 
 
 def test_today_the_nifty_1000_is_named_and_cannot_be_chosen():
-    row, lists, index, asked = page(ROW)
+    row, lists, index, asked = page(ROW, whole=later(0))
     group, after = row[row.index('role="radiogroup"'):row.index('class="oo notyet"')], row[row.index('class="oo notyet"'):]
     assert "n1000" not in lists and lists[-1] == "n750" and "Nifty 1000" not in words(group) and "<input" not in after and "<label" not in after
     assert words(after[after.index(">") + 1:]).startswith("Nifty 1000 From November 2026, when its list begins. A test needs twelve months: the first can run in November 2027.")

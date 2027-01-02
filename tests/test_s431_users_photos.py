@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 from scripts import newlook_production_qa as qa
+from src.engine.owntest import files
 from src.engine.owntest import results as rs
 from src.newlook import pages
 from tests.test_s388_second_reader import cut, said
@@ -66,10 +67,12 @@ def test_the_three_lines_after_tax_end_at_their_own_figures(figures):
 
 def test_the_index_after_tax_is_counted_again_from_the_long_line(figures):
     q, at = figures["F"]["taxed3"], {d: i for i, d in enumerate(figures["w"])}
-    line = figures["line"][2]
+    line, close = figures["line"][2], files.level("nifty_500")
+    first, friday = q["w"][:2]                                 # it begins on a month's end, which is seldom a Friday; the long line has Fridays alone (S457)
+    begin = line[at[friday]] * close[first] / close[friday]
     for d, v in list(zip(q["w"], q["ix"], strict=True))[1:]:
         if d in at:
-            assert 100 * float(rs.index_after_tax(line[at[d]] / line[at[q["w"][0]]])) == pytest.approx(v, abs=.02), d
+            assert 100 * float(rs.index_after_tax(line[at[d]] / begin)) == pytest.approx(v, abs=.02), d
 
 
 def test_no_line_falls_on_its_last_day_by_the_tax_kept_back_till_then(figures):

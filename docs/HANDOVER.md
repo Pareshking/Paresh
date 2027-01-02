@@ -176,12 +176,13 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 25 Jan 09:20 | A26: "Volume spike" after the monthly re-read (audit) | `trig_01FMtB6LY8t2Bef7a28vUeAW` |
 | 29 Jan 08:20 | February's list live before the 15:30 fill (audit) | `trig_01H8iC29hFTCvQgawEehFZkb` |
 | 30 Jan 09:20 | February's book bought; the month-end breadth reading (G1) (audit) | `trig_01KXQbdPYPpXMjUDcoHEj4nB` |
+| 31 Jan 13:30 | S457: the first run of `backtest_page.yml` (due 12:07, often hours late): January is in the file, the months before stand; [the list](archive/S457_BACKTEST_MONTHLY/PLAN.md). No task yet: whoever merges it sets one | - |
 | 1 Feb 10:40 | All of January's GitHub minutes against the estimate (user, 26 Dec: "compare it with real January usage") (audit) | `trig_01Rfcv9WpABK5Pc1dGRBWzPv` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
 | 2 Feb 11:37 | S292: the first freeze of the B and E shadow books (may not have run by then: the check of the 5th reads it too) | `trig_01B69zmKKU8HjuZ1ZwxVj3jD` |
 | 8 Feb 10:10 | S171: a one-off in TMPV's or TMCV's Dec 2025 quarter? (audit) | `trig_01ByFrgYJqAmcRP3XivXSq9J` |
 | 19 Feb 10:10 | S212: the bundle of deleted branches ends on 25 Feb; the 26 Feb morning check is set (audit) | `trig_018hVyxRayJ1DgbxHrwfJ9jp` |
-| 8 Mar 10:20 | S430: Backtest's figures made again, before the page calls them late on 17 March (audit) | `trig_01AbFbkUS6y7kwgC6G6rE1KY` |
+| 8 Mar 10:20 | S430: Backtest's figures made again, before the page calls them late on 17 March (audit). Since S457 a job does this: then only a look | `trig_01AbFbkUS6y7kwgC6G6rE1KY` |
 | 22 Mar 10:10 | The 30 Mar signal: NSE's half-yearly change, S330, the first reset to 5% (S111), S196 (audit) | `trig_01FyiDLznhD9XSjiXjJ23rAr` |
 | 31 Mar 10:20 | S430: index lists made by hand, and split-offs, against NSE (audit) | `trig_01ABECWsM9CGw9czawP4hu4N` |
 | October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |

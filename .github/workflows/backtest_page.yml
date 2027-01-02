@@ -1,0 +1,146 @@
+name: Backtest page figures (monthly)
+
+# S457 (2 January 2027). data/backtest_page.json holds every figure of the new Backtest page that needs no reader's own test, to the last month that
+# is over; Dashboard, Guide and Portfolio read it too. Until this job it was made by hand.
+#
+# Looks every Sunday: has a month closed that the file lacks? Three Sundays of four it has not, and the run ends after a minute. The first Sunday after
+# a month's last session is its 1st to 6th, or the last day of the month itself (31 January 2027). By then the week's prices have been through
+# Saturday's full build and its checks (nse_long_prices.yml), and Friday's closes and lists are in (nse_indices.yml, daily_sync.yml). It hangs on
+# no other Sunday job.
+#
+# One set of price files is fetched once, from the release, and all three steps count from it: a file published meanwhile changes nothing.
+# Then the two long runs side by side (18 minutes) and the figures (4). scripts/backtest_page_month.py is asked three times:
+#   due      is there anything to count
+#   inputs   does every file it reads reach the month's last session; if not, which one is late. Nothing is counted then
+#   check    is the new file whole, does it end on the month's last session, do the months before stand as they were. They may differ only where a
+#            price was corrected, and within limits; if not, a person looks and starts the job with `accept`
+# A refusal ends the run red, names its reason on the run's page, and the file on main stays: the page keeps its older month and says so. The failure
+# alert opens an issue; the next Sunday tries again by itself. The catch-up never starts this job (src/core/datasets.py): what was refused once would be
+# refused eight times a day. No rank, record or book is read or written. The app pack follows it (app_pack.yml), whose second job makes the figures of
+# Dashboard, Guide and Portfolio again.
+#
+# By hand: `again` counts the month the file already ends on once more (after a mended price), `trial` does everything but the commit and leaves the
+# new file on the run's page.
+on:
+  schedule:
+    - cron: '37 6 * * 0'      # Sunday 12:07 IST
+  workflow_dispatch:
+    inputs:
+      again:
+        description: "Count the month the file already ends on once more (yes/no)"
+        default: "no"
+      trial:
+        description: "Count and check, and change nothing on main (yes/no)"
+        default: "no"
+      accept:
+        description: "Take figures of the past that moved although no corrected price explains them, or by more than the limits: the reason (empty: they are refused)"
+        default: ""
+
+permissions:
+  contents: write
+  actions: write   # S300: the last step starts what chains on a run GitHub's own token started
+
+concurrency:
+  group: backtest_page
+  cancel-in-progress: false
+
+env:
+  # The checkout as it is, not the last published pack (S264 X00-014).
+  APP_PACK_OFF: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PYTHONPATH: .
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}      # the branch as it is now: a run that waited for another must see its file
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Has a month closed that the file lacks?
+        id: due
+        env:
+          AGAIN: ${{ inputs.again == 'yes' && '--again' || '' }}
+        run: python scripts/backtest_page_month.py due $AGAIN
+
+      - name: The prices, once
+        if: steps.due.outputs.due == 'yes'
+        run: |
+          set -euo pipefail
+          mkdir -p prices studies new
+          for f in nse_early_close nse_early_value nse_long_close nse_long_value own_test_tables; do
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern "$f.parquet" --dir prices --clobber
+          done
+          # Only a release that answers, without the hold file among its files, is "not held back" (S310 F22).
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx nse_long_hold.json; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern nse_long_hold.json --dir prices --clobber
+          fi
+          ls -lh prices
+          echo "BACKTEST_PAGE_FILES=$PWD/prices" >> "$GITHUB_ENV"
+      - name: Does every file it reads reach the month's end?
+        if: steps.due.outputs.due == 'yes'
+        env:
+          LAST: ${{ steps.due.outputs.last }}
+        run: python scripts/backtest_page_month.py inputs --last "$LAST"
+
+      - name: The two long runs, side by side
+        if: steps.due.outputs.due == 'yes'
+        timeout-minutes: 50
+        env:
+          MONTH: ${{ steps.due.outputs.month }}
+        run: |
+          python scripts/run_backtest_page_studies.py changes studies/changes.jsonl --to "$MONTH" > studies/changes.log 2>&1 & changes=$!
+          python scripts/run_backtest_page_studies.py luck studies/luck.jsonl --to "$MONTH" > studies/luck.log 2>&1 & luck=$!
+          failed=0
+          wait "$changes" || failed=1
+          wait "$luck" || failed=1
+          tail -n 5 studies/changes.log studies/luck.log
+          if [ "$failed" = 1 ]; then echo "::error::One of the two long runs stopped (its last lines are above). The page keeps the file it has."; exit 1; fi
+      - name: The figures
+        if: steps.due.outputs.due == 'yes'
+        timeout-minutes: 20
+        env:
+          MONTH: ${{ steps.due.outputs.month }}
+        run: python scripts/build_backtest_page_figures.py --studies studies --out new/backtest_page.json --to "$MONTH"
+      - name: May it take the old one's place?
+        if: steps.due.outputs.due == 'yes'
+        env:
+          LAST: ${{ steps.due.outputs.last }}
+          ACCEPT: ${{ inputs.accept }}
+        run: python scripts/backtest_page_month.py check new/backtest_page.json --last "$LAST" --accept "$ACCEPT"
+      # A refused file is kept to be looked at.
+      - name: Keep the new file on the run's page
+        if: ${{ !cancelled() && steps.due.outputs.due == 'yes' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backtest_page
+          path: new/backtest_page.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit
+        if: steps.due.outputs.due == 'yes' && inputs.trial != 'yes'
+        run: |
+          cp new/backtest_page.json data/backtest_page.json
+          git add data/backtest_page.json
+          # A file that came onto main while this one was counted stays (--main): it was put there by a person.
+          bash scripts/commit_and_push.sh -m "chore(data): the Backtest page's figures [skip ci]" \
+            --what "the Backtest page's figures" --main data/backtest_page.json data/backtest_page.json
+      # As in every job the app pack follows: a run GitHub's own token started chains to nothing by itself.
+      - name: Start what chains on this run, after a run the catch-up started (S300)
+        if: success() && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/start_successors.sh app_pack.yml

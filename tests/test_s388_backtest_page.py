@@ -175,6 +175,7 @@ def test_two_years_keeps_the_year_before_at_a_years_end(whole):
 
 def test_the_alarm_and_the_bad_starts_turn_with_their_figures(whole):
     r = whole["R"]["jan"]
+    r["pairs"][2][0] = 10.0                                   # what the rule made in the last three years: another figure each month (S457)
     r["alarm"] = {"limit": -1.42, "now": 2.61, "runs": [["2025-05", "2026-07"]], "false": 30}
     assert "It was behind by more than 1.6 points a year from May 2025 to July 2026; now it is 2.8 points ahead." in sentences(whole)["alarm"]
     r["alarm"]["now"] = .3
