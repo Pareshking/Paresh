@@ -323,7 +323,7 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         from src.core.logger import logger
         logger.warning("%s: stored books not held (%s)", system, exc)
         pinned = None
-    after_sale = buy_after_sale.for_run(cfg, prices)          # None while the switch is off (S390)
+    after_sale = buy_after_sale.for_run(cfg, prices)          # None until February 2027's book is struck (S390)
     result = run_backtest(
         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
         # membership change with the same prices served the old run until a pull cleared the cache.

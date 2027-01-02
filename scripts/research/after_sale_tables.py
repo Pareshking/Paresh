@@ -1,5 +1,5 @@
 """S390: "New buy only after existing shares sold": what it changes, told by the program's own record run (model_record.record_run_uncached), each record
-run twice, as it is and with the rule (engine/buy_after_sale.py, whose switch is off). Read only; two tables:
+run twice, as it is and with the rule (engine/buy_after_sale.py). Read only; two tables:
 
 1. the past: every month the rule would have changed, chained from the record's first month on the rule's own books, no stored book held;
 2. the book of one month (`--book`): every month before it held as it is stored, the rule from that month on.
@@ -40,7 +40,8 @@ def members(system: str) -> list[str]:
 def record_run(name: str, closes: pd.DataFrame, bench: pd.Series, since: str | None, stored: bool) -> dict:
     """The record's run as its page makes it, with the rule from `since` on (None: without it), its frozen months held as `stored` or struck again."""
     system, books = RECORDS[name] or SYSTEM_750, mr.freeze_bundle.load_books() if stored else {}
-    given = {"RECORD_CONFIG": {**(PRACTICE.config if RECORDS[name] is None else tr.RECORD_CONFIG), **({buy_after_sale.KEY: since} if since else {})}}
+    without = {k: v for k, v in (PRACTICE.config if RECORDS[name] is None else tr.RECORD_CONFIG).items() if k != buy_after_sale.KEY}
+    given = {"RECORD_CONFIG": {**without, **({buy_after_sale.KEY: since} if since else {})}}
     if RECORDS[name] is None:
         given["inception"], books = lambda system: PRACTICE.inception, {system: books.get("shadow")}
     px = closes[[s for s in members(system) if s in closes.columns]].astype(float)

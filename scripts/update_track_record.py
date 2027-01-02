@@ -639,7 +639,7 @@ def main() -> int:
     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
     # on the labels they were struck with (model_record.record_cap).
     sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
-    # "Buy only after a sale" (S390): the closes at a price limit its months read. None while the switch is off.
+    # "Buy only after a sale" (S390): the closes at a price limit its months read. None until February 2027's book is struck, and for every practice book.
     after_sale = buy_after_sale.for_run(cfg, adj_close)
     try:
         result = run_backtest(

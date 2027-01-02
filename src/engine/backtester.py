@@ -1438,7 +1438,7 @@ def run_backtest(
     the latest entry on or before its day; before the first, and with None, ``cost_bps``. No live record sets it.
     ``_buy_gate``: the same runs (S334): a True/False frame of the shares that may be bought at each signal; one held may
     stay. ``extra_gate`` in mode "entry", but not hashed by the cache: its fingerprint goes in ``prices_hash``.
-    ``_after_sale``: buy_after_sale.for_run's answer (S390, off): from its first book month a new share is bought only for an old
+    ``_after_sale``: buy_after_sale.for_run's answer (S390): from its first book month a new share is bought only for an old
     one really sold, so a book can change again between two reviews. Each such evening is a rebalance of its own in the
     tables, its rows marked with the "Review" they belong to, and ``waits`` tells each review's story. Not hashed: its digest
     goes in ``prices_hash``. None is every run without the rule.

@@ -1,5 +1,5 @@
-"""S390: a new share is bought only for an old one that could really be sold (src/engine/buy_after_sale.py; user, 1 January 2027). OFF until the user says
-yes: with the switch off nothing differs, and whatever it says no month to January 2027 does. Then the rule itself, on made-up prices."""
+"""S390: a new share is bought only for an old one that could really be sold (src/engine/buy_after_sale.py; user, 1 January 2027). On for February 2027's
+book and every later one: with the switch off nothing differs, and whatever it says no month to January 2027 does. Then the rule itself, on made-up prices."""
 from __future__ import annotations
 
 import json
@@ -18,6 +18,7 @@ T = pd.Timestamp
 DAYS = pd.DatetimeIndex([d for d in pd.bdate_range("2025-05-01", "2027-05-14") if d.year != 2027 or not nse_calendar.not_a_session(d.date())])
 N, COST = 8, 0.003
 ON = {**tr.RECORD_CONFIG, bas.KEY: "2027-02"}
+OFF = {k: v for k, v in tr.RECORD_CONFIG.items() if k != bas.KEY}               # the record's settings without the rule: every run up to 2 January 2027
 FEB, MARCH, APRIL = T("2027-01-29"), T("2027-02-26"), T("2027-03-31")           # the evenings February's, March's and April's books are struck on
 
 
@@ -92,18 +93,24 @@ def february(plain):
 
 # ---- the switch
 
-def test_the_switch_is_off_and_its_first_month_is_february_2027_or_later():
-    assert config.BUY_AFTER_SALE is False, "live only after the user's yes (S390)"
-    assert pd.Period(config.BUY_AFTER_SALE_FROM, "M") >= pd.Period("2027-02", "M"), "every month to January 2027 is frozen or under way"
-    assert bas.KEY not in tr.RECORD_CONFIG and bas.for_run(tr.RECORD_CONFIG, pd.DataFrame(index=DAYS)) is None
-    assert bas.digest(None) == "", "the cache keys are the ones they were"
+def test_the_switch_is_on_from_february_2027_and_from_no_month_before_it():
+    assert config.BUY_AFTER_SALE is True and config.BUY_AFTER_SALE_FROM == "2027-02", "the user's yes of 2 January 2027; to January every month is frozen or under way"
+    assert tr.RECORD_CONFIG[bas.KEY] == "2027-02" and bas.for_run(OFF, pd.DataFrame(index=DAYS)) is None
+    assert bas.digest(None) == "", "until the evening of 29 January the cache keys are the ones they were"
+    for end in ("2026-12-31", "2027-01-28"):
+        assert bas.for_run(tr.RECORD_CONFIG, pd.DataFrame(index=DAYS[DAYS <= T(end)])) is None, "no book of it is struck yet"
+
+
+def test_the_practice_books_do_not_take_it():
+    for book in tr.SHADOWS.values():
+        assert bas.KEY not in book.config and bas.for_run(book.config, pd.DataFrame(index=DAYS)) is None, book.key
 
 
 def test_only_the_months_it_governs_carry_it_in_their_fingerprint():
     for m in pd.period_range("2026-01", "2027-06", freq="M"):
-        a, b = (tr.config_fingerprint_for_month(c, m) for c in (tr.RECORD_CONFIG, ON))
+        a, b = (tr.config_fingerprint_for_month(c, m) for c in (OFF, tr.RECORD_CONFIG))
         assert (a == b) == (m < pd.Period("2027-02", "M")), m
-    assert tr.run_backtest_kwargs(ON) == tr.run_backtest_kwargs(tr.RECORD_CONFIG), "it is not a setting of the run: the engine is given the limits themselves"
+    assert tr.run_backtest_kwargs(tr.RECORD_CONFIG) == tr.run_backtest_kwargs(OFF), "it is not a setting of the run: the engine is given the limits themselves"
 
 
 @pytest.mark.parametrize("end", [f"{d:%Y-%m-%d}" for d in pd.Series(DAYS, DAYS)["2026-10":"2027-01"].resample("ME").last()] + ["2027-01-28", "2027-05-14"])

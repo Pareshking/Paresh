@@ -221,10 +221,11 @@ DEFAULT_SECTOR_CAP: Final[float] = 0.40  # hard; owner 2026-10-02
 DEFAULT_STOCK_CAP: Final[float] = 0.05
 DEFAULT_TRANSACTION_COST_BPS: Final[float] = 30.0
 # A new share is bought only for an old one that could really be sold (S390; user, 1 January 2027: "New buy only after existing shares sold").
-# OFF until the user says yes; with it off every figure is what it was. What it does: src/engine/buy_after_sale.py. The first book month it governs,
-# never an earlier one than February 2027: to January 2027 every month is frozen or under way. February's book is struck on the evening of 29 January 2027,
-# so the switch is turned on before that evening; later than that, with the next month here.
-BUY_AFTER_SALE: Final[bool] = False
+# On since 2 January 2027 (the user's yes of that day). What it does: src/engine/buy_after_sale.py. The first book month it governs, never an earlier one
+# than February 2027: to January 2027 every month is frozen or under way. February's book is ranked on 28 January and struck on the evening of
+# 29 January 2027, so this must be on the site before that evening; if it is not, the next month goes here, or February's freeze finds another book than
+# January's evidence holds and stops. The way back is the same: False before that evening, and nothing differs from a run without the rule.
+BUY_AFTER_SALE: Final[bool] = True
 BUY_AFTER_SALE_FROM: Final[str] = "2027-02"
 # The statutory part of a round trip, as the Backtest and the Guide quote it ("about 22 bps": STT 0.1% each
 # side and stamp duty 0.015% on the buy, with exchange and SEBI fees and GST; docs/BACKTEST_REQUIREMENTS.md,

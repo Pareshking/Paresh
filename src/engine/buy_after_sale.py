@@ -1,8 +1,8 @@
 """A new share is bought only for an old one that could really be sold (S390; user, 1 January 2027: "New buy only after existing shares sold, let's say
 this month total 3 buy and 3 sell, 1 sell locked in circuit, we will buy and 2 and wait for circuit to go, once 3rd sell finished we will buy remaining 1").
 
-OFF: core/config.BUY_AFTER_SALE. What it earned and cost when counted: docs/archive/S390_LOCKED_SHARES_2027-01-01.md; how it is built:
-docs/archive/S390_LIVE_2027-01-02.md. The engine (backtester.run_backtest) asks this file two things, and everything else stays the engine's.
+From February 2027's book on: core/config.BUY_AFTER_SALE. What it earned and cost when counted: docs/archive/S390_LOCKED_SHARES_2027-01-01.md; how it is built:
+docs/archive/S390_LIVE_2027-01-02.md; what the pages say of it: docs/archive/S390_ON_2027-01-02.md. The engine (backtester.run_backtest) asks this file two things, and everything else stays the engine's.
 
 On the evening of a review (`Month`)
   - A share the review sells that closed at the lowest price the exchange allowed that day ("L") is locked: it stays, at the weight it stands at.

@@ -169,7 +169,7 @@ LATER_EXIT = {"exit_ema_period": 200, "buffer_n": 90}
 # so one run crosses the change: signals before it sell below the 50-day average or past `buffer_n` 40.
 RECORD_CONFIG: dict[str, Any] = {**TRACK_RECORD_CONFIG, "exit_rule_from": LATER_SIGNAL,
                                  "exit_ema_period": LATER_EXIT["exit_ema_period"], "exit_buffer_n": LATER_EXIT["buffer_n"]}
-# "New buy only after existing shares sold" (S390): a key, and so a fingerprint of its own, only when the switch is on (core/config.py). A BOOK MONTH
+# "New buy only after existing shares sold" (S390): a key, and so a fingerprint of its own, from that month on (the switch: core/config.py). A BOOK MONTH
 # (BOOK_MONTH_KEYS), read by engine/buy_after_sale.for_run; not a run_backtest setting. The practice books do not take it.
 if BUY_AFTER_SALE:
     RECORD_CONFIG["buy_after_sale_from"] = BUY_AFTER_SALE_FROM

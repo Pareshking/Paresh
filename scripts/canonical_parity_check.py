@@ -462,7 +462,7 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
             "parity_research_default", basis, _benchmark_close=bench, sector_map=sec, **research_kwargs(),
             _membership=membership, backtest_months=months_to_cover(basis.index[-1], start),
             stateful_history=True, history_start=start.start_time, _actions=[],
-            _after_sale=buy_after_sale.for_run(RECORD_CONFIG, basis),      # None while the switch is off (S390)
+            _after_sale=buy_after_sale.for_run(RECORD_CONFIG, basis),      # None until February 2027's book is struck (S390)
         )
         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
         record("research_default", bool(rr["passed"]), counts=rr["counts"])

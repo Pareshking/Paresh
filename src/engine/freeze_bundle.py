@@ -25,7 +25,7 @@ input of the exact `run_backtest` call that struck the month, and its outputs.
                          checked later, not only its output
     no_buy_list.json     only for a book that reads one (S329, the practice book
                          "Best mix"): the dated list of the index it does not buy
-    after_sale.json      only for a run under "buy only after a sale" (S390, off): the
+    after_sale.json      only for a run under "buy only after a sale" (S390): the
                          closes at a price limit it read (run_backtest's `_after_sale`)
 
 The bundle is a zip with fixed timestamps and sorted members, filed on R2 under
