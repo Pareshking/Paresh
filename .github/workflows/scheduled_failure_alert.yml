@@ -162,9 +162,10 @@ jobs:
   #       open failure issue.
   #   (a) daily_sync.yml reports some steps with `|| echo "::warning::..."` on
   #       purpose, so the run is GREEN while a step exited non-zero. The latest
-  #       green run's warning annotations (read back through the annotations
-  #       API, annotation_level == "warning") go on issues of their own, one per
-  #       kind of warning, closed when the kind has cleared (S311).
+  #       green run's annotations (read back through the annotations API,
+  #       annotation_level "warning", and since S430 "failure": a step or a job
+  #       that failed and may) go on issues of their own, one per kind, closed
+  #       when the kind has cleared (S311).
   #
   # The job used to fire on every successful run. See scripts/alert_green_scan.py.
   green:

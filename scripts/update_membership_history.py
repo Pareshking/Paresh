@@ -2,8 +2,9 @@
 
 An index whose list breaks NSE's own size or sum rules (src/engine/index_rules.py; S295, owner 24 Dec 2026) is not
 recorded that night. How many names a list changes does not matter. For that index the script
-- prints a `::error::` line and records the other indices; it exits 0, and says it again as one `::warning::`
-  line with each index's counts, the line the green-run alert (scripts/alert_green_scan.py) puts on its issue;
+- says so in the log and records the other indices; it exits 0, and says it once more as one `::warning::`
+  line with each index's counts, the line the green-run alert (scripts/alert_green_scan.py) puts on its issue. That
+  alert reads `::error::` lines of a green run too (S430), so the log's own lines are none: one matter, one issue;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
 - writes the change it held back under the history's `held_back` key, for the person who accepts it; the key is
   outside the freeze's hash (nse_index_rebuild/freeze_history.frozen_view).
@@ -294,9 +295,9 @@ def main():
             print(f"[MEMBERSHIP] {key}: +{len(added)} -{len(removed)} breaks NSE's rules, recorded as "
                   f"data/reference/membership_accepted.json accepts it ({accepted[key]['notice']}).")
         elif key in held_now:
-            print(f"::error::{key}: today's list breaks NSE's rules: {held_now[key]}. Nothing was recorded for {key} "
+            print(f"NOT RECORDED {key}: today's list breaks NSE's rules: {held_now[key]}. Nothing was recorded for {key} "
                   "tonight. Compare the downloaded list in data/indices/ with NSE's notices before recording it.")
-            print("::error::To record it once NSE's notice is checked, add the change from the history's "
+            print("To record it once NSE's notice is checked, add the change from the history's "
                   "held_back entry to data/reference/membership_accepted.json with the notice "
                   "(how: scripts/update_membership_history.py, at the top).")
             refused.append(key)

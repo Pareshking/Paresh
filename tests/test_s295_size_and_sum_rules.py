@@ -123,7 +123,7 @@ def test_the_nightly_step_holds_an_empty_file_and_records_the_others(tmp_path, m
     assert after["held_back"]["nifty_next_50"]["why"].startswith("0 names, not 50")
     assert after["indices"]["nifty_next_50"]["changes"] == []
     assert after["indices"]["nifty_midcap_150"]["changes"][0]["added"] == [b]
-    assert "::error::nifty_next_50: today's list breaks NSE's rules" in capsys.readouterr().out
+    assert "NOT RECORDED nifty_next_50: today's list breaks NSE's rules" in capsys.readouterr().out
 
 
 def test_the_nifty_1000_follows_its_notice_while_the_total_markets_file_is_late(tmp_path, monkeypatch):
