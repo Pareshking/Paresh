@@ -381,6 +381,16 @@ def test_words_at_the_edge_of_a_picture_stay_inside():
     assert got == [[["150%", "middle"], ["200%", "middle"]], [["200%", "middle"], ["250%", "end"]]]
 
 
+def test_the_words_of_the_sector_map_make_room_for_its_names():
+    """3 June 2024 at 390 px: "Finance" and "Textiles" stood on "75 of 100 above their average", and "Construction" went out of the picture (S423)."""
+    piece = cut("sectors", "const y75=y(75)", "names.forEach(q=>v+=T(q.at.X2")
+    asked = [dict(s=s, L=not s, names=[{"at": {"b": b}}]) for s in (True, False) for b in ([20, 90, 70, 105], [200, 90, 260, 105])]
+    before = "let v='';const L0=0,y=()=>100,HALO=()=>'',O=[],T=(x,y,t)=>{O.push(t);return''},hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];"
+    assert said(before + piece + ";const out=O;", asked) == [
+        ["75 of 100"], ["their average", "75 of 100 above"], ["75 of 100"], ["75 of 100"]]
+    assert "(b[0]<L0-2||b[2]>R0+2?400:0)" in cut("sectors", "function drawMap()", "const over=")       # no crowd is worth a name cut off
+
+
 def test_a_table_that_opens_later_has_a_name():
     """frame.js names a page's tables once, when it is drawn; those of Data come with a press."""
     script = (PAGES / "data" / "page.js").read_text(encoding="utf-8")
