@@ -120,8 +120,8 @@ def test_in_a_month_without_a_share_the_two_other_lists_are_told(monkeypatch, ho
     index = NS(close={portfolio.MARKET: pd.Series(1.0, index=DAYS)})
     monkeypatch.setattr(portfolio, "young", lambda y, beside, market, mom, n500, tm, volume: {"volume": volume, "mom": len(mom)})
     monkeypatch.setattr(portfolio.yardstick, "of", lambda *a: None)
-    told = portfolio.young_lists({"total_market": tm, "smaller_companies": other, "nifty_1000": None}, day, index, lambda k: k)
-    assert told == {"smaller_companies": {"volume": "smaller_companies", "mom": 0}, "nifty_1000": None}
+    told = portfolio.young_lists({"total_market": tm, "smaller_companies": other, "nifty_1000": None, "nifty_500": other}, day, index, lambda k: k)
+    assert told == {"smaller_companies": {"volume": "smaller_companies", "mom": 0}, "nifty_1000": None, "nifty_500": {"volume": "nifty_500", "mom": 0}}
 
 
 def test_the_page_keeps_its_buttons_when_another_list_is_there():

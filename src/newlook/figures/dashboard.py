@@ -154,7 +154,7 @@ def restated(y: systems.System) -> dict | None:
     start, _ = bf.live_start(y)
     for m in bf.months(y):
         row = kept.get(str(m["month"])) or {}
-        if not m["finished"] or row.get("strategy") is None or m["from"] not in curve.index or m["to"] not in curve.index:
+        if not m["finished"] or row.get("strategy") is None or row.get("origin") == "backfill" or m["from"] not in curve.index or m["to"] not in curve.index:
             continue
         own = (float(curve[m["to"]]) / float(curve[m["from"]]) - 1) * 100
         if m["from"] >= start and abs(own - m["list"]) >= .5:
@@ -180,7 +180,7 @@ def _read(path: str) -> pd.DataFrame | None:
 
 
 def _wide(lists: dict[str, systems.System]) -> pd.DataFrame:
-    """The closes of the companies of all three lists side by side."""
+    """The closes of the companies of all the lists side by side."""
     out = None
     for y in lists.values():
         more = y.deep if out is None else y.deep[[c for c in y.deep.columns if c not in out.columns]].reindex(out.index)
