@@ -45,7 +45,7 @@ OTHERS = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), (MARKET_NAME, MA
           ("The 500, each counted the same", "nifty500_equal_weight"), ("Nifty Microcap 250", yardstick.MICRO))
 SIZE_INDEX = {"Large": "nifty_100", "Mid": "nifty_midcap_150", "Small": "nifty_smallcap_250", "Micro": "nifty_microcap_250"}
 GROUPS = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), *((SIZE[n], "nifty_" + n.lower().replace(" ", "_")) for n in SIZE))     # one share's size, as its own page calls it
-YOUNG = ("smaller_companies", "nifty_1000")
+YOUNG = ("smaller_companies", "nifty_1000", "nifty_500")
 KEPT = Kept("portfolio", lambda: version.of("portfolio", FILES))
 kept = KEPT.ready
 

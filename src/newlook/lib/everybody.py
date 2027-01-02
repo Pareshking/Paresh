@@ -16,8 +16,8 @@ from src.newlook.lib.book_figures import iso, number
 MARKET = "nifty_total_market"
 FIRST = pd.Timestamp("2012-02-21")                            # of NSE's index file
 YEARS = 4                       # of trading days the pages look back at the most; the index began in October 2021
-LISTS = ("total_market", "nifty_1000", "smaller_companies")
-ORDER = ("total_market", "smaller_companies", "nifty_1000")      # whose place a share shows that stands in two of them
+LISTS = ("total_market", "nifty_1000", "nifty_500", "smaller_companies")
+ORDER = ("total_market", "smaller_companies", "nifty_1000", "nifty_500")      # whose place a share shows that stands in two of them; every share of the Nifty 500 stands in the first
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "corporate_actions_log.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/MANIFEST.json",
          "reference/nse/isin_history.csv", "closes_beside.csv")

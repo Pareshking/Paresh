@@ -14,8 +14,8 @@ import pandas as pd
 MARKET, MARKET_NAME = "nifty_total_market", "Nifty Total Market"
 MICRO, MICRO_NAME = "nifty_microcap_250", "Nifty Microcap 250"
 OWN, OWN_NAME = "nifty_1000", "Nifty 1000"
-LIST = "nifty_1000"                         # the list that changes its index; the two others keep theirs
-INDEX = {"total_market": (MARKET, MARKET_NAME), LIST: (MARKET, MARKET_NAME), "smaller_companies": (MICRO, MICRO_NAME)}
+LIST = "nifty_1000"                         # the list that changes its index; the others keep theirs
+INDEX = {"total_market": (MARKET, MARKET_NAME), LIST: (MARKET, MARKET_NAME), "nifty_500": ("nifty_500", "Nifty 500"), "smaller_companies": (MICRO, MICRO_NAME)}
 JOIN = pd.Timestamp("2026-12-31")           # the close the two are linked at: the last one before 1 January 2027
 
 
