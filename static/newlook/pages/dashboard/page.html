@@ -127,7 +127,7 @@
         <ol id="dates"></ol>
         <p class="fine" data-t="datesNote"></p>
       </div>
-      <p class="out"><a id="to-actions" href="actions#moves"><span class="wide">Every change, share by share, on Actions</span><span class="slim">Actions: every change</span> <svg class="ic"><use href="#i-right"/></svg></a><a id="to-portfolio" href="portfolio#months"><span class="wide">The record, month by month, on Portfolio</span><span class="slim">Portfolio: the record</span> <svg class="ic"><use href="#i-right"/></svg></a></p>
+      <p class="out"><a id="to-trades" href="portfolio#trades"><span class="wide">What it bought and sold, on Portfolio</span><span class="slim">Portfolio: bought and sold</span> <svg class="ic"><use href="#i-right"/></svg></a><a id="to-actions" href="actions#moves"><span data-t="toActions"></span> <svg class="ic"><use href="#i-right"/></svg></a><a id="to-portfolio" href="portfolio#months"><span class="wide">The record, month by month, on Portfolio</span><span class="slim">Portfolio: the record</span> <svg class="ic"><use href="#i-right"/></svg></a></p>
     </div>
 
     <div class="part" id="p-back">
@@ -254,6 +254,7 @@
           <p class="say one" data-t="fallOne"></p>
         </div></div>
         <p class="sure" data-t="sure10"></p>
+        <table class="tbl num" id="worst" hidden></table>
         <details class="rest"><summary>How it got back, and what it cannot show</summary><div class="more"><p class="say" data-t="fallMore"></p></div></details>
       </div>
       <div class="then">
@@ -293,7 +294,9 @@
     <div class="part low" id="p-rec">
       <h2 class="big2" data-t="recHead"></h2>
       <p class="say one" data-t="recLive"></p>
-      <div class="pic"><div id="months"></div><p class="read" data-t="recRead"></p></div>
+      <div class="pic"><div id="months"></div><p class="read" data-t="recRead"></p>
+      <details class="rest" id="rec-long" hidden><summary data-t="recLongSum"></summary><div class="more"><p class="say" data-t="recLong"></p></div></details>
+      </div>
       <details class="rest"><summary data-t="recSum"></summary><div class="more"><h3 class="tag"><svg class="ln"><use href="#k-after"/></svg>Worked out afterwards</h3><p class="say" data-t="recAfter"></p></div></details>
     </div>
 
@@ -333,7 +336,7 @@
   <div class="wrap">
     <div class="ftop" data-if="list">
       <details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="ageShort"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages" id="age"></table></div></details>
-      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Solid: live. Dashed: worked out afterwards.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
+      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Solid: live. Slanted or dashed: worked out afterwards.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
       <ul class="kinds">
         <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the portfolio was published</span></li>
         <li><svg class="ln"><use href="#k-after"/></svg><span><b>Worked out afterwards,</b> from the prices of the time</span></li>

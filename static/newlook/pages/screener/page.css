@@ -91,11 +91,11 @@
 .f12 dd small b{display:inline;font-size:inherit;color:var(--ink)}
 /* the small bars: place now (bar) and a month ago (upright mark); how far from the high; the room before the rule sells; a change either side of nothing */
 .k-place,.k-below,.k-room{white-space:nowrap}
-.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
+/* no figure breaks over two lines */.tb .fg{white-space:nowrap}.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
 .hb,.rb{display:inline-block;position:relative;block-size:.5rem;vertical-align:.08em;margin-inline-end:.5rem;inline-size:calc(100% - 3.1em);max-inline-size:7rem}.hb{inline-size:calc(100% - 4em)}
 .k-close,.k-value{white-space:nowrap}.k-close{color:var(--ink2)}.then{display:block;font-size:var(--f-min);line-height:1.15;color:var(--ink2);font-weight:var(--w-text);white-space:nowrap}
 /* sector and price on one line: the sector gives way, never the price */
-.sl{display:flex;min-inline-size:0;white-space:nowrap}.sl .se{overflow:hidden;text-overflow:ellipsis}.sl .pr,.sl .onl,.sl .newtag,.sl>i{flex:none}.sl .pr{margin-inline-start:.3em}.sl>.dk{align-self:center}.sl>.sp{margin-inline:.28em;font-style:normal}
+.sl{display:flex;min-inline-size:0;white-space:nowrap}.sl .se{overflow:hidden;text-overflow:ellipsis}.sl .pr,.sl .onl,.sl .newtag,.sl>i{flex:none}.sl .pr{margin-inline-start:.3em}.sl>.dk{align-self:center;margin:0 .35em 0 0}.cnt small .dk{margin:0 .35em 0 0}.sl>.sp{margin-inline:.28em;font-style:normal}
 .hb{background:linear-gradient(var(--hair) 0 0) 0 50%/100% 1px no-repeat;border-inline-end:2px solid var(--ink)}
 .hb::before{content:"";position:absolute;inset-block:0;inset-inline-end:0;inline-size:var(--a);background:var(--mkt);border-start-start-radius:var(--r-mark);border-end-start-radius:var(--r-mark)}
 .hb::after{content:"";position:absolute;inset-block:-.2rem;inset-inline-end:40%;inline-size:1px;background:var(--ink2)}
@@ -132,7 +132,7 @@
 .r5{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--s3) var(--s5)}.ru h4{font-size:var(--f-small);font-weight:var(--w-name);color:var(--ink);margin-block-end:.15rem}
 .ru li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8rem;border-block-start:1px solid var(--hair);padding-block:.35rem .25rem;line-height:1.25;font-size:var(--f-note)}.ru li span{color:var(--ink2)}.ru bdi,.f12 bdi{white-space:nowrap}.ru li b{font-weight:var(--w-name);text-align:end;max-inline-size:13rem}.ru li.fails b{text-decoration:underline dotted;text-decoration-thickness:1.75px;text-underline-offset:.22em}
 /* ---- explanations over the page ---- */
-.pop{position:fixed;inset:auto;margin:0;max-inline-size:min(21rem,100vw - 1rem);padding:.7rem .9rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-panel);background:var(--z1);color:var(--ink);font-size:var(--f-note);line-height:1.38}.pop ul{display:grid;gap:.3rem;margin-block-start:.2rem}
+.pop{position:fixed;inset:auto;margin:0;max-inline-size:min(21rem,100vw - 1rem);padding:.7rem .9rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-panel);background:var(--z1);color:var(--ink);font-size:var(--f-note);line-height:1.38}.pop .todo{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem}.pop ul{display:grid;gap:.3rem;margin-block-start:.2rem}
 .told{position:fixed;inset-inline:0;margin-inline:auto;inline-size:fit-content;max-inline-size:min(30rem,100vw - 2rem);inset-block-end:5rem;z-index:15;background:var(--ink);color:var(--z1);border-radius:var(--r-panel);padding:.65rem 1rem .5rem;line-height:1.35;opacity:0;visibility:hidden}.told.on{opacity:1;visibility:visible}.told .tx{min-block-size:0;padding:0 .2rem;margin-inline-start:.4rem;color:inherit;text-decoration-color:currentColor}.told .tx::after{content:"";position:absolute;inset:0}
 /* ---- the large map: the whole width, on the dark ground ---- */
 .scr #map{padding-block:var(--s7) var(--s7)}.scr #rows+#map{margin-block-start:var(--s7)}.scr .tablezone{padding-block-end:0}

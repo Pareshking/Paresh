@@ -145,6 +145,7 @@
 .lol u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
 .lol span{padding-block-start:.15em}
 .lol b{font-weight:var(--w-h1);font-variant-numeric:tabular-nums}
+/* two limits named: two lines where the column is narrow */.lol.two{block-size:auto;min-block-size:1.6rem}
 .lol.past{border-inline-start-style:dashed;padding-inline-start:.45rem;gap:.4rem}.lol.past span{white-space:nowrap}
 .c-move{display:grid;grid-template-columns:minmax(0,1fr) 3.7rem;gap:0 .6rem;align-items:center}.c-move>b{text-align:end;font-weight:var(--w-strong)}
 .c-move small{display:none}.c-move:has(.nw) .mv{grid-row:1/3}.c-move small.nw{display:block;grid-column:2;text-align:end;white-space:nowrap;justify-self:end;font-size:var(--f-min);line-height:1.1;color:var(--ink2);margin-block-start:-.15rem}
@@ -280,6 +281,7 @@
 .us+.read,.ug+.read{margin-block-start:.4rem}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(2.5rem,7vw,7rem);margin-block-start:var(--s8)}
 .pair>*{border-block-start:2px solid var(--ink);padding-block-start:var(--s4)}
+#worst{margin-block:.6rem}#worst caption{text-align:start;font-weight:var(--w-name);padding-block-end:.3rem}#worst thead th{white-space:normal;vertical-align:bottom;max-inline-size:6rem}#worst td{white-space:nowrap}
 .ways-part{display:grid;gap:var(--s3);align-content:start}
 #c-ways .read{margin-block-start:.5rem}
 .flow{margin-block-start:var(--s7);border-block-start:2px solid var(--ink);padding-block-start:var(--s4)}

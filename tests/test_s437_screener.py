@@ -43,9 +43,9 @@ def test_the_rule_that_sells_has_the_words_of_every_page(page):
 
 
 def test_readings_say_what_they_count():
-    for words in ("is its worth", "times a year’s profit'],['',pmp", "profit against a year ago']]}", "sales against a year ago']", "'by size'"):
+    for words in ("is its worth", "times a year’s profit, as filed'],['',pmp", "profit against a year ago']]}", "sales against a year ago']", "'by size'"):
         assert words in SCR
-    assert "['',size1(r.size),'']" not in SCR and "in 100 did.`" not in WATCH and "`From its ${D200}`" in WATCH
+    assert "['',r.size,'']" not in SCR and "in 100 did.`" not in WATCH and "`From its ${D200}`" in WATCH
 
 
 def test_words_that_send_elsewhere_are_links():

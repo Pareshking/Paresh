@@ -2,6 +2,7 @@
 "the list"), the numbers of the rule come from the code, and what four blind checkers found."""
 import json
 import re
+from types import SimpleNamespace as NS
 
 import pandas as pd
 import pytest
@@ -59,8 +60,12 @@ def test_backtest_and_dashboard_name_the_same_years():
     assert got == {"lead": int(there[1]), "years": int(there[2])}
     say = "const out=`" + cut("dashboard", "${ND?`If its whole past lead", "`);") + "`;"
     assert said(say, [dict(ND=75, TELL=got), dict(ND=75, TELL=None)], "const WAY=null,LATER='';") == [
-        "If its whole past lead goes on, about 75 months, some 6 years, tell skill from luck. Backtest expects less than half of that lead and asks to be surer: about 65 years.",
-        "If its whole past lead goes on, about 75 months, some 6 years, tell skill from luck. With a smaller lead it takes far longer."]
+        "If its whole past lead goes on, it takes about 75 months, some 6 years, to tell skill from luck.",
+        "If its whole past lead goes on, it takes about 75 months, some 6 years, to tell skill from luck. With a smaller lead it takes far longer."]
+    fold = cut("dashboard", "$('#rec-long').hidden=", "\n").replace("$('#rec-long').hidden", "HID")
+    assert said("let HID;const T_={},put=(k,t)=>{T_[k]=t};" + fold + "const out=[HID,T_];", [dict(ND=75, TELL=got), dict(ND=None, TELL=got)]) == [
+        [False, {"recLongSum": "Why Backtest says about 65 years",
+                 "recLong": "Backtest expects less than half of that lead, and asks to be surer that it is not luck. Both make the wait longer: about 65 years instead of 6."}], [True, {}]]
 
 
 def test_without_backtests_file_no_years_are_named(tmp_path):
@@ -108,8 +113,23 @@ def test_october_of_the_smaller_companies_says_what_was_left_out():
 def test_what_each_size_added_makes_the_whole():
     R = [dict(n="Nifty 50", m=54, now=4.8, pts=0.0), dict(n="next 50", m=12, now=6, pts=1.9), dict(n="150 middle-sized", m=19, now=8.5, pts=1.7), dict(n="250 small", m=10.5, now=55, pts=1.9), dict(n="250 micro", m=4, now=25, pts=-2.6)]
     piece = (cut("dashboard", "const SIZE=", "\n") + "const T_={},put=(k,t)=>{T_[k]=t},few=R.slice(3),sum=80,of=14,sc=false,n1=false,V={now_:2.2};" + cut("dashboard", "const parts=R.filter", "const YS=") + f";const out=T_.liftOwn{PLAIN};")
-    assert said(piece, [dict(R=R)]) == ["80% of the portfolio’s money is in small and micro companies, which are 14% of the market. What each size added, in points: the Nifty 50 0.0, the next 50 +1.9, the 150 middle-sized +1.7, "
-                                        "the 250 small +1.9 and the 250 micro −2.6. Together that is +2.9 before costs; after them the portfolio made +2.2%."]
+    sizes = "80% of the portfolio’s money is in the Smallcap 250 and the Microcap 250, which are 14% of the market. What each size added, in points: the Nifty 50 0.0, the Next 50 +1.9, the Midcap 150 +1.7, the Smallcap 250 +1.9 and the Microcap 250 −2.6. "
+    """The parts are rounded, +2.9 together; what Portfolio counts is the exact sum, and names what the costs and later corrections took."""
+    assert said(piece, [dict(R=R, Z={"all": dict(shares=2.8061, costs=-.3449, rest=-.2431)}), dict(R=R, Z={"all": dict(shares=2.8061, costs=-.3449, rest=.0083)}), dict(R=R, Z={})]) == [
+        sizes + "Together +2.8; costs took 0.3, prices corrected later took 0.2; the portfolio made +2.2%, all rounded.",
+        sizes + "Together +2.8; costs took 0.3; the portfolio made +2.2%, all rounded.",
+        sizes + "Together that is +2.9 before costs; after them the portfolio made +2.2%."]
+
+
+def test_what_the_shares_added_is_portfolios_own_count(monkeypatch):
+    days = pd.to_datetime(["2026-09-30", "2027-01-01"])
+    y = NS(as_of=days[1], series=NS(equity=pd.Series([100.0, 102.218], index=days)))
+    monkeypatch.setattr(dashboard.bf, "live_start", lambda _: (days[0], "the record"))
+    monkeypatch.setattr(dashboard.record, "frame", lambda _: None)
+    monkeypatch.setattr(dashboard.record, "brought", lambda *_: (pd.DataFrame({"A": [0, 3.0], "B": [0, -.1939]}), .3449))
+    assert dashboard.together(y) == {"shares": 2.8061, "costs": -.3449, "rest": -.2432}
+    monkeypatch.setattr(dashboard.record, "brought", lambda *_: None)
+    assert dashboard.together(y) is None
 
 
 def test_who_lost_less_did_not_earn_more():
@@ -121,7 +141,7 @@ def test_who_lost_less_did_not_earn_more():
 
 def test_each_fall_says_by_which_rule_and_which_shares():
     js = text("dashboard")
-    assert "run on past prices of its 750 companies, lost" in js and "with the shares of the Nifty\\u00a0500, ${un(R.fell_pct,0)} since ${R.since.slice(0,4)} with the 750" in js
+    assert "run on past prices of its 750 companies, lost" in js and ", ${un(R.fell_pct,0)} since ${R.since.slice(0,4)} with the 750" in js
     assert "Portfolio shows this fall with the rules until December 2026, and Backtest with the shares of the Nifty\\u00a0500" in js
     assert "Those months were worked out afterwards, from past prices." in js           # why January to September 2026 do not count
 
@@ -134,8 +154,9 @@ EARLY = "const evs=n=>`${num(n)} evening${n===1?'':'s'}`,rowAt=R=>R[R.length-1],
 def test_an_early_plan_is_told_by_its_names_and_by_one_count():
     PC = dict(early=[dict(before=10, checks=62, whole=0, out=[159, 202, 79], unseen=50, **{"in": [95, 202, 47]})], room=[dict(before=10, room=[[19, 43, 44], [38, 125, 30], [104, 870, 12]])])
     got = said(EARLY + cut("actions", "const planHeld=", "const pastLine=") + f"const out=[planHeld(),little()].map(t=>t{PLAIN});", [dict(PC=PC)])[0]
-    assert got[0] == "How often does an early plan hold? Ten evenings before a check, of 100 shares shown leaving 79 did leave, and of 100 shown coming in 47 did come in. Every name was right at none of 62 past checks. Evening by evening"
-    assert got[1] == "What little room has meant: of 100 shares with under 5% to fall ten evenings before a check, about 44 did leave at it (from only 43 cases); with 5 to 10%, 30; with more, 12. Worked out afterwards."
+    assert got[0] == "How often does an early plan hold? Ten evenings before a check, of 100 shares shown leaving 79 did leave, and of 100 shown coming in 47 did come in. Not once in 62 past checks was every name right. Evening by evening"
+    assert got[1] == ("What little room has meant. Of 100 shares with so much room ten evenings before a check, so many did leave at it. Worked out afterwards."
+                      "Under 5% to fall, only 43 cases44 of 1005 to 10% to fall30 of 100More to fall12 of 100")       # three rows of a table
 
 
 def test_what_a_trade_at_the_limit_cost_is_told_for_each_portfolio():
@@ -222,3 +243,102 @@ def test_delivery_only_says_what_it_is_and_only_where_a_share_is_named_so():
     assert said(line, [dict(NEAR=[dict(c="L1"), dict(c="A")], LOW=dict(c="L1")), dict(NEAR=[dict(c="A"), dict(c="B"), dict(c="L9")], LOW=None)], before) == [
         "Delivery only: L1 can be bought and sold, but what is bought must be taken, and not sold again on the same day. Delivery only, in the Guide", ""]
     assert "['delivery'" in text("guide")
+
+
+# ── what the other account's two checkers found (S448, 2 January 2027) ────────
+
+def test_a_rise_of_four_hundredths_is_a_rise_in_the_count_the_dots_and_the_table():
+    """Gland +0.04% and PVR Inox +0.006%: "10 of the 20 are up", and eight filled dots."""
+    table = pd.DataFrame({"Symbol": ["GLAND", "DIVISLAB", "SAILIFE", "STILL", "HALT"], "MTD %": [.000385, .0013, -.0318, 0.0, None]})
+    held = [{"s": s, "c": c} for s, c in (("GLAND", 0.0), ("DIVISLAB", .1), ("SAILIFE", -3.2), ("STILL", 0.0), ("HALT", None))]
+    assert dashboard.up_and_down(table, [h["s"] for h in held]) == {"up": 2, "down": 1}
+    assert dashboard.hardly_moved(table, held) == {"GLAND": 1}
+    page = cut("dashboard", "const mon=h=>", "\n") + "const big=" + cut("dashboard", "did?h=>(h.cw||h.c)>0", ",order=") + ";const out=H.map(h=>[mon(h),big(h)]);"
+    assert said(page, [dict(did=True, H=[dict(c=0, cw=1), dict(c=0, cw=-1), dict(c=0), dict(c=.1), dict(c=-3.2)])])[0] == [
+        ["+0.0%", True], ["−0.0%", False], ["0.0%", False], ["+0.1%", True], ["−3.2%", False]]
+
+
+def test_an_early_plan_has_one_count_on_both_pages(monkeypatch):
+    """75 of 100 on the Dashboard, 82 on Actions: two counts of one question."""
+    kept = {"early": [{"before": 1, "checks": 62, "out": [284, 322, 88], "unseen": 11}, {"before": 3, "checks": 62, "out": [242, 295, 82], "unseen": 24}]}
+    monkeypatch.setattr(past_prices, "counted", lambda *_: kept)
+    assert dashboard.early_plan(pd.Timestamp("2027-01-01")) == {"days": 3, "checks": 62, "left": 82, "unseen": 24}
+    monkeypatch.setattr(past_prices, "counted", lambda *_: None)
+    assert dashboard.early_plan(pd.Timestamp("2027-01-01")) is None
+    assert "early_look" not in text("dashboard") and "E=D.early," in text("dashboard")
+
+
+def test_a_row_names_both_limits_where_one_day_reaches_the_second():
+    """Sigma: six places to the 90th, and 1.9% to the 20% line, which half of its days move. The nearer one in ordinary days stands first."""
+    piece = ("const out=(()=>{const out=false,off=false;" + cut("dashboard", "const fall=h.hi==null", "\n") + "return "
+             + cut("dashboard", "(a=>also?oneDay?[toLine", "}${flag?`<span class=\"brief\"") + PLAIN + "})();")
+    row = dict(Q=dict(price=20, place=90), TO=dict(price="to the 20% line", place="places to 90th", average="to the average line"))
+    share = dict(rule="place", room=6, hi=-18.5, hx=-18.4548, p=[1, 9, 84])
+    assert said(piece, [dict(row, h=dict(share, **more)) for more in (dict(od=3.6), dict(od=1.1), dict(hx=-6.5, hi=-6.5, od=1.4), dict(rule="price", room=1.9, od=3.6))]) == [
+        "1.9% to the 20% line; 84th, 6 places to 90th", "84th, 6 places to 90th, 1.9% to the 20% line", "84th, 6 places to 90th", "1.9% to the 20% line"]
+
+
+def test_where_fewer_than_ninety_pass_the_place_sells_none():
+    """Smaller companies: 85 pass both filters, so nobody can be past the 90th place."""
+    dash = "const out=`" + cut("dashboard", "${L.counted!=null&&L.counted<=Q.place", "${off?` ${cap(num(off))}") + "`;"
+    acts = "const out=`" + cut("actions", "${(L.counted??L.ables)<=RULE.place", "</p>`;") + "`;"
+    say = " Only 85 pass both filters, so the place sells none now."
+    assert said(dash, [dict(Q=dict(place=90), L=dict(able=85, counted=c)) for c in (85, 90, 91)]) == [say, say, ""]
+    assert said(acts, [dict(RULE=dict(place=90), L=dict(ables=85, counted=85)), dict(RULE=dict(place=90), L=dict(ables=217, counted=219))]) == [say, ""]
+
+
+def test_a_gap_of_five_points_says_whose_months_were_counted():
+    piece = "const out=" + cut("dashboard", "`On past prices a gap of 5 points", ":`${LATER}how often a month") + ";"
+    assert said(piece, [dict(k=k, WAY=dict(gaps=[15, 61])) for k in ("total_market", "nifty_1000")]) == [
+        "On past prices a gap of 5 points or more, up or down, came in 15 of 61 months.", "On past prices a gap of 5 points or more, up or down, came in 15 of 61 months, by the Total Market portfolio’s rule."]
+
+
+def test_the_strip_of_days_says_traded_and_keeps_day_and_count_apart():
+    """"31: all stay" on the day two were sold, and "1 / 1 out?" read as one figure."""
+    js = text("actions")
+    piece = cut("actions", "goes=n=>", ";").replace("goes=n=>", "const goes=n=>", 1) + ";const out=[goes(1),E.map(e=>!!dealt(e))];"
+    day = dict(day="2026-12-31", left=[["SHREEJI"]], came=[["GLENMARK"]])
+    E = [dict(d="2026-12-31"), dict(d="2026-12-30")]
+    assert said(piece, [dict(L=dict(last=day), E=E), dict(L=dict(last=dict(day, left=[], came=[])), E=E), dict(L=dict(last=None), E=E)]) == [
+        [["would", "leave: 1"], [True, False]], [["would", "leave: 1"], [False, False]], [["would", "leave: 1"], [False, False]]]
+    assert "w:'traded'" in js and "b.n+' more'" in js and "' out?'" not in js and "'+'+b.n" not in js
+
+
+def test_every_limit_a_share_is_past_is_named():
+    piece = cut("actions", "const LINES0=", "/* one share alone") + "const out=P.map(past=>[answer({past}),answer({past},1)]);"
+    got = said("const RULE={place:90,price:20,average:200},besides=()=>'',NOW='2027-01-01';" + piece, [dict(P=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [1, 1, 1]])])[0]
+    assert got == [["inside", "inside"], ["past 90th place", "past 90th place"], ["past the 20% line", "past 20% line"], ["below its 200-day average", "below its average"],
+                   ["past 90th place and past the 20% line", "past 90th and 20%"], ["past the 20% line and below its 200-day average", "past 20%, below average"],
+                   ["past 90th place, past the 20% line and below its 200-day average", "past all three limits"]]
+
+
+@pytest.mark.parametrize("page", (*MINE, "screener"))
+def test_a_size_has_the_exchanges_name(page):
+    """Settled for all pages: "Midcap 150", never "150 middle-sized" alone; a plain word may stand before it, in brackets."""
+    js = re.sub(r"/\*.*?\*/", "", text(page), flags=re.S)
+    words = re.sub(r"'(?:150 middle-sized|250 small|250 micro|next 50)':|at\('250 (?:small|micro)'\)|'(?:middle 150|small 250|micro 250)':", "", js)      # keys of the data and of old addresses
+    assert re.findall(r"150 middle-sized|250 small|250 micro|Middle-sized(?! \(| ?'|')", words) == []
+
+
+def test_what_one_typed_stands_beside_the_share():
+    """"Titan 5 @ 3500": the price was kept and nowhere seen."""
+    piece = "const " + cut("actions", "mineOf=r=>", ",many=R.some") + ";const out=R.map(mineOf);"
+    rows = [dict(q=5, price=3500), dict(q=1, price=210.5), dict(q=10), dict(price=3500), {}]
+    assert said(piece.replace("sm1=phone.matches", "sm1=PH"), [dict(R=rows, PH=False), dict(R=rows, PH=True)]) == [
+        ["5 shares, bought at ₹3,500", "1 share, bought at ₹210.50", "10 shares", "bought at ₹3,500", ""], ["5 shares at ₹3,500", "1 share at ₹210.50", "10 shares", "bought at ₹3,500", ""]]
+
+
+@pytest.mark.parametrize("page", (*MINE, "screener"))
+def test_a_share_leaves_past_a_place_never_below_it(page):
+    """"Below 90th place" was read as 1st to 89th."""
+    js = re.sub(r"/\*.*?\*/", "", text(page), flags=re.S)
+    assert re.findall(r"(?:below|behind|under) (?:<b>)?\$\{(?:Q\.place|RULE\.place|RULE\.old\.place|RULE\.keep|P90)\}", js) == []
+
+
+def test_the_month_of_the_largest_figure_has_its_head_on_the_phone():
+    """23 in April 2026, and the 23 stood between "Mar" and "May"."""
+    piece = cut("dashboard", "const peak=", ",head=(d,i)") + ";const out=[...Array(14).keys()].map(kind);"
+    row = [3, 5, 10, 10, 23, 21, 19, 10, 12, 13, 11, 7, 4, 4]
+    assert said(piece, [dict(z=13, max=23, R=[["Capital goods", row]])])[0] == ["first", "alt", "alt", "alt", "", "alt", "alt", "", "alt", "", "alt", "", "alt", "now"]
+    low = [9] + [1] * 13
+    assert said(piece, [dict(z=13, max=9, R=[["Finance", low]])])[0] == ["first", "alt", "alt", "", "alt", "", "alt", "", "alt", "", "alt", "", "alt", "now"]
