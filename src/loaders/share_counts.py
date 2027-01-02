@@ -76,6 +76,8 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
         d = pd.read_csv(app_pack.resolve(path), usecols=["symbol", "date", "shares", "paid"], keep_default_na=False)
         d["date"] = pd.to_datetime(d["date"], format="%Y-%m-%d", errors="coerce")
         d["shares"], d["paid"] = pd.to_numeric(d["shares"], errors="coerce"), pd.to_numeric(d["paid"], errors="coerce")
+    except FileNotFoundError:
+        return none
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("shares_filed.csv: the companies' own numbers of shares could not be read (%s); the exchange's list counts alone.", type(exc).__name__)
         return none

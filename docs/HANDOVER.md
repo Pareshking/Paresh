@@ -172,7 +172,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 12, 14, 20, 25, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out (14), rehearsal (20), pages shown to the user (25), its plan saved before its first trades (28, evening) ([plan](archive/S446_NIFTY_500/PLAN.md)). Read on these days by the hourly or the Monday check | - |
 | 11 Jan 09:40 | Promises that had no date: S316, S362 (five nights), S314, S413, S420, S425, S427 (log after a week), S429 (test app deleted) (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
-| 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand; S390: the user's answer; S339 merged? (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
+| 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand; S390 on `main`? (by 20 Jan, or `BUY_AFTER_SALE_FROM` moves a month: February's freeze stops without it) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
 | 25 Jan 09:20 | A26: "Volume spike" after the monthly re-read (audit) | `trig_01FMtB6LY8t2Bef7a28vUeAW` |
 | 29 Jan 08:20 | February's list live before the 15:30 fill (audit) | `trig_01H8iC29hFTCvQgawEehFZkb` |
 | 30 Jan 09:20 | February's book bought; the month-end breadth reading (G1) (audit) | `trig_01KXQbdPYPpXMjUDcoHEj4nB` |

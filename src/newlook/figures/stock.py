@@ -565,7 +565,7 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
     (each owner's part is a part of these), else the exchange's number. None while no file has them all, and where
     the number leaps while everybody's part stays (a split or free shares the site has no word of, Paushak's eight for one) or is another
     company's (Piramal Finance): the owners are then said of each 100."""
-    held, steps, filed = g.inputs.counts.get(s), g.inputs.steps.get(s, ()), g.totals.get(s, {})
+    held, steps, filed = g.inputs.counts.get(s), g.inputs.steps.get(s, ()), getattr(g, "totals", {}).get(s, {})
     if not held:
         return None
     out = []
