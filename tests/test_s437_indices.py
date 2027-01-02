@@ -2,6 +2,7 @@
 elsewhere is a link. And the finds of 2 January 2027 on that page. Each test fails on the code of that morning."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from tests.test_s388_second_reader import cut, said
@@ -17,7 +18,7 @@ TELL = "const tell=t=>[t.h,...t.r.map(r=>(r[1]+' '+r[2]).trim())].join(' | ');"
 
 def quarters(cases: list[dict]) -> list:
     """What the picture of the quarters says for each choice: [the sentence on oil and metals is hidden, label, how to read it, reading of the last quarter, of the first]"""
-    before = COLOURS + SMALL + """let got=null;const box={hidden:null},$=s=>s==='#quarters .why'?box:s,frame=(f,o)=>got=o,phone={matches:true},qn=d=>d,NA='–',
+    before = COLOURS + SMALL + """let got=null;const box={hidden:null},$=s=>s==='#quarters .why'?box:s,picks=(f,o,i)=>{got=o;start=i},frame=picks,phone={matches:true},qn=d=>d,NA='–',DARK='Dark';let start=null;const
     QE=['2026-06-30','2026-09-30'],E={'Total Market':{all:[[30,20,10,9,740,750],[31,22.9,22,20,743,750]],ex:[[30,20,10,9,620,632],[38,21,26,21,626,632]]},
     'Nifty 1000':{all:[null,[32,23,22,21,989,1000]],ex:[null,[39,23,26,22,856,866]]}};""" + cut("indices", "const theN=", ",went=") + ";" + TELL
     return said(cut("indices", "function drawQ()", "\nlate('c-quart'") + "\ndrawQ();const out=[box.hidden,got.label,got.how,tell(got.tip(1)),tell(got.tip(0))];", cases, before)
@@ -32,8 +33,95 @@ def test_the_sentence_on_oil_and_metals_stands_under_its_own_picture_only():
 
 def test_without_finance_is_said_and_who_is_counted():
     a, b, c = quarters([dict(q3="Total Market", what=0, who="all"), dict(q3="Total Market", what=2, who="ex"), dict(q3="Nifty 1000", what=0, who="all")])
-    assert a[3] == "2026-09-30 on a year before | +23% profit of the middle company | +31% profit of all added together | 743 of 750 companies counted"
-    assert b[3] == "2026-09-30 on a year before | +21% sales of the middle company | +26% sales of all added together | 626 of 632 companies outside finance counted"
+    assert a[3] == "2026-09-30, profit on a year before | +23% the middle company | +31% all added together | 743 of 750 companies counted"
+    assert b[3] == "2026-09-30, sales on a year before | +21% the middle company | +26% all added together | 626 of 632 companies outside finance counted"
     assert "financial" not in a[1] and "without its financial companies" in b[1] and "left out of both" in b[2] and "left out" not in a[2]
     assert "stay empty" not in a[2] and "We know which companies were in the Nifty 1000 for the last quarter only" in c[2] and c[4].endswith("we do not know which companies were in it then")
     assert "'Changed'" not in JS
+
+
+# ── S437: two spans, two figures; a day that every row repeats stands once ────
+
+def test_the_heads_hold_the_spans_as_figures():
+    for s in ("<span>Day</span><span>Week</span><span>1M</span><span>3M</span><span>1Y</span>", "<em>1Y, ahead of the index it picks from</em>"):
+        assert s in HTML, s
+    for s in ("['1Y',r=>r.m12,pc],['6M',r=>r.m6,pc],['3M',r=>r.m3,pc],['1M',r=>r.m1,pc]", "const M3=['1M','3M','1Y']", "head:['Index','1Y','3M','First public day'"):
+        assert s in JS, s
+    assert not re.search(r"\['\d+ months?'|<span>(?:Month|Year|3 mo)", JS + HTML)
+
+
+def test_a_day_that_three_rows_repeat_stands_once_in_the_head():
+    """An opened size said "on 1 December" three times under three figures."""
+    z = {"now": {"pct_from": {"ten_month_average": 4.3, "average_200_days": 0.04, "one_year_high": None}}, "month_ago": {"pct_from": {"ten_month_average": 7.9, "average_200_days": 7.2, "one_year_high": -1.7}}}
+    table = said(cut("indices", "const nowAgo=", "\nfunction openSize") + "const out=nowAgo(z);", [{"z": z}], SMALL + "const NA='–',dNow='1 Jan',d1='1 Dec',lev=v=>v!=null&&Math.abs(v)<.1?'level':p1(v,'%');")[0]
+    assert re.findall(r"<th scope=\"col\">([^<]*)", table) == ["1 Jan", "1 Dec"] and table.count("1 Dec") == 1
+    assert [re.sub(r"<[^>]*>", " ", r).split("  ")[1:3] for r in table.split("<tr>")[2:]] == [["+4.3%", "+7.9%"], ["level", "+7.2%"], ["–", "−1.7%"]]
+    opened = cut("indices", "function openSize(", "\n  yearChart(")
+    assert "${nowAgo(z)}" in opened and "`on ${longDay(AGO1)}" not in opened
+
+
+def test_the_change_of_the_market_stands_once_beside_its_two_styles():
+    """"its own change in twelve months; Nifty Total Market −0.9%" stood under both figures."""
+    opened = cut("indices", "function openStyle(", "\n  const all=")
+    assert "its own change in twelve months" not in opened and """<th scope=\\"col\\">1Y</th>""".replace("\\", "") in opened and opened.count("yT") == 2
+
+
+# ── S438: a reading says what it counts ───────────────────────────────────────
+
+def test_no_figure_of_a_reading_is_without_words():
+    """"an older count" and "not public yet" stood as figures with no words after them; "days were cheaper 17 of 100, on 1 Dec 28": of what?"""
+    assert not re.findall(r"\[[^\[\]]*,''\]", cut("indices", "function drawWhole()", "\nconst whole=") + cut("indices", "late('c-falls'", "draw(w,g,on)"))
+    piece = cut("indices", "of=v=>v==null", "\n picks($('#c-dear')").rstrip().rstrip(";")
+    got = said("const " + piece + ";" + TELL + "const out=S.map(s=>tell(tp(s)));", [{"S": [{"n": "Nifty 50", "k": "a", "pl": [17, 28, 1]}, {"n": "Microcap 250", "k": "b", "pl": [None, 0, None]}]}],
+               COLOURS + "const ink=r=>MP,dim=r=>MP,NA='–',d1='1 Dec',d3='1 Oct',since=k=>k==='a'?'April 2021':'May 2021';")[0]
+    assert got == ["Nifty 50 | 17 of 100 days since April 2021 were cheaper | 28 of 100 on 1 Dec | 1 of 100 on 1 Oct", "Microcap 250 | no figure now | 0 of 100 on 1 Dec | no figure on 1 Oct"]
+
+
+def test_the_lead_of_a_style_says_ahead_or_behind_and_of_whom():
+    """"Nifty 500 Momentum 50 0.0, Nifty 200 Momentum 30 −5.0": points of what, against whom?"""
+    piece = "const tip=" + cut("indices", "i=>({h:day(D[i],{y:1})+', against", ",how:'above the blue line the style") + ";" + TELL + "const out=tell(tip(0));"
+    got = said(piece, [{"V": [{"name": "A"}, {"name": "B"}, {"name": "C"}], "A": [[0.04], [-5.02], [1.2]], "D": ["2027-01-01"]}], COLOURS + "const day=d=>d,pt=v=>Math.abs(v).toFixed(1);")[0]
+    assert got == "2027-01-01, against the Nifty Total Market | level A | 5.0 points behind B | 1.2 points ahead C"
+
+
+def test_the_other_readings_have_their_words():
+    """the first day of a line is no "0.0% since that day"; "ahead" and "behind" name the index; "public", "counted" and "staying" say what of."""
+    for s in ("[null,'here','the line starts']", "'its 200-day average','thin'", "'ahead of'} the Nifty 500 in ${r.led}", "'since its first public day'", "'companies counted'", "'the money of '+mthOf(R[0].month_end)+', staying'",
+              "' was not public for the whole year'", "'the middle one of the lists'", "' times','on its middle day'", "', counted another way than today'", "'under that lead now'"):
+        assert s in JS, s
+    for s in ("'too young'", "'not public yet'", "'an older count'", "'its middle day'", "'from it']", "'the measure today'", "'days were cheaper'", "'in the year','sq'"):
+        assert s not in JS, s
+
+
+# ── S439: nothing by a fixed rule ─────────────────────────────────────────────
+
+def test_only_the_chosen_row_is_bold():
+    """The readings of six pictures started at a name from the drawing (Total Market, Momentum 30, Smallcap 250, the high of the Nifty 50), and no row was marked at the start."""
+    assert not re.search(r"\brest:", JS), "a picture starts at its chosen row, and that is one of its own"
+    assert "o.strong" not in JS and "?'v':'n'" not in JS and "r.n,'v')" not in JS
+    assert set(re.findall(r"called\(.*?,([^,()]*(?:\[[^\]]*\]\[\d\])?)\)[+)]", JS)) <= {"i===on", "i===P[on][1]", "j===P[on][0]&&i===P[on][1]", "j===P[on][0]"}
+    assert not re.search(r"\bframe\([^{]*\{n:[^,]*,near:true", JS), "a picture of rows or columns is drawn by picks, which frames the chosen one"
+    assert JS.count("picks(") == 10 and "first:R.findIndex(r=>r.m)" in JS
+
+
+def test_the_chosen_row_is_framed_from_the_start_and_a_touch_chooses_another():
+    js = """const log=[],scrub={value:0,on:{},addEventListener(k,f){this.on[k]=f}},f={_paint(){log.push(['paint',o.rest,o.draw(1,1).svg])}},$=()=>scrub,frame=(f,o)=>log.push(['first',o.rest,o.draw(1,1).svg]),requestAnimationFrame=g=>g();
+""" + cut("indices", "function picks(", "\n/* a name in a picture") + """
+const o={tip:i=>'row '+i,draw:(w,g,on)=>({svg:'bold'+on+'<g class="cur"></g>',cur:i=>'['+i+']'})};picks(f,o,3);log.push(scrub.value);
+scrub.on.pointerdown();scrub.value=2;scrub.on.pointerdown();scrub.on.pointerup();scrub.on.keyup({key:'Tab'});scrub.value=1;scrub.on.keyup({key:'ArrowLeft'});const out=log;"""
+    assert said(js, [{"_x": 0}])[0] == [["first", "row 3", 'bold3<g class="on">[3]</g><g class="cur"></g>'], 3, ["paint", "row 2", 'bold2<g class="on">[2]</g><g class="cur"></g>'], ["paint", "row 1", 'bold1<g class="on">[1]</g><g class="cur"></g>']]
+
+
+def test_the_picture_of_the_price_starts_at_the_size_its_headline_names():
+    piece = "let text='';const part=(k,f)=>f(),$=()=>({set textContent(v){text=v}});" + cut("indices", "let lone=0;", "let pickd=") + "const out=[lone,text];"
+    use = {k: [1, 9, 5] for k in "abc"}
+    size = lambda *pe: {"SIX": [{"n": n, "k": k} for n, k in zip(("Nifty 50", "Midcap 150", "Smallcap 250"), "abc")], "BY": {k: {"pe": p} for k, p in zip("abc", pe)}, "HELD": {"use": use}}  # noqa: E731
+    got = said(piece, [size(4, 4, 6), size(6, 4, 6), size(6, 6, 6), size(None, None, None), size(4, 4, 4)], "const num=n=>({1:'one',2:'two',3:'three'})[n],cap=s=>s[0].toUpperCase()+s.slice(1);")
+    assert got == [[2, "Of the three sizes, only the Smallcap 250 costs more than on its middle day."], [1, "Of the three sizes, only the Midcap 150 costs less than on its middle day."],
+                   [0, "All three sizes cost more than on their middle day."], [0, "No price to profit has come in yet."], [0, "None of the three sizes costs more than on its middle day."]]
+
+
+def test_the_marks_are_named_by_their_looks():
+    assert "colour of the text" not in HTML + JS and JS.count("DARK+") + JS.count("${DARK}") == 2 and '<span class="byday">Dark</span><span class="bynight">White</span>, filled' in HTML
+    assert "(prefers-color-scheme:dark){.byday{display:none}" in CSS and ".deep .byday{display:none}" in CSS
+    assert "<td><b>${p1(HELD.fall" not in JS

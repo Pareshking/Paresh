@@ -23,6 +23,10 @@
 .fx>div:first-child{border-block-start:1px solid var(--hair)}
 .fx dt,.fx dd span{color:var(--ink2)}.fx .sub{display:block}
 .fx+.fine,.fx+.out{margin-block-start:var(--s3)}
+/* figures of two days or of several indices: what they have in common stands once, in the head (S437) */
+.nowago .was{color:var(--ink2);font-weight:var(--w-text)}.nowago thead td{text-align:start;padding-inline-start:0;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}.nowago+.fx>div:first-child{border-block-start:0}.six .nowago,.six .nowago+.fx{max-inline-size:44rem}
+/* the colour of the letters by its looks: dark by day, white on a dark screen and in the dark part (S439) */
+.bynight{display:none}@media (prefers-color-scheme:dark){.byday{display:none}.bynight{display:inline}}.deep .byday{display:none}.deep .bynight{display:inline}
 /* ---- the first screen of Indices: six rows, and under them one picture over the whole width on its own ground ---- */
 /* where the squares stood (the vote of 31 December) */
 .habit{margin-block-start:var(--s6);max-inline-size:44rem}#records{--mktl2:color-mix(in srgb,var(--mktl) 48%,var(--mktp))}#records>div{background:color-mix(in srgb,var(--mkt) 9%,var(--z1));padding:var(--s4);margin-block-end:var(--s5)}
@@ -109,7 +113,7 @@
 }
 @media (min-width:48em) and (max-width:63.99em){.fh,.st>summary{grid-template-columns:7rem minmax(0,1fr) minmax(0,1.5fr) 1.1rem;gap:0 var(--s4)}.fam{grid-template-columns:.8rem minmax(0,1fr) 6.5rem}}
 @media (max-width:47.99em){
-  .onph{display:block}.onph.inl{display:inline;padding:0}.u,.offph{display:none}.six{margin-block-start:var(--s4)}.scene{padding-block:var(--s5) var(--s4);margin-block-start:var(--s5)}.scene .two{gap:var(--s2)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
+  .onph{display:block}.onph.inl{display:inline;padding:0}.u{display:none}.six{margin-block-start:var(--s4)}.scene{padding-block:var(--s5) var(--s4);margin-block-start:var(--s5)}.scene .two{gap:var(--s2)}.no-pick .lead-band{padding-block-start:.7rem}.no-pick .kick{gap:0}
   .sh,.six .it>summary{grid-template-columns:minmax(5.85rem,2.35fr) repeat(2,minmax(0,1fr)) minmax(0,1.14fr) minmax(0,1.2fr) minmax(0,1fr) .7rem;gap:0 .25rem}
   .sh{font-size:var(--f-min)}.nm small{font-size:var(--f-min)}.six .nm b{font-size:var(--f-plain);white-space:nowrap}
   .six .it>summary::after{inline-size:.45rem;block-size:.45rem}

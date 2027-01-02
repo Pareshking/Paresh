@@ -58,7 +58,7 @@ def test_the_styles_are_shown_from_their_first_whole_year():
     piece = cut("indices", "const ST=Object.keys(HELD.cal)", ",P=ST.flatMap") + ";const out=YR;"
     assert said(piece, [dict(YEAR="2027", HELD={"cal": {"Momentum": {"2021": 1.0, "2027": 0.1}, "Low volatility": {"2017": 1.7, "2027": 0.0}}})]) == [list(range(2017, 2028))]
     page = (LOOK / "pages" / "indices" / "page.js").read_text(encoding="utf-8")
-    assert "rest:tp(YR.length-1)" in page and "c=(w-g-nw)/10" not in page
+    assert page.count("YR.indexOf(TOLDYEAR)") == 2 and "c=(w-g-nw)/10" not in page
 
 
 def test_the_names_of_a_wide_table_stay_when_it_is_pushed_sideways():
