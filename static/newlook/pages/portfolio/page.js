@@ -117,7 +117,7 @@ const young=id=>{const y=Y(id),name=YN[id];if(!y)return`<div class="lead-band on
         <p class="mo">${each}${y.b==null?` The ${y.index}’s close of ${longDay(END)} has not come.`:''}</p>${y.high&&run?nowRow(y.last,run,y.high,INDEXED(id,y)?'index':'market'):''}</article>
       <p class="begins">${id==='small'?'That index is the nearest there is: this portfolio chooses from companies smaller than those in it.':id==='n500'?'It is the index this portfolio chooses its shares from.':`${y.joined?TWOIX(y)+' NSE':'NSE'} announced ${y.joined?'that index':'its own Nifty 1000 index'} only on ${longDay(RU.n1000[0])} ${YR4(RU.n1000[0])}; its daily file has it since ${longDay(RU.n1000[1])}.`}</p>
       ${fig('c-'+id)}${(t=>t?fine(t):'')(leftOut(y))}
-      <p class="fine"><b>Nothing before that:</b> only <a class="inl" href="portfolio?list=total">the Total Market portfolio</a> has earlier months. Every trade, and the files to check them with, are shown there alone too.</p></div>
+      ${id==='n500'?'<p class="fine"><b>Earlier years:</b> the same rule with shares of the Nifty 500, year by year, on <a class="inl" href="backtest">Backtest</a>. Every trade, and the files to check them with, are shown for <a class="inl" href="portfolio?list=total">the Total Market portfolio</a> alone.</p>':`<p class="fine"><b>Nothing before that:</b> only <a class="inl" href="portfolio?list=total">the Total Market portfolio</a> has earlier months. Every trade, and the files to check them with, are shown there alone too.</p>`}</div>
       ${twenty(id,y)}
     </div>
     <div class="can"><div><h2 class="h4">What can be said already</h2><dl class="facts">${facts}${sold}</dl>${fine(note)}${y.whole?fine('<b>And the smallest sum?</b> '+wholeLine(y.whole)):''}</div>
