@@ -19,6 +19,7 @@ No figure, table, picture or part of a page is gone. These are sentences. The us
 | 13 | Backtest | "none is off by more than 0.1%" (the Nifty 500 before February 2012) | no note holds the count | the comparison and its date |
 | 14 | Backtest | "We tried 1,080 kinds of it" | neither the study register nor the record of tests names it | nothing |
 | 15 | Backtest | "Seven sales … 6 to 18 trading days old" | no note holds the count | the rule: a company taken over is sold at its last price |
+| 16 | Market | "A rising index with few rising shares was followed by falls and by rises" | no count behind it | nothing |
 
 ## One way of counting a company's profit (S448)
 Insurers and holding companies now count as filed in every column, as banks did: what they earn on money is their business, not a one-time gain. HDFC Life stood at +0.3% in one
