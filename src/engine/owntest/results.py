@@ -14,7 +14,7 @@ import pandas as pd
 
 from src.engine.metrics import drawdown
 from src.engine.owntest import account as ac
-from src.engine.owntest.counts import four
+from src.engine.owntest.counts import four, sig
 from src.engine.owntest.panel import Panel
 from src.engine.owntest.settings import Test
 
@@ -148,8 +148,9 @@ def waits(a: ac.Account) -> dict:
 
 # ── one run ───────────────────────────────────────────────────────────────────
 
-def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows: bool = True) -> dict:
-    """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each)."""
+def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows: bool = True, lines: bool = False) -> dict:
+    """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each). `lines`: the daily closes of both under "line" and "index",
+    for owntest/measures; those two are no JSON."""
     r = test.rules
     tell = None if beat is None else (lambda part: beat(part / (2 if r.amount else 1)))
     p.beat = None if tell is None else (lambda: tell(0.0))      # the scoring of 6,900 reviews comes before the first of them is traded
@@ -177,7 +178,7 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
         index_before_2010=part(x, None, "2009-12"), index_since_2010=part(x, "2010-01", None),
         lakh=pct(line.iloc[-1] / line.iloc[0], 4), lakh_after_tax=pct(taxed.iloc[-1] / taxed.iloc[0], 4), index_lakh=pct(ix.iloc[-1] / ix.iloc[0], 4),
         years=years, years_ahead=[sum(y[2] > y[3] for y in full), len(full)],
-        month_ends=[1.0, *(pct(v, 4) for v in np.exp(m.cumsum()))], index_month_ends=[1.0, *(pct(v, 4) for v in np.exp(x.cumsum()))],
+        month_ends=[1.0, *(sig(v, 7) for v in np.exp(m.cumsum()))], index_month_ends=[1.0, *(sig(v, 7) for v in np.exp(x.cumsum()))],      # the change of one month is read from two of them
         bought=len(a.trades), sold=len(sold), sold_a_year=pct(len(sold) / span), won=pct(100 * np.mean([t.result > 0 for t in sold]), 0) if sold else None,
         middle_result=pct(100 * np.median([t.result for t in sold])) if sold else None,
         days_held=pct(np.median([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), 0) if sold else None,
@@ -187,4 +188,6 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
         out["amount"] = dict(start=r.amount, end=pct(r.amount * line.iloc[-1], 0), end_after_tax=pct(r.amount * taxed.iloc[-1], 0), too_dear=a.whole.get("too_dear", 0))
     if rows:
         out["trades"] = trade_rows(p, a, p.lag(r))
+    if lines:
+        out |= dict(line=line, index=ix)
     return out
