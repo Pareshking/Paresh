@@ -86,7 +86,7 @@
   --wx-450:450;--wx-480:480;--wx-550:550;--wx-560:560;--wx-620:620;
   /* space between things; space inside a thing is written where it is used */
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.25rem;--s7:3.5rem;--s8:5.5rem;
-  --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem; /* the page's side margin; the height of the header that stays */
+  --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem;--barh:0px; /* the page's side margin; the height of the header that stays; that of the whole header (slimBar sets it) */
   --mark:140px; /* the corner at the bottom right where the host lays its own marks over the page (137 x 46 px measured, 139 x 41 for the owner): nothing to press stands there */
   --split:minmax(0,1fr) minmax(0,1.75fr);--cgap:clamp(2.5rem,5vw,5rem); /* words beside a picture */
   /* corners: a mark, a small box, a box, a panel, a pill */
@@ -161,6 +161,11 @@ h3,.h3{font-size:var(--f-h3);line-height:1.15;font-weight:var(--w-strong);text-w
 /* the headline underlines the list, the market or a date in its own colour */
 h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em;text-decoration-skip-ink:none}
 h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(--mkt)}h1 em.date{text-decoration-color:var(--fill)}
+/* words in a sentence that open something when they are pressed: a dotted line in grey and a small arrow down, as at the words of the Screener's headline. A thick full line, orange or blue, is the key to a colour (h1 em) and does nothing */
+.press{position:relative;border:0;background:none;padding:0;font:inherit;font-stretch:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-align:start;text-decoration:underline dotted var(--ink2);text-decoration-thickness:max(1.75px,.06em);text-underline-offset:.16em;text-decoration-skip-ink:none}
+.press::before{content:"";position:absolute;inset:-.6rem -.2rem}/* room for a finger */
+.press::after{content:"";display:inline-block;inline-size:.2em;block-size:.2em;border:solid var(--ink2);border-width:0 max(1.75px,.05em) max(1.75px,.05em) 0;rotate:45deg;margin-inline:.16em .08em;translate:0 -.22em}
+.press:is(:hover,[aria-expanded=true])::after{border-color:var(--ink)}.press:is(:hover,[aria-expanded=true]){text-decoration-color:var(--ink)}
 @media (max-width:47.99em){
   h1{font-stretch:80%;line-height:1.02}h1 span{display:inline}
   .say{line-height:1.42}.one{font-size:var(--fx-175);line-height:1.4}
@@ -355,21 +360,24 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
   .is-wide .bar-in{grid-template:"site site" auto "pick asof" auto/auto 1fr}
   .is-wide .asof{text-align:end}
 }
-/* phone: the choice leaves with the page and comes back as a slim bar when the reader scrolls up */
+/* the whole bar, the menu with it, comes back over the page when the reader scrolls up (slimBar), when the keys stand in it, and stays while its menu is open. It is moved by its own offset, not by a transform: the fixed tabs live inside it */
+.bar.full,.bar:has(:is(.site,.pick,.asof) :focus-visible,.menu:popover-open){position:sticky;inset-block-start:0!important}
+@media (min-width:48em) and (max-width:74.99em){.bar{position:sticky;inset-block-start:-12rem}}
+@media (prefers-reduced-motion:no-preference){.bar:is(.full,.away){transition:inset-block-start var(--m-bar) ease-out}}
+/* phone: the choice leaves a little later than the rest of the bar */
 @media (max-width:47.99em){
   html{scroll-padding-top:4rem}
   .asof a{display:block;line-height:2.75rem}
   .bar{position:sticky;inset-block-start:calc(-1*var(--navh,0px))}
   .bar-in{padding-block-end:.25rem}
-  /* moved by its own offset, not by a transform: the fixed tabs live inside it */
-  .bar.away:not(:has(:focus-visible)){inset-block-start:-9rem}
+  .bar.away{inset-block-start:-9rem}
   .stops{font-size:var(--fx-165)}
   /* and so does the slim bar */
   .bar[data-on=z2]{background:var(--z2)}.bar[data-on=z3]{background:var(--z3)}
-  .bar[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft2);--focus:var(--night-ink);--bg:var(--t4);background:var(--t4)}
+  .bar[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft2);--focus:var(--night-ink);--bg:var(--t4);background:var(--t4);color:var(--ink)}
+  /* its opened menu is a light sheet of the page, whatever the bar lies on */.bar[data-on=deep] .menu{--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair)}
 }
 @media (max-width:22.4em){.stops{font-size:var(--f-small);font-stretch:84%}.stops a{padding-inline:.1rem}}
-@media (max-width:47.99em) and (prefers-reduced-motion:no-preference){.bar{transition:inset-block-start var(--m-bar) ease-out}}
 /* each tab fills as its part is read (tied to the scroll; a plain marker where the browser cannot). The part says which tab: .tab-a, .tab-b, .tab-c, .tab-d, in the order of the tabs */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (timeline-scope:--a){
   :root{timeline-scope:--a,--b,--c,--d}

@@ -270,11 +270,20 @@ const still=fn=>{const mid=innerHeight*.45;let a=null,d0=1e9;if(scrollY>40)$$(HO
   const t=a?.getBoundingClientRect().top;fn();if(!a)return;const n=a.getBoundingClientRect();if(n.height>1&&Math.abs(n.top-t)>.5){quiet=performance.now()+300;scrollBy({top:n.top-t,behavior:'instant'})}};
 /* change(what to do, what to say to a reader who listens) */
 const change=(fn,say)=>{const run=()=>{still(fn);$('#say').textContent=say};if(document.startViewTransition&&!calm.matches){const t=document.startViewTransition(run);[t.ready,t.finished].forEach(q=>q.catch(()=>{}))}else run()};
-/* ---------- slim bar ----------
-   phone: the choice leaves with the page and comes back, as a slim bar, as soon as the reader scrolls up */
+/* ---------- the bar comes back ----------
+   on its way down a page the bar leaves with it, and comes back whole, the menu with it, as soon as the reader scrolls up a little (.full); on the way down it goes again (.away). It lies over the page:
+   nothing of the page moves. At the top it stands as it always did. A jump to a part of the page brings none, or it would lie on the heading one jumped to; an open menu keeps it, and so do the keys
+   when they stand in it (theme.css). --barh: how high it is, for what sticks under it */
 function slimBar(){
-  const hdr=$('#bar');let lastY=null,ran=0;QUEUE.do(hdr,()=>{lastY??=scrollY});
-  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y);if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
+  const hdr=$('#bar'),menu=$('#menu'),root=document.documentElement;let lastY=null,ran=0,jump=0;QUEUE.do(hdr,()=>{lastY??=scrollY;const h=()=>root.style.setProperty('--barh',hdr.offsetHeight+'px');h();new ResizeObserver(h).observe(hdr)});
+  const is=(full,away)=>{hdr.classList.toggle('full',full);hdr.classList.toggle('away',away)};
+  addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))jump=performance.now()+1500},true);addEventListener('popstate',()=>{jump=performance.now()+1500});for(const t of['wheel','touchmove','pointerdown'])addEventListener(t,()=>{jump=0},{passive:true});
+  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y),now=performance.now(),h=hdr.offsetHeight;lastY=y;if(now<quiet)return;
+    if(y<2){ran=0;return is(false,false)}if(now<jump){jump=now+250;ran=0;return is(false,y>=h)}
+    /* the frame is bringing him to his place (Back, a reload) */const F=window.__newlook?.S;if(F?.stay&&!F.hands)return;
+    ran=d*ran<0?d:ran+d;if(y<h)hdr.classList.remove('away');else if(ran>6){if(!menu?.matches(':popover-open'))is(false,true)}else if(ran<-6)is(true,false)},{passive:true});
+  /* a reading line that stands at the bar's foot goes with it */
+  hdr.addEventListener('transitionend',()=>$$('.rd-far').forEach(q=>nearRd(q.closest('figure'))));
 }
 /* ---------- Back ----------
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */

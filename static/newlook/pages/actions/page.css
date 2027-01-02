@@ -129,7 +129,7 @@
 @media (max-width:47.99em){.ac .under .scroll thead th:first-child{inline-size:48%}.ac .under .scroll tbody th{line-height:1.35;font-weight:var(--w-text)}.ac .under .scroll tbody th::first-line{font-weight:var(--w-strong)}.ac .under .scroll :is(th,td){padding-inline:.45rem}.ac .under .scroll thead th{font-stretch:90%}
 /* the answer to a touch stays under the bar while the picture is read: these pictures are taller than the screen */
 .held{background:var(--bg)}.held:has(+.plot.live){position:sticky;inset-block-start:0;z-index:4;box-shadow:0 .3rem 0 var(--bg),0 calc(.3rem + 1px) 0 var(--hair)}
-body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}
+body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}body:has(.bar.full) .held{inset-block-start:var(--barh,0px)}
 .ac .kick{flex-wrap:wrap;gap:0 .4rem}}
 /* the sum of the orders in four lines */
 .adds{display:grid;grid-template-columns:auto auto;justify-content:start;margin-block-end:.4rem}.adds b{text-align:end;white-space:nowrap;padding-inline-start:2rem}.adds :nth-last-child(-n+2){border-block-start:1px solid var(--hair)}
