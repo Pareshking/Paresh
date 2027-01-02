@@ -818,6 +818,8 @@ const PCT='%',onOff=(t,nm,f)=>[['off','Off'],['on',t,nm,f]];
 const GR=[['now','Today’s rule'],['buy','Ask more before buying'],['out','Leave out'],['pick','How the strongest are found'],['sell','More reasons to sell'],['when','The day it looks and trades'],['mkt','When the whole market is weak'],['money','How the money is split'],['cost','Costs, tax and orders']];
 /* how many shares a list of `n` holds when the reader names no number: 4% of it, at least five (settings.py, _numbers) */
 const AUTO=n=>n===500?20:Math.max(5,Math.round(n*.04));
+/* until the file of opening prices is there (src/loaders/own_test_tables.py) the choice says so, and the test does not start */
+const NO_OPEN='The next day’s open cannot be tested yet: the file of opening prices is still to be made.';
 const SX=[
 /* ---- today's rule ---- */
 {id:'list',g:'now',n:'List of shares',w:'Each list as it stood on each date. Another list also sets how many shares are held, unless you choose that yourself.',d:'n500',o:Object.entries(LIST).map(([k,v])=>[k,v[0],null,k==='n500'?'':`From ${v[3]}, with ${AUTO(v[1])} shares. Not among the 165 changes we tested`]),c:v=>LIST[v][0],k:'index universe midcap smallcap microcap total market 750 next 50 nifty'},
@@ -894,7 +896,7 @@ const SX=[
 {id:'thin',g:'cost',n:'Dearer for shares little traded',w:'The gap between buying and selling price is wider there.',d:'off',o:onOff('On'),c:()=>'dearer for shares little traded',k:'liquidity slippage spread impact'},
 {id:'early',g:'cost',n:'Costs of the time before 2010',w:'3% to 2000, 1.2% to September 2004, 1% to 2009.',d:'on',o:[['on','On'],['off','Off: today’s cost in every year',null,'It flatters the early years']],c:()=>'today’s cost before 2010 too',k:'fees old costs'},
 {id:'fail',g:'cost',n:'A share that failed before 2010',w:'Its last price is often not known. Half is our guess, named as such.',d:'50',o:[['50','Sold at half its last price']],own:[Nr('at',PCT+' of its last price',0,100)],c:v=>`failed shares sold at ${v}%`,k:'delisted bankrupt survivorship'},
-{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before. The next day’s open cannot be tested yet: the file of opening prices is still to be made.',d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
+{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before.'+(D.opens?'':' '+NO_OPEN),d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
 ];
 const SB=Object.fromEntries(SX.map(s=>[s.id,s]));
 /* the twelve ready sets: what each changes, where a setting can say it; '=' where the set has its own way and no setting says it exactly */
@@ -952,7 +954,7 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
   if(pl!=='='&&pl!=='auto'&&+pl<n)q('place',`It would sell what it has just bought: ${PL1(n,'share')} ${n===1?'is':'are'} bought, and all below ${ord(+pl)} place are sold.`);
   if(r&&rk&&!B.length&&val(d,'rsi')!=='L55'&&r[1]<=rk[0])q('rsi',`It would sell what it has just bought: bought at an RSI of at most ${r[1]}, sold below ${rk[0]}.`);
   const g=val(d,'large'),k=val(d,'list');if(g==='n50'&&k==='n50'||g==='n100'&&['n50','n100','next50'].includes(k))q('large',`No share is left: the list is the ${LIST[k][0]}, and “The largest companies” takes the Nifty ${g.slice(1)} out.`);
-  if(val(d,'fill')==='open')q('fill','The next day’s open cannot be tested yet: the file of opening prices is still to be made.');/* S425 */
+  if(val(d,'fill')==='open'&&!D.opens)q('fill',NO_OPEN);
   return B}
 /* what the reader should know before the figures */
 function notes(d,r){const N=[],[i0,i1]=range(d),L=listOf(d),v=k=>val(d,k);

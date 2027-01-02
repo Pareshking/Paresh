@@ -1,4 +1,5 @@
-"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value.
+"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value,
+and, for a test at the next day's open alone, each day's first price (S425).
 
 The prices are the two files today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date.
 
@@ -27,6 +28,11 @@ FROM_BENCHMARKS = {"nifty_500": "nifty500", "nifty_50": "nifty50"}
 def _file(name: str) -> Path | None:
     folder = os.environ.get("BACKTEST_PAGE_FILES")
     return Path(folder) / name if folder and (Path(folder) / name).exists() else None
+
+
+def opens_there() -> bool:
+    """Whether the next day's open can be chosen: the folder, R2 or the release has its file (S425)."""
+    return _file(own_test_tables.OPENS_FILE) is not None or own_test_tables.opens_there()
 
 
 def _closes(name: str) -> pd.DataFrame | None:
@@ -89,6 +95,7 @@ def panel(key: str = "nifty_500", failed: float = 0.5) -> Panel:
     path = _file(own_test_tables.FILE)
     tables = own_test_tables.Tables.read(path) if path is not None else own_test_tables.load(cache=DATA_DIR)
     p = Panel(px, held, eh.sectors(early_lists, list(px), now), gate=gate, sector_before=before, levels=level, large=lists, tables=tables, value=value,
-              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()))
+              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()),
+              opens=lambda q: own_test_tables.open_parts(q.dates, q.cols, _file(own_test_tables.OPENS_FILE)))
     p.revision = str(report.get("revision"))
     return p

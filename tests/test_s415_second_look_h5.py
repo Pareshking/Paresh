@@ -138,9 +138,13 @@ def test_a_search_of_the_changes_without_a_hit_says_so(whole):
 
 # ── a choice no file can serve ────────────────────────────────────────────────
 
-def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
-    """"The next day's open" stood among the choices, and a reader waited for a run that cannot be made: no file of opening prices reaches the
-    site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
-    from src.engine.owntest import files
-    said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
-    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested yet" in said[0]) and said[1] == ""
+def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole, monkeypatch):
+    """"The next day's open" stood among the choices, and a reader waited for a run that cannot be made: no file of opening prices reached the
+    site (S425). Said at the choice and before the run as long as there is none; with the file both sentences go."""
+    from src.newlook.figures import backtest
+    ask = "[SB.fill.w, ..." + mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))]"
+    said, no = own_words(whole, ask), "The next day’s open cannot be tested yet"
+    assert no in said[0] and no in said[1] and said[2] == ""
+    make = backtest.make
+    monkeypatch.setattr(backtest, "make", lambda w: make(w, opens=True))
+    assert own_words(whole, ask) == ["Ranked on the evening before.", "", ""]

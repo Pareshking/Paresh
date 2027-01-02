@@ -245,7 +245,12 @@ def _as_published(base: str, cache: Path) -> Path | None:
     return path if named and _held_revision(path) == named else None
 
 
-def _named_on_r2() -> str | None:
+def there(name: str, dataset: str, base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> bool:
+    """Whether `name` could be read now: a copy on disk, R2's pointer or the release's asset. Nothing is downloaded (S425)."""
+    return (Path(cache) / name).exists() or bool(_named_on_r2(dataset) or _named_by_release(base, name))
+
+
+def _named_on_r2(dataset: str = R2_DATASETS[CLOSE_FILE]) -> str | None:
     try:
         from r2.consumers import r2_streamlit
         from src.loaders.app_source import r2_config
@@ -256,17 +261,17 @@ def _named_on_r2() -> str | None:
         from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE])
+        ref = R2DatasetReader(R2Archive(config)).resolve_current(dataset)
         PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
         return f"r2:{ref.revision_sha256}"
     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
-        logger.info("Long NSE file: its revision on R2 not read (%s).", type(exc).__name__)
+        logger.info("%s: its revision on R2 not read (%s).", dataset, type(exc).__name__)
         return None
 
 
-def _named_by_release(base: str) -> str | None:
+def _named_by_release(base: str, name: str = CLOSE_FILE) -> str | None:
     try:
-        probe = requests.get(f"{base}/{CLOSE_FILE}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
+        probe = requests.get(f"{base}/{name}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
         try:
             etag = probe.headers.get("ETag", "").strip() if probe.status_code in (200, 206) else ""
         finally:

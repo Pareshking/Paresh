@@ -72,12 +72,18 @@ def value() -> pd.DataFrame:
     return pd.DataFrame(np.exp(rng.normal(np.linspace(-1, 4, N), 0.4, (ROWS, N))), index=prices().index, columns=prices().columns)
 
 
+@functools.lru_cache(maxsize=1)
+def opens() -> pd.DataFrame:
+    """Each day's first price: a little over the close before it, as far as the share traded."""
+    return (prices().ffill().shift(1) * 1.004).where(prices().notna())
+
+
 @functools.lru_cache(maxsize=4)
 def panel(locks: bool = True, join: bool = True) -> pn.Panel:
     big = {**membership(), "baseline": {"date": "2018-01-01", "symbols": list(SECTORS)[:12]}, "changes": []}
     caps = prices().ffill() * np.linspace(1, 80, N)
     return pn.Panel(prices(), membership(), SECTORS, levels=lambda name: index(), large=lambda name: big, tables=Files() if locks else None, value=value,
-                    caps=lambda p: caps, opens=lambda p: prices().shift(1) * 1.004, join_labels=join)
+                    caps=lambda p: caps, opens=lambda p: (opens() / prices()).to_numpy("float32"), join_labels=join)
 
 
 def test(**changes) -> tuple[pn.Panel, st.Rules, ac.Account]:
@@ -194,6 +200,58 @@ def test_the_account_adds_up(changes):
         if not same_day:
             assert a.line.iloc[row + 1 - first] / line == pytest.approx(x / worth - cost, rel=1e-9)
     assert abs(sum(1 for x in a.trades if x.sold is None) - len(a.books[-1][1])) == 0
+
+
+@pytest.mark.parametrize("changes", [{}, {"shares": "5", "place": "10"}, {"half": "on"}])
+def test_at_the_next_open_the_old_book_earns_to_the_open_and_the_new_one_from_there(changes):
+    """S425. The line of every day, worked out again from the books, the closes and the opens: on the day of the orders the shares sold earn from
+    the evening before to the open, the shares bought from the open to the close, and the costs come off that day. The first day counts too."""
+    p = panel(locks=False)
+    a = ac.run(p, st.make({"from": str(FIRST), "to": str(LAST + 1), "place": "30", "early": "off", "fill": "open", **changes}).rules, books=True)
+    close = prices().ffill().to_numpy()
+    first = np.where(opens().notna(), opens(), close)                       # a share without a first price that day is dealt in at the close
+    worth = lambda book, at: book[1] + sum(u * at[j] for j, u in book[0].items())
+    dealt, line, held = {b[0]: (b[1], b[2], b[4]) for b in a.books}, [1.0], ({}, 1.0)
+    begin = a.books[0][0] - 1
+    assert a.line.index[0] == p.dates[begin] and a.line.iloc[0] == 1.0      # the rupee is counted from the evening before the first purchase
+    for d in range(begin + 1, begin + len(a.line)):
+        if d in dealt:
+            new = dealt[d]
+            step = worth(held, first[d]) / worth(held, close[d - 1]) * (worth(new, close[d]) / worth(new, first[d]) - new[2])
+            held = new[:2]
+        else:
+            step = worth(held, close[d]) / worth(held, close[d - 1])
+        line.append(line[-1] * step)
+    assert len(dealt) > 20 and np.allclose(a.line, line, rtol=1e-6, atol=0)
+
+
+def test_a_share_at_its_limit_waits_at_the_open_too_and_gets_the_open_of_the_day_it_is_free():
+    p, _, a = test(fill="open")
+    came = [(j, due, row) for kind, j, asked, row, *_ in a.waits if kind == "purchase" for due in [asked + 2]]
+    assert came and all(p.lock[due, j] > 0 and p.lock[row, j] <= 0 and row > due for j, due, row in came)
+    assert all(p.lock[x.bought, x.share] <= 0 for x in a.trades) and all(p.lock[x.sold, x.share] >= 0 for x in a.trades if x.sold is not None)
+    paid = {(x.share, x.bought): x.paid for x in a.trades if x.waited_for == "limit"}
+    got = [(paid[j, row], opens().iloc[row, j]) for j, _, row in came if (j, row) in paid and np.isfinite(opens().iloc[row, j])]
+    assert got and all(x == pytest.approx(y, rel=1e-6) for x, y in got)
+
+
+def test_the_opens_are_read_for_this_choice_alone_and_once():
+    asked, part = [], (opens() / prices()).to_numpy("float32")
+    made = lambda part: pn.Panel(prices(), membership(), SECTORS, levels=lambda name: index(), opens=lambda p: asked.append(1) or part)
+    p, rules = made(part), lambda fill: st.make({"from": str(FIRST), "to": str(LAST + 1), "fill": fill}).rules
+    ac.run(p, rules("close")), ac.run(p, rules("next"))
+    assert not asked
+    ac.run(p, rules("open")), ac.run(p, rules("open"))
+    assert len(asked) == 1 and p.open_prices(np.array([700])).part.dtype == np.float32
+    with pytest.raises(pn.Missing, match="^opening prices$"):
+        ac.run(made(None), rules("open"))
+    day = ac.run(p, rules("open")).reviews[3]["fill"]
+    short = part.copy()
+    short[day] = np.nan                                                     # a night the file was not written: no test at the close under the name of the open
+    with pytest.raises(pn.Missing, match=f"^opening prices of {p.dates[day].day} {p.dates[day]:%B %Y}$"):
+        ac.run(made(short), rules("open"))
+    short[day], short[day - 1] = part[day], np.nan                          # a day without orders is not asked for
+    ac.run(made(short), rules("open"))
 
 
 def test_a_stuck_sale_keeps_its_money_and_the_last_ranked_wait():
@@ -451,9 +509,8 @@ def check_next(p, r, a):
 
 
 def check_open(p, r, a):
-    opens = prices().shift(1) * 1.004
-    x = next(x for x in a.trades if x.waited_for == "" and np.isfinite(opens.iloc[x.bought, x.share]))
-    assert x.bought == x.asked + 2 and x.paid == pytest.approx(opens.iloc[x.bought, x.share])
+    got = [x for x in a.trades if x.waited_for == "" and np.isfinite(opens().iloc[x.bought, x.share])]
+    assert len(got) > 50 and all(x.bought == x.asked + 2 and x.paid == pytest.approx(opens().iloc[x.bought, x.share], rel=1e-6) for x in got)
 
 
 def check_daily(p, r, a):
