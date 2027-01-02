@@ -49,7 +49,7 @@ def _rest(look: Any) -> None:
     from src.ui.page_kit import safe_json
     system_param.sync_url(system_param.current())
     here = _router()
-    st.set_page_config(page_title=f"{here.title} · Paresh Patel")
+    st.set_page_config(page_title=f"{look.tab(here.title)} · Paresh Patel")
     host_history.mount()
     if not look.page.prices:
         look.draw()

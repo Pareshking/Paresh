@@ -140,13 +140,14 @@ def test_change_your_list_brings_its_box_into_sight():
 
 
 def test_an_own_share_has_the_place_it_has_in_the_plan():
-    """Shyam Metalics was 124th in the plan and 123rd under Yours: the plan counts a share the list holds under its 50-day average, Yours did not."""
+    """Shyam Metalics was 124th in the plan and 123rd under Yours: the plan counts a share the list holds under its 50-day average, Yours did not. The
+    place is the plan's alone: LOOSE, which only the reader holds, does not pass both filters and moves nobody (decided on 2 January 2027)."""
     js = script("actions")
     part = re.search(r"^const room20=.*$", js, re.M)[0] + re.search(r"^const now=.*$", js, re.M)[0]
     everyone = [dict(s="A", r=1, f=7, b=1), dict(s="HELD", r=2, f=6, b=1), dict(s="LOOSE", r=3, f=6, b=1), dict(s="MINE", r=4, f=7, b=1)]
     got = said(part + "const out=now(U750[3]).p;", [dict(U750=everyone, MINE=[dict(s="MINE")], RULE=dict(place=90, price=20), F=dict(lists=dict(total_market=dict(stay=[dict(s="HELD")], out=[])))),
                                                     dict(U750=everyone, MINE=[dict(s="MINE"), dict(s="LOOSE")], RULE=dict(place=90, price=20), F={})])
-    assert got == [3, 3]
+    assert got == [3, 2]
 
 
 def test_what_is_typed_and_not_kept_is_said():

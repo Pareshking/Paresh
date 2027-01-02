@@ -216,8 +216,8 @@ def because(reason: str) -> str:
             m = re.search(find, reason)
             if key == "52" and m:       # the engine names the part of the high that is left: 80%
                 return words % (100 - int(m[1]) if int(m[1]) >= 50 else int(m[1]))
-            if m and m[1] == "200":        # the rules from January 2027 sell below both, and the engine names the longer one
-                return "below both its averages, of 200 and 50 days"
+            if m and m[1] == "200":        # the rules from January 2027 sell below both, and the engine names the longer one; told in the order the rule is used (S438): the 50-day one would have kept it
+                return "below its 200-day average and not above its 50-day one"
             place = re.search(r"#(\d+)", reason)
             return (words.replace("%s", m[1]) if m else words.replace(" %s", "")) + (f", place {place[1]}" if place else "")
     return "left the companies it chooses from" if re.search(r"universe|index|member|list", reason, re.I) else reason

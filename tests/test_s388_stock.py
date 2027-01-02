@@ -219,13 +219,13 @@ def test_a_share_two_rules_hold():
 def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
     """On 31 December 2026 the page said of Cupid, sold at that very close, "The rule does not hold it"."""
     x = lambda k, why, n=467: {"k": k, "of": n, "why": why}  # noqa: E731
-    high, both, gone = "more than 20% below its one-year high", "below both its averages, of 200 and 50 days", "left the companies it chooses from"
+    high, both, gone = "more than 20% below its one-year high", "below its 200-day average and not above its 50-day one", "left the companies it chooses from"
     off = {"day": "2026-12-31", "price__last": "2026-12-31", "decided": False, "fill": None, "on": False, "list__held": False, "list__among": None, "list__plan": None, "fails": ["high"]}
     line = lambda sold, **k: stock_words.words(share(**off | k, sold=sold))[0]["rule"]  # noqa: E731
     cupid = line([x("tm", high), x("n1000", high)])
     assert cupid.startswith("<b>The rule for the Nifty Total Market</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> at its check it was more than 20% below its one-year high. "
                             "The rule for the Nifty 1000 sold it too, for the same reason. It buys the 20 best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
-    assert "sold it at the close of 31 December:</b> at its check it was below both its averages, of 200 and 50 days. The rule for the Nifty Total Market does not hold it. It buys" in line([x("small", both)])
+    assert "sold it at the close of 31 December:</b> at its check it was below its 200-day average and not above its 50-day one. The rule for the Nifty Total Market does not hold it. It buys" in line([x("small", both)])
     assert "The rule for the 467 smaller companies</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
     assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from its three lists" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
     held = line([x("small", gone)], on=True, list__held=True)
