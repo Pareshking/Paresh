@@ -30,6 +30,7 @@ from src.newlook.lib.systems import System
 
 MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
 OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
+LEFT_OUT = {"smaller_companies": {"month": "2026-10", "share": "STL Networks", "fell": -21.1, "with_it": -6.6, "recorded": -5.7, "found": "2027-01-02"}}     # a dated finding: no prices of it were held when the month was recorded; the record is not changed
 NOT_HELD = ()              # S389: the years before are counted by the Sunday job (scripts/build_rule_past.py, "record_rule")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json", "results_calendar.csv",
                                                       "results_calendar_meta.json", "reference/screener_quarters.csv", "reference/nse_result_parts.csv")) + (
@@ -75,14 +76,21 @@ def rule_figures(check) -> dict:
             "n1000": ["2026-11-12", nifty1000_backfill.FIRST_PUBLISHED]}
 
 
+def todays_rule(day: pd.Timestamp) -> dict:
+    """The rule from January 2027 on the same 750 and their past prices (past_prices.rule_on_past_prices), with the days between which it fell deepest."""
+    tried = past_prices.rule_on_past_prices(day=day, way=True)
+    fell = (tried.pop("way", None) or {}).get("fall") or {}
+    return {k: v for k, v in tried.items() if k != "since_1999"} | ({"fell_from": fell["from"], "fell_low": fell["low"]} if fell else {})
+
+
 def on_backtest() -> dict | None:
     """What the Backtest page prints where a reader takes it for the same as a figure of this page: {fall: its last deep fall in %, low: the week it ended,
-    years: {year: its result in %}}. There the rule from January 2027 chooses from the Nifty 500, and a fall is counted by week ends; here it is the rule
+    years: {year: [its result in %, by the rules until December 2026]}}. There the rule from January 2027 chooses from the Nifty 500, and a fall is counted by week ends; here it is the rule
     until December 2026 on the 750, by days. None without its file."""
     try:
         whole = past_prices._held(past_prices.TESTED)
         last = whole["R"]["jan"]["lastfall"]
-        return {"fall": number(last["pct"]), "low": last["low"], "years": {str(r[0]): number(r[2]) for r in whole["years"] if r[1] == 12}}
+        return {"fall": number(last["pct"]), "low": last["low"], "years": {str(r[0]): [number(r[2]), number(r[3])] for r in whole["years"] if r[1] == 12}}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("Portfolio: the figures of Backtest could not be read (%s); the page does not name them.", type(exc).__name__)
         return None
@@ -354,6 +362,12 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume))}
 
 
+def left_out(k: str, months: list[list]) -> dict | None:
+    """The share a month was recorded without, while the record still has that month with that figure."""
+    f = LEFT_OUT.get(k)
+    return f if f and any(m[0] == f["month"] and m[1] == record.LIVE and m[2] is not None and abs(m[2] - f["recorded"]) < .051 for m in months) else None
+
+
 def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
     """Both of them by name; None for one that could not be read or stops before the page's day."""
     tm, out = read["total_market"], {}
@@ -365,6 +379,8 @@ def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
         out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        if out[k] and (f := left_out(k, out[k].get("months") or [])):
+            out[k]["left_out"] = f
     return out
 
 
@@ -525,7 +541,7 @@ def make(site: Any) -> dict:
     every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
     short = names.shorts(every_name)
     out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
-    out["rule"] = past_prices.rule_on_past_prices(day=day)
+    out["rule"] = todays_rule(day)
     return {"as_of": iso(day), "F": out}
 
 

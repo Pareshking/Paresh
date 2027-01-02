@@ -326,7 +326,7 @@ def test_the_rule_on_past_prices_is_read_or_said_to_be_missing(tmp_path):
     assert past_prices.rule_on_past_prices(f) == {}
     run = {"rule": [.2, -.368], "total_market": [.1, -.19], "from": "2021-10-14", "to": "2026-11-30"}
     f.write_text(json.dumps({"total_market_universe": run}))
-    assert past_prices.rule_on_past_prices(f) == {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-14", "to": "2026-11-30"}      # the way there: tests/test_s389_rule_past.py
+    assert past_prices.rule_on_past_prices(f) == {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-14", "to": "2026-11-30", "a_year_pct": 20.0, "index_a_year_pct": 10.0}      # the way there: tests/test_s389_rule_past.py
     f.write_text("{}")
     assert past_prices.rule_on_past_prices(f) == {}
 

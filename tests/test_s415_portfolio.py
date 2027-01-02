@@ -46,7 +46,7 @@ def test_two_lists_of_one_month_carry_their_days():
 
 def test_the_random_lists_say_to_which_day_they_reach():
     """S441: and December, recorded since, is named with the reason why it is not in the count."""
-    assert "holds its first ${LUCKN>1?num(LUCKN)+' months'" in PAGE and "recorded too, but not in this count yet: the random portfolios are drawn again each Sunday" in PAGE
+    assert "are its first '+num(LUCKN)+' live months'" in PAGE and "recorded too, but not in this count yet: the random portfolios are drawn again each Sunday" in PAGE
 
 
 def test_what_came_back_is_not_called_back_while_it_is_behind():

@@ -124,12 +124,13 @@ def in_cash(path: Path = TESTED) -> list[list]:
 
 
 def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
-    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
+    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to", "a_year_pct", "index_a_year_pct"}, {} without the file. `way`: with
     how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall. `since_1999`: the fall since
     July 1999, the Backtest page's before the weekly file's."""
     try:
         run = _held(path)["total_market_universe"]
-        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
+        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"],
+               "a_year_pct": to_show(run["rule"][0] * 100, 1), "index_a_year_pct": to_show(run["total_market"][0] * 100, 1)}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
         return {}
