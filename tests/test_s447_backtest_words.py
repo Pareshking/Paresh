@@ -90,7 +90,7 @@ def test_the_same_rule_since_2010_says_why_there_is_more_than_one_figure():
     said = sentences(WHOLE)["fresh"]
     j = WHOLE["J"]
     assert said.startswith(f"Begun anew at the end of 2009, the same rule on the Nifty 500 makes {j['fresh'][1]:.1f}% a year.") and f"Carried on from 1999 it made {j['own10'][1]:.1f}%" in said
-    assert "gave 24.4 and 24.6%." in said and said.endswith("The paper portfolio picks from 750, not 500.")
+    assert said.endswith("gave 24.4 and 24.6%.")           # that the paper portfolio picks from 750 is told under the first table since S436
 
 
 def test_the_750_keep_twenty_shares_and_an_old_address_still_means_thirty():

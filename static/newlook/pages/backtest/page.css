@@ -16,10 +16,12 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .pairbox{align-self:end;min-inline-size:0}#pairs{border-collapse:collapse;inline-size:100%}
 #pairs caption{text-align:start;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);padding-block-end:.2rem}
 #pairs thead th{text-align:start;font-weight:var(--w-name);font-size:var(--f-small);color:var(--ink2);padding-block-end:.1rem}
-#pairs tbody th{text-align:start;font-weight:var(--w-name);line-height:1.15;padding-inline-end:1rem;inline-size:36%}#pairs tbody th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
-#pairs td{inline-size:32%;padding-inline-end:1rem}#pairs tbody tr>*{border-block-start:1px solid var(--hair);padding-block:.5rem .4rem}
+#pairs tbody th{text-align:start;font-weight:var(--w-name);line-height:1.15;padding-inline-end:1rem;inline-size:46%}#pairs tbody th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
+#pairs td{inline-size:27%;padding-inline-end:1rem}#pairs tbody tr>*{border-block-start:1px solid var(--hair);padding-block:.5rem .4rem}
 #pairs td b{display:block;font-size:var(--f-h2);line-height:1;font-weight:var(--w-big);font-stretch:90%}
-#pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--stripe)}#pairs td i.m{background:var(--mkt)}#pairs tfoot td{padding:0;font-size:var(--f-small);line-height:1.35;color:var(--ink2)}#pairs tfoot td b{display:inline;line-height:inherit;font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}
+#pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--stripe)}#pairs td i.m{background:var(--mkt)}
+/* the two parts of the whole time are smaller than it; the line under the last three years belongs to them; the deepest falls have no bar */
+#pairs .in td b{font-size:clamp(1.5rem,2vw,1.9rem)}#pairs tr.sub>*{border:0;padding-block:0 .4rem;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2)}#pairs .sub td b{font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}#pairs .fl td b{font-size:var(--f-lead);font-stretch:100%;font-weight:var(--w-name);white-space:nowrap}
 /* ---- the long line: dark, from edge to edge ---- */
 .bt .hero{padding-block:var(--s4) var(--s6)}
 .hero .viz{margin-inline:0;position:relative}
@@ -83,7 +85,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
   .bt .part:not(.full){grid-template-rows:repeat(7,auto) 1fr}
   .bt .part.full.wh{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.bt .part.full>.hd{grid-row:1/3}.bt .part.full>.hd~.one{align-self:end}
   .bt .part.flip{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.bt .part.flip>*{grid-column:2}.bt .part.flip>.pic{grid-column:1}
-  .bt .lead-band{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.bt h1 span:first-child{display:block}.bt h1{font-size:var(--f-big)}/* three lines: the first sentence whole on the first */
+  .bt .lead-band{grid-template:auto 1fr/minmax(0,1.35fr) minmax(0,1fr)}.pairbox{grid-area:1/2/3/3}.deepline{grid-area:2/1;max-inline-size:44rem}.bt h1 span:first-child{display:block}.bt h1{font-size:var(--f-big)}/* three lines: the first sentence whole on the first */
   .under3{grid-template-columns:1fr 1fr}.bt .part.full>.sure{grid-column:2;grid-row:2}
   .opentab .scroll{max-block-size:none;overflow:visible;border:0;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--cgap);align-items:start;margin-block-start:var(--s4)}.opentab .scroll table{table-layout:fixed}.opentab .scroll th{white-space:normal}.opentab .scroll :is(th,td){line-height:1.25;padding-inline:.35rem}.opentab .scroll :is(th,td):first-child{inline-size:25%;padding-inline-start:0}
   .rulegrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
@@ -124,7 +126,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .ofjan{font-style:normal;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);line-height:1.3;border:1.5px dashed var(--ink2);border-radius:var(--r-box);padding:.4rem .8rem .25rem;inline-size:fit-content}p.ofjan{margin-block-end:var(--s4)}.bt .ofjan+.part{margin-block-start:0}
 .qa>summary .ofjan{grid-column:1;font-size:var(--f-small);padding:.15rem .5rem .05rem;margin-block-start:.2rem}
 .ofjan[hidden],.onemore[hidden]{display:none}.onebox{display:flow-root}
-.deepline{margin-block-start:.55rem;font-size:var(--f-note);line-height:1.35;color:var(--ink2);text-wrap:pretty}.deepline b{color:var(--ink)}
+.deepline{font-size:var(--f-note);line-height:1.35;color:var(--ink2);text-wrap:pretty}.deepline b{color:var(--ink)}
 /* the held day's answer stands where the invitation stood: both keep the room of the longer one */
 .hq{display:grid;flex:1 1 22rem;min-inline-size:0;line-height:1.35}.hq>span{grid-area:1/1;align-self:center}.hq .off{visibility:hidden}
 .w s,.sells s,.second s{color:var(--ink2);text-decoration-thickness:1.5px}.sells li>b{font-weight:var(--w-strong)}
@@ -156,8 +158,8 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 @media (max-width:74.99em){.stops a.go b{padding:.4rem .6rem .2rem}.tenl{grid-template-columns:1fr 1fr}}
 @media (max-width:63.99em){.three,.three.two2,.cols3,.found,.ten,.tenl{grid-template-columns:minmax(0,1fr)}.pairup,.bt .qa>div,.bt .qa>div.half{grid-template-columns:minmax(0,1fr)}.lst{columns:2}}
 @media (max-width:47.99em){
-  .bt .lead-band{padding-block-end:.7rem;gap:.55rem}
-  #pairs tbody th small:not(.stay){display:none}#pairs tbody th{inline-size:38%;padding-inline-end:.5rem}#pairs tbody tr>*{padding-block:.3rem .25rem}#pairs caption{padding-block-end:0}.deepline{margin-block-start:.3rem;font-size:var(--f-small)}#pairs td b{font-size:var(--f-fig)}#pairs td{padding-inline-end:.6rem}
+  .bt .lead-band{padding-block-end:.5rem;gap:.5rem}
+  #pairs tbody th{inline-size:43%;padding-inline-end:.4rem}#pairs td{inline-size:28.5%}#pairs tbody tr>*{padding-block:.22rem .14rem}#pairs tbody tr.sub>*{padding-block:0 .14rem}#pairs .fl td b{font-size:var(--f-body)}#pairs caption{padding-block-end:0}.deepline{font-size:var(--f-small)}#pairs td b{font-size:var(--f-fig)}#pairs td{padding-inline-end:.6rem}
   .bt .hero{padding-block:.5rem var(--s6)}.hero .viz>.rd{padding-inline-end:var(--gut)}
   .taxsw{position:static;padding-inline:var(--gut);margin-block-start:.6rem}.taxsw .seg label>span{min-block-size:2.75rem}
   .hb button{padding-inline:.75rem}
@@ -249,6 +251,8 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 .ochip{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-block-size:2.75rem;padding:.15rem .75rem 0 1rem;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-weight:var(--w-name);white-space:nowrap;cursor:pointer}.ochip .ic{inline-size:.8rem;block-size:.8rem;margin-block-start:-.15rem}@media (hover:hover){.ochip:not(.bad):hover{background:var(--ink2)}}
 .ochip.bad{background:var(--fill);color:var(--onfill)}
 #o-go{grid-area:g;inline-size:7.5rem;padding-inline:.5rem}
+/* a long name takes two lines on a phone, so that its cross is never under the button beside it */
+@media (max-width:47.99em){.ochip{max-inline-size:100%;white-space:normal;text-align:start;line-height:1.05;gap:.4rem;padding:.1rem .65rem 0 .8rem;font-size:var(--f-note)}.ochip .ic{flex:none}}
 /* ---- settings ---- */
 .oset .find{max-inline-size:none}.ofound{margin-block:.55rem .3rem}
 .ogrp{border-block-end:1px solid var(--hair)}.ogrp>summary,.oset1>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem}.ogrp>summary::-webkit-details-marker,.oset1>summary::-webkit-details-marker{display:none}

@@ -69,13 +69,22 @@ def sectors_elsewhere(whole: dict) -> dict | None:
 
 def older_rules_on_the_750(last: str) -> dict | None:
     """What Portfolio tells of the rules until December on the shares of the Nifty Total Market (counted on Sundays: scripts/build_rule_past.py,
-    "record_rule"): their last whole year worked out before the record, and how many of 100 lists drawn by chance they beat. None while the site lacks it."""
+    "record_rule"): their last whole year worked out before the record, all those years together beside the shares' own index, and how many of 100 lists
+    drawn by chance they beat. None while the site lacks it."""
     from src.newlook.lib import past_prices
     told = past_prices.counted("record_rule", pd.Timestamp(last)) or {}
     if not told.get("years") or told.get("all_months") is None:
         return None
     fall = (told.get("fall") or {}).get("a")
-    return {"n": 750, "fall": fall, "year": [int(told["years"][-1][0]), told["years"][-1][1]], "luck": [round(told["all_months"]), told["months"][0][0]]}
+    four = told.get("four_years")
+    four = {"from": int(told["years"][0][0]), "to": int(told["years"][-1][0]), "rule": four[0], "index": four[1]} if four else None
+    return {"n": 750, "fall": fall, "four": four, "year": [int(told["years"][-1][0]), told["years"][-1][1]], "luck": [round(told["all_months"]), told["months"][0][0]]}
+
+
+def followed_on_paper() -> dict:
+    """The practice portfolios, as the record keeps them: how many, and the first month of each."""
+    from src.engine.track_record import SHADOWS
+    return {"n": len(SHADOWS), "since": {k: str(s.inception) for k, s in SHADOWS.items()}}
 
 
 def in_points(whole: dict) -> dict:
@@ -119,6 +128,7 @@ def make(whole: dict) -> dict:
     d["whole"] = bool(closes_month(last))
     d["rule"] = {"jan": rule_numbers("live"), "old": rule_numbers("december")}
     d["sec_other"] = sectors_elsewhere(whole)
+    d["practice"] = followed_on_paper()
     # how many of the changes set two things at once: from what each sets; the file counted only those of the grid
     d["R"] = {k: {**r, "either": either(r["gap"])} if r and r.get("gap") else r for k, r in d["R"].items()}          # the file of December has it rounded to fives
     d["J"] = {**d["J"], "ch": {**d["J"]["ch"], "two": sum(len(settings(c[0])) > 1 for c in whole["chg"] if c[0] in CHANGES)}}
