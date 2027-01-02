@@ -64,7 +64,8 @@ def test_what_the_last_change_did_counts_from_its_close():
 
 @pytest.mark.skipif(NODE is None, reason="node is not here")
 def test_the_browser_puts_own_shares_under_the_lines_as_the_site_does():
-    """The page counts a reader's places itself, so that nothing he holds is sent: the same places and sides as exit_watch.assess."""
+    """The page counts a reader's places itself, so that nothing he holds is sent: the same places and sides as exit_watch.assess. Each share
+    is counted as if he held it alone: his other shares do not change its place (2 January 2027)."""
     rng = np.random.default_rng(5)
     n = 160
     up50, up200, near = rng.random(n) < .5, rng.random(n) < .6, rng.random(n) < .7
@@ -78,7 +79,7 @@ def test_the_browser_puts_own_shares_under_the_lines_as_the_site_does():
     part = re.search(r"^const ALL=.*$", js, re.M)[0], re.search(r"const U750=\[\.\.\.ALL\.values\(\)\]", js)[0] + ";", re.search(r"^const room20=.*$", js, re.M)[0], re.search(r"^const now=.*$", js, re.M)[0]
     code = f"const F={json.dumps({'all': rows})},RULE={{place:40,price:20}},MINE={json.dumps(mine)}.map(s=>({{s}}));{' '.join(part)};console.log(JSON.stringify(MINE.map(m=>{{const v=now(ALL.get(m.s));return[v.p,v.past,!!v.gap]}})))"
     got = json.loads(subprocess.run([NODE, "-e", code], capture_output=True, text=True, check=True).stdout)
-    want = assess(r, mine, rules).set_index("Symbol")
+    want = pd.concat([assess(r, [s], rules) for s in mine]).set_index("Symbol")
     for s, (place, past, gap) in zip(mine, got):
         w = want.loc[s]
         assert (None if pd.isna(w["Qualified rank"]) else int(w["Qualified rank"])) == place, s

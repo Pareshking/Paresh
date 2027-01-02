@@ -1680,8 +1680,8 @@ _nav = st.navigation(_PAGES + [_moved_page(p) for p in _MOVED], position="hidden
 # Each page names itself in the browser tab ("Actions · Paresh Patel");
 # every tab read "Paresh Patel" (pre-launch audit, WCAG 2.4.2).
 _page_name = getattr(_nav, "title", None)   # a test stubs Page without one
-if _look and _look.page.name == "stock":     # the new stock page names its share, as today's does, not "Stock link"
-    _page_name = str(st.query_params.get("stock", "")).strip().upper()[:20] or "Stock"
+if _look:
+    _page_name = _look.tab(_page_name)
 st.set_page_config(page_title=f"{_page_name} · Paresh Patel" if _page_name else "Paresh Patel")
 
 # The stock page is a route of the Screener (?stock=SYMBOL). Links to it are

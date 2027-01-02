@@ -26,9 +26,10 @@ const hashId=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{re
 const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({__proto__:null,750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
 /* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
    with: the list of the address; where the address says nothing the one this entry of the history was seen with (Back: another list may have been chosen since, S422), then the kept one, which it then says;
-   else Total Market, which every link to a part of a page or a choice means */
-const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);u.searchParams.delete('sys');u.searchParams.set('list',listWord(k));try{history.replaceState({...history.state,list:k},'',u);const f=window.__newlook;if(f)f.S.search=location.search/* the page is drawn with it already: a tap on a tab draws nothing again */}catch{}};
-const listFirst=()=>{let k=listAsked();if(!k&&!location.search&&!location.hash){k=listAsked(history.state?.list||'');if(!k){try{k=listAsked(localStorage.getItem('list')||'')}catch{}if(k)listKeep(k);else try{history.replaceState({...history.state,list:'tm'},'',location.href)}catch{}}}return k||'tm'};
+   else Total Market, which every link to a part of a page or a choice means (the menu's "Find a share" names a field, not a part: the kept one). What an address or an entry names is on the screen now, so it goes along from here */
+const listHold=k=>{try{localStorage.setItem('list',k)}catch{}};
+const listKeep=k=>{listHold(k);const u=new URL(location.href);u.searchParams.delete('sys');u.searchParams.set('list',listWord(k));try{history.replaceState({...history.state,list:k},'',u);const f=window.__newlook;if(f)f.S.search=location.search/* the page is drawn with it already: a tap on a tab draws nothing again */}catch{}};
+const listFirst=()=>{let k=listAsked();if(k)listHold(k);else if(!location.search&&/^(#find)?$/.test(location.hash)){k=listAsked(history.state?.list||'');if(k)listHold(k);else{try{k=listAsked(localStorage.getItem('list')||'')}catch{}if(k)listKeep(k);else try{history.replaceState({...history.state,list:'tm'},'',location.href)}catch{}}}return k||'tm'};
 /* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
 const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
   let[i,f='']=s.split('.');if(f.length>p){const up=f[p]>'4';f=f.slice(0,p);if(up){const n=(+(i+f)+1+'').padStart(p+1,'0');i=n.slice(0,n.length-p);f=p?n.slice(-p):''}}else f=f.padEnd(p,'0');
@@ -170,18 +171,21 @@ addEventListener('pointerdown',e=>{const h=e.target.closest?.('figure.viz');$$('
   if(r.classList.contains('rd-far')||r.getBoundingClientRect().top<barFoot()){r.classList.add('rd-far');nearRd(h)}},{capture:true,passive:true});
 addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figure'),c=$('.cur',h)?.getBoundingClientRect();if(!c||!c.height||c.bottom<q.getBoundingClientRect().bottom||c.top>innerHeight)q.classList.remove('rd-far');else nearRd(h)}),{passive:true});
 let uid=0;
+/* the pictures whose table of figures is open, by name: a switch draws the picture anew, and its table stays open with the new figures in it, until the reader shuts it */
+const OPENFIGS=new Set;
 function under(host,o){
   if(!o.how&&!o.cap&&!o.table&&!o.turns)return;
   const u=el('div','under');if(o.turns){const t=el('div','turns');turns(t,o.turns,o.on);u.append(t)}
   if(o.how)u.innerHTML=howto(o.how);else if(o.cap)u.innerHTML=capt(o.cap);
   if(o.table){const b=el('button','figs','Figures'),t=folded(o.table,o.label);t.id='fig'+(++uid);t.hidden=true;b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',t.id);b.setAttribute('aria-label','Figures: '+o.label.split(/[.:]/)[0]);
-    b.addEventListener('click',()=>{t.hidden=!t.hidden;b.setAttribute('aria-expanded',!t.hidden);if(!t.firstChild)t.fill()});u.append(b,t)}
+    const k=host.id||host,show=on=>{t.hidden=!on;b.setAttribute('aria-expanded',on);if(on)t.fill();on?OPENFIGS.add(k):OPENFIGS.delete(k)};
+    b.addEventListener('click',()=>show(t.hidden));u.append(b,t);if(OPENFIGS.has(k))show(true)}
   host.append(u);
 }
 function folded(t0,label){
   const wr=el('div','scroll');wr.tabIndex=0;wr.setAttribute('role','region');wr.setAttribute('aria-label','Figures: '+label.split(/[.:]/)[0]);
-  wr.fill=()=>{const t=el('table'),hd=el('tr');t0.head.forEach(h=>{const c=el('th','',h);c.scope='col';hd.append(c)});const th=el('thead');th.append(hd);t.append(th);
-    const tb=el('tbody');t0.rows.forEach(r=>{const tr=el('tr');r.forEach((v,i)=>{const c=el(i?'td':'th','',v);if(!i)c.scope='row';tr.append(c)});tb.append(tr)});t.append(tb);wr.append(t);wr.classList.toggle('short',[...tb.rows].every(r=>r.cells[0].textContent.length<15))};
+  wr.fill=()=>{if(wr.firstChild)return;const t=el('table'),hd=el('tr');t0.head.forEach(h=>{const c=el('th','',h);c.scope='col';hd.append(c)});const th=el('thead');th.append(hd);t.append(th);
+    const tb=el('tbody');t0.rows.forEach(r=>{const tr=el('tr');r.forEach((v,i)=>{const c=el(i?'td':'th','',v);if(!i)c.scope='row';tr.append(c)});tb.append(tr)});t.append(tb);wr.append(t);wr.classList.toggle('short',[...tb.rows].every(r=>r.cells[0].textContent.length<15));queueMicrotask(()=>wr.parentNode&&sideways([wr]))};
   return wr;
 }
 /* ---------- drawing: small pieces of SVG as text. x to the right, y down, both in px ---------- */
@@ -266,24 +270,36 @@ const still=fn=>{const mid=innerHeight*.45;let a=null,d0=1e9;if(scrollY>40)$$(HO
   const t=a?.getBoundingClientRect().top;fn();if(!a)return;const n=a.getBoundingClientRect();if(n.height>1&&Math.abs(n.top-t)>.5){quiet=performance.now()+300;scrollBy({top:n.top-t,behavior:'instant'})}};
 /* change(what to do, what to say to a reader who listens) */
 const change=(fn,say)=>{const run=()=>{still(fn);$('#say').textContent=say};if(document.startViewTransition&&!calm.matches){const t=document.startViewTransition(run);[t.ready,t.finished].forEach(q=>q.catch(()=>{}))}else run()};
-/* ---------- slim bar ----------
-   phone: the choice leaves with the page and comes back, as a slim bar, as soon as the reader scrolls up */
+/* ---------- the bar comes back ----------
+   on its way down a page the bar leaves with it, and comes back whole, the menu with it, as soon as the reader scrolls up a little (.full); on the way down it goes again (.away). It lies over the page:
+   nothing of the page moves. At the top it stands as it always did. A jump to a part of the page brings none, or it would lie on the heading one jumped to; an open menu keeps it, and so do the keys
+   when they stand in it (theme.css). --barh: how high it is, for what sticks under it */
 function slimBar(){
-  const hdr=$('#bar');let lastY=null,ran=0;QUEUE.do(hdr,()=>{lastY??=scrollY});
-  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y);if(performance.now()<quiet){lastY=y;return}ran=d*ran<0?d:ran+d;lastY=y;if(y<hdr.offsetHeight)hdr.classList.remove('away');else if(ran>6)hdr.classList.add('away');else if(ran<-6)hdr.classList.remove('away')},{passive:true});
+  const hdr=$('#bar'),menu=$('#menu'),root=document.documentElement;let lastY=null,ran=0,jump=0;QUEUE.do(hdr,()=>{lastY??=scrollY;const h=()=>root.style.setProperty('--barh',hdr.offsetHeight+'px');h();new ResizeObserver(h).observe(hdr)});
+  const is=(full,away)=>{hdr.classList.toggle('full',full);hdr.classList.toggle('away',away)};
+  addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))jump=performance.now()+1500},true);addEventListener('popstate',()=>{jump=performance.now()+1500});for(const t of['wheel','touchmove','pointerdown'])addEventListener(t,()=>{jump=0},{passive:true});
+  addEventListener('scroll',()=>{const y=scrollY,d=y-(lastY??y),now=performance.now(),h=hdr.offsetHeight;lastY=y;if(now<quiet)return;
+    if(y<2){ran=0;return is(false,false)}if(now<jump){jump=now+250;ran=0;return is(false,y>=h)}
+    /* the frame is bringing him to his place (Back, a reload) */const F=window.__newlook?.S;if(F?.stay&&!F.hands)return;
+    ran=d*ran<0?d:ran+d;if(y<h)hdr.classList.remove('away');else if(ran>6){if(!menu?.matches(':popover-open'))is(false,true)}else if(ran<-6)is(true,false)},{passive:true});
+  /* a reading line that stands at the bar's foot goes with it */
+  hdr.addEventListener('transitionend',()=>$$('.rd-far').forEach(q=>nearRd(q.closest('figure'))));
 }
 /* ---------- Back ----------
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
 addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
 addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
-/* a table wider than its box says so, in a line above it, at every width */
-const sideways=boxes=>boxes.forEach(t=>{const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1});p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
+/* a table wider than its box says so, in a line above it, at every width, once. The tables of Figures ask for it themselves (folded), a page's other boxes of the class .scroll get it from tabs(): when the page is drawn, and when a fold is opened */
+const sideways=boxes=>boxes.forEach(t=>{if(t._told)return;t._told=1;const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1});p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
 /* ---------- tabs ----------
-   the tab of the part being read is marked. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
+   the tab of the part being read is marked, at the foot of the page that of the last part. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
 function tabs(more=[]){
+  const wide=()=>sideways($$('main .scroll').filter(t=>$('table',t)));QUEUE.do($('#bar'),wide);addEventListener('toggle',()=>requestAnimationFrame(wide),true);
   const links=$$('.stops a'),spots=[...links.map(a=>[a.hash.slice(1),a.hash]),...more];
   const mark=h=>links.forEach(a=>a.hash===h?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')),atTop=()=>scrollY<10&&links[0]/* a short first part: the line at 45% of the screen is in the second already */;
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(atTop()?links[0].hash:'#'+e.target.dataset.stop)}),{rootMargin:'-45% 0px -54% 0px'});
+  /* the last part on the page, whichever tab it has: one reads it, or what stands under it, when the page can go no further */
+  const end=spots.map(([id,s])=>[id,$(s)]).sort((a,b)=>a[1].compareDocumentPosition(b[1])&4?-1:1).at(-1)[0],foot=$('.foot'),atEnd=()=>scrollY>10&&scrollY+innerHeight>=document.documentElement.scrollHeight-4;if(foot&&!spots.some(([,s])=>$(s)===foot))spots.push([end,'.foot']);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(atTop()?links[0].hash:'#'+(atEnd()?end:e.target.dataset.stop))}),{rootMargin:'-45% 0px -54% 0px'});
   spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
   /* the tabs and the slim bar take the colour of the part they lie on */
   const parts=[...$$('.zone,.zone~:is(aside,figure),:is(aside,figure):has(~.zone)'),$('.foot')].filter(Boolean),tone=e=>e.dataset.tone||(e.matches('.deep')?'deep':e.matches('.s2')?'z2':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1');
@@ -291,5 +307,5 @@ function tabs(more=[]){
   /* a picture with a ground of its own (lies) counts before the part it stands in */
   LIES=e=>eyes.forEach(o=>o.observe(e));$$('.lies,.under[data-tone]').forEach(LIES);
   /* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
-  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0]);if(atTop())mark(links[0].hash)},{passive:true});
+  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0]);if(atTop())mark(links[0].hash);else if(atEnd())mark('#'+end)},{passive:true});
 }

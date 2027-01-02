@@ -478,7 +478,7 @@ def test_only_the_frame_brings_a_reader_back_to_his_place():
     told again wherever the reader rests. newlook_check.mjs plays Firefox's part and Safari's in every browser."""
     js = (STATIC / "frame.js").read_text(encoding="utf-8")
     assert "const alone = () => {history.scrollRestoration = 'manual'};" in js and "S.own = history.scrollRestoration; alone();" in js
-    assert "const mark = () => {try {alone(); history.replaceState(" in js and "function leave() {history.scrollRestoration = S.own;" in js
+    assert re.search(r"const mark = \(\) => \{try \{alone\(\); [^\n]*history\.replaceState\(", js) and "function leave() {history.scrollRestoration = S.own;" in js
     assert "scrollBy(" not in js, "a move counted from where the browser is on its way adds up with that way; jump() to a height instead"
 
 
@@ -492,7 +492,7 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
       globalThis.document = {}; const find = q => q === '#ld-line' ? line : other;
       globalThis.location = {href: 'https://x.y/guide', pathname: '/guide', search: '', hash: ''};
       globalThis.history = {}; globalThis.scrollTo = () => {};
-      menu = land = names = keepShape = header = () => {}; scope = () => ({end() {}, names: {}}); place = () => () => {}; bar = () => {told++};
+      menu = land = names = keepShape = header = asItCame = putBack = itself = () => {}; scope = () => ({end() {}, names: {}}); place = () => () => {}; bar = () => {told++};
       tell = (html, o) => {line.hidden = false; line.said = html};
       const get = (key, busy) => {S.kept.set(key, {data: {}, busy, as_of: '2026-12-31'}); S.key = key; draw()}, seen = () => line.hidden ? '' : line.said;
       const first = key => {stop(); S.drawn = ''; S.body = {}; S.html = ''; S.run = () => null; S.root = {className: 'ld', querySelector: find}; line.hidden = true}, out = {};

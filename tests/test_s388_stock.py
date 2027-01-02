@@ -219,7 +219,7 @@ def test_a_share_two_rules_hold():
 def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
     """On 31 December 2026 the page said of Cupid, sold at that very close, "The rule does not hold it"."""
     x = lambda k, why, n=467: {"k": k, "of": n, "why": why}  # noqa: E731
-    high, both, gone = "more than 20% below its one-year high", "below both its averages, of 200 and 50 days", "left the companies it chooses from"
+    high, both, gone = "more than 20% below its one-year high", "below its 200-day average and not above its 50-day one", "left the companies it chooses from"
     off = {"day": "2026-12-31", "price__last": "2026-12-31", "decided": False, "fill": None, "on": False, "list__held": False, "list__among": None, "list__plan": None, "fails": ["high"]}
     line = lambda sold, **k: stock_words.words(share(**off | k, sold=sold))[0]["rule"]  # noqa: E731
     cupid = line([x("tm", high), x("n1000", high)])
