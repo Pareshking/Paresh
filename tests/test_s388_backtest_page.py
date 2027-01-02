@@ -82,7 +82,10 @@ def test_the_page_is_handed_the_file_and_nothing_else(monkeypatch, tmp_path):
         assert got["DATA"][key] == WHOLE[key]
     assert got["DATA"]["J"] == {**WHOLE["J"], "ch": {**WHOLE["J"]["ch"], "two": got["DATA"]["J"]["ch"]["two"]}}      # the page counts these by itself (S448)
     for key in ("R", "chg"):                # their leads as the plain difference of two rates (S447)
-        assert got["DATA"][key] == backtest.in_points(WHOLE)[key]
+        want = backtest.in_points(WHOLE)[key]
+        if key == "R":                      # what three years leave open is counted by the page to the point (S448)
+            want = {k: {**r, "either": got["DATA"]["R"][k]["either"]} for k, r in want.items()}
+        assert got["DATA"][key] == want
     assert not set(backtest.OTHERS) & set(got["DATA"])
     assert got["DATA"]["about"] == {"made": WHOLE["about"]["made"][:10]}
     for line in ("BUYS", "LISTS", "NAMES", "OWN"):
