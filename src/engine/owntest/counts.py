@@ -136,6 +136,11 @@ def index_record(x: np.ndarray) -> tuple[list[float], list[bool]]:
     return [four(v) for v in d], [bool(v > NEAR_ITS_RECORD) for v in d]
 
 
+def either(gap: np.ndarray | list[float]) -> int:
+    """Points a year that three years leave open either way, 95 of 100: from the last 36 monthly leads over the index."""
+    return int(round(1.96 * np.std(np.asarray(gap, dtype=float)[-36:], ddof=0) * 12 ** .5 / 3 ** .5))
+
+
 def facts(months, rule, index, weeks, line, tax, depth, index_line, index_depth, near, exact, last: str, lately: int = 36) -> dict:
     """Every figure of one set of rules. `months` 'YYYY-MM'; `rule`, `index` % a month; `line`, `tax`, `index_line` a week, 100 at the
     start; `depth`, `index_depth` the lowest day of a week under the high, %."""
@@ -188,7 +193,7 @@ def facts(months, rule, index, weeks, line, tax, depth, index_line, index_depth,
     g["gap"] = [four(v) for v in gap]
     g["near"] = [four(gap[close].mean()), four(gap[~close].mean()), int(close.sum()), int((~close).sum()), four(gap[close & late].mean()), four(gap[~close & late].mean()),
                  apart(gap[close & late], gap[~close & late]), apart(gap[close], gap[~close])]
-    g["either"] = int(round(1.96 * gap[-36:].std(ddof=0) * 12 ** .5 / 3 ** .5 / 5) * 5)
+    g["either"] = either(gap)
     g["own"], g["waits"], g["now"] = falls(depth, line, weeks, last, exact), waits([a / b for a, b in zip(line, index_line, strict=True)], weeks), four(depth[-1])
     g |= _named_falls(g["own"], last)
     return g

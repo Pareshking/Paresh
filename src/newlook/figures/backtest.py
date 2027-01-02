@@ -109,6 +109,7 @@ def rule_numbers(preset: str) -> dict:
 def make(whole: dict) -> dict:
     """What the page's script reads, out of the whole file."""
     from src.engine.owntest.changes import CHANGES, settings
+    from src.engine.owntest.counts import either
     from src.engine.rebalance_calendar import closes_month
     whole = in_points(_named(whole))
     about, last = whole["about"], whole["F"]["last"]
@@ -119,6 +120,7 @@ def make(whole: dict) -> dict:
     d["rule"] = {"jan": rule_numbers("live"), "old": rule_numbers("december")}
     d["sec_other"] = sectors_elsewhere(whole)
     # how many of the changes set two things at once: from what each sets; the file counted only those of the grid
+    d["R"] = {k: {**r, "either": either(r["gap"])} if r and r.get("gap") else r for k, r in d["R"].items()}          # the file of December has it rounded to fives
     d["J"] = {**d["J"], "ch": {**d["J"]["ch"], "two": sum(len(settings(c[0])) > 1 for c in whole["chg"] if c[0] in CHANGES)}}
     # the fall the Guide and the Dashboard tell since October 2021 is that of another portfolio: named beside this page's own
     d["guide"] = (whole.get("on_past_prices") or {}).get("fall", {}).get("pct")
