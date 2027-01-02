@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
+from src.loaders import results_restated
 from src.newlook.lib import changes, profits
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,6 +41,7 @@ WHOSE_ONCE = "outside owners: who bore the one-offs, the file does not say"
 ODD_TAX = "an odd tax or a one-off: the file does not say which"
 MANY = "many new shares within the year"
 UNREAD = "the newest splits are not here yet"         # said for MANY while the nightly check of announced splits is missing: it may be one of them
+ANEW = "the company has counted an earlier quarter anew, and the new figure is not here"
 HOLDS = ("Holding Company", "Investment Company")                # NSE's own words for a company that holds others
 NO_TRADE = "whether other income is its trade is not known just now"       # without the file of trades: an insurer, or a company that lives on one-offs?
 WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "once_least": WHOSE_ONCE, "once_most": WHOSE_ONCE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
@@ -282,6 +284,9 @@ class _One:
             return "the last results are missing"
         if len({r.basis for r in z}) > 1:
             return "whole group in some quarters, company alone in others"
+        anew = [r for r in z if _good(getattr(r, "anew", np.nan)) and r.anew <= day]
+        if len(anew) == 1:          # the two of them together are known, not which of them made how much
+            return f"not clear: {ANEW}"
         price = x.price.get(s, np.nan)
         if not price > 0:
             return "no price"
@@ -417,7 +422,7 @@ def table(symbols, x: Inputs) -> pd.DataFrame:
     """The count for each symbol, as a table indexed by symbol."""
     want = list(dict.fromkeys(symbols))
     by: dict[str, list] = {}
-    rows = x.quarters[x.quarters["symbol"].isin(want)]
+    rows = results_restated.of_the_year(x.quarters[x.quarters["symbol"].isin(want)], x.day)
     rows = rows.assign(core=profits.without_other_income(rows)) if len(rows) else rows
     if "f_net" in rows:
         rows = rows.join(profits.filing_lines(rows).add_prefix("w_")).assign(f_owners=owners_part(rows, x))

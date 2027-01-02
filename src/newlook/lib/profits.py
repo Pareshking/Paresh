@@ -24,7 +24,7 @@ import pandas as pd
 
 from src.core import once
 from src.core.logger import logger
-from src.loaders import result_parts
+from src.loaders import result_parts, results_restated
 
 QUARTERS = Path(__file__).resolve().parents[3] / "data" / "reference" / "screener_quarters.csv"
 TRADES = "nse_classification.csv"   # beside it: which company is an insurer or a holding company
@@ -38,8 +38,8 @@ NEAR = pd.Timedelta(days=740)       # the quarters that say what is usual for a 
 
 def read(path: Path = QUARTERS) -> pd.DataFrame:
     """The company results the site holds, one row per company and quarter, oldest first; beside them, as `f_...`, the parts of the profit from the
-    company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file). No rows, and a line
-    in the log, where the file is not here or holds its heading alone: then no quarter is known (`quarter_of`), and each page says so."""
+    company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file); a quarter
+    the company counted anew since, as it counts it now (results_restated.csv, there too). No rows, and a line in the log, where the file is not here or holds its heading alone: then no quarter is known (`quarter_of`), and each page says so."""
     return once.of(("quarters", str(path)), lambda: _read(path)).copy(deep=False)
 
 
@@ -55,6 +55,7 @@ def _read(path: Path) -> pd.DataFrame:
     q = q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"], ignore_index=True)
     filed = result_parts.read(Path(path).with_name(result_parts.FILE.name))
     q = q if filed is None else q.join(result_parts.agree(q, filed).add_prefix("f_"))
+    q = results_restated.put_in(q, results_restated.read(Path(path).with_name(results_restated.FILE.name)))
     return q.assign(whole=_whole(q, Path(path).with_name(TRADES)))
 
 

@@ -33,7 +33,8 @@ OTHER = "Profit without other income (interest on deposits, one-off gains, less 
 # why no year stands beside today's: figures/stock.py `compare`
 CMP = {"parted": "a part of it left the company since", "loss": "it made a loss then", "shares": "over 10% new shares came since", "odd": "a one-off or an odd tax bends one of the two years",
        "quarter": "one quarter made most of a year\u2019s profit", "small": "its profit was too small then", "price": "it had no price then", "missing": "we do not have all of those quarters",
-       "owners": "outside owners hold a part of it, and the results of then do not say how much was theirs"}
+       "owners": "outside owners hold a part of it, and the results of then do not say how much was theirs",
+       "anew": "the company has counted the year to last March anew since, the one before it not"}
 NOT_YET = "Not here yet"
 LARGE = 80              # a move larger than those of so many of 100 days is called a large one
 FEW = 60                # fewer closes of a share that is older than they are say nothing of it: no change, no highest close
@@ -727,6 +728,14 @@ def two_counts(f: SimpleNamespace, t: float | None) -> str:
     return f" By the charts of its profit {f'it would be {by_chart}' if by_chart else 'these four quarters made a loss'}: the two count the outside owners\u2019 part and the number of shares in slightly different ways."
 
 
+def counted_anew(f: SimpleNamespace, said: bool = False) -> str:
+    """The sentence of a company that counted two of these four quarters anew since (`f.anew`: where they end; loaders/results_restated.py). `said`: that it did
+    stands before it already."""
+    if not getattr(f, "anew", None):
+        return ""
+    return (" The" if said else f" It has since counted the half year to {month(f.anew)} anew: the") + " price to profit goes by the new figures, the charts by the ones filed first."
+
+
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     e, x = f.earn, f.paid
     mid = f.d.get("mid")
@@ -761,10 +770,11 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
             w["h8"] = f"Over {x['when']} it earns " + ("about the same" if abs(ge) < 1 else f"{pc(ge)} {'more' if ge > 0 else 'less'}") + rest
             w["s8"] = f"For each share{', as filed' if lender else ''}, four quarters to {MONTHS[pd.Timestamp(f.d['q'][-1]['e']).month - 1]} against the four " + (f"of two years before. One year cannot be compared: {CMP[x['why1']]}." if two else "before.")
         else:
-            why = CMP[x["why"]]
+            anew = bool(getattr(f, "anew", None)) and x["why"] == "owners"
+            why = CMP["anew" if anew else x["why"]]
             w["l3"] = (("" if lender else "Without other income. ") + (about or f"Not compared with a year ago: {why}.")).strip()
             w["h8"], w["s8"] = f"It costs {times(t)} a year\u2019s profit{', as filed' if lender else ', without other income'}.", f"Not compared with a year ago: {why}."
-        w["s8"] += "" if lender else two_counts(f, t)
+        w["s8"] += counted_anew(f, CMP["anew"] in w["s8"]) or ("" if lender else two_counts(f, t))
         kind = ", as filed" if lender else ", without other income"         # two counts stand on this site: each place says which (S448)
         w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {times(mid)}{'' if 'Financ' in (f.sector or '') else kind}." if mid else f"Now {times(t)}{kind}."      # a lender in a sector counts as filed
         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and its price to profit is the same as on the Screener." if lender else \
