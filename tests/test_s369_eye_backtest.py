@@ -17,11 +17,11 @@ def test_the_head_over_a_change_is_the_verdict_of_the_list():
     got = page("Object.entries(C).map(([k,c])=>[k,c[3],...verdict(facts(c))]).concat(OW.sets.filter(s=>s.v!=='live').map(s=>[s.n,s.v,...verdict(s)]))")
     assert len(got) == len(WHOLE["chg"]) + len([s for s in WHOLE["own"]["sets"] if s["v"] != "live"])
     for name, v, head, why in got:
-        assert head.startswith({"passes": "Yes, ", "worse": "No: worse", "cannot tell": "Cannot tell: "}[v]), name
+        assert head.startswith({"passes": "Better than today’s rule, on paper: ", "worse": "Not better than today’s rule: ", "cannot tell": "Cannot tell whether it is better: "}[v]), name
         assert why and why.count(":") <= 1 and "only" not in head + (why if v == "cannot tell" else ""), name
     told = {k: (head, why) for k, _, head, why in got}
-    assert told["stocks: 30"] == told["stocks: 15"] == ("Cannot tell: a little behind before 2010 and since.", "Luck alone often makes a gap like this.")
-    assert told["stocks: 10"] == ("Cannot tell: behind before 2010 and since.", "Since 2010 clearly; before 2010 it may be luck.")
+    assert told["stocks: 30"] == told["stocks: 15"] == ("Cannot tell whether it is better: a little behind before 2010 and since.", "Luck alone often makes a gap like this.")
+    assert told["stocks: 10"] == ("Cannot tell whether it is better: behind before 2010 and since.", "Since 2010 clearly; before 2010 it may be luck.")
     assert "Of everything else we cannot tell." in SCRIPT and "Not shown" not in SCRIPT
 
 
@@ -82,3 +82,12 @@ def test_a_set_with_its_own_way_shows_its_values():
     words = re.search(r"const HAS=\{.*?\}\};", SCRIPT, re.S)[0]
     for text in ("buyavg:'No average needed'", "keephigh:'Never for this'", "likeindex:'45th place'", "likeindex:'Six and twelve months'", "plain12:'Twelve months'", "calmest:'Only the swing counts'"):
         assert text in words
+
+
+def test_an_own_result_carries_its_question_and_its_picture_a_unit():
+    assert "Not better than today’s rule: it was ahead" in SCRIPT and "Perhaps more than luck: it was ahead of today’s rule" in SCRIPT
+    svg = page("DREW['#r'].draw(328).svg", "rangePic({id:'#r'},[['today’s rule','',12,-2.5,-5.7,1.0],['the Nifty 500','',99,11.7,3.8,20.6]]);")
+    assert "ahead, points a year" in svg and ">behind<" in svg
+    told = sentences(WHOLE)
+    assert "750" not in told["often"]
+    assert "it looks once a month, so the sale usually comes at about ${p0(J.usual)}" in SCRIPT and "by then usually" not in SCRIPT
