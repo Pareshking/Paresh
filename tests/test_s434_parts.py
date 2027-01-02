@@ -89,6 +89,42 @@ def test_the_words_of_the_costs():
     assert a == "What you set for costs acts only from January 2010" and "too few" in b
 
 
+# ── other buying days ─────────────────────────────────────────────────────────
+
+def test_the_five_buying_days_are_five_real_runs():
+    t, p = made(early="off"), panel()
+    got = parts.days(p, t, index())
+    assert list(parts.DAYS) == [0, 3, 6, 9, 12] and len(got["y"]) == len(got["fall"]) == 5 and len(set(got["y"])) > 3
+    for k, back in ((0, 0), (3, 9)):
+        line = ac.run(p, made(early="off", day=str(back)).rules).line
+        years = (line.index[-1] - line.index[0]).days / 365.25
+        top = np.maximum.accumulate(line.to_numpy())
+        assert got["y"][k] == pytest.approx(100 * (line.iloc[-1] ** (1 / years) - 1), abs=1e-3) and got["fall"][k] == pytest.approx(100 * (line.to_numpy() / top - 1).min(), abs=1e-3)
+    # the day a reader set is put aside, one before the month's end and one of the calendar; rules without a day of the month have none to move
+    assert parts.days(p, made(early="off", day="6"), index()) == got == parts.days(p, made(early="off", day="c10"), index())
+    assert parts.days(p, made(early="off", review="d5"), index()) == {"none": "day"}
+
+
+FIVE = {"part": "days", "yours": {"y": [24.0, 23.0, 25.0, 24.0, 26.0], "fall": [-60.9, -58.2, -64.1, -65.7, -68.7], "ix": 13.1},
+        "live": {"y": [27.0, 26.0, 26.0, 25.0, 28.0], "fall": [-66.0, -62.4, -64.7, -67.4, -70.3], "ix": 13.1}}
+
+
+def test_the_words_of_the_buying_days():
+    a, b = words("days", FIVE)
+    assert a == "The day alone moves it by 3.0 points a year" and "<b>From 23.0% to 26.0% a year, with nothing changed but the day.</b>" in b
+    assert "ahead of today’s rule not once in five; on average it was 2.0 points a year behind. That is less than the day alone moves it, so it may be luck." in b and "better" not in a + b
+    assert "58% to 69%" in b and "24.4%" in b and "one past, not five" in b and "put aside" not in b
+    far = {**FIVE, "yours": {**FIVE["yours"], "y": [31.0, 30.0, 31.0, 30.0, 32.0]}}
+    a, b = words("days", far, "{set:null,ch:{ever:'20',day:'6'}}")
+    assert "ahead of today’s rule all five times; on average it was 4.4 points a year ahead. That is more than the day alone moves it." in b and "better" not in a + b and "put aside" in b
+    _, b = words("days", {**FIVE, "yours": FIVE["live"]})
+    assert "On each day it is the same as today’s rule." in b
+    a, b = words("days", {"part": "days", "live": FIVE["live"]}, "{set:null,ch:{}}", answer(LIVE))
+    assert a == "The day alone moves it by 3.0 points a year" and "nobody knew the best of them before" in b and "Yours" not in b
+    assert words("days", {"part": "days", "yours": {"none": "day"}, "live": FIVE["live"]})[0] == "These rules have no day of the month"
+    assert words("days", {"part": "days", "live": {"none": "short"}})[0] == "Too short to say"
+
+
 # ── every trade ───────────────────────────────────────────────────────────────
 
 def test_the_list_of_trades_gives_what_the_single_sales_gave():
@@ -124,7 +160,7 @@ def test_the_trades_of_the_last_test_are_at_hand_and_others_are_run(monkeypatch)
     ask = lambda text, last="2023-08-31": own_test.part_of("trades", text, last, lambda *_: None, held)
     assert ask("1~shares_30") == {"part": "trades", "codes": ["A"], "rows": [], "names": ["A!"]} and ran == []
     assert ask("1~shares_25")["names"] == ["B!"] and ask("1~shares_30", "2023-09-29")["names"] == ["B!"] and ran == ["1~shares_25", "1~shares_30"]
-    assert own_test.later(st.read("1~review_d1").rules) == {"costs": None, "trades": 1, "sectors": 1}
+    assert own_test.later(st.read("1~review_d1").rules) == {"costs": None, "trades": 1, "sectors": 1, "days": None}
 
 
 def test_a_test_leaves_its_trades_with_the_prices(monkeypatch):
@@ -264,7 +300,7 @@ def test_a_fold_of_many_runs_is_not_counted_for_rules_that_look_every_evening():
     b = own_test.Bench(lambda *_: {}, lambda *_: {})
     told = b.ask("a", "1~review_d1", "costs")
     assert told["state"] == "cannot" and "most evenings" in told["words"] and b.ask("b", "1~review_d1")["state"] in ("wait", "run", "done")
-    assert own_test.later(st.read("1~review_d1").rules)["costs"] is None and own_test.later(st.read("1").rules)["costs"] > 0
+    assert own_test.later(st.read("1~review_d1").rules)["costs"] is own_test.later(st.read("1~review_d1").rules)["days"] is None and own_test.later(st.read("1").rules)["costs"] > 0
 
 
 def test_a_message_names_a_part_or_gets_nothing(monkeypatch):
