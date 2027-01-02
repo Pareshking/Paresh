@@ -552,7 +552,7 @@ jobs:
       - name: Opening prices, for a reader's own test (S425)
         if: ${{ !cancelled() && steps.release.outcome == 'success' }}
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 30
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PIPELINE: r2-own-test-opens-${{ github.sha }}
@@ -570,6 +570,10 @@ jobs:
           python scripts/build_own_test_opens.py --early-full early/nse_early_full.parquet \
             --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_opens
           if [ ! -f data_cache/nse_long/own_test_opens.parquet ]; then exit 0; fi
+          # The first file of all goes out only when NSE's second file of the day says the same on 200 days drawn by chance (about 10 minutes, once).
+          if [ ! -f published_opens/own_test_opens.parquet ]; then
+            python scripts/check_own_test_opens.py --opens data_cache/nse_long/own_test_opens.parquet --report data_cache/nse_long/nse_long_report.json
+          fi
           gh release upload data-latest data_cache/nse_long/own_test_opens.parquet --repo "$GITHUB_REPOSITORY" --clobber
           python scripts/r2_publish.py \
             --path data_cache/nse_long/own_test_opens.parquet \

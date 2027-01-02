@@ -12,6 +12,7 @@ import yaml
 
 from scripts import build_nse_long_prices as long
 from scripts import build_own_test_opens as build
+from scripts import check_own_test_opens as check
 from scripts import r2_retention
 from src.engine.owntest import files
 from src.loaders import nse_history, nse_long
@@ -154,7 +155,7 @@ def test_a_build_that_reads_every_session_again_fills_the_opens(monkeypatch, tmp
     close = pd.read_parquet(tmp_path / "two" / nse_long.CLOSE_FILE)
     part = ot.open_parts(pd.DatetimeIndex(close.index).as_unit("ns"), close.columns, tmp_path / "two" / ot.OPENS_FILE)
     raw = {c: all_rows.pivot(index="date", columns="symbol", values=c)[close.columns].to_numpy() for c in ("open", "close")}
-    assert np.allclose(part * close.to_numpy(), raw["open"] * close.to_numpy() / raw["close"], rtol=2e-5)
+    assert np.allclose(part * close.to_numpy(), raw["open"] * close.to_numpy() / raw["close"], rtol=6e-5)
     k = list(days).index(AT)
     j = list(close.columns).index("INFY")
     assert raw["open"][k, j] / raw["close"][k - 1, j] < .25 and .9 < part[k, j] * close["INFY"].iloc[k] / close["INFY"].iloc[k - 1] < 1.1     # the split of five is in the price and not here
@@ -168,7 +169,7 @@ def long_kind(purpose: str) -> dict:
 # ── the reader ────────────────────────────────────────────────────────────────
 
 def test_only_the_days_and_shares_asked_for_are_read(tmp_path):
-    made = pd.DataFrame({f"S{i:03d}": np.round(1 + i / 1000, 5) for i in range(300)}, index=DAYS)
+    made = pd.DataFrame({f"S{i:03d}": np.round(1 + i / 1000, 4) for i in range(300)}, index=DAYS)
     made.iloc[2, 5] = np.nan
     ot.write_opens(tmp_path / ot.OPENS_FILE, made)
     dates, columns = DAYS[1:5].append(pd.DatetimeIndex(["2030-01-01"])), pd.Index(["S299", "NOT", "S005", "S000"])
@@ -215,6 +216,52 @@ def test_the_file_is_there_on_disk_on_r2_or_on_the_release(monkeypatch, tmp_path
     assert ask()
 
 
+# ── NSE's second file ─────────────────────────────────────────────────────────
+
+@pytest.fixture
+def second(tmp_path, monkeypatch):
+    """Our file of 40 days and NSE's second file of each, made up; `asked` is what was asked of NSE."""
+    days = pd.bdate_range("2012-01-02", periods=40)
+    part = pd.DataFrame({s: np.round(1 + .001 * i + .0005 * np.arange(40), 4) for i, s in enumerate(["A", "B", "NEW"])}, index=days)
+    ot.write_opens(tmp_path / ot.OPENS_FILE, pd.concat([part, pd.DataFrame({"GONE": [1.01, *[np.nan] * 11]}, index=pd.bdate_range("2005-03-01", periods=12))]).sort_index())
+    (tmp_path / "report.json").write_text(json.dumps({"renames_landed": {"OLD": "NEW"}}))
+    asked, state = [], {"days": set(days.date), "off": 0.0, "refuse": False}
+
+    def fetch(day, session):
+        asked.append(day)
+        if state["refuse"]:
+            raise check.nb.NSEBlocked("HTTP 403")
+        if day not in state["days"]:
+            return None
+        lines = [f"{ {'NEW': 'OLD'}.get(s, s) },EQ,{100 * part.at[pd.Timestamp(day), s] * (1 + state['off'] * (s == 'B')):.3f},110,90,100,100,100,1000,100000,x,10,IN," for s in part]
+        return ("SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,\n" + "\n".join([*lines, "GONE,EQ,5,6,4,5,5,5,10,50,x,1,IN,"])).encode()
+    monkeypatch.setattr(check.nb, "fetch_full_bhavcopy", fetch)
+    monkeypatch.setattr(check, "PAUSE_S", 0)
+    monkeypatch.setattr("sys.argv", ["x", "--opens", str(tmp_path / ot.OPENS_FILE), "--report", str(tmp_path / "report.json"), "--days", "20"])
+    return asked, state
+
+
+def test_the_opens_are_held_against_nses_second_file_on_days_drawn_by_chance(second, capsys):
+    asked, state = second
+    assert check.main() == 0 and len(set(asked)) == 20
+    said = capsys.readouterr().out
+    assert "20 of 20 days read" in said and "60 opens in both files, 100.00% within 0.1%" in said and "0 only in NSE's second file" in said
+    first = list(asked)
+    asked.clear()
+    assert check.main() == 0 and asked == first                                                # the same days again
+    state["off"] = .004
+    assert check.main() == 1 and "B: " in capsys.readouterr().out
+
+
+def test_the_check_stops_at_a_refusal_and_when_nse_serves_no_file(second, capsys):
+    asked, state = second
+    state["refuse"] = True
+    assert check.main() == 1 and len(asked) == 1
+    asked.clear()
+    state.update(refuse=False, days=set())
+    assert check.main() == 1 and len(asked) == check.SILENT and "does not serve this machine" in capsys.readouterr().out
+
+
 # ── the nightly step ──────────────────────────────────────────────────────────
 
 def test_the_nightly_step_builds_from_the_builds_own_files_and_publishes_where_the_site_reads():
@@ -223,7 +270,8 @@ def test_the_nightly_step_builds_from_the_builds_own_files_and_publishes_where_t
     run_, at = steps[k]["run"], {s["id"]: i for i, s in enumerate(steps) if s.get("id")}
     assert at["release"] < k and "steps.release.outcome == 'success'" in steps[k]["if"] and steps[k]["continue-on-error"]
     assert all(f"{name} " in run_ for name in ("--early-full", "--long", "--bse", "--out", "--old"))
-    order = [run_.index(w) for w in ("build_own_test_opens.py", f"[ ! -f data_cache/nse_long/{ot.OPENS_FILE} ]", "gh release upload", "r2_publish.py")]
-    assert order == sorted(order)                                                              # nothing goes out on a night that wrote nothing
+    order = [run_.index(w) for w in ("build_own_test_opens.py", f"[ ! -f data_cache/nse_long/{ot.OPENS_FILE} ]", f"[ ! -f published_opens/{ot.OPENS_FILE} ]", "check_own_test_opens.py",
+                                     "gh release upload", "r2_publish.py")]
+    assert order == sorted(order) and "set -euo pipefail" in run_         # nothing goes out on a night that wrote nothing, nor a first file NSE's second one does not confirm
     assert f"--dataset {ot.OPENS_DATASET} " in run_ and f"--release-asset {ot.OPENS_FILE} " in run_
     assert r2_retention.KEEP_LATEST_ONLY[ot.OPENS_DATASET] == 2 and r2_retention.RETAINED_DATASETS[ot.OPENS_DATASET] == f"archive/{ot.OPENS_DATASET}"

@@ -134,9 +134,9 @@ def main() -> int:
     names = set(pq.read_schema(a.long / RAW_PACK).names)
     pack = pd.read_parquet(a.long / RAW_PACK, columns=[c for c in ("date", "mkt", "series", "symbol", "open", "high", "low", "close", "volume") if c in names])
     pack["date"] = pd.DatetimeIndex(pack["date"]).as_unit("ns")
-    have = pd.to_numeric(pack["open"]).gt(0).groupby(pack["date"]).any() if "open" in pack else pd.Series(False, index=pack["date"].unique())
+    have = (pd.to_numeric(pack["open"]) if "open" in pack else pack["close"] * 0).gt(0).groupby(pack["date"]).any().reindex(close.index, fill_value=False)    # the closes' days: NSE's file of a holiday repeats the day before
     if have.mean() < LEAST["2008 on"]:
-        print(f"::warning::{int((~have).sum()):,} of {len(have):,} days of the raw pack have no opening prices: {ot.OPENS_FILE} is not written. "
+        print(f"::warning::{int((~have).sum()):,} of {len(have):,} days have no opening prices in the raw pack: {ot.OPENS_FILE} is not written. "
               "A build that reads every session again fills them (Saturday's, or full=yes).")
         return 0
     pack = with_full_extra(pack)[0]
