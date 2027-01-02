@@ -30,7 +30,7 @@ LOW = "IDEA"
 # Vodafone Idea in December 2018: its price as printed that day and the number of its shares (its own shareholding pattern for that
 # quarter, filed with the exchanges). What was then does not change; what it is now is the day's.
 LOW_THEN = {"p0": 37.75, "s0": 874}
-GROUPS = (("50 largest", "N50"), ("next 50", "NN50"), ("150 middle-sized", "MID150"), ("250 small", "SMALL250"), ("250 micro", "MICRO250"))
+GROUPS = (("Nifty 50", "N50"), ("Next 50", "NN50"), ("Midcap 150", "MID150"), ("Smallcap 250", "SMALL250"), ("Microcap 250", "MICRO250"))
 
 
 def _version() -> str:
@@ -296,6 +296,22 @@ def older_rules() -> dict | None:
         return None
 
 
+def kept_months(day: pd.Timestamp) -> dict | None:
+    """What the months of the record by the rules until December 2026 made a year, as Portfolio shows them: those counted afterwards (scripts/build_rule_past.py,
+    `record_rule`: every share back to its first part each month) and those of the ledger, to the last one that did so."""
+    from src.engine.track_record import RECORD_CONFIG
+    try:
+        before = (past_prices.counted("record_rule", day) or {})["months"]
+        ledger = json.loads(version.held("track_record.json").read_text(encoding="utf-8"))["months"]
+        since = {m: v["strategy"] * 100 for m, v in ledger.items() if before[-1][0] < m <= str(RECORD_CONFIG["hold_cap_from"])[:7]}
+        made = [m[1] for m in before] + list(since.values())
+        whole = pd.Series(made).div(100).add(1).prod()
+        return {"from": before[0][0], "to": max(since), "a_year": number((whole ** (12 / len(made)) - 1) * 100)}
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("New look: the record's own months by the older rules not read (%s); the Guide leaves the sentence out.", type(exc).__name__)
+        return None
+
+
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     """The Nifty Total Market and the Nifty 500 over the whole years since the first began, and that first day."""
     if not len(market) or not len(broad):
@@ -367,7 +383,7 @@ def make(site: Any, first: bool = False) -> dict:
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "stuck": stuck_before(day), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:

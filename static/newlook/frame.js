@@ -129,7 +129,17 @@ function tell(html, {again, bad} = {}) {
   const line = $('#ld-line'), u = here(); u.searchParams.set('look', 'today'); u.hash = '';
   line.className = bad ? 'bad' : ''; line.setAttribute('role', bad ? 'alert' : 'status');
   line.innerHTML = `<p>${html}</p>` + (again ? '<button type="button">Load again</button>' : '') + (bad ? `<a href="${u.pathname}${u.search}">Open the old page</a>` : '');
-  line.hidden = false; if (again) $('button', line).onclick = () => location.reload();
+  line.hidden = false; if (again) $('button', line).onclick = () => location.reload(); aside(); setTimeout(aside, 1200);      // again when its last pictures have pushed what is under them
+}
+/* that line lies over nothing that can be pressed: it goes up to the lowest free height, past the pictures that are read by touch too where there is
+   one. Where the screen has none it stays, and a press goes through its words (frame.css) */
+function aside() {
+  const line = $('#ld-line'); if (!line || line.hidden || S.root.className) return; line.style.insetBlockEnd = '';
+  const r = line.getBoundingClientRect(), top = Math.max(0, $('header')?.getBoundingClientRect().bottom || 0) + 8;
+  const free = what => {const B = $$(what).filter(e => !line.contains(e)).map(e => e.getBoundingClientRect()).filter(b => b.width && b.height && b.right > r.left && b.left < r.right); let y = r.top;
+    for (let hit; y >= top && (hit = B.filter(b => b.bottom > y - 6 && b.top < y + r.height + 6)).length;) y = Math.min(...hit.map(b => b.top)) - 7 - r.height; return y >= top ? y : null};
+  const press = 'a[href], button, input:not(.scrub), select, textarea, summary', y = free(press + ', .scrub, [tabindex="0"]') ?? free(press);
+  if (y != null && y < r.top) line.style.insetBlockEnd = innerHeight - y - r.height + 'px';
 }
 const stop = () => {S.timers.forEach(clearTimeout); S.timers = []};
 function state(name) {stop(); S.root.className = name; $('main')?.toggleAttribute('aria-busy', name === 'ld'); $('#ld-ghost').innerHTML = ''; $('#ld-line').hidden = true}
@@ -158,9 +168,13 @@ function titled() {
 const nameOf = page => `${page === 'stock' && here().searchParams.get('stock')?.trim().toUpperCase().slice(0, 20) || S.set.pages[page].title} \u00b7 Paresh Patel`;
 
 /* ---------- the header ---------- */
+/* what each page holds, in at most five words: under its name where the menu opens on a phone; the row of a wide screen has the names alone */
+const HOLDS = {dashboard: 'the day on one page', actions: 'what the rule would trade', screener: 'every share, strongest first', portfolio: 'the shares held on paper', market: 'how most shares are doing',
+  indices: 'groups of shares compared', sectors: 'which industries do better', watchlist: 'your own shares', backtest: 'the rule in past years', data: 'prices checked, faults told', guide: 'words and rules explained'};
+const entry = (name, holds) => `<span style="white-space:normal;line-height:1.25">${name}${holds ? `<small class="slim"><br><span style="display:inline-block;padding-block:.15rem .45rem;font-weight:var(--w-text)">${holds}</span></small>` : ''}</span>`;      // a box of its own: the line under this page's name stops at the name
 function menu() {
-  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${t}</a></li>`).join('') +
-    `<li class="to-find"><a href="${S.page === 'screener' ? '' : 'screener'}#find">Find a share</a></li>`;       // behind the button only: the row on a wide screen has the Screener
+  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${entry(t, HOLDS[n])}</a></li>`).join('') +
+    `<li class="to-find"><a href="${S.page === 'screener' ? '' : 'screener'}#find">${entry('Find a share', 'by name or code')}</a></li>`;       // behind the button only: the row on a wide screen has the Screener
   if (m && m.innerHTML !== html) m.innerHTML = html;
 }
 /* its form (the menu in a row, or behind a button) is settled by the theme before the page's script runs, so that it does not change when the page comes */
@@ -219,7 +233,8 @@ function draw() {
   const nopage = () => {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; return p.outerHTML + ' '}, no = S.lost ? nopage() : '';      // said before what else there is to say, never in its place
   if (f.sorry) tell(`${no}<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
   else if (f.busy) {tell(no + (f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`));
-    S.timers.push(setTimeout(tell, 60000, `${no}${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
+    S.timers.push(setTimeout(tell, 60000, `${no}${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}));
+    if (f.busy === 'old') S.timers.push(setTimeout(() => {$('#ld-line').hidden = true}, 10000))}       // the page stands and names its day: the line has been read, and lies over nothing longer. It comes again when a minute is over
   else if (no) tell(`${no}The menu at the top leads to the others.`);
   else $('#ld-line').hidden = true;
   if (back) back(); else {putBack(history.state?.view ?? asked()); land()} if (!S.queue) whole();
@@ -454,6 +469,7 @@ function frame(c) {
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
     addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', moved, o); addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; markSoon()}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['change', 'input', 'click', 'toggle']) addEventListener(t, e => {if (e.isTrusted && t !== 'toggle') S.touched = true; markSoon()}, {...o, passive: true, capture: true});
+    let rest; for (const t of ['scroll', 'resize', 'click']) addEventListener(t, () => {if (!$('#ld-line')?.hidden) {clearTimeout(rest); rest = setTimeout(aside, 150)}}, {...o, passive: true});      // looked for again once the page stands still
     addEventListener('pagehide', () => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, o);
     const head = new MutationObserver(titled); for (const d of [document, o1?.document]) try {const t = d?.querySelector('title'); if (t) head.observe(t, {childList: true, characterData: true, subtree: true})} catch {}
     o.signal.addEventListener('abort', () => head.disconnect());

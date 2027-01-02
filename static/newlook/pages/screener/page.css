@@ -17,8 +17,9 @@
 .scr h1[data-fit=b]{font-size:var(--f-big);line-height:1.04}.scr h1[data-fit=c]{font-size:var(--f-h2);line-height:1.08;font-stretch:88%;letter-spacing:-.014em}.scr h1[data-fit=d]{font-size:var(--f-h3);line-height:1.12;font-stretch:90%;letter-spacing:-.008em}
 .hl{--ul:0;position:relative}
 /* a word of the headline that opens something: a small arrow behind it. The thick coloured line under a word is a colour's key on this site, never a button */
-.w{cursor:pointer}.w:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em;text-decoration-color:var(--ink2)}
-.nb{white-space:nowrap}.wa{display:inline-block;inline-size:.2em;block-size:.2em;border:solid var(--ink2);border-width:0 max(1.75px,.05em) max(1.75px,.05em) 0;rotate:45deg;margin-inline:.1em .06em;translate:0 -.22em}.w:hover .wa,.w.on .wa{border-color:var(--ink)}
+/* a dotted line and an arrow: the word opens a choice (.press in theme.css, the same on Backtest). A thin full line: it leads to another part of the page */
+.w{cursor:pointer;text-decoration:underline var(--ink2);text-decoration-thickness:max(1.5px,.04em);text-underline-offset:.14em;text-decoration-skip-ink:none}.w[data-g]{text-decoration-style:dotted;text-decoration-thickness:max(1.75px,.055em)}.w:hover{text-decoration-color:var(--ink)}.w .pt{display:inline-block;font-style:normal}
+.nb{white-space:nowrap}.wa{display:inline-block;inline-size:.22em;block-size:.22em;border:solid var(--ink);border-width:0 max(2px,.075em) max(2px,.075em) 0;rotate:45deg;margin-inline:.1em .06em;translate:0 -.22em}.w:hover .wa,.w.on .wa{border-color:var(--ink)}
 .side{display:grid;gap:.6rem;align-content:end;align-self:end;padding-block-end:.35rem}
 .find{position:relative;color:var(--ink2)}.find>.ic{position:absolute;inset-inline-start:.85rem;inset-block-start:.9rem;pointer-events:none}.found{color:var(--ink)}
 .find input{inline-size:100%;min-block-size:2.875rem;border:1.5px solid var(--ink);border-radius:var(--r-box);background:var(--bg);color:var(--ink);padding:.25rem .8rem 0 2.5rem;-webkit-appearance:none;appearance:none}
@@ -90,11 +91,11 @@
 .f12 dd small b{display:inline;font-size:inherit;color:var(--ink)}
 /* the small bars: place now (bar) and a month ago (upright mark); how far from the high; the room before the rule sells; a change either side of nothing */
 .k-place,.k-below,.k-room{white-space:nowrap}
-.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
+/* no figure breaks over two lines */.tb .fg{white-space:nowrap}.k-below .fg,.k-room b{display:inline-block;min-inline-size:2.15em}.k-below .fg{min-inline-size:3.3em}.k-room .past{min-inline-size:0}
 .hb,.rb{display:inline-block;position:relative;block-size:.5rem;vertical-align:.08em;margin-inline-end:.5rem;inline-size:calc(100% - 3.1em);max-inline-size:7rem}.hb{inline-size:calc(100% - 4em)}
 .k-close,.k-value{white-space:nowrap}.k-close{color:var(--ink2)}.then{display:block;font-size:var(--f-min);line-height:1.15;color:var(--ink2);font-weight:var(--w-text);white-space:nowrap}
 /* sector and price on one line: the sector gives way, never the price */
-.sl{display:flex;min-inline-size:0;white-space:nowrap}.sl .se{overflow:hidden;text-overflow:ellipsis}.sl .pr,.sl .onl,.sl .newtag,.sl>i{flex:none}.sl .pr{margin-inline-start:.3em}.sl>.dk{align-self:center}.sl>.sp{margin-inline:.28em;font-style:normal}
+.sl{display:flex;min-inline-size:0;white-space:nowrap}.sl .se{overflow:hidden;text-overflow:ellipsis}.sl .pr,.sl .onl,.sl .newtag,.sl>i{flex:none}.sl .pr{margin-inline-start:.3em}.sl>.dk{align-self:center;margin:0 .35em 0 0}.cnt small .dk{margin:0 .35em 0 0}.sl>.sp{margin-inline:.28em;font-style:normal}
 .hb{background:linear-gradient(var(--hair) 0 0) 0 50%/100% 1px no-repeat;border-inline-end:2px solid var(--ink)}
 .hb::before{content:"";position:absolute;inset-block:0;inset-inline-end:0;inline-size:var(--a);background:var(--mkt);border-start-start-radius:var(--r-mark);border-end-start-radius:var(--r-mark)}
 .hb::after{content:"";position:absolute;inset-block:-.2rem;inset-inline-end:40%;inline-size:1px;background:var(--ink2)}
@@ -131,7 +132,7 @@
 .r5{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--s3) var(--s5)}.ru h4{font-size:var(--f-small);font-weight:var(--w-name);color:var(--ink);margin-block-end:.15rem}
 .ru li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8rem;border-block-start:1px solid var(--hair);padding-block:.35rem .25rem;line-height:1.25;font-size:var(--f-note)}.ru li span{color:var(--ink2)}.ru bdi,.f12 bdi{white-space:nowrap}.ru li b{font-weight:var(--w-name);text-align:end;max-inline-size:13rem}.ru li.fails b{text-decoration:underline dotted;text-decoration-thickness:1.75px;text-underline-offset:.22em}
 /* ---- explanations over the page ---- */
-.pop{position:fixed;inset:auto;margin:0;max-inline-size:min(21rem,100vw - 1rem);padding:.7rem .9rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-panel);background:var(--z1);color:var(--ink);font-size:var(--f-note);line-height:1.38}.pop ul{display:grid;gap:.3rem;margin-block-start:.2rem}
+.pop{position:fixed;inset:auto;margin:0;max-inline-size:min(21rem,100vw - 1rem);padding:.7rem .9rem .55rem;border:1.5px solid var(--ink);border-radius:var(--r-panel);background:var(--z1);color:var(--ink);font-size:var(--f-note);line-height:1.38}.pop .todo{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem}.pop ul{display:grid;gap:.3rem;margin-block-start:.2rem}
 .told{position:fixed;inset-inline:0;margin-inline:auto;inline-size:fit-content;max-inline-size:min(30rem,100vw - 2rem);inset-block-end:5rem;z-index:15;background:var(--ink);color:var(--z1);border-radius:var(--r-panel);padding:.65rem 1rem .5rem;line-height:1.35;opacity:0;visibility:hidden}.told.on{opacity:1;visibility:visible}.told .tx{min-block-size:0;padding:0 .2rem;margin-inline-start:.4rem;color:inherit;text-decoration-color:currentColor}.told .tx::after{content:"";position:absolute;inset:0}
 /* ---- the large map: the whole width, on the dark ground ---- */
 .scr #map{padding-block:var(--s7) var(--s7)}.scr #rows+#map{margin-block-start:var(--s7)}.scr .tablezone{padding-block-end:0}
@@ -175,7 +176,7 @@
 .nqf{max-inline-size:26rem}.nqa{min-block-size:8.5rem;padding-block-start:var(--s3);display:grid;gap:.5rem;align-content:start;line-height:1.4}
 .scr .last{margin-block-start:var(--s6)}
 /* ---- the sheet with every filter ---- */
-.sheet{border:0;padding:0;margin:auto auto 0;inline-size:100%;max-inline-size:40rem;block-size:min(88dvh,52rem);max-block-size:88dvh;background:var(--z1);color:var(--ink);border-radius:var(--r-panel) var(--r-panel) 0 0;overflow:hidden}.sheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.sheet{border:0;padding:0;margin:auto auto 0;inline-size:100%;max-inline-size:40rem;block-size:min(88dvh,52rem);max-block-size:88dvh;background:var(--z1);color:var(--ink);border-radius:var(--r-panel) var(--r-panel) 0 0;overflow:hidden;overflow:clip}.sheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto} /* clip: a field in focus cannot push the whole sheet up and leave it empty below */
 .sheet::backdrop{background:color-mix(in srgb,var(--z4) 62%,transparent)}
 .shtop .tx{margin-inline:auto .8rem}/* not in the foot: its right half lies under the host's marks (S431) */.shtop{display:flex;justify-content:space-between;align-items:center;padding:.5rem var(--s4) .3rem;border-block-end:1px solid var(--hair)}.xb{border:0;background:none;inline-size:2.75rem;block-size:2.75rem;display:grid;place-items:center;cursor:pointer;margin-inline-end:-.6rem}.xb .ic{inline-size:1.3rem;block-size:1.3rem}
 .shin{overflow:auto;overscroll-behavior:contain;padding:0 var(--s4) var(--s5);position:relative}.shin section{padding-block:var(--s4) .2rem;display:grid;gap:.6rem}.shin section+section{border-block-start:1px solid var(--hair);margin-block-start:var(--s4)}.shin h3{font-size:var(--f-h4)}.shin .chs{gap:.5rem .45rem}.shin .chs>b{flex:0 0 100%}.shin .ch{min-block-size:2.75rem;padding-inline:.9rem}

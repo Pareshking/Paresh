@@ -209,7 +209,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
             "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
-            "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "last": last, "since": moved,
+            "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "counted": len(qualified_ranks(y.ranking, y.book["Symbol"], y.rules)), "last": last, "since": moved,
             "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
 
 

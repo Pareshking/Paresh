@@ -30,10 +30,10 @@ def test_a_group_keeps_the_name_it_has_in_the_table():
 
 
 def test_a_size_is_said_in_plain_words_and_asked_for_by_its_own_name():
-    """The chip says both names; the address keeps the exchange's, so that a link of before still opens."""
+    """The chip to press says both names, a chosen one the exchange's (S448: a plain word never stands alone), and so does the address."""
     filter_ = cut("screener", "o:()=>[L.sizes.map(s=>O('size',s,", ",n:()=>L.mixed")
     got = said(names() + f"const O=(k,v,l)=>[v,l],L={{sizes:['Next 50','Midcap 150','Microcap 250']}},G={{{filter_}}};const out=[G.o()[0],K.size.c(['Midcap 150','Nifty 50'])];", [{}])
-    assert got == [[[["Next 50", "Next 50"], ["Midcap 150", "Middle-sized (Midcap 150)"], ["Microcap 250", "Micro (Microcap 250)"]], "Middle-sized, Nifty 50"]]
+    assert got == [[[["Next 50", "Next 50"], ["Midcap 150", "Middle-sized (Midcap 150)"], ["Microcap 250", "Micro (Microcap 250)"]], "Midcap 150, Nifty 50"]]
 
 
 def test_what_is_left_under_the_bars_is_counted_in_words():
@@ -197,9 +197,9 @@ def test_every_bar_of_the_guide_s_cheap_share_has_its_figure_on_the_phone():
 
 @pytest.mark.parametrize("wide", [320, 390, 658, 676, 900])
 def test_what_the_middle_company_is_worth_stands_under_every_circle(wide):
-    groups = [["50 largest", 297000], ["next 50", 136000], ["150 middle-sized", 57800], ["250 small", 17000], ["250 micro", 6700], ["our smaller list", 1900]]
+    groups = [["Nifty 50", 297000], ["Next 50", 136000], ["Midcap 150", 57800], ["Smallcap 250", 17000], ["Microcap 250", 6700], ["our smaller list", 1900]]
     words, high = _drawn("cSize", wide, wide < 600, SZ=groups)
-    assert [w[0] for w in words[::2]] == ["50 largest", "Next 50", "150 middle-sized", "250 small", "250 micro", "Smaller"] and [w[0] for w in words[1::2]] == [f"{v} Cr" for _, v in groups]
+    assert [w[0] for w in words[::2]] == ["Nifty 50", "Next 50", "Midcap 150", "Smallcap 250", "Microcap 250", "Smaller"] and [w[0] for w in words[1::2]] == [f"{v} Cr" for _, v in groups]
     assert max(w[2] for w in words) < high
     wide_ = lambda t: len(t) * (5 if wide < 420 else 6.6)  # noqa: E731
     left = lambda w: w[1] - {"middle": .5, "end": 1}[w[3]] * wide_(w[0])  # noqa: E731

@@ -91,7 +91,7 @@
 #own,#held{gap:var(--s3)}#own{align-content:start}/* beside a taller part the rows were drawn out, and the button went down 27 px when a share was taken off */#held{display:grid;grid-template-columns:minmax(0,1fr)}#add{max-inline-size:44rem}
 .lst>.off{grid-template-columns:minmax(0,1fr) auto}.lst>.off span{color:var(--ink2)}.lst>.off .lk{justify-self:end}
 .keepbar:not([hidden]){display:flex;align-items:center;min-block-size:3.6rem;line-height:1.25;border-radius:var(--r-box);color:var(--ink);border:1.5px solid var(--hair);padding:.3rem .9rem}
-.fresh{padding-block-start:0}.fresh .part{gap:var(--s3) var(--cgap)}.fresh #own{max-inline-size:none;margin-block:0 var(--s5)}.fresh .tools{margin-block-start:0}
+.fresh{padding-block-start:0}.fresh .part{gap:var(--s3) var(--cgap)}.fresh #own{max-inline-size:none;margin-block:0 var(--s5)}.lead-band>.seek{max-inline-size:34rem;margin-block-start:var(--s3)}
 #linkask .acts,.box .acts{margin-block-start:.7rem}
 .lst{display:grid}.lst>li{display:grid;grid-template-columns:minmax(0,1fr) 5rem 5.4rem;gap:0 var(--s4);align-items:center;border-block-end:1px solid var(--hair);min-block-size:3rem;line-height:1.2}.lst .hd{min-block-size:2rem;font-size:var(--f-small);color:var(--ink2);border-block-end:1.5px solid var(--ink)}
 .lst small{color:var(--ink2);font-size:var(--f-small);margin-inline-start:.5rem}.lst .hd span:nth-child(2){text-align:center}.lst .tick{justify-self:center;justify-content:center;inline-size:100%}.lst .tick em{display:none}.lst .lk{justify-self:end}
@@ -125,10 +125,14 @@
 @media (max-width:47.99em){:is(#c-due,.pc1,.rds) .rd>b:first-child{white-space:normal;flex:0 1 auto;min-inline-size:0;max-inline-size:100%}}
 @media (max-width:47.99em){.trk>.edge.own{translate:0 0;inset-block:-.05rem;block-size:auto}.nm small+small,.nm .tg+small{white-space:nowrap}}
 .field>#foot{padding-inline:var(--in)}
+/* the name of the table has the row for itself on the phone: beside it the words had half the width */
+@media (max-width:47.99em){#foot .under{grid-template-columns:minmax(0,1fr)}#foot .figs{grid-column:1;justify-self:start;margin-block-start:0;order:-1}}
 .rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
 @media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
 /* on the phone what stands beside a name goes under it at the same edge when the line is full */
 @media (min-width:48em){.rw .nm{padding-block:.2rem .3rem}.rw .nm .tg{white-space:normal}}
+/* on the phone the names stand over the picture, on a ground of their own: the edge of the blue would run through them */
+@media (max-width:47.99em){.rw .nm{background:var(--bg);margin:-.28rem 0 0 calc(-1*var(--gut));padding:.28rem 0 0 var(--gut)}.rw:hover .nm{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}}
 @media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}
 /* on the narrowest phones a long remark beside a name may break */
 @media (max-width:22.4em){.kick .nb,.rw .nm .tg,.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}

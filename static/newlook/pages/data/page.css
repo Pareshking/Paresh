@@ -50,8 +50,8 @@
 
 /* data.css: the fall that was none, the field of 1,155 shares, and small tables */
 .start{display:grid;gap:var(--s4) var(--cgap);margin-block-start:var(--s4)}.start .h4{margin-block-end:.55rem}
-.ten{display:flex;gap:.3rem}.ten li{flex:1 1 0;min-inline-size:0;display:grid;justify-items:center;align-content:center;block-size:3.25rem;border-radius:var(--r-small);background:var(--ink);color:var(--bg);font-size:var(--f-lead);font-weight:var(--w-strong);line-height:1.05;border:1.5px solid var(--ink);padding-block-start:.15rem}.ten small{font-size:var(--f-min);font-weight:var(--w-text)}
-.ten .shut{background:var(--soft);color:var(--ink2);border-color:transparent}.ten .miss{background:var(--fill);color:var(--onfill);border:1.5px dashed var(--onfill)}
+.ten{display:flex;gap:.3rem}.ten li{flex:1 1 0;min-inline-size:0;display:grid;justify-items:center;align-content:center;block-size:3.25rem;font-size:var(--f-lead);font-weight:var(--w-strong);line-height:1.05;border-block-end:3px solid var(--ink);padding-block-start:.15rem}.ten small{font-size:var(--f-min);font-weight:var(--w-text)}
+.ten .shut{color:var(--ink2);border-color:var(--hair)}.ten .miss{background:var(--fill);color:var(--onfill);border:1.5px dashed var(--onfill)}
 .one1{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}.picks1{flex-wrap:nowrap}
 #picks .mini[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .asked1{padding-block:var(--s6) var(--s3)}.asked1 .one{margin-block-start:var(--s2);max-inline-size:60rem}

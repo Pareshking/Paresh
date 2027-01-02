@@ -50,9 +50,9 @@ def test_four_days_of_the_smaller_companies_stand_beside_their_index_and_next_to
     small, level, far, twice = map(_plain, said(piece, [dict(IX=own, A=-8.2, B=-.14, C=-1.49), dict(IX=own, A=1.0, B=-.14, C=.02), dict(IX=market, A=-5.8, B=-.14, C=-.14),
                                                         dict(IX=market, A=-8.0, B=-3.1, C=-3.1)]))
     """S436: what the portfolio lost stands as large as the market's fall, with its own mark on the one scale; the words say where."""
-    assert small == "Ordinary for the market. On the same scale the portfolio\u2019s fall is extreme; we have not counted how often it falls so far. Its index, the Nifty Microcap 250, fell 1.5%."
+    assert small == "Ordinary for the market. On the same scale the portfolio\u2019s fall is extreme; how often it falls this much is not counted. Its index, the Nifty Microcap 250, fell 1.5%."
     assert level == "Ordinary for the market. Its index, the Nifty Microcap 250, did not move."
-    assert "the portfolio\u2019s fall is rare; we have not counted" in far and "the portfolio\u2019s fall is extreme" in twice
+    assert "the portfolio\u2019s fall is rare; how often it falls this much is not counted" in far and "the portfolio\u2019s fall is extreme" in twice
 
 
 def test_a_list_wholly_in_cash_is_held_against_its_own_index_too():

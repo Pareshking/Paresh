@@ -362,7 +362,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 }
 /* the whole bar, the menu with it, comes back over the page when the reader scrolls up (slimBar), when the keys stand in it, and stays while its menu is open. It is moved by its own offset, not by a transform: the fixed tabs live inside it */
 .bar.full,.bar:has(:is(.site,.pick,.asof) :focus-visible,.menu:popover-open){position:sticky;inset-block-start:0!important}
-@media (min-width:48em) and (max-width:74.99em){.bar{position:sticky;inset-block-start:-12rem}}
+@media (min-width:48em) and (max-width:74.99em){.bar{position:sticky;inset-block-start:-12rem}.stops{inline-size:calc(100% - var(--mark));border-inline-end-width:1px}} /* a tablet: to the frame's own corner, so no line of the page is cut beside the tabs */
 @media (prefers-reduced-motion:no-preference){.bar:is(.full,.away){transition:inset-block-start var(--m-bar) ease-out}}
 /* phone: the choice leaves a little later than the rest of the bar */
 @media (max-width:47.99em){

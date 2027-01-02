@@ -152,3 +152,70 @@ def test_a_share_that_left_the_list_is_counted_where_it_is_now():
     have = {"total_market": y(["A", "B"], ["A"]), "nifty_1000": y(["A", "B", "C"], ["B", "C"]), "smaller_companies": y(["D", "E"], ["D", "C", "Z", "B"])}
     assert screener.moved_away(have) == {"small": {"tm": 1, "n1000": 1, "": 1}}
     assert "+AWAY()+LEFT()" in JS and "M.sold" in JS
+
+
+# ── what was left of the blind check (2 January 2027, S436) ───────────────────────────────────────────────────────────
+
+def test_an_arrow_in_the_headline_stands_only_where_a_choice_opens():
+    """ "All 750⌄ shares⌄, strongest first⌄": three equal arrows did three things, and the one at 750 led to the foot of the page."""
+    from tests.test_s388_second_reader import cut, said
+    say = ("const S={sort:'place',dir:1,f:{},w:null},C={place:{w:['strongest first','weakest first'],d:1}},nk=String,pl=(n,a,b)=>n===1?a:b,wished=()=>false,phrase=()=>['shares'],M={},"
+           "e={classList:{add(){},remove(){}},dataset:{},scrollHeight:0,clientHeight:9},$=()=>e,L={k,N:n},FIT=Array(n);document.title='';\n"
+           + cut("screener", "const arrow=t=>", "\nfunction phrase(") + "\n" + cut("screener", "const orderWords=", "\n/* one quiet line under the headline")
+           + "\nheadline();const out=e.innerHTML;")
+    for h, leads in zip(said(say, [dict(k="tm", n=750), dict(k="small", n=468)]), (["750"], ["468", "smaller companies"])):
+        pressed = re.findall(r'<(?:span|em) class="(?:mk )?w"([^>]*)>(.*?)</(?:span|em)>(?=[ ,.]|$|</)', h)
+        foot = [re.sub(r"<[^>]*>", "", b) for a, b in pressed if 'data-do="lists"' in a]
+        assert foot == leads and not any("wa" in b for a, b in pressed if 'data-do="lists"' in a)
+        assert h.count('<i class="wa"></i>') == h.count("data-g=") > 0
+
+
+def test_the_place_says_of_how_many_on_the_phone_too():
+    assert "${UNDER&&k==='place'?`<small class=\"mkw\">of ${nk(L.N)}</small>`:''}" in JS
+    assert "a name for its page<span>," in JS and "a row for more" in JS
+
+
+# ── what the other account's two checkers found (S448, 2 January 2027) ────────
+
+def _rules(rows: list[dict]) -> list[str]:
+    from tests.test_s388_second_reader import cut, said
+    before = ("const RN={buy:50,keep:200},RULE={high:20,keep:90,near:5},D50='50-day average',D200='200-day average',CHK='',M={need:126},hiP=r=>r.hi,rupee=v=>'₹'+Math.round(v),pc=v=>Math.abs(v).toFixed(1),"
+              "bl=r=>(-r.below).toFixed(1),in20=r=>r.below>=-20,under50=r=>r.close<r.e50,pl=(n,a,b)=>n===1?a:b;")
+    piece = cut("screener", "function rules(r){", "\nconst ") + "\nconst out=rules(r).replace(/<[^>]*>/g,' ').replace(/ +/g,' ');"
+    return said(piece, [dict(r=r) for r in rows], before)
+
+
+def test_the_average_that_sells_is_the_lower_of_the_two():
+    """ITC, 2 January 2027: "Below its 50-day average, 293". The code sells below the 200-day average only what is below the 50-day one as well (src/engine/backtester.py, the keep rule)."""
+    itc = dict(close=297.6, e50=293, e200=297, hi=364, below=-18.3, d50=1.6, room=1.6, sitepp=189, held=False)
+    got = _rules([itc, dict(itc, e50=305, e200=290)])
+    assert "Below both averages, 50 and 200 days: ₹293, the lower one" in got[0] and "Below its 50-day average" not in got[0]
+    assert "Below its 200-day average, ₹290" in got[1] and "Below both" not in got[1]
+
+
+def test_a_part_split_off_is_told_for_the_four_quarters_it_counts():
+    """Hindustan Unilever, split off on 5 December 2025: thirteen months ago, and "within the year"."""
+    assert "split off within the year" not in JS and JS.count("split off within the last four quarters") == 3
+    assert "Not checked here outside the 750: profits, and parts split off." in JS
+
+
+def test_the_note_of_the_sorted_head_says_the_order_and_no_more():
+    """Twelve lines lay over the table just put in order; the same words stand above it."""
+    from tests.test_s388_second_reader import cut, said
+    piece = cut("screener", "const headNote=", "\n") + "\nconst out=[['times',true],['times',false],['c1',true]].map(([k,a])=>{ABOVE=a;return headNote(k)});"
+    before = "let ABOVE;const S={sort:'times',w:null},C={times:{h:'Price to profit',x:()=>'long'},c1:{h:'1M',x:()=>'long too'}},orderWords=()=>'lowest price to profit first';"
+    assert said(piece, [{}], before)[0] == ["<b>Price to profit.</b> Now lowest price to profit first. Press again to turn it round. What it counts stands above the table.",
+                                            "<b>Price to profit.</b> long", "<b>1M.</b> long too"]
+    assert JS.count("headNote(") == 3 and ".h}.</b> ${C[h" not in JS
+
+
+def test_a_click_on_the_map_leaves_the_map_in_sight():
+    """It jumped to the table, which grew from 50 rows to 750."""
+    click = JS[JS.index("$('#c-map').addEventListener('click'"):][:330]
+    assert "setTimeout(besideDot)" in click and "data-take=" in JS and "if(d.take){take({s:d.take});return}" in JS
+
+
+def test_a_figure_keeps_to_one_line():
+    """"+66." and "6" under it, in the last column of Returns on a phone."""
+    css = (PAGE / "page.css").read_text(encoding="utf-8")
+    assert ".tb .fg{white-space:nowrap}" in css and "{c12:1.3}[k]||1" in JS

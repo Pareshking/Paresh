@@ -45,7 +45,7 @@ def test_a_count_that_cannot_be_read_is_not_an_unknown_name():
 def test_a_share_too_young_for_a_one_year_high_is_past_no_line():
     """Dhoot Transmission, 3.1% below its highest close ever, with 95 of 126 sessions: "past the 20% line"."""
     got = read("Dhoot Transmission 3\nITC")
-    assert got["rows"] == [["ITC", "past the 20% line and one more", 2], ["Dhoot Transmission", "no one-year high yet", 7]]
+    assert got["rows"] == [["ITC", "past the 20% line and below its 200-day average", 2], ["Dhoot Transmission", "no one-year high yet", 7]]
     assert "R.filter(r=>r.x>0&&r.x<7).length),'past a line'" in PAGE and "'it needs '+RULE.need+' sessions'" in PAGE
 
 
