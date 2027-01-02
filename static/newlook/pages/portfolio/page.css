@@ -208,7 +208,7 @@ th:first-child>.sort{justify-content:flex-start}
 .mg .e0::after{border-block-start-width:2px}.mg .e1::after{border-inline-end-width:2px}.mg .e2::after{border-block-end-width:2px}.mg .e3::after{border-inline-start-width:2px}
 .mk.A{border-width:1.5px}.mk.L{border-width:2px}
 @media (min-width:48em){.mg tr>:first-child{inline-size:5.7rem}.mg .sum{inline-size:3.5rem;padding-inline-end:.1rem}.mg tbody td{font-size:var(--f-note)}}
-@media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)!important}.mpic .how{max-inline-size:60rem}}
+@media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg tr .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)}.mpic .how{max-inline-size:60rem}}
 @media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}.mg :is(.A,.L)::after{inset:-2px}}
 @media (max-width:22.4em){.mg td{font-stretch:84%}}
 @media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
