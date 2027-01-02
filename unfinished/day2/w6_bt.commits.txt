@@ -1,3 +1,10 @@
+02cf8ce6 Backtest: a reader's own test on four other buying days (S434, item 9)
+b99c0c8e Backtest: the headline of an own result carries its question (S434)
+9190a848 Backtest: on a phone the chances are told before they are drawn (S434)
+58b93a1d Backtest: a ready set shows what it does in each setting (S434)
+7b18ecfc Backtest: the longest waits in one table, a loss counted in whole years (S434)
+6b6200bc Backtest: what first readers could not follow is said plainly (S434)
+473370d4 Backtest: one scale for every verdict, and what the first half-year made (S369)
 06de8543 Merge commit 'fa7de81f' into b6/b-own-stats
 112b756f Own test: which sectors the money was in, and how much in cash (S434, item 8)
 fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)

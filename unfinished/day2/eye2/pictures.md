@@ -260,7 +260,7 @@ No page is wider than the screen; nothing slides sideways. The page menu is a bu
 |---|---|---|---|
 | "Figures" under a drawing | every large drawing has it on Actions, Stock, Indices, Sectors, Data, Guide. Missing (counted with all folds open, 1440 px): Backtest 20 of 28 drawings, Market 14 of 33, Portfolio 8 of 18, Dashboard 6 of 17 | the button under each, or under none that says its figures itself | 2 |
 | the browser's back button | on the Screener each choice is one step back. On Dashboard (portfolio, lists), Market (average, range), Indices (menu), Backtest (rules, tax), Guide (question) a choice is no step: back leaves the page at once. In the window "Your own test" back closes the window (good) | one way; at least the switch of the portfolio and of the rules as a step | 2 |
-| black frame round a row, a column or a cell | = "this is the one read out above" on Market, Indices, Sectors, Backtest, Stock; = "live" or "past its limit" on Portfolio. No list "What the marks mean" names it (I read all twelve) | name it in the list; on Portfolio another mark | 2 |
+| black frame round a row, a column or a cell | = "this is the one read out above" on Market, Indices, Sectors, Backtest, Stock; = "live" or "past its limit" on Portfolio. No list "What the marks mean" names it (I searched all twelve) | name it in the list; on Portfolio another mark | 2 |
 | blue | the market (Sectors, Stock); a share not held (Screener, Actions); "every index" (Indices); gain or loss in the year tables; behind it (Portfolio months). Orange: the portfolio, the rule, gain ahead of the market | blue the market, orange the portfolio; gain and loss by side and sign only | 2 |
 | bold | the answer (most); also "this is the wider of two", names in running text, four of 20 rupee figures (Dashboard), the "now" column | bold for the answer only | 2 |
 | price to profit | two counts: with other income (Dashboard, Stock page: 112 for Divi's) and as filed (Screener: 103); middle 37 and 31 | one count; the other one only on the Stock page | 3 |
@@ -276,7 +276,8 @@ No page is wider than the screen; nothing slides sideways. The page menu is a bu
 | names of shares | links to their page nearly everywhere; not in Portfolio's drawing, Backtest's tables, the chosen share on Sectors | links | 1 |
 | "an iPhone empties what a site has kept" | on a computer too (Watchlist, Backtest, Guide) | only on a phone | 1 |
 | tables with their own sliding | Portfolio two, Backtest one, at 1440 px; all others fit | see there | 2 |
-| what is the same everywhere and good | sign before each per cent with a real minus; short line of figures above each drawing that follows the mouse; folds with the answer in the closed line; "How old each figure is" and "What the marks mean" at the foot; every link inside a page lands on the part it names and opens its fold; no page jumps after it is drawn | | - |
+| what is the same everywhere and good | sign before each per cent with a real minus; short line of figures above each drawing that follows the mouse; folds with the answer in the closed line; "How old each figure is" and "What the marks mean" at the foot; every link inside a page lands on the part it names and opens its fold | | - |
+| a part that moves while the page loads (measured at 1440 px, a fresh visit) | the top never moves. Once, about 0.4 s after the page appears, the lowest part of the first screen moves on three pages: Actions 72 px up, Market 106 px up, Stock page 116 px down; the nine others stand still there | keep the height | 1 |
 
 ## Not sure of
 - The count of smaller companies was 469 at 15:40 and 468 later; probably the figures were read anew in between.

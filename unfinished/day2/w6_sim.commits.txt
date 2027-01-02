@@ -1,3 +1,7 @@
+c8ca3e5d Sectors: who led, month by month: every square has its own month and figure again; the ring starts at the last whole month (S19)
+a35aec83 Sectors: the choices say what they do, a wait has its name, no whole month of one day, price to profit says its kind (S2, S3, S6, S7, S9, S11, S13, S15, S17, S19, S20, S21, figures 14)
+dc7f6032 Market: plain first answers, both choices over the breadth picture, a year of one day is not drawn, sizes by NSE's names, price to profit as filed (M1 to M3, M7, M8, M10, M11, M13, M14, M16 to M18, M20, M23, M24, M29, M31, figures 8)
+b9f0ef63 Market: one unit in the table of who bought, the last whole month as the answer, each sign says what its figures are (M9, M19, M27, M28)
 55a2bc6e Sectors: a month ago and now are two columns, no longer "+14 to +19" (S5)
 fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)
 ee7f34b3 The own-test sheet stays in place when a field is in focus; handover of today, the first month's points closed (S430), texts for the opening

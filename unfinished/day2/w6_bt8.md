@@ -22,3 +22,4 @@
 - Left out: the index by sector over the years (not on file; said in the fold). No overlay of today's rule in the strips: too crowded at 390 px, its averages stand in each strip's line.
 
 READY d) 112b756f, with fa7de81f merged: 06de8543. Page tests 429 passed, ruff ok.
+e) other buying days: built, 02cf8ce6 (30 s first, 14 s after; 0.4 kB). See w6_bt7.md. READY 02cf8ce6

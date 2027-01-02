@@ -1,3 +1,9 @@
+b2f4b7b7 Portfolio: when December joins the count, "past 90th place", no name for a line that is not drawn
+43ea8852 Portfolio: what "Ahead, lost" means stands above the sectors, a shorter key under the months
+aaeedf6d Portfolio: plainer words for luck, one way of counting, the falls under their picture
+38c260fa Portfolio: what the practice portfolios are, the smallest sum first, the year once above its rows
+d692b021 Portfolio: names that open a share, trades that fit, the sizes by NSE's names
+d0bbdd93 Portfolio: both rules over the same years, one table of the deep falls
 fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)
 ee7f34b3 The own-test sheet stays in place when a field is in focus; handover of today, the first month's points closed (S430), texts for the opening
 a3ab843b A reader's own test: every purchase and its sale as a list and as a file (S434, item 5)

@@ -1,5 +1,5 @@
 # ORDERS7: mends after the eye check, 2 January 2027, from 16:20 IST
-Base: fa7de81f (w6_pf began at a3ab843b and merges it) in $S/w6_pf (branch b6/b-portfolio, port 8651), $S/w6_sim (branch b6/b-sim, port 8653: Market and Sectors), $S/w6_idx (branch b6/b-indices, port 8654: Indices), $S/w6_bt (port 8652: Backtest). Rules: $S/press/HELP6.md (all of it holds, but: this base, these orders, test file tests/test_s369_eye_<page>.py, notes $S/press/notes/<worktree name>7.md, done by 18:45 IST = 13:15 UTC). Sites now read the newest price files by themselves (site.sh, port 8821).
+Base: fa7de81f (w6_pf began at a3ab843b and merges it) in $S/w6_pf (branch b6/b-portfolio, port 8651), $S/w6_sim (branch b6/b-sim, port 8653: Market and Sectors), $S/w6_idx (branch b6/b-indices, port 8654: Indices), $S/w6_bt (port 8652: Backtest). Rules: $S/press/HELP6.md (all of it holds, but: this base, these orders, test file tests/test_s369_eye_<page>.py, notes $S/press/notes/<worktree name>7.md, done by 17:20 IST = 11:50 UTC; what is not done by then waits until 19:50 IST). Sites now read the newest price files by themselves (site.sh, port 8821).
 The finds come from people who saw the site for the first time; the files are $S/press/eye/reader1.md, reader2.md, figures.md, pictures.md. Theirs are proposals: look first, prove a figure, mend in the smallest way that truly answers it. A page must get SHORTER or stay as long as it is: a new line takes the place of an old one. Words the owner chose stay (HELP6: "below its 200-day average" without the 50-day part, "the paper portfolio").
 
 ## Portfolio (w6_pf)
@@ -32,3 +32,8 @@ Order: weight 3 first: I1 (no figure for 3, 5 and 10 years for any size: a year'
 ## Backtest (w6_bt), after S434 (d) is committed
 Finds: reader2.md rows B1 to B17, figures.md rows 4, 7 and 9, pictures.md section Backtest.
 Order: B1 (30 shares and 25 shares say "No" although the page's own scale says "cannot tell": head, text, fold and sheet from one rule), B2 (the first six months made 116%: in the table, not in grey small letters), figures 7 (36.8% against 33.0% since 2010), B4, B6, B7, B8, B3, B5, B10, B12, B13, B16, B17, figures 4 and 9.
+
+## For all pages, decided by account A at 16:28 IST
+- **Sizes:** NSE's name always stands: Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250; the first two together Nifty 100. A plain word may stand before it ("Middle-sized (Midcap 150)"), never alone. "150 middle-sized", "250 small", "250 micro" go, in tables, pictures and sentences.
+- **Price to profit:** two counts stay (the owner's decision); each place says in its head "as filed" or "without other income".
+- **Back button:** a choice of portfolio, rule, range or order is no step; only what lies over the page (a sheet, an opened row) is. Nothing to change.
