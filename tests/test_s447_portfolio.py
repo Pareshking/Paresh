@@ -135,23 +135,21 @@ def test_the_first_words_name_the_paper_portfolio():
 # ── today's rules on the same 750, and the other pages' figures for the same fall and year ───────────────────────────────────────────────────────
 
 ELSE = cut("portfolio", "const RP=F.rule", "\n/* the worked-out gain")
-TELL = ELSE + "\nconst out=[NEWFALL,OTHERFALL,NEWMADE,NEWRATE,otherYear('2025'),otherYear('2024')].map(t=>String(t||'').replace(/<[^>]+>/g,''));"
+TELL = ELSE + "\nconst out=[FALLS.map(r=>r.map(c=>c.replace(/<small>/g,' | ').replace(/<[^>]+>/g,''))),otherYear('2025'),otherYear('2024')].map(t=>Array.isArray(t)?t:String(t||'').replace(/<[^>]+>/g,''));"
 FLAT = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],dt=s=>new Date(s+'T00:00:00Z'),flat=v=>Math.abs(v).toFixed(1),pc=v=>(v<0?'\\u2212':'+')+flat(v),B=F.before;\n"
 PAST = {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-29", "to": "2026-11-30", "a_year_pct": 23.8, "index_a_year_pct": 10.2, "fell_from": "2024-07-09", "fell_low": "2026-03-23"}
-BEFORE, ELSEWHERE = {"fall": {"a": -41.0, "low": "2026-03-23"}}, {"fall": 29.2, "low": "2026-03-27", "years": {"2025": [-14.5, -14.0]}}
+BEFORE = {"fall": {"a": -41.0, "from": "2024-10-15", "low": "2026-03-23"}, "months": [["2021-11", 3.7]], "to": "2026-11-30"}
+ELSEWHERE = {"fall": 29.2, "low": "2026-03-27", "deep": {"pct": -66.0, "from": "2000-03-07", "low": "2001-09-17", "since": "1999-06-30"}, "years": {"2025": [-14.5, -14.0]}}
 
 
-def test_todays_rules_on_the_same_750_are_told_from_the_file_and_not_without_it():
+def test_every_deepest_fall_stands_in_one_table_the_rules_in_use_first():
     told = lambda **f: said(TELL, [dict(F=dict(rule=PAST, before=BEFORE, elsewhere=ELSEWHERE) | f)], FLAT)[0]       # noqa: E731
     got = told()
-    assert got[0] == "By the rules from January 2027, on the same 750, it would have fallen 36.8%, from July 2024 to March 2026 (Dashboard)"
-    assert got[1] == "; without the 250 smallest of them, by week ends, 29.2% (Backtest)."
-    assert got[2] == ("From October 2021 to November 2026 those rules would have made 23.8% a year and fallen at most 36.8%, the Nifty Total Market 10.2% and 19.0%: "
-                      "worked out afterwards, before tax. The people who chose them had seen these years.")
-    assert got[4] == "Backtest has −14.5 for 2025: without the 250 smallest of the 750, by the rules from January 2027; by the older ones −14.0." and got[5] == ""
-    assert told(rule={}) == ["", "", "", "", got[4], ""], "without the file the page says nothing of it"
-    assert told(elsewhere=None)[1] == "." and told(elsewhere=None)[4] == ""
-    assert told(elsewhere={**ELSEWHERE, "low": "2020-03-27"})[1] == ".", "another fall is not set beside this one"
+    assert got[0] == [["From Jan 2027, in use now | Nov 2021 to Nov 2026", "36.8% | Jul 2024 to Mar 2026"], ["Until Dec 2026 | the same years", "41.0% | Oct 2024 to Mar 2026"],
+                      ["No rules: the market | the same years", "19.0%"], ["From Jan 2027 | without the 250 smallest, since Jul 1999", "66.0% | Mar 2000 to Sep 2001 | its last, by weeks: 29.2%"]]
+    assert got[1] == "Backtest has \u221214.5 for 2025: without the 250 smallest of the 750, by the rules from January 2027; by the older ones \u221214.0." and got[2] == ""
+    assert [r[1][:5] for r in told(rule={})[0]] == ["41.0%", "66.0%"] and [r[1][:5] for r in told(elsewhere=None)[0]] == ["36.8%", "41.0%", "19.0%"], "without a file its row is not there"
+    assert told(before={**BEFORE, "to": "2026-12-31"})[0][1][0] == "Until Dec 2026 | Nov 2021 to Dec 2026", "other years are named, never called the same"
 
 
 def test_the_yearly_rates_are_read_with_the_falls(tmp_path, monkeypatch):
