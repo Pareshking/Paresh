@@ -186,16 +186,20 @@ def check(out: Path, store: pd.DataFrame, bench: pd.Series) -> int:
                "largest_weight_gap_to_the_pages_points": round(max(abs(pages[s] - mine.get(s, 0)) for s in pages), 6)}
 
     main_run = live(SYSTEM_500, c500, bench, stored=False)
-    base = held(main_run, fills(main_run)[-1])
+    base, base_months = held(main_run, fills(main_run)[-1]), months_of(main_run)["portfolio"].round(6)
     tests = {}
 
     def against(name: str, run: dict) -> None:
         other, day = held(run, fills(run)[-1]), fills(run)[-1]
         both = set(base) & set(other)
         early = {str(f.date()): sorted(set(held(run, f)) ^ set(held(main_run, f))) for f in fills(run)[:-1]}
+        theirs = months_of(run)["portfolio"].round(6)
+        moved = {str(m): [float(base_months[m]), float(theirs[m])] for m in theirs.index.intersection(base_months.index)
+                 if abs(theirs[m] - base_months[m]) > 1e-6}
         tests[name] = {"bought_at": f"{day:%Y-%m-%d}", "in_both": len(both), "only_here": sorted(set(other) - set(base)), "only_in_january_2027_json": sorted(set(base) - set(other)),
                        "largest_weight_gap_points": round(max(abs(base[s] - other[s]) for s in both), 6),
-                       "earlier_months_with_other_shares": {k: v for k, v in early.items() if v}}
+                       "earlier_months_with_other_shares": {k: v for k, v in early.items() if v},
+                       "months_that_differ_here_and_there": moved}
 
     original = systems.membership_for
     for since, name in (("2021-10-29", "the list's leavers since October 2021 only, as the 750's frame"), ("2025-12-31", "the list's leavers of 2026 only")):
@@ -289,7 +293,7 @@ def main() -> int:
     (args.out / "january_2027.json").write_text(json.dumps(record, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
 
     ledger = load_ledger(LEDGER_PATH)["months"]
-    table = {k: months_of(r) for k, r in frozen.items()}
+    table = {k: months_of(r).round(6) for k, r in frozen.items()}   # as the ledger stores a month
     rows = []
     for m, r in table["500"].iterrows():
         fill_day = [f for f in fills(five) if rebalance_calendar.fill_book(f).to_period("M") == m]
