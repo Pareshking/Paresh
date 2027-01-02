@@ -29,6 +29,7 @@ from src.newlook.lib import night, version
 ROOT = Path(__file__).resolve().parents[3]
 SLOT = "page"
 AMISS_S = 300          # figures made while something could not be read stand this long, then they are made again
+_AMISS: dict[str, tuple[int, float]] = code_reload.PERSISTENT.setdefault("newlook_amiss", {})     # name -> (times within three hours, the last)
 
 
 def form(root: Path = ROOT) -> str:
@@ -42,6 +43,15 @@ def form(root: Path = ROOT) -> str:
 def code() -> str:
     """The part of every name that is not data: figures of another evening may stand for a while when the same code made them, others may not."""
     return disk_memo.digest(disk_memo.code_fingerprint(), form(), version.tools())
+
+
+def stand_for(name: str) -> float:
+    """Seconds that figures with something missing stand: five minutes, twice as long each time it happens again within three hours, an hour at most.
+    What is missing for a moment is back soon; what is missing all day would have the page made anew every five minutes, a minute's work each."""
+    times, last = _AMISS.get(name, (0, 0.0))
+    times = times + 1 if times and time.monotonic() - last < 3 * 3600 else 1
+    _AMISS[name] = (times, time.monotonic())
+    return min(AMISS_S * 2 ** (times - 1), 3600)
 
 
 class Apart:
@@ -140,7 +150,7 @@ class Kept:
             self.made[self.name] = held
             self.until.pop(self.name, None)
             if not once.whole():            # in memory alone, and not for long: a list that could not be read for a moment is no fact of the day (S427)
-                self.until[self.name] = time.monotonic() + AMISS_S
+                self.until[self.name] = time.monotonic() + stand_for(self.name)
         return held
 
     def instead(self, data: dict) -> dict:

@@ -167,6 +167,19 @@ def test_figures_with_something_missing_stand_five_minutes_and_never_on_disk(mon
     assert k.figures(make) == {"lists": 3} and one().ready() == ({"lists": 3}, True) and made == [1, 1]
 
 
+def test_what_is_missing_all_day_is_not_asked_for_every_five_minutes(monkeypatch):
+    now = {"t": 50_000.0}
+    monkeypatch.setattr(kept.time, "monotonic", lambda: now["t"])
+    monkeypatch.setattr(kept, "_AMISS", {})
+    waits = []
+    for _ in range(6):
+        waits.append(kept.stand_for("a page"))
+        now["t"] += waits[-1]
+    assert waits == [300, 600, 1200, 2400, 3600, 3600] and kept.stand_for("another page") == 300
+    now["t"] += 3 * 3600
+    assert kept.stand_for("a page") == 300
+
+
 def test_amiss_ends_with_its_making():
     assert once.whole()
     with once.together():

@@ -1181,10 +1181,11 @@ def codes(g: Ground) -> list[str]:
 
 
 def _amiss() -> None:
-    """Something of the ground could not be read for a share: the whole ground is made again in five minutes at the latest."""
+    """Something of the ground could not be read for a share: the whole ground is made again, in five minutes the first time."""
     once.amiss()
     m = _memory()
-    m["until"] = min(m.get("until", float("inf")), time.monotonic() + keeping.AMISS_S)
+    if m.get("until", float("inf")) == float("inf"):
+        m["until"] = time.monotonic() + keeping.stand_for("newlook_stock")
 
 
 def _stands(m: dict, key: str) -> bool:
@@ -1229,7 +1230,7 @@ def _first_share(site: Any, m: dict, key: str, code: str, early: list[dict] | No
         with once.together():
             g.studies = _studies(g)
             whole = whole and once.whole()
-        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict(), until=float("inf") if whole else time.monotonic() + keeping.AMISS_S)
+        m.update(key=key, code=keeping.code(), ground=g, made=OrderedDict(), until=float("inf") if whole else time.monotonic() + keeping.stand_for("newlook_stock"))
         metrics.note("newlook_stock", "made here")
         logger.info("New look: the ground of the stock page is read.")
         return _make(m, code or largest(g))
