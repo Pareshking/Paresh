@@ -50,9 +50,9 @@ def test_the_week_of_new_highs_is_called_what_is_counted():
     assert days[-5] == T("2026-12-24") and mq._net_new_highs(px).iloc[-1] == 0 and mq._net_new_highs(px[:-1]).iloc[-1] == 100
     assert inspect.signature(mq._net_new_highs_from).parameters["window"].default == "7D"
     piece = cut("market", "if(HL){const v=HL.week", "\n  else put('highsAnswer'")
-    hl = dict(week=-10.4, to="2026-12-31", week_usual=4, most_highs=["2023-12-04", 150], most_lows=["2025-02-28", 400])
-    got = said(piece + "\nconst out=[P.highsAnswer,P.highsWeek];", [dict(HL=h, hLate=late, day0="31 December", since="since October 2021") for h, late in
-                                                                   ((hl, False), (hl | dict(week=0), False), (hl | dict(to="2026-12-30"), True))], "const P={},full=s=>s,put=(k,t)=>{P[k]=t};")
+    hl = dict(week=-10.4, to="2026-12-31", weeks=[["2026-12-30", -9.1], ["2026-12-31", -10.4]], week_usual=4, most_highs=["2023-12-04", 150], most_lows=["2025-02-28", 400])
+    got = said(piece + "\nconst out=[P.highsAnswer,P.highsWeek];", [dict(HL=h, END="2026-12-31", day0="31 December", since="since October 2021") for h in
+                                                                   (hl, hl | dict(week=0), hl | dict(weeks=hl["weeks"][:1]))], "const P={},full=s=>s,put=(k,t)=>{P[k]=t};")
     got = [[q.replace("\u00a0", " ") for q in g] for g in got]
     assert got[0][0] == "New lows: 10.4 more of 100 shares in the last seven days."
     assert got[0][1].startswith("In the last seven days, to 31 December, more of the 750 made a one-year low than a high: 10.4 in 100, net.")

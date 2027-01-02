@@ -499,7 +499,7 @@ function words(){
   put('backNow',!SR?'':`Of the ${TMN}’s shares on ${PEAK}, ${SR.back} in 100 now stand at or above their price of that day; the middle one is ${un(SR.middle,0)} ${SR.middle<0?'lower':'higher'}.`);
   gap_(day0);
   /* new highs, new lows */
-  if(HL){const v=HL.week,wTo=HL.weeks.at(-1)?.[0]||HL.to,wLate=wTo<END,hw=longDay(wTo),same=Math.abs(v)<.05,n=Math.abs(v).toFixed(1),l=same?'as many of the 750 made a one-year high as a one-year low':`more of the 750 made a one-year ${v<0?'low than a high':'high than a low'}: ${n} in 100, net`;
+  if(HL){const v=HL.week,wTo=HL.weeks?.at(-1)?.[0]||HL.to,wLate=wTo<END,hw=longDay(wTo),same=Math.abs(v)<.05,n=Math.abs(v).toFixed(1),l=same?'as many of the 750 made a one-year high as a one-year low':`more of the 750 made a one-year ${v<0?'low than a high':'high than a low'}: ${n} in 100, net`;
     put('highsAnswer',wLate?`The count of the seven days to ${day0} has not arrived.`:same?'As many highs as lows in the last seven days.':`New ${v<0?'lows':'highs'}: ${n} more of 100 shares in the last seven days.`);put('highsWeek',`${wLate?`The count of the seven days to ${day0} has not arrived. In the seven to ${hw}`:`In the last seven days, to ${hw},`} ${l}. Usually highs lead by ${HL.week_usual}.`);
     put('highsMost',`The most highs on one day ${since} were ${HL.most_highs[1]}, on ${full(HL.most_highs[0])}; the most lows ${HL.most_lows[1]}, on ${full(HL.most_lows[0])}.`)}
   else put('highsAnswer',LATER+'the count of highs and lows.');
