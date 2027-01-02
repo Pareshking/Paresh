@@ -93,7 +93,7 @@ def test_days_on_the_phone_name_their_month_once():
 
 
 def test_the_words_of_the_small_finds():
-    for now in ("'delivery only since '+", "'Change to '+DY(LIVE0)", "'Change since '+DY(LIVE0)", "'Change since bought'", "'Momentum 50: '+POINT.toLowerCase()+' the picture'", "'Past its limit: '+r.out",
+    for now in ("'delivery only since '+", "'Change to '+DY(LIVE0)", "'Change since '+DY(LIVE0)", "'Change since bought'", 'POINT+\' a day to read the Momentum 50 too, NSE’s index of 50 strong shares.\'', "'Past its limit: '+r.out",
                 "then the ones held longest.", "'The one held longest stands first.'"):
         assert now in PAGE, now
     for old in ("trading limited since", "'of it to '", "'of it since'", "(touch?'':' the picture')"):
