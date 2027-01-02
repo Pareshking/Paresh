@@ -175,7 +175,7 @@ def test_the_guide_stands_before_the_record_has_begun():
     assert guide.holdings(y) == ([], []) and float(guide.weights(y).sum()) == 0
     sold = guide.sold(y)
     assert sold["live"] is None and sold["check"] is None and not sold["within_a_year"] and sold["up"] == 0
-    assert "D.bought?`Bought at the close of" in page("guide") and '(tm.record.get("live_meta") or {}).get("fill_date")' in open(guide.__file__, encoding="utf-8").read()
+    assert "D.bought?`Bought or kept at the close of" in page("guide") and '(tm.record.get("live_meta") or {}).get("fill_date")' in open(guide.__file__, encoding="utf-8").read()
 
 
 def _drawn(what: str, wide: int, phone: bool, **given) -> tuple[list, int]:

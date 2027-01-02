@@ -87,7 +87,10 @@ def usual(closes: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.Series:
     return pd.Series(out, index=closes.columns)
 
 
-def quiet(closes: pd.DataFrame, mark: float = .10) -> dict:
+MARK = .10                 # a move of so much in a week is named in the headline; of a longer time the mark grows with its root
+
+
+def quiet(closes: pd.DataFrame, mark: float = MARK) -> dict:
     """Of 100 weeks, in how many none of ten shares picked by chance moved `mark` or more: lately, in 2020, and with averages and new highs
     counted as well; and the middle size of a week's move. Exact for a chance pick: (the part of the shares that stood)^10, week by week."""
     ends = closes.groupby(closes.index.to_period("W-FRI")).tail(1)
@@ -339,7 +342,7 @@ def make(site: Any, first: bool = False) -> dict:
     young = [s for s in shares.ranked.index if s in ranked.columns and (p := ranked[s].first_valid_index()) is not None and p > day - pd.DateOffset(years=2, days=-7)]
     d = {
         "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(v) for v in market_closes(index, days, sessions)], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
-        "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
+        "n0": SPANS[0], "mark": round(MARK * 100), "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
         "lists": [int(lists[k] is not None and not lists[k].unread) for k in LISTS], "rules": rules, "rn": rule_numbers.rule_figures(day), "check": iso(check), "fill": iso(fill),
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None and not y.unread), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
