@@ -26,6 +26,7 @@ SIZES = (("Nifty 50", "nifty_50"), ("next 50", "nifty_next_50"), ("150 middle-si
 SMALLER = "smaller still"
 MARKET = "nifty_total_market"
 MICRO = "nifty_microcap_250"
+KEPT_BESIDE = "Nifty 500"             # the index every month is recorded beside: told apart (`was`) where the list's own is another
 MOMENTUM = ("nifty500_mom50", "nifty200_mom30", "midcap150_mom50", "smallcap250_mq100", "total_market_mq50")
 
 
@@ -495,7 +496,7 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
     under = [h["t"] for h in held if h["t"] is not None]
     return {
         **beside.words(start), "start": iso(start), "line": rows, "res": res,
-        "was": [[f"{m['month']:%B}", number(m["recorded_index"])] for m in months_ if m["finished"] and m["recorded_index"] is not None],
+        "was": [[f"{m['month']:%B}", number(m["recorded_index"])] for m in months_ if m["finished"] and m["recorded_index"] is not None and beside.name != KEPT_BESIDE],
         "use": {"list_since_start_pct": since["a"], "list_month_pct": month["a"], "index_since_start_pct": since["b"],
                 "index_month_pct": month["b"], "list_below_its_high_pct": stood["below_high_pct"], "high_on": stood["high_on"],
                 "worst_fall_pct": stood["worst_fall_pct"], "worst_on": stood["worst_on"], "fell_from": stood["fell_from"],
