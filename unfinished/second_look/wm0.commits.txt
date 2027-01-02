@@ -1,12 +1,12 @@
+1be363ba fix(newlook): on past days no word stands on another in the pictures of Market, Sectors, Indices and Data
+cad3e94c Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
+e33fd4f9 A list that cannot be read has no shares, no record and no plan; the Guide says so (S422)
+c30819e3 Handover and to-do brought to the first merge of 2 January (S422, S426)
+c3c72c77 Merge remote-tracking branch 'origin/main' into mend
+41f9c40b Seven more finds of account B mended: Actions draws without the Total Market list, Stop is heard while a daily test scores, an evening without a change speaks of no trade (S422)
+cf6bfeb0 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 29085829 Past days read: a date that has passed, a sector before the word companies (S423)
+fa33e263 Ten finds of account B's reading of Dashboard, Actions, Portfolio and Backtest mended: Back keeps the list a page was seen with, seven sentences are true on every list and setting (S422)
 59bd71b8 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 7a6b4b33 Market and Indices: two lines read on past days
 afc5321d Seven finds of the code review on account B's pages mended, each with its test; Backtest redraws in the next frame when a phone is turned (S422)
-7e3c4dea A new page's hidden line of timings is written with st.html: 440 kB less on a first visit (S422)
-0f4f46e4 A reading longer than a phone's screen breaks in two: Market and Indices slid sideways at 320 and 360 px; the check tries six widths (S422)
-f1277db5 One name for one thing: the highest close ever, a share's size, price to profit; the Watchlist keeps a share at once (S422)
-e2ffe4e3 The ranks' price store read whole against NSE: clean; the questions with the counts of 1 January (S426, S421)
-1fdb1c17 A price correction reaches the all-time highs the same night; the record says what is live (S426)
-5c018906 What a search says aloud leaves the helpful list uncounted; the test finds its file (S426, S422)
-87e71380 Merge remote-tracking branch 'origin/main' into mend
-36a79d4e Merge remote-tracking branch 'origin/claude/s415-mends' into mend
