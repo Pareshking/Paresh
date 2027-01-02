@@ -518,6 +518,33 @@ function leaders(k,L){
       return{h,svg:s,top:0,bot:h-20,pts,cur:i=>P.map((_,g)=>`<rect x="${(at(g)+i*p-.5).toFixed(1)}" y="${t-6}" width="${(p+1).toFixed(1)}" height="${(base-t+8).toFixed(1)}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`).join('')}}});
 }
 
+/* ---------- where all 50 are, by sector or by index, on the days of the picture (S445) ---------- */
+let parted='sectors';
+/* what the reader sees, from the figures alone. S, I: [name, a count for each day, the count of an even spread]; of: how many on the last day */
+function whereSays(S,I,of,on){
+  const z=S[0][1].length-1,low=s=>s[0].toLowerCase()+s.slice(1),had=i=>S.filter(r=>r[1][i]).length,top=i=>S.map(r=>r[1][i]).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0),three=S.slice(0,3).filter(r=>r[1][z]),a=had(z),b=had(0);
+  const even=(v,w='')=>`an even spread${w} would give about ${Math.round(v)}`,most=I&&I.filter(r=>r[2]!=null).sort((p,q)=>q[1][z]-p[1][z])[0],two=i=>I[0][1][i]+I[1][1][i];
+  return[`The ${of} ${on} are in <b>${a}</b> sector${a===1?'':'s'}; a year ago they were in ${b===a?'as many':b}. ${cap(and(three.map(r=>low(r[0]))))} ${three.length===1?'has':'have'} <b>${top(z)}</b> of them; a year ago the three largest had ${top(0)}.`,
+    ...I?[`The ${I[0][0]} and the ${I[1][0]} together have <b>${two(z)}</b> of the ${of} ${on} and had ${two(0)} a year ago; ${even(I[0][2]+I[1][2],' over the 750 companies')}. The ${most[0]} has the most, <b>${most[1][z]}</b>; ${even(most[2])}.`]:[]];
+}
+function where50(k){
+  const A=D.lead?.all;$('#where').hidden=!A;if(!A)return;
+  const Z=D.lead.days,z=Z.length-1,of=D.lead.of,S=A.sectors,I=A.sizes,bySize=parted==='sizes'&&!!I,R=bySize?I:S,at=bySize?1:0,whole=d=>longDay(d)+'\u00a0'+d.slice(0,4),max=Math.max(...R.flatMap(r=>r[1]));
+  put('whereN',of);$('#where-by').hidden=!I;turns($('#where-one'),whereSays(S,I,of,V.old?'on '+day(V.asOf):'today'),at);
+  /* a phone names every second month; each column keeps its whole date for the ear */
+  const head=(d,i)=>`<th scope="col" aria-label="${whole(d)}" class="${i===z?'now':i&&(i<3||(z-i)%2)?'alt':i?'':'first'}"><span>${i===z&&!V.late?'now':`<i>${dt(d).getUTCDate()}</i> ${MON[dt(d).getUTCMonth()].slice(0,3)}${i?'':`<em> \u2019${d.slice(2,4)}</em>`}`}</span></th>`;
+  const cell=(v,i)=>`<td class="${i===z?'now':''}"${v?` style="--v:${(v/max).toFixed(2)}"`:' data-o'}>${v}</td>`,even=(t,h='td')=>bySize?`<${h} class="even">${t}</${h}>`:'';
+  const t=$('#where-t');t.classList.toggle('sizes',bySize);
+  t.innerHTML=`<caption class="vh">How many of the ${of} strongest shares were in each ${bySize?'index':'sector'}, from ${whole(Z[0])} to ${whole(Z[z])}</caption><thead><tr><th scope="col"><span class="vh">${bySize?'Index':'Sector'}</span></th>${Z.map(head).join('')}${even('even<span class="wide"> spread</span>','th')}</tr></thead>
+    <tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1].map(cell).join('')}${even(r[2]==null?'':r[2].toFixed(1))}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">All</th>${A.n.map((v,i)=>`<td class="${i===z?'now':''}">${v}</td>`).join('')}${even(of)}</tr></tfoot>`;
+  const same=k==='total_market'?'':` Whichever list is chosen, these are the ${of} strongest of the 750.`;
+  turns($('#where-how'),[`a figure is how many of the ${of} were in that sector at the month\u2019s last close; the stronger the blue, the more. A dot is none.`,...I?[`a figure is how many of the ${of} were in that index at the month\u2019s last close, by its companies of that day. \u201CEven\u201D is how many it would have by its number of companies alone.`]:[]].map(q=>howto(q+same)),at);
+  /* the line over the table: the day and the name of a cell pointed at or touched */
+  /* on the phone a reading has two lines: the second one is there from the start, so that nothing moves */const rest=`<b>The ${of} strongest of the 750, month by month</b><span class="slim">Touch a figure for its day</span>`,line=$('#where-rd');line.innerHTML=rest;
+  t._say=c=>{$('.on',t)?.classList.remove('on');if(!c){line.innerHTML=rest;return}c.classList.add('on');const i=c.cellIndex-1,all=!!c.closest('tfoot'),r=c.parentNode.cells[0].textContent,name=all?'in all':`in ${bySize?'the '+r:r[0].toLowerCase()+r.slice(1)}`;
+    line.innerHTML=`<b>${i>z?'An even spread over the 750':day(Z[i],{y:1})}</b><span><strong>${c.textContent}</strong> ${name}${all||i>z?'':`, of the ${A.n[i]} strongest`}</span>`};
+}
+
 /* ================= the market ================= */
 function market(v,k,L){
   const on=v.old?longDay(v.asOf):null;
@@ -867,7 +894,7 @@ function render(){
   const L=LISTS[cur];V=look(cur);hero(V,cur,L);if(V.none)return;
   /* the two ways on open the list being read; the young lists have no picture of moves and no table of months there: they open at the top part */
   $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
-  results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
+  results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);where50(cur);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
 }
 /* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one chosen last, on any page */
 listFirst();
@@ -879,6 +906,8 @@ holds('.fall,#res,#know,#rows,#c-usual,#c-ways,.hero>div');
 wideNow();render();header();
 $$('input[name=list]').forEach(i=>i.addEventListener('change',()=>{cur=i.value;listKeep(listAsked(cur));beadAt=null;change(render,`Now showing the ${LISTS[cur].mid||LISTS[cur].name} list`)}));
 $$('input[name=ask]').forEach(i=>i.addEventListener('change',()=>{ask=i.value;beads(V,cur,LISTS[cur],true);$('#say').textContent=ask==='sell'?'The picture shows how easy each share is to sell':'The picture shows how each share did'}));
+$$('input[name=where]').forEach(i=>i.addEventListener('change',()=>{parted=i.value;where50(cur);$('#say').textContent=parted==='sizes'?'The table shows the strongest shares by index':'The table shows the strongest shares by sector'}));
+['pointerover','pointerdown'].forEach(n=>$('#where-t').addEventListener(n,e=>$('#where-t')._say?.(e.target.closest('td'))));$('#where-t').addEventListener('pointerleave',e=>e.pointerType==='mouse'&&$('#where-t')._say?.());
 $$('input[name=order]').forEach(i=>i.addEventListener('change',()=>{order=i.value;rows(cur,LISTS[cur],true);$('#say').textContent=order==='room'?'Rows in order of least room':'Rows in order of the change this month'}));
 $('#all20').addEventListener('click',e=>{all20=!all20;const b=e.currentTarget,t=b.getBoundingClientRect().top,row1=()=>$('#rows .row[data-s]').getBoundingClientRect().top,r0=row1();if(!all20&&order!=='room'){order='room';$('input[name=order][value=room]').checked=true}rows(cur,LISTS[cur]);/* opened, the choice of order appears above the rows: the rows stay where they were. Shut, the button does */quiet=performance.now()+300;scrollBy({top:all20?row1()-r0:b.getBoundingClientRect().top-t,behavior:'instant'})});
 phone.addEventListener('change',()=>{wideNow();render()});

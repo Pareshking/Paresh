@@ -152,13 +152,22 @@
 /* a fall is pale with a full edge where it ends, as in the steps */
 .mv i.dn{background:linear-gradient(90deg,var(--yours) 0 2px,color-mix(in srgb,var(--yours) calc(var(--pale)*100%),transparent) 2px)}
 .mv u{position:absolute;inset-block:-.4rem;inline-size:1.5px;background:var(--ink)}
-@media (min-width:64em){.tr{display:none}}
+@media (min-width:48em){.tr{display:none}}
 .c-w small,.c-t small{display:none}.c-t small.on{display:block;font-size:var(--f-min);line-height:1.1;color:var(--ink2)}.c-t .thin{font-weight:var(--w-h1)}
 #all20{display:none}
 @media (min-width:64em) and (max-width:74.99em){
   .row{grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1.5fr) 9.3rem minmax(0,.94fr) 3.4rem 4.6rem}.row .c-trail{display:none}
 }
-@media (max-width:63.99em){
+/* a tablet: two lines to a share, and the head says once what the figures are (each row said "this month" and "traded a day") */
+@media (min-width:48em) and (max-width:63.99em){
+  .row{grid-template-columns:2rem minmax(0,1fr) 5.4rem 4.4rem 5.6rem 8.25rem;gap:.1rem .7rem;align-items:start;padding-block:.6rem .5rem}
+  .row.hd{align-items:end;padding-block:0 .3rem}.row.hd>.c-room{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}.row .c-trail,.c-move .mv{display:none}
+  .row>:not(.c-room,.c-tick){grid-row:1;line-height:1.3}.row .c-tick{grid-column:1;grid-row:1/3}.row .c-name{grid-column:2}
+  .row .c-move{grid-column:3;display:block;text-align:end}.row .c-w{grid-column:4}.row .c-t{grid-column:5}
+  .row .c-places{grid-column:6;grid-template-columns:repeat(3,2.75rem)}
+  .row .c-room{grid-column:2/-1;grid-row:2}.lol{--full:clamp(3.5rem,34%,8rem)}
+}
+@media (max-width:47.99em){
   .row{grid-template-columns:2rem minmax(0,1fr) auto;gap:.1rem var(--s2);padding-block:.6rem .5rem}
   .row.hd{padding-block:0 .3rem}
   .row.hd>:not(.c-places){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
@@ -220,6 +229,31 @@
 @media (min-width:64em){#p-beads>h2{align-self:center}#p-beads>.rest{grid-row:1/3;margin-block-start:0}#p-beads>.pic{margin-block-start:var(--s5)}#p-beads .chips{justify-self:start}}
 @media (max-width:63.99em){.after{grid-template-columns:minmax(0,1fr)}.after .out{flex-direction:row}}
 @media (max-width:47.99em){#p-beads .turns.say{font-size:var(--fx-175)}}
+
+/* ---------- where all 50 are: each cell is tinted by how many it counts ---------- */
+.where{display:grid;gap:var(--s3);margin-block-start:var(--s5);min-inline-size:0}
+.where[hidden]{display:none}
+.heat .rd{margin-block-end:.3rem}@media (min-width:48em){.heat .rd .slim{display:none}}
+.heat table{inline-size:100%;table-layout:fixed;border-collapse:separate;border-spacing:1px 2px;--name:10.5rem;--ev:4.4rem}
+.heat :is(th,td){padding:.3rem 0 .14rem;text-align:center;font-weight:var(--w-text);font-size:var(--f-small);line-height:1.25}
+.heat thead th{vertical-align:bottom;color:var(--ink2);font-size:var(--f-min);line-height:1.15;padding-block:0 .2rem}
+.heat thead :is(i,em){font-style:normal}.heat thead i{display:block}.heat thead em{display:none}
+.heat tr>:first-child{inline-size:var(--name);text-align:start;padding-inline-end:.3rem}
+.heat tbody td{background:color-mix(in srgb,var(--mkt) calc(7% + var(--v,0)*49%),var(--bg))}
+.heat .now{font-weight:var(--w-h1);color:var(--ink)}
+/* none: a light dot; the nought itself stays for the ear */
+.heat td[data-o]{color:transparent;background:radial-gradient(circle,var(--ink2) 1.2px,transparent 1.8px)}
+.heat .even{inline-size:var(--ev);background:none;color:var(--ink2);text-align:end}
+.heat tfoot :is(th,td){border-block-start:1px solid var(--ink2)}
+.heat td.on{box-shadow:inset 0 0 0 2px var(--ink)}
+@media (min-width:64em){.part>.where{grid-column:1/-1;grid-row:6;grid-template-columns:var(--split);column-gap:var(--cgap);align-items:start;margin-block-start:var(--s7);border-block-start:1px solid var(--hair);padding-block-start:var(--s5)}}
+@media (max-width:47.99em){
+  .heat table{--name:5.75rem;--ev:1.9rem}.heat .sizes{--name:4.5rem}
+  .heat :is(th,td){font-size:var(--f-min);font-stretch:84%}
+  .heat thead i{display:none}.heat .alt span{visibility:hidden}.heat thead em{display:inline}
+  .heat thead th{white-space:nowrap}.heat thead .now{text-align:end}.heat thead .now>span{display:block;margin-inline-start:-1rem}.heat thead .first{text-align:start}.heat thead :not(.now,.first)>span:not(.vh,.wide){display:inline-block;margin-inline:-1rem}
+}
+@media (max-width:23.9em){.heat table{--name:5.3rem;--ev:1.7rem}.heat .sizes{--name:4rem}.heat :is(th,td){font-stretch:78%}}
 
 /* ---------- the market ---------- */
 #market{padding-block-end:0} /* the fall hangs from its last line */
