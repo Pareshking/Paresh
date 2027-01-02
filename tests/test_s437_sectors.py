@@ -1,12 +1,15 @@
-"""S437 to S439 on Sectors: figures of two spans stand as figures, a reading says what it counts, and nothing stands out by a fixed rule. And the finds of 2 January 2027
+"""S437 to S442 on Sectors: figures of two spans stand as figures, a reading says what it counts, and nothing stands out by a fixed rule. And the finds of 2 January 2027
 on that page. Each test fails on the code of that morning."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
 
+from src.newlook.lib import sector_counts as sc
 from tests.test_s388_second_reader import cut, said
 
 PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "sectors"
@@ -127,3 +130,86 @@ G={sector:{A:{sp:{12:[0,5]}},P:{sp:{}}}},R=['A','F'],P=[],tp=()=>'dot',sum=k=>'s
     got = said(js, [{}])[0]
     assert got[0].startswith("Less than a year on the exchange") and "-15%" in got[0] and got[1] == [-15, "A", True, "sum of A"]
     assert "is not drawn" in got[2] and got[3] == [2.5, None, False, "sum of null"]
+
+
+def test_back_from_a_share_brings_the_list_its_question_and_the_open_row_back():
+    """Industries by Largest, Banks open, a share pressed in it, Back: the list was sectors by strength again, every row shut, the height kept: one stood at Construction."""
+    piece = cut("sectors", "const backTo=", "addEventListener('popstate'")
+    js = """let lv='sector',q='strong',drawn=0;const more={},radio={},$=s=>radio[s]??={checked:false},list=()=>{drawn++;r.isConnected=true},ear={},det=[{open:false},{open:false}],r={id:'i-banks',isConnected:false,open:false,has:[],addEventListener(k,f){ear[k]=f}},
+$$=(s,e)=>e.has,rows={sector:{H:{id:'s-h',isConnected:true}},industry:{Banks:r}},G={industry:{Banks:{n:31}},sector:{H:{n:67}}};""" + piece + """
+const there=backTo(CASE.b);r.has=det;ear.toggle?.();const out=[there,lv,q,drawn,r.open,det.map(d=>d.open)];"""
+    row = {"lv": "industry", "q": "one", "id": "i-banks", "y": 2664, "folds": [False, True]}
+    assert said(js, [{"b": row}, {"b": None}, {"b": {**row, "id": "i-gone"}}]) == [[1, "industry", "one", 1, True, [False, True]], [0, "sector", "strong", 0, False, [False, False]], [0, "sector", "strong", 0, False, [False, False]]]
+    assert "closest('.se .in a[href]')" in JS and "backTo(history.state?.row);" in JS
+
+
+def test_a_small_group_says_why_it_has_no_line_and_leaves_no_empty_box():
+    piece = "const out=(" + cut("sectors", "o.n<10?`<p class=\"fine full\">", ";\n const month") + ").replace(/<[^>]*>/g,'');"
+    got = said(piece, [{"o": {"n": 4}}, {"o": {"n": 4, "ln": [1]}}, {"o": {"n": 6, "ln": [1], "yl": [1]}}, {"o": {"n": 12}}], "const one=false;")
+    assert got[0].endswith("is shown and not ranked. No lines over time: they take five companies on their first day.") and got[1].endswith("No line over twelve months: that takes five companies a year ago.")
+    assert got[2].endswith("is shown and not ranked.") and got[3] == ""
+    assert ".long{--lw:100%;max-block-size:" in CSS
+
+
+def test_the_words_of_the_maps_scale_weigh_as_much_as_a_square():
+    """Household goods stood on "25" at 390 px and on "all 750: 38" at 360 and 412, Oil and gas at 360."""
+    assert ".forEach(b=>bx.push(b,b,b));" in JS and "on38[1]<on38[0]?q38-6:q38+17" in JS
+
+
+# ── a day or a span that every row repeats stands once (S437, the owner's second word) ───────────────────────────────
+
+def test_the_reading_of_the_map_names_the_day_once():
+    """"(+14 on 1 Dec)", "(47 of 67 on 1 Dec)" in two rows of one reading."""
+    js = cut("sectors", "const mapTip=", "\n") + "const r=mapTip('H'),out=[r.h,...r.r.map(q=>q[1]+' | '+q[2])];"
+    before = "const SEC={H:'Healthcare'},M1='1 Dec',day=s=>s,SE='',pt0=v=>'+'+Math.round(v),ptw=v=>'+'+Math.round(v)+' points',pcs=v=>'+'+v+'%',against=v=>'ahead of the middle of all 750',SX=()=>CASE.o;"
+    o = {"sp": {"6": [19.1, 10.5]}, "p6": 14.2, "up": [[50, 67], [47, 67]]}
+    a, b = said(js, [{"o": o}, {"o": {**o, "p6": None, "up": [[50, 67], [0, 0]]}}], before)
+    assert a == ["Healthcare (in brackets: 1 Dec)", "+19 points (+14) | ahead of the middle of all 750 over six months", "50 of 67 (47 of 67) | companies above their 200-day average", "+10.5% | its middle company over six months"]
+    assert b[1].startswith("+19 points |") and b[2].startswith("50 of 67 |")
+
+
+def test_indices_that_all_began_on_one_day_say_it_once_in_the_head():
+    js = cut("sectors", "const since=v=>", ";/* a day every row") + ";const out=[same,same?since(its[0][1]):its.map(q=>since(q[1]))];"
+    got = said(js, [{"its": [["a", ["A", "2026-06-15"]], ["b", ["B", "2026-06-15"]]]}, {"its": [["a", ["A", "2012-02-21"]], ["b", ["B", "2026-06-15"]]]}, {"its": [["a", ["A", "2026-06-15"]]]}], "const OLDEST='2012-02-21',day=s=>s;")
+    assert got == [[True, "2026-06-15"], [False, ["2012 or before", "2026-06-15"]], [False, ["2026-06-15"]]]
+
+
+def test_a_share_without_a_place_a_month_ago_is_new():
+    assert "${SH[x][1]??'new'}" in JS and "[day(M1),x=>SH[x][1],v=>v,1,()=>'new']" in JS and "s[1]==null?'new: it had none'" in JS
+
+
+# ── S441: the years ───────────────────────────────────────────────────────────
+
+def test_what_the_sector_explained_year_by_year_is_counted_and_2026_is_in_it():
+    """"In the years since 2011 it was between 3 and 24 of 100, usually 14" was typed: the range had luck taken out and the middle had not (11), and 2026, over since 31 December, was missing."""
+    assert "usually 14" not in HTML + JS
+    days = pd.bdate_range("2011-12-30", "2014-12-31")
+    rng = np.random.default_rng(1)
+    who = [f"S{i}" for i in range(60)]
+    group = {s: "abc"[i % 3] for i, s in enumerate(who)}
+    pull = {2012: 0.0, 2013: 60.0, 2014: 25.0}         # how far the groups stand apart, year by year
+    rows, last = [], pd.Series(100.0, index=who)
+    for d in days:
+        if d.year in pull:
+            last = last * (1 + pd.Series([((i % 3) - 1) * pull[d.year] / 26000 + rng.normal(0, .004) for i in range(60)], index=who))
+        rows.append(last)
+    px = pd.DataFrame(rows, index=days)
+    members = lambda d: set(who)  # noqa: E731
+    got = sc.explained_by_year(sc.Moves(px), members, group, first=2012)
+    by_hand = {}
+    for y in pull:
+        a, b = px[px.index.year < y].iloc[-1], px[px.index.year == y].iloc[-1]
+        v = np.log(b / a)
+        g = v.groupby(v.index.map(group))
+        r2 = 1 - sum(((q - q.mean()) ** 2).sum() for _, q in g) / ((v - v.mean()) ** 2).sum()
+        by_hand[y] = (1 - (1 - r2) * 59 / 57) * 100
+    assert (got["first"], got["last"]) == (2012, 2014)
+    assert [got[k] for k in ("low", "middle", "high")] == pytest.approx([min(by_hand.values()), sorted(by_hand.values())[1], max(by_hand.values())], abs=.1)
+    assert sc.explained_by_year(sc.Moves(px[:"2014-12-30"]), members, group, first=2012) is None      # the third year is not over: two are no range
+
+
+def test_the_years_are_told_from_the_figures():
+    js = "const put=(k,t)=>said.push(t),said=[],$=()=>({});" + cut("sectors", "const y=HELD.years,each=", "$('#eachp').hidden") + "const out=said;"
+    a, b = said(js, [{"HELD": {"years": {"first": 2011, "last": 2027, "low": 3.0, "middle": 10.85, "high": 24.1}}}, {"HELD": {}}])
+    assert a == ["In the years 2011 to 2027, counted with the Nifty 500, it was between 3 and 24 of 100, the middle year 11.", "In the years 2011 to 2027, counted with the Nifty 500, the sector explained between 3 and 24 of 100, the middle year 11."]
+    assert b == ["", ""]

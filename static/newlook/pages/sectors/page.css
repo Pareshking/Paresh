@@ -59,7 +59,7 @@
 .bigf b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}.bigf span{font-size:var(--f-lead);color:var(--ink2)}
 #bw{min-block-size:calc(3*1.45em)}
 /* ---- the long list ---- */
-.long{--lw:100%;block-size:min(42rem,78vh);overflow:auto;border:1px solid var(--hair);border-radius:var(--r-box);overscroll-behavior-x:contain}
+.long{--lw:100%;max-block-size:min(42rem,78vh);/* a group of a few companies leaves no empty box (S1) */overflow:auto;border:1px solid var(--hair);border-radius:var(--r-box);overscroll-behavior-x:contain}
 .ll{border-collapse:separate;border-spacing:0;inline-size:100%}
 .ll th,.ll td{text-align:end;padding:.1rem .6rem 0;border-block-end:1px solid var(--hair);white-space:nowrap;block-size:2.75rem;font-weight:var(--w-text)}
 .ll button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;min-block-size:2.75rem;padding:0;text-align:inherit}
