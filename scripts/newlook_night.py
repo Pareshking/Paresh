@@ -64,14 +64,14 @@ def _by_the_pack() -> bool:
     return False
 
 
-def unnamed(opened: set[str], named: set[str]) -> list[str]:
-    """The data files among `opened` that the page's name does not hold."""
+def unnamed(opened: set[str], named: set[str], cached: tuple[str, ...] = ()) -> list[str]:
+    """The data files among `opened` that the page's name does not hold. `cached`: files fetched to DATA_DIR that only this page names (its CACHED)."""
     from src.core.config import DATA_DIR
     from src.loaders import app_pack
     packed = app_pack._STATE["dir"]             # what the pages read of the app pack lies in a folder of its own
     out = set()
     for p in map(os.path.abspath, opened):
-        for base, known in ((ROOT / "data", named), (Path(packed or ROOT) / "data", named), (Path(DATA_DIR).resolve(), OWN)):
+        for base, known in ((ROOT / "data", named), (Path(packed or ROOT) / "data", named), (Path(DATA_DIR).resolve(), OWN | {c + end for c in cached for end in ("", ".revision")})):
             if Path(p).is_relative_to(base):
                 rel = Path(p).relative_to(base).as_posix()
                 if rel not in known and not rel.endswith(".part"):
@@ -137,7 +137,7 @@ def one(page: str, out: Path, share: int, of: int) -> None:
         about["as_of"] = str(data.get("as_of") or "")
         about["whole"] = m.KEPT.name not in m.KEPT.until            # False: a list or a book could not be read (S427)
         about["made"] = sorted({n.split("/made/")[1].split("/")[0] for n in names if isinstance(n, str) and "/made/" in n})
-    about |= {"same": _name(page) == key, "unnamed": unnamed(OPENED, _named(page)), "seconds": round(time.perf_counter() - started, 1),
+    about |= {"same": _name(page) == key, "unnamed": unnamed(OPENED, _named(page), getattr(m, "CACHED", ())), "seconds": round(time.perf_counter() - started, 1),
               "mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024}
     (out / f"{page}-{share}.about").write_text(json.dumps(about), encoding="utf-8")
 

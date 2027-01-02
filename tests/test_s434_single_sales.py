@@ -50,7 +50,7 @@ def test_the_sales_bear_the_companies_names(monkeypatch):
 
 def test_the_result_has_its_part():
     assert "fold('single','What did single sales make?'" in PAGE and "if(O)F.push(fold('single'" in PAGE      # an answer of before has none of it
-    for said in ("Average gain of those", "Average loss of the others", "before costs and tax", "Single cases, known only afterwards."):
+    for said in ("Average gain of those", "Average loss of the others", "before costs and tax", "Single cases: nobody could know them beforehand."):
         assert said in PAGE
 
 

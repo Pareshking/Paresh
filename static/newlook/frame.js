@@ -229,7 +229,7 @@ function draw() {
   let bad = null; const failed = e => {if (!bad) {bad = e || Error('?'); fault(bad)}};
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
   if (bad) return;
-  menu(); S.drawn = S.key; asItCame(); titled(); say(document.title); step('drawn');
+  menu(); earlier(); S.drawn = S.key; asItCame(); titled(); say(document.title); step('drawn');
   const nopage = () => {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; return p.outerHTML + ' '}, no = S.lost ? nopage() : '';      // said before what else there is to say, never in its place
   if (f.sorry) tell(`${no}<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
   else if (f.busy) {tell(no + (f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`));
@@ -385,6 +385,14 @@ const shown = (at = location.href) => {const u = new URL(at, location.href); u.s
 function bar() {
   const o = outer(), to = shown(); if (!o) return;
   try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
+}
+/* the way to this page in its earlier form: a tab of its own, and nothing of it is asked for before the press. Its address is made then: the
+   reader may have chosen another portfolio since (S452) */
+function earlier() {
+  const end = $('.foot .legal'); if (!end || $('#ld-earlier')) return;
+  const p = document.createElement('p'), a = document.createElement('a'), o = outer();
+  a.onfocus = a.onpointerdown = () => {const u = new URL(o ? shown() : location.href, o ? o.location.origin : undefined); u.searchParams.delete('owner'); u.searchParams.set('look', 'today'); u.hash = ''; a.href = u};
+  a.onfocus(); p.id = 'ld-earlier'; p.className = 'fine'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'See this page in its earlier form'; p.append(a, ' (opens in a new tab)'); end.before(p);
 }
 /* There the steps of a visit are the outer page's, one for each of ours, with its address and what was kept with it (nl: {u, s}). In the frame's own history
    they were lost with the frame: after a reload, and a phone reloads a page that lay in the background, Back did nothing as many times as there had been

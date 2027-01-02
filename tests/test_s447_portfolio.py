@@ -18,12 +18,12 @@ from tests.test_s388_second_reader import cut, said
 PAGE = (pages.STATIC / "pages/portfolio/page.js").read_text(encoding="utf-8")
 RULES = {"place": 90, "price": 20, "average": 200, "sector": 40, **portfolio.rule_figures(pd.Timestamp("2027-01-28"))}
 DATES = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],longDay=s=>+s.slice(8)+' '+MN(s),LD=longDay,dt=s=>new Date(s+'T00:00:00Z'),list3=a=>a.join(' and '),inIN=v=>v.toLocaleString('en-IN'),END='2027-01-01',LIVE0=F.start;\n"
-SAID = cut("portfolio", "const RU=F.rules", "\nconst NEWDAY")
+SAID = "const M1='2026-10',OUT=F.out||[],B=F.before||null;\n" + cut("portfolio", "const RU=F.rules", "\nconst NEWDAY")
 
 
 def words(rules: dict = RULES, **f) -> dict:
     lists = [["2026-09-01"], ["2026-10-01"], ["2026-11-02"]]
-    return said(SAID + ";const out={RESET,RANKED,CHANGED,LIVEDAY,YEAR1,first:MY4(later(LIVE0,11))};", [dict(F=dict(rules=rules, start="2026-09-30", lists=lists) | f)], DATES)[0]
+    return said(SAID + ";const out={RESET,BEGINS,LIVEDAY,YEAR1,first:MY4(later(LIVE0,11))};", [dict(F=dict(rules=rules, start="2026-09-30", lists=lists) | f)], DATES)[0]
 
 
 # ── one: the costs are the same in every month, the rules are not ─────────────
@@ -36,19 +36,21 @@ def test_what_changed_and_when_is_what_the_record_is_run_on():
     assert got["old"] == {"place": tr.TRACK_RECORD_CONFIG["buffer_n"], "price": 20, "average": tr.TRACK_RECORD_CONFIG["ema_period"]}
 
 
-def test_no_place_says_that_the_rules_were_the_same_to_december():
-    assert "same rules" not in PAGE and PAGE.count("${CHANGED}") == 2
-    told = words()
-    assert told["CHANGED"].startswith("The costs are the same throughout") and 'href="#made"' in told["CHANGED"]
-    assert PAGE.count("${RESET} ${RANKED}") == 1 and "ask('made'" in PAGE
+def test_what_changed_in_the_rules_is_told_by_the_guide():
+    """S453 (the user, 2 January 2027): the page does not tell it any more; it says nothing that denies it, and its one link goes to the Guide, which tells each change."""
+    assert "same rules" not in PAGE and "ask('made'" not in PAGE and '#made' not in PAGE and PAGE.count('href="guide#changed"') == 1
+    guide = (Path(portfolio.__file__).resolve().parents[3] / "static/newlook/pages/guide/page.js").read_text(encoding="utf-8")
+    told = guide[guide.index("['changed','Have the rules changed?'"):guide.index("['cash','Does it move to cash?'")]
+    for head in ("Selling.", "Which limits did better?", "Buying.", "Parts of the money.", "Counting.", "Smaller companies."):
+        assert f"<b>{head}</b>" in told, head
+    assert "The costs are the same throughout." in told and "RU.old.line" in told and "RU.old.keep" in told
 
 
-def test_the_shares_are_set_back_every_month_until_november_and_twice_a_year_since():
+def test_how_a_share_that_has_grown_is_cut_back():
     told = words()
-    assert told["RESET"] == "Until November 2026 every share was set back to 5% of the money each month; since then only in March and September, and at the other checks none may pass 15%."
-    assert told["RANKED"] == "Since the ranking of 30 November 2026 only companies of the 750 are scored, an average counts from 30 closes on, and the one-year high is that of 365 days."
+    assert told["RESET"] == "A share that has grown is cut back: in March and September each is set to 5% of the money again, and at the other checks none may pass 15%."
     other = {**RULES, "part": 4, "top": 12, "back": [6, 12]}
-    assert words(other)["RESET"] == "Until November 2026 every share was set back to 4% of the money each month; since then only in June and December, and at the other checks none may pass 12%."
+    assert words(other)["RESET"] == "A share that has grown is cut back: in June and December each is set to 4% of the money again, and at the other checks none may pass 12%."
 
 
 # ── two: the first live portfolio was bought on 1 October ─────────────────────
@@ -57,11 +59,11 @@ def test_the_first_live_portfolio_was_bought_a_day_after_the_live_count_begins()
     books = json.loads(tr.LEDGER_PATH.read_text(encoding="utf-8"))["months"]
     assert min(m for m, r in books.items() if r["origin"] == "recorded") == "2026-10"
     told = words()
-    assert told["LIVEDAY"] == "The first live portfolio was bought on 1 October; what that day made is still September’s."
+    assert told["LIVEDAY"] == "October’s shares were bought at the close of 1 October: that day was still made by those of September."
     assert words(lists=[["2026-09-01"]])["LIVEDAY"] == ""
     assert told["YEAR1"] == "2027-10-01" and told["first"] == "September 2027"
     assert not re.search(r"[Ll]ive since \$\{LD\(LIVE0\)\}|All live, before costs|the value, all live", PAGE)
-    assert PAGE.count("LIVEDAY") >= 4
+    assert "before costs. '+LIVEDAY+" in PAGE
 
 
 # ── three: the 750 of which day ───────────────────────────────────────────────
@@ -95,7 +97,7 @@ def test_the_numbers_in_the_sentences_come_from_the_settings():
 # ── the random portfolios, and the years that overlap ─────────────────────────
 
 def test_what_the_sixty_one_of_a_hundred_hangs_on_is_told_from_the_strips():
-    code, before = cut("portfolio", "const RESTS=", "\nconst LUCKM") + "const out=RESTS;", ""
+    code, before = cut("portfolio", "const RESTS=", "\nconst LUCKM") + "const out=RESTS;", "const OUTK='worked out';"
     strip = lambda name, rule, middle, beat, kind="worked out before 2026": [name, kind, rule, 0, 0, middle, 0, 0, beat]      # noqa: E731
     years = [strip("2022", -1.7, 6.2, 15.0), strip("2023", 54.1, 50.0, 62.85), strip("2024", 14.9, 28.9, 6.75), strip("2025", -27.9, -3.0, .3)]
     nine = strip("January to September 2026", 44.4, 5.0, 100.0, "worked out")
@@ -129,27 +131,27 @@ def test_no_list_and_no_book_stands_in_a_sentence_of_the_page():
 
 def test_the_first_words_name_the_paper_portfolio():
     assert PAGE.count("<b>The paper portfolio") == 2 and PAGE.count("<b>A paper portfolio: no real money.</b>") == 2
-    assert "'kind','portfolio %','Nifty" in PAGE and ">Portfolios ${ico2('file')}" in PAGE
+    assert "'period','portfolio %','Nifty" in PAGE and ">Portfolios ${ico2('file')}" in PAGE
 
 
 # ── today's rules on the same 750, and the other pages' figures for the same fall and year ───────────────────────────────────────────────────────
 
-ELSE = cut("portfolio", "const RP=F.rule", "\n/* the worked-out gain")
-TELL = ELSE + "\nconst out=[FALLS.map(r=>r.map(c=>c.replace(/<small>/g,' | ').replace(/<[^>]+>/g,''))),otherYear('2025'),otherYear('2024')].map(t=>Array.isArray(t)?t:String(t||'').replace(/<[^>]+>/g,''));"
+ELSE = cut("portfolio", "const RP=F.rule", "\n/* the gain of the months before the record")
+TELL = ELSE + "\nconst out=[FALLS.map(r=>r.map(c=>c.replace(/<small>/g,' | ').replace(/<[^>]+>/g,'')))][0];"
 FLAT = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],dt=s=>new Date(s+'T00:00:00Z'),flat=v=>Math.abs(v).toFixed(1),pc=v=>(v<0?'\\u2212':'+')+flat(v),B=F.before;\n"
 PAST = {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-29", "to": "2026-11-30", "a_year_pct": 23.8, "index_a_year_pct": 10.2, "fell_from": "2024-07-09", "fell_low": "2026-03-23"}
 BEFORE = {"fall": {"a": -41.0, "from": "2024-10-15", "low": "2026-03-23"}, "months": [["2021-11", 3.7]], "to": "2026-11-30"}
 ELSEWHERE = {"fall": 29.2, "low": "2026-03-27", "deep": {"pct": -66.0, "from": "2000-03-07", "low": "2001-09-17", "since": "1999-06-30"}, "years": {"2025": [-14.5, -14.0]}}
 
 
-def test_every_deepest_fall_stands_in_one_table_the_rules_in_use_first():
+def test_every_deepest_fall_stands_in_one_table_the_portfolio_first():
+    """The portfolio, the market, and the deepest that the rule has had on Backtest: the smaller fall of the rules on the portfolio's own years is on Dashboard and Backtest (S453)."""
     told = lambda **f: said(TELL, [dict(F=dict(rule=PAST, before=BEFORE, elsewhere=ELSEWHERE) | f)], FLAT)[0]       # noqa: E731
-    got = told()
-    assert got[0] == [["From Jan 2027, in use now | Nov 2021 to Nov 2026", "36.8% | Jul 2024 to Mar 2026"], ["Until Dec 2026 | the same years", "41.0% | Oct 2024 to Mar 2026"],
-                      ["No rules: the market | the same years", "19.0%"], ["From Jan 2027 | without the 250 smallest, since Jul 1999", "66.0% | Mar 2000 to Sep 2001 | its last, by weeks: 29.2%"]]
-    assert got[1] == "Backtest has \u221214.5 for 2025: without the 250 smallest of the 750, by the rules from January 2027; by the older ones \u221214.0." and got[2] == ""
-    assert [r[1][:5] for r in told(rule={})[0]] == ["41.0%", "66.0%"] and [r[1][:5] for r in told(elsewhere=None)[0]] == ["36.8%", "41.0%", "19.0%"], "without a file its row is not there"
-    assert told(before={**BEFORE, "to": "2026-12-31"})[0][1][0] == "Until Dec 2026 | Nov 2021 to Dec 2026", "other years are named, never called the same"
+    assert told() == [["The portfolio | Nov 2021 to Nov 2026", "41.0% | Oct 2024 to Mar 2026"], ["The market | the same years", "19.0%"],
+                      ["The rule on Backtest | without the 250 smallest, since Jul 1999", "66.0% | Mar 2000 to Sep 2001"]]
+    assert [r[1][:5] for r in told(rule={})] == ["41.0%", "66.0%"] and [r[1][:5] for r in told(elsewhere=None)] == ["41.0%", "19.0%"], "without a file its row is not there"
+    other = told(before={**BEFORE, "to": "2026-12-31"})
+    assert other[0][0] == "The portfolio | Nov 2021 to Dec 2026" and other[1][0] == "The market | Nov 2021 to Nov 2026", "other years are named, never called the same"
 
 
 def test_the_yearly_rates_are_read_with_the_falls(tmp_path, monkeypatch):
@@ -178,8 +180,8 @@ def test_the_month_recorded_without_a_share_is_told_beside_the_record_and_dated(
     assert portfolio.left_out("nifty_1000", rows) is None and portfolio.left_out("smaller_companies", [["2026-10", "live", -6.6]]) is None
     line = cut("portfolio", "const leftOut=", "\nconst young=") + "\nconst out=[leftOut({left_out:F}),leftOut({left_out:null})];"
     told = said(line, [dict(F=got)], FLAT.replace(",B=F.before", "") + "const LD=longDay;")[0]
-    assert told == ["October 2026 was recorded without STL Networks, for which our files had no prices then; it fell 21%. With it the month would be \u22126.6 before costs; "
-                    "the recorded \u22125.7 stays. Found on 2\u00a0January 2027.", ""]
+    assert told == ["October 2026 was counted without STL Networks, for which our files had no prices then; it fell 21%. With it the month would be \u22126.6 before costs; "
+                    "the \u22125.7 here stays. Found on 2\u00a0January 2027.", ""]
 
 
 def test_a_place_is_said_to_be_one_of_those_that_pass():

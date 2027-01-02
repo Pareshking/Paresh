@@ -14,7 +14,7 @@ from tests.test_s388_second_reader import PAGES, cut, said
 PAGE = (PAGES / "portfolio/page.js").read_text(encoding="utf-8")
 CSS = (PAGES / "portfolio/page.css").read_text(encoding="utf-8")
 SAY = ("const LD=s=>s,many=(n,a,b=a+'s')=>n+' '+(n===1?a:b),num=n=>String(n),cap=s=>s[0].toUpperCase()+s.slice(1),list3=a=>a.join(' and '),nm=s=>s,upOf=L=>L.filter(r=>r[5]>0).length,"
-       "sg=(v,p=1)=>(v<0?'-':'+')+Math.abs(v).toFixed(p)+'%',MN=s=>'M'+s.slice(5),upto=(a,z)=>a===z?a:a+' to '+z,wide=t=>t,slim=t=>'',short3=t=>t;")
+       "MYR=s=>s,SO='since October',OUTS='January to September 2026',sg=(v,p=1)=>(v<0?'-':'+')+Math.abs(v).toFixed(p)+'%',MN=s=>'M'+s.slice(5),upto=(a,z)=>a===z?a:a+' to '+z,wide=t=>t,slim=t=>'',short3=t=>t;")
 
 
 def test_the_last_days_are_the_four_of_the_dashboard():
@@ -37,20 +37,20 @@ def test_more_sales_than_sold_shares_has_its_reason():
     got = said(piece, [dict(F=F, LIVE0="2026-09-30", SOLD=[row("Z", "2026-09-30"), row("A", "2026-10-01"), row("B", "2026-10-01"), row("C", "2026-11-02")]),       # A came back
                        dict(F=F, LIVE0="2026-09-30", SOLD=[row("B", "2026-10-01"), row("B", "2026-12-01"), row("C", "2026-11-02")]),                                 # B was sold twice
                        dict(F=F, LIVE0="2026-09-30", SOLD=[row("B", "2026-10-01"), row("C", "2026-11-02")]), dict(F=F, LIVE0="2026-09-30", SOLD=[])], SAY)
-    assert got == ["Since 2026-09-30 it made 3 sales. 1 of those shares it bought again later and holds now: A. So 2 are sold.", "Since 2026-09-30 it made 3 sales, of 2 shares.", "", ""]
+    assert got == ["Since October it made 3 sales. 1 of those shares it bought again later and holds now: A. So 2 are sold.", "Since October it made 3 sales, of 2 shares.", "", ""]
     assert PAGE.count("(salesWhy())") == 2           # beside "the 21 it has sold", and under the trades
     line = cut("portfolio", "const SALES=", "\nconst salesWhy=") + ";const out=tradesLine();"
     sold = [["A", "", "2026-10-01", 1, 1, 5], ["B", "", "2026-10-01", 1, 1, -5]]
     assert said(line, [dict(F=F, LIVE0="2026-09-30", OUTK="worked out", TO=[[0] * 5 + [1]], SOLD=sold), dict(F=F, LIVE0="2026-09-30", TO=[], SOLD=sold[1:])], SAY) == [
-        "Live it made 2 sales, 1 of them with a gain; worked out, 1 of 1.", "Live it made 1 sale, none of them with a gain."]
+        "Since October it made 2 sales, 1 of them with a gain; from January to September 2026 it was 1 of 1.", "Since October it made 1 sale, none of them with a gain."]
 
 
-def test_the_first_count_of_the_worked_out_months_stands_in_their_card():
-    """The Dashboard's fold said "January to August went from +39% to +44%"; beside the +44.4% here nothing did."""
-    piece = cut("portfolio", "const AGAIN=", "\nconst NOWHERE=") + "const out=AGAIN;"
+def test_every_count_of_the_first_months_stands_under_can_i_check_this():
+    """The Dashboard's fold said "January to August went from +39% to +44%"; beside the +44.4% here nothing did. In the card until S453, since then with its picture in the fold."""
+    piece = "const MNY=s=>'M'+s.slice(5)+' 2026',pc=v=>sg(v),say=t=>t;const out=" + cut("portfolio", "(F.versions?say(`", "+(ATL?") + ";"
     v = lambda *a: {"versions": {"from": "2026-01", "to": "2026-08", "all": list(a)}}  # noqa: E731
-    got = said(piece, [dict(F=v(38.7, 45.2, 44.2)), dict(F=v(44.4, 45, 44.2)), dict(F={"versions": None})], SAY)
-    assert got == [" Worked out again since: M01 to M08 went from +39% to +44%.", "", ""] and "after they were known.${AGAIN}</p>" in PAGE
+    assert said(piece, [dict(F=v(38.7, 45.2, 44.2)), dict(F={"versions": None})], SAY) == ["M01 to M08 2026 was calculated 3 times: between +38.7% and +45.2%, now +44.2%.", ""]
+    assert "F.versions?fig('c-exact')" in PAGE and "each time it was calculated. The last one is in use." in PAGE
 
 
 def test_on_the_first_day_of_a_month_the_day_and_the_month_stand_once():
@@ -101,4 +101,5 @@ def test_the_words_of_the_small_finds():
 
 
 def test_by_night_the_years_before_have_a_line_round_them():
-    assert PAGE.count('class="nightline"') == 2 and "@media (prefers-color-scheme:dark){.plot .nightline{stroke:var(--edge)" in CSS and ".card.before.night{border:1.25px solid var(--edge)}" in CSS
+    """The card alone: the strip under it is one ground over all the years (S453)."""
+    assert "@media (prefers-color-scheme:dark){.card.before.night{border:1.25px solid var(--edge)}}" in CSS and "nightline" not in PAGE + CSS

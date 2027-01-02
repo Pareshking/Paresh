@@ -1,17 +1,15 @@
-/* THE BACKTEST PAGE: only what this page alone needs. Colours, sizes and shared parts: theme.css. A striped bar is the rule, worked out afterwards */
-.bt,.bt .deep{--stripe:repeating-linear-gradient(115deg,var(--yours) 0 5px,color-mix(in srgb,var(--yours) 45%,var(--bg)) 5px 8px)}
+/* THE BACKTEST PAGE: only what this page alone needs. Colours, sizes and shared parts: theme.css. */
 .h4{font-size:var(--f-h4);font-weight:var(--w-strong);line-height:1.2;margin-block-end:.3rem}.gap{margin-block-start:var(--s5)}
 .lk{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-align:start}
 .stops a.go b{border:1.5px solid var(--ink);border-radius:var(--r-pill);padding:.42rem 1.1rem .25rem;color:var(--ink)}.stops a.go:hover b{background:var(--soft)}
 .stops a.go::before{background:transparent!important}
-.bt .seg label>span .wide{margin-inline-start:0}
 /* the space round a part is the theme's (88, phone 56). Two parts on one ground: the second begins where the first ends */
 .bt .padt{padding-block:var(--s8)}.bt .endz{padding-block-start:var(--s8)}.bt .samez{padding-block-start:0}
 .bt .rd{align-content:flex-start}.mk2{margin-block-start:.6rem;flex:none}
 .bt .kick{align-items:baseline}@media (min-width:75em){.bt .kick{white-space:nowrap}}
 /* ---- the head: words left, the first table right, the years on the 750 under the words ---- */
 .bt .headz{padding-block-end:0}.bt .lead-band{display:grid;gap:var(--s4) var(--cgap);padding-block-end:var(--s5)}
-h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoration-style:dashed;text-decoration-thickness:.07em}
+h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoration-thickness:.07em}
 .bt .headz .intro{max-inline-size:44rem}
 .pairbox{align-self:end;min-inline-size:0}#pairs{border-collapse:collapse;inline-size:100%}
 #pairs caption{text-align:start;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);padding-block-end:.2rem}
@@ -19,7 +17,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 #pairs tbody th{text-align:start;font-weight:var(--w-name);line-height:1.15;padding-inline-end:1rem;inline-size:46%}#pairs tbody th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
 #pairs td{inline-size:27%;padding-inline-end:1rem}#pairs tbody tr>*{border-block-start:1px solid var(--hair);padding-block:.5rem .4rem}
 #pairs td b{display:block;font-size:var(--f-h2);line-height:1;font-weight:var(--w-big);font-stretch:90%}
-#pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--stripe)}#pairs td i.m{background:var(--mkt)}
+#pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--yours)}#pairs td i.m{background:var(--mkt)}
 /* the two parts of the whole time are smaller than it; the line under the last three years belongs to them; the deepest falls have no bar */
 #pairs .in td b{font-size:var(--f-fig)}#pairs tr.sub>*{border:0;padding-block:0 .4rem;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2)}#pairs .sub td b{font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}#pairs .fl td b{font-size:var(--f-lead);font-stretch:100%;font-weight:var(--w-name);white-space:nowrap}
 /* ---- the long line: dark, from edge to edge ---- */
@@ -62,7 +60,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .gh{font-size:var(--f-h4);margin-block:var(--s4) .1rem;border-block-end:2px solid var(--ink);padding-block-end:.25rem}.gh small{font-weight:var(--w-text);font-size:var(--f-note);color:var(--ink2)}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:.1rem 1.2rem;align-items:center;padding-block:.5rem .38rem;border-block-end:1px solid var(--hair)}
 .gr dt{font-weight:var(--w-name);line-height:1.2}.gr dt small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2)}
-.gr dd{display:grid;gap:.18rem}.gr dd span{display:flex;align-items:center;gap:.5rem;line-height:1}.gr dd i{block-size:1rem;border-radius:var(--r-mark);background:var(--stripe);flex:none}.gr dd .m i{background:var(--mkt);block-size:.6rem}.gr dd b{padding-block-start:.18em;white-space:nowrap}.gr dd .m b{font-weight:var(--w-text);font-size:var(--f-note)}
+.gr dd{display:grid;gap:.18rem}.gr dd span{display:flex;align-items:center;gap:.5rem;line-height:1}.gr dd i{block-size:1rem;border-radius:var(--r-mark);background:var(--yours);flex:none}.gr dd .m i{background:var(--mkt);block-size:.6rem}.gr dd b{padding-block-start:.18em;white-space:nowrap}.gr dd .m b{font-weight:var(--w-text);font-size:var(--f-note)}
 /* the answer: words first */
 .chg span{min-inline-size:0;overflow-wrap:anywhere}.chg{display:flex;align-items:center;justify-content:space-between;gap:.3rem 1rem;line-height:1.3;border-block-end:1px solid var(--hair);padding-block-end:.55rem}.chg s{color:var(--ink2);text-decoration-thickness:1px}
 .back{min-block-size:2.75rem;padding-inline:1.1rem;gap:.45rem;flex:none;inline-size:auto}
@@ -115,17 +113,14 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 #t-tries th{white-space:normal}
 .lst{columns:4;column-gap:var(--s6)}.lst li{display:flex;justify-content:space-between;gap:.7rem;border-block-end:1px solid var(--hair);padding-block:.4rem .3rem;break-inside:avoid;line-height:1.25}
 .gbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 4.2rem 4.6rem;gap:0 1rem;align-items:center;border-block-start:1px solid var(--hair);min-block-size:2.5rem;line-height:1.2}.gbar small{color:var(--ink2);font-size:var(--f-small)}.gbar>span:nth-child(n+3){text-align:end;font-weight:var(--w-strong)}.gbar.h{color:var(--ink2);border:0}.gbar.h>span{font-weight:var(--w-text)!important;font-size:var(--f-small)}
-.gbar .t{position:relative;block-size:.9rem;background:var(--soft)}.gbar .t i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--stripe)}.gbar:not(.h) .t::after{content:"";position:absolute;inset-inline-start:50%;inset-block:-.25rem;inline-size:1.5px;background:var(--ink)}
+.gbar .t{position:relative;block-size:.9rem;background:var(--soft)}.gbar .t i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--yours)}.gbar:not(.h) .t::after{content:"";position:absolute;inset-inline-start:50%;inset-block:-.25rem;inline-size:1.5px;background:var(--ink)}
 .found{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--cgap)}.ten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4) var(--cgap)}
 .gaps>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;align-content:start;align-items:baseline}.gaps p{grid-column:1/-1}
 .tenl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--cgap);margin-block-start:var(--s5)}.tenl li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-block-start:1px solid var(--hair);padding-block:.6rem .45rem;line-height:1.3}
 .gaps .vw,.tenl .vw{font-weight:var(--w-name);font-size:var(--f-note);white-space:nowrap}
 .found>div,.ten>div{border-block-start:1px solid var(--hair);padding-block-start:.6rem}.found h3,.ten h3{font-size:var(--f-lead);line-height:1.25}.found p,.ten p{line-height:1.4}.found .vw,.ten .vw{font-weight:var(--w-name)}.found p:not(.vw),.ten p:not(.vw){color:var(--ink2)}
 .blind{list-style:disc;padding-inline-start:1.2rem;display:grid;gap:.4rem;max-inline-size:50rem}
-/* a part that is not counted for the other rules says so itself, the moment they are chosen */
-.ofjan{font-style:normal;color:var(--ink);font-size:var(--f-note);font-weight:var(--w-name);line-height:1.3;border:1.5px dashed var(--ink2);border-radius:var(--r-box);padding:.4rem .8rem .25rem;inline-size:fit-content}p.ofjan{margin-block-end:var(--s4)}.bt .ofjan+.part{margin-block-start:0}
-.qa>summary .ofjan{grid-column:1;font-size:var(--f-small);padding:.15rem .5rem .05rem;margin-block-start:.2rem}
-.ofjan[hidden],.onemore[hidden]{display:none}.onebox{display:flow-root}
+.onemore[hidden]{display:none}.onebox{display:flow-root}
 .deepline{font-size:var(--f-note);line-height:1.35;color:var(--ink2);text-wrap:pretty}.deepline b{color:var(--ink)}
 /* the held day's answer stands where the invitation stood: both keep the room of the longer one */
 .hq{display:grid;flex:1 1 22rem;min-inline-size:0;line-height:1.35}.hq>span{grid-area:1/1;align-self:center}.hq .off{visibility:hidden}
@@ -146,14 +141,14 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .setg{padding-block:.55rem .7rem;border-block-start:1px solid var(--hair)}.setg p{line-height:1.35}.setg p>span{color:var(--ink2)}.setg p>span::before{content:"· "}.setg .fine{margin-block:.1rem .2rem}
 .setg .row{padding-inline-start:.8rem;min-block-size:2.75rem}.setg .row:last-child{border-block-end:0}
 /* ---- pictures' own marks: the rule's line as thick as the list's elsewhere, 3.5 and on the phone 3 ---- */
-.plot .orange{fill:none;stroke:var(--yours);stroke-width:3.5;stroke-linejoin:round}.plot .orange.old{stroke-width:1.75}.plot .orange.under0{stroke-opacity:.32;stroke-width:1.5}
+.plot .orange{fill:none;stroke:var(--yours);stroke-width:3.5;stroke-linejoin:round}.plot .orange.old{stroke-width:1.75}
 .plot .blue{fill:none;stroke:var(--mkt);stroke-width:2.25;stroke-linejoin:round}
 .plot text.big1{font-size:var(--pic-big);font-weight:var(--w-big);fill:var(--ink)}
 .plot text.oy{fill:var(--yours-t);font-weight:var(--w-name);font-size:var(--pic-name)}.plot text.bm{fill:var(--mkt-t);font-weight:var(--w-name);font-size:var(--pic-name)}.plot text.st{fill:var(--ink);font-weight:var(--w-name);font-size:var(--pic-name)}
 .plot .open1{fill:none;stroke:var(--ink2);stroke-width:1.25;stroke-dasharray:5 4}
 .plot.live .kept{visibility:hidden}
 .key.grey{background:var(--ink2)}.key.inkk{background:var(--ink)}
-.rd i.str{inline-size:.9rem;block-size:.7rem;border-radius:var(--r-mark);background:var(--stripe)!important}.rd i.bx{inline-size:.8rem;block-size:.7rem;border-radius:var(--r-mark)}
+.rd i.bx{inline-size:.8rem;block-size:.7rem;border-radius:var(--r-mark)}
 .bt .tbl thead th:first-child{text-align:start;padding-inline-start:0}
 @media (max-width:74.99em){.stops a.go b{padding:.4rem .6rem .2rem}.tenl{grid-template-columns:1fr 1fr}}
 @media (max-width:63.99em){.three,.three.two2,.cols3,.found,.ten,.tenl{grid-template-columns:minmax(0,1fr)}.pairup,.bt .qa>div,.bt .qa>div.half{grid-template-columns:minmax(0,1fr)}.lst{columns:2}}
@@ -171,7 +166,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
   .lst{columns:1}
   .gbar{grid-template-columns:minmax(0,1fr) 3.4rem 4rem;gap:.1rem .7rem;padding-block:.4rem}.gbar .t{grid-column:1/-1;grid-row:2;margin-block-end:.25rem}.gbar.h .t{display:none}
   .bt .tbl thead th{white-space:normal}
-  .plot .orange:not(.old,.under0){stroke-width:3}
+  .plot .orange:not(.old){stroke-width:3}
   .sheet{block-size:calc(100dvh - 3.5rem);margin-block-start:3.5rem;border-inline-start:0;border-block-start:1.5px solid var(--ink)}
 }
 @media (forced-colors:active){.meter i,.gr dd i,.gbar .t i,#pairs td i{forced-color-adjust:none}}
@@ -187,7 +182,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 
 /* while a choice is open on the phone its box needs the whole screen: the bar at the foot steps aside */
 @media (max-width:63.99em){.rulegrid{grid-template-rows:auto 1fr}}
-@media (max-width:47.99em){.choosing .stops{visibility:hidden}.qa>summary .ofjan{grid-column:1}.hq{flex:1 1 100%}.onemore{font-size:var(--f-note)}
+@media (max-width:47.99em){.choosing .stops{visibility:hidden}.hq{flex:1 1 100%}.onemore{font-size:var(--f-note)}
   #answer .why{font-size:var(--f-body)}.verd{margin-block-start:var(--s3)}#answer .oh{margin-block-start:var(--s3)}.facts2{margin-block:var(--s2)}.nth{margin-block:var(--s3) .4rem}#answer>.viz{margin-block-start:var(--s3)}
   #t-all th:nth-child(1),#t-all td:nth-child(1){white-space:normal;min-inline-size:8.5rem;max-inline-size:10.5rem}}
 /* eleven columns whole at 1280 px: a price cut in the figure reads as another one */@media (min-width:64em){#t-all thead th{white-space:normal;vertical-align:bottom}#t-all th,#t-all td{padding-inline:.45rem}#t-all tbody th{white-space:normal;min-inline-size:11rem}}
@@ -200,7 +195,6 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 /* its line in the sentence's own words; the two small folds of an answer */
 .by5 summary span{line-height:1.35}
 @media (max-width:47.99em){#bch{flex-wrap:wrap}}
-@media (min-width:64em){.qa>summary .ofjan{grid-row:2}}
 /* ---- What to expect (S386) ---- */
 /* the space of the theme, on the ground of the rule that follows */
 .bt #expect{padding-block:var(--s8) 0}
@@ -208,21 +202,21 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .exgrid .say{margin-block-start:var(--s2)}.exgrid .say b{color:var(--ink)}
 .exh{font-size:var(--f-note);line-height:1.3;font-weight:var(--w-name)}
 .exkeys{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:var(--f-small);color:var(--ink2);margin-block:.15rem .3rem}.exkeys span{white-space:nowrap}
-.exk{display:inline-block;margin-inline-end:.4em;vertical-align:-.1em}.exk.span{inline-size:1.3rem;block-size:.75rem;background:var(--stripe)}.exk.mark{inline-size:4px;block-size:.95rem;background:var(--ink2);border-radius:1px}
+.exk{display:inline-block;margin-inline-end:.4em;vertical-align:-.1em}.exk.span{inline-size:1.3rem;block-size:.75rem;background:var(--yours)}.exk.mark{inline-size:4px;block-size:.95rem;background:var(--ink2);border-radius:1px}
 /* the picture stays inside the margin of its words */
 .expic .viz{margin-block:0}
 #c-expect .rd{min-block-size:2.7em}
-.exlines{display:grid;gap:var(--s3)}.exlines>.ofjan{grid-column:1/-1}
+.exlines{display:grid;gap:var(--s3)}
 .exl{border-block-start:1px solid var(--hair);padding-block-start:.6rem;line-height:1.4}.exl p b{display:inline}
 .exm{display:grid;gap:.25rem;margin-block-start:.4rem}
 .exten{display:grid;grid-template-columns:5.2rem repeat(10,.8rem);gap:3px;align-items:center}.exten em{font-style:normal;font-size:var(--f-min);color:var(--ink2);line-height:1}
 .exten>i{block-size:.8rem;border:1.5px solid var(--ink2);border-radius:2px}
-.exten>i.on{border:0;background:var(--stripe)}.exten.m>i.on{background:var(--mkt)}
+.exten>i.on{border:0;background:var(--yours)}.exten.m>i.on{background:var(--mkt)}
 .exten>i.may{border:1.5px solid var(--yours);background:linear-gradient(90deg,var(--yours) 50%,transparent 50%)}.exten.m>i.may{border-color:var(--mkt);background:linear-gradient(90deg,var(--mkt) 50%,transparent 50%)}
 /* a year in the middle: full as far as the low figure, outlined on to the high one; 15% is the full width */
 .exb{position:relative;display:block;block-size:.65rem;inline-size:14rem;max-inline-size:100%}
 .exten>.exb{grid-column:2/-1}
-.exb i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:calc(var(--a)/15*100%);background:var(--stripe);border-radius:var(--r-mark)}
+.exb i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:calc(var(--a)/15*100%);background:var(--yours);border-radius:var(--r-mark)}
 .exb i+i{inset-inline-start:calc(var(--a)/15*100%);inline-size:calc((var(--b) - var(--a))/15*100%);background:none;border:1.5px solid var(--yours)}
 .exb.m i{background:var(--mkt)}.exb.m i+i{background:none;border-color:var(--mkt)}
 .exfold{margin-block-start:0}
@@ -269,6 +263,8 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 .oo{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.1rem .7rem;align-items:center;min-block-size:2.9rem;padding-block:.4rem .3rem;border-block-start:1px solid var(--hair);line-height:1.25;position:relative}label.oo{cursor:pointer}@media (hover:hover){label.oo:hover{background:var(--soft)}}
 .oo>input{appearance:none;-webkit-appearance:none;inline-size:1.3rem;block-size:1.3rem;border:1.5px solid var(--ink2);border-radius:50%;background:var(--bg);cursor:pointer;margin:0}.oo>input:checked{border-color:var(--ink);border-width:.42rem}
 .oo.own>input{align-self:start;margin-block-start:.5rem}
+/* a list that cannot be tested yet: named in its place, pale, with nothing to press */
+.notyet b{color:var(--ink2)}
 .ol{min-inline-size:0;display:grid;gap:.05rem}.ol b{font-weight:var(--w-name)}.ol small{font-size:var(--f-small);color:var(--ink2);line-height:1.3}.oo>input:checked~.ol b{font-weight:var(--w-strong)}.of{font-weight:var(--w-name);text-align:end}
 .oo.own .ol{gap:.3rem;padding-block-start:.45rem}.oo.own small[data-say]{min-block-size:2.6em}.ol small.no{color:var(--onfill);background:var(--fill);padding:.15rem .5rem .05rem;border-radius:var(--r-small)}
 .ofield{display:flex;flex-wrap:wrap;gap:.3rem .45rem;align-items:center}.own .field{margin:0;min-block-size:2.75rem}.own .field input{inline-size:auto;min-inline-size:0;min-block-size:2.5rem}.ofield .field{padding-inline:.6rem}.ofield .field.sel{padding:0}
